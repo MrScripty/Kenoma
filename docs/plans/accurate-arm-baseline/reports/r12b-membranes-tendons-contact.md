@@ -144,7 +144,7 @@ What follows from the table **(judgement)**:
 
 ### 1.5 Thin layers as bricks: locking and cost
 
-**Locking, computed here.** One bilinear element through the thickness, in plane strain, was bent in pure bending with the transverse displacements left free. The table gives its deflection divided by beam theory's. The script (pure Python, about 60 lines, not committed) was `/tmp/claude-1000/-media-jeremy-OrangeCream-Linux-Software-repos-owned-graphics-3d-Kenoma/adb6303d-7943-469d-974b-ae10e84f1c93/scratchpad/q4lock.py`. A scratch directory can be cleared, so the method is stated here: 2×2 Gauss points, curvature imposed through the axial nodal displacements u = xy/(ab), transverse displacements solved for, energy compared with plane-strain beam theory.
+**Locking, computed here.** One bilinear element through the thickness, in plane strain, was bent in pure bending with the transverse displacements left free. The table gives its deflection divided by beam theory's. The script (pure Python, about 60 lines, not committed) was `<session scratchpad>/q4lock.py`. A scratch directory can be cleared, so the method is stated here: 2×2 Gauss points, curvature imposed through the axial nodal displacements u = xy/(ab), transverse displacements solved for, energy compared with plane-strain beam theory.
 
 | Element length ÷ thickness | ν = 0.3, volume term at each point | K/μ = 2000, at each point | K/μ = 2000, averaged volume ratio (as the tissue arm) |
 |---|---|---|---|

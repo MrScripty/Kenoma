@@ -175,6 +175,8 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
 - Research scripts are reproducible, in `tools/research/<round>/`.
 - GPL-licensed tools may be used offline; only their outputs are committed. Prefer Apache-compatible tools.
 - Licence rules for sources are in `docs/plans/accurate-arm-baseline/data-requests.md` and the memory notes.
+- No MRI, CT or X-ray image is committed, and third-party meshes and data are committed only when the model's code reads them directly; research scripts read the rest from `local/research-data/<dataset>/` (found from a worktree through `tools/research/local_root.py`) and commit a fetch script and a sha256 manifest (owner, 2026-11-28; `reports/publish-prep.md`).
+- The book is published to GitHub Pages from `.github/workflows/book.yml` (its `book` job alone gates the deploy); the education book stays in `education/`, unpublished (owner, 2026-11-28).
 
 ## Owner decisions, 2026-11-19 (applied in the cleanup pass, `reports/cleanup-2026-11-19.md`)
 

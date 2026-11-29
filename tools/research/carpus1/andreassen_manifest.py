@@ -1,11 +1,14 @@
 """Write or check models/ct/andreassen2026/manifest.json (standard library only).
 
-The committed subset of the Andreassen 2026 wrist data (CC BY 4.0, registry id `andreassen2026data`):
+The subset of the Andreassen 2026 wrist data (CC BY 4.0, registry id `andreassen2026data`) that the research
+scripts read:
 the 41 4-D CT transform CSVs and the smoothed static-CT meshes of the eight carpal bones, the radius and
 the ulna of the three participants (carpus round 1), and of their 19 digit bones (metacarpals and
-phalanges; hand stage H2, copied by tools/research/hand2/copy_digit_meshes.py), byte for byte from the archive that
-tools/research/r19a/r19a_fetch.py downloads and checks. Every file's sha256 is also the one recorded in
-tools/research/r19a/r19a_inputs.py, which this script confirms.
+phalanges; hand stage H2), byte for byte from the archive that tools/research/r19a/r19a_fetch.py downloads,
+checks and extracts into the git-ignored local/research-data/andreassen2026/extracted/. The files themselves
+are not committed (owner, 2026-11-28: third-party data that the model's code does not read stay local); the
+manifest is. Every file's sha256 is also the one recorded in tools/research/r19a/r19a_inputs.py, which this
+script confirms.
 
     python3 -I tools/research/carpus1/andreassen_manifest.py           # check (exit 1 on any difference)
     python3 -I tools/research/carpus1/andreassen_manifest.py --write   # rewrite the manifest
@@ -19,7 +22,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 DATA = os.path.join(ROOT, "models", "ct", "andreassen2026")
 sys.path.insert(0, os.path.join(HERE, "..", "r19a"))
+sys.path.insert(0, os.path.join(HERE, ".."))
 from r19a_inputs import SHA256  # noqa: E402
+from local_root import research_data  # noqa: E402
+
+LOCAL = os.path.join(research_data("andreassen2026"), "extracted")
 
 BONES = ["Scaphoid", "Lunate", "Triquetrum", "Pisiform", "Trapezium", "Trapezoid", "Capitate", "Hamate",
          "Radius", "Ulna",
@@ -46,11 +53,14 @@ def sha(path):
 def build():
     files = []
     for rel in wanted():
-        p = os.path.join(DATA, "original", rel)
+        p = os.path.join(LOCAL, rel)
+        if not os.path.exists(p):
+            raise SystemExit(f"{p}: missing. Fetch the data once with: "
+                             f"python3 -I tools/research/r19a/r19a_fetch.py local/research-data/andreassen2026")
         h = sha(p)
         if h != SHA256[rel]:
             raise SystemExit(f"{rel}: sha256 {h} differs from r19a_inputs.py")
-        files.append({"file": "original/" + rel, "bytes": os.path.getsize(p), "sha256": h})
+        files.append({"file": "extracted/" + rel, "bytes": os.path.getsize(p), "sha256": h})
     return {
         "schema_version": "1.0",
         "source_id": "andreassen2026data",
@@ -73,6 +83,9 @@ def build():
         "readme": {"file": "sources/README.txt", "bytes": 8230,
                    "sha256": "239111f705337e3eb5145837467a4567729215705beebd1a876251fc24a24e95"},
         "files_are_unmodified": True,
+        "location": ("Not in the repository. The files are read from local/research-data/andreassen2026/extracted/ "
+                     "(paths below are relative to local/research-data/andreassen2026/), which "
+                     "tools/research/r19a/r19a_fetch.py fills and checks."),
         "known_data_issue": ("Participant 3's files named Trapezium and Trapezoid carry each other's names "
                              "(report r19a-carpal-kinematics.md section 2.3); the files are kept as published and "
                              "tools/research/r19a/r19a_lib.py reads them under the corrected names."),
@@ -101,7 +114,7 @@ def main():
         return
     with open(path) as fh:
         if fh.read() != text:
-            raise SystemExit("manifest.json differs from the committed files; rerun with --write")
+            raise SystemExit("manifest.json differs from the local files; rerun with --write")
     n = len(build()["files"])
     print(f"{n} of {n} files match the manifest and r19a_inputs.py")
 

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Step 1. Fetch the official index tables, documents and ZIP directories.
 
-Writes into <atlas>/bodyparts3d/sources/ (documents as served) and
-<atlas>/bodyparts3d/audit/ (ZIP central directories, entry lists, request log).
+Writes the part lists and the legal code into <atlas>/bodyparts3d/sources/, the web pages,
+README, release note and figure into the git-ignored local/research-data/bodyparts3d-4.0-documents/
+(saved pages are not committed), and <atlas>/bodyparts3d/audit/ (ZIP central directories, entry
+lists, request log, and every document's sha256 in source_document_pins.json).
 Nothing here downloads mesh data.
 
 Run:  python3 -I scripts/fetch_indexes.py
@@ -37,7 +39,7 @@ DOCUMENTS = [
 
 
 def main():
-    for directory in (c.SOURCES, c.AUDIT):
+    for directory in (c.SOURCES, c.AUDIT, c.LOCAL_DOCUMENTS):
         directory.mkdir(parents=True, exist_ok=True)
     session = c.Session(budget_bytes=40 * 1024 ** 2)
     pins = {}
@@ -49,7 +51,8 @@ def main():
             failures.append({'name': name, 'url': url, 'error': repr(error)})
             print('FAILED', name, error, flush=True)
             continue
-        (c.SOURCES / name).write_bytes(data)
+        committed = name.endswith('.txt')
+        ((c.SOURCES if committed else c.LOCAL_DOCUMENTS) / name).write_bytes(data)
         pins[name] = {'url': url, 'bytes': len(data),
                       'sha256': hashlib.sha256(data).hexdigest(),
                       'last_modified': session.log[-1]['headers'].get('Last-Modified'),
