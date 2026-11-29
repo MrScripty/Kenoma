@@ -3094,3 +3094,28 @@ Report: `reports/r40a-cartilage-veins.md`. Branch `worktree-agent-a21ecd00667d05
 - **Registry:** 10 new sources in `reference/sources/r40a.toml`; `schenck1994`'s notes updated (`joints.toml`).
 - **Gaps:** notes on ranks 9 and 22. **Data requests:** `data-requests.md` section 1.R40a, two rows in section 4 and two in section 5.
 - **Checks:** `sources.py check` and `mdbook build book` run. Not run: the full book build (`book/build.sh`), labcheck and workspace tests.
+
+## 2026-11-28 — Own-mesh round 2b: stage 2's checks finished; stage 1b, the MULTIS hand bones
+
+Branch `worktree-agent-aa9406b8b80df46c9` from `feature/accurate-arm-baseline` at `26fc146d`. Report: `reports/ownmesh-stage2b.md`. 45 W CPU limit, under other lanes' load. No Rust, model, builder, book or proof file changed. No helper. Stage 3 not started (owner's questions open).
+
+- **Stage 2's checks.**
+  - The measurement check ran on all nine fits and on three surfaces. The fits reproduce the voxels within 0.7 mm on every length and width. The mean shape lies within ±0.4 SD of the fits, except the styloid relations (−1.1 to −1.4 SD).
+  - `bone_shape --check`: all 7 files identical.
+  - The crate's tests: 14 passed.
+- **Stage 1b, the hand bones** (`tools/research/ownmesh2b/`).
+  - **The method:** Andreassen's three CT hands registered bone by bone onto each donor, as the prior. Each bone gets one large seed, and a watershed on the CT places every boundary.
+  - **223 of 243 bone-donor cases resolve:** carpals 67 of 72, metacarpals 45 of 45, phalanges 111 of 126.
+  - **Failures:** the pisiform and the hamate's hook, the distal-phalanx tufts, and donor 010's flexed digits. None fails for field of view.
+  - Frames per ISB 4.3.3–4.3.5, and landmarks, are committed in `out/`.
+  - **Meshes are local only** (243, 28 MB; the owner's rule of 2026-11-28).
+- **Joint spaces:** the joint fit's 18 pairs, at the CT's half-maximum edge.
+  - **Fused** (unresolved at 0.6 mm slices): the DRUJ in 8 of 9 donors, and the distal row's joints in 2–4 donors each.
+  - **Raw against Andreassen's raw:** the wide spaces, scaphoid–lunate and lunate–radius agree. The narrow joints read 0.5–0.9 mm wider (a lower-resolution CT rule).
+  - **MULTIS's own bias by joint round 19's rules:** intercarpal 0.39 mm (Andreassen 0.98). Its windows overlap joint round 20's in all 18 pairs. They are an independent second source for the wide spaces only.
+  - **Posture:** the wrists sit in 20° mean ulnar deviation.
+- **Registry:** `reference/sources/ownmesh-stage1b.toml` (4 method sources).
+- **Checks:**
+  - Workspace tests (measure profile): 1,464 passed, **24 failed** (model and book-quote tests on the merged base; this lane changed no Rust; listed in the report, section 6).
+  - Clippy clean; `arm_builder --check` passes; `sources.py check` ok; `./book/build.sh` built; labcheck 112 / 0.
+  - **Reproducible:** a rerun of donor 004 gives identical labels, frames and spaces.
