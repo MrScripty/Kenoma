@@ -11,8 +11,9 @@
 //!   centimetre; above it the pressure falls by as much, and the vein
 //!   collapses once it falls below the pressure outside.
 //! - The **outside pressure** at each station is given by the caller: the
-//!   tissue solution's pressure there (`biomech_arm::veins`), or the
-//!   interstitial pressure, about 0 mmHg (`wiig1983`, abstract, wick).
+//!   tissue's (`biomech_arm::veins`), or the tissue pressure about an arm
+//!   vein, 2.03 mmHg ([`super::tube_law::TISSUE_PRESSURE`], `ryder1944`,
+//!   full; neurovascular round 3, replacing `wiig1983`'s 0 mmHg).
 //!
 //! **Coupled one way.** The channel reads the tissue and pushes nothing
 //! back. What it would push with is [`holding_pressure`]: a vein squeezed to
@@ -197,15 +198,24 @@ pub fn holding_pressure(law: &VenousTubeLaw, venous: f64, share: f64) -> Option<
 /// while the channel's room is at least the vein's free lumen (its tube law
 /// at `venous` with `outside` round it) it presses on nothing; closed below
 /// it, the walls hold the vein at the room, and it presses on them with
-/// [`holding_pressure`] there, down to a tenth of its zero-pressure lumen
-/// (vessels round 3's "fully compressed", `thalhammer2007`), below which the
-/// pressure stays (the walls then meet each other: contact, not the vein).
+/// [`holding_pressure`] there **less `outside`**, down to a tenth of its
+/// zero-pressure lumen (vessels round 3's "fully compressed",
+/// `thalhammer2007`), below which the pressure stays (the walls then meet
+/// each other: contact, not the vein).
 ///
-/// The stored energy is the pressure's integral from the free lumen down to
-/// the room, `Φ(A) = ∫_A^{A_free} p da`, in closed form through the tube
-/// law's transmural pressure `t` (`A = c a(t)`, `c` the vein's reference
-/// area over the law's): `Φ = c [F(t_free) − F(t) − (venous − t) a(t)]`, with
-/// `F(t) = ∫₀ᵗ a(s) ds`.
+/// Why less `outside` (neurovascular round 3, when the interstitial
+/// pressure became 2.03 mmHg): the tissue's bodies carry no interstitial
+/// pressure of their own (their stress is measured from it), so what a held
+/// vein adds to the load on its walls is its holding pressure's excess over
+/// the pressure that was there while it was free. The force is then
+/// continuous as the walls first close (judgement; with `outside` 0, as
+/// before, the two are the same).
+///
+/// The stored energy is the excess's integral from the free lumen down to
+/// the room, `Φ(A) = ∫_A^{A_free} (p − outside) da`, in closed form through
+/// the tube law's transmural pressure `t` (`A = c a(t)`, `c` the vein's
+/// reference area over the law's): `Φ = c [F(t_f) − F(t) − (t_f − t) a(t)]`,
+/// with `t_f = venous − outside` and `F(t) = ∫₀ᵗ a(s) ds`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HeldVein {
     pub law: VenousTubeLaw,
@@ -225,17 +235,7 @@ impl HeldVein {
 
     /// `F(t) = ∫₀ᵗ a(s) ds` (m²·Pa).
     fn integral(&self, t: f64) -> f64 {
-        let law = &self.law;
-        if t >= 0.0 {
-            let x = (t / law.scale).abs();
-            let log_cosh = x + (-2.0 * x).exp().ln_1p() - std::f64::consts::LN_2;
-            law.area_at_zero * t
-                + law.span * law.scale * log_cosh
-                + 0.5 * law.stiff_compliance * t * t
-        } else {
-            let k = law.collapse_stiffness;
-            -3.0 * k * law.area_at_zero * ((1.0 - t / k).cbrt() - 1.0)
-        }
+        self.law.area_integral(t)
     }
 
     /// The transmural pressure at the shut lumen, Pa: a tenth of the law's
@@ -250,15 +250,14 @@ impl HeldVein {
         self.scale() * self.law.area(self.venous - self.outside)
     }
 
-    /// The energy per length, pressure and slope at transmural pressure
-    /// `t`, between the shut and the free lumen.
+    /// The energy per length, pressure on the walls (the excess over
+    /// `outside`) and its slope at transmural pressure `t`, between the
+    /// shut and the free lumen.
     fn held(&self, t: f64) -> (f64, f64, f64) {
         let c = self.scale();
         let free = self.venous - self.outside;
-        let energy = c
-            * (self.integral(free) - self.integral(t) - (self.venous - t) * self.law.area(t)
-                + (self.venous - free) * self.law.area(free));
-        (energy, self.venous - t, -1.0 / (c * self.law.compliance(t)))
+        let energy = c * (self.integral(free) - self.integral(t) - (free - t) * self.law.area(t));
+        (energy, free - t, -1.0 / (c * self.law.compliance(t)))
     }
 }
 
@@ -297,9 +296,11 @@ impl crate::tissue::coupled::ChannelLaw for HeldVein {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::vessel::tube_law::TISSUE_PRESSURE;
 
-    /// The held vein's pressure is [`holding_pressure`] where its walls hold
-    /// it and nothing where they do not; its energy's derivative is minus
+    /// The held vein's pressure on its walls is [`holding_pressure`] less
+    /// the pressure outside where its walls hold it and nothing where they
+    /// do not; its energy's derivative is minus
     /// its pressure and its pressure's derivative its slope (central
     /// differences); its energy is nil at the free lumen.
     #[test]
@@ -310,7 +311,7 @@ mod tests {
             law,
             reference: std::f64::consts::PI * 1.41e-3_f64.powi(2),
             venous: 27.6 * MMHG,
-            outside: 0.0,
+            outside: TISSUE_PRESSURE,
         };
         let free = vein.free();
         assert_eq!(vein.at(free * 1.01), Default::default());
@@ -322,7 +323,8 @@ mod tests {
             if room / vein.reference > shut {
                 let expected = holding_pressure(&law, vein.venous, room / vein.reference)
                     .unwrap_or(0.0)
-                    .max(0.0);
+                    .max(0.0)
+                    - vein.outside;
                 assert!(
                     (state.pressure - expected).abs() < 1e-6 * expected,
                     "{share}: {} against {expected}",
@@ -367,16 +369,16 @@ mod tests {
         )
     }
 
-    /// At its reference pressure with nothing outside, a channel has its
-    /// reference volume; the hanging arm (upright, elbow 0.299 m below the
-    /// heart) distends it; pressure outside beyond the venous pressure
-    /// empties it.
+    /// At its reference venous pressure with the tissue pressure outside, a
+    /// channel has its reference volume; the hanging arm (upright, elbow
+    /// 0.299 m below the heart) distends it; pressure outside beyond the
+    /// venous pressure empties it.
     #[test]
     fn posture_fills_and_outside_pressure_empties_a_vein() -> Result<(), ChannelError> {
         let law = VenousTubeLaw::oue2017_brachial();
         let channel = brachial()?;
         let n = channel.stations.len();
-        let zero = vec![0.0; n];
+        let zero = vec![TISSUE_PRESSURE; n];
         let rest = channel.state(
             &law,
             &vec![VenousPressure::supine().at_depth(0.0); n],
@@ -398,6 +400,22 @@ mod tests {
         )?;
         assert!(raised.volume < 0.1 * rest.reference_volume);
         assert!(channel.state(&law, &zero, &[0.0]).is_err());
+        // The tissue pressure collapses a vein whose own pressure falls
+        // below it: upright at heart level (4.55 mmHg inside, 2.03 outside)
+        // the vein is open; 4 cm above heart level (1.46 mmHg inside) the
+        // tissue alone shuts it to under a fifth of its reference volume.
+        // (`ryder1944`'s Fig. 7, one supine subject: a forearm vein raised
+        // from below the atrium collapsed 4 cm above it.)
+        let at = |depth: f64| -> Result<f64, ChannelError> {
+            let state = channel.state(
+                &law,
+                &vec![VenousPressure::upright().at_depth(depth); n],
+                &zero,
+            )?;
+            Ok(state.volume / state.reference_volume)
+        };
+        assert!(at(0.0)? > 0.5);
+        assert!(at(-0.04)? < 0.2);
         Ok(())
     }
 

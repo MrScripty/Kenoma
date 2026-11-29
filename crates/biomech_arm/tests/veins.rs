@@ -21,12 +21,13 @@ mod common;
 use std::time::Instant;
 
 use biomech::vessel::hydrostatic::MMHG;
+use biomech::vessel::tube_law::{VenousTubeLaw, REFERENCE_VENOUS_PRESSURE_MMHG};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{BodySettings, Contact, MuscleContact, SolveSettings};
 use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_elbow::{ElbowSettings, TissueElbow};
 use biomech_arm::tissue_stress::StressRecorder;
-use biomech_arm::veins::{summary, VeinBinding, VeinSet};
+use biomech_arm::veins::{summary, VeinBinding, VeinSet, INTERSTITIAL};
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
 use nalgebra::DVector;
@@ -37,6 +38,12 @@ const FLEXORS: [&str; 4] = [
     "brachialis",
     "brachioradialis",
 ];
+
+/// A wall station whose walls hold its vein: it reads more than the
+/// interstitial pressure (Pa), which a station with room reads.
+fn is_held(pressure: f64) -> bool {
+    pressure > INTERSTITIAL + 1e-9
+}
 
 #[test]
 #[ignore = "a measurement that takes several minutes per state"]
@@ -449,7 +456,7 @@ fn measure_the_deep_veins_on_their_channel_walls() -> TestResult {
                 .filter(|(w, _)| w.is_some())
                 .map(|(_, p)| p / MMHG)
                 .collect();
-            let held = on.iter().filter(|p| **p > 0.0).count();
+            let held = on.iter().filter(|p| is_held(**p * MMHG)).count();
             let hi = on.iter().copied().fold(0.0, f64::max);
             let rooms: Vec<f64> = walls.iter().flatten().map(|w| w.room / w.free).collect();
             let room_lo = rooms.iter().copied().fold(f64::INFINITY, f64::min);
@@ -484,26 +491,55 @@ fn measure_the_deep_veins_on_their_channel_walls() -> TestResult {
         for (v, &s) in at_site.iter().enumerate() {
             let reference = veins.veins[v].channel.stations[s].reference_area;
             let room = reading.walls[v][s].map_or(f64::INFINITY, |w| w.room);
-            let lumen = |venous: f64| (reference * supine.law.area_ratio(venous)).min(room);
+            // The vein's transmural pressure: the venous pressure less the
+            // interstitial pressure round it (neurovascular round 3).
+            let lumen_by = |law: &VenousTubeLaw, outside: f64, venous: f64| {
+                (reference * law.area_ratio(venous - outside)).min(room)
+            };
+            let lumen = |venous: f64| lumen_by(&supine.law, INTERSTITIAL, venous);
             let heart = supine.venous.at_heart_level;
-            let hanging = supine
-                .venous
-                .at_depth(supine.heart_height - positions[v][s].y);
+            let depth = supine.heart_height - positions[v][s].y;
+            let hanging = supine.venous.at_depth(depth);
             let (flat, down) = (lumen(heart), lumen(hanging));
             let d = 2.0 * (flat / std::f64::consts::PI).sqrt() * 1e3;
             diameters.push(d);
             rises.push(down / flat - 1.0);
+            // Sensitivities (R40a B.1 and B.5 item 8): the law of rounds 3
+            // to 5, the cuff pressure taken as the transmural pressure with
+            // nothing outside; and that law with the tissue pressure outside
+            // the model's vein only, not Oue's.
+            let cuff_axis = VenousTubeLaw {
+                intravenous_per_cuff: 1.0,
+                intravenous_at_zero_cuff: 0.0,
+                outside_in_fit: 0.0,
+                reference_pressure: REFERENCE_VENOUS_PRESSURE_MMHG * MMHG,
+                ..supine.law
+            };
+            let one_sided = VenousTubeLaw {
+                reference_pressure: REFERENCE_VENOUS_PRESSURE_MMHG * MMHG - INTERSTITIAL,
+                ..cuff_axis
+            };
+            let rise_by = |law: &VenousTubeLaw, outside: f64| {
+                lumen_by(law, outside, hanging) / lumen_by(law, outside, heart) - 1.0
+            };
             println!(
-                "  {} at site A′ (station {s}): room {} mm²; supine at heart level {d:.2} mm \
-                 across; arm hanging (venous {:.1} mmHg) area +{:.1} %",
+                "  {} at site A′ (station {s}), {:.4} m below the humeral head's centre (a column \
+                 of {:.2} mmHg): room {} mm²; supine at heart level {d:.2} mm across; arm \
+                 hanging (venous {:.1} mmHg) area +{:.1} % (the cuff-axis law of rounds 3–5 \
+                 +{:.1} %; that law with the tissue pressure outside the model's vein only, \
+                 not Oue's, +{:.1} %)",
                 veins.veins[v].channel.name,
+                depth,
+                (hanging - heart) / MMHG,
                 if room.is_finite() {
                     format!("{:.2}", room * 1e6)
                 } else {
                     "unbounded (no wall)".into()
                 },
                 hanging / MMHG,
-                100.0 * (down / flat - 1.0)
+                100.0 * (down / flat - 1.0),
+                100.0 * rise_by(&cuff_axis, 0.0),
+                100.0 * rise_by(&one_sided, INTERSTITIAL)
             );
         }
         let mean = |list: &[f64]| list.iter().sum::<f64>() / list.len() as f64;
@@ -643,7 +679,7 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
                         / state.reference_volume
                 })
                 .collect();
-            let held = outside.iter().flatten().filter(|p| **p > 0.0).count();
+            let held = outside.iter().flatten().filter(|p| is_held(**p)).count();
             let largest = outside.iter().flatten().copied().fold(0.0, f64::max);
             let site: Vec<String> = at_site
                 .iter()
@@ -666,7 +702,7 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
                     walls
                         .iter()
                         .zip(out)
-                        .filter(|(w, p)| w.is_some() && **p > 0.0)
+                        .filter(|(w, p)| w.is_some() && is_held(**p))
                         .map(|(w, p)| w.map_or(0.0, |w| (w.traction - p) / MMHG))
                 })
                 .collect();
@@ -777,7 +813,10 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
                     &pose_now,
                 )?;
                 let inside = elbow.bodies.tissue.channel_readings(&pose_now)?;
-                let largest = inside.iter().map(|c| c.pressure).fold(0.0, f64::max);
+                // The channels push with the excess over the interstitial
+                // pressure (neurovascular round 3): add it back to compare
+                // with the readings.
+                let largest = inside.iter().map(|c| c.pressure).fold(0.0, f64::max) + INTERSTITIAL;
                 let (line, volumes) = describe(&after)?;
                 let lines = elbow.bodies.tissue.ledger.as_deref().unwrap_or(&[]);
                 let total = EnergyStep::total(lines);
@@ -824,7 +863,7 @@ fn measure_the_deep_veins_pushing_on_their_walls() -> TestResult {
                     .iter()
                     .zip(&rooms[0])
                     .zip(reading.stations.1.iter().flatten())
-                    .filter(|(_, p)| **p > 0.0)
+                    .filter(|(_, p)| is_held(**p))
                     .filter_map(|((a, b), _)| Some((a.as_ref()?, b.as_ref()?)))
                     .map(|(a, b)| format!("{:+.2} %", 100.0 * (a / b - 1.0)))
                     .collect::<Vec<_>>()
@@ -946,7 +985,7 @@ fn measure_the_wall_traction_as_the_walls_cubes_shrink() -> TestResult {
             .1
             .iter()
             .flatten()
-            .filter(|p| **p > 0.0)
+            .filter(|p| is_held(**p))
             .count();
         let row = format!(
             "{:5.1} mm | {nodes:6} | {rms:8.1} | {pressure:8.1} | {deviator:8.1} | {:7.1} to \
@@ -1050,7 +1089,7 @@ fn measure_the_deep_veins_through_the_curls_angles() -> TestResult {
             let held = walls
                 .iter()
                 .zip(out)
-                .filter(|(w, p)| w.is_some() && **p > 0.0)
+                .filter(|(w, p)| w.is_some() && is_held(**p))
                 .count();
             let hi = out.iter().copied().fold(0.0, f64::max) / MMHG;
             let site = at_site
@@ -1154,7 +1193,7 @@ fn measure_the_deep_veins_through_the_curls_angles() -> TestResult {
             .flatten()
             .zip(one_way.walls.iter().flatten())
             .zip(reading.stations.1.iter().flatten())
-            .filter(|(_, p)| **p > 0.0)
+            .filter(|(_, p)| is_held(**p))
             .filter_map(|((a, b), _)| {
                 Some(format!(
                     "{:+.2} %",
