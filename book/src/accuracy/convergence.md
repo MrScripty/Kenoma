@@ -166,6 +166,8 @@ How small is small enough was measured on one muscle, extensor carpi radialis br
 
 These were measured on 27 November 2026, with the muscle at its atlas size, before its size was set by its measured share (which changed its volume by 4 %). On the arm's 8 mm cubes the body pulls three quarters of its line. From 3 mm down the answer settles, within 0.04 of the 2 mm answer, and it is above the 0.85 that the arm's nine bodies are held to. So 3 mm is that body's cube.
 
+The table's body was held by its origin bound over the atlas's contact with the humerus. Tissue round 20 moved that origin to a tendon from its measured footprint ([Line muscles beside tissue bodies](../solving/line-and-tissue.md)). Held that way on 3 mm cubes, the body pulls 0.82 of its line at 12° and 0.80 at 60°, half active: its fibres work shorter. That ratio compares the body with the model's own line, not with a measurement, and the cube sizes were not measured again for the new origin.
+
 The option is built, but none of the default bodies uses it, so every default run is unchanged. The forearm body that uses it is described in [Line muscles beside tissue bodies](../solving/line-and-tissue.md).
 
 ## What this model leaves out

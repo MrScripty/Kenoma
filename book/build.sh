@@ -28,7 +28,7 @@ encoded="${encoded%$'\x1f'}"
 if [[ -n "${CARGO_ENCODED_RUSTFLAGS:-}" ]]; then encoded="$CARGO_ENCODED_RUSTFLAGS"$'\x1f'"$encoded"; fi
 CARGO_ENCODED_RUSTFLAGS="$encoded" \
   cargo build --locked -p biomech_wasm --release --target wasm32-unknown-unknown
-wasm-bindgen --target web --out-dir book/src/labs/pkg target/wasm32-unknown-unknown/release/biomech_wasm.wasm
+wasm-bindgen --target web --out-dir book/src/labs/pkg "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/biomech_wasm.wasm"
 # The licence notices of the Rust crates compiled into the WebAssembly travel with it.
 python3 tools/book/wasm_notices.py book/src/labs/pkg/THIRD-PARTY-NOTICES.txt
 mkdir -p book/src/labs/vendor

@@ -327,12 +327,9 @@ fn grasp_reproduces_the_worked_example() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn grip_strength_against_measurement_and_the_flexed_wrist() -> TestResult {
-    // The strongest squeeze over the lab's range within one SD of the men
-    // O'Driscoll et al. measured (402.1, SD 131.4 N, via mcfarland2023), and
-    // about a quarter weaker with the wrist bent 40° toward the palm (27 per
-    // cent measured).
+/// The lab's grip curve: its strongest squeeze, the wrist angle where it
+/// is, and the squeeze with the wrist bent 40° toward the palm.
+fn grip_curve() -> Result<(f64, f64, f64), Failure> {
     let lab = lab_with("grasp", &[])?;
     let frame = lab.frame();
     let curve = &plot(&frame, "grip")?.series[0].points;
@@ -346,7 +343,28 @@ fn grip_strength_against_measurement_and_the_flexed_wrist() -> TestResult {
         .find(|p| p[1] == strongest)
         .map_or(f64::NAN, |p| p[0]);
     println!("strongest {strongest:.0} N at {at}°; at 40° {flexed:.0} N");
+    Ok((strongest, at, flexed))
+}
+
+#[test]
+fn grip_strength_against_measurement_and_the_flexed_wrist() -> TestResult {
+    // The strongest squeeze over the lab's range within one SD of the men
+    // O'Driscoll et al. measured (402.1, SD 131.4 N, via mcfarland2023), and
+    // about a quarter weaker with the wrist bent 40° toward the palm (27 per
+    // cent measured). Since passive round M1 the bent wrist is 18 % weaker
+    // (406 and 332 N), outside the 20 to 30 % asked for: a measured miss,
+    // kept failing (Q1, 2026-11-29). Until Q1 the chapter's quotes sat in
+    // this test before the check, and their failure hid it; they are now in
+    // `grip_strength_as_the_grasp_chapter_quotes_it`.
+    let (strongest, _, flexed) = grip_curve()?;
     assert!(((strongest - 402.1) / 131.4).abs() < 1.0);
+    let weaker = 1.0 - flexed / strongest;
+    assert!((0.2..0.3).contains(&weaker), "{weaker}");
+    Ok(())
+}
+
+#[test]
+fn grip_strength_as_the_grasp_chapter_quotes_it() -> TestResult {
     // Quotes, re-measured in the cleanup pass of 2026-11-19 (341 and 253 N
     // before it, at 50.8 N/cm²). Since round 4 the lab's curve is at the
     // voluntary ceiling, 0.96 (arney2025): 394 and 296 N fully active.
@@ -354,11 +372,12 @@ fn grip_strength_against_measurement_and_the_flexed_wrist() -> TestResult {
     // muscles took their measured shares (377 and 284 N before it, on joint
     // round 15's model; quoted 379 and 285). R26a (the forearm's fibre
     // lengths pooled over the sarcomere-normalised cadaver series): 444 and
-    // 337 N before it.
-    assert!(quoted(strongest, 412.0, 1.0));
-    assert!(quoted(flexed, 328.0, 1.0));
-    let weaker = 1.0 - flexed / strongest;
-    assert!((0.2..0.3).contains(&weaker), "{weaker}");
+    // 337 N before it. Passive round M1 (re-pinned in Q1, 2026-11-29): 412
+    // and 328 N before it.
+    let (strongest, at, flexed) = grip_curve()?;
+    assert!(quoted(strongest, 406.0, 1.0));
+    assert!((at + 80.0).abs() < 1e-9, "{at}");
+    assert!(quoted(flexed, 332.0, 1.0));
     // The flexors' load is linear in the weight.
     let one = lab_with("grasp", &[("mass", 1.0)])?;
     let two = lab_with("grasp", &[("mass", 2.0)])?;
@@ -570,8 +589,10 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         // measured sizes, 58.7 N/cm²): 40.5, 11.8, 7.13 and 1.7 before it.
         // 52.3 before R26a's forearm fibre lengths (merged later the same
         // day), 12.5 and 2.2 for the lines.
-        // 52.0 before R26b's pronator teres.
-        51.7,
+        // 52.0 before R26b's pronator teres. 51.7 before passive round M1
+        // (re-pinned in Q1, 2026-11-29: the bodies are built from the line
+        // muscles' re-derived slack lengths).
+        54.8,
         0.1
     ));
     assert!(quoted(
@@ -580,8 +601,9 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             "The line muscles beside them, fully active: bending moment"
         )?,
         // 12.5 before carpus round 4 moved ECU into its groove (12.553 now;
-        // re-pinned by integration lane I1, 2026-11-28).
-        12.6,
+        // re-pinned by integration lane I1, 2026-11-28). 12.6 before passive
+        // round M1 (re-pinned in Q1, 2026-11-29).
+        12.4,
         0.1
     ));
     assert!(quoted(
@@ -589,6 +611,18 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         7.15,
         0.01
     ));
+    // Step 3: the three lines with the most leverage (newly pinned in Q1,
+    // 2026-11-29; the chapter printed 17.8 mm for the first).
+    for (line, lever) in [
+        ("extensor carpi radialis brevis", 17.7),
+        ("flexor carpi radialis", 11.1),
+        ("extensor digitorum", 9.7),
+    ] {
+        let found = readout(&frame, &format!("{line}: moment arm"))?;
+        assert!(quoted(found, lever, 0.1), "{line}: {found}");
+    }
+    // Step 2 at 20°: 2.4 against 31.2 N·m before passive round M1
+    // (re-pinned in Q1, 2026-11-29; the bodies' value is newly pinned).
     let lab = lab_with("beside-the-bodies", &[("elbow", 20.0)])?;
     let frame = lab.frame();
     assert!(quoted(
@@ -596,7 +630,15 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The line muscles beside them, fully active: bending moment"
         )?,
-        2.4,
+        2.3,
+        0.1
+    ));
+    assert!(quoted(
+        readout(
+            &frame,
+            "The muscles with bodies, fully active: bending moment"
+        )?,
+        28.5,
         0.1
     ));
     Ok(())
