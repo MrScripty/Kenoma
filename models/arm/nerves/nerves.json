@@ -144,11 +144,27 @@
   },
   {
    "quantity": "median: carpal tunnel moment arm (mm)",
-   "value": 12.34
+   "value": 12.31
   },
   {
    "quantity": "ulnar: posterior offset at the cubital tunnel (mm)",
    "value": -9.74
+  },
+  {
+   "quantity": "ulnar: medial epicondyle's distal end up the humerus from the flexion axis (mm)",
+   "value": -2.75
+  },
+  {
+   "quantity": "ulnar: groove's proximal end (M3) up the humerus from the flexion axis (mm)",
+   "value": 24.0
+  },
+  {
+   "quantity": "ulnar: trochlea's medial boundary along the axis from the elbow centre (mm)",
+   "value": -23.39
+  },
+  {
+   "quantity": "ulnar: roof length, medial epicondyle to olecranon tip, reference pose (mm)",
+   "value": 31.25
   },
   {
    "quantity": "radial: division level distal of the axis (mm)",
@@ -333,24 +349,24 @@
      "kind": "ring",
      "body": "proximal_row",
      "at": [
-      0.133893668,
-      0.8040969045,
-      0.2570310663
+      0.133859883,
+      0.8040862471,
+      0.2570036968
      ],
      "provenance": "derived",
-     "note": "palmar of the radiocarpal centre by the FDS wrap's 11.26 mm plus the nerve's half-thickness: 12.34 mm"
+     "note": "palmar of the radiocarpal centre by the FDS wrap's 11.23 mm plus the nerve's half-thickness: 12.31 mm"
     },
     {
      "name": "carpal tunnel, distal (division in the palm)",
      "kind": "ring",
      "body": "hand",
      "at": [
-      0.1386730996,
-      0.7859116288,
-      0.2604801502
+      0.1384983163,
+      0.7858518819,
+      0.2603030652
      ],
      "provenance": "annotation level, derived depth",
-     "note": "at the annotated division's level along the hand, 12.34 mm palmar of the hand's axis; moved 17.94 mm from the annotation",
+     "note": "at the annotated division's level along the hand, 12.31 mm palmar of the hand's axis; moved 17.94 mm from the annotation",
      "moved_mm": 17.94
     },
     {
@@ -358,9 +374,9 @@
      "kind": "ring",
      "body": "hand",
      "at": [
-      0.1407561193,
-      0.7418532059,
-      0.2831754024
+      0.1406051193,
+      0.7418517059,
+      0.2830195024
      ],
      "provenance": "annotation, seated",
      "note": "the annotation's point, moved with the seated hand (carpus round 2)"
@@ -370,9 +386,9 @@
      "kind": "tie",
      "body": "hand",
      "at": [
-      0.1747131658,
-      0.6806927445,
-      0.3010806758
+      0.1745621658,
+      0.6806912445,
+      0.3009247758
      ],
      "provenance": "annotation, seated",
      "note": "the annotation's point on the skin of digit 2, moved with the seated hand; the fingers are carried by the hand in this arm"
@@ -530,6 +546,18 @@
      "note": "48.2 mm from the medial epicondyle on the annotated course (patra2026)"
     },
     {
+     "name": "retrocondylar groove, proximal end",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0640072482,
+      1.0635984567,
+      0.1878205804
+     ],
+     "provenance": "derived",
+     "note": "the nerve enters its groove behind the medial epicondyle at the groove's most proximal point (przyklenk2024's M3), taken at the epicondyle's proximal end on the model's humerus, 24.0 mm up the humerus from the flexion axis (its distal end -2.75 mm); on the course from the arcade to the tunnel, held 1.37 mm (the nerve's radius) behind the bone (moved 0.09 mm)"
+    },
+    {
      "name": "cubital tunnel (Osborne's band)",
      "kind": "ring",
      "body": "humerus",
@@ -539,8 +567,26 @@
       0.1921295
      ],
      "provenance": "judged",
-     "note": "the medial epicondyle-olecranon midpoint (R18a 8); 4.64 mm from the annotation",
-     "moved_mm": 4.64
+     "note": "under the edge of the cubital tunnel's roof (R18a 8: its midpoint between the medial epicondyle and the olecranon, 4.64 mm from the annotation); neurovascular round 4: the roof's olecranon end is carried by the ulna, so the station is where the line passes nearest the roof's edge and moves along the course with flexion",
+     "moved_mm": 4.64,
+     "roof": {
+      "from": {
+       "body": "humerus",
+       "at": [
+        0.0684497,
+        1.0485,
+        0.177722
+       ]
+      },
+      "to": {
+       "body": "ulna",
+       "at": [
+        0.0570246,
+        1.05245,
+        0.206537
+       ]
+      }
+     }
     },
     {
      "name": "between the heads of flexor carpi ulnaris",
@@ -584,9 +630,9 @@
      "kind": "ring",
      "body": "pisiform",
      "at": [
-      0.1363125702,
-      0.8003620541,
-      0.2470511131
+      0.1362197232,
+      0.8004304371,
+      0.2468932163
      ],
      "provenance": "judged",
      "note": "5 mm radial of the pisiform point of flexor carpi ulnaris in arm.json"
@@ -596,9 +642,9 @@
      "kind": "ring",
      "body": "hand",
      "at": [
-      0.1413113081,
-      0.776577426,
-      0.2501420814
+      0.1412184611,
+      0.7766458089,
+      0.2499841846
      ],
      "provenance": "measured",
      "note": "24.5 mm distal to the proximal pisiform along the hand (depukat2017)"
@@ -608,9 +654,9 @@
      "kind": "tie",
      "body": "hand",
      "at": [
-      0.1748519597,
-      0.6947133744,
-      0.2223005702
+      0.1747009597,
+      0.6947118744,
+      0.2221446702
      ],
      "provenance": "annotation, seated",
      "note": "the superficial branch's proper palmar digital nerve: the annotation's point on the skin of digit 5, moved with the seated hand"
@@ -632,8 +678,8 @@
       0.206892140493,
       0.970013578966
      ],
-     "least_turn": -1.5707963268,
-     "note": "behind the elbow: the cubital tunnel point's offset -9.74 mm"
+     "least_turn": -0.7853981634,
+     "note": "behind the elbow, from the groove: the cubital tunnel point's offset -9.74 mm"
     }
    ]
   },

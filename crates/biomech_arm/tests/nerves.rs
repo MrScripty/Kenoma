@@ -623,7 +623,251 @@ fn ulnar_strain_proximal_to_the_cubital_tunnel_with_elbow_flexion() -> TestResul
         ulnar_strain_between(&series[1], beads[0], beads[6])?,
         ulnar_strain_between(&series[2], beads[0], beads[6])?
     );
+    // Neurovascular round 4 (R42a 6.1 item 1): the turn's radius is
+    // unmeasured (R42a 1.2: no source gives the groove's radius or the
+    // nerve's distance behind the flexion axis). It stays derived, the tunnel
+    // point's offset from the axis (9.74 mm); printed beside it, two radii
+    // read off the model's humerus: its posterior surface at the axis level
+    // behind the nerve plus the nerve's radius (7.8 + 1.37 = 9.2 mm), and the
+    // least that clears the bone 5 mm above the axis by the nerve's radius
+    // (12.6 mm).
+    let mut sensitivity = Vec::new();
+    for radius in [0.0092, 0.0126] {
+        let mut file = NerveFile::atlas()?.cut_at("ulnar", MIHATA_CUT)?;
+        for line in file.lines.iter_mut().filter(|l| l.name == "ulnar") {
+            for wrap in &mut line.wraps {
+                wrap.radius = radius;
+            }
+        }
+        let set = NerveSet::on(&arm, &file)?.in_condition(BedCondition::Cadaver);
+        let (a, b) = (
+            set.station_arc("ulnar", "arcade of Struthers")
+                .ok_or("no Struthers")?,
+            set.station_arc("ulnar", MIHATA_TUNNEL).ok_or("no tunnel")?,
+        );
+        let opened = set.opened("ulnar", a - 0.03, b)?;
+        let s = follow(&opened, &arm, &table3)?;
+        sensitivity.push(format!(
+            "{:.1} mm {:+.2} % (no-slide bound {:+.2} %)",
+            1e3 * radius,
+            segment(&s[1..])?,
+            100.0 * (bed_length(&s[2])? - bed_length(&s[1])?) / ((b - a) / in_situ)
+        ));
+    }
+    println!(
+        "  the turn's radius (unmeasured; 9.74 mm derived, asserted): {}",
+        sensitivity.join("; ")
+    );
     assert!((change - 9.3).abs() <= 2.6, "{change:.2} %");
+    Ok(())
+}
+
+/// Each of `mihata2025`'s six bead segments' midpoints, laid at 45° with the
+/// forearm and wrist neutral (the Methods; as the bead gauge of
+/// `ulnar_strain_proximal_to_the_cubital_tunnel_with_elbow_flexion`): the
+/// reference arcs of the material under them.
+fn mihata_beads(specimen: &NerveSet, arm: &Arm) -> Found<Vec<f64>> {
+    let laid = follow(
+        specimen,
+        arm,
+        &[
+            &[],
+            &[
+                MIHATA_SHOULDER,
+                ("forearm_pronation", 0.0),
+                ("wrist_flexion", 0.0),
+                ("elbow_flexion", 45.0),
+            ],
+        ],
+    )?;
+    let at45 = laid[1].line("ulnar").ok_or("no ulnar")?;
+    let tunnel45 = at45.station(MIHATA_TUNNEL).ok_or("no tunnel")?.arc;
+    (0..=6)
+        .map(|k| material_at(at45, tunnel45 - 0.060 + 0.010 * f64::from(k)))
+        .collect()
+}
+
+/// Where the material that lay at reference arc `at` now lies along the
+/// line's course (m from its start): its bed point's arc plus its
+/// excursion. On the humerus's spans the course is carried by the humerus,
+/// so its change with the humerus still is the slide against the humerus.
+fn course_position(line: &LineState, at: f64) -> Found<f64> {
+    for pair in line.profile.windows(2) {
+        let (a, b) = (pair[0].reference_arc, pair[1].reference_arc);
+        if b > a && (a..=b).contains(&at) {
+            let t = (at - a) / (b - a);
+            let place = |p: &BedPoint| p.arc + p.excursion;
+            return Ok(place(&pair[0]) + t * (place(&pair[1]) - place(&pair[0])));
+        }
+    }
+    Err("off the line".into())
+}
+
+/// Each bead segment's midpoint's glide (mm, towards the tunnel positive)
+/// from state `a` to state `b`.
+fn mihata_glides(beads: &[f64], a: &NerveState, b: &NerveState) -> Found<Vec<f64>> {
+    let (la, lb) = (
+        a.line("ulnar").ok_or("no ulnar")?,
+        b.line("ulnar").ok_or("no ulnar")?,
+    );
+    beads
+        .windows(2)
+        .map(|w| {
+            let mid = 0.5 * (w[0] + w[1]);
+            Ok(1e3 * (course_position(lb, mid)? - course_position(la, mid)?))
+        })
+        .collect()
+}
+
+#[test]
+fn ulnar_gliding_by_segment_with_wrist_motion_in_mihata_s_specimens() -> TestResult {
+    // mihata2025 (full, Table 1; R42a 2.1 and 6.2 T2): the same 7
+    // fresh-frozen specimens, rig and bead gauge as Table 3. Each segment's
+    // gliding with the wrist from full flexion to full extension, "the
+    // distance from each segment's midpoint, along the segment's line, to
+    // the plane through the epicondyle's reference screw", the segment's own
+    // length change taken out: its midpoint's slide against the humerus,
+    // towards the tunnel positive. Mean ± SEM, n 7; SD = SEM × √7 (derived).
+    //
+    // Like for like: Mihata's specimen as Table 3's (cut at the cord,
+    // shoulder 60°, the exposed stretch opened, cadaver bed), the beads laid
+    // at 45° with the forearm and wrist neutral, the wrist between the
+    // model's range ends (+87° → −79°). The midpoint's slide is read along the
+    // model's course, which the humerus carries over the gauge.
+    //
+    // Asserted: elbow 90°, forearm supinated, segments 1 (proximal) to 6
+    // (at the tunnel) 1.9 ± 0.4, 2.0 ± 0.4, 2.6 ± 0.3, 2.3 ± 0.5, 3.8 ± 0.6
+    // and 5.4 ± 1.1 mm (SEM), each within its SD. It is the segment-by-
+    // segment test of the wrist series that Table 4 asserts as a strain
+    // (`ulnar_strain_with_wrist_extension_at_90_degrees_in_mihata_s_specimens`).
+    // Printed: the elbow extended, supinated (1.4, 0.7, 0.4, 0.9, 0.8, 1.1
+    // mm), and the elbow at 90°, pronated (1.4, 1.7, 1.8, 1.9, 2.9, 4.0 mm).
+    let arm = arm()?;
+    let (specimen, _, _) = mihata_specimen(&arm)?;
+    let beads = mihata_beads(&specimen, &arm)?;
+    let series = |elbow: f64, forearm: (&'static str, f64)| -> Found<Vec<f64>> {
+        let at = |wrist: (&'static str, f64)| {
+            [MIHATA_SHOULDER, forearm, ("elbow_flexion", elbow), wrist]
+        };
+        let (flexed, extended) = (at(FULL_FLEXION), at(FULL_EXTENSION));
+        let s = follow(&specimen, &arm, &[&[], &flexed, &extended])?;
+        mihata_glides(&beads, &s[1], &s[2])
+    };
+    let sd = 7.0_f64.sqrt();
+    let measured = [
+        (1.9, 0.4),
+        (2.0, 0.4),
+        (2.6, 0.3),
+        (2.3, 0.5),
+        (3.8, 0.6),
+        (5.4, 1.1),
+    ];
+    let at90 = series(90.0, FULL_SUPINATION)?;
+    let extended = series(0.0, FULL_SUPINATION)?;
+    let pronated = series(90.0, FULL_PRONATION)?;
+    println!(
+        "ulnar gliding by segment, wrist full flexion → full extension, Mihata's specimen, \
+         segments 1 (proximal) → 6 (at the tunnel), mm towards the tunnel:\n  elbow 90°, \
+         supinated (asserted): {} (mihata2025 Table 1: +1.9, +2.0, +2.6, +2.3, +3.8, +5.4; SD \
+         1.1, 1.1, 0.8, 1.3, 1.6, 2.9)\n  elbow extended, supinated: {} (+1.4, +0.7, +0.4, +0.9, \
+         +0.8, +1.1)\n  elbow 90°, pronated: {} (+1.4, +1.7, +1.8, +1.9, +2.9, +4.0)",
+        listed(&at90, 2),
+        listed(&extended, 2),
+        listed(&pronated, 2)
+    );
+    let outside: Vec<String> = at90
+        .iter()
+        .zip(&measured)
+        .enumerate()
+        .filter(|(_, (model, (mean, sem)))| (*model - mean).abs() > sem * sd)
+        .map(|(k, (model, (mean, sem)))| {
+            format!(
+                "segment {}: {model:+.2} against {mean} ± {:.1}",
+                k + 1,
+                sem * sd
+            )
+        })
+        .collect();
+    assert!(outside.is_empty(), "{}", outside.join("; "));
+    Ok(())
+}
+
+#[test]
+fn ulnar_gliding_by_segment_with_forearm_rotation_in_mihata_s_specimens() -> TestResult {
+    // mihata2025 (full, Table 2; R42a 6.2 T3): the same specimens, the wrist
+    // neutral, the forearm from full supination to full pronation at 90°:
+    // segments 1 → 6 glide 0.3 ± 0.1, 0.3 ± 0.1, 0.4 ± 0.1, 0.4 ± 0.1,
+    // 0.3 ± 0.1 and 0.6 ± 0.2 mm (SEM) towards the tunnel. Printed first
+    // (R42a: print, then assert), as T2's companion.
+    let arm = arm()?;
+    let (specimen, _, _) = mihata_specimen(&arm)?;
+    let beads = mihata_beads(&specimen, &arm)?;
+    let at = |forearm: (&'static str, f64)| {
+        [
+            MIHATA_SHOULDER,
+            ("wrist_flexion", 0.0),
+            ("elbow_flexion", 90.0),
+            forearm,
+        ]
+    };
+    let (supinated, pronated) = (at(FULL_SUPINATION), at(FULL_PRONATION));
+    let s = follow(&specimen, &arm, &[&[], &supinated, &pronated])?;
+    println!(
+        "ulnar gliding by segment, forearm full supination → full pronation, elbow 90°, wrist \
+         neutral, Mihata's specimen, segments 1 → 6: {} mm (mihata2025 Table 2: +0.3, +0.3, \
+         +0.4, +0.4, +0.3, +0.6)",
+        listed(&mihata_glides(&beads, &s[1], &s[2])?, 2)
+    );
+    Ok(())
+}
+
+#[test]
+fn the_epicondyle_olecranon_span_through_flexion() -> TestResult {
+    // R42a 6.2 T8, printed: the cubital tunnel's roof, the retinaculum from
+    // the medial epicondyle to the olecranon, is the tunnel station's roof in
+    // `nerves.json` (neurovascular round 4), its edge the chord between the
+    // atlas's medial-epicondyle and olecranon-tip landmarks. munro2024 (full,
+    // CC BY; 60 elbows of 30 embalmed donors, 17 M 13 F, the elbow angle not
+    // controlled): roof length 32.1 ± 4.8 mm; men 34.1 ± 4.1, women
+    // 29.6 ± 4.6, so 31.85 mm with the sexes weighted equally (the owner's
+    // rule, derived). schuind1995 (abstract): the retinaculum lengthens 45 %
+    // from full extension to full flexion; james2011 (abstract, 11
+    // fresh-frozen): it begins to stretch at 60°. The tip-to-tip chord is not
+    // the retinaculum's attachment line, so its change is a bone check, not
+    // the band's strain.
+    let arm = arm()?;
+    let me = landmark("humerus", "medial_epicondyle")?;
+    let olecranon = landmark("ulna", "olecranon_tip")?;
+    let span = biomech_arm::path_on(
+        "roof",
+        &[
+            biomech_arm::definition::PointDefinition {
+                body: "humerus".into(),
+                at: me.into(),
+            },
+            biomech_arm::definition::PointDefinition {
+                body: "ulna".into(),
+                at: olecranon.into(),
+            },
+        ],
+        &[],
+        &arm.bodies,
+    )?;
+    let lengths = [0.0, 30.0, 60.0, 90.0, 120.0, 145.0]
+        .iter()
+        .map(|&deg| -> Found<f64> {
+            let q = pose(&arm, &[("elbow_flexion", deg)])?;
+            Ok(1e3 * span.state(arm.model.skeleton(), &q)?.length)
+        })
+        .collect::<Found<Vec<f64>>>()?;
+    println!(
+        "the medial epicondyle to the olecranon tip at 0, 30, 60, 90, 120 and 145° of flexion: {} \
+         mm, {:+.0} % from extension to 145° (munro2024: 32.1 ± 4.8 mm, 31.85 with the sexes \
+         weighted equally, embalmed, angle not controlled; schuind1995: +45 % to full flexion; \
+         james2011: stretches from 60°)",
+        listed(&lengths, 1),
+        100.0 * (lengths[5] / lengths[0] - 1.0)
+    );
     Ok(())
 }
 
@@ -716,9 +960,14 @@ fn ulnar_excursion_above_the_epicondyle_with_elbow_flexion() -> TestResult {
     let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
     let moment = ulnar.moments.as_ref().ok_or("no moments")?[elbow].abs();
     let share = moment / gravity_moment(&arm)?;
+    // Neurovascular round 4: the tunnel's station is its roof's edge, which
+    // moves distally along the course with flexion; the places above it are
+    // reference arcs on the humerus's spans, fixed against bone as before.
+    let entry = slide(&states, "ulnar", "retrocondylar groove, proximal end")?;
     println!(
-        "ulnar, elbow 0° → 140°, cadaver: at the tunnel {tunnel:.2} mm (novak2012: about 0; R23a \
-         1-D: 10.05), 3 cm above {three:.2} mm (7 ± 3; R23a 1-D: 7.22), 14 cm above \
+        "ulnar, elbow 0° → 140°, cadaver: past the tunnel's roof {tunnel:.2} mm (novak2012: about \
+         0 against the epicondyle; R23a 1-D, a ring on the humerus: 10.05), at the groove's entry \
+         {entry:.2} mm, 3 cm above the tunnel {three:.2} mm (7 ± 3; R23a 1-D: 7.22), 14 cm above \
          {fourteen:.2} mm (2 ± 2; R23a 1-D: 1.19); largest tension at 140° {tension:.2} N (R23a \
          1-D: 2.45), its moment about the elbow {:.2} % of the gravity moment (R23a: 1.04)",
         100.0 * share
@@ -842,11 +1091,29 @@ fn reported_comparisons_without_a_spread() -> TestResult {
         wrist(&free, "median", "palmar cutaneous branch origin")?,
         wrist(&free, "median", "carpal tunnel, proximal")?
     );
+    // Neurovascular round 4: the tunnel's station is its roof's edge, which
+    // moves along the course with flexion, so the slide against bone at the
+    // elbow is read where the nerve enters its groove (a ring on the
+    // humerus); the slide past the roof's edge is printed beside it.
+    let entry = "retrocondylar groove, proximal end";
     println!(
-        "ulnar at the elbow, 10° → 90°, cadaver: {:.2} mm; frictionless {:.2} (wright2001: 5.1; \
-         R23a 1-D: 5.58)",
+        "ulnar at the elbow, 10° → 90°, cadaver: {:.2} mm against the humerus at the groove's \
+         entry, {:.2} mm past the tunnel's roof; frictionless {:.2} and {:.2} (wright2001: 5.1 \
+         against bone; R23a 1-D: 5.58)",
+        elbow(&cadaver, "ulnar", entry, 10.0, 90.0)?,
         elbow(&cadaver, "ulnar", tunnel, 10.0, 90.0)?,
+        elbow(&free, "ulnar", entry, 10.0, 90.0)?,
         elbow(&free, "ulnar", tunnel, 10.0, 90.0)?
+    );
+    // R42a 6.2 T7 (abstracts; postures and ranges differ, printed only): the
+    // nerve's movement at the proximal tunnel to maximum flexion, against
+    // bone: aoki2005 12.4 ± 2.4 mm (45° → maximum, 7 fresh-frozen), mahan2015
+    // 11.6 ± 1.8 mm (7 fresh arms, with wrist extension), grewal2000 14 mm.
+    println!(
+        "ulnar at the groove's entry, 0° → 140°, cadaver: {:.2} mm; 45° → 140° {:.2} mm \
+         (aoki2005: 12.4 ± 2.4, 45° → maximum; mahan2015: 11.6 ± 1.8; grewal2000: 14)",
+        elbow(&cadaver, "ulnar", entry, 0.0, 140.0)?,
+        elbow(&cadaver, "ulnar", entry, 45.0, 140.0)?
     );
     println!(
         "ulnar at the wrist, 60° extension → 65° flexion, cadaver: {:.2} mm against the ulna, \
@@ -1019,7 +1286,10 @@ fn a_frictionless_bed_is_round_1() -> TestResult {
     assert!((palm - 3.99).abs() < 0.01);
     assert!((upper - 5.55).abs() < 0.01);
     assert!((strain - 2.21).abs() < 0.01);
-    assert!((ulnar - 2.05).abs() < 0.01);
+    // Re-pinned in neurovascular round 4 (the model's own value, not a
+    // measurement): the ulnar line now enters its groove at the epicondyle's
+    // proximal end before it turns, +2.05 → +2.06 %.
+    assert!((ulnar - 2.06).abs() < 0.01);
     assert!((segment - ulnar).abs() < 1e-6);
     Ok(())
 }

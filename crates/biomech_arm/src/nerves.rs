@@ -41,6 +41,20 @@
 //! or within, a fascial septum, or the bones' stations, each sourced), not
 //! any muscle belly within reach.
 //!
+//! **Neurovascular round 4** (R42a section 6.1 item 1). The ulnar nerve's
+//! turn round the elbow starts on the groove behind the medial epicondyle,
+//! above its tunnel: a ring on the humerus where it enters the groove, then
+//! the held cylinder. The cubital tunnel's station is a **roof station**
+//! ([`Roof`]): its retinaculum runs from the epicondyle (humerus) to the
+//! olecranon (ulna), so the station is where the line passes nearest the
+//! roof's edge, and it moves distally along the course as the elbow bends.
+//! The bed's ground there is still the bone's course: the station's node
+//! keeps its share of the span between the bone stations either side, and
+//! the station reports its arc and the nerve's slide past it at the roof's
+//! edge. The bed's own length from the arcade of Struthers to the roof's
+//! edge therefore grows with flexion (Mihata's no-slide bound, nought
+//! before).
+//!
 //! With *f* = 0 ([`Bed::FRICTIONLESS`]) a line is round 1's: its tension, and
 //! with one cross-section its strain, are the same all along it. Lines with
 //! no registered cross-section (the anterior interosseous and axillary
@@ -246,6 +260,22 @@ pub struct StationFile {
     /// How far R18a's landmarks moved the annotated point, mm.
     #[serde(default)]
     pub moved_mm: Option<f64>,
+    /// A ring held by a fibrous roof between two bones (neurovascular round
+    /// 4: the cubital tunnel's retinaculum, from the medial epicondyle to the
+    /// olecranon): the station is not a point of one bone but the place
+    /// where the line passes nearest the roof's edge, the chord between its
+    /// two attachments, so that it moves along the course as the bones
+    /// turn. `at` is then the chord's midpoint in the reference pose.
+    #[serde(default)]
+    pub roof: Option<Roof>,
+}
+
+/// A roof's two attachments, each carried by its bone (world positions in
+/// the reference pose, as a station's).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct Roof {
+    pub from: PointDefinition,
+    pub to: PointDefinition,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -409,8 +439,13 @@ pub const MOTION_STEP: f64 = std::f64::consts::PI / 180.0;
 #[derive(Clone, Debug)]
 struct Line {
     file: LineFile,
-    /// The path from the start to each station (the last: the whole line).
+    /// The path from the start to each station (the last: the whole line;
+    /// `None` at the start and at a roof station).
     prefixes: Vec<Option<MusclePath>>,
+    /// Each roof station's roof edge (`None` at every other station).
+    roofs: Vec<Option<MusclePath>>,
+    /// Each roof station's share of its span in the reference pose.
+    shares: Vec<f64>,
     reference_length: f64,
     reference_arcs: Vec<f64>,
     rest_length: f64,
@@ -442,9 +477,11 @@ pub struct StationState {
     /// The nerve's slide through the station since the reference pose,
     /// metres, distal positive: the nerve material that lay at the station
     /// in the reference pose now lies this far beyond it, towards the line's
-    /// end.
+    /// end. Through a roof station: past the roof's edge, wherever it now
+    /// lies.
     pub excursion: f64,
-    /// Arc length from the line's start along its bed, metres.
+    /// Arc length from the line's start along its bed, metres (a roof
+    /// station's: where its roof's edge now lies).
     pub arc: f64,
     /// The same in the reference pose, metres.
     pub reference_arc: f64,
@@ -537,9 +574,31 @@ fn carried_by<'a>(arm: &Arm, body: &'a str) -> &'a str {
     }
 }
 
+/// The index among the line's path points (its stations less its roof
+/// stations, which are not points of a bone) of station `k`, which must not
+/// be a roof station.
+fn path_index(file: &LineFile, k: usize) -> Result<usize, NerveError> {
+    let problem = |p: String| NerveError::Definition {
+        line: file.name.clone(),
+        problem: p,
+    };
+    match file.stations.get(k) {
+        Some(s) if s.roof.is_none() => Ok(file.stations[..k]
+            .iter()
+            .filter(|s| s.roof.is_none())
+            .count()),
+        Some(s) => Err(problem(format!(
+            "`{}` is a roof station, not a point",
+            s.name
+        ))),
+        None => Err(problem(format!("no station {k}"))),
+    }
+}
+
 fn line_path(arm: &Arm, file: &LineFile, upto: usize) -> Result<MusclePath, NerveError> {
     let points: Vec<PointDefinition> = file.stations[..=upto]
         .iter()
+        .filter(|s| s.roof.is_none())
         .map(|s| PointDefinition {
             body: carried_by(arm, &s.body).to_string(),
             at: s.at,
@@ -558,7 +617,7 @@ fn line_path(arm: &Arm, file: &LineFile, upto: usize) -> Result<MusclePath, Nerv
             }
         };
         wraps.push(WrapDefinition {
-            after_point: wrap.after_station,
+            after_point: path_index(file, wrap.after_station)?,
             body: wrap.body.clone(),
             surface: Surface::Cylinder {
                 point: wrap.point,
@@ -597,21 +656,18 @@ fn path_state(
         })
 }
 
-fn length_of(
-    arm: &Arm,
-    path: &MusclePath,
-    q: &DVector<f64>,
-    line: &str,
-) -> Result<(f64, DVector<f64>), NerveError> {
-    let state = path_state(arm, path, q, line)?;
-    Ok((state.length, state.moment_arms))
-}
-
 /// One line's bed in a pose: its station arcs, their moment arms, the
 /// stations' world positions and the whole line as a polyline (world, m).
 #[derive(Clone, Debug)]
 struct LineBed {
+    /// Each station's node's arc along the bed (a roof station's at its
+    /// reference share of its span: `line_bed`).
     arcs: Vec<f64>,
+    /// Each station's own arc: a roof station's where its roof's edge is.
+    marks: Vec<f64>,
+    /// Each roof station's share of its span where its roof's edge is (0
+    /// at every other station).
+    shares: Vec<f64>,
     arms: Vec<DVector<f64>>,
     stations: Vec<Vector3<f64>>,
     polyline: Vec<Vector3<f64>>,
@@ -619,6 +675,213 @@ struct LineBed {
 
 /// Each line's bed in a pose.
 type Beds = Vec<LineBed>;
+
+/// The path between a roof's two attachments (its edge, a chord).
+fn roof_path(arm: &Arm, file: &LineFile, roof: &Roof) -> Result<MusclePath, NerveError> {
+    let point = |p: &PointDefinition| PointDefinition {
+        body: carried_by(arm, &p.body).to_string(),
+        at: p.at,
+    };
+    path_on(
+        &file.name,
+        &[point(&roof.from), point(&roof.to)],
+        &[],
+        &arm.bodies,
+    )
+    .map_err(|source| NerveError::Path {
+        line: file.name.clone(),
+        source,
+    })
+}
+
+/// The closest points of segments `p0 p1` and `q0 q1`: their parameters
+/// along each (0 to 1) and the distance between them (Ericson, *Real-Time
+/// Collision Detection*, 5.1.9).
+fn closest_between(
+    (p0, p1): (Vector3<f64>, Vector3<f64>),
+    (q0, q1): (Vector3<f64>, Vector3<f64>),
+) -> (f64, f64, f64) {
+    let (d1, d2, r) = (p1 - p0, q1 - q0, p0 - q0);
+    let (a, e, f) = (d1.dot(&d1), d2.dot(&d2), d2.dot(&r));
+    let (s, t) = if a <= f64::EPSILON && e <= f64::EPSILON {
+        (0.0, 0.0)
+    } else if a <= f64::EPSILON {
+        (0.0, (f / e).clamp(0.0, 1.0))
+    } else {
+        let c = d1.dot(&r);
+        if e <= f64::EPSILON {
+            ((-c / a).clamp(0.0, 1.0), 0.0)
+        } else {
+            let b = d1.dot(&d2);
+            let denominator = a * e - b * b;
+            let mut s = if denominator > 0.0 {
+                ((b * f - c * e) / denominator).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            let mut t = (b * s + f) / e;
+            if t < 0.0 {
+                t = 0.0;
+                s = (-c / a).clamp(0.0, 1.0);
+            } else if t > 1.0 {
+                t = 1.0;
+                s = ((b - c) / a).clamp(0.0, 1.0);
+            }
+            (s, t)
+        }
+    };
+    let gap = (p0 + d1 * s - (q0 + d2 * t)).norm();
+    (s, t, gap)
+}
+
+/// Where the span `span` (a polyline from one station to the next) passes
+/// nearest the roof's edge `edge`: the share of the span's polyline length
+/// before that place, the place, and the segment it lies on.
+fn roof_crossing(
+    span: &[Vector3<f64>],
+    edge: (Vector3<f64>, Vector3<f64>),
+) -> Option<(f64, Vector3<f64>, usize)> {
+    let mut best: Option<(f64, f64, Vector3<f64>, usize)> = None;
+    let mut before = 0.0;
+    for (i, pair) in span.windows(2).enumerate() {
+        let (s, _, gap) = closest_between((pair[0], pair[1]), edge);
+        let piece = (pair[1] - pair[0]).norm();
+        if best.is_none_or(|(g, ..)| gap < g) {
+            best = Some((
+                gap,
+                before + s * piece,
+                pair[0] + (pair[1] - pair[0]) * s,
+                i,
+            ));
+        }
+        before += piece;
+    }
+    let (_, along, at, segment) = best?;
+    (before > 0.0).then_some((along / before, at, segment))
+}
+
+/// The point at share `share` of the polyline `span`'s length, and the
+/// segment it lies on.
+fn along(span: &[Vector3<f64>], share: f64) -> (Vector3<f64>, usize) {
+    let total: f64 = span.windows(2).map(|p| (p[1] - p[0]).norm()).sum();
+    let mut left = share * total;
+    for (i, pair) in span.windows(2).enumerate() {
+        let piece = (pair[1] - pair[0]).norm();
+        if left <= piece || i + 2 == span.len() {
+            let t = if piece > 0.0 {
+                (left / piece).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            return (pair[0] + (pair[1] - pair[0]) * t, i);
+        }
+        left -= piece;
+    }
+    (span.first().copied().unwrap_or_default(), 0)
+}
+
+/// Line `file`'s bed in pose `q`, from its paths to each station
+/// (`prefixes`, `None` for a roof station) and its roofs' edges (`roofs`).
+///
+/// A roof station is not a point of the bed's ground: the bed between its
+/// neighbouring stations is the bone's course, which the roof's edge moves
+/// along. So its node in the bed keeps its reference share of the span
+/// between its neighbours (`shares`, the shares in the reference pose;
+/// `None` while they are being found, in the reference pose itself), with
+/// the arc, moment arm and polyline vertex that share gives, and the roof's
+/// own place, where the span passes nearest the roof's edge, is its mark
+/// (`LineBed::marks`): the arc through which the nerve's slide at the
+/// station is read.
+fn line_bed(
+    arm: &Arm,
+    file: &LineFile,
+    prefixes: &[Option<MusclePath>],
+    roofs: &[Option<MusclePath>],
+    shares: Option<&[f64]>,
+    q: &DVector<f64>,
+) -> Result<LineBed, NerveError> {
+    let n = file.stations.len();
+    let problem = |p: String| NerveError::Definition {
+        line: file.name.clone(),
+        problem: p,
+    };
+    let state = |path: &MusclePath| path_state(arm, path, q, &file.name);
+    let mut bed = LineBed {
+        arcs: vec![0.0; n],
+        marks: vec![0.0; n],
+        shares: vec![0.0; n],
+        arms: vec![DVector::zeros(q.len()); n],
+        stations: vec![Vector3::zeros(); n],
+        polyline: Vec::new(),
+    };
+    let mut last = 0;
+    let mut roof_at: Option<usize> = None;
+    let mut inserts: Vec<(usize, Vector3<f64>)> = Vec::new();
+    for k in 1..n {
+        let Some(prefix) = prefixes[k].as_ref() else {
+            if roof_at.replace(k).is_some() || k + 1 == n {
+                return Err(problem(
+                    "a roof station needs a station of a bone after it, and one roof per span"
+                        .into(),
+                ));
+            }
+            continue;
+        };
+        let now = state(prefix)?;
+        if last == 0 {
+            bed.stations[0] = now.points.first().copied().unwrap_or_default();
+        }
+        bed.arcs[k] = now.length;
+        bed.marks[k] = now.length;
+        bed.arms[k] = now.moment_arms.clone();
+        bed.stations[k] = now.points.last().copied().unwrap_or_default();
+        if let Some(r) = roof_at.take() {
+            let roof = roofs[r]
+                .as_ref()
+                .ok_or_else(|| problem("a roof station without its roof".into()))?;
+            // the span's polyline, from the station before the roof on
+            let start = if last == 0 {
+                0
+            } else {
+                let at = bed.stations[last];
+                now.points
+                    .iter()
+                    .rposition(|x| (x - at).norm() < 1e-9)
+                    .ok_or_else(|| problem("a station lies off its line".into()))?
+            };
+            let span = &now.points[start..];
+            let edge = state(roof)?.points;
+            let (Some(&a), Some(&b)) = (edge.first(), edge.last()) else {
+                return Err(problem("a roof without its edge".into()));
+            };
+            let (share, ..) = roof_crossing(span, (a, b))
+                .ok_or_else(|| problem("a roof over a span of no length".into()))?;
+            let fixed = shares.map_or(share, |s| s[r]);
+            if !(fixed > 1e-6 && fixed < 1.0 - 1e-6) {
+                return Err(problem(format!(
+                    "the roof `{}` lies at an end of its span (share {fixed})",
+                    file.stations[r].name
+                )));
+            }
+            let (a_i, a_k) = (bed.arcs[last], bed.arcs[k]);
+            bed.arcs[r] = a_i + (a_k - a_i) * fixed;
+            bed.marks[r] = a_i + (a_k - a_i) * share;
+            bed.shares[r] = share;
+            bed.arms[r] = &bed.arms[last] + (&bed.arms[k] - &bed.arms[last]) * fixed;
+            let (at, segment) = along(span, fixed);
+            bed.stations[r] = at;
+            inserts.push((start + segment + 1, at));
+        }
+        if k + 1 == n {
+            bed.polyline = now.points;
+        }
+        last = k;
+    }
+    for (index, at) in inserts.into_iter().rev() {
+        bed.polyline.insert(index.min(bed.polyline.len()), at);
+    }
+    Ok(bed)
+}
 
 impl NerveSet {
     /// The lines of `file` on `arm`, their slack lengths set so that each
@@ -642,14 +905,25 @@ impl NerveSet {
                 return Err(problem("a line needs at least two stations".into()));
             }
             let last = line.stations.len() - 1;
+            if line.stations[0].roof.is_some() {
+                return Err(problem("a line cannot start at a roof station".into()));
+            }
             let mut prefixes = vec![None];
+            let mut roofs = vec![None];
             for k in 1..=last {
-                prefixes.push(Some(line_path(arm, line, k)?));
+                match &line.stations[k].roof {
+                    Some(roof) => {
+                        prefixes.push(None);
+                        roofs.push(Some(roof_path(arm, line, roof)?));
+                    }
+                    None => {
+                        prefixes.push(Some(line_path(arm, line, k)?));
+                        roofs.push(None);
+                    }
+                }
             }
-            let mut reference_arcs = vec![0.0];
-            for prefix in prefixes.iter().flatten() {
-                reference_arcs.push(length_of(arm, prefix, &reference, &line.name)?.0);
-            }
+            let found = line_bed(arm, line, &prefixes, &roofs, None, &reference)?;
+            let (reference_arcs, shares) = (found.arcs, found.shares);
             let reference_length = reference_arcs[last];
             // Every origin must name a line before it.
             let parent = |of: &str| {
@@ -706,6 +980,8 @@ impl NerveSet {
             lines.push(Line {
                 file: line.clone(),
                 prefixes,
+                roofs,
+                shares,
                 reference_length,
                 reference_arcs,
                 rest_length: reference_length / (1.0 + law.in_situ_strain),
@@ -835,23 +1111,14 @@ impl NerveSet {
         self.lines
             .iter()
             .map(|line| {
-                let mut bed = LineBed {
-                    arcs: vec![0.0],
-                    arms: vec![DVector::zeros(q.len())],
-                    stations: Vec::with_capacity(line.prefixes.len()),
-                    polyline: Vec::new(),
-                };
-                for prefix in line.prefixes.iter().flatten() {
-                    let state = path_state(arm, prefix, q, &line.file.name)?;
-                    if bed.stations.is_empty() {
-                        bed.stations.extend(state.points.first().copied());
-                    }
-                    bed.stations.extend(state.points.last().copied());
-                    bed.arcs.push(state.length);
-                    bed.arms.push(state.moment_arms);
-                    bed.polyline = state.points;
-                }
-                Ok(bed)
+                line_bed(
+                    arm,
+                    &line.file,
+                    &line.prefixes,
+                    &line.roofs,
+                    Some(&line.shares),
+                    q,
+                )
             })
             .collect()
     }
@@ -864,67 +1131,77 @@ impl NerveSet {
             .lines
             .iter()
             .zip(beds)
-            .map(|(line, LineBed { arcs, arms, .. })| {
-                let profile = self.layout.profile(line.chain, arcs, memory);
-                let elements = self.layout.elements(&self.law, line.chain, arcs, memory);
-                let material = |p: Option<&BedPoint>| p.map_or(0.0, |p| p.arc + p.excursion);
-                let length = material(profile.last()) - material(profile.first());
-                let peak = elements
-                    .iter()
-                    .flatten()
-                    .fold(f64::MIN, |a, &(e, _)| a.max(e));
-                let peak_beyond = (1.0 + peak) / in_situ - 1.0;
-                let tension = line.area.map(|_| {
-                    elements
+            .map(
+                |(
+                    line,
+                    LineBed {
+                        arcs, marks, arms, ..
+                    },
+                )| {
+                    let profile = self.layout.profile(line.chain, arcs, memory);
+                    let elements = self.layout.elements(&self.law, line.chain, arcs, memory);
+                    let material = |p: Option<&BedPoint>| p.map_or(0.0, |p| p.arc + p.excursion);
+                    let length = material(profile.last()) - material(profile.first());
+                    let peak = elements
                         .iter()
                         .flatten()
-                        .fold(0.0, |a: f64, &(_, t)| a.max(t))
-                });
-                let moments = line.area.map(|_| {
-                    let mut m = DVector::zeros(self.reference.len());
-                    for (k, span) in elements.iter().enumerate() {
-                        let mean =
-                            span.iter().map(|&(_, t)| t).sum::<f64>() / span.len().max(1) as f64;
-                        m += (&arms[k + 1] - &arms[k]) * mean;
-                    }
-                    m
-                });
-                let excursions = self.layout.station_excursions(line.chain, memory);
-                let stations = line
-                    .file
-                    .stations
-                    .iter()
-                    .enumerate()
-                    .map(|(k, s)| StationState {
-                        name: s.name.clone(),
-                        kind: s.kind,
-                        excursion: excursions[k],
-                        arc: arcs[k],
-                        reference_arc: line.reference_arcs[k],
-                    })
-                    .collect();
-                LineState {
-                    name: line.file.name.clone(),
-                    nerve: line.file.nerve.clone(),
-                    length,
-                    rest_length: line.rest_length,
-                    reference_length: line.reference_length,
-                    strain: length / line.rest_length - 1.0,
-                    strain_beyond_in_situ: length / line.reference_length - 1.0,
-                    peak_strain_beyond_in_situ: peak_beyond,
-                    stress: self.law.stress(peak),
-                    tension,
-                    moments,
-                    passed: self
-                        .thresholds
+                        .fold(f64::MIN, |a, &(e, _)| a.max(e));
+                    let peak_beyond = (1.0 + peak) / in_situ - 1.0;
+                    let tension = line.area.map(|_| {
+                        elements
+                            .iter()
+                            .flatten()
+                            .fold(0.0, |a: f64, &(_, t)| a.max(t))
+                    });
+                    let moments = line.area.map(|_| {
+                        let mut m = DVector::zeros(self.reference.len());
+                        for (k, span) in elements.iter().enumerate() {
+                            let mean = span.iter().map(|&(_, t)| t).sum::<f64>()
+                                / span.len().max(1) as f64;
+                            m += (&arms[k + 1] - &arms[k]) * mean;
+                        }
+                        m
+                    });
+                    let excursions = self.layout.station_excursions(line.chain, memory);
+                    let stations = line
+                        .file
+                        .stations
                         .iter()
-                        .filter(|t| peak_beyond >= t.strain_beyond_in_situ)
-                        .map(|t| t.name.clone())
-                        .collect(),
-                    stations,
-                    profile,
-                }
-            })
+                        .enumerate()
+                        .map(|(k, s)| StationState {
+                            name: s.name.clone(),
+                            kind: s.kind,
+                            // through a roof station, the slide past its
+                            // roof's edge: the material at its node less how far
+                            // the edge lies beyond the node
+                            excursion: excursions[k] - (marks[k] - arcs[k]),
+                            arc: marks[k],
+                            reference_arc: line.reference_arcs[k],
+                        })
+                        .collect();
+                    LineState {
+                        name: line.file.name.clone(),
+                        nerve: line.file.nerve.clone(),
+                        length,
+                        rest_length: line.rest_length,
+                        reference_length: line.reference_length,
+                        strain: length / line.rest_length - 1.0,
+                        strain_beyond_in_situ: length / line.reference_length - 1.0,
+                        peak_strain_beyond_in_situ: peak_beyond,
+                        stress: self.law.stress(peak),
+                        tension,
+                        moments,
+                        passed: self
+                            .thresholds
+                            .iter()
+                            .filter(|t| peak_beyond >= t.strain_beyond_in_situ)
+                            .map(|t| t.name.clone())
+                            .collect(),
+                        stations,
+                        profile,
+                    }
+                },
+            )
             .collect();
         NerveState { lines }
     }
@@ -939,7 +1216,9 @@ impl NerveSet {
     /// The excursion (metres, distal positive) at the place on line `line`'s
     /// bed `distance` beyond station `station` (negative: before it), which
     /// must lie on spans whose stations are all carried by the station's
-    /// body, so that the place is a fixed point of the bed.
+    /// body, so that the place is a fixed point of the bed (a roof station,
+    /// which moves along the bed, may be `station` itself but not an end of
+    /// the span holding the place).
     pub fn excursion_beyond(
         &self,
         state: &NerveState,
@@ -978,13 +1257,21 @@ impl NerveSet {
                 .stations
                 .get(next)
                 .ok_or_else(|| problem("the place lies beyond the line's end".into()))?;
-            if &neighbour.body != body {
+            // a roof station moves along the bed: only a span between two
+            // stations of the body is a fixed part of it
+            if &neighbour.body != body || neighbour.roof.is_some() {
                 return Err(problem(format!(
                     "{distance} m from `{station}` does not lie on spans within one body"
                 )));
             }
             let arc = found.reference_arcs[next];
             if (distance >= 0.0 && arc >= target) || (distance < 0.0 && arc <= target) {
+                if found.file.stations[j].roof.is_some() {
+                    return Err(problem(format!(
+                        "{distance} m from `{station}` lies next to a roof station, which \
+                         moves along the bed"
+                    )));
+                }
                 break;
             }
             j = next;
@@ -1161,6 +1448,75 @@ mod tests {
             assert!(s > last);
             last = s;
         }
+        Ok(())
+    }
+
+    /// Two segments' closest points: crossing segments meet, parallel ones
+    /// keep their gap, and the parameters stay on the segments.
+    #[test]
+    fn the_closest_points_of_two_segments() {
+        let x = Vector3::x();
+        let y = Vector3::y();
+        let (s, t, gap) = closest_between((-x, x), (-y + Vector3::z(), y + Vector3::z()));
+        assert!((s - 0.5).abs() < 1e-12 && (t - 0.5).abs() < 1e-12 && (gap - 1.0).abs() < 1e-12);
+        let (s, _, gap) = closest_between((Vector3::zeros(), x), (x * 2.0 + y, x * 3.0 + y));
+        assert!((s - 1.0).abs() < 1e-12 && (gap - 2.0_f64.sqrt()).abs() < 1e-12);
+    }
+
+    /// Neurovascular round 4: the ulnar nerve's cubital tunnel station is
+    /// its roof's edge. In the reference pose its mark is its node; as the
+    /// elbow bends the roof's olecranon end turns with the ulna and the
+    /// edge moves distally along the course (the bed's own length to it
+    /// grows), while its node keeps its share of the span from the groove's
+    /// entry to the FCU heads, whose stations are carried by bone.
+    #[test]
+    fn a_roof_station_moves_along_the_course_as_the_bones_turn(
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let arm = Arm::atlas(biomech::model::Tendon::Rigid)?;
+        let set = NerveSet::atlas(&arm)?;
+        let line = set
+            .lines
+            .iter()
+            .find(|l| l.file.name == "ulnar")
+            .ok_or("no ulnar")?;
+        let roof = line
+            .file
+            .stations
+            .iter()
+            .position(|s| s.roof.is_some())
+            .ok_or("no roof station")?;
+        let reference = line_bed(
+            &arm,
+            &line.file,
+            &line.prefixes,
+            &line.roofs,
+            Some(&line.shares),
+            &set.reference,
+        )?;
+        assert!((reference.marks[roof] - reference.arcs[roof]).abs() < 1e-12);
+        let mut q = set.reference.clone();
+        q[arm.coordinate("elbow_flexion").ok_or("no elbow")?] = 90_f64.to_radians();
+        let bent = line_bed(
+            &arm,
+            &line.file,
+            &line.prefixes,
+            &line.roofs,
+            Some(&line.shares),
+            &q,
+        )?;
+        let (before, after) = (
+            reference.marks[roof] - reference.marks[roof - 1],
+            bent.marks[roof] - bent.marks[roof - 1],
+        );
+        assert!(after > before + 5e-3, "{before} → {after}");
+        let share =
+            |b: &LineBed| (b.arcs[roof] - b.arcs[roof - 1]) / (b.arcs[roof + 1] - b.arcs[roof - 1]);
+        assert!((share(&bent) - share(&reference)).abs() < 1e-12);
+        // its node is a vertex of the course, as every station's
+        assert!(bent
+            .polyline
+            .iter()
+            .any(|p| (p - bent.stations[roof]).norm() < 1e-12));
         Ok(())
     }
 }
