@@ -222,7 +222,7 @@ The arm in this laboratory is the Arm26 model of the elbow ([Arm26](../appendix/
 
 The arm's controller shares every load by the rule of this chapter: the least sum of squared activations. With fixed capacities that problem has a single lowest point, so **it gives one answer, and only one**. Each flexor is switched on in proportion to its capacity.
 
-In the arm of tissue, the muscle bodies take their activations from the same rule, worked on the line muscles that stand beside them. So the bodies cannot change the ratios between the flexors. At the end of the 2 kg tissue curl, holding at 110° with the forearm palm up, the activations were 0.312 for the long head of biceps, 0.268 for its short head, 0.670 for brachialis and 0.460 for brachioradialis (R35a, section 0, from the run of tissue round 19). Brachialis was at 2.15 times the long head, and brachioradialis at 1.47 times.
+In the arm of tissue, the muscle bodies take their activations from the same rule, worked on the line muscles that stand beside them. So the bodies cannot change the ratios between the flexors. At the end of the 2 kg tissue curl as recorded on 28 November 2026, holding at 110° with the forearm palm up, the activations were 0.416 for the long head of biceps, 0.254 for its short head, 0.672 for brachialis and 0.471 for brachioradialis (tissue round 20, section 9.6). Brachialis was at 1.62 times the long head, and brachioradialis at 1.13 times (**derived**). Research round R35a worked from the run of tissue round 19, before the passive round: 0.312, 0.268, 0.670 and 0.460, ratios of 2.15 and 1.47 (R35a, section 0). The analysis below keeps R35a's numbers.
 
 ### Measuring activation: EMG normalised to MVC
 
@@ -243,7 +243,7 @@ Brachialis lies under biceps, so an electrode on the skin over it mostly hears b
 
 The ratios are **derived**. In words: with the palm up, brachialis and the long head of biceps work about equally hard, and brachioradialis is nearly quiet. With the palm down, biceps is almost silent and brachialis and brachioradialis carry the hold. From the spread between subjects, R35a worked out ratio windows at 7.2 N·m with the palm up: 0.30 to 1.20 for brachialis over the long head, and 0.04 to 0.58 for brachioradialis over the long head (**derived**).
 
-**The model's split is off by about twice the window.** The curl's 2.15 and 1.47 lie well outside both windows. That comparison is not yet like for like. The curl holds at 110° with the shoulder in the atlas pose and a weight in the hand, while Naito's subjects held at 90° with the shoulder flexed and a cord at the wrist. So it is a statement of direction until the line model is run in Naito's posture.
+**The model's split is outside the windows.** R35a's 2.15 and 1.47 lie well outside both windows, and the recorded curl's 1.62 and 1.13 lie outside them too. That comparison is not yet like for like. The curl holds at 110° with the shoulder in the atlas pose and a weight in the hand, while Naito's subjects held at 90° with the shoulder flexed and a cord at the wrist. So it is a statement of direction until the line model is run in Naito's posture.
 
 **A second method disagrees with the first.** Shear-wave elastography measures how fast a shear wave crosses a muscle, which rises with the muscle's force. In 13 men at 90° with the palm up, it found brachialis stiffening first and levelling off by about 14 % MVC, brachioradialis next, and biceps only above about 11 % MVC ([Grinspan et al. 2023](../appendix/sources.md#grinspan2023)). That ordering disagrees with Naito's EMG about brachioradialis and about who starts first. EMG measures the drive to a muscle and elastography a stand-in for its force, so the two are kept as separate tests and never averaged.
 
@@ -258,7 +258,7 @@ This chapter's rule is the field's usual choice, and like the others it is unval
 
 $$ \frac{a_i}{a_j} = \left(\frac{k_i}{k_j}\right)^{1/(p-1)} $$
 
-In words: the muscle with the larger capacity is always the more active one, whatever the power. In the curl, brachioradialis has 1.47 times the long head's capacity. Powers of 2, 3, 4 and 10 give a ratio of 1.47, 1.21, 1.14 and 1.04, and the limit of very high powers gives 1. None comes near 0.04 to 0.58 (**derived**). A rule that passes would have to bring in something the capacities leave out. One measured candidate is the forearm's turning: a supinated hand holding a weight must resist a pronating moment, and biceps is a supinator.
+In words: the muscle with the larger capacity is always the more active one, whatever the power. In tissue round 19's curl, brachioradialis had 1.47 times the long head's capacity. Powers of 2, 3, 4 and 10 give a ratio of 1.47, 1.21, 1.14 and 1.04, and the limit of very high powers gives 1. None comes near 0.04 to 0.58 (**derived**). A rule that passes would have to bring in something the capacities leave out. One measured candidate is the forearm's turning: a supinated hand holding a weight must resist a pronating moment, and biceps is a supinator.
 
 ### What the three-dimensional bodies add
 

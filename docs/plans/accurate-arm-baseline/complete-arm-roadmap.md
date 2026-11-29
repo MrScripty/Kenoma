@@ -173,6 +173,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - *Next:* more MULTIS donors for the brachialis layer; `seo2008`'s grip-level table as a like-for-like check; the near-extension elbow shortfall is not leverage (`akagi2012`, an in-vivo study near extension).
 
 - **Integration I1** (2026-11-28, `reports/integration-2026-11-28.md`). This is the merged model's first full count: 13 tests fail, 11 against measurement (wrist 5, shoulder 1, elbow 1, hand 3, nerves 1) and 2 against the model itself. Its 11 failing chapter-number tests were re-pinned. Lesson for every round: a change to the line model's forearm paths (here carpus round 4's ECU groove) moves elbow and wrist torques quoted in five chapters, so a round that moves a path re-runs `biomech_labs` before it merges.
+- **Quote lane Q1** (2026-11-29, `reports/quotes-q1.md`). The laboratories' chapter quotes re-measured after passive round M1 and re-pinned in nine chapters; `biomech_labs` passes but for one test. That test, the grip with the wrist bent 40° (18 % weaker against 27 % measured), had been hidden behind the grip quote; it is a measured miss, kept failing. Lesson: put a chapter's quotes in their own test, so that a stale quote cannot hide a comparison with measurement.
 
 ## Rules carried by every round
 

@@ -36,6 +36,8 @@ Two earlier runs on the model before its last change differed by up to 0.567°. 
 
 **First, the same model.** One disagreement had a plainer cause. The committed recording of the curl differs from a fresh run of the "new default" by up to 0.88°, 0.60 N·m and 52.6 N. That is more than the spread above, because the model had changed: a merge of the hand's model entered after the recording was made. Before two runs are compared, check that they ran the same model.
 
+**Then, one change at a time.** Tissue round 20 met the same question about cost. On a merged model the default curl took 4,393 iterations to reach 0.66 s, against 2,106 for the round before: about twice as dear. Three changes had come in together. The round rebuilt the tissue with each undone in turn and counted the setup and first twelve steps of each. A binding of the long head of triceps over 459 mm² beside the lengthened olecranon was the cause: it took 4.5 times the first balance's iterations and 18 times its line-search trials. The other two changes were within the noise, for a change of 10⁻⁵ in one solver constant moved the twelve steps' count by 12 to 27 %. With the long head bound on its measured insertion instead, the whole curl took 12,340 iterations, against 12,763 in the round before (tissue round 20, sections 9.3 and 9.4).
+
 ## The reproducibility band
 
 A difference can only be judged against the model's own spread. P20 built a rule for that, a **reproducibility band**: the range within which runs of the default fall when nothing physical has changed. The rule is in `tools/research/p20/curl_band.py`. It has three parts.
@@ -111,7 +113,7 @@ Counts have a spread of their own. The default's iterations ranged from 10,267 t
 - **A calibrated band.** Four default runs are too few. The fifth was stopped part way through the curl.
 - **Whether tighter stopping removes the spread.** It was measured over twelve steps, not over a whole curl.
 - **A second run of `predict-carry`,** and any whole-curl run of the other options.
-- **Today's model.** The numbers are from the model of 28 November 2026. P20 asked for the committed recording to be made again from the current model.
+- **Today's model.** The numbers are from P20's model of 28 November 2026. The committed recording was made again later that day, by tissue round 20 on the passive round's model; P20's band has not been re-run on it.
 - **Which points of contact switch.** The runs record how many contacts switch in each step, not which, so a fork in the contacts inside a step is not ruled out.
 
 ## Summary
