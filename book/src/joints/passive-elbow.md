@@ -127,7 +127,11 @@ It gives $5 \times 10^{-5}$ of $F_0$ at $l = 1$, 0.0027 at 1.2, 0.043 at 1.34, 1
 
 Fibre and fascicle curves exist for an arm muscle, flexor carpi ulnaris ([de Bruin et al. 2014](../appendix/sources.md#debruin2014)). But a whole muscle is several times stiffer than its fascicles ([Binder-Markey et al. 2021](../appendix/sources.md#bindermarkey2021)), so they are not like for like with a line muscle.
 
-**Where the curve stops being measured.** Persad measured up to $l = 1.34$; beyond it the exponential is an extrapolation. Over the joints' ranges, 31 of the 48 tabulated muscles go past 1.34 somewhere, 11 past 1.5 and 4 past 1.6: extensor carpi radialis brevis (1.61), flexor carpi radialis (1.62), palmaris longus (1.63) and the long head of triceps (1.70, with the shoulder abducted 150° and the elbow flexed 145°). There the curve gives passive pulls of several $F_0$ that no measurement supports. One test fails because of it ([Holding a weight with the fingers](../arm/grasp.md)): with the wrist flexed 60°, extensor indicis finds no balance below 5 $F_0$.
+**Where the curve stops being measured.** Persad measured up to $l = 1.34$; beyond it the exponential is an extrapolation. Over the joints' ranges, 31 of the 48 tabulated muscles go past 1.34 somewhere, 11 past 1.5 and 4 past 1.6: extensor carpi radialis brevis (1.61), flexor carpi radialis (1.62), palmaris longus (1.63) and the long head of triceps (1.70, with the shoulder abducted 150° and the elbow flexed 145°). There the curve gives passive pulls of several $F_0$ that no measurement supports.
+
+**A flag where it stops.** Since passive round M2 the measured range, $l = 1.344$ (Persad's longest sarcomere length, 3.63 µm, over 2.7 µm), is recorded with the curve. Every strength comparison, the grasp's tenodesis test and a test over the committed 2 kg curl print a line for each muscle beyond it, naming the muscle, the pose and its length. In Frey-Law's posture brachioradialis is flagged at 15° ($l = 1.423$, pulling 52.8 N, 0.22 $F_0$), which agrees with its measured operating length of 1.42: the flag marks a force no measurement covers, not a modelling error. In the curl, brachioradialis is beyond the range in 12 of 35 frames, longest at 1.407 with the elbow at 19.4°.
+
+The fingers' tenodesis test was first put down to this extrapolation. Passive round M2 traced its failure to a fault in the grasp's paths instead ([Holding a weight with the fingers](../arm/grasp.md)).
 
 **Only the line muscles.** The 3-D tissue's fibres keep the published curve. Persad's is a whole-muscle curve, and a continuum's fibres are not like for like with it (judged). Which curve the tissue should take is an open question for the tissue lane. Until it is settled, the tissue arm's controller reckons with the softer line curve while its bodies keep the stiffer one ([The whole arm in three dimensions](../arm/whole-arm-3d.md)).
 
@@ -177,8 +181,10 @@ The rest angle and the stiffness pull against each other: a longer triceps stiff
 
 The softer curve and the measured lengths reach every chapter that uses the line muscles. The largest effects (passive round M1, measured):
 
-- **Strength at a nearly straight elbow fails.** Against Frey-Law's adults, the model's bending strength at 15° falls from −1.84 to **−2.03 SD**, and `elbow_strength_compared_with_frey_law_2012` fails. The biceps' measured operating length replaced a calibration that had been fitted to this very test. It is recorded as a disagreement, not loosened ([Where the model and the measurements disagree](../accuracy/disagreements.md)).
-- **The fingers' tenodesis test fails**, from the curve's extrapolation beyond $l = 1.34$ (above).
+- **Strength at a nearly straight elbow fails.** Against Frey-Law's adults, the model's bending strength at 15° fell from −1.84 to −2.03 SD, and `elbow_strength_compared_with_frey_law_2012` fails. The biceps' measured operating length replaced a calibration that had been fitted to this very test. It is recorded as a disagreement, not loosened ([Where the model and the measurements disagree](../accuracy/disagreements.md)).
+  - *Like for like* (passive round M2). Frey-Law subtracted each angle's relaxed torque from the men's peaks, so the test now subtracts the model's relaxed moment too. At 15° that moment is +1.11 N·m, mostly brachioradialis's passive pull, and the model's strength becomes 27.9 N·m, **−2.11 SD**. The softer curve is therefore not what the shortfall is made of.
+  - *At the angle the men were probably at* (printed, judged). Frey-Law's 15° is the dynamometer's setting. In `pinter2010`, where each contraction's elbow angle was photographed, a set 15° was a measured 35°, and there the model is −1.09 SD ([Stage 3](../muscle/whole-arm-1d.md)).
+- **The fingers' tenodesis test fails.** Passive round M1 put it down to the curve's extrapolation. Passive round M2 found the cause elsewhere: a wrap in the grasp's extensor paths that winds one full extra turn with the fingers open ([Holding a weight with the fingers](../arm/grasp.md)).
 - **The curl.** In the line model's 2 kg curl the fibres do more work, 10.84 J against 8.60 J, because the relaxed muscles store and give back far less passive energy. The joint carries less: 407 N at the peak against 472 N ([Stage 4](real-elbow.md)).
 - **The twitch.** The deactivation time was re-fitted by its own rule, 0.068 → 0.063 s ([Switching a muscle on and off](../muscle/activation.md)).
 
@@ -210,6 +216,6 @@ The softer curve and the measured lengths reach every chapter that uses the line
 - Bone and capsule give a tenth of the moment living arms need beyond straight. Since passive round M1 the relaxed muscles' passive pull is the default, on a measured human curve and measured operating lengths.
 - All three measured checks pass: rest 57.3°, stiffness 0.515 N·m per radian against the pooled 1.06 ± 0.34, and the moments beyond straight. But every reading is low, between −1.0 and −1.6 SD.
 - The pass is fragile. One standard error on the triceps' cadaver sarcomere length fails the rest or the stiffness, so a living triceps' measurement is what would settle it.
-- The change costs two other tests: bending strength at 15° (−2.03 SD) and the fingers' tenodesis, where the curve is extrapolated.
+- The change cost one other test: bending strength at 15°, −2.11 SD once the model's relaxed moment is subtracted as Frey-Law subtracted the men's. The fingers' tenodesis test, which also failed after the change, fails from a fault in the grasp's paths, not from the curve.
 
 **Next:** [Fitting bones to CT scans](fitting-to-ct.md) shows how the bones these joints are built on were moved to fit scans of other arms.

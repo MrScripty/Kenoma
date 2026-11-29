@@ -168,7 +168,8 @@ The study can be read in two ways, and they disagree.
 - the curve's shape is a parameter beside the strain at $F_0$ (`PassiveForceLength`), and the proofs of the curve's properties hold for any positive shape ([Proved properties](../appendix/proofs.md));
 - every line muscle of the arm takes the gracilis curve, shape 9.86 and strain 0.50, from the arm's settings file; the default stays the published curve;
 - with the measured operating lengths of [Tendon](tendon.md#research-update-the-models-tendon-slack-lengths), the relaxed elbow rests at 57.3° and is 0.515 N·m per radian stiff: both pass, low and fragile ([The relaxed elbow](../joints/passive-elbow.md));
-- every test that reads a passive force was re-run. Two fail and are left failing: the elbow's bending strength at 15° and the fingers' tenodesis, which reaches the curve's extrapolated part ([Where the model and the measurements disagree](../accuracy/disagreements.md)).
+- every test that reads a passive force was re-run. Two fail and are left failing: the elbow's bending strength at 15° and the fingers' tenodesis ([Where the model and the measurements disagree](../accuracy/disagreements.md)). Passive round M2 traced the tenodesis failure to a wrap in the grasp's extensor paths that winds a full extra turn, not to the curve's extrapolated part ([Holding a weight with the fingers](../arm/grasp.md));
+- since passive round M2 the curve carries its measured range, $\widetilde l = 1.344$ (3.63 µm over 2.7 µm), and every pose beyond it prints a flag naming the muscle, the pose and its length.
 
 ## What this model leaves out
 
