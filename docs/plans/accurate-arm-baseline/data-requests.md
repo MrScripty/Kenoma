@@ -329,6 +329,13 @@ Also, for section 4: Delp's group, whether the deviation trials' 0° was palm do
 | Bassez S et al. (2001). J Biomech Eng 123:58 (`bassez2001`); Drzewiecki G et al. (1997). Am J Physiol 273:H2030 (`drzewiecki1997`); Shapiro AH (1977). J Biomech Eng 99:126 (`shapiro1977`) | [10.1115/1.1336143](https://doi.org/10.1115/1.1336143); [10.1152/ajpheart.1997.273.4.H2030](https://doi.org/10.1152/ajpheart.1997.273.4.H2030); [10.1115/1.3426281](https://doi.org/10.1115/1.3426281) | A measured tube law through collapse (human leg veins; canine jugular) and the theory's own statement of the collapse branch | R40a B.1 | library |
 | Thalhammer C et al. (2007). J Am Coll Cardiol 50:1584 (`thalhammer2007`) | [10.1016/j.jacc.2007.07.022](https://doi.org/10.1016/j.jacc.2007.07.022) | The compression criterion and any partial-collapse readings behind the collapse stiffness K_p (free on the publisher's site; HTTP 403 to our tools) | R40a B.1 | a normal browser |
 
+### 1.NV3 From neurovascular round 3 (`neurovascular-volume-3.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Halliwill JR et al. (1999). J Appl Physiol 87:1555 (`halliwill1999`) | [10.1152/jappl.1999.87.4.1555](https://doi.org/10.1152/jappl.1999.87.4.1555) | Now an input: the cuff-to-intravenous relation (0.95 × cuff − 0.3 mmHg) converts the tube law's axis. Wanted: its subjects and the range of cuff pressures it was fitted over, since the law's zero transmural pressure lies at 2.45 mmHg of cuff, below `oue2017`'s lowest point (10 mmHg) | NV3 2.1, 2.2 | library (with 1.R40a) |
+| A modern measurement of the tissue (interstitial) pressure round a deep arm vein, full text | — | `ryder1944` (1944, forearm dorsum, subcutaneous, 36 readings, sex and age not given) is now the model's 2.03 mmHg outside every arm vein and in the law's axis; a deep-compartment value would replace the transfer | NV3 2.1 | search, then library |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
@@ -452,6 +459,7 @@ No one has been contacted. Personal e-mail addresses are deliberately left out; 
 | medium | Mayo Clinic MR elastography group (Hojo et al. 2024, MRM) | Whether they would run slip-interface imaging on the upper arm, or share any arm scans | Bounds k_t and maps where the arm's interfaces slip and where they are bonded; checks the R13c interface table | 14i |
 | medium | Namburi P, MIT (Namburi et al. 2025, Sci Rep 15:36532) | Interface speeds in mm/s by group; the paper says data "on reasonable request" | Sliding speeds between muscle layers in vivo | 14i |
 | medium | Maas group, VU Amsterdam (Bernabei, Maas & van Dieën 2016) | The interface area of the rat pathway | To normalise their stiffness to Pa/m for k_t | 14i |
+| medium | Corresponding author, Mihata et al. 2025 (`mihata2025`) | Each bead's position along the nerve at 45° (distance above the cubital tunnel's entrance and the medial epicondyle), and the 3-D digitised bead coordinates at 0° and 90° for one or more specimens. Listed, not sent | The model's Struthers–tunnel bed does not lengthen at all (no-slide bound 0 %), while the specimens' strain rises towards the tunnel: the bead coordinates would place where the nerve's path behind the epicondyle starts to lengthen | NV3 1.3 |
 | medium | Corresponding author, Cappelletti et al. 2022 (Politecnico di Milano) | The probe's distance above the elbow for the basilic and cephalic veins; the shoulder landmark of the ruler length; Table S1's spreads. Listed, not sent | Fixes the like-for-like column for the hanging-distension test (33–37 % for a probe 0–6 cm above the elbow) | R40a |
 | medium | Corresponding author, Oue et al. 2017 (Physiol Rep) | Per-subject brachial and basilic vein CSA against cuff pressure (both resting groups), with SDs. Listed, not sent | Replaces the digitised curve behind the tube law's distension branch | R40a |
 | medium | Corresponding author, Shiwaku et al. 2025 (Sapporo Medical University) | Absolute gliding forces in N (the paper gives only %) | A cadaver interface force scale | 14i |

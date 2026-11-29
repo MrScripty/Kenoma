@@ -2286,3 +2286,33 @@ New chapter `arm/bone-shapes.md` (between `arm/shape-variation.md` and `arm/bone
 **"What stage 3 will do"**: `ownmesh-stage2.md` section 6 (span 27.85 against 27.46 ± 1.52). The two owner questions are named in the chapter only as pending choices.
 
 **Also changed:** `arm/limits.md` ("Checking against imaging": four comparisons, a line on the staged mean bones, 4.4–4.7 %); `arm/shape-variation.md`'s Next line; 28 terms in `glossary/arm.md`, with "Mean shape" and "Shape mode" widened to bones; "Hounsfield unit" in `glossary/joints.md`.
+
+## From neurovascular round 3 (`reports/neurovascular-volume-3.md`)
+
+**Already written by the lane** (re-measured, pinned where cheap): `arm/vessels.md` and `arm/nerves.md`.
+
+- **Vessels** (`crates/biomech_labs/tests/arm_vessels.rs` pins each, 9/9 pass):
+  - the tube law's axis: `oue2017`'s cuff pressure, converted by `halliwill1999` (0.95 × cuff − 0.3) less
+    `ryder1944`'s tissue pressure, 27.6 mmH₂O = 2.03 mmHg; zero transmural at a cuff pressure of 2.45 mmHg,
+    A(0) = 4.139 mm²;
+  - the worked example: p_t 9.27 mmHg, cuff 12.21, tanh 0.567 = 0.5128, A = 6.017 mm², 2.77 mm; hanging p_t 32.27,
+    cuff 36.42, tanh 1.690 = 0.9341, A = 8.090 mm², ×1.345, +34.5 % (was 36.6); squeezed 4.139 × 0.118 = 0.487 mm²,
+    8.1 %;
+  - the lab's steps: 6.017 mm², 2.768 mm, 100.0 %; 134.5 %, 8.090 mm²; 0.487 mm², 8.093 %; points 7.17–52.77 mmHg;
+  - the checks: 2.77 mm (lying), 2.45 mm (upright), +34.5 %, the probe row 31.5–34.7 % (new); the chamber leads
+    3.4 % and 8.6 %; the hanging fills 1.13 / 1.16 (brachial) and 1.33–1.34 (forearm);
+  - the tissue section (tissue runs, not pinned): +29.4 % at site A′ (was 30.9), the stations 0.212 and 0.210 m below
+    the humeral head (16.4 / 16.3 mmHg); at 0.30 straight from rest 2 of 39 held, 0.85 of the free lumen, 9.0 / 5.7
+    mmHg; the push as the excess over 2.03 mmHg; round 2's 18.51 → 18.41 mmHg dated.
+- **Nerves** (from `tests/nerves.rs` prints; not pinned):
+  - Mihata asserted at maximum supination and wrist extension, 6.39 % (fails); 6.30 %, 7.03 %, 7.22 % beside it;
+    the no-slide bound 48.86 → 48.86 mm over 45.24 mm (0 %); +8.14 / +14.53 % from slack against −4.6 / +4.7; six
+    segments 6.39 % each against 6.4 → 14.1; Table 4 0.12 % against 2.8 ± 1.9 (fails), Table 5 0.01 % against
+    −0.1 ± 0.5;
+  - `suwannaphisit2021`: 0.13–0.17 mm (cadaver, opened) and 3.6–10.6 mm (frictionless) against 1.2–3.4 mm;
+  - the spiral groove on bone (`carlan2007` 27/27, `qawasmi2023rn` 56 % / 44 %, `jenkins2021` 15/20, Gray pp. 444,
+    943); offsets on the curl −10.54 to +1.66 mm (the recording since tissue round 19), the triceps sensitivity −0.57
+    to +3.59 mm.
+- **Done here:** `arm/limits.md`'s nerves row gains the Mihata failures and their cause (the path lengthens only
+  beyond the cubital tunnel). **Open for the book lane:** the glossary may want **no-slide bound** and **tissue
+  pressure** (`glossary/arm.md`).
