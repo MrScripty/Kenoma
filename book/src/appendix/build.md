@@ -61,3 +61,13 @@ Everything in this book runs from one repository. The simulator is a set of Rust
 - **Against measurement.** The arm model's moment arms, fibre excursions and strength are compared with published measurements in `crates/biomech_arm/tests/`. The measurements are in `reference/measurements/`.
 - **By proof.** Properties the algorithms rely on are proved in `proofs/` and listed in [Proved properties](proofs.md). Each proved property is also exercised on the code by a test.
 - **In a real browser and a real window.** `tools/labcheck/labcheck.mjs` loads every laboratory on every page, presses its controls and fails on any error. The desktop application has the same kind of check with screenshots.
+
+**Where the checks run.** Since 29 November 2026 the project's automatic checks on GitHub, its **continuous integration** (CI), do not run the simulator's tests: many of them run the solver, and on a hosted machine they did not finish in 25 minutes. The tests are run locally instead, with the commands above. CI does these on every change:
+
+- builds this book, which also checks that every cited source is registered, and loads and exercises every laboratory in a real browser;
+- checks the source registry on its own;
+- checks that the stored arm model, the stored tissue volume and the bone surfaces the laboratories draw match a fresh build;
+- runs the lints, `cargo clippy` with every warning an error;
+- builds the proofs from clean and audits the axioms of every registered theorem.
+
+So a passing CI says the book, the laboratories, the builder and the proofs are sound. It says nothing about whether the simulator's tests pass; their latest counts are in [Where the model and the measurements disagree](../accuracy/disagreements.md).

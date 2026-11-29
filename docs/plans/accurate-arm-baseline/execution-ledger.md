@@ -3420,6 +3420,67 @@ Report: `reports/neurovascular-volume-3.md`. Branch `worktree-agent-a3d69e127e67
 - **Checks:** workspace 1,468 passed, 32 failed (2 this lane's Mihata assertions; 30 from the merged base, listed); clippy clean; `arm_builder --check` passes; **`--volume --check` fails from the base's `000ca2ea`** (fibre lengths; not regenerated here); `sources.py check` 2,342 ok; book built; labcheck 112 / 0.
 - **Book items:** `book-pass-numbers.md`, "From neurovascular round 3"; `arm/limits.md` nerves row. Roadmap rows and step 10. Data requests 1.NV3 and the Mihata authors' bead coordinates.
 
+## 2026-11-29 — Research lane R42a: the ulnar nerve's course round the elbow, its regional strain, the cubital tunnel, vein room at flexion
+
+Research lane, low-resource mode (no cargo, no builds, no tests). Branch `worktree-agent-a3c6c5879b6973333` from `dc2af0ef` (`feature/accurate-arm-baseline`, equal to GitHub's `main`). Report: `reports/r42a-ulnar-course.md`. One helper (the vein question).
+
+- **Where the path lengthens:** every source puts the elbow's lengthening and the strain peak behind the medial epicondyle and in the 2–4 cm above it (`toby1998`, `grewal2000` 23 %, `mahan2015` 28 ± 1 %, `nagashima2021` 10.5 mm at 2 cm, `novak2012` 0 / 7 ± 3 / 2 ± 2 mm at 0 / 3 / 14 cm). The model's whole turn lies distal to its tunnel station, hence NV3's no-slide bound of 0.
+- **Mihata re-read by segment (Tables 1–3, full):** the slackest segment in extension is next to the tunnel (−9.2 ± 3.7 SEM %); the most stretched at 90° are 1–3 cm above it (+8.9, +7.6 %). Table 1's wrist gliding at 90° supinated rises 1.9 → 5.4 mm distally: a full-text like-for-like test of the model's Table 4 failure.
+- **Tunnel:** roof 32.1 ± 4.8 mm (`munro2024`, 60 embalmed elbows; men 34.1, women 29.6); retinaculum +45 % to full flexion (`schuind1995`), stretching from 60° (`james2011`); groove angle 168 → 97° (`przyklenk2024`, 400 CTs); no groove radius or nerve-to-axis distance found. Area −30 to −41 %, nerve −33 to −50 % at 135° (`gelberman1998`).
+- **Instability:** 37 % by examination (`calfee2010`), 11–56 % by ultrasound in healthy adults; default stays stable (judged), metadata only.
+- **Veins (helper):** no study measures any arm vein at more than one elbow angle. `salihov2022` (30 unfixed cadavers): the brachial bundle moves 1.5–1.7 mm away from the humerus 0 → 90° and back only 0.6–1.0 mm by 120°, so the negative linear room is an artefact; vein closure at flexion stays unmeasured.
+- **Proposals:** start the wrap on the epicondyle's groove above the tunnel station (anatomy lane), then waviness in the slack region, then re-test the wrist series before touching the cadaver bed; a non-negative vein room. Tests T1–T12 (report 6.2); none loosened.
+- **Registry:** 18 new in `reference/sources/r42a.toml`; R42a notes on 18 entries (`mihata2025`'s Tables 1–3 per segment, `nagashima2022` re-read in full).
+- **Data requests:** `data-requests.md` 1.R42a and two section 5 rows (vein areas at 0–140°; the nerve's in vivo 3-D path).
+- **Checks:** `sources.py check` 2,455 ok; `sources.py render` and `mdbook build book` ran clean (katex version note only). The full book build (`./book/build.sh`) and labcheck were NOT run; no workspace tests.
+
+## 2026-11-29 — Book lane W6: the book brought up to passive round M1, neurovascular round 3 and tissue round 20
+
+Report: `reports/book-w6.md`. Branch `worktree-agent-a30cb0497575c2269`, from `dc2af0ef1`. Low-resource mode, one helper (the tissue and nerve chapters).
+
+- **Passive elbow:** `joints/passive-elbow.md` rewritten for M1 (the passive pull the default; 0.73 / 1.03 / 2.24 N·m, 57.3°, 0.515 N·m/rad, all pass and low; the fragility; the curve's extrapolation; Frey-Law and tenodesis failing). `real-elbow.md`, `tendon.md`, `force-length.md`, `activation.md`, `whole-arm-1d.md`, `grasp.md`, `anatomy.md`, `evidence.md` updated; dated notes where a lab's readings were not re-read.
+- **Disagreements and limits:** the count is T20's run on `4f2c6b0f` (1,468 passed, 32 failed: 19 against measurement, 12 chapter-number, 1 desktop); new entries for Frey-Law, tenodesis, H2h's thumb tests, joint round 20's CT windows, both Mihata assertions; the stiffness and the triceps body now pass.
+- **Tissue and nerves (helper):** the re-recorded curl (0.10°, 2.14°, −23.1 N·m, the 177.5 / 8.8 N mismatch) in four chapters; the long head on Wegmann's insertion; ECRB's tendon of origin and staged curl; vessels' 60° / 110° sweep.
+- **CI:** `appendix/build.md` says where the checks run since 2026-11-29 (the simulator's tests locally).
+- **Checks:** `sources.py check` 2,437 ok; `mdbook build book` builds. Not run: `./book/build.sh`, labcheck, tests.
+- **For the lead:** two pinned quotes to re-pin (`arm_part` medial tendon 0.0237 → 0.0203; `arm_catchup` grip 412 → 406) and six stale lab quotes listed in the report, section 3. Numbers: `book-pass-numbers.md`, "W6".
+
+## 2026-11-29 — Research lane R43a: passive force at long lengths, the finger extensors, Frey-Law's 15°
+
+Report: `reports/r43a-passive-long-lengths.md`. Branch `worktree-agent-a5c4207c74de55dcb`, from `dc2af0ef`. One research helper (Frey-Law's protocol and the near-extension literature). Low-resource mode: Python only, no cargo, no tests.
+
+- **The curve's measured bound:** `persad2021`'s JC4, 3.63 µm, l 1.344. No human whole-muscle passive force is measured beyond it, and none of an arm muscle at any length. The nearest data are FCU fascicles to 4.0 µm (`debruin2014`, 20 °C), not like for like.
+- **Signs that the extrapolation overshoots (judged, unlike data):** FCU fascicles rise at 3.2–4.2 per unit of l against the curve's 19.7; spastic FCU's passive force at full wrist extension is 0.7–18 % of its maximum active (`smeulders2004jor`), where normal FCU (l 1.54–1.56) would carry 2.2–3.5 F0 on the curve.
+- **Real muscles do reach the domain** (measured intraoperatively): ECRB 1.41–1.43, brachioradialis 1.42, transfers 1.40, FCU 1.54–1.56.
+- **Extensor indicis:** no length measured in any posture; its operating length is the assumed middle-of-range rule. Extensor digitorum in vivo: l 1.21 with the fingers fully flexed, and only 0.057 of l from extended to flexed (`llewellyn2008`, 3 adults), against 0.20 per 90° of MCP flexion on the line's lever (derived). Real EI beyond 1.34 at 60° of wrist flexion with the fingers closed: judged plausible; 1.58 judged unlikely.
+- **Frey-Law at 15°:** not a passive question. Frey-Law subtracted each angle's relaxed torque; the shortfall is 27.4 N·m against a relaxed moment of about 0.5 N·m. Set angles: `pinter2010` (11 adults) found a set 10° to be a real 32° during flexion MVCs; at a mapped real ≈ 35° the model would be about −1.04 SD (judged transfer). Frey-Law's 15° is 0.90 of peak, Pinter's real 32° is 0.52.
+- **Proposed like-for-like tests** (nothing loosened): subtract the model's relaxed moment per angle; print the mapped-angle comparison; a `pinter2010` normalised test once Table 2's signs are read; `knutson2000`'s extrinsic MCP moment for tenodesis once read in full.
+- **Correction:** `passive-m1.md` section 2's f(1.34) = 0.084 should be 0.043 (0.084 is at l 1.374).
+- **Sources:** 10 new in `reference/sources/r43a.toml`. **Data requests:** sections 1.R43a (8 rows), 4 (2) and 5 (2, plus the passive-force row extended); none sent.
+- **Checks:** `r43a_passive.py` 5 of 5; `sources.py check` ok; `mdbook build book` run. Not run: `./book/build.sh`, labcheck, any cargo build or test.
+
+## 2026-11-29 — Quote lane Q1: the laboratories' chapter quotes re-pinned after passive round M1
+
+Report: `reports/quotes-q1.md`. Branch `worktree-agent-a377b1ed81afb7154`, from `aabbb6aa`. No helper. Release build in the main checkout's shared `target/`, 45 W.
+
+- **Re-pinned (the model's own outputs):** 12 failing chapter-number tests in five `biomech_labs` files (`arm`, `arm_catchup`, `arm_part`, `interfaces_remesh`, `joints`). Nine chapters rewritten to match, with their worked arithmetic; W6's six "awaiting re-measurement" notes removed. Prose that changed meaning rewritten: the weight curl's energy account (the stretched fibres now give back 0.36 J, not 2.63 J), the scaling chapter's "errs the same way" (three columns, not four), the joint-levers and whole-arm worked examples (352.7 N, 16.07 N·m).
+- **Newly pinned:** the whole-arm and elbow-strength laboratories' steps (two new tests), the remeshing chapter's steps 2, 4 and 5, beside-the-bodies at 20° and its moment arms, the scaling chapter's pulling-down band, the radial wrist extensors' activations (`atlas_shoulder`).
+- **Measured miss uncovered:** `grip_strength_against_measurement_and_the_flexed_wrist` now fails on its own: the bent wrist is 18 % weaker (406 → 332 N), outside the 20–30 % window around the measured 27 %. Its quotes had stopped the test first; they moved to `grip_strength_as_the_grasp_chapter_quotes_it`. Added to `accuracy/disagreements.md` and `arm/limits.md`.
+- **Checks:** all of `biomech_labs` (one failure, the grip above); `atlas_shoulder` (one failure, supraspinatus, known); clippy on `biomech_labs` and `biomech_arm`, all targets, clean; `sources.py check` 2,465 ok; the book built (the WebAssembly from the shared target, `mdbook build` to a scratch directory; see the report) and labcheck on it, 112 laboratories, 0 failed. Numbers: `book-pass-numbers.md`, "Q1".
+
+## 2026-11-29 — Carpus round 5: the wrist tests like for like; the bias-corrected carpal seat judged by them
+
+Branch `worktree-agent-a0b4c05ed2133d0b4`, from `feature/accurate-arm-baseline` at `dc2af0ef`. Report: `reports/carpus-round5.md`. 45 W CPU limit, load about 16. No helper.
+
+- **`delp1996` re-read** (page images): the 12.2 N·m (SD 3.7) is the mean of each man's own peak (0–70° of flexion); the mean curve at 40° is 11.1 N·m. Fig. 2 digitised (`c_delp1996_fig2_flexion_moment_by_wrist_angle.csv`); SD at 40° 3.66 from its 95 % interval (derived).
+- **New like-for-like tests** (`atlas_forearm.rs`): flexion at 40° against 11.1 (3.66), committed +1.35 SD, staged +1.67 (both fail); deviation palm down at Delp's three positions (R30a 4.3), ulnar peak −1.83 / −1.45 (both fail), radial passes on both; Table 1's six moments against the ten men's ranges, 3 of 6 outside on each seat. The old 40° and thumb-up deviation checks were removed from `wrist_strength_compared_with_measurements` (the 40° value is printed).
+- **`carpus_round5.rs`:** FCU's lever against `loren1996`'s neutral fit and R30a's pooled mean (2 SD), FCU's sarcomere length at full flexion against `lieber2002` (1 SD; row and subject record added). Both pass on both seats.
+- **Decision: `carpus-ct-bias` stays staged.** It fails one claim the committed seat passes: the radial moment at full ulnar deviation (−1.25 N·m against 1.4–12.4; committed 4.61), because FCU stays an ulnar deviator past 30° (committed −17.3 mm at 30°, staged +8.3; `loren1996` crosses at 21.4°). The adoption was built, checked (`--check`, `--volume --check`) and committed (`57aa2f28`), then reverted (`ae10105e`) when the Table 1 test was added (`47b389f7`).
+- **For a later adoption:** the tissue bodies and `tissue-volume.json` rebuild; `elbow-curl.kenrun` needs re-recording (long run, not done); a stopped partial workspace run on the adopted state showed 12 more failures (whole-arm held kilogram ×4, real-elbow curl energy, bone strain, 7 chapter quotes).
+- **Checks:** workspace 1,470 passed, 35 failed (3 this round's new measured tests; 32 the base's, listed in the report, one of them the headless render, environmental), 124 ignored; clippy clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,437 ok; book built; labcheck 112 / 0.
+- **Records:** roadmap step 7 (carpus round 5 and next), `book-pass-numbers.md` "From carpus round 5".
+- **After merging `c5c2c41d`** (no model change): Q1's re-pins clear 11 of the lab failures; `arm_catchup`'s flexed-wrist grip (Q1's exposed miss) still fails; `sources.py check` 2,465 ok; book built.
+
 ## 2026-11-29 — Hand round H2i: where the model lays crisco2015's thumb CMC axes
 
 Branch `worktree-agent-ac38e7854d4d6ebc6` from `feature/accurate-arm-baseline` at `dc2af0ef` (GitHub's main after the 2026-11-29 rewrite). Report: `reports/hand-h2i.md`. No helper. CPU 45 W; no wall time compared.

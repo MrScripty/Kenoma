@@ -70,7 +70,7 @@ Sources:
 
 - **The curve.** `f(l) = (exp(k(l−1)/e0) − exp(k(0.2−1)/e0)) / (exp(k) − exp(k(0.2−1)/e0))`, with k = 9.86 and e0 = 0.50.
   - R29a's fit to `persad2021`'s two points gives e0 = 0.499; the lead's 0.50 is used.
-  - f(1.0) = 5 × 10⁻⁵, f(1.2) = 0.0027, f(1.34) = 0.084, f(1.5) = 1, f(1.6) ≈ 7.
+  - f(1.0) = 5 × 10⁻⁵, f(1.2) = 0.0027, f(1.34) = 0.043 (corrected 2026-11-29, R43a; was printed as 0.084), f(1.5) = 1, f(1.6) ≈ 7.
   - On the old curve: f(1.0) = 0.018, f(1.5) = 0.62.
 - **Not the tissue.** The 3-D bodies' fibre law (`tissue_arm.rs`) used to take the line muscle's strain at peak. It now keeps the published curve's 0.6, with shape 4.
   - **(judgement)** `persad2021` is a whole-muscle element. R29a showed that fibre and fascicle curves are not like for like with one, and the converse holds for a continuum's fibres.

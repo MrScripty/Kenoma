@@ -1103,6 +1103,23 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         ],
     };
     print_hand_muscles(&run);
+    if common::hand::hand() == common::hand::Hand::Grasp {
+        // "The two radial extensors of the wrist hold it against them":
+        // the chapter quotes their largest activations, 0.19 and 0.12 since
+        // passive round M1 (pinned in Q1, 2026-11-29; 0.13 to 0.15 before).
+        for (name, quoted) in [
+            ("extensor_carpi_radialis_longus", 0.19),
+            ("extensor_carpi_radialis_brevis", 0.12),
+        ] {
+            let index = run
+                .muscles
+                .iter()
+                .position(|muscle| muscle == name)
+                .ok_or(name)?;
+            let found = run.activation[index];
+            assert_eq!(format!("{found:.2}"), format!("{quoted:.2}"), "{name}");
+        }
+    }
     check_quoted(
         &run,
         if common::hand::hand() == common::hand::Hand::Grasp {

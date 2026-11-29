@@ -4,7 +4,7 @@
 
 Three things resist. Bone: at full extension the tip of the olecranon, the point of the elbow, swings into a hollow at the back of the humerus. The **capsule**: the sleeve round the joint, whose front is stretched as the elbow straightens. And the muscles: a relaxed muscle that is stretched pulls back with a **passive force**, with no signal from a nerve. This chapter takes them in that order, because that is the order in which the model gained them, and each one was added when a measurement showed the one before was not enough.
 
-By the end you will be able to read a moment–angle curve, turn a curve's slope into a joint's passive stiffness, say which of the three tissues the model's resistance comes from at each angle, and say why the model's relaxed elbow passes two of three measured checks and why the third is not fixed by adjusting a number.
+By the end you will be able to read a moment–angle curve, turn a curve's slope into a joint's passive stiffness, say which of the three tissues the model's resistance comes from at each angle, and say why the model's relaxed elbow now passes all three measured checks and yet is not to be trusted far: every reading is low, and one measured length decides whether it passes.
 
 ## The idea, in small steps
 
@@ -20,7 +20,7 @@ where $a$ is the angle beyond full extension in degrees ([Chen 1986](../appendix
 
 **Passive stiffness.** About its rest the relaxed elbow behaves like a spring. Its **passive stiffness** is the change of the resisting moment per radian of rotation, the slope of the moment–angle curve there. Wiegner's adults gave 0.96 ± 0.40 N·m per radian, linear within 30° either side of rest. Thirteen young adults, arm and forearm in the horizontal plane, gave 1.20 ± 0.17 over the first 50° of straightening ([Howell et al. 1993](../appendix/sources.md#howell1993), full text; 6 men and 7 women, 22 to 32 years). A radian is about 57.3°, so 1 N·m per radian is 0.017 N·m per degree.
 
-**A muscle's passive curve.** The model's muscles follow a passive force–length curve: passive force, as a fraction of the muscle's greatest active force $F_0$, against fibre length over optimal fibre length $l$. The model's curve gives 1.8% of $F_0$ at $l = 1$ and reaches $F_0$ at $l = 1.6$, a **strain at $F_0$** of 0.6 ([How a fibre makes force: length](../muscle/force-length.md)). Where on that curve a muscle sits at a given elbow angle is set by its **tendon slack length**, the length at which its tendon begins to carry load: a longer tendon leaves less length for the fibres.
+**A muscle's passive curve.** The model's muscles follow a passive force–length curve: passive force, as a fraction of the muscle's greatest active force $F_0$, against fibre length over optimal fibre length $l$. Since passive round M1 (28 November 2026) the model's line muscles use a curve measured on a whole human muscle, described below. It gives $5 \times 10^{-5}$ of $F_0$ at $l = 1$ and reaches $F_0$ at $l = 1.5$, a **strain at $F_0$** of 0.50. The published curve it replaced gave 1.8% of $F_0$ at $l = 1$ and reached $F_0$ at $l = 1.6$, a strain of 0.6 ([How a fibre makes force: length](../muscle/force-length.md)). Where on the curve a muscle sits at a given elbow angle is set by its **tendon slack length**, the length at which its tendon begins to carry load: a longer tendon leaves less length for the fibres.
 
 ## A worked example: reading Chen's curve and the model against it
 
@@ -28,13 +28,13 @@ At 10° beyond straight:
 
 $$M(10) = 1.010 + 0.510 \times 10 - 0.00187 \times 100 + 0.00116 \times 1000 = 1.010 + 5.100 - 0.187 + 1.160 = 7.08\ \text{N}\cdot\text{m}.$$
 
-Chen's spread at 10°, derived from the spreads of the fitted coefficients, is 4.86 N·m (joint round 18; their covariances were not given). The model with its relaxed muscles' passive pull needs 3.77 N·m there (joint round 19). Its residual, in standard deviations, is
+Chen's spread at 10°, derived from the spreads of the fitted coefficients, is 4.86 N·m (joint round 18; their covariances were not given). The model with its relaxed muscles' passive pull needs 1.03 N·m there (passive round M1). Its residual, in standard deviations, is
 
-$$r = \frac{3.77 - 7.08}{4.86} = -0.68.$$
+$$r = \frac{1.03 - 7.08}{4.86} = -1.24.$$
 
-So the model is a little soft, but well inside the spread of ten men.
+So the model is soft: it carries a seventh of the men's mean moment, and passes only because ten men differed so widely.
 
-Now the stiffness. The model's relaxed elbow is 2.66 N·m per radian stiff about its rest. Against Wiegner's 0.96 ± 0.40 its residual is $(2.66 - 0.96)/0.40 = +4.3$; against the pooled target described below, 1.06 ± 0.34, it is $(2.66 - 1.06)/0.34 = +4.7$. A residual of ±2 is the edge of the ordinary; +4.3 is far outside it. The same model passes one measurement and fails the next by a wide margin, and the rest of this chapter is about why.
+Now the stiffness. The model's relaxed elbow is 0.515 N·m per radian stiff about its rest. Against the pooled target described below, 1.06 ± 0.34, its residual is $(0.515 - 1.06)/0.34 = -1.60$; against Wiegner's study alone, 0.96 ± 0.40, it would be $(0.515 - 0.96)/0.40 = -1.11$ (**derived**). A residual of ±2 is the edge of the ordinary. Before passive round M1 the model's elbow was 2.66 N·m per radian stiff, +4.7 SD against the pooled target, and failed. The rest of this chapter is about what changed, and why a pass at −1.6 SD is not yet a strong one.
 
 ## The bony stop
 
@@ -57,92 +57,149 @@ The geometric readings say where the shapes collide if the ulna turns on a perfe
 
 ## The anterior capsule
 
-**Built** (joint round 18, now in the default seated elbow). The front of the capsule is three lines, just taut at full extension and slack in mid-range. Their geometry is measured: the humeral attachment 11.6 ± 3.2 and 13.5 ± 3.3 mm above the line between the epicondyles over the coronoid and radial fossae ([Kamineni et al. 2015](../appendix/sources.md#kamineni2015), 22 elbows), and the ulnar attachment about 6 mm below the coronoid's tip ([Cage et al. 1995](../appendix/sources.md#cage1995); [Shimura et al. 2016](../appendix/sources.md#shimura2016); abstracts). Their thickness is 1.3 ± 0.4 mm, measured by micro-CT in 20 elbows ([Fukai et al. 2022](../appendix/sources.md#fukai2022), full text).
+**Built** (joint round 18, now in the default seated elbow). The front of the capsule is three lines, just taut at full extension and slack in mid-range. Their geometry is measured: the humeral attachment 11.6 ± 3.2 and 13.5 ± 3.3 mm above the line between the epicondyles over the coronoid and radial fossae ([Kamineni et al. 2015](../appendix/sources.md#kamineni2015), 22 elbows), and the ulnar attachment about 6 mm below the coronoid's tip ([Cage et al. 1995](../appendix/sources.md#cage1995); [Shimura et al. 2016](../appendix/sources.md#shimura2016); abstracts). Their thickness is 1.12 mm, the mean of two measurements pooled below; it was 1.3 ± 0.4 mm, measured by micro-CT in 20 elbows ([Fukai et al. 2022](../appendix/sources.md#fukai2022), full text), until passive round M1.
 
 Their stiffness is not measured. No tensile test of the human elbow capsule could be read, so the lines take the mean modulus of the shoulder's capsule, 2.97 MPa ([Moore et al. 2010](../appendix/sources.md#moore2010)), labelled as an **analogue**: a value borrowed from a similar tissue elsewhere. That gives 1.7 to 2.1 N/mm per line and 5.7 N/mm in all.
 
-**Against Chen's men.** The model's bones, capsule and ligaments, with the muscles slack, need 0, 0.13 and 0.77 N·m to hold the elbow 5, 10 and 15° beyond straight, where the men needed 3.66, 7.08 and 12.16 N·m. With a stiffer capsule (17.7 MPa, from a snippet of a thesis that could not be read in full, [Stanescu 2004](../appendix/sources.md#stanescu2004)) they need 0, 0.23 and 1.16 N·m. The test `the_elbows_own_structures_resist_hyperextension_no_more_than_living_arms` passes, but only as an upper bound: the joint's own tissues must not resist more than living arms, which also have stretched muscles and skin. The shortfall, about ten times, is not the capsule's.
+**Against Chen's men.** The model's bones, capsule and ligaments, with the muscles slack, need 0.00, 0.12 and 0.76 N·m to hold the elbow 5, 10 and 15° beyond straight with the pooled 1.12 mm capsule (0, 0.13 and 0.77 N·m with 1.3 mm), where the men needed 3.66, 7.08 and 12.16 N·m. With a stiffer capsule (17.7 MPa, from a snippet of a thesis that could not be read in full, [Stanescu 2004](../appendix/sources.md#stanescu2004)) they need 0, 0.23 and 1.16 N·m. The test `the_elbows_own_structures_resist_hyperextension_no_more_than_living_arms` passes, but only as an upper bound: the joint's own tissues must not resist more than living arms, which also have stretched muscles and skin. The shortfall, about ten times, is not the capsule's.
 
-**Its thickness, pooled.** A second study measured the anterior capsule at 0.6 ± 0.2 mm, by light microscopy of 7 cadaver elbows ([Cohen et al. 2007](../appendix/sources.md#cohen2007), full text). Paraffin processing shrinks tissue, which would bias it low; 200 µm voxels across a 1.3 mm sheet may bias **micro-CT**, CT at very fine resolution on small specimens, either way; no shrinkage factor for capsule has been measured. Both measure the anterior capsule in fixed cadaver tissue, so research lane R29a, one of the project's numbered research rounds, proposed their mean weighted by the number of elbows: **1.12 ± 0.47 mm over 27 elbows**, 0.86 of today's value. It is a proposal: the model still uses 1.3 mm. The lines are slack in mid-range, so the change would not move the stiffness about rest; beyond straight the capsule would carry a little less.
+**Its thickness, pooled.** A second study measured the anterior capsule at 0.6 ± 0.2 mm, by light microscopy of 7 cadaver elbows ([Cohen et al. 2007](../appendix/sources.md#cohen2007), full text). Paraffin processing shrinks tissue, which would bias it low; 200 µm voxels across a 1.3 mm sheet may bias **micro-CT**, CT at very fine resolution on small specimens, either way; no shrinkage factor for capsule has been measured. Both measure the anterior capsule in fixed cadaver tissue, so research lane R29a, one of the project's numbered research rounds, proposed their mean weighted by the number of elbows: **1.12 ± 0.47 mm over 27 elbows**, 0.86 of the earlier value. Passive round M1 adopted it, and the anterior lines' stiffness fell by the same 0.86. The lines are slack in mid-range, so the change does not move the stiffness about rest; beyond straight the capsule carries a little less, and no cadaver rig's verdict changed.
 
 ## The relaxed muscles' passive pull
 
-**Built, staged** (joint round 19). `RelaxedMuscles::Passive` is an option of the seated elbow. With it, a balance given no muscle tensions gives each muscle the passive tension of the line model at its path's length, with the line model's own fibre lengths, tendon slack lengths and passive curve. The default is `RelaxedMuscles::Slack`, in which relaxed muscles carry nothing. The cadaver rigs of [Stage 4](real-elbow.md) keep `Slack` on purpose: their specimens were stripped of muscle, so copying them like for like means no passive pull. (Forced on there, the rigs' combined misfit goes from 44.31 to 207.33.)
+**Built, and the default since passive round M1** (built in joint round 19). `RelaxedMuscles::Passive` gives each muscle, in a balance given no muscle tensions, the passive tension of the line model at its path's length, with the line model's own fibre lengths, tendon slack lengths and passive curve. In joint round 19 it was an option, because one of three measured checks failed; passive round M1 made it the default once all three passed. The other setting, `RelaxedMuscles::Slack`, in which relaxed muscles carry nothing, is kept for the cadaver rigs of [Stage 4](real-elbow.md) (`ElbowOptions::cadaver()`). Their specimens were stripped of muscle, so copying them like for like means no passive pull. On those rigs the combined misfit is 44.21, with the same verdicts as before (44.31 with the 1.3 mm capsule; forced to `Passive` there in joint round 19, it went to 207.33).
 
-**Against the measurements.** In the measured postures as far as the model's shoulder can take them, the shoulder flexed 90°, the forearm turned 45° towards palm down (judged), no gravity and every loose freedom free:
+**What changed in passive round M1.** Three inputs, each from a measurement:
 
-| Check | Model with passive pull | Measured | Verdict |
-|---|---|---|---|
-| Moment at 5° beyond straight | 2.49 N·m | 3.66 ± 2.03 ([Chen 1986](../appendix/sources.md#chen1986)) | pass (−0.6 SD) |
-| at 10° | 3.77 N·m | 7.08 ± 4.86 | pass (−0.7 SD) |
-| at 15° | 6.07 N·m | 12.16 ± 9.65 | pass (−0.6 SD) |
-| Rest angle, no moment | 72.8° of flexion | 73 ± 10° ([Wiegner and Watts 1986](../appendix/sources.md#wiegner1986)) | pass |
-| Stiffness about rest (±30°) | 2.66 N·m/rad | 0.96 ± 0.40 | **fail** (+4.3 SD) |
+- **The curve.** Every line muscle takes the curve of a whole human muscle, described in the next section: shape 9.86, strain 0.50 at $F_0$ ([Persad et al. 2021](../appendix/sources.md#persad2021); **derived** from its two points; using a thigh muscle's curve in the arm is **judged**).
+- **Where three muscles sit on it.** A muscle's **operating length** is its fibre length over optimal at a stated posture. For three muscles it now comes from sarcomeres measured in that muscle ([Tendon](../muscle/tendon.md#research-update-the-models-tendon-slack-lengths)):
+  - triceps, 0.789 at 10° of flexion, measured in cadavers: 2.131 µm pooled over six arms ([Murray et al. 2000](../appendix/sources.md#murray2000), five arms; [Klein Breteler's report, through Veeger and van der Helm 2024](../appendix/sources.md#veeger2024-4tu), one man), over 2.7 µm;
+  - biceps, 1.307 at 25° with the shoulder abducted 85°, measured in living arms: 3.53 µm pooled over eight arms, seven by a fine probe through the skin ([Adkins et al. 2021](../appendix/sources.md#adkins2021pnas)) and one during surgery ([Sanchez et al. 2015](../appendix/sources.md#sanchez2015));
+  - brachioradialis, 1.42 at full extension, measured during surgery: 3.83 µm pooled over 19 limbs ([Murray et al. 2005](../appendix/sources.md#murray2005isb), 11; [Lieber et al. 2005](../appendix/sources.md#lieber2005br), 8).
+  - Brachialis stays **calibrated** to strength: no measured sarcomere length was found.
+- **The target.** The stiffness test now compares with Wiegner's and Howell's studies pooled, 1.06 ± 0.34 N·m per radian over 32 adults, described below.
 
-The tests are `the_relaxed_elbow_resists_hyperextension_as_living_arms_do`, `the_relaxed_elbow_rests_where_living_elbows_do` and `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest`, in `real_elbow_round19`. The third fails and is left failing. Because one of three measured properties fails, passive tension stays an option and is not the default.
+**Against the measurements.** In the measured postures as far as the model's shoulder can take them, the shoulder flexed 90°, the forearm turned 45° towards palm down (judged), no gravity and every loose freedom free (passive round M1, measured on the model):
 
-**Who pulls.** At straight, on the hinge, the passive moment is 1.73 N·m: brachialis pulls 79 N, brachioradialis 43 N, the long head of biceps 18 N and pronator teres 13 N, against the long head of triceps with 13 N. At 15° beyond straight brachialis alone pulls 108 N. In mid-range, muscles on both sides of the joint carry 10 to 80 N each.
+| Check | Joint round 19 (published curve) | **Passive round M1** | Measured | Verdict |
+|---|---|---|---|---|
+| Moment at 5° beyond straight | 2.49 N·m | **0.73 N·m** (−1.44 SD) | 3.66 ± 2.03 ([Chen 1986](../appendix/sources.md#chen1986), 10 men) | pass |
+| at 10° | 3.77 N·m | **1.03 N·m** (−1.24 SD) | 7.08 ± 4.86 | pass |
+| at 15° | 6.07 N·m | **2.24 N·m** (−1.03 SD) | 12.16 ± 9.65 | pass |
+| Rest angle, no moment | 72.8° of flexion | **57.3°** (−1.57 SD) | 73 ± 10° ([Wiegner and Watts 1986](../appendix/sources.md#wiegner1986), 19 adults) | pass |
+| Stiffness about rest (±30°) | 2.66 N·m/rad (+4.7 SD against the pooled target: fail) | **0.515 N·m/rad** (−1.60 SD) | 1.06 ± 0.34 (pooled, 32 adults) | pass |
 
-**Why the ends agree and the middle does not.** The agreement beyond straight comes from tension that is too high everywhere, not from tissue that stiffens near the end. Chen's curve rises five times from straight to 15°; the model's rises three times. Large, opposed passive tensions in mid-range make a stiff spring about the rest even when they balance. The joint's own late stiffening, which a real capsule may supply, is still soft.
+The tests are `the_relaxed_elbow_resists_hyperextension_as_living_arms_do`, `the_relaxed_elbow_rests_where_living_elbows_do` and `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest`, in `real_elbow_round19`. All three pass.
+
+**Every check is low.** The model's elbow rests 16° straighter than living elbows, and is about half as stiff. Beyond straight it carries a fifth to a third of Chen's moments. Each reading is inside 2 SD only because the measured spreads are wide.
+
+**One more reading, printed and not tested.** Over Howell's own window, the first 50° of straightening from rest, the model's slope is 0.395 N·m per radian, against 1.20 ± 0.17: −4.7 SD. It is printed beside the test, not tested, because Howell's window differs from the test's. Two other studies are printed as references: 0.97 ± 0.46 ([Wu et al. 2018](../appendix/sources.md#wu2018catch)) and a median of 0.63 ([van der Velden et al. 2022](../appendix/sources.md#vandervelden2022)).
+
+**Other postures** (printed by a survey, not tested):
+
+| Posture | Rest | Stiffness |
+|---|---|---|
+| Upper arm forward (the test's) | 57.3° | 0.52 N·m/rad |
+| The same, with stretchy tendons | 57.5° | 0.49 |
+| Upper arm to the side | 61.7° | 0.69 |
+| Arm hanging | 97.5° | 0.20 |
+| The **weightless posture** (the shoulder flexed 36° and abducted 49°), the posture a body takes when floating in orbit | 72.9° | 0.36 |
+
+In weightlessness, people's elbows rest at 58° ([Kim et al. 2019](../appendix/sources.md#kim2019nbp)) and about 69° ([Mount et al. 2003](../appendix/sources.md#mount2003nbp)).
+
+**Who pulls.** On the hinge with the upper arm forward, the passive moment at straight is +0.47 N·m, and brachioradialis carries most of it: 25.4 N, giving +0.35 N·m. Brachialis pulls 5.3 N and the long head of biceps 2.4 N. At 30°, brachioradialis pulls 9.3 N, giving +0.25 of the +0.26 N·m. In mid-range the triceps pulls under 1 N. On the published curve, brachialis alone pulled 79 N at straight.
+
+**Beyond straight, the joint gives way.** In Chen's posture the model's moment–angle curve reaches 22.4° beyond straight at 6 N·m. At 8 N·m it jumps to 64°, and at 20 N·m to 83°. That is past the 15° to which Chen measured, so no test reads it. With the arm hanging or the upper arm to the side it reaches 26° at 12 N·m without the jump. Passive round M1 judged that the joint's extension stop yields under a few newton-metres once the muscles no longer stiffen near full extension. It is left for the joint lane.
 
 ## Which passive curve?
 
-The model's curve was not measured on arm muscles. Research lane R29a searched for one that was, like for like: force over the muscle's cross-section, against length normalised the way the model normalises it, on a whole muscle.
+A curve measured on arm muscles would be best. Research lane R29a searched for one, like for like: force over the muscle's cross-section, against length normalised the way the model normalises it, on a whole muscle.
 
 **No arm muscle has one.** The only human whole muscle measured on those axes is the gracilis of the thigh, in 11 patients whose healthy gracilis was being transferred to the arm ([Persad et al. 2021](../appendix/sources.md#persad2021), full text; 10 men and 1 woman, 33 ± 12 years). Read against sarcomere length over 2.7 µm, its two points give
 
 $$f(l) = \exp\left(-9.86 + 19.77\,(l - 1)\right),$$
 
-which reaches $F_0$ at $l = 1.50$ (**derived**). It is far softer than the model's curve at moderate stretch, $5 \times 10^{-5}$ of $F_0$ at $l = 1$ against $1.8 \times 10^{-2}$, and steeper beyond. It was measured only up to $l = 1.34$. Fibre and fascicle curves exist for an arm muscle, flexor carpi ulnaris ([de Bruin et al. 2014](../appendix/sources.md#debruin2014)), but a whole muscle is several times stiffer than its fascicles ([Binder-Markey et al. 2021](../appendix/sources.md#bindermarkey2021)), so they are not like for like with a line muscle.
+which reaches $F_0$ at $l = 1.50$ (**derived**). The model writes it in the published curve's form, with shape 9.86 and a strain at $F_0$ of 0.50 (R29a's fit gives 0.499):
 
-**A target, pooled.** Wiegner's and Howell's measurements are both relaxed, slow, checked by electromyography and taken in the horizontal plane with the upper arm at shoulder height. Pooled by subject they give **1.06 ± 0.34 N·m per radian over 32 adults** (R29a). The window of ±2 SD becomes narrower, 0.37 to 1.75, so pooling is not a loosening. A third study, with a different posture and a spread that may be a standard error, gives 0.97 ± 0.46 ([Wu et al. 2018](../appendix/sources.md#wu2018catch)) and is printed beside it. The test today still compares with Wiegner's 0.96 ± 0.40.
+$$f(l) = \frac{e^{9.86\,(l-1)/0.50} - e^{9.86\,(0.2-1)/0.50}}{e^{9.86} - e^{9.86\,(0.2-1)/0.50}}.$$
 
-**Predictions.** R29a recomputed the rest and stiffness under each candidate curve, holding every other number of the model (a hinge reading scaled to the full balance, **derived**):
+It gives $5 \times 10^{-5}$ of $F_0$ at $l = 1$, 0.0027 at 1.2, 0.043 at 1.34, 1 at 1.5 and about 7 at 1.6. The published curve gives 0.018 at $l = 1$ and 0.62 at 1.5. So the measured curve is far softer at moderate stretch, and much steeper beyond.
+
+Fibre and fascicle curves exist for an arm muscle, flexor carpi ulnaris ([de Bruin et al. 2014](../appendix/sources.md#debruin2014)). But a whole muscle is several times stiffer than its fascicles ([Binder-Markey et al. 2021](../appendix/sources.md#bindermarkey2021)), so they are not like for like with a line muscle.
+
+**Where the curve stops being measured.** Persad measured up to $l = 1.34$; beyond it the exponential is an extrapolation. Over the joints' ranges, 31 of the 48 tabulated muscles go past 1.34 somewhere, 11 past 1.5 and 4 past 1.6: extensor carpi radialis brevis (1.61), flexor carpi radialis (1.62), palmaris longus (1.63) and the long head of triceps (1.70, with the shoulder abducted 150° and the elbow flexed 145°). There the curve gives passive pulls of several $F_0$ that no measurement supports. One test fails because of it ([Holding a weight with the fingers](../arm/grasp.md)): with the wrist flexed 60°, extensor indicis finds no balance below 5 $F_0$.
+
+**Only the line muscles.** The 3-D tissue's fibres keep the published curve. Persad's is a whole-muscle curve, and a continuum's fibres are not like for like with it (judged). Which curve the tissue should take is an open question for the tissue lane. Until it is settled, the tissue arm's controller reckons with the softer line curve while its bodies keep the stiffer one ([The whole arm in three dimensions](../arm/whole-arm-3d.md)).
+
+**A target, pooled.** Wiegner's and Howell's measurements are both relaxed, slow, checked by electromyography and taken in the horizontal plane with the upper arm at shoulder height. Pooled by subject they give **1.06 ± 0.34 N·m per radian over 32 adults** (R29a). The window of ±2 SD becomes narrower, 0.37 to 1.75 instead of Wiegner's 0.16 to 1.76, so pooling is not a loosening. Passive round M1 made it the test's target.
+
+**R29a's predictions, before the round.** R29a recomputed the rest and stiffness under each candidate curve, holding every other number of the model as it then was (a hinge reading scaled to the full balance, **derived**):
 
 | Passive curve | Rest | Stiffness | Against 1.06 ± 0.34 |
 |---|---|---|---|
-| Today's (strain 0.6 at $F_0$) | 72.3° | 2.66 N·m/rad | +4.7 SD |
+| The published curve (strain 0.6 at $F_0$), used until passive round M1 | 72.3° | 2.66 N·m/rad | +4.7 SD |
 | Persad's gracilis | 60.6° | **0.29 N·m/rad** | **−2.2 SD** |
 | Flexor carpi ulnaris fascicles | 75.8° | 4.35 N·m/rad | +9.6 SD |
 | Strain 1.0 at $F_0$ (not measured) | 83.8° | 1.38 N·m/rad | +0.9 SD |
 
-No measured curve brings the muscles to the target. The measured human curve makes them about a third as stiff as living elbows, today's curve two and a half times too stiff. Only a strain at $F_0$ near 1.0, which nobody has measured, would pass. Choosing it because it passes would be a **calibration**: the test would then show only that the model can be made to agree.
+On the curve alone, the measured human curve would have made the elbow too soft to pass. Only a strain at $F_0$ near 1.0, which nobody has measured, would have passed. Choosing it because it passes would be a **calibration**: the test would then show only that the model can be made to agree. What brought the elbow inside the window was not a tuned curve but the measured operating lengths, which research lane R29b proposed (next section). R29b's estimate on the hinge was a rest of 55.1° and 0.44 N·m per radian; the full balance gives 57.3° and 0.515.
 
-## The missing measurement: the triceps' slack length
+## The triceps' operating length decides it
 
-Where a muscle sits on its curve matters as much as the curve. R29a split the model's stiffness about rest by muscle (on the hinge, upper arm forward, today's curve):
+Where a muscle sits on its curve matters as much as the curve. R29a split the model's stiffness about rest by muscle, on the published curve (on the hinge, upper arm forward):
 
-| Muscle | Length at rest, over optimal | Share of the stiffness | Its tendon slack length is set by |
+| Muscle | Length at rest, over optimal | Share of the stiffness | Its tendon slack length was set by |
 |---|---|---|---|
-| Triceps, long head | 1.24 | 41% | a sarcomere length measured in cadavers (R29a called it assumed; see below) |
-| Brachioradialis | 1.13 | 27% | a measurement, read in an abstract and second-hand ([Lieber et al. 2005](../appendix/sources.md#lieber2005br)) |
+| Triceps, long head | 1.24 | 41% | a sarcomere length measured in cadavers |
+| Brachioradialis | 1.13 | 27% | a measurement, read in an abstract and second-hand |
 | Triceps, lateral head | 0.97 | 15% | the same cadaver value |
 | Brachialis | 1.00 | 11% | calibrated to strength |
 | Triceps, medial head | 0.96 | 6% | the same value, by judgement |
 | Biceps, long head | 0.92 | 5% | calibrated to strength |
 
-The three heads of triceps carry 62% of it. Their slack lengths are set so that their sarcomeres are 2.1 µm long at 10° of flexion, taken from an earlier study ([Murray et al. 2000](../appendix/sources.md#murray2000)). R29a read that value as assumed. Research lane R29b corrected it: Murray **measured** 2.13 µm in five cadaver arms fixed in extension, and assumed only that "extended" meant 10° ([Tendon](../muscle/tendon.md#research-update-the-models-tendon-slack-lengths)). No sarcomere length of the triceps has been found measured in a living or operated arm. The long head is long at rest because the shoulder is flexed: it crosses both joints.
+The three heads of triceps carried 62% of it. Their slack lengths are set from Murray's 2.13 µm, **measured** in five cadaver arms fixed in extension; only the reading of "extended" as 10° is assumed (R29b). No sarcomere length of the triceps has been found measured in a living or operated arm. The long head is long at rest because the shoulder is flexed: it crosses both joints.
 
-So the single number that most decides the relaxed elbow's stiffness has been measured only after death. R29b's cadaver value, 0.789 of optimal length, would pass the stiffness test under the gracilis curve, but only by 0.05 to 0.17 SD, too little to trust (**planned**, not built). It could be measured as the biceps was, by a fine probe through the skin that images sarcomeres: 3.53 µm at 25° of flexion in seven arms ([Adkins et al. 2021](../appendix/sources.md#adkins2021pnas)). A request for that measurement is on the data request list.
+**A fragile pass.** Passive round M1 kept the curve and the other lengths as built, and re-derived only the triceps' three tendon slack lengths for four other readings of that one measurement. The standard error is 0.33 µm / √6 / 2.7 = 0.050 (judged; the spread was read off Murray's figure).
 
-**Why the project will not set it to pass.** A slack length chosen so that the stiffness test passes would make the test a calibration, as the strain at $F_0$ would. It would also move every other passive force of the triceps: the curl's passive work, the shoulder's, the end of flexion. The owner's rule is that a default is the mean of a measured distribution and that a comparison with a measurement is never loosened. So the option stays staged, the stiffness test stays failing, and the failure is recorded as a like-for-like disagreement of the line model's passive curve until the triceps' operating length, or the passive share of skin and fascia in mid-range, is measured.
+| Triceps operating length | Rest (z) | Stiffness (z) | Verdict |
+|---|---|---|---|
+| **As built: 0.789 at 10°** | 57.3° (−1.57) | 0.515 (−1.60) | pass |
+| "Extended" read as 0° | 53.1° (**−1.99**) | 0.662 (−1.17) | pass, by 0.01 SD |
+| "Extended" read as 20° | 61.3° (−1.17) | 0.409 (**−1.91**) | pass, by 0.09 SD |
+| One standard error shorter (0.739) | 64.5° (−0.85) | 0.342 (**−2.11**) | **fail** (stiffness) |
+| One standard error longer (0.839) | 49.6° (**−2.34**) | 0.821 (−0.70) | **fail** (rest) |
+
+The rest angle and the stiffness pull against each other: a longer triceps stiffens the elbow but pulls its rest straighter. One standard error on the cadaver mean fails one of them either way. The moments beyond straight do not depend on the triceps. So the pass is real on the measured inputs, but not robust. The deciding measurement is still a living triceps' sarcomere length. It could be made as the biceps' was, by a fine probe through the skin, and a request for it is on the data request list.
+
+**Why the project will not set it to pass.** A slack length chosen so that both tests pass comfortably would make them a calibration. It would also move every other passive force of the triceps: the curl's passive work, the shoulder's, the end of flexion. The owner's rule is that a default is the mean of a measured distribution and that a comparison with a measurement is never loosened. So the triceps keeps its measured cadaver value.
+
+## What the change moved elsewhere
+
+The softer curve and the measured lengths reach every chapter that uses the line muscles. The largest effects (passive round M1, measured):
+
+- **Strength at a nearly straight elbow fails.** Against Frey-Law's adults, the model's bending strength at 15° falls from −1.84 to **−2.03 SD**, and `elbow_strength_compared_with_frey_law_2012` fails. The biceps' measured operating length replaced a calibration that had been fitted to this very test. It is recorded as a disagreement, not loosened ([Where the model and the measurements disagree](../accuracy/disagreements.md)).
+- **The fingers' tenodesis test fails**, from the curve's extrapolation beyond $l = 1.34$ (above).
+- **The curl.** In the line model's 2 kg curl the fibres do more work, 10.84 J against 8.60 J, because the relaxed muscles store and give back far less passive energy. The joint carries less: 407 N at the peak against 472 N ([Stage 4](real-elbow.md)).
+- **The twitch.** The deactivation time was re-fitted by its own rule, 0.068 → 0.063 s ([Switching a muscle on and off](../muscle/activation.md)).
 
 ## Check against measurement
 
 | Comparison | Model | Measured | Verdict |
 |---|---|---|---|
 | The stop first carries force | 3.6° beyond straight | 3.85 ± 4.85° ([CDC](../appendix/sources.md#cdc-normal-rom)) | pass |
-| Bones, capsule and ligaments beyond straight, 5 / 10 / 15° | 0 / 0.13 / 0.77 N·m | below 3.66 / 7.08 / 12.16 N·m (+2 SD) | pass, as an upper bound |
-| With the relaxed muscles' pull (option) | 2.49 / 3.77 / 6.07 N·m | 3.66 / 7.08 / 12.16 N·m | pass |
-| Rest angle (option) | 72.8° | 73 ± 10° | pass |
-| Stiffness about rest (option) | 2.66 N·m/rad | 0.96 ± 0.40 (pooled with Howell: 1.06 ± 0.34) | **fail** |
+| Bones, capsule and ligaments beyond straight, 5 / 10 / 15° | 0.00 / 0.12 / 0.76 N·m | below 3.66 / 7.08 / 12.16 N·m (+2 SD) | pass, as an upper bound |
+| With the relaxed muscles' pull (the default) | 0.73 / 1.03 / 2.24 N·m | 3.66 / 7.08 / 12.16 N·m | pass (−1.44 / −1.24 / −1.03 SD) |
+| Rest angle | 57.3° | 73 ± 10° | pass (−1.57 SD) |
+| Stiffness about rest, ±30° | 0.515 N·m/rad | 1.06 ± 0.34 (Wiegner and Howell pooled) | pass (−1.60 SD) |
+| Slope over Howell's window (printed) | 0.395 N·m/rad | 1.20 ± 0.17 | not a test (−4.7 SD) |
 
 ## What this model leaves out
 
-- **A measured capsule stiffness.** The anterior capsule's modulus is the shoulder capsule's, an analogue; its thickness may change to the pooled 1.12 mm.
-- **The relaxed muscles' pull by default.** It is an option, because the stiffness about rest fails.
-- **A measured passive curve for arm muscles**, and the triceps' operating length, which carries most of the stiffness.
-- **Skin, fascia and fat.** Living arms resist with them too; the joint model has none, and no measurement apportions their share at the elbow.
+- **A measured capsule stiffness.** The anterior capsule's modulus is the shoulder capsule's, an analogue.
+- **A measured passive curve for arm muscles.** The line muscles use a thigh muscle's, measured only to $l = 1.34$; the tissue's fibres keep the published curve.
+- **A living triceps' operating length,** on which the pass of the rest and the stiffness depends.
+- **A firm extension stop.** Pushed with more than 6 N·m, past 22° beyond straight, the model's joint gives way.
+- **Skin, fascia and fat.** Living arms resist with them too; the joint model has none, and no measurement apportions their share at the elbow. They, and the capsule's mid-range, are the likeliest reasons why every reading is low (R29a and R29b; judged).
 - **The coronoid's stop in deep flexion.** No data were found on whether the coronoid or the radial head meets its fossa at full flexion, so no contact was built.
 - **Speed.** Every measurement here is slow and every model reading static.
 
@@ -150,8 +207,9 @@ So the single number that most decides the relaxed elbow's stiffness has been me
 
 - Three tissues resist a relaxed elbow pushed straight: bone, the anterior capsule and the stretched muscles. In the model each was added in that order, when a measurement showed the last was not enough.
 - The stop has several readings. Bone meets bone at 4.65° beyond straight on a rigid hinge; the stop first carries force at 3.6° in the model as built since joint round 18 (5.2° before the capsule). The force reading is the one compared with the examiners' 3.85 ± 4.85°.
-- Bone and capsule give a tenth of the moment living arms need beyond straight. The relaxed muscles' passive pull, an option, brings the model to Chen's men and to the rest angle.
-- About its rest the model's relaxed elbow is 2.66 N·m per radian stiff, against 0.96 ± 0.40, and the test fails. Today's curve is too stiff, and the one measured human curve would make it too soft, 0.29 against 1.06 ± 0.34.
-- The triceps carries 62% of that stiffness on a slack length that was assumed. Setting it, or the curve, to pass would be calibration, so the failure stays until it is measured.
+- Bone and capsule give a tenth of the moment living arms need beyond straight. Since passive round M1 the relaxed muscles' passive pull is the default, on a measured human curve and measured operating lengths.
+- All three measured checks pass: rest 57.3°, stiffness 0.515 N·m per radian against the pooled 1.06 ± 0.34, and the moments beyond straight. But every reading is low, between −1.0 and −1.6 SD.
+- The pass is fragile. One standard error on the triceps' cadaver sarcomere length fails the rest or the stiffness, so a living triceps' measurement is what would settle it.
+- The change costs two other tests: bending strength at 15° (−2.03 SD) and the fingers' tenodesis, where the curve is extrapolated.
 
 **Next:** [Fitting bones to CT scans](fitting-to-ct.md) shows how the bones these joints are built on were moved to fit scans of other arms.
