@@ -275,7 +275,34 @@ What binds is still the little and ring fingers' FDS slips (R26a and R26b's lane
 | `hand_h2_grip` | 6 | 5: the pinches, T-P3, T-P4, T-P5, `valerio2024`. All are measured misses, none loosened |
 | `hand_h2_curl` (ignored) | — | fails at t = 0 |
 
-**Workspace, clippy and the other checks:** see section 10.1 (filled after the runs).
+After the final merge of the base (`1d60e5f7`: the publish-prep lane's move of Andreassen's meshes out of git; no model or Rust change of the hand), `hand_h2` and `hand_h2_grip` were re-run: the same numbers.
+
+**Workspace tests** (`cargo test --workspace --profile measure --no-fail-fast`, on `0ba51524` merged with the base at `67d9f764`): **1,464 passed, 28 failed, 122 ignored.**
+- **This round adds 4 failures,** all measured misses, none loosened:
+  - T-P3, `the_thumb_tips_force_in_five_directions_against_valerocuevas2003`;
+  - T-P4, `the_thumbs_force_envelope_at_its_proximal_phalanx_against_li2004`;
+  - T-P5, `the_median_block_takes_its_measured_share_of_the_thumbs_force`;
+  - `the_cmc_yields_under_valerio2024s_laxity_loads_as_measured`.
+- **Two continue from H2g:** the pinches (now 0.00 kg with no restraint) and T-F2 (unchanged numbers).
+- **The other 22 are not this round's.** arm.json differs from the base only in its `hand` key, and the LP helper is used only by `hand_h2` and `hand_h2_grip`. They are:
+  - wrist strength ×3, fibre lengths ×2, ECU's deviation arm;
+  - `grasp.rs`'s held-weight squeeze (H1);
+  - the real elbow ×2, the tissue muscle held at both ends, the weight curl and the 2 kg friction curl;
+  - the relaxed elbow's stiffness and the ulnar strain;
+  - the `biomech_labs` chapter tests: fit to person ×3, joint levers ×2, beside the bodies, the strips, the chapter's fit quote.
+
+**Other checks:**
+- `cargo clippy --profile measure -p biomech_arm -p arm_builder --all-targets -- -D warnings`: clean (after naming two compound types).
+- rustfmt on the changed Rust files.
+- `arm_builder --check`: ok (exit 0) after the final merge. Before it, a stale arm.json (0.01 mm in APL's pulley from the last write of the fixed-point loop) was found and rebuilt.
+- `arm_builder --volume --check`: not run. The H2 muscles are not in the volume.
+- `python3 -I tools/research/h2h/h2h_cmc_levers.py --check models/arm/spec.toml`: 0 differences.
+- `python3 tools/book/sources.py check`: 2,433 sources ok.
+- `./book/build.sh`: built.
+- `node tools/labcheck/labcheck.mjs`: 112 laboratories, 0 failed.
+- Proofs: not touched.
+
+**Build:** the measure profile only. **Commits:** `50fb778e`, `cadb589c`, `547e0394`, `0ba51524`, `cc970914`, the data requests, and two merges. The first part's `6a76f5a7` and `a2929a70` are merged.
 
 ## Sources
 
