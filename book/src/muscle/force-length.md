@@ -77,6 +77,14 @@ In words: an exponential that is zero at $\widetilde l = 0.2$, tiny at the optim
 |---|---|---|---|---|---|
 | $f_p$ | 0.018 | 0.069 | 0.264 | 0.513 | 1 |
 
+This is the simulator's default curve, and the one this chapter's examples use. **The arm's line muscles use another since passive round M1** (28 November 2026): the same formula with a shape of 9.86 in place of 4 and a strain at $F_0$ of 0.50 in place of 0.6, read from the one human whole muscle measured on the model's axes (the research update below). Its values:
+
+| $\widetilde l$ | 1.0 | 1.2 | 1.34 | 1.5 | 1.6 |
+|---|---|---|---|---|---|
+| $f_p$, the arm's line muscles | $5 \times 10^{-5}$ | 0.0027 | 0.084 | 1 | about 7 |
+
+It was measured only up to 1.34; beyond that it is an extrapolation. The default curve stays for the comparisons with the published OpenSim models, and for the fibres of the 3-D tissue.
+
 ## From a fraction to newtons: specific tension
 
 The curves give fractions of $F_0$. To get newtons we need $F_0$ itself. A thick muscle is stronger than a thin one because it has more fibres side by side, so $F_0$ is estimated from the muscle's cross-section:
@@ -126,15 +134,15 @@ The lab shows one frog sarcomere. Thick filaments are red with a grey bare zone,
 
 **Active curve.** Against the five measured corners, with the model's optimal length at 2.13 µm, the model gives 0.29, 0.82, 0.97, 0.99 and 0.06 where the frog fibres gave 0, 0.84, 1, 1 and 0. It is close through the middle and too high at both ends, because a smooth curve cannot come down to zero at a corner. In between, on the long side, it runs below the measured line: 0.41 against 0.50 at 2.95 µm. Near the top, the model has a rounded peak where the fibres had a flat plateau; over the seven lengths measured there (1.98 to 2.28 µm) the two differ by at most one percentage point ([Gordon et al. 1966, Table 1](../appendix/sources.md#gordon1966)). The second plot of the lab shows this.
 
-**Passive curve.** In eleven patients, the passive stress of the whole gracilis muscle, its force per unit of cross-section, was measured during surgery. Stress is given in kilopascals (kPa); 10 kPa is 1 N/cm². The values were 1.6 kPa with the fibres 15 % beyond optimal length, rising to 27.8 kPa at 59 % ([Persad et al. 2021, Abstract](../appendix/sources.md#persad2021)). At 59 % the model's passive factor is 0.94. Multiplied by a specific tension between 22.5 and 140 N/cm², which is 225 to 1,400 kPa, that is 210 to 1,300 kPa: between 8 and 47 times the measured stress. On this one human measurement, the model's passive curve is far too stiff at long lengths. The disagreement should be kept in mind whenever a simulated muscle is stretched far.
+**Passive curve.** In eleven patients, the passive stress of the whole gracilis muscle, its force per unit of cross-section, was measured during surgery. Stress is given in kilopascals (kPa); 10 kPa is 1 N/cm². The values were 1.6 kPa with the fibres 15 % beyond optimal length, rising to 27.8 kPa at 59 % ([Persad et al. 2021, Abstract](../appendix/sources.md#persad2021)). At 59 % the model's passive factor is 0.94. Multiplied by a specific tension between 22.5 and 140 N/cm², which is 225 to 1,400 kPa, that is 210 to 1,300 kPa: between 8 and 47 times the measured stress. On this one human measurement, the default passive curve is far too stiff at long lengths. The arm's line muscles no longer use it (above); the tissue's fibres still do, so the disagreement should be kept in mind whenever a simulated body is stretched far.
 
 That reading takes the muscle's lengthening as if it were all the fibres'. The next section shows why that is not quite like for like, and what the same study gives when it is read on the model's own axes.
 
 ## Research update: which passive curve?
 
-*From research lane R29a (`r29a-passive-muscle.md`, 28 November 2026). The model has not changed. Everything under "Planned" is a proposal that has not been built.*
+*From research lane R29a (`r29a-passive-muscle.md`, 28 November 2026). Passive round M1 (`passive-m1.md`) built its first proposal the same day: the arm's line muscles now take the gracilis curve. The rest of this section is R29a's reasoning, kept because it is why.*
 
-**What the model does now.** Every muscle in the arm uses the one passive curve above. Its strain at $F_0$ of 0.6 is **assumed**: the stretch beyond optimal length at which the passive force reaches $F_0$ was taken over from earlier models, not measured on any muscle. With its shape constant of 4, the curve gives 1.8 % of $F_0$ at the optimal length and rises at 4/0.6 = 6.67 per unit of $\widetilde l$ (R29a, section 1.1).
+**What the model did before.** Every muscle in the arm used the one passive curve above. Its strain at $F_0$ of 0.6 is **assumed**: the stretch beyond optimal length at which the passive force reaches $F_0$ was taken over from earlier models, not measured on any muscle. With its shape constant of 4, the curve gives 1.8 % of $F_0$ at the optimal length and rises at 4/0.6 = 6.67 per unit of $\widetilde l$ (R29a, section 1.1).
 
 **What a like-for-like measurement would have to give.** A measurement can set this curve only if it gives three things:
 - force over the physiological cross-section, to compare with the model's 58.7 N/cm²;
@@ -145,7 +153,7 @@ That reading takes the muscle's lengthening as if it were all the fibres'. The n
 
 The study can be read in two ways, and they disagree.
 
-- **Against sarcomere length over 2.7 µm.** Its two end points give $f = \exp(-9.86 + 19.77\,(\widetilde l - 1))$, which reaches $F_0$ at $\widetilde l = 1.50$. So its strain at $F_0$ is **0.50** (**derived** from two measured points). It is far softer than the model at moderate stretch: $5 \times 10^{-5}$ of $F_0$ at $\widetilde l = 1$, against the model's 0.018, and 0.0027 at 1.2, against 0.069. Beyond that it is steeper. It was measured only up to $\widetilde l = 1.34$, and some of the model's long muscles reach 1.37 to 1.40.
+- **Against sarcomere length over 2.7 µm.** Its two end points give $f = \exp(-9.86 + 19.77\,(\widetilde l - 1))$, which reaches $F_0$ at $\widetilde l = 1.50$. So its strain at $F_0$ is **0.50** (**derived** from two measured points). It is far softer than the model at moderate stretch: $5 \times 10^{-5}$ of $F_0$ at $\widetilde l = 1$, against the model's 0.018, and 0.0027 at 1.2, against 0.069. Beyond that it is steeper. It was measured only up to $\widetilde l = 1.34$. Over the joints' ranges, 31 of the model's 48 tabulated muscles go beyond that somewhere, 11 beyond 1.5 and 4 beyond 1.6 (passive round M1).
 - **Against the muscle's own lengthening.** Between 15 % and 59 % of the optimal fibre length, the stress rises 17.4 times: a rate of 6.49 per unit of stretch, against the model's 6.67 (**derived**). On this reading the model's shape agrees with the one measured human muscle. But the reading cannot set the curve's level, because the study's starting position is not tied to any sarcomere length.
 
 **Why the two readings differ.** Between the two end points the sarcomeres stretch by 12 %, while the muscle lengthens by 44 % of its fibre length. The rest of the lengthening goes into the sheets of tendon inside the muscle, the outer tendon and slack in the fibres. The line model has one element for all of it. R29a judged the sarcomere reading to be the like-for-like one, because the model sets its tendon slack lengths from sarcomere lengths ([Tendon](tendon.md#research-update-the-models-tendon-slack-lengths)). Using it for the arm means carrying one muscle of the leg over to the arm, and that transfer is **judged**.
@@ -154,12 +162,13 @@ The study can be read in two ways, and they disagree.
 
 **One conflict at the biceps.** In living arms the biceps' sarcomeres are 3.53 µm long at 25° of elbow flexion ([Adkins et al. 2021](../appendix/sources.md#adkins2021pnas), 7 arms), and elastography finds the muscle going slack near 95° ([Lacourpaille et al. 2013](../appendix/sources.md#lacourpaille2013), 10 men). With the model's excursion between those angles, passive force would then begin near $\widetilde l = 1.0$ (**derived**). That matches the fibres' slack length, not the whole gracilis, which carries almost nothing there. Either elastography detects very small stresses, or arm muscles are not like the gracilis. No study has measured biceps elastography and a passive elbow torque together. That measurement is on the data request list.
 
-**What either curve does to the elbow.** [The relaxed elbow](../joints/passive-elbow.md#which-passive-curve) gives R29a's predictions. With today's curve, the relaxed elbow is 2.66 N·m per radian stiff, +4.7 SD against the pooled measurement. With the gracilis curve it is 0.29, which is −2.2 SD. No measured curve brings the elbow inside two standard deviations, and choosing an unmeasured strain at $F_0$ of 0.8 to 1.0 because it passes would be calibrating to the test.
+**What either curve does to the elbow.** [The relaxed elbow](../joints/passive-elbow.md#which-passive-curve) gives R29a's predictions. With the default curve, the relaxed elbow was 2.66 N·m per radian stiff, +4.7 SD against the pooled measurement. R29a predicted 0.29, −2.2 SD, with the gracilis curve alone. Choosing an unmeasured strain at $F_0$ of 0.8 to 1.0 because it passes would be calibrating to the test.
 
-**Planned** (R29a, section 5; not built):
-- make the curve's shape constant a parameter beside the strain at $F_0$;
-- the owner decides whether to adopt the gracilis curve (shape 9.86, strain 0.50) and record the stiffness test's low failure as a like-for-like disagreement, or to keep today's curve until more is measured;
-- either way, re-run every test that reads a passive force: the wrist's passive moments, the curls' passive work, the hand and the grasp.
+**Built** (passive round M1, 28 November 2026):
+- the curve's shape is a parameter beside the strain at $F_0$ (`PassiveForceLength`), and the proofs of the curve's properties hold for any positive shape ([Proved properties](../appendix/proofs.md));
+- every line muscle of the arm takes the gracilis curve, shape 9.86 and strain 0.50, from the arm's settings file; the default stays the published curve;
+- with the measured operating lengths of [Tendon](tendon.md#research-update-the-models-tendon-slack-lengths), the relaxed elbow rests at 57.3° and is 0.515 N·m per radian stiff: both pass, low and fragile ([The relaxed elbow](../joints/passive-elbow.md));
+- every test that reads a passive force was re-run. Two fail and are left failing: the elbow's bending strength at 15° and the fingers' tenodesis, which reaches the curve's extrapolated part ([Where the model and the measurements disagree](../accuracy/disagreements.md)).
 
 ## What this model leaves out
 

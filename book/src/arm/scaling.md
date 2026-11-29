@@ -119,6 +119,8 @@ The laboratory scales the model to one of the ten people at a time and works out
 
 The table gives the model's strength as a fraction of each man's measured strength, with the model scaled to his stature and body mass ([Holzbaur et al. 2007, Table 1](../appendix/sources.md#holzbaur2007mom)). A value of 1 would be a perfect match.
 
+**Awaiting re-measurement (29 November 2026).** This table and the laboratory's readings above were measured before passive round M1 (28 November 2026), which gave biceps, triceps and brachioradialis measured operating lengths and the line muscles a softer passive curve. Driven as the men drove their muscles, that round moved the elbow's ratios over the five men from 0.87 to 0.93 in bending and from 0.72 to 0.74 in straightening ([Stage 3](../muscle/whole-arm-1d.md)). The numbers here, with the muscles driven as this laboratory drives them, have not been read again since.
+
 | Man | Stature, body mass | Shoulder: raising sideways | Shoulder: pulling down | Elbow: bending | Elbow: straightening | Wrist: bending toward the palm | Wrist: bending back |
 |---|---|---|---|---|---|---|---|
 | M1 | 1.727 m, 72.6 kg | 0.55 | 1.19 | 0.98 | 0.64 | 1.01 | 0.63 |

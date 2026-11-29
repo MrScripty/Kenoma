@@ -110,6 +110,8 @@ There is no direct check, because activation cannot be measured: it is a number 
 
 The arm of the later parts uses that test the other way round. It keeps 15 ms for switching on and sets the time for switching off so that an evoked twitch of its biceps and brachialis, in the posture of the measurement (shoulder raised forward 50°, elbow at a right angle, palm up), falls from its peak to half in 66.1 ms: the time measured in fourteen young men, in twitches evoked by a pair of electrical pulses over the biceps ([Arney et al. 2025](../appendix/sources.md#arney2025), Table 3). That takes 68 ms, where the published model it starts from has 60 ms. With 68 ms a pulse of 4.2 ms gives a twitch of 12.5 N·m, 0.201 of the voluntary maximum of 62.1 N·m, and it relaxes to half in 65.7 ms; with 60 ms the same twitch relaxes to half in 60.1 ms. Over the spread of the young men's twitch sizes, 0.191 to 0.228 of their maximum, the model's half-relaxation runs from 64.6 to 68.0 ms. Since the twitch includes the tendon's recoil, the 68 ms stands for more than activation alone.
 
+**Re-fitted in passive round M1** (28 November 2026). When the arm's line muscles took a softer passive curve, measured on a whole human muscle ([How a fibre makes force: length](force-length.md#research-update-which-passive-curve)), the twitch with 68 ms relaxed to half in 69.6 ms, 0.33 standard deviations from the measured 66.1 ± 10.6 ms but outside the fit's own window of ±2 ms. The time was fitted again by the same procedure: **63 ms**, with which the twitch relaxes to half in 66.0 ms. The published 60 ms now gives 64.1 ms. The numbers of the paragraph above are those of the first fit, before the new curve.
+
 ### What a twitch measures
 
 A measured twitch is a torque at the wrist of a strapped arm, and three choices decide what the model's twitch is compared with.
@@ -131,7 +133,7 @@ Each choice moved the fit. Before them, a twitch of biceps alone, rested and div
 
 - A nerve signal reaches the filaments through a chain: action potential, calcium release, calcium binding, calcium pumped away. Release is quick; pumping is slow.
 - The simulator keeps two numbers: excitation, the signal, and activation, the share of the fibre's force that is switched on.
-- Activation chases excitation with a time constant of about 15 ms when rising and 50 to 60 ms when falling. These published values are assumed, not measured; the arm of later parts fits its falling one, 68 ms, to measured twitches.
+- Activation chases excitation with a time constant of about 15 ms when rising and 50 to 60 ms when falling. These published values are assumed, not measured; the arm of later parts fits its falling one, 63 ms since passive round M1 (68 ms before), to measured twitches.
 - The simulator blends the rising and falling rules with a smooth switch; how sharp the switch is changes the result noticeably.
 
 **Next:** activation, length and speed are combined into one force: [The fibre as a force generator](hill-model.md).

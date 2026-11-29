@@ -86,6 +86,8 @@
 
 **Cubital tunnel** — the passage behind the medial epicondyle through which the ulnar nerve passes the elbow.
 
+**Cuff pressure** — the pressure in an inflated cuff round the upper arm. A vein's area measured against it is not yet a tube law: the blood's pressure inside the vein, and the tissue's outside it, must be worked out from it first.
+
 **Deltoid** — the thick triangular muscle that caps the shoulder, from the clavicle, the acromion and the spine of the scapula to the deltoid tuberosity; it raises the arm sideways.
 
 **Deltoid tuberosity** — the raised patch in the middle of the outer side of the humerus where the deltoid ends.
@@ -266,6 +268,8 @@
 
 **Neutral axis** — the line across a bent beam's section along which the strain is zero; the section is stretched on one side of it and squeezed on the other.
 
+**No-slide bound** — for a stretch of nerve between two gauge marks, the strain change it would have if it could not slide through either end: the lengthening of its bed between the marks over the stretch's slack length.
+
 **Normal force** — the force pressing two surfaces together, at right angles to them.
 
 **Olecranon** — the large curved projection at the back of the top of the ulna, which makes the point of the elbow.
@@ -419,6 +423,8 @@
 **Tied node (of a cut cube)** — a corner of a cube that the body's surface cuts and that belongs to no whole cube; in the arm it follows the whole cubes beside it instead of moving freely.
 
 **Tissue arm** — the arm in which some muscles are bodies of tissue, on the line model's skeleton, with the other muscles as lines beside them.
+
+**Tissue pressure** — the pressure of the fluid in the tissue round a vessel; in the arm's veins 2.03 mmHg, measured on the forearm in 1944. In an open vein it stands on both sides of a measured tube law and cancels.
 
 **Total SD (of pooled series)** — the spread of every specimen of several series about their common mean; it counts the spread within each series and the spread between the series' means.
 
