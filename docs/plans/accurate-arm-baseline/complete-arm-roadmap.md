@@ -208,5 +208,11 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - **Stage 2, built 2026-11-28, stopped early** (`reports/ownmesh-stage2.md`, `crates/bone_shape`, `models/imaging/multis-invitro/shape/`).
     - Genus-0 templates fitted to all nine donors (RMS ≤ 0.14 mm, handles removed); Procrustes and PCA; 2 form modes kept per bone (size and one more).
     - The mean form keeps the donors' lengths and elbow relations within 0.8 mm; its styloid is blunted by averaging.
-    - **Next:** finish the measurement check and the checks (report section 8); then stage 3, the atlas bones replaced by the mean (report section 6), after the owner's answers on sex weighting and size.
+    - Checks finished in round 2b (`reports/ownmesh-stage2b.md` section 1): `bone_shape --check` reproduces all 7 files; the fits reproduce the voxels within 0.7 mm.
+    - **Next:** stage 3, the atlas bones replaced by the mean (report section 6), after the owner's answers on sex weighting and size.
+  - **Stage 1b, the hand bones, done 2026-11-28** (`reports/ownmesh-stage2b.md`, `tools/research/ownmesh2b/`).
+    - The 27 hand bones of the nine donors are segmented. Andreassen's CT hands are registered as the prior, and a watershed on the CT places each boundary. 223 of 243 bone-donor cases resolve (carpals 67 of 72, metacarpals 45 of 45).
+    - ISB frames and landmarks are committed; the meshes are local only (no code reads them yet).
+    - The carpal joint spaces are a second source for joint round 20's windows for the wide spaces only. The narrow joints and the DRUJ are fused or read wide at 0.6 mm slices.
+    - **Next:** a rule for the hamate's hook and the pisiform; hand shape models with stage 2's crate; the spaces at the model's posture (joint round 20).
 - **Default surfaces:** the switch from the atlas to the volume surfaces is to be decided on evidence: P22 compares both against measurements and makes the curl complete on the volume surfaces. **P22 result (2026-11-18): not yet.** The volume curl fails at 98.6° at the triceps medial head's insertion, which the volume's rules cut; against measurements the two sets are about equal, and both carry the atlas's elbow-flexor proportions (`reports/p22-volume-curl-and-muscle-geometry.md`).
