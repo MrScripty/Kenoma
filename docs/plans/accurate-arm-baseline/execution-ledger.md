@@ -3509,3 +3509,15 @@ Branch `worktree-agent-a7a93f51e4c24d2b3`, from `feature/accurate-arm-baseline` 
 - **For the lead (H2i):** the MC1 base lies inside the trapezium 3.37 mm at the drawn posture on jr15 and 3.92 mm on jr20 (4.12 and 4.79 at 30° of adduction).
 - **Checks:** workspace 1,485 passed, 27 failed (3 this round's new measured tests; 24 the base's, listed in the report), 124 ignored; clippy clean; `arm_builder --check` passes (`--volume` unaffected); `pisiform_kinematics.py --check` matches; `sources.py check` ok; book and labcheck in the report.
 - **Records:** roadmap step 7 (carpus round 6 and next); `book-pass-numbers.md` "From carpus round 6".
+
+## 2026-11-29 — Tissue round 21 (lane T): the bodies on M1's passive curve, ECRB against ECRL as built, the whole triceps against Murray
+
+Report: `reports/tissue-round21.md`. Branch from `dc2af0ef`, merged with the base at `aace7ce5` (carpus round 6, H2i, R43a) before the checks. 45 W throughout; at most two of this round's long runs at once beside the carpus and hand lanes (load 8–20); costs by counts.
+
+- **Task 1:** `BellyArchitecture` carries a `PassiveForceLength`; the arm's bodies take their line muscle's (`[fibre_dynamics.passive]`, `persad2021`). The belly's unit tests run on both curves.
+- **Task 2 (ECRB/ECRL):** measured as built, settled and at 20° (`measure_overlap_in_the_atlas_pose` now builds staged bodies): 1.23 mm as built; 1.0–1.3 mm at rest on either curve. Cause: geometry (the staged body was never relaxed against the committed ones) kept by the `SlidingLoose` interface's rest gap. Fix: `tissue_overlap::push_out` in the forearm builder (committed bodies unchanged; 0.00 mm left, at most 1.29 mm moved, volume kept); `tissue-forearm.json` rebuilt; 0.08–0.16 mm at rest after. The 1 mm limit unchanged. ECRB's Ettema test unchanged (+4.2 / +4.9 / +4.7 mm).
+- **Task 3:** `murray2002` read again for the triceps' method (one muscle, one wire at 7.5 N, the lateral head's origin, 30–120°, ten unembalmed arms, five per sex); new ignored test `the_three_heads_of_triceps_turn_the_elbow_as_murrays_ten_arms_do`: peak 23.5 mm at 30° (18–28 mm at 31–62°), **passes**. The long head alone: 19.1 mm on 8 mm cubes (16.5 on 5 mm, round 20).
+- **Task 4:** default curl **MET** with its checks (0.14°, stray 1.67°, 0.39 / 0.68 / 0.47 mm), 18,118 iterations; re-recorded. Relaxed lateral triceps 52.4 N against 8.8 N (177.5 before). ECRB's curl: PENDING. T-B1 still fails (4.12 / 5.39 mm at 20°).
+- **Task 5:** `TissueElbow::follow`'s callback takes `&mut Self` (NV3's option 1); the `veins=two-way` refresh is the NV lane's.
+- **Checks:** workspace 1,487 passed, 27 failed (the base's 27, none this round's), 125 ignored; clippy and rustfmt clean; both builder checks pass; sources ok; book built; labcheck 112 / 0.
+- **Book items:** `book-pass-numbers.md`, "From tissue round 21". Roadmap step 5.
