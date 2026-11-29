@@ -2286,3 +2286,14 @@ New chapter `arm/bone-shapes.md` (between `arm/shape-variation.md` and `arm/bone
 **"What stage 3 will do"**: `ownmesh-stage2.md` section 6 (span 27.85 against 27.46 ± 1.52). The two owner questions are named in the chapter only as pending choices.
 
 **Also changed:** `arm/limits.md` ("Checking against imaging": four comparisons, a line on the staged mean bones, 4.4–4.7 %); `arm/shape-variation.md`'s Next line; 28 terms in `glossary/arm.md`, with "Mean shape" and "Shape mode" widened to bones; "Hounsfield unit" in `glossary/joints.md`.
+
+## From joint round 20 (the bias-corrected joint spaces as a measured test, the re-seated carpus staged; `reports/joint-round20.md`)
+
+No chapter quotes a number this round moved: the defaults are unchanged. For the book pass:
+
+- **`joints/fitting-to-ct.md`, the CT spaces** (with joint round 19's item):
+  - The model's carpal spaces are now tested against the CT wrists' spaces corrected for the CT edge's bias (`joint_round20.rs`). The committed carpus fits 3 of 17, the re-seated one 14 of 17.
+  - The re-seat stays an option because it makes the wrist's flexion moment at 40° too large (16.9 N·m against Delp's 12.2 ± 3.7).
+  - The smaller atlas bones cannot open every joint and still sit where the persons' larger bones sit. The distal row ends about 0.5 mm beyond the three wrists' range.
+- **Wrist-strength chapter, "Why ulnar deviation is weak":** the staged seat raises the ulnar moment from 7.0 to 7.8 N·m at 20°. Wait for carpus round 5's like-for-like Delp test before writing numbers.
+- **Glossary** (check `glossary/` first): **propagated uncertainty**, the uncertainty of a correction carried into the window it moves.
