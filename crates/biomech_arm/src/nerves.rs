@@ -1048,6 +1048,41 @@ impl NerveSet {
         Ok(self)
     }
 
+    /// The same lines with waviness (staged, judged; [`bed::Layout::slacken`])
+    /// on line `line` between reference arcs `from` and `to`: that material's
+    /// slack length is longer by `extra` of its course. No atlas line uses
+    /// it (neurovascular round 4: no source sizes the waviness).
+    pub fn with_waviness(
+        mut self,
+        line: &str,
+        from: f64,
+        to: f64,
+        extra: f64,
+    ) -> Result<Self, NerveError> {
+        let chain = self
+            .lines
+            .iter()
+            .find(|l| l.file.name == line)
+            .ok_or_else(|| NerveError::Definition {
+                line: line.into(),
+                problem: "no such line".into(),
+            })?
+            .chain;
+        self.layout
+            .slacken(chain, from, to, extra)
+            .map_err(NerveError::Bed)?;
+        Ok(self)
+    }
+
+    /// The mean slack factor of line `line`'s material between reference
+    /// arcs `from` and `to` (one where it is not wavy): a chord strain
+    /// against the wavy slack length is `(1 + strain) / factor - 1` of the
+    /// strain [`LineState::strain_between`] gives.
+    pub fn slack_between(&self, line: &str, from: f64, to: f64) -> Option<f64> {
+        let chain = self.lines.iter().find(|l| l.file.name == line)?.chain;
+        self.layout.slack_between(chain, from, to)
+    }
+
     /// A station's reference arc along its line, metres.
     pub fn station_arc(&self, line: &str, station: &str) -> Option<f64> {
         let line = self.lines.iter().find(|l| l.file.name == line)?;

@@ -658,6 +658,41 @@ fn ulnar_strain_proximal_to_the_cubital_tunnel_with_elbow_flexion() -> TestResul
         "  the turn's radius (unmeasured; 9.74 mm derived, asserted): {}",
         sensitivity.join("; ")
     );
+    // Neurovascular round 4, staged waviness (judged; R42a 6.1 item 2: no
+    // source sizes it per millimetre). Each of the six 1 cm segments ending
+    // at the tunnel is given the waviness that would make its chord strain
+    // in extension Mihata's (Table 3: −5.5, −2.2, −3.8, −1.9, −3.6, −9.2 %),
+    // the model's own strain there kept: the whole difference read as
+    // waviness. Printed only: the gauge change and the six segments' chord
+    // strains against their wavy slack lengths.
+    let from_slack0 = mihata_strain(&series[1])? / 100.0;
+    let extension = [-5.5, -2.2, -3.8, -1.9, -3.6, -9.2];
+    let mut wavy = specimen.clone();
+    let segment_at = |k: usize| tunnel - 0.060 + 0.010 * k as f64;
+    for (k, e) in extension.iter().enumerate() {
+        let extra = (1.0 + from_slack0) / (1.0 + e / 100.0) - 1.0;
+        wavy = wavy.with_waviness("ulnar", segment_at(k), segment_at(k + 1), extra)?;
+    }
+    let ws = follow(&wavy, &arm, &table3)?;
+    let chord = |state: &NerveState, a: f64, b: f64| -> Found<f64> {
+        let slack = wavy.slack_between("ulnar", a, b).ok_or("no slack")?;
+        Ok(100.0 * ((1.0 + ulnar_strain_between(state, a, b)? / 100.0) / slack - 1.0))
+    };
+    let wavy_segments = (0..6)
+        .map(|k| {
+            Ok(chord(&ws[2], segment_at(k), segment_at(k + 1))?
+                - chord(&ws[1], segment_at(k), segment_at(k + 1))?)
+        })
+        .collect::<Found<Vec<f64>>>()?;
+    println!(
+        "  staged waviness (judged, sized from Table 3's extension strains): the gauge {:+.2} % \
+         (from slack {:+.2} → {:+.2} %), its six segments {} % (mihata2025: +6.4, +5.7, +7.2, \
+         +10.8, +11.2, +14.1)",
+        chord(&ws[2], segment_at(0), segment_at(6))? - chord(&ws[1], segment_at(0), segment_at(6))?,
+        chord(&ws[1], segment_at(0), segment_at(6))?,
+        chord(&ws[2], segment_at(0), segment_at(6))?,
+        listed(&wavy_segments, 2)
+    );
     assert!((change - 9.3).abs() <= 2.6, "{change:.2} %");
     Ok(())
 }
