@@ -194,7 +194,7 @@ read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
 licence_class = "closed"
-notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 2.1 Axes and segment geometry. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 2.1 Axes and segment geometry. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Hand H2i (2026-11-29, the abstract re-read through Europe PMC): seven cadaver thumbs, an axis finder; 'The flexion-extension axis is located in the trapezium and the abduction-adduction axis is in the first metacarpal. These axes are fixed, are not perpendicular to each other or to the bones, and do not intersect.' No numbers in the abstract; H2i uses it as a check of which bone each axis pierces."
 
 [hollister1995]
 citation = "Hollister A, Giurintano DJ, Buford WL, Myers LM, Novick A (1995). The axes of rotation of the thumb interphalangeal and metacarpophalangeal joints. Clinical Orthopaedics and Related Research 320:188–193."

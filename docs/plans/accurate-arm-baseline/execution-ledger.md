@@ -3419,3 +3419,18 @@ Report: `reports/neurovascular-volume-3.md`. Branch `worktree-agent-a3d69e127e67
 - **Two-way in the curl:** stays staged; the `TissueElbow::follow` change (`&mut Self` callback, or a pre-step hook) is written up for the tissue owner (report section 4).
 - **Checks:** workspace 1,468 passed, 32 failed (2 this lane's Mihata assertions; 30 from the merged base, listed); clippy clean; `arm_builder --check` passes; **`--volume --check` fails from the base's `000ca2ea`** (fibre lengths; not regenerated here); `sources.py check` 2,342 ok; book built; labcheck 112 / 0.
 - **Book items:** `book-pass-numbers.md`, "From neurovascular round 3"; `arm/limits.md` nerves row. Roadmap rows and step 10. Data requests 1.NV3 and the Mihata authors' bead coordinates.
+
+## 2026-11-29 — Hand round H2i: where the model lays crisco2015's thumb CMC axes
+
+Branch `worktree-agent-ac38e7854d4d6ebc6` from `feature/accurate-arm-baseline` at `dc2af0ef` (GitHub's main after the 2026-11-29 rewrite). Report: `reports/hand-h2i.md`. No helper. CPU 45 W; no wall time compared.
+
+- **Definition reconstructed** (`crisco2015` Methods and Results re-read; `halilaj2013` read in full, its entry raised from "registry"; `hollister1992` abstract): a trapezium-only frame (saddle point; Z along the ulnar-radial principal direction); FE in the trapezium, AA in the metacarpal. `digit_joints.py`'s CT frame matches it.
+- **Measured before:** the model's axes had Crisco's directions (FE 65.5-70.5° / 20-22° in frames carried from the three CT trapezia onto the model's trapezium) but not his place: FE pierced X-Y at x +6.0 to +6.9 mm (Crisco −2.1 (1.6)), 8.2 mm off, outside the trapezium and 4 mm through MC1's base; AA 4.7 mm off (z +2.8 to +4.4 against −0.6 (1.5)), outside MC1. Cause: the frame was carried through the CT's second metacarpal (hand H2c).
+- **Fix (derived):** the frame and axes carried from each CT trapezium onto the atlas trapezium by a similarity registration (RMS 1.57-1.59 mm), the mean of three; `models/ct/andreassen2026/thumb_cmc_on_atlas_trapezium.json`, `[hand.thumb] cmc_axes`, `CmcOnTrapezium` in the builder; the axes follow the trapezium's carpal seat. Now within Crisco's spread in every carried frame; axes 54.0°, 9.8 mm; conjunct 0.358 / 0.422.
+- **H2h's "adducting APB":** the donor-posture line H2g laid for the axial lever (52-79° round MC1 from the model's own origin), not the axes; about the model's own line APB flexes and abducts.
+- **Levers:** H2h's transform rerun unchanged to a fixed point (`h2h_cmc_levers.py --write`, new; `--own-line`, a variant, not adopted). T-M1 passes.
+- **Tests, before → after (measured misses, none loosened):** pinches without restraint 0 / 0 / 0 → 0.57 / 0.93 / 0.69 kg; free 0.62 / 1.87 / 0.91 kg with the pads apart → 0.88 / 0.49 / 0.69 kg with the pads met (CMC deflection 3-5 → 0-1.2 SD); T-P3 1 → 3 of 10; T-P4 5,514 → 9,015 N² (−1.50 SD); T-P5 2,227 → 3,743 N² (−1.56 SD); `valerio2024` +2.5-10.0 → +2.7-10.4 SD; T-F2 unchanged. Remaining causes: the thumb MCP's judged sideways axis (3.7× short), CMC flexion (1.7-2.2×), the index's extensors at their ceiling, the cadaver CMC law.
+- **Found for the carpus lane:** the seated trapezium overlaps MC1's base by up to 3.4 mm at the atlas posture.
+- **Curl:** not re-run; not needed for this change (binds on the fingers' FDS, no thumb contact).
+- **Default:** H1. No H1 number moves.
+- **Checks:** report section 9.
