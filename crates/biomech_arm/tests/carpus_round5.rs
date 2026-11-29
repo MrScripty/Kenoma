@@ -1,9 +1,8 @@
 //! Carpus round 5: flexor carpi ulnaris (FCU) against the measurements R30a
 //! found like for like (reports/r30a-wrist-ulnar.md, section 5, items 3 and
-//! 5), on the committed carpal seat (joint round 20's, adopted in this
-//! round) or on the one `KENOMA_VARIANT` names (`carpus-jr15`, the seat
-//! before). The like-for-like `delp1996` strength tests are in
-//! `atlas_forearm.rs`.
+//! 5), on the committed carpal seat or on the one `KENOMA_VARIANT` names
+//! (`carpus-ct-bias`, joint round 20). The like-for-like `delp1996` strength
+//! tests are in `atlas_forearm.rs`.
 //!
 //! - FCU's deviation moment arm against the wrist's angle, beside
 //!   `loren1996`'s fitted curve in the neutral forearm (tendon excursion, 5

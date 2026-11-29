@@ -16,8 +16,7 @@
 //! vertices within 6 mm of the other bone's box compared. The bones are the
 //! atlas surfaces where the model draws them: each carpal at its seated
 //! placement in the arm definition (read through `common::variant`, so
-//! `KENOMA_VARIANT=carpus-jr15` measures the seat before carpus round 5,
-//! which adopted joint round 20's staged one), the radius
+//! `KENOMA_VARIANT=carpus-ct-bias` measures the staged seat), the radius
 //! as the atlas has it and the ulna as the model has it
 //! (`models/arm/bones/ulna.obj`), all in atlas millimetres.
 

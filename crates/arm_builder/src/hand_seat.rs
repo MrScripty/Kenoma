@@ -12,12 +12,8 @@
 //! their windows against that ulna, the lunate–ulna space among them. That
 //! file records the shortening it was solved against, and the builder holds
 //! the ulna to it ([`HandSeat::ulna_shortening`]). The seated capitate then
-//! lay 3.1 mm radial, 1.4 mm volar and 2.2 mm distal of the atlas
-//! capitate (carpus round 1: 4.3, 2.4 and 1.8 mm). Since carpus round 5
-//! the default seat is joint round 20's (`carpus_seating_jr20.json`, the
-//! same schema and ulna): joint round 19's carpus-only fit against the CT
-//! spaces corrected for the CT surfaces' bias, the hand 4.88 mm from the
-//! atlas (`reports/carpus-round5.md`). The
+//! lies 3.1 mm radial, 1.4 mm volar and 2.2 mm distal of the atlas
+//! capitate (carpus round 1: 4.3, 2.4 and 1.8 mm), and the
 //! capitate is rigid with the metacarpals (`rainbow2012`), so that is where
 //! the hand belongs. With [`HandSeat`] the builder's atlas hands out every
 //! surface where the seated wrist has it:
