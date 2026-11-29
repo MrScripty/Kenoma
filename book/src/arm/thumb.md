@@ -32,7 +32,7 @@ By the end you will be able to describe the thumb's base joint by its measured a
 
 The thumb's MCP is its knuckle, and its IP its one joint between phalanges.
 
-**The muscles of the thumb's ball.** Four short muscles act on the thumb from the palm; this book calls them the **thenar muscles**: **opponens pollicis**, which ends along the metacarpal's shaft; **abductor pollicis brevis**; **flexor pollicis brevis**, which has two heads; and **adductor pollicis**, which has two heads, oblique and transverse. The last three end on the base of the first phalanx. Their strengths come from cadaver cross-sections ([Valero-Cuevas et al. 2003](../appendix/sources.md#valerocuevas2003)), and their leverage about the CMC's flexion and abduction from the tendon travel measured in seven cadaver hands ([Smutz et al. 1998, abstract](../appendix/sources.md#smutz1998)).
+**The muscles of the thumb's ball.** Four short muscles act on the thumb from the palm; this book calls them the **thenar muscles**: **opponens pollicis**, which ends along the metacarpal's shaft; **abductor pollicis brevis**; **flexor pollicis brevis**, which has two heads; and **adductor pollicis**, which has two heads, oblique and transverse. The last three end on the base of the first phalanx. Their strengths come from cadaver cross-sections ([Jacobson et al. 1992](../appendix/sources.md#jacobson1992)) scaled to living size: a living adult's hand muscles fill about 1.57 times the volume of the same series' cadaver muscles ([Hsu 2009](../appendix/sources.md#hsu2009thesis); [Naarding et al. 2021](../appendix/sources.md#naarding2021)), so abductor pollicis brevis takes 1.03 cm², flexor pollicis brevis 0.99 cm² and opponens pollicis 1.63 cm². Adductor pollicis keeps 4.00 cm², whose cadaver series is not known. Their leverage about the CMC's flexion and abduction comes from the tendon travel measured in seven cadaver hands ([Smutz et al. 1998, abstract](../appendix/sources.md#smutz1998)).
 
 **Their lines across the twist, from one dissected arm.** The leverage about the axial rotation depends on where each muscle's line runs past the metacarpal's long axis, and no measurement of that leverage was found in open text. Mirakhorlo and colleagues digitised the origins, insertions and paths of every muscle of one fresh-frozen right arm, a woman's of 87, together with the bones' landmarks and joint axes, in one frame, and published their tables openly under the Creative Commons Attribution licence, CC BY 4.0 ([Mirakhorlo et al. 2016, data](../appendix/sources.md#mirakhorlo2016data); [Mirakhorlo et al. 2016](../appendix/sources.md#mirakhorlo2016)). The model uses them changed: mapped onto its own first and third metacarpals by their landmarks and axes, and scaled by the ratio of the two first metacarpals' lengths, 47.5 / 44.5 mm. In her arm the thenar muscles start 25 to 44 mm towards the little finger from the metacarpal's base, on the wrist's bones and the band across the front of the wrist. Their lines run almost square to the metacarpal and pull its palmar face towards the little finger: that is pronation. Fourteen of fourteen signs of their leverage about flexion and abduction agree with Smutz's measured actions, which checks the frame the axial signs are read in.
 
@@ -76,11 +76,15 @@ There is no laboratory for the staged thumb yet.
 |---|---|---|---|
 | The CMC's two axes, angle and closest distance | 56 (SD 19)°, 9.2 (SD 2.5) mm | 54.1°, 10.6 mm | passes |
 | Pronation per degree of CMC flexion and of abduction | 0.358 and 0.423 | 0.363 and 0.425 | passes |
-| Leverage at the CMC of all eight thumb muscles, and FPL's at the MCP and IP | Smutz; Franko, within 2 SD | within 2 SD, with Smutz's signs | passes |
+| Leverage at the CMC of all eight thumb muscles (projected onto Smutz's own axes), and FPL's at the MCP and IP | Smutz; Franko, within 2 SD | within 2 SD, with Smutz's signs | passes |
 | The thenar muscles' and FPL's twist about the metacarpal | one dissected arm, within a band | inside the band | passes (a check of the construction) |
-| Tip pinch | 5.80 (SD 2.16) kg | 0.27 kg | **fails**, −2.57 SD |
-| Palmar pinch | 7.50 (SD 2.29) kg | 0.47 kg | **fails**, −3.07 SD |
-| Key pinch | 8.45 (SD 2.35) kg | 0.00 kg | **fails**, −3.60 SD |
+| Tip pinch | 5.80 (SD 2.16) kg | 0.00 kg (0.27 before the levers were re-expressed) | **fails** |
+| Palmar pinch | 7.50 (SD 2.29) kg | 0.00 kg (0.47 before) | **fails** |
+| Key pinch | 8.45 (SD 2.35) kg | 0.00 kg | **fails** |
+| The thumb tip's force in five directions, two postures ([Valero-Cuevas et al. 2003](../appendix/sources.md#valerocuevas2003), 7 adults) | 11 to 65 N | 0.8 to 29.6 N with the CMC yielding | **fails** in 9 of 10 |
+| The force envelope at the first phalanx, the IP braced ([Li et al. 2004](../appendix/sources.md#li2004block), 6 men) | 20,628 (SD 7,747) N² | 5,403 N² | **fails**, −1.97 SD |
+| The same after a median nerve block | 10,700 (SD 4,474) N² | 2,265 N² | **fails**, −1.89 SD |
+| The CMC's turn under laxity loads in living thumbs ([Valerio et al. 2024](../appendix/sources.md#valerio2024)) | 0.10 to 0.24 rad | 0.37 to 0.62 rad | **fails** |
 | The thumb's force at its IP | [Li and Goitz 2003, abstract](../appendix/sources.md#li2003thumbmotor) | below | reported |
 
 **The twist, before and after.** At the CMC's zero, in millimetres, pronation positive:
@@ -99,11 +103,29 @@ Before, each origin was chosen, placed 35 to 55 mm back from the CMC along the l
 
 **An unphysical contact, found on the way.** Before the gauge's jaws were modelled, the pinch pushed along the index pad's direction wherever the thumb's pad faced. In the tip pinch it pushed on the nail side of the thumb's pad, so its push bent the thumb's IP (by 19.1 mm per newton) instead of straightening it, and FPL carried nothing. With the jaws' rule the contact lies on the thumb's soft side, and in the tip and palmar pinches FPL carries 22 to 27 N.
 
+## A lever belongs to its axis
+
+**What Smutz measured.** A **moment arm** is how much a tendon shortens per radian a joint turns, so it belongs to one axis. Smutz measured the thumb muscles' leverage about a simple description of the CMC: two axes square to each other that meet at one point, the flexion axis parallel to the MCP's ([Valero-Cuevas et al. 2003](../appendix/sources.md#valerocuevas2003)). The model turns about Crisco's axes, which neither meet nor lie square, and its flexion axis lies 63° from Smutz's. Until this round the model laid each of Smutz's numbers about the Crisco axis of the same name.
+
+**Re-expressing them.** A tendon's pull on the metacarpal has one moment about the joint's centre, a vector. Smutz's two levers give two of its components, and the model's own lever about the long axis gives the third. The vector's component along any other axis is that axis's lever, plus a term for how far the axis passes from the centre. That is a change of description, not a new measurement: the model's levers, projected back onto Smutz's axes, give his numbers again, which is how they are now tested. The centre is a judgement, the point of the long axis nearest both of Crisco's axes, since the abstract gives none.
+
+**It made the thumb weaker.** About Crisco's flexion axis the adductor, flexor pollicis longus and the three long extensors now all extend the joint. The muscles can flex it by only 1.0 N·m where a tip pinch at its norm needs 4.7 N·m, and every pinch is 0 kg without help. The dissected arm's own lines, about the model's axes and without any pulley, agree in sign: they give abductor pollicis brevis 16 mm of *adduction*, though it is the thumb's abductor. So the question moves to where the model lays Crisco's axes against the muscles. Crisco's flexion axis lies closer to Smutz's abduction axis (37°) than to his flexion axis, the pattern of the quarter-turn error found once before.
+
+**The thumb's knuckle.** Whichever levers are used, the pinch also asks the MCP's sideways balance for about three times what the muscles can give: the pinch's line passes 53 mm from the MCP's sideways axis for every newton. That axis is chosen square to the flexion axis, not measured.
+
+## The joint's own restraint
+
+The CMC's capsule and ligaments resist being turned. Kalshoven's ten cadaver thumbs were turned only to 1 N·m, so nothing beyond that is known ([Kalshoven et al. 2024](../appendix/sources.md#kalshoven2024)). The model now lets the joint carry part of a pinch, and then lets the posture yield until the joint carries it. It yields too far: 39 to 60° of flexion, 3 to 5 of Cooney's standard deviations, and the pads then no longer meet.
+
+In living, relaxed thumbs the metacarpal turns 0.10 to 0.24 rad under 5 to 11 N at its head ([Valerio et al. 2024](../appendix/sources.md#valerio2024)). The model's cadaver law turns it 0.37 to 0.62 rad: it is too soft in its inner range.
+
 ## Why the pinches still fail
 
 **Not FPL.** In the tip and palmar pinches FPL carries 22 to 27 N, where it could carry 126 to 162 N, its fibres at 0.75 to 1.01 of their optimal length, on IP levers of 12.5 to 16.9 mm that pass their test. The long flexor has strength to spare.
 
 **Not the twist alone.** Before the twist was corrected, the axial rotation was held still in a test pinch, as if some muscle had unlimited leverage about it. The tip pinch then rose only to 17.1 N, 1.7 kg. Even a perfect twist could not bring the pinches within a standard deviation.
+
+The rest of this section describes the thumb before its levers were re-expressed (hand round H2g); the numbers since are in "A lever belongs to its axis" above.
 
 **The thumb's base.** Li and Goitz measured the force eight adults' thumbs could make at the IP joint, where only the muscles of the CMC and MCP can hold it ([Li and Goitz 2003, abstract](../appendix/sources.md#li2003thumbmotor)). The model is loaded the same way, with a force at the IP's centre, the CMC at its zero and the MCP and IP straight; the posture is a judgement, since the abstract gives none:
 
@@ -120,10 +142,15 @@ Without any contact geometry at all, the model's thumb base holds 1 to 17 N wher
 
 ## What is next
 
-- **The CMC's measured passive restraint.** The joints' own passive moments are left out of the pinch calculations, as they are for the fingertip. But the CMC's measured stiffness, 0.07 and 0.09 N·m per degree about its axial rotation ([Kalshoven et al. 2024](../appendix/sources.md#kalshoven2024)), is large against the moments of these pinches. A joint that yields a few degrees under the pinch would carry part of the load itself. The next step is to let the posture deflect under load until the joint carries its share, and to report that deflection against Kalshoven's ranges and Cooney's spread of postures (13°, 10° and 9°). A round that began this was stopped early, before any result was measured.
-- **The thenar muscles' sizes.** They are still cadaver values ([Valero-Cuevas et al. 2003](../appendix/sources.md#valerocuevas2003)): adductor pollicis 4.00 cm² (2.83 oblique, 1.17 transverse), flexor pollicis brevis 0.66 cm², abductor pollicis brevis 0.68 cm² and opponens pollicis 1.02 cm². The finger's small muscles were scaled by the living-to-cadaver ratio of 1.57; the thenar muscles were not. The thenar group's own living cross-section is about 1.5 times its cadaver one ([Yi et al. 2021, record](../appendix/sources.md#yi2021thenar)). Whether size is the cause has to be checked against the levers and the posture, muscle by muscle, before anything is changed.
-- **One study's pinch posture.** A tip pinch with the thumb and index measured together in the same people would remove the mixing of three studies.
-- **Measurements asked for.** The full text of Li and Goitz, which would make the thumb's force at its IP a test; the cadaver tendon coordinates that would give the thumb muscles' leverage about the axial rotation from more than one arm; the jaws of Massy-Westropp's gauge.
+- **Where Crisco's axes lie against the muscles.** The dissected arm's lines about the model's CMC axes give the thumb's abductor an adducting lever. The axes' placement on the bones has to be checked against Crisco's own bone coordinates before any lever is touched again.
+- **The thumb MCP's sideways axis**, now chosen, and its balance in a pinch.
+- **The CMC's restraint in living thumbs**: its inner range is stiffer than the cadaver law.
+- **One study's posture for the whole pinch.** The tip pinch now takes Nataraj's posture for the index and the thumb's MCP and IP ([Nataraj et al. 2015](../appendix/sources.md#nataraj2015)). Its CMC angles are in a frame of its own, so the CMC still starts at Cooney's.
+- **Measurements asked for:**
+  - the full text of Li and Goitz;
+  - the quadrant forces of Li's block study as numbers;
+  - the frames of Nataraj and Li 2013;
+  - the jaws of Massy-Westropp's gauge.
 
 ## What this model leaves out
 
@@ -138,7 +165,8 @@ Without any contact geometry at all, the model's thumb base holds 1 to 17 N wher
 - The thumb's CMC is a saddle on the trapezium. The model turns it about axes measured in 44 living thumbs, 54° and 10.6 mm apart, from the ISB's zero, plus a third freedom about the metacarpal's length with its measured passive range.
 - Both axes tilt out of the saddle's plane, so the thumb pronates as it flexes, about 16° over 45°. For several rounds the trapezium's frame was turned a quarter turn, swapping flexion and abduction; a test of the levers could not see it.
 - The thenar muscles now run on the lines of one dissected arm (CC BY 4.0, derived, n = 1), and every one of them pronates the metacarpal, as anatomy says; before, four of them twisted it the wrong way.
-- Posed from measured postures and pushed as a gauge's flat jaws push, the thumb pinches 0.27, 0.47 and 0.00 kg against 5.80, 7.50 and 8.45 kg. The long flexor is not the limit: the thumb's base cannot hold its flexion, holding 1 to 17 N at the IP where people hold 26 to 105 N.
-- Next come the CMC's measured passive restraint and the thenar muscles' living size. Until the pinches pass, H2 stays staged and H1 is the default hand.
+- Posed from measured postures and pushed as a gauge's flat jaws push, the thumb pinched 0.27, 0.47 and 0.00 kg against 5.80, 7.50 and 8.45 kg. The long flexor is not the limit: the thumb's base cannot hold its flexion.
+- A lever belongs to its axis. Smutz's levers, re-expressed about the model's own axes, leave the thumb weaker still, 0 kg in every pinch, and point at where the model lays those axes. The thenar muscles now have their living size, which helps only a little; the joint's own restraint is in the model, but the cadaver law is softer than living thumbs.
+- New like-for-like tests of the thumb's strength (Valero-Cuevas's thumb-tip forces, Li's envelope and nerve block) all fail. Until they and the pinches pass, H2 stays staged and H1 is the default hand.
 
 **Next:** [The moving shoulder girdle](shoulder-girdle.md) sets the shoulder blade and collar bone moving.

@@ -87,7 +87,7 @@ fn the_seated_elbow_carries_the_flank_the_measured_width_and_the_cartilage_map()
         Tendon::Rigid,
         &ElbowOptions {
             forearm: common::forearm_variant::paths(),
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         },
     )?;
     let ArticularSurface::Revolution(trochlea) = &elbow.humeroulnar.surface else {
@@ -107,7 +107,7 @@ fn the_seated_elbow_carries_the_flank_the_measured_width_and_the_cartilage_map()
         Tendon::Rigid,
         &ElbowOptions {
             forearm: common::forearm_variant::paths(),
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         },
     )?;
     let points = &elbow.humeroulnar.points;

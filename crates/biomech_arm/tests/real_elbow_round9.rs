@@ -347,7 +347,7 @@ fn with_every_path_off_the_elbow_is_unchanged_and_each_path_adds_its_part() -> T
         },
         seated()?,
         Tendon::Rigid,
-        &ElbowOptions::default(),
+        &ElbowOptions::cadaver(),
     )?;
     // Joint round 12: the seated elbow's default is the restrained forearm,
     // with its axial slide, the band's two rods, three restraints and the

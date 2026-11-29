@@ -264,6 +264,11 @@ pub struct FibreDynamicsDefinition {
     pub note: String,
     #[serde(default)]
     pub source: String,
+    /// The fibres' passive force–length curve, the same for every muscle
+    /// ([`biomech::muscle::curves::PassiveForceLength`]); the muscle model's
+    /// published curve when not stated.
+    #[serde(default)]
+    pub passive: PassiveCurveDefinition,
 }
 
 impl Default for FibreDynamicsDefinition {
@@ -272,6 +277,43 @@ impl Default for FibreDynamicsDefinition {
             force_velocity: biomech::muscle::curves::ForceVelocity::DE_GROOTE_2016.constants,
             note: "The published curve of the muscle model.".into(),
             source: "degroote2016".into(),
+            passive: PassiveCurveDefinition::default(),
+        }
+    }
+}
+
+/// The fibres' passive force–length curve: its shape and its strain at peak
+/// force ([`biomech::muscle::curves::PassiveForceLength`]).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PassiveCurveDefinition {
+    pub shape: f64,
+    pub strain_at_peak_force: f64,
+    /// How the constants were obtained.
+    #[serde(default)]
+    pub note: String,
+    #[serde(default)]
+    pub source: String,
+}
+
+impl Default for PassiveCurveDefinition {
+    fn default() -> Self {
+        let published = biomech::muscle::curves::PassiveForceLength::DE_GROOTE_2016;
+        Self {
+            shape: published.shape,
+            strain_at_peak_force: published.strain_at_one,
+            note: "The published curve of the muscle model.".into(),
+            source: "degroote2016".into(),
+        }
+    }
+}
+
+impl PassiveCurveDefinition {
+    /// The curve the muscle model uses.
+    pub fn curve(&self) -> biomech::muscle::curves::PassiveForceLength {
+        biomech::muscle::curves::PassiveForceLength {
+            shape: self.shape,
+            strain_at_one: self.strain_at_peak_force,
         }
     }
 }

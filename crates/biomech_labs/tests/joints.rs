@@ -1049,8 +1049,10 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // and 341.4 N before; 261.7, 324.6 and 319.6 N before R26a's forearm
     // fibre lengths, merged later the same day).
     let weight = 2.0 * 9.80665;
-    // 261.4, 322.7 and 318.3 N before R26b's pronator teres.
-    for (bend, force) in [(110.0, 261.2), (60.0, 321.3), (25.0, 316.0)] {
+    // 261.4, 322.7 and 318.3 N before R26b's pronator teres; 261.2, 321.3
+    // and 316.0 N before carpus round 4 held ECU in its groove on the ulnar
+    // head (re-pinned by integration lane I1, 2026-11-28).
+    for (bend, force) in [(110.0, 261.3), (60.0, 322.7), (25.0, 317.1)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
         assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
@@ -1203,7 +1205,7 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
         arm.clone().holding(&HELD),
         joint.clone(),
         Tendon::Rigid,
-        &ElbowOptions::default(),
+        &ElbowOptions::cadaver(),
     )?;
     let c = real.coordinates;
     let bend = hinged
@@ -1272,7 +1274,10 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
     // 1.76 mm before carpus round 2; 1.9 mm before modelling round M-A.)
     // Printed for the chapter's re-measurement (`--nocapture`).
     for (name, list) in &crossing {
-        println!("{name}: furthest {:.2} mm; [hinge, real] by angle {list:.2?}", furthest(list));
+        println!(
+            "{name}: furthest {:.2} mm; [hinge, real] by angle {list:.2?}",
+            furthest(list)
+        );
     }
     let close: Vec<f64> = crossing
         .iter()
@@ -1316,7 +1321,11 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
             .filter(|(index, _)| *index != at)
             .map(|(_, pair)| *pair)
             .collect();
-        assert!(furthest(&others) < within, "{name} away from {}°", 20 * (at + 1));
+        assert!(
+            furthest(&others) < within,
+            "{name} away from {}°",
+            20 * (at + 1)
+        );
     }
     // Only the four flexors reach this far out along the axis.
     let far: Vec<(&str, &[[f64; 2]])> = far

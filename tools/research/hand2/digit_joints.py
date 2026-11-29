@@ -3,8 +3,8 @@
     python3 -I tools/research/hand2/digit_joints.py            # check models/ct/andreassen2026/digit_joints_h2.json
     python3 -I tools/research/hand2/digit_joints.py --write    # rewrite it
 
-Reads the committed CC BY 4.0 meshes (models/ct/andreassen2026/original/, every file sha256-checked by
-tools/research/r19a/r19a_lib.py) and measures every joint with the methods of R22c (tools/research/r22c/
+Reads the CC BY 4.0 meshes (local/research-data/andreassen2026/, fetched by r19a_fetch.py; every file
+sha256-checked by tools/research/r19a/r19a_lib.py) and measures every joint with the methods of R22c (tools/research/r22c/
 r22c_ct_hand.py, whose functions are imported unchanged: two-sphere axes of the PIP, DIP, thumb MCP and IP
 heads, a sphere over the finger metacarpal heads, principal axes of the bones).
 

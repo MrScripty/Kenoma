@@ -1,0 +1,598 @@
+{
+ "carpal_edge_hu": 935.0,
+ "donor": "011",
+ "generated_by": "tools/research/ownmesh2b/hand_spaces.py",
+ "levels_hu": {
+  "250": 250.0,
+  "400": 400.0,
+  "half": 496.0
+ },
+ "posture": {
+  "flexion_deg": 9.2,
+  "radial_deviation_deg": -19.2
+ },
+ "soft_tissue_hu": 57.0,
+ "spaces": {
+  "Capitate-Hamate": {
+   "250": {
+    "at": [
+     -16.22,
+     150.46,
+     153.7
+    ],
+    "fused_mm2": 148.35,
+    "space_mm": 0.0,
+    "vertex_space_mm": 0.0057
+   },
+   "400": {
+    "at": [
+     -18.92,
+     152.07,
+     148.3
+    ],
+    "fused_mm2": 13.45,
+    "space_mm": 0.0001,
+    "vertex_space_mm": 0.0042
+   },
+   "half": {
+    "at": [
+     -19.48,
+     152.61,
+     147.67
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 0.2095,
+    "vertex_space_mm": 0.2158
+   }
+  },
+  "Lunate-Capitate": {
+   "250": {
+    "at": [
+     -12.45,
+     154.98,
+     160.88
+    ],
+    "fused_mm2": 0.29,
+    "space_mm": 0.0454,
+    "vertex_space_mm": 0.1091
+   },
+   "400": {
+    "at": [
+     -12.34,
+     155.04,
+     160.81
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 0.8948,
+    "vertex_space_mm": 0.9253
+   },
+   "half": {
+    "at": [
+     -12.25,
+     155.08,
+     160.79
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.2317,
+    "vertex_space_mm": 1.2421
+   }
+  },
+  "Lunate-Hamate": {
+   "250": {
+    "at": [
+     -21.88,
+     160.22,
+     159.14
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 2.8027,
+    "vertex_space_mm": 2.8079
+   },
+   "400": {
+    "at": [
+     -21.88,
+     159.83,
+     159.58
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 3.3024,
+    "vertex_space_mm": 3.3147
+   },
+   "half": {
+    "at": [
+     -21.88,
+     159.73,
+     159.67
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 3.5804,
+    "vertex_space_mm": 3.5812
+   }
+  },
+  "Lunate-Radius": {
+   "250": {
+    "at": [
+     -20.01,
+     155.85,
+     174.96
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 0.8129,
+    "vertex_space_mm": 0.8132
+   },
+   "400": {
+    "at": [
+     -20.04,
+     155.84,
+     174.91
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.3383,
+    "vertex_space_mm": 1.341
+   },
+   "half": {
+    "at": [
+     -20.62,
+     155.85,
+     174.83
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.6468,
+    "vertex_space_mm": 1.6566
+   }
+  },
+  "Lunate-Triquetrum": {
+   "250": {
+    "at": [
+     -22.7,
+     156.43,
+     165.69
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 0.0596,
+    "vertex_space_mm": 0.067
+   },
+   "400": {
+    "at": [
+     -21.38,
+     156.93,
+     164.23
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.0193,
+    "vertex_space_mm": 1.0244
+   },
+   "half": {
+    "at": [
+     -21.34,
+     156.8,
+     164.33
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.3,
+    "vertex_space_mm": 1.3476
+   }
+  },
+  "Lunate-Ulna": {
+   "250": {
+    "at": [
+     -20.55,
+     155.31,
+     174.94
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 0.8298,
+    "vertex_space_mm": 0.8308
+   },
+   "400": {
+    "at": [
+     -20.58,
+     155.31,
+     174.87
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.3507,
+    "vertex_space_mm": 1.3541
+   },
+   "half": {
+    "at": [
+     -20.61,
+     155.31,
+     174.85
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.6448,
+    "vertex_space_mm": 1.651
+   }
+  },
+  "Pisiform-Hamate": {
+   "250": {
+    "at": [
+     -36.25,
+     160.7,
+     149.26
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 3.5826,
+    "vertex_space_mm": 3.5867
+   },
+   "400": {
+    "at": [
+     -36.3,
+     160.7,
+     149.31
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 4.1927,
+    "vertex_space_mm": 4.1927
+   },
+   "half": {
+    "at": [
+     -36.44,
+     161.06,
+     149.28
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 4.5695,
+    "vertex_space_mm": 4.5728
+   }
+  },
+  "Radius-Ulna": {
+   "250": {
+    "at": [
+     -24.94,
+     154.77,
+     179.5
+    ],
+    "fused_mm2": 75.04,
+    "space_mm": 0.0105,
+    "vertex_space_mm": 0.0175
+   },
+   "400": {
+    "at": [
+     -19.46,
+     154.77,
+     183.09
+    ],
+    "fused_mm2": 61.13,
+    "space_mm": 0.0054,
+    "vertex_space_mm": 0.0097
+   },
+   "half": {
+    "at": [
+     -24.29,
+     155.31,
+     180.1
+    ],
+    "fused_mm2": 54.66,
+    "space_mm": 0.0001,
+    "vertex_space_mm": 0.0081
+   }
+  },
+  "Scaphoid-Capitate": {
+   "250": {
+    "at": [
+     -12.26,
+     166.69,
+     152.9
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 0.8973,
+    "vertex_space_mm": 0.9472
+   },
+   "400": {
+    "at": [
+     -11.6,
+     166.37,
+     152.85
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.3601,
+    "vertex_space_mm": 1.3658
+   },
+   "half": {
+    "at": [
+     -10.99,
+     166.29,
+     153.45
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.63,
+    "vertex_space_mm": 1.6429
+   }
+  },
+  "Scaphoid-Lunate": {
+   "250": {
+    "at": [
+     -9.26,
+     160.45,
+     165.11
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 0.7284,
+    "vertex_space_mm": 0.7315
+   },
+   "400": {
+    "at": [
+     -9.54,
+     160.82,
+     165.22
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.3269,
+    "vertex_space_mm": 1.3414
+   },
+   "half": {
+    "at": [
+     -9.49,
+     160.71,
+     165.18
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.6384,
+    "vertex_space_mm": 1.6469
+   }
+  },
+  "Scaphoid-Radius": {
+   "250": {
+    "at": [
+     -5.28,
+     163.44,
+     169.62
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.4018,
+    "vertex_space_mm": 1.4272
+   },
+   "400": {
+    "at": [
+     -5.49,
+     163.33,
+     169.77
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.9329,
+    "vertex_space_mm": 1.9396
+   },
+   "half": {
+    "at": [
+     -4.98,
+     163.48,
+     169.4
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 2.1829,
+    "vertex_space_mm": 2.1902
+   }
+  },
+  "Scaphoid-Trapezium": {
+   "250": {
+    "at": [
+     -9.83,
+     179.84,
+     148.6
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.1536,
+    "vertex_space_mm": 1.1633
+   },
+   "400": {
+    "at": [
+     -10.13,
+     179.84,
+     148.52
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.6185,
+    "vertex_space_mm": 1.6321
+   },
+   "half": {
+    "at": [
+     -9.96,
+     179.83,
+     148.53
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.8871,
+    "vertex_space_mm": 1.8954
+   }
+  },
+  "Scaphoid-Trapezoid": {
+   "250": {
+    "at": [
+     -9.7,
+     169.28,
+     146.15
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 0.8676,
+    "vertex_space_mm": 0.8777
+   },
+   "400": {
+    "at": [
+     -9.62,
+     169.2,
+     146.18
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.3851,
+    "vertex_space_mm": 1.4328
+   },
+   "half": {
+    "at": [
+     -9.59,
+     169.17,
+     146.2
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.7006,
+    "vertex_space_mm": 1.7295
+   }
+  },
+  "Trapezium-Trapezoid": {
+   "250": {
+    "at": [
+     -2.21,
+     170.4,
+     142.89
+    ],
+    "fused_mm2": 79.53,
+    "space_mm": 0.003,
+    "vertex_space_mm": 0.0061
+   },
+   "400": {
+    "at": [
+     -5.44,
+     169.86,
+     138.11
+    ],
+    "fused_mm2": 7.86,
+    "space_mm": 0.0036,
+    "vertex_space_mm": 0.0068
+   },
+   "half": {
+    "at": [
+     -5.98,
+     170.93,
+     139.31
+    ],
+    "fused_mm2": 3.49,
+    "space_mm": 0.0174,
+    "vertex_space_mm": 0.023
+   }
+  },
+  "Trapezoid-Capitate": {
+   "250": {
+    "at": [
+     -13.5,
+     165.01,
+     142.9
+    ],
+    "fused_mm2": 43.85,
+    "space_mm": 0.0062,
+    "vertex_space_mm": 0.023
+   },
+   "400": {
+    "at": [
+     -10.29,
+     163.38,
+     143.5
+    ],
+    "fused_mm2": 0.32,
+    "space_mm": 0.015,
+    "vertex_space_mm": 0.0181
+   },
+   "half": {
+    "at": [
+     -9.64,
+     162.85,
+     142.82
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 0.681,
+    "vertex_space_mm": 0.7493
+   }
+  },
+  "Triquetrum-Capitate": {
+   "250": {
+    "at": [
+     -17.84,
+     154.36,
+     160.72
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 2.3276,
+    "vertex_space_mm": 2.3537
+   },
+   "400": {
+    "at": [
+     -18.23,
+     154.93,
+     160.96
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 2.8262,
+    "vertex_space_mm": 2.8492
+   },
+   "half": {
+    "at": [
+     -18.26,
+     155.02,
+     161.02
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 3.1107,
+    "vertex_space_mm": 3.1183
+   }
+  },
+  "Triquetrum-Hamate": {
+   "250": {
+    "at": [
+     -25.39,
+     151.0,
+     156.07
+    ],
+    "fused_mm2": 7.72,
+    "space_mm": 0.0024,
+    "vertex_space_mm": 0.0316
+   },
+   "400": {
+    "at": [
+     -26.73,
+     151.38,
+     154.82
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 0.8054,
+    "vertex_space_mm": 0.8495
+   },
+   "half": {
+    "at": [
+     -26.73,
+     151.8,
+     155.13
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.1948,
+    "vertex_space_mm": 1.1963
+   }
+  },
+  "Triquetrum-Pisiform": {
+   "250": {
+    "at": [
+     -34.03,
+     152.81,
+     156.73
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 0.6833,
+    "vertex_space_mm": 0.7061
+   },
+   "400": {
+    "at": [
+     -33.96,
+     152.98,
+     156.7
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.4291,
+    "vertex_space_mm": 1.4301
+   },
+   "half": {
+    "at": [
+     -33.25,
+     154.14,
+     157.3
+    ],
+    "fused_mm2": 0.0,
+    "space_mm": 1.7857,
+    "vertex_space_mm": 1.7857
+   }
+  }
+ },
+ "spacing_zyx_mm": [
+  0.6,
+  0.5391,
+  0.5391
+ ]
+}

@@ -51,7 +51,8 @@ use std::process::ExitCode;
 use biomech::model::Tendon;
 use biomech::muscle::curves::ForceVelocity;
 use biomech_arm::definition::{
-    ActivationDefinition, ArmDefinition, FibreDynamicsDefinition, Subject, SCHEMA,
+    ActivationDefinition, ArmDefinition, FibreDynamicsDefinition, PassiveCurveDefinition, Subject,
+    SCHEMA,
 };
 use biomech_arm::{Arm, ArmError};
 
@@ -128,44 +129,28 @@ fn fibre_dynamics(spec: &spec::FibreDynamics) -> Result<FibreDynamicsDefinition,
             spec.hill_curvature, spec.note
         ),
         source: spec.source.clone(),
+        passive: PassiveCurveDefinition {
+            shape: spec.passive.shape,
+            strain_at_peak_force: spec.passive.strain_at_peak_force,
+            note: format!(
+                "{} ({}). {}",
+                spec.passive.kind, spec.passive.source, spec.passive.note
+            ),
+            source: spec.passive.source.clone(),
+        },
     })
 }
 
-fn run() -> Result<(), BuildError> {
-    let mut check = false;
-    let mut variants = false;
-    let mut volume = false;
-    let mut look: Option<PathBuf> = None;
-    let mut volume_options = tissue::Options::new();
-    let mut arguments = std::env::args().skip(1);
-    while let Some(argument) = arguments.next() {
-        match argument.as_str() {
-            "--check" => check = true,
-            "--variants" => variants = true,
-            "--volume" => volume = true,
-            "--options" => {
-                let list = arguments.next().ok_or_else(|| {
-                    BuildError::Argument("--options needs a list of tissue options".into())
-                })?;
-                volume_options.extend(list.split(',').map(|o| o.trim().to_owned()));
-            }
-            "--look" => {
-                look = Some(PathBuf::from(arguments.next().ok_or_else(|| {
-                    BuildError::Argument("--look needs a directory".into())
-                })?));
-            }
-            other => return Err(BuildError::Argument(other.to_string())),
-        }
-    }
-    // The repository root is two levels above this crate.
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
-    let arm_directory = root.join("models").join("arm");
-    let spec: spec::Spec = toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
+/// The atlas as `spec` builds from it: the hand seated (carpus round 2,
+/// from `[carpus] seating`) and the ulna shortened, its head seated and its
+/// olecranon extended (joint rounds 13–16), each checked against the
+/// seating file's record of the ulna it was solved against.
+fn prepared_atlas(root: &Path, spec: &spec::Spec) -> Result<atlas::Atlas, BuildError> {
     let atlas = atlas::Atlas::open(&root.join("models").join("atlas").join("bodyparts3d"))?;
     // Carpus round 2: the hand where the seated wrist puts it.
     let seat = hand_seat::HandSeat::from_spec(
-        &root,
-        &spec,
+        root,
+        spec,
         |name| atlas.landmark(name),
         atlas.mesh_directory(),
     )?;
@@ -237,7 +222,40 @@ fn run() -> Result<(), BuildError> {
             )));
         }
     }
-    let atlas = atlas.with_ulna(ulna);
+    Ok(atlas.with_ulna(ulna))
+}
+
+fn run() -> Result<(), BuildError> {
+    let mut check = false;
+    let mut variants = false;
+    let mut volume = false;
+    let mut look: Option<PathBuf> = None;
+    let mut volume_options = tissue::Options::new();
+    let mut arguments = std::env::args().skip(1);
+    while let Some(argument) = arguments.next() {
+        match argument.as_str() {
+            "--check" => check = true,
+            "--variants" => variants = true,
+            "--volume" => volume = true,
+            "--options" => {
+                let list = arguments.next().ok_or_else(|| {
+                    BuildError::Argument("--options needs a list of tissue options".into())
+                })?;
+                volume_options.extend(list.split(',').map(|o| o.trim().to_owned()));
+            }
+            "--look" => {
+                look = Some(PathBuf::from(arguments.next().ok_or_else(|| {
+                    BuildError::Argument("--look needs a directory".into())
+                })?));
+            }
+            other => return Err(BuildError::Argument(other.to_string())),
+        }
+    }
+    // The repository root is two levels above this crate.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
+    let arm_directory = root.join("models").join("arm");
+    let spec: spec::Spec = toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
+    let atlas = prepared_atlas(&root, &spec)?;
     if variants {
         return variants::build(&atlas, &root, &arm_directory);
     }
@@ -418,6 +436,13 @@ fn arm_report(
         definition.fibres.force_velocity,
         definition.fibres.note
     ));
+    report.push_str(&format!(
+        "- Passive force–length curve (source `{}`): shape {}, strain {} at peak force. {}\n",
+        definition.fibres.passive.source,
+        definition.fibres.passive.shape,
+        definition.fibres.passive.strain_at_peak_force,
+        definition.fibres.passive.note
+    ));
     report.push_str("\n## Muscles\n\n");
     for note in &built.notes {
         report.push_str("- ");
@@ -475,9 +500,7 @@ fn write_drawn_ulna(
             &as_drawn
         }
     };
-    let text = ulna
-        .obj(&read(&source)?)
-        .map_err(BuildError::Atlas)?;
+    let text = ulna.obj(&read(&source)?).map_err(BuildError::Atlas)?;
     let path = arm_directory.join(ulna_length::DRAWN);
     if let Some(directory) = path.parent().filter(|_| !check) {
         std::fs::create_dir_all(directory).map_err(|source| BuildError::Write {

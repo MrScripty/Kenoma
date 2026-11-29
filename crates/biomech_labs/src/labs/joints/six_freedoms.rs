@@ -123,7 +123,7 @@ pub(crate) struct SixFreedomsLab {
 
 impl SixFreedomsLab {
     pub(crate) fn new() -> Result<Self, LabError> {
-        let elbow = Definitions::load()?.assemble(&ElbowOptions::default(), false, 0.0)?;
+        let elbow = Definitions::load()?.assemble(&ElbowOptions::cadaver(), false, 0.0)?;
         let drawing = Drawing::load(&elbow.arm, &elbow.definition, REACH)?;
         let c = elbow.coordinates;
         let [anterior, proximal, lateral] = c.slides;

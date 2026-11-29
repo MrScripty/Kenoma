@@ -381,4 +381,4 @@ Local copies: none kept in the repository. The Solitro XML and figure, the Kodek
 | Smidt K et al. 2020, ORS abstract, and the Solitro laboratory | ORS 2020 Annual Meeting | The rig's axial control mode, pivot height and fixture compliance | the authors (Solitro GF, LSU Health Shreveport) |
 | Minata T et al. 2008, Am J Sports Med 36:978 | 10.1177/0363546507313086 | The "validated" 90° protocol and how flexion was held | a library |
 | Eastman J et al. 2022, Gait Posture | 10.1016/j.gaitpost.2022.02.010 | Torque–angle data at end range, uninvolved arms | a library |
-| Hoshika S et al. 2019, Clin Anat 32:379 (in `/home/jeremy/Downloads/medical kenoma`) | DOI not checked | Read only for the posterior bundle; no quantitative PB line found | – |
+| Hoshika S et al. 2019, Clin Anat 32:379 (in the owner's downloads folder) | DOI not checked | Read only for the posterior bundle; no quantitative PB line found | – |

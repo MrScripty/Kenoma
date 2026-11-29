@@ -83,7 +83,7 @@ pub(crate) struct JointBalanceLab {
 impl JointBalanceLab {
     pub(crate) fn new() -> Result<Self, LabError> {
         let definitions = Definitions::load()?;
-        let elbow = definitions.assemble(&ElbowOptions::default(), false, 0.0)?;
+        let elbow = definitions.assemble(&ElbowOptions::cadaver(), false, 0.0)?;
         let drawing = Drawing::load(&elbow.arm, &elbow.definition, REACH)?;
         let panel = Panel::new()
             .range(
@@ -135,7 +135,7 @@ impl JointBalanceLab {
         let options = ElbowOptions {
             cut: cut.iter().map(|prefix| (*prefix).to_string()).collect(),
             clearance,
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         };
         self.elbow = self.definitions.assemble(&options, false, 0.0)?;
         let start = hinge_pose(&self.elbow, self.panel.get("flexion"));

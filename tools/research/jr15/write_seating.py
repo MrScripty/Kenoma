@@ -10,6 +10,13 @@ fit, and `ulna` with the shortening and the ulnar head's seat (atlas millimetres
 metres). It then re-measures the 17 joint spaces and the distal radio-ulnar space with carpus round 1's signed
 closest-surface gap (`carpus_reseat.gap`) against the corrected ulna, and prints them against the CT windows.
 `--check` compares with the committed file instead of writing it. Standard library only; about three minutes.
+
+Joint round 20 (reports/joint-round20.md): `--fit FILE` reads another `joint_fit.py --write` output instead of
+`out_joint_fit.json`, `--out FILE` writes (or with `--check` compares) that seating file instead, and `--windows
+FILE` (`../jr20/out_windows.json`) records and prints each space against its bias-corrected window (the window's
+propagated uncertainty included) instead of the raw CT range. The staged seat of the bias-corrected fit is
+`--fit ../jr19/out_joint_fit_bias_carpus.json --windows ../jr20/out_windows.json --out
+models/atlas/bodyparts3d/carpus_seating_jr20.json`.
 """
 import json
 import math
@@ -24,13 +31,21 @@ import joint_reseat as JR  # noqa: E402
 
 L = C.L
 OUT = os.path.join(C.ROOT, "models", "atlas", "bodyparts3d", "carpus_seating_jr15.json")
+
+
+def arg(name, default):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
 W = [[0.0, -1.0, 0.0], [0.0, 0.0, 1.0], [-1.0, 0.0, 0.0]]  # world = W atlas (crates/arm_builder/src/atlas.rs)
 
 
 def main():
     with open(C.OUT) as fh:
         seating = json.load(fh)
-    with open(os.path.join(HERE, "out_joint_fit.json")) as fh:
+    fit_path = arg("--fit", os.path.join(HERE, "out_joint_fit.json"))
+    out_path = arg("--out", OUT)
+    with open(fit_path) as fh:
         fit = json.load(fh)
     adopted = seating["adopted"]
     ax = seating["rcs_axes_in_atlas"]
@@ -75,8 +90,14 @@ def main():
     for b in C.FIXED:
         meshes[b] = C.Mesh(*atl[b])
     windows = {tuple(k.split("-")): tuple(v["window"]) for k, v in adopted["gaps_mm"].items()}
+    corrected = "--windows" in sys.argv
+    if corrected:
+        with open(arg("--windows", "")) as fh:
+            bias_windows = json.load(fh)["pairs"]
+        windows = {k: tuple(bias_windows["-".join(k)]["corrected_window_mm"]) for k in windows}
     gaps = {}
-    print("pair | carpus round 1 | this fit | CT window | inside")
+    print("pair | carpus round 1 | this fit | " + ("bias-corrected CT window" if corrected else "CT window")
+          + " | inside")
     for k, (lo, hi) in windows.items():
         g = C.gap(meshes[k[0]], meshes[k[1]])[0]
         inside = lo - 0.005 <= g <= hi + 0.005
@@ -87,7 +108,11 @@ def main():
     print(f"{sum(v['inside'] for v in gaps.values())} of {len(gaps)} inside")
     distal = ax["distal"]
     druj = C.gap(JR.clip(*atl["Radius"], distal, 45.0), JR.clip(*atl["Ulna"], distal, 45.0))[0]
-    print(f"distal radio-ulnar space {druj:.2f} mm (CT 0.12-0.28)")
+    if corrected:
+        lo, hi = bias_windows["Radius-Ulna"]["corrected_window_mm"]
+        print(f"distal radio-ulnar space {druj:.2f} mm (bias-corrected CT {lo:.2f}-{hi:.2f})")
+    else:
+        print(f"distal radio-ulnar space {druj:.2f} mm (CT 0.12-0.28)")
     hand = bones["Capitate"]["translation"]
     out = {
         "schema_version": "1.0",
@@ -109,16 +134,31 @@ def main():
         "adopted": dict(adopted, bones=bones, gaps_mm=gaps,
                         hand_translation_rcs_mm=[round(x, 2) for x in L.matvec(L.transpose(RRm), hand)]),
     }
+    if "--fit" in sys.argv:
+        # joint round 20: a staged seat from another fit (the built model's file keeps the text above)
+        out["generated_by"] = "tools/research/jr15/write_seating.py " + " ".join(
+            a for a in sys.argv[1:] if a != "--check")
+        out["report"] = "docs/plans/accurate-arm-baseline/reports/joint-round20.md"
+        out["sources"] = out["sources"] + ["trentadue2024", "miyamura2020", "moore2011carpal", "podolsky2019",
+                                           "koff2003"]
+        out["meaning"] = ("Staged, not the default (joint round 20). The carpus re-seated by the joint fit against "
+                          "the CT joint spaces corrected for the CT surfaces' bias (joint round 19, "
+                          "tools/research/jr19/out_ct_bias.json; derived), with the ulna held at the built model's "
+                          "correction (joint_fit.py --ct-bias --hold-built --only 1): every carpal's adopted pose of "
+                          "carpus_seating.json translated by that fit. `ulna` is the built model's, so the arm "
+                          "builder's checks against biomech_arm::forearm_paths hold. `gaps_mm` windows are the "
+                          "bias-corrected ones (tools/research/jr20/out_windows.json). Built as the variant "
+                          "`carpus-ct-bias` (models/arm/variants.toml).")
     text = json.dumps(out, indent=1) + "\n"
     if "--check" in sys.argv:
-        with open(OUT) as fh:
+        with open(out_path) as fh:
             if fh.read() != text:
-                raise SystemExit(f"{OUT} differs from what this script computes")
-        print(f"{OUT} matches")
+                raise SystemExit(f"{out_path} differs from what this script computes")
+        print(f"{out_path} matches")
         return
-    with open(OUT, "w") as fh:
+    with open(out_path, "w") as fh:
         fh.write(text)
-    print(f"wrote {OUT}; seat {', '.join(f'{x:.4f}' for x in seat)} atlas mm, world {seat_world} m; "
+    print(f"wrote {os.path.relpath(out_path, C.ROOT)}; seat {', '.join(f'{x:.4f}' for x in seat)} atlas mm, world {seat_world} m; "
           f"hand {math.sqrt(sum(x * x for x in hand)):.2f} mm from the atlas")
 
 

@@ -18,7 +18,9 @@ EXPECTED_COORDINATES = ["r_shoulder_elev", "r_elbow_flex"]
 EXPECTED_MUSCLES = ["TRIlong", "TRIlat", "TRImed", "BIClong", "BICshort", "BRA"]
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ARM26 = REPO_ROOT / "education" / "data" / "elbow-v1" / "sources" / "arm26.osim"
+# OpenSim's arm26 model is third-party and stays out of git (owner's data rule,
+# 2026-11-28): copy it here from an OpenSim 4.x distribution; its SHA-256 is checked.
+ARM26 = REPO_ROOT / "local" / "research-data" / "opensim-arm26" / "arm26.osim"
 
 
 def main():

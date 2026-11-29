@@ -53,7 +53,7 @@ fn elbow(bodies: bool, layers: bool, cut: &[&str]) -> Result<RealElbow, Box<dyn 
         } else {
             CartilageModel::Foundation
         },
-        ..ElbowOptions::default()
+        ..ElbowOptions::cadaver()
     };
     Ok(RealElbow::assemble(
         arm.holding(&HELD),
@@ -226,7 +226,7 @@ fn the_elbow_keeps_its_foundation_unless_layers_are_asked_for() -> TestResult {
         &ElbowOptions {
             clearance: Some(0.0),
             cartilage: CartilageModel::atlas_layers(CartilageOptions::default())?,
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         },
     );
     assert!(matches!(refused, Err(ElbowError::LayersKeepClearance)));
@@ -423,7 +423,7 @@ fn diagnose_the_radial_share_against_the_fit() -> TestResult {
             arm.holding(&HELD),
             definition.clone(),
             Tendon::Rigid,
-            &ElbowOptions::default(),
+            &ElbowOptions::cadaver(),
         )?;
         let Ok(at_rest) = rest(&model, 0.0) else {
             println!("{name}: no rest pose at 0°");
@@ -574,7 +574,7 @@ fn trace_an_axial_balance_with_the_layers() -> TestResult {
         Tendon::Rigid,
         &ElbowOptions {
             cartilage: CartilageModel::atlas_layers(options)?,
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         },
     )?;
     let c = model.coordinates;

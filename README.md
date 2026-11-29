@@ -10,6 +10,8 @@ It comes in three forms that run the same Rust code:
 
 Every parameter comes from a published source or from the anatomy atlas the model is built on, and every result that can be compared with a measurement is compared with it, in a test.
 
+**Read the book online: [mrscripty.github.io/Kenoma](https://mrscripty.github.io/Kenoma/).**
+
 ![The desktop application showing the whole-arm laboratory: the bones of the right arm, 45 muscle paths with the long head of biceps picked out, its wrapping surfaces labelled, and its moment arm at the elbow plotted against measurements](docs/images/kenoma-desktop-whole-arm.png)
 
 ## What works today
@@ -28,7 +30,7 @@ The full list of claims, the evidence for each, and every known shortcoming is k
 
 ## Read the book
 
-Build it and open it through any web server:
+The book is published at [mrscripty.github.io/Kenoma](https://mrscripty.github.io/Kenoma/), with every laboratory running in the browser. To build it yourself and open it through any web server:
 
 ```sh
 ./book/build.sh
@@ -48,10 +50,10 @@ It needs a graphics adapter that wgpu supports (Vulkan, Metal or DirectX 12). `c
 ## What you need installed
 
 - Rust 1.92 with the WebAssembly target: `rustup target add wasm32-unknown-unknown`.
-- mdBook 0.5.4, mdbook-katex 0.10.0 and the wasm-bindgen command-line tool at the version of the `wasm-bindgen` crate in `Cargo.lock`. The build script looks for them in `.tools/cargo/bin` first:
+- mdBook 0.5.3 (the release mdbook-katex 0.10.0 is built against; 0.5.4 also works, with a version warning), mdbook-katex 0.10.0 and the wasm-bindgen command-line tool at the version of the `wasm-bindgen` crate in `Cargo.lock`. The build script looks for them in `.tools/cargo/bin` first:
 
   ```sh
-  cargo install --root .tools/cargo --locked mdbook --version 0.5.4
+  cargo install --root .tools/cargo --locked mdbook --version 0.5.3
   cargo install --root .tools/cargo --locked mdbook-katex --version 0.10.0
   cargo install --root .tools/cargo --locked wasm-bindgen-cli --version <version in Cargo.lock>
   ```
@@ -68,6 +70,8 @@ It needs a graphics adapter that wgpu supports (Vulkan, Metal or DirectX 12). `c
 | Every laboratory, loaded and exercised in headless Chromium | `node tools/labcheck/labcheck.mjs` |
 | Every cited source is registered | `python3 tools/book/sources.py check` |
 | The stored arm model equals a fresh build from the atlas | `cargo run -p arm_builder -- --check` |
+| The stored tissue volume equals a fresh build | `cargo run -p arm_builder -- --volume --check` |
+| The laboratories' bone surfaces equal a fresh reduction of the atlas | `python3 tools/meshes/decimate_bones.py --check` |
 | The machine-checked proofs | `proofs/check.sh` |
 
 ## What is where
@@ -87,11 +91,31 @@ It needs a graphics adapter that wgpu supports (Vulkan, Metal or DirectX 12). `c
 
 OpenSim is used only to generate comparison tables for the tests. Nothing in the simulator depends on it.
 
+Tests that compare the model with a measurement are never loosened to pass, so some of them fail until the model meets the measurement; the continuous integration lists them without stopping the book's publication.
+
+Third-party data that the simulator does not read directly, and every MRI, CT or X-ray image, are kept out of the repository: the research scripts that use them fetch them into the git-ignored `local/research-data/` and check them against the sha256 manifests committed beside the scripts.
+
 ## Earlier work kept in the repository
 
-- `education/` holds an earlier research book and its laboratories. The book in `book/` replaces it; the earlier tree is kept until its owner decides otherwise.
-- A schematic posing editor (`browser/simple-graph/`, with the crates `human_core`, `human_surface`, `human_rig`, `human_persistence` and `human_wasm`) lets you arrange mannequins with hand and foot handles. It is an artistic rig with no anatomical simulation. See its [guide](browser/simple-graph/README.md).
+- `education/` holds an earlier research book and its laboratories, which GitHub Pages showed until the book in `book/` replaced it. It is kept in the repository, unpublished, and its workflow still builds and checks it ([its README](education/README.md) has the preview instructions).
+
+## Run the posing editor
+
+A separate schematic poser lets you arrange several mannequins with hand and foot handles (inverse kinematics), bend-plane handles, head orientation, colours and undo and redo. It is an artistic rig with no anatomical or collision simulation, built from the crates `human_core`, `human_surface`, `human_rig`, `human_persistence` and `human_wasm`.
+
+![Two coloured mannequins with scene controls in Kenoma's posing editor](docs/images/kenoma-two-character-scene.png)
+
+It needs Rust with the WebAssembly target, Python 3.11 or later and the wasm-bindgen command-line tool at the version pinned in `Cargo.lock` (currently 0.2.129). From the repository root:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.129 --locked
+browser/simple-graph/build.sh
+python3 -m http.server 8000 --directory browser
+```
+
+Open [localhost:8000/simple-graph/](http://localhost:8000/simple-graph/). Drag handles to pose, drag empty space to orbit, right-drag to pan and scroll to zoom. **Save** downloads a scene; **Open** restores it. Save before reloading. See the [editor and embedding guide](browser/simple-graph/README.md) and the components: [graph editing](crates/human_core/README.md), [connected surfaces](crates/human_surface/README.md), [pose deformation](crates/human_rig/README.md), [SQLite scenes](crates/human_persistence/README.md), [architecture](docs/adr/001-simple-graph-boundary.md).
 
 ## Licences and attribution
 
-The software is licensed under Apache-2.0. The anatomy surfaces in `models/atlas/` are release 4.0 of the atlas credited as "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"; the full terms are in [models/atlas/bodyparts3d/LICENSE-AND-ATTRIBUTION.md](models/atlas/bodyparts3d/LICENSE-AND-ATTRIBUTION.md). Published measurements and model definitions in `reference/` are listed with their sources and licences in the book's data appendix, and the organisations and researchers whose work the book uses are thanked in its appendix "Credits and acknowledgements". Material under `education/` keeps its own [component licences](education/data/elbow-v1/LICENSES_AND_ATTRIBUTION.txt).
+The software is licensed under Apache-2.0. The anatomy surfaces in `models/atlas/` are release 4.0 of the atlas credited as "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"; the full terms are in [models/atlas/bodyparts3d/LICENSE-AND-ATTRIBUTION.md](models/atlas/bodyparts3d/LICENSE-AND-ATTRIBUTION.md). Published measurements and model definitions in `reference/` are listed with their sources and licences in the book's data appendix, the licence notices of the Rust libraries compiled into the laboratories are served beside them (`labs/pkg/THIRD-PARTY-NOTICES.txt`), and the organisations and researchers whose work the book uses are thanked in its appendix "Credits and acknowledgements". Material under `education/` keeps its own [component licences](education/data/elbow-v1/LICENSES_AND_ATTRIBUTION.txt).

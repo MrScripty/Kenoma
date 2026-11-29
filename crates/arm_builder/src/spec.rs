@@ -88,6 +88,22 @@ pub struct FibreDynamics {
     pub hill_curvature: f64,
     pub source: String,
     pub note: String,
+    /// The fibres' passive force–length curve, the same for every muscle.
+    pub passive: PassiveSpec,
+}
+
+/// The passive force–length curve's shape and strain at peak force
+/// (`biomech::muscle::curves::PassiveForceLength`).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PassiveSpec {
+    pub shape: f64,
+    pub strain_at_peak_force: f64,
+    /// `measured`, `derived` from measurements by the rule in the note, or
+    /// `assumed` by the source named.
+    pub kind: String,
+    pub source: String,
+    pub note: String,
 }
 
 /// The strain of a group of tendons when they carry the muscle's peak force.

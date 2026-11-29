@@ -1,0 +1,145 @@
+## 1. Donors: metadata, CT spacing, the half-maximum level, the wrist's posture
+donor | sex | age | height cm | slice x pixel mm | carpal edge / soft tissue HU | L_half HU | flexion deg | radial deviation deg | volume ratio median
+004 | F | 56 | 157.5 | 0.60 x 0.31 | 683 / 58 | 370 | -2.4 | -28.6 | 1.184
+005 | M | 65 | 162.6 | 0.60 x 0.33 | 633 / 58 | 346 | -9.7 | -8.9 | 1.206
+006 | M | 55 | 177.8 | 0.60 x 0.48 | 722 / 65 | 394 | -10.7 | -21.0 | 1.170
+007 | F | 55 | 157.5 | 0.60 x 0.32 | 907 / 64 | 486 | -3.3 | -18.2 | 1.140
+008 | F | 62 | 180.3 | 0.60 x 0.34 | 967 / 58 | 512 | 2.5 | -19.1 | 1.277
+009 | M | 44 | 188.0 | 0.60 x 0.33 | 806 / 60 | 433 | -3.8 | -17.2 | 1.165
+010 | F | 44 | 145.0 | 0.60 x 0.39 | 721 / 47 | 384 | 38.4 | -29.4 | 1.302
+011 | M | 46 | 177.8 | 0.60 x 0.54 | 935 / 57 | 496 | 9.2 | -19.2 | 1.195
+012 | M | 39 | 198.1 | 0.60 x 0.56 | 896 / 55 | 476 | 6.4 | -18.1 | 1.152
+
+## 2. Hand bones resolved, by donor (rule in the docstring); failures with their reasons
+bone | resolved in | failed: donor (reason)
+Capitate | 9 of 9 | -
+Fp1 | 9 of 9 | -
+Fp2 | 9 of 9 | -
+Fp3 | 9 of 9 | -
+Fp4 | 9 of 9 | -
+Fp5 | 8 of 9 | 005 (prior outside label)
+Hamate | 8 of 9 | 007 (volume 1.55)
+Lunate | 9 of 9 | -
+Mc1 | 9 of 9 | -
+Mc2 | 9 of 9 | -
+Mc3 | 9 of 9 | -
+Mc4 | 9 of 9 | -
+Mc5 | 9 of 9 | -
+Pisiform | 7 of 9 | 005 (volume 1.67); 012 (prior fit, prior outside label)
+Scaphoid | 9 of 9 | -
+Sp2 | 8 of 9 | 010 (prior outside label, pieces)
+Sp3 | 8 of 9 | 010 (volume 1.54)
+Sp4 | 7 of 9 | 008 (prior outside label); 010 (prior outside label)
+Sp5 | 7 of 9 | 005 (volume 1.99); 010 (prior outside label)
+Tp1 | 9 of 9 | -
+Tp2 | 8 of 9 | 010 (volume 2.21)
+Tp3 | 7 of 9 | 008 (volume 2.48); 010 (prior outside label)
+Tp4 | 7 of 9 | 008 (prior outside label); 010 (volume 2.46)
+Tp5 | 6 of 9 | 005 (volume 2.40); 008 (volume 1.53); 010 (prior outside label, volume 10.48)
+Trapezium | 8 of 9 | 010 (prior outside label, volume 0.53)
+Trapezoid | 8 of 9 | 004 (prior outside label, volume 0.60)
+Triquetrum | 9 of 9 | -
+
+## 3. Joint spaces at L_half (mm; least surface distance): per donor, or why not read
+pair | 004 | 005 | 006 | 007 | 008 | 009 | 010 | 011 | 012
+Scaphoid-Lunate | 0.71 | 1.09 | 1.16 | 2.01 | 1.37 | 1.00 | 1.04 | 1.64 | 1.60
+Scaphoid-Trapezium | fused 58.5 mm2 | 0.86 | 1.14 | 1.52 | 1.40 | 1.34 | unresolved bone | 1.89 | 0.90
+Scaphoid-Trapezoid | unresolved bone | 1.25 | 1.22 | 1.59 | 1.09 | 1.20 | 0.29 | 1.70 | 1.43
+Scaphoid-Capitate | fused 34.1 mm2 | 1.27 | 1.30 | 1.18 | 1.30 | 1.57 | 1.01 | 1.63 | 0.94
+Scaphoid-Radius | 0.95 | 1.18 | 1.37 | 1.74 | 1.27 | 1.48 | 2.35 | 2.18 | 1.81
+Lunate-Triquetrum | 0.75 | 1.03 | 1.39 | 1.68 | 1.58 | 1.42 | 1.37 | 1.30 | 1.57
+Lunate-Capitate | fused 0.5 mm2 | 0.81 | 1.39 | 1.23 | 1.01 | 1.25 | 0.93 | 1.23 | 1.27
+Lunate-Hamate | 3.32 | 5.88 | 1.83 | unresolved bone | 3.63 | 2.73 | 1.95 | 3.58 | 1.64
+Lunate-Radius | 0.68 | 1.32 | 1.13 | 1.21 | 1.42 | 1.53 | 1.73 | 1.65 | 1.69
+Lunate-Ulna | 4.63 | 2.38 | 3.51 | 3.57 | 4.11 | 2.13 | 2.22 | 1.64 | 3.33
+Triquetrum-Pisiform | 0.49 | unresolved bone | 1.57 | 0.91 | 0.87 | 1.58 | 0.51 | 1.79 | unresolved bone
+Triquetrum-Capitate | 2.86 | 1.92 | 7.04 | 6.49 | 3.80 | 5.79 | 3.77 | 3.11 | 9.32
+Triquetrum-Hamate | fused 5.2 mm2 | 0.76 | 1.42 | unresolved bone | 1.02 | 1.16 | fused 2.0 mm2 | 1.19 | 1.02
+Pisiform-Hamate | 1.86 | unresolved bone | 7.77 | unresolved bone | 2.98 | 4.19 | 3.57 | 4.57 | unresolved bone
+Trapezium-Trapezoid | unresolved bone | fused 17.1 mm2 | 0.58 | 0.75 | fused 8.8 mm2 | fused 3.7 mm2 | unresolved bone | fused 3.5 mm2 | 0.95
+Trapezoid-Capitate | unresolved bone | fused 2.6 mm2 | 0.76 | 0.60 | 0.78 | 0.95 | fused 11.9 mm2 | 0.68 | 0.42
+Capitate-Hamate | fused 36.4 mm2 | 0.57 | 0.28 | unresolved bone | 0.97 | fused 5.4 mm2 | fused 21.4 mm2 | 0.21 | 0.47
+Radius-Ulna | fused 25.6 mm2 | fused 55.5 mm2 | fused 2.0 mm2 | 0.57 | fused 10.1 mm2 | fused 50.7 mm2 | fused 23.8 mm2 | fused 54.7 mm2 | fused 20.3 mm2
+
+## 4. Like for like with the joint fit's three CT wrists
+A raw | MULTIS n | MULTIS mean +/- SD (range) | fused in | Andreassen vertex rule (jr15) | Andreassen surface rule (this stage) | MULTIS mean in Andreassen's raw range
+Scaphoid-Lunate | 9 | 1.29 +/- 0.40 (0.71-2.01) | 0 | 0.61-2.11 (mean 1.28) | 0.55-2.09 (mean 1.26) | yes
+Scaphoid-Trapezium | 7 | 1.29 +/- 0.36 (0.86-1.89) | 1 | 0.41-0.75 (mean 0.59) | 0.34-0.72 (mean 0.55) | no
+Scaphoid-Trapezoid | 8 | 1.22 +/- 0.43 (0.29-1.70) | 0 | 0.22-0.53 (mean 0.40) | 0.18-0.52 (mean 0.37) | no
+Scaphoid-Capitate | 8 | 1.27 +/- 0.24 (0.94-1.63) | 1 | 0.36-0.55 (mean 0.46) | 0.34-0.49 (mean 0.43) | no
+Scaphoid-Radius | 9 | 1.59 +/- 0.47 (0.95-2.35) | 0 | 0.62-0.91 (mean 0.78) | 0.59-0.90 (mean 0.76) | no
+Lunate-Triquetrum | 9 | 1.34 +/- 0.29 (0.75-1.68) | 0 | 0.52-0.78 (mean 0.63) | 0.51-0.74 (mean 0.60) | no
+Lunate-Capitate | 8 | 1.14 +/- 0.20 (0.81-1.39) | 1 | 0.53-0.77 (mean 0.63) | 0.49-0.75 (mean 0.61) | no
+Lunate-Hamate | 8 | 3.07 +/- 1.39 (1.64-5.88) | 0 | 0.70-3.86 (mean 2.33) | 0.67-3.85 (mean 2.31) | yes
+Lunate-Radius | 9 | 1.37 +/- 0.34 (0.68-1.73) | 0 | 0.78-1.55 (mean 1.15) | 0.74-1.53 (mean 1.11) | yes
+Lunate-Ulna | 9 | 3.06 +/- 1.01 (1.64-4.63) | 0 | 2.04-4.71 (mean 3.50) | 2.03-4.70 (mean 3.49) | yes
+Triquetrum-Pisiform | 7 | 1.10 +/- 0.54 (0.49-1.79) | 0 | 0.60-0.86 (mean 0.75) | 0.54-0.84 (mean 0.71) | no
+Triquetrum-Capitate | 9 | 4.90 +/- 2.40 (1.92-9.32) | 0 | 2.09-6.96 (mean 3.98) | 2.07-6.96 (mean 3.97) | yes
+Triquetrum-Hamate | 6 | 1.09 +/- 0.22 (0.76-1.42) | 2 | 0.40-0.44 (mean 0.41) | 0.33-0.36 (mean 0.34) | no
+Pisiform-Hamate | 6 | 4.16 +/- 2.01 (1.86-7.77) | 0 | 3.83-6.12 (mean 4.78) | 3.83-6.11 (mean 4.77) | yes
+Trapezium-Trapezoid | 3 | 0.76 +/- 0.19 (0.58-0.95) | 4 | 0.12-0.20 (mean 0.16) | 0.01-0.06 (mean 0.04) | no
+Trapezoid-Capitate | 6 | 0.70 +/- 0.18 (0.42-0.95) | 2 | 0.07-0.45 (mean 0.26) | 0.00-0.40 (mean 0.20) | no
+Capitate-Hamate | 5 | 0.50 +/- 0.30 (0.21-0.97) | 3 | 0.07-0.29 (mean 0.18) | 0.00-0.23 (mean 0.12) | no
+Radius-Ulna | 1 | 0.57 +/- - (0.57-0.57) | 8 | 0.12-0.28 (mean 0.22) | 0.10-0.25 (mean 0.17) | no
+
+B jr19 bias added | MULTIS corrected mean +/- SD | joint round 20's corrected window (from the merged inputs) | MULTIS corrected values inside it
+Scaphoid-Lunate | 1.71 +/- 0.40 (n 9) | 0.90-2.66 | 9 of 9
+Scaphoid-Trapezium | 2.35 +/- 0.36 (n 7) | 1.40-1.86 | 0 of 7
+Scaphoid-Trapezoid | 2.33 +/- 0.43 (n 8) | 1.24-1.73 | 1 of 8
+Scaphoid-Capitate | 2.25 +/- 0.24 (n 8) | 1.12-1.74 | 0 of 8
+Scaphoid-Radius | 2.36 +/- 0.47 (n 9) | 1.31-1.74 | 1 of 9
+Lunate-Triquetrum | 2.28 +/- 0.29 (n 9) | 1.39-1.79 | 1 of 9
+Lunate-Capitate | 2.12 +/- 0.20 (n 8) | 1.30-1.95 | 2 of 8
+Lunate-Hamate | 3.68 +/- 1.39 (n 8) | 1.29-4.49 | 7 of 8
+Lunate-Radius | 1.83 +/- 0.34 (n 9) | 1.16-2.08 | 5 of 9
+Lunate-Ulna | 3.67 +/- 1.01 (n 9) | 2.63-5.34 | 8 of 9
+Triquetrum-Pisiform | 2.08 +/- 0.54 (n 7) | 1.38-2.03 | 4 of 7
+Triquetrum-Capitate | 5.51 +/- 2.40 (n 9) | 2.68-7.58 | 6 of 9
+Triquetrum-Hamate | 2.13 +/- 0.22 (n 6) | 1.36-1.54 | 0 of 6
+Pisiform-Hamate | 4.77 +/- 2.01 (n 6) | 4.41-6.76 | 2 of 6
+Trapezium-Trapezoid | 2.06 +/- 0.19 (n 3) | 1.34-1.59 | 0 of 3
+Trapezoid-Capitate | 1.67 +/- 0.18 (n 6) | 0.88-1.59 | 2 of 6
+Capitate-Hamate | 1.48 +/- 0.30 (n 5) | 0.84-1.47 | 3 of 5
+Radius-Ulna | 1.64 +/- - (n 1) | 1.10-1.42 | 0 of 1
+
+C MULTIS's own bias (ct_bias.py's rules on the MULTIS spaces): intercarpal mean 0.39 mm over 6 joints (Andreassen 0.98 +/- 0.30); radiocarpal per-surface 0.05 mm over 2 (Andreassen 0.30 +/- 0.13)
+pair | rule | MULTIS bias (u) | Andreassen bias (u) | MULTIS window (range + own bias, widened) | jr20 window
+Scaphoid-Lunate | 1 | 0.41 (0.21) | +0.42 (0.47) | 1.09-2.45 (n 9) | 0.90-2.66
+Scaphoid-Trapezium | 1 | 0.35 (0.18) | +1.05 (0.16) | 1.18-2.27 (n 7) | 1.40-1.86
+Scaphoid-Trapezoid | 1 | 0.28 (0.23) | +1.11 (0.19) | 0.54-2.02 (n 8) | 1.24-1.73
+Scaphoid-Capitate | 2 | 0.39 (0.16) | +0.98 (0.30) | 1.29-2.06 (n 8) | 1.12-1.74
+Scaphoid-Radius | 1 | -0.05 (0.20) | +0.76 (0.16) | 0.88-2.33 (n 9) | 1.31-1.74
+Lunate-Triquetrum | 1 | 0.23 (0.16) | +0.94 (0.15) | 0.95-1.93 (n 9) | 1.39-1.79
+Lunate-Capitate | 2 | 0.39 (0.16) | +0.98 (0.30) | 1.16-1.82 (n 8) | 1.30-1.95
+Lunate-Hamate | 3 | 0.09 (-) | +0.61 (0.26) | 1.73-5.98 (n 8) | 1.29-4.49
+Lunate-Radius | 1 | 0.23 (0.15) | +0.46 (0.25) | 0.89-1.98 (n 9) | 1.16-2.08
+Lunate-Ulna | 3 | 0.09 (-) | +0.61 (0.26) | 1.74-4.72 (n 9) | 2.63-5.34
+Triquetrum-Pisiform | 2 | 0.39 (0.16) | +0.98 (0.30) | 0.86-2.19 (n 7) | 1.38-2.03
+Triquetrum-Capitate | 3 | 0.09 (-) | +0.61 (0.26) | 2.02-9.42 (n 9) | 2.68-7.58
+Triquetrum-Hamate | 1 | 0.35 (0.13) | +1.03 (0.09) | 1.09-1.79 (n 6) | 1.36-1.54
+Pisiform-Hamate | 3 | 0.09 (-) | +0.61 (0.26) | 1.96-7.86 (n 6) | 4.41-6.76
+Trapezium-Trapezoid | 1 | 0.70 (0.16) | +1.30 (0.12) | 1.22-1.71 (n 3) | 1.34-1.59
+Trapezoid-Capitate | 2 | 0.39 (0.16) | +0.98 (0.30) | 0.76-1.39 (n 6) | 0.88-1.59
+Capitate-Hamate | 2 | 0.39 (0.16) | +0.98 (0.30) | 0.56-1.39 (n 5) | 0.84-1.47
+Radius-Ulna | 2 | 0.39 (0.16) | +1.06 (0.14) | 0.79-1.12 (n 1) | 1.10-1.42
+
+## 5. Sensitivity: spaces read at 250 and 400 HU (mean over the donors read at that level; fused count)
+pair | 250 HU: n, mean, fused | L_half: n, mean, fused | 400 HU: n, mean, fused
+Scaphoid-Lunate | 7, 0.67, 2 | 9, 1.29, 0 | 9, 1.20, 0
+Scaphoid-Trapezium | 7, 0.62, 1 | 7, 1.29, 1 | 7, 1.17, 1
+Scaphoid-Trapezoid | 7, 0.62, 1 | 8, 1.22, 0 | 8, 1.10, 0
+Scaphoid-Capitate | 6, 0.64, 3 | 8, 1.27, 1 | 8, 1.13, 1
+Scaphoid-Radius | 9, 0.95, 0 | 9, 1.59, 0 | 9, 1.50, 0
+Lunate-Triquetrum | 7, 0.51, 2 | 9, 1.34, 0 | 9, 1.26, 0
+Lunate-Capitate | 4, 0.50, 5 | 8, 1.14, 1 | 8, 1.01, 1
+Lunate-Hamate | 8, 2.41, 0 | 8, 3.07, 0 | 8, 2.99, 0
+Lunate-Radius | 8, 0.78, 1 | 9, 1.37, 0 | 9, 1.28, 0
+Lunate-Ulna | 9, 2.45, 0 | 9, 3.06, 0 | 9, 2.98, 0
+Triquetrum-Pisiform | 3, 0.85, 4 | 7, 1.10, 0 | 6, 1.06, 1
+Triquetrum-Capitate | 9, 4.17, 0 | 9, 4.90, 0 | 9, 4.81, 0
+Triquetrum-Hamate | 3, 0.49, 5 | 6, 1.09, 2 | 6, 0.97, 2
+Pisiform-Hamate | 6, 3.44, 0 | 6, 4.16, 0 | 6, 4.05, 0
+Trapezium-Trapezoid | 0, -, 7 | 3, 0.76, 4 | 2, 0.51, 5
+Trapezoid-Capitate | 0, -, 8 | 6, 0.70, 2 | 3, 0.74, 5
+Capitate-Hamate | 0, -, 8 | 5, 0.50, 3 | 3, 0.59, 5
+Radius-Ulna | 0, -, 9 | 1, 0.57, 8 | 0, -, 9

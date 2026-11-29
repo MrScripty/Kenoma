@@ -18,7 +18,8 @@ const ACTIVE: [[f64; 4]; 3] = [
     ],
     [0.1, 1.0, 0.353553390593274, 0.0],
 ];
-/// Exponential shape factor of the passive force–length curve.
+/// Exponential shape factor of the published passive force–length curve
+/// ([`PassiveForceLength::DE_GROOTE_2016`]).
 const PASSIVE_SHAPE: f64 = 4.0;
 /// Normalised fibre length at which the passive curve is zero.
 const MIN_NORM_FIBER_LENGTH: f64 = 0.2;
@@ -50,17 +51,83 @@ pub fn active_force_length(l: f64) -> (f64, f64) {
 }
 
 /// Passive force–length multiplier and its slope at normalised fibre length
-/// `l`. `strain_at_one` is the fibre strain at which the passive force equals
-/// the maximum isometric force (0.6 by default).
+/// `l`, on the published curve's shape (4) with the fibre strain
+/// `strain_at_one` at which the passive force equals the maximum isometric
+/// force (0.6 for the published curve). See [`PassiveForceLength`] for a
+/// curve of the same form with its own shape.
 pub fn passive_force_length(l: f64, strain_at_one: f64) -> (f64, f64) {
-    let rate = PASSIVE_SHAPE / strain_at_one;
-    let offset = (rate * (MIN_NORM_FIBER_LENGTH - 1.0)).exp();
-    let denominator = PASSIVE_SHAPE.exp() - offset;
-    let exponential = (rate * (l - 1.0)).exp();
-    (
-        (exponential - offset) / denominator,
-        rate * exponential / denominator,
-    )
+    PassiveForceLength {
+        shape: PASSIVE_SHAPE,
+        strain_at_one,
+    }
+    .value(l)
+}
+
+/// A passive force–length curve of the published form
+/// `f(l) = (exp(k (l − 1)/e0) − exp(k (0.2 − 1)/e0)) / (exp(k) − exp(k (0.2 − 1)/e0))`,
+/// given by its shape `k` and its strain at peak force `e0`.
+///
+/// The curve is zero at normalised fibre length 0.2 and equals 1 at
+/// `1 + e0`; its rate is `k/e0` per unit of normalised length. The
+/// published constants ([`PassiveForceLength::DE_GROOTE_2016`], k 4, e0 0.6)
+/// are the default and those of the stage-2 comparisons with OpenSim; a
+/// model may carry its own, as the arm's line muscles do (passive round M1:
+/// `persad2021`'s gracilis, k 9.86, e0 0.50, derived).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PassiveForceLength {
+    /// The exponential shape factor `k`.
+    pub shape: f64,
+    /// The fibre strain `e0` at which the passive force equals the maximum
+    /// isometric force.
+    pub strain_at_one: f64,
+}
+
+impl Default for PassiveForceLength {
+    fn default() -> Self {
+        Self::DE_GROOTE_2016
+    }
+}
+
+impl PassiveForceLength {
+    /// OpenSim 4.6 `DeGrooteFregly2016Muscle`'s defaults.
+    pub const DE_GROOTE_2016: Self = Self {
+        shape: PASSIVE_SHAPE,
+        strain_at_one: 0.6,
+    };
+
+    /// The rate `k/e0`, the offset that makes the curve zero at 0.2, and the
+    /// denominator that makes it one at `1 + e0`.
+    fn constants(&self) -> (f64, f64, f64) {
+        let rate = self.shape / self.strain_at_one;
+        let offset = (rate * (MIN_NORM_FIBER_LENGTH - 1.0)).exp();
+        (rate, offset, self.shape.exp() - offset)
+    }
+
+    /// The multiplier and its slope at normalised fibre length `l`.
+    pub fn value(&self, l: f64) -> (f64, f64) {
+        let (rate, offset, denominator) = self.constants();
+        let exponential = (rate * (l - 1.0)).exp();
+        (
+            (exponential - offset) / denominator,
+            rate * exponential / denominator,
+        )
+    }
+
+    /// Area under the curve from its zero (normalised length 0.2) to `l`:
+    /// the passive elastic energy of the fibres divided by maximum isometric
+    /// force × optimal fibre length.
+    pub fn energy(&self, l: f64) -> f64 {
+        let (rate, offset, denominator) = self.constants();
+        (((rate * (l - 1.0)).exp() - offset) / rate - offset * (l - MIN_NORM_FIBER_LENGTH))
+            / denominator
+    }
+
+    /// Whether both constants are finite and positive.
+    pub fn is_valid(&self) -> bool {
+        [self.shape, self.strain_at_one]
+            .iter()
+            .all(|value| value.is_finite() && *value > 0.0)
+    }
 }
 
 /// Force–velocity multiplier and its slope at normalised fibre velocity `v`
@@ -223,15 +290,15 @@ pub fn tendon_length(force: f64, strain_at_one: f64) -> f64 {
     ((force + c3) / c1).ln() / tendon_stiffness(strain_at_one) + c2
 }
 
-/// Area under the passive force–length curve from its zero (normalised
-/// length 0.2) to `l`: the passive elastic energy of the fibres divided by
-/// maximum isometric force × optimal fibre length.
+/// Area under the passive force–length curve of [`passive_force_length`]
+/// from its zero (normalised length 0.2) to `l`: the passive elastic energy
+/// of the fibres divided by maximum isometric force × optimal fibre length.
 pub fn passive_energy(l: f64, strain_at_one: f64) -> f64 {
-    let rate = PASSIVE_SHAPE / strain_at_one;
-    let offset = (rate * (MIN_NORM_FIBER_LENGTH - 1.0)).exp();
-    let denominator = PASSIVE_SHAPE.exp() - offset;
-    (((rate * (l - 1.0)).exp() - offset) / rate - offset * (l - MIN_NORM_FIBER_LENGTH))
-        / denominator
+    PassiveForceLength {
+        shape: PASSIVE_SHAPE,
+        strain_at_one,
+    }
+    .energy(l)
 }
 
 /// Area under the tendon curve from slack length to `l`: the tendon's elastic

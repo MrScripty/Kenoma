@@ -1,0 +1,86 @@
+# Hand round H2h (2026-11-28): the thumb CMC's levers about the model's axes, its measured passive
+# restraint, the thumb's like-for-like strength tests, one study's tip pinch posture and a
+# load-dependent extensor network (docs/plans/accurate-arm-baseline/reports/hand-h2h.md).
+# Format: see reference/sources/README.md. "H2h helper" marks what the round's one research helper
+# read and the round did not re-read. Downloads sit in the main checkout's git-ignored
+# local/research-data/h2h-helper/; nothing of them is committed. Already registered and used here:
+# kalshoven2024 (hand-h2.toml, corrected this round), li2004block and bham2025data (r41a.toml),
+# valerocuevas2003, valerocuevas2007 and lee2008-extensor (hand.toml), nataraj2015 (hand-h2c.toml).
+
+[valerio2024]
+citation = "Valerio T, Milan JL, Goislard de Monsabert B, Vigouroux L (2024). Patient-specific estimation of trapeziometacarpal joint passive stiffness reveals a potential effect of hypermobility on osteoarthritis development. Journal of Biomechanics 166:112042 (preprint: Research Square, 2023, doi 10.21203/rs.3.rs-3177355/v1)."
+doi = "10.21203/rs.3.rs-3177355/v1"
+url = "https://doi.org/10.21203/rs.3.rs-3177355/v1"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0 (the preprint, as printed on it; the journal article CC BY by the H2h helper)"
+licence_class = "open"
+notes = "Read in full by H2h (the Research Square preprint, saved by the H2h helper in local/research-data/h2h-helper/valerio2024/; the journal volume and article number are the helper's and were not re-checked). In vivo: 8 healthy adults (4 M, 4 F), 20-43 y, first metacarpal 4.5-5.5 cm; hand and forearm on a splint, the hand flat on a table in a neutral position; a device loaded the metacarpal head's dorsal, volar, radial or ulnar edge by hand along one axis, the subject relaxed (FPL and EPL EMG checked); a Nano-25 load cell and six Vicon cameras, the metacarpal against the trapezium by Cooney's constant rotation and Cheze 2009's Euler sequence. Mean force at the head 5.2 (1.0), 7.8 (3.3), 10.9 (1.2) and 8.0 (2.3) N in the flexion, abduction, adduction and extension tests; rotation at the end 0.10 (0.03), 0.20 (0.09), 0.12 (0.05) and 0.24 (0.06) rad. No moments are printed (the lever is the load point's distance from the joint, about the metacarpal's length). H2h: the in-vivo check of the CMC's passive restraint (report section 2)."
+
+[nataraj2013a]
+citation = "Nataraj R, Li ZM (2013). Robust identification of three-dimensional thumb and index finger kinematics with a minimal set of markers. Journal of Biomechanical Engineering 135(9):091002."
+doi = "10.1115/1.4024753"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3708711/"
+read = "not read"
+verified = "2026-11-28"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "closed"
+notes = "Not read: cited by nataraj2015 for its segment frames, functional joint centres and X-Y-Z Euler angles (flexion, abduction, internal axial rotation), measured from a neutral with the adjacent segments' frames aligned. Needed to map nataraj2015's thumb CMC angles (52, 15, 102 deg in the tip pinch) onto the model's CMC coordinates; until then H2h's tip pinch starts its CMC at cooney1981's (report section 4)."
+
+[nataraj2013b]
+citation = "Nataraj R, Li ZM (2013). Integration of marker and force data to compute three-dimensional joint moments of the thumb and index finger digits during pinch. Computer Methods in Biomechanics and Biomedical Engineering 18(6):592-606."
+doi = "10.1080/10255842.2013.820722"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3960361/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "closed"
+notes = "H2h helper: a closed tip pinch of the thumb and index in 6 subjects, with joint angles and moments; reported by the helper as 'Nataraj and Li 2013', not re-read by H2h (the citation is nataraj2015's reference list's). A lead for a second single-study tip pinch posture."
+
+[li2013pinch]
+citation = "Li K, Nataraj R, Marquardt TL, Li ZM (2013). Directional coordination of thumb and finger forces during precision pinch. PLoS ONE 8(11):e79400."
+doi = "10.1371/journal.pone.0079400"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3827381/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Saved by the H2h helper (local/research-data/h2h-helper/li2013plosone/); H2h read the abstract and methods' opening only. 14 right-handed healthy subjects pinched an externally stabilised apparatus with the pulps of the thumb and index along a force ramp; the force vectors' directions (coordination angle) are reported, not a joint posture. A lead for the pinch's force direction against the gauge's jaws (hand H2g's contact rule)."
+
+[wang2016exo]
+citation = "Wang F, Jones CL, Shastri M, Qian K, Kamper DG, Sarkar N (2016). Design and evaluation of an actuated exoskeleton for examining motor control in stroke thumb. Advanced Robotics 30(3):165-177."
+doi = "10.1080/01691864.2015.1105867"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5035118/"
+read = "full"
+verified = "2026-11-28"
+licence = "NIH author manuscript, no reuse licence"
+licence_class = "closed"
+notes = "Saved by the H2h helper (local/research-data/h2h-helper/wang2016exo/). Table 2, 'Maximum joint torques of the thumb' (N m), controls / moderate / severe stroke: CMC F/E 5.59 / 2.66 / 0.99, CMC Ab/Ad -4.81 / -2.40 / -0.91, MCP F/E 3.67 / 1.54 / 0.94, MCP Ab/Ad -3.09 / -1.78 / -0.85, IP F/E 1.85 / 0.58 / 0.48. They are derived for the exoskeleton's design from Triandafilou 2011's thumb-tip forces through a model, not measured torques: printed in H2h's capacity report as an order of magnitude only, never a target."
+
+[mckeon2013]
+citation = "McKeon KE, Gelberman RH, Calfee RP (2013). Ulnar collateral ligament injuries of the thumb: phalangeal translation during valgus stress in human cadavera. Journal of Bone and Joint Surgery (American) 95(10):881-887."
+doi = "10.2106/JBJS.L.00204"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3748980/"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not checked"
+licence_class = "unknown"
+notes = "Citation confirmed by a web search (2026-11-28); the numbers are the H2h helper's and were not re-read: 62 cadaver thumbs, mean 79 y, stress fluoroscopy with the UCL intact, then the proper and then both UCLs released; 20 (8.1) deg of MCP valgus under 8.8 N intact. A lead for the thumb MCP's passive sideways restraint (not used: H2h's restraint is the CMC's)."
+
+[cervantes2018]
+citation = "Cervantes MJ (2018). A device for quantitative assessment of thumb ulnar collateral ligament injury. Master's thesis, Massachusetts Institute of Technology (and its DMD 2018 conference paper)."
+url = "https://dspace.mit.edu/handle/1721.1/115659"
+read = "abstract"
+verified = "2026-11-28"
+licence = "not checked"
+licence_class = "unknown"
+notes = "Abstract (web search, 2026-11-28): healthy subjects' thumb MCP valgus peak stiffness 4.70 (0.39) N mm/deg, peak torque 213.5 (19.2) N mm, preliminary; a sharp rise near 35-40 deg as the ligament engages. A lead for the MCP's passive restraint; not used."
+
+[shrivastava2003]
+citation = "Shrivastava N, Koff MF, Abbot AE, Mow VC, Rosenwasser MP, Strauch RJ (2003). Simulated extension osteotomy of the thumb metacarpal reduces carpometacarpal joint laxity in lateral pinch. Journal of Hand Surgery (American) 28(5):733-738."
+doi = "10.1016/s0363-5023(03)00256-9"
+read = "not read"
+verified = "2026-11-28"
+licence = "closed"
+licence_class = "closed"
+notes = "Not read; quoted by kalshoven2024 (full): in vitro CMC internal and external rotation stiffness 0.08 and 0.085 N m/deg under 1.25 N m, beside kalshoven2024's 0.07 and 0.09. A second cadaver series for the axial restraint; not used as a value."

@@ -3,8 +3,8 @@
 
     .tools/opensim-env/bin/python3 -I tools/research/jr18/ct_gaps.py [RAW_DIR]
 
-The three Andreassen CT wrists (`andreassen2026data`, CC BY 4.0; the smoothed meshes committed under
-`models/ct/andreassen2026/original`, the raw meshes optionally from RAW_DIR, a directory holding the zip's
+The three Andreassen CT wrists (`andreassen2026data`, CC BY 4.0; the smoothed meshes under
+`local/research-data/andreassen2026/extracted` (r19a_fetch.py), the raw meshes optionally from RAW_DIR, a directory holding the zip's
 `Data/Participant_*_R/Geometries/Raw/` files, extracted from the git-ignored download). For three joints, the distal
 radio-ulnar (radius-ulna), the radio-lunate and the radio-scaphoid, it reads the bone-to-bone space field over the
 facing surfaces, not only its least value:
@@ -28,9 +28,12 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(HERE, "..", "jr17"))
+sys.path.insert(0, os.path.join(HERE, ".."))
 import geometry as G  # noqa: E402
+from local_root import research_data  # noqa: E402
 
-COMMITTED = os.path.join(ROOT, "models", "ct", "andreassen2026", "original")
+# The smoothed meshes are not committed (owner, 2026-11-28); r19a_fetch.py extracts them here.
+COMMITTED = os.path.join(research_data("andreassen2026"), "extracted")
 NAME = {("3", "Trapezium"): "Trapezoid", ("3", "Trapezoid"): "Trapezium"}
 PAIRS = [("Radius", "Ulna"), ("Radius", "Lunate"), ("Radius", "Scaphoid")]
 AREAS = (10.0, 25.0, 50.0, 75.0)
@@ -62,6 +65,9 @@ def mesh(participant, bone, raw_dir=None):
     else:
         p = os.path.join(COMMITTED, f"Data/Participant_{participant}_R/Geometries/Smoothed/"
                          f"Participant_{participant}_R_{bone}_Ac_Smooth.stl")
+    if not os.path.exists(p):
+        raise SystemExit(f"{p}: missing. The Andreassen 2026 meshes are not in git; fetch them once with: "
+                         f"python3 -I tools/research/r19a/r19a_fetch.py local/research-data/andreassen2026")
     return load_stl(p)
 
 

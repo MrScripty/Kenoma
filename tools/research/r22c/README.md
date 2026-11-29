@@ -14,8 +14,8 @@ Every number that `docs/plans/accurate-arm-baseline/reports/r22c-hand-h2.md` mar
 
 - Andreassen et al. 2026, Zenodo 10.5281/zenodo.18166549, **CC BY 4.0** (registry `andreassen2026data`). The
   digit bones (metacarpals `Mc1`–`Mc5`, proximal `Fp1`–`Fp5`, middle `Sp2`–`Sp5` and distal `Tp1`–`Tp5`
-  phalanges) are in the archive but not in the committed subset `models/ct/andreassen2026/`; `r19a_fetch.py`
-  extracts them to the git-ignored `local/research-data/andreassen2026/`. Every file is sha256-checked by
+  phalanges) are in the archive; `r19a_fetch.py` extracts them to the git-ignored
+  `local/research-data/andreassen2026/` (no Andreassen mesh is committed since 2026-11-28). Every file is sha256-checked by
   `tools/research/r19a/r19a_lib.py` against `r19a_inputs.py` before it is read. Nothing in the archive is run.
 - Three right hands from static CT (participant 1 F 39 y, 2 M 38 y, 3 F 29 y), hand flat, and the 4DCT
   transforms of the first (participants 2, 3) and second (participant 2) metacarpals.

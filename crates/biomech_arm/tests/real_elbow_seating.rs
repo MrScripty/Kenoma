@@ -92,7 +92,7 @@ fn model_of(
         // ELBOW_RADIUS=rigid leaves out the seated radius's play (joint
         // round 4: on by default for the seated elbow).
         rigid_radius: std::env::var("ELBOW_RADIUS").as_deref() == Ok("rigid"),
-        ..ElbowOptions::default()
+        ..ElbowOptions::cadaver()
     };
     Ok(RealElbow::assemble(
         arm.holding(&HELD),

@@ -20,7 +20,7 @@ use std::collections::HashMap;
 
 use biomech::integrate::{tr_bdf2, Tolerance};
 use biomech::model::{ModelError, Tendon};
-use biomech::muscle::curves::{active_force_length, passive_force_length};
+use biomech::muscle::curves::active_force_length;
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
@@ -694,10 +694,11 @@ fn whole_arm_defaults_reproduce_the_worked_example() -> TestResult {
     );
     // Fully active and held still, the fibres give their maximum isometric
     // force times the length factor, plus the passive factor (the fibre
-    // model of the earlier chapters); that force times the moment arm is the
-    // torque about the elbow.
-    let force =
-        muscle.peak_force * (active_force_length(by_hand).0 + passive_force_length(by_hand, 0.6).0);
+    // model of the earlier chapters, on the arm's own passive curve since
+    // passive round M1); that force times the moment arm is the torque about
+    // the elbow.
+    let passive = atlas_definition()?.fibres.passive.curve().value(by_hand).0;
+    let force = muscle.peak_force * (active_force_length(by_hand).0 + passive);
     assert!((readout(&frame, "Force when fully active, held still")? - force).abs() < 1e-9 * force);
     assert!(
         (readout(&frame, "Its torque about the elbow")? - force * lever).abs()
@@ -1554,7 +1555,7 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let work = readout(&end, "Work done by the active fibres")?;
     quotes.check("fibre work, J", work, 8.61, 2); // R26b was 8.57; R26a was 8.59; was 8.62; 8.95 before the cleanup pass of 2026-11-19; 8.69 before tissue round 14; 8.67 before the line-model round wrist-hand; // 9.51; 8.58 before P17's 85 mm medial head
     let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
-    quotes.check("stretch, J", stretch, -2.64, 2); // R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
+    quotes.check("stretch, J", stretch, -2.63, 2); // -2.64 before carpus round 4 (ECU in its groove; re-pinned by integration lane I1, 2026-11-28); R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
     let gained = readout(&end, "Energy gained by the arm and the weight")?;
     quotes.check("energy gained, J", gained, 7.90, 2); // R26b was 7.86; R26a was 7.89; was 7.91; 8.25 before the cleanup pass; 7.98 before tissue round 14; 7.96 before the line-model round wrist-hand; // 8.80; 7.87
     let lost = readout(&end, "Energy lost to joint damping")?;
@@ -1588,7 +1589,7 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let radial = peak(brachioradialis, 0.0, 1.0);
     quotes.check("brachioradialis in the lift", radial, 0.13, 2); // 0.12 before the cleanup pass; 0.18 before tissue round 14; 0.28; 0.17
     quotes.check("brachioradialis at 110°", ends(brachioradialis)?.1, 0.14, 2); // 0.12 before the cleanup pass; 0.18 before tissue round 14; 0.28
-    quotes.check("brachialis at 110°", ends(brachialis)?.1, 0.20, 2); // R26b was 0.19 (0.1950 now); was 0.20; 0.25 before the cleanup pass; 0.16 before tissue round 14; 0.22
+    quotes.check("brachialis at 110°", ends(brachialis)?.1, 0.19, 2); // 0.20 before carpus round 4 (0.1948 now; re-pinned by integration lane I1, 2026-11-28); R26b was 0.19 (0.1950 now); was 0.20; 0.25 before the cleanup pass; 0.16 before tissue round 14; 0.22
     quotes.check("biceps long at 110°", biceps_end, 0.09, 2); // was 0.10; 0.12 before the cleanup pass; 0.17 before tissue round 14; 0.16 before the line-model round wrist-hand; // 0.09
 
     // Step 4: no weight.
@@ -1599,7 +1600,7 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let height = readout(&end, "Gained as height")?;
     quotes.check("no weight: height, J", height, 2.97, 2); // was 2.98; 2.95 before the cleanup pass; 3.04
     let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
-    quotes.check("no weight: stretch, J", stretch, -2.64, 2); // R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
+    quotes.check("no weight: stretch, J", stretch, -2.63, 2); // -2.64 before carpus round 4 (re-pinned by integration lane I1, 2026-11-28); R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
     let lost = readout(&end, "Energy lost to joint damping")?;
     quotes.check("no weight: damping loss, J", lost, 0.70, 2);
 
@@ -1670,15 +1671,18 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let biceps = full(activation_of(&end, "biceps long")?, 0.0, 1.0);
     // Since the book pass 2026-11-28 the long head of biceps never reaches
     // the ceiling (0.02 s before; its peak is 0.94).
-    assert!(biceps.abs() < 1e-9, "biceps long at the ceiling for {biceps} s");
+    assert!(
+        biceps.abs() < 1e-9,
+        "biceps long at the ceiling for {biceps} s"
+    );
     let brachialis = full(activation_of(&end, "brachialis")?, 0.0, 1.0);
     quotes.check("8.5 kg: brachialis at the ceiling, s", brachialis, 0.25, 2); // R26b was 0.24; // was 0.26
-    // At 10 kg (before the arm's fibres and tendons were derived from the
-    // measurements in modelling round M-A) brachioradialis was also fully on
-    // for most of the hold, to its end; at 9 kg before tissue round 14, and
-    // at 8.5 kg, no muscle is at the ceiling in the hold. Brachialis ends
-    // highest at 8.5 kg (brachioradialis at 0.59 at 9 kg before tissue
-    // round 14).
+                                                                               // At 10 kg (before the arm's fibres and tendons were derived from the
+                                                                               // measurements in modelling round M-A) brachioradialis was also fully on
+                                                                               // for most of the hold, to its end; at 9 kg before tissue round 14, and
+                                                                               // at 8.5 kg, no muscle is at the ceiling in the hold. Brachialis ends
+                                                                               // highest at 8.5 kg (brachioradialis at 0.59 at 9 kg before tissue
+                                                                               // round 14).
     let mut highest = ("", f64::NEG_INFINITY);
     for series in &plot(&end, "activation")?.series {
         let held = full(series, 1.0, 1.5);

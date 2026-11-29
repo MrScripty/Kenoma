@@ -91,7 +91,7 @@ fn elbow(solid: bool, cut: &[&str]) -> Result<RealElbow, Box<dyn Error>> {
             LigamentModel::Lines
         },
         cartilage: chosen_cartilage()?,
-        ..ElbowOptions::default()
+        ..ElbowOptions::cadaver()
     };
     Ok(RealElbow::assemble(
         arm.holding(&HELD),
@@ -189,7 +189,7 @@ fn compare_the_probes_of_the_statics_search() -> TestResult {
             &ElbowOptions {
                 ligaments: chosen_solids(options)?,
                 cartilage: chosen_cartilage()?,
-                ..ElbowOptions::default()
+                ..ElbowOptions::cadaver()
             },
         )?;
         let c = model.coordinates;
@@ -240,7 +240,7 @@ fn trace_the_bodies_through_flexion_on_the_hinge() -> TestResult {
     }
     let options = ElbowOptions {
         ligaments: LigamentModel::atlas_solids(chosen)?,
-        ..ElbowOptions::default()
+        ..ElbowOptions::cadaver()
     };
     let elbow = RealElbow::assemble(arm.holding(&HELD), definition, Tendon::Rigid, &options)?;
     let c = elbow.coordinates;
@@ -1136,7 +1136,7 @@ fn diagnose_the_lateral_side_under_varus() -> TestResult {
                     definition: Box::new(definition),
                     options: LigamentSolidOptions::default(),
                 },
-                ..ElbowOptions::default()
+                ..ElbowOptions::cadaver()
             },
         )?
     } else {
@@ -1207,7 +1207,7 @@ fn sensitivity_of_the_valgus_response_to_the_reference_stretch() -> TestResult {
                 ..LigamentSolidOptions::default()
             })?,
             cartilage: chosen_cartilage()?,
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         };
         let model = RealElbow::assemble(arm.holding(&HELD), definition, Tendon::Rigid, &options)?;
         let started = Instant::now();
@@ -1249,7 +1249,7 @@ fn solid_options(cut: &[&str], radius_free: bool) -> Result<ElbowOptions, Box<dy
         ligaments: chosen_solids(LigamentSolidOptions::default())?,
         cartilage: chosen_cartilage()?,
         radius_free,
-        ..ElbowOptions::default()
+        ..ElbowOptions::cadaver()
     })
 }
 
@@ -1259,7 +1259,7 @@ fn the_radius_is_freed_on_the_ulna_only_with_the_ligament_bodies() -> TestResult
     let lines = elbow_with(
         ElbowOptions {
             radius_free: true,
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         },
         [0.0; 3],
     );
@@ -1612,7 +1612,7 @@ fn intact_varus_under_small_loads_against_wilps_and_arrigoni() -> TestResult {
             } else {
                 ElbowOptions {
                     cartilage: chosen_cartilage()?,
-                    ..ElbowOptions::default()
+                    ..ElbowOptions::cadaver()
                 }
             })
         };
@@ -1751,7 +1751,7 @@ fn gravity_varus_against_bauer_and_kwak() -> TestResult {
             ElbowOptions {
                 cut: cut.iter().map(|s| s.to_string()).collect(),
                 cartilage: chosen_cartilage()?,
-                ..ElbowOptions::default()
+                ..ElbowOptions::cadaver()
             }
         };
         let model = elbow_with(options, gravity)?;
@@ -2050,7 +2050,7 @@ fn diagnosis_model(tokens: &str) -> Result<RealElbow, Box<dyn Error>> {
             }
         },
         cartilage: chosen_cartilage()?,
-        ..ElbowOptions::default()
+        ..ElbowOptions::cadaver()
     };
     elbow_with(options, [0.0; 3])
 }
@@ -2140,7 +2140,7 @@ fn measure_a_band_stretch_along_its_own_path_on_the_hinge() -> TestResult {
                 ..LigamentSolidOptions::default()
             },
         },
-        ..ElbowOptions::default()
+        ..ElbowOptions::cadaver()
     };
     let model = RealElbow::assemble(
         arm.holding(&HELD),

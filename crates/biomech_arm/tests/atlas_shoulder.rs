@@ -1039,15 +1039,21 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // (pronator teres pooled to 6.00 cm; quotes of the model,
         // re-pinned): before it 0.42°, 8.85 and 7.99 J. Carpus round 4
         // (ECU held in its groove on the ulnar head; quotes of the model,
-        // re-pinned): before it 0.41°, 0.05°, 8.88 and 8.01 J.
-        strayed: 0.39,
-        ended: 0.06,
-        work: 8.85,
+        // re-pinned): before it 0.41°, 0.05°, 8.88 and 8.01 J. Passive round
+        // M1 (persad2021's passive curve, the measured operating lengths of
+        // triceps, biceps and brachioradialis, the deactivation time
+        // re-fitted to 0.063 s; quotes of the model, re-pinned): before it
+        // 0.39°, 0.06°, 8.85 and 7.99 J, infraspinatus 0.45. The arm gains
+        // more because its relaxed muscles store and give back far less
+        // passive energy on the softer curve.
+        strayed: 0.41,
+        ended: 0.10,
+        work: 11.40,
         lost: 0.87,
-        gained: 7.99,
+        gained: 10.53,
         tendons: 0.0,
         activations: [
-            ("infraspinatus_superior", 0.45),
+            ("infraspinatus_superior", 0.46),
             // 0.54 and 0.69 before carpus round 2; 0.38 before joint round
             // 16.
             ("deltoid_acromial", 0.39),
@@ -1136,7 +1142,10 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     // stretched by 0.14 to 0.45 per cent. Since P17 set its optimal fibre
     // length to 85 mm (reports r14a2 and p17; it was 114 mm), its fibres run from 0.711
     // to 1.004 of optimal, so the upper limit is 1.01, not 1.0 (owner's
-    // decision, 2026-11-18).
+    // decision, 2026-11-18). Passive round M1 (a window of the model,
+    // re-pinned): the triceps' operating length is the measured 0.789 at
+    // 10° (0.75 before), so its fibres run from 0.751 to 1.050 of optimal
+    // and the upper limit is 1.06.
     let medial = run
         .muscles
         .iter()
@@ -1144,7 +1153,7 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         .ok_or("no medial head of triceps")?;
     let (strain, fibre) = (run.strain[medial], run.fibre[medial]);
     assert!(strain.0 > 0.0 && strain.1 < 0.01, "{strain:?}");
-    assert!(fibre.0 > 0.7 && fibre.1 < 1.01, "{fibre:?}");
+    assert!(fibre.0 > 0.7 && fibre.1 < 1.06, "{fibre:?}");
     // The numbers the chapter quotes for this run.
     // Since modelling round M-A and the I47 fix round's reckoning of each
     // tendon as stretching at its present rate (before M-A: 1.06°, 0.16°,
@@ -1187,18 +1196,22 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // 9.32 J. R26b (pronator teres pooled to 6.00 cm; quotes of the
         // model, re-pinned): before it 0.30°, 0.03° and 9.31 J. Carpus round
         // 4 (ECU held in its groove on the ulnar head; quotes of the model,
-        // re-pinned): before it 9.32 and 8.45 J.
-        strayed: 0.29,
-        ended: 0.02,
-        work: 9.31,
+        // re-pinned): before it 9.32 and 8.45 J. Passive round M1
+        // (persad2021's passive curve, the measured operating lengths of
+        // triceps, biceps and brachioradialis, the deactivation time 0.063 s;
+        // quotes of the model, re-pinned): before it 0.29°, 0.02°, 9.31, 8.44
+        // and 0.23 J, the middle deltoid 0.38.
+        strayed: 0.44,
+        ended: 0.06,
+        work: 11.87,
         lost: 0.87,
-        gained: 8.44,
+        gained: 11.01,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's
         // beak extended).
-        tendons: 0.23,
+        tendons: 0.40,
         activations: [
             ("infraspinatus_superior", 0.44),
-            ("deltoid_acromial", 0.38),
+            ("deltoid_acromial", 0.39),
             // 0.69 before carpus round 2.
             // 0.49 before joint round 15's weighted fit.
             ("deltoid_clavicular", 0.50),
@@ -1301,6 +1314,11 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // Carpus round 4 (ECU held in its groove on the ulnar head; re-pinned):
     // it now ends 11.6° off, which is also the most it strays; until then it
     // ended 12.5° off and strayed 15.0°.
+    // Passive round M1 (persad2021's passive curve, which at 1.4 to 1.5 of
+    // optimal length pulls about half what the 0.6-strain curve did, so the
+    // over-reckoning of a stretched relaxed extensor is smaller; re-pinned):
+    // it ends 3.8° off towards the little finger and strays 14.6° at most;
+    // until then it ended 11.6° off towards the thumb.
     let run = match whole_arm(Tendon::Stretchy, false) {
         Ok(run) => run,
         Err(error) => return Err(format!("the run stopped: {error}").into()),
@@ -1310,8 +1328,8 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     println!("wrist deviation ended {ended:.2}° from the target, strayed {strayed:.2}°");
     // The reckoning's error is still plain: with the tendons reckoned as
     // stretched the same run settles within 0.11° (the test above).
-    assert!((-12.1..=-11.1).contains(&ended), "ended {ended:.2}°");
-    assert!((11.1..=12.1).contains(&strayed), "strayed {strayed:.2}°");
+    assert!((3.3..=4.3).contains(&ended), "ended {ended:.2}°");
+    assert!((14.1..=15.1).contains(&strayed), "strayed {strayed:.2}°");
     Ok(())
 }
 

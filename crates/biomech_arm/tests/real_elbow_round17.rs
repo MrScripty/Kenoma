@@ -16,7 +16,6 @@ use biomech_arm::definition::ArmDefinition;
 use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::forearm_paths::ForearmPaths;
 use biomech_arm::real_elbow::{ElbowDefinition, ElbowOptions, RealElbow};
-use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
 use nalgebra::{DVector, Vector3};
 
@@ -29,7 +28,7 @@ const HELD: [&str; 5] = [
 ];
 
 fn model(paths: ForearmPaths, olecranon_stop: bool) -> Result<RealElbow, Box<dyn Error>> {
-    let mut arm: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
+    let mut arm: ArmDefinition = common::variant::arm_definition()?;
     arm.gravity = [0.0; 3];
     let definition: ElbowDefinition = serde_json::from_str(ATLAS_SEATED_ELBOW_JSON)?;
     Ok(RealElbow::assemble(
@@ -48,7 +47,7 @@ fn model(paths: ForearmPaths, olecranon_stop: bool) -> Result<RealElbow, Box<dyn
                         .collect()
                 })
                 .unwrap_or_default(),
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         },
     )?)
 }
