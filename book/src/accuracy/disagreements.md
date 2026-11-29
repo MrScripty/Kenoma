@@ -125,9 +125,9 @@ The default hand, H1, closes four lumped fingers on a handle. The hand with ever
 **The default hand's tenodesis** (`grasp`, `the_fingers_close_as_the_wrist_extends_with_the_muscles_at_rest`; new in passive round M1).
 
 - *Measured:* with every muscle at rest, bending the wrist back closes the fingers and bending it forward opens them ([Knutson et al. 2000](../appendix/sources.md#knutson2000), abstract).
-- *Model:* with the wrist flexed 60°, extensor indicis finds no balance below 5 times its greatest active force, the search's limit.
-- *Cause* (passive round M1): the measured passive curve is extrapolated beyond the 1.34 times optimal length to which it was measured, and there it is steep: about 7 times the greatest active force at 1.6.
-- *Planned:* a whole-muscle passive measurement at longer lengths (a data request). Raising the limit or capping the curve would be choices not made from data, so neither was made.
+- *Model:* with the wrist flexed 60°, extensor indicis found no balance below 5 times its greatest active force, the search's limit.
+- *Cause* (found in passive round M2, fixed in hand round H2j): not the passive curve but the path. With the fingers fully open the extensors' knuckle pulleys wound one full turn more (extensor indicis 46 mm longer), because the pulley's turn window was centred on the hand's and the fingers' lines rather than on the tendon's end points. M1 had blamed the curve's extrapolation beyond 1.34 times the optimal length.
+- *Now:* the test passes; the paths are tested for continuity over the grasp's range. Extensor indicis still goes past the curve's measured range with the fingers closed (l 1.39), flagged, in balance at 0.11 of its greatest active force.
 
 **The default hand's grip with the wrist bent** (`arm_catchup`, `grip_strength_against_measurement_and_the_flexed_wrist`; uncovered in Q1).
 

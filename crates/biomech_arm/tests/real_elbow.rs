@@ -1295,7 +1295,11 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ("hinged arm: fibre work, J", 10.835),
         ("real elbow: fibre work, J", 10.901),
         ("hinged arm: time steps", 896.0),
-        ("real elbow: time steps", 2215.0),
+        // Hand H2j: 2,215 until the grasp's knuckle pulleys' turn windows
+        // were centred on the tendons' own end points; every other number
+        // here is unchanged to its quoted digits, so the 15 fewer adaptive
+        // steps are rounding in the wrap's turn (re-pinned).
+        ("real elbow: time steps", 2200.0),
         ("largest slide, mm", 1.13),
         ("largest tip or twist, °", 2.3),
         ("deepest overlap, % of the cartilage", 22.8),

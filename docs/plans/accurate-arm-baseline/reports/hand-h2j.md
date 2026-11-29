@@ -204,9 +204,63 @@ So Crisco's flexion axis lies mostly along Smutz's *abduction* direction. Each m
 - **The H2 curl was not re-run.** It binds on the ring and little fingers' FDS (H2h, H2i). This round moved only the thumb's CMC levers, and the CT mean by under 1 mm. The finger links changed by up to 0.6 mm, so a re-run belongs with the finger lane's next FDS change.
 - **The carpus lane:** nothing of carpal seating was touched. The CMC frame (H2i) follows the trapezium's seat as before.
 
-## 6. Checks
+## 6. The lead's added item: the grasp extensors' full-turn wrap (from passive round M2)
 
-See the end of this report (filled after the final runs).
+**The finding** (`passive-m2.md` section 4.3): at grasp 0°, extensor indicis was 46 mm longer than at 5°. That is one full turn round its 7.4 mm knuckle pulley, and it made the tenodesis test throw.
+
+**The cause** (measured; `crates/arm_builder/src/grasp.rs`):
+- **How the wrap picks its turn.** `biomech::wrap` takes a held cylinder's turn from the path's point before it to the point after it, in its sense, within one full turn starting at `least_turn`.
+- **How the builder centred that window.** It centred it on the turns the grasp's range gives (mid − π). But it measured those turns from the hand's line to the fingers' line through the tendon's side, which is about 180° at the open hand.
+- **What the wrap actually measures.** The turn between the tendon's own end points (its held point on the hand and its end on the fingers) is much smaller for the extensors, whose points lie near the knuckle:
+
+| Tendon | Turn between its end points: grasp 0° / 15.6° (drawn) / 90° | Old window start | New window start |
+|---|---|---|---|
+| Extensor digitorum | 40.9° / 56.5° / 130.9° | +45° (so 0–4° wound a full turn more) | −90.2° |
+| Extensor indicis | 44.8° / 60.4° / 134.8° | +45° (0–0.2°) | −94.1° |
+| Extensor digiti minimi | 68.4° / 84.0° / 158.4° | +45° | −66.6° |
+| FDS (both parts) | 144.8° / 129.2° / 54.8° | −45° | −80.2° |
+| FDP | 149.3° / 133.7° / 59.3° | −45° | −75.7° |
+
+So extensor digitorum fell below its window's start at grasp 0–4°, and extensor indicis at 0–0.2°.
+
+**The fix** (no tuning):
+- The builder now centres each knuckle pulley's window on the turn between that tendon's own end points over the grasp's range. This covers the six long tendons and the lumped intrinsic.
+- It refuses a range that would turn a tendon a full turn.
+- Every tendon's turn now sits 135–180° inside its window, at every grasp angle.
+- In arm.json only the seven `least_turn` values changed. No path length at the drawn angle changed, so no slack length moved.
+
+**The regression test** (new, `the_long_finger_tendons_paths_are_continuous_over_the_grasps_range` in `crates/biomech_arm/tests/grasp.rs`):
+- It steps each long finger tendon over the grasp's whole range in quarter degrees, at wrist 60°, 30°, 0°, −30° and −60°.
+- At every step, the path may change by no more than twice its moment arm times the step, and the moment arm must stay the pulley's to 0.1 mm.
+- **Before the fix it failed:** "extensor_digitorum, wrist 60°: the path jumps 46.46 mm between grasp 4.00° and 4.25°".
+- **After the fix it passes:** the largest step is 0.054 mm per 0.25° (FDS, 12.4 mm lever).
+
+**Tenodesis, re-run** (`the_fingers_close_as_the_wrist_extends_with_the_muscles_at_rest`): **passes** (it failed since passive round M1).
+
+| Wrist (flexion +) | Passive closing moment at 15.8° (N·m) | Resting grasp angle |
+|---|---|---|
+| 60° | −0.017 | 0.0° |
+| 30° | −0.002 | 11.5° |
+| 0° | +0.002 | 28.3° |
+| −30° | +0.005 | 53.7° |
+| −60° | +0.013 | 85.0° |
+
+- **Flags still printed** (`persad2021`'s measured range is l ≤ 1.344), all with the tendon in balance. With the wrist flexed 60° and the fingers closed:
+  - extensor indicis l 1.388 (0.11 F0);
+  - extensor digitorum 1.372 (0.08 F0);
+  - extensor digiti minimi 1.356 (0.06 F0).
+
+  And palmaris longus 1.363 at wrist −80°, grasp 61°, in the grip strength test.
+- **M2's survey, wrist 60° flexed:** extensor indicis l at grasp 0° / 5° / 15.8° / 90° is now 1.218 / 1.229 / 1.253 / 1.415. Before, 2.005 at 0°.
+- **What the test checks.** It asserts the tenodesis direction and order only (monotone in the wrist angle). Its numbers are not compared with a measurement: `knutson2000` (abstract) gives the direction, and its curves are a data request (R43a).
+
+**The book:**
+- `arm/grasp.md`, `joints/passive-elbow.md` and `accuracy/disagreements.md` now say the tenodesis test passes and why it failed.
+- The failure counts in `disagreements.md` are left for the book pass, since M2's own additions are not yet counted there either.
+
+## 7. Checks
+
+See below (the final runs, after merging the base with passive round M2).
 
 ## Sources
 

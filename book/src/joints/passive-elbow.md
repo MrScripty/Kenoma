@@ -178,7 +178,7 @@ The rest angle and the stiffness pull against each other: a longer triceps stiff
 The softer curve and the measured lengths reach every chapter that uses the line muscles. The largest effects (passive round M1, measured):
 
 - **Strength at a nearly straight elbow fails.** Against Frey-Law's adults, the model's bending strength at 15° falls from −1.84 to **−2.03 SD**, and `elbow_strength_compared_with_frey_law_2012` fails. The biceps' measured operating length replaced a calibration that had been fitted to this very test. It is recorded as a disagreement, not loosened ([Where the model and the measurements disagree](../accuracy/disagreements.md)).
-- **The fingers' tenodesis test fails**, from the curve's extrapolation beyond $l = 1.34$ (above).
+- **The fingers' tenodesis test failed**, and the curve's extrapolation beyond $l = 1.34$ was first blamed. The cause was a tendon path that wound a full turn more at the open hand; with it fixed (hand round H2j) the test passes, and the extrapolation is only flagged ([The grasp](../arm/grasp.md)).
 - **The curl.** In the line model's 2 kg curl the fibres do more work, 10.84 J against 8.60 J, because the relaxed muscles store and give back far less passive energy. The joint carries less: 407 N at the peak against 472 N ([Stage 4](real-elbow.md)).
 - **The twitch.** The deactivation time was re-fitted by its own rule, 0.068 → 0.063 s ([Switching a muscle on and off](../muscle/activation.md)).
 
@@ -210,6 +210,6 @@ The softer curve and the measured lengths reach every chapter that uses the line
 - Bone and capsule give a tenth of the moment living arms need beyond straight. Since passive round M1 the relaxed muscles' passive pull is the default, on a measured human curve and measured operating lengths.
 - All three measured checks pass: rest 57.3°, stiffness 0.515 N·m per radian against the pooled 1.06 ± 0.34, and the moments beyond straight. But every reading is low, between −1.0 and −1.6 SD.
 - The pass is fragile. One standard error on the triceps' cadaver sarcomere length fails the rest or the stiffness, so a living triceps' measurement is what would settle it.
-- The change costs two other tests: bending strength at 15° (−2.03 SD) and the fingers' tenodesis, where the curve is extrapolated.
+- The change costs one other test: bending strength at 15° (−2.03 SD). The fingers' tenodesis, which also failed, failed from a path artefact, since fixed.
 
 **Next:** [Fitting bones to CT scans](fitting-to-ct.md) shows how the bones these joints are built on were moved to fit scans of other arms.
