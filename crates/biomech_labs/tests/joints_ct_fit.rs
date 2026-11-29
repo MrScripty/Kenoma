@@ -539,10 +539,13 @@ fn the_chapter_quotes_the_fit_and_the_built_model() -> TestResult {
         .split_once("olecranon extended 3.56")
         .ok_or("no extended table")?;
     assert!((crossing(extended)? - meets).abs() < 0.5);
+    // The sentence as the book lane's rewording gives it (58f4c1f8, which
+    // separated this rigid-hinge geometry from the first-force reading);
+    // the number is unchanged.
     quote(
         "extension stop",
         format!(
-            "bone meets bone when the elbow straightens {}° beyond straight",
+            "turned rigidly on the hinge, bone meets bone {}° beyond straight",
             fixed(-meets, 2)
         ),
     );

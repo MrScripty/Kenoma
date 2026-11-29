@@ -1,0 +1,92 @@
+1. Fibre Vmax at 37 C and whole-muscle values
+   degens2025 at 15 C: type I 0.373, type II 0.939 L/s
+   lionikas2006 (I 2.09, II 1.85)                       type I 1.89, type II 3.63 L/s
+   lionikas2006 (I 2.09, IIax 1.60)                     type I 1.89, type II 2.64 L/s
+   deruiter2000 piecewise (3.5 to 25.6 C, 2.0 above)    type I 3.10, type II 7.81 L/s
+   bottinelli1996 5.88 to 22 C, 2.0 above (upper bound) type I 3.65, type II 9.18 L/s
+   whole muscle: area-weighted mean (srinivasan2007's rule) and a single Hill fit
+   (Vmax, a/F0) to parallel type I and II fibres each with a/F0 0.22:
+     lionikas2006 (I 2.09, II 1.85)     | james2025 men (arm/shoulder pool)        | weighted 2.95 | Hill fit 3.29 L0/s, a/F0 0.17
+     lionikas2006 (I 2.09, II 1.85)     | james2025 women                          | weighted 2.87 | Hill fit 3.20 L0/s, a/F0 0.17
+     lionikas2006 (I 2.09, II 1.85)     | srinivasan2007 biceps long head (SO area) | weighted 3.08 | Hill fit 3.34 L0/s, a/F0 0.18
+     lionikas2006 (I 2.09, II 1.85)     | srinivasan2007 triceps                   | weighted 2.88 | Hill fit 3.21 L0/s, a/F0 0.17
+     lionikas2006 (I 2.09, II 1.85)     | srinivasan2007 posterior deltoid         | weighted 2.64 | Hill fit 2.93 L0/s, a/F0 0.17
+     lionikas2006 (I 2.09, IIax 1.60)   | james2025 men (arm/shoulder pool)        | weighted 2.35 | Hill fit 2.38 L0/s, a/F0 0.21
+     lionikas2006 (I 2.09, IIax 1.60)   | james2025 women                          | weighted 2.31 | Hill fit 2.35 L0/s, a/F0 0.21
+     lionikas2006 (I 2.09, IIax 1.60)   | srinivasan2007 biceps long head (SO area) | weighted 2.40 | Hill fit 2.44 L0/s, a/F0 0.21
+     lionikas2006 (I 2.09, IIax 1.60)   | srinivasan2007 triceps                   | weighted 2.32 | Hill fit 2.35 L0/s, a/F0 0.21
+     lionikas2006 (I 2.09, IIax 1.60)   | srinivasan2007 posterior deltoid         | weighted 2.21 | Hill fit 2.24 L0/s, a/F0 0.21
+     deruiter2000 piecewise (3.5 to 25. | james2025 men (arm/shoulder pool)        | weighted 5.97 | Hill fit 7.32 L0/s, a/F0 0.14
+     deruiter2000 piecewise (3.5 to 25. | james2025 women                          | weighted 5.76 | Hill fit 7.02 L0/s, a/F0 0.14
+     deruiter2000 piecewise (3.5 to 25. | srinivasan2007 biceps long head (SO area) | weighted 6.30 | Hill fit 7.48 L0/s, a/F0 0.15
+     deruiter2000 piecewise (3.5 to 25. | srinivasan2007 triceps                   | weighted 5.78 | Hill fit 7.06 L0/s, a/F0 0.14
+     deruiter2000 piecewise (3.5 to 25. | srinivasan2007 posterior deltoid         | weighted 5.13 | Hill fit 6.46 L0/s, a/F0 0.13
+     bottinelli1996 5.88 to 22 C, 2.0 a | james2025 men (arm/shoulder pool)        | weighted 7.02 | Hill fit 8.60 L0/s, a/F0 0.14
+     bottinelli1996 5.88 to 22 C, 2.0 a | james2025 women                          | weighted 6.77 | Hill fit 8.26 L0/s, a/F0 0.14
+     bottinelli1996 5.88 to 22 C, 2.0 a | srinivasan2007 biceps long head (SO area) | weighted 7.41 | Hill fit 8.79 L0/s, a/F0 0.15
+     bottinelli1996 5.88 to 22 C, 2.0 a | srinivasan2007 triceps                   | weighted 6.80 | Hill fit 8.30 L0/s, a/F0 0.14
+     bottinelli1996 5.88 to 22 C, 2.0 a | srinivasan2007 posterior deltoid         | weighted 6.03 | Hill fit 7.59 L0/s, a/F0 0.13
+   range: weighted 2.21-7.41, Hill fit 2.24-8.79 L0/s (model 10)
+   srinivasan2007 Table 2 (12 C fibre velocities, not carried to 37 C): 1.2-1.8 L0/s
+
+2. Elbow flexion at 180 deg/s against isometric, 90 deg (freylaw2012 men)
+   measured ratio of means 0.484 (29.2 +/- 8.8 over 60.3 +/- 12.6 N m)
+   moment arms peak    : fibre speeds 1.27, 1.12, 0.95, 1.40 L0/s
+     Vmax  3.0, a/F0 0.22: ratio 0.221, 13.4 N m, -1.80 SD of the measured
+     Vmax  4.0, a/F0 0.22: ratio 0.305, 18.4 N m, -1.23 SD of the measured
+     Vmax  5.0, a/F0 0.22: ratio 0.372, 22.4 N m, -0.77 SD of the measured
+     Vmax  6.0, a/F0 0.22: ratio 0.427, 25.8 N m, -0.39 SD of the measured
+     Vmax  8.0, a/F0 0.22: ratio 0.513, 30.9 N m, +0.20 SD of the measured
+     Vmax 10.0, a/F0 0.22: ratio 0.576, 34.7 N m, +0.63 SD of the measured
+     ratio matched at Vmax 7.3 L0/s
+     at the measured mean -1 SD: Vmax 4.5 L0/s
+     at the measured mean +1 SD: Vmax 12.2 L0/s
+   moment arms average : fibre speeds 0.97, 0.86, 0.66, 1.04 L0/s
+     Vmax  3.0, a/F0 0.22: ratio 0.307, 18.5 N m, -1.21 SD of the measured
+     Vmax  4.0, a/F0 0.22: ratio 0.394, 23.7 N m, -0.62 SD of the measured
+     Vmax  5.0, a/F0 0.22: ratio 0.461, 27.8 N m, -0.16 SD of the measured
+     Vmax  6.0, a/F0 0.22: ratio 0.515, 31.0 N m, +0.21 SD of the measured
+     Vmax  8.0, a/F0 0.22: ratio 0.595, 35.9 N m, +0.76 SD of the measured
+     Vmax 10.0, a/F0 0.22: ratio 0.653, 39.4 N m, +1.16 SD of the measured
+     ratio matched at Vmax 5.4 L0/s
+     at the measured mean -1 SD: Vmax 3.3 L0/s
+     at the measured mean +1 SD: Vmax 9.1 L0/s
+
+3. The model's activation dynamics (spec.toml [activation])
+   a = 0.0: rise time constant 7.5 ms, fall time constant 136.0 ms
+   a = 0.5: rise time constant 18.8 ms, fall time constant 54.4 ms
+   a = 1.0: rise time constant 30.0 ms, fall time constant 34.0 ms
+   step of excitation 0 to 1: activation reaches 0.5 at 9.5 ms and 0.9 at 48.8 ms
+   step 1 to 0: activation falls to 0.5 at 30.3 ms and 0.1 at 160.3 ms
+   measured twitch rise (torque onset to peak): kohn2018 biceps 41.3 +/- 6.6 ms rested,
+   42.8 +/- 7.7 potentiated (supinated); behrens2019 wrist flexors 63-68 ms single, 52-57 potentiated;
+   zoughaib2026 triceps 84 +/- 7 / 76 +/- 9 ms. Normalised peak rate of rise kohn2018:
+   59 s^-1 rested, 57 potentiated (our arithmetic: peak rise over peak tension)
+
+4. Lengthening: the published curve's force at the in vivo stretch speeds
+   Vmax 10.0: 1.00 rad/s: v 0.041, f 1.09; 1.57 rad/s: v 0.064, f 1.14; 2.00 rad/s: v 0.081, f 1.17; 4.00 rad/s: v 0.162, f 1.30
+   Vmax  6.0: 1.00 rad/s: v 0.068, f 1.15; 1.57 rad/s: v 0.106, f 1.22; 2.00 rad/s: v 0.135, f 1.26; 4.00 rad/s: v 0.270, f 1.42
+   Vmax  4.0: 1.00 rad/s: v 0.101, f 1.21; 1.57 rad/s: v 0.159, f 1.30; 2.00 rad/s: v 0.203, f 1.35; 4.00 rad/s: v 0.405, f 1.53
+   published curve at v = +1: 1.79; measured plateau with stimulation 1.4 (dudley1990, knee, beyond 1.57 rad/s)
+
+5. Wrist tendons at the model's peak force (loren1995 full text)
+   load ratio 2.609 (58.7 / 22.5 N/cm2; the spec's note still says 2.26 at 50.8)
+   ECRB at P0(22.5) 1.99 +/- 0.45 SD %; at the model's force: 2.71 % (tangent modulus, lower), 2.89 % (modulus at P0, central), 5.19 % (in proportion, upper); model 4.0 %, +2.5 SD from the central
+   ECRL at P0(22.5) 1.78 +/- 0.31 SD %; at the model's force: 2.39 % (tangent modulus, lower), 2.62 % (modulus at P0, central), 4.64 % (in proportion, upper); model 3.0 %, +1.2 SD from the central
+   ECU  at P0(22.5) 2.35 +/- 0.67 SD %; at the model's force: 2.88 % (tangent modulus, lower), 3.10 % (modulus at P0, central), 6.13 % (in proportion, upper); model 4.0 %, +1.3 SD from the central
+   FCR  at P0(22.5) 2.48 +/- 1.01 SD %; at the model's force: 3.05 % (tangent modulus, lower), 3.31 % (modulus at P0, central), 6.47 % (in proportion, upper); model 4.0 %, +0.7 SD from the central
+   FCU  at P0(22.5) 3.68 +/- 0.62 SD %; at the model's force: 4.73 % (tangent modulus, lower), 4.95 % (modulus at P0, central), 9.60 % (in proportion, upper); model 5.0 %, +0.1 SD from the central
+
+6. Relaxed arm muscles' shear modulus near slack (model 5.23 kPa, eby2015)
+   eby2015 biceps LH, 20-29 y, elbow 90         5.23 kPa (n 45), model +0.00 SD
+   grinspan2023 biceps, 0 % MVC, trial 1        5.78 kPa (n 13), model -0.14 SD
+   grinspan2023 brachioradialis, trial 1        5.53 kPa (n 13), model -0.18 SD
+   grinspan2023 brachialis, trial 1             8.40 kPa (n 13), model -0.81 SD
+   gennisson2010 brachialis along fibres        5.86 kPa (n 5), model -3.15 SD
+   alfuraih2019 biceps young (1.95 m/s)         3.80 kPa (n 26)
+   seo2018 ECRB rest (19.56 +/- 7.67 E)         6.52 kPa (n 20), model -0.50 SD
+   hoshika2024 flexor-pronators (about 23 E)    7.67 kPa (n 44), model -2.03 SD
+   n-weighted mean of the 8 groups: 6.08 kPa over 179 subjects
+   brachialis pooled (grinspan2023, gennisson2010): 7.69 kPa (n 18)
+   tendon matrix: model 50 kPa (blemker2005, chosen); ligament law C1 1.44 MPa (ellis2006) is mu = 2 C1 = 2.88 MPa;
+   henninger2015 porcine MCL simple shear 0.66 +/- 0.37 MPa; weiss2002 human MCL up to 1.72 +/- 0.49 MPa

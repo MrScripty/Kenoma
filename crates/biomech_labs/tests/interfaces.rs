@@ -95,7 +95,9 @@ const AHEAD: &str = "A's end ahead of B's";
 
 /// "Stuck, sliding, or free to part", worked example: A pulled with 50 mN
 /// and B with 25 mN. Free to slide, A's end runs 1.107 mm ahead of B's;
-/// bonded, 0.052 mm; the bounded shear lies between, at 0.300 mm.
+/// bonded, 0.052 mm; the bounded shear lies between, at 0.228 mm (0.300 mm
+/// with R13c's k_t of 1e6 Pa/m, before soft-tissue round ST1 set R14i's
+/// 2e6; re-pinned by integration lane I1, 2026-11-28).
 #[test]
 fn the_strips_reproduce_the_worked_example() -> TestResult {
     let mut lab = create("sliding-subtendons")?;
@@ -109,7 +111,7 @@ fn the_strips_reproduce_the_worked_example() -> TestResult {
         1e-12,
     )?;
     lab.set("join", 2.0)?;
-    expect(lab.as_ref(), AHEAD, 0.3001, 1e-4)?;
+    expect(lab.as_ref(), AHEAD, 0.2282, 1e-4)?;
     Ok(())
 }
 

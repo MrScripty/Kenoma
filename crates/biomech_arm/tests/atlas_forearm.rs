@@ -81,7 +81,7 @@ fn crossed(arm: &Arm, muscle: usize) -> Vec<usize> {
 
 #[test]
 fn forearm_and_wrist_muscles_act_as_anatomy_says() -> TestResult {
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     let neutral = pose(&arm, NEUTRAL)?;
     // The sign of each muscle's moment arm in the neutral posture: +1 flexes
     // the wrist, turns the hand towards the little finger, or pronates the
@@ -196,7 +196,7 @@ fn three_forearm_extensors_bend_the_elbow_at_a_right_angle() -> TestResult {
     // extension of the elbow. In the model three of them straighten the
     // elbow only near full extension and bend it at a right angle, with the
     // forearm in neutral rotation: a deviation stated in the build report.
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     let straight = pose(&arm, &[("elbow_flexion", 0.0)])?;
     let bent = pose(&arm, &[("elbow_flexion", 90.0)])?;
     for (muscle, at_right_angle) in [
@@ -293,7 +293,7 @@ fn wrist_arms(arm: &Arm, abbreviation: &str) -> Result<WristArms, Box<dyn Error>
 
 #[test]
 fn wrist_moment_arms_compared_with_measurements() -> TestResult {
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     // Garland, Shah & Kedgley (2018), table 1: moment arms of six tendons in
     // ten cadaver wrists from tendon travel over each specimen's range of
     // passive motion, forearm in neutral rotation; mean and SD. The model's
@@ -396,7 +396,7 @@ fn tendons_held_by_the_retinacula_keep_their_wrist_moment_arms() -> TestResult {
     // free tendon would bowstring (ECRB rose 46 %, ECRL 57 % and FCR 36 %
     // before they were held; R18d section 7.2). Palmaris longus, which runs
     // over the flexor retinaculum, not under it, is free to bowstring.
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     let at = |angle: f64| pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", angle)]);
     println!("muscle: wrist moment arm straight | at 45° towards its side (mm) | ratio");
     let mut ratios = HashMap::new();
@@ -436,7 +436,7 @@ fn tendons_held_by_the_retinacula_keep_their_wrist_moment_arms() -> TestResult {
 
 #[test]
 fn forearm_rotation_moment_arms_compared_with_measurements() -> TestResult {
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     let at = |muscle: &str, elbow: f64, pronation: f64| -> Result<f64, Box<dyn Error>> {
         let q = pose(
             &arm,
@@ -606,7 +606,7 @@ fn moment_arms_compared_with_the_published_models() -> TestResult {
     // models' values, not measurements, so the model is held to them only
     // loosely: the same sign as the first, and between half and twice the
     // size of each, with the exceptions listed.
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     let published = measurements("b_holzbaur2005_table1_muscle_parameters.csv")?;
     let wrist_model = measurements("b_gonzalez1997_table1_model_wrist_moment_arms.csv")?;
     let sweep: Vec<f64> = (-7..=7).map(|step| 10.0 * f64::from(step)).collect();
@@ -710,7 +710,7 @@ fn wrist_strength_compared_with_measurements() -> TestResult {
     // the fingers free, their muscles at R19c's judged 0.30 (flexors) and
     // 0.15 (extensors), the radial deviators at 0.26 in ulnar pulls and the
     // finger extensors at 0.63 in radial pulls (rezende2023).
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     let protocol = |coordinate: &str| {
         if coordinate == "wrist_deviation" {
             Protocol::Delp1996Deviation
@@ -942,7 +942,7 @@ fn wrist_strength_compared_with_every_isometric_study_of_men() -> TestResult {
     // stature and mass). The other studies give no men's stature and mass,
     // so the model is not scaled for them. delp1996 is compared in the test
     // above, at its peaks over the range.
-    let atlas = Arm::atlas(Tendon::Rigid)?;
+    let atlas = common::variant::arm(Tendon::Rigid)?;
     // (study, direction, n, measured mean, SD, model).
     let mut compared: Vec<(String, String, f64, f64, f64, f64)> = Vec::new();
     let forearm = |text: &str| -> f64 {
@@ -1110,7 +1110,7 @@ fn fibre_lengths_stay_within_reach_over_the_ranges_of_motion() -> TestResult {
     // Every forearm, wrist and hand muscle's fibres, with the tendon at
     // slack length, on a grid of five values of each joint the muscle
     // crosses.
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     let mut outside: HashMap<&str, (f64, f64)> = HashMap::new();
     println!("muscle: shortest to longest fibre length over optimal");
     for (index, muscle) in arm.model.muscles().iter().enumerate() {
@@ -1191,7 +1191,7 @@ fn fibre_lengths_stay_within_reach_over_the_ranges_of_motion() -> TestResult {
 
 #[test]
 fn fibre_lengths_compared_with_measurements() -> TestResult {
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     let lengths = measurements("h_sarcomere_lengths_in_situ.csv")?;
     let quantity = |start: &str, source: &str| -> Result<f64, Box<dyn Error>> {
         let found = lengths
@@ -1354,7 +1354,7 @@ fn fibre_lengths_compared_with_measurements() -> TestResult {
 
 #[test]
 fn fibre_properties_are_the_published_ones_and_peak_forces_come_from_atlas_volumes() -> TestResult {
-    let arm = Arm::atlas(Tendon::Rigid)?;
+    let arm = common::variant::arm(Tendon::Rigid)?;
     let published = measurements("b_holzbaur2005_table1_muscle_parameters.csv")?;
     // The model's specific tension, saul2015's method refitted to it in
     // modelling round M-A (`[specific_tension]` of the specification);

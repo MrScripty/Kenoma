@@ -266,3 +266,15 @@ muscle = "lumbrical_1"
 arms_mm = { mcp_flexion = 4.90, mcp_deviation = 7.28 }
 source = "mirakhorlo2016data"
 locator = "DERIVED, n 1 (R28a section 1.2): the line from the printed origin (MC2 segment; Table 2: on FDP2) to the printed insertion on the proximal phalanx (no via point printed): radial 7.28 mm, flexion 4.90 mm; committed: 3.84 and 7.0 mm (an1983 through valerocuevas1998)"
+
+# Joint round 20 (reports/joint-round20.md): `carpus_seating` replaces the
+# carpal seating file of spec.toml's `[carpus] seating` (a path from the
+# repository root). The builder re-seats the atlas from it, so every surface
+# measured on the wrist and the hand, and every path over them, follows. The
+# file must record the same ulna as the committed one. A variant without
+# tissue options keeps the committed tissue.json, whose bodies were built on
+# the committed seat.
+[[variants]]
+name = "carpus-ct-bias"
+note = "Staged (joint round 20; the lead's decision 2): the carpus re-seated by the joint fit against the CT joint spaces corrected for the CT surfaces' bias (joint round 19, tools/research/jr19/out_ct_bias.json; derived), the ulna held at the built model's correction (joint_fit.py --ct-bias --hold-built --only 1, tools/research/jr19/out_joint_fit_bias_carpus.json). Seating file written by tools/research/jr15/write_seating.py with --fit, --windows tools/research/jr20/out_windows.json and --out. Measured by crates/biomech_arm/tests/joint_round20.rs and the wrist, carpus, DRUJ and grasp tests."
+carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr20.json"

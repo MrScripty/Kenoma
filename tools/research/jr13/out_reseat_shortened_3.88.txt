@@ -257,4 +257,4 @@
    Hamate     moved (+0.9, -1.8, -1.4)  turned 14.4 deg  left from target (+5.7, -6.4, -2.8)
 6. capitate proximal pole (-253.87, -118.43, +803.92); radiocarpal centre (-254.11, -119.03, +802.14); midcarpal (-254.41, -119.79, +799.91)
 
-wrote /media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a0e93171444e27ba8/models/atlas/bodyparts3d/carpus_seating.json
+wrote <worktree>/models/atlas/bodyparts3d/carpus_seating.json

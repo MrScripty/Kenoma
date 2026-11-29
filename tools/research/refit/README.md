@@ -17,8 +17,12 @@ Scripts behind `docs/plans/accurate-arm-baseline/reports/muscle-refit-round.md` 
     (T1 and FS both at muscle levels) of at least 2 mm, ended by a non-muscle run of `GAP_MM` (0.5 mm
     by default; a fascia).
   - Writes `brachialis_mri_slices.csv` (every slice), `brachialis_mri_summary.csv` (at the axis level,
-    interpolated) and a check image per donor (`d005_axis.png` is committed: T1 at the axis level, the
-    bone's front in blue, the muscle's back and front in green and red, the axis point in yellow).
+    interpolated) and a check image per donor (`d005_axis.png`: T1 at the axis level, the
+    bone's front in blue, the muscle's back and front in green and red, the axis point in yellow). The
+    image is an MRI slice, so it is not committed (owner, 2026-11-28: no MRI, CT or X-ray images in the
+    repository): donor 005's is kept in `local/research-data/multis-mri-refit/d005_axis.png` (sha256
+    `887d7a35c3d694a4883e2830e4135725768e74e9c9232bf988756016e72ca5d1`), and a rerun writes its images
+    beside the tables in the output directory it is given: move them to `local/` before committing.
   - Results (computed here): donor 005, brachialis 7.8 mm thick (7.0-8.5 mm for `GAP_MM` 0.3-1.0), 1.5
     mm in front of the cortex, its middle 15.8 mm in front of the axis. Donor 006: no plane between
     brachialis and the muscle in front of it, a run of 15-22 mm (an upper bound; not used). Donor 007:

@@ -277,7 +277,7 @@ const BRANCH_SMOOTH_MAX_RING_MOVE_FRACTION: f32 = 0.25;
 
 ### Standards Compliance And Blast Radius
 
-All implementation work for this plan must comply with the standards in `/media/jeremy/OrangeCream/Linux Software/repos/owned/developer-tooling/Coding-Standards/`. The required standards are `CODING-STANDARDS.md`, `TESTING-STANDARDS.md`, `DOCUMENTATION-STANDARDS.md`, `SECURITY-STANDARDS.md`, `DEPENDENCY-STANDARDS.md`, `PLAN-STANDARDS.md`, and the Rust-specific standards in `languages/Rust/`.
+All implementation work for this plan must comply with the standards in `<the owner's Coding-Standards checkout>/`. The required standards are `CODING-STANDARDS.md`, `TESTING-STANDARDS.md`, `DOCUMENTATION-STANDARDS.md`, `SECURITY-STANDARDS.md`, `DEPENDENCY-STANDARDS.md`, `PLAN-STANDARDS.md`, and the Rust-specific standards in `languages/Rust/`.
 
 Architecture boundaries:
 

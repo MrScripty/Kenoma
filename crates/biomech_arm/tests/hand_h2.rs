@@ -445,25 +445,156 @@ fn moment_arms_by_excursion_lie_within_the_measured_spread() -> TestResult {
         ("flexor_pollicis_brevis_superficial", 13.5, 7.56, 10.5, 6.83),
         ("flexor_pollicis_brevis_deep", 13.5, 7.56, 10.5, 6.83),
     ] {
-        let q = arm.reference_pose();
-        let fe = excursion(&arm, muscle, "thumb_cmc_flexion", &q)? * 1e3;
-        let aa = excursion(&arm, muscle, "thumb_cmc_abduction", &q)? * 1e3;
-        // The lever about the CMC's axial rotation (internal rotation
-        // positive), in the atlas posture; since hand H2g the thenar heads'
-        // and FPL's are tested against mirakhorlo2016data at the CMC's zero
-        // (`the_thenar_muscles_and_fpl_pronate_the_first_metacarpal_as_measured`).
-        let rotation = excursion(&arm, muscle, "thumb_cmc_rotation", &q)? * 1e3;
-        println!("{muscle} at the CMC: flexion {fe:.2} mm (smutz1998 {flexion} ± {flexion_sd}), abduction {aa:.2} mm ({abduction} ± {abduction_sd}); axial rotation {rotation:+.2} mm");
-        assert!((fe - flexion).abs() <= 2.0 * flexion_sd);
-        assert!((aa - abduction).abs() <= 2.0 * abduction_sd);
+        // Hand H2h (the lead's decision): like for like with smutz1998, the
+        // model's levers about its own crisco2015 axes projected onto
+        // Smutz's orthogonal description ([`smutz_projection`]), at the
+        // CMC's zero with the MCP and IP straight, where the levers are
+        // laid (`tools/research/h2h/h2h_cmc_levers.py`). Before, the lever
+        // about each Crisco axis was compared with Smutz's of the same name,
+        // which was measured about another line.
+        let projected = smutz_projection(&arm, muscle)?;
+        println!(
+            "{muscle} at the CMC's zero: about smutz1998's axes flexion {:.2} mm (smutz1998 {flexion} ± {flexion_sd}), abduction {:.2} mm ({abduction} ± {abduction_sd}); about the model's crisco2015 axes flexion {:+.2}, abduction {:+.2}, axial rotation {:+.2} mm",
+            projected.flexion, projected.abduction, projected.crisco[0], projected.crisco[1], projected.crisco[2]
+        );
+        assert!((projected.flexion - flexion).abs() <= 2.0 * flexion_sd);
+        assert!((projected.abduction - abduction).abs() <= 2.0 * abduction_sd);
         // Hand H2g: and with smutz1998's signs (R28a's 14 of 14 for the
         // measured lines).
         assert!(
-            fe * flexion > 0.0 && aa * abduction > 0.0,
+            projected.flexion * flexion > 0.0 && projected.abduction * abduction > 0.0,
             "{muscle}'s signs"
         );
     }
     Ok(())
+}
+
+/// A thumb muscle's CMC levers about smutz1998's description and about the
+/// model's own axes ([`smutz_projection`]), mm.
+struct SmutzProjection {
+    flexion: f64,
+    abduction: f64,
+    /// About the model's CMC flexion, abduction and axial rotation.
+    crisco: [f64; 3],
+}
+
+/// Hand H2h: a thumb muscle's CMC levers as smutz1998 measured them, from
+/// the built model. At the CMC's zero with the MCP and IP straight, the
+/// muscle's levers about the model's three CMC axes (by excursion) and the
+/// line it crosses the CMC on (its path's points either side of the axial
+/// rotation) give its moment per newton about the CMC's centre `c`, `m`:
+/// each lever is `u · (m + (c − p) × F)` for an axis through `p` along `u`,
+/// with `F` the line's direction towards the muscle. Smutz's levers are
+/// then `m` along his flexion axis (the MCP's flexion axis made square to
+/// the metacarpal's long axis; valerocuevas2003's description) and his
+/// abduction axis (square to both). `c` is the point of the long axis
+/// nearest the common perpendicular of the model's flexion and abduction
+/// axes (judgement, as in `tools/research/h2h/h2h_cmc_levers.py`, which
+/// laid the levers by the inverse of this).
+fn smutz_projection(arm: &Arm, muscle: &str) -> Result<SmutzProjection, Box<dyn Error>> {
+    let mut q = arm.reference_pose();
+    for name in [
+        "thumb_cmc_flexion",
+        "thumb_cmc_abduction",
+        "thumb_cmc_rotation",
+        "thumb_mcp_flexion",
+        "thumb_mcp_abduction",
+        "thumb_ip_flexion",
+    ] {
+        q[arm.coordinate(name).ok_or("no coordinate")?] = 0.0;
+    }
+    let kinematics = arm.model.skeleton().kinematics(&q)?;
+    let hand = arm.definition.hand.as_ref().ok_or("no hand")?;
+    let carried = |body: &str, at: Vector3<f64>| -> Result<Vector3<f64>, Box<dyn Error>> {
+        Ok(arm.carried(arm.body(body).ok_or("no body")?, &at, &kinematics)?)
+    };
+    // A joint's axis line, carried with the body it is fixed in (its
+    // parent; each of these is its body's first joint).
+    let axis =
+        |child: &str, coordinate: &str| -> Result<(Vector3<f64>, Vector3<f64>), Box<dyn Error>> {
+            let body = hand
+                .bodies
+                .iter()
+                .find(|b| b.name == child)
+                .ok_or("no body")?;
+            let joint = body
+                .joints
+                .iter()
+                .find(|j| j.coordinate == coordinate)
+                .ok_or("no joint")?;
+            let parent = body.parent.as_deref().ok_or("no parent")?;
+            let centre = vec3(&body.joint_centre);
+            let p = carried(parent, centre)?;
+            let tip = carried(parent, centre + vec3(&joint.axis))?;
+            Ok((p, (tip - p).normalize()))
+        };
+    let (p_fe, u_fe) = axis("thumb_cmc", "thumb_cmc_flexion")?;
+    let (p_aa, u_aa) = axis("thumb_cmc_abducted", "thumb_cmc_abduction")?;
+    let (p_rot, e_l) = axis("thumb_metacarpal", "thumb_cmc_rotation")?;
+    let (_, u_mcp) = axis("thumb_proximal", "thumb_mcp_flexion")?;
+    let mut e_f = (u_mcp - e_l * e_l.dot(&u_mcp)).normalize();
+    if e_f.dot(&u_fe) < 0.0 {
+        e_f = -e_f;
+    }
+    let mut e_a = e_l.cross(&e_f).normalize();
+    if e_a.dot(&u_aa) < 0.0 {
+        e_a = -e_a;
+    }
+    // The common perpendicular's midpoint, then onto the long axis.
+    let w = p_fe - p_aa;
+    let (b, d, e) = (u_fe.dot(&u_aa), u_fe.dot(&w), u_aa.dot(&w));
+    let den = 1.0 - b * b;
+    let (s, t) = ((b * e - d) / den, (e - b * d) / den);
+    let mid = ((p_fe + u_fe * s) + (p_aa + u_aa * t)) / 2.0;
+    let c = p_rot + e_l * e_l.dot(&(mid - p_rot));
+    // The line across the axial rotation.
+    let points = hand
+        .muscles
+        .iter()
+        .find(|m| m.muscle.name == muscle)
+        .map(|m| m.muscle.points.clone())
+        .or_else(|| {
+            hand.tendons
+                .iter()
+                .find(|t| t.name == muscle)
+                .map(|t| t.points.clone())
+        })
+        .ok_or("no path")?;
+    let k = points
+        .windows(2)
+        .position(|pair| {
+            pair[0].body == "thumb_cmc_abducted" && pair[1].body != "thumb_cmc_abducted"
+        })
+        .ok_or("no line across the axial rotation")?;
+    let proximal = carried(&points[k].body, vec3(&points[k].at))?;
+    let distal = carried(&points[k + 1].body, vec3(&points[k + 1].at))?;
+    let force = (proximal - distal).normalize();
+    let mut crisco = [0.0; 3];
+    for (lever, name) in crisco.iter_mut().zip([
+        "thumb_cmc_flexion",
+        "thumb_cmc_abduction",
+        "thumb_cmc_rotation",
+    ]) {
+        *lever = excursion(arm, muscle, name, &q)?;
+    }
+    let axes = [(p_fe, u_fe), (p_aa, u_aa), (p_rot, e_l)];
+    let rows = DMatrix::from_fn(3, 3, |i, j| axes[i].1[j]);
+    let rhs = DVector::from_iterator(
+        3,
+        axes.iter()
+            .zip(crisco)
+            .map(|((p, u), r)| r - u.dot(&(c - p).cross(&force))),
+    );
+    let m = rows
+        .lu()
+        .solve(&rhs)
+        .ok_or("the CMC's axes are not independent")?;
+    let m = Vector3::new(m[0], m[1], m[2]);
+    Ok(SmutzProjection {
+        flexion: e_f.dot(&m) * 1e3,
+        abduction: e_a.dot(&m) * 1e3,
+        crisco: crisco.map(|r| r * 1e3),
+    })
 }
 
 /// T-M1 against the angle-dependent curves (franko2011 Table 2): within 2

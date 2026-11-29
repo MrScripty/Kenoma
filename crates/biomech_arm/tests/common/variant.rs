@@ -13,9 +13,10 @@ use std::borrow::Cow;
 use std::error::Error;
 use std::path::PathBuf;
 
+use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_definition::TissueDefinition;
-use biomech_arm::ATLAS_ARM_JSON;
+use biomech_arm::{Arm, ATLAS_ARM_JSON};
 
 /// The directory of the variant `KENOMA_VARIANT` names, if any.
 fn directory() -> Option<PathBuf> {
@@ -58,6 +59,14 @@ pub fn arm_json() -> Result<Cow<'static, str>, Box<dyn Error>> {
 /// The arm definition: the variant's or the committed one.
 pub fn arm_definition() -> Result<ArmDefinition, Box<dyn Error>> {
     Ok(serde_json::from_str(&arm_json()?)?)
+}
+
+/// The arm assembled from [`arm_definition`] with the girdle fixed, as
+/// `Arm::atlas` assembles the committed one (joint round 20: the wrist,
+/// carpus, DRUJ and grasp tests read the model through this, so that
+/// `KENOMA_VARIANT=carpus-ct-bias` measures the staged carpal seat).
+pub fn arm(tendon: Tendon) -> Result<Arm, Box<dyn Error>> {
+    Ok(Arm::assemble(arm_definition()?, tendon)?)
 }
 
 /// The tissue definition: the variant's, when it has one; otherwise the one

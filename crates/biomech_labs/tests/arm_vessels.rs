@@ -1,9 +1,9 @@
 //! The chapter "Arteries and veins" (`book/src/arm/vessels.md`) and its lab
 //! `vein-tube-law`.
 //!
-//! Every number the chapter quotes about the model is measured here from
-//! the model itself, so that a change to the model shows which sentence has
-//! to change with it:
+//! Every number the chapter quotes about the model outside its section "The
+//! veins in the tissue" is measured here from the model itself, so that a
+//! change to the model shows which sentence has to change with it:
 //! - the vessels' sizes, read from the repaired vessel set's manifest
 //!   (`models/atlas/bodyparts3d/vessels_interim/manifest.json`, written by
 //!   `tools/meshes/repair_bp3d_vessels.py`);
@@ -11,9 +11,17 @@
 //!   `biomech::vessel` and `biomech_arm::veins`;
 //! - the artery's slack under pressure, from `biomech::vessel::wall`.
 //!
-//! All of it is cheap: no tissue is solved. The chapter quotes no number
-//! that only a tissue run gives (the veins read from the tissue, staged off,
-//! are described without them).
+//! All of it is cheap: no tissue is solved. The section "The veins in the
+//! tissue" (vessels rounds 3 to 5, neurovascular round 2) does quote numbers
+//! that only a tissue run gives: the channels' room at rest, the walls'
+//! holding pressures in contraction, the free walls' recovered push on 8, 6
+//! and 4 mm cubes, the push back's effect and the still state's creep. They
+//! are not checked here. They are the printed output of the ignored
+//! measurements in `crates/biomech_arm/tests/veins.rs` (on the channel
+//! walls, pushing on the walls, and the wall traction as the cubes shrink)
+//! and of `crates/biomech/tests/tissue_channel_walls.rs` (the thick tube),
+//! as their reports record them; a change to the tissue arm needs those
+//! measurements re-run and the section re-read.
 
 #![allow(clippy::indexing_slicing)] // see the biomech crate root
 

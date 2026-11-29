@@ -22,6 +22,7 @@
   "sha256": "239111f705337e3eb5145837467a4567729215705beebd1a876251fc24a24e95"
  },
  "files_are_unmodified": true,
+ "location": "Not in the repository. The files are read from local/research-data/andreassen2026/extracted/ (paths below are relative to local/research-data/andreassen2026/), which tools/research/r19a/r19a_fetch.py fills and checks.",
  "known_data_issue": "Participant 3's files named Trapezium and Trapezoid carry each other's names (report r19a-carpal-kinematics.md section 2.3); the files are kept as published and tools/research/r19a/r19a_lib.py reads them under the corrected names.",
  "frames": "Transforms map each bone's static-CT mesh into the radius coordinate system (radius matrix the identity): +x ulnar, +y volar, +z distal; millimetres.",
  "participants": {
@@ -48,642 +49,642 @@
  "generated_by": "tools/research/carpus1/andreassen_manifest.py",
  "files": [
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Capitate_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Capitate_Ac_Smooth.stl",
    "bytes": 218784,
    "sha256": "0874d3da62d83ade98d851e380fc868a0de337741c4a334eba80c1a81742ff53"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp1_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp1_Ac_Smooth.stl",
    "bytes": 209684,
    "sha256": "3ce83662c34402b490d19bb51f561a478f97bec158a78309042040c5cbf3225c"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp2_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp2_Ac_Smooth.stl",
    "bytes": 267684,
    "sha256": "f85ed0baa81cc53bf63cbd338bd8f22e53b635b2fefef995e957eed6ec63e53e"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp3_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp3_Ac_Smooth.stl",
    "bytes": 315384,
    "sha256": "d82644520a1543780c6cb2016c76843195d601649f2d5feba463b9eea6bd2532"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp4_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp4_Ac_Smooth.stl",
    "bytes": 268484,
    "sha256": "529f6040a652fc620a9f6f033d5d1b2bab7a407d37a4ec3969835af06421a5ea"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp5_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp5_Ac_Smooth.stl",
    "bytes": 211484,
    "sha256": "b23f6dbd4411e9bf8d147be089c5af8ebbca4d710bbfbeca2dd6415a5db9a29f"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Hamate_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Hamate_Ac_Smooth.stl",
    "bytes": 187784,
    "sha256": "0316659b33ad88f1de645ec01115f4b82d087f0fa743ee417d510d7e4c6ce67c"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Lunate_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Lunate_Ac_Smooth.stl",
    "bytes": 123684,
    "sha256": "52fbdce608a46866647e0411f9010e8b9211c73c97940b2175f790d5404ac258"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc1_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc1_Ac_Smooth.stl",
    "bytes": 340984,
    "sha256": "752acddb1aa250ededa28842a3484c45756407c73f4c9adb072324dc7f84e90f"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc2_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc2_Ac_Smooth.stl",
    "bytes": 481284,
    "sha256": "e8091b634d9c7b1188e09809e8d1ec5d08126f6816316bcabfc55da6302cadb1"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc3_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc3_Ac_Smooth.stl",
    "bytes": 451184,
    "sha256": "e5d14299d22141bf59753ec3124f0b271d756fb40e07db7ecca7548b5d7b237a"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc4_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc4_Ac_Smooth.stl",
    "bytes": 318384,
    "sha256": "cfaea73b4702853e4e7015bd35e1286793f95cf3f792b59079bf8c76230ea9e6"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc5_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc5_Ac_Smooth.stl",
    "bytes": 297684,
    "sha256": "f9f59edba44b8ba96bbad9578daa29a71406cb9075b39cc6ab53d5432f704691"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Pisiform_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Pisiform_Ac_Smooth.stl",
    "bytes": 69884,
    "sha256": "0b25a0a04b593857b421931ff1b5c73e8592c485df8b138458db643b0be52291"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Radius_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Radius_Ac_Smooth.stl",
    "bytes": 518384,
    "sha256": "82a49576d6c44d99d2a50a56ef81690b70f0e222f8d656cb0aee23a1c0e92133"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Scaphoid_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Scaphoid_Ac_Smooth.stl",
    "bytes": 177384,
    "sha256": "e9dd9da8212fbf418b4fa4d4d9426707611e19f02f8b0493520815064528e243"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp2_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp2_Ac_Smooth.stl",
    "bytes": 120484,
    "sha256": "17148d4b3e21bae5e299469411453c5a9200ed13d7ba79c975dece28a5915bee"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp3_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp3_Ac_Smooth.stl",
    "bytes": 167384,
    "sha256": "32f97915695b0eac2086468b007fa8d35e7191c196cb4489697f3c15d8d5a082"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp4_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp4_Ac_Smooth.stl",
    "bytes": 147784,
    "sha256": "88e697d38b16cdf8a0195ae14fce95df1226007b96c952951e9d92feefb89e66"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp5_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp5_Ac_Smooth.stl",
    "bytes": 95984,
    "sha256": "951aadf78bb66ed84bb753f6d6b3af90d9c10c6f71a5f2282166095e168551d4"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp1_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp1_Ac_Smooth.stl",
    "bytes": 108384,
    "sha256": "4246b246196b84a8a75e972c5b9e6411cdff53f4964bd30c032e56f39f5676f3"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp2_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp2_Ac_Smooth.stl",
    "bytes": 62284,
    "sha256": "3423fdd3abd39f95cdd204a4ecc3e8889005db25399aaf10f8d9bef2b8a802bf"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp3_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp3_Ac_Smooth.stl",
    "bytes": 71084,
    "sha256": "d45b91ee50ecda21860df658efcdb1f3e9e672fe5528d39bce66d21e6ab0c899"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp4_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp4_Ac_Smooth.stl",
    "bytes": 68884,
    "sha256": "5daee97c5640b0e907cfcb8d958105f42415943f44581088968cfff8324d0ffd"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp5_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp5_Ac_Smooth.stl",
    "bytes": 55384,
    "sha256": "c816ca628d68deee53dc130d26cf69450c00c487f13bfdc7d1b870efe2a1b438"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Trapezium_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Trapezium_Ac_Smooth.stl",
    "bytes": 148684,
    "sha256": "8a3dadeb97913dac0de92f61537eb17b9ee013f1b55d772e89e2d1532cfbece8"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Trapezoid_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Trapezoid_Ac_Smooth.stl",
    "bytes": 108884,
    "sha256": "e69081aa99c29ba74386670ff3b966dfc27435f4ee1efdaf50c0dc6e7cacf575"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Triquetrum_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Triquetrum_Ac_Smooth.stl",
    "bytes": 108484,
    "sha256": "2c21bb0ea043be168012ea0366802758feec310ea2c0a87c4b0b51ac559e5cf7"
   },
   {
-   "file": "original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Ulna_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Ulna_Ac_Smooth.stl",
    "bytes": 224934,
    "sha256": "4641a1090ccff2f598961fbe0cffd3c9bb2e9e89271d6bae4b0fdfed5fe91502"
   },
   {
-   "file": "original/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Capitate.csv",
+   "file": "extracted/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Capitate.csv",
    "bytes": 1820,
    "sha256": "590811b537d099958e3ab8bfa5ced8b972a0603dcdc73ef545e290df9d0580ec"
   },
   {
-   "file": "original/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Lunate.csv",
+   "file": "extracted/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Lunate.csv",
    "bytes": 1813,
    "sha256": "6500b0454a360a77efe518bb6f3a5b781e101ddf7422f6dc1520ae7e792c88a9"
   },
   {
-   "file": "original/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Radius.csv",
+   "file": "extracted/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Radius.csv",
    "bytes": 762,
    "sha256": "0269703ffed50f1c72378ceefe90b05f7667bcb979011ce2fc5899c5ebe0a008"
   },
   {
-   "file": "original/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Scaphoid.csv",
+   "file": "extracted/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Scaphoid.csv",
    "bytes": 1812,
    "sha256": "e9602320c29ded5876147d057de458060897685ba5ec498c9565b76bd3e0bc84"
   },
   {
-   "file": "original/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Trapezium.csv",
+   "file": "extracted/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Trapezium.csv",
    "bytes": 1822,
    "sha256": "2e89d498b75fb8e307286d4d69c41bc4aefaf4c9c08d211e01fdd6f8a432a5eb"
   },
   {
-   "file": "original/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Trapezoid.csv",
+   "file": "extracted/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Trapezoid.csv",
    "bytes": 1816,
    "sha256": "3e901018113b95fed62bcc2f61c5d0fe2ad0de27e195ba36d4c63982defdfdf7"
   },
   {
-   "file": "original/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Capitate.csv",
+   "file": "extracted/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Capitate.csv",
    "bytes": 1807,
    "sha256": "e1ef1fe58f8d6434724523a80dec5a040fa93a24706b7a947d5611a7a39c13cc"
   },
   {
-   "file": "original/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Lunate.csv",
+   "file": "extracted/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Lunate.csv",
    "bytes": 1824,
    "sha256": "ad492afe177d1a1a25701fa9eb39ff58f47baf54ba2d5ba055f6a0dec6485279"
   },
   {
-   "file": "original/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Radius.csv",
+   "file": "extracted/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Radius.csv",
    "bytes": 753,
    "sha256": "77f427b9091fc39fbf6d8ebed0f8fc3fc15276c46a574d8603833bb64a34b601"
   },
   {
-   "file": "original/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Scaphoid.csv",
+   "file": "extracted/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Scaphoid.csv",
    "bytes": 1817,
    "sha256": "0fe7d938ceb6d225fab385faf843d77cdefcf0ff2e89263a1686313e9f4d418a"
   },
   {
-   "file": "original/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Trapezium.csv",
+   "file": "extracted/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Trapezium.csv",
    "bytes": 1823,
    "sha256": "799fda65714dd360222bfb01e56a82fd04aa9d9747178fa66c5d934b155a7035"
   },
   {
-   "file": "original/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Trapezoid.csv",
+   "file": "extracted/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Trapezoid.csv",
    "bytes": 1823,
    "sha256": "c0276124803b6af3aefe80756d8497a4f6f769c73174fd30d613dd73be3adebf"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Capitate_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Capitate_Ac_Smooth.stl",
    "bytes": 240584,
    "sha256": "8f99b575bee1490c579a98f911c84ae0248528f42c605aae3305590863bd4cb5"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp1_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp1_Ac_Smooth.stl",
    "bytes": 229084,
    "sha256": "27ad18d3185f8ea4bf0c4b9d0a0340c4e82ad0ed794f4f389347a7ca886fc6d3"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp2_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp2_Ac_Smooth.stl",
    "bytes": 290984,
    "sha256": "83757d66e8b0dd29ad386dd5ff45b6e2bfd5e1138eafd23b6cf7b941f1d1cb41"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp3_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp3_Ac_Smooth.stl",
    "bytes": 343884,
    "sha256": "42302f3fd13260378c28d008435a73941e278a0ba002862796377d84387441c9"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp4_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp4_Ac_Smooth.stl",
    "bytes": 299584,
    "sha256": "9a25163c2d498f7d71cef59328a20b695101eec39405e110e6908dae2cc46cc7"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp5_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp5_Ac_Smooth.stl",
    "bytes": 213184,
    "sha256": "ee54cbf1d7d02e0eaff9885470c22288a17b709b8d8c08c5deed467ac9642bbe"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Hamate_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Hamate_Ac_Smooth.stl",
    "bytes": 182584,
    "sha256": "c4b71b03d67ae74dcf1d0ebb029a0b33b7498be3af8979da66719b5dcb836bea"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Lunate_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Lunate_Ac_Smooth.stl",
    "bytes": 140184,
    "sha256": "a5f76cc0d1f53befd904821c50ee9b38ba020957994aac40bf1656ebcf5efb81"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc1_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc1_Ac_Smooth.stl",
    "bytes": 374184,
    "sha256": "2fa334ede2c77a9949cf19e22791f904bc3e0003181e4f0bba3f4448f51dfb4e"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc2_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc2_Ac_Smooth.stl",
    "bytes": 522384,
    "sha256": "f8935c95e38ba210fdca805fa11cae8735badd37a50f8cb5a2badffe63b8256e"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc3_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc3_Ac_Smooth.stl",
    "bytes": 505284,
    "sha256": "3633e2dda1195b2e9bdba1a017fa93d8d8aa753df57412a2d8a62fd3deab9c05"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc4_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc4_Ac_Smooth.stl",
    "bytes": 382084,
    "sha256": "a050d248053c0cf51435f0e62ffcd763c974b2678d4e342363c10e34ab5fe094"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc5_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc5_Ac_Smooth.stl",
    "bytes": 348784,
    "sha256": "a2324fb7e8cecc7a99fe4e291f70439abe3d74b313e0f2f8a061ef21df30cea5"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Pisiform_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Pisiform_Ac_Smooth.stl",
    "bytes": 82584,
    "sha256": "cb387f137c697feca2072df3101a5281485e292cb9a50718916e3678107d360a"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Radius_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Radius_Ac_Smooth.stl",
    "bytes": 613084,
    "sha256": "037e45f4a6ca15febbcfad85690bad331ae636255aeee370a7487c75832c7dd7"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Scaphoid_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Scaphoid_Ac_Smooth.stl",
    "bytes": 196484,
    "sha256": "3f8fe5f72a1cf90dd80438c964297f5ad844a6a38264439f8248f363b9a69af6"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp2_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp2_Ac_Smooth.stl",
    "bytes": 132984,
    "sha256": "1b9ff71864d7b91a1c650c02a41405239e5990661191922fbe8e43fc50e74bc6"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp3_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp3_Ac_Smooth.stl",
    "bytes": 174284,
    "sha256": "dc1d851b945a74337528260c326006fc7375c348d63744de6b1f7d3d673392c9"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp4_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp4_Ac_Smooth.stl",
    "bytes": 154184,
    "sha256": "6cf34c6b7e9391e127785307bc9f4c3fe5e7acd430d0f66011fa47d044a36cbc"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp5_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp5_Ac_Smooth.stl",
    "bytes": 101284,
    "sha256": "c7312f77862bf22246916a1d3626c19005a673f1f7e1d1fe062365398b9b9f3f"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp1_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp1_Ac_Smooth.stl",
    "bytes": 127684,
    "sha256": "5f0891712a15236767864a4c6cc60a295c0e5d1f1194896a9dada40a1dc0f194"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp2_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp2_Ac_Smooth.stl",
    "bytes": 67384,
    "sha256": "c0f8bb2a4b8fb83a3c2a8769b7fc890820a38346e5b6c6bfa1f4baba4c453c2d"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp3_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp3_Ac_Smooth.stl",
    "bytes": 76684,
    "sha256": "e48455c41dea2f75ab6bcb7e112b322af5d7b5175be196aa0edbec2ec98f92e2"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp4_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp4_Ac_Smooth.stl",
    "bytes": 75484,
    "sha256": "77ffcda5308b909b15b7ded8ca49d9a4787ab0769f701ceeac15bede8f495d75"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp5_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp5_Ac_Smooth.stl",
    "bytes": 60484,
    "sha256": "05cff21f21fab99067d0940741582e8fa29513b2128264aae3b421c50ee9b7f4"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Trapezium_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Trapezium_Ac_Smooth.stl",
    "bytes": 186284,
    "sha256": "237dccabbc3d1dfa02904faf294aaf65dd535fb6dc768b488ea609121b3bc352"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Trapezoid_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Trapezoid_Ac_Smooth.stl",
    "bytes": 137084,
    "sha256": "563f13a94ff86292a6b3755e22bb8ab214450f15c5c4ee4419de78a5d32f6aff"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Triquetrum_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Triquetrum_Ac_Smooth.stl",
    "bytes": 122384,
    "sha256": "12311c9ae0de897a221c9bfa1caa04b0fcd4e3a60c2ee6c1859f3072643637e5"
   },
   {
-   "file": "original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Ulna_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Ulna_Ac_Smooth.stl",
    "bytes": 345984,
    "sha256": "6e52b16fdcc0b3ffb0c63f421575c43cbdbae55256726cb938515a91c19240f9"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Capitate.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Capitate.csv",
    "bytes": 1830,
    "sha256": "27abd37a3dc5d179b2f29db8282c2638f840fbdfb9d45b34995e9e61173e5cf2"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Lunate.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Lunate.csv",
    "bytes": 1811,
    "sha256": "001dd0fa4b09a0df9ee4af6f14017c8076b5f34251435d47147f20e56bdd14c9"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Mc1.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Mc1.csv",
    "bytes": 1828,
    "sha256": "c0a59c9cee236c4a6241957fcedb78fbc3d61efde9d050dee3172a4abdfd529e"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Mc2.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Mc2.csv",
    "bytes": 1823,
    "sha256": "eac5c711c9a586e3b6b3356cb0e650d15618fe2741bc3fe9c682ee246795d369"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Radius.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Radius.csv",
    "bytes": 763,
    "sha256": "01cd02b01db07cc3105f4b830964534ef6a381e1391b1dc1b77c19f44758d09a"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Scaphoid.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Scaphoid.csv",
    "bytes": 1810,
    "sha256": "a2be21a2b202cee5404e4b5a91c1d32d869b3d3963443b2578fa06e244fdcfe1"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Trapezium.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Trapezium.csv",
    "bytes": 1792,
    "sha256": "158bf8ebdc796925b48c40aecb31aae3f7e2ce393821938ce50207a8781f0c97"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Trapezoid.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Trapezoid.csv",
    "bytes": 1816,
    "sha256": "056ed7bbd342f9bdfbe4a999985cf3cd5a273597a27e0a846443f18377656a11"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Capitate.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Capitate.csv",
    "bytes": 1829,
    "sha256": "354ad7f852bb9a02c86130e4893ad44d43b842e19f4ddcb449d44c06c6512c94"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Lunate.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Lunate.csv",
    "bytes": 1808,
    "sha256": "17fd02435c9b77a9b3f60a2ad153893ec1adea3c75434c12a37620b8c197aab4"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Mc1.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Mc1.csv",
    "bytes": 1839,
    "sha256": "22aa9b64917aedb38cd10aebee4a8c72f3a54ddbb09f68bf772ab42fd3e91ade"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Mc2.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Mc2.csv",
    "bytes": 1811,
    "sha256": "b2ed989a2665eb59e08a66c3d97783a0fce11d2a7feb6b48a8263311ec08a1c2"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Radius.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Radius.csv",
    "bytes": 779,
    "sha256": "c6f64006a0461465e97a13ea15ed7bbec524d5335cdb33b9fb9c48c1f4b12971"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Scaphoid.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Scaphoid.csv",
    "bytes": 1826,
    "sha256": "faed090bb2e02c76e6b5d8e736026b2b9439e655a2b0b50d875e7e537feb79d8"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Trapezium.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Trapezium.csv",
    "bytes": 1802,
    "sha256": "2dbe06f72e45c5b007222046471bc325866804e313650c9cd0fbf9cfeac879f1"
   },
   {
-   "file": "original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Trapezoid.csv",
+   "file": "extracted/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Trapezoid.csv",
    "bytes": 1812,
    "sha256": "d90a5cba04ec551c2df25bb1d166860f4242a0edb631f1304d1517d201cbf97f"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Capitate_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Capitate_Ac_Smooth.stl",
    "bytes": 236884,
    "sha256": "24ad4275b16e2dc642a41a2a0e6d4633c10327acfc4a7708e061a3f1bd159146"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp1_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp1_Ac_Smooth.stl",
    "bytes": 259384,
    "sha256": "05c16f60d102fad31c8c8ad608906e132353e903e0d5b6df246941681d90ca03"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp2_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp2_Ac_Smooth.stl",
    "bytes": 325884,
    "sha256": "37acf4840e84a9062b7fb98e3879d8a829ef1f7d0f637dc290f850d39f6f290b"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp3_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp3_Ac_Smooth.stl",
    "bytes": 354884,
    "sha256": "868c8b85fa51bdfaaf28a18ac0edf82a83c66ac72d555cc159cb1891d306aa73"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp4_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp4_Ac_Smooth.stl",
    "bytes": 304084,
    "sha256": "ed3acb159329783bb3665b91c65417b03bb9c6a2675102448ae0a5a929a990e0"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp5_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp5_Ac_Smooth.stl",
    "bytes": 220984,
    "sha256": "aab3c9d0d0b0cb2e583521cd73439e6cd6c6c03c365b5f460e2290c7d3b941fd"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Hamate_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Hamate_Ac_Smooth.stl",
    "bytes": 231284,
    "sha256": "943611343d24cd7f975e26e4b5e15575cd30c0b4716b731a33ef75a64b46e06c"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Lunate_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Lunate_Ac_Smooth.stl",
    "bytes": 154984,
    "sha256": "472bcb48971af4472a5b9a20f8b05c49739e5201592c42aeda0161381f523c4b"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc1_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc1_Ac_Smooth.stl",
    "bytes": 423984,
    "sha256": "9ba41d55ed2b0a137ad76d78281a71e838d151800bddedc0632264b966d12230"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc2_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc2_Ac_Smooth.stl",
    "bytes": 586684,
    "sha256": "6ee15d1a4958a20864c3cd179b7fac08698b8eeb9a1e204f552789b948fca4a6"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc3_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc3_Ac_Smooth.stl",
    "bytes": 541584,
    "sha256": "65d826d6a0569eaf91500d273e15dbe5046b5523593a2d9cb77e0ac002c3be5c"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc4_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc4_Ac_Smooth.stl",
    "bytes": 394684,
    "sha256": "5a3b6af8b312f575e8d5592022158744c832942440f79a4ccc4018db68f2817a"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc5_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc5_Ac_Smooth.stl",
    "bytes": 391084,
    "sha256": "d91e52ad1c82df69307cb3f74d96a1f23d4a6400a1752c5ec6c46917fc025192"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Pisiform_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Pisiform_Ac_Smooth.stl",
    "bytes": 76084,
    "sha256": "7f08a1104b10f8704c8a561531da130943ed15068849aa793de14a3b0ef258ed"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Radius_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Radius_Ac_Smooth.stl",
    "bytes": 672834,
    "sha256": "8755e346d6d89477330c39258131b7dcc1008c0f7f30d780cd2bbc490ee2d38f"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Scaphoid_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Scaphoid_Ac_Smooth.stl",
    "bytes": 195284,
    "sha256": "626dc81d5359a71873f15ae959c3253a2e4f8c857906aa7b7d3d9319f26ec397"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp2_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp2_Ac_Smooth.stl",
    "bytes": 170184,
    "sha256": "199d3838496f71cfe03394f2cdf0b20d00e987aebaae1ea1d695478cc489f76b"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp3_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp3_Ac_Smooth.stl",
    "bytes": 208584,
    "sha256": "5b5b79e9994b425266b1d068788c137161a86294bf8b7b042c96ff9302a1faf6"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp4_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp4_Ac_Smooth.stl",
    "bytes": 183684,
    "sha256": "24105927843a3cbdbc06d59c3e8f786e7cca2722cd972e6fb00f3314a0960923"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp5_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp5_Ac_Smooth.stl",
    "bytes": 115984,
    "sha256": "3c1080e5a554e287bab405795a3f1fcee421cfb06f0b2897da14068c3044efc9"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp1_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp1_Ac_Smooth.stl",
    "bytes": 143684,
    "sha256": "ece5ca7e89baa54c3d2aa1c4e99b7b74dbd37e91e951088df4d4c16bd24b6938"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp2_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp2_Ac_Smooth.stl",
    "bytes": 82484,
    "sha256": "773dbc059ee4b52626b28a92262bd8a29e96bb9e03fe19ea5c0afb84c24303b9"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp3_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp3_Ac_Smooth.stl",
    "bytes": 91884,
    "sha256": "17037701bde7bba2dd04b125bd7f53b16dbadbd4a07016e46626443bac549fd0"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp4_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp4_Ac_Smooth.stl",
    "bytes": 93784,
    "sha256": "607ac9eb2155c25bf0c99eab79749976d3eb1333afe52cd9e85e651cf22b6c64"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp5_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp5_Ac_Smooth.stl",
    "bytes": 70184,
    "sha256": "3e607e0d9c8ba6e2d37e9c8c555610797d9de13fde2afbabee27a155701aaf35"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Trapezium_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Trapezium_Ac_Smooth.stl",
    "bytes": 132284,
    "sha256": "dccb6a32e5ee06c249798217f3978981fd19c0c56b89b8f1839c8c7ace1d92b9"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Trapezoid_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Trapezoid_Ac_Smooth.stl",
    "bytes": 170684,
    "sha256": "eedb56879bfec05f7d3086def45b39e8d4b2c3643b88dbe4273d6eb62fc7af82"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Triquetrum_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Triquetrum_Ac_Smooth.stl",
    "bytes": 141084,
    "sha256": "b240ced38584ba3d9aa4518af4739cbfaa33f3d882d853cfd5da614dba0075ff"
   },
   {
-   "file": "original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Ulna_Ac_Smooth.stl",
+   "file": "extracted/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Ulna_Ac_Smooth.stl",
    "bytes": 339434,
    "sha256": "6dd2f66be3a7fb1bc6982a6817342ba9e26ca859331f5c4376a002ece568bd65"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Capitate.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Capitate.csv",
    "bytes": 1803,
    "sha256": "44b2d3ba8d8f557b337caa2533c70b79bd429d49c323dc995a02b81e4f1bb204"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Lunate.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Lunate.csv",
    "bytes": 1813,
    "sha256": "b261758afbe57c187e9c2613903e249647fb70cb5e6a9b4f2971251aad95fd8d"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Mc1.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Mc1.csv",
    "bytes": 1835,
    "sha256": "6298461b2bdb9fd0ed172c79b2e5016f4a89c26033fa0859e9823a4a4a0b7d3b"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Radius.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Radius.csv",
    "bytes": 770,
    "sha256": "0be14f1a3f9412bfbbe844aeead993ebc91cac144f6c551976bf1e4dbe97ee7f"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Scaphoid.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Scaphoid.csv",
    "bytes": 1804,
    "sha256": "99ae2648bf602a3985ce5d44e805609c617663eb08bb4727d768892a7ba2a4d6"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Trapezium.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Trapezium.csv",
    "bytes": 1802,
    "sha256": "c670dd783802aee0472d6a408be92a25d8dc4d84e7a6be355d594a924696fbde"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Trapezoid.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Trapezoid.csv",
    "bytes": 1805,
    "sha256": "d3161d1158439d26b13ca33e6f248a2fd62aa1f384a20dee16bd5cda89c2d1a9"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Capitate.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Capitate.csv",
    "bytes": 1806,
    "sha256": "3c2e8c3a065ed60f1fdf74d648a05d9656a803e47cf26366bb2d7390b1bc1f25"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Lunate.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Lunate.csv",
    "bytes": 1808,
    "sha256": "900f9a24c5b2fbbcc4eedc8f87e61ec5e6476d3185713892991e32ad936dc2ff"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Radius.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Radius.csv",
    "bytes": 761,
    "sha256": "27dacb9df6b7fb471babe2d8579107ec2524113ff39c97eb0578a41a389d5a33"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Scaphoid.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Scaphoid.csv",
    "bytes": 1805,
    "sha256": "dbf5eb637bb3fee67baf1794f33e5359e2bb89353c09bb88e521077eab5821db"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Trapezium.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Trapezium.csv",
    "bytes": 1804,
    "sha256": "20516e5f00802e0f3bead0f836025937f1761ffc9248dcc6bc1b3ad26503916e"
   },
   {
-   "file": "original/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Trapezoid.csv",
+   "file": "extracted/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Trapezoid.csv",
    "bytes": 1801,
    "sha256": "8f778f82bfb39d1ff42e366dd163b3990c19f3b938c3f12f28e606af703d01a1"
   }
