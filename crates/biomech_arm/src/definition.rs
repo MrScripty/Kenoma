@@ -294,6 +294,13 @@ pub struct PassiveCurveDefinition {
     pub note: String,
     #[serde(default)]
     pub source: String,
+    /// The longest normalised fibre length (fibre length over optimal fibre
+    /// length) at which the curve's source measured passive force. Beyond it
+    /// the curve is an extrapolation, and a pose that takes a muscle there is
+    /// flagged ([`crate::passive_range`]), not refitted. `None` for a curve
+    /// that is not a measurement's (the muscle model's published one).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub measured_to: Option<f64>,
 }
 
 impl Default for PassiveCurveDefinition {
@@ -304,6 +311,7 @@ impl Default for PassiveCurveDefinition {
             strain_at_peak_force: published.strain_at_one,
             note: "The published curve of the muscle model.".into(),
             source: "degroote2016".into(),
+            measured_to: None,
         }
     }
 }
