@@ -1,4 +1,4 @@
-/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a37ae466978c481c6/tools/research/jr17/druj_contact.py:153: RuntimeWarning: invalid value encountered in arccos
+<worktree>/tools/research/jr17/druj_contact.py:153: RuntimeWarning: invalid value encountered in arccos
   tilt = np.degrees(np.arccos(abs(a @ d.axis)))
 reference rotation -78.20 deg, range -85.0 to 76.9; head centre (builder's sphere rule) 8.43 mm, rms 1.20; axis offset from it: dorsal +0.42, radial +0.69 mm
 notch: reach 0.59 mm, 776 samples, area 75.6 mm^2 (yi2026 63.1 +/- 8.6, malone2016 80.75; n-weighted 75.2), dorsal-volar extent 12.2 mm (yi2026 17.47 +/- 1.67), along the axis 8.3 mm
