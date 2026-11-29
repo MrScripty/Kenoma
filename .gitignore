@@ -44,3 +44,14 @@ __pycache__/
 
 # Model variants built from models/arm/variants.toml (cargo run -p arm_builder -- --variants)
 /models/arm/variants/
+
+# Scans are never committed (owner, 2026-11-28): MRI, CT and X-ray volumes, slices
+# and slice images stay in local/research-data/ (see tools/research/local_root.py).
+*.nii
+*.nii.gz
+*.dcm
+*.nrrd
+*.mha
+*.mhd
+*.npy
+/tools/research/refit/*.png

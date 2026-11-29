@@ -15,7 +15,7 @@ Updated 2026-11-19 with the "Access needed" tables of R19a–R19d and R20a (`rep
   - **medium**: it settles one value or one validation table;
   - **low**: it adds a spread, a citation or a cross-check.
 - **DOIs.** Each DOI was taken from `reference/sources/*.toml` or from the report that needs it. All of them were checked against Crossref (or the DOI handle server, for DataCite and JaLC DOIs) on 2026-11-17. Five DOIs printed in the reports point to a different paper or do not exist. The corrected DOIs came from that Crossref lookup and are marked *corrected*; two more resolve to an erratum or a meeting-abstract record. See section 6. Where no DOI is known, the table says so.
-- **Disk.** On 2026-11-17 the repo disk (`/media/jeremy/OrangeCream`) had **41 GB free**, not the 55 GB assumed earlier. The system disk had 6.2 GB free. Download only to the repo disk, under the git-ignored `local/`.
+- **Disk.** On 2026-11-17 the repository disk had **41 GB free**, not the 55 GB assumed earlier. The system disk had 6.2 GB free. Download only to the repo disk, under the git-ignored `local/`.
 
 Contents:
 1. [Papers to obtain through a library or the publisher](#1-papers-to-obtain-through-a-library-or-the-publisher)

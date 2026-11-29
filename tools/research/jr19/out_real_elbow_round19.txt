@@ -1,4 +1,4 @@
-   Compiling biomech_arm v0.1.0 (/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-afa62e4d5576c2432/crates/biomech_arm)
+   Compiling biomech_arm v0.1.0 (<worktree>/crates/biomech_arm)
     Finished `measure` profile [optimized + debuginfo] target(s) in 34.41s
      Running tests/real_elbow_round19.rs (target/measure/deps/real_elbow_round19-0896e9a4218ed29d)
 

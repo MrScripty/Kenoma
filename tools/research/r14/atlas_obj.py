@@ -2,7 +2,7 @@
 
 The meshes are in models/atlas/bodyparts3d/original/release4.0_isa_obj99/ (CC BY 4.0, see
 models/atlas/bodyparts3d/LICENSE-AND-ATTRIBUTION.md). Coordinates are the atlas's own, in mm:
-x to the body's left, y posterior, z superior (sources/coordinate_system.png).
+x to the body's left, y posterior, z superior (the release's coordinate_system.png, kept locally).
 
 Every file read is checked against the sha256 recorded in models/atlas/bodyparts3d/manifest.json,
 so a script either reads the same bytes the report used or stops.

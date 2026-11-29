@@ -1587,7 +1587,7 @@ On `worktree-agent-a5386f10a579f383d` (base `feature/accurate-arm-baseline` at t
   - `kenoma_desktop`: all pass (142);
   - clippy (`biomech`, `biomech_arm`, `biomech_labs`, all targets): clean;
   - `./book/build.sh` built; labcheck: 109 laboratories, 0 failed.
-  - The full workspace run was not repeated. The disk filled (0 bytes free on OrangeCream) during the checks, and the build output was deleted to free it.
+  - The full workspace run was not repeated. The disk filled (0 bytes free on the repository disk) during the checks, and the build output was deleted to free it.
 - **For the owner:**
   - the frame's bending in the strains;
   - the hold by the pronators once pronation is free;
@@ -3217,6 +3217,40 @@ Research only, low-resource mode (no cargo, builds, tests or simulations). Branc
 - **Gaps:** notes added to ranks 15, 16, 18 and 21.
 - **Data requests:** listed, not sent. Sections 1.R38a (5 rows), 2 (3), 4 (3) and 5 (2).
 - **Checks:** `sources.py check` and `mdbook build book` were run. The full book build (`book/build.sh`), labcheck and workspace tests were not run.
+## 2026-11-28 — Publish preparation (owner's decisions on publishing)
+
+Branch `worktree-agent-aac54fabc5cb76ea1`, from the feature branch at `70218ee0` and merged again with it at `4e8b8604`. Report: `reports/publish-prep.md`. This lane did not push, rewrite shared history or write anything on GitHub. It changed no model code.
+
+- **Pages workflow (`book.yml`, audit P1–P9):**
+  - Publishing needs only the `book` job, which runs the build and labcheck.
+  - The `checks` job runs the builder check, the volume check, the decimation check, clippy and the tests. It lists the failures against measurements and never blocks publishing.
+  - New `proofs` job.
+  - Wasm paths remapped through `CARGO_ENCODED_RUSTFLAGS`.
+  - Search index 12.5 → 9.1 MB.
+  - `labs/pkg/THIRD-PARTY-NOTICES.txt` (46 crates), written by `tools/book/wasm_notices.py`.
+  - mdBook pinned to 0.5.3.
+  - Timeouts set per job.
+- **Education deploys:** `education.yml` and `publish-preserved-book.yml` no longer deploy to Pages.
+- **README:** gives the Pages address, says the education book is kept unpublished, and restores the poser's instructions.
+- **Third-party data moved to `local/`:**
+  - the 128 Andreassen originals;
+  - an MRI slice image (`refit/d005_axis.png`);
+  - three saved BodyParts3D release pages.
+
+  Each was verified against its manifest or pin first. The scripts read the files through `tools/research/local_root.py`, which also works from worktrees, and stop with the fetch command if they are missing. `copy_digit_meshes.py` is removed. `.gitignore` now ignores scan formats.
+- **History:**
+  - `tools/publish/rewrite-paths.txt` lists 147 paths: the DBCLS PDF and pages, das3 and thoracoscapular `.osim`, the MRI slice and the Andreassen originals.
+  - `tools/publish/rewrite.sh` uses `filter-branch --index-filter` on the commits after the base only.
+  - Tested on a `/tmp` bare clone: 1,434 commits, 57 s rewrite, 64 s total (45 W), all checks passed, final tree identical, deterministic.
+  - Every removed blob has a local copy.
+  - Three of the blobs are already public on `main` under `education/`.
+- **Privacy:** the owner's home paths were replaced in 18 tracked files.
+- **Checks:**
+  - `decimate_bones.py --check` and `arm_builder --volume --check` pass.
+  - `./book/build.sh` passes (2,425 sources ok).
+  - Labcheck: 112 passed, 0 failed.
+  - Workspace tests, clippy, `arm_builder --check` and `proofs/check.sh` were not run (no model or proof change). The new CI jobs have not run on a runner.
+
 
 ## 2026-11-28 — Hand round H2h (resumed): the thumb CMC's levers about its own axes, its restraint, like-for-like thumb tests
 
