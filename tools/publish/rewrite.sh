@@ -4,7 +4,7 @@
 # the result. Built-in git only (filter-branch --index-filter with
 # `git rm --cached --ignore-unmatch`); git-filter-repo is not needed.
 #
-#   tools/publish/rewrite.sh --repo DIR --branch NAME --base COMMIT [--paths FILE]
+#   tools/publish/rewrite.sh --repo DIR --branch NAME --base COMMIT [--paths FILE] [--sign]
 #
 #   --repo    the repository to rewrite. Use a fresh clone made for the purpose
 #             (`git clone --no-local --bare <main checkout> DIR`), never the main
@@ -14,6 +14,8 @@
 #             reachable from it are never touched.
 #   --paths   the list of exact paths (default: the list beside this script,
 #             read before the repository is touched).
+#   --sign    re-sign every rewritten commit with the configured signing key
+#             (`git commit-tree -S`); filter-branch otherwise drops signatures.
 #
 # What it checks afterwards (and exits 1 if any fails):
 #   1. the base is still an ancestor and the branch has as many commits after it
@@ -30,13 +32,14 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-repo="" branch="" base="" paths="${here}/rewrite-paths.txt"
+repo="" branch="" base="" paths="${here}/rewrite-paths.txt" sign=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --repo) repo="$2"; shift 2 ;;
         --branch) branch="$2"; shift 2 ;;
         --base) base="$2"; shift 2 ;;
         --paths) paths="$2"; shift 2 ;;
+        --sign) sign=1; shift ;;
         *) echo "rewrite.sh: unknown argument $1" >&2; exit 2 ;;
     esac
 done
@@ -80,8 +83,11 @@ git log -m --raw --no-abbrev --no-renames --format= "$old" "^$base" \
 echo "rewrite.sh: $commits commits after the base; $(wc -l < "$work/blobs") blob versions stored at listed paths"
 
 start=$(date +%s)
+commit_filter=()
+[[ -n "$sign" ]] && commit_filter=(--commit-filter 'git commit-tree -S "$@"')
 FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch -f \
     --original refs/kenoma-rewrite-original \
+    "${commit_filter[@]}" \
     --index-filter "git rm -q -r --cached --ignore-unmatch --pathspec-from-file='$work/paths'" \
     -- "refs/heads/$branch" "^$base" >"$work/filter.log" 2>&1 \
     || { cat "$work/filter.log" >&2; fail "git filter-branch"; }
@@ -130,5 +136,10 @@ echo "rewrite.sh: checks 3-4: no listed path after the base; none of the $(wc -l
 git diff --no-renames --name-status "$old" "$new" > "$work/final"
 awk -F'\t' '$1 != "D"' "$work/final" | grep -q . && fail "the final tree gained or changed files"
 cut -f 2 "$work/final" | sort | comm -23 - "$work/paths" | grep -q . && fail "the final tree lost unlisted files"
+if [[ -n "$sign" ]]; then
+    unsigned=$(git log --format='%H %G?' "$new" "^$base" | awk '$2 != "G" { n++ } END { print n+0 }')
+    [[ "$unsigned" == 0 ]] || fail "$unsigned rewritten commit(s) lack a good signature"
+    echo "rewrite.sh: every rewritten commit carries a good signature"
+fi
 echo "rewrite.sh: checks 1-5 passed; the final tree differs from the original by $(wc -l < "$work/final") deletion(s) of listed paths"
 echo "rewrite.sh: original tip kept as refs/kenoma-rewrite-original/heads/$branch"
