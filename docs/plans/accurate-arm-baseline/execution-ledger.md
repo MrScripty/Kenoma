@@ -3509,3 +3509,20 @@ Branch `worktree-agent-a7a93f51e4c24d2b3`, from `feature/accurate-arm-baseline` 
 - **For the lead (H2i):** the MC1 base lies inside the trapezium 3.37 mm at the drawn posture on jr15 and 3.92 mm on jr20 (4.12 and 4.79 at 30° of adduction).
 - **Checks:** workspace 1,485 passed, 27 failed (3 this round's new measured tests; 24 the base's, listed in the report), 124 ignored; clippy clean; `arm_builder --check` passes (`--volume` unaffected); `pisiform_kinematics.py --check` matches; `sources.py check` ok; book and labcheck in the report.
 - **Records:** roadmap step 7 (carpus round 6 and next); `book-pass-numbers.md` "From carpus round 6".
+
+## 2026-11-29 — Passive round M2: like-for-like elbow strength, a `pinter2010` test and the passive curve's extrapolation flag
+
+Branch `worktree-agent-abaf85bfb885ed441`, from `feature/accurate-arm-baseline` at `7a2f491c`, merged with `aace7ce5` (carpus round 6) at the end. Report: `reports/passive-m2.md`. No helper. 45 W; measure profile only.
+
+- **Frey-Law like for like:** the model's relaxed moment at each angle is subtracted, as Frey-Law subtracted each angle's relaxed torque (`strength::relaxed_moment`, `strength_less_relaxed`; also in `strength_refit` and the flexor sweep). Flexion at 15°: 29.0 N·m, −2.03 SD → 27.9 N·m, **−2.11 SD (still FAILS)**. The relaxed moment there is +1.11 N·m, mostly brachioradialis. Refit factor 1.0198 → 1.0196.
+- **`pinter2010`:** Fig. 3 read from the PDF's vector drawing (`tools/research/m2/pinter2010_fig3.py`, 3 of 3 checks; Table 2's signs recovered, derived) into `c_pinter2010_fig3_table1_elbow_torque_angle.csv`, with a subject record.
+  - Printed: Frey-Law at Pinter's measured angles; set 15° → 35°, −1.09 SD; all ten within 1.1 SD.
+  - New tests in Pinter's posture against measured angles: **flexion FAILS** at −2.08 SD (TH45 104°), agreeing near extension (+0.64 at 32°); **extension FAILS** at +3.27 SD (20°), because the model's extension torque is nearly flat with angle.
+- **The flag:** `spec.toml [fibre_dynamics.passive] measured_to = 1.344` → `arm.json`; `biomech_arm::passive_range` flags muscle, pose and l. The strength helpers, the grasp tenodesis test and a new test over the committed curl recording print it. Flagged: brachioradialis near full extension (≤ 1.42), the triceps' long head at the end of flexion with the arm abducted (≤ 1.44), extensor indicis with the fingers closed and the wrist flexed 60° (1.39–1.42, 0.11 F0). The curve is unchanged.
+- **Found:** the tenodesis test's thrown error is at grasp 0° (fingers open), where the extensors' knuckle pulleys (`least_turn` +45°) wind a full extra turn: extensor indicis jumps by 46 mm (l 1.23 → 2.01). This is a wrap artefact for the hand/grasp lane, not the curve. Not fixed.
+- **Data requests:** `knutson2000` and passive force beyond l 1.34 were already listed; annotated. None sent.
+- **Checks:**
+  - workspace before the merge: 1,488 passed, 26 failed (the 2 new `pinter2010` tests; 24 the base's, as H2i lists), 125 ignored;
+  - after the merge, the focused suites rerun: carpus round 6's own 3 failures added, nothing else changed;
+  - clippy clean; `arm_builder --check` passes; `sources.py check` 2,467 ok; book built; labcheck 112 / 0.
+- **Records:** roadmap (passive round M2); `book-pass-numbers.md` "From passive round M2"; register `spec.toml:fibre_dynamics.passive.measured_to`.

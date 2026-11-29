@@ -558,6 +558,60 @@ fn strength_with(
     Ok((positive, -negative))
 }
 
+/// The moment about `coordinate` in pose `q` of every muscle relaxed
+/// (activation 0: passive fibre force only), with stretching tendons in
+/// balance as in [`strength`], positive in the coordinate's positive
+/// direction. A path shorter than its tendon carries nothing.
+///
+/// A dynamometer study that subtracts each angle's relaxed torque from the
+/// peak torque (`freylaw2012`: "Angle-specific passive torque was
+/// subtracted from the respective peak torques") reports the peak less this
+/// moment (and less gravity, which [`strength`] leaves out): the model's
+/// like-for-like value is the [`strength`] less it in the positive
+/// direction, and plus it in the negative (passive round M2).
+pub fn relaxed_moment(
+    arm: &Arm,
+    coordinate: &str,
+    q: &nalgebra::DVector<f64>,
+) -> Result<f64, StrengthError> {
+    let index = arm
+        .coordinate(coordinate)
+        .ok_or_else(|| StrengthError::Coordinate(coordinate.to_string()))?;
+    let kinematics = arm
+        .model
+        .skeleton()
+        .kinematics(q)
+        .map_err(|error| StrengthError::Model(error.to_string()))?;
+    let mut moment = 0.0;
+    for muscle in arm.model.muscles() {
+        let path = muscle
+            .path
+            .state_in(arm.model.skeleton(), q, &kinematics)
+            .map_err(|error| StrengthError::Model(format!("{}: {error}", muscle.name)))?;
+        let tension = match muscle.parameters.equilibrium(path.length, 0.0, 0.0) {
+            Ok(state) => state.tendon_force,
+            Err(biomech::muscle::unit::MuscleError::TooShort { .. }) => 0.0,
+            Err(error) => return Err(StrengthError::Model(format!("{}: {error}", muscle.name))),
+        };
+        moment += path.moment_arms[index] * tension;
+    }
+    Ok(moment)
+}
+
+/// As [`strength`], less the relaxed muscles' moment at the same pose
+/// ([`relaxed_moment`]), the way a study that subtracts each angle's relaxed
+/// torque reports its peaks: `(positive − relaxed, negative + relaxed)`.
+pub fn strength_less_relaxed(
+    arm: &Arm,
+    coordinate: &str,
+    q: &nalgebra::DVector<f64>,
+    protocol: Protocol,
+) -> Result<(f64, f64), StrengthError> {
+    let (positive, negative) = strength(arm, coordinate, q, protocol)?;
+    let relaxed = relaxed_moment(arm, coordinate, q)?;
+    Ok((positive - relaxed, negative + relaxed))
+}
+
 /// A muscle's tendon force at `activation`, in balance with its tendon.
 fn pull(muscle: &Muscle, length: f64, activation: f64) -> Result<f64, StrengthError> {
     muscle
