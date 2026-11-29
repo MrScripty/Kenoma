@@ -1,6 +1,6 @@
 # Own-mesh stage 1b: the MULTIS hand bones
 
-Report: `docs/plans/accurate-arm-baseline/reports/ownmesh-stage2b.md`. Inputs: the MULTIS in vitro whole-arm CT (CC BY 4.0, `multis-simtk`, `schimmoeller2020`) and stage 1's labels (`../ownmesh1/`), both in git-ignored `local/research-data/`; Andreassen 2026's three CT hands (`andreassen2026data`, committed in `models/ct/andreassen2026/`, sha256-checked) as the prior.
+Report: `docs/plans/accurate-arm-baseline/reports/ownmesh-stage2b.md`. Inputs: the MULTIS in vitro whole-arm CT (CC BY 4.0, `multis-simtk`, `schimmoeller2020`) and stage 1's labels (`../ownmesh1/`), both in git-ignored `local/research-data/`; Andreassen 2026's three CT hands (`andreassen2026data`, in git-ignored `local/research-data/andreassen2026/`, fetched by `../r19a/r19a_fetch.py` and sha256-checked against the committed `models/ct/andreassen2026/manifest.json`) as the prior.
 
 Rebuild (from the worktree root, about 5-10 min a donor at the 45 W limit, one donor at a time):
 

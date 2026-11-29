@@ -70,7 +70,7 @@ Written on 2026-11-28 by the own-mesh lane, on branch `worktree-agent-aa9406b8b8
 ### 2.2 The rule (constructed; scripts' docstrings)
 
 1. **Crop** (`crop.py`): the hand and the distal 45 mm of the forearm, from the CT and stage 1's labels.
-2. **Prior** (`register.py`): each of Andreassen's three participants is placed on the donor. Their 27 hand bones, radius and ulna come from static CT (0.2 mm photon-counting CT), committed and sha256-checked. The steps:
+2. **Prior** (`register.py`): each of Andreassen's three participants is placed on the donor. Their 27 hand bones, radius and ulna come from static CT (0.2 mm photon-counting CT), read from git-ignored `local/research-data/andreassen2026/` (the merged owner's rule took them out of git) and sha256-checked against the committed manifest. The steps:
    - **The radius.** Started from the donor's stage-1 ISB radius frame, at scales 1.0, 1.15 and 1.3 and turns of −40° to 40° about its axis; similarity ICP (`besl1992icp`, with `umeyama1991`'s closed form).
      - From scale 1 alone, the largest donor's radius stopped at a share of 0.54 (scale 0.98). From 1.3 it reached 0.83 (scale 1.24).
    - **The distal row with metacarpals 2–5 as one body.** The outer surfaces only (vertices more than 1.5 mm from any other bone), so joint faces that a fused donor joint does not show are left out. There are 105 starting postures: flexion ±45°, deviation ±30° and axial turn ±20°.
@@ -166,7 +166,7 @@ So the surface follows the CT's edge in the bone's outer millimetre, and the wat
 
 ## 4. A second source for joint round 20's windows, like for like (`out_tables.txt` section 4)
 
-Joint round 20's windows (its branch is unmerged; recomputed here from the merged `jr15/ct_relations.json` and `jr19/out_ct_bias.json` by its stated rule) are the three wrists' range moved by joint round 19's bias b, widened in quadrature by b's uncertainty.
+Joint round 20's windows (`tools/research/jr20/out_windows.json`, merged while this round ran; `tables.py` recomputes them from `jr15/ct_relations.json` and `jr19/out_ct_bias.json` by its rule and reproduces them, e.g. scaphoid–lunate 0.90–2.66, DRUJ 1.10–1.43 mm) are the three wrists' range moved by joint round 19's bias b, widened in quadrature by b's uncertainty.
 
 - **B. Adding Andreassen's b to the MULTIS readings is not like for like.** That b corrects Andreassen's CT rule: 0.2 mm photon-counting CT, semi-automatic threshold and three Laplacian smoothings (`trentadue2024`). The MULTIS rule reads the narrow joints about 0.6 mm wider (section 3, item 2).
   - Done anyway, it puts 0 of 6–9 inside the narrow joints' windows (scaphoid–trapezium, scaphoid–capitate, triquetrum–hamate, trapezium–trapezoid).
@@ -195,7 +195,7 @@ Joint round 20's windows (its branch is unmerged; recomputed here from the merge
 - **Hand shape models** (correspondence and PCA for the 27 hand bones): not built. Stage 2's crate could fit them once meshes of every donor are accepted. With the failures above, the carpals have 7–9 donors each.
 - **The hamate's hook and the pisiform** need a better rule: a seed for the hook from the prior, or a local level.
 - **Donor 010's flexed digits** need a wider chain search.
-- **The joint spaces against the model:** not compared. Joint round 20's test (unmerged) owns that.
+- **The joint spaces against the model:** not compared. Joint round 20's test owns that.
 
 ## 6. Checks run
 

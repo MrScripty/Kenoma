@@ -1,8 +1,9 @@
 """Own-mesh stage 1b: shared pieces for the hand bones of the MULTIS donors.
 
 - the bone names and the label numbers used in every donor's hand labels;
-- Andreassen 2026's three CT hands (`andreassen2026data`, CC BY 4.0, committed in `models/ct/andreassen2026/`, each
-  file checked against its sha256 in that directory's `manifest.json`), the prior that places one seed per bone;
+- Andreassen 2026's three CT hands (`andreassen2026data`, CC BY 4.0), the prior that places one seed per bone. The
+  files are in git-ignored `local/research-data/andreassen2026/extracted/` (fetched by `../r19a/r19a_fetch.py`; owner's
+  rule of 2026-11-28), each checked against its sha256 in the committed `models/ct/andreassen2026/manifest.json`;
 - rigid and similarity alignment (Umeyama's closed form, `umeyama1991`) and iterative closest points;
 - a closed triangle mesh's volume, centroid and voxelisation;
 - the crop grid's voxel <-> world (RAS mm) maps.
@@ -11,6 +12,7 @@ numpy and scipy only.
 import hashlib
 import json
 import os
+import sys
 
 import numpy as np
 from scipy import ndimage as ndi
@@ -19,6 +21,10 @@ from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 ANDREASSEN = os.path.join(ROOT, "models", "ct", "andreassen2026")
+sys.path.insert(0, os.path.join(HERE, ".."))
+from local_root import research_data  # noqa: E402
+
+ANDREASSEN_LOCAL = research_data("andreassen2026")
 
 CARPALS = ["Scaphoid", "Lunate", "Triquetrum", "Pisiform", "Trapezium", "Trapezoid", "Capitate", "Hamate"]
 METACARPALS = ["Mc1", "Mc2", "Mc3", "Mc4", "Mc5"]
@@ -52,9 +58,13 @@ def load_andreassen(participant, bones):
     out = {}
     for b in bones:
         fb = FILE_NAME.get((participant, b), b)
-        rel = (f"original/Data/Participant_{participant}_R/Geometries/Smoothed/"
+        rel = (f"extracted/Data/Participant_{participant}_R/Geometries/Smoothed/"
                f"Participant_{participant}_R_{fb}_Ac_Smooth.stl")
-        with open(os.path.join(ANDREASSEN, rel), "rb") as fh:
+        path = os.path.join(ANDREASSEN_LOCAL, rel)
+        if not os.path.exists(path):
+            raise SystemExit(f"{path}: not found. Fetch the Andreassen 2026 data once with: python3 -I "
+                             "tools/research/r19a/r19a_fetch.py local/research-data/andreassen2026")
+        with open(path, "rb") as fh:
             raw = fh.read()
         if hashlib.sha256(raw).hexdigest() != sha.get(rel):
             raise SystemExit(f"{rel}: sha256 does not match models/ct/andreassen2026/manifest.json")
