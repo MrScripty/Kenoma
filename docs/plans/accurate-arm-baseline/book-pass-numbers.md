@@ -2567,3 +2567,26 @@ No model value changed (the staged seat was adopted and reverted). For the book 
 - **"Why ulnar deviation is weak":** Delp's deviation trials were palm down and at three wrist angles only. In that posture the model gives 5.5 N·m at the neutral wrist against 9.1 (the earlier thumb-up sweep gave 7.2 at 20°).
 - **`joints/fitting-to-ct.md`** (replaces joint round 20's second bullet): the re-seated carpus stays an option because, with it, FCU stays an ulnar deviator past 30° of ulnar deviation and the wrist loses its radial moment at full ulnar deviation (−1.25 N·m against the ten men's 1.4–12.4), not because of the flexion moment at 40° (that fails on both seats once compared like for like).
 - **Glossary** (check `glossary/` first): **ensemble average**, the mean of several subjects' curves taken angle by angle, as against the mean of each subject's own peak.
+
+## From carpus round 6 (FCU's lever through the pisiform; `reports/carpus-round6.md`)
+
+No model value changed (the measured pisiform is staged). For the book pass:
+
+- **`arm/carpus.md`, "The shape of the curve"** (line 146): the model's collapse "to −5 mm at 28°" is not anatomy. FCU's last span, from the pisiform to the hook of the hamate and the fifth metacarpal, shrinks from 10 mm to 1 mm by 28° of ulnar deviation and flips, because the pisiform rides on the proximal row. In 60 living wrists (the Brown carpal database) the pisiform's pole stays within 2 mm of its neutral 13.8 mm from the hook. With the pisiform turned as measured, FCU's lever stays 12–16 mm to 30° and does not cross zero; Loren's crossing at 21.4° is not reproduced by the path alone.
+- **`arm/carpus.md`, the pisiform:** it is measured now. In the Brown database it turns 0.73° per degree of wrist flexion and 0.29° per degree of ulnar deviation, and hardly extends in ulnar deviation (−0.04°/°), where the row extends 0.63–0.70°/°; Moojen et al. 2001 (11 living wrists) agree. The model still carries it with the row (the measured coupling is an option, `pisiform-measured`).
+- **The pisiform note in `arm.json`** printed its ligament span as "0.0 mm"; it reads 9.2 mm now. Any chapter that quoted the note should be checked.
+- **Glossary** (check `glossary/` first): **pisohamate ligament** and **pisometacarpal ligament**, FCU's continuation beyond the pisiform to the hook of the hamate and the base of the fifth metacarpal; **attitude vector**, a rotation written as its axis times its angle, whose components the carpal kinematics studies report.
+
+## From passive round M2 (like-for-like elbow strength, `pinter2010`, the extrapolation flag; `reports/passive-m2.md`)
+
+No model value changed except the recorded measured range (`measured_to = 1.344`). For the book pass:
+
+- **`muscle/whole-arm-1d.md`** (line 259) and **`accuracy/disagreements.md`** (line 93): Frey-Law at 15° is now compared like for like, less the model's relaxed moment, as Frey-Law subtracted each angle's relaxed torque. The model gives **27.9 N·m (29.0 as built), −2.11 SD** (−2.03 before). Other angles move by ≤ 0.09 SD (40° flexion −1.21; extension at 15° −0.04).
+- **The same chapters, and `joints/passive-elbow.md` lines 180 and 213, and `arm/limits.md` line 50:** add the mapped-angle check, printed only. Frey-Law's set 15° is about a measured 35° in `pinter2010`'s Table 1, where the model is **−1.09 SD**; every Frey-Law point lies within 1.1 SD at the mapped angles (a judged transfer between postures).
+- **New measured comparisons** (`atlas_arm.rs`), against `pinter2010`'s normalised torque at measured angles:
+  - flexion fails at −2.08 SD (104°, horizontal adduction 44°) and agrees near extension (+0.64 at 32°);
+  - extension fails at +3.27 SD (20°): the model's extension torque is nearly flat with angle (32.3 → 26.7 N·m from 20° to 116°), while living elbows rise to a peak at 50–60°.
+- **`arm/grasp.md`** (line 65), **`joints/passive-elbow.md`** (line 181), **`accuracy/disagreements.md`** (line 129): the tenodesis test's thrown error is not the extrapolated curve. It comes at the fingers' open end (grasp 0°), where the extensors' knuckle pulley winds a full extra turn (extensor indicis l 1.23 → 2.01, +46 mm). With the fingers closed and the wrist flexed 60°, extensor indicis is at l 1.39–1.42, beyond the measured range and flagged, but in balance at 0.11 F0.
+- **`joints/passive-elbow.md`** (line 130), **`muscle/force-length.md`** (line 86): the measured range is now recorded with the curve (l 1.344, 3.63 µm / 2.7 µm), and each pose beyond it prints a flag naming the muscle, the pose and its l. The committed 2 kg curl has brachioradialis beyond it in 12 of 35 frames, longest 1.407 at 19°.
+- **The elbow-strength laboratory** (`biomech_labs`, `elbow_strength.rs`) still plots the model against Frey-Law unsubtracted. It should take `strength_less_relaxed`; its quotes would move by up to 1.1 N·m.
+- **Glossary** (check `glossary/` first): **set angle and measured angle**, the angle a dynamometer is set to, and the joint's angle measured during the contraction.

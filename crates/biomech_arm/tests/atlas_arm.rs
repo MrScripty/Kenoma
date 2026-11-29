@@ -5,14 +5,16 @@
 
 mod common;
 
+use std::error::Error;
+
 use biomech::model::Tendon;
-use biomech_arm::strength::Protocol;
+use biomech_arm::strength::{relaxed_moment, strength_less_relaxed, Protocol};
 use biomech_arm::Arm;
 use common::{
-    measurements, number, path_length, peak_elbow_moment_arm, pose, row, scaled_atlas, strength_as,
-    TestResult,
+    flag_passive_range, measurements, number, path_length, peak_elbow_moment_arm, pose, row,
+    scaled_atlas, strength_as, TestResult,
 };
-use nalgebra::Vector3;
+use nalgebra::{DVector, Vector3};
 
 /// A model peak moment arm (m), its angle (°), and the measured range of
 /// peak size (m, low and high) and of peak angle (°, first and last).
@@ -339,6 +341,19 @@ fn elbow_strength_compared_with_frey_law_2012() -> TestResult {
     // co-contracting at 0.10 in flexion and the flexors at 0.05 in
     // extension (bazzucchi2006), the wrist and finger muscles that cross
     // the elbow at 0.3 (judgement).
+    //
+    // Like for like (passive round M2, the lead's decision after R43a):
+    // Frey-Law subtracted each angle's relaxed torque from the peaks
+    // ("Angle-specific passive torque was subtracted from the respective
+    // peak torques (isometric and isokinetic) to account for gravitational
+    // effects"; Methods, re-read in R43a section 4.1). So neither gravity
+    // nor the relaxed tissues' moment is in the measured means. The model's
+    // strength leaves gravity out; its relaxed muscles' moment at each
+    // angle (`relaxed_moment`: every muscle at activation 0, tendons in
+    // balance) is subtracted here as Frey-Law subtracted theirs
+    // (`strength_less_relaxed`). That removes from the model what the
+    // measurement removed; it is not a loosening, and the 2-SD rule is
+    // unchanged. The unsubtracted value and its z are printed beside it.
     let subjects = measurements("c_freylaw2012_table1_subjects.csv")?;
     let men = row(&subjects, "group", "men")?;
     let (stature, body_mass) = (
@@ -349,7 +364,10 @@ fn elbow_strength_compared_with_frey_law_2012() -> TestResult {
     let table = measurements("c_freylaw2012_table4_5_elbow_torque_angle_velocity.csv")?;
     let mut worst: f64 = 0.0;
     println!("model scaled to {stature} m and {body_mass} kg");
-    println!("direction angle: model N·m | measured mean (SD) N·m | difference in SDs");
+    println!(
+        "direction angle: model less relaxed N·m (as built; relaxed moment, flexion +) | \
+         measured mean (SD) N·m | difference in SDs (as built)"
+    );
     for direction in ["flexion", "extension"] {
         for found in table.iter().filter(|row| {
             row.get("direction").map(String::as_str) == Some(direction)
@@ -361,29 +379,319 @@ fn elbow_strength_compared_with_frey_law_2012() -> TestResult {
                 number(found, "peak_torque_mean_Nm")?,
                 number(found, "peak_torque_sd_Nm")?,
             );
-            let q = pose(
-                &arm,
-                &[
-                    ("shoulder_flexion", 25.0),
-                    ("elbow_flexion", angle),
-                    ("forearm_pronation", -75.0),
-                ],
-            )?;
+            let q = frey_law_posture(&arm, angle)?;
             let (flexion, extension) = strength_as(&arm, "elbow_flexion", &q, Protocol::Elbow)?;
+            let (less_flexion, less_extension) =
+                strength_less_relaxed(&arm, "elbow_flexion", &q, Protocol::Elbow)?;
+            let relaxed = relaxed_moment(&arm, "elbow_flexion", &q)?;
+            let (built, model) = if direction == "flexion" {
+                (flexion, less_flexion)
+            } else {
+                (extension, less_extension)
+            };
+            let deviations = (model - mean) / sd;
+            println!(
+                "{direction} {angle:.0}°: {model:.1} ({built:.1}; {relaxed:+.2}) | {mean} ({sd}) | \
+                 {deviations:+.2} ({:+.2})",
+                (built - mean) / sd
+            );
+            worst = worst.max(deviations.abs());
+        }
+    }
+    frey_law_at_pinters_measured_angles(&arm, &table)?;
+    assert!(
+        worst < 2.0,
+        "furthest from the measured mean: {worst:.2} standard deviations"
+    );
+    Ok(())
+}
+
+/// Frey-Law et al. 2012's posture with the elbow at `angle` degrees: the
+/// shoulder flexed about 25° and the forearm supinated.
+fn frey_law_posture(arm: &Arm, angle: f64) -> Result<DVector<f64>, Box<dyn Error>> {
+    pose(
+        arm,
+        &[
+            ("shoulder_flexion", 25.0),
+            ("elbow_flexion", angle),
+            ("forearm_pronation", -75.0),
+        ],
+    )
+}
+
+/// Pinter et al. 2010's measured elbow angle during a maximal contraction
+/// at a dynamometer's set angle `set` (degrees), in `direction`: Table 1
+/// (TH20, horizontal adduction 18–20°), interpolated linearly between its
+/// set angles.
+fn pinter_measured_angle(
+    pinter: &[std::collections::HashMap<String, String>],
+    direction: &str,
+    set: f64,
+) -> Result<f64, Box<dyn Error>> {
+    let mut points = Vec::new();
+    for found in pinter.iter().filter(|row| {
+        row.get("direction").map(String::as_str) == Some(direction)
+            && row.get("condition").map(String::as_str) == Some("TH20")
+    }) {
+        points.push((
+            number(found, "set_elbow_angle_deg")?,
+            number(found, "measured_elbow_angle_deg")?,
+        ));
+    }
+    points.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for pair in points.windows(2) {
+        let ((s0, m0), (s1, m1)) = (pair[0], pair[1]);
+        if (s0..=s1).contains(&set) {
+            return Ok(m0 + (set - s0) / (s1 - s0) * (m1 - m0));
+        }
+    }
+    Err(format!("set angle {set}° outside pinter2010's Table 1").into())
+}
+
+/// Printed, not asserted (passive round M2, R43a section 4.3 item 2): the
+/// model at the elbow angles that Frey-Law's set angles probably were
+/// during the contractions. Frey-Law's angles are the dynamometer's set
+/// angles, measured by nobody during the contractions; the only elbow study
+/// that measured both (`pinter2010`, 11 adults, Biodex, real angles from
+/// photographs) found the joint some 20° more flexed than set near
+/// extension in flexion, and more extended than set in extension. Pinter's
+/// posture was not Frey-Law's (humerus elevated 90° in the transverse plane,
+/// forearm neutral), so the transfer of the angle shift is a judgement. The
+/// original comparison at the set angles stays the test.
+fn frey_law_at_pinters_measured_angles(
+    arm: &Arm,
+    table: &[std::collections::HashMap<String, String>],
+) -> TestResult {
+    let pinter = measurements("c_pinter2010_fig3_table1_elbow_torque_angle.csv")?;
+    println!(
+        "printed only: Frey-Law at pinter2010's measured angles (a judged transfer of the \
+         set-to-real shift from Pinter's posture)"
+    );
+    println!(
+        "direction set angle -> measured angle: model less relaxed N·m | measured mean (SD) | z"
+    );
+    for direction in ["flexion", "extension"] {
+        for found in table.iter().filter(|row| {
+            row.get("direction").map(String::as_str) == Some(direction)
+                && row.get("contraction").map(String::as_str) == Some("isometric")
+                && row.get("sex").map(String::as_str) == Some("male")
+        }) {
+            let set = number(found, "elbow_angle_rad")?.to_degrees();
+            let real = pinter_measured_angle(&pinter, direction, set)?;
+            let (mean, sd) = (
+                number(found, "peak_torque_mean_Nm")?,
+                number(found, "peak_torque_sd_Nm")?,
+            );
+            let q = frey_law_posture(arm, real)?;
+            let (flexion, extension) =
+                strength_less_relaxed(arm, "elbow_flexion", &q, Protocol::Elbow)?;
             let model = if direction == "flexion" {
                 flexion
             } else {
                 extension
             };
-            let deviations = (model - mean) / sd;
-            println!("{direction} {angle:.0}°: {model:.1} | {mean} ({sd}) | {deviations:+.2}");
-            worst = worst.max(deviations.abs());
+            println!(
+                "{direction} {set:.0}° -> {real:.1}°: {model:.1} | {mean} ({sd}) | {:+.2}",
+                (model - mean) / sd
+            );
+            flag_passive_range(
+                arm,
+                &q,
+                &format!("Frey-Law at the measured angle for set {set:.0}°, {direction}"),
+            )?;
         }
     }
-    assert!(
-        worst < 2.0,
-        "furthest from the measured mean: {worst:.2} standard deviations"
+    Ok(())
+}
+
+/// The posture of Pinter et al. 2010: the humerus at shoulder height,
+/// `adduction` degrees forward of the frontal plane (horizontal adduction
+/// between thorax and humerus, as realised during the contractions), turned
+/// about its own axis so that the elbow flexes in the horizontal plane with
+/// the forearm forward, the forearm in neutral rotation, the elbow at
+/// `elbow` degrees.
+///
+/// The model's shoulder turns first about the trunk's lateral axis
+/// (flexion) and then about the humerus's forward axis (abduction): a
+/// humerus pointing `h` forward of straight out to the side is flexion 90°
+/// with abduction 90° − h, the one decomposition with the humerus level.
+/// The upper arm's direction found is checked against the target; the
+/// humeral rotation is found by bisection, and returned with the pose.
+///
+/// After 90° of flexion the rotation coordinate's zero leaves the forearm
+/// pointing up (anatomically about 90° of external rotation), so the level,
+/// forward forearm of this ordinary posture needs a coordinate value of
+/// about +100°, past the coordinate's listed range (−92° to +58°), which
+/// is set for the arm hanging (`moromizato2016`). The range is a limit of
+/// the coordinate, not of the posture; the muscles' paths depend only on
+/// where the bones are, so the scan runs over the whole turn.
+fn pinter_posture(
+    arm: &Arm,
+    adduction: f64,
+    elbow: f64,
+) -> Result<(DVector<f64>, f64), Box<dyn Error>> {
+    let place = |rotation: f64, elbow: f64| {
+        pose(
+            arm,
+            &[
+                ("shoulder_flexion", 90.0),
+                ("shoulder_abduction", 90.0 - adduction),
+                ("shoulder_rotation", rotation),
+                ("elbow_flexion", elbow),
+                ("forearm_pronation", 0.0),
+            ],
+        )
+    };
+    let direction =
+        |q: &DVector<f64>, from: &str, to: &str| -> Result<Vector3<f64>, Box<dyn Error>> {
+            Ok((landmark(arm, to, q)? - landmark(arm, from, q)?).normalize())
+        };
+    // The forearm's height above the elbow at a right angle, per unit length.
+    let rise = |rotation: f64| -> Result<f64, Box<dyn Error>> {
+        Ok(direction(&place(rotation, 90.0)?, "elbow_centre", "wrist_centre")?.y)
+    };
+    let (low, high) = (-180.0, 180.0);
+    // Scan for the turn at which the forearm lies level while pointing
+    // forward, then bisect.
+    let mut bracket = None;
+    let mut previous = (low, rise(low)?);
+    let mut at = low + 1.0;
+    while at <= high {
+        let now = (at, rise(at)?);
+        let forward = direction(&place(at, 90.0)?, "elbow_centre", "wrist_centre")?.x > 0.0;
+        if forward && previous.1.signum() != now.1.signum() {
+            bracket = Some((previous, now));
+            break;
+        }
+        previous = now;
+        at += 1.0;
+    }
+    let ((mut a, mut fa), (mut b, _)) = bracket.ok_or("no humeral rotation levels the forearm")?;
+    for _ in 0..40 {
+        let middle = 0.5 * (a + b);
+        let fm = rise(middle)?;
+        if fm.signum() == fa.signum() {
+            (a, fa) = (middle, fm);
+        } else {
+            b = middle;
+        }
+    }
+    let rotation = 0.5 * (a + b);
+    let q = place(rotation, elbow)?;
+    let upper = direction(&q, "shoulder_centre", "elbow_centre")?;
+    let wanted = Vector3::new(
+        adduction.to_radians().sin(),
+        0.0,
+        adduction.to_radians().cos(),
     );
+    let off = upper.dot(&wanted).clamp(-1.0, 1.0).acos().to_degrees();
+    if off > 3.0 {
+        return Err(format!("the upper arm is {off:.1}° from Pinter's direction").into());
+    }
+    Ok((q, rotation))
+}
+
+/// The model against Pinter et al. 2010's normalised torque–angle curve in
+/// one direction (`flexion` or `extension`): prints every point and returns
+/// the largest |z| with where it is.
+///
+/// Pinter et al. 2010 (`pinter2010`; Table 1 and Fig. 3, the figure read
+/// from its vector drawing by `tools/research/m2/pinter2010_fig3.py`): 11
+/// adults (6 M, 5 F, 22–44 y), right arm, Biodex in the transverse plane,
+/// the humerus at shoulder height, the forearm in neutral rotation; maximal
+/// isometric flexion and extension at ten set elbow angles and two
+/// horizontal adductions (TH20, TH45). The elbow angle was measured from
+/// photographs during every contraction, and each subject's torques were
+/// normalised by their own average over the 20 contractions in that
+/// direction. Gravity acts across the plane of motion, and no relaxed torque
+/// was subtracted.
+///
+/// Like for like with that (passive round M2; R43a section 4.3): the model
+/// in Pinter's posture at the measured elbow angles and the realised
+/// adductions, driven as the elbow strength tests drive it
+/// (`Protocol::Elbow`, R19c: prime movers at 0.96, the antagonists
+/// co-contracting at 0.10 in flexion and 0.05 in extension; Pinter's own
+/// surface EMG put the antagonists at 0.26 (SEM 0.05) and 0.14 (0.04) of
+/// their normalised activity, which R19c reads as an upper bound for
+/// crosstalk). Its net moment, the relaxed muscles' passive pull included,
+/// as the dynamometer read it, is normalised by its own average over the
+/// same 20 contractions. The shape is the comparison, so the model is not
+/// scaled (a size factor cancels). The SD is the figure's SEM times √11.
+fn against_pinter_2010(direction: &str) -> Result<(f64, String), Box<dyn Error>> {
+    let arm = Arm::assemble(common::variant::arm_definition()?, Tendon::Rigid)?;
+    let table = measurements("c_pinter2010_fig3_table1_elbow_torque_angle.csv")?;
+    let mut points: Vec<(String, f64, f64, f64, f64, f64)> = Vec::new();
+    for found in table
+        .iter()
+        .filter(|row| row.get("direction").map(String::as_str) == Some(direction))
+    {
+        let condition = found.get("condition").cloned().unwrap_or_default();
+        let adduction = number(found, "horizontal_adduction_deg")?;
+        let angle = number(found, "measured_elbow_angle_deg")?;
+        let (q, rotation) = pinter_posture(&arm, adduction, angle)?;
+        if points.iter().all(|p| p.0 != condition) {
+            println!(
+                "{direction} {condition}: shoulder flexed 90°, abducted {:.0}°, turned \
+                 {rotation:.1}° (the forearm level and forward)",
+                90.0 - adduction
+            );
+        }
+        let (flexion, extension) = strength_as(&arm, "elbow_flexion", &q, Protocol::Elbow)?;
+        let model = if direction == "flexion" {
+            flexion
+        } else {
+            extension
+        };
+        points.push((
+            condition,
+            adduction,
+            angle,
+            model,
+            number(found, "normalised_torque_mean")?,
+            number(found, "normalised_torque_sem")? * 11f64.sqrt(),
+        ));
+    }
+    assert_eq!(
+        points.len(),
+        20,
+        "{direction}: ten angles in each of TH20 and TH45"
+    );
+    let average = points.iter().map(|p| p.3).sum::<f64>() / points.len() as f64;
+    println!(
+        "{direction}: the model's average over the 20 contractions {average:.1} N·m (Pinter's \
+         average contraction 50 N·m in flexion and 41 in extension, men and women together)"
+    );
+    println!("condition adduction elbow: model N·m, normalised | measured mean (SD) | z");
+    let mut worst: (f64, String) = (0.0, String::new());
+    for (condition, adduction, angle, model, mean, sd) in &points {
+        let normalised = model / average;
+        let z = (normalised - mean) / sd;
+        println!(
+            "{condition} {adduction:.0}° {angle:.0}°: {model:.1}, {normalised:.3} | \
+             {mean:.3} ({sd:.3}) | {z:+.2}"
+        );
+        if z.abs() > worst.0 {
+            worst = (z.abs(), format!("{condition} at {angle:.0}°: {z:+.2}"));
+        }
+    }
+    println!("furthest: {}", worst.1);
+    Ok(worst)
+}
+
+#[test]
+fn elbow_flexion_torque_angle_shape_compared_with_pinter_2010() -> TestResult {
+    // Pinter's flexion curve against real joint angles (`against_pinter_2010`).
+    // Each point must lie within 2 SD, the rule of the Frey-Law comparison.
+    let (worst, at) = against_pinter_2010("flexion")?;
+    assert!(worst < 2.0, "furthest from the measured mean: {at}");
+    Ok(())
+}
+
+#[test]
+fn elbow_extension_torque_angle_shape_compared_with_pinter_2010() -> TestResult {
+    // Pinter's extension curve against real joint angles, as for flexion.
+    let (worst, at) = against_pinter_2010("extension")?;
+    assert!(worst < 2.0, "furthest from the measured mean: {at}");
     Ok(())
 }
 

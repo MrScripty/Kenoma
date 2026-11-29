@@ -233,6 +233,7 @@ pub fn strength_at(
     let index = arm
         .coordinate(coordinate)
         .ok_or_else(|| format!("no coordinate {coordinate}"))?;
+    flag_passive_range(arm, q, &format!("strength about {coordinate}"))?;
     let kinematics = arm.model.skeleton().kinematics(q)?;
     let (mut positive, mut negative) = (0.0, 0.0);
     for muscle in arm.model.muscles() {
@@ -265,9 +266,39 @@ pub fn strength_as(
     q: &DVector<f64>,
     protocol: biomech_arm::strength::Protocol,
 ) -> Result<(f64, f64), Box<dyn Error>> {
+    flag_passive_range(arm, q, &format!("strength about {coordinate}"))?;
     Ok(biomech_arm::strength::strength(
         arm, coordinate, q, protocol,
     )?)
+}
+
+/// The pose `q` in words: every coordinate away from zero, in degrees.
+pub fn pose_words(arm: &Arm, q: &DVector<f64>) -> String {
+    let words: Vec<String> = arm
+        .coordinates
+        .iter()
+        .zip(q.iter())
+        .filter(|(_, value)| value.abs() > 1e-9)
+        .map(|(coordinate, value)| format!("{} {:.1}°", coordinate.name, value.to_degrees()))
+        .collect();
+    if words.is_empty() {
+        "every coordinate at zero".into()
+    } else {
+        words.join(", ")
+    }
+}
+
+/// Passive round M2: prints a flag for each muscle whose relaxed fibres are
+/// longer in pose `q` than the passive curve was measured at
+/// (`biomech_arm::passive_range`; tendons in balance, as the strength
+/// helpers reckon them). `about` says what the test was doing there.
+pub fn flag_passive_range(arm: &Arm, q: &DVector<f64>, about: &str) -> Result<(), Box<dyn Error>> {
+    let pose = format!("{} ({about})", pose_words(arm, q));
+    for line in biomech_arm::passive_range::flags(arm, q, biomech::model::Tendon::Stretchy, &pose)?
+    {
+        println!("{line}");
+    }
+    Ok(())
 }
 
 /// A muscle's fibre length divided by its optimal fibre length in pose `q`

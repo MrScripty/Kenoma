@@ -132,11 +132,21 @@ fn fibre_dynamics(spec: &spec::FibreDynamics) -> Result<FibreDynamicsDefinition,
         passive: PassiveCurveDefinition {
             shape: spec.passive.shape,
             strain_at_peak_force: spec.passive.strain_at_peak_force,
-            note: format!(
-                "{} ({}). {}",
-                spec.passive.kind, spec.passive.source, spec.passive.note
-            ),
+            note: match spec.passive.measured_to {
+                Some(to) => format!(
+                    "{} ({}). {} Measured to l = {to}: {}",
+                    spec.passive.kind,
+                    spec.passive.source,
+                    spec.passive.note,
+                    spec.passive.measured_to_note
+                ),
+                None => format!(
+                    "{} ({}). {}",
+                    spec.passive.kind, spec.passive.source, spec.passive.note
+                ),
+            },
             source: spec.passive.source.clone(),
+            measured_to: spec.passive.measured_to,
         },
     })
 }
@@ -437,10 +447,17 @@ fn arm_report(
         definition.fibres.note
     ));
     report.push_str(&format!(
-        "- Passive force–length curve (source `{}`): shape {}, strain {} at peak force. {}\n",
+        "- Passive force–length curve (source `{}`): shape {}, strain {} at peak force{}. {}\n",
         definition.fibres.passive.source,
         definition.fibres.passive.shape,
         definition.fibres.passive.strain_at_peak_force,
+        definition
+            .fibres
+            .passive
+            .measured_to
+            .map_or(String::new(), |to| format!(
+                ", measured to a normalised fibre length of {to}"
+            )),
         definition.fibres.passive.note
     ));
     report.push_str("\n## Muscles\n\n");
