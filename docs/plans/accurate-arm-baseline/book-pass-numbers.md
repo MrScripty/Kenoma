@@ -2652,3 +2652,48 @@ Written into the book on 2026-11-29. Every number below is quoted in a chapter a
 **`joints/fitting-to-ct.md`**: 3 of 17, 14 of 17 (CR5 2.6). No number the chapter's own test (`joints_ct_fit.rs`) reads was changed; text was only added.
 
 **Glossary**: artefact, confidence interval (2.262 for ten, from CR5), ensemble average, pass from a fault (`accuracy.md`); least turn, relaxed moment, set angle and measured angle (20° near the straight elbow: 15° → 35°, M2 2.2) (`muscle.md`); hook of the hamate, pisiform updated (`arm.md`).
+
+## From lane LS1 (elbow flexor load sharing tested like for like; `reports/sharing-ls1.md`)
+
+No model value changed. Every item is for **`muscle/load-sharing.md`**.
+
+- **"The model's split is outside the windows"** (the paragraph after Naito's table). The comparison is now like for like (`tests/flexor_sharing.rs`).
+  - **Posture:** Naito's, with the forearm's rotation held by its own muscles, as the subjects' was.
+  - **Palm up, 7.2 N·m:** the line controller gives
+    - **brachialis / long head 1.34** (window 0.30–1.20, fails);
+    - **brachioradialis / long head 0.48** (window 0.04–0.58, passes);
+    - short head / long head 0.18 (window 0.17–0.95, passes).
+  - **Palm up, 4.8 N·m:** every ratio passes (1.29, 0.20, 0.42).
+  - **Palm down:** both biceps heads and brachioradialis stay at the activation floor (0.01), and brachialis carries the hold (0.306). Measured, brachioradialis is at 22 %Max (LS1's reading of Fig. 4), so the sign test fails.
+  - **The curl's figures:**
+    - the committed recording gives 1.61 and 1.13 (the chapter says 1.62);
+    - the line controller at the same posture gives 1.56 and 1.12;
+    - the 2.15 and 1.47 are tissue round 20's.
+- **Each muscle's activation (T2)** fails in 7 of 16 places. Palm up, every activation is 0.5–1.7 SD below Naito's means.
+  - The model holds 7.2 N·m at 15.6 % of its own maximal flexion there (46.1 N·m).
+  - The subjects' EMG was 35–48 %Max for the long head and brachialis.
+  - So EMG %Max and activation are not one for one at low force (**judged**).
+- **The elastography profile (T3).** Grinspan's posture; model scaled to 1.799 m and 84.7 kg; MVC 61.1 N·m.
+  - Every muscle reads 0.33 at 10 % MVC and 0.50 at 15 %, as the chapter predicted.
+  - Biceps fails at +3.6 SD. Brachialis fails at −1.5 and −1.6 SD.
+- **"No simple power of activation can fix it":** add the measured mechanism's result, brachioradialis / long head:
+
+  | Posture | Forearm held (the curl's rule) | Forearm balanced |
+  |---|---|---|
+  | Naito's | 1.02 | 0.48 |
+  | The curl's end posture | 1.12 | 0.62 |
+
+  - With the forearm balanced, no cost tried passes every window: Σa², Σa³, Σa⁴, Σ stress², Σ stress³, Σ force².
+    - The higher powers fix brachialis and break brachioradialis.
+    - The stress costs make the short head absurdly active. With the shoulder flexed it sits at l 0.556, with active fraction 0.14.
+  - Palm down, every power-law cost silences brachioradialis, which would then supinate against pronator teres.
+- **New evidence on criteria** (sources in `reference/sources/ls1.toml`):
+  - `vanbolhuis1999` (n 7, full text): the squared costs and the pseudoinverse fit the directional tuning of elbow EMG best (r about 0.75), with brachialis and brachioradialis lumped.
+  - `borzelli2013` (n 8): least Σa² over individual muscles explained R² 0.02 of 17 muscles' EMG.
+  - The chapter's "The 1981 paper itself was not read" can say that no elbow validation of Σ stress³ was found (`crowninshield1981`, `prilutsky2002`: leg tasks only).
+- **"Planned":** items 1–3 are built, and they fail with the numbers above. Rewrite the list as "Built", with the verdicts.
+  - R35a's check of the forearm's turning is done (above).
+  - Proposed for the tissue lane: balance the forearm in the curl's controller.
+- **Glossary** (check `glossary/` first):
+  - **activation floor:** the 0.01 the controller never asks below;
+  - **balanced and held joint:** a joint held by the muscles, or by a support.
