@@ -2424,3 +2424,13 @@ Measured on the model at the round's hand-back, unless marked otherwise. B2's "p
 - `arm_part` joint levers "45.6 mm, 14.76 N·m" (the biceps' force at its new slack length);
 - `arm` weight-curl fibre work 8.61 → 10.88 J;
 - `interfaces_remesh` triangles 2320 → 2346: `tissue.json`'s biceps origin areas follow the line muscle's fibre length, 140.4 → 154.2 mm.
+
+## From carpus round 5 (the wrist tests like for like; `reports/carpus-round5.md`)
+
+No model value changed (the staged seat was adopted and reverted). For the book pass:
+
+- **Wrist-strength chapter:** Delp's 12.2 N·m (SD 3.7) is the mean of each man's own peak, reached between 0° and 70° of flexion; the mean curve peaks at 11.1 N·m at 40° (Fig. 2). Any chapter that compares the model's 40° value with 12.2 should compare it with 11.1 (model 16.0 N·m, +1.35 SD).
+- **"Why ulnar deviation is weak":** Delp's deviation trials were palm down and at three wrist angles only. In that posture the model gives 5.5 N·m at the neutral wrist against 9.1 (the earlier thumb-up sweep gave 7.2 at 20°).
+- **`joints/fitting-to-ct.md`** (replaces joint round 20's second bullet): the re-seated carpus stays an option because, with it, FCU stays an ulnar deviator past 30° of ulnar deviation and the wrist loses its radial moment at full ulnar deviation (−1.25 N·m against the ten men's 1.4–12.4), not because of the flexion moment at 40° (that fails on both seats once compared like for like).
+- **Glossary** (check `glossary/` first): **ensemble average**, the mean of several subjects' curves taken angle by angle, as against the mean of each subject's own peak.
+

@@ -3419,3 +3419,16 @@ Report: `reports/neurovascular-volume-3.md`. Branch `worktree-agent-a3d69e127e67
 - **Two-way in the curl:** stays staged; the `TissueElbow::follow` change (`&mut Self` callback, or a pre-step hook) is written up for the tissue owner (report section 4).
 - **Checks:** workspace 1,468 passed, 32 failed (2 this lane's Mihata assertions; 30 from the merged base, listed); clippy clean; `arm_builder --check` passes; **`--volume --check` fails from the base's `000ca2ea`** (fibre lengths; not regenerated here); `sources.py check` 2,342 ok; book built; labcheck 112 / 0.
 - **Book items:** `book-pass-numbers.md`, "From neurovascular round 3"; `arm/limits.md` nerves row. Roadmap rows and step 10. Data requests 1.NV3 and the Mihata authors' bead coordinates.
+
+## 2026-11-29 — Carpus round 5: the wrist tests like for like; the bias-corrected carpal seat judged by them
+
+Branch `worktree-agent-a0b4c05ed2133d0b4`, from `feature/accurate-arm-baseline` at `dc2af0ef`. Report: `reports/carpus-round5.md`. 45 W CPU limit, load about 16. No helper.
+
+- **`delp1996` re-read** (page images): the 12.2 N·m (SD 3.7) is the mean of each man's own peak (0–70° of flexion); the mean curve at 40° is 11.1 N·m. Fig. 2 digitised (`c_delp1996_fig2_flexion_moment_by_wrist_angle.csv`); SD at 40° 3.66 from its 95 % interval (derived).
+- **New like-for-like tests** (`atlas_forearm.rs`): flexion at 40° against 11.1 (3.66), committed +1.35 SD, staged +1.67 (both fail); deviation palm down at Delp's three positions (R30a 4.3), ulnar peak −1.83 / −1.45 (both fail), radial passes on both; Table 1's six moments against the ten men's ranges, 3 of 6 outside on each seat. The old 40° and thumb-up deviation checks were removed from `wrist_strength_compared_with_measurements` (the 40° value is printed).
+- **`carpus_round5.rs`:** FCU's lever against `loren1996`'s neutral fit and R30a's pooled mean (2 SD), FCU's sarcomere length at full flexion against `lieber2002` (1 SD; row and subject record added). Both pass on both seats.
+- **Decision: `carpus-ct-bias` stays staged.** It fails one claim the committed seat passes: the radial moment at full ulnar deviation (−1.25 N·m against 1.4–12.4; committed 4.61), because FCU stays an ulnar deviator past 30° (committed −17.3 mm at 30°, staged +8.3; `loren1996` crosses at 21.4°). The adoption was built, checked (`--check`, `--volume --check`) and committed (`57aa2f28`), then reverted (`ae10105e`) when the Table 1 test was added (`47b389f7`).
+- **For a later adoption:** the tissue bodies and `tissue-volume.json` rebuild; `elbow-curl.kenrun` needs re-recording (long run, not done); a stopped partial workspace run on the adopted state showed 12 more failures (whole-arm held kilogram ×4, real-elbow curl energy, bone strain, 7 chapter quotes).
+- **Checks:** workspace 1,470 passed, 35 failed (3 this round's new measured tests; 32 the base's, listed in the report, one of them the headless render, environmental), 124 ignored; clippy clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,437 ok; book built; labcheck 112 / 0.
+- **Records:** roadmap step 7 (carpus round 5 and next), `book-pass-numbers.md` "From carpus round 5".
+
