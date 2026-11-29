@@ -1,0 +1,110 @@
+# Research lane R43a (2026-11-29): passive muscle force beyond the measured range of the line
+# muscles' curve, the finger extensors' operating lengths, and whether freylaw2012's 15-degree
+# flexion comparison is like for like (docs/plans/accurate-arm-baseline/reports/
+# r43a-passive-long-lengths.md). Format: see reference/sources/README.md. "R43a helper" marks what
+# the lane's one research helper read; its downloads are in local/research-data/r43a-helper/, the
+# lane's in local/research-data/r43a/ (neither committed).
+
+# --- Passive force at long lengths
+
+[smeulders2004jor]
+citation = "Smeulders MJ, Kreulen M, Hage JJ, Huijing PA, van der Horst CM (2004). Overstretching of sarcomeres may not cause cerebral palsy muscle contracture. Journal of Orthopaedic Research 22(6):1331-1335."
+doi = "10.1016/j.orthres.2004.04.006"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15475217&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract (Europe PMC). 14 patients with cerebral palsy and a wrist flexion deformity (ages and sexes not in the abstract); intraoperative active and passive force-length of flexor carpi ulnaris by electrical stimulation and a force transducer, muscle length at maximal wrist flexion and extension. At maximal wrist extension the spastic FCU exerted over 80 % of its maximum active force, and its passive force was 0.7-18 % of its maximum active force. No sarcomere length in the abstract. R43a: the only whole-muscle passive force of a forearm muscle at the end of its range found; spastic, so not like for like, but a bound on the order of magnitude (judged) against the model curve's 2.2-3.5 F0 at the normal FCU's measured l 1.54-1.56 (lieber1997fcu, lieber1996fcu). The companion method paper is smeulders2004."
+
+[persad2023]
+citation = "Persad LS, Binder-Markey BI, Shin AY, Lieber RL, Kaufman KR (2023). American Society of Biomechanics Journal of Biomechanics Award 2022: Computer models do not accurately predict human muscle passive muscle force and fiber length: Evaluating subject-specific modeling impact on musculoskeletal model predictions. Journal of Biomechanics 159:111798."
+doi = "10.1016/j.jbiomech.2023.111798"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:37713970&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract (Europe PMC). The persad2021 gracilis cohort's intraoperative passive force and fibre length used to test OpenSim-type Hill models, generic and with subject-specific values: individual errors up to 20 % in fibre length and 37 % in passive force even with all subject-specific values; tendon slack length fitted either way did not correlate with any anatomical length. R43a: support for treating the line model's tendon slack length as a model quantity, and a lead for the per-subject passive data at the four joint configurations (data request)."
+
+[friden2003]
+citation = "Friden J, Lieber RL (2003). Spastic muscle cells are shorter and stiffer than normal cells. Muscle & Nerve 27(2):157-164."
+doi = "10.1002/mus.10247"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:12548522&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract (Europe PMC). Single fibre segments from upper-extremity surgical patients: 35 fibres from patients with intact neuromuscular function and 15 from patients with cerebral palsy (subject numbers, ages and muscles not in the abstract). Normal fibres began to bear passive tension at 2.20 +/- 0.04 um (spastic 1.84 +/- 0.05) with an elastic modulus of 28.25 +/- 3.31 kPa (spastic 55.00 +/- 6.61). R43a: fibre scale, so not like for like with a whole-muscle element (bindermarkey2021); a lead for the shape of passive tension at long sarcomere lengths (the stress-strain range is not in the abstract)."
+
+[goislard2020]
+citation = "Goislard de Monsabert B, Hauraix H, Caumes M, Herbaut A, Berton E, Vigouroux L (2020). Modelling force-length-activation relationships of wrist and finger extensor muscles. Medical & Biological Engineering & Computing 58(10):2531-2549."
+doi = "10.1007/s11517-020-02239-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:32803449&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract (Europe PMC). 10 participants; isometric extension at several postures on an ergometer with motion capture, ultrasound tracking of the myotendinous junction and EMG; force-length-activation relationships fitted for ECR and EDC through a musculoskeletal model. Active, model-mediated; a lead for in vivo EDC length change with posture, not a passive curve."
+
+# --- Frey-Law's 15 degrees: joint angle under contraction, and other torque-angle curves (R43a helper)
+
+[pinter2010]
+citation = "Pinter IJ, Bobbert MF, van Soest AJ, Smeets JBJ (2010). Isometric torque-angle relationships of the elbow flexors and extensors in the transverse plane. Journal of Electromyography and Kinesiology 20(5):923-931."
+doi = "10.1016/j.jelekin.2010.05.001"
+url = "https://personal.fbw.vu.nl/~jsmeets/2010/Torque_angle-JEK10.pdf"
+read = "full"
+verified = "2026-11-29"
+licence = "author-hosted copy (Elsevier copyright, no open licence)"
+licence_class = "closed"
+notes = "R43a helper, full text from the author's page; Table 1 re-read by the lane. 11 adults (6 M, 5 F), 32 y (22-44), right arm; Biodex System 3, humerus elevated 90 deg (transverse plane), horizontal adduction 20 and 45 deg, forearm neutral, axis on the medial epicondyle; 3-s MVCs, best 0.5-s mean; real elbow angles from overhead photographs during contraction. Table 1 (mean (SEM), 0 = full extension; TH20): dynamometer-set angles 10, 20, 30, 45, 60, 75, 90, 105, 115, 125 deg became 32(3), 38(2), 42(2), 57(2), 69(2), 81(2), 94(2), 105(2), 113(2), 120(1) deg during flexion MVCs and 20(2), 23(2), 31(2), 37(3) ... 116(4) deg during extension MVCs. The authors: curves against set angles are wider and overestimate torque at extreme angles. Table 2's cubic coefficients lost their signs in the PDF text; the helper's sign choice (the one matching the stated peak) gives 0.52, 0.56, 0.59, 0.73 of peak flexion torque at real 32, 38, 42, 57 deg (derived, to be checked against the printed table). Men's peak flexion 85 (SEM 6) N m. Misalignment error cos(alpha) - 1 under 5 %. The only elbow study found that measured the real joint angle during MVC (R43a section 3)."
+
+[tsaopoulos2011]
+citation = "Tsaopoulos DE, Baltzopoulos V, Richards PJ, Maganaris CN (2011). Mechanical correction of dynamometer moment for the effects of segment motion during isometric knee-extension tests. Journal of Applied Physiology 111(1):68-74."
+doi = "10.1152/japplphysiol.00821.2010"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21474701&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract (R43a helper; record re-checked by the lane). 6 healthy men, isometric knee extension at 90 and 20 deg, real-time X-ray video: the knee angle changed by about 19 deg from rest to maximal contraction, and the dynamometer moment differed from the joint moment by 1.9-4.3 %. Knee, not elbow: shows the size of joint rotation under a dynamometer's straps (judged transferable in kind, not in amount)."
+
+[arampatzis2004knee]
+citation = "Arampatzis A, Karamanidis K, De Monte G, Stafilidis S, Morey-Klapsing G, Bruggemann GP (2004). Differences between measured and resultant joint moments during voluntary and artificially elicited isometric knee extension contractions. Clinical Biomechanics 19(3):277-283."
+doi = "10.1016/j.clinbiomech.2003.11.011"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15003343&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract. 27 subjects, maximal voluntary and electrically elicited isometric knee extension on a dynamometer with motion capture: the knee angle changes significantly during contraction and the dynamometer moment is not the resultant joint moment. A lead (knee)."
+
+[leedham1995]
+citation = "Leedham JS, Dowling JJ (1995). Force-length, torque-angle and EMG-joint angle relationships of the human in vivo biceps brachii. European Journal of Applied Physiology and Occupational Physiology 70(5):421-426."
+doi = "10.1007/bf00618493"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:7671877&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract. 8 subjects, isometric elbow jig; biceps stimulated at 30 Hz and maximal voluntary contractions, torque at the wrist at 0.175 rad steps through 1.75 rad of extension: torque-angle an inverted U in both conditions, but the biceps force-length (torque over moment arm) rose monotonically towards extension; EMG did not change with angle. A lead: that living biceps force does not fall steeply near extension (values in the paper only)."
+
+[prasartwuth2006]
+citation = "Prasartwuth O, Allen TJ, Butler JE, Gandevia SC, Taylor JL (2006). Length-dependent changes in voluntary activation, maximum voluntary torque and twitch responses after eccentric damage in humans. Journal of Physiology 571(1):243-252."
+doi = "10.1113/jphysiol.2005.101600"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16357013&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract (the PMC copy, PMC1805656, is behind a bot check). 8 subjects; isometric MVC and paired-twitch torque of the elbow flexors from 60 to 150 deg in 10-deg steps (the paper's angle convention), voluntary activation by twitch interpolation: before exercise the MVC optimum was 93 +/- 10 deg and the twitch optimum more extended, 106 +/- 6 deg (mean +/- SD). A lead: voluntary activation does not fall towards extension (helper's reading; to be confirmed in the full text)."
+
+[brondino2002]
+citation = "Brondino L, Suter E, Lee HD, Herzog W (2002). Elbow flexor inhibition as a function of muscle length. Journal of Applied Biomechanics 18(1):46-56."
+doi = "10.1123/jab.18.1.46"
+url = "https://api.crossref.org/works/10.1123/jab.18.1.46"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "closed"
+notes = "Abstract through Crossref (R43a helper). 31 subjects, elbow flexion MVC with twitch interpolation at angles from 30 to 120 deg (the convention is not in the abstract): peak force at 70 deg, force never below 70 % of peak, and inhibition the same at every angle. A lead: a third torque-angle shape near extension, and no length-dependent activation deficit."
