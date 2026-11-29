@@ -2319,6 +2319,15 @@ No default chapter number moves: H1 is still the default. `arm/thumb.md` (staged
 - **Glossary** (check `glossary/` first): **moment arm about an axis** (a lever belongs to the axis it was measured about); **laxity test** (a small load on a relaxed joint, the turn it causes).
 - **A possible worked example:** re-expressing a lever, u · (m + (c − p) × F), with the adductor's numbers (report section 1.1).
 
+## From own-mesh round 2b (`reports/ownmesh-stage2b.md`): the hand bones from MULTIS CT
+
+For `arm/bone-shapes.md` (B1's chapter), a section on the hand bones, and for `joints/fitting-to-ct.md`:
+- Hand bones of 9 donors: 223 of 243 bone-donor cases resolve (carpals 67 of 72, metacarpals 45 of 45, phalanges 111 of 126). The prior is Andreassen's three CT hands, registered bone by bone. A watershed on the CT places each boundary. Small seeds fail because the osteopenic bones' insides are darker than their joints' bright contacts (004's capitate). Source: report section 2.
+- The narrow carpal joints and the DRUJ are fused at 0.6 mm slices: the DRUJ in 8 of 9 donors, trapezium–trapezoid in 4 of 7, capitate–hamate in 3 of 8. Source: section 3.
+- MULTIS reads the narrow joints 0.5–0.9 mm wider than Andreassen's 0.2 mm CT (e.g. lunate–triquetrum 1.34 ± 0.29 against 0.52–0.78 mm). MULTIS's own CT bias by joint round 19's rules is 0.39 mm (Andreassen 0.98). This is a worked example of "like for like": the same correction rule applied to each CT's own readings. Source: section 4.
+- The cadaver wrists sit in 20° mean ulnar deviation (9–29°); the wide spaces vary with posture (triquetrum–capitate 4.90 ± 2.40 mm). Source: section 3.
+- Stage 2's `bone_shape --check` reproduces all seven files byte for byte; the measurement check on all nine fits is complete. Source: section 1.
+
 
 ## From passive round M1 (the relaxed muscles' passive tension; `reports/passive-m1.md`)
 
