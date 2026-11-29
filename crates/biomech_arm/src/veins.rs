@@ -33,8 +33,9 @@
 //!   the 0.5 mm sheath of the volume rules, and 2 mm, judgement) of any
 //!   body's surface reads the mean recovered pressure at those surface
 //!   points: the tissue pressure against the channel's wall;
-//! - otherwise the interstitial pressure, 0 mmHg (`wiig1983`, abstract,
-//!   wick).
+//! - otherwise the interstitial pressure, [`INTERSTITIAL`] (2.03 mmHg,
+//!   `ryder1944`, full; 0 mmHg by `wiig1983`'s wick before neurovascular
+//!   round 3).
 //!
 //! The tissue's recovered pressure stands for the interstitial pressure
 //! about the vein: in a near-incompressible solid the mean stress is the
@@ -115,9 +116,14 @@ pub const REACH: f64 = 2.0e-3;
 /// body (judgement).
 pub const INSIDE_FILL: f64 = 0.5;
 
-/// The interstitial pressure outside the bodies, Pa: 0.0 mmHg by wick
-/// (`wiig1983`, abstract; −3.1 mmHg by micropuncture).
-pub const INTERSTITIAL: f64 = 0.0;
+/// The interstitial pressure outside the bodies, Pa: the tissue pressure
+/// about an arm vein, 2.03 mmHg, measured in a collapsed forearm vein
+/// (`ryder1944`, full, 36 readings in normal individuals, supine;
+/// [`biomech::vessel::tube_law::TISSUE_PRESSURE`], whose value the tube
+/// law's axis also takes, so that it cancels wherever a vein is open).
+/// Neurovascular round 3; before it 0.0 mmHg by wick (`wiig1983`, abstract
+/// only; −3.1 mmHg by micropuncture).
+pub const INTERSTITIAL: f64 = biomech::vessel::tube_law::TISSUE_PRESSURE;
 
 #[derive(Debug, thiserror::Error)]
 pub enum VeinError {
@@ -637,7 +643,7 @@ mod tests {
             .iter()
             .map(|s| s.volume / s.reference_volume)
             .collect();
-        let at_heart = set.law.area_ratio(set.venous.at_heart_level);
+        let at_heart = set.law.area_ratio(set.venous.at_heart_level - INTERSTITIAL);
         assert!(
             ratios.iter().all(|r| *r > at_heart && *r < 1.6),
             "{ratios:?}"
@@ -662,7 +668,7 @@ mod tests {
         let outside: Vec<Vec<f64>> = supine
             .veins
             .iter()
-            .map(|v| vec![0.0; v.positions.len()])
+            .map(|v| vec![INTERSTITIAL; v.positions.len()])
             .collect();
         for state in supine.states(&at_heart, &outside)? {
             assert!((state.volume / state.reference_volume - 1.0).abs() < 1e-9);

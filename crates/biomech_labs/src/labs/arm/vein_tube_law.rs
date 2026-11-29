@@ -1,13 +1,19 @@
 //! A vein's tube law: the brachial vein's lumen against the pressure across
 //! its wall, through distension (measured, `oue2017`) and collapse
 //! (Shapiro's buckled tube, its stiffness derived from `thalhammer2007`).
-//! The law is `biomech::vessel::tube_law`; the lab only reads it.
+//! The law is `biomech::vessel::tube_law`; the lab only reads it. Oue's
+//! points are measured against the cuff pressure and are plotted at the
+//! transmural pressure the law converts them to (neurovascular round 3:
+//! `halliwill1999`'s intravenous pressure less `ryder1944`'s tissue
+//! pressure).
 
 use biomech::vessel::hydrostatic::MMHG;
-use biomech::vessel::tube_law::{VenousTubeLaw, REFERENCE_VENOUS_PRESSURE_MMHG};
+use biomech::vessel::tube_law::VenousTubeLaw;
 use nalgebra::Vector3;
 
-use super::support::{label, line, measured_series, model_series, plot_spec, readout, source, sweep};
+use super::support::{
+    label, line, measured_series, model_series, plot_spec, readout, source, sweep,
+};
 use crate::labs::Panel;
 use crate::view::{Camera, Description, Frame, Item, PlotData, Role};
 use crate::{Lab, LabError};
@@ -16,7 +22,8 @@ use crate::{Lab, LabError};
 /// just past the highest measured point (58 mmHg).
 const LOWEST: f64 = -5.0;
 const HIGHEST: f64 = 60.0;
-/// The measured range of the distension branch, mmHg (`oue2017`).
+/// The measured range of the distension branch, cuff pressure, mmHg
+/// (`oue2017`).
 const MEASURED_FROM: f64 = 10.0;
 const MEASURED_TO: f64 = 58.0;
 /// Spacing of the plotted samples, mmHg: finer below zero, where the
@@ -65,7 +72,7 @@ impl VeinTubeLawLab {
             "Transmural pressure (inside less outside)",
             "mmHg",
             (LOWEST, HIGHEST, 0.1),
-            REFERENCE_VENOUS_PRESSURE_MMHG,
+            Self::resting(&VenousTubeLaw::oue2017_brachial()),
             true,
         );
         Self {
@@ -73,6 +80,17 @@ impl VeinTubeLawLab {
             panel,
             time: 0.0,
         }
+    }
+
+    /// The resting transmural pressure, mmHg: lying, at heart level.
+    fn resting(law: &VenousTubeLaw) -> f64 {
+        law.reference_pressure / MMHG
+    }
+
+    /// The transmural pressure (mmHg) of `oue2017`'s vein at cuff pressure
+    /// `cuff` (mmHg).
+    fn transmural_at_cuff(&self, cuff: f64) -> f64 {
+        self.law.transmural_at_cuff(cuff * MMHG) / MMHG
     }
 
     /// The transmural pressure now, mmHg: the control's, swept while
@@ -212,7 +230,12 @@ impl Lab for VeinTubeLawLab {
                 ),
                 source(
                     "halliwill1999",
-                    "The cuff pressure as the vein's pressure (abstract).",
+                    "The vein's pressure from the cuff's, 0.95 × cuff − 0.3 mmHg (abstract).",
+                ),
+                source(
+                    "ryder1944",
+                    "The tissue pressure about an arm vein, 2.03 mmHg, taken off to give the \
+                     pressure across the wall.",
                 ),
                 source(
                     "lotti2024",
@@ -225,7 +248,8 @@ impl Lab for VeinTubeLawLab {
                 ),
                 source(
                     "shoemaker1999",
-                    "The resting venous pressure lying down, 11.3 mmHg (abstract).",
+                    "The resting venous pressure lying down, 11.3 mmHg (abstract), 9.27 mmHg \
+                     across the wall.",
                 ),
                 source(
                     "shima1992",
@@ -261,7 +285,12 @@ impl Lab for VeinTubeLawLab {
     fn frame(&self) -> Frame {
         let p = self.pressure();
         let area = self.area(p);
-        let resting = self.area(REFERENCE_VENOUS_PRESSURE_MMHG);
+        let rest_p = Self::resting(&self.law);
+        let resting = self.area(rest_p);
+        let (measured_from, measured_to) = (
+            self.transmural_at_cuff(MEASURED_FROM),
+            self.transmural_at_cuff(MEASURED_TO),
+        );
         let below = (-LOWEST / COLLAPSE_STEP).round() as u32;
         let above = (HIGHEST / PLOT_STEP).round() as u32;
         let curve = (0..below)
@@ -273,10 +302,12 @@ impl Lab for VeinTubeLawLab {
         let notice = if p < 0.0 {
             "Below zero the vein collapses. This branch is the buckled tube's law, with a \
              stiffness derived from one abstract; it is not measured in the arm."
-        } else if p < MEASURED_FROM {
-            "Below 10 mmHg the law runs past the lowest measured point."
-        } else if p > MEASURED_TO {
-            "Above 58 mmHg the law runs past the highest measured point."
+        } else if p < measured_from {
+            "Below 7.2 mmHg (a cuff pressure of 10 mmHg) the law runs past the lowest \
+             measured point."
+        } else if p > measured_to {
+            "Above 52.8 mmHg (a cuff pressure of 58 mmHg) the law runs past the highest \
+             measured point."
         } else {
             ""
         };
@@ -291,7 +322,7 @@ impl Lab for VeinTubeLawLab {
                     "mm",
                 ),
                 readout(
-                    "Share of the resting area (11.3 mmHg)",
+                    "Share of the resting area (9.27 mmHg across the wall)",
                     100.0 * area / resting,
                     "%",
                 ),
@@ -307,13 +338,16 @@ impl Lab for VeinTubeLawLab {
                 series: vec![
                     model_series("the tube law", curve),
                     measured_series(
-                        "brachial vein, 21 young adults (cuff pressure)",
-                        OUE2017_POOLED.to_vec(),
+                        "brachial vein, 21 young adults (cuff pressure converted)",
+                        OUE2017_POOLED
+                            .iter()
+                            .map(|&[c, a]| [self.transmural_at_cuff(c), a])
+                            .collect(),
                         "oue2017",
                     ),
                     measured_series(
-                        "brachial vein lumen, 59 cadaver sides, set at 11.3 mmHg",
-                        vec![[REFERENCE_VENOUS_PRESSURE_MMHG, cadaver]],
+                        "brachial vein lumen, 59 cadaver sides, set at the resting pressure",
+                        vec![[rest_p, cadaver]],
                         "shima1992",
                     ),
                 ],

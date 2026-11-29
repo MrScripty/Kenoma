@@ -29,8 +29,8 @@ use biomech::model::Tendon;
 use biomech::task::minimum_jerk;
 use biomech_arm::nerves::ground::reference_surfaces;
 use biomech_arm::nerves::{
-    Bed, BedCondition, BedLine, Ground, NerveFile, NerveLaw, NerveSet, NerveState, TissueBinding,
-    ATLAS_NERVES_JSON,
+    Bed, BedCondition, BedLine, BedPoint, Ground, LineState, NerveFile, NerveLaw, NerveSet,
+    NerveState, TissueBinding, ATLAS_NERVES_JSON,
 };
 use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_recording::Recording;
@@ -361,64 +361,163 @@ fn median_forearm_strain_with_wrist_extension() -> TestResult {
 /// coracoid process, and not the roots and trunks medial to it.
 const MIHATA_CUT: &str = "medial cord";
 
+/// `mihata2025`'s specimen: the ulnar line cut at [`MIHATA_CUT`] in the
+/// cadaver bed, with no bed from 30 mm above the arcade of Struthers to the
+/// cubital tunnel (the stretch its methods expose), and the arcade's and the
+/// tunnel's reference arcs.
+fn mihata_specimen(arm: &Arm) -> Found<(NerveSet, f64, f64)> {
+    let file = NerveFile::atlas()?;
+    let cut =
+        NerveSet::on(arm, &file.cut_at("ulnar", MIHATA_CUT)?)?.in_condition(BedCondition::Cadaver);
+    let struthers = cut
+        .station_arc("ulnar", "arcade of Struthers")
+        .ok_or("no Struthers")?;
+    let tunnel = cut.station_arc("ulnar", MIHATA_TUNNEL).ok_or("no tunnel")?;
+    Ok((
+        cut.opened("ulnar", struthers - 0.03, tunnel)?,
+        struthers,
+        tunnel,
+    ))
+}
+
+const MIHATA_TUNNEL: &str = "cubital tunnel (Osborne's band)";
+
+/// `mihata2025`'s mounting: 60° of glenohumeral abduction in the scapular
+/// plane (the model's shoulder abduction, judged the nearest coordinate).
+const MIHATA_SHOULDER: (&str, f64) = ("shoulder_abduction", 60.0);
+
+/// "Maximum forearm supination, and maximum wrist extension" (Discussion;
+/// Table 3's footnote "forearm supinated and wrist extended"): the model's
+/// range ends, −85° of pronation (`cdc-normal-rom`) and −79° of wrist
+/// flexion (`moromizato2016`), living ranges standing for the specimens'.
+const FULL_SUPINATION: (&str, f64) = ("forearm_pronation", -85.0);
+const FULL_EXTENSION: (&str, f64) = ("wrist_flexion", -79.0);
+/// The other range ends in `arm.json`: +76.9° of pronation
+/// (`cdc-normal-rom`) and +87.0° of wrist flexion (`moromizato2016`).
+const FULL_PRONATION: (&str, f64) = ("forearm_pronation", 76.9);
+const FULL_FLEXION: (&str, f64) = ("wrist_flexion", 87.0);
+
+/// The Struthers–tunnel strain from slack, %.
+fn mihata_strain(state: &NerveState) -> Found<f64> {
+    Ok(100.0
+        * state
+            .line("ulnar")
+            .ok_or("no ulnar")?
+            .strain_between_stations("arcade of Struthers", MIHATA_TUNNEL)
+            .ok_or("no gauge")?)
+}
+
+/// The strain from slack (%) of the ulnar material between reference arcs
+/// `from` and `to`.
+fn ulnar_strain_between(state: &NerveState, from: f64, to: f64) -> Found<f64> {
+    Ok(100.0
+        * state
+            .line("ulnar")
+            .ok_or("no ulnar")?
+            .strain_between(from, to)
+            .ok_or("off the line")?)
+}
+
+/// The reference arc of the nerve material lying at bed arc `bed_arc` in
+/// `line`'s state: where a bead sutured there sits on the nerve.
+fn material_at(line: &LineState, bed_arc: f64) -> Found<f64> {
+    let material = |p: &BedPoint| p.arc + p.excursion;
+    for pair in line.profile.windows(2) {
+        let (a, b) = (material(&pair[0]), material(&pair[1]));
+        if b > a && (a..=b).contains(&bed_arc) {
+            let t = (bed_arc - a) / (b - a);
+            return Ok(pair[0].reference_arc + t * (pair[1].reference_arc - pair[0].reference_arc));
+        }
+    }
+    Err("the bead lies off the line".into())
+}
+
+/// Values as a comma-separated list with signs.
+fn listed(values: &[f64], decimals: usize) -> String {
+    values
+        .iter()
+        .map(|v| format!("{v:+.decimals$}"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 #[test]
 fn ulnar_strain_proximal_to_the_cubital_tunnel_with_elbow_flexion() -> TestResult {
-    // mihata2025 (full; methods re-read for rounds 2 and 3 from
+    // mihata2025 (full; methods re-read for rounds 2 and 3 and by R31a from
     // PMC12151652): the segment from the arcade of Struthers to the cubital
     // tunnel's entrance, 7 fresh-frozen "upper extremities from the scapula
     // to the fingers" (2 F 5 M, 66.4 ± 1.6 y SEM), the scapula screwed to a
     // plate at 60° of glenohumeral abduction in the scapular plane and the
-    // humerus by two screws through its midshaft, forearm supinated, elbow
-    // from extension to 90°: strain change 9.3 ± 1.0 % (SEM), i.e. SD 2.6 %.
-    // Cadaver bed (R23a 3.4).
+    // humerus by two screws through its midshaft, elbow from extension to
+    // 90° with the forearm supinated and the wrist extended (Table 3): strain
+    // change 9.3 ± 1.0 % (SEM), i.e. SD 2.6 %. Cadaver bed (R23a 3.4).
     //
-    // Like for like (round 3, replacing round 2's run with the shoulder at
-    // rest and the root tied): the specimen's condition is built. Its ulnar
-    // nerve had no spinal root: the line is cut at the medial cord
-    // (`MIHATA_CUT`, judged; the methods do not say where the plexus was
-    // cut) and starts there free, so the nerve's cut end carries no tension
-    // and retracts against its bed when cut (in the reference pose). The
-    // shoulder is then set to 60° of abduction, as the specimen was mounted,
-    // and the elbow moved from 0° to 90°. Round 2's two runs, with the root
-    // tied, are printed beside it.
+    // Like for like: the specimen's condition is built (rounds 3 and 4). Its
+    // ulnar nerve had no spinal root: the line is cut at the medial cord
+    // (`MIHATA_CUT`, judged), free there. The shoulder is set to 60° of
+    // abduction. The methods expose the nerve from "3 cm proximal to the
+    // arcade of Struthers" "along the septum" to the tunnel, so that stretch
+    // has no bed (`mihata_specimen`).
     //
-    // Nerves round 4 (the lead's decision: a dissected specimen is compared
-    // with an opened bed over the stretch its methods say was exposed): the
-    // methods (re-read 2026-11-28) reach the nerve "in the intermuscular
-    // septum 3 cm proximal to the arcade of Struthers" and expose it "in a
-    // distal direction along the septum to the point where it traversed the
-    // cubital tunnel", leaving the epineurium and Osborne's fascia intact.
-    // So the **asserted** run has no bed from 30 mm above the arcade to the
-    // tunnel, and the band is unchanged. Printed beside it: the run with the
-    // bed intact (round 3's assertion), the cut at the upper arm, and, with
-    // the bed opened, the forearm and wrist as Table 3's footnote has them
-    // ("forearm supinated and wrist extended"; no angle is given: the
-    // model's range ends, −79° of wrist flexion and −85° of pronation, are
-    // taken, judged) and a 60 mm gauge ending at the tunnel (the seven beads
-    // 1 cm apart "starting distal to the arcade of Struthers" and ending at
-    // the tunnel's entrance; the model's arcade is 50 mm above it).
+    // Neurovascular round 3 (R31a section 2.3, the lead's decision): the
+    // posture is Table 3's, "maximum forearm supination, and maximum wrist
+    // extension" (the Discussion's words), the model's range ends. Round 4
+    // asserted the wrist neutral with the forearm at the reference pose's
+    // −78°; that run is printed beside it. The band is unchanged.
+    //
+    // Printed with it (R31a section 2.4), none asserted:
+    // - the no-slide bound: the bed's own lengthening between the two
+    //   stations over the gauge's slack length, as if the nerve slid not at
+    //   all through either station. If it is below the band, no bed rule
+    //   can reach Mihata, and the shortfall lies in the path (stations,
+    //   wraps), not the bed;
+    // - the absolute strains from slack at 0° and 90°, against Table 3's
+    //   −4.6 ± 1.5 and +4.7 ± 1.2 % (SEM; SD 4.0 and 3.2): Mihata's l₀ is
+    //   each segment's length after harvest, the slack length the model's
+    //   rest length stands for;
+    // - the gradient: six 1 cm segments ending at the tunnel, against Table
+    //   3's 6.4, 5.7, 7.2, 10.8, 11.2, 14.1 % (proximal to distal);
+    // - the bead gauge: beads 1 cm apart laid on the nerve at 45° of elbow
+    //   flexion with the forearm and wrist neutral (Methods), the last at the
+    //   tunnel, then carried by the material through the series.
     let arm = arm()?;
+    let (specimen, struthers, tunnel) = mihata_specimen(&arm)?;
     let file = NerveFile::atlas()?;
     let cut = |at: &str| -> Found<NerveSet> {
         Ok(NerveSet::on(&arm, &file.cut_at("ulnar", at)?)?.in_condition(BedCondition::Cadaver))
     };
     let segment = |states: &[NerveState]| {
-        segment_strain(
-            states,
-            "ulnar",
-            "arcade of Struthers",
-            "cubital tunnel (Osborne's band)",
-        )
+        segment_strain(states, "ulnar", "arcade of Struthers", MIHATA_TUNNEL)
     };
-    let shoulder = ("shoulder_abduction", 60.0);
-    let specimen = [
+    let shoulder = MIHATA_SHOULDER;
+    // The asserted run: Table 3's posture, the bed opened.
+    let table3 = [
+        &[][..],
+        &[
+            shoulder,
+            FULL_SUPINATION,
+            FULL_EXTENSION,
+            ("elbow_flexion", 0.0),
+        ][..],
+        &[
+            shoulder,
+            FULL_SUPINATION,
+            FULL_EXTENSION,
+            ("elbow_flexion", 90.0),
+        ][..],
+    ];
+    let series = follow(&specimen, &arm, &table3)?;
+    let change = segment(&series[1..])?;
+    // Round 4's assertion: the forearm at the reference pose, wrist neutral.
+    let neutral = [
         &[][..],
         &[shoulder, ("elbow_flexion", 0.0)][..],
         &[shoulder, ("elbow_flexion", 90.0)][..],
     ];
-    let nerves = cut(MIHATA_CUT)?;
-    let states = follow(&nerves, &arm, &specimen)?;
-    let intact = segment(&states[1..])?;
+    let round4 = segment(&follow(&specimen, &arm, &neutral)?[1..])?;
+    // Round 3's: the bed intact.
+    let intact_states = follow(&cut(MIHATA_CUT)?, &arm, &neutral)?;
+    let intact = segment(&intact_states[1..])?;
     let tension = |s: &NerveState| s.line("ulnar").and_then(|l| l.tension).unwrap_or(0.0);
     // Round 2's runs: root tied, shoulder at rest and at 60°.
     let tied = NerveSet::atlas(&arm)?.in_condition(BedCondition::Cadaver);
@@ -427,61 +526,170 @@ fn ulnar_strain_proximal_to_the_cubital_tunnel_with_elbow_flexion() -> TestResul
         &arm,
         &[&[("elbow_flexion", 0.0)], &[("elbow_flexion", 90.0)]],
     )?;
-    let tied_60 = follow(&tied, &arm, &specimen[1..])?;
+    let tied_60 = follow(&tied, &arm, &neutral[1..])?;
     // Where the cut lies matters little: cut instead at the upper arm.
     let upper = follow(
         &cut("medial to the brachial artery, upper arm")?,
         &arm,
-        &specimen,
+        &neutral,
     )?;
-    // The asserted run: the bed opened over the exposed stretch.
-    let struthers = nerves
-        .station_arc("ulnar", "arcade of Struthers")
-        .ok_or("no Struthers")?;
-    let tunnel = nerves
-        .station_arc("ulnar", "cubital tunnel (Osborne's band)")
-        .ok_or("no tunnel")?;
-    let opened =
-        || -> Found<NerveSet> { Ok(cut(MIHATA_CUT)?.opened("ulnar", struthers - 0.03, tunnel)?) };
-    let exposed = follow(&opened()?, &arm, &specimen)?;
-    let change = segment(&exposed[1..])?;
-    // Table 3's forearm and wrist, with the bed opened.
-    let posed = [
-        ("shoulder_abduction", 60.0),
-        ("forearm_pronation", -85.0),
-        ("wrist_flexion", -79.0),
-    ];
-    let mounted = [
-        &[][..],
-        &[posed[0], posed[1], posed[2], ("elbow_flexion", 0.0)][..],
-        &[posed[0], posed[1], posed[2], ("elbow_flexion", 90.0)][..],
-    ];
-    let wrist = segment(&follow(&opened()?, &arm, &mounted)?[1..])?;
-    // A 60 mm gauge ending at the tunnel, with the bed opened.
-    let gauge = |s: &NerveState| -> Found<f64> {
-        Ok(s.line("ulnar")
-            .ok_or("no ulnar")?
-            .strain_between(tunnel - 0.060, tunnel)
-            .ok_or("no gauge")?)
-    };
-    let sixty = 100.0 * (gauge(&exposed[2])? - gauge(&exposed[1])?);
     println!(
         "ulnar strain, Struthers → cubital tunnel, elbow 0° → 90°, cadaver, root cut at the \
-         {MIHATA_CUT}, shoulder 60°, bed opened from 30 mm above Struthers to the tunnel (the \
-         exposed stretch; asserted): {change:+.2} % (mihata2025: +9.3 ± 2.6 SD). Beside it: bed \
-         intact {intact:+.2} % (tension at the start {:.3} N); cut at the upper arm, bed intact \
-         {:+.2} %; opened, forearm supinated −85° and wrist extended −79° (Table 3's footnote; \
-         angles judged) {wrist:+.2} %; opened, 60 mm gauge ending at the tunnel {sixty:+.2} %. \
+         {MIHATA_CUT}, shoulder 60°, bed opened from 30 mm above Struthers to the tunnel, forearm \
+         fully supinated (−85°) and wrist fully extended (−79°), Table 3's posture (asserted): \
+         {change:+.2} % (mihata2025: +9.3 ± 2.6 SD, band 6.7 to 11.9). Beside it: round 4's \
+         assertion, forearm at the reference −78° and wrist neutral {round4:+.2} %; bed intact \
+         {intact:+.2} % (tension at the start {:.3} N); cut at the upper arm, bed intact {:+.2} %. \
          Round 2, root tied, bed intact: shoulder at rest {:+.2} % ({:.3} N at the start), \
          shoulder 60° {:+.2} % ({:.2} N)",
-        tension(&states[1]),
+        tension(&intact_states[1]),
         segment(&upper[1..])?,
         segment(&at_rest)?,
         tension(&at_rest[0]),
         segment(&tied_60)?,
         tension(&tied_60[0]),
     );
+    // The no-slide bound, in Table 3's run.
+    let in_situ = 1.0 + specimen.law().in_situ_strain;
+    let slack = (tunnel - struthers) / in_situ;
+    let bed_length = |s: &NerveState| -> Found<f64> {
+        let line = s.line("ulnar").ok_or("no ulnar")?;
+        let arc = |name: &str| -> Found<f64> { Ok(line.station(name).ok_or("no station")?.arc) };
+        Ok(arc(MIHATA_TUNNEL)? - arc("arcade of Struthers")?)
+    };
+    let (bed0, bed90) = (bed_length(&series[1])?, bed_length(&series[2])?);
+    println!(
+        "  no-slide bound: the bed between Struthers and the tunnel {:.2} → {:.2} mm over a slack \
+         length of {:.2} mm: {:+.2} → {:+.2} % from slack, a change of {:+.2} % (the band starts \
+         at 6.7)",
+        1e3 * bed0,
+        1e3 * bed90,
+        1e3 * slack,
+        100.0 * (bed0 / slack - 1.0),
+        100.0 * (bed90 / slack - 1.0),
+        100.0 * (bed90 - bed0) / slack
+    );
+    println!(
+        "  absolute strain from slack: {:+.2} % at 0° (mihata2025: −4.6 ± 4.0 SD), {:+.2} % at \
+         90° (+4.7 ± 3.2 SD); the model's in situ strain in the reference pose is {:+.1} %",
+        mihata_strain(&series[1])?,
+        mihata_strain(&series[2])?,
+        100.0 * specimen.law().in_situ_strain
+    );
+    let change_between = |a: f64, b: f64| -> Found<f64> {
+        Ok(ulnar_strain_between(&series[2], a, b)? - ulnar_strain_between(&series[1], a, b)?)
+    };
+    let gradient = (0..6)
+        .map(|k| {
+            let a = tunnel - 0.060 + 0.010 * f64::from(k);
+            change_between(a, a + 0.010)
+        })
+        .collect::<Found<Vec<f64>>>()?;
+    println!(
+        "  gradient, six 1 cm segments of the reference pose ending at the tunnel, proximal to \
+         distal: {} % (mihata2025: +6.4, +5.7, +7.2, +10.8, +11.2, +14.1 %)",
+        listed(&gradient, 2)
+    );
+    // The bead gauge: laid at 45°, forearm and wrist neutral, bed opened.
+    let laid = follow(
+        &specimen,
+        &arm,
+        &[
+            &[],
+            &[
+                shoulder,
+                ("forearm_pronation", 0.0),
+                ("wrist_flexion", 0.0),
+                ("elbow_flexion", 45.0),
+            ],
+        ],
+    )?;
+    let at45 = laid[1].line("ulnar").ok_or("no ulnar")?;
+    let tunnel45 = at45.station(MIHATA_TUNNEL).ok_or("no tunnel")?.arc;
+    let beads = (0..=6)
+        .map(|k| material_at(at45, tunnel45 - 0.060 + 0.010 * f64::from(k)))
+        .collect::<Found<Vec<f64>>>()?;
+    let bead_segments = beads
+        .windows(2)
+        .map(|w| change_between(w[0], w[1]))
+        .collect::<Found<Vec<f64>>>()?;
+    println!(
+        "  bead gauge laid at 45° (forearm and wrist neutral), 60 mm ending at the tunnel, over \
+         {:.2} mm of the reference pose's material: {:+.2} % (mihata2025: +9.3 ± 2.6 SD); its six \
+         segments {} %; from slack {:+.2} → {:+.2} %",
+        1e3 * (beads[6] - beads[0]),
+        change_between(beads[0], beads[6])?,
+        listed(&bead_segments, 2),
+        ulnar_strain_between(&series[1], beads[0], beads[6])?,
+        ulnar_strain_between(&series[2], beads[0], beads[6])?
+    );
     assert!((change - 9.3).abs() <= 2.6, "{change:.2} %");
+    Ok(())
+}
+
+#[test]
+fn ulnar_strain_with_wrist_extension_at_90_degrees_in_mihata_s_specimens() -> TestResult {
+    // mihata2025 (full, Table 4; the same 7 fresh-frozen specimens, rig and
+    // gauge as Table 3): elbow at 90°, forearm supinated, the wrist from full
+    // flexion to full extension: the Struthers–tunnel strain from +1.9 to
+    // +4.7 %, a change of +2.8 ± 0.7 % (SEM; SD 1.9). Like for like (R31a
+    // section 2.4, the lead's decision): Mihata's specimen (cut at the cord,
+    // shoulder 60°, the bed opened over the exposed stretch, cadaver bed)
+    // with the model's range ends for full flexion and extension. It
+    // replaces the print of rounds 1–4 (wrist ±60°, root tied, shoulder at
+    // rest, bed intact: +0.09 %), which compared unlike conditions.
+    let arm = arm()?;
+    let (specimen, _, _) = mihata_specimen(&arm)?;
+    let at = |wrist: (&'static str, f64)| {
+        [
+            MIHATA_SHOULDER,
+            FULL_SUPINATION,
+            ("elbow_flexion", 90.0),
+            wrist,
+        ]
+    };
+    let (flexed, extended) = (at(FULL_FLEXION), at(FULL_EXTENSION));
+    let states = follow(&specimen, &arm, &[&[], &flexed, &extended])?;
+    let change = mihata_strain(&states[2])? - mihata_strain(&states[1])?;
+    println!(
+        "ulnar strain, Struthers → cubital tunnel, wrist full flexion (+87°) → full extension \
+         (−79°), elbow 90°, forearm supinated (−85°), Mihata's specimen (asserted): {change:+.2} % \
+         (mihata2025 Table 4: +2.8 ± 1.9 SD); from slack {:+.2} → {:+.2} % (+1.9 → +4.7)",
+        mihata_strain(&states[1])?,
+        mihata_strain(&states[2])?
+    );
+    assert!((change - 2.8).abs() <= 1.9, "{change:.2} %");
+    Ok(())
+}
+
+#[test]
+fn ulnar_strain_with_forearm_pronation_at_90_degrees_in_mihata_s_specimens() -> TestResult {
+    // mihata2025 (full, Table 5; the same 7 specimens): elbow at 90°, wrist
+    // extended, the forearm from supination to pronation: a change of
+    // −0.1 ± 0.2 % (SEM; SD 0.5). Like for like as Table 4, with the model's
+    // range ends for full supination and pronation. Not run before this
+    // round.
+    let arm = arm()?;
+    let (specimen, _, _) = mihata_specimen(&arm)?;
+    let at = |forearm: (&'static str, f64)| {
+        [
+            MIHATA_SHOULDER,
+            FULL_EXTENSION,
+            ("elbow_flexion", 90.0),
+            forearm,
+        ]
+    };
+    let (supinated, pronated) = (at(FULL_SUPINATION), at(FULL_PRONATION));
+    let states = follow(&specimen, &arm, &[&[], &supinated, &pronated])?;
+    let change = mihata_strain(&states[2])? - mihata_strain(&states[1])?;
+    println!(
+        "ulnar strain, Struthers → cubital tunnel, forearm full supination (−85°) → full \
+         pronation (+76.9°), elbow 90°, wrist extended (−79°), Mihata's specimen (asserted): \
+         {change:+.2} % (mihata2025 Table 5: −0.1 ± 0.5 SD); from slack {:+.2} → {:+.2} %",
+        mihata_strain(&states[1])?,
+        mihata_strain(&states[2])?
+    );
+    assert!((change + 0.1).abs() <= 0.5, "{change:.2} %");
     Ok(())
 }
 
@@ -588,21 +796,8 @@ fn reported_comparisons_without_a_spread() -> TestResult {
          10.5; R23a 1-D: 6.58)",
         (at(&s[1])? - at(&s[0])?) * 1e3
     );
-    // mihata2025 (full): wrist flexion to extension at 90° of elbow flexion
-    // adds 2.8 % to the cubital segment.
-    let s = follow(
-        &cadaver,
-        &arm,
-        &[
-            &[("elbow_flexion", 90.0), ("wrist_flexion", 60.0)],
-            &[("elbow_flexion", 90.0), ("wrist_flexion", -60.0)],
-        ],
-    )?;
-    println!(
-        "ulnar strain, Struthers → cubital tunnel, wrist 60° flexion → 60° extension at elbow \
-         90°, cadaver: {:+.2} % (mihata2025: +2.8)",
-        segment_strain(&s, "ulnar", "arcade of Struthers", tunnel)?
-    );
+    // mihata2025's wrist series (Table 4) is now its own like-for-like test
+    // (`ulnar_strain_with_wrist_extension_at_90_degrees_in_mihata_s_specimens`).
     // wright1996, wright2001, wright2005 (abstracts, 10 cadaver arms each).
     // wright1996's 12.3 mm at the elbow conflicts with a held line in a
     // bed (R23a 3.4): in flexion the median's bed in front of the elbow
@@ -680,6 +875,50 @@ fn reported_comparisons_without_a_spread() -> TestResult {
             10.0,
             90.0
         )?
+    );
+    // suwannaphisit2021 (full, CC BY; 20 limbs of 10 fresh-frozen cadavers,
+    // 8 M 2 F, 74.1 ± 5.7 y; R31a section 1.2): the lateral epicondyle to the
+    // radial nerve at the lateral septum by digital caliper, elbow 0, 30, 60,
+    // 90 and 120°, after a triceps split (the nerve's posterior bed opened
+    // over the groove), prone and in lateral decubitus. Read as the nerve's
+    // position against the humerus: its distance from the epicondyle grows
+    // with a proximal slide, so it is compared with minus the model's
+    // excursion at the septum (distal positive). Like for like as far as the
+    // paper goes: whole cadavers (the root is kept: tied), the cadaver bed
+    // opened from the spiral groove to the septum, the shoulder at rest (the
+    // two positions' shoulder angles are not given). Printed only: unpaired
+    // means, a caliper, and spreads labelled SD that behave like SEMs.
+    let groove = cadaver
+        .station_arc("radial", "spiral groove")
+        .ok_or("no groove")?;
+    let septum = cadaver
+        .station_arc("radial", "through the lateral septum")
+        .ok_or("no septum")?;
+    let split = NerveSet::atlas(&arm)?
+        .in_condition(BedCondition::Cadaver)
+        .opened("radial", groove, septum)?;
+    let angles = [0.0, 30.0, 60.0, 90.0, 120.0];
+    let proximal = |nerves: &NerveSet| -> Found<Vec<f64>> {
+        let poses: Vec<[(&str, f64); 1]> = angles.iter().map(|&a| [("elbow_flexion", a)]).collect();
+        let refs: Vec<Pose> = poses.iter().map(|p| &p[..]).collect();
+        let s = follow(nerves, &arm, &refs)?;
+        s.iter()
+            .map(|state| {
+                Ok(-1e3
+                    * (excursion(state, "radial", "through the lateral septum")?
+                        - excursion(&s[0], "radial", "through the lateral septum")?))
+            })
+            .collect()
+    };
+    println!(
+        "radial at the lateral septum, proximal slide from 0° at 0, 30, 60, 90, 120° of elbow \
+         flexion, cadaver, bed opened from the groove to the septum: {} mm; bed intact {} mm; \
+         frictionless {} mm (suwannaphisit2021, distance from the epicondyle less that at 0°: \
+         prone +1.21, +2.55, +3.38, −2.08; lateral decubitus +2.94, +3.08, +2.24, +2.71 mm, at \
+         30 to 120°)",
+        listed(&proximal(&split)?, 2),
+        listed(&proximal(&cadaver)?, 2),
+        listed(&proximal(&free)?, 2)
     );
     // dilley2007 (abstract, living): the ulnar nerve moved 0.7 ± 0.2 mm in
     // the forearm (n 4) with 90° of elbow flexion, "remarkably little": it
@@ -1444,20 +1683,40 @@ fn the_bed_moves_with_the_tissue_on_the_recorded_curl() -> TestResult {
             _ => assert_eq!(now.bound, 0, "{} {}", now.line, now.from),
         }
     }
-    // The two stretches embedded in a body the model has are bound: the
-    // median nerve between the heads of pronator teres, the radial nerve in
-    // the spiral groove under triceps.
-    for (line, from) in [
-        ("median", "between the heads of pronator teres"),
-        ("radial", "spiral groove"),
-    ] {
-        let found = binding
-            .stretches()
+    // The one stretch embedded in a body the model has is bound: the median
+    // nerve between the heads of pronator teres. Neurovascular round 3
+    // (R31a section 1): the radial nerve's spiral groove lies on the
+    // humerus's periosteum, between the triceps heads' bony origins, so it
+    // is grounded on the bones and none of its nodes is bound.
+    let stretch = |b: &TissueBinding, line: &str, from: &str| {
+        b.stretches()
             .iter()
             .find(|s| s.line == line && s.from == from)
-            .ok_or("no stretch")?;
-        assert!(found.bound > 0, "{line} from {from}: no node bound");
-    }
+            .map(|s| s.bound)
+            .ok_or("no stretch")
+    };
+    let pronator = stretch(&binding, "median", "between the heads of pronator teres")?;
+    assert!(
+        pronator > 0,
+        "median between the pronator heads: no node bound"
+    );
+    assert_eq!(stretch(&binding, "radial", "spiral groove")?, 0);
+    // Round 4's ground for the groove, kept as a sensitivity: the lateral
+    // and medial heads of triceps.
+    let triceps = TissueBinding::with_ground(
+        &nerves,
+        &arm,
+        &names,
+        &surfaces,
+        ("radial", "spiral groove"),
+        Ground::Muscle(&["triceps_lateral", "triceps_medial"]),
+    )?;
+    println!(
+        "radial spiral groove: {} nodes bound now (the bones), {} with round 4's triceps ground \
+         (the sensitivity)",
+        stretch(&binding, "radial", "spiral groove")?,
+        stretch(&triceps, "radial", "spiral groove")?
+    );
     let largest = recording
         .frames
         .iter()
@@ -1515,6 +1774,63 @@ fn the_bed_moves_with_the_tissue_on_the_recorded_curl() -> TestResult {
         1e3 * low3,
         1e3 * high3
     );
+    // The sensitivity: the radial nerve's offsets and its excursions with
+    // the groove on triceps, in the living bed and the cadaver bed.
+    let radial = |r: &[(String, f64, f64)]| {
+        r.iter()
+            .find(|(l, _, _)| l == "radial")
+            .map(|&(_, a, b)| (1e3 * a, 1e3 * b))
+            .unwrap_or_default()
+    };
+    let (now, before) = (radial(&range), radial(&offsets(&triceps)?));
+    println!(
+        "radial ground offset over the curl: {:+.2} to {:+.2} mm on the bones (now); {:+.2} to \
+         {:+.2} mm with the groove on triceps (round 4)",
+        now.0, now.1, before.0, before.1
+    );
+    for (name, set) in [
+        ("living", NerveSet::atlas(&arm)?),
+        (
+            "cadaver",
+            NerveSet::atlas(&arm)?.in_condition(BedCondition::Cadaver),
+        ),
+    ] {
+        let follow_with = |b: &TissueBinding| -> Found<Vec<NerveState>> {
+            let mut motion = set.motion();
+            NerveSet::recording_poses(&arm, &recording)?
+                .iter()
+                .zip(&recording.frames)
+                .map(|(q, frame)| {
+                    Ok(motion.move_with_tissue(&arm, q, &b.motion(&frame.surfaces)?)?)
+                })
+                .collect()
+        };
+        let travel = |states: &[NerveState], line: &str, station: &str| -> Found<f64> {
+            let (first, last) = (
+                states.first().ok_or("no frames")?,
+                states.last().ok_or("no frames")?,
+            );
+            Ok(1e3 * (excursion(last, line, station)? - excursion(first, line, station)?))
+        };
+        let (bones, on_triceps) = (follow_with(&binding)?, follow_with(&triceps)?);
+        let peak = |states: &[NerveState]| {
+            states
+                .iter()
+                .filter_map(|s| s.line("radial"))
+                .fold(f64::MIN, |a, l| a.max(100.0 * l.peak_strain_beyond_in_situ))
+        };
+        println!(
+            "  {name} bed: radial at the lateral septum {:+.3} mm start to end (groove on triceps \
+             {:+.3}); posterior interosseous at the Frohse arcade {:+.3} ({:+.3}); radial peak \
+             strain beyond in situ {:+.3} % ({:+.3})",
+            travel(&bones, "radial", "through the lateral septum")?,
+            travel(&on_triceps, "radial", "through the lateral septum")?,
+            travel(&bones, "posterior_interosseous", "arcade of Frohse")?,
+            travel(&on_triceps, "posterior_interosseous", "arcade of Frohse")?,
+            peak(&bones),
+            peak(&on_triceps)
+        );
+    }
     // In the atlas shape and pose the ground is the bone-carried bed: the
     // state is the reference state.
     let rest = nerves.motion().move_with_tissue(

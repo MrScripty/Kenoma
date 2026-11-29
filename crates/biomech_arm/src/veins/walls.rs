@@ -193,12 +193,11 @@ impl VeinBinding {
 /// vein's zero-pressure lumen, vessels round 3's reading of "fully
 /// compressed" (`thalhammer2007`), the vein is shut and the pressure is
 /// held there: the walls then meet each other, which is contact, not the
-/// vein (judgement).
+/// vein (judgement). The held vein's own term pushes with this less the
+/// interstitial pressure (`biomech::vessel::channel::HeldVein`), which is
+/// added back here.
 pub fn held_pressure(law: &VenousTubeLaw, venous: f64, reference: f64, room: f64) -> f64 {
-    held_vein(law, venous, reference)
-        .at(room)
-        .pressure
-        .max(super::INTERSTITIAL)
+    held_vein(law, venous, reference).at(room).pressure.max(0.0) + super::INTERSTITIAL
 }
 
 /// The vein of reference area `reference` at venous pressure `venous` as
@@ -492,7 +491,7 @@ impl WallReader {
                             .map_err(|e| VeinError::Wall(e.to_string()))?;
                         let vein = held_vein(&veins.law, venous, station.reference_area);
                         wall.free = vein.free();
-                        wall.pressure = vein.at(wall.room).pressure.max(super::INTERSTITIAL);
+                        wall.pressure = vein.at(wall.room).pressure.max(0.0) + super::INTERSTITIAL;
                         out.push(wall.pressure);
                         x.push(at);
                         on_wall.push(Some(wall));
@@ -690,9 +689,15 @@ mod tests {
         let law = VenousTubeLaw::oue2017_brachial();
         let reference = std::f64::consts::PI * 1.41e-3_f64.powi(2);
         let venous = 27.6 * MMHG;
-        let free = reference * law.area_ratio(venous);
-        assert_eq!(held_pressure(&law, venous, reference, free), 0.0);
-        assert_eq!(held_pressure(&law, venous, reference, 2.0 * free), 0.0);
+        let free = reference * law.area_ratio(venous - super::super::INTERSTITIAL);
+        assert_eq!(
+            held_pressure(&law, venous, reference, free),
+            super::super::INTERSTITIAL
+        );
+        assert_eq!(
+            held_pressure(&law, venous, reference, 2.0 * free),
+            super::super::INTERSTITIAL
+        );
         let mut last = 0.0;
         for share in [0.95, 0.8, 0.5, 0.2] {
             let p = held_pressure(&law, venous, reference, share * free);
