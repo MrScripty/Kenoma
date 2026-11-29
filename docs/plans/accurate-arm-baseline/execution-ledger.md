@@ -3444,3 +3444,17 @@ Report: `reports/book-w6.md`. Branch `worktree-agent-a30cb0497575c2269`, from `d
 - **CI:** `appendix/build.md` says where the checks run since 2026-11-29 (the simulator's tests locally).
 - **Checks:** `sources.py check` 2,437 ok; `mdbook build book` builds. Not run: `./book/build.sh`, labcheck, tests.
 - **For the lead:** two pinned quotes to re-pin (`arm_part` medial tendon 0.0237 → 0.0203; `arm_catchup` grip 412 → 406) and six stale lab quotes listed in the report, section 3. Numbers: `book-pass-numbers.md`, "W6".
+
+## 2026-11-29 — Research lane R43a: passive force at long lengths, the finger extensors, Frey-Law's 15°
+
+Report: `reports/r43a-passive-long-lengths.md`. Branch `worktree-agent-a5c4207c74de55dcb`, from `dc2af0ef`. One research helper (Frey-Law's protocol and the near-extension literature). Low-resource mode: Python only, no cargo, no tests.
+
+- **The curve's measured bound:** `persad2021`'s JC4, 3.63 µm, l 1.344. No human whole-muscle passive force is measured beyond it, and none of an arm muscle at any length. The nearest data are FCU fascicles to 4.0 µm (`debruin2014`, 20 °C), not like for like.
+- **Signs that the extrapolation overshoots (judged, unlike data):** FCU fascicles rise at 3.2–4.2 per unit of l against the curve's 19.7; spastic FCU's passive force at full wrist extension is 0.7–18 % of its maximum active (`smeulders2004jor`), where normal FCU (l 1.54–1.56) would carry 2.2–3.5 F0 on the curve.
+- **Real muscles do reach the domain** (measured intraoperatively): ECRB 1.41–1.43, brachioradialis 1.42, transfers 1.40, FCU 1.54–1.56.
+- **Extensor indicis:** no length measured in any posture; its operating length is the assumed middle-of-range rule. Extensor digitorum in vivo: l 1.21 with the fingers fully flexed, and only 0.057 of l from extended to flexed (`llewellyn2008`, 3 adults), against 0.20 per 90° of MCP flexion on the line's lever (derived). Real EI beyond 1.34 at 60° of wrist flexion with the fingers closed: judged plausible; 1.58 judged unlikely.
+- **Frey-Law at 15°:** not a passive question. Frey-Law subtracted each angle's relaxed torque; the shortfall is 27.4 N·m against a relaxed moment of about 0.5 N·m. Set angles: `pinter2010` (11 adults) found a set 10° to be a real 32° during flexion MVCs; at a mapped real ≈ 35° the model would be about −1.04 SD (judged transfer). Frey-Law's 15° is 0.90 of peak, Pinter's real 32° is 0.52.
+- **Proposed like-for-like tests** (nothing loosened): subtract the model's relaxed moment per angle; print the mapped-angle comparison; a `pinter2010` normalised test once Table 2's signs are read; `knutson2000`'s extrinsic MCP moment for tenodesis once read in full.
+- **Correction:** `passive-m1.md` section 2's f(1.34) = 0.084 should be 0.043 (0.084 is at l 1.374).
+- **Sources:** 10 new in `reference/sources/r43a.toml`. **Data requests:** sections 1.R43a (8 rows), 4 (2) and 5 (2, plus the passive-force row extended); none sent.
+- **Checks:** `r43a_passive.py` 5 of 5; `sources.py check` ok; `mdbook build book` run. Not run: `./book/build.sh`, labcheck, any cargo build or test.

@@ -423,6 +423,19 @@ Listed, not sent.
 | Valero-Cuevas laboratory: `valerocuevas2007`'s data for both specimens; the centre of `smutz1998`'s and `valerocuevas2003`'s orthogonal CMC axes | | An independent test of the network law (the second finger); the point c the lever transform assumes | H2h 1.1, 7 | the authors |
 | Sarrafian SK et al. (1970), J Bone Joint Surg Am; Garcia-Elias M et al. (1991), J Hand Surg Am (volumes and pages to be confirmed) | | Measured strains or tensions in the hood's slips, a test of the network law not built from `valerocuevas2007` | H2h 7 | library |
 
+### 1.R43a From R43a (passive force at long lengths, the finger extensors, Frey-Law's 15°, `r43a-passive-long-lengths.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Knutson JS, Kilgore KL, Mansour JM, Crago PE (2000). J Biomech 33:1675 (`knutson2000`) | [10.1016/s0021-9290(00)00159-7](https://doi.org/10.1016/s0021-9290(00)00159-7) | The index MCP's passive moment-angle curves at seven wrist angles in 8 subjects, with the extrinsic and intrinsic split: the like-for-like tenodesis test, and the size of the finger extensors' passive pull at 60° of wrist flexion | R43a section 3 | library |
+| Su FC et al. (2005). Clin Biomech 20:491 (`su2005`) | [10.1016/j.clinbiomech.2005.01.002](https://doi.org/10.1016/j.clinbiomech.2005.01.002) | Relaxed finger angles across wrist angles in 50 adults, full text: an acceptance target for the tenodesis posture | R43a section 3 | library |
+| Pinter IJ et al. (2010). J Electromyogr Kinesiol 20:923 (`pinter2010`): published Table 2 | [10.1016/j.jelekin.2010.05.001](https://doi.org/10.1016/j.jelekin.2010.05.001) | The torque-angle cubic's coefficients with their signs (the author PDF's text lost them), for a like-for-like normalised elbow flexion test against real angles | R43a section 4.3 | publisher page or library |
+| Tsunoda N et al. (1993). Eur J Appl Physiol 66:235 (`tsunoda1993`) | [10.1007/bf00235099](https://doi.org/10.1007/bf00235099) | Elbow flexion torque down to 15° of flexion in 18 men and 15 women: a third near-extension point | R19d, R43a section 4.3 | library |
+| Smeulders MJ et al. (2004). J Orthop Res 22:1331 (`smeulders2004jor`) | [10.1016/j.orthres.2004.04.006](https://doi.org/10.1016/j.orthres.2004.04.006) | FCU's intraoperative passive force at full wrist extension in N, the muscle lengths and the patients' ages: the one whole-muscle passive force at the end of a forearm muscle's range | R43a section 2.2 | library |
+| Lieber RL et al. (1996) J Hand Surg 21A:612 (`lieber1996fcu`); Lieber RL, Fridén J (1997) J Biomech Eng 119:386 (`lieber1997fcu`) | [10.1016/s0363-5023(96)80012-8](https://doi.org/10.1016/s0363-5023(96)80012-8) | FCU's sarcomere lengths at full wrist extension (4.16-4.22 um, l 1.54-1.56) with SDs and the finger and elbow posture, in full text | R43a section 3.2 | library |
+| Persad LS et al. (2023) J Biomech 159:111798 (`persad2023`); Binder-Markey BI et al. (2023) J Physiol 601:1817 (`bindermarkey2023`) | [10.1016/j.jbiomech.2023.111798](https://doi.org/10.1016/j.jbiomech.2023.111798) | Per-patient passive force and sarcomere length at the four configurations: how far beyond 3.63 um the longest patients went | R43a section 1 | library, or the authors |
+| Fridén J, Lieber RL (2003). Muscle Nerve 27:157 (`friden2003`) | [10.1002/mus.10247](https://doi.org/10.1002/mus.10247) | Normal upper-extremity fibres' passive stress against sarcomere length, and the range reached (shape only; fibre scale) | R43a section 2.1 | library |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
@@ -595,6 +608,8 @@ No one has been contacted. Personal e-mail addresses are deliberately left out; 
 | medium | Lieber RL (UCSD), for `loren1995` | Donor age and sex, and per-specimen strain and modulus at P0 for the five wrist tendons | The model's forearm tendon strains rest on its means; demographics are missing from the paper | R38a section 3.1 |
 | low | Grinspan GA, Benech N, authors of `grinspan2023` | Per-subject relaxed longitudinal shear moduli of biceps, brachialis and brachioradialis | The brachialis's ground-substance modulus (7.69 kPa pooled) on individual data | R38a section 4.1 |
 | low | Lake SP (Soslowsky lab), for `lake2009`, `lake2010` and the 2016-2017 shear papers | Tabulated supraspinatus tendon moduli and shear moduli | The cuff tendons' stiffness and a tendon matrix shear modulus | R38a sections 3.3, 4.2 |
+| medium | The Lieber and Fridén groups (Shirley Ryan AbilityLab; Sahlgrenska) | Any intraoperative passive tension recorded with sarcomere length in normally innervated forearm donors (ECRL, FCU, brachioradialis, extensor indicis), especially beyond 3.6 um | The line muscles' passive curve is unmeasured beyond l 1.344, and these donors are measured there (FCU 4.16-4.22 um, brachioradialis 3.83 um) | R43a |
+| medium | The Murray laboratory (Northwestern), microendoscopy | Extensor digitorum or indicis sarcomere lengths at combined wrist and finger flexion, if recorded | Whether the extensors pass l 1.34 in the tenodesis posture; the model's extensor indicis needs 5 F0 there | R43a |
 
 Authors who are also listed in section 1 as a route to a paper copy (Hughes group for Langenderfer, Gordon group for Ocran, Kanehisa lab for Yoshitake, Herbert group for Hodges, Flynn and Taberner at Auckland, the Weiss lab for Bonifasi-Lista) are not repeated here.
 
@@ -653,7 +668,9 @@ Literature searches still open (no measurement needed yet): a measured elbow fle
 **Local-only check sources (owner, 2026-11-18).** MyoHand (`myo-sim`, MyoHub's MuJoCo models, derived from MoBL-ARMS and 2nd-Hand) and the ARMS hand and wrist model (`mcfarland2023`, `simtk-arms-hand`, under a SimTK Custom Use Agreement) may be downloaded later as **local-only check sources**: kept git-ignored under `local/`, used to compare our model against, and never included in the public dataset. Neither their files nor values copied from them are committed. They are not downloaded yet. The same policy is recorded in the three registry entries' notes.
 
 ---
-| high | Human whole-muscle passive force against sarcomere length beyond 3.6 micrometres (normalised length above 1.34), with PCSA and the same subjects' slack, in any upper-limb muscle (intraoperative buckle or tendon transducer, as persad2021); the model's curve is extrapolated there, and 31 of 48 tabulated muscles reach it | passive-m1 section 7 |
+| high | Human whole-muscle passive force against sarcomere length beyond 3.6 micrometres (normalised length above 1.34), with PCSA and the same subjects' slack, in any upper-limb muscle (intraoperative buckle or tendon transducer, as persad2021); the model's curve is extrapolated there, and 31 of 48 tabulated muscles reach it | passive-m1 section 7; R43a section 2 (the likeliest route is a normally innervated forearm donor in tendon-transfer surgery: FCU, ECRL or brachioradialis, whose sarcomere lengths are already measured there) |
+| high | In vivo sarcomere length of extensor indicis and extensor digitorum (microendoscopy) at wrist 0, 30 and 60° of flexion, each with the fingers extended and fully flexed; young adults of both sexes, EMG-quiet | R43a section 3 |
+| high | Maximal isometric elbow flexion torque with the real elbow angle measured (motion capture or imaging) at dynamometer-set 10-30°, in Frey-Law's posture (shoulder 25° flexed, forearm supinated), both sexes; the relaxed torque at each angle recorded separately | R43a section 4 |
 
 ## 6. Corrections found while compiling
 
