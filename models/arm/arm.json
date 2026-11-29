@@ -5170,7 +5170,7 @@
             ],
             "radius": 0.0124,
             "sense": "negative",
-            "least_turn": -0.7853981634,
+            "least_turn": -1.4000876192,
             "held": true,
             "friction": 0.03
           }
@@ -5204,7 +5204,7 @@
             ],
             "radius": 0.0124,
             "sense": "negative",
-            "least_turn": -0.7853981634,
+            "least_turn": -1.4000876192,
             "held": true,
             "friction": 0.03
           }
@@ -5238,7 +5238,7 @@
             ],
             "radius": 0.0115,
             "sense": "negative",
-            "least_turn": -0.7853981634,
+            "least_turn": -1.3216938552,
             "held": true,
             "friction": 0.03
           }
@@ -5272,7 +5272,7 @@
             ],
             "radius": 0.0074,
             "sense": "positive",
-            "least_turn": 0.7853981634,
+            "least_turn": -1.6419659417,
             "held": true,
             "friction": 0.1
           }
@@ -5306,7 +5306,7 @@
             ],
             "radius": 0.0074,
             "sense": "positive",
-            "least_turn": 0.7853981634,
+            "least_turn": -1.5749388742,
             "held": true,
             "friction": 0.1
           }
@@ -5340,7 +5340,7 @@
             ],
             "radius": 0.0074,
             "sense": "positive",
-            "least_turn": 0.7853981634,
+            "least_turn": -1.1626443264,
             "held": true,
             "friction": 0.1
           }
@@ -5392,7 +5392,7 @@
               ],
               "radius": 0.0066,
               "sense": "negative",
-              "least_turn": -0.7853981634,
+              "least_turn": -1.3710135498,
               "held": true
             }
           }
