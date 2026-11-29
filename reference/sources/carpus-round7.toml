@@ -1,0 +1,35 @@
+# Carpus round 7 (2026-11-29): the measured pisiform adopted, FCU's ligaments able to go slack, the
+# pisiform's and the first metacarpal's seats against the Brown carpal database
+# (docs/plans/accurate-arm-baseline/reports/carpus-round7.md).
+# Format: see reference/sources/README.md. "Helper" marks what the round's one research helper read and
+# the lane did not re-read. Its downloads sit in the main checkout's git-ignored local/research-data/cr7-helper/.
+
+[ombaba2010]
+citation = "Ombaba J, Kuo M, Rayan G (2010). Anatomy of the ulnar tunnel and the influence of wrist motion on its morphology. Journal of Hand Surgery (American) 35(5):760-768."
+doi = "10.1016/j.jhsa.2010.02.028"
+url = "https://europepmc.org/article/MED/20438994"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "Carpus round 7, helper, abstract. 10 fresh-frozen hands: the pisohamate arcade (a fibrous arch over the ulnar tunnel's hiatus, judged not the pisohamate ligament itself) 21.5 mm long (18-26) at the neutral wrist and 24.5 mm in flexion; its hiatus 11.0 x 6.0 mm, narrowing to 1.5 mm in flexion. Not used as the ligament's length."
+
+[adamczyk2008]
+citation = "Adamczyk C, Milz S, Tischer T, Putz R, Benjamin M (2008). An immunohistochemical study of the extracellular matrix of entheses associated with the human pisiform bone. Journal of Anatomy 212(5):645-653."
+doi = "10.1111/j.1469-7580.2008.00887.x"
+url = "https://europepmc.org/article/MED/18399959"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "Carpus round 7, helper, abstract. Elderly dissecting-room cadavers: the pisohamate and pisometacarpal ligaments have fibrocartilaginous entheses at both ends, more so at the pisiform, as tendons have where they are loaded in compression and tension; read as the ligaments carrying FCU's pull (judged). No lengths or stiffness."
+
+[moraux2012]
+citation = "Moraux A, Vandenbussche L, Demondion X, Gheno R, Pansini V, Cotten A (2012). Anatomical study of the pisotriquetral joint ligaments using ultrasonography. Skeletal Radiology 41(3):321-328."
+doi = "10.1007/s00256-011-1188-1"
+url = "https://europepmc.org/article/MED/21560006"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "Carpus round 7, helper, abstract. Ultrasound of the pisohamate, pisometacarpal and ulnar pisotriquetral ligaments; their thicknesses are in the paywalled text, not read. A lead for the ligaments' sections."
