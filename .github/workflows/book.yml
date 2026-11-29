@@ -117,9 +117,9 @@ jobs:
 
   checks:
     runs-on: ubuntu-24.04
-    # On a 24-core workstation the builder's check takes about 13 minutes in this
-    # profile and the tests about 7; a hosted runner has four slower cores.
-    timeout-minutes: 180
+    # On a hosted runner (four cores) the builder's check takes about 11 minutes,
+    # mostly compiling, and the rest about 2.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -148,36 +148,10 @@ jobs:
       - name: Lints
         if: ${{ !cancelled() }}
         run: cargo clippy --locked -p biomech -p biomech_arm -p biomech_labs -p biomech_wasm -p arm_builder --all-targets -- -D warnings
-      # --no-fail-fast: without it cargo stops at the first test file that
-      # fails and a second failure stays hidden behind it. Tests that compare
-      # the model with measurements fail until the model meets them; the step
-      # lists every failure in the job summary and does not fail the job.
-      - name: Tests of the simulator, the arm model, its builder and the laboratories (measured comparisons reported)
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          mkdir -p target
-          cargo test --locked --no-fail-fast -p biomech -p biomech_arm -p arm_builder -p arm_volume -p biomech_labs -p biomech_wasm 2>&1 | tee target/test-output.txt
-      - name: Summarise the tests
-        if: ${{ !cancelled() }}
-        run: |
-          {
-            echo '## Tests'
-            echo
-            echo 'Tests that compare the model with measurements fail by design until the model meets them; they never block publishing.'
-            echo
-            echo '```'
-            grep -E '^test result:|^     Running|FAILED|^failures:$|^    [A-Za-z0-9_:]+$' target/test-output.txt | tail -n 400 || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Keep the test output
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: test-output
-          path: target/test-output.txt
-          if-no-files-found: ignore
+      # The simulator's tests (about 1,500, many of which run the solver) are
+      # not run here: on a hosted runner they take far too long (owner,
+      # 2026-11-29). Run them locally with
+      #   cargo test --release --no-fail-fast -p biomech -p biomech_arm -p arm_builder -p arm_volume -p biomech_labs -p biomech_wasm
 
   proofs:
     runs-on: ubuntu-24.04

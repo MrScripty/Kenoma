@@ -91,7 +91,7 @@ It needs a graphics adapter that wgpu supports (Vulkan, Metal or DirectX 12). `c
 
 OpenSim is used only to generate comparison tables for the tests. Nothing in the simulator depends on it.
 
-Tests that compare the model with a measurement are never loosened to pass, so some of them fail until the model meets the measurement; the continuous integration lists them without stopping the book's publication.
+Tests that compare the model with a measurement are never loosened to pass, so some of them fail until the model meets the measurement. Many of the simulator's tests run the solver, so they run locally (`cargo test --release --no-fail-fast`), not in continuous integration. Continuous integration builds the book, exercises every laboratory in a browser, checks the source registry, the builder's reproducibility and the lints, and builds the proofs.
 
 Third-party data that the simulator does not read directly, and every MRI, CT or X-ray image, are kept out of the repository: the research scripts that use them fetch them into the git-ignored `local/research-data/` and check them against the sha256 manifests committed beside the scripts.
 
