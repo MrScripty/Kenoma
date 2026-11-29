@@ -2286,3 +2286,18 @@ New chapter `arm/bone-shapes.md` (between `arm/shape-variation.md` and `arm/bone
 **"What stage 3 will do"**: `ownmesh-stage2.md` section 6 (span 27.85 against 27.46 ± 1.52). The two owner questions are named in the chapter only as pending choices.
 
 **Also changed:** `arm/limits.md` ("Checking against imaging": four comparisons, a line on the staged mean bones, 4.4–4.7 %); `arm/shape-variation.md`'s Next line; 28 terms in `glossary/arm.md`, with "Mean shape" and "Shape mode" widened to bones; "Hounsfield unit" in `glossary/joints.md`.
+
+## From integration lane I1 (the merged model's first full count; `reports/integration-2026-11-28.md`)
+
+**Done by I1, 2026-11-28** (each value re-measured on the merged base `26fc146d`, measure profile, from the lab readouts and test prints; old → new). Causes: carpus round 4's ECU groove (`e4ee4249`) for the line-model numbers; ST1's `LOOSE_TISSUE_SHEAR_STIFFNESS` 1e6 → 2e6 for the strips.
+
+- **`arm/anatomy.md`**, joint-levers steps 1, 3 and 7: positive side 83.34 → 83.40 N·m; ECU at 20° −12.47 → −12.36 mm; ECU about wrist flexion, thumb up −4.555 → −5.783 mm, palm up −6.849 → −6.483 mm. The two "awaits re-measurement" notes removed.
+- **`muscle/whole-arm-1d.md`**: step 8 (whole-arm lab) the same ECU readings, −4.555 → −5.783 and −6.849 → −6.483 mm, the old values kept in the text; weight-curl steps 2–4: stretch −2.64 → −2.63 J (with and without the weight), brachialis at 110° 0.20 → 0.19.
+- **`arm/scaling.md`**: the worked table 68.19 → 68.24, by hand 76.47 → 76.53, model 76.32 → 76.38, 0.976 → 0.977; straightening 35.56 → 35.55, by hand 39.88 → 39.87 (39.86 and 0.640 unchanged); steps 1, 3, 4, 6: 76.32 → 76.38, 77.50 → 77.56 N·m, 1.302 → 1.303, means 1.104 → 1.105 and 0.976 → 0.977 (1.015, 1.068 and 2.56 unchanged); the table's wrist-back column 0.62/0.79/0.58/0.91/0.80/mean 0.74 → 0.63/0.80/0.59/0.92/0.82/0.75.
+- **`solving/line-and-tissue.md`**: the lines' moment 12.5 → 12.6 N·m (12.553), their share 19 % → 19.5 % (written "20 % (19.5 %)"); 51.7, 7.15, 2.4 and the three moment arms unchanged.
+- **`joints/real-elbow.md`**: step 7, at 60° 321 → 323 N; the curl table 8.593/8.684 → 8.595/8.686 J, 884/2,074 → 883/2,097 steps; slides 1.17 → 1.16 mm; peak 471 → 472 N, 417/65 → 418/66 N, 24.0 → 24.1 times; held at 25° 316 → 317 N; the energy table 8.684 → 8.686 J, 7.975 → 7.977 J (twice); cartilage 27.2 → 27.1 mJ; the summary's 471 → 472 N.
+- **`interfaces/interface-laws.md`**: k_t's derivation rewritten for R14i's 2 × 10⁶ Pa/m (iatridis2003, osamura2007, bernabei2016 and the MR-elastography slip bound; R13c's 10⁶ named as the value until ST1); the worked example's slip 0.07 → 0.03 mm; step 3: 1 → 2 kPa per mm, 0.300 → 0.228 mm, 12.0 → 12.4 mN, 224 → 268 Pa; step 4: 5.2 → 5.3 mN, 0.282 → 0.204 mm at 1000 Pa ("close to the 0.228 mm at 300 Pa").
+- **`joints/fitting-to-ct.md`**: no change; the test now quotes the book lane's reworded sentence (4.65° unchanged).
+- **`accuracy/disagreements.md`**: the merged model's count (1,466 passed, 24 failed, 122 ignored; 13 left failing after the re-pins: 11 against measurement, 2 against the model itself), and the relaxed elbow's 2.69 N·m/rad.
+
+**Not re-measured (left as they were):** `real-elbow.md`'s welded-hand peak (443 N, "about 28 N" from the finger muscles) and its range 247–364 N (the test's ±1.5 N windows pass; the exact readings were not printed); `scaling.md`'s 0.87 and 0.72 with co-contraction (no test prints them); `line-and-tissue.md`'s 31.2 N·m for the bodies at 20° (the bodies do not include ECU).
