@@ -30,7 +30,7 @@ RELEASES = [
         'title': 'BodyParts3D release 4.0 (2013-05-16), IS-A tree, 99 % polygon reduction',
         'identity_file': 'archive_identity.json',
         'identity_key': 'isa',
-        'release_note': 'sources/release_4.0_e.html',
+        'release_note': 'local/research-data/bodyparts3d-4.0-documents/release_4.0_e.html (not committed)',
         'data': c.DATA,
         'audit': c.AUDIT,
     },
@@ -199,7 +199,8 @@ def main():
             'y': 'towards posterior (anterior is negative y)',
             'z': 'towards superior (head)',
             'handedness': 'right-handed',
-            'documented_in': 'sources/coordinate_system.png (axes) and the Bounds(mm) '
+            'documented_in': 'local/research-data/bodyparts3d-4.0-documents/coordinate_system.png (axes; not '
+                             'committed) and the Bounds(mm) '
                              'line of every release-4.0 file header (unit)',
         },
         'files_are_unmodified': True,

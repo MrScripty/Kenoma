@@ -579,7 +579,9 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The line muscles beside them, fully active: bending moment"
         )?,
-        12.5,
+        // 12.5 before carpus round 4 moved ECU into its groove (12.553 now;
+        // re-pinned by integration lane I1, 2026-11-28).
+        12.6,
         0.1
     ));
     assert!(quoted(

@@ -1267,11 +1267,15 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // Re-pinned again in the book pass 2026-11-28 after R26b's pronator
     // teres (6.0 cm): before it 8.555 and 8.650 J, 887 and 2039 steps,
     // 17.7 %, 473, 421, 64 N, 24.1, 7.941 J, 2.5 and 27.4 mJ.
+    // Re-pinned by integration lane I1 (2026-11-28) after carpus round 4
+    // held ECU in its groove on the ulnar head (e4ee4249; the model's own
+    // values): before it 8.593 and 8.684 J, 884 and 2074 steps, 1.17 mm,
+    // 471, 417, 65 N, 24.0, 7.975 J and 27.2 mJ.
     // Re-pinned in passive round M1 (2026-11-28; the model's own values):
     // persad2021's passive curve for every line muscle, the measured
     // operating lengths of triceps, biceps and brachioradialis, the
-    // deactivation time re-fitted to 0.063 s. Before it (R26b's base, not
-    // re-pinned since): 0.019° and 0.025°, 8.595 and 8.686 J, 883 and 2097
+    // deactivation time re-fitted to 0.063 s. Before it (integration lane
+    // I1's values): 0.019° and 0.025°, 8.595 and 8.686 J, 883 and 2097
     // steps, 1.16 mm, 2.3°, 17.4 %, 472 N at 31°, 418 and 66 N, 262 N, 24.1,
     // 13.3, 0.705 and 0.004 J, 7.977 J, 2.6 and 27.1 mJ. The fibres do 2.2 J
     // more work because the relaxed muscles store and return far less

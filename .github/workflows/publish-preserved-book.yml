@@ -1,4 +1,8 @@
-name: Publish preserved Kenoma book
+name: Check preserved Kenoma book
+# Until 2026-11-28 this workflow published the preserved education book to
+# GitHub Pages. Pages now shows the book in book/ (.github/workflows/book.yml;
+# owner, 2026-11-28), so it only verifies and assembles the preserved bytes, by
+# hand, and deploys nothing. It no longer runs on push.
 on:
   workflow_dispatch:
     inputs:
@@ -6,25 +10,17 @@ on:
         description: 'Immutable prepared publication payload commit (40-character SHA)'
         required: true
         type: string
-  push:
-    branches: [main]
-    paths: ['.github/publications/kenoma-20261009.json']
 permissions:
   contents: read
 concurrency:
   group: kenoma-preserved-publication
   cancel-in-progress: false
 jobs:
-  publish:
+  verify:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Read the deployment-only instructions
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -58,10 +54,3 @@ jobs:
           persist-credentials: false
       - name: Verify and assemble preserved bytes without rebuilding
         run: python3 .github/scripts/assemble-preserved-book.py source payload _site
-      - name: Upload the approved preserved site
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
-        with:
-          path: _site
-      - name: Publish to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

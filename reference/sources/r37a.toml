@@ -1,0 +1,89 @@
+# Research lane R37a (2026-11-28): muscle architecture beyond holzbaur2005's second-hand table,
+# forearm muscle volumes in living adults, and sarcomere lengths at stated postures
+# (docs/plans/accurate-arm-baseline/reports/r37a-architecture.md).
+# Format: see reference/sources/README.md. "R37a helper" marks what the lane's one research
+# helper read; the lane re-read every number its report uses (Table 3 of riem2026 from the
+# rendered page; viladieguez2026 Table 1 and langenderfer2006 Table 2 through two independent
+# text extractions each). Existing entries updated by this lane: lieber1992, jacobson1992,
+# friden2001deltoid, mathewson2014.
+
+[viladieguez2026]
+citation = "Vila-Dieguez O, Seiden GG, Eng CM, Dupuis F, Abrams GD, Lieber RL, Taylor AB, Ward SR (2026). Glenohumeral and scapulothoracic muscle architecture in middle-aged and elderly individuals. Annals of Anatomy 269:153367."
+doi = "10.1016/j.aanat.2026.153367"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13814345/"
+read = "full"
+verified = "2026-11-28"
+licence = "author manuscript in PMC; no open licence stated in the text read"
+licence_class = "unknown"
+notes = "Read through two text extractions of the PMC author manuscript (R37a helper and lane); the PDF was not rendered. 12 middle-aged cadaver shoulders (5 F, 7 M; 50 +/- 6 y; 170.8 +/- 11.4 cm; 73.4 +/- 11.0 kg) positioned at 0 deg abduction, flexion and lateral rotation, fixed by 72 h immersion in 10 % buffered formaldehyde or gravity perfusion; fibre bundles of about 10-20 fibres from three regions; laser-diffraction sarcomere length; fibre length normalised to 2.7 um; mean +/- SE; per-muscle n not stated. The elderly group ('previously published data from 20 elderly individuals') is ward2006cuff, which reports 10 shoulders: a conflict recorded, not resolved. Table 1 middle-aged rows in b_r37a_series_at_2p7um.csv (derived; the verbatim transcription is local only): normalised fibre length deltoid anterior 121.42 +/- 4.55, middle 101.97 +/- 8.29, posterior 113.91 +/- 6.85, teres major 107.36 +/- 8.26, pectoralis major clavicular 138.07 +/- 8.27, sternocostal 162.96 +/- 7.83 mm (pennation 9.3, 5.0, 10.0, 9.1, 25.7, 31.9 deg). Its supraspinatus, infraspinatus, teres minor and subscapularis rows equal mathewson2014's human rows to the last digit (mass, lengths, PCSA and their errors), so mathewson2014's 'unpublished' human shoulders are these 12, and the two are one series, not two (R37a). No coracobrachialis, pectoralis abdominal part or latissimus."
+
+[langenderfer2006]
+citation = "Langenderfer JE, Patthanacharoenphon C, Carpenter JE, Hughes RE (2006). Variability in isometric force and moment generating capacity of glenohumeral external rotator muscles. Clinical Biomechanics 21(7):701-709."
+doi = "10.1016/j.clinbiomech.2006.02.010"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1540460/"
+read = "full"
+verified = "2026-11-28"
+licence = "author manuscript in PMC; no open licence stated in the text read"
+licence_class = "unknown"
+notes = "Read through two text extractions of the PMC author manuscript (R37a helper and lane). 10 fresh-frozen cadaver shoulders (7 M, 3 F; ages not reported); 'rigor was assumed to develop with the humerus in neutral rotation and 10 deg abduction'. Muscle and fascicle lengths measured by caliper 'immediately following dissection' (fresh); the muscles then fixed off the bone in 20 % formalin for 1 week, fascicles dissected from the fixed interior and their sarcomere lengths measured by laser diffraction (45 per sub-region); optimal fascicle length = fresh fascicle length x 2.8 um / sarcomere length (Walker and Schrodt 1974). Table 2 (mean (SD)) in b_r37a_series_at_2p7um.csv (derived; the verbatim transcription is local only): supraspinatus 3, infraspinatus 4 sub-regions and teres minor. R37a judges the normalisation not like for like (a fresh length divided by a sarcomere length of excised, fixed tissue) and leaves it out of the pooled fibre lengths, giving it as a sensitivity; its lengths are 1.2-1.7 times ward2006cuff's. Same group as langenderfer2004, holzbaur2005's shoulder source (still closed)."
+
+[riem2026]
+citation = "Riem L, Pinette M, DuCharme O, Pabon V, Morris J, Coggins A, Harold L, Costanzo KE, Cousins M, Hein R, Rhodes M, Lievens E, Shah R, Feng X, Benusa SD, Breeding T, Nelson MD, Derave W, Blemker SS (2026). Big bones mean big muscles: an MRI-based dataset of muscle-bone-body size relationships across 70 human muscles of the upper limb, trunk, and lower limb. Journal of Applied Physiology 140:1-19."
+doi = "10.1152/japplphysiol.00772.2025"
+url = "https://biblio.ugent.be/publication/01KGSQN5Y6M8MWYRPMY6RGZRJ7"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0 (p. 1 of the published version, Ghent University repository copy)"
+licence_class = "non-commercial"
+notes = "Published version read from the Ghent University repository (R37a helper); Table 3 (p. 8) re-read by the lane from the rendered page; bioRxiv preprint 10.1101/2025.04.01.646599 (48 adults, all rights reserved) and its supplement read for the atlas. 102 healthy adults (53 F, 49 M; 30 +/- 9 y, 19-50; 1.72 +/- 0.11 m; 71.2 +/- 11.1 kg), four sites (Virginia, Ghent, Wisconsin, Texas at Arlington); whole-body 3-D Dixon MRI, AI (CNN) segmentation with manual review; left and right averaged. Table 3: volume (mL), percentage of total muscle volume, fat fraction and asymmetry, combined, female and male, for 70 muscles or groups: forearm rows anconeus, supinator, pronator teres and quadratus, brachioradialis, ECU, FCU, FDS, FDP, FPL, 'extensor carpi radialis' (both), 'flexor carpi radialis and palmaris longus', 'digit extensors' and 'deep forearm extensors' (parts not listed in the text read; R37a takes them as EDC + EDM and APL + EPB + EPL + EIP, judged); no individual APL, EPB, EPL, EI, EDM, ECRL or PL. NON-COMMERCIAL licence: the verbatim table is kept only in local/research-data/r37a/ (git-ignored); derived volume shares feed R37a's comparison. Pronator quadratus segmentation was the least repeatable (Dice about 0.83, R37a helper)."
+
+[llewellyn2008]
+citation = "Llewellyn ME, Barretto RPJ, Delp SL, Schnitzer MJ (2008). Minimally invasive high-speed imaging of sarcomere contractile dynamics in mice and humans. Nature 454(7205):784-788."
+doi = "10.1038/nature07104"
+url = "https://web.stanford.edu/group/schnitzerlab/publications/nature07104.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "authors' laboratory copy; journal copyright"
+licence_class = "closed"
+notes = "Read in the authors' laboratory PDF (R37a). Second-harmonic microendoscopy (350 um probe) in the proximal extensor digitorum of 3 healthy adults (sex and age not reported), forearm and wrist braced (angles not stated): mean sarcomere length with the fingers fully flexed 3.15 +/- 0.03, 3.39 +/- 0.01 and 3.25 +/- 0.05 um, fully extended 2.97 +/- 0.03, 3.24 +/- 0.02 and 3.12 +/- 0.02 um (SEM over 7-17 trials; Results and Fig. 4 legend). In b_r37a_series_at_2p7um.csv (derived; the verbatim transcription is local only). Mean 3.26 and 3.11 um, 1.21 and 1.15 of 2.7 um (our arithmetic): the extensor digitorum on the descending limb in both postures, in life."
+
+[dediego2022]
+citation = "de Diego M, Casado A, Gomez M, Ciurana N, Rodriguez P, Avia Y, Cuesta-Torralvo E, Garcia N, San Jose I, Barbosa M, de Paz F, Pastor JF, Potau JM (2022). Elbow extensor muscles in humans and chimpanzees: adaptations to different uses of the upper extremity in hominoid primates. Animals 12(21):2987."
+doi = "10.3390/ani12212987"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9655010/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read through a text extraction of PMC (R37a). 5 human upper limbs, all male, 81-91 y (mean 85.8), frozen at -18 C without chemical fixation; fascicle length not normalised to sarcomere length (normalised by mass^(1/3) instead). Table 1: anconeus fascicle length 3.3 +/- 0.4 cm, mass 5.5 +/- 1.4 g, PCSA 1.4 +/- 0.3 cm2; triceps 11.2 +/- 2.6 cm. Not like for like with the model's optimal fibre lengths; a candidate only."
+
+[gomez2022]
+citation = "Gomez M, Casado A, de Diego M, Pastor JF, Potau JM (2022). Anatomical and molecular analyses of the deltoid muscle in chimpanzees (Pan troglodytes) and modern humans (Homo sapiens): similarities and differences due to the uses of the upper extremity. American Journal of Primatology 84:e23390."
+doi = "10.1002/ajp.23390"
+url = "https://doi.org/10.1002/ajp.23390"
+read = "full"
+verified = "2026-11-28"
+licence = "open access (Creative Commons licence stated by the publisher's footer; exact licence not recorded)"
+licence_class = "unknown"
+notes = "Read by the R37a helper in the University of Barcelona repository copy. 6 men, 81-91 y, frozen at -18 C without fixation; fascicle length not normalised to sarcomere length. Table 1 (p. 5): deltoid fascicle length clavicular 7.5 (0.6), acromial 4.5 (0.7), spinal 9.2 (1.2) cm; PCSA 4.0, 20.9, 5.0 cm2; mass 192.7 (75.3) g. Not like for like; a candidate only."
+
+[normand2025]
+citation = "Normand M, Effatparvar MR, Lavoie F-A, Brismee J-M, Sobczak S (2025). Distribution of strength potential of the thumb muscles and their relationship to trapeziometacarpal osteoarthritis: an exploratory cadaveric study. Clinical Biomechanics 124:106489."
+doi = "10.1016/j.clinbiomech.2025.106489"
+url = "https://depot-e.uqtr.ca/11910/1/SOBCZAK_S_106_ED.pdf"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in the UQTR repository copy (R37a). 19 hands of 10 cadavers (79.2 +/- 7.1 y, 60 % male); thumb muscles including APL, EPB, EPL and FPL; fascicle length as the median of 25 random sites, not normalised to sarcomere length. Not like for like with the model's optimal fibre lengths; a lead for thumb PCSA ratios only."
+
+[vetter2023]
+citation = "Vetter S, Hepp P, Schleichardt A, Schleifenbaum S, Witt M, Roth C, Kohler H-P (2023). Effect of isokinetic eccentric training on the human shoulder strength, flexibility, and muscle architecture in physically active men: a preliminary study. PLoS ONE 18:e0293439."
+doi = "10.1371/journal.pone.0293439"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC10729965/"
+read = "full"
+verified = "2026-11-28"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read by the R37a helper (Europe PMC XML). Physically active young men (23.3 +/- 3.9 y); infraspinatus DTI tractography, fascicle length at baseline 66.55 (6.15) mm (Table 2), about 7 analysed; not normalised to sarcomere length. A candidate, not like for like."
+

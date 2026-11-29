@@ -4,7 +4,7 @@ This file records the licence evidence for every mesh under `original/` and for 
 
 **Release 4.0 only.** The model uses release 4.0, under CC BY 4.0, and nothing else. Release 3.0 is kept only locally for comparison and is never distributed. In the repository owner's words (2026-11-16, issue I48): "We should move from bodyparts3d 3.0 to 4.0 since it has a better license and drop the 3.0 data from the repo, including rewriting the commit history. We can store it local as gitignored for comparison until we decide the data from 3.0 has no value." The release-3.0 meshes, documents and archive directories were removed from the branch's history and are kept, git-ignored, under `local/bodyparts3d-release3/` at the paths they had in the repository (`models/atlas/README.md`, "Release 4.0 only").
 
-**What this repository stores.** Only release 4.0: the 138 meshes under `original/release4.0_isa_obj99/`, the 18 adapted vessel meshes under `vessels_interim/` (verdict table), and under `sources/` the documents distributed inside the release-4.0 directory (its README, release note, coordinate-system figure and part lists) together with the CC BY 4.0 legal code. The release-3.0 meshes and the paths `original/release3.0_obj95/` and `sources/release3/` named below are **not** in the repository (they are in the local copy), and neither are the archive's web pages, its terms of use or the original site's pages: those were read as evidence, are quoted where they matter, and are identified by the URLs and hashes in `audit/license_document_pins.json` and `audit/older_release_document_pins.json`.
+**What this repository stores.** Only release 4.0: the 138 meshes under `original/release4.0_isa_obj99/`, the 18 adapted vessel meshes under `vessels_interim/` (verdict table), and under `sources/` the part lists distributed inside the release-4.0 directory together with the CC BY 4.0 legal code. The same directory's README, release note and coordinate-system figure were committed until 2026-11-28; under the owner's rule that saved third-party pages stay out of the repository they are now kept in the git-ignored `local/research-data/bodyparts3d-4.0-documents/`, pinned by sha256 in `audit/source_document_pins.json` and fetched again by `scripts/fetch_indexes.py`. The release-3.0 meshes and the paths `original/release3.0_obj95/` and `sources/release3/` named below are **not** in the repository (they are in the local copy), and neither are the archive's web pages, its terms of use or the original site's pages: those were read as evidence, are quoted where they matter, and are identified by the URLs and hashes in `audit/license_document_pins.json` and `audit/older_release_document_pins.json`.
 
 ## Verdict
 
@@ -43,7 +43,7 @@ Exact text:
 
 The page links the CC BY 4.0 deed (`https://creativecommons.org/licenses/by/4.0/deed.en`) and legal code (`https://creativecommons.org/licenses/by/4.0/legalcode.en`). The legal code is stored as `sources/cc-by-4.0-legalcode.txt`.
 
-The release-4.0 README in the release directory (`sources/README_e.html`, server date 2025-02-27, licence section dated 2025/02/25) carries the same grant and the same attribution sentence. Its "summary … is found here" hyperlink still points at the old CC BY-SA 2.1 Japan deed; the sentence it sits in names CC BY 4.0. That is a stale link, not a second licence.
+The release-4.0 README in the release directory (`README_e.html`, kept locally, server date 2025-02-27, licence section dated 2025/02/25) carries the same grant and the same attribution sentence. Its "summary … is found here" hyperlink still points at the old CC BY-SA 2.1 Japan deed; the sentence it sits in names CC BY 4.0. That is a stale link, not a second licence.
 
 ## Required attribution wording
 
@@ -98,7 +98,7 @@ The index tables carry Foundational Model of Anatomy concept identifiers and nam
 
 ## Evidence
 
-| File under `sources/` | SHA-256 | Server date |
+| File (the legal code under `sources/`; the others kept locally, see above) | SHA-256 | Server date |
 |---|---|---|
 | `archive_license_page.html` | `880b02f6901eb15366d2c0f8e2d56e07d843f26cce753837651841b2a7c3bcc4` (includes per-request tokens) | fetched 2026-11-14 |
 | `archive_license_page_ja.html` | `ac452e0dbe7f6c77588dd7d1581bba735d268b929593e084152a4b56b9fe02cb` (includes per-request tokens) | fetched 2026-11-14 |

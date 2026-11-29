@@ -1,0 +1,166 @@
+# Paths removed from every commit after origin/main by tools/publish/rewrite.sh.
+# One exact path per line (read as literal pathspecs, no wildcards). Lines that
+# start with # and blank lines are ignored. The reasons are in
+# docs/plans/accurate-arm-baseline/reports/publish-prep.md, section 4.
+#
+# 1. DBCLS (BodyParts3D archive): its terms-of-use PDF, saved web pages, the
+#    Creative Commons deed page and the release directory's README, release
+#    note and figure (owner, 2026-11-28: drop the PDF and the saved pages).
+models/_staging/atlas/bodyparts3d/sources/README_e.html
+models/_staging/atlas/bodyparts3d/sources/archive_description_page.html
+models/_staging/atlas/bodyparts3d/sources/archive_download_page.html
+models/_staging/atlas/bodyparts3d/sources/archive_license_page.html
+models/_staging/atlas/bodyparts3d/sources/archive_license_page_ja.html
+models/_staging/atlas/bodyparts3d/sources/archive_terms_of_use_en.pdf
+models/_staging/atlas/bodyparts3d/sources/archive_update_page.html
+models/_staging/atlas/bodyparts3d/sources/cc-by-sa-2.1-jp-deed-en.html
+models/_staging/atlas/bodyparts3d/sources/coordinate_system.png
+models/_staging/atlas/bodyparts3d/sources/original_site_download_page_ja.html
+models/_staging/atlas/bodyparts3d/sources/original_site_license_page_ja.html
+models/_staging/atlas/bodyparts3d/sources/release_4.0_e.html
+models/atlas/bodyparts3d/sources/README_e.html
+models/atlas/bodyparts3d/sources/coordinate_system.png
+models/atlas/bodyparts3d/sources/release_4.0_e.html
+#
+# 2. Third-party OpenSim model files that no code reads (the comparison tables
+#    made from them stay; arm26 stays, by the owner's decision), and the DAS3
+#    repository's README copied with them.
+reference/_staging/opensim/models/das3/UPSTREAM_README.md
+reference/_staging/opensim/models/das3/das3.osim
+reference/_staging/opensim/models/thoracoscapular-seth2019/ThoracoscapularShoulderModel.osim
+#
+# 3. An MRI slice image (MULTIS donor 005, T1 at the elbow, with the refit
+#    round's rays drawn on it). No MRI, CT or X-ray image is published.
+tools/research/refit/d005_axis.png
+#
+# 4. Andreassen 2026 wrist CT meshes and 4-D CT transforms (CC BY 4.0), read
+#    only by research scripts: they stay in local/research-data/andreassen2026/
+#    with the fetch script and the sha256 manifest kept in the repository.
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Capitate_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp1_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp2_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp3_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp4_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Fp5_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Hamate_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Lunate_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc1_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc2_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc3_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc4_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Mc5_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Pisiform_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Radius_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Scaphoid_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp2_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp3_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp4_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Sp5_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp1_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp2_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp3_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp4_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Tp5_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Trapezium_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Trapezoid_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Triquetrum_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Geometries/Smoothed/Participant_1_R_Ulna_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Capitate.csv
+models/ct/andreassen2026/original/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Lunate.csv
+models/ct/andreassen2026/original/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Radius.csv
+models/ct/andreassen2026/original/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Scaphoid.csv
+models/ct/andreassen2026/original/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Trapezium.csv
+models/ct/andreassen2026/original/Data/Participant_1_R/Kinematics/Resisted/Participant_1_R_Resisted_Transformation_Matrices_Trapezoid.csv
+models/ct/andreassen2026/original/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Capitate.csv
+models/ct/andreassen2026/original/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Lunate.csv
+models/ct/andreassen2026/original/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Radius.csv
+models/ct/andreassen2026/original/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Scaphoid.csv
+models/ct/andreassen2026/original/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Trapezium.csv
+models/ct/andreassen2026/original/Data/Participant_1_R/Kinematics/Unresisted/Participant_1_R_Unresisted_Transformation_Matrices_Trapezoid.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Capitate_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp1_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp2_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp3_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp4_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Fp5_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Hamate_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Lunate_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc1_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc2_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc3_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc4_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Mc5_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Pisiform_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Radius_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Scaphoid_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp2_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp3_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp4_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Sp5_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp1_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp2_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp3_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp4_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Tp5_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Trapezium_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Trapezoid_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Triquetrum_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Geometries/Smoothed/Participant_2_R_Ulna_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Capitate.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Lunate.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Mc1.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Mc2.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Radius.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Scaphoid.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Trapezium.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Resisted/Participant_2_R_Resisted_Transformation_Matrices_Trapezoid.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Capitate.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Lunate.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Mc1.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Mc2.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Radius.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Scaphoid.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Trapezium.csv
+models/ct/andreassen2026/original/Data/Participant_2_R/Kinematics/Unresisted/Participant_2_R_Unresisted_Transformation_Matrices_Trapezoid.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Capitate_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp1_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp2_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp3_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp4_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Fp5_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Hamate_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Lunate_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc1_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc2_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc3_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc4_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Mc5_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Pisiform_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Radius_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Scaphoid_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp2_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp3_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp4_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Sp5_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp1_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp2_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp3_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp4_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Tp5_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Trapezium_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Trapezoid_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Triquetrum_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Geometries/Smoothed/Participant_3_R_Ulna_Ac_Smooth.stl
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Capitate.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Lunate.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Mc1.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Radius.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Scaphoid.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Trapezium.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Resisted/Participant_3_R_Resisted_Transformation_Matrices_Trapezoid.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Capitate.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Lunate.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Radius.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Scaphoid.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Trapezium.csv
+models/ct/andreassen2026/original/Data/Participant_3_R/Kinematics/Unresisted/Participant_3_R_Unresisted_Transformation_Matrices_Trapezoid.csv

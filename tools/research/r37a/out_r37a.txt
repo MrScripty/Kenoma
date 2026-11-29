@@ -1,0 +1,85 @@
+muscle | series (cm at 2.7 um, n) | pooled | SD | N | qualifies | model | model-pooled % | z | force x
+palmaris_longus | lieber1992 6.38 (0.93) n6; mirakhorlo2016 8.92 n1 | 6.74 | 1.28 | 7 | no | 6.40 | -5.1 | -0.27 | 0.949
+pronator_quadratus | lieber1992 2.82 (0.69) n8; mirakhorlo2016 2.99 n1; ruggiero2016 2.30 n1 | 2.79 | 0.64 | 10 | no | 2.80 | +0.5 | +0.02 | 1.005
+flexor_pollicis_longus | lieber1992 5.52 (0.77) n9; mirakhorlo2016 5.90 n1; ruggiero2016 4.70 n1; benoit2025 6.50 (0.80) n18 [not normalised] | 5.48 | 0.75 | 11 | no | 5.50 | +0.3 | +0.02 | 1.003
+extensor_digitorum | lieber1992 6.79 (0.98) n6.5; mirakhorlo2016 4.20 n1; ruggiero2016 3.90 n1 | 6.14 | 1.50 | 8.5 | no | 6.77 | +10.2 | +0.42 | 1.102
+extensor_digiti_minimi | lieber1992 6.75 (1.20) n7; mirakhorlo2016 4.35 n1; ruggiero2016 3.10 n1 | 6.08 | 1.72 | 9 | no | 6.80 | +11.9 | +0.42 | 1.119
+extensor_indicis | lieber1992 5.89 (0.69) n6; mirakhorlo2016 4.50 n1; ruggiero2016 4.70 n1 | 5.57 | 0.84 | 8 | no | 5.90 | +6.0 | +0.40 | 1.060
+abductor_pollicis_longus | jacobson1992 7.13 (0.91) n9; mirakhorlo2016 5.01 n1; ruggiero2016 3.40 n1; benoit2025 3.80 (0.40) n18 [not normalised] | 6.60 | 1.48 | 11 | no | 3.80 | -42.4 | -1.89 | 0.576
+extensor_pollicis_brevis | jacobson1992 6.75 (0.92) n9; mirakhorlo2016 4.05 n1; ruggiero2016 2.70 n1; benoit2025 3.70 (0.50) n18 [not normalised] | 6.14 | 1.62 | 11 | no | 3.70 | -39.7 | -1.50 | 0.603
+anconeus | ruggiero2016 2.10 n1; stevens2014 (90 deg) 4.40 (0.90) n10 [not normalised]; dediego2022 3.30 (0.40) n5 [not normalised] | 2.10 | nan | 1 | no | 4.40 | +109.5 | +nan | 2.095
+supinator | mirakhorlo2016 2.66 n1; ruggiero2016 2.30 n1; an1981 via holzbaur2005 3.30 n4 [not normalised] | 2.48 | 0.25 | 2 | no | 3.30 | +33.1 | +3.22 | 1.331
+deltoid_clavicular | viladieguez2026 12.14 (1.58) n12; ruggiero2016 9.70 n1 | 11.95 | 1.65 | 13 | no | 9.80 | -18.0 | -1.30 | 0.820
+deltoid_acromial | viladieguez2026 10.20 (2.87) n12; ruggiero2016 9.20 n1 | 10.12 | 2.76 | 13 | no | 10.80 | +6.7 | +0.25 | 1.067
+deltoid_spinal | friden2001deltoid 13.29 (2.23) n7; viladieguez2026 11.39 (2.37) n12; ruggiero2016 8.40 n1 | 11.91 | 2.52 | 20 | YES | 13.70 | +15.1 | +0.71 | 1.151
+supraspinatus | ward2006cuff 4.50 (1.01) n10; mathewson2014 = viladieguez2026 5.65 (0.96) n12; langenderfer2006 (mixed-state) 7.75 (1.39) n10 [not normalised]; ruggiero2016 5.00 n1; zhang2024 (DTI) 5.98 (0.72) n20 [not normalised] | 5.12 | 1.10 | 23 | YES | 5.50 | +7.4 | +0.35 | 1.074
+infraspinatus_superior | ward2006cuff 6.57 (1.04) n10; mathewson2014 = viladieguez2026 7.60 (1.41) n12; langenderfer2006 (mixed-state) 8.53 (2.06) n10 [not normalised]; ruggiero2016 4.20 n1 | 7.00 | 1.44 | 23 | YES | 7.60 | +8.5 | +0.41 | 1.085
+teres_minor | ward2006cuff 6.09 (1.11) n10; mathewson2014 = viladieguez2026 7.25 (1.40) n12; langenderfer2006 (mixed-state) 8.10 (1.83) n10 [not normalised]; ruggiero2016 3.70 n1 | 6.59 | 1.48 | 23 | YES | 7.40 | +12.3 | +0.55 | 1.123
+subscapularis_superior | ward2006cuff 6.00 (1.49) n10; mathewson2014 = viladieguez2026 6.36 (1.27) n12; ruggiero2016 3.80 n1; zhang2024 (DTI) 6.18 (0.87) n20 [not normalised] | 6.09 | 1.41 | 23 | YES | 6.20 | +1.7 | +0.07 | 1.017
+teres_major | viladieguez2026 10.74 (2.86) n12; ruggiero2016 3.60 n1 | 10.19 | 3.38 | 13 | no | 10.90 | +7.0 | +0.21 | 1.070
+pectoralis_major_clavicular | viladieguez2026 13.81 (2.86) n12 | 13.81 | 2.86 | 12 | no | 14.40 | +4.3 | +0.21 | 1.043
+pectoralis_major_sternocostal | viladieguez2026 16.30 (2.71) n12 | 16.30 | 2.71 | 12 | no | 13.80 | -15.3 | -0.92 | 0.847
+coracobrachialis | ruggiero2016 8.80 n1 | 8.80 | nan | 1 | no | 9.30 | +5.7 | +nan | 1.057
+triceps_medial | friden2001deltoid 6.97 (1.09) n7; ruggiero2016 3.20 n1 | 6.50 | 1.67 | 8 | no | 8.50 | +30.9 | +1.20 | 1.309
+triceps_lateral | friden2001deltoid 7.18 (1.54) n7; murray2000 8.97 (2.70) n8; ruggiero2016 4.70 n1 | 7.92 | 2.43 | 16 | YES | 9.00 | +13.6 | +0.45 | 1.136
+triceps_long | friden2001deltoid 9.21 (2.71) n7; murray2000 12.25 (2.03) n9; ruggiero2016 5.20 n1 | 10.58 | 3.00 | 17 | YES | 13.40 | +26.6 | +0.94 | 1.266
+
+sensitivity: langenderfer2006 counted as like for like
+supraspinatus: 5.92 (1.70), N 33; model 5.50 (-7.0 %)
+infraspinatus_superior: 7.46 (1.77), N 33; model 7.60 (+1.8 %)
+teres_minor: 7.05 (1.72), N 33; model 7.40 (+5.0 %)
+
+pennation (deg), series means; pooled weighted by specimens
+deltoid_spinal: series [0.0, 10.0] -> 6.3 (model 18); cos ratio 1.045
+infraspinatus_superior: series [1.4, 11.8, 17.2] -> 10.2 (model 20); cos ratio 1.047
+teres_minor: series [0.6, 6.8, 11.0] -> 6.2 (model 22); cos ratio 1.072
+supraspinatus: series [5.1, 8.0, 11.0] -> 8.0 (model 17); cos ratio 1.035
+
+cuff sarcomere lengths at the side (um) and n = SL/2.7
+supraspinatus: [3.23, 3.11] -> 3.165 um, n 1.172 (spec 1.196)
+  (langenderfer2006 2.921 um; with it 3.088 um)
+infraspinatus: [3.18, 3.19] -> 3.185 um, n 1.180 (spec 1.178)
+  (langenderfer2006 3.010 um; with it 3.131 um)
+teres minor: [2.8, 2.95] -> 2.882 um, n 1.067 (spec 1.037)
+  (langenderfer2006 2.660 um; with it 2.813 um)
+subscapularis: [2.52, 2.38] -> 2.444 um, n 0.905 (spec 0.933)
+extensor digitorum in vivo (llewellyn2008, 3 adults): fingers flexed 3.26 um (1.21), extended 3.11 um (1.15)
+
+forearm set: riem2026 total 435.9 mL, holzbaur2007vol 445.3 cm3
+  anconeus: riem share 2.09 %, holzbaur 2.43 %, ratio 0.860; female 2.10 %, male 2.08 %
+  supinator: riem share 3.71 %, holzbaur 4.42 %, ratio 0.838; female 3.72 %, male 3.70 %
+  pronator quadratus: riem share 1.83 %, holzbaur 2.52 %, ratio 0.728; female 1.86 %, male 1.81 %
+  extensor carpi radialis: riem share 13.02 %, holzbaur 13.27 %, ratio 0.981; female 12.69 %, male 13.24 %
+  extensor carpi ulnaris: riem share 4.40 %, holzbaur 3.82 %, ratio 1.151; female 4.43 %, male 4.37 %
+  flexor carpi radialis and palmaris longus: riem share 11.95 %, holzbaur 10.06 %, ratio 1.188; female 12.34 %, male 11.72 %
+  flexor digitorum superficialis: riem share 14.65 %, holzbaur 16.66 %, ratio 0.879; female 14.28 %, male 14.90 %
+  flexor carpi ulnaris: riem share 8.76 %, holzbaur 8.33 %, ratio 1.052; female 8.80 %, male 8.71 %
+  flexor digitorum profundus: riem share 19.45 %, holzbaur 20.57 %, ratio 0.946; female 19.47 %, male 19.42 %
+  flexor pollicis longus: riem share 3.70 %, holzbaur 3.84 %, ratio 0.965; female 3.76 %, male 3.67 %
+  digit extensors: riem share 9.16 %, holzbaur 7.99 %, ratio 1.146; female 9.23 %, male 9.11 %
+  deep forearm extensors: riem share 7.28 %, holzbaur 6.09 %, ratio 1.197; female 7.33 %, male 7.25 %
+
+shoulder set: riem2026 total 1098.0 mL, holzbaur2007vol 1089.5 cm3
+  deltoid: riem share 35.09 %, holzbaur 34.92 %, ratio 1.005; female 35.88 %, male 34.81 %
+  supraspinatus: riem share 5.36 %, holzbaur 4.59 %, ratio 1.168; female 5.52 %, male 5.23 %
+  infraspinatus and teres minor: riem share 14.33 %, holzbaur 13.46 %, ratio 1.065; female 14.90 %, male 13.95 %
+  subscapularis: riem share 11.65 %, holzbaur 15.10 %, ratio 0.771; female 12.14 %, male 11.32 %
+  teres major: riem share 2.29 %, holzbaur 3.00 %, ratio 0.764; female 2.33 %, male 2.27 %
+  pectoralis major: riem share 28.64 %, holzbaur 26.62 %, ratio 1.076; female 26.42 %, male 29.91 %
+  coracobrachialis: riem share 2.64 %, holzbaur 2.31 %, ratio 1.140; female 2.81 %, male 2.53 %
+
+forearm set / elbow set: riem2026 0.564, holzbaur2007vol 0.584
+  pooled share (riem 102, holzbaur 10) anconeus: 2.12 %, x0.872 of holzbaur's; with the set total at riem's forearm/elbow proportion x0.842
+  pooled share (riem 102, holzbaur 10) supinator: 3.77 %, x0.852 of holzbaur's; with the set total at riem's forearm/elbow proportion x0.823
+  pooled share (riem 102, holzbaur 10) pronator quadratus: 1.89 %, x0.752 of holzbaur's; with the set total at riem's forearm/elbow proportion x0.726
+  pooled share (riem 102, holzbaur 10) extensor carpi radialis: 13.04 %, x0.983 of holzbaur's; with the set total at riem's forearm/elbow proportion x0.949
+  pooled share (riem 102, holzbaur 10) extensor carpi ulnaris: 4.34 %, x1.138 of holzbaur's; with the set total at riem's forearm/elbow proportion x1.099
+  pooled share (riem 102, holzbaur 10) flexor carpi radialis and palmaris longus: 11.78 %, x1.171 of holzbaur's; with the set total at riem's forearm/elbow proportion x1.131
+  pooled share (riem 102, holzbaur 10) flexor digitorum superficialis: 14.83 %, x0.890 of holzbaur's; with the set total at riem's forearm/elbow proportion x0.860
+  pooled share (riem 102, holzbaur 10) flexor carpi ulnaris: 8.72 %, x1.047 of holzbaur's; with the set total at riem's forearm/elbow proportion x1.011
+  pooled share (riem 102, holzbaur 10) flexor digitorum profundus: 19.55 %, x0.950 of holzbaur's; with the set total at riem's forearm/elbow proportion x0.918
+  pooled share (riem 102, holzbaur 10) flexor pollicis longus: 3.72 %, x0.968 of holzbaur's; with the set total at riem's forearm/elbow proportion x0.935
+  pooled share (riem 102, holzbaur 10) digit extensors: 9.06 %, x1.133 of holzbaur's; with the set total at riem's forearm/elbow proportion x1.094
+  pooled share (riem 102, holzbaur 10) deep forearm extensors: 7.18 %, x1.179 of holzbaur's; with the set total at riem's forearm/elbow proportion x1.139
+
+checks: 21 of 21 match
