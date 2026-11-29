@@ -788,6 +788,14 @@ impl Arm {
                 force_velocity: ForceVelocity {
                     constants: definition.fibres.force_velocity,
                 },
+                passive_force_length: biomech::muscle::curves::PassiveForceLength {
+                    shape: positive(name, "passive curve shape", definition.fibres.passive.shape)?,
+                    strain_at_one: positive(
+                        name,
+                        "passive strain at peak force",
+                        definition.fibres.passive.strain_at_peak_force,
+                    )?,
+                },
                 ..MuscleParameters::new(
                     positive(name, "peak force", muscle.peak_force)?,
                     positive(name, "optimal fibre length", muscle.optimal_fibre_length)?,

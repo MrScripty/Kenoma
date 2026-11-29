@@ -374,7 +374,9 @@ fn the_joint_stays_congruent_and_turns_about_one_axis_through_flexion() -> TestR
         .find(|mark| mark.name == "wrist_centre")
         .map(|mark| Vector3::from(mark.at))
         .ok_or("no wrist landmark")?;
-    let with_gravity = elbow(&ElbowOptions::default(), true)?;
+    // Bottlang's elbows were cadavers moved passively: the muscles carry
+    // nothing here unless given (passive round M1, like for like).
+    let with_gravity = elbow(&ElbowOptions::cadaver(), true)?;
     // 134 N along the forearm, the load of a cadaver study of how the
     // forearm bones share an axial load (Markolf et al. 1998, abstract).
     let axial = Loads {
@@ -509,7 +511,7 @@ fn strain_of(found: &[(String, f64)], name: &str) -> Result<f64, Box<dyn Error>>
 /// and valgus moment at the given angles; the largest strain of the lateral
 /// bundles is returned second.
 fn strain_survey(angles: &[f64]) -> Result<(f64, f64), Box<dyn Error>> {
-    let elbow = elbow(&ElbowOptions::default(), false)?;
+    let elbow = elbow(&ElbowOptions::cadaver(), false)?;
     let c = elbow.coordinates;
     let (mut worst, mut lateral): (f64, f64) = (0.0, 0.0);
     for (label, moment) in [
@@ -543,7 +545,7 @@ fn strain_survey(angles: &[f64]) -> Result<(f64, f64), Box<dyn Error>> {
 fn ligament_strains_follow_the_published_pattern_and_stay_below_failure() -> TestResult {
     let (failure, failure_sd) = published("failure_strain_anterior_bundle")?;
     let (gauge, _) = published("failure_strain_anterior_bundle_gauge")?;
-    let free = elbow(&ElbowOptions::default(), false)?;
+    let free = elbow(&ElbowOptions::cadaver(), false)?;
     for ligament in &free.definition.ligaments {
         // The definition carries the published failure strain it is held to
         // (an optional group, such as the posterior-bundle fan, may carry a
@@ -644,7 +646,7 @@ fn ligament_strains_stay_below_failure_to_the_end_of_flexion() -> TestResult {
     // The same survey carried to the end of the elbow's range (144.6°,
     // the passive range the arm definition takes from the CDC study).
     let range_end = {
-        let elbow = elbow(&ElbowOptions::default(), false)?;
+        let elbow = elbow(&ElbowOptions::cadaver(), false)?;
         elbow.arm.coordinates[elbow.coordinates.flexion].range[1]
     };
     let angles = [135.0, 140.0, range_end.to_degrees()];
@@ -692,16 +694,16 @@ fn shown(value: Option<f64>) -> String {
 fn valgus_and_varus_laxity_compared_with_cadaver_measurements() -> TestResult {
     let cut = |names: &[&str]| ElbowOptions {
         cut: names.iter().map(|name| name.to_string()).collect(),
-        ..ElbowOptions::default()
+        ..ElbowOptions::cadaver()
     };
-    let intact = elbow(&ElbowOptions::default(), false)?;
+    let intact = elbow(&ElbowOptions::cadaver(), false)?;
     let without_anterior = elbow(&cut(&["mcl_anterior_bundle"]), false)?;
     let without_medial = elbow(&cut(&["mcl"]), false)?;
     let without_lateral = elbow(&cut(&["lcl"]), false)?;
     let without_head = elbow(
         &ElbowOptions {
             radial_head: false,
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         },
         false,
     )?;
@@ -756,7 +758,7 @@ fn valgus_and_varus_laxity_compared_with_cadaver_measurements() -> TestResult {
     for gap in [0.0, 2.5e-4, 5e-4] {
         let options = ElbowOptions {
             clearance: Some(gap),
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         };
         let varied = elbow(&options, false)?;
         println!(
@@ -773,7 +775,11 @@ fn valgus_and_varus_laxity_compared_with_cadaver_measurements() -> TestResult {
 fn flexion_moment_arms_match_the_hinged_arm() -> TestResult {
     let (arm, _) = definitions()?;
     let hinged = Arm::assemble(arm.holding(&HELD), Tendon::Rigid)?;
-    let real = elbow(&ElbowOptions::default(), true)?;
+    // The joint's own kinematics against the hinge: the loose coordinates
+    // settle under gravity and the joint alone, without the relaxed
+    // muscles' passive pull (the default since passive round M1), so that
+    // the comparison stays of the joint's geometry.
+    let real = elbow(&ElbowOptions::cadaver(), true)?;
     let c = real.coordinates;
     let mut largest: f64 = 0.0;
     let mut beyond: Vec<(String, f64, f64)> = Vec::new();
@@ -1265,37 +1271,47 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // held ECU in its groove on the ulnar head (e4ee4249; the model's own
     // values): before it 8.593 and 8.684 J, 884 and 2074 steps, 1.17 mm,
     // 471, 417, 65 N, 24.0, 7.975 J and 27.2 mJ.
+    // Re-pinned in passive round M1 (2026-11-28; the model's own values):
+    // persad2021's passive curve for every line muscle, the measured
+    // operating lengths of triceps, biceps and brachioradialis, the
+    // deactivation time re-fitted to 0.063 s. Before it (integration lane
+    // I1's values): 0.019° and 0.025°, 8.595 and 8.686 J, 883 and 2097
+    // steps, 1.16 mm, 2.3°, 17.4 %, 472 N at 31°, 418 and 66 N, 262 N, 24.1,
+    // 13.3, 0.705 and 0.004 J, 7.977 J, 2.6 and 27.1 mJ. The fibres do 2.2 J
+    // more work because the relaxed muscles store and return far less
+    // passive energy on the softer curve, and the joint carries less (the
+    // antagonists' passive pull is smaller).
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
-            0.019,
+            0.022,
         ),
         (
             "real elbow: largest departure from the wanted bend, °",
-            0.025,
+            0.019,
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        ("hinged arm: fibre work, J", 8.595),
-        ("real elbow: fibre work, J", 8.686),
-        ("hinged arm: time steps", 883.0),
-        ("real elbow: time steps", 2097.0),
-        ("largest slide, mm", 1.16),
+        ("hinged arm: fibre work, J", 10.835),
+        ("real elbow: fibre work, J", 10.901),
+        ("hinged arm: time steps", 896.0),
+        ("real elbow: time steps", 2215.0),
+        ("largest slide, mm", 1.13),
         ("largest tip or twist, °", 2.3),
-        ("deepest overlap, % of the cartilage", 17.4),
-        ("peak joint force, N", 472.0),
-        ("bend at the peak, °", 31.0),
-        ("ulna on humerus at the peak, N", 418.0),
-        ("radius on humerus at the peak, N", 66.0),
-        ("joint force holding at the end, N", 262.0),
-        ("peak over the weight", 24.1),
-        ("holding over the weight", 13.3),
+        ("deepest overlap, % of the cartilage", 22.8),
+        ("peak joint force, N", 407.0),
+        ("bend at the peak, °", 37.0),
+        ("ulna on humerus at the peak, N", 383.0),
+        ("radius on humerus at the peak, N", 37.0),
+        ("joint force holding at the end, N", 170.0),
+        ("peak over the weight", 20.7),
+        ("holding over the weight", 8.7),
         ("damping loss, J", 0.705),
         ("heat in ligaments and cartilage, J", 0.004),
-        ("left over, J", 7.977),
-        ("energy gained, J", 7.977),
-        ("stored in the ligaments, mJ", 2.6),
-        ("stored in the cartilage, mJ", 27.1),
+        ("left over, J", 10.191),
+        ("energy gained, J", 10.191),
+        ("stored in the ligaments, mJ", 2.4),
+        ("stored in the cartilage, mJ", 16.2),
     ];
     let grasped = grasp.is_some();
     let quoted = quoted.map(|(what, found, said, decimals)| {

@@ -630,6 +630,7 @@ Literature searches still open (no measurement needed yet): a measured elbow fle
 **Local-only check sources (owner, 2026-11-18).** MyoHand (`myo-sim`, MyoHub's MuJoCo models, derived from MoBL-ARMS and 2nd-Hand) and the ARMS hand and wrist model (`mcfarland2023`, `simtk-arms-hand`, under a SimTK Custom Use Agreement) may be downloaded later as **local-only check sources**: kept git-ignored under `local/`, used to compare our model against, and never included in the public dataset. Neither their files nor values copied from them are committed. They are not downloaded yet. The same policy is recorded in the three registry entries' notes.
 
 ---
+| high | Human whole-muscle passive force against sarcomere length beyond 3.6 micrometres (normalised length above 1.34), with PCSA and the same subjects' slack, in any upper-limb muscle (intraoperative buckle or tendon transducer, as persad2021); the model's curve is extrapolated there, and 31 of 48 tabulated muscles reach it | passive-m1 section 7 |
 
 ## 6. Corrections found while compiling
 

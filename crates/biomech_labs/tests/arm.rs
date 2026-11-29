@@ -20,7 +20,7 @@ use std::collections::HashMap;
 
 use biomech::integrate::{tr_bdf2, Tolerance};
 use biomech::model::{ModelError, Tendon};
-use biomech::muscle::curves::{active_force_length, passive_force_length};
+use biomech::muscle::curves::active_force_length;
 use biomech::task::{Target, Tracking};
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
@@ -694,10 +694,11 @@ fn whole_arm_defaults_reproduce_the_worked_example() -> TestResult {
     );
     // Fully active and held still, the fibres give their maximum isometric
     // force times the length factor, plus the passive factor (the fibre
-    // model of the earlier chapters); that force times the moment arm is the
-    // torque about the elbow.
-    let force =
-        muscle.peak_force * (active_force_length(by_hand).0 + passive_force_length(by_hand, 0.6).0);
+    // model of the earlier chapters, on the arm's own passive curve since
+    // passive round M1); that force times the moment arm is the torque about
+    // the elbow.
+    let passive = atlas_definition()?.fibres.passive.curve().value(by_hand).0;
+    let force = muscle.peak_force * (active_force_length(by_hand).0 + passive);
     assert!((readout(&frame, "Force when fully active, held still")? - force).abs() < 1e-9 * force);
     assert!(
         (readout(&frame, "Its torque about the elbow")? - force * lever).abs()
@@ -1670,15 +1671,18 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let biceps = full(activation_of(&end, "biceps long")?, 0.0, 1.0);
     // Since the book pass 2026-11-28 the long head of biceps never reaches
     // the ceiling (0.02 s before; its peak is 0.94).
-    assert!(biceps.abs() < 1e-9, "biceps long at the ceiling for {biceps} s");
+    assert!(
+        biceps.abs() < 1e-9,
+        "biceps long at the ceiling for {biceps} s"
+    );
     let brachialis = full(activation_of(&end, "brachialis")?, 0.0, 1.0);
     quotes.check("8.5 kg: brachialis at the ceiling, s", brachialis, 0.25, 2); // R26b was 0.24; // was 0.26
-    // At 10 kg (before the arm's fibres and tendons were derived from the
-    // measurements in modelling round M-A) brachioradialis was also fully on
-    // for most of the hold, to its end; at 9 kg before tissue round 14, and
-    // at 8.5 kg, no muscle is at the ceiling in the hold. Brachialis ends
-    // highest at 8.5 kg (brachioradialis at 0.59 at 9 kg before tissue
-    // round 14).
+                                                                               // At 10 kg (before the arm's fibres and tendons were derived from the
+                                                                               // measurements in modelling round M-A) brachioradialis was also fully on
+                                                                               // for most of the hold, to its end; at 9 kg before tissue round 14, and
+                                                                               // at 8.5 kg, no muscle is at the ceiling in the hold. Brachialis ends
+                                                                               // highest at 8.5 kg (brachioradialis at 0.59 at 9 kg before tissue
+                                                                               // round 14).
     let mut highest = ("", f64::NEG_INFINITY);
     for series in &plot(&end, "activation")?.series {
         let held = full(series, 1.0, 1.5);

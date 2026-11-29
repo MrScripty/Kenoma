@@ -1,0 +1,2248 @@
+{
+ "bones": {
+  "Capitate": {
+   "centroid": [
+    23.634,
+    156.95,
+    626.224
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.150342,
+      0.220289,
+      0.963779
+     ],
+     [
+      0.96531,
+      -0.177795,
+      0.191219
+     ],
+     [
+      0.213479,
+      0.959094,
+      -0.185917
+     ]
+    ],
+    "origin": [
+     23.634,
+     156.95,
+     626.224
+    ],
+    "rule": "ISB 4.3.3 origin; axes of the registered prior's radius frame (constructed)"
+   },
+   "landmarks": {
+    "centroid": [
+     23.634,
+     156.95,
+     626.224
+    ]
+   },
+   "mesh": {
+    "area_mm2": 1823.2266,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7703,
+    "edge_p5_mm": 0.1331,
+    "edge_p95_mm": 1.1607,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 8420,
+    "vertices": 4212,
+    "volume_mm3": 5556.1389,
+    "volume_ratio": 0.987,
+    "voxel_volume_mm3": 5629.5
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.57995,
+    "fit_share_1mm": 0.84963,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0,
+    "participant": "3",
+    "pieces": 1,
+    "prior_inside_share": 0.925,
+    "prior_volume_mm3": 4859.0,
+    "scale": 1.205453,
+    "seed_voxels": 13284,
+    "volume_mm3": 5629.5,
+    "volume_ratio": 1.159
+   },
+   "volume_mm3": 5556.1
+  },
+  "Fp1": {
+   "centroid": [
+    67.243,
+    160.255,
+    564.384
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.304122,
+      -0.294619,
+      0.90593
+     ],
+     [
+      0.88367,
+      0.267996,
+      0.383804
+     ],
+     [
+      -0.355861,
+      0.917267,
+      0.178842
+     ]
+    ],
+    "origin": [
+     68.95,
+     162.751,
+     567.409
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 6.59,
+   "landmarks": {
+    "base_midpoint": [
+     57.216,
+     164.18,
+     582.485
+    ],
+    "distal_end": [
+     71.545,
+     156.28,
+     544.31
+    ],
+    "head_centre": [
+     67.615,
+     154.72,
+     550.108
+    ],
+    "proximal_end": [
+     57.145,
+     164.28,
+     583.514
+    ]
+   },
+   "length_mm": 41.61,
+   "mesh": {
+    "area_mm2": 1885.3643,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7641,
+    "edge_p5_mm": 0.1175,
+    "edge_p95_mm": 1.1639,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 8872,
+    "vertices": 4438,
+    "volume_mm3": 4349.4008,
+    "volume_ratio": 0.9794,
+    "voxel_volume_mm3": 4440.8
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.44311,
+    "fit_share_1mm": 0.98374,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.962,
+    "prior_volume_mm3": 3693.5,
+    "scale": 1.193886,
+    "seed_voxels": 5177,
+    "volume_mm3": 4440.8,
+    "volume_ratio": 1.202
+   },
+   "volume_mm3": 4349.4
+  },
+  "Fp2": {
+   "centroid": [
+    32.121,
+    150.916,
+    527.285
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.355194,
+      0.248456,
+      0.90117
+     ],
+     [
+      0.934131,
+      0.058071,
+      0.352175
+     ],
+     [
+      0.035169,
+      0.966901,
+      -0.252716
+     ]
+    ],
+    "origin": [
+     31.911,
+     150.046,
+     525.783
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 5.97,
+   "landmarks": {
+    "base_midpoint": [
+     36.115,
+     153.574,
+     544.035
+    ],
+    "distal_end": [
+     22.9,
+     149.133,
+     503.008
+    ],
+    "head_centre": [
+     26.72,
+     151.378,
+     507.474
+    ],
+    "proximal_end": [
+     41.3,
+     153.133,
+     544.021
+    ]
+   },
+   "length_mm": 44.45,
+   "mesh": {
+    "area_mm2": 1925.9022,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7794,
+    "edge_p5_mm": 0.1361,
+    "edge_p95_mm": 1.1702,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 8640,
+    "vertices": 4322,
+    "volume_mm3": 4867.2745,
+    "volume_ratio": 0.9828,
+    "voxel_volume_mm3": 4952.7
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.46459,
+    "fit_share_1mm": 0.95201,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.956,
+    "prior_volume_mm3": 4340.5,
+    "scale": 1.145664,
+    "seed_voxels": 7047,
+    "volume_mm3": 4952.7,
+    "volume_ratio": 1.141
+   },
+   "volume_mm3": 4867.3
+  },
+  "Fp3": {
+   "centroid": [
+    4.479,
+    148.145,
+    530.836
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.34889,
+      0.35649,
+      0.866713
+     ],
+     [
+      0.93365,
+      0.052205,
+      0.354362
+     ],
+     [
+      0.08108,
+      0.932839,
+      -0.351051
+     ]
+    ],
+    "origin": [
+     4.035,
+     146.995,
+     529.356
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 6.2,
+   "landmarks": {
+    "base_midpoint": [
+     11.056,
+     150.915,
+     548.571
+    ],
+    "distal_end": [
+     -8.429,
+     150.076,
+     505.792
+    ],
+    "head_centre": [
+     -3.662,
+     148.759,
+     510.058
+    ],
+    "proximal_end": [
+     15.571,
+     150.876,
+     548.227
+    ]
+   },
+   "length_mm": 48.09,
+   "mesh": {
+    "area_mm2": 2137.9465,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7782,
+    "edge_p5_mm": 0.1519,
+    "edge_p95_mm": 1.1627,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 9624,
+    "vertices": 4814,
+    "volume_mm3": 5453.6175,
+    "volume_ratio": 0.9817,
+    "voxel_volume_mm3": 5555.3
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.50005,
+    "fit_share_1mm": 0.91567,
+    "largest_piece_share": 1.0,
+    "overlap": 0.00545,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.912,
+    "prior_volume_mm3": 5167.1,
+    "scale": 1.122957,
+    "seed_voxels": 8477,
+    "volume_mm3": 5555.3,
+    "volume_ratio": 1.075
+   },
+   "volume_mm3": 5453.6
+  },
+  "Fp4": {
+   "centroid": [
+    -18.516,
+    147.658,
+    541.026
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.292249,
+      0.429094,
+      0.854675
+     ],
+     [
+      0.940822,
+      -0.031352,
+      0.337447
+     ],
+     [
+      0.171592,
+      0.902715,
+      -0.394539
+     ]
+    ],
+    "origin": [
+     -17.666,
+     145.941,
+     542.265
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 7.53,
+   "landmarks": {
+    "base_midpoint": [
+     -9.809,
+     149.934,
+     559.584
+    ],
+    "distal_end": [
+     -29.314,
+     152.804,
+     518.113
+    ],
+    "head_centre": [
+     -26.014,
+     151.118,
+     525.493
+    ],
+    "proximal_end": [
+     -14.914,
+     149.604,
+     563.269
+    ]
+   },
+   "length_mm": 47.06,
+   "mesh": {
+    "area_mm2": 2138.913,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7717,
+    "edge_p5_mm": 0.124,
+    "edge_p95_mm": 1.1641,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 9856,
+    "vertices": 4930,
+    "volume_mm3": 4738.8464,
+    "volume_ratio": 0.9777,
+    "voxel_volume_mm3": 4847.0
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.55903,
+    "fit_share_1mm": 0.87255,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0261,
+    "participant": "1",
+    "pieces": 1,
+    "prior_inside_share": 0.843,
+    "prior_volume_mm3": 4503.0,
+    "scale": 1.23575,
+    "seed_voxels": 5057,
+    "volume_mm3": 4846.4,
+    "volume_ratio": 1.076
+   },
+   "volume_mm3": 4738.8
+  },
+  "Fp5": {
+   "centroid": [
+    -33.335,
+    145.435,
+    561.072
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.274723,
+      0.422254,
+      0.863846
+     ],
+     [
+      0.959231,
+      0.18236,
+      0.215919
+     ],
+     [
+      -0.066358,
+      0.887945,
+      -0.455137
+     ]
+    ],
+    "origin": [
+     -33.725,
+     144.126,
+     560.194
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 5.54,
+   "landmarks": {
+    "base_midpoint": [
+     -27.159,
+     149.986,
+     574.225
+    ],
+    "distal_end": [
+     -43.376,
+     143.253,
+     539.811
+    ],
+    "head_centre": [
+     -40.902,
+     144.05,
+     545.323
+    ],
+    "proximal_end": [
+     -21.776,
+     148.853,
+     573.141
+    ]
+   },
+   "length_mm": 39.67,
+   "mesh": {
+    "area_mm2": 1518.2164,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7681,
+    "edge_p5_mm": 0.1224,
+    "edge_p95_mm": 1.1698,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 7080,
+    "vertices": 3542,
+    "volume_mm3": 3228.6015,
+    "volume_ratio": 0.9747,
+    "voxel_volume_mm3": 3312.3
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.44453,
+    "fit_share_1mm": 0.9544,
+    "largest_piece_share": 1.0,
+    "overlap": 0.01422,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.956,
+    "prior_volume_mm3": 2876.3,
+    "scale": 1.154728,
+    "seed_voxels": 3425,
+    "volume_mm3": 3312.3,
+    "volume_ratio": 1.152
+   },
+   "volume_mm3": 3228.6
+  },
+  "Hamate": {
+   "centroid": [
+    8.8,
+    154.624,
+    628.233
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.153834,
+      0.229434,
+      0.961091
+     ],
+     [
+      0.957418,
+      -0.20588,
+      0.202394
+     ],
+     [
+      0.244306,
+      0.951301,
+      -0.187993
+     ]
+    ],
+    "origin": [
+     8.8,
+     154.624,
+     628.233
+    ],
+    "rule": "ISB 4.3.3 origin; axes of the registered prior's radius frame (constructed)"
+   },
+   "landmarks": {
+    "centroid": [
+     8.8,
+     154.624,
+     628.233
+    ]
+   },
+   "mesh": {
+    "area_mm2": 1875.8986,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7722,
+    "edge_p5_mm": 0.1416,
+    "edge_p95_mm": 1.1689,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 8632,
+    "vertices": 4318,
+    "volume_mm3": 4834.9492,
+    "volume_ratio": 0.9838,
+    "voxel_volume_mm3": 4914.7
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.6074,
+    "fit_share_1mm": 0.8689,
+    "largest_piece_share": 1.0,
+    "overlap": 0.00305,
+    "participant": "3",
+    "pieces": 1,
+    "prior_inside_share": 0.922,
+    "prior_volume_mm3": 4307.2,
+    "scale": 1.205453,
+    "seed_voxels": 10196,
+    "volume_mm3": 4914.7,
+    "volume_ratio": 1.141
+   },
+   "volume_mm3": 4834.9
+  },
+  "Lunate": {
+   "centroid": [
+    21.266,
+    157.586,
+    646.814
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.431986,
+      0.191374,
+      0.881342
+     ],
+     [
+      0.897423,
+      0.188245,
+      0.398993
+     ],
+     [
+      -0.089551,
+      0.963296,
+      -0.253063
+     ]
+    ],
+    "origin": [
+     21.266,
+     157.586,
+     646.814
+    ],
+    "rule": "ISB 4.3.3 origin; axes of the registered prior's radius frame (constructed)"
+   },
+   "landmarks": {
+    "centroid": [
+     21.266,
+     157.586,
+     646.814
+    ]
+   },
+   "mesh": {
+    "area_mm2": 1256.5804,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7703,
+    "edge_p5_mm": 0.1151,
+    "edge_p95_mm": 1.167,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 5820,
+    "vertices": 2912,
+    "volume_mm3": 3345.8086,
+    "volume_ratio": 0.9818,
+    "voxel_volume_mm3": 3407.9
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.56203,
+    "fit_share_1mm": 0.95697,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0,
+    "participant": "1",
+    "pieces": 1,
+    "prior_inside_share": 0.974,
+    "prior_volume_mm3": 2747.6,
+    "scale": 1.354812,
+    "seed_voxels": 6292,
+    "volume_mm3": 3407.9,
+    "volume_ratio": 1.24
+   },
+   "volume_mm3": 3345.8
+  },
+  "Mc1": {
+   "centroid": [
+    60.982,
+    172.921,
+    596.99
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.34849,
+      -0.494668,
+      0.796153
+     ],
+     [
+      0.806698,
+      0.274225,
+      0.523488
+     ],
+     [
+      -0.477277,
+      0.824685,
+      0.303483
+     ]
+    ],
+    "origin": [
+     59.677,
+     174.722,
+     602.011
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 10.83,
+   "landmarks": {
+    "base_midpoint": [
+     47.79,
+     179.414,
+     617.707
+    ],
+    "distal_end": [
+     74.603,
+     164.792,
+     577.479
+    ],
+    "head_centre": [
+     67.668,
+     168.395,
+     584.568
+    ],
+    "proximal_end": [
+     45.803,
+     179.192,
+     617.924
+    ]
+   },
+   "length_mm": 51.65,
+   "mesh": {
+    "area_mm2": 2892.4999,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7637,
+    "edge_p5_mm": 0.1145,
+    "edge_p95_mm": 1.1688,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 13740,
+    "vertices": 6872,
+    "volume_mm3": 9101.0882,
+    "volume_ratio": 0.988,
+    "voxel_volume_mm3": 9211.7
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.67514,
+    "fit_share_1mm": 0.80123,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0033,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.915,
+    "prior_volume_mm3": 8067.2,
+    "scale": 1.220522,
+    "seed_voxels": 12999,
+    "volume_mm3": 9211.7,
+    "volume_ratio": 1.142
+   },
+   "volume_mm3": 9101.1
+  },
+  "Mc2": {
+   "centroid": [
+    37.544,
+    153.37,
+    582.859
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.41288,
+      0.028855,
+      0.910328
+     ],
+     [
+      0.895814,
+      0.193345,
+      0.400168
+     ],
+     [
+      -0.164461,
+      0.980706,
+      -0.105677
+     ]
+    ],
+    "origin": [
+     38.302,
+     152.137,
+     586.558
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 8.39,
+   "landmarks": {
+    "base_midpoint": [
+     39.422,
+     163.244,
+     618.63
+    ],
+    "distal_end": [
+     37.487,
+     149.271,
+     544.163
+    ],
+    "head_centre": [
+     37.48,
+     150.237,
+     552.654
+    ],
+    "proximal_end": [
+     40.687,
+     163.671,
+     619.832
+    ]
+   },
+   "length_mm": 76.65,
+   "mesh": {
+    "area_mm2": 3773.2435,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7754,
+    "edge_p5_mm": 0.138,
+    "edge_p95_mm": 1.1684,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 17140,
+    "vertices": 8572,
+    "volume_mm3": 11772.3062,
+    "volume_ratio": 0.9887,
+    "voxel_volume_mm3": 11906.4
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.63203,
+    "fit_share_1mm": 0.86095,
+    "largest_piece_share": 1.0,
+    "overlap": 0.01636,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.94,
+    "prior_volume_mm3": 10492.1,
+    "scale": 1.192588,
+    "seed_voxels": 20392,
+    "volume_mm3": 11906.4,
+    "volume_ratio": 1.135
+   },
+   "volume_mm3": 11772.3
+  },
+  "Mc3": {
+   "centroid": [
+    18.355,
+    148.216,
+    583.249
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.389409,
+      0.280409,
+      0.877343
+     ],
+     [
+      0.909684,
+      -0.032192,
+      0.414053
+     ],
+     [
+      0.144347,
+      0.959341,
+      -0.242548
+     ]
+    ],
+    "origin": [
+     19.41,
+     146.76,
+     587.114
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 8.32,
+   "landmarks": {
+    "base_midpoint": [
+     29.755,
+     146.28,
+     616.108
+    ],
+    "distal_end": [
+     10.482,
+     148.191,
+     549.065
+    ],
+    "head_centre": [
+     12.515,
+     148.259,
+     557.126
+    ],
+    "proximal_end": [
+     30.482,
+     145.791,
+     617.102
+    ]
+   },
+   "length_mm": 70.44,
+   "mesh": {
+    "area_mm2": 3358.9878,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7818,
+    "edge_p5_mm": 0.1418,
+    "edge_p95_mm": 1.1716,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 14984,
+    "vertices": 7494,
+    "volume_mm3": 9889.5324,
+    "volume_ratio": 0.9865,
+    "voxel_volume_mm3": 10024.8
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.63459,
+    "fit_share_1mm": 0.80849,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.913,
+    "prior_volume_mm3": 9359.7,
+    "scale": 1.163723,
+    "seed_voxels": 18257,
+    "volume_mm3": 10024.8,
+    "volume_ratio": 1.071
+   },
+   "volume_mm3": 9889.5
+  },
+  "Mc4": {
+   "centroid": [
+    1.697,
+    147.055,
+    589.706
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.452115,
+      0.290241,
+      0.843417
+     ],
+     [
+      0.888743,
+      0.066349,
+      0.453579
+     ],
+     [
+      0.075687,
+      0.954651,
+      -0.287947
+     ]
+    ],
+    "origin": [
+     2.932,
+     144.736,
+     591.17
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 5.85,
+   "landmarks": {
+    "base_midpoint": [
+     9.328,
+     151.771,
+     621.759
+    ],
+    "distal_end": [
+     -11.158,
+     142.969,
+     557.374
+    ],
+    "head_centre": [
+     -8.955,
+     147.591,
+     561.622
+    ],
+    "proximal_end": [
+     12.042,
+     150.969,
+     622.367
+    ]
+   },
+   "length_mm": 69.27,
+   "mesh": {
+    "area_mm2": 3063.7419,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7793,
+    "edge_p5_mm": 0.1374,
+    "edge_p95_mm": 1.1649,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 13740,
+    "vertices": 6872,
+    "volume_mm3": 8437.0804,
+    "volume_ratio": 0.9847,
+    "voxel_volume_mm3": 8568.1
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.75894,
+    "fit_share_1mm": 0.72096,
+    "largest_piece_share": 1.0,
+    "overlap": 0.00212,
+    "participant": "1",
+    "pieces": 1,
+    "prior_inside_share": 0.933,
+    "prior_volume_mm3": 6669.1,
+    "scale": 1.295128,
+    "seed_voxels": 8011,
+    "volume_mm3": 8568.1,
+    "volume_ratio": 1.285
+   },
+   "volume_mm3": 8437.1
+  },
+  "Mc5": {
+   "centroid": [
+    -14.819,
+    149.189,
+    599.686
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.367926,
+      0.452004,
+      0.812602
+     ],
+     [
+      0.919732,
+      0.048305,
+      0.389563
+     ],
+     [
+      0.136831,
+      0.890707,
+      -0.433495
+     ]
+    ],
+    "origin": [
+     -13.981,
+     147.892,
+     602.85
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 7.47,
+   "landmarks": {
+    "base_midpoint": [
+     -2.868,
+     152.464,
+     623.98
+    ],
+    "distal_end": [
+     -27.34,
+     148.804,
+     575.13
+    ],
+    "head_centre": [
+     -24.646,
+     150.137,
+     581.066
+    ],
+    "proximal_end": [
+     -6.54,
+     151.204,
+     627.381
+    ]
+   },
+   "length_mm": 55.95,
+   "mesh": {
+    "area_mm2": 2386.4813,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7692,
+    "edge_p5_mm": 0.1237,
+    "edge_p95_mm": 1.1674,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 11096,
+    "vertices": 5550,
+    "volume_mm3": 6205.3404,
+    "volume_ratio": 0.9834,
+    "voxel_volume_mm3": 6310.2
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.63089,
+    "fit_share_1mm": 0.86608,
+    "largest_piece_share": 1.0,
+    "overlap": 0.00435,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.903,
+    "prior_volume_mm3": 5781.4,
+    "scale": 1.162804,
+    "seed_voxels": 9413,
+    "volume_mm3": 6310.2,
+    "volume_ratio": 1.091
+   },
+   "volume_mm3": 6205.3
+  },
+  "Pisiform": {
+   "centroid": [
+    -1.288,
+    163.454,
+    636.349
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.387337,
+      -0.017025,
+      0.921781
+     ],
+     [
+      0.831828,
+      0.424665,
+      0.357381
+     ],
+     [
+      -0.397532,
+      0.905191,
+      -0.150326
+     ]
+    ],
+    "origin": [
+     -1.288,
+     163.454,
+     636.349
+    ],
+    "rule": "ISB 4.3.3 origin; axes of the registered prior's radius frame (constructed)"
+   },
+   "landmarks": {
+    "centroid": [
+     -1.288,
+     163.454,
+     636.349
+    ]
+   },
+   "mesh": {
+    "area_mm2": 798.0708,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7687,
+    "edge_p5_mm": 0.1225,
+    "edge_p95_mm": 1.1658,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 3716,
+    "vertices": 1860,
+    "volume_mm3": 1673.2381,
+    "volume_ratio": 0.9677,
+    "voxel_volume_mm3": 1729.1
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.76599,
+    "fit_share_1mm": 0.59248,
+    "largest_piece_share": 1.0,
+    "overlap": 0.06212,
+    "participant": "1",
+    "pieces": 1,
+    "prior_inside_share": 0.646,
+    "prior_volume_mm3": 1271.8,
+    "scale": 1.354812,
+    "seed_voxels": 1377,
+    "volume_mm3": 1729.1,
+    "volume_ratio": 1.36
+   },
+   "volume_mm3": 1673.2
+  },
+  "Scaphoid": {
+   "centroid": [
+    34.635,
+    167.989,
+    637.0
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.592191,
+      0.088621,
+      0.80091
+     ],
+     [
+      0.749116,
+      0.426738,
+      0.506676
+     ],
+     [
+      -0.296877,
+      0.900023,
+      -0.319098
+     ]
+    ],
+    "origin": [
+     34.635,
+     167.989,
+     637.0
+    ],
+    "rule": "ISB 4.3.3 origin; axes of the registered prior's radius frame (constructed)"
+   },
+   "landmarks": {
+    "centroid": [
+     34.635,
+     167.989,
+     637.0
+    ]
+   },
+   "mesh": {
+    "area_mm2": 1828.9028,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7662,
+    "edge_p5_mm": 0.1442,
+    "edge_p95_mm": 1.158,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 8556,
+    "vertices": 4280,
+    "volume_mm3": 5320.1916,
+    "volume_ratio": 0.9865,
+    "voxel_volume_mm3": 5393.2
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.58881,
+    "fit_share_1mm": 0.8496,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.96,
+    "prior_volume_mm3": 4068.7,
+    "scale": 1.258142,
+    "seed_voxels": 10143,
+    "volume_mm3": 5393.2,
+    "volume_ratio": 1.326
+   },
+   "volume_mm3": 5320.2
+  },
+  "Sp2": {
+   "centroid": [
+    21.609,
+    165.127,
+    505.59
+   ],
+   "frame": {
+    "axes": [
+     [
+      0.101187,
+      0.387919,
+      0.916122
+     ],
+     [
+      0.075736,
+      -0.92118,
+      0.381696
+     ],
+     [
+      0.99198,
+      0.030761,
+      -0.122591
+     ]
+    ],
+    "origin": [
+     21.466,
+     165.489,
+     505.461
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 4.75,
+   "landmarks": {
+    "base_midpoint": [
+     25.993,
+     155.418,
+     506.075
+    ],
+    "distal_end": [
+     13.118,
+     178.555,
+     506.2
+    ],
+    "head_centre": [
+     17.394,
+     175.837,
+     505.394
+    ],
+    "proximal_end": [
+     25.918,
+     153.993,
+     503.0
+    ]
+   },
+   "length_mm": 27.35,
+   "mesh": {
+    "area_mm2": 974.0333,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7713,
+    "edge_p5_mm": 0.1319,
+    "edge_p95_mm": 1.1672,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 4480,
+    "vertices": 2242,
+    "volume_mm3": 1882.7438,
+    "volume_ratio": 0.9691,
+    "voxel_volume_mm3": 1942.8
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.442,
+    "fit_share_1mm": 0.99631,
+    "largest_piece_share": 1.0,
+    "overlap": 0.00372,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.974,
+    "prior_volume_mm3": 1626.6,
+    "scale": 1.172811,
+    "seed_voxels": 2184,
+    "volume_mm3": 1942.8,
+    "volume_ratio": 1.194
+   },
+   "volume_mm3": 1882.7
+  },
+  "Sp3": {
+   "centroid": [
+    -10.112,
+    163.799,
+    506.09
+   ],
+   "frame": {
+    "axes": [
+     [
+      0.175004,
+      0.352306,
+      0.919377
+     ],
+     [
+      0.216177,
+      -0.924751,
+      0.313216
+     ],
+     [
+      0.960542,
+      0.143934,
+      -0.237996
+     ]
+    ],
+    "origin": [
+     -10.47,
+     164.24,
+     505.702
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 4.86,
+   "landmarks": {
+    "base_midpoint": [
+     -5.562,
+     152.464,
+     508.174
+    ],
+    "distal_end": [
+     -18.727,
+     179.617,
+     505.0
+    ],
+    "head_centre": [
+     -14.742,
+     176.56,
+     504.424
+    ],
+    "proximal_end": [
+     -5.127,
+     150.913,
+     505.0
+    ]
+   },
+   "length_mm": 31.28,
+   "mesh": {
+    "area_mm2": 1116.3211,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7691,
+    "edge_p5_mm": 0.1265,
+    "edge_p95_mm": 1.1674,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 5176,
+    "vertices": 2590,
+    "volume_mm3": 2223.9153,
+    "volume_ratio": 0.9713,
+    "voxel_volume_mm3": 2289.6
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.39924,
+    "fit_share_1mm": 0.99594,
+    "largest_piece_share": 1.0,
+    "overlap": 0.00866,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.975,
+    "prior_volume_mm3": 1960.4,
+    "scale": 1.103902,
+    "seed_voxels": 3293,
+    "volume_mm3": 2289.6,
+    "volume_ratio": 1.168
+   },
+   "volume_mm3": 2223.9
+  },
+  "Sp4": {
+   "centroid": [
+    -29.215,
+    166.515,
+    520.873
+   ],
+   "frame": {
+    "axes": [
+     [
+      0.316329,
+      0.07173,
+      0.945934
+     ],
+     [
+      0.144866,
+      -0.989095,
+      0.026558
+     ],
+     [
+      0.937523,
+      0.128633,
+      -0.32327
+     ]
+    ],
+    "origin": [
+     -29.172,
+     165.865,
+     520.44
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 4.71,
+   "landmarks": {
+    "base_midpoint": [
+     -28.179,
+     154.678,
+     522.928
+    ],
+    "distal_end": [
+     -33.305,
+     181.417,
+     521.4
+    ],
+    "head_centre": [
+     -29.833,
+     177.475,
+     519.964
+    ],
+    "proximal_end": [
+     -29.305,
+     153.249,
+     520.6
+    ]
+   },
+   "length_mm": 28.03,
+   "mesh": {
+    "area_mm2": 907.0867,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7785,
+    "edge_p5_mm": 0.1401,
+    "edge_p95_mm": 1.1779,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 4084,
+    "vertices": 2044,
+    "volume_mm3": 1628.8705,
+    "volume_ratio": 0.9641,
+    "voxel_volume_mm3": 1689.5
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.47877,
+    "fit_share_1mm": 0.98613,
+    "largest_piece_share": 0.9997,
+    "overlap": 0.00747,
+    "participant": "2",
+    "pieces": 4,
+    "prior_inside_share": 0.829,
+    "prior_volume_mm3": 1734.4,
+    "scale": 1.128379,
+    "seed_voxels": 2527,
+    "volume_mm3": 1689.5,
+    "volume_ratio": 0.974
+   },
+   "volume_mm3": 1628.9
+  },
+  "Sp5": {
+   "centroid": [
+    -43.47,
+    152.389,
+    537.25
+   ],
+   "frame": {
+    "axes": [
+     [
+      0.005743,
+      0.450821,
+      0.892596
+     ],
+     [
+      0.695028,
+      -0.643561,
+      0.32057
+     ],
+     [
+      0.71896,
+      0.618538,
+      -0.317029
+     ]
+    ],
+    "origin": [
+     -43.764,
+     151.396,
+     538.328
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": 4.2,
+   "landmarks": {
+    "base_midpoint": [
+     -37.639,
+     146.822,
+     543.213
+    ],
+    "distal_end": [
+     -49.252,
+     160.77,
+     531.401
+    ],
+    "head_centre": [
+     -45.471,
+     158.003,
+     532.467
+    ],
+    "proximal_end": [
+     -38.052,
+     146.812,
+     545.001
+    ]
+   },
+   "length_mm": 22.14,
+   "mesh": {
+    "area_mm2": 623.2217,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7584,
+    "edge_p5_mm": 0.097,
+    "edge_p95_mm": 1.1594,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 3008,
+    "vertices": 1506,
+    "volume_mm3": 979.974,
+    "volume_ratio": 0.9528,
+    "voxel_volume_mm3": 1028.5
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.4338,
+    "fit_share_1mm": 0.99373,
+    "largest_piece_share": 1.0,
+    "overlap": 0.01793,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.864,
+    "prior_volume_mm3": 979.7,
+    "scale": 1.123925,
+    "seed_voxels": 1162,
+    "volume_mm3": 1028.5,
+    "volume_ratio": 1.05
+   },
+   "volume_mm3": 980.0
+  },
+  "Tp1": {
+   "centroid": [
+    62.453,
+    154.393,
+    537.246
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.432409,
+      0.179675,
+      0.883595
+     ],
+     [
+      0.897781,
+      0.176797,
+      0.4034
+     ],
+     [
+      -0.083736,
+      0.967708,
+      -0.237757
+     ]
+    ],
+    "origin": [
+     61.476,
+     154.692,
+     535.109
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": null,
+   "landmarks": {
+    "base_midpoint": [
+     63.869,
+     156.694,
+     547.044
+    ],
+    "distal_end": [
+     59.501,
+     151.485,
+     521.01
+    ],
+    "head_centre": [
+     59.429,
+     152.325,
+     523.13
+    ],
+    "proximal_end": [
+     61.901,
+     156.285,
+     548.969
+    ]
+   },
+   "length_mm": 28.02,
+   "mesh": {
+    "area_mm2": 946.3435,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7718,
+    "edge_p5_mm": 0.1291,
+    "edge_p95_mm": 1.1713,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 4364,
+    "vertices": 2184,
+    "volume_mm3": 1712.1759,
+    "volume_ratio": 0.9666,
+    "voxel_volume_mm3": 1771.3
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.41669,
+    "fit_share_1mm": 0.99545,
+    "largest_piece_share": 1.0,
+    "overlap": 0.00576,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.97,
+    "prior_volume_mm3": 1513.1,
+    "scale": 1.21431,
+    "seed_voxels": 1585,
+    "volume_mm3": 1771.3,
+    "volume_ratio": 1.171
+   },
+   "volume_mm3": 1712.2
+  },
+  "Tp2": {
+   "centroid": [
+    15.069,
+    186.339,
+    508.873
+   ],
+   "frame": {
+    "axes": [
+     [
+      0.082785,
+      0.199923,
+      0.976308
+     ],
+     [
+      -0.316264,
+      -0.923759,
+      0.21598
+     ],
+     [
+      0.945052,
+      -0.326651,
+      -0.013245
+     ]
+    ],
+    "origin": [
+     15.049,
+     187.605,
+     509.302
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": null,
+   "landmarks": {
+    "base_midpoint": [
+     16.647,
+     179.774,
+     505.994
+    ],
+    "distal_end": [
+     12.558,
+     197.607,
+     512.2
+    ],
+    "head_centre": [
+     13.201,
+     195.7,
+     511.625
+    ],
+    "proximal_end": [
+     14.958,
+     178.984,
+     504.2
+    ]
+   },
+   "length_mm": 20.29,
+   "mesh": {
+    "area_mm2": 489.4413,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7718,
+    "edge_p5_mm": 0.1265,
+    "edge_p95_mm": 1.1735,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 2260,
+    "vertices": 1132,
+    "volume_mm3": 665.3954,
+    "volume_ratio": 0.9417,
+    "voxel_volume_mm3": 706.6
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.38353,
+    "fit_share_1mm": 0.99815,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0,
+    "participant": "1",
+    "pieces": 1,
+    "prior_inside_share": 0.978,
+    "prior_volume_mm3": 565.3,
+    "scale": 1.212369,
+    "seed_voxels": 929,
+    "volume_mm3": 706.6,
+    "volume_ratio": 1.25
+   },
+   "volume_mm3": 665.4
+  },
+  "Tp3": {
+   "centroid": [
+    -15.509,
+    187.709,
+    508.182
+   ],
+   "frame": {
+    "axes": [
+     [
+      0.305358,
+      0.080863,
+      0.948798
+     ],
+     [
+      -0.340547,
+      -0.921217,
+      0.188113
+     ],
+     [
+      0.88926,
+      -0.380552,
+      -0.253763
+     ]
+    ],
+    "origin": [
+     -15.601,
+     188.878,
+     508.64
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": null,
+   "landmarks": {
+    "base_midpoint": [
+     -14.955,
+     180.646,
+     504.588
+    ],
+    "distal_end": [
+     -16.887,
+     199.377,
+     512.6
+    ],
+    "head_centre": [
+     -16.44,
+     197.556,
+     511.573
+    ],
+    "proximal_end": [
+     -15.287,
+     180.501,
+     502.2
+    ]
+   },
+   "length_mm": 21.44,
+   "mesh": {
+    "area_mm2": 555.0931,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7678,
+    "edge_p5_mm": 0.1479,
+    "edge_p95_mm": 1.1656,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 2588,
+    "vertices": 1296,
+    "volume_mm3": 800.8486,
+    "volume_ratio": 0.9463,
+    "voxel_volume_mm3": 846.3
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.42691,
+    "fit_share_1mm": 0.99241,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.962,
+    "prior_volume_mm3": 696.5,
+    "scale": 1.164691,
+    "seed_voxels": 899,
+    "volume_mm3": 846.3,
+    "volume_ratio": 1.215
+   },
+   "volume_mm3": 800.8
+  },
+  "Tp4": {
+   "centroid": [
+    -27.091,
+    187.739,
+    524.886
+   ],
+   "frame": {
+    "axes": [
+     [
+      0.123788,
+      -0.29122,
+      0.948614
+     ],
+     [
+      -0.529834,
+      -0.827688,
+      -0.184956
+     ],
+     [
+      0.839019,
+      -0.479713,
+      -0.256756
+     ]
+    ],
+    "origin": [
+     -26.807,
+     188.917,
+     525.222
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": null,
+   "landmarks": {
+    "base_midpoint": [
+     -29.95,
+     181.076,
+     520.47
+    ],
+    "distal_end": [
+     -23.941,
+     199.031,
+     530.401
+    ],
+    "head_centre": [
+     -24.32,
+     197.078,
+     529.745
+    ],
+    "proximal_end": [
+     -31.141,
+     181.191,
+     518.401
+    ]
+   },
+   "length_mm": 22.56,
+   "mesh": {
+    "area_mm2": 545.9054,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7622,
+    "edge_p5_mm": 0.1358,
+    "edge_p95_mm": 1.1598,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 2584,
+    "vertices": 1294,
+    "volume_mm3": 754.2367,
+    "volume_ratio": 0.9441,
+    "voxel_volume_mm3": 798.9
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.4443,
+    "fit_share_1mm": 0.97409,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.948,
+    "prior_volume_mm3": 615.5,
+    "scale": 1.131672,
+    "seed_voxels": 943,
+    "volume_mm3": 798.9,
+    "volume_ratio": 1.298
+   },
+   "volume_mm3": 754.2
+  },
+  "Tp5": {
+   "centroid": [
+    -45.166,
+    168.013,
+    528.781
+   ],
+   "frame": {
+    "axes": [
+     [
+      0.139153,
+      -0.102986,
+      0.984901
+     ],
+     [
+      0.210557,
+      -0.968758,
+      -0.131047
+     ],
+     [
+      0.967627,
+      0.225614,
+      -0.113121
+     ]
+    ],
+    "origin": [
+     -45.187,
+     169.103,
+     528.494
+    ],
+    "rule": "ISB 4.3.4-4.3.5 (X from the registered prior, constructed)"
+   },
+   "head_radius_mm": null,
+   "landmarks": {
+    "base_midpoint": [
+     -46.345,
+     160.273,
+     530.14
+    ],
+    "distal_end": [
+     -44.732,
+     179.835,
+     525.801
+    ],
+    "head_centre": [
+     -44.484,
+     177.784,
+     526.062
+    ],
+    "proximal_end": [
+     -47.132,
+     158.718,
+     529.001
+    ]
+   },
+   "length_mm": 21.36,
+   "mesh": {
+    "area_mm2": 434.9095,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7713,
+    "edge_p5_mm": 0.1423,
+    "edge_p95_mm": 1.1721,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 2004,
+    "vertices": 1004,
+    "volume_mm3": 539.8702,
+    "volume_ratio": 0.9308,
+    "voxel_volume_mm3": 580.0
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.40404,
+    "fit_share_1mm": 0.98246,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0,
+    "participant": "2",
+    "pieces": 1,
+    "prior_inside_share": 0.966,
+    "prior_volume_mm3": 427.5,
+    "scale": 1.123601,
+    "seed_voxels": 715,
+    "volume_mm3": 580.0,
+    "volume_ratio": 1.357
+   },
+   "volume_mm3": 539.9
+  },
+  "Trapezium": {
+   "centroid": [
+    37.862,
+    175.738,
+    617.834
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.347761,
+      0.474858,
+      0.808438
+     ],
+     [
+      0.921353,
+      0.013336,
+      0.388499
+     ],
+     [
+      0.173701,
+      0.879961,
+      -0.442149
+     ]
+    ],
+    "origin": [
+     37.862,
+     175.738,
+     617.834
+    ],
+    "rule": "ISB 4.3.3 origin; axes of the registered prior's radius frame (constructed)"
+   },
+   "landmarks": {
+    "centroid": [
+     37.862,
+     175.738,
+     617.834
+    ]
+   },
+   "mesh": {
+    "area_mm2": 1275.6436,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7698,
+    "edge_p5_mm": 0.1503,
+    "edge_p95_mm": 1.1692,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 5920,
+    "vertices": 2962,
+    "volume_mm3": 3340.6066,
+    "volume_ratio": 0.9822,
+    "voxel_volume_mm3": 3401.2
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.49482,
+    "fit_share_1mm": 0.95419,
+    "largest_piece_share": 1.0,
+    "overlap": 0.0,
+    "participant": "1",
+    "pieces": 1,
+    "prior_inside_share": 0.94,
+    "prior_volume_mm3": 3225.3,
+    "scale": 1.306037,
+    "seed_voxels": 6207,
+    "volume_mm3": 3401.2,
+    "volume_ratio": 1.055
+   },
+   "volume_mm3": 3340.6
+  },
+  "Trapezoid": {
+   "centroid": [
+    34.474,
+    162.017,
+    620.207
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.392877,
+      0.361553,
+      0.845534
+     ],
+     [
+      0.919405,
+      0.135931,
+      0.369076
+     ],
+     [
+      0.018507,
+      0.922389,
+      -0.385818
+     ]
+    ],
+    "origin": [
+     34.474,
+     162.017,
+     620.207
+    ],
+    "rule": "ISB 4.3.3 origin; axes of the registered prior's radius frame (constructed)"
+   },
+   "landmarks": {
+    "centroid": [
+     34.474,
+     162.017,
+     620.207
+    ]
+   },
+   "mesh": {
+    "area_mm2": 969.8899,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7625,
+    "edge_p5_mm": 0.1237,
+    "edge_p95_mm": 1.1626,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 4624,
+    "vertices": 2314,
+    "volume_mm3": 2064.624,
+    "volume_ratio": 0.9759,
+    "voxel_volume_mm3": 2115.6
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.54085,
+    "fit_share_1mm": 0.95103,
+    "largest_piece_share": 1.0,
+    "overlap": 0.00825,
+    "participant": "1",
+    "pieces": 1,
+    "prior_inside_share": 0.874,
+    "prior_volume_mm3": 2093.9,
+    "scale": 1.306037,
+    "seed_voxels": 4531,
+    "volume_mm3": 2115.6,
+    "volume_ratio": 1.01
+   },
+   "volume_mm3": 2064.6
+  },
+  "Triquetrum": {
+   "centroid": [
+    6.828,
+    152.077,
+    643.018
+   ],
+   "frame": {
+    "axes": [
+     [
+      -0.341842,
+      0.116777,
+      0.932474
+     ],
+     [
+      0.920376,
+      -0.158876,
+      0.357303
+     ],
+     [
+      0.189872,
+      0.980368,
+      -0.053168
+     ]
+    ],
+    "origin": [
+     6.828,
+     152.077,
+     643.018
+    ],
+    "rule": "ISB 4.3.3 origin; axes of the registered prior's radius frame (constructed)"
+   },
+   "landmarks": {
+    "centroid": [
+     6.828,
+     152.077,
+     643.018
+    ]
+   },
+   "mesh": {
+    "area_mm2": 922.684,
+    "closed_manifold": true,
+    "edge_mean_mm": 0.7617,
+    "edge_p5_mm": 0.1154,
+    "edge_p95_mm": 1.1656,
+    "euler": 2,
+    "mesh_pieces_dropped_mm3": [],
+    "other_pieces_mm3": [],
+    "pieces": 1,
+    "triangles": 4376,
+    "vertices": 2190,
+    "volume_mm3": 2146.1444,
+    "volume_ratio": 0.9756,
+    "voxel_volume_mm3": 2199.8
+   },
+   "meshed": true,
+   "segmentation": {
+    "fit_rms_mm": 0.58281,
+    "fit_share_1mm": 0.90184,
+    "largest_piece_share": 1.0,
+    "overlap": 0.00124,
+    "participant": "3",
+    "pieces": 1,
+    "prior_inside_share": 0.82,
+    "prior_volume_mm3": 2437.3,
+    "scale": 1.198925,
+    "seed_voxels": 5519,
+    "volume_mm3": 2199.8,
+    "volume_ratio": 0.903
+   },
+   "volume_mm3": 2146.1
+  }
+ },
+ "donor": "012",
+ "edge_mm": 0.8,
+ "frame_convention": "wu-isb-upper-limb-2005 4.3, right arm: X volar, Y proximal, Z radial; columns of 'axes' are X, Y, Z in world (RAS mm)",
+ "generated_by": "tools/research/ownmesh2b/hand_mesh.py"
+}

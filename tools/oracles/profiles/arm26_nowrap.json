@@ -1,7 +1,7 @@
 {
   "name": "arm26_nowrap",
   "description": "Arm26 with every wrap removed (straight-line muscle paths through the fixed path points only) and every muscle replaced by a DeGrooteFregly2016Muscle. Built in memory from the pinned Arm26 file; the saved copy in models/ is derived, not a published model. All angles in degrees in this file; the fixtures store radians unless a column name says _deg.",
-  "model": "education/data/elbow-v1/sources/arm26.osim",
+  "model": "local/research-data/opensim-arm26/arm26.osim",
   "out_dir": "reference/_staging/opensim/arm26-nowrap",
   "model_licence": "Derived from Arm26, which is CC BY 3.0 (stated in the model's <credits> element, http://creativecommons.org/licenses/by/3.0/). The derived model and these fixtures carry the same attribution requirement; the changes are listed under model.edits_applied_in_memory and in models/DERIVED.txt.",
   "parts": ["a", "c", "d", "f", "g"],

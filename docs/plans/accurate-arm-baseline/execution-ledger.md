@@ -3337,3 +3337,55 @@ Branch `worktree-agent-a428565fe3e03cd97`: the working branch fast-forwarded, th
 - **Registered:** `reference/sources/hand-h2h.toml` (8 entries).
 - **Checks:** report section 10.
 
+## 2026-11-28 — Own-mesh round 2b: stage 2's checks finished; stage 1b, the MULTIS hand bones
+
+Branch `worktree-agent-aa9406b8b80df46c9` from `feature/accurate-arm-baseline` at `26fc146d`. Report: `reports/ownmesh-stage2b.md`. 45 W CPU limit, under other lanes' load. No Rust, model, builder, book or proof file changed. No helper. Stage 3 not started (owner's questions open).
+
+- **Stage 2's checks.**
+  - The measurement check ran on all nine fits and on three surfaces. The fits reproduce the voxels within 0.7 mm on every length and width. The mean shape lies within ±0.4 SD of the fits, except the styloid relations (−1.1 to −1.4 SD).
+  - `bone_shape --check`: all 7 files identical.
+  - The crate's tests: 14 passed.
+- **Stage 1b, the hand bones** (`tools/research/ownmesh2b/`).
+  - **The method:** Andreassen's three CT hands registered bone by bone onto each donor, as the prior. Each bone gets one large seed, and a watershed on the CT places every boundary.
+  - **223 of 243 bone-donor cases resolve:** carpals 67 of 72, metacarpals 45 of 45, phalanges 111 of 126.
+  - **Failures:** the pisiform and the hamate's hook, the distal-phalanx tufts, and donor 010's flexed digits. None fails for field of view.
+  - Frames per ISB 4.3.3–4.3.5, and landmarks, are committed in `out/`.
+  - **Meshes are local only** (243, 28 MB; the owner's rule of 2026-11-28).
+- **Joint spaces:** the joint fit's 18 pairs, at the CT's half-maximum edge.
+  - **Fused** (unresolved at 0.6 mm slices): the DRUJ in 8 of 9 donors, and the distal row's joints in 2–4 donors each.
+  - **Raw against Andreassen's raw:** the wide spaces, scaphoid–lunate and lunate–radius agree. The narrow joints read 0.5–0.9 mm wider (a lower-resolution CT rule).
+  - **MULTIS's own bias by joint round 19's rules:** intercarpal 0.39 mm (Andreassen 0.98). Its windows overlap joint round 20's in all 18 pairs. They are an independent second source for the wide spaces only.
+  - **Posture:** the wrists sit in 20° mean ulnar deviation.
+- **Registry:** `reference/sources/ownmesh-stage1b.toml` (4 method sources).
+- **Checks:**
+  - Workspace tests (measure profile): 1,464 passed, **24 failed** (model and book-quote tests on the merged base; this lane changed no Rust; listed in the report, section 6).
+  - Clippy clean; `arm_builder --check` passes; `sources.py check` ok; `./book/build.sh` built; labcheck 112 / 0.
+  - **Reproducible:** a rerun of donor 004 gives identical labels, frames and spaces.
+
+## 2026-11-28 — Passive round M1: the relaxed muscles' passive tension on the measured curve and operating lengths
+
+Branch `worktree-agent-ab128b9ff88490e26` from `feature/accurate-arm-baseline` at `26fc146d`, merged with the base twice before hand-back. Report: `reports/passive-m1.md`. 45 W CPU limit. No helper.
+
+- **Passive curve** (decision 1): every line muscle takes `persad2021`'s curve, shape 9.86 and strain 0.50 at F0 (derived; its transfer to the arm judged). It is carried by `PassiveForceLength` (`curves.rs`), `[fibre_dynamics.passive]` and `arm.json`'s `fibres.passive`. The 3-D tissue's fibre law keeps the published 0.6 / 4 curve. The Lean theorems are generalised to any positive shape.
+- **Operating lengths** (decision 2):
+  - triceps 0.789 at 10°, **measured** (cadaver; `murray2000`, `kleinbreteler1996`);
+  - biceps 1.307 at 25° with the shoulder abducted 85°, its own entry (in vivo, n 8);
+  - brachioradialis 1.42 (`murray2005isb` + `lieber2005br`);
+  - brachialis calibrated, unchanged;
+  - the slack lengths re-derived by the builder.
+- **Targets** (decisions 3, 4): the stiffness target is the pooled 1.06 ± 0.34 N·m/rad (n 32); the anterior capsule is 1.12 mm (pooled, 27 elbows).
+- **Full balance** (decision 5), every check passing: rest 57.3° (−1.57 SD), stiffness 0.515 N·m/rad (−1.60), `chen1986` −1.44 / −1.24 / −1.03 SD; the rigs (`Slack`) at misfit 44.21 with the same verdicts. **`RelaxedMuscles::Passive` is the default.** `ElbowOptions::cadaver()` serves the stripped-specimen comparisons.
+  - **Fragile:** ±1 SE of the triceps' cadaver mean fails one check either way.
+  - `howell1993`'s own window gives 0.40 against 1.20 ± 0.17 (printed).
+- **Moved** (decision 6):
+  - Frey-Law flexion at 15° −1.84 → **−2.03 SD (fails; recorded)**;
+  - Holzbaur flexion 0.87 → 0.93, extension 0.72 → 0.74;
+  - the refit's RMS z 1.78 → 1.68;
+  - the deactivation time re-fitted 0.068 → 0.063 s;
+  - the line curl's fibre work +2.2 J and its peak joint force 472 → 407 N;
+  - the held kilogram's quotes re-pinned.
+- **New failure from the extrapolated curve:** the tenodesis test (`extensor_indicis` over 5 F0 at 60° of wrist flexion).
+- **The 2 kg tissue curl,** run once: MET (110.0°, 0.01° off) but strays 2.98° (0.96° on the committed recording) and fails its contact check (1.57 mm into a muscle); the controller's error estimate is −28.6 N·m (−15.0) and brachialis ends at 0.80. The controller reckons with the softer line curve, while the bodies keep the published one. Counts: 19,793 iterations (×1.44). It was not re-recorded (tissue round 20 re-records).
+- **Checks:**
+  - workspace 1,459 passed, 37 failed (7 this round's, listed; 5 of the base's fixed; geometry ×7 environmental);
+  - clippy clean; `arm_builder --check` passes; `sources.py check` ok; book built; labcheck 112 / 0; `proofs/check.sh` OK (134).

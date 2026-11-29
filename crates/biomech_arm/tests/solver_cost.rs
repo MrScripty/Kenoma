@@ -464,7 +464,7 @@ fn measure_one_ligament_balance_at_90_degrees_under_load() -> TestResult {
     let options = ElbowOptions {
         ligaments: LigamentModel::atlas_solids(LigamentSolidOptions::default())?,
         cartilage: CartilageModel::Foundation,
-        ..ElbowOptions::default()
+        ..ElbowOptions::cadaver()
     };
     let held = [
         "shoulder_flexion",

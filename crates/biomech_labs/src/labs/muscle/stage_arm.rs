@@ -14,7 +14,7 @@ use biomech::anthropometry::DE_LEVA_1996_MALE;
 use biomech::integrate::{dopri5, Tolerance};
 use biomech::model::{Energy, Model, ModelError, Muscle, Tendon};
 use biomech::multibody::{Joint, LinkSpec, Multibody};
-use biomech::muscle::curves::{active_force_length, force_velocity, passive_force_length};
+use biomech::muscle::curves::{active_force_length, force_velocity};
 use biomech::muscle::unit::{MuscleParameters, MuscleState};
 use biomech::path::{MusclePath, PathPoint};
 use nalgebra::{DVector, Matrix3, Vector3};
@@ -276,11 +276,10 @@ impl Arm {
             moment_arm: *report.moment_arms.get(0).ok_or_else(missing)?,
             muscle: report.state,
             active_factor: active_force_length(report.state.norm_fiber_length).0,
-            passive_factor: passive_force_length(
-                report.state.norm_fiber_length,
-                parameters.passive_strain_at_one_norm_force,
-            )
-            .0,
+            passive_factor: parameters
+                .passive_force_length
+                .value(report.state.norm_fiber_length)
+                .0,
             velocity_factor: force_velocity(norm_velocity).0,
             norm_fiber_velocity: norm_velocity,
             muscle_torque: *evaluation.muscle_joint_forces.get(0).ok_or_else(missing)?,

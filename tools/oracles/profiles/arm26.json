@@ -1,7 +1,7 @@
 {
   "name": "arm26",
   "description": "OpenSim Arm26 (two coordinates, six Thelen2003Muscle actuators). All angles in degrees in this file; the fixtures store radians unless a column name says _deg.",
-  "model": "education/data/elbow-v1/sources/arm26.osim",
+  "model": "local/research-data/opensim-arm26/arm26.osim",
   "out_dir": "reference/_staging/opensim/arm26",
   "model_licence": "CC BY 3.0, stated in the model's <credits> element (http://creativecommons.org/licenses/by/3.0/). Fixtures that reproduce the model's parameters carry the same attribution requirement.",
   "parts": ["a", "b", "c", "d", "e", "f", "g"],
