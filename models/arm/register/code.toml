@@ -562,9 +562,9 @@ note = "cross-check only"
 key = "code:crates/biomech/src/vessel/tube_law.rs::oue2017_brachial"
 value = 0.0
 unit = "A0 3.6092 mm2, dA 4.5331 mm2, pc 21.552 mmHg, cs 0.00677 mm2/mmHg"
-quantity = "A vein's distension branch: lumen area against transmural pressure from 0 up, A(p) = A0 + dA tanh(p/pc) + cs p, used as a ratio to the area at the reference pressure"
+quantity = "A vein's distension branch: lumen area against cuff pressure c, A(c) = A0 + dA tanh(c/pc) + cs c (CuffFit), evaluated at the cuff pressure of each transmural pressure p >= 0, c = (p + tissue pressure + 0.3 mmHg) / 0.95 (neurovascular round 3), and used as a ratio to the area at the reference transmural pressure"
 derivation = "pooled"
-how = "Least-squares fit (rms 0.031 mm2) to the subject-weighted mean of oue2017's two resting brachial-vein curves (Fig. 2A CON, 8 men; Fig. 3A Rest, 13 adults), 10-58 mmHg, read off the figures by tools/research/vessels3/oue2017_tube_law.py."
+how = "Least-squares fit (rms 0.031 mm2) to the subject-weighted mean of oue2017's two resting brachial-vein curves (Fig. 2A CON, 8 men; Fig. 3A Rest, 13 adults), 10-58 mmHg cuff pressure, read off the figures by tools/research/vessels3/oue2017_tube_law.py. Its axis is the paper's cuff pressure (the methods: intravenous pressure not verified directly); it is converted to the transmural pressure by halliwill1999's intravenous = 0.95 cuff - 0.3 mmHg and ryder1944's tissue pressure (reports/neurovascular-volume-3.md section 2)."
 why = "The only measured pressure-area curve of a single arm vein; Shapiro's power law does not follow it."
 evidence = "one source"
 [[parameter.candidates]]
@@ -600,7 +600,7 @@ method = "abstract only"
 key = "code:crates/biomech/src/vessel/tube_law.rs::REFERENCE_VENOUS_PRESSURE_MMHG"
 value = 11.3
 unit = "mmHg"
-quantity = "Resting antecubital venous pressure, supine, arm at heart level: the pressure at which a vein has its measured (reference) size"
+quantity = "Resting antecubital venous pressure, supine, arm at heart level: the pressure at which a vein has its measured (reference) size; less TISSUE_PRESSURE it is the tube law's reference transmural pressure, 9.27 mmHg"
 derivation = "direct"
 how = "As printed."
 why = "The one value found with the posture stated."
@@ -649,19 +649,57 @@ why = "A rule of this project."
 evidence = "constructed only"
 
 [[parameter]]
-key = "code:crates/biomech_arm/src/veins.rs::INTERSTITIAL"
-value = 0.0
+key = "code:crates/biomech/src/vessel/tube_law.rs::TISSUE_PRESSURE"
+value = 2.03
 unit = "mmHg"
-quantity = "Pressure outside a vein with no tissue body near it"
+quantity = "Tissue pressure about an arm vein: outside every free vein in the arm (biomech_arm::veins::INTERSTITIAL) and about oue2017's brachial vein in converting the tube law's axis, so that it cancels wherever a vein is open"
 derivation = "direct"
-how = "The wick value."
-why = "The subcutaneous interstitial pressure by wick; micropuncture gives -3.1 mmHg."
+how = "27.60 +/- 3.98 (SE) mmH2O = 2.03 mmHg (SD 1.76, derived), as printed."
+why = "The only full-text measurement found of the pressure round an arm vein, by the vein itself: a collapsed, freely collapsible vein's pressure is the tissue pressure about it. Neurovascular round 3, the lead's decision, replacing wiig1983's 0 mmHg (abstract only, skin). The transfer from the forearm's subcutaneous veins to the deep veins' sheaths is a judgement."
 evidence = "one source"
+[[parameter.candidates]]
+source = "ryder1944"
+value = "27.60 +/- 3.98 (SE) mmH2O, 2.03 mmHg; Burch and Sodeman's injection method 23.60 +/- 3.14 mmH2O (1.74 mmHg), not significantly different"
+subjects = "normal individuals, 36 readings (sex, age not given); Burch and Sodeman's 10 readings"
+method = "collapsed-vein method, dorsum of the forearm, supine, forearm above the atrium, direct needle manometry (full, Table I)"
+used = true
 [[parameter.candidates]]
 source = "wiig1983"
 value = "0.0 mmHg (wick), -3.1 mmHg (micropuncture)"
 subjects = "skin (abstract)"
 method = "wick and micropipette"
+used = false
+
+[[parameter]]
+key = "code:crates/biomech/src/vessel/tube_law.rs::HALLIWILL_SLOPE"
+value = 0.95
+unit = "1"
+quantity = "Intravenous pressure per unit collecting-cuff pressure during cuff deflation (with HALLIWILL_OFFSET_MMHG = -0.3 mmHg): converts oue2017's cuff axis to the intravenous pressure"
+derivation = "direct"
+how = "As printed: intravenous = (-0.3 +/- 0.7) + (0.95 +/- 0.02) x cuff mmHg, r 0.99."
+why = "oue2017 relied on it and did not measure the intravenous pressure; the same deflation protocol."
+evidence = "one source"
+[[parameter.candidates]]
+source = "halliwill1999"
+value = "0.95 +/- 0.02 x cuff - 0.3 +/- 0.7 mmHg"
+subjects = "not in the abstract"
+method = "antecubital intravenous catheter against the upper-arm collecting cuff (abstract)"
+used = true
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/veins.rs::INTERSTITIAL"
+value = 2.03
+unit = "mmHg"
+quantity = "Pressure outside a vein with no tissue body near it, and the floor of a wall station's reading"
+derivation = "direct"
+how = "biomech::vessel::tube_law::TISSUE_PRESSURE (ryder1944), the same value the tube law's axis takes."
+why = "Neurovascular round 3: the measured tissue pressure about an arm vein, read in full, replacing wiig1983's wick value (abstract)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "ryder1944"
+value = "2.03 mmHg"
+subjects = "normal individuals, 36 readings"
+method = "collapsed-vein method (full)"
 used = true
 
 # Nerves round 3: the bed's ground moving with the tissue round the nerve.

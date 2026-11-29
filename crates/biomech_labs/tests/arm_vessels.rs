@@ -11,19 +11,25 @@
 //!   `biomech::vessel` and `biomech_arm::veins`;
 //! - the artery's slack under pressure, from `biomech::vessel::wall`.
 //!
-//! All of it is cheap: no tissue is solved. The chapter quotes no number
-//! that only a tissue run gives (the veins read from the tissue, staged off,
-//! are described without them).
+//! All of it is cheap: no tissue is solved. The numbers the chapter's
+//! section "The veins in the tissue" quotes from tissue runs (the arm's
+//! hanging distension at site A′, the held stations, the push back) are
+//! not pinned here: they come from the ignored measurements of
+//! `biomech_arm/tests/veins.rs` and are quoted from the dated reports
+//! (`reports/neurovascular-volume-2.md`, `-3.md`).
 
 #![allow(clippy::indexing_slicing)] // see the biomech crate root
 
 use biomech::vessel::channel::{hanging_elbow_depth, VenousPressure};
 use biomech::vessel::hydrostatic::{gradient, MMHG};
-use biomech::vessel::tube_law::{VenousTubeLaw, CMH2O, REFERENCE_VENOUS_PRESSURE_MMHG};
+use biomech::vessel::tube_law::{
+    VenousTubeLaw, CMH2O, HALLIWILL_OFFSET_MMHG, HALLIWILL_SLOPE, REFERENCE_VENOUS_PRESSURE_MMHG,
+    TISSUE_PRESSURE,
+};
 use biomech::vessel::wall::{calibrate_k2, GohWall, ThinTube};
 use biomech_arm::veins::VeinSet;
-use biomech_labs::view::{Frame, SeriesKind};
 use biomech_labs::create;
+use biomech_labs::view::{Frame, SeriesKind};
 use serde_json::Value;
 
 type Failure = Box<dyn std::error::Error>;
@@ -99,7 +105,9 @@ fn compared(manifest: &Value, what: &str) -> Result<String, Failure> {
         .iter()
         .find(|row| row["what"].as_str().is_some_and(|w| w.starts_with(what)))
         .ok_or_else(|| format!("no comparison `{what}`"))?;
-    let model = row["model"].as_str().ok_or("a comparison without a model")?;
+    let model = row["model"]
+        .as_str()
+        .ok_or("a comparison without a model")?;
     Ok(model
         .split_whitespace()
         .next()
@@ -139,7 +147,10 @@ fn the_vessel_set_is_the_chapters() -> TestResult {
     let gap = number(
         &file(&manifest, "FJ2341_medial_brachial_vein.obj")?["position_correction"]["gap_mm"],
     )?;
-    assert_quotes(&text, &format!("artery's is {} mm, a judged value", fixed(gap, 1)));
+    assert_quotes(
+        &text,
+        &format!("artery's is {} mm, a judged value", fixed(gap, 1)),
+    );
     Ok(())
 }
 
@@ -152,7 +163,10 @@ fn the_resized_vessels_are_the_chapters() -> TestResult {
     };
     // radial and ulnar arteries: opened toward the wrist
     for (name, row) in [
-        ("FJ2294_radial_artery.obj", "Radial artery, 2 cm above the wrist"),
+        (
+            "FJ2294_radial_artery.obj",
+            "Radial artery, 2 cm above the wrist",
+        ),
         ("FJ2310_ulnar_artery.obj", "Ulnar artery, the same place"),
     ] {
         let c = correction(name)?;
@@ -270,7 +284,10 @@ fn the_vessels_compared_with_measurements_are_the_chapters() -> TestResult {
             "brachial artery lower end below the epicondyle midpoint",
             "| Where the brachial artery divides, below the elbow's bony knobs |",
         ),
-        ("basilic vein 2-4 cm", "| Basilic vein, 2 to 4 cm above the elbow |"),
+        (
+            "basilic vein 2-4 cm",
+            "| Basilic vein, 2 to 4 cm above the elbow |",
+        ),
         (
             "median cubital vein",
             "| Median cubital vein, across the front of the elbow |",
@@ -284,21 +301,30 @@ fn the_vessels_compared_with_measurements_are_the_chapters() -> TestResult {
             "| Brachial vein on the line of the elbow's knobs |",
         ),
     ] {
-        assert_quotes(
-            &text,
-            &format!("{row} {} mm |", compared(&manifest, what)?),
-        );
+        assert_quotes(&text, &format!("{row} {} mm |", compared(&manifest, what)?));
     }
     let axillary = compared(&manifest, "axillary vein, 20 mm")?;
-    assert_quotes(&text, &format!("axillary vein in the armpit is {axillary} mm"));
-    let at_4 = compared(&manifest, "radial vein (the atlas's, medial of the artery) 4 cm")?;
-    let at_6 = compared(&manifest, "radial vein (the atlas's, medial of the artery) 6 cm")?;
+    assert_quotes(
+        &text,
+        &format!("axillary vein in the armpit is {axillary} mm"),
+    );
+    let at_4 = compared(
+        &manifest,
+        "radial vein (the atlas's, medial of the artery) 4 cm",
+    )?;
+    let at_6 = compared(
+        &manifest,
+        "radial vein (the atlas's, medial of the artery) 6 cm",
+    )?;
     assert_quotes(
         &text,
         &format!("radial vein is {at_4} and {at_6} mm across at 4 and 6 cm"),
     );
     let ulnar = compared(&manifest, "ulnar vein (the atlas's)")?;
-    assert_quotes(&text, &format!("ulnar vein is {ulnar} mm (middle of its length)"));
+    assert_quotes(
+        &text,
+        &format!("ulnar vein is {ulnar} mm (middle of its length)"),
+    );
     Ok(())
 }
 
@@ -318,10 +344,11 @@ fn the_tube_law_and_its_worked_example_are_the_chapters() -> TestResult {
     let text = chapter()?;
     let law = VenousTubeLaw::oue2017_brachial();
     // the constants
-    let a0 = law.area_at_zero / MM2;
-    let span = law.span / MM2;
-    let scale = law.scale / MMHG;
-    let stiff = law.stiff_compliance / MM2 * MMHG;
+    let a0 = law.fit.area_at_zero / MM2;
+    let span = law.fit.span / MM2;
+    let scale = law.fit.scale / MMHG;
+    let stiff = law.fit.stiff_compliance / MM2 * MMHG;
+    let cuff_area = |c: f64| law.fit.area(c * MMHG) / MM2;
     assert_quotes(&text, &format!("A_0 = {}", fixed(a0, 4)));
     assert_quotes(&text, &format!("\\Delta A = {}", fixed(span, 4)));
     assert_quotes(&text, &format!("p_c = {}", fixed(scale, 3)));
@@ -335,7 +362,7 @@ fn the_tube_law_and_its_worked_example_are_the_chapters() -> TestResult {
     assert_eq!(pooled.len(), 13);
     let rms = (pooled
         .iter()
-        .map(|&[p, a]| (area_mm2(&law, p) - a).powi(2))
+        .map(|&[c, a]| (cuff_area(c) - a).powi(2))
         .sum::<f64>()
         / pooled.len() as f64)
         .sqrt();
@@ -351,70 +378,144 @@ fn the_tube_law_and_its_worked_example_are_the_chapters() -> TestResult {
             last[0]
         ),
     );
+    // the axis: intravenous from cuff (halliwill1999), less the tissue
+    // pressure (ryder1944)
+    let tissue = TISSUE_PRESSURE / MMHG;
+    assert_quotes(
+        &text,
+        &format!("27.6 mmH₂O, which is {} mmHg", fixed(tissue, 2)),
+    );
+    assert_quotes(
+        &text,
+        &format!(
+            "c = \\frac{{p_t + {} + {}}}{{{}}}",
+            fixed(tissue, 2),
+            fixed(-HALLIWILL_OFFSET_MMHG, 1),
+            fixed(HALLIWILL_SLOPE, 2)
+        ),
+    );
+    let zero_cuff = law.cuff_at(0.0) / MMHG;
+    let zero = area_mm2(&law, 0.0);
+    assert_quotes(
+        &text,
+        &format!(
+            "a cuff pressure of {} mmHg, where the fit gives {} mm²",
+            fixed(zero_cuff, 2),
+            fixed(zero, 3)
+        ),
+    );
     // the collapse stiffness, derived
     let one_sd = 3.5 * CMH2O / MMHG;
     let k_p = law.collapse_stiffness / MMHG;
     assert_quotes(&text, &format!("which is {} mmHg", fixed(one_sd, 2)));
-    assert_quotes(&text, &format!("0.1^{{-3/2}} = {}", fixed(0.1f64.powf(-1.5), 1)));
-    assert_quotes(&text, &format!("K_p = \\frac{{2.57}}{{31.6 - 1}} = {}", fixed(k_p, 4)));
-    assert!((area_mm2(&law, -one_sd) / a0 - 0.1).abs() < 1e-9);
-    assert_quotes(&text, &format!("collapses within about {} mmHg", fixed(one_sd, 1)));
+    assert_quotes(
+        &text,
+        &format!("0.1^{{-3/2}} = {}", fixed(0.1f64.powf(-1.5), 1)),
+    );
+    assert_quotes(
+        &text,
+        &format!("K_p = \\frac{{2.57}}{{31.6 - 1}} = {}", fixed(k_p, 4)),
+    );
+    assert!((area_mm2(&law, -one_sd) / zero - 0.1).abs() < 1e-9);
+    assert_quotes(
+        &text,
+        &format!("collapses within about {} mmHg", fixed(one_sd, 1)),
+    );
 
     // the worked example: lying, at the reference pressure
-    let rest_p = REFERENCE_VENOUS_PRESSURE_MMHG;
-    let ratio = rest_p / scale;
+    let rest_p = law.reference_pressure / MMHG;
+    let rest_c = law.cuff_at(law.reference_pressure) / MMHG;
+    let ratio = rest_c / scale;
     let t = ratio.tanh();
     let rest = area_mm2(&law, rest_p);
-    assert_quotes(&text, &format!("p_t/p_c = 11.3/21.552 = {}", fixed(ratio, 3)));
-    assert_quotes(&text, &format!("\\tanh 0.524 = {}", fixed(t, 4)));
+    assert_quotes(
+        &text,
+        &format!("p_t = 11.3 - {} = {}", fixed(tissue, 2), fixed(rest_p, 2)),
+    );
+    assert_quotes(
+        &text,
+        &format!(
+            "c = ({} + {} + 0.3)/0.95 = {}",
+            fixed(rest_p, 2),
+            fixed(tissue, 2),
+            fixed(rest_c, 2)
+        ),
+    );
+    assert_quotes(
+        &text,
+        &format!("c/p_c = {}/21.552 = {}", fixed(rest_c, 2), fixed(ratio, 3)),
+    );
+    assert_quotes(
+        &text,
+        &format!("\\tanh {} = {}", fixed(ratio, 3), fixed(t, 4)),
+    );
     assert_quotes(
         &text,
         &format!(
             "= 3.6092 + {} + {} = {}",
             fixed(span * t, 4),
-            fixed(stiff * rest_p, 4),
+            fixed(stiff * rest_c, 4),
             fixed(rest, 3)
         ),
     );
     assert_quotes(
         &text,
-        &format!("2\\sqrt{{5.866/\\pi}} = {}$ mm", fixed(width_mm(rest), 2)),
+        &format!(
+            "2\\sqrt{{{}/\\pi}} = {}$ mm",
+            fixed(rest, 3),
+            fixed(width_mm(rest), 2)
+        ),
     );
     // hanging: the column of 23 mmHg (cappelletti2022)
     let hang_p = rest_p + 23.0;
-    let t2 = (hang_p / scale).tanh();
+    let hang_c = law.cuff_at(hang_p * MMHG) / MMHG;
+    let t2 = (hang_c / scale).tanh();
     let hang = area_mm2(&law, hang_p);
     let rise = law.area_ratio(hang_p * MMHG);
-    assert_quotes(&text, &format!("p_t = {}$ mmHg", fixed(hang_p, 1)));
+    assert_quotes(&text, &format!("p_t = {}$ mmHg", fixed(hang_p, 2)));
     assert_quotes(
         &text,
         &format!(
-            "\\tanh(34.3/21.552) = \\tanh {} = {}",
-            fixed(hang_p / scale, 3),
+            "\\tanh({}/21.552) = \\tanh {} = {}",
+            fixed(hang_c, 2),
+            fixed(hang_c / scale, 3),
             fixed(t2, 4)
         ),
     );
+    assert_quotes(&text, &format!("so $c = {}$", fixed(hang_c, 2)));
     assert_quotes(
         &text,
         &format!(
             "A = 3.6092 + {} + {} = {}",
             fixed(span * t2, 4),
-            fixed(stiff * hang_p, 4),
+            fixed(stiff * hang_c, 4),
             fixed(hang, 3)
         ),
     );
-    assert_quotes(&text, &format!("8.014/5.866 = {}", fixed(rise, 3)));
-    assert_quotes(&text, &format!("holds {} % more blood", fixed(100.0 * (rise - 1.0), 1)));
+    assert_quotes(
+        &text,
+        &format!("{}/{} = {}", fixed(hang, 3), fixed(rest, 3), fixed(rise, 3)),
+    );
+    assert_quotes(
+        &text,
+        &format!("holds {} % more blood", fixed(100.0 * (rise - 1.0), 1)),
+    );
     // squeezed by 2 mmHg
     let base = 1.0 + 2.0 / k_p;
     let factor = base.powf(-2.0 / 3.0);
     let squeezed = area_mm2(&law, -2.0);
     assert_quotes(&text, &format!("1 + 2/0.0841 = {}", fixed(base, 1)));
     assert_quotes(&text, &format!("24.8^{{-2/3}} = {}", fixed(factor, 3)));
-    assert_quotes(&text, &format!("3.6092 \\times 0.118 = {}", fixed(squeezed, 3)));
     assert_quotes(
         &text,
-        &format!("{} % of its resting area", fixed(100.0 * squeezed / rest, 1)),
+        &format!("{} \\times 0.118 = {}", fixed(zero, 3), fixed(squeezed, 3)),
+    );
+    assert_quotes(
+        &text,
+        &format!(
+            "{} % of its resting area",
+            fixed(100.0 * squeezed / rest, 1)
+        ),
     );
     Ok(())
 }
@@ -442,20 +543,41 @@ fn pooled_oue2017(csv: &str) -> Result<Vec<[f64; 2]>, Failure> {
 fn the_tube_law_checks_are_the_chapters() -> TestResult {
     let text = chapter()?;
     let law = VenousTubeLaw::oue2017_brachial();
-    let lying = width_mm(area_mm2(&law, REFERENCE_VENOUS_PRESSURE_MMHG));
-    let upright = width_mm(area_mm2(&law, 4.55));
+    let tissue = TISSUE_PRESSURE / MMHG;
+    let lying = width_mm(area_mm2(&law, REFERENCE_VENOUS_PRESSURE_MMHG - tissue));
+    let upright = width_mm(area_mm2(&law, 4.55 - tissue));
     // the measured lumen they are compared with, shima1992: 2.7 ± 0.75 mm
     for width in [lying, upright] {
         assert!((2.7 - 0.75..=2.7 + 0.75).contains(&width), "{width}");
     }
-    assert_quotes(&text, &format!("11.3 mmHg | {} mm | 2.7 ± 0.75 mm", fixed(lying, 2)));
+    assert_quotes(
+        &text,
+        &format!("11.3 mmHg | {} mm | 2.7 ± 0.75 mm", fixed(lying, 2)),
+    );
     assert_quotes(&text, &format!("4.55 mmHg | {} mm |", fixed(upright, 2)));
-    assert_quotes(&text, &format!("{} mm against 2.7 ± 0.75 mm", fixed(lying, 2)));
+    assert_quotes(
+        &text,
+        &format!("{} mm against 2.7 ± 0.75 mm", fixed(lying, 2)),
+    );
     // hanging: between the basilic's 27.2 % and the cephalic's 41.8 %
-    let rise = 100.0 * (law.area_ratio((REFERENCE_VENOUS_PRESSURE_MMHG + 23.0) * MMHG) - 1.0);
+    let rise = 100.0 * (law.area_ratio(law.reference_pressure + 23.0 * MMHG) - 1.0);
     assert!((27.2..=41.8).contains(&rise), "{rise}");
     assert_quotes(&text, &format!("(+23 mmHg) | {} % |", fixed(rise, 1)));
-    assert_quotes(&text, &format!("{} % between 27.2 % and 41.8 %", fixed(rise, 1)));
+    // like for like with the probe "above the elbow": 0 to 6 cm above it
+    // in a 30 cm arm (cappelletti2022's own column, rho 1060 kg/m3)
+    let probe = |above: f64| {
+        let column = 1060.0 * 9.80665 * (0.30 - above);
+        100.0 * (law.area_ratio(law.reference_pressure + column) - 1.0)
+    };
+    let (near, far) = (probe(0.0), probe(0.06));
+    for r in [near, far] {
+        assert!((27.2..=41.8).contains(&r), "{r}");
+    }
+    assert_quotes(&text, &format!("{} to {} %", fixed(far, 1), fixed(near, 1)));
+    assert_quotes(
+        &text,
+        &format!("{} % between 27.2 % and 41.8 %", fixed(rise, 1)),
+    );
     // the two chamber leads it fails
     let widening = |from: f64, to: f64| {
         100.0 * (width_mm(area_mm2(&law, to)) / width_mm(area_mm2(&law, from)) - 1.0)
@@ -508,10 +630,17 @@ fn the_blood_column_and_the_hanging_veins_are_the_chapters() -> TestResult {
     let hi = forearm.iter().copied().fold(f64::NEG_INFINITY, f64::max);
     assert_quotes(
         &text,
-        &format!("forearm pairs to {} to {} times", fixed(lo, 2), fixed(hi, 2)),
+        &format!(
+            "forearm pairs to {} to {} times",
+            fixed(lo, 2),
+            fixed(hi, 2)
+        ),
     );
     let stations: usize = set.veins.iter().map(|v| v.channel.stations.len()).sum();
-    assert_quotes(&text, &format!("six deep veins, as {stations} cross-sections"));
+    assert_quotes(
+        &text,
+        &format!("six deep veins, as {stations} cross-sections"),
+    );
     // the channel kept round each deep vein: its radius plus the sheath
     assert_quotes(
         &text,
@@ -533,13 +662,20 @@ fn the_pressurised_artery_goes_slack_as_the_chapter_says() -> TestResult {
     // mid-wall radius 2.0 mm, Laplace hoop stress 62 kPa, prestretch 1.2
     let p = (80.0 + 40.0 / 3.0) * MMHG;
     let (lambda, radius, hoop) = (1.2, 2.0e-3, 62e3);
-    assert_quotes(&text, &format!("mean pressure of {} mmHg", fixed(p / MMHG, 1)));
+    assert_quotes(
+        &text,
+        &format!("mean pressure of {} mmHg", fixed(p / MMHG, 1)),
+    );
     let femoral = GohWall::jadidi2021_young_femoral();
     // the distal brachial's 15 ×10⁻³ per kPa (bjarnegard2010, abstract)
     let k2 = calibrate_k2(femoral, p, lambda, radius, hoop, 15e-6)?;
     assert_quotes(
         &text,
-        &format!("from that artery's {} to {}", fixed(femoral.k2, 2), fixed(k2, 1)),
+        &format!(
+            "from that artery's {} to {}",
+            fixed(femoral.k2, 2),
+            fixed(k2, 1)
+        ),
     );
     let slack_of = |wall: GohWall| -> Result<(ThinTube, f64), Failure> {
         let tube = ThinTube::matching(wall, p, lambda, radius, hoop)?;
@@ -568,7 +704,10 @@ fn the_pressurised_artery_goes_slack_as_the_chapter_says() -> TestResult {
             fixed(effective, 2)
         ),
     );
-    assert_quotes(&text, &format!("goes slack at a stretch of {}", fixed(slack, 3)));
+    assert_quotes(
+        &text,
+        &format!("goes slack at a stretch of {}", fixed(slack, 3)),
+    );
     assert_quotes(
         &text,
         &format!(
@@ -579,7 +718,10 @@ fn the_pressurised_artery_goes_slack_as_the_chapter_says() -> TestResult {
     );
     assert_quotes(
         &text,
-        &format!("give up {} % of its length before it folds", fixed(100.0 * (1.0 - slack / lambda), 1)),
+        &format!(
+            "give up {} % of its length before it folds",
+            fixed(100.0 * (1.0 - slack / lambda), 1)
+        ),
     );
     assert_quotes(
         &text,
@@ -604,7 +746,7 @@ fn readout(frame: &Frame, label: &str) -> Result<f64, Failure> {
 
 const AREA: &str = "Lumen area";
 const WIDTH: &str = "Diameter of a circle of that area";
-const SHARE: &str = "Share of the resting area (11.3 mmHg)";
+const SHARE: &str = "Share of the resting area (9.27 mmHg across the wall)";
 
 #[test]
 fn the_tube_law_lab_reproduces_the_worked_example() -> TestResult {
@@ -614,8 +756,9 @@ fn the_tube_law_lab_reproduces_the_worked_example() -> TestResult {
     let law = VenousTubeLaw::oue2017_brachial();
     // step 1: the default is the worked example's resting vein
     let frame = lab.frame();
-    let rest = area_mm2(&law, REFERENCE_VENOUS_PRESSURE_MMHG);
-    assert!((readout(&frame, "Transmural pressure")? - REFERENCE_VENOUS_PRESSURE_MMHG).abs() < 1e-12);
+    let rest_p = law.reference_pressure / MMHG;
+    let rest = area_mm2(&law, rest_p);
+    assert!((readout(&frame, "Transmural pressure")? - rest_p).abs() < 1e-12);
     assert!((readout(&frame, AREA)? - rest).abs() < 1e-12);
     assert_quotes(
         &text,
@@ -628,7 +771,7 @@ fn the_tube_law_lab_reproduces_the_worked_example() -> TestResult {
     );
     assert!(frame.notice.is_empty());
     // step 2: hanging
-    lab.set("pressure", 34.3)?;
+    lab.set("pressure", 32.27)?;
     let frame = lab.frame();
     assert_quotes(
         &text,
@@ -660,14 +803,11 @@ fn the_tube_law_lab_reproduces_the_worked_example() -> TestResult {
     assert!(compliance[0] > compliance[1] && compliance[1] > compliance[2]);
     assert!(compliance[2] < 0.25 * compliance[0], "{compliance:?}");
     // Play sweeps the pressure, Reset returns it
-    lab.set("pressure", REFERENCE_VENOUS_PRESSURE_MMHG)?;
+    lab.set("pressure", rest_p)?;
     lab.advance(2.0)?;
-    assert!(readout(&lab.frame(), "Transmural pressure")? > REFERENCE_VENOUS_PRESSURE_MMHG + 1.0);
+    assert!(readout(&lab.frame(), "Transmural pressure")? > rest_p + 1.0);
     lab.reset();
-    assert!(
-        (readout(&lab.frame(), "Transmural pressure")? - REFERENCE_VENOUS_PRESSURE_MMHG).abs()
-            < 1e-12
-    );
+    assert!((readout(&lab.frame(), "Transmural pressure")? - rest_p).abs() < 1e-12);
     Ok(())
 }
 
@@ -696,20 +836,33 @@ fn the_tube_law_lab_agrees_with_the_measured_veins() -> TestResult {
         .iter()
         .find(|s| s.source.as_deref() == Some("oue2017"))
         .ok_or("no oue2017 series")?;
-    assert_eq!(oue.points, pooled);
+    // the cuff pressures, plotted at the transmural pressure the law gives
+    // them (halliwill1999, ryder1944)
+    let law = VenousTubeLaw::oue2017_brachial();
+    let converted: Vec<[f64; 2]> = pooled
+        .iter()
+        .map(|&[c, a]| [law.transmural_at_cuff(c * MMHG) / MMHG, a])
+        .collect();
+    assert_eq!(oue.points, converted);
     let model = plot
         .series
         .iter()
         .find(|s| s.kind == SeriesKind::Model)
         .ok_or("no model series")?;
-    for [p, a] in &pooled {
-        let drawn = model
+    // the drawn curve, read between its samples
+    let drawn_at = |p: f64| -> Result<f64, Failure> {
+        let pair = model
             .points
-            .iter()
-            .find(|point| (point[0] - p).abs() < 1e-9)
-            .ok_or_else(|| format!("no model point at {p} mmHg"))?;
+            .windows(2)
+            .find(|w| w[0][0] <= p && p <= w[1][0])
+            .ok_or_else(|| format!("no model point near {p} mmHg"))?;
+        let t = (p - pair[0][0]) / (pair[1][0] - pair[0][0]);
+        Ok(pair[0][1] + t * (pair[1][1] - pair[0][1]))
+    };
+    for [p, a] in &converted {
         // the digitisation's standard error is about 1 mm²
-        assert!((drawn[1] - a).abs() < 0.1, "{p} mmHg: {} against {a}", drawn[1]);
+        let drawn = drawn_at(*p)?;
+        assert!((drawn - a).abs() < 0.1, "{p} mmHg: {drawn} against {a}");
     }
     let cadaver = measured
         .iter()
@@ -719,15 +872,11 @@ fn the_tube_law_lab_agrees_with_the_measured_veins() -> TestResult {
         return Err("the cadaver series is one point".into());
     };
     let band = |d: f64| std::f64::consts::PI * (0.5 * d).powi(2);
-    let drawn = model
-        .points
-        .iter()
-        .find(|point| (point[0] - p).abs() < 0.126)
-        .ok_or("no model point near the cadaver point")?;
+    let drawn = drawn_at(*p)?;
     assert!((band(2.7) - a).abs() < 1e-12);
-    assert!((band(2.7 - 0.75)..=band(2.7 + 0.75)).contains(&drawn[1]));
-    let law = VenousTubeLaw::oue2017_brachial();
-    let rise = law.area_ratio((REFERENCE_VENOUS_PRESSURE_MMHG + 23.0) * MMHG) - 1.0;
+    assert!((band(2.7 - 0.75)..=band(2.7 + 0.75)).contains(&drawn));
+    assert!((p - law.reference_pressure / MMHG).abs() < 1e-12);
+    let rise = law.area_ratio(law.reference_pressure + 23.0 * MMHG) - 1.0;
     assert!((0.272..=0.418).contains(&rise), "{rise}");
     Ok(())
 }
