@@ -1203,7 +1203,7 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
         arm.clone().holding(&HELD),
         joint.clone(),
         Tendon::Rigid,
-        &ElbowOptions::default(),
+        &ElbowOptions::cadaver(),
     )?;
     let c = real.coordinates;
     let bend = hinged
@@ -1272,7 +1272,10 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
     // 1.76 mm before carpus round 2; 1.9 mm before modelling round M-A.)
     // Printed for the chapter's re-measurement (`--nocapture`).
     for (name, list) in &crossing {
-        println!("{name}: furthest {:.2} mm; [hinge, real] by angle {list:.2?}", furthest(list));
+        println!(
+            "{name}: furthest {:.2} mm; [hinge, real] by angle {list:.2?}",
+            furthest(list)
+        );
     }
     let close: Vec<f64> = crossing
         .iter()
@@ -1316,7 +1319,11 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
             .filter(|(index, _)| *index != at)
             .map(|(_, pair)| *pair)
             .collect();
-        assert!(furthest(&others) < within, "{name} away from {}°", 20 * (at + 1));
+        assert!(
+            furthest(&others) < within,
+            "{name} away from {}°",
+            20 * (at + 1)
+        );
     }
     // Only the four flexors reach this far out along the axis.
     let far: Vec<(&str, &[[f64; 2]])> = far

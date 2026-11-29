@@ -156,7 +156,7 @@ impl RealElbowLab {
     fn joint(definitions: &Definitions, cut: &[&str]) -> Result<Joint, LabError> {
         let options = ElbowOptions {
             cut: cut.iter().map(|prefix| (*prefix).to_string()).collect(),
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         };
         Ok(Joint {
             free: definitions.assemble(&options, false, 0.0)?,

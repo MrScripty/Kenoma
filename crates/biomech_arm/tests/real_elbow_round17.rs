@@ -48,7 +48,7 @@ fn model(paths: ForearmPaths, olecranon_stop: bool) -> Result<RealElbow, Box<dyn
                         .collect()
                 })
                 .unwrap_or_default(),
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         },
     )?)
 }

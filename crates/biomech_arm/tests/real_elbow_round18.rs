@@ -47,7 +47,7 @@ fn elbow(groups: &[&str]) -> Result<RealElbow, Box<dyn Error>> {
         &ElbowOptions {
             forearm: Some(ForearmPaths::PIVOTED_CONTACT),
             ligament_groups: groups.iter().map(|g| (*g).to_string()).collect(),
-            ..ElbowOptions::default()
+            ..ElbowOptions::cadaver()
         },
     )?)
 }

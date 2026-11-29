@@ -549,23 +549,38 @@ pub struct ElbowOptions {
 
 /// What relaxed muscles carry in [`RealElbow::settle`] and
 /// [`RealElbow::applied`] when no tensions are given (joint round 19,
-/// `reports/joint-round19.md`).
+/// `reports/joint-round19.md`; the default since passive round M1,
+/// `reports/passive-m1.md`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum RelaxedMuscles {
     /// Each muscle's passive fibre tension at its path's length, from the
     /// line model's own fibre lengths, tendon slack lengths and passive
     /// force–length curve, with the arm's tendon model (a rigid tendon at
     /// slack length, or a stretchy one balanced against the fibres). What a
-    /// living relaxed arm carries.
+    /// living relaxed arm carries. The default since passive round M1, when
+    /// the relaxed elbow met all three measured properties of living elbows
+    /// (`real_elbow_round19`: its rest, its stiffness about rest and its
+    /// resistance beyond full extension).
+    #[default]
     Passive,
     /// Nothing: the muscles carry no tension, as in a specimen whose muscles
-    /// were dissected away (the cadaver rigs) and as every balance was found
-    /// before joint round 19.
-    #[default]
+    /// were dissected away (the cadaver rigs, [`ElbowOptions::cadaver`]) and
+    /// as every balance was found before joint round 19.
     Slack,
 }
 
 impl ElbowOptions {
+    /// The default elbow as a cadaver specimen: the muscles carry nothing
+    /// ([`RelaxedMuscles::Slack`]). Every comparison with a rig whose
+    /// specimens were stripped of muscle, or with a measurement of the
+    /// joint's own structures, takes it, like for like (passive round M1).
+    pub fn cadaver() -> Self {
+        Self {
+            relaxed_muscles: RelaxedMuscles::Slack,
+            ..Self::default()
+        }
+    }
+
     /// The forearm's paths an elbow is built with when none are asked for
     /// (joint round 12, the owner's rule that validated anatomy is on by
     /// default): the seated elbow gets [`ForearmPaths::PIVOTED`] (joint round
