@@ -2358,6 +2358,14 @@ No chapter quotes a number this round moved: the defaults are unchanged. For the
   - The smaller atlas bones cannot open every joint and still sit where the persons' larger bones sit. The distal row ends about 0.5 mm beyond the three wrists' range.
 - **Wrist-strength chapter, "Why ulnar deviation is weak":** the staged seat raises the ulnar moment from 7.0 to 7.8 N·m at 20°. Wait for carpus round 5's like-for-like Delp test before writing numbers.
 - **Glossary** (check `glossary/` first): **propagated uncertainty**, the uncertainty of a correction carried into the window it moves.
+## From hand round H2i (`reports/hand-h2i.md`)
+
+No default chapter number moves: H1 is still the default. `arm/thumb.md` (staged hand) was updated this round: a new section "Where the axes lie on the bones", the axes' numbers (54.0°, 9.7 mm; 0.358 and 0.422 per unit; the atlas posture 12.8°, −12.3°, −4.1°), the check table (a new row for where the axes pierce Crisco's planes; pinches 0.96 / 0.74 / 0.69 kg; T-P3 3 of 10; T-P4 9,392 N²; T-P5 3,638 N²; valerio 0.39-0.64 rad), the restraint's deflection, "What is next" and the summary. For the book pass:
+
+- **Glossary** (check `glossary/` first): **registration** (laying one bone's surface on another's by a rotation, shift and scale); **bone-fixed frame** (a frame belongs to one bone; carrying it through a neighbour moves it by however differently the neighbours sit).
+- **A possible worked example:** the same axis read in two frames: the model's old FE axis pierced Crisco's X-Y plane at x +6.0 to +6.9 mm where Crisco gives -2.1 (SD 1.6): (6.4 + 2.1) / 1.6 = 5.3 SD (report section 2.2).
+- `arm/carpus.md` or the carpus chapter, when the carpus lane reports: the seated trapezium overlaps the first metacarpal's base by up to 3.4 mm at the atlas posture (report section 2.4).
+
 ## From hand round H2h (`reports/hand-h2h.md`)
 
 No default chapter number moves: H1 is still the default. `arm/thumb.md` (staged hand) was updated this round: new sections "A lever belongs to its axis" and "The joint's own restraint", the check table (pinches 0.00 kg, T-P3, T-P4, T-P5, the in-vivo laxity), the thenar sizes, "What is next" and the summary. For the book pass:
