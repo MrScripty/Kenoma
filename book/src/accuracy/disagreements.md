@@ -27,7 +27,9 @@ Everything here is as the reports of 28 November 2026 give it, and the count bel
 - **12 are chapter-number tests.** None compares with a measurement. Each pins a number a chapter quotes, and a merged round moved it: mostly passive round M1's softer curve and measured operating lengths (the grip strength, the joint levers' worked example, the weight curl's work, the real elbow's holding force), and the tissue built from them (the remeshed biceps' triangle count). A **chapter-number test** pins a number the model gives, or reads a number from a chapter, rather than comparing with a measurement.
 - **1 is a check of the desktop application**, that every laboratory renders as a whole window. It reads no measurement, and no report names its cause.
 
-So **19 tests fail against measurement on the merged model**, and none against another form of the model itself. The relaxed elbow's stiffness, which failed before, now passes (below). Every test the run ignores (long measurements, and options such as the seated elbow) was left out of the count; the ignored ones below are as their rounds report them.
+**Since that count** (the quote lane Q1, 29 November 2026): the laboratories' chapter-number tests were re-measured on the merged model and their chapters rewritten to match. One of them had hidden a comparison with measurement: the grip test checked the chapter's quote before it checked the grip with the wrist bent, and the quote's failure stopped it there. With the quotes moved to a test of their own, the bent-wrist grip fails against measurement (below). The full count was not run again.
+
+So **20 tests are known to fail against measurement on the merged model**: the 19 of that count and the bent-wrist grip. None fails against another form of the model itself. The relaxed elbow's stiffness, which failed before, now passes (below). Every test the run ignores (long measurements, and options such as the seated elbow) was left out of the count; the ignored ones below are as their rounds report them.
 
 **Earlier counts.** The reports of 28 November 2026 give different counts. They counted different things, at different points in the day.
 
@@ -127,6 +129,13 @@ The default hand, H1, closes four lumped fingers on a handle. The hand with ever
 - *Cause* (passive round M1): the measured passive curve is extrapolated beyond the 1.34 times optimal length to which it was measured, and there it is steep: about 7 times the greatest active force at 1.6.
 - *Planned:* a whole-muscle passive measurement at longer lengths (a data request). Raising the limit or capping the curve would be choices not made from data, so neither was made.
 
+**The default hand's grip with the wrist bent** (`arm_catchup`, `grip_strength_against_measurement_and_the_flexed_wrist`; uncovered in Q1).
+
+- *Measured:* men squeezed about 27 % less with the wrist bent toward the palm (O'Driscoll et al. 1992, as quoted by [McFarland et al. 2023](../appendix/sources.md#mcfarland2023)); the test asks for 20 to 30 %.
+- *Model:* 406 N at its strongest, with the wrist bent back 80°, and 332 N with the wrist bent 40° toward the palm: 18 % less. Before passive round M1 the two were 412 and 328 N, 20 % less, on the window's edge.
+- *Cause:* not traced. The strongest squeeze is within one standard deviation of the men's 402 N, and that part of the test passes.
+- *Planned:* none yet; the window is kept.
+
 **The default hand's squeeze** (`grasp`, `a_held_weight_needs_a_squeeze_the_finger_flexors_make`).
 
 - *Measured:* a band of 1.5 to 3.9 N of finger-flexor tendon force per newton held, derived in research round R18e. Its top is a fingertip press measured in 15 patients ([Kursa et al. 2005](../appendix/sources.md#kursa2005), abstract); its bottom is an assumption.
@@ -197,10 +206,10 @@ Other disagreements are printed, not asserted as tests. The tissue arm's control
 
 ## Summary
 
-- The last run on the merged model, on 28 November 2026, counts 32 failing tests: 19 against measurement, 12 chapter-number tests and one check of the desktop application. None compares the model with another form of itself any longer.
+- The last run on the merged model, on 28 November 2026, counts 32 failing tests: 19 against measurement, 12 chapter-number tests and one check of the desktop application. None compares the model with another form of itself any longer. Since then the laboratories' chapter-number tests have been re-pinned, and that uncovered a twentieth failure against measurement: the grip with the wrist bent.
 - At the wrist: ulnar deviation strength, strength across studies and against Holzbaur's men, two flexors' fibre ranges, extensor carpi ulnaris's leverage as the forearm turns, and the carpal and radio-ulnar spaces against bias-corrected CT.
 - At the elbow: bending strength at 15° (new, from the measured biceps). The relaxed elbow's stiffness now passes, low. At the shoulder: supraspinatus with the blade fixed. The seated elbow's rigs, axes and carrying angle fail in ignored tests.
-- In the hand: the default grasp's squeeze and its tenodesis (new, where the passive curve is extrapolated), and the staged hand's fingertip forces, pinches, thumb forces and laxity, and curl. In the nerves: Mihata's elbow and wrist series, whose cause lies in the nerve's path.
+- In the hand: the default grasp's squeeze, its grip with the wrist bent (found in Q1) and its tenodesis (new, where the passive curve is extrapolated), and the staged hand's fingertip forces, pinches, thumb forces and laxity, and curl. In the nerves: Mihata's elbow and wrist series, whose cause lies in the nerve's path.
 - Each failure is kept failing. The causes known point mostly at parts chosen without measurement, or measured only in part: the middle-of-range rule, the passive curve beyond its measured range, the fixed extensor shares, the thumb base's cadaver laws, the nerve's path behind the elbow.
 
 **Next:** the part on shapes built from numbers: [A muscle from a few numbers](../shapes/swept-sections.md).
