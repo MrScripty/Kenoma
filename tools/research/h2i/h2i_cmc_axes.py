@@ -362,12 +362,26 @@ def crisco_terms(F, line, which):
     return az, el, at
 
 
-def mean_line(lines, near):
+def sex_weights(participants):
+    """Each hand's weight in a mean, the sexes weighted equally whatever their n (the owner's rule of
+    2026-11-29): 1 / (2 n_sex) each, or 1 / n when only one sex is present."""
+    sexes = [H.PARTICIPANTS[p]["sex"] for p in participants]
+    if len(set(sexes)) == 1:
+        return [1.0 / len(sexes)] * len(sexes)
+    return [1.0 / (len(set(sexes)) * sexes.count(x)) for x in sexes]
+
+
+def weighted(vectors, w):
+    return [sum(wi * v[i] for wi, v in zip(w, vectors)) for i in range(3)]
+
+
+def mean_line(lines, near, w=None):
+    w = w or [1.0 / len(lines)] * len(lines)
     u0 = lines[0][1]
     us = [u if dot(u, u0) >= 0 else scale(u, -1.0) for _, u in lines]
-    u = unit([sum(v[i] for v in us) for i in range(3)])
+    u = unit(weighted(us, w))
     feet = [add(p, scale(v, dot(sub(near, p), v))) for p, v in lines]
-    return [sum(f[i] for f in feet) / len(feet) for i in range(3)], u
+    return weighted(feet, w), u
 
 
 def model_at_zero(arm):
@@ -405,18 +419,20 @@ def table():
         }
         rows.append(row)
         per[p] = {
+            "sex": H.PARTICIPANTS[p]["sex"], "age_y": H.PARTICIPANTS[p]["age"], "side": "right",
             "registration_rms_mm": round(rms, 3), "scale": round(T[0], 4), "rms_of_the_four_starts": all_rms,
             "trapezium_origin": r4(row["origin"]), "trapezium_x_axis": r4(row["x"]),
             "trapezium_y_axis": r4(row["y"]), "trapezium_z_axis": r4(row["z"]),
             "fe_point": r4(row["fe"][0]), "fe_axis": r4(row["fe"][1]),
             "aa_point_at_neutral": r4(row["aa"][0]), "aa_axis_at_neutral": r4(row["aa"][1]),
         }
-    origin = [sum(r["origin"][i] for r in rows) / 3 for i in range(3)]
-    y = unit([sum(r["y"][i] for r in rows) for i in range(3)])
-    z = unit(C.perp([sum(r["z"][i] for r in rows) for i in range(3)], y))
+    w = sex_weights("123")
+    origin = weighted([r["origin"] for r in rows], w)
+    y = unit(weighted([r["y"] for r in rows], w))
+    z = unit(C.perp(weighted([r["z"] for r in rows], w), y))
     x = cross(y, z)
-    fe = mean_line([r["fe"] for r in rows], origin)
-    aa = mean_line([r["aa"] for r in rows], origin)
+    fe = mean_line([r["fe"] for r in rows], origin, w)
+    aa = mean_line([r["aa"] for r in rows], origin, w)
     mean = {
         "trapezium_origin": r4(origin), "trapezium_x_axis": r4(x), "trapezium_y_axis": r4(y),
         "trapezium_z_axis": r4(z), "fe_point": r4(fe[0]), "fe_axis": r4(fe[1]),
@@ -439,9 +455,11 @@ def table():
                   "onto the atlas trapezium's (nearest neighbours, iterated from each of the four proper "
                   "alignments of the principal axes, the best kept). The AA axis is crisco2015's line in the "
                   "trapezial frame, where it lies with the first metacarpal at the CMC's neutral.",
-        "default": "mean of the three hands (n = 3: 2 F, 1 M, 29-39 y): the frame's mean axes "
-                   "(y first, z made square to it, x = y z), each axis the mean line (mean direction, through "
-                   "the mean of each line's point nearest the mean origin)",
+        "default": "mean of the three hands (n = 3: 2 F, 1 M, 29-39 y), the sexes weighted equally (the owner's "
+                   "rule of 2026-11-29: P2 0.5, P1 and P3 0.25 each): the frame's mean axes (y first, z made square "
+                   "to it, x = y z), each axis the mean line (mean direction, through the mean of each line's "
+                   "point nearest the mean origin)",
+        "weights": {p: wi for p, wi in zip("123", sex_weights("123"))},
         "mean": mean,
         "per_participant": per,
     }
@@ -521,10 +539,11 @@ def main(argv):
         a, b = per[i], per[j]
         print(f"    P{i + 1}-P{j + 1}: FE {H.angle_deg(a[1][1], b[1][1]):4.1f} deg, "
               f"{line_gap(*a[1], *b[1], a[0][0]):4.2f} mm; origins {norm(sub(a[0][0], b[0][0])):4.2f} mm")
-    origin = [sum(f[0][0][i] for f in per) / 3 for i in range(3)]
-    fe_mean = mean_line([f[1] for f in per], origin)
-    aa_mean = mean_line([f[2] for f in per], origin)
-    print(f"  mean of the three: FE {H.angle_deg(fe_mean[1], m_fe[1]):.1f} deg and "
+    w = sex_weights("123")
+    origin = weighted([f[0][0] for f in per], w)
+    fe_mean = mean_line([f[1] for f in per], origin, w)
+    aa_mean = mean_line([f[2] for f in per], origin, w)
+    print(f"  mean of the three (the sexes weighted equally): FE {H.angle_deg(fe_mean[1], m_fe[1]):.1f} deg and "
           f"{line_gap(*fe_mean, *m_fe, origin):.2f} mm from the model's; AA at the neutral "
           f"{H.angle_deg(aa_mean[1], m_aa0[1]):.1f} deg and {line_gap(*aa_mean, *m_aa0, origin):.2f} mm")
     ins_fe, best_fe, _ = line_through(*fe_mean, tz)
