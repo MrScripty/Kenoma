@@ -28,9 +28,9 @@ In words: the tissue's moment and each line muscle's moment are simply added; ne
 
 At 110° of elbow bend, with every other joint as the atlas draws it:
 
-- **Strength.** Fully active, the nine muscles with bodies can bend the elbow with 51.7 N·m, the 22 lines with 12.5 N·m: 19 % of the total.
+- **Strength.** Fully active, the nine muscles with bodies can bend the elbow with 51.7 N·m, the 22 lines with 12.6 N·m: 20 % of the total (19.5 %).
 - **The load.** Holding the forearm, the hand and 2 kg still at 110° takes 7.15 N·m.
-- **What the run did.** In the simulator's 2 kg curl, at the end, the tissue gave 5.65 N·m and the line muscles 1.31 N·m, together 6.96 N·m. The lines carried $1.31 / 6.96 = 0.19$, about a fifth: their 19 % share of the strength. The two together are a little less than the 7.15 N·m that holds the arm still: at the end the elbow is 0.1° past 110° and still turning.
+- **What the run did.** In the simulator's 2 kg curl, at the end, the tissue gave 5.65 N·m and the line muscles 1.31 N·m, together 6.96 N·m. The lines carried $1.31 / 6.96 = 0.19$, about a fifth: close to their 19.5 % share of the strength. The two together are a little less than the 7.15 N·m that holds the arm still: at the end the elbow is 0.1° past 110° and still turning.
 
 ## Try it
 
@@ -38,7 +38,7 @@ The laboratory draws the nine muscles that have bodies in one colour and the 22 
 
 <kenoma-lab name="beside-the-bodies"></kenoma-lab>
 
-1. **Check the worked example.** The lab opens at 110°: 51.7 N·m for the bodies, 12.5 N·m for the lines, 7.15 N·m to hold.
+1. **Check the worked example.** The lab opens at 110°: 51.7 N·m for the bodies, 12.6 N·m for the lines, 7.15 N·m to hold.
 2. **Predict, then check: a straight elbow.** Before you set 20°, predict whether the lines' share will rise or fall. It falls to 7 %: 2.4 N·m against 31.2. The forearm's muscles arise round the elbow's epicondyles, close to its axis, and their leverage about it grows as it bends.
 3. **Who among the lines.** Read the three line muscles with the largest moment arms. At 110° they are extensor carpi radialis brevis (17.8 mm), flexor carpi radialis (11.1 mm) and extensor digitorum (9.7 mm): muscles of the wrist, from the epicondyles. The finger flexors that hold the handle have almost no leverage about the elbow.
 

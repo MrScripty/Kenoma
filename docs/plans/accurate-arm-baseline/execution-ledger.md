@@ -3250,3 +3250,27 @@ Branch `worktree-agent-aac54fabc5cb76ea1`, from the feature branch at `70218ee0`
   - `./book/build.sh` passes (2,425 sources ok).
   - Labcheck: 112 passed, 0 failed.
   - Workspace tests, clippy, `arm_builder --check` and `proofs/check.sh` were not run (no model or proof change). The new CI jobs have not run on a runner.
+
+## 2026-11-28 — Integration lane I1: the merged model's first full count
+
+Report: `reports/integration-2026-11-28.md`. Branch `worktree-agent-ab5e7814946e968b4`, fast-forwarded to `feature/accurate-arm-baseline` at `26fc146d`, merged again at `64dbd230` before handing back (`3875d428`). CPU 45 W; load about 20 from other lanes. No helper.
+
+- **Workspace tests** (measure profile, `biomech/parallel`, `--no-fail-fast`, on `26fc146d`): 1,466 passed, 24 failed, 122 ignored.
+  - 11 compare with measurement and are left failing: wrist 5, shoulder 1, elbow 1 (an option), hand 3, nerves 1.
+  - 2 compare the model with itself (`tissue_muscles`, the welded hand).
+  - 11 were chapter-number tests, now re-pinned and passing:
+    - 9 moved by carpus round 4's ECU groove: `real_elbow`, the labs' `joints`, `arm`, `arm_catchup` and five `arm_part` tests;
+    - 1 moved by ST1's k_t of 2e6 (`interfaces`);
+    - 1 broken by a book lane's rewording (`joints_ct_fit`).
+  - **13 fail now.**
+- **Small items.** The `tissue_channel_walls` pressure sign is fixed, and its measurement re-run: the wall-pressed outside's pressure part 0.18 → 0.002–0.086. The `arm_vessels` header is corrected.
+- **No merge bug found.** `arm_builder --check` and `--volume --check` pass, and no generated file was stale. `bone_shape -- . --check`: all 7 files identical (7 min 41 s).
+- **Chapters:** `anatomy`, `scaling`, `whole-arm-1d`, `line-and-tissue`, `real-elbow`, `interface-laws`, and the count on `accuracy/disagreements.md`. `book-pass-numbers.md`: "From integration lane I1".
+- **Checks:**
+  - clippy `--workspace --all-targets -D warnings` clean;
+  - `sources.py check` 2,342 ok, and 2,425 after the merge;
+  - `./book/build.sh` built, before and after the merge;
+  - labcheck 112 laboratories, 0 failed, before and after the merge;
+  - `proofs/check.sh` OK, 134 theorems;
+  - after the merge, the re-pinned tests pass.
+- **Not run:** the 122 ignored tests. The curl was not re-recorded.
