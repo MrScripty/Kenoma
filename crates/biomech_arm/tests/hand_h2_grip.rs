@@ -1222,6 +1222,109 @@ fn the_thumbs_force_at_its_ip_compared_with_li2003() -> TestResult {
     Ok(())
 }
 
+/// Hand H2h, decision 1, the in-vivo check: the CMC's measured passive
+/// restraint (`kalshoven2024`, ten cadavers) against `valerio2024`'s laxity
+/// tests in living thumbs (preprint read in full, CC BY 4.0; 8 adults, 4 M
+/// and 4 F, 20–43 y): the hand on a splint in a neutral position, the
+/// subject relaxed (EMG checked), a force on the metacarpal head's dorsal,
+/// volar, radial or ulnar edge, 5.2 (1.0), 7.8 (3.3), 10.9 (1.2) and 8.0
+/// (2.3) N in flexion, abduction, adduction and extension, turning the
+/// metacarpal 0.10 (0.03), 0.20 (0.09), 0.12 (0.05) and 0.24 (0.06) rad.
+/// The model: from the CMC's zero (judgement: the neutral posture is not
+/// given in the model's frame), the mean force at the metacarpal's head (the
+/// MCP's centre) along the way the head moves as the CMC flexes or abducts
+/// (or the opposite way), held still by the CMC's three passive laws alone
+/// (no muscle); the metacarpal's whole turn against the measured angle,
+/// within 1 SD.
+#[test]
+fn the_cmc_yields_under_valerio2024s_laxity_loads_as_measured() -> TestResult {
+    let arm = hand_arm()?;
+    let q0 = thumb_posed(&arm, 0.0, [0.0; 6])?;
+    let cmc = thumb_coordinates(&arm, 3)?;
+    let laws = cmc_laws(&arm)?;
+    let skeleton = arm.model.skeleton();
+    let (metacarpal, proximal) = (
+        arm.body("thumb_metacarpal").ok_or("no body")?.link,
+        arm.body("thumb_proximal").ok_or("no body")?.link,
+    );
+    let head = |q: &DVector<f64>| -> Result<Vector3<f64>, Box<dyn Error>> {
+        Ok(*skeleton.kinematics(q)?.origin(proximal)?)
+    };
+    let moved = |c: usize| -> Result<Vector3<f64>, Box<dyn Error>> {
+        let mut turned = q0.clone();
+        turned[c] += 1e-6;
+        Ok(((head(&turned)? - head(&q0)?) / 1e-6).normalize())
+    };
+    // The CMC's residual: its passive moments and the load's, per coordinate.
+    let residual =
+        |q: &DVector<f64>, force: &Vector3<f64>| -> Result<DVector<f64>, Box<dyn Error>> {
+            let load = generalised(&arm, "thumb_proximal", &head(q)?, force, q)?;
+            Ok(DVector::from_iterator(
+                cmc.len(),
+                cmc.iter().map(|&c| {
+                    let law = laws
+                        .iter()
+                        .find(|(k, _)| *k == c)
+                        .map(|(_, l)| l.moment(q[c]));
+                    law.unwrap_or(0.0) + load[c]
+                }),
+            ))
+        };
+    let mut misses = Vec::new();
+    for (label, along, sign, force, angle, sd) in [
+        ("flexion", 0, 1.0, 5.2, 0.10, 0.03),
+        ("abduction", 1, 1.0, 7.8, 0.20, 0.09),
+        ("adduction", 1, -1.0, 10.9, 0.12, 0.05),
+        ("extension", 0, -1.0, 8.0, 0.24, 0.06),
+    ] {
+        let load = moved(cmc[along])? * (sign * force);
+        // Newton's method on the three CMC coordinates.
+        let mut q = q0.clone();
+        for _ in 0..50 {
+            let r = residual(&q, &load)?;
+            if r.amax() < 1e-9 {
+                break;
+            }
+            let mut jac = DMatrix::zeros(3, 3);
+            for (k, &c) in cmc.iter().enumerate() {
+                let mut step = q.clone();
+                step[c] += 1e-6;
+                jac.set_column(k, &((residual(&step, &load)? - &r) / 1e-6));
+            }
+            let delta = jac.lu().solve(&(-r)).ok_or("singular")?;
+            let scale = (0.05 / delta.amax()).min(1.0);
+            for (k, &c) in cmc.iter().enumerate() {
+                q[c] += delta[k] * scale;
+            }
+        }
+        let kinematics = (skeleton.kinematics(&q0)?, skeleton.kinematics(&q)?);
+        let turn = nalgebra::Rotation3::from_matrix_unchecked(
+            kinematics.1.rotation(metacarpal)? * kinematics.0.rotation(metacarpal)?.transpose(),
+        )
+        .angle();
+        let by: Vec<String> = cmc
+            .iter()
+            .map(|&c| {
+                format!(
+                    "{} {:+.1}°",
+                    arm.coordinates[c].name,
+                    (q[c] - q0[c]).to_degrees()
+                )
+            })
+            .collect();
+        println!(
+            "valerio2024 {label}: {force} N at the metacarpal's head turns it {turn:.3} rad ({:+.2} SD of the living thumbs' {angle} ({sd}) rad); {}",
+            (turn - angle) / sd,
+            by.join(", ")
+        );
+        if (turn - angle).abs() > sd {
+            misses.push(format!("{label} {turn:.3} rad against {angle} ({sd})"));
+        }
+    }
+    assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}
+
 /// One measured direction: its name, mean and SD (N).
 type Cell = (&'static str, f64, f64);
 
