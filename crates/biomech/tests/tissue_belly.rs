@@ -12,7 +12,7 @@ use std::error::Error;
 use std::f64::consts::PI;
 
 use biomech::geometry::mesh::TriangleMesh;
-use biomech::muscle::curves::{active_force_length, passive_force_length, ForceVelocity};
+use biomech::muscle::curves::{active_force_length, ForceVelocity, PassiveForceLength};
 use biomech::tissue::belly::BellyArchitecture;
 use biomech::tissue::extension::Aggregation;
 use biomech::tissue::fibre::MuscleFibre;
@@ -105,7 +105,7 @@ fn one_dimensional(shape: &Shape) -> BellyArchitecture {
         pennation_at_optimal: 10.0_f64.to_radians(),
         reference_norm_length: 1.0,
         belly_length: belly,
-        passive_strain_at_peak: 0.6,
+        passive: PassiveForceLength::DE_GROOTE_2016,
         max_shortening_velocity: 10.0,
         force_velocity: ForceVelocity::DE_GROOTE_2016,
     }
@@ -120,7 +120,7 @@ fn line_force(muscle: &BellyArchitecture, change: f64, activation: f64) -> f64 {
     let length = (extent * extent + width * width).sqrt();
     muscle.peak_force
         * (activation * active_force_length(length).0
-            + passive_force_length(length, muscle.passive_strain_at_peak).0)
+            + muscle.passive.value(length).0)
         * extent
         / length
 }
