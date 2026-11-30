@@ -291,24 +291,26 @@ fn grasp_reproduces_the_worked_example() -> TestResult {
     // 326 N before it, on joint round 15's model; quoted 27.1, 26.4, 2.73, 327).
     // R26a (the forearm's fibre lengths pooled over the sarcomere-normalised
     // cadaver series): FDS 18.3, FDP 38.9, the interossei 9.6 N, 2.92 and
-    // strongest 384 N before it.
+    // strongest 384 N before it. Hand H2p (H1's lumped interossei on H2's rule,
+    // 6.71 -> 9.20 cm2 and 25 -> 32.0 mm; model-own values, re-pinned): FDS
+    // 17.1, FDP 39.3, the interossei 11.2 N, 2.88 and strongest 363 N before it.
     assert!(quoted(readout(&frame, "Squeeze")?, 21.8, 0.1));
     assert!(quoted(
         readout(&frame, "Closing moment at the knuckles")?,
         0.74,
         0.01
     ));
-    assert!(quoted(readout(&frame, "FDS (both parts)")?, 17.1, 0.1));
-    assert!(quoted(readout(&frame, "FDP")?, 39.3, 0.1));
-    assert!(quoted(readout(&frame, "Interossei (lumped)")?, 11.2, 0.1));
+    assert!(quoted(readout(&frame, "FDS (both parts)")?, 15.7, 0.1));
+    assert!(quoted(readout(&frame, "FDP")?, 36.1, 0.1));
+    assert!(quoted(readout(&frame, "Interossei (lumped)")?, 19.4, 0.1));
     assert!(quoted(
         readout(&frame, "FDS + FDP per newton held")?,
-        2.88,
+        2.64,
         0.01
     ));
     assert!(quoted(
         readout(&frame, "Strongest squeeze in this posture")?,
-        363.0, // 400 N at full activation before R26a, without round 4's ceiling of 0.96
+        392.0, // 363 N before hand H2p; 400 N at full activation before R26a, without round 4's ceiling of 0.96
         1.0
     ));
     // Step 4: R19b's margin, 1.67, at the arm's friction; step 5: the
@@ -316,10 +318,10 @@ fn grasp_reproduces_the_worked_example() -> TestResult {
     let lab = lab_with("grasp", &[("safety", 1.67)])?;
     assert!(quoted(readout(&lab.frame(), "Squeeze")?, 36.4, 0.1));
     // 4.55 before the forearm share round, on the model before joint round 15 (quoted 4.56);
-    // 4.87 before R26a.
+    // 4.87 before R26a; 4.80 before hand H2p (model-own, re-pinned).
     assert!(quoted(
         readout(&lab.frame(), "FDS + FDP per newton held")?,
-        4.80,
+        4.41,
         0.01
     ));
     let lab = lab_with("grasp", &[("friction", 0.29)])?;
@@ -401,11 +403,12 @@ fn grip_strength_as_the_grasp_chapter_quotes_it() -> TestResult {
     // round 15's model; quoted 379 and 285). R26a (the forearm's fibre
     // lengths pooled over the sarcomere-normalised cadaver series): 444 and
     // 337 N before it. Passive round M1 (re-pinned in Q1, 2026-11-29): 412
-    // and 328 N before it.
+    // and 328 N before it. Hand H2p (H1's lumped interossei on H2's rule; model-own
+    // values, re-pinned): 406 and 332 N before it.
     let (strongest, at, flexed) = grip_curve()?;
-    assert!(quoted(strongest, 406.0, 1.0));
+    assert!(quoted(strongest, 434.0, 1.0));
     assert!((at + 80.0).abs() < 1e-9, "{at}");
-    assert!(quoted(flexed, 332.0, 1.0));
+    assert!(quoted(flexed, 360.0, 1.0));
     // The flexors' load is linear in the weight.
     let one = lab_with("grasp", &[("mass", 1.0)])?;
     let two = lab_with("grasp", &[("mass", 2.0)])?;

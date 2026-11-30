@@ -264,7 +264,7 @@ tendons = [
     { muscle = "extensor_indicis", moment_arm_m = 0.0074, closes = false, source = "lee2015-finger", note = "As extensor digitorum, into whose hood it inserts (judgement)." },
     { muscle = "extensor_digiti_minimi", moment_arm_m = 0.0074, closes = false, source = "lee2015-finger", note = "As extensor digitorum, into whose hood it inserts (judgement)." },
 ]
-intrinsic = { name = "interossei", pcsa_m2 = 6.71e-4, optimal_fibre_length_m = 0.025, moment_arm_m = 0.0066, origin_m = 0.035, insertion_m = 0.015, tendon = "forearm", source = "jacobson1992", note = "The seven interossei's cadaver PCSA summed, 6.71 cm2 (jacobson1992 through wang2014-lumbrical, secondary; R18e section 1.1), not their atlas volumes, which hold 0.22 to 0.38 of the cadaver masses (R18e section 1.2). Fibre length about 25 mm and MCP flexion moment arm 6.6 mm, the dorsal interosseus's (lee2015-finger, Table 2), lumped (R18e section 7.4). The lumbricals (0.4 cm2 together) and the thenar and hypothenar muscles are left out." }
+intrinsic = { name = "interossei", pcsa_m2 = 9.20e-4, optimal_fibre_length_m = 0.0320, moment_arm_m = 0.0066, origin_m = 0.035, insertion_m = 0.015, tendon = "forearm", source = "jacobson1992", note = "Hand H2p (derived; tools/research/h2p/h1_interossei.py; the lead's decision that the same data follow the same rule): H2's seven interossei taken together, PCSA 6.71 -> 9.20 cm2 (the sum of [[hand.intrinsics]]'s: jacobson1992's PCSAs x 2.2/2.7 pooled 9 : 1 with mirakhorlo2016 and x 1.573, hand H2o, the first dorsal interosseous at nishikawa2024's living 2.36 cm2) and optimal fibre length 25 -> 32.0 mm (their PCSA-weighted mean, keeping their summed volume; jacobson1992's at 2.2 um x 2.7/2.2, pooled). Before: the seven interossei's cadaver PCSA summed, 6.71 cm2 (jacobson1992 through wang2014-lumbrical, secondary; R18e section 1.1), unscaled, and about 25 mm, both on 2.2 um. Not their atlas volumes, which hold 0.22 to 0.38 of the cadaver masses (R18e section 1.2). MCP flexion moment arm 6.6 mm, the dorsal interosseus's (lee2015-finger, Table 2), lumped (R18e section 7.4). The lumbricals (0.4 cm2 together) and the thenar and hypothenar muscles are left out. Sex: jacobson1992's donors' is not reported and mirakhorlo2016's donor is a woman, so the sexes cannot be weighted equally." }
 handle_diameter_m = 0.048
 handle_note = "Chosen. A cylinder 48 mm across, the size of the dynamometer handle in the ARMS hand model's grip simulation (mcfarland2023, as R18e section 7.4 reads it), centred at the grip landmark and lying across the palm along the knuckles' axis."
 friction = 0.45
@@ -1567,7 +1567,23 @@ cmc_abduction_deg = [-43.16, 28.74]
 cmc_rotation_deg = [-34.2, 49.0]
 cmc_rotation_note = "Measured (kalshoven2024, full, 10 cadaver thumbs, 5 M and 5 F, 44.9 (14.7) y, 6-DOF robot): the passive range at 1 N m, internal rotation 49.0 (18.8) deg and external 34.2 (8.1) deg from the neutral, measured apart, so not halved. The axis is the metacarpal's long axis (principal axis of least inertia of the atlas bone, through its centroid), the ISB's third axis of the first CMC (wu-isb-upper-limb-2005); positive is internal rotation (pronation), as in opposition: the thumbnail, which faces radially at rest, turned towards the palm's side. Hand H2d: the third freedom, so that the thumb can oppose (hand-h2c.md section 3.3: with two axes the pads stayed 26 mm or more apart)."
 mcp_flexion_deg = [-8.1, 60.0]
-mcp_abduction_deg = [-10.0, 10.0]
+# Hand H2p: the MCP's sideways range, derived (it was a judged +/-10 deg,
+# narrower than goislard2014's 13.5 (12.1) deg of abduction in a maximal
+# pulp pinch). No study of living adults measures abduction (radial
+# deviation of the phalanx) and adduction apart. The active arc is the
+# subject-weighted mean of hamann2014's 32 deg (18 adults, 9 F and 9 M,
+# opposition-reposition, motion capture; abstract; no sex effect) and
+# tanaka2024's 39 (9) deg (9 adults, 18 hands, 2 M and 16 F; active
+# circumduction, motion capture; Table 2): (18 x 32 + 9 x 39) / 27 =
+# 34.3 deg. It is split as engelhardt2016's passive ranges split it
+# (radial 30, ulnar 25 deg; 27 thumbs of children, 8 girls and 19 boys;
+# abstract): abduction 34.3 x 30/55 = 18.7 deg, adduction 15.6 deg. The
+# sexes cannot be weighted equally (neither arc is split by sex). Cadaver
+# checks: 14-18 deg of deviation under 45 N testing the RCL (shaftel2015;
+# its direction not settled) and 18 deg of radial deviation intact under
+# tendon loads (bean1999thumb). cooney1981's 19 (8.8) deg is
+# the arc used in tasks, not a range.
+mcp_abduction_deg = [-15.6, 18.7]
 ip_flexion_deg = [-12.0, 88.0]
 
 [hand.grip_posture]
