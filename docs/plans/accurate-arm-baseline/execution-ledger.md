@@ -3630,3 +3630,15 @@ Branch `worktree-agent-a612cda45450e87f9` from `feature/accurate-arm-baseline` a
 - **Variant seats:** `thumb_seat.py --variants` writes `carpus_seating_jr20_thumb.json` and `_jr15_thumb.json` (the default's ray relative to each trapezium); `carpus-ct-bias` and `pisiform-atlas-seat` read them; TM −3.12 / −2.54 → 0.54 mm on both; both build; the TM and continuity tests pass on both.
 - **Checks:** workspace 1,501 passed, 32 failed (H2k's base 32; H2k's H2 continuity failure gone), 126 ignored; clippy clean; `arm_builder --check` passes; data checks match; `sources.py check` 2,492 ok; book built; labcheck 113 laboratories, 0 failed.
 - **Records:** roadmap (hand row H2l); `book-pass-numbers.md` "H2l"; `data-requests.md` 1.H2l; sources `hand-h2l.toml`.
+
+## 2026-11-29 — Book lane W8: carpus round 7, hand rounds H2j–H2l, lanes LS1 and L1 in the book
+
+Branch `worktree-agent-af5f739d625492994` from `feature/accurate-arm-baseline` at `0620e5af` (H2l merged). Report: `reports/book-w8.md`. No helper. Chapters only; no model value changed.
+
+- **`muscle/load-sharing.md`:** research update rewritten for LS1 (the four like-for-like tests and their failures; held and balanced joints; the activation floor; the forearm held as the curl's largest single cause, 1.12 → 0.62; capacities with provenance; six costs, none passing; Σa² kept; next steps). Check, leaves-out and summary updated.
+- **Counts and failures:** `disagreements.md` (LS1's elbow entry; CT 4 of 17 and the re-seat's staging after CR7; H2j's T-F2 and index spread; H2k's across-studies and Holzbaur numbers), `limits.md` (group 8; eight groups), `evidence.md` (the load-sharing case; the fault-pass rule's later uses), `trust.md` (one sentence).
+- **Wrist and hand:** `carpus.md` (staging after CR7; the variants' thumb seat), `fitting-to-ct.md` (4 of 17; seat files), `whole-arm-1d.md` (wrist strength on H2k's values; APL's levers), `fingers.md` (H2j's sex-weighted CT table; H2l's A2 pulley ends and the all-paths test), `retinacula.md` (new section on a held tendon's ends passing each other).
+- **Glossary:** activation floor, balanced joint, held joint, sexes weighted equally, carried by, A2 pulley; held pulley and sesamoid extended.
+- **Pins:** none moved; no quote test reads a changed number (`joints_ct_fit.rs` passes).
+- **Checks:** `sources.py check` 2,492 ok; `./book/build.sh` built (main checkout's `target/`); labcheck 113 laboratories, 0 failed; `cargo test --release -p biomech_labs` passes but the base's bent-wrist grip test. Workspace tests not run (the brief).
+- **Records:** `book-pass-numbers.md` "W8".
