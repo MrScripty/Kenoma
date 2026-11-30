@@ -106,7 +106,7 @@ unit = "MPa"
 quantity = "Young's modulus of elbow cartilage in the elastic-foundation contact (the solid layers use the same)"
 derivation = "direct"
 how = "kahmann2023's best-fitting modulus of linear-elastic cartilage (tuned over 4-16 MPa, Poisson's ratio fixed at 0.4) in subject-specific finite-element models of eight elbows loaded axially to 1000 N, as printed; modelling round M-B (2026-11-16, finding cartilage-two-moduli) put it in the foundation as in the layers (cartilage-spec.toml). Until then the foundation used rahman2018mcl's 0.7 MPa (from Athanasiou 1991, not read). The foundation's pressure per depth is the confined modulus over the combined thickness: 12.86 MPa with 6 MPa and 0.4, against 23.6 MPa with 0.7 MPa and 0.495 before (our arithmetic)."
-why = "One cartilage material for both models of the joint surfaces, chosen by loading time: the validation tests load for seconds, nearer the short-time (instantaneous) moduli of knee cartilage (4.4-27 MPa) than its equilibrium ones (0.22-0.78 MPa); kahmann2023's is the one elbow-specific value, a joint-level fit. loy2018's glenohumeral equilibrium aggregate modulus (0.32 +/- 0.12 MPa) is recorded as the drained value of upper-limb cartilage."
+why = "One cartilage material for both models of the joint surfaces, chosen by loading time: the validation tests load for seconds, nearer the short-time (instantaneous) moduli of knee cartilage (4.4-27 MPa) than its equilibrium ones (0.22-0.78 MPa); kahmann2023's is the one elbow-specific value, a joint-level fit. Elbow ligament round LG1 (2026-11-29; R40a, reports/r40a-cartilage-veins.md): the loading-time regime is stated. A 1 mm layer drains with a first-mode time of about 18-24 min (derived with cutcliffe2020's analogue permeability), and the model's quasi-static tests load for seconds, so the like-for-like value is the short-time one (kahmann2023's joint fit; knee tissue 4.4-27 MPa at 20 ms, shepherd1997). The equilibrium value recorded beside it is now the elbow's own, schenck1994's aggregate modulus 0.8 MPa with Poisson's ratio 0.07 (second-hand through sverrisdottir2019), in place of loy2018's glenohumeral 0.32 +/- 0.12 MPa (an analogue), which stays as a candidate. No default changes: 0.8 MPa belongs to holds of an hour or more."
 evidence = "one source"
 sensitivity = "With the foundation and lines at the built clearances (0.26 mm at the notch, 0.41 mm at the dish) the radial head's share of an axial load at 0 deg is 5.2/21.9/32.9/41.7 % at 100/250/500/1000 N, against 0.0/10.9/23.4/34.1 % with 0.7 MPa and 0.495, and the peak pressure at 1000 N 3.70 MPa (kahmann2023 10.1 +/- 3.3); liu2022mcl's laxity with the lines 2.68/2.46/2.28/1.75 deg at 30/60/90/120 deg (2.61/2.39/2.21/1.67 before; 4.76/3.70/2.52/1.17 measured). With 6 MPa and 0.495 (a confined modulus of 203 MPa) at one clearance of 0.26 mm the share would be 48.2/42.1/40.6/41.3 % and the peak 9.35 MPa (ligament-solid-report.md, round M-B)."
 [[parameter.candidates]]
@@ -162,9 +162,15 @@ value = "E 20 MPa, nu 0.4"
 subjects = "model of one healthy 43-year-old man"
 method = "finite-element model"
 [[parameter.candidates]]
+source = "schenck1994"
+cohort = "schenck1994"
+value = "elbow (capitellum and radial head): equilibrium aggregate modulus 0.8 MPa and Poisson's ratio 0.07 (linear biphasic fit of creep indentation; averages), thickness 1.14 (SD 0.29) mm; second-hand through sverrisdottir2019 (read in full); the recorded drained value of elbow cartilage since elbow ligament round LG1 (R40a), in place of loy2018's shoulder value"
+subjects = "fresh cadaveric radiocapitellar specimens; n, age and sex not found (full text closed)"
+method = "isolated tissue test (creep indentation, equilibrium)"
+[[parameter.candidates]]
 source = "loy2018"
 cohort = "loy2018"
-value = "shoulder (nearest upper-limb analogue): equilibrium aggregate modulus HA0 0.32 (SD 0.12) MPa glenoid and humeral head, rising to 3.1-4.8 MPa at 50 % strain"
+value = "shoulder (an analogue; the recorded drained value until elbow ligament round LG1, now schenck1994's elbow value): equilibrium aggregate modulus HA0 0.32 (SD 0.12) MPa glenoid and humeral head, rising to 3.1-4.8 MPa at 50 % strain"
 subjects = "10 cadaveric fresh-frozen, 9 M, 1 F, 60.2 y"
 method = "other"
 [[parameter.candidates]]
@@ -195,6 +201,12 @@ value = "0.4, fixed"
 subjects = "8 arms of 4 donors (3 M, 1 F), 78 y (62-89)"
 method = "model fit"
 used = true
+[[parameter.candidates]]
+source = "schenck1994"
+cohort = "schenck1994"
+value = "drained (equilibrium) 0.07, the elbow's own (second-hand through sverrisdottir2019); not like for like with the short-time 0.4"
+subjects = "fresh cadaveric radiocapitellar specimens; n, age and sex not found"
+method = "isolated tissue test (creep indentation, linear biphasic fit)"
 [[parameter.candidates]]
 source = "keenan2009"
 cohort = "keenan2009"
@@ -344,18 +356,27 @@ evidence = "not applicable"
 
 [[parameter]]
 key = "elbow-spec.toml:attachments.anterior_bundle_origin.from_epicondyle_mm"
-value = 11.7
+value = 12.3
 unit = "mm"
 quantity = "Distance of the anterior bundle's origin centre from the apex of the medial epicondyle"
-derivation = "direct"
-how = "As printed."
-why = "Measured in full text."
+derivation = "pooled"
+how = "Elbow ligament round LG1 (2026-11-29; reports/ligaments-lg1.md, tools/research/lg1/lg1_pooling.py): the subject-weighted pool of camp2018's 11.7 (SD 1.4) mm and frangiamore2018's 12.9 (95 % CI 11.4-14.5) mm, 20 elbows (R36a); no woman of known sex, so the sexes cannot be balanced. Until LG1 camp2018's 11.7 mm alone."
+why = "Measured in full text by two series; a default is their mean."
 evidence = "several sources"
+sensitivity = "None at this round: the origin the builder picks within the wider ring (10.4-14.2 mm) is the same surface point as before (11.2 mm from the atlas landmark; elbow-report.md)."
 [[parameter.candidates]]
 source = "camp2018"
+cohort = "camp2018"
 value = "11.7 (SD 1.4) mm"
-subjects = "10 unpaired fresh-frozen cadaveric elbows, 58.5 y (50-65)"
+subjects = "10 unpaired fresh-frozen cadaveric elbows, 58.5 y (50-65); sex not reported"
 method = "cadaver dissection measurement (digitiser registered to CT)"
+used = true
+[[parameter.candidates]]
+source = "frangiamore2018"
+cohort = "frangiamore2018"
+value = "12.9 (95 % CI 11.4-14.5) mm in all; 5.5 anterior, 8.5 distal, 7.8 lateral (Table 3)"
+subjects = "10 non-paired fresh-frozen male elbows, 54.1 y (42-64)"
+method = "cadaver dissection measurement (Romer digitiser)"
 used = true
 [[parameter.candidates]]
 source = "labott2018"
@@ -365,17 +386,24 @@ method = "review"
 
 [[parameter]]
 key = "elbow-spec.toml:attachments.anterior_bundle_origin.within_mm"
-value = 1.4
+value = 1.9
 unit = "mm"
 quantity = "Tolerance of that distance: one standard deviation"
-derivation = "direct"
-how = "camp2018's SD."
+derivation = "pooled"
+how = "Elbow ligament round LG1 (2026-11-29; reports/ligaments-lg1.md, tools/research/lg1/lg1_pooling.py): the pooled SD, 1.88 mm, which keeps the spread between camp2018 (SD 1.4) and frangiamore2018 (SD 2.17 from its 95 % CI). Until LG1 camp2018's 1.4 mm."
 why = "The builder searches within one SD."
-evidence = "one source"
+evidence = "several sources"
 [[parameter.candidates]]
 source = "camp2018"
 value = "SD 1.4 mm"
 subjects = "10 fresh-frozen cadaveric elbows"
+method = "cadaver dissection measurement"
+used = true
+[[parameter.candidates]]
+source = "frangiamore2018"
+cohort = "frangiamore2018"
+value = "95 % CI 11.4-14.5 mm (SD 2.17, R36a)"
+subjects = "10 fresh-frozen male elbows"
 method = "cadaver dissection measurement"
 used = true
 
@@ -385,13 +413,14 @@ value = 8.5
 unit = "mm"
 quantity = "Check only: origin centre distal of the medial epicondyle"
 derivation = "direct"
-how = "Read in labott2018, attributed to frangiamore2018 (whose abstract prints the same)."
+how = "frangiamore2018 Table 3 (read in full since R36a); labott2018 quotes the same."
 why = "Reported beside the placed origin; places nothing."
 evidence = "one source"
 [[parameter.candidates]]
 source = "frangiamore2018"
+cohort = "frangiamore2018"
 value = "8.5 mm distal"
-subjects = "abstract only"
+subjects = "10 fresh-frozen male elbows, 54.1 y"
 method = "cadaver dissection measurement"
 used = true
 
@@ -406,20 +435,22 @@ why = "Reported only."
 evidence = "one source"
 [[parameter.candidates]]
 source = "frangiamore2018"
+cohort = "frangiamore2018"
 value = "7.8 mm lateral"
-subjects = "abstract only"
+subjects = "10 fresh-frozen male elbows, 54.1 y"
 method = "cadaver dissection measurement"
 used = true
 
 [[parameter]]
 key = "elbow-spec.toml:attachments.anterior_bundle_origin_area.area_mm2"
-value = 32.3
+value = 25.0
 unit = "mm2"
 quantity = "Area of the anterior bundle's humeral origin (line model)"
-derivation = "direct"
-how = "camp2018 Table 1."
-why = "Same study as the lengths used to place the origin."
+derivation = "pooled"
+how = "Elbow ligament round LG1 (2026-11-29; reports/ligaments-lg1.md, tools/research/lg1/lg1_pooling.py): the pooled humeral footprint of camp2018, ikezu2020 and frangiamore2018, 64 elbows, the sexes weighted equally where known (as ligament-spec.toml:structures[mcl_anterior_bundle].footprints_mm2). Until LG1 camp2018's 32.3 mm2 alone."
+why = "One footprint for the line model and the body, the measured mean."
 evidence = "several sources"
+sensitivity = "The two bands arise 1.20 mm either side of the origin's centre instead of 1.36 mm: the anterior band is 0.1 mm longer in the atlas pose and its strain through flexion up to 0.5 points higher (elbow-report.md)."
 [[parameter.candidates]]
 source = "camp2018"
 value = "32.3 (SD 6.8) mm2"
@@ -428,9 +459,17 @@ method = "cadaver dissection measurement"
 used = true
 [[parameter.candidates]]
 source = "ikezu2020"
-value = "24.8 (SD 8.5) mm2 (used by the solid)"
-subjects = "44 type-I bundles of embalmed elbows, 82 +/- 11 y"
+value = "24.8 (SD 8.5) mm2"
+subjects = "44 type-I bundles of embalmed elbows, 82 +/- 11 y; 24 male and 20 female sides (derived)"
 method = "cadaver dissection measurement"
+used = true
+[[parameter.candidates]]
+source = "frangiamore2018"
+cohort = "frangiamore2018"
+value = "17.0 (95 % CI 14.9-19.1) mm2"
+subjects = "10 fresh-frozen male elbows, 54.1 y"
+method = "cadaver dissection measurement (Romer digitiser)"
+used = true
 [[parameter.candidates]]
 source = "dugas2007"
 value = "45.5 mm2"
@@ -661,12 +700,12 @@ used = true
 
 [[parameter]]
 key = "elbow-spec.toml:failure_strain.medial"
-value = 0.087
+value = 0.082
 unit = "strain"
-quantity = "Strain of the native anterior bundle at its greatest valgus moment"
-derivation = "direct"
-how = "Read in the review of Looney et al. 2026 (Table 3), which lists it under Paletta et al.; second-hand."
-why = "Used to report how near failure the medial bands are; no failure strain was found for the lateral ligaments."
+quantity = "Failure strain of the native anterior bundle (strain from the start of the test)"
+derivation = "pooled"
+how = "Elbow ligament round LG1 (2026-11-29; reports/ligaments-lg1.md, tools/research/lg1/lg1_pooling.py): the subject-weighted pool, 0.0818 (SD 0.0316), 21 bundles (R36a), of paletta2006's strain at the greatest valgus moment as read in the review of Looney et al. 2026 (Table 3; second-hand) and jordan2021thesis's failure stretch in tension (abstract). Neither reports its donors' sex. andrews2001's strain gauge (11.96 %, 5) is not pooled: a gauge, not markers. Until LG1 paletta2006's 0.087 alone."
+why = "Used to report how near failure the medial bands are and to hold the line model's medial bands below it (real_elbow.rs); no failure strain was found for the lateral ligaments."
 evidence = "several sources"
 [[parameter.candidates]]
 source = "looney2026"
@@ -680,6 +719,13 @@ source = "paletta2006"
 value = "strain at maximal moment measured by markers at 30 degrees; failure at 18.8 N m"
 subjects = "cadaveric elbows (abstract only)"
 method = "joint-level cadaver test"
+[[parameter.candidates]]
+source = "jordan2021thesis"
+cohort = "jordan2021thesis"
+value = "failure stretch 1.077 (SD 0.019), 11 anterior bundles"
+subjects = "11 of 22 cadaveric elbows (abstract only; sex and age not in the abstract)"
+method = "tensile test, bone-ligament-bone"
+used = true
 [[parameter.candidates]]
 source = "andrews2001"
 cohort = "andrews2001"
@@ -697,19 +743,26 @@ method = "tensile test, tissue strips (abstract only)"
 
 [[parameter]]
 key = "elbow-spec.toml:ligaments[mcl_anterior_bundle_anterior_band].stiffness_n_per_mm"
-value = 36.15
+value = 21.35
 unit = "N/mm"
 quantity = "Spring stiffness of the anterior bundle's anterior band"
-derivation = "direct"
-how = "terzini2017 Table I; with the posterior band 72.3 N/mm (miguel2017); both from Regan 1991 (abstract only), so second-hand."
-why = "The line model's published springs."
+derivation = "constructed"
+how = "Elbow ligament round LG1 (2026-11-29; reports/ligaments-lg1.md, tools/research/lg1/lg1_pooling.py): half of the anterior bundle's 42.7 N/mm, derived from reynolds2024's measured mean in situ modulus on the body's section (ligament-spec.toml:structures[mcl_anterior_bundle].stiffness_n_per_mm, with its caveats). Until LG1 terzini2017's 36.15 N/mm (Table I; with the posterior band miguel2017's 72.3 N/mm; both from Regan 1991, abstract only, second-hand)."
+why = "A default is the measured mean; the line model and the body describe one bundle with one stiffness."
 evidence = "one source"
+sensitivity = "real_elbow.rs, sensitivity_of_the_valgus_laxity_to_the_anterior_bundle_stiffness: the line model's valgus laxity under 2 N m at 30/60/90/120 deg with the bundle at 17.9, 42.7, 67.6 and 72.3 N/mm (reports/ligaments-lg1.md)."
+[[parameter.candidates]]
+source = "reynolds2024"
+cohort = "reynolds2024"
+value = "98.9 (SD 57.6) MPa in situ; 42.7 (SD 24.9) N/mm for the bundle on the body's section (derived), half per band"
+subjects = "11 fresh-frozen arms of male donors, 46 +/- 11 y"
+method = "joint-level cadaver test (distraction to 100 N, optical markers)"
+used = true
 [[parameter.candidates]]
 source = "terzini2017"
 value = "36.15 N/mm per band"
 subjects = "model parameter (secondary: Regan 1991)"
 method = "model parameters as published"
-used = true
 [[parameter.candidates]]
 source = "miguel2017"
 value = "72.3 N/mm for the whole bundle"
@@ -755,19 +808,25 @@ method = "in vivo imaging with simulated flexion about a fitted axis (straight f
 
 [[parameter]]
 key = "elbow-spec.toml:ligaments[mcl_anterior_bundle_posterior_band].stiffness_n_per_mm"
-value = 36.15
+value = 21.35
 unit = "N/mm"
 quantity = "Spring stiffness of the anterior bundle's posterior band"
-derivation = "direct"
-how = "As the anterior band."
+derivation = "constructed"
+how = "As the anterior band (elbow ligament round LG1, 2026-11-29)."
 why = "As the anterior band."
 evidence = "one source"
+[[parameter.candidates]]
+source = "reynolds2024"
+cohort = "reynolds2024"
+value = "half of 42.7 N/mm (derived)"
+subjects = "11 fresh-frozen arms of male donors, 46 +/- 11 y"
+method = "joint-level cadaver test (distraction to 100 N, optical markers)"
+used = true
 [[parameter.candidates]]
 source = "terzini2017"
 value = "36.15 N/mm"
 subjects = "model parameter (secondary)"
 method = "model parameters as published"
-used = true
 
 [[parameter]]
 key = "elbow-spec.toml:ligaments[mcl_anterior_bundle_posterior_band].taut_arc_deg"
@@ -875,10 +934,10 @@ kind = "conflict"
 parameters = ["elbow-spec.toml:contact.material.youngs_modulus_mpa", "cartilage-spec.toml:material.youngs_modulus_mpa"]
 text = "The model gives elbow cartilage two moduli: 0.7 MPa in the elastic foundation (rahman2018mcl, from an unread 1991 source) and 6 MPa in the solid layers (kahmann2023, fitted to eight elbows' axial stiffness). The measured candidates span 0.22-0.78 MPa for the equilibrium (drained) moduli of knee cartilage (salinas2023, keenan2009) and 4.4-27 MPa for its short-time moduli (shepherd1997, peters2018); the two values describe different loading times, and the validation tests (seconds of loading) sit nearer the short-time end. The only elbow-specific value is kahmann2023's joint-level fit."
 [finding.proposal]
-status = "applied 2026-11-16 in modelling round M-B: 6 MPa with kahmann2023's Poisson's ratio of 0.4 in the foundation (elbow-spec.toml contact.material) as in the layers; 0.3 MPa recorded as the equilibrium value in the register entry. The foundation's contact stiffness falls to 0.55 of its value (confined modulus 12.86 against 23.6 MPa) instead of rising ninefold as the proposal expected, because the 6 MPa is taken with the 0.4 it was fitted with."
+status = "applied 2026-11-16 in modelling round M-B: 6 MPa with kahmann2023's Poisson's ratio of 0.4 in the foundation (elbow-spec.toml contact.material) as in the layers; 0.3 MPa recorded as the equilibrium value in the register entry (since elbow ligament round LG1, 2026-11-29, after R40a: schenck1994's elbow equilibrium 0.8 MPa with 0.07, second-hand, in place of loy2018's shoulder 0.32 MPa; no default changed). The foundation's contact stiffness falls to 0.55 of its value (confined modulus 12.86 against 23.6 MPa) instead of rising ninefold as the proposal expected, because the 6 MPa is taken with the 0.4 it was fitted with."
 value = "One short-time modulus, about 6 MPa (kahmann2023), in both the foundation and the layers; 0.3 MPa recorded as the equilibrium value of upper-limb cartilage."
-basis = "Chosen by loading time: the validation tests load for seconds, nearer the instantaneous response (4.4-27 MPa in knee tests); the equilibrium aggregate modulus of glenohumeral cartilage is 0.32 +/- 0.12 MPa (loy2018, 600 s steps) and 0.15 MPa (huang2005), so 0.7 MPa is neither the short-time nor the equilibrium value. No elbow tissue test is open (schenck1994 closed)."
-population = "8 arms of 4 donors (3 M, 1 F), 78 y (kahmann2023); 10 fresh-frozen glenohumeral joints (9 M, 1 F), 60 y (loy2018) for the equilibrium value."
+basis = "Chosen by loading time: the validation tests load for seconds, nearer the instantaneous response (4.4-27 MPa in knee tests); the equilibrium aggregate modulus of glenohumeral cartilage is 0.32 +/- 0.12 MPa (loy2018, 600 s steps) and 0.15 MPa (huang2005), so 0.7 MPa is neither the short-time nor the equilibrium value. No elbow tissue test is open (schenck1994 closed; its equilibrium 0.8 MPa and 0.07 were found second-hand by R40a)."
+population = "8 arms of 4 donors (3 M, 1 F), 78 y (kahmann2023); for the equilibrium value fresh cadaveric radiocapitellar specimens, n, age and sex not found (schenck1994, since LG1), and before it 10 fresh-frozen glenohumeral joints (9 M, 1 F), 60 y (loy2018)."
 changes = "The foundation's contact stiffness rises about ninefold: the radial share and the laxity at 90 deg (1.35 to 1.62 deg in round 4's comparison) and every contact test of cartilage_layers.rs and ligament_solids.rs."
 
 [[finding]]
@@ -1097,11 +1156,11 @@ evidence = "not applicable"
 
 [[parameter]]
 key = "elbow-spec.toml:seated.fan.*"
-value = "5 sub-bands over an 8.0 mm base, just taut from 80 to 120 deg and slack to 60 deg, 52.2 N/mm shared, failure strain 0.094 (derived)"
+value = "5 sub-bands over an 8.0 mm base, just taut from 80 to 120 deg and slack to 60 deg, 52.2 N/mm shared, failure strain 0.089 (derived)"
 unit = "1, mm, deg, N/mm, 1"
 quantity = "The posterior bundle of the medial ligament as a fan (group pb_fan of the seated elbow)"
 derivation = "constructed"
-how = "R14l section 2.3: base from ikezu2020's 6.9 mm, Regan's 8.8 mm (as quoted) and camp2018's 7.4 mm; taut angles extend terzini2017's 80/100 deg; stiffness miguel2017's 52.2 N/mm split equally; failure strain derived in R14l section 2.2 from Regan's structural ratio (1.08) times the anterior bundle's 8.7 %."
+how = "R14l section 2.3: base from ikezu2020's 6.9 mm, Regan's 8.8 mm (as quoted) and camp2018's 7.4 mm; taut angles extend terzini2017's 80/100 deg; stiffness miguel2017's 52.2 N/mm split equally; failure strain derived in R14l section 2.2 from Regan's structural ratio (1.08) times the anterior bundle's failure strain, since elbow ligament round LG1 (2026-11-29) the pooled 8.2 % (8.9 %; 9.4 % on 8.7 % before)."
 why = "Issue I18: one band where anatomy has a fan strains past failure beyond 137 deg."
 evidence = "constructed only"
 [[parameter.candidates]]

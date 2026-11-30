@@ -512,6 +512,12 @@ Listed, not sent.
 | New measurement (or a dataset): the thumb MCP's active abduction and adduction measured apart in living adults, by sex, with the MCP's flexion stated | | The range (−15.6 to +18.7°) is derived: two adult arcs (`hamann2014`, `tanaka2024`, not split by sex) split by children's passive ranges (`engelhardt2016`) | H2p 3 | researchers |
 | Li ZM, Tang J (2007). J Biomech 40:502; Tang J et al. (2008), Ergonomics, full texts (citations as the H2p helper gave them, not checked) | [10.1016/j.jbiomech.2006.02.019](https://doi.org/10.1016/j.jbiomech.2006.02.019), [10.1080/00140130801958667](https://doi.org/10.1080/00140130801958667) | The thumb's joint ranges in maximal circumduction (15 women): a second sideways arc for the MCP | H2p 3 | library |
 
+### 1.LG1 From ligament round LG1 (elbow MCL footprints, stiffness and calibration window, `ligaments-lg1.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Reynolds et al. (2024) (`reynolds2024`), per-specimen cross-sections and lengths of the anterior bundle | | The in situ stiffness (42.7 ± 24.9 N/mm) converted to the body's modulus needs each specimen's section, which the paper does not print. On the model's 9.12 mm² the stiffness puts 100 N past the pooled failure strain, while the pooled failure load over failure strain implies about 263 N/mm. The sections would show which measurement the conflict comes from | LG1 | authors (listed, not sent) |
+
 ### 1.LS1 From lane LS1 (elbow flexor load sharing tested like for like, `sharing-ls1.md`)
 
 | Citation | DOI | What it would give us | Reports | Route |
