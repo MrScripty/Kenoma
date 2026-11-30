@@ -276,3 +276,5 @@ No test is new, none was loosened and none was re-pinned.
 - Goislard de Monsabert et al. 2023 (Ann Biomed Eng 51:2453, abstract);
 - Gryson et al. 2023 (J Hand Surg Eur 48:1229, abstract);
 - Kuo et al. 2009 and 2014; Yokogawa and Hara 2004; Lee and Jung 2016; Cooney and Chao 1977.
+
+**After merging the base** (`60b180d5`: neurovascular round 4): conflicts arose only in the append-only ledger and book-pass files, and both sides were kept. `arm_builder --check` passes. The hand tests (`grasp`, `hand_h2`, `hand_h2k`, `hand_h2_curl`, `hand_h2_grip`) give 29 passed, 8 failed and 3 ignored, the same 8 as before the merge. Sources: 2,510 ok. The book builds. The full workspace was not re-run after the merge.
