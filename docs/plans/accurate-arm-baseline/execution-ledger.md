@@ -3965,6 +3965,20 @@ Report: `reports/soft-tissue-st2-st3.md`. Branch from `feature/accurate-arm-base
 - **Records:** `data-requests.md` 1.R47a's MULTIS row (outcome and options); `multis-simtk`'s notes; roadmap step 4 bullet. No new sources. No book-pass items: no chapter quote changed.
 - **Checks:** `sources.py check` passes.
 
+## 2026-11-30 — Data lane R48b: the MULTIS cohort's rest and peak ultrasound frames (the two fat layers)
+
+- **Report:** `reports/r48b-multis-fat-layers-cohort.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed.
+- **Data:** owner-approved (rest and peak frames, about 0.12 GB, cap 0.15 GB). The two rest frames and the peak frame of 378 of the 379 central arm indentation trials (95 subjects, 47 men, 48 women) by HTTP byte range from each cine's DICOM offset table, into git-ignored `local/research-data/r48a/frames-cohort/`. **Downloaded 107.46 MB** (`tools/research/r48b/manifest.tsv`; plus two transient 403 bodies of 282 bytes); file types checked (1,134 JPEG, 378 DICOM headers, 95 HTML listings); no image committed.
+- **Scripts:** `tools/research/r48b/` (`fetch_frames.py`, `cohort_layers.py`, `summary.py`; README). Derived tables: `out/r48b_trials.csv` (per trial, with sex, age, BMI), `out/r48b_site.csv`, `out/r48b_auto.csv`, `out/r48b_reader_b.csv`, `out/r48b_reader_c.csv`, `out/r48b_summary.txt`. One helper agent (reader C, blind visual reading).
+- **Findings:**
+  - R48a's automatic reader reproduces the pilot exactly but does not transfer to the cohort: kappa 0.20 against a blind visual reading of 80 random trials (0.16 against a second, independent reader); the two visual readers agree with kappa 0.80, depths within 0.20 mm (median);
+  - visually (sexes equal): one line in 0.45 / 0.25 / 0.50 / 0.25 of trials (UA_AC, UA_PC, LA_AC, LA_PC), several lines in 0.55 on UA_PC (`pirri2022`'s doubled layer; men 0.6, women 0.5), none in 0.75 on LA_PC;
+  - SAT share where one line is seen about 0.5 at every site (visual 0.40–0.59, pooled 0.49, men 0.44, women 0.53; reader A 0.48–0.52); `yamada2024`'s 0.13 not seen away from a vein;
+  - R48a's lead that DAT carries most of the probe's thinning is not confirmed (comparable strains where the line is tracked cleanly; lead).
+- **For ST4:** SAT share 0.5 at the four central sites (derived), 0.3–0.7 as sensitivity; DAT μ as SAT with 0.5× as sensitivity (judged); the posterior forearm mostly one layer (judged). Still needs an anatomical reference: which of several lines on the posterior arm is the membranous layer; "none" against below resolution; per-layer compliance.
+- **Records:** `data-requests.md` 1.R47a's MULTIS row (option 1 done); `multis-simtk`'s notes; roadmap step 4 bullet. No new sources. No book-pass items: no chapter quote changed.
+- **Checks:** `sources.py check` passes.
+
 ## 2026-11-30 — Own-mesh stage 4a: the joint fits re-run on the mean bones; the variant's failures sorted
 
 Branch `worktree-agent-ac120e9d9bed1e41e` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `e54ce7e2` (stage 3); base merged again at `7b39dec5` before the final checks. Report: `reports/ownmesh-stage4a.md`. One read-only helper (fault-pass survey). 45 W, beside other lanes; costs indicative.
