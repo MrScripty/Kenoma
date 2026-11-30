@@ -43,7 +43,7 @@ use biomech::tissue::prism::ARM_FAT_SHEAR_MODULUS;
 use biomech::tissue::skin::{ARM_SKIN, SKIN_PRESTRETCH};
 use biomech::tissue::solid::NewtonOptions;
 use nalgebra::Vector3;
-use soft_tissue_block::{Block, BlockSpec, Section, SkinEdges};
+use soft_tissue_block::{Block, BlockSpec, MuscleLayer, MuscleModel, Section, SkinEdges};
 
 const SKIN: f64 = 1.26e-3;
 /// The superficial fat's share (R48b, derived).
@@ -66,7 +66,10 @@ fn spec(layers: Layers, half_width: f64, fat_shear: f64) -> BlockSpec {
         fat: 5.31e-3,
         skin: SKIN,
         superficial_share: layers.superficial,
-        muscle_shear: 3.68e3,
+        // ST4's wedges at R25b's linear fit at the forearm's front (kept
+        // for this test of the fat's slip, which the muscle barely enters).
+        muscle_layers: MuscleLayer::whole(3.68e3),
+        muscle_model: MuscleModel::Wedges,
         fat_shear,
         deep_fat_shear: fat_shear * layers.deep_scale,
         skin_law: ARM_SKIN,
@@ -87,6 +90,7 @@ fn spec(layers: Layers, half_width: f64, fat_shear: f64) -> BlockSpec {
         skin_edges: SkinEdges::Held,
         crossed: true,
         edge_radius: 0.0,
+        limb: None,
     }
 }
 
