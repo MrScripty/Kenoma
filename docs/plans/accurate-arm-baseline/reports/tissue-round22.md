@@ -169,7 +169,9 @@ test checks the count's limits (everything beyond at l 0, nothing at ∞), that 
 Printed by the curl at its end (one row per body and a `PASSIVE CURVE EXTRAPOLATED` line for each body with points
 beyond) and by `measure_how_a_body_turns_the_elbow` for each case.
 
-FLAGS
+The count also gives the active fibre force at the body's activation, so that a body's pull can be split into its
+fibres' active and passive parts and the rest (ground substance, tendon cubes, contacts). Results: the relaxed lateral
+triceps alone (3.3) and every body at the curl's end (5).
 
 ## 3. The 5 mm convergence check (step 3)
 
@@ -296,7 +298,68 @@ forearm in a hand-held curl); the curl's ratios with it are in section 5.
 
 ## 5. The default curl (step 5)
 
-CURL
+`tissue_lift.rs` `measure_the_tissue_elbow_curling_a_two_kilogram_weight`, `TISSUE_PATH=near,forearm=balanced`,
+`TISSUE_VERBOSE=1`, 8 threads, 45 W, load 13–20, on the base merged with H2q, R44a and R45a (`729c3ac3`; R45a is research
+only), with this round's shapes (section 1) and one law per aggregate. Against S1's recording (the forearm held, the
+earlier shapes):
+
+| | S1 (recorded until now) | **Tissue round 22 (recorded)** |
+|---|---|---|
+| claim | MET, 0.18° off, peak 110.2° | **MET, 0.14° off**, peak 110.4° |
+| stray: lead-in; from the move's start | 1.60°; 1.76° | 1.50°; **1.37°** |
+| into bone; between kept pairs; surfaces' overlap (limit 1 mm) | 0.50; 0.95; 0.50 mm (triceps long in lateral) | **0.40; 0.71; 0.38 mm** (brachialis in the humerus at 0.29 s; triceps lateral in ECRL at 0.95 s) |
+| iterations; searches | 18,302; 1,254 | **18,218**; 939 |
+| assemblies; factorisations | 19,556; 42,081 | 19,157; 39,756 |
+| line-search trials (as printed) | 43,470 | 70,618 (force-only evaluations; counted as the run prints them) |
+| steps; wall time (45 W, other loads) | –; 6,722 s | 340 steps of 5 ms; 7,645 s (22.5 s a step) |
+| model-error estimate at 1.70 s | −18.7 N·m | **−14.4 N·m** |
+| end activation: BL, BS, BA, BR, ECRL, PT | 0.353, 0.216, 0.569, 0.399, 0.182, – | 0.373, 0.219, 0.501, 0.247, 0.116, 0.048 |
+| end ratios BA/BL; BR/BL (*derived*) | 1.61; 1.13 | **1.34; 0.66** |
+| end pull: brachialis; relaxed lateral triceps (its line) | 171.5; 85.7 N (8.8) | 174.7; **46.9 N** (8.8) |
+| relaxed long; medial triceps (lines) | 8.9 (5.7); 11.0 (4.4) N | 10.0 (5.7); 7.8 (4.4) N |
+| work: tissue on the skeleton; line muscles; skeleton gained (unaccounted) | 10.238; 0.897; 10.428 J (+0.0001) | 10.355; 0.778; 10.424 J (+0.0001) |
+
+- **The claim holds with every check**, further inside the contact limit than S1's. The triceps pair that limited round
+  21's and S1's curls (long in lateral, 0.95–1.00 mm) is no longer the deepest: the deepest overlap of surfaces is
+  0.38 mm (lateral head in ECRL). **Made the default** (`Forearm::Balanced`, `9b5bbf75`) and **re-recorded**
+  (`models/arm/recordings/elbow-curl.kenrun`, 35 frames; run with the setting named, identical to the default since).
+- **The forearm balanced:** brachioradialis falls from 0.399 to 0.247 and the long head of biceps rises a little; the
+  supinator line muscle beside the bodies takes up the rotation (activation 0.096, 20.4 N, −0.16 N·m about the forearm
+  at the end). The ratios 1.34 and 0.66 are the line controller's (1.26 and 0.57 at 110° still, section 4.1; LS1's 1.29
+  and 0.62); the bodies carry the controller's ratios, as before. The line muscles beside the bodies put −0.21 to
+  +0.48 N·m about the forearm on the held skeleton through the move.
+- **Cost by counts:** iterations within 0.5 % of S1's; factorisations −5.5 %, assemblies −2 %; inside P20's spread of
+  about a fifth. The controller's estimate of the bodies' shortfall is smaller (−14.4 against −18.7 N·m).
+- **The relaxed lateral triceps** pulls 46.9 N at the end, against S1's 85.7 N and its line's 8.8 N. Split by step 2's
+  count (*derived*): active fibres 6.3 N (activation 0.010), passive fibres 7.4 N (4.2 N on the extrapolated curve,
+  3.5 % of the volume beyond l 1.344, longest 1.79); the remaining ~33 N is its ground substance (with its Prony and
+  anisotropic laws), its tendon cubes and the contacts and interfaces that hold it in the arm. Alone at the same angle it
+  pulls 25.0 N on 8 and 5 mm cubes (3.3), so the curl's excess comes from the neighbours and the path (the body stretched
+  and pressed among the other heads, the fascia and the bones), not from the cubes or the passive curve. **(judgement)**
+  The mismatch with the line is now mainly the body's non-fibre stiffness in the curl, which the line muscle does not
+  model; it is printed, not tested, as before.
+- **Bodies beyond the passive curve's measured range at the end** (*measured*, step 2's flags; force *derived*):
+
+  | Body | Activation | Pull | Fibres: active, passive, passive extrapolated | Volume beyond l 1.344 | Longest l |
+  |---|---|---|---|---|---|
+  | biceps long | 0.373 | 57.0 N | 72.8, 1.7, 1.4 N | 2.3 % | 1.72 |
+  | biceps short | 0.219 | 47.3 N | 27.2, 0.3, 0.3 N | 0.3 % | 1.74 |
+  | brachialis | 0.501 | 174.7 N | 260.1, 9.0, 8.6 N | 1.5 % | 1.82 |
+  | brachioradialis | 0.247 | 40.6 N | 38.3, 7.7, 7.6 N | 11.1 % | 1.75 |
+  | **pronator teres** | 0.048 | 15.3 N | 7.6, **26.6, 25.3 N** | **26.3 %** | 1.91 |
+  | ECRL | 0.116 | 22.3 N | 15.5, 4.4, 3.9 N | 12.2 % | 1.77 |
+  | triceps long | 0.010 | 10.0 N | 5.2, 1.0, 0.1 N | 0.2 % | 1.60 |
+  | triceps lateral | 0.010 | 46.9 N | 6.3, 7.4, 4.2 N | 3.5 % | 1.79 |
+  | triceps medial | 0.010 | 7.8 N | 3.1, 2.4, 1.0 N | 1.6 % | 1.64 |
+
+  Every body has some volume beyond the measured range at the curl's end; in all but the long head of triceps most of
+  its passive fibre force is on the extrapolated curve. Pronator teres stands out: a quarter of its volume, 25 N of
+  extrapolated passive fibre force against a pull of 15 N at its insertion (the count is a belly-mean, not the pull at
+  one section: with fibres stretched at one end and compressed or slack at the other they differ). In the shortened
+  flexors the long fibres are a few cubes (1.5–2.3 % of the volume). **(judgement)** The flagged forces are a mean over
+  the belly, labelled derived; they say where the extrapolation enters, not how much of a pull it makes.
+- **Not re-run:** T-B1 (waits for ST2/ST3); the nerves' and `mihata2025`'s ignored measurements (the workspace's
+  recording tests read the new file, section 8).
 
 ## 6. ECRB's curl (step 6)
 
