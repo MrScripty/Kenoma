@@ -3913,3 +3913,29 @@ Report: `reports/soft-tissue-st2-st3.md`. Branch from `feature/accurate-arm-base
 - **Proposed (build lane):** settle the lever from the primary for both hands; check H2's proximal-phalanx loading; an ulnar-block test reported until a full text is read; no wrist rule for H1's lump.
 - **Records:** `reference/sources/r46a.toml` (9 new); `goislard2012` (full), `kozin1999`, `koh2006b`, `buford2005` updated; data requests 1.R46a (listed, not sent); roadmap hand entry.
 - **Checks:** `sources.py check` ok; clippy (the two test targets) clean; the script's checks ok. No workspace run (low-resource lane).
+
+## 2026-11-30 — Research lane R47a: skin pre-tension, the two fat layers, the pads and a like-for-like probe model
+
+- **Report:** `reports/r47a-skin-tension-fat-layers.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed. One research helper surveyed the pads and the fossae.
+- **Scripts:** `tools/research/r47a/r47a_checks.py` (`python3 -I`, 36 checks, 0 mismatches; `out_r47a_checks.txt`) and `probe_forces.py` (the 752 MULTIS trial XMLs in `local/`; `out_probe_forces.txt`).
+- **Findings:**
+  - **Skin tension:**
+    - no arm tension in N/m can be read in full text;
+    - the leads span 5.6–130 N/m (one data set, two laws), so the model's 22 N/m is not shown to be too high;
+    - excision retraction (three specimen studies, abstracts) implies stretches of 1.05–1.22, which R39a's law turns into 35–103 N/m;
+    - retraction is larger along Langer's lines, so the model's split (1.05 along the fibres, 1.08 across) is reversed (judged).
+  - **Two fat layers:**
+    - no SAT/DAT thickness exists on the arm;
+    - from `yamada2024` the fat above the slip zone is 0.24–0.94 mm, about 0.13 of the forearm fat (derived);
+    - MULTIS's XMLs cannot separate the layers; its cine images might (pilot requested).
+  - **Pads:**
+    - the bony fossae hold 1.98 cm³ (`yang2024`, sexes equal), the built pads 1.99 cm³ and the donors' pads 3.24 cm³;
+    - the offset layers fill the fossae and miss the rest;
+    - no cubital fossa fat measure exists beyond R25b M3.
+  - **Probe model:**
+    - the solver's section is stiffer than R25b's mainly because R25b's 6.33 kPa is a linear modulus (finite-strain secant ×0.72–0.83) and because of the pre-stretch (×0.81–0.90); the skin's in-plane stiffness is the same in both (218 against 225 N/m);
+    - the MULTIS probe pushed sideways at 0.26–0.27 of its normal force on the forearm and 0.10–0.11 on the upper arm (measured), from a preload of about 1 N;
+    - the specification of a 3-D finite-strain probe model fitted to the trials is in section 4.4.
+- **Proposal:** ST4 in six steps (report section 5). Three questions for the lead: the pre-stretch split, the MULTIS cine pilot, T-F3's reference.
+- **Records:** `reference/sources/r47a.toml` (19 new sources); `data-requests.md` 1.R47a (listed, not sent) and the Alexander & Cook row corrected (upper back, not arm); roadmap step 4 bullet. No book-pass items: no chapter quote changed.
+- **Checks:** `sources.py check` passes.
