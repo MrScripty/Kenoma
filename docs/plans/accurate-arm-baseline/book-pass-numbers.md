@@ -3125,6 +3125,38 @@ No model number changed, so no chapter quote moves. **For the book lane (when `a
 - The constant share is why the bent-wrist grip loses less than the long flexors do (19.4 against 26.7 % at 30°, braced).
 - Glossary candidate: **ulnar nerve block** (what it paralyses and spares at the wrist).
 
+## From soft-tissue round ST4 (the probe in 3-D, the turned pre-stretch, two fat layers, the pads from labels; `reports/soft-tissue-st4.md`)
+
+**`arm/skin-and-fat.md` rewritten in sections 4, 6, 8, 9, 10 and the summary.** Every number comes from the report:
+- pre-stretch 1.08 along / 1.05 across; 28.8 / 18.8 N/m; brackets low 1.021 (7.7 N/m) and high 1.10 / 1.05 (35 / 21 N/m)
+  (`skin/tests.rs` `the_prestretch_brackets_hold_r47a_tensions`; `r47a_checks.py` A); leads 5.6–130 N/m (R47a);
+- the probe block: 35,035–102,879 nodes, 13–124 min a site (45 W); 3-D within −10 to +8 % of plane strain; at the
+  default moduli fat + muscle 347.7 / 504.5 / 182.2 / 153.9 against 591.0 ± 207.5 / 922.3 ± 390.9 / 314.5 ± 112.5 /
+  263.3 ± 101.6 mm/MPa (`tools/research/st4/out/site_medians_default.txt`);
+- the fit: μ_fat 3.80 kPa, objective flat from 2.8 to 6.2 kPa; muscle scales 0.26–0.69 (outside the grid); check half
+  passes one way, fails at two sites the other (`out/fit_probe.txt`); the low bracket +7–9 %, unstretched +11–14 %
+  (fat + muscle; `out/brackets_plane.txt`);
+- two layers: share 0.49 (men 0.44, women 0.53; R48b); T-F7 at 4.5 mm 0.118 / 0.131 / 0.133 / 0.989 for shares 0.13 /
+  0.3 / 0.5 / 0.7; alternatives 0.985, 0.79, 0.00 (`out/t_f7_slip.txt`);
+- the sleeve: 4,162 wedges, 1,024 nodes paired at the membranous layer (`out/as_built.txt`);
+- pads 3.42 cm³ built, 1.70 below M3's levels, 1.72 within; fossa fat 5.2 (4 mm) and 11.9 cm³ (12 mm) by M3's rule
+  (`out/m3_on_model.txt`).
+
+**`arm/limits.md`**: the "Fat" and "Skin" rows rewritten.
+
+**Not yet updated (for the book lane):** the glossary could add **membranous layer** (the superficial fascia between
+the two fat layers) and **superficial share**; `interfaces/interface-laws.md` could name the membranous layer as a
+second home of S T1.
+
+## From R49a (the relaxed muscle across its fibres; `reports/r49a-relaxed-muscle-transverse.md`)
+
+No quote changed. For the book lane:
+- `tissue/fibres.md` (the "Separate resistance to shear" item): `gennisson2010` Table 1's 1.58 / 5.86 kPa is one
+  volunteer (no. 1), and the biceps's 0.69 comes from the same volunteer's Table 2; say so. The same correction is due
+  in the register (`models/arm/register/tissue.toml`, "n = 5"), `tissue-spec.toml` and `tissue_viscoelastic.rs`.
+- `arm/skin-and-fat.md` (the probe section): the muscle in the probe block is R25b's isotropic 1 s fit, not the
+  solver's anisotropic, rate-dependent muscle; R49a's like-for-like reading (0.35–0.90 kPa against 0.77 needed at the
+  front of the upper arm; the triceps and forearm unmeasured across the fibres) when the next probe round reports.
 ## H2s — hand round H2s (one interossei lever for both hands; `reports/hand-h2s.md`)
 
 Applied in this round: `arm/grasp.md` (the lever, the worked example, the lab steps, the grip and bent-wrist numbers, the squeeze, the 30° gap, the summary; R46a's two suggestions), `arm/fingers.md` (T-G1's numbers, the phalanx loads, the ulnar block), `muscle/retinacula.md` (the restated window), `accuracy/disagreements.md` (the bent-wrist grip, the held tendons, the squeeze, the counts).
@@ -3196,3 +3228,18 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
     - ECRB flexes near straight (+4.9 mm).
     - The test's 90° pins are the base's own values.
   - **`arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`**: add the biceps peak (fault pass made honest), wrist extension strength 0.43 (ECRB against `lieber1997acta`), elbow extension 0.81, the relaxed rest 51.2° and ECRL's 25.6 mm.
+
+## Elbow round E1 (the biceps's late peak, the triceps's extension strength, the relaxed rest, ECRL; `reports/elbow-e1.md`)
+
+**No model value changed.** One measured test was added (`atlas_forearm::the_biceps_supinates_as_schmidt_2019_measured`).
+
+- **`muscle/whole-arm-1d.md`** (**done**, text only):
+  - "Where the late peak comes from": the side contact, 95° to the radius's middle, the helix, brachialis's 109°, and Schmidt's supination check (9.4 / 8.7 / 5.6 mm against 8.2 / 9.6 / 5.5).
+  - ECRL: the footprint's midpoint and the 0.5 mm.
+  - "Since own-mesh stage 4b ... 0.81": the per-muscle trace (+2.3, +1.4, +0.6 N·m at M2's size).
+- **`joints/passive-elbow.md`** (**done**, text only): "What moved the rest": 58.1° to 53.5° with the muscles alone; triceps long and ECRB.
+- **For the quotes lane (Q2), in addition to stage 4b's list:**
+  - `atlas_arm::elbow_strength_compared_with_each_man_of_holzbaur_2007`: the extension window 0.6–0.8 is the model's own (its comment). The mean is now 0.81 (men 0.67, 0.85, 1.04, 0.62, 0.88). Re-pin it with E1's trace, or replace it with a like-for-like test once the triceps's lever shape is measured.
+  - `muscle/whole-arm-1d.md`, "Five more men": 0.93 and 0.74. The model now gives 0.93 and 0.81.
+  - `muscle/whole-arm-1d.md`, "Turning the forearm": the biceps's largest supination lever at elbow 85° is quoted as 11.0 mm. The model now prints 9.4 mm at 40° of pronation; the Murray 1995 check still passes.
+  - `arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`: with stage 4b's items, add brachialis's late peak (109°, the same cause judged as the biceps's), the triceps's constant lever against `sugisaki2010`'s fall, and the variant's supination levers (+2.8 SD).

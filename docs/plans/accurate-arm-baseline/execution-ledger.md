@@ -4060,3 +4060,53 @@ Branch `worktree-agent-a07d27e4972e33205` from `main`, fast-forwarded to `featur
   - `book-pass-numbers.md` "Own-mesh stage 4b";
   - chapters `muscle/whole-arm-1d.md`, `joints/passive-elbow.md` and `joints/fitting-to-ct.md`;
   - `tools/research/ownmesh4b/`.
+
+## 2026-11-30 — Elbow round E1: the biceps's late peak, Holzbaur's extension, the relaxed rest and ECRL traced
+
+Branch `worktree-agent-a89f743c5c3fc7a8d` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `23127e27` (stage 4b merged). Report: `reports/elbow-e1.md`. One research helper (distal biceps literature). No model file changed; `tissue.json` untouched.
+
+- **Biceps peak 105°:**
+  - the path leaves the radius at its side (as any tendon pulled from the front), so its winding was not the cause and was not changed;
+  - a line to the radius's middle peaks at 95° and the geodesic helix on the shaft adds the rest, on a flat-topped curve;
+  - brachialis is late too (109°; 114° on the mean bones) with no forearm surface. Judged: the upper forearm's place relative to the flexion axis, or the angle's zero; `an1981` (closed) requested.
+- **New measured test** `atlas_forearm::the_biceps_supinates_as_schmidt_2019_measured` (8 men, elbow 90°): the default passes (9.4 / 8.7 / 5.6 mm against 8.21 / 9.55 / 5.50); the variant fails (+2.8 SD, its 10.1 mm shaft). The default's pass may rest on the atlas tuberosity (judged).
+- **Holzbaur extension 0.74 → 0.81:**
+  - triceps long +2.3 N·m, lateral +1.4, ECRB/ECU/ED +0.6 at M2's size;
+  - the measured insertions uncap the heads' elbow cylinders (24.5 / 22.8 against 21.8 / 21.3 mm);
+  - the window 0.6–0.8 is model-own (listed for Q2);
+  - the triceps's constant lever against its measured fall with flexion (`murray2002` peak at 44°; `sugisaki2010` abstract) is the next change; full text requested.
+- **Relaxed rest:** with the muscles alone the zero moved 58.1° → 53.5°, three quarters triceps long and a quarter ECRB (now extending beyond about 45°). Nothing tuned.
+- **ECRL 25.6 mm:** the constructed midpoint of Bernholt's footprint is 0.5 mm of axis distance short; the centroid is unmeasured (data request).
+- **Registered:** `schmidt2015` (new); `schmidt2019` re-read in full and its entry completed; `miller2025` and `matsuki2020` were already registered.
+- **Checks:**
+  - workspace (measure, 45 W): 1,515 passed, 65 failed, 139 ignored. The failures are stage 4b's 24, H2t's 3 and the base's 38; none new.
+  - clippy clean; `arm_builder --check` passes.
+  - sources 2,586 ok; book built; labcheck 113, 0 failed. Proofs not touched; the long curl not run.
+- **Records:**
+  - roadmap (E1);
+  - `book-pass-numbers.md` "Elbow round E1" (Q2 items beyond stage 4b's 19);
+  - `data-requests.md` 1.E1;
+  - chapters `muscle/whole-arm-1d.md` and `joints/passive-elbow.md`;
+  - `tools/research/e1/`.
+
+## 2026-11-30 — Soft-tissue round ST4: the probe in 3-D, the turned pre-stretch, two fat layers, the pads from their labels (staged)
+
+- **Report:** `reports/soft-tissue-st4.md`. R47a's steps 0–2 and 4–5 built, all staged (`TISSUE_SOFT`; default none). Step 3 was R48a/R48b's (their shares adopted mid-round on the coordinator's messages). **Step 6 (the staged curl, T-A5, T-S11, T-B1, T-A6, passive stiffness) pending: tissue round 22 had not merged.**
+- **Built:** a 3-D probe block of the solver's skin, fat and muscle (`crates/biomech/tests/soft_tissue_block/`, `soft_tissue_probe.rs`; MULTIS preloads from `tools/research/st4/probe_preload.py`); the pre-stretch turned to 1.08 along / 1.05 across with low and high brackets; two fat layers (share 0.5, R48b; S T1 at the membranous layer through the new `CoupledTissue::add_layer_slide`; deep fat bonded) in the block and the arm sleeve; pads and fossa fat from the volume's label voxels on 2 mm cubes (`models/arm/volume/elbow-fat-voxels.json`); R25b M3's rule run on the model's voxels (`m3_on_model.py`). ST3's strip test removed, replaced by the block's plane-strain T-F3.
+- **Results:** 3-D within −10 to +8 % of plane strain (not the cause of the gap). **T-F3 fails** at every site on fat + muscle (347.7 / 504.5 / 182.2 / 153.9 against 591 / 922 / 315 / 263 mm/MPa), mostly the relaxed muscle; the solver-law fit (surrogate, 328/379 trials) gives μ_fat 3.8 kPa, flat from 2.8 to 6.2, muscle 0.26–0.69× outside its grid: **not adopted** (6.33 kPa kept). **T-F7** passes at shares 0.13–0.5, **fails at 0.7**. **T-F6 fails**: pads 1.72 cm³ in M3's levels (half the label lies below them), fossa fat 5.2 / 11.9 against 2.9 / 4.1 cm³.
+- **Costs (45 W, load 13–23):** the full block 35–103 thousand nodes, 13–124 min a site (single-threaded factorisation, about 8 s an iteration at 45k nodes); a plane-strain trial 3–25 s.
+- **Checks:** workspace (measure profile, after merging the base at `2bb72fa9`): 1,520 passed, **66 failed**, 141 ignored. This round's: `soft_tissue_probe` `the_probe_section_matches_each_sites_measured_compliance` (T-F3, honest) and `tissue_fat_pads::tests::the_built_pads_hold_the_nine_donors_volume_in_m3s_levels` (T-F6, honest); the other 64 are in code the staged soft tissue does not reach. Clippy (biomech, biomech_arm, all targets) clean; `arm_builder --check` passes; `--volume --check` fails (`tissue-volume.json` differs from a fresh build; not touched here, the base's arm changes are not rebuilt into it); `sources.py check` 2,586 ok; `./book/build.sh` built; labcheck 113, 0 failed.
+- **Records:** chapter `arm/skin-and-fat.md` (sections 4, 6, 8–10, summary), `arm/limits.md` (Fat, Skin), roadmap step 4, book-pass items. No new sources; no new data requests.
+
+## 2026-11-30 — Research lane R49a: the relaxed muscle across its fibres; the MULTIS probe like for like
+
+- **Report:** `reports/r49a-relaxed-muscle-transverse.md`. Low-resource lane: no cargo, build or tissue run; nothing in the model, tests or book changed. Arithmetic in `tools/research/r49a/r49a_mapping.py` (`out_r49a_mapping.txt`).
+- **Mapping:** in the solver's transversely isotropic matrix (`prony.rs`), plane-strain compression across the fibres (the probe) engages μ_T = r μ_L exactly, at small and finite strain; SWE across the fibres measures the same modulus (`ngo2022`). ST4's probe muscle (`FITTED_MUSCLE_SHEAR`, 2.9–5.5 kPa) is R25b's isotropic 1 s linear fit, not the solver's muscle.
+- **Rate:** R14c's Prony series gives 0.245–0.250 of μ(300 Hz) at the end of the trials' 1.0–1.1 s ramps (bracket 0.135–0.44).
+- **Result (derived, not fitted):** the model's constants give 0.35–0.90 kPa at UA_A (biceps 3.62 → 0.90, brachialis 1.41 → 0.35) against ST4's need of 0.77; measured transverse SWE in the MULTIS posture, biceps 2.2–6.2 kPa (`vuorenmaa2022` 18 F / 6 M pooled, two scanners differing ×2.3; `gennisson2010`, n = 1), agrees. UA_P, LA_A and LA_P would come out too compliant (0.35 against 1.39–2.52): their μ_T is unmeasured, and the forearm's need exceeds any transverse measurement (geometry and fascia judged).
+- **MULTIS state:** the in vivo specification (`multis-wiki-invivo`): supine (anterior) or prone (posterior), anatomical position, palms up, arm abducted 45°; no relaxation instruction and no EMG; no posture field in the XMLs.
+- **Correction:** `gennisson2010` Table 1 (1.58 / 5.86 kPa) is one volunteer, not n = 5 (registry, `tissue-spec.toml`, register, `tissue_viscoelastic.rs`).
+- **T-F7:** no off-vein skin-driven slip measurement on a limb exists (`engell2016`, back, lead only).
+- **Proposed:** T-F3 target unchanged; the probe block's muscle becomes the solver's (TI matrix, fibres along the limb, passive fibre law, bulk 1e8 Pa) at the trial's rate (`matrix=prony`, or the stand-in r μ_L × 0.249); a new transverse-SWE check of the model's μ_T (biceps, brachialis); no default change.
+- **Checks:** `sources.py check` passes (2,602 ok). No cargo, book build or labcheck (nothing they read changed).
+- **Records:** `reference/sources/r49a.toml` (16 new sources); `data-requests.md` 1.R49a (listed, not sent); roadmap step 4 bullet; `book-pass-numbers.md` R49a (the n = 1 correction in `tissue/fibres.md`'s neighbourhood).
