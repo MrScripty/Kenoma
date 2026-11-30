@@ -303,7 +303,11 @@ fn axis_to_forearm(a: &Axes) -> (f64, f64) {
 }
 
 #[test]
-#[ignore = "fails (own-mesh stage 4a: read on the medial side, as bottlang2000 measured it): atlas 91.5°, seated 91.4°, against 81.1-91.1°; the atlas's axis tilts into varus, and the test passed only read on the lateral side (88.5°)"]
+// Fails, and is left failing (lead, 2026-11-30): read on the medial side, as
+// bottlang2000 measured it, the atlas gives 91.5° and the seated elbow 91.4°,
+// against 81.1-91.1°. The atlas's axis tilts into varus; the earlier pass read
+// the lateral side (88.5°), a fault pass (own-mesh stage 4a). The mean bones
+// give 86.9°. A measured failure is counted, not ignored.
 fn flexion_axis_against_the_humeral_shaft_bottlang() -> TestResult {
     // bottlang2000 (read in full): 86.1 ± 2.5°, seven cadavers. Band: 2 SD.
     let mut passed = true;
