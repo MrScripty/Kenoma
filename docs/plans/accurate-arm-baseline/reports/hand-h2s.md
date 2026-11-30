@@ -147,6 +147,8 @@ Against H2r's 40 (34 against measurement, 2 construction checks, 3 base tissue, 
 - **On the merged base, not this round's (1):** `soft_tissue_indentation::the_default_fat_matches_each_sites_measured_compliance` (ST2/ST3's T-F3, named failing in its report).
 - So **43 = 36 against measurement** (H2r's 34, less the window, plus the two squeeze tests and ST3's T-F3) **+ 3 model-own controller checks + 3 base tissue tests** (`tissue_belly` ×2, `tissue_muscles`) **+ the desktop window check** (environmental).
 
+**After merging the base** (`e347b540`: own-mesh stage 4a, R47a, R48a): stage 4a turned `real_elbow_seating::flexion_axis_against_the_humeral_shaft_bottlang` from ignored to failing (its own decision), so the merged count is **1,531 passed, 44 failed, 138 ignored (37 against measurement)**. The merge touched no file this round changed but the ledger and book-pass list (both sides kept); `arm_builder --check` re-run after it: passes.
+
 **Re-pinned (the model's own values, comments in the tests and chapters):**
 - `arm_catchup::grasp_reproduces_the_worked_example`, `grip_strength_as_the_grasp_chapter_quotes_it` (section 1.3);
 - `real_elbow::the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up` (grasped): 10.899 J, 896 and 2202 steps, overlap 24.1 %, peak 412 N (ulna 389, radius 38), 21.0 times, heat 0.005 J, 10.189 J, 16.2 mJ;
@@ -155,7 +157,7 @@ Against H2r's 40 (34 against measurement, 2 construction checks, 3 base tissue, 
 **Other checks:**
 - `cargo clippy --profile measure -p biomech -p biomech_arm -p biomech_labs --all-targets -- -D warnings`: clean. rustfmt: this round's files clean (other lanes' `tissue/multigrid/mixed.rs` differs on the base, not touched).
 - `arm_builder --check`: passes. `--volume --check` not run: the volume does not read the grasp's interossei.
-- `python3 tools/book/sources.py check`: 2,559 sources ok.
+- `python3 tools/book/sources.py check`: 2,559 sources ok (2,578 after the merge).
 - `./book/build.sh`: built (the usual mdbook-katex version warning). `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
 - Proofs: not touched.
 - **Timing:** 45 W throughout; no solver cost or wall time is compared.
