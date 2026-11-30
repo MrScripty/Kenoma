@@ -1,7 +1,7 @@
 # Tissue round 22: the volume rebuilt, the triceps' overlap traced and removed, body cubes flagged, 5 mm convergence, the forearm's rotation balanced by muscles
 
 Lane T, 2026-11-30. Base `feature/accurate-arm-baseline` at `239910ca` (S1 merged), then merged with `8260f8f1` (H2q,
-R44a) before the recordings. The lead's steps, in order: rebuild the labelled volume and what depends on it; find why
+R44a), `7b39dec5` (R45a), `f0bd13df` (own-mesh stage 4b, H2r–H2t) and `942883ef` (ST4 staged, E1, the volume rebuilt on stage 4b). The lead's steps, in order: rebuild the labelled volume and what depends on it; find why
 the builder's relaxation leaves the long head of triceps inside the lateral head and fix it; flag body cubes beyond
 the passive curve's measured range; run the triceps heads, the spindles and the relaxed triceps on 5 mm cubes; let
 the muscles hold the forearm's rotation in the curl's controller and re-run LS1's tests; re-record the default curl;
@@ -17,7 +17,17 @@ are for the record only.
 
 ## Summary
 
-SUMMARY
+| Step | Outcome |
+|---|---|
+| 0. Volume rebuild | **Done by the builders** (`arm_volume`, `arm_builder --volume`); all three checks pass. 57 labels' volumes changed, most by under 1 %: abductor pollicis brevis −3.7 % (the median nerve's course), flexor retinaculum +25 % (the measured pisiform's seat), the MCL anterior bundle and the LUCL (LG1). **Found:** on the volume path the constructed coronoid tip jumped 6 mm and moved brachialis's footprint with it (484 → 325 mm²). |
+| 1. The triceps' overlap | **A builder fault, fixed.** Over nine stages the relaxation's pressure updates drove the long head deeper into the lateral head (0.62 → 2.89 mm), the updates stopped as stalled and the shapes were written unchecked. `relax` now checks its tolerance and refines its stages (nine → twelve: 0.31 mm); long in lateral as built **2.89 → 0.04 mm**. Brachialis in pronator teres reads 1.14 mm as built by the exact measure (0.83 before; coarse atlas triangles at pronator teres's origin), under 0.03 mm after settling. |
+| 2. Cubes beyond l 1.344 | **Flagged**, curve unchanged: `passive_range::body_beyond_measured` gives each body's volume beyond the measured range, its passive fibre force and the part on the extrapolated curve, with its active fibre force. At the curl's end every body has some; pronator teres a fifth of its volume. |
+| 3. 5 mm convergence | Whole triceps against `murray2002`: **23.5 mm (8 mm) and 22.2 mm (5 mm)** at 30°, both pass; **not converged** (−0.7 to −1.8 mm at every angle). Spindles: on 7.5 mm the shortfall is mostly discretisation (free 0.79), the per-cube hold added 0.08; on 5 mm the two laws agree within 0.01 (0.93). Relaxed lateral triceps alone at 110°: 25.0 N on 8 and 5 mm; fibres 18 N of it (2.2 / 1.3 N extrapolated). |
+| 4. Forearm held by muscles | **Built in the controller** (`Forearm::Balanced`, now the default); at 110° with 2 kg the controller's BA/BL 1.56 → 1.26, BR/BL 1.12 → 0.57. **Not done: the tissue skeleton still holds the rotation** (one-coordinate `TissueElbow`). LS1's four tests unchanged and failing (they do not use the curl's controller). Σa² stays. |
+| 5. Default curl | **MET, re-recorded on own-mesh stage 4b's attachments**: 0.12° off, stray 1.17°, contact 0.40 / 0.40 / 0.38 mm; **16,467 iterations** (S1: 18,302); BA/BL 1.31, BR/BL 0.77; relaxed lateral triceps 20.6 N against its line's 10.0 N (S1: 85.7 against 8.8). |
+| 6. ECRB's curl | ECRB6 |
+| 7. Vein sweep 90→120° | Read from NV4's log, not re-run: the turn failed at the 400-iteration cap with 6.0 N left at the front of the elbow; 89–91 % of exact Newton steps failed on the way (clipped steps converge slowly). |
+| Checks | CHECKS1 |
 
 ## 0. The volume rebuilt (step 0)
 
@@ -394,7 +404,23 @@ CHECKS
 
 ## 9. For the lead
 
-LEAD
+1. **The tissue skeleton with the forearm free.** The controller now balances the forearm's rotation, but the skeleton
+   the tissue moves holds it, so whatever rotation moment the bodies put on the radius beyond their lines' is carried
+   by a support. Freeing it means a two-coordinate `TissueElbow` (integrator, model-error estimate, step control,
+   recording) and bodies that twist with the radius. Schedule it as its own round, or first print the held reaction
+   about `forearm_pronation` through the curl (`Multibody::generalized_force` of the bodies' link forces) to see whether
+   it matters?
+2. **The whole triceps' lever is not converged at 5 mm** (23.5 → 22.2 mm at 30°; both pass `murray2002`). A third size
+   (4 mm, about three hours) would give the order of convergence. Worth it before the lever is quoted?
+3. **Coarse atlas triangles.** Both the triceps fault and the brachialis-in-pronator-teres reading (1.14 mm as built by
+   the exact measure, 0.31 mm by the contacts) sit on atlas triangles 10–20 mm long, longer than the 8 mm cubes, which
+   the contacts sample at their corners and centres only. Remeshing the default bodies' surfaces to about the cube
+   size would remove the difference between the two measures and the likely cause of the stalled pressure updates. A
+   builder change that rebuilds every body: should a tissue round take it?
+4. **The volume path's coronoid tip** (section 0) jumped 6 mm with a rebuild and moved brachialis's footprint with it.
+   The landmark should come from the bone's shape, not the furthest-forward vertex. For the volume's owner.
+5. **Stage 4b's item 3** (the bodies' binding reach and origin patches re-fitted where the line attachments moved) was
+   not done in this round; the recording is on stage 4b's line attachments with the bodies' own attachments as before.
 
 ## Sources
 
