@@ -444,6 +444,15 @@ Listed, not sent.
 | Giurintano DJ et al. (1995). Med Eng Phys 17:297 (`giurintano1995`) | [10.1016/1350-4533(95)90855-6](https://doi.org/10.1016/1350-4533(95)90855-6) | Hollister's MCP and IP axes as link parameters (offsets, twists): the same axis in a layable form | H2j 3 | library |
 | `smutz1998`, full text: the adductor pollicis's CMC moment arms per specimen and the posture they were measured in | | The adductor's abduction lever (−18.8 (15.4) mm) sets most of its flexion about the model's CMC flexion axis; one SD moves it 12 mm. Per-specimen values and the posture would say whether the CMC's flexion shortfall is in the data's spread | H2j 4 | library |
 
+### 1.LS1 From lane LS1 (elbow flexor load sharing tested like for like, `sharing-ls1.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| van Bolhuis BM, Gielen CC (1997). J Biomech 30:803 (`vanbolhuis1997`), full text | [10.1016/s0021-9290(97)00027-4](https://doi.org/10.1016/s0021-9290(97)00027-4) | Intramuscular EMG of five elbow flexors, isometric, at three elbow angles: a second study for the flexor-share tests (T1) | LS1 4, 5 | library |
+| Praagman M et al. (2006). J Biomech 39:758 (`praagman2006`), full text | | The energy-related cost's per-muscle predictions against measured oxygen use: the one criterion said to beat stress for the elbow flexors | LS1 4 | library (no open copy found by LS1) |
+| New measurement or a cadaver series: brachioradialis's (and biceps's) forearm-rotation moment arm beyond ±30° of rotation, elbow at 90° | | The model's levers agree with `ettema1998` within ±30° but are extrapolated at the supine and prone holds (BR +10.6 and −10.0 mm), where they decide the prone silence of BR | LS1 3.1, 3.3 | researchers (cadaver excursion) |
+| New measurement: the biceps short head's in vivo sarcomere or fascicle length, or its MRI path, with the shoulder flexed 90° | | The short head's operating length is transferred from the long head's measurement; with the shoulder flexed it sits at l 0.556 (active fraction 0.14) and carries 3 % of the flexors' capacity, against a measured BS/BL activation of 0.58 | LS1 3.1, 5 | researchers |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

@@ -3552,6 +3552,37 @@ Branch `worktree-agent-a3b1ef3f8c322222e` from `feature/accurate-arm-baseline` a
 - **Default:** H1. No H1 number moves. Curl not re-run (binds on the fingers' FDS).
 - **Added (lead, from passive round M2):** the grasp extensors' knuckle pulleys wound a full turn more at grasp 0-4° (the window centred on the hand's and fingers' lines, about 180°, where the wrap measures the end points' own turn, 41-68° for the extensors). `arm_builder/src/grasp.rs` now centres each window on the end points' turns; only `least_turn` moves. New test `the_long_finger_tendons_paths_are_continuous_over_the_grasps_range` (failed before: 46.46 mm jump; passes). Tenodesis passes (resting grasp 0.0, 11.5, 28.3, 53.7, 85.0° from wrist 60° flexed to 60° extended). The real elbow's grasped curl: step count 2,215 → 2,200, all else unchanged, re-pinned (test and `joints/real-elbow.md`). `arm/grasp.md`, `joints/passive-elbow.md`, `accuracy/disagreements.md` updated.
 - **Checks:** base merged (`144a4b51`, M2 and carpus round 6). Workspace 1,490 passed, 29 failed before the re-pin: H2i's 24 less tenodesis, plus the base's 5 (Pinter ×2, carpus round 6 ×3) and the real elbow's step count (re-pinned, passes), so 28; clippy clean; `arm_builder --check`, the data checks, `sources.py check`, the book and labcheck pass (final runs after the merge).
+
+## 2026-11-29 — Lane LS1: elbow flexor load sharing, tested like for like
+
+Branch `worktree-agent-a561513168d8685fd`, from `feature/accurate-arm-baseline` at `82144145`. Report: `reports/sharing-ls1.md`. One research helper (sharing criteria). Every run at 45 W, measure profile.
+
+- **Built:** `tests/flexor_sharing.rs`, with R35a's T1 supine, T1 prone, T2 and T3 on the line model's controller (`track_coordinates`, least Σa²), and an ignored survey.
+  - Posture and load as each study used them.
+  - `naito1998`: the forearm's rotation is balanced by the muscles and the shoulder rests on the table.
+  - `grinspan2023`: the forearm is held by the dynamometer.
+  - New tables: `c_naito1998_fig4_fig5_elbow_flexor_emg` (prone bars read off at 600 dpi by `tools/research/ls1/naito1998_fig4.py`) and `c_grinspan2023_table1_elbow_flexor_shear_modulus`, with subject records. Method class `in vivo electromyography` added to `sources.py`.
+- **Results:** all four tests fail. Nothing was tuned and no model value changed.
+  - Supine 7.2 N·m: BA/BL 1.34 (window 0.30–1.20); BR/BL 0.48 and BS/BL 0.18 pass. Every supine ratio passes at 4.8 N·m.
+  - Prone: BR and both biceps heads stay at the floor (BR/BL 1.00, measured 2.8).
+  - T2: 7 of 16 outside mean ± SD (every supine activation low; 7.2 N·m is 15.6 % of the model's MVC).
+  - T3: the profile is linear, biceps +3.6 SD at 10 % MVC.
+- **Diagnosis:**
+  - Holding the forearm (the curl's rule) is the largest single cause of high BR/BL: 1.02 held against 0.48 balanced (Naito's posture), and 1.12 against 0.62 at the curl's end posture.
+  - The committed recording's activation ratios (1.61, 1.13) are the line controller's (1.56, 1.12).
+  - Elbow levers agree with `murray2002`; forearm levers with `ettema1998` within ±30°.
+  - Brachialis carries 44 % of the flexors' capacity (its operating length is calibrated). The short head is at l 0.556 with the shoulder flexed (operating length transferred from the long head, judged).
+  - Prone, pronator teres (which flexes and pronates) takes the hold; the floor's supination moment (−0.15 N·m) adds to it.
+- **Cost function:** no cost passes every window: Σa², Σa³, Σa⁴, Σ stress², Σ stress³, Σ force².
+  - The evidence is weak and mildly favours the squared family: `vanbolhuis1999` r ≈ 0.75, with BA and BR lumped; `borzelli2013` R² 0.02 for Σa².
+  - Σa² stays.
+- **Proposed, not made:** balance `forearm_pronation` in the curl's controller and free it in the tissue skeleton (tissue code; for the tissue lane and the lead).
+- **Data requests:** the short head's operating length with the shoulder flexed; BR's forearm lever beyond ±30°; `vanbolhuis1997`; `praagman2006` full text.
+- **Sources:** `reference/sources/ls1.toml`, 12 new.
+- **Checks** (the base had not moved):
+  - Workspace: 1,491 passed, 32 failed, 126 ignored. The 4 failures are LS1's new tests; the other 28 are the base's, as H2j lists.
+  - Clippy clean; `arm_builder --check` passes; `sources.py check` 2,483 ok; book built; labcheck 112 / 0.
+- **Records:** roadmap (lane LS1); `book-pass-numbers.md` "From lane LS1"; `data-requests.md` 1.LS1.
 ## 2026-11-29 — Carpus round 7: the measured pisiform adopted and re-seated; its ligaments; the thumb's base
 
 Branch `worktree-agent-a0e883fda65363572`, from `feature/accurate-arm-baseline` at `aace7ce5`. Report: `reports/carpus-round7.md`. One research helper (the PH/PM ligament literature). 45 W CPU limit; no wall time compared.
