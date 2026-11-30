@@ -2839,3 +2839,25 @@ Written into the book on 2026-11-29. Every number comes from a merged report; no
 - **`arm/limits.md`** (**done**): the hand row's pinch range (0.6 to 1.1 kg).
 - **`arm/fingers.md`** (checked): no quote of the thenar fibre lengths; nothing to change.
 - **Glossary** (check first): **operating length** (where on its force–length curve a muscle works in a given posture; for the hand's small muscles the model sets it by a chosen rule, the middle of one joint's range).
+
+## From neurovascular round 4 (`reports/neurovascular-volume-4.md`)
+
+**Already written by the lane** (re-measured; `crates/biomech_labs/tests/arm_nerves.rs` pins the nerves chapter's
+quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy/disagreements.md` (the Mihata entry),
+`accuracy/evidence.md` (the opened-bed paragraph).
+
+- **Nerves chapter:** the groove's entry (24 mm above the axis, `przyklenk2024` M3) and the tunnel as a roof station
+  (`munro2024` 32.1 ± 4.8 mm; the model's 30.7 mm straight); worked example 15.3 mm, 738 mm, 2.07 %; lab steps 2.07 %, 8.01 %,
+  7.78 and 1.37 mm, 2.19 %; Mihata 6.84 % (passes; was 6.39), wrist 0.08 % (fails), the segments' glide 0.10–0.14 mm
+  against 1.9–5.4 (fails, new row); novak 7.78 and 1.37 mm; frictionless median 3.98 mm; the cadaver ulnar 2.40 N,
+  0.97 %; the no-slide bound 47.45 → 56.90 mm (21.0 %); the radius sensitivity 6.54 / 8.23 %; the staged waviness
+  10.18 %; the living wrist moment 0.16 %; `wright2001` 5.09 mm at the groove's entry.
+- **Still to do (book pass):** `accuracy/disagreements.md`'s counts (the nerves' two failures are now Mihata's wrist
+  strain and its segments' glide, both wrist; the elbow's passes) once the next full count is taken; the glossary
+  (check `glossary/` first): **roof station**, **retrocondylar groove**, **re-base** (a vein channel's room measured
+  afresh).
+- **Vessels chapter** (`arm/vessels.md`, written by the lane): the sweep's paragraph and the leaves-out bullet. The
+  sweep reaches 90° (not 110°); no room below nought (the radial vein's −14.4 × at 60° is now 0.00); held at rest 2
+  brachial and 7 forearm cross-sections at 60°, 3 and 11 at 90°; the lateral brachial vein +3.1 mm from the humerus at
+  90° (`salihov2022`, the artery +1.7 mm); the push opens held rooms by up to 17 % (60°) and 72 % (90°); 120° failed to
+  converge.
