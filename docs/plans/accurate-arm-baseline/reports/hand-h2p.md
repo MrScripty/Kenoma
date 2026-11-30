@@ -214,6 +214,11 @@ All runs used the measure profile at 45 W.
 - **Workspace** (measure profile, 45 W): **1,506 passed, 36 failed, 129 ignored.** That is this round's 33 plus LG1's three measured elbow failures, as its report gives them: `joints::the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured` (the posterior bundle at 8.60 % against 8.2 %), `joints::valgus_stiffness_of_the_joint_lies_within_the_measured_spread` (1.59 N·m/°) and `real_elbow::ligament_strains_follow_the_published_pattern_and_stay_below_failure` (150 % of failure strain). No other test changed outcome.
 - `sources.py check`: 2,519 ok. `./book/build.sh`: built. labcheck: 113 laboratories, 0 failed.
 
+**After merging the base again** (`e54ce7e2`: own-mesh stage 3, a variant; no conflicts):
+- `arm_builder --check`: passes.
+- `grasp`, `hand_h2`, `hand_h2k` and `hand_h2_grip`: the same failures by name, with the same pinches (0.21 / 0.67 / 0.71 kg). `arm_catchup`'s grasp quotes pass.
+- The full workspace was not re-run after this second merge.
+
 ## 5. For the owner and the lead
 
 1. **The chuck rests on the CMC's flexion stop at every variant tried.** The gathered posture is 57 mm from meeting, so the least change ends at the stop, as H2m found for the old pinches. Is a whole-hand chuck posture worth a library request (`arauz2017`, `lee2016jung`, both closed)? Or should the chuck be measured (new data)?
