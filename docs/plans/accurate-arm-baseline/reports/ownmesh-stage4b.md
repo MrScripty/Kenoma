@@ -254,3 +254,35 @@ Base (`0d56f2bf` model files) against this branch's, both on this branch's code,
    - APL's and ECU's wrist paths against the wrist's wraps.
 4. **R44a's unmeasured sites:** the supinator's, brachialis's and the triceps's humeral origins; separate FCR, PL, FCU and FDS centres; any female footprint. These are a MULTIS MRI segmentation lane (R44a section 4.6).
 5. **The owner:** whether the default keeps the measured sites while the quoted chapters and the weight-curl example are rewritten.
+
+## 9. Checks run
+
+**Workspace tests** (measure profile, 45 W, other lanes running; about 35 min per run):
+- before the last base merge: base model files 1,529 / 42 / 138; this branch 1,505 / 66 / 138; variant 1,457 / 114 / 138.
+- **After merging `feature/accurate-arm-baseline` at `d5024a5b`** (H2s, H2t, R48a, R48b): **1,513 passed, 65 failed, 139 ignored.**
+  - 24 failures are this lane's (section 5's 25, less `arm_catchup::grip_strength_as_the_grasp_chapter_quotes_it`, which passes after H2s's re-pin).
+  - 3 are H2t's new hand checks (`grasp.rs::the_flexor_tendons_pulled_on_a_jamar_handle…`, `hand_h2_grip.rs::the_grip_on_a_two_bar_dynamometer…`, `hand_h2_grip.rs::the_phalanx_loads…`), which its report lists.
+  - The remaining 38 are the base's: its 42, less 4 that H2s fixed.
+
+**Other checks:**
+- `cargo clippy --profile measure --workspace --all-targets`: clean (the probe needed the crate's indexing allowance, as its tests have).
+- `arm_builder --check`: passes after the merge.
+- The variant builds after the merge (`KENOMA_VARIANTS=mean-bones arm_builder --variants`).
+- `python3 tools/book/sources.py check`: 2,585 sources ok.
+- `./book/build.sh`: built.
+- `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
+- Proofs not touched.
+- The long tissue curl not run.
+
+## Sources
+
+**New in `reference/sources/ownmesh-stage4b.toml`:**
+
+| Id | Read | Used for |
+|---|---|---|
+| `vymazalova2015` | full (journal PDF; licence not stated) | pronator teres's septal origin (70.6 % of 68 limbs, 28.4 ± 11.4 mm), quoted since carpus round 3 without an entry |
+| `mistry2021` | abstract (DOAJ API; R13a read the full text); CC BY-NC-ND, facts only | brachialis's two heads, quoted by R13a without an entry |
+
+**Used:**
+- R44a's sources as its section 3 names them: `bernholt2020`, `frangiamore2018`, `hilgersom2021`, `forthman2008`, `hutchinson2008`, `weinberg2016`, `daneshvar2020`, `mazzocca2007`, `wegmann2022`, `keener2010`, `yamamoto2026`;
+- `murray2002` and `murray2000`, `holzbaur2007mom`, `wiegner1986`, `lieber1997acta`, `rolecki1978`, `gray1918`.
