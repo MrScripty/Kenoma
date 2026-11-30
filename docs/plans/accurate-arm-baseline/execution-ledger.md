@@ -3922,3 +3922,76 @@ Report: `reports/soft-tissue-st2-st3.md`. Branch from `feature/accurate-arm-base
 - **Results:** H1 interossei 96.9 → 38.7 N (27 → 13 %). Braced loss at 30° 19.4 → 23.2 % (46.3), held at 45° 22.9 → 28.9 % (43.6): fail. Grip 323 N self-selected (−0.60 SD), strongest 353 N: pass. Squeeze 3.62 → 4.24 N/N: fails (was a fault pass). Ulnar block: H1 13.6 % held, H2 0 %. H2 T-G1 337 N unchanged, provisional: the proximal pads lie on the palm's side; the grip is PIP-limited; 204 N without friction.
 - **Workspace:** 1,531 passed, 43 failed, 139 ignored (36 against measurement, 3 held-kilogram controller checks newly failing, 3 base tissue, desktop). Re-pinned model-own: `arm_catchup` ×2, `real_elbow` grasped energy, `atlas_shoulder` reckoning window.
 - **Records:** `reference/sources/hand-h2s.toml` (3 new); `lee2015-finger`, `an1983` updated; data requests 1.H2s (listed, not sent); roadmap; book-pass H2s; chapters grasp, fingers, retinacula, whole-arm-1d, disagreements.
+
+## 2026-11-30 — Research lane R47a: skin pre-tension, the two fat layers, the pads and a like-for-like probe model
+
+- **Report:** `reports/r47a-skin-tension-fat-layers.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed. One research helper surveyed the pads and the fossae.
+- **Scripts:** `tools/research/r47a/r47a_checks.py` (`python3 -I`, 36 checks, 0 mismatches; `out_r47a_checks.txt`) and `probe_forces.py` (the 752 MULTIS trial XMLs in `local/`; `out_probe_forces.txt`).
+- **Findings:**
+  - **Skin tension:**
+    - no arm tension in N/m can be read in full text;
+    - the leads span 5.6–130 N/m (one data set, two laws), so the model's 22 N/m is not shown to be too high;
+    - excision retraction (three specimen studies, abstracts) implies stretches of 1.05–1.22, which R39a's law turns into 35–103 N/m;
+    - retraction is larger along Langer's lines, so the model's split (1.05 along the fibres, 1.08 across) is reversed (judged).
+  - **Two fat layers:**
+    - no SAT/DAT thickness exists on the arm;
+    - from `yamada2024` the fat above the slip zone is 0.24–0.94 mm, about 0.13 of the forearm fat (derived);
+    - MULTIS's XMLs cannot separate the layers; its cine images might (pilot requested).
+  - **Pads:**
+    - the bony fossae hold 1.98 cm³ (`yang2024`, sexes equal), the built pads 1.99 cm³ and the donors' pads 3.24 cm³;
+    - the offset layers fill the fossae and miss the rest;
+    - no cubital fossa fat measure exists beyond R25b M3.
+  - **Probe model:**
+    - the solver's section is stiffer than R25b's mainly because R25b's 6.33 kPa is a linear modulus (finite-strain secant ×0.72–0.83) and because of the pre-stretch (×0.81–0.90); the skin's in-plane stiffness is the same in both (218 against 225 N/m);
+    - the MULTIS probe pushed sideways at 0.26–0.27 of its normal force on the forearm and 0.10–0.11 on the upper arm (measured), from a preload of about 1 N;
+    - the specification of a 3-D finite-strain probe model fitted to the trials is in section 4.4.
+- **Proposal:** ST4 in six steps (report section 5). Three questions for the lead: the pre-stretch split, the MULTIS cine pilot, T-F3's reference.
+- **Records:** `reference/sources/r47a.toml` (19 new sources); `data-requests.md` 1.R47a (listed, not sent) and the Alexander & Cook row corrected (upper back, not arm); roadmap step 4 bullet. No book-pass items: no chapter quote changed.
+- **Checks:** `sources.py check` passes.
+
+## 2026-11-30 — Data lane R48a: the MULTIS ultrasound cine pilot (the two fat layers)
+
+- **Report:** `reports/r48a-multis-fat-layers-pilot.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed.
+- **Data:** owner-approved pilot (about 200 MB). The first 15 MB of 12 MULTIS cines (8 subjects, 4 per sex; UA_AC, UA_PC, LA_AC, LA_PC indentation trials and the near-elbow UA_AD and LA_AP unloaded trials) and their XMLs, in git-ignored `local/research-data/r48a/cine/`. **Downloaded 180.64 MB** (`tools/research/r48a/manifest.tsv`); file types checked (12 DICOM, 30 text); no image committed.
+- **Scripts:** `tools/research/r48a/` (`fetch_pilot.py`, `dicom_lite.py`, `cine.py`, `layers.py`, `summary.py`; README). Derived tables: `out/r48a_layers.csv` (with sex, age, BMI), `out/r48a_auto.csv`, `out/r48a_reader_b.csv`, `out/r48a_summary.txt`.
+- **Findings:**
+  - an echogenic line inside the fat in 7 of 12 trials (upper arm 5 of 6, forearm 2 of 6); reader A (script) and reader B (visual, judged) agree on every trial's class;
+  - depths repeat: two frames 0.07 mm median (at most 0.13), readers 0.19 mm median (at most 0.47; 1.20 on one weak band);
+  - the layer's identity is ambiguous where there are two or three lines (UA_AC M; UA_PC both sexes, `pirri2022`'s doubled layer); no sheet in either posterior forearm;
+  - SAT shares (derived; one subject per sex): 0.57 (UA_AC F), 0.67 (UA_AD M), 0.61 (LA_AP F), 0.83 (LA_AC M, weak); UA_AC sexes equal 0.41 (shallowest) or 0.66 (brightest); UA_PC 0.33 or 0.57;
+  - `yamada2024`'s derived 0.13 is not seen away from veins: ST4's forearm share bracketed at 0.13–0.6 (judged);
+  - lead: on the upper arm the fat below the first sheet takes 0.80–1.09 of the fat's thinning under the probe (3 of 4 trials).
+- **Proposal for the owner:** do not fetch the full 9.5 GB. The cines' DICOM offset table lets single frames be fetched: the whole cohort's rest and peak frames about 0.12 GB, with the loading ramps 1.1–1.9 GB, the near-elbow unloaded sites 0.04–0.1 GB. Each needs approval (over the pilot's 200 MB).
+- **Records:** `data-requests.md` 1.R47a's MULTIS row (outcome and options); `multis-simtk`'s notes; roadmap step 4 bullet. No new sources. No book-pass items: no chapter quote changed.
+- **Checks:** `sources.py check` passes.
+
+## 2026-11-30 — Own-mesh stage 4a: the joint fits re-run on the mean bones; the variant's failures sorted
+
+Branch `worktree-agent-ac120e9d9bed1e41e` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `e54ce7e2` (stage 3); base merged again at `7b39dec5` before the final checks. Report: `reports/ownmesh-stage4a.md`. One read-only helper (fault-pass survey). 45 W, beside other lanes; costs indicative.
+
+- **Re-fitted on the mean bones by their own rules** (`tools/research/ownmesh4/`; committed in `models/imaging/multis-invitro/shape/stage3/fits/`, read only by the variant):
+  - the shoulder seat (R18c's patch at the measured glenohumeral space, 3.10 mm, derived; `atlas_map.rs`);
+  - the joint fit, the carpal seat, the pisiform and the thumb ray;
+  - the DRUJ contact and the forearm axis's distal point (0.15 mm dorsal, 0.0 radial);
+  - the olecranon stop (tip region narrowed to 3 mm, constructed);
+  - the membrane and restraints;
+  - joint round 8's flank (read);
+  - the radial play (0.60 mm, −45°).
+- **The joint fit:** AIC chose every correction (76.4), driven by Doornberg's relation, which the nine donors contradict (genuine disagreement). Without it AIC chooses the carpus alone (70.1), which is built: 15 of 17 spaces, DRUJ 0.38 mm.
+- **Stage 3's 22 measured failures:**
+  - fixed by a re-fit: 1 (the relaxed rest);
+  - a test fault: 1 (Bottlang);
+  - carried atlas geometry: 17 (R44a's lane, plus the shoulder and the nerve outside it);
+  - genuine: 3 (the MCL anterior bundle on the mean humerus).
+  - New genuine failures from the re-fits: T4k (21 %) and the olecranon stop (meets at straight).
+- **Fault pass corrected (committed test changed):** `real_elbow_seating::flexion_axis_against_the_humeral_shaft_bottlang` now reads the medial angle. The atlas reads 91.5° (fails; ignored with the reason), the mean bones 86.9° (pass). On the variant, `vanroy2005`'s carrying angle passes too (11.8°).
+- **Committed model unchanged:** `arm_builder --check` passes; `atlas_map --check` identical (build `bone_shape` alone: feature unification with `arm_builder` changes its last digits).
+- **Checks** (after the merge):
+  - workspace 1,515 passed, 38 failed (the base's: stage 3's 36 less H2q's two, plus S1's three tissue tests), 131 ignored after merging `7b39dec5`;
+  - variant 1,442 / 111 there, the same changed outcomes as before that merge;
+  - after merging `c894a67f` (H2r, ST2/ST3): committed 1,530 / 41 / 137, all the base's. **The variant no longer builds** ("a path point lies inside the wrapping obstacle"); the cause is not located, and H2r's operating poses are not it;
+  - clippy clean;
+  - sources 2,541 ok; book built; labcheck 113, 0 failed;
+  - proofs not touched;
+  - the long tissue curl not run.
+- **Records:** roadmap (stage 4a bullets), `book-pass-numbers.md` "Own-mesh stage 4a", the fitting-to-CT chapter.

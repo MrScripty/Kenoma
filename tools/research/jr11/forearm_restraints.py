@@ -29,6 +29,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "jr9"))
 import forearm_paths as jr9  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ownmesh4"))
+import variant_bones as VB  # noqa: E402
 
 NODA = {
     "oblique_cord": {"ulna": 0.80, "radius": 0.79},
@@ -39,7 +41,7 @@ NODA = {
 
 def main():
     root = Path(sys.argv[1])
-    seated = json.loads((root / "models/arm/elbow-seated.json").read_text())
+    seated = json.loads((Path(VB.arm_path("elbow-seated.json"))).read_text())
     seat = seated["seating"]
     rot, tr = np.array(seat["ulna"]["rotation"]), np.array(seat["ulna"]["translation"])
     slide = np.array(seat["radius_slide"])
@@ -68,7 +70,7 @@ def main():
               f"axial share of a rod's stiffness cos^2 = {np.cos(np.radians(angle)) ** 2:.2f}")
         rods.append({"name": part, "on_radius": list(pts["radius"]), "on_ulna": list(pts["ulna"])})
     if "--write" in sys.argv:
-        path = root / "models/arm/elbow-forearm-paths.json"
+        path = Path(VB.arm_path("elbow-forearm-paths.json"))
         out = json.loads(path.read_text())
         out["restraints"] = rods
         out["note"] = (out["note"].rstrip(".") + "; restraints (the distal restraints of the radius, noda2009's "

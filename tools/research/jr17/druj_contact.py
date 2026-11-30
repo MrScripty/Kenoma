@@ -49,7 +49,7 @@ HEAD_LAYER_MM = 0.64           # the ulnar head's seat: not found measured; take
 # The relaxed living joint's bone gap at the distal notch, 1.3 mm (li2026druj, abstract: 38 wrists, static 4-D CT,
 # coronal; 2.0 mm with a clenched fist): joint round 17's clearance rule, kept as `--relaxed-gap` (not like for like).
 RELAXED_GAP_MM = 1.3
-OUT = os.path.join(G.ROOT, "models", "arm", "elbow-druj.json")
+OUT = G.VB.arm_path("elbow-druj.json")
 
 
 def sweep(d):

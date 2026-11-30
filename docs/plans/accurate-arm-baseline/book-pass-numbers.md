@@ -3107,3 +3107,24 @@ Applied in this round: `arm/grasp.md` (the lever, the worked example, the lab st
 - `arm/grasp.md` "A curl held by friction": FDS + FDP and the interossei's range in the 2 kg curl and the wrist's and elbow's tendon totals are H2r's (24–110 N, 11–53 N, 156 and 474 N); the curl test prints the new ones (report section 6).
 - `arm/limits.md`: the grasp row, if it names the interossei's lever or the squeeze test.
 - Glossary candidates: **ulnar nerve block**; **split handle** (a dynamometer handle in two halves, read across the split).
+
+## Own-mesh stage 4a (the joint fits re-run on the mean bones; `reports/ownmesh-stage4a.md`)
+
+**Model values changed: none in the default.** The variant `mean-bones` reads its re-fits from `models/imaging/multis-invitro/shape/stage3/fits/`. One committed test changed: Bottlang's flexion-axis check now reads the medial angle and is an ignored failure (atlas 91.5°, seated 91.4°, against 81.1–91.1°).
+
+- **`joints/fitting-to-ct.md`** (**done**): new paragraph and table "The fit, run again on the mean bones":
+  - misfits 107.3 / 41.0 / 37.3 / 39.6 / 30.3 / 18.4;
+  - AIC 76.4 for every correction: the ulna −8.5 mm, the radius −5.6 mm and moved 3.1 mm;
+  - Doornberg −4.4 → −0.2 SD; the nine arms −2.27 ± 1.17 mm;
+  - without that relation the carpus alone, 70.1 against 70.4;
+  - 15 of 17 spaces; DRUJ 0.38 mm against 0.12–0.28 mm.
+  - The chapter's quote test (`joints_ct_fit`) checks the committed model's quotes only; nothing it reads changed.
+- **Still to do (book pass):**
+  - **`joints/real-elbow.md` or `joints/seating.md`** (wherever the flexion axis against the humerus is told): Bottlang's 86.1° is the medial angle. The atlas reads 91.5° there, an axis tilted 1.5° into varus. The committed elbow fails it; the mean bones read 86.9°.
+  - **`accuracy/disagreements.md`, `arm/limits.md`, `accuracy/evidence.md`:** add Bottlang to the elbow's honest failures, and to the evidence chapter's fault passes made honest (a test reading the wrong side of a lateral-positive axis).
+  - **`arm/bone-shapes.md`**, stage 3's section, one paragraph on stage 4a:
+    - the re-fits;
+    - the 22 sorted: 1 / 1 / 17 / 3;
+    - the carrying angle and Bottlang passing on the mean bones;
+    - the joint fit's Doornberg choice.
+  - **`joints/forearm-rotation.md`**, a sentence: on the mean bones the axis's distal point refits to 0.15 mm dorsal of the head (atlas 0.65), and Kahmann's T4k then fails (21 %).

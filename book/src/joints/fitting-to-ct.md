@@ -153,7 +153,24 @@ Every weighed relation but one lies within 1.5 SD. The ulna's head still sits 2.
 | Styloid beyond the dome, along the ulna | 2.55 (1.86) mm | −1.1 SD | −1.0 SD (0.64 mm) |
 | Coronoid's tip against the radial head | 0.57 (0.74) mm | −0.9 SD | −4.4 SD (−2.65 mm) |
 
-The mean bones need neither the shortening nor the olecranon's extension. The coronoid row is the relation on which the nine arms and the published references disagree: the mean bones read as the nine arms do, −2.27 ± 1.17 mm. The distal radio-ulnar joint and the wrist bones were not fitted again on the mean bones, so the fit's other relations are not yet read there.
+The mean bones need neither the shortening nor the olecranon's extension. The coronoid row is the relation on which the nine arms and the published references disagree: the mean bones read as the nine arms do, −2.27 ± 1.17 mm.
+
+**The fit, run again on the mean bones.** Own-mesh stage 4a ran this chapter's fit on the mean bones, by the same rule and against the same relations. The three living wrists' scans were carried onto the mean radius, as they had been onto the atlas's.
+
+| Candidate | Misfit | Unknowns | AIC |
+|---|---|---|---|
+| No correction | 107.3 | 0 | 107.3 |
+| Move the wrist bones | 41.0 | 24 | 89.0 |
+| Seat the ulna's head, move the wrist bones | 37.3 | 26 | 89.3 |
+| Shorten the ulna, move the wrist bones | 39.6 | 25 | 89.6 |
+| Move the radius along the forearm, move the wrist bones | 30.3 | 25 | 80.3 |
+| Every correction together | 18.4 | 29 | **76.4** |
+
+Akaike's criterion chose every correction: it shortened the ulna by 8.5 mm and the radius by 5.6 mm, and moved the radius 3.1 mm along the forearm. Nearly all of the gain comes from one relation, where the radial head sits against the coronoid. That relation reads −4.4 SD on the mean bones and −0.2 SD after the correction.
+
+The nine arms whose mean these bones are read −2.27 ± 1.17 mm there, as the mean bones do. The correction would therefore move measured bones away from their own measurement, to meet the two references the arms disagree with. The builder cannot move the radius in any case.
+
+With that one relation left out, the fit chooses to move the wrist bones only (AIC 70.1, against 70.4 for also seating the ulna's head). That is the seat the variant is built with: the ulna exactly as measured, the wrist bones moved, 15 of the 17 joint spaces between them inside the living wrists' range, and a distal radio-ulnar space of 0.38 mm against the wrists' 0.12 to 0.28 mm.
 
 ## What this model leaves out
 

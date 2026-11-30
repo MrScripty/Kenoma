@@ -1,0 +1,63 @@
+== A. Skin pre-tension (R39a constants: mu 40 kPa, k1 30 kPa, k2 7.4, kappa 0.14; built 1.41 mm)
+  ok  model at the judged 1.05 / 1.08: along the fibres (N/m): 22.2700 (printed 22.27)
+  ok  model at the judged 1.05 / 1.08: across the fibres (N/m): 22.2402 (printed 22.24)
+  ok  equibiaxial stretch the model needs for flynn2011 posterior upper arm 5.6 N/m: 1.0155 (printed 1.0155)
+  ok  equibiaxial stretch the model needs for flynn2011 mean 7.7 N/m: 1.0213 (printed 1.0213)
+  ok  equibiaxial stretch the model needs for flynn2011 anterior upper forearm 11.4 N/m: 1.0318 (printed 1.0318)
+  ok  equibiaxial stretch the model needs for diridollou2000 x MULTIS h, 18.3 N/m: 1.0515 (printed 1.0515)
+   excision retraction s -> in-body stretch 1/(1-s), and the model's tension there (N/m):
+  ok  ridge1966 (as quoted, R14h) along / across Langer's lines: stretch along: 1.0989 (printed 1.0989)
+  ok  ridge1966 (as quoted, R14h) along / across Langer's lines: stretch across: 1.0526 (printed 1.0526)
+      model tension there, fibres along the length: 35 / 21 N/m
+  ok  blascomorente2015 length / width, in vivo to 5 min (82-92 % of 17.0 / 9.5 %): stretch along: 1.1615 (printed 1.1616)
+  ok  blascomorente2015 length / width, in vivo to 5 min (82-92 % of 17.0 / 9.5 %): stretch across: 1.0961 (printed 1.096)
+      model tension there, fibres along the length: 66 / 35 N/m
+  ok  bagirov2024 length / width, immediately after excision (medians): stretch along: 1.2048 (printed 1.2048)
+  ok  bagirov2024 length / width, immediately after excision (medians): stretch across: 1.1628 (printed 1.1628)
+      model tension there, fibres along the length: 103 / 54 N/m
+  ok  dauendorffer2009 length / width, in vivo to fixed (mean): stretch along: 1.1905 (printed 1.1905)
+  ok  dauendorffer2009 length / width, in vivo to fixed (mean): stretch across: 1.2195 (printed 1.2195)
+      model tension there, fibres along the length: 99 / 64 N/m
+  ok  model at ridge1966's 1.099 / 1.053 (fibres along Langer's lines): along (N/m): 35.4137 (printed 35.4)
+  ok  model at ridge1966's 1.099 / 1.053: across (N/m): 20.9599 (printed 21.0)
+  ok  mid bracket 1.08 along / 1.05 across: along (N/m): 28.8180 (printed 28.8)
+  ok  mid bracket 1.08 along / 1.05 across: across (N/m): 18.7514 (printed 18.8)
+   flynn2011b 28-92 kPa x forearm 1.30 mm: 36.4-119.6 N/m
+   flynn2011b 28-92 kPa x upper arm 1.41 mm: 39.5-129.7 N/m
+  ok  flynn2011b low end x 1.30 mm (N/m): 36.4000 (printed 36.4)
+  ok  flynn2011b high end x 1.41 mm (N/m): 129.7200 (printed 129.7)
+  ok  model tension across the limb at the pre-stretch (N/m): 22.2522 (printed 22.25)
+  ok  model strip stiffness across the limb, dT/d(strain) (N/m): 217.8899 (printed 217.9)
+  ok  R25b's skin layer, plane-strain E h / (1 - nu^2) (N/m): 225.3333 (printed 225.3)
+   model tension across the limb after a further 2% strain: 27 N/m
+   model tension across the limb after a further 5% strain: 33 N/m
+   model tension across the limb after a further 10% strain: 43 N/m
+  ok  after a further 5 % (N/m): 32.7485 (printed 32.7)
+== B. The two fat layers over the volar forearm's cephalic vein (yamada2024 Table 2; 5 men, early 20s)
+  ok  superficial fat above the vein, four lean subjects, mean (mm): 0.6900 (printed 0.69)
+   superficial fat above the vein, lean: 0.24-0.94 mm; S4 (BMI 26): 2.34 mm
+   vein band (the slip zone where the top moves with the skin and the bottom does not): 2.6-3.4 mm
+  ok  superficial share of a 5.31 mm fat, lean mean: 0.1299 (printed 0.13)
+  ok  vein bottom below the skin, lean mean (mm): 5.0000 (printed 5.0)
+== C. The bony fossae (yang2024: 80 adults, 45 M / 35 F, 3-D CT) against the pads
+  ok  olecranon fossa, sexes equal (cm3): 1.5927 (printed 1.5927)
+  ok  coronoid fossa, sexes equal (cm3): 0.3826 (printed 0.3826)
+  ok  both fossae, sexes equal (cm3): 1.9753 (printed 1.9753)
+   ST2's built pads 1.99 cm3; R25b's donors 3.23 +/- 0.65 (anterior 1.28-2.72, posterior 0.82-1.84)
+  ok  built pads over the fossae' volume: 1.0074 (printed 1.007)
+  ok  donors' pads over the fossae' volume (sexes equal, 3.236): 1.6382 (printed 1.638)
+== D. R25b's indentation trials, like for like (in vivo, sexes weighted equally: the mean of the two sexes' medians)
+   UA_A: skin 1.08, fat 4.43, muscle 25.76, bulk 30.6 mm; half-width 4.0 mm; peak 5.50 N, 15.3 kPa; bulk thinning 8.50 mm (fat 0.59); ramp 1.02 s, 7.9 mm/s
+   UA_P: skin 1.48, fat 9.64, muscle 27.04, bulk 39.7 mm; half-width 7.5 mm; peak 6.72 N, 10.0 kPa; bulk thinning 8.00 mm (fat 1.66); ramp 1.11 s, 7.7 mm/s
+   LA_A: skin 1.21, fat 5.47, muscle 11.34, bulk 18.6 mm; half-width 4.0 mm; peak 5.35 N, 14.6 kPa; bulk thinning 4.40 mm (fat 1.01); ramp 1.04 s, 4.2 mm/s
+   LA_P: skin 1.20, fat 2.70, muscle 13.81, bulk 18.5 mm; half-width 4.0 mm; peak 6.50 N, 17.8 kPa; bulk thinning 4.14 mm (fat 0.43); ramp 1.04 s, 3.9 mm/s
+  ok  UA_A bulk thinning at peak (mm): 8.4998 (printed 8.5)
+  ok  LA_A bulk thinning at peak (mm): 4.3977 (printed 4.4)
+  ok  LA_P bulk thinning at peak (mm): 4.1443 (printed 4.14)
+   membrane share of the probe's load (order of magnitude, judged slope run = soft-tissue thickness):
+     UA_A: slope 16 deg; pre-tension alone 0.10; with the stretch spread over the held width 0.10, over the slope only 0.13 of the load
+     UA_P: slope 11 deg; pre-tension alone 0.06; with the stretch spread over the held width 0.06, over the slope only 0.07 of the load
+     LA_A: slope 13 deg; pre-tension alone 0.09; with the stretch spread over the held width 0.09, over the slope only 0.11 of the load
+     LA_P: slope 13 deg; pre-tension alone 0.07; with the stretch spread over the held width 0.07, over the slope only 0.08 of the load
+  ok  LA_P membrane share, pre-tension alone: 0.0681 (printed 0.068)
+0 mismatches

@@ -54,6 +54,11 @@ ATLAS = os.path.join(ROOT, "models", "atlas", "bodyparts3d")
 SEAT_IN = os.path.join(ATLAS, "carpus_seating_jr15.json")
 SEAT_OUT = os.path.join(ATLAS, "carpus_seating_cr7.json")
 OUT = os.path.join(HERE, "out_carpal_relations.json")
+# Own-mesh stage 4a: `--seat-in FILE --seat-out FILE --out FILE` run the same fit on another seat (the variant
+# mean-bones' carpus, tools/research/ownmesh4/README.md).
+for _flag, _name in (("--seat-in", "SEAT_IN"), ("--seat-out", "SEAT_OUT"), ("--out", "OUT")):
+    if _flag in sys.argv:
+        globals()[_name] = os.path.abspath(sys.argv[sys.argv.index(_flag) + 1])
 TASKS = ["Orthog_Tasks", "CombinedMotion_Tasks"]
 BONES = ["rad", "uln", "sca", "lun", "trq", "pis", "tpd", "tpm", "cap", "ham",
          "mc1", "mc2", "mc3", "mc4", "mc5"]
