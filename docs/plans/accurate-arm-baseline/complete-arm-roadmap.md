@@ -330,6 +330,23 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       - the mean humerus's olecranon fossa;
       - the owner on the Doornberg relation;
       - then the tissue and the long curl.
+  - **Stage 4b, measured attachments in the variant and the default, 2026-11-30** (`reports/ownmesh-stage4b.md`, `crates/arm_builder/src/sites.rs`).
+    - **The variant builds again.** A cam-carrying wrist cylinder is now sized on the radius that carries it; the wrap error names the muscle, the pose and the points.
+    - **R44a's pooled sites are placed by the bone's landmarks, on both sets of bones:**
+      - the extensors' and anconeus's origins on `bernholt2020`;
+      - pronator teres at `frangiamore2018`;
+      - triceps long and lateral 19.9 mm from the tip;
+      - the biceps 34 mm and −144° from the styloid.
+      - Bernholt's and Frangiamore's arms were men's only.
+    - **The biceps's late peak is not the wraps':** taking the surfaces off moves it by 3° at most. It comes from the line to an insertion that turns behind the radius in neutral, and it is a fault pass made honest on the default model (105°).
+    - On other bones the elbow surfaces are the bone plus the atlas's layer; the radius's shaft ends at the elbow cylinder.
+    - **Default:** 25 outcomes pass → fail. The measured ones are Murray's biceps peak and ECRL, Holzbaur's elbow and wrist extension, and the relaxed rest. The rest are quotes and windows, left for the book pass.
+    - **Next:**
+      - the biceps's shaft winding;
+      - ECRB against `lieber1997acta`'s sarcomere change with elbow flexion;
+      - the shoulder's insertions and the nerve's stations;
+      - the curl re-record after tissue round 22;
+      - the owner on keeping the sites in the default while the quoted chapters are rewritten.
   - **Stage 1b, the hand bones, done 2026-11-28** (`reports/ownmesh-stage2b.md`, `tools/research/ownmesh2b/`).
     - The 27 hand bones of the nine donors are segmented. Andreassen's CT hands are registered as the prior, and a watershed on the CT places each boundary. 223 of 243 bone-donor cases resolve (carpals 67 of 72, metacarpals 45 of 45).
     - ISB frames and landmarks are committed; the meshes are local only (no code reads them yet).

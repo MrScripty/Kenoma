@@ -50,6 +50,10 @@ pub struct Spec {
     /// Friction where tendons slide in sheaths (R18g), written on the
     /// surfaces that hold them; used only when asked for.
     pub sheath_friction: SheathFriction,
+    /// Own-mesh stage 4b: where the landmarks of the measured attachment
+    /// sites come from (`crate::sites`).
+    #[serde(default)]
+    pub sites: Option<SitesSpec>,
     /// Statements of the fibres' length in one posture, by name; each muscle
     /// names the one that applies to it.
     #[serde(default)]
@@ -64,6 +68,18 @@ pub struct Spec {
     /// of the `biomech_arm` crate, so that it cannot go stale unnoticed.
     #[serde(default)]
     pub findings: Vec<String>,
+}
+
+/// The landmarks measured attachment sites are placed by (own-mesh stage
+/// 4b): own-mesh stage 1's landmarks, measured by the same rules on the
+/// atlas bones as drawn and on the mean bones (`atlas_map.json`), so that
+/// the frames are R44a's on either.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SitesSpec {
+    /// From the repository root.
+    pub landmarks: String,
+    pub note: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -503,6 +519,64 @@ pub struct AttachSpec {
     /// place of the atlas surface's contact area.
     #[serde(default)]
     pub footprint: Option<FootprintSpec>,
+    /// Own-mesh stage 4b: the attachment placed where a measurement puts
+    /// it relative to the bone's landmarks (`crate::sites`), in place of
+    /// the centre of the atlas surface's contact area.
+    #[serde(default)]
+    pub site: Option<SiteSpec>,
+}
+
+/// The bone frame a measured site is given in (own-mesh stage 4b,
+/// R44a section 1).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum SiteFrame {
+    /// From an epicondyle (`from`: `EL` or `EM`): superior from the
+    /// epicondyles' midpoint to the head's centre, lateral from the medial
+    /// to the lateral epicondyle made square to it, anterior = superior ×
+    /// lateral; `proximal_mm`, `anterior_mm`, `lateral_mm`. The site is
+    /// the humerus's surface point nearest to that place.
+    Humerus,
+    /// Along the radius from the head's top centre to the distal centre,
+    /// `distal_mm`, and about that axis from the radial styloid's
+    /// direction, `angle_deg` (R44a's sign: anterior with the forearm
+    /// supinated is −90°, medial ±180°). The site is R44a's: the point of
+    /// the bone's surface within 6° of the bearing and 1 mm of the level
+    /// furthest from the slice's centroid.
+    Radius,
+    /// The ulna's surface point `distance_mm` from the olecranon's tip
+    /// nearest to the atlas's contact centre: the attachment slid over the
+    /// bone to the measured distance from the tip.
+    Olecranon,
+}
+
+/// A measured attachment site (own-mesh stage 4b).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SiteSpec {
+    pub frame: SiteFrame,
+    /// The landmark the offsets start from (humerus: `EL` or `EM`).
+    #[serde(default)]
+    pub from: Option<String>,
+    #[serde(default)]
+    pub proximal_mm: Option<f64>,
+    #[serde(default)]
+    pub anterior_mm: Option<f64>,
+    #[serde(default)]
+    pub lateral_mm: Option<f64>,
+    #[serde(default)]
+    pub distal_mm: Option<f64>,
+    #[serde(default)]
+    pub angle_deg: Option<f64>,
+    #[serde(default)]
+    pub distance_mm: Option<f64>,
+    /// `measured`, `derived` or `judged`.
+    pub kind: String,
+    /// Registry ids.
+    pub source: String,
+    /// The subjects: number, sex (always), age and method.
+    pub subjects: String,
+    pub note: String,
 }
 
 /// The part of an attachment's contact area furthest from a joint's axis
@@ -679,6 +753,14 @@ pub struct WrapSpec {
     /// atlas surface's own thickness.
     #[serde(default)]
     pub layer: Option<LayerSpec>,
+    /// Own-mesh stage 4b: for an elbow surface without a measured layer,
+    /// the atlas's own soft tissue between the humerus and the surface
+    /// where the muscle crosses the joint line, in mm (the atlas build
+    /// reports it). On other bones (the mean bones) the radius is the
+    /// bone's surface there plus this layer, in place of the atlas muscle
+    /// surface carried by the map; on the atlas it is not used.
+    #[serde(default)]
+    pub atlas_layer_mm: Option<f64>,
 }
 
 /// A tendon's mean wrist levers from 0 to 40° of flexion and from 0 to 40°

@@ -4017,3 +4017,46 @@ Branch `worktree-agent-ac120e9d9bed1e41e` from `main`, fast-forwarded to `featur
   - proofs not touched;
   - the long tissue curl not run.
 - **Records:** roadmap (stage 4a bullets), `book-pass-numbers.md` "Own-mesh stage 4a", the fitting-to-CT chapter.
+
+## 2026-11-30 — Own-mesh stage 4b: the variant builds again; R44a's measured attachments in the variant and the default
+
+Branch `worktree-agent-a07d27e4972e33205` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `0d56f2bf` (stage 4a merged); base merged again at `d5024a5b` before the final checks. Report: `reports/ownmesh-stage4b.md`. No helper.
+
+- **Step 0, the variant's stop since `c894a67f`:**
+  - A cam-carrying wrist cylinder (H2r) stays on the radius but was sized as the proximal row would carry it. On the mean bones FDS's tunnel point lay 0.14 mm inside at full ulnar deviation.
+  - It is now sized on its carrier, and the clearance error names the muscle, pose, points and surfaces.
+  - Default: FDS 11.2 → 11.6 mm, FDP 8.4 → 8.7 mm, the cams refitted to the same levers.
+- **Steps 1 and 3, measured sites by the bone's landmarks** (`arm_builder::sites`, `[sites]` = stage 3's `atlas_map.json`, the atlas column on the default and the mean column on the variant):
+  - ECRL, ECRB, ED, EDM, ECU and anconeus origins on `bernholt2020` (10 men);
+  - pronator teres at `frangiamore2018` (10 men);
+  - triceps long and lateral 19.9 mm from the tip (pooled, 20 M 21 F not split, plus sex not reported);
+  - the biceps 34 mm and −144° from the styloid (`hilgersom2021`; bearing from abstracts).
+  - Brachialis kept.
+  - `vymazalova2015` and `mistry2021` registered; a register entry for every site.
+- **Step 2:**
+  - The biceps's late peak is not the wraps': with no elbow or shaft surface it moves 3° at most. It comes from the line to an insertion that turns behind the radius in neutral; R44a read 92° palm up.
+  - Off the atlas, elbow surfaces are the bone plus the atlas's layer (constructed; variant triceps long 29.6 → 24.4 mm).
+  - The radius's shaft ends at the same path's elbow cylinder (constructed).
+  - The clearance report lists unlaid poses.
+- **Default model, measured checks now failing:**
+  - Murray biceps peak 105° (a fault pass made honest; the atlas tuberosity is turned 66° against 148.6°) and ECRL 25.6 mm;
+  - Holzbaur elbow extension 0.81 and wrist extension 0.43 (ECRB against `lieber1997acta` judged a former fault pass; the variant passes it);
+  - the relaxed rest 51.2° (73 ± 10).
+  - 24 outcomes in all; the rest are quotes and model-own windows, not re-pinned (book pass).
+  - Pronator teres now peaks inside Murray's range (18.8 mm at 101°).
+- **Variant:**
+  - 1,457 / 114 / 138 before the merge.
+  - Of stage 4a's 17: anconeus fixed; 1, 2, 3 and 7 are now disagreements with measured anatomy; 12–14 are model-own windows; 5 and 17 are slack lengths.
+  - Outside scope: the shoulder (8–11), the nerve (19, 20), and APL's and ECU's wrist paths (4, 21).
+  - The relaxed rest fails there too (52.5°).
+- **Tissue:** `tissue.json` and `tissue-forearm.json` rebuilt by the builder; the curl re-record is listed (report section 7) and noted in the queue for T22.
+- **Checks after the merge:**
+  - workspace 1,513 passed, 65 failed (24 this lane's, 3 H2t's, 38 the base's), 139 ignored;
+  - clippy clean; `arm_builder --check` passes; the variant builds;
+  - sources 2,585 ok; book built; labcheck 113, 0 failed;
+  - proofs not touched; the long curl not run.
+- **Records:**
+  - roadmap (stage 4b);
+  - `book-pass-numbers.md` "Own-mesh stage 4b";
+  - chapters `muscle/whole-arm-1d.md`, `joints/passive-elbow.md` and `joints/fitting-to-ct.md`;
+  - `tools/research/ownmesh4b/`.

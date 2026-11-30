@@ -429,7 +429,7 @@
       "name": "biceps_long",
       "peak_force": 358.706927768,
       "optimal_fibre_length": 0.116,
-      "tendon_slack_length": 0.2038549878,
+      "tendon_slack_length": 0.207740805,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.11,
       "points": [
@@ -452,9 +452,9 @@
         {
           "body": "radius",
           "at": [
-            0.0866141188,
-            1.0017010531,
-            0.2291513877
+            0.0803078333,
+            0.9987233333,
+            0.2276573333
           ]
         }
       ],
@@ -490,7 +490,7 @@
               ],
               "radius": 0.0155170404,
               "sense": "negative",
-              "least_turn": -1.504429693
+              "least_turn": -1.3600821739
             }
           }
         },
@@ -500,21 +500,21 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.0800745953,
-                1.000569321,
-                0.2339551474
+                0.0804576682,
+                0.9990923258,
+                0.2340982091
               ],
               "axis": [
                 -0.2066783859,
                 0.9770700726,
                 -0.0511675484
               ],
-              "radius": 0.0080289632,
+              "radius": 0.0063241129,
               "sense": "positive",
-              "least_turn": -1.7190213356,
+              "least_turn": -0.7411506055,
               "ends": [
-                -0.200341268,
-                0.0344658206
+                -0.1988116472,
+                0.0284954415
               ]
             }
           }
@@ -563,7 +563,7 @@
       "name": "biceps_short",
       "peak_force": 244.3902088169,
       "optimal_fibre_length": 0.132,
-      "tendon_slack_length": 0.1721721775,
+      "tendon_slack_length": 0.1761575119,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.11,
       "points": [
@@ -578,9 +578,9 @@
         {
           "body": "radius",
           "at": [
-            0.0866141188,
-            1.0017010531,
-            0.2291513877
+            0.0803078333,
+            0.9987233333,
+            0.2276573333
           ]
         }
       ],
@@ -616,7 +616,7 @@
               ],
               "radius": 0.0155170404,
               "sense": "negative",
-              "least_turn": -1.5146901706
+              "least_turn": -1.3703426515
             }
           }
         },
@@ -626,21 +626,21 @@
           "surface": {
             "cylinder": {
               "point": [
-                0.0800745953,
-                1.000569321,
-                0.2339551474
+                0.0804576682,
+                0.9990923258,
+                0.2340982091
               ],
               "axis": [
                 -0.2066783859,
                 0.9770700726,
                 -0.0511675484
               ],
-              "radius": 0.0080289632,
+              "radius": 0.0063241129,
               "sense": "positive",
-              "least_turn": -1.9363482043,
+              "least_turn": -0.9584930724,
               "ends": [
-                -0.200341268,
-                0.0344658206
+                -0.1988116472,
+                0.0284954415
               ]
             }
           }
@@ -863,16 +863,16 @@
       "name": "pronator_teres",
       "peak_force": 234.4496512026,
       "optimal_fibre_length": 0.06,
-      "tendon_slack_length": 0.0661440147,
+      "tendon_slack_length": 0.0770032169,
       "pennation": 0.1745329252,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
         {
           "body": "humerus",
           "at": [
-            0.0776432032,
-            1.0556599976,
-            0.1945782679
+            0.0697496488,
+            1.0575192799,
+            0.1839201505
           ]
         },
         {
@@ -902,7 +902,7 @@
               ],
               "radius": 0.0136353251,
               "sense": "negative",
-              "least_turn": -1.5542764824
+              "least_turn": -1.0149120136
             }
           }
         },
@@ -923,10 +923,10 @@
               ],
               "radius": 0.0076732927,
               "sense": "negative",
-              "least_turn": -1.3581873522,
+              "least_turn": -1.1593445313,
               "ends": [
                 -0.1267434136,
-                0.108063675
+                0.103563675
               ]
             }
           }
@@ -1248,16 +1248,16 @@
       "name": "anconeus",
       "peak_force": 126.4488501084,
       "optimal_fibre_length": 0.044,
-      "tendon_slack_length": 0.0305260956,
+      "tendon_slack_length": 0.0177620034,
       "pennation": 0.2268928028,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
         {
           "body": "humerus",
           "at": [
-            0.0510873087,
-            1.0554001428,
-            0.2241215324
+            0.0558577741,
+            1.0430778642,
+            0.2231459154
           ]
         },
         {
@@ -1287,7 +1287,7 @@
               ],
               "radius": 0.0108049493,
               "sense": "positive",
-              "least_turn": -0.4004210834
+              "least_turn": -1.1217004891
             }
           }
         }
@@ -1335,16 +1335,16 @@
       "name": "extensor_carpi_radialis_longus",
       "peak_force": 216.3366185154,
       "optimal_fibre_length": 0.0893,
-      "tendon_slack_length": 0.1971712144,
+      "tendon_slack_length": 0.1902851982,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
         {
           "body": "humerus",
           "at": [
-            0.0567100244,
-            1.0784449631,
-            0.2305648124
+            0.0615602116,
+            1.0723686675,
+            0.2246338569
           ]
         },
         {
@@ -1382,7 +1382,7 @@
               ],
               "radius": 0.0040115827,
               "sense": "negative",
-              "least_turn": -0.896273367
+              "least_turn": -0.9824789976
             }
           }
         },
@@ -1453,16 +1453,16 @@
       "name": "extensor_carpi_radialis_brevis",
       "peak_force": 183.9241975204,
       "optimal_fibre_length": 0.0605,
-      "tendon_slack_length": 0.2170698716,
+      "tendon_slack_length": 0.1950827101,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
         {
           "body": "humerus",
           "at": [
-            0.0551366774,
-            1.064618479,
-            0.2336429059
+            0.0718755972,
+            1.0449207256,
+            0.2393055875
           ]
         },
         {
@@ -1550,16 +1550,16 @@
       "name": "extensor_carpi_ulnaris",
       "peak_force": 118.6146667824,
       "optimal_fibre_length": 0.0457,
-      "tendon_slack_length": 0.2428272498,
+      "tendon_slack_length": 0.2346177191,
       "pennation": 0.0698131701,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
         {
           "body": "humerus",
           "at": [
-            0.0525604087,
-            1.0524621758,
-            0.2260781045
+            0.0634023,
+            1.04487,
+            0.238646
           ]
         },
         {
@@ -1633,7 +1633,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 265.5 to 311.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 257.8 to 302.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2126,7 +2126,7 @@
       "name": "flexor_digitorum_superficialis",
       "peak_force": 334.6705611857,
       "optimal_fibre_length": 0.0845,
-      "tendon_slack_length": 0.2947454968,
+      "tendon_slack_length": 0.2947831538,
       "pennation": 0.1012290966,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2179,22 +2179,22 @@
                 0.1480586905,
                 0.9843252757
               ],
-              "radius": 0.0112322576,
+              "radius": 0.011572362,
               "sense": "negative",
-              "least_turn": -1.2736747288,
+              "least_turn": -1.2616387713,
               "held": true,
               "friction": 0.03,
               "cam": {
                 "moment_arm": [
                   0.0,
-                  0.0188824703,
-                  0.0124760331
+                  0.0182218908,
+                  0.0124680718
                 ],
                 "range": [
-                  -0.1569502538,
-                  0.1569502538
+                  -0.1627235886,
+                  0.1627235886
                 ],
-                "pulley": 0.0112322576,
+                "pulley": 0.011572362,
                 "zero": [
                   0.9236738952,
                   -0.3817994861,
@@ -2247,7 +2247,7 @@
           "of": "wrist levers",
           "kind": "measured",
           "source": "rolecki1978",
-          "note": "Held on the wrist cylinder (radius 11.2 mm) with a cam: mean levers by excursion 14.9 mm from 0 to 40° of flexion and 10.3 mm from 0 to 40° of extension (before the cam 11.7 and 11.3), the measured 14.9 and 10.3; the lever changes linearly within 10° of neutral (judged). FDS: flexion 12.9, 17.4, 19.4, 10.0 mm; extension 10.2, 10.4, 11.0, 9.5 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
+          "note": "Held on the wrist cylinder (radius 11.6 mm) with a cam: mean levers by excursion 14.9 mm from 0 to 40° of flexion and 10.3 mm from 0 to 40° of extension (before the cam 12.0 and 11.7), the measured 14.9 and 10.3; the lever changes linearly within 10° of neutral (judged). FDS: flexion 12.9, 17.4, 19.4, 10.0 mm; extension 10.2, 10.4, 11.0, 9.5 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
         }
       ]
     },
@@ -2255,7 +2255,7 @@
       "name": "flexor_digitorum_superficialis_radial",
       "peak_force": 117.7154399313,
       "optimal_fibre_length": 0.0845,
-      "tendon_slack_length": 0.2161951599,
+      "tendon_slack_length": 0.2162328169,
       "pennation": 0.1012290966,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2308,22 +2308,22 @@
                 0.1480586905,
                 0.9843252757
               ],
-              "radius": 0.0112322576,
+              "radius": 0.011572362,
               "sense": "negative",
-              "least_turn": -1.2736747288,
+              "least_turn": -1.2616387713,
               "held": true,
               "friction": 0.03,
               "cam": {
                 "moment_arm": [
                   0.0,
-                  0.0188824703,
-                  0.0124760331
+                  0.0182218908,
+                  0.0124680718
                 ],
                 "range": [
-                  -0.1569502538,
-                  0.1569502538
+                  -0.1627235886,
+                  0.1627235886
                 ],
-                "pulley": 0.0112322576,
+                "pulley": 0.011572362,
                 "zero": [
                   0.9236738952,
                   -0.3817994861,
@@ -2376,7 +2376,7 @@
           "of": "wrist levers",
           "kind": "measured",
           "source": "rolecki1978",
-          "note": "Held on the wrist cylinder (radius 11.2 mm) with a cam: mean levers by excursion 14.9 mm from 0 to 40° of flexion and 10.3 mm from 0 to 40° of extension (before the cam 11.7 and 11.3), the measured 14.9 and 10.3; the lever changes linearly within 10° of neutral (judged). FDS: flexion 12.9, 17.4, 19.4, 10.0 mm; extension 10.2, 10.4, 11.0, 9.5 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
+          "note": "Held on the wrist cylinder (radius 11.6 mm) with a cam: mean levers by excursion 14.9 mm from 0 to 40° of flexion and 10.3 mm from 0 to 40° of extension (before the cam 12.0 and 11.7), the measured 14.9 and 10.3; the lever changes linearly within 10° of neutral (judged). FDS: flexion 12.9, 17.4, 19.4, 10.0 mm; extension 10.2, 10.4, 11.0, 9.5 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
         }
       ]
     },
@@ -2384,7 +2384,7 @@
       "name": "flexor_digitorum_profundus",
       "peak_force": 559.1245727378,
       "optimal_fibre_length": 0.0844,
-      "tendon_slack_length": 0.2094292861,
+      "tendon_slack_length": 0.2094799707,
       "pennation": 0.1221730476,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2437,22 +2437,22 @@
                 0.1480586905,
                 0.9843252757
               ],
-              "radius": 0.0084448246,
+              "radius": 0.0086736781,
               "sense": "negative",
-              "least_turn": -1.0021695331,
+              "least_turn": -1.0151077887,
               "held": true,
               "friction": 0.03,
               "cam": {
                 "moment_arm": [
                   0.0,
-                  0.0194164342,
-                  0.0116270188
+                  0.0189837928,
+                  0.01162233
                 ],
                 "range": [
-                  -0.1776983979,
-                  0.1776983979
+                  -0.181840263,
+                  0.181840263
                 ],
-                "pulley": 0.0084448246,
+                "pulley": 0.0086736781,
                 "zero": [
                   0.8514585698,
                   -0.524406539,
@@ -2487,7 +2487,7 @@
           "of": "tendon_slack_length",
           "kind": "judged",
           "source": "hauraix2018",
-          "note": "The path in the stated posture with the digits straight (the hand with its digits at zero; its slips' changes from the atlas posture 4.2 to 7.1 mm, weighted by their shares) is 299.3 mm; the fibres at 1 of optimal length there at activation 0.96, the tendon stretched in balance with them. Judged (R45a section 5 step 4). FDP and FPL take FDS's rule ([operating.flexor_digitorum_superficialis_mvc]): optimal length at the voluntary ceiling with the wrist at 0, the digits straight and the elbow at 60 deg. No FDP or FPL sarcomere, fascicle or belly length has been measured against posture in vivo or intraoperatively (R45a section 1.1; data request 1.R45a); FPL's ultrasound fascicle lengths at rest (benoit2025, rakauskas2023) are not normalised to sarcomere length. The thumb straight is the hand's CMC, MCP and IP at zero (judged). Before: the chosen middle-of-range rule, which put the fibres at 1.03 (FDP) and 1.07 (FPL) of optimal length in this posture."
+          "note": "The path in the stated posture with the digits straight (the hand with its digits at zero; its slips' changes from the atlas posture 4.2 to 7.1 mm, weighted by their shares) is 299.4 mm; the fibres at 1 of optimal length there at activation 0.96, the tendon stretched in balance with them. Judged (R45a section 5 step 4). FDP and FPL take FDS's rule ([operating.flexor_digitorum_superficialis_mvc]): optimal length at the voluntary ceiling with the wrist at 0, the digits straight and the elbow at 60 deg. No FDP or FPL sarcomere, fascicle or belly length has been measured against posture in vivo or intraoperatively (R45a section 1.1; data request 1.R45a); FPL's ultrasound fascicle lengths at rest (benoit2025, rakauskas2023) are not normalised to sarcomere length. The thumb straight is the hand's CMC, MCP and IP at zero (judged). Before: the chosen middle-of-range rule, which put the fibres at 1.03 (FDP) and 1.07 (FPL) of optimal length in this posture."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2505,7 +2505,7 @@
           "of": "wrist levers",
           "kind": "measured",
           "source": "rolecki1978",
-          "note": "Held on the wrist cylinder (radius 8.4 mm) with a cam: mean levers by excursion 14.8 mm from 0 to 40° of flexion and 9.3 mm from 0 to 40° of extension (before the cam 8.9 and 8.6), the measured 14.8 and 9.3; the lever changes linearly within 10° of neutral (judged). FDP: flexion 14.1, 15.9, 19.5, 9.8 mm; extension 9.0, 8.8, 9.9, 9.6 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
+          "note": "Held on the wrist cylinder (radius 8.7 mm) with a cam: mean levers by excursion 14.8 mm from 0 to 40° of flexion and 9.3 mm from 0 to 40° of extension (before the cam 9.2 and 8.8), the measured 14.8 and 9.3; the lever changes linearly within 10° of neutral (judged). FDP: flexion 14.1, 15.9, 19.5, 9.8 mm; extension 9.0, 8.8, 9.9, 9.6 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
         }
       ]
     },
@@ -2618,16 +2618,16 @@
       "name": "extensor_digitorum",
       "peak_force": 217.6253549037,
       "optimal_fibre_length": 0.0677,
-      "tendon_slack_length": 0.3260743842,
+      "tendon_slack_length": 0.3194933402,
       "pennation": 0.0506145483,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
         {
           "body": "humerus",
           "at": [
-            0.0535995674,
-            1.0550044174,
-            0.2307494528
+            0.0636520307,
+            1.0487996702,
+            0.2394975388
           ]
         },
         {
@@ -2703,7 +2703,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 368.3 to 419.0 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 365.8 to 408.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2723,16 +2723,16 @@
       "name": "extensor_digiti_minimi",
       "peak_force": 53.0293113404,
       "optimal_fibre_length": 0.068,
-      "tendon_slack_length": 0.2678519225,
+      "tendon_slack_length": 0.2654728623,
       "pennation": 0.0523598776,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
         {
           "body": "humerus",
           "at": [
-            0.056035271,
-            1.0466476728,
-            0.2295126366
+            0.0636520307,
+            1.0487996702,
+            0.2394975388
           ]
         },
         {
@@ -2800,7 +2800,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 310.1 to 361.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 312.1 to 354.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4904,7 +4904,7 @@
       "name": "triceps_long",
       "peak_force": 583.6941074269,
       "optimal_fibre_length": 0.134,
-      "tendon_slack_length": 0.1483908212,
+      "tendon_slack_length": 0.1502737093,
       "pennation": 0.2094395102,
       "tendon_strain_at_peak_force": 0.082,
       "points": [
@@ -4919,9 +4919,9 @@
         {
           "body": "ulna",
           "at": [
-            0.0481874344,
-            1.0419045794,
-            0.2077960155
+            0.0452434503,
+            1.039718771,
+            0.2066949939
           ]
         }
       ],
@@ -4955,9 +4955,9 @@
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0217747521,
+              "radius": 0.0245487236,
               "sense": "positive",
-              "least_turn": -0.5360726633
+              "least_turn": -0.467701811
             }
           }
         }
@@ -4999,7 +4999,7 @@
       "name": "triceps_lateral",
       "peak_force": 847.1880736983,
       "optimal_fibre_length": 0.09,
-      "tendon_slack_length": 0.0917796985,
+      "tendon_slack_length": 0.0934607154,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.082,
       "points": [
@@ -5014,9 +5014,9 @@
         {
           "body": "ulna",
           "at": [
-            0.0481214531,
-            1.0416910949,
-            0.213269051
+            0.0467326188,
+            1.0400809506,
+            0.2133250077
           ]
         }
       ],
@@ -5036,9 +5036,9 @@
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0212889075,
+              "radius": 0.0228413333,
               "sense": "positive",
-              "least_turn": -0.4483089808
+              "least_turn": -0.3878224117
             }
           }
         }
@@ -14563,13 +14563,13 @@
     "tendon_slack_lengths": [
       {
         "muscle": "biceps_long",
-        "tendon_slack_length": 0.213384212,
-        "note": "The fixed-girdle value 203.9 mm changed by the change the moving girdle makes to its length in the calibration pose (+9.5 mm), so that the fibres keep the operating length of the calibration (`biceps`)."
+        "tendon_slack_length": 0.2172700292,
+        "note": "The fixed-girdle value 207.7 mm changed by the change the moving girdle makes to its length in the calibration pose (+9.5 mm), so that the fibres keep the operating length of the calibration (`biceps`)."
       },
       {
         "muscle": "biceps_short",
-        "tendon_slack_length": 0.1801928947,
-        "note": "The fixed-girdle value 172.2 mm changed by the change the moving girdle makes to its length in the calibration pose (+8.0 mm), so that the fibres keep the operating length of the calibration (`biceps`)."
+        "tendon_slack_length": 0.184130714,
+        "note": "The fixed-girdle value 176.2 mm changed by the change the moving girdle makes to its length in the calibration pose (+8.0 mm), so that the fibres keep the operating length of the calibration (`biceps`)."
       },
       {
         "muscle": "deltoid_clavicular",
@@ -14663,8 +14663,8 @@
       },
       {
         "muscle": "triceps_long",
-        "tendon_slack_length": 0.152335488,
-        "note": "The fixed-girdle value 148.4 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.9 mm), so that the fibres keep the operating length of the calibration (`triceps`)."
+        "tendon_slack_length": 0.1541671761,
+        "note": "The fixed-girdle value 150.3 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.9 mm), so that the fibres keep the operating length of the calibration (`triceps`)."
       }
     ],
     "wraps": [
