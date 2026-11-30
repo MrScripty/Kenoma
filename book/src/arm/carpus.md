@@ -25,7 +25,7 @@ For the scaphoid and lunate of two of the wrists, this project's fit gave:
 
 The scaphoid follows the hand more closely than the lunate does. Both bend back (the minus sign) when the hand tilts toward the little finger: the row rolls as well as tilts.
 
-**The row in the model.** The model's proximal row is one body carrying the atlas surfaces of the scaphoid, lunate and triquetrum. The **pisiform** is its own body: it is a **sesamoid**, a bone that lies inside a tendon, here the tendon of flexor carpi ulnaris. It turns by its own two driven turns, with its own measured coupling (below, [The pisiform's own motion](#the-pisiforms-own-motion-and-its-seat)). The row's angles are the pooled coupling of the two bones, written with $\theta_f$ for the hand's bend toward the palm and $\theta_d$ for its tilt toward the little finger (in degrees):
+**The row in the model.** The model's proximal row is one body carrying the atlas surfaces of the scaphoid, lunate and triquetrum. The **pisiform** is its own body: it is a **sesamoid**, a bone that lies inside a tendon, here the tendon of flexor carpi ulnaris. Since carpus round 7 it turns by its own two driven turns with the coupling measured in living wrists, and sits on the triquetrum where they put it ("The pisiform's own motion", below); until then it rode on the triquetrum with the row. The row's angles are the pooled coupling of the scaphoid and lunate, written with $\theta_f$ for the hand's bend toward the palm and $\theta_d$ for its tilt toward the little finger (in degrees):
 
 $$\text{row bend} = 0.61\,\theta_f - 0.70\,\theta_d, \qquad \text{row tilt} = 0.32\,\theta_d.$$
 
@@ -34,7 +34,7 @@ In words: the row bends six tenths as far as the hand, rolls back seven tenths o
 **What the row changes and what it does not.** The row has no coordinate of its own: its angles are fixed by the hand's, as a **driven joint**, whose position is a set function of other coordinates ([Joints and degrees of freedom](../skeleton/joints.md)). It is given no mass of its own, because its bones' few cubic centimetres are under 2 % of the hand. What it changes:
 
 - **The hand hangs from the row.** The wrist is two joints one after the other: the row turns on the radius, and the hand on the row. The tendons that cross the wrist bend round cylinders carried by the row, each as large as clears every point of its path in every pose of both joints, and no path passes inside one.
-- **Flexor carpi ulnaris runs through the pisiform.** It ends on the pisiform, and its path goes on from the pisiform's far end along the **pisohamate and pisometacarpal ligaments**, which continue its tendon to the hook of the hamate and to the base of the fifth metacarpal, to the hand. Its leverage about the tilt toward the little finger is 16.1 mm, where ten wrists measured by tendon travel had 11.7 mm (SD 4.2 mm) ([Garland et al. 2018](../appendix/sources.md#garland2018)): 1.1 SD above, inside the comparison's two. It was about 13.4 mm while the pisiform rode on the row (+0.4 SD, carpus round 6), and 15.2 mm with the measured pisiform on the atlas's seat (carpus round 7).
+- **Flexor carpi ulnaris runs through the pisiform.** It ends on the pisiform, and its path goes on from the pisiform's far end along the **pisohamate and pisometacarpal ligaments**, which continue its tendon to the hand: to the **hook of the hamate**, a hooked ridge that the hamate raises towards the palm, and to the base of the fifth metacarpal. When the row was first built, its leverage about the tilt toward the little finger fell to 11.0 mm, where the same arm with the wrist as one rigid joint gave 17.3 mm. With the pisiform as measured it is 16.1 mm, 1.1 SD above the 11.7 mm (SD 4.2 mm) that ten wrists measured by tendon travel had ([Garland et al. 2018](../appendix/sources.md#garland2018); carpus round 7); with the pisiform on the row it was 0.4 SD above.
 - **Where the bones are**, which is the first thing a model of their contacts and ligaments needs.
 
 ## A worked example
@@ -86,7 +86,7 @@ When measurements of the same anatomy disagree with each other through the atlas
 
 ## The little-finger side of the wrist
 
-Two muscles tilt the hand towards the little finger, the movement called **ulnar deviation**. **Extensor carpi ulnaris** (ECU) crosses the back of the wrist, and **flexor carpi ulnaris** (FCU) its front, both on the side of the ulna. This side of the wrist is where the model disagrees most with measurement. This section sets out what is measured there, what the model gives, and what is planned. The numbers come from carpus round 4, joint round 19 and the research round R30a. R30a made no model run of its own; it quotes the model from earlier reports.
+Two muscles tilt the hand towards the little finger, the movement called **ulnar deviation**. **Extensor carpi ulnaris** (ECU) crosses the back of the wrist, and **flexor carpi ulnaris** (FCU) its front, both on the side of the ulna. This side of the wrist is where the model disagrees most with measurement. This section sets out what is measured there, what the model gives, and what is planned. The numbers come from carpus rounds 4, 5 and 6, joint rounds 19 and 20, and the research round R30a. R30a made no model run of its own; it quotes the model from earlier reports.
 
 ### Extensor carpi ulnaris in its groove
 
@@ -124,7 +124,7 @@ Against Garland's series the model is 1.1 SD short. Against Nichols's it lies in
 
 From pronation to supination the tendon moves 2.65 mm out of its groove (**derived**). It moves towards the palm and the little finger as the forearm supinates, the opposite way to the change in leverage. R30a therefore **judges** this slide a test that a sliding hold in the model should pass, not the cause of the trend.
 
-**What could hold the tendon in place, and what is planned.** R30a proposes two changes for carpus round 5. Each rests on a measurement, though the rule that combines them was chosen by R30a, and neither has been built or run. Both are **planned**.
+**What could hold the tendon in place, and what is planned.** R30a proposed two changes. Each rests on a measurement, though the rule that combines them was chosen by R30a. Carpus rounds 5 and 6 worked on the strength tests and on flexor carpi ulnaris instead, so neither change has been built or run. Both are **planned**.
 
 - **The ulna's head glides in the radius's notch** by 2.2 to 4.4 mm as the forearm turns, lying towards the back of the hand in pronation ([Li et al. 2026](../appendix/sources.md#li2026druj); [Matsuki et al. 2010](../appendix/sources.md#matsuki2010), abstract; [Wijffels et al. 2016](../appendix/sources.md#wijffels2016), whose 0.25 of the notch's width R30a converts to about 4.4 mm). The muscle-line model turns the radius about an axis through the head's centre, with no glide. R30a **judges** that the glide, which runs mostly from palm to back, cannot close a 10 mm gap on its own, but a like-for-like model needs it.
 - **A hold on the wrist's cartilage disc.** The lower part of the subsheath runs from the styloid to the ligament on the back of the radio-ulnar joint, which is part of the TFCC, the disc that turns with the radius ([Omokawa et al. 2021](../appendix/sources.md#omokawa2021), abstract). Cutting it lets the tendon slip out of its groove in pronation ([Inoue et al. 2025](../appendix/sources.md#inoue2025ecu), 8 cadaver arms, abstract). A hold there would follow the radius, not the ulna. Its place in millimetres is not published in any text read so far, so the hold's position would be a judgement.
@@ -133,83 +133,159 @@ The plan is then to re-run the rotation test, Garland's twelve levers and Lee's 
 
 ### Flexor carpi ulnaris through the pisiform
 
-**Its levers pooled.** R30a pooled the series measured by tendon excursion with the forearm neutral, each weighted by its number of specimens (**derived**):
+**Its levers pooled.** R30a pooled the series measured by tendon excursion with the forearm neutral, each weighted by its number of specimens (**derived**). The model's values are carpus round 7's, with the pisiform as measured (carpus rounds 5 and 6, on the row, in brackets):
 
 | Lever | Series pooled | Pooled | Model | Model, in SDs |
 |---|---|---|---|---|
-| Tilt, mean over the test's sweep (15° towards the thumb to 25° towards the little finger) | Garland 11.7 mm (10 arms); Loren 16.0 mm (5) | 13.15 mm (total SD 4.70) | 16.1 mm | +0.63 |
-| Tilt, at the neutral wrist | Loren 23.0 mm (5); [Brand 1993](../appendix/sources.md#brand1993), read from a figure in [Gonzalez et al. 1997](../appendix/sources.md#gonzalez1997), 16.5 mm (11) | 18.5 mm | 16.7 mm | — |
-| Bend towards the palm, mean over the range | Garland 11.3 mm (10); [Fridén et al. 2004](../appendix/sources.md#friden2004) 10.6 mm (10); Loren 14.0 mm (5) | 11.56 mm (total SD 2.51) | 12.5 mm (over 60° either way) | +0.37 |
+| Tilt, mean over the test's sweep (15° towards the thumb to 25° towards the little finger) | Garland 11.7 mm (10 arms); Loren 16.0 mm (5) | 13.15 mm (total SD 4.70) | 16.1 mm (13.3) | +0.63 (+0.03) |
+| Tilt, at the neutral wrist | Loren 23.0 mm (5); [Brand 1993](../appendix/sources.md#brand1993), read from a figure in [Gonzalez et al. 1997](../appendix/sources.md#gonzalez1997), 16.5 mm (11) | 18.5 mm | 16.7 mm (13.9) | −1.33 against Loren alone (SD 4.7 mm, judged; −1.94) |
+| Bend towards the palm, mean over 60° either way | Garland 11.3 mm (10); [Fridén et al. 2004](../appendix/sources.md#friden2004) 10.6 mm (10); Loren 14.0 mm (5) | 11.56 mm (total SD 2.51) | 12.5 mm (12.8, **derived** from the SD score) | +0.37 (+0.50) |
 
-The **total SD** counts both the spread within each series and the spread between the series' means. Averaged over the sweep, the model's FCU is within one SD of the pooled mean, and so is its lever for bending the wrist (carpus round 7; the model's values before it were 11.0, 13.9 and 14.1 mm, with the pisiform on the row).
+The **total SD** counts both the spread within each series and the spread between the series' means. Averaged over the sweep, the model's FCU lies within one SD of the pooled mean, and it bends the wrist with a lever 0.37 SD longer than pooled. FCU's bending lever also follows Loren's curve angle by angle: within 0.3 SD of it at the neutral wrist and at 20° of flexion (`fcu_flexion_lever_compared_with_loren_1996_and_the_pooled_measurements`, carpus round 6; passes).
 
-**The shape of the curve.** An average can hide a curve of the wrong shape. Loren's series is the only one read so far that gives FCU's tilting lever at each wrist angle. In it the lever is largest with the hand tilted towards the thumb: its peak is 27.5 mm at 9° that way. It then falls through zero at 21.4° towards the little finger (**derived** from Loren's fitted curve, in which a term in the fifth power of the angle does the falling). No other series read shows the fall: [Horii et al. 1993](../appendix/sources.md#horii1993) (abstract) found FCU's lever "consistent" through the range. The model's lever is flatter: 16.7 mm at the neutral wrist, where Loren's is 23.0, and 15.4 mm at 20° towards the little finger, where Loren's is 5.4. That is 2.1 SD above Loren (with an SD of 4.7 mm, **judged** from his standard error), and the comparison fails. It does not cross zero up to 40°.
+**The shape of the curve.** An average can hide a curve of the wrong shape. Loren's series is the only one read so far that gives FCU's tilting lever at each wrist angle. In it the lever is largest with the hand tilted towards the thumb: its peak is 27.5 mm at 9° that way. It then falls through zero at 21.4° towards the little finger (**derived** from Loren's fitted curve, in which a term in the fifth power of the angle does the falling). No other series read shows the fall: [Horii et al. 1993](../appendix/sources.md#horii1993) (abstract) found FCU's lever "consistent" through the range. The model's lever is flatter. With the pisiform as measured it is 16.7 mm at the neutral wrist, where Loren's is 23.0, and 15.4 mm at 20° towards the little finger, where Loren's is 5.4: 2.12 SD above, past the comparison's two, so `fcu_deviation_lever_compared_with_loren_1996_in_the_neutral_forearm` fails (carpus round 7; it passed at +1.96 SD with the pisiform on the atlas's seat, which the measurement contradicts). It does not cross zero up to 40°. With the pisiform on the row it crossed zero at 27.3° and was −17.3 mm at 30°.
 
-**Why the old curve crossed, and why that did not count.** Until carpus round 7 the pisiform rode on the triquetrum with the row. Then FCU's last span, from the pisiform's far end to the hook of the hamate and the fifth metacarpal, shrank from 10 mm at the neutral wrist to 1 mm at 28° towards the little finger, and its direction flipped as the hand's end passed the pisiform. FCU's lever fell from +15 to −12 mm over 5°: that was the model's "crossing", at 27°. In 60 living wrists the pisiform's far end stays within about 2 mm of its neutral distance from the hook over the whole range ([Brown carpal database](../appendix/sources.md#akhbari2019)), so the collapse was a fault of the model. It was also the only reason two of Delp's comparisons at full tilt toward the little finger passed (below), and a pass that rests on a fault does not count (the owner's rule of 29 November 2026).
+Carpus round 6 made the crossing a test of its own. Its window is where Loren's fitted curve lies within 2 SD of zero, 18.7° to 23.2° (**derived**). The model's old 27.3° lay outside it, and with no crossing at all the test still fails (`fcu_deviation_lever_changes_sign_where_loren_1996_measured`).
 
-### The pisiform's own motion and its seat
+**The old crossing was an artefact.** An **artefact** here is a result that comes from how the model is built, not from the anatomy it stands for. FCU's last span runs from the pisiform's far end, its distal pole, to a point midway between the hook of the hamate and the base of the fifth metacarpal. While the pisiform rode on the row, that span was 10.0 mm long at the neutral wrist but only 1.0 mm at 28° of tilt towards the little finger. There the hand's end of the span passes the pisiform's pole, and the span swings round: its share of FCU's lever goes from +19.4 mm at 20° to −12.0 mm at 30° (carpus round 6, **measured** on the model).
 
-**Measured motion.** The Brown carpal database holds static CT of both wrists of 30 healthy volunteers, 15 women and 15 men, in many positions, each bone registered to its neutral scan ([Akhbari et al. 2019](../appendix/sources.md#akhbari2019); [Moore et al. 2007](../appendix/sources.md#moore2007)). Fitted over 438 positions, with the women's and the men's fits averaged so that the sexes weigh equally, the pisiform bends 0.73° per degree the hand bends and tilts 0.29° per degree the hand tilts toward the little finger. It hardly rolls back as the hand tilts (−0.04° per degree), where the row rolls back 0.70°. Eleven living wrists scanned in spiral CT agree ([Moojen et al. 2001](../appendix/sources.md#moojen2001), read in the author's thesis): the model's pisiform now lies within 2 SD of all 32 of their readings, where riding on the row it missed 6. Since carpus round 7 the model turns the pisiform by this measured coupling about the row's centre.
+Living wrists do not do that. The **Brown carpal database** holds CT of both wrists of 30 volunteers, 15 women and 15 men (21 to 28 years old for the 20 whose age is recorded), in many held positions, with every carpal bone outlined and tracked, the pisiform among them ([Akhbari et al. 2019](../appendix/sources.md#akhbari2019); [Moore et al. 2007](../appendix/sources.md#moore2007)). It is open under the MIT licence; the project keeps its copy locally and commits only the tables derived from it. In its 60 wrists the distance from the pisiform's pole to the hook stays within 2 mm of its neutral 13.8 mm (SD 3.5) over the whole range.
 
-**Its seat.** The atlas sets the pisiform 2.5 mm nearer the forearm and 1.5 mm nearer the thumb on its triquetrum than the mean of the Brown database's 60 wrists, each scaled to the atlas triquetrum's size. Carpus round 7 moved it, its attitude kept (**judged**), by the least-squares fit to five measured relations: its centre from the triquetrum's along the three axes, and its gaps to the triquetrum and to the hamate. It moved 1.4 mm towards the hand and 1.9 mm towards the little finger. Every relation is now within 1.5 SD of the measured mean. The gaps are 0.86 mm to the triquetrum (measured 0.91, SD 0.28) and 4.78 mm to the hamate (5.31, SD 1.35). The pisiform still sits 3.1 mm higher above the triquetrum than measured (1.5 SD); moving it down would push it into the triquetrum, whose shape differs from the scanned ones'.
+### The pisiform's own motion
 
-**What is still missing: the slide.** In the living wrists the pisiform also slides on the triquetrum, 0.16 mm towards the little finger per degree the hand tilts that way. No single centre of turning gives that slide, so the model's pisiform does not follow the hook of the hamate as the hand tilts. Its far end comes 4 to 6 mm nearer the hook at 22° to 34° of tilt, where the measured distance stays within 2 mm. That comparison fails in four of twelve bins, with the pisiform on either seat.
+**Measured.** In the Brown database the pisiform does not move as the row does (carpus round 6, **derived** from 438 positions within 70° of bend and 40° of tilt). The women's and the men's fits were averaged, so that the sexes count equally:
 
-**The ligaments.** Beyond the pisiform, FCU's tendon goes on as two ligaments, the **pisohamate ligament** to the hook of the hamate and the **pisometacarpal ligament** to the base of the fifth metacarpal. Neither has a measured stiffness, slack length or length in millimetres in any source read; one unchecked excerpt gives the pisohamate ligament as 5.9 by 6.1 by 4.8 mm, and it is not used ([Rayan et al. 2005](../appendix/sources.md#rayan2005), abstract). Cutting them shows what they hold: the pisometacarpal ligament resists a pull of the pisiform towards the forearm, the pisohamate ligament a pull towards the little finger. Their attachments are fibrocartilage, as a tendon's are where it is loaded ([Adamczyk et al. 2008](../appendix/sources.md#adamczyk2008), abstract). The model takes them as one span of the tendon, to a point midway between the hook and the metacarpal's base (**judged**).
+| Per degree of the wrist's | Pisiform: women / men / model | The row in the same data |
+|---|---|---|
+| Bend towards the palm → the bone's bend | 0.744 / 0.714 / **0.729** | 0.694 |
+| Tilt towards the little finger → the bone's bend | −0.080 / −0.000 / **−0.040** | −0.625 |
+| Bend towards the palm → the bone's tilt | 0.026 / 0.109 / **0.067** | 0.025 |
+| Tilt towards the little finger → the bone's tilt | 0.211 / 0.366 / **0.289** | 0.309 |
 
-**Could they go slack?** If the span grew shorter than the ligaments, they would carry nothing, and FCU would pull on the pisiform alone. Carpus round 7 built that as an option, with the ligaments' length set to the span at the neutral wrist (**judged**). With it, FCU's lever steps from 16.7 mm with the hand tilted 5° towards the thumb to 4.2 mm at the neutral wrist, and stays between 4.2 and 4.4 mm to 30° towards the little finger: the pull on the pisiform alone still tilts the hand that way, so the lever never crosses zero. The option is not adopted: the step is an artefact of one judged length, and in living wrists the span does not shorten, so the ligaments have no slack to take up. Loren's crossing is not reproduced by any mechanism the model has.
+In words: the pisiform bends almost three quarters as far as the hand, as the row does, but it hardly rolls back when the hand tilts towards the little finger, where the row rolls back six tenths of a degree per degree. The row fitted the same way lies beside the model's row from Andreassen's wrists (0.61 and −0.70), so the two datasets' conventions agree.
 
-Cutting the pisiform out lets FCU's tendon draw back and raises the force FCU needs, in 9 cadaver wrists ([O'Keefe et al. 2013](../appendix/sources.md#okeefe2013), abstract). So the bone lengthens the muscle's lever.
+**A second study agrees.** Moojen and colleagues scanned 11 living wrists (7 men and 4 women, mean age 32) by CT in steps of 5° ([Moojen et al. 2001](../appendix/sources.md#moojen2001), read in full through the first author's thesis, [Moojen 2003](../appendix/sources.md#moojen2003thesis)). Their abstract says that the pisiform flexes when the hand tilts towards the thumb, but their tables and results text have it extend, so the tables are used. In 32 comparisons with those tables (`pisiform_turns_compared_with_moojen_2001_in_living_wrists`, a window of 2 SD):
 
-### The strength test, like for like
+- **riding on the row**, the committed rule, 6 comparisons fail, by up to 4.9 SD. Tilted 20° towards the thumb, the row bends forward and carries the pisiform 15.8° with it, where Moojen's pisiform extends 5.6°;
+- **with the measured turns**, none fails; the largest is +1.54 SD.
 
-**Delp's protocol** (R30a and carpus round 5 re-read Delp's Methods): the ten men tilted the hand with the palm down, and were measured at three wrist angles only, neutral and each man's limit either way ([Delp et al. 1996](../appendix/sources.md#delp1996)). His 9.5 N·m (SD 2.2) is the mean of each man's greatest of those three, not the peak of a sweep. At the neutral wrist his men averaged 9.1 N·m, and at their limit towards the little finger (35° on average) only 2.8 N·m. Reading his neutral forearm as palm down is **judged**: the paper does not say so.
+**Adopted.** Carpus round 6 built the measured turns as an option, turning the pisiform about the centre of the radiocarpal joint (a **judged** choice of centre). The owner ruled on 29 November 2026 that a check which passes only because of a modelling fault is not a pass: when measured anatomy removes the fault, it is adopted after a confirming run, and the checks the fault had passed are reported as the failures they are. Carpus round 7 made the measured pisiform the default after a full run of every test. Moving it changed the tendon that the model sets for FCU from its path over the wrist's range (226.8 to 222.3 mm), and FCU also crosses the elbow, so a dozen of the model's own quoted numbers about the elbow moved slightly; they were measured again.
 
-**The test since carpus round 5** runs the model palm down, at the end of its pronation range (+76.9°, 13° short of a full 90°, **judged**), at 24° towards the thumb (the model's limit), neutral and 35° towards the little finger, and compares each of Delp's Table 1 values with the ten men's range. With the pisiform turned as measured and seated as the Brown database seats it (carpus round 7):
+**What it changes** (carpus rounds 6 and 7):
 
-| Wrist, muscles | Model | Delp, mean (least to greatest) | Inside |
+| FCU's tilting lever, at a tilt towards the little finger of | 0° | 20° | 30° | 40° |
+|---|---|---|---|---|
+| Until carpus round 7: the pisiform on the row | 13.9 mm | 14.0 mm | −17.3 mm | −25.4 mm |
+| The measured pisiform on the atlas's seat | 15.6 mm | 14.6 mm | 11.6 mm | 3.4 mm |
+| The model: measured, on the Brown database's seat | 16.7 mm | 15.4 mm | 11.1 mm | 0.8 mm |
+| [Loren et al. 1996](../appendix/sources.md#loren1996), neutral forearm | 23.0 mm | 5.4 mm | | |
+
+- **FCU's lever no longer flips,** and it does not cross zero before 40°. The crossing test therefore still fails, now honestly: the measured pisiform shows that FCU's path alone does not make the lever collapse where Loren measured it.
+- **The pisohamate span keeps its length better.** Against the Brown database in 12 bins of wrist posture (`the_pisohamate_span_keeps_its_length_as_in_the_brown_database`), 6 bins failed with the pisiform on the row and 4 fail with it as measured, on either seat. Every bin of bend passes. Tilted towards the little finger the span still shortens by 4 to 6 mm where the living span keeps its length. Re-seating the pisiform (below) did not change that, so the cause is the slide: in the living wrists the pisiform also slides on the triquetrum, 0.16 mm towards the little finger per degree of tilt that way, and no single centre of turning gives a slide.
+- **FCU's sarcomeres at full wrist flexion** lie nearer the 2.41 µm measured during surgery in 12 patients ([Lieber et al. 2002](../appendix/sources.md#lieber2002)): 1.95 µm against 1.70 µm with the pisiform on the row. Both pass, within one SD.
+
+**Its seat.** In the Brown database's 60 wrists, each scaled to the atlas triquetrum's size and the sexes weighted equally, the pisiform's centre lies 6.7 (SD 2.7) mm distal of the triquetrum's, 2.1 (1.5) mm towards the little finger and 8.3 (2.1) mm towards the palm (carpus round 7, **derived**; `tools/research/cr7/carpal_relations.py`). The atlas's pisiform, as the carpal seat placed it, lay 2.5 mm too far towards the forearm and 1.5 mm towards the thumb. Carpus round 7 moved it, its attitude kept (**judged**), by the least-squares fit to five measured relations: its centre from the triquetrum's along the three axes, and its gaps to the triquetrum and to the hamate. It moved 1.4 mm towards the hand and 1.9 mm towards the little finger, and every relation is now within 1.5 SD of the measured mean. The gaps are 0.86 mm to the triquetrum (measured 0.91, SD 0.28) and 4.78 mm to the hamate (5.31, SD 1.35). It still sits 3.2 mm higher above the triquetrum than measured (1.5 SD); moving it down would push it into the triquetrum, whose shape differs from the scanned ones'. The re-seat lengthens FCU's tilting lever by about 1 mm at every angle, which takes its lever at 20° past two SD of Loren's (above).
+
+**The ligaments.** Beyond the pisiform, FCU's tendon goes on as the pisohamate and pisometacarpal ligaments. No source read gives either one's stiffness, slack length or length in millimetres; one unchecked excerpt gives the pisohamate ligament as 5.9 by 6.1 by 4.8 mm, and it is not used ([Rayan et al. 2005](../appendix/sources.md#rayan2005), abstract). Cutting them shows what they hold: the pisometacarpal ligament resists a pull of the pisiform towards the forearm, the pisohamate ligament a pull towards the little finger. Their attachments are fibrocartilage, as a tendon's are where it is loaded ([Adamczyk et al. 2008](../appendix/sources.md#adamczyk2008), abstract). The model takes them as one span of FCU's tendon, to a point midway between the hook and the metacarpal's base (**judged**).
+
+**Could they go slack?** Carpus round 6 asked whether the ligaments slacken at full tilt, so that FCU pulls on the pisiform alone. Carpus round 7 built that as an option, with the ligaments' length set to the span at the neutral wrist (**judged**): shorter than that, the span carries nothing. With it, FCU's lever steps from 16.7 mm with the hand tilted 5° towards the thumb to 4.2 mm at the neutral wrist, and stays between 4.2 and 4.4 mm to 30° towards the little finger. The pull on the pisiform alone still tilts the hand that way, so the lever never crosses zero. The option is not adopted: the step is an artefact of one judged length, it fails more of Delp's checks than it passes, and in living wrists the span does not shorten, so the ligaments have no slack to take up. Loren's crossing is not reproduced by any mechanism the model has.
+
+**Cutting the pisiform out** lets FCU's tendon draw back and raises the force FCU needs, in 9 cadaver wrists ([O'Keefe et al. 2013](../appendix/sources.md#okeefe2013), abstract). So the bone lengthens the muscle's lever.
+
+### The strength tests, made like for like
+
+**What Delp measured, re-read** (carpus round 5, from the paper's page images). Ten healthy men aged 23 to 33 pushed against a cast at their knuckles, fixed to a six-axis load cell, with the shoulder abducted 90° and the elbow bent 90° ([Delp et al. 1996](../appendix/sources.md#delp1996)). Their height and mass are not recorded.
+
+- **Bending the wrist.** The forearm was "held in 90° of supination" from Delp's zero, the palm parallel to the ground. From palm down that is thumb up, the model's zero, so this posture was already like for like. The finger joints were held flexed by stiff rubber bands, and the men were told to use their finger muscles too.
+- **Tilting the wrist.** The forearm was at Delp's zero, palm down, and the fingers were free. Moments were measured at three wrist angles only: neutral, and each man's limit either way, on average 29° towards the thumb and 35° towards the little finger. Delp's Table 1 gives each mean with the ten men's range and no standard deviation.
+
+**A mean of peaks is not a mean curve.** Delp's often-quoted 12.2 N·m (SD 3.7) is the mean of each man's own greatest bending moment, wherever along the range it fell, and the men peaked anywhere from 0° to 70° of flexion. The curve made by averaging the ten men's moments angle by angle, an **ensemble average**, is lower: its greatest value is 11.1 N·m, at 40° of flexion. The model is one average man, so it is compared with the mean curve.
+
+**Worked example: a spread from a confidence interval.** Delp's figure shows the mean curve with its 95 % confidence interval, the band in which the true mean lies with 95 % confidence. Read off the page image at 40°, the band runs from 8.49 to 13.73 N·m, so its half-width is 2.62 N·m. For ten men the half-width is $t \times \text{SD} / \sqrt{10}$, where $t = 2.262$ is the factor that gives 95 % confidence from ten people. So
+
+$$\text{SD} = \frac{2.62 \times \sqrt{10}}{2.262} = \frac{2.62 \times 3.162}{2.262} = 3.66 \text{ N}\cdot\text{m}.$$
+
+**The three tests** (built in carpus round 5; the model's values are carpus round 7's). They replace the two checks that compared a thumb-up sweep with Delp's figures. The windows are unchanged: one SD for bending and for tilting towards the little finger, 1.5 SD towards the thumb.
+
+| Test | Delp | Model | Verdict |
 |---|---|---|---|
-| Towards the thumb, the little finger's tilters | 3.98 N·m | 6.1 (2.0–11.9) | yes |
-| Towards the thumb, the thumb's tilters | 10.54 | 7.6 (4.4–10.4) | no |
-| Neutral, the little finger's tilters | 6.66 | 9.1 (5.9–11.9) | yes |
-| Neutral, the thumb's tilters | 5.88 | 11.0 (7.9–15.3) | no |
-| Towards the little finger, the little finger's tilters | 7.94 | 2.8 (2.3–7.3) | no |
-| Towards the little finger, the thumb's tilters | −1.85 | 6.9 (1.4–12.4) | no |
+| Bending at 40°, thumb up (`wrist_flexion_moment_at_40_degrees_compared_with_the_ten_men_s_mean`) | 11.1 N·m (SD 3.66, derived) | 17.1 N·m, +1.63 SD | **fails** |
+| The greatest tilt towards the little finger of the three angles, palm down (`wrist_deviation_strength_compared_with_delp_1996_in_its_posture`) | 9.5 N·m (SD 2.2) | 7.94 N·m, −0.71 SD | passes |
+| The same at the neutral wrist | 9.1 N·m (SD 2.2, judged: the peak's) | 6.66 N·m, −1.11 SD | **fails** |
+| The greatest tilt towards the thumb | 11 N·m (SD 2) | 10.54 N·m, −0.23 SD | passes |
+| Every value of Table 1 inside the ten men's range (`wrist_deviation_moments_at_delp_1996_s_three_positions_lie_in_the_ten_men_s_ranges`) | six ranges | 2 of 6 inside | **fails** |
 
-Two of six lie inside. The greatest tilt towards the little finger is 7.94 N·m, 0.71 SD below Delp's 9.5, and passes; at the neutral wrist it is 6.66 N·m, 1.11 SD below his 9.1, and fails (the SD is the peak's, **judged**).
+**The posture.** Palm down is the end of the model's pronation range, 76.9°, which is 13° short of a full 90° (**judged**). The wrist goes to 24° towards the thumb, the model's limit, where Delp's men averaged 29°.
 
-**The two rows at full tilt are honest failures.** While the pisiform rode on the row, both passed: 4.27 and 4.61 N·m. They passed only because FCU's lever collapsed and flipped there (above), so that FCU stopped tilting the hand towards the little finger and joined the muscles tilting it back. With the pisiform as measured, FCU keeps its lever, the model is strongest where Delp's men were weakest, and both rows fail. Delp's men lost 70 % of their strength towards the little finger at full tilt; the model has no mechanism that makes the tilters weak there, and none that is measured has been found. Bending toward the palm at 40°, the model gives 17.06 N·m against the men's mean curve's 11.1 N·m (SD 3.66), 1.63 SD above, and fails on either seat.
+**The bending curve.** Beside Delp's mean curve, the model's shape is wrong, not just its size (N·m; negative angles bend the wrist back):
+
+| Wrist angle | −80° | −60° | −40° | −20° | 0° | 20° | 40° | 60° | 80° |
+|---|---|---|---|---|---|---|---|---|---|
+| Model | 5.5 (at −79°) | 12.1 | 18.7 | 19.3 | 19.0 | 18.1 | 17.1 | 13.9 | 11.2 |
+| Delp, mean | 4.4 | 5.0 | 6.5 | 8.1 | 9.6 | 10.4 | 11.1 | 10.4 | 8.8 |
+
+The model's flexors are strongest with the wrist bent back, where the men's were weakest. One thing is still not matched: Delp's rubber-banded fingers. The model's hand is one rigid body, with the fingers as the atlas draws them. Flexed fingers would shorten the long finger flexors by an amount no source gives for this posture, so this is the largest unlike element left in the bending test (**judged**). The staged hand, H2, with its finger joints, could hold the fingers as Delp's were.
+
+**Table 1, and two passes that came from a fault.** Each of Table 1's six values against the ten men's range, with the pisiform on the row until carpus round 7 and as measured since (N·m):
+
+| Position, muscles | Delp's mean (least to greatest) | On the row | Model | Inside? |
+|---|---|---|---|---|
+| Full tilt towards the thumb (24°), the muscles that tilt towards the little finger | 6.1 (2.0 to 11.9) | 2.32 | 3.98 | yes |
+| Full tilt towards the thumb, the muscles that tilt towards it | 7.6 (4.4 to 10.4) | 10.57 | 10.54 | no |
+| Neutral, towards the little finger | 9.1 (5.9 to 11.9) | 5.48 | 6.66 | yes |
+| Neutral, towards the thumb | 11.0 (7.9 to 15.3) | 5.88 | 5.88 | no |
+| Full tilt towards the little finger (35°), the muscles that tilt towards it | 2.8 (2.3 to 7.3) | 4.27, from the fault | 7.94 | no |
+| Full tilt towards the little finger, the muscles that tilt towards the thumb | 6.9 (1.4 to 12.4) | 4.61, from the fault | −1.85 | no |
+
+On the row, the last two rows were inside their ranges only because FCU's lever had flipped by 30°: FCU then pulled with the muscles that tilt towards the thumb, adding to their moment and taking from the other side's. By the owner's rule they were not passes. With the measured pisiform FCU stays a muscle of the little-finger side, and the honest result shows:
+
+- the greatest tilt towards the little finger rises to 7.94 N·m, −0.71 SD, and the neutral wrist's 6.66 N·m enters its range;
+- but the two full-tilt rows leave theirs: 7.94 N·m against 2.3 to 7.3, and −1.85 N·m against 1.4 to 12.4. They are recorded as failures ([Where the model and the measurements disagree](../accuracy/disagreements.md)), and the test is not loosened.
+
+So with the measured pisiform the model is strongest at full tilt towards the little finger, where Delp's men were weakest, "70 % less than at neutral". Its greatest moment comes within one SD only by being in the wrong place, a pass of the wrong shape (**judged**, carpus round 6). Slackening ligaments, tried above, do not supply the weakness at full tilt; no measured mechanism in the model does.
 
 ### The wrist bones against CT, corrected
 
 The seat described above was fitted to joint spaces read from CT. CT reads a narrow gap short, and joint round 19 corrected for that bias on the same CT surfaces. The correction and its sources are told in [Fitting bones to CT scans](../joints/fitting-to-ct.md). How it bears on the distal radio-ulnar joint is told in [The forearm turns](../joints/forearm-rotation.md).
 
-- **Against the scans as read,** 13 of the model's 17 carpal spaces lie inside the range of the three wrists. **Against the corrected range,** 4 do. The fourth is the space between the pisiform and the hamate, 4.78 mm since carpus round 7 moved the pisiform (4.23 before; corrected window 4.41 to 6.76 mm).
-- **The carpus re-seated against the corrected targets** (joint round 20) brings 14 of 17 inside. It stays an option: on it FCU's lever at 20° of tilt towards the little finger is further from Loren's, and its seat of the pisiform was fitted to the three CT wrists, not to the Brown database's sixty.
+**For the carpus** (joint round 19). Each pair of facing bones was read by its closest-surface gap, eighteen pairs in all, the distal radio-ulnar joint among them.
+
+- **Against the scans as read,** 14 of the built model's 18 spaces lie inside the range of the three wrists. **Against the corrected range,** only 3 do.
+- **Re-seating the carpus alone** against the corrected targets brings 10 of 18 inside. To do so the bones move by up to 4.5 mm (the pisiform), 3.2 mm (the trapezium) and 2.6 mm (the hamate).
+
+**As tests** (joint round 20). The comparison windows are the scans' range, shifted by each joint's bias and widened by the bias's own uncertainty, combined in quadrature, as a square root of summed squares; nothing else widens them. On the model 4 of the 17 carpal spaces lie inside their windows (3 until carpus round 7: re-seating the pisiform brought the pisiform–hamate space, 4.78 mm, inside its window of 4.41 to 6.76 mm), and the distal radio-ulnar joint's space reads 0.02 mm against 1.10 to 1.42 mm. Both tests fail.
+
+**The re-seated carpus is staged.** Built as the variant `carpus-ct-bias`, it puts 14 of 17 spaces inside; the scaphoid–capitate space and the lunate's two stay outside. Its distal row ends 0.5 to 0.6 mm beyond the three CT wrists' range, because the atlas's smaller bones cannot open every joint and still sit where the persons' larger bones sit. The rule for adopting it is that it must fail no like-for-like measured test that the committed model passes.
+
+- **Carpus round 5** found one: on the re-seat FCU stays a muscle of the little-finger side past 30°, so at full tilt towards the little finger the wrist loses its moment towards the thumb, −1.25 N·m against the ten men's 1.4 to 12.4.
+- **Carpus round 6** showed that the committed model passes that claim only through the artefact above, and judged both seats again with the measured pisiform. The re-seat then fails FCU's lever at 20° of tilt towards the little finger, +2.14 SD against Loren's 5.4 mm, which the committed seat with the measured pisiform passes at +1.96 SD. So it stays staged.
+- Adopting it would also rebuild the tissue bodies and need the 2 kg tissue curl recorded again. Bending at 40° is further off on it (+1.67 SD against +1.35).
+
+**The thumb's base on the trapezium.** The trapezium was re-posed by the carpal seat, while the thumb's first metacarpal still moves with the capitate. At the posture the atlas draws, 20 of the 93 corners of the metacarpal's base lie inside the seated trapezium, up to 3.37 mm deep; on the re-seated carpus, 34 corners, up to 3.92 mm (hand round H2i; carpus round 6). The staged hand's thumb has no contact between the two, so no test reads this, but the metacarpal should be seated on the trapezium where the carpal seat puts it ([The thumb](thumb.md)). **Carpus round 7 found the cause in the seat, not the thumb's posture.** The atlas already draws the base 1.07 mm into its trapezium (by the closest-surface rule), and the seat's re-posing of the trapezium, with the metacarpal left on the capitate, deepens that to 2.54 mm. In the Brown database's 60 wrists the trapeziometacarpal space is 0.57 mm (SD 0.25), and the base lies 5.5 mm further towards the thumb and 3.1 mm further towards the back of the hand than in the model (3.7 and 1.5 SD). Moving the thumb's bones 7.4 mm, their attitude kept, would bring the space to 0.54 mm (**derived**). It is not built: it moves every thumb tendon's attachment, which the hand lane is changing.
 
 ## What this model leaves out
 
-- **Eight bones.** The proximal row is one body; its three bones do not move against each other, although the scaphoid and lunate turn up to 16° relative to each other in life. The pisiform has its own measured turns; the triquetrum and hamate move with the row and the hand.
-- **The pisiform's slide.** It turns as measured but does not slide on the triquetrum, so its far end comes nearer the hook of the hamate as the hand tilts toward the little finger than in living wrists. Its ligaments are one inextensible span of FCU's tendon; their stiffness and slack length are not measured. A slack-capable form is built as an option and not adopted.
+- **Eight bones.** The proximal row is one body; its three bones do not move against each other, although the scaphoid and lunate turn up to 16° relative to each other in life. The Brown database also gives the triquetrum's and the hamate's own turns (carpus round 6); the model does not use them yet.
+- **The pisiform's slide.** It turns as measured and sits where the Brown database puts it. Its slide along the triquetrum, 0.16 mm towards the little finger per degree of tilt that way (measured, Brown), needs a third driven motion and is not built.
+- **Ligaments that go slack.** The pisohamate and pisometacarpal ligaments are one inextensible span of FCU's tendon; their stiffness and slack length are not measured. A form that goes slack is built as an option and not adopted.
 - **How the soft tissue shares the hand's move.** The tendons over the carpus follow the seated hand by a linear rule, a judgement.
 - **Loads through the row.** The hand's joint force passes straight to the radius, not through the row's bones. Cartilage contact between the bones ([Cartilage in contact](../joints/contact.md)) and ligaments between them ([Ligaments between real bones](../joints/ligaments-3d.md)) would supply it.
-- **A person's own wrist.** The row's coupling is the pooled fit of two wrists; the pisiform's is that of 60.
+- **A person's own wrist.** The coupling is the pooled fit of two wrists.
 - **ECU's course as the forearm turns.** The tendon is held at a point fixed to the ulna, the radius does not glide on the ulna's head in the muscle-line model, and nothing holds the tendon on the wrist's cartilage disc. The rotation test fails.
-- **FCU's curve against the wrist's angle.** Its average lever is near the measured ones, but it stays near 15 mm where Loren's falls through zero. No measured mechanism in the model makes it fall.
-- **Weak tilting at full tilt.** Delp's men were weakest tilting toward the little finger at full tilt; the model is strongest there. Two of Delp's six Table 1 values lie in the men's range.
-- **The wrist bones' seat corrected for CT's bias.** Only 4 of 17 carpal spaces are inside the corrected range. The re-seat is not adopted.
-- **The thumb's base on the trapezium.** The first metacarpal moves with the capitate, and its base sits up to 3.4 mm inside the seated trapezium. The Brown database places it 5.9 mm towards the thumb and 4.4 mm towards the back of the hand from where the model has it; that move is derived and not yet built.
+- **Delp's fingers.** The bending test's men had their fingers held flexed; the default hand has no finger joints.
+- **The wrist bones' seat corrected for CT's bias.** Only 4 of 17 carpal spaces are inside the corrected windows. The re-seat is staged.
+- **The thumb's metacarpal on the trapezium.** It moves with the capitate, and its base overlaps the seated trapezium by up to 3.4 mm. The measured move that seats it is derived and not built.
 
 ## Summary
 
 - The wrist's carpal bones sit in two rows. The distal row moves with the palm; the proximal row, which no muscle moves, turns by part of the hand's turn.
 - Four-dimensional CT of living wrists gives coupling coefficients: in the model the proximal row bends 0.61 of the hand's bend, rolls back 0.70° per degree of tilt toward the little finger, and tilts 0.32 of it.
 - The row is driven by the hand's coordinates and adds no coordinate and no mass. The hand hangs from it, two joints in series, and flexor carpi ulnaris runs through the pisiform, its own body.
-- The pisiform turns as 60 living wrists measured, 0.73 of the hand's bend and 0.29 of its tilt, and it sits on the triquetrum where those wrists put it, 1.4 mm nearer the hand and 1.9 mm nearer the little finger than the atlas.
 - Measured against the same data, the atlas's carpus and hand sat several millimetres off. Seated together with a shortened ulna by one weighted fit, the hand moved 4.77 mm, and 15 of 17 joint spaces fall inside the measured range.
 - On the little-finger side, ECU sits in its measured groove, and its tilting lever lies inside the measured range. As the forearm turns, though, it falls where measurements rise, because the point that holds it turns with the ulna. That test fails.
-- FCU's levers, pooled over three series, are near the model's on average. The shape of its curve against the wrist's angle is not: the model's old crossing came from the pisiform riding on the row, a fault, and it no longer crosses.
-- Delp's tilting strength is now compared like for like, palm down at three angles. The two values at full tilt toward the little finger, which passed only through that fault, now fail.
-- Corrected for CT's bias, the wrist's joint spaces ask for the carpus to open about 1 mm at every narrow joint. That re-seat stays an option.
+- FCU's levers, pooled over three series, are near the model's on average. Its curve does not fall through zero as Loren's does; the crossing at 27° it had until carpus round 7 was an artefact of the pisiform riding on the row.
+- In 60 living wrists the pisiform bends with the hand but hardly rolls back with the row, and Moojen's 11 wrists agree. Since carpus round 7 the model's pisiform turns as they measured and sits where they put it. Two of Delp's checks that passed only through the artefact now fail, as they should, and FCU's lever at 20° of tilt is 2.1 SD above Loren's.
+- Delp's tests are now like for like: his mean curve, not the mean of his men's peaks, and his palm-down posture at his three wrist angles. Bending at 40° (+1.63 SD), the neutral wrist's tilt towards the little finger (−1.11 SD) and Table 1's ranges fail; the greatest tilts both ways pass.
+- Corrected for CT's bias, the wrist's joint spaces ask for the carpus to open about 1 mm at every narrow joint. The re-seat that does so fits 14 of 17 spaces but fails a measured check of FCU's lever, so it stays staged.
 
 **Next:** [Holding a weight with the fingers](grasp.md) gives the fingers a joint of their own.
