@@ -223,6 +223,13 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - `horii1993`'s window covers the tendons it can speak for; FDS and FDP held to their own levers. The two cam construction checks restated against the cam's radius (radius-borne geometry derived); all pass.
   - Lessons: check a model paper's figure labels against the primary's other reproductions before taking a value from its table; a maximum-force LP's load pattern is one vertex, not a prediction.
   - *Next:* least-activation choice among H2's equal grip optima, then per-finger shares against `neumann2019grip`; a two-bar dynamometer handle like for like; the squeeze band's basis.
+- **Hand round H2t** (2026-11-30, `reports/hand-h2t.md`). The lead's decisions on H2s.
+  - Controller: reckoning the fibres' force–velocity at the joints' own speed cancelled their damping of the error a horizon late, an unseen inertia (about 4× the wrist-deviation joint's own) that swung the held-kilogram runs' wrist since H2s. New `Tracking::fibres_at_the_target_speed` (off by default, on in the whole-arm task): all four runs settle.
+  - The squeeze band was not like for like (top = `kursa2005`'s fingertip pinch, bottom an assumption). Replaced by H1's tendon transmission against `kaufmann2007jamar` (cadavers, Jamar): both tendons −0.98 SD pass, each alone −1.40 SD fail. The 4.24 N/N is printed against no target.
+  - H2's grip chooses among equal optima by Σa²: the contacts are unique at the greatest squeeze (only the muscles move); against `neumann2019grip` Fig. 31 (38 M, 38 F) 7 of 12 phalanges fail. Friction gives 46–47 % of the cylinder grip; T-G1 stays provisional.
+  - Two-bar dynamometer for H2 (Jamar span 47.6 mm measured; bars and postures not measured, judged): 301 N passes, 30° loss 13.7 % against 46.3 fails, friction 20 %. H1 unchanged (its lever does not depend on the span).
+  - Lessons: a controller that cancels a plant's intrinsic damping with a lag adds inertia; a greatest-force LP's contact pattern can be unique even when its muscle pattern is not.
+  - *Next:* the controller option as the default (a controller lane); finger posture under load on a handle (the posture is fixed in both hands); a Jamar's bars and finger angles on it, by sex.
 - **Passive round M2** (2026-11-29, `reports/passive-m2.md`). The lead's decisions after R43a.
   - Frey-Law is compared like for like, less the model's relaxed moment (15°: −2.03 → −2.11 SD, still failing).
   - `pinter2010`'s measured angles give a printed check: set 15° ≈ a measured 35°, −1.09 SD. Two new shape tests against measured angles: flexion fails narrowly (−2.08) and agrees near extension; extension fails (+3.27 at 20°, the model's extension torque nearly flat).

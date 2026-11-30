@@ -48,13 +48,15 @@ Everything here is as the reports of 28 and 29 November 2026 give it. The full c
 
 - **hand round H2s**, with the lumped interossei on their measured lever (`an1983`'s, as the staged hand has; the 6.6 mm before was fitted to the lumbrical's curve), the held tendons' window restated like for like and the two construction checks against the cam's radius: 1,529 passed, 45 failed and 139 ignored before two re-pins of the model's own values. Against hand round H2r's 40: the window and the two construction checks pass; the default hand's two squeeze tests fail (they passed on the mistaken lever); the three held-kilogram runs end with the wrist's tilt still swinging, because the finger flexors, which tilt the wrist, carry more of the grip (checks of the model's own controller); and soft-tissue round ST3's fat test, merged after H2r, fails on its base.
 
-So the merged model fails 44 tests (hand round H2s: 1,531 passed, 43 failed, 139 ignored; merged with own-mesh stage 4a, which counts Bottlang's flexion axis on the medial side as a failure instead of ignoring it: 1,531 passed, 44 failed, 138 ignored): **37 against measurement**, three checks of the model's own controller (the held-kilogram runs, above), three tissue tests that fail on the merged base before hand round H2r (lane S1's coarse-and-fine check, named in its report, and a held muscle's drift), and the check of the desktop application. The 37 are:
+- **hand round H2t**, with the controller reckoning the fibres at the target's speed in the whole-arm task (the held-kilogram runs settle again), the squeeze test's unlike band replaced by a cadaver pull on a dynamometer, the staged hand's grip chosen by least squared activation and tested phalanx by phalanx, and a two-bar dynamometer handle for the staged hand: 1,537 passed, 42 failed and 139 ignored. Against hand round H2s's merged 44: the three held-kilogram runs pass, the two squeeze tests no longer compare unlike conditions, and three new tests against measurement fail (below).
+
+So the model fails 42 tests (hand round H2t: 1,537 passed, 42 failed, 139 ignored): **38 against measurement**, three tissue tests that fail on the merged base before hand round H2r (lane S1's coarse-and-fine check, named in its report, and a held muscle's drift), and the check of the desktop application. The 38 are:
 
 - at the wrist's muscles, 10: the wrist's strength in two tests (the passive moment at full extension, the studies of men; Holzbaur's men pass since hand round H2r), Delp's three like-for-like tests, two flexors' fibre ranges (the held tendons' window passes since hand round H2s held FDS and FDP to their own measurement), extensor carpi ulnaris as the forearm turns, and the pisohamate span, flexor carpi ulnaris's change of sign and its lever at 20° of tilt;
 - the wrist's bones against CT, 2;
 - at the elbow, 11: Bottlang's flexion axis against the humeral shaft on the medial side (since own-mesh stage 4a), bending strength at 15°, the bending and straightening curves against `pinter2010`, lane LS1's four tests of how the elbow's flexors share a load, and ligament round LG1's three tests of the measured anterior bundle;
 - at the shoulder, 1;
-- in the hand, 10: the default hand's grip with the wrist bent in two tests (braced and held, since hand round H2m; below), its squeeze in two tests (since hand round H2s; below), and the staged hand's six;
+- in the hand, 11: the default hand's grip with the wrist bent in two tests (braced and held, since hand round H2m; below), its flexors pulled on a dynamometer (since hand round H2t; below), and the staged hand's eight (its fingertip, five of the thumb, and since hand round H2t its phalanx loads and its bent-wrist grip on two bars; below);
 - in the soft tissue, 1: the default fat's compliance at each site (soft-tissue round ST3);
 - in the nerves, 2.
 
@@ -214,12 +216,23 @@ The default hand, H1, closes four lumped fingers on a handle. The hand with ever
 - *Restated (the lead's decision):* Horii measured wrist muscles, so holding FDS and FDP to Horii's window compared unlike tendons. They are held to their own measurement and printed in the window test; every other tendon keeps the 10 % window unchanged (a like-for-like replacement, not a loosening). The two construction checks now compare a held tendon's lever with its cam's radius at that angle; the series check also takes the geometry of a cylinder borne on the radius, as the cammed one is (derived). Before hand round H2r the flexors passed the window only because one radius served both ways, a modelling fault; that pass is not restored.
 - *Open:* ED, EI, EDM, EPL and FPL are not wrist muscles either; they stay under the window, and their own levers each way are not measured in the registry.
 
-**The default hand's squeeze** (`grasp`, `a_held_weight_needs_a_squeeze_the_finger_flexors_make`).
+**The default hand's flexors pulled on a dynamometer** (`grasp`, `the_flexor_tendons_pulled_on_a_jamar_handle_against_kaufmann2007jamar`; since hand round H2t, in place of the squeeze test's band).
 
-- *Measured:* a band of 1.5 to 3.9 N of finger-flexor tendon force per newton held, derived in research round R18e. Its top is a fingertip press measured in 15 patients ([Kursa et al. 2005](../appendix/sources.md#kursa2005), abstract); its bottom is an assumption.
-- *Model:* **fails since hand round H2s**, 4.24 N per newton (4.21 with FDP:FDS held at the measured 1.6). From hand round H2p to H2r it passed, 3.62, with the lumped interossei on a 6.6 mm lever; that lever was a model value fitted to the lumbrical's curve, which its source's figure mislabels, and with the interossei's measured 2.57 mm (`an1983`'s dorsal 2.0 and palmar 4.0 mm by size) they take less of the knuckle's moment. Before H2p: 3.94 (R26a). The two long finger flexors share the load 2.30 to 1, where 1.6 to 1 was measured.
-- *Why it is not a pass:* by the project's rule a pass that rests on a fault does not count, and the measured lever removed the fault. The band's bottom is an assumption and its top an abstract's fingertip press; the share is still set by least squared activation in one lumped joint.
-- *Planned:* the staged hand, where each tendon is set by its own joint's balance.
+- *Measured:* 11 cadaver arms, sex and age not reported, the FDS and FDP tendons each gathered in a clamp and pulled with 142 N, the intrinsics not pulled, the wrist wired at 35° of extension, on a Jamar at its second position: 11.4 (1.2) kgf with both, 5.9 (0.7) with FDP alone and 6.7 (1.0) with FDS alone, each the best over the handle's tilt ([Kaufmann et al. 2007](../appendix/sources.md#kaufmann2007jamar)).
+- *Model:* the lump's knuckle, its interossei off: 10.2 kgf with both (−0.98 SD, passes), 4.9 with FDP alone and 5.3 with FDS alone (−1.40 SD each): **fails on each alone**.
+- *Why the band went:* the old band of 1.5 to 3.9 N of tendon per newton held compared a hand holding a weight with Kursa's index fingertip press (its top) and an assumption (its bottom); not like for like. No living hand's FDS and FDP have been measured in a power grip. The 4.24 N per newton held since hand round H2s is now printed against no target, with its two parts: 1.52 N of squeeze per newton held from the grip law (a model rule), and 2.79 N of tendon per newton of squeeze, beside the cadavers' 2.54 (derived).
+- *Likely cause:* the cadavers' best tilt differs for each tendon (the middle phalanx on the handle for FDS, the tip for FDP), and the lump has one lever.
+
+**The staged hand's phalanx loads** (`hand_h2_grip`, `the_phalanx_loads_of_the_least_activation_grip_against_neumann2019grip`; since hand round H2t).
+
+- *Measured:* each finger phalanx's share of a maximal cylinder grip on a pressure mat, 76 adults, 38 men and 38 women ([Neumann 2019](../appendix/sources.md#neumann2019grip), Fig. 31, with SDs); compared as shares of the twelve finger phalanges (derived).
+- *Model* (the greatest squeeze, then the least squared activation among its optima): 7 of 12 phalanges beyond 1 SD, the middle finger's proximal phalanx +5.6 SD and the index's proximal −2.2 SD; the index's middle phalanx carries more than its tip. **Fails.**
+- *What was learned:* the least-activation rule changes only the muscles; at the greatest squeeze the contact forces are unique, every one at the edge of its friction cone, friction giving 46 % of the grip.
+
+**The staged hand on a dynamometer's two bars** (`hand_h2_grip`, `the_grip_on_a_two_bar_dynamometer_against_the_jamar_studies`; since hand round H2t).
+
+- *Measured:* the targets' own instrument, a two-bar dynamometer, 47.6 mm across at a Jamar's second position ([Wimer et al. 2009](../appendix/sources.md#wimer2009cyl)); the bars' shape and the fingers' angles on them are not measured (judged: the cylinder's posture and a round moving bar).
+- *Model:* 301 N at its best (−0.77 SD of 402.1 (131.4) N, passes); 13.7 % weaker at 30° of flexion against Bhardwaj's 46.3 %: **fails**. Friction gives 20 % of the grip (47 % on the cylinder).
 
 **The staged hand's fingertip** (`hand_h2`, `the_index_fingertips_largest_forces_lie_within_the_measured_spread`, test T-F2).
 

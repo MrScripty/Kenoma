@@ -355,8 +355,8 @@ fn grip_by_least_activation(
     // The least squared activation among the optima: columns in units of
     // activation (muscles) and of CONTACT_SCALE (contacts).
     let mut columns = rows.clone();
-    for j in 0..m {
-        let scaled = columns.column(j) * upper[j];
+    for (j, capacity) in upper.iter().enumerate().take(m) {
+        let scaled = columns.column(j) * *capacity;
         columns.set_column(j, &scaled);
     }
     for e in 0..n {
