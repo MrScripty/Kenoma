@@ -3496,3 +3496,32 @@ Branch `worktree-agent-ac38e7854d4d6ebc6` from `feature/accurate-arm-baseline` a
 - **Default:** H1. No H1 number moves.
 - **Checks:** workspace 1,484 passed, 24 failed (6 the hand's, all failing before; 18 the base's, listed in the report); clippy clean; `arm_builder --check` passes; the table's and the levers' `--check` pass; `sources.py check` ok; book built; labcheck 112 / 0.
 - **Open:** the lead's question on the line in H2h's transform (report section 6); the CT digit table's plain mean of 2 F and 1 M under the owner's new sex rule (for `digit_joints.py`'s owner).
+
+## 2026-11-29 — Neurovascular lane, round 4: the ulnar nerve's turn on the groove, the tunnel a roof, the vein room re-based
+
+Report: `reports/neurovascular-volume-4.md`. Branch `worktree-agent-a9a6693b95feb6966`, from `3f0952a4`, merged with the
+working branch at `7a2f491c` (`482663fc`) before the workspace run. No helper. 45 W, load 10–20. Nothing in
+`tissue_elbow.rs` touched (tissue round 21).
+
+- **Ulnar path (R42a 6.1 item 1):** a ring on the humerus where the nerve enters its groove (`przyklenk2024` M3 at the
+  model's epicondyle's proximal end, 24.0 mm above the axis, derived); the cubital tunnel a **roof station** (the
+  epicondyle–olecranon chord; its node keeps its share of the bone course, its mark moves 9.5 mm distally by 90°); the
+  held cylinder from the groove's entry, radius unchanged (9.74 mm, derived). Held in the groove (judged).
+- **Mihata Table 3: 6.39 % → 6.85 %, now passes** (band 6.7–11.9 unchanged); no-slide bound 0 → +21.0 %; segments still
+  uniform (opened gauge); radius sensitivity 9.2 mm 6.56 %, 12.6 mm 8.25 %. Table 4 0.12 → 0.10 % (**fails**); Table 5
+  passes. **New:** Table 1 wrist gliding by segment, asserted, **fails** (0.13–0.17 against 1.9–5.4 mm); Table 2 gliding,
+  the epicondyle–olecranon span (+36 % against +45 %) and the bone-referenced slide at the groove's entry
+  (`wright2001` 5.09 against 5.1 mm; `aoki2005`, `mahan2015`, `grewal2000`) printed. `novak2012` passes (7.78, 1.37 mm).
+  The frictionless round-1 window re-pinned (2.05 → 2.06 %, the model's own).
+- **The model's humerus has no retrocondylar groove** (flat or convex at M1–M4; measured 168–97°): recorded for the bone
+  work.
+- **Waviness staged, judged** (`Layout::slacken`, `NerveSet::with_waviness`; off): sized from Table 3's extension strains
+  it raises the gauge to 10.20 %, still uniform.
+- **Vein room:** `WallChannel::rebased`, `WallReader::rebase`, the room read clamped at nought. A rigid 90° turn of a
+  closed wall: measured once −100 %, re-based every degree −2.7 %. The sweep (`VEIN_ANGLES` 60, 90, 120; a re-base
+  after every part; `VEIN_HALVINGS=6`): **90° reached** (NV3 failed from 60°), no room below nought (T11), the lateral
+  brachial vein +3.09 mm from the humerus at 90° (`salihov2022` +1.7, printed); **90° → 120° failed to converge**
+  (6.0 N, cubital fossa). 30,471 s.
+- **Checks:** workspace 1,493 passed, 24 failed (this lane's 2: Mihata's wrist strain and Table 1 gliding, measured, left failing; 22 the base's, listed), 124 ignored; clippy clean; `arm_builder --check` and `--volume --check` pass; **`arm_volume --check` fails** (the regenerated `nerves.json` moves the nerve bundles; not rebuilt, cross-lane); `sources.py check` 2,465 ok; book built; labcheck 112/112.
+- **Records:** roadmap row and step 10; `book-pass-numbers.md` "From neurovascular round 4"; data requests 1.NV4.
+
