@@ -630,9 +630,9 @@
      "kind": "ring",
      "body": "pisiform",
      "at": [
-      0.1362197232,
-      0.8004304371,
-      0.2468932163
+      0.1359495871,
+      0.7997125724,
+      0.2449821618
      ],
      "provenance": "judged",
      "note": "5 mm radial of the pisiform point of flexor carpi ulnaris in arm.json"
@@ -642,9 +642,9 @@
      "kind": "ring",
      "body": "hand",
      "at": [
-      0.1412184611,
-      0.7766458089,
-      0.2499841846
+      0.140948325,
+      0.7759279442,
+      0.2480731301
      ],
      "provenance": "measured",
      "note": "24.5 mm distal to the proximal pisiform along the hand (depukat2017)"

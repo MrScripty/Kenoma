@@ -17,7 +17,7 @@ use std::error::Error;
 use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::grasp::GRASP;
-use biomech_arm::strength::{fitted_factor, Protocol, SeoGrip};
+use biomech_arm::strength::{fitted_factor, relaxed_moment, Protocol, SeoGrip};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::{measurements, number, pose, row, strength_as, TestResult};
 
@@ -94,7 +94,12 @@ fn comparisons(definition: &ArmDefinition) -> Result<Vec<Point>, Box<dyn Error>>
                 ("forearm_pronation", -75.0),
             ],
         )?;
+        // Frey-Law subtracted each angle's relaxed torque from the peaks, so
+        // the model's relaxed muscles' moment is subtracted too (passive
+        // round M2; `elbow_strength_compared_with_frey_law_2012`).
         let (flexion, extension) = strength_as(&frey, "elbow_flexion", &q, rule(Protocol::Elbow))?;
+        let relaxed = relaxed_moment(&frey, "elbow_flexion", &q)?;
+        let (flexion, extension) = (flexion - relaxed, extension + relaxed);
         points.push(Point {
             study: "freylaw2012".into(),
             what: format!("elbow {direction} at {angle:.0}°"),

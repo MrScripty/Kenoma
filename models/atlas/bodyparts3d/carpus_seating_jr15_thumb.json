@@ -1,0 +1,1000 @@
+{
+ "schema_version": "1.0",
+ "generated_by": "tools/research/h2k/thumb_seat.py --variants, from carpus_seating_jr15.json (tools/research/jr15/write_seating.py) and carpus_seating_h2k.json's thumb_ray",
+ "report": "docs/plans/accurate-arm-baseline/reports/hand-h2l.md",
+ "sources": [
+  "andreassen2026data",
+  "bodyparts3d-2009"
+ ],
+ "units": "mm; atlas axes (x toward the subject's left, y toward the back, z up)",
+ "meaning": "The carpus and the ulna corrected together by one weighted fit of every measured forearm and wrist relation (joint round 15, tools/research/jr15/joint_fit.py): every carpal's adopted pose of carpus_seating.json translated by the fit, against the ulna shortened by `ulna.shortening_mm` and its head moved by `ulna.seat_atlas_mm` into the radius's sigmoid notch (both by the arm builder's ramp). `adopted` has carpus_seating.json's schema, so the arm builder reads either file; it holds its ulna to `ulna`. Hand round H2k: the thumb ray (first metacarpal and phalanges) seated on the trapezium by the Brown database's relations and carried by it (`adopted.thumb_ray`); every other bone of the hand moves with the capitate.",
+ "ulna": {
+  "shortening_mm": 3.911,
+  "seat_atlas_mm": [
+   -2.303098,
+   -0.778488,
+   0.457149
+  ],
+  "seat_world_m": [
+   0.000778488,
+   0.000457149,
+   0.002303098
+  ],
+  "druj_space_mm": 0.02,
+  "olecranon_mm": 3.563
+ },
+ "rcs_axes_in_atlas": {
+  "ulnar": [
+   0.9913,
+   -0.008,
+   -0.131
+  ],
+  "volar": [
+   0.0341,
+   -0.9481,
+   0.3162
+  ],
+  "distal": [
+   -0.1267,
+   -0.3179,
+   -0.9396
+  ]
+ },
+ "line_model": {
+  "capitate_proximal_pole": [
+   -253.871,
+   -118.43,
+   803.923
+  ],
+  "radiocarpal_centre": [
+   -254.1118,
+   -119.034,
+   802.1377
+  ],
+  "midcarpal_centre": [
+   -254.4128,
+   -119.789,
+   799.9061
+  ]
+ },
+ "adopted": {
+  "moved_as_one": [
+   "Scaphoid",
+   "Lunate",
+   "Triquetrum",
+   "Pisiform",
+   "Trapezium",
+   "Trapezoid",
+   "Capitate",
+   "Hamate"
+  ],
+  "fixed": [
+   "Radius",
+   "Ulna"
+  ],
+  "one_body_translation_rcs_mm": [
+   -6.14,
+   2.8,
+   -0.12
+  ],
+  "bones": {
+   "Scaphoid": {
+    "atlas_file_id": "FJ3383",
+    "rotation": [
+     [
+      0.788643811,
+      -0.508221542,
+      -0.346051737
+     ],
+     [
+      0.601296247,
+      0.755030082,
+      0.261481164
+     ],
+     [
+      0.128389111,
+      -0.414295112,
+      0.901041506
+     ]
+    ],
+    "translation": [
+     156.322428391,
+     -87.339487898,
+     63.369033711
+    ],
+    "centroid_moved_rcs_mm": [
+     -6.39,
+     3.5,
+     3.29
+    ],
+    "turned_deg": 43.8,
+    "from_target_rcs_mm": [
+     0.0,
+     -1.12,
+     0.16
+    ],
+    "attitude_error": {
+     "mean_fe_rud_twist_deg": [
+      25.7,
+      24.6,
+      -25.5
+     ],
+     "per_participant": [
+      [
+       22.4,
+       29.8,
+       -16.8
+      ],
+      [
+       22.8,
+       19.4,
+       -29.9
+      ],
+      [
+       31.8,
+       24.4,
+       -29.8
+      ]
+     ],
+     "re_posed": true
+    },
+    "moved_from_carpus_round1_rcs_mm": [
+     -0.032,
+     1.004,
+     -0.068
+    ]
+   },
+   "Lunate": {
+    "atlas_file_id": "FJ3374",
+    "rotation": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "translation": [
+     -8.326093009,
+     -2.117636623,
+     2.991329075
+    ],
+    "centroid_moved_rcs_mm": [
+     -8.14,
+     2.91,
+     -0.26
+    ],
+    "turned_deg": 0.0,
+    "from_target_rcs_mm": [
+     0.95,
+     0.08,
+     1.28
+    ],
+    "attitude_error": {
+     "mean_fe_rud_twist_deg": [
+      8.1,
+      -1.8,
+      -2.7
+     ],
+     "per_participant": [
+      [
+       7.6,
+       0.2,
+       -2.2
+      ],
+      [
+       1.9,
+       -2.3,
+       -4.6
+      ],
+      [
+       14.8,
+       -3.2,
+       -1.1
+      ]
+     ],
+     "re_posed": false
+    },
+    "moved_from_carpus_round1_rcs_mm": [
+     -0.484,
+     -0.245,
+     -0.821
+    ]
+   },
+   "Triquetrum": {
+    "atlas_file_id": "FJ3390",
+    "rotation": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "translation": [
+     -6.080654131,
+     0.450552364,
+     3.951745269
+    ],
+    "centroid_moved_rcs_mm": [
+     -6.12,
+     2.27,
+     -1.63
+    ],
+    "turned_deg": 0.0,
+    "from_target_rcs_mm": [
+     1.44,
+     2.02,
+     1.41
+    ],
+    "attitude_error": {
+     "mean_fe_rud_twist_deg": [
+      -8.6,
+      9.1,
+      -1.8
+     ],
+     "per_participant": [
+      [
+       -16.8,
+       8.8,
+       -5.5
+      ],
+      [
+       -10.1,
+       8.9,
+       -1.5
+      ],
+      [
+       0.9,
+       9.5,
+       1.5
+      ]
+     ],
+     "re_posed": false
+    },
+    "moved_from_carpus_round1_rcs_mm": [
+     -0.428,
+     -1.657,
+     -1.455
+    ]
+   },
+   "Pisiform": {
+    "atlas_file_id": "FJ3382",
+    "rotation": [
+     [
+      0.934329376,
+      -0.008499732,
+      0.356309378
+     ],
+     [
+      -0.027592684,
+      0.994990119,
+      0.096090102
+     ],
+     [
+      -0.35534105,
+      -0.099611338,
+      0.929413966
+     ]
+    ],
+    "translation": [
+     -306.750091057,
+     -85.205627323,
+     -37.100305399
+    ],
+    "centroid_moved_rcs_mm": [
+     -6.05,
+     3.88,
+     -0.68
+    ],
+    "turned_deg": 21.7,
+    "from_target_rcs_mm": [
+     1.39,
+     2.35,
+     3.24
+    ],
+    "attitude_error": {
+     "mean_fe_rud_twist_deg": [
+      5.8,
+      -20.2,
+      -5.4
+     ],
+     "per_participant": [
+      [
+       -9.1,
+       -19.4,
+       -1.7
+      ],
+      [
+       -1.0,
+       -23.2,
+       -13.5
+      ],
+      [
+       27.5,
+       -17.4,
+       -0.8
+      ]
+     ],
+     "re_posed": true
+    },
+    "moved_from_carpus_round1_rcs_mm": [
+     -1.033,
+     -1.396,
+     -1.564
+    ]
+   },
+   "Trapezium": {
+    "atlas_file_id": "FJ3388",
+    "rotation": [
+     [
+      0.995203764,
+      0.04687423,
+      0.085861948
+     ],
+     [
+      -0.010407784,
+      0.923475941,
+      -0.383515141
+     ],
+     [
+      -0.09726842,
+      0.38078208,
+      0.91953459
+     ]
+    ],
+    "translation": [
+     -69.092175092,
+     288.503987364,
+     84.877115287
+    ],
+    "centroid_moved_rcs_mm": [
+     -7.0,
+     2.87,
+     1.44
+    ],
+    "turned_deg": 23.2,
+    "from_target_rcs_mm": [
+     -1.86,
+     -1.16,
+     -1.77
+    ],
+    "attitude_error": {
+     "mean_fe_rud_twist_deg": [
+      -22.5,
+      -4.9,
+      -3.0
+     ],
+     "per_participant": [
+      [
+       -26.7,
+       -1.8,
+       2.4
+      ],
+      [
+       -26.2,
+       -6.0,
+       -3.4
+      ],
+      [
+       -14.5,
+       -6.8,
+       -8.0
+      ]
+     ],
+     "re_posed": true
+    },
+    "moved_from_carpus_round1_rcs_mm": [
+     1.855,
+     0.841,
+     1.442
+    ]
+   },
+   "Trapezoid": {
+    "atlas_file_id": "FJ3389",
+    "rotation": [
+     [
+      0.999925437,
+      -0.009787464,
+      0.007302504
+     ],
+     [
+      0.011735298,
+      0.935551844,
+      -0.352994376
+     ],
+     [
+      -0.003376951,
+      0.353053753,
+      0.935596945
+     ]
+    ],
+    "translation": [
+     -11.876519944,
+     272.166071626,
+     95.828122794
+    ],
+    "centroid_moved_rcs_mm": [
+     -5.7,
+     3.42,
+     -1.17
+    ],
+    "turned_deg": 20.7,
+    "from_target_rcs_mm": [
+     -0.61,
+     1.28,
+     0.12
+    ],
+    "attitude_error": {
+     "mean_fe_rud_twist_deg": [
+      -20.4,
+      0.6,
+      -3.3
+     ],
+     "per_participant": [
+      [
+       -26.0,
+       3.7,
+       4.0
+      ],
+      [
+       -20.6,
+       1.8,
+       -8.3
+      ],
+      [
+       -14.6,
+       -3.7,
+       -5.6
+      ]
+     ],
+     "re_posed": true
+    },
+    "moved_from_carpus_round1_rcs_mm": [
+     0.416,
+     -0.772,
+     -0.721
+    ]
+   },
+   "Capitate": {
+    "atlas_file_id": "FJ3361",
+    "rotation": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "translation": [
+     -4.025453333,
+     -2.558747783,
+     -0.006143229
+    ],
+    "centroid_moved_rcs_mm": [
+     -4.3,
+     2.41,
+     1.81
+    ],
+    "turned_deg": 0.0,
+    "from_target_rcs_mm": [
+     -0.64,
+     -0.03,
+     0.77
+    ],
+    "attitude_error": {
+     "mean_fe_rud_twist_deg": [
+      -0.0,
+      -0.0,
+      -0.0
+     ],
+     "per_participant": [
+      [
+       -0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -0.0,
+       0.0,
+       -0.0
+      ],
+      [
+       0.0,
+       -0.0,
+       -0.0
+      ]
+     ],
+     "re_posed": false
+    },
+    "moved_from_carpus_round1_rcs_mm": [
+     0.33,
+     -0.128,
+     -0.482
+    ]
+   },
+   "Hamate": {
+    "atlas_file_id": "FJ3367",
+    "rotation": [
+     [
+      0.993084507,
+      0.104362042,
+      0.05377478
+     ],
+     [
+      -0.089918756,
+      0.970628127,
+      -0.223149404
+     ],
+     [
+      -0.075483642,
+      0.216770854,
+      0.97329986
+     ]
+    ],
+    "translation": [
+     -36.081344395,
+     145.165054117,
+     28.45115971
+    ],
+    "centroid_moved_rcs_mm": [
+     -4.03,
+     2.37,
+     1.35
+    ],
+    "turned_deg": 14.4,
+    "from_target_rcs_mm": [
+     0.75,
+     -2.19,
+     -0.11
+    ],
+    "attitude_error": {
+     "mean_fe_rud_twist_deg": [
+      -13.3,
+      -4.9,
+      2.5
+     ],
+     "per_participant": [
+      [
+       -12.5,
+       -0.7,
+       5.0
+      ],
+      [
+       -8.5,
+       -2.3,
+       7.9
+      ],
+      [
+       -19.0,
+       -11.7,
+       -5.5
+      ]
+     ],
+     "re_posed": true
+    },
+    "moved_from_carpus_round1_rcs_mm": [
+     -0.279,
+     2.706,
+     1.051
+    ]
+   }
+  },
+  "capitate_proximal_pole": [
+   -258.2802,
+   -121.2604,
+   803.5477
+  ],
+  "radiocarpal_centre": [
+   -258.521,
+   -121.8645,
+   801.7624
+  ],
+  "midcarpal_centre": [
+   -258.822,
+   -122.6195,
+   799.5308
+  ],
+  "gaps_mm": {
+   "Scaphoid-Lunate": {
+    "atlas": -0.05,
+    "reseated": 1.6,
+    "window": [
+     0.61,
+     2.11
+    ],
+    "inside": true
+   },
+   "Scaphoid-Trapezium": {
+    "atlas": 0.12,
+    "reseated": 0.58,
+    "window": [
+     0.41,
+     0.75
+    ],
+    "inside": true
+   },
+   "Scaphoid-Trapezoid": {
+    "atlas": 1.68,
+    "reseated": 0.39,
+    "window": [
+     0.22,
+     0.53
+    ],
+    "inside": true
+   },
+   "Scaphoid-Capitate": {
+    "atlas": -0.68,
+    "reseated": 0.44,
+    "window": [
+     0.36,
+     0.55
+    ],
+    "inside": true
+   },
+   "Scaphoid-Radius": {
+    "atlas": 0.52,
+    "reseated": 0.77,
+    "window": [
+     0.62,
+     0.91
+    ],
+    "inside": true
+   },
+   "Lunate-Triquetrum": {
+    "atlas": -0.01,
+    "reseated": 0.62,
+    "window": [
+     0.52,
+     0.78
+    ],
+    "inside": true
+   },
+   "Lunate-Capitate": {
+    "atlas": 0.16,
+    "reseated": 0.62,
+    "window": [
+     0.52,
+     0.77
+    ],
+    "inside": true
+   },
+   "Lunate-Hamate": {
+    "atlas": 0.67,
+    "reseated": 2.26,
+    "window": [
+     0.7,
+     3.86
+    ],
+    "inside": true
+   },
+   "Lunate-Radius": {
+    "atlas": 4.81,
+    "reseated": 0.61,
+    "window": [
+     0.78,
+     1.55
+    ],
+    "inside": false
+   },
+   "Lunate-Ulna": {
+    "atlas": 1.47,
+    "reseated": 5.59,
+    "window": [
+     2.04,
+     4.71
+    ],
+    "inside": false
+   },
+   "Triquetrum-Pisiform": {
+    "atlas": -0.02,
+    "reseated": 0.75,
+    "window": [
+     0.6,
+     0.86
+    ],
+    "inside": true
+   },
+   "Triquetrum-Capitate": {
+    "atlas": 6.05,
+    "reseated": 4.61,
+    "window": [
+     2.09,
+     6.96
+    ],
+    "inside": true
+   },
+   "Triquetrum-Hamate": {
+    "atlas": -0.02,
+    "reseated": 0.44,
+    "window": [
+     0.4,
+     0.44
+    ],
+    "inside": true
+   },
+   "Pisiform-Hamate": {
+    "atlas": 3.44,
+    "reseated": 4.23,
+    "window": [
+     3.83,
+     6.12
+    ],
+    "inside": true
+   },
+   "Trapezium-Trapezoid": {
+    "atlas": 0.04,
+    "reseated": 0.18,
+    "window": [
+     0.12,
+     0.2
+    ],
+    "inside": true
+   },
+   "Trapezoid-Capitate": {
+    "atlas": -0.18,
+    "reseated": 0.23,
+    "window": [
+     0.07,
+     0.45
+    ],
+    "inside": true
+   },
+   "Capitate-Hamate": {
+    "atlas": 0.16,
+    "reseated": 0.23,
+    "window": [
+     0.07,
+     0.29
+    ],
+    "inside": true
+   }
+  },
+  "deepest_overlap_mm": 0.0,
+  "carpometacarpal_gaps_mm": {
+   "Trapezium-Mc1": -4.23,
+   "Trapezoid-Mc2": 1.65,
+   "Capitate-Mc3": -1.07,
+   "Hamate-Mc4": -1.35,
+   "Hamate-Mc5": -0.32,
+   "Capitate-Mc2": -1.32,
+   "Trapezium-Mc2": 4.65
+  },
+  "hand_translation_rcs_mm": [
+   -3.97,
+   2.29,
+   1.33
+  ],
+  "carpometacarpal_gaps_hand_moved_mm": {
+   "Trapezium-Mc1": -2.06,
+   "Trapezoid-Mc2": 3.11,
+   "Capitate-Mc3": 0.04,
+   "Hamate-Mc4": -0.19,
+   "Hamate-Mc5": -0.96,
+   "Capitate-Mc2": 0.87,
+   "Trapezium-Mc2": 1.77
+  },
+  "thumb_ray": {
+   "files": {
+    "FJ3350": "first metacarpal",
+    "FJ3327": "thumb proximal phalanx",
+    "FJ3198": "thumb distal phalanx"
+   },
+   "carried_by": "Trapezium",
+   "relative_rotation": [
+    [
+     0.995203764,
+     -0.010407784,
+     -0.09726842
+    ],
+    [
+     0.04687423,
+     0.923475941,
+     0.38078208
+    ],
+    [
+     0.085861948,
+     -0.383515141,
+     0.91953459
+    ]
+   ],
+   "relative_translation": [
+    70.162546874,
+    -293.883341443,
+    37.332202016
+   ],
+   "rotation": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "translation": [
+    -9.836284103,
+    2.062090728,
+    0.475256252
+   ],
+   "moved_from_the_hand_rcs_mm": {
+    "distal": -1.1851,
+    "ulnar": -5.8603,
+    "palmar": -4.4269
+   },
+   "moved_from_the_hand_atlas_mm": [
+    -5.8108,
+    4.6208,
+    0.4814
+   ],
+   "moved_mm": 7.44,
+   "soft_band": {
+    "origin": [
+     -275.5147,
+     -129.975,
+     792.0961
+    ],
+    "along": [
+     -0.632379,
+     -0.410219,
+     -0.657127
+    ],
+    "band_mm": [
+     -12.558,
+     0.0
+    ],
+    "held": {
+     "FJ1498": {
+      "band_mm": [
+       3.396,
+       45.574
+      ],
+      "meaning": "flexor pollicis longus: from the flexor retinaculum's distal edge (FJ1471) to the first metacarpal's head"
+     }
+    },
+    "meaning": "judged: the share of the ray's move (beyond the hand's) that a point of a muscle surface ending on the ray takes, by its drawn position along the first metacarpal's long axis (`along`, distal) from `origin` (the drawn base's centroid): none up to the level of the radial styloid's tip, where the first dorsal compartment holds the thumb's tendons to the radius, all from the base on, linear between; for a surface in `held`, over its own band"
+   },
+   "brown_equal_sex": {
+    "trapeziometacarpal_space_mm": {
+     "mean": 0.572,
+     "sd": 0.253,
+     "by_sex": {
+      "F": {
+       "mean": 0.517,
+       "sd": 0.155,
+       "n": 30
+      },
+      "M": {
+       "mean": 0.627,
+       "sd": 0.313,
+       "n": 30
+      }
+     }
+    },
+    "base_from_trapezium_rcs_mm": {
+     "mean": [
+      2.053,
+      -5.95,
+      -2.872
+     ],
+     "sd": [
+      1.471,
+      1.489,
+      2.154
+     ],
+     "by_sex": {
+      "F": {
+       "mean": [
+        1.942,
+        -6.103,
+        -2.579
+       ],
+       "sd": [
+        1.509,
+        1.515,
+        2.766
+       ],
+       "n": 30
+      },
+      "M": {
+       "mean": [
+        2.165,
+        -5.797,
+        -3.165
+       ],
+       "sd": [
+        1.422,
+        1.447,
+        1.207
+       ],
+       "n": 30
+      }
+     }
+    },
+    "wrists": 60,
+    "by_sex": {
+     "F": 30,
+     "M": 30
+    }
+   },
+   "with_the_hand": {
+    "trapeziometacarpal_space_mm": -2.537,
+    "base_from_trapezium_rcs_mm": [
+     3.831,
+     -0.501,
+     0.27
+    ],
+    "from_brown_mean_sd": [
+     1.209,
+     3.659,
+     1.459,
+     -12.29
+    ]
+   },
+   "carried_as_the_atlas_draws_it_on_the_trapezium": {
+    "trapeziometacarpal_space_mm": -1.071,
+    "base_from_trapezium_rcs_mm": [
+     5.485,
+     -2.11,
+     -0.372
+    ],
+    "from_brown_mean_sd": [
+     2.333,
+     2.579,
+     1.161,
+     -6.493
+    ]
+   },
+   "seated": {
+    "trapeziometacarpal_space_mm": 0.545,
+    "base_from_trapezium_rcs_mm": [
+     2.646,
+     -6.361,
+     -4.157
+    ],
+    "from_brown_mean_sd": [
+     0.403,
+     -0.276,
+     -0.597,
+     -0.109
+    ]
+   },
+   "meaning": "Hand round H2l (derived): the default seat's thumb ray (carpus_seating_h2k.json, hand H2k: carpus round 7's fit to the Brown carpal database, akhbari2019) carried on this seat's trapezium with the same placement relative to it (relative_rotation, relative_translation), so that a variant re-seating the carpus keeps the first metacarpal on its trapezium as the default does. moved_from_the_hand is from this seat's capitate."
+  }
+ }
+}

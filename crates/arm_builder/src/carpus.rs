@@ -54,6 +54,35 @@ pub struct CarpusSpec {
     /// row (`crate::pisiform`).
     #[serde(default)]
     pub pisiform_slides: bool,
+    /// Carpus round 6: the pisiform's own measured turns with the wrist
+    /// (`akhbari2019`'s Brown carpal database, derived by
+    /// `tools/research/cr6/pisiform_kinematics.py`). Recorded here; used
+    /// only with `pisiform_measured`.
+    #[serde(default)]
+    pub pisiform_coupling: Option<PisiformCouplingSpec>,
+    /// With the pisiform body: turn it by `pisiform_coupling` about the
+    /// radiocarpal centre instead of riding on the proximal row.
+    #[serde(default)]
+    pub pisiform_measured: bool,
+    /// Carpus round 7: flexor carpi ulnaris's continuation beyond the
+    /// pisiform (the pisohamate and pisometacarpal ligaments) goes slack
+    /// when its span is shorter than at the neutral wrist, instead of
+    /// counting as tendon at every length (`crate::pisiform`).
+    #[serde(default)]
+    pub pisiform_ligament_slack: bool,
+}
+
+/// The pisiform's turns per degree of the hand's (the capitate's) turns
+/// against the radius, as [`RowCoupling`] gives the row's.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PisiformCouplingSpec {
+    pub fe_per_fe: f64,
+    pub fe_per_rud: f64,
+    pub rud_per_fe: f64,
+    pub rud_per_rud: f64,
+    pub source: String,
+    pub note: String,
 }
 
 fn spec_error(message: impl Into<String>) -> BuildError {
@@ -195,6 +224,29 @@ pub fn build(
                 d.norm()
             ),
         });
+        if let Some(ray) = seat.thumb_ray() {
+            let (_, t) = ray.placement();
+            let beyond = t - d;
+            let (start, end) = ray.band();
+            provenance.push(Provenance {
+                of: "thumb_ray_seated".into(),
+                kind: "derived".into(),
+                source: "akhbari2019".into(),
+                note: format!(
+                    "Hand H2k: the thumb ray (first metacarpal and phalanges) is carried by the {} \
+                     (the bone it articulates with), seated on it by carpus round 7's fit to the Brown \
+                     carpal database's relations (60 wrists, the sexes weighted equally; \
+                     tools/research/cr7/out_carpal_relations.json, thumb_ray_fit; \
+                     tools/research/h2k/thumb_seat.py), {:.2} mm beyond the hand's move, its attitude \
+                     kept (judged). The surfaces of the {} muscles that end on it take that move from \
+                     {start:.1} to {end:.1} mm along the first metacarpal's long axis from its base \
+                     (judged).",
+                    ray.carried_by().to_lowercase(),
+                    beyond.norm(),
+                    ray.soft().len()
+                ),
+            });
+        }
     }
     if spec.series {
         provenance.push(Provenance {
@@ -234,7 +286,21 @@ pub fn build(
         let mut with_row = definition.clone();
         with_row.carpus = Some(carpus.clone());
         with_row.muscles.clear();
-        let pisiform = crate::pisiform::build(atlas, frames, &with_row, spec.pisiform_slides)?;
+        let measured = if spec.pisiform_measured {
+            Some(spec.pisiform_coupling.as_ref().ok_or_else(|| {
+                spec_error("`pisiform_measured` is on but there is no `pisiform_coupling`")
+            })?)
+        } else {
+            None
+        };
+        let pisiform = crate::pisiform::build(
+            atlas,
+            frames,
+            &with_row,
+            spec.pisiform_slides,
+            measured,
+            spec.pisiform_ligament_slack,
+        )?;
         carpus.row_meshes.retain(|mesh| *mesh != pisiform.mesh);
         carpus.pisiform = Some(pisiform);
     }

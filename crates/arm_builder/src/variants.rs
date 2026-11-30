@@ -64,6 +64,17 @@ struct Variant {
     /// follows; the file must record the same ulna as the committed one.
     #[serde(default)]
     carpus_seating: Option<String>,
+    /// Carpus round 6: whether the pisiform turns by its measured coupling
+    /// (`[carpus] pisiform_coupling` of `spec.toml`) or rides on the
+    /// proximal row. Unset keeps `spec.toml`'s choice (measured since
+    /// carpus round 7), so `false` measures the old row rule.
+    #[serde(default)]
+    pisiform_measured: Option<bool>,
+    /// Carpus round 7: whether flexor carpi ulnaris's continuation beyond
+    /// the pisiform goes slack below its neutral span (`[carpus]
+    /// pisiform_ligament_slack`); unset keeps `spec.toml`'s choice.
+    #[serde(default)]
+    pisiform_ligament_slack: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -173,6 +184,24 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             }
             intrinsic.source = change.source.clone();
             intrinsic.note = format!("Variant `{}`: {}", variant.name, change.locator);
+        }
+        if let Some(measured) = variant.pisiform_measured {
+            let carpus = spec.carpus.as_mut().ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "variant `{}`: spec.toml has no [carpus] whose pisiform to turn",
+                    variant.name
+                ))
+            })?;
+            carpus.pisiform_measured = measured;
+        }
+        if let Some(slack) = variant.pisiform_ligament_slack {
+            let carpus = spec.carpus.as_mut().ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "variant `{}`: spec.toml has no [carpus] whose ligaments to change",
+                    variant.name
+                ))
+            })?;
+            carpus.pisiform_ligament_slack = slack;
         }
         let reseated = match &variant.carpus_seating {
             Some(path) => {

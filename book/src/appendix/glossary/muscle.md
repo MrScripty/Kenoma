@@ -4,6 +4,8 @@
 
 **Activation** — the share of a fibre's force-making machinery that is switched on, a number from 0 to 1 that multiplies its active force.
 
+**Activation floor** — the least activation the controller ever asks of a muscle, 0.01 (OpenSim's default); a numerical choice, not a measurement. With the forearm balanced palm down, the floor on the supinators turns it with about 0.15 N·m.
+
 **Activation horizon** — in computed muscle control, the time $T$ in which each activation is steered to close the gap to its wanted value; the controller asks for the activations wanted one horizon ahead, so that they arrive when they are wanted.
 
 **Active force–length curve** — the fraction of the maximum isometric force that a fully active fibre can hold at each normalised length; its value is the length factor.
@@ -21,6 +23,8 @@
 **Assumed value** — a number in a model taken from a published study that assumed it and did not measure it.
 
 **Attachment area** — the part of a muscle's surface that lies on the bone it attaches to.
+
+**Balanced joint** — a joint that nothing but the muscles holds, so the controller must find activations that give its moment as well; the forearm's turn in Naito's task, where people kept the palm up or down by their own muscles. Compare **held joint**.
 
 **Belly** — the thick middle part of a muscle, between its tendons.
 
@@ -106,6 +110,8 @@
 
 **Head** — one of the separate parts in which some muscles begin, each with its own origin; the biceps has two and the triceps three.
 
+**Held joint** — a joint a support keeps still, so the muscles need supply no moment about it; the curl's controller holds the forearm's turn this way. Compare **balanced joint**.
+
 **Hill's hyperbola** — A. V. Hill's 1938 relation between load and shortening speed, $(P + a)(v + b) = (P_0 + a)\,b$.
 
 **Hill-type model** — a muscle model made of a contractile element that follows force–length and force–velocity curves, with one spring beside it and another in series.
@@ -135,6 +141,8 @@
 **Lateral collateral ligaments** — the ligaments on the outer side of the elbow, from the lateral epicondyle: one part blends into the ring that holds the head of the radius, another runs to the ulna.
 
 **Law of cosines** — the rule that gives the third side of a triangle from the other two sides and the angle between them.
+
+**Least turn (of a wrap)** — the smallest angle a muscle path's wrap round a cylinder may take; the wrap is chosen between it and one full turn more, so a path whose wrap falls below its least turn jumps to a whole extra turn.
 
 **Length factor** — the value of the active force–length curve at the fibre's present length.
 
@@ -224,6 +232,8 @@
 
 **Reference pose** — the pose in which the geometry of a model is written down.
 
+**Relaxed moment** — the joint moment of every muscle at rest, from passive fibre force alone; dynamometer studies such as Frey-Law's subtract the relaxed torque from each peak, and the model's comparisons with them subtract its relaxed moment.
+
 **Residual force enhancement** — the higher steady force of a fibre that has just been stretched while active, compared with the same fibre held at that length throughout.
 
 **Retinaculum** — a band of dense connective tissue that crosses a group of tendons and is fastened to the bones on either side, holding the tendons against the bones where they pass a joint.
@@ -235,6 +245,8 @@
 **Sarcomere-length normalisation** — scaling a measured fibre to the length it would have at a standard sarcomere length, 2.7 µm in the arm model, so that fibres fixed at different stretches can be compared.
 
 **Series elastic element** — the spring in line with the fibres in a Hill-type model; it stands for the tendon.
+
+**Set angle and measured angle** — the angle a dynamometer is set to, and the joint's own angle measured during the contraction; under a maximal effort the two can differ by 20° near the straight elbow.
 
 **Share rule** — a muscle's volume set to its measured fraction of a set of muscles, with the set's total kept or itself measured.
 

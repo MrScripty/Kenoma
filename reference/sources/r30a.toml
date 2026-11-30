@@ -16,11 +16,11 @@ notes = "R30a, full text (pp. 265-267). Intraoperative laser diffraction of flex
 citation = "Moojen TM, Snel JG, Ritt MJ, Venema HW, den Heeten GJ, Bos KE (2001). Pisiform kinematics in vivo. Journal of Hand Surgery (American) 26:901-907."
 doi = "10.1053/jhsu.2001.26199"
 url = "https://europepmc.org/article/MED/11561244"
-read = "abstract"
-verified = "2026-11-28"
+read = "full"
+verified = "2026-11-29"
 licence = "closed"
 licence_class = "closed"
-notes = "R30a, abstract. Spiral CT of healthy volunteers' wrists in ulnar-radial deviation (n 11) and flexion-extension (n 5), 3-D matching (error < 0.5 mm, 0.4 deg). In radial deviation the pisiform flexes while the triquetrum extends; in ulnar deviation the triquetrum deviates ulnarly and extends more; in extension the pisiform translates over the distal triquetrum, pressed on it; in flexion it moves away from the triquetrum, translating proximally. The only in vivo measurement of the pisiform's own motion found; the model has it ride rigidly on the triquetrum. Numbers in the closed full text (data request)."
+notes = "Carpus round 6: read in full as chapter 6 of the authors' open thesis (moojen2003thesis), which reprints the paper. 11 right wrists of healthy volunteers (7 men, 4 women, mean 32 y); deviation in 9 to 11, flexion and extension in 5. Table VI-I (the pisiform against the radius) is in reference/measurements/i_pisiform_motion.csv and tests the model (carpus_round6.rs). At 20 degrees of ulnar deviation the pisiform deviates 5.6 (SD 4.9) and extends 3.4 (9.0); the triquetrum 13.9 and 20.1. The abstract's 'in radial deviation the pisiform flexes' contradicts the tables and the results text (it extends); the tables are used. R30a, abstract. Spiral CT of healthy volunteers' wrists in ulnar-radial deviation (n 11) and flexion-extension (n 5), 3-D matching (error < 0.5 mm, 0.4 deg). In radial deviation the pisiform flexes while the triquetrum extends; in ulnar deviation the triquetrum deviates ulnarly and extends more; in extension the pisiform translates over the distal triquetrum, pressed on it; in flexion it moves away from the triquetrum, translating proximally. The only in vivo measurement of the pisiform's own motion found; the model has it ride rigidly on the triquetrum. Numbers in the closed full text (data request)."
 
 [okeefe2013]
 citation = "O'Keefe KD, Werner FW, Boyette M, Palmer AK, Garcia-Elias M, Harley BJ (2013). Effect of pisiform excision or pisotriquetral arthrodesis as a treatment for pisotriquetral arthritis: a biomechanical study. Journal of Hand Surgery (American) 38(10):1913-1918."

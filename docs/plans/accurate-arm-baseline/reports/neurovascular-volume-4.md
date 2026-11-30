@@ -35,7 +35,8 @@ in counts where the run prints them. Logs are in `/tmp/nv4/*.log` (not committed
      the reference pose; `munro2024` 32.1 ± 4.8 mm, 31.85 mm with the sexes weighted equally). It moves 9.5 mm distally
      along the course from 0° to 90°.
    - The nerve is held in its groove by default (judged, per R42a; instability is not the default).
-   - **Mihata Table 3 now passes: 6.85 % against 9.3 ± 2.6 % (it was 6.39 %, failing).** The no-slide bound is +21.0 %
+   - **Mihata Table 3 now passes: 6.85 % against 9.3 ± 2.6 % (it was 6.39 %, failing; 6.84 % after the final
+     merge, section 6b).** The no-slide bound is +21.0 %
      (it was +0.00 %). The band was not touched.
    - The six segments are still uniform (+6.85 % each, against 6.4 → 14.1 %), because the opened gauge has no grip.
      A gradient needs a grip of the groove on the nerve, which is unmeasured.
@@ -362,6 +363,34 @@ All at 45 W, after merging `feature/accurate-arm-baseline` at `7a2f491c` (hand H
 - **Proofs:** not touched.
 
 ---
+
+## 6b. After the final merge (`614c3c59`: carpus round 6's measured pisiform, hands H2m and H2n)
+
+The pisiform's new seat moves the ulnar line's Guyon's canal stations by about 2 mm. `nerves.json` was regenerated on
+the merged arm (`--check` ok after). The prints that moved, before → after the merge:
+
+| Reading | Before | After |
+|---|---|---|
+| Mihata Table 3 (asserted) | 6.85 % | **6.84 %: still passes** |
+| Bead gauge; segments | 6.85 % each | 6.84 % each |
+| From slack, 0° and 90° | +7.95, +14.80 % | +7.94, +14.77 % |
+| Radius 9.2 / 12.6 mm | 6.56 / 8.25 % | 6.54 / 8.23 % |
+| Staged waviness | 10.20 % | 10.18 % |
+| Table 4, wrist (asserted) | 0.10 % | **0.08 %: fails** |
+| Table 1 gliding, 90° supinated (asserted) | 0.13–0.17 mm | **0.10–0.14 mm: fails** |
+| Table 1, extended / 90° pronated | 0.02–0.03 / 0.14–0.19 mm | 0.01–0.02 / 0.10–0.13 mm |
+| Table 5, forearm (asserted) | +0.01 % | −0.00 %: passes |
+| `nagashima2022` | +5.57 % | +5.54 % |
+| `wright2001` frictionless at the groove's entry | 6.78 mm | 6.79 mm |
+| Ulnar slack length; frictionless whole-line strain | 740 mm; 2.06 % | 738 mm; 2.07 % (the re-pinned window, 2.06 ± 0.01, holds) |
+| The largest living moment in the wrist motion (the chapter) | 0.18 % (0.14 % on the base's stale file) | 0.16 % |
+
+Unchanged: the no-slide bound (+21.00 %), `novak2012` (7.78 and 1.37 mm), the groove's entry (9.34 and 5.09 mm),
+`nagashima2021` (7.16 mm), the roof span. `nerves` is 17 of 19 again (the same two wrist tests failing), and
+`biomech_labs` `arm_nerves` is 3/3 with the chapter re-measured. The chapters (`arm/nerves.md`, `arm/limits.md`,
+`accuracy/disagreements.md`, `accuracy/evidence.md`) quote the merged values. The workspace count of section 6 was taken
+before this merge. The upstream lanes changed no nerve or vein code, so a full re-run was not repeated: the nerve and lab
+tests that read the changed file were.
 
 ## 7. For the lead
 

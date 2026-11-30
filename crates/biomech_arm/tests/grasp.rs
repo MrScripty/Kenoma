@@ -12,7 +12,8 @@ use std::error::Error;
 use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::grasp::{HandleContact, GRASP};
-use biomech_arm::strength::Protocol;
+use biomech_arm::passive_range;
+use biomech_arm::strength::{Protocol, VOLUNTARY};
 use biomech_arm::Arm;
 use common::hand::every_10_ms;
 use common::{moment_arm, pose, strength_as, TestResult};
@@ -217,9 +218,13 @@ fn lever(arm: &Arm) -> Result<f64, Box<dyn Error>> {
 
 #[test]
 fn grip_strength_compared_with_measurements() -> TestResult {
-    // Maximal grip with the wrist where the men chose it, 402.1 (SD 131.4) N
-    // (O'Driscoll et al. 1992, as quoted by mcfarland2023; R18e section
-    // 7.3), and about 27 per cent weaker with the wrist moved into flexion.
+    // Maximal grip with the wrist where its owner chose it (35° of
+    // extension), 402.1 (SD 131.4) N, men and women together (O'Driscoll et
+    // al. 1992, as quoted by mcfarland2023; R18e section 7.3). Hand H2m:
+    // mcfarland2023's "about 27 per cent weaker shifted in flexion" is the
+    // wrist at 15° of extension against 35°; O'Driscoll tested no flexed
+    // wrist. The flexed wrist is compared like for like in
+    // `grip_with_the_wrist_held_by_its_own_muscles_against_mogk2003`.
     let arm = grasping_arm()?;
     println!("wrist flexion: grip force N");
     let mut best = (0.0_f64, 0.0);
@@ -246,6 +251,131 @@ fn grip_strength_compared_with_measurements() -> TestResult {
         flexed < strongest,
         "grip with the wrist flexed {flexed:.0} N"
     );
+    Ok(())
+}
+
+/// Hand H2m: the largest grip with nothing but the muscles holding the
+/// wrist, as when a person holds a dynamometer whose squeeze is internal to
+/// the hand: the closing moment at the knuckles over the squeeze's lever,
+/// with the muscles' moments about wrist flexion and deviation balanced,
+/// each muscle between rest (0) and its tendon force at the voluntary
+/// ceiling (`VOLUNTARY`, tendon in balance, as the grasp laboratory). Returns
+/// the grip and the muscles at their ceiling.
+fn grip_with_the_wrist_held(arm: &Arm, wrist: f64) -> Result<(f64, Vec<String>), Box<dyn Error>> {
+    let grasp = arm.definition.grasp.as_ref().ok_or("no grasp")?;
+    let q = with_grasp(
+        arm,
+        pose(arm, &[("elbow_flexion", 90.0), ("wrist_flexion", wrist)])?,
+        grasp.handle.closure.to_degrees(),
+    )?;
+    let balanced = [
+        arm.coordinate("wrist_flexion").ok_or("no wrist")?,
+        arm.coordinate("wrist_deviation").ok_or("no deviation")?,
+        arm.coordinate(GRASP).ok_or("no grasp")?,
+    ];
+    let skeleton = arm.model.skeleton();
+    let kinematics = skeleton.kinematics(&q)?;
+    let mut names = Vec::new();
+    let mut columns = Vec::new();
+    let mut upper = Vec::new();
+    for muscle in arm.model.muscles() {
+        let path = muscle.path.state_in(skeleton, &q, &kinematics)?;
+        let arms: Vec<f64> = balanced.iter().map(|&c| path.moment_arms[c]).collect();
+        if arms.iter().all(|r| r.abs() < 1e-9) {
+            continue;
+        }
+        let ceiling = muscle
+            .parameters
+            .equilibrium(path.length, 0.0, VOLUNTARY)
+            .map_or(0.0, |state| state.tendon_force);
+        names.push(muscle.name.clone());
+        columns.push(arms);
+        upper.push(ceiling);
+    }
+    let rows = nalgebra::DMatrix::from_fn(3, columns.len(), |i, j| columns[j][i]);
+    let goal = DVector::from_column_slice(&[0.0, 0.0, 1.0]);
+    let (closing, forces) = common::lp::largest(&rows, &goal, &upper).ok_or("no solution")?;
+    let at_ceiling = names
+        .into_iter()
+        .zip(forces.iter().zip(&upper))
+        .filter(|(_, (f, u))| **u > 0.0 && **f >= 0.99 * **u)
+        .map(|(n, _)| n)
+        .collect();
+    Ok((closing / lever(arm)?, at_ceiling))
+}
+
+#[test]
+fn grip_with_the_wrist_held_by_its_own_muscles_against_mogk2003() -> TestResult {
+    // Hand H2m. Measured (mogk2003, full; 5 M, 23.0 (1.6) y, and 5 F,
+    // 25.2 (1.1) y; seated, elbow 105°, the forearm on a platform and the
+    // hand and wrist unsupported, so the subject held the wrist; MIE
+    // dynamometer, 5.0 cm span; Table 2, forearm neutral): men 393 (97) N
+    // with the wrist neutral and 213 (69) N at 45° of flexion; women
+    // 249 (30) and 146 (19) N. Derived: each sex's loss at 45°, men 45.8,
+    // women 41.4 per cent; the sexes weighted equally 43.6 per cent; the
+    // neutral grip's pooled norm 321 (102) N (the mixture of the sexes with
+    // equal weights). Like for like, the model holds its wrist with its own
+    // muscles (`grip_with_the_wrist_held`), the elbow at 90° (105° measured,
+    // judged near enough for the wrist), the forearm at its zero.
+    // - The neutral grip within 1 SD of the pooled norm.
+    // - The loss at 45° of flexion within 10 points of 43.6 per cent
+    //   (judged window: no subject-level spread of the loss is printed). The
+    //   other studies agree: 46 per cent at 30° with the wrist splinted
+    //   (bhardwaj2011, 100 adults, 60 M, 40 F, not split by sex), about 33
+    //   per cent at 28° against the subjects' "neutral" (caumes2019).
+    // - The strongest posture in extension, from 15° to 50° (judged band:
+    //   the measured peaks lie at 15-35°, odriscoll1992grip's at 35°,
+    //   li2002wrist's at 20°; at 45-47° grip is 0-20 per cent below them,
+    //   and no study went past 50°).
+    let arm = grasping_arm()?;
+    let mut best = (0.0_f64, 0.0);
+    println!("wrist flexion: grip with the wrist held by its muscles, N");
+    for step in -16..=10 {
+        let wrist = 5.0 * f64::from(step);
+        let (force, _) = grip_with_the_wrist_held(&arm, wrist)?;
+        println!("{wrist:.0}°: {force:.0}");
+        if force > best.0 {
+            best = (force, wrist);
+        }
+    }
+    let (neutral, binding) = grip_with_the_wrist_held(&arm, 0.0)?;
+    let (flexed, binding_flexed) = grip_with_the_wrist_held(&arm, 45.0)?;
+    let loss = 1.0 - flexed / neutral;
+    let mixture = |men: (f64, f64), women: (f64, f64)| {
+        let mean = (men.0 + women.0) / 2.0;
+        let variance =
+            (men.1 * men.1 + women.1 * women.1) / 2.0 + ((men.0 - women.0) / 2.0).powi(2);
+        (mean, variance.sqrt())
+    };
+    let (norm, sd) = mixture((393.0, 97.0), (249.0, 30.0));
+    let measured_loss = ((1.0 - 213.0 / 393.0) + (1.0 - 146.0 / 249.0)) / 2.0;
+    println!(
+        "neutral {neutral:.0} N ({:+.2} SD of the pooled {norm:.0} ({sd:.0}) N), at its ceiling: {}",
+        (neutral - norm) / sd,
+        binding.join(", ")
+    );
+    println!(
+        "45° of flexion {flexed:.0} N, {:.1} per cent less (mogk2003, sexes equal: {:.1}), at its ceiling: {}",
+        100.0 * loss,
+        100.0 * measured_loss,
+        binding_flexed.join(", ")
+    );
+    println!("strongest {:.0} N at {:.0}°", best.0, best.1);
+    let mut misses = Vec::new();
+    if ((neutral - norm) / sd).abs() >= 1.0 {
+        misses.push(format!("neutral grip {neutral:.0} N"));
+    }
+    if (loss - measured_loss).abs() > 0.10 {
+        misses.push(format!(
+            "the grip falls {:.1} per cent at 45° of flexion, where mogk2003's subjects lost {:.1}",
+            100.0 * loss,
+            100.0 * measured_loss
+        ));
+    }
+    if !(-50.0..=-15.0).contains(&best.1) {
+        misses.push(format!("strongest at {:.0}°", best.1));
+    }
+    assert!(misses.is_empty(), "{}", misses.join("; "));
     Ok(())
 }
 
@@ -298,9 +428,34 @@ fn the_fingers_close_as_the_wrist_extends_with_the_muscles_at_rest() -> TestResu
         }
         Ok((low + high) / 2.0)
     };
+    // Passive round M2 (the lead's decision after R43a): the passive curve
+    // (persad2021) is measured only to a normalised fibre length of 1.344.
+    // Every pose the test asks for, at the drawn grasp angle and at the
+    // bisection's two bounds, is checked first, and each muscle beyond the
+    // measured range is flagged (muscle, pose, l). With the wrist flexed
+    // 60° and the fingers closed, extensor indicis goes past it, and its
+    // stretched tendon finds no balance below the muscle model's 5 F0
+    // search limit, so the test stops with that error. That is the curve's
+    // extrapolation, which is flagged and not tuned: the limit is not
+    // raised and the curve is not capped (R43a sections 1 and 3.4).
+    let flag = |wrist: f64, grasp: f64| -> TestResult {
+        let q = with_grasp(
+            &arm,
+            pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", wrist)])?,
+            grasp,
+        )?;
+        let at = format!("elbow 90°, wrist flexed {wrist:.0}°, grasp {grasp:.1}°");
+        for line in passive_range::flags(&arm, &q, Tendon::Stretchy, &at)? {
+            println!("{line}");
+        }
+        Ok(())
+    };
     println!("wrist flexion: passive closing moment at 15.8° N·m | resting grasp angle");
     let mut previous: Option<(f64, f64)> = None;
     for wrist in [60.0, 30.0, 0.0, -30.0, -60.0] {
+        for grasp in [15.8, 0.0, 90.0] {
+            flag(wrist, grasp)?;
+        }
         let moment = passive_moment(wrist, 15.8)?;
         let angle = rest(wrist)?;
         println!("{wrist:.0}°: {moment:.3} | {angle:.1}°");
@@ -947,5 +1102,114 @@ fn an_object_heavier_than_it_looks_slips_and_the_reflex_recovers_the_grip() -> T
     );
     assert!((0.070..=0.200).contains(&recovered), "{recovered:.3} s");
     assert!(after >= 1.0, "slipped again ({after:.3})");
+    Ok(())
+}
+
+#[test]
+fn the_long_finger_tendons_paths_are_continuous_over_the_grasps_range() -> TestResult {
+    // Hand H2j (passive round M2's finding): each long finger tendon is held
+    // on a pulley at the knuckles, so its path length changes with the
+    // grasp by its moment arm per radian, smoothly. At grasp 0° the
+    // extensors' pulleys used to wind one full turn more (extensor indicis
+    // 46 mm longer than at 5°). Here every step of a quarter degree over the
+    // whole range, at the tenodesis test's wrist angles, changes each path
+    // by no more than twice its moment arm times the step, and the moment
+    // arm stays the pulley's to 0.1 mm.
+    let arm = grasping_arm()?;
+    let index = arm.coordinate(GRASP).ok_or("no grasp")?;
+    let names = [
+        "flexor_digitorum_superficialis",
+        "flexor_digitorum_superficialis_radial",
+        "flexor_digitorum_profundus",
+        "extensor_digitorum",
+        "extensor_indicis",
+        "extensor_digiti_minimi",
+    ];
+    let step = 0.25_f64;
+    for wrist in [60.0, 30.0, 0.0, -30.0, -60.0] {
+        let base = pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", wrist)])?;
+        let state = |grasp: f64, name: &str| -> Result<(f64, f64), Box<dyn Error>> {
+            let q = with_grasp(&arm, base.clone(), grasp)?;
+            let kinematics = arm.model.skeleton().kinematics(&q)?;
+            let muscle = &arm.model.muscles()[arm.muscle(name).ok_or("no muscle")?];
+            let path = muscle
+                .path
+                .state_in(arm.model.skeleton(), &q, &kinematics)?;
+            Ok((path.length, path.moment_arms[index]))
+        };
+        for name in names {
+            let (mut length, arm_at_open) = state(0.0, name)?;
+            let mut largest = 0.0_f64;
+            for k in 1..=(90.0 / step) as usize {
+                let (next, lever) = state(k as f64 * step, name)?;
+                let change = (next - length).abs();
+                largest = largest.max(change);
+                assert!(
+                    change <= 2.0 * lever.abs() * step.to_radians(),
+                    "{name}, wrist {wrist}°: the path jumps {:.2} mm between grasp {:.2}° and {:.2}°",
+                    change * 1e3,
+                    (k - 1) as f64 * step,
+                    k as f64 * step
+                );
+                assert!(
+                    (lever.abs() - arm_at_open.abs()).abs() < 1e-4,
+                    "{name}: its lever moves off the pulley's"
+                );
+                length = next;
+            }
+            println!(
+                "{name}, wrist {wrist:.0}°: largest step {:.3} mm per {step}° (lever {:.1} mm)",
+                largest * 1e3,
+                arm_at_open.abs() * 1e3
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "a printed survey (passive round M2; R43a section 5 item 4)"]
+fn survey_the_finger_extensors_lengths_against_wrist_and_grasp() -> TestResult {
+    // The long finger extensors' fibre lengths (tendon at slack length, over
+    // optimal fibre length) and their levers about the lumped grasp, at the
+    // tenodesis test's wrist angles, from the fingers opened past the drawn
+    // angle (0°) to closed (90°). Beside it: llewellyn2008 measured extensor
+    // digitorum's sarcomeres lengthening by only 0.057 of l from fingers
+    // extended to fully flexed (3 adults, in vivo).
+    let arm = grasping_arm()?;
+    let index = arm.coordinate(GRASP).ok_or("no grasp")?;
+    let names = [
+        "extensor_indicis",
+        "extensor_digitorum",
+        "extensor_digiti_minimi",
+    ];
+    println!("wrist grasp: per muscle l (rigid tendon) / lever about the grasp mm");
+    for wrist in [60.0, 30.0, 0.0] {
+        for grasp in [0.0, 5.0, 10.0, 15.8, 20.0, 30.0, 45.0, 60.0, 75.0, 90.0] {
+            let q = with_grasp(
+                &arm,
+                pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", wrist)])?,
+                grasp,
+            )?;
+            let kinematics = arm.model.skeleton().kinematics(&q)?;
+            print!("{wrist:.0}° {grasp:.1}°:");
+            for name in names {
+                let muscle = &arm.model.muscles()[arm.muscle(name).ok_or("no muscle")?];
+                let path = muscle
+                    .path
+                    .state_in(arm.model.skeleton(), &q, &kinematics)?;
+                let p = &muscle.parameters;
+                let along = path.length - p.tendon_slack_length;
+                let width = p.optimal_fiber_length * p.pennation_at_optimal.sin();
+                let l = if along > 0.0 {
+                    along.hypot(width) / p.optimal_fiber_length
+                } else {
+                    along / p.optimal_fiber_length
+                };
+                print!(" {name} {l:.3} / {:+.1};", 1e3 * path.moment_arms[index]);
+            }
+            println!();
+        }
+    }
     Ok(())
 }

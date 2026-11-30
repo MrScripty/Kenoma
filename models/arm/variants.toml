@@ -276,5 +276,40 @@ locator = "DERIVED, n 1 (R28a section 1.2): the line from the printed origin (MC
 # the committed seat.
 [[variants]]
 name = "carpus-ct-bias"
-note = "Staged (joint round 20; the lead's decision 2): the carpus re-seated by the joint fit against the CT joint spaces corrected for the CT surfaces' bias (joint round 19, tools/research/jr19/out_ct_bias.json; derived), the ulna held at the built model's correction (joint_fit.py --ct-bias --hold-built --only 1, tools/research/jr19/out_joint_fit_bias_carpus.json). Seating file written by tools/research/jr15/write_seating.py with --fit, --windows tools/research/jr20/out_windows.json and --out. Measured by crates/biomech_arm/tests/joint_round20.rs and the wrist, carpus, DRUJ and grasp tests."
-carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr20.json"
+note = "Staged (joint round 20; the lead's decision 2): the carpus re-seated by the joint fit against the CT joint spaces corrected for the CT surfaces' bias (joint round 19, tools/research/jr19/out_ct_bias.json; derived), the ulna held at the built model's correction (joint_fit.py --ct-bias --hold-built --only 1, tools/research/jr19/out_joint_fit_bias_carpus.json). Seating file written by tools/research/jr15/write_seating.py with --fit, --windows tools/research/jr20/out_windows.json and --out. Measured by crates/biomech_arm/tests/joint_round20.rs and the wrist, carpus, DRUJ and grasp tests. Hand round H2l: the file read is carpus_seating_jr20_thumb.json, that seat with the default's thumb ray carried on its trapezium (tools/research/h2k/thumb_seat.py --variants), so that the first metacarpal sits on its trapezium as in the default."
+carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr20_thumb.json"
+
+# Carpus round 6 (reports/carpus-round6.md): `pisiform_measured` turns the pisiform by
+# its measured coupling (`[carpus] pisiform_coupling` of spec.toml; the Brown carpal
+# database, akhbari2019) about the radiocarpal centre, instead of riding with the
+# proximal row. Flexor carpi ulnaris inserts on it, so its path follows. Adopted by
+# carpus round 7 (reports/carpus-round7.md), so `carpus-ct-bias` now carries it too;
+# the old rule stays as a variant only to measure the fault it had.
+[[variants]]
+name = "pisiform-on-row"
+note = "Superseded (carpus round 7): the pisiform riding on the triquetrum with the proximal row, the rule before carpus round 7. Riding with the row, FCU's ligament span collapses to 1 mm at 28 degrees of ulnar deviation and FCU's lever flips there (reports/carpus-round6.md section 2.4); kept only to measure that fault."
+pisiform_measured = false
+
+# Carpus round 7 (reports/carpus-round7.md): the pisiform is seated on the triquetrum by the
+# Brown carpal database's relations (carpus_seating_cr7.json, the default); the atlas's
+# place stays as a variant. FCU's continuation beyond the pisiform able to go slack is
+# staged: its slack length is judged, it gives FCU's lever a step at the neutral wrist,
+# and in living wrists the span it crosses keeps its length (the Brown database).
+[[variants]]
+name = "pisiform-atlas-seat"
+note = "Superseded (carpus round 7): the pisiform where joint round 15 seated it (carpus_seating_jr15.json), 2.5 mm proximal and 1.5 mm radial of the Brown carpal database's mean relation to the triquetrum (tools/research/cr7/out_carpal_relations.json). Hand round H2l: the file read is carpus_seating_jr15_thumb.json, that seat with the default's thumb ray carried on its trapezium (tools/research/h2k/thumb_seat.py --variants), so that only the pisiform differs from the default."
+carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr15_thumb.json"
+
+# Hand round H2k (reports/hand-h2k.md): the thumb ray (first metacarpal and phalanges) is
+# carried by the trapezium and seated on it by the Brown carpal database's relations
+# (carpus_seating_h2k.json, the default). Carried by the capitate, as before, its base lay
+# 2.54 mm inside the seated trapezium; kept only to measure that fault.
+[[variants]]
+name = "thumb-on-capitate"
+note = "Superseded (hand round H2k): the thumb ray moved with the capitate (carpus_seating_cr7.json, which has no thumb_ray block), its first metacarpal's base 2.54 mm inside the seated trapezium and 5.9 mm ulnar and 3.1 mm palmar of the Brown carpal database's mean relation (tools/research/cr7/out_carpal_relations.json)."
+carpus_seating = "models/atlas/bodyparts3d/carpus_seating_cr7.json"
+
+[[variants]]
+name = "pisiform-ligament-slack"
+note = "Staged (carpus round 7): FCU's continuation beyond the pisiform (the pisohamate and pisometacarpal ligaments) goes slack when its span is shorter than at the neutral wrist (judged: no source measures their slack length), so that FCU then pulls on the pisiform alone."
+pisiform_ligament_slack = true

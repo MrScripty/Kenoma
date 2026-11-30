@@ -9,7 +9,7 @@
 //!   and its printouts, joint rounds 15 and 16), which the builder holds the
 //!   ulna to;
 //! - the seating file the arm builder reads
-//!   (`models/atlas/bodyparts3d/carpus_seating_jr15.json`) and the model's
+//!   (`models/atlas/bodyparts3d/carpus_seating_cr7.json`, joint round 15's with the pisiform re-seated by carpus round 7; the ulna is joint round 15's) and the model's
 //!   own constants (`biomech_arm::forearm_paths`), which must agree with it;
 //! - the model's bone surfaces (`models/arm/bones/ulna.obj`, the atlas
 //!   radius), whose lengths are measured here;
@@ -41,7 +41,7 @@ const DRUJ: &str = include_str!("../../../tools/research/jr16/out_druj_rotation.
 const STOP: &str = include_str!("../../../tools/research/jr16/out_olecranon_stop.txt");
 const STOP_JR17: &str = include_str!("../../../tools/research/jr17/out_olecranon_contact.txt");
 const STYLOID: &str = include_str!("../../../tools/research/jr16/out_styloid_axes.txt");
-const SEATING: &str = include_str!("../../../models/atlas/bodyparts3d/carpus_seating_jr15.json");
+const SEATING: &str = include_str!("../../../models/atlas/bodyparts3d/carpus_seating_cr7.json");
 const ATLAS_RADIUS: &str =
     include_str!("../../../models/atlas/bodyparts3d/original/release4.0_isa_obj99/FJ3349.obj");
 const ATLAS_ULNA: &str =

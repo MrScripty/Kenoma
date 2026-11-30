@@ -27,6 +27,7 @@ pub mod hand;
 pub mod ligament_solids;
 pub mod nerves;
 pub mod olecranon_stop;
+pub mod passive_range;
 pub mod radial_play;
 pub mod real_elbow;
 mod scaling;
@@ -275,6 +276,15 @@ fn body_links(
 
 fn muscle_path(muscle: &MuscleDefinition, bodies: &[Body]) -> Result<MusclePath, ArmError> {
     let path = path_on(&muscle.name, &muscle.points, &muscle.wraps, bodies)?;
+    let path = match muscle.slack_end {
+        None => path,
+        Some(length) => path
+            .with_slack_end(length)
+            .map_err(|source| ArmError::Path {
+                muscle: muscle.name.clone(),
+                source,
+            })?,
+    };
     if muscle.parts.is_empty() {
         return Ok(path);
     }
@@ -767,6 +777,9 @@ impl Arm {
             skeleton = skeleton.with_drives(carpus_drives)?;
         }
 
+        if let Some(to) = definition.fibres.passive.measured_to {
+            positive("fibres", "passive curve's measured range", to)?;
+        }
         let activation = &definition.activation;
         let mut muscles = Vec::with_capacity(muscle_definitions.len());
         for muscle in &muscle_definitions {

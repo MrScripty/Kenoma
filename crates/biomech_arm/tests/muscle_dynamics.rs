@@ -16,7 +16,7 @@ use biomech::muscle::curves::{force_velocity, ForceVelocity};
 use biomech::muscle::derived::hill_force_velocity;
 use biomech::muscle::unit::MuscleParameters;
 use biomech_arm::definition::ArmDefinition;
-use biomech_arm::strength::Protocol;
+use biomech_arm::strength::{strength_less_relaxed, Protocol};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::{measurements, number, pose, scaled_atlas, strength_as, TestResult};
 
@@ -680,7 +680,10 @@ fn worst_against_frey_law(definition: &ArmDefinition) -> Result<f64, Box<dyn Err
                     ("forearm_pronation", -75.0),
                 ],
             )?;
-            let (flexion, extension) = strength_as(&arm, "elbow_flexion", &q, Protocol::Elbow)?;
+            // Less the relaxed muscles' moment, as Frey-Law subtracted each
+            // angle's relaxed torque (passive round M2).
+            let (flexion, extension) =
+                strength_less_relaxed(&arm, "elbow_flexion", &q, Protocol::Elbow)?;
             let model = if direction == "flexion" {
                 flexion
             } else {

@@ -1,3 +1,5 @@
+**A2 pulley** — the band of a finger's flexor sheath over the first phalanx; its far edge, 0.59 of the phalanx from its base, is where the staged hand holds the finger flexors past the knuckle.
+
 **Abductor pollicis brevis** — one of the thenar muscles: from the front of the wrist to the base of the thumb's first phalanx; it lifts the thumb forward, away from the palm.
 
 **Abductor pollicis longus** — a muscle from the backs of the ulna and the radius to the base of the first metacarpal, which carries the thumb out from the palm.
@@ -51,6 +53,8 @@
 **Carpal bones** — the eight small bones of the wrist.
 
 **Carpometacarpal joint (CMC)** — the joint between a metacarpal and the wrist's distal row; the thumb's is a saddle joint on the trapezium.
+
+**Carried by (a bone)** — placed by another bone's seat followed by its own place relative to that bone, so that it moves whenever that bone is re-seated; the thumb's metacarpal and phalanges are carried by the trapezium.
 
 **Central slip** — the part of a finger's extensor mechanism that ends on the middle phalanx and straightens the PIP.
 
@@ -190,7 +194,9 @@
 
 **Head of the humerus** — the nearly hemispherical top of the humerus, which turns against the glenoid cavity.
 
-**Held pulley** — in the model, a cylinder on a joint's axis that a tendon cannot leave, so that the tendon moves by the cylinder's radius per radian and its moment arm is that radius.
+**Held pulley** — in the model, a cylinder on a joint's axis that a tendon cannot leave, so that the tendon moves by the cylinder's radius per radian and its moment arm is that radius; it stands for a sheath's pulleys together. Its two end points must not pass each other about the axis inside the joint's range, so in the staged hand they lie at the sheath's measured pulley edges.
+
+**Hook of the hamate** — a hooked ridge that the hamate raises towards the palm; the pisohamate ligament runs to it from the pisiform.
 
 **Hoop stress** — the tension per unit area of wall that runs round a pressurised tube.
 
@@ -296,7 +302,7 @@
 
 **Pinch gauge** — a small meter squeezed between the thumb and a finger. It reads in kilograms of force, and its flat jaws push back square to their faces.
 
-**Pisiform** — the small round carpal bone in front of the triquetrum, inside the tendon of flexor carpi ulnaris; in the model, a body of its own that rides on the proximal row.
+**Pisiform** — the small round carpal bone in front of the triquetrum, inside the tendon of flexor carpi ulnaris; in the model, a body of its own that turns by the coupling measured in 60 living wrists: it bends with the hand but hardly rolls with the row (since carpus round 7; until then it rode on the proximal row).
 
 **Pisohamate and pisometacarpal ligaments** — the bands that continue the tendon of flexor carpi ulnaris from the pisiform to the hook of the hamate and to the base of the fifth metacarpal.
 
@@ -354,7 +360,7 @@
 
 **Serratus anterior** — a muscle in three parts from the ribs round the side of the chest to the inner border of the scapula; its lower part turns the scapula up and so helps raise the arm, and it wraps the ribs' gliding surface.
 
-**Sesamoid** — a bone that lies inside a tendon, such as the pisiform in the tendon of flexor carpi ulnaris or the kneecap in the tendon of the thigh's front muscle.
+**Sesamoid** — a bone that lies inside a tendon, such as the pisiform in the tendon of flexor carpi ulnaris or the kneecap in the tendon of the thigh's front muscle; the thumb's knuckle has two, and its measured sideways axis passes between them.
 
 **Shape (size removed)** — a shape with its size set aside as well as its position and orientation, leaving only its proportions. Compare **form**.
 
