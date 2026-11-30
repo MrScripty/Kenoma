@@ -1355,6 +1355,10 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
     // olecranon's tip); fourteen within 1.80 mm (ECRL at 120°) before.
     // Pronator teres, from `frangiamore2018`'s centre on the medial
     // epicondyle, joins the four flexors from there.
+    // Re-pinned in elbow round E2 (2026-11-30; the model compared with
+    // itself): ECRB's line, from the proximal point of its measured
+    // footprint, is now the furthest of the thirteen, 1.83 mm (at 120°);
+    // triceps long's 1.68 mm was the furthest before.
     // Printed for the chapter's re-measurement (`--nocapture`).
     for (name, list) in &crossing {
         println!(
@@ -1369,7 +1373,7 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
         .collect();
     assert_eq!(close.len(), 13);
     let largest = close.iter().copied().fold(0.0_f64, f64::max);
-    assert!((largest - 1.68).abs() < 0.02, "{largest} mm");
+    assert!((largest - 1.83).abs() < 0.02, "{largest} mm");
     // The other four are the wrist and finger flexors that arise from the
     // medial epicondyle. They agree to 1.9 mm up to 100°, and at 120° have
     // these moment arms on the hinge and on the real elbow, in millimetres.

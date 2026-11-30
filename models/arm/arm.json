@@ -1453,16 +1453,16 @@
       "name": "extensor_carpi_radialis_brevis",
       "peak_force": 183.9241975204,
       "optimal_fibre_length": 0.0605,
-      "tendon_slack_length": 0.1950827101,
+      "tendon_slack_length": 0.2054485395,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
         {
           "body": "humerus",
           "at": [
-            0.0718755972,
-            1.0449207256,
-            0.2393055875
+            0.0666265988,
+            1.0547450762,
+            0.2383022965
           ]
         },
         {

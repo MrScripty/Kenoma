@@ -1267,27 +1267,32 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     // %, at 110° brachialis 42 %, brachioradialis 29 %, biceps long 9 %.
     // The straightening rose with the triceps's larger levers (elbow round
     // E1); at 15° the biceps's measured insertion has a smaller lever.
+    // Re-pinned in elbow round E2 (2026-11-30), ECRB's line now bending
+    // the elbow from the proximal point of its measured footprint
+    // (model-own values): before it 69.60 N·m (+0.74 SD) bending, 49.40 N·m
+    // (−0.11 SD) straightening, −0.04 N·m relaxed at 90°, 54.36 N·m at the
+    // reader's own size, 65.67 N·m at 1.6 m, 24.26 N·m (−2.38 SD) at 15°.
     let mut quotes = Quotes::default();
     let mut lab = create("elbow-strength")?;
     let frame = lab.frame();
     let bending = readout(&frame, "Bending: largest torque")?;
-    quotes.check("bending, N·m", bending, 69.60, 2);
+    quotes.check("bending, N·m", bending, 69.95, 2);
     quotes.check(
         "bending, SD",
         readout(&frame, "Bending: model above the mean by")?,
-        0.74,
+        0.77,
         2,
     );
     quotes.check(
         "straightening, N·m",
         readout(&frame, "Straightening: largest torque")?,
-        49.40,
+        49.13,
         2,
     );
     quotes.check(
         "straightening, SD",
         readout(&frame, "Straightening: model above the mean by")?,
-        -0.11,
+        -0.14,
         2,
     );
     quotes.check(
@@ -1296,20 +1301,20 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
             &frame,
             "Relaxed muscles' moment, toward bending (subtracted)",
         )?,
-        -0.04,
+        -0.03,
         2,
     );
     lab.set("mass", 65.0)?;
     lab.set("stature", 1.72)?;
     let own = readout(&lab.frame(), "Bending: largest torque")?;
-    quotes.check("own size, N·m", own, 54.36, 2);
+    quotes.check("own size, N·m", own, 54.62, 2);
     quotes.check("own size ÷ men's size", own / bending, 0.781, 3);
     lab.set("mass", 81.5)?;
     lab.set("stature", 1.6)?;
     quotes.check(
         "1.6 m, N·m",
         readout(&lab.frame(), "Bending: largest torque")?,
-        65.67,
+        65.98,
         2,
     );
     lab.set("stature", 1.801)?;
@@ -1328,13 +1333,13 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     quotes.check(
         "15°: bending, N·m",
         readout(&straight, "Bending: largest torque")?,
-        24.26,
+        24.09,
         2,
     );
     quotes.check(
         "15°: bending, SD",
         readout(&straight, "Bending: model above the mean by")?,
-        -2.38,
+        -2.39,
         2,
     );
     quotes.check("15°: relaxed, N·m", readout(&straight, relaxed)?, 1.12, 2);
@@ -1353,15 +1358,18 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
         share(&bent, "biceps long"),
         share(&bent, "biceps short"),
     ];
+    // Elbow round E2: biceps long at 15° 23 → 24 %, brachialis at 110°
+    // 42 → 41 % (model-own).
     let quoted = [
         Some("45 %"),
-        Some("23 %"),
+        Some("24 %"),
         Some("17 %"),
-        Some("42 %"),
+        Some("41 %"),
         Some("29 %"),
         Some("11 %"),
         None, // among the smaller muscles at the foot of the list
     ];
+    println!("shares at 15° and 110°: {found:?}");
     for (found, quoted) in found.iter().zip(quoted) {
         assert_eq!(found.as_deref(), quoted);
     }
@@ -1806,6 +1814,11 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     // and pronator teres at `frangiamore2018`'s centre. Every run of the
     // chapter still completes; only the too-fast heaviest move (step 7's
     // last) stops, as it is meant to, now 7.8 N·m short.
+    // Re-pinned in elbow round E2 (2026-11-30), ECRB's line origin at the
+    // proximal point of its measured footprint (model-own values): before
+    // it 10.90 / -0.34 J (fibre work and stretch), 3.33 / -0.34 J with no
+    // weight, 11.62 J and 0.48° in the fast move, 10.97 / 10.26 J with
+    // stretching tendons, the too-fast move 7.8 N·m short.
     let mut quotes = Quotes::default();
     let mut lab = create("weight-curl")?;
 
@@ -1827,9 +1840,9 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     quotes.check("largest distance from the target, °", strayed, 0.02, 2); // 0.01
     quotes.check("height, J", readout(&end, "Gained as height")?, 10.54, 2); // was 10.57; 10.45; 10.54
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("fibre work, J", work, 10.90, 2); // 4b was 10.88; 8.61 before passive round M1 (re-pinned in Q1, 2026-11-29); R26b was 8.57; R26a was 8.59; was 8.62; 8.95 before the cleanup pass of 2026-11-19; 8.69 before tissue round 14; 8.67 before the line-model round wrist-hand; // 9.51; 8.58 before P17's 85 mm medial head
+    quotes.check("fibre work, J", work, 10.89, 2); // 4b was 10.88; 8.61 before passive round M1 (re-pinned in Q1, 2026-11-29); R26b was 8.57; R26a was 8.59; was 8.62; 8.95 before the cleanup pass of 2026-11-19; 8.69 before tissue round 14; 8.67 before the line-model round wrist-hand; // 9.51; 8.58 before P17's 85 mm medial head
     let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
-    quotes.check("stretch, J", stretch, -0.34, 2); // 4b was -0.36; -2.63 before passive round M1 (Q1); -2.64 before carpus round 4 (ECU in its groove; re-pinned by integration lane I1, 2026-11-28); R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
+    quotes.check("stretch, J", stretch, -0.35, 2); // 4b was -0.36; -2.63 before passive round M1 (Q1); -2.64 before carpus round 4 (ECU in its groove; re-pinned by integration lane I1, 2026-11-28); R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
     let gained = readout(&end, "Energy gained by the arm and the weight")?;
     quotes.check("energy gained, J", gained, 10.19, 2); // 4b was 10.17; 7.90 before passive round M1 (Q1); R26b was 7.86; R26a was 7.89; was 7.91; 8.25 before the cleanup pass; 7.98 before tissue round 14; 7.96 before the line-model round wrist-hand; // 8.80; 7.87
     let lost = readout(&end, "Energy lost to joint damping")?;
@@ -1873,11 +1886,11 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     lab.set("weight", 0.0)?;
     let end = reported_run(lab.as_mut())?;
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("no weight: fibre work, J", work, 3.33, 2); // 4b was 3.31; 1.04 before passive round M1 (Q1); R26b was 1.00; R26a was 1.02; was 1.03; 1.45 before the cleanup pass; 1.18 before tissue round 14; 1.16 before the line-model round wrist-hand; // 2.00; 1.07
+    quotes.check("no weight: fibre work, J", work, 3.32, 2); // 4b was 3.31; 1.04 before passive round M1 (Q1); R26b was 1.00; R26a was 1.02; was 1.03; 1.45 before the cleanup pass; 1.18 before tissue round 14; 1.16 before the line-model round wrist-hand; // 2.00; 1.07
     let height = readout(&end, "Gained as height")?;
     quotes.check("no weight: height, J", height, 2.97, 2); // was 2.98; 2.95 before the cleanup pass; 3.04
     let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
-    quotes.check("no weight: stretch, J", stretch, -0.34, 2); // 4b was -0.36; -2.63 before passive round M1 (Q1); -2.64 before carpus round 4 (re-pinned by integration lane I1, 2026-11-28); R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
+    quotes.check("no weight: stretch, J", stretch, -0.35, 2); // 4b was -0.36; -2.63 before passive round M1 (Q1); -2.64 before carpus round 4 (re-pinned by integration lane I1, 2026-11-28); R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
     let lost = readout(&end, "Energy lost to joint damping")?;
     quotes.check("no weight: damping loss, J", lost, 0.71, 2); // 0.70 before passive round M1 (Q1)
 
@@ -1886,11 +1899,11 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     lab.set("duration", 0.5)?;
     let end = reported_run(lab.as_mut())?;
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("fast: fibre work, J", work, 11.62, 2); // 4b was 11.60; 9.32 before passive round M1 (Q1); R26b was 9.28; R26a was 9.31; was 9.33; 9.68 before the cleanup pass; 9.41 before tissue round 14; 9.39 before the line-model round wrist-hand; // 10.22; 9.30
+    quotes.check("fast: fibre work, J", work, 11.61, 2); // 4b was 11.60; 9.32 before passive round M1 (Q1); R26b was 9.28; R26a was 9.31; was 9.33; 9.68 before the cleanup pass; 9.41 before tissue round 14; 9.39 before the line-model round wrist-hand; // 10.22; 9.30
     let lost = readout(&end, "Energy lost to joint damping")?;
     quotes.check("fast: damping loss, J", lost, 1.43, 2); // 4b was 1.42; 1.43 before the cleanup pass; 1.42
     let strayed = readout(&end, "Largest distance from the target so far")?;
-    quotes.check("fast: largest distance, °", strayed, 0.48, 2); // 4b was 0.47; 0.28 before passive round M1 (Q1); R26b was 0.27; // was 0.30; 0.75 before the cleanup pass; 0.61 before tissue round 14; 0.16; 0.62
+    quotes.check("fast: largest distance, °", strayed, 0.49, 2); // 4b was 0.47; 0.28 before passive round M1 (Q1); R26b was 0.27; // was 0.30; 0.75 before the cleanup pass; 0.61 before tissue round 14; 0.16; 0.62
     let biceps = peak(activation_of(&end, "biceps long")?, 0.0, 1.0);
     quotes.check("fast: biceps long", biceps, 0.57, 2); // 4b was 0.54; 0.50 before passive round M1 (Q1); R26b was 0.49; // was 0.50; 0.77 before the cleanup pass; 0.91 before tissue round 14; 0.71; 0.90
 
@@ -1901,9 +1914,9 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let strayed = readout(&end, "Largest distance from the target so far")?;
     quotes.check("stretching: largest distance, °", strayed, 0.01, 2); // 4b was 0.02; 0.01 before passive round M1 (Q1); 0.03 before the cleanup pass; 0.22 before tissue round 14 (P21 reckoning); 0.21 before P17; 0.06; 0.20 with each tendon reckoned as held still
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("stretching: fibre work, J", work, 10.97, 2); // 4b was 10.93; 8.86 before passive round M1 (Q1); R26b was 8.83; R26a was 8.85; was 8.88; 9.14 before the cleanup pass; 8.94 before tissue round 14; 8.92 before the line-model round wrist-hand; // 8.83 before P17; 9.61; 8.84 with each tendon reckoned as held still
+    quotes.check("stretching: fibre work, J", work, 10.96, 2); // 4b was 10.93; 8.86 before passive round M1 (Q1); R26b was 8.83; R26a was 8.85; was 8.88; 9.14 before the cleanup pass; 8.94 before tissue round 14; 8.92 before the line-model round wrist-hand; // 8.83 before P17; 9.61; 8.84 with each tendon reckoned as held still
     let gained = readout(&end, "Energy gained by the arm and the weight")?;
-    quotes.check("stretching: energy gained, J", gained, 10.26, 2); // 4b was 10.23; 8.15 before passive round M1 (Q1); R26b was 8.12; R26a was 8.14; was 8.17; 8.44 before the cleanup pass; 8.24 before tissue round 14; 8.22 before the line-model round wrist-hand; // 8.91; 8.13
+    quotes.check("stretching: energy gained, J", gained, 10.25, 2); // 4b was 10.23; 8.15 before passive round M1 (Q1); R26b was 8.12; R26a was 8.14; was 8.17; 8.44 before the cleanup pass; 8.24 before tissue round 14; 8.22 before the line-model round wrist-hand; // 8.91; 8.13
 
     // Step 7: the limit, 8.5 kg since the owner's ruling of 2026-11-19 (R19d:
     // the mean of freylaw2012's men, scaled to the atlas man, moves 8.8 kg
@@ -1992,7 +2005,10 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     // 2026-11-30): the biceps's measured insertion stays on the elbow's
     // cylinder longer, so its lever near the start is smaller (at 20°, 23.5
     // → 18.3 mm palm up), and the move asks most of it there.
-    assert!(end.notice.contains("fall 7.8 N·m short"), "{}", end.notice);
+    // 7.8 N·m before elbow round E2 (2026-11-30) moved ECRB's line origin to
+    // the proximal point of its measured footprint: a model-own quote,
+    // re-pinned.
+    assert!(end.notice.contains("fall 8.1 N·m short"), "{}", end.notice);
     quotes.result()
 }
 
@@ -2395,22 +2411,28 @@ fn wrist_strength_steps_read_as_the_chapter_says() -> TestResult {
     // at 9°, straightening's greatest 6.89 N·m at -15°, Table 1 6.80 / 5.74,
     // 4.02 / 10.50, 8.65 / -2.56 N·m, the greatest of three 8.65 (-0.38 SD)
     // and 10.50 (-0.25 SD).
+    // Re-pinned in elbow round E2 (2026-11-30), when ECRB's line origin
+    // moved to the proximal point of `bernholt2020`'s footprint and its
+    // slack length with it (model-own values): before it 19.66 N·m and
+    // 2.34 SD at 40°, 23.11 N·m greatest, straightening's greatest 6.77 N·m
+    // at -30°, 18.37 N·m at -40°, Table 1 6.86 / 5.59, 4.27 / 10.51, 8.41 /
+    // -2.42 N·m, the greatest of three 8.41 (-0.49 SD) and 10.51 (-0.24 SD).
     let mut quotes = Quotes::default();
     let mut lab = create("wrist-strength")?;
     let frame = lab.frame();
     for (what, label, quoted, decimals) in [
-        ("40°: bending, N·m", "Thumb up: bending moment", 19.66, 2),
+        ("40°: bending, N·m", "Thumb up: bending moment", 19.76, 2),
         (
             "40°: SD, N·m",
             "Bending: the ten men's SD here (from the 95 % interval)",
             3.66,
             2,
         ),
-        ("40°: z", "Bending: model above the men's mean by", 2.34, 2),
+        ("40°: z", "Bending: model above the men's mean by", 2.36, 2),
         (
             "bending: greatest, N·m",
             "Bending: the model's greatest",
-            23.11,
+            23.03,
             2,
         ),
         (
@@ -2422,13 +2444,13 @@ fn wrist_strength_steps_read_as_the_chapter_says() -> TestResult {
         (
             "straightening: greatest, N·m",
             "Straightening: the model's greatest",
-            6.77,
+            6.78,
             2,
         ),
         (
             "straightening: greatest at, °",
             "Straightening: the model's greatest, with the wrist bent",
-            -30.0,
+            -17.0,
             0,
         ),
     ] {
@@ -2440,7 +2462,7 @@ fn wrist_strength_steps_read_as_the_chapter_says() -> TestResult {
     quotes.check(
         "−40°: bending, N·m",
         readout(&frame, "Thumb up: bending moment")?,
-        18.37,
+        18.35,
         2,
     );
     quotes.check(
@@ -2450,7 +2472,7 @@ fn wrist_strength_steps_read_as_the_chapter_says() -> TestResult {
         1,
     );
     lab.set("test", 1.0)?;
-    for (deviation, ulnar, radial) in [(0.0, 6.86, 5.59), (-24.0, 4.27, 10.51), (35.0, 8.41, -2.42)]
+    for (deviation, ulnar, radial) in [(0.0, 6.78, 5.80), (-24.0, 4.20, 10.58), (35.0, 8.40, -2.35)]
     {
         lab.set("deviation", deviation)?;
         let frame = lab.frame();
@@ -2478,25 +2500,25 @@ fn wrist_strength_steps_read_as_the_chapter_says() -> TestResult {
         (
             "toward the little finger: greatest of three, N·m",
             "Toward the little finger: the model's greatest of the three positions",
-            8.41,
+            8.40,
             2,
         ),
         (
             "toward the little finger: z",
             "Toward the little finger: model above the men's mean greatest by",
-            -0.49,
+            -0.50,
             2,
         ),
         (
             "toward the thumb: greatest of three, N·m",
             "Toward the thumb: the model's greatest of the three positions",
-            10.51,
+            10.58,
             2,
         ),
         (
             "toward the thumb: z",
             "Toward the thumb: model above the men's mean greatest by",
-            -0.24,
+            -0.21,
             2,
         ),
     ] {
