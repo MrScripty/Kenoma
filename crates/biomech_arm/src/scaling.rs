@@ -169,6 +169,9 @@ impl ArmDefinition {
                 scale3(&mut pisiform.ligament_end, length);
                 pisiform.fit_rms *= length;
                 pisiform.fit_greatest *= length;
+                if let Some(slack) = &mut pisiform.ligament_slack {
+                    *slack *= length;
+                }
             }
         }
         for muscle in &mut self.muscles {
@@ -194,6 +197,10 @@ fn scale_muscle(muscle: &mut MuscleDefinition, length: f64, mass: f64) {
     let at_optimum = muscle.tendon_slack_length + fibres_along_path;
     muscle.tendon_slack_length =
         (muscle.tendon_slack_length + (length - 1.0) * at_optimum).max(SHORTEST_TENDON);
+    // A slack-capable ligament at the end scales with the bones it joins.
+    if let Some(slack) = &mut muscle.slack_end {
+        *slack *= length;
+    }
     for point in &mut muscle.points {
         scale3(&mut point.at, length);
     }

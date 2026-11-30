@@ -10,8 +10,8 @@ Written on 2026-11-29 by the laboratory lane L1, on branch `worktree-agent-a6139
 
 | Task | Result |
 |---|---|
-| 1. Elbow-strength lab, like for like | Done. The lab plots `biomech_arm::strength::strength_less_relaxed` with `Protocol::Elbow`, the function and protocol of `atlas_arm::elbow_strength_compared_with_frey_law_2012`, and shows the relaxed moment as its own readout. Its curve is now the measured test's curve: 90° 68.78 N·m (+0.67 SD), 15° 27.86 N·m (−2.11 SD, the test's failure), relaxed moment +1.11 N·m at 15°, −0.01 N·m at 90°. `elbow_strength_steps_read_as_the_chapter_says` re-pinned with a comment; `muscle/whole-arm-1d.md` steps rewritten. |
-| 2. Delp-protocol wrist lab | Built: `wrist-strength`, in `arm/carpus.md` ("Try it: Delp's tests"). Thumb up for bending and straightening, palm down for tilting; the model beside Fig. 2's mean curve and 95 % interval and Table 1's means and ranges. Its moments equal `atlas_forearm`'s three Delp tests (checked to 1e-9). The chapter says where the model fails: +1.35 SD at 40°, the wrong shape (strongest bent back), −1.83 SD for the ulnar peak, and Table 1's 3 of 6 being 1 of 6 once the two fault passes are discounted. |
+| 1. Elbow-strength lab, like for like | Done. The lab plots `biomech_arm::strength::strength_less_relaxed` with `Protocol::Elbow`, the function and protocol of `atlas_arm::elbow_strength_compared_with_frey_law_2012`, and shows the relaxed moment as its own readout. Its curve is now the measured test's curve: 90° 68.81 N·m (+0.68 SD), 15° 27.86 N·m (−2.11 SD, the test's failure), relaxed moment +1.10 N·m at 15°, −0.01 N·m at 90° (after carpus round 7). `elbow_strength_steps_read_as_the_chapter_says` re-pinned with a comment; `muscle/whole-arm-1d.md` steps rewritten. |
+| 2. Delp-protocol wrist lab | Built: `wrist-strength`, in `arm/carpus.md` ("Try it: Delp's tests"). Thumb up for bending and straightening, palm down for tilting; the model beside Fig. 2's mean curve and 95 % interval and Table 1's means and ranges. Its moments equal `atlas_forearm`'s three Delp tests (checked to 1e-9). On the merged model (carpus round 7's measured pisiform) the chapter says where the model fails: +1.63 SD at 40°, the wrong shape (strongest bent back), weaker than every man toward the thumb at the straight wrist, and Table 1's 2 of 6, the full-tilt values now honest failures; the ulnar peak's pass (−0.71 SD) is of the wrong shape. |
 | 3. Tests and labcheck | Five new tests and one re-pinned (section 3); all of `biomech_labs`' `arm` suite passes. Labcheck: 0 failed (section 4). |
 | 4. Book-pass numbers | `book-pass-numbers.md`, section "L1". |
 
@@ -36,7 +36,7 @@ Written on 2026-11-29 by the laboratory lane L1, on branch `worktree-agent-a6139
 | Shares at 15°: brachialis, biceps long, short | 36, 24, 18 % | 40, 27, 20 % |
 | Shares at 110°: brachialis, brachioradialis, biceps long | 33, 23, 7 % | 42, 29, 9 % (biceps short among the smaller muscles) |
 
-These agree with M2 section 1.2 (68.8 / +0.67, 45.4 / −0.45, 27.9 / −2.11, +1.11, −0.01).
+These agree with M2 section 1.2 (68.8 / +0.67, 45.4 / −0.45, 27.9 / −2.11, +1.11, −0.01). **After merging carpus round 7** (the measured pisiform re-sets FCU's tendon, and FCU crosses the elbow), the lab reads 68.81 N·m (+0.68 SD), 53.86 N·m (0.783), 65.34 N·m and a relaxed moment of +1.10 N·m at 15°; the rest is unchanged. These are the quotes now pinned and printed. The Frey-Law test prints the same moves, so its table in `muscle/whole-arm-1d.md` (90° +0.68 SD; extension 15° −0.03, 40° as built −0.58) and the 1.10 N·m in that chapter, `accuracy/disagreements.md` and `joints/passive-elbow.md` were updated.
 
 **Chapter** (`muscle/whole-arm-1d.md`): the introduction to "Try it" explains the relaxed moment and the readout; step 1 reads the 90° comparison; a new step 2 visits 15°, where the test fails, and says the 1.11 N·m subtracted is not the cause (the shortfall, 28.5 N·m derived, is more than 25 times larger); steps 3–5 re-quoted; the old caveat about the lab counting the relaxed pull is removed.
 
@@ -48,26 +48,26 @@ These agree with M2 section 1.2 (68.8 / +0.67, 45.4 / −0.45, 27.9 / −2.11, +
 
 **Measured.** `measured.rs` copies Fig. 2 (13 means, the 95 % interval at 40°), the Abstract's peaks and Table 1 from `c_delp1996_fig2_flexion_moment_by_wrist_angle.csv` and `c_delp1996_wrist_isometric_moments.csv`; a test compares every plotted and read-out value with those files. Table 1 is plotted at Delp's mean angles (−29°, 0°, 35°), beyond the model's −24° on the thumb side.
 
-**What it shows** (model, pinned):
+**What it shows** (model). The lab was built and first pinned on the pisiform riding on the row; carpus round 7 merged meanwhile, so the chapter and the pins carry the merged model's values (right-hand model column):
 
-| Readout | Model | Delp |
-|---|---|---|
-| Bending at 40°, thumb up | 16.03 N·m, +1.35 SD | 11.1 (SD 3.66, derived) — fails |
-| Bending at −40° | 18.99 N·m | 6.5 |
-| Greatest bending | 19.83 N·m at −41° | each man's greatest 5.2–18.7, at 0° to 70° |
-| Greatest straightening | 6.75 N·m at −27° | 3.4–9.4 (printed, not tested) |
-| Palm down, neutral: ulnar / radial | 5.48 / 5.88 N·m | 9.1 (5.9–11.9) / 11.0 (7.9–15.3) |
-| 24° radial: ulnar / radial | 2.32 / 10.57 | 6.1 (2.0–11.9) / 7.6 (4.4–10.4) |
-| 35° ulnar: ulnar / radial | 4.27 / 4.61 | 2.8 (2.3–7.3) / 6.9 (1.4–12.4), inside from the fault |
-| Greatest ulnar of three | 5.48, −1.83 SD | 9.5 (2.2) — fails |
-| Greatest radial of three | 10.57, −0.21 SD | 11 (2) — passes |
-| Table 1 inside | 3 of 6 (1 of 6 without the fault passes, derived) | — fails |
+| Readout | Pisiform on the row | Measured pisiform (pinned) | Delp |
+|---|---|---|---|
+| Bending at 40°, thumb up | 16.03 N·m, +1.35 SD | 17.06 N·m, +1.63 SD | 11.1 (SD 3.66, derived) — fails |
+| Bending at −40° | 18.99 N·m | 18.74 N·m | 6.5 |
+| Greatest bending | 19.83 N·m at −41° | 19.54 N·m at −41° | each man's greatest 5.2–18.7, at 0° to 70° |
+| Greatest straightening | 6.75 N·m at −27° | 6.78 N·m at −29° | 3.4–9.4 (printed, not tested) |
+| Palm down, neutral: ulnar / radial | 5.48 / 5.88 N·m | 6.66 / 5.88 | 9.1 (5.9–11.9) / 11.0 (7.9–15.3) |
+| 24° radial: ulnar / radial | 2.32 / 10.57 | 3.98 / 10.54 | 6.1 (2.0–11.9) / 7.6 (4.4–10.4) |
+| 35° ulnar: ulnar / radial | 4.27 / 4.61 (inside from the fault) | 7.94 / −1.85 (both outside) | 2.8 (2.3–7.3) / 6.9 (1.4–12.4) |
+| Greatest ulnar of three | 5.48, −1.83 SD (fails) | 7.94, −0.71 SD (passes, wrong shape, judged) | 9.5 (2.2) |
+| Greatest radial of three | 10.57, −0.21 SD | 10.54, −0.23 SD | 11 (2) — passes |
+| Table 1 inside | 3 of 6 (1 without the fault passes, derived) | 2 of 6 | — fails |
 
-All equal carpus round 5's printed values.
+The left column equals carpus round 5's printed values, the right carpus round 7's table in the same chapter.
 
 **Drawing.** BodyParts3D bones (via `Figure`), the muscles crossing the wrist as tubes coloured by the way they turn it, callouts naming the muscle with the longest lever each way and the hand's posture. `Figure` gained `view_from`, a view from a given direction. Attribution: "BodyParts3D, © The Database Center for Life Science, CC BY 4.0" in the lab's summary, `bodyparts3d-licence` and `bodyparts3d-2009` in its sources, and the full attribution line with a link under the chapter's lab. The elbow-strength lab, which also draws atlas bones, gained the same summary line and licence source.
 
-**Not built:** W7's pisiform-switch lab (the brief: carpus round 7 is adopting the measured pisiform). The chapter says the measured pisiform will change the lab's numbers.
+**Not built:** W7's pisiform-switch lab (the brief: carpus round 7 adopts the measured pisiform, now merged).
 
 ## 3. Tests (`crates/biomech_labs/tests/arm.rs`)
 
@@ -112,5 +112,6 @@ No new registry entries. Used as registered: `delp1996`, `freylaw2012`, `arney20
 
 ## 7. For the lead
 
-- When carpus round 7 merges, re-run `wrist_strength_steps_read_as_the_chapter_says` and re-pin `arm/carpus.md`'s "Try it: Delp's tests" from its output (the tilting numbers will move most; the fault-pass paragraph of step 5 may no longer apply).
+- The elbow-strength lab now uses the test's protocol as well as the subtraction (section 1). If you want the simpler 0.96/rest rule kept in that lab, say so; I judged agreement with the measured test the better reading of "like for like".
+- `cargo fmt --all -- --check` reports diffs in `arm_builder/src/elbow/seating.rs` and `biomech/src/tissue/coupled.rs`, files this lane did not touch (from the merged base).
 - No questions.

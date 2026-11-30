@@ -78,6 +78,7 @@ fn extreme(points: &[Vector3<f64>], direction: &Vector3<f64>) -> Vec<Vector3<f64
 }
 
 /// The pisiform's geometry on the seated atlas, world metres.
+#[derive(Clone)]
 struct Geometry {
     vertices: Vec<Vector3<f64>>,
     /// The facet's normal, from the triquetrum towards the pisiform.
@@ -205,6 +206,7 @@ pub fn build(
     definition: &ArmDefinition,
     slides: bool,
     measured: Option<&PisiformCouplingSpec>,
+    ligament_slack: bool,
 ) -> Result<PisiformDefinition, BuildError> {
     if slides && measured.is_some() {
         return Err(error(
@@ -367,6 +369,40 @@ pub fn build(
         (false, None) => starts[0],
     };
     let centre = centre_of(&c);
+    // Carpus round 7: the span from the distal pole to the ligaments' end
+    // at the neutral wrist (both wrist coordinates zero), the slack length
+    // when the ligaments may go slack. Judged: no source measures either
+    // ligament's slack length; the Brown database holds the pole within
+    // about 2 mm of the hook over the wrist's range (carpus round 6), which
+    // reads as a ligament taut at the neutral wrist.
+    let slack = if ligament_slack {
+        let mut q = arm.reference_pose();
+        q[f] = 0.0;
+        q[d] = 0.0;
+        let fail = |e: biomech::multibody::MultibodyError| error(e.to_string());
+        let k = arm.model.skeleton().kinematics(&q).map_err(fail)?;
+        let hand = arm
+            .body("hand")
+            .ok_or_else(|| error("the arm has no hand"))?;
+        let end = arm
+            .carried(hand, &g.ligament_end, &k)
+            .map_err(|e| error(e.to_string()))?;
+        let pole = Geometry {
+            vertices: vec![g.distal_pole],
+            ..g.clone()
+        };
+        let pole = by_turns(
+            &pole,
+            &[c[0], c[1], c[2], c[3]],
+            &centre,
+            (&axes.0, &axes.1),
+            reference,
+            (0.0, 0.0),
+        );
+        Some(round((pole[0] - end).norm()))
+    } else {
+        None
+    };
     let stats = |c: &[f64; 7]| {
         let r = residual(c);
         let distances: Vec<f64> = r
@@ -398,6 +434,15 @@ pub fn build(
                           stretch is taken as the tendon's."
             .to_string(),
     };
+    let motion = match slack {
+        None => motion,
+        Some(length) => format!(
+            "{motion} The ligaments go slack (carpus round 7, `pisiform_ligament_slack`): shorter than \
+             their span at the neutral wrist, {:.1} mm (judged: no source measures their slack length), \
+             they carry nothing and flexor carpi ulnaris pulls on the pisiform alone.",
+            length * 1e3
+        ),
+    };
     Ok(PisiformDefinition {
         mesh: PISIFORM.into(),
         centre: list(&centre),
@@ -411,6 +456,7 @@ pub fn build(
         ligament_end: list(&g.ligament_end),
         fit_rms: round(rms),
         fit_greatest: round(greatest),
+        ligament_slack: slack,
         note: format!(
             "Derived (carpus round 2, item 5; crates/arm_builder/src/pisiform.rs). The pisiform is its own \
              body, the sesamoid of flexor carpi ulnaris: FCU inserts on it and runs on from its distal pole \

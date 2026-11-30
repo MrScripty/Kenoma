@@ -285,6 +285,7 @@ pub fn build(
     let intrinsic_insertion = centre + finger * intrinsic.insertion_m + front;
     let intrinsic_muscle = MuscleDefinition {
         parts: Vec::new(),
+        slack_end: None,
         name: intrinsic.name.clone(),
         peak_force: round(peak_force),
         optimal_fibre_length: intrinsic.optimal_fibre_length_m,

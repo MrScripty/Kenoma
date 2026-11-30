@@ -282,14 +282,25 @@ carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr20.json"
 # Carpus round 6 (reports/carpus-round6.md): `pisiform_measured` turns the pisiform by
 # its measured coupling (`[carpus] pisiform_coupling` of spec.toml; the Brown carpal
 # database, akhbari2019) about the radiocarpal centre, instead of riding with the
-# proximal row. Flexor carpi ulnaris inserts on it, so its path follows.
+# proximal row. Flexor carpi ulnaris inserts on it, so its path follows. Adopted by
+# carpus round 7 (reports/carpus-round7.md), so `carpus-ct-bias` now carries it too;
+# the old rule stays as a variant only to measure the fault it had.
 [[variants]]
-name = "pisiform-measured"
-note = "Staged (carpus round 6): the committed carpal seat, with the pisiform turned by its measured coupling (akhbari2019; tools/research/cr6/out_pisiform_kinematics.json) about the radiocarpal centre."
-pisiform_measured = true
+name = "pisiform-on-row"
+note = "Superseded (carpus round 7): the pisiform riding on the triquetrum with the proximal row, the rule before carpus round 7. Riding with the row, FCU's ligament span collapses to 1 mm at 28 degrees of ulnar deviation and FCU's lever flips there (reports/carpus-round6.md section 2.4); kept only to measure that fault."
+pisiform_measured = false
+
+# Carpus round 7 (reports/carpus-round7.md): the pisiform is seated on the triquetrum by the
+# Brown carpal database's relations (carpus_seating_cr7.json, the default); the atlas's
+# place stays as a variant. FCU's continuation beyond the pisiform able to go slack is
+# staged: its slack length is judged, it gives FCU's lever a step at the neutral wrist,
+# and in living wrists the span it crosses keeps its length (the Brown database).
+[[variants]]
+name = "pisiform-atlas-seat"
+note = "Superseded (carpus round 7): the pisiform where joint round 15 seated it (carpus_seating_jr15.json), 2.5 mm proximal and 1.5 mm radial of the Brown carpal database's mean relation to the triquetrum (tools/research/cr7/out_carpal_relations.json)."
+carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr15.json"
 
 [[variants]]
-name = "carpus-ct-bias-pisiform"
-note = "Staged (carpus round 6): the bias-corrected carpal seat of joint round 20 (carpus_seating_jr20.json), with the pisiform turned by its measured coupling (akhbari2019) about the radiocarpal centre."
-carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr20.json"
-pisiform_measured = true
+name = "pisiform-ligament-slack"
+note = "Staged (carpus round 7): FCU's continuation beyond the pisiform (the pisohamate and pisometacarpal ligaments) goes slack when its span is shorter than at the neutral wrist (judged: no source measures their slack length), so that FCU then pulls on the pisiform alone."
+pisiform_ligament_slack = true
