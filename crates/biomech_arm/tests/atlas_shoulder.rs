@@ -1051,9 +1051,11 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // re-pinned): before it 0.10° (0.0911 with the measured pisiform on
         // the atlas seat). Hand round H2k (the thumb ray seated on the
         // trapezium, its four long tendons moved with it; quotes of the
-        // model, re-pinned): before it 0.41° and 0.09°.
-        strayed: 0.40,
-        ended: 0.07,
+        // model, re-pinned): before it 0.41° and 0.09°. Hand round H2p (H1's
+        // lumped interossei on H2's rule, so FDS and FDP carry less of the
+        // grasp; quotes of the model, re-pinned): before it 0.40° and 0.07°.
+        strayed: 0.35,
+        ended: 0.05,
         work: 11.40,
         lost: 0.87,
         gained: 10.53,
@@ -1113,9 +1115,12 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // "The two radial extensors of the wrist hold it against them":
         // the chapter quotes their largest activations, 0.19 and 0.12 since
         // passive round M1 (pinned in Q1, 2026-11-29; 0.13 to 0.15 before).
+        // Hand round H2p (H1's lumped interossei on H2's rule, so FDS and
+        // FDP, which the wrist's extensors balance, carry less; quotes of the
+        // model, re-pinned): 0.16 and 0.10, 0.19 and 0.12 before it.
         for (name, quoted) in [
-            ("extensor_carpi_radialis_longus", 0.19),
-            ("extensor_carpi_radialis_brevis", 0.12),
+            ("extensor_carpi_radialis_longus", 0.16),
+            ("extensor_carpi_radialis_brevis", 0.10),
         ] {
             let index = run
                 .muscles
@@ -1227,9 +1232,12 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // and re-seated pisiform; quotes of the model, re-pinned): before it
         // 0.06°. Hand round H2k (the thumb ray seated on the trapezium, its
         // four long tendons moved with it; quotes of the model, re-pinned):
-        // before it 0.44°, 0.05°, 11.01 and 0.40 J.
-        strayed: 0.43,
-        ended: 0.02,
+        // before it 0.44°, 0.05°, 11.01 and 0.40 J. Hand round H2p (H1's
+        // lumped interossei on H2's rule, 6.71 -> 9.20 cm2 and 25 -> 32.0 mm,
+        // so FDS and FDP carry less of the grasp; quotes of the model,
+        // re-pinned): before it 0.43° and 0.02°.
+        strayed: 0.44,
+        ended: 0.01,
         work: 11.87,
         lost: 0.87,
         gained: 11.00,
@@ -1353,6 +1361,10 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // Hand round H2k (the thumb ray seated on the trapezium, which moves the
     // four long thumb tendons, two of them wrist deviators; re-pinned): it
     // ends 1.23° off and strays 12.35°; until then 2.1° and 13.8°.
+    // Hand round H2p (H1's lumped interossei on H2's rule, so FDS and FDP,
+    // which cross the wrist, carry less of the grasp; re-pinned): it ends
+    // 0.48° off and strays 11.72°; until then 1.23° and 12.35°. The window's
+    // floor stays above the 0.11° the stretched reckoning reaches.
     let run = match whole_arm(Tendon::Stretchy, false) {
         Ok(run) => run,
         Err(error) => return Err(format!("the run stopped: {error}").into()),
@@ -1362,8 +1374,8 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     println!("wrist deviation ended {ended:.2}° from the target, strayed {strayed:.2}°");
     // The reckoning's error is still plain: with the tendons reckoned as
     // stretched the same run settles within 0.11° (the test above).
-    assert!((0.7..=1.7).contains(&ended), "ended {ended:.2}°");
-    assert!((11.85..=12.85).contains(&strayed), "strayed {strayed:.2}°");
+    assert!((0.2..=0.98).contains(&ended), "ended {ended:.2}°");
+    assert!((11.22..=12.22).contains(&strayed), "strayed {strayed:.2}°");
     Ok(())
 }
 

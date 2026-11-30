@@ -319,7 +319,7 @@ pub fn build(
             source: intrinsic.source.clone(),
             note: format!(
                 "{} {:.2} cm² times {} N/cm² ({}) = {:.0} N. {}",
-                "Cadaver PCSA of the seven interossei summed,",
+                "PCSA of the seven interossei summed,",
                 intrinsic.pcsa_m2 * 1e4,
                 spec.specific_tension.pa * 1e-4,
                 spec.specific_tension.source,

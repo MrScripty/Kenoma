@@ -2885,6 +2885,49 @@ quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy
   90° (`salihov2022`, the artery +1.7 mm); the push opens held rooms by up to 17 % (60°) and 72 % (90°); 120° failed to
   converge.
 
+## H2p — hand round H2p (the three-jaw chuck like for like; H1's interossei on H2's rule; the thumb MCP's sideways range; `reports/hand-h2p.md`)
+
+**Model values changed.**
+- `[grasp].intrinsic`: PCSA 6.71 → 9.20 cm², fibre 25 → 32.0 mm, peak 394 → 540 N.
+- `[hand.thumb].mcp_abduction_deg`: ±10° → −15.6 / +18.7°.
+- The palmar pinch test is now a three-jaw chuck.
+- H1's numbers moved wherever a weight is held in the grasp.
+
+- **`arm/grasp.md`** (**done**):
+  - the worked example (FDS 15.7, FDP 36.1, interossei 19.4 N; 52 N, 2.6 N/N);
+  - the lab steps (392, 360 and 434 N; 4.4 N/N);
+  - the grip check (415 N, +0.10 SD; 434 N);
+  - the wrist table (mogk 12 %) and the held-wrist grip (335 / 294 N);
+  - the curl paragraph (25–115 N, interossei 10–45 N, wrist 161 N, elbow 472 N; margin 1.59, hold 1.73–1.74, 0.022°);
+  - the grip law's 2 kg (FDS 21.5, FDP 49.5, interossei 26.5 N; 3.6 N/N, the squeeze test now passing);
+  - "What this model leaves out" (the lump on H2's rule; the thumb 0.21 kg) and the summary.
+  - **Check:** "Why the model loses so little" keeps the flexors' 34 / 31 / 9 N split of the 74 N fall. The fall is unchanged (434 − 360), but the split was not re-printed this round.
+- **`arm/thumb.md`** (**done**):
+  - the ranges table (the MCP's sideways row) and "What the norms' pinches are";
+  - Goislard's paragraph (0.45 SD, CMC 12.2°, MCP 17.3°);
+  - "Posing the key pinch" (Cooney's lateral CMC; Nataraj moved to a note) and the gauge-jaws paragraph;
+  - new "The three-jaw chuck" (posture table, 56.9 mm, 0.67 kg, 0.64–1.42 kg);
+  - the check table (tip 0.21 kg; palmar the chuck; the path check failing) and the H2n "range" bullet;
+  - the pulp-pinch section's new bullet (2.0 N, 52°, 35.8 mm/N, +0.81 / +0.91 N·m, 3.4 N) and the note to "Why the pinches still fail" item 1;
+  - "What is next" (the chuck, the sideways range by direction, the path break) and the summary.
+- **`arm/fingers.md`** (**done**): new paragraph "The same rule in the default hand"; the path check row (2 breaks, fails).
+- **`arm/limits.md`** (**done**): the hand row's pinches (0.21 to 0.71 kg; the palmar a chuck).
+- **`muscle/whole-arm-1d.md`** (**done**): the held kilogram's quotes (0.05°, 0.35°; ECRL / ECRB 0.16 / 0.10; the slack-length run 11.72° and 0.48°; the stretching run 0.44° and 0.01°).
+- **`accuracy/disagreements.md`** (**done**):
+  - the H2p count line (1,508 / 33 / 128: 31 against measurement, one construction check, the desktop) and the hand's count (8);
+  - the squeeze entry (passes, and why it counts);
+  - the pinches entry (H2p's chuck and tip; the test's new name);
+  - a new entry for the staged hand's paths, and the summary's hand line.
+- **`joints/real-elbow.md`** (**to do**). It is left to the book lane because lane LG1 is editing the elbow chapters. `real_elbow.rs` holds the new values, with H2p and LG1 merged:
+  - the curl table: hinged 897 steps; real elbow 10.902 J, 2,205 steps;
+  - "deepest overlap 22.3 %";
+  - "peaks at 404 N … 381 N … 36 N … 20.6 times", holding 169 N, 8.6 times;
+  - the energy table: 10.902, 10.192 and 10.192 J;
+  - "2.1 mJ … 15.8 mJ";
+  - the summary's "up to 404 N".
+- **`joints/passive-elbow.md`** (**to do**, same reason): "407 N at the peak" → 404 N.
+- **Glossary** (check first): **three-jaw chuck** (now built); **model-own pin**.
+
 ## LG1 — elbow ligament round LG1 (the anterior bundle on measured values; `reports/ligaments-lg1.md`)
 
 **Model values changed.** The anterior bundle: stiffness 72.3 → 42.7 N/mm (both models; 36.15 → 21.35 per line band), footprints 32.3 / 187.6 → 25.0 / 95.1 mm² (the line model's origin disc too), origin ring 11.7 ± 1.4 → 12.3 ± 1.9 mm (same point picked); failure strain 8.7 → 8.2 % (labs too); the bodies' window 7–10 → 4–7 %; PB footprints 18.7 / 10.8 → 20.0 / 13.4 mm²; LUCL insertion 14.77 → 12.6 mm; seated fan failure 9.4 → 8.9 %. Cartilage register only: schenck1994 for loy2018. The tissue arm is unchanged.
