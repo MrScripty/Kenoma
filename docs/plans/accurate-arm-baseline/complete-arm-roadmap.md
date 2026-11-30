@@ -288,6 +288,31 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       - rebuild the tissue and run the long tissue curl;
       - re-pin 38 quotes and windows;
       - then run the measured checks again.
+  - **Stage 4a, the joint fits re-run on the mean bones, 2026-11-30** (`reports/ownmesh-stage4a.md`, `tools/research/ownmesh4/`, `models/imaging/multis-invitro/shape/stage3/fits/`).
+    - Re-fitted on the mean bones by their own rules, and read by the variant:
+      - the shoulder seat (the measured glenohumeral space, 3.10 mm);
+      - the joint fit and the carpal seat (15 of 17 spaces inside), with the pisiform and the thumb ray;
+      - the DRUJ contact and the axis's distal point;
+      - the olecranon stop (tip region narrowed: the 8 mm region meets the humerus at the olecranon's side);
+      - the membrane;
+      - joint round 8's flank (the same climb behind, fall in front);
+      - the radial play (0.60 mm, −45°).
+    - The default is unchanged.
+    - **The joint fit's AIC choice is a genuine disagreement:** it moves and shortens the radius to meet Doornberg's relation, which the nine donors contradict. Without that relation it chooses the carpus alone, which is built.
+    - **Stage 3's 22 measured failures:**
+      - 1 fixed (the relaxed elbow's rest);
+      - 1 a test fault (Bottlang read laterally);
+      - 17 from atlas geometry carried onto the mean bones (R44a's lane for the elbow; the shoulder's insertions and the nerve's stations are outside it);
+      - 3 genuine (the MCL's anterior bundle on the mean humerus).
+      - The re-fits add T4k and the olecranon stop (both genuine).
+    - **Fault pass corrected:** Bottlang's flexion-axis test now reads the medial angle. The atlas fails it (91.5°), the mean bones pass (86.9°), and so does the carrying angle (11.8°).
+    - **Next:**
+      - R44a's build lane (paths and attachments of the elbow-crossing muscles);
+      - the shoulder's insertions and capsule;
+      - the MCL anterior bundle on the mean humerus;
+      - the mean humerus's olecranon fossa;
+      - the owner on the Doornberg relation;
+      - then the tissue and the long curl.
   - **Stage 1b, the hand bones, done 2026-11-28** (`reports/ownmesh-stage2b.md`, `tools/research/ownmesh2b/`).
     - The 27 hand bones of the nine donors are segmented. Andreassen's CT hands are registered as the prior, and a watershed on the CT places each boundary. 223 of 243 bone-donor cases resolve (carpals 67 of 72, metacarpals 45 of 45).
     - ISB frames and landmarks are committed; the meshes are local only (no code reads them yet).

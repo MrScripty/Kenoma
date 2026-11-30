@@ -1,0 +1,21 @@
+pair | carpus round 1 | this fit | CT window | inside
+Scaphoid-Lunate | 2.09 | 1.68 | 0.61-2.11 | yes
+Scaphoid-Trapezium | 0.41 | 0.59 | 0.41-0.75 | yes
+Scaphoid-Trapezoid | 0.24 | 0.45 | 0.22-0.53 | yes
+Scaphoid-Capitate | 0.38 | 0.48 | 0.36-0.55 | yes
+Scaphoid-Radius | 0.64 | 0.81 | 0.62-0.91 | yes
+Lunate-Triquetrum | 0.77 | 0.63 | 0.52-0.78 | yes
+Lunate-Capitate | 0.73 | 0.64 | 0.52-0.77 | yes
+Lunate-Hamate | 1.08 | 3.05 | 0.70-3.86 | yes
+Lunate-Radius | 1.51 | 1.32 | 0.78-1.55 | yes
+Lunate-Ulna | 3.14 | 4.17 | 2.04-4.71 | yes
+Triquetrum-Pisiform | 0.62 | 0.75 | 0.60-0.86 | yes
+Triquetrum-Capitate | 4.69 | 4.80 | 2.09-6.96 | yes
+Triquetrum-Hamate | 0.40 | 0.43 | 0.40-0.44 | yes
+Pisiform-Hamate | 5.41 | 5.07 | 3.83-6.12 | yes
+Trapezium-Trapezoid | 0.20 | 0.21 | 0.12-0.20 | NO
+Trapezoid-Capitate | 0.44 | 0.26 | 0.07-0.45 | yes
+Capitate-Hamate | 0.08 | 0.37 | 0.07-0.29 | NO
+15 of 17 inside
+distal radio-ulnar space 0.38 mm (CT 0.12-0.28)
+wrote ../../../../../../../../../../../tmp/om4seat/carpus_seating_mean_jr15.json; seat 0.0000, 0.0000, 0.0000 atlas mm, world [0.0, 0.0, 0.0] m; hand 5.35 mm from the atlas

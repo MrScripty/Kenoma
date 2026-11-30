@@ -1,0 +1,195 @@
+{
+ "generated_by": "tools/research/jr15/joint_fit.py --relations tools/research/ownmesh4/out/ct_relations_mean.json --only 0,1,2,3,4,5,6,7,8,9,10,11,12,13 --write --out tools/research/ownmesh4/out/joint_fit_mean.json",
+ "report": "docs/plans/accurate-arm-baseline/reports/joint-round16.md (joint-round15.md sections 7-9)",
+ "chosen": "everything",
+ "scalars_mm": {
+  "c": 8.47,
+  "L": -5.588,
+  "p": -3.086,
+  "dr": 1.05,
+  "dv": -0.599,
+  "s": 0.0,
+  "o": 0.0,
+  "ad": 0.0,
+  "ar": 0.0
+ },
+ "carpus_translation_atlas_mm": {
+  "Scaphoid": [
+   0.4827,
+   -0.3559,
+   0.8777
+  ],
+  "Lunate": [
+   -0.0485,
+   1.9222,
+   0.4759
+  ],
+  "Triquetrum": [
+   -0.7464,
+   2.6602,
+   -0.0991
+  ],
+  "Pisiform": [
+   0.2185,
+   2.9945,
+   0.3346
+  ],
+  "Trapezium": [
+   0.8901,
+   -0.0207,
+   -0.0969
+  ],
+  "Trapezoid": [
+   -0.5024,
+   2.2034,
+   1.3539
+  ],
+  "Capitate": [
+   -0.077,
+   0.0813,
+   -0.7467
+  ],
+  "Hamate": [
+   -0.397,
+   -1.7347,
+   -1.4263
+  ]
+ },
+ "candidates": [
+  {
+   "name": "none (carpus round 1's seat, the atlas ulna)",
+   "misfit": 107.33,
+   "unknowns": 0,
+   "scalars_mm": {}
+  },
+  {
+   "name": "re-place the carpus on the radius",
+   "misfit": 41.02,
+   "unknowns": 24,
+   "scalars_mm": {}
+  },
+  {
+   "name": "shorten the ulna + carpus",
+   "misfit": 39.64,
+   "unknowns": 25,
+   "scalars_mm": {
+    "c": -0.573
+   }
+  },
+  {
+   "name": "lengthen the radius + carpus",
+   "misfit": 40.68,
+   "unknowns": 25,
+   "scalars_mm": {
+    "L": -0.295
+   }
+  },
+  {
+   "name": "re-place the radius distally + carpus",
+   "misfit": 30.27,
+   "unknowns": 25,
+   "scalars_mm": {
+    "p": -1.388
+   }
+  },
+  {
+   "name": "seat the ulnar head + carpus",
+   "misfit": 37.34,
+   "unknowns": 26,
+   "scalars_mm": {
+    "dr": 0.184,
+    "dv": -0.497
+   }
+  },
+  {
+   "name": "shorten the ulna + seat the head + carpus",
+   "misfit": 37.22,
+   "unknowns": 27,
+   "scalars_mm": {
+    "c": 0.17,
+    "dr": 0.201,
+    "dv": -0.638
+   }
+  },
+  {
+   "name": "lengthen the radius + seat the head + carpus",
+   "misfit": 37.53,
+   "unknowns": 27,
+   "scalars_mm": {
+    "L": -0.022,
+    "dr": 0.203,
+    "dv": -0.62
+   }
+  },
+  {
+   "name": "ulna, radius length, head seat + carpus",
+   "misfit": 36.66,
+   "unknowns": 28,
+   "scalars_mm": {
+    "c": 6.935,
+    "L": -6.807,
+    "dr": 0.913,
+    "dv": -0.755
+   }
+  },
+  {
+   "name": "everything",
+   "misfit": 18.38,
+   "unknowns": 29,
+   "scalars_mm": {
+    "c": 8.47,
+    "L": -5.588,
+    "p": -3.086,
+    "dr": 1.05,
+    "dv": -0.599
+   }
+  },
+  {
+   "name": "shorten the ulna + seat the head + styloid + carpus",
+   "misfit": 36.94,
+   "unknowns": 28,
+   "scalars_mm": {
+    "c": 0.199,
+    "dr": 0.199,
+    "dv": -0.631,
+    "s": 0.606
+   }
+  },
+  {
+   "name": "everything + styloid",
+   "misfit": 17.61,
+   "unknowns": 30,
+   "scalars_mm": {
+    "c": 8.764,
+    "L": -5.494,
+    "p": -3.137,
+    "dr": 1.089,
+    "dv": -0.591,
+    "s": 1.083
+   }
+  },
+  {
+   "name": "shorten the ulna + seat the head + olecranon + carpus",
+   "misfit": 37.21,
+   "unknowns": 28,
+   "scalars_mm": {
+    "c": 0.172,
+    "dr": 0.197,
+    "dv": -0.638,
+    "o": 0.152
+   }
+  },
+  {
+   "name": "shorten the ulna + seat the head + styloid + olecranon + carpus",
+   "misfit": 36.93,
+   "unknowns": 29,
+   "scalars_mm": {
+    "c": 0.19,
+    "dr": 0.2,
+    "dv": -0.649,
+    "s": 0.599,
+    "o": 0.039
+   }
+  }
+ ]
+}

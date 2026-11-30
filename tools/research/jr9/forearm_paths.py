@@ -38,7 +38,13 @@ SHIODE = {
 
 def load_obj(path, spacing=0.5e-3):
     """The mesh's surface sampled about `spacing` apart over its triangles
-    (the atlas mesh has about 500 vertices per bone, too coarse to slice)."""
+    (the atlas mesh has about 500 vertices per bone, too coarse to slice).
+    Own-mesh stage 4a: with `KENOMA_BONES` set (`../ownmesh4/variant_bones.py`) an atlas radius, ulna or humerus is
+    read from the variant mean-bones' fit inputs instead."""
+    if Path(path).parent.name == Path(ATLAS).name:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ownmesh4"))
+        import variant_bones
+        path = variant_bones.obj_path(Path(path).stem) or path
     vs, fs = [], []
     for line in Path(path).read_text().splitlines():
         p = line.split()

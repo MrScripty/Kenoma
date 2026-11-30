@@ -41,7 +41,7 @@ SPREAD_SD = (10.0 - 2.0) / 17.7  # mm
 
 class Candidate:
     def __init__(self):
-        with open(os.path.join(G.ROOT, "models", "arm", "elbow-druj.json")) as fh:
+        with open(G.VB.arm_path("elbow-druj.json")) as fh:
             self.contact = G.json.load(fh)
         self.d = DF.Druj(levels=1)
         notch = np.array(self.contact["notch"])

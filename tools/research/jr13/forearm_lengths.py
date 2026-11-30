@@ -37,6 +37,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "jr11"))
 import druj_relation as jr11  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ownmesh4"))
+import variant_bones as VB  # noqa: E402
 
 RADIUS, ULNA = "FJ3349", "FJ3391"
 
@@ -143,7 +145,7 @@ def main():
     u_ext = max_length(ulna_w)[0]
     print(f"ratio radius/ulna (extent): {r_ext / u_ext:.3f}")
 
-    seated = json.loads((root / "models/arm/elbow-seated.json").read_text())
+    seated = json.loads((Path(VB.arm_path("elbow-seated.json"))).read_text())
     seat = seated["seating"]
     rot = np.array(seat["ulna"]["rotation"])
     tr = 1e3 * np.array(seat["ulna"]["translation"])

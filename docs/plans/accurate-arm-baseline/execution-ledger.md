@@ -3939,3 +3939,34 @@ Report: `reports/soft-tissue-st2-st3.md`. Branch from `feature/accurate-arm-base
 - **Proposal:** ST4 in six steps (report section 5). Three questions for the lead: the pre-stretch split, the MULTIS cine pilot, T-F3's reference.
 - **Records:** `reference/sources/r47a.toml` (19 new sources); `data-requests.md` 1.R47a (listed, not sent) and the Alexander & Cook row corrected (upper back, not arm); roadmap step 4 bullet. No book-pass items: no chapter quote changed.
 - **Checks:** `sources.py check` passes.
+
+## 2026-11-30 — Own-mesh stage 4a: the joint fits re-run on the mean bones; the variant's failures sorted
+
+Branch `worktree-agent-ac120e9d9bed1e41e` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `e54ce7e2` (stage 3); base merged again at `7b39dec5` before the final checks. Report: `reports/ownmesh-stage4a.md`. One read-only helper (fault-pass survey). 45 W, beside other lanes; costs indicative.
+
+- **Re-fitted on the mean bones by their own rules** (`tools/research/ownmesh4/`; committed in `models/imaging/multis-invitro/shape/stage3/fits/`, read only by the variant):
+  - the shoulder seat (R18c's patch at the measured glenohumeral space, 3.10 mm, derived; `atlas_map.rs`);
+  - the joint fit, the carpal seat, the pisiform and the thumb ray;
+  - the DRUJ contact and the forearm axis's distal point (0.15 mm dorsal, 0.0 radial);
+  - the olecranon stop (tip region narrowed to 3 mm, constructed);
+  - the membrane and restraints;
+  - joint round 8's flank (read);
+  - the radial play (0.60 mm, −45°).
+- **The joint fit:** AIC chose every correction (76.4), driven by Doornberg's relation, which the nine donors contradict (genuine disagreement). Without it AIC chooses the carpus alone (70.1), which is built: 15 of 17 spaces, DRUJ 0.38 mm.
+- **Stage 3's 22 measured failures:**
+  - fixed by a re-fit: 1 (the relaxed rest);
+  - a test fault: 1 (Bottlang);
+  - carried atlas geometry: 17 (R44a's lane, plus the shoulder and the nerve outside it);
+  - genuine: 3 (the MCL anterior bundle on the mean humerus).
+  - New genuine failures from the re-fits: T4k (21 %) and the olecranon stop (meets at straight).
+- **Fault pass corrected (committed test changed):** `real_elbow_seating::flexion_axis_against_the_humeral_shaft_bottlang` now reads the medial angle. The atlas reads 91.5° (fails; ignored with the reason), the mean bones 86.9° (pass). On the variant, `vanroy2005`'s carrying angle passes too (11.8°).
+- **Committed model unchanged:** `arm_builder --check` passes; `atlas_map --check` identical (build `bone_shape` alone: feature unification with `arm_builder` changes its last digits).
+- **Checks** (after the merge):
+  - workspace 1,515 passed, 38 failed (the base's: stage 3's 36 less H2q's two, plus S1's three tissue tests), 131 ignored after merging `7b39dec5`;
+  - variant 1,442 / 111 there, the same changed outcomes as before that merge;
+  - after merging `c894a67f` (H2r, ST2/ST3): committed 1,530 / 41 / 137, all the base's. **The variant no longer builds** ("a path point lies inside the wrapping obstacle"); the cause is not located, and H2r's operating poses are not it;
+  - clippy clean;
+  - sources 2,541 ok; book built; labcheck 113, 0 failed;
+  - proofs not touched;
+  - the long tissue curl not run.
+- **Records:** roadmap (stage 4a bullets), `book-pass-numbers.md` "Own-mesh stage 4a", the fitting-to-CT chapter.

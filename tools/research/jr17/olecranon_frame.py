@@ -12,13 +12,19 @@ import numpy as np
 import geometry as G
 
 TIP_REACH = 8e-3  # the olecranon's tip region, as `crates/arm_builder/src/ulna_length.rs` OLECRANON_REACH
+# Own-mesh stage 4a: `--tip-reach MM` narrows the tip region. On the variant mean-bones the 8 mm region takes in the
+# olecranon's lateral side, which stands 0.4-0.8 mm from the humerus (or inside it) at every flexion from 60 deg down,
+# so the rule's "first meeting in extension" is not the tip's (tools/research/ownmesh4/out_olecranon_contact_mean.txt).
+if "--tip-reach" in __import__("sys").argv:
+    _argv = __import__("sys").argv
+    TIP_REACH = float(_argv[_argv.index("--tip-reach") + 1]) * 1e-3
 
 
 class Olecranon:
     def __init__(self, levels=3):
         (u, uf), _, (h, hf) = G.seated_bones()
         self.u, self.uf, self.h, self.hf = u, uf, h, hf
-        with open(os.path.join(G.ROOT, "models", "arm", "elbow-seated.json")) as fh:
+        with open(G.VB.arm_path("elbow-seated.json")) as fh:
             seated = json.load(fh)
         pair = seated["humeroulnar"]
         self.axis_point = np.array(pair["axis_point"])
