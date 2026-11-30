@@ -309,7 +309,15 @@ On the branch at `3f5a05fa` (the default flipped and the curl re-recorded), 45 W
 - `arm_builder --check` and `--volume --check` (measure-profile binary): pass, once the relaxation was pinned to one law per cube (section 3.1; before the pin `--check` failed: `tissue.json` differed).
 - `python3 tools/book/sources.py check`: 2,492 sources ok. No new source: every id used is registered (`r34a.toml`,
   `badia2018-aggregated-unfitted`).
-- `./book/build.sh` and `node tools/labcheck/labcheck.mjs`: SEE BELOW. Proofs not touched.
+- `./book/build.sh`: built. `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed. Proofs not touched.
+- **After the final merge** (`feature/accurate-arm-baseline` at `9e3521ff`: hand rounds H2m–H2o, neurovascular
+  round 4, ligament round LG1; conflicts only in the ledger, the book-pass list and the roadmap's step 10, both sides
+  kept): workspace **1,514 passed, 39 failed, 129 ignored**: LG1's 36 (its 33 and its own 3: `real_elbow`
+  ×1, `joints` ×2; with H2m's `grasp` grip and NV4's two Mihata wrist tests among the 33) and this lane's same 3.
+  Clippy clean; `arm_builder --check` and `--volume --check` pass; sources 2,510 ok; book built; labcheck 113 / 0.
+- **The recording predates the merge.** The base's `arm.json` moved with H2m–H2o (the hand's line muscles beside the
+  bodies); `elbow-curl.kenrun` is the pre-merge run that confirmed the default. Every test reading it passes but the
+  base's own failures. Re-recording on the merged base is a further 1.5–2 h run: the lead's call, as in round 21.
 - **Disk:** the measure profile only (about 1–2 GB under this worktree's `target/`); the shared disk went from 74 to
   47 GB free with the other lanes' work.
 
