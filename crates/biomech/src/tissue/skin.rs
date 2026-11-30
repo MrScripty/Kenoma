@@ -67,7 +67,7 @@ pub const SKIN_SHEAR_MODULUS: f64 = 40.0e3;
 pub const SKIN_FIBRE_K1: f64 = 30.0e3;
 /// The fibres' stiffening exponent `k₂`: 7.4 (derived; range 5–10.6), so
 /// that the uniaxial fibre tangent reaches the ex vivo 76 MPa at a stretch of
-/// 1.3 with `k₁` above (R39a B3; `niannaidh2012`, `ottenio2015`).
+/// 1.3 with `k₁` above (R39a B3; `niannaidh2012`).
 pub const SKIN_FIBRE_K2: f64 = 7.4;
 /// The fibres' dispersion `κ`: 0.14 (measured ex vivo, range 0.10–0.17;
 /// `niannaidh2012b`, back skin of 12 donors).

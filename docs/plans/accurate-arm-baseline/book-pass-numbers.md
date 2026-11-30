@@ -3030,3 +3030,29 @@ old rule's." The table itself is unchanged (per-brick numbers).
   lateral triceps 85.7 N against its line's 8.8 N).
 - `tissue/elements.md` ("one volume ratio for each brick") could point on to the aggregate's.
 - Glossary: no new term; **aggregate** (`glossary/accuracy.md`) could add "which keeps one volume rule".
+
+## From soft-tissue rounds ST2/ST3 (skin, fat and pads, staged; `reports/soft-tissue-st2-st3.md`)
+
+**New chapter `arm/skin-and-fat.md`** (after "Arteries and veins"). Every number in it comes from the report:
+- strip tangents 0.212 / 0.172 MPa at the start and 0.470 / 0.155 at 1.188 (R39a B4's "OCE-ratio" set, μ 43 kPa;
+  `skin/tests.rs` `the_strip_tangents_match_r39a_b4`);
+- resting tension 22.3 / 22.2 N/m at λ₀ 1.05 / 1.08, 1.41 mm (`st3_checks.py` B), against 5.6–11.4 and 17.6–19.0 N/m;
+- fibre direction 57.1° (men), 21.7° (women), 39.4° (sexes equal) (`st3_checks.py` A);
+- the slab of 64 wedges within 0.2 % (`prism/tests.rs`);
+- the elbow profile's ratios 0.03 / 0.48 / 0.42 and the level dip 0.29; scaled 0.17 / 2.6 / 2.3 mm (`elbow_profile.py`);
+- the solver section's compliance 0.44–0.60 of R25b's; without skin 1.5–3.7 times (bulk); pre-stretch 12–23 %;
+  the refit 6.68 → 3.27 → 19.4 kPa; the default 6.33 kPa; subgroups 5.87 / 8.76 / 5.67 / 7.92 / 9.65 kPa
+  (`fit_fat.py linear:0.16`, report section 3);
+- T-F3 in the solver's section: 191 against 315 ± 113 and 161 against 263 ± 102 mm/MPa;
+- T-F7: 0.997 and 0.985 against 0.8–1.1 and 0.1–0.3;
+- the sleeve: 34 rings, 2,112 triangles, 698 cm², 2,081 wedges, 270 cm³, 0.17–8.65 mm; pads 1.99 cm³, fossa 7.97.
+
+**`arm/limits.md`**: the rows "Filler between muscles" (ST1's default, previously still "—"), "Bursae", "Fat" and
+"Skin" rewritten.
+
+**Not yet updated (for the book lane):**
+- `interfaces/membranes.md` could point on from "Under compression it wrinkles" to the skin's relaxed law (the chapter
+  says the simulator's two cures are a small matrix stiffness and bending; the skin now uses the relaxed energy).
+- Glossary: **tension field** (`glossary/interfaces.md`) could add "the relaxed energy, the least over hidden
+  wrinkles"; **layer body**, **wedge (prism)** and **compliance** (the probe's) are new terms of the new chapter.
+- The integrated numbers (T-A5, T-S11, T-B1, passive moment) and the staged curl's, once run, belong in section 9.
