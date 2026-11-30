@@ -14,6 +14,11 @@
 //! as `name=degrees`; the lumped grasp, when the arm has one, at its
 //! reference angle (as the tests' `pose`).
 
+// Every index comes from the arm's own lookups (`Arm::coordinate`,
+// `Arm::muscle`) or from the fixed-length vectors built here, as in the
+// crate's tests.
+#![allow(clippy::indexing_slicing)]
+
 use std::error::Error;
 
 use biomech::model::Tendon;
