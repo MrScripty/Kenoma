@@ -4175,3 +4175,26 @@ Report: `reports/gpu1-cuda-solver.md`. Branch from `feature/accurate-arm-baselin
   The limit was not moved, and the curl fails honestly.
 - **Code:** `real_elbow.rs` prints the contact map. `KENOMA_ARM_JSON` and an `ELBOW_DEFINITION` path select survey variants. `DEEPEST`'s comment and the lab record the trace. No model file changed.
 - **Records:** `reference/sources/j21.toml` (3 new); `data-requests.md` 1.J21; `book-pass-numbers.md` "J21"; roadmap (elbow cartilage row).
+
+## 2026-11-30 — Research lane R51a: a short-time cartilage contact law and its validity bound
+
+- **Report:** `reports/r51a-cartilage-short-time-law.md`. Low-resource: no cargo, build or test run; the arithmetic is in short Python scripts. One research helper (in vivo strains).
+- **Measured shape:**
+  - Human knee cartilage at 20 %/s to 30 % (`robinson2016cartilage`, full) stiffens 6.4-fold from 10 to 30 %; a Fung fit gives B 8.95.
+  - Bovine (`park2004cartilage`) 8.4–9.0 and canine (`li2021cartilage`) 7.9–11.5 agree.
+  - The model's −ln law stiffens 1.29-fold. No elbow short-time tissue test exists.
+- **In vivo:**
+  - knee gait 23 %, lunge 24–30 %, ankle 34.5 %;
+  - held knee stance 5.4 % at 1 s and 10.5 % at 50 s;
+  - dualMRI by sex (`chan2016dualmri`);
+  - no elbow study.
+- **Proposed law:** p = A (e^{Bx} − 1).
+  - B 9.0 (derived from the human curve). A = S/B = 1.43 MPa, which keeps `kahmann2023`'s small-strain slope.
+  - Valid to x = 0.30, the measured human range (19.8 MPa).
+  - A one-contact indicator (judged) puts the curl near 20 % and 7 MPa.
+  - The build step and the tests to re-run are in section 5; the owner's question is in section 6.
+- **`kahmann2023`'s loading time:**
+  - 0.6 mm/min, 100 N steps each held 60 s, three repetitions; stiffness linearised above 400 N.
+  - The film was calibrated to about 1.4 MPa, so its 10.1 MPa peaks are extrapolated.
+  - The "seconds" wording is corrected in the register (`cartilage.toml`, `elbow.toml`) and the registry note. The spec and JSON notes are left for the build round.
+- **Records:** `reference/sources/r51a.toml` (12 new); `data-requests.md` 1.R51a; roadmap (elbow cartilage row). Sources check: 2,622 ok.
