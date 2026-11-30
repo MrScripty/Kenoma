@@ -165,5 +165,8 @@ check("strain at 100 N on the model's section (%)", 100 * (100 / A) / 98.9, "11.
 check("secant to failure, pooled load 454.5 N over 8.18 % of 21.1 mm (N/mm)", 454.5 / (0.0818 * L), "263")
 check("the same with regan1991's 260.9 N and 8.7 % (N/mm)", 260.9 / (0.087 * L), "142")
 check("section reynolds2024 would need for 100 N at 5 % strain (mm2)", 100 / (98.9 * 0.05), "20.2")
+# potau2026's calliper thickness of the excised fresh bundle (3.3 mm) on the same 4.8 mm width:
+check("excised-thickness section (mm2)", 3.3 * 4.8, "15.8", tol=0.05)
+check("strain at 100 N on it (%)", 100 * (100 / (3.3 * 4.8)) / 98.9, "6.4")
 
 summary()
