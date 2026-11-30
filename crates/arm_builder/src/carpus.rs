@@ -224,6 +224,29 @@ pub fn build(
                 d.norm()
             ),
         });
+        if let Some(ray) = seat.thumb_ray() {
+            let (_, t) = ray.placement();
+            let beyond = t - d;
+            let (start, end) = ray.band();
+            provenance.push(Provenance {
+                of: "thumb_ray_seated".into(),
+                kind: "derived".into(),
+                source: "akhbari2019".into(),
+                note: format!(
+                    "Hand H2k: the thumb ray (first metacarpal and phalanges) is carried by the {} \
+                     (the bone it articulates with), seated on it by carpus round 7's fit to the Brown \
+                     carpal database's relations (60 wrists, the sexes weighted equally; \
+                     tools/research/cr7/out_carpal_relations.json, thumb_ray_fit; \
+                     tools/research/h2k/thumb_seat.py), {:.2} mm beyond the hand's move, its attitude \
+                     kept (judged). The surfaces of the {} muscles that end on it take that move from \
+                     {start:.1} to {end:.1} mm along the first metacarpal's long axis from its base \
+                     (judged).",
+                    ray.carried_by().to_lowercase(),
+                    beyond.norm(),
+                    ray.soft().len()
+                ),
+            });
+        }
     }
     if spec.series {
         provenance.push(Provenance {

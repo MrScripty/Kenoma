@@ -1454,7 +1454,11 @@ note = "Pectoralis minor, from the third to fifth ribs to the coracoid process."
 # 1.9 mm ulnar, to the Brown carpal database's relation to the triquetrum and its spaces to the triquetrum
 # and the hamate (tools/research/cr7/carpal_relations.py; 60 wrists, the sexes weighted equally). The
 # atlas's place, 2.5 mm proximal and 1.5 mm radial of the measured mean, is the variant `pisiform-atlas-seat`.
-seating = "models/atlas/bodyparts3d/carpus_seating_cr7.json"
+# Hand round H2k (reports/hand-h2k.md): the same seat with the thumb ray (first metacarpal and phalanges)
+# carried by the trapezium and seated on it by the Brown database's relations, 7.4 mm from where the
+# capitate carried it, 2.54 mm inside the trapezium (tools/research/h2k/thumb_seat.py; carpus round 7's
+# fit). The old place is the variant `thumb-on-capitate`.
+seating = "models/atlas/bodyparts3d/carpus_seating_h2k.json"
 seat_hand = true
 series = true
 pisiform_body = true
@@ -1465,7 +1469,7 @@ pisiform_body = true
 pisiform_measured = true
 pisiform_coupling = { fe_per_fe = 0.7294, fe_per_rud = -0.0403, rud_per_fe = 0.0671, rud_per_rud = 0.2885, source = "akhbari2019, moore2007", note = "Measured (computed; tools/research/cr6/pisiform_kinematics.py, out_pisiform_kinematics.json). The pisiform's turn against the radius per degree of the capitate's, attitude-vector components about the anatomical flexion and deviation axes, fitted through zero over 438 positions of 60 wrists of 30 healthy volunteers (15 women, 15 men, 21 to 28 years where recorded; in vivo static CT, each bone registered to its neutral scan) in the Brown carpal database (MIT licence), the mean of the women's and the men's fits: flexion 0.744 and 0.714 per degree of wrist flexion (SE by wrist 0.03 and 0.02), -0.080 and -0.000 per degree of ulnar deviation (0.05, 0.03); ulnar deviation 0.026 and 0.109 per degree of flexion, 0.211 and 0.366 per degree of ulnar deviation (0.06, 0.04). The row (scaphoid and lunate) fitted alike gives 0.69, -0.63, 0.03 and 0.31, beside the 0.61, -0.70, 0 and 0.32 measured in andreassen2026data, so the pisiform does not extend with the row in ulnar deviation (-0.04 against -0.70) and turns towards the ulna a little less. moojen2001 (11 living wrists, spiral CT; read in its author's thesis) agrees: at 20 degrees of ulnar deviation the pisiform deviates 5.6 degrees and extends 3.4, the triquetrum 13.9 and 20.1. Its flexion is not linear: 0.65 per degree on the flexion side and 0.89 on the extension side (one slope is kept). The centre is the radiocarpal centre, the row's (judged): the measurement does not set one, since the rule leaves the pisiform's vertices 3.6 to 3.9 mm (root mean square) from the measured ones for every centre tried, against 4.5 mm for riding with the row (the committed rule). About it the pisiform's centroid moves 0.09 mm proximally per degree of ulnar deviation, where 0.14 is measured, and 0.05 ulnarly, where 0.16 is measured (it slides on the triquetrum, which no single centre gives). A centre fitted to that translation in the measured wrists and carried to the atlas pisiform (12.4 mm proximal, 25.3 radial and 5.7 dorsal of its centroid, scaled by size) was tried and not kept: it spoils FCU's flexion lever in extension (0.6 mm at 60 degrees, loren1996 12.3) and the pisohamate span (reports/carpus-round6.md)." }
 series_note = "Derived (carpus round 2, item 2, the owner's approval of 2026-11-19; reports/carpus-round2.md section 2). The hand hangs from the proximal row: two driven turns at the midcarpal centre undo the row's turn and the hand's two free turns follow, so the hand's orientation is exactly its coordinates' and its centre travels with the row (up to 2.5 mm over the wrist's range), as the radiocarpal and midcarpal joints are in series in the wrist (R18d section 4.1). The wrist's cylinders ride on the row and are re-derived for the two joints by the builder's own rule, each as large as clears every path point on either side of it in every pose of both joints (crates/arm_builder/src/muscles.rs); flexor carpi ulnaris has no cylinder and runs through the pisiform. Validated before it was made the default (crates/biomech_arm/tests/carpus.rs, carpus_round2.rs, atlas_forearm.rs)."
-seat_note = "Derived (carpus round 2, item 1, the owner's approval of 2026-11-19; reports/carpus-round2.md section 1). The atlas hand sits 4.3 mm ulnar, 2.4 mm dorsal and 1.8 mm proximal of where three living wrists' static CT put it on the radius (andreassen2026data; carpus-round1.md section 2.3); re-seated by joint round 15's weighted fit together with the corrected ulna (joint-round15.md section 7). Every surface is measured where the seated wrist has it (crates/arm_builder/src/hand_seat.rs): each carpal bone at its adopted pose (carpus_seating_cr7.json, adopted: carpus round 1's poses, the scaphoid, pisiform, trapezium, trapezoid and hamate re-posed, each translated by joint round 15's fit, and the pisiform moved again by carpus round 7 to the Brown carpal database's relations), the metacarpals, phalanges and flexor retinaculum moved with the capitate, the forearm bones as drawn, and the surfaces of the muscles that end on the hand or the carpus moved by a share of the hand's move that rises linearly along the forearm from none at the lunate's proximal pole (the radiocarpal joint) to all at the midcarpal centre (judgement: no source measures how the soft tissue over the carpus follows a re-seated hand); every other surface as drawn. A muscle's volume, and so its peak force, is that of its surface as drawn. The wrist centre, the knuckle, the tendons' attachments on the hand and every surface measured on the hand follow."
+seat_note = "Derived (carpus round 2, item 1, the owner's approval of 2026-11-19; reports/carpus-round2.md section 1). The atlas hand sits 4.3 mm ulnar, 2.4 mm dorsal and 1.8 mm proximal of where three living wrists' static CT put it on the radius (andreassen2026data; carpus-round1.md section 2.3); re-seated by joint round 15's weighted fit together with the corrected ulna (joint-round15.md section 7). Every surface is measured where the seated wrist has it (crates/arm_builder/src/hand_seat.rs): each carpal bone at its adopted pose (carpus_seating_cr7.json, adopted: carpus round 1's poses, the scaphoid, pisiform, trapezium, trapezoid and hamate re-posed, each translated by joint round 15's fit, and the pisiform moved again by carpus round 7 to the Brown carpal database's relations), the metacarpals, phalanges and flexor retinaculum moved with the capitate except the thumb ray (first metacarpal and its phalanges), which since hand round H2k is carried by the trapezium and seated on it by the Brown carpal database's relations (carpus_seating_h2k.json, adopted.thumb_ray; its muscles' surfaces take that move by a share rising along the first metacarpal from the radial styloid's level to its base, judged), the forearm bones as drawn, and the surfaces of the muscles that end on the hand or the carpus moved by a share of the hand's move that rises linearly along the forearm from none at the lunate's proximal pole (the radiocarpal joint) to all at the midcarpal centre (judgement: no source measures how the soft tissue over the carpus follows a re-seated hand); every other surface as drawn. A muscle's volume, and so its peak force, is that of its surface as drawn. The wrist centre, the knuckle, the tendons' attachments on the hand and every surface measured on the hand follow."
 # The pisiform (FJ3382) is drawn with its own body when `pisiform_body` is on.
 row_meshes = ["FJ3383", "FJ3374", "FJ3390", "FJ3382"]
 fe_per_fe = 0.61
@@ -1813,7 +1817,7 @@ from = "flexor_pollicis_longus"
 digit = "thumb"
 ends = "distal"
 weight = 1.0
-arms_mm = { cmc_flexion = 7.42, cmc_abduction = -8.46, mcp_flexion = 16.63, mcp_abduction = 0.1, ip_flexion = 11.74 }
+arms_mm = { cmc_flexion = 3.08, cmc_abduction = -8.95, mcp_flexion = 16.63, mcp_abduction = 0.1, ip_flexion = 11.74 }
 curves = { mcp_flexion = { arm_mm = [83.1, -60.2, 25.2], range_rad = [0.02, 0.59] }, ip_flexion = { arm_mm = [39.4, -33.7, 17.9], range_rad = [0.03, 0.64] } }
 measured = { proximal = [-0.2366, -0.2664, 0.4297], distal = [-0.1035, 0.7761, 0.489], rotation_mm = 3.01, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Table 7: one fresh-frozen right arm, F 87 y, Optotrak): the tendon's two printed via points either side of the CMC (on the carpus, MC3 segment, and on the first metacarpal), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +3.01 mm (internal rotation positive; R28a section 1.2). Before, the line from the abduction pulley to the MCP's gave -7.0 mm (hand H2f)." }
 source = "franko2011"
@@ -1825,7 +1829,7 @@ from = "extensor_pollicis_longus"
 digit = "thumb"
 ends = "distal"
 weight = 1.0
-arms_mm = { cmc_flexion = -13.30, cmc_abduction = -6.19, mcp_flexion = -9.3, mcp_abduction = -4.4, ip_flexion = -5.2 }
+arms_mm = { cmc_flexion = -18.85, cmc_abduction = -8.53, mcp_flexion = -9.3, mcp_abduction = -4.4, ip_flexion = -5.2 }
 source = "smutz1998"
 note = "Hand H2h: the CMC's flexion and abduction arms are smutz1998's -8.07 and -9.50 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive): EPL extends and adducts. The MCP abduction sign is taken as adduction with the CMC's (judgement; the table's legend is not reproduced in R18e). The thumb's extensor hood is not built (adductor pollicis's slip to it is left out)."
 
@@ -1835,7 +1839,7 @@ from = "extensor_pollicis_brevis"
 digit = "thumb"
 ends = "proximal"
 weight = 1.0
-arms_mm = { cmc_flexion = -3.96, cmc_abduction = 5.63, mcp_flexion = -8.6, mcp_abduction = 1.4 }
+arms_mm = { cmc_flexion = -8.47, cmc_abduction = 4.73, mcp_flexion = -8.6, mcp_abduction = 1.4 }
 source = "smutz1998"
 note = "Hand H2h: the CMC's flexion and abduction arms are smutz1998's -13.00 and +3.20 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive): EPB extends and mildly abducts; to the proximal phalanx's base."
 
@@ -1845,7 +1849,7 @@ from = "abductor_pollicis_longus"
 digit = "thumb"
 ends = "metacarpal"
 weight = 1.0
-arms_mm = { cmc_flexion = 1.97, cmc_abduction = 8.53 }
+arms_mm = { cmc_flexion = -4.13, cmc_abduction = 6.01 }
 source = "smutz1998"
 note = "Hand H2h: the CMC's flexion and abduction arms are smutz1998's -7.17 and +10.50 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive): APL extends and abducts; to the first metacarpal's base."
 
@@ -2039,7 +2043,7 @@ digit = "thumb"
 ends = "proximal"
 pcsa_cm2 = 2.83
 optimal_fibre_mm = 30.7
-arms_mm = { cmc_flexion = 2.14, cmc_abduction = -30.76, mcp_flexion = 4.9, mcp_abduction = -5.0 }
+arms_mm = { cmc_flexion = -2.94, cmc_abduction = -31.81, mcp_flexion = 4.9, mcp_abduction = -5.0 }
 sweep = "thumb_cmc_abduction"
 tendon = "forearm"
 measured = { origin = [0.0089, 0.1042, 0.3914], proximal = [-0.5388, -0.042, 0.5361], distal = [-0.2047, 1.0, 0.3612], rotation_mm = 3.41, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the centroid of the printed origins (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 45 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +3.41 mm (internal rotation positive; R28a section 1.2, pairs +2.7 to +4.1)." }
@@ -2052,7 +2056,7 @@ digit = "thumb"
 ends = "proximal"
 pcsa_cm2 = 1.17
 optimal_fibre_mm = 40.8
-arms_mm = { cmc_flexion = 3.24, cmc_abduction = -28.78, mcp_flexion = 4.9, mcp_abduction = -5.0 }
+arms_mm = { cmc_flexion = -1.81, cmc_abduction = -30.44, mcp_flexion = 4.9, mcp_abduction = -5.0 }
 sweep = "thumb_cmc_abduction"
 tendon = "forearm"
 measured = { origin = [-0.0566, 0.437, 0.3123], proximal = [-0.7114, 0.3126, 0.6882], distal = [-0.2474, 1.0, 0.3927], rotation_mm = 5.52, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the centroid of the printed origins (on the MC3 segment, along the third metacarpal) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 45 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +5.52 mm (internal rotation positive; R28a section 1.2, pairs +4.1 to +6.8)." }
@@ -2065,7 +2069,7 @@ digit = "thumb"
 ends = "proximal"
 pcsa_cm2 = 0.56
 optimal_fibre_mm = 49.6
-arms_mm = { cmc_flexion = 19.19, cmc_abduction = 5.06, mcp_flexion = 5.3, mcp_abduction = 8.7 }
+arms_mm = { cmc_flexion = 13.65, cmc_abduction = 3.29, mcp_flexion = 5.3, mcp_abduction = 8.7 }
 sweep = "thumb_cmc_flexion"
 tendon = "forearm"
 measured = { origin = [0.0209, 0.2439, 0.5026], proximal = [-0.4756, 0.0659, 0.7137], distal = [0.1684, 1.0, 0.369], rotation_mm = 11.1, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the printed origin (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +11.10 mm (internal rotation positive; R28a section 1.2; one origin and one insertion point printed)." }
@@ -2078,7 +2082,7 @@ digit = "thumb"
 ends = "proximal"
 pcsa_cm2 = 0.44
 optimal_fibre_mm = 23.0
-arms_mm = { cmc_flexion = 17.72, cmc_abduction = 2.94, mcp_flexion = 5.3, mcp_abduction = 8.7 }
+arms_mm = { cmc_flexion = 12.27, cmc_abduction = 1.66, mcp_flexion = 5.3, mcp_abduction = 8.7 }
 sweep = "thumb_cmc_flexion"
 tendon = "forearm"
 measured = { origin = [0.0461, 0.0554, 0.4166], proximal = [-0.4767, -0.0872, 0.512], distal = [0.0293, 1.0, 0.4209], rotation_mm = 7.98, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the printed origin (on the MC3 segment; the second origin as printed lies 150 mm from every other thumb point, a misprint left out, R28a section 1.1) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +7.98 mm (internal rotation positive; R28a section 1.2; one origin and one insertion point)." }
@@ -2091,7 +2095,7 @@ digit = "thumb"
 ends = "proximal"
 pcsa_cm2 = 1.03
 optimal_fibre_mm = 49.7
-arms_mm = { cmc_flexion = 17.67, cmc_abduction = 11.53, mcp_flexion = 0.7, mcp_abduction = 11.1 }
+arms_mm = { cmc_flexion = 12.16, cmc_abduction = 9.98, mcp_flexion = 0.7, mcp_abduction = 11.1 }
 sweep = "thumb_cmc_abduction"
 tendon = "forearm"
 measured = { origin = [0.0751, 0.0501, 0.5493], proximal = [-0.3585, -0.1336, 0.6172], distal = [0.2086, 1.0, 0.193], rotation_mm = 6.59, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the centroid of the three printed origins (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 55 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +6.59 mm (internal rotation positive; R28a section 1.2, pairs +4.7 to +8.6)." }
@@ -2104,7 +2108,7 @@ digit = "thumb"
 ends = "metacarpal"
 pcsa_cm2 = 1.63
 optimal_fibre_mm = 29.9
-arms_mm = { cmc_flexion = 13.18, cmc_abduction = -3.13 }
+arms_mm = { cmc_flexion = 8.82, cmc_abduction = -3.86 }
 sweep = "thumb_cmc_flexion"
 tendon = "forearm"
 measured = { origin = [0.1288, -0.0659, 0.563], proximal = [-0.2765, -0.238, 0.5351], distal = [0.1267, 0.4998, 0.1705], rotation_mm = 5.58, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the centroid of the two printed origins (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and of the two printed insertions (on the first metacarpal, their centroid at half its length), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit, and its end a joint's lead past the abduction pulley. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +5.58 mm (internal rotation positive; R28a section 1.2, pairs +4.2 to +6.5)." }

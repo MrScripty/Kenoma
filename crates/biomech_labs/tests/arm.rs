@@ -2346,23 +2346,28 @@ fn wrist_strength_steps_read_as_the_chapter_says() -> TestResult {
     // bones" (L1, 2026-11-29, on the committed model after carpus round 7: joint round 15's
     // carpal seat, the pisiform turning as measured on its Brown seat). Regression pins
     // on the model's own values; the measured verdicts are
-    // `atlas_forearm.rs`'s tests.
+    // `atlas_forearm.rs`'s tests. Re-pinned in hand round H2k (the thumb ray
+    // seated on the trapezium, which moves the four long thumb tendons, all
+    // crossing the wrist): before it 17.06 N·m and 1.63 SD at 40°, 19.54 N·m
+    // greatest, straightening's greatest 6.78 N·m at -29°, 18.74 N·m at
+    // -40°, Table 1 6.66 / 5.88, 3.98 / 10.54, 7.94 / -1.85 N·m, the greatest
+    // of three 7.94 (-0.71 SD) and 10.54 (-0.23 SD).
     let mut quotes = Quotes::default();
     let mut lab = create("wrist-strength")?;
     let frame = lab.frame();
     for (what, label, quoted, decimals) in [
-        ("40°: bending, N·m", "Thumb up: bending moment", 17.06, 2),
+        ("40°: bending, N·m", "Thumb up: bending moment", 16.98, 2),
         (
             "40°: SD, N·m",
             "Bending: the ten men's SD here (from the 95 % interval)",
             3.66,
             2,
         ),
-        ("40°: z", "Bending: model above the men's mean by", 1.63, 2),
+        ("40°: z", "Bending: model above the men's mean by", 1.60, 2),
         (
             "bending: greatest, N·m",
             "Bending: the model's greatest",
-            19.54,
+            19.17,
             2,
         ),
         (
@@ -2374,13 +2379,13 @@ fn wrist_strength_steps_read_as_the_chapter_says() -> TestResult {
         (
             "straightening: greatest, N·m",
             "Straightening: the model's greatest",
-            6.78,
+            6.83,
             2,
         ),
         (
             "straightening: greatest at, °",
             "Straightening: the model's greatest, with the wrist bent",
-            -29.0,
+            -24.0,
             0,
         ),
     ] {
@@ -2392,7 +2397,7 @@ fn wrist_strength_steps_read_as_the_chapter_says() -> TestResult {
     quotes.check(
         "−40°: bending, N·m",
         readout(&frame, "Thumb up: bending moment")?,
-        18.74,
+        18.36,
         2,
     );
     quotes.check(
@@ -2402,7 +2407,7 @@ fn wrist_strength_steps_read_as_the_chapter_says() -> TestResult {
         1,
     );
     lab.set("test", 1.0)?;
-    for (deviation, ulnar, radial) in [(0.0, 6.66, 5.88), (-24.0, 3.98, 10.54), (35.0, 7.94, -1.85)]
+    for (deviation, ulnar, radial) in [(0.0, 6.71, 5.83), (-24.0, 4.04, 10.48), (35.0, 7.89, -1.80)]
     {
         lab.set("deviation", deviation)?;
         let frame = lab.frame();
@@ -2430,25 +2435,25 @@ fn wrist_strength_steps_read_as_the_chapter_says() -> TestResult {
         (
             "toward the little finger: greatest of three, N·m",
             "Toward the little finger: the model's greatest of the three positions",
-            7.94,
+            7.89,
             2,
         ),
         (
             "toward the little finger: z",
             "Toward the little finger: model above the men's mean greatest by",
-            -0.71,
+            -0.73,
             2,
         ),
         (
             "toward the thumb: greatest of three, N·m",
             "Toward the thumb: the model's greatest of the three positions",
-            10.54,
+            10.48,
             2,
         ),
         (
             "toward the thumb: z",
             "Toward the thumb: model above the men's mean greatest by",
-            -0.23,
+            -0.26,
             2,
         ),
     ] {

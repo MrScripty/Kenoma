@@ -2736,3 +2736,17 @@ Written on 2026-11-29 (**done**: in the book). Every number is a laboratory's ow
 - **`joints/fitting-to-ct.md`** (not done): the seat the builder reads is `carpus_seating_cr7.json`, joint round 15's with the pisiform moved by carpus round 7; the pisiform–hamate space is now inside its corrected window.
 - **`arm/thumb.md` or the H2 chapters** (not done; for H2j's lane): the first metacarpal's base sits 2.5 mm into the seated trapezium by the closest-surface rule (3.37 mm by H2i's vertex depth), and the Brown database puts it 5.9 mm towards the thumb, 4.4 mm dorsal and 1.2 mm proximal of where the model has it; its long axis is 29.6° from the database's mean direction.
 - **Glossary** (check `glossary/` first): **slack length** of a ligament, the length below which it carries no force.
+
+## H2k — hand round H2k (the thumb ray seated on the trapezium; `reports/hand-h2k.md`)
+
+**Model values changed.** The first metacarpal and its phalanges are carried by the trapezium and sit 7.44 mm from where the capitate carried them (TM space 0.54 mm). The four long thumb tendons follow, so H1's wrist numbers move by hundredths of a newton-metre and the whole-arm runs by hundredths of a degree.
+
+- **`arm/thumb.md`** (**done**): new section "The metacarpal on its trapezium"; the check table (a TM row; pinches 0.63 / 1.17 / 0.77 kg; T-P3 9 of 10 fail, 5.7 to 24.8 N; T-P4 6,821 N², −1.78 SD; T-P5 2,451 N², −1.84 SD; `valerio2024` 0.43 to 0.70 rad); the atlas posture's CMC rotation −9.7°; FE's head motion 35.6 / 16.8 mm, AA's 25.4 mm; "Why the pinches still fail" (MCP 2.91 / 0.81 N·m, CMC 4.89 / 2.12 N·m, the index 4.7 → 6.5 to 8.7 N); "What is next" (FPL's MCP break); leaves-out; summary.
+- **`arm/carpus.md`** (**done**): Delp's three tests (17.0 N·m +1.60 SD; 7.89 −0.73; 6.71 −1.09; 10.48 −0.26), the bending curve row, Table 1 (4.04, 10.48, 6.71, 5.83, 7.89, −1.80) with the old column noted, L1's lab steps, the thumb's base (built), leaves-out (the other metacarpals; variants without the thumb's seat), summary.
+- **`muscle/whole-arm-1d.md`** (**done**): ends within 0.07° (0.09), strays 0.40° (0.41); slack-length run strays 12.35° (13.8) and ends 1.2° off (2.1); stretched run 0.43°, 0.02°, 11.00 J, 0.39 J.
+- **`joints/real-elbow.md`** (**done**): time steps 896 / 2,238 (894 / 2,224).
+- **`arm/scaling.md`** (**done**): the men's wrist-flexion column M1–M5 1.02, 1.02, 0.81, 1.06, 1.57, mean 1.10 (1.04, 1.04, 0.82, 1.08, 1.59, 1.11); M4's extension 0.97 (0.96).
+- **`accuracy/disagreements.md` and `arm/limits.md`** (not done): the full-ulnar Table 1 values now read 7.89 and −1.80 N·m (7.94, −1.85); the thumb's strength entries move to the seated metacarpal's numbers above; add the H2 continuity failure (FPL at the MCP, pre-existing) to the hand's count.
+- **Wherever APL's Garland comparison is quoted** (check): APL's flexion lever 5.0 mm (−0.9 SD; was 7.4) and deviation lever −19.3 mm (+1.7 SD; was −22.2).
+- **`joints/fitting-to-ct.md`** (not done): the seat the builder reads is now `carpus_seating_h2k.json`, carpus round 7's with the thumb ray's seat added.
+- **Glossary** (check `glossary/` first): **carried by** (a bone placed by its neighbour's seat composed with its own place on it).

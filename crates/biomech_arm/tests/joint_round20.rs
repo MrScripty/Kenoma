@@ -161,7 +161,6 @@ fn atlas_mesh(file: &str) -> Result<TriangleMesh, Box<dyn Error>> {
 fn surfaces() -> Result<BTreeMap<&'static str, Surface>, Box<dyn Error>> {
     let definition = common::variant::arm_definition()?;
     let carpus = definition.carpus.as_ref().ok_or("no carpus")?;
-    let w = Matrix3::from_fn(|i, j| W[i][j]);
     let mut out = BTreeMap::new();
     for (bone, file) in BONES {
         let mesh = match bone {
@@ -170,23 +169,31 @@ fn surfaces() -> Result<BTreeMap<&'static str, Surface>, Box<dyn Error>> {
                 let path = root().join("models/arm/bones/ulna.obj");
                 parse_obj(&std::fs::read_to_string(&path)?)?
             }
-            _ => {
-                // A point x of the atlas surface sits at R x + t in the
-                // world (metres); in atlas millimetres that is
-                // (Wᵀ R W) x + 1000 Wᵀ t.
-                let (r, t) = carpus
-                    .placement(file)
-                    .ok_or_else(|| format!("{bone} ({file}) is not seated"))?;
-                let r = w.transpose() * r * w;
-                let t = w.transpose() * t * 1e3;
-                let mesh = atlas_mesh(file)?;
-                let moved = mesh.vertices().iter().map(|v| r * v + t).collect();
-                TriangleMesh::new(moved, mesh.triangles().to_vec())?
-            }
+            _ => seated(carpus, bone, file)?,
         };
         out.insert(bone, Surface::new(mesh)?);
     }
     Ok(out)
+}
+
+/// The atlas surface `file` at its seated placement in the arm definition,
+/// in atlas millimetres.
+fn seated(
+    carpus: &biomech_arm::carpus::CarpusDefinition,
+    bone: &str,
+    file: &str,
+) -> Result<TriangleMesh, Box<dyn Error>> {
+    let w = Matrix3::from_fn(|i, j| W[i][j]);
+    // A point x of the atlas surface sits at R x + t in the world (metres);
+    // in atlas millimetres that is (Wᵀ R W) x + 1000 Wᵀ t.
+    let (r, t) = carpus
+        .placement(file)
+        .ok_or_else(|| format!("{bone} ({file}) is not seated"))?;
+    let r = w.transpose() * r * w;
+    let t = w.transpose() * t * 1e3;
+    let mesh = atlas_mesh(file)?;
+    let moved = mesh.vertices().iter().map(|v| r * v + t).collect();
+    Ok(TriangleMesh::new(moved, mesh.triangles().to_vec())?)
 }
 
 /// One space's window: the three CT wrists' range, and that range moved by
@@ -402,5 +409,100 @@ fn fcu_deviation_lever_against_the_wrist_angle_beside_loren_1996() -> TestResult
     }
     // FCU is an ulnar deviator at the neutral wrist in every source.
     assert!(lever(0.0, 0.0)? > 0.0);
+    Ok(())
+}
+
+/// The first metacarpal's base: the centroid of its vertices within this of
+/// its proximal end along its long axis (`carpal_relations.py`, `BASE_MM`).
+const BASE_MM: f64 = 3.0;
+
+/// Hand H2k: the first metacarpal's base on the trapezium against the
+/// neutral static CT of the Brown carpal database (`akhbari2019`,
+/// `moore2007`: 60 wrists of 15 women and 15 men; the sexes weighted
+/// equally), as carpus round 7 measured both (`carpal_relations.py`): the
+/// trapeziometacarpal space by the same signed closest-surface gap as the
+/// carpal spaces, and the base's centroid from the trapezium's volume
+/// centroid in the radius coordinate system, scaled to the atlas by the
+/// trapezium's size. Each within 2 SD of the equal-sex mean. Like carpus
+/// round 7's pisiform fit, the space is compared with Brown's surfaces as
+/// segmented (joint round 19's CT bias is measured on the Andreassen wrists'
+/// 17 carpal pairs only). Until hand H2k the first metacarpal moved with the
+/// capitate and its base lay 2.54 mm inside the seated trapezium (−12 SD).
+#[test]
+fn the_first_metacarpal_sits_on_the_trapezium_as_in_the_brown_database() -> TestResult {
+    let definition = common::variant::arm_definition()?;
+    let carpus = definition.carpus.as_ref().ok_or("no carpus")?;
+    let trapezium = seated(carpus, "Trapezium", "FJ3388")?;
+    let first = seated(carpus, "first metacarpal", "FJ3350")?;
+    let relations = json("tools/research/cr7/out_carpal_relations.json")?;
+    let measured = &relations["measured_equal_sex"];
+    let seating = json("models/atlas/bodyparts3d/carpus_seating.json")?;
+    let axis = |name: &str| -> Result<Vector3<f64>, Box<dyn Error>> {
+        let a = &seating["rcs_axes_in_atlas"][name];
+        Ok(Vector3::new(number(&a[0])?, number(&a[1])?, number(&a[2])?))
+    };
+    let frame = [axis("distal")?, axis("ulnar")?, axis("volar")?];
+    // The long axis: the principal axis of the vertices, pointed away from
+    // the trapezium.
+    let centre = trapezium
+        .volume_centroid()
+        .ok_or("the trapezium has no volume")?;
+    let vertices = first.vertices();
+    let mean = vertices.iter().sum::<Vector3<f64>>() / vertices.len() as f64;
+    let scatter = vertices
+        .iter()
+        .map(|v| (v - mean) * (v - mean).transpose())
+        .sum::<Matrix3<f64>>();
+    let eigen = scatter.symmetric_eigen();
+    let largest = (0..3)
+        .max_by(|&a, &b| eigen.eigenvalues[a].total_cmp(&eigen.eigenvalues[b]))
+        .ok_or("no axis")?;
+    let mut long: Vector3<f64> = eigen.eigenvectors.column(largest).into_owned();
+    if (centre - mean).dot(&long) > 0.0 {
+        long = -long;
+    }
+    let low = vertices
+        .iter()
+        .map(|v| v.dot(&long))
+        .fold(f64::INFINITY, f64::min);
+    let near: Vec<&Vector3<f64>> = vertices
+        .iter()
+        .filter(|v| v.dot(&long) <= low + BASE_MM)
+        .collect();
+    let base = near.iter().copied().sum::<Vector3<f64>>() / near.len() as f64;
+    let space = gap(
+        &Surface::new(trapezium.clone())?,
+        &Surface::new(first.clone())?,
+    );
+
+    let mut outside = Vec::new();
+    let mut compare = |what: &str, model: f64, mean: f64, sd: f64| {
+        let z = (model - mean) / sd;
+        println!("{what:44} model {model:+.2} mm | Brown {mean:+.2} (SD {sd:.2}) | {z:+.2} SD");
+        if z.abs() > 2.0 {
+            outside.push(format!("{what} {model:+.2} mm ({z:+.2} SD)"));
+        }
+    };
+    let tm = &measured["trapeziometacarpal_space"];
+    compare(
+        "trapeziometacarpal space",
+        space,
+        number(&tm["mean"])?,
+        number(&tm["sd"])?,
+    );
+    let target = &measured["mc1_base_from_trapezium"];
+    for (k, name) in ["distal", "ulnar", "palmar"].iter().enumerate() {
+        compare(
+            &format!("MC1 base from the trapezium, {name}"),
+            (base - centre).dot(&frame[k]),
+            number(&target["mean"][k])?,
+            number(&target["sd"][k])?,
+        );
+    }
+    assert!(
+        outside.is_empty(),
+        "beyond 2 SD of the Brown database: {}",
+        outside.join(", ")
+    );
     Ok(())
 }
