@@ -347,6 +347,12 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - **Next:**
       - the biceps's shaft winding;
       - ECRB against `lieber1997acta`'s sarcomere change with elbow flexion;
+        - **R50a (2026-11-30, `reports/r50a-ecrb-elbow-lever.md`): done as research.**
+          - Lieber does not decide the sign: the two groups' net changes are −0.17 and +0.21 µm.
+          - Gray does not name ECRB.
+          - Every excursion measurement flexes.
+          - Recommended: the line's origin at Bernholt's proximal point (the tissue body's), a line test against Ettema's three arms, and ECRB out of the Gray test.
+          - Next: a confirming run.
       - the shoulder's insertions and the nerve's stations;
       - the curl re-record after tissue round 22;
       - the owner on keeping the sites in the default while the quoted chapters are rewritten.
