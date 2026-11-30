@@ -787,7 +787,11 @@ impl Lab for ElbowStrengthLab {
                     Self::held_back(&found, true),
                     "N·m",
                 ));
-                readouts.push(readout("Straightening: largest torque", straightening, "N·m"));
+                readouts.push(readout(
+                    "Straightening: largest torque",
+                    straightening,
+                    "N·m",
+                ));
                 readouts.push(readout(
                     "Straightening: held back by the other side",
                     Self::held_back(&found, false),
