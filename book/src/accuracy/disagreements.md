@@ -39,15 +39,15 @@ Everything here is as the reports of 28 and 29 November 2026 give it. The full c
 - **carpus round 7**, after merging H2j, passive round M2 and book pass W7, with the measured pisiform adopted and re-seated: 1,491 passed, 29 failed and 125 ignored; its one chapter-number failure (the same curl's step counts, 894 and 2,224) was then re-pinned. The pisiform's turns now pass, and flexor carpi ulnaris's lever at 20° of tilt fails.
 - **hand round H2k**, after merging carpus round 7, lane LS1 and the laboratories' lane L1, with the thumb's metacarpal seated on its trapezium: 1,499 passed, 33 failed and 126 ignored. The difference from carpus round 7 is LS1's four tests of the elbow flexors' load sharing (against measurement) and H2k's new test that every thumb muscle's path is continuous, which failed on flexor pollicis longus at the thumb's knuckle, a break older than the round; its five chapter-number failures were re-pinned.
 - **hand round H2l**, with the flexors held at their sheaths' measured pulleys and the thumb's lever description centred at the joint: the path test passes, and a new one over every path of the staged hand passes too: 1,501 passed, 32 failed and 126 ignored, the 32 those of hand round H2k less its path test.
-- **hand round H2m**, with the bent-wrist grip compared like for like (one new test against `mogk2003`, failing) and the thumb CMC's measured range in each direction: COUNT_H2M.
+- **hand round H2m**, with the bent-wrist grip compared like for like (one new test against `mogk2003`, failing) and the thumb CMC's measured range in each direction: 1,501 passed, 33 failed and 127 ignored, the 32 of hand round H2l and the new held-wrist grip test.
 
-So the merged model fails 32 tests: **31 against measurement**, and the check of the desktop application. The 31 are:
+So the merged model fails 33 tests: **32 against measurement**, and the check of the desktop application. The 32 are:
 
 - at the wrist's muscles, 11: the wrist's strength in three tests (the passive moment at full extension, the studies of men, Holzbaur's men), Delp's three like-for-like tests, two flexors' fibre ranges, extensor carpi ulnaris as the forearm turns, and the pisohamate span, flexor carpi ulnaris's change of sign and its lever at 20° of tilt;
 - the wrist's bones against CT, 2;
 - at the elbow, 7: bending strength at 15°, the bending and straightening curves against `pinter2010`, and lane LS1's four tests of how the elbow's flexors share a load;
 - at the shoulder, 1;
-- in the hand, 8: the default hand's squeeze and its grip with the wrist bent (two tests since hand round H2m, below), and the staged hand's six;
+- in the hand, 9: the default hand's squeeze, its grip with the wrist bent in two tests (braced and held, since hand round H2m; below), and the staged hand's six;
 - in the nerves, 2.
 
 None fails against another form of the model itself. The relaxed elbow's stiffness, which failed before, now passes (below). Every test the run ignores (long measurements, and options such as the seated elbow) was left out of the count; the ignored ones below are as their rounds report them.
