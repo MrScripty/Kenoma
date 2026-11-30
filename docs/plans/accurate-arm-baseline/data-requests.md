@@ -436,6 +436,32 @@ Listed, not sent.
 | Persad LS et al. (2023) J Biomech 159:111798 (`persad2023`); Binder-Markey BI et al. (2023) J Physiol 601:1817 (`bindermarkey2023`) | [10.1016/j.jbiomech.2023.111798](https://doi.org/10.1016/j.jbiomech.2023.111798) | Per-patient passive force and sarcomere length at the four configurations: how far beyond 3.63 um the longest patients went | R43a section 1 | library, or the authors |
 | Fridén J, Lieber RL (2003). Muscle Nerve 27:157 (`friden2003`) | [10.1002/mus.10247](https://doi.org/10.1002/mus.10247) | Normal upper-extremity fibres' passive stress against sarcomere length, and the range reached (shape only; fibre scale) | R43a section 2.1 | library |
 
+### 1.H2j From hand round H2j (the thumb CMC's force line, the CT table's sex weights, the thumb MCP's sideways axis, `hand-h2j.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Hollister A et al. (1995). Clin Orthop Relat Res 320:188 (`hollister1995`), full text | [10.1097/00003086-199511000-00031](https://doi.org/10.1097/00003086-199511000-00031) | The thumb MCP's measured abduction axis: the 2-D projections its angles (80 (9)° and 74 (8)°, through `santos2006dh`) are measured in, the ends its fractions (t/T 0.45, l/L 0.83) are measured from, n, sex and age; needed to lay the axis on the model's bones | H2j 3 | library |
+| Giurintano DJ et al. (1995). Med Eng Phys 17:297 (`giurintano1995`) | [10.1016/1350-4533(95)90855-6](https://doi.org/10.1016/1350-4533(95)90855-6) | Hollister's MCP and IP axes as link parameters (offsets, twists): the same axis in a layable form | H2j 3 | library |
+| `smutz1998`, full text: the adductor pollicis's CMC moment arms per specimen and the posture they were measured in | | The adductor's abduction lever (−18.8 (15.4) mm) sets most of its flexion about the model's CMC flexion axis; one SD moves it 12 mm. Per-specimen values and the posture would say whether the CMC's flexion shortfall is in the data's spread | H2j 4 | library |
+
+### 1.H2l From hand round H2l (the flexors' pulleys at the knuckles, the CMC lever transform's centre, `hand-h2l.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Gnanasekaran D et al. (2018). Surg Radiol Anat 40:1007 (`gnanasekaran2018landmarks`), full text | [10.1007/s00276-018-2029-x](https://doi.org/10.1007/s00276-018-2029-x) | The thumb pulleys' edges from the creases (A1 −1.98 (1.61) mm, oblique +15.72 (3.22) mm, abstract only), and whether the creases are related to the joints in it; FPL's held points at the thumb's MCP rest on the abstract and on the crease taken as the joint's line | H2l 1 | library |
+| `smutz1998`, full text: where its intersecting CMC axes cross, relative to the trapezium or the metacarpal's base, and how its CMC angles were measured | | The centre at which the transform takes Smutz's levers to act, now derived as the point nearest both of Crisco's axes; a measured centre replaces it | H2l 2 | library |
+| Ou CA (1979). The biomechanics of the carpometacarpal joint of the thumb. PhD thesis, Louisiana State University | [repository.lsu.edu/gradschool_disstheses/3502](https://repository.lsu.edu/gradschool_disstheses/3502) | Measured CMC moment arms of 8 thumb tendons in 6 cadaver forearms, tabulated; the PDF returned 403 to the H2l helper | H2l 2 | repository |
+| Doyle JR (1988). J Hand Surg Am 13:473 (`doyle1988`), full text | [10.1016/S0363-5023(88)80082-0](https://doi.org/10.1016/S0363-5023(88)80082-0) | The palmar aponeurosis and A1 pulleys' edges from the MCP: the finger flexors' held point before the knuckle keeps a judged 10 mm | H2l 1 | library |
+
+### 1.LS1 From lane LS1 (elbow flexor load sharing tested like for like, `sharing-ls1.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| van Bolhuis BM, Gielen CC (1997). J Biomech 30:803 (`vanbolhuis1997`), full text | [10.1016/s0021-9290(97)00027-4](https://doi.org/10.1016/s0021-9290(97)00027-4) | Intramuscular EMG of five elbow flexors, isometric, at three elbow angles: a second study for the flexor-share tests (T1) | LS1 4, 5 | library |
+| Praagman M et al. (2006). J Biomech 39:758 (`praagman2006`), full text | | The energy-related cost's per-muscle predictions against measured oxygen use: the one criterion said to beat stress for the elbow flexors | LS1 4 | library (no open copy found by LS1) |
+| New measurement or a cadaver series: brachioradialis's (and biceps's) forearm-rotation moment arm beyond ±30° of rotation, elbow at 90° | | The model's levers agree with `ettema1998` within ±30° but are extrapolated at the supine and prone holds (BR +10.6 and −10.0 mm), where they decide the prone silence of BR | LS1 3.1, 3.3 | researchers (cadaver excursion) |
+| New measurement: the biceps short head's in vivo sarcomere or fascicle length, or its MRI path, with the shoulder flexed 90° | | The short head's operating length is transferred from the long head's measurement; with the shoulder flexed it sits at l 0.556 (active fraction 0.14) and carries 3 % of the flexors' capacity, against a measured BS/BL activation of 0.58 | LS1 3.1, 5 | researchers |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

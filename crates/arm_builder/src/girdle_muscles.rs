@@ -349,6 +349,7 @@ pub fn build(
         };
         let mut definition = MuscleDefinition {
             parts: Vec::new(),
+            slack_end: None,
             name: muscle.name.clone(),
             peak_force: 1.0,
             optimal_fibre_length: fibres.optimal_fibre_length_m,

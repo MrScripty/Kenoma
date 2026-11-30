@@ -321,3 +321,57 @@ fn a_path_round_two_obstacles_in_one_span_obeys_virtual_work() -> TestResult {
     assert!(both_touched, "no pose wrapped both cylinders");
     Ok(())
 }
+
+/// Carpus round 7: a path whose last span is a ligament that goes slack
+/// (`MusclePath::with_slack_end`). While the span is longer than its slack
+/// length the path is the ordinary one; shorter, the length counts the slack
+/// length and the moment arm is that of the path up to the last-but-one
+/// point. Either way the moment arm is −∂L/∂q (central difference).
+#[test]
+fn a_slack_end_counts_its_length_and_pulls_only_when_taut() -> TestResult {
+    let skeleton = two_joint_arm()?;
+    let points = vec![
+        PathPoint {
+            link: 0,
+            location: Vector3::new(0.02, -0.05, 0.01),
+        },
+        PathPoint {
+            link: 1,
+            location: Vector3::new(0.015, -0.02, 0.0),
+        },
+        PathPoint {
+            link: 1,
+            location: Vector3::new(0.01, -0.12, 0.005),
+        },
+    ];
+    let whole = MusclePath::new(points.clone())?;
+    let first = MusclePath::new(points[..2].to_vec())?;
+    let pose = q(&[0.2, 0.7]);
+    // The last span lies on one link, so its length (0.100 m) is fixed: a
+    // slack length below it leaves it taut in every pose, one above it slack.
+    for (slack, taut) in [(0.05, true), (0.2, false)] {
+        let path = MusclePath::new(points.clone())?.with_slack_end(slack)?;
+        let state = path.state(&skeleton, &pose)?;
+        let reference = if taut { &whole } else { &first };
+        let expected = reference.state(&skeleton, &pose)?;
+        let extra = if taut { 0.0 } else { slack };
+        assert!((state.length - expected.length - extra).abs() < 1e-12);
+        for j in 0..2 {
+            assert!((state.moment_arms[j] - expected.moment_arms[j]).abs() < 1e-12);
+            let h = 1e-6;
+            let mut up = pose.clone();
+            let mut down = pose.clone();
+            up[j] += h;
+            down[j] -= h;
+            let slope = (path.state(&skeleton, &up)?.length - path.state(&skeleton, &down)?.length)
+                / (2.0 * h);
+            assert!((state.moment_arms[j] + slope).abs() < 1e-7);
+        }
+    }
+    // A length that is not positive is refused.
+    assert_eq!(
+        MusclePath::new(points)?.with_slack_end(0.0).err(),
+        Some(PathError::SlackEnd { after_point: 1 })
+    );
+    Ok(())
+}

@@ -121,6 +121,112 @@ pub(super) const MEASURED_BODY_MASS: f64 = 81.5;
 pub(super) const MEASURED_SHOULDER_FLEXION: f64 = 25.0;
 pub(super) const MEASURED_FOREARM_PRONATION: f64 = -75.0;
 
+/// Registry id of Delp, Grierson & Buchanan (1996): the maximum isometric
+/// wrist moments of ten healthy men aged 23 to 33.
+pub(super) const DELP_1996: &str = "delp1996";
+
+/// The ten men's mean bending (flexion) moment at one wrist angle, the
+/// ensemble average of their curves, forearm thumb up (Fig. 2, read from
+/// the page image in carpus round 5;
+/// `c_delp1996_fig2_flexion_moment_by_wrist_angle.csv`): degrees of wrist
+/// flexion (negative bent back), the mean in newton metres, and how many of
+/// the ten reached that angle.
+pub(super) type DelpMeanAtAngle = (f64, f64, u32);
+
+pub(super) const DELP_FLEXION_CURVE: [DelpMeanAtAngle; 13] = [
+    (-90.0, 4.64, 8),
+    (-80.0, 4.43, 10),
+    (-70.0, 4.5, 10),
+    (-60.0, 5.0, 10),
+    (-40.0, 6.5, 10),
+    (-20.0, 8.09, 10),
+    (0.0, 9.6, 10),
+    (20.0, 10.36, 10),
+    (40.0, 11.1, 10),
+    (60.0, 10.4, 10),
+    (70.0, 8.16, 10),
+    (80.0, 8.84, 8),
+    (90.0, 5.51, 7),
+];
+
+/// The one angle at which Fig. 2's 95 per cent confidence interval of the
+/// mean was read, and the interval's ends in newton metres.
+pub(super) const DELP_INTERVAL_ANGLE: f64 = 40.0;
+pub(super) const DELP_INTERVAL: [f64; 2] = [8.49, 13.73];
+/// Student's t at 97.5 per cent with nine degrees of freedom: for ten men
+/// the 95 per cent interval is the mean ± t SD / √10.
+pub(super) const T_975_NINE_DEGREES: f64 = 2.262;
+
+/// Each man's own greatest moment over the range, summarised over the ten
+/// (Abstract): mean, SD, least and greatest, in newton metres.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct DelpPeaks {
+    pub(super) mean: f64,
+    pub(super) sd: f64,
+    pub(super) least: f64,
+    pub(super) greatest: f64,
+}
+
+pub(super) const DELP_FLEXION_PEAKS: DelpPeaks = DelpPeaks {
+    mean: 12.2,
+    sd: 3.7,
+    least: 5.2,
+    greatest: 18.7,
+};
+pub(super) const DELP_EXTENSION_PEAKS: DelpPeaks = DelpPeaks {
+    mean: 7.1,
+    sd: 2.1,
+    least: 3.4,
+    greatest: 9.4,
+};
+pub(super) const DELP_ULNAR_PEAKS: DelpPeaks = DelpPeaks {
+    mean: 9.5,
+    sd: 2.2,
+    least: 5.9,
+    greatest: 11.9,
+};
+pub(super) const DELP_RADIAL_PEAKS: DelpPeaks = DelpPeaks {
+    mean: 11.0,
+    sd: 2.0,
+    least: 7.9,
+    greatest: 15.3,
+};
+
+/// One wrist position of Delp's Table 1, forearm palm down: where it is
+/// (degrees of ulnar deviation, negative towards the thumb, at the ten
+/// men's mean limit), and for the muscles that tilt the wrist towards the
+/// little finger (ulnar) and towards the thumb (radial) the mean, least and
+/// greatest moment of the ten, in newton metres. No SD is printed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct DelpPosition {
+    pub(super) name: &'static str,
+    pub(super) angle: f64,
+    pub(super) ulnar: [f64; 3],
+    pub(super) radial: [f64; 3],
+}
+
+pub(super) const DELP_TABLE_1: [DelpPosition; 3] = [
+    DelpPosition {
+        name: "full radial",
+        angle: -29.0,
+        ulnar: [6.1, 2.0, 11.9],
+        radial: [7.6, 4.4, 10.4],
+    },
+    DelpPosition {
+        name: "neutral",
+        angle: 0.0,
+        ulnar: [9.1, 5.9, 11.9],
+        radial: [11.0, 7.9, 15.3],
+    },
+    DelpPosition {
+        name: "full ulnar",
+        angle: 35.0,
+        // The mean is printed below the least value; taken as printed.
+        ulnar: [2.8, 2.3, 7.3],
+        radial: [6.9, 1.4, 12.4],
+    },
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;

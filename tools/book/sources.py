@@ -128,6 +128,7 @@ METHOD_CLASSES = (
     "intraoperative measurement",
     "in vivo imaging",
     "in vivo elastography",
+    "in vivo electromyography",
     "in vivo dynamometry",
     "in vivo kinematics",
     "goniometry",

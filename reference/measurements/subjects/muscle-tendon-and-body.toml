@@ -4242,3 +4242,49 @@ method_class = ["in vivo dynamometry", "in vivo kinematics"]
 method_detail = "Biodex System 3 with its axis vertical (transverse plane), seated and strapped, humerus at shoulder height, forearm fixed in neutral rotation, dynamometer axis on the medial epicondyle; 3-s maximal isometric flexion and extension at 10 set elbow angles (10-125 deg) and two set horizontal adductions (20 and 45 deg), in random order; the highest 0.5-s mean, normalised per subject by the average of the 20 contractions in that direction; real elbow and shoulder angles from overhead photographs during each contraction; biceps and triceps surface EMG."
 basis = "Methods (sections 2.1-2.7), Table 1 and Fig. 3 of the author-hosted PDF, read 2026-11-29 (R43a helper; Table 1 and Fig. 3 re-read in passive round M2). The sexes' maximal torques are given separately (men 85 (SEM 6) N m flexion, 77 (9) extension; women 48 (3) and 36 (2)); their normalised curves are not."
 notes = "Means and SEMs over all 11 subjects, 6 men and 5 women, each subject normalised to their own average contraction. The paper does not give the sexes' normalised curves, so the table cannot be split by sex; an equal-weight average of the sexes is not possible from it."
+
+[naito1998]
+source = "naito1998"
+tables = ["c_naito1998_fig4_fig5_elbow_flexor_emg"]
+provenance = "primary"
+read = "full"
+n_subjects = 9
+n_specimens = 9
+subject_type = ["living"]
+age_y = { mean = "not reported", sd = "not reported", min = 22, max = 34 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 6, female = 3, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo electromyography"]
+method_detail = "Seated, upper arm on a table with the shoulder flexed about 90 deg; elbow held at 30, 60 or 90 deg against an external extending torque of 0-7.2 N m in 1.2 N m steps, set per subject from forearm length (22.5-25.0 cm), applied at the distal forearm by a wrist belt round the styloids and a cord through two pulleys perpendicular to the forearm axis; slow to-and-fro pronation-supination with the forearm held prone (P1) and supine (S) for more than 5 s; bipolar fine-wire electrodes in the long and short heads of biceps, brachialis, brachioradialis and the lateral head of triceps; rectified averaged EMG as a percentage of the EMG of a maximal voluntary contraction (%Max), checked to change little with forearm position."
+basis = "Methods, Fig. 1, Fig. 4 and the Fig. 5 caption of the J-STAGE scanned PDF, pages read as images (R35a, 2026-11-28; re-read by lane LS1, 2026-11-29, which read the prone bars of Fig. 4 at 600 dpi)."
+notes = "Per-subject sex is not given with the EMG values, so the table cannot be split by sex; its means weight the 6 men and 3 women by n, not equally. Fig. 4's bars are mean +/- SD of the 9 subjects; Fig. 5's regressions are on all subjects' data."
+
+[grinspan2023]
+source = "grinspan2023"
+tables = ["c_grinspan2023_table1_elbow_flexor_shear_modulus"]
+provenance = "primary"
+read = "full"
+n_subjects = 13
+n_specimens = 13
+subject_type = ["living"]
+age_y = { mean = 27.9, sd = 6.9, min = "not reported", max = "not reported" }
+height_m = { mean = 1.799, sd = "not recorded", min = "not recorded", max = "not recorded" }
+body_mass_kg = { mean = 84.7, sd = "not recorded", min = "not recorded", max = "not recorded" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 13, female = 0, unit = "subjects" }
+side = "13 right"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo elastography", "in vivo dynamometry"]
+method_detail = "Shoulder and elbow flexed 90 deg, forearm supinated, elbow coaxial with a Biodex dynamometer; MVC the higher of two 5-s maximal isometric flexions; six linear isometric ramps 0-30 % MVC over 15 s with torque feedback; supersonic shear-wave elastography (Aixplorer) of biceps, brachioradialis and brachialis, one muscle per ramp, two trials; longitudinal shear modulus."
+basis = "Methods and Table 1 of the PMC full text (PMC10600237), read by R35a 2026-11-28 and by lane LS1 2026-11-29 for the second trial and the SDs."
+notes = "All men. How the forearm's rotation was held on the dynamometer is not stated."

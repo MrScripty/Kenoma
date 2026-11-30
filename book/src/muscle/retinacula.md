@@ -91,16 +91,30 @@ The model can add this friction at each held wrap: a factor $e^{-\mu\theta s}$ o
 
 In the model, with friction on, the wrist's strength changes by 0.2 % with the wrist straight and by up to 2.4 % with it bent 45°, and the grip's by 4.4 to 4.7 %. In motion the friction turns work into heat: bending the wrist from 40° back to 40° forward with 2 kg in the hand, the sheaths take 0.023 J, 1.2 % of the fibres' work. The controller that moves the arm does not know of the friction, so with it on the wrist strays 2.2° from its path instead of 0.75°. The friction is off unless asked for: at these sizes it is smaller than the uncertainty of the muscles' strength.
 
+## When a held tendon's ends pass each other
+
+*From hand round H2l (`hand-h2l.md`), 29 November 2026.*
+
+The two fixed points of a held path need not lie at the same height along the joint's axis. A tendon that enters its sheath a little to one side and leaves it a little to the other also **rises** along the axis as it goes round. The model lays such a cord on the cylinder as if the cylinder were unrolled flat: one straight line, from the first point to the second. Call $F$ the distance the cord covers round the axis on the unrolled sheet, the two straight pieces and the arc together, and $h$ its rise along the axis (both in metres). The cord's length is then the long side of a right-angled triangle:
+
+$$L = \sqrt{F^2 + h^2}.$$
+
+On the inside of a bend the arc counts backwards (above), so $F$ shrinks as the joint bends. If the two points sit close to the joint, $F$ can reach zero inside the joint's range: the points have come level with each other about the axis. A held length must keep its sign, so the model's length is $L = \operatorname{sign}(F)\sqrt{F^2 + h^2}$. With no rise that is just $F$, and nothing happens. With a rise, the length jumps by $2h$ as $F$ passes through zero, and the leverage drops to nothing and back.
+
+**Worked example: the thumb's long flexor at its knuckle.** In the staged thumb, flexor pollicis longus was held 4 mm either side of its knuckle on a pulley of 16.63 mm. Hand round H2l worked out $F = 8.19 - 16.63\,q$ mm, with $q$ the knuckle's flexion in radians (**derived**). It vanishes at $q = 8.19 / 16.63 = 0.4925$ rad, which is 28.2°. There the rise was 0.40 mm, from a small sideways offset and the knuckle's sideways turn, so the length jumped by $2 \times 0.40 = 0.80$ mm in a quarter of a degree.
+
+**Fixed in the anatomy, not the rule.** A held cord's change of length must stay equal to the area under its leverage curve over the angle turned, its tendon excursion ([Leverage: moment arms and wrapping paths](moment-arms.md)), and for straight pulls leaving the cylinder at its tangent points that forces the unrolled line. Every smooth rule H2l tried broke that agreement somewhere else in the arm. The jump appears only where the model's points pass each other, which is a fault of where the points were put: in a real finger the sheath holds the tendon well beyond the joint. So the points were moved to the sheath's measured pulleys, the thumb's flexor from the edge of its A1 pulley 1.98 mm before the joint to the oblique pulley's far edge 20.40 mm beyond it ([The thumb](../arm/thumb.md#the-flexors-pulleys-at-the-knuckles)), and the fingers' flexors to the A2 pulley's far edge ([The fingers](../arm/fingers.md)). A test now steps every path in the staged hand a quarter of a degree at a time over every joint it crosses, 1,492 sweeps; it found 85 jumps before the change and finds none after.
+
 ## What this model leaves out
 
 - **The retinaculum as a body.** It is a fixed cylinder that holds the tendon at one radius, not a band that stretches, presses and bears load ([Surfaces, sheets and tendons](../interfaces/membranes.md) has sheets that only pull).
 - **The thickness of the tendon.** The tendon is a line on the cylinder.
-- **The pulleys of the fingers.** The finger flexors are also held by rings of tissue along each finger; the model's hand has no finger joints ([Holding a weight with the fingers](../arm/grasp.md) has the fingers turning together at the knuckles).
+- **The pulleys of the fingers in the default hand.** The finger flexors are also held by rings of tissue along each finger; the default hand has no finger joints ([Holding a weight with the fingers](../arm/grasp.md) has the fingers turning together at the knuckles). The staged hand holds each tendon at each joint on one held pulley, with its ends at the sheath's measured pulleys at the knuckles ([The fingers](../arm/fingers.md)).
 - **Friction by default.** The capstan factor is an option, and the controller that moves the arm does not know of it.
 
 ## Summary
 
-- A tendon held on a curve of radius $r$ about a joint's axis has a moment arm of $r$ at every angle, like a rope on a pulley; its length changes by $r$ per radian.
+- A tendon held on a curve of radius $r$ about a joint's axis has a moment arm of $r$ at every angle, like a rope on a pulley; its length changes by $r$ per radian. Its two fixed points must not pass each other about the axis inside the joint's range: where they do and the ends sit at different heights, the length jumps by twice the rise.
 - A free tendon on the inside of a bend lifts off and runs straight, and its moment arm, the chord's distance from the axis, grows as the joint bends: bowstringing.
 - In the model the retinacula and the tunnel of flexor carpi radialis hold eleven tendons; held, extensor carpi radialis brevis keeps its leverage at 45° of extension to within 4 %, where cut it would have 1.54 times as much. With the wrist's two joints in a row, a held tendon's moment arm is the radius plus at most the row's sideways carry, $r + a\,e$.
 - Friction in a sheath follows the capstan relation $e^{-\mu\theta}$; at the wrist it changes strength by a few per cent.

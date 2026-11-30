@@ -210,19 +210,19 @@ The arm in this laboratory is the Arm26 model of the elbow ([Arm26](../appendix/
 
 **Strength.** The torque an elbow can produce is measurable from outside, by having a person bend or straighten it as hard as they can while the joint is held still. In eleven men at 90°, the greatest bending torque was 1.45 times the greatest straightening torque, with a standard error of 0.18 ([Buchanan 1995, Results](../appendix/sources.md#buchanan1995)). In five men and five women tested in another laboratory, the means were 55.7 N·m for bending and 42.8 N·m for straightening ([Holzbaur et al. 2007, Table 1](../appendix/sources.md#holzbaur2007mom)), a ratio of 1.30. The four muscles of the worked example give 44 and 30 N·m, a ratio of 1.47. That agreement was arranged: the force of triceps in the table was chosen to give it. The bending total of 44 N·m lies between the means of the women, 31.9 N·m, and of the men, 79.5 N·m, in the second study. The same study found that both torques fall to about half their peak when the elbow is at 30° ([Buchanan 1995, Results](../appendix/sources.md#buchanan1995)), which the fixed capacities of the example cannot show. In the simulator a muscle's capacity changes with the elbow angle, through its moment arm and through the length of its fibres.
 
-**Individual muscle forces.** The activations and tensions that load sharing predicts have no such check. A review of the field states that direct measurement of muscle forces is generally not feasible in a clinical setting, and names the lack of studies that successfully validate estimated muscle forces as a main obstacle to using them ([Erdemir et al. 2007, abstract](../appendix/sources.md#erdemir2007)). What can be compared is timing. In the pedalling test of computed muscle control, the computed excitations were similar in timing to the electrical activity recorded from the riders' muscles ([Thelen et al. 2003, abstract](../appendix/sources.md#thelen-cmc-2003)). The pattern of least effort is a reasoned choice. It is not a measured fact about any person.
+**Individual muscle forces.** The activations and tensions that load sharing predicts have no direct check of that kind. A review of the field states that direct measurement of muscle forces is generally not feasible in a clinical setting, and names the lack of studies that successfully validate estimated muscle forces as a main obstacle to using them ([Erdemir et al. 2007, abstract](../appendix/sources.md#erdemir2007)). What can be compared is the pattern of electrical activity, and the order in which muscles stiffen. For the elbow's flexors both comparisons have been made like for like, and the model fails them ("Research update", below). Timing can be compared too. In the pedalling test of computed muscle control, the computed excitations were similar in timing to the electrical activity recorded from the riders' muscles ([Thelen et al. 2003, abstract](../appendix/sources.md#thelen-cmc-2003)). The pattern of least effort is a reasoned choice. It is not a measured fact about any person.
 
 **The movement.** The minimum-jerk target is supported for the path of the hand in free reaching ([Flash and Hogan 1985, abstract](../appendix/sources.md#flash-hogan-1985)). Using it for the elbow angle of an arm lifting a load is a convenience.
 
 ## Research update: how living flexors share a held load
 
-*From research lane R35a (`r35a-flexor-sharing.md`) and solver round P20 (`p20-solver-band.md`), 28 November 2026. The model has not changed. The tests under "Planned" have not been built.*
+*From research lane R35a (`r35a-flexor-sharing.md`), solver round P20 (`p20-solver-band.md`) and lane LS1 (`sharing-ls1.md`), 28 and 29 November 2026. LS1 built the tests R35a planned and ran them like for like. All four fail. Nothing was tuned, and no number in the model changed.*
 
 ### What the model does now
 
 The arm's controller shares every load by the rule of this chapter: the least sum of squared activations. With fixed capacities that problem has a single lowest point, so **it gives one answer, and only one**. Each flexor is switched on in proportion to its capacity.
 
-In the arm of tissue, the muscle bodies take their activations from the same rule, worked on the line muscles that stand beside them. So the bodies cannot change the ratios between the flexors. At the end of the 2 kg tissue curl as recorded on 28 November 2026, holding at 110° with the forearm palm up, the activations were 0.416 for the long head of biceps, 0.254 for its short head, 0.672 for brachialis and 0.471 for brachioradialis (tissue round 20, section 9.6). Brachialis was at 1.62 times the long head, and brachioradialis at 1.13 times (**derived**). Research round R35a worked from the run of tissue round 19, before the passive round: 0.312, 0.268, 0.670 and 0.460, ratios of 2.15 and 1.47 (R35a, section 0). The analysis below keeps R35a's numbers.
+In the arm of tissue, the muscle bodies take their activations from the same rule, worked on the line muscles that stand beside them. So the bodies cannot change the ratios between the flexors. At the end of the 2 kg tissue curl as recorded on 28 November 2026, holding at 110° with the forearm palm up, the activations were 0.416 for the long head of biceps, 0.254 for its short head, 0.672 for brachialis and 0.471 for brachioradialis (tissue round 20, section 9.6). Brachialis was at 1.62 times the long head, and brachioradialis at 1.13 times (**derived**). Lane LS1 read the recording's last frame, at 110.1°, as 1.61 and 1.13, and the line muscles' own controller in the same posture gives 1.56 and 1.12: the bodies carry the line controller's ratios, as R35a expected. Research round R35a had worked from the run of tissue round 19, before the passive round: 0.312, 0.268, 0.670 and 0.460, ratios of 2.15 and 1.47 (R35a, section 0). All of these come from the curl, not from the task the measurements below were made in.
 
 ### Measuring activation: EMG normalised to MVC
 
@@ -243,7 +243,7 @@ Brachialis lies under biceps, so an electrode on the skin over it mostly hears b
 
 The ratios are **derived**. In words: with the palm up, brachialis and the long head of biceps work about equally hard, and brachioradialis is nearly quiet. With the palm down, biceps is almost silent and brachialis and brachioradialis carry the hold. From the spread between subjects, R35a worked out ratio windows at 7.2 N·m with the palm up: 0.30 to 1.20 for brachialis over the long head, and 0.04 to 0.58 for brachioradialis over the long head (**derived**).
 
-**The model's split is outside the windows.** R35a's 2.15 and 1.47 lie well outside both windows, and the recorded curl's 1.62 and 1.13 lie outside them too. That comparison is not yet like for like. The curl holds at 110° with the shoulder in the atlas pose and a weight in the hand, while Naito's subjects held at 90° with the shoulder flexed and a cord at the wrist. So it is a statement of direction until the line model is run in Naito's posture.
+**The curl is not Naito's task.** R35a's 2.15 and 1.47, and the recorded curl's 1.62 and 1.13, lie outside both windows. But the curl holds at 110° with the shoulder in the atlas pose, a weight in the hand and the forearm's turn held by the controller, while Naito's subjects held at 90° with the shoulder flexed, a cord at the wrist and the forearm held palm up or palm down by their own muscles. So that comparison was a statement of direction only. Lane LS1 replaced it with the like-for-like tests below.
 
 **A second method disagrees with the first.** Shear-wave elastography measures how fast a shear wave crosses a muscle, which rises with the muscle's force. In 13 men at 90° with the palm up, it found brachialis stiffening first and levelling off by about 14 % MVC, brachioradialis next, and biceps only above about 11 % MVC ([Grinspan et al. 2023](../appendix/sources.md#grinspan2023)). That ordering disagrees with Naito's EMG about brachioradialis and about who starts first. EMG measures the drive to a muscle and elastography a stand-in for its force, so the two are kept as separate tests and never averaged.
 
@@ -251,14 +251,90 @@ The ratios are **derived**. In words: with the palm up, brachialis and the long 
 - Five least-cost rules were tested against elbow EMG, and none was adequate ([Buchanan & Shreeve 1996](../appendix/sources.md#buchanan1996), abstract).
 - A cost based on energy, in the Delft model of the shoulder and elbow, explained between 0.09 % (long head of biceps) and 30 % (brachioradialis) of the variation in measured flexor EMG ([van Wijk et al. 2011](../appendix/sources.md#vanwijk2011), a master's thesis).
 - Computed muscle control in OpenSim over-estimated biceps by up to 0.23 of full activation with 4 kg held, in one man ([Gastaldi et al. 2021](../appendix/sources.md#gastaldi2021)).
+- In 7 people pushing 20 N at the wrist in 16 directions, the squared costs (of activation, stress or force) and the pseudoinverse matched how each muscle's EMG changed with the direction best, a correlation of about 0.75; powers of 1 and 3 did significantly worse ([van Bolhuis & Gielen 1999](../appendix/sources.md#vanbolhuis1999), full text). But brachialis and brachioradialis were one group in that model, so the split among the flexors was not tested.
+- In 9 people (5 men and 4 women; 8 analysed) making three-dimensional forces with the elbow at about 90°, least squared activation over single muscles explained almost none of the variation in 17 muscles' EMG, R² 0.02 ± 0.20, where an effort counted over groups of muscles working together explained 0.65 ([Borzelli et al. 2013](../appendix/sources.md#borzelli2013)). People co-contract more than the rule predicts.
 
-This chapter's rule is the field's usual choice, and like the others it is unvalidated for the elbow's flexors.
+This chapter's rule is the field's usual choice, and like the others it is unvalidated for the elbow's flexors. What evidence there is mildly favours the squared family it belongs to (**judged**, LS1).
 
 **No simple power of activation can fix it.** Replace the squares in the effort with any power $p$ greater than 1. The same steps as in "Two muscles, by hand" give $p\,a_i^{p-1} = \lambda\,k_i$, so
 
 $$ \frac{a_i}{a_j} = \left(\frac{k_i}{k_j}\right)^{1/(p-1)} $$
 
-In words: the muscle with the larger capacity is always the more active one, whatever the power. In tissue round 19's curl, brachioradialis had 1.47 times the long head's capacity. Powers of 2, 3, 4 and 10 give a ratio of 1.47, 1.21, 1.14 and 1.04, and the limit of very high powers gives 1. None comes near 0.04 to 0.58 (**derived**). A rule that passes would have to bring in something the capacities leave out. One measured candidate is the forearm's turning: a supinated hand holding a weight must resist a pronating moment, and biceps is a supinator.
+In words: the muscle with the larger capacity is always the more active one, whatever the power. In tissue round 19's curl, brachioradialis had 1.47 times the long head's capacity. Powers of 2, 3, 4 and 10 give a ratio of 1.47, 1.21, 1.14 and 1.04, and the limit of very high powers gives 1. None comes near 0.04 to 0.58 (**derived**). A rule that passes would have to bring in something the capacities leave out. One measured candidate is the forearm's turning: a supinated hand holding a weight must resist a pronating moment, and biceps is a supinator. Lane LS1 tested it (below).
+
+### Tested like for like (lane LS1)
+
+Four tests (`crates/biomech_arm/tests/flexor_sharing.rs`) run the line muscles' own controller, which shares the load by least squared activation, in each study's posture and load. The windows are R35a's, computed from the measured tables; none is widened. Below, **BL** and **BS** are the long and short heads of biceps, **BA** is brachialis and **BR** brachioradialis.
+
+**Naito's posture in the model.** The shoulder is flexed 90° and supported, as the table supported it; the elbow is at 90°; the cord's straightening torque is added at the elbow. Palm up is taken as the atlas's reference turn, 78.2° of supination, and palm down as 70° of pronation, each a few degrees short of the model's range ends (**judged**; the paper gives no angle). The model is its own unscaled man, 1.72 m and 65 kg, because the paper gives no stature or mass (**judged**).
+
+**Held and balanced joints.** A joint is **held** when a support keeps it still, so the muscles need supply no moment about it. It is **balanced** when nothing else holds it, so the muscles must. The curl's controller holds the forearm's turn, as if a hand gripped the forearm. Naito's subjects kept their forearm palm up or palm down with nothing else holding it, and their hand was free, so in the test the forearm's turn and the wrist are balanced: the muscles must hold them as well as the elbow.
+
+**The activation floor.** The controller never asks any muscle for less than 0.01 activation, OpenSim's default minimum. This is the **activation floor**, a numerical choice, not a measurement.
+
+| Test | Model | Measured window | Verdict |
+|---|---|---|---|
+| T1, palm up, 4.8 N·m: BA/BL, BS/BL, BR/BL, BR/BA | 1.29, 0.20, 0.42, 0.32 | 0.36–1.80, 0.06–1.19, 0–0.89, 0–0.80 | all inside |
+| T1, palm up, 7.2 N·m | **1.34**, 0.18, 0.48, 0.36 | **0.30–1.20**, 0.17–0.95, 0.04–0.58, 0.07–0.76 | **fails** (BA/BL) |
+| T1, palm down: BA/BL and BR/BL each above 1, at 4.8 and 7.2 N·m | BA/BL 20 to 31; **BR/BL 1.00** (BR and both heads of biceps at the floor) | BA/BL 14 and 5.4; BR/BL 4.1 and 2.8 | **fails** (BR/BL) |
+| T2: each muscle's activation within Naito's mean ± SD, both postures, both loads | palm up, every muscle 0.5 to 1.7 SD low; palm down at 7.2 N·m, BR 2.33 SD low | Naito's Fig. 4 | **fails** (7 of 16) |
+| T3: each muscle's force rise, as a share of its rise to 30 % MVC, at 10 and 15 % MVC ([Grinspan et al. 2023](../appendix/sources.md#grinspan2023)) | 0.33 and 0.50 for every muscle | biceps 0.05 (SD 0.08) and 0.15 (0.16); BR 0.43 (0.26) and 0.82 (0.29); BA 0.86 (0.34) and 1.03 (0.34) | **fails** (biceps 3.6 SD high) |
+
+The palm-down bars were read off Naito's figure by LS1 at 7.2 N·m: BL 7.8 ± 6.0, BS 5.1 ± 6.7, BA 42.4 ± 15.5 and BR 22 ± 9 % of maximum. For T3 the model is scaled to Grinspan's 13 men (1.799 m, 84.7 kg), the dynamometer holds the forearm and hand (**judged**; the paper does not say how), and MVC is the model's own greatest bending torque there, 61.1 N·m.
+
+**Reading the results.**
+
+- **T1, palm up.** With the forearm balanced, brachioradialis is inside its window at both loads, and at 4.8 N·m every ratio passes. At 7.2 N·m brachialis works 1.34 times as hard as the long head, where Naito's people had 0.85, and it fails. At 30° and 60° of elbow bend the model's BA/BL is 1.14 and 1.16, against Naito's 0.89 at both: too high at every angle. The verdict also depends on the judged "palm up": 15° nearer neutral, BR/BL rises to 0.68, outside its window.
+- **T1, palm down.** The controller silences both heads of biceps, as measured (7.8 and 5.1 % of maximum), but silences brachioradialis too, where Naito's people used it at 22 %.
+- **T2.** The model holds 7.2 N·m at 15.6 % of its own greatest bending in this posture (46.1 N·m), yet the people's EMG was 35 to 48 % of maximum for the long head and brachialis. EMG as a share of maximum is evidently not activation one for one at low force (**judged**), so T2's amplitudes are weaker evidence than T1's ratios. The test stays as designed, and fails.
+- **T3.** With fixed capacities and least squared activation, every force rises in proportion to the moment, so every muscle reads 10/30 and 15/30, as R35a predicted. Living brachialis stiffens first and biceps last.
+
+### What sets the split
+
+**Holding the forearm is the largest single cause** of the curl's high share for brachioradialis. With the palm up, brachioradialis turns the forearm towards palm down (a lever of +10.6 mm about the forearm's axis) and the long head of biceps turns it towards palm up (−3.8 mm). When the forearm is balanced, whatever turn one gives must be undone by another muscle, so the two become each other's partners and the controller uses brachioradialis less:
+
+| BR/BL (BA/BL in brackets), 7.2 N·m or the curl's 2 kg | Forearm held (the curl's rule) | Forearm balanced |
+|---|---|---|
+| Naito's posture, palm up | 1.02 (1.64) | 0.48 (1.34) |
+| The curl's end posture, 110° with 2 kg in the hand | 1.12 (1.56) | 0.62 (1.29) |
+
+Nothing holds the forearm in Naito's task or in a curl with a weight in the hand, so balancing it is anatomy and needs no fitting. Supination effort is known to raise brachialis's and brachioradialis's recruitment thresholds and lower those of biceps ([Gielen & van Zuylen 1986](../appendix/sources.md#gielen1986); [Buchanan et al. 1989](../appendix/sources.md#buchanan1989); [Jamison & Caldwell 1993](../appendix/sources.md#jamison1993); abstracts): qualitative support for the mechanism.
+
+**Palm down, the same rule goes too far.** Both biceps heads and brachioradialis turn a pronated forearm towards palm up (brachioradialis −10.0 mm, the long head −10.7 mm). Pronator teres both bends the elbow and turns the palm down, so it is the cheap answer: it takes 0.235 activation and the three others fall to the floor. The floor itself adds a little: at 0.01 the relaxed supinators turn the forearm with −0.15 N·m, which the pronators must meet. Cancelling that moment raises brachioradialis only to 0.034 activation. The main cause is the cost: any supination brachioradialis adds must be paid for by a pronator, and pronator quadratus has no lever about the forearm at 70° of pronation.
+
+**Brachialis's capacity is the largest.** In Naito's posture, palm up:
+
+| Muscle | Capacity at the elbow (share of the four) | Length, times optimal | Force its fibres can make there, share of full | How its operating length was set |
+|---|---|---|---|---|
+| BL | 12.9 N·m (26 %) | 0.735 | 0.755 | measured in living arms ([Adkins et al. 2021](../appendix/sources.md#adkins2021pnas)) |
+| BS | 1.6 N·m (3 %) | 0.556 | 0.141 | the long head's value, transferred (**judged**) |
+| BA | 21.9 N·m (44 %) | 0.923 | 0.944 | **calibrated** to Frey-Law's strength test ([Stage 3](whole-arm-1d.md)) |
+| BR | 13.1 N·m (26 %) | 1.083 | 0.971 | measured ([Murray et al. 2005](../appendix/sources.md#murray2005isb)) |
+
+Least squared activation switches each muscle on in proportion to its capacity, so brachialis leads and the short head, at little more than half its optimal length with the shoulder flexed, is nearly powerless. Brachialis's capacity is built from its measured volume, fibre length and lever; only its operating length is calibrated. The levers agree with measurement: at their peaks, with the forearm neutral, the model's long head has 46.1 mm, brachialis 28.2 mm and brachioradialis 76.9 mm, against 47 ± 4, 26 ± 3 and 77 ± 7 mm in 10 limbs ([Murray et al. 2002](../appendix/sources.md#murray2002)). About the forearm's axis they lie within a few millimetres of three embalmed arms measured to 30° either side of neutral ([Ettema et al. 1998](../appendix/sources.md#ettema1998)); the levers at Naito's 78° and 70° are extrapolations of the atlas's paths.
+
+**Other costs, on the same capacities** (forearm balanced, 7.2 N·m; ✓ inside the window, ✗ outside). A muscle's **stress** here is its force divided by its physiological cross-section.
+
+| Cost | Palm up: BA/BL | BS/BL | BR/BL | Palm down: BR/BL |
+|---|---|---|---|---|
+| Sum of squared activations (the controller's) | 1.34 ✗ | 0.18 ✓ | 0.48 ✓ | 1.00 ✗ |
+| Sum of cubed activations | 1.13 ✓ | 0.38 ✓ | 0.62 ✗ | 1.00 ✗ |
+| Sum of activations to the fourth | 1.08 ✓ | 0.52 ✓ | 0.68 ✗ | did not converge |
+| Sum of squared stresses | 0.99 ✓ | 3.37 ✗ | 0.49 ✓ | 1.00 ✗ |
+| Sum of cubed stresses ([Crowninshield & Brand 1981](../appendix/sources.md#crowninshield1981)) | 0.88 ✓ | 4.11 ✗ | 0.58 (on the edge) | 1.00 ✗ |
+| Sum of squared forces | 0.19 ✓ | 6.99 ✗ (BS activation 1.26) | 0.96 ✗ | 23 ✓ |
+
+No cost passes every window. Higher powers pull every ratio towards 1, which mends brachialis and breaks brachioradialis. The stress costs make the short head almost free to recruit, because its fibres can make only 0.14 of their force, so its activation balloons. Palm down, every cost but the sum of squared forces silences brachioradialis. LS1 **judged** that no exponent or weight can give the measured split while brachialis has the largest capacity and the short head the smallest: measured, the short head works at 0.58 of the long head and brachialis at 0.85. The cubed-stress cost is supported for walking and cycling, not for the elbow; no elbow validation of it was found ([Prilutsky & Zatsiorsky 2002](../appendix/sources.md#prilutsky2002)).
+
+**So least squared activation is kept.** No cost tried is better on these capacities, and the evidence does not support a change. The cost is to be judged again only against these tests, and only after the two inputs below.
+
+### What is next
+
+1. **Balance the forearm in the curl's controller.** This is the one change the measured evidence supports. It is tissue code, because the tissue skeleton holds the forearm's turn too, so it is proposed to the tissue lane and not made; after it, the curl, the strength tests and these four tests are to be run again.
+2. **The short head's operating length with the shoulder flexed.** It rests on the long head's measured value; a measured length for the short head is a data request.
+3. **Brachialis's operating length** is still calibrated. Whether to keep it is an open question for the owner.
+4. **The activation floor's moments.** Whether the controller should count the floor's small turning moments in what it balances is a question for the owner.
+5. Still not built from R35a's plan: a test that repeated curls give the same body forces (no within-person force spread has been measured, so its margin is a judgement to be set with the owner), a side press compared with Siebert's sling (an analogue), and the measured sliding law of [Interface laws](../interfaces/interface-laws.md) on the plane between biceps and brachialis, as a staged variant.
 
 ### What the three-dimensional bodies add
 
@@ -268,20 +344,10 @@ In living arms the split differs between people, but within one person it repeat
 
 The same contact makes the bodies lose pull in a way muscle does not. In tissue round 18, pressed onto brachialis with 90.5 N, the long head of biceps lost **72 %** of its pull, from 108.5 to 30.8 N, and its lever shrank from 32.9 to 20.4 mm. Muscle pressed from the side loses far less. In 15 young men, a 108 N sling across the calf cut the calf muscles' force by 4.8 ± 7.0 % ([Siebert et al. 2018](../appendix/sources.md#siebert2018)), and in rat muscle such loads cost up to about 13 to 14 % ([Siebert et al. 2014](../appendix/sources.md#siebert2014); [Siebert et al. 2016](../appendix/sources.md#siebert2016); abstracts), so at most about 15 %. R35a judged that the loss in the model comes from the contact pushing the bodies' bindings and levers, not from the fibres.
 
-### Planned
-
-None of these tests is built. Each compares with a measurement and will not be loosened. The first three are expected to fail today.
-1. **Activation ratios in Naito's posture**, on the line model: brachialis, brachioradialis and the short head against the long head, palm up and palm down, at 2.4, 4.8 and 7.2 N·m, within the windows above.
-2. **Each muscle's activation** in the same posture, within Naito's mean ± SD. This also tests the model's strength.
-3. **The elastography profile** in Grinspan's posture. Under least squares every muscle's force rises in proportion to the moment, so the biceps would read 0.33 at 10 % MVC against a measured 0.05 ± 0.08.
-4. **Repeatability of the bodies' forces** over repeated curls. No within-person force spread has been measured, so its margin is a judgement to be set with the owner.
-5. **A side press against force loss**, compared with Siebert's sling. This is an analogue: a different muscle and a different load.
-
-Before trying any other sharing rule, R35a plans to check whether the held forearm's turning moment enters the sharing, and to give the biceps–brachialis plane the measured sliding law of [Interface laws](../interfaces/interface-laws.md) as a staged variant. Another rule would be adopted only if it lands inside every window without being fitted to it.
-
 ## What this model leaves out
 
-- **Other rules for sharing.** Least squared activation is one criterion among several. Thelen and co-authors point to [Crowninshield and Brand 1981](../appendix/sources.md#crowninshield1981) for the idea of settling redundancy with such a criterion, and for evidence from walking in favour of the sum of squared muscle stresses, a stress being a force divided by the muscle's cross-section ([Thelen et al. 2003, sections 2.2 and 4](../appendix/sources.md#thelen-cmc-2003)). The 1981 paper itself was not read for this book.
+- **Other rules for sharing.** Least squared activation is one criterion among several. Thelen and co-authors point to [Crowninshield and Brand 1981](../appendix/sources.md#crowninshield1981) for the idea of settling redundancy with such a criterion, and for evidence from walking in favour of the sum of squared muscle stresses, a stress being a force divided by the muscle's cross-section ([Thelen et al. 2003, sections 2.2 and 4](../appendix/sources.md#thelen-cmc-2003)). The 1981 paper itself was not read for this book, and no test of that cost at the elbow was found (lane LS1); tried on the model's flexors it fails as the others do ("What sets the split", above).
+- **A forearm balanced by its own muscles in the curl.** The curl's controller holds the forearm's turn with a support. In a hand-held curl nothing holds it, and holding it is the largest single cause of the curl's high share for brachioradialis ("What sets the split", above).
 - **Reasons to co-contract.** Least effort never switches on an antagonist. People do, for example to steady a joint. The laboratory lets you add co-contraction by hand; nothing in the model chooses it.
 - **Planning further ahead.** The controller looks one activation horizon, 0.02 s, ahead and no further. A muscle that will be needed later in the move is not warmed up in advance.
 - **A tendon that changes length within the instant.** Step 3 holds each tendon at its present length. While a tendon is lengthening or shortening that is an approximation, and the correction in step 1 absorbs the difference.
@@ -293,6 +359,7 @@ Before trying any other sharing rule, R35a plans to check whether the held forea
 - Co-contraction leaves the net torque unchanged and raises every tension, which presses the joint together and makes it harder to disturb.
 - Static optimisation picks the pattern with the least sum of squared activations. Agonists are switched on in proportion to their capacity, $a_i = \tau k_i / \sum k^2$, antagonists stay off, and a muscle that reaches 1 hands the remainder to the others.
 - A request beyond the muscles' strength leaves a shortfall.
+- Tested like for like against living flexors' EMG and elastography (lane LS1), the rule fails all four tests: brachialis takes too large a share palm up, brachioradialis falls silent palm down, and every force rises in step. Holding the forearm's turn is the largest single cause of the curl's high share for brachioradialis. No other cost tried passes on the same capacities, so least squared activation is kept.
 - A task becomes excitations in four steps: wanted acceleration with error correction, inverse dynamics, load sharing, and excitations that steer each activation to its share. Asking for the activations wanted one activation horizon ahead removes the lag the steering would otherwise leave.
 
 **Next:** muscles are not the only tissue that crosses a joint. [Ligaments](ligaments.md) tie bone to bone and pull only when stretched.

@@ -468,6 +468,19 @@ fn moment_arms_by_excursion_lie_within_the_measured_spread() -> TestResult {
     Ok(())
 }
 
+/// The thumb muscles laid on `mirakhorlo2016data`'s measured lines (hand
+/// H2g): their force across the CMC is taken from their own origin on the
+/// hand (`MEASURED_LINE` in `tools/research/h2h/h2h_cmc_levers.py`).
+const MEASURED_LINE: [&str; 7] = [
+    "flexor_pollicis_longus",
+    "adductor_pollicis_oblique",
+    "adductor_pollicis_transverse",
+    "opponens_pollicis",
+    "abductor_pollicis_brevis",
+    "flexor_pollicis_brevis_superficial",
+    "flexor_pollicis_brevis_deep",
+];
+
 /// A thumb muscle's CMC levers about smutz1998's description and about the
 /// model's own axes ([`smutz_projection`]), mm.
 struct SmutzProjection {
@@ -481,15 +494,21 @@ struct SmutzProjection {
 /// the built model. At the CMC's zero with the MCP and IP straight, the
 /// muscle's levers about the model's three CMC axes (by excursion) and the
 /// line it crosses the CMC on (its path's points either side of the axial
-/// rotation) give its moment per newton about the CMC's centre `c`, `m`:
+/// rotation; for the [`MEASURED_LINE`] muscles, since hand H2j, from its
+/// metacarpal point to its own origin) give its moment per newton about
+/// the CMC's centre `c`, `m`:
 /// each lever is `u · (m + (c − p) × F)` for an axis through `p` along `u`,
 /// with `F` the line's direction towards the muscle. Smutz's levers are
 /// then `m` along his flexion axis (the MCP's flexion axis made square to
 /// the metacarpal's long axis; valerocuevas2003's description) and his
-/// abduction axis (square to both). `c` is the point of the long axis
-/// nearest the common perpendicular of the model's flexion and abduction
-/// axes (judgement, as in `tools/research/h2h/h2h_cmc_levers.py`, which
-/// laid the levers by the inverse of this).
+/// abduction axis (square to both). `c` is, since hand H2l, the midpoint of
+/// the common perpendicular of the model's flexion and abduction axes: the
+/// point nearest both measured axes, at the joint between the trapezium and
+/// the metacarpal that crisco2015 puts them in (derived, as in
+/// `tools/research/h2h/h2h_cmc_levers.py`, which laid the levers by the
+/// inverse of this). Until hand H2l it was that point moved onto the
+/// metacarpal's long axis (hand H2h's judgement), 9.6 mm from the flexion
+/// axis once the ray sat on the trapezium (hand H2k).
 fn smutz_projection(arm: &Arm, muscle: &str) -> Result<SmutzProjection, Box<dyn Error>> {
     let mut q = arm.reference_pose();
     for name in [
@@ -539,13 +558,12 @@ fn smutz_projection(arm: &Arm, muscle: &str) -> Result<SmutzProjection, Box<dyn 
     if e_a.dot(&u_aa) < 0.0 {
         e_a = -e_a;
     }
-    // The common perpendicular's midpoint, then onto the long axis.
+    // The common perpendicular's midpoint.
     let w = p_fe - p_aa;
     let (b, d, e) = (u_fe.dot(&u_aa), u_fe.dot(&w), u_aa.dot(&w));
     let den = 1.0 - b * b;
     let (s, t) = ((b * e - d) / den, (e - b * d) / den);
-    let mid = ((p_fe + u_fe * s) + (p_aa + u_aa * t)) / 2.0;
-    let c = p_rot + e_l * e_l.dot(&(mid - p_rot));
+    let c = ((p_fe + u_fe * s) + (p_aa + u_aa * t)) / 2.0;
     // The line across the axial rotation.
     let points = hand
         .muscles
@@ -565,8 +583,20 @@ fn smutz_projection(arm: &Arm, muscle: &str) -> Result<SmutzProjection, Box<dyn 
             pair[0].body == "thumb_cmc_abducted" && pair[1].body != "thumb_cmc_abducted"
         })
         .ok_or("no line across the axial rotation")?;
-    let proximal = carried(&points[k].body, vec3(&points[k].at))?;
     let distal = carried(&points[k + 1].body, vec3(&points[k + 1].at))?;
+    // Hand H2j (the lead's decision): for the muscles laid on measured
+    // lines the force runs from the metacarpal point to the muscle's own
+    // origin on the hand (the path's first point), its anatomical line in
+    // the model's hand, as the transform that laid the levers takes it. The
+    // segment across the axial rotation starts at the donor's origin seen
+    // from the donor's metacarpal, 51-79° round the long axis from that
+    // origin (hand-h2i.md section 3).
+    let proximal = if MEASURED_LINE.contains(&muscle) {
+        let origin = points.first().ok_or("an empty path")?;
+        carried(&origin.body, vec3(&origin.at))?
+    } else {
+        carried(&points[k].body, vec3(&points[k].at))?
+    };
     let force = (proximal - distal).normalize();
     let mut crisco = [0.0; 3];
     for (lever, name) in crisco.iter_mut().zip([

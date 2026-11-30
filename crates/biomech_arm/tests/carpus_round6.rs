@@ -1,7 +1,10 @@
 //! Carpus round 6: flexor carpi ulnaris's lever through the pisiform, against
 //! the pisiform's measured motion and FCU's measured levers, on the model or
-//! on the variant `KENOMA_VARIANT` names (`pisiform-measured`,
-//! `carpus-ct-bias`, `carpus-ct-bias-pisiform`; reports/carpus-round6.md).
+//! on the variant `KENOMA_VARIANT` names (`carpus-ct-bias`; since carpus
+//! round 7 the measured pisiform is the default, and `pisiform-on-row`,
+//! `pisiform-atlas-seat` and `pisiform-ligament-slack` measure the old rule,
+//! the atlas's pisiform seat and the slack-capable ligaments;
+//! reports/carpus-round6.md, carpus-round7.md).
 //!
 //! - The pisiform's turns against the radius at the wrist angles of
 //!   `moojen2001` (spiral CT of living wrists, read in the authors' thesis,
