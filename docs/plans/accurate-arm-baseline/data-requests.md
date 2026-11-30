@@ -691,6 +691,19 @@ Listed, not sent.
 | high | Human articular cartilage in confined compression or in situ indentation at 1-10 %/s to 40 % strain (any joint; elbow best), with donors' sex and age | The measured short-time stiffening from which a contact law valid beyond a quarter of the thickness could be fitted (`li2021cartilage` is canine and unconfined) | J21 3, 5 | literature search, then library |
 | medium | Merz B et al. (1997). J Biomech 30:713 | Film pressures in the trochlear notch under a stated load and posture (the abstract gives > 2 MPa front and back) | J21 3 | library |
 
+### 1.R51a From research lane R51a (a short-time cartilage contact law; `r51a-cartilage-short-time-law.md`)
+
+Listed, not sent. R51a read `kahmann2023`'s loading protocol in the paper itself (0.6 mm/min, 100 N steps each held 60 s), so the J21 thesis row above is now wanted only for the per-step film and stiffness values and each donor's sex.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Robinson DL et al. (2016). J Mech Behav Biomed Mater 61:96, doi 10.1016/j.jmbbm.2016.01.015, supplementary Table 1 and per-plug donor sex (`robinson2016cartilage`) | Per-specimen Yeoh constants with each plug's donor and sex, so the stiffening exponent B can be pooled with the sexes weighted equally (the paper pools 1 M / 2 F cadavers with 4 M / 6 F patients) | R51a 1, 3 | publisher supplement; the authors |
+| high | Deneweth JM et al. (2013). J Orthop Res 31:370, doi 10.1002/jor.22226; and Deneweth, McLean, Arruda (2013). J Biomech, doi 10.1016/j.jbiomech.2013.04.014 (`deneweth2013`) | Tibial cartilage of 8 women (41-54 y) in unconfined compression at 100 %/s: the curves and fitted constants, the only all-female short-time human set found | R51a 1 | library |
+| medium | Henak CR et al. (2014). Biomech Model Mechanobiol 13:387, doi 10.1007/s10237-013-0504-1 (`henak2014hip`; PMC3859708, refused to our tools) | The hip's instantaneous Veronda-Westmann constants by region and the test's strain range: a second human exponential shape | R51a 1 | open in a browser (section 2 kind) |
+| medium | Park S et al. (2004). Osteoarthritis Cartilage 12:65, doi 10.1016/j.joca.2003.08.005 (`park2004cartilage`) | The bovine stress-strain loops at 0.1-40 Hz, to check the Fung exponent read from the abstract's two moduli | R51a 1 | library |
+| medium | Kahmann SL et al. (2023) authors: per-specimen axial stiffness (N/mm) over 400-1000 N and peak film pressure at each step | The joint-level target for refitting the new law's scale A, and how far the film's 10.1 MPa peaks (calibrated to about 1.4 MPa) can be trusted | R51a 4, 5 | the authors |
+| high | A new measurement: in situ indentation or osteochondral-plug compression of fresh adult elbow cartilage (trochlea, trochlear notch, capitellum, radial head) at 1-20 %/s to 30-40 % strain, with thickness, site, donor sex and age, both sexes | The elbow's own short-time stress-strain curve, to replace the knee's shape in the contact law | R51a 5 | a cadaver biomechanics group |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
