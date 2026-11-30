@@ -103,8 +103,8 @@ pub struct PadFacts {
     pub sliding: Vec<(usize, usize)>,
     pub touching: usize,
     /// Built volume from 10 mm below to 45 mm above the epicondylar level,
-    /// where R25b M3 contoured the donors' pads, cubic metres.
-    pub in_m3_levels: f64,
+    /// where R25b M3 contoured the donors' pads, cubic metres (the pads only).
+    pub in_m3_levels: Option<f64>,
 }
 
 /// A position in the atlas frame (mm; x to the subject's left, y back, z
@@ -439,7 +439,7 @@ pub(crate) fn add_pads(
             bound: bound_count,
             sliding,
             touching: touching.len(),
-            in_m3_levels: cubes.volume_between(epicondylar_level - 10.0, epicondylar_level + 45.0),
+            in_m3_levels: bound.then(|| cubes.volume_between(epicondylar_level - 10.0, epicondylar_level + 45.0)),
         });
     }
     Ok(facts)
