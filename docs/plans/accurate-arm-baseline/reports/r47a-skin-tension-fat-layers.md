@@ -355,7 +355,7 @@ New in `reference/sources/r47a.toml` (19):
 
 Already registered and used: `flynn2011`, `flynn2011b`, `diridollou2000`, `lakhani2021`, `elouneg2025`, `gahagnon2012`, `yamada2024`, `abuhijleh2006`, `pirri2022`, `li2011`, `berardo2024`, `fede2025`, `wilke2020`, `mukai2020`, `choi2023`, `yang2024`, `mercer2007`, `yamamoto2026`, `kato2025`, `neumann2018`, `neumann2023`, `schimmoeller2020`, `multis-simtk`.
 
-**Access note.** The Auckland repository holds Flynn's 2011 BMMB and ABME papers as restricted-access items. Their extracted text appears to be served publicly. It was **not** read, because the items are marked restricted. The papers are requested through the library.
+**Access note.** The Auckland repository holds Flynn's 2011 BMMB and ABME papers as restricted-access items. Their extracted text appears to be served publicly. It was **not** read, because the items are marked restricted. The papers are listed as a library request in `data-requests.md` 1.R47a (listed, not sent).
 
 ## Checks
 
