@@ -208,6 +208,12 @@ All runs used the measure profile at 45 W.
 - `./book/build.sh`: built. `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
 - Proofs: not touched. `Grasp.lean` proves the grip law's bounds, which do not read the intrinsic's size.
 
+**After merging the base** (`9e3521ff`: elbow ligament round LG1):
+- **Conflicts:** the append-only ledger, book-pass and data-request files (both sides kept), and `real_elbow.rs`'s grasped energy table. That table holds model-own values. It was re-run on the merged model and re-pinned with both rounds' comments: 2,205 steps, 169 N and 8.6× holding, 2.1 and 15.8 mJ; the rest as H2p alone.
+- `arm_builder --check`: passes.
+- **Workspace** (measure profile, 45 W): **1,506 passed, 36 failed, 129 ignored.** That is this round's 33 plus LG1's three measured elbow failures, as its report gives them: `joints::the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured` (the posterior bundle at 8.60 % against 8.2 %), `joints::valgus_stiffness_of_the_joint_lies_within_the_measured_spread` (1.59 N·m/°) and `real_elbow::ligament_strains_follow_the_published_pattern_and_stay_below_failure` (150 % of failure strain). No other test changed outcome.
+- `sources.py check`: 2,519 ok. `./book/build.sh`: built. labcheck: 113 laboratories, 0 failed.
+
 ## 5. For the owner and the lead
 
 1. **The chuck rests on the CMC's flexion stop at every variant tried.** The gathered posture is 57 mm from meeting, so the least change ends at the stop, as H2m found for the old pinches. Is a whole-hand chuck posture worth a library request (`arauz2017`, `lee2016jung`, both closed)? Or should the chuck be measured (new data)?
