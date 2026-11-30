@@ -340,10 +340,17 @@ pub fn relax(
     // atlas divides them (tissue round 10 kept the shapes of round 9).
     // Without the fascia's membranes (tissue round 18): the relaxation
     // removes the atlas's overlap between the bodies and the bones alone.
+    // Lane S1: with one volume law per cube, as the committed shapes were
+    // relaxed. The relaxation is a geometric tool (stiffened ground
+    // substance pushing the atlas's overlap out), and every body and run
+    // starts from its output; relaxing with one law per aggregate (the
+    // bodies' law since S1) would rebuild every committed body, a change
+    // left to a tissue round (`reports/tissue-s1-stress.md`).
     let settings = BodySettings {
         fibres: false,
         internal_tendons: false,
         fascia: biomech_arm::tissue_fascia::FasciaParts::default(),
+        aggregate_volume: false,
         ..BodySettings::with_spacing(RELAX_SPACING)
     };
     let solve = SolveSettings {

@@ -2991,3 +2991,42 @@ quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy
 - **Still to do (book pass):**
   - Glossary (check `glossary/` first): **joint coordinate system** (Grood and Suntay's three successive turns), **Euler angles**, **gathered posture**.
   - `arm/thumb.md`'s "What holds it in the model" paragraph (H2m) still describes the search ending at the coordinate's stop, 35.5°. A sentence should say that since H2q the stop is the measured angle's end.
+
+## From lane S1 (one volume law per aggregate, the known-normal-traction readout; `reports/tissue-s1-stress.md`)
+
+Written by the lane (the book lane may polish):
+
+**`accuracy/stress.md`**, section renamed "Stress at a body's surface" (was "… (pending implementation)"; the anchor
+`#stress-at-a-bodys-surface-pending-implementation` is gone, its two links updated):
+- Opening paragraph: the fix is built; the arm's bricks still too coarse for a vein's channel.
+- "The test": "as the arm's were" (one rule per brick); numbers unchanged (0.15; 0.36–0.43).
+- "What it gives": 0.60, 0.42, 0.23, 0.17, 0.11 of the load on 2, 1.5, 1, 0.75, 0.5 mm (S1 §3.2, per aggregate);
+  free corners 0.58, 0.36, 0.21, 0.15, 0.10 (the untied column rounded); 0.39 per brick on 0.5 mm; pressure part 0.01
+  (was 0.31); tie reactions a tenth (0.033 against 0.330 on 0.5 mm). Test
+  `measure_the_traction_on_a_channels_wall_as_the_cubes_shrink` (`biomech/tests/tissue_channel_walls.rs`, ignored;
+  0.5 mm with `TUBE_CUBES=0.0005`).
+- "What it costs": 0.85 against 0.93 on 7.5 mm, 0.93 against 0.94 on 5 mm (S1 §4.1, `tissue_belly.rs`); "about a tenth
+  more iterations" (18,302 against 16,817, S1 §5).
+- "A second reading": 0.29 of the load imposed against 0.13 recovered (per aggregate) along the free wall on 0.75 mm
+  (S1 §2 table: 0.294 and 0.126).
+- "What the model does now": 42 to 68 mmHg per aggregate, 61 to 112 per brick, on 8 to 4 mm (S1 §4.2,
+  `veins.rs` `measure_the_wall_traction_as_the_walls_cubes_shrink`).
+- The 2-D demo's sentence: "where one rule per brick stays near 0.39" (was "the arm's way").
+- Leave-out list: "Stress in cut cubes" rewritten (0.11 on 0.5 mm); new bullet "Bodies softer near their surface on
+  coarse cubes" (0.85 on 7.5 mm, 0.93 on 5 mm; the coarse-and-fine check fails). Summary bullet rewritten.
+
+**`arm/vessels.md`**, "Channels" paragraph: past tense for the per-brick rule; "Now each aggregate of cubes keeps one
+rule, and the error falls again as the cubes shrink, to 0.17 of the load on 0.75 mm"; "The table's tied column is the
+old rule's." The table itself is unchanged (per-brick numbers).
+
+**Not yet updated (for the book lane):**
+- `tissue/muscle-3d.md` and `tissue/attachment.md` quote bodies against their lines (e.g. the long head 0.860 / 0.963,
+  half active, 5 mm) measured with one law per brick. With one law per aggregate the bodies pull 1–6 % less on 8 mm,
+  fully active (S1 §4.3: biceps long 0.968 / 0.711, brachialis 1.096 / 0.548, triceps long 0.783 / 0.835 at 11.9° /
+  90°); the half-active 5 mm cases were not re-measured.
+- Any chapter quoting the ties' gain (0.61–0.70 free to 0.78–1.09 tied, `tissue_arm.rs` step 8): part of that gain was
+  the per-brick law's over-constraint (S1 §4.1).
+- The 2 kg curl's numbers wherever quoted: S1 §5 (MET 0.18°, stray 1.76°, contact 0.50 / 0.95 / 0.50 mm, relaxed
+  lateral triceps 85.7 N against its line's 8.8 N).
+- `tissue/elements.md` ("one volume ratio for each brick") could point on to the aggregate's.
+- Glossary: no new term; **aggregate** (`glossary/accuracy.md`) could add "which keeps one volume rule".
