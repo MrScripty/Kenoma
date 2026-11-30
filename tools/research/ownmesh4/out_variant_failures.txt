@@ -1,0 +1,101 @@
+== elbow_moment_arms_compared_with_murray_2002
+biceps_long: peak at 104°, measured 80–93°
+
+== elbow_strength_compared_with_each_man_of_holzbaur_2007
+extension: model over measured 0.82
+
+== forearm_and_wrist_muscles_act_as_anatomy_says
+anconeus at 0°: -19.8 mm
+
+== three_forearm_extensors_bend_the_elbow_at_a_right_angle
+extensor_carpi_radialis_brevis at 90°: 14.5 mm
+
+== forearm_rotation_moment_arms_compared_with_measurements
+biceps_long at 30°: -12.4 mm, measured -8.7 to -6.6 mm
+
+== fibre_lengths_stay_within_reach_over_the_ranges_of_motion
+{"flexor_carpi_radialis": (0.3567200871405254, 1.6498651350638929), "palmaris_longus": (0.37619050014008676, 1.6219809805084462)}
+
+== wrist_moment_arms_compared_with_measurements
+[("ECU flexion-extension", -2.2832241136433145), ("APL flexion-extension", -2.094767199460658), ("APL radial-ulnar deviation", 2.774801601895026)]
+
+== fibre_lengths_compared_with_measurements
+at 0°: -2.3 SD
+
+== wrist_strength_compared_with_each_man_of_holzbaur_2007
+flexion 0.87
+
+== shoulder_fibre_lengths_over_the_ranges_of_motion
+supraspinatus: 0.33 to 1.33
+
+== shoulder_moment_arms_compared_with_ackland_2008
+assertion `left == right` failed: ["supraspinatus anterior flexion", "supraspinatus posterior flexion", "subscapularis superior flexion", "subscapularis middle flexion", "subscapularis inferior flexion", "pectoralis major superior flexion", "pectoralis major inferior flexion", "latissimus dorsi middle flexion", "latissimus dorsi inferior flexion"]
+  left: ["supraspinatus anterior flexion", "supraspinatus posterior flexion", "subscapularis superior flexion", "subscapularis middle flexion", "subscapularis inferior flexion", "pectoralis major superior flexion", "pectoralis major inferior flexion", "latissimus dorsi middle flexion", "latissimus dorsi inferior flexion"]
+ right: ["supraspinatus an
+
+== the_capsule_restrains_only_the_ends_of_the_range
+[("superior_glenohumeral", 0.0), ("coracohumeral", 0.0), ("middle_glenohumeral", 0.0), ("inferior_glenohumeral_anterior", 0.0), ("inferior_glenohumeral_posterior", 10.493261765670331), ("posterior_capsule", 0.0)]
+
+== shoulder_strength_compared_with_each_man_of_holzbaur_2007
+adduction 1.11
+
+== shoulder_fibre_lengths_with_the_moving_girdle
+["supraspinatus"]
+
+== the_whole_arm_moves_a_held_kilogram_to_a_target_pose
+assertion `left == right` failed: extensor_carpi_radialis_brevis
+  left: "0.10"
+ right: "0.12"
+
+== tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target
+ended 2.61°
+
+== the_whole_arm_moves_a_held_kilogram_with_the_moving_girdle
+shoulder_flexion ended -0.18° from the target
+
+== the_whole_arm_moves_a_held_kilogram_with_stretching_tendons
+(0.7468023496013924, 1.0737371149408723)
+
+== the_forms_of_the_wrist_side_by_side
+d the measured 1.344 (persad2021) (tendon in balance; relaxed tension 27.0 N, 0.15 F0)
+PASSIVE CURVE EXTRAPOLATED: extensor_carpi_radialis_brevis at elbow_flexion 90.0°, wrist_flexion 80.0° (strength about wrist_flexion): l = 1.412, beyond the measured 1.344 (persad2021) (tendon in balance; relaxed tension 32.2 N, 0.18 F0)
+Error: Path { muscle: "extensor_carpi_ulnaris", source: Wrap(PointInside) }
+
+== the_cmc_yields_under_valerio2024s_laxity_loads_as_measured
+flexion 0.439 rad against 0.1 (0.03); abduction 0.469 rad against 0.2 (0.09); adduction 0.784 rad against 0.12 (0.05); extension 0.515 rad against 0.24 (0.06)
+
+== every_contact_point_the_definition_names_takes_part
+mcl_anterior_bundle against humerus
+
+== the_corrected_landmarks_lie_where_the_measurements_put_them
+assertion failed: ((fds - me).norm() - 75.0 * mm).abs() < 0.1 * mm
+
+== ulnar_strain_with_wrist_extension_at_90_degrees_in_mihata_s_specimens
+0.05 %
+
+== ulnar_strain_proximal_to_the_cubital_tunnel_with_elbow_flexion
+4.94 %
+
+== valgus_and_varus_laxity_compared_with_cadaver_measurements
+120°
+
+== the_olecranon_meets_its_fossa_a_few_degrees_beyond_straight
+assertion failed: meets < -0.8
+
+== the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest
+stiffness 1.756 N·m/rad, living elbows 1.06 ± 0.34
+
+== the_seated_definition_carries_the_default_play_and_the_notch_outline
+assertion failed: near(centre.offset, want.offset) && near(centre.lateral_at, want.lateral_at)
+
+== t4k_radial_share_in_kahmanns_potted_rig
+assertion failed: passed
+
+== the_rhythm_is_near_the_measured_ratio_and_the_capsule_is_silent_mid_range
+assertion failed: readout(&lab.frame(), "Capsule's torque about the turn")?.abs() < 1e-9
+
+== joint_levers_compares_elbow_peaks_with_murray_2002
+assertion `left == right` failed: brachioradialis: largest, 20° to 120°: 77.93826112362575
+  left: "77.94"
+ right: "76.86"
+

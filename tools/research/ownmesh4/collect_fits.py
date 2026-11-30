@@ -39,7 +39,7 @@ def main():
     for name, how in FILES.items():
         with open(os.path.join(VARIANT, name)) as fh:
             value = json.load(fh)
-        if "re-fitted on the mean bones" not in value.get("note", ""):
+        if "Own-mesh stage 4a: re-fitted" not in value.get("note", ""):
             value["note"] = (value.get("note", "") + f" Own-mesh stage 4a: re-fitted on the variant mean-bones' bones "
                              f"and seat by the same rule ({how}, with KENOMA_BONES="
                              "models/arm/variants/mean-bones/fit-inputs/world; tools/research/ownmesh4/README.md).")
@@ -47,8 +47,9 @@ def main():
         text = json.dumps(value, indent=1) + "\n"
         target = os.path.join(FITS, name)
         if "--check" in sys.argv:
+            # by value: the builder writes the variant's copy with its keys sorted
             with open(target) as fh:
-                if fh.read() != text:
+                if json.load(fh) != value:
                     differ.append(name)
             continue
         with open(target, "w") as fh:
