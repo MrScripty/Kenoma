@@ -1,0 +1,69 @@
+# Hand round H2n (2026-11-29): the thenar muscles' fibre lengths, and the thumb MCP's sideways
+# axis, its levers and its restraint (docs/plans/accurate-arm-baseline/reports/hand-h2n.md).
+# Format: see reference/sources/README.md. "H2n helper" marks what the round's one research
+# helper read and the round did not re-read. Downloads sit in the git-ignored
+# local/research-data/h2n-helper/; nothing of them is committed.
+# Already registered and used here: jacobson1992 (measurements.toml; Table I re-read by H2n from
+# the page image), mirakhorlo2016 (measurements.toml; Table 2 re-read by H2n), wu2009thumb
+# (hand-h2f.toml; Fig. 3 read by H2n), cooney1981 (MCP arc re-read by H2n), mckeon2013 and
+# cervantes2018 (hand-h2h.toml), smutz1998, hollister1995, giurintano1995, santos2006dh.
+
+[hogan2005thumb]
+citation = "Hogan CJ, Ruland RT, Levin LS (2005). Reconstruction of the ulnar collateral ligament of the thumb metacarpophalangeal joint: a cadaver study. Journal of Hand Surgery (American) 30(2):394-399."
+doi = "10.1016/j.jhsa.2004.09.012"
+url = "https://doi.org/10.1016/j.jhsa.2004.09.012"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "H2n helper: the abstract's numbers seen in a search result only (the publisher's page returned 403); not re-read. 11 fresh-frozen thumbs, the collaterals and volar plate isolated (no muscles), MCP at 30 deg flexion, radial deviation (the UCL's direction, the model's MCP abduction) to failure: failure moment 2311.7 (1152.8) N mm at about 33 deg, rotational stiffness 76.7 (57.3) N mm/deg; sex not seen. H2n: an order of magnitude only, and the wrong direction for the pinches' collapse (MCP adduction, the RCL's). The missing sideways moment of the tip pinch (about 2.3-2.4 N m) is of the size of this failure moment, so passive restraint cannot plausibly carry it. Data request: the full text."
+
+[lin2021thumbmcp]
+citation = "Lin CC, Patel NA, Itami Y, McGarry MH, Shin SS, Lee TQ (2021). Biomechanical analysis of thumb ulnar collateral ligament tear kinematics. HAND 16(4):467-473 (online 2019)."
+doi = "10.1177/1558944719868518"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8283111/"
+read = "full"
+verified = "2026-11-29"
+licence = "copyright the authors; PMC copy, no open licence stated (numbers cited only)"
+licence_class = "closed"
+notes = "Read through the PMC copy (H2n helper; the methods and intact numbers re-checked by H2n). 11 fresh-frozen thumbs, 9 M and 2 F, 62.9 y; flexor tendons loaded 9.6 N and extensors 4.9 N; varus-valgus angulation under a torque printed as '10 N m' (implausible: the UCL fails near 2.3 N m, hogan2005thumb; probably 10 N cm, unresolved), at MCP flexion -10, 0, 15 and 30 deg. Intact valgus angulation 10.8 (1.5), 11.5 (1.5), 13.4 (1.3), 11.5 (1.5) deg. The varus (RCL, the model's MCP adduction) values are in Fig. 3 only. H2n: not used (unit unresolved, lever not printed); data request (the torque's unit and lever, Fig. 3's values)."
+
+[bean1999thumb]
+citation = "Bean CH, Tencer AF, Trumble TE (1999). The effect of thumb metacarpophalangeal ulnar collateral ligament attachment site on joint range of motion: an in vitro study. Journal of Hand Surgery (American) 24(2):283-287."
+doi = "10.1053/jhsu.1999.0283"
+url = "https://doi.org/10.1053/jhsu.1999.0283"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "H2n helper (abstract): 8 fresh cadaver thumbs moved by loaded tendons; intact radial deviation range 18 deg, flexion 57 deg; sex not in the abstract. A lead for the MCP's sideways range; not used."
+
+[draganich2004thumb]
+citation = "Draganich LF, Greenspahn S, Mass DP (2004). Effects of the adductor pollicis and abductor pollicis brevis on thumb metacarpophalangeal joint laxity before and after ulnar collateral ligament reconstruction. Journal of Hand Surgery (American) 29(3):481-488."
+doi = "10.1016/j.jhsa.2004.01.004"
+url = "https://doi.org/10.1016/j.jhsa.2004.01.004"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "H2n helper (abstract): 11 cadaver thumbs at 0, 15, 30 and 45 deg MCP flexion; loading APB with FPL moved the phalanx from ulnar to radial deviation and pronated it; loading AdP with FPL did not move the intact joint. Qualitative support for APB as the MCP's abductor; no numbers used."
+
+[carlson2013rcl]
+citation = "Carlson MG, Warner KK, Meyers KN, Hearns KA, Kok PL (2013). Mechanics of an anatomical reconstruction for the thumb metacarpophalangeal collateral ligaments. Journal of Hand Surgery (American) 38(1):117-123."
+doi = "10.1016/j.jhsa.2012.09.015"
+url = "https://doi.org/10.1016/j.jhsa.2012.09.015"
+read = "registry"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "Crossref record only (H2n). Reported by the H2n helper as the only cyclic radial collateral ligament (ulnar deviation) data, at 0 and 30 deg flexion, 15 RCLs: the direction in which the model's pinches collapse (MCP adduction). Data request: the full text."
+
+[patel2020ucl]
+citation = "Patel NA, Lin CC, Itami Y, McGarry MH, Shin SS, Lee TQ (2020). Kinematics of thumb ulnar collateral ligament repair with suture tape augmentation. Journal of Hand Surgery (American) 45(2):117-122."
+doi = "10.1016/j.jhsa.2019.09.005"
+url = "https://doi.org/10.1016/j.jhsa.2019.09.005"
+read = "registry"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "Crossref record only (H2n). Reported by the H2n helper to give the intact thumb MCP's valgus angulation under stepped torques at -10, 0, 15 and 30 deg flexion, n 8: a moment-angle curve for the MCP's abduction restraint. Data request."

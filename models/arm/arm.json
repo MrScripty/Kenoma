@@ -6171,8 +6171,8 @@
             ],
             "reference_angle": 0.2225794816,
             "range": [
-              -0.557632696,
-              0.557632696
+              -0.5663593423,
+              0.6190682857
             ],
             "source": "crisco2015"
           }
@@ -6221,8 +6221,8 @@
             ],
             "reference_angle": -0.2145436326,
             "range": [
-              -0.5873032933,
-              0.5873032933
+              -0.7532841052,
+              0.501607627
             ],
             "source": "crisco2015"
           }
@@ -9321,7 +9321,7 @@
                 ],
                 "radius": 0.00905,
                 "sense": "negative",
-                "least_turn": -1.97989861,
+                "least_turn": -2.0062530817,
                 "held": true,
                 "friction": 0.03
               }
@@ -9344,7 +9344,7 @@
                 ],
                 "radius": 0.00595,
                 "sense": "positive",
-                "least_turn": -2.0971132832,
+                "least_turn": -2.2229515223,
                 "held": true,
                 "friction": 0.03
               }
@@ -9538,7 +9538,7 @@
                 ],
                 "radius": 0.01235,
                 "sense": "positive",
-                "least_turn": -2.2075779132,
+                "least_turn": -2.1812234415,
                 "held": true,
                 "friction": 0.1
               }
@@ -9561,7 +9561,7 @@
                 ],
                 "radius": 0.00553,
                 "sense": "positive",
-                "least_turn": -2.0423891076,
+                "least_turn": -2.1682273467,
                 "held": true,
                 "friction": 0.1
               }
@@ -9703,7 +9703,7 @@
                 ],
                 "radius": 0.00162,
                 "sense": "positive",
-                "least_turn": -0.8361226375,
+                "least_turn": -0.8097681658,
                 "held": true,
                 "friction": 0.1
               }
@@ -9726,7 +9726,7 @@
                 ],
                 "radius": 0.00783,
                 "sense": "negative",
-                "least_turn": -2.2908989227,
+                "least_turn": -2.1650606836,
                 "held": true,
                 "friction": 0.1
               }
@@ -9837,7 +9837,7 @@
                 ],
                 "radius": 0.00092,
                 "sense": "negative",
-                "least_turn": -0.6372115272,
+                "least_turn": -0.6635659989,
                 "held": true,
                 "friction": 0.03
               }
@@ -9860,7 +9860,7 @@
                 ],
                 "radius": 0.00828,
                 "sense": "negative",
-                "least_turn": -2.3276510829,
+                "least_turn": -2.2018128438,
                 "held": true,
                 "friction": 0.03
               }
@@ -12753,8 +12753,8 @@
         "muscle": {
           "name": "adductor_pollicis_oblique",
           "peak_force": 166.121,
-          "optimal_fibre_length": 0.0307,
-          "tendon_slack_length": 0.0307,
+          "optimal_fibre_length": 0.0367,
+          "tendon_slack_length": 0.0367,
           "pennation": 0.0,
           "tendon_strain_at_peak_force": 0.04,
           "points": [
@@ -12849,7 +12849,7 @@
                   ],
                   "radius": 0.00286,
                   "sense": "negative",
-                  "least_turn": -1.1359678013,
+                  "least_turn": -1.162322273,
                   "held": true
                 }
               }
@@ -12871,7 +12871,7 @@
                   ],
                   "radius": 0.02891,
                   "sense": "positive",
-                  "least_turn": -2.8757012391,
+                  "least_turn": -3.0015394782,
                   "held": true
                 }
               }
@@ -12904,7 +12904,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "Cadaver PCSA 2.830 cm² times 58.7 N/cm² (saul2015) = 166.1 N (R22c section 5 used 50.8 N/cm², saul2015: 143.8 N). Hand H2h: the CMC's flexion and abduction arms are smutz1998's +32.00 and -18.80 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). Hand H2g: the oblique head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole adductor, 4.00 (0.80) cm2 (hand H2h: its cadaver series is unidentified; it is not jacobson1992's, 1.94 cm2, so the 1.573 of Jacobson's series does not apply, and the subject-weighted mean of the series times 1.573, 4.03 cm2, R41a section 1.4, confirms it within 1 per cent), shared as mirakhorlo2016's one donor's heads (oblique 129.3 mm2, transverse 53.3 mm2, Table 2: 0.708), 2.83 cm2; fibre length the donor's oblique head, 30.7 mm (measured, n 1; hand H2f used the mean of both heads, 35.8 mm). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads); the MCP's are valerocuevas2003's. Its slip to the extensor hood is left out."
+              "note": "Cadaver PCSA 2.830 cm² times 58.7 N/cm² (saul2015) = 166.1 N (R22c section 5 used 50.8 N/cm², saul2015: 143.8 N). Hand H2n: optimal fibre length 36.7 mm, derived (tools/research/h2n/thenar_fibres.py; hand-h2n.md section 1): the subject-weighted mean of jacobson1992 (Table I, n 9, sex not reported; 34.0 mm at 2.2 um, 41.73 mm renormalised to 2.7 um) and mirakhorlo2016 (Table 2, n 1, F 87 y, at 2.7 um), 40.98 mm for the whole muscle; the donor's whole muscle, the mass-weighted mean of its heads, is 34.27 mm, and the head keeps the donor's ratio to it (judged; the only head-by-head measurement). The same pooling hand H2h applied to the PCSA. Before: the one donor's 30.7 mm. Hand H2h: the CMC's flexion and abduction arms are smutz1998's +32.00 and -18.80 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). Hand H2g: the oblique head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole adductor, 4.00 (0.80) cm2 (hand H2h: its cadaver series is unidentified; it is not jacobson1992's, 1.94 cm2, so the 1.573 of Jacobson's series does not apply, and the subject-weighted mean of the series times 1.573, 4.03 cm2, R41a section 1.4, confirms it within 1 per cent), shared as mirakhorlo2016's one donor's heads (oblique 129.3 mm2, transverse 53.3 mm2, Table 2: 0.708), 2.83 cm2; fibre length the donor's oblique head, 30.7 mm (measured, n 1; hand H2f used the mean of both heads, 35.8 mm). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads); the MCP's are valerocuevas2003's. Its slip to the extensor hood is left out."
             },
             {
               "of": "path",
@@ -12920,8 +12920,8 @@
         "muscle": {
           "name": "adductor_pollicis_transverse",
           "peak_force": 68.679,
-          "optimal_fibre_length": 0.0408,
-          "tendon_slack_length": 0.0408,
+          "optimal_fibre_length": 0.0488,
+          "tendon_slack_length": 0.0488,
           "pennation": 0.0,
           "tendon_strain_at_peak_force": 0.04,
           "points": [
@@ -13016,7 +13016,7 @@
                   ],
                   "radius": 0.00335,
                   "sense": "negative",
-                  "least_turn": -1.2375999644,
+                  "least_turn": -1.2639544361,
                   "held": true
                 }
               }
@@ -13038,7 +13038,7 @@
                   ],
                   "radius": 0.02786,
                   "sense": "positive",
-                  "least_turn": -2.8661471999,
+                  "least_turn": -2.991985439,
                   "held": true
                 }
               }
@@ -13071,7 +13071,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "Cadaver PCSA 1.170 cm² times 58.7 N/cm² (saul2015) = 68.7 N (R22c section 5 used 50.8 N/cm², saul2015: 59.4 N). Hand H2h: the CMC's flexion and abduction arms are smutz1998's +32.00 and -18.80 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). Hand H2g: the transverse head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole adductor, 4.00 (0.80) cm2 (hand H2h: its cadaver series is unidentified; it is not jacobson1992's, 1.94 cm2, so the 1.573 of Jacobson's series does not apply, and the subject-weighted mean of the series times 1.573, 4.03 cm2, R41a section 1.4, confirms it within 1 per cent), shared as mirakhorlo2016's one donor's heads (transverse 53.3 of 182.6 mm2, Table 2: 0.292), 1.17 cm2; fibre length the donor's transverse head, 40.8 mm (measured, n 1). Its pennation, 24 deg in the donor, is left out as for every intrinsic muscle (judgement). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads); the MCP's are valerocuevas2003's."
+              "note": "Cadaver PCSA 1.170 cm² times 58.7 N/cm² (saul2015) = 68.7 N (R22c section 5 used 50.8 N/cm², saul2015: 59.4 N). Hand H2n: optimal fibre length 48.8 mm, derived (tools/research/h2n/thenar_fibres.py; hand-h2n.md section 1): the subject-weighted mean of jacobson1992 (Table I, n 9, sex not reported; 34.0 mm at 2.2 um, 41.73 mm renormalised to 2.7 um) and mirakhorlo2016 (Table 2, n 1, F 87 y, at 2.7 um), 40.98 mm for the whole muscle; the donor's whole muscle, the mass-weighted mean of its heads, is 34.27 mm, and the head keeps the donor's ratio to it (judged; the only head-by-head measurement). The same pooling hand H2h applied to the PCSA. Before: the one donor's 40.8 mm. Hand H2h: the CMC's flexion and abduction arms are smutz1998's +32.00 and -18.80 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). Hand H2g: the transverse head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole adductor, 4.00 (0.80) cm2 (hand H2h: its cadaver series is unidentified; it is not jacobson1992's, 1.94 cm2, so the 1.573 of Jacobson's series does not apply, and the subject-weighted mean of the series times 1.573, 4.03 cm2, R41a section 1.4, confirms it within 1 per cent), shared as mirakhorlo2016's one donor's heads (transverse 53.3 of 182.6 mm2, Table 2: 0.292), 1.17 cm2; fibre length the donor's transverse head, 40.8 mm (measured, n 1). Its pennation, 24 deg in the donor, is left out as for every intrinsic muscle (judgement). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads); the MCP's are valerocuevas2003's."
             },
             {
               "of": "path",
@@ -13087,8 +13087,8 @@
         "muscle": {
           "name": "flexor_pollicis_brevis_superficial",
           "peak_force": 32.872,
-          "optimal_fibre_length": 0.0496,
-          "tendon_slack_length": 0.0496,
+          "optimal_fibre_length": 0.0584,
+          "tendon_slack_length": 0.0584,
           "pennation": 0.0,
           "tendon_strain_at_peak_force": 0.04,
           "points": [
@@ -13183,7 +13183,7 @@
                   ],
                   "radius": 0.01942,
                   "sense": "negative",
-                  "least_turn": -2.4927690175,
+                  "least_turn": -2.5191234892,
                   "held": true
                 }
               }
@@ -13205,7 +13205,7 @@
                   ],
                   "radius": 0.00618,
                   "sense": "negative",
-                  "least_turn": -2.1250321385,
+                  "least_turn": -1.9991938994,
                   "held": true
                 }
               }
@@ -13238,7 +13238,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "Cadaver PCSA 0.560 cm² times 58.7 N/cm² (saul2015) = 32.9 N (R22c section 5 used 50.8 N/cm², saul2015: 28.4 N). Hand H2h: the CMC's flexion and abduction arms are smutz1998's +13.50 and +10.50 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). Hand H2h: PCSA derived (R41a section 1.4): the whole muscle's jacobson1992 0.66 cm2 times 1.573, 0.99 cm2 (R41a's subject-weighted series mean, 0.99), shared as mirakhorlo2016's heads (0.56), 0.56 cm2. Hand H2g: the superficial head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole muscle, 0.66 (0.20) cm2, shared as mirakhorlo2016's one donor's heads (superficial 21.0 of 37.5 mm2, Table 2: 0.56), 0.37 cm2; fibre length the donor's superficial head, 49.6 mm (measured, n 1; hand H2f used the mean of both heads, 36.3 mm). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads); the MCP's are valerocuevas2003's."
+              "note": "Cadaver PCSA 0.560 cm² times 58.7 N/cm² (saul2015) = 32.9 N (R22c section 5 used 50.8 N/cm², saul2015: 28.4 N). Hand H2n: optimal fibre length 58.4 mm, derived (tools/research/h2n/thenar_fibres.py; hand-h2n.md section 1): the subject-weighted mean of jacobson1992 (Table I, n 9, sex not reported; 41.5 mm at 2.2 um, 50.93 mm renormalised to 2.7 um) and mirakhorlo2016 (Table 2, n 1, F 87 y, at 2.7 um), 50.09 mm for the whole muscle; the donor's whole muscle, the mass-weighted mean of its heads, is 42.51 mm, and the head keeps the donor's ratio to it (judged; the only head-by-head measurement). The same pooling hand H2h applied to the PCSA. Before: the one donor's 49.6 mm. Hand H2h: the CMC's flexion and abduction arms are smutz1998's +13.50 and +10.50 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). Hand H2h: PCSA derived (R41a section 1.4): the whole muscle's jacobson1992 0.66 cm2 times 1.573, 0.99 cm2 (R41a's subject-weighted series mean, 0.99), shared as mirakhorlo2016's heads (0.56), 0.56 cm2. Hand H2g: the superficial head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole muscle, 0.66 (0.20) cm2, shared as mirakhorlo2016's one donor's heads (superficial 21.0 of 37.5 mm2, Table 2: 0.56), 0.37 cm2; fibre length the donor's superficial head, 49.6 mm (measured, n 1; hand H2f used the mean of both heads, 36.3 mm). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads); the MCP's are valerocuevas2003's."
             },
             {
               "of": "path",
@@ -13254,8 +13254,8 @@
         "muscle": {
           "name": "flexor_pollicis_brevis_deep",
           "peak_force": 25.828,
-          "optimal_fibre_length": 0.023,
-          "tendon_slack_length": 0.023,
+          "optimal_fibre_length": 0.0271,
+          "tendon_slack_length": 0.0271,
           "pennation": 0.0,
           "tendon_strain_at_peak_force": 0.04,
           "points": [
@@ -13350,7 +13350,7 @@
                   ],
                   "radius": 0.01844,
                   "sense": "negative",
-                  "least_turn": -2.4635598171,
+                  "least_turn": -2.4899142888,
                   "held": true
                 }
               }
@@ -13372,7 +13372,7 @@
                   ],
                   "radius": 0.00475,
                   "sense": "negative",
-                  "least_turn": -1.9259886614,
+                  "least_turn": -1.8001504223,
                   "held": true
                 }
               }
@@ -13405,7 +13405,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "Cadaver PCSA 0.440 cm² times 58.7 N/cm² (saul2015) = 25.8 N (R22c section 5 used 50.8 N/cm², saul2015: 22.4 N). Hand H2h: the CMC's flexion and abduction arms are smutz1998's +13.50 and +10.50 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). Hand H2h: PCSA derived (R41a section 1.4): the whole muscle's 0.99 cm2 (jacobson1992 x 1.573) shared as mirakhorlo2016's heads (0.44), 0.44 cm2. Hand H2g: the deep head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole muscle, 0.66 (0.20) cm2, shared as mirakhorlo2016's one donor's heads (deep 16.5 of 37.5 mm2, Table 2: 0.44), 0.29 cm2; fibre length the donor's deep head, 23.0 mm (measured, n 1). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads; the donor's straight line gives this head -0.1 mm of abduction, R28a); the MCP's are valerocuevas2003's."
+              "note": "Cadaver PCSA 0.440 cm² times 58.7 N/cm² (saul2015) = 25.8 N (R22c section 5 used 50.8 N/cm², saul2015: 22.4 N). Hand H2n: optimal fibre length 27.1 mm, derived (tools/research/h2n/thenar_fibres.py; hand-h2n.md section 1): the subject-weighted mean of jacobson1992 (Table I, n 9, sex not reported; 41.5 mm at 2.2 um, 50.93 mm renormalised to 2.7 um) and mirakhorlo2016 (Table 2, n 1, F 87 y, at 2.7 um), 50.09 mm for the whole muscle; the donor's whole muscle, the mass-weighted mean of its heads, is 42.51 mm, and the head keeps the donor's ratio to it (judged; the only head-by-head measurement). The same pooling hand H2h applied to the PCSA. Before: the one donor's 23.0 mm. Hand H2h: the CMC's flexion and abduction arms are smutz1998's +13.50 and +10.50 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). Hand H2h: PCSA derived (R41a section 1.4): the whole muscle's 0.99 cm2 (jacobson1992 x 1.573) shared as mirakhorlo2016's heads (0.44), 0.44 cm2. Hand H2g: the deep head on its own (mirakhorlo2016 measured the two heads apart). PCSA derived: valerocuevas2003's whole muscle, 0.66 (0.20) cm2, shared as mirakhorlo2016's one donor's heads (deep 16.5 of 37.5 mm2, Table 2: 0.44), 0.29 cm2; fibre length the donor's deep head, 23.0 mm (measured, n 1). The CMC moment arms are smutz1998's for the whole muscle (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive), for each head (judgement: smutz1998 did not part the heads; the donor's straight line gives this head -0.1 mm of abduction, R28a); the MCP's are valerocuevas2003's."
             },
             {
               "of": "path",
@@ -13421,8 +13421,8 @@
         "muscle": {
           "name": "abductor_pollicis_brevis",
           "peak_force": 60.461,
-          "optimal_fibre_length": 0.0497,
-          "tendon_slack_length": 0.0497,
+          "optimal_fibre_length": 0.0509,
+          "tendon_slack_length": 0.0509,
           "pennation": 0.0,
           "tendon_strain_at_peak_force": 0.04,
           "points": [
@@ -13517,7 +13517,7 @@
                   ],
                   "radius": 0.01804,
                   "sense": "negative",
-                  "least_turn": -2.4509082981,
+                  "least_turn": -2.4772627698,
                   "held": true
                 }
               }
@@ -13539,7 +13539,7 @@
                   ],
                   "radius": 0.01293,
                   "sense": "negative",
-                  "least_turn": -2.5823395602,
+                  "least_turn": -2.4565013212,
                   "held": true
                 }
               }
@@ -13572,7 +13572,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "Cadaver PCSA 1.030 cm² times 58.7 N/cm² (saul2015) = 60.5 N (R22c section 5 used 50.8 N/cm², saul2015: 52.3 N). Hand H2h: the CMC's flexion and abduction arms are smutz1998's +3.93 and +16.50 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). Hand H2h: PCSA 1.03 cm2, derived (R41a section 1.4): jacobson1992's 0.68 cm2 (the value valerocuevas2003 prints) times 1.573, the living-to-cadaver volume ratio of Jacobson's series (hsu2009thesis 1.56, naarding2021 1.58; R41a section 1.3). PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). Over the CMC's two pulleys and the MCP's to the proximal phalanx; since hand H2g from its measured origin and along its measured line across the CMC's axial rotation (`measured`)."
+              "note": "Cadaver PCSA 1.030 cm² times 58.7 N/cm² (saul2015) = 60.5 N (R22c section 5 used 50.8 N/cm², saul2015: 52.3 N). Hand H2n: optimal fibre length 50.9 mm, derived (tools/research/h2n/thenar_fibres.py; hand-h2n.md section 1): the subject-weighted mean of jacobson1992 (Table I, n 9, sex not reported; 41.6 mm at 2.2 um, 51.05 mm renormalised to 2.7 um) and mirakhorlo2016 (Table 2, n 1, F 87 y, at 2.7 um), 50.92 mm for the whole muscle;. The same pooling hand H2h applied to the PCSA. Before: the one donor's 49.7 mm. Hand H2h: the CMC's flexion and abduction arms are smutz1998's +3.93 and +16.50 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). Hand H2h: PCSA 1.03 cm2, derived (R41a section 1.4): jacobson1992's 0.68 cm2 (the value valerocuevas2003 prints) times 1.573, the living-to-cadaver volume ratio of Jacobson's series (hsu2009thesis 1.56, naarding2021 1.58; R41a section 1.3). PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). Over the CMC's two pulleys and the MCP's to the proximal phalanx; since hand H2g from its measured origin and along its measured line across the CMC's axial rotation (`measured`)."
             },
             {
               "of": "path",
@@ -13588,8 +13588,8 @@
         "muscle": {
           "name": "opponens_pollicis",
           "peak_force": 95.681,
-          "optimal_fibre_length": 0.0299,
-          "tendon_slack_length": 0.0299,
+          "optimal_fibre_length": 0.0422,
+          "tendon_slack_length": 0.0422,
           "pennation": 0.0,
           "tendon_strain_at_peak_force": 0.04,
           "points": [
@@ -13668,7 +13668,7 @@
                   ],
                   "radius": 0.01403,
                   "sense": "negative",
-                  "least_turn": -2.2944064559,
+                  "least_turn": -2.3207609276,
                   "held": true
                 }
               }
@@ -13690,7 +13690,7 @@
                   ],
                   "radius": 0.00125,
                   "sense": "positive",
-                  "least_turn": -1.0247789206,
+                  "least_turn": -1.1506171597,
                   "held": true
                 }
               }
@@ -13701,7 +13701,7 @@
               "of": "peak_force",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "Cadaver PCSA 1.630 cm² times 58.7 N/cm² (saul2015) = 95.7 N (R22c section 5 used 50.8 N/cm², saul2015: 82.8 N). Hand H2h: the CMC's flexion and abduction arms are smutz1998's +12.90 and +4.80 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). Hand H2h: PCSA 1.63 cm2, derived (R41a section 1.4): the subject-weighted mean of the cadaver series (jacobson1992 1.02, n 9; mirakhorlo2016 1.171, n 1) times 1.573 (jacobson1992 alone x 1.573: 1.60). PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). Over the CMC's two pulleys to the first metacarpal; since hand H2g from its measured origin to its measured insertion (`measured`)."
+              "note": "Cadaver PCSA 1.630 cm² times 58.7 N/cm² (saul2015) = 95.7 N (R22c section 5 used 50.8 N/cm², saul2015: 82.8 N). Hand H2n: optimal fibre length 42.2 mm, derived (tools/research/h2n/thenar_fibres.py; hand-h2n.md section 1): the subject-weighted mean of jacobson1992 (Table I, n 9, sex not reported; 35.5 mm at 2.2 um, 43.57 mm renormalised to 2.7 um) and mirakhorlo2016 (Table 2, n 1, F 87 y, at 2.7 um), 42.20 mm for the whole muscle;. The same pooling hand H2h applied to the PCSA. Before: the one donor's 29.9 mm. Hand H2h: the CMC's flexion and abduction arms are smutz1998's +12.90 and +4.80 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). Hand H2h: PCSA 1.63 cm2, derived (R41a section 1.4): the subject-weighted mean of the cadaver series (jacobson1992 1.02, n 9; mirakhorlo2016 1.171, n 1) times 1.573 (jacobson1992 alone x 1.573: 1.60). PCSA and fibre length (valerocuevas2003; mirakhorlo2016; R22c section 5); moment arms smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive). Over the CMC's two pulleys to the first metacarpal; since hand H2g from its measured origin to its measured insertion (`measured`)."
             },
             {
               "of": "path",
@@ -14062,30 +14062,34 @@
       {
         "coordinate": "thumb_cmc_flexion",
         "law": {
-          "linear": {
-            "stiffness": 0.6589014644,
+          "two_sided": {
             "rest": 0.0,
-            "low": -0.457276264,
-            "high": 0.457276264,
-            "wall": 7.1619724391
+            "below": 0.6667509862,
+            "above": 0.5850472046,
+            "low": -0.4499458812,
+            "high": 0.5127777342,
+            "wall_below": 6.0160568489,
+            "wall_above": 6.589014644
           }
         },
         "source": "kalshoven2024",
-        "note": "Derived from kalshoven2024 (full, 10 cadavers): the thumb CMC's moment is small until about 0.3 N m and then linear at 0.09-0.16 N m/deg, reaching 1 N m over 63.9 deg of FE. Here 0.3 N m at the walls, 26.2 deg either side of the CMC's zero (the ISB neutral since hand H2c, near kalshoven2024's 0 N m posture; before, the atlas's posture) (where 0.125 N m/deg more reaches 1 N m at the half-range, 32 deg), linear inside (0.0115 N m/deg) and 0.125 N m/deg beyond."
+        "note": "Derived from kalshoven2024 (full, 10 cadavers, 5 M and 5 F, 44.9 (14.7) y): the thumb CMC's moment is small until about 0.3 N m and then linear, reaching 1 N m at the range's end. Hand H2m: each direction apart, from the supplement's Appendix Tables 1 and 2 (the sexes' marginal means weighted equally): flexion to 35.47 deg at 0.115 N m/deg (F 0.11, M 0.12), extension to 32.45 deg at 0.105 (F 0.09, M 0.12). The walls lie 0.7 N m short of the ends (as for the axial rotation): 29.38 deg flexion and 25.78 deg extension, with 0.3 N m there and linear inside (0.010211 and 0.011637 N m/deg; the 0.3 N m and the linear inside are H2h's reading of the paper's pilot tests, judged). The rest is the CMC's zero (the ISB neutral since hand H2c, taken as kalshoven2024's 0 N m posture, judged). Before (H2h-H2l): 63.9 deg halved either way, walls at 26.2 deg, 0.0115 inside and 0.125 beyond (the split judged)."
       },
       {
         "coordinate": "thumb_cmc_abduction",
         "law": {
-          "linear": {
-            "stiffness": 0.6130648408,
+          "two_sided": {
             "rest": 0.0,
-            "low": -0.4886921906,
-            "high": 0.4886921906,
-            "wall": 7.1619724391
+            "below": 0.4504594185,
+            "above": 0.7359642878,
+            "low": -0.6660176426,
+            "high": 0.4076216468,
+            "wall_below": 8.0214091318,
+            "wall_above": 7.4484513367
           }
         },
         "source": "kalshoven2024",
-        "note": "Derived from kalshoven2024 as for FE, over 67.3 deg of AA: walls 28.0 deg either side, 0.0107 N m/deg inside and 0.125 N m/deg beyond."
+        "note": "Derived from kalshoven2024 as for FE, each direction apart (hand H2m; supplement Appendix Tables 1 and 2, the sexes weighted equally): abduction to 28.74 deg at 0.13 N m/deg (F 0.13, M 0.13), adduction to 43.16 deg at 0.14 (F 0.15, M 0.13); walls 0.7 N m short of the ends, 23.355 deg abduction and 38.16 deg adduction, 0.3 N m there and linear inside (0.012845 and 0.007862 N m/deg). Before (H2h-H2l): 67.3 deg halved either way, walls at 28.0 deg, 0.0107 inside and 0.125 beyond."
       },
       {
         "coordinate": "thumb_cmc_rotation",

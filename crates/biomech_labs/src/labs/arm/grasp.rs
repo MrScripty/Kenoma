@@ -19,9 +19,10 @@ use crate::{Lab, LabError};
 
 /// Standard gravity, m/s².
 const GRAVITY: f64 = 9.80665;
-/// Maximal grip of men with the wrist where they chose it, newtons: mean
-/// and standard deviation (O'Driscoll et al. 1992, as quoted by
-/// `mcfarland2023`).
+/// Maximal grip of young and middle-aged men and women together (the
+/// sexes' split not given) with the wrist where they chose it, about 35° of
+/// extension, newtons: mean and standard deviation (O'Driscoll et al. 1992,
+/// as quoted by `mcfarland2023`; hand H2m corrected "men").
 const MEASURED_GRIP: (f64, f64) = (402.1, 131.4);
 const GRIP_SOURCE: &str = "mcfarland2023";
 /// The wrist's range in the lab, degrees (negative bends the hand back):
@@ -270,7 +271,7 @@ impl Lab for GraspLab {
             &mut sources,
             GRIP_SOURCE,
             "Friction of skin on the handle, the handle's size, and the grip strength of men \
-             (O'Driscoll et al. 1992) as that review quotes it.",
+             and women together (O'Driscoll et al. 1992) as that review quotes it.",
         );
         cite(
             &mut sources,
@@ -407,7 +408,7 @@ impl Lab for GraspLab {
                     series: vec![
                         model_series("Model", self.grip_curve.clone()),
                         measured_series(
-                            "Men, wrist where they chose it: mean",
+                            "Men and women, wrist where they chose it: mean",
                             vec![
                                 [WRIST_RANGE.0, MEASURED_GRIP.0],
                                 [WRIST_RANGE.1, MEASURED_GRIP.0],

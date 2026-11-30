@@ -1650,6 +1650,16 @@ No chapter number moves: H1 is still the default, and the grasp, grip-strength a
 - **Solving chapters, what made the curl dear:** a binding over 459 mm² next to the extended olecranon cost the first balance 4.5 times its iterations and 18 times its line-search trials, and the curl to 0.66 s 2.1 times round 19's. With the measured footprint the curl takes 12,340 iterations (round 19: 12,763); to 0.66 s 2,606 (2,106). A 10⁻⁵ change of one solver constant moves the 12 steps' count by 12–27 %.
 - **Staged ECRB's curl to the end:** motion met (0.12° off, stray 1.21°), contact not (1.06 mm between kept pairs; ECRL in ECRB 1.83 mm); 16,000 iterations against the default's 12,340, the hold's last 0.3 s 3.3 times. Replaces round 19's "stopped at 1.235 s" figures once the book describes the staged body.
 
+## From tissue round 21 (the bodies on M1's passive curve, ECRB against ECRL as built, the whole triceps against Murray; `reports/tissue-round21.md`)
+
+- **"Only the line muscles" / "the tissue's fibres keep the published curve"** (`joints/passive-elbow.md` lines about 132 and 199; `arm/limits.md`, "Two passive curves"; the glossary's *strain at F0*): no longer so. The bodies' fibres take their line muscle's curve, `persad2021`'s (shape 9.86, strain 0.50 at F0), since it is stress against sarcomere length (the lead's decision). One curve, two scales of model.
+- **The relaxed triceps' mismatch** (`accuracy/disagreements.md`, "A mismatch printed, not tested", 177.5 N against 8.8 N): in the re-recorded curl the relaxed lateral head's body pulls **53.2 N** at the end against its line's 8.8 N (long 11.1 against 5.7, medial 9.8 against 4.4). What is left is the body's spread of fibre stretch (relaxed at 110°, 35 % of its volume beyond l 1.2, its longest cube 1.80) on a curve that is extrapolated beyond l 1.34 (R43a), not two curves.
+- **The recorded curl** (`solving/inertia.md`, "the recording made on 28 November 2026"; `tissue/muscle-3d.md` wherever T20 9.6's numbers are quoted): re-recorded on 29 November 2026 (tissue round 21, on the base with carpus round 7 and H2k): MET, 0.05° off 110°, stray 1.52° in the lead-in and 1.55° from the move's start; into bone 0.40 mm, kept pairs 1.00 mm and surfaces 1.00 mm (the long head of triceps in the lateral head at 0.75 s, just under the 1 mm limit; two earlier runs of this round 0.68 mm); 16,817 iterations, 1,223 searches, 38,712 factorisations, 39,646 line-search trials; model-error estimate −20.3 N·m at 1.70 s; end activations BL 0.377, BS 0.231, BA 0.608, BR 0.424, ECRL 0.192; brachialis 207.1 N; 5,293 s of steps at 45 W.
+- **The long head's leverage** (`tissue/attachment.md`, "A cost to its leverage", 16.5 mm alone at 60°): that was one head on 5 mm cubes. Alone on the curl's 8 mm cubes it is 19.1 mm, and beside the other two heads 21.9 mm. **The like-for-like figure is the whole triceps** (`murray2002` measured the muscle as one, with one wire): the three bodies together give a peak of **23.5 mm at 30°**, against 23 ± 3 mm (18–28) at 44° (31–62°) in ten arms (five male, five female), falling to 12.3 mm at 120° (the line muscles: 20.7–20.8 mm at every angle). New test, passing.
+- **Staged bodies and their neighbours** (tissue chapter, wherever the staged ECRB or the interface laws are described): the atlas drew ECRB 1.23 mm inside ECRL, and the sliding interface between them keeps its rest gap, so the overlap stayed 1.0–1.3 mm at rest and grew to 1.83 mm in round 20's curl. The builder now pushes a staged body out of the committed ones, which keep their shapes (0.00 mm left; at most 1.29 mm moved; volume kept). ECRB's elbow lever is unchanged (+4.2 / +4.9 / +4.7 mm at 60 / 85 / 110°; Ettema's three arms).
+- **ECRB's curl** (replaces round 20's "contact not (1.06 mm; ECRL in ECRB 1.83 mm)"): on the pushed shape and the new curve, motion met (0.26° off, stray 2.05°), ECRL in ECRB 0.76 mm at worst, but the curl fails contact in the triceps (long head 1.92 mm in the lateral head at 0.85 s; medial head 1.13 mm into the humerus); 28,774 iterations against the default's 18,118 on the same base (×1.59). ECRB stays staged.
+- **Glossary** (check first): **rest gap** (of an interface law: the gap it keeps).
+
 ## From hand round H2d (`reports/hand-h2d.md`)
 
 No chapter number moves: H1 is still the default. For the staged hand section:
@@ -2809,3 +2819,45 @@ Written into the book on 2026-11-29. Every number comes from a merged report; no
 **`solving/trust.md`**: one sentence on the split (LS1's four tests; Frey-Law at 90°, +0.68 SD, L1).
 
 **Glossary**: activation floor, balanced joint, held joint (`muscle.md`); sexes weighted equally (`accuracy.md`); carried by, A2 pulley (`arm.md`); held pulley and sesamoid extended.
+
+## H2m — hand round H2m (the bent-wrist grip like for like; what gives way in the thumb's pinches; `reports/hand-h2m.md`)
+
+**Model values changed.** Only arm.json's `hand` key: the thumb CMC's ranges (flexion −32.45 to +35.47°, abduction −43.16 to +28.74°) and two-sided passive laws (walls 29.38 / −25.78° and 23.355 / −38.16°), and with them the thenar muscles' slack lengths. No H1 number moved.
+
+- **`arm/grasp.md`** (**done**): "Grip strength" (men and women; 386 N at 35° of extension, −0.12 SD; 406 N at 80°); new "The wrist bent toward the palm" (the table: Bhardwaj 46 % at 30°, model 6 %; Mogk and Keir 46 / 41 / 44 % at 45°, model 13 %; Caumes 33 %); "Why the model loses so little" (FDP 34 N, FDS 31 and 9 N, extensors 1 N, interossei 69 N at every angle; M1's ±6 N; held wrist 307 N, −0.14 SD, 266 N at 45°, peak at 45° of extension). Step 3 of the laboratory's walk-through still reads 332 and 406 N, unchanged and true.
+- **`arm/thumb.md`** (**done**): the ranges table (per direction, women's and men's values); the check table (pinches 0.57 / 0.85 / 0.71 kg, −2.43 / −2.90 / −3.29 SD; T-P3 5.8 to 43.9 N; T-P4 7,849 N², −1.65 SD; T-P5 3,169 N², 40.4 %, −1.68 SD; `valerio2024` 0.44 to 0.78 rad, +3.0 to +13.3 SD); "The joint's own restraint" (0.44 to 0.78 rad; new "Each direction apart", "What gives way without it", "What holds it in the model": 1.5 N tip unrestrained, 1.9 N·m for a key pinch, 2.1 N·m tip on the halved ranges, Cooney 28 (13)°); "What is next". "Why the pinches still fail" items 1 and 2 (+0.61 of +3.03 N·m, 5.0×; FPB at 0.2–0.6 of optimal, about 1.2 N·m at optimal; +3.52 of +5.01, 1.4×) and "What is next" (**done**). **Check:** the chapter's summary and any later H2l pinch figures (0.47 / 0.48 / 0.71 kg).
+- **`accuracy/disagreements.md`** (**done**): the bent-wrist grip's entry rewritten (two tests; causes); the H2m count line. **Check:** the staged thumb's entries still carry H2l's pinch numbers (now 0.57 / 0.85 / 0.71 kg) and `valerio2024`'s 0.43 to 0.70 rad (now 0.44 to 0.78).
+- **`arm/limits.md`** (**done**): group 6's grip sentence (6 % braced at 30°, 13 % held at 45°, against 46 and 44 %). **Check:** the hand row's pinch range (0.5 to 0.7 kg → 0.6 to 0.9 kg).
+- **Glossary** (check first): **collapse motion** (a way a balanced chain can give, along which no muscle lengthens while the load does work: no activation can hold it); **braced and held wrist** (the grip with the wrist's balance left out, as a splint holds it, or held by the muscles alone).
+
+## H2n — hand round H2n (the thenar muscles' fibre lengths; the thumb MCP's sideways axis, levers and restraint; `reports/hand-h2n.md`)
+
+**Model values changed.** Only arm.json's `hand` key: six thenar optimal fibre lengths (FPB superficial 49.6 → 58.4, deep 23.0 → 27.1, APB 49.7 → 50.9, OP 29.9 → 42.2, AdP oblique 30.7 → 36.7, transverse 40.8 → 48.8 mm) and with them their slack lengths. No H1 number moved.
+
+- **`arm/thumb.md`** (**done**): the check table (pinches 0.60 / 1.07 / 0.71 kg, −2.41 / −2.80 / −3.29 SD, the palmar's abduction yielding 22.6°; T-P3 6.5 to 35.7 N, 10 of 10 fail; T-P4 7,793 N², −1.66 SD; T-P5 3,517 N², 45.1 %, −1.61 SD); "What gives way without it" (3.5 N tip unrestrained); new "The short muscles' fibre lengths" (the table; deep head 0.34–0.43, superficial 0.64–0.70, OP 0.73–0.75, APB 0.68–0.76; tip 0.57 → 0.60, palmar 0.85 → 1.07 kg) and "The knuckle's sideways axis" (Wu's re-plot: 11.0 / 8.7 mm at 0°, 8.7 / 6.3 at 10° of abduction, the model's 10.4 / 8.6; Cooney's 19 (8.8)°; the UCL's 2.3 N·m; the contact 65° off the pad, 53 → 16 mm/N); "Why the pinches still fail" items 1 and 2 (+0.71 of +3.03, 4.3×; +4.23 of +5.01, 1.2×); "What is next"; "What this model leaves out"; the summary.
+- **`accuracy/disagreements.md`** (**done**): the staged hand's pinch entry (H2n's numbers and cause), T-P3 (0 of 10), T-P4 and T-P5, `valerio2024` (0.44 to 0.78 rad, +3.0 to +13.3 SD, H2m's numbers carried); the hand's summary line (0.6 to 1.1 kg). **Check:** the H2n count line (added with the workspace numbers).
+- **`arm/limits.md`** (**done**): the hand row's pinch range (0.6 to 1.1 kg).
+- **`arm/fingers.md`** (checked): no quote of the thenar fibre lengths; nothing to change.
+- **Glossary** (check first): **operating length** (where on its force–length curve a muscle works in a given posture; for the hand's small muscles the model sets it by a chosen rule, the middle of one joint's range).
+
+## From neurovascular round 4 (`reports/neurovascular-volume-4.md`)
+
+**Already written by the lane** (re-measured; `crates/biomech_labs/tests/arm_nerves.rs` pins the nerves chapter's
+quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy/disagreements.md` (the Mihata entry),
+`accuracy/evidence.md` (the opened-bed paragraph).
+
+- **Nerves chapter:** the groove's entry (24 mm above the axis, `przyklenk2024` M3) and the tunnel as a roof station
+  (`munro2024` 32.1 ± 4.8 mm; the model's 30.7 mm straight); worked example 15.3 mm, 738 mm, 2.07 %; lab steps 2.07 %, 8.01 %,
+  7.78 and 1.37 mm, 2.19 %; Mihata 6.84 % (passes; was 6.39), wrist 0.08 % (fails), the segments' glide 0.10–0.14 mm
+  against 1.9–5.4 (fails, new row); novak 7.78 and 1.37 mm; frictionless median 3.98 mm; the cadaver ulnar 2.40 N,
+  0.97 %; the no-slide bound 47.45 → 56.90 mm (21.0 %); the radius sensitivity 6.54 / 8.23 %; the staged waviness
+  10.18 %; the living wrist moment 0.16 %; `wright2001` 5.09 mm at the groove's entry.
+- **Still to do (book pass):** `accuracy/disagreements.md`'s counts (the nerves' two failures are now Mihata's wrist
+  strain and its segments' glide, both wrist; the elbow's passes) once the next full count is taken; the glossary
+  (check `glossary/` first): **roof station**, **retrocondylar groove**, **re-base** (a vein channel's room measured
+  afresh).
+- **Vessels chapter** (`arm/vessels.md`, written by the lane): the sweep's paragraph and the leaves-out bullet. The
+  sweep reaches 90° (not 110°); no room below nought (the radial vein's −14.4 × at 60° is now 0.00); held at rest 2
+  brachial and 7 forearm cross-sections at 60°, 3 and 11 at 90°; the lateral brachial vein +3.1 mm from the humerus at
+  90° (`salihov2022`, the artery +1.7 mm); the push opens held rooms by up to 17 % (60°) and 72 % (90°); 120° failed to
+  converge.

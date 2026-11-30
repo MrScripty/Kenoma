@@ -98,9 +98,7 @@
 use super::fibre::active_work;
 use super::material::{FibreLaw, FibreResponse};
 use super::rate::active_work_over_step;
-use crate::muscle::curves::{
-    active_force_length, passive_energy, passive_force_length, ForceVelocity,
-};
+use crate::muscle::curves::{active_force_length, ForceVelocity, PassiveForceLength};
 
 /// What a belly's fibres are made consistent with: the one-dimensional
 /// muscle, and the belly's length.
@@ -117,8 +115,10 @@ pub struct BellyArchitecture {
     /// Length of the belly along its fibres in the reference shape, `L_b`,
     /// in metres.
     pub belly_length: f64,
-    /// Fibre strain at which the passive force equals the peak force.
-    pub passive_strain_at_peak: f64,
+    /// The fibres' passive force–length curve: the one-dimensional
+    /// muscle's own, so that a uniform belly's passive pull is the line
+    /// muscle's.
+    pub passive: PassiveForceLength,
     /// Maximum shortening velocity, in optimal fibre lengths per second.
     pub max_shortening_velocity: f64,
     /// The one-dimensional muscle's force–velocity curve.
@@ -155,12 +155,12 @@ impl BellyArchitecture {
             self.optimal_fibre_length,
             self.reference_norm_length,
             self.belly_length,
-            self.passive_strain_at_peak,
             self.max_shortening_velocity,
         ];
-        if positive
-            .iter()
-            .any(|value| !(value.is_finite() && *value > 0.0))
+        if !self.passive.is_valid()
+            || positive
+                .iter()
+                .any(|value| !(value.is_finite() && *value > 0.0))
         {
             return Err(BellyError::NotPositive);
         }
@@ -182,7 +182,7 @@ impl BellyArchitecture {
             reference_extent: (self.reference_norm_length.powi(2) - width * width).sqrt(),
             length_gain: self.length_gain(),
             width,
-            passive_strain_at_peak: self.passive_strain_at_peak,
+            passive: self.passive,
             max_shortening_velocity: self.max_shortening_velocity,
             force_velocity: self.force_velocity,
         })
@@ -202,7 +202,7 @@ pub struct BellyFibre {
     length_gain: f64,
     /// `w̃ = sin α₀`.
     width: f64,
-    passive_strain_at_peak: f64,
+    passive: PassiveForceLength,
     max_shortening_velocity: f64,
     force_velocity: ForceVelocity,
 }
@@ -264,11 +264,11 @@ impl FibreLaw for BellyFibre {
         let at = self.geometry(stretch);
         let reference = self.geometry(1.0).length;
         let length = at.length;
-        let strain = self.passive_strain_at_peak;
+        let curve = self.passive;
         let (active, active_slope) = active_force_length(length);
-        let (passive, passive_slope) = passive_force_length(length, strain);
-        let work = activation * active_work(reference, length) + passive_energy(length, strain)
-            - passive_energy(reference, strain);
+        let (passive, passive_slope) = curve.value(length);
+        let work = activation * active_work(reference, length) + curve.energy(length)
+            - curve.energy(reference);
         self.respond(
             &at,
             (
@@ -290,14 +290,14 @@ impl FibreLaw for BellyFibre {
         let length = at.length;
         let previous = self.geometry(previous_stretch).length;
         let reach = time_step * self.max_shortening_velocity;
-        let strain = self.passive_strain_at_peak;
+        let curve = self.passive;
         let (active, active_slope) = active_force_length(length);
-        let (passive, passive_slope) = passive_force_length(length, strain);
+        let (passive, passive_slope) = curve.value(length);
         let (multiplier, multiplier_slope) = self.force_velocity.value((length - previous) / reach);
         let work = activation
             * active_work_over_step(&self.force_velocity, length, previous, reach)
-            + passive_energy(length, strain)
-            - passive_energy(previous, strain);
+            + curve.energy(length)
+            - curve.energy(previous);
         self.respond(
             &at,
             (
@@ -323,7 +323,7 @@ mod tests {
             pennation_at_optimal: 0.2,
             reference_norm_length: 1.1,
             belly_length: 0.22,
-            passive_strain_at_peak: 0.6,
+            passive: PassiveForceLength::DE_GROOTE_2016,
             max_shortening_velocity: 10.0,
             force_velocity: ForceVelocity::DE_GROOTE_2016,
         }
@@ -337,10 +337,24 @@ mod tests {
     #[test]
     fn stress_is_the_derivative_of_the_energy_and_stiffness_of_the_stress() -> Result<(), BellyError>
     {
+        // On the published passive curve and on the arm's (`persad2021`,
+        // shape 9.86, strain 0.50; tissue round 21).
+        derivatives_agree(PassiveForceLength::DE_GROOTE_2016)?;
+        derivatives_agree(PassiveForceLength {
+            shape: 9.86,
+            strain_at_one: 0.50,
+        })
+    }
+
+    fn derivatives_agree(curve: PassiveForceLength) -> Result<(), BellyError> {
         // Held still and over steps from a millisecond to effectively
         // infinite, both ways, for fibres from 0.25 to 1.6 of optimal length:
         // within 1e-7 of the peak stress, and 1e-6 of the stiffness scale.
-        let law = architecture().fibre(1.0e-3)?;
+        let law = BellyArchitecture {
+            passive: curve,
+            ..architecture()
+        }
+        .fibre(1.0e-3)?;
         let peak = law.peak_stress();
         let stretch_of = |length: f64| {
             let extent = (length * length - law.width * law.width).sqrt();
@@ -385,22 +399,34 @@ mod tests {
     fn a_station_carries_the_one_dimensional_muscles_force_along_the_path() -> Result<(), BellyError>
     {
         // Area times stress is F₀ (a f_act + f_pas) cos α at every
-        // normalised length, with cos α from the constant fibre width: to
-        // 1e-12 of the peak force, for two areas.
-        let architecture = architecture();
-        let width = architecture.pennation_at_optimal.sin();
-        for area in [4.0e-4, 1.3e-3] {
-            let law = architecture.fibre(area)?;
-            for stretch in [0.8, 0.95, 1.0, 1.1, 1.3] {
-                let length = law.norm_length(stretch);
-                let cosine = (length * length - width * width).sqrt() / length;
-                let expected = architecture.peak_force
-                    * (0.6 * active_force_length(length).0 + passive_force_length(length, 0.6).0)
-                    * cosine;
-                let found = area * law.response(stretch, 0.6).stress;
-                assert!((found - expected).abs() < 1e-12 * architecture.peak_force);
+        // normalised length, with cos α from the constant fibre width and
+        // f_pas the line muscle's own passive curve: to 1e-12 of the peak
+        // force, for two areas and for the published curve and the arm's
+        // (`persad2021`, shape 9.86, strain 0.50; passive round M1).
+        let arm_curve = PassiveForceLength {
+            shape: 9.86,
+            strain_at_one: 0.50,
+        };
+        for curve in [PassiveForceLength::DE_GROOTE_2016, arm_curve] {
+            let architecture = BellyArchitecture {
+                passive: curve,
+                ..architecture()
+            };
+            let width = architecture.pennation_at_optimal.sin();
+            for area in [4.0e-4, 1.3e-3] {
+                let law = architecture.fibre(area)?;
+                for stretch in [0.8, 0.95, 1.0, 1.1, 1.3] {
+                    let length = law.norm_length(stretch);
+                    let cosine = (length * length - width * width).sqrt() / length;
+                    let expected = architecture.peak_force
+                        * (0.6 * active_force_length(length).0 + curve.value(length).0)
+                        * cosine;
+                    let found = area * law.response(stretch, 0.6).stress;
+                    assert!((found - expected).abs() < 1e-12 * architecture.peak_force);
+                }
             }
         }
+        let architecture = architecture();
         // The reference shape is at the reference length; a stretch adds κ
         // optimal lengths of extent per unit.
         let law = architecture.fibre(1.0e-3)?;
@@ -421,7 +447,7 @@ mod tests {
             pennation_at_optimal: 0.0,
             reference_norm_length: r,
             belly_length: r * optimal,
-            passive_strain_at_peak: 0.6,
+            passive: PassiveForceLength::DE_GROOTE_2016,
             max_shortening_velocity: 10.0,
             force_velocity: ForceVelocity::DE_GROOTE_2016,
         };

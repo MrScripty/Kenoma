@@ -791,7 +791,11 @@ fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> 
 #[test]
 #[ignore = "a measurement that takes a minute"]
 fn measure_overlap_in_the_atlas_pose() -> TestResult {
-    let tissue = TissueDefinition::atlas()?;
+    // Tissue round 21: with the staged forearm bodies `TISSUE_FOREARM`
+    // names, built as the curl builds them (their own cubes and the
+    // interface table's laws), to measure a staged body against its
+    // neighbours as built.
+    let tissue = common::solver::staged_forearm(TissueDefinition::atlas()?)?;
     // `TISSUE_MUSCLES` builds only those bodies; `TISSUE_SETTLE=1` then
     // removes the overlap (bones and pairs) and measures it again.
     let chosen = std::env::var("TISSUE_MUSCLES").unwrap_or_default();
@@ -1151,6 +1155,322 @@ fn the_staged_ecrb_body_turns_the_elbow_as_ettemas_three_arms_do() -> TestResult
     }
     assert_eq!(found.len(), angles.len(), "a case was not measured");
     assert!(failures.is_empty(), "{}", failures.join("; "));
+    Ok(())
+}
+
+/// One angle of [`the_three_heads_of_triceps_turn_the_elbow_as_murrays_ten_arms_do`]:
+/// the heads' summed pull on the ulna and their summed elbow moment, beside
+/// the line muscles' in the same state.
+#[derive(Clone, Debug)]
+struct HeadsTogether {
+    angle: f64,
+    /// Each head: its pull on its insertion (N) and its elbow moment
+    /// (bindings and contact with the bones, N·m).
+    heads: Vec<(f64, f64)>,
+    /// Each head's line muscle: its tension (N) and moment arm (m).
+    lines: Vec<(f64, f64)>,
+    /// The tissue's elbow moment (N·m), every body together.
+    moment: f64,
+    deepest_in_bone: f64,
+    deepest_in_body: f64,
+    iterations: usize,
+}
+
+impl HeadsTogether {
+    /// The lever of the whole triceps: its elbow moment per newton of the
+    /// heads' summed pull, as a tendon-excursion measurement of the whole
+    /// muscle reads it (the moment per unit of tension, by virtual work).
+    fn lever(&self) -> f64 {
+        self.moment / self.heads.iter().map(|h| h.0).sum::<f64>().max(1e-9)
+    }
+
+    /// The same for the three line muscles: their summed moment per newton
+    /// of their summed tension.
+    fn line_lever(&self) -> f64 {
+        let tension: f64 = self.lines.iter().map(|l| l.0).sum();
+        self.lines.iter().map(|l| l.0 * l.1).sum::<f64>() / tension.max(1e-9)
+    }
+}
+
+/// Tissue round 21: the three heads of triceps built together on cubes of
+/// `spacing`, kept out of the bones and of each other, turned at rest from
+/// the atlas pose to each of `angles` (rising), raised together to
+/// `activation`, left to settle, measured and relaxed again.
+fn measure_the_heads_together(
+    tissue: &TissueDefinition,
+    names: &[&str],
+    spacing: f64,
+    angles: &[f64],
+    activation: f64,
+) -> Result<Vec<HeadsTogether>, Box<dyn Error>> {
+    use biomech_arm::tissue_arm::MuscleContact;
+    use nalgebra::{Vector3, Vector6};
+    let arm = elbow_arm(tissue, names)?;
+    let skeleton = arm.model.skeleton();
+    let started = Instant::now();
+    let mut bodies = TissueArm::build(
+        &arm,
+        tissue,
+        names,
+        &Contact {
+            bones: true,
+            muscles: MuscleContact::Near,
+        },
+        &body_settings(spacing),
+        &SolveSettings::default(),
+    )?;
+    let resting = vec![RESTING; names.len()];
+    let wanted = vec![activation; names.len()];
+    let mut now = arm.reference_pose()[0].to_degrees();
+    let (in_bone, in_body, _) = bodies.start(skeleton, &elbow(now), &resting)?;
+    println!(
+        "{} at {:.0} mm, pairs kept apart {}: overlap at the start {:.2} mm with bone, {:.2} mm \
+         between them; built and balanced in {:.0} s",
+        names.join(", "),
+        spacing * 1e3,
+        bodies.pairs.len(),
+        in_bone * 1e3,
+        in_body * 1e3,
+        started.elapsed().as_secs_f64()
+    );
+    let iterations_of =
+        |load: &TissueLoad| -> usize { load.bodies.iter().map(|b| b.solve.iterations).sum() };
+    let mut cases = Vec::new();
+    for &target in angles {
+        let turns = ((target - now).abs().ceil() as usize).max(1);
+        let from = now;
+        for turn in 1..=turns {
+            let next = from + (target - from) * turn as f64 / turns as f64;
+            advance_together(
+                &mut bodies,
+                skeleton,
+                (now, &resting),
+                (next, &resting),
+                0.01,
+                3,
+            )
+            .map_err(|error| format!("turning to {next:.1}°: {error}"))?;
+            now = next;
+        }
+        let ramps = (((activation - RESTING).abs() / ACTIVATION_STEP).ceil() as usize).max(1);
+        let mut current = resting.clone();
+        let mut iterations = 0;
+        for ramp in 1..=ramps {
+            let next: Vec<f64> = resting
+                .iter()
+                .zip(&wanted)
+                .map(|(r, a)| r + (a - r) * ramp as f64 / ramps as f64)
+                .collect();
+            let load = advance_together(
+                &mut bodies,
+                skeleton,
+                (now, &current),
+                (now, &next),
+                0.01,
+                3,
+            )
+            .map_err(|error| format!("at {now:.1}°, raising the activation: {error}"))?;
+            iterations += iterations_of(&load);
+            current = next;
+        }
+        let mut load = None;
+        let mut previous = f64::NAN;
+        for _ in 0..20 {
+            let found = advance_together(
+                &mut bodies,
+                skeleton,
+                (now, &current),
+                (now, &current),
+                0.05,
+                3,
+            )
+            .map_err(|error| format!("held at {now:.1}°: {error}"))?;
+            iterations += iterations_of(&found);
+            let total = found.joint_forces[0];
+            let drift = (total - previous).abs() / total.abs().max(1e-9);
+            previous = total;
+            load = Some(found);
+            if drift < 1e-3 {
+                break;
+            }
+        }
+        let load = load.ok_or("no step")?;
+        let q = elbow(now);
+        let kinematics = skeleton.kinematics(&q)?;
+        let spatial = |link: usize, force: &Vector3<f64>, moment: &Vector3<f64>| {
+            kinematics.rotation(link).map(|r| {
+                let to_link = r.transpose();
+                let (m, f) = (to_link * moment, to_link * force);
+                Vector6::new(m.x, m.y, m.z, f.x, f.y, f.z)
+            })
+        };
+        let mut heads = Vec::new();
+        let mut lines = Vec::new();
+        for (index, info) in bodies.bodies.iter().enumerate().take(names.len()) {
+            let entry = &load.bodies[index];
+            let mut on_links = vec![Vector6::zeros(); skeleton.link_count()];
+            for a in &entry.attachments {
+                on_links[a.link] += spatial(a.link, &a.force, &a.moment)?;
+            }
+            for o in &entry.obstacles {
+                let link = bodies.tissue.obstacles()[o.obstacle].link;
+                on_links[link] += spatial(link, &o.force, &o.moment)?;
+            }
+            let moment = skeleton.generalized_force(&q, &on_links)?[0];
+            heads.push((insertion_pull(&bodies, index, &load), moment));
+            let state = arm.model.muscles()[info.line.index]
+                .path
+                .state(skeleton, &q)?;
+            let hill = info
+                .line
+                .parameters
+                .equilibrium(state.length, 0.0, activation)?;
+            lines.push((hill.tendon_force, state.moment_arms[0]));
+        }
+        let case = HeadsTogether {
+            angle: now,
+            heads,
+            lines,
+            moment: load.joint_forces[0],
+            deepest_in_bone: load.deepest_in_obstacle,
+            deepest_in_body: load.deepest_in_body,
+            iterations,
+        };
+        println!(
+            "{now:.1}°: lever of the whole triceps {:+.1} mm (line muscles {:+.1} mm); moment \
+             {:+.3} N·m; heads (pull, moment, lever; line tension, moment arm): {}; deepest in \
+             bone {:.2} mm, in a paired body {:.2} mm; {} iterations; {:.0} s",
+            1e3 * case.lever(),
+            1e3 * case.line_lever(),
+            case.moment,
+            case.heads
+                .iter()
+                .zip(&case.lines)
+                .zip(names)
+                .map(|(((pull, moment), (tension, arm)), name)| format!(
+                    "{name} {pull:.1} N, {moment:+.3} N·m, {:+.1} mm; {tension:.1} N, {:+.1} mm",
+                    1e3 * moment / pull.max(1e-9),
+                    1e3 * arm
+                ))
+                .collect::<Vec<_>>()
+                .join("; "),
+            1e3 * case.deepest_in_bone,
+            1e3 * case.deepest_in_body,
+            case.iterations,
+            started.elapsed().as_secs_f64()
+        );
+        cases.push(case);
+        // Relax again before the elbow turns further.
+        let mut relaxed = current.clone();
+        for ramp in 1..=ramps {
+            let next: Vec<f64> = current
+                .iter()
+                .zip(&resting)
+                .map(|(a, r)| a + (r - a) * ramp as f64 / ramps as f64)
+                .collect();
+            advance_together(
+                &mut bodies,
+                skeleton,
+                (now, &relaxed),
+                (now, &next),
+                0.01,
+                3,
+            )
+            .map_err(|error| format!("at {now:.1}°, relaxing: {error}"))?;
+            relaxed = next;
+        }
+    }
+    Ok(cases)
+}
+
+/// Tissue round 21, like for like with `murray2002` (Table 3; its methods
+/// read in full, with `murray2000`'s, the same ten arms): the extension
+/// moment arm of triceps brachii **as one muscle**, measured by tendon
+/// displacement against elbow angle (`an1984-moment-arms`' method) with one wire under
+/// a constant 7.5 N, the triceps' effective origin that of its lateral head
+/// and its path held close to the humeral shaft, in ten unembalmed arms of
+/// nine cadavers (five arms male, five female; 5 ft 0 in to 6 ft 4 in), the
+/// forearm in mid-rotation, the elbow passively flexed from 30° to 120°; the
+/// peak of each arm's curve, 23 ± 3 mm (18 to 28 mm), at 44° (31° to 62°).
+/// Not the long head alone (tissue round 20 set that one body, 16.5 mm at
+/// 60°, against this range).
+///
+/// The model: the three heads' bodies together on 8 mm cubes (the curl's;
+/// `TISSUE_SPACING`), kept out of the bones and of each other, the forearm
+/// in the atlas pose (as `atlas_arm.rs`'s comparison of the line muscles
+/// with the same table holds it), half active (`TISSUE_ACTIVATIONS`; judged:
+/// a body needs tension to take a definite path, as the specimens' muscles
+/// had the wire's), at 30°, 44°, 60°, 75°, 90° and 120° (`TISSUE_ANGLES`).
+/// The lever is the heads' summed elbow moment over their summed pull on
+/// the ulna. Its largest magnitude must lie in the specimens' range and, as
+/// for the flexors' peaks in `atlas_arm.rs`, at an angle within 10° of
+/// their range of angles.
+#[test]
+#[ignore = "a measurement that takes about half an hour"]
+fn the_three_heads_of_triceps_turn_the_elbow_as_murrays_ten_arms_do() -> TestResult {
+    let tissue = common::variant::tissue()?;
+    let table = common::measurements("a_murray2002_table3_peak_moment_arms.csv")?;
+    let found = common::row(&table, "muscle", "triceps brachii")?;
+    let (a, b) = (
+        common::number(found, "peak_moment_arm_range_from_m")?.abs(),
+        common::number(found, "peak_moment_arm_range_to_m")?.abs(),
+    );
+    let (low, high) = (a.min(b), a.max(b));
+    let mean = common::number(found, "peak_moment_arm_mean_m")?.abs();
+    let (first, last) = (
+        common::number(found, "angle_of_peak_min_orig")?,
+        common::number(found, "angle_of_peak_max_orig")?,
+    );
+    let names = ["triceps_long", "triceps_lateral", "triceps_medial"];
+    let spacing = numbers_from_env("TISSUE_SPACING", &[0.008])[0];
+    let angles = numbers_from_env("TISSUE_ANGLES", &[30.0, 44.0, 60.0, 75.0, 90.0, 120.0]);
+    let activation = numbers_from_env("TISSUE_ACTIVATIONS", &[0.5])[0];
+    let cases = measure_the_heads_together(&tissue, &names, spacing, &angles, activation)?;
+    println!(
+        "| elbow | whole triceps: body lever | line muscles' lever | long | lateral | medial \
+         (body levers) |\n|---|---|---|---|---|---|"
+    );
+    for case in &cases {
+        let head = |i: usize| 1e3 * case.heads[i].1 / case.heads[i].0.max(1e-9);
+        println!(
+            "| {:.0}° | {:+.1} mm | {:+.1} mm | {:+.1} | {:+.1} | {:+.1} |",
+            case.angle,
+            1e3 * case.lever(),
+            1e3 * case.line_lever(),
+            head(0),
+            head(1),
+            head(2)
+        );
+    }
+    let peak = cases
+        .iter()
+        .max_by(|x, y| (-x.lever()).total_cmp(&-y.lever()))
+        .ok_or("no case")?;
+    println!(
+        "whole triceps: peak extension lever {:.1} mm at {:.0}°; murray2002's ten arms {:.0} \
+         ({:.0} to {:.0}) mm at {first:.0}° to {last:.0}°",
+        -1e3 * peak.lever(),
+        peak.angle,
+        1e3 * mean,
+        1e3 * low,
+        1e3 * high
+    );
+    assert!(
+        cases.iter().all(|c| c.lever() < 0.0),
+        "the triceps must extend the elbow at every angle"
+    );
+    assert!(
+        (low..=high).contains(&-peak.lever()),
+        "peak {:.1} mm outside the measured {:.0} to {:.0} mm",
+        -1e3 * peak.lever(),
+        1e3 * low,
+        1e3 * high
+    );
+    assert!(
+        (first - 10.0..=last + 10.0).contains(&peak.angle),
+        "peak at {:.0}°, measured {first:.0}° to {last:.0}°",
+        peak.angle
+    );
     Ok(())
 }
 

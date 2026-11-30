@@ -3507,7 +3507,7 @@ Branch `worktree-agent-a7a93f51e4c24d2b3`, from `feature/accurate-arm-baseline` 
 - **New measured tests** (`carpus_round6.rs`): Moojen's pisiform turns (row rule fails 6 of 32; measured passes), the pisohamate span against Brown (fails on all four configurations; 4 bins with the measured pisiform, 6 committed), FCU's flexion lever against Loren and the pooled mean (passes on all), FCU's zero crossing against 18.7–23.2° (fails on all; none to 40° with the measured pisiform).
 - **Decision: nothing adopted.** The measured pisiform (jr15 + P) passes the ulnar peak (−0.47 SD), Table 1's neutral ulnar moment and Moojen, but fails Table 1's two full-ulnar claims (8.46 and −1.86 N·m), which the committed model passes only through the artefact: an owner question. `carpus-ct-bias` stays staged; with the pisiform it also fails FCU at 20° (+2.14 SD). No recording needs re-recording.
 - **For the lead (H2i):** the MC1 base lies inside the trapezium 3.37 mm at the drawn posture on jr15 and 3.92 mm on jr20 (4.12 and 4.79 at 30° of adduction).
-- **Checks:** workspace 1,485 passed, 27 failed (3 this round's new measured tests; 24 the base's, listed in the report), 124 ignored; clippy clean; `arm_builder --check` passes (`--volume` unaffected); `pisiform_kinematics.py --check` matches; `sources.py check` ok; book and labcheck in the report.
+- **Checks:** workspace 1,485 passed, 27 failed (3 this round's new measured tests; 24 the base's, listed in the report), 124 ignored; clippy clean; `arm_builder --check` passes (`--volume` unaffected); `pisiform_kinematics.py --check` matches; `sources.py check` ok; book built; labcheck 113 laboratories, 0 failed.
 - **Records:** roadmap step 7 (carpus round 6 and next); `book-pass-numbers.md` "From carpus round 6".
 
 ## 2026-11-29 — Passive round M2: like-for-like elbow strength, a `pinter2010` test and the passive curve's extrapolation flag
@@ -3642,3 +3642,68 @@ Branch `worktree-agent-af5f739d625492994` from `feature/accurate-arm-baseline` a
 - **Pins:** none moved; no quote test reads a changed number (`joints_ct_fit.rs` passes).
 - **Checks:** `sources.py check` 2,492 ok; `./book/build.sh` built (main checkout's `target/`); labcheck 113 laboratories, 0 failed; `cargo test --release -p biomech_labs` passes but the base's bent-wrist grip test. Workspace tests not run (the brief).
 - **Records:** `book-pass-numbers.md` "W8".
+
+## 2026-11-29 — Tissue round 21 (lane T): the bodies on M1's passive curve, ECRB against ECRL as built, the whole triceps against Murray
+
+Report: `reports/tissue-round21.md`. Branch from `dc2af0ef`, merged with the base at `aace7ce5`, `57e7afb4` and `4098c58d` (carpus rounds 6–7, H2i–H2k, LS1, M2, L1, R43a). 45 W throughout; at most two of this round's long runs at once beside the carpus and hand lanes (load 8–20); costs by counts.
+
+- **Task 1:** `BellyArchitecture` carries a `PassiveForceLength`; the arm's bodies take their line muscle's (`[fibre_dynamics.passive]`, `persad2021`). The belly's unit tests run on both curves.
+- **Task 2 (ECRB/ECRL):** measured as built, settled and at 20° (`measure_overlap_in_the_atlas_pose` now builds staged bodies): 1.23 mm as built; 1.0–1.3 mm at rest on either curve. Cause: geometry (the staged body was never relaxed against the committed ones) kept by the `SlidingLoose` interface's rest gap. Fix: `tissue_overlap::push_out` in the forearm builder (committed bodies unchanged; 0.00 mm left, at most 1.29 mm moved, volume kept); `tissue-forearm.json` rebuilt; 0.08–0.16 mm at rest after. The 1 mm limit unchanged. ECRB's Ettema test unchanged (+4.2 / +4.9 / +4.7 mm).
+- **Task 3:** `murray2002` read again for the triceps' method (one muscle, one wire at 7.5 N, the lateral head's origin, 30–120°, ten unembalmed arms, five per sex); new ignored test `the_three_heads_of_triceps_turn_the_elbow_as_murrays_ten_arms_do`: peak 23.5 mm at 30° (18–28 mm at 31–62°), **passes**. The long head alone: 19.1 mm on 8 mm cubes (16.5 on 5 mm, round 20).
+- **Task 4:** default curl **MET** with its checks three times as the base moved (A on this round's base, B after carpus round 7, C after H2k); **C recorded** at the lead's request: 0.05°, stray 1.55°, 0.40 / 1.00 / 1.00 mm (triceps long in lateral, under the limit; A and B 0.68 mm), 16,817 iterations. Relaxed lateral triceps 47–53 N against 8.8 N (177.5 before). **ECRB's curl:** motion met (0.26°, 2.05°), ECRL in ECRB 0.76 mm (was 1.83), but contact fails in the triceps (long in lateral 1.92 mm, medial 1.13 mm into bone); 28,774 iterations (×1.59); **ECRB stays staged**. T-B1 still fails (4.12 / 5.39 mm at 20°).
+- **Task 5:** `TissueElbow::follow`'s callback takes `&mut Self` (NV3's option 1); the `veins=two-way` refresh is the NV lane's.
+- **Checks** (merged at `4098c58d`): workspace 1,501 passed, 33 failed (the base's 33 as H2k lists them, none this round's), 127 ignored; clippy and rustfmt clean; both builder checks pass; sources 2,486 ok; book built; labcheck 113 / 0.
+- **Book items:** `book-pass-numbers.md`, "From tissue round 21". Roadmap step 5.
+
+## 2026-11-29 — Hand round H2m: the bent-wrist grip like for like; what gives way in the thumb's pinches
+
+Branch `worktree-agent-a891ae566477242f3` from `feature/accurate-arm-baseline` at `0620e5af`. Report: `reports/hand-h2m.md`. One research helper (grip against wrist angle; the CMC's restraint). CPU 45 W; no wall time compared.
+
+- **Grip's loss, traced (measured):** −80° → +40° the lab's grip falls 405.8 → 331.6 N: FDP 33.5, FDS 31.1 + 8.9 N (fibres 0.98–1.03 → 0.72–0.78), finger extensors' resting pull 0.7 N, interossei 0. M1's 20 → 18 % is its passive curve alone (the old one gave the flexors +5.9 N bent back and the extensors −5.6 N bent forward); no slack length changed.
+- **The target was a misreading:** mcfarland2023's ~27 % is O'Driscoll's wrist at 15° of extension against 35°; no flexed wrist was measured, and the 402.1 N are men and women. Replaced like for like (nothing loosened): the lab's braced curve against `bhardwaj2011` (splinted, 46.3 % at 30°; model 6.2 %, fails), and new `grasp::grip_with_the_wrist_held_by_its_own_muscles_against_mogk2003` (wrist balanced by the muscles; 43.6 % at 45° with the sexes equal; model 13.4 %, fails; neutral 307 N −0.14 SD and the peak at 45° of extension pass). The self-selected grip 386 N (−0.12 SD) passes.
+- **Pinches without the CMC's restraint, traced (derived, `tools/research/h2m/pinch_collapse.py`):** no activation limit; a Farkas collapse motion (CMC flexing while the MCP adducts and extends) along which no muscle lengthens. APB and FPB, the only MCP abductors, flex the CMC twice as much; the CMC's extensors adduct the MCP. The posture search ends at the CMC's flexion stop (31.95°, now 35.47°), whose ~1 N·m holds the pinch; the least restraint needed is 0.011–0.037 N·m per N (2.1 N·m for a tip pinch at its norm). A posture fault, not a pass.
+- **Anatomy (measured):** the CMC's range and stiffness per direction from `kalshoven2024`'s supplement (sexes weighted equally): flexion 35.47°, extension 32.45°, abduction 28.74°, adduction 43.16°; K 0.115 / 0.105 / 0.13 / 0.14 N·m/°; two-sided laws. Pinches 0.47 / 0.48 / 0.71 → 0.57 / 0.85 (CMC abduction yielding 3.2 SD) / 0.71 kg; T-P4 −1.65, T-P5 −1.68 SD; `valerio2024` +3.0…+13.3 SD; all fail, as before.
+- **MCP sideways and T-F2:** the MCP's adduction is the collapse's largest component; it gives +0.61 of +3.03 N·m (5.0×). FPB's fibres sit at 0.22–0.64 of optimal in the pinches (middle-of-range rule). Once the stop holds, the index's extensors at their ceilings cap the pinch (T-F2).
+- **Checks:** see the report (workspace, clippy, `arm_builder --check` passes, sources, book, labcheck).
+- **Records:** roadmap (hand row H2m; lessons); `book-pass-numbers.md` "H2m"; `data-requests.md` 1.H2m; sources `hand-h2m.toml`.
+
+## 2026-11-29 — Hand round H2n: the thenar muscles' fibre lengths; the thumb MCP's sideways axis
+
+Branch `worktree-agent-afaaaf9842c3ccdad` from `feature/accurate-arm-baseline` at `c2760d82`. Report: `reports/hand-h2n.md`. One research helper (the thumb MCP's sideways axis, levers and restraint). CPU 45 W; no wall time compared.
+
+- **FPB traced (measured):** the intrinsics' slack is set at the middle of one sweep coordinate's range with the rest at the atlas posture; FPB deep (23 mm fibres, one 87-year-old donor) under the whole muscle's 18.4 mm CMC lever spans 0.95 l₀ over CMC flexion alone; the pinches sit at CMC flexion's end, 26–35° of internal rotation and the MCP's +10° stop (tip: −0.475, −0.12, −0.10 l₀). The thenar paths are 141–196 mm long (held pulleys' arcs), a finding for compliant tendons.
+- **Adopted (derived):** thenar optimal fibre lengths = the subject-weighted mean of `jacobson1992` (n 9, sex not reported, × 2.7/2.2) and `mirakhorlo2016` (n 1, F), heads at the donor's ratio (`tools/research/h2n/thenar_fibres.py`): FPB 58.4 / 27.1, APB 50.9, OP 42.2, AdP 36.7 / 48.8 mm. FPB deep 0.22–0.33 → 0.34–0.43 l₀ in the pinches: still implausible (operating length a data request).
+- **MCP sideways axis:** no open axis or RCL data; `wu2009thumb` Fig. 3 confirms Smutz's levers at 0° and shows them shorter at the pinches' 10° of abduction (model 19–36 % long there; not built); the UCL fails at about 2.3 N·m, what the tip pinch lacks; the demand is mostly the contact 65° off the thumb pad's centre (53 → 16 mm/N along the pad's normal).
+- **Tests:** pinches 0.60 / 1.07 / 0.71 kg, T-P3 0 of 10, T-P4 −1.66, T-P5 −1.61 SD, `valerio2024` and T-F2 unchanged; all fail, none loosened.
+- **Checks:** workspace 1,501 passed, 33 failed (H2m's 33), 128 ignored; clippy clean; `arm_builder --check` passes; sources 2,507 ok; book built; labcheck 113 laboratories, 0 failed.
+- **Records:** roadmap (hand row; H2n line); `book-pass-numbers.md` "H2n"; `data-requests.md` 1.H2n; sources `hand-h2n.toml`.
+
+## 2026-11-29 — Neurovascular lane, round 4: the ulnar nerve's turn on the groove, the tunnel a roof, the vein room re-based
+
+Report: `reports/neurovascular-volume-4.md`. Branch `worktree-agent-a9a6693b95feb6966`, from `3f0952a4`, merged with the
+working branch at `7a2f491c` (`482663fc`) before the workspace run. No helper. 45 W, load 10–20. Nothing in
+`tissue_elbow.rs` touched (tissue round 21).
+
+- **Ulnar path (R42a 6.1 item 1):** a ring on the humerus where the nerve enters its groove (`przyklenk2024` M3 at the
+  model's epicondyle's proximal end, 24.0 mm above the axis, derived); the cubital tunnel a **roof station** (the
+  epicondyle–olecranon chord; its node keeps its share of the bone course, its mark moves 9.5 mm distally by 90°); the
+  held cylinder from the groove's entry, radius unchanged (9.74 mm, derived). Held in the groove (judged).
+- **Mihata Table 3: 6.39 % → 6.85 %, now passes** (band 6.7–11.9 unchanged); no-slide bound 0 → +21.0 %; segments still
+  uniform (opened gauge); radius sensitivity 9.2 mm 6.56 %, 12.6 mm 8.25 %. Table 4 0.12 → 0.10 % (**fails**); Table 5
+  passes. **New:** Table 1 wrist gliding by segment, asserted, **fails** (0.13–0.17 against 1.9–5.4 mm); Table 2 gliding,
+  the epicondyle–olecranon span (+36 % against +45 %) and the bone-referenced slide at the groove's entry
+  (`wright2001` 5.09 against 5.1 mm; `aoki2005`, `mahan2015`, `grewal2000`) printed. `novak2012` passes (7.78, 1.37 mm).
+  The frictionless round-1 window re-pinned (2.05 → 2.06 %, the model's own).
+- **The model's humerus has no retrocondylar groove** (flat or convex at M1–M4; measured 168–97°): recorded for the bone
+  work.
+- **Waviness staged, judged** (`Layout::slacken`, `NerveSet::with_waviness`; off): sized from Table 3's extension strains
+  it raises the gauge to 10.20 %, still uniform.
+- **Vein room:** `WallChannel::rebased`, `WallReader::rebase`, the room read clamped at nought. A rigid 90° turn of a
+  closed wall: measured once −100 %, re-based every degree −2.7 %. The sweep (`VEIN_ANGLES` 60, 90, 120; a re-base
+  after every part; `VEIN_HALVINGS=6`): **90° reached** (NV3 failed from 60°), no room below nought (T11), the lateral
+  brachial vein +3.09 mm from the humerus at 90° (`salihov2022` +1.7, printed); **90° → 120° failed to converge**
+  (6.0 N, cubital fossa). 30,471 s.
+- **Checks:** workspace 1,493 passed, 24 failed (this lane's 2: Mihata's wrist strain and Table 1 gliding, measured, left failing; 22 the base's, listed), 124 ignored; clippy clean; `arm_builder --check` and `--volume --check` pass; **`arm_volume --check` fails** (the regenerated `nerves.json` moves the nerve bundles; not rebuilt, cross-lane); `sources.py check` 2,465 ok; book built; labcheck 112/112.
+- **Records:** roadmap row and step 10; `book-pass-numbers.md` "From neurovascular round 4"; data requests 1.NV4.
+- **After merging `614c3c59`** (carpus round 6's pisiform): `nerves.json` regenerated; Mihata 6.84 % (passes), wrist 0.08 % and Table 1 0.10–0.14 mm (fail), slack length 738 mm, frictionless 2.07 %, living wrist moment 0.16 %; chapters re-measured, `arm_nerves` 3/3, `nerves` 17/19 (report 6b).
+
