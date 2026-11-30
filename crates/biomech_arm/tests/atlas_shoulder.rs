@@ -1374,6 +1374,12 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // Hand round H2r (the long finger flexors' measured wrist levers and
     // operating lengths, and H1's PIP and DIP excursion; re-pinned): it ends
     // 0.24° off and strays 10.67°; until then 0.48° and 11.72°.
+    // Hand round H2s (the lumped interossei on their measured 2.57 mm lever,
+    // so FDS and FDP, which cross the wrist and deviate it, carry more of the
+    // grasp; re-pinned): it ends 5.41° off and strays 22.16°, near the end
+    // of the wrist's range towards the thumb (24°); until then 0.24° and
+    // 10.67°. The same change leaves wrist deviation still moving at the
+    // end of the three held-kilogram runs above (they fail; hand-h2s.md).
     let run = match whole_arm(Tendon::Stretchy, false) {
         Ok(run) => run,
         Err(error) => return Err(format!("the run stopped: {error}").into()),
@@ -1383,8 +1389,8 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     println!("wrist deviation ended {ended:.2}° from the target, strayed {strayed:.2}°");
     // The reckoning's error is still plain: with the tendons reckoned as
     // stretched the same run settles within 0.11° (the test above).
-    assert!((0.2..=0.98).contains(&ended), "ended {ended:.2}°");
-    assert!((10.17..=11.17).contains(&strayed), "strayed {strayed:.2}°");
+    assert!((4.91..=5.91).contains(&ended), "ended {ended:.2}°");
+    assert!((21.66..=22.66).contains(&strayed), "strayed {strayed:.2}°");
     Ok(())
 }
 
