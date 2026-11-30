@@ -681,6 +681,16 @@ Listed, not sent.
 | medium | Veeger HEJ et al. (1997) full text (`veeger1997`) and Lemay & Crago (1996) (`lemay1996`) | ECRB's origin against the elbow axis in digitised cadavers; whether Lemay's ECRB crosses the elbow | R50a 1.2 | library |
 | medium | A new measurement: ECRB tendon excursion against elbow angle (0–130°) in fresh-frozen arms of both sexes, origin left intact (not a string), forearm neutral and pronated, wrist neutral; or in vivo by MRI at 0, 45, 90° | The first ECRB elbow lever with the tendon of origin in place over the capitellum | R50a 3 | a cadaver biomechanics group |
 
+### 1.J21 From joint round J21 (the curl past the contact law's overlap limit; `joints-j21.md`)
+
+Listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Kahmann SL, doctoral thesis (Universität zu Köln), the experiments of `kahmann2023` | The rig's loading rate and hold per step (helper: 0.6 mm/min, 60 s per 100 N step), the film's peak pressure and area at each step from 100 N, and each donor's sex: whether the 6 MPa fit is a seconds or a minutes response, and the measured peak pressure near the curl's 411 N | J21 3, 5 | the university's repository |
+| high | Human articular cartilage in confined compression or in situ indentation at 1-10 %/s to 40 % strain (any joint; elbow best), with donors' sex and age | The measured short-time stiffening from which a contact law valid beyond a quarter of the thickness could be fitted (`li2021cartilage` is canine and unconfined) | J21 3, 5 | literature search, then library |
+| medium | Merz B et al. (1997). J Biomech 30:713 | Film pressures in the trochlear notch under a stated load and posture (the abstract gives > 2 MPa front and back) | J21 3 | library |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
