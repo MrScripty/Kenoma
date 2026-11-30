@@ -183,7 +183,11 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - `pinter2010`'s measured angles give a printed check: set 15° ≈ a measured 35°, −1.09 SD. Two new shape tests against measured angles: flexion fails narrowly (−2.08) and agrees near extension; extension fails (+3.27 at 20°, the model's extension torque nearly flat).
   - The passive curve's measured range (l 1.344) is recorded, and every pose beyond it is flagged (`biomech_arm::passive_range`); the curve is not fitted.
   - Found: the tenodesis test's error is a wrap artefact in the grasp's extensor pulleys (a full extra turn at grasp 0°).
-  - *Next:* the grasp lane checks the extensors' `least_turn`; the triceps' measured operating length (R29b's request) for the extension shape; the elbow-strength laboratory takes the like-for-like comparison.
+  - *Next:* the grasp lane checks the extensors' `least_turn`; the triceps' measured operating length (R29b's request) for the extension shape; the elbow-strength laboratory takes the like-for-like comparison (done in lane L1).
+- **Lane L1** (2026-11-29, `reports/labs-l1.md`). Laboratories brought to the like-for-like tests.
+  - `elbow-strength` now drives `Protocol::Elbow` and subtracts the relaxed moment (`strength_less_relaxed`), so it shows the measured test's own curve (90°: 68.78 N·m, +0.67 SD; 15°: 27.86 N·m, −2.11 SD) and the relaxed moment as a readout.
+  - New `wrist-strength` (`arm/carpus.md`): Delp's tests, thumb up and palm down, against Fig. 2's mean curve and Table 1's ranges; the same moments as `atlas_forearm`'s three Delp tests.
+  - *Next:* re-pin the carpus chapter's lab quotes when carpus round 7's measured pisiform merges; W7's pisiform-switch lab is not built (the pisiform is being adopted).
 - **Lane LS1** (2026-11-29, `reports/sharing-ls1.md`). R35a's like-for-like flexor-share tests built on the line model's controller (`tests/flexor_sharing.rs`; `naito1998`, `grinspan2023`). All four fail; nothing tuned, no model value changed.
   - In `naito1998`'s task, with the forearm balanced, supine BA/BL is 1.34 (window 0.30–1.20) and BR/BL 0.48 (passes). Prone, BR and biceps are silenced (BR/BL 1.00; measured 2.8). The elastography profile is linear (biceps +3.6 SD at 10 % MVC).
   - Holding the forearm's rotation, as the curl's controller does, is the largest single cause of the curl's high BR/BL (curl posture: 1.12 held, 0.62 balanced). The committed recording's ratios (1.61, 1.13) are the line controller's (1.56, 1.12).

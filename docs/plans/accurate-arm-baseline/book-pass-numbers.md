@@ -2590,7 +2590,7 @@ No model value changed except the recorded measured range (`measured_to = 1.344`
   - extension fails at +3.27 SD (20°): the model's extension torque is nearly flat with angle (32.3 → 26.7 N·m from 20° to 116°), while living elbows rise to a peak at 50–60°.
 - **`arm/grasp.md`** (line 65), **`joints/passive-elbow.md`** (line 181), **`accuracy/disagreements.md`** (line 129): the tenodesis test's thrown error is not the extrapolated curve. It comes at the fingers' open end (grasp 0°), where the extensors' knuckle pulley winds a full extra turn (extensor indicis l 1.23 → 2.01, +46 mm). With the fingers closed and the wrist flexed 60°, extensor indicis is at l 1.39–1.42, beyond the measured range and flagged, but in balance at 0.11 F0.
 - **`joints/passive-elbow.md`** (line 130), **`muscle/force-length.md`** (line 86): the measured range is now recorded with the curve (l 1.344, 3.63 µm / 2.7 µm), and each pose beyond it prints a flag naming the muscle, the pose and its l. The committed 2 kg curl has brachioradialis beyond it in 12 of 35 frames, longest 1.407 at 19°.
-- **The elbow-strength laboratory** (`biomech_labs`, `elbow_strength.rs`) still plots the model against Frey-Law unsubtracted. It should take `strength_less_relaxed`; its quotes would move by up to 1.1 N·m.
+- **The elbow-strength laboratory** (`biomech_labs`, `elbow_strength.rs`) still plots the model against Frey-Law unsubtracted. It should take `strength_less_relaxed`; its quotes would move by up to 1.1 N·m. **Done in L1** (it also took `Protocol::Elbow`, so its quotes moved further; section "L1").
 - **Glossary** (check `glossary/` first): **set angle and measured angle**, the angle a dynamometer is set to, and the joint's angle measured during the contraction.
 
 ## W7 (book pass for carpus rounds 5 and 6, hand round H2i and passive round M2; `reports/book-w7.md`)
@@ -2697,3 +2697,23 @@ No model value changed. Every item is for **`muscle/load-sharing.md`**.
 - **Glossary** (check `glossary/` first):
   - **activation floor:** the 0.01 the controller never asks below;
   - **balanced and held joint:** a joint held by the muscles, or by a support.
+
+## L1 (laboratories: the elbow-strength lab like for like, and a new Delp-protocol wrist lab; `reports/labs-l1.md`)
+
+Written on 2026-11-29. Every number is a laboratory's own output on the committed model (joint round 15's carpal seat, the pisiform riding on the proximal row), measure profile, and is pinned by a chapter-quote test in `crates/biomech_labs/tests/arm.rs`. *Derived* marks arithmetic on those outputs. Measured values are the committed tables'. When carpus round 7's measured pisiform merges, the `arm/carpus.md` laboratory quotes must be re-pinned from the lab.
+
+**`muscle/whole-arm-1d.md`, "Try it: strength at each angle"** (`elbow_strength_steps_read_as_the_chapter_says`; the lab now drives `Protocol::Elbow` and subtracts the relaxed moment, as `atlas_arm::elbow_strength_compared_with_frey_law_2012` does)
+- Step 1, 90°, at 1.801 m and 81.5 kg: bending 68.78 N·m, +0.67 SD against 60.3 (12.6); straightening 45.45 N·m, −0.45 SD against 50.7; relaxed moment −0.01 N·m (−0.0063). Before: 87.52 (+2.16), 48.72 (−0.17).
+- Step 2, 15°: bending 27.86 N·m, −2.11 SD against 56.4 (13.5); relaxed moment +1.11 N·m; held back by triceps' co-contraction 4.45 N·m; shortfall 28.5 N·m, more than 25 times the relaxed moment (*derived*: 56.4 − 27.86 = 28.54; 28.54 ÷ 1.11 = 25.7).
+- Step 3, the model's own size (1.72 m, 65 kg): 53.84 N·m, 0.783 of 68.78 (before 68.18, 0.779); body mass alone 0.798 (*derived*, 65 ÷ 81.5).
+- Step 4, 1.6 m and 81.5 kg: 65.33 N·m (before 82.17).
+- Step 5, shares of the bending torque: at 15° brachialis 40 %, biceps long 27 %, biceps short 20 %; at 110° brachialis 42 %, brachioradialis 29 %, biceps long 9 %, biceps short among the smaller muscles (before 36 / 24 / 18 and 33 / 23 / 7 %).
+- These agree with M2's table (68.8 / +0.67, 45.4 / −0.45, 27.9 / −2.11, relaxed +1.11 and −0.01), now read from the lab.
+
+**`arm/carpus.md`, "Try it: Delp's tests"** (`wrist_strength_steps_read_as_the_chapter_says`; the moments equal `atlas_forearm`'s three Delp tests, checked by `wrist_strength_shows_the_moments_of_the_models_delp_tests`)
+- Step 1, thumb up, 40°: 16.03 N·m; SD 3.66 N·m (from Fig. 2's interval, derived in the lab as in the test); +1.35 SD; fails (1 SD allowed).
+- Step 2: at −40° 18.99 N·m against the men's 6.5; the model's greatest bending moment 19.83 N·m at −41° (1° sweep) against the ten men's own greatest, 5.2 to 18.7 N·m, reached at 0° to 70° of flexion (`delp1996`); the model's greatest straightening moment 6.75 N·m at −27° against 3.4 to 9.4 N·m (printed, not tested).
+- Step 3, palm down (pronation 76.9°), neutral: 5.48 N·m toward the little finger and 5.88 N·m toward the thumb, against 9.1 (5.9–11.9) and 11.0 (7.9–15.3); greatest ulnar of the three positions 5.48, −1.83 SD (fails); greatest radial 10.57, −0.21 SD (passes, 1.5 SD allowed).
+- Step 4, 24° toward the thumb: 2.32 N·m (2.0–11.9, inside), 10.57 N·m (4.4–10.4, outside).
+- Step 5, 35° toward the little finger: 4.27 N·m (2.3–7.3) and 4.61 N·m (1.4–12.4), inside only from the fault (FCU's lever flipped past about 27°; CR5 2.3, CR6 2.4); 3 of 6 inside as the readout counts, 1 of 6 honestly read (*derived*: 3 less the two fault passes).
+- BodyParts3D attribution: in both labs' summaries and source lists, and under the chapter's lab.
