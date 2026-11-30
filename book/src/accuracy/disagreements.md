@@ -287,11 +287,11 @@ The two tests of this kind that failed on I1's count now pass.
 - **A muscle held at both ends** (`tissue_muscles`): the long head of triceps's tissue body pulled 1.008 times as hard as its line muscle, just above the test's window, which ends at 1.0. Tissue round 20 found the cause: its insertion's footprint had been measured from the olecranon's tip as the atlas drew it, which joint round 16 had moved 3.56 mm. Bound on its measured footprint, from the tip as built, it pulls 0.860 and 0.963 of its line and passes.
 - **The welded hand against the grip law** (`grasp`, `the_arm_curls_two_kilograms_held_by_friction`): it passes since passive round M1. Its report did not trace why.
 
-**A mismatch printed, not tested.** In the tissue arm's curl the relaxed lateral head of triceps pulls 46.9 N as a body at the end, where its line muscle in the same state pulls 8.8 N (tissue round 22). Both take the same measured passive curve. The body's fibres carry about 14 N of it (4 N on the curve beyond its measured range, flagged); the rest is the body's ground substance and tendon, which a line muscle does not have. Alone at the same angle the body pulls 25 N on 8 and on 5 mm cubes, so the excess in the curl is not the cubes'.
+**A mismatch printed, not tested.** In the tissue arm's curl the relaxed lateral head of triceps pulls 20.6 N as a body at the end, where its line muscle in the same state pulls 10.0 N (tissue round 22). Both take the same measured passive curve. The body's fibres carry about 12 N of it (3 N on the curve beyond its measured range, flagged); the rest is the body's ground substance and tendon, which a line muscle does not have. Alone at the same angle, at twice the activation, the body pulls 25 N on 8 and on 5 mm cubes, so the excess is not the cubes'.
 
 ## Disagreements recorded in their chapters
 
-Other disagreements are printed, not asserted as tests. The tissue arm's controller reckons the model's error at −14.4 N·m late in the curl. The shoulder has moment arms of the wrong sign. The elbow opens too far with its front bundle cut. These and others are listed in [What the model leaves out](../arm/limits.md), with the chapters that measure them.
+Other disagreements are printed, not asserted as tests. The tissue arm's controller reckons the model's error at −13.8 N·m late in the curl. The shoulder has moment arms of the wrong sign. The elbow opens too far with its front bundle cut. These and others are listed in [What the model leaves out](../arm/limits.md), with the chapters that measure them.
 
 ## What this page leaves out
 
