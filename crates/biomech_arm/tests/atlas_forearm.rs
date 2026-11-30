@@ -614,6 +614,52 @@ fn forearm_rotation_moment_arms_compared_with_measurements() -> TestResult {
     Ok(())
 }
 
+/// Elbow round E1: the biceps's supination moment arm with the elbow at
+/// 90°, at 60° of pronation, neutral and 60° of supination, against the
+/// eight native arms of Schmidt et al. 2019 (`schmidt2019`, full; 8 men, 61
+/// y; the slope of supination torque against tendon load on an elbow
+/// simulator; mean ± 2 SD of their Table I, computed here). The tendon
+/// there was pulled as one; both of the model's heads, which share the
+/// measured insertion and its shaft cylinder, are held to it. All eight
+/// arms were men's: the female half is missing.
+#[test]
+fn the_biceps_supinates_as_schmidt_2019_measured() -> TestResult {
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let table = measurements("a_schmidt2019_table1_biceps_supination_moment_arms.csv")?;
+    println!("muscle at pronation: model (mm) | measured mean ± SD (mm), z");
+    let mut outside = Vec::new();
+    for found in &table {
+        let pronation = number(found, "forearm_pronation_deg")?;
+        let (mean, sd) = (
+            number(found, "supination_moment_arm_mean_m")?,
+            number(found, "supination_moment_arm_sd_m")?,
+        );
+        for muscle in ["biceps_long", "biceps_short"] {
+            let q = pose(
+                &arm,
+                &[
+                    ("elbow_flexion", number(found, "elbow_flexion_deg")?),
+                    ("forearm_pronation", pronation),
+                ],
+            )?;
+            // Supination is negative about the model's pronation coordinate.
+            let supinating = -moment_arm(&arm, muscle, "forearm_pronation", &q)?;
+            let z = (supinating - mean) / sd;
+            println!(
+                "{muscle} at {pronation:+.0}°: {:.1} | {:.2} ± {:.2}, z {z:+.2}",
+                supinating * 1e3,
+                mean * 1e3,
+                sd * 1e3
+            );
+            if z.abs() > 2.0 {
+                outside.push(format!("{muscle} at {pronation:+.0}°: z {z:+.2}"));
+            }
+        }
+    }
+    assert!(outside.is_empty(), "outside 2 SD: {outside:?}");
+    Ok(())
+}
+
 #[test]
 fn moment_arms_compared_with_the_published_models() -> TestResult {
     // The published model the fibre lengths come from (Holzbaur, Murray &

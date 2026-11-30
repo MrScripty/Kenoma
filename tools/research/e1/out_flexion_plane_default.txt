@@ -1,0 +1,19 @@
+reference flexion 12.0 (builder's angle 12.0); pronation -78.2
+biceps insertion, pronation 0      |OI|  49.3  |OG|  252.2  OI from forearm line   -4.9  OG from upper-arm line   -3.6  straight-line peak  49.3 at 102.5
+biceps shaft centre, pronation 0   |OI|  49.2  |OG|  252.2  OI from forearm line    2.6  OG from upper-arm line   -3.6  straight-line peak  49.2 at  95.0
+biceps insertion, pronation -78    |OI|  48.8  |OG|  252.2  OI from forearm line    2.4  OG from upper-arm line   -3.6  straight-line peak  48.8 at  95.1
+biceps shaft centre, pronation -78 |OI|  50.0  |OG|  252.2  OI from forearm line    3.2  OG from upper-arm line   -3.6  straight-line peak  50.0 at  94.6
+biceps insertion, pronation -90    |OI|  48.9  |OG|  252.2  OI from forearm line    3.5  OG from upper-arm line   -3.6  straight-line peak  48.9 at  94.1
+biceps shaft centre, pronation -90 |OI|  50.1  |OG|  252.2  OI from forearm line    2.8  OG from upper-arm line   -3.6  straight-line peak  50.1 at  95.1
+brachialis                         |OI|  28.6  |OG|   91.8  OI from forearm line   -2.5  OG from upper-arm line   -1.1  straight-line peak  28.6 at 109.6
+3-D straight-line levers at [60, 70, 80, 90, 100, 110, 120, 130]
+  groove -> insertion, neutral [37.8, 42.3, 45.7, 48.1, 49.2, 48.8, 46.8, 43.1]
+  groove -> shaft centre, neutral [41.2, 44.9, 47.6, 49.0, 49.0, 47.4, 44.1, 39.1]
+flexion axis . cylinder axis 0.179
+  groove -> shaft point at -60° from the insertion, neutral [39.0, 43.0, 45.9, 47.6, 48.0, 46.9, 44.2, 39.8]
+  groove -> shaft point at -87° from the insertion, neutral [40.4, 44.0, 46.6, 47.9, 47.8, 46.1, 42.9, 37.9]
+  groove -> shaft point at -110° from the insertion, neutral [41.8, 45.1, 47.4, 48.3, 47.8, 45.7, 41.9, 36.3]
+  groove -> shaft point at 87° from the insertion, neutral [41.6, 45.5, 48.4, 50.0, 50.2, 48.8, 45.7, 40.8]
+  groove in the cylinder's frame at 60°, neutral: height 159, distance 225.3, bearing -170
+  groove in the cylinder's frame at 90°, neutral: height 33, distance 249.7, bearing -176
+signs: the angles are about the flexion axis; compare their signs with the forearm's own turn in flexion: +1 flexes (10.0 for a 10° flexion)

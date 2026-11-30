@@ -644,6 +644,18 @@ Listed, not sent.
 | low | A new measurement: elbow fat-pad volume by MRI in living adults at 0° and 90° (each pad, both sexes), and the radial fossa's volume on CT | T-F6 in living people; the pads' share outside the fossae | R47a 3 | a musculoskeletal MRI group |
 | low | Mercer SR, Bogduk N (2007) full text (`mercer2007`) | Any pad dimensions from 28 dissected elbows | R47a 3.1 | library |
 
+### 1.E1 From elbow round E1 (the biceps's late peak, the triceps's lever, ECRL; `elbow-e1.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Sugisaki N et al. (2010) full text (`sugisaki2010`, [10.1016/j.jbiomech.2010.06.013](https://doi.org/10.1016/j.jbiomech.2010.06.013)) | The triceps's in-vivo moment arm at 30, 50, 70, 90 and 110° (18 subjects, MRI) and their sex: the lever's fall with flexion that the model's cylinder lacks, behind Holzbaur's extension (0.81) and the relaxed rest (51.2°) | E1 2, 3 | library |
+| high | An KN et al. (1981) full text (`an1981`, [10.1016/0021-9290(81)90048-8](https://doi.org/10.1016/0021-9290(81)90048-8)) | Measured coordinates of the elbow muscles' attachments relative to the joint's centre: whether the upper forearm (biceps and brachialis insertions) sits where the model puts it relative to the flexion axis, the shared cause judged for both muscles' late peaks | E1 1 | library |
+| medium | Miller MC et al. (2025) full text (`miller2025`, [10.1016/j.jbiomech.2025.112760](https://doi.org/10.1016/j.jbiomech.2025.112760)) | The biceps's flexion and supination levers with and without the lacertus fibrosus against elbow angle, 10 arms, and their sex | E1 1 | open (publisher's API rate-limited) |
+| medium | Schmidt CC et al. (2015) full text (`schmidt2015`, [10.2106/JBJS.N.01221](https://doi.org/10.2106/JBJS.N.01221)) | The footprint centroid's distance from the radius's axis (11.0 ± 2.1 mm) and its bearing, per arm and sex: the variant's 10.1 mm shaft cylinder and supination-lever failure | E1 1 | library |
+| medium | Bernholt DL et al. (2020) footprint outlines, or Kacena-Merrell's full text (`kacena-merrell2026`) | The ECRL footprint's area centroid (only its two ends are printed); the model's midpoint is 0.5 mm of axis distance short of Murray's smallest arm | E1 4 | authors / library |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
