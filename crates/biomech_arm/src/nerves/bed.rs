@@ -50,6 +50,16 @@
 //! length is still set by its bed's stations: the ground only changes what
 //! the bed drags the nerve by. One-way: the tissue is not pushed back.
 //!
+//! **Waviness** (neurovascular round 4, staged, judged; off unless asked
+//! for). A nerve shorter than its course is not straight: it lies in gentle
+//! curves that straighten before it stretches (`patel1998`: tortuous in
+//! extension; `novak2012`: a slack region above the epicondyle taken up in
+//! flexion). [`Layout::slacken`] lengthens the slack length of the
+//! material between two reference arcs by a share of its course: it carries
+//! no tension until that share is taken up. No source sizes it per
+//! millimetre (R42a 6.1 item 2), so nothing in the atlas's lines uses it;
+//! a printed sensitivity does.
+//!
 //! **Opened beds and cut ends** (nerves round 3). A specimen dissected along
 //! a stretch of nerve has no bed there: [`Layout::open`] takes the grip off
 //! the nerve between two reference arcs. A specimen's nerve cut where the
@@ -216,6 +226,9 @@ struct Element {
     length: f64,
     /// The nerve's cross-section here, m².
     area: f64,
+    /// Its slack length over the slack length the in situ strain gives: one
+    /// for a straight nerve, more where it is wavy ([`Layout::slacken`]).
+    slack: f64,
     chain: usize,
     span: usize,
 }
@@ -360,6 +373,7 @@ impl Layout {
                     to,
                     length: element_length,
                     area: area_value,
+                    slack: 1.0,
                     chain: index,
                     span: k,
                 });
@@ -457,6 +471,59 @@ impl Layout {
             }
         }
         Ok(())
+    }
+
+    /// Waviness (staged, the module description): the material of chain
+    /// `chain` between reference arcs `from` and `to` (metres from its start)
+    /// has a slack length longer by `extra` of its course (0.05: five per
+    /// cent), so that it carries no tension until that is taken up. Each
+    /// element takes the share of `extra` of its length that lies between
+    /// the two.
+    pub fn slacken(&mut self, chain: usize, from: f64, to: f64, extra: f64) -> Result<(), String> {
+        let c = self.chains.get(chain).ok_or("no such chain")?;
+        if !(from.is_finite() && to.is_finite() && from < to) {
+            return Err(format!("a wavy stretch runs from {from} to {to} m"));
+        }
+        if !(extra.is_finite() && extra >= 0.0) {
+            return Err(format!(
+                "a waviness of {extra} is not a share of the course"
+            ));
+        }
+        let mut grown = Vec::new();
+        for (k, &(first, count)) in c.spans.iter().enumerate() {
+            let (r0, r1) = (c.reference_arcs[k], c.reference_arcs[k + 1]);
+            let h = (r1 - r0) / count as f64;
+            for j in 0..count {
+                let (a, b) = (r0 + j as f64 * h, r0 + (j + 1) as f64 * h);
+                let overlap = (b.min(to) - a.max(from)).max(0.0);
+                if overlap > 0.0 {
+                    grown.push((first + j, extra * overlap / h));
+                }
+            }
+        }
+        for (e, share) in grown {
+            self.elements[e].slack *= 1.0 + share;
+        }
+        Ok(())
+    }
+
+    /// The mean slack factor ([`Layout::slacken`]) of chain `chain`'s
+    /// material between reference arcs `from` and `to`, weighted by length:
+    /// one where it is straight.
+    pub fn slack_between(&self, chain: usize, from: f64, to: f64) -> Option<f64> {
+        let c = self.chains.get(chain)?;
+        let (mut sum, mut length) = (0.0, 0.0);
+        for (k, &(first, count)) in c.spans.iter().enumerate() {
+            let (r0, r1) = (c.reference_arcs[k], c.reference_arcs[k + 1]);
+            let h = (r1 - r0) / count as f64;
+            for j in 0..count {
+                let (a, b) = (r0 + j as f64 * h, r0 + (j + 1) as f64 * h);
+                let overlap = (b.min(to) - a.max(from)).max(0.0);
+                sum += overlap * self.elements[first + j].slack;
+                length += overlap;
+            }
+        }
+        (length > 0.0).then_some(sum / length)
     }
 
     /// Fixes the elimination order once every chain is added.
@@ -602,10 +669,11 @@ impl Layout {
                 for &e in &elements {
                     let el = &self.elements[e];
                     let length = beds[e] + memory.excursion[el.to] - memory.excursion[el.from];
-                    let strain = in_situ * length / el.length - 1.0;
+                    let slack = el.length * el.slack;
+                    let strain = in_situ * length / slack - 1.0;
                     let (s, ds) = solve_stress(law, strain);
                     tension[e] = el.area * s;
-                    stiffness[e] = el.area * ds * in_situ / el.length;
+                    stiffness[e] = el.area * ds * in_situ / slack;
                 }
                 for &i in &phase.order {
                     residual[i] = 0.0;
@@ -730,7 +798,7 @@ impl Layout {
                     .map(|e| {
                         let el = &self.elements[e];
                         let length = bed + memory.excursion[el.to] - memory.excursion[el.from];
-                        let strain = in_situ * length / el.length - 1.0;
+                        let strain = in_situ * length / (el.length * el.slack) - 1.0;
                         (strain, el.area * law.stress(strain))
                     })
                     .collect()
@@ -1018,6 +1086,42 @@ mod tests {
                 assert!((far - in_situ).abs() < 1e-6, "{far} {in_situ}");
             }
         }
+        Ok(())
+    }
+
+    /// Staged waviness: a wavy stretch in a frictionless line is slack
+    /// until the line's stretch takes up its extra length.
+    #[test]
+    fn a_wavy_stretch_carries_nothing_until_it_straightens() -> Result<(), String> {
+        let law = law()?;
+        let arcs = [0.0, 0.1, 0.2];
+        let mut layout = Layout::default();
+        layout.add_chain(&arcs, Some(5.9e-6), Start::Tie, true)?;
+        layout.finish()?;
+        layout.slacken(0, 0.1, 0.2, 0.2)?;
+        let slack = layout.slack_between(0, 0.1, 0.2).ok_or("no slack")?;
+        assert!((slack - 1.2).abs() < 1e-12, "{slack}");
+        assert_eq!(layout.slack_between(0, 0.0, 0.1), Some(1.0));
+        let tension = |stretch: f64| -> Result<f64, String> {
+            let mut memory = layout.at_rest();
+            let moved = [0.0, 0.1, 0.1 + 0.1 * (1.0 + stretch)];
+            layout.solve(
+                &law,
+                &Bed::FRICTIONLESS,
+                &[moved.to_vec()],
+                None,
+                &mut memory,
+            )?;
+            let spans = layout.elements(&law, 0, &moved, &memory);
+            Ok(spans.iter().flatten().fold(0.0, |a: f64, &(_, t)| a.max(t)))
+        };
+        // at rest the straight half is held at the in situ strain and the
+        // wavy half is slack, so the balance lets the straight half go
+        let at_rest = tension(0.0)?;
+        assert!(at_rest < 1e-3 * 5.9e-6 * law.stress(0.08), "{at_rest}");
+        // the wavy half's course stretched by more than its waviness less
+        // the in situ strain the straight half gives up: taut again
+        assert!(tension(0.3)? > 0.0);
         Ok(())
     }
 

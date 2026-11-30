@@ -423,6 +423,15 @@ Listed, not sent.
 | Valero-Cuevas laboratory: `valerocuevas2007`'s data for both specimens; the centre of `smutz1998`'s and `valerocuevas2003`'s orthogonal CMC axes | | An independent test of the network law (the second finger); the point c the lever transform assumes | H2h 1.1, 7 | the authors |
 | Sarrafian SK et al. (1970), J Bone Joint Surg Am; Garcia-Elias M et al. (1991), J Hand Surg Am (volumes and pages to be confirmed) | | Measured strains or tensions in the hood's slips, a test of the network law not built from `valerocuevas2007` | H2h 7 | library |
 
+### 1.NV4 From neurovascular round 4 (`neurovascular-volume-4.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Przyklenk A et al. (2024). Surg Radiol Anat 46:473 (`przyklenk2024`): the groove's depth and sagittal radius at M1-M4, or the segmented CT surfaces | [10.1007/s00276-024-03297-x](https://doi.org/10.1007/s00276-024-03297-x) | The ulnar nerve's turn radius behind the medial epicondyle: the model's humerus (BodyParts3D FJ3368) has no groove there, so it cannot give one; Mihata's strain runs 6.56-8.25 % over the plausible radii | NV4 1.1, 1.2 | the authors |
+| Munro SR et al. (2024). Surg Radiol Anat 46:777 (`munro2024`): per-donor roof lengths with sex and side, and the retinaculum's attachment points | [10.1007/s00276-024-03327-8](https://doi.org/10.1007/s00276-024-03327-8) | The roof station's edge (now the tip-to-tip chord between the epicondyle and olecranon landmarks); a sex-separated roof length | NV4 1.1 | the authors |
+| New measurement: the ulnar nerve's contact pressure or friction in the retrocondylar groove through flexion, fresh tissue | - | The grip that would give Mihata's rising segment strains (6.4 to 14.1 %) in a bared gauge; no source measures it | NV4 1.2 | new study |
+| New measurement: a fresh-frozen calibration of the ulnar nerve's bed in the forearm's first 6 cm (`bauknight2024`'s tethers), extending R31a section 5 | - | The wrist's pull at the elbow: Mihata Table 4 (0.10 % against 2.8) and Table 1's segment gliding (0.13-0.17 mm against 1.9-5.4) both fail in the embalmed cadaver bed | NV4 1.3 | new study |
+
 ### 1.R43a From R43a (passive force at long lengths, the finger extensors, Frey-Law's 15°, `r43a-passive-long-lengths.md`)
 
 | Citation | DOI | What it would give us | Reports | Route |
