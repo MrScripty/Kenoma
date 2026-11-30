@@ -46,9 +46,11 @@ use soft_tissue_block::{indent, Block, BlockSpec, Compliance, Loading, Section, 
 
 /// The skin's fibres on the arm: 39.4° from the limb's axis (derived, ST3).
 pub const FIBRE_ANGLE_DEGREES: f64 = 39.4;
-/// The superficial fat's share of the forearm's fat: 0.13 (derived from
-/// `yamada2024` Table 2 by R47a 2.2; the upper arm judged the same).
-pub const SUPERFICIAL_SHARE: f64 = 0.13;
+/// The superficial fat's share of the fat: 0.5 at the four central sites
+/// (derived, R48b: the membranous line in the MULTIS cines of 95 subjects,
+/// 0.49 with the sexes weighted equally; men 0.44, women 0.53). Range
+/// 0.3–0.7 (`ST4_SHARE`).
+pub const SUPERFICIAL_SHARE: f64 = 0.5;
 
 /// One arm trial.
 #[derive(Clone, Debug)]
@@ -151,9 +153,14 @@ fn env_str(name: &str, otherwise: &str) -> String {
 
 /// A modelling case, from the environment:
 /// - `ST4_SECTION`: `full` (default) or `plane` (plane strain);
+/// - `ST4_SHARE` (the superficial share, 0.5) and `ST4_POSTERIOR_TWO` (two
+///   layers at the posterior forearm too; one by default, judged);
 /// - `ST4_LAYERS`: `two` (default) or `one` (ST3: one layer sliding on the
 ///   muscle by S T1);
 /// - `ST4_PRESTRETCH`: `mid` (default), `low`, `high` or `unstretched`;
+/// - `ST4_EDGE` (m): the probe's edge radius, 0 (a flat face held, as R25b and
+///   ST3; a rounded edge by penalty contact stalls Newton's method in about
+///   half the trials, so it is a sensitivity only);
 /// - `ST4_EDGES`: `held` (default) or `dead` (the skin drawn in against a
 ///   dead load equal to its pre-tension);
 /// - `ST4_SIDE`: `none` (default) or `measured` (the probe moved across
@@ -167,6 +174,8 @@ fn env_str(name: &str, otherwise: &str) -> String {
 struct Case {
     section: Section,
     two_layers: bool,
+    share: f64,
+    posterior_two: bool,
     prestretch: (f64, f64),
     edges: SkinEdges,
     side: bool,
@@ -200,6 +209,8 @@ impl Case {
                 Section::Full
             },
             two_layers: env_str("ST4_LAYERS", "two") != "one",
+            share: env_f64("ST4_SHARE").unwrap_or(SUPERFICIAL_SHARE),
+            posterior_two: std::env::var("ST4_POSTERIOR_TWO").is_ok(),
             prestretch: prestretch_bracket(&env_str("ST4_PRESTRETCH", "mid"))
                 .expect("ST4_PRESTRETCH: low, mid, high or unstretched"),
             edges: if env_str("ST4_EDGES", "held") == "dead" {
@@ -219,10 +230,12 @@ impl Case {
 
     fn describe(&self) -> String {
         format!(
-            "{:?}, {} fat layer(s), pre-stretch {:?}, skin edges {:?}, side load {}, fine {:.2} mm, along {:.1} mm, \
+            "{:?}, {} fat layer(s) (share {}; posterior forearm two: {}), pre-stretch {:?}, skin edges {:?}, side load {}, fine {:.2} mm, along {:.1} mm, \
              μ fat {:.0} Pa (deep ×{}), extent ×{}",
             self.section,
             if self.two_layers { 2 } else { 1 },
+            self.share,
+            self.posterior_two,
             self.prestretch,
             self.edges,
             self.side,
@@ -236,18 +249,21 @@ impl Case {
 
     fn spec(&self, trial: &Trial) -> BlockSpec {
         let sliding = InterfaceLaw::Sliding(Tangential::loose_tissue());
+        // The posterior forearm's fat is one layer (judged, R48b: no line in
+        // 0.75 of its images), sliding on the fascia by S T1 as ST3's.
+        let two_layers = self.two_layers && (trial.site != "LA_P" || self.posterior_two);
         BlockSpec {
             muscle: trial.muscle,
             fat: trial.fat.max(0.2e-3),
             skin: trial.skin,
-            superficial_share: self.two_layers.then_some(SUPERFICIAL_SHARE),
+            superficial_share: two_layers.then_some(self.share),
             muscle_shear: self.muscle[&trial.site],
             fat_shear: self.fat_shear,
             deep_fat_shear: self.fat_shear * self.deep_scale,
             skin_law: ARM_SKIN,
             fibre_angle: FIBRE_ANGLE_DEGREES.to_radians(),
             prestretch: self.prestretch,
-            fat_on_muscle: if self.two_layers {
+            fat_on_muscle: if two_layers {
                 InterfaceLaw::Bonded
             } else {
                 sliding
@@ -265,6 +281,7 @@ impl Case {
             section: self.section,
             skin_edges: self.edges,
             crossed: std::env::var("ST4_CROSSED").is_ok(),
+            edge_radius: env_f64("ST4_EDGE").unwrap_or(0.0),
         }
     }
 
@@ -281,7 +298,10 @@ impl Case {
 
 fn options() -> NewtonOptions {
     NewtonOptions {
-        force_tolerance: 1e-8,
+        // The penalty contact of the rounded probe sets a floor near 2e-8 N
+        // on the reachable residual; 1e-7 N is 3e-5 of a node's share of the
+        // peak force.
+        force_tolerance: 1e-7,
         max_iterations: 60,
         linear_tolerance: 1e-10,
         max_linear_iterations: 20_000,

@@ -171,10 +171,11 @@ def main():
     base_muscle = {}
     lines = [f"ST4 fit in the solver's law: grid mu_fat {model.fs} Pa x muscle scale {model.ms}; "
              f"{len(model.trials)} trials with every grid point; 3-D factors {factors or 'none (plane strain)'}"]
-    for path in glob.glob(os.path.join(directory, "grid_f*_m1.csv")) + glob.glob(os.path.join(directory, "grid_f*_m1.0.csv")):
+    # The muscle's modulus at scale 1, from any grid file (its scale is in its name).
+    for path in sorted(glob.glob(os.path.join(directory, "grid_f*_m*.csv")))[:1]:
+        scale = float(re.search(r"_m([0-9.e+-]+)\.csv$", path).group(1))
         for r in csv.DictReader(open(path)):
-            base_muscle[r["site"]] = float(r["mu_muscle_Pa"])
-        break
+            base_muscle[r["site"]] = float(r["mu_muscle_Pa"]) / scale
     everyone = list(range(len(model.trials)))
     spreads = {}
     for s in SITES:

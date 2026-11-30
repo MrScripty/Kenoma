@@ -158,13 +158,16 @@ pub const FAT_ON_FASCIA: Tangential = Tangential::Saturating {
     stiffness: 2.0e6,
     limit: 300.0,
 };
-/// The superficial fat's share of the subcutaneous fat: 0.13 (derived,
-/// R47a 2.2): over the forearm's cephalic vein, the fat above the slip
-/// zone, which moves with the skin, is 0.24–0.94 mm (mean 0.69) of a
-/// 5.31 mm layer in the four lean men of `yamada2024` Table 2. Away from
-/// veins and on the upper arm it is not measured (judged the same; R47a
-/// 2.4). Soft-tissue round ST4.
-pub const SUPERFICIAL_SHARE: f64 = 0.13;
+/// The superficial fat's share of the subcutaneous fat: 0.5 (derived,
+/// R48b): where the MULTIS cines of 95 subjects show one membranous line
+/// at the four central arm sites, it lies at 0.49 of the fat, the sexes
+/// weighted equally (men 0.44, women 0.53; visual readers, kappa 0.80).
+/// Sensitivity range 0.3–0.7; 0.13 (`yamada2024`, R47a 2.2) holds only at
+/// a superficial vein (judged). R48b reads the posterior forearm as mostly
+/// one layer (judged); the sleeve reaches only the forearm's top 0.30,
+/// near the elbow, where R48a saw the line, so it keeps two layers there
+/// (judged). Soft-tissue round ST4.
+pub const SUPERFICIAL_SHARE: f64 = 0.5;
 /// The membranous layer (the superficial fascia between the superficial
 /// and the deep fat): S T1, R14i's loose tissue (the prior, not yet fitted
 /// to `choi2023`; R47a 2.4). Checked by T-F7 (`yamada2024`).

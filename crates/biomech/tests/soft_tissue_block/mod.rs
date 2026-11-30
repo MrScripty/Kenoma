@@ -35,7 +35,9 @@
 use biomech::tissue::contact::ContactPoint;
 use biomech::tissue::interface::{InterfaceLaw, InterfacePatch, InterfaceSettings, SharedInterface};
 use biomech::tissue::mesh_contact::SamplePoint;
-use biomech::tissue::newton::{minimise_with, Factorisation, LinearSolver, PathOptions};
+use biomech::tissue::fallback::{Continuation, FallbackOptions};
+use biomech::tissue::near_balance::NearBalanceOptions;
+use biomech::tissue::newton::{minimise_with, Factorisation, LinearSolver, PathOptions, ShiftMetric};
 use biomech::tissue::prism::{layer_between, PrismLayer, FAT_BULK_RATIO};
 use biomech::tissue::skin::{SkinLaw, SkinSheet, SkinTriangle};
 use biomech::tissue::solid::{Curvature, NewtonOptions, Solid};
@@ -111,6 +113,11 @@ pub struct BlockSpec {
     /// Each cell cut into four triangles about a centre node (ST3's strip),
     /// or into two along diagonals alternating cell by cell.
     pub crossed: bool,
+    /// The probe's edge radius, metres: 0 holds the face's nodes flat (a
+    /// sharp-edged flat probe, ST3); above 0 the probe is a rigid, flat,
+    /// frictionless body with rounded edges pressed on the skin by a penalty
+    /// contact (R47a 4.4: about 1 mm, judged).
+    pub edge_radius: f64,
 }
 
 /// Node positions along one axis, from 0 outward: `fine` within `band` of
@@ -179,6 +186,8 @@ pub struct Block {
     pub loads: Vec<Vector3<f64>>,
     /// The top face's nodes with their built (x, y).
     pub top: Vec<(usize, f64, f64)>,
+    /// The area each top node stands for, square metres (same order).
+    pub top_areas: Vec<f64>,
     /// On the line x = y = 0: the muscle's top node, the (deep) fat's
     /// bottom node, the superficial fat's bottom and the deep fat's top
     /// (two layers; otherwise both the fat's bottom), and the top node.
@@ -533,6 +542,7 @@ impl Block {
             held,
             loads,
             top: top_list,
+            top_areas: areas.clone(),
             centre: Centre {
                 muscle_top: muscle_top[centre_vertex],
                 fat_bottom: deep_faces.ids[0][centre_vertex],
@@ -581,6 +591,29 @@ impl Block {
             .collect()
     }
 
+    /// The rounded probe's contact at face height `level`: the top nodes
+    /// within reach of its face.
+    pub fn contact(&self, level: f64) -> ProbeContact {
+        let (a, b, r) = (self.spec.half_width, self.spec.half_length, self.spec.edge_radius);
+        let plane = self.spec.section == Section::PlaneStrain;
+        let nodes = self
+            .top
+            .iter()
+            .zip(&self.top_areas)
+            .filter(|((_, x, y), _)| x.abs() <= a + self.spec.fine && (plane || y.abs() <= b + self.spec.fine))
+            .map(|((n, _, _), area)| (*n, *area))
+            .collect();
+        ProbeContact {
+            nodes,
+            level,
+            inner: (a - r, if plane { f64::INFINITY } else { b - r }),
+            radius: r,
+            // A thousand times the fat's stiffness over the finest spacing:
+            // the skin enters the probe by microns.
+            stiffness: 1e3 * self.spec.fat_shear.max(self.spec.muscle_shear) / self.spec.fine,
+        }
+    }
+
     /// The probe's face area (the whole probe's; a plane-strain section
     /// stands for its whole length).
     pub fn probe_area(&self) -> f64 {
@@ -598,7 +631,10 @@ impl Block {
         slide: Option<Vector3<f64>>,
         options: &NewtonOptions,
     ) -> Result<(f64, f64, f64), String> {
-        let probe = self.probe_nodes();
+        let level = self.surface - push;
+        let rounded = self.spec.edge_radius > 0.0 && slide.is_none();
+        let probe = if rounded { Vec::new() } else { self.probe_nodes() };
+        let contact = rounded.then(|| self.contact(level));
         let mut held = self.held.clone();
         for &n in &probe {
             held[n][2] = true;
@@ -607,7 +643,6 @@ impl Block {
                 held[n][1] = true;
             }
         }
-        let level = self.surface - push;
         for &n in &probe {
             self.x[n].z = level;
             if let Some(s) = slide {
@@ -631,7 +666,10 @@ impl Block {
             }
             let report = {
                 let terms = Terms::of(&self.muscle, &self.fat, self.skin.as_ref());
-                let system = assemble(&solid, &terms, &self.interfaces);
+                let mut system = assemble(&solid, &terms, &self.interfaces);
+                if let Some(c) = &contact {
+                    system.add_term(c);
+                }
                 // A nested-dissection order suits the block's three
                 // dimensions (round P3); the answer is the same to rounding.
                 // `ST4_LINEAR=multigrid` solves each step by multigrid
@@ -641,9 +679,34 @@ impl Block {
                 } else {
                     LinearSolver::Direct
                 };
+                // Options, each off unless asked: `ST4_ENERGY_STOP` (J)
+                // stops a search when a Newton step promises less than that
+                // (round P16, as the tissue arm's searches); `ST4_FALLBACK`
+                // steps through indefinite stiffness by conjugate gradients
+                // with a continuation shift (round P11, the arm's).
+                let energy_stop: Option<f64> = std::env::var("ST4_ENERGY_STOP")
+                    .ok()
+                    .and_then(|v| v.parse().ok());
+                let fallback = if std::env::var("ST4_FALLBACK").is_ok() {
+                    FallbackOptions {
+                        newton_cg: true,
+                        continuation: Some(Continuation {
+                            metric: ShiftMetric::Identity,
+                            size: 100.0,
+                        }),
+                        ..FallbackOptions::default()
+                    }
+                } else {
+                    FallbackOptions::default()
+                };
                 let path = PathOptions {
                     nested_dissection: true,
                     linear_solver,
+                    near: NearBalanceOptions {
+                        energy_stop,
+                        ..NearBalanceOptions::default()
+                    },
+                    fallback,
                     ..PathOptions::default()
                 };
                 let started = std::time::Instant::now();
@@ -693,6 +756,9 @@ impl Block {
         let mut force = Vector3::zeros();
         for &n in &probe {
             force -= evaluation.gradient[n] - self.loads[n];
+        }
+        if let Some(c) = &contact {
+            force += c.force(&self.x);
         }
         let scale = match self.spec.section {
             Section::Full => 1.0,
@@ -762,6 +828,77 @@ impl Block {
     /// Reference volume of the fat, cubic metres.
     pub fn fat_volume(&self) -> f64 {
         self.fat.iter().map(PrismLayer::volume).sum()
+    }
+}
+
+/// A rigid, flat, frictionless probe with rounded edges, pressed on the
+/// top face's nodes by a penalty: its solid is every point within `radius`
+/// of the rectangle `|x| ≤ a − radius`, `|y| ≤ b − radius` (no limit in y
+/// for a plane-strain section) at height `level + radius`, so that its face
+/// lies at `level`, `2a` by `2b` across its rounded edges. A node at
+/// distance `ρ` from the rectangle's nearest point stores
+/// `½ k A min(0, ρ − radius)²`; the force is along the line to that point,
+/// so the face carries no shear (gel).
+pub struct ProbeContact {
+    nodes: Vec<(usize, f64)>,
+    level: f64,
+    inner: (f64, f64),
+    radius: f64,
+    stiffness: f64,
+}
+
+impl ProbeContact {
+    /// The gap (negative inside the probe) and the unit direction from the
+    /// probe's inner rectangle to the point.
+    fn gap(&self, p: &Vector3<f64>) -> (f64, Vector3<f64>) {
+        let c = Vector3::new(
+            p.x.clamp(-self.inner.0, self.inner.0),
+            p.y.clamp(-self.inner.1, self.inner.1),
+            self.level + self.radius,
+        );
+        let d = p - c;
+        let rho = d.norm();
+        let n = if rho > 1e-15 { d / rho } else { -Vector3::z() };
+        (rho - self.radius, n)
+    }
+
+    /// The force the tissue puts on the probe (newtons).
+    pub fn force(&self, x: &[Vector3<f64>]) -> Vector3<f64> {
+        let mut f = Vector3::zeros();
+        for &(node, area) in &self.nodes {
+            let (g, n) = self.gap(&x[node]);
+            if g < 0.0 {
+                f += n * (self.stiffness * area * g);
+            }
+        }
+        f
+    }
+}
+
+impl biomech::tissue::system::EnergyTerm for ProbeContact {
+    fn accumulate(
+        &self,
+        x: &[Vector3<f64>],
+        gradient: &mut [Vector3<f64>],
+        mut stiffness: Option<&mut biomech::tissue::sparse::BlockMatrix>,
+        _curvature: Curvature,
+    ) -> Result<f64, biomech::tissue::solid::SolidError> {
+        let mut energy = 0.0;
+        for &(node, area) in &self.nodes {
+            let (g, n) = self.gap(&x[node]);
+            if g >= 0.0 {
+                continue;
+            }
+            let k = self.stiffness * area;
+            energy += 0.5 * k * g * g;
+            gradient[node] += n * (k * g);
+            if let Some(matrix) = stiffness.as_deref_mut() {
+                // The normal part only (positive semi-definite; the
+                // curvature of the rounded edge is left out).
+                matrix.add(node, node, &(n * n.transpose() * k));
+            }
+        }
+        Ok(energy)
     }
 }
 

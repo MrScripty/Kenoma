@@ -1,13 +1,16 @@
+T-F7 on R48b's brackets (soft_tissue_slip.rs, measure_the_fat_slip_against_yamada2024; ST4_BRACKETS=1):
    Compiling biomech v0.1.0 (/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a2097cecd084ab85c/crates/biomech)
-    Finished `measure` profile [optimized + debuginfo] target(s) in 1.13s
+    Finished `measure` profile [optimized + debuginfo] target(s) in 1.22s
      Running tests/soft_tissue_slip.rs (target/measure/deps/soft_tissue_slip-ebc9fa5366346845)
-T-F7, two fat layers (ST4's design) across the superficial share's judged bracket (R48a):
   share 0.13: vein top (1.95 mm) 0.998, 2.0 mm 0.129, 4.5 mm 0.118, 5.0 mm 0.116 (pressed 10.00, slid 7.50 mm)
   share 0.30: vein top (1.95 mm) 0.998, 2.0 mm 0.998, 4.5 mm 0.131, 5.0 mm 0.129 (pressed 10.00, slid 7.50 mm)
-  share 0.45: vein top (1.95 mm) 0.997, 2.0 mm 0.996, 4.5 mm 0.167, 5.0 mm 0.165 (pressed 5.00, slid 7.50 mm)
-  share 0.60: vein top (1.95 mm) 0.998, 2.0 mm 0.997, 4.5 mm 0.141, 5.0 mm 0.138 (pressed 10.00, slid 7.50 mm)
+  share 0.50: vein top (1.95 mm) 0.998, 2.0 mm 0.997, 4.5 mm 0.133, 5.0 mm 0.130 (pressed 10.00, slid 7.50 mm)
+  share 0.70: vein top (1.95 mm) 0.998, 2.0 mm 0.997, 4.5 mm 0.989, 5.0 mm 0.131 (pressed 10.00, slid 7.50 mm)
+  share 0.50, the deep fat 0.5x as stiff: vein top (1.95 mm) 0.998, 2.0 mm 0.998, 4.5 mm 0.250, 5.0 mm 0.278 (pressed 3.38, slid 7.50 mm)
   one layer sliding on the fascia by S T1 (ST3): vein top (1.95 mm) 0.997, 2.0 mm 0.997, 4.5 mm 0.985, 5.0 mm 0.983 (pressed 10.00, slid 7.50 mm)
-  two layers (0.13), the deep fat also sliding on the fascia by S T1: vein top (1.95 mm) 0.996, 2.0 mm 0.595, 4.5 mm 0.582, 5.0 mm 0.579 (pressed 10.00, slid 7.50 mm)
-  two layers (0.13), the membranous layer free: vein top (1.95 mm) 1.000, 2.0 mm 0.008, 4.5 mm 0.015, 5.0 mm 0.016 (pressed 6.50, slid 7.50 mm)
-  two layers (0.13), sheet 20 mm: vein top (1.95 mm) 0.997, 2.0 mm 0.127, 4.5 mm 0.123, 5.0 mm 0.123 (pressed 8.41, slid 7.50 mm)
-  two layers (0.13), sheet 50 mm: vein top (1.95 mm) 1.000, 2.0 mm 0.117, 4.5 mm 0.106, 5.0 mm 0.103 (pressed 10.00, slid 7.50 mm)
+  two layers (0.5), the deep fat also sliding on the fascia by S T1: vein top (1.95 mm) 0.996, 2.0 mm 0.995, 4.5 mm 0.789, 5.0 mm 0.787 (pressed 10.00, slid 7.50 mm)
+  two layers (0.5), the membranous layer free: vein top (1.95 mm) 0.993, 2.0 mm 0.993, 4.5 mm -0.001, 5.0 mm 0.000 (pressed 4.63, slid 7.50 mm)
+  two layers (0.5), sheet 20 mm: vein top (1.95 mm) 0.998, 2.0 mm 0.997, 4.5 mm 0.153, 5.0 mm 0.151 (pressed 10.00, slid 7.50 mm)
+  two layers (0.5), sheet 50 mm: vein top (1.95 mm) 0.998, 2.0 mm 0.997, 4.5 mm 0.117, 5.0 mm 0.114 (pressed 10.00, slid 7.50 mm)
+T-F7 outside the measured range: ["share 0.70: at 4.5 mm 0.989 (0.1–0.3)"]
+    measure_the_fat_slip_against_yamada2024

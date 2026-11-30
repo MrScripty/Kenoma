@@ -19,11 +19,14 @@
 //! trials at LA_A: skin 1.26 mm, fat 5.31 mm, muscle 11.32 mm). The
 //! sheet's width is not given; 30 mm is judged.
 //!
-//! The superficial share is not measured away from a vein: it runs over
-//! R48a's judged bracket on the forearm, 0.13 (derived from this same
-//! table: the vein's top lies at 1.26 + 0.69 = 1.95 mm) to 0.6 (the
-//! membranous lines R48a read in the MULTIS cines sit at 0.61 and 0.83 of
-//! the forearm's fat). The result is judged, as its share is.
+//! The superficial share is 0.5 (derived, R48b: the membranous line read
+//! in the MULTIS cines of 95 subjects lies at 0.49 of the fat where one line
+//! shows, the sexes weighted equally; men 0.44, women 0.53), with 0.3–0.7
+//! as its sensitivity range (derived) and 0.13 as a lower bracket at a
+//! superficial vein (judged: derived from this same table, the vein's top
+//! at 1.26 + 0.69 = 1.95 mm). The deep fat's stiffness equals the
+//! superficial's, with 0.5× as a sensitivity (judged, R48b). The test is
+//! gated on every share run.
 //!
 //! Like for like: each point's displacement over the skin's, at full shear,
 //! from bone, at the vein's top as measured (1.95 mm, the four lean men's
@@ -43,8 +46,8 @@ use nalgebra::Vector3;
 use soft_tissue_block::{Block, BlockSpec, Section, SkinEdges};
 
 const SKIN: f64 = 1.26e-3;
-/// The superficial fat's share (R47a 2.2, derived).
-const SUPERFICIAL_SHARE: f64 = 0.13;
+/// The superficial fat's share (R48b, derived).
+const SUPERFICIAL_SHARE: f64 = 0.5;
 
 /// The fat's layers and how they are held.
 #[derive(Clone, Copy, Debug)]
@@ -53,6 +56,8 @@ struct Layers {
     superficial: Option<f64>,
     membranous: InterfaceLaw,
     fat_on_muscle: InterfaceLaw,
+    /// The deep fat's shear modulus over the superficial's.
+    deep_scale: f64,
 }
 
 fn spec(layers: Layers, half_width: f64, fat_shear: f64) -> BlockSpec {
@@ -63,7 +68,7 @@ fn spec(layers: Layers, half_width: f64, fat_shear: f64) -> BlockSpec {
         superficial_share: layers.superficial,
         muscle_shear: 3.68e3,
         fat_shear,
-        deep_fat_shear: fat_shear,
+        deep_fat_shear: fat_shear * layers.deep_scale,
         skin_law: ARM_SKIN,
         fibre_angle: 39.4_f64.to_radians(),
         prestretch: SKIN_PRESTRETCH,
@@ -81,6 +86,7 @@ fn spec(layers: Layers, half_width: f64, fat_shear: f64) -> BlockSpec {
         section: Section::PlaneStrain,
         skin_edges: SkinEdges::Held,
         crossed: true,
+        edge_radius: 0.0,
     }
 }
 
@@ -169,12 +175,12 @@ fn print_case(name: &str, result: &Result<([f64; 4], f64, f64), String>) {
     }
 }
 
-/// The superficial shares run (`ST4_SHARES`, comma-separated): R48a's
-/// judged bracket on the forearm, 0.13 (`yamada2024` at a vein, derived)
-/// to 0.6 (the forearm lines R48a saw sit at 0.61 and 0.83).
+/// The superficial shares run (`ST4_SHARES`, comma-separated): R48b's 0.5
+/// and its range 0.3–0.7 (derived), and 0.13, the lower bracket at a vein
+/// (judged).
 fn shares() -> Vec<f64> {
     std::env::var("ST4_SHARES")
-        .unwrap_or_else(|_| "0.13,0.3,0.45,0.6".into())
+        .unwrap_or_else(|_| "0.13,0.3,0.5,0.7".into())
         .split(',')
         .filter_map(|v| v.trim().parse().ok())
         .collect()
@@ -188,13 +194,24 @@ fn measure_the_fat_slip_against_yamada2024() {
         superficial: Some(share),
         membranous: st1,
         fat_on_muscle: InterfaceLaw::Bonded,
+        deep_scale: 1.0,
     };
-    // The cases, each on its own thread: the shares, then (`ST4_BRACKETS`)
-    // the brackets at the derived share.
+    // The cases, each on its own thread: the shares and the deep fat at half
+    // the superficial's stiffness (all gated), then (`ST4_BRACKETS`) the
+    // alternatives at the derived share (printed).
     let mut cases: Vec<(String, Layers, f64, bool)> = shares()
         .into_iter()
         .map(|share| (format!("share {share:.2}"), design(share), 15e-3, true))
         .collect();
+    cases.push((
+        format!("share {SUPERFICIAL_SHARE:.2}, the deep fat 0.5x as stiff"),
+        Layers {
+            deep_scale: 0.5,
+            ..design(SUPERFICIAL_SHARE)
+        },
+        15e-3,
+        true,
+    ));
     if std::env::var("ST4_BRACKETS").is_ok() {
         let base = design(SUPERFICIAL_SHARE);
         cases.extend([
@@ -204,12 +221,13 @@ fn measure_the_fat_slip_against_yamada2024() {
                     superficial: None,
                     membranous: st1,
                     fat_on_muscle: st1,
+                    deep_scale: 1.0,
                 },
                 15e-3,
                 false,
             ),
             (
-                "two layers (0.13), the deep fat also sliding on the fascia by S T1".to_string(),
+                "two layers (0.5), the deep fat also sliding on the fascia by S T1".to_string(),
                 Layers {
                     fat_on_muscle: st1,
                     ..base
@@ -218,7 +236,7 @@ fn measure_the_fat_slip_against_yamada2024() {
                 false,
             ),
             (
-                "two layers (0.13), the membranous layer free".to_string(),
+                "two layers (0.5), the membranous layer free".to_string(),
                 Layers {
                     membranous: InterfaceLaw::Sliding(Tangential::Free),
                     ..base
@@ -226,8 +244,8 @@ fn measure_the_fat_slip_against_yamada2024() {
                 15e-3,
                 false,
             ),
-            ("two layers (0.13), sheet 20 mm".to_string(), base, 10e-3, false),
-            ("two layers (0.13), sheet 50 mm".to_string(), base, 25e-3, false),
+            ("two layers (0.5), sheet 20 mm".to_string(), base, 10e-3, false),
+            ("two layers (0.5), sheet 50 mm".to_string(), base, 25e-3, false),
         ]);
     }
     let results: Vec<_> = std::thread::scope(|scope| {
@@ -244,7 +262,7 @@ fn measure_the_fat_slip_against_yamada2024() {
             .collect();
         handles.into_iter().map(|h| h.join().unwrap()).collect()
     });
-    println!("T-F7, two fat layers (ST4's design) across the superficial share's judged bracket (R48a):");
+    println!("T-F7, two fat layers (ST4's design) across the superficial share's judged bracket (R48b):");
     let mut outside = Vec::new();
     for ((name, result), (_, _, _, asserted)) in results.iter().zip(&cases) {
         print_case(name, result);
