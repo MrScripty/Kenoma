@@ -1092,9 +1092,14 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // extensors that now straighten the elbow from `bernholt2020`'s origins
     // and the triceps's larger levers are antagonists the flexors pull
     // against, so the joint carries more at 60° and 25°.
-    for (bend, force) in [(110.0, 168.0), (60.0, 270.6), (25.0, 248.4)] {
+    // Re-pinned in elbow round E2 (2026-11-30; ECRB's line from the
+    // proximal point of its measured footprint; the model's own value):
+    // 168.0 N at 110° before (167.06 now; 270.62 and 248.47 N at 60° and
+    // 25°, and 151.9 to 292.7 N over the bends, within the pins below).
+    for (bend, force) in [(110.0, 167.1), (60.0, 270.6), (25.0, 248.4)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
+        println!("holding at {bend}°: {held:.2} N (quoted {force})");
         assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
         // As the chapter prints it, to the newton.
         assert_eq!(

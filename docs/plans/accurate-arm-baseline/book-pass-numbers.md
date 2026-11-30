@@ -3301,7 +3301,7 @@ Applied in this round, each number with the test that pins or prints it:
 - **`solving/line-and-tissue.md`**: lines 7.3 N·m at 110° (11.3 %), 2.6 N·m at 20°; step 3 now says the lab ranks the lines by moment (`arm_catchup.rs::beside_the_bodies_reproduces_the_worked_example`).
 - **`joints/passive-elbow.md`**: rest 51.4° (−2.16 SD); ECRB's relaxed pull +0.004 N·m at 50–60°, the muscles' zero 53.5 → 53.8° (`real_elbow_round19`, printed; `tools/research/e2/out_relaxed_e2.txt`).
 - **`arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`**: the count (1,549 / 46 / 141 after merging GPU1; 42 against measurement), Holzbaur wrist extension 0.454 passing a model-own window, the Gray check passing on ECU and ED, the rest 51.4°, wrist across studies −1.77 SD, Lieber printed; R50a's corrections of the Lieber and Gray readings; held-wrist grip 30 % at 45° (31 % before E2; the chapter's 13 % was stale).
-- **`joints/real-elbow.md`**: text unchanged; the largest of the thirteen is now ECRB's 1.83 mm (`joints.rs::flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives`).
+- **`joints/real-elbow.md`**: the curl table 0.019°, 10.848 / 10.904 J, 881 / 1,959 steps; overlap 25.9 %; 168 N holding (`real_elbow.rs::the_real_elbow_curls_…`); the lab's held forces 167 / 271 / 248 N and 152–293 N (`joints.rs::the_real_elbow_agrees_…`); J21's map section keeps its 26.2 % with a note. The largest of the thirteen lever comparisons is now ECRB's 1.83 mm (`joints.rs::flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives`).
 
 **Still to do (book pass):**
 - `joints/passive-elbow.md`'s table column "Own-mesh stage 4b": the moments beyond straight were not re-read on E2's model (their test passes).
