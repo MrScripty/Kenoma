@@ -553,6 +553,21 @@ All listed, not sent.
 | Kacena-Merrell 2026, Dragisic 2025, Otoshi 2014, Cohen 2008, Cage 1995, Keener 2010 (`kacena-merrell2026`, `dragisic2025`, `otoshi2014`, `cohen2008`, `cage1995`, `keener2010`): full texts | | ECRL, ECU and anconeus origin sizes; each flexor's origin height and width; the brachialis footprint's distance from the coronoid tip; the triceps tendon's from the olecranon tip | R44a 2.2, 2.3, 2.8, 2.9 | library |
 | New measurement (own data): the distal biceps, triceps and the common extensor and flexor origins segmented on MULTIS in vitro 3 T MRI (`multis-simtk`, 9 donors, sex known) | | Per-donor, sexed footprints on the same bones the mean is built from | R44a 4 | a proposed lane |
 
+### 1.R45a From R45a (the finger flexors' operating lengths and wrist levers; the grip with the wrist flexed, `r45a-finger-flexor-lengths.md`)
+
+All listed, not sent.
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| New measurement: FDS, FDP and FPL sarcomere lengths in vivo against wrist and finger angles, women and men (intraoperative laser diffraction during FDS or FDP procedures, or microendoscopy) | | The finger flexors' measured operating range. None exists in any posture; the model's anchor rests on one ultrasound study of FDS in 11 men, and FDP and FPL take it by judgement | R45a 1.1, 5 | researchers |
+| Hauraix H, Goislard de Monsabert B, Vigouroux L et al. (2018) (`hauraix2018`): per-participant data | [10.1249/MSS.0000000000001690](https://doi.org/10.1249/MSS.0000000000001690) | Each man's FDS optimum, resting belly length and tendon stretch; the FDS levers of their hand model; the forearm rotation. Sets the anchor's spread (now ±0.055 l) | R45a 1.2 | authors |
+| Lieber RL et al. (1992) (`lieber1992`): per-muscle sarcomere lengths at fixation | [10.1016/0363-5023(92)90444-t](https://doi.org/10.1016/0363-5023(92)90444-t) | FDS, FDP and FPL sarcomere lengths with the elbow at 90°, the wrist neutral, the forearm supinated and the fingers free: a cadaver anchor in a stated posture | R45a 1.3 | authors or library |
+| Armstrong TJ, Chaffin DB (1978) (`armstrong1978`), full text | [10.1016/0021-9290(78)90004-0](https://doi.org/10.1016/0021-9290(78)90004-0) | Finger-flexor wrist levers by tendon and wrist side, the specimens' sex, whether the retinaculum was intact; the model's levers are 66 % (FDS) and 52 % (FDP) of `rolecki1978`'s | R45a 2 | library |
+| Di Domizio J, Mogk JPM, Keir PJ (2008) (`didomizio2008`): Fig. 1's values with SDs; Mogk JPM, Keir PJ (2003) (`mogk2003`): Fig. 4's values and the attained flexion angles | [10.1123/jab.24.3.298](https://doi.org/10.1123/jab.24.3.298) | A braced-and-free grip pair at 30° of flexion with the sexes balanced (5 F, 5 M), and the FDS EMG at maximal grip in flexion; the angle the held-wrist test should use | R45a 3, 4 | authors |
+| Caumes M et al. (2019) (`caumes2019`); Goislard de Monsabert B et al. (2023) (`goislard2023forcelength`): model inputs | | The FDS lengths and wrist levers their hand model used in each posture, behind their conclusion that FDS stays near its optimum | R45a 3 | authors |
+| Wehbé MA, Hunter JM (1985) (`wehbe1985`), full text | [10.1016/s0363-5023(85)80085-x](https://doi.org/10.1016/s0363-5023(85)80085-x) | The wrist range behind the in-vivo excursions (FDS +25, FDP +18, FPL +8 mm with wrist motion): an in-vivo wrist lever | R45a 2 | library |
+| New measurement or a found study: finger joint angles on a Jamar or MIE dynamometer bar at a 4.8–5 cm span, by sex | | The finger posture of the grip targets themselves (the model uses `shimawaki2019`'s cylinders) | R45a 4 | researchers |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
