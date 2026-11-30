@@ -184,67 +184,83 @@ fn shares() -> Vec<f64> {
 #[ignore = "a measurement: several minutes per share, more with its brackets (soft-tissue round ST4)"]
 fn measure_the_fat_slip_against_yamada2024() {
     let st1 = InterfaceLaw::Sliding(Tangential::loose_tissue());
-    println!("T-F7, two fat layers (ST4's design) across the superficial share's judged bracket (R48a):");
-    let mut outside = Vec::new();
-    for share in shares() {
-        let design = Layers {
-            superficial: Some(share),
-            membranous: st1,
-            fat_on_muscle: InterfaceLaw::Bonded,
-        };
-        let result = fractions(&spec(design, 15e-3, ARM_FAT_SHEAR_MODULUS), 10e-3, 7.5e-3);
-        print_case(&format!("share {share:.2}"), &result);
-        match result {
-            Ok((f, _, _)) => {
-                if !(0.8..=1.1).contains(&f[0]) {
-                    outside.push(format!("share {share}: the vein's top {:.3} (0.8–1.1)", f[0]));
-                }
-                if !(0.1..=0.3).contains(&f[2]) {
-                    outside.push(format!("share {share}: at 4.5 mm {:.3} (0.1–0.3)", f[2]));
-                }
-            }
-            Err(e) => outside.push(format!("share {share}: no balance ({e})")),
-        }
-    }
+    let design = |share: f64| Layers {
+        superficial: Some(share),
+        membranous: st1,
+        fat_on_muscle: InterfaceLaw::Bonded,
+    };
+    // The cases, each on its own thread: the shares, then (`ST4_BRACKETS`)
+    // the brackets at the derived share.
+    let mut cases: Vec<(String, Layers, f64, bool)> = shares()
+        .into_iter()
+        .map(|share| (format!("share {share:.2}"), design(share), 15e-3, true))
+        .collect();
     if std::env::var("ST4_BRACKETS").is_ok() {
-        let design = Layers {
-            superficial: Some(SUPERFICIAL_SHARE),
-            membranous: st1,
-            fat_on_muscle: InterfaceLaw::Bonded,
-        };
-        for (name, layers, half) in [
+        let base = design(SUPERFICIAL_SHARE);
+        cases.extend([
             (
-                "one layer sliding on the fascia by S T1 (ST3)",
+                "one layer sliding on the fascia by S T1 (ST3)".to_string(),
                 Layers {
                     superficial: None,
                     membranous: st1,
                     fat_on_muscle: st1,
                 },
                 15e-3,
+                false,
             ),
             (
-                "two layers (0.13), the deep fat also sliding on the fascia by S T1",
+                "two layers (0.13), the deep fat also sliding on the fascia by S T1".to_string(),
                 Layers {
                     fat_on_muscle: st1,
-                    ..design
+                    ..base
                 },
                 15e-3,
+                false,
             ),
             (
-                "two layers (0.13), the membranous layer free",
+                "two layers (0.13), the membranous layer free".to_string(),
                 Layers {
                     membranous: InterfaceLaw::Sliding(Tangential::Free),
-                    ..design
+                    ..base
                 },
                 15e-3,
+                false,
             ),
-            ("two layers (0.13), sheet 20 mm", design, 10e-3),
-            ("two layers (0.13), sheet 50 mm", design, 25e-3),
-        ] {
-            print_case(
-                name,
-                &fractions(&spec(layers, half, ARM_FAT_SHEAR_MODULUS), 10e-3, 7.5e-3),
-            );
+            ("two layers (0.13), sheet 20 mm".to_string(), base, 10e-3, false),
+            ("two layers (0.13), sheet 50 mm".to_string(), base, 25e-3, false),
+        ]);
+    }
+    let results: Vec<_> = std::thread::scope(|scope| {
+        let handles: Vec<_> = cases
+            .iter()
+            .map(|(name, layers, half, _)| {
+                scope.spawn(move || {
+                    (
+                        name.clone(),
+                        fractions(&spec(*layers, *half, ARM_FAT_SHEAR_MODULUS), 10e-3, 7.5e-3),
+                    )
+                })
+            })
+            .collect();
+        handles.into_iter().map(|h| h.join().unwrap()).collect()
+    });
+    println!("T-F7, two fat layers (ST4's design) across the superficial share's judged bracket (R48a):");
+    let mut outside = Vec::new();
+    for ((name, result), (_, _, _, asserted)) in results.iter().zip(&cases) {
+        print_case(name, result);
+        if !asserted {
+            continue;
+        }
+        match result {
+            Ok((f, _, _)) => {
+                if !(0.8..=1.1).contains(&f[0]) {
+                    outside.push(format!("{name}: the vein's top {:.3} (0.8–1.1)", f[0]));
+                }
+                if !(0.1..=0.3).contains(&f[2]) {
+                    outside.push(format!("{name}: at 4.5 mm {:.3} (0.1–0.3)", f[2]));
+                }
+            }
+            Err(e) => outside.push(format!("{name}: no balance ({e})")),
         }
     }
     assert!(

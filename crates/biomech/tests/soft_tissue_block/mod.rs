@@ -193,6 +193,11 @@ pub struct Block {
     pub faces: usize,
     /// The direct solver's analysis, kept from one balance to the next.
     pub factorisation: Factorisation,
+    /// The interfaces' pairings the kept analysis was made with: a pairing
+    /// changed by a renewal or by a restore changes the stiffness's
+    /// pattern, which the direct solver's reuse test does not always see
+    /// (its block counts can stay the same), so the analysis is redone.
+    pub analysed_with: Option<Vec<SharedInterface>>,
     /// Newton iterations and balances so far (the solver's cost by counts).
     pub iterations: usize,
     pub balances: usize,
@@ -540,6 +545,7 @@ impl Block {
             per_face,
             faces,
             factorisation: Factorisation::default(),
+            analysed_with: None,
             iterations: 0,
             balances: 0,
         })
@@ -619,6 +625,10 @@ impl Block {
             .unwrap_or(2_usize)
             .max(1);
         for round in 0..solves {
+            if self.analysed_with.as_ref() != Some(&self.interfaces) {
+                self.factorisation = Factorisation::default();
+                self.analysed_with = Some(self.interfaces.clone());
+            }
             let report = {
                 let terms = Terms::of(&self.muscle, &self.fat, self.skin.as_ref());
                 let system = assemble(&solid, &terms, &self.interfaces);
