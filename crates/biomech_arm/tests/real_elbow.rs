@@ -937,7 +937,13 @@ fn flexion_moment_arms_match_the_hinged_arm() -> TestResult {
         // Joint round 15 (the ulna shortened and its head seated, the hand
         // re-seated): brachialis and the long and medial heads of triceps at
         // 20° now agree to 2 mm.
+        // Own-mesh stage 4b (a comparison of the model with itself,
+        // re-pinned in quotes lane Q2, 2026-11-30): pronator teres arises at
+        // `frangiamore2018`'s centre on the medial epicondyle, with the
+        // other flexors from there, and so joins them at 120°: 2.12 mm
+        // smaller on the real elbow.
         [
+            "pronator_teres",
             "flexor_carpi_radialis",
             "flexor_carpi_ulnaris",
             "palmaris_longus",
@@ -1415,41 +1421,53 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // heat 0.005 J, 10.189 J, 16.2 mJ in the cartilage; before it 10.901 J,
     // 895 and 2191 steps, 22.7 %, 406 (383, 36) N, 20.7 times, 0.004 J,
     // 10.191 J and 15.8 mJ.
+    // Own-mesh stage 4b (the measured elbow attachments: the forearm
+    // extensors' origins on `bernholt2020`'s footprints, pronator teres's at
+    // `frangiamore2018`'s centre, triceps long and lateral 19.9 mm from the
+    // olecranon's tip, the biceps 34 mm below the radial head; the model's
+    // own values, re-pinned in quotes lane Q2, 2026-11-30): 0.023° and
+    // 0.020°, 10.856 and 10.913 J, 884 and 2007 steps, 1.14 mm, 2.4°,
+    // overlap 26.2 %, peak 434 N (ulna 411, radius 41 N) at 37°, 22.1 times,
+    // 10.202 J, 2.2 and 18.1 mJ; before it 0.022° and 0.019°, 10.835 and
+    // 10.899 J, 896 and 2202 steps, 1.13 mm, 2.3°, 24.1 %, 412 (389, 38) N,
+    // 21.0 times, 10.189 J, 2.1 and 16.2 mJ. The extensors that now extend
+    // the elbow at 90° and the triceps's larger lever are antagonists the
+    // flexors pull against, so the joint carries more at the peak.
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
-            0.022,
+            0.023,
         ),
         (
             "real elbow: largest departure from the wanted bend, °",
-            0.019,
+            0.020,
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        ("hinged arm: fibre work, J", 10.835),
-        ("real elbow: fibre work, J", 10.899),
-        ("hinged arm: time steps", 896.0),
+        ("hinged arm: fibre work, J", 10.856),
+        ("real elbow: fibre work, J", 10.913),
+        ("hinged arm: time steps", 884.0),
         // Hand H2j: 2,215 until the grasp's knuckle pulleys' turn windows
         // were centred on the tendons' own end points; every other number
         // here is unchanged to its quoted digits, so the 15 fewer adaptive
         // steps are rounding in the wrap's turn (re-pinned).
-        ("real elbow: time steps", 2202.0),
-        ("largest slide, mm", 1.13),
-        ("largest tip or twist, °", 2.3),
-        ("deepest overlap, % of the cartilage", 24.1),
-        ("peak joint force, N", 412.0),
+        ("real elbow: time steps", 2007.0),
+        ("largest slide, mm", 1.14),
+        ("largest tip or twist, °", 2.4),
+        ("deepest overlap, % of the cartilage", 26.2),
+        ("peak joint force, N", 434.0),
         ("bend at the peak, °", 37.0),
-        ("ulna on humerus at the peak, N", 389.0),
-        ("radius on humerus at the peak, N", 38.0),
+        ("ulna on humerus at the peak, N", 411.0),
+        ("radius on humerus at the peak, N", 41.0),
         ("joint force holding at the end, N", 169.0),
-        ("peak over the weight", 21.0),
+        ("peak over the weight", 22.1),
         ("holding over the weight", 8.6),
         ("damping loss, J", 0.705),
         ("heat in ligaments and cartilage, J", 0.005),
-        ("left over, J", 10.189),
-        ("energy gained, J", 10.189),
-        ("stored in the ligaments, mJ", 2.1),
-        ("stored in the cartilage, mJ", 16.2),
+        ("left over, J", 10.202),
+        ("energy gained, J", 10.202),
+        ("stored in the ligaments, mJ", 2.2),
+        ("stored in the cartilage, mJ", 18.1),
     ];
     let grasped = grasp.is_some();
     let quoted = quoted.map(|(what, found, said, decimals)| {
@@ -1485,7 +1503,11 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
             < 0.1
     );
     assert!((real.work - hinged.work).abs() < 0.02 * hinged.work);
-    // The joint stays together.
+    // The joint stays together. `DEEPEST` is the contact law's chosen limit
+    // of validity, not a regression pin, so it is not re-pinned: since
+    // own-mesh stage 4b the peak joint force rose from 412 to 434 N and the
+    // deepest overlap from 24.1 to 26.2 % of the cartilage, past it, and
+    // this assertion fails (quotes lane Q2, 2026-11-30).
     assert!(deepest < DEEPEST && slide < 2e-3 && turn < 8.0_f64.to_radians());
     // Energy: what the model gained is the work of its fibres less what
     // joint damping and the dashpots of ligaments and cartilage turned
