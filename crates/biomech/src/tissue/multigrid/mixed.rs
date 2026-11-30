@@ -66,6 +66,10 @@ pub enum MixedError {
     /// `augmentation` must be at least 0 and below 1.
     #[error("augmentation {0} is outside [0, 1)")]
     Augmentation(f64),
+    /// The split keeps one pressure per brick; a solid whose bricks share
+    /// volume laws ([`Solid::with_aggregates`]) is not supported.
+    #[error("the mixed split keeps one pressure per brick, but the solid's bricks share volume laws")]
+    Aggregated,
 }
 
 impl MixedSystem {
@@ -108,6 +112,9 @@ impl MixedSystem {
     ) -> Result<Self, MixedError> {
         if !(0.0..1.0).contains(&augmentation) {
             return Err(MixedError::Augmentation(augmentation));
+        }
+        if solid.has_aggregates() {
+            return Err(MixedError::Aggregated);
         }
         solid.check(x, x.len(), None)?;
         let mut displacement = solid.stiffness_pattern();

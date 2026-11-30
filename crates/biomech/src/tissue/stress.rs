@@ -127,6 +127,8 @@ pub enum StressError {
         cell: usize,
         count: usize,
     },
+    #[error("point {point}: its surface normal must be finite and not zero")]
+    InvalidNormal { point: usize },
 }
 
 /// The fibres' stress at one Gauss point.
@@ -166,7 +168,9 @@ pub struct ElementStress {
     /// Mean volume ratio `θ`.
     pub volume_ratio: f64,
     /// Pressure `p = −κ ln θ / θ`, one value per brick, in pascals
-    /// (positive in compression).
+    /// (positive in compression); for a brick that shares its aggregate's
+    /// volume law ([`Solid::with_aggregates`]), the aggregate's, from its
+    /// mean volume ratio.
     pub pressure: f64,
 }
 
@@ -365,7 +369,7 @@ pub fn sample(
             });
         }
     }
-    let mut elements = Vec::with_capacity(solid.elements().len());
+    let mut raw = Vec::with_capacity(solid.elements().len());
     for (index, element) in solid.elements().iter().enumerate() {
         let (brick, material) = solid.brick_and_material(index);
         let (gradients, weights) = brick.gauss_points();
@@ -432,19 +436,46 @@ pub fn sample(
             reference += weight;
             isochoric[g] = (cauchy, j, fibre);
         }
-        let theta = current / reference;
-        let derivative = material.bulk_modulus * theta.ln() / theta;
-        let points = isochoric.map(|(cauchy, volume_ratio, fibre)| PointStress {
-            cauchy: symmetric(&(cauchy + Matrix3::identity() * derivative)),
-            volume_ratio,
-            fibre,
-        });
-        elements.push(ElementStress {
-            points,
-            volume_ratio: theta,
-            pressure: -derivative,
-        });
+        raw.push((
+            isochoric,
+            current / reference,
+            reference,
+            material.bulk_modulus,
+        ));
     }
+    // A brick that shares its aggregate's volume law carries the
+    // aggregate's pressure ([`Solid::with_aggregates`]): `U'(θ_A)` with
+    // `θ_A` its bricks' tissue-weighted mean volume ratio.
+    let derivative = |index: usize| -> f64 {
+        let (_, theta, _, bulk) = raw[index];
+        let Some(group) = solid.volume_group_of(index) else {
+            return bulk * theta.ln() / theta;
+        };
+        let (mut current, mut reference) = (0.0, 0.0);
+        for &member in group {
+            let volume = solid.weight(member) * raw[member].2;
+            reference += volume;
+            current += volume * raw[member].1;
+        }
+        let theta = current / reference;
+        bulk * theta.ln() / theta
+    };
+    let elements = (0..raw.len())
+        .map(|index| {
+            let derivative = derivative(index);
+            let (isochoric, theta, _, _) = raw[index];
+            let points = isochoric.map(|(cauchy, volume_ratio, fibre)| PointStress {
+                cauchy: symmetric(&(cauchy + Matrix3::identity() * derivative)),
+                volume_ratio,
+                fibre,
+            });
+            ElementStress {
+                points,
+                volume_ratio: theta,
+                pressure: -derivative,
+            }
+        })
+        .collect();
     Ok(SampledStress { elements })
 }
 
@@ -978,6 +1009,106 @@ pub fn at_points(
                 .zip(point.weights())
                 .map(|(&node, w)| nodal[node] * w)
                 .sum())
+        })
+        .collect()
+}
+
+/// The stress at a point of a body's surface whose normal traction is
+/// known, read with that traction imposed ([`with_known_normal_traction`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SurfaceStress {
+    /// Cauchy stress with its pressure set so that the traction normal to
+    /// the surface is the known one, in pascals. Its normal traction is an
+    /// input, not a result; its components in the surface (the stress along
+    /// a wall, the fibres' stress in a surface layer) are read.
+    pub cauchy: Matrix3<f64>,
+    /// The pressure that gives the known normal traction, in pascals
+    /// (positive in compression).
+    pub pressure: f64,
+    /// The pressure as recovered, for comparison, in pascals.
+    pub recovered_pressure: f64,
+}
+
+/// The recovered stress `recovered` at a surface point of unit outward
+/// normal `normal` (any length; it is normalised), with its pressure
+/// replaced so that the surface's normal traction is the known one: a
+/// pressure `pressing` pushing on the surface (pascals, positive pushing
+/// in; zero on a free surface, the vein's pressure on its channel's wall,
+/// a contact's pressure where it is in contact).
+///
+/// With `s` the recovered stress's deviator, `σ = s − p I` and
+/// `n·σn = −pressing` give `p = s_nn + pressing`. This is the boundary part
+/// of the constrained patch recoveries (`wiberg1994-spre`,
+/// `rodenas2007-sprc`, `nadal2013-cgfem`) in its simplest form, after
+/// R34a (`reports/r34a-traction-recovery.md`, section 4 rank 2 and section
+/// 6 step 4): at a cut surface the recovered pressure is spoiled by the
+/// ties and the cube-wise volume law while the deviator is not, so the
+/// stress in the surface converges this way where the recovered stress does
+/// not. It is right only where the normal traction is known (not under
+/// friction or an unresolved contact).
+pub fn with_known_normal_traction(
+    recovered: &Matrix3<f64>,
+    normal: &Vector3<f64>,
+    pressing: f64,
+) -> Option<SurfaceStress> {
+    let n = normal
+        .try_normalize(0.0)
+        .filter(|n| n.iter().all(|v| v.is_finite()))?;
+    let recovered_pressure = -recovered.trace() / 3.0;
+    let deviator = recovered + Matrix3::identity() * recovered_pressure;
+    let pressure = n.dot(&(deviator * n)) + pressing;
+    Some(SurfaceStress {
+        cauchy: deviator - Matrix3::identity() * pressure,
+        pressure,
+        recovered_pressure,
+    })
+}
+
+/// [`with_known_normal_traction`] at points embedded in the bricks of
+/// `solid` (a body's surface, [`super::lattice::EmbeddedSurface::points`]):
+/// the recovered stress `nodal` interpolated trilinearly over the brick
+/// holding each point, with the deformed outward normal `normals[i]` and
+/// the known pressure `pressing[i]` of each. The bricks must be the
+/// lattice's cells, in its order, as for [`at_points`].
+pub fn on_surface(
+    solid: &Solid,
+    nodal: &NodalStress,
+    points: &[EmbeddedPoint],
+    normals: &[Vector3<f64>],
+    pressing: &[f64],
+) -> Result<Vec<SurfaceStress>, StressError> {
+    if nodal.cauchy.len() != solid.node_count() {
+        return Err(StressError::WrongLength {
+            expected: solid.node_count(),
+            found: nodal.cauchy.len(),
+        });
+    }
+    for length in [normals.len(), pressing.len()] {
+        if length != points.len() {
+            return Err(StressError::WrongLength {
+                expected: points.len(),
+                found: length,
+            });
+        }
+    }
+    let elements = solid.elements();
+    points
+        .iter()
+        .enumerate()
+        .map(|(index, point)| {
+            let element = elements.get(point.cell).ok_or(StressError::UnknownBrick {
+                point: index,
+                cell: point.cell,
+                count: elements.len(),
+            })?;
+            let recovered: Matrix3<f64> = element
+                .nodes
+                .iter()
+                .zip(point.weights())
+                .map(|(&node, w)| nodal.cauchy[node] * w)
+                .sum();
+            with_known_normal_traction(&recovered, &normals[index], pressing[index])
+                .ok_or(StressError::InvalidNormal { point: index })
         })
         .collect()
 }
