@@ -4098,6 +4098,50 @@ Branch `worktree-agent-a89f743c5c3fc7a8d` from `main`, fast-forwarded to `featur
 - **Checks:** workspace (measure profile, after merging the base at `2bb72fa9`): 1,520 passed, **66 failed**, 141 ignored. This round's: `soft_tissue_probe` `the_probe_section_matches_each_sites_measured_compliance` (T-F3, honest) and `tissue_fat_pads::tests::the_built_pads_hold_the_nine_donors_volume_in_m3s_levels` (T-F6, honest); the other 64 are in code the staged soft tissue does not reach. Clippy (biomech, biomech_arm, all targets) clean; `arm_builder --check` passes; `--volume --check` fails (`tissue-volume.json` differs from a fresh build; not touched here, the base's arm changes are not rebuilt into it); `sources.py check` 2,586 ok; `./book/build.sh` built; labcheck 113, 0 failed.
 - **Records:** chapter `arm/skin-and-fat.md` (sections 4, 6, 8–10, summary), `arm/limits.md` (Fat, Skin), roadmap step 4, book-pass items. No new sources; no new data requests.
 
+## 2026-11-30 — Research lane R49a: the relaxed muscle across its fibres; the MULTIS probe like for like
+
+- **Report:** `reports/r49a-relaxed-muscle-transverse.md`. Low-resource lane: no cargo, build or tissue run; nothing in the model, tests or book changed. Arithmetic in `tools/research/r49a/r49a_mapping.py` (`out_r49a_mapping.txt`).
+- **Mapping:** in the solver's transversely isotropic matrix (`prony.rs`), plane-strain compression across the fibres (the probe) engages μ_T = r μ_L exactly, at small and finite strain; SWE across the fibres measures the same modulus (`ngo2022`). ST4's probe muscle (`FITTED_MUSCLE_SHEAR`, 2.9–5.5 kPa) is R25b's isotropic 1 s linear fit, not the solver's muscle.
+- **Rate:** R14c's Prony series gives 0.245–0.250 of μ(300 Hz) at the end of the trials' 1.0–1.1 s ramps (bracket 0.135–0.44).
+- **Result (derived, not fitted):** the model's constants give 0.35–0.90 kPa at UA_A (biceps 3.62 → 0.90, brachialis 1.41 → 0.35) against ST4's need of 0.77; measured transverse SWE in the MULTIS posture, biceps 2.2–6.2 kPa (`vuorenmaa2022` 18 F / 6 M pooled, two scanners differing ×2.3; `gennisson2010`, n = 1), agrees. UA_P, LA_A and LA_P would come out too compliant (0.35 against 1.39–2.52): their μ_T is unmeasured, and the forearm's need exceeds any transverse measurement (geometry and fascia judged).
+- **MULTIS state:** the in vivo specification (`multis-wiki-invivo`): supine (anterior) or prone (posterior), anatomical position, palms up, arm abducted 45°; no relaxation instruction and no EMG; no posture field in the XMLs.
+- **Correction:** `gennisson2010` Table 1 (1.58 / 5.86 kPa) is one volunteer, not n = 5 (registry, `tissue-spec.toml`, register, `tissue_viscoelastic.rs`).
+- **T-F7:** no off-vein skin-driven slip measurement on a limb exists (`engell2016`, back, lead only).
+- **Proposed:** T-F3 target unchanged; the probe block's muscle becomes the solver's (TI matrix, fibres along the limb, passive fibre law, bulk 1e8 Pa) at the trial's rate (`matrix=prony`, or the stand-in r μ_L × 0.249); a new transverse-SWE check of the model's μ_T (biceps, brachialis); no default change.
+- **Checks:** `sources.py check` passes (2,602 ok). No cargo, book build or labcheck (nothing they read changed).
+- **Records:** `reference/sources/r49a.toml` (16 new sources); `data-requests.md` 1.R49a (listed, not sent); roadmap step 4 bullet; `book-pass-numbers.md` R49a (the n = 1 correction in `tissue/fibres.md`'s neighbourhood).
+
+## 2026-11-30 — Quotes lane Q2: stage 4b's and E1's quotes and windows re-pinned; the chapters brought to the model
+
+Branch `worktree-agent-aa43f5d4921cc9f6c` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `2bb72fa9` (stage 4b and E1), merged with ST4 (`8f95cee2`) and R49a (`a69802f5`). Report: `reports/quotes-q2.md`. No helper; shared `target/`, release profile, 45 W, other lanes running.
+
+- **Classified every failing quote and window test by basis** (report section 1):
+  - re-pinned, model-own, each with a comment naming stage 4b or E1: 18 of stage 4b's 24 (`arm.rs` ×4, `arm_catchup` beside-the-bodies, `arm_part` ×7, `atlas_arm` Holzbaur extension window, `atlas_shoulder` ×3, `joints` real-elbow moment arms, `real_elbow` hinge list), and the base's real-elbow holding forces in `joints.rs`;
+  - split: `three_forearm_extensors_bend_the_elbow_at_a_right_angle` → `…_elbow_levers_are_the_models_own` (passes) and `…_assist_elbow_extension_as_gray_says` (Gray at 0° and 90°; fails on ECRB straight, +4.86 mm);
+  - left failing against measurement: Murray (biceps 105°, ECRL 25.6 mm), the joint-levers lab's Murray count (8 of 9; now checked after its model-own label), Holzbaur wrist extension 0.43, the relaxed rest 51.2°;
+  - left failing on a chosen limit: the real elbow's curl, cartilage overlap 26.2 % against `DEEPEST` 25 % (peak joint force 412 → 434 N);
+  - H2s/H2t: no model-own leftovers.
+- **E1's claim verified:** Holzbaur's elbow-extension window 0.6–0.8 is centred on the model's value (its own comment); re-pinned 0.7–0.9 about 0.81 with E1's trace.
+- **Weight curl:** the example still starts (2 kg, 20° → 110°; 8.5 kg in 1 s). The "7.8 N·m short at 0.02 s" is step 7's deliberately too-fast 0.5 s move (6.1 N·m before); re-pinned and explained. No new posture or weight needed.
+- **Chapters:** `muscle/whole-arm-1d.md`, `arm/anatomy.md`, `arm/scaling.md`, `arm/carpus.md`, `solving/line-and-tissue.md`, `joints/real-elbow.md`, `joints/passive-elbow.md`, `joints/fitting-to-ct.md`, `muscle/moment-arms.md`, `arm/limits.md` (new item 9), `accuracy/disagreements.md` (elbow section, count), `accuracy/evidence.md`.
+- **Finding:** ECRB's line from its measured origin now straightens the elbow at 60–110° (−1.2 to −6.2 mm), against all three `ettema1998` arms; `gray1918` and `lieber1997acta` point the other way. No test; owner's question (book-pass Q2).
+- **Checks:**
+  - workspace (release, after merging ST4): 1,515 / 65 / 139 → **1,537 passed, 48 failed, 141 ignored**: 44 against measurement or a source, tissue_belly ×2, the real elbow's curl (chosen limit), the desktop window check;
+  - `biomech_labs`: 4 failures, all against measurement;
+  - clippy (`biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; `arm_builder --check` passes;
+  - `sources.py check` 2,602 ok; `./book/build.sh` built; labcheck 113, 0 failed. Proofs not touched; the long tissue curl not run.
+- **Records:** `book-pass-numbers.md` "Q2"; roadmap (Q2 line); no new sources or data requests.
+
+## 2026-11-30 — Research lane R50a: ECRB's elbow lever, settled like for like
+
+- **Report:** `reports/r50a-ecrb-elbow-lever.md`. Low-resource lane: no cargo, build, test or tissue run; no model file, test or chapter changed. Arithmetic in `tools/research/r50a/levers.py`. One helper (secondary sources).
+- **Evidence:** every direct excursion measurement flexes ECRB in mid-range (`ettema1998` 3/3 arms; `an1981`, `amis1979` "small flexor", second-hand); `seo2018` (20 M, SWE) has ECRB longer straight than at 90° in all four postures; `lieber1997acta`'s two groups change −0.17 / +0.21 µm from 0 to 95° (Fig. 2, derived), net ≈ 0, and its 30° swings are scatter. No source shows ECRB extending the elbow.
+- **Corrections:** `gray1918` p. 456 gives ECRB no elbow action (ECU and ED extend; ECRL may flex); p. 323 groups "the Extensors of the wrist". Stage 4b's and Q2's "Lieber: 3.34 → 3.81 µm through 90°" is one pooled 30° step; the pooled curve ends at 3.45 against 3.49.
+- **Cause of line vs body:** the origin point only (derived): `h sin θ + a cos θ` with the model's axis 5.0 mm distal, 5.7 anterior of EL reproduces the line from Bernholt's midpoint (within 1.3 mm) and the body from the proximal end (within 0.2 mm).
+- **Recommended:** the line's origin at `bernholt2020`'s proximal footprint point (measured point; judged as the effective origin), expected −0.2 / +4.3 / +5.1 / +4.9 mm at 0 / 60 / 85 / 110° (derived; confirm by a run); new test `the_ecrb_line_turns_the_elbow_as_ettemas_three_arms_do`; ECRB out of the Gray test (ECU, ED kept); a printed Lieber comparison; Holzbaur wrist extension, elbow extension and the relaxed rest re-judged after the run. No owner question on sign.
+- **Checks:** `sources.py check` 2,606 ok. No cargo, book build or labcheck (nothing they read changed).
+- **Records:** `reference/sources/r50a.toml` (4 new); `data-requests.md` 1.R50a (listed, not sent); `book-pass-numbers.md` "R50a"; roadmap stage 4b next-steps line.
+
 ## 2026-11-30 — Lane GPU1: a CUDA back end for the tissue solver
 
 Report: `reports/gpu1-cuda-solver.md`. Branch from `feature/accurate-arm-baseline` at `8260f8f1`, merged at `7b39dec5` and `1bc71721`. 45 W throughout; machine shared (load 6–36); one long run at a time; costs by counts and phase times.

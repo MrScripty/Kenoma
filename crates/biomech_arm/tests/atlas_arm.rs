@@ -747,8 +747,21 @@ fn elbow_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
     // round's specific tension (58.7 N/cm², ×1.155) and the Elbow
     // protocol's co-contraction moved the mean ratio from about 0.6 to
     // 0.71, so the window 0.45–0.7 becomes 0.6–0.8 about it.
+    // Re-pinned in quotes lane Q2 (2026-11-30; still a regression window on
+    // the model's value, centred on the model and not on the men's 1.0):
+    // own-mesh stage 4b inserted triceps long and lateral 19.9 mm from the
+    // olecranon's tip (`hilgersom2021` and R44a), so the insertions no
+    // longer cap their elbow cylinders, which take the atlas layer's 24.5
+    // and 22.8 mm (21.8 and 21.3 before); ECRB, ECU and ED now extend at
+    // 90° from `bernholt2020`'s origins. The mean went 0.74 → 0.81 (men
+    // 0.67, 0.85, 1.04, 0.62, 0.88), traced muscle by muscle in elbow round
+    // E1 (reports/elbow-e1.md, section 2). E1 judged the long head's 25.0 mm
+    // at 90° likely too large against `sugisaki2010`'s falling lever, so
+    // this window should give way to a like-for-like test once the
+    // triceps's lever against angle is measured. The window 0.6–0.8
+    // becomes 0.7–0.9 about 0.81.
     assert!(
-        (0.6..=0.8).contains(&extension),
+        (0.7..=0.9).contains(&extension),
         "extension: model over measured {extension:.2}"
     );
     Ok(())

@@ -3121,6 +3121,33 @@ No model number changed, so no chapter quote moves. **For the book lane (when `a
 **Not yet updated (for the book lane):** the glossary could add **membranous layer** (the superficial fascia between
 the two fat layers) and **superficial share**; `interfaces/interface-laws.md` could name the membranous layer as a
 second home of S T1.
+
+## From R49a (the relaxed muscle across its fibres; `reports/r49a-relaxed-muscle-transverse.md`)
+
+No quote changed. For the book lane:
+- `tissue/fibres.md` (the "Separate resistance to shear" item): `gennisson2010` Table 1's 1.58 / 5.86 kPa is one
+  volunteer (no. 1), and the biceps's 0.69 comes from the same volunteer's Table 2; say so. The same correction is due
+  in the register (`models/arm/register/tissue.toml`, "n = 5"), `tissue-spec.toml` and `tissue_viscoelastic.rs`.
+- `arm/skin-and-fat.md` (the probe section): the muscle in the probe block is R25b's isotropic 1 s fit, not the
+  solver's anisotropic, rate-dependent muscle; R49a's like-for-like reading (0.35–0.90 kPa against 0.77 needed at the
+  front of the upper arm; the triceps and forearm unmeasured across the fibres) when the next probe round reports.
+
+## From R50a (ECRB's elbow lever; `reports/r50a-ecrb-elbow-lever.md`)
+
+No quote changed. For the book lane (after the lead decides on R50a's recommendation and its confirming run):
+- `muscle/moment-arms.md` (the ECRB section):
+  - Gray does not say ECRB extends the elbow. Its Actions (p. 456) give ECRB no elbow action, and its p. 323 sentence
+    groups "the Extensors of the wrist", which include ECRL.
+  - Lieber's 3.34 and 3.81 µm are pooled relative positions C and D, one 30° step apart, not the ends of 90°. The two
+    groups' net changes from 0 to 95° are −0.17 and +0.21 µm (derived from Fig. 2), and the authors cite Amis and An
+    for "a small flexor moment arm".
+  - The line and the body differ by the origin point only (Bernholt's midpoint against its proximal end).
+- `accuracy/disagreements.md` (the extensors' item) and `accuracy/evidence.md` (the fault pass on the wrist-extension
+  check): the same two readings. The Holzbaur wrist-extension judgement should not rest on "Lieber measured
+  lengthening".
+- The test `three_forearm_extensors_assist_elbow_extension_as_gray_says` cites p. 323; Gray's muscle-by-muscle
+  statements for ECU and ED are on p. 456.
+
 ## H2s — hand round H2s (one interossei lever for both hands; `reports/hand-h2s.md`)
 
 Applied in this round: `arm/grasp.md` (the lever, the worked example, the lab steps, the grip and bent-wrist numbers, the squeeze, the 30° gap, the summary; R46a's two suggestions), `arm/fingers.md` (T-G1's numbers, the phalanx loads, the ulnar block), `muscle/retinacula.md` (the restated window), `accuracy/disagreements.md` (the bent-wrist grip, the held tendons, the squeeze, the counts).
@@ -3207,6 +3234,36 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
   - `muscle/whole-arm-1d.md`, "Five more men": 0.93 and 0.74. The model now gives 0.93 and 0.81.
   - `muscle/whole-arm-1d.md`, "Turning the forearm": the biceps's largest supination lever at elbow 85° is quoted as 11.0 mm. The model now prints 9.4 mm at 40° of pronation; the Murray 1995 check still passes.
   - `arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`: with stage 4b's items, add brachialis's late peak (109°, the same cause judged as the biceps's), the triceps's constant lever against `sugisaki2010`'s fall, and the variant's supination levers (+2.8 SD).
+
+## Q2 — quotes lane Q2 (stage 4b's and E1's quotes and windows re-pinned; `reports/quotes-q2.md`)
+
+**Done in this lane** (the stage 4b and E1 lists above). Every number below is the model's own, read from a test's print or a laboratory's readout on the merged model (stage 4b, E1, H2s, H2t; release profile). The pinning test is named.
+
+- **`muscle/whole-arm-1d.md`**:
+  - worked example: path 320.23 mm, slack 207.74, fibre 112.49, 0.9697 of optimal, f_l 0.9900, f_p 0.00003 (derived from the curves), 355.14 N, 46.68 mm, 16.58 N·m (`arm.rs::whole_arm_worked_example_and_steps_read_as_the_chapter_says`);
+  - steps: 30° 1.281, 228.0 N, 17.82 mm, 4.063 N·m; palm up 311.3 mm and 48.51 mm; shoulder 60° 311.0 mm and 0.891; the pronation lever −8.736 mm (`arm_part.rs::joint_levers_steps_read_as_the_chapter_says`); triceps long −24.54 mm (`joint_levers_reproduces_the_worked_example`);
+  - strength steps: 69.60 N·m (+0.74 SD), 49.40 (−0.11), −0.04 relaxed, 54.36 and 0.781, 65.67 at 1.6 m, 15°: 24.26 (−2.38), 1.12, 4.71; shares 45 / 23 / 17 % and 42 / 29 / 11 % (`elbow_strength_steps_read_as_the_chapter_says`);
+  - Frey-Law tables, Pinter's two curves and the measured-angle mapping: the outputs of `atlas_arm`'s `elbow_strength_compared_with_frey_law_2012` and the two `pinter2010` tests (no chapter pin);
+  - Holzbaur 0.93 / 0.81 (`atlas_arm::elbow_strength_compared_with_each_man_of_holzbaur_2007`, window re-pinned 0.7–0.9);
+  - supination lever 9.4 mm at 40° (`atlas_forearm::forearm_rotation_moment_arms_compared_with_measurements`, printed);
+  - fibre travel: biceps short 50 %, triceps long 29 % (`atlas_arm::fibre_excursions_compared_with_murray_2000`, printed);
+  - weight curl: 10.90 J, −0.34, 10.19, 0.21 / 0.08 at 20°, 0.26 / 0.13 in the lift, 0.16 / 0.11 / 0.11 at 110°; no weight 3.33 J; fast 11.62, 1.43, 0.48°, 0.57; stretching 0.01°, 10.97, 10.26; 8.5 kg 35.49 J, ceilings 0.417 / 0.20 / 0.18 s, brachialis 0.51; too fast 7.8 N·m (`arm.rs::weight_curl_gives_the_numbers_its_chapter_quotes`);
+  - held kilogram: rigid 0.23°, 11.41 / 0.87 / 10.54 J, 0.49 / 0.46 / 0.38, ECRL 0.22 and ECRB 0.14; stretching 0.20°, 0.03°, 11.92 / 0.87 / 11.06 J, tendons 0.44; slack-length run 5.32° stray, wrist tilt ends 2.75° and wrist bending 0.96° (`atlas_shoulder`, three tests).
+- **`arm/anatomy.md`**: biceps long 46.68 mm, 355.1 N, 16.58 N·m; triceps long −24.54 mm, 570.3 N, −13.99 N·m; sides 79.87 / −41.84 N·m; ECRB/ECU/ED at 90° −5.334 / −4.699 / −0.972 mm and at 20° 2.757 / −4.373 / −2.868 mm; biceps palm −8.736 / −8.534 mm; eight of nine inside Murray, ECRL 25.57 mm (`arm_part.rs`, joint-levers tests; the count is `joint_levers_compares_elbow_peaks_with_murray_2002`, measured, failing).
+- **`arm/scaling.md`**: worked example 68.87 / 77.24 / 77.14 / 0.986 and 40.87 / 45.83 / 45.83 / 0.736; M4 78.62 and 1.019; F5 78.62 and 2.59; M2 1.318 and 1.081; means 1.119 and 0.991; both tables; band 1.57–1.91 m with biceps 48.3 / 48.6 mm (`arm_part.rs`, fit-to-person and scaling tests; the tables are read from the chapter).
+- **`joints/real-elbow.md`**: thirteen within 2.0 mm (largest 1.68), five far incl. pronator teres 17.9 / 15.8 mm at 120° and its origin 29.3 mm along the axis (`joints.rs::flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives`); curl 0.023° / 0.020°, 10.856 / 10.913 J, 884 / 2,007 steps, 1.14 mm, 2.4°, overlap 26.2 %, peak 434 N (411, 41) at 37°, 22.1 and 8.6 times (`real_elbow.rs`, the curl test, failing on the chosen 25 % overlap limit); holding 168 / 271 / 248 N, 153–292 N, seven to fifteen times, posterior bundle 9.07 % at 140° and 8.78 % at 139° (`joints.rs::the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured`, failing on the measured failure strain).
+- **`solving/line-and-tissue.md`**: 57.2 / 6.4 / 7.15 N·m at 110°, 10.1 %; 20°: 2.9 / 25.6; FCR 11.1, FCU 8.4, FDS 3.9 mm (`arm_catchup.rs::beside_the_bodies_reproduces_the_worked_example`).
+- **`arm/carpus.md`**: 19.66 N·m (+2.34), 23.11 at 10°, 6.77 at −30°, 18.37 at −40°; Table 1 4.27 / 10.51, 6.86 / 5.59, 8.41 / −2.42; greatest 8.41 (−0.49) and 10.51 (−0.24); the bending curve row (`arm.rs::wrist_strength_steps_read_as_the_chapter_says`; the curve from `atlas_forearm::wrist_flexion_moment_at_40_degrees_compared_with_the_ten_men_s_mean`, printed).
+- **`joints/passive-elbow.md`**: 0.69 / 1.04 / 2.26 N·m (−1.46 / −1.24 / −1.03 SD), rest 51.2° (−2.18), stiffness 0.564 (−1.46), Howell 0.427 (−4.5), 22.6° at 6 N·m (`real_elbow_round19`, three tests, printed).
+- **`muscle/moment-arms.md`**: ECRB's line −1.2 / −3.6 to −4.7 / −6.2 mm at 60° / 85° / 110°, forearm −75° (from `models/arm/build-report.md`'s table; no test).
+- **`joints/fitting-to-ct.md`**: E1's note on the two bearing conventions (judged, text only).
+- **`arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`**: stage 4b's and E1's failures and printed disagreements added; wrist across studies −1.81 / +1.66 / +0.18 / −0.56 (`atlas_forearm::wrist_strength_compared_with_every_isometric_study_of_men`, printed); the count (report section 3).
+
+**Still to do (book pass or the lanes named):**
+- **Tissue round 22:** `solving/line-and-tissue.md`'s "What the run did" and the four readings marked dated are the tissue curl's from before stage 4b; the lines' share of the strength is now 10 %, not 18.5 %, so the run should be re-recorded on the rebuilt `tissue.json`.
+- **`joints/passive-elbow.md`**: the surveys (other postures, who pulls, the triceps's fragility table) are passive round M1's; `passive_muscles_survey` and `passive_balance_fragility_survey` (ignored) would re-print them.
+- **A measured test for ECRB's line against `ettema1998`'s three arms** (its elbow lever now has the opposite sign); the tissue lane's staged body already has one. Owner's question: which of Ettema (strings, embalmed) and Lieber (surgical sarcomeres) the line should follow.
+- **Glossary candidates:** none new.
 
 ## GPU1 — the GPU back end (`reports/gpu1-cuda-solver.md`)
 

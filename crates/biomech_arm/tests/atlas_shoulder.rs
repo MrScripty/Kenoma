@@ -1072,22 +1072,28 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // the fibres reckoned at the target's speed, which damps the wrist's
         // swing; quotes of the model, re-pinned): before them 0.35° and
         // 0.04°.
-        strayed: 0.24,
+        // Own-mesh stage 4b (the measured elbow attachments: the forearm
+        // extensors' origins on `bernholt2020`'s footprints, pronator
+        // teres's at `frangiamore2018`'s centre, the triceps's and biceps's
+        // measured insertions; quotes of the model, re-pinned in quotes lane
+        // Q2, 2026-11-30): before it 0.24°, 11.40 and 10.53 J, the middle
+        // and front deltoid 0.39 and 0.51.
+        strayed: 0.23,
         ended: 0.02,
-        work: 11.40,
+        work: 11.41,
         lost: 0.87,
-        gained: 10.53,
+        gained: 10.54,
         tendons: 0.0,
         activations: [
             ("infraspinatus_superior", 0.46),
             // 0.54 and 0.69 before carpus round 2; 0.38 before joint round
-            // 16.
-            ("deltoid_acromial", 0.39),
+            // 16; 0.39 before own-mesh stage 4b.
+            ("deltoid_acromial", 0.38),
             // 0.49 before joint round 15; 0.50 before R26b. Hand round H2r
             // (quotes of the model, re-pinned): 0.504 now, 0.51 before it.
             // Hand rounds H2s and H2t (quotes of the model, re-pinned):
-            // 0.511, 0.504 before them.
-            ("deltoid_clavicular", 0.51),
+            // 0.511, 0.504 before them. 0.51 before own-mesh stage 4b.
+            ("deltoid_clavicular", 0.49),
         ],
     };
     let welded = Quoted {
@@ -1143,9 +1149,13 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // lever, so FDS and FDP carry more of the grasp; the fibres
         // reckoned at the target's speed; quotes of the model, re-pinned):
         // 0.22 and 0.15, 0.16 and 0.10 before them.
+        // Own-mesh stage 4b (ECRB's origin on `bernholt2020`'s footprint, so
+        // it now lengthens a little as the elbow bends; quotes of the model,
+        // re-pinned in quotes lane Q2, 2026-11-30): ECRB 0.145, printed
+        // 0.14; 0.15 before it.
         for (name, quoted) in [
             ("extensor_carpi_radialis_longus", 0.22),
-            ("extensor_carpi_radialis_brevis", 0.15),
+            ("extensor_carpi_radialis_brevis", 0.14),
         ] {
             let index = run
                 .muscles
@@ -1267,20 +1277,24 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // at the target's speed, which damps the wrist's swing; quotes of
         // the model, re-pinned): before them 0.42°, 0.01°, 11.87, 11.00 and
         // 0.39 J.
+        // Own-mesh stage 4b (the measured elbow attachments; quotes of the
+        // model, re-pinned in quotes lane Q2, 2026-11-30): before it 0.02°,
+        // 11.89, 11.02 and 0.41 J, the middle and front deltoid 0.39 and
+        // 0.50.
         strayed: 0.20,
-        ended: 0.02,
-        work: 11.89,
+        ended: 0.03,
+        work: 11.92,
         lost: 0.87,
-        gained: 11.02,
+        gained: 11.06,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's
         // beak extended).
-        tendons: 0.41,
+        tendons: 0.44,
         activations: [
             ("infraspinatus_superior", 0.44),
-            ("deltoid_acromial", 0.39),
+            ("deltoid_acromial", 0.38),
             // 0.69 before carpus round 2.
             // 0.49 before joint round 15's weighted fit.
-            ("deltoid_clavicular", 0.50),
+            ("deltoid_clavicular", 0.49),
         ],
     };
     let welded = Quoted {
@@ -1412,6 +1426,12 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // largest of any joint); until then wrist deviation ended 5.41° off and
     // strayed 22.16°. The window is now on wrist deviation's stray and
     // wrist flexion's end.
+    // Own-mesh stage 4b (the measured elbow attachments: ECRB, ECU and ED,
+    // which cross the wrist, arise from `bernholt2020`'s footprints;
+    // re-pinned in quotes lane Q2, 2026-11-30): wrist flexion ends 0.96°
+    // off and wrist deviation strays 5.32°; until then 1.96° and 5.10°. The
+    // window on the end becomes 0.46–1.46°; its floor stays above the 0.03°
+    // the stretched reckoning reaches.
     let run = match whole_arm(Tendon::Stretchy, false) {
         Ok(run) => run,
         Err(error) => return Err(format!("the run stopped: {error}").into()),
@@ -1422,8 +1442,8 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
         "wrist flexion ended {ended:.2}° from the target, wrist deviation strayed {strayed:.2}°"
     );
     // The reckoning's error is still plain: with the tendons reckoned as
-    // stretched the same run settles within 0.02° (the test above).
-    assert!((1.46..=2.46).contains(&ended), "ended {ended:.2}°");
+    // stretched the same run settles within 0.03° (the test above).
+    assert!((0.46..=1.46).contains(&ended), "ended {ended:.2}°");
     assert!((4.60..=5.60).contains(&strayed), "strayed {strayed:.2}°");
     Ok(())
 }
