@@ -3619,6 +3619,30 @@ Branch `worktree-agent-abb97bf368c49d03b` from `feature/accurate-arm-baseline` a
 - **Checks:** workspace 1,499 passed, 33 failed (the base's 32 and the new H2 continuity test), 126 ignored; clippy clean; `arm_builder --check` and `--volume --check` pass; data checks match; `sources.py check` 2,486 ok; book built; labcheck 113 / 0.
 - **Records:** roadmap (hand row H2k; carpus "Next"); `book-pass-numbers.md` "H2k".
 
+## 2026-11-29 — Hand round H2l: the flexors' pulleys at the knuckles, the CMC lever transform's centre, the variants' thumb seat
+
+Branch `worktree-agent-a612cda45450e87f9` from `feature/accurate-arm-baseline` at `4098c58d` (no newer base at the end). Report: `reports/hand-h2l.md`. One research helper (pulley anatomy, thumb levers). CPU 45 W; no wall time compared.
+
+- **FPL's MCP break (fixed, derived):** not a turn window; its points 4 mm either side of a 16.6 mm pulley came level about the axis at 28.2°, the held cord's unrolled length passed through zero and, with a 0.40 mm rise along the axis, the length jumped by twice the rise. Now held from A1's proximal edge (1.98 mm before) to the oblique pulley's distal edge (20.40 mm after; `gnanasekaran2018landmarks`, `gnanasekaran2018morph`; crease as the joint's line, judged): `HandTendonSpec.held` in `hand.rs`, `held` in spec.toml. `wrap.rs` unchanged (non-singular rules broke the length–lever consistency).
+- **Every hand path:** new `hand_h2k::every_hand_path_is_continuous_over_every_joint_it_crosses` (1,492 sweeps): 85 breaks on the base (FDS, FDP, lumbricals 1–2 at 71–84° of MCP flexion); the 12 finger flexor slips held to A2's distal edge, 0.59 of the proximal phalanx (`iruretagoiena2024a2us`); 0 breaks. H2k's H2 thumb test passes.
+- **The CMC centre (derived):** no measured basis found (Smutz's full text closed; no levers about Crisco/Hollister axes; `kaufman1999thumb` none). c = the midpoint of the common perpendicular of Crisco's axes (4.8 mm from each), not its projection onto MC1's long axis (9.6 mm from FE, H2h's judgement); per-tendon points rejected (17–20 mm off the joint). `h2h_cmc_levers.py` `CENTRE`, T-M1 inverts with the same c (passes); fixed point in 3 rounds.
+- **Thumb tests, H2k → H2l (measured; none loosened):** tip CMC flexion +2.12 → +4.14 N·m (1.2× short); pinches 0.63 / 1.17 / 0.77 → 0.47 / 0.48 / 0.71 kg, the CMC now in Cooney's posture (≤ 0.4 SD); unrestrained 0.48 / 1.01 / 0.75 → 0 kg; T-P3 1 of 10; T-P4 −1.78 → −1.70 SD; T-P5 −1.84 → −1.69 SD; `valerio2024`, T-F2 unchanged.
+- **Variant seats:** `thumb_seat.py --variants` writes `carpus_seating_jr20_thumb.json` and `_jr15_thumb.json` (the default's ray relative to each trapezium); `carpus-ct-bias` and `pisiform-atlas-seat` read them; TM −3.12 / −2.54 → 0.54 mm on both; both build; the TM and continuity tests pass on both.
+- **Checks:** workspace 1,501 passed, 32 failed (H2k's base 32; H2k's H2 continuity failure gone), 126 ignored; clippy clean; `arm_builder --check` passes; data checks match; `sources.py check` 2,492 ok; book built; labcheck 113 laboratories, 0 failed.
+- **Records:** roadmap (hand row H2l); `book-pass-numbers.md` "H2l"; `data-requests.md` 1.H2l; sources `hand-h2l.toml`.
+
+## 2026-11-29 — Book lane W8: carpus round 7, hand rounds H2j–H2l, lanes LS1 and L1 in the book
+
+Branch `worktree-agent-af5f739d625492994` from `feature/accurate-arm-baseline` at `0620e5af` (H2l merged). Report: `reports/book-w8.md`. No helper. Chapters only; no model value changed.
+
+- **`muscle/load-sharing.md`:** research update rewritten for LS1 (the four like-for-like tests and their failures; held and balanced joints; the activation floor; the forearm held as the curl's largest single cause, 1.12 → 0.62; capacities with provenance; six costs, none passing; Σa² kept; next steps). Check, leaves-out and summary updated.
+- **Counts and failures:** `disagreements.md` (LS1's elbow entry; CT 4 of 17 and the re-seat's staging after CR7; H2j's T-F2 and index spread; H2k's across-studies and Holzbaur numbers), `limits.md` (group 8; eight groups), `evidence.md` (the load-sharing case; the fault-pass rule's later uses), `trust.md` (one sentence).
+- **Wrist and hand:** `carpus.md` (staging after CR7; the variants' thumb seat), `fitting-to-ct.md` (4 of 17; seat files), `whole-arm-1d.md` (wrist strength on H2k's values; APL's levers), `fingers.md` (H2j's sex-weighted CT table; H2l's A2 pulley ends and the all-paths test), `retinacula.md` (new section on a held tendon's ends passing each other).
+- **Glossary:** activation floor, balanced joint, held joint, sexes weighted equally, carried by, A2 pulley; held pulley and sesamoid extended.
+- **Pins:** none moved; no quote test reads a changed number (`joints_ct_fit.rs` passes).
+- **Checks:** `sources.py check` 2,492 ok; `./book/build.sh` built (main checkout's `target/`); labcheck 113 laboratories, 0 failed; `cargo test --release -p biomech_labs` passes but the base's bent-wrist grip test. Workspace tests not run (the brief).
+- **Records:** `book-pass-numbers.md` "W8".
+
 ## 2026-11-29 — Tissue round 21 (lane T): the bodies on M1's passive curve, ECRB against ECRL as built, the whole triceps against Murray
 
 Report: `reports/tissue-round21.md`. Branch from `dc2af0ef`, merged with the base at `aace7ce5`, `57e7afb4` and `4098c58d` (carpus rounds 6–7, H2i–H2k, LS1, M2, L1, R43a). 45 W throughout; at most two of this round's long runs at once beside the carpus and hand lanes (load 8–20); costs by counts.

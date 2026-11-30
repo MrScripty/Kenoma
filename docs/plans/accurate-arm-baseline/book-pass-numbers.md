@@ -2760,3 +2760,62 @@ Written on 2026-11-29 (**done**: in the book). Every number is a laboratory's ow
 - **Wherever APL's Garland comparison is quoted** (check): APL's flexion lever 5.0 mm (−0.9 SD; was 7.4) and deviation lever −19.3 mm (+1.7 SD; was −22.2).
 - **`joints/fitting-to-ct.md`** (not done): the seat the builder reads is now `carpus_seating_h2k.json`, carpus round 7's with the thumb ray's seat added.
 - **Glossary** (check `glossary/` first): **carried by** (a bone placed by its neighbour's seat composed with its own place on it).
+
+## H2l — hand round H2l (the flexors' pulleys at the knuckles, the CMC lever transform's centre, the variants' thumb seat; `reports/hand-h2l.md`)
+
+**Model values changed.** Only arm.json's `hand` key: the staged hand's flexor paths (FPL held from 1.98 mm before its MCP to 20.40 mm beyond it; the 12 finger flexor slips to 0.59 of the proximal phalanx past the knuckle) and the thumb's CMC levers (the transform's centre at the midpoint of Crisco's axes). No H1 number moved.
+
+- **`arm/thumb.md`** (**done**): new sections "The centre of the description" (the lever table: FPL +9.1 / −6.0, APB +18.0 / +12.9, OP +14.0 / −1.3, FPB superficial +19.4 / +6.2, AdP oblique +2.9 / −28.9, EPL −12.4 / −5.5 mm) and "The flexors' pulleys at the knuckles" (28°; 0.80 mm; 75–84°; 1.98, 15.72, 4.68, 20.40 mm; 0.506 of 40.3 mm; 0.59); the check table (a continuity row, 1,492 sweeps; pinches 0.47 / 0.48 / 0.71 kg, −2.47 / −3.06 / −3.29 SD; T-P3 7.7 to 48.7 N, 9 of 10 fail; T-P4 7,483 N², −1.70 SD; T-P5 3,141 N², 42.0 %, −1.69 SD); "Why the pinches still fail" (MCP +0.68 of +2.91 N·m, 4.3×; CMC +4.14 of +4.89 N·m, 1.2×; palmar 1.6×, key 1.2×); "What is next"; leaves-out (the pulleys as bodies); summary.
+- **`accuracy/disagreements.md`** (**done**): H2k's and H2l's counts in "How many tests fail" (the merged model fails 32: 31 against measurement and the desktop check; elbow 7 with LS1's four); the wrist's H2k numbers (17.0 N·m +1.60 SD; 7.89 −0.73; 6.71 −1.09; radial −0.26; Table 1 7.89 and −1.80); the staged thumb's entries (the numbers above; `valerio2024` 0.43 to 0.70 rad, +3.3 to +11.6 SD).
+- **`arm/limits.md`** (**done**): item 1 (17.0 N·m, 1.60 SD; 7.89, 0.73, 1.09); item 1a (7.89 and −1.80); the pulleys row; the hand row (pinches 0.5 to 0.7 kg; the derived CMC centre).
+- **`arm/fingers.md`** (not done): where the knuckle's pulley points are described (10 mm before, 6 mm after), the finger flexors' point after the knuckle is now A2's distal edge, 0.59 of the proximal phalanx (`iruretagoiena2024a2us`).
+- **`muscle/retinacula.md` or wherever the held wrap is explained** (check): a held cord's unrolled length must stay positive; where a model's points pass each other about the axis and the ends sit at different heights along it, the length jumps by twice the rise (the reason for H2l's fix).
+- **`joints/fitting-to-ct.md`** (not done): the variants `carpus-ct-bias` and `pisiform-atlas-seat` read `carpus_seating_jr20_thumb.json` and `_jr15_thumb.json`, their seats with the default's thumb ray carried on their trapezia.
+- **Glossary** (check first): **held pulley** (a tendon held at a joint at the distance of its moment arm, standing for a sheath's pulleys together).
+
+## W8 (book pass for carpus round 7, hand rounds H2j, H2k and H2l, lane LS1 and lane L1; `reports/book-w8.md`)
+
+Written into the book on 2026-11-29. Every number comes from a merged report; none was re-measured. "CR7" is `reports/carpus-round7.md`, "H2j", "H2k", "H2l" the hand reports, "LS1" `reports/sharing-ls1.md`. *Derived* marks this lane's arithmetic. No chapter-number test pins any of them; the test that prints each is named, so a later pass can pin it.
+
+**`muscle/load-sharing.md`** (research update rewritten; check, leaves-out, summary)
+- Curl: 1.61 and 1.13 from the recording's last frame (110.1°); 1.56 and 1.12 from the line controller at the same posture (LS1 summary 2, 3.2; `flexor_sharing::survey_what_sets_the_elbow_flexors_shares`, ignored).
+- Naito's posture: supine −78.2°, prone +70°; 1.72 m, 65 kg (LS1 1.1, judged).
+- T1–T3 table: palm up 4.8 N·m 1.29 / 0.20 / 0.42 / 0.32 against 0.36–1.80 / 0.06–1.19 / 0–0.89 / 0–0.80; 7.2 N·m 1.34 / 0.18 / 0.48 / 0.36 against 0.30–1.20 / 0.17–0.95 / 0.04–0.58 / 0.07–0.76; palm down BA/BL 20–31, BR/BL 1.00 against 14 and 5.4, 4.1 and 2.8; T2 7 of 16, 0.5–1.7 SD low, BR −2.33; T3 0.33 / 0.50 against biceps 0.05 (0.08) / 0.15 (0.16), BR 0.43 (0.26) / 0.82 (0.29), BA 0.86 (0.34) / 1.03 (0.34), biceps +3.6 SD (LS1 summary 1, 2.1, 2.2; the four `flexor_sharing` tests).
+- Prone bars read by LS1: BL 7.8 ± 6.0, BS 5.1 ± 6.7, BA 42.4 ± 15.5, BR 22 ± 9 % (LS1 1.2). Grinspan: 1.799 m, 84.7 kg, MVC 61.1 N·m (LS1 1.1).
+- Elbow angle: BA/BL 1.14 / 1.16 at 30 / 60° against 0.89; BR/BL 0.68 at 15° nearer neutral (LS1 3.2, survey).
+- T2 amplitude: 15.6 % of 46.1 N·m; EMG 35–48 % (LS1 2.1).
+- Held / balanced table: Naito palm up BR/BL 1.02 / 0.48, BA/BL 1.64 / 1.34; curl end posture BR/BL 1.12 / 0.62, BA/BL 1.56 / 1.29 (LS1 3.2, survey).
+- Levers: BR +10.6, BL −3.8 mm supine; BR −10.0, BL −10.7 mm prone; PT 0.235 activation; floor −0.15 N·m; BR 0.034 with it cancelled (LS1 3.2, 3.3).
+- Capacity table: BL 12.9 N·m 26 %, l 0.735, 0.755; BS 1.6, 3 %, 0.556, 0.141; BA 21.9, 44 %, 0.923, 0.944; BR 13.1, 26 %, 1.083, 0.971 (LS1 3.1). Peaks 46.1 / 28.2 / 76.9 mm against 47 ± 4 / 26 ± 3 / 77 ± 7 (LS1 3.1).
+- Cost table: as LS1 3.4. Measured BS/BL 0.58 and BA/BL 0.85 (LS1 3.4; derived from Naito's regressions 23.8 / 41.3 and 35.0 / 41.3).
+- Evidence: `vanbolhuis1999` n 7, 20 N, 16 directions, r about 0.75; `borzelli2013` 9 people (5 M, 4 F; 8 analysed), R² 0.02 ± 0.20 against 0.65 (LS1 4; registry notes).
+
+**`accuracy/disagreements.md`**
+- New elbow entry for LS1's four tests (numbers above); elbow summary.
+- CT: 4 of 17 (3 before CR7); the re-seat's FCU check now failed by the committed model too (+2.12 SD, CR7 3.3), not re-judged since (no report does).
+- T-F2 palmar 37.7 N (H2j section 2 table), +2.4 SD *derived* ((37.7 − 27.9) / 4.1 = 2.39); index spread 21.7 N, −0.37 SD (H2j section 2 table). Ignored tests 126 (H2l section 5).
+- Across studies −1.56 SD extension, +1.29 flexion; Holzbaur flexion 0.85 (H2k section 5).
+
+**`arm/limits.md`**: across studies −1.56, Holzbaur 0.85 (H2k 5); new group 8 (LS1 numbers above); eight groups; tenodesis passing in the summary.
+
+**`arm/carpus.md`**: the re-seat's staging after CR7 (+2.12, CR7 3.3); the variants' thumb seat 0.54 mm (H2l section 3).
+
+**`joints/fitting-to-ct.md`**: 4 of 17 (CR7 3.3); the seat files `carpus_seating_h2k.json`, `_jr20_thumb.json`, `_jr15_thumb.json` (H2k 1.2, H2l 3; `models/arm/spec.toml`, `variants.toml`). No number `joints_ct_fit.rs` reads was changed.
+
+**`muscle/whole-arm-1d.md`** (wrist strength)
+- APL 5.0 mm against 6.8 (1.9), 19.3 against 23.6 (2.5); was 7.4 and 22.2 (H2k section 5).
+- Table: 10.48 (−0.26), 7.89 (−0.73), 6.71 (−1.09), 17.0 (+1.60) (H2k section 5; `atlas_forearm` Delp tests); the row's 5.48 (−1.83), 16.0 (+1.35) kept as history (CR5).
+- Across studies −1.56 / +1.29 / +0.12 / −0.47 (H2k 5; `wrist_strength_compared_with_every_isometric_study_of_men`); Holzbaur flexion 0.85 (H2k 5), extension 0.45 kept, labelled an earlier round.
+
+**`arm/fingers.md`**
+- CT table: man 0.5, women 0.25 each; mean moved ≤ 1.0 mm and 2.3°; scale 1.0745; index 46.1 / 24.6 / 20.7 mm (H2j section 2; H2j's book-pass entry for the 20.7).
+- Pulley ends: 0.4–4.2 mm at 71–84° (H2l 1, summary); A2 far edge 16.2 (1.8) of 39.5 (5.5) mm, 0.59 (H2l 1.3); 10 mm judged before the knuckle (H2l 1.3); 1,492 sweeps, 85 breaks before (H2l 1.5; `hand_h2k::every_hand_path_is_continuous_over_every_joint_it_crosses`).
+- T-F2 palmar 37.7 N, +2.4 *derived*; spread 21.7 N, −0.37 SD (H2j 2).
+
+**`muscle/retinacula.md`** (new section "When a held tendon's ends pass each other"): F = 8.19 − 16.63 q mm, 0.4925 rad = 28.2°, rise 0.40 mm, jump 0.80 mm (H2l 1.1); 1.98 and 20.40 mm (H2l 1.4); 1,492 sweeps, 85 breaks (H2l 1.5).
+
+**`accuracy/evidence.md`**: the load-sharing case (1.62 *derived* from tissue round 20's activations; 0.85; 1.34 against 0.30–1.20; 0.48 → 1.02, LS1 3.2); the pisiform seat (+2.12, CR7 3.3); H2k's thumb (2.5 mm, H2k summary); spread 21.7 N, −0.37 (H2j 2).
+
+**`solving/trust.md`**: one sentence on the split (LS1's four tests; Frey-Law at 90°, +0.68 SD, L1).
+
+**Glossary**: activation floor, balanced joint, held joint (`muscle.md`); sexes weighted equally (`accuracy.md`); carried by, A2 pulley (`arm.md`); held pulley and sesamoid extended.
