@@ -302,7 +302,7 @@ fn options() -> NewtonOptions {
         // on the reachable residual; 1e-7 N is 3e-5 of a node's share of the
         // peak force.
         force_tolerance: 1e-7,
-        max_iterations: 60,
+        max_iterations: env_f64("ST4_MAX_IT").map_or(60, |v| v as usize),
         linear_tolerance: 1e-10,
         max_linear_iterations: 20_000,
     }
@@ -381,6 +381,15 @@ fn site_medians(case: &Case) -> Vec<String> {
                     let started = std::time::Instant::now();
                     let trial = median_trial(list, site);
                     let r = run(case, &trial, f64::INFINITY);
+                    // Each site as it finishes (the summary follows when all have).
+                    if let Ok((c, nodes)) = &r {
+                        eprintln!(
+                            "  {site} done: fat {:.1}, fat + muscle {:.1} mm/MPa, {nodes} nodes, {:.0} s",
+                            c.fat,
+                            c.bulk,
+                            started.elapsed().as_secs_f64()
+                        );
+                    }
                     (site.to_string(), r, started.elapsed().as_secs_f64())
                 })
             })
@@ -445,6 +454,9 @@ fn measure_the_site_medians() {
 fn measure_every_trial() {
     let case = Case::from_env();
     let mut list = trials();
+    if let Ok(name) = std::env::var("ST4_TRIAL") {
+        list.retain(|t| t.trial.contains(&name));
+    }
     if let Some(n) = env_f64("ST4_ONLY") {
         list.truncate(n as usize);
     }
