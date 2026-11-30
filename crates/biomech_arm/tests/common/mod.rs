@@ -80,6 +80,19 @@ pub fn filler(default: bool) -> Result<bool, Box<dyn Error>> {
     }
 }
 
+/// Soft-tissue rounds ST2/ST3's toggle `TISSUE_SOFT` (`BodySettings::soft`):
+/// `skin`, `pads`, `all` or `none` (`biomech_arm::tissue_soft::SoftParts`).
+/// Unset, `default` stands.
+pub fn soft(
+    default: biomech_arm::tissue_soft::SoftParts,
+) -> Result<biomech_arm::tissue_soft::SoftParts, Box<dyn Error>> {
+    match std::env::var("TISSUE_SOFT") {
+        Ok(text) => biomech_arm::tissue_soft::SoftParts::parse(&text)
+            .ok_or_else(|| format!("TISSUE_SOFT: unknown part in `{text}`").into()),
+        Err(_) => Ok(default),
+    }
+}
+
 /// Lane S1: `TISSUE_VOLUME=aggregate` gives each whole cube and the cut
 /// cubes tied to it one volume law (`BodySettings::aggregate_volume`),
 /// `cube` one per cube; unset, `default`.

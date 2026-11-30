@@ -25,7 +25,11 @@ fn a_homogeneous_deformation_stores_the_law_times_the_volume() {
     let j: f64 = f.determinant();
     let i1_bar = j.powf(-2.0 / 3.0) * f.norm_squared();
     let expected = wedge.volume() * (0.5 * shear * (i1_bar - 3.0) + 0.5 * bulk * j.ln().powi(2));
-    assert!((response.energy - expected).abs() <= 1e-10 * expected, "{} against {expected}", response.energy);
+    assert!(
+        (response.energy - expected).abs() <= 1e-10 * expected,
+        "{} against {expected}",
+        response.energy
+    );
     assert!((response.volume_ratio - j).abs() < 1e-12);
     // No net force or moment on a free element.
     let mut net = Vector3::zeros();
@@ -48,11 +52,20 @@ fn the_wedge_volume_is_exact() {
         Vector3::new(0.0, 0.003, 0.0),
     ];
     let lift = Vector3::new(0.0, 0.0, 0.003);
-    let corners = [base[0], base[1], base[2], base[0] + lift, base[1] + lift, base[2] + lift];
+    let corners = [
+        base[0],
+        base[1],
+        base[2],
+        base[0] + lift,
+        base[1] + lift,
+        base[2] + lift,
+    ];
     let wedge = Wedge::new(&corners).unwrap();
     assert!((wedge.volume() - 6e-6 * 3e-3).abs() < 1e-18);
     // A wedge built from the wrong side is refused.
-    let flipped = [corners[3], corners[4], corners[5], corners[0], corners[1], corners[2]];
+    let flipped = [
+        corners[3], corners[4], corners[5], corners[0], corners[1], corners[2],
+    ];
     assert!(Wedge::new(&flipped).is_err());
 }
 
@@ -77,7 +90,10 @@ fn the_wedge_derivatives_match_finite_differences() {
             let rm = wedge.evaluate(&minus, shear, bulk, false).unwrap();
             let slope = (rp.energy - rm.energy) / (2.0 * h);
             let g = response.gradient[3 * a + i];
-            assert!((slope - g).abs() <= 1e-6 * (1.0 + response.gradient.norm()), "{slope} against {g}");
+            assert!(
+                (slope - g).abs() <= 1e-6 * (1.0 + response.gradient.norm()),
+                "{slope} against {g}"
+            );
             let column = (rp.gradient - rm.gradient) / (2.0 * h);
             for row in 0..18 {
                 let k = response.hessian[(row, 3 * a + i)];
@@ -95,15 +111,27 @@ fn the_wedge_derivatives_match_finite_differences() {
 /// A slab `side × side × height` of `n × n` squares, each cut into two
 /// triangles, with `through` wedges across its height: positions, the
 /// wedges, and the nodes of its bottom and top faces.
-fn slab(side: f64, height: f64, n: usize, through: usize) -> (Vec<Vector3<f64>>, Vec<[usize; 6]>, Vec<usize>, Vec<usize>) {
+fn slab(
+    side: f64,
+    height: f64,
+    n: usize,
+    through: usize,
+) -> (Vec<Vector3<f64>>, Vec<[usize; 6]>, Vec<usize>, Vec<usize>) {
     let per = n + 1;
     let mut inner_x = Vec::new();
     for j in 0..per {
         for i in 0..per {
-            inner_x.push(Vector3::new(side * i as f64 / n as f64, side * j as f64 / n as f64, 0.0));
+            inner_x.push(Vector3::new(
+                side * i as f64 / n as f64,
+                side * j as f64 / n as f64,
+                0.0,
+            ));
         }
     }
-    let outer_x: Vec<_> = inner_x.iter().map(|p| p + Vector3::new(0.0, 0.0, height)).collect();
+    let outer_x: Vec<_> = inner_x
+        .iter()
+        .map(|p| p + Vector3::new(0.0, 0.0, height))
+        .collect();
     let mut triangles = Vec::new();
     for j in 0..n {
         for i in 0..n {
@@ -115,7 +143,15 @@ fn slab(side: f64, height: f64, n: usize, through: usize) -> (Vec<Vector3<f64>>,
     let count = inner_x.len();
     let inner: Vec<usize> = (0..count).collect();
     let outer: Vec<usize> = (count..2 * count).collect();
-    let (wedges, extra) = layer_between(&triangles, &inner, &outer, &inner_x, &outer_x, through, 2 * count);
+    let (wedges, extra) = layer_between(
+        &triangles,
+        &inner,
+        &outer,
+        &inner_x,
+        &outer_x,
+        through,
+        2 * count,
+    );
     let mut x = inner_x;
     x.extend(outer_x);
     x.extend(extra);
@@ -142,8 +178,8 @@ fn a_slab_squeezed_on_a_smooth_floor_follows_the_closed_form() {
     }
     held[bottom[0]] = [true; 3];
     held[bottom[4]][1] = true; // the corner along x: no turning about z
-    // The load of a uniform pressure on the top, per node (each triangle's
-    // area shared by its corners).
+                               // The load of a uniform pressure on the top, per node (each triangle's
+                               // area shared by its corners).
     let nominal = 0.10 * shear;
     let mut loads = vec![Vector3::zeros(); x.len()];
     let per = 5;
@@ -173,7 +209,10 @@ fn a_slab_squeezed_on_a_smooth_floor_follows_the_closed_form() {
         let df = shear * (1.0 + 2.0 * l.powi(-3));
         l -= f / df;
     }
-    assert!((lambda - l).abs() < 2e-3 * (1.0 - l), "{lambda} against {l}");
+    assert!(
+        (lambda - l).abs() < 2e-3 * (1.0 - l),
+        "{lambda} against {l}"
+    );
     // The top stays flat: a uniform compression.
     for &node in &top {
         assert!((x[node].z - x[top[12]].z).abs() < 1e-9);
@@ -187,8 +226,14 @@ fn a_slab_sheared_homogeneously_stores_half_mu_gamma_squared() {
     let shear = 6.68e3;
     let layer = PrismLayer::new(&x, wedges, shear, shear * FAT_BULK_RATIO).unwrap();
     let gamma = 0.4;
-    let moved: Vec<_> = x.iter().map(|p| p + Vector3::new(gamma * p.z, 0.0, 0.0)).collect();
+    let moved: Vec<_> = x
+        .iter()
+        .map(|p| p + Vector3::new(gamma * p.z, 0.0, 0.0))
+        .collect();
     let energy = layer.energy(&moved).unwrap();
     let expected = 0.5 * shear * gamma * gamma * side * side * height;
-    assert!((energy - expected).abs() < 1e-9 * expected, "{energy} against {expected}");
+    assert!(
+        (energy - expected).abs() < 1e-9 * expected,
+        "{energy} against {expected}"
+    );
 }

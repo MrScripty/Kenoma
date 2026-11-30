@@ -26,6 +26,7 @@ pub mod indefinite;
 pub mod interface;
 pub mod internal_tendon;
 pub mod lattice;
+pub mod layer;
 pub mod layer_contact;
 pub mod material;
 pub mod membrane;

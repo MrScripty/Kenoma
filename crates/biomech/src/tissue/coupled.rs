@@ -98,9 +98,10 @@ use super::viscosity::{
 use crate::geometry::sdf::SignedDistanceGrid;
 use crate::multibody::{Kinematics, Multibody, MultibodyError};
 
-mod in_time;
-mod ledger;
 mod channels;
+mod in_time;
+mod layers;
+mod ledger;
 mod membranes;
 mod pair_laws;
 mod tendon_lines;
@@ -588,6 +589,9 @@ pub struct CoupledTissue {
     /// Neurovascular round 2: channels whose contents press on their walls
     /// ([`Self::set_channels`]); none unless given.
     channels: Vec<WallChannel>,
+    /// Soft-tissue rounds ST2/ST3: the parts each layer body carries, by
+    /// body index ([`Self::add_layer_body`]); none unless given.
+    layers: Vec<(usize, Vec<super::layer::LayerPart>)>,
 }
 
 /// Ways of reaching the tissue's balance that change its path, not the
@@ -748,6 +752,9 @@ struct GroupTerms<'a> {
     /// ([`CoupledTissue::set_channels`]; neurovascular round 2); empty unless
     /// given.
     channels: Vec<channels::ChannelTerm<'a>>,
+    /// The parts of the group's layer bodies ([`CoupledTissue::add_layer_body`]);
+    /// empty unless given.
+    layers: Vec<super::layer::LayerTerm<'a>>,
 }
 
 /// The contact of one body's points with another body: cube by cube
@@ -1175,6 +1182,7 @@ impl CoupledTissue {
             lagged_updates: Vec::new(),
             step_kinetic: 0.0,
             channels: Vec::new(),
+            layers: Vec::new(),
         })
     }
 
@@ -1603,6 +1611,8 @@ impl CoupledTissue {
                         *sum += extra;
                     }
                 }
+                // So do a layer body's parts (soft-tissue rounds ST2/ST3).
+                self.add_layer_gradient(body, &group.x[nodes.clone()], &mut own.gradient)?;
                 let mut obstacles = vec![vec![Vector3::zeros(); nodes.len()]; self.obstacles.len()];
                 for (owner, obstacle, forces) in &obstacle_forces {
                     if *owner == body {
@@ -1840,6 +1850,7 @@ impl CoupledTissue {
             slides: self.group_slides(group),
             tendons: self.group_tendons(group, kinematics)?,
             channels: self.group_channels(group, kinematics)?,
+            layers: self.group_layers(group),
         })
     }
 
@@ -1914,6 +1925,9 @@ impl CoupledTissue {
         }
         for channel in &terms.channels {
             system.add_term(channel);
+        }
+        for layer in &terms.layers {
+            system.add_term(layer);
         }
         system
     }

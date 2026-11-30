@@ -47,15 +47,35 @@ fn the_strip_tangents_match_r39a_b4() {
     // R39a B4 (`tools/research/r39a/r39a_checks.py`), MPa, printed to three
     // places: along the fibres and across them.
     let rows = [
-        (r25a_set(), [(1.0001, 0.335, 0.160), (1.155, 0.845, 0.149), (1.188, 1.158, 0.149)]),
-        (oce_set(), [(1.0001, 0.212, 0.172), (1.155, 0.355, 0.156), (1.188, 0.470, 0.155)]),
+        (
+            r25a_set(),
+            [
+                (1.0001, 0.335, 0.160),
+                (1.155, 0.845, 0.149),
+                (1.188, 1.158, 0.149),
+            ],
+        ),
+        (
+            oce_set(),
+            [
+                (1.0001, 0.212, 0.172),
+                (1.155, 0.355, 0.156),
+                (1.188, 0.470, 0.155),
+            ],
+        ),
     ];
     for (law, points) in rows {
         for (l, along, across) in points {
             let a = strip_tangent(&law, l, 0.0) / 1e6;
             let b = strip_tangent(&law, l, std::f64::consts::FRAC_PI_2) / 1e6;
-            assert!((a - along).abs() <= 0.0005, "along at {l}: {a} against {along}");
-            assert!((b - across).abs() <= 0.0005, "across at {l}: {b} against {across}");
+            assert!(
+                (a - along).abs() <= 0.0005,
+                "along at {l}: {a} against {along}"
+            );
+            assert!(
+                (b - across).abs() <= 0.0005,
+                "across at {l}: {b} against {across}"
+            );
         }
     }
 }
@@ -133,10 +153,7 @@ fn a_triangle_compressed_one_way_wrinkles_and_its_derivatives_hold() {
     assert_eq!(state.state, MembraneState::Wrinkled);
     // The relaxed stress has one zero and one tensile eigenvalue.
     let stress = stress_tensor(&state.gradient).symmetric_eigen();
-    let (low, high) = (
-        stress.eigenvalues.min(),
-        stress.eigenvalues.max(),
-    );
+    let (low, high) = (stress.eigenvalues.min(), stress.eigenvalues.max());
     assert!(low.abs() <= 1e-9 * high, "{low} against {high}");
     assert!(high > 0.0);
     // Less energy than the law as written: the wrinkles relax it.
@@ -147,7 +164,10 @@ fn a_triangle_compressed_one_way_wrinkles_and_its_derivatives_hold() {
     // kink at E = 0, where the second derivative jumps).
     let q = direction_voigt(&Vector2::new(0.6, 0.8));
     let c = Vector3::new(0.8, 0.1, 1.5);
-    assert_eq!(ARM_SKIN.relaxed(&c, &q).unwrap().state, MembraneState::Wrinkled);
+    assert_eq!(
+        ARM_SKIN.relaxed(&c, &q).unwrap().state,
+        MembraneState::Wrinkled
+    );
     check_derivatives(&ARM_SKIN, &c, &q, true);
 }
 
@@ -158,7 +178,9 @@ fn the_wrinkled_energy_is_the_least_over_the_free_width() {
     // the least of W(diag(λ², s²)) over s at least the squeezed width.
     let q = direction_voigt(&Vector2::new(1.0, 0.0));
     let (l, s) = (1.25, 0.6);
-    let relaxed = ARM_SKIN.relaxed(&Vector3::new(l * l, 0.0, s * s), &q).unwrap();
+    let relaxed = ARM_SKIN
+        .relaxed(&Vector3::new(l * l, 0.0, s * s), &q)
+        .unwrap();
     let mut best = f64::INFINITY;
     let mut w = s;
     while w < 1.2 {
@@ -176,7 +198,9 @@ fn the_wrinkled_energy_is_the_least_over_the_free_width() {
 #[test]
 fn a_triangle_shorter_every_way_is_slack() {
     let q = direction_voigt(&Vector2::new(1.0, 0.0));
-    let state = ARM_SKIN.relaxed(&Vector3::new(0.9, 0.01, 0.95), &q).unwrap();
+    let state = ARM_SKIN
+        .relaxed(&Vector3::new(0.9, 0.01, 0.95), &q)
+        .unwrap();
     assert_eq!(state.state, MembraneState::Slack);
     assert_eq!(state.energy, 0.0);
     assert_eq!(state.gradient, Vector3::zeros());
@@ -220,10 +244,8 @@ fn the_sheet_gradient_and_stiffness_match_finite_differences() {
     sheet
         .accumulate(&x, 0, &mut gradient, Some(&mut matrix), Curvature::Exact)
         .unwrap();
-    let blocks: std::collections::HashMap<(usize, usize), Matrix3<f64>> = matrix
-        .blocks()
-        .map(|(r, c, b)| ((r, c), *b))
-        .collect();
+    let blocks: std::collections::HashMap<(usize, usize), Matrix3<f64>> =
+        matrix.blocks().map(|(r, c, b)| ((r, c), *b)).collect();
     let h = 1e-8;
     for node in 0..4 {
         for k in 0..3 {
@@ -239,11 +261,18 @@ fn the_sheet_gradient_and_stiffness_match_finite_differences() {
             );
             let mut gp = vec![Vector3::zeros(); 4];
             let mut gm = vec![Vector3::zeros(); 4];
-            sheet.accumulate(&plus, 0, &mut gp, None, Curvature::Exact).unwrap();
-            sheet.accumulate(&minus, 0, &mut gm, None, Curvature::Exact).unwrap();
+            sheet
+                .accumulate(&plus, 0, &mut gp, None, Curvature::Exact)
+                .unwrap();
+            sheet
+                .accumulate(&minus, 0, &mut gm, None, Curvature::Exact)
+                .unwrap();
             for other in 0..4 {
                 let column = (gp[other] - gm[other]) / (2.0 * h);
-                let block = blocks.get(&(other, node)).copied().unwrap_or_else(Matrix3::zeros);
+                let block = blocks
+                    .get(&(other, node))
+                    .copied()
+                    .unwrap_or_else(Matrix3::zeros);
                 for row in 0..3 {
                     assert!(
                         (column[row] - block[(row, k)]).abs() <= 1e-4 * (1.0 + block.norm()),
@@ -280,4 +309,3 @@ fn the_built_sheet_holds_its_resting_tension() {
     let t0 = sheet.triangles[0].thickness;
     assert!((t0 - 1.41e-3 * 1.05 * 1.08).abs() < 1e-12);
 }
-

@@ -156,7 +156,11 @@ impl SkinLaw {
     /// The law as written (no relaxation), per unit thickness: energy,
     /// gradient and second derivative in `c`, with `q` the fibre direction
     /// ([`direction_voigt`]). `None` where `det C ≤ 0`.
-    pub fn taut(&self, c: &Vector3<f64>, q: &Vector3<f64>) -> Option<(f64, Vector3<f64>, Matrix3<f64>)> {
+    pub fn taut(
+        &self,
+        c: &Vector3<f64>,
+        q: &Vector3<f64>,
+    ) -> Option<(f64, Vector3<f64>, Matrix3<f64>)> {
         let d = c[0] * c[2] - c[1] * c[1];
         if d.is_nan() || d <= 0.0 {
             return None;
@@ -372,9 +376,16 @@ impl SkinTriangle {
 
     /// The in-plane tensor `c` at node positions `x` (with `offset` added
     /// to every node number), and the triangle's `F` columns.
-    fn deformation(&self, x: &[Vector3<f64>], offset: usize) -> ([Vector3<f64>; 2], Vector3<f64>, [Vector3<f64>; 2]) {
+    fn deformation(
+        &self,
+        x: &[Vector3<f64>],
+        offset: usize,
+    ) -> ([Vector3<f64>; 2], Vector3<f64>, [Vector3<f64>; 2]) {
         let p0 = x[self.nodes[0] + offset];
-        let e = [x[self.nodes[1] + offset] - p0, x[self.nodes[2] + offset] - p0];
+        let e = [
+            x[self.nodes[1] + offset] - p0,
+            x[self.nodes[2] + offset] - p0,
+        ];
         let b = &self.inverse;
         let f = [
             e[0] * b[(0, 0)] + e[1] * b[(1, 0)],
@@ -408,7 +419,12 @@ pub struct SkinSheet {
 impl SkinSheet {
     /// One triangle's response at node positions `x` (body's numbering plus
     /// `offset`).
-    pub fn triangle(&self, triangle: &SkinTriangle, x: &[Vector3<f64>], offset: usize) -> Option<SkinResponse> {
+    pub fn triangle(
+        &self,
+        triangle: &SkinTriangle,
+        x: &[Vector3<f64>],
+        offset: usize,
+    ) -> Option<SkinResponse> {
         let (f, c, _) = triangle.deformation(x, offset);
         let law = self.law.relaxed(&c, &ALONG_FRAME)?;
         let (wc, wcc) = (law.gradient, law.hessian);
@@ -490,7 +506,10 @@ impl SkinSheet {
 
     /// The sheet as a term of a system in which its first node is `offset`.
     pub fn term(&self, offset: usize) -> SkinTerm<'_> {
-        SkinTerm { sheet: self, offset }
+        SkinTerm {
+            sheet: self,
+            offset,
+        }
     }
 
     /// Adds the sheet's energy at `x` to `gradient` and `stiffness`, its
@@ -505,16 +524,22 @@ impl SkinSheet {
     ) -> Result<f64, SolidError> {
         let mut energy = 0.0;
         for (index, triangle) in self.triangles.iter().enumerate() {
-            if let Some(&node) = triangle.nodes.iter().find(|&&node| node + offset >= x.len()) {
+            if let Some(&node) = triangle
+                .nodes
+                .iter()
+                .find(|&&node| node + offset >= x.len())
+            {
                 return Err(SolidError::WrongLength {
                     expected: node + offset + 1,
                     found: x.len(),
                 });
             }
-            let response = self.triangle(triangle, x, offset).ok_or(SolidError::Deformation {
-                element: index,
-                source: MaterialError::Inverted(0.0),
-            })?;
+            let response = self
+                .triangle(triangle, x, offset)
+                .ok_or(SolidError::Deformation {
+                    element: index,
+                    source: MaterialError::Inverted(0.0),
+                })?;
             energy += response.energy;
             for corner in 0..3 {
                 gradient[triangle.nodes[corner] + offset] +=
@@ -536,7 +561,11 @@ impl SkinSheet {
             for a in 0..3 {
                 for b in 0..3 {
                     let block: Matrix3<f64> = hessian.fixed_view::<3, 3>(3 * a, 3 * b).into_owned();
-                    matrix.add(triangle.nodes[a] + offset, triangle.nodes[b] + offset, &block);
+                    matrix.add(
+                        triangle.nodes[a] + offset,
+                        triangle.nodes[b] + offset,
+                        &block,
+                    );
                 }
             }
         }
@@ -558,7 +587,8 @@ impl EnergyTerm for SkinTerm<'_> {
         stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
     ) -> Result<f64, SolidError> {
-        self.sheet.accumulate(x, self.offset, gradient, stiffness, curvature)
+        self.sheet
+            .accumulate(x, self.offset, gradient, stiffness, curvature)
     }
 
     fn couplings(&self) -> Vec<[usize; 8]> {

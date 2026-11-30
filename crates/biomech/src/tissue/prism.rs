@@ -42,7 +42,11 @@ pub const FAT_BULK_RATIO: f64 = 500.0;
 /// Gauss points of the wedge: area coordinates `(ξ, η)`, `ζ`, weight.
 fn points() -> [(f64, f64, f64, f64); 6] {
     let z = 1.0 / 3.0_f64.sqrt();
-    let tri = [(1.0 / 6.0, 1.0 / 6.0), (2.0 / 3.0, 1.0 / 6.0), (1.0 / 6.0, 2.0 / 3.0)];
+    let tri = [
+        (1.0 / 6.0, 1.0 / 6.0),
+        (2.0 / 3.0, 1.0 / 6.0),
+        (1.0 / 6.0, 2.0 / 3.0),
+    ];
     let mut out = [(0.0, 0.0, 0.0, 0.0); 6];
     for (k, &(xi, eta)) in tri.iter().enumerate() {
         out[2 * k] = (xi, eta, -z, 1.0 / 6.0);
@@ -142,7 +146,9 @@ impl Wedge {
             }
             let point = isochoric_response(&f, shear, None)?;
             let j = point.volume_ratio;
-            let h = f.try_inverse().map_or_else(Matrix3::zeros, |i| i.transpose());
+            let h = f
+                .try_inverse()
+                .map_or_else(Matrix3::zeros, |i| i.transpose());
             energy += weight * point.energy;
             current_volume += weight * j;
             let pushed: [Vector3<f64>; 6] = std::array::from_fn(|a| h * grads[a]);
@@ -172,7 +178,8 @@ impl Wedge {
                             let geometric =
                                 j * (pushed[a][i] * pushed[b][k] - pushed[b][i] * pushed[a][k]);
                             hessian[(3 * a + i, 3 * b + k)] += weight * stiffness;
-                            dilatation_hessian[(3 * a + i, 3 * b + k)] += weight * geometric / volume;
+                            dilatation_hessian[(3 * a + i, 3 * b + k)] +=
+                                weight * geometric / volume;
                         }
                     }
                 }
@@ -242,7 +249,12 @@ impl PrismLayer {
     pub fn present_volume(&self, x: &[Vector3<f64>]) -> Result<f64, MaterialError> {
         let mut total = 0.0;
         for (wedge, nodes) in self.wedges.iter().zip(&self.nodes) {
-            let r = wedge.evaluate(&nodes.map(|n| x[n]), self.shear_modulus, self.bulk_modulus, false)?;
+            let r = wedge.evaluate(
+                &nodes.map(|n| x[n]),
+                self.shear_modulus,
+                self.bulk_modulus,
+                false,
+            )?;
             total += r.volume_ratio * wedge.volume();
         }
         Ok(total)
@@ -253,7 +265,12 @@ impl PrismLayer {
         let mut total = 0.0;
         for (wedge, nodes) in self.wedges.iter().zip(&self.nodes) {
             total += wedge
-                .evaluate(&nodes.map(|n| x[n]), self.shear_modulus, self.bulk_modulus, false)?
+                .evaluate(
+                    &nodes.map(|n| x[n]),
+                    self.shear_modulus,
+                    self.bulk_modulus,
+                    false,
+                )?
                 .energy;
         }
         Ok(total)
@@ -319,7 +336,10 @@ impl PrismLayer {
 
     /// The layer as a term of a system in which its first node is `offset`.
     pub fn term(&self, offset: usize) -> PrismTerm<'_> {
-        PrismTerm { layer: self, offset }
+        PrismTerm {
+            layer: self,
+            offset,
+        }
     }
 }
 
@@ -337,7 +357,8 @@ impl EnergyTerm for PrismTerm<'_> {
         stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
     ) -> Result<f64, SolidError> {
-        self.layer.accumulate(x, self.offset, gradient, stiffness, curvature)
+        self.layer
+            .accumulate(x, self.offset, gradient, stiffness, curvature)
     }
 
     fn couplings(&self) -> Vec<[usize; 8]> {
