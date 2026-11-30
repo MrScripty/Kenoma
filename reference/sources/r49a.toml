@@ -1,0 +1,142 @@
+# Research lane R49a (2026-11-30): the relaxed muscle's stiffness across its fibres and the MULTIS
+# probe like for like (docs/plans/accurate-arm-baseline/reports/r49a-relaxed-muscle-transverse.md).
+# Format: see reference/sources/README.md. Bibliographic details and DOIs were checked against
+# Crossref on 2026-11-30. "R49a helper" marks what the lane's one research helper read. Values from
+# abstracts are leads, not acceptance targets. No download is committed.
+
+[vuorenmaa2022]
+citation = "Vuorenmaa AS, Siitama EMK, Makela KS (2022). Inter-operator and inter-device reproducibility of shear wave elastography in healthy muscle tissues. Journal of Applied Clinical Medical Physics 23(9):e13717."
+doi = "10.1002/acm2.13717"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9512333/"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (PMC). 24 volunteers (18 F, 6 M; 27-55 y, mean 38; one excluded), results pooled over sexes and sides (the muscle count in the text does not match). Biceps brachii and tibialis anterior, supine, arms fully extended, palms up; two operators, two scanners (GE LOGIQ S8 9L-D; Canon Aplio i800 PLT-1005BT), vendor 2D SWE, 3 mm ROI mid-muscle, light probe contact. Biceps shear-wave speed (m/s), Table 1 transverse: GE 1.49 (0.35) / 1.58 (0.30), Canon 2.29 (0.63) / 2.33 (0.64); Table 2 longitudinal: GE 3.60 (0.77) / 3.63 (0.73), Canon 3.96 (0.62) / 3.86 (0.57). TA transverse GE 1.45 / 1.37, Canon 2.35 / 2.46; longitudinal 3.00 / 2.99, 3.26 / 3.25. R49a: transverse mu (rho 1000) biceps 2.2-2.5 kPa (GE) and 5.2-5.4 (Canon) in the MULTIS posture; no per-sex values."
+
+[knight2021]
+citation = "Knight AE, Trutna CA, Rouze NC, Hobson-Webb LD, Caenen A, Jin FQ, Palmeri ML, Nightingale KR (2022). Full characterization of in vivo muscle as an elastic, incompressible, transversely isotropic material using ultrasonic rotational 3D shear wave elasticity imaging. IEEE Transactions on Medical Imaging 41(1):133-144."
+doi = "10.1109/TMI.2021.3106278"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC8754054/"
+read = "full"
+verified = "2026-11-30"
+licence = "IEEE copyright; NIH author manuscript in PMC"
+licence_class = "closed"
+notes = "Read in the PMC author manuscript (the last 8 % of the page text not read). One healthy woman, 53 y, vastus lateralis relaxed, lying on her side; four acquisitions over two days; rotational 3-D SWEI, shear waves about 100-400 Hz. Table II: mu_L 5.77 +/- 1.00 kPa, mu_T 1.93 +/- 0.41 kPa, E_T/E_L 0.151 +/- 0.051; mu_T/mu_L 0.345 +/- 0.111 (Fig. 9); tensile anisotropy 4.67 +/- 1.40. R49a: an in vivo transverse-plane shear modulus and ratio (analogue for the arm)."
+
+[ngo2022]
+citation = "Ngo HHP, Poulard T, Brum J, Gennisson JL (2022). Anisotropy in ultrasound shear wave elastography: an add-on to muscles characterization. Frontiers in Physiology 13:1000612."
+doi = "10.3389/fphys.2022.1000612"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9554096/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Review, read in full (Europe PMC XML). Transversely isotropic wave theory: the shear-horizontal mode has rho v^2 = C66 sin^2(theta) + C44 cos^2(theta) (eq. 11), so a wave across the fibres polarised across them gives C66 (the transverse-plane shear modulus) and one along the fibres gives C44 (mu_L). Quotes Urban et al. ex vivo: bovine 29 / 12 kPa, porcine 12.7 / 5.3 kPa along / across. R49a: which SWE reading is like for like with a probe pressed across the fibres."
+
+[sahani2025]
+citation = "Sahani R, Reyna WE, Royston TJ, Perreault EJ, Ludvig D (2026). Along- and cross-muscle fiber shear moduli in skeletal muscle. Journal of Biomechanics 194:113074."
+doi = "10.1016/j.jbiomech.2025.113074"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12923102/"
+read = "full"
+verified = "2026-11-30"
+licence = "NIH author manuscript; no licence stated"
+licence_class = "unknown"
+notes = "Read in the PMC author manuscript. Rat (Sprague-Dawley, about 15 months, 12 animals, sex not reported) EDL, TA and soleus cubes ex vivo, room temperature, quasi-static shear at 5 %/min, slopes over 0.1-0.3 shear strain, linear incompressible transversely isotropic inversion. mu_along 3.3-3.4 +/- 0.9 kPa, mu_cross 1.9-2.2 kPa pooled (Fig. 4); along up to 1.45 times across, not significant (p > 0.16); E along 31.1 +/- 9.8 against across 14.4 +/- 2.8 kPa at 0.3 strain. R49a: a slow across-fibre modulus (animal analogue)."
+
+[chino2017]
+citation = "Chino K, Kawakami Y, Takahashi H (2017). Tissue elasticity of in vivo skeletal muscles measured in the transverse and longitudinal planes using shear wave elastography. Clinical Physiology and Functional Imaging 37(4):394-399."
+doi = "10.1111/cpf.12315"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). 31 healthy men; medial gastrocnemius, rectus femoris, biceps brachii, rectus abdominis; shear-wave velocity in transverse and longitudinal planes; values differed by plane in three of the four muscles; repeatability differed only in the biceps. Numbers not in the abstract. R49a lead; full text requested."
+
+[guo2016]
+citation = "Guo J, Hirsch S, Scheel M, Braun J, Sack I (2016). Three-parameter shear wave inversion in MR elastography of incompressible transverse isotropic media: application to in vivo lower leg muscles. Magnetic Resonance in Medicine 75(4):1537-1545."
+doi = "10.1002/mrm.25740"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "R49a helper, abstract. 10 volunteers, multifrequency 3-D MRE of the lower leg. Storage moduli mu12 (in the plane of isotropy, the transverse-plane shear modulus) / mu13 (along) / E3 in kPa: soleus 1.06 +/- 0.12 / 1.33 +/- 0.10 / 6.92; gastrocnemius 0.90 / 1.30 / 8.22; tibialis anterior 1.26 / 1.27 / 9.29. Sex, posture and frequencies not in the abstract. Lead."
+
+[green2013]
+citation = "Green MA, Geng G, Qin E, Sinkus R, Gandevia SC, Bilston LE (2013). Measuring anisotropic muscle stiffness properties using elastography. NMR in Biomedicine 26(11):1387-1394."
+doi = "10.1002/nbm.2964"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "R49a helper, abstract. 10 healthy subjects, lower leg, MRE with diffusion tensor imaging. mu parallel / perpendicular (kPa): medial gastrocnemius 0.86 / 0.66, soleus 0.83 / 0.65, tibialis anterior 0.78 / 0.66. Whether 'perpendicular' is the transverse-plane modulus not checked. Lead."
+
+[papazoglou2006]
+citation = "Papazoglou S, Rump J, Braun J, Sack I (2006). Shear wave group velocity inversion in MR elastography of human skeletal muscle. Magnetic Resonance in Medicine 56(3):489-497."
+doi = "10.1002/mrm.20993"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "R49a helper, abstract (and the ISMRM 2006 abstract). Biceps brachii, 5 volunteers; median shear moduli perpendicular 5.5 +/- 0.9 kPa and parallel 29.3 +/- 6.2 kPa (about 5 times). Posture, sex and frequency not in the abstracts. Lead; full text requested."
+
+[uffmann2004]
+citation = "Uffmann K, Maderwald S, Ajaj W, Galban CG, Mateiescu S, Quick HH, Ladd ME (2004). In vivo elasticity measurements of extremity skeletal muscle with MR elastography. NMR in Biomedicine 17(4):181-190."
+doi = "10.1002/nbm.887"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "R49a helper, abstract. 12 volunteers, 27-38 y. Relaxed shear moduli: biceps 17.9 +/- 5.5 kPa, flexor digitorum profundus 8.7 +/- 2.8, soleus 12.5 +/- 7.3, gastrocnemius 9.9 +/- 6.8 (isotropic inversion). Lead."
+
+[klatt2010]
+citation = "Klatt D, Papazoglou S, Braun J, Sack I (2010). Viscoelasticity-based MR elastography of skeletal muscle. Physics in Medicine and Biology 55(21):6445-6459."
+doi = "10.1088/0031-9155/55/21/007"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (R14c, R49a helper). Thigh, 7 volunteers, 25-62.5 Hz multifrequency MRE, springpot: relaxed mu 2.68 +/- 0.23 kPa, alpha 0.253 +/- 0.009, the shear elasticity parallel to the fibres; loaded 3.87 kPa, alpha 0.270. R14c used it for the power-law rate (as 'Klatt et al. 2010'). Lead."
+
+[vanloocke2009]
+citation = "Van Loocke M, Simms CK, Lyons CG (2009). Viscoelastic properties of passive skeletal muscle in compression - cyclic behaviour. Journal of Biomechanics 42(8):1038-1048."
+doi = "10.1016/j.jbiomech.2009.02.022"
+read = "full"
+verified = "2026-11-30"
+licence = "author copy (UMONS ORBi repository)"
+licence_class = "closed"
+notes = "R49a helper, full text (author copy). Fresh porcine hind-limb muscle (male pigs, 10-12 weeks), unconfined compression, 6 samples per direction; elastic law k1 e + k2 e^2 + k3 e^3 with a Prony series (tau 0.6-300 s). Table 2: across the fibres k1 1.293, k2 0.911, k3 10.869 kPa; along k1 1.005, k2 2.989, k3 10.985 kPa; across 1.2 times stiffer at low amplitude; instantaneous about 6.1 across and 11.8 along (helper's arithmetic). R14c cited it partially for the rate exponent. R49a: slow transverse modulus of passive muscle, mu_T about E_T/4-E_T/3 = 0.32-0.43 kPa (animal analogue)."
+
+[palevski2006]
+citation = "Palevski A, Glaich I, Portnoy S, Linder-Ganz E, Gefen A (2006). Stress relaxation of porcine gluteus muscle subjected to sudden transverse deformation as related to pressure sore modeling. Journal of Biomechanical Engineering 128(5):782-787."
+doi = "10.1115/1.2264395"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (R14c; R49a helper). Porcine gluteus, 8 muscles from 5 pigs, 4 mm transverse indentation at about 2000 mm/s: short-term shear modulus 8.5 kPa (5.7 preconditioned), long-term 0.61-0.81 kPa, plateau by about 20 s. Lead."
+
+[bosboom2001]
+citation = "Bosboom EMH, Hesselink MKC, Oomens CWJ, Bouten CVC, Drost MR, Baaijens FPT (2001). Passive transverse mechanical properties of skeletal muscle under in vivo compression. Journal of Biomechanics 34(10):1365-1368."
+doi = "10.1016/S0021-9290(01)00083-5"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "R49a helper, abstract. Rat tibialis anterior, transverse compression in vivo, n 4; Ogden mu 15.6 +/- 5.4 kPa, alpha 21.4 +/- 5.7 (convention unverified); quasi-linear viscoelastic delta 0.549, tau 6.0 s. Lead."
+
+[then2007]
+citation = "Then C, Menger J, Benderoth G, Alizadeh M, Vogl TJ, Hubner F, Silber G (2007). A method for a mechanical characterisation of human gluteal tissue. Technology and Health Care 15(6):385-398."
+doi = "10.3233/THC-2007-15601"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "R49a helper, abstract. Human gluteal region in vivo, MRI with indentation and inverse modelling: long-term shear modulus of muscle 1025 Pa, skin and fat 1182 Pa; n not in the abstract. Lead."
+
+[engell2016]
+citation = "Engell S, Triano JJ, Fox JR, Langevin HM, Konofagou EE (2016). Differential displacement of soft tissue layers from manual therapy loading. Clinical Biomechanics 33:66-72."
+doi = "10.1016/j.clinbiomech.2016.02.011"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "R49a helper, abstract. Thoracic paraspinal region, prone, a manual-therapy preload at the skin, ultrasound speckle tracking to 4 cm: layer displacements 1.27, 1.18 and 1.06 mm (about 0.93 and 0.83 of the superficial layer); inter-layer shear 2.1 % and 4.4 %. n and sex unverified. Not like for like with T-F7 (back, a different load); the only depth-resolved skin-driven slip away from a vein found. Lead."
+
+[multis-wiki-invivo]
+citation = "Erdemir A et al. Operation MULTIS project wiki: In Vivo Testing specifications and Specifications/InVivoTesting/Discussion (mock-up runs). SimTK, Cleveland Clinic."
+url = "https://simtk.org/plugins/moinmoin/multis/Specifications(2f)InVivoTesting.html"
+read = "full"
+verified = "2026-11-30"
+licence_class = "unknown"
+notes = "Read in full (the two wiki pages). Subject supine for anterior and lateral sites, prone for posterior; right arm 'in anatomical position (palms up) and abducted away from the body about 45 degrees', kept so through scanning; indentation at each central site right after its unloaded scan, probe pressed by hand; acquisition duration 8-10 s. No instruction to relax and no EMG. The mock-up discussion records the choice of anatomical position with the arm abducted 45 degrees, supine or prone, to match surgical positions. R49a: the MULTIS muscle state (elbow extended, forearm supinated; relaxation judged, not verified)."
