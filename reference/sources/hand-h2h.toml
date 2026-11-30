@@ -65,7 +65,7 @@ read = "abstract"
 verified = "2026-11-28"
 licence = "not checked"
 licence_class = "unknown"
-notes = "Citation confirmed by a web search (2026-11-28); the numbers are the H2h helper's and were not re-read: 62 cadaver thumbs, mean 79 y, stress fluoroscopy with the UCL intact, then the proper and then both UCLs released; 20 (8.1) deg of MCP valgus under 8.8 N intact. A lead for the thumb MCP's passive sideways restraint (not used: H2h's restraint is the CMC's)."
+notes = "Citation confirmed by a web search (2026-11-28); the numbers are the H2h helper's and were not re-read: 62 cadaver thumbs, mean 79 y, stress fluoroscopy with the UCL intact, then the proper and then both UCLs released; 20 (8.1) deg of MCP valgus under 8.8 N intact. A lead for the thumb MCP's passive sideways restraint (not used: H2h's restraint is the CMC's). Hand H2n (2026-11-29): the PMC copy's methods and Table I read (H2n helper; checked by H2n): 68 fresh-frozen arms, 62 thumbs tested, 35 M, 31 F, 2 unknown, 79 (48-99) y; 0.9 kg perpendicular to the proximal phalanx 1 cm proximal of the IP, valgus (the model's MCP abduction), at 0 and 30 deg flexion (no difference); intact coronal angulation 20 (8.1) deg at 0 deg, the unloaded angle not reported, so no stiffness can be derived. Not used."
 
 [cervantes2018]
 citation = "Cervantes MJ (2018). A device for quantitative assessment of thumb ulnar collateral ligament injury. Master's thesis, Massachusetts Institute of Technology (and its DMD 2018 conference paper)."
