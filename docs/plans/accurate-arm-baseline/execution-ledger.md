@@ -3678,6 +3678,29 @@ Branch `worktree-agent-afaaaf9842c3ccdad` from `feature/accurate-arm-baseline` a
 - **Checks:** workspace 1,501 passed, 33 failed (H2m's 33), 128 ignored; clippy clean; `arm_builder --check` passes; sources 2,507 ok; book built; labcheck 113 laboratories, 0 failed.
 - **Records:** roadmap (hand row; H2n line); `book-pass-numbers.md` "H2n"; `data-requests.md` 1.H2n; sources `hand-h2n.toml`.
 
+## 2026-11-29 — Hand round H2o: every small hand muscle on 2.7 µm; the pulp pinch at one study's measured posture
+
+Branch `worktree-agent-aa423bc4d10e1b9dd` from `feature/accurate-arm-baseline` at `614c3c59`. Report: `reports/hand-h2o.md`. One research helper (whole-hand pinch postures; `massywestropp2023`'s protocol). CPU 45 W; no wall time compared.
+
+- **Adopted (derived, `tools/research/h2o/intrinsic_architecture.py --check`):** H2n's rule for every Jacobson-based intrinsic.
+  - Fibres: × 2.7/2.2, pooled 9 : 1 with `mirakhorlo2016`. Interossei 23.6–31.7 → 27.8–38.0 mm, lumbricals 50.1–56.2 → 61.4–69.0 mm, ADM 37.7 → 54.8 mm.
+  - PCSAs: × 2.2/2.7, pooled, × 1.573 (R41a's volume ratio). They fall 9–20 % (for example PI1 1.18 → 0.95, APB 1.03 → 0.85, OP 1.63 → 1.36 cm²).
+  - FDM keeps the donor's 33.6 mm fibre (judged): the pooled 48.2 mm is longer than her measured path.
+  - FDI's living PCSA and AdP's are unchanged. The sexes cannot be weighted equally (Jacobson does not report sex).
+- **Found:**
+  - `massywestropp2023`'s "3-point" pinch is a three-jaw chuck (thumb against index and middle), so the two-digit palmar test is not like for like (kept failing, marked).
+  - `nataraj2015`'s Table 1 values are fitted intercepts at zero bands, and its CMC frame cannot be mapped to Cooney's.
+- **Built (test):** the tip (2-point pulp) pinch is posed at `goislard2014`'s maximal pulp pinch (10 men, CMC in Cooney's frame, jaws 5.5 cm). The pads press two jaws along one line and meet them by the least change in the study's SDs (at most 0.74 SD). The postures are shared with the collapse export.
+- **Tests:**
+  - Tip pinch 0.60 → **0.24 kg** (−2.58 SD), with the CMC inside its range and no collapse motion. The old value leaned on the CMC's flexion stop (a fault); the new one fails honestly. The index's extensors bind first, then the thumb MCP's sideways balance (2.5× short).
+  - Palmar 0.80 kg, key 0.71 kg.
+  - T-P3: 0 of 10 counted. The key distal cell, 52.4 N, is within 1 SD but stopped at the 30-round cap.
+  - T-P4 −1.73 SD; T-P5 −1.66 SD; `valerio2024` unchanged.
+  - T-F2's distal force 30.0 → 24.3 N (passes); T-F2 still fails.
+  - None loosened.
+- **Checks:** see the report.
+- **Records:** roadmap (hand row; H2o line); `book-pass-numbers.md` "H2o"; `data-requests.md` 1.H2o; sources `hand-h2o.toml`.
+
 ## 2026-11-29 — Neurovascular lane, round 4: the ulnar nerve's turn on the groove, the tunnel a roof, the vein room re-based
 
 Report: `reports/neurovascular-volume-4.md`. Branch `worktree-agent-a9a6693b95feb6966`, from `3f0952a4`, merged with the
