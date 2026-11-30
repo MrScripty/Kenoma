@@ -559,6 +559,12 @@ pub(crate) fn pisiform_links(
 /// bones); on the row, the cylinder stays coaxial with the hand's turn on
 /// the row, as it was with the hand's turn on the radius, and every path is
 /// the same as before in the reference pose. Returns how many were moved.
+///
+/// Hand round H2r: a cylinder with a cam stays on the radius. A cam's angle
+/// is the turn of the path's next point about the cylinder on the
+/// cylinder's own body; on the proximal row that turn follows wrist
+/// deviation (the row flexes with deviation), so the cam's measured
+/// flexion-extension levers would leak into deviation.
 pub(crate) fn carry_wraps(
     carpus: &CarpusDefinition,
     parent_body: &str,
@@ -570,7 +576,13 @@ pub(crate) fn carry_wraps(
         if wrap.body != parent_body {
             continue;
         }
-        if let crate::definition::Surface::Cylinder { point, axis, .. } = &wrap.surface {
+        if let crate::definition::Surface::Cylinder {
+            point,
+            axis,
+            cam: None,
+            ..
+        } = &wrap.surface
+        {
             let (point, axis) = (Vector3::from(*point), Vector3::from(*axis));
             let off = (point - centre) - axis * (point - centre).dot(&axis) / axis.norm_squared();
             if off.norm() < 1e-9 {

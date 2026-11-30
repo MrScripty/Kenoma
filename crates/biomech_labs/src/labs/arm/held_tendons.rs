@@ -50,8 +50,11 @@ fn with_retinacula_cut(arm: &Arm) -> Result<Arm, LabError> {
     let mut definition = arm.definition.clone();
     for muscle in &mut definition.muscles {
         for wrap in &mut muscle.wraps {
-            if let Surface::Cylinder { held, .. } = &mut wrap.surface {
+            if let Surface::Cylinder { held, cam, .. } = &mut wrap.surface {
                 *held = false;
+                // Hand H2r: a cam shapes a held tendon's measured levers;
+                // cut free, the tendon has none.
+                *cam = None;
             }
         }
     }

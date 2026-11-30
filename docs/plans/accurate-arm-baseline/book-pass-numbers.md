@@ -3030,3 +3030,38 @@ old rule's." The table itself is unchanged (per-brick numbers).
   lateral triceps 85.7 N against its line's 8.8 N).
 - `tissue/elements.md` ("one volume ratio for each brick") could point on to the aggregate's.
 - Glossary: no new term; **aggregate** (`glossary/accuracy.md`) could add "which keeps one volume rule".
+
+## H2r — hand round H2r (the finger flexors' measured wrist levers and operating lengths; H1's PIP and DIP excursion; `reports/hand-h2r.md`)
+
+**Model values changed.**
+- FDS (both heads) and FDP: `levers = { flexion_mm, extension_mm, blend_deg }` on the wrist wrap; a cam on the held cylinder (14.9 / 10.3 and 14.8 / 9.3 mm).
+- `[operating.flexor_digitorum_superficialis_mvc]` (FDS, both heads) and `[operating.long_finger_flexors_mvc]` (FDP, FPL): slack lengths 294.7, 216.2, 209.4 and 147.6 mm (295.3, 214.9, 207.2 and 141.5).
+- `[grasp] interphalangeal_note`: H1's tendons' `interphalangeal_excursion` (FDS +5.1, FDP +8.5, ED −0.0, EI +0.2, EDM +1.3 mm).
+
+- **`arm/grasp.md`** (**done**):
+  - the lab steps 2 and 3 (354 N; 253 and 411 N);
+  - the grip check (382 N, −0.16 SD; 411 N);
+  - the bent-wrist table (19 %, 23 %);
+  - "Why the model lost so little" rewritten (the three steps; the table by step; the interossei's share);
+  - the curl (24–110 N, interossei 11–53 N, 156 and 474 N).
+- **`arm/carpus.md`** (**done**):
+  - the three tests' table (19.8, +2.37; 8.65, −0.38; 6.80, −1.05; 10.50, −0.25);
+  - the bending curve (a new model row, the old kept);
+  - Table 1's model column;
+  - "Try it: Delp's tests" steps 1 to 6;
+  - the summary's SDs.
+- **`muscle/retinacula.md`** (**done**): a new paragraph, "The finger flexors are not pulleys".
+- **`arm/fingers.md`** (**done**): a leave-out bullet on the slips' operating lengths and H1's excursion.
+- **`arm/scaling.md`** (**done**): the five men's wrist-bending column (1.12, 1.12, 0.89, 1.17, 1.72; mean 1.20); F5's 81.75 N·m.
+- **`muscle/whole-arm-1d.md`** (**done**): 0.04°, deltoid 0.50, 0.42°, 10.67° and 0.24°.
+- **`arm/limits.md`** (**done**): item 1 (19.8 N·m, +2.37; 8.65, −0.38; −1.05; 1.69 SD; 0.93).
+- **`accuracy/disagreements.md`** (**done**):
+  - the H2r count line;
+  - the bent-wrist entry (19 %, 23 %; cause);
+  - Delp's entry;
+  - a new entry for the held-tendons window and the pulley checks;
+  - the summary count.
+- **Still to do (book pass):**
+  - Glossary (check `glossary/` first): **cam** (a pulley whose radius changes with the joint's angle), **operating length**.
+  - `muscle/retinacula.md`'s "Strength" paragraph still quotes an older 15.7 N·m at 40° (line-model round).
+  - `arm/fingers.md`'s summary quotes the staged hand's grip as 344 N; T-G1 now prints 337 N (−0.49 SD; 339 before H2r).

@@ -2126,7 +2126,7 @@
       "name": "flexor_digitorum_superficialis",
       "peak_force": 334.6705611857,
       "optimal_fibre_length": 0.0845,
-      "tendon_slack_length": 0.2953228331,
+      "tendon_slack_length": 0.2947454968,
       "pennation": 0.1012290966,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2183,7 +2183,25 @@
               "sense": "negative",
               "least_turn": -1.2736747288,
               "held": true,
-              "friction": 0.03
+              "friction": 0.03,
+              "cam": {
+                "moment_arm": [
+                  0.0,
+                  0.0188824703,
+                  0.0124760331
+                ],
+                "range": [
+                  -0.1569502538,
+                  0.1569502538
+                ],
+                "pulley": 0.0112322576,
+                "zero": [
+                  0.9236738952,
+                  -0.3817994861,
+                  -0.0324913482
+                ],
+                "source": "rolecki1978"
+              }
             }
           }
         }
@@ -2209,9 +2227,9 @@
         },
         {
           "of": "tendon_slack_length",
-          "kind": "chosen",
-          "source": "ward2009",
-          "note": "The path is 355.0 to 403.8 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "kind": "derived",
+          "source": "hauraix2018",
+          "note": "The path in the stated posture with the digits straight (the hand with its digits at zero; its slips' changes from the atlas posture 1.7 to 4.4 mm, weighted by their shares) is 387.5 mm; the fibres at 1 of optimal length there at activation 0.96, the tendon stretched in balance with them. Derived from measured (R45a section 1.2). hauraix2018 (full, HAL author copy; 11 men, 25.5 (2.1) y, no women, so the sexes cannot be weighted equally) measured the index FDS's belly by ultrasound of its myotendinous junction, standing, the elbow at 120 deg (180 straight: 60 deg of flexion), the forearm's rotation not stated, the wrist and the knuckle at 0 and the fingers straight against a plate. Its optimal length is 0.947 (SD 0.017) of the resting belly, and at maximal effort in that posture the belly is (27.3 - 1.4)/27.3 = 0.949 of rest (the tendon's measured stretch at the maximum, Table 1): FDS is at its optimal length at maximal effort with the wrist neutral and the fingers straight. Here: the fibres at 1.00 of optimal length in that posture, the forearm at its zero (judged), every digit straight in the hand with its digits (H2), at the voluntary ceiling 0.96 (biomech_arm::strength::VOLUNTARY, the activation every strength comparison uses) with the tendon stretched in balance; a fibre taken to shorten as its belly does (judged: no aponeurosis strain is measured). The optimum's SD, 4.6 mm of belly, is 0.055 of this FDS's optimal fibre length. Before: the chosen middle-of-range rule ([operating.middle]), which put the fibres at 0.99 of optimal length in this posture (hand H2r diagnosis). Both heads of FDS."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2224,6 +2242,12 @@
           "kind": "derived",
           "source": "holzbaur2007vol",
           "note": "Volume factor 1.0107: Flexor digitorum superficialis, both heads (the FDS row): atlas 64.43 cm3; share 0.1666 (74.2 of the set's 445.3 cm3); target 65.12 cm3; factor 1.0107. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
+        },
+        {
+          "of": "wrist levers",
+          "kind": "measured",
+          "source": "rolecki1978",
+          "note": "Held on the wrist cylinder (radius 11.2 mm) with a cam: mean levers by excursion 14.9 mm from 0 to 40° of flexion and 10.3 mm from 0 to 40° of extension (before the cam 11.7 and 11.3), the measured 14.9 and 10.3; the lever changes linearly within 10° of neutral (judged). FDS: flexion 12.9, 17.4, 19.4, 10.0 mm; extension 10.2, 10.4, 11.0, 9.5 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
         }
       ]
     },
@@ -2231,7 +2255,7 @@
       "name": "flexor_digitorum_superficialis_radial",
       "peak_force": 117.7154399313,
       "optimal_fibre_length": 0.0845,
-      "tendon_slack_length": 0.214917383,
+      "tendon_slack_length": 0.2161951599,
       "pennation": 0.1012290966,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2288,7 +2312,25 @@
               "sense": "negative",
               "least_turn": -1.2736747288,
               "held": true,
-              "friction": 0.03
+              "friction": 0.03,
+              "cam": {
+                "moment_arm": [
+                  0.0,
+                  0.0188824703,
+                  0.0124760331
+                ],
+                "range": [
+                  -0.1569502538,
+                  0.1569502538
+                ],
+                "pulley": 0.0112322576,
+                "zero": [
+                  0.9236738952,
+                  -0.3817994861,
+                  -0.0324913482
+                ],
+                "source": "rolecki1978"
+              }
             }
           }
         }
@@ -2314,9 +2356,9 @@
         },
         {
           "of": "tendon_slack_length",
-          "kind": "chosen",
-          "source": "ward2009",
-          "note": "The path is 279.6 to 318.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "kind": "derived",
+          "source": "hauraix2018",
+          "note": "The path in the stated posture with the digits straight (the hand with its digits at zero; its slips' changes from the atlas posture 3.6 to 6.3 mm, weighted by their shares) is 306.6 mm; the fibres at 1 of optimal length there at activation 0.96, the tendon stretched in balance with them. Derived from measured (R45a section 1.2). hauraix2018 (full, HAL author copy; 11 men, 25.5 (2.1) y, no women, so the sexes cannot be weighted equally) measured the index FDS's belly by ultrasound of its myotendinous junction, standing, the elbow at 120 deg (180 straight: 60 deg of flexion), the forearm's rotation not stated, the wrist and the knuckle at 0 and the fingers straight against a plate. Its optimal length is 0.947 (SD 0.017) of the resting belly, and at maximal effort in that posture the belly is (27.3 - 1.4)/27.3 = 0.949 of rest (the tendon's measured stretch at the maximum, Table 1): FDS is at its optimal length at maximal effort with the wrist neutral and the fingers straight. Here: the fibres at 1.00 of optimal length in that posture, the forearm at its zero (judged), every digit straight in the hand with its digits (H2), at the voluntary ceiling 0.96 (biomech_arm::strength::VOLUNTARY, the activation every strength comparison uses) with the tendon stretched in balance; a fibre taken to shorten as its belly does (judged: no aponeurosis strain is measured). The optimum's SD, 4.6 mm of belly, is 0.055 of this FDS's optimal fibre length. Before: the chosen middle-of-range rule ([operating.middle]), which put the fibres at 0.99 of optimal length in this posture (hand H2r diagnosis). Both heads of FDS."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2329,6 +2371,12 @@
           "kind": "derived",
           "source": "holzbaur2007vol",
           "note": "Volume factor 1.0107: Flexor digitorum superficialis, both heads (the FDS row): atlas 64.43 cm3; share 0.1666 (74.2 of the set's 445.3 cm3); target 65.12 cm3; factor 1.0107. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs. Both heads take the same factor, keeping the atlas split between them (no measured split found)."
+        },
+        {
+          "of": "wrist levers",
+          "kind": "measured",
+          "source": "rolecki1978",
+          "note": "Held on the wrist cylinder (radius 11.2 mm) with a cam: mean levers by excursion 14.9 mm from 0 to 40° of flexion and 10.3 mm from 0 to 40° of extension (before the cam 11.7 and 11.3), the measured 14.9 and 10.3; the lever changes linearly within 10° of neutral (judged). FDS: flexion 12.9, 17.4, 19.4, 10.0 mm; extension 10.2, 10.4, 11.0, 9.5 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
         }
       ]
     },
@@ -2336,7 +2384,7 @@
       "name": "flexor_digitorum_profundus",
       "peak_force": 559.1245727378,
       "optimal_fibre_length": 0.0844,
-      "tendon_slack_length": 0.2071518055,
+      "tendon_slack_length": 0.2094292861,
       "pennation": 0.1221730476,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2393,7 +2441,25 @@
               "sense": "negative",
               "least_turn": -1.0021695331,
               "held": true,
-              "friction": 0.03
+              "friction": 0.03,
+              "cam": {
+                "moment_arm": [
+                  0.0,
+                  0.0194164342,
+                  0.0116270188
+                ],
+                "range": [
+                  -0.1776983979,
+                  0.1776983979
+                ],
+                "pulley": 0.0084448246,
+                "zero": [
+                  0.8514585698,
+                  -0.524406539,
+                  -0.0040106954
+                ],
+                "source": "rolecki1978"
+              }
             }
           }
         }
@@ -2419,9 +2485,9 @@
         },
         {
           "of": "tendon_slack_length",
-          "kind": "chosen",
-          "source": "ward2009",
-          "note": "The path is 275.2 to 306.6 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "kind": "judged",
+          "source": "hauraix2018",
+          "note": "The path in the stated posture with the digits straight (the hand with its digits at zero; its slips' changes from the atlas posture 4.2 to 7.1 mm, weighted by their shares) is 299.3 mm; the fibres at 1 of optimal length there at activation 0.96, the tendon stretched in balance with them. Judged (R45a section 5 step 4). FDP and FPL take FDS's rule ([operating.flexor_digitorum_superficialis_mvc]): optimal length at the voluntary ceiling with the wrist at 0, the digits straight and the elbow at 60 deg. No FDP or FPL sarcomere, fascicle or belly length has been measured against posture in vivo or intraoperatively (R45a section 1.1; data request 1.R45a); FPL's ultrasound fascicle lengths at rest (benoit2025, rakauskas2023) are not normalised to sarcomere length. The thumb straight is the hand's CMC, MCP and IP at zero (judged). Before: the chosen middle-of-range rule, which put the fibres at 1.03 (FDP) and 1.07 (FPL) of optimal length in this posture."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2434,6 +2500,12 @@
           "kind": "derived",
           "source": "holzbaur2007vol",
           "note": "Volume factor 1.4896: Flexor digitorum profundus (FDP): atlas 53.97 cm3; share 0.2057 (91.6 of the set's 445.3 cm3); target 80.39 cm3; factor 1.4896. holzbaur2007vol, Table 2, mean volumes (10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow and shoulder sets): each muscle of the forearm set (the 18 rows of the table outside the elbow and shoulder sets: FCR, PL, FDS, FCU, FDP, FPL, ECRL, ECRB, EDC, EDM, ECU, ANC, APL, EPB, EPL, EIP, SUP, PQ; the labelled volume's forearm group) given its measured share of the set, and the set's total raised from the atlas man's 358.4 cm3 to the measured proportion of the elbow set: the atlas elbow set's 669.6 cm3 (its total at its own measured shares) times the measured ratio of the forearm set to the elbow set, 445.3 / 763.0 = 0.5836 (the atlas draws 0.5352), is 390.8 cm3, 1.0905 times the atlas forearm (the owner's decision on R22b section 5.2; line-model forearm share round). Shares are of the mean volumes, not of the printed fractions, which are rounded to 0.1 per cent, 25 to 50 per cent of the smallest muscles' (R22b section 5.1). Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+        },
+        {
+          "of": "wrist levers",
+          "kind": "measured",
+          "source": "rolecki1978",
+          "note": "Held on the wrist cylinder (radius 8.4 mm) with a cam: mean levers by excursion 14.8 mm from 0 to 40° of flexion and 9.3 mm from 0 to 40° of extension (before the cam 8.9 and 8.6), the measured 14.8 and 9.3; the lever changes linearly within 10° of neutral (judged). FDP: flexion 14.1, 15.9, 19.5, 9.8 mm; extension 9.0, 8.8, 9.9, 9.6 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
         }
       ]
     },
@@ -2441,7 +2513,7 @@
       "name": "flexor_pollicis_longus",
       "peak_force": 160.1720933312,
       "optimal_fibre_length": 0.055,
-      "tendon_slack_length": 0.1415237454,
+      "tendon_slack_length": 0.1476191547,
       "pennation": 0.1221730476,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2524,9 +2596,9 @@
         },
         {
           "of": "tendon_slack_length",
-          "kind": "chosen",
-          "source": "ward2009",
-          "note": "The path is 180.0 to 212.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "kind": "judged",
+          "source": "hauraix2018",
+          "note": "The path in the stated posture with the digits straight (the hand with its digits at zero; its slips' changes from the atlas posture 8.5 to 8.5 mm, weighted by their shares) is 206.5 mm; the fibres at 1 of optimal length there at activation 0.96, the tendon stretched in balance with them. Judged (R45a section 5 step 4). FDP and FPL take FDS's rule ([operating.flexor_digitorum_superficialis_mvc]): optimal length at the voluntary ceiling with the wrist at 0, the digits straight and the elbow at 60 deg. No FDP or FPL sarcomere, fascicle or belly length has been measured against posture in vivo or intraoperatively (R45a section 1.1; data request 1.R45a); FPL's ultrasound fascicle lengths at rest (benoit2025, rakauskas2023) are not normalised to sarcomere length. The thumb straight is the hand's CMC, MCP and IP at zero (judged). Before: the chosen middle-of-range rule, which put the fibres at 1.03 (FDP) and 1.07 (FPL) of optimal length in this posture."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -5175,6 +5247,7 @@
             "friction": 0.03
           }
         },
+        "interphalangeal_excursion": 0.0051000414,
         "source": "lee2015-finger",
         "note": "Held over the knuckles at a moment arm of 12.4 mm (flexes); its first point on the hand is kept (lifted on its side to 2 mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least 25 mm beyond the knuckles' axis and as far as keeps the tendon's length. Index finger MCP flexion moment arm, mean over 0 to 90 degrees (lee2015-finger, full, Table 2, from the attachments of an1979), taken for the lumped fingers (judgement). Held by the A1 and A2 pulleys and the palmar plate."
       },
@@ -5209,6 +5282,7 @@
             "friction": 0.03
           }
         },
+        "interphalangeal_excursion": 0.0051000414,
         "source": "lee2015-finger",
         "note": "Held over the knuckles at a moment arm of 12.4 mm (flexes); its first point on the hand is kept (lifted on its side to 2 mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least 25 mm beyond the knuckles' axis and as far as keeps the tendon's length. As the humero-ulnar head, whose tendons it joins."
       },
@@ -5243,6 +5317,7 @@
             "friction": 0.03
           }
         },
+        "interphalangeal_excursion": 0.0085486817,
         "source": "lee2015-finger",
         "note": "Held over the knuckles at a moment arm of 11.5 mm (flexes); its first point on the hand is kept (lifted on its side to 2 mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least 25 mm beyond the knuckles' axis and as far as keeps the tendon's length. Index finger MCP flexion moment arm, mean over 0 to 90 degrees (lee2015-finger, full, Table 2), taken for the lumped fingers (judgement)."
       },
@@ -5277,6 +5352,7 @@
             "friction": 0.1
           }
         },
+        "interphalangeal_excursion": -0.0000181434,
         "source": "lee2015-finger",
         "note": "Held over the knuckles at a moment arm of 7.4 mm (extends); its first point on the hand is kept (lifted on its side to 2 mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least 25 mm beyond the knuckles' axis and as far as keeps the tendon's length. Index finger MCP extension moment arm, mean over 0 to 90 degrees (lee2015-finger, full, Table 2), taken for the lumped fingers (judgement); held centred over the knuckle by the sagittal bands."
       },
@@ -5311,6 +5387,7 @@
             "friction": 0.1
           }
         },
+        "interphalangeal_excursion": 0.0002170288,
         "source": "lee2015-finger",
         "note": "Held over the knuckles at a moment arm of 7.4 mm (extends); its first point on the hand is kept (lifted on its side to 2 mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least 25 mm beyond the knuckles' axis and as far as keeps the tendon's length. As extensor digitorum, into whose hood it inserts (judgement)."
       },
@@ -5345,6 +5422,7 @@
             "friction": 0.1
           }
         },
+        "interphalangeal_excursion": 0.0012657302,
         "source": "lee2015-finger",
         "note": "Held over the knuckles at a moment arm of 7.4 mm (extends); its first point on the hand is kept (lifted on its side to 2 mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least 25 mm beyond the knuckles' axis and as far as keeps the tendon's length. As extensor digitorum, into whose hood it inserts (judgement)."
       }
