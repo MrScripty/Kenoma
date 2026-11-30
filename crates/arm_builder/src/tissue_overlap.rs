@@ -69,7 +69,10 @@ pub const RELAX_SPACING: f64 = 0.008;
 /// and the curl began with that overlap; twelve left 0.26 mm, but the
 /// curl on those shapes pressed the lateral head 1.1–1.3 mm into the
 /// humerus; nine leave 0.17 mm and the curl stays within its 1 mm checks
-/// (0.38 mm into bone, 0.39 mm between muscles).
+/// (0.38 mm into bone, 0.39 mm between muscles). Tissue round 22: the
+/// first count tried; on the base of that round nine left the long head
+/// 2.89 mm inside the lateral head, unchecked, and [`relax`] now refines
+/// the stages until the balance ends within [`RELAX_TOLERANCE`] (twelve).
 pub const STAGES: usize = 9;
 
 /// The stages of the model before round P17, for the tissue option
@@ -149,6 +152,9 @@ pub struct Separated {
     pub contact_after: (f64, f64),
     /// The balances the overlap was removed over.
     pub stages: usize,
+    /// Each relaxation tried (tissue round 22): its stages and the deepest
+    /// contact point in a bone and in a paired body after it, in metres.
+    pub attempts: Vec<(usize, (f64, f64))>,
 }
 
 /// The signed distance of `point` from one closed surface (negative
@@ -324,6 +330,7 @@ pub fn relax(
     kept: &[Vec<bool>],
     atlas: &[TriangleMesh],
     stages: usize,
+    refine: bool,
 ) -> Result<Separated, BuildError> {
     let fail = |what: &str, error: &dyn std::fmt::Display| {
         BuildError::Spec(format!("relaxing the muscles' overlap: {what}: {error}"))
@@ -362,19 +369,48 @@ pub fn relax(
     let mut stiff = provisional.clone();
     stiff.constants.muscle_shear_modulus.value = RELAX_SHEAR_MODULUS;
     stiff.constants.tendon_shear_modulus.value = RELAX_SHEAR_MODULUS;
-    let mut bodies = TissueArm::build(&assembled, &stiff, &[], &Contact::all(), &settings, &solve)
-        .map_err(|e| fail("the bodies", &e))?;
-    bodies.tissue.augmentation.tolerance = RELAX_TOLERANCE;
-    if std::env::var("KENOMA_RELAX_TRACE").is_ok() {
-        bodies.tissue.trace = Some(|line| eprintln!("relax: {line}"));
-    }
     let skeleton = assembled.model.skeleton();
     let q = assembled.reference_pose();
-    let resting = vec![settings.resting_activation; bodies.bodies.len()];
-    let (in_bone, in_body, load) = bodies
-        .settle(skeleton, &q, &resting, stages)
-        .map_err(|e| fail("the balance", &e))?;
-    let contact_after = (load.deepest_in_obstacle, load.deepest_in_body);
+    // Tissue round 22: the balance must end within its tolerance. Over
+    // nine stages it did not: in its last stages the pressure updates
+    // drove the long head of triceps deeper into the lateral head (to
+    // 2.89 mm) until they stopped as stalled, and the shapes were written
+    // unchecked (`reports/tissue-round22.md`). The removal of the overlap
+    // is a continuation in the overlap tolerated; where a stage's balance
+    // cannot follow it, the stages are made finer ([`refined_stages`]) and
+    // the relaxation is begun again from the atlas shapes, until it ends
+    // within [`RELAX_TOLERANCE`]; a build that does not get there fails.
+    let mut attempts = Vec::new();
+    let mut stages = stages;
+    let (bodies, in_bone, in_body, contact_after) = loop {
+        let mut bodies =
+            TissueArm::build(&assembled, &stiff, &[], &Contact::all(), &settings, &solve)
+                .map_err(|e| fail("the bodies", &e))?;
+        bodies.tissue.augmentation.tolerance = RELAX_TOLERANCE;
+        if std::env::var("KENOMA_RELAX_TRACE").is_ok() {
+            bodies.tissue.trace = Some(|line| eprintln!("relax: {line}"));
+        }
+        let resting = vec![settings.resting_activation; bodies.bodies.len()];
+        let (in_bone, in_body, load) = bodies
+            .settle(skeleton, &q, &resting, stages)
+            .map_err(|e| fail("the balance", &e))?;
+        let after = (load.deepest_in_obstacle, load.deepest_in_body);
+        attempts.push((stages, after));
+        let within = after.0.max(after.1) <= RELAX_TOLERANCE;
+        if within || !refine {
+            break (bodies, in_bone, in_body, after);
+        }
+        stages = refined_stages(stages);
+        if stages > MOST_STAGES {
+            return Err(fail(
+                "the balance",
+                &format!(
+                    "no stage count up to {MOST_STAGES} ends within {:.2} mm: {attempts:?}",
+                    RELAX_TOLERANCE * 1e3
+                ),
+            ));
+        }
+    };
 
     let built: Vec<TriangleMesh> = provisional
         .muscles
@@ -480,8 +516,20 @@ pub fn relax(
         contact_before: (in_bone, in_body),
         contact_after,
         stages,
+        attempts,
     })
 }
+
+/// The next, finer stage count when a relaxation over `stages` balances
+/// does not end within [`RELAX_TOLERANCE`]: a third more stages, so that
+/// each stage takes three quarters of the step in tolerated overlap
+/// (9, 12, 16, 21, 28). Chosen.
+pub fn refined_stages(stages: usize) -> usize {
+    (stages * 4).div_ceil(3)
+}
+
+/// The most stages [`relax`] refines to before it gives up. Chosen.
+pub const MOST_STAGES: usize = 28;
 
 /// Gap left between a staged body's surface and the committed bodies'
 /// surfaces it is pushed out of ([`push_out`]), in metres. Chosen: a
