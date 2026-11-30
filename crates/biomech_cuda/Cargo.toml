@@ -14,13 +14,23 @@ cuda = ["dep:cudarc", "dep:libloading"]
 
 [dependencies]
 thiserror.workspace = true
-# MIT OR Apache-2.0. The driver API only, loaded at run time.
-cudarc = { version = "0.19", optional = true, default-features = false, features = ["std", "driver", "dynamic-loading", "cuda-13020"] }
+# MIT OR Apache-2.0. The driver API, loaded at run time; NVRTC only for the
+# throughput example (loaded only when it compiles a kernel).
+cudarc = { version = "0.19", optional = true, default-features = false, features = ["std", "driver", "nvrtc", "dynamic-loading", "cuda-13020"] }
 # ISC. Loads cuDSS by absolute path.
 libloading = { version = "0.8", optional = true }
 
 [dev-dependencies]
 faer = { version = "0.24", default-features = false, features = ["std", "sparse-linalg"] }
+
+# The examples measure the GPU; they need the back end.
+[[example]]
+name = "cholesky_bench"
+required-features = ["cuda"]
+
+[[example]]
+name = "throughput"
+required-features = ["cuda"]
 
 # The workspace's lints, except that unsafe code is denied rather than
 # forbidden: the foreign-function module (`src/gpu/ffi.rs`) is the one place

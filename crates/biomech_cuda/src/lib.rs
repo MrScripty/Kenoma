@@ -65,7 +65,9 @@ impl LowerPattern<'_> {
             return invalid("column starts do not run from 0 to the entries");
         }
         for (column, bounds) in self.column_start.windows(2).enumerate() {
-            let [start, end] = [bounds[0], bounds[1]];
+            let &[start, end] = bounds else {
+                return invalid("column starts are not in pairs");
+            };
             if end < start {
                 return invalid("column starts decrease");
             }
@@ -75,7 +77,10 @@ impl LowerPattern<'_> {
             if rows.iter().any(|&row| row < column || row >= self.n) {
                 return invalid("a row is outside the lower triangle");
             }
-            if rows.windows(2).any(|pair| pair[0] >= pair[1]) {
+            if rows
+                .windows(2)
+                .any(|pair| matches!(pair, &[above, below] if above >= below))
+            {
                 return invalid("rows do not increase within a column");
             }
         }
