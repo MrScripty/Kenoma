@@ -4,6 +4,8 @@
 
 **Activation** — the share of a fibre's force-making machinery that is switched on, a number from 0 to 1 that multiplies its active force.
 
+**Activation floor** — the least activation the controller ever asks of a muscle, 0.01 (OpenSim's default); a numerical choice, not a measurement. With the forearm balanced palm down, the floor on the supinators turns it with about 0.15 N·m.
+
 **Activation horizon** — in computed muscle control, the time $T$ in which each activation is steered to close the gap to its wanted value; the controller asks for the activations wanted one horizon ahead, so that they arrive when they are wanted.
 
 **Active force–length curve** — the fraction of the maximum isometric force that a fully active fibre can hold at each normalised length; its value is the length factor.
@@ -21,6 +23,8 @@
 **Assumed value** — a number in a model taken from a published study that assumed it and did not measure it.
 
 **Attachment area** — the part of a muscle's surface that lies on the bone it attaches to.
+
+**Balanced joint** — a joint that nothing but the muscles holds, so the controller must find activations that give its moment as well; the forearm's turn in Naito's task, where people kept the palm up or down by their own muscles. Compare **held joint**.
 
 **Belly** — the thick middle part of a muscle, between its tendons.
 
@@ -105,6 +109,8 @@
 **Gracilis** — a long muscle of the thigh; whole gracilis muscles measured during surgery give the passive stress of human muscle against its length.
 
 **Head** — one of the separate parts in which some muscles begin, each with its own origin; the biceps has two and the triceps three.
+
+**Held joint** — a joint a support keeps still, so the muscles need supply no moment about it; the curl's controller holds the forearm's turn this way. Compare **balanced joint**.
 
 **Hill's hyperbola** — A. V. Hill's 1938 relation between load and shortening speed, $(P + a)(v + b) = (P_0 + a)\,b$.
 
