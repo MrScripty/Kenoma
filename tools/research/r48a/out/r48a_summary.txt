@@ -1,0 +1,84 @@
+R48a summary: MULTIS cine pilot, the membranous layer inside the arm's fat
+12 trials, 8 subjects (4 men)
+
+1. Visibility (rest1 frame): reader A's candidate count against reader B's class
+   MULTIS062-1 M UA_AC probe 14L5: A multiple (2), B multiple
+   MULTIS093-1 F UA_AC probe 14L5: A single (1), B single
+   MULTIS029-1 M LA_AC probe 14L5: A single (1), B weak
+   MULTIS061-1 F LA_AC probe 14L5: A none (0), B none
+   MULTIS036-1 M UA_AD probe 14L5: A single (1), B single
+   MULTIS087-1 F UA_AD probe 14L5: A none (0), B none
+   MULTIS101-1 M LA_AP probe 14L5: A none (0), B none
+   MULTIS057-1 F LA_AP probe 14L5: A single (1), B single
+   MULTIS062-1 M UA_PC probe 9L4: A multiple (3), B multiple
+   MULTIS093-1 F UA_PC probe 9L4: A multiple (2), B multiple
+   MULTIS029-1 M LA_PC probe 14L5: A none (0), B none
+   MULTIS061-1 F LA_PC probe 14L5: A none (0), B none
+   agreement on the class (B's 'weak' counted as single): 12/12
+   reader A: {'multiple': 3, 'single': 4, 'none': 5}; reader B: {'multiple': 3, 'single': 3, 'weak': 1, 'none': 5}
+
+2. Reader A against reader B: DAT of each line B saw (B fascia - B line) against A's nearest
+   MULTIS062-1 UA_AC: B 3.10  A 3.35  |diff| 0.25 mm (multiple)
+   MULTIS062-1 UA_AC: B 1.00  A 1.11  |diff| 0.11 mm (multiple)
+   MULTIS093-1 UA_AC: B 2.95  A 2.67  |diff| 0.28 mm (single)
+   MULTIS029-1 LA_AC: B 2.30  A 1.10  |diff| 1.20 mm (weak)
+   MULTIS036-1 UA_AD: B 1.85  A 1.38  |diff| 0.47 mm (single)
+   MULTIS057-1 LA_AP: B 2.20  A 2.25  |diff| 0.05 mm (single)
+   MULTIS062-1 UA_PC: B 7.90  A 7.71  |diff| 0.19 mm (multiple)
+   MULTIS062-1 UA_PC: B 3.80  A 3.97  |diff| 0.17 mm (multiple)
+   MULTIS062-1 UA_PC: B 2.30  A 2.29  |diff| 0.01 mm (multiple)
+   MULTIS093-1 UA_PC: B 7.30  A 7.04  |diff| 0.26 mm (multiple)
+   MULTIS093-1 UA_PC: B 2.80  A 2.63  |diff| 0.17 mm (multiple)
+   |A - B|: median 0.19 mm, max 1.20 mm over 11 lines
+
+3. Two frames (reader A, rest1 against rest2, both at the least load)
+   matched lines 11: |diff| median 0.07 mm, max 0.13 mm
+   candidate count changed between the frames in 1 of 12 trials: MULTIS093-1 UA_AC (1 vs 2)
+   fascia-line registration (|surface-based - fascia-based|): median 0.57 mm, max 1.01 mm (n 19)
+
+4. SAT and DAT per trial (reader A, mean of the two rest frames), rules S and B
+   MULTIS062-1 M 24 y BMI 24.0 UA_AC: fat 4.39; S SAT/DAT 1.06/3.33 (share 0.24); B 3.3/1.1 (share 0.751)
+   MULTIS093-1 F 26 y BMI 23.4 UA_AC: fat 6.25; S SAT/DAT 3.58/2.67 (share 0.573); B 3.58/2.67 (share 0.573)
+   MULTIS029-1 M 31 y BMI 23.8 LA_AC: fat 6.56; S SAT/DAT 5.43/1.12 (share 0.829); B 5.43/1.12 (share 0.829)
+   MULTIS061-1 F 25 y BMI 25.5 LA_AC: fat 6.29; S SAT/DAT / (share ); B / (share )
+   MULTIS036-1 M 35 y BMI 26.1 UA_AD: fat 4.27; S SAT/DAT 2.85/1.42 (share 0.669); B 2.85/1.42 (share 0.669)
+   MULTIS087-1 F 24 y BMI 22.8 UA_AD: fat 3.47; S SAT/DAT / (share ); B / (share )
+   MULTIS101-1 M 35 y BMI 25.8 LA_AP: fat 4.08; S SAT/DAT / (share ); B / (share )
+   MULTIS057-1 F 26 y BMI 24.5 LA_AP: fat 5.66; S SAT/DAT 3.45/2.21 (share 0.61); B 3.45/2.21 (share 0.61)
+   MULTIS062-1 M 24 y BMI 24.0 UA_PC: fat 11.16; S SAT/DAT 3.52/7.64 (share 0.315); B 8.92/2.24 (share 0.799)
+   MULTIS093-1 F 26 y BMI 23.4 UA_PC: fat 10.56; S SAT/DAT 3.55/7.0 (share 0.337); B 3.55/7.0 (share 0.337)
+   MULTIS029-1 M 31 y BMI 23.8 LA_PC: fat 3.56; S SAT/DAT / (share ); B / (share )
+   MULTIS061-1 F 25 y BMI 25.5 LA_PC: fat 3.14; S SAT/DAT / (share ); B / (share )
+
+5. Per site, sexes weighted equally (the mean of the sexes' values; n = 1 per sex at most)
+   LA_AC rule S: SAT share 0.83 (Male only; Male 0.83)
+   LA_AC rule B: SAT share 0.83 (Male only; Male 0.83)
+   LA_AP rule S: SAT share 0.61 (Female only; Female 0.61)
+   LA_AP rule B: SAT share 0.61 (Female only; Female 0.61)
+   LA_PC rule S: no line in either sex
+   LA_PC rule B: no line in either sex
+   UA_AC rule S: SAT share 0.41 (both sexes; Male 0.24, Female 0.57)
+   UA_AC rule B: SAT share 0.66 (both sexes; Male 0.75, Female 0.57)
+   UA_AD rule S: SAT share 0.67 (Male only; Male 0.67)
+   UA_AD rule B: SAT share 0.67 (Male only; Male 0.67)
+   UA_PC rule S: SAT share 0.33 (both sexes; Male 0.32, Female 0.34)
+   UA_PC rule B: SAT share 0.57 (both sexes; Male 0.80, Female 0.34)
+
+6. Against yamada2024's derived forearm share 0.13 (R47a 2.2)
+   forearm trials 6; with a candidate line 2; shares (rule S) MULTIS029-1 LA_AC 0.829, MULTIS057-1 LA_AP 0.61
+   lowest forearm share seen 0.61; a line at 0.13 of the fat would lie 0.63 mm below the skin on these forearms (mean fat 4.88 mm)
+
+7. Under the probe (indentation trials, rest1 against the peak-force frame, reader A)
+   MULTIS062-1 UA_AC: F 1.41 -> 8.77 N, MULTIS fat 4.41 -> 4.01 mm; lines' DAT 3.35->2.63 1.11->0.78; shallowest line's SAT 1.06 -> 1.38; share of the fat's thinning below it 1.80
+   MULTIS093-1 UA_AC: F 0.74 -> 6.0 N, MULTIS fat 6.26 -> 4.72 mm; lines' DAT 2.67->1.44; shallowest line's SAT 3.59 -> 3.28; share of the fat's thinning below it 0.80
+   MULTIS029-1 LA_AC: F 1.14 -> 5.24 N, MULTIS fat 6.56 -> 6.20 mm; lines' DAT 1.10->1.06; shallowest line's SAT 5.46 -> 5.14; share of the fat's thinning below it 0.11
+   MULTIS061-1 LA_AC: F 0.72 -> 4.72 N, MULTIS fat 6.37 -> 5.35 mm; candidates 0 -> 0 (not matched)
+   MULTIS062-1 UA_PC: F 0.37 -> 10.11 N, MULTIS fat 11.21 -> 9.36 mm; lines' DAT 7.71->6.10 3.97->2.86 2.29->1.52; shallowest line's SAT 3.50 -> 3.26; share of the fat's thinning below it 0.87
+   MULTIS093-1 UA_PC: F 0.4 -> 8.25 N, MULTIS fat 10.61 -> 9.50 mm; lines' DAT 7.04->5.83 2.63->2.29; shallowest line's SAT 3.57 -> 3.67; share of the fat's thinning below it 1.09
+   MULTIS029-1 LA_PC: F 1.06 -> 4.81 N, MULTIS fat 3.57 -> 3.11 mm; candidates 0 -> 0 (not matched)
+   MULTIS061-1 LA_PC: F 0.69 -> 6.68 N, MULTIS fat 3.14 -> 2.47 mm; candidates 0 -> 1 (not matched)
+
+8. MULTIS's own repeated readings (trials whose thickness was read three times)
+   MULTIS061-1 LA_AC: 3 readings by 2 distinct user ids, 28 common frames; fat range max 1.50 mm, skin range max 1.06 mm
+   MULTIS087-1 UA_AD: 3 readings by 2 distinct user ids, 3 common frames; fat range max 0.13 mm, skin range max 0.29 mm
+   MULTIS061-1 LA_PC: 3 readings by 2 distinct user ids, 40 common frames; fat range max 0.37 mm, skin range max 0.19 mm
