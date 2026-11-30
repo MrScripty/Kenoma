@@ -1,0 +1,67 @@
+== ST4_SECTION=plane ST4_CROSSED=1
+PlaneStrain, 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A: fat 31.8 (superficial 6.9, deep 24.6) against 62.4 ± 100.7; fat + muscle 366.2 against 591.0 ± 207.5 mm/MPa; muscle 334.4; side/normal -0.000; 8 points, pushes 1.03/6.48 mm, 3160 nodes, 25 s
+UA_P: fat 92.6 (superficial 27.9, deep 64.0) against 272.7 ± 362.0; fat + muscle 527.7 against 922.3 ± 390.9 mm/MPa; muscle 435.1; side/normal -0.000; 8 points, pushes 0.50/5.58 mm, 6386 nodes, 33 s
+LA_A: fat 47.2 (superficial 14.7, deep 32.1) against 85.7 ± 65.6; fat + muscle 183.8 against 314.5 ± 112.5 mm/MPa; muscle 136.6; side/normal 0.000; 9 points, pushes 0.53/3.26 mm, 2920 nodes, 23 s
+LA_P: fat 17.2 (superficial 17.2, deep 17.2) against 36.4 ± 39.2; fat + muscle 153.6 against 263.3 ± 101.6 mm/MPa; muscle 136.4; side/normal 0.000; 9 points, pushes 0.33/3.03 mm, 2044 nodes, 16 s
+== ST4_SECTION=plane ST4_CROSSED=1 ST4_PRESTRETCH=low
+PlaneStrain, 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.021, 1.021), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A: fat 35.0 (superficial 8.1, deep 26.7) against 62.4 ± 100.7; fat + muscle 392.1 against 591.0 ± 207.5 mm/MPa; muscle 357.1; side/normal 0.000; 8 points, pushes 1.19/7.00 mm, 3160 nodes, 29 s
+UA_P: fat 100.2 (superficial 30.4, deep 69.1) against 272.7 ± 362.0; fat + muscle 570.2 against 922.3 ± 390.9 mm/MPa; muscle 470.0; side/normal -0.000; 8 points, pushes 0.57/6.06 mm, 6386 nodes, 38 s
+LA_A: fat 51.5 (superficial 17.0, deep 34.0) against 85.7 ± 65.6; fat + muscle 200.5 against 314.5 ± 112.5 mm/MPa; muscle 148.9; side/normal 0.000; 9 points, pushes 0.62/3.60 mm, 2920 nodes, 25 s
+LA_P: fat 14.2 (superficial 14.2, deep 14.2) against 36.4 ± 39.2; fat + muscle 165.2 against 263.3 ± 101.6 mm/MPa; muscle 151.0; side/normal 0.000; 8 points, pushes 0.39/3.27 mm, 2044 nodes, 15 s
+== ST4_SECTION=plane ST4_CROSSED=1 ST4_PRESTRETCH=high
+PlaneStrain, 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.1, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A: fat 31.3 (superficial 6.4, deep 24.6) against 62.4 ± 100.7; fat + muscle 360.4 against 591.0 ± 207.5 mm/MPa; muscle 329.0; side/normal 0.000; 8 points, pushes 1.01/6.41 mm, 3160 nodes, 23 s
+UA_P: fat 90.8 (superficial 27.2, deep 62.9) against 272.7 ± 362.0; fat + muscle 516.6 against 922.3 ± 390.9 mm/MPa; muscle 425.9; side/normal 0.000; 9 points, pushes 0.49/5.53 mm, 6386 nodes, 34 s
+LA_A: fat 46.5 (superficial 14.4, deep 31.7) against 85.7 ± 65.6; fat + muscle 181.0 against 314.5 ± 112.5 mm/MPa; muscle 134.5; side/normal 0.000; 9 points, pushes 0.52/3.20 mm, 2920 nodes, 25 s
+LA_P: fat 16.4 (superficial 16.4, deep 16.4) against 36.4 ± 39.2; fat + muscle 150.1 against 263.3 ± 101.6 mm/MPa; muscle 133.7; side/normal 0.000; 9 points, pushes 0.32/2.97 mm, 2044 nodes, 14 s
+== ST4_SECTION=plane ST4_CROSSED=1 ST4_PRESTRETCH=unstretched
+PlaneStrain, 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.0, 1.0), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A: fat 38.2 (superficial 8.1, deep 29.7) against 62.4 ± 100.7; fat + muscle 405.0 against 591.0 ± 207.5 mm/MPa; muscle 366.8; side/normal -0.000; 9 points, pushes 1.32/7.46 mm, 3160 nodes, 55 s
+UA_P: fat 104.5 (superficial 33.0, deep 70.7) against 272.7 ± 362.0; fat + muscle 595.5 against 922.3 ± 390.9 mm/MPa; muscle 491.0; side/normal 0.000; 8 points, pushes 0.63/6.31 mm, 6386 nodes, 49 s
+LA_A: fat 53.8 (superficial 17.8, deep 35.5) against 85.7 ± 65.6; fat + muscle 209.5 against 314.5 ± 112.5 mm/MPa; muscle 155.6; side/normal -0.000; 8 points, pushes 0.70/3.74 mm, 2920 nodes, 24 s
+LA_P: fat 20.5 (superficial 20.5, deep 20.5) against 36.4 ± 39.2; fat + muscle 172.2 against 263.3 ± 101.6 mm/MPa; muscle 151.6; side/normal -0.000; 8 points, pushes 0.43/3.40 mm, 2044 nodes, 15 s
+== ST4_SECTION=plane ST4_CROSSED=1 ST4_EDGES=dead
+PlaneStrain, 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges DeadLoad, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A: fat 31.8 (superficial 6.9, deep 24.6) against 62.4 ± 100.7; fat + muscle 366.0 against 591.0 ± 207.5 mm/MPa; muscle 334.2; side/normal 0.000; 8 points, pushes 1.03/6.48 mm, 3160 nodes, 26 s
+UA_P: fat 92.7 (superficial 28.0, deep 64.0) against 272.7 ± 362.0; fat + muscle 527.6 against 922.3 ± 390.9 mm/MPa; muscle 435.0; side/normal -0.000; 8 points, pushes 0.50/5.58 mm, 6386 nodes, 30 s
+LA_A: fat 47.2 (superficial 14.7, deep 32.0) against 85.7 ± 65.6; fat + muscle 183.6 against 314.5 ± 112.5 mm/MPa; muscle 136.3; side/normal -0.000; 9 points, pushes 0.53/3.25 mm, 2920 nodes, 24 s
+LA_P: fat 17.2 (superficial 17.2, deep 17.2) against 36.4 ± 39.2; fat + muscle 153.4 against 263.3 ± 101.6 mm/MPa; muscle 136.2; side/normal -0.000; 9 points, pushes 0.33/3.03 mm, 2044 nodes, 13 s
+== ST4_SECTION=plane ST4_CROSSED=1 ST4_SIDE=measured
+PlaneStrain, 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load true, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A: no result (element 900: the deformation gradient has non-positive determinant -14.531960308144761), 102 s
+UA_P: no result (element 2647: the deformation gradient has non-positive determinant -0.4378043618360247), 154 s
+LA_A: no result (element 1021: the deformation gradient has non-positive determinant -0.5046368584511705), 83 s
+LA_P: no result (element 1091: the deformation gradient has non-positive determinant -0.2545463435479959), 44 s
+outside: ["UA_A: no result", "UA_P: no result", "LA_A: no result", "LA_P: no result"]
+== ST4_SECTION=plane ST4_CROSSED=1 ST4_LAYERS=one
+PlaneStrain, 1 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A: fat 32.9 (superficial 32.9, deep 32.9) against 62.4 ± 100.7; fat + muscle 363.3 against 591.0 ± 207.5 mm/MPa; muscle 330.4; side/normal -0.000; 9 points, pushes 1.03/6.54 mm, 3002 nodes, 22 s
+UA_P: fat 93.8 (superficial 93.8, deep 93.8) against 272.7 ± 362.0; fat + muscle 519.2 against 922.3 ± 390.9 mm/MPa; muscle 425.3; side/normal -0.000; 9 points, pushes 0.50/5.55 mm, 6180 nodes, 30 s
+LA_A: fat 46.9 (superficial 46.9, deep 46.9) against 85.7 ± 65.6; fat + muscle 178.9 against 314.5 ± 112.5 mm/MPa; muscle 132.0; side/normal -0.000; 8 points, pushes 0.52/3.14 mm, 2774 nodes, 18 s
+LA_P: fat 17.2 (superficial 17.2, deep 17.2) against 36.4 ± 39.2; fat + muscle 153.6 against 263.3 ± 101.6 mm/MPa; muscle 136.4; side/normal 0.000; 9 points, pushes 0.33/3.03 mm, 2044 nodes, 18 s
+== ST4_SECTION=plane ST4_CROSSED=1 ST4_SHARE=0.3
+PlaneStrain, 2 fat layer(s) (share 0.3; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A: fat 33.9 (superficial 0.3, deep 33.4) against 62.4 ± 100.7; fat + muscle 366.0 against 591.0 ± 207.5 mm/MPa; muscle 332.1; side/normal 0.000; 9 points, pushes 1.02/6.57 mm, 3002 nodes, 24 s
+UA_P: fat 91.8 (superficial 9.1, deep 82.1) against 272.7 ± 362.0; fat + muscle 526.5 against 922.3 ± 390.9 mm/MPa; muscle 434.7; side/normal -0.000; 8 points, pushes 0.50/5.59 mm, 6180 nodes, 35 s
+LA_A: fat 48.8 (superficial 3.2, deep 45.2) against 85.7 ± 65.6; fat + muscle 185.9 against 314.5 ± 112.5 mm/MPa; muscle 137.1; side/normal -0.000; 9 points, pushes 0.53/3.31 mm, 2920 nodes, 21 s
+LA_P: fat 17.2 (superficial 17.2, deep 17.2) against 36.4 ± 39.2; fat + muscle 153.6 against 263.3 ± 101.6 mm/MPa; muscle 136.4; side/normal 0.000; 9 points, pushes 0.33/3.03 mm, 2044 nodes, 16 s
+== ST4_SECTION=plane ST4_CROSSED=1 ST4_SHARE=0.7
+PlaneStrain, 2 fat layer(s) (share 0.7; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A: fat 32.2 (superficial 16.9, deep 15.0) against 62.4 ± 100.7; fat + muscle 366.7 against 591.0 ± 207.5 mm/MPa; muscle 334.5; side/normal -0.000; 8 points, pushes 1.03/6.49 mm, 3002 nodes, 21 s
+UA_P: fat 94.4 (superficial 52.0, deep 41.6) against 272.7 ± 362.0; fat + muscle 527.0 against 922.3 ± 390.9 mm/MPa; muscle 432.6; side/normal -0.000; 8 points, pushes 0.50/5.57 mm, 6180 nodes, 29 s
+LA_A: fat 47.1 (superficial 28.0, deep 18.7) against 85.7 ± 65.6; fat + muscle 182.3 against 314.5 ± 112.5 mm/MPa; muscle 135.2; side/normal 0.000; 9 points, pushes 0.53/3.21 mm, 2920 nodes, 22 s
+LA_P: fat 17.2 (superficial 17.2, deep 17.2) against 36.4 ± 39.2; fat + muscle 153.6 against 263.3 ± 101.6 mm/MPa; muscle 136.4; side/normal 0.000; 9 points, pushes 0.33/3.03 mm, 2044 nodes, 17 s
+== ST4_SECTION=plane ST4_CROSSED=1 ST4_MU_DEEP_SCALE=0.5
+PlaneStrain, 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×0.5), extent ×1
+UA_A: fat 35.5 (superficial 9.3, deep 25.9) against 62.4 ± 100.7; fat + muscle 377.6 against 591.0 ± 207.5 mm/MPa; muscle 342.1; side/normal -0.000; 9 points, pushes 1.06/6.79 mm, 3160 nodes, 25 s
+UA_P: fat 111.0 (superficial 34.2, deep 76.2) against 272.7 ± 362.0; fat + muscle 563.0 against 922.3 ± 390.9 mm/MPa; muscle 451.9; side/normal 0.000; 8 points, pushes 0.54/5.96 mm, 6386 nodes, 36 s
+LA_A: fat 54.6 (superficial 17.8, deep 36.3) against 85.7 ± 65.6; fat + muscle 199.2 against 314.5 ± 112.5 mm/MPa; muscle 144.6; side/normal -0.000; 8 points, pushes 0.57/3.49 mm, 2920 nodes, 21 s
+LA_P: fat 17.2 (superficial 17.2, deep 17.2) against 36.4 ± 39.2; fat + muscle 153.6 against 263.3 ± 101.6 mm/MPa; muscle 136.4; side/normal 0.000; 9 points, pushes 0.33/3.03 mm, 2044 nodes, 15 s
+== ST4_SECTION=plane ST4_CROSSED=1 ST4_POSTERIOR_TWO=1
+PlaneStrain, 2 fat layer(s) (share 0.5; posterior forearm two: true), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A: fat 31.8 (superficial 6.9, deep 24.6) against 62.4 ± 100.7; fat + muscle 366.2 against 591.0 ± 207.5 mm/MPa; muscle 334.4; side/normal -0.000; 8 points, pushes 1.03/6.48 mm, 3160 nodes, 23 s
+UA_P: fat 92.6 (superficial 27.9, deep 64.0) against 272.7 ± 362.0; fat + muscle 527.7 against 922.3 ± 390.9 mm/MPa; muscle 435.1; side/normal -0.000; 8 points, pushes 0.50/5.58 mm, 6386 nodes, 27 s
+LA_A: fat 47.2 (superficial 14.7, deep 32.1) against 85.7 ± 65.6; fat + muscle 183.8 against 314.5 ± 112.5 mm/MPa; muscle 136.6; side/normal 0.000; 9 points, pushes 0.53/3.26 mm, 2920 nodes, 22 s
+LA_P: fat 17.7 (superficial 1.5, deep 16.0) against 36.4 ± 39.2; fat + muscle 157.8 against 263.3 ± 101.6 mm/MPa; muscle 140.1; side/normal -0.000; 8 points, pushes 0.33/3.20 mm, 2044 nodes, 12 s
