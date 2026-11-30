@@ -501,6 +501,12 @@ Listed, not sent.
 | Nataraj R, Li ZM (`nataraj2015`, `nataraj2013a`): per-subject plateau angles and each subject's calibration transform (first metacarpal against the second) | [10.1016/j.jbiomech.2014.12.040](https://doi.org/10.1016/j.jbiomech.2014.12.040) | Table 1's angles are fitted intercepts at no band, outside the tested range, and its CMC frame is a calibration block's; with the transforms the CMC could be carried into Cooney's frame | H2o 2 | researchers |
 | Jacobson MD et al. (1992) (`jacobson1992`): the donors' sex (already asked, 1.H2n), and the flexor digiti minimi's fibre and muscle lengths per limb | [10.1016/0363-5023(92)90446-V](https://doi.org/10.1016/0363-5023(92)90446-V) | FDM's pooled fibre (48.2 mm at 2.7 µm) is longer than the donor's measured path, so FDM keeps the donor's 33.6 mm; its spread (13.7 mm SD) is the largest in Table I | H2o 1 | researchers (Lieber lab) |
 
+### 1.LG1 From ligament round LG1 (elbow MCL footprints, stiffness and calibration window, `ligaments-lg1.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Reynolds et al. (2024) (`reynolds2024`), per-specimen cross-sections and lengths of the anterior bundle | | The in situ stiffness (42.7 ± 24.9 N/mm) converted to the body's modulus needs each specimen's section, which the paper does not print. On the model's 9.12 mm² the stiffness puts 100 N past the pooled failure strain, while the pooled failure load over failure strain implies about 263 N/mm. The sections would show which measurement the conflict comes from | LG1 | authors (listed, not sent) |
+
 ### 1.LS1 From lane LS1 (elbow flexor load sharing tested like for like, `sharing-ls1.md`)
 
 | Citation | DOI | What it would give us | Reports | Route |
