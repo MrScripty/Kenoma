@@ -3207,3 +3207,9 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
   - `muscle/whole-arm-1d.md`, "Five more men": 0.93 and 0.74. The model now gives 0.93 and 0.81.
   - `muscle/whole-arm-1d.md`, "Turning the forearm": the biceps's largest supination lever at elbow 85° is quoted as 11.0 mm. The model now prints 9.4 mm at 40° of pronation; the Murray 1995 check still passes.
   - `arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`: with stage 4b's items, add brachialis's late peak (109°, the same cause judged as the biceps's), the triceps's constant lever against `sugisaki2010`'s fall, and the variant's supination levers (+2.8 SD).
+
+## GPU1 — the GPU back end (`reports/gpu1-cuda-solver.md`)
+
+- **`solving/linear-systems.md`, new section "On the CPU or on the GPU"** (written in the lane): quotes the measured arithmetic rates (0.75 against 46 trillion operations a second, 64- and 32-bit) and the agreement of the two devices' steps (about one part in 10¹³). Re-check if the machine or cuDSS changes. The summary bullet names the GPU.
+- `solving/two-runs.md` could add the GPU run as a worked example of a path change judged against the default's spread (section 2.3 of the report: 0.43° and 21.6 N against a 10⁻⁵ change of the shift's 0.37° and 27.5 N).
+- No other chapter number changed.
