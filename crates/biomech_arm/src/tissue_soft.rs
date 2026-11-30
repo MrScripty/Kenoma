@@ -373,6 +373,8 @@ pub struct SleeveFacts {
     pub olecranon_triangles: usize,
     /// Thinnest and thickest fat built, mm.
     pub fat_range: (f64, f64),
+    /// Wedges left out because the rings turned them inside out as built.
+    pub dropped_wedges: usize,
     /// The humerus's joint centre, the elbow's centre, and the unit axes of
     /// the upper arm and the forearm, in the atlas pose (world frame).
     pub shoulder: Vector3<f64>,
@@ -556,6 +558,15 @@ pub(crate) fn add_skin(
         1,
         2 * count,
     );
+    // A wedge the hull's rays turn inside out as built (where the rings of
+    // the upper arm and of the forearm meet at the elbow, or where the fat
+    // is a fraction of a millimetre over bone) is left out and counted.
+    let before = wedges.len();
+    let wedges: Vec<[usize; 6]> = wedges
+        .into_iter()
+        .filter(|w| biomech::tissue::prism::Wedge::new(&w.map(|n| nodes[n])).is_ok())
+        .collect();
+    let dropped_wedges = before - wedges.len();
     let fat_layer = match PrismLayer::new(
         &nodes,
         wedges,
@@ -731,6 +742,7 @@ pub(crate) fn add_skin(
         touching: touching.len(),
         olecranon_triangles,
         fat_range,
+        dropped_wedges,
         shoulder,
         elbow,
         arm_axis,
@@ -820,7 +832,31 @@ pub(crate) fn add_soft(
         })
         .collect::<Vec<_>>();
     let mut facts = SoftFacts::default();
+    if parts.skin {
+        facts.skin = add_skin(tissue, arm, bones, &carriers, spacing)?;
+    }
     if parts.pads {
+        // The deep fascia over the cubital fossa: the sleeve's inner face.
+        let fascia: Vec<[Vector3<f64>; 3]> = facts
+            .skin
+            .as_ref()
+            .map(|sleeve| {
+                let x = tissue.positions(sleeve.body);
+                let n = sleeve.ring_nodes;
+                let mut faces = Vec::new();
+                for r in 0..sleeve.rings.saturating_sub(1) {
+                    for k in 0..n {
+                        let a = x[r * n + k];
+                        let b = x[r * n + (k + 1) % n];
+                        let c = x[(r + 1) * n + (k + 1) % n];
+                        let d = x[(r + 1) * n + k];
+                        faces.push([a, b, c]);
+                        faces.push([a, c, d]);
+                    }
+                }
+                faces
+            })
+            .unwrap_or_default();
         facts.pads = crate::tissue_fat_pads::add_pads(
             tissue,
             arm,
@@ -828,10 +864,8 @@ pub(crate) fn add_soft(
             &carriers,
             spacing,
             f64::from(parts.pad_percent) / 100.0,
+            &fascia,
         )?;
-    }
-    if parts.skin {
-        facts.skin = add_skin(tissue, arm, bones, &carriers, spacing)?;
     }
     Ok(facts)
 }

@@ -160,6 +160,7 @@ fn layer_on(
     floor: u32,
     reach: f64,
     keep: &dyn Fn(&Vector3<f64>) -> bool,
+    roof: &[[Vector3<f64>; 3]],
 ) -> Option<(
     Vec<Vector3<f64>>,
     Vec<[usize; 6]>,
@@ -180,12 +181,13 @@ fn layer_on(
     if base.is_empty() {
         return None;
     }
-    let caps: Vec<[Vector3<f64>; 3]> = file
+    let mut caps: Vec<[Vector3<f64>; 3]> = file
         .interfaces
         .iter()
         .filter(|i| (i.a == label || i.b == label) && i.a != floor && i.b != floor)
         .flat_map(|i| i.triangles.iter().map(|t| t.map(point)))
         .collect();
+    caps.extend_from_slice(roof);
     let mut local: HashMap<u32, usize> = HashMap::new();
     let mut inner_x = Vec::new();
     let triangles: Vec<[usize; 3]> = base
@@ -207,17 +209,68 @@ fn layer_on(
             normals[v] += n;
         }
     }
+    // The voxel surface's normals, smoothed once over each node's
+    // neighbours, so that the offsets of a concave floor cross less.
+    let raw: Vec<Vector3<f64>> = normals
+        .iter()
+        .map(|n| n.try_normalize(1e-18).unwrap_or(Vector3::x()))
+        .collect();
+    let mut smooth = raw.clone();
+    for t in &triangles {
+        for &a in t {
+            for &b in t {
+                if a != b {
+                    smooth[a] += raw[b] * 0.5;
+                }
+            }
+        }
+    }
+    let normals: Vec<Vector3<f64>> = smooth
+        .iter()
+        .map(|n| n.try_normalize(1e-18).unwrap_or(Vector3::x()))
+        .collect();
     let mut depth = Vec::with_capacity(count);
     for (x, n) in inner_x.iter().zip(&normals) {
-        let n = n.try_normalize(1e-18).unwrap_or(Vector3::x());
-        depth.push(ray(x, &n, &caps, reach).unwrap_or(reach).max(0.5e-3));
+        depth.push(ray(x, n, &caps, reach).unwrap_or(reach).max(0.5e-3));
     }
-    let outer_x: Vec<Vector3<f64>> = inner_x
-        .iter()
-        .zip(&normals)
-        .zip(&depth)
-        .map(|((x, n), d)| x + n.try_normalize(1e-18).unwrap_or(Vector3::x()) * *d)
-        .collect();
+    let offset = |depth: &[f64]| -> Vec<Vector3<f64>> {
+        inner_x
+            .iter()
+            .zip(&normals)
+            .zip(depth)
+            .map(|((x, n), d)| x + n * *d)
+            .collect()
+    };
+    // Where the offsets still cross (a wedge inside out), the depth at the
+    // wedge's corners is shortened by a quarter, up to eight times.
+    for _ in 0..8 {
+        let outer_x = offset(&depth);
+        let mut shorten = vec![false; count];
+        for t in &triangles {
+            let corners = [
+                inner_x[t[0]],
+                inner_x[t[1]],
+                inner_x[t[2]],
+                outer_x[t[0]],
+                outer_x[t[1]],
+                outer_x[t[2]],
+            ];
+            if biomech::tissue::prism::Wedge::new(&corners).is_err() {
+                for &v in t {
+                    shorten[v] = true;
+                }
+            }
+        }
+        if !shorten.contains(&true) {
+            break;
+        }
+        for (d, s) in depth.iter_mut().zip(&shorten) {
+            if *s {
+                *d = (*d * 0.75).max(0.3e-3);
+            }
+        }
+    }
+    let outer_x = offset(&depth);
     let inner: Vec<usize> = (0..count).collect();
     let outer: Vec<usize> = (count..2 * count).collect();
     let (wedges, extra) = layer_between(
@@ -232,6 +285,12 @@ fn layer_on(
     let mut nodes = inner_x.clone();
     nodes.extend(outer_x.iter().copied());
     nodes.extend(extra);
+    // Wedges the surface's normals turn inside out as built (at folds of
+    // the voxel surface) are left out; the volume reported is the rest.
+    let wedges: Vec<[usize; 6]> = wedges
+        .into_iter()
+        .filter(|w| biomech::tissue::prism::Wedge::new(&w.map(|n| nodes[n])).is_ok())
+        .collect();
     let mut areas = membrane_body::node_areas(&inner_x, &triangles);
     areas.extend(membrane_body::node_areas(&outer_x, &triangles));
     let (low, high) = depth
@@ -269,6 +328,7 @@ pub(crate) fn add_pads(
     carriers: &[Carrier<'_>],
     spacing: f64,
     scale: f64,
+    fascia: &[[Vector3<f64>; 3]],
 ) -> Result<Vec<PadFacts>, CoupledError> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -342,8 +402,11 @@ pub(crate) fn add_pads(
         ),
     ] {
         let keep = |p: &Vector3<f64>| !front_only || (p - elbow).dot(&front) > 0.0;
+        // The fossa's roof is the deep fascia: the skin sleeve's inner face
+        // when it is built (else the reach alone bounds it).
+        let roof: &[[Vector3<f64>; 3]] = if front_only { fascia } else { &[] };
         let Some((nodes, wedges, inner, outer, areas, depth)) =
-            layer_on(&file, label, floor, reach, &keep)
+            layer_on(&file, label, floor, reach, &keep, roof)
         else {
             continue;
         };

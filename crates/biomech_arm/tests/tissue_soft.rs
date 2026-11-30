@@ -583,7 +583,7 @@ fn measure_the_soft_tissue_as_built() -> TestResult {
     if let Some(facts) = &soft.skin {
         println!(
             "skin sleeve: {} rings × {}, {} skin triangles ({:.1} cm²), {} wedges ({:.2} cm³ of fat, {:.2}–{:.2} mm); \
-             sliding {:?}; crease {:?}; bound {}; touching {}; {} triangles unstretched over the olecranon",
+             sliding {:?}; crease {:?}; bound {}; touching {}; {} triangles unstretched over the olecranon; {} wedges left out (inside out as built)",
             facts.rings,
             facts.ring_nodes,
             facts.skin_triangles,
@@ -596,7 +596,8 @@ fn measure_the_soft_tissue_as_built() -> TestResult {
             facts.crease,
             facts.bound,
             facts.touching,
-            facts.olecranon_triangles
+            facts.olecranon_triangles,
+            facts.dropped_wedges
         );
     }
     for pad in &soft.pads {
