@@ -1,5 +1,5 @@
 //! A [`System`]'s bricks evaluated and its stiffness assembled on the GPU
-//! (feature `cuda`, [`super::backend::SolverBackend::Cuda`]; lane GPU2).
+//! (feature `cuda`, [`super::super::backend::SolverBackend::Cuda`]; lane GPU2).
 //!
 //! The bricks are most of a tissue system's evaluation: the eight-node
 //! element with its ground substance, fibres and volume law, and the
@@ -16,28 +16,43 @@
 //! - **the volume laws.** Each brick's mean volume ratio comes from the
 //!   device's volume ratios at its Gauss points; the host forms each
 //!   brick's or aggregate's pressure and curvature exactly as
-//!   [`Solid::add_responses`] does and gives the device each brick's two
+//!   [`super::super::solid::Solid::add_responses`] does and gives the device each brick's two
 //!   coefficients;
 //! - **the forces' sum** over the bricks, in the CPU's order, from each
 //!   brick's force (24 numbers) the device returns;
-//! - **every other energy term** ([`EnergyTerm`]), evaluated as on the CPU
-//!   into a matrix of its own over every node, whose blocks are added on the
-//!   device before the reduction; their blocks outside the pattern (contact
-//!   between bodies) are spread on the host, as [`Reduction::reduce`] does.
+//! - **the Prony laws' term** ([`Viscoelastic`]): its bricks are evaluated
+//!   on the device beside the bodies' own (`kernels/prony.cu`), their
+//!   stiffness added to the same blocks; the host gives it the scaled fibre
+//!   law at each point and adds its forces in the term's place among the
+//!   terms;
+//! - **every other energy term** ([`EnergyTerm`]), evaluated as on the CPU,
+//!   in groups of consecutive terms side by side (each group into forces
+//!   and blocks of its own, summed in the order of the groups); the blocks
+//!   inside the pattern are added on the device before the reduction, the
+//!   others (contact between bodies) spread on the host as
+//!   [`super::super::extension::Reduction::reduce`] spreads them.
+//!
+//! The device's copy of the bricks is made once for a set of unchanged
+//! bodies ([`super::super::solid::Solid::identity`]) and shared by every
+//! system of those bodies (a step's searches build a new system each); the
+//! matrix's plan (which brick blocks make each block, and the reduction)
+//! is made per system, when its stiffness is first wanted, on several
+//! threads and with the CPU's reduction's parts in its order.
 //!
 //! The reduced matrix is copied back into the [`BlockMatrix`] the search
 //! holds, so the search, the factorisation and every diagnostic see the
 //! same matrix as before. What differs from the CPU is the order of a few
 //! sums (each brick's own sums are formed in the CPU's order; the bricks'
 //! blocks are summed before the aggregates' and the terms' blocks rather
-//! than body by body) and the last digits of `pow`, `sqrt` and division on
-//! the device: rounding only (`tests/tissue_cuda_bricks.rs`).
+//! than body by body; the terms' sums are grouped) and the last digits of
+//! `pow`, `sqrt` and division on the device: rounding only, measured at a
+//! few parts in 10¹⁶ of the largest entry (`tests/tissue_cuda_bricks.rs`).
 //!
-//! Only the exact stiffness is assembled here ([`Curvature::Exact`]); the
+//! Only the exact stiffness is assembled here ([`super::super::solid::Curvature::Exact`]); the
 //! positive stiffness, which removes each brick's negative curvature by an
 //! eigendecomposition, is rare in the searches (about one iteration in a
 //! hundred) and is formed on the CPU. The bricks' own stiffnesses are
-//! therefore not kept ([`KeptStiffness`]): [`System::positive_stiffness`]
+//! therefore not kept ([`super::KeptStiffness`]): [`System::positive_stiffness`]
 //! finds them missing and evaluates the system on the CPU.
 
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -129,7 +144,7 @@ enum VolumeLaw {
     Shared,
 }
 
-/// An aggregate of bricks sharing one volume law ([`Solid::with_aggregates`]).
+/// An aggregate of bricks sharing one volume law ([`super::super::solid::Solid::with_aggregates`]).
 #[derive(Clone, Debug)]
 struct Aggregate {
     body: usize,
@@ -1075,9 +1090,10 @@ struct TermSums {
     blocks: Vec<Entry>,
 }
 
-/// Every term but `skip` evaluated at `x`, in contiguous groups side by
-/// side (each group's terms one after another, as the CPU adds them), each
-/// group into forces and, when asked, blocks of its own.
+/// Every term but `skip` evaluated at `x`, in groups side by side (the
+/// terms dealt to them in turn; each group's terms one after another, as
+/// the CPU adds them), each group into forces and, when asked, blocks of
+/// its own.
 fn evaluate_terms(
     system: &System<'_>,
     x: &[Vector3<f64>],
@@ -1091,8 +1107,15 @@ fn evaluate_terms(
     #[cfg(not(feature = "parallel"))]
     let threads = 1;
     let groups = (threads * TERM_GROUPS_PER_THREAD).clamp(1, indices.len().max(1));
-    let size = indices.len().div_ceil(groups).max(1);
-    let chunks: Vec<&[usize]> = indices.chunks(size).collect();
+    // The terms dealt to the groups in turn, so that runs of similar terms
+    // (the pairs' contacts) are shared among them; each group's terms in
+    // their order, and the groups' first terms in increasing order.
+    let mut dealt: Vec<Vec<usize>> = vec![Vec::new(); groups];
+    for (place, &index) in indices.iter().enumerate() {
+        dealt[place % groups].push(index);
+    }
+    dealt.retain(|group| !group.is_empty());
+    let chunks: Vec<&[usize]> = dealt.iter().map(Vec::as_slice).collect();
     type Group = (Vec<(usize, f64)>, Vec<Vector3<f64>>, Vec<Entry>);
     // Each group's matrix: every node's own block in its pattern, the rest
     // kept apart.
