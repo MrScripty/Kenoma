@@ -161,3 +161,43 @@ fn a_given_order_is_used_and_checked() -> Result<(), CudaError> {
     ));
     Ok(())
 }
+
+/// A shift formed on the device ([`SparseCholesky::factorise_shifted`])
+/// gives the factor of the same shift formed on the host, bit for bit, and
+/// the same verdict on positive definiteness, try after try.
+#[test]
+fn a_shift_on_the_device_is_the_shift_on_the_host() -> Result<(), CudaError> {
+    let Some(device) = device() else {
+        return Ok(());
+    };
+    let n = 300;
+    let (starts, rows, values) = laplacian(n, -0.02);
+    let pattern = LowerPattern {
+        n,
+        column_start: &starts,
+        row_index: &rows,
+    };
+    let solver = SparseCholesky::analyse(device, pattern, None)?;
+    // Uneven weights on every diagonal entry, as a lumped-mass metric.
+    let positions: Vec<u32> = (0..n).map(|j| starts[j] as u32).collect();
+    let weights: Vec<f64> = (0..n).map(|j| 0.5 + (j % 7) as f64 * 0.1).collect();
+    let base = solver.shift_base(&values, &positions, &weights)?;
+    let rhs: Vec<f64> = (0..n).map(|i| ((i * 13) % 11) as f64 - 5.0).collect();
+    for size in [1e-3, 0.03, 0.3] {
+        let mut shifted = values.clone();
+        for (&place, &weight) in positions.iter().zip(&weights) {
+            let amount = size * weight;
+            shifted[place as usize] += amount;
+        }
+        let on_host = solver.factorise(&shifted)?;
+        let on_device = solver.factorise_shifted(&base, size)?;
+        assert_eq!(on_host.is_some(), on_device.is_some(), "verdicts differ at {size}");
+        if let (Some(host), Some(gpu)) = (on_host, on_device) {
+            let (a, b) = (host.solve(&rhs)?, gpu.solve(&rhs)?);
+            assert!(a.iter().zip(&b).all(|(p, q)| p.to_bits() == q.to_bits()));
+        }
+    }
+    // A position named twice is refused.
+    assert!(solver.shift_base(&values, &[0, 0], &[1.0, 1.0]).is_err());
+    Ok(())
+}

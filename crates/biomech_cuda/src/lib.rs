@@ -28,7 +28,7 @@ pub use error::CudaError;
 #[cfg(feature = "cuda")]
 mod gpu;
 #[cfg(feature = "cuda")]
-pub use gpu::{device, timings, Device, Factor, SparseCholesky, Timings};
+pub use gpu::{device, timings, Device, Factor, ShiftBase, SparseCholesky, Timings};
 /// The brick element evaluated, assembled and reduced on the GPU (only with
 /// the `cuda` feature: its callers are themselves behind it).
 #[cfg(feature = "cuda")]
@@ -37,7 +37,7 @@ pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses};
 #[cfg(not(feature = "cuda"))]
 mod stub;
 #[cfg(not(feature = "cuda"))]
-pub use stub::{device, timings, Device, Factor, SparseCholesky, Timings};
+pub use stub::{device, timings, Device, Factor, ShiftBase, SparseCholesky, Timings};
 
 /// The precision a factor is computed and stored in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

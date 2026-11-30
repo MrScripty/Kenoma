@@ -303,6 +303,14 @@ impl BlockMatrix {
 
     /// `(row, column)` of every block of the pattern, in the order of the
     /// pattern's slots.
+    /// The slot of row `row`'s first block in the pattern, and the columns
+    /// of its blocks there, in order (the GPU's plan, feature `cuda`).
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    pub(super) fn row_pattern(&self, row: usize) -> (usize, &[usize]) {
+        let (start, end) = (self.row_start[row], self.row_start[row + 1]);
+        (start, &self.columns[start..end])
+    }
+
     pub(super) fn pattern_entries(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
         (0..self.node_count()).flat_map(move |row| {
             self.columns[self.row_start[row]..self.row_start[row + 1]]

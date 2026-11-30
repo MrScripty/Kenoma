@@ -257,7 +257,7 @@ impl Extension {
 
     /// The unknowns `node` stands for, with their weights: the node itself
     /// with weight one, or the masters of a tied node.
-    fn targets(&self, node: usize) -> ([usize; 8], [f64; 8], usize) {
+    pub(super) fn targets(&self, node: usize) -> ([usize; 8], [f64; 8], usize) {
         match self.slot.get(node) {
             Some(&slot) if slot != u32::MAX => {
                 let entry = &self.tied[slot as usize];
@@ -456,18 +456,11 @@ impl Reduction {
 impl Reduction {
     /// Each reduced block's parts, in compressed rows: block `s` is
     /// `Σ weights[p] · full block sources[p]` over `p` in `start[s] ..
-    /// start[s + 1]`, in that order (the GPU's reduction, feature `cuda`).
-    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    /// start[s + 1]`, in that order (to check the GPU's plan of it, feature
+    /// `cuda`).
+    #[cfg(all(test, feature = "cuda", not(target_arch = "wasm32")))]
     pub(super) fn parts(&self) -> (&[usize], &[u32], &[f64]) {
         (&self.start, &self.sources, &self.weights)
-    }
-
-    /// Whether every part falls inside the reduced pattern (it does when the
-    /// reduced pattern is made from the full one's groups, as
-    /// [`super::system::System`] makes it).
-    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
-    pub(super) fn outside_is_empty(&self) -> bool {
-        self.outside.is_empty()
     }
 
     /// Whether the reduction was worked out for matrices with the patterns

@@ -192,6 +192,42 @@ impl Direct {
         self.last.as_ref()?.solve(rhs)
     }
 
+    /// `matrix` kept on the GPU for the shifted tries of one iteration
+    /// ([`super::direct::DirectSolver::shift_base`]); `None` on the CPU back
+    /// end, whose tries are made as before.
+    fn shift_base(
+        &mut self,
+        matrix: &BlockMatrix,
+        held: &[Held],
+        weights: Option<&[f64]>,
+    ) -> Option<super::direct::ShiftBase> {
+        if super::backend::selected() != super::backend::SolverBackend::Cuda {
+            return None;
+        }
+        self.analyse(matrix, held);
+        self.solver.as_ref()?.shift_base(matrix, weights)
+    }
+
+    /// [`Self::step`] for `base`'s matrix with its diagonal shifted by
+    /// `size` (times its weights): the outer `None` when the GPU failed
+    /// and the step must be made from the shifted matrix as usual.
+    fn step_shifted(
+        &mut self,
+        base: &super::direct::ShiftBase,
+        size: f64,
+        rhs: &[Vector3<f64>],
+    ) -> Option<Option<Vec<Vector3<f64>>>> {
+        let factor = self.solver.as_ref()?.factorise_shifted(base, size)?;
+        let Some(factor) = factor else {
+            return Some(None);
+        };
+        let step = factor.solve(rhs);
+        if self.keep_last && step.is_some() {
+            self.last = Some(factor);
+        }
+        Some(step)
+    }
+
     /// Whether to keep the last factor for a predictor step.
     fn keep_last(&mut self, keep: bool) {
         self.keep_last = keep;
@@ -213,6 +249,10 @@ impl Direct {
 #[derive(Default)]
 struct Direct;
 
+/// The browser build keeps no matrix on a GPU.
+#[cfg(target_arch = "wasm32")]
+enum ShiftBaseNone {}
+
 #[cfg(target_arch = "wasm32")]
 impl Direct {
     fn step(
@@ -225,6 +265,24 @@ impl Direct {
     }
 
     fn predicted(&mut self, _rhs: &[Vector3<f64>]) -> Option<Vec<Vector3<f64>>> {
+        None
+    }
+
+    fn shift_base(
+        &mut self,
+        _matrix: &BlockMatrix,
+        _held: &[Held],
+        _weights: Option<&[f64]>,
+    ) -> Option<ShiftBaseNone> {
+        None
+    }
+
+    fn step_shifted(
+        &mut self,
+        _base: &ShiftBaseNone,
+        _size: f64,
+        _rhs: &[Vector3<f64>],
+    ) -> Option<Option<Vec<Vector3<f64>>>> {
         None
     }
 
@@ -1371,14 +1429,26 @@ pub fn minimise_with(
                 } else {
                     (continuation_boost / SHIFT_GROWTH).max(1.0)
                 };
+                // The CUDA back end keeps the matrix on the GPU and shifts
+                // it there for each try (lane GPU2): the same shifted
+                // matrix, without a copy per try.
+                let t0 = std::time::Instant::now();
+                let base = direct.shift_base(&stiffness, held, weights);
+                super::tmpprof::add("S: shift base", t0);
                 for _ in 0..fallback::CONTINUATION_TRIES {
                     counters::count(Counter::ShiftedAttempts);
                     let t0 = std::time::Instant::now();
-                    shifted.clone_from(&stiffness);
-                    add_shift(&mut shifted, size * boost, weights, held);
-                    super::tmpprof::add("S: shift copy", t0);
-                    let t0 = std::time::Instant::now();
-                    let stepped = direct.step(&shifted, &downhill, held);
+                    let on_device = base
+                        .as_ref()
+                        .and_then(|base| direct.step_shifted(base, size * boost, &downhill));
+                    let stepped = match on_device {
+                        Some(stepped) => stepped,
+                        None => {
+                            shifted.clone_from(&stiffness);
+                            add_shift(&mut shifted, size * boost, weights, held);
+                            direct.step(&shifted, &downhill, held)
+                        }
+                    };
                     super::tmpprof::add("S: direct step", t0);
                     if let Some(step) = stepped {
                         counters::count(Counter::ShiftedSteps);

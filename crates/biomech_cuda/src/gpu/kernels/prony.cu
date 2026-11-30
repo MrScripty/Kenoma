@@ -128,6 +128,7 @@ extern "C" __global__ void prony_response(
     __shared__ Part part;
     __shared__ double A[81];
     __shared__ double fd[9][9];  // the anisotropic stress's differences, [kl][ij]
+    __shared__ double sgd[9][9]; // Ŝ_G(dE) for the unit dF at (k, l), [kl][rs]
     __shared__ double dir[3];
     __shared__ double unit[3];
     if (t < 8) {
@@ -161,18 +162,31 @@ extern "C" __global__ void prony_response(
             if (which == 0) {
                 // The anisotropic stress's central differences, one (k, l)
                 // per thread, as `matrix_response` forms them.
-                if (ratio != 1.0 && t < 9 && with_stiffness) {
+                // Beside thread 0's point, threads 1-9 difference the
+                // anisotropic stress (one (k, l) each) and threads 10-18
+                // form the Green branches' Ŝ_G(dE) of each unit dF.
+                if (ratio != 1.0 && t >= 1 && t < 10 && with_stiffness) {
+                    int kl = t - 1;
                     double h = 1e-6;
                     double plus[9], minus[9], pp[9], pm[9];
                     for (int e = 0; e < 9; ++e) {
                         plus[e] = f[e];
                         minus[e] = f[e];
                     }
-                    plus[t] = plus[t] + h;
-                    minus[t] = minus[t] - h;
+                    plus[kl] = plus[kl] + h;
+                    minus[kl] = minus[kl] - h;
                     anisotropic_part(plus, dir, pp);
                     anisotropic_part(minus, dir, pm);
-                    for (int e = 0; e < 9; ++e) fd[t][e] = (pp[e] - pm[e]) / (2.0 * h);
+                    for (int e = 0; e < 9; ++e) fd[kl][e] = (pp[e] - pm[e]) / (2.0 * h);
+                }
+                if (green && t >= 10 && t < 19 && with_stiffness) {
+                    int kl = t - 10, k = kl / 3, l = kl % 3;
+                    double de[9];
+                    for (int r = 0; r < 3; ++r)
+                        for (int s2 = 0; s2 < 3; ++s2)
+                            de[3 * r + s2] = ((r == l ? f[3 * k + s2] : 0.0)
+                                              + (s2 == l ? f[3 * k + r] : 0.0)) * 0.5;
+                    green_unit_stress(de, ratio, unit, has_unit, sgd[kl]);
                 }
                 if (t == 0) {
                     double none[3] = {0.0, 0.0, 0.0};
@@ -237,12 +251,7 @@ extern "C" __global__ void prony_response(
                         int i = m / 3, j = m % 3, k = n / 3, l = n % 3;
                         if (green) {
                             // dP = dF S + F Ŝ_G(dE) c, dF the unit at (k, l).
-                            double de[9], sg[9];
-                            for (int r = 0; r < 3; ++r)
-                                for (int s2 = 0; s2 < 3; ++s2)
-                                    de[3 * r + s2] = ((r == l ? f[3 * k + s2] : 0.0)
-                                                      + (s2 == l ? f[3 * k + r] : 0.0)) * 0.5;
-                            green_unit_stress(de, ratio, unit, has_unit, sg);
+                            const double* sg = sgd[n];
                             double dp = (i == k ? part.s[3 * l + j] : 0.0)
                                 + ((f[3 * i] * sg[j] + f[3 * i + 1] * sg[3 + j]) + f[3 * i + 2] * sg[6 + j]) * branch;
                             value = value + dp;
@@ -287,6 +296,21 @@ extern "C" __global__ void prony_response(
     if (!with_stiffness) return;
     double* out = blocks + 9 * (64 * b + 8 * a + c);
     for (int e = 0; e < 9; ++e) out[e] = out[e] + hess[e];
+}
+
+// The Levenberg–Marquardt shift of a matrix whose values were copied in
+// from its unshifted base: `values[positions[k]] += size · weights[k]`,
+// each position (a diagonal entry) named once; formed as the CPU forms
+// it (`size · weight` first, then added), so the shifted values are the
+// CPU's bit for bit.
+extern "C" __global__ void shift_diagonal(
+    int count, const unsigned int* positions, const double* weights, double size, double* values
+) {
+    int k = blockIdx.x * blockDim.x + threadIdx.x;
+    if (k >= count) return;
+    double amount = size * weights[k];
+    double* place = values + positions[k];
+    *place = *place + amount;
 }
 
 // Adds `values[9 k + e]` to block `slots[k]` of `out`, for `count` blocks

@@ -35,6 +35,7 @@ pub(crate) struct Kernels {
     pub(crate) reduce_blocks: CudaFunction,
     pub(crate) prony_response: CudaFunction,
     pub(crate) add_blocks: CudaFunction,
+    pub(crate) shift_diagonal: CudaFunction,
 }
 
 /// The kernels for `device`, compiled on the first call; the same answer
@@ -72,6 +73,64 @@ fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
         reduce_blocks: function("reduce_blocks")?,
         prony_response: function("prony_response")?,
         add_blocks: function("add_blocks")?,
+        shift_diagonal: function("shift_diagonal")?,
         _module: module,
     })
+}
+
+/// Adds `size · weights[k]` to `values[positions[k]]` for `k < count`
+/// (`kernels/prony.cu`'s `shift_diagonal`), on `stream`.
+#[allow(unsafe_code)]
+pub(crate) fn shift_diagonal(
+    kernels: &Kernels,
+    stream: &Arc<cudarc::driver::CudaStream>,
+    positions: &cudarc::driver::CudaSlice<u32>,
+    weights: &cudarc::driver::CudaSlice<f64>,
+    count: usize,
+    size: f64,
+    values: &mut cudarc::driver::CudaSlice<f64>,
+) -> Result<(), CudaError> {
+    use cudarc::driver::{LaunchConfig, PushKernelArg};
+    if count == 0 {
+        return Ok(());
+    }
+    let driver = |error: cudarc::driver::DriverError| CudaError::Driver(error.to_string());
+    if positions.len() < count || weights.len() < count {
+        return Err(CudaError::WrongLength {
+            what: "shift positions",
+            expected: count,
+            found: positions.len().min(weights.len()),
+        });
+    }
+    let threads = 256_u32;
+    let count_i32 = i32::try_from(count).map_err(|_| CudaError::TooLarge {
+        what: "shifted entries",
+        value: count,
+    })?;
+    let blocks = u32::try_from(count.div_ceil(256)).map_err(|_| CudaError::TooLarge {
+        what: "shifted entries",
+        value: count,
+    })?;
+    let mut launch = stream.launch_builder(&kernels.shift_diagonal);
+    launch
+        .arg(&count_i32)
+        .arg(positions)
+        .arg(weights)
+        .arg(&size)
+        .arg(values);
+    // SAFETY: one thread per k < count; it reads positions[k] and
+    // weights[k] (both at least `count` long, checked above) and adds to
+    // values[positions[k]]. The caller (`SparseCholesky::shift_base`)
+    // checked every position below the values' length (the pattern's
+    // entries, the length `values` was allocated with) and each named
+    // once, so no two threads write one entry.
+    unsafe {
+        launch.launch(LaunchConfig {
+            grid_dim: (blocks, 1, 1),
+            block_dim: (threads, 1, 1),
+            shared_mem_bytes: 0,
+        })
+    }
+    .map_err(driver)?;
+    Ok(())
 }

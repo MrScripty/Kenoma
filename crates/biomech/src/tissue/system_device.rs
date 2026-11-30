@@ -41,7 +41,7 @@
 //! finds them missing and evaluates the system on the CPU.
 
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use nalgebra::Vector3;
@@ -139,22 +139,61 @@ struct Aggregate {
     first_vector: usize,
 }
 
-/// The device's copy of a system's bricks and the host's working memory.
-pub(super) struct DeviceSystem {
+/// A system's bodies on the GPU, with what the host keeps of them: made
+/// once for a set of unchanged bodies ([`super::super::solid::Solid::identity`])
+/// and shared by every system of those bodies ([`meshes`]); the matrix's
+/// plan and the Prony laws on the device are those of the last system that
+/// used it (`plan_owner`, `prony_owner`).
+struct Mesh {
     bricks: biomech_cuda::Bricks,
     refs: Vec<BrickRef>,
     /// Each brick's corners, in the system's numbering.
     corner_nodes: Vec<[u32; 8]>,
-    /// Whether the matrix's plan is on the device ([`Self::ensure_plan`]).
-    planned: bool,
     /// Each brick's volume (its Gauss points' volumes times their shares,
     /// summed in order) and its Gauss points' volumes.
     volumes: Vec<f64>,
     weights: Vec<[f64; 8]>,
     aggregates: Vec<Aggregate>,
     vector_count: usize,
-    /// The pattern of the matrix the search holds, when no node is tied
-    /// (with tied nodes the reduction knows its pattern).
+    plan_owner: u64,
+    prony_owner: u64,
+}
+
+/// What names a [`Mesh`]: the number of nodes, and each body's identity and
+/// first node.
+type MeshKey = (usize, Vec<(u64, usize)>);
+
+/// The meshes kept, each with its key.
+type KeptMeshes = Mutex<Vec<(MeshKey, Arc<Mutex<Mesh>>)>>;
+
+/// A reduction's parts in compressed rows: starts, sources, weights.
+type Parts = (Vec<u32>, Vec<u32>, Vec<f64>);
+
+/// One band's parts: reduced block, source, weight.
+type Band = Vec<(u32, u32, f64)>;
+
+/// Meshes kept for later systems, the last used last.
+const KEPT_MESHES: usize = 4;
+
+/// The meshes kept, by their keys.
+fn meshes() -> &'static KeptMeshes {
+    static MESHES: std::sync::OnceLock<KeptMeshes> = std::sync::OnceLock::new();
+    MESHES.get_or_init(|| Mutex::new(Vec::new()))
+}
+
+/// A number for each [`DeviceSystem`], naming the owner of a mesh's plan.
+fn next_owner() -> u64 {
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+    NEXT.fetch_add(1, Ordering::Relaxed)
+}
+
+/// One system on the GPU: its bodies' shared [`Mesh`], and its own plan of
+/// the matrix and Prony laws, and working memory.
+pub(super) struct DeviceSystem {
+    owner: u64,
+    mesh: Arc<Mutex<Mesh>>,
+    /// The pattern of the matrix the search holds (the reduced one), once
+    /// the plan is made.
     pattern: Option<Pattern>,
     /// The Prony laws' term evaluated on the GPU, if the system has one.
     prony: Option<PronyPlan>,
@@ -175,7 +214,7 @@ struct PronyPlan {
 }
 
 /// Groups the host's terms are evaluated in, side by side, per thread.
-const TERM_GROUPS_PER_THREAD: usize = 2;
+const TERM_GROUPS_PER_THREAD: usize = 4;
 
 impl System<'_> {
     /// Whether an evaluation with these arguments is made on the GPU.
@@ -249,6 +288,54 @@ impl System<'_> {
 }
 
 impl DeviceSystem {
+    fn new(system: &System<'_>) -> Result<Self, String> {
+        let key: MeshKey = (
+            system.node_count,
+            system
+                .bodies
+                .iter()
+                .map(|body| (body.solid.identity(), body.offset))
+                .collect(),
+        );
+        let mesh = {
+            let mut kept = meshes().lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+            match kept.iter().position(|(other, _)| *other == key) {
+                Some(place) => {
+                    let entry = kept.remove(place);
+                    let mesh = Arc::clone(&entry.1);
+                    kept.push(entry);
+                    mesh
+                }
+                None => {
+                    let mesh = Arc::new(Mutex::new(Mesh::new(system)?));
+                    kept.push((key, Arc::clone(&mesh)));
+                    if kept.len() > KEPT_MESHES {
+                        kept.remove(0);
+                    }
+                    mesh
+                }
+            }
+        };
+        let count = mesh
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .refs
+            .len();
+        let prony = prony_plan(system)?.map(|(plan, _)| plan);
+        Ok(Self {
+            owner: next_owner(),
+            mesh,
+            pattern: None,
+            prony,
+            reduced: Vec::new(),
+            fibre_law: vec![0.0; 24 * count],
+            prony_fibre: vec![0.0; 24 * count],
+            coefficients: vec![0.0; 2 * count],
+        })
+    }
+}
+
+impl Mesh {
     fn new(system: &System<'_>) -> Result<Self, String> {
         let device = biomech_cuda::device().map_err(|error| error.to_string())?;
         let t0 = Instant::now();
@@ -343,80 +430,57 @@ impl DeviceSystem {
             fibred: &fibred,
             fill: &fill,
         };
-        let mut bricks =
+        let bricks =
             biomech_cuda::Bricks::new(device, &mesh).map_err(|error| error.to_string())?;
         super::super::tmpprof::add("B: upload", t0);
-        let t0 = Instant::now();
-        let prony = prony_plan(system, &mut bricks)?;
-        super::super::tmpprof::add("B: prony", t0);
-        let count = refs.len();
         Ok(Self {
-            reduced: Vec::new(),
             bricks,
             refs,
             corner_nodes,
-            planned: false,
             volumes,
             weights: point_weights,
             aggregates,
             vector_count,
-            pattern: None,
-            prony,
-            fibre_law: vec![0.0; 24 * count],
-            prony_fibre: vec![0.0; 24 * count],
-            coefficients: vec![0.0; 2 * count],
+            plan_owner: 0,
+            prony_owner: 0,
         })
     }
+}
+
+impl DeviceSystem {
 
     /// Works out and uploads the plan of the system's matrix (which block
     /// is made of which parts, and its reduction), once, when the stiffness
     /// is first wanted.
-    fn ensure_plan(&mut self, system: &System<'_>) -> Result<(), String> {
-        if self.planned {
+    fn ensure_plan(&mut self, system: &System<'_>, mesh: &mut Mesh) -> Result<(), String> {
+        if mesh.plan_owner == self.owner {
             return Ok(());
         }
         let t0 = Instant::now();
         let full = system.full_pattern_ref();
         super::super::tmpprof::add("B: full pattern", t0);
         let t0 = Instant::now();
-        let reduction = (!system.extension.is_empty()).then(|| system.reduction());
-        super::super::tmpprof::add("B: reduction", t0);
-        let t0 = Instant::now();
-        let (reduce_start, reduce_sources, reduce_weights) = match reduction {
-            Some(reduction) => {
-                if !reduction.outside_is_empty() {
-                    return Err("the reduction has parts outside its pattern".into());
-                }
-                let (start, sources, weights) = reduction.parts();
-                (
-                    start
-                        .iter()
-                        .map(|&value| u32::try_from(value).map_err(|_| "too many parts"))
-                        .collect::<Result<Vec<_>, _>>()?,
-                    sources.to_vec(),
-                    weights.to_vec(),
-                )
-            }
+        let (reduce_start, reduce_sources, reduce_weights) = if system.extension.is_empty() {
             // No tied nodes: the reduced matrix is the full one, each block
             // its own single part.
-            None => {
-                let count = full.pattern_block_count();
-                let identity: Vec<u32> = (0..count)
-                    .map(|slot| u32::try_from(slot).map_err(|_| "too many blocks"))
-                    .collect::<Result<_, _>>()?;
-                let mut start = identity.clone();
-                start.push(u32::try_from(count).map_err(|_| "too many blocks")?);
-                (start, identity, vec![1.0; count])
-            }
+            let count = full.pattern_block_count();
+            let identity: Vec<u32> = (0..count)
+                .map(|slot| u32::try_from(slot).map_err(|_| "too many blocks"))
+                .collect::<Result<_, _>>()?;
+            let mut start = identity.clone();
+            start.push(u32::try_from(count).map_err(|_| "too many blocks")?);
+            (start, identity, vec![1.0; count])
+        } else {
+            reduction_parts(full, system.reduced_pattern(), &system.extension)?
         };
-
-
+        super::super::tmpprof::add("B: reduction", t0);
+        let t0 = Instant::now();
         // Which brick blocks make each block of the full matrix, in the
         // order of the bodies and their bricks.
         let slots = full.pattern_block_count();
         let mut counts = vec![0_u32; slots + 1];
-        let mut targets = Vec::with_capacity(64 * self.refs.len());
-        for corners in &self.corner_nodes {
+        let mut targets = Vec::with_capacity(64 * mesh.refs.len());
+        for corners in &mesh.corner_nodes {
             for &row in corners {
                 for &column in corners {
                     let slot = full
@@ -441,7 +505,7 @@ impl DeviceSystem {
         // The aggregates' pairs of node vectors, block by block.
         let mut pair_counts = vec![0_u32; slots + 1];
         let mut pairs = Vec::new();
-        for (group, aggregate) in self.aggregates.iter().enumerate() {
+        for (group, aggregate) in mesh.aggregates.iter().enumerate() {
             let offset = system.bodies[aggregate.body].offset;
             for (a, &row) in aggregate.nodes.iter().enumerate() {
                 for (b, &column) in aggregate.nodes.iter().enumerate() {
@@ -488,13 +552,17 @@ impl DeviceSystem {
             reduce_sources: &reduce_sources,
             reduce_weights: &reduce_weights,
         };
-        self.bricks
+        mesh.bricks
             .set_plan(&plan)
             .map_err(|error| error.to_string())?;
         super::super::tmpprof::add("B: plan upload", t0);
-        self.reduced = vec![0.0; 9 * self.bricks.reduced_blocks()];
-        self.pattern = system.extension.is_empty().then(|| full.pattern());
-        self.planned = true;
+        self.reduced = vec![0.0; 9 * mesh.bricks.reduced_blocks()];
+        self.pattern = Some(if system.extension.is_empty() {
+            full.pattern()
+        } else {
+            system.reduced_pattern().pattern()
+        });
+        mesh.plan_owner = self.owner;
         Ok(())
     }
 
@@ -507,10 +575,23 @@ impl DeviceSystem {
         stiffness: Option<&mut BlockMatrix>,
     ) -> Result<Result<Evaluation, SolidError>, String> {
         let with_stiffness = stiffness.is_some();
+        let shared = Arc::clone(&self.mesh);
+        let mut guard = shared.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mesh: &mut Mesh = &mut guard;
+        if mesh.prony_owner != self.owner {
+            match prony_plan(system)? {
+                Some((_, laws)) => mesh
+                    .bricks
+                    .set_prony(&laws.flags, &laws.values, &laws.units, &laws.volumes, &laws.history)
+                    .map_err(|error| error.to_string())?,
+                None => clear_prony(&mut mesh.bricks).map_err(|error| error.to_string())?,
+            }
+            mesh.prony_owner = self.owner;
+        }
         let mut lap = super::super::tmpprof::Lap::new(if with_stiffness { "DK: " } else { "DF: " });
         if with_stiffness {
             let started = Instant::now();
-            self.ensure_plan(system)?;
+            self.ensure_plan(system, mesh)?;
             BUILD_NANOS.fetch_add(started.elapsed().as_nanos() as u64, Ordering::Relaxed);
         }
         let positions: Vec<f64> = x.iter().flat_map(|p| [p.x, p.y, p.z]).collect();
@@ -533,14 +614,14 @@ impl DeviceSystem {
                 }
             }
         }
-        let points = self
+        let points = mesh
             .bricks
             .points(&positions)
             .map_err(|error| error.to_string())?;
         lap.mark("points");
         let host = Instant::now();
         if let Some(first) = points.first_inverted {
-            let brick = self.refs.get(first).ok_or("an inverted brick out of range")?;
+            let brick = mesh.refs.get(first).ok_or("an inverted brick out of range")?;
             let j = points
                 .jacobian
                 .get(8 * first..8 * first + 8)
@@ -555,11 +636,11 @@ impl DeviceSystem {
         // ratio.
         let jacobian = points.jacobian.to_vec();
         let stretch = points.stretch.to_vec();
-        fibre_responses(system, &self.refs, &stretch, &mut self.fibre_law);
-        let theta: Vec<f64> = self
+        fibre_responses(system, &mesh.refs, &stretch, &mut self.fibre_law);
+        let theta: Vec<f64> = mesh
             .weights
             .iter()
-            .zip(&self.volumes)
+            .zip(&mesh.volumes)
             .zip(jacobian.chunks_exact(8))
             .map(|((weights, volume), j)| {
                 let mut current = 0.0;
@@ -571,14 +652,14 @@ impl DeviceSystem {
             .collect();
         // Each aggregate's pressure and curvature, as `add_responses` forms
         // them.
-        let mut shares = vec![0.0; self.refs.len()];
-        let mut states = Vec::with_capacity(self.aggregates.len());
-        for aggregate in &self.aggregates {
+        let mut shares = vec![0.0; mesh.refs.len()];
+        let mut states = Vec::with_capacity(mesh.aggregates.len());
+        for aggregate in &mesh.aggregates {
             let solid = system.bodies[aggregate.body].solid;
             let (mut current, mut reference) = (0.0, 0.0);
             for &member in &aggregate.members {
-                let element = self.refs[member].element;
-                let volume = solid.weight(element) * self.volumes[member];
+                let element = mesh.refs[member].element;
+                let volume = solid.weight(element) * mesh.volumes[member];
                 reference += volume;
                 current += volume * theta[member];
             }
@@ -588,7 +669,7 @@ impl DeviceSystem {
             let pressure = kappa * log_theta / theta_a;
             let second = kappa * (1.0 - log_theta) / (theta_a * theta_a);
             for &member in &aggregate.members {
-                shares[member] = pressure * self.volumes[member];
+                shares[member] = pressure * mesh.volumes[member];
             }
             states.push((
                 reference * 0.5 * kappa * log_theta * log_theta,
@@ -597,11 +678,11 @@ impl DeviceSystem {
         }
         // Each brick's volume law: its stiffness gains `alpha dθ dθᵀ +
         // beta ∇²θ` and its force `beta dθ`; its energy `own`.
-        let mut own_energy = vec![0.0; self.refs.len()];
-        for (index, brick) in self.refs.iter().enumerate() {
+        let mut own_energy = vec![0.0; mesh.refs.len()];
+        for (index, brick) in mesh.refs.iter().enumerate() {
             let (alpha, beta) = match brick.volume {
                 VolumeLaw::Own(kappa) => {
-                    let volume = self.volumes[index];
+                    let volume = mesh.volumes[index];
                     let theta = theta[index];
                     let log_theta = theta.ln();
                     let pressure = kappa * log_theta / theta;
@@ -617,7 +698,7 @@ impl DeviceSystem {
         lap.mark("host laws");
         HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
 
-        let responses = self
+        let responses = mesh
             .bricks
             .respond(&self.fibre_law, &self.coefficients, with_stiffness)
             .map_err(|error| error.to_string())?;
@@ -636,7 +717,7 @@ impl DeviceSystem {
                 };
                 prony_fibre_responses(term, plan, &stretch, &mut self.prony_fibre);
                 HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
-                let out = self
+                let out = mesh
                     .bricks
                     .prony(&self.prony_fibre, with_stiffness)
                     .map_err(|error| error.to_string())?;
@@ -650,14 +731,14 @@ impl DeviceSystem {
         // bricks, as `add_brick_responses` adds them.
         let mut energy = 0.0;
         let mut gradient = vec![Vector3::zeros(); x.len()];
-        let mut vectors = vec![0.0; 3 * self.vector_count];
+        let mut vectors = vec![0.0; 3 * mesh.vector_count];
         let mut next_aggregate = 0;
         let mut start = 0;
         for (body_index, body) in system.bodies.iter().enumerate() {
             let count = body.solid.elements().len();
             let mut body_energy = 0.0;
             for index in start..start + count {
-                let brick = &self.refs[index];
+                let brick = &mesh.refs[index];
                 let weight = body.solid.weight(brick.element);
                 let beta = self.coefficients[2 * index + 1];
                 let total_energy = brick_energy[index] + own_energy[index];
@@ -677,15 +758,15 @@ impl DeviceSystem {
             }
             // The body's aggregates: their energies, and the derivative of
             // each one's tissue volume at its nodes.
-            while let Some(aggregate) = self.aggregates.get(next_aggregate) {
+            while let Some(aggregate) = mesh.aggregates.get(next_aggregate) {
                 if aggregate.body != body_index {
                     break;
                 }
                 body_energy += states[next_aggregate].0;
                 if with_stiffness {
                     for &member in &aggregate.members {
-                        let element = self.refs[member].element;
-                        let factor = body.solid.weight(element) * self.volumes[member];
+                        let element = mesh.refs[member].element;
+                        let factor = body.solid.weight(element) * mesh.volumes[member];
                         let nodes = &body.solid.elements()[element].nodes;
                         for (a, node) in nodes.iter().enumerate() {
                             if let Ok(slot) = aggregate.nodes.binary_search(node) {
@@ -737,31 +818,20 @@ impl DeviceSystem {
             let curvature: Vec<f64> = states.iter().map(|&(_, second)| second).collect();
             // The terms' blocks: those in the pattern are added on the GPU
             // before the reduction, the others spread here after it.
-            let mut slots = Vec::new();
-            let mut values = Vec::new();
-            let mut outside = Vec::new();
-            for (row, column, block) in terms.blocks.iter() {
-                match full.slot(*row, *column) {
-                    Some(slot) => {
-                        slots.push(u32::try_from(slot).map_err(|_| "too many blocks")?);
-                        values.extend_from_slice(block.as_slice());
-                    }
-                    None => outside.push((*row, *column, *block)),
-                }
-            }
+            let (slots, values, outside) = sort_blocks(full, &terms.blocks)?;
             HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
             ASSEMBLIES.fetch_add(1, Ordering::Relaxed);
             lap.mark("slots");
-            self.bricks
+            mesh.bricks
                 .assemble(&curvature, &vectors, &slots, &values, &mut self.reduced)
                 .map_err(|error| error.to_string())?;
             lap.mark("assemble");
             let host = Instant::now();
-            let fits = match &self.pattern {
-                Some(pattern) => pattern.matches(out),
-                None => system.reduction().fits(full, out),
-            };
-            if !fits || out.pattern_block_count() != self.bricks.reduced_blocks() {
+            let fits = self
+                .pattern
+                .as_ref()
+                .is_some_and(|pattern| pattern.matches(out));
+            if !fits || out.pattern_block_count() != mesh.bricks.reduced_blocks() {
                 return Err("the search's matrix has another pattern".into());
             }
             out.clear();
@@ -772,13 +842,7 @@ impl DeviceSystem {
             {
                 block.as_mut_slice().copy_from_slice(values);
             }
-            for (row, column, block) in &outside {
-                if system.extension.is_empty() {
-                    out.add(*row, *column, block);
-                } else {
-                    system.extension.spread(*row, *column, block, out);
-                }
-            }
+            spread_outside(&system.extension, &outside, out);
             system.extension.carry(&mut gradient);
             HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
         } else {
@@ -790,6 +854,208 @@ impl DeviceSystem {
     }
 }
 
+/// Rows of the full matrix given to one task while the reduction's parts
+/// are found ([`reduction_parts`]).
+const ROWS_PER_TASK: usize = 128;
+
+/// How each block of `reduced` is made from the blocks of `full`
+/// (`Eᵀ K E`, `E` the map `extension` gives), in compressed rows: block `s`
+/// is `Σ weights[p] · full block sources[p]` over `p` in `start[s] ..
+/// start[s + 1]`. The same parts, in the same order, as
+/// [`super::super::extension::Extension::reduction`] finds them (the full
+/// matrix's blocks in the order of its slots, each spread over its row's
+/// and column's unknowns in turn); found here on several threads, rows in
+/// bands, and sorted by block keeping that order.
+fn reduction_parts(
+    full: &BlockMatrix,
+    reduced: &BlockMatrix,
+    extension: &super::super::extension::Extension,
+) -> Result<Parts, String> {
+    let rows = full.node_count();
+    let band = |first: usize| -> Result<Band, String> {
+        let mut parts = Vec::new();
+        for row in first..(first + ROWS_PER_TASK).min(rows) {
+            let (start, columns) = full.row_pattern(row);
+            let (targets, row_weights, row_count) = extension.targets(row);
+            for (offset, &column) in columns.iter().enumerate() {
+                let source = u32::try_from(start + offset).map_err(|_| "too many blocks")?;
+                let (columns_to, column_weights, column_count) = extension.targets(column);
+                for a in 0..row_count {
+                    for b in 0..column_count {
+                        let slot = reduced
+                            .slot(targets[a], columns_to[b])
+                            .ok_or("the reduction has parts outside its pattern")?;
+                        parts.push((
+                            u32::try_from(slot).map_err(|_| "too many blocks")?,
+                            source,
+                            row_weights[a] * column_weights[b],
+                        ));
+                    }
+                }
+            }
+        }
+        Ok(parts)
+    };
+    let firsts: Vec<usize> = (0..rows).step_by(ROWS_PER_TASK).collect();
+    #[cfg(feature = "parallel")]
+    let bands: Vec<Result<Band, String>> = {
+        use rayon::prelude::*;
+        firsts.par_iter().map(|&first| band(first)).collect()
+    };
+    #[cfg(not(feature = "parallel"))]
+    let bands: Vec<Result<Band, String>> =
+        firsts.iter().map(|&first| band(first)).collect();
+    let bands = bands.into_iter().collect::<Result<Vec<_>, _>>()?;
+    let slots = reduced.pattern_block_count();
+    let mut start = vec![0_u32; slots + 1];
+    for &(slot, _, _) in bands.iter().flatten() {
+        start[slot as usize + 1] += 1;
+    }
+    for slot in 0..slots {
+        start[slot + 1] = start[slot + 1]
+            .checked_add(start[slot])
+            .ok_or("too many parts")?;
+    }
+    let total = start[slots] as usize;
+    let mut sources = vec![0_u32; total];
+    let mut weights = vec![0.0; total];
+    let mut next = start.clone();
+    for &(slot, source, weight) in bands.iter().flatten() {
+        let place = next[slot as usize] as usize;
+        sources[place] = source;
+        weights[place] = weight;
+        next[slot as usize] += 1;
+    }
+    Ok((start, sources, weights))
+}
+
+/// Bands of the reduced matrix's rows the terms' blocks outside the
+/// pattern are spread over, side by side.
+const SPREAD_BANDS: usize = 64;
+
+/// Adds `blocks` (outside the full pattern, in the order of rows and
+/// columns) to the reduced matrix `out`, each spread over the unknowns its
+/// row and column stand for as [`super::super::extension::Extension`]
+/// spreads them; in bands of rows side by side (each block's parts in the
+/// order the blocks come), as the CPU's reduction does.
+fn spread_outside(
+    extension: &super::super::extension::Extension,
+    blocks: &[Entry],
+    out: &mut BlockMatrix,
+) {
+    #[cfg(feature = "parallel")]
+    {
+        let done = out.add_in_bands(SPREAD_BANDS, |band| {
+            let rows = band.rows();
+            for (row, column, block) in blocks {
+                let (targets, row_weights, row_count) = extension.targets(*row);
+                let (columns, column_weights, column_count) = extension.targets(*column);
+                for a in 0..row_count {
+                    if !rows.contains(&targets[a]) {
+                        continue;
+                    }
+                    for b in 0..column_count {
+                        band.add(
+                            targets[a],
+                            columns[b],
+                            &(block * (row_weights[a] * column_weights[b])),
+                        );
+                    }
+                }
+            }
+        });
+        if done.is_some() {
+            return;
+        }
+    }
+    for (row, column, block) in blocks {
+        extension.spread(*row, *column, block, out);
+    }
+}
+
+/// Blocks in the pattern (slots and values) and outside it.
+type Sorted = (Vec<u32>, Vec<f64>, Vec<Entry>);
+
+/// Blocks sorted, keeping their order, by one task.
+const BLOCKS_PER_TASK: usize = 2048;
+
+/// `blocks` split into those in `full`'s pattern (their slots, and their
+/// values, 9 each, column major) and the others, each in its order.
+fn sort_blocks(full: &BlockMatrix, blocks: &[Entry]) -> Result<Sorted, String> {
+    let sort = |chunk: &[Entry]| -> Result<Sorted, String> {
+        let mut sorted: Sorted = (Vec::new(), Vec::new(), Vec::new());
+        for (row, column, block) in chunk {
+            match full.slot(*row, *column) {
+                Some(slot) => {
+                    sorted
+                        .0
+                        .push(u32::try_from(slot).map_err(|_| "too many blocks")?);
+                    sorted.1.extend_from_slice(block.as_slice());
+                }
+                None => sorted.2.push((*row, *column, *block)),
+            }
+        }
+        Ok(sorted)
+    };
+    #[cfg(feature = "parallel")]
+    let parts: Vec<Result<Sorted, String>> = {
+        use rayon::prelude::*;
+        blocks.par_chunks(BLOCKS_PER_TASK).map(sort).collect()
+    };
+    #[cfg(not(feature = "parallel"))]
+    let parts: Vec<Result<Sorted, String>> = blocks.chunks(BLOCKS_PER_TASK).map(sort).collect();
+    let mut all: Sorted = (Vec::new(), Vec::new(), Vec::new());
+    for part in parts {
+        let (slots, values, outside) = part?;
+        all.0.extend(slots);
+        all.1.extend(values);
+        all.2.extend(outside);
+    }
+    Ok(all)
+}
+
+/// A block of a matrix: its row, its column and its value.
+type Entry = (usize, usize, nalgebra::Matrix3<f64>);
+
+/// Bands of rows the groups' blocks are summed in, side by side.
+const MERGE_BANDS: usize = 64;
+
+/// The sum of several lists of blocks (each in the order of rows and
+/// columns, each block once), each block's parts added in the order of the
+/// lists; in the order of rows and columns. Formed in bands of rows side by
+/// side.
+fn merge_blocks(lists: &[Vec<Entry>], rows: usize) -> Vec<Entry> {
+    let size = rows.div_ceil(MERGE_BANDS).max(1);
+    let band = |first: usize| -> Vec<Entry> {
+        let last = first + size;
+        let mut parts: Vec<Entry> = Vec::new();
+        for list in lists {
+            let from = list.partition_point(|&(row, _, _)| row < first);
+            let to = list.partition_point(|&(row, _, _)| row < last);
+            parts.extend_from_slice(&list[from..to]);
+        }
+        // A stable sort keeps each block's parts in the order of the lists.
+        parts.sort_by_key(|&(row, column, _)| (row, column));
+        let mut out: Vec<Entry> = Vec::with_capacity(parts.len());
+        for (row, column, block) in parts {
+            match out.last_mut() {
+                Some(last) if last.0 == row && last.1 == column => last.2 += block,
+                _ => out.push((row, column, block)),
+            }
+        }
+        out
+    };
+    let firsts: Vec<usize> = (0..rows).step_by(size).collect();
+    #[cfg(feature = "parallel")]
+    let bands: Vec<Vec<Entry>> = {
+        use rayon::prelude::*;
+        firsts.par_iter().map(|&first| band(first)).collect()
+    };
+    #[cfg(not(feature = "parallel"))]
+    let bands: Vec<Vec<Entry>> = firsts.iter().map(|&first| band(first)).collect();
+    bands.into_iter().flatten().collect()
+}
+
 /// The host's terms' results ([`evaluate_terms`]).
 struct TermSums {
     /// Each term's energy, in the order of the terms (zero for the Prony
@@ -798,8 +1064,9 @@ struct TermSums {
     /// The index of each group's first term, and each group's forces.
     group_starts: Vec<usize>,
     gradients: Vec<Vec<Vector3<f64>>>,
-    /// Their blocks, each `(row, column)` once, summed group by group.
-    blocks: Vec<(usize, usize, nalgebra::Matrix3<f64>)>,
+    /// Their blocks, each `(row, column)` once, summed group by group, in
+    /// the order of rows and columns.
+    blocks: Vec<Entry>,
 }
 
 /// Every term but `skip` evaluated at `x`, in contiguous groups side by
@@ -820,8 +1087,10 @@ fn evaluate_terms(
     let groups = (threads * TERM_GROUPS_PER_THREAD).clamp(1, indices.len().max(1));
     let size = indices.len().div_ceil(groups).max(1);
     let chunks: Vec<&[usize]> = indices.chunks(size).collect();
-    type Group = (Vec<(usize, f64)>, Vec<Vector3<f64>>, Option<BlockMatrix>);
+    type Group = (Vec<(usize, f64)>, Vec<Vector3<f64>>, Vec<Entry>);
+    let mut lap = super::super::tmpprof::Lap::new(if with_stiffness { "TK: " } else { "TF: " });
     let evaluate = |chunk: &&[usize]| -> Result<Group, SolidError> {
+        let started = Instant::now();
         let mut gradient = vec![Vector3::zeros(); x.len()];
         let mut matrix =
             with_stiffness.then(|| BlockMatrix::for_elements::<[usize; 0]>(x.len(), &[]));
@@ -836,7 +1105,19 @@ fn evaluate_terms(
             )?;
             energies.push((index, value));
         }
-        Ok((energies, gradient, matrix))
+        // The group's blocks no term left zero, in the order of their rows
+        // and columns.
+        let mut entries: Vec<Entry> = match &matrix {
+            Some(matrix) => matrix
+                .blocks()
+                .filter(|(_, _, block)| block.iter().any(|&value| value != 0.0))
+                .map(|(row, column, block)| (row, column, *block))
+                .collect(),
+            None => Vec::new(),
+        };
+        entries.sort_unstable_by_key(|&(row, column, _)| (row, column));
+        super::super::tmpprof::add(if with_stiffness { "TK: one group" } else { "TF: one group" }, started);
+        Ok((energies, gradient, entries))
     };
     #[cfg(feature = "parallel")]
     let results: Vec<Result<Group, SolidError>> = {
@@ -845,49 +1126,54 @@ fn evaluate_terms(
     };
     #[cfg(not(feature = "parallel"))]
     let results: Vec<Result<Group, SolidError>> = chunks.iter().map(evaluate).collect();
+    lap.mark("parallel");
     let mut sums = TermSums {
         energies: vec![0.0; count],
         group_starts: Vec::with_capacity(results.len()),
         gradients: Vec::with_capacity(results.len()),
         blocks: Vec::new(),
     };
-    let mut place: std::collections::HashMap<(usize, usize), usize> =
-        std::collections::HashMap::new();
+    let mut lists = Vec::with_capacity(results.len());
     for (chunk, result) in chunks.iter().zip(results) {
-        let (energies, gradient, matrix) = result?;
+        let (energies, gradient, entries) = result?;
         for (index, value) in energies {
             sums.energies[index] = value;
         }
         sums.group_starts.push(chunk.first().copied().unwrap_or(count));
         sums.gradients.push(gradient);
-        if let Some(matrix) = matrix {
-            // Every node's own block is in the group matrix's pattern; the
-            // rest are its blocks outside it. Blocks no term touched are
-            // zero and left out.
-            for (row, column, block) in matrix.blocks() {
-                if block.iter().all(|&value| value == 0.0) {
-                    continue;
-                }
-                match place.get(&(row, column)) {
-                    Some(&at) => sums.blocks[at].2 += block,
-                    None => {
-                        place.insert((row, column), sums.blocks.len());
-                        sums.blocks.push((row, column, *block));
-                    }
-                }
-            }
-        }
+        lists.push(entries);
     }
+    sums.blocks = merge_blocks(&lists, x.len());
+    lap.mark("merge");
     Ok(sums)
 }
 
 /// The Prony laws' plan for `system` on `bricks`: `None` when the system
 /// has no Prony term, or when its term's bodies are not the system's own
 /// bodies (its term is then evaluated on the host).
-fn prony_plan(
-    system: &System<'_>,
-    bricks: &mut biomech_cuda::Bricks,
-) -> Result<Option<PronyPlan>, String> {
+/// The Prony laws of a system's bricks as the GPU takes them
+/// ([`biomech_cuda::Bricks::set_prony`]).
+struct PronyLaws {
+    flags: Vec<i32>,
+    values: Vec<f64>,
+    units: Vec<f64>,
+    volumes: Vec<f64>,
+    history: Vec<f64>,
+}
+
+/// Every brick without Prony laws (a system without the term).
+fn clear_prony(bricks: &mut biomech_cuda::Bricks) -> Result<(), biomech_cuda::CudaError> {
+    let count = bricks.brick_count();
+    bricks.set_prony(
+        &vec![0; count],
+        &vec![0.0; 4 * count],
+        &vec![0.0; 3 * count],
+        &vec![0.0; 8 * count],
+        &vec![0.0; 72 * count],
+    )
+}
+
+fn prony_plan(system: &System<'_>) -> Result<Option<(PronyPlan, PronyLaws)>, String> {
     let found: Vec<(usize, &Viscoelastic<'_>)> = system
         .terms
         .iter()
@@ -897,7 +1183,11 @@ fn prony_plan(
     let [(index, term)] = found.as_slice() else {
         return Ok(None);
     };
-    let count = bricks.brick_count();
+    let count: usize = system
+        .bodies
+        .iter()
+        .map(|body| body.solid.elements().len())
+        .sum();
     let mut flags = vec![0_i32; count];
     let mut values = vec![0.0; 4 * count];
     let mut units = vec![0.0; 3 * count];
@@ -974,13 +1264,19 @@ fn prony_plan(
             }
         }
     }
-    bricks
-        .set_prony(&flags, &values, &units, &point_volumes, &history)
-        .map_err(|error| error.to_string())?;
-    Ok(Some(PronyPlan {
-        term: *index,
-        bodies,
-    }))
+    Ok(Some((
+        PronyPlan {
+            term: *index,
+            bodies,
+        },
+        PronyLaws {
+            flags,
+            values,
+            units,
+            volumes: point_volumes,
+            history,
+        },
+    )))
 }
 
 /// The scaled fibre law of the Prony term's fibre branches at each Gauss
@@ -1096,4 +1392,70 @@ fn fibre_responses(system: &System<'_>, refs: &[BrickRef], stretch: &[f64], out:
     }
     #[cfg(not(feature = "parallel"))]
     out.chunks_mut(24).enumerate().for_each(respond);
+}
+
+#[cfg(test)]
+mod tests {
+    use nalgebra::Vector3;
+
+    use super::super::super::extension::{Extension, TiedNode};
+    use super::super::super::solid::{Material, Solid};
+    use super::super::System;
+    use super::reduction_parts;
+
+    /// The GPU's plan of the reduction holds the CPU's reduction's parts,
+    /// in its order, with its weights, bit for bit.
+    #[test]
+    fn the_reduction_plan_is_the_cpus_reduction() -> Result<(), Box<dyn std::error::Error>> {
+        let solid = Solid::block(
+            Vector3::zeros(),
+            Vector3::new(0.03, 0.02, 0.02),
+            [6, 4, 4],
+            Material {
+                shear_modulus: 1000.0,
+                bulk_modulus: 1e5,
+                fibre_law: None,
+            },
+            Vector3::z(),
+        )?;
+        let count = solid.node_count();
+        // Tie the nodes of the face x = 0 to the corners of the cube beside
+        // them, with uneven weights.
+        let index = |i: usize, j: usize, k: usize| i + 7 * (j + 5 * k);
+        let mut tied = Vec::new();
+        for k in 0..4 {
+            for j in 0..4 {
+                let masters = std::array::from_fn(|corner| {
+                    index(1 + (corner & 1), j + ((corner >> 1) & 1), k + ((corner >> 2) & 1))
+                });
+                let mut weights = [0.1; 8];
+                weights[0] = 0.3;
+                weights[7] = 0.0;
+                weights[6] = 0.2;
+                tied.push(TiedNode {
+                    node: index(0, j, k),
+                    masters,
+                    weights,
+                });
+            }
+        }
+        let solid = solid.with_extension(Extension::new(count, tied)?)?;
+        let activations = [0.0];
+        let mut system = System::new();
+        system.add_body(&solid, &activations, None);
+        let (start, sources, weights) = reduction_parts(
+            system.full_pattern_ref(),
+            system.reduced_pattern(),
+            &system.extension,
+        )?;
+        let (cpu_start, cpu_sources, cpu_weights) = system.reduction().parts();
+        assert!(cpu_start.iter().map(|&value| value as u32).eq(start.iter().copied()));
+        assert_eq!(cpu_sources, &sources[..]);
+        assert!(cpu_weights
+            .iter()
+            .zip(&weights)
+            .all(|(a, b)| a.to_bits() == b.to_bits()));
+        assert_eq!(cpu_weights.len(), weights.len());
+        Ok(())
+    }
 }

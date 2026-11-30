@@ -66,6 +66,32 @@ impl SparseCholesky {
     pub fn factor_entries(&self) -> Result<i64, CudaError> {
         match self._never {}
     }
+
+    /// Never called: no value of this type exists.
+    pub fn shift_base(
+        &self,
+        _values: &[f64],
+        _positions: &[u32],
+        _weights: &[f64],
+    ) -> Result<ShiftBase, CudaError> {
+        match self._never {}
+    }
+
+    /// Never called: no value of this type exists.
+    pub fn factorise_shifted(
+        &self,
+        _base: &ShiftBase,
+        _size: f64,
+    ) -> Result<Option<Factor>, CudaError> {
+        match self._never {}
+    }
+}
+
+/// A matrix kept on the GPU for shifted factorisations; never made without
+/// the `cuda` feature.
+#[derive(Debug)]
+pub struct ShiftBase {
+    _never: std::convert::Infallible,
 }
 
 /// A factor on the GPU; never made without the `cuda` feature.
@@ -90,6 +116,8 @@ pub struct Timings {
     pub factorisation_nanos: u64,
     pub solves: u64,
     pub solve_nanos: u64,
+    pub shift_bases: u64,
+    pub shift_base_nanos: u64,
 }
 
 /// Always zero without the `cuda` feature.

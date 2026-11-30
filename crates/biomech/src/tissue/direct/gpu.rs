@@ -149,6 +149,14 @@ impl Layout {
         for (k, &(row, column)) in extra.iter().enumerate() {
             visit(row, column, EXTRA_BIT | (9 * k) as u64);
         }
+        // The keys are distinct (checked below), so the order is the same
+        // however it is sorted; on several threads with `parallel`.
+        #[cfg(feature = "parallel")]
+        {
+            use rayon::prelude::*;
+            entries.par_sort_unstable_by_key(|&(column, row, _)| (column, row));
+        }
+        #[cfg(not(feature = "parallel"))]
         entries.sort_unstable_by_key(|&(column, row, _)| (column, row));
         if entries
             .windows(2)
@@ -301,6 +309,15 @@ impl Pattern {
             }
         };
         let mut extra = matrix.extra_blocks();
+        super::super::tmpprof::add(
+            &format!(
+                "L: lent {} same pattern {}",
+                lent.is_some(),
+                lent.is_some_and(|lent| lent.layout.pattern_blocks == matrix.pattern_block_count())
+            ),
+            Instant::now(),
+        );
+        super::super::tmpprof::add(&format!("L: extras ~{}k", extra.len() / 1000), Instant::now());
         if let Some(lent) = lent.filter(|lent| {
             lent.layout.node_count == matrix.node_count()
                 && lent.layout.pattern_blocks == matrix.pattern_block_count()
@@ -315,6 +332,7 @@ impl Pattern {
         }
         let laying = Instant::now();
         let layout = Layout::new(matrix, index, count, &extra);
+        super::super::tmpprof::add("L: layout", laying);
         LAYOUTS.fetch_add(1, Ordering::Relaxed);
         LAYOUT_NANOS.fetch_add(laying.elapsed().as_nanos() as u64, Ordering::Relaxed);
         let Some(layout) = layout else {
@@ -342,12 +360,17 @@ impl Pattern {
                     return Ok((solver, order));
                 }
                 if let Some(lent) = lent.filter(|lent| lent.order.permutation.len() == count) {
+                    let t0 = Instant::now();
                     let (solver, entries) = analysed(Some(&lent.order.permutation))?;
                     if entries as f64 <= REORDER_GROWTH * lent.order.entries as f64 {
+                        super::super::tmpprof::add("L: analyse lent kept", t0);
                         return Ok((solver, Arc::clone(&lent.order)));
                     }
+                    super::super::tmpprof::add("L: analyse lent refused", t0);
                 }
+                let t0 = Instant::now();
                 let (solver, entries) = analysed(None)?;
+                super::super::tmpprof::add("L: analyse fresh", t0);
                 let permutation = solver.permutation();
                 Ok((
                     solver,
@@ -402,6 +425,77 @@ impl Pattern {
             Err(message) => {
                 warn(&message);
                 Outcome::Cpu(cpu_factor(matrix, index, count))
+            }
+        };
+        counters::add(
+            Counter::FactorisationNanos,
+            started.elapsed().as_nanos() as u64,
+        );
+        outcome
+    }
+}
+
+impl Pattern {
+    /// `matrix`'s values (which the pattern must cover) kept on the GPU for
+    /// factorisations with shifts of its diagonal: `size · weights[node]`
+    /// (or `size` without weights) added to each free coordinate's diagonal
+    /// entry, as `newton`'s `add_shift` adds it (lane GPU2). `None` (with a
+    /// warning when the GPU failed) when it cannot be kept.
+    pub(super) fn shift_base(
+        &self,
+        matrix: &BlockMatrix,
+        index: &[[usize; 3]],
+        weights: Option<&[f64]>,
+    ) -> Option<biomech_cuda::ShiftBase> {
+        let gathering = Instant::now();
+        let values = self.layout.gather(matrix)?;
+        GATHERS.fetch_add(1, Ordering::Relaxed);
+        GATHER_NANOS.fetch_add(gathering.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        let mut positions = Vec::with_capacity(self.layout.column_start.len());
+        let mut amounts = Vec::with_capacity(self.layout.column_start.len());
+        for (node, coordinates) in index.iter().enumerate() {
+            let weight = match weights {
+                Some(list) => *list.get(node)?,
+                None => 1.0,
+            };
+            for &coordinate in coordinates {
+                if coordinate == usize::MAX {
+                    continue;
+                }
+                // The diagonal is the first entry of its column.
+                let place = *self.layout.column_start.get(coordinate)?;
+                if self.layout.row_index.get(place) != Some(&coordinate) {
+                    return None;
+                }
+                positions.push(u32::try_from(place).ok()?);
+                amounts.push(weight);
+            }
+        }
+        match self.solver.shift_base(&values, &positions, &amounts) {
+            Ok(base) => Some(base),
+            Err(error) => {
+                warn(&format!("a matrix could not be kept on the GPU ({error})"));
+                None
+            }
+        }
+    }
+
+    /// The factor of the matrix `base` keeps with its shift of `size`,
+    /// formed on the GPU; `None` (with a warning) when the GPU failed, and
+    /// the caller must factorise the shifted matrix another way.
+    pub(super) fn factorise_shifted(
+        &self,
+        base: &biomech_cuda::ShiftBase,
+        size: f64,
+    ) -> Option<Outcome> {
+        counters::count(Counter::Factorisations);
+        let started = Instant::now();
+        let outcome = match self.solver.factorise_shifted(base, size) {
+            Ok(Some(factor)) => Some(Outcome::Factor(factor)),
+            Ok(None) => Some(Outcome::NotPositiveDefinite),
+            Err(error) => {
+                warn(&format!("a shifted factorisation on the GPU failed ({error})"));
+                None
             }
         };
         counters::add(

@@ -12,7 +12,7 @@ use std::sync::{Arc, OnceLock};
 use cudarc::driver::CudaContext;
 
 pub use bricks::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses};
-pub use cholesky::{timings, Factor, SparseCholesky, Timings};
+pub use cholesky::{timings, Factor, ShiftBase, SparseCholesky, Timings};
 
 use crate::CudaError;
 

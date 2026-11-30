@@ -2103,6 +2103,8 @@ impl CoupledTissue {
         self.check_activations(activations)?;
         self.make_interfaces()?;
         self.make_pair_laws()?;
+        let mut lap = super::tmpprof::Lap::new("A: ");
+        lap.mark("setup");
         let kinematics = skeleton.kinematics(q)?;
         // Fibre state at the start of the step, body by body.
         let histories = match time_step {
@@ -2115,6 +2117,7 @@ impl CoupledTissue {
             ),
             None => None,
         };
+        lap.mark("histories");
 
         // The tissue's inertia over the step, when it is modelled: each
         // group's motion at the start, and the inertia term of the step
@@ -2179,6 +2182,7 @@ impl CoupledTissue {
         }
         // The Prony laws' step (round P14).
         self.begin_viscoelastic(time_step)?;
+        lap.mark("inertia and begin viscoelastic");
         // What the ledger needs of the start ([`EnergyStep`]).
         let kinetic_before = self.ledger.is_some().then(|| self.kinetic_of(&motions));
 
@@ -2205,6 +2209,7 @@ impl CoupledTissue {
             &starts,
             lagged,
         );
+        lap.mark("solve");
         let (shapes, reports) = match outcome {
             Ok(solved) => solved,
             Err(error) => {
@@ -2300,6 +2305,7 @@ impl CoupledTissue {
         };
         // A ledger that cannot be made (a shape it cannot evaluate) is a
         // line of NaN: the diagnostic never fails the step.
+        lap.mark("viscoelastic ends");
         let line = match kinetic_before {
             Some(kinetic_before) => Some(self.ledger_step(
                 skeleton,
@@ -2324,6 +2330,7 @@ impl CoupledTissue {
             group.x = shape;
             group.earlier = time_step.map(|step| (start, step));
         }
+        lap.mark("ledger");
         // The load includes the inertia of the step, so it is found before
         // the inertia term is let go.
         let load = self.load(
@@ -2340,6 +2347,7 @@ impl CoupledTissue {
             group.viscoelastic_step = None;
             group.motion = if load.is_ok() { end } else { start };
         }
+        lap.mark("load");
         if load.is_ok() {
             self.finish_viscoelastic(viscoelastic_ends);
         }
@@ -2977,11 +2985,13 @@ impl CoupledTissue {
         starts: &[Vec<Vector3<f64>>],
         extrapolate: bool,
     ) -> Result<Solved, CoupledError> {
+        let t_terms = std::time::Instant::now();
         let terms: Vec<GroupTerms<'_>> = self
             .groups
             .iter()
             .map(|group| self.terms(group, kinematics))
             .collect::<Result<_, _>>()?;
+        super::tmpprof::add("G: terms", t_terms);
         // The pressures the searches may change ([`PathOptions::semismooth`]).
         let stores: Vec<LiveStores> = match self.path.newton.semismooth {
             Some(_) => terms
@@ -3168,6 +3178,7 @@ impl CoupledTissue {
                     .fold(0.0, f64::max),
             );
         }
+        let t_min = std::time::Instant::now();
         let outcome = match self.factorisations.get(index) {
             Some(kept) => minimise_with(
                 system,
@@ -3188,6 +3199,7 @@ impl CoupledTissue {
                 &mut Factorisation::default(),
             ),
         };
+        super::tmpprof::add("G: minimise", t_min);
         let failure = match outcome {
             Ok(report) if report.converged => return Ok(report),
             Ok(report) => Some(report),

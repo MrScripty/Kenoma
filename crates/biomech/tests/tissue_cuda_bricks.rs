@@ -25,12 +25,43 @@ use biomech::tissue::prony::{
     advance, BodyLaw, BodyState, BodyStep, BranchStrain, FibreBranches, MatrixLaw, MatrixShape,
     PronySeries, PronyTerm, Viscoelastic, ViscoelasticBody,
 };
-use biomech::tissue::solid::{Curvature, FibreHistory, Material, Solid};
+use biomech::tissue::solid::{Curvature, FibreHistory, Material, Solid, SolidError};
 use biomech::tissue::sparse::BlockMatrix;
-use biomech::tissue::system::{Evaluation, NodeSpring, NodeSprings, System};
-use nalgebra::Vector3;
+use biomech::tissue::system::{EnergyTerm, Evaluation, NodeSpring, NodeSprings, System};
+use nalgebra::{Matrix3, Vector3};
 
 type TestResult = Result<(), Box<dyn Error>>;
+
+/// A spring between two nodes that declares no coupling, so that its
+/// blocks between the two fall outside the stiffness's pattern (as contact
+/// between bodies does) and must be spread over the unknowns.
+struct Link {
+    a: usize,
+    b: usize,
+    stiffness: f64,
+}
+
+impl EnergyTerm for Link {
+    fn accumulate(
+        &self,
+        x: &[Vector3<f64>],
+        gradient: &mut [Vector3<f64>],
+        stiffness: Option<&mut BlockMatrix>,
+        _curvature: Curvature,
+    ) -> Result<f64, SolidError> {
+        let stretch = x[self.a] - x[self.b];
+        gradient[self.a] += stretch * self.stiffness;
+        gradient[self.b] -= stretch * self.stiffness;
+        if let Some(matrix) = stiffness {
+            let k = Matrix3::identity() * self.stiffness;
+            matrix.add(self.a, self.a, &k);
+            matrix.add(self.b, self.b, &k);
+            matrix.add(self.a, self.b, &(-k));
+            matrix.add(self.b, self.a, &(-k));
+        }
+        Ok(0.5 * self.stiffness * stretch.norm_squared())
+    }
+}
 
 /// A round bar 26 mm across and 60 mm long on 2.5 mm cubes (about 6,000
 /// unknowns, above the back end's threshold), its outer nodes tied.
@@ -261,9 +292,17 @@ fn compare(rate: bool, terms: Terms) -> TestResult {
             step: &step,
         }],
     };
+    // One tied node linked to a node far from it.
+    let tied = aggregation.extension.tied()[0].node;
+    let link = Link {
+        a: tied,
+        b: far,
+        stiffness: 30.0,
+    };
     let mut system = System::new();
     system.add_body(&solid, &activations, history.as_ref());
     system.add_term(&springs);
+    system.add_term(&link);
     if matches!(terms, Terms::Prony(_)) {
         system.add_term(&prony);
     }
