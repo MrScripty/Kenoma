@@ -276,8 +276,8 @@ locator = "DERIVED, n 1 (R28a section 1.2): the line from the printed origin (MC
 # the committed seat.
 [[variants]]
 name = "carpus-ct-bias"
-note = "Staged (joint round 20; the lead's decision 2): the carpus re-seated by the joint fit against the CT joint spaces corrected for the CT surfaces' bias (joint round 19, tools/research/jr19/out_ct_bias.json; derived), the ulna held at the built model's correction (joint_fit.py --ct-bias --hold-built --only 1, tools/research/jr19/out_joint_fit_bias_carpus.json). Seating file written by tools/research/jr15/write_seating.py with --fit, --windows tools/research/jr20/out_windows.json and --out. Measured by crates/biomech_arm/tests/joint_round20.rs and the wrist, carpus, DRUJ and grasp tests."
-carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr20.json"
+note = "Staged (joint round 20; the lead's decision 2): the carpus re-seated by the joint fit against the CT joint spaces corrected for the CT surfaces' bias (joint round 19, tools/research/jr19/out_ct_bias.json; derived), the ulna held at the built model's correction (joint_fit.py --ct-bias --hold-built --only 1, tools/research/jr19/out_joint_fit_bias_carpus.json). Seating file written by tools/research/jr15/write_seating.py with --fit, --windows tools/research/jr20/out_windows.json and --out. Measured by crates/biomech_arm/tests/joint_round20.rs and the wrist, carpus, DRUJ and grasp tests. Hand round H2l: the file read is carpus_seating_jr20_thumb.json, that seat with the default's thumb ray carried on its trapezium (tools/research/h2k/thumb_seat.py --variants), so that the first metacarpal sits on its trapezium as in the default."
+carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr20_thumb.json"
 
 # Carpus round 6 (reports/carpus-round6.md): `pisiform_measured` turns the pisiform by
 # its measured coupling (`[carpus] pisiform_coupling` of spec.toml; the Brown carpal
@@ -297,8 +297,8 @@ pisiform_measured = false
 # and in living wrists the span it crosses keeps its length (the Brown database).
 [[variants]]
 name = "pisiform-atlas-seat"
-note = "Superseded (carpus round 7): the pisiform where joint round 15 seated it (carpus_seating_jr15.json), 2.5 mm proximal and 1.5 mm radial of the Brown carpal database's mean relation to the triquetrum (tools/research/cr7/out_carpal_relations.json)."
-carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr15.json"
+note = "Superseded (carpus round 7): the pisiform where joint round 15 seated it (carpus_seating_jr15.json), 2.5 mm proximal and 1.5 mm radial of the Brown carpal database's mean relation to the triquetrum (tools/research/cr7/out_carpal_relations.json). Hand round H2l: the file read is carpus_seating_jr15_thumb.json, that seat with the default's thumb ray carried on its trapezium (tools/research/h2k/thumb_seat.py --variants), so that only the pisiform differs from the default."
+carpus_seating = "models/atlas/bodyparts3d/carpus_seating_jr15_thumb.json"
 
 # Hand round H2k (reports/hand-h2k.md): the thumb ray (first metacarpal and phalanges) is
 # carried by the trapezium and seated on it by the Brown carpal database's relations

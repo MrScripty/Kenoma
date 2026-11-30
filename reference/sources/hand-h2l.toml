@@ -1,0 +1,66 @@
+# Hand round H2l (2026-11-29): the digital flexors' pulleys at the knuckles, and the search for a
+# measured centre for the thumb CMC's lever transform
+# (docs/plans/accurate-arm-baseline/reports/hand-h2l.md). Format: see reference/sources/README.md.
+# "H2l helper" marks what the round's one research helper read and the round did not re-read.
+# Downloads sat in the helper's scratch directory; nothing of them is committed.
+# Already registered and used here: franko2011, smutz1998, valerocuevas2003, crisco2015,
+# hollister1992, kalshoven2024, iruretagoiena2023 (hand.toml), wu2009thumb, wohlman2013 (hand-h2f.toml).
+
+[gnanasekaran2018morph]
+citation = "Gnanasekaran D, Veeramani R, Karuppusamy A (2018). Morphometric study of pulleys of the thumb. Anatomy & Cell Biology 51(2):71."
+doi = "10.5115/acb.2018.51.2.71"
+url = "https://doi.org/10.5115/acb.2018.51.2.71"
+read = "full"
+verified = "2026-11-29"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "Read in full by the H2l helper (open access; tables). 55 thumbs (sex not reported). Widths along the bone, mean (SD): A1 5.06 (0.87), variable annular (Av) 5.38 (1.22), oblique 4.68 (1.13), A2 6.04 (1.41) mm; A1 and Av fused (type IV) 10.91 (2.38) mm; gaps A1-A2 19.2-22.1 mm by type. H2l: the oblique pulley's width, added to its proximal edge's place (gnanasekaran2018landmarks), places its distal edge 20.40 mm beyond the MCP crease: derived, summarised (no table copied)."
+
+[gnanasekaran2018landmarks]
+citation = "Gnanasekaran D, Veeramani R, Karuppusamy A (2018). Topographic anatomical landmarks for pulley system of the thumb. Surgical and Radiologic Anatomy 40(9):1007-1012."
+doi = "10.1007/s00276-018-2029-x"
+url = "https://doi.org/10.1007/s00276-018-2029-x"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only (H2l helper); record checked against Crossref (H2l). The same 55 fresh-frozen thumbs as gnanasekaran2018morph (sex not reported), positions from the skin creases: A1's proximal edge 1.98 (1.61) mm proximal of the MCP crease (its distal edge calculated 3.08 mm distal of it); Av's proximal edge 7.78 (2.5) mm and the oblique pulley's 15.72 (3.22) mm distal of the MCP crease; A2's proximal edge 2.88 (1.79) mm proximal of the IP crease. H2l: model input for flexor pollicis longus's held points at the thumb's MCP (spec.toml, hand.tendons, held), the crease taken as the joint's line (judgement); abstract-only, so on the gap list until the full text is read."
+
+[kim2005thumbpulley]
+citation = "Kim J-W (2005). Morphological and biomechanical study of the pulley system of the thumb. Physical Therapy Korea 12(4):33-40."
+url = "https://koreascience.kr/article/JAKO200516549674770.page"
+read = "full"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Read in full by the H2l helper. 22 hands (formalin-fixed; sex not reported). Widths A1 6.7 (1.5), Av 5.8 (1.2), oblique 4.2 (1.2), A2 7.1 (2.2) mm. Attachments: A1 transverse, its proximal two-thirds on the MCP volar plate and its distal third over the proximal phalanx's base; Av from the ulnar side of the proximal phalanx at adductor pollicis's musculotendinous junction, over most of the shaft's proximal half; the oblique from the ulnar side of the shaft's proximal half to the radial side of the distal phalanx's base. IP flexion under 15-20 mm of FPL pull fell only with A1, Av and the oblique all cut; MCP flexion did not change. H2l: why the held pulley at the thumb's MCP stands for A1, Av and the oblique together (cited fact)."
+
+[iruretagoiena2024a2us]
+citation = "Iruretagoiena X, Schöffl V, Balius R, Blasi M, Dávila F, Sala-Blanch X, Dorronsoro A, de la Fuente J (2024). Reliability and validity of ultrasound in identifying anatomical landmarks for diagnosing A2 pulley ruptures: a cadaveric study. Diagnostics 14(19):2149."
+doi = "10.3390/diagnostics14192149"
+url = "https://doi.org/10.3390/diagnostics14192149"
+read = "full"
+verified = "2026-11-29"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full by the H2l helper. 36 fingers (index to little) of 9 hands, 5 fresh-frozen arms, 77 (74-80) y, sex not reported; calliper and ultrasound. The A2 pulley's distal edge lies 16.2 (1.8) mm (calliper; 12.1-19.9) from the distal end of the proximal phalanx, whose length is 39.5 (5.5) mm (28.7-49.2); ultrasound 15.1 (1.5) and 14.7 (1.8) mm. H2l: (39.5 - 16.2) / 39.5 = 0.59 of the proximal phalanx from its base (derived, pooled means): the finger flexors' held point past the knuckle (spec.toml, hand.tendons, held)."
+
+[kaufman1999thumb]
+citation = "Kaufman KR, An KN, Litchy WJ, Cooney WP III, Chao EYS (1999). In-vivo function of the thumb muscles. Clinical Biomechanics 14(2):141-150."
+doi = "10.1016/S0268-0033(98)00058-8"
+url = "https://doi.org/10.1016/S0268-0033(98)00058-8"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only (H2l helper). EMG and isometric thumb forces in 5 healthy subjects; no moment arms were measured (the abstract only states agreement with published moment-arm data). H2l: checked as a candidate measured basis for the thumb CMC's levers about Crisco-type axes; it is not one."
+
+[doyle1977thumb]
+citation = "Doyle JR, Blythe WF (1977). Anatomy of the flexor tendon sheath and pulleys of the thumb. The Journal of Hand Surgery 2(2):149-151."
+doi = "10.1016/S0363-5023(77)80101-9"
+url = "https://doi.org/10.1016/S0363-5023(77)80101-9"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only (H2l helper). Describes the thumb's A1, oblique and A2 pulleys; removing A1 alone or the oblique alone changed little, removing both caused a significant loss of IP motion. H2l: the classic description of the pulleys the held point at the thumb's MCP stands for (cited fact; no numbers used)."

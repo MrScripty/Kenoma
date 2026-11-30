@@ -444,6 +444,15 @@ Listed, not sent.
 | Giurintano DJ et al. (1995). Med Eng Phys 17:297 (`giurintano1995`) | [10.1016/1350-4533(95)90855-6](https://doi.org/10.1016/1350-4533(95)90855-6) | Hollister's MCP and IP axes as link parameters (offsets, twists): the same axis in a layable form | H2j 3 | library |
 | `smutz1998`, full text: the adductor pollicis's CMC moment arms per specimen and the posture they were measured in | | The adductor's abduction lever (−18.8 (15.4) mm) sets most of its flexion about the model's CMC flexion axis; one SD moves it 12 mm. Per-specimen values and the posture would say whether the CMC's flexion shortfall is in the data's spread | H2j 4 | library |
 
+### 1.H2l From hand round H2l (the flexors' pulleys at the knuckles, the CMC lever transform's centre, `hand-h2l.md`)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Gnanasekaran D et al. (2018). Surg Radiol Anat 40:1007 (`gnanasekaran2018landmarks`), full text | [10.1007/s00276-018-2029-x](https://doi.org/10.1007/s00276-018-2029-x) | The thumb pulleys' edges from the creases (A1 −1.98 (1.61) mm, oblique +15.72 (3.22) mm, abstract only), and whether the creases are related to the joints in it; FPL's held points at the thumb's MCP rest on the abstract and on the crease taken as the joint's line | H2l 1 | library |
+| `smutz1998`, full text: where its intersecting CMC axes cross, relative to the trapezium or the metacarpal's base, and how its CMC angles were measured | | The centre at which the transform takes Smutz's levers to act, now derived as the point nearest both of Crisco's axes; a measured centre replaces it | H2l 2 | library |
+| Ou CA (1979). The biomechanics of the carpometacarpal joint of the thumb. PhD thesis, Louisiana State University | [repository.lsu.edu/gradschool_disstheses/3502](https://repository.lsu.edu/gradschool_disstheses/3502) | Measured CMC moment arms of 8 thumb tendons in 6 cadaver forearms, tabulated; the PDF returned 403 to the H2l helper | H2l 2 | repository |
+| Doyle JR (1988). J Hand Surg Am 13:473 (`doyle1988`), full text | [10.1016/S0363-5023(88)80082-0](https://doi.org/10.1016/S0363-5023(88)80082-0) | The palmar aponeurosis and A1 pulleys' edges from the MCP: the finger flexors' held point before the knuckle keeps a judged 10 mm | H2l 1 | library |
+
 ### 1.LS1 From lane LS1 (elbow flexor load sharing tested like for like, `sharing-ls1.md`)
 
 | Citation | DOI | What it would give us | Reports | Route |

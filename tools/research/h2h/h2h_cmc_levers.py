@@ -19,9 +19,16 @@ u . (m_c + (c - p) x F). So:
    - e_F: the model's thumb MCP flexion axis made square to e_L, signed like crisco2015's flexion
      axis (valerocuevas2003's description: CMC flexion parallel to the MCP's);
    - e_A = e_L x e_F, signed like crisco2015's abduction axis;
-   - c: the point of the long axis nearest the common perpendicular of crisco2015's two axes,
-     the CMC's centre in an intersecting description (judgement; the abstract gives none). Its
-     effect is reported by moving c 5 mm either way along the long axis.
+   - c: since hand H2l, the midpoint of the common perpendicular of crisco2015's two axes: the point
+     nearest both measured axes, which crisco2015 and hollister1992 place in the trapezium (FE) and
+     in the metacarpal (AA), so that it lies at the joint between the two bones; the centre of the
+     intersecting description that best fits the measured axes (derived; no accessible text of
+     smutz1998 says where its axes crossed, hand-h2l.md section 2). Hand H2h took the point of the
+     metacarpal's long axis nearest it (judgement; `--long-axis`), which put c 9.6 mm from the
+     flexion axis once the ray was seated on the trapezium (hand H2k). Its effect is reported by
+     moving c 5 mm either way along the long axis. With c off the long axis, m_c's axial part is the
+     model's axial lever less e_L . ((c - p_rot) x F), so that the lever about the axial rotation's
+     own axis is the model's.
 2. m_c = r_F e_F + r_A e_A + r_L e_L, with r_F, r_A smutz1998's means (as tabulated in
    valerocuevas2003 Table 1) and r_L the model's own lever about the axial rotation at the CMC's
    zero (the measured lines of mirakhorlo2016data for the thenar heads and FPL; for EPL, EPB and
@@ -84,6 +91,13 @@ MEASURED_LINE = {
 }
 # Hand H2j (the lead's decision): F from the muscle's own origin, the model's anatomy (step 3).
 OWN_LINE = True
+# Hand H2l: where c lies (step 1). "joint": the midpoint of the common perpendicular of crisco2015's
+# two axes, the point nearest both measured axes, which crisco2015 and hollister1992 place in the
+# trapezium and in the first metacarpal, so that the point lies at the joint between them (derived;
+# the default). "long-axis": that point moved onto the metacarpal's long axis (hand H2h's judgement,
+# for comparison). "per-tendon": for each muscle the point of crisco2015's flexion axis nearest its
+# line of action (the lead's example, for comparison).
+CENTRE = "joint"
 CHAIN = ["thumb_cmc", "thumb_cmc_abducted", "thumb_metacarpal", "thumb_proximal", "thumb_distal"]
 
 
@@ -164,7 +178,16 @@ def across_rotation(points):
     raise ValueError("no segment across the axial rotation")
 
 
-def derive(arm, shift=0.0):
+def nearest_on(p, u, q, f):
+    """The point of the line through p along u nearest the line through q along f."""
+    w = sub(p, q)
+    b, d, e = dot(u, f), dot(u, w), dot(f, w)
+    den = 1.0 - b * b
+    return add(p, scale(u, (b * e - d) / den))
+
+
+def derive(arm, shift=0.0, centre=None):
+    centre = centre or CENTRE
     joints, paths = at_zero(arm)
     p_fe, u_fe = joints["thumb_cmc_flexion"]
     p_aa, u_aa = joints["thumb_cmc_abduction"]
@@ -177,7 +200,10 @@ def derive(arm, shift=0.0):
     if dot(e_a, u_aa) < 0:
         e_a = scale(e_a, -1)
     mid = closest(p_fe, u_fe, p_aa, u_aa)
-    c = add(p_rot, scale(e_l, dot(sub(mid, p_rot), e_l) + shift))
+    if centre == "long-axis":
+        c = add(p_rot, scale(e_l, dot(sub(mid, p_rot), e_l) + shift))
+    else:
+        c = add(mid, scale(e_l, shift))
     out = {}
     for name, (r_f, _, r_a, _) in SMUTZ.items():
         proximal, distal = across_rotation(paths[name])
@@ -191,7 +217,12 @@ def derive(arm, shift=0.0):
             # laid segment's proximal point is the donor's origin seen from the donor's metacarpal,
             # which lies 51-79 deg about the long axis from it (hand-h2i.md section 3).
             force = unit(sub(paths[name][0][1], distal))
-        m_c = add(add(scale(e_f, r_f * 1e-3), scale(e_a, r_a * 1e-3)), scale(e_l, r_l))
+        if centre == "per-tendon":
+            c = add(nearest_on(p_fe, u_fe, distal, force), scale(e_l, shift))
+        # The axial part of the moment about c: the model's lever about the axial rotation's own axis
+        # (through p_rot) less the offset of c from that axis (zero when c lies on it).
+        r_lc = r_l - dot(e_l, cross(sub(c, p_rot), force))
+        m_c = add(add(scale(e_f, r_f * 1e-3), scale(e_a, r_a * 1e-3)), scale(e_l, r_lc))
         fe = dot(u_fe, add(m_c, cross(sub(c, p_fe), force))) * 1e3
         aa = dot(u_aa, add(m_c, cross(sub(c, p_aa), force))) * 1e3
         # Without the axes' offsets (both through c), for the report.
@@ -204,18 +235,26 @@ def derive(arm, shift=0.0):
         "AA-long": math.degrees(math.acos(abs(dot(u_aa, e_l)))),
         "c-FE mm": 1e3 * math.sqrt(dot(cross(sub(c, p_fe), u_fe), cross(sub(c, p_fe), u_fe))),
         "c-AA mm": 1e3 * math.sqrt(dot(cross(sub(c, p_aa), u_aa), cross(sub(c, p_aa), u_aa))),
+        "c-long mm": 1e3 * math.sqrt(dot(cross(sub(c, p_rot), e_l), cross(sub(c, p_rot), e_l))),
+        "FE-AA mm": 1e3 * math.sqrt(dot(sub(closest(p_fe, u_fe, p_aa, u_aa), nearest_on(p_fe, u_fe, p_aa, u_aa)),
+                                        sub(closest(p_fe, u_fe, p_aa, u_aa), nearest_on(p_fe, u_fe, p_aa, u_aa)))) * 2,
     }
     return out, geometry
 
 
 def main(argv):
-    global OWN_LINE
+    global OWN_LINE, CENTRE
     if "--laid-line" in argv:
         OWN_LINE = False
         argv = [a for a in argv if a != "--laid-line"]
+    for option in ("long-axis", "per-tendon", "joint"):
+        if "--" + option in argv:
+            CENTRE = option
+            argv = [a for a in argv if a != "--" + option]
     with open(ARM) as fh:
         arm = json.load(fh)
     levers, geometry = derive(arm)
+    print(f"c: {CENTRE}")
     print("Axes at the CMC's zero (deg; mm from c): " +
           ", ".join(f"{k} {v:.1f}" for k, v in geometry.items()))
     print(f"{'muscle':36s} {'smutz F/A':>14s} {'axial':>7s} {'crisco FE/AA':>16s} {'no offsets':>14s} "
