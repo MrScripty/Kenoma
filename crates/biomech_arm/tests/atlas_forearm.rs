@@ -190,11 +190,12 @@ fn forearm_and_wrist_muscles_act_as_anatomy_says() -> TestResult {
     Ok(())
 }
 
+/// A muscle's elbow flexion moment arm straight and at a right angle (m).
+type ElbowLevers = (&'static str, f64, f64);
+
 /// The elbow flexion moment arms of three forearm extensors, straight and at
 /// a right angle, with the forearm in neutral rotation (positive flexes).
-fn three_extensors_elbow_levers(
-    arm: &Arm,
-) -> Result<Vec<(&'static str, f64, f64)>, Box<dyn Error>> {
+fn three_extensors_elbow_levers(arm: &Arm) -> Result<Vec<ElbowLevers>, Box<dyn Error>> {
     let straight = pose(arm, &[("elbow_flexion", 0.0)])?;
     let bent = pose(arm, &[("elbow_flexion", 90.0)])?;
     let mut levers = Vec::new();
