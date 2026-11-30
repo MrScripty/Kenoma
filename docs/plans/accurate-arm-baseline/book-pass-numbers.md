@@ -3099,6 +3099,26 @@ No model number changed, so no chapter quote moves. **For the book lane (when `a
 - The constant share is why the bent-wrist grip loses less than the long flexors do (19.4 against 26.7 % at 30°, braced).
 - Glossary candidate: **ulnar nerve block** (what it paralyses and spares at the wrist).
 
+## H2s — hand round H2s (one interossei lever for both hands; `reports/hand-h2s.md`)
+
+Applied in this round: `arm/grasp.md` (the lever, the worked example, the lab steps, the grip and bent-wrist numbers, the squeeze, the 30° gap, the summary; R46a's two suggestions), `arm/fingers.md` (T-G1's numbers, the phalanx loads, the ulnar block), `muscle/retinacula.md` (the restated window), `accuracy/disagreements.md` (the bent-wrist grip, the held tendons, the squeeze, the counts).
+
+**Still to bring up to date (for the book lane; re-measure first):**
+- `arm/grasp.md` "A curl held by friction": FDS + FDP and the interossei's range in the 2 kg curl and the wrist's and elbow's tendon totals are H2r's (24–110 N, 11–53 N, 156 and 474 N); the curl test prints the new ones (report section 6).
+- `arm/limits.md`: the grasp row, if it names the interossei's lever or the squeeze test.
+- Glossary candidates: **ulnar nerve block**; **split handle** (a dynamometer handle in two halves, read across the split).
+
+## H2t — hand round H2t (the wrist's swing settled; the squeeze band replaced; Σa² among H2's optima; a two-bar handle; `reports/hand-h2t.md`)
+
+Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what settles it; the three runs' new numbers; the slack-length reckoning's), `arm/grasp.md` (the band's basis, Kaufmann's cadavers, the summary), `arm/fingers.md` (the least-activation choice, Neumann phalanx by phalanx, the two-bar handle, the cadaver pull), `accuracy/disagreements.md` (the squeeze entry replaced; two new H2 entries; the counts).
+
+**Still to bring up to date (for the book lane; re-measure first):**
+- `muscle/load-sharing.md` ("From a task to excitations"): a paragraph on the fibres' damping of the error and the new option, after the planning-ahead paragraph (the module notes of `biomech::task` have the text).
+- `arm/limits.md`: the grasp row (the squeeze band replaced by the cadaver pull) and the staged hand's row (the two-bar handle, Neumann).
+- `accuracy/evidence.md`: the squeeze band as an unlike comparison replaced like for like.
+- `arm/fingers.md` "The grip (T-G1)": "a third of the grip is friction" is H2s's reading (337 − 204 N); this round's friction share of the grip, 47 %, counts the tangential forces' part of the reading: say both, defined.
+- Glossary candidates: **two-bar dynamometer**; **activation horizon** (if not there).
+
 ## Own-mesh stage 4a (the joint fits re-run on the mean bones; `reports/ownmesh-stage4a.md`)
 
 **Model values changed: none in the default.** The variant `mean-bones` reads its re-fits from `models/imaging/multis-invitro/shape/stage3/fits/`. One committed test changed: Bottlang's flexion-axis check now reads the medial angle and is an ignored failure (atlas 91.5°, seated 91.4°, against 81.1–91.1°).

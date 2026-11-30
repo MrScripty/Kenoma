@@ -7487,20 +7487,34 @@ used = true
 
 [[parameter]]
 key = "spec.toml:grasp.intrinsic.moment_arm_m"
-value = 0.0066
+value = 0.00257
 unit = "m"
 quantity = "MCP flexion moment arm of the lumped interossei"
-derivation = "direct"
-how = "The dorsal interosseus's index MCP flexion moment arm, lee2015-finger Table 2."
-why = "The interosseus that dominates the summed PCSA; one source."
+derivation = "pooled"
+how = "Hand H2s: an1983's index MCP flexion levers as valerocuevas1998 lists them (dorsal interosseus 2.00, palmar 4.00 mm), the staged hand's, weighted by its seven interossei's PCSAs (dorsal 6.60, palmar 2.60 cm2): 2.565 mm."
+why = "One measured source for both hands (R46a section 5 item 1). lee2015-finger's 6.6 mm, used before, is a model value fitted to a curve its Fig. 1 mislabels: deshpande2008, mirakhorlo2018 and valerocuevas1998 identify it as an1983's lumbrical."
 evidence = "one source"
 
 [[parameter.candidates]]
-source = "lee2015-finger"
-value = "dorsal interosseus 6.6 mm, palmar 2.0 mm"
-subjects = "index finger model from an1979"
-method = "partial-velocity moment arms"
+source = "valerocuevas1998"
+value = "dorsal interosseus 2.00 mm, palmar 4.00 mm (an1983's, at MCP 45 deg)"
+subjects = "one fresh cadaver index finger (an1983's data, supplied by An)"
+method = "tendon excursion under constant tension"
 used = true
+
+[[parameter.candidates]]
+source = "mirakhorlo2018"
+value = "an1983's curve read from its Fig. 3b: dorsal 2.0, palmar 4.7 mm at 45 deg; about 1.1 and 4.6 mm at 61 deg"
+subjects = "one specimen of an1983's 7 (a woman, deshpande2008)"
+method = "tendon excursion, read from a figure (second-hand)"
+used = false
+
+[[parameter.candidates]]
+source = "lee2015-finger"
+value = "radial interosseus 6.6 mm, ulnar 2.0 mm (mean over 0-90 deg)"
+subjects = "index finger model from an1979"
+method = "partial-velocity moment arms, fitted to a mislabelled curve"
+used = false
 
 [[parameter]]
 key = "spec.toml:grasp.intrinsic.optimal_fibre_length_m"
