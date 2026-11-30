@@ -2940,3 +2940,26 @@ quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy
 - **`muscle/ligaments.md`** (check): its tie of 72.3 N/mm is a published model's value used for teaching; a sentence could say the arm now uses the measured 42.7 N/mm.
 - **`accuracy/evidence.md`** (check): the anterior bundle is a new case of a fault pass made honest (the second-hand stiffness passed the failure check by 3 %; the measured mean fails it).
 - **Glossary** (check first): **derived stiffness** (a structural stiffness from a measured tissue modulus times a section over a length, when the section is not the study's).
+
+## Own-mesh stage 3 (the mean bones in the arm, staged; `reports/ownmesh-stage3.md`)
+
+**Model values changed: none in the default.** The variant `mean-bones` is staged.
+
+- **`arm/bone-shapes.md`** (**done**):
+  - "What stage 3 will do" is replaced by "Stage 3: the mean bones in the arm, staged";
+  - the owner's two choices; the balanced humerus 321.3 against 323.5 mm; 321.7 against 321.8 ± 33.7 mm; span 27.09 against 27.33 ± 1.57 mm;
+  - the head 24.4 against 22.9 mm, moved 2.0 mm; flexion 15.6°; the residual 0.02–0.04 mm; the seat 0.95 mm and 1.1° against 2.48 mm and 6.2°;
+  - 22 measured failures and 2 passes; the biceps peak at 104° against 80–93°; 38 quotes and windows, 13 other;
+  - 10 of 23 beyond 1 SD (−3.9, +3.8, −2.7, −2.2 SD); the carrying angle 0.3° and 13.4° against 11.6 ± 3.2° and 16.7 ± 2.6°; the wrist 72 mm;
+  - the leaves-out and summary bullets.
+- **`joints/fitting-to-ct.md`** (**done**): the new table "On the measured mean bones":
+  - 17.72 mm, +0.2 SD;
+  - 27.09 mm, −0.2;
+  - −1.03 mm, +0.1 (the atlas +2.76 mm, +2.6 by this rule);
+  - 0.64 mm, −1.0;
+  - −2.65 mm, −4.4 (the nine arms −2.27 ± 1.17).
+  - The chapter's quote test (`joints_ct_fit`) already failed on the base; the new text adds no quoted value it checks.
+- **Still to do (book pass):**
+  - `arm/limits.md` and `accuracy/disagreements.md`: the staged variant's 22 measured failures belong to the variant, not to the default's count. Add one line saying the mean bones are staged and why they are not adopted.
+  - `joints/real-elbow.md` and `arm/carpus.md`: a sentence that their fits are atlas-specific and wait to be fitted again on the mean bones.
+  - Glossary (check `glossary/` first): **carrying angle**, **variant** (a staged build of the model), **sex-balanced mean**.

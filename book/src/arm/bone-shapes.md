@@ -294,19 +294,51 @@ They are thinner too. To give the atlas bones the mean bones' surface area, they
 
 Shorter does not mean wrong. The atlas's lengths are 0.4 SD below the nine donors' mean, well inside their spread. The donors' own forearm bones are about 4 % longer than a large CT study's proportions of their recorded statures would predict ([Hong et al. 2021](../appendix/sources.md#hong2021)), and the reason is not known. Which size the default arm should take is one of the open choices below.
 
-## What stage 3 will do
+## Stage 3: the mean bones in the arm, staged
 
-**Nothing has been swapped.** The model's humerus, ulna and radius are still the atlas's. The mean bones and their modes are committed as data, and nothing in the simulator reads them yet.
+**Two choices, made.** The project's owner decided on 2026-11-29 that the default bones weight the sexes equally, and that they keep the donors' own mean size rather than being scaled to another study's proportions. With four women and five men, each woman's bone now counts 1/8 and each man's 1/10 in the average, so the women and the men each make up half of it. Every donor's sex stays on record, so the sexes can be separated later. The weighting moves the mean towards the women by about 2 mm in length: the humerus is 321.3 mm along its axis, against 323.5 mm with every donor counted once.
 
-Replacing the bones touches much of the model: the joint centres and axes, the seated elbow and its cartilage, every muscle attachment on the three bones (each is found today by where an atlas muscle touches an atlas bone), the ligaments, the tissue volumes, bone strain, and the labs that draw the bones. The plan for stage 3, not yet carried out, is:
+Measured by the same rules as before, the mean bones sit within 0.16 SD of the donors on every length, the head and the width across the epicondyles, and within 1 SD on the elbow's relations. For example:
 
-1. **Map the atlas onto the mean.** Fit each atlas bone to the mean bone with the same template fit, so that every point of the atlas surface gets its place on the mean bone.
-2. **Carry every attachment through the map.** Each muscle attachment, ligament insertion and cartilage patch is a set of points on an atlas bone; map those points, and compare the mapped sites with measured attachment sites where they exist.
-3. **Re-seat the elbow and re-run the joint fit on the mean bones.** On the mean bone the olecranon span already reads 27.85 mm against the target's 27.46 ± 1.52, so the olecranon extension should fall to about zero. The ulna's shortening and the seat of its head were fitted to the atlas and must be fitted again, not carried over.
-4. **Let everything that depends on the bones move.** Longer, thicker bones change muscle paths and moment arms, tendon slack lengths, joint centres, bone sections and tissue volumes. Tests against measurements stay as they are; windows that only pin the model's own earlier values are re-pinned with a note.
-5. **Check before switching.** The measured elbow and forearm tests are run on the mean bones before the mean becomes the default. Until then, a toggle stages it.
+- the humerus is 321.7 mm long, against 321.8 ± 33.7 mm, the sexes weighted equally;
+- the olecranon–coronoid span is 27.09 mm, against 27.33 ± 1.57 mm.
 
-**Two choices are pending.** How the default bone should weight the women and men among the donors, and what size it should take, are decisions for the project's owner, and they are not yet made.
+The ulnar styloid stays blunted, as the section above explains.
+
+**The swap is built, but only as a variant.** A variant is a version of the model built beside the committed one, so that the two can be compared. This one, `mean-bones`, puts the three mean bones in the atlas arm, and the default model still uses the atlas bones. Five steps build it:
+
+1. **Map the atlas onto the mean.** Each atlas bone is fitted to its mean bone with the same template fit as the donors. Afterwards every point of the atlas surface has a place on the mean bone, within 0.02 to 0.04 mm on average.
+2. **Place the mean bones where the atlas has its bones.** The humerus takes the atlas humerus's frame, so the shoulder's centre stays. The mean head is 24.4 mm in radius against the atlas's 22.9, so its centre is moved 2.0 mm out of the shoulder socket, and the head meets the socket as the atlas's did.
+
+   The forearm bones sit on the humerus as the donors' did. Each donor's forearm is first turned to the atlas's elbow bend (15.6°) and forearm turn, so that bones lying at different angles are not averaged into a blunted mean, as in the first worked example. The hand moves rigidly with the end of the radius.
+3. **Carry everything else through the map.** A point that lies on an atlas bone moves to its place on the mean bone. A point between bones moves by a blend of the bones' moves, the nearest bone counting most.
+
+   So every muscle attachment found by where an atlas muscle touches an atlas bone is found again at the corresponding place on the mean bone. The landmarks, the joint centres, the wrapping surfaces, the nerves' and veins' paths all move with them. The muscles keep their measured strengths; only their paths move.
+4. **Re-seat the elbow.** The joint surfaces, the cartilage map, the seat and every ligament's footprint, including the measured footprints of the medial collateral ligament, are fitted again on the mean bones by the same rules.
+
+   The mean elbow needed far less seating than the atlas's: the ulna moved 0.95 mm and turned 1.1°, against 2.48 mm and 6.2°. The atlas ulna's three corrections, its shortening, the seat of its head and the extended olecranon (see [Fitting bones to CT scans](../joints/fitting-to-ct.md)), are not used. They fixed faults of the atlas bone that the mean bone does not have.
+5. **Check before switching.** Every test of the model was run on the variant.
+
+**What the check found.** The variant is not yet good enough to become the default.
+
+- **New failures.** It fails 22 measured checks that the atlas model passes. Among them: the biceps' lever at the elbow peaks at 104° instead of within the measured 80–93°; seven checks at the shoulder fail; and the relaxed elbow finds no resting angle.
+- **New passes.** Two measured checks that the atlas model fails now pass: the strength of sideways wrist bending, and one wrist muscle's lever as the forearm turns.
+- **Other failures, not judged against a measurement.** Thirty-eight are numbers quoted in this book, and pinned values of the model's own. Thirteen are checks that read atlas files directly or were written for the atlas's geometry.
+
+Most of the new failures have two causes. Several parts were fitted to the atlas bones and only carried across, not fitted again: the wrist bones' seat, the joint between the forearm bones, the shoulder's seat and the elbow's lateral flank. And the muscle surfaces that cross the elbow were stretched by the map rather than attached by measured sites.
+
+**The atlas against the donors, one SD and beyond.** The atlas lies more than one standard deviation from the nine donors in 10 of the 23 quantities measured. The furthest:
+
+- the olecranon, −3.9 SD;
+- the coronoid, +3.8 SD;
+- the angle of the forearm to the elbow's axis, −2.7 SD;
+- the olecranon–coronoid span, −2.2 SD.
+
+The mean bones lie beyond one SD only on the styloid, which averaging blunts, and on two readings of the forearm's posture.
+
+**The carrying angle.** One difference was found only when the bones were put in the arm. With the elbow straight, the forearm of a real arm angles away from the body; this angle is called the **carrying angle**. It is 11.6 ± 3.2° in men and 16.7 ± 2.6° in women ([van Roy et al. 2005, abstract](../appendix/sources.md#vanroy2005)). The atlas arm's is 0.3°; the mean bones' is 13.4°. On the mean bones, the wrist therefore sits about 72 mm further from the body.
+
+What adoption still needs is listed in the stage 3 report (`reports/ownmesh-stage3.md`, section 7): fit those parts again on the mean bones, measured attachment sites for the muscles that cross the elbow, the tissue rebuilt, and then every measured check run again.
 
 ## Try it by hand
 
@@ -318,7 +350,7 @@ Replacing the bones touches much of the model: the joint centres and axes, the s
 
 ## What this model leaves out
 
-- **The swap itself.** The model still uses the atlas bones; the mean bones are staged as data, and stage 3 is planned, not done.
+- **The swap itself.** The default model still uses the atlas bones. The mean bones are built into the arm only as the variant `mean-bones`. It fails 22 measured checks that the atlas model passes, so it is not the default.
 - **The hand, the shoulder blade and the collarbone.** The hand's bones are not separated in these scans, and only the humerus, ulna and radius were modelled.
 - **Young adults, and most of the world.** Nine cadaver arms aged 39 to 65, all right arms, are the whole sample. Larger collections of other bones, for example of the wrist and the shoulder, are planned for later.
 - **The inside of the bone.** The meshes are outer surfaces; the dense wall and the marrow are not separated in them.
@@ -335,6 +367,6 @@ What the model still lacks, and which checks fail, is kept in [What the model le
 - One handle-free template, fitted to every bone in two passes, gives every point a partner on every bone, within 0.03 to 0.07 mm on average; a few triangles fold at the sharpest tips.
 - Generalised Procrustes lines the shapes up and averages them, with size kept (form) or removed (shape). PCA finds the main directions in which they differ: mode 1 is size, 94 to 97 % of the differences, following stature at $|r|$ 0.91. Leave-one-out error supports two form modes per bone.
 - The mean bone keeps the donors' lengths and elbow relations within 0.8 mm. Averaging blunts the ulnar styloid as a rule reads it, and the notch's arc reads about 6° low on any surface.
-- The atlas bones are 4.4 to 4.7 % shorter than the mean bones. Nothing has been swapped yet, and the choices of sex weighting and size are pending.
+- The atlas bones are 4.4 to 4.7 % shorter than the mean bones. The default bones weight the sexes equally at the donors' own size. Built into the arm as the variant `mean-bones`, with every attachment carried through a map of the atlas bones onto them, they fix the atlas's elbow ends and give a 13.4° carrying angle. They also fail 22 measured checks that the atlas model passes, so they are not yet the default.
 
 **Next:** [How much does a bone bend?](bone-bending.md) asks how far the bones themselves give under load.
