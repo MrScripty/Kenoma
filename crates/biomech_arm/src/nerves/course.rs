@@ -11,7 +11,9 @@ use crate::{Arm, ArmError};
 
 impl NerveSet {
     /// The course of line `name` in the arm's reference pose, world frame
-    /// (metres): its stations with the arcs it lays on its held cylinders.
+    /// (metres): its stations with the arcs it lays on its held cylinders
+    /// (a roof station is not a point of it: the course passes under the
+    /// roof).
     /// `None` for a line the set does not have.
     pub fn reference_course(
         &self,
@@ -57,6 +59,22 @@ mod tests {
                 .ok_or("no line")?;
             for station in &line.file.stations {
                 let at = Vector3::from(station.at);
+                if station.roof.is_some() {
+                    // a roof station is not a point of the course: the
+                    // course passes under the roof's edge, within the
+                    // tunnel's radius of its midpoint (munro2024: the
+                    // tunnel's diameter, median 7.9 mm; neurovascular round 4)
+                    let gap = course
+                        .windows(2)
+                        .map(|w| {
+                            let d = w[1] - w[0];
+                            let t = ((at - w[0]).dot(&d) / d.norm_squared()).clamp(0.0, 1.0);
+                            (w[0] + d * t - at).norm()
+                        })
+                        .fold(f64::INFINITY, f64::min);
+                    assert!(gap < 0.5 * 7.9e-3, "{name} {}: {gap}", station.name);
+                    continue;
+                }
                 let nearest = course
                     .iter()
                     .map(|p| (p - at).norm())
@@ -67,9 +85,13 @@ mod tests {
             // 1 % of the line's length in the reference pose (the course
             // draws a held arc by its points)
             let length: f64 = course.windows(2).map(|w| (w[1] - w[0]).norm()).sum();
-            let chords: f64 = line
+            let fixed: Vec<_> = line
                 .file
                 .stations
+                .iter()
+                .filter(|s| s.roof.is_none())
+                .collect();
+            let chords: f64 = fixed
                 .windows(2)
                 .map(|w| (Vector3::from(w[1].at) - Vector3::from(w[0].at)).norm())
                 .sum();

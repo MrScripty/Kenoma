@@ -2829,3 +2829,35 @@ Written into the book on 2026-11-29. Every number comes from a merged report; no
 - **`accuracy/disagreements.md`** (**done**): the bent-wrist grip's entry rewritten (two tests; causes); the H2m count line. **Check:** the staged thumb's entries still carry H2l's pinch numbers (now 0.57 / 0.85 / 0.71 kg) and `valerio2024`'s 0.43 to 0.70 rad (now 0.44 to 0.78).
 - **`arm/limits.md`** (**done**): group 6's grip sentence (6 % braced at 30°, 13 % held at 45°, against 46 and 44 %). **Check:** the hand row's pinch range (0.5 to 0.7 kg → 0.6 to 0.9 kg).
 - **Glossary** (check first): **collapse motion** (a way a balanced chain can give, along which no muscle lengthens while the load does work: no activation can hold it); **braced and held wrist** (the grip with the wrist's balance left out, as a splint holds it, or held by the muscles alone).
+
+## H2n — hand round H2n (the thenar muscles' fibre lengths; the thumb MCP's sideways axis, levers and restraint; `reports/hand-h2n.md`)
+
+**Model values changed.** Only arm.json's `hand` key: six thenar optimal fibre lengths (FPB superficial 49.6 → 58.4, deep 23.0 → 27.1, APB 49.7 → 50.9, OP 29.9 → 42.2, AdP oblique 30.7 → 36.7, transverse 40.8 → 48.8 mm) and with them their slack lengths. No H1 number moved.
+
+- **`arm/thumb.md`** (**done**): the check table (pinches 0.60 / 1.07 / 0.71 kg, −2.41 / −2.80 / −3.29 SD, the palmar's abduction yielding 22.6°; T-P3 6.5 to 35.7 N, 10 of 10 fail; T-P4 7,793 N², −1.66 SD; T-P5 3,517 N², 45.1 %, −1.61 SD); "What gives way without it" (3.5 N tip unrestrained); new "The short muscles' fibre lengths" (the table; deep head 0.34–0.43, superficial 0.64–0.70, OP 0.73–0.75, APB 0.68–0.76; tip 0.57 → 0.60, palmar 0.85 → 1.07 kg) and "The knuckle's sideways axis" (Wu's re-plot: 11.0 / 8.7 mm at 0°, 8.7 / 6.3 at 10° of abduction, the model's 10.4 / 8.6; Cooney's 19 (8.8)°; the UCL's 2.3 N·m; the contact 65° off the pad, 53 → 16 mm/N); "Why the pinches still fail" items 1 and 2 (+0.71 of +3.03, 4.3×; +4.23 of +5.01, 1.2×); "What is next"; "What this model leaves out"; the summary.
+- **`accuracy/disagreements.md`** (**done**): the staged hand's pinch entry (H2n's numbers and cause), T-P3 (0 of 10), T-P4 and T-P5, `valerio2024` (0.44 to 0.78 rad, +3.0 to +13.3 SD, H2m's numbers carried); the hand's summary line (0.6 to 1.1 kg). **Check:** the H2n count line (added with the workspace numbers).
+- **`arm/limits.md`** (**done**): the hand row's pinch range (0.6 to 1.1 kg).
+- **`arm/fingers.md`** (checked): no quote of the thenar fibre lengths; nothing to change.
+- **Glossary** (check first): **operating length** (where on its force–length curve a muscle works in a given posture; for the hand's small muscles the model sets it by a chosen rule, the middle of one joint's range).
+
+## From neurovascular round 4 (`reports/neurovascular-volume-4.md`)
+
+**Already written by the lane** (re-measured; `crates/biomech_labs/tests/arm_nerves.rs` pins the nerves chapter's
+quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy/disagreements.md` (the Mihata entry),
+`accuracy/evidence.md` (the opened-bed paragraph).
+
+- **Nerves chapter:** the groove's entry (24 mm above the axis, `przyklenk2024` M3) and the tunnel as a roof station
+  (`munro2024` 32.1 ± 4.8 mm; the model's 30.7 mm straight); worked example 15.3 mm, 738 mm, 2.07 %; lab steps 2.07 %, 8.01 %,
+  7.78 and 1.37 mm, 2.19 %; Mihata 6.84 % (passes; was 6.39), wrist 0.08 % (fails), the segments' glide 0.10–0.14 mm
+  against 1.9–5.4 (fails, new row); novak 7.78 and 1.37 mm; frictionless median 3.98 mm; the cadaver ulnar 2.40 N,
+  0.97 %; the no-slide bound 47.45 → 56.90 mm (21.0 %); the radius sensitivity 6.54 / 8.23 %; the staged waviness
+  10.18 %; the living wrist moment 0.16 %; `wright2001` 5.09 mm at the groove's entry.
+- **Still to do (book pass):** `accuracy/disagreements.md`'s counts (the nerves' two failures are now Mihata's wrist
+  strain and its segments' glide, both wrist; the elbow's passes) once the next full count is taken; the glossary
+  (check `glossary/` first): **roof station**, **retrocondylar groove**, **re-base** (a vein channel's room measured
+  afresh).
+- **Vessels chapter** (`arm/vessels.md`, written by the lane): the sweep's paragraph and the leaves-out bullet. The
+  sweep reaches 90° (not 110°); no room below nought (the radial vein's −14.4 × at 60° is now 0.00); held at rest 2
+  brachial and 7 forearm cross-sections at 60°, 3 and 11 at 90°; the lateral brachial vein +3.1 mm from the humerus at
+  90° (`salihov2022`, the artery +1.7 mm); the push opens held rooms by up to 17 % (60°) and 72 % (90°); 120° failed to
+  converge.

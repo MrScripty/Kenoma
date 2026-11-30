@@ -21,6 +21,20 @@
 //! link does not change the room; one that moves onto the channel relative
 //! to it closes it.
 //!
+//! **Large wall motion** (neurovascular round 4). The form is the room's
+//! first-order change from the shape it was measured in: it holds while the
+//! faces' normals and areas stay near their values then. A face that turns
+//! (the elbow's channels at 60° of flexion: NV3 section 3) or slides round
+//! the channel moves along its old normal without closing anything, and the
+//! linear room runs through nought (to −14 times the vein's free lumen).
+//! [`WallChannel::rebased`] measures the channel afresh in the present
+//! shape, from its present room along the faces' present normals and
+//! areas, so that a motion followed in small parts with a re-base between
+//! them sums the volume the walls sweep, part by part: a rigid turn of a
+//! closed wall about the channel leaves it its room to second order in each
+//! part (`tests/tissue_channel_walls.rs`). A room cannot be negative: below
+//! nought the walls have met, and a re-base starts from nought.
+//!
 //! **The term.** What fills the channel stores `L Φ(A)`, with the pressure it
 //! puts on the wall `p = −dΦ/dA` and its slope `dp/dA` from the channel's
 //! [`ChannelLaw`]. The force on the wall's nodes is `L p R gₙ` (away from the
@@ -91,6 +105,8 @@ pub struct WallChannel {
     wall: Vec<(usize, usize, Vector3<f64>)>,
     /// What fills the channel.
     pub law: Arc<dyn ChannelLaw>,
+    /// The wall's faces, for a re-base ([`Self::rebased`]).
+    faces: Vec<WallFace>,
 }
 
 impl WallChannel {
@@ -161,7 +177,29 @@ impl WallChannel {
             base: room - at_present,
             wall,
             law,
+            faces: faces.to_vec(),
         })
+    }
+
+    /// The same channel measured afresh in the tissue's present shape with
+    /// the skeleton in pose `kinematics`: its room now (not below nought:
+    /// walls that have met leave none), measured from here along the faces'
+    /// present normals and areas (the module's "Large wall motion").
+    pub fn rebased(
+        &self,
+        tissue: &CoupledTissue,
+        kinematics: &Kinematics,
+    ) -> Result<Self, CoupledError> {
+        let room = self.room(tissue, kinematics)?.max(0.0);
+        Self::new(
+            tissue,
+            kinematics,
+            self.link,
+            self.length,
+            room,
+            &self.faces,
+            Arc::clone(&self.law),
+        )
     }
 
     /// The bodies the wall lies on.
@@ -173,7 +211,9 @@ impl WallChannel {
     }
 
     /// The channel's room (m²) in the tissue's present shape with the
-    /// skeleton in pose `kinematics`.
+    /// skeleton in pose `kinematics`: affine in the wall's nodes from the
+    /// shape it was measured in ([`Self::new`], [`Self::rebased`]). Below
+    /// nought the walls have met (the module's "Large wall motion").
     pub fn room(
         &self,
         tissue: &CoupledTissue,
