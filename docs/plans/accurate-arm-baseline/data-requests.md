@@ -691,6 +691,21 @@ Listed, not sent.
 | high | Human articular cartilage in confined compression or in situ indentation at 1-10 %/s to 40 % strain (any joint; elbow best), with donors' sex and age | The measured short-time stiffening from which a contact law valid beyond a quarter of the thickness could be fitted (`li2021cartilage` is canine and unconfined) | J21 3, 5 | literature search, then library |
 | medium | Merz B et al. (1997). J Biomech 30:713 | Film pressures in the trochlear notch under a stated load and posture (the abstract gives > 2 MPa front and back) | J21 3 | library |
 
+### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
+
+Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them (still closed; E3's helper found no open copy of either).
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Ettema GJC et al. (1998) attachment coordinates (`ettema1998`), extending R50a's request to every string | Where each arm's ECU, FCR, FCU and PT screws sat relative to the epicondyles: the fits put the ECU screws 4 to 13 mm above the axis, beside the ECRB screws, where `bernholt2020` measured no ECU fibres | E3 2 | authors |
+| high | A new measurement: ECU tendon excursion against elbow angle (0 to 130°) in fresh-frozen arms of both sexes with the common extensor origin left intact (no string), forearm neutral, wrist neutral; the same for FCR and FCU | The sign of ECU's elbow lever from its own footprint, which no study has measured; FCR's lever near 60°, where Ettema's three arms read about zero and the model 11 mm | E3 2 | a cadaver biomechanics group |
+| high | Dragisic et al. (2025) full text (`dragisic2025`) | Each common-flexor muscle's own footprint on the medial epicondyle (FCU, FCR, PT order and sizes), so FCR and FCU need not take the atlas's origin or the whole tendon's centre | E3 2 | library |
+| high | Murray WM, Buchanan TS, Delp SL (2002) Fig. 5 digitised properly, each curve with its arm's sex (`murray2002`, open) | The triceps's and pronator teres's lever at every angle in ten arms (5 M, 5 F): E3's helper read the figure by eye (triceps median 21.2, 22.1, 19.0, 16.8 mm at 32, 60, 90 and 119°), enough to show the model's 22 to 25 mm cylinders above every arm at 119°, not enough for a test | E3 4 | our own digitising (open paper) |
+| medium | Gerbeaux M et al. (1996) full text (`gerbeaux1996`) | The triceps's lever from 0 to 140° in six arms with the olecranon's geometry: a measured shape for a surface whose lever falls with flexion | E3 4 | library |
+| medium | Sugisaki N et al. (2015) full text (`sugisaki2015`) | A second in vivo MRI series of the triceps lever at several angles (11 men) | E3 4 | library |
+| medium | Zoner CS et al. (2010) full text (`zoner2010`; an open repository copy refused automated fetches) | The common extensor origin's layout by MRI and dissection: whether ECU arises from the common tendon on the epicondyle or below it | E3 2 | open in a browser |
+| low | Kacena-Merrell (2026) full text (`kacena-merrell2026`) | ECU's and ECRL's footprints by a second group | E3 2 | library (also listed by E1) |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

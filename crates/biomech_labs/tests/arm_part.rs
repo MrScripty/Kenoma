@@ -499,7 +499,12 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
     // midpoints of `bernholt2020`'s footprints, and all three straightened
     // the elbow at 90° (ECRB −5.334 mm), ECRB bending it at 20° (2.757 mm).
     // Since E2 (2026-11-30) ECRB's line arises at the footprint's proximal
-    // point (the model's own levers, re-pinned).
+    // point (the model's own levers, re-pinned). These signs are the
+    // model's own, read as the chapter quotes them: elbow round E3 found
+    // that `ettema1998`'s three arms bent the elbow with extensor carpi
+    // ulnaris, against Gray and the model (`atlas_forearm`'s
+    // `the_ecu_line_turns_the_elbow_as_ettemas_three_arms_do`, which
+    // fails), and the chapter says so.
     let bent = lab("joint-levers", &[])?.frame();
     for path in ["extensor carpi ulnaris", "extensor digitorum"] {
         assert!(
