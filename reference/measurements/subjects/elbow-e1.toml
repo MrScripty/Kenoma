@@ -1,0 +1,24 @@
+# Subject and method records for elbow round E1's table (2026-11-30;
+# docs/plans/accurate-arm-baseline/reports/elbow-e1.md). Schema: README.md here.
+
+[schmidt2019]
+source = "schmidt2019"
+tables = ["a_schmidt2019_table1_biceps_supination_moment_arms"]
+provenance = "primary"
+read = "full"
+n_subjects = 8
+n_specimens = 8
+subject_type = ["cadaveric, preservation not reported"]
+age_y = { mean = 61.0, sd = 15.0, min = 45, max = 75 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 8, female = 0, unit = "donors", note = "all male: with the sexes weighted equally the female half is missing" }
+side = "not reported"
+dominance = "not reported"
+condition = "No pre-existing degenerative or inflammatory arthritis; both biceps tendons preserved; full elbow and forearm range."
+preparation = "Upper-extremity specimens on a validated elbow simulator, humerus vertical and forearm horizontal (digital protractor), elbow at 90 degrees; forearm locked at 60 degrees of pronation, neutral and 60 degrees of supination, oriented by the radial joint-surface line (styloid to the bisector of the sigmoid notch). Preservation not stated."
+method_class = ["joint-level cadaver test"]
+method_detail = "67 N applied to the distal biceps tendon at 1 cm/s while supination torque was recorded; the supination moment arm is the slope of torque against tendon load (least squares), three trials averaged; native tendon before the repairs."
+basis = "Methods and Table I read on the PMC page (2026-11-30) by elbow round E1 and its research helper; the table's means and SDs computed by E1 (the table's note)."

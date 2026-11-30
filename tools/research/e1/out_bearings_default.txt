@@ -1,0 +1,11 @@
+reference forearm_pronation -78.2
+angle between the rotation axis and the radius's axis 8.0
+about the rotation axis (cylinder):
+  insertion from RS   159.7
+  front from RS        62.9
+  insertion from front    96.8
+about the radius axis (R44a):
+  insertion from RS   139.7
+  front from RS        59.7
+  insertion from front    80.0
+cylinder point from the radius axis 3.0 mm; insertion height below the head top -34.1 mm
