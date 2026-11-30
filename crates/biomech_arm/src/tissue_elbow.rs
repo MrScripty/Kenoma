@@ -215,12 +215,13 @@ pub enum Forearm {
     /// Held in the controller's model: a support carries whatever rotation
     /// moment the muscles and the load put on the forearm (the curl's rule
     /// until tissue round 22).
-    #[default]
     Held,
     /// Free in the controller's model and held still at the reference by
     /// the muscles: the controller must balance the forearm's rotation with
     /// the muscles that cross it, and uses them for the elbow only within
-    /// that balance.
+    /// that balance. The default since tissue round 22: the 2 kg curl with
+    /// it is met (`reports/tissue-round22.md`).
+    #[default]
     Balanced,
 }
 
