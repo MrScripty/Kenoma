@@ -195,8 +195,13 @@ fn pull(
 #[test]
 fn moment_arms_at_the_knuckles_are_the_measured_ones() -> TestResult {
     // lee2015-finger, Table 2 (index MCP, mean over 0 to 90 degrees): FDS
-    // 12.4, FDP 11.5, extensor -7.4, dorsal interosseus 6.6 mm. The tendons
-    // are held at the knuckles, so they keep them over the whole range.
+    // 12.4, FDP 11.5, extensor -7.4 mm. The tendons are held at the
+    // knuckles, so they keep them over the whole range. Hand round H2s: the
+    // lumped interossei take H2's measured levers (an1983 through
+    // valerocuevas1998, Table 1: dorsal 2.00, palmar 4.00 mm) weighted by
+    // H2's PCSAs, 2.57 mm, in place of lee2015-finger's 6.6 mm, a model value
+    // fitted to what deshpande2008 and mirakhorlo2018 show is an1983's
+    // lumbrical curve.
     let arm = grasping_arm()?;
     for (muscle, measured) in [
         ("flexor_digitorum_superficialis", 12.4),
@@ -204,7 +209,7 @@ fn moment_arms_at_the_knuckles_are_the_measured_ones() -> TestResult {
         ("extensor_digitorum", -7.4),
         ("extensor_indicis", -7.4),
         ("extensor_digiti_minimi", -7.4),
-        ("interossei", 6.6),
+        ("interossei", 2.57),
     ] {
         for degrees in [0.0, 30.0, 61.0, 90.0] {
             let q = with_grasp(&arm, pose(&arm, &[("elbow_flexion", 90.0)])?, degrees)?;

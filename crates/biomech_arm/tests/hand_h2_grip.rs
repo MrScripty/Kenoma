@@ -369,6 +369,35 @@ fn grip_on_the_phalanges_compared_with_measurements() -> TestResult {
             100.0 * share,
             phalanges.join(", ")
         );
+        // Hand round H2s: each phalanx's share of the finger's normal force
+        // beside neumann2019grip's pressure mat on a 47.75 mm cylinder (76
+        // adults, 38 M and 38 F; Fig. 34, of the finger's force with its
+        // MCP pad, which H2 has not: distal / middle / proximal / pad).
+        // Printed: the LP's load is one optimal vertex, not a prediction
+        // of how a person shares it.
+        let measured = match finger {
+            "index" => [45.4, 19.2, 21.3, 14.1],
+            "middle" => [54.5, 25.8, 13.3, 6.5],
+            "ring" => [60.3, 25.6, 8.7, 5.4],
+            _ => [63.2, 17.5, 9.1, 10.3],
+        };
+        let on = |bone: &str| -> f64 {
+            forces
+                .iter()
+                .filter(|(c, _)| c.body == phalanx(finger, bone))
+                .map(|(_, f)| *f)
+                .sum()
+        };
+        let finger_total = on("distal") + on("middle") + on("proximal");
+        println!(
+            "  of its normal force, distal / middle / proximal {:.0} / {:.0} / {:.0} per cent (neumann2019grip, the pad's share left out: {:.0} / {:.0} / {:.0})",
+            100.0 * on("distal") / finger_total.max(1e-9),
+            100.0 * on("middle") / finger_total.max(1e-9),
+            100.0 * on("proximal") / finger_total.max(1e-9),
+            100.0 * measured[0] / (100.0 - measured[3]),
+            100.0 * measured[1] / (100.0 - measured[3]),
+            100.0 * measured[2] / (100.0 - measured[3])
+        );
     }
     println!(
         "muscles: {}",
