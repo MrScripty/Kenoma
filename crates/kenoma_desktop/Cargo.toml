@@ -12,6 +12,11 @@ path = "src/lib.rs"
 name = "kenoma"
 path = "src/main.rs"
 
+[features]
+# The tissue solver's CUDA back end (`biomech/cuda`), offered in the header's
+# solver choice when a GPU and cuDSS are present. Off by default.
+cuda = ["biomech/cuda"]
+
 [dependencies]
 # The replay player reads recordings and stress files with the readers in
 # `biomech_arm` and places the bones with `biomech`'s kinematics.

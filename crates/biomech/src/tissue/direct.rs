@@ -40,6 +40,15 @@ use nalgebra::Vector3;
 use super::counters::{self, Counter, FactorSizes};
 use super::sparse::{BlockMatrix, Held};
 
+#[cfg(feature = "cuda")]
+mod gpu;
+
+/// The GPU back end's work so far ([`super::backend::cuda_work`]).
+#[cfg(feature = "cuda")]
+pub(super) fn gpu_work() -> String {
+    gpu::work()
+}
+
 /// The order in which a [`DirectSolver`] eliminates the free coordinates.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Ordering {
@@ -77,6 +86,11 @@ pub struct DirectSolver {
     extra_blocks: Vec<(usize, usize)>,
     /// The order asked for.
     ordering: Ordering,
+    /// The pattern analysed on the GPU, when the CUDA back end was selected
+    /// at the analysis ([`super::backend`]); `symbolic` and `structure` are
+    /// then not made.
+    #[cfg(feature = "cuda")]
+    gpu: Option<gpu::Pattern>,
 }
 
 impl DirectSolver {
@@ -97,6 +111,22 @@ impl DirectSolver {
         ordering: Ordering,
         positions: &[Vector3<f64>],
     ) -> Option<Self> {
+        Self::analyse_after(matrix, held, ordering, positions, None)
+    }
+
+    /// [`Self::analyse_ordered`] for a search whose last analysis was
+    /// `previous`. On the CPU back end `previous` is not read, and this is
+    /// [`Self::analyse_ordered`] bit for bit. On the GPU it lends its order
+    /// of elimination to the new pattern (see `gpu::Pattern::analyse`).
+    pub fn analyse_after(
+        matrix: &BlockMatrix,
+        held: &[Held],
+        ordering: Ordering,
+        positions: &[Vector3<f64>],
+        previous: Option<&DirectSolver>,
+    ) -> Option<Self> {
+        #[cfg(not(feature = "cuda"))]
+        let _ = previous;
         counters::count(Counter::Analyses);
         let mut index = vec![[usize::MAX; 3]; held.len()];
         let mut count = 0;
@@ -117,7 +147,22 @@ impl DirectSolver {
             pattern_blocks: matrix.pattern_block_count(),
             extra_blocks: matrix.extra_blocks(),
             ordering,
+            #[cfg(feature = "cuda")]
+            gpu: None,
         };
+        #[cfg(feature = "cuda")]
+        if count > 0
+            && super::backend::selected() == super::backend::SolverBackend::Cuda
+            && count >= super::backend::cuda_min_unknowns()
+        {
+            let dissect = ordering == Ordering::NestedDissection && positions.len() == held.len();
+            let given = dissect.then(|| solver.dissection(matrix, positions));
+            let lent = previous.and_then(|previous| previous.gpu.as_ref());
+            solver.gpu = gpu::Pattern::analyse(matrix, &solver.index, count, given, lent);
+            if solver.gpu.is_some() {
+                return Some(solver);
+            }
+        }
         if count > 0 {
             let mut pairs = Vec::new();
             solver.visit_lower(matrix, |row, column, _| {
@@ -174,6 +219,11 @@ impl DirectSolver {
     /// Whether the analysis holds for `matrix` and `held`: the same blocks
     /// and the same held coordinates.
     pub fn matches(&self, matrix: &BlockMatrix, held: &[Held]) -> bool {
+        // On the GPU, an analysis serves every matrix its pattern covers.
+        #[cfg(feature = "cuda")]
+        if let Some(pattern) = &self.gpu {
+            return self.held == held && pattern.covers(matrix);
+        }
         self.held == held
             && self.pattern_blocks == matrix.pattern_block_count()
             && self.extra_blocks.len() == matrix.extra_block_count()
@@ -228,6 +278,19 @@ impl DirectSolver {
     /// `None` when `K` restricted to the free coordinates is not positive
     /// definite (or cannot be factorised for any other reason).
     pub fn factorise(&self, matrix: &BlockMatrix) -> Option<Factor> {
+        #[cfg(feature = "cuda")]
+        if let Some(pattern) = &self.gpu {
+            let numeric = match pattern.factorise(matrix, &self.index, self.count) {
+                gpu::Outcome::Factor(factor) => Numeric::Gpu(factor),
+                gpu::Outcome::NotPositiveDefinite | gpu::Outcome::Cpu(None) => return None,
+                gpu::Outcome::Cpu(Some(factor)) => Numeric::Default(factor),
+            };
+            return Some(Factor {
+                index: self.index.clone(),
+                count: self.count,
+                factor: Some(numeric),
+            });
+        }
         let factor = match &self.symbolic {
             None => None,
             Some(symbolic) => {
@@ -344,6 +407,9 @@ enum Numeric {
         symbolic: Arc<SymbolicCholesky<usize>>,
         values: Vec<f64>,
     },
+    /// Factorised on the GPU.
+    #[cfg(feature = "cuda")]
+    Gpu(biomech_cuda::Factor),
 }
 
 /// A factorised matrix ([`DirectSolver::factorise`]).
@@ -364,6 +430,10 @@ impl Factor {
         let Some(factor) = &self.factor else {
             return Some(vec![Vector3::zeros(); rhs.len()]);
         };
+        #[cfg(feature = "cuda")]
+        if let Numeric::Gpu(factor) = factor {
+            return self.solve_on_gpu(factor, rhs);
+        }
         let mut solution = Mat::<f64>::zeros(self.count, 1);
         for (node, value) in rhs.iter().enumerate() {
             for axis in 0..3 {
@@ -384,12 +454,51 @@ impl Factor {
                     MemStack::new(&mut buffer),
                 );
             }
+            #[cfg(feature = "cuda")]
+            Numeric::Gpu(_) => return None,
         }
         let mut out = vec![Vector3::zeros(); rhs.len()];
         for (node, value) in out.iter_mut().enumerate() {
             for axis in 0..3 {
                 if self.index[node][axis] != usize::MAX {
                     value[axis] = solution[(self.index[node][axis], 0)];
+                }
+            }
+        }
+        out.iter()
+            .all(|v| v.iter().all(|c| c.is_finite()))
+            .then_some(out)
+    }
+}
+
+#[cfg(feature = "cuda")]
+impl Factor {
+    /// [`Self::solve`] with a factor on the GPU.
+    fn solve_on_gpu(
+        &self,
+        factor: &biomech_cuda::Factor,
+        rhs: &[Vector3<f64>],
+    ) -> Option<Vec<Vector3<f64>>> {
+        let mut free = vec![0.0; self.count];
+        for (node, value) in rhs.iter().enumerate() {
+            for axis in 0..3 {
+                if let Some(slot) = free.get_mut(self.index[node][axis]) {
+                    *slot = value[axis];
+                }
+            }
+        }
+        let solution = match factor.solve(&free) {
+            Ok(solution) => solution,
+            Err(error) => {
+                gpu::warn(&format!("a solve on the GPU failed ({error})"));
+                return None;
+            }
+        };
+        let mut out = vec![Vector3::zeros(); rhs.len()];
+        for (node, value) in out.iter_mut().enumerate() {
+            for axis in 0..3 {
+                if let Some(&x) = solution.get(self.index[node][axis]) {
+                    value[axis] = x;
                 }
             }
         }
@@ -420,6 +529,15 @@ mod tests {
 
     #[test]
     fn the_kept_order_gives_the_factor_of_sorted_triplets_bit_for_bit() {
+        // A check of the CPU's own factorisation: on the CPU back end
+        // whatever `KENOMA_SOLVER` selects.
+        super::super::backend::on_this_thread(
+            super::super::backend::SolverBackend::Cpu,
+            the_kept_order_gives_the_factor_of_sorted_triplets_bit_for_bit_on_the_cpu,
+        );
+    }
+
+    fn the_kept_order_gives_the_factor_of_sorted_triplets_bit_for_bit_on_the_cpu() {
         // A chain of nodes, stiff on its diagonal, with couplings inside
         // its pattern and outside it, one node partly held. The solution
         // through the kept order of the entries is the solution through

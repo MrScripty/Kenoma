@@ -3265,6 +3265,12 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
 - **Done in elbow round E2 (see E2 below):** **A measured test for ECRB's line against `ettema1998`'s three arms** (its elbow lever now has the opposite sign); the tissue lane's staged body already has one. Owner's question: which of Ettema (strings, embalmed) and Lieber (surgical sarcomeres) the line should follow.
 - **Glossary candidates:** none new.
 
+## GPU1 — the GPU back end (`reports/gpu1-cuda-solver.md`)
+
+- **`solving/linear-systems.md`, new section "On the CPU or on the GPU"** (written in the lane): quotes the measured arithmetic rates (0.75 against 46 trillion operations a second, 64- and 32-bit) and the agreement of the two devices' steps (about one part in 10¹³). Re-check if the machine or cuDSS changes. The summary bullet names the GPU.
+- `solving/two-runs.md` could add the GPU run as a worked example of a path change judged against the default's spread (section 2.3 of the report: 0.43° and 21.6 N against a 10⁻⁵ change of the shift's 0.37° and 27.5 N).
+- No other chapter number changed.
+
 ## E2 — elbow round E2 (ECRB's line at Bernholt's proximal point; `reports/elbow-e2.md`)
 
 Applied in this round, each number with the test that pins or prints it:

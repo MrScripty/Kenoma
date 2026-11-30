@@ -15,6 +15,11 @@ description = "Musculoskeletal mechanics: rigid skeleton dynamics, muscle, tendo
 # matrices (see `tests/tissue_cost.rs`), so its `rayon` feature is not
 # enabled.
 parallel = ["dep:rayon"]
+# The CUDA back end of the tissue's factorisations (`tissue::backend`,
+# `biomech_cuda`): selected at run time by `KENOMA_SOLVER=cuda` or
+# `tissue::backend::select`. Off by default; without it the CPU is the only
+# back end and nothing about the CPU's results changes.
+cuda = ["dep:biomech_cuda", "biomech_cuda/cuda"]
 
 [dependencies]
 nalgebra.workspace = true
@@ -25,6 +30,7 @@ thiserror.workspace = true
 # WebAssembly labs solve small problems with the built-in iterative solver.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 faer = { version = "0.24", default-features = false, features = ["std", "sparse-linalg"] }
+biomech_cuda = { path = "../biomech_cuda", optional = true }
 
 [dev-dependencies]
 serde_json.workspace = true
