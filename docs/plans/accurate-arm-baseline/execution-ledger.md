@@ -3810,3 +3810,25 @@ Report: `reports/tissue-s1-stress.md`. Branch from `feature/accurate-arm-baselin
 - **Task 5 (default):** the curl with one law per aggregate **MET** (0.18°, stray 1.60° / 1.76°, contact 0.50 / 0.95 / 0.50 mm); 18,302 iterations, 1,254 searches, 19,556 assemblies, 42,081 factorisations, 43,470 trials (round 21 C: 16,817 / 1,223 / 18,040 / 38,712 / 39,646). **Made the default; `elbow-curl.kenrun` re-recorded.** Measured tests on the new default pass: deep veins (2.82 mm, +29.4 %), Ettema's ECRB (+4.2 / +5.1 / +4.7 mm), Murray's triceps (23.5 mm at 30°). The builder's overlap relaxation is pinned to one law per cube (its output `tissue.json` unchanged).
 - **Checks:** workspace 1,509 passed, 35 failed (the base's 32; three model checks of this lane, honest: `tissue_belly` ×2 (fault passes before), `tissue_muscles` held long head's settling, 0.38 % a step after 20 steps), 127 ignored; clippy clean (with and without `parallel`); rustfmt clean; both builder checks pass. After merging the base at `9e3521ff` (H2m–H2o, NV4, LG1): workspace 1,514 passed, 39 failed (LG1's 36 and this lane's 3), 129 ignored; clippy clean; both builder checks pass; sources 2,510 ok; book built; labcheck 113 / 0. After a second merge (`1fda5f60`: H2p, own-mesh stage 3): workspace 1,516 passed, 39 failed (the base's 36 and this lane's 3), 129 ignored; both builder checks pass. The recording predates both merges (the base's `arm.json` moved with H2m–H2p); re-recording is the lead's call.
 - **Records:** roadmap step 5 (S1 bullet) and step 10's "Next"; `book-pass-numbers.md` "From lane S1"; book `accuracy/stress.md` and `arm/vessels.md` updated.
+
+## 2026-11-30 — Research lane R44a: measured attachment sites of the elbow-crossing muscles on the mean bones
+
+- **Report:** `reports/r44a-elbow-attachments.md`. A low-resource lane: no cargo and no tissue run; nothing in the model or the book was changed. One research helper read the epicondyle origins.
+- **Scripts** (`tools/research/r44a/`, seg-env Python, reading committed files only):
+  - `attachments.py` carries `arm.json`'s attachments through stage 3's atlas maps and measures them in bone frames;
+  - `levers.py` gives straight-line elbow levers (no wraps) and tries measured placements;
+  - `bernholt_points.py` places `bernholt2020`'s and `frangiamore2018`'s footprint points on the mean humerus. They land 0.5–2.6 mm from its surface, so the frames agree.
+- **Findings:**
+  - **Biceps:** the insertion carried to the mean (33.8 mm from the head's top, 134° from the styloid) matches the measured tuberosity (34 ± 2.4 mm, `hilgersom2021`) and the footprint angle (140–150°). Its straight line peaks at 92° (atlas 87°). So the variant's 104° comes from the path's wrapping surfaces, not from the attachment.
+  - **Tuberosity:** the atlas radius's points 66° from the styloid; the pooled measurement is 148.6° (n 906, abstracts). The mean radius's points 148°.
+  - **Lateral extensors:** the carried origins of ECRB, ED, EDM and ECU lie 9–19 mm posterior of Bernholt's footprints; ECRL's lies 8 mm posterior.
+  - **Medial side:** the common flexor's carried origins lie within 3 mm of Frangiamore's centre. Pronator teres's `from_axis` origin lies 11 mm anterior and 9 mm lateral of it; the measured centre gives 17.2 mm against Murray's 17 ± 3.
+  - **Brachialis:** the carried line point (15.7 mm past the coronoid tip, Ds 25.6) fits Murray's lever, not the footprint (11.1–41.2 mm).
+  - **Triceps:** the long and lateral heads sit about 6 mm nearer the olecranon tip than the measured tendon footprint.
+- **Records:**
+  - `reference/sources/r44a.toml` (8 new sources);
+  - `data-requests.md` 1.R44a (listed, not sent);
+  - the roadmap (stage 3's attachment item).
+  - No book-pass items: no chapter quote changed.
+- **Found:** `spec.toml` and R13a cite `vymazalova2015` and `mistry2021`. Neither is registered, and `mistry2021`'s DOI is not in Crossref.
+- **Checks:** `sources.py check`, 2,518 ok (2,527 after merging the latest feature branch).

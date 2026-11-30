@@ -527,6 +527,19 @@ Listed, not sent.
 | New measurement or a cadaver series: brachioradialis's (and biceps's) forearm-rotation moment arm beyond ±30° of rotation, elbow at 90° | | The model's levers agree with `ettema1998` within ±30° but are extrapolated at the supine and prone holds (BR +10.6 and −10.0 mm), where they decide the prone silence of BR | LS1 3.1, 3.3 | researchers (cadaver excursion) |
 | New measurement: the biceps short head's in vivo sarcomere or fascicle length, or its MRI path, with the shoulder flexed 90° | | The short head's operating length is transferred from the long head's measurement; with the shoulder flexed it sits at l 0.556 (active fraction 0.14) and carries 3 % of the flexors' capacity, against a measured BS/BL activation of 0.58 | LS1 3.1, 5 | researchers |
 
+### 1.R44a From R44a (measured attachment sites of the elbow-crossing muscles on the mean bones, `r44a-elbow-attachments.md`)
+
+All listed, not sent.
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Bernholt DL et al. (2020) (`bernholt2020`) and Frangiamore SJ et al. (2018) (`frangiamore2018`), Steadman Philippon Research Institute: per-specimen digitised footprint perimeters and centres in their humeral frame | [10.1177/2325967120961373](https://doi.org/10.1177/2325967120961373); [10.1177/0363546517743749](https://doi.org/10.1177/0363546517743749) | Footprint centroids (Bernholt prints only extreme points) and per-specimen spread for every extensor, flexor and pronator teres origin; the elbow angle at digitising; both series are all male, so any female specimens they hold | R44a 2.5, 2.8, 2.9 | authors |
+| Athwal 2007, Mazzocca 2007, Forthman 2008, Hutchinson 2008, Jarrett 2012 (`athwal2007`, `mazzocca2007`, `forthman2008`, `hutchinson2008`, `jarrett2012`): full texts | | The biceps footprint's distance from the radial head and its angle about the radius in full text (abstract values only now), and each head's footprint | R44a 2.1 | library |
+| Weinberg 2016 and Daneshvar 2020 (`weinberg2016`, `daneshvar2020`): full texts, and per-specimen tuberosity angles with sex | [10.2106/jbjs.15.00845](https://doi.org/10.2106/jbjs.15.00845); [10.1016/j.jhsa.2020.04.018](https://doi.org/10.1016/j.jhsa.2020.04.018) | The tuberosity's turn against the radial styloid with its definition and spread, by sex | R44a 2.1 | library; authors |
+| Hilgersom NFJ, Eygendaal D et al. (2021) (`hilgersom2021`): per-subject tuberosity location and its angle about the radius, with sex | [10.1007/s00167-021-06722-5](https://doi.org/10.1007/s00167-021-06722-5) | In vivo, sexed placement of the tuberosity on the radius | R44a 2.1 | authors |
+| Kacena-Merrell 2026, Dragisic 2025, Otoshi 2014, Cohen 2008, Cage 1995, Keener 2010 (`kacena-merrell2026`, `dragisic2025`, `otoshi2014`, `cohen2008`, `cage1995`, `keener2010`): full texts | | ECRL, ECU and anconeus origin sizes; each flexor's origin height and width; the brachialis footprint's distance from the coronoid tip; the triceps tendon's from the olecranon tip | R44a 2.2, 2.3, 2.8, 2.9 | library |
+| New measurement (own data): the distal biceps, triceps and the common extensor and flexor origins segmented on MULTIS in vitro 3 T MRI (`multis-simtk`, 9 donors, sex known) | | Per-donor, sexed footprints on the same bones the mean is built from | R44a 4 | a proposed lane |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

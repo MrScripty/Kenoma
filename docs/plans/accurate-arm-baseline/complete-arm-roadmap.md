@@ -254,7 +254,12 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - The atlas lies beyond 1 SD of the donors in 10 of 23 quantities. Its carrying angle is 0.3° against `vanroy2005`'s 11.6 ± 3.2° (men) and 16.7 ± 2.6° (women); the mean bones' is 13.4°.
     - **Next (adoption, report section 7):**
       - re-fit on the mean bones the carpal seat, the DRUJ and olecranon contact, the membrane levels, joint round 8's flank, the shoulder seat and the joint fit;
-      - measured attachment sites for the muscles that cross the elbow;
+      - measured attachment sites for the muscles that cross the elbow. Researched by R44a (2026-11-30, `reports/r44a-elbow-attachments.md`, section 3's pooled table):
+        - the biceps's late peak (104°) is a wrapping-surface matter, since its carried attachments give 92° on a straight line;
+        - move the lateral extensors' origins 9–19 mm forward onto `bernholt2020`'s footprints;
+        - pronator teres to `frangiamore2018`'s centre;
+        - triceps about 6 mm further from the olecranon tip;
+        - add `coronoid_tip`, `radius_head_top_centre` and the tuberosity apex to the builder's landmarks;
       - rebuild the tissue and run the long tissue curl;
       - re-pin 38 quotes and windows;
       - then run the measured checks again.
