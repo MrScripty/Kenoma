@@ -106,6 +106,7 @@ The bodies hardly move at the four Liu angles (−0.36 to +0.07°): their anteri
 - `arm_builder --check` (measure binary): passes, before and after the merge. `--volume --check` not run: nothing it reads changed.
 - `python3 tools/book/sources.py check`: 2,507 sources ok (after the merge). `python3 -I tools/research/lg1/lg1_pooling.py`: 45 of 45.
 - `./book/build.sh` (the WebAssembly built in the main checkout's `target/` to keep this worktree to one profile): built. `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
+- **Last merge** (`1bf7a6d8`: H2o's hand intrinsics, `arm.json` and `spec.toml` only): `arm_builder --check` passes; `sources.py check` 2,510 ok; `real_elbow`, `ligament_solids` and `biomech_labs::joints` re-run: the same three failures and every pin (the curl's included) holds. The workspace was not run again on it.
 - Proofs: not touched.
 - **Disk:** the measure profile only in this worktree; the shared disk stayed between 48 and 74 GB free.
 
