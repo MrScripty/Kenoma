@@ -20,11 +20,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
 
-use cudarc::driver::CudaSlice;
-
-use super::ffi::{self, Config, ConfigParam, Data, DataParam, Handle, Matrix};
+use super::ffi::{self, Config, ConfigParam, Data, DataParam, Handle, Matrix, Values};
 use super::Device;
-use crate::{CudaError, LowerPattern};
+use crate::{CudaError, LowerPattern, Precision};
 
 /// Time spent in each phase on the GPU side, in nanoseconds, over the
 /// process (relaxed atomic sums; see [`timings`]).
@@ -98,6 +96,7 @@ pub struct SparseCholesky {
     device: &'static Device,
     n: usize,
     entries: usize,
+    precision: Precision,
     inner: Arc<Mutex<Inner>>,
 }
 
@@ -132,6 +131,18 @@ impl SparseCholesky {
         device: &'static Device,
         pattern: LowerPattern<'_>,
         permutation: Option<&[usize]>,
+    ) -> Result<Self, CudaError> {
+        Self::analyse_in(device, pattern, permutation, Precision::Double)
+    }
+
+    /// [`Self::analyse`], the factor computed in `precision`
+    /// ([`Precision::Single`] only for measurements: the tissue's solver
+    /// uses [`Precision::Double`]).
+    pub fn analyse_in(
+        device: &'static Device,
+        pattern: LowerPattern<'_>,
+        permutation: Option<&[usize]>,
+        precision: Precision,
     ) -> Result<Self, CudaError> {
         pattern.check()?;
         let row_start = pattern
@@ -184,6 +195,7 @@ impl SparseCholesky {
             device,
             n: pattern.n,
             entries: pattern.entries(),
+            precision,
             inner: Arc::new(Mutex::new(Inner {
                 slots: Vec::new(),
                 config,
@@ -214,10 +226,12 @@ impl SparseCholesky {
         let n = i64::from(to_i32("unknowns", self.n)?);
         let row_start = stream.clone_htod(&inner.row_start).map_err(driver)?;
         let columns = stream.clone_htod(&inner.columns).map_err(driver)?;
-        let values: CudaSlice<f64> = stream.alloc_zeros(self.entries).map_err(driver)?;
-        let matrix = Matrix::upper_csr(cudss, &stream, n, row_start, columns, values)?;
-        let solution = Matrix::column(cudss, &stream, stream.alloc_zeros(self.n).map_err(driver)?)?;
-        let rhs = Matrix::column(cudss, &stream, stream.alloc_zeros(self.n).map_err(driver)?)?;
+        let single = self.precision == Precision::Single;
+        let zeros = |count: usize| Values::zeros(&stream, count, single).map_err(driver);
+        let matrix =
+            Matrix::upper_csr(cudss, &stream, n, row_start, columns, zeros(self.entries)?)?;
+        let solution = Matrix::column(cudss, &stream, zeros(self.n)?)?;
+        let rhs = Matrix::column(cudss, &stream, zeros(self.n)?)?;
         let data = Data::new(&inner.handle)?;
         if let Some(order) = &inner.permutation {
             inner.handle.data_set_permutation(&data, order)?;
@@ -307,8 +321,9 @@ impl SparseCholesky {
             return Err(CudaError::Driver("a slot went missing".into()));
         };
         let stream = handle.stream().clone();
-        stream
-            .memcpy_htod(values, slot.matrix.values_mut())
+        slot.matrix
+            .values_mut()
+            .upload(&stream, values)
             .map_err(driver)?;
         // The indicator stays set after a failure until reset.
         handle.reset_info(&slot.data)?;
@@ -384,9 +399,7 @@ impl Factor {
             return Err(CudaError::Driver("a slot went missing".into()));
         };
         let stream = handle.stream().clone();
-        stream
-            .memcpy_htod(rhs, slot.rhs.values_mut())
-            .map_err(driver)?;
+        slot.rhs.values_mut().upload(&stream, rhs).map_err(driver)?;
         handle.execute(
             ffi::PHASE_SOLVE,
             config,
@@ -396,8 +409,9 @@ impl Factor {
             &slot.rhs,
         )?;
         let mut solution = vec![0.0; self.n];
-        stream
-            .memcpy_dtoh(slot.solution.values(), &mut solution)
+        slot.solution
+            .values()
+            .download(&stream, &mut solution)
             .map_err(driver)?;
         stream.synchronize().map_err(driver)?;
         SOLVES.fetch_add(1, Ordering::Relaxed);

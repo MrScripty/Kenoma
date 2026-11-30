@@ -41,6 +41,7 @@ type RawMatrix = *mut c_void;
 
 /// `cudaDataType_t` values (`library_types.h`).
 const CUDA_R_64F: c_int = 1;
+const CUDA_R_32F: c_int = 0;
 const CUDA_R_32I: c_int = 10;
 
 /// `cudssMatrixType_t`: symmetric positive definite.
@@ -429,15 +430,85 @@ impl Drop for Data {
     }
 }
 
+/// A matrix's values on the device, in double or single precision.
+pub(super) enum Values {
+    Double(CudaSlice<f64>),
+    Single(CudaSlice<f32>),
+}
+
+impl Values {
+    /// `count` zeros, in double precision unless `single`.
+    pub(super) fn zeros(
+        stream: &Arc<CudaStream>,
+        count: usize,
+        single: bool,
+    ) -> Result<Self, cudarc::driver::DriverError> {
+        Ok(if single {
+            Values::Single(stream.alloc_zeros(count)?)
+        } else {
+            Values::Double(stream.alloc_zeros(count)?)
+        })
+    }
+
+    fn len(&self) -> usize {
+        match self {
+            Values::Double(values) => values.len(),
+            Values::Single(values) => values.len(),
+        }
+    }
+
+    /// The `cudaDataType_t` and the device address.
+    fn describe(&mut self, stream: &Arc<CudaStream>) -> (c_int, u64) {
+        match self {
+            Values::Double(values) => (CUDA_R_64F, values.device_ptr_mut(stream).0),
+            Values::Single(values) => (CUDA_R_32F, values.device_ptr_mut(stream).0),
+        }
+    }
+
+    /// Copies `host` in, rounded to single precision when the values are.
+    pub(super) fn upload(
+        &mut self,
+        stream: &Arc<CudaStream>,
+        host: &[f64],
+    ) -> Result<(), cudarc::driver::DriverError> {
+        match self {
+            Values::Double(values) => stream.memcpy_htod(host, values),
+            Values::Single(values) => {
+                let rounded: Vec<f32> = host.iter().map(|&value| value as f32).collect();
+                stream.memcpy_htod(&rounded, values)
+            }
+        }
+    }
+
+    /// Copies the values out into `host`.
+    pub(super) fn download(
+        &self,
+        stream: &Arc<CudaStream>,
+        host: &mut [f64],
+    ) -> Result<(), cudarc::driver::DriverError> {
+        match self {
+            Values::Double(values) => stream.memcpy_dtoh(values, host),
+            Values::Single(values) => {
+                let mut single = vec![0.0_f32; host.len()];
+                stream.memcpy_dtoh(values, &mut single)?;
+                for (out, value) in host.iter_mut().zip(single) {
+                    *out = f64::from(value);
+                }
+                Ok(())
+            }
+        }
+    }
+}
+
 /// The device memory a [`Matrix`] describes, owned by it.
 enum Storage {
-    Dense(CudaSlice<f64>),
+    Dense(Values),
     /// The row starts and columns are only read by cuDSS; they are owned
     /// here so that they live as long as the matrix.
     Csr {
         _row_start: CudaSlice<i32>,
         _columns: CudaSlice<i32>,
-        values: CudaSlice<f64>,
+        values: Values,
     },
 }
 
@@ -456,20 +527,18 @@ impl Matrix {
     pub(super) fn column(
         cudss: &'static Cudss,
         stream: &Arc<CudaStream>,
-        mut values: CudaSlice<f64>,
+        mut values: Values,
     ) -> Result<Self, CudaError> {
         let rows = i64::try_from(values.len()).map_err(|_| CudaError::TooLarge {
             what: "rows",
             value: values.len(),
         })?;
-        let pointer = {
-            let (pointer, _sync) = values.device_ptr_mut(stream);
-            pointer
-        };
+        let (value_type, pointer) = values.describe(stream);
         let mut raw: RawMatrix = std::ptr::null_mut();
-        // SAFETY: `pointer` is the start of `values`, `rows` doubles long,
-        // allocated on this context and owned by the matrix made here
-        // (module invariants); the leading dimension is the row count.
+        // SAFETY: `pointer` is the start of `values`, `rows` numbers of the
+        // type `value_type` names long, allocated on this context and owned
+        // by the matrix made here (module invariants); the leading
+        // dimension is the row count.
         check("cudssMatrixCreateDn", unsafe {
             (cudss.matrix_create_dn)(
                 &mut raw,
@@ -477,7 +546,7 @@ impl Matrix {
                 1,
                 rows,
                 pointer as *mut c_void,
-                CUDA_R_64F,
+                value_type,
                 LAYOUT_COL_MAJOR,
             )
         })?;
@@ -500,7 +569,7 @@ impl Matrix {
         n: i64,
         mut row_start: CudaSlice<i32>,
         mut columns: CudaSlice<i32>,
-        mut values: CudaSlice<f64>,
+        mut values: Values,
     ) -> Result<Self, CudaError> {
         let nnz = i64::try_from(values.len()).map_err(|_| CudaError::TooLarge {
             what: "entries",
@@ -512,12 +581,12 @@ impl Matrix {
                 "row starts or columns do not fit the matrix".into(),
             ));
         }
-        let (starts, cols, vals) = {
+        let (starts, cols) = {
             let (starts, _a) = row_start.device_ptr_mut(stream);
             let (cols, _b) = columns.device_ptr_mut(stream);
-            let (vals, _c) = values.device_ptr_mut(stream);
-            (starts, cols, vals)
+            (starts, cols)
         };
+        let (value_type, vals) = values.describe(stream);
         let mut raw: RawMatrix = std::ptr::null_mut();
         // SAFETY: the three pointers are the starts of device arrays of
         // `n + 1` and `nnz` (twice) elements of the types named, on this
@@ -536,7 +605,7 @@ impl Matrix {
                 vals as *mut c_void,
                 CUDA_R_32I,
                 CUDA_R_32I,
-                CUDA_R_64F,
+                value_type,
                 MTYPE_SPD,
                 MVIEW_UPPER,
                 BASE_ZERO,
@@ -555,14 +624,14 @@ impl Matrix {
 
     /// The matrix's values (a dense column's entries, or a sparse matrix's
     /// stored values), to copy into or out of on the handle's stream.
-    pub(super) fn values_mut(&mut self) -> &mut CudaSlice<f64> {
+    pub(super) fn values_mut(&mut self) -> &mut Values {
         match &mut self.storage {
             Storage::Dense(values) => values,
             Storage::Csr { values, .. } => values,
         }
     }
 
-    pub(super) fn values(&self) -> &CudaSlice<f64> {
+    pub(super) fn values(&self) -> &Values {
         match &self.storage {
             Storage::Dense(values) => values,
             Storage::Csr { values, .. } => values,

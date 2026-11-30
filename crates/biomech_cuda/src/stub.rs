@@ -1,7 +1,7 @@
 //! The crate without its `cuda` feature: every entry point reports
 //! [`CudaError::NotBuilt`], so callers can fall back to the CPU.
 
-use crate::{CudaError, LowerPattern};
+use crate::{CudaError, LowerPattern, Precision};
 
 /// The GPU; never made without the `cuda` feature.
 #[derive(Debug)]
@@ -33,6 +33,16 @@ impl SparseCholesky {
         _device: &'static Device,
         _pattern: LowerPattern<'_>,
         _permutation: Option<&[usize]>,
+    ) -> Result<Self, CudaError> {
+        Err(CudaError::NotBuilt)
+    }
+
+    /// Always [`CudaError::NotBuilt`].
+    pub fn analyse_in(
+        _device: &'static Device,
+        _pattern: LowerPattern<'_>,
+        _permutation: Option<&[usize]>,
+        _precision: Precision,
     ) -> Result<Self, CudaError> {
         Err(CudaError::NotBuilt)
     }

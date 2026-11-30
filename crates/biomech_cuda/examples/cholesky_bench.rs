@@ -105,7 +105,12 @@ fn main() {
         // the same solution bit for bit; the digest compares processes.
         if let Some((x, _)) = &gpu_solution {
             let again = biomech_cuda::SparseCholesky::analyse(device, pattern, None).unwrap();
-            let y = again.factorise(&values).unwrap().unwrap().solve(&rhs).unwrap();
+            let y = again
+                .factorise(&values)
+                .unwrap()
+                .unwrap()
+                .solve(&rhs)
+                .unwrap();
             let same = x.iter().zip(&y).all(|(a, b)| a.to_bits() == b.to_bits());
             let digest = x.iter().fold(0u64, |h, v| h.rotate_left(5) ^ v.to_bits());
             println!("repeat in this process bit for bit: {same}; digest {digest:016x}");
@@ -133,6 +138,52 @@ fn main() {
             let b: f64 = rhs.iter().map(|b| b * b).sum::<f64>().sqrt();
             r / b
         };
+        // Single precision: the factor's time, whether it agrees on
+        // positive definiteness, and how many steps of refinement in double
+        // precision (x += K32⁻¹ (b − K x)) bring it to the double factor's
+        // residual.
+        let single = biomech_cuda::SparseCholesky::analyse_in(
+            device,
+            pattern,
+            Some(&gpu.permutation()),
+            biomech_cuda::Precision::Single,
+        )
+        .unwrap();
+        let _ = single.factorise(&values).unwrap();
+        let started = Instant::now();
+        let single_factor = single.factorise(&values).unwrap();
+        let single_time = started.elapsed().as_secs_f64();
+        let refinement = single_factor.as_ref().map(|factor| {
+            let target: f64 = gpu_solution
+                .as_ref()
+                .map_or(1e-12, |s| residual(&s.0))
+                .max(1e-15);
+            let mut x = vec![0.0; n];
+            let mut steps = Vec::new();
+            for _ in 0..8 {
+                let kx = multiply(n, &starts, &rows, &values, &x);
+                let r: Vec<f64> = rhs.iter().zip(&kx).map(|(b, k)| b - k).collect();
+                let d = factor.solve(&r).unwrap();
+                for (xi, di) in x.iter_mut().zip(&d) {
+                    *xi += di;
+                }
+                steps.push(residual(&x));
+                if residual(&x) <= 2.0 * target {
+                    break;
+                }
+            }
+            steps
+        });
+        println!(
+            "single precision: factor {:.1} ms ({}); refinement residuals {:?}",
+            single_time * 1e3,
+            if single_factor.is_some() {
+                "PD"
+            } else {
+                "not PD"
+            },
+            refinement.map(|steps| steps.iter().map(|r| format!("{r:.1e}")).collect::<Vec<_>>())
+        );
         println!(
             "{path}: n {n}, entries {}; CPU analysis {:.1} ms, factor {:.1} ms ({}), solve {:.2} ms, \
              residual {:.2e}; GPU analysis {:.1} ms (factor entries {}), factor {:?} ms ({}), solve {:.2} \

@@ -35,6 +35,16 @@ mod stub;
 #[cfg(not(feature = "cuda"))]
 pub use stub::{device, timings, Device, Factor, SparseCholesky, Timings};
 
+/// The precision a factor is computed and stored in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Precision {
+    /// 64-bit, as the CPU's factorisation: the tissue solver's.
+    #[default]
+    Double,
+    /// 32-bit, for measurements of what single precision would give.
+    Single,
+}
+
 /// The lower triangle of a symmetric `n × n` matrix's pattern in compressed
 /// columns: the rows of column `j` are `row_index[column_start[j] ..
 /// column_start[j + 1]]`, increasing, each at least `j`.
