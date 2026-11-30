@@ -3594,3 +3594,13 @@ Branch `worktree-agent-a0e883fda65363572`, from `feature/accurate-arm-baseline` 
 - **Recordings:** `elbow-curl.kenrun` is out of date in FCU's line (not re-recorded).
 - **Checks:** see the report, section 8.
 - **Records:** roadmap step 7 (carpus round 7 and next); `book-pass-numbers.md` "CR7"; sources `ombaba2010`, `adamczyk2008`, `moraux2012`.
+
+## 2026-11-29 — Lane L1: the elbow-strength lab like for like, and a Delp-protocol wrist lab
+
+Branch `worktree-agent-a613922988164f25f`, from `feature/accurate-arm-baseline` at `86778790`, merged with `57e7afb4` (carpus round 7). Report: `reports/labs-l1.md`. No helper. 45 W; measure profile only.
+
+- **`elbow-strength`:** drives `Protocol::Elbow` and plots `strength_less_relaxed`, the measured test's own reckoning; new readout of the relaxed moment; bars are each muscle's moment above its relaxed pull. On the merged model: 90° 68.81 N·m (+0.68 SD), 15° 27.86 N·m (−2.11 SD), relaxed +1.10 / −0.01 N·m. Chapter steps rewritten; quotes re-pinned with a comment.
+- **`wrist-strength` (new, `arm/carpus.md`):** Delp's tests thumb up and palm down, beside Fig. 2's mean curve and interval and Table 1's ranges; equals `atlas_forearm`'s three Delp tests. On the merged model: 40° 17.06 N·m (+1.63 SD, fails); greatest bend 19.54 N·m at −41° (men's 5.2–18.7, at 0–70°); Table 1 2 of 6 (honest failures); ulnar peak −0.71 SD (passes, wrong shape). BodyParts3D attribution in the lab and the chapter.
+- **Tests:** five new and one re-pinned in `biomech_labs/tests/arm.rs`; Frey-Law table cells moved by carpus round 7 updated from the test's output.
+- **Checks:** workspace before the merge 1,496 passed, 32 failed (all the base's), 126 ignored; `biomech_labs` after the merge passes but the base's grip test; clippy clean; `arm_builder --check` passes; `./book/build.sh` built; labcheck 113 laboratories, 0 failed.
+- **Records:** `book-pass-numbers.md` "L1" (and M2's lab item marked done); roadmap "Lane L1".
