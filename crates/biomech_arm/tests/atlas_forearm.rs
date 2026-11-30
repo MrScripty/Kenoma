@@ -190,42 +190,81 @@ fn forearm_and_wrist_muscles_act_as_anatomy_says() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn three_forearm_extensors_bend_the_elbow_at_a_right_angle() -> TestResult {
-    // Gray 1918 (p. 323) has the extensors of the forearm assisting
-    // extension of the elbow. In the model three of them straighten the
-    // elbow only near full extension and bend it at a right angle, with the
-    // forearm in neutral rotation: a deviation stated in the build report.
-    let arm = common::variant::arm(Tendon::Rigid)?;
-    let straight = pose(&arm, &[("elbow_flexion", 0.0)])?;
-    let bent = pose(&arm, &[("elbow_flexion", 90.0)])?;
-    for (muscle, at_right_angle) in [
-        ("extensor_carpi_radialis_brevis", 15.8),
-        // 3.9 mm until carpus round 3 moved its wrist holds; 4.0 until joint
-        // round 15 seated the ulnar head in the notch (the forearm's axis
-        // turned 0.7°); 3.9 until carpus round 4 put its held point on the
-        // ulna in the groove beside the styloid (a quote of the model).
-        ("extensor_carpi_ulnaris", 4.2),
-        // 6.7 mm until joint round 15.
-        ("extensor_digitorum", 6.6),
+/// The elbow flexion moment arms of three forearm extensors, straight and at
+/// a right angle, with the forearm in neutral rotation (positive flexes).
+fn three_extensors_elbow_levers(
+    arm: &Arm,
+) -> Result<Vec<(&'static str, f64, f64)>, Box<dyn Error>> {
+    let straight = pose(arm, &[("elbow_flexion", 0.0)])?;
+    let bent = pose(arm, &[("elbow_flexion", 90.0)])?;
+    let mut levers = Vec::new();
+    for muscle in [
+        "extensor_carpi_radialis_brevis",
+        "extensor_carpi_ulnaris",
+        "extensor_digitorum",
     ] {
-        let extended = moment_arm(&arm, muscle, "elbow_flexion", &straight)?;
-        let flexed = moment_arm(&arm, muscle, "elbow_flexion", &bent)?;
+        let extended = moment_arm(arm, muscle, "elbow_flexion", &straight)?;
+        let flexed = moment_arm(arm, muscle, "elbow_flexion", &bent)?;
         println!(
-            "{muscle}: elbow flexion moment arm {:.1} mm straight, {:.1} mm at 90°",
+            "{muscle}: elbow flexion moment arm {:.2} mm straight, {:.2} mm at 90°",
             extended * 1e3,
             flexed * 1e3
         );
+        levers.push((muscle, extended, flexed));
+    }
+    Ok(levers)
+}
+
+#[test]
+fn three_forearm_extensors_elbow_levers_are_the_models_own() -> TestResult {
+    // A regression pin on the model's own levers, not a measurement.
+    // Until own-mesh stage 4b the three straightened the elbow near full
+    // extension and bent it at a right angle (90°: ECRB 15.8, ECU 4.2, ED
+    // 6.6 mm; ECU 3.9 until carpus round 3, 4.0 until joint round 15, 3.9
+    // until carpus round 4; ED 6.7 until joint round 15), a deviation the
+    // build report stated. Stage 4b put their origins on `bernholt2020`'s
+    // footprints, in front of and below the lateral epicondyle; at 90° all
+    // three now extend the elbow, and ECRB flexes it near straight. Split
+    // from the comparison with Gray below and re-pinned in quotes lane Q2
+    // (2026-11-30).
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let levers = three_extensors_elbow_levers(&arm)?;
+    for ((muscle, extended, flexed), (straight_mm, right_angle_mm)) in
+        levers
+            .iter()
+            .zip([(4.86, -5.33), (-2.91, -4.70), (-2.71, -0.97)])
+    {
+        assert!(
+            (extended * 1e3 - straight_mm).abs() < 0.05,
+            "{muscle} straight: {:.2} mm",
+            extended * 1e3
+        );
+        assert!(
+            (flexed * 1e3 - right_angle_mm).abs() < 0.05,
+            "{muscle} at 90°: {:.2} mm",
+            flexed * 1e3
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn three_forearm_extensors_assist_elbow_extension_as_gray_says() -> TestResult {
+    // Gray 1918 (p. 323) has the extensors of the forearm assisting
+    // extension of the elbow: a source's statement, so this check is not
+    // re-pinned. Until own-mesh stage 4b the test asked it only of the
+    // straight elbow, the three bending the elbow at 90° being a stated
+    // deviation; since stage 4b (`bernholt2020`'s origins) they extend at
+    // 90°, so it is asked at both angles (quotes lane Q2, 2026-11-30).
+    // ECRB now flexes the straight elbow (+4.9 mm) and fails.
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    for (muscle, extended, flexed) in three_extensors_elbow_levers(&arm)? {
         assert!(
             extended < 0.0,
             "{muscle} straight: {:.1} mm",
             extended * 1e3
         );
-        assert!(
-            (flexed * 1e3 - at_right_angle).abs() < 0.05,
-            "{muscle} at 90°: {:.1} mm",
-            flexed * 1e3
-        );
+        assert!(flexed < 0.0, "{muscle} at 90°: {:.1} mm", flexed * 1e3);
     }
     Ok(())
 }
