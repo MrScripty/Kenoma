@@ -208,6 +208,11 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - an anchor set on a muscle holds for its split slips only as far as their tendons are as long;
     - a constant contributor that does not cross the joint (the lumped interossei) sets how much of a joint-angle effect the whole can show.
   - *Next:* the intrinsics' share of a power grip (lead); the lead's decision on the held-tendons window and the pulley checks; FPL's levers (`thoreson2020`); a slip-by-slip anchor.
+- **Research lane R46a** (2026-11-30, `reports/r46a-interossei-grip.md`). The intrinsics' share of a maximal power grip.
+  - A wrist-level ulnar block costs 38 % (`kozin1999`) and 26.9 % (`wachter2018ulnar`) of grip, abstracts only, including the block's sensory loss; the interossei's EMG is low in maximal cylinder grip (`buchholz2001`); `goislard2012`'s model gives them 31 % of the flexing tension. No study measures the share against wrist angle.
+  - With a constant intrinsic share of 27 %, the measured losses would need the long flexors to lose 60–64 %; at 30° even no share leaves the long flexors short (26.7 against 46.3 %).
+  - H1 and H2 are not like for like: H1's interossei add 96.9 N on a 6.6 mm lever; H2's add nothing (2.0–4.0 mm, partly into the hood, a grip limited by IP flexion with the proximal phalanges nearly unloaded). The two hands' interossei levers come from sources that disagree.
+  - *Next (build lane):* settle the interossei's MCP lever from `an1983`/`valerocuevas1998`/`lee2015-finger` for both hands; check H2's proximal-phalanx loading against `buchholz2001` and `goislard2012`; an ulnar-block test, reported until a full text is read. No wrist rule for H1's lump.
 - **Passive round M2** (2026-11-29, `reports/passive-m2.md`). The lead's decisions after R43a.
   - Frey-Law is compared like for like, less the model's relaxed moment (15°: −2.03 → −2.11 SD, still failing).
   - `pinter2010`'s measured angles give a printed check: set 15° ≈ a measured 35°, −1.09 SD. Two new shape tests against measured angles: flexion fails narrowly (−2.08) and agrees near extension; extension fails (+3.27 at 20°, the model's extension torque nearly flat).
