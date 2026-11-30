@@ -27,6 +27,12 @@ use super::solid::BRICKS_PER_TASK;
 use super::solid::{Curvature, FibreHistory, KeptBricks, Solid, SolidError};
 use super::sparse::BlockMatrix;
 
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+#[path = "system_device.rs"]
+mod device;
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+pub(super) use device::{evaluations as device_evaluations, work as device_work};
+
 /// Something that stores energy as a function of node positions. A term
 /// must be shareable between threads (`Sync`), so that systems can be
 /// solved side by side ([`super::newton::minimise_each`]).
@@ -58,6 +64,18 @@ pub trait EnergyTerm: Sync {
     fn complementarity(&self) -> Option<&dyn Complementarity> {
         None
     }
+
+    /// The term as the Prony laws' term ([`super::prony::Viscoelastic`]),
+    /// whose bricks the CUDA back end evaluates on the GPU with the bodies'
+    /// own (lane GPU2); `None` for every other term.
+    fn viscoelastic(&self) -> Option<&super::prony::Viscoelastic<'_>> {
+        None
+    }
+
+    /// TEMPORARY (GPU2 profiling).
+    fn kind(&self) -> &'static str {
+        std::any::type_name::<Self>()
+    }
 }
 
 /// One body of a [`System`].
@@ -86,6 +104,10 @@ pub struct System<'a> {
     reduced: OnceLock<BlockMatrix>,
     /// How the first reduces into the second, made with them.
     reduction: OnceLock<Reduction>,
+    /// The bricks on the GPU (feature `cuda`), made on first use when the
+    /// CUDA back end is selected; `None` when they could not be.
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    device: OnceLock<Option<std::sync::Mutex<device::DeviceSystem>>>,
 }
 
 /// A system's energy and its derivative in one shape.
@@ -138,6 +160,10 @@ impl<'a> System<'a> {
         self.full = OnceLock::new();
         self.reduced = OnceLock::new();
         self.reduction = OnceLock::new();
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        {
+            self.device = OnceLock::new();
+        }
     }
 
     pub fn node_count(&self) -> usize {
@@ -455,6 +481,18 @@ impl<'a> System<'a> {
                 found: x.len(),
             });
         }
+        // The CUDA back end evaluates the bricks and assembles the matrix on
+        // the GPU (lane GPU2, [`device`]); the CPU's path below is unchanged.
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        let (mut stiffness, mut keep) = (stiffness, keep);
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        if self.device_wanted(curvature, stiffness.is_some(), keep.is_some()) {
+            if let Some(result) =
+                self.evaluate_on_device(x, stiffness.as_deref_mut(), keep.as_deref_mut())
+            {
+                return result;
+            }
+        }
         if self.extension.is_empty() {
             return self.gather(x, stiffness, curvature, keep);
         }
@@ -465,10 +503,14 @@ impl<'a> System<'a> {
             self.extension.carry(&mut evaluation.gradient);
             return Ok(evaluation);
         };
+        let t0 = std::time::Instant::now();
         let mut full = self.full_pattern();
+        super::tmpprof::add("K: pattern copy", t0);
         let mut evaluation = self.gather(x, Some(&mut full), curvature, keep)?;
         self.extension.carry(&mut evaluation.gradient);
+        let t0 = std::time::Instant::now();
         self.reduction().reduce(&self.extension, &full, reduced);
+        super::tmpprof::add("K: reduction", t0);
         Ok(evaluation)
     }
 
@@ -487,6 +529,8 @@ impl<'a> System<'a> {
         }
         let mut energy = 0.0;
         let mut gradient = vec![Vector3::zeros(); x.len()];
+        let prefix = if stiffness.is_some() { "K: " } else { "F: " };
+        let t_bricks = std::time::Instant::now();
         #[cfg(feature = "parallel")]
         {
             let curvature = if keep.is_some() {
@@ -532,8 +576,23 @@ impl<'a> System<'a> {
                 )?
                 .energy;
         }
+        super::tmpprof::add(&format!("{prefix}bricks"), t_bricks);
+        super::tmpprof::add(
+            &format!(
+                "{prefix}size: nodes {} bricks {} terms {} tied {} reduced blocks {} full blocks {}",
+                x.len(),
+                self.bodies.iter().map(|b| b.solid.elements().len()).sum::<usize>(),
+                self.terms.len(),
+                self.extension.tied().len(),
+                self.reduced.get().map_or(0, |m| m.pattern_block_count()),
+                self.full.get().map_or(0, |m| m.pattern_block_count()),
+            ),
+            t_bricks,
+        );
         for term in &self.terms {
+            let t0 = std::time::Instant::now();
             energy += term.accumulate(x, &mut gradient, stiffness.as_deref_mut(), curvature)?;
+            super::tmpprof::add(&format!("{prefix}{}", term.kind()), t0);
         }
         Ok(Evaluation { energy, gradient })
     }

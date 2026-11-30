@@ -1,0 +1,882 @@
+//! Eight-node brick elements evaluated on the GPU, their stiffness
+//! assembled there into a block sparse matrix and reduced to the unknowns
+//! of tied nodes (`kernels/bricks.cu`).
+//!
+//! A [`Bricks`] holds one mesh's reference data on the device (uploaded
+//! once) and the plan of its matrix: which brick blocks make each block of
+//! the matrix over every node, which pairs of an aggregate's vectors add
+//! to it, and how that matrix reduces to the unknowns. An evaluation has
+//! three stages, with the host between them:
+//!
+//! 1. [`Bricks::points`]: the volume ratio and isochoric fibre stretch at
+//!    every Gauss point, for the host's fibre laws and volume laws (which
+//!    stay in Rust: they are many and varied, and cheap);
+//! 2. [`Bricks::respond`]: each brick's energy, forces and derivative of
+//!    its mean volume ratio, and with the stiffness its 24 × 24 matrix,
+//!    kept on the device;
+//! 3. [`Bricks::assemble`]: the matrix over every node, formed block by
+//!    block from its parts, plus blocks the host adds, then reduced to the
+//!    unknowns and copied to the host.
+//!
+//! Every sum is formed in a fixed order, so an evaluation repeats bit for
+//! bit.
+//!
+//! **Unsafe code.** The module's only unsafe operations are the kernel
+//! launches, which the driver cannot check: a kernel reads and writes
+//! whatever its pointer arguments and counts let it. Their invariants:
+//!
+//! - **Every buffer is as long as the kernels index it.** [`Bricks::new`]
+//!   checks every list of the mesh and plan against the number of bricks,
+//!   nodes and blocks, every index in them against what it indexes, and
+//!   allocates each device buffer with the length the kernels use for those
+//!   numbers; each stage checks its inputs' lengths before copying them.
+//! - **One stream.** Every copy and launch of a [`Bricks`] is ordered on its
+//!   own stream, and each stage waits for its copies back before it
+//!   returns, so the host never reads a buffer the device is writing.
+//! - **`&mut self` for every stage**, so one evaluation's buffers are never
+//!   used by two threads at once.
+#![allow(unsafe_code)]
+
+use std::sync::Arc;
+use std::time::Instant;
+
+use cudarc::driver::{CudaSlice, CudaStream, LaunchConfig, PushKernelArg};
+
+use super::kernels::{kernels, Kernels};
+use super::Device;
+use crate::CudaError;
+
+fn driver(error: cudarc::driver::DriverError) -> CudaError {
+    CudaError::Driver(error.to_string())
+}
+
+fn to_i32(what: &'static str, value: usize) -> Result<i32, CudaError> {
+    i32::try_from(value).map_err(|_| CudaError::TooLarge { what, value })
+}
+
+fn to_u32(what: &'static str, value: usize) -> Result<u32, CudaError> {
+    u32::try_from(value).map_err(|_| CudaError::TooLarge { what, value })
+}
+
+fn check(what: &'static str, expected: usize, found: usize) -> Result<(), CudaError> {
+    if expected == found {
+        Ok(())
+    } else {
+        Err(CudaError::WrongLength {
+            what,
+            expected,
+            found,
+        })
+    }
+}
+
+/// Threads per block of the kernels that take one thread per value.
+const THREADS: u32 = 256;
+
+fn spread(count: usize) -> Result<LaunchConfig, CudaError> {
+    let count = to_u32("threads", count)?;
+    Ok(LaunchConfig {
+        grid_dim: (count.div_ceil(THREADS).max(1), 1, 1),
+        block_dim: (THREADS, 1, 1),
+        shared_mem_bytes: 0,
+    })
+}
+
+/// A mesh of bricks as the host describes it. `b` is a brick, `g` a Gauss
+/// point (numbered as the corner it lies nearest), `a` a corner, `j` an
+/// axis.
+#[derive(Clone, Copy, Debug)]
+pub struct BrickMesh<'a> {
+    /// Number of nodes the positions given to [`Bricks::points`] have.
+    pub node_count: usize,
+    /// The node of each corner of each brick.
+    pub nodes: &'a [[u32; 8]],
+    /// Shape-function gradients, `gradients[192 b + 24 g + 3 a + j]`.
+    pub gradients: &'a [f64],
+    /// Reference volume of each Gauss point times its share, `[8 b + g]`.
+    pub weights: &'a [f64],
+    /// Each brick's volume: its weights summed in order.
+    pub volumes: &'a [f64],
+    /// Shear modulus of each brick's ground substance, in pascals.
+    pub shear: &'a [f64],
+    /// Each brick's unit fibre direction, and whether it has fibres.
+    pub fibres: &'a [[f64; 3]],
+    pub fibred: &'a [bool],
+    /// The factor each brick's stiffness is multiplied by in the matrix.
+    pub fill: &'a [f64],
+}
+
+/// How the matrix is formed from the bricks' blocks and how it reduces.
+/// Every list is in compressed rows: the parts of block `s` are
+/// `start[s] .. start[s + 1]`.
+#[derive(Clone, Copy, Debug)]
+pub struct BlockPlan<'a> {
+    /// The parts of each block of the matrix over every node: brick blocks
+    /// `64 b + 8 a + c` (corner `a`'s row, corner `c`'s column).
+    pub full_start: &'a [u32],
+    pub full_parts: &'a [u32],
+    /// Pairs added to each block of that matrix: `curvature[group] ·
+    /// v[left] v[right]ᵀ`, with vectors given at [`Bricks::assemble`].
+    pub pair_start: &'a [u32],
+    pub pair_left: &'a [u32],
+    pub pair_right: &'a [u32],
+    pub pair_group: &'a [u32],
+    /// The reduction: block `s` of the reduced matrix is `Σ weight · full
+    /// block source` over its parts.
+    pub reduce_start: &'a [u32],
+    pub reduce_sources: &'a [u32],
+    pub reduce_weights: &'a [f64],
+}
+
+/// What [`Bricks::points`] found.
+#[derive(Debug)]
+pub struct Points<'a> {
+    /// Volume ratio `J` at each Gauss point, `[8 b + g]`.
+    pub jacobian: &'a [f64],
+    /// Isochoric fibre stretch at each Gauss point (1 without fibres).
+    pub stretch: &'a [f64],
+    /// The first brick with a point that is inverted (`J` not positive or
+    /// not a number), if any.
+    pub first_inverted: Option<usize>,
+}
+
+/// What [`Bricks::respond`] found, each before the brick's fill weight.
+#[derive(Debug)]
+pub struct Responses<'a> {
+    /// Energy of shape change and fibres, in joules.
+    pub energy: &'a [f64],
+    /// Its derivative, `[24 b + 3 a + i]`, in newtons.
+    pub gradient: &'a [f64],
+    /// Derivative of each brick's mean volume ratio, `[24 b + 3 a + i]`.
+    pub dilatation: &'a [f64],
+}
+
+/// The GPU's time in each stage, in nanoseconds, over the process.
+static TIMES: [std::sync::atomic::AtomicU64; 6] =
+    [const { std::sync::atomic::AtomicU64::new(0) }; 6];
+
+/// Counts and seconds of the three stages so far in this process:
+/// `(points, respond, assemble)` as `(count, seconds)`.
+pub fn brick_timings() -> [(u64, f64); 3] {
+    use std::sync::atomic::Ordering;
+    let read = |index: usize| {
+        TIMES
+            .get(index)
+            .map_or(0, |time| time.load(Ordering::Relaxed))
+    };
+    [
+        (read(0), read(1) as f64 * 1e-9),
+        (read(2), read(3) as f64 * 1e-9),
+        (read(4), read(5) as f64 * 1e-9),
+    ]
+}
+
+fn record(stage: usize, started: Instant) {
+    use std::sync::atomic::Ordering;
+    if let (Some(count), Some(time)) = (TIMES.get(2 * stage), TIMES.get(2 * stage + 1)) {
+        count.fetch_add(1, Ordering::Relaxed);
+        time.fetch_add(started.elapsed().as_nanos() as u64, Ordering::Relaxed);
+    }
+}
+
+/// A mesh of bricks and its matrix's plan on the GPU.
+pub struct Bricks {
+    kernels: &'static Kernels,
+    stream: Arc<CudaStream>,
+    bricks: usize,
+    node_count: usize,
+    full_slots: usize,
+    reduced_slots: usize,
+    nodes: CudaSlice<u32>,
+    gradients: CudaSlice<f64>,
+    weights: CudaSlice<f64>,
+    volumes: CudaSlice<f64>,
+    shear: CudaSlice<f64>,
+    fibres: CudaSlice<f64>,
+    fibred: CudaSlice<i32>,
+    fill: CudaSlice<f64>,
+    full_start: CudaSlice<u32>,
+    full_parts: CudaSlice<u32>,
+    pair_start: CudaSlice<u32>,
+    pair_left: CudaSlice<u32>,
+    pair_right: CudaSlice<u32>,
+    pair_group: CudaSlice<u32>,
+    pairs: bool,
+    reduce_start: CudaSlice<u32>,
+    reduce_sources: CudaSlice<u32>,
+    reduce_weights: CudaSlice<f64>,
+    // Each evaluation's values.
+    x: CudaSlice<f64>,
+    jacobian: CudaSlice<f64>,
+    stretch: CudaSlice<f64>,
+    inverted: CudaSlice<i32>,
+    fibre_law: CudaSlice<f64>,
+    coefficients: CudaSlice<f64>,
+    energy: CudaSlice<f64>,
+    gradient: CudaSlice<f64>,
+    dilatation: CudaSlice<f64>,
+    blocks: CudaSlice<f64>,
+    curvature: CudaSlice<f64>,
+    vectors: CudaSlice<f64>,
+    extra: CudaSlice<f64>,
+    extra_slots: CudaSlice<u32>,
+    /// How many vectors and groups the aggregates' pairs name.
+    pair_vectors: usize,
+    pair_groups: usize,
+    // The Prony laws' bricks (`Self::set_prony`).
+    prony: bool,
+    prony_flags: CudaSlice<i32>,
+    prony_values: CudaSlice<f64>,
+    unit_fibres: CudaSlice<f64>,
+    point_volumes: CudaSlice<f64>,
+    history: CudaSlice<f64>,
+    prony_fibre: CudaSlice<f64>,
+    prony_energy: CudaSlice<f64>,
+    prony_gradient: CudaSlice<f64>,
+    host_prony_energy: Vec<f64>,
+    host_prony_gradient: Vec<f64>,
+    full: CudaSlice<f64>,
+    reduced: CudaSlice<f64>,
+    // Their copies on the host.
+    host_jacobian: Vec<f64>,
+    host_stretch: Vec<f64>,
+    host_inverted: Vec<i32>,
+    host_energy: Vec<f64>,
+    host_gradient: Vec<f64>,
+    host_dilatation: Vec<f64>,
+}
+
+impl std::fmt::Debug for Bricks {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Bricks")
+            .field("bricks", &self.bricks)
+            .field("full_slots", &self.full_slots)
+            .field("reduced_slots", &self.reduced_slots)
+            .finish()
+    }
+}
+
+/// Checks a list in compressed rows of `rows` rows whose parts index
+/// below `limit`, and returns its number of parts.
+fn check_rows(
+    what: &'static str,
+    start: &[u32],
+    parts: &[u32],
+    rows: usize,
+    limit: usize,
+) -> Result<(), CudaError> {
+    check(what, rows + 1, start.len())?;
+    let invalid = |reason: &str| Err(CudaError::InvalidPattern(format!("{what}: {reason}")));
+    if start.first() != Some(&0) || start.last().map(|&end| end as usize) != Some(parts.len()) {
+        return invalid("does not run from 0 to its parts");
+    }
+    if start.windows(2).any(|pair| matches!(pair, &[a, b] if b < a)) {
+        return invalid("its starts decrease");
+    }
+    if parts.iter().any(|&part| part as usize >= limit) {
+        return invalid("a part is out of range");
+    }
+    Ok(())
+}
+
+impl Bricks {
+    /// Uploads `mesh` (checked first). The matrix's plan is given later
+    /// ([`Self::set_plan`]), when the stiffness is first wanted: the
+    /// forces alone do not need it.
+    pub fn new(device: &'static Device, mesh: &BrickMesh<'_>) -> Result<Self, CudaError> {
+        let kernels = kernels(device)?;
+        let bricks = mesh.nodes.len();
+        check("gradients", 192 * bricks, mesh.gradients.len())?;
+        check("weights", 8 * bricks, mesh.weights.len())?;
+        check("volumes", bricks, mesh.volumes.len())?;
+        check("shear moduli", bricks, mesh.shear.len())?;
+        check("fibres", bricks, mesh.fibres.len())?;
+        check("fibre flags", bricks, mesh.fibred.len())?;
+        check("fill weights", bricks, mesh.fill.len())?;
+        to_i32("bricks", 64 * bricks)?;
+        if mesh
+            .nodes
+            .iter()
+            .flatten()
+            .any(|&node| node as usize >= mesh.node_count)
+        {
+            return Err(CudaError::InvalidPattern("a corner is not a node".into()));
+        }
+        let context = device.context();
+        context.bind_to_thread().map_err(driver)?;
+        let stream = context.new_stream().map_err(driver)?;
+        let up_u32 = |values: &[u32]| -> Result<CudaSlice<u32>, CudaError> {
+            if values.is_empty() {
+                stream.alloc_zeros::<u32>(1).map_err(driver)
+            } else {
+                stream.clone_htod(values).map_err(driver)
+            }
+        };
+        let up_f64 = |values: &[f64]| -> Result<CudaSlice<f64>, CudaError> {
+            if values.is_empty() {
+                stream.alloc_zeros::<f64>(1).map_err(driver)
+            } else {
+                stream.clone_htod(values).map_err(driver)
+            }
+        };
+        let zeros = |count: usize| stream.alloc_zeros::<f64>(count.max(1)).map_err(driver);
+        let nodes: Vec<u32> = mesh.nodes.iter().flatten().copied().collect();
+        let fibres: Vec<f64> = mesh.fibres.iter().flatten().copied().collect();
+        let fibred: Vec<i32> = mesh.fibred.iter().map(|&flag| i32::from(flag)).collect();
+        let points = 8 * bricks;
+        Ok(Self {
+            kernels,
+            bricks,
+            node_count: mesh.node_count,
+            full_slots: 0,
+            reduced_slots: 0,
+            nodes: up_u32(&nodes)?,
+            gradients: up_f64(mesh.gradients)?,
+            weights: up_f64(mesh.weights)?,
+            volumes: up_f64(mesh.volumes)?,
+            shear: up_f64(mesh.shear)?,
+            fibres: up_f64(&fibres)?,
+            fibred: if fibred.is_empty() {
+                stream.alloc_zeros::<i32>(1).map_err(driver)?
+            } else {
+                stream.clone_htod(&fibred).map_err(driver)?
+            },
+            fill: up_f64(mesh.fill)?,
+            full_start: up_u32(&[0])?,
+            full_parts: up_u32(&[])?,
+            pair_start: up_u32(&[])?,
+            pair_left: up_u32(&[])?,
+            pair_right: up_u32(&[])?,
+            pair_group: up_u32(&[])?,
+            pairs: false,
+            reduce_start: up_u32(&[0])?,
+            reduce_sources: up_u32(&[])?,
+            reduce_weights: up_f64(&[])?,
+            x: zeros(3 * mesh.node_count)?,
+            jacobian: zeros(points)?,
+            stretch: zeros(points)?,
+            inverted: stream.alloc_zeros::<i32>(bricks.max(1)).map_err(driver)?,
+            fibre_law: zeros(3 * points)?,
+            coefficients: zeros(2 * bricks)?,
+            energy: zeros(bricks)?,
+            gradient: zeros(24 * bricks)?,
+            dilatation: zeros(24 * bricks)?,
+            blocks: zeros(576 * bricks)?,
+            curvature: zeros(1)?,
+            vectors: zeros(1)?,
+            extra: zeros(1)?,
+            extra_slots: stream.alloc_zeros::<u32>(1).map_err(driver)?,
+            pair_vectors: 0,
+            pair_groups: 0,
+            prony: false,
+            prony_flags: stream.alloc_zeros::<i32>(1).map_err(driver)?,
+            prony_values: zeros(1)?,
+            unit_fibres: zeros(1)?,
+            point_volumes: zeros(1)?,
+            history: zeros(1)?,
+            prony_fibre: zeros(1)?,
+            prony_energy: zeros(bricks)?,
+            prony_gradient: zeros(24 * bricks)?,
+            host_prony_energy: vec![0.0; bricks],
+            host_prony_gradient: vec![0.0; 24 * bricks],
+            full: zeros(1)?,
+            reduced: zeros(1)?,
+            host_jacobian: vec![0.0; points],
+            host_stretch: vec![0.0; points],
+            host_inverted: vec![0; bricks],
+            host_energy: vec![0.0; bricks],
+            host_gradient: vec![0.0; 24 * bricks],
+            host_dilatation: vec![0.0; 24 * bricks],
+            stream,
+        })
+    }
+
+    /// Uploads the plan of the matrix [`Self::assemble`] forms (checked
+    /// first), in place of any given before.
+    pub fn set_plan(&mut self, plan: &BlockPlan<'_>) -> Result<(), CudaError> {
+        let bricks = self.bricks;
+        let full_slots = plan.full_start.len().saturating_sub(1);
+        to_i32("blocks", 9 * full_slots)?;
+        check_rows(
+            "the matrix's parts",
+            plan.full_start,
+            plan.full_parts,
+            full_slots,
+            64 * bricks,
+        )?;
+        let pairs = !plan.pair_left.is_empty();
+        if pairs {
+            check_rows(
+                "the aggregates' pairs",
+                plan.pair_start,
+                plan.pair_left,
+                full_slots,
+                usize::MAX,
+            )?;
+            check("pair columns", plan.pair_left.len(), plan.pair_right.len())?;
+            check("pair groups", plan.pair_left.len(), plan.pair_group.len())?;
+        }
+        let reduced_slots = plan.reduce_start.len().saturating_sub(1);
+        to_i32("reduced blocks", 9 * reduced_slots)?;
+        check_rows(
+            "the reduction",
+            plan.reduce_start,
+            plan.reduce_sources,
+            reduced_slots,
+            full_slots,
+        )?;
+        check(
+            "reduction weights",
+            plan.reduce_sources.len(),
+            plan.reduce_weights.len(),
+        )?;
+        let stream = &self.stream;
+        let up_u32 = |values: &[u32]| -> Result<CudaSlice<u32>, CudaError> {
+            if values.is_empty() {
+                stream.alloc_zeros::<u32>(1).map_err(driver)
+            } else {
+                stream.clone_htod(values).map_err(driver)
+            }
+        };
+        let up_f64 = |values: &[f64]| -> Result<CudaSlice<f64>, CudaError> {
+            if values.is_empty() {
+                stream.alloc_zeros::<f64>(1).map_err(driver)
+            } else {
+                stream.clone_htod(values).map_err(driver)
+            }
+        };
+        self.full_start = up_u32(plan.full_start)?;
+        self.full_parts = up_u32(plan.full_parts)?;
+        self.pair_start = up_u32(if pairs { plan.pair_start } else { &[] })?;
+        self.pair_left = up_u32(plan.pair_left)?;
+        self.pair_right = up_u32(plan.pair_right)?;
+        self.pair_group = up_u32(plan.pair_group)?;
+        self.pairs = pairs;
+        self.reduce_start = up_u32(plan.reduce_start)?;
+        self.reduce_sources = up_u32(plan.reduce_sources)?;
+        self.reduce_weights = up_f64(plan.reduce_weights)?;
+        self.pair_vectors = if pairs {
+            plan.pair_left
+                .iter()
+                .chain(plan.pair_right)
+                .map(|&index| index as usize + 1)
+                .max()
+                .unwrap_or(0)
+        } else {
+            0
+        };
+        self.pair_groups = if pairs {
+            plan.pair_group
+                .iter()
+                .map(|&index| index as usize + 1)
+                .max()
+                .unwrap_or(0)
+        } else {
+            0
+        };
+        if self.full.len() < 9 * full_slots {
+            self.full = stream.alloc_zeros::<f64>(9 * full_slots).map_err(driver)?;
+        }
+        if self.reduced.len() < 9 * reduced_slots {
+            self.reduced = stream.alloc_zeros::<f64>(9 * reduced_slots).map_err(driver)?;
+        }
+        self.full_slots = full_slots;
+        self.reduced_slots = reduced_slots;
+        Ok(())
+    }
+
+    /// Number of bricks.
+    pub fn brick_count(&self) -> usize {
+        self.bricks
+    }
+
+    /// Number of blocks of the reduced matrix [`Self::assemble`] writes.
+    pub fn reduced_blocks(&self) -> usize {
+        self.reduced_slots
+    }
+
+    /// Number of blocks of the matrix over every node.
+    pub fn full_blocks(&self) -> usize {
+        self.full_slots
+    }
+
+    /// The volume ratio and isochoric fibre stretch at every Gauss point
+    /// with the nodes at `x` (`3 × node_count` coordinates).
+    pub fn points(&mut self, x: &[f64]) -> Result<Points<'_>, CudaError> {
+        let started = Instant::now();
+        check("positions", 3 * self.node_count, x.len())?;
+        let count = 8 * self.bricks;
+        if count == 0 {
+            return Ok(Points {
+                jacobian: &[],
+                stretch: &[],
+                first_inverted: None,
+            });
+        }
+        let stream = &self.stream;
+        stream.memcpy_htod(x, &mut self.x).map_err(driver)?;
+        stream
+            .memset_zeros(&mut self.inverted)
+            .map_err(driver)?;
+        let count_i32 = to_i32("points", count)?;
+        let mut launch = stream.launch_builder(&self.kernels.brick_points);
+        launch
+            .arg(&count_i32)
+            .arg(&self.nodes)
+            .arg(&self.gradients)
+            .arg(&self.fibres)
+            .arg(&self.fibred)
+            .arg(&self.x)
+            .arg(&mut self.jacobian)
+            .arg(&mut self.stretch)
+            .arg(&mut self.inverted);
+        // SAFETY: `brick_points` reads `nodes` (8 per brick), `gradients`
+        // (24 per point), `fibres` (3 per brick), `fibred` (1 per brick)
+        // and `x` (3 per node, every corner a node, checked in `new`), and
+        // writes `jacobian` and `stretch` (1 per point) and `inverted` (1
+        // per brick), for points below `count` = 8 × bricks only; every
+        // buffer was allocated with at least those lengths in `new`.
+        unsafe { launch.launch(spread(count)?) }.map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.jacobian, &mut self.host_jacobian)
+            .map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.stretch, &mut self.host_stretch)
+            .map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.inverted, &mut self.host_inverted)
+            .map_err(driver)?;
+        stream.synchronize().map_err(driver)?;
+        record(0, started);
+        Ok(Points {
+            jacobian: &self.host_jacobian,
+            stretch: &self.host_stretch,
+            first_inverted: self.host_inverted.iter().position(|&flag| flag != 0),
+        })
+    }
+
+    /// Each brick's response at the positions last given to
+    /// [`Self::points`], with `fibre_law` the fibre law's energy, stress
+    /// and stiffness at each point (`3 × 8 × bricks`) and `coefficients`
+    /// each brick's volume law as `(alpha, beta)` (`2 × bricks`): its
+    /// stiffness has the part `alpha dθ dθᵀ + beta ∇²θ`. With
+    /// `with_stiffness` each brick's stiffness is formed and kept for
+    /// [`Self::assemble`].
+    pub fn respond(
+        &mut self,
+        fibre_law: &[f64],
+        coefficients: &[f64],
+        with_stiffness: bool,
+    ) -> Result<Responses<'_>, CudaError> {
+        let started = Instant::now();
+        check("fibre law values", 24 * self.bricks, fibre_law.len())?;
+        check("volume law coefficients", 2 * self.bricks, coefficients.len())?;
+        if self.bricks == 0 {
+            return Ok(Responses {
+                energy: &[],
+                gradient: &[],
+                dilatation: &[],
+            });
+        }
+        let stream = &self.stream;
+        stream
+            .memcpy_htod(fibre_law, &mut self.fibre_law)
+            .map_err(driver)?;
+        stream
+            .memcpy_htod(coefficients, &mut self.coefficients)
+            .map_err(driver)?;
+        let bricks = to_i32("bricks", self.bricks)?;
+        let with = i32::from(with_stiffness);
+        let mut launch = stream.launch_builder(&self.kernels.brick_response);
+        launch
+            .arg(&bricks)
+            .arg(&with)
+            .arg(&self.nodes)
+            .arg(&self.gradients)
+            .arg(&self.weights)
+            .arg(&self.volumes)
+            .arg(&self.shear)
+            .arg(&self.fibres)
+            .arg(&self.fibred)
+            .arg(&self.fill)
+            .arg(&self.x)
+            .arg(&self.fibre_law)
+            .arg(&self.coefficients)
+            .arg(&mut self.energy)
+            .arg(&mut self.gradient)
+            .arg(&mut self.dilatation)
+            .arg(&mut self.blocks);
+        let config = LaunchConfig {
+            grid_dim: (to_u32("bricks", self.bricks)?, 1, 1),
+            block_dim: (64, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        // SAFETY: `brick_response` runs one block of 64 threads per brick
+        // below `bricks`; for brick b it reads entries 8b.., 192b.., 3b..,
+        // b, 24b.. and 2b.. of the mesh's buffers and the inputs (allocated
+        // per brick in `new`, the inputs' lengths checked above) and `x` at
+        // the brick's corners (nodes checked in `new`), and writes entry b
+        // of `energy`, 24b.. of `gradient` and `dilatation` and, with the
+        // stiffness, 576b.. of `blocks`: all within their allocations.
+        unsafe { launch.launch(config) }.map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.energy, &mut self.host_energy)
+            .map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.gradient, &mut self.host_gradient)
+            .map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.dilatation, &mut self.host_dilatation)
+            .map_err(driver)?;
+        stream.synchronize().map_err(driver)?;
+        record(1, started);
+        Ok(Responses {
+            energy: &self.host_energy,
+            gradient: &self.host_gradient,
+            dilatation: &self.host_dilatation,
+        })
+    }
+
+    /// Forms the matrix over every node from the bricks' stiffnesses of the
+    /// last [`Self::respond`] (and [`Self::prony`]) with the stiffness, the
+    /// aggregates' pairs (`curvature` per group, `vectors` 3 per vector the
+    /// plan's pairs name) and the blocks `values` (9 per block, column
+    /// major) added to the blocks `slots` (each named once), reduces it,
+    /// and writes the reduced matrix's blocks to `out` (9 per block, each
+    /// column major).
+    pub fn assemble(
+        &mut self,
+        curvature: &[f64],
+        vectors: &[f64],
+        slots: &[u32],
+        values: &[f64],
+        out: &mut [f64],
+    ) -> Result<(), CudaError> {
+        let started = Instant::now();
+        check("reduced blocks", 9 * self.reduced_slots, out.len())?;
+        check("added blocks", 9 * slots.len(), values.len())?;
+        if slots.iter().any(|&slot| slot as usize >= self.full_slots) {
+            return Err(CudaError::InvalidPattern("an added block is not in the pattern".into()));
+        }
+        {
+            let mut seen = vec![false; self.full_slots];
+            for &slot in slots {
+                match seen.get_mut(slot as usize) {
+                    Some(flag) if !*flag => *flag = true,
+                    _ => {
+                        return Err(CudaError::InvalidPattern(
+                            "a block is added twice".into(),
+                        ))
+                    }
+                }
+            }
+        }
+        let pairs = self.pairs && !curvature.is_empty();
+        if pairs {
+            check("aggregate curvatures", self.pair_groups, curvature.len())?;
+            check("aggregate vectors", 3 * self.pair_vectors, vectors.len())?;
+        }
+        if self.full_slots == 0 || self.reduced_slots == 0 {
+            out.fill(0.0);
+            return Ok(());
+        }
+        let stream = Arc::clone(&self.stream);
+        let upload = |values: &[f64], buffer: &mut CudaSlice<f64>| -> Result<(), CudaError> {
+            if values.is_empty() {
+                return Ok(());
+            }
+            if buffer.len() < values.len() {
+                *buffer = stream.alloc_zeros::<f64>(values.len()).map_err(driver)?;
+            }
+            stream.memcpy_htod(values, buffer).map_err(driver)
+        };
+        if pairs {
+            upload(curvature, &mut self.curvature)?;
+            upload(vectors, &mut self.vectors)?;
+        }
+        upload(values, &mut self.extra)?;
+        if !slots.is_empty() {
+            if self.extra_slots.len() < slots.len() {
+                self.extra_slots = stream.alloc_zeros::<u32>(slots.len()).map_err(driver)?;
+            }
+            stream
+                .memcpy_htod(slots, &mut self.extra_slots)
+                .map_err(driver)?;
+        }
+        let with_pairs = i32::from(pairs);
+        let no_extra = 0_i32;
+        let count = to_i32("blocks", self.full_slots)?;
+        let mut launch = stream.launch_builder(&self.kernels.assemble_blocks);
+        launch
+            .arg(&count)
+            .arg(&self.full_start)
+            .arg(&self.full_parts)
+            .arg(&self.blocks)
+            .arg(&with_pairs)
+            .arg(&self.pair_start)
+            .arg(&self.pair_left)
+            .arg(&self.pair_right)
+            .arg(&self.pair_group)
+            .arg(&self.curvature)
+            .arg(&self.vectors)
+            .arg(&no_extra)
+            .arg(&self.extra)
+            .arg(&mut self.full);
+        // SAFETY: one thread per entry of the `full_slots` blocks; block s
+        // reads its parts `full_start[s]..full_start[s + 1]` of `full_parts`
+        // (each below 64 × bricks, checked in `new`) in `blocks` (576 per
+        // brick); with pairs, its pairs in `pair_*` (checked in `new`) and
+        // the vectors and curvatures they name (every vector index below
+        // `pair_vectors` and group below `pair_groups`, found in `new`; the
+        // lengths given checked above); and writes its 9 entries of `full`
+        // (9 per block). `extra` is not read (its flag is 0).
+        unsafe { launch.launch(spread(9 * self.full_slots)?) }.map_err(driver)?;
+        if !slots.is_empty() {
+            let count = to_i32("added blocks", slots.len())?;
+            let mut launch = stream.launch_builder(&self.kernels.add_blocks);
+            launch
+                .arg(&count)
+                .arg(&self.extra_slots)
+                .arg(&self.extra)
+                .arg(&mut self.full);
+            // SAFETY: one thread per entry of the `slots.len()` added
+            // blocks: it reads its slot (below `full_slots`, checked above)
+            // and its value (9 per block, length checked above), and adds
+            // to that block of `full` (9 per slot); each slot is named once
+            // (checked above), so no two threads write one entry.
+            unsafe { launch.launch(spread(9 * slots.len())?) }.map_err(driver)?;
+        }
+        let slots = to_i32("reduced blocks", self.reduced_slots)?;
+        let mut launch = stream.launch_builder(&self.kernels.reduce_blocks);
+        launch
+            .arg(&slots)
+            .arg(&self.reduce_start)
+            .arg(&self.reduce_sources)
+            .arg(&self.reduce_weights)
+            .arg(&self.full)
+            .arg(&mut self.reduced);
+        // SAFETY: one thread per entry of the reduced blocks; block s reads
+        // its parts of `reduce_sources` and `reduce_weights` (each source
+        // below `full_slots`, checked in `new`) and their entries of `full`,
+        // and writes its 9 entries of `reduced`.
+        unsafe { launch.launch(spread(9 * self.reduced_slots)?) }.map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.reduced.slice(0..9 * self.reduced_slots), out)
+            .map_err(driver)?;
+        stream.synchronize().map_err(driver)?;
+        record(2, started);
+        Ok(())
+    }
+
+    /// Gives the bricks the Prony series laws of one step: per brick its
+    /// flags and four values (`kernels/prony.cu`), its unit fibre
+    /// direction (3), its Gauss points' volumes with its fill weight (8)
+    /// and their history `H` (9 per point, row major). Every brick's flags
+    /// zero: no laws (the default).
+    pub fn set_prony(
+        &mut self,
+        flags: &[i32],
+        values: &[f64],
+        unit_fibres: &[f64],
+        point_volumes: &[f64],
+        history: &[f64],
+    ) -> Result<(), CudaError> {
+        let bricks = self.bricks;
+        check("Prony flags", bricks, flags.len())?;
+        check("Prony values", 4 * bricks, values.len())?;
+        check("unit fibres", 3 * bricks, unit_fibres.len())?;
+        check("point volumes", 8 * bricks, point_volumes.len())?;
+        check("histories", 72 * bricks, history.len())?;
+        self.prony = flags.iter().any(|&flag| flag != 0);
+        if !self.prony || bricks == 0 {
+            return Ok(());
+        }
+        let stream = &self.stream;
+        self.prony_flags = stream.clone_htod(flags).map_err(driver)?;
+        self.prony_values = stream.clone_htod(values).map_err(driver)?;
+        self.unit_fibres = stream.clone_htod(unit_fibres).map_err(driver)?;
+        self.point_volumes = stream.clone_htod(point_volumes).map_err(driver)?;
+        self.history = stream.clone_htod(history).map_err(driver)?;
+        self.prony_fibre = stream.alloc_zeros::<f64>(24 * bricks).map_err(driver)?;
+        Ok(())
+    }
+
+    /// Whether Prony laws were given ([`Self::set_prony`]).
+    pub fn has_prony(&self) -> bool {
+        self.prony
+    }
+
+    /// The Prony laws' response at the positions of the last
+    /// [`Self::respond`] (which must come first), with `fibre_law` the
+    /// scaled fibre law's energy, stress and stiffness at each point
+    /// (`3 × 8 × bricks`): each brick's energy and forces (`24` per brick),
+    /// its stiffness added to the brick's blocks when `with_stiffness`
+    /// (which must be as in the [`Self::respond`] before it).
+    pub fn prony(
+        &mut self,
+        fibre_law: &[f64],
+        with_stiffness: bool,
+    ) -> Result<Responses<'_>, CudaError> {
+        let started = Instant::now();
+        check("Prony fibre values", 24 * self.bricks, fibre_law.len())?;
+        if !self.prony || self.bricks == 0 {
+            self.host_prony_energy.fill(0.0);
+            self.host_prony_gradient.fill(0.0);
+            return Ok(Responses {
+                energy: &self.host_prony_energy,
+                gradient: &self.host_prony_gradient,
+                dilatation: &[],
+            });
+        }
+        let stream = &self.stream;
+        stream
+            .memcpy_htod(fibre_law, &mut self.prony_fibre)
+            .map_err(driver)?;
+        let bricks = to_i32("bricks", self.bricks)?;
+        let with = i32::from(with_stiffness);
+        let mut launch = stream.launch_builder(&self.kernels.prony_response);
+        launch
+            .arg(&bricks)
+            .arg(&with)
+            .arg(&self.nodes)
+            .arg(&self.gradients)
+            .arg(&self.fibres)
+            .arg(&self.x)
+            .arg(&self.prony_flags)
+            .arg(&self.prony_values)
+            .arg(&self.unit_fibres)
+            .arg(&self.point_volumes)
+            .arg(&self.history)
+            .arg(&self.prony_fibre)
+            .arg(&mut self.prony_energy)
+            .arg(&mut self.prony_gradient)
+            .arg(&mut self.blocks);
+        let config = LaunchConfig {
+            grid_dim: (to_u32("bricks", self.bricks)?, 1, 1),
+            block_dim: (64, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        // SAFETY: one block of 64 threads per brick below `bricks`; brick b
+        // reads entries b, 3b.., 4b.., 8b.., 24b.., 72b.. and 192b.. of
+        // buffers allocated per brick with those strides (`new` and
+        // `set_prony`, lengths checked there; `prony_fibre` checked above),
+        // `x` at its corners (checked in `new`), and writes entry b of
+        // `prony_energy`, 24b.. of `prony_gradient` and adds to 576b.. of
+        // `blocks`, each entry by one thread.
+        unsafe { launch.launch(config) }.map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.prony_energy, &mut self.host_prony_energy)
+            .map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.prony_gradient, &mut self.host_prony_gradient)
+            .map_err(driver)?;
+        stream.synchronize().map_err(driver)?;
+        record(1, started);
+        Ok(Responses {
+            energy: &self.host_prony_energy,
+            gradient: &self.host_prony_gradient,
+            dilatation: &[],
+        })
+    }
+}

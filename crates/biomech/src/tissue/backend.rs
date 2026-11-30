@@ -220,11 +220,28 @@ fn from_environment() -> SolverBackend {
 pub fn cuda_work() -> Option<String> {
     #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
     {
-        Some(super::direct::gpu_work())
+        Some(format!(
+            "{}; {}",
+            super::direct::gpu_work(),
+            super::system::device_work()
+        ))
     }
     #[cfg(not(all(feature = "cuda", not(target_arch = "wasm32"))))]
     {
         None
+    }
+}
+
+/// Evaluations of a system's bricks made on the GPU so far in this process
+/// (lane GPU2); zero without the `cuda` feature.
+pub fn cuda_evaluations() -> u64 {
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    {
+        super::system::device_evaluations()
+    }
+    #[cfg(not(all(feature = "cuda", not(target_arch = "wasm32"))))]
+    {
+        0
     }
 }
 

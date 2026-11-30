@@ -1171,7 +1171,10 @@ pub fn minimise_with(
         .near
         .volume_scaled
         .map(|floor| near_balance::tolerance_shares(&system.lumped_volumes(), floor));
+    let mut t_iter = std::time::Instant::now();
     for iteration in 0..=options.max_iterations {
+        super::tmpprof::add("S: iteration", t_iter);
+        t_iter = std::time::Instant::now();
         let (mut residual, largest) = free_residual(&state.gradient, loads, held);
         if iteration == 0 {
             search_start = largest;
@@ -1370,9 +1373,14 @@ pub fn minimise_with(
                 };
                 for _ in 0..fallback::CONTINUATION_TRIES {
                     counters::count(Counter::ShiftedAttempts);
+                    let t0 = std::time::Instant::now();
                     shifted.clone_from(&stiffness);
                     add_shift(&mut shifted, size * boost, weights, held);
-                    if let Some(step) = direct.step(&shifted, &downhill, held) {
+                    super::tmpprof::add("S: shift copy", t0);
+                    let t0 = std::time::Instant::now();
+                    let stepped = direct.step(&shifted, &downhill, held);
+                    super::tmpprof::add("S: direct step", t0);
+                    if let Some(step) = stepped {
                         counters::count(Counter::ShiftedSteps);
                         continuation_boost = boost;
                         return Some(step);
@@ -1723,6 +1731,7 @@ pub fn minimise_with(
                 positive_steps,
             });
         };
+        let t_obs = std::time::Instant::now();
         if path.near.observe {
             observer.stepped(
                 kind,
@@ -1733,6 +1742,7 @@ pub fn minimise_with(
                 (assembled && !was_reused).then_some(&stiffness),
             );
         }
+        super::tmpprof::add("S: observer", t_obs);
         x.copy_from_slice(&next);
         // Keep rounding from moving the tied nodes off their places.
         extension.place(x);

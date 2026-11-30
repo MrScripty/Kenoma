@@ -124,6 +124,7 @@ fn report_work(earlier: &Counts, phase: &str) -> Counts {
     for line in common::solver::diagnosis() {
         println!("{line}");
     }
+    print!("{}", biomech::tissue::tmpprof::report());
     now
 }
 

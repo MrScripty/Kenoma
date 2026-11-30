@@ -301,7 +301,7 @@ impl Extension {
     }
 
     /// Adds the part of `Eᵀ K E` that block `(row, column)` of `K` makes.
-    fn spread(&self, row: usize, column: usize, block: &Matrix3<f64>, out: &mut BlockMatrix) {
+    pub(super) fn spread(&self, row: usize, column: usize, block: &Matrix3<f64>, out: &mut BlockMatrix) {
         let (rows, row_weights, row_count) = self.targets(row);
         let (columns, column_weights, column_count) = self.targets(column);
         for a in 0..row_count {
@@ -454,6 +454,22 @@ impl Reduction {
 }
 
 impl Reduction {
+    /// Each reduced block's parts, in compressed rows: block `s` is
+    /// `Σ weights[p] · full block sources[p]` over `p` in `start[s] ..
+    /// start[s + 1]`, in that order (the GPU's reduction, feature `cuda`).
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    pub(super) fn parts(&self) -> (&[usize], &[u32], &[f64]) {
+        (&self.start, &self.sources, &self.weights)
+    }
+
+    /// Whether every part falls inside the reduced pattern (it does when the
+    /// reduced pattern is made from the full one's groups, as
+    /// [`super::system::System`] makes it).
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    pub(super) fn outside_is_empty(&self) -> bool {
+        self.outside.is_empty()
+    }
+
     /// Whether the reduction was worked out for matrices with the patterns
     /// of `full` and `out`.
     pub fn fits(&self, full: &BlockMatrix, out: &BlockMatrix) -> bool {

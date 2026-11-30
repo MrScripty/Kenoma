@@ -502,10 +502,10 @@ fn fibre_stretch(f: &Matrix3<f64>, a: &Vector3<f64>) -> Result<f64, MaterialErro
 }
 
 /// A fibre law scaled and with a linear term: `scale · w(λ) + linear · λ`.
-struct Scaled<'a> {
-    law: &'a dyn FibreLaw,
-    scale: f64,
-    linear: f64,
+pub(super) struct Scaled<'a> {
+    pub(super) law: &'a dyn FibreLaw,
+    pub(super) scale: f64,
+    pub(super) linear: f64,
 }
 
 impl FibreLaw for Scaled<'_> {
@@ -544,6 +544,21 @@ fn wrap(index: usize) -> impl Fn(MaterialError) -> SolidError {
 }
 
 impl BodyStep {
+    /// The step's numbers the GPU's evaluation of [`Viscoelastic`] needs
+    /// (feature `cuda`): the matrix's and the Green branches' scales, each
+    /// Gauss point's history `H`, the fibres' scale and each point's linear
+    /// term (the last two lists empty where they do not apply).
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    pub(super) fn parts(&self) -> (f64, f64, &[Matrix3<f64>], f64, &[f64]) {
+        (
+            self.matrix_scale,
+            self.branch_scale,
+            &self.matrix_history,
+            self.fibre_scale,
+            &self.fibre_linear,
+        )
+    }
+
     /// The step from shape `start` (the body's own nodes) lasting
     /// `time_step` seconds, or a balance without a step (`None`).
     pub fn begin(
@@ -1061,6 +1076,10 @@ impl EnergyTerm for Viscoelastic<'_> {
             }
         }
         Ok(energy)
+    }
+
+    fn viscoelastic(&self) -> Option<&Viscoelastic<'_>> {
+        Some(self)
     }
 
     fn couplings(&self) -> Vec<[usize; 8]> {

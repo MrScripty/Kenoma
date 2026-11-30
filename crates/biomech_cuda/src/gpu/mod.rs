@@ -1,13 +1,17 @@
 //! The GPU back end proper (feature `cuda`).
 
+mod bricks;
 mod cholesky;
 mod ffi;
+mod kernels;
+mod nvrtc;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
 use cudarc::driver::CudaContext;
 
+pub use bricks::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses};
 pub use cholesky::{timings, Factor, SparseCholesky, Timings};
 
 use crate::CudaError;
@@ -47,6 +51,16 @@ impl Device {
             self.memory as f64 / 1e9,
             self.library.display()
         )
+    }
+
+    /// The directory cuDSS was loaded from, when it was loaded by path.
+    pub(crate) fn library_directory(&self) -> Option<&Path> {
+        self.library.parent().filter(|directory| !directory.as_os_str().is_empty())
+    }
+
+    /// The device's compute capability, `(major, minor)`.
+    pub(crate) fn capability(&self) -> (i32, i32) {
+        self.capability
     }
 
     pub(crate) fn context(&self) -> &Arc<CudaContext> {
