@@ -354,6 +354,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
           - Every excursion measurement flexes.
           - Recommended: the line's origin at Bernholt's proximal point (the tissue body's), a line test against Ettema's three arms, and ECRB out of the Gray test.
           - Next: a confirming run.
+        - **Elbow round E2 (2026-11-30, `reports/elbow-e2.md`): adopted (the lead's decision).** The line's origin is Bernholt's proximal point (measured point; judged as the origin). Levers +4.58 / +4.96 / +4.40 mm at 60 / 85 / 110° (mid-prone), inside Ettema's three arms; new test passes. Gray's check asks only ECU and ED (p. 456) and passes. Lieber printed beside the model (−0.26 µm, 0 → 95°). Holzbaur wrist extension 0.454 passes its model-own window; elbow extension 0.81; rest 51.4°.
       - the shoulder's insertions and the nerve's stations;
       - the curl re-record after tissue round 22;
       - the owner on keeping the sites in the default while the quoted chapters are rewritten.
@@ -371,6 +372,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       - the upper forearm against the flexion axis (`an1981`, data request);
       - the variant's supination levers and the styloid-versus-front bearing convention;
       - the lacertus fibrosus (`miller2025`).
+      - ECU's line against Ettema like for like (R50a section 4.2, test 4): Ettema's three arms flex with ECU (1.3–15.9 mm), Gray (p. 456) has it extend.
   - **Stage 1b, the hand bones, done 2026-11-28** (`reports/ownmesh-stage2b.md`, `tools/research/ownmesh2b/`).
     - The 27 hand bones of the nine donors are segmented. Andreassen's CT hands are registered as the prior, and a watershed on the CT places each boundary. 223 of 243 bone-donor cases resolve (carpals 67 of 72, metacarpals 45 of 45).
     - ISB frames and landmarks are committed; the meshes are local only (no code reads them yet).
