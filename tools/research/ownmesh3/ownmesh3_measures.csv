@@ -1,0 +1,24 @@
+quantity,label,donors_mean_sexes_equal,donors_sd_sexes_equal,n,donors_mean_by_number,donors_sd_by_number,female_mean,male_mean,atlas,atlas_sd_units,variant,variant_sd_units,atlas_beyond_1sd,variant_beyond_1sd,posture_dependent
+humerus_h1_chord,"Humerus maximum length H1 (largest chord, proximal to distal tenth)",321.7764,33.7415,9,323.9745,33.5590,301.9938,341.5591,309.8204,-0.3543,321.7260,-0.0015,False,False,False
+humerus_h1_extent,Humerus extent along its principal axis,321.3350,33.6954,9,323.5268,33.5112,301.6083,341.0617,309.4456,-0.3528,321.3133,-0.0006,False,False,False
+humeral_head_radius,Humeral head sphere radius (GH fit),24.5725,2.3730,9,24.8012,2.3683,22.5143,26.6307,23.2731,-0.5476,24.8524,0.1179,False,False,False
+tew,Transepicondylar width (R22a rule),65.0536,6.9915,9,65.6856,6.9290,59.3657,70.7416,63.2227,-0.2619,64.3119,-0.1061,False,False,False
+trochlear_groove_radius,Trochlear groove least radius (R24a rule),9.8484,1.0520,9,9.8778,1.0320,9.5837,10.1131,8.2701,-1.5003,10.0141,0.1575,True,False,False
+capitellum_sphere_radius,Capitellum sphere radius (R24b rule),11.4082,1.3030,9,11.5022,1.3015,10.5619,12.2545,10.0863,-1.0145,10.9598,-0.3441,True,False,False
+ulna_m1_extent,Ulna M1 (extent along its principal axis),264.7175,26.1025,9,266.2921,25.6766,250.5461,278.8889,255.0845,-0.3690,264.6844,-0.0013,False,False,False
+ulna_m1_chord,Ulna maximum chord,264.8919,26.1462,9,266.4787,25.7190,250.6105,279.1733,255.2505,-0.3688,264.7002,-0.0073,False,False,False
+radius_m1_extent,Radius M1 (extent along its principal axis),247.2752,25.6482,9,248.8906,25.4231,232.7357,261.8146,237.4874,-0.3816,246.9631,-0.0122,False,False,False
+radius_m1_chord,Radius maximum chord,247.9243,25.7170,9,249.5489,25.4960,233.3023,262.5462,238.4267,-0.3693,247.6630,-0.0102,False,False,False
+difference,Ulna M1 - radius M1,17.4423,2.5311,9,17.4014,2.4838,17.8103,17.0743,17.5971,0.0612,17.7214,0.1102,False,False,False
+styloid_ulna_axis,"Ulnar styloid beyond the dome, ulna's axis (jr13 rule)",2.4342,1.8372,9,2.5366,1.7938,1.5123,3.3560,0.4368,-1.0872,0.6443,-0.9742,True,False,False
+styloid_ulna_axis_neck,"Ulnar styloid beyond the dome, ulna's axis (neck rule)",1.8109,1.5665,9,1.8995,1.5990,1.0136,2.6082,0.5876,-0.7809,0.0000,-1.1560,False,True,False
+styloid_radius_shaft,"Ulnar styloid beyond the dome, radius's distal-shaft axis (jr13 rule)",2.6445,1.8471,9,2.7415,1.8097,1.7711,3.5179,2.0802,-0.3055,0.8222,-0.9866,False,False,True
+variance,Ulnar variance (jr13 rule),-0.8202,2.9549,9,-0.9178,2.8983,0.0580,-1.6984,2.7553,1.2100,-1.0348,-0.0726,True,False,True
+radial_styloid,Radial styloid beyond the distal rim (jr13 rule),7.7691,1.7998,9,7.9234,1.7889,6.3800,9.1582,7.7073,-0.0343,7.7405,-0.0159,False,False,True
+olecranon_projection,"Olecranon tip beyond the radial head's top, ulna's axis",29.6790,1.7377,9,29.7526,1.7204,29.0166,30.3414,22.8613,-3.9235,30.3021,0.3585,True,False,True
+coronoid_head_top,"Coronoid tip beyond the radial head's top, ulna's axis (+ distal)",-2.3477,0.8921,9,-2.3479,0.9186,-2.3456,-2.3498,1.0726,3.8339,-3.2084,-0.9648,True,False,True
+coronoid_rim_plane,Coronoid tip beyond the radial head's rim plane (Doornberg rule),-2.2655,1.1664,9,-2.3019,1.1936,-1.9375,-2.5935,-0.0798,1.8738,-2.6514,-0.3308,True,False,True
+olecranon_span,"Olecranon tip to coronoid tip, ulna's axis",27.3314,1.5663,9,27.4047,1.5114,26.6711,27.9917,23.9339,-2.1691,27.0937,-0.1517,True,False,False
+notch_arc,Trochlear notch arc (deg),190.5349,7.7273,9,190.1742,7.7600,193.7812,187.2887,187.6872,-0.3685,184.6597,-0.7603,False,False,False
+flexion_to_forearm_deg,Flexion axis to forearm axis (deg),86.8989,2.6032,9,86.8396,2.6852,87.4329,86.3650,80.0051,-2.6482,89.7975,1.1135,True,True,True
+rotation_proxy_deg,Forearm rotation proxy (deg),62.8892,32.9613,9,62.9169,32.9660,62.6407,63.1378,18.4758,-1.3474,13.9601,-1.4844,True,True,True

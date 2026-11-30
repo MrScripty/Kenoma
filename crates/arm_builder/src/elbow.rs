@@ -1123,11 +1123,16 @@ fn attach(
         .lateral_ulnar_insertion
         .crest_window_mm
         .map(|v| v * MM);
+    // Lateral square to the ulna (own-mesh stage 3): with the humerus's
+    // lateral, a forearm in valgus (the mean bones' measured carrying
+    // angle) slopes laterally down the window and puts the "crest" at the
+    // window's distal end.
+    let sideways = (triad.lateral - down * triad.lateral.dot(&down)).normalize();
     let crest = least(
         ulna.vertices()
             .iter()
             .filter(|p| (first..=last).contains(&(*p - frames.elbow).dot(&down)))
-            .map(|p| (-p.dot(&triad.lateral), *p)),
+            .map(|p| (-p.dot(&sideways), *p)),
     )
     .map(|(_, p)| p)
     .ok_or_else(|| BuildError::Atlas("the ulna has no surface points at its crest".into()))?;
