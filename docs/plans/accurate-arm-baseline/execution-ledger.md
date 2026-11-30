@@ -3604,3 +3604,17 @@ Branch `worktree-agent-a613922988164f25f`, from `feature/accurate-arm-baseline` 
 - **Tests:** five new and one re-pinned in `biomech_labs/tests/arm.rs`; Frey-Law table cells moved by carpus round 7 updated from the test's output.
 - **Checks:** workspace before the merge 1,496 passed, 32 failed (all the base's), 126 ignored; `biomech_labs` after the merge passes but the base's grip test; clippy clean; `arm_builder --check` passes; `./book/build.sh` built; labcheck 113 laboratories, 0 failed.
 - **Records:** `book-pass-numbers.md` "L1" (and M2's lab item marked done); roadmap "Lane L1".
+
+## 2026-11-29 — Hand round H2k: the thumb ray's seat on the trapezium
+
+Branch `worktree-agent-abb97bf368c49d03b` from `feature/accurate-arm-baseline` at `57e7afb4`; the base merged again at `5fac3985` (L1). Report: `reports/hand-h2k.md`. No helper. CPU 45 W; no wall time compared.
+
+- **Built (derived):** the thumb ray (MC1, FJ3327, FJ3198) carried by the trapezium, its placement the trapezium's seat composed with carpus round 7's Brown fit (7.44 mm, attitude kept, judged): `carpus_seating_h2k.json` (`tools/research/h2k/thumb_seat.py`, `--check`), `hand_seat.rs` `ThumbRay`, provenance `thumb_ray_seated`. TM space −2.54 → 0.54 mm (Brown 0.57 (0.25), 60 wrists, sexes equal); base within 0.6 SD. Variant `thumb-on-capitate` keeps the old seat.
+- **Tendons (judged):** the four long thumb muscles' surfaces take the extra move along MC1's axis, from the radial styloid's level to the base (FPL from the retinaculum's distal edge to MC1's head). The first band moved FPL in the carpal tunnel (wrist lever 8.2 → 6.8 mm; the published-model test failed) and was replaced before adoption.
+- **Rebuilt:** H2i's axes unchanged (follow the trapezium); FE no longer inside MC1's base (6.75 mm → 0); H2's MC1 frame (CMC rotation reference −3.8 → −9.7°); own-line levers to a fixed point; every CMC flexion lever −4.3 to −5.5 mm (c 4.1 → 9.6 mm from the FE axis; c judged).
+- **Tests, before → after (measured; none loosened):** new TM test passes; T-M1 passes; free pinches 0.54 / 0.51 / 0.72 → 0.63 / 1.17 (CMC yielding 2.4 Cooney SD) / 0.77 kg; tip CMC flexion +3.98 → +2.12 N·m (2.3× short); T-P3 2 → 1 of 10; T-P4 −1.41 → −1.78 SD; T-P5 −1.42 → −1.84 SD; `valerio2024` up to +11.6 SD; CT spaces 4 of 17 and DRUJ unchanged. Adopted under the fault-pass rule: the better numbers rested on MC1's base inside the trapezium.
+- **H1 (default):** APL's wrist levers vs `garland2018` 7.4 → 5.0 mm (−0.9 SD) and −22.2 → −19.3 mm (+1.7 SD), both passing; Delp's tests move by ≤ 0.08 N·m, verdicts unchanged.
+- **Paths:** `hand_h2k.rs`: H1's 18 wrist-crossing muscles continuous (passes); H2's FPL breaks 0.80 mm at MCP 28.2° (0.56 mm on the old seat: pre-existing, FPL's MCP spool with its cam); the test fails and is reported.
+- **Re-pinned (model quotes, commented):** whole-arm rigid (0.40°, 0.07°) and stretchy (0.43°, 0.02°, 11.00 J, 0.39 J); slack-length run (1.23°, 12.35°); real elbow steps (896, 2,238); scaling's men's wrist columns; L1's wrist lab (after the merge). `carpus.rs`'s structural check of the hand bones' placements updated for the ray.
+- **Checks:** workspace 1,499 passed, 33 failed (the base's 32 and the new H2 continuity test), 126 ignored; clippy clean; `arm_builder --check` and `--volume --check` pass; data checks match; `sources.py check` 2,486 ok; book built; labcheck 113 / 0.
+- **Records:** roadmap (hand row H2k; carpus "Next"); `book-pass-numbers.md` "H2k".
