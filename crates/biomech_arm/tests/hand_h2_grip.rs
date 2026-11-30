@@ -1801,7 +1801,11 @@ fn the_thumb_tips_force_in_five_directions_against_valerocuevas2003() -> TestRes
                 &direction,
                 &[],
             )?
-            .map_or((0.0, 0), |(f, _, rounds)| (f, rounds));
+            .map_or((0.0, 0, q.clone()), |(f, at, rounds)| (f, rounds, at));
+            // Hand H2q: where the CMC deflected to, as its measured angles.
+            let cmc = thumb_coordinates(&arm, 3)?;
+            let deflected = CmcFrame::of(&arm)?
+                .angles([cmc[0], cmc[1], cmc[2]].map(|c| free.2[c].to_degrees()));
             let (_, muscles, rows, goal, upper) = thumb_force(
                 &arm,
                 &q,
@@ -1813,9 +1817,12 @@ fn the_thumb_tips_force_in_five_directions_against_valerocuevas2003() -> TestRes
                 Restraint::Off,
             )?;
             println!(
-                "T-P3 {posture} {label}: {:.1} N with the CMC free to deflect ({} rounds), {:+.2} SD of valerocuevas2003's {mean} ({sd}) N; without the CMC's restraint {off:.1} N, with it in the posture {posed:.1} N; at the measured force, by coordinate: {}",
+                "T-P3 {posture} {label}: {:.1} N with the CMC free to deflect ({} rounds; the CMC then at flexion {:.1}°, abduction {:.1}°, rotation {:.1}° as measured angles), {:+.2} SD of valerocuevas2003's {mean} ({sd}) N; without the CMC's restraint {off:.1} N, with it in the posture {posed:.1} N; at the measured force, by coordinate: {}",
                 free.0,
                 free.1,
+                deflected[0],
+                deflected[1],
+                deflected[2],
                 (free.0 - mean) / sd,
                 capacities(&arm, &coordinates, &muscles, &rows, &goal, &upper, mean)
             );

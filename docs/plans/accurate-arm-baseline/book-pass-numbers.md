@@ -2963,3 +2963,31 @@ quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy
   - `arm/limits.md` and `accuracy/disagreements.md`: the staged variant's 22 measured failures belong to the variant, not to the default's count. Add one line saying the mean bones are staged and why they are not adopted.
   - `joints/real-elbow.md` and `arm/carpus.md`: a sentence that their fits are atlas-specific and wait to be fitted again on the mean bones.
   - Glossary (check `glossary/` first): **carrying angle**, **variant** (a staged build of the model), **sex-balanced mean**.
+
+## H2q — hand round H2q (the thumb CMC's measured angles; the squeeze test's share; FPB's insertion; `reports/hand-h2q.md`)
+
+**Model values changed.**
+- `[[hand.passive]]` cmc_flexion and cmc_abduction: `jcs = true`. The laws are of `kalshoven2024`'s measured Euler angles, not of the coordinates.
+- The coordinates' ranges are derived: flexion −40.42 / +39.83°, abduction −48.28 / +32.45°. The thenar slack lengths follow by the existing rule.
+- `[[hand.intrinsics]]` FPB superficial and deep: `held = { mcp_flexion = { after_share = 0.216 } }`, the insertion 7.28 mm past the MCP.
+- Pinch postures are set at the measured CMC angles exactly.
+- No H1 number moved.
+
+- **`arm/thumb.md`** (**done**):
+  - the ranges table (the CMC's two rows);
+  - the check table: path check passes; tip 0.16, chuck 0.88, key 0.72 kg; T-P3 0 of 10 (the key dorsal cell a fault pass); T-P4 5,704 N², −1.93; T-P5 2,901 N², 50.9 %, −1.74; `valerio2024` 0.38–0.79 rad;
+  - "The joint's own restraint" (0.38 to 0.79 rad);
+  - two new sections, "The angles the CMC was measured in" (with "The short flexor's insertion") and "Why the gathered pinches meet at the base's stop";
+  - "What is next" and the summary.
+- **`arm/grasp.md`** (**done**): "FDP against FDS". Kursa's ratio is a fingertip press (full); the squeeze is 3.58 N/N held at 1.6 against 3.62 free.
+- **`arm/fingers.md`** (**done**): the path check row passes.
+- **`arm/limits.md`** (**done**): the hand row's pinches (0.16 to 0.88 kg).
+- **`accuracy/disagreements.md`** (**done**):
+  - the H2q count line (1,510 / 35 / 130) and the summary count (35: 34 against measurement, the desktop; the elbow's 10 with LG1's three);
+  - the squeeze entry's sensitivity;
+  - the pinches entry (H2q);
+  - the paths entry (passes again);
+  - the summary's hand line.
+- **Still to do (book pass):**
+  - Glossary (check `glossary/` first): **joint coordinate system** (Grood and Suntay's three successive turns), **Euler angles**, **gathered posture**.
+  - `arm/thumb.md`'s "What holds it in the model" paragraph (H2m) still describes the search ending at the coordinate's stop, 35.5°. A sentence should say that since H2q the stop is the measured angle's end.

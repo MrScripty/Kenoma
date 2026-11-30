@@ -3730,6 +3730,28 @@ working branch at `7a2f491c` (`482663fc`) before the workspace run. No helper. 4
 - **Records:** roadmap row and step 10; `book-pass-numbers.md` "From neurovascular round 4"; data requests 1.NV4.
 - **After merging `614c3c59`** (carpus round 6's pisiform): `nerves.json` regenerated; Mihata 6.84 % (passes), wrist 0.08 % and Table 1 0.10–0.14 mm (fail), slack length 738 mm, frictionless 2.07 %, living wrist moment 0.16 %; chapters re-measured, `arm_nerves` 3/3, `nerves` 17/19 (report 6b).
 
+## 2026-11-30 — Hand round H2q: why the gathered pinches meet at the thumb CMC's flexion end; the squeeze test's share; FPB's insertion
+
+Branch `worktree-agent-a3bee594ae33703a9` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `1fda5f60`. Report: `reports/hand-h2q.md`. One research helper (segment lengths by sex, Cooney's zero and joints, a chuck posture, the radial sesamoid, FDP:FDS in vivo). CPU 45 W; no wall time compared.
+
+- **Traced (decision 1):**
+  - **Not the geometry.** Closing the gathered postures' gaps (chuck 51.5 mm, key 37.1 mm) by link lengths would need 33–198 mm per link. The model's links sit near `buryanov2010`'s bones and `hamilton2002`'s ratios. `goislard2014`'s single-study pinch fits within 0.30 SD.
+  - **A frame fault, fixed.** `cooney1981`'s postures and `kalshoven2024`'s ranges are JCS Euler angles on the trapezium (Kalshoven's methods, re-read). The model's coordinates turn about Crisco's axes. Cooney's tip-pinch metacarpal stood 13.4° off, and the flexion stop sat at a measured 31° instead of 35.47°.
+  - **The gathering.** The thumb's IP is from a tripod pick-up, the middle finger is judged equal to the index, and Cooney's CMC is paired with other hands. Even in the right frame the chuck meets only at the measured flexion end.
+- **Adopted (derived):**
+  - The CMC's flexion and abduction laws are of the measured angles: `CmcAngles` and `JcsArgument` in `biomech_arm::hand`; the builder's `jcs = true`.
+  - The coordinates' ranges are where each, moved alone, reaches the measured ends: flexion −40.42 / +39.83°, abduction −48.28 / +32.45°.
+  - Pinch postures are set at the measured angles. The posture search holds the CMC in the measured ranges. The rotation law stays on its coordinate.
+- **Decision 2:** the squeeze with FDP:FDS held at `kursa2005`'s 1.6 gives 3.58 N/N, inside 1.5–3.9 (free: 3.62). The pass stands. New test `grasp::the_squeeze_with_fdp_to_fds_held_at_the_measured_ratio`.
+- **Decision 3:** FPB is held at its insertion on the proximal phalanx's base, 7.28 mm past the MCP's centre: the CT head radius, with `zouzias2011`, `xu2024` and the donor. This adds `IntrinsicSpec.held`. `hand_h2k`: 0 breaks. `wrap.rs` is untouched.
+- **Tests:**
+  - Tip 0.16 kg (−2.61). Chuck 0.88 kg (−2.89), at the measured end. Key 0.72 kg (−3.29), now inside its range with 0.32 kg unrestrained.
+  - T-P3 0 of 10 counted: the key dorsal cell, +0.95 SD, is a fault pass on a too-soft restraint near the adduction end.
+  - T-P4 −1.93 and T-P5 −1.74 SD; `valerio2024` +2.0 to +13.4 SD.
+  - All fail, none loosened, nothing re-pinned.
+  - Workspace: 1,510 passed, 35 failed, 130 ignored. These are H2p's merged 36 less the path check.
+- **Records:** roadmap (hand row; H2q line); `book-pass-numbers.md` "H2q"; `data-requests.md` 1.H2q; sources `hand-h2q.toml`; register `arm.toml` (the thumb's ranges, the passive laws).
+
 ## 2026-11-30 — Hand round H2p: the three-jaw chuck like for like; H1's interossei on H2's rule; the thumb MCP's sideways range
 
 Branch `worktree-agent-ad5af45b5e84ed55b` from `feature/accurate-arm-baseline` at `1bf7a6d8`. Report: `reports/hand-h2p.md`. One research helper (a measured chuck posture; the thumb MCP's sideways range). CPU 45 W; no wall time compared.
