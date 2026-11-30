@@ -190,12 +190,16 @@ Nothing becomes the default: T-F3, T-F6 (pads and fossa) and T-F7 (at a share of
 
 ## 8. Checks
 
-See the ledger entry for the final numbers after the last base merge. Recorded here:
+- **Workspace tests** (measure profile, `--no-fail-fast`, after merging the base at `2bb72fa9`): **1,520 passed, 66 failed, 141 ignored.** Two are this round's honest failures (below). The other 64 are in crates and tests the staged soft tissue does not reach (it is off by default): `biomech_labs` arm, arm_catchup, arm_part and joints (the labs' worked examples and chapter steps), `atlas_arm`, `atlas_forearm`, `atlas_shoulder`, `carpus_round4/5/6`, `flexor_sharing`, `grasp`, `hand_h2`, `hand_h2_grip`, `joint_round20`, `nerves`, `real_elbow`, `real_elbow_round19`, `real_elbow_seating`, `tissue_belly` (S1's two spindle checks) and `kenoma_desktop` `headless`. ST3's failing strip test is removed and replaced by this round's section test (net no change).
+- Clippy (`biomech`, `biomech_arm`, all targets, measure profile): clean. rustfmt on the changed files.
+- `arm_builder --check`: passes. `arm_builder --volume --check`: **fails**, `models/arm/tissue-volume.json` differs from a fresh build. This round changed neither the builder, the volume crate nor that file; the base's arm changes (stage 4b, E1) have not been rebuilt into it (tissue round 22 is rebuilding the volume). `sources.py check`: 2,586 ok. `./book/build.sh`: built. `labcheck`: 113 laboratories, 0 failed. Proofs not touched.
+
+Recorded here:
 - unit tests `tissue::skin` (9) and `tissue_fat_pads` (3) pass, except the new honest failure `the_built_pads_hold_the_nine_donors_volume_in_m3s_levels`;
 - `soft_tissue_probe` `the_probe_section_matches_each_sites_measured_compliance` fails (honest; replaces ST3's strip test);
 - `soft_tissue_slip` (ignored measurement) fails at share 0.7.
 
-**Step 6 pending.** Tissue round 22 had not merged into `feature/accurate-arm-baseline` at hand-back (last checked at `23127e27`). The integrated measurements (`tissue_soft.rs`: T-A5, T-S11, T-B1, T-A6, passive moment) and the two-kilogram curl with `TISSUE_SOFT=all` were not run.
+**Step 6 pending.** Tissue round 22 had not merged into `feature/accurate-arm-baseline` at hand-back (last checked at `2bb72fa9`). The integrated measurements (`tissue_soft.rs`: T-A5, T-S11, T-B1, T-A6, passive moment) and the two-kilogram curl with `TISSUE_SOFT=all` were not run.
 
 ## 9. For the lead
 
