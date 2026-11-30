@@ -3507,7 +3507,7 @@ Branch `worktree-agent-a7a93f51e4c24d2b3`, from `feature/accurate-arm-baseline` 
 - **New measured tests** (`carpus_round6.rs`): Moojen's pisiform turns (row rule fails 6 of 32; measured passes), the pisohamate span against Brown (fails on all four configurations; 4 bins with the measured pisiform, 6 committed), FCU's flexion lever against Loren and the pooled mean (passes on all), FCU's zero crossing against 18.7–23.2° (fails on all; none to 40° with the measured pisiform).
 - **Decision: nothing adopted.** The measured pisiform (jr15 + P) passes the ulnar peak (−0.47 SD), Table 1's neutral ulnar moment and Moojen, but fails Table 1's two full-ulnar claims (8.46 and −1.86 N·m), which the committed model passes only through the artefact: an owner question. `carpus-ct-bias` stays staged; with the pisiform it also fails FCU at 20° (+2.14 SD). No recording needs re-recording.
 - **For the lead (H2i):** the MC1 base lies inside the trapezium 3.37 mm at the drawn posture on jr15 and 3.92 mm on jr20 (4.12 and 4.79 at 30° of adduction).
-- **Checks:** workspace 1,485 passed, 27 failed (3 this round's new measured tests; 24 the base's, listed in the report), 124 ignored; clippy clean; `arm_builder --check` passes (`--volume` unaffected); `pisiform_kinematics.py --check` matches; `sources.py check` ok; book and labcheck in the report.
+- **Checks:** workspace 1,485 passed, 27 failed (3 this round's new measured tests; 24 the base's, listed in the report), 124 ignored; clippy clean; `arm_builder --check` passes (`--volume` unaffected); `pisiform_kinematics.py --check` matches; `sources.py check` ok; book built; labcheck 113 laboratories, 0 failed.
 - **Records:** roadmap step 7 (carpus round 6 and next); `book-pass-numbers.md` "From carpus round 6".
 
 ## 2026-11-29 — Passive round M2: like-for-like elbow strength, a `pinter2010` test and the passive curve's extrapolation flag
@@ -3666,3 +3666,14 @@ Branch `worktree-agent-a891ae566477242f3` from `feature/accurate-arm-baseline` a
 - **MCP sideways and T-F2:** the MCP's adduction is the collapse's largest component; it gives +0.61 of +3.03 N·m (5.0×). FPB's fibres sit at 0.22–0.64 of optimal in the pinches (middle-of-range rule). Once the stop holds, the index's extensors at their ceilings cap the pinch (T-F2).
 - **Checks:** see the report (workspace, clippy, `arm_builder --check` passes, sources, book, labcheck).
 - **Records:** roadmap (hand row H2m; lessons); `book-pass-numbers.md` "H2m"; `data-requests.md` 1.H2m; sources `hand-h2m.toml`.
+
+## 2026-11-29 — Hand round H2n: the thenar muscles' fibre lengths; the thumb MCP's sideways axis
+
+Branch `worktree-agent-afaaaf9842c3ccdad` from `feature/accurate-arm-baseline` at `c2760d82`. Report: `reports/hand-h2n.md`. One research helper (the thumb MCP's sideways axis, levers and restraint). CPU 45 W; no wall time compared.
+
+- **FPB traced (measured):** the intrinsics' slack is set at the middle of one sweep coordinate's range with the rest at the atlas posture; FPB deep (23 mm fibres, one 87-year-old donor) under the whole muscle's 18.4 mm CMC lever spans 0.95 l₀ over CMC flexion alone; the pinches sit at CMC flexion's end, 26–35° of internal rotation and the MCP's +10° stop (tip: −0.475, −0.12, −0.10 l₀). The thenar paths are 141–196 mm long (held pulleys' arcs), a finding for compliant tendons.
+- **Adopted (derived):** thenar optimal fibre lengths = the subject-weighted mean of `jacobson1992` (n 9, sex not reported, × 2.7/2.2) and `mirakhorlo2016` (n 1, F), heads at the donor's ratio (`tools/research/h2n/thenar_fibres.py`): FPB 58.4 / 27.1, APB 50.9, OP 42.2, AdP 36.7 / 48.8 mm. FPB deep 0.22–0.33 → 0.34–0.43 l₀ in the pinches: still implausible (operating length a data request).
+- **MCP sideways axis:** no open axis or RCL data; `wu2009thumb` Fig. 3 confirms Smutz's levers at 0° and shows them shorter at the pinches' 10° of abduction (model 19–36 % long there; not built); the UCL fails at about 2.3 N·m, what the tip pinch lacks; the demand is mostly the contact 65° off the thumb pad's centre (53 → 16 mm/N along the pad's normal).
+- **Tests:** pinches 0.60 / 1.07 / 0.71 kg, T-P3 0 of 10, T-P4 −1.66, T-P5 −1.61 SD, `valerio2024` and T-F2 unchanged; all fail, none loosened.
+- **Checks:** workspace 1,501 passed, 33 failed (H2m's 33), 128 ignored; clippy clean; `arm_builder --check` passes; sources 2,507 ok; book built; labcheck 113 laboratories, 0 failed.
+- **Records:** roadmap (hand row; H2n line); `book-pass-numbers.md` "H2n"; `data-requests.md` 1.H2n; sources `hand-h2n.toml`.
