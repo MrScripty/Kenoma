@@ -808,10 +808,10 @@ fn a_bodys_muscle_beyond_the_measured_passive_range_is_counted() -> TestResult {
         &SolveSettings::default(),
     )?;
     let info = &bodies.bodies[0];
-    let all = body_beyond_measured(&bodies, 0, 0.0)?;
-    let none = body_beyond_measured(&bodies, 0, f64::INFINITY)?;
+    let all = body_beyond_measured(&bodies, 0, 0.0, 0.0)?;
+    let none = body_beyond_measured(&bodies, 0, 0.0, f64::INFINITY)?;
     let limit = biomech_arm::passive_range::measured_to(&arm).ok_or("no measured range")?;
-    let found = body_beyond_measured(&bodies, 0, limit)?;
+    let found = body_beyond_measured(&bodies, 0, 0.0, limit)?;
     println!(
         "{found:?}; muscle cubes' volume {:.2} cm³",
         info.facts.muscle_volume * 1e6
@@ -3631,13 +3631,17 @@ fn turning_report(
         // Tissue round 22: the Gauss points beyond the passive curve's
         // measured range and the passive force they carry, flagged.
         let limit = biomech_arm::passive_range::measured_to(arm).unwrap_or(f64::INFINITY);
-        let beyond = biomech_arm::passive_range::body_beyond_measured(bodies, 0, limit)?;
+        let beyond =
+            biomech_arm::passive_range::body_beyond_measured(bodies, 0, case.activation, limit)?;
         writeln!(
             text,
             "TURN {tag} | beyond the measured l {limit}: {:.1} % of the muscle's volume, longest l \
-             {:.3}; passive fibre force {:.1} N, {:.1} N of it on the extrapolated curve |",
+             {:.3}; fibre force at activation {}: active {:.1} N, passive {:.1} N, {:.1} N of it on \
+             the extrapolated curve |",
             100.0 * beyond.volume_share(),
             beyond.longest,
+            case.activation,
+            beyond.active_force,
             beyond.passive_force,
             beyond.passive_force_beyond
         )?;

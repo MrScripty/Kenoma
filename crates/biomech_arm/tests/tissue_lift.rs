@@ -1592,22 +1592,29 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     // (`biomech_arm::passive_range`); the curve is not changed.
     if let Some(limit) = biomech_arm::passive_range::measured_to(&elbow.arm) {
         println!(
-            "\n| body at the end ({:.1}°) | activation | muscle volume beyond l {limit} | longest l | \
-             passive fibre force: all, on the extrapolated curve |\n|---|---|---|---|---|",
+            "\n| body at the end ({:.1}°) | activation | pull | fibre force: active, passive, passive \
+             on the extrapolated curve | muscle volume beyond l {limit} | longest l \
+             |\n|---|---|---|---|---|---|",
             elbow.q.to_degrees()
         );
         for (index, body) in elbow.bodies.bodies.iter().enumerate() {
-            let found =
-                biomech_arm::passive_range::body_beyond_measured(&elbow.bodies, index, limit)?;
+            let found = biomech_arm::passive_range::body_beyond_measured(
+                &elbow.bodies,
+                index,
+                elbow.activations.get(index).copied().unwrap_or(0.0),
+                limit,
+            )?;
             println!(
-                "| {} | {:.3} | {:.1} % ({:.2} cm³) | {:.3} | {:.1} N, {:.1} N |",
+                "| {} | {:.3} | {:.1} N | {:.1} N, {:.1} N, {:.1} N | {:.1} % ({:.2} cm³) | {:.3} |",
                 body.name,
                 elbow.activations.get(index).copied().unwrap_or(f64::NAN),
+                last.pulls.get(index).copied().unwrap_or(f64::NAN),
+                found.active_force,
+                found.passive_force,
+                found.passive_force_beyond,
                 100.0 * found.volume_share(),
                 found.volume_beyond * 1e6,
                 found.longest,
-                found.passive_force,
-                found.passive_force_beyond
             );
             if let Some(flag) = found.flag("the curl's end", limit) {
                 println!("{flag}");

@@ -180,6 +180,10 @@ pub struct BodyBeyondMeasured {
     /// belly; derived).
     pub passive_force: f64,
     pub passive_force_beyond: f64,
+    /// The active fibre force at the body's activation, reckoned the same
+    /// way (`Σ w′_act V / L_b`, fibres held still), in newtons: beside the
+    /// passive force it says how much of a body's pull its fibres carry.
+    pub active_force: f64,
 }
 
 impl BodyBeyondMeasured {
@@ -218,11 +222,13 @@ impl BodyBeyondMeasured {
     }
 }
 
-/// How much of body `index` of `bodies`, in its present shape, lies beyond
-/// the normalised fibre length `limit` ([`measured_to`]).
+/// How much of body `index` of `bodies`, in its present shape at
+/// `activation`, lies beyond the normalised fibre length `limit`
+/// ([`measured_to`]).
 pub fn body_beyond_measured(
     bodies: &crate::tissue_arm::TissueArm,
     index: usize,
+    activation: f64,
     limit: f64,
 ) -> Result<BodyBeyondMeasured, biomech::tissue::stress::StressError> {
     use biomech::tissue::stress::StressError;
@@ -235,7 +241,9 @@ pub fn body_beyond_measured(
     };
     let solid = &body.solid;
     let x = bodies.tissue.positions(index);
-    let groups = bodies.activations(&vec![0.0; bodies.bodies.len()]);
+    let mut per_body = vec![0.0; bodies.bodies.len()];
+    per_body[index] = activation;
+    let groups = bodies.activations(&per_body);
     let activations = groups.get(index).ok_or(missing)?;
     let sampled = biomech::tissue::stress::sample(solid, x, activations, None)?;
     let mut found = BodyBeyondMeasured {
@@ -245,6 +253,7 @@ pub fn body_beyond_measured(
         longest: 0.0,
         passive_force: 0.0,
         passive_force_beyond: 0.0,
+        active_force: 0.0,
     };
     for (element, raw) in sampled.elements.iter().enumerate() {
         let Some(Some(law)) = info.fibres.get(element) else {
@@ -259,6 +268,7 @@ pub fn body_beyond_measured(
             let force = fibre.nominal_passive * volume / info.facts.belly;
             found.muscle_volume += volume;
             found.passive_force += force;
+            found.active_force += fibre.nominal_active * volume / info.facts.belly;
             found.longest = found.longest.max(length);
             if length > limit {
                 found.volume_beyond += volume;
