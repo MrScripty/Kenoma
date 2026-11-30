@@ -963,38 +963,18 @@ fn whole_arm_marks_the_peaks_measured_by_murray_2002() -> TestResult {
 // ----------------------------------------------------------- elbow-strength
 
 /// Largest isometric elbow flexion and extension torque in pose `q`, as the
-/// arm model's own comparison with measurement computes it: the muscles on
-/// one side fully active, the others at rest, each tendon in balance.
+/// arm model's own comparison with Frey-Law et al. computes it since passive
+/// round M2 (`atlas_arm.rs`, `elbow_strength_compared_with_frey_law_2012`):
+/// the muscles driven as the men drove theirs (`Protocol::Elbow`), each
+/// tendon in balance, and the relaxed muscles' moment subtracted as the men's
+/// relaxed torque was.
 fn elbow_strength(arm: &Arm, q: &DVector<f64>) -> Result<(f64, f64), Failure> {
-    let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
-    let kinematics = arm.model.skeleton().kinematics(q)?;
-    let (mut flexion, mut extension) = (0.0, 0.0);
-    for muscle in arm.model.muscles() {
-        let path = muscle.path.state_in(arm.model.skeleton(), q, &kinematics)?;
-        let lever = path.moment_arms[elbow];
-        if lever == 0.0 {
-            continue;
-        }
-        let pull = |activation: f64| {
-            muscle
-                .parameters
-                .equilibrium(path.length, 0.0, activation)
-                .map(|state| state.tendon_force)
-        };
-        // At the voluntary ceiling (`arney2025`), as the lab drives them.
-        let (active, resting) = (
-            lever * pull(biomech_arm::strength::VOLUNTARY)?,
-            lever * pull(0.01)?,
-        );
-        if lever > 0.0 {
-            flexion += active;
-            extension += resting;
-        } else {
-            extension += active;
-            flexion += resting;
-        }
-    }
-    Ok((flexion, -extension))
+    Ok(biomech_arm::strength::strength_less_relaxed(
+        arm,
+        "elbow_flexion",
+        q,
+        biomech_arm::strength::Protocol::Elbow,
+    )?)
 }
 
 /// The posture Frey-Law et al. measured in, with the elbow at `angle` degrees.
@@ -1194,12 +1174,46 @@ fn elbow_strength_plots_frey_laws_means_and_standard_deviations() -> TestResult 
 }
 
 #[test]
+fn elbow_strength_shows_the_relaxed_moment_it_subtracts() -> TestResult {
+    // Like for like with Frey-Law et al. (passive round M2): the lab's
+    // strength is the model's strength as built less the relaxed muscles'
+    // moment in bending and plus it in straightening, and the readout shows
+    // that moment, worked out here with `biomech_arm` directly.
+    use biomech_arm::strength::{relaxed_moment, strength, Protocol};
+    let mut lab = create("elbow-strength")?;
+    let (stature, mass) = measured_men()?;
+    let scaled = Arm::assemble(atlas_definition()?.scaled(stature, mass)?, Tendon::Rigid)?;
+    for angle in [15.0, 40.0, 90.0, 110.0] {
+        lab.set("elbow", angle)?;
+        let frame = lab.frame();
+        let q = measured_posture(&scaled, angle)?;
+        let relaxed = relaxed_moment(&scaled, "elbow_flexion", &q)?;
+        let (built_bending, built_straightening) =
+            strength(&scaled, "elbow_flexion", &q, Protocol::Elbow)?;
+        let shown = readout(
+            &frame,
+            "Relaxed muscles' moment, toward bending (subtracted)",
+        )?;
+        assert!((shown - relaxed).abs() < 1e-9, "{angle}°: {shown} {relaxed}");
+        let bending = readout(&frame, "Bending: largest torque")?;
+        let straightening = readout(&frame, "Straightening: largest torque")?;
+        assert!((bending - (built_bending - relaxed)).abs() < 1e-9, "{angle}°");
+        assert!(
+            (straightening - (built_straightening + relaxed)).abs() < 1e-9,
+            "{angle}°"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn elbow_strength_bars_add_up_to_the_strength() -> TestResult {
     // Each bar's label reads "… N·m, … %", after the muscle's name in the
     // narrow chart. The bars under a heading add up to what the heading says
-    // those muscles supply, to the rounding of the labels; and that, less
-    // what the resting muscles on the other side hold back, is the strength.
-    // So it is in the chart for the book's width and in the one for a phone.
+    // those muscles supply above their relaxed pull, to the rounding of the
+    // labels; and that, less what the co-contracting muscles on the other
+    // side hold back, is the strength. So it is in the chart for the book's
+    // width and in the one for a phone.
     let mut lab = create("elbow-strength")?;
     for width in [460.0, 300.0] {
         lab.set_view_width(width);
@@ -1214,44 +1228,60 @@ fn elbow_strength_bars_add_up_to_the_strength() -> TestResult {
 #[test]
 fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     // Steps 1 to 4 of "Try it: strength at each angle" in "Stage 3: the whole
-    // arm in one dimension". Pinned in Q1 (2026-11-29) on passive round M1's
-    // model; the chapter printed, from before it, 82.59 N·m (+1.77 SD) and
-    // 47.80 N·m (−0.25 SD), 64.58 N·m and 0.782, 78.45 N·m at 1.6 m, and at
-    // 110° both heads of biceps among the smaller muscles.
+    // arm in one dimension". Re-pinned in L1 (2026-11-29), when the lab took
+    // the like-for-like reckoning of passive round M2: the muscles driven as
+    // the men drove theirs (`Protocol::Elbow`) and the relaxed moment
+    // subtracted (`strength_less_relaxed`), as `atlas_arm.rs`'s Frey-Law test
+    // does. These are regression pins on the model's own values, not a
+    // measured window. Before (Q1, on passive round M1's model, every
+    // prime mover at 0.96 and the others at rest, the relaxed pull counted)
+    // the chapter printed 87.52 N·m (+2.16 SD) and 48.72 N·m (−0.17 SD),
+    // 68.18 N·m and 0.779, 82.17 N·m at 1.6 m; at 15° brachialis 36 %, the
+    // biceps heads 24 % and 18 %; at 110° brachialis 33 %, brachioradialis
+    // 23 %, biceps long 7 %.
     let mut quotes = Quotes::default();
     let mut lab = create("elbow-strength")?;
     let frame = lab.frame();
     let bending = readout(&frame, "Bending: largest torque")?;
-    quotes.check("bending, N·m", bending, 87.52, 2);
+    quotes.check("bending, N·m", bending, 68.78, 2);
     quotes.check(
         "bending, SD",
         readout(&frame, "Bending: model above the mean by")?,
-        2.16,
+        0.67,
         2,
     );
     quotes.check(
         "straightening, N·m",
         readout(&frame, "Straightening: largest torque")?,
-        48.72,
+        45.45,
         2,
     );
     quotes.check(
         "straightening, SD",
         readout(&frame, "Straightening: model above the mean by")?,
-        -0.17,
+        -0.45,
+        2,
+    );
+    quotes.check(
+        "90°: relaxed, N·m",
+        readout(
+            &frame,
+            "Relaxed muscles' moment, toward bending (subtracted)",
+        )?,
+        -0.01,
         2,
     );
     lab.set("mass", 65.0)?;
     lab.set("stature", 1.72)?;
     let own = readout(&lab.frame(), "Bending: largest torque")?;
-    quotes.check("own size, N·m", own, 68.18, 2);
-    quotes.check("own size ÷ men's size", own / bending, 0.779, 3);
+    quotes.check("own size, N·m", own, 53.84, 2);
+    quotes.check("own size ÷ men's size", own / bending, 0.783, 3);
     lab.set("mass", 81.5)?;
     lab.set("stature", 1.6)?;
     quotes.check(
         "1.6 m, N·m",
         readout(&lab.frame(), "Bending: largest torque")?,
-        82.17,
+        65.33,
         2,
     );
     lab.set("stature", 1.801)?;
@@ -1266,6 +1296,26 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     let straight = lab.frame();
     lab.set("elbow", 110.0)?;
     let bent = lab.frame();
+    let relaxed = "Relaxed muscles' moment, toward bending (subtracted)";
+    quotes.check(
+        "15°: bending, N·m",
+        readout(&straight, "Bending: largest torque")?,
+        27.86,
+        2,
+    );
+    quotes.check(
+        "15°: bending, SD",
+        readout(&straight, "Bending: model above the mean by")?,
+        -2.11,
+        2,
+    );
+    quotes.check("15°: relaxed, N·m", readout(&straight, relaxed)?, 1.11, 2);
+    quotes.check(
+        "15°: held back by triceps, N·m",
+        readout(&straight, "Bending: held back by the other side")?,
+        4.45,
+        2,
+    );
     let found = [
         share(&straight, "brachialis"),
         share(&straight, "biceps long"),
@@ -1276,12 +1326,12 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
         share(&bent, "biceps short"),
     ];
     let quoted = [
-        Some("36 %"),
-        Some("24 %"),
-        Some("18 %"),
-        Some("33 %"),
-        Some("23 %"),
-        Some("7 %"),
+        Some("40 %"),
+        Some("27 %"),
+        Some("20 %"),
+        Some("42 %"),
+        Some("29 %"),
+        Some("9 %"),
         None, // among the smaller muscles at the foot of the list
     ];
     for (found, quoted) in found.iter().zip(quoted) {
@@ -1331,9 +1381,10 @@ fn check_bars(frame: &Frame, angle: f64) -> TestResult {
                 "{direction}: {shares} %"
             );
             let strength = readout(frame, &format!("{direction}: largest torque"))?;
-            let held_back = readout(frame, &format!("{direction}: lost to resting muscles"))?;
-            // Stretched muscles at rest pull against the active ones a
-            // little: more than nothing, and far less than the active ones.
+            let held_back = readout(frame, &format!("{direction}: held back by the other side"))?;
+            // The muscles on the other side co-contract a little against the
+            // active ones: more than nothing, and far less than the active
+            // ones.
             assert!(held_back >= 0.0 && held_back < 0.2 * supplied);
             assert!((supplied - held_back - strength).abs() <= 0.051);
         }
