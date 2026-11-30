@@ -3170,3 +3170,18 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
     - ECRB flexes near straight (+4.9 mm).
     - The test's 90° pins are the base's own values.
   - **`arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`**: add the biceps peak (fault pass made honest), wrist extension strength 0.43 (ECRB against `lieber1997acta`), elbow extension 0.81, the relaxed rest 51.2° and ECRL's 25.6 mm.
+
+## Elbow round E1 (the biceps's late peak, the triceps's extension strength, the relaxed rest, ECRL; `reports/elbow-e1.md`)
+
+**No model value changed.** One measured test was added (`atlas_forearm::the_biceps_supinates_as_schmidt_2019_measured`).
+
+- **`muscle/whole-arm-1d.md`** (**done**, text only):
+  - "Where the late peak comes from": the side contact, 95° to the radius's middle, the helix, brachialis's 109°, and Schmidt's supination check (9.4 / 8.7 / 5.6 mm against 8.2 / 9.6 / 5.5).
+  - ECRL: the footprint's midpoint and the 0.5 mm.
+  - "Since own-mesh stage 4b ... 0.81": the per-muscle trace (+2.3, +1.4, +0.6 N·m at M2's size).
+- **`joints/passive-elbow.md`** (**done**, text only): "What moved the rest": 58.1° to 53.5° with the muscles alone; triceps long and ECRB.
+- **For the quotes lane (Q2), in addition to stage 4b's list:**
+  - `atlas_arm::elbow_strength_compared_with_each_man_of_holzbaur_2007`: the extension window 0.6–0.8 is the model's own (its comment). The mean is now 0.81 (men 0.67, 0.85, 1.04, 0.62, 0.88). Re-pin it with E1's trace, or replace it with a like-for-like test once the triceps's lever shape is measured.
+  - `muscle/whole-arm-1d.md`, "Five more men": 0.93 and 0.74. The model now gives 0.93 and 0.81.
+  - `muscle/whole-arm-1d.md`, "Turning the forearm": the biceps's largest supination lever at elbow 85° is quoted as 11.0 mm. The model now prints 9.4 mm at 40° of pronation; the Murray 1995 check still passes.
+  - `arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`: with stage 4b's items, add brachialis's late peak (109°, the same cause judged as the biceps's), the triceps's constant lever against `sugisaki2010`'s fall, and the variant's supination levers (+2.8 SD).

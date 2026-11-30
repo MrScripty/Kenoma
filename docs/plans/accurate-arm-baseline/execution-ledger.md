@@ -4060,3 +4060,31 @@ Branch `worktree-agent-a07d27e4972e33205` from `main`, fast-forwarded to `featur
   - `book-pass-numbers.md` "Own-mesh stage 4b";
   - chapters `muscle/whole-arm-1d.md`, `joints/passive-elbow.md` and `joints/fitting-to-ct.md`;
   - `tools/research/ownmesh4b/`.
+
+## 2026-11-30 — Elbow round E1: the biceps's late peak, Holzbaur's extension, the relaxed rest and ECRL traced
+
+Branch `worktree-agent-a89f743c5c3fc7a8d` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `23127e27` (stage 4b merged). Report: `reports/elbow-e1.md`. One research helper (distal biceps literature). No model file changed; `tissue.json` untouched.
+
+- **Biceps peak 105°:**
+  - the path leaves the radius at its side (as any tendon pulled from the front), so its winding was not the cause and was not changed;
+  - a line to the radius's middle peaks at 95° and the geodesic helix on the shaft adds the rest, on a flat-topped curve;
+  - brachialis is late too (109°; 114° on the mean bones) with no forearm surface. Judged: the upper forearm's place relative to the flexion axis, or the angle's zero; `an1981` (closed) requested.
+- **New measured test** `atlas_forearm::the_biceps_supinates_as_schmidt_2019_measured` (8 men, elbow 90°): the default passes (9.4 / 8.7 / 5.6 mm against 8.21 / 9.55 / 5.50); the variant fails (+2.8 SD, its 10.1 mm shaft). The default's pass may rest on the atlas tuberosity (judged).
+- **Holzbaur extension 0.74 → 0.81:**
+  - triceps long +2.3 N·m, lateral +1.4, ECRB/ECU/ED +0.6 at M2's size;
+  - the measured insertions uncap the heads' elbow cylinders (24.5 / 22.8 against 21.8 / 21.3 mm);
+  - the window 0.6–0.8 is model-own (listed for Q2);
+  - the triceps's constant lever against its measured fall with flexion (`murray2002` peak at 44°; `sugisaki2010` abstract) is the next change; full text requested.
+- **Relaxed rest:** with the muscles alone the zero moved 58.1° → 53.5°, three quarters triceps long and a quarter ECRB (now extending beyond about 45°). Nothing tuned.
+- **ECRL 25.6 mm:** the constructed midpoint of Bernholt's footprint is 0.5 mm of axis distance short; the centroid is unmeasured (data request).
+- **Registered:** `schmidt2015` (new); `schmidt2019` re-read in full and its entry completed; `miller2025` and `matsuki2020` were already registered.
+- **Checks:**
+  - workspace (measure, 45 W): 1,515 passed, 65 failed, 139 ignored. The failures are stage 4b's 24, H2t's 3 and the base's 38; none new.
+  - clippy clean; `arm_builder --check` passes.
+  - sources 2,586 ok; book built; labcheck 113, 0 failed. Proofs not touched; the long curl not run.
+- **Records:**
+  - roadmap (E1);
+  - `book-pass-numbers.md` "Elbow round E1" (Q2 items beyond stage 4b's 19);
+  - `data-requests.md` 1.E1;
+  - chapters `muscle/whole-arm-1d.md` and `joints/passive-elbow.md`;
+  - `tools/research/e1/`.

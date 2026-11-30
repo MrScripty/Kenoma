@@ -347,6 +347,20 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       - the shoulder's insertions and the nerve's stations;
       - the curl re-record after tissue round 22;
       - the owner on keeping the sites in the default while the quoted chapters are rewritten.
+  - **Elbow round E1, the failures stage 4b left, traced 2026-11-30** (`reports/elbow-e1.md`, `tools/research/e1/`). No model file changed.
+    - **Biceps peak (105°):** the path leaves the radius at its side, as a tendon pulled from the front must, so its winding cannot bring the peak forward.
+      - A line to the radius's middle peaks at 95°; the geodesic helix on the shaft adds the rest, on a flat-topped curve.
+      - Brachialis, with no forearm surface, is late too (109°; 114° on the mean bones). The shared cause is judged to be the upper forearm's place relative to the flexion axis, or the angle's zero.
+      - New measured test: the supination lever against `schmidt2019` (8 men). The default passes within 0.8 SD; the variant fails (+2.8 SD, 10.1 mm shaft).
+    - **Holzbaur extension (0.81) and the relaxed rest (51.2°):** both come from the triceps long head's (and lateral head's) larger elbow cylinder, now uncapped by the measured insertion (24.5 against 21.8 mm), plus ECRB now extending.
+      - The extension window 0.6–0.8 is the model's own.
+      - Measured triceps levers fall with flexion (Murray's peak at 44°; `sugisaki2010`); the model's cylinder holds them constant.
+    - **ECRL (25.6 mm):** the constructed midpoint of Bernholt's footprint is 0.5 mm of axis distance short; the centroid is unmeasured.
+    - **Next:**
+      - the triceps's lever against flexion from `sugisaki2010`'s five angles (data request), then Holzbaur extension, the rest, the stiffness and Pinter's shape;
+      - the upper forearm against the flexion axis (`an1981`, data request);
+      - the variant's supination levers and the styloid-versus-front bearing convention;
+      - the lacertus fibrosus (`miller2025`).
   - **Stage 1b, the hand bones, done 2026-11-28** (`reports/ownmesh-stage2b.md`, `tools/research/ownmesh2b/`).
     - The 27 hand bones of the nine donors are segmented. Andreassen's CT hands are registered as the prior, and a watershed on the CT places each boundary. 223 of 243 bone-donor cases resolve (carpals 67 of 72, metacarpals 45 of 45).
     - ISB frames and landmarks are committed; the meshes are local only (no code reads them yet).

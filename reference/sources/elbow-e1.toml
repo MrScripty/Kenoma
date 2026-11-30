@@ -1,16 +1,8 @@
 # Elbow round E1 (2026-11-30): how the distal biceps tendon lies on the radius, and its supination
 # moment arm measured with the elbow at 90 degrees (docs/plans/accurate-arm-baseline/reports/elbow-e1.md).
 # Format: see reference/sources/README.md.
-
-[schmidt2019]
-citation = "Schmidt CC, Madonna TJ, Vaudreuil N, Brown BT, Liu SY, Delserro S, Smolinski MP, Styron J, Smolinski PJ, Miller MC (2019). The effect of tendon rotation on distal biceps repair. JSES Open Access 3(3):225-231."
-doi = "10.1016/j.jses.2019.06.001"
-url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6835028/"
-read = "full"
-verified = "2026-11-30"
-licence = "CC BY-NC-ND 4.0 (the article's statement)"
-licence_class = "non-commercial"
-notes = "Read in full (PMC; E1's research helper and a second reading of the Methods, Results and Table I by E1). 8 male upper-extremity cadaver specimens, 61 +/- 15 y (45-75), no arthritis, both biceps tendons preserved, full range; preparation (fresh-frozen or not) not stated. Validated elbow simulator, elbow at 90 degrees, the forearm locked at 60 degrees of pronation, neutral and 60 degrees of supination (oriented by the radial joint-surface line from the styloid to the point bisecting the sigmoid notch); 67 N on the distal biceps tendon at 1 cm/s; the supination moment arm is the slope of supination torque against tendon load, three trials averaged. Table I prints each native specimen's moment arm (mm): 60 pronation 10.3, 7.9, 6.3, 6.2, 8.6, 8.7, 10.7, 7.0; neutral 10.4, 9.2, 6.9, 7.0, 10.5, 10.1, 11.9, 10.4; 60 supination 7.6, 6.1, 3.6, 3.9, 4.5, 5.3, 6.7, 6.3. Their means and SDs (computed by E1) are 8.21 (1.70), 9.55 (1.77) and 5.50 (1.42) mm. The Results text prints 8.2 +/- 1.7 against '60 supination' and 5.5 +/- 1.4 against '60 pronation': the labels are swapped against Table I and against the text's own statement that the smallest moment arms are in supination, so the table is used. Gross observations (quoted): 'The distal tendon wrapped smoothly around the radial tuberosity with forearm pronation'; 'At 60 degrees of pronation, the biceps tendon was completely wrapped around the radial tuberosity without bulk.' Taken: the three means and SDs, in a_schmidt2019_table1_biceps_supination_moment_arms.csv (derived; facts only, non-commercial licence: no table copied)."
+# schmidt2019 (tendon-sheaths.toml), miller2025 (elbow-attachments.toml) and matsuki2020
+# (soft-tissue-design.toml) were registered earlier; E1's reading of schmidt2019 is added to its entry.
 
 [schmidt2015]
 citation = "Schmidt CC, Brown BT, Williams BG, Rubright JH, Schmidt DL, Pic AC, Nakashian MR, Schimoler PJ, Miller MC (2015). The importance of preserving the radial tuberosity during distal biceps repair. Journal of Bone and Joint Surgery (American) 97(24):2014-2023."
@@ -21,23 +13,3 @@ verified = "2026-11-30"
 licence = "not stated"
 licence_class = "unknown"
 notes = "Abstract only (E1's research helper; journal closed). 10 matched pairs of cadaver arms (sex and age not in the abstract), stereophotogrammetry: the distance from the radius's central axis to the centroid of the repair site, 11.0 +/- 2.1 mm for anatomic repairs and 8.3 +/- 1.4 mm for trough repairs; the trough repair had a 27 % lower supination moment arm at 60 degrees of supination and no difference in pronation or neutral; 'the radial protuberance acts as a mechanical cam'. A lead (abstract), not a target. Citation checked against Crossref."
-
-[miller2025]
-citation = "Miller MC, Schimoler PJ, Kharlamov A, Hammerstedt J, Angelides G, Sumarriva G, Corcoran O, Tang P (2025). The lacertus fibrosus substantially alters flexion and supination moment arms: a cadaveric study. Journal of Biomechanics 187:112760."
-doi = "10.1016/j.jbiomech.2025.112760"
-url = "https://doi.org/10.1016/j.jbiomech.2025.112760"
-read = "abstract"
-verified = "2026-11-30"
-licence = "CC BY-NC-ND (open access, as indexed; the full text was not served to the helper)"
-licence_class = "non-commercial"
-notes = "Abstract only (E1's research helper; the publisher's API rate-limited the full text). 10 fresh-frozen arms (sex and age not in the abstract), tendon excursion at fixed forearm angles. The intact lacertus fibrosus increased the biceps's elbow-flexion moment arm below 40 degrees of flexion and decreased it above 80 degrees, by more than 50 % in places; it decreased the supination moment arm at every flexion angle and made the biceps pronate at full extension. A lead for the biceps's flexion-lever shape (the model has no lacertus); full text to be read."
-
-[matsuki2020]
-citation = "Matsuki K, Sugaya H, Takahashi N, Tokai M, Ueda Y, Hoshika S, Hamada H, Banks SA (2020). Three-dimensional measurement of proximal radioulnar space during active forearm pronation. Journal of Biomechanics 113:110120."
-doi = "10.1016/j.jbiomech.2020.110120"
-url = "https://doi.org/10.1016/j.jbiomech.2020.110120"
-read = "abstract"
-verified = "2026-11-30"
-licence = "not stated"
-licence_class = "unknown"
-notes = "Abstract only (E1's research helper). In vivo, 5 men (10 forearms), 37 y (34-46), fluoroscopy registered to CT bone models: the radial tuberosity's distance to the ulna fell to its least, 4.6 +/- 1.3 mm, at 90 degrees of rotation from full supination; clearance to the tendon under 1 mm. A lead on where the tendon lies between radius and ulna in pronation. Citation checked against Crossref."
