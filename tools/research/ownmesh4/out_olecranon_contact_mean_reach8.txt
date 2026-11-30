@@ -1,0 +1,42 @@
+reference flexion 7.78 deg, range from -0.8 deg; tip samples 11168
+flexion (deg) | least bone space, tip from humerus (mm) | humerus normal there
+    +4.0 | -0.73 | [-0.03 -0.54 -0.84]
+    +3.5 | -0.79 | [-0.03 -0.54 -0.84]
+    +3.0 | -0.84 | [-0.03 -0.54 -0.84]
+    +2.5 | -0.90 | [ 0.01 -0.51 -0.86]
+    +2.0 | -0.92 | [ 0.01 -0.51 -0.86]
+    +1.5 | -0.97 | [ 0.01 -0.51 -0.86]
+    +1.0 | -1.01 | [ 0.01 -0.51 -0.86]
+    +0.5 | -1.07 | [ 0.01 -0.51 -0.86]
+    +0.0 | -1.11 | [ 0.01 -0.51 -0.86]
+    -0.5 | -1.16 | [ 0.03 -0.65 -0.76]
+    -1.0 | -1.22 | [ 0.03 -0.65 -0.76]
+    -1.5 | -1.26 | [ 0.03 -0.65 -0.76]
+    -2.0 | -1.31 | [ 0.06 -0.63 -0.78]
+    -2.5 | -1.37 | [ 0.06 -0.63 -0.78]
+    -3.0 | -1.41 | [ 0.14 -0.65 -0.75]
+    -3.5 | -1.45 | [ 0.06 -0.63 -0.78]
+    -4.0 | -1.51 | [ 0.06 -0.63 -0.78]
+    -4.5 | -1.55 | [ 0.06 -0.63 -0.78]
+    -5.0 | -1.60 | [ 0.06 -0.63 -0.78]
+    -5.5 | -1.65 | [ 0.14 -0.65 -0.75]
+    -6.0 | -1.70 | [ 0.06 -0.63 -0.78]
+    -6.5 | -1.75 | [ 0.06 -0.63 -0.78]
+    -7.0 | -1.81 | [ 0.06 -0.63 -0.78]
+    -7.5 | -1.86 | [ 0.06 -0.63 -0.78]
+    -8.0 | -1.92 | [ 0.07 -0.68 -0.73]
+    -8.5 | -1.97 | [ 0.03 -0.65 -0.76]
+    -9.0 | -2.03 | [ 0.03 -0.65 -0.76]
+    -9.5 | -2.09 | [ 0.03 -0.65 -0.76]
+   -10.0 | -2.14 | [ 0.03 -0.65 -0.76]
+   -10.5 | -2.21 | [-0.39 -0.77 -0.5 ]
+   -11.0 | -2.31 | [-0.58 -0.67 -0.46]
+   -11.5 | -2.42 | [-0.58 -0.67 -0.46]
+   -12.0 | -2.53 | [-0.58 -0.67 -0.46]
+Traceback (most recent call last):
+  File "/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-ac120e9d9bed1e41e/tools/research/jr17/olecranon_contact.py", line 111, in <module>
+    main()
+  File "/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-ac120e9d9bed1e41e/tools/research/jr17/olecranon_contact.py", line 63, in main
+    print(f"bone meets bone at {meet:+.2f} deg; the tip's layer ({TIP_LAYER_MM} mm) meets the humerus at "
+                               ^^^^^^^^^^^
+TypeError: unsupported format string passed to NoneType.__format__

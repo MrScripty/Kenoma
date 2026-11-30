@@ -89,7 +89,16 @@ Their stiffness is not measured. No tensile test of the human elbow capsule coul
 | Rest angle, no moment | 72.8° of flexion | **57.3°** (−1.57 SD) | 73 ± 10° ([Wiegner and Watts 1986](../appendix/sources.md#wiegner1986), 19 adults) | pass |
 | Stiffness about rest (±30°) | 2.66 N·m/rad (+4.7 SD against the pooled target: fail) | **0.515 N·m/rad** (−1.60 SD) | 1.06 ± 0.34 (pooled, 32 adults) | pass |
 
-The tests are `the_relaxed_elbow_resists_hyperextension_as_living_arms_do`, `the_relaxed_elbow_rests_where_living_elbows_do` and `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest`, in `real_elbow_round19`. All three pass.
+The tests are `the_relaxed_elbow_resists_hyperextension_as_living_arms_do`, `the_relaxed_elbow_rests_where_living_elbows_do` and `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest`, in `real_elbow_round19`. All three passed in passive round M1.
+
+**Since own-mesh stage 4b the rest fails.** Stage 4b put the muscles' attachments where they were measured on the bone. The forearm extensors now arise in front of and below the lateral epicondyle ([Bernholt et al. 2020](../appendix/sources.md#bernholt2020)), and the long and lateral heads of triceps insert 19.9 mm from the olecranon's tip. With these sites the relaxed elbow rests at **51.2°** of flexion, −2.18 SD from Wiegner's 73 ± 10°, and the test fails. The atlas's sites had let it pass at 57.3°. The passive pulls are the same law on paths that now start and end where the bones say. This chapter's other readings are not yet re-measured with them.
+
+**What moved the rest (elbow round E1).** Take the muscles alone in the test's posture, the upper arm forward and the forearm half turned, with each muscle's relaxed pull on its own path. The angle where their moments cancel moved from 58.1° to 53.5°:
+- About three quarters of the change is the long head of triceps. At 60° its relaxed pull now straightens the elbow with 0.168 N·m, against 0.107 before. It inserts on the measured footprint, so its cylinder at the elbow is larger (24.5 mm against 21.8). The larger moment arm both multiplies its pull and stretches its fibres faster as the elbow bends: at 60° they are 1.275 of their optimal length, against 1.259.
+- About a quarter is extensor carpi radialis brevis. From its measured origin it now straightens the elbow beyond about 45°, where it used to bend it; at 60° its pull went from +0.016 to −0.003 N·m.
+- Brachioradialis, whose relaxed pull bends the elbow most, is unchanged.
+
+The rest was fragile before. Passive round M1 found that one standard error on the triceps' measured operating length moved it by 4°. The same quantity, the triceps' moment arm as the elbow bends, is behind both this failure and the extension strength's (see [The whole arm](../muscle/whole-arm-1d.md)). Measured arms show that moment arm falling with the bend; the model's cylinder holds it constant. That is the next thing to measure and change, and nothing was tuned here.
 
 **Every check is low.** The model's elbow rests 16° straighter than living elbows, and is about half as stiff. Beyond straight it carries a fifth to a third of Chen's moments. Each reading is inside 2 SD only because the measured spreads are wide.
 

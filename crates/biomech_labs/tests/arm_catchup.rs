@@ -119,6 +119,15 @@ fn series_terms() -> Result<(f64, f64), Failure> {
     Ok((carpus.coupling.fe_per_fe, 1e3 * across.norm()))
 }
 
+/// The tendons of the held-tendons laboratory, in its order.
+const HELD_IN_THE_LAB: [&str; 5] = [
+    "extensor_carpi_radialis_brevis",
+    "extensor_carpi_radialis_longus",
+    "extensor_digitorum",
+    "flexor_carpi_radialis",
+    "flexor_digitorum_superficialis",
+];
+
 #[test]
 fn a_held_tendon_keeps_its_leverage_like_a_pulley_and_a_cut_one_bowstrings() -> TestResult {
     // The held cord's moment arm is that of a pulley: constant to within the
@@ -145,42 +154,115 @@ fn a_held_tendon_keeps_its_leverage_like_a_pulley_and_a_cut_one_bowstrings() -> 
     // (`carpus_round3.rs`), and against the measurement itself the change
     // from straight to 45° is held within R18d's ±10 % (T-W1: horii1993,
     // gonzalez1997's +2 and +10 %) in the next test.
+    //
+    // Hand round H2s (the lead's decision after H2r): a check of the
+    // model's own construction, not of a measurement. Since hand H2r FDS's
+    // held cylinder carries a cam that gives it its measured levers
+    // (`armstrong1978`, `rolecki1978`), so its radius r is the cam's at each
+    // angle (`Arm::held_radius`, the laboratory's third curve). The pulley's
+    // statement is restated against that radius: the lever, less what the
+    // cam adds beyond its straight radius, r(θ) − r(0), changes from
+    // straight by no more than the 4 % and the carry, and never exceeds
+    // r(θ) + a·e. Without a cam r is constant and the check is the
+    // original one unchanged.
+    //
+    // A cammed cylinder is also left on the radius rather than carried by
+    // the row (hand H2r, `carpus::carry_wraps`: on the row the cam's angle
+    // followed the wrist's deviation). The hand then turns about the
+    // radius-fixed cylinder through an instantaneous centre (1 − a)·R(aθ)·m
+    // from the radiocarpal centre, m the radiocarpal-to-midcarpal offset
+    // across the axis (|m| = e): a·e from the cylinder's axis with the wrist
+    // straight, as before, and e·√(1 + (1 − a)² − 2(1 − a) cos aθ) at θ
+    // (derived). That distance is its bound in place of a·e. Its lever is
+    // r + d(θ)·n(θ), n the free span's normal, which turns with the hand by
+    // the whole θ against the cylinder, so its change from straight is at
+    // most |d(θ) − d(0)| + |d(0)|·|n(θ) − n(0)|: (1 − a)·e·2|sin(aθ/2)| +
+    // a·e·2|sin(θ/2)| (derived) in place of the row's carry.
     let (share, offset) = series_terms()?;
-    for tendon in 0..5 {
+    let atlas = biomech_arm::Arm::atlas(biomech::model::Tendon::Rigid)?;
+    let on_the_radius = |muscle: &str| -> bool {
+        atlas
+            .definition
+            .muscles
+            .iter()
+            .find(|m| m.name == muscle)
+            .is_some_and(|m| {
+                m.wraps.iter().any(|wrap| {
+                    matches!(
+                        wrap.surface,
+                        biomech_arm::definition::Surface::Cylinder {
+                            held: true,
+                            cam: Some(_),
+                            ..
+                        }
+                    )
+                })
+            })
+    };
+    for (tendon, name) in (0..5).zip(HELD_IN_THE_LAB) {
+        let radius_borne = on_the_radius(name);
+        let reach = |angle: f64| -> f64 {
+            if radius_borne {
+                let turn = share * angle.to_radians();
+                offset * (1.0 + (1.0 - share).powi(2) - 2.0 * (1.0 - share) * turn.cos()).sqrt()
+            } else {
+                share * offset
+            }
+        };
         let lab = lab_with("held-tendons", &[("tendon", f64::from(tendon))])?;
         let frame = lab.frame();
         let series = &plot(&frame, "lever")?.series;
-        let (held, cut, radius) = (&series[0].points, &series[1].points, series[2].points[0][1]);
+        let (held, cut, radii) = (&series[0].points, &series[1].points, &series[2].points);
+        let radius_at = |angle: f64| -> Result<f64, Failure> {
+            Ok(radii
+                .iter()
+                .find(|point| (point[0] - angle).abs() < 1e-9)
+                .ok_or("no radius at that angle")?[1])
+        };
+        let radius = radius_at(0.0)?;
         let straight = held
             .iter()
             .find(|point| point[0].abs() < 1e-9)
             .ok_or("no straight wrist")?[1];
         let highest = held.iter().map(|p| p[1]).fold(0.0, f64::max);
         println!(
-            "tendon {tendon}: r {radius:.2} mm, a·e {:.2} mm, straight {straight:.2}, highest \
-             {highest:.2}",
+            "tendon {tendon}: r {radius:.2} mm straight, a·e {:.2} mm, straight {straight:.2}, \
+             highest {highest:.2}",
             share * offset
         );
         for (h, c) in held.iter().zip(cut) {
+            let here = radius_at(h[0])?;
+            // The lever less what the cam adds there: the spool's own part.
+            let scaled = h[1] - (here - radius);
             if h[0].abs() <= 45.0 {
-                let carry = share * offset * 2.0 * (share * h[0].to_radians() / 2.0).sin().abs();
+                // The centre's move from straight: the row's carry a·m
+                // turned by aθ; radius-borne, (1 − a)·m turned by aθ, and
+                // the straight offset a·e seen from a span that turns with
+                // the hand by the whole θ against the radius-fixed cylinder.
+                let half = |turn: f64| 2.0 * (turn.to_radians() / 2.0).sin().abs();
+                let carry = if radius_borne {
+                    (1.0 - share) * offset * half(share * h[0]) + share * offset * half(h[0])
+                } else {
+                    share * offset * half(share * h[0])
+                };
                 println!(
-                    "  {:+.0}°: change {:.3} mm, allowed {:.3} (4 % {:.3} + carry {carry:.3})",
+                    "  {:+.0}°: r {here:.2} mm, change {:.3} mm, allowed {:.3} (4 % {:.3} + carry {carry:.3})",
                     h[0],
-                    (h[1] - straight).abs(),
+                    (scaled - straight).abs(),
                     0.04 * straight + carry,
                     0.04 * straight
                 );
                 assert!(
-                    (h[1] - straight).abs() < 0.04 * straight + carry,
-                    "{tendon} at {}: {} (carry {carry:.3} mm)",
+                    (scaled - straight).abs() < 0.04 * straight + carry,
+                    "{tendon} at {}: {} on r {here:.2} (carry {carry:.3} mm)",
                     h[0],
                     h[1]
                 );
             }
             assert!(
-                h[1] <= (radius + share * offset) * 1.0001,
-                "held beyond its radius and the row's carry at {}",
+                h[1] <= (here + reach(h[0])) * 1.0001,
+                "held {:.3} mm beyond its radius {here:.3} and the row's carry at {}",
+                h[1],
                 h[0]
             );
             assert!(c[1] > 0.0);
@@ -294,23 +376,26 @@ fn grasp_reproduces_the_worked_example() -> TestResult {
     // strongest 384 N before it. Hand H2p (H1's lumped interossei on H2's rule,
     // 6.71 -> 9.20 cm2 and 25 -> 32.0 mm; model-own values, re-pinned): FDS
     // 17.1, FDP 39.3, the interossei 11.2 N, 2.88 and strongest 363 N before it.
+    // Hand H2s (the lumped interossei on H2's measured MCP levers by PCSA,
+    // 6.6 -> 2.57 mm; model-own values, re-pinned): FDS 15.7, FDP 36.1, the
+    // interossei 19.4 N, 2.64 and strongest 354 N before it.
     assert!(quoted(readout(&frame, "Squeeze")?, 21.8, 0.1));
     assert!(quoted(
         readout(&frame, "Closing moment at the knuckles")?,
         0.74,
         0.01
     ));
-    assert!(quoted(readout(&frame, "FDS (both parts)")?, 15.7, 0.1));
-    assert!(quoted(readout(&frame, "FDP")?, 36.1, 0.1));
-    assert!(quoted(readout(&frame, "Interossei (lumped)")?, 19.4, 0.1));
+    assert!(quoted(readout(&frame, "FDS (both parts)")?, 18.4, 0.1));
+    assert!(quoted(readout(&frame, "FDP")?, 42.4, 0.1));
+    assert!(quoted(readout(&frame, "Interossei (lumped)")?, 8.8, 0.1));
     assert!(quoted(
         readout(&frame, "FDS + FDP per newton held")?,
-        2.64,
+        3.10,
         0.01
     ));
     assert!(quoted(
         readout(&frame, "Strongest squeeze in this posture")?,
-        354.0, // 392 N before hand H2r; 363 N before hand H2p; 400 N at full activation before R26a, without round 4's ceiling of 0.96
+        295.0, // 354 N before hand H2s; 392 N before hand H2r; 363 N before hand H2p; 400 N at full activation before R26a, without round 4's ceiling of 0.96
         1.0
     ));
     // Step 4: R19b's margin, 1.67, at the arm's friction; step 5: the
@@ -318,10 +403,11 @@ fn grasp_reproduces_the_worked_example() -> TestResult {
     let lab = lab_with("grasp", &[("safety", 1.67)])?;
     assert!(quoted(readout(&lab.frame(), "Squeeze")?, 36.4, 0.1));
     // 4.55 before the forearm share round, on the model before joint round 15 (quoted 4.56);
-    // 4.87 before R26a; 4.80 before hand H2p (model-own, re-pinned).
+    // 4.87 before R26a; 4.80 before hand H2p; 4.41 before hand H2s (model-own,
+    // re-pinned).
     assert!(quoted(
         readout(&lab.frame(), "FDS + FDP per newton held")?,
-        4.41,
+        5.17,
         0.01
     ));
     let lab = lab_with("grasp", &[("friction", 0.29)])?;
@@ -407,11 +493,13 @@ fn grip_strength_as_the_grasp_chapter_quotes_it() -> TestResult {
     // values, re-pinned): 406 and 332 N before it. Hand H2r (the long finger
     // flexors' measured wrist levers, their operating length at maximal
     // effort and H1's PIP and DIP excursion; model-own values, re-pinned):
-    // 434 and 360 N before it.
+    // 434 and 360 N before it. Hand H2s (the lumped interossei on H2's
+    // measured MCP levers by PCSA, 6.6 -> 2.57 mm; model-own values,
+    // re-pinned): 411 and 253 N before it.
     let (strongest, at, flexed) = grip_curve()?;
-    assert!(quoted(strongest, 411.0, 1.0));
+    assert!(quoted(strongest, 353.0, 1.0));
     assert!((at + 80.0).abs() < 1e-9, "{at}");
-    assert!(quoted(flexed, 253.0, 1.0));
+    assert!(quoted(flexed, 195.0, 1.0));
     // The flexors' load is linear in the weight.
     let one = lab_with("grasp", &[("mass", 1.0)])?;
     let two = lab_with("grasp", &[("mass", 2.0)])?;

@@ -36,6 +36,7 @@ mod muscles;
 mod pisiform;
 mod report;
 mod scapulothoracic;
+mod sites;
 #[cfg(test)]
 mod size_shares;
 mod skeleton;

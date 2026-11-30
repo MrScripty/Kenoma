@@ -44,7 +44,7 @@ read = "full"
 verified = "2026-11-18"
 licence = "CC BY 4.0"
 licence_class = "open"
-notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 1.3 Moment arms; 6. Existing open hand models and their licences. Read depth as the reports record it: R18e: full (Table 2, methods)."
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 1.3 Moment arms; 6. Existing open hand models and their licences. Read depth as the reports record it: R18e: full (Table 2, methods). Hand H2s (helper, full re-read of Fig. 1 and Table 2): Fig. 1 plots an1983's three intrinsic MCP flexion curves ('measured, n = 7') under permuted names; deshpande2008 Fig. 6a, mirakhorlo2018 Fig. 3b, valerocuevas1998 Table 1 and an1983's excursions (deshpande2008 Table I) agree that its 'RI' curve is an1983's lumbrical, its 'UI' an1983's RI and its 'LU' an1983's UI. Its Table 2 radial-interosseus lever (6.6 mm, mean over 0-90 deg, a model value from an1979's attachments) was fitted to the lumbrical's curve; H1's lumped interossei no longer use it."
 
 [lee2008-extensor]
 citation = "Lee SW, Chen H, Towles JD, Kamper DG (2008). Effect of finger posture on the tendon force distribution within the finger extensor mechanism. Journal of Biomechanical Engineering 130(5):051014."
@@ -164,7 +164,7 @@ read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
 licence_class = "closed"
-notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Listed in reports/r18e-hand.md (Sources) without a section citing it by id. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Listed in reports/r18e-hand.md (Sources) without a section citing it by id. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Hand H2s (helper; the paper itself not reached): 7 index fingers (lee2015-finger Fig. 1, mirakhorlo2018 p. 551), the angle curves of one specimen (a woman, deshpande2008), tendon excursion under constant tension (valerocuevas1998 p. 701). Its MCP flexion levers as valerocuevas1998 lists them (Table 1, An's own data, one fresh cadaver; the task's MCP 45 deg): dorsal interosseus 2.00, palmar 4.00, lumbrical 7.00 mm. Both hands now carry these (H1 by PCSA, 2.57 mm)."
 
 [eladoumikdachi2002a]
 citation = "Eladoumikdachi F, Valkov PL, Thomas J, Netscher DT (2002). Anatomy of the intrinsic hand muscles revisited: part I. Interossei. Plastic and Reconstructive Surgery 110(5):1211–1224."

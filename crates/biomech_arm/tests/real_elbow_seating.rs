@@ -280,8 +280,16 @@ fn axes(elbow: &RealElbow) -> Result<Axes, Box<dyn Error>> {
 /// frontal plane (degrees; bottlang2000 86.1 ± 2.5°).
 fn axis_to_humerus(a: &Axes) -> f64 {
     let frontal = |v: &Vector3<f64>| v - a.anterior * v.dot(&a.anterior);
-    // Measured on the medial side, from the distal humeral axis.
-    frontal(&a.flexion)
+    // Measured on the medial side, from the distal humeral axis. The fitted
+    // axis points laterally (`elbow-spec.toml`: lateral positive; the
+    // carrying angle below takes it as lateral), so the medial side is its
+    // negative. Own-mesh stage 4a: until then this read the lateral side,
+    // 180° less the medial reading. bottlang2000's 86.1° to the humerus and
+    // 85.4° to the ulna are both acute, and their complements add to about
+    // 8.5° of valgus, a carrying angle, which only the medial reading of a
+    // valgus axis gives; the lateral reading had passed an axis tilted into
+    // varus (reports/ownmesh-stage4a.md).
+    frontal(&-a.flexion)
         .angle(&frontal(&-a.humeral))
         .to_degrees()
 }
@@ -295,8 +303,14 @@ fn axis_to_forearm(a: &Axes) -> (f64, f64) {
 }
 
 #[test]
+// Fails, and is left failing (lead, 2026-11-30): read on the medial side, as
+// bottlang2000 measured it, the atlas gives 91.5° and the seated elbow 91.4°,
+// against 81.1-91.1°. The atlas's axis tilts into varus; the earlier pass read
+// the lateral side (88.5°), a fault pass (own-mesh stage 4a). The mean bones
+// give 86.9°. A measured failure is counted, not ignored.
 fn flexion_axis_against_the_humeral_shaft_bottlang() -> TestResult {
     // bottlang2000 (read in full): 86.1 ± 2.5°, seven cadavers. Band: 2 SD.
+    let mut passed = true;
     for which in [Which::Atlas, Which::Seated] {
         let found = axis_to_humerus(&axes(&model(which, &[], &[])?)?);
         println!(
@@ -304,8 +318,9 @@ fn flexion_axis_against_the_humeral_shaft_bottlang() -> TestResult {
             name(which),
             mark(Some(found), 81.1, 91.1)
         );
-        assert!((81.1..=91.1).contains(&found));
+        passed &= (81.1..=91.1).contains(&found);
     }
+    assert!(passed);
     Ok(())
 }
 

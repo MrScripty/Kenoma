@@ -33,7 +33,7 @@ import olecranon_frame as OF  # noqa: E402
 APEX_MM = 4.0
 FOSSA_REACH_MM = 4.0
 TIP_LAYER_MM = 0.78   # miyamura2019: olecranon part 0.78 +/- 0.30 mm
-OUT = os.path.join(G.ROOT, "models", "arm", "elbow-olecranon.json")
+OUT = G.VB.arm_path("elbow-olecranon.json")
 
 
 def main():

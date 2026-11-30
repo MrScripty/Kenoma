@@ -30,6 +30,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from humerus_profile import load_obj, sample_surface  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ownmesh4"))
+import variant_bones as VB  # noqa: E402
 
 FOSSA = (40.0, 140.0)
 WITHIN = 16.0e-3
@@ -37,7 +39,7 @@ TRIM = 1.0e-3
 
 
 def frame(root):
-    seated = json.loads((root / "models/arm/elbow-seated.json").read_text())
+    seated = json.loads(Path(VB.arm_path("elbow-seated.json")).read_text())
     h = seated["humeroulnar"]
     axis = np.array(h["axis"]) / np.linalg.norm(h["axis"])
     point = np.array(h["axis_point"])
@@ -69,7 +71,7 @@ def main():
     seated, axis, point, anterior, proximal = frame(root)
     h = seated["humeroulnar"]
     base = root / "models/atlas/bodyparts3d/original/release4.0_isa_obj99"
-    vs, fs = load_obj(base / "FJ3368.obj", faces=True)
+    vs, fs = load_obj(VB.obj_path("FJ3368") or base / "FJ3368.obj", faces=True)
     s, r, th = cylindrical(vs, axis, point, anterior, proximal)
     near = (np.abs(s) < 0.04) & (r < 0.025)
     dense = sample_surface(vs, fs, near)

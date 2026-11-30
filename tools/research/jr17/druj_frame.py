@@ -36,7 +36,7 @@ class Druj:
         self.point = np.array(s["forearm_point"])
         a = np.array(s["forearm_axis"])
         self.axis = a / np.linalg.norm(a)
-        with open(G.os.path.join(G.ROOT, "models", "arm", "elbow-seated.json")) as fh:
+        with open(G.VB.arm_path("elbow-seated.json")) as fh:
             seated = G.json.load(fh)
         self.anterior = np.array(seated["joints"][0]["axis"])
         back = -self.anterior

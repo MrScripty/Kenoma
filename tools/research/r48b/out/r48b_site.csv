@@ -1,0 +1,5 @@
+site,frac_unambiguous_sexes_equal,frac_multiple_sexes_equal,frac_absent_sexes_equal,frac_unambiguous_M,frac_multiple_M,frac_absent_M,frac_unambiguous_F,frac_multiple_F,frac_absent_F,sat_mm_M_mean,sat_mm_F_mean,sat_mm_sexes_equal,sat_mm_n,dat_mm_M_mean,dat_mm_F_mean,dat_mm_sexes_equal,dat_mm_n,sat_share_M_mean,sat_share_F_mean,sat_share_sexes_equal,sat_share_n,strain_sat_sexes_equal,strain_dat_sexes_equal,dat_share_of_thinning_sexes_equal_median,n_peak_pairs
+UA_AC,0.285,0.063,0.652,0.383,0.064,0.553,0.188,0.062,0.75,1.834,3.580,2.707,18 9,2.138,2.692,2.415,18 9,0.465,0.519,0.492,18 9,-0.021,0.105,0.476,10 7
+UA_PC,0.202,0.148,0.65,0.196,0.109,0.696,0.208,0.188,0.604,3.518,6.382,4.950,9 10,2.457,6.121,4.289,9 10,0.595,0.441,0.518,9 10,-0.948,0.213,0.364,8 3
+LA_AC,0.253,0.127,0.621,0.277,0.149,0.574,0.229,0.104,0.667,2.866,3.404,3.135,13 11,2.807,2.565,2.686,13 11,0.499,0.550,0.524,13 11,0.064,0.109,0.183,7 7
+LA_PC,0.096,0.011,0.894,0.043,0.0,0.957,0.149,0.021,0.83,1.041,2.442,1.742,2 7,1.377,1.603,1.490,2 7,0.399,0.553,0.476,2 7,,,,0 3

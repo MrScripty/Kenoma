@@ -89,9 +89,9 @@ def main():
         jr15 = json.load(fh)
     with open(os.path.join(ROOT, "tools", "research", "jr15", "out_joint_fit.json")) as fh:
         fit = json.load(fh)
-    with open(os.path.join(ROOT, "models", "arm", "elbow-seated.json")) as fh:
+    with open(JR.VB.arm_path("elbow-seated.json")) as fh:
         seating = json.load(fh)["seating"]
-    with open(os.path.join(ROOT, "models", "arm", "arm.json")) as fh:
+    with open(JR.VB.arm_path("arm.json")) as fh:
         arm = json.load(fh)
     joint = next(j for b in arm["bodies"] if b["name"] == "radius" for j in b["joints"])
     reference = math.degrees(joint["reference_angle"])

@@ -1,0 +1,15 @@
+# Elbow round E1 (2026-11-30): how the distal biceps tendon lies on the radius, and its supination
+# moment arm measured with the elbow at 90 degrees (docs/plans/accurate-arm-baseline/reports/elbow-e1.md).
+# Format: see reference/sources/README.md.
+# schmidt2019 (tendon-sheaths.toml), miller2025 (elbow-attachments.toml) and matsuki2020
+# (soft-tissue-design.toml) were registered earlier; E1's reading of schmidt2019 is added to its entry.
+
+[schmidt2015]
+citation = "Schmidt CC, Brown BT, Williams BG, Rubright JH, Schmidt DL, Pic AC, Nakashian MR, Schimoler PJ, Miller MC (2015). The importance of preserving the radial tuberosity during distal biceps repair. Journal of Bone and Joint Surgery (American) 97(24):2014-2023."
+doi = "10.2106/JBJS.N.01221"
+url = "https://doi.org/10.2106/JBJS.N.01221"
+read = "abstract"
+verified = "2026-11-30"
+licence = "not stated"
+licence_class = "unknown"
+notes = "Abstract only (E1's research helper; journal closed). 10 matched pairs of cadaver arms (sex and age not in the abstract), stereophotogrammetry: the distance from the radius's central axis to the centroid of the repair site, 11.0 +/- 2.1 mm for anatomic repairs and 8.3 +/- 1.4 mm for trough repairs; the trough repair had a 27 % lower supination moment arm at 60 degrees of supination and no difference in pronation or neutral; 'the radial protuberance acts as a mechanical cam'. A lead (abstract), not a target. Citation checked against Crossref."
