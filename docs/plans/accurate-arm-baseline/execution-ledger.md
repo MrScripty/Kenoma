@@ -3940,6 +3940,22 @@ Report: `reports/soft-tissue-st2-st3.md`. Branch from `feature/accurate-arm-base
 - **Records:** `reference/sources/r47a.toml` (19 new sources); `data-requests.md` 1.R47a (listed, not sent) and the Alexander & Cook row corrected (upper back, not arm); roadmap step 4 bullet. No book-pass items: no chapter quote changed.
 - **Checks:** `sources.py check` passes.
 
+## 2026-11-30 — Data lane R48a: the MULTIS ultrasound cine pilot (the two fat layers)
+
+- **Report:** `reports/r48a-multis-fat-layers-pilot.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed.
+- **Data:** owner-approved pilot (about 200 MB). The first 15 MB of 12 MULTIS cines (8 subjects, 4 per sex; UA_AC, UA_PC, LA_AC, LA_PC indentation trials and the near-elbow UA_AD and LA_AP unloaded trials) and their XMLs, in git-ignored `local/research-data/r48a/cine/`. **Downloaded 180.64 MB** (`tools/research/r48a/manifest.tsv`); file types checked (12 DICOM, 30 text); no image committed.
+- **Scripts:** `tools/research/r48a/` (`fetch_pilot.py`, `dicom_lite.py`, `cine.py`, `layers.py`, `summary.py`; README). Derived tables: `out/r48a_layers.csv` (with sex, age, BMI), `out/r48a_auto.csv`, `out/r48a_reader_b.csv`, `out/r48a_summary.txt`.
+- **Findings:**
+  - an echogenic line inside the fat in 7 of 12 trials (upper arm 5 of 6, forearm 2 of 6); reader A (script) and reader B (visual, judged) agree on every trial's class;
+  - depths repeat: two frames 0.07 mm median (at most 0.13), readers 0.19 mm median (at most 0.47; 1.20 on one weak band);
+  - the layer's identity is ambiguous where there are two or three lines (UA_AC M; UA_PC both sexes, `pirri2022`'s doubled layer); no sheet in either posterior forearm;
+  - SAT shares (derived; one subject per sex): 0.57 (UA_AC F), 0.67 (UA_AD M), 0.61 (LA_AP F), 0.83 (LA_AC M, weak); UA_AC sexes equal 0.41 (shallowest) or 0.66 (brightest); UA_PC 0.33 or 0.57;
+  - `yamada2024`'s derived 0.13 is not seen away from veins: ST4's forearm share bracketed at 0.13–0.6 (judged);
+  - lead: on the upper arm the fat below the first sheet takes 0.80–1.09 of the fat's thinning under the probe (3 of 4 trials).
+- **Proposal for the owner:** do not fetch the full 9.5 GB. The cines' DICOM offset table lets single frames be fetched: the whole cohort's rest and peak frames about 0.12 GB, with the loading ramps 1.1–1.9 GB, the near-elbow unloaded sites 0.04–0.1 GB. Each needs approval (over the pilot's 200 MB).
+- **Records:** `data-requests.md` 1.R47a's MULTIS row (outcome and options); `multis-simtk`'s notes; roadmap step 4 bullet. No new sources. No book-pass items: no chapter quote changed.
+- **Checks:** `sources.py check` passes.
+
 ## 2026-11-30 — Own-mesh stage 4a: the joint fits re-run on the mean bones; the variant's failures sorted
 
 Branch `worktree-agent-ac120e9d9bed1e41e` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `e54ce7e2` (stage 3); base merged again at `7b39dec5` before the final checks. Report: `reports/ownmesh-stage4a.md`. One read-only helper (fault-pass survey). 45 W, beside other lanes; costs indicative.
