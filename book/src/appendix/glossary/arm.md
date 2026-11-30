@@ -298,7 +298,7 @@
 
 **Pinch gauge** — a small meter squeezed between the thumb and a finger. It reads in kilograms of force, and its flat jaws push back square to their faces.
 
-**Pisiform** — the small round carpal bone in front of the triquetrum, inside the tendon of flexor carpi ulnaris; in the model, a body of its own that rides on the proximal row. Living wrists show it bending with the hand but hardly rolling with the row, and those measured turns are being adopted.
+**Pisiform** — the small round carpal bone in front of the triquetrum, inside the tendon of flexor carpi ulnaris; in the model, a body of its own that turns by the coupling measured in 60 living wrists: it bends with the hand but hardly rolls with the row (since carpus round 7; until then it rode on the proximal row).
 
 **Pisohamate and pisometacarpal ligaments** — the bands that continue the tendon of flexor carpi ulnaris from the pisiform to the hook of the hamate and to the base of the fifth metacarpal.
 

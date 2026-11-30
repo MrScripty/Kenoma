@@ -54,7 +54,7 @@ Sources: the lead's brief and the owner's decision of 2026-11-29 (adopt the meas
 
 **Why the elbow quotes moved.** The builder sets each tendon's slack length from the muscle's operating length over its joints' ranges. With the pisiform's own turns, FCU's path over the wrist's range changes, so its tendon is re-set (226.8 → 221.5 mm on P, 222.3 on P + B). FCU's humeral head crosses the elbow, so the elbow's strength, the whole-arm task and the curl shift by small amounts. Carpus round 6 judged that nothing would move, from the reference pose alone; the tendon re-set was missed there.
 
-**Re-pinned quotes** (all model values, each with a comment naming carpus round 7; on the final P + B model): `atlas_shoulder.rs` (end errors 0.09 and 0.05°; the slack-length run's window 1.6–2.6° and 13.3–14.3°), `real_elbow.rs` (894 and 2214 steps), `biomech_labs/tests/arm.rs` (87.66 N·m, +2.17 SD, 68.28, 82.28), `arm_catchup.rs` (12.6 N·m), `arm_part.rs` (83.36; 71.72, 80.31, 1.027, by hand 80.43; M4/F5 81.74; F5 2.70; M2 1.371 and 1.125; means 1.164 and 1.030), with the chapters that quote them (`book-pass-numbers.md`, CR7). `joints_ct_fit.rs` reads the ulna from the adopted seating file (unchanged ulna).
+**Re-pinned quotes** (all model values, each with a comment naming carpus round 7; on the final P + B model): `atlas_shoulder.rs` (end errors 0.09 and 0.05°; the slack-length run's window 1.6–2.6° and 13.3–14.3°), `real_elbow.rs` (894 and 2214 steps; 2224 after the base merge, section 8.5), `biomech_labs/tests/arm.rs` (87.66 N·m, +2.17 SD, 68.28, 82.28), `arm_catchup.rs` (12.6 N·m), `arm_part.rs` (83.36; 71.72, 80.31, 1.027, by hand 80.43; M4/F5 81.74; F5 2.70; M2 1.371 and 1.125; means 1.164 and 1.030), with the chapters that quote them (`book-pass-numbers.md`, CR7). `joints_ct_fit.rs` reads the ulna from the adopted seating file (unchanged ulna).
 
 ## 2. Task 2: the pisohamate and pisometacarpal ligaments
 
@@ -219,7 +219,7 @@ Run on the final model, measure profile, 45 W.
 
 `cargo test --profile measure --workspace --no-fail-fast` on P (the measured pisiform on the atlas seat, before the re-pins): **1,475 passed, 37 failed, 124 ignored.** 26 are the base's or carpus round 6's (unchanged; below), 11 are the model quotes listed in section 1, all re-pinned since. Moojen's test passes (was failing).
 
-### 8.2 The final run (P + B, quotes re-pinned)
+### 8.2 The final run before the base merge (P + B, quotes re-pinned)
 
 `cargo test --profile measure --workspace --no-fail-fast` on the final model before the base merge (`5ee249ac`; section 8.5 for after it): **1,486 passed, 27 failed, 124 ignored.** Every re-pinned quote passes.
 
@@ -248,7 +248,24 @@ Run on the final model, measure profile, 45 W.
 
 ### 8.4 Other checks
 
-OTHER_CHECKS
+- `arm_builder --check`: passes, before and after the base merge. `--volume --check`: passes (the volume does not change).
+- The variants `pisiform-on-row`, `pisiform-atlas-seat` and `pisiform-ligament-slack` build (`KENOMA_VARIANTS=… arm_builder --variants`; git-ignored outputs).
+- `carpal_relations.py --check`: matches (`.tools/seg-env/bin/python3 -I`).
+- `cargo test -p biomech --test path`: passes, the slack-end test included.
+- Clippy (`--profile measure --workspace --all-targets -D warnings`): clean after the merge. rustfmt on the changed crates (two unrelated files it touched were restored).
+- `python3 tools/book/sources.py check`: 2,474 sources ok.
+- `./book/build.sh`: built (one mdbook-katex version warning, as before). `node tools/labcheck/labcheck.mjs`: 112 laboratories, 0 failed.
+- Proofs: not touched.
+- Disk: one profile (measure); `target/` 13 GB; 40–50 GB free throughout. Scratch scripts and logs under `target/cr7/` are not committed.
+
+### 8.5 After merging the base (`7b3d4173`: H2j, passive round M2, book pass W7)
+
+`cargo test --profile measure --workspace --no-fail-fast`: **1,491 passed, 29 failed, 125 ignored.** Against 8.2:
+- **new, the base's:** `atlas_arm::elbow_flexion_torque_angle_shape_compared_with_pinter_2010` and `…_extension_…` (passive round M2's two measured tests, failing on its own branch);
+- **passes now:** `grasp::the_fingers_close_as_the_wrist_extends_with_the_muscles_at_rest` (H2j's grasp fix);
+- **one model quote, re-pinned after the run:** `real_elbow`'s curl, 894 and 2,224 steps (H2j had re-pinned 2,200 on the row; with both changes 2,224). `real_elbow` then passes, and `biomech_labs` fails only the bent-wrist grip.
+
+So the merged branch fails **28: 27 against measurement and the desktop check**, every one listed in 8.2 or above. The merge conflicts were the carpus chapter (W7 had written carpus rounds 5 and 6 into it; its text was kept and brought to this round), `whole-arm-1d.md` and `real-elbow.md` (quotes, re-measured), and the ledger and book-pass file (both sides kept). W7's "being adopted" sentences in `evidence.md`, `limits.md`, `anatomy.md`, `disagreements.md` and the glossary now say what was adopted.
 
 ## 9. Sources
 

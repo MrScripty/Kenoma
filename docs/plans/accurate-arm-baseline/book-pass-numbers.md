@@ -2664,7 +2664,7 @@ Written into the book on 2026-11-29. Every number below is quoted in a chapter a
 - **`arm/anatomy.md`** (**done**): the positive side at 90°, 83.37 → 83.36 N·m.
 - **`arm/nerves.md`** (**done**): the largest living-bed moment in the wrist motion 0.18 % → 0.14 % (three places); the largest strain beyond in situ 2.9 % → 2.8 %.
 - **`solving/line-and-tissue.md`** (**done**): the line muscles' bending moment 12.4 → 12.6 N·m, their share 18.5 % → 18.7 %.
-- **`joints/real-elbow.md`** (**done**): time steps 896 / 2,215 → 894 / 2,214.
+- **`joints/real-elbow.md`** (**done**): time steps 896 / 2,215 → 894 / 2,224 (2,224 after merging H2j's grasp fix, which had made it 2,200).
 - **`joints/fitting-to-ct.md`** (not done): the seat the builder reads is `carpus_seating_cr7.json`, joint round 15's with the pisiform moved by carpus round 7; the pisiform–hamate space is now inside its corrected window.
 - **`arm/thumb.md` or the H2 chapters** (not done; for H2j's lane): the first metacarpal's base sits 2.5 mm into the seated trapezium by the closest-surface rule (3.37 mm by H2i's vertex depth), and the Brown database puts it 5.9 mm towards the thumb, 4.4 mm dorsal and 1.2 mm proximal of where the model has it; its long axis is 29.6° from the database's mean direction.
 - **Glossary** (check `glossary/` first): **slack length** of a ligament, the length below which it carries no force.
