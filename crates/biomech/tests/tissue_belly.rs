@@ -382,6 +382,13 @@ fn a_spindle_with_belly_fibres_pulls_nearly_as_its_one_dimensional_muscle_and_on
     // fully active 1.5 % short, relaxed within 1.0 %. Much of what is
     // described above was the cut cubes' outer corners, which nothing held,
     // not the straightening of the bowed fibres alone.
+    //
+    // Lane S1 (`reports/tissue-s1-stress.md`): those values were with one
+    // volume law per cube. With one law per aggregate, as `tied` now builds
+    // the spindle (the arm's way), it is 4.4 % short fully active and within
+    // 0.8 % relaxed, so this bar fails: part of the tied agreement was the
+    // per-cube law's over-constraint. Reported as an honest failure, not
+    // loosened.
     let (tied_active, tied_passive) =
         worst_against_the_line_as("spindle", &spindle, &[0.85], true)?;
     assert!(
