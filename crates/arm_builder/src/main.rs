@@ -29,6 +29,7 @@ mod hand;
 mod hand_seat;
 mod ligaments;
 mod look;
+mod mean_bones;
 mod muscle_parts;
 mod muscles;
 mod pisiform;
@@ -165,6 +166,43 @@ fn prepared_atlas(root: &Path, spec: &spec::Spec) -> Result<atlas::Atlas, BuildE
         atlas.mesh_directory(),
     )?;
     let atlas = atlas.seated(seat);
+    // Own-mesh stage 3 (staged): the measured mean bones in place of the
+    // atlas's. The ulna's corrections (joint rounds 13-16) were fitted to
+    // the atlas ulna's faults and are not carried over; the carpal seat,
+    // solved against the corrected atlas ulna, moves with the hand onto the
+    // mean radius (`crate::mean_bones`).
+    if let Some(geometry) = spec
+        .bone_geometry
+        .as_ref()
+        .filter(|g| g.source == "multis-mean")
+    {
+        if spec.ulna.as_ref().is_some_and(|u| u.correct_variance) {
+            return Err(BuildError::Spec(
+                "[bone_geometry] multis-mean: the atlas ulna's corrections ([ulna] correct_variance) \
+                 do not apply to the mean ulna; turn them off"
+                    .into(),
+            ));
+        }
+        let files = |names: &[String]| -> Result<
+            Vec<(String, biomech::geometry::mesh::TriangleMesh)>,
+            BuildError,
+        > {
+            names
+                .iter()
+                .map(|f| Ok((f.clone(), atlas.mesh(f)?)))
+                .collect()
+        };
+        let mut fixed: Vec<String> = spec.meshes.get("thorax").cloned().unwrap_or_default();
+        for bone in spec.bones.values().filter(|b| b.body == "thorax") {
+            fixed.extend(bone.files.iter().cloned());
+        }
+        fixed.sort();
+        fixed.dedup();
+        let hand: Vec<String> = spec.meshes.get("hand").cloned().unwrap_or_default();
+        let bones =
+            mean_bones::MeanBones::read(root, &geometry.directory, files(&fixed)?, files(&hand)?)?;
+        return atlas.with_bones(Some(bones));
+    }
     // Joint round 13: the ulna shortened to the measured ulnar variance.
     let ulna = match spec.ulna.as_ref().filter(|u| u.correct_variance) {
         Some(_) => Some(
@@ -357,6 +395,12 @@ fn arm_definition(
     spec: &spec::Spec,
 ) -> Result<(ArmDefinition, skeleton::Skeleton, muscles::Built), BuildError> {
     let mut skeleton = skeleton::build(atlas, spec)?;
+    if let Some(bones) = atlas.mean_bones() {
+        skeleton.notes.extend(bones.notes.iter().cloned());
+        if let Some(geometry) = &spec.bone_geometry {
+            skeleton.notes.push(geometry.note.clone());
+        }
+    }
     let mut definition = ArmDefinition {
         schema: SCHEMA,
         name: spec.name.clone(),

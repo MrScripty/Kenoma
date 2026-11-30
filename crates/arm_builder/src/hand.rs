@@ -648,6 +648,10 @@ struct CmcOnTrapezium {
     table: Table,
     rotation: Matrix3<f64>,
     translation: Vector3<f64>,
+    /// The hand's rigid move onto the mean radius (own-mesh stage 3;
+    /// identity on the atlas bones).
+    hand_rotation: Matrix3<f64>,
+    hand_translation: Vector3<f64>,
 }
 
 impl CmcOnTrapezium {
@@ -661,6 +665,8 @@ impl CmcOnTrapezium {
             table,
             rotation,
             translation,
+            hand_rotation: atlas.hand_rotation(),
+            hand_translation: atlas.on_hand(&Vector3::zeros()),
         })
     }
 
@@ -671,12 +677,20 @@ impl CmcOnTrapezium {
     /// A point of the table, in the world frame (metres).
     fn point(&self, key: &str) -> Result<Vector3<f64>, BuildError> {
         let seated = self.rotation * self.raw(key)? + self.translation;
-        Ok(crate::atlas::to_world_axes() * seated * MM)
+        // On the mean bones the hand's rigid move follows the seat.
+        Ok(self.hand_point(&(crate::atlas::to_world_axes() * seated * MM)))
     }
 
     /// A direction of the table, in the world frame.
     fn direction(&self, key: &str) -> Result<Vector3<f64>, BuildError> {
-        Ok((crate::atlas::to_world_axes() * self.rotation * self.raw(key)?).normalize())
+        Ok(
+            (self.hand_rotation * crate::atlas::to_world_axes() * self.rotation * self.raw(key)?)
+                .normalize(),
+        )
+    }
+
+    fn hand_point(&self, x: &Vector3<f64>) -> Vector3<f64> {
+        self.hand_rotation * x + self.hand_translation
     }
 }
 

@@ -86,6 +86,13 @@ struct Fit {
     profile_ramp_mm: f64,
     profile_ramp_note: String,
     crest_margin_mm: f64,
+    /// Own-mesh stage 3: where the profile has the medial crest only (the
+    /// mean humerus, whose lateral ridge the averaging of nine donors has
+    /// smoothed away), the lateral crest is taken this far lateral of the
+    /// groove's deepest point (the variant `mean-bones` sets it from the
+    /// atlas fit's distance, scaled).
+    #[serde(default)]
+    lateral_crest_from_groove_mm: Option<f64>,
     notch_reach_mm: f64,
     notch_facing: f64,
     head_band_mm: f64,
@@ -556,6 +563,28 @@ struct Humeral {
     capitellum_points: usize,
     /// Radius at the medial crest, the bottom of the groove and the lateral crest.
     radii: [f64; 3],
+    /// Positions along the axis of the medial crest, the groove's deepest
+    /// point and the lateral crest.
+    crests: [f64; 3],
+}
+
+/// The atlas trochlea's lateral crest's distance lateral of its groove's
+/// deepest point (own-mesh stage 3: carried, scaled, to the mean humerus),
+/// m, by the committed specification in `directory`.
+pub fn lateral_crest_from_groove(
+    atlas: &Atlas,
+    directory: &Path,
+    frames: &Frames,
+) -> Result<f64, BuildError> {
+    let spec: ElbowSpec = toml::from_str(&read(&directory.join("elbow-spec.toml"))?)?;
+    let humerus = atlas.mesh(&spec.bones.humerus.file)?;
+    let humeral = fit_humerus(
+        &humerus,
+        frames,
+        &atlas.landmark("capitellum_centre")?,
+        &spec.fit,
+    )?;
+    Ok(humeral.crests[2] - humeral.crests[1])
 }
 
 fn fit_humerus(
@@ -625,14 +654,27 @@ fn fit_humerus(
     let crests: Vec<usize> = (1..samples)
         .filter(|&i| radius_at(i) > radius_at(i - 1) && radius_at(i) >= radius_at(i + 1))
         .collect();
-    let [medial, lateral] = crests[..] else {
-        return Err(BuildError::Atlas(format!(
-            "the trochlea's profile should have two crests, but has {}",
-            crests.len()
-        )));
-    };
     let position =
         |index: usize| stretch.0 + stretch.1 * (-1.0 + 2.0 * index as f64 / samples as f64);
+    let (medial, lateral) = match (crests.as_slice(), fit.lateral_crest_from_groove_mm) {
+        (&[medial, lateral], _) => (medial, lateral),
+        (&[medial], Some(beyond)) => {
+            let deepest = (medial..=samples)
+                .min_by(|a, b| radius_at(*a).total_cmp(&radius_at(*b)))
+                .unwrap_or(medial);
+            let wanted = position(deepest) + beyond * MM;
+            let lateral = (deepest..=samples)
+                .find(|&i| position(i) >= wanted)
+                .unwrap_or(samples);
+            (medial, lateral)
+        }
+        _ => {
+            return Err(BuildError::Atlas(format!(
+                "the trochlea's profile should have two crests, but has {}",
+                crests.len()
+            )))
+        }
+    };
     let (medial_crest, lateral_crest) = (position(medial), position(lateral));
     let groove = (medial..=lateral)
         .map(radius_at)
@@ -675,6 +717,15 @@ fn fit_humerus(
         capitellum_rms: rms(&found.capitellum_errors),
         capitellum_points: found.capitellum_errors.len(),
         radii: [radius_at(medial), groove, radius_at(lateral)],
+        crests: [
+            medial_crest,
+            position(
+                (medial..=lateral)
+                    .min_by(|a, b| radius_at(*a).total_cmp(&radius_at(*b)))
+                    .unwrap_or(medial),
+            ),
+            lateral_crest,
+        ],
     })
 }
 

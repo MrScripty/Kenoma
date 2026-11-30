@@ -313,3 +313,13 @@ carpus_seating = "models/atlas/bodyparts3d/carpus_seating_cr7.json"
 name = "pisiform-ligament-slack"
 note = "Staged (carpus round 7): FCU's continuation beyond the pisiform (the pisohamate and pisometacarpal ligaments) goes slack when its span is shorter than at the neutral wrist (judged: no source measures their slack length), so that FCU then pulls on the pisiform alone."
 pisiform_ligament_slack = true
+
+# Own-mesh stage 3 (reports/ownmesh-stage3.md): the measured mean humerus, ulna and radius of
+# the nine MULTIS donors (the sexes weighted equally, at their own mean size) in place of the
+# atlas's, with every attachment carried onto them (crates/arm_builder/src/mean_bones.rs). Besides
+# arm.json the variant writes the real elbow's files, the drawn ulna, the nerves, the deep veins and
+# the seated elbow's contact files on those bones; the tissue stays the committed one (not rebuilt).
+[[variants]]
+name = "mean-bones"
+note = "Own-mesh stage 3 (staged, not the default): the MULTIS mean humerus, ulna and radius (models/imaging/multis-invitro/shape/stage3/; 9 donors, 4 F and 5 M, 39-65 y, each sex weighing one half, at the donors' own mean size), the humerus placed by the atlas humerus's ISB frame, the ulna and radius by the donors' own placements turned to the atlas's elbow flexion and forearm rotation; every other atlas surface and landmark carried by the map of the atlas bones onto the mean (bone_shape's atlas_map). The atlas ulna's corrections of joint rounds 13-16 (shortening, head seat, olecranon extension) are off: they corrected the atlas's faults, which the mean bones do not have. The carpal seat (solved on the atlas) moves with the radius's distal end."
+bones = "models/imaging/multis-invitro/shape/stage3"

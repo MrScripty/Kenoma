@@ -1241,7 +1241,12 @@ fn operating_length(
     let length_at = |q: &DVector<f64>| {
         path.state(arm.model.skeleton(), q)
             .map(|state| state.length)
-            .map_err(|error| spec_error(muscle, error))
+            .map_err(|error| {
+                spec_error(
+                    muscle,
+                    format!("{error} (in the operating pose {:?})", q.as_slice()),
+                )
+            })
     };
     match (operating.norm_fibre_length, operating.middle_of_range) {
         (Some(norm), None) => Ok((
@@ -2227,7 +2232,7 @@ pub fn build(
         let reference_length = arm.model.muscles()[0]
             .path
             .state(arm.model.skeleton(), &arm.reference_pose())
-            .map_err(|error| spec_error(muscle, error))?
+            .map_err(|error| spec_error(muscle, format!("{error} (in the atlas pose)")))?
             .length;
         notes.push(format!(
             "path {:.1} mm in the atlas pose (centreline {:.1} mm); tendon slack length {:.1} mm",

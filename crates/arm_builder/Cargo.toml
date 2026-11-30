@@ -10,6 +10,9 @@ publish = false
 biomech = { path = "../biomech" }
 biomech_arm = { path = "../biomech_arm" }
 arm_volume = { path = "../arm_volume" }
+# Own-mesh stage 3: the mean bones (PLY files) and the local similarity that
+# carries a centre onto them.
+bone_shape = { path = "../bone_shape" }
 nalgebra.workspace = true
 serde.workspace = true
 serde_json.workspace = true

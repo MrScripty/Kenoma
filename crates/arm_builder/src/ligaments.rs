@@ -1137,6 +1137,14 @@ pub fn build(context: &Context<'_>) -> Result<(), BuildError> {
         for (l, &h) in heights.iter().enumerate() {
             let at = |r: f64| centre + axis * h + direction(angle) * r;
             let (mut within, mut beyond) = (1.0 * MM, 1.0 * MM);
+            // Own-mesh stage 3: a head whose fovea is deeper than the
+            // atlas's (the mean radius) leaves the ray's start above the
+            // dish at the ring's top; the ray then starts where it first
+            // enters the bone.
+            while !radius.inside.inside(&at(within)) && within < 25.0 * MM {
+                within += 0.25 * MM;
+            }
+            beyond = beyond.max(within);
             if !radius.inside.inside(&at(within)) {
                 return Err(BuildError::Atlas(format!(
                     "the forearm's axis is not inside the radius {:.1} mm along it",
