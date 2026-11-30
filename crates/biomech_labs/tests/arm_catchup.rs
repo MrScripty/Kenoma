@@ -346,20 +346,48 @@ fn grip_curve() -> Result<(f64, f64, f64), Failure> {
     Ok((strongest, at, flexed))
 }
 
+/// The lab's grip at one wrist angle of its curve (5° steps).
+fn grip_at(wrist: f64) -> Result<f64, Failure> {
+    let lab = lab_with("grasp", &[])?;
+    let frame = lab.frame();
+    let curve = &plot(&frame, "grip")?.series[0].points;
+    Ok(curve
+        .iter()
+        .find(|p| (p[0] - wrist).abs() < 1e-9)
+        .ok_or("no such wrist angle")?[1])
+}
+
 #[test]
 fn grip_strength_against_measurement_and_the_flexed_wrist() -> TestResult {
-    // The strongest squeeze over the lab's range within one SD of the men
-    // O'Driscoll et al. measured (402.1, SD 131.4 N, via mcfarland2023), and
-    // about a quarter weaker with the wrist bent 40° toward the palm (27 per
-    // cent measured). Since passive round M1 the bent wrist is 18 % weaker
-    // (406 and 332 N), outside the 20 to 30 % asked for: a measured miss,
-    // kept failing (Q1, 2026-11-29). Until Q1 the chapter's quotes sat in
-    // this test before the check, and their failure hid it; they are now in
-    // `grip_strength_as_the_grasp_chapter_quotes_it`.
-    let (strongest, _, flexed) = grip_curve()?;
-    assert!(((strongest - 402.1) / 131.4).abs() < 1.0);
-    let weaker = 1.0 - flexed / strongest;
-    assert!((0.2..0.3).contains(&weaker), "{weaker}");
+    // Hand H2m (like for like; the test before compared the strongest
+    // squeeze over the lab's range, at 80° of extension, with "27 per cent
+    // weaker in flexion", which mcfarland2023 measured at 15° of extension
+    // against 35°: O'Driscoll's subjects bent no wrist into flexion).
+    // The lab's curve leaves the wrist's balance out, as if the wrist were
+    // splinted (the grasp lab: the closing moment alone).
+    // - At the self-selected posture, 35° of extension (7° of ulnar
+    //   deviation, left out), within one SD of 402.1 (131.4) N, men and
+    //   women together (odriscoll1992grip via mcfarland2023; the sexes'
+    //   split is not given).
+    // - Splinted, the grip at 30° of flexion 46.3 per cent below the grip
+    //   at neutral (bhardwaj2011, full: 100 adults, 60 M and 40 F, 19-56 y,
+    //   Jamar, elbow 90°, forearm neutral, a thermoplastic splint; right
+    //   hands 25.88 kg neutral, 13.89 kg at 30° of flexion; the left 46.2;
+    //   not split by sex, so the sexes cannot be weighted equally), within
+    //   10 points (judged: no spread of the loss is printed).
+    // The wrist held by the muscles is tested against mogk2003 in
+    // biomech_arm's `grasp.rs`. Before H2m (Q1 to H2l) the old check failed
+    // at 18 per cent.
+    let self_selected = grip_at(-35.0)?;
+    let (neutral, flexed) = (grip_at(0.0)?, grip_at(30.0)?);
+    let loss = 1.0 - flexed / neutral;
+    println!(
+        "at 35° of extension {self_selected:.0} N ({:+.2} SD); neutral {neutral:.0} N, 30° of flexion {flexed:.0} N, {:.1} per cent less (bhardwaj2011 46.3)",
+        (self_selected - 402.1) / 131.4,
+        100.0 * loss
+    );
+    assert!(((self_selected - 402.1) / 131.4).abs() < 1.0);
+    assert!((loss - 0.463).abs() <= 0.10, "{loss}");
     Ok(())
 }
 
