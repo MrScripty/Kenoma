@@ -1,0 +1,77 @@
+# Hand round H2q (2026-11-30): why the gathered pinch postures meet only at the thumb CMC's
+# flexion stop (the CMC's measured angles and the model's coordinates), the squeeze test with
+# FDP:FDS held at the measured ratio, FPB's insertion past the thumb MCP
+# (docs/plans/accurate-arm-baseline/reports/hand-h2q.md).
+# Format: see reference/sources/README.md. "H2q helper" marks what the round's one research
+# helper read and the round did not re-read. Downloads sit in the main checkout's git-ignored
+# local/research-data/h2q-helper/; nothing of them is committed. The helper checked each DOI's
+# Crossref record (greiner1991 has no DOI).
+# Already registered and used here: cooney1981 (hand-h2d.toml), kalshoven2024, halilaj2013,
+# crisco2015 (hand-h2.toml), kursa2005, schuind1992 (hand.toml), shimawaki2020, goislard2014
+# (hand-h2o.toml), mirakhorlo2016data.
+
+[buryanov2010]
+citation = "Buryanov A, Kotiuk V (2010). Proportions of hand segments. International Journal of Morphology 28(3):755-758."
+doi = "10.4067/S0717-95022010000300015"
+url = "https://doi.org/10.4067/S0717-95022010000300015"
+read = "full"
+verified = "2026-11-30"
+licence = "journal open access (no reuse licence stated)"
+licence_class = "unknown"
+notes = "H2q helper (full): 66 adults, 19-78 y, Ukraine, sex not reported (pooled); AP radiographs of right hands at 100 per cent; interarticular bone lengths, mean (SD) mm: thumb metacarpal 46.22 (3.94), proximal phalanx 31.57 (3.13), distal 21.67 (1.60); index metacarpal 68.12 (6.27), proximal 39.78 (4.94), middle 22.38 (2.51), distal 15.82 (2.26); middle finger metacarpal 64.60 (5.38), proximal 44.63 (3.81), middle 26.33 (3.00), distal 17.40 (1.85). The index metacarpal printed longer than the middle's (unusual; noted). Hand H2q: the check of the model's link lengths (bone lengths, not joint centres; the sexes cannot be weighted equally)."
+
+[greiner1991]
+citation = "Greiner TM (1991). Hand anthropometry of U.S. Army personnel. Technical Report Natick/TR-92/011, U.S. Army Natick Research, Development and Engineering Center (DTIC ADA244533)."
+url = "https://apps.dtic.mil/sti/citations/ADA244533"
+read = "full"
+verified = "2026-11-30"
+licence = "US government work"
+licence_class = "open"
+notes = "H2q helper (definitions and summary tables): 1304 women and 1003 men, US Army (ANSUR 1988), right hand, landmarks digitised on photographs; surface 'link' lengths from crease to crease, not joint centres. Thumb length (tip to MCP crease) women 63.5 (4.8), men 69.7 (4.8) mm; index length women 69.6 (4.6), men 75.3 (4.9) mm; hand length women 180.7 (9.8), men 194.1 (9.9) mm. Hand H2q: the thumb-to-index length ratio by sex (0.91 women, 0.93 men; derived, ratio of means), a check of the model's proportions."
+
+[hamilton2002]
+citation = "Hamilton R, Dunsmuir RA (2002). Radiographic assessment of the relative lengths of the bones of the fingers of the human hand. Journal of Hand Surgery (British) 27(6):546-548."
+doi = "10.1054/jhsb.2002.0822"
+url = "https://doi.org/10.1054/jhsb.2002.0822"
+read = "abstract"
+licence_class = "closed"
+verified = "2026-11-30"
+notes = "H2q helper (abstract): joint centres located by dissection, then measured on radiographs; n and sex not in the abstract. MCP-to-PIP equals PIP-to-tip in every finger; PIP-to-DIP over DIP-to-tip about 1.3 in the index, middle and ring. Hand H2q: a check of the model's finger proportions (a lead; full text a data request)."
+
+[zouzias2011]
+citation = "Zouzias IC, Doft MA, Uzumcugil A, Rosenwasser MP (2011). Treatment of hyperextension deformity of the thumb metacarpophalangeal joint in basal joint arthritis. Techniques in Hand & Upper Extremity Surgery 15(2):119-124."
+doi = "10.1097/BTH.0b013e3182019f92"
+url = "https://doi.org/10.1097/BTH.0b013e3182019f92"
+read = "abstract"
+licence_class = "closed"
+verified = "2026-11-30"
+notes = "H2q helper (abstract): 11 cadaver thumbs, sex not stated. The sesamoids lie 2.2 (0.2) mm proximal of the proximal phalanx's base; volar plate borders radial 8.5 (1.3), ulnar 8.8 (1.0), proximal 7.5 (1.0), distal 7.8 (0.6) mm; radial sesamoid to the oblique pulley 16.6 (0.2) mm. Hand H2q: with xu2024, places FPB's insertion at the proximal phalanx's base (citation from its Crossref record; the numbers are in the abstract of a paper on treating hyperextension)."
+
+[xu2024]
+citation = "Xu J, Han L, Zhang B, Cao S, Zhu D, Yin Z, Gong K, Zhan H (2024). The application of sesamoid position in diagnosing thumb metacarpophalangeal joint dorsal dislocation: a retrospective study. Orthopaedic Surgery 16(4):984-988."
+doi = "10.1111/os.14001"
+url = "https://europepmc.org/article/MED/38389199"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY (open access, Wiley)"
+licence_class = "open"
+notes = "H2q helper (full, Europe PMC): 30 men (40.3 y) and 30 women (43.5 y), PA radiographs; the ulnar sesamoid (the radial one overlaps the head on PA views): its distal edge lies proximal of the MCP joint space by 2.09 mm in men and 1.40 mm in women, its length 4.46 and 4.22 mm (no SDs printed); it moves distally with the phalanx in dislocation. Hand H2q: the sesamoid sits just proximal of the phalanx's base and moves with the phalanx, so FPB's insertion is laid at the base (citation from its Crossref record)."
+
+[balaji2020]
+citation = "Abisshek Balaji R, Apoorva, Katti V, Pai MM, Murlimanju BV, Prabhu LV (2020). Morphological and topographic anatomy of sesamoid bones of human thumb. Muscles, Ligaments and Tendons Journal 10(1):138-143."
+doi = "10.32098/mltj.01.2020.19"
+url = "https://doi.org/10.32098/mltj.01.2020.19"
+read = "full"
+verified = "2026-11-30"
+licence = "journal open access"
+licence_class = "unknown"
+notes = "H2q helper (full): 25 thumbs of 13 cadavers (9 M, 4 F), 52-75 y. The radial sesamoid lay in flexor pollicis brevis in 64 per cent of thumbs and in abductor pollicis brevis in 28 per cent; its size 2.8 (0.9) x 6.2 (1.2) x 4.7 (0.5) mm; MCP sesamoid length 3.1 (0.9) mm in men, 2.9 (0.6) in women. Hand H2q: FPB's tendon runs into the radial sesamoid (citation from its Crossref record)."
+
+[dennerlein1998]
+citation = "Dennerlein JT, Diao E, Mote CD Jr, Rempel DM (1998). Tensions of the flexor digitorum superficialis are higher than a current model predicts. Journal of Biomechanics 31(4):295-301."
+doi = "10.1016/S0021-9290(98)00006-2"
+url = "https://doi.org/10.1016/S0021-9290(98)00006-2"
+read = "abstract"
+licence_class = "closed"
+verified = "2026-11-30"
+notes = "H2q helper (abstract): 9 patients at carpal tunnel release, the middle finger's FDS only, fingertip force 0-10 N: FDS over tip force 3.3 (1.4) overall, 4.4 (1.5) with the DIP hyperextended (pulp pinch) and 2.4 (0.6) with it flexed. Hand H2q: no FDP:FDS ratio in a power grip exists in vivo (a lead)."
