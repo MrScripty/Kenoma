@@ -107,6 +107,29 @@ So the like-for-like quantity is the whole triceps' moment arm, its heads pullin
 - **Cost:** the iterations are those of round 20's re-record (18,118 against 18,346, inside P20's spread of about a fifth); the hard stretch moved from 0.9–1.1 s (1,234 against 3,421 per-step iterations) to the move's first half (4,003 against 3,259 to 0.66 s).
 - **T-B1** (`measure_the_triceps_tendon_on_the_olecranon_in_the_recorded_curl`, read from the new recording): at the first frame the long head lies 4.12 mm off the tip's landmark (round 20: 4.47), and 5.39 mm the medial head about the tip as built (5.29); all three heads close to 0.00–0.77 mm later in the curl. **Still fails** R14e's 0.2 mm in near extension; it waits for ST2/ST3, as the lead ruled.
 
+### 4.2 ECRB's staged curl (the pushed shape, the new curve)
+
+Same settings with `TISSUE_FOREARM=extensor_carpi_radialis_brevis`, recorded to a scratch file; same base as 4.1 (before carpus round 7).
+
+| | Round 20 (published curve, ECRB as the atlas drew it) | **This round** | Default (4.1) |
+|---|---|---|---|
+| claim; stray from the move's start | 0.12°; 1.21° | **MET, 0.26° off**; 2.05° (lead-in 1.58°) | 0.14°; 1.67° |
+| **ECRL in ECRB** (deepest over the curl, `measure_where_the_recorded_bodies_overlap`) | **1.83 mm** at 1.00 s | **0.76 mm** at 1.10 s | – |
+| between kept pairs (limit 1 mm) | 1.06 mm | **1.92 mm: triceps long in lateral, 0.85 s** | 0.68 mm |
+| into bone (limit 1 mm) | 0.79 mm | **1.13 mm: triceps medial in the humerus, 1.22 s** | 0.39 mm |
+| iterations; searches | 16,000; 1,214 | 28,774; 1,688 | 18,118; 1,350 |
+| assemblies; factorisations; line-search trials | 17,214; 33,042; 31,689 | 30,462; 61,423; 62,415 | 19,468; 42,825; 44,593 |
+| per step: to 0.66 s; 0.9–1.1 s; last 0.3 s; whole | 3,041; –; 2,263; 9,705 | 4,205; 3,985; 3,003; 18,723 | 4,003; 1,234; 1,240; 9,398 |
+| model-error estimate at 1.70 s | – | −22.0 N·m | −19.3 N·m |
+| ECRB at the end: activation, body pull (its line) | 0.097, 19.3 N (23.1) | 0.101, 16.8 N (17.9) | – |
+| relaxed lateral triceps at the end (its line) | – | 79.5 N (8.8) | 52.4 N (8.8) |
+| steps' wall time (45 W, beside the default curl) | 8,086 s | 16,062 s (47.2 s a step) | 7,642 s |
+
+- **ECRB's own contact is fixed:** ECRL lies at most 0.76 mm in ECRB over the whole curl (round 20: 1.83 mm), within the limit; ECRB in pronator teres 0.04 mm.
+- **The curl fails its contact check elsewhere**, in the triceps: the long head 1.92 mm in the lateral head at 0.85 s and the medial head's contact point 1.13 mm into the humerus at 1.22 s. Those two pairs start from the committed tissue's own overlap (long in lateral 2.89 mm as built, outside the attachment zones; 0.30–0.82 mm after settling from run to run, section 2.1), which ECRB does not touch; the default curl kept them at 0.47 and 0.39 mm. **(judgement)** This is the run-to-run branch P20 measured (a 10⁻⁵ change of a solver constant moved the 12 steps by 12–27 %), taken by a run 1.6 times as long in iterations, not ECRB's doing; the deciding measurement is the same curl again or the triceps' as-built overlap removed (next).
+- **Not made default** (the owner's rule: a variant becomes default only if it passes its measured checks): the contact check fails at 1.92 and 1.13 mm. ECRB's measured elbow test passes. **ECRB stays staged.**
+- **Cost:** 1.59 times the default's iterations (round 20: 1.30), most of it in 0.9–1.1 s (3.2 times) and the hold (2.4 times); the extra failed shifts (32,134 against 24,201) and factorisations (1.43 times) are the thin body's (round 20, section 1).
+
 ## 5. The two-way vein load: the hook (task 5)
 
 `TissueElbow::follow` now hands its per-step callback the elbow mutably (`FnMut(&ElbowSample, &mut Self)`), option 1 of neurovascular round 3's section 4: a callback may set what the next step's tissue solve reads, as `bodies.tissue.set_channels` for the vein channels. The three callers compile unchanged; a callback that only reads leaves a run as it was (the default curl of section 4 ran with it). **Not done:** the curl's `veins=two-way` refresh itself (reading the wall stations each step from the stresses, `WallReader::read`, and setting the channels), and NV3's in-place venous-pressure update (`WallChannel::set_venous`) that would avoid a fresh symbolic analysis each step; both are the neurovascular lane's now that the hook exists.
@@ -125,7 +148,17 @@ On the branch merged with `feature/accurate-arm-baseline` at `aace7ce5` (carpus 
 
 ## 7. For the owner
 
-PENDING
+1. **The triceps' as-built overlap.** The committed tissue starts with the long head 2.89 mm inside the lateral head outside their attachment zones (the builder's relaxation leaves 0.17 mm elsewhere), and ECRB's curl failed contact there (1.92 mm), not at ECRB. Should the next tissue round find why the relaxation leaves this pair (the long head's footprint changed twice in round 20 after the relaxation was tuned in P17) before ECRB's curl is run again?
+2. **The relaxed triceps' remaining pull** (52.4 N against 8.8 N): it comes from a third of the body's volume stretched beyond l 1.2 and a few cubes to 1.8, on the curve's extrapolation beyond l 1.34. Flag the cubes beyond the measured range (as R43a proposes for the lines) rather than change the curve?
+3. **The whole triceps on 5 mm cubes.** The like-for-like test passes on the curl's 8 mm cubes; the long head alone moved from 19.1 mm (8 mm) to 16.5 mm (5 mm). Run the three heads on 5 mm cubes (an hour or more) before the lever is quoted as converged?
+4. **Pushing staged bodies out** is the builder's rule for every staged body from now on (ED, ECU, EDM when built). It takes the committed body's shape where the two met; a relaxation of the staged body as a solid would spread the move. Keep the push?
+
+## 8. How to resume
+
+- ECRB's curl again on the merged base after item 1 (`TISSUE_FOREARM=extensor_carpi_radialis_brevis`, `TISSUE_RECORDING_OUT` to scratch); if it meets its checks, make ECRB default.
+- `ecrl-atlas-size` (round 20's question 3) after the curve change, if still wanted.
+- The two-way vein refresh in the curl, through the new `follow` hook (NV lane).
+- The forearm's rotation held by the muscles in the curl (LS1's finding, `naito1998`), queued by the lead for the next tissue round.
 
 ## Sources
 
