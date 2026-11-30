@@ -58,8 +58,8 @@ use biomech_arm::tissue_arm::{
     CubeDeformation, MuscleContact, SolveSettings, DISTORTED, NEAR_INVERTED,
 };
 use biomech_arm::tissue_elbow::{
-    line_curl, CurlPlan, ElbowSample, ElbowSettings, LineMuscles, LineSample, TissueElbow, Wrist,
-    HELD_JOINTS,
+    line_curl, CurlPlan, ElbowSample, ElbowSettings, Forearm, LineMuscles, LineSample, TissueElbow,
+    Wrist, HELD_JOINTS,
 };
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_recording::{
@@ -357,6 +357,77 @@ fn the_line_model_of_the_nine_muscles_curls_the_weight() -> TestResult {
         last.fibre_work,
         last.damping_loss
     );
+    Ok(())
+}
+
+#[test]
+fn the_balanced_forearm_is_held_still_by_the_muscles_that_turn_it() -> TestResult {
+    // Tissue round 22 (LS1's proposal). With the forearm's rotation free in
+    // the controller's model as well as the wrist, the controller asks the
+    // muscles to hold the forearm's rotation still too, at 20 and 110
+    // degrees, within their strength; the flexors' shares change as LS1
+    // found in the line controller at the curl's end posture.
+    let tissue = common::variant::atlas_tissue()?;
+    let definition: ArmDefinition = common::variant::arm_definition()?;
+    let bodies: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
+    let tracking = ElbowSettings::default().tracking;
+    let controller = |forearm: Forearm| {
+        LineMuscles::new(
+            &definition,
+            &tissue,
+            &bodies,
+            (2.0, Hold::Grasp),
+            &biomech_arm::tissue_elbow::controller_held(Wrist::Balanced, forearm),
+            0.2,
+            0.02,
+        )
+    };
+    let (held, balanced) = (controller(Forearm::Held)?, controller(Forearm::Balanced)?);
+    assert_eq!(held.controller_arm.coordinates.len(), 4);
+    assert_eq!(balanced.controller_arm.coordinates.len(), 5);
+    let forearm = balanced
+        .controller_arm
+        .coordinate(Forearm::COORDINATE)
+        .ok_or("no forearm coordinate")?;
+    for degrees in [20.0_f64, 110.0] {
+        let elbow = degrees.to_radians();
+        let mut shares = Vec::new();
+        for (name, lines) in [("held", &held), ("balanced", &balanced)] {
+            let still = lines.target(&Target::hold(DVector::from_element(1, elbow)));
+            let state = lines.controller_state(elbow, 0.0, &vec![0.02; bodies.len()])?;
+            let command = lines
+                .controller
+                .track_ahead(&state, &still, &still, tracking)?;
+            if name == "balanced" {
+                assert!(
+                    command.shortfall[forearm].abs() < 1e-6,
+                    "forearm at {degrees}°: {} N·m beyond the muscles",
+                    command.shortfall[forearm]
+                );
+            }
+            let wanted = |muscle: &str| {
+                lines
+                    .controller_arm
+                    .muscle(muscle)
+                    .map_or(f64::NAN, |index| command.wanted_activations[index])
+            };
+            let (bl, ba, br) = (
+                wanted("biceps_long"),
+                wanted("brachialis"),
+                wanted("brachioradialis"),
+            );
+            shares.push(format!(
+                "{name}: BL {bl:.3}, BS {:.3}, BA {ba:.3}, BR {br:.3}, PT {:.3}, supinator {:.3}; \
+                 BA/BL {:.2}, BR/BL {:.2}",
+                wanted("biceps_short"),
+                wanted("pronator_teres"),
+                wanted("supinator"),
+                ba / bl,
+                br / bl
+            ));
+        }
+        println!("{degrees}°, 2 kg held still: {}", shares.join(" | "));
+    }
     Ok(())
 }
 
