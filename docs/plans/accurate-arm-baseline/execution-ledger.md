@@ -4154,3 +4154,24 @@ Report: `reports/gpu1-cuda-solver.md`. Branch from `feature/accurate-arm-baselin
 - **Checks:** workspace (feature off) 1,528 passed, 66 failed (the base's), 141 ignored; with the GPU selected the same 66; with every system forced onto the GPU three more (two near-singular 60-node bodies at 2 × 10⁻¹¹ N, one CPU step-count pin). Clippy clean with and without the feature; WASM check clean; both builder checks pass; sources 2,587 ok; book built; labcheck 113 laboratories, 0 failed.
 - **Records:** roadmap ("Runs alongside"); `book-pass-numbers.md` "GPU1"; book `solving/linear-systems.md` "On the CPU or on the GPU"; README's optional-GPU build notes; sources `cudss-1.0` (new), `cudarc-0.19` (read level raised).
 
+## 2026-11-30 — Joint round J21: the real elbow's curl past its contact law's overlap limit
+
+- **Report:** `reports/joints-j21.md`. Release build in its own `target/`, at 45 W with other lanes running; no wall times compared. One research helper.
+- **Trace:**
+  - **Where.** The deepest overlap (0.49 mm, 26.2 %) is at the medial edge of the notch's coronoid half.
+  - **Why.** The grasp's medial flexors press the ulna onto the groove's medial wall. With the weight welded to the hand it is 19.6 % at 379 N.
+  - **Stage 4b's share** is the biceps's measured insertion. With the biceps taken back: 411 N, 24.9 %. With all four groups taken back: 412 N, 24.1 %.
+- **Joint force:** 22.1 × the weight. Models give 19.9 × (`king2019` via `meijering2023`) and 15.1 × (quasi-static, `varadarajan2019`/`kincaid2013`). No in vivo elbow measurement exists. Judged plausible.
+- **Limit and stiffness:**
+  - `DEEPEST` 0.25 was chosen on 2026-11-13 for the linear law. Under the large-strain law it is a 3.70 MPa pressure cap (derived).
+  - `kahmann2023`'s own film peak is 10.1 ± 3.3 MPa at 1000 N.
+  - Measured cartilage stiffens ten-fold from 10 to 30 % at 5 %/s (`li2021cartilage`); the law stiffens 1.3-fold.
+- **Fixes weighed, none adopted:**
+  - the measured thickness map gives 27.2 %, because the layer is thinner at the deep point;
+  - 2.2 mm gives 25.0 %;
+  - the seated elbow went deeper (rounds 3–5);
+  - a strain-stiffening law is the owner's question.
+
+  The limit was not moved, and the curl fails honestly.
+- **Code:** `real_elbow.rs` prints the contact map. `KENOMA_ARM_JSON` and an `ELBOW_DEFINITION` path select survey variants. `DEEPEST`'s comment and the lab record the trace. No model file changed.
+- **Records:** `reference/sources/j21.toml` (3 new); `data-requests.md` 1.J21; `book-pass-numbers.md` "J21"; roadmap (elbow cartilage row).

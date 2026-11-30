@@ -3270,3 +3270,22 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
 - **`solving/linear-systems.md`, new section "On the CPU or on the GPU"** (written in the lane): quotes the measured arithmetic rates (0.75 against 46 trillion operations a second, 64- and 32-bit) and the agreement of the two devices' steps (about one part in 10¹³). Re-check if the machine or cuDSS changes. The summary bullet names the GPU.
 - `solving/two-runs.md` could add the GPU run as a worked example of a path change judged against the default's spread (section 2.3 of the report: 0.43° and 21.6 N against a 10⁻⁵ change of the shift's 0.37° and 27.5 N).
 - No other chapter number changed.
+
+## J21 — joint round J21 (the real elbow's curl past its contact law's overlap limit; `reports/joints-j21.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**:
+  - *Cartilage, Overlap*: the curl's 22.8 % → 26.2 % (stale since H2s), with a pointer to the new subsection.
+  - *The joint force in a curl*: the stage 4b paragraph re-attributed. With the biceps back the peak is 411 N; the extensors and pronator teres add about a third of a point each; the triceps almost nothing (`real_elbow.rs::the_real_elbow_curls…`, run with `KENOMA_ARM_JSON` variants; report section 1). A sentence notes that OrthoLoad has no elbow implant.
+  - New subsection *Why the curl presses past the quarter*:
+    - deepest at the notch's medial edge, coronoid half, 0.49 mm at 45°;
+    - welded hand 19.6 % at 379 N, the force's tilt 3.1° → 4.8°;
+    - the quarter = 3.70 MPa, the curl 3.91 MPa;
+    - 1.65 mm gives 27.2 %, 2.2 mm gives 25.0 %;
+    - Kahmann 10.1 ± 3.3 MPa at 1000 N; Liu 7–23 %; Li ten-fold against 1.3-fold.
+
+    The curl test prints the map (`J21 humero-ulnar map`); the variant numbers come from the runs in the report.
+  - The summary bullet is extended.
+- **`joints/contact.md`**: the *Deep overlaps* bullet gains the measured stiffening (`li2021cartilage`) and the chosen quarter.
+
+**Still to do:** none from this round. If the owner chooses a short-time law (report section 5), every number in the contact chapters moves.
