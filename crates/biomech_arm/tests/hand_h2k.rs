@@ -231,3 +231,72 @@ fn the_thumb_muscles_paths_are_continuous_over_the_thumbs_ranges() -> TestResult
     assert!(breaks.is_empty(), "{}", breaks.join("\n"));
     Ok(())
 }
+
+/// Hand round H2l: every muscle of the articulated hand (H2) over every
+/// coordinate of the wrist and the digits it crosses, at the reference
+/// posture and with each other coordinate of the same digit near either end
+/// of its range. Before hand H2l the flexors' held pulleys broke it: their
+/// points either side of a knuckle lay so close (4 mm at the thumb's MCP,
+/// 6 mm past the fingers') that the joint's flexion carried one past the
+/// other (flexor pollicis longus at 28°, the finger flexors and, through
+/// profundus, the lumbricals at 75–84°), and where a sideways offset puts
+/// them at different heights along the axis the path jumped by twice that
+/// rise. The points now lie where the sheath's pulleys hold the tendons
+/// (`held` in spec.toml).
+#[test]
+fn every_hand_path_is_continuous_over_every_joint_it_crosses() -> TestResult {
+    println!("variant: {}", common::variant::name());
+    let arm = Arm::assemble(
+        common::variant::arm_definition()?.with_hand()?,
+        Tendon::Rigid,
+    )?;
+    let mut reference = arm.reference_pose();
+    reference[index(&arm, "elbow_flexion")?] = 90.0_f64.to_radians();
+    let joints: Vec<usize> = (0..arm.coordinates.len())
+        .filter(|&i| {
+            let name = &arm.coordinates[i].name;
+            ["thumb_", "index_", "middle_", "ring_", "little_", "wrist_"]
+                .iter()
+                .any(|digit| name.starts_with(digit))
+        })
+        .collect();
+    let mut breaks = Vec::new();
+    let mut sweeps = 0;
+    for muscle in 0..arm.model.muscles().len() {
+        for &coordinate in &joints {
+            let [low, high] = arm.coordinates[coordinate].range;
+            let mut crosses = false;
+            for value in [low, 0.0, high] {
+                let mut q = reference.clone();
+                q[coordinate] = value;
+                crosses |= state(&arm, muscle, coordinate, &q)?.1.abs() > 1e-6;
+            }
+            if !crosses {
+                continue;
+            }
+            let name = &arm.coordinates[coordinate].name;
+            let digit = name.split('_').next().unwrap_or_default();
+            let mut bases = vec![(reference.clone(), "reference".to_string())];
+            for &other in &joints {
+                let other_name = &arm.coordinates[other].name;
+                if other != coordinate && other_name.starts_with(digit) {
+                    for end in arm.coordinates[other].range {
+                        let mut q = reference.clone();
+                        q[other] = 0.95 * end;
+                        let posture = format!("{other_name} {:.0}°", q[other].to_degrees());
+                        bases.push((q, posture));
+                    }
+                }
+            }
+            for (base, posture) in &bases {
+                sweeps += 1;
+                if let Err(error) = sweep(&arm, muscle, coordinate, base, posture) {
+                    breaks.push(error.to_string());
+                }
+            }
+        }
+    }
+    println!("{sweeps} sweeps, {} breaks", breaks.len());
+    assert!(breaks.is_empty(), "{}", breaks.join("\n"));
+    Ok(())
+}

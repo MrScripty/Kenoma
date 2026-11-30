@@ -6449,9 +6449,9 @@
           {
             "body": "index_proximal",
             "at": [
-              0.1529523624,
-              0.7257773292,
-              0.2861759868
+              0.1614222426,
+              0.7072844878,
+              0.2920729858
             ]
           },
           {
@@ -6489,7 +6489,7 @@
                 ],
                 "radius": 0.0124,
                 "sense": "negative",
-                "least_turn": -2.60571008,
+                "least_turn": -1.913976265,
                 "held": true,
                 "friction": 0.03
               }
@@ -6542,7 +6542,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.270 of flexor_digitorum_superficialis's peak force (weight 61.2 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation -1.45 mm (offset), mcp_flexion 12.40 mm, pip_flexion 9.07 mm, with a cam to 17.9 θ² -21.6 θ +13.9 mm over 0.06-1.20 rad. FDS slip to the index finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 9.07 mm. Sideways at the knuckle (hand H2c), an1983's measured index value as valerocuevas1998 lists it (full; Tables 1 and 2, one fresh cadaver): FDS 0.5 of FDP's adduction moment arm, -1.45 mm (ulnar), in place of lee2015-finger's +2.2 mm, which that paper derives from an1979's attachments in its model (measurement over model). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.270 of flexor_digitorum_superficialis's peak force (weight 61.2 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: held at mcp_flexion 10.00 mm before the joint and 27.18 mm after it (0.590 of the next bone's 46.06 mm), mcp_deviation -1.45 mm (offset), mcp_flexion 12.40 mm, pip_flexion 9.07 mm, with a cam to 17.9 θ² -21.6 θ +13.9 mm over 0.06-1.20 rad. FDS slip to the index finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 9.07 mm. Sideways at the knuckle (hand H2c), an1983's measured index value as valerocuevas1998 lists it (full; Tables 1 and 2, one fresh cadaver): FDS 0.5 of FDP's adduction moment arm, -1.45 mm (ulnar), in place of lee2015-finger's +2.2 mm, which that paper derives from an1979's attachments in its model (measurement over model). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Hand H2l: held at the knuckle to the A2 pulley's distal edge, 0.59 of the proximal phalanx from its base (iruretagoiena2024a2us, full, CC BY: 36 fingers of 9 hands, 5 fresh-frozen arms, 74-80 y, sex not reported, calliper; the edge 16.2 (1.8) mm from the phalanx's head of 39.5 (5.5) mm; derived), taken from the joint's centre over the joint-to-joint length (judgement); the point before keeps the knuckle's 10 mm lead (judgement: no source places the palmar aponeurosis or A1 pulley's proximal edge on the bone). With the 6 mm lead the two points passed each other at 75-84 deg of MCP flexion and the path jumped there by twice its sideways offset. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -6570,9 +6570,9 @@
           {
             "body": "middle_proximal",
             "at": [
-              0.153282214,
-              0.7285384456,
-              0.2681604565
+              0.1652685677,
+              0.7075448835,
+              0.2712169017
             ]
           },
           {
@@ -6610,7 +6610,7 @@
                 ],
                 "radius": 0.012344,
                 "sense": "negative",
-                "least_turn": -2.6161000029,
+                "least_turn": -1.8818845568,
                 "held": true,
                 "friction": 0.03
               }
@@ -6663,7 +6663,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.402 of flexor_digitorum_superficialis's peak force (weight 91 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 0.00 mm (offset), mcp_flexion 12.34 mm, pip_flexion 8.69 mm, with a cam to 10.3 θ² -13 θ +11.8 mm over 0.06-0.98 rad. FDS slip to the middle finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.9955 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 8.69 mm. No sideways moment arm read for this finger: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.402 of flexor_digitorum_superficialis's peak force (weight 91 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: held at mcp_flexion 10.00 mm before the joint and 30.37 mm after it (0.590 of the next bone's 51.47 mm), mcp_deviation 0.00 mm (offset), mcp_flexion 12.34 mm, pip_flexion 8.69 mm, with a cam to 10.3 θ² -13 θ +11.8 mm over 0.06-0.98 rad. FDS slip to the middle finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.9955 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 8.69 mm. No sideways moment arm read for this finger: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Hand H2l: held at the knuckle to the A2 pulley's distal edge, 0.59 of the proximal phalanx from its base (iruretagoiena2024a2us, full, CC BY: 36 fingers of 9 hands, 5 fresh-frozen arms, 74-80 y, sex not reported, calliper; the edge 16.2 (1.8) mm from the phalanx's head of 39.5 (5.5) mm; derived), taken from the joint's centre over the joint-to-joint length (judgement); the point before keeps the knuckle's 10 mm lead (judgement: no source places the palmar aponeurosis or A1 pulley's proximal edge on the bone). With the 6 mm lead the two points passed each other at 75-84 deg of MCP flexion and the path jumped there by twice its sideways offset. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -6691,9 +6691,9 @@
           {
             "body": "ring_proximal",
             "at": [
-              0.1517782621,
-              0.7322037617,
-              0.2499852259
+              0.1621169721,
+              0.7121734075,
+              0.2506293176
             ]
           },
           {
@@ -6731,7 +6731,7 @@
                 ],
                 "radius": 0.011403,
                 "sense": "negative",
-                "least_turn": -2.5526612829,
+                "least_turn": -1.8422582424,
                 "held": true,
                 "friction": 0.03
               }
@@ -6784,7 +6784,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.256 of flexor_digitorum_superficialis's peak force (weight 57.9 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 0.00 mm (offset), mcp_flexion 11.40 mm, pip_flexion 8.48 mm, with a cam to 13.5 θ² -16.4 θ +12.4 mm over 0.06-0.97 rad. FDS slip to the ring finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.9196 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 8.48 mm. No sideways moment arm read for this finger: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.256 of flexor_digitorum_superficialis's peak force (weight 57.9 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: held at mcp_flexion 10.00 mm before the joint and 28.55 mm after it (0.590 of the next bone's 48.39 mm), mcp_deviation 0.00 mm (offset), mcp_flexion 11.40 mm, pip_flexion 8.48 mm, with a cam to 13.5 θ² -16.4 θ +12.4 mm over 0.06-0.97 rad. FDS slip to the ring finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.9196 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 8.48 mm. No sideways moment arm read for this finger: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Hand H2l: held at the knuckle to the A2 pulley's distal edge, 0.59 of the proximal phalanx from its base (iruretagoiena2024a2us, full, CC BY: 36 fingers of 9 hands, 5 fresh-frozen arms, 74-80 y, sex not reported, calliper; the edge 16.2 (1.8) mm from the phalanx's head of 39.5 (5.5) mm; derived), taken from the joint's centre over the joint-to-joint length (judgement); the point before keeps the knuckle's 10 mm lead (judgement: no source places the palmar aponeurosis or A1 pulley's proximal edge on the bone). With the 6 mm lead the two points passed each other at 75-84 deg of MCP flexion and the path jumped there by twice its sideways offset. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -6812,9 +6812,9 @@
           {
             "body": "little_proximal",
             "at": [
-              0.1530263647,
-              0.739773333,
-              0.2344136131
+              0.1604158313,
+              0.7248481472,
+              0.2323414791
             ]
           },
           {
@@ -6852,7 +6852,7 @@
                 ],
                 "radius": 0.010407,
                 "sense": "negative",
-                "least_turn": -2.4498554128,
+                "least_turn": -1.8274810039,
                 "held": true,
                 "friction": 0.03
               }
@@ -6905,7 +6905,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.073 of flexor_digitorum_superficialis's peak force (weight 16.5 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 0.00 mm (offset), mcp_flexion 10.41 mm, pip_flexion 6.77 mm, with a cam to 15.4 θ² -20.8 θ +12.1 mm over 0.06-1.26 rad. FDS slip to the little finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.8393 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 6.77 mm. No sideways moment arm read for this finger: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.073 of flexor_digitorum_superficialis's peak force (weight 16.5 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: held at mcp_flexion 10.00 mm before the joint and 22.78 mm after it (0.590 of the next bone's 38.61 mm), mcp_deviation 0.00 mm (offset), mcp_flexion 10.41 mm, pip_flexion 6.77 mm, with a cam to 15.4 θ² -20.8 θ +12.1 mm over 0.06-1.26 rad. FDS slip to the little finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.8393 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 6.77 mm. No sideways moment arm read for this finger: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Hand H2l: held at the knuckle to the A2 pulley's distal edge, 0.59 of the proximal phalanx from its base (iruretagoiena2024a2us, full, CC BY: 36 fingers of 9 hands, 5 fresh-frozen arms, 74-80 y, sex not reported, calliper; the edge 16.2 (1.8) mm from the phalanx's head of 39.5 (5.5) mm; derived), taken from the joint's centre over the joint-to-joint length (judgement); the point before keeps the knuckle's 10 mm lead (judgement: no source places the palmar aponeurosis or A1 pulley's proximal edge on the bone). With the 6 mm lead the two points passed each other at 75-84 deg of MCP flexion and the path jumped there by twice its sideways offset. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -6933,9 +6933,9 @@
           {
             "body": "index_proximal",
             "at": [
-              0.1529523624,
-              0.7257773292,
-              0.2861759868
+              0.1614222426,
+              0.7072844878,
+              0.2920729858
             ]
           },
           {
@@ -6973,7 +6973,7 @@
                 ],
                 "radius": 0.0124,
                 "sense": "negative",
-                "least_turn": -2.60571008,
+                "least_turn": -1.913976265,
                 "held": true,
                 "friction": 0.03
               }
@@ -7026,7 +7026,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.270 of flexor_digitorum_superficialis_radial's peak force (weight 61.2 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation -1.45 mm (offset), mcp_flexion 12.40 mm, pip_flexion 9.07 mm, with a cam to 17.9 θ² -21.6 θ +13.9 mm over 0.06-1.20 rad. FDS slip to the index finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 9.07 mm. Sideways at the knuckle (hand H2c), an1983's measured index value as valerocuevas1998 lists it (full; Tables 1 and 2, one fresh cadaver): FDS 0.5 of FDP's adduction moment arm, -1.45 mm (ulnar), in place of lee2015-finger's +2.2 mm, which that paper derives from an1979's attachments in its model (measurement over model). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.270 of flexor_digitorum_superficialis_radial's peak force (weight 61.2 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: held at mcp_flexion 10.00 mm before the joint and 27.18 mm after it (0.590 of the next bone's 46.06 mm), mcp_deviation -1.45 mm (offset), mcp_flexion 12.40 mm, pip_flexion 9.07 mm, with a cam to 17.9 θ² -21.6 θ +13.9 mm over 0.06-1.20 rad. FDS slip to the index finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 9.07 mm. Sideways at the knuckle (hand H2c), an1983's measured index value as valerocuevas1998 lists it (full; Tables 1 and 2, one fresh cadaver): FDS 0.5 of FDP's adduction moment arm, -1.45 mm (ulnar), in place of lee2015-finger's +2.2 mm, which that paper derives from an1979's attachments in its model (measurement over model). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Hand H2l: held at the knuckle to the A2 pulley's distal edge, 0.59 of the proximal phalanx from its base (iruretagoiena2024a2us, full, CC BY: 36 fingers of 9 hands, 5 fresh-frozen arms, 74-80 y, sex not reported, calliper; the edge 16.2 (1.8) mm from the phalanx's head of 39.5 (5.5) mm; derived), taken from the joint's centre over the joint-to-joint length (judgement); the point before keeps the knuckle's 10 mm lead (judgement: no source places the palmar aponeurosis or A1 pulley's proximal edge on the bone). With the 6 mm lead the two points passed each other at 75-84 deg of MCP flexion and the path jumped there by twice its sideways offset. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -7054,9 +7054,9 @@
           {
             "body": "middle_proximal",
             "at": [
-              0.153282214,
-              0.7285384456,
-              0.2681604565
+              0.1652685677,
+              0.7075448835,
+              0.2712169017
             ]
           },
           {
@@ -7094,7 +7094,7 @@
                 ],
                 "radius": 0.012344,
                 "sense": "negative",
-                "least_turn": -2.6161000029,
+                "least_turn": -1.8818845568,
                 "held": true,
                 "friction": 0.03
               }
@@ -7147,7 +7147,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.402 of flexor_digitorum_superficialis_radial's peak force (weight 91 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 0.00 mm (offset), mcp_flexion 12.34 mm, pip_flexion 8.69 mm, with a cam to 10.3 θ² -13 θ +11.8 mm over 0.06-0.98 rad. FDS slip to the middle finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.9955 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 8.69 mm. No sideways moment arm read for this finger: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.402 of flexor_digitorum_superficialis_radial's peak force (weight 91 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: held at mcp_flexion 10.00 mm before the joint and 30.37 mm after it (0.590 of the next bone's 51.47 mm), mcp_deviation 0.00 mm (offset), mcp_flexion 12.34 mm, pip_flexion 8.69 mm, with a cam to 10.3 θ² -13 θ +11.8 mm over 0.06-0.98 rad. FDS slip to the middle finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.9955 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 8.69 mm. No sideways moment arm read for this finger: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Hand H2l: held at the knuckle to the A2 pulley's distal edge, 0.59 of the proximal phalanx from its base (iruretagoiena2024a2us, full, CC BY: 36 fingers of 9 hands, 5 fresh-frozen arms, 74-80 y, sex not reported, calliper; the edge 16.2 (1.8) mm from the phalanx's head of 39.5 (5.5) mm; derived), taken from the joint's centre over the joint-to-joint length (judgement); the point before keeps the knuckle's 10 mm lead (judgement: no source places the palmar aponeurosis or A1 pulley's proximal edge on the bone). With the 6 mm lead the two points passed each other at 75-84 deg of MCP flexion and the path jumped there by twice its sideways offset. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -7175,9 +7175,9 @@
           {
             "body": "ring_proximal",
             "at": [
-              0.1517782621,
-              0.7322037617,
-              0.2499852259
+              0.1621169721,
+              0.7121734075,
+              0.2506293176
             ]
           },
           {
@@ -7215,7 +7215,7 @@
                 ],
                 "radius": 0.011403,
                 "sense": "negative",
-                "least_turn": -2.5526612829,
+                "least_turn": -1.8422582424,
                 "held": true,
                 "friction": 0.03
               }
@@ -7268,7 +7268,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.256 of flexor_digitorum_superficialis_radial's peak force (weight 57.9 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 0.00 mm (offset), mcp_flexion 11.40 mm, pip_flexion 8.48 mm, with a cam to 13.5 θ² -16.4 θ +12.4 mm over 0.06-0.97 rad. FDS slip to the ring finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.9196 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 8.48 mm. No sideways moment arm read for this finger: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.256 of flexor_digitorum_superficialis_radial's peak force (weight 57.9 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: held at mcp_flexion 10.00 mm before the joint and 28.55 mm after it (0.590 of the next bone's 48.39 mm), mcp_deviation 0.00 mm (offset), mcp_flexion 11.40 mm, pip_flexion 8.48 mm, with a cam to 13.5 θ² -16.4 θ +12.4 mm over 0.06-0.97 rad. FDS slip to the ring finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.9196 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 8.48 mm. No sideways moment arm read for this finger: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Hand H2l: held at the knuckle to the A2 pulley's distal edge, 0.59 of the proximal phalanx from its base (iruretagoiena2024a2us, full, CC BY: 36 fingers of 9 hands, 5 fresh-frozen arms, 74-80 y, sex not reported, calliper; the edge 16.2 (1.8) mm from the phalanx's head of 39.5 (5.5) mm; derived), taken from the joint's centre over the joint-to-joint length (judgement); the point before keeps the knuckle's 10 mm lead (judgement: no source places the palmar aponeurosis or A1 pulley's proximal edge on the bone). With the 6 mm lead the two points passed each other at 75-84 deg of MCP flexion and the path jumped there by twice its sideways offset. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -7296,9 +7296,9 @@
           {
             "body": "little_proximal",
             "at": [
-              0.1530263647,
-              0.739773333,
-              0.2344136131
+              0.1604158313,
+              0.7248481472,
+              0.2323414791
             ]
           },
           {
@@ -7336,7 +7336,7 @@
                 ],
                 "radius": 0.010407,
                 "sense": "negative",
-                "least_turn": -2.4498554128,
+                "least_turn": -1.8274810039,
                 "held": true,
                 "friction": 0.03
               }
@@ -7389,7 +7389,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.073 of flexor_digitorum_superficialis_radial's peak force (weight 16.5 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 0.00 mm (offset), mcp_flexion 10.41 mm, pip_flexion 6.77 mm, with a cam to 15.4 θ² -20.8 θ +12.1 mm over 0.06-1.26 rad. FDS slip to the little finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.8393 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 6.77 mm. No sideways moment arm read for this finger: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.073 of flexor_digitorum_superficialis_radial's peak force (weight 16.5 of 226.6). Held on a pulley at each joint it crosses, of radius its moment arm: held at mcp_flexion 10.00 mm before the joint and 22.78 mm after it (0.590 of the next bone's 38.61 mm), mcp_deviation 0.00 mm (offset), mcp_flexion 10.41 mm, pip_flexion 6.77 mm, with a cam to 15.4 θ² -20.8 θ +12.1 mm over 0.06-1.26 rad. FDS slip to the little finger's middle phalanx; its share of the muscle is holzbaur2005's per-compartment force (Table 1, after Lieber 1992: 61.2, 91.0, 57.9, 16.5 N; R22c section 3.3), the model's own total kept. At the knuckle, the index's mean MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.8393 for this finger; derived). At the PIP, franko2011's mean (Table 1, 6 cadaver arms, excursion): 6.77 mm. No sideways moment arm read for this finger: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Hand H2l: held at the knuckle to the A2 pulley's distal edge, 0.59 of the proximal phalanx from its base (iruretagoiena2024a2us, full, CC BY: 36 fingers of 9 hands, 5 fresh-frozen arms, 74-80 y, sex not reported, calliper; the edge 16.2 (1.8) mm from the phalanx's head of 39.5 (5.5) mm; derived), taken from the joint's centre over the joint-to-joint length (judgement); the point before keeps the knuckle's 10 mm lead (judgement: no source places the palmar aponeurosis or A1 pulley's proximal edge on the bone). With the 6 mm lead the two points passed each other at 75-84 deg of MCP flexion and the path jumped there by twice its sideways offset. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -7417,9 +7417,9 @@
           {
             "body": "index_proximal",
             "at": [
-              0.1520614315,
-              0.7249807833,
-              0.284957686
+              0.1605313117,
+              0.706487942,
+              0.2908546851
             ]
           },
           {
@@ -7473,7 +7473,7 @@
                 ],
                 "radius": 0.0115,
                 "sense": "negative",
-                "least_turn": -2.5455485057,
+                "least_turn": -1.8533567795,
                 "held": true,
                 "friction": 0.03
               }
@@ -7567,7 +7567,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.232 of flexor_digitorum_profundus's peak force (weight 68.3 of 293.8). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation -2.90 mm (offset), mcp_flexion 11.50 mm, pip_flexion 10.71 mm, with a cam to 15.3 θ² -18 θ +14.5 mm over 0.07-1.20 rad, dip_flexion 7.71 mm, with a cam to 41.2 θ² -34.2 θ +13.3 mm over 0.05-0.71 rad. FDP slip to the index finger's distal phalanx; share from holzbaur2005's per-compartment forces (68.3, 81.7, 64.1, 79.7 N). At the knuckle, the index's mean FDP MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP and DIP, franko2011's means (Table 1): 10.71 and 7.71 mm (R22c section 3.1's default; an1983's index values, 6.5 and 3.6 mm, lie too close to the CT's bony floor). Sideways at the knuckle (hand H2c), an1983's measured index value as valerocuevas1998 lists it (full, Table 1, one fresh cadaver): adduction 2.90 mm, -2.9 mm (ulnar), in place of lee2015-finger's model-derived -2.8 mm (measurement over model). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.232 of flexor_digitorum_profundus's peak force (weight 68.3 of 293.8). Held on a pulley at each joint it crosses, of radius its moment arm: held at mcp_flexion 10.00 mm before the joint and 27.18 mm after it (0.590 of the next bone's 46.06 mm), mcp_deviation -2.90 mm (offset), mcp_flexion 11.50 mm, pip_flexion 10.71 mm, with a cam to 15.3 θ² -18 θ +14.5 mm over 0.07-1.20 rad, dip_flexion 7.71 mm, with a cam to 41.2 θ² -34.2 θ +13.3 mm over 0.05-0.71 rad. FDP slip to the index finger's distal phalanx; share from holzbaur2005's per-compartment forces (68.3, 81.7, 64.1, 79.7 N). At the knuckle, the index's mean FDP MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 1.0 for this finger; derived). At the PIP and DIP, franko2011's means (Table 1): 10.71 and 7.71 mm (R22c section 3.1's default; an1983's index values, 6.5 and 3.6 mm, lie too close to the CT's bony floor). Sideways at the knuckle (hand H2c), an1983's measured index value as valerocuevas1998 lists it (full, Table 1, one fresh cadaver): adduction 2.90 mm, -2.9 mm (ulnar), in place of lee2015-finger's model-derived -2.8 mm (measurement over model). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Hand H2l: held at the knuckle to the A2 pulley's distal edge, 0.59 of the proximal phalanx from its base (iruretagoiena2024a2us, full, CC BY: 36 fingers of 9 hands, 5 fresh-frozen arms, 74-80 y, sex not reported, calliper; the edge 16.2 (1.8) mm from the phalanx's head of 39.5 (5.5) mm; derived), taken from the joint's centre over the joint-to-joint length (judgement); the point before keeps the knuckle's 10 mm lead (judgement: no source places the palmar aponeurosis or A1 pulley's proximal edge on the bone). With the 6 mm lead the two points passed each other at 75-84 deg of MCP flexion and the path jumped there by twice its sideways offset. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -7595,9 +7595,9 @@
           {
             "body": "middle_proximal",
             "at": [
-              0.1525050789,
-              0.7281151871,
-              0.2683009176
+              0.1644914327,
+              0.7071216249,
+              0.2713573628
             ]
           },
           {
@@ -7651,7 +7651,7 @@
                 ],
                 "radius": 0.011448,
                 "sense": "negative",
-                "least_turn": -2.5558483227,
+                "least_turn": -1.8232295008,
                 "held": true,
                 "friction": 0.03
               }
@@ -7745,7 +7745,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.278 of flexor_digitorum_profundus's peak force (weight 81.7 of 293.8). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 0.00 mm (offset), mcp_flexion 11.45 mm, pip_flexion 11.81 mm, with a cam to 10.4 θ² -12.9 θ +13.8 mm over 0.05-1.10 rad, dip_flexion 7.77 mm, with a cam to 21 θ² -13.3 θ +8.6 mm over 0.06-0.62 rad. FDP slip to the middle finger's distal phalanx; share from holzbaur2005's per-compartment forces (68.3, 81.7, 64.1, 79.7 N). At the knuckle, the index's mean FDP MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.9955 for this finger; derived). At the PIP and DIP, franko2011's means (Table 1): 11.81 and 7.77 mm (R22c section 3.1's default; an1983's index values, 6.5 and 3.6 mm, lie too close to the CT's bony floor). No sideways moment arm read: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.278 of flexor_digitorum_profundus's peak force (weight 81.7 of 293.8). Held on a pulley at each joint it crosses, of radius its moment arm: held at mcp_flexion 10.00 mm before the joint and 30.37 mm after it (0.590 of the next bone's 51.47 mm), mcp_deviation 0.00 mm (offset), mcp_flexion 11.45 mm, pip_flexion 11.81 mm, with a cam to 10.4 θ² -12.9 θ +13.8 mm over 0.05-1.10 rad, dip_flexion 7.77 mm, with a cam to 21 θ² -13.3 θ +8.6 mm over 0.06-0.62 rad. FDP slip to the middle finger's distal phalanx; share from holzbaur2005's per-compartment forces (68.3, 81.7, 64.1, 79.7 N). At the knuckle, the index's mean FDP MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.9955 for this finger; derived). At the PIP and DIP, franko2011's means (Table 1): 11.81 and 7.77 mm (R22c section 3.1's default; an1983's index values, 6.5 and 3.6 mm, lie too close to the CT's bony floor). No sideways moment arm read: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Hand H2l: held at the knuckle to the A2 pulley's distal edge, 0.59 of the proximal phalanx from its base (iruretagoiena2024a2us, full, CC BY: 36 fingers of 9 hands, 5 fresh-frozen arms, 74-80 y, sex not reported, calliper; the edge 16.2 (1.8) mm from the phalanx's head of 39.5 (5.5) mm; derived), taken from the joint's centre over the joint-to-joint length (judgement); the point before keeps the knuckle's 10 mm lead (judgement: no source places the palmar aponeurosis or A1 pulley's proximal edge on the bone). With the 6 mm lead the two points passed each other at 75-84 deg of MCP flexion and the path jumped there by twice its sideways offset. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -7773,9 +7773,9 @@
           {
             "body": "ring_proximal",
             "at": [
-              0.151046011,
-              0.7318288282,
-              0.2500791262
+              0.1613847211,
+              0.711798474,
+              0.2507232179
             ]
           },
           {
@@ -7829,7 +7829,7 @@
                 ],
                 "radius": 0.010575,
                 "sense": "negative",
-                "least_turn": -2.4910194511,
+                "least_turn": -1.7836228653,
                 "held": true,
                 "friction": 0.03
               }
@@ -7923,7 +7923,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.218 of flexor_digitorum_profundus's peak force (weight 64.1 of 293.8). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 0.00 mm (offset), mcp_flexion 10.57 mm, pip_flexion 9.49 mm, with a cam to 15.7 θ² -18.6 θ +14.1 mm over 0.06-0.96 rad, dip_flexion 7.00 mm, with a cam to 13.7 θ² -11.2 θ +8.1 mm over 0.06-1.02 rad. FDP slip to the ring finger's distal phalanx; share from holzbaur2005's per-compartment forces (68.3, 81.7, 64.1, 79.7 N). At the knuckle, the index's mean FDP MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.9196 for this finger; derived). At the PIP and DIP, franko2011's means (Table 1): 9.49 and 7.0 mm (R22c section 3.1's default; an1983's index values, 6.5 and 3.6 mm, lie too close to the CT's bony floor). No sideways moment arm read: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.218 of flexor_digitorum_profundus's peak force (weight 64.1 of 293.8). Held on a pulley at each joint it crosses, of radius its moment arm: held at mcp_flexion 10.00 mm before the joint and 28.55 mm after it (0.590 of the next bone's 48.39 mm), mcp_deviation 0.00 mm (offset), mcp_flexion 10.57 mm, pip_flexion 9.49 mm, with a cam to 15.7 θ² -18.6 θ +14.1 mm over 0.06-0.96 rad, dip_flexion 7.00 mm, with a cam to 13.7 θ² -11.2 θ +8.1 mm over 0.06-1.02 rad. FDP slip to the ring finger's distal phalanx; share from holzbaur2005's per-compartment forces (68.3, 81.7, 64.1, 79.7 N). At the knuckle, the index's mean FDP MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.9196 for this finger; derived). At the PIP and DIP, franko2011's means (Table 1): 9.49 and 7.0 mm (R22c section 3.1's default; an1983's index values, 6.5 and 3.6 mm, lie too close to the CT's bony floor). No sideways moment arm read: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Hand H2l: held at the knuckle to the A2 pulley's distal edge, 0.59 of the proximal phalanx from its base (iruretagoiena2024a2us, full, CC BY: 36 fingers of 9 hands, 5 fresh-frozen arms, 74-80 y, sex not reported, calliper; the edge 16.2 (1.8) mm from the phalanx's head of 39.5 (5.5) mm; derived), taken from the joint's centre over the joint-to-joint length (judgement); the point before keeps the knuckle's 10 mm lead (judgement: no source places the palmar aponeurosis or A1 pulley's proximal edge on the bone). With the 6 mm lead the two points passed each other at 75-84 deg of MCP flexion and the path jumped there by twice its sideways offset. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -7951,9 +7951,9 @@
           {
             "body": "little_proximal",
             "at": [
-              0.152354618,
-              0.7394331095,
-              0.2344686527
+              0.1597440846,
+              0.7245079237,
+              0.2323965186
             ]
           },
           {
@@ -8007,7 +8007,7 @@
                 ],
                 "radius": 0.009652,
                 "sense": "negative",
-                "least_turn": -2.3870313234,
+                "least_turn": -1.7665629815,
                 "held": true,
                 "friction": 0.03
               }
@@ -8101,7 +8101,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "0.271 of flexor_digitorum_profundus's peak force (weight 79.7 of 293.8). Held on a pulley at each joint it crosses, of radius its moment arm: mcp_deviation 0.00 mm (offset), mcp_flexion 9.65 mm, pip_flexion 8.61 mm, with a cam to 16.4 θ² -21.8 θ +14.2 mm over 0.05-1.32 rad, dip_flexion 8.69 mm, with a cam to 15 θ² -8.3 θ +8.7 mm over 0.05-0.61 rad. FDP slip to the little finger's distal phalanx; share from holzbaur2005's per-compartment forces (68.3, 81.7, 64.1, 79.7 N). At the knuckle, the index's mean FDP MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.8393 for this finger; derived). At the PIP and DIP, franko2011's means (Table 1): 8.61 and 8.69 mm (R22c section 3.1's default; an1983's index values, 6.5 and 3.6 mm, lie too close to the CT's bony floor). No sideways moment arm read: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "0.271 of flexor_digitorum_profundus's peak force (weight 79.7 of 293.8). Held on a pulley at each joint it crosses, of radius its moment arm: held at mcp_flexion 10.00 mm before the joint and 22.78 mm after it (0.590 of the next bone's 38.61 mm), mcp_deviation 0.00 mm (offset), mcp_flexion 9.65 mm, pip_flexion 8.61 mm, with a cam to 16.4 θ² -21.8 θ +14.2 mm over 0.05-1.32 rad, dip_flexion 8.69 mm, with a cam to 15 θ² -8.3 θ +8.7 mm over 0.05-0.61 rad. FDP slip to the little finger's distal phalanx; share from holzbaur2005's per-compartment forces (68.3, 81.7, 64.1, 79.7 N). At the knuckle, the index's mean FDP MCP flexion moment arm over 0-90 deg (lee2015-finger, full, Table 2, from an1979's attachments; R22c section 3.1's default, which the in vivo MRI of martin2012 supports against franko2011's cadaver 15.5-16.8 mm), scaled to the other fingers by martin2012's in vivo FDS moment arms at neutral (index 11.2, middle 10.8-11.5, ring 10.1-10.5, little 9.1-9.7 mm; midpoints: 0.8393 for this finger; derived). At the PIP and DIP, franko2011's means (Table 1): 8.61 and 8.69 mm (R22c section 3.1's default; an1983's index values, 6.5 and 3.6 mm, lie too close to the CT's bony floor). No sideways moment arm read: centred (judgement). Hand H2b: at the PIP and DIP the pulley follows franko2011's angle-dependent curve for this finger (Table 2: derivatives of third-order fits of excursion against angle, the other joints held straight, 6 arms) through a cam, held at the end values beyond the fitted range (judgement); Table 1's mean, the slope of a first-order fit over the same arc, stays the pulley's radius. Hand H2l: held at the knuckle to the A2 pulley's distal edge, 0.59 of the proximal phalanx from its base (iruretagoiena2024a2us, full, CC BY: 36 fingers of 9 hands, 5 fresh-frozen arms, 74-80 y, sex not reported, calliper; the edge 16.2 (1.8) mm from the phalanx's head of 39.5 (5.5) mm; derived), taken from the joint's centre over the joint-to-joint length (judgement); the point before keeps the knuckle's 10 mm lead (judgement: no source places the palmar aponeurosis or A1 pulley's proximal edge on the bone). With the 6 mm lead the two points passed each other at 75-84 deg of MCP flexion and the path jumped there by twice its sideways offset. Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -9273,17 +9273,17 @@
           {
             "body": "thumb_metacarpal",
             "at": [
-              0.1486386409,
-              0.7610322892,
-              0.2966422113
+              0.1492049257,
+              0.7595718733,
+              0.2979177139
             ]
           },
           {
             "body": "thumb_proximal",
             "at": [
-              0.1491075323,
-              0.7588124308,
-              0.297921795
+              0.1526009844,
+              0.7471593553,
+              0.3026640176
             ]
           },
           {
@@ -9367,7 +9367,7 @@
                 ],
                 "radius": 0.01663,
                 "sense": "negative",
-                "least_turn": -3.1482879387,
+                "least_turn": -2.7137831459,
                 "held": true,
                 "friction": 0.03,
                 "cam": {
@@ -9382,9 +9382,9 @@
                   ],
                   "pulley": 0.01663,
                   "zero": [
-                    0.3655511393,
-                    -0.7000560726,
-                    -0.6134279581
+                    0.4186110942,
+                    -0.9007304163,
+                    -0.1159718452
                   ],
                   "source": "franko2011"
                 }
@@ -9438,7 +9438,7 @@
             "of": "path in the hand",
             "kind": "derived",
             "source": "franko2011",
-            "note": "1.000 of flexor_pollicis_longus's peak force (weight 1 of 1). Held on a pulley at each joint it crosses, of radius its moment arm: cmc_flexion 3.08 mm, cmc_abduction -8.95 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +3.01 mm, internal rotation positive), mcp_abduction 0.10 mm (offset), mcp_flexion 16.63 mm, with a cam to 83.1 θ² -60.2 θ +25.2 mm over 0.02-0.59 rad, ip_flexion 11.74 mm, with a cam to 39.4 θ² -33.7 θ +17.9 mm over 0.03-0.64 rad. Hand H2h: the CMC's flexion and abduction arms are smutz1998's +14.30 and +0.20 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). At the CMC smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive): flexion 14.3, abduction 0.2 mm; at the MCP and IP, franko2011's FPL means (Table 1): 16.63 and 11.74 mm (R22c section 3.3); MCP abduction 0.1 mm (smutz1998). Hand H2b: at the MCP and IP the pulley follows franko2011's FPL curves (Table 2) through a cam, held at the end values beyond the fitted range (judgement). Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Table 7: one fresh-frozen right arm, F 87 y, Optotrak): the tendon's two printed via points either side of the CMC (on the carpus, MC3 segment, and on the first metacarpal), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +3.01 mm (internal rotation positive; R28a section 1.2). Before, the line from the abduction pulley to the MCP's gave -7.0 mm (hand H2f). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+            "note": "1.000 of flexor_pollicis_longus's peak force (weight 1 of 1). Held on a pulley at each joint it crosses, of radius its moment arm: cmc_flexion 3.08 mm, cmc_abduction -8.95 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +3.01 mm, internal rotation positive), held at mcp_flexion 1.98 mm before the joint and 17.06 mm after it (0.506 of the next bone's 33.71 mm), mcp_abduction 0.10 mm (offset), mcp_flexion 16.63 mm, with a cam to 83.1 θ² -60.2 θ +25.2 mm over 0.02-0.59 rad, ip_flexion 11.74 mm, with a cam to 39.4 θ² -33.7 θ +17.9 mm over 0.03-0.64 rad. Hand H2h: the CMC's flexion and abduction arms are smutz1998's +14.30 and +0.20 mm, measured about an orthogonal, intersecting description (flexion parallel to the MCP's), expressed about the model's crisco2015 axes through the tendon's moment about the CMC's centre (derived: tools/research/h2h/h2h_cmc_levers.py; hand-h2h.md section 1). At the CMC smutz1998's moment arms (7 fresh-frozen hands, excursion; as tabulated in valerocuevas2003 Table 1, key pinch posture; R18e section 1.3), signs from the actions smutz1998 names (flexion, abduction positive): flexion 14.3, abduction 0.2 mm; at the MCP and IP, franko2011's FPL means (Table 1): 16.63 and 11.74 mm (R22c section 3.3); MCP abduction 0.1 mm (smutz1998). Hand H2b: at the MCP and IP the pulley follows franko2011's FPL curves (Table 2) through a cam, held at the end values beyond the fitted range (judgement). Hand H2l: held at the MCP from the A1 pulley's proximal edge, 1.98 mm before the joint (gnanasekaran2018landmarks, abstract: 1.98 (1.61) mm proximal of the MCP crease, 55 fresh-frozen thumbs, sex not reported), to the oblique pulley's distal edge, 20.40 mm after it (its proximal edge 15.72 (3.22) mm distal of the crease, the same study, plus its width 4.68 (1.13) mm, gnanasekaran2018morph, full, the same thumbs), 0.506 of the proximal phalanx's 40.3 mm (valerocuevas2003, palpation, 7 subjects, 5 F and 2 M); the crease taken as the joint's line (judgement). The held pulley stands for A1, the variable annular pulley and the oblique pulley together (kim2005thumbpulley: A1 on the volar plate and the phalanx's base, Av over the proximal half of the shaft, the oblique beyond). With the 4 mm leads the points passed each other at 28 deg of MCP flexion and the path jumped 0.80 mm there. Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Table 7: one fresh-frozen right arm, F 87 y, Optotrak): the tendon's two printed via points either side of the CMC (on the carpus, MC3 segment, and on the first metacarpal), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +3.01 mm (internal rotation positive; R28a section 1.2). Before, the line from the abduction pulley to the MCP's gave -7.0 mm (hand H2f). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
           }
         ]
       },
@@ -11273,9 +11273,9 @@
                 {
                   "body": "index_proximal",
                   "at": [
-                    0.1520614315,
-                    0.7249807833,
-                    0.284957686
+                    0.1605313117,
+                    0.706487942,
+                    0.2908546851
                   ]
                 },
                 {
@@ -11329,7 +11329,7 @@
                       ],
                       "radius": 0.0115,
                       "sense": "negative",
-                      "least_turn": -2.5455485057,
+                      "least_turn": -1.8533567795,
                       "held": true,
                       "friction": 0.03
                     }
@@ -11630,9 +11630,9 @@
                 {
                   "body": "middle_proximal",
                   "at": [
-                    0.1525050789,
-                    0.7281151871,
-                    0.2683009176
+                    0.1644914327,
+                    0.7071216249,
+                    0.2713573628
                   ]
                 },
                 {
@@ -11686,7 +11686,7 @@
                       ],
                       "radius": 0.011448,
                       "sense": "negative",
-                      "least_turn": -2.5558483227,
+                      "least_turn": -1.8232295008,
                       "held": true,
                       "friction": 0.03
                     }
@@ -11987,9 +11987,9 @@
                 {
                   "body": "ring_proximal",
                   "at": [
-                    0.151046011,
-                    0.7318288282,
-                    0.2500791262
+                    0.1613847211,
+                    0.711798474,
+                    0.2507232179
                   ]
                 },
                 {
@@ -12043,7 +12043,7 @@
                       ],
                       "radius": 0.010575,
                       "sense": "negative",
-                      "least_turn": -2.4910194511,
+                      "least_turn": -1.7836228653,
                       "held": true,
                       "friction": 0.03
                     }
@@ -12344,9 +12344,9 @@
                 {
                   "body": "little_proximal",
                   "at": [
-                    0.152354618,
-                    0.7394331095,
-                    0.2344686527
+                    0.1597440846,
+                    0.7245079237,
+                    0.2323965186
                   ]
                 },
                 {
@@ -12400,7 +12400,7 @@
                       ],
                       "radius": 0.009652,
                       "sense": "negative",
-                      "least_turn": -2.3870313234,
+                      "least_turn": -1.7665629815,
                       "held": true,
                       "friction": 0.03
                     }

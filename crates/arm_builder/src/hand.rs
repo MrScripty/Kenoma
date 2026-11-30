@@ -305,8 +305,29 @@ pub struct HandTendonSpec {
     /// Its measured line across the thumb CMC's axial rotation (hand H2g).
     #[serde(default)]
     pub measured: Option<MeasuredLineSpec>,
+    /// Where its sheath's pulleys hold it either side of a joint, by joint
+    /// (hand H2l), in place of the joint's leads.
+    #[serde(default)]
+    pub held: BTreeMap<String, HeldSpec>,
     pub source: String,
     pub note: String,
+}
+
+/// Where a flexor's sheath holds it either side of a joint (hand H2l): its
+/// path's points beside the joint's pulley. The held pulley stands for the
+/// sheath's pulleys together; its points must lie far enough apart that
+/// the turn the joint's range gives never carries one past the other (the
+/// thumb's MCP, with the 4 mm leads, did so at 28° of flexion).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HeldSpec {
+    /// The point before the joint, mm along the bone from the joint's
+    /// centre (the joint's lead when absent).
+    #[serde(default)]
+    pub before_mm: Option<f64>,
+    /// The point after it, as a share of the next bone's length (joint
+    /// centre to joint centre) from the joint's centre.
+    pub after_share: f64,
 }
 
 /// A thumb muscle's measured line (hand H2g; `mirakhorlo2016data`, mapped by
@@ -1665,6 +1686,7 @@ pub fn build(
         table.number(&["fingers", digit, "metacarpal", "floors", key])
     };
     let no_curves = BTreeMap::new();
+    let no_held = BTreeMap::new();
     let lay = |digit: &str,
                ends: &str,
                from: &str,
@@ -1674,6 +1696,7 @@ pub fn build(
                lead_first: Option<f64>,
                sheath: f64,
                curves: &BTreeMap<String, CurveSpec>,
+               held: &BTreeMap<String, HeldSpec>,
                source: &str,
                line: Option<&Line>|
      -> Result<Laid, BuildError> {
@@ -1681,6 +1704,36 @@ pub fn build(
         let mut wraps = Vec::new();
         let mut used = Vec::new();
         for (kind, mut crossing) in crossings_of(digit, ends, from, lead_first)? {
+            if let Some(found) = held.get(&kind) {
+                // Hand H2l: the sheath's measured holds, the next bone's
+                // length from this joint's centre to the next joint's.
+                let joints = &digits
+                    .get(digit)
+                    .ok_or_else(|| hand_error(format!("no digit {digit}")))?
+                    .joints;
+                let centre = crossing.joint.centre;
+                let next = joints
+                    .iter()
+                    .skip_while(|j| j.coordinate != crossing.joint.coordinate)
+                    .find(|j| (j.centre - centre).norm() > MM)
+                    .ok_or_else(|| {
+                        hand_error(format!(
+                            "{kind} on {digit}: no joint beyond it for its hold"
+                        ))
+                    })?;
+                let length = (next.centre - centre).norm();
+                if let Some(before) = found.before_mm {
+                    crossing.lead[0] = before * MM;
+                }
+                crossing.lead[1] = found.after_share * length;
+                used.push(format!(
+                    "held at {kind} {:.2} mm before the joint and {:.2} mm after it ({:.3} of the next bone's {:.2} mm)",
+                    crossing.lead[0] / MM,
+                    crossing.lead[1] / MM,
+                    found.after_share,
+                    length / MM
+                ));
+            }
             let arm = if on_floor.contains(&kind) {
                 -(floors(digit, &kind)? * scale + band) * MM
             } else {
@@ -1794,6 +1847,7 @@ pub fn build(
             None,
             friction.paratenon,
             &no_curves,
+            &no_held,
             &network.source,
             None,
         )?;
@@ -1816,6 +1870,7 @@ pub fn build(
             None,
             friction.paratenon,
             &no_curves,
+            &no_held,
             &network.source,
             None,
         )?;
@@ -1918,6 +1973,7 @@ pub fn build(
             None,
             sheath,
             &tendon.curves,
+            &tendon.held,
             &tendon.source,
             tendon.measured.as_ref().map(&line_of).as_ref(),
         )?;
@@ -2014,6 +2070,7 @@ pub fn build(
             Some(origin_mm * MM),
             0.0,
             &no_curves,
+            &no_held,
             &intrinsic.source,
             line.as_ref(),
         )?;
