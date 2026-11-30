@@ -37,9 +37,12 @@ const TAUT_ARCS: [(&str, f64, f64); 3] = [
     ("mcl_anterior_bundle_posterior_band", 85.0, 140.0),
     ("mcl_posterior_bundle", 80.0, 140.0),
 ];
-/// Strain of the anterior bundle at its greatest load in a test to failure
-/// (read in the review of Looney et al. 2026, Table 3).
-const FAILURE_STRAIN: f64 = 0.087;
+/// Strain of the anterior bundle at failure: the subject-weighted pool
+/// (elbow ligament round LG1; `elbow-spec.toml` `failure_strain.medial`) of
+/// its strain at the greatest load in a test to failure, 8.7 % (read in the
+/// review of Looney et al. 2026, Table 3), and its failure stretch in
+/// tension, 7.7 % (Jordan 2021, abstract): 8.2 %.
+const FAILURE_STRAIN: f64 = 0.082;
 
 struct Bundle {
     name: String,
@@ -481,7 +484,13 @@ impl Lab for LigamentBundlesLab {
                 source(
                     "looney2026",
                     "Strain of the anterior bundle at its greatest load in a test to \
-                     failure, 8.7 % (Table 3 of a review).",
+                     failure, 8.7 % (Table 3 of a review); pooled with Jordan 2021's \
+                     7.7 %, the 8.2 % the lab marks.",
+                ),
+                source(
+                    "jordan2021thesis",
+                    "Failure stretch of the anterior bundle in tension, 1.077 (11 \
+                     bundles; abstract).",
                 ),
                 source(
                     "bodyparts3d-2009",
