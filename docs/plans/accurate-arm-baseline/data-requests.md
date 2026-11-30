@@ -581,6 +581,21 @@ All listed, not sent. (`armstrong1978` of 1.R45a is now read in full: H2r.)
 | Mogk JPM, Keir PJ (2008) (`mogk2008`), full text | [10.1016/j.clinbiomech.2008.05.009](https://doi.org/10.1016/j.clinbiomech.2008.05.009) | The carpal tunnel's depth against wrist posture; with the capitate's centre, the anatomy that sets the levers (no source found gives the tendons' depth from the capitate) | H2r 2 | library |
 | New measurement: the finger flexors' wrist levers by tendon, both sides of neutral and across it, in women and men (excursion or MRI) | | The model's lever is taken to change linearly within 10° of neutral (judged); four hands of uncertain sex set its two means | H2r 2 | researchers |
 
+### 1.R46a From R46a (the intrinsic muscles' share of a maximal power grip, `r46a-interossei-grip.md`)
+
+All listed, not sent.
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Kozin SH et al. (1999) (`kozin1999`), full text; with Mahaffey's letter (`mahaffey1999`) and the authors' reply | [10.1053/jhsu.1999.jhsu24a0064](https://doi.org/10.1053/jhsu.1999.jhsu24a0064) | The grip lost to ulnar, median and combined wrist blocks with SDs, by sex, the wrist posture, the handle sizes and the block confirmation: turns the ulnar-block test into an acceptance target | R46a 1.1, 4 | library |
+| Wachter NJ et al. (2018) (`wachter2018ulnar`) and Wachter N et al. (2018) (`wachter2018median`), full texts | [10.1016/j.jht.2017.05.016](https://doi.org/10.1016/j.jht.2017.05.016), [10.1007/s00113-017-0323-4](https://doi.org/10.1007/s00113-017-0323-4) | A second ulnar-block grip loss (−26.9 %) and a median one (−13.4 %) with SDs, sex, wrist posture and JAMAR setting; whether the same people had both | R46a 1.1, 4 | library |
+| Long C et al. (1970) (`long1970`); Hall EA, Long C (1968), Electromyography (PMID 5730262) | [10.2106/00004623-197052050-00001](https://doi.org/10.2106/00004623-197052050-00001) | The interossei's and lumbricals' EMG in power grip as a fraction of their maximum | R46a 1.2 | library |
+| An KN et al. (1983) (`an1983`) and An KN et al. (1979) (`an1979`), full texts | [10.1016/0021-9290(83)90074-X](https://doi.org/10.1016/0021-9290(83)90074-X) | The interossei's MCP flexion moment arms against MCP angle: H1 uses 6.6 mm for all seven (`lee2015-finger`'s index dorsal) and H2 2.0 (dorsal) and 4.0 mm (palmar), with the sides swapped between the two | R46a 3.2, 5 | library |
+| Koh S et al. (2006) (`koh2006b`) and Buford WL et al. (2005) (`buford2005`), full texts | [10.1016/j.jhsa.2006.03.003](https://doi.org/10.1016/j.jhsa.2006.03.003) | The intrinsics' MCP flexion moment potential against MCP angle by finger (8–28 % at MCP 0°) | R46a 1.3 | library |
+| Mannerfelt L (1966) (`mannerfelt1966`) | [10.3109/ort.1966.37.suppl-87.01](https://doi.org/10.3109/ort.1966.37.suppl-87.01) | Grip and pinch in ulnar paralysis and in blocks of normal hands | R46a 1.1 | library |
+| Popp WL et al. (2023) (`popp2023wrist`), full text | [10.1152/jn.00420.2020](https://doi.org/10.1152/jn.00420.2020) | FDI's EMG against wrist angle at maximal precision grip (11 angles) | R46a 2 | library |
+| New measurement: interossei EMG (fine wire) or an ulnar block's grip loss at maximal cylinder grip with the wrist braced at 30° of extension, 0, and 30° and 45° of flexion, women and men | | Whether the intrinsics' share changes with the wrist; no study measured it | R46a 2 | researchers |
+
 
 ### 1.ST3 From soft-tissue rounds ST2/ST3 (skin, fat and pads, `soft-tissue-st2-st3.md`)
 

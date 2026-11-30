@@ -3037,3 +3037,125 @@ fn why_the_gathered_pinches_meet_only_at_the_cmcs_flexion_stop() -> TestResult {
     }
     Ok(())
 }
+
+/// A finger muscle's group, for research lane R46a's breakdown.
+fn group_of(muscle: &str) -> &'static str {
+    if muscle.starts_with("flexor_digitorum_superficialis") {
+        "FDS"
+    } else if muscle.starts_with("flexor_digitorum_profundus") {
+        "FDP"
+    } else if muscle.contains("interosseous") {
+        "interossei"
+    } else if muscle.starts_with("lumbrical") {
+        "lumbricals"
+    } else if muscle.ends_with("digiti_minimi") && !muscle.starts_with("extensor") {
+        "hypothenar"
+    } else if muscle.starts_with("extensor") {
+        "extensors"
+    } else {
+        "other"
+    }
+}
+
+/// Research lane R46a: H2's grip broken down, to set beside H1's lumped
+/// interossei (`finger_flexors.rs` (f)). At the measured grip posture, the
+/// wrist at 35° of extension (`odriscoll1992grip`'s self-selected), 0, 30
+/// and 45° of flexion: the largest grip; with the nerve blocks' muscles off
+/// (an ulnar block at the wrist: the seven interossei, the third and fourth
+/// lumbricals, ADM and FDM; a median block at the wrist: the first and
+/// second lumbricals; both: every finger intrinsic); with the long flexors
+/// off (the intrinsics alone); and the LP's force and MCP flexion moment by
+/// group at the full grip (one optimal vertex; the blocks are the robust
+/// measure).
+#[test]
+#[ignore = "a printed diagnosis (research lane R46a)"]
+fn diagnose_the_intrinsics_share_of_the_grip() -> TestResult {
+    let arm = hand_arm()?;
+    let (handle, base) = settled(&arm)?;
+    let ulnar: Vec<&str> = INTRINSICS
+        .iter()
+        .copied()
+        .filter(|m| !matches!(*m, "lumbrical_1" | "lumbrical_2"))
+        .collect();
+    let median = ["lumbrical_1", "lumbrical_2"];
+    let mcps: Vec<String> = FINGERS.iter().map(|f| format!("{f}_mcp_flexion")).collect();
+    for wrist in [-35.0, 0.0, 30.0, 45.0] {
+        let q = at_wrist(&arm, &base, wrist)?;
+        let (full, _, pattern) = largest_grip(&arm, &handle, &q, &[], true, true)?;
+        let long: Vec<&str> = pattern
+            .iter()
+            .map(|(m, _)| m.as_str())
+            .filter(|m| matches!(group_of(m), "FDS" | "FDP"))
+            .collect();
+        let grip_without = |blocked: &[&str]| -> Result<f64, Box<dyn Error>> {
+            Ok(largest_grip(&arm, &handle, &q, blocked, true, true)?.0)
+        };
+        let u = grip_without(&ulnar)?;
+        let m = grip_without(&median)?;
+        let b = grip_without(&INTRINSICS)?;
+        let alone = grip_without(&long)?;
+        println!(
+            "wrist {wrist:.0}°: grip {full:.1} N; ulnar block {u:.1} ({:.1} % less), median block {m:.1} ({:.1} %), both {b:.1} ({:.1} %); the intrinsics alone {alone:.1} N",
+            100.0 * (1.0 - u / full),
+            100.0 * (1.0 - m / full),
+            100.0 * (1.0 - b / full)
+        );
+        let mut groups: Vec<(&str, f64, f64, f64)> = Vec::new();
+        for (muscle, force) in &pattern {
+            let mut moment = 0.0;
+            for mcp in &mcps {
+                moment += common::moment_arm(&arm, muscle, mcp, &q)? * force;
+            }
+            let capacity = common::lp::capacity(&arm, muscle, &q)?;
+            let group = group_of(muscle);
+            match groups.iter_mut().find(|g| g.0 == group) {
+                Some(g) => {
+                    g.1 += force;
+                    g.2 += moment;
+                    g.3 += capacity;
+                }
+                None => groups.push((group, *force, moment, capacity)),
+            }
+        }
+        let flexing: f64 = groups.iter().map(|g| g.2.max(0.0)).sum();
+        for (group, force, moment, capacity) in &groups {
+            println!(
+                "  {group}: {force:.1} N of {capacity:.1} N capacity; MCP flexion moment {moment:.3} N m ({:.1} % of the flexing moment)",
+                100.0 * moment.max(0.0) / flexing
+            );
+        }
+        let extensors: Vec<&str> = pattern
+            .iter()
+            .map(|(m, _)| m.as_str())
+            .filter(|m| group_of(m) == "extensors")
+            .collect();
+        let (_, forces, _) = largest_grip(&arm, &handle, &q, &[], true, true)?;
+        println!(
+            "  the extensors blocked: {:.1} N; contact normal forces {}",
+            grip_without(&extensors)?,
+            forces
+                .iter()
+                .map(|(c, f)| format!("{} {f:.0}", c.body))
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+        if wrist == 0.0 {
+            for muscle in pattern.iter().map(|(m, _)| m.as_str()) {
+                if !matches!(group_of(muscle), "interossei" | "lumbricals" | "hypothenar") {
+                    continue;
+                }
+                let mut arms = Vec::new();
+                for finger in FINGERS {
+                    for joint in ["mcp_flexion", "pip_flexion", "dip_flexion"] {
+                        let r = common::moment_arm(&arm, muscle, &format!("{finger}_{joint}"), &q)?;
+                        if r.abs() > 1e-6 {
+                            arms.push(format!("{finger} {joint} {:.2}", r * 1e3));
+                        }
+                    }
+                }
+                println!("  {muscle} levers, mm: {}", arms.join(", "));
+            }
+        }
+    }
+    Ok(())
+}
