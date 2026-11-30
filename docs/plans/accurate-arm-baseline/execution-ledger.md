@@ -3854,3 +3854,20 @@ Report: `reports/tissue-s1-stress.md`. Branch from `feature/accurate-arm-baselin
   - No book-pass items: no chapter quote changed.
 - **Found:** `spec.toml` and R13a cite `vymazalova2015` and `mistry2021`. Neither is registered, and `mistry2021`'s DOI is not in Crossref.
 - **Checks:** `sources.py check`, 2,518 ok (2,527 after merging the latest feature branch).
+
+## 2026-11-30 — Research lane R45a: the finger flexors' operating lengths and the grip with the wrist flexed
+
+- **Report:** `reports/r45a-finger-flexor-lengths.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed. One research helper read the wrist levers, excursions and EMG studies.
+- **Script:** `tools/research/r45a/r45a_grip_lengths.py` (`python3 -I`, 5 of 5 checks; output `out_r45a_grip_lengths.txt`). It reproduces H2m's 40° moments and H2p's 5.7 % at 30° on the model's force–length curve, then applies the measured changes.
+- **Findings:**
+  - **No FDS, FDP or FPL sarcomere length** has been measured intraoperatively or by microendoscopy in any posture.
+  - **The one in-vivo anchor** is `hauraix2018` (11 men, ultrasound): FDS is at its optimum at MVC with the wrist at 0 and the fingers straight (0.947 against 0.949 of rest, derived). The model is already near that (FDS 0.97, FDP 0.99, derived).
+  - **H1 misses the PIP and DIP excursion** of the measured 48 mm grip posture: FDS 6.5 mm (0.077 L0) and FDP 13.7 mm (0.162 L0).
+  - **The model's wrist levers** (FDS 10.8, FDP 8.5 mm, derived) are short of `rolecki1978`'s cadaver levers (4 hands, 3 F and 1 M; sexes weighted equally FDS 16.4, FDP 16.4 mm).
+  - With both gaps closed on the measured anchor, the braced loss is 33–37 % at 30° and 52–57 % at 45° (derived; ±1 SD of the anchor gives 18–54 % and 34–69 %). Measured: 46.3 % and 43.6 %.
+  - **Other mechanisms:** compliance −1 to −3, extensor passive pull +1 to +5 (judged), friction about +1 point. FDS EMG at maximal grip is 18–24 % lower in flexion (lead).
+  - Braced and free losses are alike in vivo.
+- **Correction:** H2m's "flexor EMG stayed high in flexion (`mogk2003`)" holds below 70 % Gripmax, not at the maximum.
+- **Proposal:** a build lane in seven steps (report section 5). It starts with a diagnosis, then measured levers, the MVC anchor (FDP and FPL judged), and H1's tendons given H2's measured excursion. Nothing is to be tuned to the targets.
+- **Records:** `reference/sources/r45a.toml` (7 new sources); `data-requests.md` 1.R45a (listed, not sent); roadmap hand entry. No book-pass items: no chapter quote changed.
+- **Checks:** `sources.py check`, 2,541 ok.
