@@ -190,43 +190,253 @@ fn forearm_and_wrist_muscles_act_as_anatomy_says() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn three_forearm_extensors_bend_the_elbow_at_a_right_angle() -> TestResult {
-    // Gray 1918 (p. 323) has the extensors of the forearm assisting
-    // extension of the elbow. In the model three of them straighten the
-    // elbow only near full extension and bend it at a right angle, with the
-    // forearm in neutral rotation: a deviation stated in the build report.
-    let arm = common::variant::arm(Tendon::Rigid)?;
-    let straight = pose(&arm, &[("elbow_flexion", 0.0)])?;
-    let bent = pose(&arm, &[("elbow_flexion", 90.0)])?;
-    for (muscle, at_right_angle) in [
-        ("extensor_carpi_radialis_brevis", 15.8),
-        // 3.9 mm until carpus round 3 moved its wrist holds; 4.0 until joint
-        // round 15 seated the ulnar head in the notch (the forearm's axis
-        // turned 0.7°); 3.9 until carpus round 4 put its held point on the
-        // ulna in the groove beside the styloid (a quote of the model).
-        ("extensor_carpi_ulnaris", 4.2),
-        // 6.7 mm until joint round 15.
-        ("extensor_digitorum", 6.6),
+/// A muscle's elbow flexion moment arm straight and at a right angle (m).
+type ElbowLevers = (&'static str, f64, f64);
+
+/// The elbow flexion moment arms of three forearm extensors, straight and at
+/// a right angle, with the forearm in neutral rotation (positive flexes).
+fn three_extensors_elbow_levers(arm: &Arm) -> Result<Vec<ElbowLevers>, Box<dyn Error>> {
+    let straight = pose(arm, &[("elbow_flexion", 0.0)])?;
+    let bent = pose(arm, &[("elbow_flexion", 90.0)])?;
+    let mut levers = Vec::new();
+    for muscle in [
+        "extensor_carpi_radialis_brevis",
+        "extensor_carpi_ulnaris",
+        "extensor_digitorum",
     ] {
-        let extended = moment_arm(&arm, muscle, "elbow_flexion", &straight)?;
-        let flexed = moment_arm(&arm, muscle, "elbow_flexion", &bent)?;
+        let extended = moment_arm(arm, muscle, "elbow_flexion", &straight)?;
+        let flexed = moment_arm(arm, muscle, "elbow_flexion", &bent)?;
         println!(
-            "{muscle}: elbow flexion moment arm {:.1} mm straight, {:.1} mm at 90°",
+            "{muscle}: elbow flexion moment arm {:.2} mm straight, {:.2} mm at 90°",
             extended * 1e3,
             flexed * 1e3
         );
+        levers.push((muscle, extended, flexed));
+    }
+    Ok(levers)
+}
+
+#[test]
+fn three_forearm_extensors_elbow_levers_are_the_models_own() -> TestResult {
+    // A regression pin on the model's own levers, not a measurement.
+    // Until own-mesh stage 4b the three straightened the elbow near full
+    // extension and bent it at a right angle (90°: ECRB 15.8, ECU 4.2, ED
+    // 6.6 mm; ECU 3.9 until carpus round 3, 4.0 until joint round 15, 3.9
+    // until carpus round 4; ED 6.7 until joint round 15), a deviation the
+    // build report stated. Stage 4b put their origins on `bernholt2020`'s
+    // footprints, in front of and below the lateral epicondyle; at 90° all
+    // three now extend the elbow, and ECRB flexes it near straight. Split
+    // from the comparison with Gray below and re-pinned in quotes lane Q2
+    // (2026-11-30). Re-pinned in elbow round E2 (2026-11-30): ECRB's line
+    // now arises at the proximal point of its measured footprint and bends
+    // the elbow at both angles (4.86 and −5.33 mm before).
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let levers = three_extensors_elbow_levers(&arm)?;
+    for ((muscle, extended, flexed), (straight_mm, right_angle_mm)) in
+        levers
+            .iter()
+            .zip([(0.72, 4.92), (-2.91, -4.70), (-2.71, -0.97)])
+    {
+        assert!(
+            (extended * 1e3 - straight_mm).abs() < 0.05,
+            "{muscle} straight: {:.2} mm",
+            extended * 1e3
+        );
+        assert!(
+            (flexed * 1e3 - right_angle_mm).abs() < 0.05,
+            "{muscle} at 90°: {:.2} mm",
+            flexed * 1e3
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn ecu_and_extensor_digitorum_assist_elbow_extension_as_gray_says() -> TestResult {
+    // Gray 1918's muscle-by-muscle Actions (p. 456) give extensor carpi
+    // ulnaris ("by its continued action it extends the elbow-joint") and
+    // extensor digitorum ("and finally the elbow") an extending action at
+    // the elbow: a source's statement, so this check is not re-pinned. It
+    // is asked straight and at 90° (quotes lane Q2, 2026-11-30). Gray gives
+    // extensor carpi radialis brevis no elbow action (p. 456), so elbow
+    // round E2 (2026-11-30; research lane R50a section 4.2) took it out of
+    // this check, which was `three_forearm_extensors_assist_…`. The p. 323
+    // sentence the check used to cite groups "the Extensors of the wrist",
+    // ECRL among them, whom Gray (p. 456) and every measurement make an
+    // elbow flexor. ECRB's elbow lever is compared with measurement in
+    // `the_ecrb_line_turns_the_elbow_as_ettemas_three_arms_do`.
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let named = ["extensor_carpi_ulnaris", "extensor_digitorum"];
+    for (muscle, extended, flexed) in three_extensors_elbow_levers(&arm)?
+        .into_iter()
+        .filter(|lever| named.contains(&lever.0))
+    {
         assert!(
             extended < 0.0,
             "{muscle} straight: {:.1} mm",
             extended * 1e3
         );
-        assert!(
-            (flexed * 1e3 - at_right_angle).abs() < 0.05,
-            "{muscle} at 90°: {:.1} mm",
-            flexed * 1e3
+        assert!(flexed < 0.0, "{muscle} at 90°: {:.1} mm", flexed * 1e3);
+    }
+    Ok(())
+}
+
+/// The range (low, high; m) of `ettema1998`'s three arms' ECRB elbow moment
+/// arms at each of `flexions` (degrees of flexion). Table 2 prints the
+/// included angle, 180 less the flexion, read as the staged body's test in
+/// `tissue_muscles.rs` reads it.
+fn ettema_ecrb_elbow_ranges(flexions: &[f64]) -> Result<Vec<(f64, f64)>, Box<dyn Error>> {
+    let table = measurements("a_ettema1998_table2_elbow_forearm_moment_arms.csv")?;
+    let mut ranges = Vec::new();
+    for flexion in flexions {
+        let printed = 180.0 - flexion;
+        let values: Vec<f64> = table
+            .iter()
+            .filter(|row| {
+                row.get("abbreviation").map(String::as_str) == Some("ECRB")
+                    && row.get("motion").map(String::as_str) == Some("elbow flexion-extension")
+                    && row
+                        .get("joint_angle_orig")
+                        .and_then(|a| a.parse::<f64>().ok())
+                        == Some(printed)
+            })
+            .map(|row| number(row, "moment_arm_m"))
+            .collect::<Result<_, _>>()?;
+        if values.len() != 3 {
+            return Err(format!("three arms at {printed} degrees: {values:?}").into());
+        }
+        ranges.push(
+            values
+                .iter()
+                .fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), v| {
+                    (low.min(*v), high.max(*v))
+                }),
         );
     }
+    Ok(ranges)
+}
+
+/// Elbow round E2: ECRB's line turns the elbow as three cadaver arms did,
+/// by the criterion of the staged body's test
+/// (`tissue_muscles::the_staged_ecrb_body_turns_the_elbow_as_ettemas_three_arms_do`).
+/// `ettema1998` (Table 2; three embalmed arms, sex and age not reported)
+/// replaced each muscle by a string from origin to insertion and took the
+/// moment arm as the slope of its length against the elbow angle, like for
+/// like with a line model's: flexion, within the three arms' range, at 60,
+/// 85 and 110 degrees of flexion (0.7 to 13.9, 1.3 to 17.0 and 3.4 to 19.7
+/// mm). Ettema's fit spans the forearm from 30° of supination to 30° of
+/// pronation about mid-prone (a truncated fit, the forearm's effect
+/// averaged) with the hand plated at neutral, so the model is asked both at
+/// mid-prone (0°) and as the mean over −30°, 0° and +30°, the wrist
+/// straight and the other joints at zero. From own-mesh stage 4b the line
+/// arose at the midpoint of `bernholt2020`'s footprint and straightened the
+/// elbow here (−2.2, about −4.9 and −6.6 mm at mid-prone); E2 moved it to
+/// the footprint's proximal point, the staged body's (research lane R50a;
+/// the lead's decision).
+#[test]
+fn the_ecrb_line_turns_the_elbow_as_ettemas_three_arms_do() -> TestResult {
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let brevis = "extensor_carpi_radialis_brevis";
+    let flexions = [60.0, 85.0, 110.0];
+    let ranges = ettema_ecrb_elbow_ranges(&flexions)?;
+    let mut failures = Vec::new();
+    for (flexion, (low, high)) in flexions.iter().zip(&ranges) {
+        let at = |pronation: f64| -> Result<f64, Box<dyn Error>> {
+            let q = pose(
+                &arm,
+                &[
+                    ("elbow_flexion", *flexion),
+                    ("forearm_pronation", pronation),
+                ],
+            )?;
+            moment_arm(&arm, brevis, "elbow_flexion", &q)
+        };
+        let mid_prone = at(0.0)?;
+        let mean = (at(-30.0)? + mid_prone + at(30.0)?) / 3.0;
+        println!(
+            "ECRB line at {flexion:.0}°: {:+.2} mm mid-prone, {:+.2} mm over ±30° of forearm \
+             rotation; the three arms {:.1} to {:.1} mm",
+            mid_prone * 1e3,
+            mean * 1e3,
+            low * 1e3,
+            high * 1e3
+        );
+        for (what, lever) in [("mid-prone", mid_prone), ("over ±30°", mean)] {
+            if !(*low..=*high).contains(&lever) {
+                failures.push(format!(
+                    "{flexion:.0}° {what}: {:+.1} mm outside {:.1} to {:.1} mm",
+                    lever * 1e3,
+                    low * 1e3,
+                    high * 1e3
+                ));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("; "));
+    Ok(())
+}
+
+/// Elbow round E2 (research lane R50a section 4.2, test 3): ECRB's
+/// sarcomere length as the elbow bends, beside `lieber1997acta`'s surgical
+/// measurements. Printed, not asserted. Lieber measured 13 tennis-elbow
+/// patients (8 men, 5 women, median 53 y) under regional anaesthesia by
+/// laser diffraction of the distal fibres, the forearm pronated and the
+/// wrist "neutral" but not checked, at about 0, 30, 60 and 95° of elbow
+/// flexion. The paper prints only means, pooled over two groups whose
+/// curves are shifted by 30° (positions A to E), with no spreads, so no
+/// band can be drawn. R50a read each group's means from Fig. 2 and the
+/// pooled values (derived; seven patients with their minimum at 30°, six at
+/// 60°; the sexes within each group are not reported). The model: rigid
+/// tendon, forearm pronated 60°, wrist straight, the other joints at zero;
+/// fibre length over optimal times 2.7 µm, pennation's width kept
+/// (`norm_fibre_length`).
+#[test]
+fn ecrb_sarcomere_change_with_elbow_beside_lieber_1997() -> TestResult {
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let brevis = "extensor_carpi_radialis_brevis";
+    let optimal = 2.7;
+    let angles = [0.0, 30.0, 60.0, 95.0];
+    let model: Vec<f64> = angles
+        .iter()
+        .map(|flexion| -> Result<f64, Box<dyn Error>> {
+            let q = pose(
+                &arm,
+                &[("elbow_flexion", *flexion), ("forearm_pronation", 60.0)],
+            )?;
+            Ok(optimal * norm_fibre_length(&arm, brevis, &q)?)
+        })
+        .collect::<Result<_, _>>()?;
+    // R50a section 2.2 (derived from lieber1997acta's Fig. 2 and its pooled
+    // means), µm at 0, 30, 60 and 95°.
+    let minimum_at_30 = [3.62, 3.33, 3.92, 3.45];
+    let minimum_at_60 = [3.49, 3.75, 3.35, 3.68];
+    // lieber1997acta's pooled relative positions A to E (measured; the two
+    // groups shifted by 30° and pooled, so not angles).
+    let pooled = [3.49, 3.68, 3.34, 3.81, 3.45];
+    println!("ECRB sarcomere length (µm), forearm pronated 60°, wrist straight");
+    println!("elbow | model (change) | Lieber, minimum at 30° (7) | minimum at 60° (6)");
+    for (index, angle) in angles.iter().enumerate() {
+        println!(
+            "{angle:>4.0}° | {:.2} ({:+.2}) | {:.2} ({:+.2}) | {:.2} ({:+.2})",
+            model[index],
+            model[index] - model[0],
+            minimum_at_30[index],
+            minimum_at_30[index] - minimum_at_30[0],
+            minimum_at_60[index],
+            minimum_at_60[index] - minimum_at_60[0]
+        );
+    }
+    let (first, second) = (
+        minimum_at_30[3] - minimum_at_30[0],
+        minimum_at_60[3] - minimum_at_60[0],
+    );
+    println!(
+        "net change from 0 to 95°: model {:+.2} µm; the groups {first:+.2} and {second:+.2}, \
+         {:+.2} µm weighted by number (7 and 6)",
+        model[3] - model[0],
+        (7.0 * first + 6.0 * second) / 13.0
+    );
+    println!("Lieber's pooled positions A to E: {pooled:?} µm");
     Ok(())
 }
 

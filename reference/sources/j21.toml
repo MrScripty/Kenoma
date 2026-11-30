@@ -1,0 +1,31 @@
+# Joint round J21 (2026-11-30): the real elbow's curl past its contact law's
+# chosen overlap limit. Sources read for where that limit and the law's
+# stiffness come from, and for the curl's joint force. Format: README.md.
+
+[li2021cartilage]
+citation = "Li H, Li J, Yu S, Wu C, Zhang W (2021). The mechanical properties of tibiofemoral and patellofemoral articular cartilage in compression depend on anatomical regions. Scientific Reports 11:6128."
+doi = "10.1038/s41598-021-85716-2"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7969630/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Beagle dogs, 12 knees of 12 dogs, 3 y, sex not reported; unconfined uniaxial compression of full-thickness plugs to 60 % strain at 3, 30 and 300 %/min (n = 4 per rate). Table 1, tangent modulus at 300 %/min (5 %/s), medial femoral condyle: 1.28 +/- 0.61, 4.61 +/- 1.79, 12.79 +/- 3.11, 23.82 +/- 4.33 MPa at 10, 20, 30, 40 % strain (lateral 2.11, 5.76, 12.24, 22.89). Fung and Ogden laws fit; damage not assessed. J21: the measured curve stiffens about ten-fold from 10 to 30 % strain, where the model's -ln(1 - d/h) law stiffens 1.29-fold (our arithmetic); canine and unconfined, so a shape to compare, not an input."
+
+[liu2010gait]
+citation = "Liu F, Kozanek M, Hosseini A, Van de Velde SK, Gill TJ, Rubash HE, Li G (2010). In vivo tibiofemoral cartilage deformation during the stance phase of gait. Journal of Biomechanics 43(4):658-665."
+doi = "10.1016/j.jbiomech.2009.10.028"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/j.jbiomech.2009.10.028&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "not stated in the record"
+licence_class = "unknown"
+notes = "Eight healthy knees, MRI cartilage models and dual fluoroscopy during the stance phase of treadmill gait (under a second): peak compartmental contact deformation 7-23 % of the resting thickness, overlap over thickness (abstract). J21's helper read the full text (PMC2823844): 6 men and 2 women, 32-49 y, 0.67 m/s; 23 +/- 6 % medial and 16 +/- 4 % lateral. J21: living cartilage is pressed to about a quarter of its thickness within a second of walking, the size of the curl's 26 %."
+
+[kincaid2013]
+citation = "Kincaid BL, An KN (2013). Elbow joint biomechanics for preclinical evaluation of total elbow prostheses. Journal of Biomechanics 46(14):2331-2341."
+doi = "10.1016/j.jbiomech.2013.07.027"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "A model of the elbow's joint reaction through flexion for a weight held in the hand, used as the load profile of varadarajan2019 (Table 1 there: 100 N in the hand, a 1511 N humero-ulnar peak near 10 degrees, 15.1 times; a model result). Quasi-static. J21 read it through varadarajan2019 and the abstract (helper)."

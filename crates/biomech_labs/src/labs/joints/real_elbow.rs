@@ -35,7 +35,9 @@ const FAILURE_STRAIN: f64 = 0.082;
 /// forearm tipped further has left the joint.
 const LIMIT: f64 = 45.0;
 /// Overlap, as a share of the cartilage's thickness, beyond which the
-/// straight-line pressure law is not meant to be used.
+/// contact law is not meant to be used (chosen with the straight-line law;
+/// kept for the large-strain law the elbow has used since joint round 6, as
+/// `tests/real_elbow.rs` explains; joint round J21).
 const DEEPEST: f64 = 0.25;
 /// Valgus rotation of eight intact elbows under 2 N·m, in degrees, at 30°,
 /// 60°, 90° and 120° of bending (Liu et al. 2022, Table 2).

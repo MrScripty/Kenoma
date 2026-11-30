@@ -349,10 +349,18 @@ fn joint_levers_reproduces_the_worked_example() -> TestResult {
         // softer passive curve): before, biceps long 323.8 N and 14.76 N·m,
         // brachioradialis 194.5 and 14.31, brachialis 834.5 and 22.38,
         // triceps long 573.1 and −12.47; both sides 83.40 and −40.00 N·m.
-        ("biceps long", "45.57", "352.7", "16.07"), // 377.0, 17.14 before tissue round 14
+        // Re-pinned in quotes lane Q2 (2026-11-30) after own-mesh stage 4b's
+        // measured elbow attachments: before, biceps long 45.57 mm, 352.7 N
+        // and 16.07 N·m; triceps long −21.76 mm, 571.8 N and −12.44 N·m;
+        // both sides 83.36 and −38.30 N·m. The biceps inserts on the
+        // measured footprint; triceps long's insertion no longer caps its
+        // cylinder (24.5 mm, elbow round E1); ECRB, ECU and ED now extend
+        // the elbow at 90° (`bernholt2020`'s origins), moving to the
+        // negative side.
+        ("biceps long", "46.68", "355.1", "16.58"), // 377.0, 17.14 before tissue round 14
         ("brachioradialis", "73.59", "190.5", "14.02"), // 228.4, 11.74 before tissue round 14
         ("brachialis", "26.82", "825.2", "22.13"),  // 441.5, 11.85 before tissue round 14
-        ("triceps long", "−21.76", "571.8", "−12.44"),
+        ("triceps long", "−24.54", "570.3", "−13.99"),
     ] {
         quoted(&frame, &format!("{path}: moment arm"), moment_arm)?;
         quoted(&frame, &format!("{path}: force"), force)?;
@@ -362,12 +370,12 @@ fn joint_levers_reproduces_the_worked_example() -> TestResult {
     quoted(
         &frame,
         "Positive side: torque of all, fully active",
-        "83.36", // re-pinned in carpus round 7 (the pisiform turned as measured and re-seated on the Brown carpal database; flexor carpi ulnaris's tendon re-set) (83.37); 83.40 before passive round M1 (Q1); re-pinned by integration lane I1 (2026-11-28) after carpus round 4 (ECU held in its groove on the ulnar head, e4ee4249) (83.34); re-pinned after R26b's pronator teres fibres (book pass 2026-11-28) (83.71); Re-pinned again in the book pass 2026-11-28 after R26a's forearm fibre lengths (84.15; ECRL's force fell); re-pinned in the book pass 2026-11-28 (76.81 before); re-measured in the cleanup pass of 2026-11-19; 67.27 at 50.8 N/cm², 69.26 before tissue round 14
+        "80.63", // 79.87 before elbow round E2 (ECRB bends the elbow at 90° from its footprint's proximal point); 83.36 before own-mesh stage 4b (re-pinned in quotes lane Q2); re-pinned in carpus round 7 (the pisiform turned as measured and re-seated on the Brown carpal database; flexor carpi ulnaris's tendon re-set) (83.37); 83.40 before passive round M1 (Q1); re-pinned by integration lane I1 (2026-11-28) after carpus round 4 (ECU held in its groove on the ulnar head, e4ee4249) (83.34); re-pinned after R26b's pronator teres fibres (book pass 2026-11-28) (83.71); Re-pinned again in the book pass 2026-11-28 after R26a's forearm fibre lengths (84.15; ECRL's force fell); re-pinned in the book pass 2026-11-28 (76.81 before); re-measured in the cleanup pass of 2026-11-19; 67.27 at 50.8 N/cm², 69.26 before tissue round 14
     )?;
     quoted(
         &frame,
         "Negative side: torque of all, fully active",
-        "−38.30", // −40.00 before passive round M1 (Q1); re-pinned in the book pass 2026-11-28 (−39.60 before); re-measured in the cleanup pass of 2026-11-19; −34.27 at 50.8 N/cm²; −34.26 before tissue round 14; −32.39 before round P17's 85 mm medial head of triceps
+        "−41.20", // −41.84 before elbow round E2 (ECRB no longer straightens the elbow at 90°); −38.30 before own-mesh stage 4b (re-pinned in quotes lane Q2); −40.00 before passive round M1 (Q1); re-pinned in the book pass 2026-11-28 (−39.60 before); re-measured in the cleanup pass of 2026-11-19; −34.27 at 50.8 N/cm²; −34.26 before tissue round 14; −32.39 before round P17's 85 mm medial head of triceps
     )?;
 
     // The same numbers worked out from the model file: the path's moment
@@ -452,10 +460,6 @@ fn joint_levers_compares_elbow_peaks_with_murray_2002() -> TestResult {
             inside += 1;
         }
     }
-    // Nine of the nine are inside the measured range since carpus round 3
-    // placed the origins of brachioradialis and pronator teres at murray2002's
-    // Ds (re-pinned in the book pass 2026-11-28; seven before).
-    assert_eq!(inside, 9);
     // Step 2: brachioradialis is 76.9 mm against a mean of 77 mm (52.03 mm
     // before carpus round 3; re-pinned in the book pass 2026-11-28).
     quoted(&frame, "brachioradialis: largest, 20° to 120°", "76.86")?;
@@ -466,21 +470,52 @@ fn joint_levers_compares_elbow_peaks_with_murray_2002() -> TestResult {
     // 14.76 N·m" before); in the book pass 2026-11-28 ("45.5 mm, 14.70 N·m"
     // before); re-measured in the cleanup pass of 2026-11-19 (12.72 N·m at
     // 50.8 N/cm²; 17.14 N·m before tissue round 14).
-    assert!(labels(&frame).contains(&"45.6 mm, 16.07 N·m"));
+    // Re-pinned in quotes lane Q2 (2026-11-30) after own-mesh stage 4b put
+    // the biceps's insertion on its measured footprint ("45.6 mm, 16.07
+    // N·m" before).
+    assert!(labels(&frame).contains(&"46.7 mm, 16.58 N·m"));
+    // Nine of the nine were inside the measured range from carpus round 3
+    // (origins of brachioradialis and pronator teres at murray2002's Ds;
+    // re-pinned in the book pass 2026-11-28; seven before) to own-mesh stage
+    // 4b. A comparison with measurement, so not re-pinned: since stage 4b
+    // ECRL's origin is the midpoint of `bernholt2020`'s footprint and its
+    // peak, 25.6 mm, lies 0.4 mm below Murray's smallest, 26 mm (elbow round
+    // E1, section 4). Checked last, so that the model's own quotes above are
+    // still read (quotes lane Q2, 2026-11-30).
+    assert_eq!(inside, 9, "inside Murray's range");
     Ok(())
 }
 
 #[test]
 fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
-    // Step 3: with the elbow at 90° the three extensors from the lateral
-    // epicondyle bend it; at 20° they straighten it. Extensor digiti
-    // minimi straightens it at both. The muscles from the medial epicondyle
-    // bend it at 90°.
+    // Step 3: with the elbow at 90° extensor carpi ulnaris and extensor
+    // digitorum straighten it, as Gray (p. 456) has them extend it;
+    // extensor carpi radialis brevis, to which Gray gives no elbow action,
+    // bends it a little, as all three of `ettema1998`'s arms did. Extensor
+    // digiti minimi straightens it at 90° and 20°. The muscles from the
+    // medial epicondyle bend it at 90°. Until own-mesh stage 4b the three
+    // bent the elbow at 90° and straightened it at 20° (−3.243, −12.36 and
+    // −9.701 mm); from it to elbow round E2 their origins were the
+    // midpoints of `bernholt2020`'s footprints, and all three straightened
+    // the elbow at 90° (ECRB −5.334 mm), ECRB bending it at 20° (2.757 mm).
+    // Since E2 (2026-11-30) ECRB's line arises at the footprint's proximal
+    // point (the model's own levers, re-pinned).
     let bent = lab("joint-levers", &[])?.frame();
+    for path in ["extensor carpi ulnaris", "extensor digitorum"] {
+        assert!(
+            readout(&bent, &format!("{path}: moment arm"))? < 0.0,
+            "{path}"
+        );
+    }
+    println!(
+        "90°: ECRB {} mm",
+        shown(readout(
+            &bent,
+            "extensor carpi radialis brevis: moment arm"
+        )?)
+    );
+    quoted(&bent, "extensor carpi radialis brevis: moment arm", "4.920")?;
     for path in [
-        "extensor carpi radialis brevis",
-        "extensor carpi ulnaris",
-        "extensor digitorum",
         "pronator teres",
         "flexor carpi radialis",
         "palmaris longus",
@@ -495,16 +530,24 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
     assert!(readout(&bent, "extensor digiti minimi: moment arm")? < 0.0);
     // Re-pinned in the book pass 2026-11-28 (−3.159, −12.48 and −9.630 mm
     // before); re-measured in the cleanup pass of 2026-11-19 (−3.171, −12.48
-    // and −9.632 mm before carpus round 2 seated the hand).
+    // and −9.632 mm before carpus round 2 seated the hand). ECRB 2.757 mm
+    // before elbow round E2.
     let straight = lab("joint-levers", &[("elbow_flexion", 20.0)])?.frame();
+    println!(
+        "20°: ECRB {} mm",
+        shown(readout(
+            &straight,
+            "extensor carpi radialis brevis: moment arm"
+        )?)
+    );
     quoted(
         &straight,
         "extensor carpi radialis brevis: moment arm",
-        "−3.243",
+        "2.323",
     )?;
     // Re-pinned by integration lane I1 (2026-11-28) after carpus round 4 (ECU held in its groove on the ulnar head, e4ee4249): −12.47 before.
-    quoted(&straight, "extensor carpi ulnaris: moment arm", "−12.36")?;
-    quoted(&straight, "extensor digitorum: moment arm", "−9.701")?;
+    quoted(&straight, "extensor carpi ulnaris: moment arm", "−4.373")?;
+    quoted(&straight, "extensor digitorum: moment arm", "−2.868")?;
     assert!(readout(&straight, "extensor digiti minimi: moment arm")? < 0.0);
 
     // Step 4: raising the arm sideways from the side.
@@ -619,8 +662,10 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
 
     // Step 6: biceps turns the palm up, harder than any other path.
     let palm = lab("joint-levers", &[("joint", joint("forearm_pronation")?)])?.frame();
-    quoted(&palm, "biceps long: moment arm", "−10.38")?; // −10.41 before; re-pinned in the book pass 2026-11-28
-    quoted(&palm, "biceps short: moment arm", "−10.20")?;
+    // −10.38 and −10.20 before own-mesh stage 4b put the insertion on its
+    // measured footprint (re-pinned in quotes lane Q2, 2026-11-30).
+    quoted(&palm, "biceps long: moment arm", "−8.736")?; // −10.41 before; re-pinned in the book pass 2026-11-28
+    quoted(&palm, "biceps short: moment arm", "−8.534")?;
     let last: Vec<&str> = palm
         .readouts
         .iter()
@@ -820,8 +865,10 @@ fn joint_levers_lays_its_chart_out_for_a_phone() -> TestResult {
     // Re-pinned in Q1 (2026-11-29) after passive round M1: "45.6 mm,
     // 14.76 N·m" before. Re-pinned in the book pass 2026-11-28 (the biceps's
     // measured share, joint rounds 13-16): "45.5 mm, 14.70 N·m" in the
-    // cleanup pass of 2026-11-19.
-    assert!(labels(&lab.frame()).contains(&"45.6 mm, 16.07 N·m"));
+    // cleanup pass of 2026-11-19. Re-pinned in quotes lane Q2 (2026-11-30)
+    // after own-mesh stage 4b's measured biceps insertion: "45.6 mm, 16.07
+    // N·m" before.
+    assert!(labels(&lab.frame()).contains(&"46.7 mm, 16.58 N·m"));
     Ok(())
 }
 
@@ -922,22 +969,28 @@ fn fit_to_person_reproduces_the_worked_example() -> TestResult {
     // lengths of biceps, triceps and brachioradialis; the softer passive
     // curve): 68.24, 76.38, 0.977, 35.55, 39.86, 0.640 and by hand 76.53 and
     // 39.87 before.
-    quoted(&frame, "Elbow: bending: model at its own size", "71.72")?; // 71.61 before carpus round 7; since round 4 at the voluntary ceiling, 0.96; 64.67 fully active; 55.82 before tissue round 14; 55.92 before P17
-    quoted(&frame, "Elbow: bending: model", "80.31")?; // 80.19 before carpus round 7; 72.37 fully active; 62.43 before tissue round 14
+    // Re-pinned in quotes lane Q2 (2026-11-30) after own-mesh stage 4b's
+    // measured elbow attachments (the model's own values): 71.72, 80.31,
+    // 1.027, 36.55, 40.99, 0.658 and by hand 80.43 and 40.99 before.
+    // ECRB, ECU and ED, which bent the elbow at 90° before, now straighten
+    // it from `bernholt2020`'s origins, and triceps long and lateral have
+    // larger levers (elbow round E1): bending falls, straightening rises.
+    quoted(&frame, "Elbow: bending: model at its own size", "69.76")?; // 68.87 before elbow round E2; 71.72 before stage 4b; 71.61 before carpus round 7; since round 4 at the voluntary ceiling, 0.96; 64.67 fully active; 55.82 before tissue round 14; 55.92 before P17
+    quoted(&frame, "Elbow: bending: model", "78.13")?; // 77.14 before elbow round E2; 80.31 before stage 4b; 80.19 before carpus round 7; 72.37 fully active; 62.43 before tissue round 14
     quoted(&frame, "Elbow: bending: measured", "78.20")?;
-    quoted(&frame, "Elbow: bending: model ÷ measured", "1.027")?; // 1.025 before carpus round 7; 0.925 fully active; 0.798 before tissue round 14
+    quoted(&frame, "Elbow: bending: model ÷ measured", "0.999")?; // 0.986 before elbow round E2; 1.027 before stage 4b; 1.025 before carpus round 7; 0.925 fully active; 0.798 before tissue round 14
     quoted(
         &frame,
         "Elbow: straightening: model at its own size",
-        "36.55", // 36.61 fully active; 31.55 before tissue round 14; 29.67 before P17
+        "40.11", // 40.87 before elbow round E2; 36.55 before stage 4b; 36.61 fully active; 31.55 before tissue round 14; 29.67 before P17
     )?;
-    quoted(&frame, "Elbow: straightening: model", "40.99")?; // 41.04 fully active; 35.37 before tissue round 14
-    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.658")?; // 0.659 fully active; 0.568 before tissue round 14
+    quoted(&frame, "Elbow: straightening: model", "44.98")?; // 45.83 before elbow round E2; 40.99 before stage 4b; 41.04 fully active; 35.37 before tissue round 14
+    quoted(&frame, "Elbow: straightening: model ÷ measured", "0.722")?; // 0.736 before elbow round E2; 0.658 before stage 4b; 0.659 fully active; 0.568 before tissue round 14
                                                                         // The chapter's estimate by hand, the model's torque at its own size
                                                                         // times body mass times stature: 62.60 and 35.38 N·m.
     for (name, own, estimate) in [
-        ("Elbow: bending", 71.72, "80.43"), // 71.61 and 80.31 before carpus round 7; 68.24 and 76.53 before passive round M1 (Q1); 68.69 and 77.03 before R26b; 69.07 and 77.46 before R26a; 62.29 and 69.86 before the book pass 2026-11-28
-        ("Elbow: straightening", 36.55, "40.99"), // 35.55 and 39.87 before passive round M1 (Q1); 35.12 and 39.39 before
+        ("Elbow: bending", 69.76, "78.23"), // 68.87 and 77.24 before elbow round E2; 71.72 and 80.43 before own-mesh stage 4b; 71.61 and 80.31 before carpus round 7; 68.24 and 76.53 before passive round M1 (Q1); 68.69 and 77.03 before R26b; 69.07 and 77.46 before R26a; 62.29 and 69.86 before the book pass 2026-11-28
+        ("Elbow: straightening", 40.11, "44.98"), // 40.87 and 45.83 before elbow round E2; 36.55 and 40.99 before own-mesh stage 4b; 35.55 and 39.87 before passive round M1 (Q1); 35.12 and 39.39 before
     ] {
         let by_hand = own * 1.117 * 1.004;
         assert_eq!(format!("{by_hand:.2}"), estimate, "{name}");
@@ -1125,10 +1178,13 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
         // Re-counted in Q1 (2026-11-29) after passive round M1: bending the
         // elbow, every man but M4 (M2, M3 and M5 before); straightening it,
         // M3 (none before).
+        // Re-counted in quotes lane Q2 (2026-11-30) after own-mesh stage
+        // 4b's measured elbow attachments: bending the elbow, M2, M3 and M5
+        // (M1 too before, at 1.027; now 0.986).
         let expected = match motion {
             "Shoulder: pulling down" => 5,
             "Wrist: bending toward the palm" => 4,
-            "Elbow: bending" => 4,
+            "Elbow: bending" => 3,
             "Elbow: straightening" => 1,
             _ => 0,
         };
@@ -1162,19 +1218,22 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     // M2 1.302, means 1.104 and 0.976 before.
     // Re-pinned in Q1 (2026-11-29) after passive round M1: 76.38 and 77.56
     // N·m, 1.015, F5 2.56, M2 1.303 and 1.068, means 1.105 and 0.977 before.
-    quoted(&men[0], "Elbow: bending: model", "80.31")?; // 80.19 before carpus round 7; // 72.37 fully active; 62.43 before tissue round 14
-    quoted(&men[3], "Elbow: bending: model", "81.75")?; // 81.74 before hand round H2r (FDS, which crosses the elbow, at its measured operating length; re-pinned); 81.62 before carpus round 7; // 73.35 fully active; 63.02 before tissue round 14
+    // Re-pinned in quotes lane Q2 (2026-11-30) after own-mesh stage 4b's
+    // measured elbow attachments: 80.31 and 81.75 N·m, 1.018, F5 2.70, M2
+    // 1.371 and 1.125, means 1.164 and 1.030 before.
+    quoted(&men[0], "Elbow: bending: model", "78.13")?; // 77.14 before elbow round E2; 80.19 before carpus round 7; // 72.37 fully active; 62.43 before tissue round 14
+    quoted(&men[3], "Elbow: bending: model", "79.64")?; // 78.62 before elbow round E2; 81.75 before stage 4b; 81.74 before hand round H2r (FDS, which crosses the elbow, at its measured operating length; re-pinned); 81.62 before carpus round 7; // 73.35 fully active; 63.02 before tissue round 14
     quoted(&men[3], "Elbow: bending: measured", "82.10")?;
     let gain =
         readout(&men[3], "Elbow: bending: model")? / readout(&men[0], "Elbow: bending: model")?;
-    assert_eq!(format!("{gain:.3}"), "1.018"); // 1.015 before passive round M1 (Q1); 1.014 before the book pass 2026-11-28; 1.010 before tissue round 14
+    assert_eq!(format!("{gain:.3}"), "1.019"); // 1.018 before own-mesh stage 4b; 1.015 before passive round M1 (Q1); 1.014 before the book pass 2026-11-28; 1.010 before tissue round 14
                                                // By hand, body mass times stature would give 1.030.
     assert_eq!(format!("{:.3}", 1.778 / 1.727), "1.030");
     // Step 4: F5 is M4's size, so the model holds the same for her.
     let f5 = person(9, 0.0)?;
-    quoted(&f5, "Elbow: bending: model", "81.75")?; // 81.74 before hand round H2r (re-pinned); 81.62 before carpus round 7; 77.56 before passive round M1 (Q1); 77.50 before carpus round 4; 78.06 before R26b; 78.49 before R26a; 70.66 before the book pass 2026-11-28; 73.35 fully active; re-measured in the cleanup pass of 2026-11-19; 64.31 at 50.8 N/cm², 63.02 before tissue round 14
+    quoted(&f5, "Elbow: bending: model", "79.64")?; // 78.62 before elbow round E2; 81.75 before own-mesh stage 4b; 81.74 before hand round H2r (re-pinned); 81.62 before carpus round 7; 77.56 before passive round M1 (Q1); 77.50 before carpus round 4; 78.06 before R26b; 78.49 before R26a; 70.66 before the book pass 2026-11-28; 73.35 fully active; re-measured in the cleanup pass of 2026-11-19; 64.31 at 50.8 N/cm², 63.02 before tissue round 14
     quoted(&f5, "Elbow: bending: measured", "30.30")?;
-    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.70"); // 2.69 before carpus round 7; 2.56 before passive round M1 (Q1); 2.58 before R26b; 2.59 before R26a; 2.33 before the book pass 2026-11-28; 2.42 fully active; re-measured in the cleanup pass of 2026-11-19; 2.12 at 50.8 N/cm²; 2.08 before tissue round 14; 2.06 before
+    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.63"); // 2.59 before elbow round E2; 2.70 before own-mesh stage 4b; 2.69 before carpus round 7; 2.56 before passive round M1 (Q1); 2.58 before R26b; 2.59 before R26a; 2.33 before the book pass 2026-11-28; 2.42 fully active; re-measured in the cleanup pass of 2026-11-19; 2.12 at 50.8 N/cm²; 2.08 before tissue round 14; 2.06 before
                                                                          // Every woman bends the elbow less hard than the model made her size.
     for index in 5..10 {
         assert!(ratio(&person(index, 0.0)?, "Elbow: bending")? > 1.0);
@@ -1204,20 +1263,20 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     // re-measured in the cleanup pass of 2026-11-19 (1.081, 0.887, 0.916 and 0.810 at 50.8 N/cm²).
     // Re-pinned in the book pass 2026-11-28 (1.188, 0.974, 1.006 and 0.890
     // before).
-    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.371")?; // 1.369 before carpus round 7 (FCU's tendon re-set by the measured pisiform); 1.233 fully active; 1.062 before tissue round 14; 1.057 before the ruling, 1.064 before P17
+    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.335")?; // 1.318 before elbow round E2; 1.371 before own-mesh stage 4b; 1.369 before carpus round 7 (FCU's tendon re-set by the measured pisiform); 1.233 fully active; 1.062 before tissue round 14; 1.057 before the ruling, 1.064 before P17
     let cubed: Vec<Frame> = (0..5)
         .map(|index| person(index, 1.0))
         .collect::<Result<_, _>>()?;
-    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "1.125")?; // 1.123 before carpus round 7; 1.011 fully active; 0.871 before tissue round 14; 0.867; 0.872
+    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "1.095")?; // 1.081 before elbow round E2; 1.125 before own-mesh stage 4b; 1.123 before carpus round 7; 1.011 fully active; 0.871 before tissue round 14; 0.867; 0.872
     quoted(
         &men[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "1.164", // 1.162 before carpus round 7; 1.045 fully active; 0.897 before tissue round 14; 0.889; 0.899
+        "1.134", // 1.119 before elbow round E2; 1.164 before own-mesh stage 4b; 1.162 before carpus round 7; 1.045 fully active; 0.897 before tissue round 14; 0.889; 0.899
     )?;
     quoted(
         &cubed[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "1.030", // 1.028 before carpus round 7; 0.924 fully active; 0.793 before tissue round 14; 0.786; 0.795
+        "1.003", // 0.991 before elbow round E2; 1.030 before own-mesh stage 4b; 1.028 before carpus round 7; 0.924 fully active; 0.793 before tissue round 14; 0.786; 0.795
     )?;
     // All five men are heavier for their height than the atlas man, so the
     // second rule gives every one of them less muscle.
@@ -1259,10 +1318,15 @@ fn scaling_keeps_brachioradialis_and_biceps_inside_the_measured_range_only_over_
     let peak = |arm: &Arm, muscle: &str| -> Result<f64, Failure> {
         Ok(1e3 * peak_elbow_moment_arm(arm, muscle)?.0)
     };
+    // The peaks and the band are the model's own values; whether each peak
+    // lies in Murray's range is the measured check. Re-pinned in quotes lane
+    // Q2 (2026-11-30) after own-mesh stage 4b put the biceps's insertion on
+    // its measured footprint (R44a): the biceps's peaks were 46.1 and 46.3
+    // mm and the band 1.57 to 2.01 m; biceps now sets the band's top.
     let muscles = [
         ("brachioradialis", radial, "76.9"),
-        ("biceps_long", biceps, "46.1"),
-        ("biceps_short", biceps, "46.3"),
+        ("biceps_long", biceps, "48.3"),
+        ("biceps_short", biceps, "48.6"),
     ];
     let (mut low, mut high) = (0.0_f64, f64::INFINITY);
     for (muscle, (from, to), expected) in muscles {
@@ -1278,7 +1342,7 @@ fn scaling_keeps_brachioradialis_and_biceps_inside_the_measured_range_only_over_
             format!("{:.2}", stature * low),
             format!("{:.2}", stature * high)
         ),
-        ("1.57".to_string(), "2.01".to_string())
+        ("1.57".to_string(), "1.91".to_string())
     );
     // Scaled to either end of that band, every moment arm grows by the same
     // factor, so the three peaks keep the atlas man's ratio.

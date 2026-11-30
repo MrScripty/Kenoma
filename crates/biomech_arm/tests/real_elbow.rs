@@ -43,20 +43,38 @@ const HELD: [&str; 6] = [
 /// The joint surfaces may overlap by at most this fraction of the combined
 /// cartilage thickness (chosen: beyond a quarter, the linear pressure law
 /// and the neglect of the layers' spreading are no longer good).
+///
+/// Joint round J21 (2026-11-30) checked where it comes from and did not move
+/// it. It was chosen with the real elbow (2026-11-13), for the linear law;
+/// since joint round 6 the law is `bei2004`'s large-strain one, so its first
+/// reason has gone and the second (each spring acts alone) remains. No
+/// measurement sets it: the stiffness is `kahmann2023`'s joint-level fit,
+/// not a tissue test, and the one measured stress-strain curve to 40 % at a
+/// second's rate (`li2021cartilage`, canine, unconfined) stiffens about ten
+/// times from 10 to 30 % where the law's stiffens 1.3 times.
 const DEEPEST: f64 = 0.25;
 
 /// The atlas elbow, or with `ELBOW_DEFINITION=seated` the seated one
-/// (issue I16; `models/arm/elbow-seated.json`).
+/// (issue I16; `models/arm/elbow-seated.json`), or with a path ending in
+/// `.json` an elbow read from that file (a survey's variant, joint round
+/// J21).
 fn definitions() -> Result<(ArmDefinition, ElbowDefinition), Box<dyn Error>> {
     let elbow = match std::env::var("ELBOW_DEFINITION").as_deref() {
-        Ok("seated") => ATLAS_SEATED_ELBOW_JSON,
-        Ok("atlas") | Err(_) => ATLAS_ELBOW_JSON,
-        Ok(other) => return Err(format!("ELBOW_DEFINITION={other}: atlas or seated").into()),
+        Ok("seated") => ATLAS_SEATED_ELBOW_JSON.to_owned(),
+        Ok("atlas") | Err(_) => ATLAS_ELBOW_JSON.to_owned(),
+        Ok(path) if path.ends_with(".json") => std::fs::read_to_string(path)?,
+        Ok(other) => {
+            return Err(format!("ELBOW_DEFINITION={other}: atlas, seated or a .json path").into())
+        }
     };
-    Ok((
-        serde_json::from_str(ATLAS_ARM_JSON)?,
-        serde_json::from_str(elbow)?,
-    ))
+    // `KENOMA_ARM_JSON=<path>` reads the arm from a file in place of the
+    // committed one, for surveys of a variant (joint round J21 traced the
+    // curl's overlap by taking stage 4b's muscles back one group at a time).
+    let arm = match std::env::var("KENOMA_ARM_JSON") {
+        Ok(path) => serde_json::from_str(&std::fs::read_to_string(path)?)?,
+        Err(_) => serde_json::from_str(ATLAS_ARM_JSON)?,
+    };
+    Ok((arm, serde_json::from_str(&elbow)?))
 }
 
 /// `options` with the optional ligament groups named in `ELBOW_GROUPS`
@@ -937,7 +955,13 @@ fn flexion_moment_arms_match_the_hinged_arm() -> TestResult {
         // Joint round 15 (the ulna shortened and its head seated, the hand
         // re-seated): brachialis and the long and medial heads of triceps at
         // 20° now agree to 2 mm.
+        // Own-mesh stage 4b (a comparison of the model with itself,
+        // re-pinned in quotes lane Q2, 2026-11-30): pronator teres arises at
+        // `frangiamore2018`'s centre on the medial epicondyle, with the
+        // other flexors from there, and so joins them at 120°: 2.12 mm
+        // smaller on the real elbow.
         [
+            "pronator_teres",
             "flexor_carpi_radialis",
             "flexor_carpi_ulnaris",
             "palmaris_longus",
@@ -1048,6 +1072,108 @@ fn hinged_curl() -> Result<Curl, Box<dyn Error>> {
     })
 }
 
+/// Where the humero-ulnar cartilage is pressed deepest in pose `q`, and
+/// along which line the joint force acts (joint round J21): the deepest
+/// patch point's place on the notch (position along the trochlear axis and
+/// angle about it from the notch's zero direction, both in the ulna's own
+/// frame), the share of the notch's arc that bears, and the force on the
+/// ulna as an angle about the same axis. A force near an end of the arc
+/// presses the notch's edge (edge loading); one near its middle spreads.
+fn humeroulnar_contact_map(elbow: &RealElbow, q: &DVector<f64>) -> Result<(), Box<dyn Error>> {
+    let pair = &elbow.humeroulnar;
+    let definition = &elbow.definition.humeroulnar;
+    let kinematics = elbow.arm.model.skeleton().kinematics(q)?;
+    let (surface_rotation, surface_origin) = (
+        *kinematics.rotation(pair.surface_link)?,
+        *kinematics.origin(pair.surface_link)?,
+    );
+    let (patch_rotation, patch_origin) = (
+        *kinematics.rotation(pair.patch_link)?,
+        *kinematics.origin(pair.patch_link)?,
+    );
+    let axis = Vector3::from(definition.axis).normalize();
+    let zero = Vector3::from(definition.zero_direction).normalize();
+    let side = axis.cross(&zero);
+    let [along, around] = definition.notch_grid;
+    let thickness = definition.cartilage.thickness;
+    let to_degrees = |angle: f64| angle.to_degrees();
+    let angle_step = (definition.notch_angles[1] - definition.notch_angles[0]) / around as f64;
+    let s_step = (definition.notch_along[1] - definition.notch_along[0]) / along as f64;
+    // Each point's overlap and the combined thickness under it: the pair's
+    // own where its cartilage varies (the seated elbow's map), else the
+    // definition's one thickness.
+    let mut depths = vec![0.0; along * around];
+    let mut layer = vec![thickness; along * around];
+    for (index, point) in pair.points.iter().enumerate() {
+        if point.area == 0.0 {
+            continue;
+        }
+        let world = patch_origin + patch_rotation * point.position;
+        let local = surface_rotation.transpose() * (world - surface_origin);
+        depths[index] = (-pair.surface.gap(&local).0).max(0.0);
+        if let Some(layers) = &pair.layers {
+            layer[index] = layers.patch[index] + layers.surface.at(&local).0;
+        }
+    }
+    let shares: Vec<f64> = depths.iter().zip(&layer).map(|(d, h)| d / h).collect();
+    let (deepest, share) = shares
+        .iter()
+        .copied()
+        .enumerate()
+        .fold(
+            (0, 0.0),
+            |best, (index, d)| if d > best.1 { (index, d) } else { best },
+        );
+    let (depth, thickness) = (depths[deepest], layer[deepest]);
+    let (i, j) = (deepest / around, deepest % around);
+    let state = elbow.state(q)?;
+    let contact = state.humeroulnar;
+    // The force on the ulna, in the ulna's frame (whose reference pose is
+    // the definition's), as an angle about the trochlear axis.
+    let on_ulna = patch_rotation.transpose() * (-contact.force_on_surface);
+    let force_angle = on_ulna.dot(&side).atan2(on_ulna.dot(&zero));
+    let bearing: Vec<usize> = (0..around)
+        .filter(|&column| (0..along).any(|row| depths[row * around + column] > 0.0))
+        .collect();
+    println!(
+        "J21 humero-ulnar map at {:.1}° of flexion: deepest {:.3} mm = {:.1} % of {:.2} mm at point ({i}, {j}) of {along} × {around}, {:.2} mm along the axis, {:.1}° about it (the notch spans {:.1}° to {:.1}°); {} points bear over {:.0} mm², peak pressure {:.2} MPa, force {:.0} N; the arc bears from column {} to {} ({:.1}° to {:.1}°); the force on the ulna points {:.1}° about the axis and {:.1}° out of the plane square to it",
+        q[elbow.coordinates.flexion].to_degrees(),
+        1e3 * depth,
+        100.0 * share,
+        1e3 * thickness,
+        1e3 * (definition.notch_along[0] + (i as f64 + 0.5) * s_step),
+        to_degrees(definition.notch_angles[0] + (j as f64 + 0.5) * angle_step),
+        to_degrees(definition.notch_angles[0]),
+        to_degrees(definition.notch_angles[1]),
+        depths.iter().filter(|&&d| d > 0.0).count(),
+        1e6 * contact.area,
+        1e-6 * contact.peak_pressure,
+        contact.force_on_surface.norm(),
+        bearing.first().copied().unwrap_or(0),
+        bearing.last().copied().unwrap_or(0),
+        to_degrees(definition.notch_angles[0] + bearing.first().copied().unwrap_or(0) as f64 * angle_step),
+        to_degrees(definition.notch_angles[0] + (bearing.last().copied().unwrap_or(0) + 1) as f64 * angle_step),
+        to_degrees(force_angle),
+        to_degrees((on_ulna.dot(&axis) / on_ulna.norm()).asin()),
+    );
+    // Overlap as tenths of the thickness under it, rows along the axis (medial
+    // first), columns about it.
+    for row in 0..along {
+        let line: String = (0..around)
+            .map(|column| {
+                let share = shares[row * around + column];
+                if share <= 0.0 {
+                    '.'
+                } else {
+                    char::from_digit(((10.0 * share) as u32).min(9), 10).unwrap_or('#')
+                }
+            })
+            .collect();
+        println!("J21 {row:2} {line}");
+    }
+    Ok(())
+}
+
 #[test]
 fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() -> TestResult {
     let hinged = hinged_curl()?;
@@ -1154,6 +1280,9 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     let (mut peak_force, mut peak_angle, mut peak_parts) = (0.0, 0.0, (0.0, 0.0));
     let mut last_force = 0.0;
     let mut failed = None;
+    // The poses of the deepest overlap and of the peak force (joint round
+    // J21's map of the contact).
+    let (mut deepest_q, mut peak_q) = (DVector::zeros(coordinates), DVector::zeros(coordinates));
     let mut observe = |t: f64, y: &DVector<f64>| {
         let target = Target::minimum_jerk(&from, &to, duration, t);
         largest_error = largest_error.max((y[c.flexion] - target.q[0]).abs());
@@ -1162,12 +1291,15 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
             Ok(state) => {
                 let ulnar = state.humeroulnar;
                 let radial = state.humeroradial.map_or(ulnar, |found| found);
-                deepest = deepest
-                    .max(ulnar.peak_depth / thickness[0])
-                    .max(radial.peak_depth / thickness[1]);
+                let here = (ulnar.peak_depth / thickness[0]).max(radial.peak_depth / thickness[1]);
+                if here > deepest {
+                    deepest = here;
+                    deepest_q.copy_from(&q);
+                }
                 last_force = state.joint_force().norm();
                 if last_force > peak_force {
                     peak_force = last_force;
+                    peak_q.copy_from(&q);
                     peak_angle = q[c.flexion];
                     peak_parts = (
                         ulnar.force_on_surface.norm(),
@@ -1240,6 +1372,8 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         None => 0.0,
     };
     let cartilage = after.contact - handle_energy;
+    humeroulnar_contact_map(&elbow, &deepest_q)?;
+    humeroulnar_contact_map(&elbow, &peak_q)?;
     println!(
         "real elbow: elastic energy at the end {:.5} J in ligaments, {:.5} J in cartilage ({handle_energy:.5} J more in the handle); deepest overlap {:.1} % of the cartilage; slides up to {:.2} mm, valgus and axial turns up to {:.1}°",
         after.ligament,
@@ -1415,10 +1549,27 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // heat 0.005 J, 10.189 J, 16.2 mJ in the cartilage; before it 10.901 J,
     // 895 and 2191 steps, 22.7 %, 406 (383, 36) N, 20.7 times, 0.004 J,
     // 10.191 J and 15.8 mJ.
+    // Own-mesh stage 4b (the measured elbow attachments: the forearm
+    // extensors' origins on `bernholt2020`'s footprints, pronator teres's at
+    // `frangiamore2018`'s centre, triceps long and lateral 19.9 mm from the
+    // olecranon's tip, the biceps 34 mm below the radial head; the model's
+    // own values, re-pinned in quotes lane Q2, 2026-11-30): 0.023° and
+    // 0.020°, 10.856 and 10.913 J, 884 and 2007 steps, 1.14 mm, 2.4°,
+    // overlap 26.2 %, peak 434 N (ulna 411, radius 41 N) at 37°, 22.1 times,
+    // 10.202 J, 2.2 and 18.1 mJ; before it 0.022° and 0.019°, 10.835 and
+    // 10.899 J, 896 and 2202 steps, 1.13 mm, 2.3°, 24.1 %, 412 (389, 38) N,
+    // 21.0 times, 10.189 J, 2.1 and 16.2 mJ. The extensors that now extend
+    // the elbow at 90° and the triceps's larger lever are antagonists the
+    // flexors pull against, so the joint carries more at the peak.
+    // Elbow round E2 (ECRB's line from the proximal point of its measured
+    // footprint, so it bends the elbow at every angle; the model's own
+    // values, re-pinned, 2026-11-30): before it 10.856 and 10.913 J, 884
+    // and 2007 steps, overlap 26.2 %, 169 N holding, 10.202 J and 18.1 mJ.
+    // The overlap, 25.9 %, is still past `DEEPEST` (below).
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
-            0.022,
+            0.023,
         ),
         (
             "real elbow: largest departure from the wanted bend, °",
@@ -1426,30 +1577,30 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        ("hinged arm: fibre work, J", 10.835),
-        ("real elbow: fibre work, J", 10.899),
-        ("hinged arm: time steps", 896.0),
+        ("hinged arm: fibre work, J", 10.848),
+        ("real elbow: fibre work, J", 10.904),
+        ("hinged arm: time steps", 881.0),
         // Hand H2j: 2,215 until the grasp's knuckle pulleys' turn windows
         // were centred on the tendons' own end points; every other number
         // here is unchanged to its quoted digits, so the 15 fewer adaptive
         // steps are rounding in the wrap's turn (re-pinned).
-        ("real elbow: time steps", 2202.0),
-        ("largest slide, mm", 1.13),
-        ("largest tip or twist, °", 2.3),
-        ("deepest overlap, % of the cartilage", 24.1),
-        ("peak joint force, N", 412.0),
+        ("real elbow: time steps", 1959.0),
+        ("largest slide, mm", 1.14),
+        ("largest tip or twist, °", 2.4),
+        ("deepest overlap, % of the cartilage", 25.9),
+        ("peak joint force, N", 434.0),
         ("bend at the peak, °", 37.0),
-        ("ulna on humerus at the peak, N", 389.0),
-        ("radius on humerus at the peak, N", 38.0),
-        ("joint force holding at the end, N", 169.0),
-        ("peak over the weight", 21.0),
+        ("ulna on humerus at the peak, N", 411.0),
+        ("radius on humerus at the peak, N", 41.0),
+        ("joint force holding at the end, N", 168.0),
+        ("peak over the weight", 22.1),
         ("holding over the weight", 8.6),
         ("damping loss, J", 0.705),
         ("heat in ligaments and cartilage, J", 0.005),
-        ("left over, J", 10.189),
-        ("energy gained, J", 10.189),
-        ("stored in the ligaments, mJ", 2.1),
-        ("stored in the cartilage, mJ", 16.2),
+        ("left over, J", 10.194),
+        ("energy gained, J", 10.194),
+        ("stored in the ligaments, mJ", 2.2),
+        ("stored in the cartilage, mJ", 18.2),
     ];
     let grasped = grasp.is_some();
     let quoted = quoted.map(|(what, found, said, decimals)| {
@@ -1485,8 +1636,25 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
             < 0.1
     );
     assert!((real.work - hinged.work).abs() < 0.02 * hinged.work);
-    // The joint stays together.
-    assert!(deepest < DEEPEST && slide < 2e-3 && turn < 8.0_f64.to_radians());
+    // The joint stays together. `DEEPEST` is the contact law's chosen limit
+    // of validity, not a regression pin, so it is not re-pinned: since
+    // own-mesh stage 4b the peak joint force rose from 412 to 434 N and the
+    // deepest overlap from 24.1 to 26.2 % of the cartilage, past it, and
+    // this assertion fails (quotes lane Q2, 2026-11-30).
+    // Joint round J21 traced it (the maps printed above): the deepest point
+    // is the medial edge of the notch's coronoid half, where the forearm's
+    // flexors in the grasp press the ulna onto the medial wall of the
+    // trochlear groove (welded hand: 19.6 % at 379 N on the ulna); stage
+    // 4b's biceps insertion, with less leverage early in the lift, adds 23 N
+    // and 1.3 points. Under the large-strain law the share is set by the
+    // peak pressure alone, 1 - exp(-p / S), so the quarter is a cap of
+    // 3.70 MPa; a measured thickness (1.65 to 2.2 mm) moves it only from
+    // 27.2 to 25.0 %. No measured fix was found; the failure stands.
+    assert!(
+        deepest < DEEPEST,
+        "deepest overlap {deepest} of the cartilage, past the contact law's limit {DEEPEST}"
+    );
+    assert!(slide < 2e-3 && turn < 8.0_f64.to_radians());
     // Energy: what the model gained is the work of its fibres less what
     // joint damping and the dashpots of ligaments and cartilage turned
     // into heat, with the elastic energy of ligaments and cartilage counted.

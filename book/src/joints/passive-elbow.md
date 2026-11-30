@@ -81,30 +81,32 @@ Their stiffness is not measured. No tensile test of the human elbow capsule coul
 
 **Against the measurements.** In the measured postures as far as the model's shoulder can take them, the shoulder flexed 90°, the forearm turned 45° towards palm down (judged), no gravity and every loose freedom free (passive round M1, measured on the model):
 
-| Check | Joint round 19 (published curve) | **Passive round M1** | Measured | Verdict |
-|---|---|---|---|---|
-| Moment at 5° beyond straight | 2.49 N·m | **0.73 N·m** (−1.44 SD) | 3.66 ± 2.03 ([Chen 1986](../appendix/sources.md#chen1986), 10 men) | pass |
-| at 10° | 3.77 N·m | **1.03 N·m** (−1.24 SD) | 7.08 ± 4.86 | pass |
-| at 15° | 6.07 N·m | **2.24 N·m** (−1.03 SD) | 12.16 ± 9.65 | pass |
-| Rest angle, no moment | 72.8° of flexion | **57.3°** (−1.57 SD) | 73 ± 10° ([Wiegner and Watts 1986](../appendix/sources.md#wiegner1986), 19 adults) | pass |
-| Stiffness about rest (±30°) | 2.66 N·m/rad (+4.7 SD against the pooled target: fail) | **0.515 N·m/rad** (−1.60 SD) | 1.06 ± 0.34 (pooled, 32 adults) | pass |
+| Check | Joint round 19 (published curve) | Passive round M1 | **Own-mesh stage 4b** | Measured | Verdict |
+|---|---|---|---|---|---|
+| Moment at 5° beyond straight | 2.49 N·m | 0.73 N·m (−1.44 SD) | **0.69 N·m** (−1.46 SD) | 3.66 ± 2.03 ([Chen 1986](../appendix/sources.md#chen1986), 10 men) | pass |
+| at 10° | 3.77 N·m | 1.03 N·m (−1.24 SD) | **1.04 N·m** (−1.24 SD) | 7.08 ± 4.86 | pass |
+| at 15° | 6.07 N·m | 2.24 N·m (−1.03 SD) | **2.26 N·m** (−1.03 SD) | 12.16 ± 9.65 | pass |
+| Rest angle, no moment | 72.8° of flexion | 57.3° (−1.57 SD) | **51.2°** (−2.18 SD; 51.4°, −2.16 SD, since elbow round E2) | 73 ± 10° ([Wiegner and Watts 1986](../appendix/sources.md#wiegner1986), 19 adults) | **fail** |
+| Stiffness about rest (±30°) | 2.66 N·m/rad (+4.7 SD against the pooled target: fail) | 0.515 N·m/rad (−1.60 SD) | **0.564 N·m/rad** (−1.46 SD) | 1.06 ± 0.34 (pooled, 32 adults) | pass |
 
-The tests are `the_relaxed_elbow_resists_hyperextension_as_living_arms_do`, `the_relaxed_elbow_rests_where_living_elbows_do` and `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest`, in `real_elbow_round19`. All three passed in passive round M1.
+The tests are `the_relaxed_elbow_resists_hyperextension_as_living_arms_do`, `the_relaxed_elbow_rests_where_living_elbows_do` and `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest`, in `real_elbow_round19`. All three passed in passive round M1; since own-mesh stage 4b the rest fails.
 
-**Since own-mesh stage 4b the rest fails.** Stage 4b put the muscles' attachments where they were measured on the bone. The forearm extensors now arise in front of and below the lateral epicondyle ([Bernholt et al. 2020](../appendix/sources.md#bernholt2020)), and the long and lateral heads of triceps insert 19.9 mm from the olecranon's tip. With these sites the relaxed elbow rests at **51.2°** of flexion, −2.18 SD from Wiegner's 73 ± 10°, and the test fails. The atlas's sites had let it pass at 57.3°. The passive pulls are the same law on paths that now start and end where the bones say. This chapter's other readings are not yet re-measured with them.
+**Since own-mesh stage 4b the rest fails.** Stage 4b put the muscles' attachments where they were measured on the bone. The forearm extensors now arise in front of and below the lateral epicondyle ([Bernholt et al. 2020](../appendix/sources.md#bernholt2020)), and the long and lateral heads of triceps insert 19.9 mm from the olecranon's tip. With these sites the relaxed elbow rests at **51.2°** of flexion, −2.18 SD from Wiegner's 73 ± 10°, and the test fails (51.4°, −2.16 SD, since elbow round E2). The atlas's sites had let it pass at 57.3°. The passive pulls are the same law on paths that now start and end where the bones say. Quotes lane Q2 re-read the table's other readings on these sites: the moments beyond straight and the stiffness barely moved and still pass. The surveys below (other postures, who pulls, and the triceps' fragility) are passive round M1's and were not re-run.
 
 **What moved the rest (elbow round E1).** Take the muscles alone in the test's posture, the upper arm forward and the forearm half turned, with each muscle's relaxed pull on its own path. The angle where their moments cancel moved from 58.1° to 53.5°:
 - About three quarters of the change is the long head of triceps. At 60° its relaxed pull now straightens the elbow with 0.168 N·m, against 0.107 before. It inserts on the measured footprint, so its cylinder at the elbow is larger (24.5 mm against 21.8). The larger moment arm both multiplies its pull and stretches its fibres faster as the elbow bends: at 60° they are 1.275 of their optimal length, against 1.259.
 - About a quarter is extensor carpi radialis brevis. From its measured origin it now straightens the elbow beyond about 45°, where it used to bend it; at 60° its pull went from +0.016 to −0.003 N·m.
 - Brachioradialis, whose relaxed pull bends the elbow most, is unchanged.
 
+**Elbow round E2** moved the line of extensor carpi radialis brevis from the middle of its measured footprint to the footprint's first point, from which it bends the elbow at every angle, as in Ettema's three cadaver arms ([Leverage](../muscle/moment-arms.md)). Its relaxed pull at 50° to 60° is now +0.004 N·m: it bends the elbow again, but with about a quarter of the pull it had with the atlas's origin (+0.016 N·m), whose lever was three times as large and lay on the neighbouring muscle's footprint. The muscles' zero moves from 53.5° to 53.8°, and the test's rest from 51.2° to 51.4°. So the rest now waits on the triceps alone (computed with `elbow_parts relaxed`, `tools/research/e2/out_relaxed_e2.txt`).
+
 The rest was fragile before. Passive round M1 found that one standard error on the triceps' measured operating length moved it by 4°. The same quantity, the triceps' moment arm as the elbow bends, is behind both this failure and the extension strength's (see [The whole arm](../muscle/whole-arm-1d.md)). Measured arms show that moment arm falling with the bend; the model's cylinder holds it constant. That is the next thing to measure and change, and nothing was tuned here.
 
-**Every check is low.** The model's elbow rests 16° straighter than living elbows, and is about half as stiff. Beyond straight it carries a fifth to a third of Chen's moments. Each reading is inside 2 SD only because the measured spreads are wide.
+**Every check is low.** The model's elbow rests 22° straighter than living elbows, and is about half as stiff. Beyond straight it carries a sixth to a fifth of Chen's moments. The stiffness and the moments are inside 2 SD only because the measured spreads are wide; the rest is not.
 
-**One more reading, printed and not tested.** Over Howell's own window, the first 50° of straightening from rest, the model's slope is 0.395 N·m per radian, against 1.20 ± 0.17: −4.7 SD. It is printed beside the test, not tested, because Howell's window differs from the test's. Two other studies are printed as references: 0.97 ± 0.46 ([Wu et al. 2018](../appendix/sources.md#wu2018catch)) and a median of 0.63 ([van der Velden et al. 2022](../appendix/sources.md#vandervelden2022)).
+**One more reading, printed and not tested.** Over Howell's own window, the first 50° of straightening from rest, the model's slope is 0.427 N·m per radian, against 1.20 ± 0.17: −4.5 SD (0.395 before own-mesh stage 4b). It is printed beside the test, not tested, because Howell's window differs from the test's. Two other studies are printed as references: 0.97 ± 0.46 ([Wu et al. 2018](../appendix/sources.md#wu2018catch)) and a median of 0.63 ([van der Velden et al. 2022](../appendix/sources.md#vandervelden2022)).
 
-**Other postures** (printed by a survey, not tested):
+**Other postures** (printed by a survey, not tested; passive round M1's model, not re-run since own-mesh stage 4b):
 
 | Posture | Rest | Stiffness |
 |---|---|---|
@@ -116,9 +118,9 @@ The rest was fragile before. Passive round M1 found that one standard error on t
 
 In weightlessness, people's elbows rest at 58° ([Kim et al. 2019](../appendix/sources.md#kim2019nbp)) and about 69° ([Mount et al. 2003](../appendix/sources.md#mount2003nbp)).
 
-**Who pulls.** On the hinge with the upper arm forward, the passive moment at straight is +0.47 N·m, and brachioradialis carries most of it: 25.4 N, giving +0.35 N·m. Brachialis pulls 5.3 N and the long head of biceps 2.4 N. At 30°, brachioradialis pulls 9.3 N, giving +0.25 of the +0.26 N·m. In mid-range the triceps pulls under 1 N. On the published curve, brachialis alone pulled 79 N at straight.
+**Who pulls** (passive round M1's model). On the hinge with the upper arm forward, the passive moment at straight is +0.47 N·m, and brachioradialis carries most of it: 25.4 N, giving +0.35 N·m. Brachialis pulls 5.3 N and the long head of biceps 2.4 N. At 30°, brachioradialis pulls 9.3 N, giving +0.25 of the +0.26 N·m. In mid-range the triceps pulls under 1 N. On the published curve, brachialis alone pulled 79 N at straight.
 
-**Beyond straight, the joint gives way.** In Chen's posture the model's moment–angle curve reaches 22.4° beyond straight at 6 N·m. At 8 N·m it jumps to 64°, and at 20 N·m to 83°. That is past the 15° to which Chen measured, so no test reads it. With the arm hanging or the upper arm to the side it reaches 26° at 12 N·m without the jump. Passive round M1 judged that the joint's extension stop yields under a few newton-metres once the muscles no longer stiffen near full extension. It is left for the joint lane.
+**Beyond straight, the joint gives way.** In Chen's posture the model's moment–angle curve reaches 22.6° beyond straight at 6 N·m (22.4° before own-mesh stage 4b). At 8 N·m it jumps to 64°, and at 20 N·m to 83°. That is past the 15° to which Chen measured, so no test reads it. With the arm hanging or the upper arm to the side it reaches 26° at 12 N·m without the jump. Passive round M1 judged that the joint's extension stop yields under a few newton-metres once the muscles no longer stiffen near full extension. It is left for the joint lane.
 
 ## Which passive curve?
 
@@ -182,7 +184,7 @@ The three heads of triceps carried 62% of it. Their slack lengths are set from M
 | One standard error shorter (0.739) | 64.5° (−0.85) | 0.342 (**−2.11**) | **fail** (stiffness) |
 | One standard error longer (0.839) | 49.6° (**−2.34**) | 0.821 (−0.70) | **fail** (rest) |
 
-The rest angle and the stiffness pull against each other: a longer triceps stiffens the elbow but pulls its rest straighter. One standard error on the cadaver mean fails one of them either way. The moments beyond straight do not depend on the triceps. So the pass is real on the measured inputs, but not robust. The deciding measurement is still a living triceps' sarcomere length. It could be made as the biceps' was, by a fine probe through the skin, and a request for it is on the data request list.
+The rest angle and the stiffness pull against each other: a longer triceps stiffens the elbow but pulls its rest straighter. One standard error on the cadaver mean fails one of them either way. The moments beyond straight do not depend on the triceps. So the pass was real on the measured inputs, but not robust; since own-mesh stage 4b gave the triceps's long head a larger moment arm, the rest fails as built (above). The deciding measurement is still a living triceps' sarcomere length. It could be made as the biceps' was, by a fine probe through the skin, and a request for it is on the data request list.
 
 **Why the project will not set it to pass.** A slack length chosen so that both tests pass comfortably would make them a calibration. It would also move every other passive force of the triceps: the curl's passive work, the shoulder's, the end of flexion. The owner's rule is that a default is the mean of a measured distribution and that a comparison with a measurement is never loosened. So the triceps keeps its measured cadaver value.
 
@@ -191,8 +193,8 @@ The rest angle and the stiffness pull against each other: a longer triceps stiff
 The softer curve and the measured lengths reach every chapter that uses the line muscles. The largest effects (passive round M1, measured):
 
 - **Strength at a nearly straight elbow fails.** Against Frey-Law's adults, the model's bending strength at 15° fell from −1.84 to −2.03 SD, and `elbow_strength_compared_with_frey_law_2012` fails. The biceps' measured operating length replaced a calibration that had been fitted to this very test. It is recorded as a disagreement, not loosened ([Where the model and the measurements disagree](../accuracy/disagreements.md)).
-  - *Like for like* (passive round M2). Frey-Law subtracted each angle's relaxed torque from the men's peaks, so the test now subtracts the model's relaxed moment too. At 15° that moment is +1.10 N·m, mostly brachioradialis's passive pull, and the model's strength becomes 27.9 N·m, **−2.11 SD**. The softer curve is therefore not what the shortfall is made of.
-  - *At the angle the men were probably at* (printed, judged). Frey-Law's 15° is the dynamometer's setting. In `pinter2010`, where each contraction's elbow angle was photographed, a set 15° was a measured 35°, and there the model is −1.09 SD ([Stage 3](../muscle/whole-arm-1d.md)).
+  - *Like for like* (passive round M2). Frey-Law subtracted each angle's relaxed torque from the men's peaks, so the test now subtracts the model's relaxed moment too. At 15° that moment is +1.10 N·m, mostly brachioradialis's passive pull, and the model's strength becomes 27.9 N·m, **−2.11 SD** (24.3 N·m, −2.38 SD, since own-mesh stage 4b). The softer curve is therefore not what the shortfall is made of.
+  - *At the angle the men were probably at* (printed, judged). Frey-Law's 15° is the dynamometer's setting. In `pinter2010`, where each contraction's elbow angle was photographed, a set 15° was a measured 35°, and there the model is −1.09 SD (−1.34 since own-mesh stage 4b) ([Stage 3](../muscle/whole-arm-1d.md)).
 - **The fingers' tenodesis test failed.** Passive round M1 put it down to the curve's extrapolation. Passive round M2 found the cause elsewhere: a wrap in the grasp's extensor paths that wound one full extra turn with the fingers open. With the wrap fixed (hand round H2j) the test passes, and the extrapolation with the fingers closed is only flagged ([Holding a weight with the fingers](../arm/grasp.md)).
 - **The curl.** In the line model's 2 kg curl the fibres do more work, 10.84 J against 8.60 J, because the relaxed muscles store and give back far less passive energy. The joint carries less: 407 N at the peak against 472 N ([Stage 4](real-elbow.md)).
 - **The twitch.** The deactivation time was re-fitted by its own rule, 0.068 → 0.063 s ([Switching a muscle on and off](../muscle/activation.md)).
@@ -203,16 +205,16 @@ The softer curve and the measured lengths reach every chapter that uses the line
 |---|---|---|---|
 | The stop first carries force | 3.6° beyond straight | 3.85 ± 4.85° ([CDC](../appendix/sources.md#cdc-normal-rom)) | pass |
 | Bones, capsule and ligaments beyond straight, 5 / 10 / 15° | 0.00 / 0.12 / 0.76 N·m | below 3.66 / 7.08 / 12.16 N·m (+2 SD) | pass, as an upper bound |
-| With the relaxed muscles' pull (the default) | 0.73 / 1.03 / 2.24 N·m | 3.66 / 7.08 / 12.16 N·m | pass (−1.44 / −1.24 / −1.03 SD) |
-| Rest angle | 57.3° | 73 ± 10° | pass (−1.57 SD) |
-| Stiffness about rest, ±30° | 0.515 N·m/rad | 1.06 ± 0.34 (Wiegner and Howell pooled) | pass (−1.60 SD) |
-| Slope over Howell's window (printed) | 0.395 N·m/rad | 1.20 ± 0.17 | not a test (−4.7 SD) |
+| With the relaxed muscles' pull (the default) | 0.69 / 1.04 / 2.26 N·m | 3.66 / 7.08 / 12.16 N·m | pass (−1.46 / −1.24 / −1.03 SD) |
+| Rest angle | 51.4° | 73 ± 10° | **fail** (−2.16 SD) |
+| Stiffness about rest, ±30° | 0.564 N·m/rad | 1.06 ± 0.34 (Wiegner and Howell pooled) | pass (−1.46 SD) |
+| Slope over Howell's window (printed) | 0.427 N·m/rad | 1.20 ± 0.17 | not a test (−4.5 SD) |
 
 ## What this model leaves out
 
 - **A measured capsule stiffness.** The anterior capsule's modulus is the shoulder capsule's, an analogue.
 - **A measured passive curve for arm muscles.** The line muscles use a thigh muscle's, measured only to $l = 1.34$; the tissue's fibres keep the published curve.
-- **A living triceps' operating length,** on which the pass of the rest and the stiffness depends.
+- **A living triceps' operating length,** on which the rest and the stiffness depend, and **the triceps's moment arm at each angle**, which the model holds constant where measured arms show it falling.
 - **A firm extension stop.** Pushed with more than 6 N·m, past 22° beyond straight, the model's joint gives way.
 - **Skin, fascia and fat.** Living arms resist with them too; the joint model has none, and no measurement apportions their share at the elbow. They, and the capsule's mid-range, are the likeliest reasons why every reading is low (R29a and R29b; judged).
 - **The coronoid's stop in deep flexion.** No data were found on whether the coronoid or the radial head meets its fossa at full flexion, so no contact was built.
@@ -223,8 +225,8 @@ The softer curve and the measured lengths reach every chapter that uses the line
 - Three tissues resist a relaxed elbow pushed straight: bone, the anterior capsule and the stretched muscles. In the model each was added in that order, when a measurement showed the last was not enough.
 - The stop has several readings. Bone meets bone at 4.65° beyond straight on a rigid hinge; the stop first carries force at 3.6° in the model as built since joint round 18 (5.2° before the capsule). The force reading is the one compared with the examiners' 3.85 ± 4.85°.
 - Bone and capsule give a tenth of the moment living arms need beyond straight. Since passive round M1 the relaxed muscles' passive pull is the default, on a measured human curve and measured operating lengths.
-- All three measured checks pass: rest 57.3°, stiffness 0.515 N·m per radian against the pooled 1.06 ± 0.34, and the moments beyond straight. But every reading is low, between −1.0 and −1.6 SD.
-- The pass is fragile. One standard error on the triceps' cadaver sarcomere length fails the rest or the stiffness, so a living triceps' measurement is what would settle it.
-- The change cost one other test: bending strength at 15°, −2.11 SD once the model's relaxed moment is subtracted as Frey-Law subtracted the men's. The fingers' tenodesis test, which also failed after the change, failed from a fault in the grasp's paths, not from the curve, and passes since hand round H2j fixed them.
+- Since own-mesh stage 4b two of the three measured checks pass: the stiffness, 0.564 N·m per radian against the pooled 1.06 ± 0.34, and the moments beyond straight. The rest, 51.4°, fails at −2.16 SD (51.2° from stage 4b to elbow round E2; 57.3° and a pass before, on the atlas's attachment sites). Every reading is low, between −1.0 and −2.2 SD.
+- The pass was fragile. One standard error on the triceps' cadaver sarcomere length failed the rest or the stiffness, and the measured attachment sites, which give the triceps's long head a larger moment arm, now fail the rest. A living triceps' operating length, and its moment arm at each angle, are what would settle it.
+- The change cost one other test: bending strength at 15°, −2.11 SD once the model's relaxed moment is subtracted as Frey-Law subtracted the men's (−2.38 since own-mesh stage 4b). The fingers' tenodesis test, which also failed after the change, failed from a fault in the grasp's paths, not from the curve, and passes since hand round H2j fixed them.
 
 **Next:** [Fitting bones to CT scans](fitting-to-ct.md) shows how the bones these joints are built on were moved to fit scans of other arms.

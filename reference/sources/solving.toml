@@ -131,3 +131,13 @@ read = "abstract"
 verified = "2026-11-14"
 licence_class = "unknown"
 notes = "Read: the table of contents and section 23.5, 'Damped Oscillatory Motion', in full (up to the start of section 23.5.1); the rest of the chapter was not read. Section 23.5: a spring and a linear dashpot, whose force is -b v, give -k x - b dx/dt = m d2x/dt2 (equation 23.5.3); when (b/m)^2 < 4k/m the oscillator is underdamped and x(t) = x_m e^(-alpha t) cos(gamma t + phi), with gamma = (k/m - (b/2m)^2)^(1/2) the angular frequency and alpha = b/2m the rate of exponential decay (equations 23.5.5 and 23.5.6). Used for the swing of a spring and damper against which the coupled step of skeleton and tissue is checked, with rotational inertia, joint stiffness and joint damping in place of m, k and b."
+
+["cudss-1.0"]
+citation = "NVIDIA cuDSS, the CUDA direct sparse solver library, version 1.0.0.35 (wheel nvidia-cudss-cu13 on PyPI), with its C headers cudss.h and cudss_data_types.h."
+url = "https://pypi.org/project/nvidia-cudss-cu13/1.0.0.35/"
+access = "open"
+read = "abstract"
+verified = "2026-11-30"
+licence = "NVIDIA Software License Agreement (proprietary; distributed by NVIDIA on PyPI; loaded at run time, never copied into the repository)"
+licence_class = "closed"
+notes = "Read level: the two C headers shipped in the wheel (every declaration the simulator calls) and the library's behaviour as measured by the tests of the crate biomech_cuda; the online documentation was not read. From the headers: the phases (reordering and symbolic factorisation, together the analysis; numeric factorisation; solve), the matrix type CUDSS_MTYPE_SPD (symmetric positive definite), the view CUDSS_MVIEW_UPPER, CUDSS_DATA_INFO 'error indicator; can be reset via cudssDataSet', CUDSS_DATA_USER_PERM 'for the user to provide a permutation', CUDSS_DATA_PERM_REORDER_ROW, CUDSS_DATA_LU_NNZ and CUDSS_CONFIG_DETERMINISTIC_MODE. Measured (reports/gpu1-cuda-solver.md): the indicator is the order of the first leading minor found not positive definite, and it stays set after a failure until reset; a shifted 1-D Laplacian with a negative eigenvalue is reported and a positive definite one is not. Used for: the statement that the GPU back end factorises the tissue's stiffness by sparse Cholesky in double precision and reports a matrix that is not positive definite, as the CPU's factorisation does."

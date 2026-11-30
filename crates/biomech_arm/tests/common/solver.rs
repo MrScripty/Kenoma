@@ -712,9 +712,19 @@ pub fn solver_work(earlier: &Counts) -> (String, Counts) {
             since.active_readings,
             since.cut_back,
             fallback_line
-        ),
+        ) + &gpu_work(),
         now,
     )
+}
+
+/// The GPU back end's work since the process began, when it is selected
+/// (`KENOMA_SOLVER=cuda`, lane GPU1); nothing on the CPU.
+fn gpu_work() -> String {
+    use biomech::tissue::backend::{self, SolverBackend};
+    match (backend::selected(), backend::cuda_work()) {
+        (SolverBackend::Cuda, Some(work)) => format!("; GPU back end since the start: {work}"),
+        _ => String::new(),
+    }
 }
 
 /// The curvature probes and factor sizes kept since the last call

@@ -667,6 +667,30 @@ Listed, not sent.
 | medium | Papazoglou S et al. (2006) (`papazoglou2006`, [10.1002/mrm.20993](https://doi.org/10.1002/mrm.20993)) and Guo J et al. (2016) (`guo2016`, [10.1002/mrm.25740](https://doi.org/10.1002/mrm.25740)) full texts | The biceps's perpendicular MRE modulus with its posture, frequency and sex; the leg's transverse-plane μ12 by sex | R49a 1.2 | library |
 | low | A new measurement: Yamada's skin-shear protocol (`yamada2024`) away from superficial veins on the forearm and upper arm, depth-resolved fraction of the skin's shift, both sexes | T-F7 like for like off a vein (no such measurement exists) | R49a 6 | an ultrasound group (Yamada's; Padova's fascia group) |
 
+### 1.R50a From R50a (ECRB's elbow lever like for like; `r50a-ecrb-elbow-lever.md`)
+
+Listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Lieber RL, Ljung BO, Fridén J (1997) per-patient data (`lieber1997acta`) | Each of the 13 patients' ECRB sarcomere lengths at 0, 30, 60 and 95° with sex: the patients' mean and SD of the net change, to turn the printed comparison into a band test | R50a 2.2, 4.2 | authors (Lieber laboratory) |
+| high | An KN et al. (1981) full text (`an1981`) | ECRB's elbow moment arm row, if any ("a small flexor moment arm" is quoted second-hand), and its attachment coordinates against the joint centre | R50a 1.1 | library (also listed by E1) |
+| medium | Amis AA, Dowson D, Wright V (1979) full text (`amis1979`) | ECRB's elbow moment arm against flexion (one embalmed cadaver) | R50a 1.1 | library |
+| medium | Ramsay JW, Hunter BV, Gonzalez RV (2009) full text and erratum (`ramsay2009`) | Its ECRB elbow curve and the cadaver data it was checked against | R50a 1.2 | library |
+| medium | Ettema GJC et al. (1998) attachment coordinates (`ettema1998`) | Where each arm's ECRB string was screwed relative to the lateral epicondyle (the fits put two of three above it) | R50a 2.1 | authors |
+| medium | Veeger HEJ et al. (1997) full text (`veeger1997`) and Lemay & Crago (1996) (`lemay1996`) | ECRB's origin against the elbow axis in digitised cadavers; whether Lemay's ECRB crosses the elbow | R50a 1.2 | library |
+| medium | A new measurement: ECRB tendon excursion against elbow angle (0–130°) in fresh-frozen arms of both sexes, origin left intact (not a string), forearm neutral and pronated, wrist neutral; or in vivo by MRI at 0, 45, 90° | The first ECRB elbow lever with the tendon of origin in place over the capitellum | R50a 3 | a cadaver biomechanics group |
+
+### 1.J21 From joint round J21 (the curl past the contact law's overlap limit; `joints-j21.md`)
+
+Listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Kahmann SL, doctoral thesis (Universität zu Köln), the experiments of `kahmann2023` | The rig's loading rate and hold per step (helper: 0.6 mm/min, 60 s per 100 N step), the film's peak pressure and area at each step from 100 N, and each donor's sex: whether the 6 MPa fit is a seconds or a minutes response, and the measured peak pressure near the curl's 411 N | J21 3, 5 | the university's repository |
+| high | Human articular cartilage in confined compression or in situ indentation at 1-10 %/s to 40 % strain (any joint; elbow best), with donors' sex and age | The measured short-time stiffening from which a contact law valid beyond a quarter of the thickness could be fitted (`li2021cartilage` is canine and unconfined) | J21 3, 5 | literature search, then library |
+| medium | Merz B et al. (1997). J Biomech 30:713 | Film pressures in the trochlear notch under a stated load and posture (the abstract gives > 2 MPa front and back) | J21 3 | library |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
