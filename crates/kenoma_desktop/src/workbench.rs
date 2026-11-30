@@ -256,7 +256,12 @@ impl Workbench {
             ui.visuals().panel_fill,
         );
 
-        egui::Panel::top("header").show(ui, header);
+        let refused = egui::Panel::top("header").show(ui, header).inner;
+        if let Some(problem) = refused {
+            if !self.problems.contains(&problem) {
+                self.problems.push(problem);
+            }
+        }
         let chosen = egui::Panel::left("labs")
             .resizable(true)
             .default_size(240.0)
@@ -476,15 +481,21 @@ impl Workbench {
     }
 }
 
-fn header(ui: &mut egui::Ui) {
+/// The title, the theme and the tissue solver's back end; returns a
+/// problem when the chosen back end was refused.
+fn header(ui: &mut egui::Ui) -> Option<String> {
     ui.horizontal(|ui| {
         ui.heading("Kenoma");
         ui.weak("musculoskeletal laboratories");
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             egui::widgets::global_theme_preference_buttons(ui);
             ui.weak("Theme");
-        });
-    });
+            ui.separator();
+            crate::solver_choice::ui(ui)
+        })
+        .inner
+    })
+    .inner
 }
 
 /// Controls, readouts and sources of the open lab.

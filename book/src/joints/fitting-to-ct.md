@@ -179,7 +179,7 @@ With that one relation left out, the fit chooses to move the wrist bones only (A
 - The long and lateral heads of triceps insert 19.9 mm from the olecranon's tip, the centre of their measured footprint.
 - The biceps tendon inserts 34 mm below the radial head ([Hilgersom et al. 2021](../appendix/sources.md#hilgersom2021)), turned 144° from the radial styloid about the radius.
 
-The same rules run on the atlas bones too, so the default arm now carries the measured sites as well. The atlas's own sites lay 8 to 26 mm from them. The atlas radius shows why the bone's landmarks matter: its tuberosity, where biceps inserts, is turned 66° from the styloid, against 148.6° in 906 measured radii (abstracts). The mean radius's tuberosity is turned 148°.
+The same rules run on the atlas bones too, so the default arm now carries the measured sites as well. The atlas's own sites lay 8 to 26 mm from them. The atlas radius shows why the bone's landmarks matter: its tuberosity, where biceps inserts, is turned 66° from the styloid, against 148.6° in 906 measured radii (abstracts). The mean radius's tuberosity is turned 148°. The measured bearing is given two ways, from the styloid and from the front of the forearm in full supination, and the two agree only if the styloid points straight to the side in full supination. On the atlas forearm it is about 18° off that, so the placed insertion may lie up to 14° further round from the front than the measured footprint (elbow round E1, **judged**; it does not move the biceps's peak, and is left for the next biceps round).
 
 ## What this model leaves out
 

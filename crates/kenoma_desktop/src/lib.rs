@@ -38,6 +38,7 @@ pub mod plots;
 pub mod replay;
 pub mod scene3d;
 pub mod session;
+pub mod solver_choice;
 mod system_theme;
 pub mod theme;
 pub mod viewport;

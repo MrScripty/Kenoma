@@ -7,6 +7,7 @@
 //! differ only in the parameters and fibre law they supply.
 
 pub mod attached;
+pub mod backend;
 pub mod belly;
 pub mod contact;
 pub mod counters;

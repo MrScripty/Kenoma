@@ -677,6 +677,20 @@ Listed, not sent.
 | medium | A measurement of the interosseous membrane's deflection (or its through-plane compliance) under a compartment pressure or a probe on the forearm, in vivo or in fresh specimens, by sex | The membrane in ST5's forearm section is held rigid with the bones (judged, an upper bound on its support): its sag under the anterior compartment's pressure | ST5 4 | a forearm-biomechanics group (Pfaeffle's, McGinley's) |
 | low | Resting intracompartmental pressure of the forearm's and upper arm's compartments with the arm straight and supine (and prone), relaxed, by sex | The deep fascia's built tension (the model's 8 mmHg is R14g2's composite, not the trials' posture) | ST5 4 | a compartment-syndrome group |
 
+### 1.R50a From R50a (ECRB's elbow lever like for like; `r50a-ecrb-elbow-lever.md`)
+
+Listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Lieber RL, Ljung BO, Fridén J (1997) per-patient data (`lieber1997acta`) | Each of the 13 patients' ECRB sarcomere lengths at 0, 30, 60 and 95° with sex: the patients' mean and SD of the net change, to turn the printed comparison into a band test | R50a 2.2, 4.2 | authors (Lieber laboratory) |
+| high | An KN et al. (1981) full text (`an1981`) | ECRB's elbow moment arm row, if any ("a small flexor moment arm" is quoted second-hand), and its attachment coordinates against the joint centre | R50a 1.1 | library (also listed by E1) |
+| medium | Amis AA, Dowson D, Wright V (1979) full text (`amis1979`) | ECRB's elbow moment arm against flexion (one embalmed cadaver) | R50a 1.1 | library |
+| medium | Ramsay JW, Hunter BV, Gonzalez RV (2009) full text and erratum (`ramsay2009`) | Its ECRB elbow curve and the cadaver data it was checked against | R50a 1.2 | library |
+| medium | Ettema GJC et al. (1998) attachment coordinates (`ettema1998`) | Where each arm's ECRB string was screwed relative to the lateral epicondyle (the fits put two of three above it) | R50a 2.1 | authors |
+| medium | Veeger HEJ et al. (1997) full text (`veeger1997`) and Lemay & Crago (1996) (`lemay1996`) | ECRB's origin against the elbow axis in digitised cadavers; whether Lemay's ECRB crosses the elbow | R50a 1.2 | library |
+| medium | A new measurement: ECRB tendon excursion against elbow angle (0–130°) in fresh-frozen arms of both sexes, origin left intact (not a string), forearm neutral and pronated, wrist neutral; or in vivo by MRI at 0, 45, 90° | The first ECRB elbow lever with the tendon of origin in place over the capitellum | R50a 3 | a cadaver biomechanics group |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

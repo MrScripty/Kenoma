@@ -1,0 +1,12 @@
+# The CUDA libraries the optional `cuda` feature of `biomech_cuda` loads at run
+# time, pinned to the CUDA 13.2 release (the local driver, 595.84, supports
+# CUDA 13.2) and to NVIDIA's wheels on PyPI, whose SHA-256 digests are
+# published with each upload by NVIDIA's PyPI account. `uv pip` refuses a
+# wheel whose digest differs (`--require-hashes`).
+# Licences: NVIDIA proprietary (the CUDA Toolkit EULA for NVRTC, the runtime
+# and cuBLAS; the NVIDIA Software License Agreement for cuDSS). They are
+# loaded dynamically at run time and never copied into git.
+nvidia-cuda-nvrtc==13.2.78 --hash=sha256:a9049031da08cbedd0c20e3470e5a978dc330af0e0326b3b05774718c665dc3e
+nvidia-cuda-runtime==13.2.75 --hash=sha256:72bf454902da594e0b833cadeddc8b7100ce1c7cf7ed9023943931be1aa913b7
+nvidia-cublas==13.4.0.1 --hash=sha256:53bf22e2ccbf644db74b6cc21cea7f5efb1a52aa64515438b430abbd05af4106
+nvidia-cudss-cu13==1.0.0.35 --hash=sha256:eabe9dbbc0181b73d2cd36685a0bdfd9f088e8aa11b975519a4553e972240a15

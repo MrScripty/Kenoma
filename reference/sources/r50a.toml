@@ -1,0 +1,44 @@
+# Research lane R50a (2026-11-30): ECRB's elbow lever from the evidence, like for like
+# (docs/plans/accurate-arm-baseline/reports/r50a-ecrb-elbow-lever.md).
+# Format: see reference/sources/README.md. "R50a helper" marks what the lane's one research helper read.
+# Citations were checked against Crossref on 2026-11-30. No download is committed.
+
+[gonzalez1996]
+citation = "Gonzalez RV, Hutchins EL, Barr RE, Abraham LD (1996). Development and evaluation of a musculoskeletal model of the elbow joint complex. Journal of Biomechanical Engineering 118(1):32-40."
+doi = "10.1115/1.2795943"
+url = "https://doi.org/10.1115/1.2795943"
+read = "full"
+verified = "2026-11-30"
+licence = "read as the NASA contractor report preprint (NASA CR-196160); no licence stated"
+licence_class = "closed"
+notes = "R50a helper (full, the NASA CR-196160 preprint). A musculoskeletal model of the elbow with eight actuators: biceps, brachialis, brachioradialis, triceps, supinator, pronator teres, anconeus and pronator quadratus. It has no extensor carpi radialis brevis, so it gives no ECRB elbow moment arm. Recorded so the search is not repeated."
+
+[rankin2012]
+citation = "Rankin JW, Neptune RR (2012). Musculotendon lengths and moment arms for a three-dimensional upper-extremity model. Journal of Biomechanics 45(9):1739-1744."
+doi = "10.1016/j.jbiomech.2012.03.010"
+url = "https://doi.org/10.1016/j.jbiomech.2012.03.010"
+read = "full"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R50a helper (full). Polynomial fits of musculotendon length and moment arms to the Holzbaur 2005 (MoBL) model. ECRB's elbow moment arm is fitted as a function of elbow flexion, forearm rotation and both wrist angles, with an error of 0.02 mm RMS (0.26 %) and 0.04 mm at most. The coefficients are in a supplement that was not read. These are fits of a model, not measurements: no ECRB elbow lever in it was validated against a cadaver or in vivo measurement."
+
+[lemay1996]
+citation = "Lemay MA, Crago PE (1996). A dynamic model for simulating movements of the elbow, forearm, and wrist. Journal of Biomechanics 29(10):1319-1330."
+doi = "10.1016/0021-9290(96)00026-7"
+url = "https://doi.org/10.1016/0021-9290(96)00026-7"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R50a helper (abstract). A geometric and dynamic model covering elbow flexion-extension, forearm rotation and two wrist motions. Whether its ECRB crosses the elbow, and with what moment arm, is not in the abstract. A lead only (data request 1.R50a)."
+
+[friden1994]
+citation = "Friden J, Lieber RL (1994). Physiologic consequences of surgical lengthening of extensor carpi radialis brevis muscle-tendon junction for tennis elbow. Journal of Hand Surgery (American) 19(2):269-274."
+doi = "10.1016/0363-5023(94)90018-3"
+url = "https://doi.org/10.1016/0363-5023(94)90018-3"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R50a helper (abstract). Five patients; intraoperative ECRB sarcomere lengths against wrist angle before and after Garden lengthening of the muscle-tendon junction. A 9.1 mm lengthening shortened the sarcomeres by 0.30 um. It reports no elbow angles, so it gives nothing on ECRB's elbow lever. Recorded so the search is not repeated."
