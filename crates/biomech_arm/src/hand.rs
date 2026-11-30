@@ -187,8 +187,200 @@ pub struct JointMomentDefinition {
     /// stay consistent.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub coupled: Vec<Coupling>,
+    /// Hand H2q: the law is of one of the thumb CMC's measured angles
+    /// ([`CmcAngles`]), not of its own coordinate, and loads the joint's
+    /// three coordinates as that angle's slope along each. None of
+    /// `coupled` then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jcs: Option<JcsArgument>,
     pub source: String,
     pub note: String,
+}
+
+/// Which of the thumb CMC's measured angles a law is of ([`CmcAngles`]).
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum JcsAngle {
+    Flexion,
+    Abduction,
+    Rotation,
+}
+
+impl JcsAngle {
+    fn index(self) -> usize {
+        match self {
+            JcsAngle::Flexion => 0,
+            JcsAngle::Abduction => 1,
+            JcsAngle::Rotation => 2,
+        }
+    }
+}
+
+/// Hand H2q: a law's argument as one of the thumb CMC's measured angles
+/// ([`CmcAngles`]).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct JcsArgument {
+    pub angle: JcsAngle,
+    /// The CMC's coordinates: flexion (about the FE axis), abduction
+    /// (about the AA axis), axial rotation.
+    pub coordinates: [String; 3],
+    /// The FE and AA axes in the trapezial frame at the CMC's zero (unit).
+    pub fe_axis: [f64; 3],
+    pub aa_axis: [f64; 3],
+    /// The angle's measured range (radians), where the law reaches the
+    /// moment its range was measured at.
+    pub range: [f64; 2],
+}
+
+impl JcsArgument {
+    /// The joint's angles.
+    pub fn angles(&self) -> CmcAngles {
+        CmcAngles::new(self.fe_axis, self.aa_axis)
+    }
+}
+
+/// Hand H2q: the thumb CMC's measured angles as functions of its three
+/// coordinates. The angles measured on living and cadaver thumbs
+/// (`cooney1981`'s postures, `kalshoven2024`'s ranges and stiffness) are
+/// Euler angles of the first metacarpal on the trapezium in the joint
+/// coordinate system of Grood and Suntay, in `halilaj2013`'s trapezial
+/// frame (+X volar, +Y proximal, +Z radial): flexion about the trapezium's
+/// Z, then abduction about the floating axis (positive towards +Z, as the
+/// model's coordinate), then internal rotation about the metacarpal's Y,
+/// zero with the two frames aligned (the model's CMC zero, hand H2c). The
+/// model's coordinates turn the metacarpal about `crisco2015`'s kinematic
+/// axes instead (flexion about the FE axis, 27° from Z in the X–Z plane and
+/// raised 21° proximally, then abduction about the AA axis, then rotation
+/// about the metacarpal's long axis, Y at the zero), so the two differ by
+/// up to a third of the angle (`cooney1981`'s tip pinch, flexion 28.0°,
+/// abduction −18.2°, rotation 18.7°, is the coordinates 40.9°, −34.5°,
+/// 14.0°).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CmcAngles {
+    fe: Vector3<f64>,
+    aa: Vector3<f64>,
+}
+
+impl CmcAngles {
+    /// The angles of a joint whose FE and AA axes lie along `fe_axis` and
+    /// `aa_axis` in the trapezial frame at its zero.
+    pub fn new(fe_axis: [f64; 3], aa_axis: [f64; 3]) -> Self {
+        Self {
+            fe: vec3(&fe_axis).normalize(),
+            aa: vec3(&aa_axis).normalize(),
+        }
+    }
+
+    /// The coordinate `which` (the others at zero) at which the angle of the
+    /// same name is `angle` (radians), by bisection over ±π/2; `None` if it
+    /// is not reached there.
+    pub fn alone(&self, which: JcsAngle, angle: f64) -> Option<f64> {
+        let k = which.index();
+        let at = |x: f64| {
+            let mut q = [0.0; 3];
+            q[k] = x;
+            self.of(q)[k] - angle
+        };
+        let (mut low, mut high) = (-std::f64::consts::FRAC_PI_2, std::f64::consts::FRAC_PI_2);
+        if at(low) * at(high) > 0.0 {
+            return None;
+        }
+        for _ in 0..80 {
+            let mid = 0.5 * (low + high);
+            if at(low) * at(mid) <= 0.0 {
+                high = mid;
+            } else {
+                low = mid;
+            }
+        }
+        Some(0.5 * (low + high))
+    }
+
+    /// The measured angles (flexion, abduction, internal rotation; radians)
+    /// at the coordinates `q` (radians).
+    pub fn of(&self, q: [f64; 3]) -> [f64; 3] {
+        let turn = |axis: &Vector3<f64>, angle: f64| {
+            nalgebra::Rotation3::from_axis_angle(&nalgebra::Unit::new_normalize(*axis), angle)
+        };
+        let r = turn(&self.fe, q[0]) * turn(&self.aa, q[1]) * turn(&Vector3::y(), q[2]);
+        let r = r.matrix();
+        // r = Rz(flexion) Rx(−abduction) Ry(rotation).
+        [
+            (-r[(0, 1)]).atan2(r[(1, 1)]),
+            -r[(2, 1)].clamp(-1.0, 1.0).asin(),
+            (-r[(2, 0)]).atan2(r[(2, 2)]),
+        ]
+    }
+
+    /// Each angle's slope along each coordinate at `q`: row the angle,
+    /// column the coordinate (central differences).
+    pub fn slopes(&self, q: [f64; 3]) -> Matrix3<f64> {
+        let h = 1e-6;
+        let mut out = Matrix3::zeros();
+        for k in 0..3 {
+            let (mut up, mut down) = (q, q);
+            up[k] += h;
+            down[k] -= h;
+            let (a, b) = (self.of(up), self.of(down));
+            for (i, (x, y)) in a.iter().zip(b).enumerate() {
+                out[(i, k)] = (x - y) / (2.0 * h);
+            }
+        }
+        out
+    }
+
+    /// The coordinates (radians) at which the angles are `angles`, by
+    /// Newton's method from `start`; `None` if it does not converge.
+    pub fn coordinates(&self, angles: [f64; 3], start: [f64; 3]) -> Option<[f64; 3]> {
+        let mut q = start;
+        for _ in 0..60 {
+            let now = self.of(q);
+            let miss = Vector3::from_fn(|i, _| angles[i] - now[i]);
+            if miss.norm() < 1e-12 {
+                return Some(q);
+            }
+            let step = self.slopes(q).lu().solve(&miss)?;
+            for (value, by) in q.iter_mut().zip(step.iter()) {
+                *value += by;
+            }
+        }
+        None
+    }
+}
+
+impl JointMomentDefinition {
+    /// The law's argument and its slope along each coordinate it reads,
+    /// with the coordinates' values from `value` (radians): its own
+    /// coordinate less the coupled ones' shares, or (hand H2q) the CMC
+    /// angle it is of.
+    pub fn argument(&self, value: &dyn Fn(&str) -> f64) -> (f64, Vec<(String, f64)>) {
+        if let Some(jcs) = &self.jcs {
+            let q = [
+                value(&jcs.coordinates[0]),
+                value(&jcs.coordinates[1]),
+                value(&jcs.coordinates[2]),
+            ];
+            let angles = jcs.angles();
+            let row = jcs.angle.index();
+            let slopes = angles.slopes(q);
+            return (
+                angles.of(q)[row],
+                jcs.coordinates
+                    .iter()
+                    .enumerate()
+                    .map(|(k, name)| (name.clone(), slopes[(row, k)]))
+                    .collect(),
+            );
+        }
+        let mut slopes = vec![(self.coordinate.clone(), 1.0)];
+        let mut argument = value(&self.coordinate);
+        for coupling in &self.coupled {
+            argument -= coupling.slope * value(&coupling.coordinate);
+            slopes.push((coupling.coordinate.clone(), -coupling.slope));
+        }
+        (argument, slopes)
+    }
 }
 
 /// One coordinate a joint moment's rest follows ([`JointMomentDefinition`]).
@@ -329,6 +521,9 @@ pub struct JointMoment {
     /// The coordinates the rest follows, each free (its index and links) or
     /// held (its fixed angle), with its slope.
     coupled: Vec<(Coupled, f64)>,
+    /// Hand H2q: the CMC angle the law is of (which one) and the joint's
+    /// three coordinates, in place of the coordinate and `coupled`.
+    jcs: Option<(CmcAngles, usize, [Coupled; 3])>,
 }
 
 /// A coupled coordinate of a [`JointMoment`].
@@ -351,9 +546,20 @@ impl JointMoment {
         &self.law
     }
 
+    /// The CMC coordinates' values in pose `q` (hand H2q).
+    fn cmc_values(joints: &[Coupled; 3], q: &nalgebra::DVector<f64>) -> [f64; 3] {
+        joints.map(|joint| match joint {
+            Coupled::Free { coordinate, .. } => q.get(coordinate).copied().unwrap_or(0.0),
+            Coupled::Held(angle) => angle,
+        })
+    }
+
     /// The law's argument in pose `q`: the coordinate less the coupled
-    /// coordinates' share.
+    /// coordinates' share, or (hand H2q) the CMC angle it is of.
     pub fn argument(&self, q: &nalgebra::DVector<f64>) -> f64 {
+        if let Some((angles, row, joints)) = &self.jcs {
+            return angles.of(Self::cmc_values(joints, q))[*row];
+        }
         let own = q.get(self.coordinate).copied().unwrap_or(0.0);
         own - self
             .coupled
@@ -418,6 +624,28 @@ impl ForceElement for JointMoment {
     ) -> Result<ElementLoad, ElementError> {
         let q = self.argument(state.q);
         let moment = self.law.moment(q);
+        // Hand H2q: a CMC angle's law loads each of the joint's coordinates
+        // as the angle's slope along it, so that the moments stay the
+        // energy's slopes.
+        if let Some((angles, row, joints)) = &self.jcs {
+            let slopes = angles.slopes(Self::cmc_values(joints, state.q));
+            for (k, joint) in joints.iter().enumerate() {
+                if let Coupled::Free { link, parent, .. } = joint {
+                    couple_about(
+                        &self.name,
+                        state,
+                        forces,
+                        *link,
+                        *parent,
+                        moment * slopes[(*row, k)],
+                    )?;
+                }
+            }
+            return Ok(ElementLoad {
+                energy: self.law.energy(q),
+                dissipation: 0.0,
+            });
+        }
         couple_about(&self.name, state, forces, self.link, self.parent, moment)?;
         // The energy's slope along a coupled coordinate is −slope times the
         // law's: the moment there is −slope times the coordinate's own.
@@ -727,9 +955,8 @@ pub(crate) fn passive_elements(arm: &Arm) -> Result<Vec<Arc<dyn ForceElement>>, 
         let Some((coordinate, link, parent)) = link_pair(arm, &passive.coordinate)? else {
             continue;
         };
-        let mut coupled = Vec::new();
-        for coupling in &passive.coupled {
-            let found = match link_pair(arm, &coupling.coordinate)? {
+        let joint_of = |name: &str| -> Result<Coupled, ArmError> {
+            Ok(match link_pair(arm, name)? {
                 Some((coordinate, link, parent)) => Coupled::Free {
                     coordinate,
                     link,
@@ -740,13 +967,34 @@ pub(crate) fn passive_elements(arm: &Arm) -> Result<Vec<Arc<dyn ForceElement>>, 
                     hand.bodies
                         .iter()
                         .flat_map(|body| &body.joints)
-                        .find(|joint| joint.coordinate == coupling.coordinate)
+                        .find(|joint| joint.coordinate == name)
                         .map(|joint| joint.reference_angle)
-                        .ok_or_else(|| invalid(format!("no coordinate {}", coupling.coordinate)))?,
+                        .ok_or_else(|| invalid(format!("no coordinate {name}")))?,
                 ),
-            };
-            coupled.push((found, coupling.slope));
+            })
+        };
+        let mut coupled = Vec::new();
+        for coupling in &passive.coupled {
+            coupled.push((joint_of(&coupling.coordinate)?, coupling.slope));
         }
+        let jcs = match &passive.jcs {
+            None => None,
+            Some(_) if !coupled.is_empty() => {
+                return Err(invalid(format!(
+                    "{}: a law of a CMC angle cannot be coupled as well",
+                    passive.coordinate
+                )))
+            }
+            Some(jcs) => Some((
+                jcs.angles(),
+                jcs.angle.index(),
+                [
+                    joint_of(&jcs.coordinates[0])?,
+                    joint_of(&jcs.coordinates[1])?,
+                    joint_of(&jcs.coordinates[2])?,
+                ],
+            )),
+        };
         out.push(Arc::new(JointMoment {
             name: format!("{} capsule", passive.coordinate),
             coordinate,
@@ -754,6 +1002,7 @@ pub(crate) fn passive_elements(arm: &Arm) -> Result<Vec<Arc<dyn ForceElement>>, 
             parent,
             law: passive.law.clone(),
             coupled,
+            jcs,
         }));
     }
     for ligament in &hand.ligaments {
