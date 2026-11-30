@@ -121,12 +121,12 @@ The table gives the model's strength as a fraction of each man's measured streng
 
 | Man | Stature, body mass | Shoulder: raising sideways | Shoulder: pulling down | Elbow: bending | Elbow: straightening | Wrist: bending toward the palm | Wrist: bending back |
 |---|---|---|---|---|---|---|---|
-| M1 | 1.727 m, 72.6 kg | 0.57 | 1.18 | 1.03 | 0.66 | 1.04 | 0.66 |
-| M2 | 1.753 m, 83.9 kg | 0.90 | 1.23 | 1.37 | 0.83 | 1.04 | 0.84 |
-| M3 | 1.753 m, 93.0 kg | 0.70 | 1.11 | 1.14 | 1.02 | 0.82 | 0.62 |
-| M4 | 1.778 m, 72.6 kg | 0.55 | 1.10 | 1.00 | 0.61 | 1.08 | 0.96 |
-| M5 | 1.880 m, 86.2 kg | 0.66 | 1.27 | 1.28 | 0.86 | 1.59 | 0.86 |
-| Mean | | 0.68 | 1.18 | 1.16 | 0.80 | 1.11 | 0.79 |
+| M1 | 1.727 m, 72.6 kg | 0.57 | 1.18 | 1.03 | 0.66 | 1.02 | 0.66 |
+| M2 | 1.753 m, 83.9 kg | 0.90 | 1.23 | 1.37 | 0.83 | 1.02 | 0.84 |
+| M3 | 1.753 m, 93.0 kg | 0.70 | 1.11 | 1.14 | 1.02 | 0.81 | 0.62 |
+| M4 | 1.778 m, 72.6 kg | 0.55 | 1.10 | 1.00 | 0.61 | 1.06 | 0.97 |
+| M5 | 1.880 m, 86.2 kg | 0.66 | 1.27 | 1.28 | 0.86 | 1.57 | 0.86 |
+| Mean | | 0.68 | 1.18 | 1.16 | 0.80 | 1.10 | 0.79 |
 
 **What the table shows.** Some errors have a direction that is the same in every man. In three of the six columns the model errs the same way for all five men: it raises the arm sideways and bends the wrist back too weakly, and pulls the arm down too strongly. It straightens the elbow too weakly for four of them; only for M3, the heaviest, is it a little stronger, by 2 %. In the other two columns the men fall on both sides: in bending the wrist towards the palm M3 is stronger than the model, and in bending the elbow M4 is, by less than 1 %. An error that points the same way for everyone is not a matter of how people differ. It is in the model, and the earlier chapters have found where: at the shoulder ten of the 34 measured moment arms are more than 20 mm off; the triceps' leverage hardly changes with the bend; the side tendons of the wrist pull the wrong way ([Stage 3](../muscle/whole-arm-1d.md); [The arm, piece by piece](anatomy.md)). Scaling cannot remove such errors, because it treats every muscle alike.
 

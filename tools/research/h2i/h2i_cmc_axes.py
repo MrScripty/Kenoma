@@ -10,8 +10,10 @@ What it does (every number printed is computed here; the report is hand-h2i.md):
 
 1. Reads the model's CMC axes from arm.json (the thumb_cmc and thumb_cmc_abducted joints, at the
    posture the atlas draws, world frame) and the atlas bones the builder seats (the trapezium
-   FJ3388 at its adopted carpal pose, carpus_seating_jr15.json; the first metacarpal FJ3350 moved
-   with the capitate), as crates/arm_builder/src/hand_seat.rs and atlas.rs do: world = (-y, z, -x)
+   FJ3388 at its adopted carpal pose; the first metacarpal FJ3350 where the seating file's
+   `thumb_ray` puts it, carried by the trapezium since hand H2k, carpus_seating_h2k.json; until then
+   moved with the capitate, carpus_seating_jr15.json), as crates/arm_builder/src/hand_seat.rs and
+   atlas.rs do: world = (-y, z, -x)
    of the atlas. Asks whether each axis pierces the bone it should (crisco2015 and hollister1992:
    FE in the trapezium, AA in the metacarpal).
 2. Lays crisco2015's frame and axes on each of the three CT trapezia exactly as
@@ -44,7 +46,7 @@ from digit_joints import CRISCO  # noqa: E402
 
 L = H.L
 MESHES = os.path.join(ROOT, "models", "atlas", "bodyparts3d", "original", "release4.0_isa_obj99")
-SEATING = os.path.join(ROOT, "models", "atlas", "bodyparts3d", "carpus_seating_jr15.json")
+SEATING = os.path.join(ROOT, "models", "atlas", "bodyparts3d", "carpus_seating_h2k.json")  # hand H2k (jr15 before)
 TRAPEZIUM, FIRST, SECOND, CAPITATE = "FJ3388", "FJ3350", "FJ3352", "FJ3361"
 sub, add, scale, dot, cross, norm, unit = H.sub, H.add, H.scale, H.dot, H.cross, H.norm, H.unit
 
@@ -77,6 +79,12 @@ def seat():
     out = {}
     for b in d["adopted"]["bones"].values():
         out[b["atlas_file_id"]] = (b["rotation"], b["translation"])
+    # Hand H2k: the thumb ray is carried by the trapezium (the placement the file records, as hand_seat.rs
+    # composes it); without the block it moves with the capitate (bone() below).
+    ray = d["adopted"].get("thumb_ray")
+    if ray:
+        for file_id in ray["files"]:
+            out[file_id] = (ray["rotation"], ray["translation"])
     return out
 
 

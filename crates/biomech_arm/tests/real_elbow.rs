@@ -1287,6 +1287,11 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // operating length and so its tendon (226.8 to 222.3 mm), a muscle that
     // crosses the elbow. Before it, and after hand H2j's grasp fix below: 896
     // and 2200 steps (894 and 2224 with both).
+    // Re-pinned in hand round H2k (2026-11-29; the model's own values): the
+    // thumb ray seated on the trapezium, which moves the four long thumb
+    // tendons' insertions and so their slack lengths and the grasp's wrist
+    // balance; every other number here is unchanged to its quoted digits,
+    // and the adaptive steps went 894 and 2224 to 896 and 2238.
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
@@ -1300,12 +1305,12 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ("real elbow: bend at the end, °", 110.0),
         ("hinged arm: fibre work, J", 10.835),
         ("real elbow: fibre work, J", 10.901),
-        ("hinged arm: time steps", 894.0),
+        ("hinged arm: time steps", 896.0),
         // Hand H2j: 2,215 until the grasp's knuckle pulleys' turn windows
         // were centred on the tendons' own end points; every other number
         // here is unchanged to its quoted digits, so the 15 fewer adaptive
         // steps are rounding in the wrap's turn (re-pinned).
-        ("real elbow: time steps", 2224.0),
+        ("real elbow: time steps", 2238.0),
         ("largest slide, mm", 1.13),
         ("largest tip or twist, °", 2.3),
         ("deepest overlap, % of the cartilage", 22.8),
