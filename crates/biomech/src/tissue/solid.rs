@@ -94,6 +94,8 @@ pub enum SolidError {
     InvalidShares { element: usize },
     #[error("the time step must be finite and positive")]
     InvalidTimeStep,
+    #[error("element {element}: its root {root} is not a brick of the solid that is its own root")]
+    InvalidRoot { element: usize, root: usize },
     #[error("node {node} is held, but its position follows other nodes")]
     HeldTiedNode { node: usize },
     #[error("expected {expected} values but received {found}")]
@@ -126,6 +128,71 @@ pub struct Solid {
     shares: Vec<[f64; 8]>,
     /// Nodes whose positions follow others; see [`Solid::with_extension`].
     extension: Option<Extension>,
+    /// Groups of bricks that share one volume law; see
+    /// [`Solid::with_aggregates`].
+    aggregates: Option<Aggregates>,
+}
+
+/// The bricks of a [`Solid`] that share one volume law
+/// ([`Solid::with_aggregates`]).
+#[derive(Clone, Debug)]
+struct Aggregates {
+    /// Index in `groups` of each brick's group, or `u32::MAX` for a brick
+    /// with its own volume law.
+    group_of: Vec<u32>,
+    groups: Vec<VolumeGroup>,
+}
+
+/// One aggregate: a root brick and the cut bricks joined to it that have
+/// its bulk modulus, with one mean volume ratio.
+#[derive(Clone, Debug)]
+struct VolumeGroup {
+    /// The bricks, the root first, then in the order of the bricks.
+    members: Vec<usize>,
+    /// Every node of the members, sorted, each once.
+    nodes: Vec<usize>,
+    bulk_modulus: f64,
+}
+
+/// The curvature of an aggregate's volume law along its one direction, as
+/// [`Solid::accumulate`] kept it in one shape: the stiffness has the part
+/// `curvature g gᵀ`, `g` the derivative of the aggregate's tissue volume.
+#[derive(Clone, Debug)]
+pub(super) struct AggregateCurvature {
+    /// `U''(θ_A) / V_A`, in pascals per cubic metre.
+    curvature: f64,
+    /// The aggregate's nodes and, at each, the derivative of its current
+    /// tissue volume `Σ v_c`, in square metres.
+    nodes: Vec<usize>,
+    gradient: Vec<Vector3<f64>>,
+}
+
+/// The stiffness of a solid's bricks in one shape, as [`Solid::accumulate`]
+/// kept it for [`Solid::accumulate_positive`]: each brick's own (a brick of
+/// an aggregate with its share of the aggregate's pressure,
+/// [`Solid::with_aggregates`]), and each aggregate's curvature, which
+/// couples its bricks.
+#[derive(Clone, Debug, Default)]
+pub struct KeptBricks {
+    pub(super) bricks: Vec<SMatrix<f64, 24, 24>>,
+    pub(super) aggregates: Vec<AggregateCurvature>,
+}
+
+impl KeptBricks {
+    /// Number of bricks kept.
+    pub fn len(&self) -> usize {
+        self.bricks.len()
+    }
+
+    /// Whether no brick is kept.
+    pub fn is_empty(&self) -> bool {
+        self.bricks.is_empty()
+    }
+
+    fn clear(&mut self) {
+        self.bricks.clear();
+        self.aggregates.clear();
+    }
 }
 
 /// Which second derivative of the energy to assemble.
@@ -233,6 +300,7 @@ impl Solid {
             materials,
             min_fill: DEFAULT_MIN_FILL,
             extension: None,
+            aggregates: None,
         })
     }
 
@@ -259,6 +327,139 @@ impl Solid {
     /// The tied nodes given by [`Self::with_extension`], if any.
     pub fn extension(&self) -> Option<&Extension> {
         self.extension.as_ref()
+    }
+
+    /// The same solid with one volume law per aggregate in place of one per
+    /// brick (lane S1, after R34a: `reports/r34a-traction-recovery.md`,
+    /// sections 2.2 and 6 step 3).
+    ///
+    /// `roots[e]` is the root of brick `e`'s aggregate, as
+    /// [`super::extension::Aggregation::of`] joins them (`Some(e)` for a
+    /// root, `None` for a brick no root reaches). Each root and the bricks
+    /// joined to it that have its bulk modulus share one mean volume ratio
+    /// `θ_A = Σ v_c / Σ V_c` (each brick's tissue volume, current and in the
+    /// reference, with its weight [`Self::weight`]) and one volume energy
+    /// `V_A U(θ_A)`, `V_A = Σ V_c`, in place of their own `V_c U(θ_c)`; a
+    /// brick of another bulk modulus, an unreached brick and a root alone
+    /// keep their own (judgement, R34a section 6). A group of one brick is
+    /// the brick's own law exactly.
+    ///
+    /// **Why.** When an aggregate's outer nodes are tied
+    /// ([`Self::with_extension`]) its cut bricks have no unknowns of their
+    /// own, but each kept its own volume law: an aggregate of a root and
+    /// `k` cut bricks had `k + 1` volume conditions to meet with the root's
+    /// corners alone. In tissue whose bulk modulus is 10⁴ times its shear
+    /// modulus, what the corners cannot meet sets the bricks' pressures (a
+    /// failure of the discrete inf-sup condition at the surface), and the
+    /// ties carry it as hidden reactions the balance and the energy ledger
+    /// do not see (R34a section 2). One pressure per aggregate is the
+    /// pairing `badia2018-mixed-aggregated` defines (its equation 8) for
+    /// the aggregated method.
+    ///
+    /// The energy stays an elastic energy: its forces and stiffness are its
+    /// exact derivatives, `U'(θ_A) Σ ∂v_c` and
+    /// `(U''(θ_A) / V_A)(Σ ∂v_c)(Σ ∂v_c)ᵀ + U'(θ_A) Σ ∂²v_c`. The second
+    /// couples the bricks of an aggregate; the coupling pattern grows by it
+    /// ([`Self::volume_groups`]).
+    pub fn with_aggregates(mut self, roots: &[Option<usize>]) -> Result<Self, SolidError> {
+        let count = self.elements.len();
+        if roots.len() != count {
+            return Err(SolidError::WrongLength {
+                expected: count,
+                found: roots.len(),
+            });
+        }
+        let bulk = |element: usize| self.materials[self.elements[element].material].bulk_modulus;
+        let mut members: Vec<Vec<usize>> = vec![Vec::new(); count];
+        for (element, root) in roots.iter().enumerate() {
+            let Some(root) = *root else {
+                continue;
+            };
+            if root >= count || roots[root] != Some(root) {
+                return Err(SolidError::InvalidRoot { element, root });
+            }
+            if root != element && bulk(element) == bulk(root) {
+                if members[root].is_empty() {
+                    members[root].push(root);
+                }
+                members[root].push(element);
+            }
+        }
+        let mut group_of = vec![u32::MAX; count];
+        let mut groups = Vec::new();
+        for (root, list) in members.into_iter().enumerate() {
+            if list.len() < 2 {
+                continue;
+            }
+            let mut nodes: Vec<usize> = list
+                .iter()
+                .flat_map(|&element| self.elements[element].nodes)
+                .collect();
+            nodes.sort_unstable();
+            nodes.dedup();
+            for &element in &list {
+                group_of[element] = groups.len() as u32;
+            }
+            groups.push(VolumeGroup {
+                members: list,
+                nodes,
+                bulk_modulus: bulk(root),
+            });
+        }
+        self.aggregates = (!groups.is_empty()).then_some(Aggregates { group_of, groups });
+        Ok(self)
+    }
+
+    /// Whether some bricks share a volume law ([`Self::with_aggregates`]).
+    pub fn has_aggregates(&self) -> bool {
+        self.aggregates.is_some()
+    }
+
+    /// The groups of bricks that share one volume law
+    /// ([`Self::with_aggregates`]), each as its bricks, the root first;
+    /// empty when every brick has its own.
+    pub fn volume_groups(&self) -> Vec<&[usize]> {
+        self.aggregates
+            .as_ref()
+            .map_or_else(Vec::new, |aggregates| {
+                aggregates
+                    .groups
+                    .iter()
+                    .map(|group| &group.members[..])
+                    .collect()
+            })
+    }
+
+    /// Each aggregate's nodes, sorted ([`Self::with_aggregates`]): the
+    /// couplings its volume law adds to the stiffness beside the bricks'.
+    pub fn volume_group_nodes(&self) -> Vec<&[usize]> {
+        self.aggregates
+            .as_ref()
+            .map_or_else(Vec::new, |aggregates| {
+                aggregates
+                    .groups
+                    .iter()
+                    .map(|group| &group.nodes[..])
+                    .collect()
+            })
+    }
+
+    /// The group of bricks whose volume law brick `element` shares, if it
+    /// shares one ([`Self::with_aggregates`]).
+    pub(super) fn volume_group_of(&self, element: usize) -> Option<&[usize]> {
+        let aggregates = self.aggregates.as_ref()?;
+        let group = *aggregates.group_of.get(element)?;
+        (group != u32::MAX).then(|| &aggregates.groups[group as usize].members[..])
+    }
+
+    /// Brick `element`'s tissue volume in the reference, as its volume law
+    /// counts it before its weight: its Gauss points' volumes times their
+    /// shares, summed in the order [`super::element::Brick`] sums them.
+    fn shared_volume(&self, element: usize) -> f64 {
+        let volumes = self.bricks[element].point_volumes();
+        let shares = &self.shares[element];
+        let weights: [f64; 8] = std::array::from_fn(|g| volumes[g] * shares[g]);
+        weights.iter().sum()
     }
 
     /// Carries the forces in `gradient` (one per node) from the tied nodes
@@ -433,9 +634,11 @@ impl Solid {
         &self.elements
     }
 
-    /// A zero matrix with the solid's coupling pattern.
+    /// A zero matrix with the solid's coupling pattern: its bricks' and its
+    /// aggregates' ([`Self::volume_group_nodes`]).
     pub fn stiffness_pattern(&self) -> BlockMatrix {
-        let connectivity: Vec<[usize; 8]> = self.elements.iter().map(|e| e.nodes).collect();
+        let mut connectivity: Vec<&[usize]> = self.elements.iter().map(|e| &e.nodes[..]).collect();
+        connectivity.extend(self.volume_group_nodes());
         BlockMatrix::for_elements(self.reference.len(), &connectivity)
     }
 
@@ -583,7 +786,8 @@ impl Solid {
     /// `n + offset`. Nothing is cleared first. With `keep`,
     /// the stiffness is that of [`Curvature::Exact`], and each brick's
     /// stiffness as its law gives it (before its weight) is put there, in
-    /// the order of the bricks, for [`Self::accumulate_positive`].
+    /// the order of the bricks, with the aggregates' curvatures
+    /// ([`Self::with_aggregates`]), for [`Self::accumulate_positive`].
     #[allow(clippy::too_many_arguments)]
     pub(super) fn accumulate(
         &self,
@@ -593,7 +797,7 @@ impl Solid {
         gradient: &mut [Vector3<f64>],
         stiffness: Option<(&mut BlockMatrix, usize)>,
         curvature: Curvature,
-        keep: Option<&mut Vec<SMatrix<f64, 24, 24>>>,
+        keep: Option<&mut KeptBricks>,
     ) -> Result<Measures, SolidError> {
         self.check(x, gradient.len(), history)?;
         let with_hessian = stiffness.is_some() || keep.is_some();
@@ -619,7 +823,7 @@ impl Solid {
         };
         #[cfg(not(feature = "parallel"))]
         let responses = (0..self.elements.len()).map(respond);
-        self.add_responses(responses, gradient, stiffness, keep)
+        self.add_responses(responses, gradient, stiffness, keep, curvature)
     }
 
     /// Why [`Self::accumulate`] cannot evaluate the solid in shape `x` with
@@ -651,19 +855,156 @@ impl Solid {
     }
 
     /// The second half of [`Self::accumulate`]: adds the bricks' responses,
-    /// one per brick in the order of the bricks, as it does. The first
-    /// failed response is returned as the error.
+    /// one per brick in the order of the bricks, as it does, with the
+    /// volume laws of the aggregates ([`Self::with_aggregates`]), whose
+    /// bricks' responses come without their own ([`Self::respond`]). The
+    /// first failed response is returned as the error. `curvature` is the
+    /// one the responses were asked for (exact when `keep` is given).
     pub(super) fn add_responses(
         &self,
         responses: impl IntoIterator<Item = Result<ElementResponse, SolidError>>,
         gradient: &mut [Vector3<f64>],
-        mut stiffness: Option<(&mut BlockMatrix, usize)>,
-        mut keep: Option<&mut Vec<SMatrix<f64, 24, 24>>>,
+        stiffness: Option<(&mut BlockMatrix, usize)>,
+        mut keep: Option<&mut KeptBricks>,
+        curvature: Curvature,
     ) -> Result<Measures, SolidError> {
         if let Some(kept) = keep.as_deref_mut() {
             kept.clear();
         }
-        let mut responses = responses.into_iter();
+        let Some(aggregates) = &self.aggregates else {
+            return self.add_brick_responses(responses.into_iter(), gradient, stiffness, keep);
+        };
+        let mut list = Vec::with_capacity(self.elements.len());
+        for response in responses.into_iter().take(self.elements.len()) {
+            list.push(response?);
+        }
+        if list.len() != self.elements.len() {
+            return Err(SolidError::WrongLength {
+                expected: self.elements.len(),
+                found: list.len(),
+            });
+        }
+        let curvature = if keep.is_some() {
+            Curvature::Exact
+        } else {
+            curvature
+        };
+        let with_hessian = stiffness.is_some() || keep.is_some();
+        // Each aggregate's mean volume ratio, and from it its pressure
+        // `U'(θ_A)`, its curvature `U''(θ_A) / V_A` and its energy.
+        let mut states = Vec::with_capacity(aggregates.groups.len());
+        let mut scale = vec![0.0; self.elements.len()];
+        for group in &aggregates.groups {
+            let (mut current, mut reference) = (0.0, 0.0);
+            for &element in &group.members {
+                let volume = self.weight(element) * self.shared_volume(element);
+                reference += volume;
+                current += volume * list[element].volume_ratio;
+            }
+            let theta = current / reference;
+            let log_theta = theta.ln();
+            let kappa = group.bulk_modulus;
+            let pressure = kappa * log_theta / theta;
+            let second = kappa * (1.0 - log_theta) / (theta * theta);
+            for &element in &group.members {
+                scale[element] = pressure * self.shared_volume(element);
+            }
+            states.push((
+                reference * 0.5 * kappa * log_theta * log_theta,
+                second / reference,
+            ));
+        }
+        // Each brick of an aggregate takes its share of the aggregate's
+        // pressure: `U'(θ_A) V_c ∇θ_c` in its forces and `U'(θ_A) V_c ∇²θ_c`
+        // in its stiffness (before its weight), the latter with its
+        // negative curvature removed for [`Curvature::Positive`].
+        let combine = |(index, response): (usize, &mut ElementResponse)| {
+            if aggregates.group_of[index] == u32::MAX {
+                return;
+            }
+            let share = scale[index];
+            response.gradient += response.dilatation_gradient * share;
+            if let Some(second) = response.dilatation_hessian.take() {
+                response.hessian += *second * share;
+                if curvature == Curvature::Positive {
+                    response.hessian = positive_part(&response.hessian);
+                }
+            }
+        };
+        #[cfg(feature = "parallel")]
+        {
+            use rayon::prelude::*;
+            list.par_iter_mut()
+                .enumerate()
+                .with_min_len(BRICKS_PER_TASK)
+                .for_each(combine);
+        }
+        #[cfg(not(feature = "parallel"))]
+        list.iter_mut().enumerate().for_each(combine);
+        // The derivative of each aggregate's tissue volume at its nodes.
+        let curvatures: Vec<AggregateCurvature> = if with_hessian {
+            aggregates
+                .groups
+                .iter()
+                .zip(&states)
+                .map(|(group, &(_, second))| {
+                    let mut at = vec![Vector3::zeros(); group.nodes.len()];
+                    for &element in &group.members {
+                        let factor = self.weight(element) * self.shared_volume(element);
+                        let derivative = &list[element].dilatation_gradient;
+                        for (a, node) in self.elements[element].nodes.iter().enumerate() {
+                            if let Ok(slot) = group.nodes.binary_search(node) {
+                                at[slot] += derivative.fixed_rows::<3>(3 * a) * factor;
+                            }
+                        }
+                    }
+                    AggregateCurvature {
+                        curvature: second,
+                        nodes: group.nodes.clone(),
+                        gradient: at,
+                    }
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let mut stiffness = stiffness;
+        let mut measures = self.add_brick_responses(
+            list.into_iter().map(Ok),
+            gradient,
+            stiffness
+                .as_mut()
+                .map(|(matrix, offset)| (&mut **matrix, *offset)),
+            keep.as_deref_mut(),
+        )?;
+        for &(energy, _) in &states {
+            measures.energy += energy;
+        }
+        if let Some((matrix, offset)) = stiffness {
+            let filter = match curvature {
+                Curvature::Exact => EigenFilter::Keep,
+                Curvature::Positive => EigenFilter::Clamp,
+            };
+            for aggregate in &curvatures {
+                aggregate.add_to(matrix, offset, filter);
+            }
+        }
+        if let Some(kept) = keep {
+            kept.aggregates = curvatures;
+        }
+        Ok(measures)
+    }
+
+    /// Adds the bricks' responses, one per brick in the order of the
+    /// bricks, each with its own volume law or its share of its
+    /// aggregate's already in it ([`Self::add_responses`]).
+    fn add_brick_responses(
+        &self,
+        mut responses: impl Iterator<Item = Result<ElementResponse, SolidError>>,
+        gradient: &mut [Vector3<f64>],
+        mut stiffness: Option<(&mut BlockMatrix, usize)>,
+        mut keep: Option<&mut KeptBricks>,
+    ) -> Result<Measures, SolidError> {
         let mut energy = 0.0;
         let mut range = (f64::INFINITY, f64::NEG_INFINITY);
         let (mut current_volume, mut reference_volume) = (0.0, 0.0);
@@ -687,7 +1028,7 @@ impl Solid {
                 self.add_brick(index, &response.hessian, matrix, *offset);
             }
             if let Some(kept) = keep.as_deref_mut() {
-                kept.push(response.hessian);
+                kept.bricks.push(response.hessian);
             }
         }
         Ok(Measures {
@@ -725,15 +1066,19 @@ impl Solid {
     /// [`Self::accumulate`] kept them in some shape: the matrix that
     /// [`Self::accumulate`] adds in that shape with [`Curvature::Positive`],
     /// bit for bit, without evaluating the bricks again. The solid's node
-    /// `n` is the matrix's node `n + offset`. `None`, and nothing added,
-    /// when `kept` does not hold one stiffness per brick.
+    /// `n` is the matrix's node `n + offset`. The aggregates' curvatures
+    /// ([`Self::with_aggregates`]) are added after the bricks, filtered the
+    /// same way. `None`, and nothing added, when `kept` does not hold one
+    /// stiffness per brick.
     pub(super) fn accumulate_positive(
         &self,
-        kept: &[SMatrix<f64, 24, 24>],
+        kept: &KeptBricks,
         matrix: &mut BlockMatrix,
         offset: usize,
         filter: EigenFilter,
     ) -> Option<()> {
+        let aggregates = kept.aggregates.as_slice();
+        let kept = kept.bricks.as_slice();
         if kept.len() != self.elements.len() {
             return None;
         }
@@ -755,6 +1100,9 @@ impl Solid {
         let positive: Vec<SMatrix<f64, 24, 24>> = kept.iter().map(&filtered).collect();
         for (index, hessian) in positive.iter().enumerate() {
             self.add_brick(index, hessian, matrix, offset);
+        }
+        for aggregate in aggregates {
+            aggregate.add_to(matrix, offset, filter);
         }
         Some(())
     }
@@ -826,19 +1174,33 @@ impl Solid {
             previous_stretch: &history.stretches[index],
             time_step: history.time_step,
         });
-        let mut response = self.bricks[index]
-            .evaluate_part(
+        let brick = &self.bricks[index];
+        let shared = self.volume_group_of(index).is_some();
+        let evaluated = if shared {
+            // Its volume law is its aggregate's, added with the others'
+            // ([`Self::add_responses`]), and its negative curvature is
+            // removed there, once its share of the pressure is in.
+            brick.evaluate_volume_apart(
                 &corners,
                 &properties,
                 step.as_ref(),
                 &self.shares[index],
                 with_hessian,
             )
-            .map_err(|source| SolidError::Deformation {
-                element: index,
-                source,
-            })?;
-        if with_hessian && curvature == Curvature::Positive {
+        } else {
+            brick.evaluate_part(
+                &corners,
+                &properties,
+                step.as_ref(),
+                &self.shares[index],
+                with_hessian,
+            )
+        };
+        let mut response = evaluated.map_err(|source| SolidError::Deformation {
+            element: index,
+            source,
+        })?;
+        if with_hessian && curvature == Curvature::Positive && !shared {
             response.hessian = positive_part(&response.hessian);
         }
         Ok(response)
@@ -901,6 +1263,40 @@ impl Solid {
             fibre_stretch: fibres.fibre_stretch,
             activation: fibre.map_or(0.0, |(_, _, activation)| activation),
         })
+    }
+}
+
+impl AggregateCurvature {
+    /// Adds `c g gᵀ` to the matrix's blocks over the aggregate's nodes, the
+    /// solid's node `n` being the matrix's node `n + offset`, with its one
+    /// eigenvalue `c |g|²` filtered as a brick's are ([`EigenFilter`]).
+    fn add_to(&self, matrix: &mut BlockMatrix, offset: usize, filter: EigenFilter) {
+        let curvature = self.curvature;
+        let size: f64 = self.gradient.iter().map(Vector3::norm_squared).sum();
+        let curvature = match filter {
+            EigenFilter::Keep => curvature,
+            EigenFilter::Clamp => curvature.max(0.0),
+            EigenFilter::Absolute => curvature.abs(),
+            EigenFilter::Partial(threshold) => {
+                if curvature * size < -threshold {
+                    0.0
+                } else {
+                    curvature
+                }
+            }
+        };
+        if curvature == 0.0 {
+            return;
+        }
+        for (&row, a) in self.nodes.iter().zip(&self.gradient) {
+            for (&column, b) in self.nodes.iter().zip(&self.gradient) {
+                matrix.add(
+                    row + offset,
+                    column + offset,
+                    &(a * b.transpose() * curvature),
+                );
+            }
+        }
     }
 }
 

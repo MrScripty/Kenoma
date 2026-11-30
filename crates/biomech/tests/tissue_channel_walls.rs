@@ -110,6 +110,45 @@ fn tube() -> Result<TriangleMesh, Box<dyn Error>> {
     Ok(mesh)
 }
 
+/// How the outer nodes of the cut cubes are treated.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Nodes {
+    /// Free, as unknowns.
+    Free,
+    /// Tied to the whole cubes beside them, each cube with its own volume
+    /// law (the arm's bodies until lane S1).
+    Tied,
+    /// Tied, with one volume law per aggregate
+    /// (`Solid::with_aggregates`, lane S1 after R34a).
+    Aggregated,
+}
+
+impl Nodes {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Free => "free",
+            Self::Tied => "tied",
+            Self::Aggregated => "tied, one volume law per aggregate",
+        }
+    }
+}
+
+/// What one lattice gives beside the recoveries' errors.
+#[derive(Clone, Copy, Debug, Default)]
+struct Readings {
+    /// The stress along the channel's wall, around it (Lamé's hoop
+    /// stress), by the default recovery: rms of its error over `PRESSURE`,
+    /// as recovered and with the wall's known normal traction imposed
+    /// (`stress::with_known_normal_traction`).
+    hoop: [f64; 2],
+    /// The ties' reactions on the tied nodes on the channel's side of the
+    /// tube, rms, as a traction (force over the cube's face) over
+    /// `PRESSURE`; nil without ties.
+    reactions: f64,
+    /// Newton iterations of the balance.
+    iterations: usize,
+}
+
 /// The errors of one recovery on one lattice, over `PRESSURE`.
 #[derive(Clone, Copy, Debug, Default)]
 struct Errors {
@@ -121,16 +160,16 @@ struct Errors {
 }
 
 /// The tube on cubes of edge `spacing`, the channel's wall pressed (else the
-/// outside), the outer nodes tied to the whole cubes beside them or not
-/// (`ties`): the recovered tractions' errors by each recovery (patch with
-/// the extended pressure, the default; plain averages; the patch without
-/// the Gauss points of cubes less than half tissue), and the number of
-/// nodes.
+/// outside), the outer nodes as `ties` says: the recovered tractions'
+/// errors by each recovery (patch with the extended pressure, the default;
+/// plain averages; the patch without the Gauss points of cubes less than
+/// half tissue), the number of nodes, and the hoop stress's errors and the
+/// ties' reactions.
 fn on_cubes(
     spacing: f64,
     pressed_wall: bool,
-    ties: bool,
-) -> Result<(Vec<Errors>, usize), Box<dyn Error>> {
+    ties: Nodes,
+) -> Result<(Vec<Errors>, usize, Readings), Box<dyn Error>> {
     let mesh = tube()?;
     let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(spacing))?;
     let solid = lattice
@@ -166,10 +205,15 @@ fn on_cubes(
     let bound: Vec<usize> = (0..nodes.len())
         .filter(|&n| held[n].iter().any(|h| *h))
         .collect();
-    let solid = if ties {
-        solid.with_extension(Aggregation::of(&lattice, &bound)?.extension)?
-    } else {
-        solid
+    let solid = match ties {
+        Nodes::Free => solid,
+        Nodes::Tied => solid.with_extension(Aggregation::of(&lattice, &bound)?.extension)?,
+        Nodes::Aggregated => {
+            let aggregation = Aggregation::of(&lattice, &bound)?;
+            solid
+                .with_extension(aggregation.extension)?
+                .with_aggregates(&aggregation.roots)?
+        }
     };
     // The pressure on the channel's wall as forces on the nodes of its
     // faces' corners' cubes: −p a n a face (n into the channel).
@@ -219,6 +263,26 @@ fn on_cubes(
     if !report.converged {
         return Err(format!("{spacing} m: no balance ({} N left)", report.residual).into());
     }
+    // The ties' reactions: what the balance leaves on each tied node, the
+    // force the tie exerts to hold it on its root's map (R34a, section 2.1).
+    let mut readings = Readings {
+        iterations: report.iterations,
+        ..Readings::default()
+    };
+    if let Some(extension) = solid.extension() {
+        let full = solid.assemble(&x, &[0.0], None)?.gradient;
+        let (mut sum, mut count) = (0.0, 0usize);
+        for entry in extension.tied() {
+            let at = nodes[entry.node];
+            if at.x.hypot(at.y) > 0.5 * (INNER + OUTER) {
+                continue;
+            }
+            let reaction = full[entry.node] - loads[entry.node];
+            sum += (reaction.norm() / (spacing * spacing * PRESSURE)).powi(2);
+            count += 1;
+        }
+        readings.reactions = (sum / count.max(1) as f64).sqrt();
+    }
     let sampled = stress::sample(&solid, &x, &[0.0], None)?;
     let recoveries = [
         Recovery::new(&solid)?,
@@ -232,8 +296,18 @@ fn on_cubes(
             .with_pressure(PressureRecovery::Extended),
     ];
     let positions = lattice.surface_positions(&surface, &x)?;
+    // Lamé's stress along the channel's wall: p (a² + b²)/(b² − a²) with the
+    // wall pressed, −2 p b²/(b² − a²) with the outside pressed.
+    let (a2, b2) = (INNER * INNER, OUTER * OUTER);
+    let exact_hoop = if pressed_wall {
+        PRESSURE * (a2 + b2) / (b2 - a2)
+    } else {
+        -2.0 * PRESSURE * b2 / (b2 - a2)
+    };
     let mut out = Vec::new();
-    for recovery in &recoveries {
+    let mut hoop_sums = [0.0; 2];
+    let mut hoop_area = 0.0;
+    for (which, recovery) in recoveries.iter().enumerate() {
         let nodal = recovery.recover(&sampled)?;
         let mut sums = [[0.0; 3]; 2];
         let mut areas = [0.0; 2];
@@ -256,6 +330,16 @@ fn on_cubes(
             }
             let traction = -(n.transpose() * sigma * n)[(0, 0)];
             let pressure = -sigma.trace() / 3.0;
+            if which == 0 && on_wall {
+                let around = n.cross(&Vector3::z()).normalize();
+                let pressing = if pressed_wall { PRESSURE } else { 0.0 };
+                let imposed = stress::with_known_normal_traction(&sigma, &n, pressing)
+                    .ok_or("a wall face without a normal")?;
+                let along = |m: &Matrix3<f64>| around.dot(&(m * around));
+                hoop_sums[0] += (along(&sigma) - exact_hoop).powi(2) * area;
+                hoop_sums[1] += (along(&imposed.cauchy) - exact_hoop).powi(2) * area;
+                hoop_area += area;
+            }
             // Lamé (incompressible, plane strain): the traction p on the
             // pressed surface and nil on the other. The stress's constant
             // part is A = p a²/(b² − a²) with the wall pressed (hoop
@@ -265,7 +349,6 @@ fn on_cubes(
             // pressed case printed +p a²/(b² − a²), which moved only its
             // printed pressure and deviator parts, not the totals asserted
             // below (`reports/r34a-traction-recovery.md`, section 1).
-            let (a2, b2) = (INNER * INNER, OUTER * OUTER);
             let exact_pressure = if pressed_wall {
                 -PRESSURE * a2 / (b2 - a2)
             } else {
@@ -293,24 +376,51 @@ fn on_cubes(
             outside: rms(1),
         });
     }
-    Ok((out, nodes.len()))
+    readings.hoop = hoop_sums.map(|s| (s / hoop_area).sqrt() / PRESSURE);
+    Ok((out, nodes.len(), readings))
 }
 
 /// Printed: the recovered traction's error on a free surface and on a
 /// pressed one as the cubes shrink, by recovery, with the channel's wall
 /// pressed (a vein pushing on it) and with the outside pressed (the
 /// channel's wall free, as the veins' walls are while their channels have
-/// room), the outer nodes tied as the arm's are and untied. Asserted, for
-/// the free channel wall and the default recovery: untied, its error falls
-/// with every refinement from 2 mm cubes and is under a fifth of the load on
-/// 0.75 mm; tied, it is more than twice that there (the ties, not the
-/// cubes' size, hold the recovery back at a channel's wall).
+/// room), the outer nodes tied as the arm's are, tied with one volume law
+/// per aggregate (lane S1), and untied; with the stress along the
+/// channel's wall (recovered, and with the wall's known normal traction
+/// imposed), the ties' reactions and the Newton iterations.
+///
+/// Asserted, for the free channel wall and the default recovery:
+/// - untied, its error falls with every refinement from 2 mm cubes and is
+///   under a fifth of the load on 0.75 mm;
+/// - tied with a volume law per cube, it is more than twice that there:
+///   the cube-wise volume law on tied nodes spoils the pressure (R34a,
+///   sections 1 and 2.2);
+/// - tied with one volume law per aggregate, R34a's acceptance (section 6,
+///   step 3; the untied bars, not loosened): the error falls with every
+///   refinement from 2 mm and is under a fifth of the load on 0.75 mm, its
+///   pressure part falls from 1.5 mm on, and the ties' reactions are smaller
+///   than with a law per cube on every lattice from 1.5 mm;
+/// - tied either way, the stress along the wall read with the wall's known
+///   normal traction imposed falls with every refinement from 2 mm (R34a,
+///   section 6 step 4).
+///
+/// With the outside pressed and the wall free (2026-11-29, lane S1, the
+/// default recovery; traction | pressure part | deviator part, over p):
+/// tied 0.586 | 0.044 | 0.546 on 2 mm cubes and 0.357 | 0.234 | 0.137 on
+/// 0.75 mm; untied 0.582 | 0.038 | 0.545 and 0.146 | 0.015 | 0.132. With the
+/// wall pressed (the exact pressure's sign corrected on 2026-11-28): tied
+/// 0.588 | 0.046 | 0.545 and 0.355 | 0.236 | 0.132; untied 0.583 | 0.040 |
+/// 0.543 and 0.151 | 0.030 | 0.123. The aggregated rows are in
+/// `reports/tissue-s1-stress.md`.
 #[test]
 #[ignore = "a measurement of a minute"]
 fn measure_the_traction_on_a_channels_wall_as_the_cubes_shrink() -> TestResult {
     let spacings = [0.003, 0.002, 0.0015, 0.001, 0.00075];
-    let mut free_wall = [Vec::new(), Vec::new()];
-    for (slot, ties) in [true, false].into_iter().enumerate() {
+    let variants = [Nodes::Tied, Nodes::Aggregated, Nodes::Free];
+    // For the free wall, per variant and lattice: the traction's error and
+    // its pressure part, the hoop stress's error imposed, the reactions.
+    let mut free_wall: Vec<Vec<(Errors, Readings)>> = vec![Vec::new(); variants.len()];
+    for (slot, ties) in variants.into_iter().enumerate() {
         for pressed_wall in [true, false] {
             println!(
                 "\na tube of ground substance, channel {} mm, outside {} mm, {} mm long, the {} \
@@ -324,36 +434,43 @@ fn measure_the_traction_on_a_channels_wall_as_the_cubes_shrink() -> TestResult {
                 } else {
                     "outside"
                 },
-                if ties { "tied" } else { "free" }
+                ties.label()
             );
             println!(
                 "cube (mm) | nodes | wall, patch | outside, patch | wall, averages | outside, \
-                 averages | wall, patch without half-empty cubes' points | outside, the same"
+                 averages | wall, patch without half-empty cubes' points | outside, the same | \
+                 along the wall: recovered, traction imposed | tie reactions | iterations"
             );
             for spacing in spacings {
-                let (errors, nodes) = on_cubes(spacing, pressed_wall, ties)?;
+                let (errors, nodes, readings) = on_cubes(spacing, pressed_wall, ties)?;
                 let show = |e: [f64; 3]| format!("{:.3} | {:.3} | {:.3}", e[0], e[1], e[2]);
                 println!(
-                    "{:5.2} | {nodes:6} | {} | {} | {} | {} | {} | {}",
+                    "{:5.2} | {nodes:6} | {} | {} | {} | {} | {} | {} | {:.3} | {:.3} | {:.3} | {}",
                     spacing * 1e3,
                     show(errors[0].wall),
                     show(errors[0].outside),
                     show(errors[1].wall),
                     show(errors[1].outside),
                     show(errors[2].wall),
-                    show(errors[2].outside)
+                    show(errors[2].outside),
+                    readings.hoop[0],
+                    readings.hoop[1],
+                    readings.reactions,
+                    readings.iterations
                 );
                 if !pressed_wall {
-                    free_wall[slot].push(errors[0].wall[0]);
+                    free_wall[slot].push((errors[0], readings));
                 }
             }
         }
     }
-    let (tied, untied) = (&free_wall[0], &free_wall[1]);
+    let traction =
+        |slot: usize| -> Vec<f64> { free_wall[slot].iter().map(|r| r.0.wall[0]).collect() };
+    let (tied, aggregated, untied) = (traction(0), traction(1), traction(2));
+    let last = spacings.len() - 1;
     for pair in untied[1..].windows(2) {
         assert!(pair[1] < pair[0], "untied, the free wall's error {pair:?}");
     }
-    let last = spacings.len() - 1;
     assert!(untied[last] < 0.2, "untied on 0.75 mm: {:.3}", untied[last]);
     assert!(
         tied[last] > 2.0 * untied[last],
@@ -361,6 +478,42 @@ fn measure_the_traction_on_a_channels_wall_as_the_cubes_shrink() -> TestResult {
         tied[last],
         untied[last]
     );
+    for pair in aggregated[1..].windows(2) {
+        assert!(
+            pair[1] < pair[0],
+            "aggregated, the free wall's error {pair:?}"
+        );
+    }
+    assert!(
+        aggregated[last] < 0.2,
+        "aggregated on 0.75 mm: {:.3}",
+        aggregated[last]
+    );
+    let pressure: Vec<f64> = free_wall[1].iter().map(|r| r.0.wall[1]).collect();
+    for pair in pressure[2..].windows(2) {
+        assert!(pair[1] < pair[0], "aggregated, the pressure part {pair:?}");
+    }
+    for lattice in 2..spacings.len() {
+        let (by_cube, by_aggregate) = (
+            free_wall[0][lattice].1.reactions,
+            free_wall[1][lattice].1.reactions,
+        );
+        assert!(
+            by_aggregate < by_cube,
+            "{} mm: reactions {by_aggregate:.3} against {by_cube:.3}",
+            spacings[lattice] * 1e3
+        );
+    }
+    for slot in [0, 1] {
+        let hoop: Vec<f64> = free_wall[slot].iter().map(|r| r.1.hoop[1]).collect();
+        for pair in hoop[1..].windows(2) {
+            assert!(
+                pair[1] < pair[0],
+                "{}: along the wall, traction imposed {pair:?}",
+                variants[slot].label()
+            );
+        }
+    }
     Ok(())
 }
 

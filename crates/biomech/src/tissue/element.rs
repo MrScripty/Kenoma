@@ -163,6 +163,12 @@ pub struct ElementResponse {
     /// a mixed displacement–pressure solve keeps as an unknown
     /// ([`super::multigrid::mixed`]).
     pub volumetric_curvature: f64,
+    /// Second derivative of the mean volume ratio `θ` with respect to the
+    /// corner positions (its geometric part, in the order of
+    /// [`Self::gradient`]): given only by [`Brick::evaluate_volume_apart`]
+    /// with the stiffness, for a volume law shared by several bricks
+    /// ([`super::solid::Solid::with_aggregates`]); `None` otherwise.
+    pub dilatation_hessian: Option<Box<SMatrix<f64, 24, 24>>>,
 }
 
 /// The time step an element is evaluated over, for fibre laws that depend
@@ -260,6 +266,36 @@ impl Brick {
         shares: &[f64; 8],
         with_hessian: bool,
     ) -> Result<ElementResponse, MaterialError> {
+        self.evaluate_inner(x, material, step, shares, with_hessian, false)
+    }
+
+    /// As [`Self::evaluate_part`] without the brick's own volume law (its
+    /// bulk modulus is not read): the energy, forces and stiffness are the
+    /// shape-changing and fibre parts alone, and the mean volume ratio `θ`
+    /// comes with its first derivative and, with the stiffness, its second
+    /// ([`ElementResponse::dilatation_hessian`]), so that a volume law over
+    /// a group of bricks can be added from them
+    /// ([`super::solid::Solid::with_aggregates`]).
+    pub fn evaluate_volume_apart(
+        &self,
+        x: &[Vector3<f64>; 8],
+        material: &ElementMaterial<'_>,
+        step: Option<&FibreStep<'_>>,
+        shares: &[f64; 8],
+        with_hessian: bool,
+    ) -> Result<ElementResponse, MaterialError> {
+        self.evaluate_inner(x, material, step, shares, with_hessian, true)
+    }
+
+    fn evaluate_inner(
+        &self,
+        x: &[Vector3<f64>; 8],
+        material: &ElementMaterial<'_>,
+        step: Option<&FibreStep<'_>>,
+        shares: &[f64; 8],
+        with_hessian: bool,
+        volume_apart: bool,
+    ) -> Result<ElementResponse, MaterialError> {
         let weights: [f64; 8] = std::array::from_fn(|g| self.weights[g] * shares[g]);
         let volume: f64 = weights.iter().sum();
         let mut energy = 0.0;
@@ -353,7 +389,11 @@ impl Brick {
 
         let theta = current_volume / volume;
         let log_theta = theta.ln();
-        let kappa = material.bulk_modulus;
+        let kappa = if volume_apart {
+            0.0
+        } else {
+            material.bulk_modulus
+        };
         // U = (κ/2)(ln θ)², U' = κ ln θ / θ, U'' = κ (1 − ln θ)/θ².
         let pressure = kappa * log_theta / theta;
         let curvature = kappa * (1.0 - log_theta) / (theta * theta);
@@ -374,6 +414,8 @@ impl Brick {
             point_fibre_stretch,
             dilatation_gradient,
             volumetric_curvature: volume * curvature,
+            dilatation_hessian: (volume_apart && with_hessian)
+                .then(|| Box::new(dilatation_hessian)),
         })
     }
 }
@@ -487,6 +529,60 @@ mod tests {
             }
         }
         assert!((exact - exact.transpose()).norm() < 1e-9 * exact.norm());
+    }
+
+    #[test]
+    fn the_volume_apart_and_its_derivatives_make_up_the_brick_with_its_own_volume_law() {
+        // The brick without its volume law, plus `V U(θ)` from the θ, ∇θ
+        // and ∇²θ it returns, is the brick with it; and ∇²θ is the
+        // derivative of ∇θ.
+        let brick = match Brick::new(&reference()) {
+            Ok(brick) => brick,
+            Err(error) => panic!("{error}"),
+        };
+        let law = TestFibre;
+        let apart = |x: &[Vector3<f64>; 8]| match brick.evaluate_volume_apart(
+            x,
+            &material(&law),
+            None,
+            &[1.0; 8],
+            true,
+        ) {
+            Ok(response) => response,
+            Err(error) => panic!("{error}"),
+        };
+        let x = deformed();
+        let whole = evaluate(&x);
+        let part = apart(&x);
+        let Some(second) = part.dilatation_hessian.as_deref() else {
+            panic!("no second derivative of θ");
+        };
+        assert!(whole.dilatation_hessian.is_none());
+        let volume = brick.reference_volume();
+        let kappa = material(&law).bulk_modulus;
+        let theta = part.volume_ratio;
+        let (log, u1) = (theta.ln(), kappa * theta.ln() / theta);
+        let u2 = kappa * (1.0 - log) / (theta * theta);
+        let energy = part.energy + volume * 0.5 * kappa * log * log;
+        assert!((energy - whole.energy).abs() < 1e-12 * whole.energy.abs());
+        let gradient = part.gradient + part.dilatation_gradient * (volume * u1);
+        assert!((gradient - whole.gradient).norm() < 1e-10 * whole.gradient.norm());
+        let hessian = part.hessian
+            + part.dilatation_gradient * part.dilatation_gradient.transpose() * (volume * u2)
+            + second * (volume * u1);
+        assert!((hessian - whole.hessian).norm() < 1e-10 * whole.hessian.norm());
+        let step = 1e-8;
+        for column in 0..24 {
+            let numeric = (apart(&perturbed(&x, column, step)).dilatation_gradient
+                - apart(&perturbed(&x, column, -step)).dilatation_gradient)
+                / (2.0 * step);
+            for row in 0..24 {
+                assert!(
+                    (numeric[row] - second[(row, column)]).abs() < 1e-5 * second.norm(),
+                    "∇²θ[{row}][{column}]"
+                );
+            }
+        }
     }
 
     #[test]
