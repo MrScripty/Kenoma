@@ -583,7 +583,8 @@ fn measure_the_soft_tissue_as_built() -> TestResult {
     if let Some(facts) = &soft.skin {
         println!(
             "skin sleeve: {} rings × {}, {} skin triangles ({:.1} cm²), {} wedges ({:.2} cm³ of fat, {:.2}–{:.2} mm); \
-             sliding {:?}; crease {:?}; bound {}; touching {}; {} triangles unstretched over the olecranon; {} wedges left out (inside out as built)",
+             deep fat held to the bodies {:?}; superficial fat paired at the membranous layer {}; crease {:?}; bound {}; \
+             touching {}; {} triangles unstretched over the olecranon; {} wedges left out (inside out as built)",
             facts.rings,
             facts.ring_nodes,
             facts.skin_triangles,
@@ -593,6 +594,7 @@ fn measure_the_soft_tissue_as_built() -> TestResult {
             facts.fat_range.0,
             facts.fat_range.1,
             facts.sliding,
+            facts.membranous,
             facts.crease,
             facts.bound,
             facts.touching,
@@ -602,17 +604,16 @@ fn measure_the_soft_tissue_as_built() -> TestResult {
     }
     for pad in &soft.pads {
         println!(
-            "{}: body {}, {} nodes, {} wedges, {:.2} cm³ (the volume's label {:.2} cm³), depth {:.1} / {:.1} / {:.1} mm \
-             (least, mean, most), bound {}, sliding {:?}, touching {}",
+            "{}: body {}, {} nodes, {} cubes, {} wedges, {:.2} cm³ (the volume's label {:.2} cm³; \
+             {:.2} cm³ in R25b M3's levels), bound {}, sliding {:?}, touching {}",
             pad.name,
             pad.body,
             pad.nodes,
+            pad.cubes,
             pad.wedges,
             pad.volume * 1e6,
             pad.label_volume * 1e6,
-            pad.depth.0 * 1e3,
-            pad.depth.1 * 1e3,
-            pad.depth.2 * 1e3,
+            pad.in_m3_levels.map_or(f64::NAN, |v| v * 1e6),
             pad.bound,
             pad.sliding,
             pad.touching

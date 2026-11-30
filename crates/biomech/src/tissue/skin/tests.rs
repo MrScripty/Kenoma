@@ -309,3 +309,25 @@ fn the_built_sheet_holds_its_resting_tension() {
     let t0 = sheet.triangles[0].thickness;
     assert!((t0 - 1.41e-3 * 1.05 * 1.08).abs() < 1e-12);
 }
+
+/// The resting tensions of R47a 1.3's three brackets (R47a A, a 1.41 mm
+/// strip: 7.7, 28.8 / 18.8 and 35 / 21 N/m), and the split turned so that
+/// the larger stretch lies along the fibres (soft-tissue round ST4).
+#[test]
+fn the_prestretch_brackets_hold_r47a_tensions() {
+    for (name, high_expected, low_expected) in
+        [("low", 7.7, 7.7), ("mid", 28.8, 18.8), ("high", 35.0, 21.0)]
+    {
+        let (sheet, x) = sheet_on_square(prestretch_bracket(name).unwrap(), 1.41e-3);
+        for tension in sheet.tensions(&x) {
+            let (high, low, state) = tension.unwrap();
+            assert_eq!(state, MembraneState::Taut);
+            assert!((high - high_expected).abs() < 1.0, "{name}: {high}");
+            assert!((low - low_expected).abs() < 1.0, "{name}: {low}");
+        }
+    }
+    assert!(SKIN_PRESTRETCH.0 > SKIN_PRESTRETCH.1);
+    assert_eq!(prestretch_bracket("mid"), Some(SKIN_PRESTRETCH));
+    assert_eq!(prestretch_bracket("unstretched"), Some((1.0, 1.0)));
+    assert_eq!(prestretch_bracket("other"), None);
+}

@@ -1,0 +1,45 @@
+ST4 fit in the solver's law (plane-strain section; 3-D factors {'UA_A': (0.926, 0.952), 'UA_P': (0.9, 0.969), 'LA_A': (1.013, 0.988), 'LA_P': (1.084, 0.997)}); base mu_fat 4500 Pa
+surrogate UA_A: 3 trials, 16 grid points (5 solves failed); the trials' spread of log ratio, largest: fat 1.452, muscle 0.267; quadratic's residual, largest: fat 0.541, muscle 0.157
+surrogate UA_P: 3 trials, 16 grid points (1 solves failed); the trials' spread of log ratio, largest: fat 0.587, muscle 0.078; quadratic's residual, largest: fat 0.121, muscle 0.008
+surrogate LA_A: 3 trials, 15 grid points (9 solves failed); the trials' spread of log ratio, largest: fat 1.761, muscle 5.471; quadratic's residual, largest: fat 0.309, muscle 0.772
+surrogate LA_P: 2 trials, 14 grid points (8 solves failed); the trials' spread of log ratio, largest: fat 1.777, muscle 0.359; quadratic's residual, largest: fat 0.405, muscle 0.072
+base: 328 trials solved, 51 failed {'UA_A': 13, 'UA_P': 2, 'LA_A': 14, 'LA_P': 22} (failed by sex: F 22, M 29)
+all subjects (the default): 95 subjects (Female 169, Male 159 trials), mu_fat 3.80 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 0.77 / 1.39 / 2.52 / 2.17 kPa (scales 0.262 / 0.470 / 0.690 / 0.393), objective 600.11 (OUTSIDE the representative grid: extrapolated)
+   check UA_A: fat 75.2 against 68.1 +/- 106.3; fat + muscle 650.9 against 625.9 +/- 197.4 mm/MPa: within
+   check UA_P: fat 145.8 against 274.2 +/- 364.0; fat + muscle 781.7 against 928.0 +/- 391.6 mm/MPa: within
+   check LA_A: fat 77.4 against 91.5 +/- 68.6; fat + muscle 288.5 against 325.3 +/- 116.5 mm/MPa: within
+   check LA_P: fat 29.7 against 43.1 +/- 41.4; fat + muscle 282.3 against 288.0 +/- 101.8 mm/MPa: within
+fit on odd subjects, checked on even: 47 subjects (Female 87, Male 78 trials), mu_fat 3.42 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 0.69 / 1.39 / 2.43 / 2.17 kPa (scales 0.237 / 0.470 / 0.664 / 0.393), objective 282.51 (OUTSIDE the representative grid: extrapolated)
+   check UA_A: fat 89.0 against 81.8 +/- 117.4; fat + muscle 693.3 against 637.4 +/- 219.8 mm/MPa: within
+   check UA_P: fat 158.8 against 289.0 +/- 420.1; fat + muscle 781.4 against 926.5 +/- 406.9 mm/MPa: within
+   check LA_A: fat 96.1 against 93.7 +/- 70.7; fat + muscle 290.4 against 328.7 +/- 124.4 mm/MPa: within
+   check LA_P: fat 30.9 against 40.1 +/- 44.0; fat + muscle 289.0 against 279.2 +/- 97.6 mm/MPa: within
+fit on even subjects, checked on odd: 48 subjects (Female 82, Male 81 trials), mu_fat 3.77 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 2.42 / 2.87 / 2.27 / 6.02 kPa (scales 0.829 / 0.973 / 0.620 / 1.087), objective 423.72 (OUTSIDE the representative grid: extrapolated)
+   check UA_A: fat 56.8 against 56.1 +/- 94.9; fat + muscle 407.2 against 616.1 +/- 176.6 mm/MPa: OUTSIDE
+   check UA_P: fat 128.8 against 261.7 +/- 303.7; fat + muscle 568.5 against 932.5 +/- 380.3 mm/MPa: within
+   check LA_A: fat 74.2 against 89.4 +/- 67.2; fat + muscle 316.9 against 322.2 +/- 109.0 mm/MPa: within
+   check LA_P: fat 37.8 against 46.1 +/- 39.0; fat + muscle 165.2 against 296.9 +/- 106.4 mm/MPa: OUTSIDE
+profile in mu_fat (muscle scales refitted; objective over its least):
+   mu_fat   1.00 kPa: objective 2365.12 (+1765.01)
+   mu_fat   1.30 kPa: objective 1321.95 (+721.84)
+   mu_fat   1.68 kPa: objective 945.83 (+345.72)
+   mu_fat   2.18 kPa: objective 663.50 (+63.38)
+   mu_fat   2.83 kPa: objective 587.71 (-12.40)
+   mu_fat   3.67 kPa: objective 600.56 (+0.45)
+   mu_fat   4.77 kPa: objective 609.74 (+9.63)
+   mu_fat   6.18 kPa: objective 621.46 (+21.35)
+   mu_fat   8.02 kPa: objective 704.92 (+104.81)
+   mu_fat  10.41 kPa: objective 927.43 (+327.32)
+   mu_fat  13.50 kPa: objective 1187.50 (+587.39)
+subgroup sex Female: 48 subjects (Female 169 trials), mu_fat 3.26 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 0.55 / 1.18 / 2.16 / 2.45 kPa (scales 0.188 / 0.400 / 0.590 / 0.444), objective 335.95 (OUTSIDE the representative grid: extrapolated)
+subgroup sex Male: 47 subjects (Male 159 trials), mu_fat 4.81 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 1.95 / 4.58 / 3.32 / 4.43 kPa (scales 0.666 / 1.552 / 0.909 / 0.800), objective 334.84 (OUTSIDE the representative grid: extrapolated)
+subgroup age 18-35: 46 subjects (Female 84, Male 76 trials), mu_fat 3.41 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 0.55 / 1.44 / 2.31 / 1.97 kPa (scales 0.189 / 0.487 / 0.632 / 0.357), objective 285.89 (OUTSIDE the representative grid: extrapolated)
+subgroup age 36-55: 29 subjects (Female 59, Male 42 trials), mu_fat 4.31 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 0.78 / 1.45 / 2.75 / 3.25 kPa (scales 0.266 / 0.492 / 0.751 / 0.587), objective 188.98 (OUTSIDE the representative grid: extrapolated)
+subgroup age 56+: 20 subjects (Female 26, Male 41 trials), mu_fat 3.36 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 0.99 / 1.20 / 2.22 / 1.90 kPa (scales 0.340 / 0.407 / 0.607 / 0.343), objective 101.57 (OUTSIDE the representative grid: extrapolated)
+subgroup BMI 25-30: 28 subjects (Female 34, Male 60 trials), mu_fat 4.02 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 0.75 / 1.43 / 2.18 / 2.51 kPa (scales 0.257 / 0.486 / 0.597 / 0.453), objective 143.46 (OUTSIDE the representative grid: extrapolated)
+subgroup BMI 30+: 29 subjects (Female 59, Male 44 trials), mu_fat 3.46 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 0.65 / 1.92 / 2.38 / 3.39 kPa (scales 0.224 / 0.652 / 0.651 / 0.613), objective 194.78 (OUTSIDE the representative grid: extrapolated)
+subgroup BMI <25: 38 subjects (Female 76, Male 55 trials), mu_fat 3.30 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 1.21 / 1.04 / 2.49 / 1.89 kPa (scales 0.413 / 0.352 / 0.682 / 0.342), objective 217.00 (OUTSIDE the representative grid: extrapolated)
+subgroup activity Active: 32 subjects (Female 39, Male 71 trials), mu_fat 4.64 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 0.80 / 1.38 / 2.68 / 2.16 kPa (scales 0.274 / 0.468 / 0.732 / 0.390), objective 153.24 (OUTSIDE the representative grid: extrapolated)
+subgroup activity Moderately active: 50 subjects (Female 111, Male 64 trials), mu_fat 3.33 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 1.04 / 1.41 / 2.31 / 2.71 kPa (scales 0.355 / 0.477 / 0.631 / 0.490), objective 283.14 (OUTSIDE the representative grid: extrapolated)
+subgroup activity Sedentary: 13 subjects (Female 19, Male 24 trials), mu_fat 2.52 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 0.81 / 1.31 / 0.84 / 2.05 kPa (scales 0.277 / 0.445 / 0.229 / 0.371), objective 123.41 (OUTSIDE the representative grid: extrapolated)
+subgroup young lean men (18-35 y, BMI 18.5-25): 11 subjects (Male 41 trials), mu_fat 4.62 kPa, mu_muscle UA_A/UA_P/LA_A/LA_P 1.61 / 1.06 / 1.12 / 2.02 kPa (scales 0.549 / 0.360 / 0.307 / 0.365), objective 75.03 (OUTSIDE the representative grid: extrapolated)

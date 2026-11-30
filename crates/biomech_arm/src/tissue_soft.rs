@@ -158,6 +158,24 @@ pub const FAT_ON_FASCIA: Tangential = Tangential::Saturating {
     stiffness: 2.0e6,
     limit: 300.0,
 };
+/// The superficial fat's share of the subcutaneous fat: 0.5 (derived,
+/// R48b): where the MULTIS cines of 95 subjects show one membranous line
+/// at the four central arm sites, it lies at 0.49 of the fat, the sexes
+/// weighted equally (men 0.44, women 0.53; visual readers, kappa 0.80).
+/// Sensitivity range 0.3–0.7; 0.13 (`yamada2024`, R47a 2.2) holds only at
+/// a superficial vein (judged). R48b reads the posterior forearm as mostly
+/// one layer (judged); the sleeve reaches only the forearm's top 0.30,
+/// near the elbow, where R48a saw the line, so it keeps two layers there
+/// (judged). Soft-tissue round ST4.
+pub const SUPERFICIAL_SHARE: f64 = 0.5;
+/// The membranous layer (the superficial fascia between the superficial
+/// and the deep fat): S T1, R14i's loose tissue (the prior, not yet fitted
+/// to `choi2023`; R47a 2.4). Checked by T-F7 (`yamada2024`).
+pub const MEMBRANOUS_LAYER: Tangential = FAT_ON_FASCIA;
+/// The deep fat on the deep fascia: bonded (judged, R47a 2.4: the deep
+/// fat's bottom moved 0.1–0.3 of the skin's slide in `yamada2024`; the
+/// slip is at the membranous layer). S T1 is the bracket.
+pub const DEEP_FAT_ON_FASCIA: InterfaceLaw = InterfaceLaw::Bonded;
 /// Within this distance of the epicondylar level the fat follows R25b's
 /// elbow profile instead of the MULTIS interpolation, metres; it blends
 /// into the latter over the outer [`ELBOW_BLEND`].
@@ -363,8 +381,12 @@ pub struct SleeveFacts {
     pub skin_area: f64,
     pub wedges: usize,
     pub fat_volume: f64,
-    /// Inner nodes sliding on each body (index, count), bonded to it at the
-    /// crease, bound to bone, and kept out of the bones.
+    /// Superficial-fat nodes paired with the deep fat at the membranous
+    /// layer.
+    pub membranous: usize,
+    /// Inner nodes held to each body by [`DEEP_FAT_ON_FASCIA`] (index,
+    /// count), bonded to it at the crease, bound to bone, and kept out of
+    /// the bones.
     pub sliding: Vec<(usize, usize)>,
     pub crease: Vec<(usize, usize)>,
     pub bound: usize,
@@ -532,7 +554,17 @@ pub(crate) fn add_skin(
         return Ok(None);
     }
     let count = inner.len();
+    // The membranous layer (the superficial fascia, R47a 2.4): its deep
+    // side tops the deep fat, its superficial side bottoms the superficial
+    // fat; the two sides are separate nodes, held by S T1.
+    let membranous: Vec<Vector3<f64>> = inner
+        .iter()
+        .zip(&outer)
+        .map(|(i, o)| i + (o - i) * (1.0 - SUPERFICIAL_SHARE))
+        .collect();
     let mut nodes = inner.clone();
+    nodes.extend(membranous.iter().copied());
+    nodes.extend(membranous.iter().copied());
     nodes.extend(outer.iter().copied());
     // Triangles of the ring mesh (by ring-node index), outward.
     let mut triangles: Vec<([usize; 3], usize)> = Vec::new();
@@ -546,42 +578,41 @@ pub(crate) fn add_skin(
             triangles.push(([a, c, d], r));
         }
     }
-    let inner_index: Vec<usize> = (0..count).collect();
-    let outer_index: Vec<usize> = (count..2 * count).collect();
+    let range = |from: usize| -> Vec<usize> { (from * count..(from + 1) * count).collect() };
+    let (inner_index, deep_top, superficial_bottom, outer_index) =
+        (range(0), range(1), range(2), range(3));
     let flat: Vec<[usize; 3]> = triangles.iter().map(|(t, _)| *t).collect();
-    let (wedges, _) = biomech::tissue::prism::layer_between(
-        &flat,
-        &inner_index,
-        &outer_index,
-        &inner,
-        &outer,
-        1,
-        2 * count,
-    );
     // A wedge the hull's rays turn inside out as built (where the rings of
     // the upper arm and of the forearm meet at the elbow, or where the fat
     // is a fraction of a millimetre over bone) is left out and counted.
-    let before = wedges.len();
-    let wedges: Vec<[usize; 6]> = wedges
-        .into_iter()
-        .filter(|w| biomech::tissue::prism::Wedge::new(&w.map(|n| nodes[n])).is_ok())
-        .collect();
-    let dropped_wedges = before - wedges.len();
-    let fat_layer = match PrismLayer::new(
-        &nodes,
-        wedges,
-        FAT_SHEAR_MODULUS,
-        FAT_SHEAR_MODULUS * FAT_BULK_RATIO,
-    ) {
-        Ok(layer) => layer,
-        Err((index, biomech::tissue::prism::PrismError::Degenerate(det))) => {
-            return Err(biomech::tissue::solid::SolidError::Deformation {
-                element: index,
-                source: biomech::tissue::material::MaterialError::Inverted(det),
-            }
-            .into())
-        }
-    };
+    let mut dropped_wedges = 0;
+    let mut layer =
+        |from: &[usize], to: &[usize], from_x: &[Vector3<f64>], to_x: &[Vector3<f64>]| {
+            let (wedges, _) =
+                biomech::tissue::prism::layer_between(&flat, from, to, from_x, to_x, 1, 4 * count);
+            let before = wedges.len();
+            let wedges: Vec<[usize; 6]> = wedges
+                .into_iter()
+                .filter(|w| biomech::tissue::prism::Wedge::new(&w.map(|n| nodes[n])).is_ok())
+                .collect();
+            dropped_wedges += before - wedges.len();
+            PrismLayer::new(
+                &nodes,
+                wedges,
+                FAT_SHEAR_MODULUS,
+                FAT_SHEAR_MODULUS * FAT_BULK_RATIO,
+            )
+            .map_err(
+                |(index, biomech::tissue::prism::PrismError::Degenerate(det))| {
+                    CoupledError::from(biomech::tissue::solid::SolidError::Deformation {
+                        element: index,
+                        source: biomech::tissue::material::MaterialError::Inverted(det),
+                    })
+                },
+            )
+        };
+    let deep_layer = layer(&inner_index, &deep_top, &inner, &membranous)?;
+    let superficial_layer = layer(&superficial_bottom, &outer_index, &membranous, &outer)?;
     let mut olecranon_triangles = 0;
     let skin_triangles: Vec<SkinTriangle> = triangles
         .iter()
@@ -609,17 +640,23 @@ pub(crate) fn add_skin(
                 SKIN_PRESTRETCH
             };
             let thickness = t.iter().map(|&v| skin_thickness[v]).sum::<f64>() / 3.0;
-            SkinTriangle::new(corners, t.map(|v| v + count), &fibre, prestretch, thickness)
+            SkinTriangle::new(
+                corners,
+                t.map(|v| v + 3 * count),
+                &fibre,
+                prestretch,
+                thickness,
+            )
         })
         .collect();
     let skin_sheet = SkinSheet {
         law: ARM_SKIN,
         triangles: skin_triangles,
     };
-    // Attachments: the end rings to bone (inner and outer nodes), the
+    // Attachments: the end rings to bone (every face's nodes), the
     // epicondyles' inner nodes to the humerus.
     let mut attachments = Vec::new();
-    let mut bound = vec![false; 2 * count];
+    let mut bound = vec![false; 4 * count];
     let mut bind = |node: usize, b: &crate::tissue_fascia::Bone, list: &mut Vec<Attachment>| {
         if !bound[node] {
             bound[node] = true;
@@ -631,10 +668,10 @@ pub(crate) fn add_skin(
         }
     };
     for k in 0..n {
-        bind(k, &humerus, &mut attachments);
-        bind(count + k, &humerus, &mut attachments);
-        bind((rings - 1) * n + k, &ulna, &mut attachments);
-        bind(count + (rings - 1) * n + k, &ulna, &mut attachments);
+        for face in 0..4 {
+            bind(face * count + k, &humerus, &mut attachments);
+            bind(face * count + (rings - 1) * n + k, &ulna, &mut attachments);
+        }
     }
     for (r, &(_, distance)) in kept_levels.iter().enumerate() {
         if distance.abs() > 0.010 {
@@ -662,13 +699,34 @@ pub(crate) fn add_skin(
         .filter(|&v| !bound[v])
         .map(|v| (v, areas[v]))
         .collect();
+    let wedges = deep_layer.wedges.len() + superficial_layer.wedges.len();
+    let fat_volume = deep_layer.volume() + superficial_layer.volume();
     let parts = vec![
-        LayerPart::Prisms(fat_layer.clone()),
+        LayerPart::Prisms(deep_layer),
+        LayerPart::Prisms(superficial_layer),
         LayerPart::Skin(skin_sheet.clone()),
     ];
     let index = tissue.add_layer_body(body, parts, 0, &touching)?;
-    // Each free inner node on the body it lies on (S T1), the crease's
-    // bonded.
+    // The superficial fat on the deep at the membranous layer, S T1 (the
+    // slip yamada2024 measured inside the fat; R47a 2.2). The deep side's
+    // triangles turn outward, toward the superficial side.
+    let membranous_areas = membrane_body::node_areas(&membranous, &flat);
+    let upper: Vec<(usize, f64)> = superficial_bottom
+        .iter()
+        .enumerate()
+        .filter(|&(v, &node)| !bound[node] && v < count)
+        .map(|(v, &node)| (node, membranous_areas[v]))
+        .collect();
+    let lower: Vec<[usize; 3]> = flat.iter().map(|t| t.map(|v| deep_top[v])).collect();
+    let membranous_paired = tissue.add_layer_slide(
+        index,
+        &upper,
+        &lower,
+        InterfaceLaw::Sliding(MEMBRANOUS_LAYER),
+        half,
+    )?;
+    // Each free inner node held to the body it lies on: the deep fat bonded
+    // to the deep fascia (R47a 2.4; ST3 slid it by S T1).
     let bvhs: Vec<(usize, Bvh)> = carriers
         .iter()
         .filter_map(|c| Bvh::build(&c.mesh).ok().map(|bvh| (c.index, bvh)))
@@ -716,7 +774,7 @@ pub(crate) fn add_skin(
             let law = if bonded {
                 InterfaceLaw::Bonded
             } else {
-                InterfaceLaw::Sliding(FAT_ON_FASCIA)
+                DEEP_FAT_ON_FASCIA
             };
             let paired = tissue.add_slide(index, carrier, &list, law, half)?;
             if bonded {
@@ -734,8 +792,9 @@ pub(crate) fn add_skin(
         angles,
         skin_triangles: skin_sheet.triangles.len(),
         skin_area: skin_sheet.area(),
-        wedges: fat_layer.wedges.len(),
-        fat_volume: fat_layer.volume(),
+        wedges,
+        fat_volume,
+        membranous: membranous_paired,
         sliding,
         crease,
         bound: bound_count,
@@ -836,27 +895,8 @@ pub(crate) fn add_soft(
         facts.skin = add_skin(tissue, arm, bones, &carriers, spacing)?;
     }
     if parts.pads {
-        // The deep fascia over the cubital fossa: the sleeve's inner face.
-        let fascia: Vec<[Vector3<f64>; 3]> = facts
-            .skin
-            .as_ref()
-            .map(|sleeve| {
-                let x = tissue.positions(sleeve.body);
-                let n = sleeve.ring_nodes;
-                let mut faces = Vec::new();
-                for r in 0..sleeve.rings.saturating_sub(1) {
-                    for k in 0..n {
-                        let a = x[r * n + k];
-                        let b = x[r * n + (k + 1) % n];
-                        let c = x[(r + 1) * n + (k + 1) % n];
-                        let d = x[(r + 1) * n + k];
-                        faces.push([a, b, c]);
-                        faces.push([a, c, d]);
-                    }
-                }
-                faces
-            })
-            .unwrap_or_default();
+        // The fossa fat is the volume's label, which lies inside the deep
+        // fascia's envelope (ST4): no roof from the sleeve is needed.
         facts.pads = crate::tissue_fat_pads::add_pads(
             tissue,
             arm,
@@ -864,7 +904,6 @@ pub(crate) fn add_soft(
             &carriers,
             spacing,
             f64::from(parts.pad_percent) / 100.0,
-            &fascia,
         )?;
     }
     Ok(facts)
