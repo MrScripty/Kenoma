@@ -158,9 +158,10 @@ fn solid_on_tissue(
 }
 
 /// `solid` with the outer nodes of its cut cubes tied to the whole cubes
-/// beside them ([`Aggregation::of`]), the nodes of both ends left untied.
-/// Lane S1: `TISSUE_VOLUME=aggregate` gives each aggregate one volume law
-/// (`Solid::with_aggregates`), as `BodySettings::aggregate_volume` does.
+/// beside them ([`Aggregation::of`]), the nodes of both ends left untied,
+/// and, as the arm's bodies have since lane S1, one volume law per
+/// aggregate (`Solid::with_aggregates`, `BodySettings::aggregate_volume`);
+/// `TISSUE_VOLUME=cube` gives each cube its own law, as before.
 fn tied(shape: &Shape, solid: Solid) -> Result<(Solid, Aggregation), Box<dyn Error>> {
     let ends: Vec<usize> = shape
         .origin
@@ -170,7 +171,7 @@ fn tied(shape: &Shape, solid: Solid) -> Result<(Solid, Aggregation), Box<dyn Err
         .collect();
     let aggregation = Aggregation::of(&shape.lattice, &ends)?;
     let solid = solid.with_extension(aggregation.extension.clone())?;
-    let solid = if std::env::var("TISSUE_VOLUME").as_deref() == Ok("aggregate") {
+    let solid = if std::env::var("TISSUE_VOLUME").as_deref() != Ok("cube") {
         solid.with_aggregates(&aggregation.roots)?
     } else {
         solid
@@ -1075,6 +1076,14 @@ fn a_spindle_bound_at_its_ends_with_its_outer_nodes_tied_pulls_alike_on_coarse_a
     // and free to narrow there, tied, it pulls 0.964 to 0.976 on 5 to 3 mm;
     // the rest of what is left comes from how the ends are bound, not from
     // the size of the cubes.
+    //
+    // Lane S1 (`reports/tissue-s1-stress.md`): those values were with one
+    // volume law per cube, which over-constrains a tied aggregate and spoils
+    // the pressure at the surface. With one law per aggregate, as the arm
+    // now builds its bodies, the spindle pulls 0.850 on 7.5 mm and 0.933 on
+    // 5 mm (0.957 and 0.948 on 3.75 and 3 mm), so part of the agreement on
+    // coarse cubes was the fault's. This test then fails, and is reported as
+    // an honest failure rather than loosened.
     let mut ratios = Vec::new();
     for spacing in [0.0075, 0.005] {
         let (spindle, axis, _, _) = bound_spindle(spacing, 0.0)?;

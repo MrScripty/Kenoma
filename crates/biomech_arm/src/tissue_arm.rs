@@ -151,7 +151,15 @@
 //!    its line muscle's to 0.78–1.09; on 6 and 5 mm cubes brachialis gives
 //!    0.87 and 0.88 at 12°, where it gave 0.76 and 0.77
 //!    (`tests/tissue_muscles.rs`). [`BodySettings::tie_outer_nodes`] turns
-//!    the step off.
+//!    the step off. Each whole cube and the cut cubes tied to it share one
+//!    volume law ([`BodySettings::aggregate_volume`], lane S1 after R34a):
+//!    with one law per cube the tied cut cubes carried a pressure no load
+//!    set, held by hidden tie reactions, and the stress at every cut surface
+//!    was wrong whatever the cubes' size. That over-constraint also stiffened
+//!    the cut layer: on 7.5 mm cubes a tied spindle's pull fell from 0.93 to
+//!    0.85 of its line muscle's with one law per aggregate (0.93 on 5 mm), so
+//!    part of the ties' measured gain above was the fault's
+//!    (`reports/tissue-s1-stress.md`).
 //!
 //! The line muscle's peak force is computed here, not read: the specific
 //! tension times the volume enclosed by the muscle's atlas surface, over the
@@ -257,8 +265,9 @@ pub struct BodySettings {
     /// R34a): with one law per cube, the tied cut cubes carry a pressure no
     /// load sets, held by hidden tie reactions, which spoils the stress at
     /// every cut surface (`reports/r34a-traction-recovery.md`,
-    /// `reports/tissue-s1-stress.md`). Off in [`Self::with_spacing`]
-    /// (staged); ignored without ties.
+    /// `reports/tissue-s1-stress.md`). On in [`Self::with_spacing`] since
+    /// lane S1 (the default curl met its checks with it); off gives each
+    /// cube its own law, as before. Ignored without ties.
     pub aggregate_volume: bool,
     /// Whether each muscle cube's fibres take the change of length of the
     /// fibre path through it (its gain `κ` is that path's length through
@@ -362,7 +371,7 @@ impl BodySettings {
             distance_band: 0.012,
             resting_activation: 0.02,
             tie_outer_nodes: true,
-            aggregate_volume: false,
+            aggregate_volume: true,
             path_gain: true,
             fibres: true,
             internal_tendons: true,
