@@ -829,7 +829,7 @@ fn merge_spec(
             merge_spec(slot, value, &path, changed)?;
         } else {
             *slot = value.clone();
-            if key != "note" {
+            if !key.ends_with("note") {
                 changed.push(format!("{path} = {value}"));
             }
         }
