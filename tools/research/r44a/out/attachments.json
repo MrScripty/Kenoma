@@ -1,0 +1,1951 @@
+{
+ "note": "written by tools/research/r44a/attachments.py; builder world frame, mm; see the docstring",
+ "tuberosity": {
+  "atlas": {
+   "apex_height_above_shaft_line_mm": 11.578533880734177,
+   "apex_from_head_top_mm": 35.0,
+   "apex_angle_from_RS_deg": -66.0577783116626,
+   "apex_ds_flexion_axis_mm": 50.83370953850121
+  },
+  "mean": {
+   "apex_height_above_shaft_line_mm": 11.982106268168415,
+   "apex_from_head_top_mm": 33.0,
+   "apex_angle_from_RS_deg": -147.69950357944757,
+   "apex_ds_flexion_axis_mm": 46.26326293821351
+  }
+ },
+ "attachments": [
+  {
+   "muscle": "biceps_long",
+   "point": 1,
+   "bone": "humerus",
+   "atlas_mm": [
+    89.8083665,
+    1293.6127422000002,
+    177.7116134
+   ],
+   "mean_mm": [
+    91.06631986717257,
+    1293.1273118894524,
+    177.13731783145494
+   ],
+   "atlas_to_drawn_surface_mm": 2.0928672699914492,
+   "carried_by_mm": 1.4655731508286605,
+   "atlas": {
+    "ds_flexion_axis_mm": 252.24151831456433,
+    "from_EL": {
+     "total": 248.33327930068717,
+     "proximal": 246.66395324723618,
+     "anterior": 16.181044560595836,
+     "lateral": -23.758905143259845
+    },
+    "from_EM": {
+     "total": 247.25422117530687,
+     "proximal": 243.4763025970148,
+     "anterior": 16.181044560595833,
+     "lateral": 39.90130022471039
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 258.2819531361542,
+    "from_EL": {
+     "total": 253.22649540898186,
+     "proximal": 251.25887889434892,
+     "anterior": 16.70245806360002,
+     "lateral": -26.71444643827973
+    },
+    "from_EM": {
+     "total": 257.5539121341925,
+     "proximal": 254.26462629860393,
+     "anterior": 16.702458063600023,
+     "lateral": 37.477264621265284
+    }
+   }
+  },
+  {
+   "muscle": "biceps_long",
+   "point": 2,
+   "bone": "radius",
+   "atlas_mm": [
+    86.6141188,
+    1001.7010530999999,
+    229.1513877
+   ],
+   "mean_mm": [
+    82.10371067228803,
+    995.4424117957889,
+    242.049526804315
+   ],
+   "atlas_to_drawn_surface_mm": 1.2131529993007713,
+   "carried_by_mm": 15.029183770503515,
+   "atlas": {
+    "ds_flexion_axis_mm": 48.23695817357618,
+    "from_head_top_distal": 32.725784503707175,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.14080844066877576,
+    "from_RS_total": 204.066386195946,
+    "angle_from_RS_deg": -100.34600844272643,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 11.803165968033543,
+     "radius_mm": 48.23695817357611
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 48.047281473887125,
+    "from_head_top_distal": 33.832723445156816,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.13921148252985244,
+    "from_RS_total": 212.20194278770327,
+    "angle_from_RS_deg": -133.63739638135866,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 9.00165952937367,
+     "radius_mm": 48.04728147388715
+    }
+   }
+  },
+  {
+   "muscle": "biceps_short",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    86.6141188,
+    1001.7010530999999,
+    229.1513877
+   ],
+   "mean_mm": [
+    82.10371067228803,
+    995.4424117957889,
+    242.049526804315
+   ],
+   "atlas_to_drawn_surface_mm": 1.2131529993007713,
+   "carried_by_mm": 15.029183770503515,
+   "atlas": {
+    "ds_flexion_axis_mm": 48.23695817357618,
+    "from_head_top_distal": 32.725784503707175,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.14080844066877576,
+    "from_RS_total": 204.066386195946,
+    "angle_from_RS_deg": -100.34600844272643,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 11.803165968033543,
+     "radius_mm": 48.23695817357611
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 48.047281473887125,
+    "from_head_top_distal": 33.832723445156816,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.13921148252985244,
+    "from_RS_total": 212.20194278770327,
+    "angle_from_RS_deg": -133.63739638135866,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 9.00165952937367,
+     "radius_mm": 48.04728147388715
+    }
+   }
+  },
+  {
+   "muscle": "brachialis",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    72.78857029999999,
+    1135.6511504,
+    201.98439779999998
+   ],
+   "mean_mm": [
+    72.60024861779026,
+    1130.0119862799313,
+    199.60818368539515
+   ],
+   "atlas_to_drawn_surface_mm": 1.42032319598483,
+   "carried_by_mm": 6.122256981498549,
+   "atlas": {
+    "ds_flexion_axis_mm": 91.81347149558032,
+    "from_EL": {
+     "total": 90.12729367596577,
+     "proximal": 86.29702515067596,
+     "anterior": 5.666375758826156,
+     "lateral": -25.37015374918269
+    },
+    "from_EM": {
+     "total": 91.68099038004792,
+     "proximal": 83.10937450045459,
+     "anterior": 5.666375758826156,
+     "lateral": 38.29005161878754
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 94.72787624651396,
+    "from_EL": {
+     "total": 91.51993855759828,
+     "proximal": 86.06183722768915,
+     "anterior": 4.623900426899661,
+     "lateral": -30.78764153720485
+    },
+    "from_EM": {
+     "total": 95.2378440956102,
+     "proximal": 89.06758463194417,
+     "anterior": 4.623900426899661,
+     "lateral": 33.40406952234017
+    }
+   }
+  },
+  {
+   "muscle": "brachialis",
+   "point": 1,
+   "bone": "ulna",
+   "atlas_mm": [
+    74.75437699999999,
+    1015.1506654,
+    212.6118499
+   ],
+   "mean_mm": [
+    71.82499573514795,
+    1010.0954133436653,
+    219.18031990676423
+   ],
+   "atlas_to_drawn_surface_mm": 1.8170231481733488,
+   "carried_by_mm": 8.790998019434602,
+   "atlas": {
+    "ds_flexion_axis_mm": 28.62743729926199,
+    "from_coronoid_tip": {
+     "total": 20.135173891784945,
+     "distal": 18.183473927939115
+    },
+    "from_olecranon_tip": {
+     "total": 41.743133032632095,
+     "distal": 39.86497246479815
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.3584170983103132,
+     "radius_mm": 28.627437299261985
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 25.58026328183383,
+    "from_coronoid_tip": {
+     "total": 19.141414997387372,
+     "distal": 15.732836157190704
+    },
+    "from_olecranon_tip": {
+     "total": 43.47762575233168,
+     "distal": 41.18328570839576
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 7.122862197158371,
+     "radius_mm": 25.580263281833858
+    }
+   }
+  },
+  {
+   "muscle": "brachioradialis",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    58.4643972,
+    1123.9158167,
+    214.1147078
+   ],
+   "mean_mm": [
+    57.40700336517051,
+    1116.8133569880806,
+    210.4313582563792
+   ],
+   "atlas_to_drawn_surface_mm": 0.9320267087463805,
+   "carried_by_mm": 8.070320906994066,
+   "atlas": {
+    "ds_flexion_axis_mm": 78.24185750261212,
+    "from_EL": {
+     "total": 73.7192075778726,
+     "proximal": 72.08363857285046,
+     "anterior": -6.806586545726788,
+     "lateral": -13.861493267453774
+    },
+    "from_EM": {
+     "total": 85.28129043998833,
+     "proximal": 68.89598792262908,
+     "anterior": -6.806586545726787,
+     "lateral": 49.79871210051646
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 79.6018024228035,
+    "from_EL": {
+     "total": 74.09469052230631,
+     "proximal": 70.5942610101909,
+     "anterior": -8.8348664053171,
+     "lateral": -20.698275571206146
+    },
+    "from_EM": {
+     "total": 85.94588433185505,
+     "proximal": 73.60000841444594,
+     "anterior": -8.834866405317099,
+     "lateral": 43.493435488338875
+    }
+   }
+  },
+  {
+   "muscle": "brachioradialis",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    119.0947495,
+    816.5253085,
+    277.7859507
+   ],
+   "mean_mm": [
+    95.87631956526975,
+    822.6865525230179,
+    347.14647434320955
+   ],
+   "atlas_to_drawn_surface_mm": 0.7378532372710291,
+   "carried_by_mm": 73.40257935934801,
+   "atlas": {
+    "ds_flexion_axis_mm": 241.60735105146543,
+    "from_head_top_distal": 226.46569836479216,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.9744084774529821,
+    "from_RS_total": 10.484758749096406,
+    "angle_from_RS_deg": -9.732016392450172,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 2.662927107570861,
+     "radius_mm": 241.60735105146534
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 245.10063911642715,
+    "from_head_top_distal": 235.758657517628,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.9700759764574907,
+    "from_RS_total": 11.061930122067677,
+    "angle_from_RS_deg": -26.02271210107638,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.9570298377373812,
+     "radius_mm": 245.10063911642715
+    }
+   }
+  },
+  {
+   "muscle": "pronator_teres",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    77.6432032,
+    1055.6599976,
+    194.5782679
+   ],
+   "mean_mm": [
+    79.72204518444482,
+    1046.7586883313325,
+    197.9951742758757
+   ],
+   "atlas_to_drawn_surface_mm": 2.40995538753282,
+   "carried_by_mm": 9.758593129865465,
+   "atlas": {
+    "ds_flexion_axis_mm": 16.09999964579093,
+    "from_EL": {
+     "total": 49.192649394420584,
+     "proximal": 8.990398817097654,
+     "anterior": 11.294964306926781,
+     "lateral": -47.0267292596154
+    },
+    "from_EM": {
+     "total": 20.92655328596057,
+     "proximal": 5.802748166876276,
+     "anterior": 11.294964306926781,
+     "lateral": 16.633476108354834
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 16.796111581410273,
+    "from_EL": {
+     "total": 49.639628006381905,
+     "proximal": 4.656195788642393,
+     "anterior": 13.263280010751302,
+     "lateral": -47.607750553310204
+    },
+    "from_EM": {
+     "total": 22.575378539620065,
+     "proximal": 7.6619431928974215,
+     "anterior": 13.263280010751304,
+     "lateral": 16.58396050623481
+    }
+   }
+  },
+  {
+   "muscle": "pronator_teres",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    85.5847066,
+    927.5606493,
+    255.9308986
+   ],
+   "mean_mm": [
+    75.36925488366172,
+    932.838340728071,
+    296.8190420780445
+   ],
+   "atlas_to_drawn_surface_mm": 0.9221793096603138,
+   "carried_by_mm": 42.47410690832622,
+   "atlas": {
+    "ds_flexion_axis_mm": 124.32913923555756,
+    "from_head_top_distal": 108.94405706785392,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.4687509567300636,
+    "from_RS_total": 127.77590083799195,
+    "angle_from_RS_deg": 73.00914455455974,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.2307056444006406,
+     "radius_mm": 124.32913923555748
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 123.09007095762381,
+    "from_head_top_distal": 113.33571742410896,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.46634239397754484,
+    "from_RS_total": 132.46106986540883,
+    "angle_from_RS_deg": 25.035302162670458,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 0.7867269539544574,
+     "radius_mm": 123.09007095762377
+    }
+   }
+  },
+  {
+   "muscle": "pronator_teres_ulnar",
+   "point": 0,
+   "bone": "ulna",
+   "atlas_mm": [
+    75.7801472,
+    1020.3578015999999,
+    207.8155075
+   ],
+   "mean_mm": [
+    73.22496282297054,
+    1013.7971459791706,
+    212.52241079871783
+   ],
+   "atlas_to_drawn_surface_mm": 0.684439933963349,
+   "carried_by_mm": 8.469126757772308,
+   "atlas": {
+    "ds_flexion_axis_mm": 22.718601425948965,
+    "from_coronoid_tip": {
+     "total": 15.70126879801598,
+     "distal": 12.700252269489722
+    },
+    "from_olecranon_tip": {
+     "total": 37.19293387653031,
+     "distal": 34.38175080634876
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 2.2102745359528804,
+     "radius_mm": 22.718601425949068
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 20.043318535391975,
+    "from_coronoid_tip": {
+     "total": 15.713565763786027,
+     "distal": 9.757604991198592
+    },
+    "from_olecranon_tip": {
+     "total": 38.72176277900126,
+     "distal": 35.208054542403644
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 5.879366278238702,
+     "radius_mm": 20.043318535391883
+    }
+   }
+  },
+  {
+   "muscle": "pronator_teres_ulnar",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    86.11108779999999,
+    936.6820461000001,
+    254.5142314
+   ],
+   "mean_mm": [
+    77.29264764333082,
+    941.4337918376496,
+    292.5291580558958
+   ],
+   "atlas_to_drawn_surface_mm": 0.9614619569865671,
+   "carried_by_mm": 39.31257588870463,
+   "atlas": {
+    "ds_flexion_axis_mm": 115.30879363586236,
+    "from_head_top_distal": 99.99884784028612,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.43026262155670564,
+    "from_RS_total": 136.58283488968664,
+    "angle_from_RS_deg": 59.88778519357259,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 0.2834425641360793,
+     "radius_mm": 115.30879363586236
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 113.81756584053852,
+    "from_head_top_distal": 103.95353191966078,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.42773752211254296,
+    "from_RS_total": 141.7450814633658,
+    "angle_from_RS_deg": 12.54677602506099,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 0.4740011896000969,
+     "radius_mm": 113.81756584053855
+    }
+   }
+  },
+  {
+   "muscle": "supinator",
+   "point": 0,
+   "bone": "ulna",
+   "atlas_mm": [
+    65.4450008,
+    995.4787815,
+    226.39261729999998
+   ],
+   "mean_mm": [
+    58.39040149354766,
+    996.092139875237,
+    243.20750832356995
+   ],
+   "atlas_to_drawn_surface_mm": 0.9155949371577794,
+   "carried_by_mm": 18.245112770427188,
+   "atlas": {
+    "ds_flexion_axis_mm": 50.6104823137271,
+    "from_coronoid_tip": {
+     "total": 43.89375125633085,
+     "distal": 37.673088041531415
+    },
+    "from_olecranon_tip": {
+     "total": 60.91689769982916,
+     "distal": 59.35458657839044
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 14.011037623716819,
+     "radius_mm": 50.61048231372711
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 47.40257130837372,
+    "from_coronoid_tip": {
+     "total": 46.26887041522797,
+     "distal": 37.437854118788124
+    },
+    "from_olecranon_tip": {
+     "total": 65.18340999781707,
+     "distal": 62.88830366999318
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 19.1305622012763,
+     "radius_mm": 47.40257130837379
+    }
+   }
+  },
+  {
+   "muscle": "supinator",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    75.9543897,
+    983.8523011,
+    244.7138681
+   ],
+   "mean_mm": [
+    69.08452229336085,
+    984.6156660694018,
+    266.40911395843443
+   ],
+   "atlas_to_drawn_surface_mm": 1.755515893010808,
+   "carried_by_mm": 22.769749605984437,
+   "atlas": {
+    "ds_flexion_axis_mm": 66.18248763258246,
+    "from_head_top_distal": 50.7689691876994,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.21844241456981026,
+    "from_RS_total": 185.78250519925473,
+    "angle_from_RS_deg": 65.85436667150712,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 2.1898358639678426,
+     "radius_mm": 66.18248763258245
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 64.1274036588085,
+    "from_head_top_distal": 53.09751982042451,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.21848032615055885,
+    "from_RS_total": 192.48112592979987,
+    "angle_from_RS_deg": 38.01708950402428,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 3.516446403352925,
+     "radius_mm": 64.12740365880852
+    }
+   }
+  },
+  {
+   "muscle": "anconeus",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    51.0873087,
+    1055.4001428,
+    224.12153239999998
+   ],
+   "mean_mm": [
+    51.079047778091486,
+    1047.5147841833964,
+    225.9912446346549
+   ],
+   "atlas_to_drawn_surface_mm": 1.0412414654745383,
+   "carried_by_mm": 8.103997322043766,
+   "atlas": {
+    "ds_flexion_axis_mm": 18.987857442439367,
+    "from_EL": {
+     "total": 19.092318212811612,
+     "proximal": 2.6131183676148133,
+     "anterior": -11.426067760129966,
+     "lateral": -15.070939011123716
+    },
+    "from_EM": {
+     "total": 49.91795185000498,
+     "proximal": -0.5745322826065644,
+     "anterior": -11.426067760129968,
+     "lateral": 48.58926635684652
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 19.89948848765728,
+    "from_EL": {
+     "total": 20.431639320044685,
+     "proximal": -0.5419061766806217,
+     "anterior": -11.719797335461555,
+     "lateral": -16.72736002529328
+    },
+    "from_EM": {
+     "total": 48.95190274424132,
+     "proximal": 2.463841227574405,
+     "anterior": -11.719797335461552,
+     "lateral": 47.464351034251735
+    }
+   }
+  },
+  {
+   "muscle": "anconeus",
+   "point": 1,
+   "bone": "ulna",
+   "atlas_mm": [
+    54.4743802,
+    998.6232522,
+    214.8259153
+   ],
+   "mean_mm": [
+    47.97891308070566,
+    997.1907461425832,
+    230.59475928572888
+   ],
+   "atlas_to_drawn_surface_mm": 1.2942015101121473,
+   "carried_by_mm": 17.11431001672659,
+   "atlas": {
+    "ds_flexion_axis_mm": 47.80365347544114,
+    "from_coronoid_tip": {
+     "total": 44.29343802777213,
+     "distal": 31.8098781691317
+    },
+    "from_olecranon_tip": {
+     "total": 54.5208998146921,
+     "distal": 53.49137670599073
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 29.33645635096906,
+     "radius_mm": 47.803653475441216
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 47.26347796485662,
+    "from_coronoid_tip": {
+     "total": 46.325189006437604,
+     "distal": 30.83103901229599
+    },
+    "from_olecranon_tip": {
+     "total": 57.617461283756555,
+     "distal": 56.28148856350104
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 34.99860162209125,
+     "radius_mm": 47.26347796485658
+    }
+   }
+  },
+  {
+   "muscle": "extensor_carpi_radialis_longus",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    56.7100244,
+    1078.4449631,
+    230.56481240000002
+   ],
+   "mean_mm": [
+    56.11033470596754,
+    1068.7150314622172,
+    229.59225820851623
+   ],
+   "atlas_to_drawn_surface_mm": 0.9716319931860018,
+   "carried_by_mm": 9.796788201264116,
+   "atlas": {
+    "ds_flexion_axis_mm": 31.425338264521923,
+    "from_EL": {
+     "total": 25.65765823068792,
+     "proximal": 24.451912828475695,
+     "anterior": -5.552485748253801,
+     "lateral": -5.439603563390625
+    },
+    "from_EM": {
+     "total": 62.23051838493326,
+     "proximal": 21.26426217825432,
+     "anterior": -5.552485748253801,
+     "lateral": 58.2206018045796
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 29.60110465976605,
+    "from_EL": {
+     "total": 23.35529457054401,
+     "proximal": 19.936684534533935,
+     "anterior": -6.735466964593267,
+     "lateral": -10.130739312420918
+    },
+    "from_EM": {
+     "total": 59.11269207827065,
+     "proximal": 22.942431938788964,
+     "anterior": -6.735466964593269,
+     "lateral": 54.0609717471241
+    }
+   }
+  },
+  {
+   "muscle": "extensor_carpi_radialis_longus",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    108.43332930000001,
+    822.8894826000001,
+    272.5920962
+   ],
+   "mean_mm": [
+    84.2658964041119,
+    829.0600541909957,
+    339.4766327516045
+   ],
+   "atlas_to_drawn_surface_mm": 0.8960871679576393,
+   "carried_by_mm": 71.3840458103894,
+   "atlas": {
+    "ds_flexion_axis_mm": 232.32110970652906,
+    "from_head_top_distal": 217.2870269698288,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.934915630264262,
+    "from_RS_total": 20.33078467594885,
+    "angle_from_RS_deg": 90.78771285998576,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 0.3770155588871689,
+     "radius_mm": 232.3211097065291
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 235.3635174876671,
+    "from_head_top_distal": 225.57161140753527,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.9281593452443748,
+    "from_RS_total": 21.046815604691123,
+    "angle_from_RS_deg": 64.7133239336241,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 0.7346193682791293,
+     "radius_mm": 235.3635174876671
+    }
+   }
+  },
+  {
+   "muscle": "extensor_carpi_radialis_brevis",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    55.1366774,
+    1064.618479,
+    233.64290590000002
+   ],
+   "mean_mm": [
+    54.41958539188845,
+    1056.804143388721,
+    235.29428168082757
+   ],
+   "atlas_to_drawn_surface_mm": 1.1068324607953175,
+   "carried_by_mm": 8.019046325050327,
+   "atlas": {
+    "ds_flexion_axis_mm": 19.404120693902065,
+    "from_EL": {
+     "total": 12.962891106917658,
+     "proximal": 10.250005224960216,
+     "anterior": -6.438865719494384,
+     "lateral": -4.638420742495583
+    },
+    "from_EM": {
+     "total": 59.79052520482598,
+     "proximal": 7.062354574738837,
+     "anterior": -6.438865719494383,
+     "lateral": 59.021784625474645
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 19.227816452638,
+    "from_EL": {
+     "total": 12.174396223448689,
+     "proximal": 7.172420305523143,
+     "anterior": -7.456489372341846,
+     "lateral": -6.416625016828873
+    },
+    "from_EM": {
+     "total": 59.136747449715834,
+     "proximal": 10.178167709778167,
+     "anterior": -7.456489372341847,
+     "lateral": 57.77508604271615
+    }
+   }
+  },
+  {
+   "muscle": "extensor_carpi_radialis_brevis",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    106.1195901,
+    821.9800198,
+    270.2954961
+   ],
+   "mean_mm": [
+    81.77629253143881,
+    827.3303662648101,
+    336.69840486272653
+   ],
+   "atlas_to_drawn_surface_mm": 1.2177327045324051,
+   "carried_by_mm": 70.92650164752249,
+   "atlas": {
+    "ds_flexion_axis_mm": 232.29379959593822,
+    "from_head_top_distal": 217.27956726545028,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.9348835335748377,
+    "from_RS_total": 21.544551475227465,
+    "angle_from_RS_deg": 115.57460504380673,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 0.27349724535853703,
+     "radius_mm": 232.2937995959383
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 235.92573308708413,
+    "from_head_top_distal": 225.63860688544355,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.9284350114885519,
+    "from_RS_total": 22.213769560875587,
+    "angle_from_RS_deg": 90.3581635095542,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.4689198794326832,
+     "radius_mm": 235.92573308708407
+    }
+   }
+  },
+  {
+   "muscle": "extensor_carpi_ulnaris",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    52.560408699999996,
+    1052.4621757999998,
+    226.0781045
+   ],
+   "mean_mm": [
+    52.215202140801914,
+    1044.894931267935,
+    228.55616479932544
+   ],
+   "atlas_to_drawn_surface_mm": 0.7222869450578125,
+   "carried_by_mm": 7.970140539769229,
+   "atlas": {
+    "ds_flexion_axis_mm": 16.196021529543675,
+    "from_EL": {
+     "total": 16.886366681053183,
+     "proximal": -0.5486724676161838,
+     "anterior": -9.661338294258499,
+     "lateral": -13.838601106114636
+    },
+    "from_EM": {
+     "total": 50.88706927404978,
+     "proximal": -3.7363231178375615,
+     "anterior": -9.661338294258499,
+     "lateral": 49.82160426185559
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 17.476759791763754,
+    "from_EL": {
+     "total": 18.330086635503154,
+     "proximal": -3.5076155868536385,
+     "anterior": -10.220620917498414,
+     "lateral": -14.806337056163034
+    },
+    "from_EM": {
+     "total": 50.43439430652288,
+     "proximal": -0.5018681825986118,
+     "anterior": -10.220620917498415,
+     "lateral": 49.38537400338198
+    }
+   }
+  },
+  {
+   "muscle": "extensor_carpi_ulnaris",
+   "point": 1,
+   "bone": "ulna",
+   "atlas_mm": [
+    110.40515239999999,
+    808.6888876,
+    242.32021840000002
+   ],
+   "mean_mm": [
+    88.22103968443749,
+    810.8080644955556,
+    314.42722236497974
+   ],
+   "atlas_to_drawn_surface_mm": 3.7924108017441673,
+   "carried_by_mm": 75.4721524040294,
+   "atlas": {
+    "ds_flexion_axis_mm": 239.43088518821293,
+    "from_coronoid_tip": {
+     "total": 229.65581244843395,
+     "distal": 229.5793662181267
+    },
+    "from_olecranon_tip": {
+     "total": 252.09006726183537,
+     "distal": 251.26086475498573
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 0.45195183307611486,
+     "radius_mm": 239.43088518821284
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 245.13929406351926,
+    "from_coronoid_tip": {
+     "total": 237.12334804282614,
+     "distal": 237.04698538111097
+    },
+    "from_olecranon_tip": {
+     "total": 263.27454471536174,
+     "distal": 262.497434932316
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.1222151494103276,
+     "radius_mm": 245.1392940635193
+    }
+   }
+  },
+  {
+   "muscle": "flexor_carpi_radialis",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    74.6408571,
+    1051.5581425,
+    187.0353104
+   ],
+   "mean_mm": [
+    76.38906735376183,
+    1041.5938692516472,
+    190.57781786469468
+   ],
+   "atlas_to_drawn_surface_mm": 0.5609363582465801,
+   "carried_by_mm": 10.718784427192062,
+   "atlas": {
+    "ds_flexion_axis_mm": 12.718614632654015,
+    "from_EL": {
+     "total": 55.605630072198956,
+     "proximal": 6.101009880415857,
+     "anterior": 7.479229501587838,
+     "lateral": -54.76152755564698
+    },
+    "from_EM": {
+     "total": 11.98386426613367,
+     "proximal": 2.9133592301944797,
+     "anterior": 7.479229501587837,
+     "lateral": 8.898677812323259
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 13.113456788646294,
+    "from_EL": {
+     "total": 56.117420065936884,
+     "proximal": 0.6846188850906962,
+     "anterior": 9.152110723350255,
+     "lateral": -55.36185510933074
+    },
+    "from_EM": {
+     "total": 13.241838623980303,
+     "proximal": 3.690366289345724,
+     "anterior": 9.152110723350255,
+     "lateral": 8.82985595021428
+    }
+   }
+  },
+  {
+   "muscle": "flexor_carpi_radialis",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    123.2482884,
+    878.8396919,
+    240.54338189999999
+   ],
+   "mean_mm": [
+    109.36000984691096,
+    880.7122415640758,
+    296.34958804361156
+   ],
+   "atlas_to_drawn_surface_mm": 24.84048640531454,
+   "carried_by_mm": 57.53888569963703,
+   "atlas": {
+    "ds_flexion_axis_mm": 175.36695634839742,
+    "from_head_top_distal": 160.26603404542922,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.6895727845286475,
+    "from_RS_total": 81.73172660659233,
+    "angle_from_RS_deg": -107.80534085131664,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 7.758227754625073,
+     "radius_mm": 175.36695634839742
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 177.22868634948256,
+    "from_head_top_distal": 162.7385089895995,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.6696200244672575,
+    "from_RS_total": 87.6052853265156,
+    "angle_from_RS_deg": -114.78722218020432,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 7.7866798345488695,
+     "radius_mm": 177.2286863494826
+    }
+   }
+  },
+  {
+   "muscle": "flexor_carpi_ulnaris",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    65.12740679999999,
+    1043.7733159,
+    181.0539993
+   ],
+   "mean_mm": [
+    65.37780307693946,
+    1033.0611837352158,
+    185.1517085421531
+   ],
+   "atlas_to_drawn_surface_mm": 1.204437969508189,
+   "carried_by_mm": 11.471865360286268,
+   "atlas": {
+    "ds_flexion_axis_mm": 10.682364465526872,
+    "from_EL": {
+     "total": 60.90405518396426,
+     "proximal": -0.9542622741402944,
+     "anterior": -2.5262748110317226,
+     "lateral": -60.844155487135026
+    },
+    "from_EM": {
+     "total": 5.60960284023741,
+     "proximal": -4.141912924361671,
+     "anterior": -2.5262748110317217,
+     "lateral": 2.8160498808352106
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 12.7682727969074,
+    "from_EL": {
+     "total": 61.320832038975325,
+     "proximal": -7.263671977921957,
+     "anterior": -2.259877067041808,
+     "lateral": -60.84715660563961
+    },
+    "from_EM": {
+     "total": 5.8671126227742265,
+     "proximal": -4.25792457366693,
+     "anterior": -2.259877067041808,
+     "lateral": 3.344554453905404
+    }
+   }
+  },
+  {
+   "muscle": "flexor_carpi_ulnaris",
+   "point": 1,
+   "bone": "ulna",
+   "atlas_mm": [
+    107.21199080000001,
+    871.7439516999999,
+    220.10314259999998
+   ],
+   "mean_mm": [
+    87.13215446317368,
+    870.0244655929564,
+    273.0124244821546
+   ],
+   "atlas_to_drawn_surface_mm": 6.607744104059442,
+   "carried_by_mm": 56.61756413933171,
+   "atlas": {
+    "ds_flexion_axis_mm": 173.39390549983003,
+    "from_coronoid_tip": {
+     "total": 165.0740594004201,
+     "distal": 164.7294337736007
+    },
+    "from_olecranon_tip": {
+     "total": 188.0358750679174,
+     "distal": 186.4109323104597
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.6006480847132023,
+     "radius_mm": 173.39390549983
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 176.0820659447021,
+    "from_coronoid_tip": {
+     "total": 166.65294983051217,
+     "distal": 166.24256337384713
+    },
+    "from_olecranon_tip": {
+     "total": 192.95579499446836,
+     "distal": 191.69301292505216
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 0.7067943565390841,
+     "radius_mm": 176.08206594470215
+    }
+   }
+  },
+  {
+   "muscle": "flexor_carpi_ulnaris_ulnar",
+   "point": 0,
+   "bone": "ulna",
+   "atlas_mm": [
+    64.6982709,
+    982.4927139,
+    212.7215397
+   ],
+   "mean_mm": [
+    56.80586351269701,
+    979.1076633170611,
+    231.11101393440083
+   ],
+   "atlas_to_drawn_surface_mm": 1.7769140505800376,
+   "carried_by_mm": 20.295847467743297,
+   "atlas": {
+    "ds_flexion_axis_mm": 60.68165888883819,
+    "from_coronoid_tip": {
+     "total": 54.303419734009736,
+     "distal": 48.91603528192997
+    },
+    "from_olecranon_tip": {
+     "total": 70.64811133257308,
+     "distal": 70.59753381878899
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 15.906387073524053,
+     "radius_mm": 60.68165888883812
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 60.60839131669362,
+    "from_coronoid_tip": {
+     "total": 55.286879617960345,
+     "distal": 48.054627138314046
+    },
+    "from_olecranon_tip": {
+     "total": 73.56430538776773,
+     "distal": 73.5050766895191
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 20.2948169083537,
+     "radius_mm": 60.60839131669358
+    }
+   }
+  },
+  {
+   "muscle": "flexor_carpi_ulnaris_ulnar",
+   "point": 1,
+   "bone": "ulna",
+   "atlas_mm": [
+    107.21199080000001,
+    871.7439516999999,
+    220.10314259999998
+   ],
+   "mean_mm": [
+    87.13215446317368,
+    870.0244655929564,
+    273.0124244821546
+   ],
+   "atlas_to_drawn_surface_mm": 6.607744104059442,
+   "carried_by_mm": 56.61756413933171,
+   "atlas": {
+    "ds_flexion_axis_mm": 173.39390549983003,
+    "from_coronoid_tip": {
+     "total": 165.0740594004201,
+     "distal": 164.7294337736007
+    },
+    "from_olecranon_tip": {
+     "total": 188.0358750679174,
+     "distal": 186.4109323104597
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.6006480847132023,
+     "radius_mm": 173.39390549983
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 176.0820659447021,
+    "from_coronoid_tip": {
+     "total": 166.65294983051217,
+     "distal": 166.24256337384713
+    },
+    "from_olecranon_tip": {
+     "total": 192.95579499446836,
+     "distal": 191.69301292505216
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 0.7067943565390841,
+     "radius_mm": 176.08206594470215
+    }
+   }
+  },
+  {
+   "muscle": "palmaris_longus",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    73.4099332,
+    1049.6842595,
+    181.5233225
+   ],
+   "mean_mm": [
+    74.6773810342308,
+    1039.4192008440075,
+    184.6773763955396
+   ],
+   "atlas_to_drawn_surface_mm": 0.575973033164559,
+   "carried_by_mm": 10.813228435552105,
+   "atlas": {
+    "ds_flexion_axis_mm": 11.921891342440038,
+    "from_EL": {
+     "total": 60.81073808053088,
+     "proximal": 5.136598815302088,
+     "anterior": 5.622275893265565,
+     "lateral": -60.332008356174995
+    },
+    "from_EM": {
+     "total": 6.81801147839231,
+     "proximal": 1.9489481650807106,
+     "anterior": 5.622275893265566,
+     "lateral": 3.328197011795232
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 12.855477067276421,
+    "from_EL": {
+     "total": 61.68152326697005,
+     "proximal": -0.5308437295570769,
+     "anterior": 6.772828624690782,
+     "lateral": -61.30625832563203
+    },
+    "from_EM": {
+     "total": 7.766736332470041,
+     "proximal": 2.4749036746979516,
+     "anterior": 6.772828624690782,
+     "lateral": 2.885452733912988
+    }
+   }
+  },
+  {
+   "muscle": "palmaris_longus",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    122.70428009999999,
+    876.7969701000001,
+    229.56402989999998
+   ],
+   "mean_mm": [
+    108.4373431039558,
+    878.4650492209292,
+    285.7968995272862
+   ],
+   "atlas_to_drawn_surface_mm": 29.610479127762797,
+   "carried_by_mm": 58.03846660381495,
+   "atlas": {
+    "ds_flexion_axis_mm": 174.51451869312848,
+    "from_head_top_distal": 160.05643365544145,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.6886709420052267,
+    "from_RS_total": 85.51683946567279,
+    "angle_from_RS_deg": -121.77074007888504,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 7.17103276744546,
+     "radius_mm": 174.5145186931285
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 175.6238367279884,
+    "from_head_top_distal": 159.94975400759424,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.6581451363729903,
+    "from_RS_total": 92.45929154395135,
+    "angle_from_RS_deg": -132.00536927378533,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 7.03638929064952,
+     "radius_mm": 175.6238367279885
+    }
+   }
+  },
+  {
+   "muscle": "flexor_digitorum_superficialis",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    71.8383765,
+    1042.0924095,
+    185.8131387
+   ],
+   "mean_mm": [
+    74.31182306071635,
+    1031.6060698944968,
+    189.49959794945747
+   ],
+   "atlas_to_drawn_surface_mm": 0.7857113797299944,
+   "carried_by_mm": 11.387327957364489,
+   "atlas": {
+    "ds_flexion_axis_mm": 3.887509583140848,
+    "from_EL": {
+     "total": 57.549016120930176,
+     "proximal": -3.1312167522230627,
+     "anterior": 4.752206848592471,
+     "lateral": -57.266929970148304
+    },
+    "from_EM": {
+     "total": 10.167867303121108,
+     "proximal": -6.31886740244444,
+     "anterior": 4.752206848592473,
+     "lateral": 6.393275397821931
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 4.159527621204942,
+    "from_EL": {
+     "total": 59.04051750188036,
+     "proximal": -9.055424674134454,
+     "anterior": 7.170900506385642,
+     "lateral": -57.899569746142646
+    },
+    "from_EM": {
+     "total": 11.296523865774049,
+     "proximal": -6.049677269879429,
+     "anterior": 7.170900506385643,
+     "lateral": 6.292141313402377
+    }
+   }
+  },
+  {
+   "muscle": "flexor_digitorum_superficialis",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    116.7015123,
+    875.8095527,
+    231.4377007
+   ],
+   "mean_mm": [
+    102.4585768096296,
+    877.4172546900006,
+    287.3601258810082
+   ],
+   "atlas_to_drawn_surface_mm": 23.90274613944236,
+   "carried_by_mm": 57.73009228467387,
+   "atlas": {
+    "ds_flexion_axis_mm": 174.26603154961012,
+    "from_head_top_distal": 160.19301373573697,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.68925860181001,
+    "from_RS_total": 83.58801002298304,
+    "angle_from_RS_deg": -129.20688007676657,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 5.2328297916208095,
+     "radius_mm": 174.2660315496101
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 175.87119856889595,
+    "from_head_top_distal": 161.01505848082206,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.6625285439134483,
+    "from_RS_total": 89.82926861710196,
+    "angle_from_RS_deg": -139.30005897652242,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 5.1140147037655534,
+     "radius_mm": 175.871198568896
+    }
+   }
+  },
+  {
+   "muscle": "flexor_digitorum_superficialis_radial",
+   "point": 0,
+   "bone": "radius",
+   "atlas_mm": [
+    88.69833080000001,
+    966.4609401,
+    241.5383734
+   ],
+   "mean_mm": [
+    81.4000526404067,
+    966.6516734783693,
+    270.32764265320674
+   ],
+   "atlas_to_drawn_surface_mm": 0.41509827480559186,
+   "carried_by_mm": 29.700560052801276,
+   "atlas": {
+    "ds_flexion_axis_mm": 84.44212945447451,
+    "from_head_top_distal": 69.3895135265462,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.2985605798794855,
+    "from_RS_total": 167.101753566905,
+    "angle_from_RS_deg": -77.08302933156416,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 4.343282094710573,
+     "radius_mm": 84.44212945447448
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 83.6658044889476,
+    "from_head_top_distal": 71.99791637987134,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.29624977411438713,
+    "from_RS_total": 173.51605555472054,
+    "angle_from_RS_deg": -55.21449021360225,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 4.114790389789713,
+     "radius_mm": 83.66580448894763
+    }
+   }
+  },
+  {
+   "muscle": "flexor_digitorum_superficialis_radial",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    116.7015123,
+    875.8095527,
+    231.4377007
+   ],
+   "mean_mm": [
+    102.4585768096296,
+    877.4172546900006,
+    287.3601258810082
+   ],
+   "atlas_to_drawn_surface_mm": 23.90274613944236,
+   "carried_by_mm": 57.73009228467387,
+   "atlas": {
+    "ds_flexion_axis_mm": 174.26603154961012,
+    "from_head_top_distal": 160.19301373573697,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.68925860181001,
+    "from_RS_total": 83.58801002298304,
+    "angle_from_RS_deg": -129.20688007676657,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 5.2328297916208095,
+     "radius_mm": 174.2660315496101
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 175.87119856889595,
+    "from_head_top_distal": 161.01505848082206,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.6625285439134483,
+    "from_RS_total": 89.82926861710196,
+    "angle_from_RS_deg": -139.30005897652242,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 5.1140147037655534,
+     "radius_mm": 175.871198568896
+    }
+   }
+  },
+  {
+   "muscle": "flexor_pollicis_longus",
+   "point": 0,
+   "bone": "radius",
+   "atlas_mm": [
+    95.5314588,
+    905.0787344,
+    252.80673120000003
+   ],
+   "mean_mm": [
+    85.02235659425017,
+    909.048412198086,
+    300.67339840354424
+   ],
+   "atlas_to_drawn_surface_mm": 0.27424069541734875,
+   "carried_by_mm": 49.1672390944048,
+   "atlas": {
+    "ds_flexion_axis_mm": 146.83050964718296,
+    "from_head_top_distal": 131.9306498103821,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.567654812801014,
+    "from_RS_total": 104.65234856546934,
+    "angle_from_RS_deg": 160.52925516337416,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.0017451017667565,
+     "radius_mm": 146.83050964718308
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 147.80492276444286,
+    "from_head_top_distal": 137.1428592428494,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.5643016230877198,
+    "from_RS_total": 108.33143126411328,
+    "angle_from_RS_deg": -25.56034999431101,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.8504579374581849,
+     "radius_mm": 147.8049227644429
+    }
+   }
+  },
+  {
+   "muscle": "flexor_pollicis_longus",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    102.4102385,
+    876.8913716,
+    255.49217720000001
+   ],
+   "mean_mm": [
+    89.02926743632273,
+    880.6755605623829,
+    310.7598702770997
+   ],
+   "atlas_to_drawn_surface_mm": 0.8806309597033022,
+   "carried_by_mm": 56.99024803222462,
+   "atlas": {
+    "ds_flexion_axis_mm": 175.6585050107268,
+    "from_head_top_distal": 160.9082882781242,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.6923361962662165,
+    "from_RS_total": 75.94012177885257,
+    "angle_from_RS_deg": -158.1103973143574,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.385777522392722,
+     "radius_mm": 175.65850501072674
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 178.17950029817987,
+    "from_head_top_distal": 167.27427310363578,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.688283329765285,
+    "from_RS_total": 78.29797811833201,
+    "angle_from_RS_deg": -74.62884798883428,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.8548796292953087,
+     "radius_mm": 178.17950029817985
+    }
+   }
+  },
+  {
+   "muscle": "extensor_digitorum",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    53.5995674,
+    1055.0044174,
+    230.7494528
+   ],
+   "mean_mm": [
+    52.16791834527273,
+    1047.7911898393481,
+    233.6849161106184
+   ],
+   "atlas_to_drawn_surface_mm": 0.7528435509253516,
+   "carried_by_mm": 7.918157342818802,
+   "atlas": {
+    "ds_flexion_axis_mm": 15.237191394413447,
+    "from_EL": {
+     "total": 12.14104344935119,
+     "proximal": 1.208005878341111,
+     "anterior": -8.112110037648748,
+     "lateral": -8.952057225800404
+    },
+    "from_EM": {
+     "total": 55.341727438085584,
+     "proximal": -1.9796447718802659,
+     "anterior": -8.112110037648746,
+     "lateral": 54.708148142169826
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 17.034745517412507,
+    "from_EL": {
+     "total": 13.511472811969188,
+     "proximal": -1.5252118424256722,
+     "anterior": -9.696978875268462,
+     "lateral": -9.2845154465327
+    },
+    "from_EM": {
+     "total": 55.77654986589654,
+     "proximal": 1.480535561829356,
+     "anterior": -9.696978875268458,
+     "lateral": 54.90719561301233
+    }
+   }
+  },
+  {
+   "muscle": "extensor_digitorum",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    101.62714170000001,
+    817.7722876,
+    251.8979513
+   ],
+   "mean_mm": [
+    78.07683724011571,
+    818.6137573347604,
+    316.9865716900215
+   ],
+   "atlas_to_drawn_surface_mm": 5.620526215540506,
+   "carried_by_mm": 69.22321442799438,
+   "atlas": {
+    "ds_flexion_axis_mm": 231.56866692919962,
+    "from_head_top_distal": 216.98757214326753,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.9336271732320387,
+    "from_RS_total": 32.90850109094251,
+    "angle_from_RS_deg": 171.20938251221222,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.9608130904848418,
+     "radius_mm": 231.56866692919968
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 237.86798771718668,
+    "from_head_top_distal": 224.26595733328145,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.9227869713755477,
+    "from_RS_total": 35.273650895455,
+    "angle_from_RS_deg": 150.29654799578555,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 3.20889111582371,
+     "radius_mm": 237.86798771718662
+    }
+   }
+  },
+  {
+   "muscle": "extensor_digiti_minimi",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    56.035270999999995,
+    1046.6476728,
+    229.51263659999998
+   ],
+   "mean_mm": [
+    55.586784896590544,
+    1039.72737726112,
+    233.01581019351713
+   ],
+   "atlas_to_drawn_surface_mm": 0.6598656494543014,
+   "carried_by_mm": 7.769417954821996,
+   "atlas": {
+    "ds_flexion_axis_mm": 11.617880926745515,
+    "from_EL": {
+     "total": 14.784151718409879,
+     "proximal": -6.708436181806404,
+     "anterior": -5.667339475447685,
+     "lateral": -11.893245532554383
+    },
+    "from_EM": {
+     "total": 53.00820127035589,
+     "proximal": -9.896086832027782,
+     "anterior": -5.667339475447685,
+     "lateral": 51.76695983541585
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 13.129710624354713,
+    "from_EL": {
+     "total": 16.160976275624055,
+     "proximal": -9.208296902926088,
+     "anterior": -6.215778597037577,
+     "lateral": -11.736631491252291
+    },
+    "from_EM": {
+     "total": 53.18498750932237,
+     "proximal": -6.202549498671059,
+     "anterior": -6.215778597037576,
+     "lateral": 52.45507956829273
+    }
+   }
+  },
+  {
+   "muscle": "extensor_digiti_minimi",
+   "point": 1,
+   "bone": "radius",
+   "atlas_mm": [
+    104.27689029999999,
+    816.4779568,
+    241.19482910000002
+   ],
+   "mean_mm": [
+    80.53741565994959,
+    816.6724212262901,
+    307.02857909299246
+   ],
+   "atlas_to_drawn_surface_mm": 9.868183535756637,
+   "carried_by_mm": 69.98344883426738,
+   "atlas": {
+    "ds_flexion_axis_mm": 230.77928946407494,
+    "from_head_top_distal": 216.73065213245104,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.9325217297217211,
+    "from_RS_total": 40.39856179775593,
+    "angle_from_RS_deg": -173.9020807452455,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 1.6195961520353406,
+     "radius_mm": 230.77928946407494
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 236.76924259714326,
+    "from_head_top_distal": 221.7891008866573,
+    "from_head_top_fraction_of_head_to_distal_centre": 0.9125954519577537,
+    "from_RS_total": 43.32346184528904,
+    "angle_from_RS_deg": 163.30916258304237,
+    "flexion": {
+     "angle_from_forearm_axis_deg": 2.9959418952920815,
+     "radius_mm": 236.76924259714315
+    }
+   }
+  },
+  {
+   "muscle": "triceps_long",
+   "point": 1,
+   "bone": "ulna",
+   "atlas_mm": [
+    48.1874344,
+    1041.9045793999999,
+    207.79601549999998
+   ],
+   "mean_mm": [
+    45.42258807735051,
+    1039.968336199978,
+    207.98135344180702
+   ],
+   "atlas_to_drawn_surface_mm": 1.682906374425392,
+   "carried_by_mm": 3.3804974589803467,
+   "atlas": {
+    "ds_flexion_axis_mm": 22.21913469101647,
+    "from_coronoid_tip": {
+     "total": 33.47073925474556,
+     "distal": -12.421737582435874
+    },
+    "from_olecranon_tip": {
+     "total": 13.81616848123862,
+     "distal": 9.25976095442316
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 96.4754386183935,
+     "radius_mm": 22.219134691016475
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 27.591341751060174,
+    "from_coronoid_tip": {
+     "total": 38.826646137144024,
+     "distal": -17.49053018445558
+    },
+    "from_olecranon_tip": {
+     "total": 13.589847262815937,
+     "distal": 7.959919366749472
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 109.10007365249507,
+     "radius_mm": 27.59134175106018
+    }
+   }
+  },
+  {
+   "muscle": "triceps_lateral",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    61.442275800000004,
+    1202.3965986,
+    196.517855
+   ],
+   "mean_mm": [
+    61.03476873468524,
+    1198.5462925780532,
+    192.1837269083954
+   ],
+   "atlas_to_drawn_surface_mm": 1.3624415380839976,
+   "carried_by_mm": 5.811676589879852,
+   "atlas": {
+    "ds_flexion_axis_mm": 158.26523758735308,
+    "from_EL": {
+     "total": 153.6974537669284,
+     "proximal": 152.46505767485198,
+     "anterior": -7.6970615987208,
+     "lateral": -17.834481360181368
+    },
+    "from_EM": {
+     "total": 156.34252775905145,
+     "proximal": 149.2774070246306,
+     "anterior": -7.697061598720799,
+     "lateral": 45.825724007788864
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 162.39905034038247,
+    "from_EL": {
+     "total": 156.57178871017507,
+     "proximal": 154.31523960274953,
+     "anterior": -9.224941171886762,
+     "lateral": -24.828054829666875
+    },
+    "from_EM": {
+     "total": 162.4330321217544,
+     "proximal": 157.32098700700456,
+     "anterior": -9.224941171886762,
+     "lateral": 39.363656229878146
+    }
+   }
+  },
+  {
+   "muscle": "triceps_lateral",
+   "point": 1,
+   "bone": "ulna",
+   "atlas_mm": [
+    48.121453100000004,
+    1041.6910949,
+    213.269051
+   ],
+   "mean_mm": [
+    47.403204648737685,
+    1040.6888824115003,
+    215.22153350820165
+   ],
+   "atlas_to_drawn_surface_mm": 1.1510966681979509,
+   "carried_by_mm": 2.309220356457764,
+   "atlas": {
+    "ds_flexion_axis_mm": 21.723374823113723,
+    "from_coronoid_tip": {
+     "total": 33.09858063067337,
+     "distal": -11.64693059003405
+    },
+    "from_olecranon_tip": {
+     "total": 15.502921477592093,
+     "distal": 10.034567946824984
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 92.83120051970029,
+     "radius_mm": 21.72337482311372
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 24.257290724719656,
+    "from_coronoid_tip": {
+     "total": 36.2469916510247,
+     "distal": -15.147865294419127
+    },
+    "from_olecranon_tip": {
+     "total": 16.509175766192463,
+     "distal": 10.302584256785925
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 107.33675545845954,
+     "radius_mm": 24.257290724719656
+    }
+   }
+  },
+  {
+   "muscle": "triceps_medial",
+   "point": 0,
+   "bone": "humerus",
+   "atlas_mm": [
+    58.845626499999995,
+    1127.2811026,
+    198.76333730000002
+   ],
+   "mean_mm": [
+    56.23943559444252,
+    1120.9878163426504,
+    195.05632142295389
+   ],
+   "atlas_to_drawn_surface_mm": 2.4505420189196734,
+   "carried_by_mm": 7.754975800466916,
+   "atlas": {
+    "ds_flexion_axis_mm": 84.86174809910275,
+    "from_EL": {
+     "total": 83.4204084390827,
+     "proximal": 78.01125481654421,
+     "anterior": -8.383109614206507,
+     "lateral": -28.33605722904637
+    },
+    "from_EM": {
+     "total": 83.16636164329302,
+     "proximal": 74.82360416632282,
+     "anterior": -8.383109614206507,
+     "lateral": 35.32414813892386
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 88.59909397554674,
+    "from_EL": {
+     "total": 85.60440793346228,
+     "proximal": 77.25625627286945,
+     "anterior": -11.977385518762087,
+     "lateral": -34.873023391646015
+    },
+    "from_EM": {
+     "total": 86.28460143443675,
+     "proximal": 80.26200367712447,
+     "anterior": -11.977385518762087,
+     "lateral": 29.318687667899006
+    }
+   }
+  },
+  {
+   "muscle": "triceps_medial",
+   "point": 1,
+   "bone": "ulna",
+   "atlas_mm": [
+    51.6153009,
+    1041.3608465,
+    207.5604258
+   ],
+   "mean_mm": [
+    48.97028403303927,
+    1039.0433690405882,
+    207.1939103188134
+   ],
+   "atlas_to_drawn_surface_mm": 4.877938382655595,
+   "carried_by_mm": 3.535696480092391,
+   "atlas": {
+    "ds_flexion_axis_mm": 18.90465309711117,
+    "from_coronoid_tip": {
+     "total": 30.095338446608768,
+     "distal": -11.42539854169077
+    },
+    "from_olecranon_tip": {
+     "total": 12.380518667161327,
+     "distal": 10.256099995168261
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 94.47896154928284,
+     "radius_mm": 18.90465309711118
+    }
+   },
+   "mean": {
+    "ds_flexion_axis_mm": 24.19343365983633,
+    "from_coronoid_tip": {
+     "total": 35.49534986464694,
+     "distal": -16.769551266678782
+    },
+    "from_olecranon_tip": {
+     "total": 11.375802532909853,
+     "distal": 8.680898284526274
+    },
+    "flexion": {
+     "angle_from_forearm_axis_deg": 109.4120011071812,
+     "radius_mm": 24.193433659836327
+    }
+   }
+  }
+ ]
+}

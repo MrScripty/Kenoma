@@ -1,0 +1,38 @@
+# Research lane R44a (2026-11-30): measured attachment sites of the muscles that cross the elbow,
+# placed on the mean (MULTIS) bones, against the atlas sites carried there by own-mesh stage 3
+# (docs/plans/accurate-arm-baseline/reports/r44a-elbow-attachments.md). Format: see
+# reference/sources/README.md. "R44a helper" marks what the lane's one research helper read. No
+# download is committed; frangiamore2018 (already registered) was re-read from R36a's local copy.
+
+# --- Biceps: the radial tuberosity and its turn about the radius
+
+[hilgersom2021]
+citation = "Hilgersom NFJ, Nagel M, Janssen SJ, Kodde IF, The B, Eygendaal D (2021). Greater radial tuberosity size is associated with distal biceps tendon rupture: a quantitative 3-D CT case-control study. Knee Surgery, Sports Traumatology, Arthroscopy 29(12):4075-4081."
+doi = "10.1007/s00167-021-06722-5"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8595228/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (Europe PMC XML: Methods, Results, Tables 1-2). Living patients' elbow CT (0.75-1.00 mm slices), 3D models (OsiriX, threshold > 300 HU) measured in Rhino; the tuberosity cut from the shaft by a plane at its up- and downslope. 18 controls without biceps pathology (CT for trauma 12, degenerative 5, tumour 1), 46 +/- 10 y, 179 cm, 79 kg, 16 M and 2 F (89 % men across cases and controls; the controls' split read as 16/2 from 'Male 16 (89)'), matched by sex and age to 9 ruptures. Controls (Table 2): tuberosity volume 541 +/- 184 mm3, surface area 365 +/- 81 mm2, maximum height 3.7 +/- 1.1 mm, location (volumetric centre of the tuberosity to the centre of the radial head's articular surface) 34 +/- 2.4 mm; ruptures 705 +/- 222 mm3, 417 +/- 63 mm2, 4.6 +/- 0.9 mm, 34 +/- 3.3 mm. No per-sex values. R44a: the only in vivo, bone-referenced distance of the tuberosity from the radial head found; used to place the biceps footprint along the mean radius."
+
+[weinberg2016]
+citation = "Weinberg DS, Park PJ, Boden KA, Malone KJ, Cooperman DR, Liu RW (2016). Anatomic investigation of commonly used landmarks for evaluating rotation during forearm fracture reduction. Journal of Bone and Joint Surgery (American) 98(13):1103-1112."
+doi = "10.2106/jbjs.15.00845"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:27385684%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "not stated"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). 600 cadaveric radii and ulnae (osteological collection; sex and age not in the abstract); digital representations of the bicipital tuberosity, radial styloid, coronoid process and ulnar styloid and the rotational profile between them. The radial styloid lies 158 +/- 14 deg of supination from the bicipital tuberosity; the ulnar styloid 185 +/- 14 deg from the coronoid. R44a: the largest series of the tuberosity's turn about the radius against the styloid; against it the mean radius reads 148 deg and the atlas radius 66 deg (tools/research/r44a/out/attachments.json)."
+
+[daneshvar2020]
+citation = "Daneshvar P, Willing R, Lapner M, Pahuta MA, King GJW (2020). Rotational anatomy of the radius and ulna: surgical implications. Journal of Hand Surgery (American) 45(11):1082.e1-1082.e9."
+doi = "10.1016/j.jhsa.2020.04.018"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%22rotational%20anatomy%20of%20the%20radius%20and%20ulna%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "not stated"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). CT of 98 cadaveric forearms (sex and age not in the abstract), 3D models of radius and ulna. The biceps tuberosity is 43.8 +/- 16.9 deg (2.7-86.5) supinated from the distal radius central axis; contralateral tuberosities differ by 7.0 +/- 7.1 deg; the volar cortex of the distal radius is 12.6 +/- 5.4 deg supinated from that axis; the tuberosity is generally anteromedial in a supinated arm, 136 deg opposite the radial styloid. R44a: a second series for the tuberosity's turn against the styloid (with weinberg2016 and mazzocca2007's 123 +/- 10 deg)."
+
