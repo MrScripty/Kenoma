@@ -459,6 +459,28 @@ method_class = ["tensile test, bone-ligament-bone", "joint-level cadaver test"]
 method_detail = "Intact AMCL in vertical distraction (simulated valgus opening) in a load frame at four flexion angles, retested after two longitudinal transections into three bands; band responses superposed after removing laxity."
 basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 31081556)."
 
+[jordan2021thesis]
+source = "jordan2021thesis"
+tables = ["j_real_elbow"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "22 elbows (11 pairs): 11 in vertical elongation and then to failure, 11 in valgus fatigue"
+subject_type = ["cadaveric, preservation not read"]
+age_y = "not read"
+sex = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+side = "one side of each pair to failure, the other in fatigue"
+dominance = "not read"
+condition = "not read"
+preparation = "not read (the PDF is behind a browser check)"
+method_class = ["tensile test, bone-ligament-bone", "joint-level cadaver test"]
+method_detail = "Vertical elongation of the anterior bundle for its elastic properties, then to failure: failure load 595.25 +/- 201.93 N, failure stretch 1.077 +/- 0.019; a transversely isotropic hyperelastic law fitted (coefficients not in the abstract). The same tests as jordan2022; the laboratory's reynolds2024 used male donors of 46 +/- 11 y, which the abstract does not say of these."
+basis = "Repository record page read by R36a, 2026-11-28 (d-scholarship.pitt.edu/40311); record added by elbow ligament round LG1, 2026-11-29."
+
 [jordan2022]
 source = "jordan2022"
 tables = ["i_elbow_ligament_material"]
@@ -485,23 +507,23 @@ basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 35489236)."
 source = "reynolds2024"
 tables = ["i_elbow_ligament_material"]
 provenance = "primary"
-read = "abstract"
-n_subjects = "not read"
+read = "full"
+n_subjects = 6
 n_specimens = 11
 subject_type = ["cadaveric fresh-frozen"]
-age_y = "not read"
-sex = "not read"
-height_m = "not read"
-body_mass_kg = "not read"
-bmi = "not read"
-body_fat_percent = "not read"
-side = "not read"
-dominance = "not read"
-condition = "not read"
-preparation = "Fresh-frozen upper extremities; SWE before dissection, then optical markers on the UCL after dissection"
-method_class = ["in vivo elastography", "tensile test, bone-ligament-bone"]
-method_detail = "Shear-wave elastography (applied to cadavers, not living people) at four points along the anterior band at several loads and 30/60/90 degrees, against load-frame mechanical stiffness from optical markers."
-basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 36790657)."
+age_y = { mean = 46.0, sd = 11.0, min = "not read", max = "not read" }
+sex = { male = 6, female = 0, unit = "donors", note = "12 limbs of male donors in left-right pairs (n_subjects 6 derived from the pairs); one limb excluded for a flexion contracture, so 11 limbs" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "left-right pairs"
+dominance = "not reported"
+condition = "one limb excluded (flexion contracture)"
+preparation = "Fresh-frozen upper extremities; muscle-tendon units removed, the joint kept; SWE before dissection, then three columns of optical markers on the anterior bundle"
+method_class = ["in vivo elastography", "joint-level cadaver test"]
+method_detail = "Shear-wave elastography (applied to cadavers, not living people) at four points along the anterior band at several loads, then MTS Bionix distraction under displacement control in 0.5 mm steps to 100 N after three preconditioning cycles at 0, 30, 60, 90 and 120 degrees; 'stiffness' = stress over mean marker strain (section the mean at two levels, not printed). Table 1: per-specimen values at 30, 60 and 90 degrees (R36a)."
+basis = "Full text read by R36a on PMC (PMC11333415), 2026-11-28; this record updated by elbow ligament round LG1, 2026-11-29."
 
 [yoshikawa2022]
 source = "yoshikawa2022"

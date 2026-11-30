@@ -177,9 +177,9 @@
         {
           "body": "humerus",
           "at": [
-            0.0711782236,
-            1.0401081356,
-            0.18480933
+            0.0711129073,
+            1.0400755422,
+            0.1847414717
           ]
         },
         {
@@ -192,23 +192,23 @@
         }
       ],
       "wraps": [],
-      "stiffness": 36150.0,
-      "zero_load_length": 0.0203999672,
+      "stiffness": 21350.0,
+      "zero_load_length": 0.0204025256,
       "toe_strain": 0.03,
       "damping": 500.0,
-      "failure_strain": 0.087,
+      "failure_strain": 0.082,
       "provenance": [
         {
           "of": "path",
           "kind": "derived",
-          "source": "camp2018",
-          "note": "The centre of the humeral origin of the anterior bundle lies 11.7 mm (SD 1.4) from the apex of the medial epicondyle (Results, paragraph 2; read in full; 10 elbows), on the antero-inferior face of the epicondyle. The builder takes the surface of the humerus within one standard deviation of that distance from the atlas's medial epicondyle landmark, below the landmark, and on it the point whose distances to the sublime tubercle through flexion are closest to the measured ones (anterior_bundle_lengths)."
+          "source": "frangiamore2018",
+          "note": "Elbow ligament round LG1 (2026-11-29; tools/research/lg1/lg1_pooling.py): 12.3 (SD 1.9) mm, the subject-weighted pool of camp2018's 11.7 (SD 1.4) mm (10 fresh-frozen elbows, 58.5 y, sex not reported) and frangiamore2018's total 12.9 (95 % CI 11.4-14.5) mm (Table 3; read in full; 10 fresh-frozen male elbows, 54.1 y); with no woman of known sex in the pool the sexes cannot be balanced. Until LG1 camp2018's 11.7 (SD 1.4) mm alone. camp2018 (Results, paragraph 2; read in full): the centre of the humeral origin of the anterior bundle lies 11.7 mm (SD 1.4) from the apex of the medial epicondyle (Results, paragraph 2; read in full; 10 elbows), on the antero-inferior face of the epicondyle. The builder takes the surface of the humerus within one standard deviation of that distance from the atlas's medial epicondyle landmark, below the landmark, and on it the point whose distances to the sublime tubercle through flexion are closest to the measured ones (anterior_bundle_lengths)."
         },
         {
           "of": "stiffness",
           "kind": "assumed",
-          "source": "terzini2017",
-          "note": "Table I (read in full): 36.15 N/mm for each of the two bands of the anterior bundle; together 72.3 N/mm, the value of Miguel-Andres et al. 2017 (registry id miguel2017, read in full). Both models give Regan et al. 1991 (registry id regan1991, abstract only) as the origin of their values; a review prints Regan's stiffness of the anterior bundle as 1528 N and another its length as 21.1 mm (registry ids vantrigt2021, labott2018), and 72.3 N/mm times 21.1 mm is 1526 N (our arithmetic). The value is therefore second-hand."
+          "source": "reynolds2024",
+          "note": "Elbow ligament round LG1 (2026-11-29): half of 42.7 N/mm each, the anterior bundle's stiffness derived from the measured mean in situ modulus of reynolds2024 (read in full; 98.9 +/- 57.6 MPa, 11 fresh-frozen arms of male donors, 46 +/- 11 y, distracted to 100 N) on the body's middle section, 9.12 mm², over 21.1 mm (ligament-spec.toml, structures[mcl_anterior_bundle].stiffness, which states its caveats; tools/research/lg1/lg1_pooling.py). Until LG1, terzini2017's 36.15 N/mm for each band (Table I, read in full), together the 72.3 N/mm of Miguel-Andres et al. 2017 (miguel2017, read in full), both from Regan et al. 1991 (regan1991, abstract only; second-hand: 72.3 N/mm times Regan's 21.1 mm is the 1526 N that vantrigt2021 prints as 1528 N); it stands +1.2 SD above the derived mean. The sensitivity of the valgus laxity to it is measured in real_elbow.rs (sensitivity_of_the_valgus_laxity_to_the_anterior_bundle_stiffness)."
         },
         {
           "of": "zero_load_length",
@@ -225,8 +225,8 @@
         {
           "of": "origin within the footprint",
           "kind": "derived",
-          "source": "camp2018",
-          "note": "Area of the humeral origin of the anterior bundle (Table 1; read in full). The origin is treated as a disc of this area; the anterior and posterior bands arise from the centres of its front and rear halves, 0.424 of its radius either side of the centre."
+          "source": "frangiamore2018",
+          "note": "Elbow ligament round LG1 (2026-11-29): the pooled measured area of the humeral origin of the anterior bundle, 25.0 (SD 8.7) mm², of camp2018 (32.3, Table 1), ikezu2020 (24.8) and frangiamore2018 (17.0), 64 elbows, the sexes weighted equally where known (ligament-spec.toml, structures[mcl_anterior_bundle].footprints, which gives each source's subjects; tools/research/lg1/lg1_pooling.py). Until LG1 camp2018's 32.3 mm² alone. The origin is treated as a disc of this area; the anterior and posterior bands arise from the centres of its front and rear halves, 0.424 of its radius either side of the centre."
         },
         {
           "of": "origin",
@@ -237,14 +237,14 @@
         {
           "of": "origin, second study",
           "kind": "derived",
-          "source": "labott2018",
-          "note": "A second study puts the centre 8.5 mm distal and 7.8 mm lateral of the medial epicondyle: read in the review of Labott et al. 2018 ('Origin' paragraph; read in full), which attributes it to Frangiamore et al. 2018 (registry id frangiamore2018; its abstract, which prints the same two numbers, was read). Not used to place anything: the builder reports the placed origin's offsets beside these."
+          "source": "frangiamore2018",
+          "note": "frangiamore2018 (Table 3; read in full since R36a, 10 fresh-frozen male elbows) puts the centre 8.5 mm distal and 7.8 mm lateral of the medial epicondyle (5.5 mm anterior, 12.9 mm in all), in its humeral digitiser frame; the review of Labott et al. 2018 (labott2018) quotes the same two numbers. R36a: the placed origin's lateral offset was -2.06 SD from it, the one attachment outside two SDs; the frames differ (atlas against digitiser), so it is checked, not fitted. Not used to place anything: the builder reports the placed origin's offsets beside these."
         },
         {
           "of": "failure_strain",
           "kind": "measured",
           "source": "looney2026",
-          "note": "Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
+          "note": "Elbow ligament round LG1 (2026-11-29): 0.082, the subject-weighted pool (0.0818 +/- 0.0316, 21 bundles; R36a, tools/research/lg1/lg1_pooling.py) of the two marker-strain series of the native anterior bundle measured from the start of the test: paletta2006 as quoted by looney2026 (0.087 +/- 0.042, 10 elbows, at the greatest valgus moment) and jordan2021thesis (abstract: failure stretch 1.077 +/- 0.019, 11 bundles in tension). Neither reports its donors' sex, so the sexes cannot be weighted. Until LG1 paletta2006's 0.087 alone. Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
         }
       ]
     },
@@ -254,9 +254,9 @@
         {
           "body": "humerus",
           "at": [
-            0.0694012277,
-            1.0389796804,
-            0.1837410248
+            0.0695486211,
+            1.0390177083,
+            0.1837811403
           ]
         },
         {
@@ -269,22 +269,22 @@
         }
       ],
       "wraps": [],
-      "stiffness": 36150.0,
-      "zero_load_length": 0.0234984866,
+      "stiffness": 21350.0,
+      "zero_load_length": 0.0233634343,
       "toe_strain": 0.03,
       "damping": 500.0,
-      "failure_strain": 0.087,
+      "failure_strain": 0.082,
       "provenance": [
         {
           "of": "path",
           "kind": "derived",
-          "source": "camp2018",
-          "note": "The centre of the humeral origin of the anterior bundle lies 11.7 mm (SD 1.4) from the apex of the medial epicondyle (Results, paragraph 2; read in full; 10 elbows), on the antero-inferior face of the epicondyle. The builder takes the surface of the humerus within one standard deviation of that distance from the atlas's medial epicondyle landmark, below the landmark, and on it the point whose distances to the sublime tubercle through flexion are closest to the measured ones (anterior_bundle_lengths)."
+          "source": "frangiamore2018",
+          "note": "Elbow ligament round LG1 (2026-11-29; tools/research/lg1/lg1_pooling.py): 12.3 (SD 1.9) mm, the subject-weighted pool of camp2018's 11.7 (SD 1.4) mm (10 fresh-frozen elbows, 58.5 y, sex not reported) and frangiamore2018's total 12.9 (95 % CI 11.4-14.5) mm (Table 3; read in full; 10 fresh-frozen male elbows, 54.1 y); with no woman of known sex in the pool the sexes cannot be balanced. Until LG1 camp2018's 11.7 (SD 1.4) mm alone. camp2018 (Results, paragraph 2; read in full): the centre of the humeral origin of the anterior bundle lies 11.7 mm (SD 1.4) from the apex of the medial epicondyle (Results, paragraph 2; read in full; 10 elbows), on the antero-inferior face of the epicondyle. The builder takes the surface of the humerus within one standard deviation of that distance from the atlas's medial epicondyle landmark, below the landmark, and on it the point whose distances to the sublime tubercle through flexion are closest to the measured ones (anterior_bundle_lengths)."
         },
         {
           "of": "stiffness",
           "kind": "assumed",
-          "source": "terzini2017",
+          "source": "reynolds2024",
           "note": "As the anterior band."
         },
         {
@@ -302,8 +302,8 @@
         {
           "of": "origin within the footprint",
           "kind": "derived",
-          "source": "camp2018",
-          "note": "Area of the humeral origin of the anterior bundle (Table 1; read in full). The origin is treated as a disc of this area; the anterior and posterior bands arise from the centres of its front and rear halves, 0.424 of its radius either side of the centre."
+          "source": "frangiamore2018",
+          "note": "Elbow ligament round LG1 (2026-11-29): the pooled measured area of the humeral origin of the anterior bundle, 25.0 (SD 8.7) mm², of camp2018 (32.3, Table 1), ikezu2020 (24.8) and frangiamore2018 (17.0), 64 elbows, the sexes weighted equally where known (ligament-spec.toml, structures[mcl_anterior_bundle].footprints, which gives each source's subjects; tools/research/lg1/lg1_pooling.py). Until LG1 camp2018's 32.3 mm² alone. The origin is treated as a disc of this area; the anterior and posterior bands arise from the centres of its front and rear halves, 0.424 of its radius either side of the centre."
         },
         {
           "of": "origin",
@@ -314,14 +314,14 @@
         {
           "of": "origin, second study",
           "kind": "derived",
-          "source": "labott2018",
-          "note": "A second study puts the centre 8.5 mm distal and 7.8 mm lateral of the medial epicondyle: read in the review of Labott et al. 2018 ('Origin' paragraph; read in full), which attributes it to Frangiamore et al. 2018 (registry id frangiamore2018; its abstract, which prints the same two numbers, was read). Not used to place anything: the builder reports the placed origin's offsets beside these."
+          "source": "frangiamore2018",
+          "note": "frangiamore2018 (Table 3; read in full since R36a, 10 fresh-frozen male elbows) puts the centre 8.5 mm distal and 7.8 mm lateral of the medial epicondyle (5.5 mm anterior, 12.9 mm in all), in its humeral digitiser frame; the review of Labott et al. 2018 (labott2018) quotes the same two numbers. R36a: the placed origin's lateral offset was -2.06 SD from it, the one attachment outside two SDs; the frames differ (atlas against digitiser), so it is checked, not fitted. Not used to place anything: the builder reports the placed origin's offsets beside these."
         },
         {
           "of": "failure_strain",
           "kind": "measured",
           "source": "looney2026",
-          "note": "Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
+          "note": "Elbow ligament round LG1 (2026-11-29): 0.082, the subject-weighted pool (0.0818 +/- 0.0316, 21 bundles; R36a, tools/research/lg1/lg1_pooling.py) of the two marker-strain series of the native anterior bundle measured from the start of the test: paletta2006 as quoted by looney2026 (0.087 +/- 0.042, 10 elbows, at the greatest valgus moment) and jordan2021thesis (abstract: failure stretch 1.077 +/- 0.019, 11 bundles in tension). Neither reports its donors' sex, so the sexes cannot be weighted. Until LG1 paletta2006's 0.087 alone. Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
         }
       ]
     },
@@ -350,7 +350,7 @@
       "zero_load_length": 0.0165028208,
       "toe_strain": 0.03,
       "damping": 500.0,
-      "failure_strain": 0.087,
+      "failure_strain": 0.082,
       "provenance": [
         {
           "of": "path",
@@ -386,7 +386,7 @@
           "of": "failure_strain",
           "kind": "measured",
           "source": "looney2026",
-          "note": "Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
+          "note": "Elbow ligament round LG1 (2026-11-29): 0.082, the subject-weighted pool (0.0818 +/- 0.0316, 21 bundles; R36a, tools/research/lg1/lg1_pooling.py) of the two marker-strain series of the native anterior bundle measured from the start of the test: paletta2006 as quoted by looney2026 (0.087 +/- 0.042, 10 elbows, at the greatest valgus moment) and jordan2021thesis (abstract: failure stretch 1.077 +/- 0.019, 11 bundles in tension). Neither reports its donors' sex, so the sexes cannot be weighted. Until LG1 paletta2006's 0.087 alone. Strain of the native anterior bundle at its greatest valgus moment, 0.087 (SD 0.042, 10 elbows), read in the review of Looney et al. 2026 (Table 3; read in full), which lists it under Paletta et al.; the abstract of Paletta et al. 2006 (registry id paletta2006) describes the measurement (markers either side of the ligament, 30 degrees of flexion). A strain-gauge study reports 11.96 % (SD 6.51 %, 5 elbows) at failure (Andrews et al. 2001, registry id andrews2001, abstract only). No failure strain was found for the lateral ligaments."
         }
       ]
     },
@@ -573,7 +573,7 @@
       "of": "cartilage stiffness",
       "kind": "assumed",
       "source": "kahmann2023",
-      "note": "Modelling round M-B (2026-11-16; register finding cartilage-two-moduli): one short-time cartilage material in the foundation and in the solid layers (cartilage-spec.toml). Kahmann et al. 2023 (read in full, author manuscript) built subject-specific finite-element models of eight cadaveric elbows (4 donors, 78 y) loaded axially to 1000 N, with the cartilage linear elastic, Poisson's ratio fixed at 0.4 and Young's modulus tuned over 4 to 16 MPa to the measured joint stiffness: 6 MPa fitted best. It is a joint-level fit of the response over seconds, the loading time of the validation tests, nearer the knee's instantaneous moduli (4.4-27 MPa at 20 ms, shepherd1997, abstract) than its equilibrium ones (0.22-0.78 MPa; loy2018's glenohumeral equilibrium aggregate modulus 0.32 +/- 0.12 MPa is recorded as the drained value of upper-limb cartilage). Poisson's ratio is taken with the modulus, 0.4, because the 6 MPa was fitted with it: the foundation's pressure per depth, (1 - nu) E / ((1 + nu)(1 - 2 nu)) over the combined thickness, is then the layers' confined modulus, 12.86 MPa, over it (our arithmetic). Until round M-B the foundation used 0.7 MPa and 0.495, the values of Rahman, Cil and Stylianou 2018 (registry id rahman2018mcl, read in full; from Athanasiou et al. 1991 and Willing et al. 2013, not read), a confined modulus of 23.6 MPa; the proposal's 6 MPa with 0.495 would be 203 MPa, sixteen times the layers' (our arithmetic). The pressure law is equation 3 of rahman2018mcl, which is equation 1 of Bei and Fregly 2004 (registry id bei2004, read in full)."
+      "note": "Modelling round M-B (2026-11-16; register finding cartilage-two-moduli): one short-time cartilage material in the foundation and in the solid layers (cartilage-spec.toml). Kahmann et al. 2023 (read in full, author manuscript) built subject-specific finite-element models of eight cadaveric elbows (4 donors, 78 y) loaded axially to 1000 N, with the cartilage linear elastic, Poisson's ratio fixed at 0.4 and Young's modulus tuned over 4 to 16 MPa to the measured joint stiffness: 6 MPa fitted best. It is a joint-level fit of the response over seconds, the loading time of the validation tests, nearer the knee's instantaneous moduli (4.4-27 MPa at 20 ms, shepherd1997, abstract) than its equilibrium ones (0.22-0.78 MPa). Elbow ligament round LG1 (2026-11-29; R40a): the drained value recorded beside it is the elbow's own, schenck1994's equilibrium aggregate modulus 0.8 MPa with Poisson's ratio 0.07 (creep indentation of the capitellum and radial head, second-hand through sverrisdottir2019), in place of loy2018's glenohumeral 0.32 +/- 0.12 MPa; it belongs to holds of an hour or more (a 1 mm layer drains in about 18-24 min, derived), not to these seconds-long tests, so no default changes. Poisson's ratio is taken with the modulus, 0.4, because the 6 MPa was fitted with it: the foundation's pressure per depth, (1 - nu) E / ((1 + nu)(1 - 2 nu)) over the combined thickness, is then the layers' confined modulus, 12.86 MPa, over it (our arithmetic). Until round M-B the foundation used 0.7 MPa and 0.495, the values of Rahman, Cil and Stylianou 2018 (registry id rahman2018mcl, read in full; from Athanasiou et al. 1991 and Willing et al. 2013, not read), a confined modulus of 23.6 MPa; the proposal's 6 MPa with 0.495 would be 203 MPa, sixteen times the layers' (our arithmetic). The pressure law is equation 3 of rahman2018mcl, which is equation 1 of Bei and Fregly 2004 (registry id bei2004, read in full)."
     },
     {
       "of": "contact damping",

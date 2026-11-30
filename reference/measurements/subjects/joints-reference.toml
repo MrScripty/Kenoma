@@ -1603,9 +1603,9 @@ dominance = "not read"
 condition = "not read"
 preparation = "Radial head and capitellum of fresh anatomic specimens dissected; other details not read."
 method_class = ["other"]
-method_detail = "Intrinsic mechanical properties (indentation; the abstract does not name the test) and thickness of cartilage at sites on the capitellum and radial head."
-basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 8119034)."
-notes = "The registry calls this the only elbow cartilage material source found; its numbers are in the full text, not read."
+method_detail = "Intrinsic mechanical properties and thickness of cartilage at sites on the capitellum and radial head: creep indentation with a linear biphasic fit (sverrisdottir2019, read in full, quoting it: average aggregate modulus 0.8 MPa, Poisson's ratio 0.07, thickness 1.14 +/- 0.29 mm; the sites differ significantly)."
+basis = "Abstract re-read on Europe PMC 2026-11-15 (PMID 8119034); the method and averages second-hand through sverrisdottir2019 (R40a, 2026-11-28)."
+notes = "The only elbow cartilage material source found; n, ages, sex, permeability and per-site values are in the closed full text (data-requests.md 1.R40a). Used since elbow ligament round LG1 as the recorded equilibrium value of elbow cartilage (register, cartilage-spec.toml and elbow-spec.toml moduli)."
 
 [schleich2017]
 source = "schleich2017"
