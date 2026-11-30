@@ -132,10 +132,29 @@ fn probe_cuda() -> Result<String, BackendError> {
     ))
 }
 
+thread_local! {
+    /// A back end fixed on this thread by [`on_this_thread`].
+    static THIS_THREAD: std::cell::Cell<Option<SolverBackend>> = const { std::cell::Cell::new(None) };
+}
+
+/// Runs `work` with `backend` selected for the analyses made on this
+/// thread, whatever the process-wide choice; for a check of one back end's
+/// own arithmetic (a CPU factor compared bit for bit with `faer`'s) that
+/// must not follow `KENOMA_SOLVER`.
+pub fn on_this_thread<T>(backend: SolverBackend, work: impl FnOnce() -> T) -> T {
+    let before = THIS_THREAD.with(|cell| cell.replace(Some(backend)));
+    let value = work();
+    THIS_THREAD.with(|cell| cell.set(before));
+    value
+}
+
 /// The back end selected now. On first use it is the one `KENOMA_SOLVER`
 /// names, or the CPU if it names none, or names the GPU and the GPU cannot
 /// run (the reason is printed once to standard error).
 pub fn selected() -> SolverBackend {
+    if let Some(backend) = THIS_THREAD.with(std::cell::Cell::get) {
+        return backend;
+    }
     match SELECTED.load(Ordering::Relaxed) {
         CPU => SolverBackend::Cpu,
         CUDA => SolverBackend::Cuda,

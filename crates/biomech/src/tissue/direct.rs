@@ -529,6 +529,15 @@ mod tests {
 
     #[test]
     fn the_kept_order_gives_the_factor_of_sorted_triplets_bit_for_bit() {
+        // A check of the CPU's own factorisation: on the CPU back end
+        // whatever `KENOMA_SOLVER` selects.
+        super::super::backend::on_this_thread(
+            super::super::backend::SolverBackend::Cpu,
+            the_kept_order_gives_the_factor_of_sorted_triplets_bit_for_bit_on_the_cpu,
+        );
+    }
+
+    fn the_kept_order_gives_the_factor_of_sorted_triplets_bit_for_bit_on_the_cpu() {
         // A chain of nodes, stiff on its diagonal, with couplings inside
         // its pattern and outside it, one node partly held. The solution
         // through the kept order of the entries is the solution through
