@@ -1,0 +1,282 @@
+//! Which hardware factorises the tissue's stiffness: the CPU (`faer`, the
+//! reference) or, in builds with the `cuda` feature, an NVIDIA GPU (cuDSS,
+//! through the `biomech_cuda` crate).
+//!
+//! The choice is process-wide and is read when a pattern is analysed
+//! ([`super::direct::DirectSolver`]): every search, whichever system it
+//! solves, uses the back end selected when its stiffness's pattern was last
+//! analysed. It starts as `KENOMA_SOLVER` says (`cpu`, the default, or
+//! `cuda`) and can be changed by [`select`], as the desktop application's
+//! selector does.
+//!
+//! The CPU back end is the reference, and is unchanged bit for bit by the
+//! existence of the other. The GPU factorises in double precision too, and
+//! decides positive definiteness the same way (the factorisation stops at a
+//! pivot that is not positive), but it eliminates the unknowns in its own
+//! order and sums in its own order, so its steps agree with the CPU's to
+//! rounding (about 10⁻¹³ relative), not bit for bit. The tissue's searches
+//! amplify any such difference into a different path to a balance of the
+//! same test (issue I46; report P20), so a curl on the GPU is judged against
+//! the CPU's reproducibility band, not frame by frame
+//! (`docs/plans/accurate-arm-baseline/reports/gpu1-cuda-solver.md`).
+//!
+//! When the GPU back end is asked for and cannot run (a build without the
+//! `cuda` feature, no device, no cuDSS library), the CPU is used and the
+//! reason is printed once to standard error.
+
+use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::OnceLock;
+
+/// The environment variable that selects the back end at start.
+pub const SOLVER_VARIABLE: &str = "KENOMA_SOLVER";
+
+/// Where the tissue's sparse linear systems are factorised and solved.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum SolverBackend {
+    /// `faer`'s sparse Cholesky on one CPU thread: the reference.
+    #[default]
+    Cpu,
+    /// cuDSS's sparse Cholesky on an NVIDIA GPU, in double precision.
+    Cuda,
+}
+
+impl SolverBackend {
+    /// Every back end, in the order a selector lists them.
+    pub const ALL: [SolverBackend; 2] = [SolverBackend::Cpu, SolverBackend::Cuda];
+
+    /// The name `KENOMA_SOLVER` takes.
+    pub fn name(self) -> &'static str {
+        match self {
+            SolverBackend::Cpu => "cpu",
+            SolverBackend::Cuda => "cuda",
+        }
+    }
+
+    /// A short label for a user interface.
+    pub fn label(self) -> &'static str {
+        match self {
+            SolverBackend::Cpu => "CPU (faer)",
+            SolverBackend::Cuda => "GPU (CUDA, cuDSS)",
+        }
+    }
+
+    /// The back end a name stands for, ignoring case; `None` for a name
+    /// that is neither.
+    pub fn parse(name: &str) -> Option<Self> {
+        match name.trim().to_ascii_lowercase().as_str() {
+            "cpu" => Some(SolverBackend::Cpu),
+            "cuda" | "gpu" => Some(SolverBackend::Cuda),
+            _ => None,
+        }
+    }
+}
+
+/// The environment variable that sets [`cuda_min_unknowns`].
+pub const MIN_UNKNOWNS_VARIABLE: &str = "KENOMA_CUDA_MIN_UNKNOWNS";
+
+/// Patterns with fewer free coordinates than this are factorised on the
+/// CPU even when the GPU is selected **(judgement)**: below it the GPU's
+/// fixed costs (an analysis takes cuDSS 4–90 ms, a factorisation at least
+/// about 0.3 ms) exceed the CPU's whole work (a few milliseconds on the
+/// book's laboratories). The curl's tissue has about 12,000.
+pub const DEFAULT_CUDA_MIN_UNKNOWNS: usize = 4_000;
+
+/// The size from which the GPU factorises when selected:
+/// `KENOMA_CUDA_MIN_UNKNOWNS` (0 sends every pattern to the GPU, as the
+/// GPU's test runs do), else [`DEFAULT_CUDA_MIN_UNKNOWNS`].
+pub fn cuda_min_unknowns() -> usize {
+    static MINIMUM: OnceLock<usize> = OnceLock::new();
+    *MINIMUM.get_or_init(|| {
+        std::env::var(MIN_UNKNOWNS_VARIABLE)
+            .ok()
+            .and_then(|text| text.trim().parse().ok())
+            .unwrap_or(DEFAULT_CUDA_MIN_UNKNOWNS)
+    })
+}
+
+/// Why a back end cannot be selected.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum BackendError {
+    /// The GPU back end cannot run here.
+    #[error("the CUDA back end is unavailable: {0}")]
+    Unavailable(String),
+    /// `KENOMA_SOLVER` names no back end.
+    #[error("{SOLVER_VARIABLE}={0} names no solver back end (cpu or cuda)")]
+    Unknown(String),
+}
+
+const UNSET: u8 = 0;
+const CPU: u8 = 1;
+const CUDA: u8 = 2;
+
+static SELECTED: AtomicU8 = AtomicU8::new(UNSET);
+
+/// Whether the GPU back end can run here: the device's description, or why
+/// not. Found once per process.
+pub fn cuda_status() -> Result<String, BackendError> {
+    static STATUS: OnceLock<Result<String, BackendError>> = OnceLock::new();
+    STATUS.get_or_init(probe_cuda).clone()
+}
+
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+fn probe_cuda() -> Result<String, BackendError> {
+    biomech_cuda::device()
+        .map(|device| device.describe())
+        .map_err(|error| BackendError::Unavailable(error.to_string()))
+}
+
+#[cfg(not(all(feature = "cuda", not(target_arch = "wasm32"))))]
+fn probe_cuda() -> Result<String, BackendError> {
+    Err(BackendError::Unavailable(
+        "this build has no `cuda` feature".into(),
+    ))
+}
+
+thread_local! {
+    /// A back end fixed on this thread by [`on_this_thread`].
+    static THIS_THREAD: std::cell::Cell<Option<SolverBackend>> = const { std::cell::Cell::new(None) };
+}
+
+/// Runs `work` with `backend` selected for the analyses made on this
+/// thread, whatever the process-wide choice; for a check of one back end's
+/// own arithmetic (a CPU factor compared bit for bit with `faer`'s) that
+/// must not follow `KENOMA_SOLVER`.
+pub fn on_this_thread<T>(backend: SolverBackend, work: impl FnOnce() -> T) -> T {
+    let before = THIS_THREAD.with(|cell| cell.replace(Some(backend)));
+    let value = work();
+    THIS_THREAD.with(|cell| cell.set(before));
+    value
+}
+
+/// The back end selected now. On first use it is the one `KENOMA_SOLVER`
+/// names, or the CPU if it names none, or names the GPU and the GPU cannot
+/// run (the reason is printed once to standard error).
+pub fn selected() -> SolverBackend {
+    if let Some(backend) = THIS_THREAD.with(std::cell::Cell::get) {
+        return backend;
+    }
+    match SELECTED.load(Ordering::Relaxed) {
+        CPU => SolverBackend::Cpu,
+        CUDA => SolverBackend::Cuda,
+        _ => {
+            let backend = from_environment();
+            // Another thread may have selected meanwhile; its choice stands.
+            let _ = SELECTED.compare_exchange(
+                UNSET,
+                code(backend),
+                Ordering::Relaxed,
+                Ordering::Relaxed,
+            );
+            match SELECTED.load(Ordering::Relaxed) {
+                CUDA => SolverBackend::Cuda,
+                _ => SolverBackend::Cpu,
+            }
+        }
+    }
+}
+
+fn code(backend: SolverBackend) -> u8 {
+    match backend {
+        SolverBackend::Cpu => CPU,
+        SolverBackend::Cuda => CUDA,
+    }
+}
+
+fn from_environment() -> SolverBackend {
+    let Ok(name) = std::env::var(SOLVER_VARIABLE) else {
+        return SolverBackend::Cpu;
+    };
+    let wanted = match SolverBackend::parse(&name) {
+        Some(backend) => backend,
+        None => {
+            eprintln!("{}; solving on the CPU", BackendError::Unknown(name));
+            return SolverBackend::Cpu;
+        }
+    };
+    match check(wanted) {
+        Ok(()) => {
+            if wanted == SolverBackend::Cuda {
+                if let Ok(device) = cuda_status() {
+                    eprintln!(
+                        "{SOLVER_VARIABLE}=cuda: the tissue's factorisations run on {device}"
+                    );
+                }
+            }
+            wanted
+        }
+        Err(error) => {
+            eprintln!(
+                "{SOLVER_VARIABLE}={}: {error}; solving on the CPU",
+                wanted.name()
+            );
+            SolverBackend::Cpu
+        }
+    }
+}
+
+/// The GPU back end's work so far in this process (host layouts and
+/// gathers; the device's analyses, factorisations and solves, with their
+/// copies), or `None` in a build without the `cuda` feature.
+pub fn cuda_work() -> Option<String> {
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    {
+        Some(super::direct::gpu_work())
+    }
+    #[cfg(not(all(feature = "cuda", not(target_arch = "wasm32"))))]
+    {
+        None
+    }
+}
+
+/// Whether `backend` can run here.
+pub fn check(backend: SolverBackend) -> Result<(), BackendError> {
+    match backend {
+        SolverBackend::Cpu => Ok(()),
+        SolverBackend::Cuda => cuda_status().map(|_| ()),
+    }
+}
+
+/// The back ends that can run here, the CPU first.
+pub fn available() -> Vec<SolverBackend> {
+    SolverBackend::ALL
+        .into_iter()
+        .filter(|&backend| check(backend).is_ok())
+        .collect()
+}
+
+/// Selects `backend` for every pattern analysed from now on; an error, and
+/// the selection unchanged, when it cannot run here.
+pub fn select(backend: SolverBackend) -> Result<(), BackendError> {
+    check(backend)?;
+    SELECTED.store(code(backend), Ordering::Relaxed);
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_parse_back_to_their_back_end() {
+        for backend in SolverBackend::ALL {
+            assert_eq!(SolverBackend::parse(backend.name()), Some(backend));
+        }
+        assert_eq!(SolverBackend::parse(" GPU "), Some(SolverBackend::Cuda));
+        assert_eq!(SolverBackend::parse("metal"), None);
+    }
+
+    #[test]
+    fn the_cpu_is_always_available() {
+        assert!(check(SolverBackend::Cpu).is_ok());
+        assert_eq!(available().first(), Some(&SolverBackend::Cpu));
+    }
+
+    #[cfg(not(feature = "cuda"))]
+    #[test]
+    fn without_the_feature_the_gpu_is_refused_with_its_reason() {
+        let Err(BackendError::Unavailable(reason)) = select(SolverBackend::Cuda) else {
+            panic!("the GPU back end is refused without the feature");
+        };
+        assert!(reason.contains("cuda"));
+    }
+}

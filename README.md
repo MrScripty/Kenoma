@@ -47,6 +47,19 @@ cargo run --release -p kenoma_desktop
 
 It needs a graphics adapter that wgpu supports (Vulkan, Metal or DirectX 12). `cargo run -p kenoma_desktop -- --list-labs` lists the laboratories.
 
+### Optional: the tissue solver on an NVIDIA GPU
+
+The tissue's sparse factorisations can run on an NVIDIA GPU through NVIDIA's cuDSS, in double precision like the CPU (`crates/biomech_cuda`, report `docs/plans/accurate-arm-baseline/reports/gpu1-cuda-solver.md`). It is off by default and nothing else needs it: without it the workspace, the book and CI build and behave exactly as before. To use it:
+
+```sh
+tools/cuda/install.sh                     # CUDA 13.2 run-time libraries and cuDSS into .tools/cuda-13.2/ (about 0.8 GB, checksums pinned)
+cargo run --release -p kenoma_desktop --features cuda          # the header's "Solver" choice offers the GPU
+KENOMA_SOLVER=cuda cargo test --release --features biomech/cuda,biomech/parallel -p biomech_arm   # any run without a window
+tools/cuda/test.sh                        # the workspace's tests with every system on the GPU
+```
+
+The build needs no CUDA toolkit: the driver and cuDSS are loaded when the program starts, from `KENOMA_CUDA_LIB` if set, else `.tools/cuda-13.2/lib`. If the GPU cannot be used, the program says why and solves on the CPU. Systems under 4,000 unknowns stay on the CPU (`KENOMA_CUDA_MIN_UNKNOWNS` changes this). The GPU's results agree with the CPU's to rounding, not bit for bit, so a run on it is compared with the CPU's reproducibility band rather than frame by frame.
+
 ## What you need installed
 
 - Rust 1.92 with the WebAssembly target: `rustup target add wasm32-unknown-unknown`.
@@ -79,6 +92,7 @@ It needs a graphics adapter that wgpu supports (Vulkan, Metal or DirectX 12). `c
 | Path | Contents |
 |---|---|
 | `crates/biomech` | The simulator: skeleton dynamics, muscle, tendon and ligament laws, muscle paths and wrapping, load sharing and task control, surface geometry, deformable tissue, time stepping |
+| `crates/biomech_cuda` | The optional GPU back end of the tissue's factorisations (feature `cuda`, off by default) |
 | `crates/biomech_arm` | The arm model's file format and the code that assembles an arm from it |
 | `crates/arm_builder` | The tool that measures the arm model from the atlas and writes `models/arm/` |
 | `crates/biomech_labs`, `crates/biomech_wasm` | The laboratories and their WebAssembly bindings |

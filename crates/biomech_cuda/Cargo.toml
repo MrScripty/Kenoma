@@ -1,0 +1,44 @@
+[package]
+name = "biomech_cuda"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Optional CUDA back end of the tissue solver: sparse Cholesky factorisation by NVIDIA cuDSS on the GPU. Without the `cuda` feature it builds to a stub that reports the back end unavailable."
+
+[features]
+# The CUDA back end. Off by default: the workspace, the book's WebAssembly
+# build and CI build and test without it. With it the crate still needs no
+# CUDA toolkit to build: the driver, cuDSS and its libraries are loaded at
+# run time (`tools/cuda/install.sh` installs them, pinned and checked).
+cuda = ["dep:cudarc", "dep:libloading"]
+
+[dependencies]
+thiserror.workspace = true
+# MIT OR Apache-2.0. The driver API, loaded at run time; NVRTC only for the
+# throughput example (loaded only when it compiles a kernel).
+cudarc = { version = "0.19", optional = true, default-features = false, features = ["std", "driver", "nvrtc", "dynamic-loading", "cuda-13020"] }
+# ISC. Loads cuDSS by absolute path.
+libloading = { version = "0.8", optional = true }
+
+[dev-dependencies]
+faer = { version = "0.24", default-features = false, features = ["std", "sparse-linalg"] }
+
+# The examples measure the GPU; they need the back end.
+[[example]]
+name = "cholesky_bench"
+required-features = ["cuda"]
+
+[[example]]
+name = "throughput"
+required-features = ["cuda"]
+
+# The workspace's lints, except that unsafe code is denied rather than
+# forbidden: the foreign-function module (`src/gpu/ffi.rs`) is the one place
+# allowed it, with a `SAFETY:` proof at every unsafe operation.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+indexing_slicing = "deny"
