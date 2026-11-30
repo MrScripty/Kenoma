@@ -34,7 +34,16 @@ def name(fid):
 
 
 def path(fid):
-    """Path of an OBJ file after checking its sha256 against the manifest."""
+    """Path of an OBJ file after checking its sha256 against the manifest.
+
+    Own-mesh stage 4a: with `KENOMA_BONES` set (`../ownmesh4/variant_bones.py`), the variant mean-bones' radius,
+    ulna and humerus replace the atlas's (written by the arm builder; no manifest entry)."""
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ownmesh4"))
+    import variant_bones
+    replaced = variant_bones.obj_path(fid)
+    if replaced is not None:
+        return replaced
     p = os.path.join(OBJ_DIR, fid + ".obj")
     with open(p, "rb") as fh:
         digest = hashlib.sha256(fh.read()).hexdigest()

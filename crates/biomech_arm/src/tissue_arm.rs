@@ -343,6 +343,11 @@ pub struct BodySettings {
     /// moment moved by 4.7–10.7 mN·m, within R14f's 12 mN·m bound
     /// (`docs/plans/accurate-arm-baseline/reports/soft-tissue-st1.md`).
     pub filler: bool,
+    /// Soft-tissue rounds ST2/ST3: the skin and subcutaneous fat, and the
+    /// elbow's fat pads, as layer bodies ([`crate::tissue_soft`]), built
+    /// only when every body of the definition is. Staged:
+    /// [`crate::tissue_soft::DEFAULT_SOFT`] (none) in [`Self::with_spacing`].
+    pub soft: crate::tissue_soft::SoftParts,
 }
 
 /// How far from an enthesis's footprint, in cube edges, its tendon's cube
@@ -382,6 +387,7 @@ impl BodySettings {
             fascia: crate::tissue_fascia::DEFAULT_PARTS,
             own_cube_edges: true,
             filler: true,
+            soft: crate::tissue_soft::DEFAULT_SOFT,
         }
     }
 
@@ -2018,6 +2024,8 @@ pub struct TissueArm {
     pub settings: BodySettings,
     /// The fascia's membranes, when [`BodySettings::fascia`] builds any.
     pub fascia: crate::tissue_fascia::FasciaFacts,
+    /// The skin and fat, when [`BodySettings::soft`] builds any.
+    pub soft: crate::tissue_soft::SoftFacts,
 }
 
 /// What is kept of a body once it is part of a [`TissueArm`].
@@ -2660,6 +2668,20 @@ impl TissueArm {
         } else {
             crate::tissue_fascia::FasciaFacts::default()
         };
+        // Soft-tissue rounds ST2/ST3 (staged): after the fascia, so that
+        // the layer bodies come last.
+        let soft = if settings.soft.any() && whole_arm {
+            crate::tissue_soft::add_soft(
+                &mut tissue,
+                arm,
+                bones,
+                &infos,
+                settings.soft,
+                settings.spacing,
+            )?
+        } else {
+            crate::tissue_soft::SoftFacts::default()
+        };
         Ok(Self {
             tissue,
             bodies: infos,
@@ -2667,6 +2689,7 @@ impl TissueArm {
             pairs,
             settings: *settings,
             fascia,
+            soft,
         })
     }
 

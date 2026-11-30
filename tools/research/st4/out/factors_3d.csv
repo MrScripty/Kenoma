@@ -1,0 +1,5 @@
+site,fat_factor,muscle_factor
+UA_A,0.926,0.952
+UA_P,0.900,0.969
+LA_A,1.013,0.988
+LA_P,1.084,0.997

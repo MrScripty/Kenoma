@@ -1,0 +1,240 @@
+R48b summary: the membranous layer in the MULTIS in vivo cohort's central arm indentation trials
+
+0. Download (manifest)
+   listing: 95 requests, 1.95 MB
+   header: 378 requests, 3.10 MB
+   frame: 1134 requests, 102.42 MB
+   total 107.46 MB (107458386 bytes); cap 150 MB
+   frame item size: median 90.7 kB, range 61.0-120.7 kB
+
+1. Cohort: 378 trials read on 95 subjects (47 men, 48 women); not read: 1 043_MULTIS051-1_UA_PC_I-1
+   Male: age n 47, mean 43.15 ± 15.97, median 38.00; BMI n 47, mean 27.29 ± 4.82, median 26.20
+   Female: age n 48, mean 39.10 ± 16.67, median 35.50; BMI n 48, mean 27.31 ± 6.63, median 25.37
+   rest frames with a deep-fascia line found: 502 of 756
+
+2. Class by site and sex (trials; share of the site's trials)
+   UA_AC Male   n  47: unambiguous  18 (0.38), multiple   3 (0.06), absent  26 (0.55); absent:none 23, absent:one frame 2, absent:too thin 1, multiple:2 lines 2, multiple:moved 1
+   UA_AC Female n  48: unambiguous   9 (0.19), multiple   3 (0.06), absent  36 (0.75); absent:none 30, absent:one frame 6, multiple:2 lines 3
+   UA_AC both   n  95: unambiguous  27 (0.28), multiple   6 (0.06), absent  62 (0.65); absent:none 53, absent:one frame 8, absent:too thin 1, multiple:2 lines 5, multiple:moved 1
+   UA_AC sexes weighted equally: unambiguous 0.29, multiple 0.06, absent 0.65
+   UA_PC Male   n  46: unambiguous   9 (0.20), multiple   5 (0.11), absent  32 (0.70); absent:none 27, absent:one frame 5, multiple:2 lines 2, multiple:3 lines 2, multiple:moved 1
+   UA_PC Female n  48: unambiguous  10 (0.21), multiple   9 (0.19), absent  29 (0.60); absent:none 24, absent:one frame 5, multiple:2 lines 7, multiple:3 lines 1, multiple:moved 1
+   UA_PC both   n  94: unambiguous  19 (0.20), multiple  14 (0.15), absent  61 (0.65); absent:none 51, absent:one frame 10, multiple:2 lines 9, multiple:3 lines 3, multiple:moved 2
+   UA_PC sexes weighted equally: unambiguous 0.20, multiple 0.15, absent 0.65
+   LA_AC Male   n  47: unambiguous  13 (0.28), multiple   7 (0.15), absent  27 (0.57); absent:none 26, absent:too thin 1, multiple:2 lines 7
+   LA_AC Female n  48: unambiguous  11 (0.23), multiple   5 (0.10), absent  32 (0.67); absent:none 28, absent:one frame 3, absent:too thin 1, multiple:2 lines 5
+   LA_AC both   n  95: unambiguous  24 (0.25), multiple  12 (0.13), absent  59 (0.62); absent:none 54, absent:one frame 3, absent:too thin 2, multiple:2 lines 12
+   LA_AC sexes weighted equally: unambiguous 0.25, multiple 0.13, absent 0.62
+   LA_PC Male   n  47: unambiguous   2 (0.04), multiple   0 (0.00), absent  45 (0.96); absent:none 42, absent:one frame 1, absent:too thin 2
+   LA_PC Female n  47: unambiguous   7 (0.15), multiple   1 (0.02), absent  39 (0.83); absent:none 35, absent:one frame 4, multiple:2 lines 1
+   LA_PC both   n  94: unambiguous   9 (0.10), multiple   1 (0.01), absent  84 (0.89); absent:none 77, absent:one frame 5, absent:too thin 2, multiple:2 lines 1
+   LA_PC sexes weighted equally: unambiguous 0.10, multiple 0.01, absent 0.89
+
+3. MULTIS fat (mean of the rest frames, mm) by class, all sexes
+   UA_AC: unambiguous n 27, mean 4.74 ± 2.01, median 4.05; multiple n 6, mean 8.37 ± 6.16, median 6.37; absent n 62, mean 4.85 ± 3.54, median 4.07
+   UA_PC: unambiguous n 19, mean 9.41 ± 4.82, median 9.13; multiple n 14, mean 14.17 ± 9.33, median 10.90; absent n 61, mean 10.09 ± 6.73, median 8.38
+   LA_AC: unambiguous n 24, mean 5.81 ± 1.77, median 5.53; multiple n 12, mean 8.28 ± 2.91, median 7.90; absent n 59, mean 5.01 ± 2.82, median 4.51
+   LA_PC: unambiguous n 9, mean 3.68 ± 1.28, median 3.52; multiple n 1, mean 4.04, median 4.04; absent n 84, mean 2.80 ± 1.34, median 2.62
+
+4. Where the line is unambiguous: SAT, DAT (mm) and SAT share, by site and sex
+   UA_AC sat_mm    M n 18, mean 1.83 ± 1.10, median 1.61 | F n 9, mean 3.58 ± 2.77, median 2.20 | sexes equal 2.71
+   UA_AC dat_mm    M n 18, mean 2.14 ± 1.28, median 2.06 | F n 9, mean 2.69 ± 1.31, median 2.41 | sexes equal 2.42
+   UA_AC sat_share M n 18, mean 0.47 ± 0.21, median 0.42 | F n 9, mean 0.52 ± 0.26, median 0.66 | sexes equal 0.49
+   UA_AC SAT share quartiles (all) 0.37 / 0.42 / 0.72; range 0.13-0.89
+   UA_PC sat_mm    M n 9, mean 3.52 ± 1.63, median 3.54 | F n 10, mean 6.38 ± 5.75, median 5.10 | sexes equal 4.95
+   UA_PC dat_mm    M n 9, mean 2.46 ± 1.50, median 2.46 | F n 10, mean 6.12 ± 3.01, median 5.71 | sexes equal 4.29
+   UA_PC sat_share M n 9, mean 0.60 ± 0.21, median 0.59 | F n 10, mean 0.44 ± 0.31, median 0.37 | sexes equal 0.52
+   UA_PC SAT share quartiles (all) 0.28 / 0.56 / 0.78; range 0.08-0.88
+   LA_AC sat_mm    M n 13, mean 2.87 ± 1.37, median 2.71 | F n 11, mean 3.40 ± 1.94, median 3.27 | sexes equal 3.14
+   LA_AC dat_mm    M n 13, mean 2.81 ± 1.17, median 3.33 | F n 11, mean 2.56 ± 1.03, median 2.52 | sexes equal 2.69
+   LA_AC sat_share M n 13, mean 0.50 ± 0.18, median 0.46 | F n 11, mean 0.55 ± 0.17, median 0.58 | sexes equal 0.52
+   LA_AC SAT share quartiles (all) 0.37 / 0.53 / 0.67; range 0.20-0.83
+   LA_PC sat_mm    M n 2, mean 1.04 ± 0.85, median 1.04 | F n 7, mean 2.44 ± 1.63, median 1.85 | sexes equal 1.74
+   LA_PC dat_mm    M n 2, mean 1.38 ± 0.24, median 1.38 | F n 7, mean 1.60 ± 0.61, median 1.65 | sexes equal 1.49
+   LA_PC sat_share M n 2, mean 0.40 ± 0.25, median 0.40 | F n 7, mean 0.55 ± 0.23, median 0.53 | sexes equal 0.48
+   LA_PC SAT share quartiles (all) 0.32 / 0.53 / 0.74; range 0.22-0.83
+
+5. Where the line is multiple: SAT share under rule S (shallowest) and rule B (brightest), rest1
+   UA_AC rule S: M n 3, mean 0.27 ± 0.18, median 0.24 | F n 3, mean 0.57 ± 0.07, median 0.57 | sexes equal 0.42
+   UA_AC rule B: M n 3, mean 0.64 ± 0.15, median 0.69 | F n 3, mean 0.57 ± 0.07, median 0.57 | sexes equal 0.60
+   UA_PC rule S: M n 5, mean 0.55 ± 0.20, median 0.52 | F n 9, mean 0.34 ± 0.28, median 0.28 | sexes equal 0.44
+   UA_PC rule B: M n 5, mean 0.70 ± 0.16, median 0.77 | F n 9, mean 0.44 ± 0.29, median 0.47 | sexes equal 0.57
+   LA_AC rule S: M n 7, mean 0.22 ± 0.15, median 0.18 | F n 5, mean 0.54 ± 0.17, median 0.53 | sexes equal 0.38
+   LA_AC rule B: M n 7, mean 0.37 ± 0.17, median 0.47 | F n 5, mean 0.63 ± 0.24, median 0.72 | sexes equal 0.50
+   LA_PC rule S: M n 0 | F n 1, mean 0.45, median 0.45 | sexes equal 
+   LA_PC rule B: M n 0 | F n 1, mean 0.45, median 0.45 | sexes equal 
+
+6. The posterior upper arm against pirri2022's doubled membranous layer
+   UA_AC: trials with >= 2 lines in a rest frame 5/95 (0.05); >= 3 lines 0; lines per trial (max of rest frames) mean 0.48
+   UA_PC: trials with >= 2 lines in a rest frame 12/94 (0.13); >= 3 lines 3; lines per trial (max of rest frames) mean 0.62
+   LA_AC: trials with >= 2 lines in a rest frame 12/95 (0.13); >= 3 lines 0; lines per trial (max of rest frames) mean 0.54
+   LA_PC: trials with >= 2 lines in a rest frame 1/94 (0.01); >= 3 lines 0; lines per trial (max of rest frames) mean 0.17
+   UA_PC multiple: depth gap between the first two lines n 9, mean 2.83 ± 1.63, median 2.19 mm
+
+7. Rest (rest1) to peak force, where both frames show the one line (unambiguous at rest, one line at peak)
+   UA_AC: unambiguous 27, one line at peak too 17
+      F_peak_N   M n 10, mean 5.75 ± 2.18, median 5.23 | F n 7, mean 4.89 ± 1.58, median 4.12 | sexes equal (means) 5.32
+      d_fat_mm   M n 10, mean 0.36 ± 0.68, median 0.17 | F n 7, mean 1.33 ± 1.07, median 1.07 | sexes equal (means) 0.84
+      d_sat_mm   M n 10, mean 0.08 ± 0.23, median 0.09 | F n 7, mean 0.95 ± 1.24, median 0.95 | sexes equal (means) 0.51
+      d_dat_mm   M n 10, mean 0.28 ± 0.59, median 0.10 | F n 7, mean 0.38 ± 0.58, median 0.12 | sexes equal (means) 0.33
+      strain_fat M n 10, mean 0.08 ± 0.14, median 0.04 | F n 7, mean 0.18 ± 0.09, median 0.16 | sexes equal (means) 0.13
+      strain_sat M n 10, mean 0.03 ± 0.12, median 0.07 | F n 7, mean -0.08 ± 0.81, median 0.20 | sexes equal (means) -0.02
+      strain_dat M n 10, mean 0.08 ± 0.28, median 0.08 | F n 7, mean 0.13 ± 0.17, median 0.07 | sexes equal (means) 0.11
+      DAT share of the fat's thinning (fat thins >= 0.3 mm): M n 2, mean 0.81 ± 0.02, median 0.81 | F n 6, mean 0.57 ± 1.15, median 0.14 | sexes equal (medians) 0.48
+      DAT strain / SAT strain (fat thins >= 0.3 mm, SAT strain > 0.02): M n 2, mean 2.10 ± 1.08, median 2.10 | F n 5, mean 0.33 ± 0.37, median 0.39 | sexes equal (medians) 1.24
+   UA_PC: unambiguous 19, one line at peak too 11
+      F_peak_N   M n 8, mean 8.34 ± 3.76, median 7.10 | F n 3, mean 8.89 ± 0.58, median 9.02 | sexes equal (means) 8.61
+      d_fat_mm   M n 8, mean 0.71 ± 0.62, median 0.61 | F n 3, mean 3.19 ± 0.63, median 3.17 | sexes equal (means) 1.95
+      d_sat_mm   M n 8, mean 0.52 ± 0.53, median 0.43 | F n 3, mean -0.73 ± 4.36, median 1.27 | sexes equal (means) -0.10
+      d_dat_mm   M n 8, mean 0.18 ± 0.31, median 0.22 | F n 3, mean 3.92 ± 4.89, median 1.31 | sexes equal (means) 2.05
+      strain_fat M n 8, mean 0.10 ± 0.07, median 0.09 | F n 3, mean 0.24 ± 0.07, median 0.22 | sexes equal (means) 0.17
+      strain_sat M n 8, mean 0.13 ± 0.11, median 0.12 | F n 3, mean -2.03 ± 3.93, median 0.13 | sexes equal (means) -0.95
+      strain_dat M n 8, mean 0.01 ± 0.17, median 0.10 | F n 3, mean 0.41 ± 0.38, median 0.28 | sexes equal (means) 0.21
+      DAT share of the fat's thinning (fat thins >= 0.3 mm): M n 7, mean 0.17 ± 0.66, median 0.22 | F n 3, mean 1.09 ± 1.22, median 0.51 | sexes equal (medians) 0.36
+      DAT strain / SAT strain (fat thins >= 0.3 mm, SAT strain > 0.02): M n 7, mean 1.02 ± 2.29, median 0.75 | F n 2, mean 1.26 ± 1.32, median 1.26 | sexes equal (medians) 1.01
+   LA_AC: unambiguous 24, one line at peak too 14
+      F_peak_N   M n 7, mean 5.28 ± 1.68, median 4.30 | F n 7, mean 5.80 ± 1.52, median 6.16 | sexes equal (means) 5.54
+      d_fat_mm   M n 7, mean 0.98 ± 0.53, median 0.97 | F n 7, mean 1.12 ± 0.85, median 1.08 | sexes equal (means) 1.05
+      d_sat_mm   M n 7, mean 0.42 ± 1.10, median 0.32 | F n 7, mean 0.99 ± 1.17, median 1.03 | sexes equal (means) 0.70
+      d_dat_mm   M n 7, mean 0.57 ± 1.06, median 0.57 | F n 7, mean 0.13 ± 0.76, median 0.07 | sexes equal (means) 0.35
+      strain_fat M n 7, mean 0.17 ± 0.08, median 0.19 | F n 7, mean 0.18 ± 0.10, median 0.17 | sexes equal (means) 0.18
+      strain_sat M n 7, mean -0.08 ± 0.70, median 0.13 | F n 7, mean 0.21 ± 0.28, median 0.25 | sexes equal (means) 0.06
+      strain_dat M n 7, mean 0.15 ± 0.41, median 0.14 | F n 7, mean 0.07 ± 0.21, median 0.06 | sexes equal (means) 0.11
+      DAT share of the fat's thinning (fat thins >= 0.3 mm): M n 7, mean 0.54 ± 1.07, median 0.31 | F n 6, mean 0.24 ± 0.88, median 0.05 | sexes equal (medians) 0.18
+      DAT strain / SAT strain (fat thins >= 0.3 mm, SAT strain > 0.02): M n 5, mean 0.51 ± 1.36, median 0.57 | F n 4, mean -0.06 ± 0.35, median 0.05 | sexes equal (medians) 0.31
+   LA_PC: unambiguous 9, one line at peak too 3
+      F_peak_N   M n 0 | F n 3, mean 5.23 ± 1.05, median 5.06 | sexes equal (means) 
+      d_fat_mm   M n 0 | F n 3, mean 0.35 ± 0.29, median 0.24 | sexes equal (means) 
+      d_sat_mm   M n 0 | F n 3, mean -0.24 ± 0.59, median -0.52 | sexes equal (means) 
+      d_dat_mm   M n 0 | F n 3, mean 0.59 ± 0.30, median 0.75 | sexes equal (means) 
+      strain_fat M n 0 | F n 3, mean 0.09 ± 0.04, median 0.08 | sexes equal (means) 
+      strain_sat M n 0 | F n 3, mean -0.35 ± 0.40, median -0.49 | sexes equal (means) 
+      strain_dat M n 0 | F n 3, mean 0.39 ± 0.11, median 0.43 | sexes equal (means) 
+      DAT share of the fat's thinning (fat thins >= 0.3 mm): M n 0 | F n 1, mean 0.36, median 0.36 | sexes equal (medians) 
+      DAT strain / SAT strain (fat thins >= 0.3 mm, SAT strain > 0.02): M n 0 | F n 1, mean 2.60, median 2.60 | sexes equal (medians) 
+
+8. Does the SAT share depend on the fat's thickness or BMI? (unambiguous trials; Pearson r)
+   UA_AC: n 27; r(share, fat) 0.28; r(SAT, fat) 0.79; r(DAT, fat) 0.36; r(share, BMI) 0.11
+   UA_PC: n 19; r(share, fat) 0.15; r(SAT, fat) 0.79; r(DAT, fat) 0.43; r(share, BMI) 0.29
+   LA_AC: n 24; r(share, fat) 0.27; r(SAT, fat) 0.80; r(DAT, fat) 0.43; r(share, BMI) 0.21
+   LA_PC: n 9; r(share, fat) 0.86; r(SAT, fat) 0.95; r(DAT, fat) -0.38; r(share, BMI) 0.27
+
+9. Against R48a's pilot (the same reader on the same trials, where R48a read them)
+   003_MULTIS062-1_UA_AC_I-1: frame 39 vs 39; lines 2 vs 2; DAT 3.35 1.11 vs 3.353 1.108
+   003_MULTIS093-1_UA_AC_I-1: frame 54 vs 54; lines 1 vs 1; DAT 2.67 vs 2.672
+   015_MULTIS029-1_LA_AC_I-3: frame 47 vs 47; lines 1 vs 1; DAT 1.10 vs 1.100
+   013_MULTIS061-1_LA_AC_I-1: frame 57 vs 57; lines 0 vs 0; DAT - vs -
+   004_MULTIS036-1_UA_AD_A-1: not in the cohort selection (another trial of that site was chosen)
+   004_MULTIS087-1_UA_AD_A-1: not in the cohort selection (another trial of that site was chosen)
+   013_MULTIS101-1_LA_AP_A-1: not in the cohort selection (another trial of that site was chosen)
+   011_MULTIS057-1_LA_AP_A-1: not in the cohort selection (another trial of that site was chosen)
+   046_MULTIS062-1_UA_PC_I-1: frame 58 vs 58; lines 3 vs 3; DAT 7.71 3.97 2.29 vs 7.713 3.975 2.290
+   044_MULTIS093-1_UA_PC_I-1: frame 64 vs 64; lines 2 vs 2; DAT 7.04 2.63 vs 7.040 2.627
+   032_MULTIS029-1_LA_PC_I-2: frame 58 vs 58; lines 0 vs 0; DAT - vs -
+   029_MULTIS061-1_LA_PC_I-1: frame 48 vs 48; lines 0 vs 0; DAT - vs -
+
+10. Reader A against a blind visual reading (reader B, judged) of 80 random trials (10 per site and sex; rest1 frame; two of them pilot trials, not blind)
+   rows reader A, columns reader B (weak counted as a single line): unambiguous / multiple / absent
+   A unambiguous:  11   5   7
+   A multiple   :   2   2   1
+   A absent     :  16   6  30
+   agreement 43/80 (0.54); Cohen's kappa 0.20
+   B sees a single line in 29; of those A calls unambiguous 11
+   A calls unambiguous 23; of those B sees a single line 11
+   reader B's class by site (sexes weighted equally; n 10 per sex):
+   UA_AC: unambiguous 0.45 (M 0.4, F 0.5), multiple 0.05 (M 0.1, F 0.0), absent 0.50 (M 0.5, F 0.5)
+   UA_PC: unambiguous 0.25 (M 0.2, F 0.3), multiple 0.55 (M 0.6, F 0.5), absent 0.20 (M 0.2, F 0.2)
+   LA_AC: unambiguous 0.50 (M 0.5, F 0.5), multiple 0.05 (M 0.0, F 0.1), absent 0.45 (M 0.5, F 0.4)
+   LA_PC: unambiguous 0.25 (M 0.2, F 0.3), multiple 0.00 (M 0.0, F 0.0), absent 0.75 (M 0.8, F 0.7)
+   reader B's lines: SAT = line depth below the detected surface - MULTIS skin; share = SAT / MULTIS fat (rest1).
+   Single (and weak) lines per trial; for multiple lines the shallowest and deepest give a bracket:
+   004_MULTIS012-1_UA_AC_I-1 M UA_AC (weak): fat 1.88, SAT 0.52, share 0.27; reader A absent
+   003_MULTIS055-1_UA_AC_I-1 M UA_AC (multiple): fat 3.77, shares 0.55 0.79
+   055_MULTIS012-1_UA_PC_I-1 M UA_PC (multiple): fat 3.25, shares 0.25 0.43 0.65
+   046_MULTIS011-1_UA_PC_I-1 M UA_PC (multiple): fat 5.99, shares 0.15 0.40 0.77
+   045_MULTIS017-1_UA_PC_I-1 F UA_PC (multiple): fat 6.08, shares 0.18 0.64
+   014_MULTIS091-1_LA_AC_I-2 F LA_AC (single): fat 4.17, SAT 3.17, share 0.76; reader A absent
+   028_MULTIS096-1_LA_PC_I-1 M LA_PC (weak): fat 1.60, SAT 0.60, share 0.38; reader A absent
+   003_MULTIS082-1_UA_AC_I-1 F UA_AC (single): fat 7.84, SAT 4.69, share 0.60; reader A unambiguous share 0.66
+   004_MULTIS027-1_UA_AC_I-1 F UA_AC (single): fat 10.50, SAT 7.29, share 0.69; reader A unambiguous share 0.77
+   046_MULTIS014-1_UA_PC_I-1 M UA_PC (multiple): fat 4.95, shares 0.32 0.80
+   049_MULTIS010-1_UA_PC_I-1 M UA_PC (multiple): fat 3.68, shares 0.16 0.57
+   047_MULTIS040-1_UA_PC_I-1 F UA_PC (single): fat 17.57, SAT 8.07, share 0.46; reader A absent
+   041_MULTIS090-1_UA_PC_I-1 F UA_PC (weak): fat 12.32, SAT 5.52, share 0.45; reader A unambiguous share 0.08
+   045_MULTIS033-1_UA_PC_I-1 F UA_PC (multiple): fat 18.03, shares 0.69 0.81
+   013_MULTIS018-1_LA_AC_I-1 M LA_AC (single): fat 2.93, SAT 1.45, share 0.49; reader A absent
+   015_MULTIS048-1_LA_AC_I-3 M LA_AC (weak): fat 4.18, SAT 1.18, share 0.28; reader A unambiguous share 0.20
+   014_MULTIS087-1_LA_AC_I-2 F LA_AC (single): fat 5.04, SAT 3.13, share 0.62; reader A absent
+   013_MULTIS082-1_LA_AC_I-1 F LA_AC (multiple): fat 8.51, shares 0.50 0.82
+   032_MULTIS017-1_LA_PC_I-1 F LA_PC (single): fat 2.90, SAT 0.72, share 0.25; reader A absent
+   003_MULTIS025-1_UA_AC_I-1 M UA_AC (weak): fat 3.42, SAT 1.36, share 0.40; reader A unambiguous share 0.47
+   003_MULTIS011-1_UA_AC_I-1 M UA_AC (single): fat 2.57, SAT 1.23, share 0.48; reader A unambiguous share 0.38
+   003_MULTIS051-1_UA_AC_I-1 M UA_AC (weak): fat 4.64, SAT 0.86, share 0.19; reader A absent
+   003_MULTIS060-1_UA_AC_I-1 F UA_AC (single): fat 3.66, SAT 0.53, share 0.15; reader A unambiguous share 0.37
+   005_MULTIS017-1_UA_AC_I-1 F UA_AC (single): fat 3.58, SAT 1.64, share 0.46; reader A absent
+   003_MULTIS093-1_UA_AC_I-1 F UA_AC (single): fat 6.26, SAT 2.97, share 0.47; reader A multiple
+   041_MULTIS077-1_UA_PC_I-1 M UA_PC (single): fat 10.46, SAT 5.84, share 0.56; reader A unambiguous share 0.56
+   041_MULTIS049-1_UA_PC_I-1 M UA_PC (multiple): fat 4.99, shares 0.37 0.79
+   048_MULTIS059-1_UA_PC_I-1 M UA_PC (single): fat 9.52, SAT 2.94, share 0.31; reader A absent
+   042_MULTIS068-1_UA_PC_I-1 M UA_PC (multiple): fat 3.65, shares 0.24 0.40
+   048_MULTIS032-1_UA_PC_I-1 F UA_PC (multiple): fat 10.50, shares 0.62 0.83
+   042_MULTIS087-1_UA_PC_I-1 F UA_PC (single): fat 10.27, SAT 8.56, share 0.83; reader A absent
+   042_MULTIS030-1_UA_PC_I-1 F UA_PC (multiple): fat 13.81, shares 0.31 0.64 0.86
+   046_MULTIS057-1_UA_PC_I-1 F UA_PC (multiple): fat 13.91, shares 0.62 0.76
+   013_MULTIS084-1_LA_AC_I-1 M LA_AC (single): fat 4.05, SAT 2.03, share 0.50; reader A absent
+   015_MULTIS029-1_LA_AC_I-3 M LA_AC (weak): fat 6.56, SAT 4.29, share 0.65; reader A unambiguous share 0.83
+   011_MULTIS070-1_LA_AC_I-1 M LA_AC (weak): fat 9.46, SAT 5.33, share 0.56; reader A unambiguous share 0.56
+   015_MULTIS037-1_LA_AC_I-1 F LA_AC (weak): fat 7.08, SAT 5.82, share 0.82; reader A absent
+   014_MULTIS015-1_LA_AC_I-1 F LA_AC (single): fat 8.25, SAT 4.20, share 0.51; reader A unambiguous share 0.53
+   082_MULTIS088-1_LA_AC_I-2 F LA_AC (single): fat 7.93, SAT 5.52, share 0.70; reader A multiple
+   029_MULTIS036-1_LA_PC_I-1 M LA_PC (weak): fat 2.86, SAT 2.04, share 0.71; reader A absent
+   035_MULTIS067-1_LA_PC_I-2 F LA_PC (single): fat 4.85, SAT 1.65, share 0.34; reader A absent
+   030_MULTIS022-1_LA_PC_I-1 F LA_PC (single): fat 5.80, SAT 1.72, share 0.30; reader A absent
+   B UA_AC single       : M n 4, mean 0.33 ± 0.13, median 0.34 | F n 5, mean 0.47 ± 0.21, median 0.47 | sexes equal 0.40
+   B UA_AC single_sat_mm: M n 4, mean 0.99 ± 0.38, median 1.05 | F n 5, mean 3.42 ± 2.66, median 2.97 | sexes equal 2.21
+   B UA_AC single_dat_mm: M n 4, mean 2.14 ± 1.15, median 1.71 | F n 5, mean 2.94 ± 0.56, median 3.15 | sexes equal 2.54
+   B UA_AC shallowest   : M n 1, mean 0.55, median 0.55 | F n 0 | sexes equal 
+   B UA_AC deepest      : M n 1, mean 0.79, median 0.79 | F n 0 | sexes equal 
+   B UA_PC single       : M n 2, mean 0.43 ± 0.18, median 0.43 | F n 3, mean 0.58 ± 0.22, median 0.46 | sexes equal 0.51
+   B UA_PC single_sat_mm: M n 2, mean 4.39 ± 2.05, median 4.39 | F n 3, mean 7.38 ± 1.64, median 8.07 | sexes equal 5.89
+   B UA_PC single_dat_mm: M n 2, mean 5.60 ± 1.39, median 5.60 | F n 3, mean 6.01 ± 3.96, median 6.81 | sexes equal 5.80
+   B UA_PC shallowest   : M n 6, mean 0.25 ± 0.09, median 0.24 | F n 5, mean 0.49 ± 0.23, median 0.62 | sexes equal 0.37
+   B UA_PC deepest      : M n 6, mean 0.66 ± 0.16, median 0.71 | F n 5, mean 0.78 ± 0.08, median 0.81 | sexes equal 0.72
+   B LA_AC single       : M n 5, mean 0.50 ± 0.14, median 0.50 | F n 5, mean 0.68 ± 0.12, median 0.70 | sexes equal 0.59
+   B LA_AC single_sat_mm: M n 5, mean 2.85 ± 1.85, median 2.03 | F n 5, mean 4.37 ± 1.27, median 4.20 | sexes equal 3.61
+   B LA_AC single_dat_mm: M n 5, mean 2.58 ± 1.03, median 2.27 | F n 5, mean 2.13 ± 1.21, median 1.91 | sexes equal 2.35
+   B LA_AC shallowest   : M n 0 | F n 1, mean 0.50, median 0.50 | sexes equal 
+   B LA_AC deepest      : M n 0 | F n 1, mean 0.82, median 0.82 | sexes equal 
+   B LA_PC single       : M n 2, mean 0.54 ± 0.24, median 0.54 | F n 3, mean 0.29 ± 0.05, median 0.30 | sexes equal 0.42
+   B LA_PC single_sat_mm: M n 2, mean 1.32 ± 1.01, median 1.32 | F n 3, mean 1.36 ± 0.56, median 1.65 | sexes equal 1.34
+   B LA_PC single_dat_mm: M n 2, mean 0.91 ± 0.12, median 0.91 | F n 3, mean 3.15 ± 0.95, median 3.20 | sexes equal 2.03
+   B all single       : M n 13, mean 0.44 ± 0.16, median 0.48 | F n 16, mean 0.53 ± 0.21, median 0.49 | sexes equal 0.49
+   B all single_sat_mm: M n 13, mean 2.28 ± 1.79, median 1.45 | F n 16, mean 4.07 ± 2.56, median 3.69 | sexes equal 3.18
+   B all single_dat_mm: M n 13, mean 2.65 ± 1.70, median 2.06 | F n 16, mean 3.30 ± 2.16, median 3.14 | sexes equal 2.98
+   B all shallowest   : M n 7, mean 0.29 ± 0.14, median 0.25 | F n 6, mean 0.49 ± 0.20, median 0.56 | sexes equal 0.39
+   B all deepest      : M n 7, mean 0.68 ± 0.15, median 0.77 | F n 6, mean 0.79 ± 0.08, median 0.81 | sexes equal 0.73
+   rest to peak where readers A and B both see one line and A sees it at peak too: 11 trials
+   003_MULTIS082-1_UA_AC_I-1 F: F 7.038 N; fat thins 1.73 mm (strain 0.22); SAT strain 0.28, DAT strain 0.11; DAT share of the thinning 0.17
+   004_MULTIS027-1_UA_AC_I-1 F: F 3.521 N; fat thins 3.01 mm (strain 0.29); SAT strain 0.29, DAT strain 0.26; DAT share of the thinning 0.21
+   041_MULTIS090-1_UA_PC_I-1 F: F 9.398 N; fat thins 3.84 mm (strain 0.31); SAT strain -6.57, DAT strain 0.84; DAT share of the thinning 2.49
+   015_MULTIS048-1_LA_AC_I-3 M: F 6.06 N; fat thins 0.97 mm (strain 0.23); SAT strain -1.60, DAT strain 0.69; DAT share of the thinning 2.40
+   003_MULTIS025-1_UA_AC_I-1 M: F 3.667 N; fat thins 0.25 mm (strain 0.07); SAT strain -0.14, DAT strain 0.27; DAT share of the thinning -
+   003_MULTIS011-1_UA_AC_I-1 M: F 3.559 N; fat thins 0.01 mm (strain 0.00); SAT strain 0.15, DAT strain -0.09; DAT share of the thinning -
+   003_MULTIS060-1_UA_AC_I-1 F: F 5.353 N; fat thins 0.15 mm (strain 0.04); SAT strain 0.07, DAT strain 0.02; DAT share of the thinning -
+   041_MULTIS077-1_UA_PC_I-1 M: F 12.032 N; fat thins 0.66 mm (strain 0.06); SAT strain 0.02, DAT strain 0.12; DAT share of the thinning 0.81
+   015_MULTIS029-1_LA_AC_I-3 M: F 4.297 N; fat thins 0.36 mm (strain 0.06); SAT strain 0.06, DAT strain 0.04; DAT share of the thinning 0.12
+   011_MULTIS070-1_LA_AC_I-1 M: F 3.6 N; fat thins 1.83 mm (strain 0.19); SAT strain 0.24, DAT strain 0.14; DAT share of the thinning 0.31
+   014_MULTIS015-1_LA_AC_I-1 F: F 3.551 N; fat thins 1.08 mm (strain 0.13); SAT strain 0.52, DAT strain -0.29; DAT share of the thinning -1.07
+
+11. A second blind visual reader (reader C, judged; an independent agent, same protocol) on 40 of reader B's trials
+   rows reader B, columns reader C (weak counted as a single line): unambiguous / multiple / absent
+   B unambiguous:  11   0   0
+   B multiple   :   1   7   0
+   B absent     :   4   0  17
+   agreement 35/40 (0.88); Cohen's kappa 0.80
+   rows reader A, columns reader C (weak counted as a single line): unambiguous / multiple / absent
+   A unambiguous:   6   1   3
+   A multiple   :   0   1   1
+   A absent     :  10   5  13
+   agreement 20/40 (0.50); Cohen's kappa 0.16
+   both B and C see one line: 11 trials; |depth B - C| n 11, mean 0.21 ± 0.18, median 0.20 mm

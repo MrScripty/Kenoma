@@ -396,6 +396,24 @@ fn tendons_held_by_the_retinacula_keep_their_wrist_moment_arms() -> TestResult {
     // free tendon would bowstring (ECRB rose 46 %, ECRL 57 % and FCR 36 %
     // before they were held; R18d section 7.2). Palmaris longus, which runs
     // over the flexor retinaculum, not under it, is free to bowstring.
+    //
+    // Hand round H2s (the lead's decision after H2r): horii1993 measured the
+    // five prime wrist tendons (FCR, FCU, ECRL, ECRB, ECU), not the finger
+    // flexors. FDS and FDP have their own measured wrist levers
+    // (armstrong1978 and rolecki1978, the same four hands): 14.9 mm in
+    // flexion against 10.3 (FDS) and 9.3 mm (FDP) in extension, so a lever
+    // held within 10 % from straight to 45° of flexion is what their own
+    // measurement contradicts. Holding them to a wrist muscle's window was
+    // not like for like; they are held to their own measurement in
+    // `finger_flexors::the_finger_flexors_wrist_levers_lie_within_the_four_hands`
+    // and only printed here. This replaces an unlike target with a like one:
+    // every other tendon keeps the same 10 % window, so no wrist muscle's
+    // window changes.
+    let own_measurement = [
+        "flexor_digitorum_superficialis",
+        "flexor_digitorum_superficialis_radial",
+        "flexor_digitorum_profundus",
+    ];
     let arm = common::variant::arm(Tendon::Rigid)?;
     let at = |angle: f64| pose(&arm, &[("elbow_flexion", 90.0), ("wrist_flexion", angle)]);
     println!("muscle: wrist moment arm straight | at 45° towards its side (mm) | ratio");
@@ -425,7 +443,9 @@ fn tendons_held_by_the_retinacula_keep_their_wrist_moment_arms() -> TestResult {
         ratios.insert(muscle, ratio);
     }
     for (muscle, ratio) in &ratios {
-        if *muscle == "palmaris_longus" {
+        if own_measurement.contains(muscle) {
+            println!("{muscle}: {ratio:.2}, held to its own measured levers (finger_flexors.rs)");
+        } else if *muscle == "palmaris_longus" {
             assert!(*ratio > 1.1, "{muscle} {ratio:.2}");
         } else {
             assert!((0.9..=1.1).contains(ratio), "{muscle} {ratio:.2}");
@@ -591,6 +611,52 @@ fn forearm_rotation_moment_arms_compared_with_measurements() -> TestResult {
             -number(found, "moment_arm_m")? * 1e3
         );
     }
+    Ok(())
+}
+
+/// Elbow round E1: the biceps's supination moment arm with the elbow at
+/// 90°, at 60° of pronation, neutral and 60° of supination, against the
+/// eight native arms of Schmidt et al. 2019 (`schmidt2019`, full; 8 men, 61
+/// y; the slope of supination torque against tendon load on an elbow
+/// simulator; mean ± 2 SD of their Table I, computed here). The tendon
+/// there was pulled as one; both of the model's heads, which share the
+/// measured insertion and its shaft cylinder, are held to it. All eight
+/// arms were men's: the female half is missing.
+#[test]
+fn the_biceps_supinates_as_schmidt_2019_measured() -> TestResult {
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let table = measurements("a_schmidt2019_table1_biceps_supination_moment_arms.csv")?;
+    println!("muscle at pronation: model (mm) | measured mean ± SD (mm), z");
+    let mut outside = Vec::new();
+    for found in &table {
+        let pronation = number(found, "forearm_pronation_deg")?;
+        let (mean, sd) = (
+            number(found, "supination_moment_arm_mean_m")?,
+            number(found, "supination_moment_arm_sd_m")?,
+        );
+        for muscle in ["biceps_long", "biceps_short"] {
+            let q = pose(
+                &arm,
+                &[
+                    ("elbow_flexion", number(found, "elbow_flexion_deg")?),
+                    ("forearm_pronation", pronation),
+                ],
+            )?;
+            // Supination is negative about the model's pronation coordinate.
+            let supinating = -moment_arm(&arm, muscle, "forearm_pronation", &q)?;
+            let z = (supinating - mean) / sd;
+            println!(
+                "{muscle} at {pronation:+.0}°: {:.1} | {:.2} ± {:.2}, z {z:+.2}",
+                supinating * 1e3,
+                mean * 1e3,
+                sd * 1e3
+            );
+            if z.abs() > 2.0 {
+                outside.push(format!("{muscle} at {pronation:+.0}°: z {z:+.2}"));
+            }
+        }
+    }
+    assert!(outside.is_empty(), "outside 2 SD: {outside:?}");
     Ok(())
 }
 

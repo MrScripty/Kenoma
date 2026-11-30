@@ -17,11 +17,12 @@ notes = "Read in full (CDC Stacks scan; R45a re-read Tables 3.1 and 4.5 and the 
 [armstrong1978]
 citation = "Armstrong TJ, Chaffin DB (1978). An investigation of the relationship between displacements of the finger and wrist joints and the extrinsic finger flexor tendons. Journal of Biomechanics 11(3):119-128."
 doi = "10.1016/0021-9290(78)90004-0"
-read = "registry"
+url = "https://doi.org/10.1016/0021-9290(78)90004-0"
+read = "full"
 verified = "2026-11-30"
-licence = "closed"
+licence = "closed (Elsevier user licence; read in a university repository copy)"
 licence_class = "closed"
-notes = "Not accessed (R45a helper: the university repository refused automated access). Cadaver finger-flexor tendon displacement against wrist and finger angles; known here only through rolecki1978's Eq. 4.1, which credits it. Data request: its radii of curvature by tendon and wrist side, with the specimens' sex."
+notes = "Not accessed by R45a (the university repository refused automated access). Hand H2r helper, full (the Deep Blue PDF through a web archive capture; copy in local/research-data/h2r-helper/): 4 embalmed cadaver hands, 'hands one, two, and four were male and hand three was female' (p. 121), wrist thickness 45.5, 35.5, 30.0 and 39.5 mm (Table 1), age not reported; fingers splinted together, each tendon pulled by a micrometer under a constant load (19.6 N in one place, 2 N in another: the text contradicts itself); 737 wrist observations over about -80 to +80 deg; the forearm dissected only proximal to the wrist crease, the palm dissected after the wrist data (so the retinaculum intact, inferred); Fig. 4b: in flexion the tendons are supported on their palmar side by the retinacular and volar carpal ligaments. Eq. 7 (R2 0.97, SE 1.52 mm): excursion = 0.0263 W1 + 0.0050 W1 W2 + 0.106 W1 W3 - 0.000960 W1 W2 W4 (W1 wrist angle in deg, flexion positive; W2 wrist thickness mm; W3 1 in flexion; W4 1 for FDP): levers FDS 7.58 + 0.287 T (flexion), 1.51 + 0.287 T (extension) mm, FDP 7.58 + 0.232 T and 1.51 + 0.232 T (helper's conversion). Table 4: 5th percentile female (31.8 mm) FDS 16.8 / 10.7, FDP 15.0 / 8.9 mm; 95th percentile male (44.8 mm) FDS 20.5 / 14.4, FDP 18.1 / 12.0 mm (flexion / extension). No FPL. Hand H2r: very probably rolecki1978's four hands (wrist thicknesses within 1.5 mm, rolecki1978's Eq. 4.1 is this Eq. 7 in radians), but the two disagree on their sex (rolecki1978: 3 F, 1 M) and preservation, so the sexes cannot be separated (data request 1.H2r)."
 
 [didomizio2008]
 citation = "Di Domizio J, Mogk JPM, Keir PJ (2008). Wrist splint effects on muscle activity and force during a handgrip task. Journal of Applied Biomechanics 24(3):298-303."

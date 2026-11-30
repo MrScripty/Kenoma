@@ -101,9 +101,34 @@ fn with_grasp(
 fn the_grasp_at_the_drawn_angle_changes_nothing_else() -> TestResult {
     // With the fingers as the atlas draws them, every muscle that was there
     // before pulls as before: the same tendon force at the same moment arm
-    // about every joint the arm had.
+    // about every joint the arm had. Hand H2r: since the lumped tendons take
+    // up the PIP and DIP's excursion to the closure in their slack lengths
+    // (`GraspTendon::interphalangeal_excursion`), their fibres at the drawn
+    // angle are that much shorter on purpose; the construction is checked
+    // without it, and the slack length's change by it is checked below.
     let before = common::variant::arm(Tendon::Rigid)?;
-    let after = grasping_arm()?;
+    let mut bare = definition()?;
+    let mut excursions = Vec::new();
+    if let Some(grasp) = bare.grasp.as_mut() {
+        for tendon in &mut grasp.tendons {
+            excursions.push((tendon.muscle.clone(), tendon.interphalangeal_excursion));
+            tendon.interphalangeal_excursion = 0.0;
+        }
+    }
+    let after = Arm::assemble(bare.with_grasp()?, Tendon::Rigid)?;
+    let carrying = grasping_arm()?;
+    for (muscle, excursion) in &excursions {
+        let slack = |arm: &Arm| -> Result<f64, Box<dyn Error>> {
+            Ok(arm.model.muscles()[arm.muscle(muscle).ok_or("no muscle")?]
+                .parameters
+                .tendon_slack_length)
+        };
+        let change = slack(&carrying)? - slack(&after)?;
+        assert!(
+            (change - excursion).abs() < 1e-9,
+            "{muscle}: slack length changed {change} m, not {excursion} m"
+        );
+    }
     let drawn = after.coordinates[after.coordinate(GRASP).ok_or("no grasp")?].reference;
     for (elbow, wrist, deviation) in [(90.0, 0.0, 0.0), (30.0, -45.0, 10.0), (120.0, 50.0, -15.0)] {
         let angles = [
@@ -170,8 +195,13 @@ fn pull(
 #[test]
 fn moment_arms_at_the_knuckles_are_the_measured_ones() -> TestResult {
     // lee2015-finger, Table 2 (index MCP, mean over 0 to 90 degrees): FDS
-    // 12.4, FDP 11.5, extensor -7.4, dorsal interosseus 6.6 mm. The tendons
-    // are held at the knuckles, so they keep them over the whole range.
+    // 12.4, FDP 11.5, extensor -7.4 mm. The tendons are held at the
+    // knuckles, so they keep them over the whole range. Hand round H2s: the
+    // lumped interossei take H2's measured levers (an1983 through
+    // valerocuevas1998, Table 1: dorsal 2.00, palmar 4.00 mm) weighted by
+    // H2's PCSAs, 2.57 mm, in place of lee2015-finger's 6.6 mm, a model value
+    // fitted to what deshpande2008 and mirakhorlo2018 show is an1983's
+    // lumbrical curve.
     let arm = grasping_arm()?;
     for (muscle, measured) in [
         ("flexor_digitorum_superficialis", 12.4),
@@ -179,7 +209,7 @@ fn moment_arms_at_the_knuckles_are_the_measured_ones() -> TestResult {
         ("extensor_digitorum", -7.4),
         ("extensor_indicis", -7.4),
         ("extensor_digiti_minimi", -7.4),
-        ("interossei", 6.6),
+        ("interossei", 2.57),
     ] {
         for degrees in [0.0, 30.0, 61.0, 90.0] {
             let q = with_grasp(&arm, pose(&arm, &[("elbow_flexion", 90.0)])?, degrees)?;
@@ -262,6 +292,15 @@ fn grip_strength_compared_with_measurements() -> TestResult {
 /// ceiling (`VOLUNTARY`, tendon in balance, as the grasp laboratory). Returns
 /// the grip and the muscles at their ceiling.
 fn grip_with_the_wrist_held(arm: &Arm, wrist: f64) -> Result<(f64, Vec<String>), Box<dyn Error>> {
+    grip_with_the_wrist_held_blocking(arm, wrist, &[])
+}
+
+/// [`grip_with_the_wrist_held`] with the muscles named in `blocked` off.
+fn grip_with_the_wrist_held_blocking(
+    arm: &Arm,
+    wrist: f64,
+    blocked: &[&str],
+) -> Result<(f64, Vec<String>), Box<dyn Error>> {
     let grasp = arm.definition.grasp.as_ref().ok_or("no grasp")?;
     let q = with_grasp(
         arm,
@@ -284,10 +323,14 @@ fn grip_with_the_wrist_held(arm: &Arm, wrist: f64) -> Result<(f64, Vec<String>),
         if arms.iter().all(|r| r.abs() < 1e-9) {
             continue;
         }
-        let ceiling = muscle
-            .parameters
-            .equilibrium(path.length, 0.0, VOLUNTARY)
-            .map_or(0.0, |state| state.tendon_force);
+        let ceiling = if blocked.contains(&muscle.name.as_str()) {
+            0.0
+        } else {
+            muscle
+                .parameters
+                .equilibrium(path.length, 0.0, VOLUNTARY)
+                .map_or(0.0, |state| state.tendon_force)
+        };
         names.push(muscle.name.clone());
         columns.push(arms);
         upper.push(ceiling);
@@ -376,6 +419,87 @@ fn grip_with_the_wrist_held_by_its_own_muscles_against_mogk2003() -> TestResult 
         misses.push(format!("strongest at {:.0}°", best.1));
     }
     assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}
+
+/// Research lane R46a: H1's held-wrist grip with and without its lumped
+/// interossei (an ulnar block at the wrist, as far as H1 can pose one), at
+/// the self-selected 35° of extension and at 0, 30 and 45° of flexion.
+#[test]
+#[ignore = "a printed diagnosis (research lane R46a)"]
+fn diagnose_the_held_grip_without_the_interossei() -> TestResult {
+    let arm = grasping_arm()?;
+    let mut rows = Vec::new();
+    for wrist in [-35.0, 0.0, 30.0, 45.0] {
+        let (full, binding) = grip_with_the_wrist_held(&arm, wrist)?;
+        let (blocked, binding_blocked) =
+            grip_with_the_wrist_held_blocking(&arm, wrist, &["interossei"])?;
+        println!(
+            "wrist {wrist:.0}°: held grip {full:.1} N (at ceiling: {}); without the interossei {blocked:.1} N, {:.1} % less (at ceiling: {})",
+            binding.join(", "),
+            100.0 * (1.0 - blocked / full),
+            binding_blocked.join(", ")
+        );
+        rows.push((wrist, full, blocked));
+    }
+    let (_, full0, blocked0) = rows.iter().copied().find(|r| r.0 == 0.0).ok_or("no 0")?;
+    for (wrist, full, blocked) in rows {
+        println!(
+            "wrist {wrist:.0}°: loss from neutral, with the interossei {:.1} %, without {:.1} %",
+            100.0 * (1.0 - full / full0),
+            100.0 * (1.0 - blocked / blocked0)
+        );
+    }
+    Ok(())
+}
+
+/// Hand round H2s (R46a section 5 item 3; the lead's decision): the grip
+/// with an ulnar nerve block at the wrist, printed against the measured
+/// losses, H1's side. A wrist-level ulnar block paralyses every interosseus
+/// (with lumbricals 3 and 4 and the hypothenar muscles, which H1 does not
+/// have) and spares FDP; in H1 it is the lumped interossei off. Measured,
+/// healthy volunteers, within-subject, mepivacaine at the wrist, a
+/// dynamometer in the self-selected posture: `kozin1999` −38 % (21, both
+/// sexes, the split not found) and `wachter2018ulnar` −26.9 % (25, sex not
+/// reported), both read as abstracts only. Both include the block's loss of
+/// sensation, so they are upper bounds on the motor share; a median block
+/// at the wrist, which paralyses only muscles that work little in a power
+/// grip, costs −32 % and −13.4 % (`kozin1999`, `wachter2018median`), so
+/// the motor share is at least about 6.0 to 13.5 points (derived, rough;
+/// R46a section 1.1). The wrist is the self-selected 35° of extension
+/// (`odriscoll1992grip`), held by the model's own muscles as a person
+/// holds it, and braced for comparison.
+///
+/// It stays a print: by the registry's rule an abstract cannot be an
+/// acceptance target. Once a full text is read the window becomes the
+/// measured loss as the upper bound and the median-corrected floor as the
+/// lower (judged; data request 1.R46a).
+#[test]
+fn the_grip_without_the_ulnar_intrinsics_against_the_nerve_blocks() -> TestResult {
+    let arm = grasping_arm()?;
+    let self_selected = -35.0;
+    let (held, _) = grip_with_the_wrist_held(&arm, self_selected)?;
+    let (held_blocked, _) =
+        grip_with_the_wrist_held_blocking(&arm, self_selected, &["interossei"])?;
+    let held_loss = 1.0 - held_blocked / held;
+    let braced = grip(&arm, self_selected)?;
+    let mut without = arm.definition.clone();
+    for muscle in &mut without.muscles {
+        if muscle.name == "interossei" {
+            muscle.peak_force = 1e-9;
+        }
+    }
+    let braced_blocked = grip(&Arm::assemble(without, Tendon::Rigid)?, self_selected)?;
+    let braced_loss = 1.0 - braced_blocked / braced;
+    println!(
+        "H1, wrist at {self_selected:.0}°: held {held:.1} -> {held_blocked:.1} N ({:.1} % less); braced {braced:.1} -> {braced_blocked:.1} N ({:.1} % less)",
+        100.0 * held_loss,
+        100.0 * braced_loss
+    );
+    println!(
+        "measured ulnar block at the wrist (abstracts): kozin1999 38 %, wachter2018ulnar 26.9 %; less the median block's 32 and 13.4 %: a motor floor of about 6.0 to 13.5 points (derived)"
+    );
+    assert!(held_loss >= 0.0 && braced_loss >= 0.0);
     Ok(())
 }
 
@@ -588,8 +712,11 @@ fn the_squeeze_with_fdp_to_fds_held_at_the_measured_ratio() -> TestResult {
         f.1 / f.0,
         (f.0 + f.1) / weight
     );
+    // Hand round H2t: the 1.5-3.9 band this printed against was not like
+    // for like (see `a_held_weight_needs_a_squeeze_the_finger_flexors_make`);
+    // the held ratio itself is kursa2005's pinch, kept as the sensitivity
+    // check it was.
     assert!((h.1 / h.0 - MEASURED_FDP_TO_FDS).abs() < 1e-9);
-    assert!((1.5..=3.9).contains(&per_newton), "{per_newton:.2}");
     Ok(())
 }
 
@@ -680,10 +807,102 @@ fn a_held_weight_needs_a_squeeze_the_finger_flexors_make() -> TestResult {
     // FDP:FDS held at the measured 1.6
     // (`the_squeeze_with_fdp_to_fds_held_at_the_measured_ratio`) it asks
     // 3.58, so the pass does not rest on the 2.30 share.
+    //
+    // Hand round H2t (the lead's decision 1 on H2s): the band was not like
+    // for like, and no longer tests this. Its top, 3.9, is kursa2005's index
+    // fingertip press (full: an isometric pinch to 15 N, MCP 33-37°, PIP
+    // 49-54°, DIP 18-24°, the wrist at 15° of extension; 10 F, 5 M), which
+    // H2's T-F1 tests like for like; its bottom, 1.5, was an assumption. No
+    // living hand's FDS and FDP have been measured while it holds a load in
+    // a power grip, nor per newton of grip (the H2t helper's search:
+    // schuind1992, dennerlein1998, kursa2006 and edsfeldt2015 tested
+    // pinches, tapping or unloaded motion). The ask per newton of load is
+    // the product of two parts: the squeeze per newton of load, the grip
+    // law's S / (2 w μ), a model law (R19b); and the tendon force per
+    // newton of squeeze, which `kaufmann2007jamar` measured on a Jamar
+    // handle (`the_flexor_tendons_pulled_on_a_jamar_handle_against_kaufmann2007jamar`,
+    // like for like). Printed here: 4.24 N per newton of load since H2s,
+    // FDS + FDP per newton of squeeze beside the cadavers' 2.54 (derived:
+    // 284 N over 11.4 kgf, without intrinsics), and FDP:FDS (a model value,
+    // pinned).
     let per_newton = (flexors.0 + flexors.1) / weight;
-    println!("FDS + FDP per newton of load: {per_newton:.2}");
+    println!(
+        "FDS + FDP per newton of load: {per_newton:.2} (no measurement like for like); per newton of squeeze {:.2} (kaufmann2007jamar's cadavers, no intrinsics: 2.54, derived); the squeeze per newton of load {:.2} (the grip law)",
+        (flexors.0 + flexors.1) / squeeze,
+        squeeze / weight
+    );
     assert!((2.2..=2.4).contains(&ratio), "FDP:FDS {ratio:.2}");
-    assert!((1.5..=3.9).contains(&per_newton), "{per_newton:.2}");
+    Ok(())
+}
+
+/// Hand round H2t (the lead's decision 1 on H2s): how much a dynamometer
+/// reads per newton of the long finger flexors, like for like with
+/// `kaufmann2007jamar` (full; 11 fresh-frozen arms, sex and age not
+/// reported). Its cadavers' FDS tendons were gathered in one clamp and
+/// their FDP tendons in another and pulled pneumatically, 142 N each, the
+/// intrinsics not pulled, the wrist wired at 35° of extension and 7° of
+/// ulnar deviation, on a Jamar at its second position (47.6 mm,
+/// `wimer2009cyl`); the Table gives each hand's largest reading over the
+/// handle's tilt: both at 142 N, 11.4 (1.2) kgf; FDP alone 5.9 (0.7); FDS
+/// alone 6.7 (1.0) kgf. In H1 the same pulls close the lumped knuckle, and
+/// the reading is their moment over the squeeze's lever (as the grip test
+/// reads it), the interossei off; the reading does not depend on the wrist
+/// (the tendons are held at the knuckle) or on the handle's span (the
+/// lever is square to the squeeze).
+///
+/// Asserted: each reading within 1 SD of the cadavers'. It replaces the
+/// squeeze test's band as the measured check of the flexors' transmission
+/// to a handle.
+#[test]
+fn the_flexor_tendons_pulled_on_a_jamar_handle_against_kaufmann2007jamar() -> TestResult {
+    let arm = grasping_arm()?;
+    let grasp = arm.definition.grasp.as_ref().ok_or("no grasp")?;
+    let q = with_grasp(
+        &arm,
+        pose(
+            &arm,
+            &[
+                ("elbow_flexion", 90.0),
+                ("wrist_flexion", -35.0),
+                ("wrist_deviation", 7.0),
+            ],
+        )?,
+        grasp.handle.closure.to_degrees(),
+    )?;
+    let fds = moment_arm(&arm, "flexor_digitorum_superficialis", GRASP, &q)?;
+    let fds_radial = moment_arm(&arm, "flexor_digitorum_superficialis_radial", GRASP, &q)?;
+    let fdp = moment_arm(&arm, "flexor_digitorum_profundus", GRASP, &q)?;
+    let lever = lever(&arm)?;
+    println!(
+        "knuckle levers: FDS {:.2} and {:.2} mm, FDP {:.2} mm; the squeeze's lever {:.1} mm",
+        fds * 1e3,
+        fds_radial * 1e3,
+        fdp * 1e3,
+        lever * 1e3
+    );
+    // FDS's clamp pulls both of H1's FDS lines; their levers are equal (the
+    // knuckle's pulley), so how the clamp shares it does not matter.
+    let pull = 142.0;
+    let fds_lever = 0.5 * (fds + fds_radial);
+    let kgf = 9.80665;
+    let mut misses = Vec::new();
+    for (label, on_fds, on_fdp, (mean, sd)) in [
+        ("FDS and FDP", pull, pull, (11.4, 1.2)),
+        ("FDP alone", 0.0, pull, (5.9, 0.7)),
+        ("FDS alone", pull, 0.0, (6.7, 1.0)),
+    ] {
+        let reading = (on_fds * fds_lever + on_fdp * fdp) / lever;
+        let z = (reading / kgf - mean) / sd;
+        println!(
+            "{label} at {pull:.0} N: reads {reading:.1} N ({:.2} kgf; kaufmann2007jamar {mean} ({sd}) kgf, {z:+.2} SD), {:.2} N of tendon per newton read",
+            reading / kgf,
+            (on_fds + on_fdp) / reading
+        );
+        if z.abs() >= 1.0 {
+            misses.push(format!("{label} {:.2} kgf ({z:+.2} SD)", reading / kgf));
+        }
+    }
+    assert!(misses.is_empty(), "{}", misses.join("; "));
     Ok(())
 }
 

@@ -1,0 +1,13 @@
+subject,sex,age,bmi,site,probe,frames,multis_fat_mm,class_A,class_B,lines_dat_mm,S_sat_mm,S_dat_mm,S_sat_share,B_sat_mm,B_dat_mm,B_sat_share
+MULTIS062-1,Male,24,24.0,UA_AC,14L5,39 41,4.39,multiple,multiple,3.35 1.11,1.06,3.33,0.24,3.3,1.1,0.751
+MULTIS093-1,Female,26,23.4,UA_AC,14L5,54 56,6.25,single,single,2.67,3.58,2.67,0.573,3.58,2.67,0.573
+MULTIS029-1,Male,31,23.8,LA_AC,14L5,47 49,6.56,single,weak,1.10,5.43,1.12,0.829,5.43,1.12,0.829
+MULTIS061-1,Female,25,25.5,LA_AC,14L5,57 59,6.29,none,none,,,,,,,
+MULTIS036-1,Male,35,26.1,UA_AD,14L5,111 152,4.27,single,single,1.38,2.85,1.42,0.669,2.85,1.42,0.669
+MULTIS087-1,Female,24,22.8,UA_AD,14L5,47 64,3.47,none,none,,,,,,,
+MULTIS101-1,Male,35,25.8,LA_AP,14L5,31 51,4.08,none,none,,,,,,,
+MULTIS057-1,Female,26,24.5,LA_AP,14L5,100 140,5.66,single,single,2.25,3.45,2.21,0.61,3.45,2.21,0.61
+MULTIS062-1,Male,24,24.0,UA_PC,9L4,58 60,11.16,multiple,multiple,7.71 3.97 2.29,3.52,7.64,0.315,8.92,2.24,0.799
+MULTIS093-1,Female,26,23.4,UA_PC,9L4,64 66,10.56,multiple,multiple,7.04 2.63,3.55,7.0,0.337,3.55,7.0,0.337
+MULTIS029-1,Male,31,23.8,LA_PC,14L5,58 60,3.56,none,none,,,,,,,
+MULTIS061-1,Female,25,25.5,LA_PC,14L5,48 50,3.14,none,none,,,,,,,

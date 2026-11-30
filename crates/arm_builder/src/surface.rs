@@ -49,6 +49,15 @@ impl Bone {
             .fold(f64::INFINITY, f64::min)
     }
 
+    /// The point of the surfaces nearest to `point`.
+    pub fn closest(&self, point: &Vector3<f64>) -> Option<Vector3<f64>> {
+        self.parts
+            .iter()
+            .map(|(tree, _)| tree.bvh().closest_point(point))
+            .min_by(|a, b| a.distance.total_cmp(&b.distance))
+            .map(|found| found.point)
+    }
+
     /// How far inside a surface `point` lies; zero outside all of them.
     pub fn depth(&self, point: &Vector3<f64>) -> f64 {
         self.parts
@@ -59,7 +68,7 @@ impl Bone {
     }
 
     /// Points spread evenly over the surface, each with the area it stands for.
-    fn samples(&self) -> Vec<(Vector3<f64>, f64)> {
+    pub fn samples(&self) -> Vec<(Vector3<f64>, f64)> {
         let n = DIVISIONS;
         let mut out = Vec::new();
         for (_, mesh) in &self.parts {

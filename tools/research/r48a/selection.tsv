@@ -1,0 +1,13 @@
+subject	sex	age	bmi	site	trial	why
+MULTIS062-1	Male	24	24.0	UA_AC	003_MULTIS062-1_UA_AC_I-1	central anterior upper arm, R25b indentation trial
+MULTIS093-1	Female	26	23.4	UA_AC	003_MULTIS093-1_UA_AC_I-1	central anterior upper arm, R25b indentation trial
+MULTIS029-1	Male	31	23.8	LA_AC	015_MULTIS029-1_LA_AC_I-3	central anterior forearm (Yamada comparison), R25b indentation trial
+MULTIS061-1	Female	25	25.5	LA_AC	013_MULTIS061-1_LA_AC_I-1	central anterior forearm (Yamada comparison), R25b indentation trial
+MULTIS036-1	Male	35	26.1	UA_AD	004_MULTIS036-1_UA_AD_A-1	distal anterior upper arm, near the elbow, unloaded
+MULTIS087-1	Female	24	22.8	UA_AD	004_MULTIS087-1_UA_AD_A-1	distal anterior upper arm, near the elbow, unloaded
+MULTIS101-1	Male	35	25.8	LA_AP	013_MULTIS101-1_LA_AP_A-1	proximal anterior forearm, near the elbow, unloaded
+MULTIS057-1	Female	26	24.5	LA_AP	011_MULTIS057-1_LA_AP_A-1	proximal anterior forearm, near the elbow, unloaded
+MULTIS062-1	Male	24	24.0	UA_PC	046_MULTIS062-1_UA_PC_I-1	central posterior upper arm (9L4 probe; doubled membranous layer), R25b indentation trial
+MULTIS093-1	Female	26	23.4	UA_PC	044_MULTIS093-1_UA_PC_I-1	central posterior upper arm (9L4 probe; doubled membranous layer), R25b indentation trial
+MULTIS029-1	Male	31	23.8	LA_PC	032_MULTIS029-1_LA_PC_I-2	central posterior forearm, R25b indentation trial
+MULTIS061-1	Female	25	25.5	LA_PC	029_MULTIS061-1_LA_PC_I-1	central posterior forearm, R25b indentation trial

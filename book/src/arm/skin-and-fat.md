@@ -1,0 +1,143 @@
+# Skin, fat and the bursae
+
+**The question.** Under the skin of the arm lies a layer of fat a few millimetres thick, and round the elbow a few pads of fat and two small sacs, the bursae. What do they do when the elbow bends, and how does a simulator hold them?
+
+They matter for three reasons. They are the arm's outside, so any comparison with the shape of a real arm, a tape measure round it or a camera looking at it, needs them. They carry load: skin is stiff in its own plane and is stretched round the arm, so it presses on what lies inside. And they let things slide: skin glides several centimetres over the bent elbow, which it could not do if it were glued to the muscles.
+
+By the end you will be able to work out the tension in a stretched sheet of skin, say why skin that is pushed together wrinkles instead of pushing back, find how stiff fat is from a probe pressed on the arm, and read the model's skin and fat against the measurements that test them.
+
+All of this is **staged**: built, tested and measured, but not yet part of the model's default arm (section 10 says why).
+
+## 1. The layers
+
+From outside in, a cross-section of the upper arm shows:
+
+- **skin**, the epidermis and dermis, 1.0 to 1.95 mm thick; 1.41 mm on average over the upper arm and 1.30 mm over the forearm in 50 men, measured with ultrasound at 24 sites ([Neumann et al. 2018](../appendix/sources.md#neumann2018));
+- **subcutaneous fat**, 5.46 mm on average over the upper arm and 2.59 mm over the forearm in the 13 men aged 18 to 35 with a body-mass index of 18.5 to 25 in the same study, the group the model's body is built for;
+- the **deep fascia**, the sleeve of the chapter [Sheets that only pull](../interfaces/membranes.md);
+- the muscles.
+
+Round the elbow there is more. The **fat pads** fill the three hollows of the humerus that the forearm bones swing into: the olecranon fossa behind, and the coronoid and radial fossae in front. The **cubital fossa**, the hollow in front of the elbow, is filled with fat round the biceps tendon, the brachial artery and the median nerve. A **bursa** is a closed sac lined with a single layer of cells and wetted with fluid, which lets one tissue glide over another; behind the elbow one lies between the skin and the olecranon, and one between the triceps tendon and the bone.
+
+## 2. Skin is a sheet that only pulls
+
+Skin is about a millimetre thick and the arm is several centimetres across, so skin is a **membrane**, as the fascia is: it stores energy only by stretching in its own plane ([Sheets that only pull](../interfaces/membranes.md)). What sets it apart is its law. Skin's collagen fibres are wavy at rest. A little stretch straightens them and costs little (the **toe** of the curve), and further stretch pulls them taut and costs a great deal.
+
+The model writes the energy of each unit of skin's area as
+
+$$ W = t_0\left[\frac{\mu}{2}\left(I_1 - 3\right) + \frac{k_1}{2k_2}\left(e^{k_2 \langle E\rangle^2} - 1\right)\right], \qquad E = \kappa I_1 + (1 - 3\kappa)\,I_4 - 1 $$
+
+In words: a soft matrix of shear modulus $\mu$, plus fibres that store nothing while $E \le 0$ and then stiffen exponentially. $I_1 = \lambda_1^2 + \lambda_2^2 + \lambda_3^2$ measures stretch in every direction, with the thickness stretch $\lambda_3 = 1/(\lambda_1\lambda_2)$ because skin keeps its volume; $I_4$ is the squared stretch along the fibres; $\langle E\rangle$ is $E$ when it is positive and zero otherwise. The **dispersion** $\kappa$ says how spread the fibres' directions are: 0 if they all point one way, 1/3 if they point every way alike. This is the law of [Gasser, Ogden and Holzapfel](../appendix/sources.md#gasser2006), written for a sheet.
+
+**The numbers** (from research round R39a, each labelled):
+
+| Constant | Value | Where it comes from |
+|---|---|---|
+| $\mu$ | 40 kPa | derived: three times it is the in-plane modulus across the stiff direction, about 130 kPa in two independent leads ([Khatyr et al. 2004](../appendix/sources.md#khatyr2004), 63 people; [Diridollou et al. 2000](../appendix/sources.md#diridollou2000), 10 men) |
+| $k_1$ | 30 kPa | derived: $(E_1 - E_2)/4$ for the small-strain ratio 1.93 measured by surface waves ([Kirby et al. 2022](../appendix/sources.md#kirby2022)) |
+| $k_2$ | 7.4 | derived: so that the fibres' tangent reaches 76 MPa at a stretch of 1.3, inside the 40–160 MPa of skin tested in the laboratory |
+| $\kappa$ | 0.14 | measured on excised back skin of 12 donors ([Ní Annaidh et al. 2012](../appendix/sources.md#niannaidh2012b)) |
+
+**A worked check.** Stretch a strip of skin along its fibres by a factor $\lambda$, holding its width, and let it thin freely. Its stress per unit thickness is $\sigma = \lambda\, dW/d\lambda / t_0$, and its stiffness is the slope $d\sigma/d\lambda$. With $\mu$ 43 kPa (the value R39a's comparison used) the slope at the start is 0.212 MPa along the fibres and 0.172 MPa across: a ratio of 1.23. At a stretch of 1.188 it is 0.470 and 0.155 MPa: 3.0. The model's law reproduces each of R39a's six printed values to the third decimal (`biomech::tissue::skin`'s test `the_strip_tangents_match_r39a_b4`). Skin is only mildly anisotropic at small stretch, and much more so once its fibres are drawn taut.
+
+## 3. Skin wrinkles instead of pushing
+
+Bend your elbow and look at its front: the skin folds. A membrane pushed together in its plane does not shorten; it buckles out of its plane into wrinkles, for almost nothing. A law that let skin push back when shortened would hold the front of the bent elbow open like a stiff rubber sheet.
+
+The model uses the **relaxed energy** of tension-field theory ([Steigmann 1990](../appendix/sources.md#steigmann1990)): the energy of a sheet whose material is allowed to be longer than the surface it spans, in any direction, the extra length hidden in wrinkles. In symbols, with $C$ the surface's stretch tensor,
+
+$$ W_\text{relaxed}(C) = \min_{P \succeq 0} \; W(C + P) $$
+
+In words: of every way of adding hidden length (a positive semi-definite $P$), the material takes the one that stores least. Three cases follow.
+
+- **Taut**: no direction is compressed, so adding length only costs; $P = 0$ and the law is as written.
+- **Wrinkled**: one direction would be compressed. The material takes extra length along it until the stress along it is zero; tension remains along the other.
+- **Slack**: the sheet is shorter than its natural size in every direction ($C \preceq I$); it stores nothing.
+
+A worked check from the tests: a square of skin stretched by 1.25 along its fibres and squeezed to 0.6 across stores, relaxed, exactly the least energy it could have over every width from 0.6 up; the model's relaxed energy matches that least value to six figures. The stress that remains is never compressive, and the solver gets its slope from how the hidden length changes with the stretch, so that Newton's method keeps its fast convergence.
+
+## 4. Skin in the body is already stretched
+
+Cut a piece of skin out and it shrinks: by about 9 % along the lines of tension and 5 % across them in a classic study ([Ridge and Wright 1966](../appendix/sources.md#ridge1966), as quoted; the full text is requested). Skin in the body is **pre-stretched**. The model builds its skin stretched by 1.08 along the fibres and 1.05 across them: its unstressed shape is the built one shortened by those factors. The sizes are judged (R14h section 4); the direction is not. Skin shrinks more along Langer's lines than across them, and on the forearm Langer's lines follow the skin's stiff direction ([Lakhani et al. 2021](../appendix/sources.md#lakhani2021)), so the larger stretch lies along the fibres. An earlier build had it the other way round (1.05 along, 1.08 across).
+
+**What tension does that hold?** With the constants above and skin 1.41 mm thick as built, the tension is about 28.8 N/m along the fibres and 18.8 N/m across them (`tools/research/r47a/r47a_checks.py` A; the test `the_prestretch_brackets_hold_r47a_tensions`). The measured leads disagree with each other far more than that. [Flynn et al. 2011](../appendix/sources.md#flynn2011) give 5.6–11.4 N/m from one fit of their data, and 28–92 kPa of stress (36–130 N/m over the skin's thickness) from another law ([Flynn et al. 2011b](../appendix/sources.md#flynn2011b)); [Diridollou et al. 2000](../appendix/sources.md#diridollou2000) give 17.6–19.0 N/m. Excised skin's shrinkage implies stretches of 1.05–1.22. Through the model's law the tension leads and the shrinkage cannot both hold. The model therefore keeps a judged middle and runs two brackets beside it: **low**, 1.021 every way (7.7 N/m, Flynn's mean), and **high**, 1.10 along and 1.05 across (35 and 21 N/m, Ridge and Wright's shrinkage). It does not tune the stretch to any test.
+
+**Except over the olecranon.** In a straight arm the skin behind the elbow lies in loose folds. The model builds the skin over the olecranon (within 45° of straight behind, from 15 mm above the elbow's centre to 25 mm below it) without pre-stretch, so that it is free of stress with the arm straight. This rule was fixed before any run, so that the skin's strain over the elbow, measured in six people, is a test and not something the rule was set to match.
+
+**Which way do the fibres run?** The skin's stiff direction on the front of the forearm has been measured, and the studies disagree, partly because the elbow's posture changes it ([Gahagnon et al. 2012](../appendix/sources.md#gahagnon2012)). The model pools the studies made at a posture like its own: 69.7° from the limb's axis in 12 men ([Lakhani et al. 2021](../appendix/sources.md#lakhani2021)), and 35.6° in 7 men and 21.7° in 23 women ([Elouneg et al. 2025](../appendix/sources.md#elouneg2025)). The men's two studies together give 57.1°; the women's 21.7°; **weighting the sexes equally, 39.4°**, the model's direction everywhere on the sleeve. [Kirby et al. 2022](../appendix/sources.md#kirby2022) (near 90° in two of five people, inclined in three) and [Khatyr et al. 2004](../appendix/sources.md#khatyr2004) (5°, an abstract) are checks at their own postures. Which way round the arm the fibres turn is not measured; the model's choice is a judgement.
+
+## 5. Fat as a layer of wedges
+
+The fat under the skin is 2.6 to 5.5 mm thick and thins to nothing over the bony points of the elbow. The model's bodies are built on cubes 8 mm across ([Cutting a body into bricks](../tissue/elements.md)), too coarse for such a layer. So the fat is built as one layer of **wedges** (six-cornered prisms, a triangle at each face) between the skin's triangles outside and an inner face set in by the fat's measured thickness. The law is the bricks' own: a nearly incompressible neo-Hookean solid whose shape-changing energy is sampled at six points and whose volume change is taken once per wedge, so that the layer does not lock ([Tissue keeps its volume](../tissue/volume.md)).
+
+**A worked check.** Squeeze a block of such fat between two smooth plates. A neo-Hookean solid that keeps its volume carries a nominal stress $P = \mu(\lambda - \lambda^{-2})$ at a stretch $\lambda$ along the squeeze. A slab of 64 wedges pressed with $P = 0.1\mu$ settles at the stretch that solves this equation to within 0.2 % of its change, with its top flat (`a_slab_squeezed_on_a_smooth_floor_follows_the_closed_form`).
+
+**How thick.** Away from the elbow the fat and the skin follow the same measured table as the model's volume (Neumann et al. 2018, by side and level). At the elbow no living measurement exists; nine donated arms measured on CT ([R25b](../appendix/sources.md#schimmoeller2020)) give the shape: over the olecranon the fat is 0.03 of each donor's upper-arm mean, over the medial epicondyle 0.48, in the cubital fossa 0.42, and the level's mean dips to 0.29 just below the elbow (sexes weighted equally). Scaled by the model's 5.46 mm, the fat is 0.17 mm over the olecranon, 2.6 mm over the epicondyles and 2.3 mm in the fossa. Because this profile is the model's geometry, comparing the model with it would test nothing; it is a build identity.
+
+## 6. How stiff is fat? Ninety-five people and a probe
+
+No one has measured the arm's fat directly in a stiffness tester. The MULTIS study pressed an ultrasound probe by hand into the upper arm and the forearm of 95 people (47 men, 48 women) and filmed each layer thinning as the force rose ([Neumann et al. 2018](../appendix/sources.md#neumann2018)). The fat's **compliance**, its thinning per unit of the probe's pressure, is measured in every trial, at four sites.
+
+To turn compliance into a stiffness, the probe has to be modelled. A thin layer pressed by a probe wider than itself must flow sideways to thin, so its apparent stiffness is many times its own. R25b built a two-dimensional section through each trial's layers, linear and with the skin as a soft solid, and found **6.68 kPa**.
+
+A section built of the model's own parts (the skin membrane with its pre-stretch and fibres, the fat as wedges, the muscle as wedges on bone, the probe flat and frictionless, every trial at its measured thicknesses and peak pressure) is stiffer than R25b's at the same moduli: **its compliance is 0.44 to 0.60 of R25b's.** Most of the difference is the skin: without it the section is 1.5 to 3.7 times more compliant, and the pre-stretch alone accounts for 12 to 23 %. A stretched membrane over a pressed hollow pushes back with its tension times its slope, which a linear model of a soft solid layer leaves out.
+
+Fitting the moduli again inside the model's own section does not settle. Holding each trial's ratio of the two sections fixed and refitting moves the fat from 6.68 to 3.27 kPa, and refitting again at 3.27 moves it to 19.4: the fat's thinning in that section is set mostly by the skin, so it barely tells the fat's stiffness. The model's default is therefore R25b's section refitted with two changes: **each sex's trials weigh equally** (the model's rule for any average over people), and the skin is as stiff across the limb as the model's own skin law at small stretch (0.16 MPa, where R25b assumed 0.13). That gives **6.33 kPa** for 95 people (48 women, 47 men). Fitted on half the people and checked on the other half, R25b's section predicts every site's mean compliance within its measured spread. The subgroups, kept for fitting the model to a person later: women 5.87 kPa, men 8.76; 18–35 years 5.67, 56 and over 7.92; the young lean men the model's body is built for, 9.65 (only 11 of them).
+
+**And with the probe modelled as it was used?** The model now presses a three-dimensional block of its own skin, two fat layers and muscle with the real probe face, 45 by 8 mm (or 45 by 15 mm on the back of the upper arm), long side along the limb (`crates/biomech/tests/soft_tissue_probe.rs`). As in the trials, the probe first carries the force already on it when the films start (0.6 to 0.8 N), and each layer's thinning is read from there. The block has 35,000 to 103,000 nodes and takes 13 minutes to 2 hours a site.
+
+Two things came out of it.
+- **A flat section was not the cause.** The block thins within −10 to +8 % of its own flat section. So the skin drawing in from round the probe's ends does not explain why the model is stiffer than the people.
+- **The test fails at every site, and the muscle carries most of the miss.** At the default moduli the fat alone lies within each site's measured spread, but fat and muscle together do not: 348 against 591 ± 208 mm/MPa on the front of the upper arm, 505 against 922 ± 391 behind, 182 against 315 ± 113 on the front of the forearm and 154 against 263 ± 102 behind.
+
+Fitting both moduli again in the model's own law, against every trial with the sexes weighted equally, gives a fat of about 3.8 kPa. But almost any fat from 2.8 to 6.2 kPa fits nearly as well, so the trials barely fix it. The muscle would have to be 0.26 to 0.69 times as stiff as now, outside the range the fit was run over. Fitted on half the people, the moduli predict the other half's means at every site one way round, and fail at two sites the other way. None of this is safe enough to adopt. The fat keeps 6.33 kPa, and the failure stands. Turning the skin's pre-stretch down to the low bracket lets the fat and muscle together thin 7 to 9 % more, and building the skin unstretched 11 to 14 % more; neither closes the gap.
+
+## 7. The bursae: frictionless, with a bound
+
+No friction of any bursa has ever been measured. The nearest measurements are synovium sliding on glass, 0.042 ± 0.024 ([Gangi et al. 2024](../appendix/sources.md#gangi2024)), and tendons in their sheaths, 0.02 to 0.06. The model's bursae are frictionless: the triceps tendon and the skin and fat meet the olecranon by contact that may slide and lift but not pass through. A friction coefficient of 0.03 could add at most 0.03 times the normal force on the bone times the olecranon's distance from the elbow's centre to the elbow's moment; the model's measurement of the arm prints that bound in every pose.
+
+## 8. Two layers of fat, not one
+
+Pull the skin of the forearm sideways under a sliding sheet and film it with ultrasound: the top of the cephalic vein, about 2 mm deep, moves almost as far as the skin (0.8 to 1.1 of it), and its bottom, 4 to 5 mm deep, barely moves (0.1 to 0.3) ([Yamada et al. 2024](../appendix/sources.md#yamada2024), five young men). A fat of one layer, sliding on the fascia through loose tissue that gives way after a fraction of a millimetre, moves as a block: 0.997 and 0.985 of the skin's slide. That fails. The slip happens inside the fat.
+
+Subcutaneous fat has two layers, divided by a thin fibrous sheet, the **membranous layer** (the superficial fascia). The **superficial fat** above it is bound to the skin by short fibrous strands. The **deep fat** below it is loose, and lets the sheet and the deep fascia move apart. So the model splits its fat at the membranous layer. The superficial fat moves with the skin and slides on the deep fat through the same loose-tissue law as before. The deep fat is held to the muscles' fascia.
+
+**How deep is the sheet?** No study measures the two layers' thicknesses on the arm directly. The MULTIS study filmed every indentation with ultrasound, and research rounds R48a and R48b read the films of all 95 people at the four central sites. Where one line shows inside the fat (about half the images on the front of the arm and forearm, a quarter at the back of the forearm), it lies at **0.49 of the fat's depth**, the sexes weighted equally: 0.44 in men and 0.53 in women (two readers agreed on 35 of 40 images). The model takes 0.5 (derived), with 0.3 to 0.7 as its range. Over the vein Yamada measured, the fat above the slip is thinner, about 0.13 of the fat, because the sheet splits round the vein. That value is kept only as a bracket at a vein. At the back of the forearm the films mostly show no sheet, so the probe model treats that site's fat as one layer (judged).
+
+The slip test runs across the range:
+
+| Superficial share | The vein's top (1.95 mm) | 4.5 mm deep |
+|---|---|---|
+| 0.13 (at a vein) | 0.998 | 0.118 |
+| 0.3 | 0.998 | 0.131 |
+| **0.5** | **0.998** | **0.133** |
+| 0.7 | 0.998 | **0.989** |
+| measured | 0.8–1.1 | 0.1–0.3 |
+
+**The test passes from 0.13 to 0.5 and fails at 0.7.** At 0.7 the sheet lies 5.0 mm deep, below the point read at 4.5 mm, so that point moves with the skin. The model's share of 0.5 passes, but its range does not pass whole, so the result is judged and the failure stands. Each alternative design fails the test: one layer (0.985 at 4.5 mm), the deep fat also sliding on the fascia (0.79), or the membranous layer sliding freely (0.00, the deep fat left behind entirely).
+
+## 9. In the arm
+
+The skin and fat are built round the model's elbow as one **layer body**: a body made of nodes, like the fascia's sleeve, whose energy is its skin triangles and fat wedges. It runs from 0.30 of the humerus's length over the elbow to 0.30 of the ulna's below it, 32 nodes round each of 34 rings: 2,112 triangles of skin (698 cm²) over 4,162 wedges of fat in two layers (270 cm³), 0.17 to 8.65 mm thick. The superficial half of the fat moves with the skin and slides on the deep half at the membranous layer (1,024 nodes paired there). The deep fat is held to the muscles it lies on, bound to the epicondyles, and kept out of the bones, which over the olecranon is the bursa.
+
+The elbow's **fat pads** and the **cubital fossa's fat** are built from the model's labelled volume: each label's own voxels, gathered on cubes 2 mm across, each cube two wedges. The pads are bound to the humerus where they touch it and slide on the muscles round them; the fossa's fat is the label's part in front of the plane through the epicondyles, and slides on everything it meets.
+
+**Checked like for like.** In nine donated arms the pads were contoured on CT by a fixed rule: fat under the muscles' envelope, within 10 mm of bone, from 10 mm below to 45 mm above the epicondyles. The same rule can be run on the model's own voxels (`tools/research/st4/m3_on_model.py`).
+- The built pads hold 3.42 cm³, against the donors' 3.23 ± 0.65. But half of that, 1.70 cm³, lies more than 10 mm below the epicondyles, where no donor's pad was found. In the rule's levels the pads hold 1.72 cm³: **that fails** (−2.3 SD). The volume's rule for the pads (from 0.92 to 1.12 of the humerus's length) puts them too far down the arm.
+- The fossa's fat, read by the same rule, is 5.2 cm³ with the rule's 4 mm envelope (donors 2.9 ± 1.3) and 11.9 cm³ with its 12 mm envelope (4.1 ± 1.5). **That fails too**: the volume fills the front of the elbow with about three times the donors' fat.
+
+Both are faults of the volume's labels, not of the way the bodies are built from them.
+
+What the skin does to the arm's girth when the elbow bends (+6.6 ± 3.0 % at mid upper arm in ten young adults), to the skin's own strain over the elbow, and to the elbow's passive stiffness, the model is built to measure but has not yet been run for.
+
+## 10. Why it is staged
+
+The model's rule for a new part ([What the model leaves out](limits.md)) is that it becomes the default only when it meets every measured check it can be compared with and breaks none the model passed before. The skin and fat still fail checks. The probe thins the arm too little at every site. The slip through the fat passes at the model's share but fails at the top of its range. The pads lie too far down the arm, and the fossa's fat is about three times the donors'. So they stay staged, switched on by `TISSUE_SOFT=skin` (or `pads`, or `all`) in the measurements.
+
+## Summary
+
+- Skin is a membrane whose fibres stiffen exponentially once drawn taut; under compression it wrinkles, and the model takes the least energy over every hidden wrinkle (tension-field theory).
+- The model's skin is built stretched more along its fibres (1.08) than across them (1.05), as excised skin shrinks; it holds 29 and 19 N/m, inside the measured leads' wide 5.6 to 130.
+- The skin's stiff direction, pooled over the studies at the model's posture with the sexes weighted equally, is 39.4° from the limb's axis.
+- Fat is built in two layers split at the membranous layer, halfway through the fat as the ultrasound of 95 people shows; the superficial layer slides on the deep one, which is why living fat slips inside itself.
+- The fat's stiffness, 6.33 kPa, comes from 95 people pressed with a probe. Modelled in three dimensions with the solver's own parts, the probe still thins the arm too little, mostly because of the muscle; the fat's own stiffness is barely fixed by the trials.

@@ -80,11 +80,11 @@
             240.703
           ],
           "mean": [
-            60.759477,
-            1050.692968,
-            243.701138
+            60.620512,
+            1050.890535,
+            243.547823
           ],
-          "moved_mm": 5.408913
+          "moved_mm": 5.15592
         },
         "EM": {
           "atlas": [
@@ -93,11 +93,11 @@
             177.909
           ],
           "mean": [
-            68.193298,
-            1036.62715,
-            181.439582
+            68.054333,
+            1036.824716,
+            181.286268
           ],
-          "moved_mm": 11.251279
+          "moved_mm": 11.01609
         },
         "GH": {
           "atlas": [
@@ -106,11 +106,11 @@
             164.231171
           ],
           "mean": [
-            76.046154,
-            1313.983575,
-            166.134711
+            75.907189,
+            1314.181142,
+            165.981396
           ],
-          "moved_mm": 2.007403
+          "moved_mm": 1.892713
         }
       },
       "mean": {
@@ -161,19 +161,19 @@
           0.99222,
           0.042251,
           -0.117105,
-          76.046154
+          75.907189
         ],
         [
           -0.021501,
           0.984672,
           0.173088,
-          1313.983575
+          1314.181142
         ],
         [
           0.122623,
           -0.169223,
           0.97792,
-          166.134711
+          165.981396
         ],
         [
           0.0,
@@ -264,11 +264,11 @@
             277.445
           ],
           "mean": [
-            93.026898,
-            812.05555,
-            348.255023
+            92.887933,
+            812.253117,
+            348.101708
           ],
-          "moved_mm": 75.573936
+          "moved_mm": 75.493766
         },
         "radius_distal_centre": {
           "atlas": [
@@ -277,11 +277,11 @@
             273.159149
           ],
           "mean": [
-            92.704859,
-            812.552707,
-            343.89253
+            92.565894,
+            812.750274,
+            343.739216
           ],
-          "moved_mm": 74.691925
+          "moved_mm": 74.601011
         },
         "radius_head_top_centre": {
           "atlas": [
@@ -290,11 +290,11 @@
             229.336953
           ],
           "mean": [
-            69.776206,
-            1028.910602,
-            235.598178
+            69.637241,
+            1029.108169,
+            235.444863
           ],
-          "moved_mm": 7.423477
+          "moved_mm": 7.225309
         },
         "sigmoid_notch_base": {
           "atlas": [
@@ -303,11 +303,11 @@
             248.489332
           ],
           "mean": [
-            94.712936,
-            817.434735,
-            316.312313
+            94.573971,
+            817.632302,
+            316.158999
           ],
-          "moved_mm": 71.554176
+          "moved_mm": 71.455258
         }
       },
       "mean": {
@@ -363,19 +363,19 @@
           0.980742,
           -0.12134,
           -0.153042,
-          77.515161
+          77.376196
         ],
         [
           0.17514,
           0.893181,
           0.414191,
-          922.148308
+          922.345875
         ],
         [
           0.086436,
           -0.433019,
           0.897231,
-          292.227563
+          292.074248
         ],
         [
           0.0,
@@ -466,11 +466,11 @@
             236.603
           ],
           "mean": [
-            89.038173,
-            808.102469,
-            311.149245
+            88.899208,
+            808.300036,
+            310.995931
           ],
-          "moved_mm": 78.420653
+          "moved_mm": 78.325327
         },
         "coronoid_tip": {
           "atlas": [
@@ -479,11 +479,11 @@
             212.899
           ],
           "mean": [
-            80.850231,
-            1026.820728,
-            216.899367
+            80.711267,
+            1027.018294,
+            216.746053
           ],
-          "moved_mm": 8.642852
+          "moved_mm": 8.391199
         },
         "olecranon_tip": {
           "atlas": [
@@ -492,11 +492,11 @@
             206.537
           ],
           "mean": [
-            55.725157,
-            1046.80439,
-            202.341372
+            55.586192,
+            1047.001956,
+            202.188058
           ],
-          "moved_mm": 7.152955
+          "moved_mm": 7.117829
         },
         "ulnar_dome_centre": {
           "atlas": [
@@ -505,11 +505,11 @@
             237.259
           ],
           "mean": [
-            93.445521,
-            811.244149,
-            311.14447
+            93.306556,
+            811.441716,
+            310.991156
           ],
-          "moved_mm": 76.707017
+          "moved_mm": 76.609758
         }
       },
       "mean": {
@@ -565,19 +565,19 @@
           0.942523,
           -0.189084,
           -0.275495,
-          70.942427
+          70.803462
         ],
         [
           0.27617,
           0.904949,
           0.323725,
-          917.748291
+          917.945858
         ],
         [
           0.188097,
           -0.381202,
           0.905154,
-          266.386821
+          266.233507
         ],
         [
           0.0,
@@ -615,7 +615,7 @@
       },
       "mean": {
         "deepest_mm": 0.0,
-        "least_gap_mm": 1.693369,
+        "least_gap_mm": 1.574835,
         "vertices_inside": 0
       },
       "mean_at_the_atlas_isb_frame": {
@@ -680,19 +680,19 @@
         0.992862,
         0.09406,
         -0.073335,
-        -80.046692
+        -80.185657
       ],
       [
         -0.078131,
         0.977495,
         0.195958,
-        -21.223871
+        -21.026304
       ],
       [
         0.090117,
         -0.188829,
         0.977866,
-        217.651545
+        217.498231
       ],
       [
         0.0,
@@ -776,18 +776,23 @@
   "report": "docs/plans/accurate-arm-baseline/reports/ownmesh-stage3.md",
   "shoulder": {
     "atlas_head_radius_mm": 22.927245,
+    "atlas_median_gap_mm": 3.369495,
+    "glenoid_patch_vertices": 333,
     "head_centre_world_mm": [
-      76.101905,
-      1314.77959,
-      165.70475
+      75.96294,
+      1314.977156,
+      165.551435
     ],
+    "joint_space_mm": 3.1,
     "mean_head_radius_mm": 24.348983,
-    "rule": "the mean head's centre moved from the atlas head's centre out of the glenoid (scapula FJ3384 vertices within the atlas head's radius plus 8 mm) by the difference of the two heads' sphere radii",
-    "shift_length_mm": 2.007403,
+    "mean_median_gap_mm": 3.1,
+    "moved_along_mm": 1.251139,
+    "rule": "own-mesh stage 4a: the mean head's centre moved from the atlas head's centre along the line from the glenoid patch's centroid (R18c's patch on scapula FJ3384: vertices less than 5 mm outside the atlas head's sphere, their normal within 40 degrees of the head's centre, connected to the vertex nearest it) until the median bone gap from the patch to the mean head's sphere is the measured glenohumeral joint space, 3.1 mm (carlson2023 and schleich2017, pooled by subject, the sexes weighted equally; derived)",
+    "shift_length_mm": 1.892713,
     "shift_mm": [
-      0.448123,
-      0.453199,
-      1.90354
+      0.309158,
+      0.650766,
+      1.750225
     ]
   },
   "size": "the donors' own mean size, not scaled to another study (owner, 2026-11-29)",
