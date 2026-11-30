@@ -104,6 +104,19 @@ impl Figure {
         bodies: &[&str],
         extra: &[Vector3<f64>],
     ) -> Option<Camera> {
+        self.view_from(&self.home, arm, kinematics, bodies, extra)
+    }
+
+    /// As [`Figure::view_of`], seen from the direction of `home` in place
+    /// of the lab's own: for a lab whose view turns with its controls.
+    pub(super) fn view_from(
+        &self,
+        home: &Camera,
+        arm: &Arm,
+        kinematics: &Kinematics,
+        bodies: &[&str],
+        extra: &[Vector3<f64>],
+    ) -> Option<Camera> {
         let mut points = extra.to_vec();
         for body in bodies {
             points.extend(
@@ -112,6 +125,6 @@ impl Figure {
                     .ok()?,
             );
         }
-        Region::around(&self.home, &points).map(|region| region.camera(&self.home))
+        Region::around(home, &points).map(|region| region.camera(home))
     }
 }
