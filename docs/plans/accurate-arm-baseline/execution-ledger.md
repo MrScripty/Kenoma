@@ -4131,3 +4131,13 @@ Branch `worktree-agent-aa43f5d4921cc9f6c` from `main`, fast-forwarded to `featur
   - clippy (`biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; `arm_builder --check` passes;
   - `sources.py check` 2,602 ok; `./book/build.sh` built; labcheck 113, 0 failed. Proofs not touched; the long tissue curl not run.
 - **Records:** `book-pass-numbers.md` "Q2"; roadmap (Q2 line); no new sources or data requests.
+
+## 2026-11-30 — Research lane R50a: ECRB's elbow lever, settled like for like
+
+- **Report:** `reports/r50a-ecrb-elbow-lever.md`. Low-resource lane: no cargo, build, test or tissue run; no model file, test or chapter changed. Arithmetic in `tools/research/r50a/levers.py`. One helper (secondary sources).
+- **Evidence:** every direct excursion measurement flexes ECRB in mid-range (`ettema1998` 3/3 arms; `an1981`, `amis1979` "small flexor", second-hand); `seo2018` (20 M, SWE) has ECRB longer straight than at 90° in all four postures; `lieber1997acta`'s two groups change −0.17 / +0.21 µm from 0 to 95° (Fig. 2, derived), net ≈ 0, and its 30° swings are scatter. No source shows ECRB extending the elbow.
+- **Corrections:** `gray1918` p. 456 gives ECRB no elbow action (ECU and ED extend; ECRL may flex); p. 323 groups "the Extensors of the wrist". Stage 4b's and Q2's "Lieber: 3.34 → 3.81 µm through 90°" is one pooled 30° step; the pooled curve ends at 3.45 against 3.49.
+- **Cause of line vs body:** the origin point only (derived): `h sin θ + a cos θ` with the model's axis 5.0 mm distal, 5.7 anterior of EL reproduces the line from Bernholt's midpoint (within 1.3 mm) and the body from the proximal end (within 0.2 mm).
+- **Recommended:** the line's origin at `bernholt2020`'s proximal footprint point (measured point; judged as the effective origin), expected −0.2 / +4.3 / +5.1 / +4.9 mm at 0 / 60 / 85 / 110° (derived; confirm by a run); new test `the_ecrb_line_turns_the_elbow_as_ettemas_three_arms_do`; ECRB out of the Gray test (ECU, ED kept); a printed Lieber comparison; Holzbaur wrist extension, elbow extension and the relaxed rest re-judged after the run. No owner question on sign.
+- **Checks:** `sources.py check` 2,606 ok. No cargo, book build or labcheck (nothing they read changed).
+- **Records:** `reference/sources/r50a.toml` (4 new); `data-requests.md` 1.R50a (listed, not sent); `book-pass-numbers.md` "R50a"; roadmap stage 4b next-steps line.

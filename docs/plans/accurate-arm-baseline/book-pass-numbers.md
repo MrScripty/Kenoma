@@ -3131,6 +3131,23 @@ No quote changed. For the book lane:
 - `arm/skin-and-fat.md` (the probe section): the muscle in the probe block is R25b's isotropic 1 s fit, not the
   solver's anisotropic, rate-dependent muscle; R49a's like-for-like reading (0.35–0.90 kPa against 0.77 needed at the
   front of the upper arm; the triceps and forearm unmeasured across the fibres) when the next probe round reports.
+
+## From R50a (ECRB's elbow lever; `reports/r50a-ecrb-elbow-lever.md`)
+
+No quote changed. For the book lane (after the lead decides on R50a's recommendation and its confirming run):
+- `muscle/moment-arms.md` (the ECRB section):
+  - Gray does not say ECRB extends the elbow. Its Actions (p. 456) give ECRB no elbow action, and its p. 323 sentence
+    groups "the Extensors of the wrist", which include ECRL.
+  - Lieber's 3.34 and 3.81 µm are pooled relative positions C and D, one 30° step apart, not the ends of 90°. The two
+    groups' net changes from 0 to 95° are −0.17 and +0.21 µm (derived from Fig. 2), and the authors cite Amis and An
+    for "a small flexor moment arm".
+  - The line and the body differ by the origin point only (Bernholt's midpoint against its proximal end).
+- `accuracy/disagreements.md` (the extensors' item) and `accuracy/evidence.md` (the fault pass on the wrist-extension
+  check): the same two readings. The Holzbaur wrist-extension judgement should not rest on "Lieber measured
+  lengthening".
+- The test `three_forearm_extensors_assist_elbow_extension_as_gray_says` cites p. 323; Gray's muscle-by-muscle
+  statements for ECU and ED are on p. 456.
+
 ## H2s — hand round H2s (one interossei lever for both hands; `reports/hand-h2s.md`)
 
 Applied in this round: `arm/grasp.md` (the lever, the worked example, the lab steps, the grip and bent-wrist numbers, the squeeze, the 30° gap, the summary; R46a's two suggestions), `arm/fingers.md` (T-G1's numbers, the phalanx loads, the ulnar block), `muscle/retinacula.md` (the restated window), `accuracy/disagreements.md` (the bent-wrist grip, the held tendons, the squeeze, the counts).
