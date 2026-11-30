@@ -101,6 +101,15 @@ fn main() {
             let x = factor.solve(&rhs).unwrap();
             (x, started.elapsed().as_secs_f64())
         });
+        // Repeatability: the same matrix analysed and factorised again gives
+        // the same solution bit for bit; the digest compares processes.
+        if let Some((x, _)) = &gpu_solution {
+            let again = biomech_cuda::SparseCholesky::analyse(device, pattern, None).unwrap();
+            let y = again.factorise(&values).unwrap().unwrap().solve(&rhs).unwrap();
+            let same = x.iter().zip(&y).all(|(a, b)| a.to_bits() == b.to_bits());
+            let digest = x.iter().fold(0u64, |h, v| h.rotate_left(5) ^ v.to_bits());
+            println!("repeat in this process bit for bit: {same}; digest {digest:016x}");
+        }
         // A second slot, while the first factor is kept.
         let started = Instant::now();
         let second = gpu.factorise(&values).unwrap();
