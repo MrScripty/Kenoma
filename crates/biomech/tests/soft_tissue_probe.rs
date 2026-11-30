@@ -436,9 +436,25 @@ fn site_medians(case: &Case) -> Vec<String> {
 }
 
 #[test]
-#[ignore = "T-F3 in three dimensions: several minutes per site (soft-tissue round ST4)"]
+#[ignore = "T-F3 in three dimensions: 13 to 124 minutes a site at 45 W (soft-tissue round ST4)"]
 fn the_probe_block_matches_each_sites_measured_compliance() {
     let outside = site_medians(&Case::from_env());
+    assert!(outside.is_empty(), "outside the measured spread: {outside:?}");
+}
+
+/// T-F3 in the block's plane-strain section, every default as the 3-D
+/// test's (its compliances lie within −10 to +8 % of the full block's at
+/// the default moduli, `tools/research/st4/out/site_medians_default.txt`),
+/// in seconds: the workspace's standing check of the probe. It replaces
+/// ST3's strip test (`soft_tissue_indentation.rs`, one fat layer, no
+/// preload, before the pre-stretch was turned).
+#[test]
+fn the_probe_section_matches_each_sites_measured_compliance() {
+    let case = Case {
+        section: Section::PlaneStrain,
+        ..Case::from_env()
+    };
+    let outside = site_medians(&case);
     assert!(outside.is_empty(), "outside the measured spread: {outside:?}");
 }
 
@@ -454,8 +470,10 @@ fn measure_the_site_medians() {
 fn measure_every_trial() {
     let case = Case::from_env();
     let mut list = trials();
-    if let Ok(name) = std::env::var("ST4_TRIAL") {
-        list.retain(|t| t.trial.contains(&name));
+    // `ST4_TRIAL`: the trials whose names contain any of these
+    // (comma-separated).
+    if let Ok(names) = std::env::var("ST4_TRIAL") {
+        list.retain(|t| names.split(',').any(|name| t.trial.contains(name.trim())));
     }
     if let Some(n) = env_f64("ST4_ONLY") {
         list.truncate(n as usize);
