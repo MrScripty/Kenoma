@@ -6171,8 +6171,8 @@
             ],
             "reference_angle": 0.2225794816,
             "range": [
-              -0.557632696,
-              0.557632696
+              -0.5663593423,
+              0.6190682857
             ],
             "source": "crisco2015"
           }
@@ -6221,8 +6221,8 @@
             ],
             "reference_angle": -0.2145436326,
             "range": [
-              -0.5873032933,
-              0.5873032933
+              -0.7532841052,
+              0.501607627
             ],
             "source": "crisco2015"
           }
@@ -9321,7 +9321,7 @@
                 ],
                 "radius": 0.00905,
                 "sense": "negative",
-                "least_turn": -1.97989861,
+                "least_turn": -2.0062530817,
                 "held": true,
                 "friction": 0.03
               }
@@ -9344,7 +9344,7 @@
                 ],
                 "radius": 0.00595,
                 "sense": "positive",
-                "least_turn": -2.0971132832,
+                "least_turn": -2.2229515223,
                 "held": true,
                 "friction": 0.03
               }
@@ -9538,7 +9538,7 @@
                 ],
                 "radius": 0.01235,
                 "sense": "positive",
-                "least_turn": -2.2075779132,
+                "least_turn": -2.1812234415,
                 "held": true,
                 "friction": 0.1
               }
@@ -9561,7 +9561,7 @@
                 ],
                 "radius": 0.00553,
                 "sense": "positive",
-                "least_turn": -2.0423891076,
+                "least_turn": -2.1682273467,
                 "held": true,
                 "friction": 0.1
               }
@@ -9703,7 +9703,7 @@
                 ],
                 "radius": 0.00162,
                 "sense": "positive",
-                "least_turn": -0.8361226375,
+                "least_turn": -0.8097681658,
                 "held": true,
                 "friction": 0.1
               }
@@ -9726,7 +9726,7 @@
                 ],
                 "radius": 0.00783,
                 "sense": "negative",
-                "least_turn": -2.2908989227,
+                "least_turn": -2.1650606836,
                 "held": true,
                 "friction": 0.1
               }
@@ -9837,7 +9837,7 @@
                 ],
                 "radius": 0.00092,
                 "sense": "negative",
-                "least_turn": -0.6372115272,
+                "least_turn": -0.6635659989,
                 "held": true,
                 "friction": 0.03
               }
@@ -9860,7 +9860,7 @@
                 ],
                 "radius": 0.00828,
                 "sense": "negative",
-                "least_turn": -2.3276510829,
+                "least_turn": -2.2018128438,
                 "held": true,
                 "friction": 0.03
               }
@@ -12849,7 +12849,7 @@
                   ],
                   "radius": 0.00286,
                   "sense": "negative",
-                  "least_turn": -1.1359678013,
+                  "least_turn": -1.162322273,
                   "held": true
                 }
               }
@@ -12871,7 +12871,7 @@
                   ],
                   "radius": 0.02891,
                   "sense": "positive",
-                  "least_turn": -2.8757012391,
+                  "least_turn": -3.0015394782,
                   "held": true
                 }
               }
@@ -13016,7 +13016,7 @@
                   ],
                   "radius": 0.00335,
                   "sense": "negative",
-                  "least_turn": -1.2375999644,
+                  "least_turn": -1.2639544361,
                   "held": true
                 }
               }
@@ -13038,7 +13038,7 @@
                   ],
                   "radius": 0.02786,
                   "sense": "positive",
-                  "least_turn": -2.8661471999,
+                  "least_turn": -2.991985439,
                   "held": true
                 }
               }
@@ -13183,7 +13183,7 @@
                   ],
                   "radius": 0.01942,
                   "sense": "negative",
-                  "least_turn": -2.4927690175,
+                  "least_turn": -2.5191234892,
                   "held": true
                 }
               }
@@ -13205,7 +13205,7 @@
                   ],
                   "radius": 0.00618,
                   "sense": "negative",
-                  "least_turn": -2.1250321385,
+                  "least_turn": -1.9991938994,
                   "held": true
                 }
               }
@@ -13350,7 +13350,7 @@
                   ],
                   "radius": 0.01844,
                   "sense": "negative",
-                  "least_turn": -2.4635598171,
+                  "least_turn": -2.4899142888,
                   "held": true
                 }
               }
@@ -13372,7 +13372,7 @@
                   ],
                   "radius": 0.00475,
                   "sense": "negative",
-                  "least_turn": -1.9259886614,
+                  "least_turn": -1.8001504223,
                   "held": true
                 }
               }
@@ -13517,7 +13517,7 @@
                   ],
                   "radius": 0.01804,
                   "sense": "negative",
-                  "least_turn": -2.4509082981,
+                  "least_turn": -2.4772627698,
                   "held": true
                 }
               }
@@ -13539,7 +13539,7 @@
                   ],
                   "radius": 0.01293,
                   "sense": "negative",
-                  "least_turn": -2.5823395602,
+                  "least_turn": -2.4565013212,
                   "held": true
                 }
               }
@@ -13668,7 +13668,7 @@
                   ],
                   "radius": 0.01403,
                   "sense": "negative",
-                  "least_turn": -2.2944064559,
+                  "least_turn": -2.3207609276,
                   "held": true
                 }
               }
@@ -13690,7 +13690,7 @@
                   ],
                   "radius": 0.00125,
                   "sense": "positive",
-                  "least_turn": -1.0247789206,
+                  "least_turn": -1.1506171597,
                   "held": true
                 }
               }
@@ -14062,30 +14062,34 @@
       {
         "coordinate": "thumb_cmc_flexion",
         "law": {
-          "linear": {
-            "stiffness": 0.6589014644,
+          "two_sided": {
             "rest": 0.0,
-            "low": -0.457276264,
-            "high": 0.457276264,
-            "wall": 7.1619724391
+            "below": 0.6667509862,
+            "above": 0.5850472046,
+            "low": -0.4499458812,
+            "high": 0.5127777342,
+            "wall_below": 6.0160568489,
+            "wall_above": 6.589014644
           }
         },
         "source": "kalshoven2024",
-        "note": "Derived from kalshoven2024 (full, 10 cadavers): the thumb CMC's moment is small until about 0.3 N m and then linear at 0.09-0.16 N m/deg, reaching 1 N m over 63.9 deg of FE. Here 0.3 N m at the walls, 26.2 deg either side of the CMC's zero (the ISB neutral since hand H2c, near kalshoven2024's 0 N m posture; before, the atlas's posture) (where 0.125 N m/deg more reaches 1 N m at the half-range, 32 deg), linear inside (0.0115 N m/deg) and 0.125 N m/deg beyond."
+        "note": "Derived from kalshoven2024 (full, 10 cadavers, 5 M and 5 F, 44.9 (14.7) y): the thumb CMC's moment is small until about 0.3 N m and then linear, reaching 1 N m at the range's end. Hand H2m: each direction apart, from the supplement's Appendix Tables 1 and 2 (the sexes' marginal means weighted equally): flexion to 35.47 deg at 0.115 N m/deg (F 0.11, M 0.12), extension to 32.45 deg at 0.105 (F 0.09, M 0.12). The walls lie 0.7 N m short of the ends (as for the axial rotation): 29.38 deg flexion and 25.78 deg extension, with 0.3 N m there and linear inside (0.010211 and 0.011637 N m/deg; the 0.3 N m and the linear inside are H2h's reading of the paper's pilot tests, judged). The rest is the CMC's zero (the ISB neutral since hand H2c, taken as kalshoven2024's 0 N m posture, judged). Before (H2h-H2l): 63.9 deg halved either way, walls at 26.2 deg, 0.0115 inside and 0.125 beyond (the split judged)."
       },
       {
         "coordinate": "thumb_cmc_abduction",
         "law": {
-          "linear": {
-            "stiffness": 0.6130648408,
+          "two_sided": {
             "rest": 0.0,
-            "low": -0.4886921906,
-            "high": 0.4886921906,
-            "wall": 7.1619724391
+            "below": 0.4504594185,
+            "above": 0.7359642878,
+            "low": -0.6660176426,
+            "high": 0.4076216468,
+            "wall_below": 8.0214091318,
+            "wall_above": 7.4484513367
           }
         },
         "source": "kalshoven2024",
-        "note": "Derived from kalshoven2024 as for FE, over 67.3 deg of AA: walls 28.0 deg either side, 0.0107 N m/deg inside and 0.125 N m/deg beyond."
+        "note": "Derived from kalshoven2024 as for FE, each direction apart (hand H2m; supplement Appendix Tables 1 and 2, the sexes weighted equally): abduction to 28.74 deg at 0.13 N m/deg (F 0.13, M 0.13), adduction to 43.16 deg at 0.14 (F 0.15, M 0.13); walls 0.7 N m short of the ends, 23.355 deg abduction and 38.16 deg adduction, 0.3 N m there and linear inside (0.012845 and 0.007862 N m/deg). Before (H2h-H2l): 67.3 deg halved either way, walls at 28.0 deg, 0.0107 inside and 0.125 beyond."
       },
       {
         "coordinate": "thumb_cmc_rotation",

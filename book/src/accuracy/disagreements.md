@@ -39,6 +39,7 @@ Everything here is as the reports of 28 and 29 November 2026 give it. The full c
 - **carpus round 7**, after merging H2j, passive round M2 and book pass W7, with the measured pisiform adopted and re-seated: 1,491 passed, 29 failed and 125 ignored; its one chapter-number failure (the same curl's step counts, 894 and 2,224) was then re-pinned. The pisiform's turns now pass, and flexor carpi ulnaris's lever at 20° of tilt fails.
 - **hand round H2k**, after merging carpus round 7, lane LS1 and the laboratories' lane L1, with the thumb's metacarpal seated on its trapezium: 1,499 passed, 33 failed and 126 ignored. The difference from carpus round 7 is LS1's four tests of the elbow flexors' load sharing (against measurement) and H2k's new test that every thumb muscle's path is continuous, which failed on flexor pollicis longus at the thumb's knuckle, a break older than the round; its five chapter-number failures were re-pinned.
 - **hand round H2l**, with the flexors held at their sheaths' measured pulleys and the thumb's lever description centred at the joint: the path test passes, and a new one over every path of the staged hand passes too: 1,501 passed, 32 failed and 126 ignored, the 32 those of hand round H2k less its path test.
+- **hand round H2m**, with the bent-wrist grip compared like for like (one new test against `mogk2003`, failing) and the thumb CMC's measured range in each direction: COUNT_H2M.
 
 So the merged model fails 32 tests: **31 against measurement**, and the check of the desktop application. The 31 are:
 
@@ -46,7 +47,7 @@ So the merged model fails 32 tests: **31 against measurement**, and the check of
 - the wrist's bones against CT, 2;
 - at the elbow, 7: bending strength at 15°, the bending and straightening curves against `pinter2010`, and lane LS1's four tests of how the elbow's flexors share a load;
 - at the shoulder, 1;
-- in the hand, 8: the default hand's squeeze and its grip with the wrist bent, and the staged hand's six;
+- in the hand, 8: the default hand's squeeze and its grip with the wrist bent (two tests since hand round H2m, below), and the staged hand's six;
 - in the nerves, 2.
 
 None fails against another form of the model itself. The relaxed elbow's stiffness, which failed before, now passes (below). Every test the run ignores (long measurements, and options such as the seated elbow) was left out of the count; the ignored ones below are as their rounds report them.
@@ -184,12 +185,12 @@ The default hand, H1, closes four lumped fingers on a handle. The hand with ever
 - *Cause* (found in passive round M2, fixed in hand round H2j): not the passive curve but the path. With the fingers fully open the extensors' knuckle pulleys wound one full turn more (extensor indicis 46 mm longer), because the pulley's turn window was centred on the hand's and the fingers' lines rather than on the tendon's end points. M1 had blamed the curve's extrapolation beyond 1.34 times the optimal length.
 - *Now:* the test passes; the paths are tested for continuity over the grasp's range. Extensor indicis still goes past the curve's measured range with the fingers closed (l 1.39), flagged, in balance at 0.11 of its greatest active force.
 
-**The default hand's grip with the wrist bent** (`arm_catchup`, `grip_strength_against_measurement_and_the_flexed_wrist`; uncovered in Q1).
+**The default hand's grip with the wrist bent** (`arm_catchup`, `grip_strength_against_measurement_and_the_flexed_wrist`, uncovered in Q1; and `grasp`, `grip_with_the_wrist_held_by_its_own_muscles_against_mogk2003`, new in hand round H2m).
 
-- *Measured:* men squeezed about 27 % less with the wrist bent toward the palm (O'Driscoll et al. 1992, as quoted by [McFarland et al. 2023](../appendix/sources.md#mcfarland2023)); the test asks for 20 to 30 %.
-- *Model:* 406 N at its strongest, with the wrist bent back 80°, and 332 N with the wrist bent 40° toward the palm: 18 % less. Before passive round M1 the two were 412 and 328 N, 20 % less, on the window's edge.
-- *Cause:* not traced. The strongest squeeze is within one standard deviation of the men's 402 N, and that part of the test passes.
-- *Planned:* none yet; the window is kept.
+- *Measured, like for like since hand round H2m:* with the wrist held by a splint, 46 % weaker at 30° toward the palm than straight (100 adults, 60 men and 40 women, not split by sex; [Bhardwaj et al. 2011](../appendix/sources.md#bhardwaj2011)); with the wrist held by its owner, 46 % weaker in men and 41 % in women at 45° (44 % with the sexes weighted equally; [Mogk and Keir 2003](../appendix/sources.md#mogk2003)). The tests ask for each within 10 points (a judged window). The test before compared the strongest squeeze anywhere with "27 % weaker in flexion", which is O'Driscoll's wrist at 15° of extension against 35° ([McFarland et al. 2023](../appendix/sources.md#mcfarland2023)): no flexed wrist was measured there, and the 402 N are men's and women's together.
+- *Model:* the laboratory's curve (the wrist braced) loses 6 % at 30°; with the wrist held by the model's own muscles it loses 13 % at 45°. Both fail. The strongest grip passes like for like: 386 N at the self-selected 35° of extension (−0.12 SD of 402 (131) N), and 307 N held straight (−0.14 SD of Mogk and Keir's men and women).
+- *Cause* (hand round H2m): from 80° of extension to 40° of flexion the long finger flexors' fibres shorten from 0.98 to 0.72–0.78 of their optimal length, and that gives 99 % of the model's fall; the finger extensors' passive pull gives 1 %; the interossei, which do not cross the wrist, give the same at every angle. Passive round M1's 20 → 18 % was its passive curve: the one it replaced gave the flexors extra pull bent back and the extensors extra resistance bent forward. Why living hands lose three times more is not known: the flexors' operating lengths are the chosen middle-of-range rule, not measured, and the extensors' passive resistance in a flexed fist is measured only in cadavers, unread (data requests).
+- *Planned:* measured FDS and FDP operating lengths; the full curves of Popp et al. 2023 and Lee and Sechachalam 2016.
 
 **The default hand's squeeze** (`grasp`, `a_held_weight_needs_a_squeeze_the_finger_flexors_make`).
 

@@ -2249,3 +2249,169 @@ fn the_steering_presses_each_finger_in_its_measured_share() -> TestResult {
     assert!(misses.is_empty(), "{}", misses.join("; "));
     Ok(())
 }
+
+/// Hand H2m: writes one pinch's balance as JSON for the collapse analysis
+/// (`tools/research/h2m/pinch_collapse.py`): the ten balanced coordinates and
+/// their angles in the posture, the muscles crossing them, their moment arms
+/// (`rows`, m), the pinch's moment per newton (`goal`, m: the muscles'
+/// moments must equal it times the load), each muscle's capacity (N), peak
+/// force and fibre length (rigid tendon), and the CMC's passive moment in
+/// the posture (`offset`, N·m) with each CMC law sampled over its range.
+#[allow(clippy::too_many_arguments)]
+fn write_pinch_balance(
+    arm: &Arm,
+    name: &str,
+    q: &DVector<f64>,
+    thumb_pad: &Vector3<f64>,
+    body: &str,
+    on_index: &Vector3<f64>,
+    into: &Vector3<f64>,
+    dir: &str,
+) -> TestResult {
+    let coordinates: Vec<usize> = PINCH_COORDINATES
+        .iter()
+        .map(|n| arm.coordinate(n).ok_or("no coordinate"))
+        .collect::<Result<_, _>>()?;
+    let muscles = crossing(arm, &coordinates, q)?;
+    let on_thumb = generalised(arm, "thumb_distal", thumb_pad, &(-into), q)?;
+    let on_finger = generalised(arm, body, on_index, into, q)?;
+    let list = |values: &[f64]| -> String {
+        values
+            .iter()
+            .map(|v| format!("{v}"))
+            .collect::<Vec<_>>()
+            .join(",")
+    };
+    let names = |items: &[&str]| -> String {
+        items
+            .iter()
+            .map(|n| format!("\"{n}\""))
+            .collect::<Vec<_>>()
+            .join(",")
+    };
+    let mut rows = Vec::new();
+    for &c in &coordinates {
+        let mut row = Vec::new();
+        for muscle in &muscles {
+            row.push(common::moment_arm(
+                arm,
+                muscle,
+                &arm.coordinates[c].name,
+                q,
+            )?);
+        }
+        rows.push(format!("[{}]", list(&row)));
+    }
+    let (mut upper, mut peak, mut fibre) = (Vec::new(), Vec::new(), Vec::new());
+    for muscle in &muscles {
+        upper.push(common::lp::capacity(arm, muscle, q)?);
+        let p = &arm.model.muscles()[arm.muscle(muscle).ok_or("no muscle")?].parameters;
+        peak.push(p.max_isometric_force);
+        fibre.push(
+            (common::path_length(arm, muscle, q)? - p.tendon_slack_length) / p.optimal_fiber_length,
+        );
+    }
+    let mut offset = vec![0.0; coordinates.len()];
+    let mut sampled = Vec::new();
+    for (c, law) in &cmc_laws(arm)? {
+        if let Some(i) = coordinates.iter().position(|k| k == c) {
+            offset[i] = law.moment(q[*c]);
+        }
+        let [low, high] = arm.coordinates[*c].range;
+        let points: Vec<String> = (0..=200)
+            .map(|k| {
+                let a = low + (high - low) * f64::from(k) / 200.0;
+                format!("[{a},{}]", law.moment(a))
+            })
+            .collect();
+        sampled.push(format!(
+            "\"{}\":[{}]",
+            arm.coordinates[*c].name,
+            points.join(",")
+        ));
+    }
+    let angles: Vec<f64> = coordinates.iter().map(|&c| q[c]).collect();
+    let goal: Vec<f64> = coordinates
+        .iter()
+        .map(|&c| -(on_thumb[c] + on_finger[c]))
+        .collect();
+    let muscle_names: Vec<&str> = muscles.iter().map(String::as_str).collect();
+    let json = format!(
+        "{{\"pinch\":\"{name}\",\"coordinates\":[{}],\"q\":[{}],\"muscles\":[{}],\"rows\":[{}],\"goal\":[{}],\"upper\":[{}],\"peak\":[{}],\"fibre\":[{}],\"offset\":[{}],\"laws\":{{{}}}}}",
+        names(&PINCH_COORDINATES),
+        list(&angles),
+        names(&muscle_names),
+        rows.join(","),
+        list(&goal),
+        list(&upper),
+        list(&peak),
+        list(&fibre),
+        list(&offset),
+        sampled.join(",")
+    );
+    std::fs::write(format!("{dir}/pinch_{name}.json"), json)?;
+    Ok(())
+}
+
+/// Hand H2m: the three pinches' balances in their postures (posed as
+/// `pinch_between_the_thumb_and_the_index_against_the_norms` poses them),
+/// written to the directory `KENOMA_PINCH_OUT` names, for
+/// `tools/research/h2m/pinch_collapse.py`. Not a check; run on demand.
+#[test]
+#[ignore = "writes files for tools/research/h2m/pinch_collapse.py; set KENOMA_PINCH_OUT"]
+fn export_the_pinch_balances_for_the_collapse_analysis() -> TestResult {
+    let dir = std::env::var("KENOMA_PINCH_OUT").map_err(|_| "set KENOMA_PINCH_OUT")?;
+    let arm = hand_arm()?;
+    let thickness = arm.definition.hand.as_ref().ok_or("no hand")?.handle_pad;
+    let pulp_on =
+        |q: &DVector<f64>| -> Result<Target, Box<dyn Error>> { pulp_to_pulp(&arm, q, thickness) };
+    let side_of = |q: &DVector<f64>| -> Result<(Vector3<f64>, Vector3<f64>), Box<dyn Error>> {
+        let kinematics = arm.model.skeleton().kinematics(q)?;
+        let (pip, dip) = (
+            *kinematics.origin(arm.body("index_middle").ok_or("no body")?.link)?,
+            *kinematics.origin(arm.body("index_distal").ok_or("no body")?.link)?,
+        );
+        let towards = *kinematics.origin(arm.body("index_proximal").ok_or("no body")?.link)?
+            - *kinematics.origin(arm.body("middle_proximal").ok_or("no body")?.link)?;
+        let along = (dip - pip).normalize();
+        let radial = (towards - along * along.dot(&towards)).normalize();
+        Ok(((pip + dip) / 2.0 + radial * 0.008, radial))
+    };
+    let key_on = |q: &DVector<f64>| -> Result<Target, Box<dyn Error>> {
+        let (side, radial) = side_of(q)?;
+        Ok((side + radial * 2.0 * thickness, radial))
+    };
+    for (name, index, cmc, thumb) in [
+        ("tip", NATARAJ_INDEX, COONEY_TIP, NATARAJ_THUMB),
+        ("palmar", [48.0, 0.0, 50.0, 0.0], COONEY_TIP, NATARAJ_THUMB),
+        (
+            "key",
+            [20.0, 0.0, 35.0, 20.0],
+            COONEY_LATERAL,
+            [17.0, 0.0, 23.0],
+        ),
+    ] {
+        if name == "key" {
+            let (q, _) = posed_pinch(&arm, index, cmc, thumb, thickness, &key_on)?;
+            let (side, radial) = side_of(&q)?;
+            let pad = side + radial * thickness;
+            write_pinch_balance(
+                &arm,
+                name,
+                &q,
+                &pad,
+                "index_middle",
+                &side,
+                &(-radial),
+                &dir,
+            )?;
+        } else {
+            let (q, _) = posed_pinch(&arm, index, cmc, thumb, thickness, &pulp_on)?;
+            let centre = pulp(&arm, "index_distal", "index_tip", &q, thickness)?.0;
+            let normal = pulp_on(&q)?.1;
+            let at = centre + normal * thickness;
+            write_pinch_balance(&arm, name, &q, &at, "index_distal", &at, &(-normal), &dir)?;
+        }
+    }
+    Ok(())
+}

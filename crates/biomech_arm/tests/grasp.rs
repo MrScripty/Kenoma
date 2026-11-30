@@ -13,7 +13,7 @@ use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::grasp::{HandleContact, GRASP};
 use biomech_arm::passive_range;
-use biomech_arm::strength::Protocol;
+use biomech_arm::strength::{Protocol, VOLUNTARY};
 use biomech_arm::Arm;
 use common::hand::every_10_ms;
 use common::{moment_arm, pose, strength_as, TestResult};
@@ -218,9 +218,13 @@ fn lever(arm: &Arm) -> Result<f64, Box<dyn Error>> {
 
 #[test]
 fn grip_strength_compared_with_measurements() -> TestResult {
-    // Maximal grip with the wrist where the men chose it, 402.1 (SD 131.4) N
-    // (O'Driscoll et al. 1992, as quoted by mcfarland2023; R18e section
-    // 7.3), and about 27 per cent weaker with the wrist moved into flexion.
+    // Maximal grip with the wrist where its owner chose it (35° of
+    // extension), 402.1 (SD 131.4) N, men and women together (O'Driscoll et
+    // al. 1992, as quoted by mcfarland2023; R18e section 7.3). Hand H2m:
+    // mcfarland2023's "about 27 per cent weaker shifted in flexion" is the
+    // wrist at 15° of extension against 35°; O'Driscoll tested no flexed
+    // wrist. The flexed wrist is compared like for like in
+    // `grip_with_the_wrist_held_by_its_own_muscles_against_mogk2003`.
     let arm = grasping_arm()?;
     println!("wrist flexion: grip force N");
     let mut best = (0.0_f64, 0.0);
@@ -247,6 +251,131 @@ fn grip_strength_compared_with_measurements() -> TestResult {
         flexed < strongest,
         "grip with the wrist flexed {flexed:.0} N"
     );
+    Ok(())
+}
+
+/// Hand H2m: the largest grip with nothing but the muscles holding the
+/// wrist, as when a person holds a dynamometer whose squeeze is internal to
+/// the hand: the closing moment at the knuckles over the squeeze's lever,
+/// with the muscles' moments about wrist flexion and deviation balanced,
+/// each muscle between rest (0) and its tendon force at the voluntary
+/// ceiling (`VOLUNTARY`, tendon in balance, as the grasp laboratory). Returns
+/// the grip and the muscles at their ceiling.
+fn grip_with_the_wrist_held(arm: &Arm, wrist: f64) -> Result<(f64, Vec<String>), Box<dyn Error>> {
+    let grasp = arm.definition.grasp.as_ref().ok_or("no grasp")?;
+    let q = with_grasp(
+        arm,
+        pose(arm, &[("elbow_flexion", 90.0), ("wrist_flexion", wrist)])?,
+        grasp.handle.closure.to_degrees(),
+    )?;
+    let balanced = [
+        arm.coordinate("wrist_flexion").ok_or("no wrist")?,
+        arm.coordinate("wrist_deviation").ok_or("no deviation")?,
+        arm.coordinate(GRASP).ok_or("no grasp")?,
+    ];
+    let skeleton = arm.model.skeleton();
+    let kinematics = skeleton.kinematics(&q)?;
+    let mut names = Vec::new();
+    let mut columns = Vec::new();
+    let mut upper = Vec::new();
+    for muscle in arm.model.muscles() {
+        let path = muscle.path.state_in(skeleton, &q, &kinematics)?;
+        let arms: Vec<f64> = balanced.iter().map(|&c| path.moment_arms[c]).collect();
+        if arms.iter().all(|r| r.abs() < 1e-9) {
+            continue;
+        }
+        let ceiling = muscle
+            .parameters
+            .equilibrium(path.length, 0.0, VOLUNTARY)
+            .map_or(0.0, |state| state.tendon_force);
+        names.push(muscle.name.clone());
+        columns.push(arms);
+        upper.push(ceiling);
+    }
+    let rows = nalgebra::DMatrix::from_fn(3, columns.len(), |i, j| columns[j][i]);
+    let goal = DVector::from_column_slice(&[0.0, 0.0, 1.0]);
+    let (closing, forces) = common::lp::largest(&rows, &goal, &upper).ok_or("no solution")?;
+    let at_ceiling = names
+        .into_iter()
+        .zip(forces.iter().zip(&upper))
+        .filter(|(_, (f, u))| **u > 0.0 && **f >= 0.99 * **u)
+        .map(|(n, _)| n)
+        .collect();
+    Ok((closing / lever(arm)?, at_ceiling))
+}
+
+#[test]
+fn grip_with_the_wrist_held_by_its_own_muscles_against_mogk2003() -> TestResult {
+    // Hand H2m. Measured (mogk2003, full; 5 M, 23.0 (1.6) y, and 5 F,
+    // 25.2 (1.1) y; seated, elbow 105°, the forearm on a platform and the
+    // hand and wrist unsupported, so the subject held the wrist; MIE
+    // dynamometer, 5.0 cm span; Table 2, forearm neutral): men 393 (97) N
+    // with the wrist neutral and 213 (69) N at 45° of flexion; women
+    // 249 (30) and 146 (19) N. Derived: each sex's loss at 45°, men 45.8,
+    // women 41.4 per cent; the sexes weighted equally 43.6 per cent; the
+    // neutral grip's pooled norm 321 (102) N (the mixture of the sexes with
+    // equal weights). Like for like, the model holds its wrist with its own
+    // muscles (`grip_with_the_wrist_held`), the elbow at 90° (105° measured,
+    // judged near enough for the wrist), the forearm at its zero.
+    // - The neutral grip within 1 SD of the pooled norm.
+    // - The loss at 45° of flexion within 10 points of 43.6 per cent
+    //   (judged window: no subject-level spread of the loss is printed). The
+    //   other studies agree: 46 per cent at 30° with the wrist splinted
+    //   (bhardwaj2011, 100 adults, 60 M, 40 F, not split by sex), about 33
+    //   per cent at 28° against the subjects' "neutral" (caumes2019).
+    // - The strongest posture in extension, from 15° to 50° (judged band:
+    //   the measured peaks lie at 15-35°, odriscoll1992grip's at 35°,
+    //   li2002wrist's at 20°; at 45-47° grip is 0-20 per cent below them,
+    //   and no study went past 50°).
+    let arm = grasping_arm()?;
+    let mut best = (0.0_f64, 0.0);
+    println!("wrist flexion: grip with the wrist held by its muscles, N");
+    for step in -16..=10 {
+        let wrist = 5.0 * f64::from(step);
+        let (force, _) = grip_with_the_wrist_held(&arm, wrist)?;
+        println!("{wrist:.0}°: {force:.0}");
+        if force > best.0 {
+            best = (force, wrist);
+        }
+    }
+    let (neutral, binding) = grip_with_the_wrist_held(&arm, 0.0)?;
+    let (flexed, binding_flexed) = grip_with_the_wrist_held(&arm, 45.0)?;
+    let loss = 1.0 - flexed / neutral;
+    let mixture = |men: (f64, f64), women: (f64, f64)| {
+        let mean = (men.0 + women.0) / 2.0;
+        let variance =
+            (men.1 * men.1 + women.1 * women.1) / 2.0 + ((men.0 - women.0) / 2.0).powi(2);
+        (mean, variance.sqrt())
+    };
+    let (norm, sd) = mixture((393.0, 97.0), (249.0, 30.0));
+    let measured_loss = ((1.0 - 213.0 / 393.0) + (1.0 - 146.0 / 249.0)) / 2.0;
+    println!(
+        "neutral {neutral:.0} N ({:+.2} SD of the pooled {norm:.0} ({sd:.0}) N), at its ceiling: {}",
+        (neutral - norm) / sd,
+        binding.join(", ")
+    );
+    println!(
+        "45° of flexion {flexed:.0} N, {:.1} per cent less (mogk2003, sexes equal: {:.1}), at its ceiling: {}",
+        100.0 * loss,
+        100.0 * measured_loss,
+        binding_flexed.join(", ")
+    );
+    println!("strongest {:.0} N at {:.0}°", best.0, best.1);
+    let mut misses = Vec::new();
+    if ((neutral - norm) / sd).abs() >= 1.0 {
+        misses.push(format!("neutral grip {neutral:.0} N"));
+    }
+    if (loss - measured_loss).abs() > 0.10 {
+        misses.push(format!(
+            "the grip falls {:.1} per cent at 45° of flexion, where mogk2003's subjects lost {:.1}",
+            100.0 * loss,
+            100.0 * measured_loss
+        ));
+    }
+    if !(-50.0..=-15.0).contains(&best.1) {
+        misses.push(format!("strongest at {:.0}°", best.1));
+    }
+    assert!(misses.is_empty(), "{}", misses.join("; "));
     Ok(())
 }
 
