@@ -189,7 +189,7 @@ The 51 fall into five groups:
   - `arm_part` ×2: the fit-to-person wrist column; 81.75 N·m.
   - The chapters were updated to the same numbers.
 
-After the re-pins and the scaling fix the re-pinned binaries were re-run: `scaling`, `arm`, `arm_part` pass; `atlas_shoulder`, `real_elbow`, `arm_catchup` fail only on the tests listed above. See §6 for the count on the final, merged model.
+After the re-pins and the scaling fix the re-pinned binaries were re-run: `scaling`, `arm`, `arm_part` pass; `atlas_shoulder`, `real_elbow`, `arm_catchup` fail only on the tests listed above. See §6 for the count on the final model.
 
 **Model-own pins re-pinned only; no measured window was loosened.** One attempted edit, removing FDS and FDP from the held-tendons window, was refused by the session's safety check and is not made. The window stands, and the failure is reported (§2.3).
 
@@ -206,9 +206,17 @@ After the re-pins and the scaling fix the re-pinned binaries were re-run: `scali
 2. **The interossei's constant 27 % share of the grip** is now the largest reason the flexed-wrist loss is short. Is a measurement of the intrinsics' share in a power grip, against wrist angle, worth a research lane?
 3. **Delp's bending at 40° moved from +1.60 to +2.37 SD**, while the curve's shape moved toward his. The finger flexors are now the main excess. Delp's men had their fingers banded flexed, which the lumped hand cannot pose (carpus chapter).
 
-## 6. After merging the base
+## 6. The final model and the base
 
-(Filled in at hand-back.)
+**Workspace on the final model** (commit `2b636760`, all re-pins in; measure profile, 45 W): **1,515 passed, 40 failed, 131 ignored.**
+- H2q's 35, less Holzbaur's men (now pass), plus the held-tendons window: 35.
+- The two pulley construction checks (`carpus_round3`, `arm_catchup`): 2.
+- On the merged base before this round: `tissue_belly` ×2 and `tissue_muscles` (drift 0.0038 on the base model too): 3.
+- So 34 against measurement, 2 of the model's own construction, 3 base tissue failures and the desktop check. No other test changed outcome; the 9 re-pinned chapter-number tests and the scaling test pass.
+
+**Other checks on the final model:** `arm_builder --check` passes; `python3 tools/book/sources.py check` 2,547 sources ok; `./book/build.sh` built (the usual mdbook-katex version warning); `node tools/labcheck/labcheck.mjs` 113 laboratories, 0 failed; clippy clean.
+
+**The base:** `feature/accurate-arm-baseline` had no new commits since `7b39dec5` when the round handed back, so there was nothing to merge.
 
 ## Sources
 
