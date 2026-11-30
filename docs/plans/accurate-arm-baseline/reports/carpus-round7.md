@@ -267,6 +267,8 @@ Run on the final model, measure profile, 45 W.
 
 So the merged branch fails **28: 27 against measurement and the desktop check**, every one listed in 8.2 or above. The merge conflicts were the carpus chapter (W7 had written carpus rounds 5 and 6 into it; its text was kept and brought to this round), `whole-arm-1d.md` and `real-elbow.md` (quotes, re-measured), and the ledger and book-pass file (both sides kept). W7's "being adopted" sentences in `evidence.md`, `limits.md`, `anatomy.md`, `disagreements.md` and the glossary now say what was adopted.
 
+**Then LS1** (`34bf49d4`, the base at `86778790`: four elbow-flexor load-sharing tests, no model change). Run on this model, `flexor_sharing` fails its four tests with the same numbers LS1 reports (BA/BL 1.34 supine at 7.2 N·m, BR/BL 1.00 prone, brachioradialis −2.33 SD, biceps +3.59 SD against `grinspan2023`): FCU is not among the muscles they read. With them the branch fails 32 (31 against measurement and the desktop check), as LS1 counted on the base. `sources.py check`: 2,486 ok after the merge. The workspace was not run a fourth time.
+
 ## 9. Sources
 
 **New** (`reference/sources/carpus-round7.toml`): `ombaba2010`, `adamczyk2008`, `moraux2012` (helper, abstracts).
