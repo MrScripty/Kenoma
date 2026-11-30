@@ -151,7 +151,15 @@
 //!    its line muscle's to 0.78–1.09; on 6 and 5 mm cubes brachialis gives
 //!    0.87 and 0.88 at 12°, where it gave 0.76 and 0.77
 //!    (`tests/tissue_muscles.rs`). [`BodySettings::tie_outer_nodes`] turns
-//!    the step off.
+//!    the step off. Each whole cube and the cut cubes tied to it share one
+//!    volume law ([`BodySettings::aggregate_volume`], lane S1 after R34a):
+//!    with one law per cube the tied cut cubes carried a pressure no load
+//!    set, held by hidden tie reactions, and the stress at every cut surface
+//!    was wrong whatever the cubes' size. That over-constraint also stiffened
+//!    the cut layer: on 7.5 mm cubes a tied spindle's pull fell from 0.93 to
+//!    0.85 of its line muscle's with one law per aggregate (0.93 on 5 mm), so
+//!    part of the ties' measured gain above was the fault's
+//!    (`reports/tissue-s1-stress.md`).
 //!
 //! The line muscle's peak force is computed here, not read: the specific
 //! tension times the volume enclosed by the muscle's atlas surface, over the
@@ -251,6 +259,16 @@ pub struct BodySettings {
     /// the module description). The bound nodes are never tied. On in
     /// [`Self::with_spacing`]; off builds the bodies as before.
     pub tie_outer_nodes: bool,
+    /// With [`Self::tie_outer_nodes`], whether each whole cube and the cut
+    /// cubes tied to it share one volume law
+    /// ([`biomech::tissue::solid::Solid::with_aggregates`], lane S1 after
+    /// R34a): with one law per cube, the tied cut cubes carry a pressure no
+    /// load sets, held by hidden tie reactions, which spoils the stress at
+    /// every cut surface (`reports/r34a-traction-recovery.md`,
+    /// `reports/tissue-s1-stress.md`). On in [`Self::with_spacing`] since
+    /// lane S1 (the default curl met its checks with it); off gives each
+    /// cube its own law, as before. Ignored without ties.
+    pub aggregate_volume: bool,
     /// Whether each muscle cube's fibres take the change of length of the
     /// fibre path through it (its gain `κ` is that path's length through
     /// the belly over the optimal fibre length) rather than the belly's
@@ -325,6 +343,11 @@ pub struct BodySettings {
     /// moment moved by 4.7–10.7 mN·m, within R14f's 12 mN·m bound
     /// (`docs/plans/accurate-arm-baseline/reports/soft-tissue-st1.md`).
     pub filler: bool,
+    /// Soft-tissue rounds ST2/ST3: the skin and subcutaneous fat, and the
+    /// elbow's fat pads, as layer bodies ([`crate::tissue_soft`]), built
+    /// only when every body of the definition is. Staged:
+    /// [`crate::tissue_soft::DEFAULT_SOFT`] (none) in [`Self::with_spacing`].
+    pub soft: crate::tissue_soft::SoftParts,
 }
 
 /// How far from an enthesis's footprint, in cube edges, its tendon's cube
@@ -353,6 +376,7 @@ impl BodySettings {
             distance_band: 0.012,
             resting_activation: 0.02,
             tie_outer_nodes: true,
+            aggregate_volume: true,
             path_gain: true,
             fibres: true,
             internal_tendons: true,
@@ -363,6 +387,7 @@ impl BodySettings {
             fascia: crate::tissue_fascia::DEFAULT_PARTS,
             own_cube_edges: true,
             filler: true,
+            soft: crate::tissue_soft::DEFAULT_SOFT,
         }
     }
 
@@ -1999,6 +2024,8 @@ pub struct TissueArm {
     pub settings: BodySettings,
     /// The fascia's membranes, when [`BodySettings::fascia`] builds any.
     pub fascia: crate::tissue_fascia::FasciaFacts,
+    /// The skin and fat, when [`BodySettings::soft`] builds any.
+    pub soft: crate::tissue_soft::SoftFacts,
 }
 
 /// What is kept of a body once it is part of a [`TissueArm`].
@@ -2457,12 +2484,21 @@ impl TissueArm {
                 facts.unreached_cubes = aggregation.unreached_count();
                 facts.tied_nodes = aggregation.extension.tied().len();
                 facts.free_outer_nodes = aggregation.free_outer.len();
-                solid
-                    .with_extension(aggregation.extension)
-                    .map_err(|source| TissueArmError::Lattice {
+                let lattice_error =
+                    |source: biomech::tissue::solid::SolidError| TissueArmError::Lattice {
                         muscle: body.name.clone(),
                         source: source.into(),
-                    })?
+                    };
+                let solid = solid
+                    .with_extension(aggregation.extension)
+                    .map_err(lattice_error)?;
+                if settings.aggregate_volume {
+                    solid
+                        .with_aggregates(&aggregation.roots)
+                        .map_err(lattice_error)?
+                } else {
+                    solid
+                }
             } else {
                 solid
             };
@@ -2632,6 +2668,20 @@ impl TissueArm {
         } else {
             crate::tissue_fascia::FasciaFacts::default()
         };
+        // Soft-tissue rounds ST2/ST3 (staged): after the fascia, so that
+        // the layer bodies come last.
+        let soft = if settings.soft.any() && whole_arm {
+            crate::tissue_soft::add_soft(
+                &mut tissue,
+                arm,
+                bones,
+                &infos,
+                settings.soft,
+                settings.spacing,
+            )?
+        } else {
+            crate::tissue_soft::SoftFacts::default()
+        };
         Ok(Self {
             tissue,
             bodies: infos,
@@ -2639,6 +2689,7 @@ impl TissueArm {
             pairs,
             settings: *settings,
             fascia,
+            soft,
         })
     }
 

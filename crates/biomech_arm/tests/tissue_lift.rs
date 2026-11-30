@@ -168,6 +168,10 @@ fn build_as(load: f64, filler: Option<bool>) -> Result<TissueElbow, Box<dyn Erro
                 Some(on) => on,
                 None => common::filler(settings.filler)?,
             };
+            // Lane S1: `TISSUE_VOLUME=aggregate|cube`.
+            settings.aggregate_volume = common::aggregate_volume(settings.aggregate_volume)?;
+            // Soft-tissue rounds ST2/ST3: `TISSUE_SOFT=skin|pads|all|none`.
+            settings.soft = common::soft(settings.soft)?;
             settings
         },
         &SolveSettings {

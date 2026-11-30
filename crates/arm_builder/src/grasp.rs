@@ -261,6 +261,8 @@ pub fn build(
                 },
                 (&on_hand, &on_fingers),
             )?,
+            // Set once the digits are built (`finger_anchor.rs`).
+            interphalangeal_excursion: 0.0,
             source: tendon.source.clone(),
             note: format!(
                 "Held over the knuckles at a moment arm of {:.1} mm ({}); its first point on the hand is kept (lifted on its side to {:.0} mm outside the pulley where the atlas puts it within), its later points give way to an end on the fingers, at least {:.0} mm beyond the knuckles' axis and as far as keeps the tendon's length. {}",

@@ -134,11 +134,115 @@ const CENTRE_MARGIN: f64 = 3.0;
 /// (constructed: the articular surface and the styloid; the carpus sits on
 /// them).
 const HAND_REGION: f64 = 20.0;
-/// The glenoid: scapula vertices within the atlas head's radius and this
-/// margin of its centre, mm (constructed).
-const GLENOID_REACH: f64 = 8.0;
+/// The glenoid patch, by R18c's rule (`tools/research/r18c/r18c_atlas_shoulder.py`,
+/// reports/r18c-shoulder-joints.md section 1.1): scapula vertices less than
+/// this far outside the atlas head's sphere, mm ...
+const GLENOID_GAP_MAX: f64 = 5.0;
+/// ... whose outward normal lies within this angle of the direction to the
+/// head's centre, degrees, connected on the mesh to the vertex nearest it.
+const GLENOID_CONE_DEG: f64 = 40.0;
+/// Own-mesh stage 4a: the glenohumeral joint space the mean head is seated
+/// at, mm: the median bone gap from the glenoid patch to the head's sphere
+/// equal to the measured combined cartilage of the head and the glenoid
+/// (derived). `carlson2023` (Tables 1 and 3; 16 fresh cadavers, 7 M 73.6 y,
+/// 9 F 81.6 y, sections): head 1.74 (M) and 1.48 (F), glenoid 2.31 and
+/// 2.00 mm, so 4.05 (M) and 3.48 (F); `schleich2017` (Table 2; 38 living
+/// adults, 19 F 19 M, 24.3 y, 3 T MRI; no sex split): head 1.39, glenoid
+/// 1.44 mm over its nine zones each, 2.83 mm. Pooled by subject within each
+/// sex, men (7 x 4.05 + 19 x 2.83) / 26 = 3.16 and women (9 x 3.48 + 19 x
+/// 2.83) / 28 = 3.04 mm; the sexes weighted equally, 3.10 mm. The atlas's
+/// own median gap is 3.4 mm (R18c), inside the two studies' 2.83-3.77 mm.
+const GLENOHUMERAL_SPACE: f64 = 3.10;
 
 type Error = Box<dyn std::error::Error>;
+
+/// R18c's glenoid patch: the scapula's vertices less than `GLENOID_GAP_MAX`
+/// outside the head's sphere whose outward normal lies within
+/// `GLENOID_CONE_DEG` of the direction to its centre, connected on the mesh
+/// to the one nearest the centre.
+fn glenoid_patch(
+    scapula: &TriangleMesh,
+    centre: &Vector3<f64>,
+    radius: f64,
+) -> Result<Vec<Vector3<f64>>, Error> {
+    let vertices = scapula.vertices();
+    let normals = scapula.vertex_normals();
+    let cone = GLENOID_CONE_DEG.to_radians().cos();
+    let candidate: Vec<bool> = vertices
+        .iter()
+        .zip(&normals)
+        .map(|(p, n)| {
+            let to_centre = centre - p;
+            to_centre.norm() - radius < GLENOID_GAP_MAX && n.dot(&to_centre.normalize()) > cone
+        })
+        .collect();
+    let mut neighbours: Vec<Vec<usize>> = vec![Vec::new(); vertices.len()];
+    for t in scapula.triangles() {
+        for k in 0..3 {
+            let (a, b) = (t[k] as usize, t[(k + 1) % 3] as usize);
+            if candidate[a] && candidate[b] {
+                neighbours[a].push(b);
+                neighbours[b].push(a);
+            }
+        }
+    }
+    let seed = (0..vertices.len())
+        .filter(|&i| candidate[i])
+        .min_by(|&a, &b| {
+            (vertices[a] - centre)
+                .norm()
+                .total_cmp(&(vertices[b] - centre).norm())
+        })
+        .ok_or("no glenoid: no scapula vertex faces the humeral head")?;
+    let mut inside = vec![false; vertices.len()];
+    inside[seed] = true;
+    let mut stack = vec![seed];
+    while let Some(i) = stack.pop() {
+        for &j in &neighbours[i] {
+            if !inside[j] {
+                inside[j] = true;
+                stack.push(j);
+            }
+        }
+    }
+    Ok((0..vertices.len())
+        .filter(|&i| inside[i])
+        .map(|i| vertices[i])
+        .collect())
+}
+
+/// The median bone gap from the glenoid patch to a head's sphere, mm
+/// (R18c's reading: the upper median of the sorted gaps).
+fn median_gap(patch: &[Vector3<f64>], centre: &Vector3<f64>, radius: f64) -> f64 {
+    let mut gaps: Vec<f64> = patch.iter().map(|p| (p - centre).norm() - radius).collect();
+    gaps.sort_by(f64::total_cmp);
+    gaps[gaps.len() / 2]
+}
+
+/// How far along `direction` from `centre` a head of `radius` stands at the
+/// median gap `space` from the patch (bisection; the gap grows along it).
+fn seat_along(
+    patch: &[Vector3<f64>],
+    centre: &Vector3<f64>,
+    direction: &Vector3<f64>,
+    radius: f64,
+    space: f64,
+) -> Result<f64, Error> {
+    let gap = |d: f64| median_gap(patch, &(centre + d * direction), radius) - space;
+    let (mut lo, mut hi) = (-10.0, 10.0);
+    if gap(lo) > 0.0 || gap(hi) < 0.0 {
+        return Err("the glenohumeral joint space is not reached within 10 mm".into());
+    }
+    for _ in 0..80 {
+        let mid = 0.5 * (lo + hi);
+        if gap(mid) < 0.0 {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Ok(0.5 * (lo + hi))
+}
 
 fn matrix4(v: &Value) -> Result<Matrix4<f64>, Error> {
     let rows = v.as_array().ok_or("frame is not a list")?;
@@ -708,11 +812,12 @@ fn run() -> Result<bool, Error> {
     );
     let mean_flexion = angle_about(&y, &rotation(&q_u).column(1).into(), &mean_axis.1);
 
-    // The shoulder: the scapula stays, so the mean head (larger than the
-    // atlas's) is seated against the atlas glenoid as the atlas head was:
-    // its centre moved out from the glenoid by the difference of the two
-    // heads' sphere radii (constructed). Without this the mean head would
-    // stand into the glenoid by that difference.
+    // The shoulder: the scapula stays, and the mean head (larger than the
+    // atlas's) is seated against the atlas glenoid by a measured rule: along
+    // the line from the glenoid patch's centroid to the atlas head's centre,
+    // where the median bone gap from the patch to the mean head's sphere is
+    // the measured joint space (own-mesh stage 4a; stage 3 had moved it out
+    // by the difference of the two radii, constructed).
     let head_atlas = atlas_points["humerus/humeral_head_centre"];
     let head_r_atlas = fitted_radius("humeral_head")?;
     let (head_mean_local, head_scale) = carry(
@@ -727,18 +832,19 @@ fn run() -> Result<bool, Error> {
     let scapula = parse_obj(&scapula_text)?
         .transformed(&axes, &Vector3::zeros())?
         .welded();
-    let glenoid: Vec<Vector3<f64>> = scapula
-        .vertices()
-        .iter()
-        .filter(|p| (*p - head_atlas).norm() < head_r_atlas + GLENOID_REACH)
-        .copied()
-        .collect();
-    if glenoid.is_empty() {
-        return Err("no scapula vertices near the humeral head".into());
-    }
+    let glenoid = glenoid_patch(&scapula, &head_atlas, head_r_atlas)?;
     let glenoid_centre = procrustes::centroid(&glenoid);
     let out_of_glenoid = (head_atlas - glenoid_centre).normalize();
-    let wanted = head_atlas + (r_mean - head_r_atlas) * out_of_glenoid;
+    let atlas_space = median_gap(&glenoid, &head_atlas, head_r_atlas);
+    let along = seat_along(
+        &glenoid,
+        &head_atlas,
+        &out_of_glenoid,
+        r_mean,
+        GLENOHUMERAL_SPACE,
+    )?;
+    let wanted = head_atlas + along * out_of_glenoid;
+    let mean_space = median_gap(&glenoid, &wanted, r_mean);
     let shift = wanted - apply(&h_atlas.frame, &head_mean_local);
     let humerus_place = frame(&Matrix3::identity(), &shift) * h_atlas.frame;
 
@@ -873,7 +979,12 @@ fn run() -> Result<bool, Error> {
             "donors": per_donor,
         },
         "shoulder": {
-            "rule": format!("the mean head's centre moved from the atlas head's centre out of the glenoid (scapula FJ3384 vertices within the atlas head's radius plus {GLENOID_REACH} mm) by the difference of the two heads' sphere radii"),
+            "rule": format!("own-mesh stage 4a: the mean head's centre moved from the atlas head's centre along the line from the glenoid patch's centroid (R18c's patch on scapula FJ3384: vertices less than {GLENOID_GAP_MAX} mm outside the atlas head's sphere, their normal within {GLENOID_CONE_DEG} degrees of the head's centre, connected to the vertex nearest it) until the median bone gap from the patch to the mean head's sphere is the measured glenohumeral joint space, {GLENOHUMERAL_SPACE} mm (carlson2023 and schleich2017, pooled by subject, the sexes weighted equally; derived)"),
+            "glenoid_patch_vertices": glenoid.len(),
+            "joint_space_mm": GLENOHUMERAL_SPACE,
+            "atlas_median_gap_mm": round(atlas_space),
+            "mean_median_gap_mm": round(mean_space),
+            "moved_along_mm": round(along),
             "atlas_head_radius_mm": round(head_r_atlas),
             "mean_head_radius_mm": round(r_mean),
             "shift_mm": json_point(&shift),

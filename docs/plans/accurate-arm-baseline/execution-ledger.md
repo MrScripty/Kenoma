@@ -3730,6 +3730,28 @@ working branch at `7a2f491c` (`482663fc`) before the workspace run. No helper. 4
 - **Records:** roadmap row and step 10; `book-pass-numbers.md` "From neurovascular round 4"; data requests 1.NV4.
 - **After merging `614c3c59`** (carpus round 6's pisiform): `nerves.json` regenerated; Mihata 6.84 % (passes), wrist 0.08 % and Table 1 0.10–0.14 mm (fail), slack length 738 mm, frictionless 2.07 %, living wrist moment 0.16 %; chapters re-measured, `arm_nerves` 3/3, `nerves` 17/19 (report 6b).
 
+## 2026-11-30 — Hand round H2q: why the gathered pinches meet at the thumb CMC's flexion end; the squeeze test's share; FPB's insertion
+
+Branch `worktree-agent-a3bee594ae33703a9` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `1fda5f60`. Report: `reports/hand-h2q.md`. One research helper (segment lengths by sex, Cooney's zero and joints, a chuck posture, the radial sesamoid, FDP:FDS in vivo). CPU 45 W; no wall time compared.
+
+- **Traced (decision 1):**
+  - **Not the geometry.** Closing the gathered postures' gaps (chuck 51.5 mm, key 37.1 mm) by link lengths would need 33–198 mm per link. The model's links sit near `buryanov2010`'s bones and `hamilton2002`'s ratios. `goislard2014`'s single-study pinch fits within 0.30 SD.
+  - **A frame fault, fixed.** `cooney1981`'s postures and `kalshoven2024`'s ranges are JCS Euler angles on the trapezium (Kalshoven's methods, re-read). The model's coordinates turn about Crisco's axes. Cooney's tip-pinch metacarpal stood 13.4° off, and the flexion stop sat at a measured 31° instead of 35.47°.
+  - **The gathering.** The thumb's IP is from a tripod pick-up, the middle finger is judged equal to the index, and Cooney's CMC is paired with other hands. Even in the right frame the chuck meets only at the measured flexion end.
+- **Adopted (derived):**
+  - The CMC's flexion and abduction laws are of the measured angles: `CmcAngles` and `JcsArgument` in `biomech_arm::hand`; the builder's `jcs = true`.
+  - The coordinates' ranges are where each, moved alone, reaches the measured ends: flexion −40.42 / +39.83°, abduction −48.28 / +32.45°.
+  - Pinch postures are set at the measured angles. The posture search holds the CMC in the measured ranges. The rotation law stays on its coordinate.
+- **Decision 2:** the squeeze with FDP:FDS held at `kursa2005`'s 1.6 gives 3.58 N/N, inside 1.5–3.9 (free: 3.62). The pass stands. New test `grasp::the_squeeze_with_fdp_to_fds_held_at_the_measured_ratio`.
+- **Decision 3:** FPB is held at its insertion on the proximal phalanx's base, 7.28 mm past the MCP's centre: the CT head radius, with `zouzias2011`, `xu2024` and the donor. This adds `IntrinsicSpec.held`. `hand_h2k`: 0 breaks. `wrap.rs` is untouched.
+- **Tests:**
+  - Tip 0.16 kg (−2.61). Chuck 0.88 kg (−2.89), at the measured end. Key 0.72 kg (−3.29), now inside its range with 0.32 kg unrestrained.
+  - T-P3 0 of 10 counted: the key dorsal cell, +0.95 SD, is a fault pass on a too-soft restraint near the adduction end.
+  - T-P4 −1.93 and T-P5 −1.74 SD; `valerio2024` +2.0 to +13.4 SD.
+  - All fail, none loosened, nothing re-pinned.
+  - Workspace: 1,510 passed, 35 failed, 130 ignored. These are H2p's merged 36 less the path check.
+- **Records:** roadmap (hand row; H2q line); `book-pass-numbers.md` "H2q"; `data-requests.md` 1.H2q; sources `hand-h2q.toml`; register `arm.toml` (the thumb's ranges, the passive laws).
+
 ## 2026-11-30 — Hand round H2p: the three-jaw chuck like for like; H1's interossei on H2's rule; the thumb MCP's sideways range
 
 Branch `worktree-agent-ad5af45b5e84ed55b` from `feature/accurate-arm-baseline` at `1bf7a6d8`. Report: `reports/hand-h2p.md`. One research helper (a measured chuck posture; the thumb MCP's sideways range). CPU 45 W; no wall time compared.
@@ -3799,3 +3821,199 @@ Branch `worktree-agent-ae8954762420a7b41` from `main`, fast-forwarded to `featur
   - labcheck 113 laboratories, 0 failed;
   - proofs not touched.
 - **Records:** roadmap (stage 3 bullets), `book-pass-numbers.md` "Own-mesh stage 3", the bone-shapes and fitting-to-CT chapters.
+## 2026-11-30 — Lane S1: one volume law per aggregate in the tissue solve, the known-normal-traction readout
+
+Report: `reports/tissue-s1-stress.md`. Branch from `feature/accurate-arm-baseline` at `c2759589` (R34a's plan, section 6). 45 W throughout, beside the NV4 and H2m lanes (load 5–16); one long run at a time; costs by counts.
+
+- **Task 1 (the printed sign):** already fixed on the base (`6c645149`); re-measured (the outside's pressure part with the wall pressed 0.044–0.054, not 0.18–0.19); the split for both cases is in the test's doc comment.
+- **Task 2 (readout):** `stress::with_known_normal_traction`, `stress::on_surface`, `SurfaceStress`; unit test. On the tube it converges with any solve but is the less accurate hoop reading on these lattices (0.29 against 0.13 recovered per aggregate on 0.75 mm): an interim check.
+- **Task 3 (one volume law per aggregate):** `Solid::with_aggregates` (exact energy, forces, stiffness; pattern grown; `KeptBricks` with the aggregates' curvatures; members carry the aggregate's pressure in `stress::sample`); `Brick::evaluate_volume_apart`; `MixedError::Aggregated`; `BodySettings::aggregate_volume`; `TISSUE_VOLUME=aggregate|cube`. New `biomech/tests/tissue_aggregate_volume.rs` (7 tests) and an element test; a bug the first curl found (an aggregated body handed no responses when a later body fails) fixed with a regression test.
+- **Task 4 (validation):** Lamé tube, free wall, tied: 0.600, 0.416, 0.230, 0.171, 0.112 on 2–0.5 mm (per cube 0.586 … 0.387; untied 0.582 … 0.095); pressure part 0.010; tie reactions a tenth; every R34a acceptance bar asserted and passing. Arm vein walls at rest: 42–68 mmHg rms (per cube 61–112) on 8–4 mm, not converging (channels unresolved). Belly spindle tied on 7.5 / 5 / 3.75 / 3 mm: 0.850 / 0.933 / 0.957 / 0.948 (per cube 0.932 / 0.943 / 0.968 / 0.956): the per-cube agreement on coarse cubes was partly the fault's. Single bodies on 8 mm, fully active: 1–6 % less pull against their lines.
+- **Task 5 (default):** the curl with one law per aggregate **MET** (0.18°, stray 1.60° / 1.76°, contact 0.50 / 0.95 / 0.50 mm); 18,302 iterations, 1,254 searches, 19,556 assemblies, 42,081 factorisations, 43,470 trials (round 21 C: 16,817 / 1,223 / 18,040 / 38,712 / 39,646). **Made the default; `elbow-curl.kenrun` re-recorded.** Measured tests on the new default pass: deep veins (2.82 mm, +29.4 %), Ettema's ECRB (+4.2 / +5.1 / +4.7 mm), Murray's triceps (23.5 mm at 30°). The builder's overlap relaxation is pinned to one law per cube (its output `tissue.json` unchanged).
+- **Checks:** workspace 1,509 passed, 35 failed (the base's 32; three model checks of this lane, honest: `tissue_belly` ×2 (fault passes before), `tissue_muscles` held long head's settling, 0.38 % a step after 20 steps), 127 ignored; clippy clean (with and without `parallel`); rustfmt clean; both builder checks pass. After merging the base at `9e3521ff` (H2m–H2o, NV4, LG1): workspace 1,514 passed, 39 failed (LG1's 36 and this lane's 3), 129 ignored; clippy clean; both builder checks pass; sources 2,510 ok; book built; labcheck 113 / 0. After a second merge (`1fda5f60`: H2p, own-mesh stage 3): workspace 1,516 passed, 39 failed (the base's 36 and this lane's 3), 129 ignored; both builder checks pass. The recording predates both merges (the base's `arm.json` moved with H2m–H2p); re-recording is the lead's call.
+- **Records:** roadmap step 5 (S1 bullet) and step 10's "Next"; `book-pass-numbers.md` "From lane S1"; book `accuracy/stress.md` and `arm/vessels.md` updated.
+
+## 2026-11-30 — Research lane R44a: measured attachment sites of the elbow-crossing muscles on the mean bones
+
+- **Report:** `reports/r44a-elbow-attachments.md`. A low-resource lane: no cargo and no tissue run; nothing in the model or the book was changed. One research helper read the epicondyle origins.
+- **Scripts** (`tools/research/r44a/`, seg-env Python, reading committed files only):
+  - `attachments.py` carries `arm.json`'s attachments through stage 3's atlas maps and measures them in bone frames;
+  - `levers.py` gives straight-line elbow levers (no wraps) and tries measured placements;
+  - `bernholt_points.py` places `bernholt2020`'s and `frangiamore2018`'s footprint points on the mean humerus. They land 0.5–2.6 mm from its surface, so the frames agree.
+- **Findings:**
+  - **Biceps:** the insertion carried to the mean (33.8 mm from the head's top, 134° from the styloid) matches the measured tuberosity (34 ± 2.4 mm, `hilgersom2021`) and the footprint angle (140–150°). Its straight line peaks at 92° (atlas 87°). So the variant's 104° comes from the path's wrapping surfaces, not from the attachment.
+  - **Tuberosity:** the atlas radius's points 66° from the styloid; the pooled measurement is 148.6° (n 906, abstracts). The mean radius's points 148°.
+  - **Lateral extensors:** the carried origins of ECRB, ED, EDM and ECU lie 9–19 mm posterior of Bernholt's footprints; ECRL's lies 8 mm posterior.
+  - **Medial side:** the common flexor's carried origins lie within 3 mm of Frangiamore's centre. Pronator teres's `from_axis` origin lies 11 mm anterior and 9 mm lateral of it; the measured centre gives 17.2 mm against Murray's 17 ± 3.
+  - **Brachialis:** the carried line point (15.7 mm past the coronoid tip, Ds 25.6) fits Murray's lever, not the footprint (11.1–41.2 mm).
+  - **Triceps:** the long and lateral heads sit about 6 mm nearer the olecranon tip than the measured tendon footprint.
+- **Records:**
+  - `reference/sources/r44a.toml` (8 new sources);
+  - `data-requests.md` 1.R44a (listed, not sent);
+  - the roadmap (stage 3's attachment item).
+  - No book-pass items: no chapter quote changed.
+- **Found:** `spec.toml` and R13a cite `vymazalova2015` and `mistry2021`. Neither is registered, and `mistry2021`'s DOI is not in Crossref.
+- **Checks:** `sources.py check`, 2,518 ok (2,527 after merging the latest feature branch).
+
+## 2026-11-30 — Research lane R45a: the finger flexors' operating lengths and the grip with the wrist flexed
+
+- **Report:** `reports/r45a-finger-flexor-lengths.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed. One research helper read the wrist levers, excursions and EMG studies.
+- **Script:** `tools/research/r45a/r45a_grip_lengths.py` (`python3 -I`, 5 of 5 checks; output `out_r45a_grip_lengths.txt`). It reproduces H2m's 40° moments and H2p's 5.7 % at 30° on the model's force–length curve, then applies the measured changes.
+- **Findings:**
+  - **No FDS, FDP or FPL sarcomere length** has been measured intraoperatively or by microendoscopy in any posture.
+  - **The one in-vivo anchor** is `hauraix2018` (11 men, ultrasound): FDS is at its optimum at MVC with the wrist at 0 and the fingers straight (0.947 against 0.949 of rest, derived). The model is already near that (FDS 0.97, FDP 0.99, derived).
+  - **H1 misses the PIP and DIP excursion** of the measured 48 mm grip posture: FDS 6.5 mm (0.077 L0) and FDP 13.7 mm (0.162 L0).
+  - **The model's wrist levers** (FDS 10.8, FDP 8.5 mm, derived) are short of `rolecki1978`'s cadaver levers (4 hands, 3 F and 1 M; sexes weighted equally FDS 16.4, FDP 16.4 mm).
+  - With both gaps closed on the measured anchor, the braced loss is 33–37 % at 30° and 52–57 % at 45° (derived; ±1 SD of the anchor gives 18–54 % and 34–69 %). Measured: 46.3 % and 43.6 %.
+  - **Other mechanisms:** compliance −1 to −3, extensor passive pull +1 to +5 (judged), friction about +1 point. FDS EMG at maximal grip is 18–24 % lower in flexion (lead).
+  - Braced and free losses are alike in vivo.
+- **Correction:** H2m's "flexor EMG stayed high in flexion (`mogk2003`)" holds below 70 % Gripmax, not at the maximum.
+- **Proposal:** a build lane in seven steps (report section 5). It starts with a diagnosis, then measured levers, the MVC anchor (FDP and FPL judged), and H1's tendons given H2's measured excursion. Nothing is to be tuned to the targets.
+- **Records:** `reference/sources/r45a.toml` (7 new sources); `data-requests.md` 1.R45a (listed, not sent); roadmap hand entry. No book-pass items: no chapter quote changed.
+- **Checks:** `sources.py check`, 2,541 ok.
+
+## 2026-11-30 — Hand round H2r: the finger flexors' wrist levers and operating lengths from measurement
+
+- **Report:** `reports/hand-h2r.md`. R45a section 5's build order, steps 1 to 6. One research helper (read `armstrong1978` in full).
+- **Model:**
+  - FDS and FDP wrist levers from `rolecki1978` (the four hands' means by number: 14.9 / 10.3 and 14.8 / 9.3 mm, flexion / extension), by a cam on the held wrist cylinder. The cam's cylinder stays on the radius (`carpus::carry_wraps`), because on the proximal row it fed deviation.
+  - New builder rule (`[operating]` `digits_straight`, `activation`; `arm_builder/src/finger_anchor.rs`): FDS at optimal length at 0.96 with the tendon in balance, wrist 0, digits straight, elbow 60° (`hauraix2018`, derived). FDP and FPL take the same rule (judged).
+  - H1's tendons take H2's PIP and DIP excursion to `shimawaki2019`'s grip posture (`GraspTendon::interphalangeal_excursion`; FDS 5.1, FDP 8.5 mm).
+  - Cams scale with stature.
+- **Results:**
+  - Braced grip loss at 30° 5.7 → 19.4 % (`bhardwaj2011` 46.3); held at 45° 12.3 → 22.9 % (`mogk2003` 43.6). Both still fail.
+  - The long flexors alone lose 27 % and 45 %; the lumped interossei's constant 97 N (27 % of the neutral grip) dilutes the loss.
+  - Delp bending at 40°: +1.60 → +2.37 SD, with the peak now at 9° of flexion. Holzbaur's men pass in flexion (0.93).
+  - New failures: the held-tendons window (FDS, FDP; `horii1993` is for the wrist muscles) and two pulley construction checks. These are fault passes removed, reported, not loosened.
+- **Re-pinned (model-own):** `atlas_shoulder` ×3, `real_elbow` energy table, wrist-strength lab, grasp and beside-the-bodies labs, fit-to-person table and 81.75 N·m. Chapters followed.
+- **Records:** `reference/sources/hand-h2r.toml` (6 new), `armstrong1978` updated; register entries for the new spec values; `data-requests.md` 1.H2r (listed, not sent); roadmap hand entry; book-pass items.
+- **Checks:** see the report, sections 4 and 6.
+
+## 2026-11-30 — Soft-tissue rounds ST2/ST3: skin, subcutaneous fat, fat pads (staged)
+
+Report: `reports/soft-tissue-st2-st3.md`. Branch from `feature/accurate-arm-baseline` at `239910ca`, merged again at `7b39dec5`. 45 W, beside T22, 4a, H2q, GPU1 (load 12–17); one long run at a time; costs by counts.
+
+- **Built:** `biomech::tissue::skin` (GOH membrane, R39a's constants, relaxed by tension-field theory, biaxial pre-stretch), `tissue::prism` (wedges with mean dilatation), `tissue::layer` and `CoupledTissue::add_layer_body` (skin and fat on a body of nodes; 16 lines in `coupled.rs`, 11 in the ledger); `biomech_arm::tissue_soft` (the skin sleeve round the elbow) and `tissue_fat_pads` (pads and the split fossa fat); `BodySettings::soft`, `TISSUE_SOFT` (staged, none by default).
+- **Derived:** fibre direction 39.4° (lakhani2021 + elouneg2025, sexes equal); the judged pre-stretch holds 22.3 N/m (leads 5–20); fat default **6.33 kPa** (R25b's section, all 95, sexes equal, R39a's skin; women 5.87, men 8.76).
+- **Validation (standalone):** unit tests pass (R39a B4 reproduced). **T-F3 in the solver's section fails** at the forearm sites (its compliance 0.44–0.60 of R25b's; the pre-stretched skin membrane; refit there diverged 6.68 → 3.27 → 19.4 kPa); T-F3 in R25b's section passes 8/8. **T-F7 fails** (0.985 against 0.1–0.3 at 4.5 mm: living fat slips inside itself). **T-F6 fails:** pads 1.99 cm³ (3.23 ± 0.65), fossa fat 7.97 (2.9–4.1).
+- **Not run:** the integrated sweep (T-A5, T-S11, T-B1, passive moment) and T-A6 — the session's permission check refused the long tissue runs with skin before T22 merged; the staged curl — T22 had not merged.
+- **Default:** unchanged (none on).
+- **Checks:** workspace 1,534 passed, 40 failed (this round's two honest: T-F3 solver section, T-F7 — the latter since an ignored measurement), 134 ignored; clippy clean; `arm_builder --check` passes; sources 2,541 ok; book built; labcheck 113/0; proofs not touched.
+- **Records:** roadmap steps 3 and 4 (ST2/ST3 bullets); `book-pass-numbers.md` "From soft-tissue rounds ST2/ST3"; new chapter `arm/skin-and-fat.md`, `arm/limits.md` rows; data requests 1.ST3; `tissue-interfaces.toml` bursa rows.
+
+## 2026-11-30 — Research lane R46a: the intrinsic muscles' share of a maximal power grip
+
+- **Report:** `reports/r46a-interossei-grip.md`. Low-resource lane; one research helper. No model, default, window or chapter changed.
+- **Code:** two ignored diagnosis tests, `grasp::diagnose_the_held_grip_without_the_interossei` and `hand_h2_grip::diagnose_the_intrinsics_share_of_the_grip` (`grip_with_the_wrist_held` now calls a blocking variant with nothing blocked; unchanged output). Arithmetic: `tools/research/r46a/r46a_intrinsics.py --check`.
+- **Findings:**
+  - Ulnar block at the wrist: grip −38 % (`kozin1999`, 21, both sexes) and −26.9 % (`wachter2018ulnar`, 25, sex not reported), abstracts, sensory loss included; median block −32 and −13.4 %. Interossei EMG low at maximal cylinder grip (`buchholz2001`). `goislard2012` (now read in full, 11 men) gives the interossei 31.4 % of the flexing tension. Nothing measures the share against wrist angle.
+  - A constant share s needs the long flexors to lose 46.3/(1 − s) % braced at 30° (64 % at H1's 27 %).
+  - H1 braced: interossei 96.9 N, 27.4 % at 0°; held: 34.5 % (28.3 % at −35°). H2: 0 N at every wrist angle (blocks change nothing); FDS at capacity, the extensors cancel 1.3 N·m of MCP flexion, proximal phalanges nearly unloaded (index 3 N, little 0 N).
+  - The interossei's MCP lever differs between the hands: H1 6.6 mm for all (`lee2015-finger`), H2 2.0 dorsal / 4.0 palmar (`an1983` via `valerocuevas1998`).
+- **Proposed (build lane):** settle the lever from the primary for both hands; check H2's proximal-phalanx loading; an ulnar-block test reported until a full text is read; no wrist rule for H1's lump.
+- **Records:** `reference/sources/r46a.toml` (9 new); `goislard2012` (full), `kozin1999`, `koh2006b`, `buford2005` updated; data requests 1.R46a (listed, not sent); roadmap hand entry.
+- **Checks:** `sources.py check` ok; clippy (the two test targets) clean; the script's checks ok. No workspace run (low-resource lane).
+
+## 2026-11-30 — Hand round H2s: one measured interossei lever for both hands; H2's phalanx loads traced; wrist windows restated
+
+- **Report:** `reports/hand-h2s.md`. One research helper (downloads in `local/research-data/h2s-helper/`). 45 W; measure profile only.
+- **Model:** `[grasp] intrinsic.moment_arm_m` 0.0066 → 0.00257 (`an1983` via `valerocuevas1998`, dorsal 2.0 / palmar 4.0 mm, by H2's PCSAs; `lee2015-finger`'s 6.6 mm was fitted to a mislabelled curve, `an1983`'s lumbrical). `arm.json` rebuilt; register entry `pooled`.
+- **Code:** `MusclePath::cam_angle`; `Arm::held_radius`; the held-tendons laboratory plots the cam's radius. Tests: `horii1993`'s window holds FDS/FDP to their own levers (printed); the two pulley checks against the cam's radius (radius-borne geometry derived); ulnar-block grip printed on both hands; `diagnose_the_proximal_phalanges_in_the_grip` (ignored); T-G1 prints phalanx shares beside `neumann2019grip`.
+- **Results:** H1 interossei 96.9 → 38.7 N (27 → 13 %). Braced loss at 30° 19.4 → 23.2 % (46.3), held at 45° 22.9 → 28.9 % (43.6): fail. Grip 323 N self-selected (−0.60 SD), strongest 353 N: pass. Squeeze 3.62 → 4.24 N/N: fails (was a fault pass). Ulnar block: H1 13.6 % held, H2 0 %. H2 T-G1 337 N unchanged, provisional: the proximal pads lie on the palm's side; the grip is PIP-limited; 204 N without friction.
+- **Workspace:** 1,531 passed, 43 failed, 139 ignored (36 against measurement, 3 held-kilogram controller checks newly failing, 3 base tissue, desktop); merged with stage 4a (Bottlang medial axis counted): 44 failed, 138 ignored. Re-pinned model-own: `arm_catchup` ×2, `real_elbow` grasped energy, `atlas_shoulder` reckoning window.
+- **Records:** `reference/sources/hand-h2s.toml` (3 new); `lee2015-finger`, `an1983` updated; data requests 1.H2s (listed, not sent); roadmap; book-pass H2s; chapters grasp, fingers, retinacula, whole-arm-1d, disagreements.
+
+## 2026-11-30 — Hand round H2t: the wrist's swing settled; the squeeze band replaced like for like; Σa² among H2's grip optima; a two-bar dynamometer handle
+
+- **Report:** `reports/hand-h2t.md`. One research helper (downloads in `local/research-data/h2t-helper/`). 45 W; measure profile only.
+- **Code:** `biomech::task::Tracking::fibres_at_the_target_speed` (off by default; on in `atlas_shoulder`'s whole-arm task) with a focused test; `hand_h2_grip`: `grip_by_least_activation` (LP optimum, then `share_load` on its face), `grip_rows`, `Measure::TwoBar`, `two_bar` (Jamar span 47.6 mm). No model value changed.
+- **Tests:** new `grasp::the_flexor_tendons_pulled_on_a_jamar_handle_against_kaufmann2007jamar` (fails on each tendon alone, −1.40 SD; both −0.98 SD), `hand_h2_grip::the_phalanx_loads_of_the_least_activation_grip_against_neumann2019grip` (fails), `…the_grip_on_a_two_bar_dynamometer_against_the_jamar_studies` (301 N passes; 30° loss 13.7 % vs 46.3 fails), `…printed_beside_kaufmann2007jamar` (H2 reads 0 in its fixed posture; printed). The squeeze tests' 1.5–3.9 band removed (top a fingertip pinch, bottom an assumption).
+- **Workspace:** 1,537 passed, 42 failed, 139 ignored (38 against measurement, 3 base tissue, desktop). Re-pinned model-own: `atlas_shoulder` held-kilogram quotes and the slack-length reckoning window.
+- **Records:** `reference/sources/hand-h2t.toml` (5 new); data requests 1.H2t (listed, not sent); roadmap; book-pass H2t; chapters whole-arm-1d, grasp, fingers, disagreements.
+
+## 2026-11-30 — Research lane R47a: skin pre-tension, the two fat layers, the pads and a like-for-like probe model
+
+- **Report:** `reports/r47a-skin-tension-fat-layers.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed. One research helper surveyed the pads and the fossae.
+- **Scripts:** `tools/research/r47a/r47a_checks.py` (`python3 -I`, 36 checks, 0 mismatches; `out_r47a_checks.txt`) and `probe_forces.py` (the 752 MULTIS trial XMLs in `local/`; `out_probe_forces.txt`).
+- **Findings:**
+  - **Skin tension:**
+    - no arm tension in N/m can be read in full text;
+    - the leads span 5.6–130 N/m (one data set, two laws), so the model's 22 N/m is not shown to be too high;
+    - excision retraction (three specimen studies, abstracts) implies stretches of 1.05–1.22, which R39a's law turns into 35–103 N/m;
+    - retraction is larger along Langer's lines, so the model's split (1.05 along the fibres, 1.08 across) is reversed (judged).
+  - **Two fat layers:**
+    - no SAT/DAT thickness exists on the arm;
+    - from `yamada2024` the fat above the slip zone is 0.24–0.94 mm, about 0.13 of the forearm fat (derived);
+    - MULTIS's XMLs cannot separate the layers; its cine images might (pilot requested).
+  - **Pads:**
+    - the bony fossae hold 1.98 cm³ (`yang2024`, sexes equal), the built pads 1.99 cm³ and the donors' pads 3.24 cm³;
+    - the offset layers fill the fossae and miss the rest;
+    - no cubital fossa fat measure exists beyond R25b M3.
+  - **Probe model:**
+    - the solver's section is stiffer than R25b's mainly because R25b's 6.33 kPa is a linear modulus (finite-strain secant ×0.72–0.83) and because of the pre-stretch (×0.81–0.90); the skin's in-plane stiffness is the same in both (218 against 225 N/m);
+    - the MULTIS probe pushed sideways at 0.26–0.27 of its normal force on the forearm and 0.10–0.11 on the upper arm (measured), from a preload of about 1 N;
+    - the specification of a 3-D finite-strain probe model fitted to the trials is in section 4.4.
+- **Proposal:** ST4 in six steps (report section 5). Three questions for the lead: the pre-stretch split, the MULTIS cine pilot, T-F3's reference.
+- **Records:** `reference/sources/r47a.toml` (19 new sources); `data-requests.md` 1.R47a (listed, not sent) and the Alexander & Cook row corrected (upper back, not arm); roadmap step 4 bullet. No book-pass items: no chapter quote changed.
+- **Checks:** `sources.py check` passes.
+
+## 2026-11-30 — Data lane R48a: the MULTIS ultrasound cine pilot (the two fat layers)
+
+- **Report:** `reports/r48a-multis-fat-layers-pilot.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed.
+- **Data:** owner-approved pilot (about 200 MB). The first 15 MB of 12 MULTIS cines (8 subjects, 4 per sex; UA_AC, UA_PC, LA_AC, LA_PC indentation trials and the near-elbow UA_AD and LA_AP unloaded trials) and their XMLs, in git-ignored `local/research-data/r48a/cine/`. **Downloaded 180.64 MB** (`tools/research/r48a/manifest.tsv`); file types checked (12 DICOM, 30 text); no image committed.
+- **Scripts:** `tools/research/r48a/` (`fetch_pilot.py`, `dicom_lite.py`, `cine.py`, `layers.py`, `summary.py`; README). Derived tables: `out/r48a_layers.csv` (with sex, age, BMI), `out/r48a_auto.csv`, `out/r48a_reader_b.csv`, `out/r48a_summary.txt`.
+- **Findings:**
+  - an echogenic line inside the fat in 7 of 12 trials (upper arm 5 of 6, forearm 2 of 6); reader A (script) and reader B (visual, judged) agree on every trial's class;
+  - depths repeat: two frames 0.07 mm median (at most 0.13), readers 0.19 mm median (at most 0.47; 1.20 on one weak band);
+  - the layer's identity is ambiguous where there are two or three lines (UA_AC M; UA_PC both sexes, `pirri2022`'s doubled layer); no sheet in either posterior forearm;
+  - SAT shares (derived; one subject per sex): 0.57 (UA_AC F), 0.67 (UA_AD M), 0.61 (LA_AP F), 0.83 (LA_AC M, weak); UA_AC sexes equal 0.41 (shallowest) or 0.66 (brightest); UA_PC 0.33 or 0.57;
+  - `yamada2024`'s derived 0.13 is not seen away from veins: ST4's forearm share bracketed at 0.13–0.6 (judged);
+  - lead: on the upper arm the fat below the first sheet takes 0.80–1.09 of the fat's thinning under the probe (3 of 4 trials).
+- **Proposal for the owner:** do not fetch the full 9.5 GB. The cines' DICOM offset table lets single frames be fetched: the whole cohort's rest and peak frames about 0.12 GB, with the loading ramps 1.1–1.9 GB, the near-elbow unloaded sites 0.04–0.1 GB. Each needs approval (over the pilot's 200 MB).
+- **Records:** `data-requests.md` 1.R47a's MULTIS row (outcome and options); `multis-simtk`'s notes; roadmap step 4 bullet. No new sources. No book-pass items: no chapter quote changed.
+- **Checks:** `sources.py check` passes.
+
+## 2026-11-30 — Data lane R48b: the MULTIS cohort's rest and peak ultrasound frames (the two fat layers)
+
+- **Report:** `reports/r48b-multis-fat-layers-cohort.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed.
+- **Data:** owner-approved (rest and peak frames, about 0.12 GB, cap 0.15 GB). The two rest frames and the peak frame of 378 of the 379 central arm indentation trials (95 subjects, 47 men, 48 women) by HTTP byte range from each cine's DICOM offset table, into git-ignored `local/research-data/r48a/frames-cohort/`. **Downloaded 107.46 MB** (`tools/research/r48b/manifest.tsv`; plus two transient 403 bodies of 282 bytes); file types checked (1,134 JPEG, 378 DICOM headers, 95 HTML listings); no image committed.
+- **Scripts:** `tools/research/r48b/` (`fetch_frames.py`, `cohort_layers.py`, `summary.py`; README). Derived tables: `out/r48b_trials.csv` (per trial, with sex, age, BMI), `out/r48b_site.csv`, `out/r48b_auto.csv`, `out/r48b_reader_b.csv`, `out/r48b_reader_c.csv`, `out/r48b_summary.txt`. One helper agent (reader C, blind visual reading).
+- **Findings:**
+  - R48a's automatic reader reproduces the pilot exactly but does not transfer to the cohort: kappa 0.20 against a blind visual reading of 80 random trials (0.16 against a second, independent reader); the two visual readers agree with kappa 0.80, depths within 0.20 mm (median);
+  - visually (sexes equal): one line in 0.45 / 0.25 / 0.50 / 0.25 of trials (UA_AC, UA_PC, LA_AC, LA_PC), several lines in 0.55 on UA_PC (`pirri2022`'s doubled layer; men 0.6, women 0.5), none in 0.75 on LA_PC;
+  - SAT share where one line is seen about 0.5 at every site (visual 0.40–0.59, pooled 0.49, men 0.44, women 0.53; reader A 0.48–0.52); `yamada2024`'s 0.13 not seen away from a vein;
+  - R48a's lead that DAT carries most of the probe's thinning is not confirmed (comparable strains where the line is tracked cleanly; lead).
+- **For ST4:** SAT share 0.5 at the four central sites (derived), 0.3–0.7 as sensitivity; DAT μ as SAT with 0.5× as sensitivity (judged); the posterior forearm mostly one layer (judged). Still needs an anatomical reference: which of several lines on the posterior arm is the membranous layer; "none" against below resolution; per-layer compliance.
+- **Records:** `data-requests.md` 1.R47a's MULTIS row (option 1 done); `multis-simtk`'s notes; roadmap step 4 bullet. No new sources. No book-pass items: no chapter quote changed.
+- **Checks:** `sources.py check` passes.
+
+## 2026-11-30 — Own-mesh stage 4a: the joint fits re-run on the mean bones; the variant's failures sorted
+
+Branch `worktree-agent-ac120e9d9bed1e41e` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `e54ce7e2` (stage 3); base merged again at `7b39dec5` before the final checks. Report: `reports/ownmesh-stage4a.md`. One read-only helper (fault-pass survey). 45 W, beside other lanes; costs indicative.
+
+- **Re-fitted on the mean bones by their own rules** (`tools/research/ownmesh4/`; committed in `models/imaging/multis-invitro/shape/stage3/fits/`, read only by the variant):
+  - the shoulder seat (R18c's patch at the measured glenohumeral space, 3.10 mm, derived; `atlas_map.rs`);
+  - the joint fit, the carpal seat, the pisiform and the thumb ray;
+  - the DRUJ contact and the forearm axis's distal point (0.15 mm dorsal, 0.0 radial);
+  - the olecranon stop (tip region narrowed to 3 mm, constructed);
+  - the membrane and restraints;
+  - joint round 8's flank (read);
+  - the radial play (0.60 mm, −45°).
+- **The joint fit:** AIC chose every correction (76.4), driven by Doornberg's relation, which the nine donors contradict (genuine disagreement). Without it AIC chooses the carpus alone (70.1), which is built: 15 of 17 spaces, DRUJ 0.38 mm.
+- **Stage 3's 22 measured failures:**
+  - fixed by a re-fit: 1 (the relaxed rest);
+  - a test fault: 1 (Bottlang);
+  - carried atlas geometry: 17 (R44a's lane, plus the shoulder and the nerve outside it);
+  - genuine: 3 (the MCL anterior bundle on the mean humerus).
+  - New genuine failures from the re-fits: T4k (21 %) and the olecranon stop (meets at straight).
+- **Fault pass corrected (committed test changed):** `real_elbow_seating::flexion_axis_against_the_humeral_shaft_bottlang` now reads the medial angle. The atlas reads 91.5° (fails; ignored with the reason), the mean bones 86.9° (pass). On the variant, `vanroy2005`'s carrying angle passes too (11.8°).
+- **Committed model unchanged:** `arm_builder --check` passes; `atlas_map --check` identical (build `bone_shape` alone: feature unification with `arm_builder` changes its last digits).
+- **Checks** (after the merge):
+  - workspace 1,515 passed, 38 failed (the base's: stage 3's 36 less H2q's two, plus S1's three tissue tests), 131 ignored after merging `7b39dec5`;
+  - variant 1,442 / 111 there, the same changed outcomes as before that merge;
+  - after merging `c894a67f` (H2r, ST2/ST3): committed 1,530 / 41 / 137, all the base's. **The variant no longer builds** ("a path point lies inside the wrapping obstacle"); the cause is not located, and H2r's operating poses are not it;
+  - clippy clean;
+  - sources 2,541 ok; book built; labcheck 113, 0 failed;
+  - proofs not touched;
+  - the long tissue curl not run.
+- **Records:** roadmap (stage 4a bullets), `book-pass-numbers.md` "Own-mesh stage 4a", the fitting-to-CT chapter.

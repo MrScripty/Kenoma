@@ -1,0 +1,44 @@
+reference rotation -77.50 deg, range -85.0 to 76.9; head centre (builder's sphere rule) 8.45 mm, rms 1.03; axis offset from it: dorsal +0.15, radial +0.00 mm
+notch: reach 0.68 mm, 844 samples, area 75.2 mm^2 (yi2026 63.1 +/- 8.6, malone2016 80.75; n-weighted 75.2), dorsal-volar extent 13.4 mm (yi2026 17.47 +/- 1.67), along the axis 7.5 mm
+seat: 1795 samples, area 133.6 mm^2, arc about the head's centre 179 deg
+seat revolution: radius 7.77 mm at the middle (7.92 distal end of its range... see coefficients), coefficients (mm) [ 7.766  0.541 -0.386], half-width 3.41 mm, rms 0.191 mm; its axis 0.0 deg from the forearm axis; li2026druj head radius of curvature 8.3 mm (6.45-11)
+the forearm axis from the seat's axis at the head: dorsal +1.57, radial -0.22 mm
+rigid turn: rotation (deg) | least bone space, notch from the fitted seat (mm)
+   -85.00 | +0.80
+   -85.00 | +0.80
+   -80.00 | +0.67
+   -77.50 | +0.60
+   -75.00 | +0.54
+   -70.00 | +0.41
+   -65.00 | +0.29
+   -60.00 | +0.18
+   -55.00 | +0.08
+   -50.00 | -0.02
+   -45.00 | -0.11
+   -40.00 | -0.19
+   -35.00 | -0.25
+   -30.00 | -0.31
+   -25.00 | -0.35
+   -20.00 | -0.38
+   -15.00 | -0.41
+   -10.00 | -0.42
+    -5.00 | -0.42
+    +0.00 | -0.41
+    +5.00 | -0.39
+   +10.00 | -0.36
+   +15.00 | -0.31
+   +20.00 | -0.26
+   +25.00 | -0.19
+   +30.00 | -0.12
+   +35.00 | -0.04
+   +40.00 | +0.06
+   +45.00 | +0.16
+   +50.00 | +0.26
+   +55.00 | +0.38
+   +60.00 | +0.49
+   +65.00 | +0.60
+   +70.00 | +0.71
+   +75.00 | +0.83
+   +76.90 | +0.88
+clearance 1.70 mm (the layers meet at the closest); the cartilage surfaces at their closest through the range stand +0.00 mm apart (bone space -0.42 less the layers 1.28), at neutral +0.01
+wrote models/arm/variants/mean-bones/elbow-druj.json: 844 notch points, layers 0.64 + 0.64 mm

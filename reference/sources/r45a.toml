@@ -1,0 +1,70 @@
+# Research lane R45a (2026-11-30): the finger flexors' operating lengths, their wrist levers and the
+# grip's fall with the wrist flexed (docs/plans/accurate-arm-baseline/reports/r45a-finger-flexor-lengths.md).
+# Format: see reference/sources/README.md. "R45a helper" marks what the lane's one research helper
+# read. Citations were checked against Crossref by R45a (rolecki1978 has no DOI; its NTIS
+# documentation page was read). No download is committed; copies are in git-ignored
+# local/research-data/r45a/ and local/research-data/r45a-helper/.
+
+[rolecki1978]
+citation = "Rolecki JM (1978). Biomechanical analysis of personal CTS attributes. Report, Department of Industrial and Operations Engineering, University of Michigan, Ann Arbor (supervised by T. J. Armstrong; NIOSH training grant OH-00161-05). NTIS PB88-247705."
+url = "https://stacks.cdc.gov/view/cdc/217736"
+read = "full"
+verified = "2026-11-30"
+licence = "US government-funded report; no licence stated"
+licence_class = "closed"
+notes = "Read in full (CDC Stacks scan; R45a re-read Tables 3.1 and 4.5 and the method, pp. 20-39). Four unembalmed cadaver hands: subjects 1, 2 and 4 female, subject 3 male (Table 3.1: wrist thickness 36.0, 38.0, 46.0 and 31.5 mm); ages not given. Fingers splinted with tongue depressors, a 1 kp weight on each finger flexor tendon, the tendon's displacement read at 50, 40 and 20 deg of wrist extension and 20 and 40 deg of flexion; radius of curvature r fitted to x = r theta, so r is the mean moment arm over each side's range. Table 4.5 (p. 38), observed r, FDS / FDP, mm: extension 10.2/9.0, 10.4/8.8, 11.0/9.9, 9.5/9.6; flexion 12.9/14.1, 17.4/15.9, 19.4/19.5 (the man), 10.0/9.8. Derived (R45a): flexion mean by n FDS 14.9, FDP 14.8 mm; with the sexes weighted equally 16.4 and 16.4 mm (women 13.4 and 13.3, the man 19.4 and 19.5). Per-digit Tables 4-1 to 4-4 (helper): the thumb's column, read as FPL, flexion 13.6, 15.3, 22.9, 9.6 mm. Eq. 4.1, credited to Armstrong and Chaffin: r = 1.507 + 2.89 W - 0.55 W [FDP] + 6.07 [flexion] mm, W wrist thickness in cm. R45a: the only measured finger-flexor wrist levers against wrist angle found in full text; the model's effective levers are 10.8 (FDS) and 8.5 mm (FDP). Thin: four hands, 1 kp, an unpublished report."
+
+[armstrong1978]
+citation = "Armstrong TJ, Chaffin DB (1978). An investigation of the relationship between displacements of the finger and wrist joints and the extrinsic finger flexor tendons. Journal of Biomechanics 11(3):119-128."
+doi = "10.1016/0021-9290(78)90004-0"
+url = "https://doi.org/10.1016/0021-9290(78)90004-0"
+read = "full"
+verified = "2026-11-30"
+licence = "closed (Elsevier user licence; read in a university repository copy)"
+licence_class = "closed"
+notes = "Not accessed by R45a (the university repository refused automated access). Hand H2r helper, full (the Deep Blue PDF through a web archive capture; copy in local/research-data/h2r-helper/): 4 embalmed cadaver hands, 'hands one, two, and four were male and hand three was female' (p. 121), wrist thickness 45.5, 35.5, 30.0 and 39.5 mm (Table 1), age not reported; fingers splinted together, each tendon pulled by a micrometer under a constant load (19.6 N in one place, 2 N in another: the text contradicts itself); 737 wrist observations over about -80 to +80 deg; the forearm dissected only proximal to the wrist crease, the palm dissected after the wrist data (so the retinaculum intact, inferred); Fig. 4b: in flexion the tendons are supported on their palmar side by the retinacular and volar carpal ligaments. Eq. 7 (R2 0.97, SE 1.52 mm): excursion = 0.0263 W1 + 0.0050 W1 W2 + 0.106 W1 W3 - 0.000960 W1 W2 W4 (W1 wrist angle in deg, flexion positive; W2 wrist thickness mm; W3 1 in flexion; W4 1 for FDP): levers FDS 7.58 + 0.287 T (flexion), 1.51 + 0.287 T (extension) mm, FDP 7.58 + 0.232 T and 1.51 + 0.232 T (helper's conversion). Table 4: 5th percentile female (31.8 mm) FDS 16.8 / 10.7, FDP 15.0 / 8.9 mm; 95th percentile male (44.8 mm) FDS 20.5 / 14.4, FDP 18.1 / 12.0 mm (flexion / extension). No FPL. Hand H2r: very probably rolecki1978's four hands (wrist thicknesses within 1.5 mm, rolecki1978's Eq. 4.1 is this Eq. 7 in radians), but the two disagree on their sex (rolecki1978: 3 F, 1 M) and preservation, so the sexes cannot be separated (data request 1.H2r)."
+
+[didomizio2008]
+citation = "Di Domizio J, Mogk JPM, Keir PJ (2008). Wrist splint effects on muscle activity and force during a handgrip task. Journal of Applied Biomechanics 24(3):298-303."
+doi = "10.1123/jab.24.3.298"
+read = "full"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R45a helper, full text (R45a re-read the methods and results text). 10 adults, 5 F and 5 M, 22.6 (2.8) y; seated, forearm supported, neutral rotation; custom Plexiglas dorsal splints 12-15 cm long holding 30 deg flexion, neutral or 30 deg extension, against the unsplinted wrist held in the same postures; grip dynamometer (the protocol of mogk2003); target grips of 12.5, 25, 50 and 100 per cent of the neutral maximum. Results: flexion gave significantly lower grip than neutral; the splint did not significantly change grip at any target. Helper's graph reading of Fig. 1 at the 100 per cent target (approximate): flexion 45.5 against neutral 70.5 per cent of the free neutral maximum without the splint (35 per cent less), 55 against 72 with it (24 per cent less). Table 1: FDS EMG at maximal effort 31.2 (flexed) against 38.4 per cent MVE (neutral) free, 37.9 against 46.1 splinted; the splint raised extensor EMG at maximal grip by 7.9-23.9 per cent MVE (abstract). R45a: a braced-against-free comparison with the sexes balanced; figure values need digitising before use as a target."
+
+[wehbe1985]
+citation = "Wehbé MA, Hunter JM (1985). Flexor tendon gliding in the hand. Part I. In vivo excursions. Journal of Hand Surgery (American) 10(4):570-574."
+doi = "10.1016/s0363-5023(85)80085-x"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R45a helper, abstract. In vivo: wire markers placed in the tendons at surgery, 36 hands, excursion read on radiographs; sex and age not in the abstract. Excursion with the wrist neutral: FDS 24, FDP 32, FPL 27 mm; with wrist motion added 49, 50 and 35 mm. The wrist's own range is not in the abstract, so no lever follows. Data request: the wrist range and the per-subject values."
+
+[kociolek2011]
+citation = "Kociolek AM, Keir PJ (2011). Modelling tendon excursions and moment arms of the finger flexors: anatomic fidelity versus function. Journal of Biomechanics 44(10):1967-1973."
+doi = "10.1016/j.jbiomech.2011.05.002"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R45a helper, abstract. A model of FDS and FDP paths at the wrist compared with an anthropometric regression (50th-percentile man) of excursion and moment arm; no measured wrist lever in the abstract. A lead only."
+
+[rakauskas2023]
+citation = "Rakauskas TR, Barron SM, Ordonez Diaz T, Nichols JA (2023). Measuring fascicle lengths of extrinsic and intrinsic thumb muscles using extended field-of-view ultrasound. Journal of Biomechanics 149:111512."
+doi = "10.1016/j.jbiomech.2023.111512"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R45a, abstract (PubMed; the PMC copy PMC10849800 did not download). 8 adults, 4 F and 4 M, 21.6 (1.3) y: FPL fascicle 6.2 (0.5) cm in vivo at rest by extended field-of-view ultrasound, different from cadaver values. Not normalised to sarcomere length, so it gives no operating length; the same laboratory's larger set is benoit2025 (FPL 6.5 (0.8) cm, 10 M, 8 F)."
+
+[ponten2007]
+citation = "Pontén E, Gantelius S, Lieber RL (2007). Intraoperative muscle measurements reveal a relationship between contracture formation and muscle remodeling. Muscle & Nerve 36(1):47-54."
+doi = "10.1002/mus.20780"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R45a, abstract. Intraoperative laser-diffraction sarcomere lengths of FCU and ECRB in 23 children with cerebral palsy (14.3 (2.9) y) against controls with radial nerve injury. Recorded as part of R45a's search: every intraoperative or microendoscopic human forearm sarcomere series found (Lieber, Fridén, Ljung, Pontén, Fleeter, Cromie, Llewellyn) covers ECRB, ECRL, FCU, FCR, PL, BR or extensor digitorum; none covers FDS, FDP or FPL."

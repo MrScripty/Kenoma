@@ -189,6 +189,11 @@ impl Atlas {
         self.ulna.as_ref().map_or(*x, |ulna| ulna.place(x))
     }
 
+    /// The names of the bony landmarks the atlas records.
+    pub fn landmark_names(&self) -> impl Iterator<Item = &String> {
+        self.landmarks.keys()
+    }
+
     /// A bony landmark in the world frame, in metres.
     pub fn landmark(&self, name: &str) -> Result<Vector3<f64>, BuildError> {
         let found = self

@@ -1,0 +1,11 @@
+   P1 radius registered: scale 1.149
+   P2 radius registered: scale 1.055
+   P3 radius registered: scale 1.069
+   P1 carpals registered
+   P2 carpals registered
+   P3 carpals registered
+P1: done; DRUJ 0.28 mm, lunate-ulna 4.71 mm
+P2: done; DRUJ 0.12 mm, lunate-ulna 2.04 mm
+P3: done; DRUJ 0.25 mm, lunate-ulna 3.76 mm
+wrote /media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-ac120e9d9bed1e41e/tools/research/ownmesh4/out/ct_relations_mean.json
+exit 0

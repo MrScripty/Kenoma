@@ -1,0 +1,171 @@
+# Research lane R47a (2026-11-30): skin pre-tension on the arm, the two layers of the subcutaneous
+# fat, the elbow's fat pads and fossa fat, and a like-for-like probe model of R25b's indentation
+# trials (docs/plans/accurate-arm-baseline/reports/r47a-skin-tension-fat-layers.md).
+# Format: see reference/sources/README.md. Bibliographic details and DOIs were checked against
+# Crossref on 2026-11-30. Abstracts came from Europe PMC; full texts from Europe PMC's open XML.
+# "R47a helper" marks what the lane's one research helper read. Values from abstracts are leads,
+# not acceptance targets. No download is committed.
+
+[marsidi2023]
+citation = "Marsidi N, Scheepens KMJ, Goeman JJ, Horeman T, Genders RE (2023). Dynamic characteristics of skin reaction force in different body postures. Scientific Reports 13:2222."
+doi = "10.1038/s41598-023-27489-4"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9908971/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (Europe PMC XML). 30 participants (28 F, 2 M; 23.9 +/- 2.5 y; 18-30 y inclusion). Compressiometer: two ECG-electrode contact points 30 mm apart driven together by a known spring; the displacement gives a skin reaction force (N), not a membrane tension. Forearm and upper arm in extension and in flexion (angles not stated), four directions from Langer's lines (0, 45, 90, 135 deg). Forearm, least force 1.4 +/- 0.29 N extended against 1.0 +/- 0.17 N flexed (p < 0.01); the least-force direction moved from 90 deg (80 % of subjects) extended to 45 deg (63 %) flexed (p < 0.01). Upper arm 1.16 +/- 0.18 against 1.21 +/- 0.21 N (p = 0.04); direction 45 deg in both (not significant). R47a: posture changes the arm skin's state; not convertible to N/m."
+
+[bagirov2024]
+citation = "Bagirov V, Bierhoff E, Uerlich M, Wenzel J, Fuhrmans R, Metze D, Dirschka T, Schmitz L (2024). Cutaneous tissue samples show significant shrinkage during histopathological work-up: a real-world study. Italian Journal of Dermatology and Venereology 159(5):496-501."
+doi = "10.23736/s2784-8671.24.07980-5"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). 401 excision specimens, 324 patients, prospective. Median reduction right after excision: length 17.0 % (IQR 4.3-25.0), width 14.0 % (11.1-28.6); none further with formalin. Greater shrinkage in younger patients and on the trunk and lower extremities; arm values not in the abstract. R47a: excision retraction, in-body stretch 1/(1 - s) = 1.20 / 1.16 (lead)."
+
+[blascomorente2015]
+citation = "Blasco-Morente G, Garrido-Colmenero C, Perez-Lopez I, Carretero-Garcia S, Martin-Castro A, Arias-Santiago S, Tercedor-Sanchez J (2015). Study of shrinkage of cutaneous surgical specimens. Journal of Cutaneous Pathology 42(4):253-257."
+doi = "10.1111/cup.12401"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). 111 patients; length and width in vivo, 5 min after excision and after 24 h formalin. Shrinkage in vivo to fixed: length 17.0 %, width 9.5 %; 81.8 % and 92.3 % of it within 5 min of excision. No effect of sex, age or diagnosis; greater on the trunk. R47a: excision retraction (lead), stretch 1.16 / 1.10."
+
+[dauendorffer2009]
+citation = "Dauendorffer JN, Bastuji-Garin S, Guero S, Brousse N, Fraitag S (2009). Shrinkage of skin excision specimens: formalin fixation is not the culprit. British Journal of Dermatology 160(4):810-814."
+doi = "10.1111/j.1365-2133.2008.08994.x"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). 82 excision specimens; mean shrinkage in vivo to fixed 16 % length, 18 % width, all of it between in vivo and ex vivo. Length shrinkage greater on the limbs (regression coefficient 1.25, p 0.048) and with greater length; no effect of age, sex or lesion type. R47a: excision retraction on the limbs (lead), stretch 1.19 / 1.22."
+
+[ridge1966]
+citation = "Ridge MD, Wright V (1966). The directional effects of skin: a bio-engineering study of skin with particular reference to Langer's lines. Journal of Investigative Dermatology 46(4):341-346."
+doi = "10.1038/jid.1966.54"
+read = "registry"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Registry record only. Its excision shrinkage, 9 % along Langer's lines and 5 % across, is as quoted by R14h section 4 (second-hand). R47a: retraction is larger along the lines than across, the opposite of the model's judged pre-stretch split (1.05 along the fibres, 1.08 across)."
+
+[ayadh2023]
+citation = "Ayadh M, Guillermin A, Abellan MA, Bigouret A, Zahouani H (2023). The assessment of natural human skin tension orientation and its variation according to age for two body areas: forearm and thigh. Journal of the Mechanical Behavior of Biomedical Materials 141:105798."
+doi = "10.1016/j.jmbbm.2023.105798"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). 42 women, 20-30 and 45-55 y; forearm and thigh; Rayleigh-wave speed by a non-contact impact in 7 directions and skin-line density by confocal imaging. Main direction of natural tension 40-60 deg on the forearm with the body's long axis at 90 deg (that is 30-50 deg from the limb's axis); tension and elasticity fall with age, most across the lines. Posture not in the abstract. R47a: a women's direction lead beside elouneg2025's 21.7 deg."
+
+[zahouani2024]
+citation = "Zahouani H, Ayadh M, Abellan MA, Bigouret A (2024). Considering the effect of residual tension forces on the wavelength anisometry of skin imaging by 2D skin tension integrity model. Scientific Reports 14:31963."
+doi = "10.1038/s41598-024-83490-5"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11686394/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read in full (Europe PMC XML). 42 Caucasian French women (21 aged 20-30, 21 aged 45-65; BMI 18.5-27). Dimensionless tension indices IC_x, IC_y from skin-relief images at 7 sites including the anterior and posterior upper arm (9 cm2 zones); e.g. anterior arm young IC_x 0.054 +/- 0.03, IC_y 0.125 +/- 0.1. Indices, not tensions: not convertible to N/m. R47a: lead only (cited as facts in our words)."
+
+[nagle2023]
+citation = "Nagle M, Price S, Trotta A, Destrade M, Fop M, Ni Annaidh A (2023). Analysis of in vivo skin anisotropy using elastic wave measurements and Bayesian modelling. Annals of Biomedical Engineering 51(8):1781-1794."
+doi = "10.1007/s10439-023-03185-2"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10326131/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full for methods and findings (Europe PMC XML). 78 volunteers, 3-93 y, volar forearm about 5 cm proximal to the wrist; Reviscometer resonance running times in many directions, fitted by an ellipse; a natural and a taped-stretched configuration. Anisotropy grows with age; men stiffer on average; added stretch raises the wave speed along Langer's line. Values per subject in figures and arbitrary units (RRT). R47a: the wave-speed route to in vivo tension (with broderick2026) is a method, not yet an arm tension."
+
+[broderick2026]
+citation = "Broderick HC, Shu W, Ni Annaidh A, Destrade M (2026). Simple non-invasive in vivo measurement of stress difference in the skin. Biomechanics and Modeling in Mechanobiology 25(3):63."
+doi = "10.1007/s10237-026-02087-1"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13241462/"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read (PMC page). The in-plane principal stress difference from orthogonal Rayleigh-wave speeds, sigma1 - sigma2 = rho (v_max^2 - v_min^2), error under 9 % for one-family fibre models; validated only by plane-strain FE (neo-Hookean and HGO, pre-stretch 1.05-1.20, rho 1100 kg/m3). No human measurements. R47a: a route to measure the arm skin's tension difference (data request)."
+
+[bush2008]
+citation = "Bush JA, Ferguson MW, Mason T, McGrouther DA (2008). Skin tension or skin compression? Small circular wounds are likely to shrink, not gape. Journal of Plastic, Reconstructive and Aesthetic Surgery 61(5):529-534."
+doi = "10.1016/j.bjps.2007.06.004"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). 175 punch-biopsy wounds, 72 volunteers, face and neck. The wound's minimum diameter was smaller than the punch in 97.7 % and its area smaller in 90.3 %: small wounds shrink. R47a: small circular excisions do not measure the membrane's pre-tension; only wounds larger than the dermal lattice gape (not an arm site)."
+
+[reihsner1996]
+citation = "Reihsner R, Menzel EJ (1996). On the orthogonal anisotropy of human skin as a function of anatomical region. Connective Tissue Research 34(2):145-160."
+doi = "10.3109/03008209609021498"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). 8 anatomical sites of 6 deceased (30-80 y), 24 h post mortem; a 30 mm circle's shrinkage after excision, then the in vivo stresses found by restoring the circle's shape in a 12-axis biaxial tester. Highest in vivo stresses at the patella and the upper and lower back. Whether an arm site is among the 8 is not in the abstract. R47a: the method that measures pre-stress and pre-stretch together (full text requested)."
+
+[alexander1977]
+citation = "Alexander H, Cook TH (1977). Accounting for natural tension in the mechanical testing of human skin. Journal of Investigative Dermatology 69(3):310-314."
+doi = "10.1111/1523-1747.ep12507731"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). A strain-gauged pretension device determines the natural tension and extension fields; tests on the upper backs of 23 healthy adult men. Not an arm site (data-requests.md listed it as forearm and back). R47a: lead only."
+
+[jacquet2008]
+citation = "Jacquet E, Josse G, Khatyr F, Garcin C (2008). A new experimental method for measuring skin's natural tension. Skin Research and Technology 14(1):1-7."
+doi = "10.1111/j.1600-0846.2007.00259.x"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). An extensometer that pulls and pushes the skin between follower tabs finds the natural tension; checked on pre-tensioned elastomers, then on the forearm in several arm positions. The natural tension was clear only at the highest skin tension, and the traction response differed strongly with arm position. No numbers in the abstract. R47a: lead (posture matters; full text requested)."
+
+[flynn2011mep]
+citation = "Flynn C, Taberner A, Nielsen P (2011). Measurement of the force-displacement response of in vivo human skin under a rich set of deformations. Medical Engineering and Physics 33(5):610-619."
+doi = "10.1016/j.medengphy.2010.12.017"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). 20 volunteers (sex and age not in the abstract); a force-sensitive micro-robot deforms the skin of the arms in 3-D. Right anterior forearm stiffest along the forearm's axis; left anterior forearm stiffest 20 deg from it; posterior upper arm stiffest at 90 deg to the arm's axis. Peak probe force at 1.3 mm: 0.69 N posterior upper arm, 1.1 N right anterior forearm. The data set behind flynn2011 (tensions) and flynn2011b (pre-stresses). R47a: subjects' data for the tension leads (full text requested)."
+
+[matsumoto2025vein]
+citation = "Matsumoto M, Tateishi A, Kobayashi H, Hashiguchi N (2025). Vein depth and diameter as predictive indicators of visibility and palpability during venipuncture in healthy volunteers. PLOS One 20(5):e0323367."
+doi = "10.1371/journal.pone.0323367"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12064190/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (Europe PMC XML). 96 healthy volunteers (15 M, 81 F; 20.9 +/- 2.2 y), seated, before a tourniquet; ultrasound depth from the skin surface to the top of the vein chosen for venipuncture: median cubital 1.91 +/- 1.02 mm (49), basilic 1.61 +/- 0.71 mm (11), cephalic 1.54 +/- 0.54 mm (36); sexes not separated. Veins chosen for visibility, so shallow-biased. R47a: the superficial veins, which run in the membranous layer, lie about 1.6-1.9 mm below the skin surface at the elbow in young adults (derived bound on the superficial fat)."
+
+[pirri2024lymph]
+citation = "Pirri C, Ferraretto C, Pirri N, Bonaldo L, De Caro R, Masiero S, Stecco C (2024). Ultrasound examination of skin, fasciae and subcutaneous tissue: optimizing rehabilitation for secondary upper limb lymphedema. Diagnostics 14(24):2824."
+doi = "10.3390/diagnostics14242824"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11674495/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read for methods and tables (Europe PMC XML). 14 patients (44-74 y) with secondary arm lymphedema, the healthy arm as control; 5-18 MHz; skin, subcutaneous tissue, superficial and deep fascia thickness by level on arm and forearm. The subcutaneous tissue is reported as one layer: superficial and deep fat are not separated. R47a: confirms the gap (no SAT/DAT split on the arm)."
+
+[blumberg2011]
+citation = "Blumberg SM, Kunkov S, Crain EF, Goldman HS (2011). The predictive value of a normal radiographic anterior fat pad sign following elbow trauma in children. Pediatric Emergency Care 27(7):596-600."
+doi = "10.1097/PEC.0b013e318222553b"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (R47a helper). 197 children 1-18 y with elbow trauma, lateral radiographs; 113 with a normal anterior pad: apical angle between the anterior pad and the humerus 14.7 +/- 3.3 deg when normal, 27.0 +/- 6.8 deg when abnormal. Sex not given. R47a: the only measured anterior-pad shape found (children; lead)."
+
+[odwyer2004]
+citation = "O'Dwyer H, O'Sullivan P, Fitzgerald D, Lee MJ, McGrath F, Logan PM (2004). The fat pad sign following elbow trauma in adults: its usefulness and reliability in suspecting occult fracture. Journal of Computer Assisted Tomography 28(4):562-565."
+doi = "10.1097/00004728-200407000-00021"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (R47a helper). 20 adults with elbow effusions, radiographs and MRI: anterior pad displaced 5-15 mm (mean 9.25), posterior pad lifted 1-6 mm (mean 3.2). Not normal elbows. R47a: lead only."
+
+[demaeseneer1998]
+citation = "De Maeseneer M, Jacobson JA, Jaovisidha S, Lenchik L, Ryu KN, Trudell DR, Resnick D (1998). Elbow effusions: distribution of joint fluid with flexion and extension and imaging implications. Investigative Radiology 33(2):117-125."
+doi = "10.1097/00004424-199802000-00010"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "Abstract (R47a helper). 3 cadaver elbows, radiographs, ultrasound and MRI after 1-15 ml saline, full flexion and extension: in extension the anterior pad is pressed into its fossa and the olecranon pushes the posterior pad upward. No pad dimensions. R47a: the extended CT donors' posterior pads are partly displaced from the olecranon fossa (judged)."

@@ -1,0 +1,95 @@
+# Research lane R46a (2026-11-30): the intrinsic muscles' share of a maximal power grip and whether it
+# changes with the wrist (docs/plans/accurate-arm-baseline/reports/r46a-interossei-grip.md).
+# Format: see reference/sources/README.md. "R46a helper" marks what the lane's one research helper
+# read; R46a re-read the decisive passages of goislard2012 (Table 1), buchholz2001 and the Schreuders
+# thesis's summary of kozin1999. Citations were checked against Crossref on 2026-11-30 (buchholz2001
+# has no DOI). No download is committed; copies are in git-ignored local/research-data/r46a-helper/.
+
+[wachter2018ulnar]
+citation = "Wachter NJ, Mentzel M, Krischak GD, Gülke J (2018). Quantification of hand function by power grip and pinch strength force measurements in ulnar nerve lesion simulated by ulnar nerve block. Journal of Hand Therapy 31(4):524-529."
+doi = "10.1016/j.jht.2017.05.016"
+url = "https://doi.org/10.1016/j.jht.2017.05.016"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R46a helper (abstract). 25 healthy volunteers, within-subject; sex not reported in the abstract (the MeSH tag 'Male' alone is not taken as the sample's sex). Distal (wrist-level) ulnar nerve block with mepivacaine; JAMAR dynamometer. Power grip -26.9 per cent (P < .0001); tip pinch -57.5, tripod -61.0, key pinch -58.3 per cent. No SDs, wrist posture or handle setting in the abstract. R46a: with kozin1999 the second measurement of the grip lost to a wrist-level ulnar block; it includes the block's sensory loss, so it bounds the intrinsics' motor share from above. Not an acceptance target until read in full (data request 1.R46a)."
+
+[wachter2018median]
+citation = "Wachter N, Mentzel M, Krischak G, Häderer C, Gülke J (2018). Stellenwert der Kraftmessung verschiedener Greifformen zur Diagnostik der peripheren Medianusläsion [The value of force measurement of different grip types in the diagnosis of peripheral median nerve lesion]. Der Unfallchirurg 121(3):230-238 (online 2017)."
+doi = "10.1007/s00113-017-0323-4"
+url = "https://doi.org/10.1007/s00113-017-0323-4"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R46a helper (English abstract). 21 healthy volunteers, sex not reported. Median nerve block at the wrist; JAMAR at handle position 2 and a sensor glove. Power grip -13.4 per cent (p < 0.03), the four fingers' force shares unchanged; palmar abduction -72.1, precision grip -31.0 per cent. R46a: a wrist-level median block paralyses only the thenar muscles and the first two lumbricals, which EMG and models put near zero in a power grip, so its grip loss is mostly non-motor (sensation, the thumb): a correction to the ulnar block's (derived, judged)."
+
+[schreuders2004]
+citation = "Schreuders TAR, Roebroeck ME, Jaquet JB, Hovius SER, Stam HJ (2004). Long-term outcome of muscle strength in ulnar and median nerve injury: comparing manual muscle strength testing, grip and pinch strength dynamometers and a new intrinsic muscle strength dynamometer. Journal of Rehabilitation Medicine 36(6):273-278."
+doi = "10.1080/16501970410033677"
+url = "https://repub.eur.nl/pub/7354"
+read = "full"
+verified = "2026-11-30"
+licence = "read as chapter 9 of the author's PhD thesis (Schreuders TAR, 2004, Muscle Strength Measurements of the Hand, Erasmus University Rotterdam), open in the university repository; no licence stated"
+licence_class = "closed"
+notes = "R46a helper, full (the thesis's chapter 9; R46a re-read its summary of kozin1999, pp. 29 and 135). 34 patients more than 2 years after a forearm nerve repair, 28 M and 6 F, 36 (12.7) y; 27 of 34 also had tendon or vessel injuries. Lode dynamometer at handle position 2 (4.6 cm), mean of 3 trials, ASHT posture. Table 2, per cent of the uninjured hand, mean (SD): ulnar group (n 14) grip 84 (15), pinch 75 (14), little-finger abduction 37 (22) and index abduction 26 (13) on the Rotterdam intrinsic dynamometer; median (n 12) grip 88 (21); combined (n 8) grip 77 (18). Intrinsic strength did not correlate with grip strength. Not split by sex. The thesis (p. 135) states that kozin1999 gave the blocks at the wrist, median then ulnar or ulnar then median, with an anaesthetic chosen for complete motor and sensory block, and reports the Mahaffey letter (mahaffey1999) on sensory loss. R46a: a chronic, confounded lower reference for the grip lost with weak ulnar intrinsics."
+
+[mahaffey1999]
+citation = "Mahaffey P (1999). Letter to the Editor [on Kozin et al., The contribution of the intrinsic muscles to grip and pinch strength]. Journal of Hand Surgery (American) 24(4):870-871."
+doi = "10.1053/jhsu.1999.4le05"
+url = "https://doi.org/10.1053/jhsu.1999.4le05"
+read = "registry"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R46a: Crossref titles it 'Letters to the Editor'. Known only through schreuders2004's thesis (p. 135): it questions kozin1999 for not accounting for the sensory loss a complete block causes; Kozin and Mahaffey agreed that motor recovery is ideally studied with intact sensation. Data request (with the authors' reply)."
+
+[ketchum1978]
+citation = "Ketchum LD, Thompson D, Pocock G, Wallingford D (1978). A clinical study of forces generated by the intrinsic muscles of the index finger and the extrinsic flexor and extensor muscles of the hand. Journal of Hand Surgery (American) 3(6):571-578."
+doi = "10.1016/s0363-5023(78)80008-2"
+url = "https://doi.org/10.1016/s0363-5023(78)80008-2"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R46a helper (abstract). The index finger's intrinsics gave about 80 per cent of the force of FDP and FDS together, and 73 per cent of the MCP flexion moment, with the IP joints extended (the intrinsic-plus posture, not a grip). Subjects and block details not in the abstract. A lead for the intrinsics' capacity, not their share in a grip."
+
+[buchholz2001]
+citation = "Buchholz B (2001). An EMG-driven biomechanical model of the hand to predict grip force. In: Proceedings of the XVIIIth Congress of the International Society of Biomechanics, Zurich (long abstract 0882)."
+url = "https://isbweb.org/images/conferences/isb-congresses/2001/Longabstracts/PDF/0800_0899/0882.pdf"
+read = "full"
+verified = "2026-11-30"
+licence = "congress long abstract, open on the society's site; no licence stated"
+licence_class = "closed"
+notes = "R46a helper, full (R46a re-read the methods and results). 9 subjects, 6 M and 3 F, 25-33 y. Fine-wire EMG of the long finger's FDP, FDS, EDC and radial and ulnar interossei, normalised to each muscle's maximum; the lumbrical not recorded, after long1970's finding that it is inactive in prehension. Cylinder dynamometer with three beams under the three phalanges (3.18-7.62 cm), ramps of about 10, 20, 30, 50 and 100 per cent of maximum. Text: most subjects pressed most with the distal phalanx, then the proximal, least the middle; FDP the primary muscle; 'RI and UI were usually active at extremely low levels that increased with grip force'. Figure 2 (one typical trial, the helper's graph reading, approximate): at the maximum FDP about 75-80, FDS about 35, EDC 25-30, the interossei about 10-12 per cent of their maximum. Wrist posture not stated. A lead (one trial, read from a figure)."
+
+[long1970]
+citation = "Long C, Conrad PW, Hall EA, Furler SL (1970). Intrinsic-extrinsic muscle control of the hand in power grip and precision handling: an electromyographic study. Journal of Bone and Joint Surgery (American) 52(5):853-867."
+doi = "10.2106/00004623-197052050-00001"
+url = "https://doi.org/10.2106/00004623-197052050-00001"
+read = "registry"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R46a: known through buchholz2001, which cites it for the interossei working at low levels and the lumbricals inactive in power grip. Companion: Hall EA, Long C (1968), Intrinsic hand muscles in power grip: an electromyographic study, Electromyography (PMID 5730262; not read). Data request: the intrinsics' EMG in power grip as a fraction of their maximum."
+
+[johnston2010]
+citation = "Johnston JA, Bobich LR, Santello M (2010). Coordination of intrinsic and extrinsic hand muscle activity as a function of wrist joint angle during two-digit grasping. Neuroscience Letters 474(2):104-108."
+doi = "10.1016/j.neulet.2010.03.017"
+url = "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2855501/"
+read = "full"
+verified = "2026-11-30"
+licence = "NIH author manuscript (PMC2855501); no open licence stated"
+licence_class = "closed"
+notes = "R46a helper, full (author manuscript). 8 subjects, 5 M and 3 F, 22-45 y. Fine-wire EMG of FPL, FDP (index), ED (index), the first dorsal and first palmar interossei, normalised to each muscle's maximum; a two-digit hold at 10 per cent of maximal force or as light as possible, the digits' posture held, the wrist at neutral or at 50 per cent of its maximal flexion or extension. At 10 per cent the intrinsics' EMG had a main effect of wrist angle (F(2,14) = 4.44, p < 0.05), flexion above extension, as the extrinsics', and the whole pattern scaled together (unit-vector correlations r > 0.96); at the lightest hold no wrist effect. Numbers in figures only. R46a: the only measurement of intrinsic drive against wrist angle found; submaximal, so it shows the drive a fixed force needs, not the intrinsics' share at maximum."
+
+[mannerfelt1966]
+citation = "Mannerfelt L (1966). Studies on the hand in ulnar nerve paralysis: a clinical-experimental investigation in normal and anomalous innervation. Acta Orthopaedica Scandinavica 37(suppl. 87):3-176."
+doi = "10.3109/ort.1966.37.suppl-87.01"
+url = "https://doi.org/10.3109/ort.1966.37.suppl-87.01"
+read = "registry"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "R46a helper: the publisher refused automated access (403). The classic study of grip and pinch in ulnar nerve paralysis, including nerve blocks in normal hands (by its title). Data request."

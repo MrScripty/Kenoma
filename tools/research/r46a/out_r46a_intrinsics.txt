@@ -1,0 +1,47 @@
+== 1. The models' intrinsic shares (measured on the model)
+H1 braced, wrist 0: interossei % of the grip: 27.4
+H1 braced, wrist 30: interossei % of the grip: 34.0
+H1 braced, wrist 45: interossei % of the grip: 40.8
+H1 held, wrist -35: grip lost without the interossei %: 28.3
+H1 held, wrist 0: grip lost without the interossei %: 34.5
+H1 held, wrist 30: grip lost without the interossei %: 42.8
+H1 held, wrist 45: grip lost without the interossei %: 44.7
+H2: 0 % at every wrist angle (no block changes the largest grip)
+
+== 2. The whole grip's loss if the intrinsics were constant, coupled, or absent (derived)
+H1 braced, long flexors (with ED) alone, loss at 30 %: 26.7
+H1 braced, whole grip (constant 96.9 N), loss at 30 %: 19.4
+H1 braced, long flexors (with ED) alone, loss at 45 %: 45.4
+H1 braced, whole grip (constant 96.9 N), loss at 45 %: 33.0
+H2 largest grip, loss at 30 %: 15.2
+H2 largest grip, loss at 45 %: 27.9
+
+The long flexors' loss the measurements need, for a constant intrinsic share s at neutral
+  s 0.0 %: braced 30 deg 46.3 %, held 45 deg 43.6 %
+  s 10.0 %: braced 30 deg 51.4 %, held 45 deg 48.4 %
+  s 20.0 %: braced 30 deg 57.9 %, held 45 deg 54.5 %
+  s 27.4 %: braced 30 deg 63.8 %, held 45 deg 60.1 %
+  s 32.0 %: braced 30 deg 68.1 %, held 45 deg 64.1 %
+  s 38.0 %: braced 30 deg 74.7 %, held 45 deg 70.3 %
+
+== 3. H1's lump on other levers (derived sensitivities; not proposals)
+the seven interossei, PCSA cm2 (x10): 92.0
+H2's PCSA-weighted MCP flexion lever, mm (x10): 25.7
+lee2015-finger's index pattern by PCSA (dorsal 6.6, palmar 2.0), mm (x10): 53.0
+  H1 (6.6 mm): interossei 96.9 N, 27.4 % of the neutral grip; braced loss 30 deg 19.4 %, 45 deg 33.0 %
+  H2's levers: interossei 37.7 N, 12.8 % of the neutral grip; braced loss 30 deg 23.3 %, 45 deg 39.6 %
+  lee2015 pattern: interossei 77.8 N, 23.2 % of the neutral grip; braced loss 30 deg 20.5 %, 45 deg 34.9 %
+
+== 4. goislard2012: the interossei's share of the finger muscles' flexing tension (derived)
+  index: 50 %
+  middle: 14 %
+  ring: 21 %
+  little: 33 %
+  all four fingers, weighted by each finger's share of the force, %: 31.4
+
+== 5. Nerve blocks at the wrist (derived)
+ulnar block grip loss, the two studies pooled by subjects (sexes not reported) %: 32.0
+kozin1999 ulnar less median %: 6.0
+wachter2018 ulnar less median (two cohorts) %: 13.5
+
+check: ok

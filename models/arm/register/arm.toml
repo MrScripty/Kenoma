@@ -1586,6 +1586,162 @@ method = "cadaver muscle architecture"
 used = true
 
 [[parameter]]
+key = "spec.toml:operating.flexor_digitorum_superficialis_mvc.pose_deg.elbow_flexion"
+value = 60.0
+unit = "deg"
+quantity = "Elbow flexion of the posture in which FDS's fibres are stated at their optimal length"
+derivation = "direct"
+how = "hauraix2018's posture: the elbow at 120 deg with 180 straight, i.e. 60 deg of flexion (Protocol, full text, HAL author copy). The forearm's rotation is not stated and is taken at the model's zero (judged); the wrist and every digit at zero."
+why = "The one posture in which an FDS optimal length has been measured in vivo (hand H2r; R45a section 1.2)."
+evidence = "one source"
+sensitivity = "Sets, with the length below, FDS's tendon slack length (both heads); FDS crosses the elbow, so the posture's elbow angle moves its path a few millimetres (reports/hand-h2r.md)."
+
+[[parameter.candidates]]
+source = "hauraix2018"
+value = "elbow 120 deg (180 straight); wrist and MCP 0; fingers straight against a plate; forearm rotation not stated"
+subjects = "11 healthy men, 25.5 (2.1) y; no women"
+method = "in vivo ultrasound of the index FDS myotendinous junction, isometric ramps"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.flexor_digitorum_superficialis_mvc.norm_fibre_length"
+value = 1.0
+unit = "1"
+quantity = "FDS fibre length over optimal at maximal effort, wrist 0, digits straight, elbow 60 deg"
+derivation = "direct"
+how = "hauraix2018 Table 1 (index FDS): optimal belly length 0.947 (SD 0.017) of the resting belly; the belly at maximal effort in the neutral, straight-finger posture (27.3 - 1.4)/27.3 = 0.949 of rest (the tendon's measured stretch at the maximum), so the fibres are at their optimum there to within 0.5 mm (R45a check 3, our arithmetic). Taken as 1.00 with the tendon stretched in balance at the voluntary ceiling; a fibre is taken to shorten as its belly does (judged). Hand H2r, 2026-11-30; before, the chosen middle-of-range rule (0.99 in this posture)."
+why = "The only in vivo measurement of a long finger flexor's operating length against posture (R45a section 1)."
+evidence = "one source"
+sensitivity = "Its SD is 0.055 of FDS's optimal fibre length; the grip tests' sensitivity to it is in reports/hand-h2r.md. Men only: the sexes cannot be weighted equally."
+
+[[parameter.candidates]]
+source = "hauraix2018"
+value = "optimum 0.947 (0.017) of the resting belly; belly at the maximum 0.949 of rest (derived)"
+subjects = "11 healthy men, 25.5 (2.1) y"
+method = "in vivo ultrasound, force from a hand model and optimisation"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.flexor_digitorum_superficialis_mvc.activation"
+value = 0.96
+unit = "1"
+quantity = "Activation at which FDS's stated operating length holds (maximal voluntary effort)"
+derivation = "chosen"
+how = "The model's voluntary ceiling (biomech_arm::strength::VOLUNTARY, R19c: kohn2018's motor-point stimulation of the elbow flexors), the activation every strength comparison uses, for hauraix2018's maximal voluntary effort."
+why = "Maximal voluntary effort in the model is this activation."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "kohn2018"
+value = "voluntary activation about 0.96 at maximal effort (elbow flexors)"
+subjects = "men; see biomech_arm::strength::VOLUNTARY"
+method = "motor-point stimulation"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.long_finger_flexors_mvc.pose_deg.elbow_flexion"
+value = 60.0
+unit = "deg"
+quantity = "Elbow flexion of the posture in which FDP's and FPL's fibres are stated at their optimal length"
+derivation = "chosen"
+how = "FDS's posture (hauraix2018) carried to FDP and FPL, which do not cross the elbow (judged, hand H2r; R45a section 5 step 4)."
+why = "No FDP or FPL operating length has been measured against posture; FDS's rule is the nearest evidence."
+evidence = "analogue only"
+
+[[parameter.candidates]]
+source = "hauraix2018"
+value = "FDS: elbow 120 deg (180 straight), wrist 0, fingers straight"
+subjects = "11 healthy men, 25.5 (2.1) y"
+method = "in vivo ultrasound of FDS (not FDP or FPL)"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.long_finger_flexors_mvc.norm_fibre_length"
+value = 1.0
+unit = "1"
+quantity = "FDP and FPL fibre length over optimal at maximal effort, wrist 0, digits straight"
+derivation = "analogue"
+how = "FDS's measured rule (hauraix2018) carried to FDP and FPL (judged, hand H2r). Before, the chosen middle-of-range rule, which put them at 1.03 (FDP) and 1.07 (FPL) in this posture."
+why = "No FDP or FPL sarcomere, fascicle or belly length has been measured against posture (R45a section 1.1; data request 1.R45a)."
+evidence = "analogue only"
+sensitivity = "FDP's fibres at the grip move with it one for one (reports/hand-h2r.md)."
+
+[[parameter.candidates]]
+source = "hauraix2018"
+value = "FDS optimal at maximal effort, wrist 0, fingers straight (derived)"
+subjects = "11 healthy men, 25.5 (2.1) y"
+method = "in vivo ultrasound of FDS"
+used = true
+
+[[parameter]]
+key = "spec.toml:operating.long_finger_flexors_mvc.activation"
+value = 0.96
+unit = "1"
+quantity = "Activation at which FDP's and FPL's stated operating length holds"
+derivation = "chosen"
+how = "As FDS's: the model's voluntary ceiling (biomech_arm::strength::VOLUNTARY)."
+why = "Maximal voluntary effort in the model is this activation."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "kohn2018"
+value = "voluntary activation about 0.96 at maximal effort (elbow flexors)"
+subjects = "men; see biomech_arm::strength::VOLUNTARY"
+method = "motor-point stimulation"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_digitorum_superficialis*].wraps[0].levers.*"
+value = "flexion 14.9 mm, extension 10.3 mm, blend 10 deg"
+unit = "mm; deg"
+quantity = "FDS's mean wrist levers by excursion, 0 to 40 deg of flexion and of extension (both heads), and the judged blend across neutral"
+derivation = "pooled"
+how = "rolecki1978 Table 4.5 observed r, the four hands' mean by number: flexion (12.9 + 17.4 + 19.4 + 10.0)/4 = 14.9 mm, extension (10.2 + 10.4 + 11.0 + 9.5)/4 = 10.3 mm (our arithmetic). The sexes cannot be weighted equally: rolecki1978 gives the hands as 3 F and 1 M, armstrong1978 (very probably the same hands) as 3 M and 1 F; equal weights give 16.4 (rolecki1978's sexes) or 15.8 mm (armstrong1978's) in flexion. The lever changes linearly within 10 deg of neutral (blend_deg, judged). Hand H2r, 2026-11-30; before, the held cylinder's one radius, 11.2 mm (atlas centreline), which gave 11.7 and 11.3 mm."
+why = "The one measured finger-flexor wrist lever against angle with the retinaculum intact; the model's one radius was right in extension and 3 mm short in flexion."
+evidence = "one source"
+sensitivity = "FDS's fibre length change with wrist flexion, and so the grip's fall with the wrist flexed (reports/hand-h2r.md)."
+
+[[parameter.candidates]]
+source = "rolecki1978"
+value = "FDS flexion 12.9, 17.4, 19.4, 10.0; extension 10.2, 10.4, 11.0, 9.5 mm"
+subjects = "4 unembalmed cadaver hands, 3 F and 1 M (wrist thickness 31.5-46.0 mm)"
+method = "tendon excursion under 1 kp, fingers splinted, x = r theta"
+used = true
+[[parameter.candidates]]
+source = "armstrong1978"
+value = "Eq. 7: FDS lever 7.58 + 0.287 T mm in flexion, 1.51 + 0.287 T in extension (T wrist thickness, mm); 18.4 and 12.3 mm at the hands' mean 37.6 mm"
+subjects = "4 embalmed cadaver hands, 3 M and 1 F (wrist thickness 30.0-45.5 mm); very probably rolecki1978's hands"
+method = "tendon excursion, 737 wrist observations, regression"
+[[parameter.candidates]]
+source = "gonzalez1997"
+value = "FDS 14 mm at 0 deg rising to 22 mm at 40 deg of flexion"
+subjects = "a model built on cadaver data"
+method = "model"
+
+[[parameter]]
+key = "spec.toml:muscles[flexor_digitorum_profundus].wraps[0].levers.*"
+value = "flexion 14.8 mm, extension 9.3 mm, blend 10 deg"
+unit = "mm; deg"
+quantity = "FDP's mean wrist levers by excursion, 0 to 40 deg of flexion and of extension, and the judged blend across neutral"
+derivation = "pooled"
+how = "rolecki1978 Table 4.5 observed r, the four hands' mean by number: flexion (14.1 + 15.9 + 19.5 + 9.8)/4 = 14.8 mm, extension (9.0 + 8.8 + 9.9 + 9.6)/4 = 9.3 mm (our arithmetic). The sexes cannot be weighted equally (as FDS: the two reports of these hands disagree on their sex); equal weights give 16.4 (rolecki1978's sexes) or 15.2 mm (armstrong1978's) in flexion. The lever changes linearly within 10 deg of neutral (judged). Hand H2r, 2026-11-30; before, the held cylinder's one radius, 8.4 mm, which gave 8.9 and 8.6 mm."
+why = "The one measured finger-flexor wrist lever against angle with the retinaculum intact; the model's FDP lay below every hand in flexion."
+evidence = "one source"
+sensitivity = "FDP's fibre length change with wrist flexion, and so the grip's fall with the wrist flexed (reports/hand-h2r.md)."
+
+[[parameter.candidates]]
+source = "rolecki1978"
+value = "FDP flexion 14.1, 15.9, 19.5, 9.8; extension 9.0, 8.8, 9.9, 9.6 mm"
+subjects = "4 unembalmed cadaver hands, 3 F and 1 M"
+method = "tendon excursion under 1 kp, fingers splinted, x = r theta"
+used = true
+[[parameter.candidates]]
+source = "armstrong1978"
+value = "Eq. 7: FDP lever 7.58 + 0.232 T mm in flexion, 1.51 + 0.232 T in extension; 16.3 and 10.2 mm at T 37.6 mm"
+subjects = "4 embalmed cadaver hands, 3 M and 1 F; very probably rolecki1978's hands"
+method = "tendon excursion, regression"
+
+[[parameter]]
 key = "spec.toml:muscles[biceps_long].fibres.optimal_fibre_length_m"
 value = 0.116
 unit = "m"
@@ -7331,20 +7487,34 @@ used = true
 
 [[parameter]]
 key = "spec.toml:grasp.intrinsic.moment_arm_m"
-value = 0.0066
+value = 0.00257
 unit = "m"
 quantity = "MCP flexion moment arm of the lumped interossei"
-derivation = "direct"
-how = "The dorsal interosseus's index MCP flexion moment arm, lee2015-finger Table 2."
-why = "The interosseus that dominates the summed PCSA; one source."
+derivation = "pooled"
+how = "Hand H2s: an1983's index MCP flexion levers as valerocuevas1998 lists them (dorsal interosseus 2.00, palmar 4.00 mm), the staged hand's, weighted by its seven interossei's PCSAs (dorsal 6.60, palmar 2.60 cm2): 2.565 mm."
+why = "One measured source for both hands (R46a section 5 item 1). lee2015-finger's 6.6 mm, used before, is a model value fitted to a curve its Fig. 1 mislabels: deshpande2008, mirakhorlo2018 and valerocuevas1998 identify it as an1983's lumbrical."
 evidence = "one source"
 
 [[parameter.candidates]]
-source = "lee2015-finger"
-value = "dorsal interosseus 6.6 mm, palmar 2.0 mm"
-subjects = "index finger model from an1979"
-method = "partial-velocity moment arms"
+source = "valerocuevas1998"
+value = "dorsal interosseus 2.00 mm, palmar 4.00 mm (an1983's, at MCP 45 deg)"
+subjects = "one fresh cadaver index finger (an1983's data, supplied by An)"
+method = "tendon excursion under constant tension"
 used = true
+
+[[parameter.candidates]]
+source = "mirakhorlo2018"
+value = "an1983's curve read from its Fig. 3b: dorsal 2.0, palmar 4.7 mm at 45 deg; about 1.1 and 4.6 mm at 61 deg"
+subjects = "one specimen of an1983's 7 (a woman, deshpande2008)"
+method = "tendon excursion, read from a figure (second-hand)"
+used = false
+
+[[parameter.candidates]]
+source = "lee2015-finger"
+value = "radial interosseus 6.6 mm, ulnar 2.0 mm (mean over 0-90 deg)"
+subjects = "index finger model from an1979"
+method = "partial-velocity moment arms, fitted to a mislabelled curve"
+used = false
 
 [[parameter]]
 key = "spec.toml:grasp.intrinsic.optimal_fibre_length_m"
@@ -9083,7 +9253,7 @@ value = 0.0
 unit = "deg"
 quantity = "Ranges of the thumb's CMC, MCP and IP coordinates, and the CMC's zero"
 derivation = "constructed"
-how = "Hand H2c. CMC zero: the ISB's first-CMC neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's, halilaj2013's frame from the CT; the trapezium's frame laid on the hand from the CT's second metacarpal), within kalshoven2024's 0 N m neutral (7.9 (12.9) deg FE, 0.2 (0.8) AA from that alignment). CMC ranges: kalshoven2024's passive ranges at 1 N m (FE 63.9, AA 67.3 deg) halved either side of that zero (the per-direction split is in its supplement, not read). MCP and IP: barakat2013's means (MCP -8.1 to 60.0, IP -12 to 88 deg). Before: the CMC zero at the atlas's posture and the MCP and IP ranges chosen."
+how = "Hand H2c. CMC zero: the ISB's first-CMC neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's, halilaj2013's frame from the CT; the trapezium's frame laid on the hand from the CT's second metacarpal), within kalshoven2024's 0 N m neutral (7.9 (12.9) deg FE, 0.2 (0.8) AA from that alignment). CMC ranges: kalshoven2024's passive ranges at 1 N m (FE 63.9, AA 67.3 deg) halved either side of that zero (the per-direction split is in its supplement, not read). MCP and IP: barakat2013's means (MCP -8.1 to 60.0, IP -12 to 88 deg). Before: the CMC zero at the atlas's posture and the MCP and IP ranges chosen. Hand H2m: the CMC ranges per direction from kalshoven2024's supplement. Hand H2q: those ranges are of kalshoven2024's measured Euler angles (its joint coordinate system: flexion about the trapezium's Z, abduction about the floating axis), not of the coordinates (turns about crisco2015's axes); each coordinate's range is where, moved alone, it brings its angle to the measured ends (derived by the builder: flexion -40.42 to 39.83, abduction -48.28 to 32.45 deg)."
 why = "A sourced anatomical zero lets measured ranges and postures be set; the CMC's halving stays a derivation until the per-direction split is read."
 evidence = "several sources"
 
@@ -9270,7 +9440,7 @@ value = 0.0
 unit = "N m"
 quantity = "The digit joints' own passive moments"
 derivation = "pooled"
-how = "MCP flexion: the mean of shi2020's four healthy fits. PIP: dionysian2005's 0.029 N m/rad about 25 deg; DIP: scaled by the condyles' radii; MCP deviation and the thumb's MCP and IP: the PIP's (chosen). Walls of 0.3 N m/rad beyond the ranges (chosen). Thumb CMC: kalshoven2024's toe and linear stiffness."
+how = "MCP flexion: the mean of shi2020's four healthy fits. PIP: dionysian2005's 0.029 N m/rad about 25 deg; DIP: scaled by the condyles' radii; MCP deviation and the thumb's MCP and IP: the PIP's (chosen). Walls of 0.3 N m/rad beyond the ranges (chosen). Thumb CMC: kalshoven2024's toe and linear stiffness; since hand H2q its flexion and abduction laws are of the CMC's measured Euler angles (kalshoven2024's joint coordinate system), loading the three CMC coordinates as each angle's slope."
 why = "R22c section 2.1: the joint-only term the extrinsic tendons' passive force does not give; without it a stimulated finger takes the wrong posture (kamper2002)."
 evidence = "several sources"
 

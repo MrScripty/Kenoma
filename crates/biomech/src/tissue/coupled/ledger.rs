@@ -460,6 +460,17 @@ impl CoupledTissue {
                 line.elastic += passive_end.energy;
                 elastic_start += passive_start.energy;
             }
+            // Soft-tissue rounds ST2/ST3: a layer body's skin and fat are
+            // passive elastic tissue.
+            for layer in &terms.layers {
+                let mut gradient = vec![Vector3::zeros(); size];
+                line.elastic += energy_of(layer, x1, Some(&mut gradient))?;
+                elastic_start += energy_of(layer, x0, None)?;
+                for ((s, e), g) in solid.iter_mut().zip(elastic.iter_mut()).zip(&gradient) {
+                    *s += g;
+                    *e += g;
+                }
+            }
             let mut contact = vec![Vector3::zeros(); size];
             let (bones, rest) = contact_of(group, &terms, x1, Some(&mut contact))?;
             contact_end += bones + rest;

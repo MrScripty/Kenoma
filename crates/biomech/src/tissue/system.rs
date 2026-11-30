@@ -24,7 +24,7 @@ use super::extension::{Extension, Reduction};
 use super::semismooth::Complementarity;
 #[cfg(feature = "parallel")]
 use super::solid::BRICKS_PER_TASK;
-use super::solid::{Curvature, FibreHistory, Solid, SolidError};
+use super::solid::{Curvature, FibreHistory, KeptBricks, Solid, SolidError};
 use super::sparse::BlockMatrix;
 
 /// Something that stores energy as a function of node positions. A term
@@ -214,18 +214,28 @@ impl<'a> System<'a> {
         })
     }
 
-    fn groups(&self) -> Vec<[usize; 8]> {
-        let mut groups: Vec<[usize; 8]> = Vec::new();
+    /// The groups of nodes that can be coupled: every brick's, every
+    /// aggregate's that shares a volume law ([`Solid::with_aggregates`]),
+    /// and the terms' declared couplings.
+    fn groups(&self) -> Vec<Vec<usize>> {
+        let mut groups: Vec<Vec<usize>> = Vec::new();
         for body in &self.bodies {
+            groups.extend(body.solid.elements().iter().map(|element| {
+                element
+                    .nodes
+                    .iter()
+                    .map(|node| node + body.offset)
+                    .collect()
+            }));
             groups.extend(
                 body.solid
-                    .elements()
-                    .iter()
-                    .map(|element| element.nodes.map(|node| node + body.offset)),
+                    .volume_group_nodes()
+                    .into_iter()
+                    .map(|nodes| nodes.iter().map(|node| node + body.offset).collect()),
             );
         }
         for term in &self.terms {
-            groups.extend(term.couplings());
+            groups.extend(term.couplings().into_iter().map(|group| group.to_vec()));
         }
         groups
     }
@@ -262,7 +272,8 @@ impl<'a> System<'a> {
         kept: &mut KeptStiffness,
     ) -> Result<Evaluation, SolidError> {
         kept.x.clear();
-        kept.bodies.resize_with(self.bodies.len(), Vec::new);
+        kept.bodies
+            .resize_with(self.bodies.len(), KeptBricks::default);
         let evaluation =
             self.evaluate_with(x, Some(stiffness), Curvature::Exact, Some(&mut kept.bodies))?;
         kept.x.extend_from_slice(x);
@@ -296,7 +307,8 @@ impl<'a> System<'a> {
         kept: &mut KeptStiffness,
     ) -> Result<Evaluation, SolidError> {
         kept.x.clear();
-        kept.bodies.resize_with(self.bodies.len(), Vec::new);
+        kept.bodies
+            .resize_with(self.bodies.len(), KeptBricks::default);
         let evaluation = self.evaluate_with(x, None, Curvature::Exact, Some(&mut kept.bodies))?;
         kept.x.extend_from_slice(x);
         Ok(evaluation)
@@ -399,7 +411,7 @@ impl<'a> System<'a> {
         kept: &'k KeptStiffness,
         body: usize,
     ) -> Option<&'k [SMatrix<f64, 24, 24>]> {
-        kept.bodies.get(body).map(Vec::as_slice)
+        kept.bodies.get(body).map(|bricks| bricks.bricks.as_slice())
     }
 
     /// The positive stiffness over every node, the bricks' part from
@@ -435,7 +447,7 @@ impl<'a> System<'a> {
         x: &[Vector3<f64>],
         stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
-        keep: Option<&mut [Vec<SMatrix<f64, 24, 24>>]>,
+        keep: Option<&mut [KeptBricks]>,
     ) -> Result<Evaluation, SolidError> {
         if x.len() != self.node_count {
             return Err(SolidError::WrongLength {
@@ -468,7 +480,7 @@ impl<'a> System<'a> {
         x: &[Vector3<f64>],
         mut stiffness: Option<&mut BlockMatrix>,
         curvature: Curvature,
-        mut keep: Option<&mut [Vec<SMatrix<f64, 24, 24>>]>,
+        mut keep: Option<&mut [KeptBricks]>,
     ) -> Result<Evaluation, SolidError> {
         if let Some(matrix) = stiffness.as_deref_mut() {
             matrix.clear();
@@ -499,6 +511,7 @@ impl<'a> System<'a> {
                         &mut gradient[nodes],
                         stiffness.as_deref_mut().map(|matrix| (matrix, body.offset)),
                         keep.as_deref_mut().and_then(|kept| kept.get_mut(index)),
+                        curvature,
                     )?
                     .energy;
             }
@@ -650,8 +663,9 @@ pub enum EigenFilter {
 pub struct KeptStiffness {
     /// The shape the stiffnesses were kept in; empty when none are kept.
     x: Vec<Vector3<f64>>,
-    /// Each body's bricks' stiffnesses, in the order of the bricks.
-    bodies: Vec<Vec<SMatrix<f64, 24, 24>>>,
+    /// Each body's bricks' stiffnesses, in the order of the bricks, with its
+    /// aggregates' curvatures.
+    bodies: Vec<KeptBricks>,
 }
 
 /// A linear spring between a node and a fixed point, with its own stiffness

@@ -128,6 +128,7 @@
 - [How much does a bone bend?](arm/bone-bending.md)
 - [Nerves that slide](arm/nerves.md)
 - [Arteries and veins](arm/vessels.md)
+- [Skin, fat and the bursae](arm/skin-and-fat.md)
 - [What the model leaves out](arm/limits.md)
 
 # Appendices

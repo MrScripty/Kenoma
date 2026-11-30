@@ -1,0 +1,10 @@
+1 mm grid: least misfit 19.31 at dorsal +0.00, radial -1.00
+scan 0.25 mm: misfit 13.96 at dorsal -0.50, radial -0.50
+scan 0.25 mm: misfit 14.87 at dorsal +0.00, radial -0.75
+scan 0.25 mm: misfit 14.89 at dorsal -0.25, radial -0.50
+scan 0.25 mm: misfit 14.92 at dorsal -0.75, radial -0.50
+scan 0.25 mm: misfit 16.08 at dorsal -0.25, radial -0.75
+least:
+move dorsal -0.50 radial -0.50 mm: axis +0.14 dorsal, +0.01 radial of the head's centre; tilt 0.18 deg; least bone space -0.41 mm, spread 1.22; translation +2.96 mm; residuals [-2.52 -0.63  2.69], misfit 13.96
+as built (no move):
+move dorsal +0.00 radial +0.00 mm: axis +0.64 dorsal, +0.51 radial of the head's centre; tilt 0.00 deg; least bone space -1.33 mm, spread 2.20; translation +3.82 mm; residuals [-1.8  -0.05  4.86], misfit 26.85
