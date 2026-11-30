@@ -205,14 +205,14 @@ In words: the pisiform bends almost three quarters as far as the hand, as the ro
 
 $$\text{SD} = \frac{2.62 \times \sqrt{10}}{2.262} = \frac{2.62 \times 3.162}{2.262} = 3.66 \text{ N}\cdot\text{m}.$$
 
-**The three tests** (built in carpus round 5; the model's values are carpus round 7's). They replace the two checks that compared a thumb-up sweep with Delp's figures. The windows are unchanged: one SD for bending and for tilting towards the little finger, 1.5 SD towards the thumb.
+**The three tests** (built in carpus round 5; the model's values are hand round H2k's, which moved the thumb's tendons with its seated metacarpal; carpus round 7's in brackets). They replace the two checks that compared a thumb-up sweep with Delp's figures. The windows are unchanged: one SD for bending and for tilting towards the little finger, 1.5 SD towards the thumb.
 
 | Test | Delp | Model | Verdict |
 |---|---|---|---|
-| Bending at 40°, thumb up (`wrist_flexion_moment_at_40_degrees_compared_with_the_ten_men_s_mean`) | 11.1 N·m (SD 3.66, derived) | 17.1 N·m, +1.63 SD | **fails** |
-| The greatest tilt towards the little finger of the three angles, palm down (`wrist_deviation_strength_compared_with_delp_1996_in_its_posture`) | 9.5 N·m (SD 2.2) | 7.94 N·m, −0.71 SD | passes |
-| The same at the neutral wrist | 9.1 N·m (SD 2.2, judged: the peak's) | 6.66 N·m, −1.11 SD | **fails** |
-| The greatest tilt towards the thumb | 11 N·m (SD 2) | 10.54 N·m, −0.23 SD | passes |
+| Bending at 40°, thumb up (`wrist_flexion_moment_at_40_degrees_compared_with_the_ten_men_s_mean`) | 11.1 N·m (SD 3.66, derived) | 17.0 N·m, +1.60 SD (17.1, +1.63) | **fails** |
+| The greatest tilt towards the little finger of the three angles, palm down (`wrist_deviation_strength_compared_with_delp_1996_in_its_posture`) | 9.5 N·m (SD 2.2) | 7.89 N·m, −0.73 SD (7.94, −0.71) | passes |
+| The same at the neutral wrist | 9.1 N·m (SD 2.2, judged: the peak's) | 6.71 N·m, −1.09 SD (6.66, −1.11) | **fails** |
+| The greatest tilt towards the thumb | 11 N·m (SD 2) | 10.48 N·m, −0.26 SD (10.54, −0.23) | passes |
 | Every value of Table 1 inside the ten men's range (`wrist_deviation_moments_at_delp_1996_s_three_positions_lie_in_the_ten_men_s_ranges`) | six ranges | 2 of 6 inside | **fails** |
 
 **The posture.** Palm down is the end of the model's pronation range, 76.9°, which is 13° short of a full 90° (**judged**). The wrist goes to 24° towards the thumb, the model's limit, where Delp's men averaged 29°.
@@ -221,7 +221,7 @@ $$\text{SD} = \frac{2.62 \times \sqrt{10}}{2.262} = \frac{2.62 \times 3.162}{2.2
 
 | Wrist angle | −80° | −60° | −40° | −20° | 0° | 20° | 40° | 60° | 80° |
 |---|---|---|---|---|---|---|---|---|---|
-| Model | 5.5 (at −79°) | 12.1 | 18.7 | 19.3 | 19.0 | 18.1 | 17.1 | 13.9 | 11.2 |
+| Model | 5.5 (at −79°) | 11.9 | 18.4 | 19.0 | 18.7 | 17.9 | 17.0 | 14.0 | 11.3 |
 | Delp, mean | 4.4 | 5.0 | 6.5 | 8.1 | 9.6 | 10.4 | 11.1 | 10.4 | 8.8 |
 
 The model's flexors are strongest with the wrist bent back, where the men's were weakest. One thing is still not matched: Delp's rubber-banded fingers. The model's hand is one rigid body, with the fingers as the atlas draws them. Flexed fingers would shorten the long finger flexors by an amount no source gives for this posture, so this is the largest unlike element left in the bending test (**judged**). The staged hand, H2, with its finger joints, could hold the fingers as Delp's were.
@@ -230,17 +230,19 @@ The model's flexors are strongest with the wrist bent back, where the men's were
 
 | Position, muscles | Delp's mean (least to greatest) | On the row | Model | Inside? |
 |---|---|---|---|---|
-| Full tilt towards the thumb (24°), the muscles that tilt towards the little finger | 6.1 (2.0 to 11.9) | 2.32 | 3.98 | yes |
-| Full tilt towards the thumb, the muscles that tilt towards it | 7.6 (4.4 to 10.4) | 10.57 | 10.54 | no |
-| Neutral, towards the little finger | 9.1 (5.9 to 11.9) | 5.48 | 6.66 | yes |
-| Neutral, towards the thumb | 11.0 (7.9 to 15.3) | 5.88 | 5.88 | no |
-| Full tilt towards the little finger (35°), the muscles that tilt towards it | 2.8 (2.3 to 7.3) | 4.27, from the fault | 7.94 | no |
-| Full tilt towards the little finger, the muscles that tilt towards the thumb | 6.9 (1.4 to 12.4) | 4.61, from the fault | −1.85 | no |
+| Full tilt towards the thumb (24°), the muscles that tilt towards the little finger | 6.1 (2.0 to 11.9) | 2.32 | 4.04 | yes |
+| Full tilt towards the thumb, the muscles that tilt towards it | 7.6 (4.4 to 10.4) | 10.57 | 10.48 | no |
+| Neutral, towards the little finger | 9.1 (5.9 to 11.9) | 5.48 | 6.71 | yes |
+| Neutral, towards the thumb | 11.0 (7.9 to 15.3) | 5.88 | 5.83 | no |
+| Full tilt towards the little finger (35°), the muscles that tilt towards it | 2.8 (2.3 to 7.3) | 4.27, from the fault | 7.89 | no |
+| Full tilt towards the little finger, the muscles that tilt towards the thumb | 6.9 (1.4 to 12.4) | 4.61, from the fault | −1.80 | no |
+
+(The model's column is hand round H2k's; with the thumb's metacarpal on the capitate, as in carpus round 7, it read 3.98, 10.54, 6.66, 5.88, 7.94 and −1.85.)
 
 On the row, the last two rows were inside their ranges only because FCU's lever had flipped by 30°: FCU then pulled with the muscles that tilt towards the thumb, adding to their moment and taking from the other side's. By the owner's rule they were not passes. With the measured pisiform FCU stays a muscle of the little-finger side, and the honest result shows:
 
-- the greatest tilt towards the little finger rises to 7.94 N·m, −0.71 SD, and the neutral wrist's 6.66 N·m enters its range;
-- but the two full-tilt rows leave theirs: 7.94 N·m against 2.3 to 7.3, and −1.85 N·m against 1.4 to 12.4. They are recorded as failures ([Where the model and the measurements disagree](../accuracy/disagreements.md)), and the test is not loosened.
+- the greatest tilt towards the little finger rises to 7.89 N·m, −0.73 SD, and the neutral wrist's 6.71 N·m enters its range;
+- but the two full-tilt rows leave theirs: 7.89 N·m against 2.3 to 7.3, and −1.80 N·m against 1.4 to 12.4. They are recorded as failures ([Where the model and the measurements disagree](../accuracy/disagreements.md)), and the test is not loosened.
 
 So with the measured pisiform the model is strongest at full tilt towards the little finger, where Delp's men were weakest, "70 % less than at neutral". Its greatest moment comes within one SD only by being in the wrong place, a pass of the wrong shape (**judged**, carpus round 6). Slackening ligaments, tried above, do not supply the weakness at full tilt; no measured mechanism in the model does.
 
@@ -261,7 +263,7 @@ The seat described above was fitted to joint spaces read from CT. CT reads a nar
 - **Carpus round 6** showed that the committed model passes that claim only through the artefact above, and judged both seats again with the measured pisiform. The re-seat then fails FCU's lever at 20° of tilt towards the little finger, +2.14 SD against Loren's 5.4 mm, which the committed seat with the measured pisiform passes at +1.96 SD. So it stays staged.
 - Adopting it would also rebuild the tissue bodies and need the 2 kg tissue curl recorded again. Bending at 40° is further off on it (+1.67 SD against +1.35).
 
-**The thumb's base on the trapezium.** The trapezium was re-posed by the carpal seat, while the thumb's first metacarpal still moves with the capitate. At the posture the atlas draws, 20 of the 93 corners of the metacarpal's base lie inside the seated trapezium, up to 3.37 mm deep; on the re-seated carpus, 34 corners, up to 3.92 mm (hand round H2i; carpus round 6). The staged hand's thumb has no contact between the two, so no test reads this, but the metacarpal should be seated on the trapezium where the carpal seat puts it ([The thumb](thumb.md)). **Carpus round 7 found the cause in the seat, not the thumb's posture.** The atlas already draws the base 1.07 mm into its trapezium (by the closest-surface rule), and the seat's re-posing of the trapezium, with the metacarpal left on the capitate, deepens that to 2.54 mm. In the Brown database's 60 wrists the trapeziometacarpal space is 0.57 mm (SD 0.25), and the base lies 5.5 mm further towards the thumb and 3.1 mm further towards the back of the hand than in the model (3.7 and 1.5 SD). Moving the thumb's bones 7.4 mm, their attitude kept, would bring the space to 0.54 mm (**derived**). It is not built: it moves every thumb tendon's attachment, which the hand lane is changing.
+**The thumb's base on the trapezium.** The trapezium was re-posed by the carpal seat, while the thumb's first metacarpal moved with the capitate until hand round H2k. At the posture the atlas draws, 20 of the 93 corners of the metacarpal's base lie inside the seated trapezium, up to 3.37 mm deep; on the re-seated carpus, 34 corners, up to 3.92 mm (hand round H2i; carpus round 6). The staged hand's thumb has no contact between the two, so no test reads this, but the metacarpal should be seated on the trapezium where the carpal seat puts it ([The thumb](thumb.md)). **Carpus round 7 found the cause in the seat, not the thumb's posture.** The atlas already draws the base 1.07 mm into its trapezium (by the closest-surface rule), and the seat's re-posing of the trapezium, with the metacarpal left on the capitate, deepens that to 2.54 mm. In the Brown database's 60 wrists the trapeziometacarpal space is 0.57 mm (SD 0.25), and the base lies 5.5 mm further towards the thumb and 3.1 mm further towards the back of the hand than in the model (3.7 and 1.5 SD). Moving the thumb's bones 7.4 mm, their attitude kept, brings the space to 0.54 mm (**derived**). **Hand round H2k built it.** The first metacarpal and its two phalanges are now carried by the trapezium, the bone they articulate with, not by the capitate: their place is the trapezium's seat followed by their place on it (`carpus_seating_h2k.json`), so a re-seat of the trapezium moves them too. A new test holds the space and the base's place to the Brown database within 2 SD (`the_first_metacarpal_sits_on_the_trapezium_as_in_the_brown_database`): 0.54 mm, and the base within 0.6 SD on each axis. The four long thumb tendons follow their bones, so the wrist's numbers above moved by a few hundredths of a newton-metre; abductor pollicis longus, which ends on the metacarpal's base, now bends the wrist with 5.0 mm (Garland 6.8, SD 1.9; it had 7.4) and tilts it with 19.3 mm (23.6, SD 2.5; 22.2). Both stay within their test's window ([The thumb](thumb.md)).
 
 ## What this model leaves out
 
@@ -274,7 +276,7 @@ The seat described above was fitted to joint spaces read from CT. CT reads a nar
 - **ECU's course as the forearm turns.** The tendon is held at a point fixed to the ulna, the radius does not glide on the ulna's head in the muscle-line model, and nothing holds the tendon on the wrist's cartilage disc. The rotation test fails.
 - **Delp's fingers.** The bending test's men had their fingers held flexed; the default hand has no finger joints.
 - **The wrist bones' seat corrected for CT's bias.** Only 4 of 17 carpal spaces are inside the corrected windows. The re-seat is staged.
-- **The thumb's metacarpal on the trapezium.** It moves with the capitate, and its base overlaps the seated trapezium by up to 3.4 mm. The measured move that seats it is derived and not built.
+- **The other metacarpals on the distal row.** The thumb's metacarpal is seated on the trapezium (hand round H2k); the other four still move with the capitate, and the seat file records overlaps of up to 1 mm at their joints with the hamate (the fifth: 0.96 mm). The variants `carpus-ct-bias` and `pisiform-atlas-seat` read seating files without the thumb's seat, so on them the thumb is carried by the capitate as before.
 
 ## Summary
 
@@ -285,7 +287,8 @@ The seat described above was fitted to joint spaces read from CT. CT reads a nar
 - On the little-finger side, ECU sits in its measured groove, and its tilting lever lies inside the measured range. As the forearm turns, though, it falls where measurements rise, because the point that holds it turns with the ulna. That test fails.
 - FCU's levers, pooled over three series, are near the model's on average. Its curve does not fall through zero as Loren's does; the crossing at 27° it had until carpus round 7 was an artefact of the pisiform riding on the row.
 - In 60 living wrists the pisiform bends with the hand but hardly rolls back with the row, and Moojen's 11 wrists agree. Since carpus round 7 the model's pisiform turns as they measured and sits where they put it. Two of Delp's checks that passed only through the artefact now fail, as they should, and FCU's lever at 20° of tilt is 2.1 SD above Loren's.
-- Delp's tests are now like for like: his mean curve, not the mean of his men's peaks, and his palm-down posture at his three wrist angles. Bending at 40° (+1.63 SD), the neutral wrist's tilt towards the little finger (−1.11 SD) and Table 1's ranges fail; the greatest tilts both ways pass.
+- Delp's tests are now like for like: his mean curve, not the mean of his men's peaks, and his palm-down posture at his three wrist angles. Bending at 40° (+1.60 SD), the neutral wrist's tilt towards the little finger (−1.09 SD) and Table 1's ranges fail; the greatest tilts both ways pass.
 - Corrected for CT's bias, the wrist's joint spaces ask for the carpus to open about 1 mm at every narrow joint. The re-seat that does so fits 14 of 17 spaces but fails a measured check of FCU's lever, so it stays staged.
+- The thumb's metacarpal is carried by the trapezium, not the capitate, and sits on it where the Brown database's 60 wrists put it: 0.54 mm away, where it had lain 2.5 mm inside.
 
 **Next:** [Holding a weight with the fingers](grasp.md) gives the fingers a joint of their own.
