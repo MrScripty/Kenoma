@@ -1,0 +1,69 @@
+# Hand round H2r (2026-11-30): the long finger flexors' operating lengths and wrist levers
+# (R45a section 5; docs/plans/accurate-arm-baseline/reports/hand-h2r.md).
+# Format: see reference/sources/README.md. "H2r helper" marks what the round's one research
+# helper read and the round did not re-read. Downloads sit in the main checkout's git-ignored
+# local/research-data/h2r-helper/; nothing of them is committed. Citations checked against Crossref
+# by H2r.
+# Already registered and used here: rolecki1978, armstrong1978 (r45a.toml; armstrong1978 is
+# now read in full, noted below), hauraix2018 (r26b-pronator-fibre-range.toml), shimawaki2019,
+# mogk2003, bhardwaj2011 (hand-h2m.toml), gonzalez1997, horii1993, kohn2018, martin2013, neu2001.
+
+[armstrong1979carpal]
+citation = "Armstrong TJ, Chaffin DB (1979). Some biomechanical aspects of the carpal tunnel. Journal of Biomechanics 12(7):567-570."
+doi = "10.1016/0021-9290(79)90045-9"
+url = "https://doi.org/10.1016/0021-9290(79)90045-9"
+read = "full"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "H2r helper (full; citation checked against Crossref by H2r). p. 568: radius of curvature of the profundus tendon at the wrist, extension and flexion, 8.9 and 15.0 mm for the (5th percentile) female, 12.0 and 18.1 mm for the (95th percentile) male: armstrong1978's Eq. 7 applied to wrist thicknesses, not new data. Hand H2r: a confirmation of the conversion of armstrong1978's regression to levers."
+
+[thoreson2020]
+citation = "Thoreson AR, Rappaport PO, Yang T, Reisdorf RL, Zhao C, An KN, Amadio PC (2020). Calculation of flexor pollicis longus moment arm for wrist motion in a cadaver model validates the tenodesis effect for therapy. Journal of Hand Therapy 33(4):470-476."
+doi = "10.1016/j.jht.2019.01.005"
+url = "https://doi.org/10.1016/j.jht.2019.01.005"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "H2r helper (abstract): 8 fresh-frozen arms, sex not in the abstract; fingers and thumb splinted, the CMC at 30 deg of palmar abduction; tendon excursion by potentiometer over the full flexion-extension range. FPL is a wrist flexor over the whole range. The only measured FPL wrist lever found; numbers not read (data request 1.H2r)."
+
+[brown2000ctr]
+citation = "Brown RK, Peimer CA (2000). Changes in digital flexor tendon mechanics after endoscopic and open carpal tunnel releases in cadaver wrists. Journal of Hand Surgery (American) 25(1):112-119."
+doi = "10.1053/jhsu.2000.jhsu025a0112"
+url = "https://doi.org/10.1053/jhsu.2000.jhsu025a0112"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "H2r helper (abstract): 5 cadaver wrists; FDS and FDP excursion with isolated wrist motion, intact and after release; the combined excursion rose 27.8 (one-portal endoscopic), 29.7 (two-portal) and 43.4 per cent (open). The intact values are not in the abstract (data request 1.H2r). Hand H2r: supports the retinaculum's hold (as kline1992)."
+
+[lopes2011]
+citation = "Lopes MM, Lawson W, Scott T, Keir PJ (2011). Tendon and nerve excursion in the carpal tunnel in healthy and CTD wrists. Clinical Biomechanics 26(9):930-936."
+doi = "10.1016/j.clinbiomech.2011.03.014"
+url = "https://doi.org/10.1016/j.clinbiomech.2011.03.014"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "H2r helper (abstract): Doppler ultrasound of the index FDS's excursion in vivo during finger and wrist motions, 25 participants (16 healthy), sex not in the abstract; the measured excursions exceeded those predicted by armstrong1978's equations. A lead that in vivo levers may exceed the cadaver ones; the excursion per degree and the subjects' sex are a data request (1.H2r)."
+
+[gabra2016]
+citation = "Gabra JN, Gordon JL, Marquardt TL, Li ZM (2016). In vivo tissue interaction between the transverse carpal ligament and finger flexor tendons. Medical Engineering and Physics 38(10):1055-1062."
+doi = "10.1016/j.medengphy.2016.06.023"
+url = "https://doi.org/10.1016/j.medengphy.2016.06.023"
+read = "full"
+verified = "2026-11-30"
+licence = "author manuscript (PMC5035626)"
+licence_class = "unknown"
+notes = "H2r helper (full, the PMC author manuscript): 8 women, 26.9 (7.1) y; ultrasound at the distal tunnel with the wrist at -20, 0, 20 and 40 deg; the index FDS and FDP move volarly with flexion, relative to the line from the hamate's hook to the trapezium's ridge (Fig. 4 only, not the capitate); the transverse carpal ligament's arch height 0.79 (0.56) mm at 0 deg and 1.76 (0.59) mm at 40 deg. Hand H2r: qualitative support for a lever larger in flexion; no lever."
+
+[mogk2008]
+citation = "Mogk JPM, Keir PJ (2008). Wrist and carpal tunnel size and shape measurements: effects of posture. Clinical Biomechanics 23(9):1112-1120."
+doi = "10.1016/j.clinbiomech.2008.05.009"
+url = "https://doi.org/10.1016/j.clinbiomech.2008.05.009"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "H2r helper (abstract): 6 wrists imaged at 30 deg of flexion, neutral and 30 deg of extension; the tunnel's depth depends on posture; numbers not in the abstract. No tendon depth from the capitate was found in any source (data request 1.H2r)."

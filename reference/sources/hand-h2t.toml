@@ -1,0 +1,54 @@
+# Hand round H2t (2026-11-30): what the squeeze test's band rests on, the flexors' transmission to a
+# dynamometer handle, and the two-bar dynamometer's span (docs/plans/accurate-arm-baseline/reports/hand-h2t.md).
+# Format: see reference/sources/README.md. "H2t helper" marks what the round's one research helper read.
+# DOIs were checked against Crossref by the helper on 2026-11-30 (kaufmann2007jamar has none; PubMed id
+# given). No download is committed; copies are in git-ignored local/research-data/h2t-helper/.
+
+[kaufmann2007jamar]
+citation = "Kaufmann RA, Kozin SH, Mirarchi A, Holland B, Porter S (2007). Biomechanical analysis of flexor digitorum profundus and superficialis in grip-strength generation. American Journal of Orthopedics 36(9):E128-E132."
+url = "https://pubmed.ncbi.nlm.nih.gov/17948164/"
+read = "full"
+verified = "2026-11-30"
+licence = "closed (copy read)"
+licence_class = "closed"
+notes = "H2t helper (full; H2t re-read the methods, Table and results). 11 fresh-frozen upper limbs, sex and age not reported; the FDS tendons sutured together and gathered in one steel clamp, the FDP tendons in another, the muscle bellies resected, pulled by pneumatic cylinders; the intrinsics not actuated; the wrist wired at 35 deg of extension and 7 deg of ulnar deviation (the Discussion says 30 deg); thumb held abducted by an external fixator; a Jamar dynamometer at its second position, its tilt to the second metacarpal varied (34-90 deg) and each mode's largest reading taken from a quadratic fit. Table, mean (SD) kgf: FDS and FDP each at 142 N, 11.4 (1.2) at 68 (11) deg; FDP alone at 142 N 5.9 (0.7) at 78 (13) deg (distal phalanx on the handle); FDS alone at 142 N 6.7 (1.0) at 51 (12) deg (middle phalanx on the handle). Hand 10's row is misaligned in the printed table; the means are as printed. H2t: the like-for-like target for the flexors' transmission to a handle (grasp.rs), replacing the squeeze test's band; derived 284 N / 111.8 N = 2.54 N of tendon per newton read."
+
+[wimer2009cyl]
+citation = "Wimer B, Dong RG, Welcome DE, Warren C, McDowell TW (2009). Development of a new dynamometer for measuring grip strength applied on a cylindrical handle. Medical Engineering & Physics 31(6):695-704."
+doi = "10.1016/j.medengphy.2009.01.009"
+url = "https://doi.org/10.1016/j.medengphy.2009.01.009"
+read = "full"
+verified = "2026-11-30"
+licence = "closed (copy read)"
+licence_class = "closed"
+notes = "H2t helper (full). Jamar position 2 span measured at 47.6 mm at the midpoint of the gripping surface. 10 men (age not reported): Jamar position 2 562 (56) N against 906 (153) N summed on a 40 mm six-arm instrumented cylinder, no reliable correlation (Table 4). H2t: the two-bar handle's span (hand_h2_grip.rs JAMAR_SPAN)."
+
+[mcdowell2012handle]
+citation = "McDowell TW, Wimer BM, Welcome DE, Warren C, Dong RG (2012). Effects of handle size and shape on measured grip strength. International Journal of Industrial Ergonomics 42(2):199-205."
+doi = "10.1016/j.ergon.2012.01.004"
+url = "https://doi.org/10.1016/j.ergon.2012.01.004"
+read = "full"
+verified = "2026-11-30"
+licence = "closed (copy read)"
+licence_class = "closed"
+notes = "H2t helper (full). 6 men and 6 women, university students; Jamar 5030J1 spans 34, 47 and 60 mm measured at the midpoint of the gripping area; cites Radwin 1999 that the Jamar's grip is curved at its centre (second-hand). Table 2, grip relative to the Jamar at 34 mm: Jamar 47 mm 1.369, 60 mm 1.302; cylinders 30, 40, 50 mm 2.055, 2.136, 1.987 (the cylinder sums six arms' forces, 'not directly comparable'); sex a significant factor. H2t: the span (with wimer2009cyl); cylinder against two-bar readings, a lead."
+
+[martinbrevet2017ibox]
+citation = "Martin-Brevet S, Jarrassé N, Burdet E, Roby-Brami A (2017). Taxonomy based analysis of force exchanges during object grasping and manipulation. PLoS ONE 12(5):e0178185."
+doi = "10.1371/journal.pone.0178185"
+url = "https://doi.org/10.1371/journal.pone.0178185"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "H2t helper (full). 24 adults (10 F), 20-31 y; an instrumented 108 x 70 x 40 mm box of 0.370 kg (3.63 N), surface friction not reported. Holding in a power grasp: grip 12.4 N (front face) and 13.9 N (rear), medians (IQR 12.8, 13.0); precision grip 6.7 N. Derived (H2t helper): grip over weight about 3.4-3.8 (power), 1.85 (precision). H2t: the only measured squeeze-per-load in a power grasp found; a light box of unknown friction, so not like for like with the grip law (printed in the report only)."
+
+[edsfeldt2015]
+citation = "Edsfeldt S, Rempel D, Kursa K, Diao E, Lattanza L (2015). In vivo flexor tendon forces generated during different rehabilitation exercises. Journal of Hand Surgery (European Volume) 40(7):705-710."
+doi = "10.1177/1753193415591491"
+url = "https://doi.org/10.1177/1753193415591491"
+read = "full"
+verified = "2026-11-30"
+licence = "closed (copy read)"
+licence_class = "closed"
+notes = "H2t helper (full). 12 patients (8 F, 4 M), 42 y (32-52), buckle transducers on the index FDP and FDS during carpal tunnel release; unloaded rehabilitation manoeuvres including a fist ('place and hold'): median FDP 3-24 N, FDS 5-13 N (Table 1). No external load, so no force per newton of grip. H2t: searched as a candidate for the squeeze test; not usable."

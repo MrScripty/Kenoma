@@ -1,0 +1,46 @@
+/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-ac120e9d9bed1e41e/tools/research/jr17/druj_contact.py:153: RuntimeWarning: invalid value encountered in arccos
+  tilt = np.degrees(np.arccos(abs(a @ d.axis)))
+reference rotation -77.50 deg, range -85.0 to 76.9; head centre (builder's sphere rule) 8.45 mm, rms 1.03; axis offset from it: dorsal +0.64, radial +0.51 mm
+notch: reach 0.79 mm, 846 samples, area 75.3 mm^2 (yi2026 63.1 +/- 8.6, malone2016 80.75; n-weighted 75.2), dorsal-volar extent 13.9 mm (yi2026 17.47 +/- 1.67), along the axis 6.8 mm
+seat: 1988 samples, area 147.9 mm^2, arc about the head's centre 178 deg
+seat revolution: radius 7.89 mm at the middle (7.74 distal end of its range... see coefficients), coefficients (mm) [ 7.892  0.524 -0.678], half-width 3.87 mm, rms 0.201 mm; its axis nan deg from the forearm axis; li2026druj head radius of curvature 8.3 mm (6.45-11)
+the forearm axis from the seat's axis at the head: dorsal +1.99, radial +0.34 mm
+rigid turn: rotation (deg) | least bone space, notch from the fitted seat (mm)
+   -85.00 | +0.87
+   -85.00 | +0.87
+   -80.00 | +0.69
+   -77.50 | +0.60
+   -75.00 | +0.52
+   -70.00 | +0.34
+   -65.00 | +0.17
+   -60.00 | +0.00
+   -55.00 | -0.16
+   -50.00 | -0.32
+   -45.00 | -0.46
+   -40.00 | -0.60
+   -35.00 | -0.73
+   -30.00 | -0.85
+   -25.00 | -0.95
+   -20.00 | -1.04
+   -15.00 | -1.12
+   -10.00 | -1.19
+    -5.00 | -1.24
+    +0.00 | -1.28
+    +5.00 | -1.31
+   +10.00 | -1.32
+   +15.00 | -1.32
+   +20.00 | -1.30
+   +25.00 | -1.27
+   +30.00 | -1.23
+   +35.00 | -1.17
+   +40.00 | -1.10
+   +45.00 | -1.03
+   +50.00 | -0.97
+   +55.00 | -0.90
+   +60.00 | -0.81
+   +65.00 | -0.70
+   +70.00 | -0.59
+   +75.00 | -0.47
+   +76.90 | -0.42
+clearance 2.60 mm (the layers meet at the closest); the cartilage surfaces at their closest through the range stand +0.00 mm apart (bone space -1.32 less the layers 1.28), at neutral +0.04
+wrote models/arm/variants/mean-bones/elbow-druj.json: 846 notch points, layers 0.64 + 0.64 mm

@@ -42,6 +42,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "carpus1"))
 import carpus_reseat as C  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "ownmesh4"))
+import variant_bones as VB  # noqa: E402
 from r19a_atlas_carpus import NN  # noqa: E402
 
 L = C.L
@@ -56,7 +58,7 @@ HEAD_MM, RAMP_START = 25.0, 0.30  # the arm builder's ramp (crates/arm_builder/s
 
 
 def ulna_line():
-    with open(os.path.join(ROOT, "models", "atlas", "bodyparts3d", "landmarks.json")) as fh:
+    with open(VB.landmarks_path(os.path.join(ROOT, "models", "atlas", "bodyparts3d", "landmarks.json"))) as fh:
         marks = {e["landmark"]: [1000.0 * x for x in e["release4_mesh_m"]]
                  for e in json.load(fh)["landmarks"] if "release4_mesh_m" in e}
     o, s_tip = marks["olecranon_tip"], marks["ulnar_styloid_tip"]

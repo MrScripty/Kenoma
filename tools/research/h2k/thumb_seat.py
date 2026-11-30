@@ -82,6 +82,13 @@ def r(x, n=9):
 def main():
     check = "--check" in sys.argv[1:]
     write = "--write" in sys.argv[1:]
+    if "--variant-seat" in sys.argv[1:]:
+        # own-mesh stage 4a: one seat named on the command line (`--variant-seat IN OUT`), as `--variants` does
+        i = sys.argv.index("--variant-seat")
+        with open(SEAT_OUT) as fh:
+            default = json.load(fh)["adopted"]["thumb_ray"]
+        sys.exit(0 if seat_one(os.path.abspath(sys.argv[i + 1]), os.path.abspath(sys.argv[i + 2]), check, write,
+                               default) else 1)
     if "--variants" in sys.argv[1:]:
         same = True
         with open(SEAT_OUT) as fh:

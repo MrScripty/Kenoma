@@ -58,12 +58,20 @@ fn scale_surface(surface: &mut Surface, length: f64) {
             point,
             radius,
             ends,
+            cam,
             ..
         } => {
             scale3(point, length);
             *radius *= length;
             for end in ends.iter_mut().flatten() {
                 *end *= length;
+            }
+            // Hand H2r: a cam's moment arm is a length at each angle.
+            if let Some(cam) = cam {
+                for coefficient in &mut cam.moment_arm {
+                    *coefficient *= length;
+                }
+                cam.pulley *= length;
             }
         }
         Surface::EllipticCylinder { point, radii, .. } => {

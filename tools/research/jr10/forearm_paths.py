@@ -34,6 +34,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "jr9"))
 import forearm_paths as jr9  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ownmesh4"))
+import variant_bones as VB  # noqa: E402
 
 ANGLE_DEG = 21.0  # skahen1997 (abstract), fibres to the ulna's long axis
 
@@ -41,8 +43,8 @@ ANGLE_DEG = 21.0  # skahen1997 (abstract), fibres to the ulna's long axis
 def main():
     root = Path(sys.argv[1])
     write = "--write" in sys.argv
-    path = root / "models/arm/elbow-forearm-paths.json"
-    seated = json.loads((root / "models/arm/elbow-seated.json").read_text())
+    path = Path(VB.arm_path("elbow-forearm-paths.json"))
+    seated = json.loads((Path(VB.arm_path("elbow-seated.json"))).read_text())
     axis = np.array(seated["seating"]["forearm_axis"])
     # Joint round 9's attachments, rebuilt, so that the result does not
     # depend on what the file holds now.
@@ -71,7 +73,7 @@ def main():
 
 def jr9_definition(root):
     """Joint round 9's definition, as its script computes it."""
-    seated = json.loads((root / "models/arm/elbow-seated.json").read_text())
+    seated = json.loads((Path(VB.arm_path("elbow-seated.json"))).read_text())
     seat = seated["seating"]
     rot, tr = np.array(seat["ulna"]["rotation"]), np.array(seat["ulna"]["translation"])
     slide = np.array(seat["radius_slide"])

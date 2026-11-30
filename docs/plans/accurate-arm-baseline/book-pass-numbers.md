@@ -3056,3 +3056,143 @@ old rule's." The table itself is unchanged (per-brick numbers).
 - `muscle/force-length.md` ("which passive curve"): the bodies' cubes beyond l 1.344 are flagged at the curl's end
   (pronator teres 26 % of its volume; every body some).
 - ECRB's curl (report section 6) where `solving/line-and-tissue.md` says ECRB stays staged.
+
+## H2r — hand round H2r (the finger flexors' measured wrist levers and operating lengths; H1's PIP and DIP excursion; `reports/hand-h2r.md`)
+
+**Model values changed.**
+- FDS (both heads) and FDP: `levers = { flexion_mm, extension_mm, blend_deg }` on the wrist wrap; a cam on the held cylinder (14.9 / 10.3 and 14.8 / 9.3 mm).
+- `[operating.flexor_digitorum_superficialis_mvc]` (FDS, both heads) and `[operating.long_finger_flexors_mvc]` (FDP, FPL): slack lengths 294.7, 216.2, 209.4 and 147.6 mm (295.3, 214.9, 207.2 and 141.5).
+- `[grasp] interphalangeal_note`: H1's tendons' `interphalangeal_excursion` (FDS +5.1, FDP +8.5, ED −0.0, EI +0.2, EDM +1.3 mm).
+
+- **`arm/grasp.md`** (**done**):
+  - the lab steps 2 and 3 (354 N; 253 and 411 N);
+  - the grip check (382 N, −0.16 SD; 411 N);
+  - the bent-wrist table (19 %, 23 %);
+  - "Why the model lost so little" rewritten (the three steps; the table by step; the interossei's share);
+  - the curl (24–110 N, interossei 11–53 N, 156 and 474 N).
+- **`arm/carpus.md`** (**done**):
+  - the three tests' table (19.8, +2.37; 8.65, −0.38; 6.80, −1.05; 10.50, −0.25);
+  - the bending curve (a new model row, the old kept);
+  - Table 1's model column;
+  - "Try it: Delp's tests" steps 1 to 6;
+  - the summary's SDs.
+- **`muscle/retinacula.md`** (**done**): a new paragraph, "The finger flexors are not pulleys".
+- **`arm/fingers.md`** (**done**): a leave-out bullet on the slips' operating lengths and H1's excursion.
+- **`arm/scaling.md`** (**done**): the five men's wrist-bending column (1.12, 1.12, 0.89, 1.17, 1.72; mean 1.20); F5's 81.75 N·m.
+- **`muscle/whole-arm-1d.md`** (**done**): 0.04°, deltoid 0.50, 0.42°, 10.67° and 0.24°.
+- **`arm/limits.md`** (**done**): item 1 (19.8 N·m, +2.37; 8.65, −0.38; −1.05; 1.69 SD; 0.93).
+- **`accuracy/disagreements.md`** (**done**):
+  - the H2r count line;
+  - the bent-wrist entry (19 %, 23 %; cause);
+  - Delp's entry;
+  - a new entry for the held-tendons window and the pulley checks;
+  - the summary count.
+- **Still to do (book pass):**
+  - Glossary (check `glossary/` first): **cam** (a pulley whose radius changes with the joint's angle), **operating length**.
+  - `muscle/retinacula.md`'s "Strength" paragraph still quotes an older 15.7 N·m at 40° (line-model round).
+  - `arm/fingers.md`'s summary quotes the staged hand's grip as 344 N; T-G1 now prints 337 N (−0.49 SD; 339 before H2r).
+
+## From soft-tissue rounds ST2/ST3 (skin, fat and pads, staged; `reports/soft-tissue-st2-st3.md`)
+
+**New chapter `arm/skin-and-fat.md`** (after "Arteries and veins"). Every number in it comes from the report:
+- strip tangents 0.212 / 0.172 MPa at the start and 0.470 / 0.155 at 1.188 (R39a B4's "OCE-ratio" set, μ 43 kPa;
+  `skin/tests.rs` `the_strip_tangents_match_r39a_b4`);
+- resting tension 22.3 / 22.2 N/m at λ₀ 1.05 / 1.08, 1.41 mm (`st3_checks.py` B), against 5.6–11.4 and 17.6–19.0 N/m;
+- fibre direction 57.1° (men), 21.7° (women), 39.4° (sexes equal) (`st3_checks.py` A);
+- the slab of 64 wedges within 0.2 % (`prism/tests.rs`);
+- the elbow profile's ratios 0.03 / 0.48 / 0.42 and the level dip 0.29; scaled 0.17 / 2.6 / 2.3 mm (`elbow_profile.py`);
+- the solver section's compliance 0.44–0.60 of R25b's; without skin 1.5–3.7 times (bulk); pre-stretch 12–23 %;
+  the refit 6.68 → 3.27 → 19.4 kPa; the default 6.33 kPa; subgroups 5.87 / 8.76 / 5.67 / 7.92 / 9.65 kPa
+  (`fit_fat.py linear:0.16`, report section 3);
+- T-F3 in the solver's section: 191 against 315 ± 113 and 161 against 263 ± 102 mm/MPa;
+- T-F7: 0.997 and 0.985 against 0.8–1.1 and 0.1–0.3;
+- the sleeve: 34 rings, 2,112 triangles, 698 cm², 2,081 wedges, 270 cm³, 0.17–8.65 mm; pads 1.99 cm³, fossa 7.97.
+
+**`arm/limits.md`**: the rows "Filler between muscles" (ST1's default, previously still "—"), "Bursae", "Fat" and
+"Skin" rewritten.
+
+**Not yet updated (for the book lane):**
+- `interfaces/membranes.md` could point on from "Under compression it wrinkles" to the skin's relaxed law (the chapter
+  says the simulator's two cures are a small matrix stiffness and bending; the skin now uses the relaxed energy).
+- Glossary: **tension field** (`glossary/interfaces.md`) could add "the relaxed energy, the least over hidden
+  wrinkles"; **layer body**, **wedge (prism)** and **compliance** (the probe's) are new terms of the new chapter.
+- The integrated numbers (T-A5, T-S11, T-B1, passive moment) and the staged curl's, once run, belong in section 9.
+
+## R46a — research lane R46a (the intrinsic muscles' share of a maximal power grip; `reports/r46a-interossei-grip.md`)
+
+No model number changed, so no chapter quote moves. **For the book lane (when `arm/grasp.md` next changes):**
+- The lumped interossei are a constant 96.9 N, 27.4 % of the braced neutral grip. The chapter could say what the measurements bound: a wrist-level ulnar block costs 27–38 % of grip, sensory loss included (`kozin1999`, `wachter2018ulnar`, abstracts). The interossei's EMG is low in a maximal cylinder grip (`buchholz2001`). No study measures the share against wrist angle.
+- The constant share is why the bent-wrist grip loses less than the long flexors do (19.4 against 26.7 % at 30°, braced).
+- Glossary candidate: **ulnar nerve block** (what it paralyses and spares at the wrist).
+
+## H2s — hand round H2s (one interossei lever for both hands; `reports/hand-h2s.md`)
+
+Applied in this round: `arm/grasp.md` (the lever, the worked example, the lab steps, the grip and bent-wrist numbers, the squeeze, the 30° gap, the summary; R46a's two suggestions), `arm/fingers.md` (T-G1's numbers, the phalanx loads, the ulnar block), `muscle/retinacula.md` (the restated window), `accuracy/disagreements.md` (the bent-wrist grip, the held tendons, the squeeze, the counts).
+
+**Still to bring up to date (for the book lane; re-measure first):**
+- `arm/grasp.md` "A curl held by friction": FDS + FDP and the interossei's range in the 2 kg curl and the wrist's and elbow's tendon totals are H2r's (24–110 N, 11–53 N, 156 and 474 N); the curl test prints the new ones (report section 6).
+- `arm/limits.md`: the grasp row, if it names the interossei's lever or the squeeze test.
+- Glossary candidates: **ulnar nerve block**; **split handle** (a dynamometer handle in two halves, read across the split).
+
+## H2t — hand round H2t (the wrist's swing settled; the squeeze band replaced; Σa² among H2's optima; a two-bar handle; `reports/hand-h2t.md`)
+
+Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what settles it; the three runs' new numbers; the slack-length reckoning's), `arm/grasp.md` (the band's basis, Kaufmann's cadavers, the summary), `arm/fingers.md` (the least-activation choice, Neumann phalanx by phalanx, the two-bar handle, the cadaver pull), `accuracy/disagreements.md` (the squeeze entry replaced; two new H2 entries; the counts).
+
+**Still to bring up to date (for the book lane; re-measure first):**
+- `muscle/load-sharing.md` ("From a task to excitations"): a paragraph on the fibres' damping of the error and the new option, after the planning-ahead paragraph (the module notes of `biomech::task` have the text).
+- `arm/limits.md`: the grasp row (the squeeze band replaced by the cadaver pull) and the staged hand's row (the two-bar handle, Neumann).
+- `accuracy/evidence.md`: the squeeze band as an unlike comparison replaced like for like.
+- `arm/fingers.md` "The grip (T-G1)": "a third of the grip is friction" is H2s's reading (337 − 204 N); this round's friction share of the grip, 47 %, counts the tangential forces' part of the reading: say both, defined.
+- Glossary candidates: **two-bar dynamometer**; **activation horizon** (if not there).
+
+## Own-mesh stage 4a (the joint fits re-run on the mean bones; `reports/ownmesh-stage4a.md`)
+
+**Model values changed: none in the default.** The variant `mean-bones` reads its re-fits from `models/imaging/multis-invitro/shape/stage3/fits/`. One committed test changed: Bottlang's flexion-axis check now reads the medial angle and is an ignored failure (atlas 91.5°, seated 91.4°, against 81.1–91.1°).
+
+- **`joints/fitting-to-ct.md`** (**done**): new paragraph and table "The fit, run again on the mean bones":
+  - misfits 107.3 / 41.0 / 37.3 / 39.6 / 30.3 / 18.4;
+  - AIC 76.4 for every correction: the ulna −8.5 mm, the radius −5.6 mm and moved 3.1 mm;
+  - Doornberg −4.4 → −0.2 SD; the nine arms −2.27 ± 1.17 mm;
+  - without that relation the carpus alone, 70.1 against 70.4;
+  - 15 of 17 spaces; DRUJ 0.38 mm against 0.12–0.28 mm.
+  - The chapter's quote test (`joints_ct_fit`) checks the committed model's quotes only; nothing it reads changed.
+- **Still to do (book pass):**
+  - **`joints/real-elbow.md` or `joints/seating.md`** (wherever the flexion axis against the humerus is told): Bottlang's 86.1° is the medial angle. The atlas reads 91.5° there, an axis tilted 1.5° into varus. The committed elbow fails it; the mean bones read 86.9°.
+  - **`accuracy/disagreements.md`, `arm/limits.md`, `accuracy/evidence.md`:** add Bottlang to the elbow's honest failures, and to the evidence chapter's fault passes made honest (a test reading the wrong side of a lateral-positive axis).
+  - **`arm/bone-shapes.md`**, stage 3's section, one paragraph on stage 4a:
+    - the re-fits;
+    - the 22 sorted: 1 / 1 / 17 / 3;
+    - the carrying angle and Bottlang passing on the mean bones;
+    - the joint fit's Doornberg choice.
+  - **`joints/forearm-rotation.md`**, a sentence: on the mean bones the axis's distal point refits to 0.15 mm dorsal of the head (atlas 0.65), and Kahmann's T4k then fails (21 %).
+
+## Own-mesh stage 4b (measured attachment sites in the default and the variant; `reports/ownmesh-stage4b.md`)
+
+**Model values changed (default):**
+- The origins of ECRL, ECRB, ED, EDM, ECU and anconeus are on `bernholt2020`'s footprints, and pronator teres's is at `frangiamore2018`'s centre.
+- Triceps long and lateral insert 19.9 mm from the olecranon's tip.
+- The biceps inserts 34 mm distal to the radial head, −144° from the styloid.
+- FDS's and FDP's wrist cylinders grow from 11.2 to 11.6 mm and from 8.4 to 8.7 mm; the biceps's radius shaft ends 28.5 mm above the insertion.
+- The tissue is rebuilt from these.
+
+- **`muscle/whole-arm-1d.md`** (**done**): Murray table rows:
+  - biceps 48.3 mm at 105° and 48.6 at 103°; ECRL 25.6 at 103°; triceps −24.5 and −22.8; pronator teres 18.8 at 101°.
+  - New paragraph on the biceps fault pass.
+  - Pronator teres's origin is now Frangiamore's centre, not the law.
+- **`joints/passive-elbow.md`** (**done**): the rest now fails, 51.2° (−2.18 SD); the other readings of that table are not re-measured.
+- **`joints/fitting-to-ct.md`** (**done**): paragraph "Where the muscles attach, on either set of bones".
+- **Still to do (book pass; each is a failing quote test until done):**
+  - **`arm.rs`**: elbow-strength steps (45 % against the quoted 40 %); wrist-strength steps (deviation 8.41/10.51 N·m against 8.65/10.50); the whole-arm worked example (biceps 30° lever 17.82 against 20.75 mm, torque 4.063 against 4.762 N·m, palm-up path 311.3 against 304.2 mm, …).
+  - **The weight curl's chapter example no longer starts** (7.8 N·m short at 0.02 s). It needs a lighter weight or another start posture, chosen with the owner.
+  - **`arm_catchup.rs`**: beside the bodies (bending moment quoted 54.8); grip with the wrist flexed (quoted 253 N).
+  - **`arm_part.rs`**:
+    - fit to person (elbow bending 68.87 against 71.72 N·m; ratios 1.03 against 0.99; count 3 against 4);
+    - joint levers (biceps 46.68 against 45.57 mm; 8 inside Murray against 9; ECRB's steps; the chart label "45.6 mm, 16.07 N·m");
+    - scaling (biceps 48.3 against 46.1 mm).
+  - **`joints.rs`** / **`real_elbow.rs`**: the real elbow's flexors at 90° now include pronator teres (13 against 14 entries; the list of muscles that match the hinged arm); the curl's energy quotes move in the third decimal.
+  - **`atlas_shoulder.rs`**: the held kilogram's ECRB activation 0.08 against 0.10, the stray 0.34 against 0.42, and the slack-length run ending −5.85° off. These are internal windows; re-pin with a comment after the lead's decision.
+  - **`atlas_forearm::three_forearm_extensors_bend_the_elbow_at_a_right_angle`**:
+    - ECRB, ED and ECU now extend the elbow at 90° (−5.3, −1.0, −4.7 mm), as Gray says; the build report's stated deviation is gone.
+    - ECRB flexes near straight (+4.9 mm).
+    - The test's 90° pins are the base's own values.
+  - **`arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`**: add the biceps peak (fault pass made honest), wrist extension strength 0.43 (ECRB against `lieber1997acta`), elbow extension 0.81, the relaxed rest 51.2° and ECRL's 25.6 mm.

@@ -718,7 +718,18 @@ fn whole_arm_with(
     let from = pose(&arm, &[])?;
     let to = pose(&arm, &TARGET)?;
     // With rigid tendons the choice changes nothing.
-    let tracking = Tracking::critically_damped(20.0, 0.02);
+    // The fibres are reckoned at the speed the target gives their paths
+    // (hand round H2t): reckoned at the joints' own speed, the controller
+    // undid the fibres' force-velocity damping of the error one horizon
+    // late, which on the light wrist-deviation joint, held between the
+    // co-contracting finger flexors and wrist extensors, acted as an inertia
+    // several times its own. Since H2s's measured interossei lever (FDS and
+    // FDP carrying more of the grasp) wrist deviation then swung about 0.4°
+    // either way, 1.4 times a second, to the end of the hold (still moving
+    // at the end of all three held-kilogram runs). With a 10 ms horizon it
+    // settled and with 40 ms it ran 20° off; with the fibres at the target
+    // speed it settles with either (hand-h2t.md, section 1).
+    let tracking = Tracking::critically_damped(20.0, 0.02).with_fibres_at_the_target_speed();
     let tracking = if tendons_as_stretched {
         tracking.with_tendons_as_stretched()
     } else {
@@ -1054,8 +1065,15 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // model, re-pinned): before it 0.41° and 0.09°. Hand round H2p (H1's
         // lumped interossei on H2's rule, so FDS and FDP carry less of the
         // grasp; quotes of the model, re-pinned): before it 0.40° and 0.07°.
-        strayed: 0.35,
-        ended: 0.05,
+        // Hand round H2r (the long finger flexors' measured wrist levers,
+        // their operating length at maximal effort and H1's PIP and DIP
+        // excursion; quotes of the model, re-pinned): before it 0.05°.
+        // Hand rounds H2s and H2t (the interossei on their measured lever;
+        // the fibres reckoned at the target's speed, which damps the wrist's
+        // swing; quotes of the model, re-pinned): before them 0.35° and
+        // 0.04°.
+        strayed: 0.24,
+        ended: 0.02,
         work: 11.40,
         lost: 0.87,
         gained: 10.53,
@@ -1065,7 +1083,10 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
             // 0.54 and 0.69 before carpus round 2; 0.38 before joint round
             // 16.
             ("deltoid_acromial", 0.39),
-            // 0.49 before joint round 15; 0.50 before R26b.
+            // 0.49 before joint round 15; 0.50 before R26b. Hand round H2r
+            // (quotes of the model, re-pinned): 0.504 now, 0.51 before it.
+            // Hand rounds H2s and H2t (quotes of the model, re-pinned):
+            // 0.511, 0.504 before them.
             ("deltoid_clavicular", 0.51),
         ],
     };
@@ -1118,9 +1139,13 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // Hand round H2p (H1's lumped interossei on H2's rule, so FDS and
         // FDP, which the wrist's extensors balance, carry less; quotes of the
         // model, re-pinned): 0.16 and 0.10, 0.19 and 0.12 before it.
+        // Hand rounds H2s and H2t (the interossei on their measured 2.57 mm
+        // lever, so FDS and FDP carry more of the grasp; the fibres
+        // reckoned at the target's speed; quotes of the model, re-pinned):
+        // 0.22 and 0.15, 0.16 and 0.10 before them.
         for (name, quoted) in [
-            ("extensor_carpi_radialis_longus", 0.16),
-            ("extensor_carpi_radialis_brevis", 0.10),
+            ("extensor_carpi_radialis_longus", 0.22),
+            ("extensor_carpi_radialis_brevis", 0.15),
         ] {
             let index = run
                 .muscles
@@ -1235,15 +1260,21 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // before it 0.44°, 0.05°, 11.01 and 0.40 J. Hand round H2p (H1's
         // lumped interossei on H2's rule, 6.71 -> 9.20 cm2 and 25 -> 32.0 mm,
         // so FDS and FDP carry less of the grasp; quotes of the model,
-        // re-pinned): before it 0.43° and 0.02°.
-        strayed: 0.44,
-        ended: 0.01,
-        work: 11.87,
+        // re-pinned): before it 0.43° and 0.02°. Hand round H2r (the long
+        // finger flexors' measured wrist levers and operating lengths; quotes
+        // of the model, re-pinned): before it 0.44°. Hand rounds H2s and
+        // H2t (the interossei on their measured lever; the fibres reckoned
+        // at the target's speed, which damps the wrist's swing; quotes of
+        // the model, re-pinned): before them 0.42°, 0.01°, 11.87, 11.00 and
+        // 0.39 J.
+        strayed: 0.20,
+        ended: 0.02,
+        work: 11.89,
         lost: 0.87,
-        gained: 11.00,
+        gained: 11.02,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's
         // beak extended).
-        tendons: 0.39,
+        tendons: 0.41,
         activations: [
             ("infraspinatus_superior", 0.44),
             ("deltoid_acromial", 0.39),
@@ -1365,17 +1396,35 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // which cross the wrist, carry less of the grasp; re-pinned): it ends
     // 0.48° off and strays 11.72°; until then 1.23° and 12.35°. The window's
     // floor stays above the 0.11° the stretched reckoning reaches.
+    // Hand round H2r (the long finger flexors' measured wrist levers and
+    // operating lengths, and H1's PIP and DIP excursion; re-pinned): it ends
+    // 0.24° off and strays 10.67°; until then 0.48° and 11.72°.
+    // Hand round H2s (the lumped interossei on their measured 2.57 mm lever,
+    // so FDS and FDP, which cross the wrist and deviate it, carry more of the
+    // grasp; re-pinned): it ends 5.41° off and strays 22.16°, near the end
+    // of the wrist's range towards the thumb (24°); until then 0.24° and
+    // 10.67°. The same change leaves wrist deviation still moving at the
+    // end of the three held-kilogram runs above (they fail; hand-h2s.md).
+    // Hand round H2t (the fibres reckoned at the speed the target gives
+    // their paths, so their own damping acts on the error; re-pinned):
+    // wrist deviation strays 5.10° and ends 0.17° off, and the reckoning's
+    // error now shows most at the end in wrist flexion, 1.96° off (the
+    // largest of any joint); until then wrist deviation ended 5.41° off and
+    // strayed 22.16°. The window is now on wrist deviation's stray and
+    // wrist flexion's end.
     let run = match whole_arm(Tendon::Stretchy, false) {
         Ok(run) => run,
         Err(error) => return Err(format!("the run stopped: {error}").into()),
     };
-    let ended = run.ended[6].to_degrees();
+    let ended = run.ended[5].to_degrees().abs();
     let strayed = run.strayed[6].to_degrees().abs();
-    println!("wrist deviation ended {ended:.2}° from the target, strayed {strayed:.2}°");
+    println!(
+        "wrist flexion ended {ended:.2}° from the target, wrist deviation strayed {strayed:.2}°"
+    );
     // The reckoning's error is still plain: with the tendons reckoned as
-    // stretched the same run settles within 0.11° (the test above).
-    assert!((0.2..=0.98).contains(&ended), "ended {ended:.2}°");
-    assert!((11.22..=12.22).contains(&strayed), "strayed {strayed:.2}°");
+    // stretched the same run settles within 0.02° (the test above).
+    assert!((1.46..=2.46).contains(&ended), "ended {ended:.2}°");
+    assert!((4.60..=5.60).contains(&strayed), "strayed {strayed:.2}°");
     Ok(())
 }
 

@@ -50,28 +50,29 @@ fn with_retinacula_cut(arm: &Arm) -> Result<Arm, LabError> {
     let mut definition = arm.definition.clone();
     for muscle in &mut definition.muscles {
         for wrap in &mut muscle.wraps {
-            if let Surface::Cylinder { held, .. } = &mut wrap.surface {
+            if let Surface::Cylinder { held, cam, .. } = &mut wrap.surface {
                 *held = false;
+                // Hand H2r: a cam shapes a held tendon's measured levers;
+                // cut free, the tendon has none.
+                *cam = None;
             }
         }
     }
     Arm::assemble(definition, Tendon::Rigid).map_err(arm_error)
 }
 
-/// Radius of the held wrap of `muscle`, in metres, if it has one.
-fn held_radius(arm: &Arm, muscle: &str) -> Option<f64> {
-    arm.definition
-        .muscles
-        .iter()
-        .find(|found| found.name == muscle)?
-        .wraps
-        .iter()
-        .find_map(|wrap| match wrap.surface {
-            Surface::Cylinder {
-                radius, held: true, ..
-            } => Some(radius),
-            _ => None,
-        })
+/// Radius of the curve `muscle` is held on at `angle` degrees, in metres,
+/// or zero if it has no held wrap. For most tendons it is the held
+/// cylinder's radius at every angle; since hand H2r FDS's curve is a cam
+/// that gives it its measured levers, longer in flexion than in extension
+/// (`Arm::held_radius`).
+fn held_radius(arm: &Arm, muscle: &str, angle: f64) -> Result<f64, LabError> {
+    let q = posture(arm, angle)?;
+    let index = coordinate(arm, WRIST)?;
+    Ok(arm
+        .held_radius(muscle, index, &q)
+        .map_err(|error| LabError::Model(format!("the curve of {}: {error}", words(muscle))))?
+        .unwrap_or(0.0))
 }
 
 /// Moment arm of `muscle` about the wrist's bend at `angle` degrees, in
@@ -99,6 +100,18 @@ fn curve(arm: &Arm, muscle: &str) -> Result<Vec<[f64; 2]>, LabError> {
     let mut angle = FIRST_ANGLE;
     while angle <= LAST_ANGLE + 1e-9 {
         points.push([angle, 1e3 * moment_arm(arm, muscle, angle)?.abs()]);
+        angle += ANGLE_STEP;
+    }
+    Ok(points)
+}
+
+/// The radius of the curve the tendon is held on over the wrist's range, in
+/// millimetres.
+fn radius_curve(arm: &Arm, muscle: &str) -> Result<Vec<[f64; 2]>, LabError> {
+    let mut points = Vec::new();
+    let mut angle = FIRST_ANGLE;
+    while angle <= LAST_ANGLE + 1e-9 {
+        points.push([angle, 1e3 * held_radius(arm, muscle, angle)?]);
         angle += ANGLE_STEP;
     }
     Ok(points)
@@ -169,7 +182,7 @@ impl HeldTendonsLab {
         Ok((
             moment_arm(&self.held, tendon, angle)?,
             moment_arm(&self.cut, tendon, angle)?,
-            held_radius(&self.held, tendon).unwrap_or(0.0),
+            held_radius(&self.held, tendon, angle)?,
         ))
     }
 }
@@ -327,7 +340,7 @@ impl Lab for HeldTendonsLab {
                         model_series("Retinaculum cut", curve(&self.cut, tendon)?),
                         exact_series(
                             "A pulley: the radius of the curve",
-                            vec![[FIRST_ANGLE, 1e3 * radius], [LAST_ANGLE, 1e3 * radius]],
+                            radius_curve(&self.held, tendon)?,
                         ),
                     ])
                 });

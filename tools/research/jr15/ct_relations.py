@@ -30,6 +30,10 @@ import ulna_relation as U  # noqa: E402
 
 L = C.L
 OUT = os.path.join(HERE, "ct_relations.json")
+# own-mesh stage 4a: `--out FILE` writes elsewhere (with `KENOMA_BONES` the CT wrists are carried onto the variant's
+# radius, `../ownmesh4/variant_bones.py`)
+if "--out" in sys.argv:
+    OUT = os.path.abspath(sys.argv[sys.argv.index("--out") + 1])
 
 
 def main():

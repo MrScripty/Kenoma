@@ -159,6 +159,8 @@ pub struct Sliding<'a> {
 /// What a cam does in one pose, per unit tension ([`MusclePath::cam_pull`]).
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct CamPull {
+    /// The cam's angle in the pose, radians.
+    pub angle: f64,
     pub length: f64,
     pub force: Vector3<f64>,
     pub point: Vector3<f64>,
@@ -265,6 +267,14 @@ impl MusclePath {
         &self.cams
     }
 
+    /// A cam's angle in the pose whose link poses are `kinematics`
+    /// (radians; see [`Cam`]): with [`Cam::extra_arm`], the moment arm its
+    /// spool has about its own axis there (hand H2s: the held-tendon checks
+    /// compare a cammed tendon's lever with its cam's radius at the angle).
+    pub fn cam_angle(&self, cam: &Cam, kinematics: &Kinematics) -> Result<f64, PathError> {
+        Ok(self.cam_pull(cam, kinematics)?.angle)
+    }
+
     pub fn parts(&self) -> &[PathPart] {
         &self.parts
     }
@@ -301,6 +311,7 @@ impl MusclePath {
         }
         let angle = axis.dot(&zero.cross(&radial)).atan2(zero.dot(&radial));
         Ok(CamPull {
+            angle,
             length: cam.extra_length(angle),
             force: axis.cross(&radial) * (cam.extra_arm(angle) / reach),
             point: at,
