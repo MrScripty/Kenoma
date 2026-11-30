@@ -315,6 +315,9 @@ On the branch at `3f5a05fa` (the default flipped and the curl re-recorded), 45 W
   kept): workspace **1,514 passed, 39 failed, 129 ignored**: LG1's 36 (its 33 and its own 3: `real_elbow`
   ×1, `joints` ×2; with H2m's `grasp` grip and NV4's two Mihata wrist tests among the 33) and this lane's same 3.
   Clippy clean; `arm_builder --check` and `--volume --check` pass; sources 2,510 ok; book built; labcheck 113 / 0.
+- **After a second merge** (the base at `1fda5f60`: hand round H2p, own-mesh stage 3; conflicts only in the ledger
+  and the book-pass list): workspace **1,516 passed, 39 failed, 129 ignored** (the base's 36, its hand failures
+  renamed by H2p, and this lane's same 3); both builder checks pass.
 - **The recording predates the merge.** The base's `arm.json` moved with H2m–H2o (the hand's line muscles beside the
   bodies); `elbow-curl.kenrun` is the pre-merge run that confirmed the default. Every test reading it passes but the
   base's own failures. Re-recording on the merged base is a further 1.5–2 h run: the lead's call, as in round 21.
