@@ -1,0 +1,12 @@
+== ST4_SECTION=plane ST4_FAT_PER_MM=1
+PlaneStrain, 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A: fat 31.2 (superficial 7.3, deep 23.6) against 62.4 ± 100.7; fat + muscle 366.0 against 591.0 ± 207.5 mm/MPa; muscle 334.8; side/normal -0.000; 8 points, pushes 1.03/6.54 mm, 1696 nodes, 5 s
+UA_P: fat 92.1 (superficial 27.3, deep 64.0) against 272.7 ± 362.0; fat + muscle 527.0 against 922.3 ± 390.9 mm/MPa; muscle 434.9; side/normal -0.000; 9 points, pushes 0.51/5.64 mm, 2898 nodes, 7 s
+LA_A: fat 46.4 (superficial 14.4, deep 31.6) against 85.7 ± 65.6; fat + muscle 183.3 against 314.5 ± 112.5 mm/MPa; muscle 136.9; side/normal 0.000; 8 points, pushes 0.53/3.23 mm, 1372 nodes, 3 s
+LA_P: fat 16.6 (superficial 16.6, deep 16.6) against 36.4 ± 39.2; fat + muscle 152.9 against 263.3 ± 101.6 mm/MPa; muscle 136.3; side/normal -0.000; 8 points, pushes 0.33/3.00 mm, 1078 nodes, 2 s
+== ST4_SECTION=full ST4_FAT_PER_MM=1 ST4_ALONG=3e-3
+Full, 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 3.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A: fat 28.9 (superficial 8.0, deep 20.7) against 62.4 ± 100.7; fat + muscle 347.7 against 591.0 ± 207.5 mm/MPa; muscle 318.8; side/normal -0.000; 8 points, pushes 0.96/6.14 mm, 58512 nodes, 3439 s
+UA_P: fat 82.9 (superficial 24.9, deep 57.5) against 272.7 ± 362.0; fat + muscle 504.5 against 922.3 ± 390.9 mm/MPa; muscle 421.6; side/normal 0.000; 8 points, pushes 0.45/5.34 mm, 102879 nodes, 7452 s
+LA_A: fat 47.0 (superficial 15.8, deep 30.8) against 85.7 ± 65.6; fat + muscle 182.2 against 314.5 ± 112.5 mm/MPa; muscle 135.2; side/normal 0.000; 8 points, pushes 0.52/3.19 mm, 44590 nodes, 1367 s
+LA_P: fat 18.0 (superficial 18.0, deep 18.0) against 36.4 ± 39.2; fat + muscle 153.9 against 263.3 ± 101.6 mm/MPa; muscle 135.9; side/normal 0.000; 8 points, pushes 0.32/3.01 mm, 35035 nodes, 795 s
