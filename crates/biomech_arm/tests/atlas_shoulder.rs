@@ -1153,9 +1153,12 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // it now lengthens a little as the elbow bends; quotes of the model,
         // re-pinned in quotes lane Q2, 2026-11-30): ECRB 0.145, printed
         // 0.14; 0.15 before it.
+        // Elbow round E2 (ECRB's line from the proximal point of its
+        // measured footprint, bending the elbow a little again; quotes of
+        // the model, re-pinned, 2026-11-30): ECRB 0.147, printed 0.15.
         for (name, quoted) in [
             ("extensor_carpi_radialis_longus", 0.22),
-            ("extensor_carpi_radialis_brevis", 0.14),
+            ("extensor_carpi_radialis_brevis", 0.15),
         ] {
             let index = run
                 .muscles
@@ -1281,11 +1284,14 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // model, re-pinned in quotes lane Q2, 2026-11-30): before it 0.02°,
         // 11.89, 11.02 and 0.41 J, the middle and front deltoid 0.39 and
         // 0.50.
+        // Elbow round E2 (ECRB's line from the proximal point of its
+        // measured footprint; quotes of the model, re-pinned, 2026-11-30):
+        // before it 0.03° at the end and 11.06 J gained.
         strayed: 0.20,
-        ended: 0.03,
+        ended: 0.02,
         work: 11.92,
         lost: 0.87,
-        gained: 11.06,
+        gained: 11.05,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's
         // beak extended).
         tendons: 0.44,

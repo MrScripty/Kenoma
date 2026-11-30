@@ -1561,6 +1561,11 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // 21.0 times, 10.189 J, 2.1 and 16.2 mJ. The extensors that now extend
     // the elbow at 90° and the triceps's larger lever are antagonists the
     // flexors pull against, so the joint carries more at the peak.
+    // Elbow round E2 (ECRB's line from the proximal point of its measured
+    // footprint, so it bends the elbow at every angle; the model's own
+    // values, re-pinned, 2026-11-30): before it 10.856 and 10.913 J, 884
+    // and 2007 steps, overlap 26.2 %, 169 N holding, 10.202 J and 18.1 mJ.
+    // The overlap, 25.9 %, is still past `DEEPEST` (below).
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
@@ -1568,34 +1573,34 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ),
         (
             "real elbow: largest departure from the wanted bend, °",
-            0.020,
+            0.019,
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        ("hinged arm: fibre work, J", 10.856),
-        ("real elbow: fibre work, J", 10.913),
-        ("hinged arm: time steps", 884.0),
+        ("hinged arm: fibre work, J", 10.848),
+        ("real elbow: fibre work, J", 10.904),
+        ("hinged arm: time steps", 881.0),
         // Hand H2j: 2,215 until the grasp's knuckle pulleys' turn windows
         // were centred on the tendons' own end points; every other number
         // here is unchanged to its quoted digits, so the 15 fewer adaptive
         // steps are rounding in the wrap's turn (re-pinned).
-        ("real elbow: time steps", 2007.0),
+        ("real elbow: time steps", 1959.0),
         ("largest slide, mm", 1.14),
         ("largest tip or twist, °", 2.4),
-        ("deepest overlap, % of the cartilage", 26.2),
+        ("deepest overlap, % of the cartilage", 25.9),
         ("peak joint force, N", 434.0),
         ("bend at the peak, °", 37.0),
         ("ulna on humerus at the peak, N", 411.0),
         ("radius on humerus at the peak, N", 41.0),
-        ("joint force holding at the end, N", 169.0),
+        ("joint force holding at the end, N", 168.0),
         ("peak over the weight", 22.1),
         ("holding over the weight", 8.6),
         ("damping loss, J", 0.705),
         ("heat in ligaments and cartilage, J", 0.005),
-        ("left over, J", 10.202),
-        ("energy gained, J", 10.202),
+        ("left over, J", 10.194),
+        ("energy gained, J", 10.194),
         ("stored in the ligaments, mJ", 2.2),
-        ("stored in the cartilage, mJ", 18.1),
+        ("stored in the cartilage, mJ", 18.2),
     ];
     let grasped = grasp.is_some();
     let quoted = quoted.map(|(what, found, said, decimals)| {

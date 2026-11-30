@@ -1,6 +1,8 @@
 # R51a: a short-time cartilage contact law fitted to measured stiffening, and its validity bound
 
-Research lane R51a, 2026-11-30, on branch `worktree-agent-a8489c360d96cbadc`, fast-forwarded to `feature/accurate-arm-baseline` at `eaf54155`.
+Research lane R51a, 2026-11-30, on branch `worktree-agent-a8489c360d96cbadc`, fast-forwarded to `feature/accurate-arm-baseline` at `eaf54155`. The latest `feature/accurate-arm-baseline` (elbow round E2) was merged before hand-back.
+
+**The curl's quote after the merge.** E2 moved ECRB's origin, and the curl now reads **25.9 %** (`elbow-e2.md`), not J21's 26.2 %. It is still past the 25 % limit. Under today's law 25.9 % is 3.85 MPa (derived). The one-contact indicator of section 3 puts it at 19.4 % and 6.8 MPa under the proposed law (derived, judged). The 26.2 % figures below are J21's, quoted as the brief gave them.
 
 **How it was run.**
 - Low-resource mode: no cargo, build, test or simulation was run. The current law was read from `crates/biomech/src/joint/contact.rs`.

@@ -3262,7 +3262,7 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
 **Still to do (book pass or the lanes named):**
 - **Tissue round 22:** `solving/line-and-tissue.md`'s "What the run did" and the four readings marked dated are the tissue curl's from before stage 4b; the lines' share of the strength is now 10 %, not 18.5 %, so the run should be re-recorded on the rebuilt `tissue.json`.
 - **`joints/passive-elbow.md`**: the surveys (other postures, who pulls, the triceps's fragility table) are passive round M1's; `passive_muscles_survey` and `passive_balance_fragility_survey` (ignored) would re-print them.
-- **A measured test for ECRB's line against `ettema1998`'s three arms** (its elbow lever now has the opposite sign); the tissue lane's staged body already has one. Owner's question: which of Ettema (strings, embalmed) and Lieber (surgical sarcomeres) the line should follow.
+- **Done in elbow round E2 (see E2 below):** **A measured test for ECRB's line against `ettema1998`'s three arms** (its elbow lever now has the opposite sign); the tissue lane's staged body already has one. Owner's question: which of Ettema (strings, embalmed) and Lieber (surgical sarcomeres) the line should follow.
 - **Glossary candidates:** none new.
 
 ## GPU1 — the GPU back end (`reports/gpu1-cuda-solver.md`)
@@ -3289,3 +3289,21 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
 - **`joints/contact.md`**: the *Deep overlaps* bullet gains the measured stiffening (`li2021cartilage`) and the chosen quarter.
 
 **Still to do:** none from this round. If the owner chooses a short-time law (report section 5), every number in the contact chapters moves.
+
+## E2 — elbow round E2 (ECRB's line at Bernholt's proximal point; `reports/elbow-e2.md`)
+
+Applied in this round, each number with the test that pins or prints it:
+- **`muscle/moment-arms.md`** (the ECRB section rewritten): line +4.58 / +4.96 / +4.40 mm mid-prone and +4.55 / +4.95 / +4.42 mm over ±30° at 60 / 85 / 110°, 0.7 mm straight (`atlas_forearm::the_ecrb_line_turns_the_elbow_as_ettemas_three_arms_do`, printed); Lieber's two groups −0.17 / +0.21 µm (R50a, derived) and the model's −0.26 µm from 0 to 95°, forearm +60° (`atlas_forearm::ecrb_sarcomere_change_with_elbow_beside_lieber_1997`, printed); Gray p. 456 and p. 323 read as R50a reads them.
+- **`arm/anatomy.md`**: sides 80.63 / −41.20 N·m; step 3 rewritten on Gray p. 456: ECU and ED −4.699 / −0.972 mm at 90° and −4.373 / −2.868 mm at 20°, ECRB 4.920 and 2.323 mm (`arm_part.rs::joint_levers_reproduces_the_worked_example`, `…_steps_read_as_the_chapter_says`).
+- **`arm/scaling.md`**: worked example 69.76 / 78.23 / 78.13 / 0.999 and 40.11 / 44.98 / 44.98 / 0.722; M4 79.64 (1.019); F5 79.64 and 2.63; M2 1.335 and 1.095; means 1.134 and 1.003; both tables; "M3 stronger by 12 %", "M4 by 3 %, the model 0.999 of M1" (`arm_part.rs::fit_to_person_*`).
+- **`muscle/whole-arm-1d.md`**: strength steps 69.95 (+0.77) / 49.13 (−0.14) / −0.03 N·m; 24.09 (−2.39), shortfall 32.3; 54.62, 0.781; 65.98; shares 45 / 24 / 17 % and 41 / 29 / 11 % (`arm.rs::elbow_strength_steps_read_as_the_chapter_says`); the Frey-Law table and its text, Pinter +0.42 / +2.48 / −2.08 / −2.10 and +3.10, straightening 33.5 → 28.6 N·m and 49.1 N·m at 90° (`atlas_arm` Frey-Law and both Pinter tests, printed); Holzbaur 0.94 / 0.81 (0.806), ECRB's 0.27 N·m of extension at M2's size gone (`atlas_arm::elbow_strength_compared_with_each_man_of_holzbaur_2007`; `tools/research/e2/out_strength_M2_e2.txt`); weight curl 10.89 / −0.35 J, no weight 3.32 / 0.35, fast 11.61 J and 0.49°, stretching 10.96 / 10.25 J, 8.1 N·m short (`arm.rs::weight_curl_gives_the_numbers_its_chapter_quotes`); held kilogram ECRB 0.15, the stretching run ends within 0.02° and gains 11.05 J (`atlas_shoulder` ×2).
+- **`arm/carpus.md`**: 19.76 N·m (+2.36), 23.03, straightening's greatest 6.78 N·m at −17°, 18.35 at −40°; Table 1 4.20 / 10.58, 6.78 / 5.80, 8.40 / −2.35; greatest 8.40 (−0.50) and 10.58 (−0.21); neutral −1.05 SD (`arm.rs::wrist_strength_steps_read_as_the_chapter_says`; `atlas_forearm` Delp tests, printed).
+- **`solving/line-and-tissue.md`**: lines 7.3 N·m at 110° (11.3 %), 2.6 N·m at 20°; step 3 now says the lab ranks the lines by moment (`arm_catchup.rs::beside_the_bodies_reproduces_the_worked_example`).
+- **`joints/passive-elbow.md`**: rest 51.4° (−2.16 SD); ECRB's relaxed pull +0.004 N·m at 50–60°, the muscles' zero 53.5 → 53.8° (`real_elbow_round19`, printed; `tools/research/e2/out_relaxed_e2.txt`).
+- **`arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`**: the count (1,549 / 46 / 141 after merging GPU1; 42 against measurement), Holzbaur wrist extension 0.454 passing a model-own window, the Gray check passing on ECU and ED, the rest 51.4°, wrist across studies −1.77 SD, Lieber printed; R50a's corrections of the Lieber and Gray readings; held-wrist grip 30 % at 45° (31 % before E2; the chapter's 13 % was stale).
+- **`joints/real-elbow.md`**: the curl table 0.019°, 10.848 / 10.904 J, 881 / 1,959 steps; overlap 25.9 %; 168 N holding (`real_elbow.rs::the_real_elbow_curls_…`); the lab's held forces 167 / 271 / 248 N and 152–293 N (`joints.rs::the_real_elbow_agrees_…`); J21's map section keeps its 26.2 % with a note. The largest of the thirteen lever comparisons is now ECRB's 1.83 mm (`joints.rs::flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives`).
+
+**Still to do (book pass):**
+- `joints/passive-elbow.md`'s table column "Own-mesh stage 4b": the moments beyond straight were not re-read on E2's model (their test passes).
+- `arm/limits.md` item 6: the braced grip's "6 % at 30°" was not re-read (the test fails on the base and here).
+- ECU's line against Ettema (R50a section 4.2, test 4) is the next like-for-like check; until then the chapters say Gray has ECU straighten the elbow and say nothing of Ettema's ECU.
