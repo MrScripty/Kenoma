@@ -3730,6 +3730,28 @@ working branch at `7a2f491c` (`482663fc`) before the workspace run. No helper. 4
 - **Records:** roadmap row and step 10; `book-pass-numbers.md` "From neurovascular round 4"; data requests 1.NV4.
 - **After merging `614c3c59`** (carpus round 6's pisiform): `nerves.json` regenerated; Mihata 6.84 % (passes), wrist 0.08 % and Table 1 0.10–0.14 mm (fail), slack length 738 mm, frictionless 2.07 %, living wrist moment 0.16 %; chapters re-measured, `arm_nerves` 3/3, `nerves` 17/19 (report 6b).
 
+## 2026-11-30 — Hand round H2q: why the gathered pinches meet at the thumb CMC's flexion end; the squeeze test's share; FPB's insertion
+
+Branch `worktree-agent-a3bee594ae33703a9` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `1fda5f60`. Report: `reports/hand-h2q.md`. One research helper (segment lengths by sex, Cooney's zero and joints, a chuck posture, the radial sesamoid, FDP:FDS in vivo). CPU 45 W; no wall time compared.
+
+- **Traced (decision 1):**
+  - **Not the geometry.** Closing the gathered postures' gaps (chuck 51.5 mm, key 37.1 mm) by link lengths would need 33–198 mm per link. The model's links sit near `buryanov2010`'s bones and `hamilton2002`'s ratios. `goislard2014`'s single-study pinch fits within 0.30 SD.
+  - **A frame fault, fixed.** `cooney1981`'s postures and `kalshoven2024`'s ranges are JCS Euler angles on the trapezium (Kalshoven's methods, re-read). The model's coordinates turn about Crisco's axes. Cooney's tip-pinch metacarpal stood 13.4° off, and the flexion stop sat at a measured 31° instead of 35.47°.
+  - **The gathering.** The thumb's IP is from a tripod pick-up, the middle finger is judged equal to the index, and Cooney's CMC is paired with other hands. Even in the right frame the chuck meets only at the measured flexion end.
+- **Adopted (derived):**
+  - The CMC's flexion and abduction laws are of the measured angles: `CmcAngles` and `JcsArgument` in `biomech_arm::hand`; the builder's `jcs = true`.
+  - The coordinates' ranges are where each, moved alone, reaches the measured ends: flexion −40.42 / +39.83°, abduction −48.28 / +32.45°.
+  - Pinch postures are set at the measured angles. The posture search holds the CMC in the measured ranges. The rotation law stays on its coordinate.
+- **Decision 2:** the squeeze with FDP:FDS held at `kursa2005`'s 1.6 gives 3.58 N/N, inside 1.5–3.9 (free: 3.62). The pass stands. New test `grasp::the_squeeze_with_fdp_to_fds_held_at_the_measured_ratio`.
+- **Decision 3:** FPB is held at its insertion on the proximal phalanx's base, 7.28 mm past the MCP's centre: the CT head radius, with `zouzias2011`, `xu2024` and the donor. This adds `IntrinsicSpec.held`. `hand_h2k`: 0 breaks. `wrap.rs` is untouched.
+- **Tests:**
+  - Tip 0.16 kg (−2.61). Chuck 0.88 kg (−2.89), at the measured end. Key 0.72 kg (−3.29), now inside its range with 0.32 kg unrestrained.
+  - T-P3 0 of 10 counted: the key dorsal cell, +0.95 SD, is a fault pass on a too-soft restraint near the adduction end.
+  - T-P4 −1.93 and T-P5 −1.74 SD; `valerio2024` +2.0 to +13.4 SD.
+  - All fail, none loosened, nothing re-pinned.
+  - Workspace: 1,510 passed, 35 failed, 130 ignored. These are H2p's merged 36 less the path check.
+- **Records:** roadmap (hand row; H2q line); `book-pass-numbers.md` "H2q"; `data-requests.md` 1.H2q; sources `hand-h2q.toml`; register `arm.toml` (the thumb's ranges, the passive laws).
+
 ## 2026-11-30 — Hand round H2p: the three-jaw chuck like for like; H1's interossei on H2's rule; the thumb MCP's sideways range
 
 Branch `worktree-agent-ad5af45b5e84ed55b` from `feature/accurate-arm-baseline` at `1bf7a6d8`. Report: `reports/hand-h2p.md`. One research helper (a measured chuck posture; the thumb MCP's sideways range). CPU 45 W; no wall time compared.
@@ -3810,3 +3832,25 @@ Report: `reports/tissue-s1-stress.md`. Branch from `feature/accurate-arm-baselin
 - **Task 5 (default):** the curl with one law per aggregate **MET** (0.18°, stray 1.60° / 1.76°, contact 0.50 / 0.95 / 0.50 mm); 18,302 iterations, 1,254 searches, 19,556 assemblies, 42,081 factorisations, 43,470 trials (round 21 C: 16,817 / 1,223 / 18,040 / 38,712 / 39,646). **Made the default; `elbow-curl.kenrun` re-recorded.** Measured tests on the new default pass: deep veins (2.82 mm, +29.4 %), Ettema's ECRB (+4.2 / +5.1 / +4.7 mm), Murray's triceps (23.5 mm at 30°). The builder's overlap relaxation is pinned to one law per cube (its output `tissue.json` unchanged).
 - **Checks:** workspace 1,509 passed, 35 failed (the base's 32; three model checks of this lane, honest: `tissue_belly` ×2 (fault passes before), `tissue_muscles` held long head's settling, 0.38 % a step after 20 steps), 127 ignored; clippy clean (with and without `parallel`); rustfmt clean; both builder checks pass. After merging the base at `9e3521ff` (H2m–H2o, NV4, LG1): workspace 1,514 passed, 39 failed (LG1's 36 and this lane's 3), 129 ignored; clippy clean; both builder checks pass; sources 2,510 ok; book built; labcheck 113 / 0. After a second merge (`1fda5f60`: H2p, own-mesh stage 3): workspace 1,516 passed, 39 failed (the base's 36 and this lane's 3), 129 ignored; both builder checks pass. The recording predates both merges (the base's `arm.json` moved with H2m–H2p); re-recording is the lead's call.
 - **Records:** roadmap step 5 (S1 bullet) and step 10's "Next"; `book-pass-numbers.md` "From lane S1"; book `accuracy/stress.md` and `arm/vessels.md` updated.
+
+## 2026-11-30 — Research lane R44a: measured attachment sites of the elbow-crossing muscles on the mean bones
+
+- **Report:** `reports/r44a-elbow-attachments.md`. A low-resource lane: no cargo and no tissue run; nothing in the model or the book was changed. One research helper read the epicondyle origins.
+- **Scripts** (`tools/research/r44a/`, seg-env Python, reading committed files only):
+  - `attachments.py` carries `arm.json`'s attachments through stage 3's atlas maps and measures them in bone frames;
+  - `levers.py` gives straight-line elbow levers (no wraps) and tries measured placements;
+  - `bernholt_points.py` places `bernholt2020`'s and `frangiamore2018`'s footprint points on the mean humerus. They land 0.5–2.6 mm from its surface, so the frames agree.
+- **Findings:**
+  - **Biceps:** the insertion carried to the mean (33.8 mm from the head's top, 134° from the styloid) matches the measured tuberosity (34 ± 2.4 mm, `hilgersom2021`) and the footprint angle (140–150°). Its straight line peaks at 92° (atlas 87°). So the variant's 104° comes from the path's wrapping surfaces, not from the attachment.
+  - **Tuberosity:** the atlas radius's points 66° from the styloid; the pooled measurement is 148.6° (n 906, abstracts). The mean radius's points 148°.
+  - **Lateral extensors:** the carried origins of ECRB, ED, EDM and ECU lie 9–19 mm posterior of Bernholt's footprints; ECRL's lies 8 mm posterior.
+  - **Medial side:** the common flexor's carried origins lie within 3 mm of Frangiamore's centre. Pronator teres's `from_axis` origin lies 11 mm anterior and 9 mm lateral of it; the measured centre gives 17.2 mm against Murray's 17 ± 3.
+  - **Brachialis:** the carried line point (15.7 mm past the coronoid tip, Ds 25.6) fits Murray's lever, not the footprint (11.1–41.2 mm).
+  - **Triceps:** the long and lateral heads sit about 6 mm nearer the olecranon tip than the measured tendon footprint.
+- **Records:**
+  - `reference/sources/r44a.toml` (8 new sources);
+  - `data-requests.md` 1.R44a (listed, not sent);
+  - the roadmap (stage 3's attachment item).
+  - No book-pass items: no chapter quote changed.
+- **Found:** `spec.toml` and R13a cite `vymazalova2015` and `mistry2021`. Neither is registered, and `mistry2021`'s DOI is not in Crossref.
+- **Checks:** `sources.py check`, 2,518 ok (2,527 after merging the latest feature branch).

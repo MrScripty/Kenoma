@@ -30,9 +30,9 @@ use biomech_arm::definition::{
     WrapSense,
 };
 use biomech_arm::hand::{
-    phalanx, Coupling, GripFinger, GripPosture, HandDefinition, HandMuscle, HandTendon,
-    JointMomentDefinition, PassiveLaw, THUMB_CMC, THUMB_CMC_ABDUCTED, THUMB_DISTAL,
-    THUMB_METACARPAL, THUMB_PROXIMAL,
+    phalanx, CmcAngles, Coupling, GripFinger, GripPosture, HandDefinition, HandMuscle, HandTendon,
+    JcsAngle, JcsArgument, JointMomentDefinition, PassiveLaw, THUMB_CMC, THUMB_CMC_ABDUCTED,
+    THUMB_DISTAL, THUMB_METACARPAL, THUMB_PROXIMAL,
 };
 use nalgebra::{Matrix3, Vector3};
 use serde::Deserialize;
@@ -425,6 +425,11 @@ pub struct IntrinsicSpec {
     /// Its measured attachments and line (hand H2g).
     #[serde(default)]
     pub measured: Option<MeasuredLineSpec>,
+    /// Where the tissue holds it either side of a joint, by joint, in place
+    /// of the joint's leads (hand H2q: flexor pollicis brevis's insertion
+    /// past the thumb's MCP, as hand H2l held the long flexors).
+    #[serde(default)]
+    pub held: BTreeMap<String, HeldSpec>,
     pub source: String,
     pub note: String,
 }
@@ -459,6 +464,11 @@ pub struct PassiveSpec {
     /// degree (hand H2d).
     #[serde(default)]
     pub coupled: Vec<CouplingSpec>,
+    /// Hand H2q: the law (rest, walls and stiffness) is of the thumb CMC's
+    /// measured angle of the same name ([`CmcAngles`]), in which
+    /// `kalshoven2024` measured it, not of the coordinate.
+    #[serde(default)]
+    pub jcs: bool,
     pub source: String,
     pub note: String,
 }
@@ -1282,20 +1292,71 @@ pub fn build(
             .to_degrees(),
         -rotation_to_neutral.to_degrees()
     ));
+    // Hand H2q: the CMC's measured angles (`kalshoven2024`'s ranges and
+    // stiffness, `cooney1981`'s postures) are Euler angles in the trapezial
+    // frame (`CmcAngles`), not turns about crisco2015's axes. The axes in
+    // that frame at the CMC's zero define them; a law marked `jcs` is of
+    // its angle, and its coordinate's range is where that coordinate, moved
+    // alone, brings the angle to its measured ends.
+    let trapezial = Matrix3::from_rows(&[
+        trapezium_x.transpose(),
+        trapezium_y.transpose(),
+        on_trapezium.direction("trapezium_z_axis")?.transpose(),
+    ]);
+    let rotation_in = trapezial * (full_neutral * rotation_axis);
+    if rotation_in.y < 0.999 {
+        return Err(hand_error(format!(
+            "the CMC's axial rotation at its zero is not about the trapezium's +Y ({rotation_in:?})"
+        )));
+    }
+    let fe_in = list(&(trapezial * fe_axis).normalize());
+    let aa_in = list(&(trapezial * aa_at_neutral).normalize());
+    let cmc_angles = CmcAngles::new(fe_in, aa_in);
+    let jcs_law = |joint: &str| {
+        hand.passive
+            .iter()
+            .any(|p| p.jcs && p.joint == joint && p.digits.iter().any(|d| d == "thumb"))
+    };
+    let mut cmc_range = |joint: &str, which: JcsAngle, measured: [f64; 2]| {
+        let measured = degrees(measured);
+        if !jcs_law(joint) {
+            return Ok(measured);
+        }
+        let end = |angle: f64| {
+            cmc_angles.alone(which, angle).ok_or_else(|| {
+                hand_error(format!("thumb_{joint}: no coordinate reaches {angle} rad"))
+            })
+        };
+        let range = [end(measured[0])?, end(measured[1])?];
+        notes.push(format!(
+            "Hand (H2q): thumb_{joint}'s law is of the CMC's measured {which:?} angle (kalshoven2024's joint coordinate system), whose measured range {:.2}° to {:.2}° the coordinate, moved alone, reaches at {:.2}° and {:.2}°: its range.",
+            measured[0].to_degrees(),
+            measured[1].to_degrees(),
+            range[0].to_degrees(),
+            range[1].to_degrees()
+        ));
+        Ok::<[f64; 2], BuildError>(range)
+    };
+    let flexion_range = cmc_range("cmc_flexion", JcsAngle::Flexion, thumb.cmc_flexion_deg)?;
+    let abduction_range = cmc_range(
+        "cmc_abduction",
+        JcsAngle::Abduction,
+        thumb.cmc_abduction_deg,
+    )?;
     let mut joints = vec![
         Joint {
             coordinate: "thumb_cmc_flexion".into(),
             centre: fe_point,
             axis: fe_axis,
             angle: -fe_to_neutral,
-            range: degrees(thumb.cmc_flexion_deg),
+            range: flexion_range,
         },
         Joint {
             coordinate: "thumb_cmc_abduction".into(),
             centre: aa_point,
             axis: aa_axis,
             angle: -aa_to_neutral,
-            range: degrees(thumb.cmc_abduction_deg),
+            range: abduction_range,
         },
         Joint {
             coordinate: "thumb_mcp_flexion".into(),
@@ -2084,7 +2145,7 @@ pub fn build(
             Some(origin_mm * MM),
             0.0,
             &no_curves,
-            &no_held,
+            &intrinsic.held,
             &intrinsic.source,
             line.as_ref(),
         )?;
@@ -2288,10 +2349,41 @@ pub fn build(
                     slope: round(coupling.slope),
                 });
             }
+            let jcs = if entry.jcs {
+                let (angle, measured) = match (digit.as_str(), entry.joint.as_str()) {
+                    ("thumb", "cmc_flexion") => (JcsAngle::Flexion, thumb.cmc_flexion_deg),
+                    ("thumb", "cmc_abduction") => (JcsAngle::Abduction, thumb.cmc_abduction_deg),
+                    ("thumb", "cmc_rotation") => (JcsAngle::Rotation, thumb.cmc_rotation_deg),
+                    (d, j) => {
+                        return Err(hand_error(format!(
+                            "{d}_{j}: only the thumb CMC's laws can be of its measured angles"
+                        )))
+                    }
+                };
+                if !coupled.is_empty() {
+                    return Err(hand_error(format!(
+                        "{coordinate}: a law of a CMC angle cannot be coupled as well"
+                    )));
+                }
+                Some(JcsArgument {
+                    angle,
+                    coordinates: [
+                        "thumb_cmc_flexion".into(),
+                        "thumb_cmc_abduction".into(),
+                        "thumb_cmc_rotation".into(),
+                    ],
+                    fe_axis: fe_in.map(round),
+                    aa_axis: aa_in.map(round),
+                    range: degrees(measured).map(round),
+                })
+            } else {
+                None
+            };
             passive.push(JointMomentDefinition {
                 coordinate,
                 law,
                 coupled,
+                jcs,
                 source: entry.source.clone(),
                 note: entry.note.clone(),
             });

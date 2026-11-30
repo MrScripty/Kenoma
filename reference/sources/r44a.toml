@@ -1,0 +1,92 @@
+# Research lane R44a (2026-11-30): measured attachment sites of the muscles that cross the elbow,
+# placed on the mean (MULTIS) bones, against the atlas sites carried there by own-mesh stage 3
+# (docs/plans/accurate-arm-baseline/reports/r44a-elbow-attachments.md). Format: see
+# reference/sources/README.md. "R44a helper" marks what the lane's one research helper read. No
+# download is committed; frangiamore2018 (already registered) was re-read from R36a's local copy.
+
+# --- Biceps: the radial tuberosity and its turn about the radius
+
+[hilgersom2021]
+citation = "Hilgersom NFJ, Nagel M, Janssen SJ, Kodde IF, The B, Eygendaal D (2021). Greater radial tuberosity size is associated with distal biceps tendon rupture: a quantitative 3-D CT case-control study. Knee Surgery, Sports Traumatology, Arthroscopy 29(12):4075-4081."
+doi = "10.1007/s00167-021-06722-5"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8595228/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (Europe PMC XML: Methods, Results, Tables 1-2). Living patients' elbow CT (0.75-1.00 mm slices), 3D models (OsiriX, threshold > 300 HU) measured in Rhino; the tuberosity cut from the shaft by a plane at its up- and downslope. 18 controls without biceps pathology (CT for trauma 12, degenerative 5, tumour 1), 46 +/- 10 y, 179 cm, 79 kg, 16 M and 2 F (89 % men across cases and controls; the controls' split read as 16/2 from 'Male 16 (89)'), matched by sex and age to 9 ruptures. Controls (Table 2): tuberosity volume 541 +/- 184 mm3, surface area 365 +/- 81 mm2, maximum height 3.7 +/- 1.1 mm, location (volumetric centre of the tuberosity to the centre of the radial head's articular surface) 34 +/- 2.4 mm; ruptures 705 +/- 222 mm3, 417 +/- 63 mm2, 4.6 +/- 0.9 mm, 34 +/- 3.3 mm. No per-sex values. R44a: the only in vivo, bone-referenced distance of the tuberosity from the radial head found; used to place the biceps footprint along the mean radius."
+
+[weinberg2016]
+citation = "Weinberg DS, Park PJ, Boden KA, Malone KJ, Cooperman DR, Liu RW (2016). Anatomic investigation of commonly used landmarks for evaluating rotation during forearm fracture reduction. Journal of Bone and Joint Surgery (American) 98(13):1103-1112."
+doi = "10.2106/jbjs.15.00845"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:27385684%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "not stated"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). 600 cadaveric radii and ulnae (osteological collection; sex and age not in the abstract); digital representations of the bicipital tuberosity, radial styloid, coronoid process and ulnar styloid and the rotational profile between them. The radial styloid lies 158 +/- 14 deg of supination from the bicipital tuberosity; the ulnar styloid 185 +/- 14 deg from the coronoid. R44a: the largest series of the tuberosity's turn about the radius against the styloid; against it the mean radius reads 148 deg and the atlas radius 66 deg (tools/research/r44a/out/attachments.json)."
+
+[daneshvar2020]
+citation = "Daneshvar P, Willing R, Lapner M, Pahuta MA, King GJW (2020). Rotational anatomy of the radius and ulna: surgical implications. Journal of Hand Surgery (American) 45(11):1082.e1-1082.e9."
+doi = "10.1016/j.jhsa.2020.04.018"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%22rotational%20anatomy%20of%20the%20radius%20and%20ulna%22&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "not stated"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). CT of 98 cadaveric forearms (sex and age not in the abstract), 3D models of radius and ulna. The biceps tuberosity is 43.8 +/- 16.9 deg (2.7-86.5) supinated from the distal radius central axis; contralateral tuberosities differ by 7.0 +/- 7.1 deg; the volar cortex of the distal radius is 12.6 +/- 5.4 deg supinated from that axis; the tuberosity is generally anteromedial in a supinated arm, 136 deg opposite the radial styloid. R44a: a second series for the tuberosity's turn against the styloid (with weinberg2016 and mazzocca2007's 123 +/- 10 deg)."
+
+# --- The accessory head of flexor pollicis longus (Gantzer's muscle); R44a helper
+
+[roy2015]
+citation = "Roy J, Henry BM, Pekala PA, Vikse J, Ramakrishnan PK, Walocha JA, Tomaszewski KA (2015). The prevalence and anatomical characteristics of the accessory head of the flexor pollicis longus muscle: a meta-analysis. PeerJ 3:e1255."
+doi = "10.7717/peerj.1255"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4636409/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full by the R44a helper (Europe PMC XML). Meta-analysis of 24 studies, 2,358 limbs (cadaveric). Pooled prevalence of the accessory FPL head 44.2 % (95 % CI 34.7-54.0); by sex (4 studies, 402 limbs) men 41.1 % (256 limbs), women 24.1 % (146); right 52.8 %, left 45.2 %. Origin (858 limbs): medial epicondyle 43.6 %, coronoid 25.8 %, both 16.1 %, FDS 0.7 %, fascia 0.2 %. Pooled size: total length 78.86 +/- 10.94 mm, belly 72.71 +/- 12.43, tendon 8.53 +/- 9.02, belly width 4.15 +/- 1.71 mm. R44a: the only sex-split prevalence (sexes weighted equally 32.6 %, our arithmetic)."
+
+[asghar2022]
+citation = "Asghar A, Jha RK, Patra A, Chaudhary B, Singh B (2022). The prevalence and distribution of the variants of Gantzer's muscle: a meta-analysis of cadaveric studies. Anatomy & Cell Biology 55(1):3-13."
+doi = "10.5115/acb.21.141"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8968234/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "Read in full by the R44a helper; facts cited, no table copied. Meta-analysis of 58 cadaveric studies, 5,903 limbs. Accessory FPL head 48 % (44-52), accessory FDP head 17 % (13-21), either 65 % (57-73). Origin of the FPL head (1,283 limbs): medial epicondyle 37 %, coronoid 24 %, FDS sheath 15 %, both epicondyle and coronoid 8 %, antebrachial fascia 4 %; reaches the upper third of the forearm in 71 %. Length 6.9-12 cm, width 0.3-0.7 cm. Sex split (FPL head men 38 %, women 13 %) called unreliable by the authors."
+
+[caetano2015]
+citation = "Caetano EB, Sabongi Neto JJ, Vieira LA, Caetano MF, Moraes DV (2015). Gantzer muscle. An anatomical study. Acta Ortopedica Brasileira 23(2):72-75."
+doi = "10.1590/1413-78522015230200955"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4813407/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY-NC"
+licence_class = "non-commercial"
+notes = "Read in full by the R44a helper; facts cited. 80 limbs of 40 cadavers (38 M, 2 F; 45-77 y; 28 formalin, 12 fresh): accessory FPL head in 54 of 80 (68 %), in 1 of the 4 female limbs; origins (57, three double) deep FDS 42, coronoid 8, medial epicondyle 7."
+
+[mahakkanukrauh2004]
+citation = "Mahakkanukrauh P, Surin P, Ongkana N, Sethadavit M, Vaidhayakarn P (2004). Prevalence of accessory head of flexor pollicis longus muscle and its relation to anterior interosseous nerve in Thai population. Clinical Anatomy 17(8):631-635."
+doi = "10.1002/ca.20016"
+url = "https://doi.org/10.1002/ca.20016"
+read = "abstract"
+verified = "2026-11-30"
+licence = "not stated"
+licence_class = "closed"
+notes = "Abstract (R44a helper). 120 Thai cadavers (78 M, 42 F; 70 embalmed, 50 fresh), 240 limbs: accessory FPL head in 149 (62.1 %); origin medial epicondyle 74.5 %, coronoid 23.5 %, FDS 2 %; diameter 0.8-16 mm (mean 6.7). No sex split in the abstract."
+
+# --- Anconeus
+
+[greco2023]
+citation = "Greco VE, Wroblewski A, Kharlamov A, Miller MC, Winek N, Hammarstedt JE, Regal S (2023). Safe dissection parameters of the anconeus rotational flap for soft tissue coverage at the elbow. Shoulder & Elbow 15(4):436-441."
+doi = "10.1177/17585732221095492"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10395408/fullTextXML"
+read = "full"
+verified = "2026-11-30"
+licence = "copyright the authors; licence not stated"
+licence_class = "unknown"
+notes = "Read by the R44a helper through a fetched summary of the full text (numbers not checked against the page verbatim). 8 fresh-frozen latex-injected arms, all male, mean 63 y; elbow position not stated. Olecranon to the anconeus tip 95.0 +/- 8.96 mm; lateral epicondyle to the tip 90.8 +/- 7.80 mm; lateral epicondyle to olecranon 49.8 +/- 5.41 mm. R44a: a check on the anconeus's distal extent beside park2025-anconeus and bernholt2020."
+

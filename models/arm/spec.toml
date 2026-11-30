@@ -1562,6 +1562,11 @@ cmc_axes_note = "derived, hand H2i: crisco2015's mean axes (44 adults in vivo) i
 # (F 40.50, M 45.82), abduction 28.74 (F 32.94, M 24.54) deg from the
 # 0 N m neutral. Before, half of each pair's total either way (63.9 and
 # 67.3 deg, judged).
+# Hand H2q: these are ranges of the measured angles (kalshoven2024's joint
+# coordinate system: flexion about the trapezium's Z, abduction about the
+# floating axis), which the flexion and abduction laws (jcs = true) are of;
+# the coordinates, turns about crisco2015's axes, get the ranges over which
+# each, moved alone, brings its angle to these ends (build report).
 cmc_flexion_deg = [-32.45, 35.47]
 cmc_abduction_deg = [-43.16, 28.74]
 cmc_rotation_deg = [-34.2, 49.0]
@@ -2107,6 +2112,17 @@ pcsa_cm2 = 0.46
 optimal_fibre_mm = 58.4
 arms_mm = { cmc_flexion = 19.42, cmc_abduction = 6.18, mcp_flexion = 5.3, mcp_abduction = 8.7 }
 sweep = "thumb_cmc_flexion"
+# Hand H2q: the path's point past the MCP is FPB's insertion on the
+# proximal phalanx's base (the donor's printed insertion, mirakhorlo2016data;
+# the radial sesamoid it runs into lies 2.2 (0.2) mm proximal of that base,
+# zouzias2011, 11 cadavers, abstract; its distal edge 1.4 (F) to 2.1 (M) mm
+# proximal of the joint space, xu2024, 30 M and 30 F, radiographs; it moves
+# with the phalanx). The base is the first metacarpal's head radius beyond
+# the joint's centre: the CT's 6.78 mm volar floor x 1.0745 = 7.28 mm, 0.216
+# of the phalanx's 33.71 mm (derived). Before, the generic 4 mm lead put the
+# insertion inside the head, and at 17.8 deg of MCP abduction the points
+# passed each other near full flexion (a 1.6 mm jump; hand H2p).
+held = { mcp_flexion = { after_share = 0.216 } }
 tendon = "forearm"
 measured = { origin = [0.0209, 0.2439, 0.5026], proximal = [-0.4756, 0.0659, 0.7137], distal = [0.1684, 1.0, 0.369], rotation_mm = 11.1, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the printed origin (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +11.10 mm (internal rotation positive; R28a section 1.2; one origin and one insertion point printed)." }
 source = "valerocuevas2003"
@@ -2120,6 +2136,8 @@ pcsa_cm2 = 0.36
 optimal_fibre_mm = 27.1
 arms_mm = { cmc_flexion = 18.44, cmc_abduction = 4.75, mcp_flexion = 5.3, mcp_abduction = 8.7 }
 sweep = "thumb_cmc_flexion"
+# Hand H2q: inserted where the superficial head is (see its note).
+held = { mcp_flexion = { after_share = 0.216 } }
 tendon = "forearm"
 measured = { origin = [0.0461, 0.0554, 0.4166], proximal = [-0.4767, -0.0872, 0.512], distal = [0.0293, 1.0, 0.4209], rotation_mm = 7.98, source = "mirakhorlo2016data", note = "Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the printed origin (on the MC3 segment; the second origin as printed lies 150 mm from every other thumb point, a misprint left out, R28a section 1.1) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +7.98 mm (internal rotation positive; R28a section 1.2; one origin and one insertion point)." }
 source = "valerocuevas2003"
@@ -2194,8 +2212,9 @@ rest_deg = 0.0
 walls_deg = [-25.78, 29.38]
 wall_nm_per_deg = 0.115
 wall_below_nm_per_deg = 0.105
+jcs = true
 source = "kalshoven2024"
-note = "Derived from kalshoven2024 (full, 10 cadavers, 5 M and 5 F, 44.9 (14.7) y): the thumb CMC's moment is small until about 0.3 N m and then linear, reaching 1 N m at the range's end. Hand H2m: each direction apart, from the supplement's Appendix Tables 1 and 2 (the sexes' marginal means weighted equally): flexion to 35.47 deg at 0.115 N m/deg (F 0.11, M 0.12), extension to 32.45 deg at 0.105 (F 0.09, M 0.12). The walls lie 0.7 N m short of the ends (as for the axial rotation): 29.38 deg flexion and 25.78 deg extension, with 0.3 N m there and linear inside (0.010211 and 0.011637 N m/deg; the 0.3 N m and the linear inside are H2h's reading of the paper's pilot tests, judged). The rest is the CMC's zero (the ISB neutral since hand H2c, taken as kalshoven2024's 0 N m posture, judged). Before (H2h-H2l): 63.9 deg halved either way, walls at 26.2 deg, 0.0115 inside and 0.125 beyond (the split judged)."
+note = "Derived from kalshoven2024 (full, 10 cadavers, 5 M and 5 F, 44.9 (14.7) y): the thumb CMC's moment is small until about 0.3 N m and then linear, reaching 1 N m at the range's end. Hand H2m: each direction apart, from the supplement's Appendix Tables 1 and 2 (the sexes' marginal means weighted equally): flexion to 35.47 deg at 0.115 N m/deg (F 0.11, M 0.12), extension to 32.45 deg at 0.105 (F 0.09, M 0.12). The walls lie 0.7 N m short of the ends (as for the axial rotation): 29.38 deg flexion and 25.78 deg extension, with 0.3 N m there and linear inside (0.010211 and 0.011637 N m/deg; the 0.3 N m and the linear inside are H2h's reading of the paper's pilot tests, judged). The rest is the CMC's zero (the ISB neutral since hand H2c, taken as kalshoven2024's 0 N m posture, judged). Before (H2h-H2l): 63.9 deg halved either way, walls at 26.2 deg, 0.0115 inside and 0.125 beyond (the split judged). Hand H2q: the law is of the CMC's measured flexion angle (jcs = true), the Euler angle about the trapezium's Z of kalshoven2024's joint coordinate system (its methods, full: flexion about the trapezial Z, abduction about the floating X, rotation about the metacarpal's Y; halilaj2013's frame), in which the range and stiffness were measured, and not of the coordinate, a turn about crisco2015's FE axis (27 deg from Z, raised 21 deg). Through hand H2p the law was of the coordinate, so the flexion stop lay where the coordinate reached 35.47 deg, a measured flexion of about 31 deg; the builder now gives the coordinate the range over which, moved alone, it brings the measured angle to its ends."
 
 [[hand.passive]]
 joint = "cmc_abduction"
@@ -2206,8 +2225,9 @@ rest_deg = 0.0
 walls_deg = [-38.16, 23.355]
 wall_nm_per_deg = 0.13
 wall_below_nm_per_deg = 0.14
+jcs = true
 source = "kalshoven2024"
-note = "Derived from kalshoven2024 as for FE, each direction apart (hand H2m; supplement Appendix Tables 1 and 2, the sexes weighted equally): abduction to 28.74 deg at 0.13 N m/deg (F 0.13, M 0.13), adduction to 43.16 deg at 0.14 (F 0.15, M 0.13); walls 0.7 N m short of the ends, 23.355 deg abduction and 38.16 deg adduction, 0.3 N m there and linear inside (0.012845 and 0.007862 N m/deg). Before (H2h-H2l): 67.3 deg halved either way, walls at 28.0 deg, 0.0107 inside and 0.125 beyond."
+note = "Derived from kalshoven2024 as for FE, each direction apart (hand H2m; supplement Appendix Tables 1 and 2, the sexes weighted equally): abduction to 28.74 deg at 0.13 N m/deg (F 0.13, M 0.13), adduction to 43.16 deg at 0.14 (F 0.15, M 0.13); walls 0.7 N m short of the ends, 23.355 deg abduction and 38.16 deg adduction, 0.3 N m there and linear inside (0.012845 and 0.007862 N m/deg). Before (H2h-H2l): 67.3 deg halved either way, walls at 28.0 deg, 0.0107 inside and 0.125 beyond. Hand H2q: the law is of the CMC's measured abduction angle (jcs = true), about the floating axis of kalshoven2024's joint coordinate system, as for flexion."
 
 [[hand.passive]]
 joint = "cmc_rotation"
