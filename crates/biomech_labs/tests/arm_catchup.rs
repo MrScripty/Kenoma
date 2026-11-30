@@ -714,7 +714,10 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         // 52.0 before R26b's pronator teres. 51.7 before passive round M1
         // (re-pinned in Q1, 2026-11-29: the bodies are built from the line
         // muscles' re-derived slack lengths).
-        54.8,
+        // 54.8 before own-mesh stage 4b (re-pinned in quotes lane Q2,
+        // 2026-11-30: the bodies' biceps, pronator teres and triceps follow
+        // the measured attachments' line paths).
+        57.2,
         0.1
     ));
     assert!(quoted(
@@ -729,7 +732,11 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         // tendon of flexor carpi ulnaris, one of the lines (12.604 now).
         // 12.6 before hand round H2r (FDS, a line that crosses the elbow, at
         // its operating length at maximal effort; 12.537 now; re-pinned).
-        12.5,
+        // 12.5 before own-mesh stage 4b (re-pinned in quotes lane Q2,
+        // 2026-11-30): ECRB and ED, two of the lines, arise from
+        // `bernholt2020`'s footprints and now extend the elbow at 110°, so
+        // they subtract from the lines' bending moment.
+        6.4,
         0.1
     ));
     assert!(quoted(
@@ -738,17 +745,23 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         0.01
     ));
     // Step 3: the three lines with the most leverage (newly pinned in Q1,
-    // 2026-11-29; the chapter printed 17.8 mm for the first).
+    // 2026-11-29; the chapter printed 17.8 mm for the first). Until own-mesh
+    // stage 4b they were ECRB 17.7, FCR 11.1 and ED 9.7 mm; since it ECRB
+    // and ED extend the elbow at 110° (`bernholt2020`'s origins), and the
+    // three are FCR, FCU and FDS (re-pinned in quotes lane Q2, 2026-11-30).
     for (line, lever) in [
-        ("extensor carpi radialis brevis", 17.7),
         ("flexor carpi radialis", 11.1),
-        ("extensor digitorum", 9.7),
+        ("flexor carpi ulnaris", 8.4),
+        ("flexor digitorum superficialis", 3.9),
     ] {
         let found = readout(&frame, &format!("{line}: moment arm"))?;
         assert!(quoted(found, lever, 0.1), "{line}: {found}");
     }
     // Step 2 at 20°: 2.4 against 31.2 N·m before passive round M1
     // (re-pinned in Q1, 2026-11-29; the bodies' value is newly pinned).
+    // 2.3 against 28.5 N·m before own-mesh stage 4b (re-pinned in quotes
+    // lane Q2, 2026-11-30): the biceps's measured insertion has a smaller
+    // lever near the straight elbow.
     let lab = lab_with("beside-the-bodies", &[("elbow", 20.0)])?;
     let frame = lab.frame();
     assert!(quoted(
@@ -756,7 +769,7 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The line muscles beside them, fully active: bending moment"
         )?,
-        2.3,
+        2.9,
         0.1
     ));
     assert!(quoted(
@@ -764,7 +777,7 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The muscles with bodies, fully active: bending moment"
         )?,
-        28.5,
+        25.6,
         0.1
     ));
     Ok(())

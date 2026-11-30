@@ -4110,3 +4110,24 @@ Branch `worktree-agent-a89f743c5c3fc7a8d` from `main`, fast-forwarded to `featur
 - **Proposed:** T-F3 target unchanged; the probe block's muscle becomes the solver's (TI matrix, fibres along the limb, passive fibre law, bulk 1e8 Pa) at the trial's rate (`matrix=prony`, or the stand-in r μ_L × 0.249); a new transverse-SWE check of the model's μ_T (biceps, brachialis); no default change.
 - **Checks:** `sources.py check` passes (2,602 ok). No cargo, book build or labcheck (nothing they read changed).
 - **Records:** `reference/sources/r49a.toml` (16 new sources); `data-requests.md` 1.R49a (listed, not sent); roadmap step 4 bullet; `book-pass-numbers.md` R49a (the n = 1 correction in `tissue/fibres.md`'s neighbourhood).
+
+## 2026-11-30 — Quotes lane Q2: stage 4b's and E1's quotes and windows re-pinned; the chapters brought to the model
+
+Branch `worktree-agent-aa43f5d4921cc9f6c` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `2bb72fa9` (stage 4b and E1), merged with ST4 (`8f95cee2`) and R49a (`a69802f5`). Report: `reports/quotes-q2.md`. No helper; shared `target/`, release profile, 45 W, other lanes running.
+
+- **Classified every failing quote and window test by basis** (report section 1):
+  - re-pinned, model-own, each with a comment naming stage 4b or E1: 18 of stage 4b's 24 (`arm.rs` ×4, `arm_catchup` beside-the-bodies, `arm_part` ×7, `atlas_arm` Holzbaur extension window, `atlas_shoulder` ×3, `joints` real-elbow moment arms, `real_elbow` hinge list), and the base's real-elbow holding forces in `joints.rs`;
+  - split: `three_forearm_extensors_bend_the_elbow_at_a_right_angle` → `…_elbow_levers_are_the_models_own` (passes) and `…_assist_elbow_extension_as_gray_says` (Gray at 0° and 90°; fails on ECRB straight, +4.86 mm);
+  - left failing against measurement: Murray (biceps 105°, ECRL 25.6 mm), the joint-levers lab's Murray count (8 of 9; now checked after its model-own label), Holzbaur wrist extension 0.43, the relaxed rest 51.2°;
+  - left failing on a chosen limit: the real elbow's curl, cartilage overlap 26.2 % against `DEEPEST` 25 % (peak joint force 412 → 434 N);
+  - H2s/H2t: no model-own leftovers.
+- **E1's claim verified:** Holzbaur's elbow-extension window 0.6–0.8 is centred on the model's value (its own comment); re-pinned 0.7–0.9 about 0.81 with E1's trace.
+- **Weight curl:** the example still starts (2 kg, 20° → 110°; 8.5 kg in 1 s). The "7.8 N·m short at 0.02 s" is step 7's deliberately too-fast 0.5 s move (6.1 N·m before); re-pinned and explained. No new posture or weight needed.
+- **Chapters:** `muscle/whole-arm-1d.md`, `arm/anatomy.md`, `arm/scaling.md`, `arm/carpus.md`, `solving/line-and-tissue.md`, `joints/real-elbow.md`, `joints/passive-elbow.md`, `joints/fitting-to-ct.md`, `muscle/moment-arms.md`, `arm/limits.md` (new item 9), `accuracy/disagreements.md` (elbow section, count), `accuracy/evidence.md`.
+- **Finding:** ECRB's line from its measured origin now straightens the elbow at 60–110° (−1.2 to −6.2 mm), against all three `ettema1998` arms; `gray1918` and `lieber1997acta` point the other way. No test; owner's question (book-pass Q2).
+- **Checks:**
+  - workspace (release, after merging ST4): 1,515 / 65 / 139 → **1,537 passed, 48 failed, 141 ignored**: 44 against measurement or a source, tissue_belly ×2, the real elbow's curl (chosen limit), the desktop window check;
+  - `biomech_labs`: 4 failures, all against measurement;
+  - clippy (`biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; `arm_builder --check` passes;
+  - `sources.py check` 2,602 ok; `./book/build.sh` built; labcheck 113, 0 failed. Proofs not touched; the long tissue curl not run.
+- **Records:** `book-pass-numbers.md` "Q2"; roadmap (Q2 line); no new sources or data requests.

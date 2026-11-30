@@ -28,9 +28,9 @@ In words: the tissue's moment and each line muscle's moment are simply added; ne
 
 At 110° of elbow bend, with every other joint as the atlas draws it:
 
-- **Strength.** Fully active, the nine muscles with bodies can bend the elbow with 54.8 N·m, the 22 lines with 12.6 N·m: a little under a fifth of the total, $12.6 / (54.8 + 12.6) = 18.7$ %.
+- **Strength.** Fully active, the nine muscles with bodies can bend the elbow with 57.2 N·m, the 22 lines with 6.4 N·m: about a tenth of the total, $6.4 / (57.2 + 6.4) = 10.1$ %. Until own-mesh stage 4b the lines gave 12.6 N·m against the bodies' 54.8, 18.7 %. Since it, two of the strongest lines, extensor carpi radialis brevis and extensor digitorum, start where they were measured on the humerus ([Bernholt et al. 2020](../appendix/sources.md#bernholt2020)) and straighten the elbow at this bend, so they take from the lines' total.
 - **The load.** Holding the forearm, the hand and 2 kg still at 110° takes 7.15 N·m.
-- **What the run did.** In the simulator's 2 kg curl, at the end, the tissue gave 5.65 N·m and the line muscles 1.31 N·m, together 6.96 N·m. The lines carried $1.31 / 6.96 = 0.19$, about a fifth: close to their 18.5 % share of the strength. The two together are a little less than the 7.15 N·m that holds the arm still: at the end the elbow is 0.1° past 110° and still turning.
+- **What the run did.** In the simulator's 2 kg curl, at the end, the tissue gave 5.65 N·m and the line muscles 1.31 N·m, together 6.96 N·m. The lines carried $1.31 / 6.96 = 0.19$, about a fifth: close to their 18.5 % share of the strength on that model. That run was made before own-mesh stage 4b and has not been repeated on the measured attachments (the tissue lane's next recording). The two together are a little less than the 7.15 N·m that holds the arm still: at the end the elbow is 0.1° past 110° and still turning.
 
 ## Try it
 
@@ -38,9 +38,9 @@ The laboratory draws the nine muscles that have bodies in one colour and the 22 
 
 <kenoma-lab name="beside-the-bodies"></kenoma-lab>
 
-1. **Check the worked example.** The lab opens at 110°: 54.8 N·m for the bodies, 12.6 N·m for the lines, 7.15 N·m to hold.
-2. **Predict, then check: a straight elbow.** Before you set 20°, predict whether the lines' share will rise or fall. It falls to 7 %: 2.3 N·m against 28.5. The forearm's muscles arise round the elbow's epicondyles, close to its axis, and their leverage about it grows as it bends.
-3. **Who among the lines.** Read the three line muscles with the largest moment arms. At 110° they are extensor carpi radialis brevis (17.7 mm), flexor carpi radialis (11.1 mm) and extensor digitorum (9.7 mm): muscles of the wrist, from the epicondyles. The finger flexors that hold the handle have almost no leverage about the elbow.
+1. **Check the worked example.** The lab opens at 110°: 57.2 N·m for the bodies, 6.4 N·m for the lines, 7.15 N·m to hold.
+2. **Predict, then check: a straight elbow.** Before you set 20°, predict whether the lines' share will rise or fall. It hardly moves: 2.9 N·m against 25.6, 10 %. The forearm's muscles arise round the elbow's epicondyles, close to its axis, and the leverage of those that bend the elbow grows as it bends; but since own-mesh stage 4b some of the extensors straighten the elbow when it is bent and bend it a little when it is straight. Before stage 4b the share fell from 19 % at 110° to 7 % here (2.3 N·m against 28.5).
+3. **Who among the lines.** Read the three line muscles with the largest moment arms. At 110° they are flexor carpi radialis (11.1 mm), flexor carpi ulnaris (8.4 mm) and flexor digitorum superficialis (3.9 mm): muscles of the wrist and fingers, from the medial epicondyle. Before own-mesh stage 4b the list was extensor carpi radialis brevis (17.7 mm), flexor carpi radialis and extensor digitorum (9.7 mm); with their measured origins those two extensors now straighten the elbow here. The finger flexors that hold the handle have little leverage about the elbow.
 
 ## Check against the run
 
@@ -98,7 +98,7 @@ A part becomes the default only once its check passes. This curl failed its cont
 - A skeleton feels only the total force on each bone, so the tissue's moment and the line muscles' moments, tension times moment arm, simply add.
 - The tissue arm takes as lines the 22 muscles without bodies that touch the ulna or beyond; a muscle with a body is never a line.
 - The lines' joint force is evaluated wherever the step evaluates the acceleration, and their work is in the energy ledger.
-- At 110° the lines hold 19 % of the elbow's bending strength; at the end of the 2 kg curl they carried about a fifth of the elbow's moment (measured before the change to pronator teres).
+- At 110° the lines hold 10 % of the elbow's bending strength since own-mesh stage 4b (19 % before it); at the end of the 2 kg curl they carried about a fifth of the elbow's moment (measured before the change to pronator teres and before stage 4b).
 - A forearm body can stop at its musculotendinous junction and pull on through a tendon line: one energy gives the body's pull and the skeleton's, so the two are equal and opposite exactly.
 - Extensor carpi radialis brevis is the first forearm body, on 3 mm cubes, held by a tendon of origin from its measured footprint. It turns the elbow as three measured arms do, but its 2 kg curl fails its contact check, so it is staged.
 
