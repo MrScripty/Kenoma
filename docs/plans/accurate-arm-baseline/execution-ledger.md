@@ -3743,3 +3743,36 @@ Branch `worktree-agent-af1e83c570120dec7` from `main`, fast-forwarded to `featur
 - **Not reached:** `arm.json` and the tissue are unchanged; the tissue curl was not run.
 - **Checks:** workspace (merged at `ba6d366f`) 1,508 passed, 36 failed (the base's 33 and this round's 3, named in the report), 129 ignored; clippy and rustfmt clean; `arm_builder --check` passes; sources 2,507 ok; book built; labcheck 113 / 0.
 - **Records:** roadmap (elbow ligament and cartilage rows); `book-pass-numbers.md` "LG1"; gap rows 1, 4, 8, 9, 11, 19; finding `anterior-bundle-footprints` superseded.
+
+## 2026-11-30 — Own-mesh stage 3: the mean bones in the arm, staged as `mean-bones`
+
+Branch `worktree-agent-ae8954762420a7b41` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `9e3521ff`. Report: `reports/ownmesh-stage3.md`. No helper. 45 W throughout; the committed and variant test runs were made on the same machine and binaries (21 min each).
+
+- **Owner's decisions applied:** the sexes weighted equally (women 0.125, men 0.100); the donors' own size.
+- **The bones:** `bone_shape::procrustes` gains `sex_balanced_weights`, `weighted_average`, `generalized_weighted` and `local_similarity` (2 new unit tests). The `atlas_map` binary builds:
+  - the balanced means;
+  - the atlas-to-mean fits (0.023–0.037 mm mean, both ways);
+  - the placements: the humerus by the atlas's ISB frame, the head seated 2.01 mm out of the glenoid; the forearm from the donors' flexion- and rotation-normalised placements;
+  - the hand's motion (1.55 mm rms).
+  - `--check`: all 7 files identical, 15 s.
+- **The builder:**
+  - `mean_bones.rs` carries surfaces (a blend), landmarks and fitted radii (local similarity), the carpal seat's points, nerves, veins, and the seated contact and membrane files;
+  - the real elbow is rebuilt on the mean bones (windows scaled 1.0337; the lateral crest carried, 6.40 mm);
+  - variant `mean-bones` in `variants.toml`;
+  - the supinator crest is found square to the ulna, the annular ring's rays start in the bone, and the report writes "no path".
+  - `arm_builder --check` passes (committed unchanged).
+- **Measured** (`tools/research/ownmesh3/out_tables.txt`): the variant lies within 0.16 SD on every length and within 1 SD on the elbow relations. The atlas lies beyond 1 SD in 10 of 23 quantities. The carrying angle seated is 0.3° on the atlas and 13.4° on the variant.
+- **Validation:** variant 1,436 passed and 107 failed, against committed 1,508 and 36.
+  - 73 tests newly fail: 22 measured (listed in the report, none loosened), 38 quotes and windows, 6 invalid on the run, 7 internal checks written for the atlas.
+  - 2 measured checks newly pass (Delp's wrist deviation strength; Loren's ECU lever as the forearm turns).
+  - **Not adopted.**
+- **Not reached:** the carpal seat, DRUJ, olecranon, membrane and flank fits, and the joint fit, all on the mean bones; the tissue; the long tissue curl (adoption reaches it).
+- **Checks:**
+  - workspace (committed) 1,508 passed, 36 failed (the base's), 129 ignored;
+  - clippy clean;
+  - `arm_builder --check` passes;
+  - sources 2,510 ok;
+  - book built;
+  - labcheck 113 laboratories, 0 failed;
+  - proofs not touched.
+- **Records:** roadmap (stage 3 bullets), `book-pass-numbers.md` "Own-mesh stage 3", the bone-shapes and fitting-to-CT chapters.
