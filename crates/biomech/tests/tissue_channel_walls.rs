@@ -415,7 +415,13 @@ fn on_cubes(
 #[test]
 #[ignore = "a measurement of a minute"]
 fn measure_the_traction_on_a_channels_wall_as_the_cubes_shrink() -> TestResult {
-    let spacings = [0.003, 0.002, 0.0015, 0.001, 0.00075];
+    let default = [0.003, 0.002, 0.0015, 0.001, 0.00075];
+    // `TUBE_CUBES=0.0005,...` (metres) prints other lattices and asserts
+    // nothing.
+    let spacings: Vec<f64> = match std::env::var("TUBE_CUBES") {
+        Ok(text) => text.split(',').map(str::parse).collect::<Result<_, _>>()?,
+        Err(_) => default.to_vec(),
+    };
     let variants = [Nodes::Tied, Nodes::Aggregated, Nodes::Free];
     // For the free wall, per variant and lattice: the traction's error and
     // its pressure part, the hoop stress's error imposed, the reactions.
@@ -441,7 +447,7 @@ fn measure_the_traction_on_a_channels_wall_as_the_cubes_shrink() -> TestResult {
                  averages | wall, patch without half-empty cubes' points | outside, the same | \
                  along the wall: recovered, traction imposed | tie reactions | iterations"
             );
-            for spacing in spacings {
+            for &spacing in &spacings {
                 let (errors, nodes, readings) = on_cubes(spacing, pressed_wall, ties)?;
                 let show = |e: [f64; 3]| format!("{:.3} | {:.3} | {:.3}", e[0], e[1], e[2]);
                 println!(
@@ -463,6 +469,9 @@ fn measure_the_traction_on_a_channels_wall_as_the_cubes_shrink() -> TestResult {
                 }
             }
         }
+    }
+    if spacings != default {
+        return Ok(());
     }
     let traction =
         |slot: usize| -> Vec<f64> { free_wall[slot].iter().map(|r| r.0.wall[0]).collect() };

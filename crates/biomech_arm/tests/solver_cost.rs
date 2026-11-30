@@ -161,6 +161,10 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         // (soft-tissue round ST1's filler, on by default).
         &BodySettings {
             filler: common::filler(true)?,
+            // Lane S1: `TISSUE_VOLUME=aggregate|cube`.
+            aggregate_volume: common::aggregate_volume(
+                BodySettings::with_spacing(spacing).aggregate_volume,
+            )?,
             ..BodySettings::with_spacing(spacing)
         },
         // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).
