@@ -110,9 +110,24 @@ struct Contact {
     large_strain: bool,
     /// Why the foundation's law is the one chosen (joint round 6).
     large_strain_note: String,
+    /// The strain-stiffening law (joint round J22, R51a).
+    stiffening: Stiffening,
     material: Material,
     damping: Damping,
     thickness: Thickness,
+}
+
+/// The strain-stiffening pressure law, `p = (S/B)(e^{B d/h} − 1)`, staged
+/// behind `on` (joint round J22, R51a): when on it replaces the law
+/// `large_strain` picks, in every cartilage contact of the elbow.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Stiffening {
+    on: bool,
+    /// The exponent `B`, dimensionless.
+    exponent: f64,
+    source: String,
+    note: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -1389,6 +1404,11 @@ fn definition(
         poisson_ratio: spec.contact.material.poisson_ratio,
         thickness: round(combined_mm * MM),
         large_strain: spec.contact.large_strain,
+        stiffening_exponent: spec
+            .contact
+            .stiffening
+            .on
+            .then_some(spec.contact.stiffening.exponent),
         // N·s/mm per element of the stated area, as a pressure per speed.
         damping: round(
             spec.contact.damping.n_s_per_mm * 1e3 / (spec.contact.damping.element_mm2 * MM * MM),
@@ -1721,12 +1741,21 @@ fn definition(
                 &contact.damping.source,
                 &contact.damping.note,
             ),
-            provenance(
-                "cartilage pressure law",
-                "measured",
-                "bei2004",
-                &contact.large_strain_note,
-            ),
+            if contact.stiffening.on {
+                provenance(
+                    "cartilage pressure law",
+                    "derived",
+                    &contact.stiffening.source,
+                    &contact.stiffening.note,
+                )
+            } else {
+                provenance(
+                    "cartilage pressure law",
+                    "measured",
+                    "bei2004",
+                    &contact.large_strain_note,
+                )
+            },
             provenance(
                 "ranges of the added coordinates",
                 "chosen",

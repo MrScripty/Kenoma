@@ -20,9 +20,7 @@
 //! by a clearance that gives the bone space at neutral rotation the relaxed
 //! living gap (`li2026druj`). See `reports/joint-round17.md`.
 
-use biomech::joint::contact::{
-    ArticularSurface, ContactPair, Foundation, FoundationLaw, PatchPoint, Profile, Revolution,
-};
+use biomech::joint::contact::{ArticularSurface, ContactPair, PatchPoint, Profile, Revolution};
 use nalgebra::Vector3;
 use serde::{Deserialize, Serialize};
 
@@ -136,16 +134,7 @@ impl DrujContactDefinition {
                     area,
                 })
                 .collect(),
-            foundation: Foundation {
-                youngs_modulus: cartilage.youngs_modulus,
-                poisson_ratio: cartilage.poisson_ratio,
-                thickness: cartilage.thickness,
-                law: if cartilage.large_strain {
-                    FoundationLaw::LargeStrain
-                } else {
-                    FoundationLaw::SmallStrain
-                },
-            },
+            foundation: cartilage.foundation(),
             damping: if damped { cartilage.damping } else { 0.0 },
             damping_depth: if damped { cartilage.damping_depth } else { 0.0 },
             layers: None,

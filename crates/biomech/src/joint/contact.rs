@@ -8,14 +8,18 @@
 //! ```text
 //! p = S d / h                 (small strain)
 //! p = −S ln(1 − d / h)        (large strain)
+//! p = (S / B)(e^{B d / h} − 1) (strain-stiffening, exponent B)
 //! S = (1 − ν) E / ((1 + ν)(1 − 2ν))
 //! ```
 //!
 //! with `E` and `ν` Young's modulus and Poisson's ratio of cartilage and `h`
 //! the combined thickness of the two layers. `S` is the stiffness of a thin
-//! layer that cannot spread sideways. These are equations 1 and 2 of Bei &
-//! Fregly (2004), the form Rahman, Cil & Stylianou (2018) use for the elbow
-//! (registry ids `bei2004`, `rahman2018mcl`).
+//! layer that cannot spread sideways. The first two are equations 1 and 2 of
+//! Bei & Fregly (2004), the form Rahman, Cil & Stylianou (2018) use for the
+//! elbow (registry ids `bei2004`, `rahman2018mcl`). The third (joint round
+//! J22, R51a) is a Fung-type law: its slope at zero depth is `S / h`, as the
+//! other two, and it stiffens by `e^{B Δx}` over a strain step `Δx`, as
+//! cartilage pressed within a second does (`robinson2016cartilage`).
 //!
 //! One surface of the pair is a smooth analytic surface fixed to one link
 //! ([`ArticularSurface`]); the other is a patch of points with areas fixed to
@@ -355,13 +359,28 @@ pub fn sphere_cap_patch(
     points
 }
 
-/// Which of the two pressure laws is used.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Which pressure law is used.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum FoundationLaw {
     /// Pressure proportional to depth.
     SmallStrain,
     /// Pressure rising without bound as depth approaches the thickness.
     LargeStrain,
+    /// `p = A (e^{B x} − 1)` with `x = d / h` and `A = S / B`, so that the
+    /// slope at zero depth is exactly the small-strain law's (joint round
+    /// J22, R51a). `stiffening` is the exponent `B`, dimensionless and
+    /// positive.
+    Exponential { stiffening: f64 },
+}
+
+/// `e^z − 1 − z`, without the cancellation of the plain form at small `z`.
+fn exp_less_line(z: f64) -> f64 {
+    if z.abs() < 1e-3 {
+        // The series to z⁵: the next term is below 1e-18 of z² here.
+        z * z * (0.5 + z * (1.0 / 6.0 + z * (1.0 / 24.0 + z / 120.0)))
+    } else {
+        z.exp_m1() - z
+    }
 }
 
 /// The cartilage between two joint surfaces.
@@ -376,8 +395,9 @@ pub struct Foundation {
 }
 
 impl Foundation {
-    /// Fraction of the thickness beyond which the large-strain law is
-    /// continued as a straight line, to keep it finite.
+    /// Fraction of the thickness beyond which the large-strain and
+    /// strain-stiffening laws are continued as straight lines, to keep them
+    /// finite.
     const LARGE_STRAIN_LIMIT: f64 = 0.9;
 
     /// Stiffness `S` of a thin layer that cannot spread sideways, in pascals.
@@ -410,6 +430,36 @@ impl Foundation {
                     )
                 }
             }
+            FoundationLaw::Exponential { .. } => {
+                let (pressure, energy, _) = self.pressure_at(depth, h);
+                (pressure, energy)
+            }
+        }
+    }
+
+    /// Pressure (Pa), energy per unit area per unit thickness (Pa) and slope
+    /// of the pressure against the strain `x` (Pa) of the strain-stiffening
+    /// law with exponent `b`, continued as a straight line past
+    /// [`Foundation::LARGE_STRAIN_LIMIT`] so that a trial step far past the
+    /// thickness stays finite (the law has no meaning there: the layers
+    /// would be gone).
+    fn exponential(s: f64, b: f64, x: f64) -> (f64, f64, f64) {
+        let a = s / b;
+        let core = |x: f64| {
+            let z = b * x;
+            (a * z.exp_m1(), a * exp_less_line(z) / b, s * z.exp())
+        };
+        let limit = Self::LARGE_STRAIN_LIMIT;
+        if x <= limit {
+            core(x)
+        } else {
+            let (at_limit, energy, slope) = core(limit);
+            let beyond = x - limit;
+            (
+                at_limit + slope * beyond,
+                energy + at_limit * beyond + 0.5 * slope * beyond * beyond,
+                slope,
+            )
         }
     }
 }
@@ -445,7 +495,30 @@ impl Foundation {
                     )
                 }
             }
+            FoundationLaw::Exponential { stiffening } => {
+                // u = h e(x); at fixed depth ∂x/∂h = −x/h, so
+                // ∂u/∂h = e − x p.
+                let (pressure, per, _) = Self::exponential(s, stiffening, x);
+                (pressure, h * per, per - pressure * x)
+            }
         }
+    }
+
+    /// Slope of the pressure against depth, in Pa/m, at overlap `depth` and
+    /// combined `thickness` (metres): the law's exact tangent stiffness per
+    /// unit area; zero when the surfaces are apart.
+    pub fn stiffness_at(&self, depth: f64, thickness: f64) -> f64 {
+        if depth <= 0.0 {
+            return 0.0;
+        }
+        let (s, h) = (self.confined_modulus(), thickness);
+        let x = depth / h;
+        let per_strain = match self.law {
+            FoundationLaw::SmallStrain => s,
+            FoundationLaw::LargeStrain => s / (1.0 - x.min(Self::LARGE_STRAIN_LIMIT)),
+            FoundationLaw::Exponential { stiffening } => Self::exponential(s, stiffening, x).2,
+        };
+        per_strain / h
     }
 }
 
@@ -857,7 +930,11 @@ mod tests {
 
     #[test]
     fn the_layered_pressure_is_the_derivative_of_its_energy_in_depth_and_thickness() {
-        for law in [FoundationLaw::SmallStrain, FoundationLaw::LargeStrain] {
+        for law in [
+            FoundationLaw::SmallStrain,
+            FoundationLaw::LargeStrain,
+            FoundationLaw::Exponential { stiffening: 9.0 },
+        ] {
             let foundation = Foundation {
                 youngs_modulus: 6.0e6,
                 poisson_ratio: 0.4,
@@ -887,6 +964,64 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn the_stiffening_law_is_its_energys_derivative_meets_small_strain_and_has_an_exact_tangent() {
+        let mut foundation = Foundation {
+            youngs_modulus: 6.0e6,
+            poisson_ratio: 0.4,
+            thickness: 1.87e-3,
+            law: FoundationLaw::Exponential { stiffening: 9.0 },
+        };
+        let (s, h) = (foundation.confined_modulus(), foundation.thickness);
+        // A = S / B = 1.43 MPa: 2.09, 7.21 and 19.83 MPa at 10, 20 and 30 %
+        // of the thickness (R51a's table printed 2.11 and 7.80 at 10 and
+        // 20 %, a slip of its arithmetic; its 30 % value and its overlaps
+        // at 3.70 and 10.1 MPa agree with these).
+        for (x, expected) in [(0.10, 2.085e6), (0.20, 7.214e6), (0.30, 19.83e6)] {
+            let p = foundation.pressure(x * h).0;
+            assert!((p - expected).abs() < 0.01e6, "{x}: {p}");
+        }
+        // It stiffens e^{9 × 0.2} = 6.05 times from 10 to 30 %.
+        let ratio = foundation.stiffness_at(0.3 * h, h) / foundation.stiffness_at(0.1 * h, h);
+        assert!((ratio - (1.8_f64).exp()).abs() < 1e-9, "{ratio}");
+        let step = 1e-10;
+        // Below the limit, at it, and on the straight continuation beyond.
+        for depth in [1e-7, 2e-5, 3e-4, 5.6e-4, 0.9 * h, 1.2 * h] {
+            let (pressure, _) = foundation.pressure(depth);
+            let by_depth = (foundation.pressure(depth + step).1
+                - foundation.pressure(depth - step).1)
+                / (2.0 * step);
+            assert!(
+                (by_depth - pressure).abs() < 1e-5 * pressure,
+                "depth {depth}: {by_depth} against {pressure}"
+            );
+            let tangent = foundation.stiffness_at(depth, h);
+            let numeric = (foundation.pressure(depth + step).0
+                - foundation.pressure(depth - step).0)
+                / (2.0 * step);
+            assert!(
+                (numeric - tangent).abs() < 1e-5 * tangent,
+                "depth {depth}: {numeric} against {tangent}"
+            );
+        }
+        // The slope at zero depth is the small-strain law's, S / h, exactly.
+        assert!((foundation.stiffness_at(1e-300, h) - s / h).abs() < 1e-12 * s / h);
+        let shallow = 1e-7;
+        let stiffening = foundation.pressure(shallow);
+        foundation.law = FoundationLaw::SmallStrain;
+        let small = foundation.pressure(shallow);
+        assert!((stiffening.0 - small.0).abs() < 1e-3 * small.0);
+        assert!((stiffening.1 - small.1).abs() < 1e-3 * small.1);
+        assert_eq!(
+            Foundation {
+                law: FoundationLaw::Exponential { stiffening: 9.0 },
+                ..foundation
+            }
+            .pressure(-1e-4),
+            (0.0, 0.0)
+        );
     }
 
     #[test]
