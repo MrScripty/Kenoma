@@ -1,6 +1,6 @@
 # Elbow round E2: ECRB's line at Bernholt's proximal point, confirmed and re-judged
 
-Written on 2026-11-30 by elbow round E2, on branch `worktree-agent-a9987a1899ee8a716`, fast-forwarded to `feature/accurate-arm-baseline` at `f68bb4c4` (R50a merged). CPU limit 45 W; other lanes (GPU1, tissue round 22, ST5, J21) were running, so no wall times are quoted. No helper. Every build and run used the main checkout's shared `target/`, release profile, `nice -n 10`, `-j 4`, `CARGO_INCREMENTAL=0`.
+Written on 2026-11-30 by elbow round E2, on branch `worktree-agent-a9987a1899ee8a716`, fast-forwarded to `feature/accurate-arm-baseline` at `f68bb4c4` (R50a merged), then merged with it again at `e319e91a` (lane GPU1). CPU limit 45 W; other lanes (GPU1, tissue round 22, ST5, J21) were running, so no wall times are quoted. No helper. Every build and run used the main checkout's shared `target/`, release profile, `nice -n 10`, `-j 4`, `CARGO_INCREMENTAL=0`.
 
 **Labels.**
 - **Measured** marks a value as a source prints it.
@@ -29,7 +29,7 @@ Written on 2026-11-30 by elbow round E2, on branch `worktree-agent-a9987a1899ee8
    - **Holzbaur wrist extension: 0.454, passes its window (0.45–0.70) by 0.004.** The window is the model's own (centred on the earlier shortfall), so this is not agreement with the men; the model holds less than half their extension, and across the six other studies of men it is −1.77 SD (a failing test). Not judged a fault pass: ECRB now acts from its own measured footprint with levers inside Ettema's. Stage 4b's fault-pass verdict rested on the misread Lieber values and is withdrawn; the pre-4b pass is still judged not like for like (atlas origin on ECRL's footprint, levers to +19 mm, beyond Lieber's bound; R50a, judged).
    - **Holzbaur elbow extension: 0.806 (0.812 before), flexion 0.94 (0.93).** At M2's size ECRB's 0.27 N·m of extension became 0.34 N·m of flexion; extension 48.93 → 48.65 N·m. Still a pass of a model-own window (0.7–0.9, Q2); it says nothing about the men.
    - **The relaxed rest: 51.4° (−2.16 SD), fails** (51.2°, −2.18 before). ECRB's relaxed pull at 50–60° is +0.004 N·m (E1: −0.001 to −0.003 under stage 4b, +0.016 with the atlas origin). The muscles' zero moves 53.5° → 53.8°, not back towards 58.1°: the atlas origin's larger lever, not ECRB's sign, carried the pre-4b quarter. The rest now waits on the triceps's lever against angle (E1).
-7. **Workspace: 1,541 passed, 46 failed, 141 ignored** (Q2: 1,537 / 48 / 141; two new tests). 13 pass → fail were all model-own quotes or windows and are re-pinned with comments naming E2; 2 fail → pass (Gray, Holzbaur wrist); no measured test loosened. Every one of the 46 fails on the base too (section 5).
+7. **Workspace: 1,549 passed, 46 failed, 141 ignored** after merging GPU1 (8 new tests, all passing); 1,541 / 46 / 141 before it by count (Q2: 1,537 / 48 / 141; two new tests here). 13 pass → fail were all model-own quotes or windows and are re-pinned with comments naming E2; 2 fail → pass (Gray, Holzbaur wrist); no measured test loosened. Every one of the 46 fails on the base too (section 5).
 8. **Tissue.** `tissue-forearm.json` changed (ECRB's cut is square to the line's first span: insertion cap 77.3 → 78.3 mm², origin cap 99.3 → 97.4 mm²). **`tissue.json` did not change.** Tissue round 22 should take the new `tissue-forearm.json`. `arm_builder --check` and `--volume --check` both pass.
 
 ## 1. The change
@@ -92,7 +92,7 @@ Written on 2026-11-30 by elbow round E2, on branch `worktree-agent-a9987a1899ee8
 - Workspace (release): above; the 13 re-pinned tests then pass (re-run by binary).
 - `cargo clippy --release -p biomech_arm -p biomech_labs --all-targets -- -D warnings`: clean. `rustfmt` on the six changed test files.
 - `arm_builder --check`: passes. `arm_builder --volume --check`: passes (the volume does not read ECRB's line).
-- `python3 tools/book/sources.py check`: 2,606 sources ok.
+- `python3 tools/book/sources.py check`: 2,607 sources ok (after merging GPU1).
 - `./book/build.sh`: built (its usual warnings: mdbook-katex's version note, the `<run>` tag in the sources page, the search index's size). `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
 - Proofs not touched; the long tissue curl not run.
 
