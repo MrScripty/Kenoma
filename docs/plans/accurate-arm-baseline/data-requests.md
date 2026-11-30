@@ -581,6 +581,12 @@ All listed, not sent. (`armstrong1978` of 1.R45a is now read in full: H2r.)
 | Mogk JPM, Keir PJ (2008) (`mogk2008`), full text | [10.1016/j.clinbiomech.2008.05.009](https://doi.org/10.1016/j.clinbiomech.2008.05.009) | The carpal tunnel's depth against wrist posture; with the capitate's centre, the anatomy that sets the levers (no source found gives the tendons' depth from the capitate) | H2r 2 | library |
 | New measurement: the finger flexors' wrist levers by tendon, both sides of neutral and across it, in women and men (excursion or MRI) | | The model's lever is taken to change linearly within 10° of neutral (judged); four hands of uncertain sex set its two means | H2r 2 | researchers |
 
+
+### 1.ST3 From soft-tissue rounds ST2/ST3 (skin, fat and pads, `soft-tissue-st2-st3.md`)
+
+- **The two layers of the arm's subcutaneous fat** (superficial and deep, either side of the membranous layer) by site in living adults, both sexes: thicknesses and where the slip under a skin shear happens (`yamada2024` measured the forearm only, 5 men). Needed for a two-layer fat; T-F7 fails with one layer.
+- **Skin pre-tension or excision retraction on the arm** in full text, by site and direction (`flynn2011`, Alexander & Cook 1977 already listed): the judged pre-stretch holds 22 N/m against the leads' 5–20.
+- **An indentation of the arm with the probe's full footprint resolved** (MULTIS's trials are read on one ultrasound plane): to test a three-dimensional probe model, since the plane-strain section over-stiffens with the skin as a membrane.
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
