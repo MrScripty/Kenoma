@@ -93,7 +93,11 @@ impl CoupledTissue {
             .chain(lower.iter().flatten().copied())
             .find(|&node| node >= nodes)
         {
-            return Err(CoupledError::UnknownNode { body, node, count: nodes });
+            return Err(CoupledError::UnknownNode {
+                body,
+                node,
+                count: nodes,
+            });
         }
         let (group_index, slot) = self.place[body];
         let group = &self.groups[group_index];

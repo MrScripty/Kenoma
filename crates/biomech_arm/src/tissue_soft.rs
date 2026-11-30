@@ -586,28 +586,31 @@ pub(crate) fn add_skin(
     // the upper arm and of the forearm meet at the elbow, or where the fat
     // is a fraction of a millimetre over bone) is left out and counted.
     let mut dropped_wedges = 0;
-    let mut layer = |from: &[usize], to: &[usize], from_x: &[Vector3<f64>], to_x: &[Vector3<f64>]| {
-        let (wedges, _) =
-            biomech::tissue::prism::layer_between(&flat, from, to, from_x, to_x, 1, 4 * count);
-        let before = wedges.len();
-        let wedges: Vec<[usize; 6]> = wedges
-            .into_iter()
-            .filter(|w| biomech::tissue::prism::Wedge::new(&w.map(|n| nodes[n])).is_ok())
-            .collect();
-        dropped_wedges += before - wedges.len();
-        PrismLayer::new(
-            &nodes,
-            wedges,
-            FAT_SHEAR_MODULUS,
-            FAT_SHEAR_MODULUS * FAT_BULK_RATIO,
-        )
-        .map_err(|(index, biomech::tissue::prism::PrismError::Degenerate(det))| {
-            CoupledError::from(biomech::tissue::solid::SolidError::Deformation {
-                element: index,
-                source: biomech::tissue::material::MaterialError::Inverted(det),
-            })
-        })
-    };
+    let mut layer =
+        |from: &[usize], to: &[usize], from_x: &[Vector3<f64>], to_x: &[Vector3<f64>]| {
+            let (wedges, _) =
+                biomech::tissue::prism::layer_between(&flat, from, to, from_x, to_x, 1, 4 * count);
+            let before = wedges.len();
+            let wedges: Vec<[usize; 6]> = wedges
+                .into_iter()
+                .filter(|w| biomech::tissue::prism::Wedge::new(&w.map(|n| nodes[n])).is_ok())
+                .collect();
+            dropped_wedges += before - wedges.len();
+            PrismLayer::new(
+                &nodes,
+                wedges,
+                FAT_SHEAR_MODULUS,
+                FAT_SHEAR_MODULUS * FAT_BULK_RATIO,
+            )
+            .map_err(
+                |(index, biomech::tissue::prism::PrismError::Degenerate(det))| {
+                    CoupledError::from(biomech::tissue::solid::SolidError::Deformation {
+                        element: index,
+                        source: biomech::tissue::material::MaterialError::Inverted(det),
+                    })
+                },
+            )
+        };
     let deep_layer = layer(&inner_index, &deep_top, &inner, &membranous)?;
     let superficial_layer = layer(&superficial_bottom, &outer_index, &membranous, &outer)?;
     let mut olecranon_triangles = 0;
@@ -637,7 +640,13 @@ pub(crate) fn add_skin(
                 SKIN_PRESTRETCH
             };
             let thickness = t.iter().map(|&v| skin_thickness[v]).sum::<f64>() / 3.0;
-            SkinTriangle::new(corners, t.map(|v| v + 3 * count), &fibre, prestretch, thickness)
+            SkinTriangle::new(
+                corners,
+                t.map(|v| v + 3 * count),
+                &fibre,
+                prestretch,
+                thickness,
+            )
         })
         .collect();
     let skin_sheet = SkinSheet {
@@ -762,7 +771,11 @@ pub(crate) fn add_skin(
             if list.is_empty() {
                 continue;
             }
-            let law = if bonded { InterfaceLaw::Bonded } else { DEEP_FAT_ON_FASCIA };
+            let law = if bonded {
+                InterfaceLaw::Bonded
+            } else {
+                DEEP_FAT_ON_FASCIA
+            };
             let paired = tissue.add_slide(index, carrier, &list, law, half)?;
             if bonded {
                 crease.push((carrier, paired));

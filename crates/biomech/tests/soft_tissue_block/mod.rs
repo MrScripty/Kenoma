@@ -33,11 +33,15 @@
 #![allow(dead_code)]
 
 use biomech::tissue::contact::ContactPoint;
-use biomech::tissue::interface::{InterfaceLaw, InterfacePatch, InterfaceSettings, SharedInterface};
-use biomech::tissue::mesh_contact::SamplePoint;
 use biomech::tissue::fallback::{Continuation, FallbackOptions};
+use biomech::tissue::interface::{
+    InterfaceLaw, InterfacePatch, InterfaceSettings, SharedInterface,
+};
+use biomech::tissue::mesh_contact::SamplePoint;
 use biomech::tissue::near_balance::NearBalanceOptions;
-use biomech::tissue::newton::{minimise_with, Factorisation, LinearSolver, PathOptions, ShiftMetric};
+use biomech::tissue::newton::{
+    minimise_with, Factorisation, LinearSolver, PathOptions, ShiftMetric,
+};
 use biomech::tissue::prism::{layer_between, PrismLayer, FAT_BULK_RATIO};
 use biomech::tissue::skin::{SkinLaw, SkinSheet, SkinTriangle};
 use biomech::tissue::solid::{Curvature, NewtonOptions, Solid};
@@ -304,7 +308,9 @@ impl Block {
         muscle_z.reverse();
         let uniform = |from: f64, thickness: f64| -> Vec<f64> {
             let n = ((thickness * spec.fat_per_metre).ceil() as usize).max(1);
-            (0..=n).map(|k| from + thickness * k as f64 / n as f64).collect()
+            (0..=n)
+                .map(|k| from + thickness * k as f64 / n as f64)
+                .collect()
         };
         let (deep_z, superficial_z) = match spec.superficial_share {
             Some(share) => {
@@ -323,27 +329,24 @@ impl Block {
             x.extend(face_points(z));
             (start..start + per_face).collect()
         };
-        let layer_faces =|x: &mut Vec<Vector3<f64>>, heights: &[f64], first: Option<Vec<usize>>| {
-            let mut faces = Vec::new();
-            for (k, &z) in heights.iter().enumerate() {
-                if k == 0 {
-                    if let Some(ids) = &first {
-                        faces.push(ids.clone());
-                        continue;
+        let layer_faces =
+            |x: &mut Vec<Vector3<f64>>, heights: &[f64], first: Option<Vec<usize>>| {
+                let mut faces = Vec::new();
+                for (k, &z) in heights.iter().enumerate() {
+                    if k == 0 {
+                        if let Some(ids) = &first {
+                            faces.push(ids.clone());
+                            continue;
+                        }
                     }
+                    faces.push(new_face(x, z));
                 }
-                faces.push(new_face(x, z));
-            }
-            Faces { ids: faces }
-        };
+                Faces { ids: faces }
+            };
         let muscle_faces = layer_faces(&mut x, &muscle_z, None);
         let muscle_top = muscle_faces.ids.last().cloned().unwrap_or_default();
         let deep_bonded = matches!(spec.fat_on_muscle, InterfaceLaw::Bonded);
-        let deep_faces = layer_faces(
-            &mut x,
-            &deep_z,
-            deep_bonded.then(|| muscle_top.clone()),
-        );
+        let deep_faces = layer_faces(&mut x, &deep_z, deep_bonded.then(|| muscle_top.clone()));
         let deep_top = deep_faces.ids.last().cloned().unwrap_or_default();
         let superficial_faces = superficial_z.as_ref().map(|heights| {
             let bonded = matches!(spec.membranous, InterfaceLaw::Bonded);
@@ -357,15 +360,7 @@ impl Block {
         let wedges_of = |faces: &Faces| -> Vec<[usize; 6]> {
             let mut wedges = Vec::new();
             for pair in faces.ids.windows(2) {
-                let (w, extra) = layer_between(
-                    &triangles,
-                    &pair[0],
-                    &pair[1],
-                    &[],
-                    &[],
-                    1,
-                    0,
-                );
+                let (w, extra) = layer_between(&triangles, &pair[0], &pair[1], &[], &[], 1, 0);
                 debug_assert!(extra.is_empty());
                 wedges.extend(w);
             }
@@ -390,7 +385,13 @@ impl Block {
                 .iter()
                 .filter_map(|t| {
                     let nodes = t.map(|v| top[v]);
-                    SkinTriangle::new(nodes.map(|n| x[n]), nodes, &fibre, spec.prestretch, spec.skin)
+                    SkinTriangle::new(
+                        nodes.map(|n| x[n]),
+                        nodes,
+                        &fibre,
+                        spec.prestretch,
+                        spec.skin,
+                    )
                 })
                 .collect();
             SkinSheet {
@@ -404,12 +405,19 @@ impl Block {
         let face = face_points(0.0);
         let mut areas = vec![0.0; per_face];
         for t in &triangles {
-            let area = 0.5 * (face[t[1]] - face[t[0]]).cross(&(face[t[2]] - face[t[0]])).norm();
+            let area = 0.5
+                * (face[t[1]] - face[t[0]])
+                    .cross(&(face[t[2]] - face[t[0]]))
+                    .norm();
             for &v in t {
                 areas[v] += area / 3.0;
             }
         }
-        let interface = |upper: &[usize], lower: &[usize], law: InterfaceLaw, stiffness: f64, x: &[Vector3<f64>]| {
+        let interface = |upper: &[usize],
+                         lower: &[usize],
+                         law: InterfaceLaw,
+                         stiffness: f64,
+                         x: &[Vector3<f64>]| {
             let samples: Vec<SamplePoint> = upper
                 .iter()
                 .zip(&areas)
@@ -459,7 +467,13 @@ impl Block {
         }
         if let Some(sup) = &superficial_faces {
             if !matches!(spec.membranous, InterfaceLaw::Bonded) {
-                interfaces.push(interface(&sup.ids[0], &deep_top, spec.membranous, penalty, &x)?);
+                interfaces.push(interface(
+                    &sup.ids[0],
+                    &deep_top,
+                    spec.membranous,
+                    penalty,
+                    &x,
+                )?);
             }
         }
 
@@ -482,7 +496,8 @@ impl Block {
         let mut loads = vec![Vector3::zeros(); x.len()];
         if spec.skin_edges == SkinEdges::DeadLoad {
             if let Some(sheet) = &skin {
-                let solid = Solid::new(x.clone(), Vec::new(), Vec::new()).map_err(|e| format!("{e}"))?;
+                let solid =
+                    Solid::new(x.clone(), Vec::new(), Vec::new()).map_err(|e| format!("{e}"))?;
                 let mut system = System::new();
                 system.add_body(&solid, &[], None);
                 let term = sheet.term(0);
@@ -520,7 +535,9 @@ impl Block {
         let top_list = top.iter().map(|&n| (n, x[n].x, x[n].y)).collect();
         let superficial_bottom = superficial_faces
             .as_ref()
-            .map_or(deep_faces.ids[0][centre_vertex], |f| f.ids[0][centre_vertex]);
+            .map_or(deep_faces.ids[0][centre_vertex], |f| {
+                f.ids[0][centre_vertex]
+            });
         let deep_top_node = deep_top[centre_vertex];
         let mut fat_column: Vec<usize> = deep_faces.ids.iter().map(|f| f[centre_vertex]).collect();
         if let Some(sup) = &superficial_faces {
@@ -594,13 +611,19 @@ impl Block {
     /// The rounded probe's contact at face height `level`: the top nodes
     /// within reach of its face.
     pub fn contact(&self, level: f64) -> ProbeContact {
-        let (a, b, r) = (self.spec.half_width, self.spec.half_length, self.spec.edge_radius);
+        let (a, b, r) = (
+            self.spec.half_width,
+            self.spec.half_length,
+            self.spec.edge_radius,
+        );
         let plane = self.spec.section == Section::PlaneStrain;
         let nodes = self
             .top
             .iter()
             .zip(&self.top_areas)
-            .filter(|((_, x, y), _)| x.abs() <= a + self.spec.fine && (plane || y.abs() <= b + self.spec.fine))
+            .filter(|((_, x, y), _)| {
+                x.abs() <= a + self.spec.fine && (plane || y.abs() <= b + self.spec.fine)
+            })
             .map(|((n, _, _), area)| (*n, *area))
             .collect();
         ProbeContact {
@@ -633,7 +656,11 @@ impl Block {
     ) -> Result<(f64, f64, f64), String> {
         let level = self.surface - push;
         let rounded = self.spec.edge_radius > 0.0 && slide.is_none();
-        let probe = if rounded { Vec::new() } else { self.probe_nodes() };
+        let probe = if rounded {
+            Vec::new()
+        } else {
+            self.probe_nodes()
+        };
         let contact = rounded.then(|| self.contact(level));
         let mut held = self.held.clone();
         for &n in &probe {
@@ -650,7 +677,8 @@ impl Block {
                 self.x[n].y = self.built[n].y + s.y;
             }
         }
-        let solid = Solid::new(self.built.clone(), Vec::new(), Vec::new()).map_err(|e| format!("{e}"))?;
+        let solid =
+            Solid::new(self.built.clone(), Vec::new(), Vec::new()).map_err(|e| format!("{e}"))?;
         // Solve, pair the sliding faces again where they moved off their
         // triangles, and solve once more (`ST4_SOLVES`, 2 by default; the
         // last balance is read with the pairing it was found with).
@@ -782,7 +810,8 @@ impl Block {
             }
             let q = self.built[n];
             let beyond = |v: f64, edge: f64| (v.abs() - edge).max(0.0);
-            let fade = (-(beyond(q.x, a) + if plane { 0.0 } else { beyond(q.y, b) }) / surface).exp();
+            let fade =
+                (-(beyond(q.x, a) + if plane { 0.0 } else { beyond(q.y, b) }) / surface).exp();
             p.z -= change * (q.z / surface).clamp(0.0, 1.0) * fade;
         }
     }
@@ -812,7 +841,11 @@ impl Block {
         for pair in column.windows(2) {
             let (hi, lo) = (self.built[pair[0]].z, self.built[pair[1]].z);
             if target <= hi + 1e-12 && target >= lo - 1e-12 {
-                let t = if hi > lo { (hi - target) / (hi - lo) } else { 0.0 };
+                let t = if hi > lo {
+                    (hi - target) / (hi - lo)
+                } else {
+                    0.0
+                };
                 let u = |n: usize| self.x[n].x - self.built[n].x;
                 return Some(u(pair[0]) * (1.0 - t) + u(pair[1]) * t);
             }
@@ -1101,7 +1134,9 @@ pub fn indent(
             }
             next = 0.5 * (push0 + next);
         }
-        stiffness = ((path.force - force0) / (path.push - push0)).abs().max(1e-6);
+        stiffness = ((path.force - force0) / (path.push - push0))
+            .abs()
+            .max(1e-6);
     }
     let preload_push = path.push;
     let preload_force = path.force;
@@ -1168,4 +1203,3 @@ pub fn indent(
         side_ratio,
     })
 }
-

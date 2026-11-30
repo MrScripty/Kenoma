@@ -244,8 +244,18 @@ fn measure_the_fat_slip_against_yamada2024() {
                 15e-3,
                 false,
             ),
-            ("two layers (0.5), sheet 20 mm".to_string(), base, 10e-3, false),
-            ("two layers (0.5), sheet 50 mm".to_string(), base, 25e-3, false),
+            (
+                "two layers (0.5), sheet 20 mm".to_string(),
+                base,
+                10e-3,
+                false,
+            ),
+            (
+                "two layers (0.5), sheet 50 mm".to_string(),
+                base,
+                25e-3,
+                false,
+            ),
         ]);
     }
     let results: Vec<_> = std::thread::scope(|scope| {
@@ -262,7 +272,9 @@ fn measure_the_fat_slip_against_yamada2024() {
             .collect();
         handles.into_iter().map(|h| h.join().unwrap()).collect()
     });
-    println!("T-F7, two fat layers (ST4's design) across the superficial share's judged bracket (R48b):");
+    println!(
+        "T-F7, two fat layers (ST4's design) across the superficial share's judged bracket (R48b):"
+    );
     let mut outside = Vec::new();
     for ((name, result), (_, _, _, asserted)) in results.iter().zip(&cases) {
         print_case(name, result);

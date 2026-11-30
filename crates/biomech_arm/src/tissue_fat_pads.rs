@@ -131,7 +131,11 @@ impl CubeBody {
     /// (atlas z, mm), cubic metres.
     pub fn volume_between(&self, low: f64, high: f64) -> f64 {
         let cube = self.wedges.first().map_or(0.0, |_| (PAD_CUBE).powi(3));
-        self.heights.iter().filter(|z| (low..=high).contains(*z)).count() as f64 * cube
+        self.heights
+            .iter()
+            .filter(|z| (low..=high).contains(*z))
+            .count() as f64
+            * cube
     }
 }
 
@@ -313,7 +317,9 @@ fn built_cubes() -> Option<(CubeBody, CubeBody, f64, f64)> {
     let fossa = file.labels.get("elbow_fat")?;
     let front = in_front((file.epicondyles_mm.medial, file.epicondyles_mm.lateral));
     Some((
-        cube_body(&pads.voxels, file.origin_mm, file.voxel_mm, factor, &|_| true),
+        cube_body(&pads.voxels, file.origin_mm, file.voxel_mm, factor, &|_| {
+            true
+        }),
         cube_body(&fossa.voxels, file.origin_mm, file.voxel_mm, factor, &front),
         pads.volume_cm3 * 1e-6,
         fossa.volume_cm3 * 1e-6,
@@ -381,7 +387,13 @@ pub(crate) fn add_pads(
         let on_humerus: Vec<bool> = cubes
             .nodes
             .iter()
-            .map(|p| bound && humerus.bvh.closest_point_within(p, 0.5 * PAD_CUBE).is_some())
+            .map(|p| {
+                bound
+                    && humerus
+                        .bvh
+                        .closest_point_within(p, 0.5 * PAD_CUBE)
+                        .is_some()
+            })
             .collect();
         let attachments: Vec<Attachment> = cubes
             .nodes
@@ -439,7 +451,8 @@ pub(crate) fn add_pads(
             bound: bound_count,
             sliding,
             touching: touching.len(),
-            in_m3_levels: bound.then(|| cubes.volume_between(epicondylar_level - 10.0, epicondylar_level + 45.0)),
+            in_m3_levels: bound
+                .then(|| cubes.volume_between(epicondylar_level - 10.0, epicondylar_level + 45.0)),
         });
     }
     Ok(facts)
@@ -510,7 +523,10 @@ mod tests {
         );
         // The cubes hold the label's volume within a tenth (a 2 mm cube's
         // shell on a body a few cubes thick).
-        assert!((vp / pads_label - 1.0).abs() < 0.1, "{vp} against {pads_label}");
+        assert!(
+            (vp / pads_label - 1.0).abs() < 0.1,
+            "{vp} against {pads_label}"
+        );
         assert!(vf < fossa_label);
     }
 

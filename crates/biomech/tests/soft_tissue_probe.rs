@@ -74,16 +74,23 @@ struct Trial {
 
 fn trials() -> Vec<Trial> {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tools/research/");
-    let preload_text =
-        std::fs::read_to_string(format!("{root}st4/out/st4_probe_preload.csv")).expect("ST4's preloads");
+    let preload_text = std::fs::read_to_string(format!("{root}st4/out/st4_probe_preload.csv"))
+        .expect("ST4's preloads");
     let mut preloads: HashMap<String, (f64, f64)> = HashMap::new();
     let mut lines = preload_text.lines();
     let header: Vec<&str> = lines.next().unwrap().split(',').collect();
     let col = |name: &str| header.iter().position(|h| *h == name).unwrap();
-    let (t, p, s) = (col("trial"), col("preload_normal_N"), col("side_over_normal_at_peak"));
+    let (t, p, s) = (
+        col("trial"),
+        col("preload_normal_N"),
+        col("side_over_normal_at_peak"),
+    );
     for line in lines {
         let f: Vec<&str> = line.split(',').collect();
-        preloads.insert(f[t].to_string(), (f[p].parse().unwrap(), f[s].parse().unwrap_or(0.0)));
+        preloads.insert(
+            f[t].to_string(),
+            (f[p].parse().unwrap(), f[s].parse().unwrap_or(0.0)),
+        );
     }
     let text = std::fs::read_to_string(format!("{root}r25b/out/r25b_indent_trials.csv"))
         .expect("R25b's trial table");
@@ -365,12 +372,16 @@ fn median_trial(list: &[Trial], site: &str) -> Trial {
 
 const SITES: [&str; 4] = ["UA_A", "UA_P", "LA_A", "LA_P"];
 
+/// One site's run: its name, its compliances and node count (or why not),
+/// and its wall time in seconds.
+type SiteRun = (String, Result<(Compliance, usize), String>, f64);
+
 /// Runs each site's median trial (in parallel) and prints it against the
 /// site's measured spread; the sites outside it.
 fn site_medians(case: &Case) -> Vec<String> {
     let list = trials();
     println!("{}", case.describe());
-    let results: Vec<(String, Result<(Compliance, usize), String>, f64)> = std::thread::scope(|scope| {
+    let results: Vec<SiteRun> = std::thread::scope(|scope| {
         let only = env_str("ST4_SITES", "UA_A,UA_P,LA_A,LA_P");
         let handles: Vec<_> = SITES
             .iter()
@@ -417,7 +428,10 @@ fn site_medians(case: &Case) -> Vec<String> {
                     c.peak_push * 1e3
                 );
                 if (c.fat - fat_mean).abs() > fat_sd {
-                    outside.push(format!("{site} fat {:.1} against {fat_mean:.1} ± {fat_sd:.1}", c.fat));
+                    outside.push(format!(
+                        "{site} fat {:.1} against {fat_mean:.1} ± {fat_sd:.1}",
+                        c.fat
+                    ));
                 }
                 if (c.bulk - bulk_mean).abs() > bulk_sd {
                     outside.push(format!(
@@ -439,7 +453,10 @@ fn site_medians(case: &Case) -> Vec<String> {
 #[ignore = "T-F3 in three dimensions: 13 to 124 minutes a site at 45 W (soft-tissue round ST4)"]
 fn the_probe_block_matches_each_sites_measured_compliance() {
     let outside = site_medians(&Case::from_env());
-    assert!(outside.is_empty(), "outside the measured spread: {outside:?}");
+    assert!(
+        outside.is_empty(),
+        "outside the measured spread: {outside:?}"
+    );
 }
 
 /// T-F3 in the block's plane-strain section, every default as the 3-D
@@ -455,7 +472,10 @@ fn the_probe_section_matches_each_sites_measured_compliance() {
         ..Case::from_env()
     };
     let outside = site_medians(&case);
-    assert!(outside.is_empty(), "outside the measured spread: {outside:?}");
+    assert!(
+        outside.is_empty(),
+        "outside the measured spread: {outside:?}"
+    );
 }
 
 #[test]
@@ -508,12 +528,30 @@ fn measure_every_trial() {
                 let row = match result {
                     Ok((c, _)) => format!(
                         "{},{},{},{},{},{m},{:.6},{:.6},{:.6},{:.6},{:.6},{},{},{},{seconds:.1},",
-                        t.trial, t.subject, t.site, t.sex, case.fat_shear, c.fat, c.superficial, c.deep, c.muscle, c.bulk,
-                        c.points, t.c_fat, t.c_muscle
+                        t.trial,
+                        t.subject,
+                        t.site,
+                        t.sex,
+                        case.fat_shear,
+                        c.fat,
+                        c.superficial,
+                        c.deep,
+                        c.muscle,
+                        c.bulk,
+                        c.points,
+                        t.c_fat,
+                        t.c_muscle
                     ),
                     Err(e) => format!(
                         "{},{},{},{},{},{m},,,,,,,{},{},{seconds:.1},{}",
-                        t.trial, t.subject, t.site, t.sex, case.fat_shear, t.c_fat, t.c_muscle, e.replace(',', ";")
+                        t.trial,
+                        t.subject,
+                        t.site,
+                        t.sex,
+                        case.fat_shear,
+                        t.c_fat,
+                        t.c_muscle,
+                        e.replace(',', ";")
                     ),
                 };
                 use std::io::Write as _;
