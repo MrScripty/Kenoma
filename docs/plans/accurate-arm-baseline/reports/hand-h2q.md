@@ -180,3 +180,9 @@ All runs used the measure profile at 45 W.
 **Used, already registered:** `kalshoven2024` (methods re-read), `cooney1981`, `halilaj2013`, `crisco2015`, `goislard2014`, `shimawaki2020`, `curran2019`, `gryson2023`, `chao1989`, `valerocuevas2003`, `mirakhorlo2016data`, `andreassen2026data`, `kursa2005`, `schuind1992`, `massywestropp2023`, `li2004block`, `valerio2024`, `mogk2003`.
 
 **Read by the helper, not registered (leads):** `cooney1977` (abstract; its joint-angle table unread), `buchholz1992` (blocked), `jahn2013`, `jarquebou2020` (an open glove dataset, CC BY-SA; data request), Alabi 2020 (403), `edsfeldt2015`, Zhou 2024 (J Bionic Eng; thumb IP in tip pinch 67.2 (8.4)°, snippet only).
+
+**After merging the base** (`274d9af2`: tissue lane S1, research round R44a). The only conflict was the append-only `book-pass-numbers.md`; both sides were kept. The merge changed no hand file and not arm.json.
+- `arm_builder --check`: passes.
+- `grasp`, `hand_h2`, `hand_h2k` and `hand_h2_grip`: the same failures by name, with the same numbers (pinches 0.16 / 0.88 / 0.72 kg; T-P4 −1.93, T-P5 −1.74 SD; the path check passes).
+- `sources.py check`: 2,534 sources ok. `./book/build.sh`: built.
+- The full workspace was not re-run after the merge.
