@@ -8,7 +8,15 @@ Lane T, 2026-11-29. Base `feature/accurate-arm-baseline` at `dc2af0ef` (equal to
 
 ## Summary
 
-PENDING
+| Task | Outcome |
+|---|---|
+| 1. Tissue fibres on `persad2021` | **Done.** `BellyArchitecture` carries a `PassiveForceLength`; every body takes its line muscle's (`[fibre_dynamics.passive]`). The relaxed lateral triceps' body at the curl's end: 177.5 → **47–53 N** against its line's 8.8 N. What is left is the body's spread of fibre stretch (a third of its volume beyond l 1.2, cubes to 1.8) on the curve's extrapolation beyond l 1.34 (R43a), not a second curve. |
+| 2. ECRB against ECRL | **Cause: geometry, kept by the interface law, not motion.** As built ECRB lies 1.23 mm in ECRL (the staged body was never relaxed against the committed ones); the `SlidingLoose` interface keeps its rest gap, so 1.0–1.3 mm at rest and at 20° on either curve, 1.83 mm in round 20's curl. **Fixed:** the builder pushes staged bodies out of the committed ones (0.00 mm left; at most 1.29 mm moved; volume kept); 0.08–0.16 mm at rest; **0.76 mm** at worst in ECRB's curl. Ettema test unchanged (+4.2 / +4.9 / +4.7 mm). Limit unchanged. |
+| 3. Whole triceps against `murray2002` | Murray measured the **whole muscle** (one wire at 7.5 N, the lateral head's origin, 30–120°, ten unembalmed arms, five per sex). New test, three bodies together: **peak 23.5 mm at 30°** against 23 ± 3 (18–28) at 31–62°, **passes**. The long head alone: 19.1 mm on 8 mm cubes (round 20's 16.5 was on 5 mm), 21.9 mm beside the other heads. |
+| 4. Default curl | **MET with its checks, re-recorded on the merged base** (C: 0.05° off, stray 1.55°, contact 0.40 / 1.00 / 1.00 mm, the last two just under the limit, triceps long in lateral); 16,817 iterations, 1,223 searches. Two earlier runs (A, B) met with 0.68 mm. |
+| 4. ECRB's curl | Motion met (0.26°, stray 2.05°); **contact fails** in the triceps, not at ECRB: long in lateral 1.92 mm, medial 1.13 mm into the humerus. **ECRB stays staged.** 28,774 iterations (×1.59). |
+| 5. Two-way vein hook | `TissueElbow::follow`'s callback takes `&mut Self` (NV3's option 1); the refresh itself is the NV lane's. |
+| Checks | Workspace 1,501 passed, 33 failed (the base's 33, none this round's), 127 ignored; clippy, rustfmt, both builder checks, sources, book, labcheck pass. |
 
 ## 1. The tissue's fibres on `persad2021`'s curve (task 1)
 
@@ -49,7 +57,7 @@ Every other pair settles to 0.09 mm or less, but for the triceps heads (long in 
 
 Measured (builder report): ECRB's deepest free point inside a committed body **1.23 mm before, 0.00 mm after**, in 3 rounds; 626 vertices moved by over a micrometre, at most 1.29 mm, 0.14 mm on average by area; the volume kept (18.35 cm³); nothing inside a bone before or after. On the measurement of 2.1 the pair is then 0.16 mm as built (at ECRB's origin cap, which does not move), 0.08 mm settled and 0.16 mm at 20°. The limit of 1 mm is unchanged.
 
-PENDING: the Ettema test on the pushed shape.
+ECRB's elbow test on the pushed shape (`the_staged_ecrb_body_turns_the_elbow_as_ettemas_three_arms_do`): **+4.2, +4.9, +4.7 mm** at 60, 85 and 110° (72.0, 69.7, 67.1 N), as before the push; passes.
 
 ## 3. The whole triceps against `murray2002` (task 3)
 
@@ -83,35 +91,35 @@ So the like-for-like quantity is the whole triceps' moment arm, its heads pullin
 
 ## 4. The curls (task 4)
 
-`tissue_lift.rs` `measure_the_tissue_elbow_curling_a_two_kilogram_weight`, `TISSUE_PATH=near`, `TISSUE_VERBOSE=1`, 8 threads, 45 W, base `dc2af0ef` with this round's commits to `4031655e` (before the merge of carpus round 6 and H2i, whose `arm.json` moves only the thumb's CMC axes, the paths of line muscles beside the bodies at the thumb). The two curls ran side by side, with the other lanes' runs (load 13–20), so their wall times are not comparable with round 20's.
+`tissue_lift.rs` `measure_the_tissue_elbow_curling_a_two_kilogram_weight`, `TISSUE_PATH=near`, `TISSUE_VERBOSE=1`, 8 threads, 45 W. The default curl ran three times, as the base moved under it (the lead asked for the committed recording to match the merged model): **A** on `dc2af0ef` with this round's commits (side by side with ECRB's curl), **B** after merging carpus round 7 (FCU's seat and slack length), **C** after merging H2k (the thumb ray on the trapezium, the long thumb tendons' paths) at `572a4663`. **C is the committed recording**; A was committed first (`68af8a8d`) and is superseded. ECRB's curl (4.2) ran on A's base. Wall times differ with the load (13–20) and are not comparable with round 20's.
 
 ### 4.1 The default curl, re-recorded
 
-| | Round 20 on M1 (published curve; the recording it replaces) | **This round (`persad2021`'s curve)** |
-|---|---|---|
-| claim | MET, 0.10° off 110° | **MET, 0.14° off** (peak 110.1°), turning at −0.003 rad/s |
-| stray: lead-in; from the move's start | –; 2.14° | 1.52°; **1.67°** |
-| into bone; between kept pairs; surfaces' overlap (limit 1 mm each) | 0.92; 0.80; 0.75 mm | **0.39; 0.68; 0.47 mm** (36 pairs; the overlap triceps long in lateral at 0.70 s) |
-| iterations; searches | 18,346; 1,344 | **18,118; 1,350** |
-| assemblies; factorisations; line-search trials | –; 38,048; 36,004 | 19,468; 42,825; 44,593 |
-| per step: to 0.66 s; 0.9–1.1 s; whole | 3,259; 3,421; 11,028 | 4,003; 1,234; 9,398 |
-| model-error estimate at 1.70 s | −23.1 N·m | **−19.3 N·m** |
-| end activation: BL, BS, BA, BR, ECRL | 0.416, 0.254, 0.672, 0.471, 0.203 | 0.363, 0.222, 0.585, 0.410, 0.183 |
-| end pull: brachialis; **relaxed lateral triceps (its line)** | 191.1; **177.5 N (8.8 N)** | 183.4; **52.4 N (8.8 N)** |
-| relaxed long; medial triceps at the end (lines) | – | 9.9 (5.7); 12.5 (4.4) N |
-| work: tissue on the skeleton; line muscles beside; skeleton gained | – | 10.283; 0.841; 10.424 J (unaccounted +0.0001 J) |
-| steps' wall time (45 W, two curls side by side) | 4,881 s | 7,642 s (22.5 s a step); whole run 7,991 s |
+| | Round 20 on M1 (published curve) | A (this round's base) | B (+ carpus round 7) | **C (merged; recorded)** |
+|---|---|---|---|---|
+| claim | MET, 0.10° off 110° | MET, 0.14° | MET, 0.09° | **MET, 0.05° off** (peak 110.0°) |
+| stray: lead-in; from the move's start | –; 2.14° | 1.52°; 1.67° | 1.52°; 1.49° | **1.52°; 1.55°** |
+| into bone; between kept pairs; surfaces' overlap (limit 1 mm each) | 0.92; 0.80; 0.75 mm | 0.39; 0.68; 0.47 mm | 0.39; 0.68; 0.68 mm | **0.40; 1.00; 1.00 mm** (printed to 0.01 mm; under 1 mm, the assertion holds): triceps long in lateral at 0.75 s |
+| iterations; searches | 18,346; 1,344 | 18,118; 1,350 | 17,543; 1,309 | **16,817; 1,223** |
+| assemblies; factorisations; line-search trials | –; 38,048; 36,004 | 19,468; 42,825; 44,593 | 18,852; –; 44,331 | 18,040; 38,712; 39,646 |
+| per step: to 0.66 s; 0.9–1.1 s; last 0.3 s; whole | 3,259; 3,421; –; 11,028 | 4,003; 1,234; 1,240; 9,398 | –; –; –; 9,283 | 3,921; 1,356; 1,831; 10,112 |
+| model-error estimate at 1.70 s | −23.1 N·m | −19.3 N·m | −18.1 N·m | −20.3 N·m |
+| end activation: BL, BS, BA, BR, ECRL | 0.416, 0.254, 0.672, 0.471, 0.203 | 0.363, 0.222, 0.585, 0.410, 0.183 | –, –, 0.559, –, – | 0.377, 0.231, 0.608, 0.424, 0.192 |
+| end pull: brachialis; **relaxed lateral triceps (its line)** | 191.1; **177.5 N (8.8 N)** | 183.4; 52.4 N (8.8) | 189.2; 47.0 N (8.8) | 207.1; **53.2 N (8.8 N)** |
+| relaxed long; medial triceps at the end (lines) | – | 9.9 (5.7); 12.5 (4.4) N | – | 11.1 (5.7); 9.8 (4.4) N |
+| work: tissue on the skeleton; line muscles beside; skeleton gained | – | 10.283; 0.841; 10.424 J | – | 10.256; 0.855; 10.413 J (unaccounted +0.0001 J) |
+| steps' wall time (45 W) | 4,881 s | 7,642 s (beside ECRB's curl) | 5,843 s | 5,293 s (15.6 s a step) |
 
-- **The claim holds with its checks**, and the recording `models/arm/recordings/elbow-curl.kenrun` is re-written (35 frames). The stray, the contact and the controller's error estimate all fall back toward the pre-M1 curl (1.24°, 0.71 mm, −16.2 N·m); the activations are 0.87 of round 20's on M1.
-- **The mismatch is a third of what it was, not gone.** The relaxed lateral head pulls 52.4 N at 110° against its line's 8.8 N (×6.0; was ×20). Measured alone, relaxed, at 110° (`measure_how_a_body_turns_the_elbow`, 8 mm): 37.8 N, its fibres cube by cube at 0.74 / 1.13 / 1.29 / 1.42 (10th / 50th / 90th / 99th percentile by volume), 35 % of the volume beyond 1.2 and the longest cube at 1.80; at 20° none beyond 1.2. On `persad2021`'s steep curve (f = 0.003 at 1.2, 0.08 at 1.34, 1 at 1.5) the few long cubes carry most of the pull, where the line muscle has one length for all its fibres. **(judgement)** The remainder is the body's spread of fibre stretch on a curve steep beyond l 1.34, which R43a found is extrapolated there (no human whole-muscle passive force measured beyond l 1.344; fascicles at l 1.48 carry a third of the curve's force); it is not a second curve mismatch.
-- **Cost:** the iterations are those of round 20's re-record (18,118 against 18,346, inside P20's spread of about a fifth); the hard stretch moved from 0.9–1.1 s (1,234 against 3,421 per-step iterations) to the move's first half (4,003 against 3,259 to 0.66 s).
-- **T-B1** (`measure_the_triceps_tendon_on_the_olecranon_in_the_recorded_curl`, read from the new recording): at the first frame the long head lies 4.12 mm off the tip's landmark (round 20: 4.47), and 5.39 mm the medial head about the tip as built (5.29); all three heads close to 0.00–0.77 mm later in the curl. **Still fails** R14e's 0.2 mm in near extension; it waits for ST2/ST3, as the lead ruled.
+- **The claim holds with its checks in all three runs**, and `models/arm/recordings/elbow-curl.kenrun` is C (35 frames). The stray and the controller's error estimate fall back toward the pre-M1 curl (1.24°, −16.2 N·m); the activations are about 0.9 of round 20's on M1. **The contact margin is thin in C:** the long head of triceps reaches 1.00 mm in the lateral head at 0.75 s, just under the limit, where A and B kept it at 0.47–0.68 mm. The same pair, which the committed tissue builds 2.89 mm into each other (section 2.1), is what failed ECRB's curl (4.2); the merges changed only line muscles beside the bodies, so the difference is the run-to-run branch P20 measured **(judgement)**.
+- **The mismatch is a third of what it was, not gone.** The relaxed lateral head pulls 47–53 N at 110° against its line's 8.8 N (×6; was ×20). Measured alone, relaxed, at 110° (`measure_how_a_body_turns_the_elbow`, 8 mm): 37.8 N, its fibres cube by cube at 0.74 / 1.13 / 1.29 / 1.42 (10th / 50th / 90th / 99th percentile by volume), 35 % of the volume beyond 1.2 and the longest cube at 1.80; at 20° none beyond 1.2. On `persad2021`'s steep curve (f = 0.003 at 1.2, 0.08 at 1.34, 1 at 1.5) the few long cubes carry most of the pull, where the line muscle has one length for all its fibres. **(judgement)** The remainder is the body's spread of fibre stretch on a curve steep beyond l 1.34, which R43a found is extrapolated there (no human whole-muscle passive force measured beyond l 1.344; fascicles at l 1.48 carry a third of the curve's force); it is not a second curve mismatch.
+- **Cost:** the iterations are those of round 20's re-record or fewer (16,817–18,118 against 18,346, inside P20's spread of about a fifth); the hard stretch moved from 0.9–1.1 s (1,234–1,356 against 3,421 per-step iterations) to the move's first half (3,921–4,003 against 3,259 to 0.66 s).
+- **T-B1** (`measure_the_triceps_tendon_on_the_olecranon_in_the_recorded_curl`, read from recordings A and C, the same at the first frame): at 20° the long head lies 4.12 mm off the tip's landmark (round 20: 4.47), and the medial head 5.39 mm about the tip as built (5.29); all three heads close to 0.01–0.77 mm later in the curl. **Still fails** R14e's 0.2 mm in near extension; it waits for ST2/ST3, as the lead ruled.
 
 ### 4.2 ECRB's staged curl (the pushed shape, the new curve)
 
 Same settings with `TISSUE_FOREARM=extensor_carpi_radialis_brevis`, recorded to a scratch file; same base as 4.1 (before carpus round 7).
 
-| | Round 20 (published curve, ECRB as the atlas drew it) | **This round** | Default (4.1) |
+| | Round 20 (published curve, ECRB as the atlas drew it) | **This round** | Default A (4.1, same base) |
 |---|---|---|---|
 | claim; stray from the move's start | 0.12°; 1.21° | **MET, 0.26° off**; 2.05° (lead-in 1.58°) | 0.14°; 1.67° |
 | **ECRL in ECRB** (deepest over the curl, `measure_where_the_recorded_bodies_overlap`) | **1.83 mm** at 1.00 s | **0.76 mm** at 1.10 s | – |
@@ -136,20 +144,20 @@ Same settings with `TISSUE_FOREARM=extensor_carpi_radialis_brevis`, recorded to 
 
 ## 6. Checks
 
-On the branch merged with `feature/accurate-arm-baseline` at `aace7ce5` (carpus round 6, hand H2i, R43a; no conflict), 45 W.
+Final, on the branch merged with `feature/accurate-arm-baseline` at `4098c58d` (carpus rounds 6–7, H2i–H2k, LS1, M2, L1, R43a; the ledger's appended entries the only conflicts, both sides kept), 45 W.
 
-- **Workspace tests** (`cargo test --profile measure --features biomech/parallel --workspace --no-fail-fast`): **1,487 passed, 27 failed, 125 ignored.** The 27 are exactly the base's 27 that carpus round 6 lists (its report, section on checks): `atlas_arm` Frey-Law at 15° (M1); `atlas_forearm` ×7 (the Delp tests, the passive flexion moment, Holzbaur, across studies, the FCR/PL fibre ranges); `atlas_shoulder` ×1 (supraspinatus); `carpus_round4` ×1 (ECU's rotation trend); `carpus_round6` ×3 (that round's new measured tests: Moojen's pisiform turns, the pisohamate span, FCU's lever sign); `grasp` ×2; `hand_h2` ×1 and `hand_h2_grip` ×5 (H2i's); `joint_round20` ×2 (the CT windows); `nerves` ×2 (Mihata's ulnar strains, NV3); `biomech_labs` `arm_catchup` ×1 (the flexed-wrist grip); `kenoma_desktop` `headless` ×1 (`every_lab_renders_as_a_whole_window`, environmental under load, as carpus rounds 5–6 judged). **None is this round's**: none reads the tissue's fibres, the staged bodies or the recording; the tests that do (`tissue_muscles`' plain tests, `tissue_lift`'s, `bone_strain`, `kenoma_desktop` `replay`, `nerves`' recording test, `biomech`'s belly and `tissue_belly`) pass.
-- **Ignored measurements run and passing:** the triceps-together test (section 3), `the_staged_ecrb_body_turns_the_elbow_as_ettemas_three_arms_do` on the pushed ECRB (+4.2 / +4.9 / +4.7 mm, as before), the default curl (section 4.1).
+- **Workspace tests** (`cargo test --profile measure --features biomech/parallel --workspace --no-fail-fast`): **1,501 passed, 33 failed, 127 ignored.** The 33 are exactly the base's, as H2k lists them (its section on checks): `atlas_arm` ×3 (Frey-Law; Pinter ×2), `atlas_forearm` ×7, `atlas_shoulder` ×1, `carpus_round4` ×1, `carpus_round5` ×1, `carpus_round6` ×2, `flexor_sharing` ×4 (LS1), `grasp` ×1, `hand_h2` ×1, `hand_h2_grip` ×5, `hand_h2k` ×1 (FPL's MCP break), `joint_round20` ×2, `nerves` ×2, `biomech_labs` `arm_catchup` ×1, `kenoma_desktop` `headless` ×1 (environmental). **None is this round's**: none reads the tissue's fibres, the staged bodies or the recording; the tests that do (`tissue_muscles`' plain tests, `tissue_lift`'s, `bone_strain`, `kenoma_desktop` `replay`, `nerves`' recording test, `biomech`'s belly tests and `tissue_belly`) pass. An earlier run on the merge with `aace7ce5` gave 1,487 / 27 / 125, likewise the base's 27.
+- **Ignored measurements run and passing:** the triceps-together test (section 3), `the_staged_ecrb_body_turns_the_elbow_as_ettemas_three_arms_do` on the pushed ECRB (+4.2 / +4.9 / +4.7 mm), the default curl (section 4.1). ECRB's curl fails its contact assertion (section 4.2).
 - `cargo clippy --profile measure --features biomech/parallel -p biomech -p biomech_arm -p arm_builder --tests`: clean (one `cloned_ref_to_slice_refs` in this round's builder line fixed). `rustfmt --check` on every file this round changed: clean.
-- `arm_builder --check` and `--volume --check` (measure-profile binary): pass, before and after the merge.
-- `python3 tools/book/sources.py check`: 2,437 sources ok (the `murray2002` note extended).
-- `./book/build.sh`: builds. `node tools/labcheck/labcheck.mjs`: 112 laboratories, 0 failed. Proofs not touched.
-- **Disk:** the measure profile only (15 GB under `target/`); the shared disk went from 81 to 42 GB free during the round, mostly the other lanes'.
+- `arm_builder --check` and `--volume --check` (measure-profile binary): pass, before and after each merge.
+- `python3 tools/book/sources.py check`: 2,486 sources ok (the `murray2002` note extended).
+- `./book/build.sh`: builds. `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed. Proofs not touched.
+- **Disk:** the measure profile only (15 GB under `target/`); the shared disk stayed between 42 and 81 GB free.
 
 ## 7. For the owner
 
 1. **The triceps' as-built overlap.** The committed tissue starts with the long head 2.89 mm inside the lateral head outside their attachment zones (the builder's relaxation leaves 0.17 mm elsewhere), and ECRB's curl failed contact there (1.92 mm), not at ECRB. Should the next tissue round find why the relaxation leaves this pair (the long head's footprint changed twice in round 20 after the relaxation was tuned in P17) before ECRB's curl is run again?
-2. **The relaxed triceps' remaining pull** (52.4 N against 8.8 N): it comes from a third of the body's volume stretched beyond l 1.2 and a few cubes to 1.8, on the curve's extrapolation beyond l 1.34. Flag the cubes beyond the measured range (as R43a proposes for the lines) rather than change the curve?
+2. **The relaxed triceps' remaining pull** (47–53 N against 8.8 N): it comes from a third of the body's volume stretched beyond l 1.2 and a few cubes to 1.8, on the curve's extrapolation beyond l 1.34. Flag the cubes beyond the measured range (as R43a proposes for the lines) rather than change the curve?
 3. **The whole triceps on 5 mm cubes.** The like-for-like test passes on the curl's 8 mm cubes; the long head alone moved from 19.1 mm (8 mm) to 16.5 mm (5 mm). Run the three heads on 5 mm cubes (an hour or more) before the lever is quoted as converged?
 4. **Pushing staged bodies out** is the builder's rule for every staged body from now on (ED, ECU, EDM when built). It takes the committed body's shape where the two met; a relaxation of the staged body as a solid would spread the move. Keep the push?
 
