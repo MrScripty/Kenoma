@@ -1402,6 +1402,12 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // Both merged (hand round H2p after LG1; the model's own values,
     // re-pinned): 2205 steps, 169 N and 8.6 times holding, 2.1 and 15.8 mJ;
     // the rest as H2p alone.
+    // Hand round H2r (the long finger flexors' measured wrist levers, their
+    // operating length at maximal effort and H1's PIP and DIP excursion; FDS
+    // crosses the elbow; the model's own values, re-pinned): 10.901 J, 895
+    // and 2191 steps, overlap 22.7 %, peak 406 N (ulna 383 N), 20.7 times,
+    // 10.191 J; before it 10.902 J, 897 and 2205 steps, 22.3 %, 404 (381)
+    // N, 20.6 times and 10.192 J.
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
@@ -1414,27 +1420,27 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
         ("hinged arm: fibre work, J", 10.835),
-        ("real elbow: fibre work, J", 10.902),
-        ("hinged arm: time steps", 897.0),
+        ("real elbow: fibre work, J", 10.901),
+        ("hinged arm: time steps", 895.0),
         // Hand H2j: 2,215 until the grasp's knuckle pulleys' turn windows
         // were centred on the tendons' own end points; every other number
         // here is unchanged to its quoted digits, so the 15 fewer adaptive
         // steps are rounding in the wrap's turn (re-pinned).
-        ("real elbow: time steps", 2205.0),
+        ("real elbow: time steps", 2191.0),
         ("largest slide, mm", 1.13),
         ("largest tip or twist, °", 2.3),
-        ("deepest overlap, % of the cartilage", 22.3),
-        ("peak joint force, N", 404.0),
+        ("deepest overlap, % of the cartilage", 22.7),
+        ("peak joint force, N", 406.0),
         ("bend at the peak, °", 37.0),
-        ("ulna on humerus at the peak, N", 381.0),
+        ("ulna on humerus at the peak, N", 383.0),
         ("radius on humerus at the peak, N", 36.0),
         ("joint force holding at the end, N", 169.0),
-        ("peak over the weight", 20.6),
+        ("peak over the weight", 20.7),
         ("holding over the weight", 8.6),
         ("damping loss, J", 0.705),
         ("heat in ligaments and cartilage, J", 0.004),
-        ("left over, J", 10.192),
-        ("energy gained, J", 10.192),
+        ("left over, J", 10.191),
+        ("energy gained, J", 10.191),
         ("stored in the ligaments, mJ", 2.1),
         ("stored in the cartilage, mJ", 15.8),
     ];

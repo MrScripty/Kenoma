@@ -101,9 +101,34 @@ fn with_grasp(
 fn the_grasp_at_the_drawn_angle_changes_nothing_else() -> TestResult {
     // With the fingers as the atlas draws them, every muscle that was there
     // before pulls as before: the same tendon force at the same moment arm
-    // about every joint the arm had.
+    // about every joint the arm had. Hand H2r: since the lumped tendons take
+    // up the PIP and DIP's excursion to the closure in their slack lengths
+    // (`GraspTendon::interphalangeal_excursion`), their fibres at the drawn
+    // angle are that much shorter on purpose; the construction is checked
+    // without it, and the slack length's change by it is checked below.
     let before = common::variant::arm(Tendon::Rigid)?;
-    let after = grasping_arm()?;
+    let mut bare = definition()?;
+    let mut excursions = Vec::new();
+    if let Some(grasp) = bare.grasp.as_mut() {
+        for tendon in &mut grasp.tendons {
+            excursions.push((tendon.muscle.clone(), tendon.interphalangeal_excursion));
+            tendon.interphalangeal_excursion = 0.0;
+        }
+    }
+    let after = Arm::assemble(bare.with_grasp()?, Tendon::Rigid)?;
+    let carrying = grasping_arm()?;
+    for (muscle, excursion) in &excursions {
+        let slack = |arm: &Arm| -> Result<f64, Box<dyn Error>> {
+            Ok(arm.model.muscles()[arm.muscle(muscle).ok_or("no muscle")?]
+                .parameters
+                .tendon_slack_length)
+        };
+        let change = slack(&carrying)? - slack(&after)?;
+        assert!(
+            (change - excursion).abs() < 1e-9,
+            "{muscle}: slack length changed {change} m, not {excursion} m"
+        );
+    }
     let drawn = after.coordinates[after.coordinate(GRASP).ok_or("no grasp")?].reference;
     for (elbow, wrist, deviation) in [(90.0, 0.0, 0.0), (30.0, -45.0, 10.0), (120.0, 50.0, -15.0)] {
         let angles = [

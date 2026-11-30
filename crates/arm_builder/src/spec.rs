@@ -241,6 +241,12 @@ pub struct GraspSpec {
     /// Normal stiffness of the handle contact, N/m.
     pub contact_stiffness: f64,
     pub contact_note: String,
+    /// Hand round H2r: when present, each long tendon's slack length also
+    /// takes up the PIP and DIP's excursion that the one turn at the
+    /// knuckles leaves out, from the hand with its digits in the measured
+    /// grip posture (`finger_anchor.rs`); the note says why.
+    #[serde(default)]
+    pub interphalangeal_note: Option<String>,
 }
 
 /// One long tendon's moment arm at the knuckles.
@@ -661,6 +667,11 @@ pub struct WrapSpec {
     /// then held on the cylinder and does not bowstring.
     #[serde(default)]
     pub held_by: Option<HeldBy>,
+    /// Hand round H2r: for a held wrist surface, the tendon's measured mean
+    /// wrist levers, one each side of neutral; a cam on the cylinder makes
+    /// the path's excursion give them (`finger_anchor.rs`).
+    #[serde(default)]
+    pub levers: Option<LeversSpec>,
     /// For an elbow surface: the muscle's layer over the bone where it
     /// crosses the joint line, measured in living or whole arms. The radius
     /// is then the bone's surface there, from the axis, plus the gap and
@@ -668,6 +679,20 @@ pub struct WrapSpec {
     /// atlas surface's own thickness.
     #[serde(default)]
     pub layer: Option<LayerSpec>,
+}
+
+/// A tendon's mean wrist levers from 0 to 40° of flexion and from 0 to 40°
+/// of extension, by excursion (hand round H2r).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LeversSpec {
+    pub flexion_mm: f64,
+    pub extension_mm: f64,
+    /// Either side of neutral the lever changes linearly over this many
+    /// degrees, and is constant beyond (judged).
+    pub blend_deg: f64,
+    pub source: String,
+    pub note: String,
 }
 
 /// A muscle's measured layer over a bone at a joint line.
@@ -738,6 +763,17 @@ pub struct OperatingSpec {
     /// crosses.
     #[serde(default)]
     pub middle_of_range: Option<f64>,
+    /// Hand round H2r: the posture's digits straight, as the hand with its
+    /// digits (H2) has them at zero, rather than as the atlas draws them;
+    /// the builder sets such a slack length once the digits are built
+    /// (`finger_anchor.rs`).
+    #[serde(default)]
+    pub digits_straight: bool,
+    /// The activation at which `norm_fibre_length` holds, with the tendon
+    /// stretched in balance with the fibres; absent, the tendon is at its
+    /// slack length (only with `digits_straight`).
+    #[serde(default)]
+    pub activation: Option<f64>,
     /// Where that length comes from: `measured` in that posture, `assumed`
     /// by the source named, `calibrated` against the measurement named, or
     /// `chosen`.

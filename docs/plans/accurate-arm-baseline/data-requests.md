@@ -568,6 +568,19 @@ All listed, not sent.
 | Wehbé MA, Hunter JM (1985) (`wehbe1985`), full text | [10.1016/s0363-5023(85)80085-x](https://doi.org/10.1016/s0363-5023(85)80085-x) | The wrist range behind the in-vivo excursions (FDS +25, FDP +18, FPL +8 mm with wrist motion): an in-vivo wrist lever | R45a 2 | library |
 | New measurement or a found study: finger joint angles on a Jamar or MIE dynamometer bar at a 4.8–5 cm span, by sex | | The finger posture of the grip targets themselves (the model uses `shimawaki2019`'s cylinders) | R45a 4 | researchers |
 
+### 1.H2r From hand round H2r (the finger flexors' measured wrist levers and operating length at maximal effort; H1's PIP and DIP excursion, `hand-h2r.md`)
+
+All listed, not sent. (`armstrong1978` of 1.R45a is now read in full: H2r.)
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Armstrong TJ (University of Michigan): the sex and preservation of the four hands of `armstrong1978` and `rolecki1978` | [10.1016/0021-9290(78)90004-0](https://doi.org/10.1016/0021-9290(78)90004-0) | The two reports very probably describe the same four hands but give opposite sexes (3 M, 1 F against 3 F, 1 M) and preservation (embalmed against unembalmed), so the model's levers cannot weight the sexes equally (equal weights give 15.8 or 16.4 mm in flexion; the mean by number, used, 14.9) | H2r 2 | author |
+| Thoreson AR et al. (2020) (`thoreson2020`), full text | [10.1016/j.jht.2019.01.005](https://doi.org/10.1016/j.jht.2019.01.005) | FPL's wrist lever against angle in 8 fresh-frozen arms, with the specimens' sex: the model's FPL (8.5 mm in flexion, 8.1 in extension) lies below `rolecki1978`'s thumb column (9.6–22.9 mm), and no extension lever is measured, so FPL was not changed | H2r 2 | library |
+| Brown RK, Peimer CA (2000) (`brown2000ctr`), full text | [10.1053/jhsu.2000.jhsu025a0112](https://doi.org/10.1053/jhsu.2000.jhsu025a0112) | FDS and FDP excursion with isolated wrist motion in 5 intact cadaver wrists: a second sample for the levers | H2r 2 | library |
+| Lopes MM, Lawson W, Scott T, Keir PJ (2011) (`lopes2011`), full text | [10.1016/j.clinbiomech.2011.03.014](https://doi.org/10.1016/j.clinbiomech.2011.03.014) | The index FDS's excursion per degree of wrist motion in vivo (Doppler ultrasound), with the subjects' sex: the abstract says it exceeds `armstrong1978`'s prediction, which would make in-vivo levers larger than the cadavers' | H2r 2 | library |
+| Mogk JPM, Keir PJ (2008) (`mogk2008`), full text | [10.1016/j.clinbiomech.2008.05.009](https://doi.org/10.1016/j.clinbiomech.2008.05.009) | The carpal tunnel's depth against wrist posture; with the capitate's centre, the anatomy that sets the levers (no source found gives the tendons' depth from the capitate) | H2r 2 | library |
+| New measurement: the finger flexors' wrist levers by tendon, both sides of neutral and across it, in women and men (excursion or MRI) | | The model's lever is taken to change linearly within 10° of neutral (judged); four hands of uncertain sex set its two means | H2r 2 | researchers |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

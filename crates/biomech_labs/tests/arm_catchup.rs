@@ -310,7 +310,7 @@ fn grasp_reproduces_the_worked_example() -> TestResult {
     ));
     assert!(quoted(
         readout(&frame, "Strongest squeeze in this posture")?,
-        392.0, // 363 N before hand H2p; 400 N at full activation before R26a, without round 4's ceiling of 0.96
+        354.0, // 392 N before hand H2r; 363 N before hand H2p; 400 N at full activation before R26a, without round 4's ceiling of 0.96
         1.0
     ));
     // Step 4: R19b's margin, 1.67, at the arm's friction; step 5: the
@@ -404,11 +404,14 @@ fn grip_strength_as_the_grasp_chapter_quotes_it() -> TestResult {
     // lengths pooled over the sarcomere-normalised cadaver series): 444 and
     // 337 N before it. Passive round M1 (re-pinned in Q1, 2026-11-29): 412
     // and 328 N before it. Hand H2p (H1's lumped interossei on H2's rule; model-own
-    // values, re-pinned): 406 and 332 N before it.
+    // values, re-pinned): 406 and 332 N before it. Hand H2r (the long finger
+    // flexors' measured wrist levers, their operating length at maximal
+    // effort and H1's PIP and DIP excursion; model-own values, re-pinned):
+    // 434 and 360 N before it.
     let (strongest, at, flexed) = grip_curve()?;
-    assert!(quoted(strongest, 434.0, 1.0));
+    assert!(quoted(strongest, 411.0, 1.0));
     assert!((at + 80.0).abs() < 1e-9, "{at}");
-    assert!(quoted(flexed, 360.0, 1.0));
+    assert!(quoted(flexed, 253.0, 1.0));
     // The flexors' load is linear in the weight.
     let one = lab_with("grasp", &[("mass", 1.0)])?;
     let two = lab_with("grasp", &[("mass", 2.0)])?;
@@ -636,7 +639,9 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         // round M1 (re-pinned in Q1, 2026-11-29). 12.4 before carpus round 7
         // turned the pisiform as measured and re-seated it, which re-set the
         // tendon of flexor carpi ulnaris, one of the lines (12.604 now).
-        12.6,
+        // 12.6 before hand round H2r (FDS, a line that crosses the elbow, at
+        // its operating length at maximal effort; 12.537 now; re-pinned).
+        12.5,
         0.1
     ));
     assert!(quoted(
