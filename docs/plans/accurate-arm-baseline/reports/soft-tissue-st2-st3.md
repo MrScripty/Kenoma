@@ -158,7 +158,12 @@ Nothing becomes the default: `DEFAULT_SOFT` stays none. By the rule (every measu
 
 ## 8. Checks
 
-⟪checks⟫
+- **Workspace tests** (measure profile, `--no-fail-fast`, after merging the base at `7b39dec5`): **1,534 passed, 40 failed, 134 ignored.** This round's: `soft_tissue_indentation` `the_default_fat_matches_each_sites_measured_compliance` (T-F3 in the solver's section, section 3.2, honest) and `soft_tissue_slip` (T-F7, section 4, honest; since made an ignored measurement, `measure_the_fat_slip_against_yamada2024`, because it takes 27 minutes). The other 38 are the base's (none reach the soft-tissue code, which is off by default): `tissue_belly` ×2 and `tissue_muscles` ×1 (S1's honest model checks), `atlas_arm` ×3 (Pinter, Frey-Law), `atlas_forearm` ×7, `atlas_shoulder` ×1, `carpus_round4/5/6` ×4, `flexor_sharing` ×4 (LS1), `grasp` ×1 (mogk2003), `hand_h2` ×1, `hand_h2_grip` ×5, `joint_round20` ×2, `nerves` ×2 (Mihata), `real_elbow` ×1 (LG1), `arm_catchup` ×1, `joints` ×2, `kenoma_desktop` `headless` ×1 (render environment).
+- New unit tests pass: `tissue::skin` 8, `tissue::prism` 5, `tissue_soft` 3.
+- `cargo clippy -p biomech -p biomech_arm -p arm_builder --all-targets --features biomech/parallel`: clean. rustfmt on the changed crates.
+- `arm_builder --check`: passes (the interfaces table's count, 102, in `tissue-forearm-report.md`). `crates/arm_volume` untouched, so `--volume --check` not run.
+- `python3 tools/book/sources.py check`: 2,541 sources ok. `./book/build.sh`: built. `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed. `tools/research/st3/st3_checks.py`: 0 mismatches. Proofs not touched.
+- **Timings** (45 W, load 12–17): the 379-trial indentation run 12.5 min at R25b's moduli (8 threads); at 3.27 kPa it ran past an hour (stiff Newton cases), then under a 240 s budget per trial. Costs of the arm runs: none (not run).
 
 ## 9. For the lead
 

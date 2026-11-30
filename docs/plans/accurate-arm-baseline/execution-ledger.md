@@ -3871,3 +3871,15 @@ Report: `reports/tissue-s1-stress.md`. Branch from `feature/accurate-arm-baselin
 - **Proposal:** a build lane in seven steps (report section 5). It starts with a diagnosis, then measured levers, the MVC anchor (FDP and FPL judged), and H1's tendons given H2's measured excursion. Nothing is to be tuned to the targets.
 - **Records:** `reference/sources/r45a.toml` (7 new sources); `data-requests.md` 1.R45a (listed, not sent); roadmap hand entry. No book-pass items: no chapter quote changed.
 - **Checks:** `sources.py check`, 2,541 ok.
+
+## 2026-11-30 — Soft-tissue rounds ST2/ST3: skin, subcutaneous fat, fat pads (staged)
+
+Report: `reports/soft-tissue-st2-st3.md`. Branch from `feature/accurate-arm-baseline` at `239910ca`, merged again at `7b39dec5`. 45 W, beside T22, 4a, H2q, GPU1 (load 12–17); one long run at a time; costs by counts.
+
+- **Built:** `biomech::tissue::skin` (GOH membrane, R39a's constants, relaxed by tension-field theory, biaxial pre-stretch), `tissue::prism` (wedges with mean dilatation), `tissue::layer` and `CoupledTissue::add_layer_body` (skin and fat on a body of nodes; 16 lines in `coupled.rs`, 11 in the ledger); `biomech_arm::tissue_soft` (the skin sleeve round the elbow) and `tissue_fat_pads` (pads and the split fossa fat); `BodySettings::soft`, `TISSUE_SOFT` (staged, none by default).
+- **Derived:** fibre direction 39.4° (lakhani2021 + elouneg2025, sexes equal); the judged pre-stretch holds 22.3 N/m (leads 5–20); fat default **6.33 kPa** (R25b's section, all 95, sexes equal, R39a's skin; women 5.87, men 8.76).
+- **Validation (standalone):** unit tests pass (R39a B4 reproduced). **T-F3 in the solver's section fails** at the forearm sites (its compliance 0.44–0.60 of R25b's; the pre-stretched skin membrane; refit there diverged 6.68 → 3.27 → 19.4 kPa); T-F3 in R25b's section passes 8/8. **T-F7 fails** (0.985 against 0.1–0.3 at 4.5 mm: living fat slips inside itself). **T-F6 fails:** pads 1.99 cm³ (3.23 ± 0.65), fossa fat 7.97 (2.9–4.1).
+- **Not run:** the integrated sweep (T-A5, T-S11, T-B1, passive moment) and T-A6 — the session's permission check refused the long tissue runs with skin before T22 merged; the staged curl — T22 had not merged.
+- **Default:** unchanged (none on).
+- **Checks:** workspace 1,534 passed, 40 failed (this round's two honest: T-F3 solver section, T-F7 — the latter since an ignored measurement), 134 ignored; clippy clean; `arm_builder --check` passes; sources 2,541 ok; book built; labcheck 113/0; proofs not touched.
+- **Records:** roadmap steps 3 and 4 (ST2/ST3 bullets); `book-pass-numbers.md` "From soft-tissue rounds ST2/ST3"; new chapter `arm/skin-and-fat.md`, `arm/limits.md` rows; data requests 1.ST3; `tissue-interfaces.toml` bursa rows.
