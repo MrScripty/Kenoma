@@ -266,15 +266,15 @@ fn moduli() -> (f64, HashMap<String, f64>) {
     (fat, muscle)
 }
 
-/// The fat's shear modulus in the solver's law, fitted on all 95 subjects
-/// with the sexes weighted equally (`tools/research/st3/fit_fat.py`, from
-/// this file's measurement), and the relaxed muscle's per site.
-pub const FITTED_FAT_SHEAR: f64 = 6.68e3;
+/// The fat's default shear modulus (`biomech::tissue::prism::ARM_FAT_SHEAR_MODULUS`,
+/// all 95 subjects, sexes weighted equally) and the relaxed muscle's per
+/// site from the same fit (`tools/research/st3/fit_fat.py linear:0.16`).
+pub const FITTED_FAT_SHEAR: f64 = biomech::tissue::prism::ARM_FAT_SHEAR_MODULUS;
 pub const FITTED_MUSCLE_SHEAR: [(&str, f64); 4] = [
-    ("UA_A", 2.93e3),
-    ("UA_P", 2.96e3),
-    ("LA_A", 3.68e3),
-    ("LA_P", 5.57e3),
+    ("UA_A", 2.923e3),
+    ("UA_P", 2.950e3),
+    ("LA_A", 3.658e3),
+    ("LA_P", 5.532e3),
 ];
 
 #[test]
@@ -374,6 +374,7 @@ fn site_spread(list: &[Trial], site: &str, value: impl Fn(&Trial) -> f64) -> (f6
 fn the_default_fat_matches_each_sites_measured_compliance() {
     let list = trials();
     let (fat_shear, muscle) = moduli();
+    let mut outside = Vec::new();
     for site in ["UA_A", "UA_P", "LA_A", "LA_P"] {
         let mut here: Vec<&Trial> = list.iter().filter(|t| t.site == site).collect();
         let median = |f: &dyn Fn(&Trial) -> f64| -> f64 {
@@ -404,17 +405,23 @@ fn the_default_fat_matches_each_sites_measured_compliance() {
         )
         .unwrap();
         let (fat_mean, fat_sd) = site_spread(&list, site, |t| t.c_fat);
-        let (bulk_mean, bulk_sd) = site_spread(&list, site, |t| t.c_bulk);
+        let (bulk_mean, bulk_sd) = site_spread(&list, site, |t| t.c_fat + t.c_muscle);
         println!(
-            "{site}: fat {cf:.1} against {fat_mean:.1} ± {fat_sd:.1}; bulk {cb:.1} against {bulk_mean:.1} ± {bulk_sd:.1} mm/MPa"
+            "{site}: fat {cf:.1} against {fat_mean:.1} ± {fat_sd:.1}; fat + muscle {cb:.1} against {bulk_mean:.1} ± {bulk_sd:.1} mm/MPa"
         );
-        assert!(
-            (cf - fat_mean).abs() <= fat_sd,
-            "{site} fat {cf} against {fat_mean} ± {fat_sd}"
-        );
-        assert!(
-            (cb - bulk_mean).abs() <= bulk_sd,
-            "{site} bulk {cb} against {bulk_mean} ± {bulk_sd}"
-        );
+        if (cf - fat_mean).abs() > fat_sd {
+            outside.push(format!(
+                "{site} fat {cf:.1} against {fat_mean:.1} ± {fat_sd:.1}"
+            ));
+        }
+        if (cb - bulk_mean).abs() > bulk_sd {
+            outside.push(format!(
+                "{site} fat + muscle {cb:.1} against {bulk_mean:.1} ± {bulk_sd:.1}"
+            ));
+        }
     }
+    assert!(
+        outside.is_empty(),
+        "outside the measured spread: {outside:?}"
+    );
 }

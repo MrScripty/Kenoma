@@ -28,7 +28,7 @@
 //!   identity, not a check (R39a 2.1).
 //! - **Fat**: one wedge through its thickness between the faces
 //!   ([`biomech::tissue::prism`]), neo-Hookean, μ [`FAT_SHEAR_MODULUS`]
-//!   (fitted in this law on all 95 MULTIS indentation subjects, the sexes
+//!   (6.33 kPa, fitted on all 95 MULTIS indentation subjects, the sexes
 //!   weighted equally; R25b showed one wedge suffices when the inner face
 //!   slides), bulk 500 μ.
 //! - **Skin**: the tension-field membrane of [`biomech::tissue::skin`] on
@@ -148,11 +148,10 @@ pub const BOUND_REACH: f64 = 0.003;
 /// about the outward normal is not measured (judged: from distal toward
 /// lateral on the front of the arm).
 pub const FIBRE_ANGLE: f64 = 39.4 * PI / 180.0;
-/// The fat's shear modulus in the solver's law, pascals: fitted on all 95
-/// MULTIS in vivo subjects' indentation trials with the sexes weighted
-/// equally (`crates/biomech/tests/soft_tissue_indentation.rs`,
-/// `tools/research/st3/fit_fat.py`; derived, arm-specific).
-pub const FAT_SHEAR_MODULUS: f64 = 6.68e3;
+/// The fat's shear modulus, pascals: [`biomech::tissue::prism::ARM_FAT_SHEAR_MODULUS`]
+/// (6.33 kPa, all 95 MULTIS indentation subjects, sexes weighted equally;
+/// derived, arm-specific).
+pub const FAT_SHEAR_MODULUS: f64 = biomech::tissue::prism::ARM_FAT_SHEAR_MODULUS;
 /// R14i's loose tissue on the fat's inner face (S T1): `k_t` (Pa/m) and
 /// `τ` (Pa), derived priors (R25a 3.1, soft-tissue round ST1).
 pub const FAT_ON_FASCIA: Tangential = Tangential::Saturating {

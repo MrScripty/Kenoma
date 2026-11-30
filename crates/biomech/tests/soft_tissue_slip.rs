@@ -24,12 +24,15 @@
 mod soft_tissue_strip;
 
 use biomech::tissue::interface::{InterfaceLaw, Tangential};
-use biomech::tissue::prism::ARM_FAT_SHEAR_MODULUS_R25B;
+use biomech::tissue::prism::ARM_FAT_SHEAR_MODULUS;
 use biomech::tissue::skin::{ARM_SKIN, SKIN_PRESTRETCH};
 use biomech::tissue::solid::NewtonOptions;
 use soft_tissue_strip::{Strip, StripSpec};
 
 const SKIN: f64 = 1.26e-3;
+
+/// The fat's shear modulus (ST3's default, as the arm's sleeve).
+const FAT_SHEAR: f64 = ARM_FAT_SHEAR_MODULUS;
 
 fn spec(fat_on_muscle: InterfaceLaw, half_width: f64, fat_shear: f64) -> StripSpec {
     StripSpec {
@@ -59,27 +62,49 @@ fn options() -> NewtonOptions {
     }
 }
 
+/// Moves the sheet from (`push`, `slide`) toward `to` in steps that are
+/// halved, from the last balance, whenever one fails; returns where it got.
+fn travel(
+    strip: &mut Strip,
+    half_width: f64,
+    from: (f64, f64),
+    to: (f64, f64),
+    steps: usize,
+) -> (f64, f64) {
+    let mut at = from;
+    let mut share = 1.0 / steps as f64;
+    let mut done = 0.0;
+    while done < 1.0 - 1e-12 && share > 1.0 / (64.0 * steps as f64) {
+        let next = (done + share).min(1.0);
+        let place = (
+            from.0 + (to.0 - from.0) * next,
+            from.1 + (to.1 - from.1) * next,
+        );
+        let saved = (strip.x.clone(), strip.interface.clone());
+        match strip.load(place.0, Some(place.1), half_width, &options()) {
+            Ok(_) => {
+                done = next;
+                at = place;
+            }
+            Err(_) => {
+                (strip.x, strip.interface) = saved;
+                share *= 0.5;
+            }
+        }
+    }
+    at
+}
+
 /// The fractions of the skin's slide at 2 mm and 4.5 mm deep after the
-/// sheet is pressed `push` and slid `slide`.
-fn fractions(spec: &StripSpec, push: f64, slide: f64) -> Result<(f64, f64), String> {
+/// sheet is pressed `push` and slid `slide`, and the push and slide reached
+/// (a wedge turned inside out stops the travel where it was).
+fn fractions(spec: &StripSpec, push: f64, slide: f64) -> Result<(f64, f64, f64, f64), String> {
     let mut strip = Strip::build(spec)?;
     let built = strip.x.clone();
-    let steps = 20;
-    for k in 1..=steps {
-        strip.load(
-            push * k as f64 / steps as f64,
-            Some(0.0),
-            spec.half_width,
-            &options(),
-        )?;
-    }
-    for k in 1..=steps {
-        strip.load(
-            push,
-            Some(slide * k as f64 / steps as f64),
-            spec.half_width,
-            &options(),
-        )?;
+    let pressed = travel(&mut strip, spec.half_width, (0.0, 0.0), (push, 0.0), 20);
+    let (push, slide) = travel(&mut strip, spec.half_width, pressed, (pressed.0, slide), 20);
+    if slide <= 0.0 {
+        return Err(format!("no slide after a push of {:.2} mm", push * 1e3));
     }
     let shallow = strip
         .slip_at_depth(&built, 2.0e-3, SKIN)
@@ -87,16 +112,19 @@ fn fractions(spec: &StripSpec, push: f64, slide: f64) -> Result<(f64, f64), Stri
     let deep = strip
         .slip_at_depth(&built, 4.5e-3, SKIN)
         .ok_or("no point at 4.5 mm")?;
-    Ok((shallow / slide, deep / slide))
+    Ok((shallow / slide, deep / slide, push, slide))
 }
 
 #[test]
 fn the_fat_slips_as_yamada2024_measured() {
     let law = InterfaceLaw::Sliding(Tangential::loose_tissue());
-    let (shallow, deep) =
-        fractions(&spec(law, 15e-3, ARM_FAT_SHEAR_MODULUS_R25B), 10e-3, 7.5e-3).unwrap();
+    let (shallow, deep, push, slide) =
+        fractions(&spec(law, 15e-3, FAT_SHEAR), 10e-3, 7.5e-3).unwrap();
     println!(
-        "T-F7: at 2 mm {shallow:.3} (measured 0.8–1.1), at 4.5 mm {deep:.3} (measured 0.1–0.3)"
+        "T-F7: at 2 mm {shallow:.3} (measured 0.8–1.1), at 4.5 mm {deep:.3} (measured 0.1–0.3); \
+         the sheet pressed {:.2} mm and slid {:.2} mm (asked 10 and 7.5)",
+        push * 1e3,
+        slide * 1e3
     );
     // Brackets, printed: the deep face bonded and free, and the sheet's width.
     for (name, bracket, half) in [
@@ -109,12 +137,12 @@ fn the_fat_slips_as_yamada2024_measured() {
         ("sheet 20 mm", law, 10e-3),
         ("sheet 50 mm", law, 25e-3),
     ] {
-        match fractions(
-            &spec(bracket, half, ARM_FAT_SHEAR_MODULUS_R25B),
-            10e-3,
-            7.5e-3,
-        ) {
-            Ok((s, d)) => println!("  {name}: at 2 mm {s:.3}, at 4.5 mm {d:.3}"),
+        match fractions(&spec(bracket, half, FAT_SHEAR), 10e-3, 7.5e-3) {
+            Ok((s, d, p, q)) => println!(
+                "  {name}: at 2 mm {s:.3}, at 4.5 mm {d:.3} (pressed {:.2}, slid {:.2} mm)",
+                p * 1e3,
+                q * 1e3
+            ),
             Err(e) => println!("  {name}: no balance ({e})"),
         }
     }

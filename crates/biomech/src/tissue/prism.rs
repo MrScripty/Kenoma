@@ -35,6 +35,19 @@ use super::system::EnergyTerm;
 /// is soft-tissue round ST3's (`reports/soft-tissue-st2-st3.md`); this is
 /// the value it starts from and the elbow's fat pads' analogue (R39a 2.2).
 pub const ARM_FAT_SHEAR_MODULUS_R25B: f64 = 6.68e3;
+/// The arm's fat shear modulus, pascals: 6.33 kPa (derived, arm-specific):
+/// R25b's plane-strain section of the MULTIS probe fitted again on all 95
+/// in vivo subjects' indentation trials (`neumann2018`; 48 F, 47 M) with
+/// each sex's trials weighted equally (the owner's rule) and the skin's
+/// in-plane modulus across the limb 0.16 MPa, R39a's skin constants at
+/// small strain (B4: 0.155–0.172) in place of R25b's 0.13
+/// (`tools/research/st3/fit_fat.py linear:0.16`; with 0.13, 6.68 kPa).
+/// Subgroups, recorded for personalisation: women 5.87, men 8.76 kPa; the
+/// young lean men 9.65. A fit in the solver's own section (skin membrane,
+/// neo-Hookean wedges) did not converge (soft-tissue round ST2/ST3's
+/// report, section 3). The elbow's fat pads keep R25b's 6.68 kPa as their
+/// analogue ([`ARM_FAT_SHEAR_MODULUS_R25B`]).
+pub const ARM_FAT_SHEAR_MODULUS: f64 = 6.33e3;
 /// Bulk over shear modulus of fat: 500, nearly incompressible (judged, as
 /// R25a 3.3 and R25b's fit).
 pub const FAT_BULK_RATIO: f64 = 500.0;

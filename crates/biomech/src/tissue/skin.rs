@@ -14,7 +14,7 @@
 //! with `C` the triangle's 2 × 2 in-plane right Cauchy–Green tensor, the
 //! thickness stretch `λ₃² = 1/det C` (the skin is incompressible), `n` the
 //! unit fibre direction in the reference plane and `⟨x⟩ = max(x, 0)`. This is
-//! the fibre-reinforced law of Gasser, Ogden & Holzapfel (2006) with one
+//! the fibre-reinforced law of Gasser, Ogden & Holzapfel (2006, `gasser2006`) with one
 //! dispersed family (the "GOH" law of R25a 3.7): a neo-Hookean matrix of
 //! shear modulus `μ`, and collagen fibres whose stiffness rises
 //! exponentially once they are drawn taut (the toe and the linear region of
@@ -23,7 +23,7 @@
 //!
 //! **Tension field.** Skin wrinkles instead of carrying compression (the
 //! cubital skin is folded to 0.45–0.57 of its length in flexion, R14h 7.2).
-//! The energy used is the relaxed energy of tension-field theory (Pipkin
+//! The energy used is the relaxed energy of tension-field theory (`steigmann1990`; Pipkin
 //! 1986):
 //!
 //! ```text

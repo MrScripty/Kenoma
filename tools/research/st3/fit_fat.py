@@ -21,6 +21,10 @@ their numbers. Subgroups (sex, age band, BMI band, activity, the young lean men)
 same way and recorded for personalisation only. Halves (odd and even subject numbers) are the fit
 and the check of T-F3.
 
+A solver file of `linear:E` instead fits R25b's linear section alone (every factor one) with the
+skin's modulus E (MPa): the sexes-equal refit of R25b's model, used when the defect correction does
+not converge (soft-tissue round ST2/ST3's report, section 3).
+
 Writes <out>/st3_fat_fit.txt (printed) and st3_fat_fit.csv.
 """
 import csv
@@ -49,14 +53,18 @@ def main():
     rows = [r for r in csv.DictReader(open(trials)) if r["site"][:2] in ("UA", "LA")]
     subj = {r["subject"]: r for r in csv.DictReader(open(subjects))}
     grid = Grid(grid_path, rows)
-    solver = {r["trial"]: r for r in csv.DictReader(open(solver_path))}
     vivo = [i for i, r in enumerate(rows) if r["cohort"] == "in vivo"]
     sd = site_sd(rows, vivo)
+    linear = solver_path.startswith("linear:")
+    e_skin = float(solver_path.split(":")[1]) if linear else 0.13
+    solver = {} if linear else {r["trial"]: r for r in csv.DictReader(open(solver_path))}
 
     # Correction factors at the moduli the solver was run at.
     factor = {}
-    mu_f0, mu_m0 = None, {}
-    for i in vivo:
+    mu_f0, mu_m0 = (0.00668, {"UA_A": 0.00293, "UA_P": 0.00296, "LA_A": 0.00368, "LA_P": 0.00557}) if linear else (None, {})
+    if linear:
+        factor = {i: (1.0, 1.0, 0.0) for i in vivo if grid.interp[i] is not None}
+    for i in ([] if linear else vivo):
         s = solver.get(rows[i]["trial"])
         if s is None or not s["c_fat_model"] or grid.interp[i] is None:
             continue
@@ -66,7 +74,8 @@ def main():
         cf, cm, _, _ = grid.c(i, mf, mm)
         factor[i] = (float(s["c_fat_model"]) / cf, float(s["c_muscle_model"]) / cm, float(s["c_bulk_model"]))
     usable = [i for i in vivo if i in factor]
-    say("ST3: the fat's shear modulus in the solver's law (neo-Hookean wedges, skin membrane, S T1)")
+    say("ST3: the fat's shear modulus " + (f"in R25b's linear section, skin E {e_skin} MPa" if linear
+        else "in the solver's law (neo-Hookean wedges, skin membrane, S T1)"))
     say(f"  solver run at mu_fat {1e3 * mu_f0:.3f} kPa, mu_muscle " + ", ".join(f"{s} {1e3 * mu_m0[s]:.3f}" for s in ARM)
         + f" kPa; {len(usable)} of {len(vivo)} in vivo trials usable")
     for s in ARM:
@@ -87,7 +96,7 @@ def main():
         return {i: n / (len(count) * count[sex_of(i)]) for i in idx}
 
     def model(i, muf, mum):
-        cf, cm, _, _ = grid.c(i, muf, mum)
+        cf, cm, _, _ = grid.c(i, muf, mum, e_skin)
         return cf * factor[i][0], cm * factor[i][1]
 
     def pooled(idx, per_site_fat=False, equal_sexes=True):

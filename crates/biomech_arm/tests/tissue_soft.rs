@@ -297,6 +297,44 @@ fn sweep(
             elbow.iterations - iterations,
             started.elapsed().as_secs_f64()
         );
+        // The bursae's friction (R39a 3.1: none measured; default
+        // frictionless; sensitivity μ 0.03, 0.015–0.06, analogue): the
+        // largest moment friction could add is μ times the normal force on
+        // the ulna times the olecranon's distance from the elbow's centre
+        // (T-B3's bound, R14e section 3), for the triceps (the
+        // subtendinous bursa) and the skin and fat (the subcutaneous one).
+        if let Some(ulna) = elbow
+            .bodies
+            .obstacles
+            .iter()
+            .position(|name| name == "ulna")
+        {
+            let lever = match (olecranon, &facts) {
+                (Some(o), Some(f)) => (o - f.elbow).norm(),
+                _ => 0.02,
+            };
+            let mut normal = (0.0, 0.0);
+            for (index, body) in load.bodies.iter().enumerate() {
+                let force = body.obstacles.get(ulna).map_or(0.0, |r| r.force.norm());
+                let name = elbow.bodies.bodies.get(index).map(|b| b.name.as_str());
+                if matches!(name, Some(n) if n.starts_with("triceps")) {
+                    normal.0 += force;
+                } else if facts.as_ref().is_some_and(|f| f.body == index) {
+                    normal.1 += force;
+                }
+            }
+            let bound = |mu: f64| mu * (normal.0 + normal.1) * lever;
+            line.push_str(&format!(
+                "\n    bursae: normal force on the ulna from triceps {:.3} N, from the skin and fat {:.3} N; friction moment \
+                 bound μ 0.03: {:.2} mN·m ({:.2} % of the tissue moment), μ 0.06: {:.2}, μ 0.1: {:.2} mN·m",
+                normal.0,
+                normal.1,
+                bound(0.03) * 1e3,
+                100.0 * bound(0.03) / load.joint_forces[0].abs().max(f64::MIN_POSITIVE),
+                bound(0.06) * 1e3,
+                bound(0.1) * 1e3
+            ));
+        }
         let mut x_kept = None;
         if let Some(facts) = &facts {
             if let Some((sheet, x)) = skin_of(elbow, facts) {
