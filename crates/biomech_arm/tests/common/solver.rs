@@ -108,6 +108,8 @@ use biomech_arm::veins::Veins;
 ///   `legacy` keeps them).
 /// - tissue round 16: `wrist=held|balanced`, the wrist in the controller's
 ///   model (read by [`wrist`]; the model's control, so `legacy` keeps it).
+/// - tissue round 22: `forearm=held|balanced`, the forearm's rotation in the
+///   controller's model (read by [`forearm`]).
 ///
 /// Since round P17 the list is [`items`]: the defaults of
 /// `biomech_arm::tissue_defaults` with the named items over them, or with
@@ -173,6 +175,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             Some(("force-tolerance", _)) => {}
             Some(("line-muscles", _)) => {}
             Some(("wrist", _)) => {}
+            Some(("forearm", _)) => {}
             Some(("veins", _)) => {}
             None if item == "volume-tolerance" => {
                 path.newton.near.volume_scaled = Some(VOLUME_FLOOR)
