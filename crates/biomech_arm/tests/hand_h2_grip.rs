@@ -127,6 +127,42 @@ fn largest_grip(
     deviation_held: bool,
     friction: bool,
 ) -> Result<(f64, Vec<(PhalanxContact, f64)>, Vec<(String, f64)>), Box<dyn Error>> {
+    largest_grip_by(
+        arm,
+        handle,
+        q,
+        blocked,
+        deviation_held,
+        friction,
+        Measure::Squeeze,
+    )
+}
+
+/// What a grip LP maximises (hand H2s's diagnosis): the push along the
+/// squeeze, as a dynamometer reads it, or the contacts' summed normal
+/// forces, as a glove of pressure sensors reads it (`kong2005grip`).
+#[derive(Clone, Copy, PartialEq)]
+enum Measure {
+    Squeeze,
+    Normal,
+    /// A handle split along its axis square to the squeeze, as an
+    /// instrumented split handle reads it (`welcome2004`): the push of the
+    /// contacts on the far half only; a pad on the palm's half presses the
+    /// half the palm does.
+    Split,
+}
+
+/// [`largest_grip`], maximising `measure`.
+#[allow(clippy::type_complexity)]
+fn largest_grip_by(
+    arm: &Arm,
+    handle: &Handle,
+    q: &DVector<f64>,
+    blocked: &[&str],
+    deviation_held: bool,
+    friction: bool,
+    measure: Measure,
+) -> Result<(f64, Vec<(PhalanxContact, f64)>, Vec<(String, f64)>), Box<dyn Error>> {
     let contacts: Vec<PhalanxContact> = handle
         .contacts(arm, q)?
         .into_iter()
@@ -166,7 +202,12 @@ fn largest_grip(
         for (i, &c) in coordinates.iter().enumerate() {
             rows[(i, m + e)] = push[c];
         }
-        rows[(coordinates.len(), m + e)] = direction.dot(&normal);
+        rows[(coordinates.len(), m + e)] = match measure {
+            Measure::Squeeze => direction.dot(&normal),
+            Measure::Normal => 1.0,
+            Measure::Split if contact.normal.dot(&normal) > 0.0 => direction.dot(&normal),
+            Measure::Split => 0.0,
+        };
     }
     let mut goal = DVector::zeros(coordinates.len() + 1);
     goal[coordinates.len()] = 1.0;
@@ -3154,6 +3195,172 @@ fn diagnose_the_intrinsics_share_of_the_grip() -> TestResult {
                     }
                 }
                 println!("  {muscle} levers, mm: {}", arms.join(", "));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Hand round H2s (R46a section 5 item 3; the lead's decision): the grip
+/// with an ulnar nerve block at the wrist, printed against the measured
+/// losses, H2's side (H1's is `grasp.rs`). A wrist-level ulnar block
+/// paralyses the seven interossei, lumbricals 3 and 4, ADM and FDM, and
+/// spares FDP. Measured, healthy volunteers, within-subject, mepivacaine at
+/// the wrist, a dynamometer in the self-selected posture: `kozin1999` −38 %
+/// (21, both sexes, the split not found) and `wachter2018ulnar` −26.9 % (25,
+/// sex not reported), both read as abstracts only; both include the block's
+/// loss of sensation, so they are upper bounds on the motor share, and a
+/// median block's −32 and −13.4 % (`kozin1999`, `wachter2018median`) put
+/// the motor floor at about 6.0 to 13.5 points (derived, rough). At the
+/// measured grip posture, the self-selected wrist (35° of extension,
+/// `odriscoll1992grip`), T-G1's measure.
+///
+/// It stays a print: by the registry's rule an abstract cannot be an
+/// acceptance target. Once a full text is read the window becomes the
+/// measured loss as the upper bound and the median-corrected floor as the
+/// lower (judged; data request 1.R46a).
+#[test]
+fn the_grip_without_the_ulnar_intrinsics_against_the_nerve_blocks() -> TestResult {
+    let arm = hand_arm()?;
+    let (handle, base) = settled(&arm)?;
+    let ulnar: Vec<&str> = INTRINSICS
+        .iter()
+        .copied()
+        .filter(|m| !matches!(*m, "lumbrical_1" | "lumbrical_2"))
+        .collect();
+    let q = at_wrist(&arm, &base, -35.0)?;
+    let (full, _, _) = largest_grip(&arm, &handle, &q, &[], true, true)?;
+    let (blocked, _, _) = largest_grip(&arm, &handle, &q, &ulnar, true, true)?;
+    let loss = 1.0 - blocked / full;
+    println!(
+        "H2, wrist at -35°: {full:.1} -> {blocked:.1} N with the ulnar intrinsics off ({:.1} % less)",
+        100.0 * loss
+    );
+    println!(
+        "measured ulnar block at the wrist (abstracts): kozin1999 38 %, wachter2018ulnar 26.9 %; less the median block's 32 and 13.4 %: a motor floor of about 6.0 to 13.5 points (derived)"
+    );
+    assert!(loss >= -1e-9);
+    Ok(())
+}
+
+/// Hand round H2s: why H2's proximal phalanges carry so little of the grip
+/// and its intrinsics add nothing (R46a section 3). At the measured grip
+/// posture on the fitted handle, wrist at 35° of extension and at 0: each
+/// contact's gap, where on its pad it lies, how much of its push counts
+/// along the squeeze, and its moment per newton at the finger's joints;
+/// then the LP's phalanx loads maximising the squeeze (a dynamometer) and
+/// the summed normal forces (a pressure glove, `kong2005grip`), with and
+/// without the extensors and the ulnar intrinsics.
+#[test]
+#[ignore = "a printed diagnosis (hand round H2s)"]
+fn diagnose_the_proximal_phalanges_in_the_grip() -> TestResult {
+    let arm = hand_arm()?;
+    let (handle, base) = settled(&arm)?;
+    let ulnar: Vec<&str> = INTRINSICS
+        .iter()
+        .copied()
+        .filter(|m| !matches!(*m, "lumbrical_1" | "lumbrical_2"))
+        .collect();
+    for wrist in [-35.0, 0.0] {
+        let q = at_wrist(&arm, &base, wrist)?;
+        let kinematics = arm.model.skeleton().kinematics(&q)?;
+        let hand = arm.body("hand").ok_or("no hand")?;
+        let squeeze = kinematics.rotation(hand.link)? * handle.normal;
+        println!("wrist {wrist:.0}°:");
+        for finger in FINGERS {
+            let joints: Vec<usize> = ["mcp_flexion", "pip_flexion", "dip_flexion"]
+                .iter()
+                .map(|j| {
+                    arm.coordinate(&format!("{finger}_{j}"))
+                        .ok_or("no coordinate")
+                })
+                .collect::<Result<_, _>>()?;
+            println!(
+                "  {finger}: MCP {:.1}°, PIP {:.1}°, DIP {:.1}°",
+                q[joints[0]].to_degrees(),
+                q[joints[1]].to_degrees(),
+                q[joints[2]].to_degrees()
+            );
+            for contact in handle
+                .contacts(&arm, &q)?
+                .iter()
+                .filter(|c| c.body.starts_with(finger))
+            {
+                let body = arm.body(&contact.body).ok_or("no body")?;
+                let from_joint = (contact.point - kinematics.origin(body.link)?).norm();
+                let push = generalised(&arm, &contact.body, &contact.point, &contact.normal, &q)?;
+                println!(
+                    "    {}: gap {:+.2} mm, {:.1} mm from its joint, normal along the squeeze {:+.3}; per N, MCP {:+.2} PIP {:+.2} DIP {:+.2} N mm",
+                    contact.body,
+                    contact.gap * 1e3,
+                    from_joint * 1e3,
+                    contact.normal.dot(&squeeze),
+                    push[joints[0]] * 1e3,
+                    push[joints[1]] * 1e3,
+                    push[joints[2]] * 1e3
+                );
+            }
+        }
+        let extensors: Vec<String> = crossing(&arm, &finger_coordinates(&arm)?, &q)?
+            .into_iter()
+            .filter(|m| group_of(m) == "extensors")
+            .collect();
+        let extensors: Vec<&str> = extensors.iter().map(String::as_str).collect();
+        let both: Vec<&str> = extensors.iter().chain(ulnar.iter()).copied().collect();
+        for (label, blocked) in [
+            ("all muscles", &[][..]),
+            ("the extensors off", &extensors[..]),
+            ("the ulnar intrinsics off", &ulnar[..]),
+            ("the extensors and the ulnar intrinsics off", &both[..]),
+        ] {
+            for measure in [Measure::Squeeze, Measure::Normal, Measure::Split] {
+                let (best, forces, pattern) =
+                    largest_grip_by(&arm, &handle, &q, blocked, true, true, measure)?;
+                let along: f64 = forces.iter().map(|(c, f)| f * c.normal.dot(&squeeze)).sum();
+                let total: f64 = forces.iter().map(|(_, f)| f).sum();
+                let mut by_bone = [0.0; 3];
+                for (c, f) in &forces {
+                    for (k, bone) in ["proximal", "middle", "distal"].iter().enumerate() {
+                        if c.body.ends_with(bone) {
+                            by_bone[k] += f;
+                        }
+                    }
+                }
+                let mut groups: Vec<(&str, f64)> = Vec::new();
+                for (muscle, force) in &pattern {
+                    let group = group_of(muscle);
+                    match groups.iter_mut().find(|g| g.0 == group) {
+                        Some(g) => g.1 += force,
+                        None => groups.push((group, *force)),
+                    }
+                }
+                println!(
+                    "  {label}, {}: optimum {best:.1} N; squeeze {along:.1} N, normal forces {total:.1} N (proximal / middle / distal {:.1} / {:.1} / {:.1} %)",
+                    match measure {
+                        Measure::Squeeze => "the squeeze maximised",
+                        Measure::Normal => "the normal forces maximised",
+                        Measure::Split => "the split handle's reading maximised",
+                    },
+                    100.0 * by_bone[0] / total,
+                    100.0 * by_bone[1] / total,
+                    100.0 * by_bone[2] / total
+                );
+                println!(
+                    "    contacts: {}",
+                    forces
+                        .iter()
+                        .map(|(c, f)| format!("{} {f:.0}", c.body))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                );
+                println!(
+                    "    muscles: {}",
+                    groups
+                        .iter()
+                        .map(|(g, f)| format!("{g} {f:.0}"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                );
             }
         }
     }
