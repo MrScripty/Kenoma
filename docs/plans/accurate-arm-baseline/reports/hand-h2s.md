@@ -137,7 +137,29 @@ Summed over the fingers the model is near the measurement (22 / 30 / 47 against 
 
 ## 6. Tests and checks (measure profile, 45 W)
 
-WORKSPACE_PLACEHOLDER
+**Workspace** (`cargo test --profile measure --workspace --no-fail-fast`, before the last two re-pins): 1,529 passed, 45 failed, 139 ignored. After re-pinning two model-own regression tests (below) and re-running their binaries: **1,531 passed, 43 failed, 139 ignored.**
+
+Against H2r's 40 (34 against measurement, 2 construction checks, 3 base tissue, the desktop):
+- **Now pass (3):** the held-tendons window (restated like for like, section 4) and the two cam construction checks (section 5).
+- **New failures from this round's measured lever (5):**
+  - against measurement, 2: `grasp::a_held_weight_needs_a_squeeze_the_finger_flexors_make` (4.24 N/N, band 1.5–3.9) and `grasp::the_squeeze_with_fdp_to_fds_held_at_the_measured_ratio` (4.21). Both passed on the 6.6 mm lever, a fault pass.
+  - model-own controller checks, 3: `atlas_shoulder::the_whole_arm_moves_a_held_kilogram_to_a_target_pose`, `…_with_the_moving_girdle`, `…_with_stretching_tendons`: "wrist_deviation is still moving". With the interossei weaker at the knuckle, FDS and FDP, which cross and tilt the wrist, carry more of the grasp, and the wrist's tilt swings about ±0.4° through the hold (it strays 0.53° at most and ends within 0.03°). On the base `arm.json` all three pass (checked by swapping the base model in). Not loosened: the check is that the arm ends at rest. For the lead: a controller lane (the wrist's tilt is the lightest-damped joint here).
+- **On the merged base, not this round's (1):** `soft_tissue_indentation::the_default_fat_matches_each_sites_measured_compliance` (ST2/ST3's T-F3, named failing in its report).
+- So **43 = 36 against measurement** (H2r's 34, less the window, plus the two squeeze tests and ST3's T-F3) **+ 3 model-own controller checks + 3 base tissue tests** (`tissue_belly` ×2, `tissue_muscles`) **+ the desktop window check** (environmental).
+
+**Re-pinned (the model's own values, comments in the tests and chapters):**
+- `arm_catchup::grasp_reproduces_the_worked_example`, `grip_strength_as_the_grasp_chapter_quotes_it` (section 1.3);
+- `real_elbow::the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up` (grasped): 10.899 J, 896 and 2202 steps, overlap 24.1 %, peak 412 N (ulna 389, radius 38), 21.0 times, heat 0.005 J, 10.189 J, 16.2 mJ;
+- `atlas_shoulder::tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target`: ends 5.41° off (0.24 before) and strays 22.16° (10.67), near the wrist's range towards the thumb (24°). This is the same cause as the three failures above; the window was re-centred, as every round has, because it pins the reckoning error's size, not a measurement.
+
+**Other checks:**
+- `cargo clippy --profile measure -p biomech -p biomech_arm -p biomech_labs --all-targets -- -D warnings`: clean. rustfmt: this round's files clean (other lanes' `tissue/multigrid/mixed.rs` differs on the base, not touched).
+- `arm_builder --check`: passes. `--volume --check` not run: the volume does not read the grasp's interossei.
+- `python3 tools/book/sources.py check`: 2,559 sources ok.
+- `./book/build.sh`: built (the usual mdbook-katex version warning). `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
+- Proofs: not touched.
+- **Timing:** 45 W throughout; no solver cost or wall time is compared.
+- `target/`: the measure profile only.
 
 ## 7. For the owner and the lead
 
