@@ -3901,6 +3901,19 @@ Report: `reports/soft-tissue-st2-st3.md`. Branch from `feature/accurate-arm-base
 - **Checks:** workspace 1,534 passed, 40 failed (this round's two honest: T-F3 solver section, T-F7 — the latter since an ignored measurement), 134 ignored; clippy clean; `arm_builder --check` passes; sources 2,541 ok; book built; labcheck 113/0; proofs not touched.
 - **Records:** roadmap steps 3 and 4 (ST2/ST3 bullets); `book-pass-numbers.md` "From soft-tissue rounds ST2/ST3"; new chapter `arm/skin-and-fat.md`, `arm/limits.md` rows; data requests 1.ST3; `tissue-interfaces.toml` bursa rows.
 
+## 2026-11-30 — Research lane R46a: the intrinsic muscles' share of a maximal power grip
+
+- **Report:** `reports/r46a-interossei-grip.md`. Low-resource lane; one research helper. No model, default, window or chapter changed.
+- **Code:** two ignored diagnosis tests, `grasp::diagnose_the_held_grip_without_the_interossei` and `hand_h2_grip::diagnose_the_intrinsics_share_of_the_grip` (`grip_with_the_wrist_held` now calls a blocking variant with nothing blocked; unchanged output). Arithmetic: `tools/research/r46a/r46a_intrinsics.py --check`.
+- **Findings:**
+  - Ulnar block at the wrist: grip −38 % (`kozin1999`, 21, both sexes) and −26.9 % (`wachter2018ulnar`, 25, sex not reported), abstracts, sensory loss included; median block −32 and −13.4 %. Interossei EMG low at maximal cylinder grip (`buchholz2001`). `goislard2012` (now read in full, 11 men) gives the interossei 31.4 % of the flexing tension. Nothing measures the share against wrist angle.
+  - A constant share s needs the long flexors to lose 46.3/(1 − s) % braced at 30° (64 % at H1's 27 %).
+  - H1 braced: interossei 96.9 N, 27.4 % at 0°; held: 34.5 % (28.3 % at −35°). H2: 0 N at every wrist angle (blocks change nothing); FDS at capacity, the extensors cancel 1.3 N·m of MCP flexion, proximal phalanges nearly unloaded (index 3 N, little 0 N).
+  - The interossei's MCP lever differs between the hands: H1 6.6 mm for all (`lee2015-finger`), H2 2.0 dorsal / 4.0 palmar (`an1983` via `valerocuevas1998`).
+- **Proposed (build lane):** settle the lever from the primary for both hands; check H2's proximal-phalanx loading; an ulnar-block test reported until a full text is read; no wrist rule for H1's lump.
+- **Records:** `reference/sources/r46a.toml` (9 new); `goislard2012` (full), `kozin1999`, `koh2006b`, `buford2005` updated; data requests 1.R46a (listed, not sent); roadmap hand entry.
+- **Checks:** `sources.py check` ok; clippy (the two test targets) clean; the script's checks ok. No workspace run (low-resource lane).
+
 ## 2026-11-30 — Research lane R47a: skin pre-tension, the two fat layers, the pads and a like-for-like probe model
 
 - **Report:** `reports/r47a-skin-tension-fat-layers.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed. One research helper surveyed the pads and the fossae.
