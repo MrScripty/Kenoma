@@ -936,6 +936,10 @@ fn measure_the_wall_traction_as_the_walls_cubes_shrink() -> TestResult {
             },
             &BodySettings {
                 tie_outer_nodes: std::env::var("VEIN_TIES").as_deref() != Ok("no"),
+                // Lane S1: `TISSUE_VOLUME=aggregate|cube`.
+                aggregate_volume: common::aggregate_volume(
+                    BodySettings::with_spacing(0.008).aggregate_volume,
+                )?,
                 ..BodySettings::with_spacing(0.008)
             },
             &SolveSettings::default(),

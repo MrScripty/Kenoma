@@ -879,10 +879,11 @@ impl Solid {
             list.push(response?);
         }
         if list.len() != self.elements.len() {
-            return Err(SolidError::WrongLength {
-                expected: self.elements.len(),
-                found: list.len(),
-            });
+            // Fewer responses than bricks: the system found a brick of a
+            // later body that fails and evaluated none (it returns that
+            // error after this). The responses there are, if any, are added
+            // as the plain sum does, so the error stays the one it reports.
+            return self.add_brick_responses(list.into_iter().map(Ok), gradient, stiffness, keep);
         }
         let curvature = if keep.is_some() {
             Curvature::Exact

@@ -156,6 +156,11 @@ fn body_settings(spacing: f64) -> BodySettings {
     }
     settings.bind_by_area = common::bind_by_area(settings.bind_by_area);
     (settings.bind_reach, settings.bind_reach_everywhere) = common::bind_reach(settings.bind_reach);
+    // Lane S1: `TISSUE_VOLUME=aggregate|cube`.
+    settings.aggregate_volume = match common::aggregate_volume(settings.aggregate_volume) {
+        Ok(on) => on,
+        Err(error) => panic!("{error}"),
+    };
     settings
 }
 

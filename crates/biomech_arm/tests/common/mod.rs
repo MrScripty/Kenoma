@@ -80,6 +80,18 @@ pub fn filler(default: bool) -> Result<bool, Box<dyn Error>> {
     }
 }
 
+/// Lane S1: `TISSUE_VOLUME=aggregate` gives each whole cube and the cut
+/// cubes tied to it one volume law (`BodySettings::aggregate_volume`),
+/// `cube` one per cube; unset, `default`.
+pub fn aggregate_volume(default: bool) -> Result<bool, Box<dyn Error>> {
+    match std::env::var("TISSUE_VOLUME").as_deref() {
+        Ok("aggregate") => Ok(true),
+        Ok("cube") => Ok(false),
+        Ok(text) => Err(format!("TISSUE_VOLUME: `{text}` is neither aggregate nor cube").into()),
+        Err(_) => Ok(default),
+    }
+}
+
 /// Splits one line of comma-separated values, honouring double quotes.
 fn fields(line: &str) -> Vec<String> {
     let mut out = vec![String::new()];

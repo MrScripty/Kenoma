@@ -159,6 +159,8 @@ fn solid_on_tissue(
 
 /// `solid` with the outer nodes of its cut cubes tied to the whole cubes
 /// beside them ([`Aggregation::of`]), the nodes of both ends left untied.
+/// Lane S1: `TISSUE_VOLUME=aggregate` gives each aggregate one volume law
+/// (`Solid::with_aggregates`), as `BodySettings::aggregate_volume` does.
 fn tied(shape: &Shape, solid: Solid) -> Result<(Solid, Aggregation), Box<dyn Error>> {
     let ends: Vec<usize> = shape
         .origin
@@ -167,10 +169,13 @@ fn tied(shape: &Shape, solid: Solid) -> Result<(Solid, Aggregation), Box<dyn Err
         .copied()
         .collect();
     let aggregation = Aggregation::of(&shape.lattice, &ends)?;
-    Ok((
-        solid.with_extension(aggregation.extension.clone())?,
-        aggregation,
-    ))
+    let solid = solid.with_extension(aggregation.extension.clone())?;
+    let solid = if std::env::var("TISSUE_VOLUME").as_deref() == Ok("aggregate") {
+        solid.with_aggregates(&aggregation.roots)?
+    } else {
+        solid
+    };
+    Ok((solid, aggregation))
 }
 
 /// The pull of `solid` on its upper end, with both ends held flat and the

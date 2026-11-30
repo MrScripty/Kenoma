@@ -291,3 +291,36 @@ fn the_cubes_of_an_aggregate_carry_its_one_pressure() -> TestResult {
     }
     Ok(())
 }
+
+#[test]
+fn a_system_reports_the_failing_body_of_several_with_aggregates() -> TestResult {
+    // Two aggregated bodies, a brick of the second turned inside out: the
+    // system reports the second body's own error, with and without the
+    // stiffness, and not a miscount of the first body's bricks (the
+    // threaded evaluation finds the failing brick first and evaluates no
+    // other).
+    let (lattice, aggregation) = bar()?;
+    let (_, shared) = solids(&lattice, &aggregation)?;
+    let mut system = System::new();
+    let activations = [0.0];
+    system.add_body(&shared, &activations, None);
+    system.add_body(&shared, &activations, None);
+    let mut x: Vec<Vector3<f64>> = bent(&lattice, &aggregation);
+    x.extend(bent(&lattice, &aggregation));
+    let second = shared.node_count();
+    let nodes = shared.elements()[shared.elements().len() / 2].nodes;
+    x[second + nodes[0]] = x[second + nodes[7]] + Vector3::new(1e-3, 1e-3, 1e-3);
+    let alone = shared
+        .assemble(&x[second..], &activations, None)
+        .err()
+        .ok_or("the second body fails")?;
+    for with_stiffness in [false, true] {
+        let mut matrix = system.stiffness_pattern();
+        let found = system
+            .evaluate(&x, with_stiffness.then_some(&mut matrix), Curvature::Exact)
+            .err()
+            .ok_or("the system fails")?;
+        assert_eq!(found, alone);
+    }
+    Ok(())
+}

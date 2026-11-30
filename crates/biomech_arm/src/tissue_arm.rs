@@ -251,6 +251,15 @@ pub struct BodySettings {
     /// the module description). The bound nodes are never tied. On in
     /// [`Self::with_spacing`]; off builds the bodies as before.
     pub tie_outer_nodes: bool,
+    /// With [`Self::tie_outer_nodes`], whether each whole cube and the cut
+    /// cubes tied to it share one volume law
+    /// ([`biomech::tissue::solid::Solid::with_aggregates`], lane S1 after
+    /// R34a): with one law per cube, the tied cut cubes carry a pressure no
+    /// load sets, held by hidden tie reactions, which spoils the stress at
+    /// every cut surface (`reports/r34a-traction-recovery.md`,
+    /// `reports/tissue-s1-stress.md`). Off in [`Self::with_spacing`]
+    /// (staged); ignored without ties.
+    pub aggregate_volume: bool,
     /// Whether each muscle cube's fibres take the change of length of the
     /// fibre path through it (its gain `κ` is that path's length through
     /// the belly over the optimal fibre length) rather than the belly's
@@ -353,6 +362,7 @@ impl BodySettings {
             distance_band: 0.012,
             resting_activation: 0.02,
             tie_outer_nodes: true,
+            aggregate_volume: false,
             path_gain: true,
             fibres: true,
             internal_tendons: true,
@@ -2457,12 +2467,21 @@ impl TissueArm {
                 facts.unreached_cubes = aggregation.unreached_count();
                 facts.tied_nodes = aggregation.extension.tied().len();
                 facts.free_outer_nodes = aggregation.free_outer.len();
-                solid
-                    .with_extension(aggregation.extension)
-                    .map_err(|source| TissueArmError::Lattice {
+                let lattice_error =
+                    |source: biomech::tissue::solid::SolidError| TissueArmError::Lattice {
                         muscle: body.name.clone(),
                         source: source.into(),
-                    })?
+                    };
+                let solid = solid
+                    .with_extension(aggregation.extension)
+                    .map_err(lattice_error)?;
+                if settings.aggregate_volume {
+                    solid
+                        .with_aggregates(&aggregation.roots)
+                        .map_err(lattice_error)?
+                } else {
+                    solid
+                }
             } else {
                 solid
             };
