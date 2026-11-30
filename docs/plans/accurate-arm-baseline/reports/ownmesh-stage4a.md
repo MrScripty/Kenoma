@@ -193,7 +193,17 @@ Delp's wrist-deviation strength, which stage 3's variant passed, fails again, as
 
 ## 8. Checks run
 
-- Workspace tests (measure profile), after the final base merge: 1,515 passed, 38 failed (the base's, as above), 131 ignored. Before it: 1,507 / 36 / 130.
+**After the last base merge (`c894a67f`: hand round H2r, soft-tissue rounds ST2/ST3), the variant does not build.** `KENOMA_VARIANTS=mean-bones arm_builder --variants` stops with `specification: a path point lies inside the wrapping obstacle`.
+- The committed model builds, and `arm_builder --check` passes.
+- Setting the long finger flexors' new `[operating]` poses back to `middle` does not cure it, so the cause is elsewhere in that merge. It is not located; the error names no muscle.
+- Everything in sections 1–3 was measured on the base at `7b39dec5`, and the re-fits are unchanged by the merge.
+- The variant's last workspace run, made with that build's files, is not valid for the merged base and is not quoted.
+
+- Workspace tests (measure profile, committed model):
+  - after the last base merge (`c894a67f`): 1,530 passed, 41 failed, 137 ignored;
+  - after the merge at `7b39dec5`: 1,515 / 38 / 131;
+  - before the merges: 1,507 / 36 / 130.
+  - Every failure is the base's. The three new ones after `c894a67f` are those H2r and ST2/ST3 report: the retinacula's wrist levers, the two held-tendon pulley checks, and T-F3's fat compliance. Wrist strength now passes on the base.
 - `cargo clippy --profile measure --workspace --all-targets`: see the ledger.
 - `arm_builder --check` passes before and after the merge: the committed model is unchanged.
 - `atlas_map --check`: all 7 files identical, by the documented command (`cargo run --profile measure -p bone_shape --bin atlas_map`). Built together with `arm_builder` in one cargo invocation, the binary reads differently in the last digits. Feature unification changes its floating point, so build it alone.

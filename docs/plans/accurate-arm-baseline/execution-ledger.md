@@ -3923,8 +3923,9 @@ Branch `worktree-agent-ac120e9d9bed1e41e` from `main`, fast-forwarded to `featur
 - **Fault pass corrected (committed test changed):** `real_elbow_seating::flexion_axis_against_the_humeral_shaft_bottlang` now reads the medial angle. The atlas reads 91.5° (fails; ignored with the reason), the mean bones 86.9° (pass). On the variant, `vanroy2005`'s carrying angle passes too (11.8°).
 - **Committed model unchanged:** `arm_builder --check` passes; `atlas_map --check` identical (build `bone_shape` alone: feature unification with `arm_builder` changes its last digits).
 - **Checks** (after the merge):
-  - workspace 1,515 passed, 38 failed (the base's: stage 3's 36 less H2q's two, plus S1's three tissue tests), 131 ignored;
-  - variant 1,442 / 111, the same changed outcomes as before the merge;
+  - workspace 1,515 passed, 38 failed (the base's: stage 3's 36 less H2q's two, plus S1's three tissue tests), 131 ignored after merging `7b39dec5`;
+  - variant 1,442 / 111 there, the same changed outcomes as before that merge;
+  - after merging `c894a67f` (H2r, ST2/ST3): committed 1,530 / 41 / 137, all the base's. **The variant no longer builds** ("a path point lies inside the wrapping obstacle"); the cause is not located, and H2r's operating poses are not it;
   - clippy clean;
   - sources 2,541 ok; book built; labcheck 113, 0 failed;
   - proofs not touched;
