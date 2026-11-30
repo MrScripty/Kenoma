@@ -887,6 +887,67 @@ impl Arm {
         self.model.muscles().iter().position(|m| m.name == name)
     }
 
+    /// The radius of the curve `muscle`'s first held cylinder holds it on,
+    /// as coordinate `coordinate` turns the joint in pose `q`, metres, or
+    /// `None` when the muscle has no held cylinder (hand H2s). A held
+    /// spool's own lever is its radius; where a cam shapes the tendon's
+    /// measured levers (hand H2r: FDS and FDP at the wrist), the cam adds
+    /// [`Cam::extra_arm`] at its angle in the pose, times the turn of that
+    /// angle per radian of the coordinate (a central difference over
+    /// ±0.5°), since the cam's angle follows the path's point after the
+    /// spool, which need not turn as fast as the coordinate. This is the
+    /// construction's own radius, for the held-tendon checks; it is not a
+    /// measurement.
+    pub fn held_radius(
+        &self,
+        muscle: &str,
+        coordinate: usize,
+        q: &DVector<f64>,
+    ) -> Result<Option<f64>, ArmError> {
+        let Some(definition) = self.definition.muscles.iter().find(|m| m.name == muscle) else {
+            return Err(ArmError::UnknownMuscle(muscle.into()));
+        };
+        let Some((wrap, radius)) =
+            definition
+                .wraps
+                .iter()
+                .enumerate()
+                .find_map(|(k, wrap)| match wrap.surface {
+                    Surface::Cylinder {
+                        radius, held: true, ..
+                    } => Some((k, radius)),
+                    _ => None,
+                })
+        else {
+            return Ok(None);
+        };
+        let path = &self
+            .model
+            .muscles()
+            .iter()
+            .find(|m| m.name == muscle)
+            .ok_or_else(|| ArmError::UnknownMuscle(muscle.into()))?
+            .path;
+        let Some(cam) = path.cams().iter().find(|cam| cam.wrap == wrap) else {
+            return Ok(Some(radius));
+        };
+        let skeleton = self.model.skeleton();
+        let angle = |q: &DVector<f64>| -> Result<f64, ArmError> {
+            path.cam_angle(cam, &skeleton.kinematics(q)?)
+                .map_err(|source| ArmError::Path {
+                    muscle: muscle.into(),
+                    source,
+                })
+        };
+        let step = 0.5_f64.to_radians();
+        let mut before = q.clone();
+        let mut after = q.clone();
+        before[coordinate] -= step;
+        after[coordinate] += step;
+        let rate = (angle(&after)? - angle(&before)?) / (2.0 * step);
+        Ok(Some(radius + cam.extra_arm(angle(q)?) * rate.abs()))
+    }
+
     /// Where a point given in the reference pose is when the skeleton is in
     /// the pose `kinematics`, for a point that moves with `body`.
     pub fn carried(

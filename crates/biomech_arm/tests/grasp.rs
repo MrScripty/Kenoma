@@ -195,8 +195,13 @@ fn pull(
 #[test]
 fn moment_arms_at_the_knuckles_are_the_measured_ones() -> TestResult {
     // lee2015-finger, Table 2 (index MCP, mean over 0 to 90 degrees): FDS
-    // 12.4, FDP 11.5, extensor -7.4, dorsal interosseus 6.6 mm. The tendons
-    // are held at the knuckles, so they keep them over the whole range.
+    // 12.4, FDP 11.5, extensor -7.4 mm. The tendons are held at the
+    // knuckles, so they keep them over the whole range. Hand round H2s: the
+    // lumped interossei take H2's measured levers (an1983 through
+    // valerocuevas1998, Table 1: dorsal 2.00, palmar 4.00 mm) weighted by
+    // H2's PCSAs, 2.57 mm, in place of lee2015-finger's 6.6 mm, a model value
+    // fitted to what deshpande2008 and mirakhorlo2018 show is an1983's
+    // lumbrical curve.
     let arm = grasping_arm()?;
     for (muscle, measured) in [
         ("flexor_digitorum_superficialis", 12.4),
@@ -204,7 +209,7 @@ fn moment_arms_at_the_knuckles_are_the_measured_ones() -> TestResult {
         ("extensor_digitorum", -7.4),
         ("extensor_indicis", -7.4),
         ("extensor_digiti_minimi", -7.4),
-        ("interossei", 6.6),
+        ("interossei", 2.57),
     ] {
         for degrees in [0.0, 30.0, 61.0, 90.0] {
             let q = with_grasp(&arm, pose(&arm, &[("elbow_flexion", 90.0)])?, degrees)?;
@@ -445,6 +450,56 @@ fn diagnose_the_held_grip_without_the_interossei() -> TestResult {
             100.0 * (1.0 - blocked / blocked0)
         );
     }
+    Ok(())
+}
+
+/// Hand round H2s (R46a section 5 item 3; the lead's decision): the grip
+/// with an ulnar nerve block at the wrist, printed against the measured
+/// losses, H1's side. A wrist-level ulnar block paralyses every interosseus
+/// (with lumbricals 3 and 4 and the hypothenar muscles, which H1 does not
+/// have) and spares FDP; in H1 it is the lumped interossei off. Measured,
+/// healthy volunteers, within-subject, mepivacaine at the wrist, a
+/// dynamometer in the self-selected posture: `kozin1999` −38 % (21, both
+/// sexes, the split not found) and `wachter2018ulnar` −26.9 % (25, sex not
+/// reported), both read as abstracts only. Both include the block's loss of
+/// sensation, so they are upper bounds on the motor share; a median block
+/// at the wrist, which paralyses only muscles that work little in a power
+/// grip, costs −32 % and −13.4 % (`kozin1999`, `wachter2018median`), so
+/// the motor share is at least about 6.0 to 13.5 points (derived, rough;
+/// R46a section 1.1). The wrist is the self-selected 35° of extension
+/// (`odriscoll1992grip`), held by the model's own muscles as a person
+/// holds it, and braced for comparison.
+///
+/// It stays a print: by the registry's rule an abstract cannot be an
+/// acceptance target. Once a full text is read the window becomes the
+/// measured loss as the upper bound and the median-corrected floor as the
+/// lower (judged; data request 1.R46a).
+#[test]
+fn the_grip_without_the_ulnar_intrinsics_against_the_nerve_blocks() -> TestResult {
+    let arm = grasping_arm()?;
+    let self_selected = -35.0;
+    let (held, _) = grip_with_the_wrist_held(&arm, self_selected)?;
+    let (held_blocked, _) =
+        grip_with_the_wrist_held_blocking(&arm, self_selected, &["interossei"])?;
+    let held_loss = 1.0 - held_blocked / held;
+    let braced = grip(&arm, self_selected)?;
+    let mut without = arm.definition.clone();
+    for muscle in &mut without.muscles {
+        if muscle.name == "interossei" {
+            muscle.peak_force = 1e-9;
+        }
+    }
+    let braced_blocked = grip(&Arm::assemble(without, Tendon::Rigid)?, self_selected)?;
+    let braced_loss = 1.0 - braced_blocked / braced;
+    println!(
+        "H1, wrist at {self_selected:.0}°: held {held:.1} -> {held_blocked:.1} N ({:.1} % less); braced {braced:.1} -> {braced_blocked:.1} N ({:.1} % less)",
+        100.0 * held_loss,
+        100.0 * braced_loss
+    );
+    println!(
+        "measured ulnar block at the wrist (abstracts): kozin1999 38 %, wachter2018ulnar 26.9 %; less the median block's 32 and 13.4 %: a motor floor of about 6.0 to 13.5 points (derived)"
+    );
+    assert!(held_loss >= 0.0 && braced_loss >= 0.0);
     Ok(())
 }
 

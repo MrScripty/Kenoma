@@ -3914,6 +3914,15 @@ Report: `reports/soft-tissue-st2-st3.md`. Branch from `feature/accurate-arm-base
 - **Records:** `reference/sources/r46a.toml` (9 new); `goislard2012` (full), `kozin1999`, `koh2006b`, `buford2005` updated; data requests 1.R46a (listed, not sent); roadmap hand entry.
 - **Checks:** `sources.py check` ok; clippy (the two test targets) clean; the script's checks ok. No workspace run (low-resource lane).
 
+## 2026-11-30 — Hand round H2s: one measured interossei lever for both hands; H2's phalanx loads traced; wrist windows restated
+
+- **Report:** `reports/hand-h2s.md`. One research helper (downloads in `local/research-data/h2s-helper/`). 45 W; measure profile only.
+- **Model:** `[grasp] intrinsic.moment_arm_m` 0.0066 → 0.00257 (`an1983` via `valerocuevas1998`, dorsal 2.0 / palmar 4.0 mm, by H2's PCSAs; `lee2015-finger`'s 6.6 mm was fitted to a mislabelled curve, `an1983`'s lumbrical). `arm.json` rebuilt; register entry `pooled`.
+- **Code:** `MusclePath::cam_angle`; `Arm::held_radius`; the held-tendons laboratory plots the cam's radius. Tests: `horii1993`'s window holds FDS/FDP to their own levers (printed); the two pulley checks against the cam's radius (radius-borne geometry derived); ulnar-block grip printed on both hands; `diagnose_the_proximal_phalanges_in_the_grip` (ignored); T-G1 prints phalanx shares beside `neumann2019grip`.
+- **Results:** H1 interossei 96.9 → 38.7 N (27 → 13 %). Braced loss at 30° 19.4 → 23.2 % (46.3), held at 45° 22.9 → 28.9 % (43.6): fail. Grip 323 N self-selected (−0.60 SD), strongest 353 N: pass. Squeeze 3.62 → 4.24 N/N: fails (was a fault pass). Ulnar block: H1 13.6 % held, H2 0 %. H2 T-G1 337 N unchanged, provisional: the proximal pads lie on the palm's side; the grip is PIP-limited; 204 N without friction.
+- **Workspace:** 1,531 passed, 43 failed, 139 ignored (36 against measurement, 3 held-kilogram controller checks newly failing, 3 base tissue, desktop); merged with stage 4a (Bottlang medial axis counted): 44 failed, 138 ignored. Re-pinned model-own: `arm_catchup` ×2, `real_elbow` grasped energy, `atlas_shoulder` reckoning window.
+- **Records:** `reference/sources/hand-h2s.toml` (3 new); `lee2015-finger`, `an1983` updated; data requests 1.H2s (listed, not sent); roadmap; book-pass H2s; chapters grasp, fingers, retinacula, whole-arm-1d, disagreements.
+
 ## 2026-11-30 — Research lane R47a: skin pre-tension, the two fat layers, the pads and a like-for-like probe model
 
 - **Report:** `reports/r47a-skin-tension-fat-layers.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed. One research helper surveyed the pads and the fossae.
