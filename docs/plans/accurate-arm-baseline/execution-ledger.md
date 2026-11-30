@@ -3871,3 +3871,20 @@ Report: `reports/tissue-s1-stress.md`. Branch from `feature/accurate-arm-baselin
 - **Proposal:** a build lane in seven steps (report section 5). It starts with a diagnosis, then measured levers, the MVC anchor (FDP and FPL judged), and H1's tendons given H2's measured excursion. Nothing is to be tuned to the targets.
 - **Records:** `reference/sources/r45a.toml` (7 new sources); `data-requests.md` 1.R45a (listed, not sent); roadmap hand entry. No book-pass items: no chapter quote changed.
 - **Checks:** `sources.py check`, 2,541 ok.
+
+## 2026-11-30 — Hand round H2r: the finger flexors' wrist levers and operating lengths from measurement
+
+- **Report:** `reports/hand-h2r.md`. R45a section 5's build order, steps 1 to 6. One research helper (read `armstrong1978` in full).
+- **Model:**
+  - FDS and FDP wrist levers from `rolecki1978` (the four hands' means by number: 14.9 / 10.3 and 14.8 / 9.3 mm, flexion / extension), by a cam on the held wrist cylinder. The cam's cylinder stays on the radius (`carpus::carry_wraps`), because on the proximal row it fed deviation.
+  - New builder rule (`[operating]` `digits_straight`, `activation`; `arm_builder/src/finger_anchor.rs`): FDS at optimal length at 0.96 with the tendon in balance, wrist 0, digits straight, elbow 60° (`hauraix2018`, derived). FDP and FPL take the same rule (judged).
+  - H1's tendons take H2's PIP and DIP excursion to `shimawaki2019`'s grip posture (`GraspTendon::interphalangeal_excursion`; FDS 5.1, FDP 8.5 mm).
+  - Cams scale with stature.
+- **Results:**
+  - Braced grip loss at 30° 5.7 → 19.4 % (`bhardwaj2011` 46.3); held at 45° 12.3 → 22.9 % (`mogk2003` 43.6). Both still fail.
+  - The long flexors alone lose 27 % and 45 %; the lumped interossei's constant 97 N (27 % of the neutral grip) dilutes the loss.
+  - Delp bending at 40°: +1.60 → +2.37 SD, with the peak now at 9° of flexion. Holzbaur's men pass in flexion (0.93).
+  - New failures: the held-tendons window (FDS, FDP; `horii1993` is for the wrist muscles) and two pulley construction checks. These are fault passes removed, reported, not loosened.
+- **Re-pinned (model-own):** `atlas_shoulder` ×3, `real_elbow` energy table, wrist-strength lab, grasp and beside-the-bodies labs, fit-to-person table and 81.75 N·m. Chapters followed.
+- **Records:** `reference/sources/hand-h2r.toml` (6 new), `armstrong1978` updated; register entries for the new spec values; `data-requests.md` 1.H2r (listed, not sent); roadmap hand entry; book-pass items.
+- **Checks:** see the report, sections 4 and 6.

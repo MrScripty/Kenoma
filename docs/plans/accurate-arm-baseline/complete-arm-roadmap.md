@@ -195,6 +195,17 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - the model's wrist levers (10.8, 8.5 mm) are short of the cadavers' (`rolecki1978`, sexes weighted equally: 16.4, 16.4 mm).
 
   With both closed, the derived braced loss is 33–37 % at 30° and 52–57 % at 45° (measured 46 % and 44 %). *Next (build lane, report section 5):* diagnose the H1 and H2 fibre lengths; check the wrist levers; take the MVC anchor (FDP and FPL judged); give H1's tendons H2's measured excursion; re-run with no window loosened. Lessons: before blaming an operating rule, check what the lumped joint leaves out of the excursion; a model-mediated "muscle near optimum" claim is only as good as its levers.
+- **Hand round H2r** (2026-11-30, `reports/hand-h2r.md`). R45a's build order carried out.
+  - The long finger flexors' wrist levers come from their own measured excursions: `rolecki1978`, very probably the same four hands as `armstrong1978`, whose two reports disagree on the hands' sex. The levers are larger bent toward the palm, and the model gets them by a cam on the held cylinder.
+  - FDS sits at its optimal length at maximal effort with the wrist and digits straight (`hauraix2018`, men only); FDP and FPL take the same rule by judgement.
+  - H1's tendons take H2's PIP and DIP excursion.
+  - The bent-wrist grip loses 19 % braced (46 measured) and 23 % held (44 measured); both still fail. The long flexors themselves now lose about what people lose, but the lumped interossei's constant 27 % share dilutes the loss.
+  - Delp's bending at 40° rose to +2.37 SD, with its peak moved toward his; the held-tendons window now fails for FDS and FDP (a fault pass removed).
+  - Lessons:
+    - a cam whose angle is measured on a carried body follows every joint that moves that body (here wrist deviation): check the other joints' levers after adding one;
+    - an anchor set on a muscle holds for its split slips only as far as their tendons are as long;
+    - a constant contributor that does not cross the joint (the lumped interossei) sets how much of a joint-angle effect the whole can show.
+  - *Next:* the intrinsics' share of a power grip (lead); the lead's decision on the held-tendons window and the pulley checks; FPL's levers (`thoreson2020`); a slip-by-slip anchor.
 - **Passive round M2** (2026-11-29, `reports/passive-m2.md`). The lead's decisions after R43a.
   - Frey-Law is compared like for like, less the model's relaxed moment (15°: −2.03 → −2.11 SD, still failing).
   - `pinter2010`'s measured angles give a printed check: set 15° ≈ a measured 35°, −1.09 SD. Two new shape tests against measured angles: flexion fails narrowly (−2.08) and agrees near extension; extension fails (+3.27 at 20°, the model's extension torque nearly flat).

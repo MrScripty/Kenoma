@@ -200,6 +200,23 @@ fn diagnose_the_finger_flexors_lengths_and_wrist_levers() -> TestResult {
             fibre(&h1, muscle, &q1, a)?
         );
     }
+    // The anchor is set on the arm's muscle; each H2 slip keeps its fibre
+    // length at the atlas posture with its own slack length, so a slip whose
+    // tendon is much longer stretches more at the same force.
+    let base = common::variant::arm(Tendon::Rigid)?;
+    for muscle in FLEXORS {
+        let slack = |arm: &Arm, name: &str| -> Result<f64, Box<dyn Error>> {
+            Ok(arm.model.muscles()[arm.muscle(name).ok_or("no muscle")?]
+                .parameters
+                .tendon_slack_length
+                * 1e3)
+        };
+        let (mean, low, high) = over_slips(&h2, muscle, |m| slack(&h2, m))?;
+        println!(
+            "  {muscle}: slack {:.1} mm in the arm, {mean:.1} ({low:.1}-{high:.1}) mm in H2's slips",
+            slack(&base, muscle)?
+        );
+    }
     println!("\n(b, c) the grip (elbow 90°, forearm 0): H2 at the measured posture, H1 at closure; rigid / in balance");
     for wrist in [0.0, 30.0, 45.0] {
         println!("  wrist {wrist:.0}° of flexion");

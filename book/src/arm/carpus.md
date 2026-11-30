@@ -205,14 +205,14 @@ In words: the pisiform bends almost three quarters as far as the hand, as the ro
 
 $$\text{SD} = \frac{2.62 \times \sqrt{10}}{2.262} = \frac{2.62 \times 3.162}{2.262} = 3.66 \text{ N}\cdot\text{m}.$$
 
-**The three tests** (built in carpus round 5; the model's values are hand round H2k's, which moved the thumb's tendons with its seated metacarpal; carpus round 7's in brackets). They replace the two checks that compared a thumb-up sweep with Delp's figures. The windows are unchanged: one SD for bending and for tilting towards the little finger, 1.5 SD towards the thumb.
+**The three tests** (built in carpus round 5; the model's values are hand round H2r's, which gave the finger flexors their measured wrist levers and operating length; hand round H2k's in brackets). They replace the two checks that compared a thumb-up sweep with Delp's figures. The windows are unchanged: one SD for bending and for tilting towards the little finger, 1.5 SD towards the thumb.
 
 | Test | Delp | Model | Verdict |
 |---|---|---|---|
-| Bending at 40°, thumb up (`wrist_flexion_moment_at_40_degrees_compared_with_the_ten_men_s_mean`) | 11.1 N·m (SD 3.66, derived) | 17.0 N·m, +1.60 SD (17.1, +1.63) | **fails** |
-| The greatest tilt towards the little finger of the three angles, palm down (`wrist_deviation_strength_compared_with_delp_1996_in_its_posture`) | 9.5 N·m (SD 2.2) | 7.89 N·m, −0.73 SD (7.94, −0.71) | passes |
-| The same at the neutral wrist | 9.1 N·m (SD 2.2, judged: the peak's) | 6.71 N·m, −1.09 SD (6.66, −1.11) | **fails** |
-| The greatest tilt towards the thumb | 11 N·m (SD 2) | 10.48 N·m, −0.26 SD (10.54, −0.23) | passes |
+| Bending at 40°, thumb up (`wrist_flexion_moment_at_40_degrees_compared_with_the_ten_men_s_mean`) | 11.1 N·m (SD 3.66, derived) | 19.8 N·m, +2.37 SD (17.0, +1.60) | **fails** |
+| The greatest tilt towards the little finger of the three angles, palm down (`wrist_deviation_strength_compared_with_delp_1996_in_its_posture`) | 9.5 N·m (SD 2.2) | 8.65 N·m, −0.38 SD (7.89, −0.73) | passes |
+| The same at the neutral wrist | 9.1 N·m (SD 2.2, judged: the peak's) | 6.80 N·m, −1.05 SD (6.71, −1.09) | **fails** |
+| The greatest tilt towards the thumb | 11 N·m (SD 2) | 10.50 N·m, −0.25 SD (10.48, −0.26) | passes |
 | Every value of Table 1 inside the ten men's range (`wrist_deviation_moments_at_delp_1996_s_three_positions_lie_in_the_ten_men_s_ranges`) | six ranges | 2 of 6 inside | **fails** |
 
 **The posture.** Palm down is the end of the model's pronation range, 76.9°, which is 13° short of a full 90° (**judged**). The wrist goes to 24° towards the thumb, the model's limit, where Delp's men averaged 29°.
@@ -221,23 +221,24 @@ $$\text{SD} = \frac{2.62 \times \sqrt{10}}{2.262} = \frac{2.62 \times 3.162}{2.2
 
 | Wrist angle | −80° | −60° | −40° | −20° | 0° | 20° | 40° | 60° | 80° |
 |---|---|---|---|---|---|---|---|---|---|
-| Model | 5.5 (at −79°) | 11.9 | 18.4 | 19.0 | 18.7 | 17.9 | 17.0 | 14.0 | 11.3 |
+| Model | 5.8 (at −79°) | 12.2 | 18.4 | 18.4 | 20.7 | 21.9 | 19.8 | 15.7 | 11.8 |
+| Model before hand round H2r | 5.5 (at −79°) | 11.9 | 18.4 | 19.0 | 18.7 | 17.9 | 17.0 | 14.0 | 11.3 |
 | Delp, mean | 4.4 | 5.0 | 6.5 | 8.1 | 9.6 | 10.4 | 11.1 | 10.4 | 8.8 |
 
-The model's flexors are strongest with the wrist bent back, where the men's were weakest. One thing is still not matched: Delp's rubber-banded fingers. The model's hand is one rigid body, with the fingers as the atlas draws them. Flexed fingers would shorten the long finger flexors by an amount no source gives for this posture, so this is the largest unlike element left in the bending test (**judged**). The staged hand, H2, with its finger joints, could hold the fingers as Delp's were.
+Until hand round H2r the model's flexors were strongest with the wrist bent back, where the men's were weakest. With the finger flexors' measured levers, larger bent toward the palm than bent back ([Holding a weight with the fingers](grasp.md)), the model's curve now peaks at 9° toward the palm (23.0 N·m), nearer the men's 40°, but it is higher everywhere toward the palm: 19.8 N·m at 40°, 2.37 SD above the men's mean, where it was 1.60. The shape moved toward the measurement and the size away from it; both are reported, and nothing was tuned. One thing is still not matched: Delp's rubber-banded fingers. The model's hand is one rigid body, with the fingers as the atlas draws them. Flexed fingers would shorten the long finger flexors by an amount no source gives for this posture, so this is the largest unlike element left in the bending test (**judged**). The staged hand, H2, with its finger joints, could hold the fingers as Delp's were.
 
 **Table 1, and two passes that came from a fault.** Each of Table 1's six values against the ten men's range, with the pisiform on the row until carpus round 7 and as measured since (N·m):
 
 | Position, muscles | Delp's mean (least to greatest) | On the row | Model | Inside? |
 |---|---|---|---|---|
-| Full tilt towards the thumb (24°), the muscles that tilt towards the little finger | 6.1 (2.0 to 11.9) | 2.32 | 4.04 | yes |
-| Full tilt towards the thumb, the muscles that tilt towards it | 7.6 (4.4 to 10.4) | 10.57 | 10.48 | no |
-| Neutral, towards the little finger | 9.1 (5.9 to 11.9) | 5.48 | 6.71 | yes |
-| Neutral, towards the thumb | 11.0 (7.9 to 15.3) | 5.88 | 5.83 | no |
-| Full tilt towards the little finger (35°), the muscles that tilt towards it | 2.8 (2.3 to 7.3) | 4.27, from the fault | 7.89 | no |
-| Full tilt towards the little finger, the muscles that tilt towards the thumb | 6.9 (1.4 to 12.4) | 4.61, from the fault | −1.80 | no |
+| Full tilt towards the thumb (24°), the muscles that tilt towards the little finger | 6.1 (2.0 to 11.9) | 2.32 | 4.02 | yes |
+| Full tilt towards the thumb, the muscles that tilt towards it | 7.6 (4.4 to 10.4) | 10.57 | 10.50 | no |
+| Neutral, towards the little finger | 9.1 (5.9 to 11.9) | 5.48 | 6.80 | yes |
+| Neutral, towards the thumb | 11.0 (7.9 to 15.3) | 5.88 | 5.74 | no |
+| Full tilt towards the little finger (35°), the muscles that tilt towards it | 2.8 (2.3 to 7.3) | 4.27, from the fault | 8.65 | no |
+| Full tilt towards the little finger, the muscles that tilt towards the thumb | 6.9 (1.4 to 12.4) | 4.61, from the fault | −2.56 | no |
 
-(The model's column is hand round H2k's; with the thumb's metacarpal on the capitate, as in carpus round 7, it read 3.98, 10.54, 6.66, 5.88, 7.94 and −1.85.)
+(The model's column is hand round H2r's; hand round H2k's read 4.04, 10.48, 6.71, 5.83, 7.89 and −1.80, and with the thumb's metacarpal on the capitate, as in carpus round 7, 3.98, 10.54, 6.66, 5.88, 7.94 and −1.85. The finger flexors' new levers act about the flexion axis; their cam's cylinder stays on the radius, so that the proximal row's turn with tilting does not feed it, and the tilting moments moved by less than 0.8 N·m.)
 
 On the row, the last two rows were inside their ranges only because FCU's lever had flipped by 30°: FCU then pulled with the muscles that tilt towards the thumb, adding to their moment and taking from the other side's. By the owner's rule they were not passes. With the measured pisiform FCU stays a muscle of the little-finger side, and the honest result shows:
 
@@ -257,12 +258,12 @@ Each test has its own slider, and the readouts give both tests at once; the test
 
 <kenoma-lab name="wrist-strength"></kenoma-lab>
 
-1. **The test at 40°.** The lab opens thumb up, with the wrist bent 40° toward the palm. The model holds 16.98 N·m; the men's mean there was 11.1 N·m, with a standard deviation (SD) of 3.66 N·m worked out from the interval (the worked example above). The model is 1.60 SD too strong. The test allows 1 SD, so **it fails**.
-2. **The shape is wrong.** Set the wrist to −40°, bent back. The model holds 18.36 N·m; the men's mean was 6.5 N·m. The readouts also give each curve's greatest value. The model's bending moment is greatest, 19.17 N·m, with the wrist bent back 41°. Each man's own greatest lay between 5.2 and 18.7 N·m, and came with the wrist bent toward the palm, from 0° to 70°. So the model's strongest bend is stronger than any of the ten men's, and in the wrong place: its wrist flexors are strongest where the men's were weakest. The straightening moment's greatest, 6.83 N·m at 24° bent back, lies inside the men's range of 3.4 to 9.4 N·m; that is printed, not tested.
-3. **Tilt, palm down.** Choose the second test. With the wrist straight, the model holds 6.71 N·m toward the little finger and 5.83 N·m toward the thumb. The men's means were 9.1 and 11.0 N·m. Toward the little finger the model is inside the men's range, 5.9 to 11.9, though below their mean (the table above scores it −1.09 SD, a failure). Toward the thumb it is weaker than every one of the ten men, the weakest of whom held 7.9 N·m.
-4. **Full tilt toward the thumb.** Set the tilt to −24°, the end of the model's range (the men averaged 29°). Toward the little finger the model holds 4.04 N·m, inside the men's range of 2.0 to 11.9. Toward the thumb it holds 10.48 N·m, just above the strongest man's 10.4: outside.
-5. **Full tilt toward the little finger.** Set the tilt to 35°. The model holds 7.89 N·m toward the little finger, above the strongest man's 7.3, where the men were at their weakest. Toward the thumb it reads −1.80 N·m: negative, so even with the muscles on the thumb side pulling as hard as the test drives them, the wrist would be pulled further toward the little finger. The men held 1.4 to 12.4 N·m. Both are outside, and the readout counts 2 of Table 1's 6 values inside the ten men's ranges: the test, which asks for all six, **fails**. These are honest failures. Before carpus round 7 the two values here were inside their ranges only because FCU's lever had flipped (the fault described above), and a pass that comes from a fault does not count.
-6. **The greatest of the three.** The readouts also compare the model's greatest moment of the three positions each way with the mean of each man's own greatest. Toward the little finger it is the 7.89 N·m at full tilt, 0.73 SD below the men's mean of 9.5 N·m: inside the 1 SD the test allows, so that check passes, but only by being in the wrong place, a pass of the wrong shape (**judged**). Toward the thumb it is 10.48 N·m, 0.26 SD below 11 N·m: inside the 1.5 SD allowed.
+1. **The test at 40°.** The lab opens thumb up, with the wrist bent 40° toward the palm. The model holds 19.78 N·m; the men's mean there was 11.1 N·m, with a standard deviation (SD) of 3.66 N·m worked out from the interval (the worked example above). The model is 2.37 SD too strong (1.60 SD before hand round H2r gave the finger flexors their measured levers). The test allows 1 SD, so **it fails**.
+2. **The shape.** Set the wrist to −40°, bent back. The model holds 18.37 N·m; the men's mean was 6.5 N·m. The readouts also give each curve's greatest value. The model's bending moment is greatest, 23.03 N·m, with the wrist bent 9° toward the palm. Each man's own greatest lay between 5.2 and 18.7 N·m, and came with the wrist bent toward the palm, from 0° to 70°. So the model's strongest bend is now in the men's range of angles but stronger than any of the ten men's. Until hand round H2r it was 19.17 N·m with the wrist bent back 41°, where the men were weakest. The straightening moment's greatest, 6.89 N·m at 15° bent back, lies inside the men's range of 3.4 to 9.4 N·m; that is printed, not tested.
+3. **Tilt, palm down.** Choose the second test. With the wrist straight, the model holds 6.80 N·m toward the little finger and 5.74 N·m toward the thumb. The men's means were 9.1 and 11.0 N·m. Toward the little finger the model is inside the men's range, 5.9 to 11.9, though below their mean (the table above scores it −1.05 SD, a failure). Toward the thumb it is weaker than every one of the ten men, the weakest of whom held 7.9 N·m.
+4. **Full tilt toward the thumb.** Set the tilt to −24°, the end of the model's range (the men averaged 29°). Toward the little finger the model holds 4.02 N·m, inside the men's range of 2.0 to 11.9. Toward the thumb it holds 10.50 N·m, just above the strongest man's 10.4: outside.
+5. **Full tilt toward the little finger.** Set the tilt to 35°. The model holds 8.65 N·m toward the little finger, above the strongest man's 7.3, where the men were at their weakest. Toward the thumb it reads −2.56 N·m: negative, so even with the muscles on the thumb side pulling as hard as the test drives them, the wrist would be pulled further toward the little finger. The men held 1.4 to 12.4 N·m. Both are outside, and the readout counts 2 of Table 1's 6 values inside the ten men's ranges: the test, which asks for all six, **fails**. These are honest failures. Before carpus round 7 the two values here were inside their ranges only because FCU's lever had flipped (the fault described above), and a pass that comes from a fault does not count.
+6. **The greatest of the three.** The readouts also compare the model's greatest moment of the three positions each way with the mean of each man's own greatest. Toward the little finger it is the 8.65 N·m at full tilt, 0.38 SD below the men's mean of 9.5 N·m: inside the 1 SD the test allows, so that check passes, but only by being in the wrong place, a pass of the wrong shape (**judged**). Toward the thumb it is 10.50 N·m, 0.25 SD below 11 N·m: inside the 1.5 SD allowed.
 7. **Watch it sweep.** Press **Play**. The chosen test's angle sweeps across the model's range, and the drawing follows. The muscles drawn in one colour turn the wrist the tested way, those in the other colour the opposite way; the labels name the muscle with the longest lever on each side.
 
 **What the laboratory leaves out.** Delp's men held their finger joints bent with rubber bands; the model's hand is one rigid body with the fingers as the atlas draws them. The model's shoulder hangs, where the men's was raised 90° to the side; no muscle that crosses the wrist crosses the shoulder, so this changes no moment. Delp did not record the men's height or mass, so the model is not scaled. The bone surfaces drawn are from BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International ([licence](../appendix/sources.md#bodyparts3d-licence)).
@@ -309,7 +310,7 @@ The seat described above was fitted to joint spaces read from CT. CT reads a nar
 - On the little-finger side, ECU sits in its measured groove, and its tilting lever lies inside the measured range. As the forearm turns, though, it falls where measurements rise, because the point that holds it turns with the ulna. That test fails.
 - FCU's levers, pooled over three series, are near the model's on average. Its curve does not fall through zero as Loren's does; the crossing at 27° it had until carpus round 7 was an artefact of the pisiform riding on the row.
 - In 60 living wrists the pisiform bends with the hand but hardly rolls back with the row, and Moojen's 11 wrists agree. Since carpus round 7 the model's pisiform turns as they measured and sits where they put it. Two of Delp's checks that passed only through the artefact now fail, as they should, and FCU's lever at 20° of tilt is 2.1 SD above Loren's.
-- Delp's tests are now like for like: his mean curve, not the mean of his men's peaks, and his palm-down posture at his three wrist angles. Bending at 40° (+1.60 SD), the neutral wrist's tilt towards the little finger (−1.09 SD) and Table 1's ranges fail; the greatest tilts both ways pass.
+- Delp's tests are now like for like: his mean curve, not the mean of his men's peaks, and his palm-down posture at his three wrist angles. Bending at 40° (+2.37 SD since hand round H2r, +1.60 before), the neutral wrist's tilt towards the little finger (−1.05 SD) and Table 1's ranges fail; the greatest tilts both ways pass.
 - Corrected for CT's bias, the wrist's joint spaces ask for the carpus to open about 1 mm at every narrow joint. The re-seat that does so fits 14 of 17 spaces. It was kept staged by a measured check of FCU's lever that the committed model now fails as well, and it has not been judged again since.
 - The thumb's metacarpal is carried by the trapezium, not the capitate, and sits on it where the Brown database's 60 wrists put it: 0.54 mm away, where it had lain 2.5 mm inside.
 
