@@ -276,4 +276,26 @@ Used and already registered: `naito1998`, `grinspan2023`, `murray2002`, `ettema1
 
 ## 7. Checks
 
-See the execution-ledger entry for the final counts. The workspace, clippy, `arm_builder --check`, `sources.py check`, the book and labcheck were run after the final merge.
+The base (`82144145`) did not move during the lane, so no merge was needed.
+
+- **Workspace** (`cargo test --profile measure --workspace --no-fail-fast`, `-j 4`, `nice -n 10`): **1,491 passed, 32 failed, 126 ignored.**
+  - **4 are this lane's new measured tests** (sections 1.2 and 2). Each fails against measurement; none is loosened.
+  - **28 are the base's**, the set H2j's ledger lists:
+    - wrist strength and deviation ×6;
+    - carpus rounds 4 and 6 ×4;
+    - CT windows ×2;
+    - fibre reach ×2;
+    - Frey-Law;
+    - `pinter2010` ×2;
+    - the held-weight squeeze;
+    - the hand's six;
+    - the ulnar strains ×2;
+    - `arm_catchup` grip;
+    - the headless render.
+- `cargo clippy --profile measure --workspace --all-targets -- -D warnings`: clean.
+- `cargo run -p arm_builder -- --check`: passes. `--volume` was not run; the volume is not touched.
+- `python3 tools/book/sources.py check`: 2,483 sources ok.
+- `./book/build.sh`: built.
+- `node tools/labcheck/labcheck.mjs`: 112 laboratories, 0 failed.
+- `proofs/check.sh`: not run; no proof was touched.
+- **Disk:** 41 GB free at the lowest. The measure profile plus the book's WebAssembly release build.
