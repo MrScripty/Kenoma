@@ -596,6 +596,14 @@ All listed, not sent.
 | Popp WL et al. (2023) (`popp2023wrist`), full text | [10.1152/jn.00420.2020](https://doi.org/10.1152/jn.00420.2020) | FDI's EMG against wrist angle at maximal precision grip (11 angles) | R46a 2 | library |
 | New measurement: interossei EMG (fine wire) or an ulnar block's grip loss at maximal cylinder grip with the wrist braced at 30° of extension, 0, and 30° and 45° of flexion, women and men | | Whether the intrinsics' share changes with the wrist; no study measured it | R46a 2 | researchers |
 
+### 1.H2s From hand round H2s (one interossei lever for both hands; H2's phalanx loads, `hand-h2s.md`)
+
+All listed, not sent.
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| An KN et al. (1983) (`an1983`), full text (also in 1.R46a) | [10.1016/0021-9290(83)90074-X](https://doi.org/10.1016/0021-9290(83)90074-X) | Both hands' interossei levers now rest on it, through `valerocuevas1998`'s table and one specimen's curves read from figures: the seven specimens' levers against MCP angle, their sex, and whether the curves are one specimen's or a mean | H2s 1 | library |
+| Mühldorfer-Fodor M et al. (2017), full text | [10.1016/j.jht.2016.10.009](https://doi.org/10.1016/j.jht.2016.10.009) | Phalanx-by-phalanx loads of a maximal cylinder grip in 152 people on the same pressure mat as `neumann2019grip`, by sex if given: a second like-for-like target for H2's per-finger loads | H2s 2.3 | library |
 
 ### 1.ST3 From soft-tissue rounds ST2/ST3 (skin, fat and pads, `soft-tissue-st2-st3.md`)
 

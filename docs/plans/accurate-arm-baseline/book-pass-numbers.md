@@ -3098,3 +3098,12 @@ No model number changed, so no chapter quote moves. **For the book lane (when `a
 - The lumped interossei are a constant 96.9 N, 27.4 % of the braced neutral grip. The chapter could say what the measurements bound: a wrist-level ulnar block costs 27–38 % of grip, sensory loss included (`kozin1999`, `wachter2018ulnar`, abstracts). The interossei's EMG is low in a maximal cylinder grip (`buchholz2001`). No study measures the share against wrist angle.
 - The constant share is why the bent-wrist grip loses less than the long flexors do (19.4 against 26.7 % at 30°, braced).
 - Glossary candidate: **ulnar nerve block** (what it paralyses and spares at the wrist).
+
+## H2s — hand round H2s (one interossei lever for both hands; `reports/hand-h2s.md`)
+
+Applied in this round: `arm/grasp.md` (the lever, the worked example, the lab steps, the grip and bent-wrist numbers, the squeeze, the 30° gap, the summary; R46a's two suggestions), `arm/fingers.md` (T-G1's numbers, the phalanx loads, the ulnar block), `muscle/retinacula.md` (the restated window), `accuracy/disagreements.md` (the bent-wrist grip, the held tendons, the squeeze, the counts).
+
+**Still to bring up to date (for the book lane; re-measure first):**
+- `arm/grasp.md` "A curl held by friction": FDS + FDP and the interossei's range in the 2 kg curl and the wrist's and elbow's tendon totals are H2r's (24–110 N, 11–53 N, 156 and 474 N); the curl test prints the new ones (report section 6).
+- `arm/limits.md`: the grasp row, if it names the interossei's lever or the squeeze test.
+- Glossary candidates: **ulnar nerve block**; **split handle** (a dynamometer handle in two halves, read across the split).
