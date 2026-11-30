@@ -3730,6 +3730,29 @@ working branch at `7a2f491c` (`482663fc`) before the workspace run. No helper. 4
 - **Records:** roadmap row and step 10; `book-pass-numbers.md` "From neurovascular round 4"; data requests 1.NV4.
 - **After merging `614c3c59`** (carpus round 6's pisiform): `nerves.json` regenerated; Mihata 6.84 % (passes), wrist 0.08 % and Table 1 0.10–0.14 mm (fail), slack length 738 mm, frictionless 2.07 %, living wrist moment 0.16 %; chapters re-measured, `arm_nerves` 3/3, `nerves` 17/19 (report 6b).
 
+## 2026-11-30 — Hand round H2p: the three-jaw chuck like for like; H1's interossei on H2's rule; the thumb MCP's sideways range
+
+Branch `worktree-agent-ad5af45b5e84ed55b` from `feature/accurate-arm-baseline` at `1bf7a6d8`. Report: `reports/hand-h2p.md`. One research helper (a measured chuck posture; the thumb MCP's sideways range). CPU 45 W; no wall time compared.
+
+- **Built (test, like for like):** the palmar pinch is Massy-Westropp's three-jaw chuck.
+  - The thumb's pulp presses one jaw; the index's and the middle's pulps press the other, 10 mm across (judged).
+  - The load is shared equally (`baudbovy2001`, abstract), and fourteen coordinates are balanced (`Contact` with several fingers).
+  - The posture is gathered from measurements: `gryson2023` (thumb MCP, maximal palmar pinch, 141 M / 159 F, sexes equal), `curran2019` (IP), `cooney1981` (CMC), `goislard2014` (MCP abduction) and `shimawaki2020` (index; the middle judged equal).
+  - The two-digit palmar assertion is replaced.
+- **Adopted (derived, `tools/research/h2p/h1_interossei.py --check`):** H1's lump is H2's seven interossei together, 6.71 → 9.20 cm² and 25 → 32.0 mm. `models/arm/register/arm.toml` is updated.
+- **Adopted (derived):** the thumb MCP's sideways range is −15.6 / +18.7°: the arcs of `hamann2014` and `tanaka2024` (34.3°), split as `engelhardt2016`'s passive child ranges split.
+- **Tests:**
+  - **Chuck:** 0.67 kg (−2.98 SD), only at the CMC's flexion stop. It holds 0 N unrestrained, and the run stopped at the 30-round cap. Over the judged gap, share and CMC it gives 0.64–1.42 kg, always at the stop.
+  - **Tip:** 0.24 → 0.21 kg (−2.59 SD), with the MCP abduction unclamped at 17.3° and no collapse motion.
+  - **Unchanged:** key 0.71 kg; T-P3, T-P4, T-P5, `valerio2024` and T-F2.
+  - **Default grip:** 406 → 434 N (+0.24 SD); 386 → 415 N at 35° of extension.
+  - **Squeeze test passes:** 3.94 → 3.62 N/N, inside 1.5–3.9. It is counted, because measured anatomy replaced an undersized lump. Caveat: the share is least squared activation, and FDP:FDS is 2.30.
+  - **Still failing:** the flexed-wrist tests (12.3 %, 5.7 %).
+  - **New failure (construction):** `hand_h2k` path continuity, 2 breaks: the FPB heads jump 1.6 mm at MCP flexion 59.4–59.65° with 17.8° of abduction.
+  - **Re-pinned, with comments (model-own):** `arm_catchup` (2 tests), `real_elbow` (the grasped energy table) and `atlas_shoulder` (3 tests).
+  - None loosened.
+- **Records:** roadmap (hand row; H2p line); `book-pass-numbers.md` "H2p"; `data-requests.md` 1.H2p; sources `hand-h2p.toml`.
+
 ## 2026-11-29 — Elbow ligament round LG1: the anterior bundle on measured values (R36a, R40a)
 
 Branch `worktree-agent-af1e83c570120dec7` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `c2760d82`. Report: `reports/ligaments-lg1.md`. No helper. 45 W throughout; the baseline re-run on the base's own binaries on the same machine; no wall time compared with earlier rounds.
@@ -3776,6 +3799,17 @@ Branch `worktree-agent-ae8954762420a7b41` from `main`, fast-forwarded to `featur
   - labcheck 113 laboratories, 0 failed;
   - proofs not touched.
 - **Records:** roadmap (stage 3 bullets), `book-pass-numbers.md` "Own-mesh stage 3", the bone-shapes and fitting-to-CT chapters.
+## 2026-11-30 — Lane S1: one volume law per aggregate in the tissue solve, the known-normal-traction readout
+
+Report: `reports/tissue-s1-stress.md`. Branch from `feature/accurate-arm-baseline` at `c2759589` (R34a's plan, section 6). 45 W throughout, beside the NV4 and H2m lanes (load 5–16); one long run at a time; costs by counts.
+
+- **Task 1 (the printed sign):** already fixed on the base (`6c645149`); re-measured (the outside's pressure part with the wall pressed 0.044–0.054, not 0.18–0.19); the split for both cases is in the test's doc comment.
+- **Task 2 (readout):** `stress::with_known_normal_traction`, `stress::on_surface`, `SurfaceStress`; unit test. On the tube it converges with any solve but is the less accurate hoop reading on these lattices (0.29 against 0.13 recovered per aggregate on 0.75 mm): an interim check.
+- **Task 3 (one volume law per aggregate):** `Solid::with_aggregates` (exact energy, forces, stiffness; pattern grown; `KeptBricks` with the aggregates' curvatures; members carry the aggregate's pressure in `stress::sample`); `Brick::evaluate_volume_apart`; `MixedError::Aggregated`; `BodySettings::aggregate_volume`; `TISSUE_VOLUME=aggregate|cube`. New `biomech/tests/tissue_aggregate_volume.rs` (7 tests) and an element test; a bug the first curl found (an aggregated body handed no responses when a later body fails) fixed with a regression test.
+- **Task 4 (validation):** Lamé tube, free wall, tied: 0.600, 0.416, 0.230, 0.171, 0.112 on 2–0.5 mm (per cube 0.586 … 0.387; untied 0.582 … 0.095); pressure part 0.010; tie reactions a tenth; every R34a acceptance bar asserted and passing. Arm vein walls at rest: 42–68 mmHg rms (per cube 61–112) on 8–4 mm, not converging (channels unresolved). Belly spindle tied on 7.5 / 5 / 3.75 / 3 mm: 0.850 / 0.933 / 0.957 / 0.948 (per cube 0.932 / 0.943 / 0.968 / 0.956): the per-cube agreement on coarse cubes was partly the fault's. Single bodies on 8 mm, fully active: 1–6 % less pull against their lines.
+- **Task 5 (default):** the curl with one law per aggregate **MET** (0.18°, stray 1.60° / 1.76°, contact 0.50 / 0.95 / 0.50 mm); 18,302 iterations, 1,254 searches, 19,556 assemblies, 42,081 factorisations, 43,470 trials (round 21 C: 16,817 / 1,223 / 18,040 / 38,712 / 39,646). **Made the default; `elbow-curl.kenrun` re-recorded.** Measured tests on the new default pass: deep veins (2.82 mm, +29.4 %), Ettema's ECRB (+4.2 / +5.1 / +4.7 mm), Murray's triceps (23.5 mm at 30°). The builder's overlap relaxation is pinned to one law per cube (its output `tissue.json` unchanged).
+- **Checks:** workspace 1,509 passed, 35 failed (the base's 32; three model checks of this lane, honest: `tissue_belly` ×2 (fault passes before), `tissue_muscles` held long head's settling, 0.38 % a step after 20 steps), 127 ignored; clippy clean (with and without `parallel`); rustfmt clean; both builder checks pass. After merging the base at `9e3521ff` (H2m–H2o, NV4, LG1): workspace 1,514 passed, 39 failed (LG1's 36 and this lane's 3), 129 ignored; clippy clean; both builder checks pass; sources 2,510 ok; book built; labcheck 113 / 0. After a second merge (`1fda5f60`: H2p, own-mesh stage 3): workspace 1,516 passed, 39 failed (the base's 36 and this lane's 3), 129 ignored; both builder checks pass. The recording predates both merges (the base's `arm.json` moved with H2m–H2p); re-recording is the lead's call.
+- **Records:** roadmap step 5 (S1 bullet) and step 10's "Next"; `book-pass-numbers.md` "From lane S1"; book `accuracy/stress.md` and `arm/vessels.md` updated.
 
 ## 2026-11-30 — Research lane R44a: measured attachment sites of the elbow-crossing muscles on the mean bones
 
@@ -3797,4 +3831,4 @@ Branch `worktree-agent-ae8954762420a7b41` from `main`, fast-forwarded to `featur
   - the roadmap (stage 3's attachment item).
   - No book-pass items: no chapter quote changed.
 - **Found:** `spec.toml` and R13a cite `vymazalova2015` and `mistry2021`. Neither is registered, and `mistry2021`'s DOI is not in Crossref.
-- **Checks:** `sources.py check`, 2,518 ok.
+- **Checks:** `sources.py check`, 2,518 ok (2,527 after merging the latest feature branch).

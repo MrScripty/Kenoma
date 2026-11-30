@@ -435,7 +435,7 @@ A footprint spanning two extreme points lies on the bone's surface between them.
 
 ## 6. Checks run
 
-- `python3 tools/book/sources.py check`: 2,518 sources ok.
+- `python3 tools/book/sources.py check`: 2,518 sources ok on the lane's branch, 2,527 after merging the latest `feature/accurate-arm-baseline`.
 - The three scripts run as stated (seg-env Python, `-I`). Their outputs are committed in `tools/research/r44a/out/`.
 - No cargo, book, lab or proof check was needed: no Rust, chapter, lab or proof file was changed.
 

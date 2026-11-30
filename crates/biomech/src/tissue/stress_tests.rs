@@ -677,3 +677,36 @@ fn measure_fibre_stress_under_refinement() {
         }
     }
 }
+
+#[test]
+fn the_known_normal_traction_replaces_the_pressure_and_keeps_the_deviator() {
+    // Any recovered stress, any normal (not of unit length), a known
+    // pressure: the result's normal traction is the known one, its
+    // deviator and its shear traction on the surface are the recovered
+    // ones, and its stress along the surface is the deviator's less the
+    // deviator's normal part and the known pressure.
+    let recovered = Matrix3::new(120.0, 30.0, -12.0, 30.0, -45.0, 8.0, -12.0, 8.0, 70.0);
+    let normal = Vector3::new(0.3, -1.2, 0.7);
+    let n = normal.normalize();
+    let tangent = n.cross(&Vector3::x()).normalize();
+    let deviator = |m: &Matrix3<f64>| m - Matrix3::identity() * (m.trace() / 3.0);
+    let shear = |m: &Matrix3<f64>| {
+        let t = m * n;
+        t - n * n.dot(&t)
+    };
+    for pressing in [0.0, 250.0] {
+        let Some(read) = with_known_normal_traction(&recovered, &normal, pressing) else {
+            panic!("a valid normal");
+        };
+        assert!((n.dot(&(read.cauchy * n)) + pressing).abs() < 1e-12);
+        assert!((deviator(&read.cauchy) - deviator(&recovered)).norm() < 1e-12);
+        assert!((shear(&read.cauchy) - shear(&recovered)).norm() < 1e-12);
+        let s = deviator(&recovered);
+        let along = tangent.dot(&(read.cauchy * tangent));
+        let expected = tangent.dot(&(s * tangent)) - n.dot(&(s * n)) - pressing;
+        assert!((along - expected).abs() < 1e-12);
+        assert!((read.recovered_pressure + recovered.trace() / 3.0).abs() < 1e-12);
+        assert!((read.cauchy.trace() / -3.0 - read.pressure).abs() < 1e-12);
+    }
+    assert!(with_known_normal_traction(&recovered, &Vector3::zeros(), 0.0).is_none());
+}

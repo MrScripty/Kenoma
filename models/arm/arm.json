@@ -5351,9 +5351,9 @@
     ],
     "intrinsic": {
       "name": "interossei",
-      "peak_force": 393.877,
-      "optimal_fibre_length": 0.025,
-      "tendon_slack_length": 0.025,
+      "peak_force": 540.04,
+      "optimal_fibre_length": 0.032,
+      "tendon_slack_length": 0.032,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -5403,7 +5403,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "jacobson1992",
-          "note": "Cadaver PCSA of the seven interossei summed, 6.71 cm² times 58.7 N/cm² (saul2015) = 394 N. The seven interossei's cadaver PCSA summed, 6.71 cm2 (jacobson1992 through wang2014-lumbrical, secondary; R18e section 1.1), not their atlas volumes, which hold 0.22 to 0.38 of the cadaver masses (R18e section 1.2). Fibre length about 25 mm and MCP flexion moment arm 6.6 mm, the dorsal interosseus's (lee2015-finger, Table 2), lumped (R18e section 7.4). The lumbricals (0.4 cm2 together) and the thenar and hypothenar muscles are left out."
+          "note": "PCSA of the seven interossei summed, 9.20 cm² times 58.7 N/cm² (saul2015) = 540 N. Hand H2p (derived; tools/research/h2p/h1_interossei.py; the lead's decision that the same data follow the same rule): H2's seven interossei taken together, PCSA 6.71 -> 9.20 cm2 (the sum of [[hand.intrinsics]]'s: jacobson1992's PCSAs x 2.2/2.7 pooled 9 : 1 with mirakhorlo2016 and x 1.573, hand H2o, the first dorsal interosseous at nishikawa2024's living 2.36 cm2) and optimal fibre length 25 -> 32.0 mm (their PCSA-weighted mean, keeping their summed volume; jacobson1992's at 2.2 um x 2.7/2.2, pooled). Before: the seven interossei's cadaver PCSA summed, 6.71 cm2 (jacobson1992 through wang2014-lumbrical, secondary; R18e section 1.1), unscaled, and about 25 mm, both on 2.2 um. Not their atlas volumes, which hold 0.22 to 0.38 of the cadaver masses (R18e section 1.2). MCP flexion moment arm 6.6 mm, the dorsal interosseus's (lee2015-finger, Table 2), lumped (R18e section 7.4). The lumbricals (0.4 cm2 together) and the thenar and hypothenar muscles are left out. Sex: jacobson1992's donors' is not reported and mirakhorlo2016's donor is a woman, so the sexes cannot be weighted equally."
         }
       ]
     },
@@ -6337,8 +6337,8 @@
             ],
             "reference_angle": -0.1004987671,
             "range": [
-              -0.1745329252,
-              0.1745329252
+              -0.2722713633,
+              0.3263765701
             ],
             "source": "andreassen2026data"
           }
@@ -14127,8 +14127,8 @@
           "linear": {
             "stiffness": 0.0289916644,
             "rest": 0.0,
-            "low": -0.1745329252,
-            "high": 0.1745329252,
+            "low": -0.2722713633,
+            "high": 0.3263765701,
             "wall": 0.3000007015
           }
         },
