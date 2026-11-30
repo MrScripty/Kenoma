@@ -4,57 +4,57 @@ biceps_long: peak at 104°, measured 80–93°
 == elbow_strength_compared_with_each_man_of_holzbaur_2007
 extension: model over measured 0.82
 
-== forearm_and_wrist_muscles_act_as_anatomy_says
-anconeus at 0°: -19.8 mm
-
 == three_forearm_extensors_bend_the_elbow_at_a_right_angle
 extensor_carpi_radialis_brevis at 90°: 14.5 mm
 
-== forearm_rotation_moment_arms_compared_with_measurements
-biceps_long at 30°: -12.4 mm, measured -8.7 to -6.6 mm
-
-== fibre_lengths_stay_within_reach_over_the_ranges_of_motion
-{"flexor_carpi_radialis": (0.3567200871405254, 1.6498651350638929), "palmaris_longus": (0.37619050014008676, 1.6219809805084462)}
-
-== wrist_moment_arms_compared_with_measurements
-[("ECU flexion-extension", -2.2832241136433145), ("APL flexion-extension", -2.094767199460658), ("APL radial-ulnar deviation", 2.774801601895026)]
+== forearm_and_wrist_muscles_act_as_anatomy_says
+anconeus at 0°: -19.8 mm
 
 == fibre_lengths_compared_with_measurements
 at 0°: -2.3 SD
 
+== wrist_moment_arms_compared_with_measurements
+[("ECU flexion-extension", -2.2832241136433145), ("APL flexion-extension", -2.094767199460658), ("APL radial-ulnar deviation", 2.774801601895026)]
+
+== forearm_rotation_moment_arms_compared_with_measurements
+biceps_long at 30°: -12.4 mm, measured -8.7 to -6.6 mm
+
 == wrist_strength_compared_with_each_man_of_holzbaur_2007
 flexion 0.87
 
+== fibre_lengths_stay_within_reach_over_the_ranges_of_motion
+{"flexor_carpi_radialis": (0.3567200871405254, 1.6498651350638929), "palmaris_longus": (0.37619050014008676, 1.6219809805084462)}
+
+== the_capsule_restrains_only_the_ends_of_the_range
+[("superior_glenohumeral", 0.0), ("coracohumeral", 0.0), ("middle_glenohumeral", 0.0), ("inferior_glenohumeral_anterior", 0.0), ("inferior_glenohumeral_posterior", 10.493261765670331), ("posterior_capsule", 0.0)]
+
 == shoulder_fibre_lengths_over_the_ranges_of_motion
 supraspinatus: 0.33 to 1.33
+
+== shoulder_strength_compared_with_each_man_of_holzbaur_2007
+adduction 1.11
 
 == shoulder_moment_arms_compared_with_ackland_2008
 assertion `left == right` failed: ["supraspinatus anterior flexion", "supraspinatus posterior flexion", "subscapularis superior flexion", "subscapularis middle flexion", "subscapularis inferior flexion", "pectoralis major superior flexion", "pectoralis major inferior flexion", "latissimus dorsi middle flexion", "latissimus dorsi inferior flexion"]
   left: ["supraspinatus anterior flexion", "supraspinatus posterior flexion", "subscapularis superior flexion", "subscapularis middle flexion", "subscapularis inferior flexion", "pectoralis major superior flexion", "pectoralis major inferior flexion", "latissimus dorsi middle flexion", "latissimus dorsi inferior flexion"]
  right: ["supraspinatus an
 
-== the_capsule_restrains_only_the_ends_of_the_range
-[("superior_glenohumeral", 0.0), ("coracohumeral", 0.0), ("middle_glenohumeral", 0.0), ("inferior_glenohumeral_anterior", 0.0), ("inferior_glenohumeral_posterior", 10.493261765670331), ("posterior_capsule", 0.0)]
-
-== shoulder_strength_compared_with_each_man_of_holzbaur_2007
-adduction 1.11
-
 == shoulder_fibre_lengths_with_the_moving_girdle
 ["supraspinatus"]
 
 == the_whole_arm_moves_a_held_kilogram_to_a_target_pose
 assertion `left == right` failed: extensor_carpi_radialis_brevis
-  left: "0.10"
- right: "0.12"
+  left: "0.09"
+ right: "0.10"
 
 == tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target
-ended 2.61°
+ended 2.05°
 
 == the_whole_arm_moves_a_held_kilogram_with_the_moving_girdle
 shoulder_flexion ended -0.18° from the target
 
 == the_whole_arm_moves_a_held_kilogram_with_stretching_tendons
-(0.7468023496013924, 1.0737371149408723)
+(0.7467173633013469, 1.073721990846446)
 
 == the_forms_of_the_wrist_side_by_side
 d the measured 1.344 (persad2021) (tendon in balance; relaxed tension 27.0 N, 0.15 F0)
@@ -62,7 +62,7 @@ PASSIVE CURVE EXTRAPOLATED: extensor_carpi_radialis_brevis at elbow_flexion 90.0
 Error: Path { muscle: "extensor_carpi_ulnaris", source: Wrap(PointInside) }
 
 == the_cmc_yields_under_valerio2024s_laxity_loads_as_measured
-flexion 0.439 rad against 0.1 (0.03); abduction 0.469 rad against 0.2 (0.09); adduction 0.784 rad against 0.12 (0.05); extension 0.515 rad against 0.24 (0.06)
+flexion 0.375 rad against 0.1 (0.03); abduction 0.384 rad against 0.2 (0.09); adduction 0.790 rad against 0.12 (0.05); extension 0.516 rad against 0.24 (0.06)
 
 == every_contact_point_the_definition_names_takes_part
 mcl_anterior_bundle against humerus

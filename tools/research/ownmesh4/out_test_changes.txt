@@ -73,5 +73,4 @@ ok      -> FAILED  tests/real_elbow_round8.rs::past_its_lateral_crest_the_trochl
 ok      -> FAILED  tests/real_elbow_round8.rs::the_seated_elbow_carries_the_flank_the_measured_width_and_the_cartilage_map
 ok      -> FAILED  tests/real_elbow_round9.rs::t4k_radial_share_in_kahmanns_potted_rig
 ok      -> FAILED  tests/real_elbow_seating.rs::the_seated_elbow_moves_the_forearm_and_keeps_its_groups_optional
-ok      -> FAILED  tests/tissue_muscles.rs::a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone
-committed: 1506 ok, 36 failed, 130 ignored; variant: 1432 ok, 110 failed, 130 ignored
+committed: 1514 ok, 38 failed, 131 ignored; variant: 1441 ok, 111 failed, 131 ignored

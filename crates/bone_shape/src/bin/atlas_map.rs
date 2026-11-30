@@ -836,7 +836,13 @@ fn run() -> Result<bool, Error> {
     let glenoid_centre = procrustes::centroid(&glenoid);
     let out_of_glenoid = (head_atlas - glenoid_centre).normalize();
     let atlas_space = median_gap(&glenoid, &head_atlas, head_r_atlas);
-    let along = seat_along(&glenoid, &head_atlas, &out_of_glenoid, r_mean, GLENOHUMERAL_SPACE)?;
+    let along = seat_along(
+        &glenoid,
+        &head_atlas,
+        &out_of_glenoid,
+        r_mean,
+        GLENOHUMERAL_SPACE,
+    )?;
     let wanted = head_atlas + along * out_of_glenoid;
     let mean_space = median_gap(&glenoid, &wanted, r_mean);
     let shift = wanted - apply(&h_atlas.frame, &head_mean_local);

@@ -301,7 +301,6 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
                 &definition,
                 &skeleton.frames,
                 (committed_atlas, &committed_frames),
-                &format!("{}/fits", variant.bones.as_deref().unwrap_or_default()),
             )?;
             let mut report = report;
             report.push_str("\n## Other files of the variant (own-mesh stage 3)\n\n");

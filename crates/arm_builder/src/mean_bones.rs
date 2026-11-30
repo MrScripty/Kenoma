@@ -112,6 +112,9 @@ pub struct MeanBones {
     hand_translation: Vector3<f64>,
     /// What the report says about the bones.
     pub notes: Vec<String>,
+    /// Own-mesh stage 4a: where the fits re-run on the mean bones are
+    /// committed, from the repository root (`<directory>/fits`).
+    refits: String,
 }
 
 fn read_bytes(path: &Path) -> Result<Vec<u8>, BuildError> {
@@ -242,6 +245,7 @@ impl MeanBones {
         let fixed = merged(&fixed.into_iter().map(|(_, m)| m).collect::<Vec<_>>())?;
         let hand = merged(&hand.into_iter().map(|(_, m)| m).collect::<Vec<_>>())?;
         Ok(Self {
+            refits: format!("{directory}/fits"),
             meshes,
             maps,
             fixed,
@@ -532,7 +536,8 @@ impl Seat {
 /// the committed specifications), the drawn ulna, the nerves' and the deep
 /// veins' points carried by the blend, and the seated elbow's contact and
 /// membrane files carried from the atlas's seat to the variant's, or, where
-/// `refits` holds one re-fitted on the mean bones (own-mesh stage 4a), that.
+/// the mean bones' `fits` directory holds one re-fitted on them (own-mesh
+/// stage 4a), that.
 pub fn write_variant_files(
     atlas: &crate::atlas::Atlas,
     root: &Path,
@@ -541,12 +546,12 @@ pub fn write_variant_files(
     definition: &biomech_arm::definition::ArmDefinition,
     frames: &crate::skeleton::Frames,
     committed: (&crate::atlas::Atlas, &crate::skeleton::Frames),
-    refits_name: &str,
 ) -> Result<Vec<String>, BuildError> {
-    let refits = root.join(refits_name);
     let bones = atlas
         .mean_bones()
         .ok_or_else(|| atlas_error("the variant's atlas is not on the mean bones"))?;
+    let refits_name = bones.refits.as_str();
+    let refits = root.join(refits_name);
     for name in ["ligament-spec.toml", "cartilage-spec.toml"] {
         let to = out.join(name);
         std::fs::copy(arm_directory.join(name), &to)
@@ -788,7 +793,11 @@ pub fn write_variant_files(
         }
         write_json(&out.join(name), &value)?;
     }
-    for name in ["elbow-druj.json", "elbow-olecranon.json", "elbow-forearm-paths.json"] {
+    for name in [
+        "elbow-druj.json",
+        "elbow-olecranon.json",
+        "elbow-forearm-paths.json",
+    ] {
         notes.push(if refitted.contains(&name) {
             format!(
                 "{name}: re-fitted on the mean bones and the variant's seat by its joint round's own rule \
@@ -822,9 +831,11 @@ fn merge_spec(
         } else {
             format!("{at}.{key}")
         };
-        let slot = spec
-            .get_mut(key)
-            .ok_or_else(|| atlas_error(format!("the re-fitted elbow-spec.toml sets `{path}`, which the committed one has not")))?;
+        let slot = spec.get_mut(key).ok_or_else(|| {
+            atlas_error(format!(
+                "the re-fitted elbow-spec.toml sets `{path}`, which the committed one has not"
+            ))
+        })?;
         if value.is_table() {
             merge_spec(slot, value, &path, changed)?;
         } else {
@@ -840,7 +851,11 @@ fn merge_spec(
 /// A re-fitted file records the variant's seat it was fitted on
 /// (`variant_seat`: the ulna's rotation and translation, the radius's
 /// slide); a different seat means the fit must be run again.
-fn check_fitted_seat(value: &serde_json::Value, seat: &Seat, path: &Path) -> Result<(), BuildError> {
+fn check_fitted_seat(
+    value: &serde_json::Value,
+    seat: &Seat,
+    path: &Path,
+) -> Result<(), BuildError> {
     let stamp = &value["variant_seat"];
     let close = |a: &Vector3<f64>, v: &serde_json::Value| -> Result<bool, BuildError> {
         Ok((a - triple(v)?).norm() < 1e-9)
