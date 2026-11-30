@@ -602,17 +602,16 @@ fn measure_the_soft_tissue_as_built() -> TestResult {
     }
     for pad in &soft.pads {
         println!(
-            "{}: body {}, {} nodes, {} wedges, {:.2} cm³ (the volume's label {:.2} cm³), depth {:.1} / {:.1} / {:.1} mm \
-             (least, mean, most), bound {}, sliding {:?}, touching {}",
+            "{}: body {}, {} nodes, {} cubes, {} wedges, {:.2} cm³ (the volume's label {:.2} cm³; \
+             {:.2} cm³ in R25b M3's levels), bound {}, sliding {:?}, touching {}",
             pad.name,
             pad.body,
             pad.nodes,
+            pad.cubes,
             pad.wedges,
             pad.volume * 1e6,
             pad.label_volume * 1e6,
-            pad.depth.0 * 1e3,
-            pad.depth.1 * 1e3,
-            pad.depth.2 * 1e3,
+            pad.in_m3_levels * 1e6,
             pad.bound,
             pad.sliding,
             pad.touching
