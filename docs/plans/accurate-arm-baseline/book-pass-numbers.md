@@ -3264,3 +3264,22 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
 - **`joints/passive-elbow.md`**: the surveys (other postures, who pulls, the triceps's fragility table) are passive round M1's; `passive_muscles_survey` and `passive_balance_fragility_survey` (ignored) would re-print them.
 - **A measured test for ECRB's line against `ettema1998`'s three arms** (its elbow lever now has the opposite sign); the tissue lane's staged body already has one. Owner's question: which of Ettema (strings, embalmed) and Lieber (surgical sarcomeres) the line should follow.
 - **Glossary candidates:** none new.
+
+## J21 — joint round J21 (the real elbow's curl past its contact law's overlap limit; `reports/joints-j21.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**:
+  - *Cartilage, Overlap*: the curl's 22.8 % → 26.2 % (stale since H2s), with a pointer to the new subsection.
+  - *The joint force in a curl*: the stage 4b paragraph re-attributed. With the biceps back the peak is 411 N; the extensors and pronator teres add about a third of a point each; the triceps almost nothing (`real_elbow.rs::the_real_elbow_curls…`, run with `KENOMA_ARM_JSON` variants; report section 1). A sentence notes that OrthoLoad has no elbow implant.
+  - New subsection *Why the curl presses past the quarter*:
+    - deepest at the notch's medial edge, coronoid half, 0.49 mm at 45°;
+    - welded hand 19.6 % at 379 N, the force's tilt 3.1° → 4.8°;
+    - the quarter = 3.70 MPa, the curl 3.91 MPa;
+    - 1.65 mm gives 27.2 %, 2.2 mm gives 25.0 %;
+    - Kahmann 10.1 ± 3.3 MPa at 1000 N; Liu 7–23 %; Li ten-fold against 1.3-fold.
+
+    The curl test prints the map (`J21 humero-ulnar map`); the variant numbers come from the runs in the report.
+  - The summary bullet is extended.
+- **`joints/contact.md`**: the *Deep overlaps* bullet gains the measured stiffening (`li2021cartilage`) and the chosen quarter.
+
+**Still to do:** none from this round. If the owner chooses a short-time law (report section 5), every number in the contact chapters moves.

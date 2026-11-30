@@ -4141,3 +4141,25 @@ Branch `worktree-agent-aa43f5d4921cc9f6c` from `main`, fast-forwarded to `featur
 - **Recommended:** the line's origin at `bernholt2020`'s proximal footprint point (measured point; judged as the effective origin), expected −0.2 / +4.3 / +5.1 / +4.9 mm at 0 / 60 / 85 / 110° (derived; confirm by a run); new test `the_ecrb_line_turns_the_elbow_as_ettemas_three_arms_do`; ECRB out of the Gray test (ECU, ED kept); a printed Lieber comparison; Holzbaur wrist extension, elbow extension and the relaxed rest re-judged after the run. No owner question on sign.
 - **Checks:** `sources.py check` 2,606 ok. No cargo, book build or labcheck (nothing they read changed).
 - **Records:** `reference/sources/r50a.toml` (4 new); `data-requests.md` 1.R50a (listed, not sent); `book-pass-numbers.md` "R50a"; roadmap stage 4b next-steps line.
+
+## 2026-11-30 — Joint round J21: the real elbow's curl past its contact law's overlap limit
+
+- **Report:** `reports/joints-j21.md`. Release build in its own `target/`, at 45 W with other lanes running; no wall times compared. One research helper.
+- **Trace:**
+  - **Where.** The deepest overlap (0.49 mm, 26.2 %) is at the medial edge of the notch's coronoid half.
+  - **Why.** The grasp's medial flexors press the ulna onto the groove's medial wall. With the weight welded to the hand it is 19.6 % at 379 N.
+  - **Stage 4b's share** is the biceps's measured insertion. With the biceps taken back: 411 N, 24.9 %. With all four groups taken back: 412 N, 24.1 %.
+- **Joint force:** 22.1 × the weight. Models give 19.9 × (`king2019` via `meijering2023`) and 15.1 × (quasi-static, `varadarajan2019`/`kincaid2013`). No in vivo elbow measurement exists. Judged plausible.
+- **Limit and stiffness:**
+  - `DEEPEST` 0.25 was chosen on 2026-11-13 for the linear law. Under the large-strain law it is a 3.70 MPa pressure cap (derived).
+  - `kahmann2023`'s own film peak is 10.1 ± 3.3 MPa at 1000 N.
+  - Measured cartilage stiffens ten-fold from 10 to 30 % at 5 %/s (`li2021cartilage`); the law stiffens 1.3-fold.
+- **Fixes weighed, none adopted:**
+  - the measured thickness map gives 27.2 %, because the layer is thinner at the deep point;
+  - 2.2 mm gives 25.0 %;
+  - the seated elbow went deeper (rounds 3–5);
+  - a strain-stiffening law is the owner's question.
+
+  The limit was not moved, and the curl fails honestly.
+- **Code:** `real_elbow.rs` prints the contact map. `KENOMA_ARM_JSON` and an `ELBOW_DEFINITION` path select survey variants. `DEEPEST`'s comment and the lab record the trace. No model file changed.
+- **Records:** `reference/sources/j21.toml` (3 new); `data-requests.md` 1.J21; `book-pass-numbers.md` "J21"; roadmap (elbow cartilage row).
