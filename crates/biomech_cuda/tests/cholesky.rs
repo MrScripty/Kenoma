@@ -1,0 +1,163 @@
+//! The GPU factorisation against known answers, on small matrices. Run with
+//! the `cuda` feature on a machine with an NVIDIA GPU and cuDSS
+//! (`tools/cuda/install.sh`); elsewhere each test prints why it did not run
+//! and passes, so that the workspace's tests pass on machines without a GPU
+//! (CI).
+
+#![allow(clippy::indexing_slicing)]
+
+use biomech_cuda::{CudaError, LowerPattern, SparseCholesky};
+
+/// The device, or `None` (with the reason printed) where there is none.
+fn device() -> Option<&'static biomech_cuda::Device> {
+    match biomech_cuda::device() {
+        Ok(device) => Some(device),
+        Err(error) => {
+            eprintln!("skipped: {error}");
+            None
+        }
+    }
+}
+
+/// The 1-D Laplacian of `n` unknowns with `shift` on the diagonal, as a
+/// lower triangle in compressed columns: (2 + shift) on the diagonal, −1
+/// below it.
+fn laplacian(n: usize, shift: f64) -> (Vec<usize>, Vec<usize>, Vec<f64>) {
+    let mut starts = vec![0];
+    let mut rows = Vec::new();
+    let mut values = Vec::new();
+    for j in 0..n {
+        rows.push(j);
+        values.push(2.0 + shift);
+        if j + 1 < n {
+            rows.push(j + 1);
+            values.push(-1.0);
+        }
+        starts.push(rows.len());
+    }
+    (starts, rows, values)
+}
+
+fn multiply(starts: &[usize], rows: &[usize], values: &[f64], x: &[f64]) -> Vec<f64> {
+    let mut y = vec![0.0; x.len()];
+    for j in 0..x.len() {
+        for k in starts[j]..starts[j + 1] {
+            let i = rows[k];
+            y[i] += values[k] * x[j];
+            if i != j {
+                y[j] += values[k] * x[i];
+            }
+        }
+    }
+    y
+}
+
+#[test]
+fn a_positive_definite_system_is_solved_to_rounding() -> Result<(), CudaError> {
+    let Some(device) = device() else {
+        return Ok(());
+    };
+    let n = 500;
+    let (starts, rows, values) = laplacian(n, 0.01);
+    let pattern = LowerPattern {
+        n,
+        column_start: &starts,
+        row_index: &rows,
+    };
+    let solver = SparseCholesky::analyse(device, pattern, None)?;
+    let Some(factor) = solver.factorise(&values)? else {
+        panic!("the shifted Laplacian is positive definite");
+    };
+    let rhs: Vec<f64> = (0..n).map(|i| (i as f64 * 0.37).sin()).collect();
+    let x = factor.solve(&rhs)?;
+    let residual = multiply(&starts, &rows, &values, &x);
+    let error = residual
+        .iter()
+        .zip(&rhs)
+        .map(|(a, b)| (a - b).abs())
+        .fold(0.0, f64::max);
+    assert!(error < 1e-12, "largest residual {error}");
+    Ok(())
+}
+
+#[test]
+fn a_matrix_that_is_not_positive_definite_is_reported() -> Result<(), CudaError> {
+    let Some(device) = device() else {
+        return Ok(());
+    };
+    let n = 200;
+    // A shift of −0.01 makes the smallest eigenvalue of the Laplacian,
+    // 2 − 2 cos(π/(n+1)) ≈ 2.4e-4, negative.
+    let (starts, rows, values) = laplacian(n, -0.01);
+    let pattern = LowerPattern {
+        n,
+        column_start: &starts,
+        row_index: &rows,
+    };
+    let solver = SparseCholesky::analyse(device, pattern, None)?;
+    assert!(solver.factorise(&values)?.is_none());
+    // The same pattern, shifted back to positive definite, factorises.
+    let (_, _, positive) = laplacian(n, 0.01);
+    assert!(solver.factorise(&positive)?.is_some());
+    Ok(())
+}
+
+#[test]
+fn a_kept_factor_survives_later_factorisations() -> Result<(), CudaError> {
+    let Some(device) = device() else {
+        return Ok(());
+    };
+    let n = 300;
+    let (starts, rows, first) = laplacian(n, 1.0);
+    let (_, _, second) = laplacian(n, 3.0);
+    let (_, _, indefinite) = laplacian(n, -0.5);
+    let pattern = LowerPattern {
+        n,
+        column_start: &starts,
+        row_index: &rows,
+    };
+    let solver = SparseCholesky::analyse(device, pattern, None)?;
+    let rhs: Vec<f64> = (0..n).map(|i| 1.0 + i as f64 * 1e-3).collect();
+    let Some(kept) = solver.factorise(&first)? else {
+        panic!("positive definite");
+    };
+    let before = kept.solve(&rhs)?;
+    // A failed and a successful factorisation while `kept` lives.
+    assert!(solver.factorise(&indefinite)?.is_none());
+    let Some(other) = solver.factorise(&second)? else {
+        panic!("positive definite");
+    };
+    let after = kept.solve(&rhs)?;
+    assert_eq!(before, after);
+    let residual = multiply(&starts, &rows, &second, &other.solve(&rhs)?);
+    for (a, b) in residual.iter().zip(&rhs) {
+        assert!((a - b).abs() < 1e-12);
+    }
+    // Both slots share the first order of elimination.
+    assert_eq!(solver.permutation().len(), n);
+    Ok(())
+}
+
+#[test]
+fn a_given_order_is_used_and_checked() -> Result<(), CudaError> {
+    let Some(device) = device() else {
+        return Ok(());
+    };
+    let n = 50;
+    let (starts, rows, values) = laplacian(n, 0.5);
+    let pattern = LowerPattern {
+        n,
+        column_start: &starts,
+        row_index: &rows,
+    };
+    let reversed: Vec<usize> = (0..n).rev().collect();
+    let solver = SparseCholesky::analyse(device, pattern, Some(&reversed))?;
+    assert_eq!(solver.permutation(), reversed);
+    assert!(solver.factorise(&values)?.is_some());
+    let repeated = vec![0; n];
+    assert!(matches!(
+        SparseCholesky::analyse(device, pattern, Some(&repeated)),
+        Err(CudaError::InvalidPattern(_))
+    ));
+    Ok(())
+}
