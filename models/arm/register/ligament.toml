@@ -259,13 +259,25 @@ evidence = "not applicable"
 
 [[parameter]]
 key = "ligament-spec.toml:calibration.window"
-value = [0.07, 0.10]
+value = [0.04, 0.07]
 unit = "strain"
 quantity = "Strain window over which each body's stiffness is matched to its target"
 derivation = "chosen"
-how = "Chosen beyond the end of the toe (lambda* 1.062)."
-why = "The targets are linear springs, so the match is made in the linear region of the fibres."
+how = "Elbow ligament round LG1 (2026-11-29; reports/ligaments-lg1.md, tools/research/lg1/lg1_pooling.py): ends at 7 %, 0.37 SD below the native anterior bundle's pooled failure strain (8.18 +/- 3.16 %, 21 bundles: paletta2006 via looney2026 and jordan2021thesis; R36a), and keeps the former window's width of 3 points (R36a section 8, rank 4). Until LG1, 7 to 10 %, beyond the knee-analogue toe (lambda* 1.062), whose top lay 0.58 SD beyond mean failure."
+why = "A body matched to its spring at strains the native ligament does not survive on average is matched where it cannot be used. The new window lies partly in the toe (to 6.2 %), so the matched slope is part toe and part linear; the elbow's own toe waits for the Jordan thesis (gap 8)."
 evidence = "constructed only"
+sensitivity = "Every calibrated factor moves (ligament-build-report.md): annular 0.368 -> 0.446, anterior bundle 2.242 -> 1.529 (with its target 72.3 -> 42.7 N/mm), posterior bundle 0.747 -> 1.604, radial collateral 1.039 -> 2.727, lateral ulnar 0.877 -> 1.162; the fibres' mean slope over the window is 341 MPa against 412 MPa over 7-10 %. Beyond 7 % the bodies are now stiffer than their springs."
+[[parameter.candidates]]
+source = "paletta2006"
+value = "anterior bundle strain at the greatest valgus moment 0.087 (SD 0.042), 10 elbows, as quoted by looney2026"
+subjects = "cadaveric elbows (abstract only; sex not reported)"
+method = "joint-level cadaver test (markers)"
+[[parameter.candidates]]
+source = "jordan2021thesis"
+cohort = "jordan2021thesis"
+value = "failure stretch 1.077 (SD 0.019), 11 anterior bundles in tension"
+subjects = "11 of 22 cadaveric elbows (abstract only; sex and age not in the abstract)"
+method = "tensile test, bone-ligament-bone"
 
 [[parameter]]
 key = "ligament-spec.toml:calibration.steps"
@@ -869,25 +881,38 @@ method = "literature compilation"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[mcl_anterior_bundle].footprints_mm2"
-value = [32.3, 187.6]
+value = [25.0, 95.1]
 unit = "mm2"
 quantity = "Humeral and ulnar footprint areas of the anterior bundle"
-derivation = "direct"
-how = "camp2018 Table 1, humeral 32.3 (SD 6.8) and ulnar 187.6 (SD 47.3) mm2 (modelling round M-B, 2026-11-16, finding anterior-bundle-footprints). The ulnar patch, as wide as the band's end (6.5 mm), is 28.9 mm long against camp2018's measured 29.7 mm (our arithmetic). Until then ikezu2020's separable part, 24.8 and 79.9 mm2."
-why = "One source for the line model (whose origin is placed by camp2018's humeral area) and the body; camp2018 is the fresh-frozen series read in full with donors (58.5 y) nearest the composite adult, whereas ikezu2020 measures only the separable part in embalmed donors of 82 y."
+derivation = "pooled"
+how = "Elbow ligament round LG1 (2026-11-29; reports/ligaments-lg1.md, tools/research/lg1/lg1_pooling.py): the pool of the three digitiser series read in full, 64 elbows, humeral 25.0 (SD 8.7) and ulnar 95.1 (SD 48.0) mm2: camp2018 (10, sex not reported), ikezu2020 (44 type-I bundles: 24 male and 20 female sides, derived from its Table 2, where every type-II form is male) and frangiamore2018 (10 male). The sexes are weighted equally over the 54 elbows of known sex, each source's mean given to its subjects, camp2018 keeping its share of 10 of 64; the subject-weighted pool is 24.8 and 94.6 mm2 (R36a). The ulnar patch, as wide as the band's end (6.5 mm), is 14.6 mm long. Modelling round M-B to LG1: camp2018's 32.3 and 187.6 mm2 alone; before M-B ikezu2020's 24.8 and 79.9 mm2."
+why = "A default is the mean of the measured distribution. M-B took camp2018 alone as the only fresh-frozen series near the composite's age; frangiamore2018 (fresh-frozen, 54 y, read in full by R36a) removes that reason and measures a third of camp2018's ulnar area. camp2018 stood +1.93 (ulnar) and +0.84 SD (humeral) above the pool."
 evidence = "several sources"
-sensitivity = "The longer humeral patch wraps the epicondyle: one round of smoothing was needed to keep the band's bricks sound (ligament-build-report.md); the footprint centres are 35.9 mm apart in the atlas pose instead of 27.2 mm, which lengthens the span huffman2023's strain is measured over, and the calibrated fibre factor rises (ligament-solid-report.md, round M-B)."
+sensitivity = "The footprint centres are 28.4 mm apart in the atlas pose instead of 35.9 mm and the free span 18.1 mm instead of 17.8 mm (ligament-build-report.md; round M-B's camp2018 footprints had put them 35.9 mm apart against 27.2 mm with ikezu2020's, and needed a round of smoothing over the epicondyle, which the smaller patch no longer needs); the middle section is unchanged (9.1 mm2); the shorter distance between the footprint centres is the span huffman2023's strain is measured over."
 [[parameter.candidates]]
 source = "ikezu2020"
 value = "humeral 24.8 (SD 8.5), ulnar 79.9 (SD 21.2) mm2"
-subjects = "44 type-I bundles of embalmed elbows, 82 +/- 11 y"
+subjects = "44 type-I bundles of embalmed elbows, 82 +/- 11 y; 24 male and 20 female sides (derived)"
 method = "cadaver dissection measurement (MicroScribe digitiser)"
+used = true
 [[parameter.candidates]]
 source = "camp2018"
 value = "humeral 32.3 (SD 6.8), ulnar 187.6 (SD 47.3) mm2"
-subjects = "10 unpaired fresh-frozen cadaveric elbows, 58.5 y (50-65)"
+subjects = "10 unpaired fresh-frozen cadaveric elbows, 58.5 y (50-65); sex not reported"
 method = "cadaver dissection measurement (FARO digitiser registered to CT)"
 used = true
+[[parameter.candidates]]
+source = "frangiamore2018"
+cohort = "frangiamore2018"
+value = "humeral 17.0 (95 % CI 14.9-19.1), ulnar 66.4 (54.0-78.7) mm2 (Table 2)"
+subjects = "10 non-paired fresh-frozen male elbows, 54.1 y (42-64)"
+method = "cadaver dissection measurement (Romer digitiser)"
+used = true
+[[parameter.candidates]]
+source = "kim2021ahm"
+value = "AB ulnar 109.9 (SD 24.8) mm2; MCL humeral 133.2 (SD 25.8) mm2 (whole painted attachments)"
+subjects = "11 elbows of 6 donors, 76 y"
+method = "painted footprint, micro-CT (an upper bracket, not like for like: R36a)"
 [[parameter.candidates]]
 source = "dugas2007"
 value = "humeral 45.5, ulnar 127.8 mm2"
@@ -906,20 +931,37 @@ method = "literature compilation"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[mcl_anterior_bundle].stiffness_n_per_mm"
-value = 72.3
+value = 42.7
 unit = "N/mm"
-quantity = "Calibration target: whole-bundle linear stiffness of the anterior bundle"
-derivation = "direct"
-how = "miguel2017's spring, equal to terzini2017's two 36.15 N/mm bands; both cite Regan et al. 1991, read only as an abstract, so the value is second-hand."
-why = "The line model's spring; the solid is made as stiff so the two models can be compared."
+quantity = "Calibration target: whole-bundle stiffness of the anterior bundle"
+derivation = "constructed"
+how = "Elbow ligament round LG1 (2026-11-29; reports/ligaments-lg1.md, tools/research/lg1/lg1_pooling.py): reynolds2024's measured mean in situ modulus of the native anterior bundle, 98.9 (SD 57.6) MPa (stress over marker strain under distraction to 100 N, per specimen over 30, 60 and 90 deg; R36a), times this body's middle section 1.9 x 4.8 = 9.12 mm2 (ikezu2020) over 21.1 mm (labott2018), 42.7 (SD 24.9) N/mm. Until LG1, miguel2017's 72.3 N/mm (terzini2017's two 36.15 N/mm bands; both from Regan et al. 1991, abstract only, so second-hand), +1.2 SD above it."
+why = "A default is the measured mean; reynolds2024 is the only measurement of the native bundle's stiffness read in full. The line model's two bands carry half each, so the two models stay comparable."
 evidence = "one source"
-sensitivity = "Sets the anterior bundle's calibrated fibre modulus (C5 x 0.82 = 383 MPa) and so the valgus results at every angle."
+sensitivity = "Sets the anterior bundle's calibrated fibre factor (1.529 over 4-7 %; 2.242 at 72.3 N/mm over 7-10 %). The valgus laxity of the line model at 17.9, 42.7, 67.6 and 72.3 N/mm is printed by real_elbow.rs, sensitivity_of_the_valgus_laxity_to_the_anterior_bundle_stiffness (reports/ligaments-lg1.md). Caveats: reynolds2024 does not print its sections (the derived value assumes this body's); its modulus puts 100 N at 11.1 % strain on this section, past the pooled failure strain (8.18 %); the pooled failure load over the pooled failure strain gives a secant to failure of 263 N/mm."
+[[parameter.candidates]]
+source = "reynolds2024"
+cohort = "reynolds2024"
+value = "98.9 (SD 57.6) MPa per specimen (30 deg 107.7 +/- 74.9, 60 deg 96.0 +/- 48.6, 90 deg 93.0 +/- 55.5); 42.7 (SD 24.9) N/mm on the body's section (derived)"
+subjects = "11 fresh-frozen arms of male donors, 46 +/- 11 y (pairs; one of 12 excluded)"
+method = "joint-level cadaver test (distraction to 100 N in 0.5 mm steps after 3 preconditioning cycles; optical markers in three columns)"
+used = true
 [[parameter.candidates]]
 source = "miguel2017"
 value = "72.3 N/mm"
 subjects = "model parameter (secondary: from Regan 1991's cadaver tests)"
 method = "model parameters as published"
-used = true
+[[parameter.candidates]]
+source = "smith2019"
+value = "linear modulus 23.2 (SD 23.2) MPa via huang2023 (10.0 N/mm on the body's section, derived; R36a)"
+subjects = "34 fresh elbows (16 M, 18 F), 67 +/- 17 y (abstract; numbers via huang2023)"
+method = "tensile test, tissue strips"
+[[parameter.candidates]]
+source = "jordan2021thesis"
+cohort = "jordan2021thesis"
+value = "failure load 595.25 (SD 201.93) N; pooled with regan1991's 260.9 (SD 71.3) N, 454.5 (SD 231.1) N (R36a); the model uses no failure load"
+subjects = "11 of 22 cadaveric elbows (abstract only; sex and age not in the abstract)"
+method = "tensile test, bone-ligament-bone"
 [[parameter.candidates]]
 source = "terzini2017"
 value = "two bands of 36.15 N/mm"
@@ -1102,12 +1144,12 @@ method = "literature compilation"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[mcl_posterior_bundle].footprints_mm2"
-value = [18.7, 10.8]
+value = [20.0, 13.4]
 unit = "mm2"
 quantity = "Humeral and ulnar footprint areas of the posterior bundle"
-derivation = "direct"
-how = "ikezu2020 Table 3."
-why = "Same study as the widths."
+derivation = "pooled"
+how = "Elbow ligament round LG1 (2026-11-29; reports/ligaments-lg1.md, tools/research/lg1/lg1_pooling.py): the subject-weighted pool of three digitiser series read in full, 48 elbows, humeral 20.0 (SD 6.3) and ulnar 13.4 (SD 5.5) mm2 (R36a): ikezu2020 (28 type-I bundles; their sex cannot be separated, since type III, 26.8 % of sides, is not given by sex), camp2018 (10, sex not reported) and frangiamore2018 (10 male). With no woman of known sex the sexes cannot be balanced. Until LG1 ikezu2020's 18.7 and 10.8 mm2 alone."
+why = "A default is the mean of the measured distribution; ikezu2020's separable part in embalmed donors of 82 y was the smallest series."
 evidence = "several sources"
 [[parameter.candidates]]
 source = "ikezu2020"
@@ -1118,11 +1160,19 @@ used = true
 [[parameter.candidates]]
 source = "camp2018"
 value = "origin 25.9 (SD 10.0), insertion 15.8 (SD 6.0) mm2"
-subjects = "10 fresh-frozen cadaveric elbows, 58.5 y"
+subjects = "10 fresh-frozen cadaveric elbows, 58.5 y; sex not reported"
 method = "cadaver dissection measurement (digitiser)"
+used = true
+[[parameter.candidates]]
+source = "frangiamore2018"
+cohort = "frangiamore2018"
+value = "humeral 17.6 (95 % CI 14.7-20.6), ulnar 18.5 (13.6-23.4) mm2 (Table 2; ikezu2020's compilation swaps the two)"
+subjects = "10 non-paired fresh-frozen male elbows, 54.1 y"
+method = "cadaver dissection measurement (Romer digitiser)"
+used = true
 [[parameter.candidates]]
 source = "ikezu2020"
-value = "Frangiamore 2018 humeral 18.5 (13.6-23.4), ulnar 17.6 (14.7-20.6) mm2"
+value = "Frangiamore 2018 humeral 18.5 (13.6-23.4), ulnar 17.6 (14.7-20.6) mm2 (humeral and ulnar swapped against the original, R36a)"
 subjects = "secondary: ikezu2020 compiling frangiamore2018"
 method = "literature compilation"
 
@@ -1581,11 +1631,11 @@ evidence = "not applicable"
 
 [[parameter]]
 key = "ligament-spec.toml:structures[lcl_lateral_ulnar].widths_mm"
-value = [3.3, 3.3, 14.77]
+value = [3.3, 3.3, 12.6]
 unit = "mm"
 quantity = "Width at origin, middle and ulnar insertion"
 derivation = "constructed"
-how = "Midpoint width of the complete type (kim2002) and insertion width (noriego2023) measured; origin taken equal to the midpoint."
+how = "Midpoint width of the complete type (kim2002) and insertion width measured; origin taken equal to the midpoint. Elbow ligament round LG1 (2026-11-29; reports/ligaments-lg1.md, tools/research/lg1/lg1_pooling.py): the insertion width is the subject-weighted pool of noriego2023 (54 fresh-frozen limbs, sex not recorded) and tokunaga2017 (33 formalin-fixed limbs of 18 M and 17 F), 12.6 (SD 6.5) mm; only tokunaga2017 gives sex and its limbs are nearly balanced. Until LG1 noriego2023's 14.77 mm alone (+0.34 SD above the pool)."
 why = "Two studies, two sites; the origin width was not read."
 evidence = "several sources"
 [[parameter.candidates]]
@@ -1598,8 +1648,15 @@ used = true
 [[parameter.candidates]]
 source = "noriego2023"
 value = "14.77 (SD 7.15) mm at the ulnar insertion"
-subjects = "54 of 55 fresh-frozen limbs (33 R, 22 L), 74.6 y"
+subjects = "54 of 55 fresh-frozen limbs (33 R, 22 L), 74.6 y; sex not recorded"
 method = "cadaver dissection measurement"
+used = true
+[[parameter.candidates]]
+source = "tokunaga2017"
+cohort = "tokunaga2017"
+value = "9.0 (SD 2.8) mm at the ulnar insertion (lesser sigmoid notch to supinator crest), its proximal end 7.0 (SD 3.0) mm below the radial head's articular border"
+subjects = "33 formalin-fixed limbs with a LUCL of 35 (18 M, 17 F), 60-97 y"
+method = "cadaver dissection measurement (wire outline, CT 0.5 mm at 45 deg)"
 used = true
 
 [[parameter]]
@@ -1861,7 +1918,7 @@ kind = "conflict"
 parameters = ["ligament-spec.toml:structures[mcl_anterior_bundle].footprints_mm2", "ligament-spec.toml:structures[mcl_anterior_bundle].widths_mm"]
 text = "The anterior bundle's ulnar footprint is 79.9 +/- 21.2 mm2 in ikezu2020 (embalmed, 82 y, separable part only) against 187.6 +/- 47.3 in camp2018 (fresh-frozen, 58.5 y) and 216.9 +/- 42.1 in Dutton 2019 (via ikezu2020), and its widths 3.9/4.8/6.5 mm against Dugas 2007's 6.8/6.8/9.2 mm (via ikezu2020): ikezu2020 is the smallest of every series by more than the spreads. The line model places the origin by camp2018's 32.3 mm2 while the solid uses ikezu2020's 24.8 mm2, so the two elbow models use different sources for one footprint."
 [finding.proposal]
-status = "applied 2026-11-16 in modelling round M-B: camp2018's 32.3 and 187.6 mm2 for the body; the line model already placed the origin by camp2018's 32.3 mm2. The band needed one round of smoothing over the epicondyle (ligament-build-report.md)."
+status = "applied 2026-11-16 in modelling round M-B: camp2018's 32.3 and 187.6 mm2 for the body; the line model already placed the origin by camp2018's 32.3 mm2. The band needed one round of smoothing over the epicondyle (ligament-build-report.md). Superseded 2026-11-29 by elbow ligament round LG1: R36a read frangiamore2018 in full (fresh-frozen, 54 y; ulnar 66.4, humeral 17.0 mm2), which removes the reason for taking camp2018 alone; both models now use the pool of the three digitiser series, humeral 25.0 and ulnar 95.1 mm2, the sexes weighted equally where known."
 value = "camp2018's footprints (ulnar 187.6 mm2, humeral 32.3 mm2) for both the line and the solid model."
 basis = "Chosen: one source for both models, and the fresh-frozen series read in full with donor ages near the composite adult; ikezu2020 measures only the separable part in embalmed donors of 82 y."
 population = "10 fresh-frozen elbows, 58.5 y (50-65)."

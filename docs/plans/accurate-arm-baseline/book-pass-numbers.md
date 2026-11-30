@@ -2820,6 +2820,83 @@ Written into the book on 2026-11-29. Every number comes from a merged report; no
 
 **Glossary**: activation floor, balanced joint, held joint (`muscle.md`); sexes weighted equally (`accuracy.md`); carried by, A2 pulley (`arm.md`); held pulley and sesamoid extended.
 
+## H2m — hand round H2m (the bent-wrist grip like for like; what gives way in the thumb's pinches; `reports/hand-h2m.md`)
+
+**Model values changed.** Only arm.json's `hand` key: the thumb CMC's ranges (flexion −32.45 to +35.47°, abduction −43.16 to +28.74°) and two-sided passive laws (walls 29.38 / −25.78° and 23.355 / −38.16°), and with them the thenar muscles' slack lengths. No H1 number moved.
+
+- **`arm/grasp.md`** (**done**): "Grip strength" (men and women; 386 N at 35° of extension, −0.12 SD; 406 N at 80°); new "The wrist bent toward the palm" (the table: Bhardwaj 46 % at 30°, model 6 %; Mogk and Keir 46 / 41 / 44 % at 45°, model 13 %; Caumes 33 %); "Why the model loses so little" (FDP 34 N, FDS 31 and 9 N, extensors 1 N, interossei 69 N at every angle; M1's ±6 N; held wrist 307 N, −0.14 SD, 266 N at 45°, peak at 45° of extension). Step 3 of the laboratory's walk-through still reads 332 and 406 N, unchanged and true.
+- **`arm/thumb.md`** (**done**): the ranges table (per direction, women's and men's values); the check table (pinches 0.57 / 0.85 / 0.71 kg, −2.43 / −2.90 / −3.29 SD; T-P3 5.8 to 43.9 N; T-P4 7,849 N², −1.65 SD; T-P5 3,169 N², 40.4 %, −1.68 SD; `valerio2024` 0.44 to 0.78 rad, +3.0 to +13.3 SD); "The joint's own restraint" (0.44 to 0.78 rad; new "Each direction apart", "What gives way without it", "What holds it in the model": 1.5 N tip unrestrained, 1.9 N·m for a key pinch, 2.1 N·m tip on the halved ranges, Cooney 28 (13)°); "What is next". "Why the pinches still fail" items 1 and 2 (+0.61 of +3.03 N·m, 5.0×; FPB at 0.2–0.6 of optimal, about 1.2 N·m at optimal; +3.52 of +5.01, 1.4×) and "What is next" (**done**). **Check:** the chapter's summary and any later H2l pinch figures (0.47 / 0.48 / 0.71 kg).
+- **`accuracy/disagreements.md`** (**done**): the bent-wrist grip's entry rewritten (two tests; causes); the H2m count line. **Check:** the staged thumb's entries still carry H2l's pinch numbers (now 0.57 / 0.85 / 0.71 kg) and `valerio2024`'s 0.43 to 0.70 rad (now 0.44 to 0.78).
+- **`arm/limits.md`** (**done**): group 6's grip sentence (6 % braced at 30°, 13 % held at 45°, against 46 and 44 %). **Check:** the hand row's pinch range (0.5 to 0.7 kg → 0.6 to 0.9 kg).
+- **Glossary** (check first): **collapse motion** (a way a balanced chain can give, along which no muscle lengthens while the load does work: no activation can hold it); **braced and held wrist** (the grip with the wrist's balance left out, as a splint holds it, or held by the muscles alone).
+
+## H2n — hand round H2n (the thenar muscles' fibre lengths; the thumb MCP's sideways axis, levers and restraint; `reports/hand-h2n.md`)
+
+**Model values changed.** Only arm.json's `hand` key: six thenar optimal fibre lengths (FPB superficial 49.6 → 58.4, deep 23.0 → 27.1, APB 49.7 → 50.9, OP 29.9 → 42.2, AdP oblique 30.7 → 36.7, transverse 40.8 → 48.8 mm) and with them their slack lengths. No H1 number moved.
+
+- **`arm/thumb.md`** (**done**): the check table (pinches 0.60 / 1.07 / 0.71 kg, −2.41 / −2.80 / −3.29 SD, the palmar's abduction yielding 22.6°; T-P3 6.5 to 35.7 N, 10 of 10 fail; T-P4 7,793 N², −1.66 SD; T-P5 3,517 N², 45.1 %, −1.61 SD); "What gives way without it" (3.5 N tip unrestrained); new "The short muscles' fibre lengths" (the table; deep head 0.34–0.43, superficial 0.64–0.70, OP 0.73–0.75, APB 0.68–0.76; tip 0.57 → 0.60, palmar 0.85 → 1.07 kg) and "The knuckle's sideways axis" (Wu's re-plot: 11.0 / 8.7 mm at 0°, 8.7 / 6.3 at 10° of abduction, the model's 10.4 / 8.6; Cooney's 19 (8.8)°; the UCL's 2.3 N·m; the contact 65° off the pad, 53 → 16 mm/N); "Why the pinches still fail" items 1 and 2 (+0.71 of +3.03, 4.3×; +4.23 of +5.01, 1.2×); "What is next"; "What this model leaves out"; the summary.
+- **`accuracy/disagreements.md`** (**done**): the staged hand's pinch entry (H2n's numbers and cause), T-P3 (0 of 10), T-P4 and T-P5, `valerio2024` (0.44 to 0.78 rad, +3.0 to +13.3 SD, H2m's numbers carried); the hand's summary line (0.6 to 1.1 kg). **Check:** the H2n count line (added with the workspace numbers).
+- **`arm/limits.md`** (**done**): the hand row's pinch range (0.6 to 1.1 kg).
+- **`arm/fingers.md`** (checked): no quote of the thenar fibre lengths; nothing to change.
+- **Glossary** (check first): **operating length** (where on its force–length curve a muscle works in a given posture; for the hand's small muscles the model sets it by a chosen rule, the middle of one joint's range).
+
+## H2o — hand round H2o (every small hand muscle on 2.7 µm; the pulp pinch at one study's measured posture; `reports/hand-h2o.md`)
+
+**Model values changed.** Only arm.json's `hand` key: the fibre lengths and PCSAs of the interossei, the lumbricals and ADM; FDM's PCSA; and the PCSAs of APB, OP and both FPB heads (report section 1.3). The slack lengths follow. No H1 number moved.
+
+- **`arm/fingers.md`** (**done**):
+  - new paragraph "One sarcomere length for every muscle";
+  - the worked example (0.611, 0.517, 0.95 cm², about 56 N; lumbrical 0.138 cm²);
+  - T-F2's distal row (24.3 N, −0.0 SD) and its note.
+- **`arm/thumb.md`** (**done**):
+  - "What the norms' pinches are" and "One study's posture for the pulp pinch" (Goislard's table; at most 0.74 SD of change; CMC 14.4°);
+  - Nataraj's intercepts noted;
+  - the check table (tip 0.24 kg, −2.58 SD; palmar 0.80 kg, −2.92 SD, marked unlike; key 0.71; T-P3 6.0 to 52.4 N, 0 of 10 counted; T-P4 7,218 N², −1.73 SD; T-P5 3,274 N², 45.4 %, −1.66 SD);
+  - new section "The pulp pinch at a measured posture" (74.9 / 29.3 / 40.3 / 12.3 mm per newton against Goislard's derived 73.5 / 37.0 / 25.7 / 9.7; 2.29 against 0.91 N·m; FPB deep 0.64);
+  - "What is next" and the summary.
+  - **Check:** "Why the pinches still fail" item 1 still quotes the old posture's numbers (3.03 / 0.71 N·m, 65°), as H2n's. They now describe the palmar and key pinches' kind of posture, not the tip pinch's; a later pass may relabel them.
+- **`arm/grasp.md`** (**done**): two items under "What this model leaves out": the thumb at the measured posture (0.24 kg), and H1's lumped interossei at 6.71 cm² against H2's 9.20 cm².
+- **`arm/limits.md`** (**done**): the hand row's pinch range (0.24 to 0.80 kg).
+- **`accuracy/disagreements.md`** (**done**): the pinch entry (H2o's posture and numbers; the 2-point and 3-point norms); T-P3, T-P4 and T-P5; the hand summary line; the H2o count line.
+- **Glossary** (check first):
+  - **sarcomere length** (as normalisation);
+  - **three-jaw chuck**;
+  - **pulp pinch**.
+
+## From neurovascular round 4 (`reports/neurovascular-volume-4.md`)
+
+**Already written by the lane** (re-measured; `crates/biomech_labs/tests/arm_nerves.rs` pins the nerves chapter's
+quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy/disagreements.md` (the Mihata entry),
+`accuracy/evidence.md` (the opened-bed paragraph).
+
+- **Nerves chapter:** the groove's entry (24 mm above the axis, `przyklenk2024` M3) and the tunnel as a roof station
+  (`munro2024` 32.1 ± 4.8 mm; the model's 30.7 mm straight); worked example 15.3 mm, 738 mm, 2.07 %; lab steps 2.07 %, 8.01 %,
+  7.78 and 1.37 mm, 2.19 %; Mihata 6.84 % (passes; was 6.39), wrist 0.08 % (fails), the segments' glide 0.10–0.14 mm
+  against 1.9–5.4 (fails, new row); novak 7.78 and 1.37 mm; frictionless median 3.98 mm; the cadaver ulnar 2.40 N,
+  0.97 %; the no-slide bound 47.45 → 56.90 mm (21.0 %); the radius sensitivity 6.54 / 8.23 %; the staged waviness
+  10.18 %; the living wrist moment 0.16 %; `wright2001` 5.09 mm at the groove's entry.
+- **Still to do (book pass):** `accuracy/disagreements.md`'s counts (the nerves' two failures are now Mihata's wrist
+  strain and its segments' glide, both wrist; the elbow's passes) once the next full count is taken; the glossary
+  (check `glossary/` first): **roof station**, **retrocondylar groove**, **re-base** (a vein channel's room measured
+  afresh).
+- **Vessels chapter** (`arm/vessels.md`, written by the lane): the sweep's paragraph and the leaves-out bullet. The
+  sweep reaches 90° (not 110°); no room below nought (the radial vein's −14.4 × at 60° is now 0.00); held at rest 2
+  brachial and 7 forearm cross-sections at 60°, 3 and 11 at 90°; the lateral brachial vein +3.1 mm from the humerus at
+  90° (`salihov2022`, the artery +1.7 mm); the push opens held rooms by up to 17 % (60°) and 72 % (90°); 120° failed to
+  converge.
+
+## LG1 — elbow ligament round LG1 (the anterior bundle on measured values; `reports/ligaments-lg1.md`)
+
+**Model values changed.** The anterior bundle: stiffness 72.3 → 42.7 N/mm (both models; 36.15 → 21.35 per line band), footprints 32.3 / 187.6 → 25.0 / 95.1 mm² (the line model's origin disc too), origin ring 11.7 ± 1.4 → 12.3 ± 1.9 mm (same point picked); failure strain 8.7 → 8.2 % (labs too); the bodies' window 7–10 → 4–7 %; PB footprints 18.7 / 10.8 → 20.0 / 13.4 mm²; LUCL insertion 14.77 → 12.6 mm; seated fan failure 9.4 → 8.9 %. Cartilage register only: schenck1994 for loy2018. The tissue arm is unchanged.
+
+- **`joints/ligaments-3d.md`** (**done**): origin (two series pooled), the two bands (three series, sexes weighted equally, 2.1 mm apart), slack table (posterior band 23.36 mm), stiffness and its caveats, failure (pooled 8.2 %), worked example (21.761 / 20.403 mm, 6.66 %, 15.9 N, 81 %; ±0.5 mm: 9.34 % / 26.9 N / 114 %, 4.11 % / 6.3 N / 50 %), lab steps 1–4, lengths table (within 0.23 mm), the strain at full bend (133°, 10.2 %), leaves-out, summary.
+- **`joints/real-elbow.md`** (**done**): worked example (3.09°, 11.75 %, 13.7 mm, 38.1 N, 1.82 N·m, 91 %, 143 %); lab steps 1–7; the hinge table (3.58/0.40, 4.12/1.06; 3.02/0.71, 2.31/0.56, 0.64; 2.89/0.60, 2.72/0.60) and 6.7°; laxity table (3.52/3.09/2.69/1.99; −3.82/−3.68/−3.33/−3.07; mean 2.82°); the gap calibration (1.99 / 3.09 / 2.84 / 3.49°); the stiffness check (1.92/2.69/3.34/3.95°, 0.74, 1.29–0.65, 1.59 N·m/°, now failing Roth's first group); the cut table (26.0 / 9.9 / 5.5 / 2.2°); without the radial head (9.2 / 7.4 / 6.1 / 5.2°); the strain table and "Against the failure strain: a failure" with the sensitivity; the end of the bend (136°, 140°, 8.3 %, 8.6 % beyond); overlaps (6.6 / 11.2 / 12.3 / 22.8 %); pressure (161–169 N, 1.37–1.42 MPa, 268–275 mm²; ulna 1.09 MPa over 35 mm²; 2.9° tip); the curl (2,198 steps, 169 N, 8.6×, 2.1 / 15.9 mJ; the lab 169 / 259 / 234 N, 144–273 N); leaves-out; summary. The seated-rig table's Roth row (1.13, now a failure; 1.37 before) and Solitro row (1.50 intact; 1.81 before) (**done**).
+- **`joints/balance.md`** (**done**): second worked example (12.6 %, beyond the mark), lab steps 1–4 and 7 (1.49 / 1.94°, 10 steps, 3.09°, 38.1 + 1.8 N, 17.1 N; the log −2.7 → −10.2; 4.53°, 1.44°, 62.5 / 19.1 N; −3.68°, 38.6 N; 1.99 / 2.84 / 3.49°, 0.85°), the intact joint (−0.64 SD), the cut joint (9.9°).
+- **`joints/contact.md`** (**done**): "Against other models' numbers" (schenck1994's 0.8 MPa, ν 0.07, 1.14 mm, via sverrisdottir2019) and "Time" (the settled values, the drainage time, the short-time regime).
+- **`accuracy/disagreements.md` and `arm/limits.md`** (not done): add the four new honest failures (the line elbow's medial strain under 2 N·m, 150 % of 8.2 %; the lab's Roth slope beyond 2 N·m, 1.59 N·m/°; the lab's posterior bundle holding 2 kg at 139–140°, 8.35–8.60 %; the seated Roth rig's intact secant with the slides free, 1.13 against 1.25–1.42) to the elbow's count; the anterior bundle's stiffness is now measured (derived), the footprints pooled.
+- **`muscle/ligaments.md`** (check): its tie of 72.3 N/mm is a published model's value used for teaching; a sentence could say the arm now uses the measured 42.7 N/mm.
+- **`accuracy/evidence.md`** (check): the anterior bundle is a new case of a fault pass made honest (the second-hand stiffness passed the failure check by 3 %; the measured mean fails it).
+- **Glossary** (check first): **derived stiffness** (a structural stiffness from a measured tissue modulus times a section over a length, when the section is not the study's).
 ## From lane S1 (one volume law per aggregate, the known-normal-traction readout; `reports/tissue-s1-stress.md`)
 
 Written by the lane (the book lane may polish):

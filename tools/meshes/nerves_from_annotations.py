@@ -37,6 +37,9 @@ ARM = os.path.join(ROOT, "models", "arm", "arm.json")
 LANDMARKS = os.path.join(ROOT, "models", "atlas", "bodyparts3d", "landmarks.json")
 CENTRELINES = os.path.join(ROOT, "models", "atlas", "bodyparts3d", "vessels_interim", "centrelines.json")
 ARTERY = "FJ2271_brachial_artery.obj"
+# The atlas humerus (BodyParts3D release 4, FJ3368; models/atlas/bodyparts3d/selection.json), read for the
+# medial epicondyle's extent and the floor behind it (neurovascular round 4).
+HUMERUS_OBJ = os.path.join(ROOT, "models", "atlas", "bodyparts3d", "original", "release4.0_isa_obj99", "FJ3368.obj")
 ROW = "proximal_row"
 
 
@@ -126,6 +129,7 @@ class Frame:
         self.me = lm[("humerus", "medial_epicondyle")]
         self.le = lm[("humerus", "lateral_epicondyle")]
         self.olecranon = lm[("ulna", "olecranon_tip")]
+        self.humerus_distal = lm[("humerus", "most_distal_point")]
         ulna = bodies["ulna"]["joints"][0]
         self.elbow_centre = tuple(bodies["ulna"]["joint_centre"])
         self.elbow_axis = unit(tuple(ulna["axis"]))
@@ -168,6 +172,81 @@ class Frame:
 
     def axis_distance(self, p):
         return norm(square_to(sub(p, self.elbow_centre), self.elbow_axis))
+
+    def elbow_axes(self):
+        """Unit vectors along the flexion axis towards the lateral epicondyle, up the humerus square to the
+        axis, and forward square to both."""
+        up = unit(square_to(self.humerus, self.elbow_axis))
+        forward = cross(up, self.elbow_axis)
+        forward = forward if dot(forward, (1.0, 0.0, 0.0)) > 0 else mul(forward, -1.0)
+        lateral = self.elbow_axis if dot(sub(self.le, self.me), self.elbow_axis) > 0 else mul(self.elbow_axis, -1.0)
+        return lateral, up, forward
+
+    def humeral(self, p):
+        """The point in the elbow's frame (m): along `elbow_axes` from the elbow centre."""
+        d = sub(p, self.elbow_centre)
+        return tuple(dot(d, e) for e in self.elbow_axes())
+
+    def from_humeral(self, h):
+        lateral, up, forward = self.elbow_axes()
+        return add(self.elbow_centre, add(mul(lateral, h[0]), add(mul(up, h[1]), mul(forward, h[2]))))
+
+
+class Humerus:
+    """The atlas humerus in the elbow's frame (Frame.humeral), cut by planes square to the humerus."""
+
+    def __init__(self, frame):
+        vertices, faces = [], []
+        with open(HUMERUS_OBJ) as fh:
+            for line in fh:
+                if line.startswith("v "):
+                    vertices.append(frame.humeral(world(tuple(float(c) for c in line.split()[1:4]))))
+                elif line.startswith("f "):
+                    faces.append([int(t.split("/")[0]) - 1 for t in line.split()[1:]])
+        self.vertices, self.faces = vertices, faces
+
+    def cut(self, level):
+        """The mesh's section by the plane `level` up the humerus: segments of (lateral, forward) points."""
+        segments = []
+        for face in self.faces:
+            ring = [self.vertices[i] for i in face]
+            crossing = []
+            for a, b in zip(ring, ring[1:] + ring[:1]):
+                if (a[1] - level) * (b[1] - level) < 0:
+                    t = (level - a[1]) / (b[1] - a[1])
+                    crossing.append((a[0] + t * (b[0] - a[0]), a[2] + t * (b[2] - a[2])))
+            if len(crossing) == 2:
+                segments.append(crossing)
+        return segments
+
+    def medial_most(self, level):
+        return min((p[0] for s in self.cut(level) for p in s), default=None)
+
+    def back_at(self, level, lateral):
+        """The most posterior point of the section at `lateral` (m forward; None off the bone)."""
+        best = None
+        for (a0, f0), (a1, f1) in self.cut(level):
+            if (a0 - lateral) * (a1 - lateral) <= 0 and a0 != a1:
+                f = f0 + (f1 - f0) * (lateral - a0) / (a1 - a0)
+                best = f if best is None or f < best else best
+        return best
+
+    def medial_epicondyle(self, frame, margin, below):
+        """The levels (m up the humerus from the flexion axis) of the medial epicondyle's distal and proximal
+        ends: where the bone reaches more than `margin` medial of the trochlea's medial boundary (przyklenk2024
+        measures the epicondyle's offset from that boundary), taken as the medial-most point of the sections
+        from the bone's distal end to `below` under the flexion axis, the trochlea under the epicondyle."""
+        distal = frame.humeral(frame.humerus_distal)[1]
+        steps = int((-below - distal) / 2.5e-4)
+        boundary = min(m for k in range(steps + 1)
+                       if (m := self.medial_most(distal + k * 2.5e-4)) is not None)
+        inside = []
+        for k in range(-80, 200):
+            level = k * 2.5e-4
+            m = self.medial_most(level)
+            if m is not None and m < boundary - margin:
+                inside.append(level)
+        return min(inside), max(inside), boundary
 
 
 def at_level(polyline, frame, level):
@@ -455,6 +534,23 @@ def build(directory):
     su, du, mvu = snap(upper, artery, lo, hi)
     struthers = at_distance([u_me, u_origin], frame.me, lm["struthers_above_me"]["value"] / 1000.0)
     cubital = mul(add(frame.me, frame.olecranon), 0.5)
+    # Neurovascular round 4 (R42a 6.1 item 1): the nerve enters its groove behind the medial epicondyle at the
+    # groove's proximal end (przyklenk2024's M3), held there by the bone, and the cubital tunnel's station is
+    # its roof's edge, carried between the epicondyle and the olecranon.
+    humerus = Humerus(frame)
+    groove = lm["groove_proximal_end"]
+    m4, m3, trochlea_edge = humerus.medial_epicondyle(frame, groove["margin_mm"] / 1000.0,
+                                                      groove["trochlea_below_axis_mm"] / 1000.0)
+    a, b = frame.humeral(struthers), frame.humeral(cubital)
+    t = (m3 - a[1]) / (b[1] - a[1])
+    g = [a[i] + t * (b[i] - a[i]) for i in range(3)]
+    nerve_radius = math.sqrt(spec["area_mm2"]["ulnar"]["value"] / math.pi) / 1000.0
+    floor = humerus.back_at(m3, g[0])
+    g_moved = 0.0
+    if floor is not None and g[2] > floor - nerve_radius:
+        g_moved = g[2] - (floor - nerve_radius)
+        g[2] = floor - nerve_radius
+    groove_entry = frame.from_humeral(g)
     exit_ = at_level(forearm_u, frame, iel + lm["cubital_exit_below_iel"]["value"] / 1000.0)
     dorsal = at_level(forearm_u, frame, crease - lm["dorsal_ulnar_above_articular"]["value"] / 1000.0)
     fcu = frame.muscles["flexor_carpi_ulnaris"]["points"]
@@ -473,9 +569,20 @@ def build(directory):
                     f"{mm(lo)}-{mm(hi)} mm", mvu),
             station("arcade of Struthers", "ring", "humerus", struthers, "measured",
                     "48.2 mm from the medial epicondyle on the annotated course (patra2026)"),
-            station("cubital tunnel (Osborne's band)", "ring", "humerus", cubital, "judged",
-                    f"the medial epicondyle-olecranon midpoint (R18a 8); {mm(moved_from(cubital, u_me))} mm from the annotation",
-                    moved_from(cubital, u_me)),
+            station("retrocondylar groove, proximal end", "ring", "humerus", groove_entry, "derived",
+                    f"the nerve enters its groove behind the medial epicondyle at the groove's most proximal point "
+                    f"(przyklenk2024's M3), taken at the epicondyle's proximal end on the model's humerus, "
+                    f"{mm(m3)} mm up the humerus from the flexion axis (its distal end {mm(m4)} mm); on the course "
+                    f"from the arcade to the tunnel, held {mm(nerve_radius)} mm (the nerve's radius) behind the bone "
+                    f"(moved {mm(g_moved)} mm)"),
+            {**station("cubital tunnel (Osborne's band)", "ring", "humerus", cubital, "judged",
+                       f"under the edge of the cubital tunnel's roof (R18a 8: its midpoint between the medial "
+                       f"epicondyle and the olecranon, {mm(moved_from(cubital, u_me))} mm from the annotation); "
+                       f"neurovascular round 4: the roof's olecranon end is carried by the ulna, so the station "
+                       f"is where the line passes nearest the roof's edge and moves along the course with "
+                       f"flexion", moved_from(cubital, u_me)),
+             "roof": {"from": {"body": "humerus", "at": [round(c, 10) for c in frame.me]},
+                      "to": {"body": "ulna", "at": [round(c, 10) for c in frame.olecranon]}}},
             station("between the heads of flexor carpi ulnaris", "ring", "ulna", exit_, "judged",
                     "30 mm below the inter-epicondylar line on the annotated course (no measured distance)"),
             station("dorsal cutaneous branch origin", "site", "ulna", dorsal, "measured",
@@ -492,11 +599,18 @@ def build(directory):
                     "the superficial branch's proper palmar digital nerve: the annotation's point on the skin of "
                     "digit 5, moved with the seated hand"),
         ],
-        "wraps": [held_cylinder(frame, "cubital tunnel (Osborne's band)", abs(r_ulnar), "positive",
-                                f"behind the elbow: the cubital tunnel point's offset {mm(r_ulnar)} mm",
-                                least_turn=-math.pi / 2)],
+        "wraps": [held_cylinder(frame, "retrocondylar groove, proximal end", abs(r_ulnar), "positive",
+                                f"behind the elbow, from the groove: the cubital tunnel point's offset {mm(r_ulnar)} mm",
+                                # the turn from the groove's entry to the FCU heads is about 139 deg at full
+                                # extension and 284 deg at 145 deg of flexion: the window from -45 deg holds both
+                                least_turn=-math.pi / 4)],
     }))
     report.append(("ulnar: posterior offset at the cubital tunnel (mm)", mm(r_ulnar)))
+    report.append(("ulnar: medial epicondyle's distal end up the humerus from the flexion axis (mm)", mm(m4)))
+    report.append(("ulnar: groove's proximal end (M3) up the humerus from the flexion axis (mm)", mm(m3)))
+    report.append(("ulnar: trochlea's medial boundary along the axis from the elbow centre (mm)", mm(trochlea_edge)))
+    report.append(("ulnar: roof length, medial epicondyle to olecranon tip, reference pose (mm)",
+                   mm(norm(sub(frame.me, frame.olecranon)))))
 
     # ---------------------------------------------------------------- radial, PIN, SRN
     rad = ann["Right radial nerve"]

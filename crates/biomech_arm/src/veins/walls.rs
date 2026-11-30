@@ -23,7 +23,13 @@
 //!   bone leaves the room as it was, one that moves onto the channel
 //!   relative to it closes it (`biomech::tissue::coupled::WallChannel`).
 //!   The rest of the channel's round, where no body borders it (filler,
-//!   fat, septum, bone), is taken as carried by the bone (judgement);
+//!   fat, septum, bone), is taken as carried by the bone (judgement).
+//!   That room is linear in the walls' nodes, valid for small wall motion
+//!   only: at 60° of flexion it ran to −14 times the free lumen (NV3
+//!   section 3). Neurovascular round 4: a motion is followed in parts with
+//!   the room re-based between them ([`WallReader::rebase`]: the walls'
+//!   present normals and areas, `WallChannel::rebased`), and the room read
+//!   is not below nought (walls that have met leave none);
 //! - the vein's **free lumen**: its tube law at its venous pressure with
 //!   only the interstitial pressure outside;
 //! - while the room is at least the free lumen the walls do not touch the
@@ -404,6 +410,27 @@ impl WallReader {
         Ok(shares)
     }
 
+    /// Measures every wall station's channel afresh in the arm's present
+    /// shape, with the skeleton in pose `kinematics`: its room now (not
+    /// below nought) along its walls' present normals and areas
+    /// (`biomech::tissue::coupled::WallChannel::rebased`). Following a large
+    /// motion in parts with a re-base between them keeps the room valid
+    /// where the walls turn or slide round the channel (the module
+    /// description). Re-basing before the reader is settled is an error.
+    pub fn rebase(&mut self, arm: &TissueArm, kinematics: &Kinematics) -> Result<(), VeinError> {
+        if self.channels.is_empty() {
+            return Err(VeinError::Wall(
+                "the wall reader re-bases once it is settled (WallReader::settle)".into(),
+            ));
+        }
+        for channel in self.channels.iter_mut().flatten().flatten() {
+            *channel = channel
+                .rebased(&arm.tissue, kinematics)
+                .map_err(|e| VeinError::Wall(e.to_string()))?;
+        }
+        Ok(())
+    }
+
     /// Every station's position and outside pressure in the arm's present
     /// shape, the bodies at `activations` (one per body, as the solve took
     /// them): a station with a wall reads the pressure its walls hold the
@@ -486,9 +513,12 @@ impl WallReader {
                         let mut wall = self.wall(arm, &surfaces, &nodal, faces)?;
                         let at = reference + (mean_centre(arm, &surfaces, faces) - start);
                         let venous = veins.venous.at_depth(veins.heart_height - at.y);
+                        // below nought the walls have met (the module
+                        // description)
                         wall.room = channel
                             .room(&arm.tissue, kinematics)
-                            .map_err(|e| VeinError::Wall(e.to_string()))?;
+                            .map_err(|e| VeinError::Wall(e.to_string()))?
+                            .max(0.0);
                         let vein = held_vein(&veins.law, venous, station.reference_area);
                         wall.free = vein.free();
                         wall.pressure = vein.at(wall.room).pressure.max(0.0) + super::INTERSTITIAL;

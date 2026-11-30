@@ -1,0 +1,40 @@
+# Hand round H2o (2026-11-29): every Jacobson-based intrinsic on the model's 2.7 um basis, and
+# the pulp pinch posed at one whole-hand study's measured posture
+# (docs/plans/accurate-arm-baseline/reports/hand-h2o.md).
+# Format: see reference/sources/README.md. "H2o helper" marks what the round's one research
+# helper read and the round did not re-read. Downloads sit in the main checkout's git-ignored
+# local/research-data/h2o-helper/; nothing of them is committed.
+# Already registered and used here: jacobson1992 and mirakhorlo2016 (measurements.toml; both
+# tables re-read by H2o), hsu2009thesis (r41a.toml), massywestropp2023 (hand-h2.toml; methods
+# read by the H2o helper), nataraj2015 (hand-h2c.toml), nataraj2013a and nataraj2013b
+# (hand-h2h.toml; read in full by the H2o helper), cooney1981, chao1989, valerocuevas2003.
+
+[goislard2014]
+citation = "Goislard de Monsabert B, Vigouroux L, Bendahan D, Berton E (2014). Quantification of finger joint loadings using musculoskeletal modelling clarifies mechanical risk factors of hand osteoarthritis. Medical Engineering & Physics 36(2):177-184."
+doi = "10.1016/j.medengphy.2013.10.007"
+url = "https://theses.fr/2014AIXM4087"
+read = "full"
+verified = "2026-11-29"
+licence = "closed (the article); the first author's thesis (Aix-Marseille 2014), chapter 3, carries the same study, no licence printed (numbers cited only)"
+licence_class = "closed"
+notes = "Read in full as chapter 3 of the first author's thesis (pp. 78-86; Table 3.1 and the methods re-read by H2o from the thesis text the H2o helper saved); the published article was not read and its numbers could differ slightly. 10 right-handed men, 25.5 (3.2) y. Seated; an instrumented object (a Nano-25 between two jaws set 5.5 cm apart, Domalain's tool) seized and raised at a comfortable height, then squeezed maximally for 6 s; three trials, the highest peak used; about 66 N per digit (total 132.5 (26.5) N). Vicon at 125 Hz, dorsal markers; the trapezium's frame from the third metacarpal by cooney1981's fixed rotation; Euler flexion, abduction, pronation (Cooney; An 1985). Table 3.1, pulp pinch, mean (SD) deg: thumb IP 22.4 (23.2), MP flexion 4.8 (7.3), MP abduction 13.5 (12.1), TMC flexion 8.8 (7.6), TMC abduction -6.2 (8.3); index DIP 24.9 (10.2), PIP 4.4 (12.1), MCP flexion 58.4 (7.5), MCP abduction -7.9 (8.3). Net muscle moments (their model, Chao 1989 levers), N cm: IP -64.2, MP F-E -244.4, MP A-A +169.8, TMC F-E -485.3, TMC A-A +287.4; index DIP -47.1, PIP -170.4, MCP -364.6, MCP A-A -120.0. TMC pronation not reported (no such DoF in their model); contact location not measured. Hand H2o: the tip (2-point pulp) pinch's posture, the one whole-hand pinch posture found with the CMC in Cooney's frame."
+
+[shimawaki2020]
+citation = "Shimawaki S, Nakamura Y, Nakabayashi M, Sugimoto H (2020). Kinematics of the thumb and index finger during tip pinch of objects of different sizes, measured by CT. Applied Bionics and Biomechanics 2020:8883866."
+doi = "10.1155/2020/8883866"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7501542/"
+read = "full"
+verified = "2026-11-29"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "H2o helper: 10 Japanese men, 21-25 y; CT of a light tip pinch of wooden cylinders 2, 10 and 30 mm across (no force measured); planar angles between bone long axes, mean (SE): index DIP 39.9 (3.3) / 40.7 (3.5) / 38.2 (4.1), PIP 54.1 (3.0) / 48.5 (4.0) / 44.9 (3.6), MCP 48.5 (2.5) / 48.4 (2.4) / 40.8 (2.5) deg; thumb IP 46.8 (2.1), MP 13.9 (1.6) deg pooled; the TMC only as a helical rotation of 51.2 (2.5) deg from a basic posture (no Cooney angles). The citation's title as the helper gave it was not re-checked by H2o. Hand H2o: the best same-subject tip-pinch source, not usable for the CMC; data request (per-subject bone poses)."
+
+[vigouroux2011width]
+citation = "Vigouroux L, Domalain M, Berton E (2011). Effect of object width on muscle and joint forces during thumb-index finger grasping. Journal of Applied Biomechanics 27(3):173-180."
+doi = "10.1123/jab.27.3.173"
+url = "https://doi.org/10.1123/jab.27.3.173"
+read = "full"
+verified = "2026-11-29"
+licence = "closed (read as chapter 6 of Domalain's 2010 thesis by the H2o helper)"
+licence_class = "closed"
+notes = "H2o helper: 10 subjects, 27.4 (3.9) y, sex not reported; a 0.5 kg object held (not maximal) at widths 3.5 to 7.5 cm, elbow 80 deg, forearm pronated; Cooney's trapezium frame. TMC flexion 19.1 (4.8) at 3.5 cm to 11.1 (4.9) deg at 7.5 cm; thumb MP abduction 15.9 (8.7) deg; index MCP flexion 55.6 to 38.6 deg. Not maximal, so not used; it supports goislard2014's 5.5 cm as the width of the greatest pinch."

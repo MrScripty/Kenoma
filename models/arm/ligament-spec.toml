@@ -25,10 +25,10 @@ through = 2
 note = "Chosen. Every band is cut into bricks about 1.2 mm long, two through its thickness (the thinnest band, the posterior bundle at 1.0 mm, has bricks 0.5 mm thick) and the stated number across its width; the annular ligament into the stated numbers around and up and two through. Two bricks through the thickness is the least that lets a band bend; the bricks keep a mean volume ratio each (the mean-dilatation brick of crates/biomech/src/tissue/element.rs), which keeps the nearly incompressible tissue from locking."
 
 [calibration]
-window = [0.07, 0.10]
+window = [0.04, 0.07]
 steps = 10
 tolerance = 0.005
-note = "Calibrated, not validated. Each body's C3 and C5 are multiplied by one factor so that the body is as stiff as the spring the line model gives the same ligament (the targets are under each body). A band that runs straight between its footprints (the bundles of the medial ligament and the radial collateral ligament) is pulled: its origin footprint held, its insertion footprint (or the nodes tied into the annular ligament) moved along the line between the footprint centres, every reference stretch set to one; the stiffness is the slope of force against displacement between strains of 7 and 10 % of the free span, beyond the toe of the fibres (lambda* 1.062), and the factor is scaled until it is within half a per cent of the target. A body that wraps a bone (the lateral ulnar collateral ligament round the radial head, the annular ligament round it) would only straighten if pulled so; its factor is set from its own size instead, k = E A / L with A the free span's volume over its length L and E the fibres' mean slope over the same strains plus 6 C1 for the matrix (our arithmetic)."
+note = "Calibrated, not validated. Each body's C3 and C5 are multiplied by one factor so that the body is as stiff as the spring the line model gives the same ligament (the targets are under each body). A band that runs straight between its footprints (the bundles of the medial ligament and the radial collateral ligament) is pulled: its origin footprint held, its insertion footprint (or the nodes tied into the annular ligament) moved along the line between the footprint centres, every reference stretch set to one; the stiffness is the slope of force against displacement between strains of 4 and 7 % of the free span, and the factor is scaled until it is within half a per cent of the target. Elbow ligament round LG1 (2026-11-29): the window was 7 to 10 %, beyond the toe of the fibres (lambda* 1.062); its top lay 0.58 SD beyond the native anterior bundle's pooled failure strain, 8.18 +/- 3.16 % (paletta2006 as quoted by looney2026, 10 elbows; jordan2021thesis, abstract, 11; R36a), so the bodies were matched to their springs at strains the ligament does not survive on average. The window now ends at 7 %, 0.37 SD below that mean (R36a section 8, rank 4), and keeps its width of 3 points; it starts at 4 %, inside the knee-analogue toe (6.2 %), so the matched slope is part toe and part linear (judged; the elbow's own toe waits for the Jordan thesis, gap 8). The failure strains are measured from each test's start, not from a zero-load length (R14l). A body that wraps a bone (the lateral ulnar collateral ligament round the radial head, the annular ligament round it) would only straighten if pulled so; its factor is set from its own size instead, k = E A / L with A the free span's volume over its length L and E the fibres' mean slope over the same strains plus 6 C1 for the matrix (our arithmetic)."
 
 [clearance]
 free_mm = 1.0
@@ -121,8 +121,8 @@ place = "anterior_bundle"
 across = 4
 widths_mm = [3.9, 4.8, 6.5]
 thickness_mm = 1.9
-footprints_mm2 = [32.3, 187.6]
-stiffness_n_per_mm = 72.3
+footprints_mm2 = [25.0, 95.1]
+stiffness_n_per_mm = 42.7
 contact = true
 insertion_beyond = true
 [structures.widths]
@@ -132,11 +132,11 @@ note = "Width 3.9 (SD 0.7), 4.8 (SD 0.9) and 6.5 (SD 1.2) mm at the proximal (hu
 source = "ikezu2020"
 note = "In situ (modelling round M-B, 2026-11-16; register finding thickness-by-method): 1.9 mm (SD 0.4) by calliper at the intermediate site in 44 type-I anterior bundles of 56 embalmed elbows from 31 donors (Table 3; read in full), the in situ measurement of the structure the body stands for, which lies in situ. Round 1 to round 4 used 2.5 mm, chosen between this and 3.3 mm (SD 0.7) by calliper on the excised ligament in 6 fresh-frozen elbows (Potau et al. 2026, registry id potau2026, read in full); calliper thickness of the excised ligament is 1.7 to 2.4 times the in situ thickness of the same structures (this bundle 3.3 against 1.9, the posterior bundle 2.1 against 1.0, the lateral ulnar collateral ligament 3.0 against 1.26 mm), beyond both spreads, so the excised values measure another state of the tissue. A magnetic-resonance median of 2.5 mm (registry id husarik2010) was read in the abstract only and is not used as a source. Uniform along the band."
 [structures.footprints]
-source = "camp2018"
-note = "Humeral 32.3 (SD 6.8) mm² and ulnar 187.6 (SD 47.3) mm² footprints, 10 fresh-frozen elbows of 58.5 y (50-65) by 3-D digitiser (Table 1; read in full); the ulnar footprint is elongated and tapers distally, 29.7 mm (SD 5.4) from its most proximal to its most distal point (Results). Modelling round M-B (2026-11-16; register finding anterior-bundle-footprints): one source for the line model, whose origin is placed by camp2018's humeral area (elbow-spec.toml, attachments.anterior_bundle_origin_area), and for this body, which rounds 1 to 4 gave ikezu2020's 24.8 (SD 8.5) and 79.9 (SD 21.2) mm², the separable part in 44 type-I anterior bundles of 56 embalmed elbows from 31 donors of 82 y, the smallest of every series (Dutton 2019, via ikezu2020: 216.9 mm² ulnar). Each footprint is a patch of the band's deep face as wide as the band's end and as long as its area over that width (the ulnar patch 187.6 / 6.5 = 28.9 mm, against the measured 29.7 mm; our arithmetic; a rectangle, not the measured taper, so its centroid lies further distal than camp2018's 7.6 mm below the apex of the sublime tubercle). The humeral patch is centred on the line model's origin of the anterior bundle (placed from camp2018, elbow-spec.toml, attachments.anterior_bundle_origin); the ulnar patch begins at the line model's sublime tubercle and runs on distally along the ulna (constructed: the insertion is a strip running distally from just below the articular margin, R8 section 1.1). The band's deep face over each patch and its end face are bound to the bone."
+source = "frangiamore2018"
+note = "Elbow ligament round LG1 (2026-11-29; reports/ligaments-lg1.md, tools/research/lg1/lg1_pooling.py): the pooled measured footprints, humeral 25.0 (SD 8.7) mm² and ulnar 95.1 (SD 48.0) mm², of 64 elbows by digitiser: camp2018 (10 fresh-frozen elbows, 58.5 y, sex not reported; humeral 32.3 +/- 6.8, ulnar 187.6 +/- 47.3 mm², Table 1, read in full), ikezu2020 (44 type-I bundles of 56 embalmed sides, 82 y; 24 male and 20 female sides, derived from its Table 2, where every type-II form is male; 24.8 +/- 8.5 and 79.9 +/- 21.2 mm², Table 3, read in full) and frangiamore2018 (10 fresh-frozen male elbows, 54.1 y; 17.0 (95 % CI 14.9-19.1) and 66.4 (54.0-78.7) mm², Table 2, read in full). The sexes are weighted equally over the 54 elbows whose sex is known (each source's mean given to each of its subjects; camp2018 keeps its share of 10 of 64); the plain subject-weighted pool is 24.8 and 94.6 mm² (R36a). Research beats the atlas-era choice: modelling round M-B took camp2018 alone (finding anterior-bundle-footprints) as the only fresh-frozen series near the composite's age, which frangiamore2018 (fresh-frozen, 54 y) no longer allows; camp2018's 187.6 and 32.3 mm² were +1.93 and +0.84 SD above the pool. Each footprint is a patch of the band's deep face as wide as the band's end and as long as its area over that width (the ulnar patch 95.1 / 6.5 = 14.6 mm, humeral 25.0 / 3.9 = 6.4 mm; our arithmetic; a rectangle, not the measured taper). The humeral patch is centred on the line model's origin of the anterior bundle (elbow-spec.toml, attachments.anterior_bundle_origin); the ulnar patch begins at the line model's sublime tubercle and runs on distally along the ulna (constructed: the insertion is a strip running distally from just below the articular margin, R8 section 1.1). The band's deep face over each patch and its end face are bound to the bone."
 [structures.stiffness]
-source = "miguel2017"
-note = "Calibration target, not a validation: the 72.3 N/mm spring of Miguel-Andres et al. 2017 (Methods, material properties; read in full), the two 36.15 N/mm bands of the line model (Terzini et al. 2017, registry id terzini2017, Table I), both from Regan et al. 1991 (registry id regan1991, abstract only)."
+source = "reynolds2024"
+note = "Calibration target, not a validation. Elbow ligament round LG1 (2026-11-29): the measured mean, derived. reynolds2024 (read in full) distracted 11 fresh-frozen arms of male donors (46 +/- 11 y) to 100 N at 30, 60 and 90 degrees with the anterior bundle marked by optical markers; its stress over strain, per specimen over the three angles, is 98.9 +/- 57.6 MPa (R36a). On this body's middle section (1.9 x 4.8 = 9.12 mm², ikezu2020) and the 21.1 mm length behind the former value, E A / L = 42.7 +/- 24.9 N/mm (derived; tools/research/lg1/lg1_pooling.py). It replaces the 72.3 N/mm of miguel2017 (read in full) and terzini2017's two 36.15 N/mm bands, both from Regan et al. 1991 (regan1991, abstract only; second-hand), which stands +1.2 SD above it. Caveats (reports/ligaments-lg1.md): reynolds2024 does not print its sections, so the derived stiffness carries the assumption that its specimens' section is this body's; on this section its modulus puts 100 N at 11.1 % strain, beyond the pooled failure strain (8.18 %), whereas 100 N at 5 % would need 20.2 mm²; and the pooled failure load over the pooled failure strain gives a secant to failure of 263 N/mm. The line model's two bands carry half each (elbow-spec.toml). The sensitivity of the valgus laxity to it (minus and plus one SD, 17.9 and 67.6 N/mm, and the former 72.3) is measured, not tuned: real_elbow.rs, sensitivity_of_the_valgus_laxity_to_the_anterior_bundle_stiffness."
 [structures.reference]
 rule = "taut_across"
 anterior_deg = 60.0
@@ -151,7 +151,7 @@ place = "posterior_bundle"
 across = 4
 widths_mm = [4.4, 4.7, 6.9]
 thickness_mm = 1.0
-footprints_mm2 = [18.7, 10.8]
+footprints_mm2 = [20.0, 13.4]
 stiffness_n_per_mm = 52.2
 contact = true
 insertion_medial_mm = 3.0
@@ -162,8 +162,8 @@ note = "Width 4.4 (SD 1.0), 4.7 (SD 1.4) and 6.9 (SD 1.8) mm at the proximal, in
 source = "ikezu2020"
 note = "1.0 mm (SD 0.3) by calliper at the intermediate site (Table 3; read in full). Potau et al. 2026 (registry id potau2026) measure 2.1 mm on the excised ligament."
 [structures.footprints]
-source = "ikezu2020"
-note = "Humeral 18.7 (SD 3.5) mm² and ulnar 10.8 (SD 2.3) mm² (Table 3; read in full), placed as for the anterior bundle at the line model's posterior bundle origin and insertion, which were chosen so that their distances through flexion match camp2018 (elbow-spec.toml, attachments.posterior_bundle_lengths); the ulnar footprint's position is not published in coordinates (R8 section 1.1)."
+source = "frangiamore2018"
+note = "Elbow ligament round LG1 (2026-11-29; tools/research/lg1/lg1_pooling.py): the pooled measured footprints, humeral 20.0 (SD 6.3) and ulnar 13.4 (SD 5.5) mm², of 48 elbows by digitiser: ikezu2020 (28 type-I bundles of embalmed sides, 82 y; 18.7 +/- 3.5 and 10.8 +/- 2.3 mm², Table 3, read in full; the 28 cannot be split by sex), camp2018 (10 fresh-frozen, 58.5 y, sex not reported; 25.9 +/- 10.0 and 15.8 +/- 6.0) and frangiamore2018 (10 fresh-frozen male, 54.1 y; 17.6 (95 % CI 14.7-20.6) and 18.5 (13.6-23.4), Table 2, read in full). With no woman of known sex in the pool the sexes cannot be balanced, so it is subject-weighted (as R36a). Until LG1, ikezu2020's 18.7 and 10.8 mm² alone. Placed as for the anterior bundle at the line model's posterior bundle origin and insertion, which were chosen so that their distances through flexion match camp2018 (elbow-spec.toml, attachments.posterior_bundle_lengths); the ulnar footprint's position is not published in coordinates (R8 section 1.1)."
 [structures.stiffness]
 source = "miguel2017"
 note = "Calibration target: 52.2 N/mm for the posterior part of the medial ligament (Methods; read in full), as the line model."
@@ -258,7 +258,7 @@ note = "Constructed: each column is just taut where its chord is longest between
 name = "lcl_lateral_ulnar"
 place = "lateral_ulnar"
 across = 4
-widths_mm = [3.3, 3.3, 14.77]
+widths_mm = [3.3, 3.3, 12.6]
 thickness_mm = 1.26
 footprints_mm2 = [16.6, 13.6]
 stiffness_n_per_mm = 57.0
@@ -276,7 +276,7 @@ source = "bernholt2020"
 note = "Centre of the ulnar footprint 1.4 mm anterior, 2.4 mm proximal and 1.2 mm medial of the supinator tubercle, and the tubercle 26.8 mm below the radiocapitellar joint line, so the footprint's centre 24.4 mm below it (Table 3; read in full). Placed (round 2) on the supinator crest of the atlas ulna 24.4 mm below the top of the atlas radial head along the forearm's axis (the crest taken as the most lateral point of the ulna's section there), then 1.4 mm anterior and 1.2 mm medial, and moved to the nearest point of the atlas ulna. Round 1 used the line model's crest point (elbow-spec.toml, attachments.lateral_ulnar_insertion, from an abstract), which lies 9.7 mm below the joint line: the band was 31.3 mm from footprint centre to footprint centre, against 44.1 to 48.5 mm measured (noriego2023). The band passes behind the radial head over the annular ligament, through a point posterolateral of the head at the ring's middle height (constructed), and is fused with the ring there: its deep face within 0.6 mm of the ring's outer face is tied to the ring's material (constructed; the ligament is fused with the annular ligament in 40 % and joined to it by membrane in 23.6 % of 55 elbows, noriego2023, read in full, and R8 section 6.4 recommends one lateral sheet bonded round the ring). Its deep face is kept out of the humerus and ulna by 0.5 mm and out of the radius by the ring's thickness and the cartilage besides."
 [structures.widths]
 source = "noriego2023"
-note = "Width 14.77 mm (SD 7.15) at the ulnar insertion, 54 elbows (read in full), and 3.3 mm (SD 1.2) at its midpoint in the 20 % of elbows where kim2002 (read in full) found it complete; the origin's width is taken as the midpoint's (constructed)."
+note = "Width 12.6 mm (SD 6.5) at the ulnar insertion (elbow ligament round LG1, 2026-11-29; tools/research/lg1/lg1_pooling.py): the subject-weighted pool of noriego2023's 14.77 +/- 7.15 mm (54 fresh-frozen limbs, 74.6 y, sex not recorded; read in full) and tokunaga2017's 9.0 +/- 2.8 mm (33 formalin-fixed limbs of 35, 18 M and 17 F, 60-97 y, wire outline and CT; read in full); only tokunaga2017 gives sex and its limbs are nearly balanced, so the sexes do not shift the pool (R36a: the former 14.77 mm stood +0.34 SD above it). And 3.3 mm (SD 1.2) at its midpoint in the 20 % of elbows where kim2002 (read in full) found it complete; the origin's width is taken as the midpoint's (constructed)."
 [structures.thickness]
 source = "noriego2023"
 note = "1.26 mm (SD 0.36) by calliper in dissection, 54 elbows (read in full); Potau et al. 2026 (registry id potau2026) measure 3.0 mm on the excised ligament of 6."

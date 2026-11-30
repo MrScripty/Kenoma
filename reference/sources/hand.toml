@@ -284,7 +284,7 @@ read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
 licence_class = "closed"
-notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 2.3 Collateral ligaments, volar plate and passive moments. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: 2.3 Collateral ligaments, volar plate and passive moments. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Hand H2n (2026-11-29): reported by the H2n helper to give the intact thumb MCP's radial deviation under 5 and 13 N of radial force in 15 cadaver thumbs (the model's MCP abduction direction); data request for the full text."
 
 [doyle1988]
 citation = "Doyle JR (1988). Anatomy of the finger flexor tendon sheath and pulley system. J Hand Surg Am 13(4):473–484."

@@ -715,4 +715,138 @@ mod as_a_term {
         );
         Ok(())
     }
+
+    /// Neurovascular round 4: the linear room holds for small wall motion
+    /// only, and a channel re-based between the parts of a motion follows a
+    /// large one. A closed square wall round a channel 10 mm across, still,
+    /// measured in the frame of a link that turns about the channel's axis:
+    /// in that frame the wall turns rigidly, so its room stays 1 cm². The
+    /// room measured once falls as `2 A (1 − cos θ)` and is below nought by
+    /// 90°, as NV3's forearm rooms were; re-based every degree it is within
+    /// 3 % of the room (the error is second order in each part, so it halves
+    /// with the part), and a re-base never starts below nought.
+    #[test]
+    fn a_rebased_channel_keeps_its_room_through_a_large_turn_of_its_wall() -> TestResult {
+        let side = 0.01;
+        let length = 0.02;
+        let skeleton = Multibody::new(
+            &[LinkSpec {
+                name: "turning".into(),
+                parent: None,
+                joint: Joint::Revolute { axis: Vector3::y() },
+                rotation_in_parent: Matrix3::identity(),
+                origin_in_parent: Vector3::new(side / 2.0, 0.0, side / 2.0),
+                mass: 1.0,
+                com: Vector3::zeros(),
+                inertia_about_com: Matrix3::identity() * 1e-3,
+            }],
+            Vector3::zeros(),
+        )?;
+        let solid = Solid::block(
+            Vector3::zeros(),
+            Vector3::new(side, length, side),
+            [2, 1, 2],
+            Material {
+                shear_modulus: 5230.0,
+                bulk_modulus: 1000.0 * 5230.0,
+                fibre_law: None,
+            },
+            Vector3::y(),
+        )?;
+        let reference = solid.reference().to_vec();
+        let node = |x: f64, y: f64, z: f64| {
+            reference
+                .iter()
+                .position(|p| (p - Vector3::new(x, y, z)).norm() < 1e-12)
+                .ok_or("no node")
+        };
+        // the four sides of the block, each two quads along it, as triangles
+        // whose normals point into the square they bound
+        let centre = Vector3::new(side / 2.0, length / 2.0, side / 2.0);
+        let ticks = [0.0, side / 2.0, side];
+        let mut quads = Vec::new();
+        for pair in ticks.windows(2) {
+            let (a, b) = (pair[0], pair[1]);
+            for fixed in [0.0, side] {
+                quads.push([(fixed, a), (fixed, b)]);
+                quads.push([(a, fixed), (b, fixed)]);
+            }
+        }
+        let mut faces = Vec::new();
+        for [(x0, z0), (x1, z1)] in quads {
+            let (p, q) = (node(x0, 0.0, z0)?, node(x1, 0.0, z1)?);
+            let (r, t) = (node(x1, length, z1)?, node(x0, length, z0)?);
+            for [a, b, c] in [[p, q, r], [p, r, t]] {
+                let cross = (reference[b] - reference[a]).cross(&(reference[c] - reference[a]));
+                let inward = cross.dot(&(centre - reference[a])) > 0.0;
+                let [b, c] = if inward { [b, c] } else { [c, b] };
+                faces.push(WallFace {
+                    body: 0,
+                    corners: [vec![(a, 1.0)], vec![(b, 1.0)], vec![(c, 1.0)]],
+                });
+            }
+        }
+        let body = TissueBody {
+            solid,
+            attachments: Vec::new(),
+            touch: None,
+            start: reference.clone(),
+        };
+        let newton = NewtonOptions {
+            force_tolerance: 1e-9,
+            max_iterations: 100,
+            linear_tolerance: 1e-12,
+            max_linear_iterations: 10_000,
+        };
+        let tissue = CoupledTissue::new(
+            vec![body],
+            Vec::new(),
+            &[],
+            &[],
+            CouplingSettings::without_contact(newton, 4),
+        )?;
+        let room = side * side;
+        let law = Arc::new(Spring {
+            free: 0.5 * room,
+            stiffness: 1.0,
+        });
+        let at =
+            |degrees: f64| skeleton.kinematics(&DVector::from_element(1, degrees.to_radians()));
+        let once = WallChannel::new(&tissue, &at(0.0)?, 0, length, room, &faces, law.clone())?;
+        let linear = once.room(&tissue, &at(90.0)?)?;
+        let expected = room - 2.0 * room * (1.0 - 90.0_f64.to_radians().cos());
+        assert!(
+            (linear - expected).abs() < 1e-9 * room,
+            "{linear} against {expected}"
+        );
+        let followed = |part: f64| -> Result<f64, Box<dyn std::error::Error>> {
+            let mut channel = once.clone();
+            let parts = (90.0 / part).round() as usize;
+            for k in 1..=parts {
+                channel = channel.rebased(&tissue, &at(k as f64 * part)?)?;
+            }
+            Ok(channel.room(&tissue, &at(90.0)?)?)
+        };
+        let (degree, half) = (followed(1.0)?, followed(0.5)?);
+        println!(
+            "room after a 90° turn: measured once {:.3} cm², re-based every degree {:.4} cm², \
+             every half degree {:.4} cm² (of 1)",
+            1e4 * linear,
+            1e4 * degree,
+            1e4 * half
+        );
+        assert!(linear < 0.0, "{linear}");
+        assert!((degree / room - 1.0).abs() < 0.03, "{degree}");
+        let ratio = (half / room - 1.0) / (degree / room - 1.0);
+        assert!((ratio - 0.5).abs() < 0.05, "{ratio}");
+        // walls that have met: a re-base starts from nought
+        let met = WallChannel::new(&tissue, &at(0.0)?, 0, length, -room, &faces, law)?;
+        assert!(
+            met.rebased(&tissue, &at(0.0)?)?
+                .room(&tissue, &at(0.0)?)?
+                .abs()
+                < 1e-12 * room
+        );
+        Ok(())
+    }
 }
