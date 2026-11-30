@@ -99,7 +99,7 @@ Written on 2026-11-30 by elbow round E2, on branch `worktree-agent-a9987a1899ee8
 - Workspace (release): above; the 13 re-pinned tests then pass (re-run by binary).
 - `cargo clippy --release -p biomech_arm -p biomech_labs --all-targets -- -D warnings`: clean. `rustfmt` on the six changed test files.
 - `arm_builder --check`: passes. `arm_builder --volume --check`: passes (the volume does not read ECRB's line).
-- `python3 tools/book/sources.py check`: 2,607 sources ok (after merging GPU1).
+- `python3 tools/book/sources.py check`: 2,610 sources ok (after merging GPU1 and J21).
 - `./book/build.sh`: built (its usual warnings: mdbook-katex's version note, the `<run>` tag in the sources page, the search index's size). `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
 - Proofs not touched; the long tissue curl not run.
 
