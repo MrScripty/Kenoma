@@ -712,8 +712,11 @@ fn the_squeeze_with_fdp_to_fds_held_at_the_measured_ratio() -> TestResult {
         f.1 / f.0,
         (f.0 + f.1) / weight
     );
+    // Hand round H2t: the 1.5-3.9 band this printed against was not like
+    // for like (see `a_held_weight_needs_a_squeeze_the_finger_flexors_make`);
+    // the held ratio itself is kursa2005's pinch, kept as the sensitivity
+    // check it was.
     assert!((h.1 / h.0 - MEASURED_FDP_TO_FDS).abs() < 1e-9);
-    assert!((1.5..=3.9).contains(&per_newton), "{per_newton:.2}");
     Ok(())
 }
 
@@ -804,10 +807,102 @@ fn a_held_weight_needs_a_squeeze_the_finger_flexors_make() -> TestResult {
     // FDP:FDS held at the measured 1.6
     // (`the_squeeze_with_fdp_to_fds_held_at_the_measured_ratio`) it asks
     // 3.58, so the pass does not rest on the 2.30 share.
+    //
+    // Hand round H2t (the lead's decision 1 on H2s): the band was not like
+    // for like, and no longer tests this. Its top, 3.9, is kursa2005's index
+    // fingertip press (full: an isometric pinch to 15 N, MCP 33-37°, PIP
+    // 49-54°, DIP 18-24°, the wrist at 15° of extension; 10 F, 5 M), which
+    // H2's T-F1 tests like for like; its bottom, 1.5, was an assumption. No
+    // living hand's FDS and FDP have been measured while it holds a load in
+    // a power grip, nor per newton of grip (the H2t helper's search:
+    // schuind1992, dennerlein1998, kursa2006 and edsfeldt2015 tested
+    // pinches, tapping or unloaded motion). The ask per newton of load is
+    // the product of two parts: the squeeze per newton of load, the grip
+    // law's S / (2 w μ), a model law (R19b); and the tendon force per
+    // newton of squeeze, which `kaufmann2007jamar` measured on a Jamar
+    // handle (`the_flexor_tendons_pulled_on_a_jamar_handle_against_kaufmann2007jamar`,
+    // like for like). Printed here: 4.24 N per newton of load since H2s,
+    // FDS + FDP per newton of squeeze beside the cadavers' 2.54 (derived:
+    // 284 N over 11.4 kgf, without intrinsics), and FDP:FDS (a model value,
+    // pinned).
     let per_newton = (flexors.0 + flexors.1) / weight;
-    println!("FDS + FDP per newton of load: {per_newton:.2}");
+    println!(
+        "FDS + FDP per newton of load: {per_newton:.2} (no measurement like for like); per newton of squeeze {:.2} (kaufmann2007jamar's cadavers, no intrinsics: 2.54, derived); the squeeze per newton of load {:.2} (the grip law)",
+        (flexors.0 + flexors.1) / squeeze,
+        squeeze / weight
+    );
     assert!((2.2..=2.4).contains(&ratio), "FDP:FDS {ratio:.2}");
-    assert!((1.5..=3.9).contains(&per_newton), "{per_newton:.2}");
+    Ok(())
+}
+
+/// Hand round H2t (the lead's decision 1 on H2s): how much a dynamometer
+/// reads per newton of the long finger flexors, like for like with
+/// `kaufmann2007jamar` (full; 11 fresh-frozen arms, sex and age not
+/// reported). Its cadavers' FDS tendons were gathered in one clamp and
+/// their FDP tendons in another and pulled pneumatically, 142 N each, the
+/// intrinsics not pulled, the wrist wired at 35° of extension and 7° of
+/// ulnar deviation, on a Jamar at its second position (47.6 mm,
+/// `wimer2009cyl`); the Table gives each hand's largest reading over the
+/// handle's tilt: both at 142 N, 11.4 (1.2) kgf; FDP alone 5.9 (0.7); FDS
+/// alone 6.7 (1.0) kgf. In H1 the same pulls close the lumped knuckle, and
+/// the reading is their moment over the squeeze's lever (as the grip test
+/// reads it), the interossei off; the reading does not depend on the wrist
+/// (the tendons are held at the knuckle) or on the handle's span (the
+/// lever is square to the squeeze).
+///
+/// Asserted: each reading within 1 SD of the cadavers'. It replaces the
+/// squeeze test's band as the measured check of the flexors' transmission
+/// to a handle.
+#[test]
+fn the_flexor_tendons_pulled_on_a_jamar_handle_against_kaufmann2007jamar() -> TestResult {
+    let arm = grasping_arm()?;
+    let grasp = arm.definition.grasp.as_ref().ok_or("no grasp")?;
+    let q = with_grasp(
+        &arm,
+        pose(
+            &arm,
+            &[
+                ("elbow_flexion", 90.0),
+                ("wrist_flexion", -35.0),
+                ("wrist_deviation", 7.0),
+            ],
+        )?,
+        grasp.handle.closure.to_degrees(),
+    )?;
+    let fds = moment_arm(&arm, "flexor_digitorum_superficialis", GRASP, &q)?;
+    let fds_radial = moment_arm(&arm, "flexor_digitorum_superficialis_radial", GRASP, &q)?;
+    let fdp = moment_arm(&arm, "flexor_digitorum_profundus", GRASP, &q)?;
+    let lever = lever(&arm)?;
+    println!(
+        "knuckle levers: FDS {:.2} and {:.2} mm, FDP {:.2} mm; the squeeze's lever {:.1} mm",
+        fds * 1e3,
+        fds_radial * 1e3,
+        fdp * 1e3,
+        lever * 1e3
+    );
+    // FDS's clamp pulls both of H1's FDS lines; their levers are equal (the
+    // knuckle's pulley), so how the clamp shares it does not matter.
+    let pull = 142.0;
+    let fds_lever = 0.5 * (fds + fds_radial);
+    let kgf = 9.80665;
+    let mut misses = Vec::new();
+    for (label, on_fds, on_fdp, (mean, sd)) in [
+        ("FDS and FDP", pull, pull, (11.4, 1.2)),
+        ("FDP alone", 0.0, pull, (5.9, 0.7)),
+        ("FDS alone", pull, 0.0, (6.7, 1.0)),
+    ] {
+        let reading = (on_fds * fds_lever + on_fdp * fdp) / lever;
+        let z = (reading / kgf - mean) / sd;
+        println!(
+            "{label} at {pull:.0} N: reads {reading:.1} N ({:.2} kgf; kaufmann2007jamar {mean} ({sd}) kgf, {z:+.2} SD), {:.2} N of tendon per newton read",
+            reading / kgf,
+            (on_fds + on_fdp) / reading
+        );
+        if z.abs() >= 1.0 {
+            misses.push(format!("{label} {:.2} kgf ({z:+.2} SD)", reading / kgf));
+        }
+    }
+    assert!(misses.is_empty(), "{}", misses.join("; "));
     Ok(())
 }
 
