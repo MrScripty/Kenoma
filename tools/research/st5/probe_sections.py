@@ -15,10 +15,12 @@ supine for the front and prone for the back):
   measured its segments from the acromion and the epicondyle, which the atlas's landmarks do not hold);
 - the section square to the axis through that level, sampled from the labels at 0.25 mm (nearest voxel);
 - the probe's direction: the front (-y, the atlas's anterior) or the back (+y), projected into the section;
-- 720 rays from the core's centroid (the humerus; the radius, the ulna and the interosseous membrane), each with
-  the radii of the core's edge (the farthest core sample within the fascia), the deep fascia (the farthest sample
-  inside the fascia's envelope: muscle, tendon, the filler, the bundles, bone), the fat's outer face (the farthest
-  sample that is not skin or outside) and the skin's outer face.
+- the core: the convex hull of the humerus, or of the radius, the ulna and the interosseous membrane between them
+  (judged: the membrane spans the bones, and the deep muscle inside the hull is held with them);
+- 720 rays from the hull's centroid, each with the radii of the core's edge (where the ray leaves the hull), the
+  deep fascia (the farthest sample inside the fascia's envelope: muscle, tendon, the filler, the bundles, the
+  `deep_fascia` label, bone), the fat's outer face (the farthest sample that is not skin or outside) and the skin's
+  outer face.
 
 The probe model (`crates/biomech_arm/tests/soft_tissue_probe.rs`) scales each section's muscle and fat so that
 the probe's ray carries each trial's measured thicknesses (judged: the shape is the volume's, the depths the
@@ -32,6 +34,7 @@ import os
 import sys
 
 import numpy as np
+from scipy.spatial import ConvexHull
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
@@ -127,8 +130,25 @@ def main():
         core = np.isin(cls, core_classes)
         if not core.any():
             raise SystemExit(f"{site}: no core in the section")
-        cu, cv = u[core].mean(), v[core].mean()
+        hull_points = np.stack([u[core], v[core]], axis=1)
+        hull = ConvexHull(hull_points)
+        polygon = hull_points[hull.vertices]
+        cu, cv = polygon.mean(axis=0)
         centre = point + cu * x + cv * z
+
+        def leaves_hull(angle):
+            # Where the ray from the centroid leaves the hull (convex: one crossing).
+            d = np.array([math.sin(angle), math.cos(angle)])
+            best = 0.0
+            for a, b in zip(polygon, np.roll(polygon, -1, axis=0)):
+                e = b - a
+                m = np.array([[d[0], -e[0]], [d[1], -e[1]]])
+                if abs(np.linalg.det(m)) < 1e-12:
+                    continue
+                t, w = np.linalg.solve(m, a - np.array([cu, cv]))
+                if t > 0 and -1e-9 <= w <= 1 + 1e-9:
+                    best = max(best, t)
+            return best
 
         def at(r, angle):
             pu = cu + r * math.sin(angle)
@@ -150,9 +170,7 @@ def main():
             skin = last(lambda c: c != "outside")
             fat = last(lambda c: c not in ("outside", "skin"))
             fascia = last(lambda c: c not in ("outside", "skin", "fat"))
-            core_edge = max(
-                (r for r, c in zip(radii, kinds) if c in core_classes and r <= fascia), default=0.0
-            )
+            core_edge = min(leaves_hull(angle), fascia)
             rays.append(
                 {
                     "angle": round(angle, 6),

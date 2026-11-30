@@ -74,12 +74,15 @@ use biomech::tissue::prism::ARM_FAT_SHEAR_MODULUS;
 use biomech::tissue::skin::{prestretch_bracket, ARM_SKIN};
 use biomech::tissue::solid::NewtonOptions;
 use biomech_arm::tissue_definition::TissueDefinition;
+use biomech_arm::tissue_fascia::{
+    ANTERIOR, BOUND_REACH, CROSSED, FOREARM, POSTERIOR, RESTING_PRESSURE, SEPTUM,
+};
 use biomech_arm::tissue_viscoelastic::{matrix_series, TRANSVERSE_RATIO};
 use biomech_arm::Arm;
 use nalgebra::DVector;
 use soft_tissue_block::{
-    indent, Block, BlockSpec, Compliance, Loading, MatrixRate, MuscleLayer, MuscleModel,
-    PreloadHistory, Section, SkinEdges,
+    axis as axis_positions, indent, Block, BlockSpec, Compliance, LimbFascia, LimbRay, LimbSection,
+    Loading, MatrixRate, MuscleLayer, MuscleModel, PreloadHistory, Section, SkinEdges,
 };
 
 /// The skin's fibres on the arm: 39.4° from the limb's axis (derived, ST3).
@@ -296,6 +299,8 @@ struct MuscleConstants {
     /// Each named muscle's cross-fibre ratio and relaxed normalised fibre
     /// length in the trials' posture.
     muscles: HashMap<String, (f64, f64)>,
+    /// The limb's sections under the sites (step 4).
+    sections: LimbSections,
 }
 
 impl MuscleConstants {
@@ -338,6 +343,7 @@ impl MuscleConstants {
             peak_stress: constants.specific_tension.value,
             passive: passive.expect("a muscle"),
             muscles,
+            sections: LimbSections::load(),
         }
     }
 
@@ -423,6 +429,8 @@ struct Case {
     ratio: Option<f64>,
     fibres: bool,
     biceps_share: f64,
+    limb: bool,
+    fascia: bool,
     relaxed_preload: bool,
     wedge_shear: HashMap<String, f64>,
 }
@@ -471,6 +479,8 @@ impl Case {
             ratio: env_f64("ST5_RATIO"),
             fibres: env_str("ST5_FIBRES", "on") != "off",
             biceps_share: env_f64("ST5_BICEPS_SHARE").unwrap_or(BICEPS_SHARE),
+            limb: env_str("ST5_LIMB", "off") == "on",
+            fascia: env_str("ST5_FASCIA", "on") != "off",
             relaxed_preload: env_str("ST5_PRELOAD", "held") == "relaxed",
             wedge_shear,
         }
@@ -540,8 +550,17 @@ impl Case {
         // 0.75 of its images), sliding on the fascia by S T1 as ST3's.
         let two_layers = self.two_layers && (trial.site != "LA_P" || self.posterior_two);
         let (muscle_layers, muscle_model) = self.muscle(constants, trial);
+        // A limb's section (step 4): the volume's shape, the probe ray's
+        // depth to the core, and where the muscle's thinning is read.
+        let (limb, muscle, muscle_readout) = if self.limb {
+            let (section, depth, readout) =
+                constants.sections.section(trial, self.fine, self.fascia);
+            (Some(section), depth, readout)
+        } else {
+            (None, trial.muscle, None)
+        };
         BlockSpec {
-            muscle: trial.muscle,
+            muscle,
             fat: trial.fat.max(0.2e-3),
             skin: trial.skin,
             superficial_share: two_layers.then_some(self.share),
@@ -567,11 +586,16 @@ impl Case {
             muscle_growth: 1.3,
             across_extent: (2.0 * self.extent, 4.0 * self.extent),
             along_extent: 4.0 * self.extent,
-            section: self.section,
+            section: if self.limb {
+                Section::PlaneStrain
+            } else {
+                self.section
+            },
             skin_edges: self.edges,
             crossed: self.muscle == MuscleCase::Wedges && std::env::var("ST4_CROSSED").is_ok(),
             edge_radius: env_f64("ST4_EDGE").unwrap_or(0.0),
-            limb: None,
+            limb,
+            muscle_readout,
         }
     }
 
@@ -673,6 +697,166 @@ fn median_trial(list: &[Trial], site: &str) -> Trial {
 }
 
 const SITES: [&str; 4] = ["UA_A", "UA_P", "LA_A", "LA_P"];
+/// Every site, as `ST4_SITES` names them.
+const ALL_SITES: &str = "UA_A,UA_P,LA_A,LA_P";
+
+/// Whether a site's measured muscle thickness reaches the bone the limb's
+/// section is held on (judged from the volume's sections,
+/// `models/arm/volume/probe-sections.json`): at the back of the upper arm
+/// (the volume's 37.1 mm against the trials' median 27.3), its front (28.1
+/// against 25.6) and the back of the forearm (12.7 against 13.9) the
+/// trials' muscle is read to the humerus or to the forearm's bones; at the
+/// front of the forearm the trials' 11.3 mm (7.8–16.7, the 10th to 90th
+/// centile) is a third of the 30.6 mm the volume puts between the fascia
+/// and the bones and membrane, so the trials' deep boundary there is
+/// judged an echo inside the muscle (as between the superficial and deep
+/// flexors), not the bone.
+fn measured_to_bone(site: &str) -> bool {
+    site != "LA_A"
+}
+
+/// Each radius averaged over the rays within ±2 mm of arc at the fat's
+/// face (a circular moving mean): the volume's 1 mm voxels leave steps of
+/// a millimetre in the radii, which the probe's flat face would meet edge
+/// first (judged).
+fn smoothed(rays: &[(f64, f64, f64, f64)]) -> Vec<(f64, f64, f64, f64)> {
+    let n = rays.len();
+    let radius = rays.iter().map(|r| r.3).sum::<f64>() / n as f64;
+    let reach =
+        ((SMOOTHING_ARC / radius) / (2.0 * std::f64::consts::PI / n as f64)).round() as usize;
+    (0..n)
+        .map(|k| {
+            let window: Vec<&(f64, f64, f64, f64)> = (0..=2 * reach)
+                .map(|d| &rays[(k + n + d - reach) % n])
+                .collect();
+            let mean = |f: &dyn Fn(&(f64, f64, f64, f64)) -> f64| {
+                window.iter().map(|r| f(r)).sum::<f64>() / window.len() as f64
+            };
+            (rays[k].0, mean(&|r| r.1), mean(&|r| r.2), mean(&|r| r.3))
+        })
+        .collect()
+}
+
+/// The arc over which a section's radii are averaged either way, metres
+/// (judged).
+const SMOOTHING_ARC: f64 = 2.0e-3;
+
+/// The limb's sections under the probe sites, from the volume model
+/// (`models/arm/volume/probe-sections.json`,
+/// `tools/research/st5/probe_sections.py`): per site, dense rays (angle,
+/// radii of the core, the fascia, the fat's face; metres).
+struct LimbSections {
+    sites: HashMap<String, Vec<(f64, f64, f64, f64)>>,
+}
+
+impl LimbSections {
+    fn load() -> Self {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../models/arm/volume/probe-sections.json"
+        );
+        let text = std::fs::read_to_string(path).expect("the probe sections");
+        let value: serde_json::Value = serde_json::from_str(&text).expect("JSON");
+        let mut sites = HashMap::new();
+        for site in SITES {
+            let rays: Vec<(f64, f64, f64, f64)> = value["sites"][site]["rays"]
+                .as_array()
+                .expect("rays")
+                .iter()
+                .map(|r| {
+                    let get = |k: &str| r[k].as_f64().expect(k);
+                    (
+                        get("angle"),
+                        get("core_mm") * 1e-3,
+                        get("fascia_mm") * 1e-3,
+                        get("fat_mm") * 1e-3,
+                    )
+                })
+                .collect();
+            sites.insert(site.to_string(), smoothed(&rays));
+        }
+        Self { sites }
+    }
+
+    /// The site's section for `trial`: the volume's shape with the trial's
+    /// fat on the probe's ray (each ray's fat scaled by the probe ray's
+    /// factor) and, where the trial's muscle is read to bone
+    /// ([`measured_to_bone`]), its muscle too; on rays graded as the flat
+    /// block's spacing across (arc length at the fat's face); with the deep
+    /// fascia unless `fascia` is off. Returns the section, the probe ray's
+    /// muscle depth and the depth the muscle's thinning is read to (none:
+    /// the whole muscle).
+    fn section(&self, trial: &Trial, fine: f64, fascia: bool) -> (LimbSection, f64, Option<f64>) {
+        use std::f64::consts::{FRAC_PI_2, PI};
+        let dense = &self.sites[&trial.site];
+        let n = dense.len();
+        let probe = dense[0];
+        let to_bone = measured_to_bone(&trial.site);
+        let (muscle0, fat0) = (probe.2 - probe.1, probe.3 - probe.2);
+        let fat = trial.fat.max(0.2e-3);
+        let scale_muscle = if to_bone { trial.muscle / muscle0 } else { 1.0 };
+        let scale_fat = fat / fat0;
+        // Radii at any angle, linear between the dense rays (closed round).
+        let at = |angle: f64| -> (f64, f64, f64) {
+            let u = angle.rem_euclid(2.0 * PI) / (2.0 * PI / n as f64);
+            let (k, t) = (u.floor() as usize % n, u.fract());
+            let (a, b) = (dense[k], dense[(k + 1) % n]);
+            let mix = |p: f64, q: f64| p + t * (q - p);
+            (mix(a.1, b.1), mix(a.2, b.2), mix(a.3, b.3))
+        };
+        // Angles: the flat block's spacing across, as arc length on the
+        // probe ray's fat face, round to the far side.
+        let radius = probe.1 + muscle0 * scale_muscle + fat;
+        let half = axis_positions(trial.half_width, PI * radius, fine, fine);
+        let mut angles: Vec<f64> = half
+            .iter()
+            .rev()
+            .filter(|s| **s > 0.0)
+            .map(|s| -s / radius)
+            .chain(half.iter().map(|s| s / radius))
+            .filter(|a| *a > -PI + 1e-9)
+            .collect();
+        angles.dedup_by(|a, b| (*a - *b).abs() < 1e-12);
+        let front_site = trial.site.ends_with('A');
+        let rays = angles
+            .iter()
+            .map(|&angle| {
+                let (core, fascia, fat_face) = at(angle);
+                // The fascia within 3 mm of the core is bound to it (the
+                // arm's rule for the ulna's border, `BOUND_REACH`).
+                let bound = fascia - core < BOUND_REACH;
+                let muscle = ((fascia - core) * scale_muscle).max(1.0e-3);
+                let fat = ((fat_face - fascia) * scale_fat).max(0.2e-3);
+                LimbRay {
+                    angle,
+                    core,
+                    fascia: core + muscle,
+                    fat: core + muscle + fat,
+                    bound,
+                    front: (angle.abs() < FRAC_PI_2) == front_site,
+                }
+            })
+            .collect();
+        let upper = trial.site.starts_with("UA");
+        (
+            LimbSection {
+                rays,
+                fascia: fascia.then_some(LimbFascia {
+                    front: if upper { ANTERIOR } else { FOREARM },
+                    back: if upper { POSTERIOR } else { FOREARM },
+                    families: [(CROSSED, 0.5), (-CROSSED, 0.5)],
+                    pressure: RESTING_PRESSURE,
+                }),
+                // The septa with the fascia: the arm's law for them
+                // (`tubbs2009` 1.0 mm; one family along the limb, 0.8, and
+                // one across, 0.2; R14g table 3.2).
+                septa: fascia.then_some((SEPTUM, [(0.0, 0.8), (FRAC_PI_2, 0.2)])),
+            },
+            muscle0 * scale_muscle,
+            (!to_bone).then_some(trial.muscle),
+        )
+    }
+}
 
 /// One site's run: its name, its compliances and node count (or why not),
 /// and its wall time in seconds.
@@ -681,12 +865,12 @@ type SiteRun = (String, Result<(Compliance, usize), String>, f64);
 /// Runs each site's median trial (in parallel) and prints it against the
 /// site's measured spread (T-F3's target, at every site); the sites
 /// outside it.
-fn site_medians(case: &Case) -> Vec<String> {
+fn site_medians(case: &Case, sites: &str) -> Vec<String> {
     let list = trials();
     let constants = MuscleConstants::load();
     println!("{}", case.describe());
     let results: Vec<SiteRun> = std::thread::scope(|scope| {
-        let only = env_str("ST4_SITES", "UA_A,UA_P,LA_A,LA_P");
+        let only = env_str("ST4_SITES", sites);
         let handles: Vec<_> = SITES
             .iter()
             .filter(|site| only.split(',').any(|s| s == **site))
@@ -785,7 +969,7 @@ fn site_medians(case: &Case) -> Vec<String> {
 #[test]
 #[ignore = "T-F3 in three dimensions: 13 to 124 minutes a site at 45 W (soft-tissue round ST4)"]
 fn the_probe_block_matches_each_sites_measured_compliance() {
-    let outside = site_medians(&Case::from_env());
+    let outside = site_medians(&Case::from_env(), ALL_SITES);
     assert!(
         outside.is_empty(),
         "outside the measured spread: {outside:?}"
@@ -803,7 +987,27 @@ fn the_probe_section_matches_each_sites_measured_compliance() {
         section: Section::PlaneStrain,
         ..Case::from_env()
     };
-    let outside = site_medians(&case);
+    let outside = site_medians(&case, ALL_SITES);
+    assert!(
+        outside.is_empty(),
+        "outside the measured spread: {outside:?}"
+    );
+}
+
+/// T-F3 on the limb's sections (step 4; R49a section 4): the sites R49a
+/// judged geometric, built from the volume's geometry with the bones (and,
+/// in the forearm, the interosseous membrane between them) held, the deep
+/// fascia with its resting tension and the septa, at the default moduli.
+/// Ignored for its length (5 to 7 minutes a site at 45 W).
+#[test]
+#[ignore = "T-F3 on the limb's sections: 5 to 7 minutes a site at 45 W (soft-tissue round ST5)"]
+fn the_limbs_sections_match_the_measured_compliance_behind_the_arm_and_on_the_forearm() {
+    let case = Case {
+        section: Section::PlaneStrain,
+        limb: true,
+        ..Case::from_env()
+    };
+    let outside = site_medians(&case, "UA_P,LA_A,LA_P");
     assert!(
         outside.is_empty(),
         "outside the measured spread: {outside:?}"
@@ -813,7 +1017,7 @@ fn the_probe_section_matches_each_sites_measured_compliance() {
 #[test]
 #[ignore = "a measurement: the site medians under the case the environment names"]
 fn measure_the_site_medians() {
-    let outside = site_medians(&Case::from_env());
+    let outside = site_medians(&Case::from_env(), ALL_SITES);
     println!("outside: {outside:?}");
 }
 
