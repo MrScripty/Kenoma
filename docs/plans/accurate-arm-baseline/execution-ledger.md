@@ -3707,3 +3707,16 @@ working branch at `7a2f491c` (`482663fc`) before the workspace run. No helper. 4
 - **Records:** roadmap row and step 10; `book-pass-numbers.md` "From neurovascular round 4"; data requests 1.NV4.
 - **After merging `614c3c59`** (carpus round 6's pisiform): `nerves.json` regenerated; Mihata 6.84 % (passes), wrist 0.08 % and Table 1 0.10–0.14 mm (fail), slack length 738 mm, frictionless 2.07 %, living wrist moment 0.16 %; chapters re-measured, `arm_nerves` 3/3, `nerves` 17/19 (report 6b).
 
+## 2026-11-29 — Elbow ligament round LG1: the anterior bundle on measured values (R36a, R40a)
+
+Branch `worktree-agent-af1e83c570120dec7` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `c2760d82`. Report: `reports/ligaments-lg1.md`. No helper. 45 W throughout; the baseline re-run on the base's own binaries on the same machine; no wall time compared with earlier rounds.
+
+- **Anterior bundle:** footprints pooled over camp2018, ikezu2020 and frangiamore2018 with the sexes weighted equally (25.0 / 95.1 mm², the line model's origin disc too); origin ring 12.3 ± 1.9 mm (same point); stiffness reynolds2024's derived mean, 42.7 N/mm in both models (2 × 21.35), with a line-model sensitivity at 17.9 / 42.7 / 67.6 / 72.3 N/mm; failure strain pooled 0.082 (labs too); seated fan 0.089.
+- **Bodies:** calibration window 7–10 → 4–7 % (below the pooled failure strain); every factor moved; PB footprints 20.0 / 13.4 mm², LUCL insertion 12.6 mm (pooled). New body check against reynolds2024 at 100 N: 93.8 MPa (98.9 ± 57.6), passes, not independent; 100 N at 11.7 % strain.
+- **Cartilage register:** schenck1994's elbow equilibrium value (0.8 MPa, ν 0.07, second-hand) recorded in place of loy2018; short-time regime stated; no default change.
+- **Measured results:** Liu, line model 2.67/2.45/2.27/1.75 → 3.52/3.09/2.69/1.99° (all within 2 SD); bodies 5.83/3.98/1.94/0.60 → 5.47/3.88/2.01/0.60° (all within 1 SD); valgus at 90°: lines' Roth torque at 5° 8.77 → 5.70 N·m (now inside), Solitro stiffness 2.10 → 1.45 (inside); bodies 6.45 → 6.52 N·m, 1.17 → 1.20; Huffman's AB strain at 5 N·m 8.2/8.1 → 12.3/10.5 %; seated Solitro rig intact 1.79/1.86 → 1.48/1.52 N·m/°, cut unchanged (0.69/0.94); seated Roth slides-free secant 1.37 → 1.13 (fails), round-3 Solitro intact 1.81 → 1.50.
+- **Honest failures (new; none loosened):** the line elbow's largest medial strain under 2 N·m, 150 % of 8.2 % (97 % of 8.7 % before); the lab's Roth slope beyond 2 N·m, 1.59 N·m/° (−1.23 SD; 2.21 before); the lab's posterior bundle holding 2 kg at 139–140°, 8.35–8.60 % against 8.2 %. Measured asserts in those tests now run last.
+- **Re-pinned (the model's own values):** the curl (2,198 steps, 169 N, 8.6×, 2.1 / 15.9 mJ), the joint labs' worked examples and openings.
+- **Not reached:** `arm.json` and the tissue are unchanged; the tissue curl was not run.
+- **Checks:** workspace (merged at `ba6d366f`) 1,508 passed, 36 failed (the base's 33 and this round's 3, named in the report), 129 ignored; clippy and rustfmt clean; `arm_builder --check` passes; sources 2,507 ok; book built; labcheck 113 / 0.
+- **Records:** roadmap (elbow ligament and cartilage rows); `book-pass-numbers.md` "LG1"; gap rows 1, 4, 8, 9, 11, 19; finding `anterior-bundle-footprints` superseded.

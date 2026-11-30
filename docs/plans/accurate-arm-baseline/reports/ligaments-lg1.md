@@ -81,7 +81,8 @@ The bodies hardly move at the four Liu angles (−0.36 to +0.07°): their anteri
 ## 3. What the numbers say (judgement)
 
 - **The measured mean makes the strain checks fail, and they were fault passes.** At the second-hand 72.3 N/mm the line model's anterior band reached 97 % of the old 8.7 % mark under 2 N·m; at the measured 42.7 N/mm it reaches 150 % of the pooled 8.2 %. Huffman's cadavers reach 8.1 ± 5.7 % only at 5 N·m. Both cannot be right with a 9.12 mm² bundle: reynolds2024's modulus puts 100 N at 11 % strain on that section, and the pooled failure load over the pooled failure strain implies a secant of 263 N/mm to failure. The likeliest fault is the derived stiffness's section (reynolds2024 measured its sections and did not print them; 100 N at 5 % would need 20 mm²; `potau2026`'s calliper thickness of the excised fresh bundle, 3.3 mm, on the same 4.8 mm width gives 15.8 mm² and 100 N at 6.4 %; derived). That is a data request, not a reason to tune: **Reynolds' sections** would settle it.
-- **The laxity moved toward measurement** at 30° and 60° and away at 120°, and Roth's joint slope beyond 2 N·m fell out of the first group's SD. The seated elbow's Solitro intact slope fell from 1.79–1.86 to 1.48–1.52 N·m/°, onto Solitro's mean (1.52 ± 0.51).
+- **Four measured checks that passed now fail, and they were fault passes** in the brief's sense (they passed on a second-hand, above-mean stiffness): the line elbow's medial strain (150 % of failure), the lab's Roth slope beyond 2 N·m (1.59 N·m/°, −1.23 SD), the lab's posterior bundle holding 2 kg at 139–140° (8.35–8.60 % against the pooled 8.2 %; this one moves with the pooled failure strain, not the stiffness), and the seated Roth rig's intact secant with the slides free (1.37 → 1.13 against 1.25–1.42). They are reported as failures; nothing was loosened.
+- **Several measured comparisons moved toward measurement**: the line model's Liu laxity at 30° and 60° (away at 120°), its Roth torque at 5° (8.77 → 5.70 N·m, now inside one SD), its Solitro stiffness (2.10 → 1.45, inside), and the seated Solitro intact slopes (1.79–1.86 → 1.48–1.52, onto the mean 1.52 ± 0.51). The bodies barely move (section 2.2).
 - **The window** no longer matches bodies at strains the ligament does not survive, but it now lies partly in a knee toe; the elbow's own toe is still the missing piece (gap 8).
 
 ## 4. The other R36a gaps
@@ -99,11 +100,18 @@ The bodies hardly move at the four Liu angles (−0.36 to +0.07°): their anteri
 
 ## 5. Checks
 
-CHECKS
+- **Workspace tests** (`cargo test --profile measure --features biomech/parallel --workspace --no-fail-fast`, after merging `feature/accurate-arm-baseline` at `ba6d366f`, H2n and NV4 included): **1,508 passed, 36 failed, 129 ignored.** 33 are the base's, as H2n lists them by name (`atlas_arm` ×3, `atlas_forearm` ×7, `atlas_shoulder`, `carpus_round4`, `carpus_round5`, `carpus_round6` ×2, `flexor_sharing` ×4, `grasp` ×2, `hand_h2`, `hand_h2_grip` ×5, `joint_round20` ×2, `nerves` ×2, `biomech_labs::arm_catchup`, `kenoma_desktop::headless`, environmental). **Three are this round's, all comparisons with measurement, none loosened:** `real_elbow::ligament_strains_follow_the_published_pattern_and_stay_below_failure` (150 % of the pooled failure strain), `biomech_labs::joints::valgus_stiffness_of_the_joint_lies_within_the_measured_spread` (Roth, 1.59 N·m/°), `biomech_labs::joints::the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured` (the posterior bundle at 139–140°, 8.35–8.60 % against 8.2 %). The fourth new failure, the seated Roth rig's slides-free secant, is in an ignored test (`real_elbow_round3::valgus_rigs_at_90_against_roth_and_solitro`) that failed before on other rows. The ignored count is one more than the base's: the new sensitivity test.
+- **Ignored elbow runs**, base and after, one at a time: `ligament_solids` Liu and valgus at 90°; `real_elbow_round5` Solitro; `real_elbow_round3` rigs; `real_elbow`'s end-of-flexion test (fails before and after) and the new sensitivity (passes).
+- `cargo clippy --profile measure --features biomech/parallel -p biomech_arm -p biomech_labs -p arm_builder --all-targets -- -D warnings`: clean. `rustfmt` on the changed Rust files: clean.
+- `arm_builder --check` (measure binary): passes, before and after the merge. `--volume --check` not run: nothing it reads changed.
+- `python3 tools/book/sources.py check`: 2,507 sources ok (after the merge). `python3 -I tools/research/lg1/lg1_pooling.py`: 45 of 45.
+- `./book/build.sh` (the WebAssembly built in the main checkout's `target/` to keep this worktree to one profile): built. `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
+- Proofs: not touched.
+- **Disk:** the measure profile only in this worktree; the shared disk stayed between 48 and 74 GB free.
 
 ## 6. For the lead
 
-1. **The derived stiffness and the failure checks disagree** (section 3). Should the next ligament round ask for reynolds2024's sections (the authors), and in the meantime keep 42.7 N/mm with the three failures recorded, as the brief's rule requires? Nothing was tuned.
+1. **The derived stiffness and the failure checks disagree** (section 3). Should the next ligament round ask for reynolds2024's sections (the authors), and in the meantime keep 42.7 N/mm with the four failures recorded, as the brief's rule requires? Nothing was tuned.
 2. **The window** sits half in the knee toe. Is a body test of peak fibre strain in the laxity runs against the pooled 8.18 % (R36a rank 4, a report) wanted before the Jordan thesis is read?
 
 ## Files
