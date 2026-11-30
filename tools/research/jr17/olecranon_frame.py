@@ -18,7 +18,7 @@ class Olecranon:
     def __init__(self, levels=3):
         (u, uf), _, (h, hf) = G.seated_bones()
         self.u, self.uf, self.h, self.hf = u, uf, h, hf
-        with open(os.path.join(G.ROOT, "models", "arm", "elbow-seated.json")) as fh:
+        with open(G.VB.arm_path("elbow-seated.json")) as fh:
             seated = json.load(fh)
         pair = seated["humeroulnar"]
         self.axis_point = np.array(pair["axis_point"])

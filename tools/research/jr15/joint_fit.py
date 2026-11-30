@@ -70,6 +70,8 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 for sub in ("carpus1", "r19a", "r14", "jr13", "jr11"):
     sys.path.insert(0, os.path.join(HERE, "..", sub))
 import atlas_obj  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "ownmesh4"))
+import variant_bones as VB  # noqa: E402
 import r19a_lib as R19  # noqa: E402
 import forearm_lengths as FL  # noqa: E402
 from druj_relation import densify  # noqa: E402
@@ -258,7 +260,10 @@ class Model:
     def __init__(self):
         with open(os.path.join(ROOT, "models/atlas/bodyparts3d/carpus_seating.json")) as fh:
             seating = json.load(fh)
-        with open(os.path.join(HERE, "ct_relations.json")) as fh:
+        # own-mesh stage 4a: `--relations FILE`, the CT wrists carried onto another radius (`ct_relations.py --out`)
+        relations = sys.argv[sys.argv.index("--relations") + 1] if "--relations" in sys.argv else \
+            os.path.join(HERE, "ct_relations.json")
+        with open(relations) as fh:
             self.ct = json.load(fh)
         ax = seating["rcs_axes_in_atlas"]
         self.RR = np.array([ax["ulnar"], ax["volar"], ax["distal"]]).T  # columns: RCS axes in atlas
@@ -279,18 +284,20 @@ class Model:
                 self.cent[b] = np.array(R19.centroid_volume([tuple(v) for v in V], F)[1])
         self.vertices = {b: np.array(mesh[b][0], float) for b in ("Ulna",)}
         # the ulna's line, the radius's distal-shaft axis, the forearm's axis (atlas frame)
-        with open(os.path.join(ROOT, "models/atlas/bodyparts3d/landmarks.json")) as fh:
+        with open(VB.landmarks_path(os.path.join(ROOT, "models/atlas/bodyparts3d/landmarks.json"))) as fh:
             marks = {e["landmark"]: np.array(e["release4_mesh_m"]) * 1e3
                      for e in json.load(fh)["landmarks"] if "release4_mesh_m" in e}
         self.olecranon, styloid = marks["olecranon_tip"], marks["ulnar_styloid_tip"]
         self.a_u = unit(styloid - self.olecranon)
         self.ulna_length = float(np.linalg.norm(styloid - self.olecranon))
-        with open(os.path.join(ROOT, "models/arm/elbow-seated.json")) as fh:
+        with open(VB.arm_path("elbow-seated.json")) as fh:
             seat = json.load(fh)["seating"]
         rot = np.array(seat["ulna"]["rotation"])
-        self.a_x = unit(W.T @ (rot.T @ -np.array(seat["forearm_axis"])))
+        # own-mesh stage 4a: in the variant's `hand` frame the world's directions are pulled back by the hand's move
+        pull = self.pull = np.array(VB.hand_pullback())
+        self.a_x = unit(pull @ (W.T @ (rot.T @ -np.array(seat["forearm_axis"]))))
         # the seated elbow's further slide of the radius on the ulna, atlas mm (for the floor)
-        self.slide = W.T @ (rot.T @ np.array(seat["radius_slide"])) * 1e3
+        self.slide = pull @ (W.T @ (rot.T @ np.array(seat["radius_slide"]))) * 1e3
         self.floor = floor_arg("--floor")
         self.floor_offset = floor_arg("--floor-offset") or 0.0
         self.floor_sd = FLOOR_SD
@@ -332,7 +339,7 @@ class Model:
         self.radial_styloid = styloid - rim
         # the atlas's elbow end by R24b's rules (seated frame; `../r24b/out_elbow_wrist_ct.json`)
         with open(os.path.join(HERE, "..", "r24b", "out_elbow_wrist_ct.json")) as fh:
-            atlas_end = next(r for r in json.load(fh)["arms"] if "atlas" in r["name"])
+            atlas_end = VB.elbow_end(next(r for r in json.load(fh)["arms"] if "atlas" in r["name"]))
         self.notch_arc = atlas_end["notch_arc_deg"]
         # the relation to doornberg2006 is read by R24b's rule (the coronoid tip along the normal of the plane fitted
         # to the head's rim), the rule its MULTIS values use; this script's plate rule is printed beside it
@@ -418,7 +425,7 @@ class Model:
         c0 = rim[np.argmin(rim @ n)]
         t = float(n @ (c0 - hc)) / float(n @ d)
         rim_level = float((hc + t * d) @ d)
-        ant = W.T @ np.array([1.0, 0.0, 0.0])
+        ant = self.pull @ (W.T @ np.array([1.0, 0.0, 0.0]))
         ant = unit(ant - d * (ant @ d))
         across = np.cross(d, ant)
         centre = self.radius_dense[sr < head_top + 20.0].mean(0)
@@ -439,7 +446,7 @@ class Model:
         d = self.a_x
         su, sr = self.ulna_dense @ d, self.radius_dense @ d
         olecranon, head_top = su.min(), sr.min()
-        ant = W.T @ np.array([1.0, 0.0, 0.0])
+        ant = self.pull @ (W.T @ np.array([1.0, 0.0, 0.0]))
         ant = unit(ant - d * (ant @ d))
         centre = self.radius_dense[sr < head_top + 20.0].mean(0)
         front = self.ulna_dense[((self.ulna_dense - centre) @ ant > 0) & (su < head_top + 40.0) & (su > olecranon + 10.0)]

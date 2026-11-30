@@ -10,7 +10,12 @@ import hashlib
 import json
 import os
 
+import sys
+
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ownmesh4"))
+import variant_bones as VB  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -31,7 +36,11 @@ def load_obj(path):
 
 
 def atlas_mesh(fid):
-    """An atlas mesh as released (sha256 checked against the manifest)."""
+    """An atlas mesh as released (sha256 checked against the manifest). Own-mesh stage 4a: with `KENOMA_BONES` set
+    (`../ownmesh4/variant_bones.py`) the variant mean-bones' radius and humerus replace the atlas's."""
+    replaced = VB.obj_path(fid)
+    if replaced is not None:
+        return load_obj(replaced)
     path = os.path.join(ATLAS, "original", "release4.0_isa_obj99", fid + ".obj")
     with open(os.path.join(ATLAS, "manifest.json")) as fh:
         entry = next(e for e in json.load(fh)["elements"]
@@ -44,12 +53,12 @@ def atlas_mesh(fid):
 
 
 def seating():
-    with open(os.path.join(ROOT, "models", "arm", "elbow-seated.json")) as fh:
+    with open(VB.arm_path("elbow-seated.json")) as fh:
         return json.load(fh)["seating"]
 
 
 def arm_joint(body, coordinate):
-    with open(os.path.join(ROOT, "models", "arm", "arm.json")) as fh:
+    with open(VB.arm_path("arm.json")) as fh:
         arm = json.load(fh)
     b = next(b for b in arm["bodies"] if b["name"] == body)
     return b, next(j for j in b["joints"] if j["coordinate"] == coordinate)
@@ -64,7 +73,7 @@ def seated_bones():
     (`models/arm/bones/ulna.obj`: shortened, its head seated, its olecranon extended by the arm builder)."""
     s = seating()
     R, t = np.array(s["ulna"]["rotation"]), np.array(s["ulna"]["translation"])
-    uv, uf = load_obj(os.path.join(ROOT, "models", "arm", "bones", "ulna.obj"))
+    uv, uf = load_obj(VB.arm_path("bones/ulna.obj"))
     rv, rf = atlas_mesh(RADIUS)
     hv, hf = atlas_mesh(HUMERUS)
     ulna = ((R @ to_world(uv).T).T + t, uf)
@@ -74,7 +83,7 @@ def seated_bones():
 
 
 def landmarks_world():
-    with open(os.path.join(ATLAS, "landmarks.json")) as fh:
+    with open(VB.landmarks_path(os.path.join(ATLAS, "landmarks.json"))) as fh:
         marks = {e["landmark"]: np.array(e["release4_mesh_m"]) * 1000.0
                  for e in json.load(fh)["landmarks"] if "release4_mesh_m" in e}
     return {k: to_world(v[None, :])[0] for k, v in marks.items()}

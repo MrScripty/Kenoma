@@ -414,6 +414,72 @@ fn write_json(path: &Path, value: &serde_json::Value) -> Result<(), BuildError> 
     write_text(path, &text)
 }
 
+/// Own-mesh stage 4a: the bones the joint fits are re-run on
+/// (`tools/research/ownmesh4/`), in the atlas's axes and millimetres as the
+/// atlas files are: the three mean bones (by their atlas file names) and the
+/// carried landmarks, as placed (`fit-inputs/world`, unseated: the fits apply
+/// the seated elbow themselves) and pulled back by the hand's rigid move
+/// (`fit-inputs/hand`: the frame in which the carpal seat is solved, since
+/// the builder seats the atlas carpus first and then moves it with the hand).
+fn write_fit_inputs(
+    atlas: &crate::atlas::Atlas,
+    bones: &MeanBones,
+    out: &Path,
+) -> Result<(), BuildError> {
+    let (hand_rotation, hand_translation) = bones.hand_motion();
+    let to_atlas = crate::atlas::to_world_axes().transpose() * 1e3;
+    for (frame, pull) in [("world", false), ("hand", true)] {
+        let directory = out.join("fit-inputs").join(frame);
+        let to_frame = |x: &Vector3<f64>| {
+            let x = if pull {
+                hand_rotation.transpose() * (x - hand_translation)
+            } else {
+                *x
+            };
+            to_atlas * x
+        };
+        for (_, file) in BONES {
+            let mesh = atlas.mesh(file)?;
+            let mut text = format!(
+                "# The variant mean-bones' {file} (own-mesh stage 4a fit input, frame `{frame}`), atlas \
+                 axes, mm. Written by `cargo run -p arm_builder -- --variants`; do not edit.\n\
+                 # Derived from MULTIS (Cleveland Clinic Foundation, simtk.org/projects/multis), CC BY 4.0.\n"
+            );
+            for p in mesh.vertices() {
+                let a = to_frame(p);
+                text.push_str(&format!("v {:.6} {:.6} {:.6}\n", a.x, a.y, a.z));
+            }
+            for t in mesh.triangles() {
+                text.push_str(&format!("f {} {} {}\n", t[0] + 1, t[1] + 1, t[2] + 1));
+            }
+            write_text(&directory.join(format!("{file}.obj")), &text)?;
+        }
+        let mut marks = Vec::new();
+        for name in atlas.landmark_names() {
+            let a = to_frame(&atlas.landmark(name)?) * 1e-3;
+            marks.push(serde_json::json!({"landmark": name, "release4_mesh_m": [a.x, a.y, a.z]}));
+        }
+        let mut radii = serde_json::Map::new();
+        for key in ["humeral_head", "capitellum", "trochlea"] {
+            if let Ok(r) = atlas.fitted_radius(key) {
+                radii.insert(key.to_string(), serde_json::json!(r * 1e3));
+            }
+        }
+        write_json(
+            &directory.join("landmarks.json"),
+            &serde_json::json!({
+                "note": format!(
+                    "The variant mean-bones' landmarks carried onto the mean bones, frame `{frame}`, \
+                     atlas axes, m (radii mm)."
+                ),
+                "landmarks": marks,
+                "radii_mm": radii,
+            }),
+        )?;
+    }
+    Ok(())
+}
+
 #[derive(Clone, Copy)]
 enum Bone {
     Humerus,
@@ -465,7 +531,8 @@ impl Seat {
 /// `cartilage.json` and their reports, built again on the mean bones from
 /// the committed specifications), the drawn ulna, the nerves' and the deep
 /// veins' points carried by the blend, and the seated elbow's contact and
-/// membrane files carried from the atlas's seat to the variant's.
+/// membrane files carried from the atlas's seat to the variant's, or, where
+/// `refits` holds one re-fitted on the mean bones (own-mesh stage 4a), that.
 pub fn write_variant_files(
     atlas: &crate::atlas::Atlas,
     root: &Path,
@@ -474,6 +541,7 @@ pub fn write_variant_files(
     definition: &biomech_arm::definition::ArmDefinition,
     frames: &crate::skeleton::Frames,
     committed: (&crate::atlas::Atlas, &crate::skeleton::Frames),
+    refits: &Path,
 ) -> Result<Vec<String>, BuildError> {
     let bones = atlas
         .mean_bones()
@@ -522,11 +590,30 @@ pub fn write_variant_files(
         "lateral_crest_from_groove_mm".to_string(),
         toml::Value::Float(beyond * 1e3 * scale),
     );
+    // Own-mesh stage 4a: the values of the elbow's specification that the
+    // joint rounds fitted on the atlas (the forearm axis's distal point,
+    // joint round 17; the radial play's head, joint rounds 16-17), fitted
+    // again on the mean bones by the same rules (`refits/elbow-spec.toml`,
+    // `tools/research/ownmesh4/`).
+    let overrides = refits.join("elbow-spec.toml");
+    let mut refitted_spec = Vec::new();
+    if overrides.exists() {
+        let found: toml::Value = toml::from_str(&crate::read(&overrides)?)?;
+        merge_spec(&mut elbow_spec, &found, "", &mut refitted_spec)?;
+    }
     let text = toml::to_string(&elbow_spec)
         .map_err(|error| atlas_error(format!("elbow-spec.toml: {error}")))?;
     write_text(&out.join("elbow-spec.toml"), &text)?;
     crate::elbow::build(atlas, out, definition, frames, false)?;
-    let mut notes = vec![format!(
+    let mut notes = Vec::new();
+    if !refitted_spec.is_empty() {
+        notes.push(format!(
+            "elbow-spec.toml: re-fitted on the mean bones (own-mesh stage 4a; {}): {}.",
+            overrides.display(),
+            refitted_spec.join(", ")
+        ));
+    }
+    notes.push(format!(
         "elbow.json, elbow-seated.json, ligaments.json, cartilage.json: built again on the mean bones \
          from the committed elbow, ligament and cartilage specifications (their footprints, the \
          cartilage map and the seat follow the bones); the windows that pick the humerus's joint \
@@ -535,7 +622,7 @@ pub fn write_variant_files(
          groove (the atlas's {:.2} mm, scaled; constructed).",
         beyond * 1e3 * scale,
         beyond * 1e3
-    )];
+    ));
 
     // The drawn ulna, in the atlas's axes and millimetres.
     let ulna = atlas.mesh(crate::ulna_length::ULNA)?;
@@ -553,6 +640,8 @@ pub fn write_variant_files(
         text.push_str(&format!("f {} {} {}\n", t[0] + 1, t[1] + 1, t[2] + 1));
     }
     write_text(&out.join(crate::ulna_length::DRAWN), &text)?;
+
+    write_fit_inputs(atlas, bones, out)?;
 
     // The nerves' stations and wraps.
     let mut nerves = read_json(&arm_directory.join("nerves").join("nerves.json"))?;
@@ -653,7 +742,22 @@ pub fn write_variant_files(
             ],
         ),
     ];
+    let mut refitted = Vec::new();
     for (name, items) in files {
+        // Own-mesh stage 4a: a file re-fitted on the mean bones by its joint
+        // round's own rule (`tools/research/ownmesh4/`), committed beside the
+        // mean bones, replaces the carried one, if it was fitted on this seat.
+        let refit = refits.join(name);
+        if refit.exists() {
+            let mut value = read_json(&refit)?;
+            check_fitted_seat(&value, &variant_seat, &refit)?;
+            if let Some(map) = value.as_object_mut() {
+                map.remove("variant_seat");
+            }
+            write_json(&out.join(name), &value)?;
+            refitted.push(name);
+            continue;
+        }
         let mut value = read_json(&arm_directory.join(name))?;
         for (key, bone) in items {
             match key.split_once("[]") {
@@ -684,12 +788,79 @@ pub fn write_variant_files(
         }
         write_json(&out.join(name), &value)?;
     }
-    notes.push(
-        "elbow-druj.json, elbow-olecranon.json, elbow-forearm-paths.json: positions carried from the \
-         atlas's seat through the map to the variant's seat; the ulnar head's profile and the olecranon \
-         tip's sphere keep the atlas's fitted sizes (joint round 17's fits are not repeated on the mean \
-         bones)."
-            .to_string(),
-    );
+    for name in ["elbow-druj.json", "elbow-olecranon.json", "elbow-forearm-paths.json"] {
+        notes.push(if refitted.contains(&name) {
+            format!(
+                "{name}: re-fitted on the mean bones and the variant's seat by its joint round's own rule \
+                 (own-mesh stage 4a; {})",
+                refits.join(name).display()
+            )
+        } else {
+            format!(
+                "{name}: positions carried from the atlas's seat through the map to the variant's seat; \
+                 the fitted sizes kept (not re-fitted on the mean bones)"
+            )
+        });
+    }
     Ok(notes)
+}
+
+/// Sets in `spec` every value `found` gives, table by table; a key the
+/// specification does not have is an error (a re-fit replaces values, it
+/// adds none). `note` entries of `found` replace the table's note.
+fn merge_spec(
+    spec: &mut toml::Value,
+    found: &toml::Value,
+    at: &str,
+    changed: &mut Vec<String>,
+) -> Result<(), BuildError> {
+    let Some(entries) = found.as_table() else {
+        return Ok(());
+    };
+    for (key, value) in entries {
+        let path = if at.is_empty() {
+            key.clone()
+        } else {
+            format!("{at}.{key}")
+        };
+        let slot = spec
+            .get_mut(key)
+            .ok_or_else(|| atlas_error(format!("the re-fitted elbow-spec.toml sets `{path}`, which the committed one has not")))?;
+        if value.is_table() {
+            merge_spec(slot, value, &path, changed)?;
+        } else {
+            *slot = value.clone();
+            if key != "note" {
+                changed.push(format!("{path} = {value}"));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// A re-fitted file records the variant's seat it was fitted on
+/// (`variant_seat`: the ulna's rotation and translation, the radius's
+/// slide); a different seat means the fit must be run again.
+fn check_fitted_seat(value: &serde_json::Value, seat: &Seat, path: &Path) -> Result<(), BuildError> {
+    let stamp = &value["variant_seat"];
+    let close = |a: &Vector3<f64>, v: &serde_json::Value| -> Result<bool, BuildError> {
+        Ok((a - triple(v)?).norm() < 1e-9)
+    };
+    let mut same = close(&seat.translation, &stamp["ulna"]["translation"])?
+        && close(&seat.slide, &stamp["radius_slide"])?;
+    for i in 0..3 {
+        same &= close(
+            &seat.rotation.row(i).transpose(),
+            &stamp["ulna"]["rotation"][i],
+        )?;
+    }
+    if same {
+        Ok(())
+    } else {
+        Err(atlas_error(format!(
+            "{} was fitted on another seat of the elbow; run its fit again \
+             (tools/research/ownmesh4/README.md)",
+            path.display()
+        )))
+    }
 }
