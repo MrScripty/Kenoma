@@ -2158,6 +2158,13 @@ pub fn build(
         );
         let mut definition = MuscleDefinition {
             parts: Vec::new(),
+            // Carpus round 7: the sesamoid's ligaments may go slack.
+            slack_end: muscle
+                .sesamoid
+                .as_ref()
+                .and(skeleton.carpus.as_ref())
+                .and_then(|carpus| carpus.pisiform.as_ref())
+                .and_then(|pisiform| pisiform.ligament_slack),
             name: muscle.name.clone(),
             peak_force: round(peak_force),
             optimal_fibre_length: fibres.optimal_fibre_length_m,

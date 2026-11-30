@@ -104,6 +104,12 @@ pub struct PassiveSpec {
     pub kind: String,
     pub source: String,
     pub note: String,
+    /// The longest normalised fibre length the source measured the curve at
+    /// (passive round M2); beyond it the curve is extrapolated.
+    #[serde(default)]
+    pub measured_to: Option<f64>,
+    #[serde(default)]
+    pub measured_to_note: String,
 }
 
 /// The strain of a group of tendons when they carry the muscle's peak force.

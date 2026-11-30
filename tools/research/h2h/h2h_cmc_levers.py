@@ -26,10 +26,15 @@ u . (m_c + (c - p) x F). So:
    valerocuevas2003 Table 1) and r_L the model's own lever about the axial rotation at the CMC's
    zero (the measured lines of mirakhorlo2016data for the thenar heads and FPL; for EPL, EPB and
    APL their paths' own, hand H2f), so the axial rotation is left as it is.
-3. F: for the thenar heads and FPL their measured line across the CMC (mirakhorlo2016data, as
-   laid in arm.json: from its point on the metacarpal to its point on the link before the axial
-   rotation); for EPL, EPB and APL, which have no measured line in the model, the line of their
-   path's points across the axial rotation in arm.json.
+3. F: for the thenar heads and FPL, since hand H2j, the muscle's own line in the model's hand: from
+   its point on the metacarpal to its origin on the hand (the path's first point, mirakhorlo2016data's
+   origin mapped by the hand's bones; for FPL its carpal via point). Until H2j F was the segment H2g
+   laid across the axial rotation (from the metacarpal point to the donor's origin seen from the
+   donor's metacarpal), which lies 51-79 deg round the metacarpal's long axis from the muscle's own
+   origin (hand-h2i.md section 3): the donor's CMC posture, not the model's anatomy. That segment
+   still sets the model's axial lever r_L, which is what H2g built it for. For EPL, EPB and APL,
+   which have no measured line in the model, the line of their path's points across the axial
+   rotation in arm.json. T-M1 (hand_h2.rs, `smutz_projection`) inverts this with the same F.
 4. The levers about crisco2015's flexion and abduction axes as the model lays them (arm.json at
    the CMC's zero, MCP and IP straight): r = u . (m_c + (c - p) x F).
 
@@ -41,7 +46,7 @@ Run from the repository root:
     python3 -I tools/research/h2h/h2h_cmc_levers.py
     python3 -I tools/research/h2h/h2h_cmc_levers.py --check models/arm/spec.toml
     python3 -I tools/research/h2h/h2h_cmc_levers.py --write models/arm/spec.toml   # hand H2i
-    python3 -I tools/research/h2h/h2h_cmc_levers.py --own-line [...]   # H2i variant, not the default
+    python3 -I tools/research/h2h/h2h_cmc_levers.py --laid-line [...]  # H2g-H2i's F, for comparison
 The check exits 1 if the spec's CMC flexion and abduction arms differ from this script's by more
 than 0.05 mm (EPL's, EPB's and APL's paths across the axial rotation follow their own pulleys, so
 their F and r_L move a little when the arms change; the build is iterated to a fixed point).
@@ -77,7 +82,8 @@ MEASURED_LINE = {
     "flexor_pollicis_brevis_superficial",
     "flexor_pollicis_brevis_deep",
 }
-OWN_LINE = False
+# Hand H2j (the lead's decision): F from the muscle's own origin, the model's anatomy (step 3).
+OWN_LINE = True
 CHAIN = ["thumb_cmc", "thumb_cmc_abducted", "thumb_metacarpal", "thumb_proximal", "thumb_distal"]
 
 
@@ -179,11 +185,11 @@ def derive(arm, shift=0.0):
         # The model's own lever about the axial rotation at the CMC's zero (m).
         r_l = dot(e_l, cross(sub(distal, p_rot), force))
         if OWN_LINE and name in MEASURED_LINE:
-            # Hand H2i, a variant (not the default): the line of action from the muscle's own origin
-            # on the hand (the path's first point; mirakhorlo2016data's origin mapped by the hand's
+            # Hand H2j (default; H2i's variant): the line of action from the muscle's own origin on
+            # the hand (the path's first point; mirakhorlo2016data's origin mapped by the hand's
             # bones) to the same point on the metacarpal, the anatomical line at the CMC's zero. The
             # laid segment's proximal point is the donor's origin seen from the donor's metacarpal,
-            # which lies 40-56 deg about the long axis from it (hand-h2i.md section 3).
+            # which lies 51-79 deg about the long axis from it (hand-h2i.md section 3).
             force = unit(sub(paths[name][0][1], distal))
         m_c = add(add(scale(e_f, r_f * 1e-3), scale(e_a, r_a * 1e-3)), scale(e_l, r_l))
         fe = dot(u_fe, add(m_c, cross(sub(c, p_fe), force))) * 1e3
@@ -204,9 +210,9 @@ def derive(arm, shift=0.0):
 
 def main(argv):
     global OWN_LINE
-    if "--own-line" in argv:
-        OWN_LINE = True
-        argv = [a for a in argv if a != "--own-line"]
+    if "--laid-line" in argv:
+        OWN_LINE = False
+        argv = [a for a in argv if a != "--laid-line"]
     with open(ARM) as fh:
         arm = json.load(fh)
     levers, geometry = derive(arm)

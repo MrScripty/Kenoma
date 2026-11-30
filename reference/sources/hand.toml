@@ -204,7 +204,7 @@ read = "abstract"
 verified = "2026-11-18"
 licence = "closed"
 licence_class = "closed"
-notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 2.1 Axes and segment geometry. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+notes = "Registered from the Sources table of R18e (consolidated 2026-11-18). Cited in reports/r18e-hand.md, sections: Summary; 2.1 Axes and segment geometry. Read depth as the reports record it: R18e: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Hand H2j (2026-11-29, the abstract read by the round's helper through Europe PMC; the full text is closed): cadaver thumbs, an axis finder; 'The metacarpophalangeal joint has 2 fixed axes: a fixed flexion-extension axis just distal and volar to the epicondyles, and an abduction-adduction axis related to the proximal phalanx passing between the sesamoids. Neither axis is perpendicular to the phalanges.' Its numbers reach the project only second-hand: santos2006dh Table I (MCP AA alpha 80 (9) deg, beta 74 (8) deg in 2-D projections it does not define, t/T 0.45 (0.08), l/L 0.83 (0.13)) and bullock2012assumptions (84.8 (12.2) deg between the two axes). Not laid: the projections and the reference ends are in the full text (hand-h2j.md section 3; data request)."
 
 [sircar2024]
 citation = "Sircar K, Hägermann C, Scaal M, Müller LP, Dargel J, Wegmann K (2024). Thumb metacarpophalangeal joint kinematics and elongation of the ulnar collateral ligament. J Hand Surg Am 49(1):8–14."

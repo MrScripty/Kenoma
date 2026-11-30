@@ -64,6 +64,12 @@ pub struct CarpusSpec {
     /// radiocarpal centre instead of riding on the proximal row.
     #[serde(default)]
     pub pisiform_measured: bool,
+    /// Carpus round 7: flexor carpi ulnaris's continuation beyond the
+    /// pisiform (the pisohamate and pisometacarpal ligaments) goes slack
+    /// when its span is shorter than at the neutral wrist, instead of
+    /// counting as tendon at every length (`crate::pisiform`).
+    #[serde(default)]
+    pub pisiform_ligament_slack: bool,
 }
 
 /// The pisiform's turns per degree of the hand's (the capitate's) turns
@@ -264,8 +270,14 @@ pub fn build(
         } else {
             None
         };
-        let pisiform =
-            crate::pisiform::build(atlas, frames, &with_row, spec.pisiform_slides, measured)?;
+        let pisiform = crate::pisiform::build(
+            atlas,
+            frames,
+            &with_row,
+            spec.pisiform_slides,
+            measured,
+            spec.pisiform_ligament_slack,
+        )?;
         carpus.row_meshes.retain(|mesh| *mesh != pisiform.mesh);
         carpus.pisiform = Some(pisiform);
     }

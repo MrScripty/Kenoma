@@ -1,0 +1,46 @@
+# Hand round H2j (2026-11-29): the thumb CMC levers' force line, the CT digit table's sex weights,
+# the thumb MCP's sideways axis and the CMC's flexion shortfall
+# (docs/plans/accurate-arm-baseline/reports/hand-h2j.md). Format: see reference/sources/README.md.
+# "H2j helper" marks what the round's one research helper read and the round did not re-read, except
+# where marked. Downloads sat in the helper's scratch directory; nothing of them is committed.
+# Already registered and used here: hollister1995, hollister1992, sircar2024, valerocuevas2003
+# (hand.toml), smutz1998, crisco2015, mirakhorlo2016data, andreassen2026data.
+
+[santos2006dh]
+citation = "Santos VJ, Valero-Cuevas FJ (2006). Reported anatomical variability naturally leads to multimodal distributions of Denavit-Hartenberg parameters for the human thumb. IEEE Transactions on Biomedical Engineering 53(2):155-163."
+doi = "10.1109/TBME.2005.862537"
+url = "https://doi.org/10.1109/TBME.2005.862537"
+read = "full"
+verified = "2026-11-29"
+licence = "copyright IEEE; read through the authors' laboratory copy (valerolab.org)"
+licence_class = "closed"
+notes = "Read in full by the H2j helper (author copy); Table I (p. 158) re-read by H2j from the helper's page image. A Monte Carlo study (3550 simulated thumbs), not a measurement of axes: it samples the 'Published axis of rotation parameters [2], [3]' (hollister1992 and hollister1995) as uniform distributions bounded by mean +/- SD. Table I, thumb MCP, mean (SD): FE alpha 101.0 (6.0) deg, t/T 0.57 (0.17), l/L 0.87 (0.05); AA alpha 80.0 (9.0) deg, beta 74.0 (8.0) deg, t/T 0.45 (0.08), l/L 0.83 (0.13). The angles are taken from 'the reported 2-D anatomical projections'; the views they are measured in, and the ends from which t/T and l/L are measured, are defined in Hollister's paper, not here. The paper places both MCP axes in the metacarpal head (its choice) while noting that the AA axis was described as moving with the proximal phalanx. Its own cadaver bone sizes: 11 thumbs (7 F, 2 M donors), 79 (6.5) y. H2j: second-hand source of hollister1995's MCP axis parameters; not laid (report section 3)."
+
+[giurintano1995]
+citation = "Giurintano DJ, Hollister AM, Buford WL, Thompson DE, Myers LM (1995). A virtual five-link model of the thumb. Medical Engineering & Physics 17(4):297-303."
+doi = "10.1016/1350-4533(95)90855-6"
+url = "https://doi.org/10.1016/1350-4533(95)90855-6"
+read = "abstract"
+verified = "2026-11-29"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only (H2j helper; no lawful full text found). The five-link thumb model built on hollister1992 and hollister1995's axes: 'The axes of the hinges are not orthogonal to one another, in the long axis of the bones or to the anatomic planes.' Its parameter table would give hollister1995's MCP axes in a layable form; a data request (report section 3). Authors, volume and pages checked against its OpenAlex record (H2j)."
+
+[bullock2012assumptions]
+citation = "Bullock IM, Borràs J, Dollar AM (2012). Assessing assumptions in kinematic hand models: a review. Proceedings of the 4th IEEE RAS/EMBS International Conference on Biomedical Robotics and Biomechatronics (BioRob), 139-146."
+doi = "10.1109/BioRob.2012.6290879"
+url = "https://www.eng.yale.edu/grablab/pubs/Bullock_BIOROB2012.pdf"
+read = "full"
+verified = "2026-11-29"
+licence = "copyright IEEE; read through the authors' laboratory copy"
+licence_class = "closed"
+notes = "Read in full by the H2j helper (the Yale GRAB Lab's author copy; title page re-read by H2j; pages and DOI from a citing paper's reference list, not the publisher's record). A review; quotes hollister1995 second-hand: 'The angle between the abduction-adduction axis and flexion-extension axis is reported as 84.8 +/- 12.2 deg in [11]', and 'Mechanical axis finder studies measured the flexion-extension axis at 87 +/- 5% and adduction-abduction axis at 83 +/- 13% of the metacarpal length [11].' H2j: the angle between the thumb MCP's two axes (report section 3)."
+
+[stillfried2014mri]
+citation = "Stillfried G, Hillenbrand U, Settles M, van der Smagt P (2014). MRI-based skeletal hand movement model. In: Balasubramanian R, Santos VJ (eds), The Human Hand as an Inspiration for Robot Hand Development. Springer Tracts in Advanced Robotics 95."
+url = "http://link.springer.com/book/10.1007/978-3-319-03017-3"
+read = "full"
+verified = "2026-11-29"
+licence = "copyright Springer; read through an author copy"
+licence_class = "closed"
+notes = "Read by the H2j helper (author copy, whose title page names the book and its URL; its figures not viewed; chapter pages not checked). One living hand (F, 29 y), 50 MRI postures; the thumb MCP fitted as a two-degree-of-freedom universal joint (intersecting axes). The text gives no thumb MCP axis angles. A lead for an in-vivo MCP axis if its figures or data give them."

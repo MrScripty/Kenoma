@@ -1,0 +1,124 @@
+# Lane LS1 (2026-11-29): elbow flexor load sharing, like for like with naito1998 and grinspan2023,
+# and the measured evidence on load-sharing criteria (docs/plans/accurate-arm-baseline/reports/sharing-ls1.md).
+# Format: see reference/sources/README.md. "LS1 helper" marks what the lane's one research helper
+# read; its downloads are in local/research-data/ls1/helper/ (not committed).
+
+[vanbolhuis1999]
+citation = "van Bolhuis BM, Gielen CCAM (1999). A comparison of models explaining muscle activation patterns for isometric contractions. Biological Cybernetics 81(3):249-261."
+doi = "10.1007/s004220050560"
+url = "https://doi.org/10.1007/s004220050560"
+read = "full"
+verified = "2026-11-29"
+licence = "Springer; read in an author-hosted copy kept by the Internet Archive"
+licence_class = "closed"
+notes = "LS1 helper, full text. n = 7 (sex and age not stated); upper arm horizontal at shoulder height in a sling; elbow 60, 90 and 120 deg; 20 N isometric at the wrist in 16 horizontal directions (about 10-20 % MVC). Wire EMG of brachialis and lateral triceps; surface EMG of brachioradialis, biceps, long triceps, anterior and posterior deltoid; each normalised to its maximum over directions, not to MVC. Models: Moore-Penrose pseudoinverse, a stiffness-based pseudoinverse, sum of force, stress or activation to the power p (p = 1, 2, 3), metabolic energy. The pseudoinverse and the p = 2 models had the highest normalised correlation with the EMG's directional tuning (near 0.75); p = 1 and p = 3 significantly lower; +/-25 % parameter changes moved r by 0.03 or less. Brachialis and brachioradialis were modelled as one group (their measured patterns very similar), so the split among the flexors was not tested. Argues that minimum force variance is equivalent to the sum of squared stress."
+
+[borzelli2013]
+citation = "Borzelli D, Berger DJ, Pai DK, d'Avella A (2013). Effort minimization and synergistic muscle recruitment for three-dimensional force generation. Frontiers in Computational Neuroscience 7:186."
+doi = "10.3389/fncom.2013.00186"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3868911/"
+read = "full"
+verified = "2026-11-29"
+licence = "CC BY"
+licence_class = "open"
+notes = "LS1 helper, full text (Europe PMC). 9 subjects (5 M, 4 F, 29.6 +/- 4.4 y), 8 analysed; hand, wrist and forearm splinted, elbow about 90 deg; 32 three-dimensional isometric force targets at 20 % of maximal voluntary force; surface EMG of 17 shoulder and elbow muscles incl. both biceps heads and brachioradialis (no brachialis), MVC-normalised. Minimum sum of squared muscle activations (EMG-to-force matrix fitted per subject) explained R2 0.02 +/- 0.20 of the EMG; minimum synergy effort 0.65 +/- 0.10. Sum of squared activations under-predicts co-contraction (null-space norm 0.16 measured, 0.09 predicted)."
+
+[an1984minmax]
+citation = "An KN, Kwak BM, Chao EY, Morrey BF (1984). Determination of muscle and joint forces: a new technique to solve the indeterminate problem. Journal of Biomechanical Engineering 106(4):364-367."
+doi = "10.1115/1.3138507"
+url = "https://europepmc.org/abstract/MED/6513533"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "closed"
+notes = "LS1 helper, abstract only. Minimises the largest muscle stress (min/max) at the elbow; the muscle forces are said to be compared with EMG observation and with other criteria; no numbers in the abstract."
+
+[an1989]
+citation = "An KN, Kaufman KR, Chao EY (1989). Physiological considerations of muscle force through the elbow joint. Journal of Biomechanics 22(11-12):1249-1256."
+doi = "10.1016/0021-9290(89)90227-3"
+url = "https://europepmc.org/abstract/MED/2625425"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "closed"
+notes = "LS1 helper, abstract only. Isometric elbow force model with length-tension and architecture; sensitivity of the force distribution to geometry and architecture. The abstract mentions no EMG comparison."
+
+[dul1984b]
+citation = "Dul J, Johnson GE, Shiavi R, Townsend MA (1984). Muscular synergism--II. A minimum-fatigue criterion for load sharing between synergistic muscles. Journal of Biomechanics 17(9):675-684."
+doi = "10.1016/0021-9290(84)90121-0"
+url = "https://europepmc.org/abstract/MED/6501327"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "closed"
+notes = "LS1 helper, abstract only. A minimax endurance-time criterion, checked against cat muscle forces in standing and walking. Part I (doi 10.1016/0021-9290(84)90120-9) compares criteria for knee flexion. No elbow EMG."
+
+[prilutsky2002]
+citation = "Prilutsky BI, Zatsiorsky VM (2002). Optimization-based models of muscle coordination. Exercise and Sport Sciences Reviews 30(1):32-38."
+doi = "10.1097/00003677-200201000-00007"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2821033/"
+read = "full"
+verified = "2026-11-29"
+licence = "PMC author manuscript; licence not stated"
+licence_class = "unknown"
+notes = "LS1 helper, full text. Sum of stress cubed and minimum fatigue predicted walking (r 0.7-0.9) and cycling (r 0.6-0.9) EMG best; linear metabolic cost worst. No elbow or arm muscles."
+
+[prilutsky2000]
+citation = "Prilutsky BI (2000). Coordination of two- and one-joint muscles: functional consequences and implications for motor control. Motor Control 4(1):1-44."
+doi = "10.1123/mcj.4.1.1"
+url = "https://europepmc.org/abstract/MED/10675807"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "closed"
+notes = "LS1 helper, abstract only. Claims the sum of stress cubed qualitatively predicts one- and two-joint muscle EMG features in two-dimensional tasks; disputed by Gielen 2000 (Motor Control 4:60, doi 10.1123/mcj.4.1.60, abstract)."
+
+[gielen1986]
+citation = "Gielen CC, van Zuylen EJ (1986). Coordination of arm muscles during flexion and supination: application of the tensor analysis approach. Neuroscience 17(2):527-539."
+doi = "10.1016/0306-4522(86)90028-x"
+url = "https://europepmc.org/abstract/MED/3703248"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "closed"
+notes = "LS1 helper, abstract only. Fine-wire motor-unit recruitment thresholds under combined flexion and supination; the tensor theory predicts the biceps threshold falling and the brachialis and brachioradialis thresholds rising with supination effort, and the change with elbow angle, in good agreement. No numbers in the abstract."
+
+[buchanan1986]
+citation = "Buchanan TS, Almdale DP, Lewis JL, Rymer WZ (1986). Characteristics of synergic relations during isometric contractions of human elbow muscles. Journal of Neurophysiology 56(5):1225-1241."
+doi = "10.1152/jn.1986.56.5.1225"
+url = "https://europepmc.org/abstract/MED/3794767"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "closed"
+notes = "LS1 helper, abstract only. 3 subjects; intramuscular EMG of 7-10 elbow muscles over 360 deg of isometric torque direction; EMG roughly linear in torque; each muscle peaks in its direction of greatest mechanical advantage; no muscle ever active alone."
+
+[hamilton2004]
+citation = "Hamilton AF, Jones KE, Wolpert DM (2004). The scaling of motor noise with muscle strength and motor unit number in humans. Experimental Brain Research 157(4):417-430."
+doi = "10.1007/s00221-004-1856-7"
+url = "https://europepmc.org/abstract/MED/15014922"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "closed"
+notes = "LS1 helper, abstract only. 6 subjects; torque variability falls with muscle strength; derives the noise-minimising activation pattern of a muscle group. No EMG test of load sharing."
+
+[grinspan2024laus]
+citation = "Grinspan GA, Fernandes de Oliveira L, Brandao MC, Benech N (2024). An elastography-driven biomechanical model for individual muscle force estimation. 2024 IEEE UFFC Latin America Ultrasonics Symposium (LAUS)."
+doi = "10.1109/LAUS60931.2024.10553215"
+url = "https://www.colibri.udelar.edu.uy/jspui/handle/20.500.12008/48668"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not verified"
+licence_class = "unknown"
+notes = "LS1 helper, abstract only (repository timed out). Shear modulus drives force estimates for biceps, brachioradialis and brachialis in isometric flexion; about 10 % MVC is a breakpoint of the sharing. No criterion compared."
+
+[vanbolhuis1997]
+citation = "van Bolhuis BM, Gielen CC (1997). The relative activation of elbow-flexor muscles in isometric flexion and in flexion/extension movements. Journal of Biomechanics 30(8):803-811."
+doi = "10.1016/s0021-9290(97)00027-4"
+url = "https://europepmc.org/abstract/MED/9239565"
+read = "abstract"
+verified = "2026-11-29"
+licence = "not stated"
+licence_class = "closed"
+notes = "LS1 helper, abstract only. Intramuscular EMG of five elbow flexors, isometric and in shortening and lengthening, at three elbow angles; the biarticular share rises with extension and in isotonic tasks. A lead for further share data (data request)."

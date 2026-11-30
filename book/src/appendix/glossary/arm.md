@@ -192,6 +192,8 @@
 
 **Held pulley** — in the model, a cylinder on a joint's axis that a tendon cannot leave, so that the tendon moves by the cylinder's radius per radian and its moment arm is that radius.
 
+**Hook of the hamate** — a hooked ridge that the hamate raises towards the palm; the pisohamate ligament runs to it from the pisiform.
+
 **Hoop stress** — the tension per unit area of wall that runs round a pressurised tube.
 
 **In situ strain** — the strain a nerve already carries in the body in a neutral pose, measured from the length it shrinks to when cut.
@@ -296,7 +298,7 @@
 
 **Pinch gauge** — a small meter squeezed between the thumb and a finger. It reads in kilograms of force, and its flat jaws push back square to their faces.
 
-**Pisiform** — the small round carpal bone in front of the triquetrum, inside the tendon of flexor carpi ulnaris; in the model, a body of its own that rides on the proximal row.
+**Pisiform** — the small round carpal bone in front of the triquetrum, inside the tendon of flexor carpi ulnaris; in the model, a body of its own that turns by the coupling measured in 60 living wrists: it bends with the hand but hardly rolls with the row (since carpus round 7; until then it rode on the proximal row).
 
 **Pisohamate and pisometacarpal ligaments** — the bands that continue the tendon of flexor carpi ulnaris from the pisiform to the hook of the hamate and to the base of the fifth metacarpal.
 
