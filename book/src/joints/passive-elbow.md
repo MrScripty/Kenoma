@@ -89,7 +89,9 @@ Their stiffness is not measured. No tensile test of the human elbow capsule coul
 | Rest angle, no moment | 72.8° of flexion | **57.3°** (−1.57 SD) | 73 ± 10° ([Wiegner and Watts 1986](../appendix/sources.md#wiegner1986), 19 adults) | pass |
 | Stiffness about rest (±30°) | 2.66 N·m/rad (+4.7 SD against the pooled target: fail) | **0.515 N·m/rad** (−1.60 SD) | 1.06 ± 0.34 (pooled, 32 adults) | pass |
 
-The tests are `the_relaxed_elbow_resists_hyperextension_as_living_arms_do`, `the_relaxed_elbow_rests_where_living_elbows_do` and `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest`, in `real_elbow_round19`. All three pass.
+The tests are `the_relaxed_elbow_resists_hyperextension_as_living_arms_do`, `the_relaxed_elbow_rests_where_living_elbows_do` and `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest`, in `real_elbow_round19`. All three passed in passive round M1.
+
+**Since own-mesh stage 4b the rest fails.** Stage 4b put the muscles' attachments where they were measured on the bone. The forearm extensors now arise in front of and below the lateral epicondyle ([Bernholt et al. 2020](../appendix/sources.md#bernholt2020)), and the long and lateral heads of triceps insert 19.9 mm from the olecranon's tip. With these sites the relaxed elbow rests at **51.2°** of flexion, −2.18 SD from Wiegner's 73 ± 10°, and the test fails. The atlas's sites had let it pass at 57.3°. The passive pulls are the same law on paths that now start and end where the bones say. This chapter's other readings are not yet re-measured with them.
 
 **Every check is low.** The model's elbow rests 16° straighter than living elbows, and is about half as stiff. Beyond straight it carries a fifth to a third of Chen's moments. Each reading is inside 2 SD only because the measured spreads are wide.
 
