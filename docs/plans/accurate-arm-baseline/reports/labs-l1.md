@@ -104,7 +104,15 @@ Run on the final state before the merge of section 5, measure profile, 45 W.
 
 ## 5. Final checks and merge
 
-(Filled in below after the last merge.)
+Merged `feature/accurate-arm-baseline` at `57e7afb4` (carpus round 7, with LS1) as `8d1f63fd`. Conflicts: `tests/arm.rs` and `muscle/whole-arm-1d.md` (carpus round 7 had re-pinned the old-rule elbow quotes; L1's like-for-like steps kept, CR7's history kept in the test comment) and `book-pass-numbers.md` (both sections kept). The merged model moved both labs' quotes; they were re-measured from the labs and re-pinned (sections 1 and 2), and the moved Frey-Law cells were updated from the test's output.
+
+On the merged state, 45 W:
+- `biomech_labs`, every test: all pass but the base's `arm_catchup::grip_strength_against_measurement_and_the_flexed_wrist`. The other crates were not re-run after the merge (this lane changes none of them; carpus round 7 ran its own full count).
+- Clippy (`--workspace --all-targets -D warnings`): clean, before and after the merge.
+- `arm_builder --check`: passes, before and after the merge.
+- `./book/build.sh`: built; `sources.py check` 2,486 sources ok.
+- Labcheck (whole book): **113 laboratories, 0 failed** (one more than before: `wrist-strength`). Its screenshot of `wrist-strength` was looked at: bones, coloured wrist muscles, both plots and all readouts draw; the callout labels lie over the forearm in the narrow 3D view, as in `two-row-wrist`.
+- Disk: 36–60 GB free; one profile (measure).
 
 ## 6. Sources
 
