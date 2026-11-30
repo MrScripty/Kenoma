@@ -236,14 +236,14 @@ pub(crate) struct Carrier<'a> {
 }
 
 /// One bone: its link, its reference origin and its surface in the world.
-struct Bone {
-    link: usize,
-    origin: Vector3<f64>,
-    mesh: TriangleMesh,
-    bvh: Bvh,
+pub(crate) struct Bone {
+    pub(crate) link: usize,
+    pub(crate) origin: Vector3<f64>,
+    pub(crate) mesh: TriangleMesh,
+    pub(crate) bvh: Bvh,
 }
 
-fn bone(arm: &Arm, bones: &[TissueBoneDefinition], name: &str) -> Option<Bone> {
+pub(crate) fn bone(arm: &Arm, bones: &[TissueBoneDefinition], name: &str) -> Option<Bone> {
     let definition = bones.iter().find(|bone| bone.name == name)?;
     let carrier = arm.body(&definition.body)?;
     let mesh = definition.surface.mesh().ok()?;
@@ -305,7 +305,7 @@ fn frame(axis: &Vector3<f64>) -> (Vector3<f64>, Vector3<f64>) {
 }
 
 /// The convex hull of `points`, anticlockwise (Andrew's monotone chain).
-fn hull(points: &mut [(f64, f64)]) -> Vec<(f64, f64)> {
+pub(crate) fn hull(points: &mut [(f64, f64)]) -> Vec<(f64, f64)> {
     points.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
     let cross = |o: (f64, f64), a: (f64, f64), b: (f64, f64)| {
         (a.0 - o.0) * (b.1 - o.1) - (a.1 - o.1) * (b.0 - o.0)
@@ -331,7 +331,7 @@ fn hull(points: &mut [(f64, f64)]) -> Vec<(f64, f64)> {
 }
 
 /// Where the ray from `centre` at `angle` leaves the convex polygon `hull`.
-fn ray_exit(hull: &[(f64, f64)], centre: (f64, f64), angle: f64) -> Option<(f64, f64)> {
+pub(crate) fn ray_exit(hull: &[(f64, f64)], centre: (f64, f64), angle: f64) -> Option<(f64, f64)> {
     let d = (angle.cos(), angle.sin());
     let mut best: Option<f64> = None;
     for i in 0..hull.len() {
@@ -577,7 +577,7 @@ fn install(
 }
 
 /// The principal direction of `points` (unit), and their centroid.
-fn principal(points: &[Vector3<f64>]) -> (Vector3<f64>, Vector3<f64>) {
+pub(crate) fn principal(points: &[Vector3<f64>]) -> (Vector3<f64>, Vector3<f64>) {
     let n = points.len().max(1) as f64;
     let centre: Vector3<f64> = points.iter().sum::<Vector3<f64>>() / n;
     let mut covariance = Matrix3::zeros();

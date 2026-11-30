@@ -116,6 +116,17 @@ pub struct GraspTendon {
     /// The pulley at the knuckles, fixed to the hand: a held cylinder on the
     /// grasp's axis whose radius is the tendon's measured moment arm there.
     pub knuckle: Surface,
+    /// Hand round H2r: how much more the tendon's path shortens from the
+    /// atlas posture to the measured grip posture in the hand with its
+    /// digits (H2, its slips weighted by their shares) than over the
+    /// grasp's turn from its reference angle to its closure, in metres: the
+    /// PIP and DIP's share, which one turn at the knuckles leaves out
+    /// (derived by the builder). It is added to the slack length when the
+    /// grasp is added, so that at the closure the fibres are as long as
+    /// H2's; the moments keep the knuckle's moment arm. With the fingers
+    /// open the fibres are that much shorter than H2's.
+    #[serde(default)]
+    pub interphalangeal_excursion: f64,
     pub source: String,
     pub note: String,
 }
@@ -357,8 +368,10 @@ impl ArmDefinition {
         let after = Arm::assemble(arm.clone(), Tendon::Rigid)?;
         let mut q_after = after.reference_pose();
         for tendon in &grasp.tendons {
+            // Hand H2r: and the PIP and DIP's excursion to the closure.
             let change = path_length(&after, &tendon.muscle, &q_after)?
-                - path_length(&before, &tendon.muscle, &q_before)?;
+                - path_length(&before, &tendon.muscle, &q_before)?
+                + tendon.interphalangeal_excursion;
             if let Some(muscle) = arm.muscles.iter_mut().find(|m| m.name == tendon.muscle) {
                 muscle.tendon_slack_length += change;
             }

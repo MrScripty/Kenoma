@@ -3872,6 +3872,35 @@ Report: `reports/tissue-s1-stress.md`. Branch from `feature/accurate-arm-baselin
 - **Records:** `reference/sources/r45a.toml` (7 new sources); `data-requests.md` 1.R45a (listed, not sent); roadmap hand entry. No book-pass items: no chapter quote changed.
 - **Checks:** `sources.py check`, 2,541 ok.
 
+## 2026-11-30 — Hand round H2r: the finger flexors' wrist levers and operating lengths from measurement
+
+- **Report:** `reports/hand-h2r.md`. R45a section 5's build order, steps 1 to 6. One research helper (read `armstrong1978` in full).
+- **Model:**
+  - FDS and FDP wrist levers from `rolecki1978` (the four hands' means by number: 14.9 / 10.3 and 14.8 / 9.3 mm, flexion / extension), by a cam on the held wrist cylinder. The cam's cylinder stays on the radius (`carpus::carry_wraps`), because on the proximal row it fed deviation.
+  - New builder rule (`[operating]` `digits_straight`, `activation`; `arm_builder/src/finger_anchor.rs`): FDS at optimal length at 0.96 with the tendon in balance, wrist 0, digits straight, elbow 60° (`hauraix2018`, derived). FDP and FPL take the same rule (judged).
+  - H1's tendons take H2's PIP and DIP excursion to `shimawaki2019`'s grip posture (`GraspTendon::interphalangeal_excursion`; FDS 5.1, FDP 8.5 mm).
+  - Cams scale with stature.
+- **Results:**
+  - Braced grip loss at 30° 5.7 → 19.4 % (`bhardwaj2011` 46.3); held at 45° 12.3 → 22.9 % (`mogk2003` 43.6). Both still fail.
+  - The long flexors alone lose 27 % and 45 %; the lumped interossei's constant 97 N (27 % of the neutral grip) dilutes the loss.
+  - Delp bending at 40°: +1.60 → +2.37 SD, with the peak now at 9° of flexion. Holzbaur's men pass in flexion (0.93).
+  - New failures: the held-tendons window (FDS, FDP; `horii1993` is for the wrist muscles) and two pulley construction checks. These are fault passes removed, reported, not loosened.
+- **Re-pinned (model-own):** `atlas_shoulder` ×3, `real_elbow` energy table, wrist-strength lab, grasp and beside-the-bodies labs, fit-to-person table and 81.75 N·m. Chapters followed.
+- **Records:** `reference/sources/hand-h2r.toml` (6 new), `armstrong1978` updated; register entries for the new spec values; `data-requests.md` 1.H2r (listed, not sent); roadmap hand entry; book-pass items.
+- **Checks:** see the report, sections 4 and 6.
+
+## 2026-11-30 — Soft-tissue rounds ST2/ST3: skin, subcutaneous fat, fat pads (staged)
+
+Report: `reports/soft-tissue-st2-st3.md`. Branch from `feature/accurate-arm-baseline` at `239910ca`, merged again at `7b39dec5`. 45 W, beside T22, 4a, H2q, GPU1 (load 12–17); one long run at a time; costs by counts.
+
+- **Built:** `biomech::tissue::skin` (GOH membrane, R39a's constants, relaxed by tension-field theory, biaxial pre-stretch), `tissue::prism` (wedges with mean dilatation), `tissue::layer` and `CoupledTissue::add_layer_body` (skin and fat on a body of nodes; 16 lines in `coupled.rs`, 11 in the ledger); `biomech_arm::tissue_soft` (the skin sleeve round the elbow) and `tissue_fat_pads` (pads and the split fossa fat); `BodySettings::soft`, `TISSUE_SOFT` (staged, none by default).
+- **Derived:** fibre direction 39.4° (lakhani2021 + elouneg2025, sexes equal); the judged pre-stretch holds 22.3 N/m (leads 5–20); fat default **6.33 kPa** (R25b's section, all 95, sexes equal, R39a's skin; women 5.87, men 8.76).
+- **Validation (standalone):** unit tests pass (R39a B4 reproduced). **T-F3 in the solver's section fails** at the forearm sites (its compliance 0.44–0.60 of R25b's; the pre-stretched skin membrane; refit there diverged 6.68 → 3.27 → 19.4 kPa); T-F3 in R25b's section passes 8/8. **T-F7 fails** (0.985 against 0.1–0.3 at 4.5 mm: living fat slips inside itself). **T-F6 fails:** pads 1.99 cm³ (3.23 ± 0.65), fossa fat 7.97 (2.9–4.1).
+- **Not run:** the integrated sweep (T-A5, T-S11, T-B1, passive moment) and T-A6 — the session's permission check refused the long tissue runs with skin before T22 merged; the staged curl — T22 had not merged.
+- **Default:** unchanged (none on).
+- **Checks:** workspace 1,534 passed, 40 failed (this round's two honest: T-F3 solver section, T-F7 — the latter since an ignored measurement), 134 ignored; clippy clean; `arm_builder --check` passes; sources 2,541 ok; book built; labcheck 113/0; proofs not touched.
+- **Records:** roadmap steps 3 and 4 (ST2/ST3 bullets); `book-pass-numbers.md` "From soft-tissue rounds ST2/ST3"; new chapter `arm/skin-and-fat.md`, `arm/limits.md` rows; data requests 1.ST3; `tissue-interfaces.toml` bursa rows.
+
 ## 2026-11-30 — Own-mesh stage 4a: the joint fits re-run on the mean bones; the variant's failures sorted
 
 Branch `worktree-agent-ac120e9d9bed1e41e` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `e54ce7e2` (stage 3); base merged again at `7b39dec5` before the final checks. Report: `reports/ownmesh-stage4a.md`. One read-only helper (fault-pass survey). 45 W, beside other lanes; costs indicative.

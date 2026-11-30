@@ -1163,7 +1163,7 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     // Re-pinned in Q1 (2026-11-29) after passive round M1: 76.38 and 77.56
     // N·m, 1.015, F5 2.56, M2 1.303 and 1.068, means 1.105 and 0.977 before.
     quoted(&men[0], "Elbow: bending: model", "80.31")?; // 80.19 before carpus round 7; // 72.37 fully active; 62.43 before tissue round 14
-    quoted(&men[3], "Elbow: bending: model", "81.74")?; // 81.62 before carpus round 7; // 73.35 fully active; 63.02 before tissue round 14
+    quoted(&men[3], "Elbow: bending: model", "81.75")?; // 81.74 before hand round H2r (FDS, which crosses the elbow, at its measured operating length; re-pinned); 81.62 before carpus round 7; // 73.35 fully active; 63.02 before tissue round 14
     quoted(&men[3], "Elbow: bending: measured", "82.10")?;
     let gain =
         readout(&men[3], "Elbow: bending: model")? / readout(&men[0], "Elbow: bending: model")?;
@@ -1172,7 +1172,7 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     assert_eq!(format!("{:.3}", 1.778 / 1.727), "1.030");
     // Step 4: F5 is M4's size, so the model holds the same for her.
     let f5 = person(9, 0.0)?;
-    quoted(&f5, "Elbow: bending: model", "81.74")?; // 81.62 before carpus round 7; 77.56 before passive round M1 (Q1); 77.50 before carpus round 4; 78.06 before R26b; 78.49 before R26a; 70.66 before the book pass 2026-11-28; 73.35 fully active; re-measured in the cleanup pass of 2026-11-19; 64.31 at 50.8 N/cm², 63.02 before tissue round 14
+    quoted(&f5, "Elbow: bending: model", "81.75")?; // 81.74 before hand round H2r (re-pinned); 81.62 before carpus round 7; 77.56 before passive round M1 (Q1); 77.50 before carpus round 4; 78.06 before R26b; 78.49 before R26a; 70.66 before the book pass 2026-11-28; 73.35 fully active; re-measured in the cleanup pass of 2026-11-19; 64.31 at 50.8 N/cm², 63.02 before tissue round 14
     quoted(&f5, "Elbow: bending: measured", "30.30")?;
     assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.70"); // 2.69 before carpus round 7; 2.56 before passive round M1 (Q1); 2.58 before R26b; 2.59 before R26a; 2.33 before the book pass 2026-11-28; 2.42 fully active; re-measured in the cleanup pass of 2026-11-19; 2.12 at 50.8 N/cm²; 2.08 before tissue round 14; 2.06 before
                                                                          // Every woman bends the elbow less hard than the model made her size.

@@ -3031,6 +3031,67 @@ old rule's." The table itself is unchanged (per-brick numbers).
 - `tissue/elements.md` ("one volume ratio for each brick") could point on to the aggregate's.
 - Glossary: no new term; **aggregate** (`glossary/accuracy.md`) could add "which keeps one volume rule".
 
+## H2r — hand round H2r (the finger flexors' measured wrist levers and operating lengths; H1's PIP and DIP excursion; `reports/hand-h2r.md`)
+
+**Model values changed.**
+- FDS (both heads) and FDP: `levers = { flexion_mm, extension_mm, blend_deg }` on the wrist wrap; a cam on the held cylinder (14.9 / 10.3 and 14.8 / 9.3 mm).
+- `[operating.flexor_digitorum_superficialis_mvc]` (FDS, both heads) and `[operating.long_finger_flexors_mvc]` (FDP, FPL): slack lengths 294.7, 216.2, 209.4 and 147.6 mm (295.3, 214.9, 207.2 and 141.5).
+- `[grasp] interphalangeal_note`: H1's tendons' `interphalangeal_excursion` (FDS +5.1, FDP +8.5, ED −0.0, EI +0.2, EDM +1.3 mm).
+
+- **`arm/grasp.md`** (**done**):
+  - the lab steps 2 and 3 (354 N; 253 and 411 N);
+  - the grip check (382 N, −0.16 SD; 411 N);
+  - the bent-wrist table (19 %, 23 %);
+  - "Why the model lost so little" rewritten (the three steps; the table by step; the interossei's share);
+  - the curl (24–110 N, interossei 11–53 N, 156 and 474 N).
+- **`arm/carpus.md`** (**done**):
+  - the three tests' table (19.8, +2.37; 8.65, −0.38; 6.80, −1.05; 10.50, −0.25);
+  - the bending curve (a new model row, the old kept);
+  - Table 1's model column;
+  - "Try it: Delp's tests" steps 1 to 6;
+  - the summary's SDs.
+- **`muscle/retinacula.md`** (**done**): a new paragraph, "The finger flexors are not pulleys".
+- **`arm/fingers.md`** (**done**): a leave-out bullet on the slips' operating lengths and H1's excursion.
+- **`arm/scaling.md`** (**done**): the five men's wrist-bending column (1.12, 1.12, 0.89, 1.17, 1.72; mean 1.20); F5's 81.75 N·m.
+- **`muscle/whole-arm-1d.md`** (**done**): 0.04°, deltoid 0.50, 0.42°, 10.67° and 0.24°.
+- **`arm/limits.md`** (**done**): item 1 (19.8 N·m, +2.37; 8.65, −0.38; −1.05; 1.69 SD; 0.93).
+- **`accuracy/disagreements.md`** (**done**):
+  - the H2r count line;
+  - the bent-wrist entry (19 %, 23 %; cause);
+  - Delp's entry;
+  - a new entry for the held-tendons window and the pulley checks;
+  - the summary count.
+- **Still to do (book pass):**
+  - Glossary (check `glossary/` first): **cam** (a pulley whose radius changes with the joint's angle), **operating length**.
+  - `muscle/retinacula.md`'s "Strength" paragraph still quotes an older 15.7 N·m at 40° (line-model round).
+  - `arm/fingers.md`'s summary quotes the staged hand's grip as 344 N; T-G1 now prints 337 N (−0.49 SD; 339 before H2r).
+
+## From soft-tissue rounds ST2/ST3 (skin, fat and pads, staged; `reports/soft-tissue-st2-st3.md`)
+
+**New chapter `arm/skin-and-fat.md`** (after "Arteries and veins"). Every number in it comes from the report:
+- strip tangents 0.212 / 0.172 MPa at the start and 0.470 / 0.155 at 1.188 (R39a B4's "OCE-ratio" set, μ 43 kPa;
+  `skin/tests.rs` `the_strip_tangents_match_r39a_b4`);
+- resting tension 22.3 / 22.2 N/m at λ₀ 1.05 / 1.08, 1.41 mm (`st3_checks.py` B), against 5.6–11.4 and 17.6–19.0 N/m;
+- fibre direction 57.1° (men), 21.7° (women), 39.4° (sexes equal) (`st3_checks.py` A);
+- the slab of 64 wedges within 0.2 % (`prism/tests.rs`);
+- the elbow profile's ratios 0.03 / 0.48 / 0.42 and the level dip 0.29; scaled 0.17 / 2.6 / 2.3 mm (`elbow_profile.py`);
+- the solver section's compliance 0.44–0.60 of R25b's; without skin 1.5–3.7 times (bulk); pre-stretch 12–23 %;
+  the refit 6.68 → 3.27 → 19.4 kPa; the default 6.33 kPa; subgroups 5.87 / 8.76 / 5.67 / 7.92 / 9.65 kPa
+  (`fit_fat.py linear:0.16`, report section 3);
+- T-F3 in the solver's section: 191 against 315 ± 113 and 161 against 263 ± 102 mm/MPa;
+- T-F7: 0.997 and 0.985 against 0.8–1.1 and 0.1–0.3;
+- the sleeve: 34 rings, 2,112 triangles, 698 cm², 2,081 wedges, 270 cm³, 0.17–8.65 mm; pads 1.99 cm³, fossa 7.97.
+
+**`arm/limits.md`**: the rows "Filler between muscles" (ST1's default, previously still "—"), "Bursae", "Fat" and
+"Skin" rewritten.
+
+**Not yet updated (for the book lane):**
+- `interfaces/membranes.md` could point on from "Under compression it wrinkles" to the skin's relaxed law (the chapter
+  says the simulator's two cures are a small matrix stiffness and bending; the skin now uses the relaxed energy).
+- Glossary: **tension field** (`glossary/interfaces.md`) could add "the relaxed energy, the least over hidden
+  wrinkles"; **layer body**, **wedge (prism)** and **compliance** (the probe's) are new terms of the new chapter.
+- The integrated numbers (T-A5, T-S11, T-B1, passive moment) and the staged curl's, once run, belong in section 9.
+
 ## Own-mesh stage 4a (the joint fits re-run on the mean bones; `reports/ownmesh-stage4a.md`)
 
 **Model values changed: none in the default.** The variant `mean-bones` reads its re-fits from `models/imaging/multis-invitro/shape/stage3/fits/`. One committed test changed: Bottlang's flexion-axis check now reads the medial angle and is an ignored failure (atlas 91.5°, seated 91.4°, against 81.1–91.1°).

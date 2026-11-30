@@ -1054,8 +1054,11 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // model, re-pinned): before it 0.41° and 0.09°. Hand round H2p (H1's
         // lumped interossei on H2's rule, so FDS and FDP carry less of the
         // grasp; quotes of the model, re-pinned): before it 0.40° and 0.07°.
+        // Hand round H2r (the long finger flexors' measured wrist levers,
+        // their operating length at maximal effort and H1's PIP and DIP
+        // excursion; quotes of the model, re-pinned): before it 0.05°.
         strayed: 0.35,
-        ended: 0.05,
+        ended: 0.04,
         work: 11.40,
         lost: 0.87,
         gained: 10.53,
@@ -1065,8 +1068,9 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
             // 0.54 and 0.69 before carpus round 2; 0.38 before joint round
             // 16.
             ("deltoid_acromial", 0.39),
-            // 0.49 before joint round 15; 0.50 before R26b.
-            ("deltoid_clavicular", 0.51),
+            // 0.49 before joint round 15; 0.50 before R26b. Hand round H2r
+            // (quotes of the model, re-pinned): 0.504 now, 0.51 before it.
+            ("deltoid_clavicular", 0.50),
         ],
     };
     let welded = Quoted {
@@ -1235,8 +1239,10 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // before it 0.44°, 0.05°, 11.01 and 0.40 J. Hand round H2p (H1's
         // lumped interossei on H2's rule, 6.71 -> 9.20 cm2 and 25 -> 32.0 mm,
         // so FDS and FDP carry less of the grasp; quotes of the model,
-        // re-pinned): before it 0.43° and 0.02°.
-        strayed: 0.44,
+        // re-pinned): before it 0.43° and 0.02°. Hand round H2r (the long
+        // finger flexors' measured wrist levers and operating lengths; quotes
+        // of the model, re-pinned): before it 0.44°.
+        strayed: 0.42,
         ended: 0.01,
         work: 11.87,
         lost: 0.87,
@@ -1365,6 +1371,9 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // which cross the wrist, carry less of the grasp; re-pinned): it ends
     // 0.48° off and strays 11.72°; until then 1.23° and 12.35°. The window's
     // floor stays above the 0.11° the stretched reckoning reaches.
+    // Hand round H2r (the long finger flexors' measured wrist levers and
+    // operating lengths, and H1's PIP and DIP excursion; re-pinned): it ends
+    // 0.24° off and strays 10.67°; until then 0.48° and 11.72°.
     let run = match whole_arm(Tendon::Stretchy, false) {
         Ok(run) => run,
         Err(error) => return Err(format!("the run stopped: {error}").into()),
@@ -1375,7 +1384,7 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // The reckoning's error is still plain: with the tendons reckoned as
     // stretched the same run settles within 0.11° (the test above).
     assert!((0.2..=0.98).contains(&ended), "ended {ended:.2}°");
-    assert!((11.22..=12.22).contains(&strayed), "strayed {strayed:.2}°");
+    assert!((10.17..=11.17).contains(&strayed), "strayed {strayed:.2}°");
     Ok(())
 }
 

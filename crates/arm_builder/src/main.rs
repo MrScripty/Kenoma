@@ -20,6 +20,7 @@ mod carpus;
 mod cartilage;
 mod clearance;
 mod elbow;
+mod finger_anchor;
 mod forearm_mass;
 mod forearm_soft;
 mod girdle;
@@ -452,6 +453,13 @@ fn arm_definition(
         &definition,
         &skeleton.frames,
         &mut skeleton.notes,
+    )?;
+    // Hand round H2r: the slack lengths that need the digits.
+    finger_anchor::apply(
+        spec,
+        &mut definition,
+        &skeleton.frames.wrist_flexion_axis,
+        &mut built.notes,
     )?;
     if let Some(found) = &spec.girdle {
         let (girdle, notes) = girdle::build(atlas, spec, found, &definition)?;

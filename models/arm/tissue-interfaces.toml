@@ -973,7 +973,15 @@ second = "ulna"
 area_cm2 = 4.5
 law = "contact"
 source = "gray1918"
-note = "The subtendinous olecranon bursa (R14e section 6, R25a 3.8): the tendon's deep face over the olecranon tip, S T0 (a tied normal without friction; healthy gap under 0.2 mm, derived; friction 0.03 (0.01-0.1) judged from synovium on glass 0.042 +/- 0.024, gangi2024, and tendon in pulley 0.016 +/- 0.005, uchiyama2008). The bodies meet bone by frictionless unilateral contact, which is S T0 for as long as the walls stay together: T-B1 checks the gap through the curl (ST1 report section 4)."
+note = "The subtendinous olecranon bursa (R14e section 6, R25a 3.8): the tendon's deep face over the olecranon tip, S T0 (a tied normal without friction; healthy gap under 0.2 mm, derived). No bursa's friction is measured (R39a 3.1): frictionless by default; sensitivity mu 0.03 (0.015-0.06, analogue: R18g's intrasynovial composite between synovium on glass 0.042 +/- 0.024, gangi2024, and the human sheath 0.044-0.061, moriya2010; amadio2013), 0.1 the degraded-wall bound; checked as T-B3's bound, mu times the normal force on the ulna times the olecranon's lever (soft-tissue round ST2/ST3, biomech_arm tests/tissue_soft.rs). The bodies meet bone by frictionless unilateral contact, which is S T0 for as long as the walls stay together: T-B1 checks the gap through the curl (ST1 report section 4)."
+
+[[pairs]]
+first = "skin and subcutaneous fat (layer)"
+second = "ulna"
+area_cm2 = 0.0
+law = "contact"
+source = "canoso1983"
+note = "The subcutaneous olecranon bursa (R14e section 6, R25a 3.8, R39a 3): the skin and fat's layer body (biomech_arm::tissue_soft, staged) on the olecranon, by the bodies' frictionless unilateral contact with bone (S T0 while the walls touch; it lifts where the skin folds in extension). Its area is an output of the run (the skin whose slip exceeds its surroundings' by over 5 mm, R14e 6), not an input: no healthy olecranon bursa's area is measured (R39a 3.2). Friction as the subtendinous bursa's row."
 
 [[pairs]]
 first = "biceps long (body)"
