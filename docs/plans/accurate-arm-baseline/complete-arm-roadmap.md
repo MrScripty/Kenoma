@@ -243,7 +243,19 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - Genus-0 templates fitted to all nine donors (RMS ≤ 0.14 mm, handles removed); Procrustes and PCA; 2 form modes kept per bone (size and one more).
     - The mean form keeps the donors' lengths and elbow relations within 0.8 mm; its styloid is blunted by averaging.
     - Checks finished in round 2b (`reports/ownmesh-stage2b.md` section 1): `bone_shape --check` reproduces all 7 files; the fits reproduce the voxels within 0.7 mm.
-    - **Next:** stage 3, the atlas bones replaced by the mean (report section 6), after the owner's answers on sex weighting and size.
+    - **Then:** stage 3, the atlas bones replaced by the mean (report section 6), after the owner's answers on sex weighting and size.
+  - **Stage 3, built and staged 2026-11-30** (`reports/ownmesh-stage3.md`; `crates/arm_builder/src/mean_bones.rs`, `bone_shape`'s `atlas_map`, `models/imaging/multis-invitro/shape/stage3/`).
+    - The owner's answers (2026-11-29): the sexes weighted equally, at the donors' own size. The balanced mean sits within 0.16 SD of the donors on every length, and within 1 SD on the elbow relations.
+    - The atlas is mapped onto the mean bones, and everything is carried through the map. The elbow is re-seated (the ulna moves 0.95 mm and 1.1°); the atlas ulna's corrections are off.
+    - Staged as the variant `mean-bones`; the default is unchanged.
+    - **Validation: not adoptable yet.** 73 tests newly fail and 2 measured checks newly pass. 22 of the failures are measured checks the committed model passes (the biceps' lever peak, seven shoulder checks, laxity at 120°, the relaxed elbow's rest, Bottlang's flexion axis, and others).
+    - The atlas lies beyond 1 SD of the donors in 10 of 23 quantities. Its carrying angle is 0.3° against `vanroy2005`'s 11.6 ± 3.2° (men) and 16.7 ± 2.6° (women); the mean bones' is 13.4°.
+    - **Next (adoption, report section 7):**
+      - re-fit on the mean bones the carpal seat, the DRUJ and olecranon contact, the membrane levels, joint round 8's flank, the shoulder seat and the joint fit;
+      - measured attachment sites for the muscles that cross the elbow;
+      - rebuild the tissue and run the long tissue curl;
+      - re-pin 38 quotes and windows;
+      - then run the measured checks again.
   - **Stage 1b, the hand bones, done 2026-11-28** (`reports/ownmesh-stage2b.md`, `tools/research/ownmesh2b/`).
     - The 27 hand bones of the nine donors are segmented. Andreassen's CT hands are registered as the prior, and a watershed on the CT places each boundary. 223 of 243 bone-donor cases resolve (carpals 67 of 72, metacarpals 45 of 45).
     - ISB frames and landmarks are committed; the meshes are local only (no code reads them yet).

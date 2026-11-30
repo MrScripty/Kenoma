@@ -44,10 +44,15 @@ pub fn elbow_moment_arms(arm: &Arm, pronation_deg: f64) -> Result<String, BuildE
             let mut q = DVector::zeros(arm.coordinates.len());
             q[elbow] = angle.to_radians();
             q[forearm] = pronation_deg.to_radians();
-            let state = muscle
-                .path
-                .state(skeleton, &q)
-                .map_err(|error| BuildError::Spec(format!("muscle `{}`: {error}", muscle.name)))?;
+            // A pose the path cannot be found in (a point inside an
+            // obstacle; own-mesh stage 3's variant) is written as such
+            // rather than ending the report.
+            let Ok(state) = muscle.path.state(skeleton, &q) else {
+                if step % 10 == 0 {
+                    row.push_str(" no path |");
+                }
+                continue;
+            };
             let arm_mm = state.moment_arms[elbow] * 1e3;
             crosses |= arm_mm.abs() > 1e-6;
             if (20..=120).contains(&step) && arm_mm.abs() > peak.0.abs() {
@@ -151,10 +156,11 @@ pub fn moment_arms(arm: &Arm, sweep: &Sweep) -> Result<String, BuildError> {
         for angle in sweep.angles_deg {
             let mut q = base.clone();
             q[about] = angle.to_radians();
-            let state = muscle
-                .path
-                .state(arm.model.skeleton(), &q)
-                .map_err(|error| BuildError::Spec(format!("muscle `{}`: {error}", muscle.name)))?;
+            let Ok(state) = muscle.path.state(arm.model.skeleton(), &q) else {
+                row.push_str(" no path |");
+                largest = largest.max(1.0);
+                continue;
+            };
             let arm_mm = state.moment_arms[about] * 1e3;
             sum += arm_mm;
             largest = largest.max(arm_mm.abs());
@@ -421,11 +427,10 @@ pub fn fibre_lengths(arm: &Arm) -> Result<String, BuildError> {
         let width = p.optimal_fiber_length * p.pennation_at_optimal.sin();
         let (mut shortest, mut longest) = ((f64::INFINITY, None), (f64::NEG_INFINITY, None));
         for q in grid(arm, &coordinates, LENGTH_STEPS) {
-            let length = muscle
-                .path
-                .state(arm.model.skeleton(), &q)
-                .map_err(|error| BuildError::Spec(format!("muscle `{}`: {error}", muscle.name)))?
-                .length;
+            let Ok(state) = muscle.path.state(arm.model.skeleton(), &q) else {
+                continue;
+            };
+            let length = state.length;
             // A path shorter than the tendon leaves the fibres slack; show
             // that as a length below what pennation allows.
             let along = length - p.tendon_slack_length;

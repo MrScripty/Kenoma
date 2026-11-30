@@ -104,8 +104,8 @@ fn triple(value: &Value, what: &str) -> Result<Vector3<f64>, BuildError> {
 }
 
 /// A position in atlas millimetres, in the world frame in metres.
-fn world(atlas_mm: &Vector3<f64>) -> [f64; 3] {
-    let w = to_world_axes() * atlas_mm * 1e-3;
+fn world(atlas: &crate::atlas::Atlas, atlas_mm: &Vector3<f64>) -> [f64; 3] {
+    let w = atlas.on_hand(&(to_world_axes() * atlas_mm * 1e-3));
     [round(w.x), round(w.y), round(w.z)]
 }
 
@@ -135,8 +135,14 @@ pub fn build(
     } else {
         &seating["line_model"]
     };
-    let radiocarpal = world(&triple(&line["radiocarpal_centre"], "radiocarpal_centre")?);
-    let measured_midcarpal = world(&triple(&line["midcarpal_centre"], "midcarpal_centre")?);
+    let radiocarpal = world(
+        atlas,
+        &triple(&line["radiocarpal_centre"], "radiocarpal_centre")?,
+    );
+    let measured_midcarpal = world(
+        atlas,
+        &triple(&line["midcarpal_centre"], "midcarpal_centre")?,
+    );
     let hand = definition
         .bodies
         .iter()
@@ -167,8 +173,9 @@ pub fn build(
     let seated = placements
         .iter()
         .map(|(mesh, (r, t))| {
-            let rw = w * r * w.transpose();
-            let t = w * t * 1e-3;
+            // On the mean bones the hand's rigid move follows the seat.
+            let rw = atlas.hand_rotation() * w * r * w.transpose();
+            let t = atlas.on_hand(&(w * t * 1e-3));
             SeatedBone {
                 mesh: mesh.clone(),
                 rotation: [0, 1, 2].map(|i| [0, 1, 2].map(|j| round(rw[(i, j)]))),

@@ -220,6 +220,136 @@ pub fn generalized(
     })
 }
 
+/// Weights for averaging subjects so that each sex counts equally (the
+/// owner's rule of 2026-11-29): a subject of a sex with `n` subjects weighs
+/// `1 / (s n)`, where `s` is the number of sexes present, so the weights sum
+/// to one. Subjects whose sex is not reported form a group of their own.
+pub fn sex_balanced_weights<S: AsRef<str>>(sexes: &[S]) -> Vec<f64> {
+    let mut counts: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
+    for s in sexes {
+        *counts.entry(s.as_ref()).or_default() += 1;
+    }
+    let groups = counts.len().max(1) as f64;
+    sexes
+        .iter()
+        .map(|s| 1.0 / (groups * counts.get(s.as_ref()).copied().unwrap_or(1) as f64))
+        .collect()
+}
+
+/// Weighted mean of corresponding points (the weights need not sum to one).
+pub fn weighted_average(shapes: &[Shape], weights: &[f64]) -> Result<Shape, ProcrustesError> {
+    if shapes.len() != weights.len() {
+        return Err(ProcrustesError::Mismatch(shapes.len(), weights.len()));
+    }
+    let total: f64 = weights.iter().sum();
+    if total.is_nan() || total <= 0.0 || weights.iter().any(|w| w.is_nan() || *w < 0.0) {
+        return Err(ProcrustesError::Degenerate);
+    }
+    let n = shapes.first().map_or(0, Vec::len);
+    let mut sum = vec![Vector3::zeros(); n];
+    for (s, w) in shapes.iter().zip(weights) {
+        if s.len() != n {
+            return Err(ProcrustesError::Mismatch(n, s.len()));
+        }
+        for (acc, p) in sum.iter_mut().zip(s) {
+            *acc += p * (w / total);
+        }
+    }
+    Ok(sum)
+}
+
+/// Generalised Procrustes analysis with size kept and the mean weighted:
+/// every shape is aligned rigidly to the weighted mean of all and the mean
+/// recomputed, until it stops changing. With equal weights it gives
+/// [`generalized`]'s [`Scaling::Kept`] mean, up to rounding.
+pub fn generalized_weighted(
+    shapes: &[Shape],
+    weights: &[f64],
+    tolerance: f64,
+    most_iterations: usize,
+) -> Result<Gpa, ProcrustesError> {
+    if shapes.len() < 2 {
+        return Err(ProcrustesError::TooFew {
+            needed: 2,
+            found: shapes.len(),
+        });
+    }
+    let sizes: Vec<f64> = shapes.iter().map(|s| centroid_size(s)).collect();
+    if sizes.iter().any(|&s| s.is_nan() || s <= 0.0) {
+        return Err(ProcrustesError::Degenerate);
+    }
+    let prepared: Vec<(Shape, Similarity)> = shapes
+        .iter()
+        .map(|s| {
+            let pre = Similarity {
+                rotation: Matrix3::identity(),
+                scale: 1.0,
+                translation: -centroid(s),
+            };
+            (pre.apply_all(s), pre)
+        })
+        .collect();
+    let mut aligned: Vec<Shape> = prepared.iter().map(|(s, _)| s.clone()).collect();
+    let mut mean = weighted_average(&aligned, weights)?;
+    normalise(&mut mean, Scaling::Kept);
+    let mut steps: Vec<Similarity> = vec![Similarity::identity(); shapes.len()];
+    let (mut iterations, mut last_change) = (0, f64::INFINITY);
+    while iterations < most_iterations {
+        iterations += 1;
+        for ((shape, _), (out, step)) in prepared.iter().zip(aligned.iter_mut().zip(&mut steps)) {
+            *step = align(shape, &mean, false)?;
+            *out = step.apply_all(shape);
+        }
+        let mut next = weighted_average(&aligned, weights)?;
+        normalise(&mut next, Scaling::Kept);
+        last_change = rms_distance(&next, &mean);
+        mean = next;
+        if last_change < tolerance {
+            break;
+        }
+    }
+    let transforms = prepared
+        .iter()
+        .zip(&steps)
+        .map(|((_, pre), step)| compose(step, pre))
+        .collect();
+    Ok(Gpa {
+        aligned,
+        mean,
+        transforms,
+        sizes,
+        iterations,
+        last_change,
+    })
+}
+
+/// The similarity that best maps the points of `from` within `radius` of
+/// `centre` onto their partners in `to` (own-mesh stage 3): how a
+/// correspondence carries a point that lies inside a bone, such as the
+/// centre of a fitted sphere, together with the local change of size (the
+/// sphere's radius scales by it). `None` when fewer than four points lie
+/// within `radius`.
+pub fn local_similarity(
+    from: &[Vector3<f64>],
+    to: &[Vector3<f64>],
+    centre: &Vector3<f64>,
+    radius: f64,
+) -> Result<Option<Similarity>, ProcrustesError> {
+    if from.len() != to.len() {
+        return Err(ProcrustesError::Mismatch(from.len(), to.len()));
+    }
+    let (near_from, near_to): (Vec<_>, Vec<_>) = from
+        .iter()
+        .zip(to)
+        .filter(|(p, _)| (*p - centre).norm() < radius)
+        .map(|(p, q)| (*p, *q))
+        .unzip();
+    if near_from.len() < 4 {
+        return Ok(None);
+    }
+    align(&near_from, &near_to, true).map(Some)
+}
+
 /// `outer` after `inner`.
 pub fn compose(outer: &Similarity, inner: &Similarity) -> Similarity {
     Similarity {
@@ -359,6 +489,52 @@ pub(crate) mod tests {
             assert!((scaled.rotation - Matrix3::identity()).norm() < 1e-9);
             assert!(scaled.translation.norm() < 1e-9);
         }
+        Ok(())
+    }
+
+    #[test]
+    fn sex_balanced_weights_count_each_sex_equally() {
+        let sexes = ["F", "M", "M", "F", "F", "M", "F", "M", "M"];
+        let w = sex_balanced_weights(&sexes);
+        let female: f64 = w
+            .iter()
+            .zip(sexes)
+            .filter(|(_, s)| *s == "F")
+            .map(|(w, _)| w)
+            .sum();
+        assert!((female - 0.5).abs() < 1e-12);
+        assert!((w.iter().sum::<f64>() - 1.0).abs() < 1e-12);
+        assert!((w[0] - 0.125).abs() < 1e-12 && (w[1] - 0.1).abs() < 1e-12);
+        // One sex only: plain equal weights.
+        let one = sex_balanced_weights(&["M", "M"]);
+        assert!((one[0] - 0.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn weighted_procrustes_mean_follows_the_weights() -> Result<(), ProcrustesError> {
+        // Two sizes of one shape, turned and moved: the size-kept weighted
+        // mean has the weighted mean size, and equal weights give the
+        // unweighted analysis's mean.
+        let base = cloud(60);
+        let small = Similarity {
+            rotation: rotation([0.2, 1.0, 0.0], 0.7),
+            scale: 1.0,
+            translation: Vector3::new(3.0, 0.0, -2.0),
+        }
+        .apply_all(&base);
+        let large = Similarity {
+            rotation: rotation([1.0, 0.0, 0.3], -1.1),
+            scale: 1.5,
+            translation: Vector3::new(-5.0, 4.0, 0.0),
+        }
+        .apply_all(&base);
+        let shapes = vec![small, large.clone(), large];
+        let weighted = generalized_weighted(&shapes, &[0.5, 0.25, 0.25], 1e-12, 200)?;
+        let expected = 1.25 * centroid_size(&base);
+        assert!((centroid_size(&weighted.mean) - expected).abs() < 1e-9);
+        let equal = generalized_weighted(&shapes, &[1.0, 1.0, 1.0], 1e-12, 200)?;
+        let plain = generalized(&shapes, Scaling::Kept, 1e-12, 200)?;
+        assert!(rms_distance(&equal.mean, &plain.mean) < 1e-9);
         Ok(())
     }
 

@@ -75,6 +75,13 @@ struct Variant {
     /// pisiform_ligament_slack`); unset keeps `spec.toml`'s choice.
     #[serde(default)]
     pisiform_ligament_slack: Option<bool>,
+    /// Own-mesh stage 3: build on the measured mean bones whose stage-3
+    /// files are in this directory (from the repository root), with the
+    /// atlas ulna's corrections off (`crate::mean_bones`). The variant then
+    /// also writes the real elbow's files, the drawn ulna, the nerves, the
+    /// deep veins and the seated elbow's contact files on those bones.
+    #[serde(default)]
+    bones: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -203,19 +210,31 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             })?;
             carpus.pisiform_ligament_slack = slack;
         }
-        let reseated = match &variant.carpus_seating {
-            Some(path) => {
-                let carpus = spec.carpus.as_mut().ok_or_else(|| {
-                    BuildError::Spec(format!(
-                        "variant `{}`: spec.toml has no [carpus] to re-seat",
-                        variant.name
-                    ))
-                })?;
-                carpus.seating.clone_from(path);
-                Some(crate::prepared_atlas(root, &spec)?)
+        if let Some(path) = &variant.carpus_seating {
+            let carpus = spec.carpus.as_mut().ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "variant `{}`: spec.toml has no [carpus] to re-seat",
+                    variant.name
+                ))
+            })?;
+            carpus.seating.clone_from(path);
+        }
+        if let Some(directory) = &variant.bones {
+            spec.bone_geometry = Some(crate::mean_bones::BoneGeometrySpec {
+                source: "multis-mean".into(),
+                directory: directory.clone(),
+                note: variant.note.clone(),
+            });
+            if let Some(ulna) = spec.ulna.as_mut() {
+                ulna.correct_variance = false;
             }
-            None => None,
+        }
+        let reseated = if variant.carpus_seating.is_some() || variant.bones.is_some() {
+            Some(crate::prepared_atlas(root, &spec)?)
+        } else {
+            None
         };
+        let committed_atlas = atlas;
         let atlas = reseated.as_ref().unwrap_or(atlas);
         let (mut definition, skeleton, built) = crate::arm_definition(atlas, &spec)?;
         let out = arm_directory.join("variants").join(&variant.name);
@@ -270,6 +289,30 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             crate::arm_report(root, &definition, &spec, &skeleton, &built, &arm, atlas)?
         );
         crate::emit(&out.join("arm.json"), &json, false)?;
+        let report = if variant.bones.is_some() {
+            // The committed atlas's frames, for what is carried from its fit.
+            let committed: spec::Spec = toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
+            let committed_frames = crate::skeleton::build(committed_atlas, &committed)?.frames;
+            let notes = crate::mean_bones::write_variant_files(
+                atlas,
+                root,
+                arm_directory,
+                &out,
+                &definition,
+                &skeleton.frames,
+                (committed_atlas, &committed_frames),
+            )?;
+            let mut report = report;
+            report.push_str("\n## Other files of the variant (own-mesh stage 3)\n\n");
+            for note in notes {
+                report.push_str("- ");
+                report.push_str(&note);
+                report.push('\n');
+            }
+            report
+        } else {
+            report
+        };
         crate::emit(&out.join("build-report.md"), &report, false)?;
         println!("variant {}: built in {}", variant.name, out.display());
     }
