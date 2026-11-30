@@ -154,11 +154,28 @@ The curl test now prints a map of the humero-ulnar overlap over the notch's 16 Ã
 - `real_elbow.rs`, every test: 5 passed, 2 failed, 2 ignored.
   - Failing: the curl (overlap, above); `ligament_strains_follow_the_published_pattern_and_stay_below_failure` (LG1's measured failure strain, as on the base).
   - The laxity test passes.
-- **Workspace:** see section 7.
+- **LG1's tests:**
+  - `ligament_strains_follow_the_published_pattern_and_stay_below_failure` fails (measured failure strain);
+  - `biomech_labs`' `valgus_stiffness_of_the_joint_lies_within_the_measured_spread` fails (`roth2021`);
+  - `the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured` fails (pooled failure strain).
+
+  All three fail as on the base (LG1, Q2).
+- **The Kahmann tests:**
+  - `real_elbow_round9::t4k_radial_share_in_kahmanns_potted_rig` passes.
+  - `real_elbow_seating::contact_area_and_radial_share_against_smithson_and_kahmann` (ignored, run) passes.
+  - `cartilage_layers::axial_load_against_kahmann_and_asik` (ignored, solid layers, an option) **did not finish**. It printed its 250 N step (radial share 22.0 %, as logged before) and was stopped by a 40-minute timeout during the next step. Its outputs stay those logged in `ligament-solid-report.md`.
 
 ## 7. Workspace and tools
 
-(Filled after the run; see below.)
+- **Workspace** (`cargo test --release --workspace --no-fail-fast`, after merging `f68bb4c4`): **1,537 passed, 48 failed, 141 ignored**. This is the same count as Q2's run, and no test changed state.
+  - The 48 are Q2's list: 44 compare with a measurement or a source; two are tissue_belly's consistency checks; one is the curl on `DEEPEST`; one is the desktop window check.
+  - `the_cmc_yields_under_valerio2024s_laxity_loads_as_measured` (hand, measured) is among them.
+- `cargo clippy --release -p biomech_arm -p biomech_labs --all-targets -- -D warnings`: clean. `rustfmt` was applied to `real_elbow.rs`.
+- `cargo run -p arm_builder -- --check`: passes; no model file changed.
+- `python3 tools/book/sources.py check`: 2,609 sources ok (3 new here; R50a's merged).
+- `./book/build.sh`: built. Warnings: the mdbook-katex version note, the `<run>` tag in the sources page, and the search index's size.
+- `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
+- Proofs not touched; the long tissue curl not run.
 
 ## Sources
 
