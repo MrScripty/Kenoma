@@ -185,8 +185,10 @@ Measure profile only, 45 W.
 - `cargo clippy --profile measure -p biomech_arm -p biomech_labs --all-targets -- -D warnings`: clean. rustfmt was run on the changed Rust files.
 - `arm_builder --check`: passes. `--volume --check`: not run (the volume does not read the hand).
 - Data: `pinch_collapse.py` was run on the exported balances (printed above). The script needs scipy (the project's seg-env).
-- `python3 tools/book/sources.py check`: SOURCES_RESULT.
-- `./book/build.sh`: BOOK_RESULT. `node tools/labcheck/labcheck.mjs`: LABCHECK_RESULT.
+- `python3 tools/book/sources.py check`: 2,501 sources ok (before and after the base merge).
+- `./book/build.sh`: built (the usual mdbook-katex version warning). `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed (before the base merge, which changed only tissue code and chapters).
+
+**After merging the base** (`d7815bd4`: tissue round 21 and book lane W8; conflicts only in the append-only ledger and book-pass files, both sides kept): `arm_builder --check` passes; `hand_h2_grip`, `hand_h2`, `hand_h2k` and `grasp` re-run, 29 passed, 8 failed, 2 ignored, the same 8 as before the merge; `biomech_labs` 333 passed, 1 failed (the bent-wrist grip, as before), 5 ignored. The full workspace was not re-run after the merge.
 - Proofs: not touched.
 
 ## Sources
