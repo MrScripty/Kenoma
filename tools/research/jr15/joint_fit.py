@@ -509,6 +509,11 @@ class Model:
                           ("ulna_m1", "ulna M1"), ("head_coronoid", "coronoid against the radial head (doornberg2006's rule)")):
             mean, sd, _ = RELATIONS[key]
             self.rel.append((name, key, mean, sd))
+        # own-mesh stage 4a, a sensitivity: `--without KIND` leaves one weighed relation out (for example
+        # `head_coronoid`, on which the nine MULTIS arms and the published references disagree)
+        if "--without" in sys.argv:
+            left_out = sys.argv[sys.argv.index("--without") + 1]
+            self.rel = [r for r in self.rel if r[1] != left_out]
 
     def u(self, s):
         return (-s["c"] * self.a_u - s["L"] * self.a_s - s["p"] * self.a_x + s["dr"] * self.r_hat

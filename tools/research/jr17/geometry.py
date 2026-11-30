@@ -106,6 +106,11 @@ def signed_volume(V, F):
 def samples(V, F, levels=3, keep=None):
     """Surface samples: each triangle (or those with keep[f]) split `levels` times 4-way; returns centroids,
     areas and outward unit normals of the small triangles (the mesh's orientation made outward)."""
+    if VB.directory() is not None:
+        # own-mesh stage 4a: the mean bones' triangles are 1.5-1.8 mm across where these fits sample them, the
+        # atlas's 2.9-4.6 mm; one split fewer keeps the samples as dense as on the atlas (0.4 against 0.6 mm at the
+        # wrist), not four times denser, which the brute-force nearest search cannot afford
+        levels = max(0, levels - 1)
     sign = 1.0 if signed_volume(V, F) > 0 else -1.0
     tris = V[F] if keep is None else V[F[keep]]
     for _ in range(levels):

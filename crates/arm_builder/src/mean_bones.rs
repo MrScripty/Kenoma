@@ -541,8 +541,9 @@ pub fn write_variant_files(
     definition: &biomech_arm::definition::ArmDefinition,
     frames: &crate::skeleton::Frames,
     committed: (&crate::atlas::Atlas, &crate::skeleton::Frames),
-    refits: &Path,
+    refits_name: &str,
 ) -> Result<Vec<String>, BuildError> {
+    let refits = root.join(refits_name);
     let bones = atlas
         .mean_bones()
         .ok_or_else(|| atlas_error("the variant's atlas is not on the mean bones"))?;
@@ -608,8 +609,7 @@ pub fn write_variant_files(
     let mut notes = Vec::new();
     if !refitted_spec.is_empty() {
         notes.push(format!(
-            "elbow-spec.toml: re-fitted on the mean bones (own-mesh stage 4a; {}): {}.",
-            overrides.display(),
+            "elbow-spec.toml: re-fitted on the mean bones (own-mesh stage 4a; {refits_name}/elbow-spec.toml): {}.",
             refitted_spec.join(", ")
         ));
     }
@@ -792,8 +792,7 @@ pub fn write_variant_files(
         notes.push(if refitted.contains(&name) {
             format!(
                 "{name}: re-fitted on the mean bones and the variant's seat by its joint round's own rule \
-                 (own-mesh stage 4a; {})",
-                refits.join(name).display()
+                 (own-mesh stage 4a; {refits_name}/{name})"
             )
         } else {
             format!(

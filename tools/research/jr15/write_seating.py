@@ -149,6 +149,16 @@ def main():
                           "builder's checks against biomech_arm::forearm_paths hold. `gaps_mm` windows are the "
                           "bias-corrected ones (tools/research/jr20/out_windows.json). Built as the variant "
                           "`carpus-ct-bias` (models/arm/variants.toml).")
+    if JR.VB.directory() is not None:
+        # own-mesh stage 4a: the same fit on the variant mean-bones' radius and ulna (KENOMA_BONES)
+        out["report"] = "docs/plans/accurate-arm-baseline/reports/ownmesh-stage4a.md"
+        out["sources"] = ["andreassen2026data", "bodyparts3d-2009", "multis-simtk"]
+        out["meaning"] = ("Staged, the variant mean-bones (own-mesh stage 4a). The carpus re-seated by joint round "
+                          "15's weighted fit of every measured forearm and wrist relation (joint_fit.py, the three CT "
+                          "wrists carried onto the mean radius) against the MULTIS mean radius and ulna, in the frame "
+                          "in which the builder seats the atlas carpus before moving it with the hand onto the mean "
+                          "radius: every carpal's adopted pose of carpus_seating.json translated by that fit. `ulna` "
+                          "is uncorrected: the mean ulna is built as measured.")
     text = json.dumps(out, indent=1) + "\n"
     if "--check" in sys.argv:
         with open(out_path) as fh:

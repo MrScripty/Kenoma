@@ -20,6 +20,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "jr6"))
 from jr6_atlas_notch import profile_at, dot, cross, unit, sub  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ownmesh4"))
+import variant_bones as VB  # noqa: E402
 
 
 def flank_q(f, s, theta):
@@ -47,7 +49,7 @@ def flank_q(f, s, theta):
 
 def main():
     root = Path(sys.argv[1])
-    d = json.loads((root / "models/arm/elbow-seated.json").read_text())
+    d = json.loads(Path(VB.arm_path("elbow-seated.json")).read_text())
     h = d["humeroulnar"]
     f = h.get("flank")
     if f is None:
