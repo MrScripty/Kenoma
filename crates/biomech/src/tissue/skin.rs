@@ -262,7 +262,10 @@ impl SkinLaw {
         }
         let mut d = m * (0.5 * (low + high)).sqrt();
         // Then Newton on d over both directions, with backtracking on φ.
-        let phi = |d: &Vector2<f64>| -> Option<(f64, Vector2<f64>, Matrix2<f64>, Vector3<f64>, Matrix3<f64>)> {
+        // φ, its gradient and second derivative in d, and W's gradient and
+        // second derivative in c at C + d dᵀ.
+        type Probe = (f64, Vector2<f64>, Matrix2<f64>, Vector3<f64>, Matrix3<f64>);
+        let phi = |d: &Vector2<f64>| -> Option<Probe> {
             let (w, g, h) = self.taut(&(c + outer_voigt(d)), q)?;
             let j = outer_jacobian(d);
             let gradient = j.transpose() * g;

@@ -745,8 +745,7 @@ fn measure_the_flexors_outline_at_thirty_percent() -> TestResult {
         );
         rows.push(row);
     }
-    for cm in 0..=5 {
-        let (a, b) = (rows[0][cm], rows[1][cm]);
+    for (cm, (a, b)) in rows[0].iter().zip(&rows[1]).enumerate() {
         println!(
             "T-A6 {cm} cm: depth {:+.2} cm (measured +1.02 to +1.36), width {:+.2} cm (−0.60 to −1.37), skin's front {:+.2} cm",
             (b.0 - a.0) * 100.0,

@@ -34,10 +34,10 @@ fn a_homogeneous_deformation_stores_the_law_times_the_volume() {
     // No net force or moment on a free element.
     let mut net = Vector3::zeros();
     let mut moment = Vector3::zeros();
-    for a in 0..6 {
+    for (a, corner) in x.iter().enumerate() {
         let force = response.gradient.fixed_rows::<3>(3 * a).into_owned();
         net += force;
-        moment += x[a].cross(&force);
+        moment += corner.cross(&force);
     }
     assert!(net.norm() < 1e-9 * response.gradient.norm());
     assert!(moment.norm() < 1e-9 * response.gradient.norm());
@@ -111,12 +111,9 @@ fn the_wedge_derivatives_match_finite_differences() {
 /// A slab `side × side × height` of `n × n` squares, each cut into two
 /// triangles, with `through` wedges across its height: positions, the
 /// wedges, and the nodes of its bottom and top faces.
-fn slab(
-    side: f64,
-    height: f64,
-    n: usize,
-    through: usize,
-) -> (Vec<Vector3<f64>>, Vec<[usize; 6]>, Vec<usize>, Vec<usize>) {
+type Slab = (Vec<Vector3<f64>>, Vec<[usize; 6]>, Vec<usize>, Vec<usize>);
+
+fn slab(side: f64, height: f64, n: usize, through: usize) -> Slab {
     let per = n + 1;
     let mut inner_x = Vec::new();
     for j in 0..per {
