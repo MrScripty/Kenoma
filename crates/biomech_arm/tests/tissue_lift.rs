@@ -216,6 +216,7 @@ fn build_as(load: f64, filler: Option<bool>) -> Result<TissueElbow, Box<dyn Erro
             // Tissue round 16: `TISSUE_PATH=wrist=balanced` frees the
             // wrist in the controller's model, `wrist=held` holds it.
             wrist: common::solver::wrist()?,
+            forearm: common::solver::forearm()?,
             ..ElbowSettings::default()
         },
     )?;
@@ -374,7 +375,7 @@ fn the_balanced_wrist_is_held_still_by_the_muscles_that_cross_it() -> TestResult
         &tissue,
         &bodies,
         (2.0, Hold::Grasp),
-        Wrist::Held,
+        &Wrist::Held.controller_held(),
         0.2,
         0.02,
     )?;
@@ -383,7 +384,7 @@ fn the_balanced_wrist_is_held_still_by_the_muscles_that_cross_it() -> TestResult
         &tissue,
         &bodies,
         (2.0, Hold::Grasp),
-        Wrist::Balanced,
+        &Wrist::Balanced.controller_held(),
         0.2,
         0.02,
     )?;
@@ -547,7 +548,7 @@ fn the_line_muscles_beside_the_bodies_are_the_forearms_muscles_without_bodies() 
             &tissue,
             &bodies,
             (load, hold),
-            Wrist::Held,
+            &Wrist::Held.controller_held(),
             0.2,
             0.02,
         )?;
@@ -1513,6 +1514,34 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
             last.line_pulls[index],
             line_last.pulls[muscle],
         );
+    }
+
+    // Tissue round 22: the bodies' cubes beyond the passive curve's
+    // measured range at the curl's end, flagged as the line muscles are
+    // (`biomech_arm::passive_range`); the curve is not changed.
+    if let Some(limit) = biomech_arm::passive_range::measured_to(&elbow.arm) {
+        println!(
+            "\n| body at the end ({:.1}°) | activation | muscle volume beyond l {limit} | longest l | \
+             passive fibre force: all, on the extrapolated curve |\n|---|---|---|---|---|",
+            elbow.q.to_degrees()
+        );
+        for (index, body) in elbow.bodies.bodies.iter().enumerate() {
+            let found =
+                biomech_arm::passive_range::body_beyond_measured(&elbow.bodies, index, limit)?;
+            println!(
+                "| {} | {:.3} | {:.1} % ({:.2} cm³) | {:.3} | {:.1} N, {:.1} N |",
+                body.name,
+                elbow.activations.get(index).copied().unwrap_or(f64::NAN),
+                100.0 * found.volume_share(),
+                found.volume_beyond * 1e6,
+                found.longest,
+                found.passive_force,
+                found.passive_force_beyond
+            );
+            if let Some(flag) = found.flag("the curl's end", limit) {
+                println!("{flag}");
+            }
+        }
     }
 
     print_line_muscles(&elbow, &samples, &plan)?;

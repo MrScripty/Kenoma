@@ -158,6 +158,16 @@ pub struct ElbowSettings {
     /// Read only with [`Self::line_muscles`]: without them the controller's
     /// model has the elbow alone.
     pub wrist: Wrist,
+    /// Tissue round 22: how the controller treats the forearm's rotation
+    /// ([`Forearm`]). Read only with [`Self::line_muscles`], as the wrist.
+    pub forearm: Forearm,
+}
+
+impl ElbowSettings {
+    /// The joints held in the controller's model ([`controller_held`]).
+    pub fn controller_held(&self) -> Vec<&'static str> {
+        controller_held(self.wrist, self.forearm)
+    }
 }
 
 /// Tissue round 16: the wrist in the controller's picture of the arm. The
@@ -183,15 +193,52 @@ impl Wrist {
     /// The coordinates of the wrist.
     pub const COORDINATES: [&'static str; 2] = ["wrist_flexion", "wrist_deviation"];
 
-    /// The joints held in the controller's model: [`HELD_JOINTS`], less the
-    /// wrist's when it is balanced.
+    /// The joints held in the controller's model with the forearm's
+    /// rotation held: [`HELD_JOINTS`], less the wrist's when it is
+    /// balanced.
     pub fn controller_held(self) -> Vec<&'static str> {
-        HELD_JOINTS
-            .iter()
-            .copied()
-            .filter(|joint| self == Wrist::Held || !Self::COORDINATES.contains(joint))
-            .collect()
+        controller_held(self, Forearm::Held)
     }
+}
+
+/// Tissue round 22 (LS1's proposal, `reports/sharing-ls1.md` section 5):
+/// the forearm's rotation in the controller's picture of the arm. In a curl
+/// with a weight in the hand nothing holds the forearm's rotation but its
+/// muscles: biceps supinates and brachioradialis and pronator teres pronate
+/// as they flex, so whether the controller must balance it changes how it
+/// shares the elbow's moment (LS1: at the curl's end the line controller's
+/// BA/BL goes from 1.56 to 1.29 and BR/BL from 1.12 to 0.62). The skeleton
+/// the tissue moves holds the rotation in both, as it holds the wrist: its
+/// one coordinate is the elbow.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Forearm {
+    /// Held in the controller's model: a support carries whatever rotation
+    /// moment the muscles and the load put on the forearm (the curl's rule
+    /// until tissue round 22).
+    #[default]
+    Held,
+    /// Free in the controller's model and held still at the reference by
+    /// the muscles: the controller must balance the forearm's rotation with
+    /// the muscles that cross it, and uses them for the elbow only within
+    /// that balance.
+    Balanced,
+}
+
+impl Forearm {
+    /// The coordinate of the forearm's rotation.
+    pub const COORDINATE: &'static str = "forearm_pronation";
+}
+
+/// The joints held in the controller's model: [`HELD_JOINTS`], less the
+/// wrist's when `wrist` is balanced and less the forearm's rotation when
+/// `forearm` is.
+pub fn controller_held(wrist: Wrist, forearm: Forearm) -> Vec<&'static str> {
+    HELD_JOINTS
+        .iter()
+        .copied()
+        .filter(|joint| wrist == Wrist::Held || !Wrist::COORDINATES.contains(joint))
+        .filter(|joint| forearm == Forearm::Held || *joint != Forearm::COORDINATE)
+        .collect()
 }
 
 impl Default for ElbowSettings {
@@ -213,6 +260,7 @@ impl Default for ElbowSettings {
             step_control: None,
             line_muscles: true,
             wrist: Wrist::default(),
+            forearm: Forearm::default(),
         }
     }
 }
@@ -457,7 +505,7 @@ impl TissueElbow {
                 tissue,
                 &order,
                 (settings.load, settings.hold),
-                settings.wrist,
+                &settings.controller_held(),
                 settings.joint_damping,
                 body.resting_activation,
             )?)
@@ -1098,11 +1146,14 @@ impl TissueElbow {
             let (command, elbow) = match &self.line_muscles {
                 Some(lines) => {
                     let state = lines.controller_state(self.q, self.qd, &self.activations)?;
-                    let ahead = match self.settings.wrist {
-                        Wrist::Balanced if correcting => {
-                            lines.corrected_target(&uncorrected, self.q, correction)?
-                        }
-                        _ => lines.target(&ahead),
+                    // Tissue round 22: likewise with the forearm's rotation
+                    // balanced.
+                    let others_free = self.settings.wrist == Wrist::Balanced
+                        || self.settings.forearm == Forearm::Balanced;
+                    let ahead = if others_free && correcting {
+                        lines.corrected_target(&uncorrected, self.q, correction)?
+                    } else {
+                        lines.target(&ahead)
                     };
                     let command = lines.controller.track_ahead(
                         &state,
