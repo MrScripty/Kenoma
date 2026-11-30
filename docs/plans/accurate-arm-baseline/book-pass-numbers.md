@@ -3092,6 +3092,13 @@ old rule's." The table itself is unchanged (per-brick numbers).
   wrinkles"; **layer body**, **wedge (prism)** and **compliance** (the probe's) are new terms of the new chapter.
 - The integrated numbers (T-A5, T-S11, T-B1, passive moment) and the staged curl's, once run, belong in section 9.
 
+## R46a — research lane R46a (the intrinsic muscles' share of a maximal power grip; `reports/r46a-interossei-grip.md`)
+
+No model number changed, so no chapter quote moves. **For the book lane (when `arm/grasp.md` next changes):**
+- The lumped interossei are a constant 96.9 N, 27.4 % of the braced neutral grip. The chapter could say what the measurements bound: a wrist-level ulnar block costs 27–38 % of grip, sensory loss included (`kozin1999`, `wachter2018ulnar`, abstracts). The interossei's EMG is low in a maximal cylinder grip (`buchholz2001`). No study measures the share against wrist angle.
+- The constant share is why the bent-wrist grip loses less than the long flexors do (19.4 against 26.7 % at 30°, braced).
+- Glossary candidate: **ulnar nerve block** (what it paralyses and spares at the wrist).
+
 ## Own-mesh stage 4a (the joint fits re-run on the mean bones; `reports/ownmesh-stage4a.md`)
 
 **Model values changed: none in the default.** The variant `mean-bones` reads its re-fits from `models/imaging/multis-invitro/shape/stage3/fits/`. One committed test changed: Bottlang's flexion-axis check now reads the medial angle and is an ignored failure (atlas 91.5°, seated 91.4°, against 81.1–91.1°).

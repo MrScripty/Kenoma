@@ -365,7 +365,7 @@ Listed, not sent.
 | Pri | Item | What it would give us | Reports | Route |
 |---|---|---|---|---|
 | high | Flynn C, Taberner A, Nielsen P (2011), Biomech Model Mechanobiol 10:27 (`flynn2011`; already listed in 1.1) and Kvistedal YA, Nielsen PMF (2009), Biomech Model Mechanobiol 8:1 (`kvistedal2009`), [10.1007/s10237-007-0112-z](https://doi.org/10.1007/s10237-007-0112-z) | In vivo forearm and upper-arm membrane constants and pre-stress in full text: would replace R39a's derived k₁, k₂ and the judged λ₀ | R39a sections 1.2, 1.4 | library; the Auckland authors |
-| medium | Alexander H, Cook TH (1977). Accounting for natural tension in the mechanical testing of human skin. J Invest Dermatol 69(3):310–314 | Measured natural skin tension (forearm and back) with a strain-gauged pretension device: the only direct in vivo arm tension besides the abstracts | R39a section 1.4 | library |
+| medium | Alexander H, Cook TH (1977). Accounting for natural tension in the mechanical testing of human skin. J Invest Dermatol 69(3):310–314 | Measured natural skin tension with a strain-gauged pretension device. *Corrected by R47a:* the abstract names the upper backs of 23 men, not the arm, so it is a method, not an arm value | R39a section 1.4; R47a | library |
 | medium | A new measurement: directional in vivo skin moduli and stiff direction at the upper arm (anterior, posterior, lateral) and over the elbow, at elbow 0° and 90°, young adults of both sexes, with thickness | The upper arm's fibre direction, which moves T-A5's hoop pressure by up to about 8 mmHg (R39a B7), and how posture changes it (`gahagnon2012`) | R39a sections 1.3, 4 | a skin-mechanics group (FEMTO-ST, Galway, the Mazza group) |
 | medium | A new measurement: arm fat thickness in the same young adults by MULTIS's hand-held protocol and by `storchle2018`'s no-compression protocol at the same sites | Why MULTIS's young lean men read 1.8–2.3 times Störchle's men | R39a section 2.1 | an ultrasound group |
 | medium | A new measurement: subcutaneous fat thickness over the elbow (olecranon, epicondyles, cubital fossa) in living young adults at 0° and 90° | An independent T-F2, now that R25b's cadaver profile becomes the geometry | R39a section 2.1 | ultrasound |
@@ -581,12 +581,45 @@ All listed, not sent. (`armstrong1978` of 1.R45a is now read in full: H2r.)
 | Mogk JPM, Keir PJ (2008) (`mogk2008`), full text | [10.1016/j.clinbiomech.2008.05.009](https://doi.org/10.1016/j.clinbiomech.2008.05.009) | The carpal tunnel's depth against wrist posture; with the capitate's centre, the anatomy that sets the levers (no source found gives the tendons' depth from the capitate) | H2r 2 | library |
 | New measurement: the finger flexors' wrist levers by tendon, both sides of neutral and across it, in women and men (excursion or MRI) | | The model's lever is taken to change linearly within 10° of neutral (judged); four hands of uncertain sex set its two means | H2r 2 | researchers |
 
+### 1.R46a From R46a (the intrinsic muscles' share of a maximal power grip, `r46a-interossei-grip.md`)
+
+All listed, not sent.
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Kozin SH et al. (1999) (`kozin1999`), full text; with Mahaffey's letter (`mahaffey1999`) and the authors' reply | [10.1053/jhsu.1999.jhsu24a0064](https://doi.org/10.1053/jhsu.1999.jhsu24a0064) | The grip lost to ulnar, median and combined wrist blocks with SDs, by sex, the wrist posture, the handle sizes and the block confirmation: turns the ulnar-block test into an acceptance target | R46a 1.1, 4 | library |
+| Wachter NJ et al. (2018) (`wachter2018ulnar`) and Wachter N et al. (2018) (`wachter2018median`), full texts | [10.1016/j.jht.2017.05.016](https://doi.org/10.1016/j.jht.2017.05.016), [10.1007/s00113-017-0323-4](https://doi.org/10.1007/s00113-017-0323-4) | A second ulnar-block grip loss (−26.9 %) and a median one (−13.4 %) with SDs, sex, wrist posture and JAMAR setting; whether the same people had both | R46a 1.1, 4 | library |
+| Long C et al. (1970) (`long1970`); Hall EA, Long C (1968), Electromyography (PMID 5730262) | [10.2106/00004623-197052050-00001](https://doi.org/10.2106/00004623-197052050-00001) | The interossei's and lumbricals' EMG in power grip as a fraction of their maximum | R46a 1.2 | library |
+| An KN et al. (1983) (`an1983`) and An KN et al. (1979) (`an1979`), full texts | [10.1016/0021-9290(83)90074-X](https://doi.org/10.1016/0021-9290(83)90074-X) | The interossei's MCP flexion moment arms against MCP angle: H1 uses 6.6 mm for all seven (`lee2015-finger`'s index dorsal) and H2 2.0 (dorsal) and 4.0 mm (palmar), with the sides swapped between the two | R46a 3.2, 5 | library |
+| Koh S et al. (2006) (`koh2006b`) and Buford WL et al. (2005) (`buford2005`), full texts | [10.1016/j.jhsa.2006.03.003](https://doi.org/10.1016/j.jhsa.2006.03.003) | The intrinsics' MCP flexion moment potential against MCP angle by finger (8–28 % at MCP 0°) | R46a 1.3 | library |
+| Mannerfelt L (1966) (`mannerfelt1966`) | [10.3109/ort.1966.37.suppl-87.01](https://doi.org/10.3109/ort.1966.37.suppl-87.01) | Grip and pinch in ulnar paralysis and in blocks of normal hands | R46a 1.1 | library |
+| Popp WL et al. (2023) (`popp2023wrist`), full text | [10.1152/jn.00420.2020](https://doi.org/10.1152/jn.00420.2020) | FDI's EMG against wrist angle at maximal precision grip (11 angles) | R46a 2 | library |
+| New measurement: interossei EMG (fine wire) or an ulnar block's grip loss at maximal cylinder grip with the wrist braced at 30° of extension, 0, and 30° and 45° of flexion, women and men | | Whether the intrinsics' share changes with the wrist; no study measured it | R46a 2 | researchers |
+
 
 ### 1.ST3 From soft-tissue rounds ST2/ST3 (skin, fat and pads, `soft-tissue-st2-st3.md`)
 
 - **The two layers of the arm's subcutaneous fat** (superficial and deep, either side of the membranous layer) by site in living adults, both sexes: thicknesses and where the slip under a skin shear happens (`yamada2024` measured the forearm only, 5 men). Needed for a two-layer fat; T-F7 fails with one layer.
 - **Skin pre-tension or excision retraction on the arm** in full text, by site and direction (`flynn2011`, Alexander & Cook 1977 already listed): the judged pre-stretch holds 22 N/m against the leads' 5–20.
 - **An indentation of the arm with the probe's full footprint resolved** (MULTIS's trials are read on one ultrasound plane): to test a three-dimensional probe model, since the plane-strain section over-stiffens with the skin as a membrane.
+### 1.R47a From R47a (skin pre-tension, the two fat layers, the pads, the probe model, `r47a-skin-tension-fat-layers.md`)
+
+Listed, not sent.
+
+| Pri | Item | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| high | Flynn C, Taberner A, Nielsen P (2011): BMMB 10:27 (`flynn2011`, listed in 1.1), Ann Biomed Eng 39:1935 (`flynn2011b`, [10.1007/s10439-011-0292-7](https://doi.org/10.1007/s10439-011-0292-7)), Med Eng Phys 33:610 (`flynn2011mep`, [10.1016/j.medengphy.2010.12.017](https://doi.org/10.1016/j.medengphy.2010.12.017)), and Flynn's Auckland PhD thesis | Per-subject in vivo tension or pre-stress by site and direction, with sex, age and arm orientation: why one data set gives 5.6–11.4 N/m with one law and 28–92 kPa with another. The papers are restricted-access items in the Auckland repository (their extracted text was not read) | R47a 1.1–1.2 | library; the Auckland authors |
+| high | MULTIS in vivo ultrasound cine (`multis-simtk`, CC BY 4.0): pilot of 8 `.IMA` files (two subjects of each sex, the four central arm indentation trials; about 200 MB), then all 95 subjects' central arm trials (about 380 files, about 9.5 GB) | Whether the membranous layer is resolvable; then SAT and DAT thickness by site and sex in the model's own cohort, and each layer's compliance under the probe | R47a 2.3 | download (pilot within a lane's limit; the full set needs the owner's approval for size) |
+| medium | Ridge MD, Wright V (1966). J Invest Dermatol 46:341 (`ridge1966`, [10.1038/jid.1966.54](https://doi.org/10.1038/jid.1966.54)) | Excision shrinkage along and across Langer's lines first-hand (9 % / 5 % is second-hand): the direction of the pre-stretch split | R47a 1.2 | library |
+| medium | Reihsner R, Menzel EJ (1996). Connect Tissue Res 34:145 (`reihsner1996`, [10.3109/03008209609021498](https://doi.org/10.3109/03008209609021498)) and Reihsner R, Balogh B, Menzel EJ (1995). Med Eng Phys 17:304 | In vivo stress and shrinkage of excised circles at 8 sites by direction: pre-stress and pre-stretch from the same specimens (whether an arm site is included) | R47a 1.1 | library |
+| medium | Per-site tables of `bagirov2024` ([10.23736/s2784-8671.24.07980-5](https://doi.org/10.23736/s2784-8671.24.07980-5)) and `dauendorffer2009` ([10.1111/j.1365-2133.2008.08994.x](https://doi.org/10.1111/j.1365-2133.2008.08994.x)) | Excision retraction on the upper limb by direction, and whether local anaesthetic was injected | R47a 1.1 | library; the authors |
+| medium | Jacquet E et al. (2008). Skin Res Technol 14:1 (`jacquet2008`, [10.1111/j.1600-0846.2007.00259.x](https://doi.org/10.1111/j.1600-0846.2007.00259.x)) | Forearm natural tension by arm position | R47a 1.1 | library; FEMTO-ST |
+| medium | A new measurement: arm skin tension at elbow 0° and 90°, upper arm and forearm, both sexes, by orthogonal Rayleigh-wave speeds (`broderick2026`'s stress difference) with an incision-gape or excision-retraction check by direction | The first arm pre-tension with posture and sex | R47a 1.3 | a skin-mechanics group (Galway, Lyon LTDS) |
+| medium | A new measurement: SAT and DAT thickness and the membranous layer's depth by ultrasound at the arm's and forearm's sites, away from veins, both sexes; and SAT against DAT slip under a skin shear (Yamada's protocol) on the upper arm and over the elbow | The two-layer fat's geometry and its slip plane where T-F7 and T-S5 act | R47a 2 | an ultrasound group (Padova's fascia group; Yamada's group) |
+| low | Abu-Hijleh MF et al. (2006) full text (`abuhijleh2006`) | The arm's membranous layer thickness and components by region | R47a 2.1 | library |
+| low | A new measurement: elbow fat-pad volume by MRI in living adults at 0° and 90° (each pad, both sexes), and the radial fossa's volume on CT | T-F6 in living people; the pads' share outside the fossae | R47a 3 | a musculoskeletal MRI group |
+| low | Mercer SR, Bogduk N (2007) full text (`mercer2007`) | Any pad dimensions from 28 dissected elbows | R47a 3.1 | library |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

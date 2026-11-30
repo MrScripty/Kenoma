@@ -287,6 +287,15 @@ fn grip_strength_compared_with_measurements() -> TestResult {
 /// ceiling (`VOLUNTARY`, tendon in balance, as the grasp laboratory). Returns
 /// the grip and the muscles at their ceiling.
 fn grip_with_the_wrist_held(arm: &Arm, wrist: f64) -> Result<(f64, Vec<String>), Box<dyn Error>> {
+    grip_with_the_wrist_held_blocking(arm, wrist, &[])
+}
+
+/// [`grip_with_the_wrist_held`] with the muscles named in `blocked` off.
+fn grip_with_the_wrist_held_blocking(
+    arm: &Arm,
+    wrist: f64,
+    blocked: &[&str],
+) -> Result<(f64, Vec<String>), Box<dyn Error>> {
     let grasp = arm.definition.grasp.as_ref().ok_or("no grasp")?;
     let q = with_grasp(
         arm,
@@ -309,10 +318,14 @@ fn grip_with_the_wrist_held(arm: &Arm, wrist: f64) -> Result<(f64, Vec<String>),
         if arms.iter().all(|r| r.abs() < 1e-9) {
             continue;
         }
-        let ceiling = muscle
-            .parameters
-            .equilibrium(path.length, 0.0, VOLUNTARY)
-            .map_or(0.0, |state| state.tendon_force);
+        let ceiling = if blocked.contains(&muscle.name.as_str()) {
+            0.0
+        } else {
+            muscle
+                .parameters
+                .equilibrium(path.length, 0.0, VOLUNTARY)
+                .map_or(0.0, |state| state.tendon_force)
+        };
         names.push(muscle.name.clone());
         columns.push(arms);
         upper.push(ceiling);
@@ -401,6 +414,37 @@ fn grip_with_the_wrist_held_by_its_own_muscles_against_mogk2003() -> TestResult 
         misses.push(format!("strongest at {:.0}°", best.1));
     }
     assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}
+
+/// Research lane R46a: H1's held-wrist grip with and without its lumped
+/// interossei (an ulnar block at the wrist, as far as H1 can pose one), at
+/// the self-selected 35° of extension and at 0, 30 and 45° of flexion.
+#[test]
+#[ignore = "a printed diagnosis (research lane R46a)"]
+fn diagnose_the_held_grip_without_the_interossei() -> TestResult {
+    let arm = grasping_arm()?;
+    let mut rows = Vec::new();
+    for wrist in [-35.0, 0.0, 30.0, 45.0] {
+        let (full, binding) = grip_with_the_wrist_held(&arm, wrist)?;
+        let (blocked, binding_blocked) =
+            grip_with_the_wrist_held_blocking(&arm, wrist, &["interossei"])?;
+        println!(
+            "wrist {wrist:.0}°: held grip {full:.1} N (at ceiling: {}); without the interossei {blocked:.1} N, {:.1} % less (at ceiling: {})",
+            binding.join(", "),
+            100.0 * (1.0 - blocked / full),
+            binding_blocked.join(", ")
+        );
+        rows.push((wrist, full, blocked));
+    }
+    let (_, full0, blocked0) = rows.iter().copied().find(|r| r.0 == 0.0).ok_or("no 0")?;
+    for (wrist, full, blocked) in rows {
+        println!(
+            "wrist {wrist:.0}°: loss from neutral, with the interossei {:.1} %, without {:.1} %",
+            100.0 * (1.0 - full / full0),
+            100.0 * (1.0 - blocked / blocked0)
+        );
+    }
     Ok(())
 }
 
