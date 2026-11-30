@@ -963,38 +963,18 @@ fn whole_arm_marks_the_peaks_measured_by_murray_2002() -> TestResult {
 // ----------------------------------------------------------- elbow-strength
 
 /// Largest isometric elbow flexion and extension torque in pose `q`, as the
-/// arm model's own comparison with measurement computes it: the muscles on
-/// one side fully active, the others at rest, each tendon in balance.
+/// arm model's own comparison with Frey-Law et al. computes it since passive
+/// round M2 (`atlas_arm.rs`, `elbow_strength_compared_with_frey_law_2012`):
+/// the muscles driven as the men drove theirs (`Protocol::Elbow`), each
+/// tendon in balance, and the relaxed muscles' moment subtracted as the men's
+/// relaxed torque was.
 fn elbow_strength(arm: &Arm, q: &DVector<f64>) -> Result<(f64, f64), Failure> {
-    let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
-    let kinematics = arm.model.skeleton().kinematics(q)?;
-    let (mut flexion, mut extension) = (0.0, 0.0);
-    for muscle in arm.model.muscles() {
-        let path = muscle.path.state_in(arm.model.skeleton(), q, &kinematics)?;
-        let lever = path.moment_arms[elbow];
-        if lever == 0.0 {
-            continue;
-        }
-        let pull = |activation: f64| {
-            muscle
-                .parameters
-                .equilibrium(path.length, 0.0, activation)
-                .map(|state| state.tendon_force)
-        };
-        // At the voluntary ceiling (`arney2025`), as the lab drives them.
-        let (active, resting) = (
-            lever * pull(biomech_arm::strength::VOLUNTARY)?,
-            lever * pull(0.01)?,
-        );
-        if lever > 0.0 {
-            flexion += active;
-            extension += resting;
-        } else {
-            extension += active;
-            flexion += resting;
-        }
-    }
-    Ok((flexion, -extension))
+    Ok(biomech_arm::strength::strength_less_relaxed(
+        arm,
+        "elbow_flexion",
+        q,
+        biomech_arm::strength::Protocol::Elbow,
+    )?)
 }
 
 /// The posture Frey-Law et al. measured in, with the elbow at `angle` degrees.
@@ -1194,12 +1174,52 @@ fn elbow_strength_plots_frey_laws_means_and_standard_deviations() -> TestResult 
 }
 
 #[test]
+fn elbow_strength_shows_the_relaxed_moment_it_subtracts() -> TestResult {
+    // Like for like with Frey-Law et al. (passive round M2): the lab's
+    // strength is the model's strength as built less the relaxed muscles'
+    // moment in bending and plus it in straightening, and the readout shows
+    // that moment, worked out here with `biomech_arm` directly.
+    use biomech_arm::strength::{relaxed_moment, strength, Protocol};
+    let mut lab = create("elbow-strength")?;
+    let (stature, mass) = measured_men()?;
+    let scaled = Arm::assemble(atlas_definition()?.scaled(stature, mass)?, Tendon::Rigid)?;
+    for angle in [15.0, 40.0, 90.0, 110.0] {
+        lab.set("elbow", angle)?;
+        let frame = lab.frame();
+        let q = measured_posture(&scaled, angle)?;
+        let relaxed = relaxed_moment(&scaled, "elbow_flexion", &q)?;
+        let (built_bending, built_straightening) =
+            strength(&scaled, "elbow_flexion", &q, Protocol::Elbow)?;
+        let shown = readout(
+            &frame,
+            "Relaxed muscles' moment, toward bending (subtracted)",
+        )?;
+        assert!(
+            (shown - relaxed).abs() < 1e-9,
+            "{angle}°: {shown} {relaxed}"
+        );
+        let bending = readout(&frame, "Bending: largest torque")?;
+        let straightening = readout(&frame, "Straightening: largest torque")?;
+        assert!(
+            (bending - (built_bending - relaxed)).abs() < 1e-9,
+            "{angle}°"
+        );
+        assert!(
+            (straightening - (built_straightening + relaxed)).abs() < 1e-9,
+            "{angle}°"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn elbow_strength_bars_add_up_to_the_strength() -> TestResult {
     // Each bar's label reads "… N·m, … %", after the muscle's name in the
     // narrow chart. The bars under a heading add up to what the heading says
-    // those muscles supply, to the rounding of the labels; and that, less
-    // what the resting muscles on the other side hold back, is the strength.
-    // So it is in the chart for the book's width and in the one for a phone.
+    // those muscles supply above their relaxed pull, to the rounding of the
+    // labels; and that, less what the co-contracting muscles on the other
+    // side hold back, is the strength. So it is in the chart for the book's
+    // width and in the one for a phone.
     let mut lab = create("elbow-strength")?;
     for width in [460.0, 300.0] {
         lab.set_view_width(width);
@@ -1214,47 +1234,63 @@ fn elbow_strength_bars_add_up_to_the_strength() -> TestResult {
 #[test]
 fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     // Steps 1 to 4 of "Try it: strength at each angle" in "Stage 3: the whole
-    // arm in one dimension". Pinned in Q1 (2026-11-29) on passive round M1's
-    // model; the chapter printed, from before it, 82.59 N·m (+1.77 SD) and
-    // 47.80 N·m (−0.25 SD), 64.58 N·m and 0.782, 78.45 N·m at 1.6 m, and at
-    // 110° both heads of biceps among the smaller muscles. Re-pinned in carpus
-    // round 7 (the pisiform turned as measured and re-seated on the Brown
-    // carpal database, which re-sets the tendon of flexor carpi ulnaris, an
-    // elbow flexor too): before it 87.52 N·m (+2.16 SD), 68.18 and 82.17 N·m.
+    // arm in one dimension". Re-pinned in L1 (2026-11-29), when the lab took
+    // the like-for-like reckoning of passive round M2: the muscles driven as
+    // the men drove theirs (`Protocol::Elbow`) and the relaxed moment
+    // subtracted (`strength_less_relaxed`), as `atlas_arm.rs`'s Frey-Law test
+    // does. These are regression pins on the model's own values, not a
+    // measured window. Before (Q1, on passive round M1's model, every
+    // prime mover at 0.96 and the others at rest, the relaxed pull counted)
+    // the chapter printed 87.52 N·m (+2.16 SD) and 48.72 N·m (−0.17 SD),
+    // 68.18 N·m and 0.779, 82.17 N·m at 1.6 m; at 15° brachialis 36 %, the
+    // biceps heads 24 % and 18 %; at 110° brachialis 33 %, brachioradialis
+    // 23 %, biceps long 7 %. Carpus round 7 (the measured pisiform, which
+    // re-sets the tendon of flexor carpi ulnaris, an elbow flexor too) had
+    // moved those old-rule values to 87.66 N·m (+2.17 SD), 68.28 and 82.28
+    // N·m; the values below were measured after merging it.
     let mut quotes = Quotes::default();
     let mut lab = create("elbow-strength")?;
     let frame = lab.frame();
     let bending = readout(&frame, "Bending: largest torque")?;
-    quotes.check("bending, N·m", bending, 87.66, 2);
+    quotes.check("bending, N·m", bending, 68.81, 2);
     quotes.check(
         "bending, SD",
         readout(&frame, "Bending: model above the mean by")?,
-        2.17,
+        0.68,
         2,
     );
     quotes.check(
         "straightening, N·m",
         readout(&frame, "Straightening: largest torque")?,
-        48.72,
+        45.45,
         2,
     );
     quotes.check(
         "straightening, SD",
         readout(&frame, "Straightening: model above the mean by")?,
-        -0.17,
+        -0.45,
+        2,
+    );
+    quotes.check(
+        "90°: relaxed, N·m",
+        readout(
+            &frame,
+            "Relaxed muscles' moment, toward bending (subtracted)",
+        )?,
+        -0.01,
         2,
     );
     lab.set("mass", 65.0)?;
     lab.set("stature", 1.72)?;
     let own = readout(&lab.frame(), "Bending: largest torque")?;
-    quotes.check("own size, N·m", own, 68.28, 2);
-    quotes.check("own size ÷ men's size", own / bending, 0.779, 3);
+    quotes.check("own size, N·m", own, 53.86, 2);
+    quotes.check("own size ÷ men's size", own / bending, 0.783, 3);
     lab.set("mass", 81.5)?;
     lab.set("stature", 1.6)?;
     quotes.check(
         "1.6 m, N·m",
         readout(&lab.frame(), "Bending: largest torque")?,
-        82.28,
+        65.34,
         2,
     );
     lab.set("stature", 1.801)?;
@@ -1269,6 +1305,26 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     let straight = lab.frame();
     lab.set("elbow", 110.0)?;
     let bent = lab.frame();
+    let relaxed = "Relaxed muscles' moment, toward bending (subtracted)";
+    quotes.check(
+        "15°: bending, N·m",
+        readout(&straight, "Bending: largest torque")?,
+        27.86,
+        2,
+    );
+    quotes.check(
+        "15°: bending, SD",
+        readout(&straight, "Bending: model above the mean by")?,
+        -2.11,
+        2,
+    );
+    quotes.check("15°: relaxed, N·m", readout(&straight, relaxed)?, 1.10, 2);
+    quotes.check(
+        "15°: held back by triceps, N·m",
+        readout(&straight, "Bending: held back by the other side")?,
+        4.45,
+        2,
+    );
     let found = [
         share(&straight, "brachialis"),
         share(&straight, "biceps long"),
@@ -1279,12 +1335,12 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
         share(&bent, "biceps short"),
     ];
     let quoted = [
-        Some("36 %"),
-        Some("24 %"),
-        Some("18 %"),
-        Some("33 %"),
-        Some("23 %"),
-        Some("7 %"),
+        Some("40 %"),
+        Some("27 %"),
+        Some("20 %"),
+        Some("42 %"),
+        Some("29 %"),
+        Some("9 %"),
         None, // among the smaller muscles at the foot of the list
     ];
     for (found, quoted) in found.iter().zip(quoted) {
@@ -1334,9 +1390,10 @@ fn check_bars(frame: &Frame, angle: f64) -> TestResult {
                 "{direction}: {shares} %"
             );
             let strength = readout(frame, &format!("{direction}: largest torque"))?;
-            let held_back = readout(frame, &format!("{direction}: lost to resting muscles"))?;
-            // Stretched muscles at rest pull against the active ones a
-            // little: more than nothing, and far less than the active ones.
+            let held_back = readout(frame, &format!("{direction}: held back by the other side"))?;
+            // The muscles on the other side co-contract a little against the
+            // active ones: more than nothing, and far less than the active
+            // ones.
             assert!(held_back >= 0.0 && held_back < 0.2 * supplied);
             assert!((supplied - held_back - strength).abs() <= 0.051);
         }
@@ -1986,4 +2043,421 @@ fn weight_curl_ends_with_a_reason_in_every_corner_of_its_controls() -> TestResul
         }
     }
     Ok(())
+}
+
+// ----------------------------------------------------------- wrist-strength
+
+/// Delp et al.'s posture in the model: elbow 90°, the forearm at
+/// `pronation` degrees and the wrist at `flexion` and `deviation` degrees,
+/// as `atlas_forearm.rs`'s Delp tests pose it.
+fn delp_posture(
+    arm: &Arm,
+    pronation: f64,
+    flexion: f64,
+    deviation: f64,
+) -> Result<DVector<f64>, Failure> {
+    pose(
+        arm,
+        &[
+            ("elbow_flexion", 90.0),
+            ("forearm_pronation", pronation),
+            ("wrist_flexion", flexion),
+            ("wrist_deviation", deviation),
+        ],
+    )
+}
+
+/// The model's palm-down forearm: the end of its pronation range.
+fn palm_down(arm: &Arm) -> Result<f64, Failure> {
+    let forearm = arm.coordinate("forearm_pronation").ok_or("no forearm")?;
+    Ok(arm.coordinates[forearm].range[1].to_degrees())
+}
+
+/// The row of `delp1996`'s table of wrist moments for one quantity and
+/// muscle group whose wrist position starts with `position`.
+fn delp_row(
+    quantity: &str,
+    position: &str,
+    group: &str,
+) -> Result<HashMap<String, String>, Failure> {
+    measurements("c_delp1996_wrist_isometric_moments.csv")?
+        .into_iter()
+        .find(|row| {
+            row.get("quantity").is_some_and(|q| q.starts_with(quantity))
+                && row
+                    .get("wrist_position")
+                    .is_some_and(|p| p.starts_with(position))
+                && row.get("muscle_group").map(String::as_str) == Some(group)
+        })
+        .ok_or_else(|| format!("no {quantity} at {position} for {group}").into())
+}
+
+/// Delp's Fig. 2 row at 40°, where its 95 per cent interval was read.
+fn delp_curve_at_40() -> Result<HashMap<String, String>, Failure> {
+    measurements("c_delp1996_fig2_flexion_moment_by_wrist_angle.csv")?
+        .into_iter()
+        .find(|row| row.get("wrist_angle_deg").map(String::as_str) == Some("40"))
+        .ok_or_else(|| "no 40° row".into())
+}
+
+#[test]
+fn wrist_strength_plots_delps_tables() -> TestResult {
+    // Every measured point the lab plots is a value of the committed tables:
+    // Fig. 2's mean bending curve and its 95 per cent interval at 40°, and
+    // Table 1's means, least and largest at the three tilts (plotted at the
+    // ten men's mean limits, 29° toward the thumb and 35° toward the little
+    // finger).
+    let lab = create("wrist-strength")?;
+    let frame = lab.frame();
+    let bending = plot(&frame, "bending")?;
+    let measured: Vec<&Series> = bending
+        .series
+        .iter()
+        .filter(|series| series.kind == SeriesKind::Measured)
+        .collect();
+    assert_eq!(measured.len(), 2);
+    let curve = measurements("c_delp1996_fig2_flexion_moment_by_wrist_angle.csv")?;
+    assert_eq!(measured[0].points.len(), curve.len());
+    for row in &curve {
+        let angle = number(row, "wrist_angle_deg")?;
+        assert!((at(measured[0], angle)? - number(row, "moment_mean_Nm")?).abs() < 1e-9);
+    }
+    let row = delp_curve_at_40()?;
+    assert_eq!(
+        measured[1].points,
+        vec![
+            [40.0, number(&row, "ci95_low_Nm")?],
+            [40.0, number(&row, "ci95_high_Nm")?]
+        ]
+    );
+    let tilting = plot(&frame, "tilting")?;
+    let measured: Vec<&Series> = tilting
+        .series
+        .iter()
+        .filter(|series| series.kind == SeriesKind::Measured)
+        .collect();
+    assert_eq!(measured.len(), 4);
+    for (series, group) in [(0, "ulnar deviators"), (2, "radial deviators")] {
+        for (position, angle) in [
+            ("full radial", -29.0),
+            ("neutral", 0.0),
+            ("full ulnar", 35.0),
+        ] {
+            let row = delp_row("maximum isometric moment", position, group)?;
+            assert!((at(measured[series], angle)? - number(&row, "moment_mean_Nm")?).abs() < 1e-9);
+            for column in ["moment_min_Nm", "moment_max_Nm"] {
+                let value = number(&row, column)?;
+                assert!(
+                    measured[series + 1]
+                        .points
+                        .iter()
+                        .any(|p| p[0] == angle && (p[1] - value).abs() < 1e-9),
+                    "{group} {position} {column}"
+                );
+            }
+        }
+    }
+    for series in bending.series.iter().chain(&tilting.series) {
+        if series.kind == SeriesKind::Measured {
+            assert_eq!(series.source.as_deref(), Some("delp1996"));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn wrist_strength_shows_the_moments_of_the_models_delp_tests() -> TestResult {
+    // The lab's model moments are those of `atlas_forearm.rs`'s three Delp
+    // tests, worked out here with `biomech_arm` in the same postures and
+    // under the same activation rules: bending thumb up, tilting palm down at
+    // the model's pronation limit, at Table 1's positions inside the model's
+    // range of tilt; and its measured readouts are the tables' values.
+    use biomech_arm::strength::{strength, Protocol};
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let mut lab = create("wrist-strength")?;
+    for flexion in [-79.0, -20.0, 0.0, 40.0, 87.0] {
+        lab.set("flexion", flexion)?;
+        let frame = lab.frame();
+        let q = delp_posture(&arm, 0.0, flexion, 0.0)?;
+        let (bending, straightening) = strength(
+            &arm,
+            "wrist_flexion",
+            &q,
+            Protocol::Delp1996FlexionExtension,
+        )?;
+        assert!((readout(&frame, "Thumb up: bending moment")? - bending).abs() < 1e-9);
+        assert!((readout(&frame, "Thumb up: straightening moment")? - straightening).abs() < 1e-9);
+        let cursor = plot(&frame, "bending")?.cursor.ok_or("no cursor")?;
+        assert!(cursor[0] == flexion && (cursor[1] - bending).abs() < 1e-9);
+    }
+    // At 40° the SD comes from Fig. 2's 95 per cent interval with t of nine
+    // degrees of freedom, as the test derives it.
+    lab.set("flexion", 40.0)?;
+    let frame = lab.frame();
+    let row = delp_curve_at_40()?;
+    let (low, high) = (number(&row, "ci95_low_Nm")?, number(&row, "ci95_high_Nm")?);
+    let sd = (high - low) / 2.0 * number(&row, "n_subjects")?.sqrt() / 2.262;
+    let mean = number(&row, "moment_mean_Nm")?;
+    assert_eq!(readout(&frame, "Bending: the ten men's mean here")?, mean);
+    assert!(
+        (readout(
+            &frame,
+            "Bending: the ten men's SD here (from the 95 % interval)"
+        )? - sd)
+            .abs()
+            < 1e-9
+    );
+    assert!(
+        (readout(&frame, "Bending: model above the men's mean by")?
+            - (readout(&frame, "Thumb up: bending moment")? - mean) / sd)
+            .abs()
+            < 1e-9
+    );
+    for (name, group) in [
+        ("Bending", "wrist flexors"),
+        ("Straightening", "wrist extensors"),
+    ] {
+        let row = delp_row("peak maximum isometric moment", "over flexion", group)?;
+        assert_eq!(
+            readout(
+                &frame,
+                &format!("{name}: least of the ten men's own greatest")
+            )?,
+            number(&row, "moment_min_Nm")?
+        );
+        assert_eq!(
+            readout(
+                &frame,
+                &format!("{name}: largest of the ten men's own greatest")
+            )?,
+            number(&row, "moment_max_Nm")?
+        );
+    }
+    let pronation = palm_down(&arm)?;
+    let mut inside = 0;
+    let mut most = [0.0_f64, 0.0];
+    lab.set("test", 1.0)?;
+    for (position, angle) in [
+        ("full radial", -24.0),
+        ("neutral", 0.0),
+        ("full ulnar", 35.0),
+    ] {
+        lab.set("deviation", angle)?;
+        let frame = lab.frame();
+        let q = delp_posture(&arm, pronation, 0.0, angle)?;
+        let (ulnar, radial) = strength(&arm, "wrist_deviation", &q, Protocol::Delp1996Deviation)?;
+        assert!(
+            (readout(&frame, "Palm down: moment toward the little finger")? - ulnar).abs() < 1e-9
+        );
+        assert!((readout(&frame, "Palm down: moment toward the thumb")? - radial).abs() < 1e-9);
+        for (side, group, model) in [
+            ("Toward the little finger", "ulnar deviators", ulnar),
+            ("Toward the thumb", "radial deviators", radial),
+        ] {
+            let row = delp_row("maximum isometric moment", position, group)?;
+            let (least, largest) = (
+                number(&row, "moment_min_Nm")?,
+                number(&row, "moment_max_Nm")?,
+            );
+            assert_eq!(
+                readout(&frame, &format!("{side}: the ten men's mean here"))?,
+                number(&row, "moment_mean_Nm")?
+            );
+            assert_eq!(
+                readout(&frame, &format!("{side}: the least of the ten"))?,
+                least
+            );
+            assert_eq!(
+                readout(&frame, &format!("{side}: the largest of the ten"))?,
+                largest
+            );
+            inside += usize::from((least..=largest).contains(&model));
+        }
+        most = [most[0].max(ulnar), most[1].max(radial)];
+    }
+    let frame = lab.frame();
+    assert_eq!(
+        readout(
+            &frame,
+            "Table 1: the model's moments inside the ten men's range"
+        )?,
+        inside as f64
+    );
+    for (side, group, model) in [
+        ("Toward the little finger", "ulnar deviators", most[0]),
+        ("Toward the thumb", "radial deviators", most[1]),
+    ] {
+        let row = delp_row("peak maximum isometric moment", "over radial-ulnar", group)?;
+        let z = (model - number(&row, "moment_mean_Nm")?) / number(&row, "moment_sd_Nm")?;
+        let greatest = readout(
+            &frame,
+            &format!("{side}: the model's greatest of the three positions"),
+        )?;
+        assert!((greatest - model).abs() < 1e-9, "{side}");
+        let shown = readout(
+            &frame,
+            &format!("{side}: model above the men's mean greatest by"),
+        )?;
+        assert!((shown - z).abs() < 1e-9, "{side}");
+    }
+    Ok(())
+}
+
+#[test]
+fn wrist_strength_runs_with_every_control_at_its_ends() -> TestResult {
+    // Both tests, each slider at both ends of its range and at its default,
+    // playing and still: the lab draws its figure, fits its view, and every
+    // readout and plotted point is a number.
+    let mut lab = create("wrist-strength")?;
+    for test in [0.0, 1.0] {
+        lab.set("test", test)?;
+        for control in lab.describe().controls {
+            let ControlKind::Range { min, max, .. } = control.kind else {
+                continue;
+            };
+            for value in [min, max, control.default] {
+                lab.set(&control.name, value)?;
+                for _ in 0..3 {
+                    let frame = lab.frame();
+                    assert!(frame.notice.is_empty(), "{}", frame.notice);
+                    assert!(frame.readouts.iter().all(|r| r.value.is_finite()));
+                    assert!(frame.plots.iter().all(|p| p.series.iter().all(|s| s
+                        .points
+                        .iter()
+                        .flatten()
+                        .all(|v| v.is_finite()))));
+                    assert!(frame
+                        .scene
+                        .iter()
+                        .any(|item| matches!(item, Item::Asset { .. })));
+                    assert!(lab.view().is_some());
+                    lab.advance(1.3)?;
+                }
+                lab.reset();
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn wrist_strength_steps_read_as_the_chapter_says() -> TestResult {
+    // The steps of "Try it: Delp's tests" in "The wrist as two rows of
+    // bones" (L1, 2026-11-29, on the committed model after carpus round 7: joint round 15's
+    // carpal seat, the pisiform turning as measured on its Brown seat). Regression pins
+    // on the model's own values; the measured verdicts are
+    // `atlas_forearm.rs`'s tests. Re-pinned in hand round H2k (the thumb ray
+    // seated on the trapezium, which moves the four long thumb tendons, all
+    // crossing the wrist): before it 17.06 N·m and 1.63 SD at 40°, 19.54 N·m
+    // greatest, straightening's greatest 6.78 N·m at -29°, 18.74 N·m at
+    // -40°, Table 1 6.66 / 5.88, 3.98 / 10.54, 7.94 / -1.85 N·m, the greatest
+    // of three 7.94 (-0.71 SD) and 10.54 (-0.23 SD).
+    let mut quotes = Quotes::default();
+    let mut lab = create("wrist-strength")?;
+    let frame = lab.frame();
+    for (what, label, quoted, decimals) in [
+        ("40°: bending, N·m", "Thumb up: bending moment", 16.98, 2),
+        (
+            "40°: SD, N·m",
+            "Bending: the ten men's SD here (from the 95 % interval)",
+            3.66,
+            2,
+        ),
+        ("40°: z", "Bending: model above the men's mean by", 1.60, 2),
+        (
+            "bending: greatest, N·m",
+            "Bending: the model's greatest",
+            19.17,
+            2,
+        ),
+        (
+            "bending: greatest at, °",
+            "Bending: the model's greatest, with the wrist bent",
+            -41.0,
+            0,
+        ),
+        (
+            "straightening: greatest, N·m",
+            "Straightening: the model's greatest",
+            6.83,
+            2,
+        ),
+        (
+            "straightening: greatest at, °",
+            "Straightening: the model's greatest, with the wrist bent",
+            -24.0,
+            0,
+        ),
+    ] {
+        quotes.check(what, readout(&frame, label)?, quoted, decimals);
+    }
+    // Bent back 40°, where the men were weak.
+    lab.set("flexion", -40.0)?;
+    let frame = lab.frame();
+    quotes.check(
+        "−40°: bending, N·m",
+        readout(&frame, "Thumb up: bending moment")?,
+        18.36,
+        2,
+    );
+    quotes.check(
+        "−40°: the men's mean, N·m",
+        readout(&frame, "Bending: the ten men's mean here")?,
+        6.5,
+        1,
+    );
+    lab.set("test", 1.0)?;
+    for (deviation, ulnar, radial) in [(0.0, 6.71, 5.83), (-24.0, 4.04, 10.48), (35.0, 7.89, -1.80)]
+    {
+        lab.set("deviation", deviation)?;
+        let frame = lab.frame();
+        quotes.check(
+            &format!("{deviation}°: toward the little finger, N·m"),
+            readout(&frame, "Palm down: moment toward the little finger")?,
+            ulnar,
+            2,
+        );
+        quotes.check(
+            &format!("{deviation}°: toward the thumb, N·m"),
+            readout(&frame, "Palm down: moment toward the thumb")?,
+            radial,
+            2,
+        );
+    }
+    let frame = lab.frame();
+    for (what, label, quoted, decimals) in [
+        (
+            "Table 1 inside",
+            "Table 1: the model's moments inside the ten men's range",
+            2.0,
+            0,
+        ),
+        (
+            "toward the little finger: greatest of three, N·m",
+            "Toward the little finger: the model's greatest of the three positions",
+            7.89,
+            2,
+        ),
+        (
+            "toward the little finger: z",
+            "Toward the little finger: model above the men's mean greatest by",
+            -0.73,
+            2,
+        ),
+        (
+            "toward the thumb: greatest of three, N·m",
+            "Toward the thumb: the model's greatest of the three positions",
+            10.48,
+            2,
+        ),
+        (
+            "toward the thumb: z",
+            "Toward the thumb: model above the men's mean greatest by",
+            -0.26,
+            2,
+        ),
+    ] {
+        quotes.check(what, readout(&frame, label)?, quoted, decimals);
+    }
+    quotes.result()
 }

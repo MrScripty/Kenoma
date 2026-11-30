@@ -239,8 +239,26 @@ fn the_joint_centres_lie_where_the_axes_were_measured() -> TestResult {
     assert_eq!(carpus.midcarpal_centre, hand.joint_centre);
     // The re-seated bones are rigid motions: the eight carpals at their
     // adopted poses and, with the hand seated (carpus round 2), every other
-    // bone of the hand moved with the capitate.
+    // bone of the hand moved with the capitate, except the thumb ray (the
+    // first metacarpal and its phalanges), which since hand round H2k is
+    // carried by the trapezium and seated on it by the Brown carpal
+    // database's relations (`carpus_seating_h2k.json`, `adopted.thumb_ray`).
     assert!(carpus.hand_seated);
+    let thumb_ray = ["FJ3350", "FJ3327", "FJ3198"];
+    let ray = carpus
+        .seated
+        .iter()
+        .find(|bone| bone.mesh == thumb_ray[0])
+        .ok_or("the first metacarpal is not placed")?;
+    for file in thumb_ray {
+        let bone = carpus
+            .seated
+            .iter()
+            .find(|bone| bone.mesh == file)
+            .ok_or_else(|| format!("{file} is not placed"))?;
+        assert_eq!(bone.translation, ray.translation, "{file}");
+        assert_eq!(bone.rotation, ray.rotation, "{file}");
+    }
     for carpal in [
         "FJ3383", "FJ3374", "FJ3390", "FJ3382", "FJ3388", "FJ3389", "FJ3361", "FJ3367",
     ] {
@@ -264,9 +282,28 @@ fn the_joint_centres_lie_where_the_axes_were_measured() -> TestResult {
             "FJ3383", "FJ3374", "FJ3390", "FJ3382", "FJ3388", "FJ3389", "FJ3367",
         ]
         .contains(&file.as_str())
+            && !thumb_ray.contains(&file.as_str())
         {
             assert_eq!(bone.translation, capitate.translation, "{file}");
         }
+    }
+    // The thumb ray's move beyond the hand's: carpus round 7's fit, 7.44 mm
+    // (tools/research/cr7/out_carpal_relations.json, thumb_ray_fit), its
+    // attitude kept; with a variant whose seating file has no `thumb_ray`
+    // (`thumb-on-capitate`, `pisiform-atlas-seat`, `carpus-ct-bias`) it
+    // moves with the capitate.
+    let beyond = (Vector3::from(ray.translation) - Vector3::from(capitate.translation)).norm();
+    println!("the thumb ray moved {:.2} mm beyond the hand", beyond * 1e3);
+    if common::variant::name() == "thumb-on-capitate" {
+        assert!(beyond < 1e-9);
+    } else if common::variant::name() == "committed" {
+        assert!((beyond * 1e3 - 7.44).abs() < 0.01);
+        assert!(
+            (Matrix3::from_fn(|i, j| ray.rotation[i][j]) - Matrix3::identity())
+                .abs()
+                .max()
+                < 1e-6
+        );
     }
     // The hand moved 4.77 mm: carpus round 1's 5.25 mm (section 2.3), then
     // re-seated by joint round 15's weighted fit with the corrected ulna

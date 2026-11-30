@@ -1049,9 +1049,11 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // turned as measured and re-seated on the Brown carpal database,
         // which re-sets flexor carpi ulnaris's tendon; quotes of the model,
         // re-pinned): before it 0.10° (0.0911 with the measured pisiform on
-        // the atlas seat).
-        strayed: 0.41,
-        ended: 0.09,
+        // the atlas seat). Hand round H2k (the thumb ray seated on the
+        // trapezium, its four long tendons moved with it; quotes of the
+        // model, re-pinned): before it 0.41° and 0.09°.
+        strayed: 0.40,
+        ended: 0.07,
         work: 11.40,
         lost: 0.87,
         gained: 10.53,
@@ -1223,15 +1225,17 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // quotes of the model, re-pinned): before it 0.29°, 0.02°, 9.31, 8.44
         // and 0.23 J, the middle deltoid 0.38. Carpus round 7 (the measured
         // and re-seated pisiform; quotes of the model, re-pinned): before it
-        // 0.06°.
-        strayed: 0.44,
-        ended: 0.05,
+        // 0.06°. Hand round H2k (the thumb ray seated on the trapezium, its
+        // four long tendons moved with it; quotes of the model, re-pinned):
+        // before it 0.44°, 0.05°, 11.01 and 0.40 J.
+        strayed: 0.43,
+        ended: 0.02,
         work: 11.87,
         lost: 0.87,
-        gained: 11.01,
+        gained: 11.00,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's
         // beak extended).
-        tendons: 0.40,
+        tendons: 0.39,
         activations: [
             ("infraspinatus_superior", 0.44),
             ("deltoid_acromial", 0.39),
@@ -1346,6 +1350,9 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // re-seated on the Brown carpal database, which re-sets flexor carpi
     // ulnaris's tendon; re-pinned): it ends 2.1° off and strays 13.8°; until
     // then 3.8° and 14.6°.
+    // Hand round H2k (the thumb ray seated on the trapezium, which moves the
+    // four long thumb tendons, two of them wrist deviators; re-pinned): it
+    // ends 1.23° off and strays 12.35°; until then 2.1° and 13.8°.
     let run = match whole_arm(Tendon::Stretchy, false) {
         Ok(run) => run,
         Err(error) => return Err(format!("the run stopped: {error}").into()),
@@ -1355,8 +1362,8 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     println!("wrist deviation ended {ended:.2}° from the target, strayed {strayed:.2}°");
     // The reckoning's error is still plain: with the tendons reckoned as
     // stretched the same run settles within 0.11° (the test above).
-    assert!((1.6..=2.6).contains(&ended), "ended {ended:.2}°");
-    assert!((13.3..=14.3).contains(&strayed), "strayed {strayed:.2}°");
+    assert!((0.7..=1.7).contains(&ended), "ended {ended:.2}°");
+    assert!((11.85..=12.85).contains(&strayed), "strayed {strayed:.2}°");
     Ok(())
 }
 

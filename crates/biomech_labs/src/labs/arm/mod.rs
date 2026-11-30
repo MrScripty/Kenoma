@@ -20,6 +20,7 @@ mod two_row_wrist;
 mod vein_tube_law;
 mod weight_curl;
 mod whole_arm;
+mod wrist_strength;
 
 use crate::{Lab, LabError};
 
@@ -32,6 +33,7 @@ pub(crate) const NAMES: &[&str] = &[
     "fit-to-person",
     "held-tendons",
     "two-row-wrist",
+    "wrist-strength",
     "grasp",
     "shoulder-girdle",
     "bone-bending",
@@ -62,6 +64,7 @@ pub(crate) fn create(name: &str) -> Option<Result<Box<dyn Lab>, LabError>> {
         "fit-to-person" => boxed(fit_to_person::FitToPersonLab::new()),
         "held-tendons" => boxed(held_tendons::HeldTendonsLab::new()),
         "two-row-wrist" => boxed(two_row_wrist::TwoRowWristLab::new()),
+        "wrist-strength" => boxed(wrist_strength::WristStrengthLab::new()),
         "grasp" => boxed(grasp::GraspLab::new()),
         "shoulder-girdle" => boxed(shoulder_girdle::ShoulderGirdleLab::new()),
         "bone-bending" => boxed(bone_bending::BoneBendingLab::new()),
