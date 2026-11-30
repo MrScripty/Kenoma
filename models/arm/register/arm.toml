@@ -7299,21 +7299,35 @@ used = true
 
 [[parameter]]
 key = "spec.toml:grasp.intrinsic.pcsa_m2"
-value = 6.71e-4
+value = 9.20e-4
 unit = "m2"
 quantity = "Summed PCSA of the seven interossei, the lumped intrinsic actuator's cross-section"
-derivation = "direct"
-how = "jacobson1992's cadaver PCSA through wang2014-lumbrical's Table 1, summed over the seven interossei (R18e section 1.1); not the atlas volumes, 0.22 to 0.38 of cadaver masses."
-why = "The largest cadaver series with interosseous PCSA; read second-hand."
-evidence = "one source"
+derivation = "pooled"
+how = "Hand H2p (tools/research/h2p/h1_interossei.py): the sum of H2's seven interossei in [[hand.intrinsics]], each jacobson1992's PCSA x 2.2/2.7 (onto the model's 2.7 um), pooled 9 : 1 with mirakhorlo2016 and x 1.573 (living over cadaver volume, R41a), the first dorsal interosseous at nishikawa2024's living 2.36 cm2 (hand H2o). Before: jacobson1992's cadaver PCSAs summed, 6.71 cm2, on 2.2 um and unscaled."
+why = "The same data follow the same rule in both hands (the lead's decision, hand H2p)."
+evidence = "several sources"
 
 [[parameter.candidates]]
 source = "jacobson1992"
-value = "seven interossei 6.71 cm2 summed (R18e)"
-subjects = "fresh cadaver hands, about 9 per muscle"
+value = "seven interossei 6.71 cm2 summed (R18e), on fibres at 2.2 um"
+subjects = "9 formalin-fixed cadaver limbs, sex not reported"
 method = "dissection, PCSA from mass and fibre length"
 used = true
-note = "Second-hand through wang2014-lumbrical."
+note = "x 2.2/2.7 and pooled 9 : 1 with mirakhorlo2016, x 1.573 (hand H2o's rule)."
+
+[[parameter.candidates]]
+source = "mirakhorlo2016"
+value = "interossei PCSAs 51.7 to 123.5 mm2 (6.98 cm2 summed, the first dorsal's two heads included)"
+subjects = "one woman, 87 y"
+method = "dissection, laser diffraction, at 2.7 um"
+used = true
+
+[[parameter.candidates]]
+source = "nishikawa2024"
+value = "first dorsal interosseous 2.36 cm2 (living)"
+subjects = "27 young adults, 13 M and 14 F, 22 y"
+method = "B-mode ultrasound cross-section"
+used = true
 
 [[parameter]]
 key = "spec.toml:grasp.intrinsic.moment_arm_m"
@@ -7334,13 +7348,20 @@ used = true
 
 [[parameter]]
 key = "spec.toml:grasp.intrinsic.optimal_fibre_length_m"
-value = 0.025
+value = 0.032
 unit = "m"
 quantity = "Optimal fibre length of the lumped interossei"
-derivation = "constructed"
-how = "R18e section 7.4's lumped value, about 25 mm, from the interossei rows of jacobson1992 (via wang2014-lumbrical) and mirakhorlo2016 (16.9 to 39.6 mm)."
-why = "A representative length of the summed muscles."
-evidence = "constructed only"
+derivation = "pooled"
+how = "Hand H2p (tools/research/h2p/h1_interossei.py): the PCSA-weighted mean of H2's seven interossei's optimal fibre lengths (27.8 to 38.0 mm: jacobson1992's x 2.7/2.2 pooled 9 : 1 with mirakhorlo2016, hand H2o), 32.0 mm, which keeps their summed volume. Before: R18e section 7.4's lumped value, about 25 mm, on 2.2 um."
+why = "The same data follow the same rule in both hands (the lead's decision, hand H2p)."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "jacobson1992"
+value = "interossei 23.6 to 31.7 mm at 2.2 um"
+subjects = "9 formalin-fixed cadaver limbs, sex not reported"
+method = "dissection"
+used = true
 
 [[parameter.candidates]]
 source = "mirakhorlo2016"

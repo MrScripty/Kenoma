@@ -3730,3 +3730,26 @@ working branch at `7a2f491c` (`482663fc`) before the workspace run. No helper. 4
 - **Records:** roadmap row and step 10; `book-pass-numbers.md` "From neurovascular round 4"; data requests 1.NV4.
 - **After merging `614c3c59`** (carpus round 6's pisiform): `nerves.json` regenerated; Mihata 6.84 % (passes), wrist 0.08 % and Table 1 0.10–0.14 mm (fail), slack length 738 mm, frictionless 2.07 %, living wrist moment 0.16 %; chapters re-measured, `arm_nerves` 3/3, `nerves` 17/19 (report 6b).
 
+## 2026-11-30 — Hand round H2p: the three-jaw chuck like for like; H1's interossei on H2's rule; the thumb MCP's sideways range
+
+Branch `worktree-agent-ad5af45b5e84ed55b` from `feature/accurate-arm-baseline` at `1bf7a6d8`. Report: `reports/hand-h2p.md`. One research helper (a measured chuck posture; the thumb MCP's sideways range). CPU 45 W; no wall time compared.
+
+- **Built (test, like for like):** the palmar pinch is Massy-Westropp's three-jaw chuck.
+  - The thumb's pulp presses one jaw; the index's and the middle's pulps press the other, 10 mm across (judged).
+  - The load is shared equally (`baudbovy2001`, abstract), and fourteen coordinates are balanced (`Contact` with several fingers).
+  - The posture is gathered from measurements: `gryson2023` (thumb MCP, maximal palmar pinch, 141 M / 159 F, sexes equal), `curran2019` (IP), `cooney1981` (CMC), `goislard2014` (MCP abduction) and `shimawaki2020` (index; the middle judged equal).
+  - The two-digit palmar assertion is replaced.
+- **Adopted (derived, `tools/research/h2p/h1_interossei.py --check`):** H1's lump is H2's seven interossei together, 6.71 → 9.20 cm² and 25 → 32.0 mm. `models/arm/register/arm.toml` is updated.
+- **Adopted (derived):** the thumb MCP's sideways range is −15.6 / +18.7°: the arcs of `hamann2014` and `tanaka2024` (34.3°), split as `engelhardt2016`'s passive child ranges split.
+- **Tests:**
+  - **Chuck:** 0.67 kg (−2.98 SD), only at the CMC's flexion stop. It holds 0 N unrestrained, and the run stopped at the 30-round cap. Over the judged gap, share and CMC it gives 0.64–1.42 kg, always at the stop.
+  - **Tip:** 0.24 → 0.21 kg (−2.59 SD), with the MCP abduction unclamped at 17.3° and no collapse motion.
+  - **Unchanged:** key 0.71 kg; T-P3, T-P4, T-P5, `valerio2024` and T-F2.
+  - **Default grip:** 406 → 434 N (+0.24 SD); 386 → 415 N at 35° of extension.
+  - **Squeeze test passes:** 3.94 → 3.62 N/N, inside 1.5–3.9. It is counted, because measured anatomy replaced an undersized lump. Caveat: the share is least squared activation, and FDP:FDS is 2.30.
+  - **Still failing:** the flexed-wrist tests (12.3 %, 5.7 %).
+  - **New failure (construction):** `hand_h2k` path continuity, 2 breaks: the FPB heads jump 1.6 mm at MCP flexion 59.4–59.65° with 17.8° of abduction.
+  - **Re-pinned, with comments (model-own):** `arm_catchup` (2 tests), `real_elbow` (the grasped energy table) and `atlas_shoulder` (3 tests).
+  - None loosened.
+- **Records:** roadmap (hand row; H2p line); `book-pass-numbers.md` "H2p"; `data-requests.md` 1.H2p; sources `hand-h2p.toml`.
+

@@ -42,11 +42,11 @@ notes = "H2p helper (abstract; the publisher refused the full text): in a tripod
 citation = "Tanaka T, Kodama A, Kurumadani H, Tanimoto K, Ishibashi S, Munemori M, Sunagawa T, Adachi N (2024). Three-dimensional motion analysis of pre- and postoperative thumb movement in trapeziometacarpal joint osteoarthritis: comparison of arthrodesis and trapeziectomy with suspensionplasty. PLoS One 19(5):e0302898."
 doi = "10.1371/journal.pone.0302898"
 url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11098354/"
-read = "part"
+read = "full"
 verified = "2026-11-30"
 licence = "CC BY 4.0"
 licence_class = "open"
-notes = "H2p helper (methods, Table 2, discussion and licence): its healthy volunteers, 9 people, 18 hands (2 male, 16 female hands), 48.5 (30-60) y; OptiTrack clusters, XYZ Euler angles after Nataraj and Li; active circumduction. Table 2: MCP abduction-adduction arc 39 (9) deg, flexion-extension 67 (13), pronation-supination 32 (8). The directions apart and the MCP's flexion during the sweep are not given. Hand H2p: one of the two adult arcs of the thumb MCP's sideways range."
+notes = "H2p helper, by targeted reads of the full text (methods, Table 2, discussion and licence; not every section): its healthy volunteers, 9 people, 18 hands (2 male, 16 female hands), 48.5 (30-60) y; OptiTrack clusters, XYZ Euler angles after Nataraj and Li; active circumduction. Table 2: MCP abduction-adduction arc 39 (9) deg, flexion-extension 67 (13), pronation-supination 32 (8). The directions apart and the MCP's flexion during the sweep are not given. Hand H2p: one of the two adult arcs of the thumb MCP's sideways range."
 
 [hamann2014]
 citation = "Hamann N, Heidemann J, Heinrich K, Wu H, Bleuel J, Gonska C, Bruggemann GP (2014). Effect of carpometacarpal joint osteoarthritis, sex, and handedness on thumb in vivo kinematics. Journal of Hand Surgery (American) 39(11):2161-2167."
@@ -93,11 +93,6 @@ verified = "2026-11-30"
 licence_class = "closed"
 notes = "H2p helper (abstract): 5 healthy subjects, maximal chuck pinch (thumb, index and middle) on a mechanical pinch meter, motion capture of the index's MCP, PIP and DIP; the numbers are not in the abstract. The closest lead for the chuck's finger posture (data request)."
 
-[leejung2016]
-citation = "Lee KS, Jung MC (2016). Three-dimensional finger joint angles by hand posture and object properties. Ergonomics 59(7):890-900."
-doi = "10.1080/00140139.2015.1108458"
-url = "https://doi.org/10.1080/00140139.2015.1108458"
-read = "abstract"
-verified = "2026-11-30"
-licence_class = "closed"
-notes = "H2p helper (abstract): 10 subjects, Vicon, three-finger pinch of cylinders and square pillars 2-8 cm across; thumb and finger joint angles reported. A lead for the chuck's posture (data request). Volume and pages as the helper gave them; Crossref lists the online issue (2015)."
+# Hand H2p also uses lee2016jung (hand-h2c.toml) as a lead: its three-finger pinch of cylinders
+# and square pillars 2-8 cm across, 10 subjects, every thumb and finger joint (H2p helper,
+# abstract): one study's whole chuck posture (data request).
