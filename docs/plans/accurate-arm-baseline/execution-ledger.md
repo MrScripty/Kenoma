@@ -3642,3 +3642,15 @@ Branch `worktree-agent-af5f739d625492994` from `feature/accurate-arm-baseline` a
 - **Pins:** none moved; no quote test reads a changed number (`joints_ct_fit.rs` passes).
 - **Checks:** `sources.py check` 2,492 ok; `./book/build.sh` built (main checkout's `target/`); labcheck 113 laboratories, 0 failed; `cargo test --release -p biomech_labs` passes but the base's bent-wrist grip test. Workspace tests not run (the brief).
 - **Records:** `book-pass-numbers.md` "W8".
+
+## 2026-11-29 — Tissue round 21 (lane T): the bodies on M1's passive curve, ECRB against ECRL as built, the whole triceps against Murray
+
+Report: `reports/tissue-round21.md`. Branch from `dc2af0ef`, merged with the base at `aace7ce5`, `57e7afb4` and `4098c58d` (carpus rounds 6–7, H2i–H2k, LS1, M2, L1, R43a). 45 W throughout; at most two of this round's long runs at once beside the carpus and hand lanes (load 8–20); costs by counts.
+
+- **Task 1:** `BellyArchitecture` carries a `PassiveForceLength`; the arm's bodies take their line muscle's (`[fibre_dynamics.passive]`, `persad2021`). The belly's unit tests run on both curves.
+- **Task 2 (ECRB/ECRL):** measured as built, settled and at 20° (`measure_overlap_in_the_atlas_pose` now builds staged bodies): 1.23 mm as built; 1.0–1.3 mm at rest on either curve. Cause: geometry (the staged body was never relaxed against the committed ones) kept by the `SlidingLoose` interface's rest gap. Fix: `tissue_overlap::push_out` in the forearm builder (committed bodies unchanged; 0.00 mm left, at most 1.29 mm moved, volume kept); `tissue-forearm.json` rebuilt; 0.08–0.16 mm at rest after. The 1 mm limit unchanged. ECRB's Ettema test unchanged (+4.2 / +4.9 / +4.7 mm).
+- **Task 3:** `murray2002` read again for the triceps' method (one muscle, one wire at 7.5 N, the lateral head's origin, 30–120°, ten unembalmed arms, five per sex); new ignored test `the_three_heads_of_triceps_turn_the_elbow_as_murrays_ten_arms_do`: peak 23.5 mm at 30° (18–28 mm at 31–62°), **passes**. The long head alone: 19.1 mm on 8 mm cubes (16.5 on 5 mm, round 20).
+- **Task 4:** default curl **MET** with its checks three times as the base moved (A on this round's base, B after carpus round 7, C after H2k); **C recorded** at the lead's request: 0.05°, stray 1.55°, 0.40 / 1.00 / 1.00 mm (triceps long in lateral, under the limit; A and B 0.68 mm), 16,817 iterations. Relaxed lateral triceps 47–53 N against 8.8 N (177.5 before). **ECRB's curl:** motion met (0.26°, 2.05°), ECRL in ECRB 0.76 mm (was 1.83), but contact fails in the triceps (long in lateral 1.92 mm, medial 1.13 mm into bone); 28,774 iterations (×1.59); **ECRB stays staged**. T-B1 still fails (4.12 / 5.39 mm at 20°).
+- **Task 5:** `TissueElbow::follow`'s callback takes `&mut Self` (NV3's option 1); the `veins=two-way` refresh is the NV lane's.
+- **Checks** (merged at `4098c58d`): workspace 1,501 passed, 33 failed (the base's 33 as H2k lists them, none this round's), 127 ignored; clippy and rustfmt clean; both builder checks pass; sources 2,486 ok; book built; labcheck 113 / 0.
+- **Book items:** `book-pass-numbers.md`, "From tissue round 21". Roadmap step 5.

@@ -475,3 +475,151 @@ pub fn relax(
         stages,
     })
 }
+
+/// Gap left between a staged body's surface and the committed bodies'
+/// surfaces it is pushed out of ([`push_out`]), in metres. Chosen: a
+/// sixtieth of the 3 mm cubes of the thinnest staged body, small beside
+/// the 0.17 mm the relaxation leaves between the committed bodies and well
+/// inside the 1 mm the curl allows between paired bodies.
+pub const STAGED_CLEARANCE: f64 = 0.05e-3;
+
+/// Most rounds of [`push_out`]: each pushes the free vertices that lie
+/// inside another surface (or within [`STAGED_CLEARANCE`] of it) out of it
+/// and gives the body back its volume. Chosen.
+const PUSH_ROUNDS: usize = 30;
+
+/// What [`push_out`] did to a staged body's surface.
+#[derive(Clone, Debug)]
+pub struct PushedOut {
+    pub mesh: TriangleMesh,
+    /// Vertices moved by more than a micrometre, the largest move and the
+    /// area-weighted mean move of the moved vertices, in metres.
+    pub moved: usize,
+    pub largest: f64,
+    pub mean_moved: f64,
+    /// The deepest free point inside another surface before and after, in
+    /// metres, and the rounds taken.
+    pub before: f64,
+    pub after: f64,
+    pub rounds: usize,
+}
+
+/// The deepest free sample of `mesh` (not wholly of `fixed` vertices)
+/// inside any of `others`, in metres (zero when none is inside).
+fn deepest_inside(
+    mesh: &TriangleMesh,
+    fixed: &[bool],
+    trees: &[WindingTree],
+    others: &[TriangleMesh],
+) -> f64 {
+    let mut deepest = 0.0_f64;
+    for (point, owners) in samples(mesh) {
+        if owners.iter().all(|&v| fixed[v]) {
+            continue;
+        }
+        for (tree, other) in trees.iter().zip(others) {
+            if let Some(signed) = signed_distance(tree, other, &point) {
+                deepest = deepest.max(-signed);
+            }
+        }
+    }
+    deepest
+}
+
+/// A staged body's surface pushed out of the committed bodies' surfaces
+/// `others`, which do not move (tissue round 21; the relaxation of
+/// [`relax`] would move them). Each free sample point (a vertex, or a
+/// triangle's centre and so its three corners) lying inside another surface
+/// or within [`STAGED_CLEARANCE`] of it is moved along the line to the
+/// nearest point of that surface until it lies [`STAGED_CLEARANCE`] outside
+/// it; the moved vertices are then held and the body is given back its
+/// volume over its other free vertices ([`with_volume`]); repeated until
+/// nothing is inside, for at most [`PUSH_ROUNDS`] rounds. The vertices of
+/// `fixed` (the body's ends) do not move. Where the two surfaces met the
+/// staged body takes the committed body's shape, as contact would give it.
+pub fn push_out(
+    mesh: &TriangleMesh,
+    fixed: &[bool],
+    others: &[TriangleMesh],
+) -> Result<PushedOut, BuildError> {
+    let trees: Vec<WindingTree> = others.iter().map(tree_of).collect::<Result<_, _>>()?;
+    let target = mesh.signed_volume();
+    let triangles = mesh.triangles().to_vec();
+    let before = deepest_inside(mesh, fixed, &trees, others);
+    let mut held = fixed.to_vec();
+    let mut current = mesh.clone();
+    let mut rounds = 0;
+    for _ in 0..PUSH_ROUNDS {
+        let mut shifts: Vec<Option<Vector3<f64>>> = vec![None; held.len()];
+        for (point, owners) in samples(&current) {
+            if owners.iter().all(|&v| fixed[v]) {
+                continue;
+            }
+            for (tree, other) in trees.iter().zip(others) {
+                let Some(signed) = signed_distance(tree, other, &point) else {
+                    continue;
+                };
+                if signed >= STAGED_CLEARANCE {
+                    continue;
+                }
+                let Some(near) = tree.bvh().closest_point_within(&point, SEARCH) else {
+                    continue;
+                };
+                // Inside, toward the nearest point; outside but too near,
+                // away from it.
+                let away = if signed < 0.0 {
+                    near.point - point
+                } else {
+                    point - near.point
+                };
+                let Some(direction) = away.try_normalize(1e-15) else {
+                    continue;
+                };
+                let shift = direction * (STAGED_CLEARANCE - signed);
+                for &v in &owners {
+                    if fixed[v] {
+                        continue;
+                    }
+                    if shifts[v].is_none_or(|s| s.norm() < shift.norm()) {
+                        shifts[v] = Some(shift);
+                    }
+                }
+            }
+        }
+        if shifts.iter().all(Option::is_none) {
+            break;
+        }
+        rounds += 1;
+        let mut positions = current.vertices().to_vec();
+        for (v, shift) in shifts.iter().enumerate() {
+            if let Some(shift) = shift {
+                positions[v] += shift;
+                held[v] = true;
+            }
+        }
+        current = with_volume(&triangles, positions, &held, target)?;
+    }
+    let after = deepest_inside(&current, fixed, &trees, others);
+    let areas = vertex_areas(mesh);
+    let moves: Vec<f64> = mesh
+        .vertices()
+        .iter()
+        .zip(current.vertices())
+        .map(|(a, b)| (b - a).norm())
+        .collect();
+    let moved: Vec<usize> = (0..moves.len()).filter(|&v| moves[v] > 1e-6).collect();
+    let moved_area: f64 = moved.iter().map(|&v| areas[v]).sum();
+    Ok(PushedOut {
+        moved: moved.len(),
+        largest: moves.iter().copied().fold(0.0, f64::max),
+        mean_moved: if moved_area > 0.0 {
+            moved.iter().map(|&v| moves[v] * areas[v]).sum::<f64>() / moved_area
+        } else {
+            0.0
+        },
+        before,
+        after,
+        rounds,
+        mesh: current,
+    })
+}
