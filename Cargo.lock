@@ -210,6 +210,7 @@ dependencies = [
  "arm_volume",
  "biomech",
  "biomech_arm",
+ "bone_shape",
  "nalgebra",
  "serde",
  "serde_json",

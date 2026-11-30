@@ -1,0 +1,269 @@
+== bone_surfaces::tests::the_drawn_ulna_is_the_bone_the_model_uses
+assertion `left == right` failed
+  left: 5999
+ right: 500
+
+== elbow_moment_arms_compared_with_murray_2002
+biceps_long: peak at 104°, measured 80–93°
+
+== elbow_strength_compared_with_each_man_of_holzbaur_2007
+extension: model over measured 0.82
+
+== three_forearm_extensors_bend_the_elbow_at_a_right_angle
+extensor_carpi_radialis_brevis at 90°: 14.5 mm
+
+== forearm_and_wrist_muscles_act_as_anatomy_says
+anconeus at 0°: -19.8 mm
+
+== fibre_lengths_compared_with_measurements
+at 0°: -2.3 SD
+
+== wrist_moment_arms_compared_with_measurements
+[("APL radial-ulnar deviation", 2.5235241113561138)]
+
+== forearm_rotation_moment_arms_compared_with_measurements
+biceps_long at 30°: -12.4 mm, measured -8.7 to -6.6 mm
+
+== the_capsule_restrains_only_the_ends_of_the_range
+0.7556818086785343
+
+== shoulder_strength_compared_with_each_man_of_holzbaur_2007
+adduction 1.11
+
+== shoulder_moment_arms_compared_with_ackland_2008
+assertion `left == right` failed: ["supraspinatus anterior flexion", "supraspinatus posterior flexion", "subscapularis superior flexion", "subscapularis middle flexion", "subscapularis inferior flexion", "pectoralis major superior flexion", "pectoralis major inferior flexion", "latissimus dorsi middle flexion", "latissimus dorsi inferior flexion"]
+  left: ["supraspinatus anterior flexion", "supraspinatus posterior flexion", "subscapularis superior flexion", "subscapularis middle flexion", "subscapularis inferior flexion", "pectoralis major superior flexion", "pectoralis major inferior flexion", "latissimus dorsi middle flexion", "latissimus dorsi inferior flexion"]
+ right: ["supraspinatus an
+
+== subacromial_space_with_the_moving_girdle
+8.1 mm at 120
+
+== shoulder_fibre_lengths_with_the_moving_girdle
+["supraspinatus"]
+
+== the_whole_arm_moves_a_held_kilogram_to_a_target_pose
+assertion `left == right` failed: extensor_carpi_radialis_brevis
+  left: "0.10"
+ right: "0.12"
+
+== tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target
+strayed 6.62°
+
+== the_whole_arm_moves_a_held_kilogram_with_stretching_tendons
+(0.7467890820946008, 1.0737361551464288)
+
+== the_two_kilogram_hold_matches_r18f_on_these_sections
+assertion failed: (model_lever - 0.314).abs() < 0.0025
+
+== the_whole_post_processor_holds_two_kilograms_near_r18f
+assertion failed: agrees(h_strain * 1e6, 625.0, 0.15)
+
+== the_joined_frame_bends_the_forearm_bones
+1: 0.0009806551472536626 against 0.0009671338962602174
+
+== the_joint_centres_lie_where_the_axes_were_measured
+assertion failed: (Matrix3::from_fn(|i, j| ray.rotation[i][j]) -
+                    Matrix3::identity()).abs().max() < 1e-6
+
+== the_forms_of_the_wrist_side_by_side
+d the measured 1.344 (persad2021) (tendon in balance; relaxed tension 26.7 N, 0.15 F0)
+PASSIVE CURVE EXTRAPOLATED: extensor_carpi_radialis_brevis at elbow_flexion 90.0°, wrist_flexion 80.0° (strength about wrist_flexion): l = 1.412, beyond the measured 1.344 (persad2021) (tendon in balance; relaxed tension 31.9 N, 0.17 F0)
+Error: Path { muscle: "extensor_carpi_ulnaris", source: Wrap(PointInside) }
+
+== every_contact_point_the_definition_names_takes_part
+mcl_anterior_bundle against humerus
+
+== the_corrected_landmarks_lie_where_the_measurements_put_them
+assertion failed: ((fds - me).norm() - 75.0 * mm).abs() < 0.1 * mm
+
+== the_bed_moves_with_the_tissue_on_the_recorded_curl
+median between the pronator heads: no node bound
+
+== the_bed_reproduces_r23a_s_one_dimensional_results
+frictionless: median palm 90->0 (mm): 3.972 against 4
+
+== a_frictionless_bed_is_round_1
+assertion failed: (palm - 3.99).abs() < 0.01
+
+== ulnar_strain_proximal_to_the_cubital_tunnel_with_elbow_flexion
+4.93 %
+
+== the_joint_surfaces_fit_the_atlas_humerus_within_half_a_millimetre
+assertion failed: fits.notch_space_mean > cartilage && fits.dish_space_min > cartilage
+
+== with_its_loose_coordinates_at_zero_the_real_elbow_is_the_hinged_arm
+assertion `left == right` failed
+  left: ["triceps_long", "triceps_medial"]
+ right: ["triceps_long", "triceps_lateral", "triceps_medial"]
+
+== flexion_moment_arms_match_the_hinged_arm
+flexor_carpi_radialis at 80°: -0.002143817334569583 m from the hinged arm
+
+== valgus_and_varus_laxity_compared_with_cadaver_measurements
+120°
+
+== the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up
+hinged arm: largest departure from the wanted bend, °: 0.021358621910891433 against 0.022; real elbow: largest departure from the wanted bend, °: 0.03751037337503287 against 0.019; hinged arm: fibre work, J: 10.94058251893196 against 10.835; real elbow: fibre work, J: 11.087872649871358 against 10.901; hinged arm: time steps: 913 against 896; real elbow: time steps: 1834 against 2198; largest slide, mm: 1.3716696938867696 against 1.13; largest tip or twist, °: 4.494959130972298 against 2.3; deepest overlap, % of the cartilage: 27.08151232161485 against 22.8; peak joint force, N: 428.53655159826684 against 407; ulna on humerus at the peak, N: 415.03051791126666 against 383; radius on humerus 
+
+== the_olecranon_meets_its_fossa_a_few_degrees_beyond_straight
+assertion failed: meets < -0.8
+
+== the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest
+Error: "no rest"
+
+== the_relaxed_elbow_rests_where_living_elbows_do
+Error: "no rest"
+
+== past_its_lateral_crest_the_trochlea_climbs_behind_and_falls_in_front
+behind 0.004422593676819033, below -0.0019440192768644684
+
+== the_seated_elbow_carries_the_flank_the_measured_width_and_the_cartilage_map
+widened by 0.0077662177 m
+
+== the_seated_elbow_moves_the_forearm_and_keeps_its_groups_optional
+assertion failed: slide.dot(&axis) > 0.0 && slide.cross(&axis).norm() < 1e-9
+
+== flexion_axis_against_the_humeral_shaft_bottlang
+assertion failed: (81.1..=91.1).contains(&found)
+
+== a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone
+body over line 1.0526765050116553
+
+== labs::skeleton::bones::tests::bones_sit_in_their_joint_frames_at_life_size
+assertion failed: low.x > -0.06 && high.x < 0.06 && low.z > -0.06 && high.z < 0.06
+
+== whole_arm_worked_example_and_steps_read_as_the_chapter_says
+imal: 1.250 against 1.279; 30°: force, N: 249.9 against 229.4; 30°: moment arm, mm: 18.48 against 20.75; 30°: torque, N·m: 4.618 against 4.762; palm up: path, mm: 313.4 against 304.2; palm up: moment arm, mm: 47.70 against 48.00; shoulder 60°: path, mm: 317.6 against 305.7; shoulder 60°: fibre ÷ optimal: 0.865 against 0.878; shoulder 60°: moment arm about shoulder flexion, mm: 11.23 against 11.07"
+
+== wrist_strength_steps_read_as_the_chapter_says
+N·m: 4.80 against 4.04; -24°: toward the thumb, N·m: 11.08 against 10.48; 35°: toward the little finger, N·m: 7.86 against 7.89; 35°: toward the thumb, N·m: -1.60 against -1.80; toward the little finger: greatest of three, N·m: 7.86 against 7.89; toward the little finger: z: -0.75 against -0.73; toward the thumb: greatest of three, N·m: 11.08 against 10.48; toward the thumb: z: 0.04 against -0.26"
+
+== elbow_strength_steps_read_as_the_chapter_says
+assertion `left == right` failed
+  left: Some("42 %")
+ right: Some("40 %")
+
+== weight_curl_gives_the_numbers_its_chapter_quotes
+The run stopped at 0.02 s: the muscles cannot supply the torque this motion needs. They fall 7.7 N·m short. Try a lighter weight or a slower move.
+
+== held_tendons_reproduces_the_worked_example
+assertion failed: quoted(readout(&frame, "Moment arm, cut free")?, 18.1, 0.1)
+
+== shoulder_girdle_reproduces_the_worked_example
+Shoulder blade: posterior tilt
+
+== grip_strength_as_the_grasp_chapter_quotes_it
+assertion failed: quoted(strongest, 406.0, 1.0)
+
+== grasp_reproduces_the_worked_example
+assertion failed: quoted(readout(&frame, "FDS (both parts)")?, 17.1, 0.1)
+
+== beside_the_bodies_reproduces_the_worked_example
+assertion failed: quoted(readout(&frame,
+            "The muscles with bodies, fully active: bending moment")?, 54.8,
+    0.1)
+
+== bone_bending_reproduces_the_worked_example
+assertion failed: quoted(readout(&frame, "Humerus: largest shaft strain")?, 693.0, 1.0)
+
+== the_chapter_quotes_the_model
+arm/nerves.md does not quote:
+ulnar line's lengthening 0 → 90°, mm: `11.1 mm`
+ulnar line's slack length, mm: `759 mm`
+ulnar whole-line strain 0 → 90°, frictionless, %: `1.47 %`
+ulnar Struthers–tunnel, frictionless, %: `1.47 %`
+Struthers to the FCU heads, mm: `83 mm`
+ulnar Struthers–tunnel, living, %: `1.57 %`
+ulnar Struthers–tunnel, cadaver, % (mihata2025 9.3 ± 2.6): `5.81 %`
+median distal forearm, frictionless, mm: `4.73 mm`
+median distal forearm, living, mm (tomazin2026 3.8 ± 1.2): `4.46 mm`
+median upper arm, living, mm (dilley2003 up to 10.4): `6.00 mm`
+median whole-line strain, elbow 90 → 0, %: `2.57 %`
+gauge length, mm: `147.0 mm`
+ulnar 3 cm above, cadaver, mm (novak2012 7 ± 3): `4.63 m
+
+== the_lab_reads_as_the_chapter_says
+arm/nerves.md does not quote:
+1: lengthening: `11.1 mm`
+1: segment, frictionless: `1.47 %`
+2: segment, cadaver: `5.81 %`
+3: 3 cm, cadaver 140°: `4.63 mm`
+3: 14 cm, cadaver 140°: `0.50 mm`
+4: segment, living: `1.57 %`
+5: median distal forearm, living: `4.46 mm`
+
+== scaling_keeps_brachioradialis_and_biceps_inside_the_measured_range_only_over_a_band_of_statures
+assertion `left == right` failed: brachioradialis
+  left: "77.9"
+ right: "76.9"
+
+== the_tendons_and_forces_the_anatomy_chapter_singles_out
+pronator_quadratus
+
+== joint_levers_reproduces_the_worked_example
+assertion `left == right` failed: biceps long: moment arm: 46.0945351293678
+  left: "46.09"
+ right: "45.57"
+
+== joint_levers_compares_elbow_peaks_with_murray_2002
+assertion `left == right` failed: brachioradialis: largest, 20° to 120°: 77.93826624299074
+  left: "77.94"
+ right: "76.86"
+
+== joint_levers_steps_read_as_the_chapter_says
+assertion `left == right` failed: extensor carpi radialis brevis: moment arm: -5.991594053123541
+  left: "−5.992"
+ right: "−3.243"
+
+== fit_to_person_shows_each_persons_measurement_and_the_chapter_tables_hold
+assertion `left == right` failed: M1 Shoulder: raising sideways
+  left: "0.57"
+ right: "0.55"
+
+== fit_to_person_reproduces_the_worked_example
+assertion `left == right` failed: Elbow: bending: model at its own size: 67.17930870012384
+  left: "67.18"
+ right: "71.72"
+
+== joint_levers_lays_its_chart_out_for_a_phone
+assertion failed: labels(&lab.frame()).contains(&"45.6 mm, 16.07 N·m")
+
+== fit_to_person_steps_read_as_the_chapter_says
+assertion `left == right` failed
+  left: ("0.54", "0.87")
+ right: ("0.55", "0.90")
+
+== the_blood_column_and_the_hanging_veins_are_the_chapters
+the chapter does not say `brachial pair to 1.14 and 1.16 times`
+
+== surface_fit_lab_reproduces_the_fit_recorded_in_the_elbow_model
+Error: "Trochlea: points: expected 446, read 142"
+
+== ligament_bundles_lab_reproduces_the_worked_example
+Error: "Distance between the attachments of the anterior band: expected 21.761, read 21.69975853144131"
+
+== bundle_strains_match_the_builders_report_and_measured_lengths
+anterior band at 20°: 3.696068470527378 %, reported 2.1 %
+
+== six_freedoms_lab_reproduces_the_worked_example
+forearm 0.2607835112151442 m
+
+== joint_balance_lab_reproduces_the_worked_example
+Balance after 9 steps: every force and torque on the forearm cancels. Press Reset to watch again.
+
+== opening_under_a_moment_matches_the_arm_tests_and_lies_near_measurement
+30°: valgus 2.818544839789308°
+
+== flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives
+1.9610928527074414 mm
+
+== real_elbow_lab_reproduces_the_worked_example
+Error: "Tip of the forearm from where it rests unloaded (valgus is positive): expected 3.09, read 2.4481504441500928"
+
+== bending_is_free_and_the_other_five_freedoms_are_resisted
+bending stores 54.511878003952404 mJ
+
+== the_chapter_quotes_the_fit_and_the_built_model
+joints/fitting-to-ct.md does not quote:
+built lengths: `the ulna is 264.7 mm and the radius 237.6 mm long, a difference of 27.1 mm`
+

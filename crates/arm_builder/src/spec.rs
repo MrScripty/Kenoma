@@ -42,6 +42,11 @@ pub struct Spec {
     /// `crate::ulna_length`).
     #[serde(default)]
     pub ulna: Option<crate::ulna_length::UlnaSpec>,
+    /// Own-mesh stage 3: the bones the model is built on (unset: the
+    /// atlas's; `multis-mean`: the measured mean bones, staged by the
+    /// variant `mean-bones`, `crate::mean_bones`).
+    #[serde(default)]
+    pub bone_geometry: Option<crate::mean_bones::BoneGeometrySpec>,
     /// Friction where tendons slide in sheaths (R18g), written on the
     /// surfaces that hold them; used only when asked for.
     pub sheath_friction: SheathFriction,

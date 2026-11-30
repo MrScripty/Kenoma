@@ -25,9 +25,12 @@ const GRID: f64 = 10.0;
 const REACH: f64 = 0.08;
 /// Display length of a contact-force arrow, in metres per square root of a newton.
 const FORCE_SCALE: f64 = 4.5e-3;
-/// Strain of the anterior bundle at its greatest load in a test to failure
-/// (read in the review of Looney et al. 2026, Table 3).
-const FAILURE_STRAIN: f64 = 0.087;
+/// Strain of the anterior bundle at failure: the subject-weighted pool
+/// (elbow ligament round LG1; `elbow-spec.toml` `failure_strain.medial`) of
+/// its strain at the greatest load in a test to failure, 8.7 % (read in the
+/// review of Looney et al. 2026, Table 3), and its failure stretch in
+/// tension, 7.7 % (Jordan 2021, abstract): 8.2 %.
+const FAILURE_STRAIN: f64 = 0.082;
 /// The lab follows the joint up to this tip either way, in degrees. A
 /// forearm tipped further has left the joint.
 const LIMIT: f64 = 45.0;
@@ -755,7 +758,13 @@ impl Lab for RealElbowLab {
                 source(
                     "looney2026",
                     "Strain of the anterior bundle at its greatest load in a test to \
-                     failure, 8.7 % (Table 3 of a review).",
+                     failure, 8.7 % (Table 3 of a review); pooled with Jordan 2021's \
+                     7.7 %, the 8.2 % the lab marks.",
+                ),
+                source(
+                    "jordan2021thesis",
+                    "Failure stretch of the anterior bundle in tension, 1.077 (11 \
+                     bundles; abstract).",
                 ),
                 source(
                     "rahman2018mcl",

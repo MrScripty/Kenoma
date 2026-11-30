@@ -45,6 +45,10 @@ That ultrasound area is an **anatomical cross-section**, cut square to the muscl
 
 **The ratio carried to the others.** No living size of the other interossei or of the lumbricals was found. The model scales them by the first dorsal interosseous's ratio of living to cadaver size, 2.36 / 1.50 = 1.573: a **derived** value, computed from measurements plus a stated assumption, that the ratio carries over. The assumption was checked against muscles where both sizes exist. For sixteen forearm muscles, living volumes over cadaver volumes range from 1.29 to 3.45, with a mean of 1.96 (SD 0.57); summed, they give 1.93 ([Holzbaur et al. 2007](../appendix/sources.md#holzbaur2007vol), against the cadaver series behind [Holzbaur et al. 2005](../appendix/sources.md#holzbaur2005)). The thumb's muscles of the palm, by MRI in 18 people against one donor, give about 1.50 ([Yi et al. 2021, record](../appendix/sources.md#yi2021thenar); [Mirakhorlo et al. 2016](../appendix/sources.md#mirakhorlo2016)). So 1.57 lies inside the spread, 0.7 standard deviations below the forearm's mean, and is the hand's own ratio, from the same cadaver series as the sizes it scales.
 
+**One sarcomere length for every muscle** (hand round H2o). A fibre's optimal length is its measured length rescaled to a standard **sarcomere length**, the length of the repeating unit of a muscle fibre. Jacobson's cadaver series rescaled to 2.2 µm. The rest of the model, and the forearm's force per cm², is on 2.7 µm. The small muscles' fibres therefore get longer by 2.7 / 2.2, and their PCSAs, a volume over a fibre length, get smaller by 2.2 / 2.7. Each is then pooled with the one donor Mirakhorlo dissected, whose values are already on 2.7 µm, nine limbs to one. This is the rule hand round H2n applied to the thumb's short muscles. The 1.573 still scales them: summed over the hand, it is also living volume over cadaver volume (1.56 in young women's MRI, [Hsu 2009](../appendix/sources.md#hsu2009thesis)), and a ratio of volumes does not depend on the sarcomere length. The interossei's fibres go from 23.6–31.7 mm to 27.8–38.0 mm and the lumbricals' from 50.1–56.2 mm to 61.4–69.0 mm. The PCSAs fall by 9 to 20 per cent; the first dorsal interosseous keeps its living 2.36 cm². Jacobson did not report his donors' sex, so the sexes cannot be weighted equally. One muscle could not take the rule: flexor digiti minimi's pooled fibre, 48.2 mm, is longer than its whole path, which is the same donor's measured line, so it keeps her 33.6 mm.
+
+**The same rule in the default hand** (hand round H2p). The default hand, H1, closes its fingers with one lumped interosseous ([Holding a weight with the fingers](grasp.md)). It was the seven cadaver PCSAs summed, 6.71 cm², on Jacobson's 2.2 µm, unscaled. Since the same data should follow the same rule, it is now the seven interossei above taken together: their PCSAs summed, 9.20 cm² (540 N), and their fibre lengths averaged by PCSA, 32.0 mm, which keeps their summed volume. The default grip rises from 406 to 434 N at its strongest.
+
 **The extensor sheet.** On the back of each finger the long extensor's tendon spreads into a sheet, the **extensor mechanism**, or **hood**. The interossei and lumbricals join it from the sides. It ends in two places: the **central slip**, on the middle phalanx, which straightens the PIP, and the **terminal tendon**, on the last phalanx, which straightens the DIP. The **lateral bands** run along the sides from the hood, past the PIP, and join to form the terminal tendon.
 
 **The sheet in the model.** Each tendon that feeds the hood is split there in fixed shares:
@@ -79,11 +83,11 @@ The handle is then placed where it fits the twelve phalanges best. It lies 23.3�
 
 ## A worked example
 
-**Sizing a palmar interosseous.** The first palmar interosseous measured 0.75 cm² in cadavers. Scaled by the living ratio:
+**Sizing a palmar interosseous.** The first palmar interosseous measured 0.75 cm² in Jacobson's cadavers, on fibres rescaled to 2.2 µm. On the model's 2.7 µm that is $0.75 \times 2.2/2.7 = 0.611$ cm². Mirakhorlo's donor had 0.517 cm². Pooled, nine limbs to one, and scaled by the living ratio:
 
-$$0.75 \times 1.573 = 1.18 \text{ cm}^2,$$
+$$\frac{9 \times 0.611 + 0.517}{10} \times 1.573 = 0.95 \text{ cm}^2,$$
 
-and at 58.7 N per cm² it can pull about 69 N. The first lumbrical goes from 0.11 to 0.173 cm² the same way.
+and at 58.7 N per cm² it can pull about 56 N (69 N before hand round H2o). The first lumbrical goes from 0.11 to 0.138 cm² the same way.
 
 **What the long extensor does at each joint.** The index's extensor reaches the PIP through the central slip, which wraps a pulley of 6.51 mm on the back of the joint, and reaches the DIP through the terminal tendon, on a pulley of 4.52 mm. Its leverage at each is its share times the pulley's radius:
 
@@ -110,7 +114,7 @@ There is no laboratory for the staged hand yet.
 | Greatest grip, wrist at its best | 402.1 (SD 131.4) N | 344 N | passes |
 | Each finger pressing its measured share when holding a weight | 26.3 / 36.8 / 23.8 / 13.1 % | the same, to 0.5 points | passes |
 | An 8.5 kg curl held by the fingers | H1 runs it | cannot start | **fails** |
-| Every tendon's path in the hand, stepped a quarter of a degree over every joint it crosses (1,492 sweeps; a check of the model's construction, not a measurement) | no step longer than twice the lever times the step | no break; 85 before hand round H2l | passes |
+| Every tendon's path in the hand, stepped a quarter of a degree over every joint it crosses (1,492 sweeps; a check of the model's construction, not a measurement) | no step longer than twice the lever times the step | 2 breaks since hand round H2p widened the thumb knuckle's sideways range: the thumb's short flexor jumps 1.6 mm near the knuckle's full flexion when it is turned 17.8° sideways ([The thumb](thumb.md)); none from hand round H2l to H2o, 85 before | **fails** |
 
 **The fingertip press** ([Kursa et al. 2005, abstract](../appendix/sources.md#kursa2005)). Kursa's group measured the tension in FDP and FDS directly, in 15 patients, while the index tip pressed with the finger at MCP 34°, PIP 54° and DIP 20°. The model gives 1.98 N of FDP and 1.57 N of FDS per newton pressed, −0.6 and +0.1 standard deviations from the means. FDP carries 1.26 times FDS, against the 1.6 of Kursa's means; that ratio is reported, not tested. With constant moment arms the model gave only 1.64 N of FDP: at the press's 20° of DIP flexion Franko's curve gives FDP a moment arm of 6.4 mm, against its 7.7 mm mean, and FDP's tension goes as one over its DIP moment arm. The press is decided by leverage, not by strength.
 
@@ -119,12 +123,12 @@ There is no laboratory for the staged hand yet.
 | Direction | Measured, N | Model, N | Standard deviations off |
 |---|---|---|---|
 | Palmar (pressing down) | 27.9 (SD 4.1) | 37.7 | +2.4 |
-| Distal (along the finger) | 24.3 (SD 8.3) | 31.1 | +0.8, passes |
+| Distal (along the finger) | 24.3 (SD 8.3) | 24.3 | −0.0, passes |
 | Medial (towards the middle finger) | 22.9 (SD 7.8) | 2.2 | −2.7 |
 | Lateral (towards the thumb) | 14.7 (SD 4.8) | 11.5 | −0.7, passes |
 | Dorsal (backwards) | 7.5 (SD 1.5) | 4.1 | −2.3 |
 
-The model's values are hand round H2g's, with the palmar force as hand round H2j measured it after re-weighting the CT table (38.8 N before; the other directions moved by under 0.4 N, so the table keeps H2g's). The test asks every direction to fall within one standard deviation, and it fails in three. Each failure has a different cause:
+The model's values are hand round H2g's, with the palmar force as hand round H2j measured it after re-weighting the CT table (38.8 N before; the other directions moved by under 0.4 N, so the table keeps H2g's), and the distal force as hand round H2o measured it once every small muscle was on the 2.7 µm basis (30.0 N before; the interossei, which hold this direction with FDS, are 13 to 18 per cent smaller now). The distal force still passes, and no other direction moved by more than 0.1 N. The test asks every direction to fall within one standard deviation, and it fails in three. Each failure has a different cause:
 
 - **Palmar is too strong.** FDP and FDS run out first, and their index slips are strong. When this was examined, they were 1.4 to 2.2 times as strong as the cadaver compartments of the published model whose shares they take; scaled down to those compartments, the palmar force fell to 19.2 N, too weak instead. The slips belong to forearm muscles sized by their measured share of volume, and how a muscle's force divides among its four slips has not been measured in living hands.
 - **Medial and dorsal are too weak.** In both, the index's long extensors run out first: extensor digitorum at 35 N and extensor indicis at 30 N. With the wrist fully extended they are short and weak, and they must hold the PIP and DIP straight against the flexors. Both directions ask the extensor sheet to straighten the end joints under load, which is where the fixed shares stand in for a sheet that should share differently.

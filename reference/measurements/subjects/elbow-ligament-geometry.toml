@@ -2123,3 +2123,26 @@ method_class = ["other"]
 method_detail = "Inspection of osseous landmarks on dry bone (prevalence and detectability scores)."
 basis = "Data round 3 (2026-11-15): Methods, results and discussion from Europe PMC XML; author list, title end and issue completed from the Europe PMC search record (check against the publisher)."
 population = "museum collection"
+
+[tokunaga2017]
+source = "tokunaga2017"
+tables = ["i_elbow_ligament_geometry"]
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = "35 upper limbs; the LUCL present in 33"
+subject_type = ["cadaveric embalmed"]
+age_y = { mean = "not read", sd = "not read", min = 60, max = 97 }
+sex = { male = 18, female = 17, unit = "limbs", note = "of the 35 limbs; the sex of the two without a LUCL is not given" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+side = "not read"
+dominance = "not reported"
+condition = "not read"
+preparation = "Formalin-fixed cadavers, kept 6 months in 50 % alcohol; the ligament outlined with 0.3 mm stainless wire"
+method_class = ["cadaver dissection measurement", "cadaver imaging"]
+method_detail = "CT at 0.5 mm with the elbow at 45 degrees and neutral rotation, Mimics 3-D: humeral attachment centre relative to the capitellum's centre, attachment and insertion widths, the insertion's proximal end below the radial head's articular border."
+basis = "Full text read by R36a's helper (Iwate repository), the Results re-read by the lane, 2026-11-28; record added by elbow ligament round LG1, 2026-11-29."
+population = "Japanese body donors"

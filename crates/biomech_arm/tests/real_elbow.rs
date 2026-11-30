@@ -162,6 +162,34 @@ fn published(key: &str) -> Result<(f64, Option<f64>), Box<dyn Error>> {
     Ok((number(found, "value")?, number(found, "sd").ok()))
 }
 
+/// The native anterior bundle's failure strain pooled over the two
+/// marker-strain series (elbow ligament round LG1; R36a): the
+/// subject-weighted mean of paletta2006's (via looney2026) and
+/// jordan2021thesis's, with the pooled SD that keeps the spread between
+/// them. Neither reports its donors' sex, so the sexes cannot be weighted.
+fn pooled_failure_strain() -> Result<(f64, Option<f64>), Box<dyn Error>> {
+    let rows = measurements("j_real_elbow.csv")?;
+    let mut groups = Vec::new();
+    for key in [
+        "failure_strain_anterior_bundle",
+        "failure_strain_anterior_bundle_tensile",
+    ] {
+        let found = row(&rows, "key", key)?;
+        groups.push((
+            number(found, "n")?,
+            number(found, "value")?,
+            number(found, "sd")?,
+        ));
+    }
+    let total: f64 = groups.iter().map(|(n, _, _)| n).sum();
+    let mean = groups.iter().map(|(n, m, _)| n * m).sum::<f64>() / total;
+    let squares: f64 = groups
+        .iter()
+        .map(|(n, m, s)| (n - 1.0) * s * s + n * (m - mean).powi(2))
+        .sum();
+    Ok((mean, Some((squares / (total - 1.0)).sqrt())))
+}
+
 #[test]
 fn the_joint_surfaces_fit_the_atlas_humerus_within_half_a_millimetre() -> TestResult {
     let (_, elbow) = definitions()?;
@@ -543,17 +571,18 @@ fn strain_survey(angles: &[f64]) -> Result<(f64, f64), Box<dyn Error>> {
 
 #[test]
 fn ligament_strains_follow_the_published_pattern_and_stay_below_failure() -> TestResult {
-    let (failure, failure_sd) = published("failure_strain_anterior_bundle")?;
+    let (failure, failure_sd) = pooled_failure_strain()?;
     let (gauge, _) = published("failure_strain_anterior_bundle_gauge")?;
     let free = elbow(&ElbowOptions::cadaver(), false)?;
     for ligament in &free.definition.ligaments {
-        // The definition carries the published failure strain it is held to
-        // (an optional group, such as the posterior-bundle fan, may carry a
-        // derived one, labelled in its provenance).
+        // The definition carries the pooled measured failure strain it is
+        // held to, rounded to 0.1 % (an optional group, such as the
+        // posterior-bundle fan, may carry a derived one, labelled in its
+        // provenance).
         if let Some(limit) = ligament.failure_strain {
             assert!(
-                limit == failure || ligament.group.is_some(),
-                "{}",
+                (limit - failure).abs() < 5e-4 || ligament.group.is_some(),
+                "{}: {limit} against the pooled {failure}",
                 ligament.name
             );
         }
@@ -579,10 +608,9 @@ fn ligament_strains_follow_the_published_pattern_and_stay_below_failure() -> Tes
     );
     // From 10° to 130° of flexion, unloaded and under 2 N·m either way, no
     // medial bundle reaches the strain at which the anterior bundle failed.
-    assert!(
-        worst < 1.0,
-        "a medial bundle reaches {worst} of failure strain"
-    );
+    // Checked after the pattern below (elbow ligament round LG1), so that a
+    // failure here does not hide the pattern's own result.
+    let below_failure = worst < 1.0;
 
     // The pattern through unloaded flexion.
     let poses = sweep(&free, &Loads::default(), &angles)?;
@@ -637,6 +665,10 @@ fn ligament_strains_follow_the_published_pattern_and_stay_below_failure() -> Tes
     // The radial collateral ligament keeps its length through flexion
     // (Morrey & An 1985, abstract): here within 2.5 % of it.
     assert!(range(&radial) < 0.025, "{radial:?}");
+    assert!(
+        below_failure,
+        "a medial bundle reaches {worst} of failure strain"
+    );
     Ok(())
 }
 
@@ -767,6 +799,69 @@ fn valgus_and_varus_laxity_compared_with_cadaver_measurements() -> TestResult {
             shown(laxity(&varied, 60.0, 2.0)?),
             shown(laxity(&varied, 60.0, -2.0)?)
         );
+    }
+    Ok(())
+}
+
+/// The two bands of the line model's anterior bundle.
+const ANTERIOR_BANDS: [&str; 2] = [
+    "mcl_anterior_bundle_anterior_band",
+    "mcl_anterior_bundle_posterior_band",
+];
+
+#[test]
+#[ignore = "a sensitivity for the report (about a minute): run with --ignored --nocapture; logged in docs/plans/accurate-arm-baseline/reports/ligaments-lg1.md"]
+fn sensitivity_of_the_valgus_laxity_to_the_anterior_bundle_stiffness() -> TestResult {
+    // Elbow ligament round LG1: the anterior bundle's stiffness is the
+    // measured mean derived from reynolds2024 (42.7 +/- 24.9 N/mm on the
+    // body's section; ligament-spec.toml). Its spread is wide, so the
+    // laxity is printed at minus and plus one SD and at the former 72.3
+    // N/mm (Regan 1991, second-hand): a sensitivity, not a fit. Nothing is
+    // asserted beyond the direction (a stiffer bundle opens less).
+    let (arm, built) = definitions()?;
+    let built_total: f64 = built
+        .ligaments
+        .iter()
+        .filter(|ligament| ANTERIOR_BANDS.contains(&ligament.name.as_str()))
+        .map(|ligament| ligament.stiffness)
+        .sum();
+    assert!(built_total > 0.0, "the definition has the two bands");
+    println!(
+        "2 N·m about the valgus axis, humerus fixed, no gravity; anterior bundle built at {:.1} N/mm (two bands)",
+        1e-3 * built_total
+    );
+    let mut previous: Option<Vec<f64>> = None;
+    for total in [17.9e3, 42.7e3, 67.6e3, 72.3e3] {
+        let mut varied = built.clone();
+        for ligament in &mut varied.ligaments {
+            if ANTERIOR_BANDS.contains(&ligament.name.as_str()) {
+                ligament.stiffness *= total / built_total;
+            }
+        }
+        let mut held = arm.clone();
+        held.gravity = [0.0; 3];
+        let elbow = RealElbow::assemble(
+            held.holding(&HELD),
+            varied,
+            Tendon::Rigid,
+            &grouped(&ElbowOptions::cadaver()),
+        )?;
+        let mut valgus_row = Vec::new();
+        for angle in [30.0, 60.0, 90.0, 120.0] {
+            let (measured, _) = published(&format!("valgus_intact_{angle:.0}"))?;
+            let valgus = laxity(&elbow, angle, 2.0)?.ok_or("the intact elbow has a balance")?;
+            println!(
+                "  {:5.1} N/mm, {angle:3.0}°: valgus {valgus:+.2}° (liu2022mcl {measured:.2}°)",
+                1e-3 * total
+            );
+            valgus_row.push(valgus);
+        }
+        if let Some(softer) = &previous {
+            for (stiffer, soft) in valgus_row.iter().zip(softer) {
+                assert!(*stiffer <= soft + 1e-3, "{valgus_row:?} against {softer:?}");
+            }
+        }
+        previous = Some(valgus_row);
     }
     Ok(())
 }
@@ -1292,6 +1387,21 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // tendons' insertions and so their slack lengths and the grasp's wrist
     // balance; every other number here is unchanged to its quoted digits,
     // and the adaptive steps went 894 and 2224 to 896 and 2238.
+    // Re-pinned in hand round H2p (2026-11-30; the model's own values): H1's
+    // lumped interossei on H2's rule (6.71 -> 9.20 cm2, 25 -> 32.0 mm), so
+    // they take more of the grasp's closing moment and FDS and FDP, which
+    // cross the wrist (and FDS the elbow), less. Before it: 10.901 J, 896
+    // and 2238 steps, 22.8 %, 407, 383 and 37 N, 20.7, 10.191 and 10.191 J,
+    // 2.4 and 16.2 mJ.
+    // Re-pinned in elbow ligament round LG1 (2026-11-29; the model's own
+    // values): the anterior bundle at reynolds2024's derived 42.7 N/mm in
+    // place of 72.3 N/mm, its origin disc at the pooled 25.0 mm². Before it:
+    // 2238 steps, 170 N and 8.7 times the weight holding at the end, 2.4 and
+    // 16.2 mJ stored in the ligaments and the cartilage; every other number
+    // here is unchanged to its quoted digits.
+    // Both merged (hand round H2p after LG1; the model's own values,
+    // re-pinned): 2205 steps, 169 N and 8.6 times holding, 2.1 and 15.8 mJ;
+    // the rest as H2p alone.
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
@@ -1304,29 +1414,29 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
         ("hinged arm: fibre work, J", 10.835),
-        ("real elbow: fibre work, J", 10.901),
-        ("hinged arm: time steps", 896.0),
+        ("real elbow: fibre work, J", 10.902),
+        ("hinged arm: time steps", 897.0),
         // Hand H2j: 2,215 until the grasp's knuckle pulleys' turn windows
         // were centred on the tendons' own end points; every other number
         // here is unchanged to its quoted digits, so the 15 fewer adaptive
         // steps are rounding in the wrap's turn (re-pinned).
-        ("real elbow: time steps", 2238.0),
+        ("real elbow: time steps", 2205.0),
         ("largest slide, mm", 1.13),
         ("largest tip or twist, °", 2.3),
-        ("deepest overlap, % of the cartilage", 22.8),
-        ("peak joint force, N", 407.0),
+        ("deepest overlap, % of the cartilage", 22.3),
+        ("peak joint force, N", 404.0),
         ("bend at the peak, °", 37.0),
-        ("ulna on humerus at the peak, N", 383.0),
-        ("radius on humerus at the peak, N", 37.0),
-        ("joint force holding at the end, N", 170.0),
-        ("peak over the weight", 20.7),
-        ("holding over the weight", 8.7),
+        ("ulna on humerus at the peak, N", 381.0),
+        ("radius on humerus at the peak, N", 36.0),
+        ("joint force holding at the end, N", 169.0),
+        ("peak over the weight", 20.6),
+        ("holding over the weight", 8.6),
         ("damping loss, J", 0.705),
         ("heat in ligaments and cartilage, J", 0.004),
-        ("left over, J", 10.191),
-        ("energy gained, J", 10.191),
-        ("stored in the ligaments, mJ", 2.4),
-        ("stored in the cartilage, mJ", 16.2),
+        ("left over, J", 10.192),
+        ("energy gained, J", 10.192),
+        ("stored in the ligaments, mJ", 2.1),
+        ("stored in the cartilage, mJ", 15.8),
     ];
     let grasped = grasp.is_some();
     let quoted = quoted.map(|(what, found, said, decimals)| {

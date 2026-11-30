@@ -1,0 +1,842 @@
+{
+  "atlas_credit": "atlas surfaces: BodyParts3D release 4.0 (Database Center for Life Science), CC BY 4.0; changed: remeshed and fitted to the MULTIS mean (Kenoma own-mesh stage 3)",
+  "bones": {
+    "humerus": {
+      "atlas_fit": {
+        "atlas_file": "FJ3368",
+        "atlas_volume_over_mean": 0.835763,
+        "both_ways": {
+          "max": 0.626335,
+          "mean": 0.023323,
+          "p95": 0.066552,
+          "rms": 0.036224
+        },
+        "displacement_in_isb_frames_mm": {
+          "max": 11.748689,
+          "mean": 6.635647,
+          "p95": 10.66146,
+          "rms": 7.300768
+        },
+        "factorisations": 105,
+        "fitted_to_mean": {
+          "max": 0.453546,
+          "mean": 0.021602,
+          "p95": 0.06459,
+          "rms": 0.032318
+        },
+        "folded_triangles": 35,
+        "landmark_error_mm": {
+          "EL": 0.041276,
+          "EM": 0.009205
+        },
+        "mean_to_fitted": {
+          "max": 0.626335,
+          "mean": 0.024894,
+          "p95": 0.068983,
+          "rms": 0.039454
+        },
+        "start_scale": 1.029537,
+        "template": {
+          "closed_and_oriented": true,
+          "euler": 2,
+          "remesh_iterations": 6,
+          "target_edge_mm": 1.5,
+          "triangles": 27434,
+          "vertices": 13719
+        },
+        "volume_ratio_fitted_over_mean": 0.999922
+      },
+      "atlas_isb_frame_world_mm": [
+        [
+          0.99222,
+          0.042251,
+          -0.117105,
+          75.59803
+        ],
+        [
+          -0.021501,
+          0.984672,
+          0.173088,
+          1313.530376
+        ],
+        [
+          0.122623,
+          -0.169223,
+          0.97792,
+          164.231171
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "landmarks_world_mm": {
+        "EL": {
+          "atlas": [
+            60.5492,
+            1055.19,
+            240.703
+          ],
+          "mean": [
+            60.759477,
+            1050.692968,
+            243.701138
+          ],
+          "moved_mm": 5.408913
+        },
+        "EM": {
+          "atlas": [
+            68.1388,
+            1047.31,
+            177.909
+          ],
+          "mean": [
+            68.193298,
+            1036.62715,
+            181.439582
+          ],
+          "moved_mm": 11.251279
+        },
+        "GH": {
+          "atlas": [
+            75.59803,
+            1313.530376,
+            164.231171
+          ],
+          "mean": [
+            76.046154,
+            1313.983575,
+            166.134711
+          ],
+          "moved_mm": 2.007403
+        }
+      },
+      "mean": {
+        "against_stage2_mean_by_number_mm": {
+          "max": 2.0563,
+          "mean": 0.936755,
+          "p95": 1.902377,
+          "rms": 1.137183
+        },
+        "centroid_size": {
+          "balanced": 13431.586004,
+          "by_number": 13522.251342
+        },
+        "extent_along_y_mm": {
+          "balanced": 321.328979,
+          "by_number": 323.514046
+        },
+        "landmarks_mean_isb_frame": {
+          "EL": [
+            0.004661,
+            -273.026724,
+            32.071562
+          ],
+          "EM": [
+            0.048385,
+            -276.026757,
+            -32.120401
+          ],
+          "GH": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "procrustes_iterations": 5,
+        "procrustes_last_change": 1.2991289611037026e-10,
+        "surface_area_mm2": {
+          "balanced": 30709.877601,
+          "by_number": 31227.416415
+        },
+        "volume_mm3": {
+          "balanced": 185780.928415,
+          "by_number": 190918.026262
+        }
+      },
+      "placement_world_mm": [
+        [
+          0.99222,
+          0.042251,
+          -0.117105,
+          76.046154
+        ],
+        [
+          -0.021501,
+          0.984672,
+          0.173088,
+          1313.983575
+        ],
+        [
+          0.122623,
+          -0.169223,
+          0.97792,
+          166.134711
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "radius": {
+      "atlas_fit": {
+        "atlas_file": "FJ3349",
+        "atlas_volume_over_mean": 0.785909,
+        "both_ways": {
+          "max": 0.237535,
+          "mean": 0.030951,
+          "p95": 0.090165,
+          "rms": 0.042788
+        },
+        "displacement_in_isb_frames_mm": {
+          "max": 12.138094,
+          "mean": 4.522671,
+          "p95": 10.152713,
+          "rms": 5.359452
+        },
+        "factorisations": 96,
+        "fitted_to_mean": {
+          "max": 0.237535,
+          "mean": 0.029435,
+          "p95": 0.092421,
+          "rms": 0.042239
+        },
+        "folded_triangles": 0,
+        "landmark_error_mm": {
+          "RS": 0.029931,
+          "radius_distal_centre": 0.086743,
+          "radius_head_top_centre": 0.008355,
+          "sigmoid_notch_base": 0.02932
+        },
+        "mean_to_fitted": {
+          "max": 0.227668,
+          "mean": 0.032663,
+          "p95": 0.087574,
+          "rms": 0.043398
+        },
+        "start_scale": 1.03772,
+        "template": {
+          "closed_and_oriented": true,
+          "euler": 2,
+          "remesh_iterations": 6,
+          "target_edge_mm": 1.5,
+          "triangles": 11674,
+          "vertices": 5839
+        },
+        "volume_ratio_fitted_over_mean": 1.000456
+      },
+      "atlas_isb_frame_world_mm": [
+        [
+          0.964797,
+          -0.238734,
+          -0.110332,
+          88.606403
+        ],
+        [
+          0.255466,
+          0.950384,
+          0.177504,
+          919.617118
+        ],
+        [
+          0.062482,
+          -0.199442,
+          0.977916,
+          249.92464
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "landmarks_world_mm": {
+        "RS": {
+          "atlas": [
+            118.743,
+            806.052,
+            277.445
+          ],
+          "mean": [
+            93.026898,
+            812.05555,
+            348.255023
+          ],
+          "moved_mm": 75.573936
+        },
+        "radius_distal_centre": {
+          "atlas": [
+            116.418307,
+            808.899631,
+            273.159149
+          ],
+          "mean": [
+            92.704859,
+            812.552707,
+            343.89253
+          ],
+          "moved_mm": 74.691925
+        },
+        "radius_head_top_centre": {
+          "atlas": [
+            71.226434,
+            1032.625694,
+            229.336953
+          ],
+          "mean": [
+            69.776206,
+            1028.910602,
+            235.598178
+          ],
+          "moved_mm": 7.423477
+        },
+        "sigmoid_notch_base": {
+          "atlas": [
+            117.509802,
+            816.846353,
+            248.489332
+          ],
+          "mean": [
+            94.712936,
+            817.434735,
+            316.312313
+          ],
+          "moved_mm": 71.554176
+        }
+      },
+      "mean": {
+        "against_stage2_mean_by_number_mm": {
+          "max": 0.894853,
+          "mean": 0.470084,
+          "p95": 0.810154,
+          "rms": 0.52819
+        },
+        "centroid_size": {
+          "balanced": 5608.568488,
+          "by_number": 5645.89843
+        },
+        "extent_along_y_mm": {
+          "balanced": 247.296498,
+          "by_number": 248.949661
+        },
+        "landmarks_mean_isb_frame": {
+          "RS": [
+            0.774164,
+            -124.475836,
+            2.296178
+          ],
+          "radius_distal_centre": [
+            0.168321,
+            -122.103669,
+            -1.362783
+          ],
+          "radius_head_top_centre": [
+            6.213603,
+            120.818626,
+            -5.405255
+          ],
+          "sigmoid_notch_base": [
+            0.608835,
+            -106.044051,
+            -24.393839
+          ]
+        },
+        "procrustes_iterations": 5,
+        "procrustes_last_change": 2.569932504518738e-10,
+        "surface_area_mm2": {
+          "balanced": 13580.591377,
+          "by_number": 13807.744859
+        },
+        "volume_mm3": {
+          "balanced": 49807.053884,
+          "by_number": 51154.696906
+        }
+      },
+      "placement_world_mm": [
+        [
+          0.980742,
+          -0.12134,
+          -0.153042,
+          77.515161
+        ],
+        [
+          0.17514,
+          0.893181,
+          0.414191,
+          922.148308
+        ],
+        [
+          0.086436,
+          -0.433019,
+          0.897231,
+          292.227563
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "ulna": {
+      "atlas_fit": {
+        "atlas_file": "FJ3391",
+        "atlas_volume_over_mean": 0.662866,
+        "both_ways": {
+          "max": 1.289851,
+          "mean": 0.036972,
+          "p95": 0.100015,
+          "rms": 0.063806
+        },
+        "displacement_in_isb_frames_mm": {
+          "max": 16.605875,
+          "mean": 7.325208,
+          "p95": 13.877934,
+          "rms": 8.110257
+        },
+        "factorisations": 105,
+        "fitted_to_mean": {
+          "max": 1.289851,
+          "mean": 0.032442,
+          "p95": 0.097536,
+          "rms": 0.052707
+        },
+        "folded_triangles": 11,
+        "landmark_error_mm": {
+          "US": 1.123829,
+          "coronoid_tip": 0.030289,
+          "olecranon_tip": 0.067919,
+          "ulnar_dome_centre": 1.124706
+        },
+        "mean_to_fitted": {
+          "max": 1.232089,
+          "mean": 0.041365,
+          "p95": 0.103011,
+          "rms": 0.072976
+        },
+        "start_scale": 1.026954,
+        "template": {
+          "closed_and_oriented": true,
+          "euler": 2,
+          "remesh_iterations": 6,
+          "target_edge_mm": 1.5,
+          "triangles": 11632,
+          "vertices": 5818
+        },
+        "volume_ratio_fitted_over_mean": 0.99989
+      },
+      "atlas_isb_frame_world_mm": [
+        [
+          0.947683,
+          -0.234465,
+          -0.216615,
+          86.285298
+        ],
+        [
+          0.253207,
+          0.965368,
+          0.062855,
+          917.236085
+        ],
+        [
+          0.194376,
+          -0.114415,
+          0.974232,
+          224.057083
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "landmarks_world_mm": {
+        "US": {
+          "atlas": [
+            113.219,
+            805.284,
+            236.603
+          ],
+          "mean": [
+            89.038173,
+            808.102469,
+            311.149245
+          ],
+          "moved_mm": 78.420653
+        },
+        "coronoid_tip": {
+          "atlas": [
+            80.4206,
+            1034.47,
+            212.899
+          ],
+          "mean": [
+            80.850231,
+            1026.820728,
+            216.899367
+          ],
+          "moved_mm": 8.642852
+        },
+        "olecranon_tip": {
+          "atlas": [
+            57.0246,
+            1052.45,
+            206.537
+          ],
+          "mean": [
+            55.725157,
+            1046.80439,
+            202.341372
+          ],
+          "moved_mm": 7.152955
+        },
+        "ulnar_dome_centre": {
+          "atlas": [
+            113.339333,
+            805.846,
+            237.259
+          ],
+          "mean": [
+            93.445521,
+            811.244149,
+            311.14447
+          ],
+          "moved_mm": 76.707017
+        }
+      },
+      "mean": {
+        "against_stage2_mean_by_number_mm": {
+          "max": 1.024435,
+          "mean": 0.512643,
+          "p95": 0.911513,
+          "rms": 0.571769
+        },
+        "centroid_size": {
+          "balanced": 6201.32173,
+          "by_number": 6238.680397
+        },
+        "extent_along_y_mm": {
+          "balanced": 264.114979,
+          "by_number": 265.660294
+        },
+        "landmarks_mean_isb_frame": {
+          "US": [
+            -4.805489,
+            -119.708992,
+            0.036492
+          ],
+          "coronoid_tip": [
+            30.152365,
+            115.696268,
+            -12.213825
+          ],
+          "olecranon_tip": [
+            9.251963,
+            144.080749,
+            -12.000014
+          ],
+          "ulnar_dome_centre": [
+            0.215276,
+            -117.697473,
+            -0.16499
+          ]
+        },
+        "procrustes_iterations": 6,
+        "procrustes_last_change": 1.9575558439615447e-11,
+        "surface_area_mm2": {
+          "balanced": 14987.630439,
+          "by_number": 15230.692986
+        },
+        "volume_mm3": {
+          "balanced": 57301.634289,
+          "by_number": 58673.500148
+        }
+      },
+      "placement_world_mm": [
+        [
+          0.942523,
+          -0.189084,
+          -0.275495,
+          70.942427
+        ],
+        [
+          0.27617,
+          0.904949,
+          0.323725,
+          917.748291
+        ],
+        [
+          0.188097,
+          -0.381202,
+          0.905154,
+          266.386821
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "centre_rule": "a point inside a bone (a fitted sphere's centre) is carried by the similarity that best maps the correspondence within its radius plus 3 mm",
+  "contacts": {
+    "atlas_as_drawn": {
+      "radius_in_humerus": {
+        "deepest_mm": 0.0,
+        "least_gap_mm": 4.519321,
+        "vertices_inside": 0
+      },
+      "radius_in_ulna": {
+        "deepest_mm": 0.0,
+        "least_gap_mm": 1.653405,
+        "vertices_inside": 0
+      },
+      "ulna_in_humerus": {
+        "deepest_mm": 0.0,
+        "least_gap_mm": 0.261931,
+        "vertices_inside": 0
+      }
+    },
+    "humerus_in_scapula": {
+      "atlas_as_drawn": {
+        "deepest_mm": 0.0,
+        "least_gap_mm": 0.576074,
+        "vertices_inside": 0
+      },
+      "mean": {
+        "deepest_mm": 0.0,
+        "least_gap_mm": 1.693369,
+        "vertices_inside": 0
+      },
+      "mean_at_the_atlas_isb_frame": {
+        "deepest_mm": 0.0,
+        "least_gap_mm": 0.017049,
+        "vertices_inside": 0
+      }
+    },
+    "mean": {
+      "radius_in_humerus": {
+        "deepest_mm": 0.0,
+        "least_gap_mm": 1.113519,
+        "vertices_inside": 0
+      },
+      "radius_in_ulna": {
+        "deepest_mm": 0.0,
+        "least_gap_mm": 0.477216,
+        "vertices_inside": 0
+      },
+      "ulna_in_humerus": {
+        "deepest_mm": 0.121899,
+        "least_gap_mm": 0.102709,
+        "vertices_inside": 1
+      }
+    }
+  },
+  "credit": [
+    "Derived from MULTIS (Cleveland Clinic Foundation, simtk.org/projects/multis), CC BY 4.0",
+    "changes: segmented, meshed (Kenoma own-mesh stage 1), template-fitted (stage 2), averaged with the sexes weighted equally and placed in the atlas arm (stage 3)"
+  ],
+  "elbow_axis_world_mm": {
+    "atlas": {
+      "capitellum_centre": [
+        67.532151,
+        1047.957173,
+        230.567116
+      ],
+      "trochlea_centre": [
+        71.157108,
+        1042.077376,
+        202.999691
+      ]
+    },
+    "mean": {
+      "capitellum_centre": [
+        68.950921,
+        1040.851903,
+        231.691577
+      ],
+      "trochlea_centre": [
+        73.42258,
+        1032.50644,
+        205.205645
+      ]
+    }
+  },
+  "frame": "builder world frame (x forward, y up, z right), mm; each placement maps the bone's mean ISB frame into it",
+  "generated_by": "cargo run --profile measure -p bone_shape --bin atlas_map -- .",
+  "hand": {
+    "motion_world_mm": [
+      [
+        0.992862,
+        0.09406,
+        -0.073335,
+        -80.046692
+      ],
+      [
+        -0.078131,
+        0.977495,
+        0.195958,
+        -21.223871
+      ],
+      [
+        0.090117,
+        -0.188829,
+        0.977866,
+        217.651545
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "points": 734,
+    "residual_mm": {
+      "max": 3.184285,
+      "mean": 1.478909,
+      "p95": 2.35418,
+      "rms": 1.549998
+    },
+    "rule": "the rigid motion that best carries the atlas radius's distal 20 mm onto the mean's (template vertices)"
+  },
+  "posture": {
+    "atlas_flexion_deg": 15.563462,
+    "atlas_forearm_rotation_deg": -7.643555,
+    "donors": [
+      {
+        "donor": "004",
+        "flexion_deg": 13.160484,
+        "forearm_rotation_deg": -21.209468,
+        "sex": "F"
+      },
+      {
+        "donor": "005",
+        "flexion_deg": 14.348439,
+        "forearm_rotation_deg": -41.751041,
+        "sex": "M"
+      },
+      {
+        "donor": "006",
+        "flexion_deg": 20.021487,
+        "forearm_rotation_deg": -61.003373,
+        "sex": "M"
+      },
+      {
+        "donor": "007",
+        "flexion_deg": 24.005079,
+        "forearm_rotation_deg": -44.695274,
+        "sex": "F"
+      },
+      {
+        "donor": "008",
+        "flexion_deg": 12.894594,
+        "forearm_rotation_deg": -37.345771,
+        "sex": "F"
+      },
+      {
+        "donor": "009",
+        "flexion_deg": 13.557547,
+        "forearm_rotation_deg": -40.373847,
+        "sex": "M"
+      },
+      {
+        "donor": "010",
+        "flexion_deg": 20.228001,
+        "forearm_rotation_deg": -97.669959,
+        "sex": "F"
+      },
+      {
+        "donor": "011",
+        "flexion_deg": 19.347976,
+        "forearm_rotation_deg": -115.005272,
+        "sex": "M"
+      },
+      {
+        "donor": "012",
+        "flexion_deg": 7.874665,
+        "forearm_rotation_deg": -94.547719,
+        "sex": "M"
+      }
+    ],
+    "mean_flexion_deg": 15.278162,
+    "radius_turn_after_averaging_deg": -0.019626,
+    "rule": "each donor's ulna and radius turned about its own elbow axis to the atlas's flexion, the radius about its own forearm axis (radial head top centre to ulnar dome centre) to the atlas's rotation, then averaged with the weights; the average's radius turned to the atlas's rotation once more"
+  },
+  "report": "docs/plans/accurate-arm-baseline/reports/ownmesh-stage3.md",
+  "shoulder": {
+    "atlas_head_radius_mm": 22.927245,
+    "head_centre_world_mm": [
+      76.101905,
+      1314.77959,
+      165.70475
+    ],
+    "mean_head_radius_mm": 24.348983,
+    "rule": "the mean head's centre moved from the atlas head's centre out of the glenoid (scapula FJ3384 vertices within the atlas head's radius plus 8 mm) by the difference of the two heads' sphere radii",
+    "shift_length_mm": 2.007403,
+    "shift_mm": [
+      0.448123,
+      0.453199,
+      1.90354
+    ]
+  },
+  "size": "the donors' own mean size, not scaled to another study (owner, 2026-11-29)",
+  "weighting": "each sex weighs one half: a donor weighs 1 / (2 n_sex) (owner, 2026-11-29); every donor's sex is kept here and in stage 2's shape_model.json",
+  "weights": [
+    {
+      "donor": "004",
+      "sex": "F",
+      "weight": 0.125
+    },
+    {
+      "donor": "005",
+      "sex": "M",
+      "weight": 0.1
+    },
+    {
+      "donor": "006",
+      "sex": "M",
+      "weight": 0.1
+    },
+    {
+      "donor": "007",
+      "sex": "F",
+      "weight": 0.125
+    },
+    {
+      "donor": "008",
+      "sex": "F",
+      "weight": 0.125
+    },
+    {
+      "donor": "009",
+      "sex": "M",
+      "weight": 0.1
+    },
+    {
+      "donor": "010",
+      "sex": "F",
+      "weight": 0.125
+    },
+    {
+      "donor": "011",
+      "sex": "M",
+      "weight": 0.1
+    },
+    {
+      "donor": "012",
+      "sex": "M",
+      "weight": 0.1
+    }
+  ]
+}

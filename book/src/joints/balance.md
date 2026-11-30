@@ -106,9 +106,9 @@ A torque cannot be balanced by one force. It takes two equal and opposite forces
 |---|---|---|
 | Distance between the two lines | $32.8 + 14.9$ | 47.7 mm |
 | Tension needed | $2 \div 0.0477$ | 42 N |
-| Strain on the straight part of the law | $42 \div (36.15 \times 20.4) + 0.03$ | 8.7% |
+| Strain on the straight part of the law | $42 \div (21.35 \times 20.4) + 0.03$ | 12.6% |
 
-So before any search is run, the answer is known in outline: a tension of about 40 N in the anterior band, a push of about the same size on the lateral side, and a strain close to the failure mark.
+So before any search is run, the answer is known in outline: a tension of about 40 N in the anterior bundle, a push of about the same size on the lateral side, and a strain beyond the failure mark of 8.2%. (With the stiffer 36.15 N/mm per band that two published models give, which the model used until the bundle was given its measured stiffness, the same sum gives 8.7%: [Ligaments between real bones](ligaments-3d.md).)
 
 ## Try it: the search for balance in the elbow
 
@@ -116,21 +116,21 @@ The lab applies the torque to the elbow model with every ligament and both pairs
 
 <kenoma-lab name="joint-balance"></kenoma-lab>
 
-1. **Check the worked example.** Before the first step the whole torque is out of balance: 2 N·m over the 0.05 radian step is 100 mJ. Press **Step**. After one step the joint has opened 1.44°, and after two 1.83°. Press **Play** to finish: balance comes after 8 steps with the joint opened 2.45°. The anterior band carries 40.2 N, the radius presses on the humerus with 47.7 N and the ulna with 16.4 N, and both lateral bundles are slack.
-2. **Read the first plot.** It shows what is left out of balance as a power of ten. For five steps it creeps down from −1 to about −2.4, while the added stiffness is large. Then it drops to −3.2, −6.2 and −10.4 in three steps: Newton's method near its answer.
-3. **Predict, then check.** Double the torque to 4 N·m. Will the opening double? It reads 3.63°. The first 2 N·m opened the joint 2.45° and the next 2 N·m only 1.17° more: the joint stiffens as its play is taken up and the band leaves its toe. The band's tension has nearly doubled, to 73.4 N.
-4. **Reverse the torque.** Set −2 N·m, a varus torque. The joint closes on the medial side and opens 3.61° on the lateral side. Now the ulna carries most of the push, 38.9 N, and the lateral bundles carry the pull.
+1. **Check the worked example.** Before the first step the whole torque is out of balance: 2 N·m over the 0.05 radian step is 100 mJ. Press **Step**. After one step the joint has opened 1.49°, and after two 1.94°. Press **Play** to finish: balance comes after 10 steps with the joint opened 3.09°. The anterior band carries 38.1 N and the posterior band 1.8 N, the radius presses on the humerus with 47.7 N and the ulna with 17.1 N, and both lateral bundles are slack.
+2. **Read the first plot.** It shows what is left out of balance as a power of ten. For six steps it creeps down from −1 to about −2.7, while the added stiffness is large. Then it drops to −4.8, −7.1, −8.9 and −10.2 in four steps: Newton's method near its answer.
+3. **Predict, then check.** Double the torque to 4 N·m. Will the opening double? It reads 4.53°. The first 2 N·m opened the joint 3.09° and the next 2 N·m only 1.44° more: the joint stiffens as its play is taken up and the band leaves its toe. The anterior band's tension has risen to 62.5 N, and the posterior band now carries 19.1 N.
+4. **Reverse the torque.** Set −2 N·m, a varus torque. The joint closes on the medial side and opens 3.68° on the lateral side. Now the ulna carries most of the push, 38.6 N, and the lateral bundles carry the pull.
 5. **Cut the anterior bundle.** Put the torque back to 2 N·m and choose "anterior bundle cut", which removes both of its bands. The search takes 10 steps and the joint opens 12.9°, held by the posterior bundle with 103 N.
 6. **Cut the whole medial ligament.** No balance exists. Step by step the joint opens further, and after 25 steps it has passed 45°, where the lab stops following it. Nothing in the model resists.
-7. **Change the gap.** Choose "nothing cut" again and try the four choices of gap between the cartilage surfaces. With no gap the joint opens 1.37°, with 0.25 mm 2.21°, and with 0.5 mm 2.81°. The first quarter of a millimetre of gap is worth 0.8° of laxity.
+7. **Change the gap.** Choose "nothing cut" again and try the four choices of gap between the cartilage surfaces. With no gap the joint opens 1.99°, with 0.25 mm 2.84°, and with 0.5 mm 3.49°. The first quarter of a millimetre of gap is worth 0.85° of laxity.
 
 ## Check against measurement
 
 **The method.** On the ball, Newton's steps end at 0.2007 mm, the closed form gives 0.2007 mm and the simulator's search, with its added stiffness, gives 0.2007 mm. For loads from 4 N to 50 N the three agree to better than 0.2%.
 
-**The intact joint.** At 60° under 2 N·m the model opens 2.45°. Eight elbows from donors opened 3.70 ± 0.95° ([Liu et al. 2022, Table 2](../appendix/sources.md#liu2022mcl)). The model is 1.3 standard deviations below the mean. Step 7 showed that this number moves with the gap, and the gap was chosen with these measurements in view; [Stage 4](real-elbow.md) says what the comparison is then worth.
+**The intact joint.** At 60° under 2 N·m the model opens 3.09°. Eight elbows from donors opened 3.70 ± 0.95° ([Liu et al. 2022, Table 2](../appendix/sources.md#liu2022mcl)). The model is 0.64 standard deviations below the mean (1.3 below, at 2.45°, with the stiffer published bundle). Step 7 showed that this number moves with the gap, and the gap was chosen with these measurements in view; [Stage 4](real-elbow.md) says what the comparison is then worth.
 
-**The cut joint.** With the anterior bundle cut, the model's elbow opens 10.5° further at 60°. In 28 elbows from donors the same cut let the joint open 2.8° further at 60° and 3.2° further at 90°, according to a review of the study ([Labott et al. 2018, section on valgus instability](../appendix/sources.md#labott2018)); the abstract of the study itself gives the value at 90° ([Callaway et al. 1997](../appendix/sources.md#callaway1997)). With the whole medial ligament cut, elbows from donors opened to about 20° ([Søjbjerg et al. 1987](../appendix/sources.md#sojbjerg1987); only the abstract was read), and the model's elbow opens without limit. A real elbow that has lost a ligament is still held by its capsule, by its other tissues and in the end by bone. The model has ligaments and cartilage only.
+**The cut joint.** With the anterior bundle cut, the model's elbow opens 9.9° further at 60°. In 28 elbows from donors the same cut let the joint open 2.8° further at 60° and 3.2° further at 90°, according to a review of the study ([Labott et al. 2018, section on valgus instability](../appendix/sources.md#labott2018)); the abstract of the study itself gives the value at 90° ([Callaway et al. 1997](../appendix/sources.md#callaway1997)). With the whole medial ligament cut, elbows from donors opened to about 20° ([Søjbjerg et al. 1987](../appendix/sources.md#sojbjerg1987); only the abstract was read), and the model's elbow opens without limit. A real elbow that has lost a ligament is still held by its capsule, by its other tissues and in the end by bone. The model has ligaments and cartilage only.
 
 ## What this model leaves out
 

@@ -143,6 +143,18 @@ Every weighed relation but one lies within 1.5 SD. The ulna's head still sits 2.
 - **Straightening the elbow.** With the beak extended, and the ulna turned rigidly on the hinge, bone meets bone 4.65° beyond straight; the tip's 0.78 mm of cartilage would touch at 1.58°. That is the shapes' geometry, not yet a stop. The model holds the olecranon's tip, with its layer of cartilage, against its hollow in the humerus by contact, and with the joint's other freedoms loose that contact first carries force at 3.6° beyond straight (5.2° before the elbow had the front of its capsule). The force reading is the one compared with the 3.85 ± 4.85° by which 674 people's elbows straighten past straight when pushed ([CDC 2010](../appendix/sources.md#cdc-normal-rom)), and it lies inside it. [Why a relaxed elbow resists](passive-elbow.md) sets the readings side by side.
 - **What the fit left reported, not weighed.** The olecranon's tip beyond the radial head's top reads 26.42 mm against the nine arms' 29.78 ± 1.65, −2.04 SD, improved from the atlas's −4.2 SD; the rest is where the radial head sits against the coronoid, +3.61 SD against the nine arms, which no unknown here moves. The published references for that relation do not agree: the two the fit weighs put the radial head level with the coronoid or a little beyond it ([Doornberg et al. 2006, abstract](../appendix/sources.md#doornberg2006); [van Riet et al. 2007, abstract](../appendix/sources.md#vanriet2007)), and a third, on radiographs, sides with the nine arms ([Baxi et al. 2025](../appendix/sources.md#baxi2025)). The rule each used is not yet known well enough to measure the model by it, so the fit keeps weighing the relation against the first two, 0.57 ± 0.74 mm, and reports the nine arms beside it.
 
+**On the measured mean bones.** The corrections of this chapter were fitted because the atlas bones disagree with the scans. Own-mesh stage 3 builds a variant of the arm on the mean bones of the nine donors instead, without the three corrections ([Bones from CT scans](../arm/bone-shapes.md)). The variant is the mean bones placed in the atlas arm and seated by the arm's own rules. Read the same way as the atlas, it gives these relations:
+
+| Relation | Measured mean (SD) | Atlas, uncorrected | Mean bones, uncorrected |
+|---|---|---|---|
+| Ulna − radius, M1 | 17.2 (3.17) mm | +0.1 SD | +0.2 SD (17.72 mm) |
+| Span, olecranon to coronoid | 27.46 (1.52) mm | −2.3 SD | −0.2 SD (27.09 mm) |
+| Ulnar variance | −1.12 (1.5) mm | +2.6 SD (+2.76 mm) | +0.1 SD (−1.03 mm) |
+| Styloid beyond the dome, along the ulna | 2.55 (1.86) mm | −1.1 SD | −1.0 SD (0.64 mm) |
+| Coronoid's tip against the radial head | 0.57 (0.74) mm | −0.9 SD | −4.4 SD (−2.65 mm) |
+
+The mean bones need neither the shortening nor the olecranon's extension. The coronoid row is the relation on which the nine arms and the published references disagree: the mean bones read as the nine arms do, −2.27 ± 1.17 mm. The distal radio-ulnar joint and the wrist bones were not fitted again on the mean bones, so the fit's other relations are not yet read there.
+
 ## What this model leaves out
 
 - **The styloid's own shape.** AIC did not ask for it, and the builder has no rule to reshape it; the model's ulna ends at the dome of its head.

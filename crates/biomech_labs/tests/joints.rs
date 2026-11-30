@@ -558,12 +558,16 @@ fn reported_strains(name: &str) -> Result<Vec<f64>, Box<dyn Error>> {
 
 #[test]
 fn ligament_bundles_lab_reproduces_the_worked_example() -> TestResult {
-    // The anterior band at 90°: 21.67 mm between its attachments, slack at
-    // 20.40 mm, stiffness 36.15 N/mm, toe strain 0.03. Re-pinned in the
+    // The anterior band at 90°: 21.76 mm between its attachments, slack at
+    // 20.40 mm, stiffness 21.35 N/mm, toe strain 0.03. Re-pinned in the
     // book pass 2026-11-28: the slack length 20.402 → 20.400 mm (joint
     // round 15's seated ulna), so the strain 6.23 → 6.24 % and the tension
-    // 23.8 → 23.9 N.
-    let (length, slack, stiffness, toe): (f64, f64, f64, f64) = (21.673, 20.400, 36.15, 0.03);
+    // 23.8 → 23.9 N. Re-pinned in elbow ligament round LG1 (2026-11-29; the
+    // model's own values): the band's origin 1.20 mm from the disc's centre
+    // on the pooled 25.0 mm² (1.36 mm on 32.3 mm²) and its stiffness half of
+    // reynolds2024's derived 42.7 N/mm (36.15 before): 21.673 → 21.761 mm,
+    // 20.400 → 20.403 mm, 6.24 → 6.66 %, 23.9 → 15.9 N.
+    let (length, slack, stiffness, toe): (f64, f64, f64, f64) = (21.761, 20.403, 21.35, 0.03);
     let strain = (length - slack) / slack;
     // Beyond twice the toe strain the law is its straight part.
     assert!(strain > 2.0 * toe);
@@ -593,7 +597,7 @@ fn ligament_bundles_lab_reproduces_the_worked_example() -> TestResult {
         0.01,
     )?;
     // The numbers printed in the chapter.
-    assert!((100.0 * strain - 6.24).abs() < 0.01 && (tension - 23.9).abs() < 0.1);
+    assert!((100.0 * strain - 6.66).abs() < 0.01 && (tension - 15.9).abs() < 0.1);
     Ok(())
 }
 
@@ -784,19 +788,26 @@ fn joint_balance_lab_reproduces_the_worked_example() -> TestResult {
     lab.advance(100.0)?;
     let frame = lab.frame();
     assert!(
-        frame.notice.starts_with("Balance after 8 steps"),
+        // 8 steps before elbow ligament round LG1 (the softer anterior
+        // bundle takes two more).
+        frame.notice.starts_with("Balance after 10 steps"),
         "{}",
         frame.notice
     );
     // The opening the arm's own test prints for this case (real_elbow.rs):
-    // 2.45° since the book pass of 2026-11-28 (2.46° before).
-    assert!((readout(&frame, "Opening from rest (valgus is positive)")? - 2.45).abs() < 0.005);
+    // 3.09° since elbow ligament round LG1 (2.45° since the book pass of
+    // 2026-11-28, 2.46° before).
+    assert!((readout(&frame, "Opening from rest (valgus is positive)")? - 3.09).abs() < 0.005);
     assert!(readout(&frame, "Out of balance: largest force times its step")? <= 1e-6);
-    // The couple that balances the moment: the anterior band pulls on the
+    // The couple that balances the moment: the anterior bundle pulls on the
     // medial side and the radius presses on the capitellum 47.7 mm away
     // (the band's origin lies 32.8 mm medial of the elbow centre in the
     // builder's report, the capitellum's centre 14.9 mm lateral of it).
-    let tension = readout(&frame, "Tension: anterior band")?;
+    // Since elbow ligament round LG1 the softer bundle's posterior band
+    // takes a share too (1.8 N beside the anterior band's 38.1 N), so the
+    // two bands are summed; the anterior band alone carried 40.2 N before.
+    let tension =
+        readout(&frame, "Tension: anterior band")? + readout(&frame, "Tension: posterior band")?;
     assert!((tension - 2.0 / 0.0477).abs() < 3.0, "tension {tension} N");
     let radial = readout(&frame, "Push through cartilage: radius on humerus")?;
     assert!(radial > tension, "radius pushes {radial} N");
@@ -821,6 +832,10 @@ fn opening_under_a_moment_matches_the_arm_tests_and_lies_near_measurement() -> T
     // Intact valgus and varus opening, and the opening with the anterior
     // bundle cut, as crates/biomech_arm/tests/real_elbow.rs prints them.
     for (bend, valgus, varus, cut) in [
+        // Re-pinned in elbow ligament round LG1 (2026-11-29; the softer
+        // anterior bundle): from 2.67, -3.79° at 30°, 2.45, -3.61° at 60°,
+        // 2.27, -3.25° at 90° and 1.75, -2.95° at 120° (the cut joint does
+        // not move: it has no anterior bundle).
         // Re-pinned in the book pass 2026-11-28 (joint rounds 13-16's ulna
         // and carpus): from 2.68, -3.80 and 29.47° at 30°, 2.46 and 12.93°
         // at 60°, 2.28° at 90° and 1.74, -2.96 and 4.15° at 120°.
@@ -828,10 +843,10 @@ fn opening_under_a_moment_matches_the_arm_tests_and_lies_near_measurement() -> T
         // varus openings from -3.86, -3.69, -3.30 and -2.99° and the cut
         // joint from 29.31, 13.47, 8.53 and 4.29° (joint round 5's ramp had
         // moved 29.23° to 29.31°); the intact valgus at 120° from 1.75°.
-        (30.0, 2.67, -3.79, 29.55),
-        (60.0, 2.45, -3.61, 12.94),
-        (90.0, 2.27, -3.25, 8.23),
-        (120.0, 1.75, -2.95, 4.14),
+        (30.0, 3.52, -3.82, 29.55),
+        (60.0, 3.09, -3.68, 12.94),
+        (90.0, 2.69, -3.33, 8.23),
+        (120.0, 1.99, -3.07, 4.14),
     ] {
         set_all(
             lab.as_mut(),
@@ -868,9 +883,10 @@ fn opening_under_a_moment_matches_the_arm_tests_and_lies_near_measurement() -> T
         assert!(notice.starts_with("No balance exists"), "{notice}");
     }
     // The gap between the surfaces sets how far the intact joint opens
-    // (1.38 and 2.82° before the book pass of 2026-11-28; 1.39 and 2.22°
-    // before joint round 6's large-strain law).
-    for (gap, valgus) in [(1.0, 1.37), (2.0, 2.21), (3.0, 2.81)] {
+    // (1.37, 2.21 and 2.81° before elbow ligament round LG1; 1.38 and 2.82°
+    // before the book pass of 2026-11-28; 1.39 and 2.22° before joint
+    // round 6's large-strain law).
+    for (gap, valgus) in [(1.0, 1.99), (2.0, 2.84), (3.0, 3.49)] {
         set_all(
             lab.as_mut(),
             &[
@@ -899,17 +915,19 @@ fn valgus_stiffness_of_the_joint_lies_within_the_measured_spread() -> TestResult
             "Opening from rest (valgus is positive)",
         )?);
     }
-    // The values printed in the chapter (2.28, 2.76 and 3.18° before the
-    // book pass of 2026-11-28; 3.19° at 4 N·m before joint round 6's
-    // large-strain law).
-    for (found, printed) in opening.iter().zip([1.76, 2.27, 2.75, 3.17]) {
+    // The values printed in the chapter (1.76, 2.27, 2.75 and 3.17° before
+    // elbow ligament round LG1; 2.28, 2.76 and 3.18° before the book pass
+    // of 2026-11-28; 3.19° at 4 N·m before joint round 6's large-strain
+    // law).
+    for (found, printed) in opening.iter().zip([1.92, 2.69, 3.34, 3.95]) {
         assert!(
             (found - printed).abs() < 0.006,
             "{found}° against {printed}°"
         );
     }
     // The first 2 N·m take up the joint's play and the toe of the ligament:
-    // 0.88 N·m per degree, beside toe stiffnesses of 0.83 (SD 0.38) and 0.81
+    // 0.74 N·m per degree (0.88 before elbow ligament round LG1), beside toe
+    // stiffnesses of 0.83 (SD 0.38) and 0.81
     // (SD 0.30) N·m per degree in two groups of eight elbows (Huffman et
     // al. 2023, Table 1).
     let soft = 2.0 / opening[1];
@@ -917,22 +935,24 @@ fn valgus_stiffness_of_the_joint_lies_within_the_measured_spread() -> TestResult
         (soft - 0.83).abs() < 0.38 && (soft - 0.81).abs() < 0.30,
         "{soft}"
     );
-    // From 2 to 4 N·m the joint is stiffer: 2.21 N·m per degree (2.19 before
-    // joint round 6's large-strain law), beside 2.29
-    // (SD 0.57) and 2.16 (SD 0.88) N·m per degree in two groups of ten
-    // elbows turned between 0° and 5° of valgus (Roth et al. 2021, Table 1).
+    // From 2 to 4 N·m the joint is stiffer: 1.59 N·m per degree since elbow
+    // ligament round LG1's softer anterior bundle (2.21 before; 2.19 before
+    // joint round 6's large-strain law), beside 2.29 (SD 0.57) and 2.16
+    // (SD 0.88) N·m per degree in two groups of ten elbows turned between
+    // 0° and 5° of valgus (Roth et al. 2021, Table 1). Since LG1 it is
+    // outside the first group's SD (-1.23 SD) and inside the second's: the
+    // measured check is asserted last, after the model's own pins, so that
+    // its failure does not hide them.
     let stiff = 2.0 / (opening[3] - opening[1]);
-    assert!(
-        (stiff - 2.29).abs() < 0.57 && (stiff - 2.16).abs() < 0.88,
-        "{stiff}"
-    );
-    assert!((stiff - 2.21).abs() < 0.05, "{stiff}");
+    let within_roth = (stiff - 2.29).abs() < 0.57 && (stiff - 2.16).abs() < 0.88;
+    assert!((stiff - 1.59).abs() < 0.05, "{stiff}");
     // The gap between the joint surfaces was chosen with the measured
     // laxity in view. It sets the soft first slope (the play of the joint)
     // and leaves the slope beyond 2 N·m alone, so only the second is a
     // check that the choice of gap did not decide.
-    // 1.71 and 0.98 before the book pass of 2026-11-28.
-    for (gap, soft_slope) in [(1.0, 1.72), (2.0, 0.99), (3.0, 0.76)] {
+    // 1.72, 0.99 and 0.76 before elbow ligament round LG1; 1.71 and 0.98
+    // before the book pass of 2026-11-28.
+    for (gap, soft_slope) in [(1.0, 1.29), (2.0, 0.82), (3.0, 0.65)] {
         let mut opened = Vec::new();
         for moment in [2.0, 4.0] {
             set_all(
@@ -953,6 +973,10 @@ fn valgus_stiffness_of_the_joint_lies_within_the_measured_spread() -> TestResult
         let beyond = 2.0 / (opened[1] - opened[0]);
         assert!((beyond - stiff).abs() < 0.03, "gap choice {gap}: {beyond}");
     }
+    assert!(
+        within_roth,
+        "{stiff} N·m/° against roth2021's 2.29 (SD 0.57) and 2.16 (SD 0.88)"
+    );
     Ok(())
 }
 
@@ -962,32 +986,36 @@ fn valgus_stiffness_of_the_joint_lies_within_the_measured_spread() -> TestResult
 fn real_elbow_lab_reproduces_the_worked_example() -> TestResult {
     // The stage's first check: 2 N·m of valgus at 60° of bending. The
     // values are those of the arm's own tests (real_elbow.rs): opening
-    // 2.45°, and bundle strains of +8.4, −0.6, −8.9, −3.4 and −1.1 %
-    // (re-pinned in the book pass 2026-11-28: 2.46°, 8.47, -0.53, -8.86 and
-    // -3.43 % before joint rounds 13-16 moved the ulna and the carpus).
+    // 3.09°, and bundle strains of +11.8, +2.1, −7.1, −3.9 and −1.5 %.
+    // Re-pinned in elbow ligament round LG1 (2026-11-29; the model's own
+    // values, the anterior bundle at reynolds2024's derived 42.7 N/mm):
+    // 2.45°, 8.45, -0.56, -8.91, -3.44 and -1.13 % before (and in the book
+    // pass 2026-11-28: 2.46°, 8.47, -0.53, -8.86 and -3.43 % before joint
+    // rounds 13-16 moved the ulna and the carpus).
     let lab = create("real-elbow")?;
     let lab = lab.as_ref();
     expect(lab, "Bend of the elbow", 60.0, 0.0)?;
     expect(
         lab,
         "Tip of the forearm from where it rests unloaded (valgus is positive)",
-        2.45,
+        3.09,
         0.005,
     )?;
     for (bundle, strain) in [
-        ("anterior band", 8.45),
-        ("posterior band", -0.56),
-        ("posterior bundle", -8.91),
-        ("radial collateral", -3.44),
-        ("lateral ulnar collateral", -1.13),
+        ("anterior band", 11.75),
+        ("posterior band", 2.08),
+        ("posterior bundle", -7.10),
+        ("radial collateral", -3.92),
+        ("lateral ulnar collateral", -1.46),
     ] {
         expect(lab, &format!("Strain: {bundle}"), strain, 0.01)?;
     }
-    // 8.45 % is 97 % of the 8.7 % at which the anterior bundle failed.
+    // 11.75 % is 143 % of the pooled 8.2 % at which the anterior bundle
+    // failed (97 % of 8.7 % before LG1): the lab says so.
     expect(
         lab,
         "Largest strain of a medial bundle, as a share of the strain at failure",
-        97.0,
+        143.3,
         0.5,
     )?;
     Ok(())
@@ -1054,8 +1082,10 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // head (re-pinned by integration lane I1, 2026-11-28).
     // Re-pinned in Q1 (2026-11-29) after passive round M1 (the relaxed
     // muscles on the measured passive curve): 261.3, 322.7 and 317.1 N
-    // before. At 110° it is the 170 N at which the arm's curl now ends.
-    for (bend, force) in [(110.0, 169.8), (60.0, 259.7), (25.0, 234.4)] {
+    // before. At 110° it is the 169 N at which the arm's curl now ends.
+    // Re-pinned in elbow ligament round LG1 (2026-11-29; the softer anterior
+    // bundle): 169.8, 259.7 and 234.4 N before.
+    for (bend, force) in [(110.0, 168.6), (60.0, 258.7), (25.0, 234.4)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
         assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
@@ -1085,17 +1115,24 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
         // 246.7 and 363.9 N, more than twelve and less than twenty times
         // the weight, before passive round M1 (re-pinned in Q1, 2026-11-29);
         // the least is now at 140°, the most at 40°.
-        (least - 144.6).abs() < 1.5 && (most - 272.9).abs() < 1.5,
+        // 144.6 and 272.9 N before elbow ligament round LG1; the least is
+        // now at 130° (143.7 N; 143.9 N at 140°), the most at 40°.
+        (least - 143.7).abs() < 1.5 && (most - 272.6).abs() < 1.5,
         "holding: {least} N to {most} N"
     );
     assert!(least > 7.0 * weight && most < 14.0 * weight);
-    // With the muscles holding the weight the posterior bundle reaches 8.3 %
+    // With the muscles holding the weight the posterior bundle reaches 8.6 %
     // (re-measured in the cleanup pass of 2026-11-19; 8.5 % before carpus
     // round 2 and the muscle refit, 8.3 % before tissue round 14)
-    // at 140° of bend, short of the 8.7 % at which the anterior bundle
-    // failed, and the lab says nothing. Before modelling round M-A of the
-    // arm's muscles it read 8.9 % there, beyond that strain, and the lab
-    // said so (the chapter is to follow).
+    // at 140° of bend. Until elbow ligament round LG1 that was short of the
+    // 8.7 % at which the anterior bundle failed, and the lab said nothing;
+    // against the pooled 8.2 % (paletta2006 via looney2026 with
+    // jordan2021thesis) it is beyond, at 139° too. These comparisons with
+    // the measured failure strain are collected and asserted last, so that
+    // they do not hide the rest. Before modelling round M-A of the arm's
+    // muscles it read 8.9 % there.
+    let failure = 8.2;
+    let mut beyond_failure = Vec::new();
     lab.set("flexion", 140.0)?;
     let frame = lab.frame();
     let strained = readout(&frame, "Strain: posterior bundle")?;
@@ -1107,27 +1144,34 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
         (strained - 8.59).abs() < 0.05,
         "holding at 140°: {strained} %"
     );
-    assert!(
-        strained < 8.7 && frame.notice.is_empty(),
-        "{}",
-        frame.notice
-    );
+    if !(strained < failure && frame.notice.is_empty()) {
+        beyond_failure.push(format!(
+            "holding at 140°: {strained:.2} % ({})",
+            frame.notice
+        ));
+    }
     lab.set("flexion", 139.0)?;
     let frame = lab.frame();
-    assert!(readout(&frame, "Strain: posterior bundle")? < 8.7 && frame.notice.is_empty());
+    let strained = readout(&frame, "Strain: posterior bundle")?;
+    if !(strained < failure && frame.notice.is_empty()) {
+        beyond_failure.push(format!("holding at 139°: {strained:.2} %"));
+    }
 
     // A varus moment near full bend strains the posterior bundle beyond the
     // strain at which the anterior bundle failed, and the lab says so.
     set_all(lab.as_mut(), &[("load", 1.0), ("flexion", 140.0)])?;
     let frame = lab.frame();
-    assert!(readout(&frame, "Strain: posterior bundle")? > 8.7);
+    assert!(readout(&frame, "Strain: posterior bundle")? > failure);
     assert!(
         frame.notice.contains("beyond the strain"),
         "{}",
         frame.notice
     );
     lab.set("flexion", 130.0)?;
-    assert!(readout(&lab.frame(), "Strain: posterior bundle")? < 8.7);
+    let strained = readout(&lab.frame(), "Strain: posterior bundle")?;
+    if strained >= failure {
+        beyond_failure.push(format!("varus at 130°: {strained:.2} %"));
+    }
 
     // With the anterior bundle cut the joint opens far more than measured:
     // 29.5° at 30° against a measured gain of a few degrees (29.2° before
@@ -1147,7 +1191,13 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // There the model is far outside what it is good for, and says so.
     assert!(frame.notice.contains("beyond the strain") && frame.notice.contains("quarter"));
     let intact = series(&frame, "opening", "with every ligament intact")?;
-    assert!((at(&intact, 30.0)? - 2.68).abs() < 0.01);
+    // 2.68° before elbow ligament round LG1.
+    assert!((at(&intact, 30.0)? - 3.52).abs() < 0.01);
+    assert!(
+        beyond_failure.is_empty(),
+        "the posterior bundle against the pooled failure strain {failure} %: {}",
+        beyond_failure.join("; ")
+    );
     Ok(())
 }
 

@@ -642,7 +642,10 @@ fn the_bodies_have_the_measured_shape_and_two_bricks_through_their_thickness() -
         (
             "lcl_lateral_ulnar",
             "48.5 (SD 6.8) mm at 90°, noriego2023; 63.5 mm, kim2002",
-            [3.3, 3.3, 14.77],
+            // The insertion's width is the pool of noriego2023 (14.77 SD
+            // 7.15 mm, 54 limbs) and tokunaga2017 (9.0 SD 2.8 mm, 33 limbs)
+            // since elbow ligament round LG1.
+            [3.3, 3.3, 12.6],
             1.26,
         ),
     ];
@@ -711,21 +714,27 @@ fn each_straight_band_is_as_stiff_as_the_spring_it_was_calibrated_to() -> TestRe
     let definition = LigamentSolidsDefinition::atlas()?;
     for name in ["mcl_anterior_bundle", "mcl_posterior_bundle", "lcl_radial"] {
         let structure = definition.structure(name).ok_or("missing body")?;
+        // The calibration window of ligament-spec.toml: 4 to 7 % of the free
+        // span since elbow ligament round LG1 (7 to 10 % before, beyond the
+        // anterior bundle's pooled failure strain of 8.18 %).
         let pull = pull_stiffness(
             &definition,
             structure,
             structure.fibre_scale,
-            [0.07, 0.10],
+            [0.04, 0.07],
             10,
         )?;
+        let length = structure.facts.free_length;
         println!(
-            "{name}: pulled, {:.2} N/mm between 7 and 10 % of the free span (target {:.2} N/mm); force at 2, 5 and 10 %: {}",
+            "{name}: pulled, {:.2} N/mm between 4 and 7 % of the free span (target {:.2} N/mm); force at {}",
             1e-3 * pull.stiffness,
             1e-3 * structure.stiffness_target,
-            [1, 4, 9]
+            pull.points
                 .iter()
-                .filter_map(|i| pull.points.get(*i))
-                .map(|(_, force)| format!("{force:.1} N"))
+                .filter(|(shift, _)| [0.021, 0.04, 0.07]
+                    .iter()
+                    .any(|f| (shift / length - f).abs() < 1e-9))
+                .map(|(shift, force)| format!("{:.1} %: {force:.1} N", 100.0 * shift / length))
                 .collect::<Vec<_>>()
                 .join(", ")
         );
@@ -734,6 +743,63 @@ fn each_straight_band_is_as_stiff_as_the_spring_it_was_calibrated_to() -> TestRe
             "{name}"
         );
     }
+    Ok(())
+}
+
+#[test]
+fn the_anterior_bundle_body_under_100_n_against_reynolds() -> TestResult {
+    // Elbow ligament round LG1: reynolds2024 (read in full; 11 fresh-frozen
+    // arms of male donors, 46 +/- 11 y) distracted the joint to 100 N and
+    // took the anterior bundle's stress over its mean marker strain from
+    // the start of the test: 98.9 +/- 57.6 MPa per specimen over 30, 60
+    // and 90° (R36a). Here the body alone is pulled along the line between
+    // its footprint centres from its stress-free state (every reference
+    // stretch one), as in the calibration, to 100 N; its stress over strain
+    // is 100 N over the middle section, over the free span's strain there.
+    // Like for like in the quantity and the load; not in the boundary
+    // conditions (the specimens' start state and section are not printed,
+    // and the joint, not the bundle, carried the 100 N). Not independent:
+    // the body's calibration target (42.7 N/mm) was derived from the same
+    // study on this section, so the check shows that the calibration over
+    // 4-7 % carries that target through to the study's own quantity. LG1
+    // measured 93.8 MPa, with 100 N at 11.7 % strain, beyond the pooled
+    // failure strain (8.2 %).
+    let (mean, sd) = (98.9, 57.6);
+    let definition = LigamentSolidsDefinition::atlas()?;
+    let structure = definition
+        .structure("mcl_anterior_bundle")
+        .ok_or("missing body")?;
+    let pull = pull_stiffness(
+        &definition,
+        structure,
+        structure.fibre_scale,
+        [0.15, 0.30],
+        60,
+    )?;
+    let length = structure.facts.free_length;
+    let target = 100.0;
+    let crossing = pull
+        .points
+        .windows(2)
+        .find(|pair| pair[0].1 < target && pair[1].1 >= target)
+        .ok_or("the pull never reached 100 N")?;
+    let (a, b) = (crossing[0], crossing[1]);
+    let shift = a.0 + (target - a.1) / (b.1 - a.1) * (b.0 - a.0);
+    let strain = shift / length;
+    let section = structure.facts.middle_section;
+    let modulus = target / section / strain * 1e-6;
+    println!(
+        "mcl_anterior_bundle: 100 N at {:.2} mm, {:.1} % of the {:.1} mm free span; stress over strain {modulus:.1} MPa on {:.2} mm² (reynolds2024 {mean:.1} SD {sd:.1} MPa); secant {:.1} N/mm",
+        1e3 * shift,
+        100.0 * strain,
+        1e3 * length,
+        1e6 * section,
+        1e-3 * target / shift
+    );
+    assert!(
+        (modulus - mean).abs() <= sd,
+        "{modulus:.1} MPa against {mean} SD {sd}"
+    );
     Ok(())
 }
 
