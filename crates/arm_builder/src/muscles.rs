@@ -1868,8 +1868,14 @@ pub fn build(
                     // In series (carpus round 2) the cylinder rides on the
                     // proximal row (`biomech_arm::carpus::carry_wraps`): it
                     // must clear the path's points as both joints turn.
+                    // A cylinder with measured levers gets a cam (hand
+                    // H2r, `finger_anchor.rs`) and stays on the radius, so
+                    // it must clear them as the radius carries it (own-mesh
+                    // stage 4b: sized for the row, the mean bones' FDS
+                    // cylinder took in the retinaculum's point at full
+                    // ulnar deviation).
                     let carrier = match &skeleton.carpus {
-                        Some(carpus) if carpus.series => PROXIMAL_ROW,
+                        Some(carpus) if carpus.series && wrap.levers.is_none() => PROXIMAL_ROW,
                         _ => "radius",
                     };
                     let mut radius = CLEARANCE * offset.norm();

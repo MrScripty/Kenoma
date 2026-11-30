@@ -363,11 +363,154 @@ struct Laid {
     surfaces: Vec<Surface>,
 }
 
+/// Which path is laid, for an error: the muscle's name and the pose.
+struct Laying<'a> {
+    muscle: &'a str,
+    pose: String,
+}
+
+impl<'a> Laying<'a> {
+    fn new(arm: &'a Arm, index: usize, q: &DVector<f64>) -> Self {
+        let pose = arm
+            .coordinates
+            .iter()
+            .enumerate()
+            .filter(|(c, _)| q[*c] != 0.0)
+            .map(|(c, coordinate)| format!("{} {:.1}°", coordinate.name, q[c].to_degrees()))
+            .collect::<Vec<_>>();
+        Laying {
+            muscle: &arm.definition.muscles[index].name,
+            pose: if pose.is_empty() {
+                "with every coordinate at zero".into()
+            } else {
+                pose.join(", ")
+            },
+        }
+    }
+}
+
+/// How far `at` lies from an obstacle's centre or axis, against its size,
+/// in millimetres.
+fn obstacle_distance(obstacle: &Obstacle, at: &Vector3<f64>) -> String {
+    let off_axis = |point: &Vector3<f64>, axis: &Vector3<f64>| {
+        let d = at - point;
+        (d - axis * axis.dot(&d)).norm() * 1e3
+    };
+    match obstacle {
+        Obstacle::Sphere { center, radius } => format!(
+            "{:.2} mm from the centre of a sphere of radius {:.2} mm",
+            (at - center).norm() * 1e3,
+            radius * 1e3
+        ),
+        Obstacle::Cylinder {
+            point,
+            axis,
+            radius,
+            ..
+        } => format!(
+            "{:.2} mm from the axis of a cylinder of radius {:.2} mm",
+            off_axis(point, axis),
+            radius * 1e3
+        ),
+        Obstacle::Spool {
+            point,
+            axis,
+            radius,
+            ends,
+            held,
+            ..
+        } => format!(
+            "{:.2} mm from the axis of a {}spool of radius {:.2} mm{}",
+            off_axis(point, axis),
+            if *held { "held " } else { "" },
+            radius * 1e3,
+            match ends {
+                Some((low, high)) => format!(
+                    " (ends {:.1} to {:.1} mm along it; the point at {:.1} mm)",
+                    low * 1e3,
+                    high * 1e3,
+                    axis.dot(&(at - point)) * 1e3
+                ),
+                None => String::new(),
+            }
+        ),
+        Obstacle::EllipticCylinder {
+            point,
+            axis,
+            major,
+            radii,
+        } => {
+            let d = at - point;
+            let across = d - axis * axis.dot(&d);
+            let minor = axis.cross(major);
+            format!(
+                "at ({:.2}, {:.2}) mm in the section of an elliptic cylinder of semi-axes \
+                 {:.2} and {:.2} mm",
+                across.dot(major) * 1e3,
+                across.dot(&minor) * 1e3,
+                radii.0 * 1e3,
+                radii.1 * 1e3
+            )
+        }
+        Obstacle::HeadAndNeck {
+            center,
+            axis,
+            radius,
+            neck_radius,
+        } => format!(
+            "{:.2} mm from the centre and {:.2} mm from the axis of a head of radius {:.2} mm \
+             with a neck of radius {:.2} mm",
+            (at - center).norm() * 1e3,
+            off_axis(center, axis),
+            radius * 1e3,
+            neck_radius * 1e3
+        ),
+    }
+}
+
+/// The error of a span that cannot be wrapped: the muscle, the pose, the
+/// span's two points, and each point's distance from the centre or axis of
+/// every surface on the span.
+fn wrap_failure(
+    laying: &Laying,
+    span: usize,
+    items: &[&PathWrap],
+    ends_and_obstacles: (&[Vector3<f64>], &[Obstacle]),
+    body_of_link: &BTreeMap<usize, String>,
+    error: impl std::fmt::Display,
+) -> BuildError {
+    let (pair, obstacles) = ends_and_obstacles;
+    let surfaces = items
+        .iter()
+        .zip(obstacles)
+        .map(|(item, obstacle)| {
+            let body = body_of_link
+                .get(&item.link)
+                .map_or("unnamed body", String::as_str);
+            format!(
+                "the surface on the {body}: point {span} is {}; point {} is {}",
+                obstacle_distance(obstacle, &pair[0]),
+                span + 1,
+                obstacle_distance(obstacle, &pair[1])
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("; ");
+    BuildError::Spec(format!(
+        "muscle `{}`, in the pose {}: {error}, on the span from path point {span} to point {}; \
+         {surfaces}",
+        laying.muscle,
+        laying.pose,
+        span + 1
+    ))
+}
+
 /// Lays the path as `MusclePath` does, keeping what each span passes.
 fn lay(
     path: &MusclePath,
     kinematics: &Kinematics,
     body_of_link: &BTreeMap<usize, String>,
+    laying: &Laying,
 ) -> Result<Laid, BuildError> {
     let world: Vec<Vector3<f64>> = path
         .points()
@@ -387,10 +530,20 @@ fn lay(
             .iter()
             .map(|item| world_obstacle(item, kinematics))
             .collect::<Result<Vec<_>, _>>()?;
+        let failed = |error| {
+            wrap_failure(
+                laying,
+                span,
+                &items,
+                (pair, &obstacles),
+                body_of_link,
+                error,
+            )
+        };
         let found = match obstacles.as_slice() {
             [] => Vec::new(),
-            [one] => vec![wrap(&pair[0], &pair[1], one).map_err(spec_error)?],
-            several => wrap_sequence(&pair[0], &pair[1], several).map_err(spec_error)?,
+            [one] => vec![wrap(&pair[0], &pair[1], one).map_err(failed)?],
+            several => wrap_sequence(&pair[0], &pair[1], several).map_err(failed)?,
         };
         polyline.push((pair[0], span));
         for ((item, obstacle), wrapped) in items.iter().zip(obstacles).zip(found) {
@@ -452,7 +605,12 @@ fn deepest_in(
     let kinematics = skeleton.kinematics(q).map_err(spec_error)?;
     let muscle = &arm.model.muscles()[index];
     let definition = &arm.definition.muscles[index];
-    let laid = lay(&muscle.path, &kinematics, body_of_link)?;
+    let laid = lay(
+        &muscle.path,
+        &kinematics,
+        body_of_link,
+        &Laying::new(arm, index, q),
+    )?;
     let mut worst: Option<Deepest> = None;
     for (tested_index, tested) in bones.tested.iter().enumerate() {
         // The path's own points on this body, in the atlas pose.
@@ -665,7 +823,12 @@ pub fn report(arm: &Arm, atlas: &Atlas, spec: &Spec) -> Result<String, BuildErro
                 });
             }
             let kinematics = skeleton.kinematics(&deepest.q).map_err(spec_error)?;
-            let laid = lay(&muscle.path, &kinematics, &body_of_link)?;
+            let laid = lay(
+                &muscle.path,
+                &kinematics,
+                &body_of_link,
+                &Laying::new(arm, index, &deepest.q),
+            )?;
             let cause = cause(&bones, &deepest, &laid, state);
             let tested = &bones.tested[deepest.tested];
             let details = format!(

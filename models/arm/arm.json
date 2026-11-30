@@ -2126,7 +2126,7 @@
       "name": "flexor_digitorum_superficialis",
       "peak_force": 334.6705611857,
       "optimal_fibre_length": 0.0845,
-      "tendon_slack_length": 0.2947454968,
+      "tendon_slack_length": 0.2947831538,
       "pennation": 0.1012290966,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2179,22 +2179,22 @@
                 0.1480586905,
                 0.9843252757
               ],
-              "radius": 0.0112322576,
+              "radius": 0.011572362,
               "sense": "negative",
-              "least_turn": -1.2736747288,
+              "least_turn": -1.2616387713,
               "held": true,
               "friction": 0.03,
               "cam": {
                 "moment_arm": [
                   0.0,
-                  0.0188824703,
-                  0.0124760331
+                  0.0182218908,
+                  0.0124680718
                 ],
                 "range": [
-                  -0.1569502538,
-                  0.1569502538
+                  -0.1627235886,
+                  0.1627235886
                 ],
-                "pulley": 0.0112322576,
+                "pulley": 0.011572362,
                 "zero": [
                   0.9236738952,
                   -0.3817994861,
@@ -2247,7 +2247,7 @@
           "of": "wrist levers",
           "kind": "measured",
           "source": "rolecki1978",
-          "note": "Held on the wrist cylinder (radius 11.2 mm) with a cam: mean levers by excursion 14.9 mm from 0 to 40° of flexion and 10.3 mm from 0 to 40° of extension (before the cam 11.7 and 11.3), the measured 14.9 and 10.3; the lever changes linearly within 10° of neutral (judged). FDS: flexion 12.9, 17.4, 19.4, 10.0 mm; extension 10.2, 10.4, 11.0, 9.5 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
+          "note": "Held on the wrist cylinder (radius 11.6 mm) with a cam: mean levers by excursion 14.9 mm from 0 to 40° of flexion and 10.3 mm from 0 to 40° of extension (before the cam 12.0 and 11.7), the measured 14.9 and 10.3; the lever changes linearly within 10° of neutral (judged). FDS: flexion 12.9, 17.4, 19.4, 10.0 mm; extension 10.2, 10.4, 11.0, 9.5 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
         }
       ]
     },
@@ -2255,7 +2255,7 @@
       "name": "flexor_digitorum_superficialis_radial",
       "peak_force": 117.7154399313,
       "optimal_fibre_length": 0.0845,
-      "tendon_slack_length": 0.2161951599,
+      "tendon_slack_length": 0.2162328169,
       "pennation": 0.1012290966,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2308,22 +2308,22 @@
                 0.1480586905,
                 0.9843252757
               ],
-              "radius": 0.0112322576,
+              "radius": 0.011572362,
               "sense": "negative",
-              "least_turn": -1.2736747288,
+              "least_turn": -1.2616387713,
               "held": true,
               "friction": 0.03,
               "cam": {
                 "moment_arm": [
                   0.0,
-                  0.0188824703,
-                  0.0124760331
+                  0.0182218908,
+                  0.0124680718
                 ],
                 "range": [
-                  -0.1569502538,
-                  0.1569502538
+                  -0.1627235886,
+                  0.1627235886
                 ],
-                "pulley": 0.0112322576,
+                "pulley": 0.011572362,
                 "zero": [
                   0.9236738952,
                   -0.3817994861,
@@ -2376,7 +2376,7 @@
           "of": "wrist levers",
           "kind": "measured",
           "source": "rolecki1978",
-          "note": "Held on the wrist cylinder (radius 11.2 mm) with a cam: mean levers by excursion 14.9 mm from 0 to 40° of flexion and 10.3 mm from 0 to 40° of extension (before the cam 11.7 and 11.3), the measured 14.9 and 10.3; the lever changes linearly within 10° of neutral (judged). FDS: flexion 12.9, 17.4, 19.4, 10.0 mm; extension 10.2, 10.4, 11.0, 9.5 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
+          "note": "Held on the wrist cylinder (radius 11.6 mm) with a cam: mean levers by excursion 14.9 mm from 0 to 40° of flexion and 10.3 mm from 0 to 40° of extension (before the cam 12.0 and 11.7), the measured 14.9 and 10.3; the lever changes linearly within 10° of neutral (judged). FDS: flexion 12.9, 17.4, 19.4, 10.0 mm; extension 10.2, 10.4, 11.0, 9.5 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
         }
       ]
     },
@@ -2384,7 +2384,7 @@
       "name": "flexor_digitorum_profundus",
       "peak_force": 559.1245727378,
       "optimal_fibre_length": 0.0844,
-      "tendon_slack_length": 0.2094292861,
+      "tendon_slack_length": 0.2094799707,
       "pennation": 0.1221730476,
       "tendon_strain_at_peak_force": 0.03,
       "points": [
@@ -2437,22 +2437,22 @@
                 0.1480586905,
                 0.9843252757
               ],
-              "radius": 0.0084448246,
+              "radius": 0.0086736781,
               "sense": "negative",
-              "least_turn": -1.0021695331,
+              "least_turn": -1.0151077887,
               "held": true,
               "friction": 0.03,
               "cam": {
                 "moment_arm": [
                   0.0,
-                  0.0194164342,
-                  0.0116270188
+                  0.0189837928,
+                  0.01162233
                 ],
                 "range": [
-                  -0.1776983979,
-                  0.1776983979
+                  -0.181840263,
+                  0.181840263
                 ],
-                "pulley": 0.0084448246,
+                "pulley": 0.0086736781,
                 "zero": [
                   0.8514585698,
                   -0.524406539,
@@ -2487,7 +2487,7 @@
           "of": "tendon_slack_length",
           "kind": "judged",
           "source": "hauraix2018",
-          "note": "The path in the stated posture with the digits straight (the hand with its digits at zero; its slips' changes from the atlas posture 4.2 to 7.1 mm, weighted by their shares) is 299.3 mm; the fibres at 1 of optimal length there at activation 0.96, the tendon stretched in balance with them. Judged (R45a section 5 step 4). FDP and FPL take FDS's rule ([operating.flexor_digitorum_superficialis_mvc]): optimal length at the voluntary ceiling with the wrist at 0, the digits straight and the elbow at 60 deg. No FDP or FPL sarcomere, fascicle or belly length has been measured against posture in vivo or intraoperatively (R45a section 1.1; data request 1.R45a); FPL's ultrasound fascicle lengths at rest (benoit2025, rakauskas2023) are not normalised to sarcomere length. The thumb straight is the hand's CMC, MCP and IP at zero (judged). Before: the chosen middle-of-range rule, which put the fibres at 1.03 (FDP) and 1.07 (FPL) of optimal length in this posture."
+          "note": "The path in the stated posture with the digits straight (the hand with its digits at zero; its slips' changes from the atlas posture 4.2 to 7.1 mm, weighted by their shares) is 299.4 mm; the fibres at 1 of optimal length there at activation 0.96, the tendon stretched in balance with them. Judged (R45a section 5 step 4). FDP and FPL take FDS's rule ([operating.flexor_digitorum_superficialis_mvc]): optimal length at the voluntary ceiling with the wrist at 0, the digits straight and the elbow at 60 deg. No FDP or FPL sarcomere, fascicle or belly length has been measured against posture in vivo or intraoperatively (R45a section 1.1; data request 1.R45a); FPL's ultrasound fascicle lengths at rest (benoit2025, rakauskas2023) are not normalised to sarcomere length. The thumb straight is the hand's CMC, MCP and IP at zero (judged). Before: the chosen middle-of-range rule, which put the fibres at 1.03 (FDP) and 1.07 (FPL) of optimal length in this posture."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -2505,7 +2505,7 @@
           "of": "wrist levers",
           "kind": "measured",
           "source": "rolecki1978",
-          "note": "Held on the wrist cylinder (radius 8.4 mm) with a cam: mean levers by excursion 14.8 mm from 0 to 40° of flexion and 9.3 mm from 0 to 40° of extension (before the cam 8.9 and 8.6), the measured 14.8 and 9.3; the lever changes linearly within 10° of neutral (judged). FDP: flexion 14.1, 15.9, 19.5, 9.8 mm; extension 9.0, 8.8, 9.9, 9.6 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
+          "note": "Held on the wrist cylinder (radius 8.7 mm) with a cam: mean levers by excursion 14.8 mm from 0 to 40° of flexion and 9.3 mm from 0 to 40° of extension (before the cam 9.2 and 8.8), the measured 14.8 and 9.3; the lever changes linearly within 10° of neutral (judged). FDP: flexion 14.1, 15.9, 19.5, 9.8 mm; extension 9.0, 8.8, 9.9, 9.6 mm (rolecki1978 Table 4.5). Measured (hand H2r; R45a section 2). rolecki1978 (full, Table 4.5) and armstrong1978 (full, read in H2r: J Biomech 11:119, Eq. 7 and Table 4) are very probably the same four cadaver hands (wrist thicknesses within 1.5 mm, the same regression); the fingers splinted, each tendon loaded, its excursion read against wrist angle and fitted x = r theta on each side of neutral, the flexor retinaculum intact (armstrong1978, inferred from its method; Fig. 4b: in flexion the tendons rest on the retinacular and volar carpal ligaments). The flexion lever is 1.4 to 1.7 times the extension lever, so the held cylinder alone (one radius both sides, 11.2 mm for FDS and 8.4 mm for FDP from the atlas centreline) was right in extension and short in flexion. Taken: rolecki1978's observed r, the mean of the four hands by number, because the two reports disagree on the hands' sex (rolecki1978: 3 F, 1 M; armstrong1978: 3 M, 1 F) and on their preservation, so the sexes cannot be weighted equally (with rolecki1978's sexes equal weights give 16.4 mm in flexion for both; with armstrong1978's 15.8 (FDS) and 15.2 (FDP)). armstrong1978's Eq. 7 at these hands' mean wrist thickness (37.6 mm) gives more: FDS 18.4 and 12.3, FDP 16.3 and 10.2 mm. Thin: four hands. The lever's change across neutral is not measured: it is taken to change linearly within 10 degrees of neutral (judged)."
         }
       ]
     },
