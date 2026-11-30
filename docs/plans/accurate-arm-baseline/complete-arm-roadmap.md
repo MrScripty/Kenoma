@@ -184,6 +184,11 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - The passive curve's measured range (l 1.344) is recorded, and every pose beyond it is flagged (`biomech_arm::passive_range`); the curve is not fitted.
   - Found: the tenodesis test's error is a wrap artefact in the grasp's extensor pulleys (a full extra turn at grasp 0°).
   - *Next:* the grasp lane checks the extensors' `least_turn`; the triceps' measured operating length (R29b's request) for the extension shape; the elbow-strength laboratory takes the like-for-like comparison.
+- **Lane LS1** (2026-11-29, `reports/sharing-ls1.md`). R35a's like-for-like flexor-share tests built on the line model's controller (`tests/flexor_sharing.rs`; `naito1998`, `grinspan2023`). All four fail; nothing tuned, no model value changed.
+  - In `naito1998`'s task, with the forearm balanced, supine BA/BL is 1.34 (window 0.30–1.20) and BR/BL 0.48 (passes). Prone, BR and biceps are silenced (BR/BL 1.00; measured 2.8). The elastography profile is linear (biceps +3.6 SD at 10 % MVC).
+  - Holding the forearm's rotation, as the curl's controller does, is the largest single cause of the curl's high BR/BL (curl posture: 1.12 held, 0.62 balanced). The committed recording's ratios (1.61, 1.13) are the line controller's (1.56, 1.12).
+  - No cost (Σaᵖ, Σ stressᵖ, Σ force²) passes every window on the measured capacities; the evidence for any criterion is weak and mildly favours the squared family (`vanbolhuis1999`). Σa² stays.
+  - *Proposed (tissue lane, lead):* balance `forearm_pronation` in the curl's controller and free it in the tissue skeleton. *Data requests:* the biceps short head's operating length with the shoulder flexed (l 0.556 in the model), BR's forearm lever beyond ±30°, `vanbolhuis1997`.
 
 ## Rules carried by every round
 
