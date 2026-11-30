@@ -36,6 +36,11 @@ pub struct Atlas {
     /// The ulna shortened to the measured ulnar variance (joint round 13), if
     /// asked for.
     ulna: Option<crate::ulna_length::UlnaLength>,
+    /// Own-mesh stage 3: the measured mean bones in place of the atlas's,
+    /// and every other surface carried onto them, if asked for.
+    bones: Option<crate::mean_bones::MeanBones>,
+    /// The surfaces already carried onto the mean bones, by file.
+    carried: std::sync::Mutex<BTreeMap<String, TriangleMesh>>,
 }
 
 impl Atlas {
@@ -92,6 +97,8 @@ impl Atlas {
             radii,
             seat: None,
             ulna: None,
+            bones: None,
+            carried: std::sync::Mutex::new(BTreeMap::new()),
         })
     }
 
@@ -112,6 +119,49 @@ impl Atlas {
     pub fn with_ulna(mut self, ulna: Option<crate::ulna_length::UlnaLength>) -> Self {
         self.ulna = ulna;
         self
+    }
+
+    /// The same atlas on the mean bones (own-mesh stage 3,
+    /// `crate::mean_bones`): the three bones replaced, every other surface
+    /// carried onto them, and the landmarks and fitted radii carried.
+    pub fn with_bones(
+        mut self,
+        bones: Option<crate::mean_bones::MeanBones>,
+    ) -> Result<Self, BuildError> {
+        if let Some(found) = &bones {
+            let mut landmarks = BTreeMap::new();
+            for (name, x) in &self.landmarks {
+                let inside = name.ends_with("_centre");
+                let key = name.trim_end_matches("_centre");
+                let (moved, radius) = found.landmark(x, inside, self.radii.get(key).copied())?;
+                if let Some(radius) = radius {
+                    self.radii.insert(key.to_string(), radius);
+                }
+                landmarks.insert(name.clone(), moved);
+            }
+            self.landmarks = landmarks;
+        }
+        self.bones = bones;
+        Ok(self)
+    }
+
+    /// The mean bones, if the atlas is built on them.
+    pub fn mean_bones(&self) -> Option<&crate::mean_bones::MeanBones> {
+        self.bones.as_ref()
+    }
+
+    /// Where the model has a point given on the atlas hand as seated (a
+    /// carpal joint centre of the seating file): moved with the hand onto
+    /// the mean radius when the atlas is built on the mean bones.
+    pub fn on_hand(&self, x: &Vector3<f64>) -> Vector3<f64> {
+        self.bones.as_ref().map_or(*x, |b| b.hand_point(x))
+    }
+
+    /// The hand's rotation onto the mean radius (identity on the atlas).
+    pub fn hand_rotation(&self) -> Matrix3<f64> {
+        self.bones
+            .as_ref()
+            .map_or(Matrix3::identity(), |b| b.hand_motion().0)
     }
 
     /// The ulna's shortening, if the atlas has one.
@@ -163,6 +213,8 @@ impl Atlas {
             radii: BTreeMap::new(),
             seat: None,
             ulna: None,
+            bones: None,
+            carried: std::sync::Mutex::new(BTreeMap::new()),
         };
         unseated.mesh(file_id)
     }
@@ -170,6 +222,31 @@ impl Atlas {
     /// One atlas surface in the world frame, in metres, with repeated
     /// vertices merged.
     pub fn mesh(&self, file_id: &str) -> Result<TriangleMesh, BuildError> {
+        if let Some(bones) = &self.bones {
+            if let Some(found) = self
+                .carried
+                .lock()
+                .map_err(|_| BuildError::Atlas("the carried surfaces' lock is poisoned".into()))?
+                .get(file_id)
+            {
+                return Ok(found.clone());
+            }
+            let mesh = match bones.replaced(file_id) {
+                Some(mean) => mean.clone(),
+                None => bones.carry(file_id, &self.drawn_mesh(file_id)?)?,
+            };
+            self.carried
+                .lock()
+                .map_err(|_| BuildError::Atlas("the carried surfaces' lock is poisoned".into()))?
+                .insert(file_id.to_string(), mesh.clone());
+            return Ok(mesh);
+        }
+        self.drawn_mesh(file_id)
+    }
+
+    /// One atlas surface in the world frame, seated and with the ulna as
+    /// built, before any move onto the mean bones.
+    fn drawn_mesh(&self, file_id: &str) -> Result<TriangleMesh, BuildError> {
         let path = self.meshes.join(format!("{file_id}.obj"));
         let text = std::fs::read_to_string(&path).map_err(|source| BuildError::Read {
             path: path.clone(),
