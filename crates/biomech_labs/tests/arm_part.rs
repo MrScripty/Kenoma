@@ -362,7 +362,7 @@ fn joint_levers_reproduces_the_worked_example() -> TestResult {
     quoted(
         &frame,
         "Positive side: torque of all, fully active",
-        "83.37", // 83.40 before passive round M1 (Q1); re-pinned by integration lane I1 (2026-11-28) after carpus round 4 (ECU held in its groove on the ulnar head, e4ee4249) (83.34); re-pinned after R26b's pronator teres fibres (book pass 2026-11-28) (83.71); Re-pinned again in the book pass 2026-11-28 after R26a's forearm fibre lengths (84.15; ECRL's force fell); re-pinned in the book pass 2026-11-28 (76.81 before); re-measured in the cleanup pass of 2026-11-19; 67.27 at 50.8 N/cm², 69.26 before tissue round 14
+        "83.36", // re-pinned in carpus round 7 (the pisiform turned as measured and re-seated on the Brown carpal database; flexor carpi ulnaris's tendon re-set) (83.37); 83.40 before passive round M1 (Q1); re-pinned by integration lane I1 (2026-11-28) after carpus round 4 (ECU held in its groove on the ulnar head, e4ee4249) (83.34); re-pinned after R26b's pronator teres fibres (book pass 2026-11-28) (83.71); Re-pinned again in the book pass 2026-11-28 after R26a's forearm fibre lengths (84.15; ECRL's force fell); re-pinned in the book pass 2026-11-28 (76.81 before); re-measured in the cleanup pass of 2026-11-19; 67.27 at 50.8 N/cm², 69.26 before tissue round 14
     )?;
     quoted(
         &frame,
@@ -922,10 +922,10 @@ fn fit_to_person_reproduces_the_worked_example() -> TestResult {
     // lengths of biceps, triceps and brachioradialis; the softer passive
     // curve): 68.24, 76.38, 0.977, 35.55, 39.86, 0.640 and by hand 76.53 and
     // 39.87 before.
-    quoted(&frame, "Elbow: bending: model at its own size", "71.61")?; // since round 4 at the voluntary ceiling, 0.96; 64.67 fully active; 55.82 before tissue round 14; 55.92 before P17
-    quoted(&frame, "Elbow: bending: model", "80.19")?; // 72.37 fully active; 62.43 before tissue round 14
+    quoted(&frame, "Elbow: bending: model at its own size", "71.72")?; // 71.61 before carpus round 7; since round 4 at the voluntary ceiling, 0.96; 64.67 fully active; 55.82 before tissue round 14; 55.92 before P17
+    quoted(&frame, "Elbow: bending: model", "80.31")?; // 80.19 before carpus round 7; 72.37 fully active; 62.43 before tissue round 14
     quoted(&frame, "Elbow: bending: measured", "78.20")?;
-    quoted(&frame, "Elbow: bending: model ÷ measured", "1.025")?; // 0.925 fully active; 0.798 before tissue round 14
+    quoted(&frame, "Elbow: bending: model ÷ measured", "1.027")?; // 1.025 before carpus round 7; 0.925 fully active; 0.798 before tissue round 14
     quoted(
         &frame,
         "Elbow: straightening: model at its own size",
@@ -936,7 +936,7 @@ fn fit_to_person_reproduces_the_worked_example() -> TestResult {
                                                                         // The chapter's estimate by hand, the model's torque at its own size
                                                                         // times body mass times stature: 62.60 and 35.38 N·m.
     for (name, own, estimate) in [
-        ("Elbow: bending", 71.61, "80.31"), // 68.24 and 76.53 before passive round M1 (Q1); 68.69 and 77.03 before R26b; 69.07 and 77.46 before R26a; 62.29 and 69.86 before the book pass 2026-11-28
+        ("Elbow: bending", 71.72, "80.43"), // 71.61 and 80.31 before carpus round 7; 68.24 and 76.53 before passive round M1 (Q1); 68.69 and 77.03 before R26b; 69.07 and 77.46 before R26a; 62.29 and 69.86 before the book pass 2026-11-28
         ("Elbow: straightening", 36.55, "40.99"), // 35.55 and 39.87 before passive round M1 (Q1); 35.12 and 39.39 before
     ] {
         let by_hand = own * 1.117 * 1.004;
@@ -1162,8 +1162,8 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     // M2 1.302, means 1.104 and 0.976 before.
     // Re-pinned in Q1 (2026-11-29) after passive round M1: 76.38 and 77.56
     // N·m, 1.015, F5 2.56, M2 1.303 and 1.068, means 1.105 and 0.977 before.
-    quoted(&men[0], "Elbow: bending: model", "80.19")?; // 72.37 fully active; 62.43 before tissue round 14
-    quoted(&men[3], "Elbow: bending: model", "81.62")?; // 73.35 fully active; 63.02 before tissue round 14
+    quoted(&men[0], "Elbow: bending: model", "80.31")?; // 80.19 before carpus round 7; // 72.37 fully active; 62.43 before tissue round 14
+    quoted(&men[3], "Elbow: bending: model", "81.74")?; // 81.62 before carpus round 7; // 73.35 fully active; 63.02 before tissue round 14
     quoted(&men[3], "Elbow: bending: measured", "82.10")?;
     let gain =
         readout(&men[3], "Elbow: bending: model")? / readout(&men[0], "Elbow: bending: model")?;
@@ -1172,9 +1172,9 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     assert_eq!(format!("{:.3}", 1.778 / 1.727), "1.030");
     // Step 4: F5 is M4's size, so the model holds the same for her.
     let f5 = person(9, 0.0)?;
-    quoted(&f5, "Elbow: bending: model", "81.62")?; // 77.56 before passive round M1 (Q1); 77.50 before carpus round 4; 78.06 before R26b; 78.49 before R26a; 70.66 before the book pass 2026-11-28; 73.35 fully active; re-measured in the cleanup pass of 2026-11-19; 64.31 at 50.8 N/cm², 63.02 before tissue round 14
+    quoted(&f5, "Elbow: bending: model", "81.74")?; // 81.62 before carpus round 7; 77.56 before passive round M1 (Q1); 77.50 before carpus round 4; 78.06 before R26b; 78.49 before R26a; 70.66 before the book pass 2026-11-28; 73.35 fully active; re-measured in the cleanup pass of 2026-11-19; 64.31 at 50.8 N/cm², 63.02 before tissue round 14
     quoted(&f5, "Elbow: bending: measured", "30.30")?;
-    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.69"); // 2.56 before passive round M1 (Q1); 2.58 before R26b; 2.59 before R26a; 2.33 before the book pass 2026-11-28; 2.42 fully active; re-measured in the cleanup pass of 2026-11-19; 2.12 at 50.8 N/cm²; 2.08 before tissue round 14; 2.06 before
+    assert_eq!(format!("{:.2}", ratio(&f5, "Elbow: bending")?), "2.70"); // 2.69 before carpus round 7; 2.56 before passive round M1 (Q1); 2.58 before R26b; 2.59 before R26a; 2.33 before the book pass 2026-11-28; 2.42 fully active; re-measured in the cleanup pass of 2026-11-19; 2.12 at 50.8 N/cm²; 2.08 before tissue round 14; 2.06 before
                                                                          // Every woman bends the elbow less hard than the model made her size.
     for index in 5..10 {
         assert!(ratio(&person(index, 0.0)?, "Elbow: bending")? > 1.0);
@@ -1204,20 +1204,20 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
     // re-measured in the cleanup pass of 2026-11-19 (1.081, 0.887, 0.916 and 0.810 at 50.8 N/cm²).
     // Re-pinned in the book pass 2026-11-28 (1.188, 0.974, 1.006 and 0.890
     // before).
-    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.369")?; // 1.233 fully active; 1.062 before tissue round 14; 1.057 before the ruling, 1.064 before P17
+    quoted(&men[1], "Elbow: bending: model ÷ measured", "1.371")?; // 1.369 before carpus round 7 (FCU's tendon re-set by the measured pisiform); 1.233 fully active; 1.062 before tissue round 14; 1.057 before the ruling, 1.064 before P17
     let cubed: Vec<Frame> = (0..5)
         .map(|index| person(index, 1.0))
         .collect::<Result<_, _>>()?;
-    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "1.123")?; // 1.011 fully active; 0.871 before tissue round 14; 0.867; 0.872
+    quoted(&cubed[1], "Elbow: bending: model ÷ measured", "1.125")?; // 1.123 before carpus round 7; 1.011 fully active; 0.871 before tissue round 14; 0.867; 0.872
     quoted(
         &men[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "1.162", // 1.045 fully active; 0.897 before tissue round 14; 0.889; 0.899
+        "1.164", // 1.162 before carpus round 7; 1.045 fully active; 0.897 before tissue round 14; 0.889; 0.899
     )?;
     quoted(
         &cubed[0],
         "Elbow: bending: five men, mean of model ÷ measured",
-        "1.028", // 0.924 fully active; 0.793 before tissue round 14; 0.786; 0.795
+        "1.030", // 1.028 before carpus round 7; 0.924 fully active; 0.793 before tissue round 14; 0.786; 0.795
     )?;
     // All five men are heavier for their height than the atlas man, so the
     // second rule gives every one of them less muscle.

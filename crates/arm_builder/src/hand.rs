@@ -2111,6 +2111,7 @@ pub fn build(
                 points,
                 wraps,
                 parts,
+                slack_end: None,
                 provenance: vec![
                     Provenance {
                         of: "peak_force".into(),
