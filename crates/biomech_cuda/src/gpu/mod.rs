@@ -55,7 +55,9 @@ impl Device {
 
     /// The directory cuDSS was loaded from, when it was loaded by path.
     pub(crate) fn library_directory(&self) -> Option<&Path> {
-        self.library.parent().filter(|directory| !directory.as_os_str().is_empty())
+        self.library
+            .parent()
+            .filter(|directory| !directory.as_os_str().is_empty())
     }
 
     /// The device's compute capability, `(major, minor)`.

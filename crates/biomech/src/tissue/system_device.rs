@@ -64,7 +64,10 @@ fn assembly_wanted() -> bool {
     static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *WANTED.get_or_init(|| {
         std::env::var(ASSEMBLY_VARIABLE).map_or(true, |value| {
-            !matches!(value.trim().to_ascii_lowercase().as_str(), "off" | "0" | "no")
+            !matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "off" | "0" | "no"
+            )
         })
     })
 }
@@ -214,7 +217,7 @@ struct PronyPlan {
 }
 
 /// Groups the host's terms are evaluated in, side by side, per thread.
-const TERM_GROUPS_PER_THREAD: usize = 4;
+const TERM_GROUPS_PER_THREAD: usize = 2;
 
 impl System<'_> {
     /// Whether an evaluation with these arguments is made on the GPU.
@@ -267,7 +270,9 @@ impl System<'_> {
         keep: Option<&mut [KeptBricks]>,
     ) -> Option<Result<Evaluation, SolidError>> {
         let device = self.device()?;
-        let mut device = device.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut device = device
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         match device.evaluate(self, x, stiffness) {
             Ok(result) => {
                 EVALUATIONS.fetch_add(1, Ordering::Relaxed);
@@ -298,7 +303,9 @@ impl DeviceSystem {
                 .collect(),
         );
         let mesh = {
-            let mut kept = meshes().lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+            let mut kept = meshes()
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
             match kept.iter().position(|(other, _)| *other == key) {
                 Some(place) => {
                     let entry = kept.remove(place);
@@ -338,7 +345,6 @@ impl DeviceSystem {
 impl Mesh {
     fn new(system: &System<'_>) -> Result<Self, String> {
         let device = biomech_cuda::device().map_err(|error| error.to_string())?;
-        let t0 = Instant::now();
         let mut refs = Vec::new();
         let mut nodes = Vec::new();
         let mut gradients = Vec::new();
@@ -367,8 +373,9 @@ impl Mesh {
                     .ok_or("an aggregate's root has no material")?
                     .bulk_modulus;
                 for &member in members {
-                    *shared.get_mut(member).ok_or("an aggregate's brick is missing")? =
-                        aggregates.len();
+                    *shared
+                        .get_mut(member)
+                        .ok_or("an aggregate's brick is missing")? = aggregates.len();
                 }
                 aggregates.push(Aggregate {
                     body: body_index,
@@ -386,9 +393,7 @@ impl Mesh {
                 let point: [f64; 8] = std::array::from_fn(|g| volumes_at[g] * shares[g]);
                 let volume: f64 = point.iter().sum();
                 for node in element.nodes {
-                    nodes.push(
-                        u32::try_from(node + body.offset).map_err(|_| "too many nodes")?,
-                    );
+                    nodes.push(u32::try_from(node + body.offset).map_err(|_| "too many nodes")?);
                 }
                 for corners in grads {
                     for gradient in corners {
@@ -417,8 +422,6 @@ impl Mesh {
             .chunks_exact(8)
             .map(|chunk| std::array::from_fn(|a| chunk.get(a).copied().unwrap_or(0)))
             .collect();
-        super::super::tmpprof::add("B: mesh lists", t0);
-        let t0 = Instant::now();
         let mesh = biomech_cuda::BrickMesh {
             node_count: system.node_count,
             nodes: &corner_nodes,
@@ -430,9 +433,7 @@ impl Mesh {
             fibred: &fibred,
             fill: &fill,
         };
-        let bricks =
-            biomech_cuda::Bricks::new(device, &mesh).map_err(|error| error.to_string())?;
-        super::super::tmpprof::add("B: upload", t0);
+        let bricks = biomech_cuda::Bricks::new(device, &mesh).map_err(|error| error.to_string())?;
         Ok(Self {
             bricks,
             refs,
@@ -448,7 +449,6 @@ impl Mesh {
 }
 
 impl DeviceSystem {
-
     /// Works out and uploads the plan of the system's matrix (which block
     /// is made of which parts, and its reduction), once, when the stiffness
     /// is first wanted.
@@ -456,10 +456,7 @@ impl DeviceSystem {
         if mesh.plan_owner == self.owner {
             return Ok(());
         }
-        let t0 = Instant::now();
         let full = system.full_pattern_ref();
-        super::super::tmpprof::add("B: full pattern", t0);
-        let t0 = Instant::now();
         let (reduce_start, reduce_sources, reduce_weights) = if system.extension.is_empty() {
             // No tied nodes: the reduced matrix is the full one, each block
             // its own single part.
@@ -473,8 +470,6 @@ impl DeviceSystem {
         } else {
             reduction_parts(full, system.reduced_pattern(), &system.extension)?
         };
-        super::super::tmpprof::add("B: reduction", t0);
-        let t0 = Instant::now();
         // Which brick blocks make each block of the full matrix, in the
         // order of the bodies and their bricks.
         let slots = full.pattern_block_count();
@@ -539,8 +534,6 @@ impl DeviceSystem {
             next[slot] += 1;
         }
 
-        super::super::tmpprof::add("B: plan lists", t0);
-        let t0 = Instant::now();
         let plan = biomech_cuda::BlockPlan {
             full_start: &full_start,
             full_parts: &full_parts,
@@ -555,7 +548,6 @@ impl DeviceSystem {
         mesh.bricks
             .set_plan(&plan)
             .map_err(|error| error.to_string())?;
-        super::super::tmpprof::add("B: plan upload", t0);
         self.reduced = vec![0.0; 9 * mesh.bricks.reduced_blocks()];
         self.pattern = Some(if system.extension.is_empty() {
             full.pattern()
@@ -576,19 +568,26 @@ impl DeviceSystem {
     ) -> Result<Result<Evaluation, SolidError>, String> {
         let with_stiffness = stiffness.is_some();
         let shared = Arc::clone(&self.mesh);
-        let mut guard = shared.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut guard = shared
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         let mesh: &mut Mesh = &mut guard;
         if mesh.prony_owner != self.owner {
             match prony_plan(system)? {
                 Some((_, laws)) => mesh
                     .bricks
-                    .set_prony(&laws.flags, &laws.values, &laws.units, &laws.volumes, &laws.history)
+                    .set_prony(
+                        &laws.flags,
+                        &laws.values,
+                        &laws.units,
+                        &laws.volumes,
+                        &laws.history,
+                    )
                     .map_err(|error| error.to_string())?,
                 None => clear_prony(&mut mesh.bricks).map_err(|error| error.to_string())?,
             }
             mesh.prony_owner = self.owner;
         }
-        let mut lap = super::super::tmpprof::Lap::new(if with_stiffness { "DK: " } else { "DF: " });
         if with_stiffness {
             let started = Instant::now();
             self.ensure_plan(system, mesh)?;
@@ -618,10 +617,12 @@ impl DeviceSystem {
             .bricks
             .points(&positions)
             .map_err(|error| error.to_string())?;
-        lap.mark("points");
         let host = Instant::now();
         if let Some(first) = points.first_inverted {
-            let brick = mesh.refs.get(first).ok_or("an inverted brick out of range")?;
+            let brick = mesh
+                .refs
+                .get(first)
+                .ok_or("an inverted brick out of range")?;
             let j = points
                 .jacobian
                 .get(8 * first..8 * first + 8)
@@ -695,7 +696,6 @@ impl DeviceSystem {
             self.coefficients[2 * index] = alpha;
             self.coefficients[2 * index + 1] = beta;
         }
-        lap.mark("host laws");
         HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
 
         let responses = mesh
@@ -705,13 +705,15 @@ impl DeviceSystem {
         let brick_energy = responses.energy.to_vec();
         let brick_gradient = responses.gradient.to_vec();
         let dilatation = responses.dilatation.to_vec();
-        lap.mark("respond");
         // The Prony laws' bricks, after the bricks' own (they add to their
         // blocks).
         let prony = match &self.prony {
             Some(plan) => {
                 let host = Instant::now();
-                let Some(term) = system.terms.get(plan.term).and_then(|term| term.viscoelastic())
+                let Some(term) = system
+                    .terms
+                    .get(plan.term)
+                    .and_then(|term| term.viscoelastic())
                 else {
                     return Err("the Prony term went missing".into());
                 };
@@ -726,7 +728,6 @@ impl DeviceSystem {
             None => None,
         };
         let host = Instant::now();
-        lap.mark("prony");
         // The bricks' energies and forces, body by body in the order of the
         // bricks, as `add_brick_responses` adds them.
         let mut energy = 0.0;
@@ -751,7 +752,8 @@ impl DeviceSystem {
                         brick_gradient[at + 1],
                         brick_gradient[at + 2],
                     );
-                    let change = Vector3::new(dilatation[at], dilatation[at + 1], dilatation[at + 2]);
+                    let change =
+                        Vector3::new(dilatation[at], dilatation[at + 1], dilatation[at + 2]);
                     let total = force + change * beta;
                     gradient[node + body.offset] += total * weight;
                 }
@@ -787,7 +789,6 @@ impl DeviceSystem {
         // The other terms, as on the CPU, in groups side by side; the
         // Prony term's sums from the GPU in its place among them.
         let prony_term = self.prony.as_ref().map(|plan| plan.term);
-        lap.mark("brick sums");
         let terms = match evaluate_terms(system, x, with_stiffness, prony_term) {
             Ok(terms) => terms,
             Err(error) => return Ok(Err(error)),
@@ -812,7 +813,6 @@ impl DeviceSystem {
             }
             energy += term_energy;
         }
-        lap.mark("terms");
         if let Some(out) = stiffness {
             let full = system.full_pattern_ref();
             let curvature: Vec<f64> = states.iter().map(|&(_, second)| second).collect();
@@ -821,11 +821,9 @@ impl DeviceSystem {
             let (slots, values, outside) = sort_blocks(full, &terms.blocks)?;
             HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
             ASSEMBLIES.fetch_add(1, Ordering::Relaxed);
-            lap.mark("slots");
             mesh.bricks
                 .assemble(&curvature, &vectors, &slots, &values, &mut self.reduced)
                 .map_err(|error| error.to_string())?;
-            lap.mark("assemble");
             let host = Instant::now();
             let fits = self
                 .pattern
@@ -835,18 +833,27 @@ impl DeviceSystem {
                 return Err("the search's matrix has another pattern".into());
             }
             out.clear();
-            for (block, values) in out
-                .pattern_blocks_mut()
+            let copy = |(block, values): (&mut nalgebra::Matrix3<f64>, &[f64])| {
+                block.as_mut_slice().copy_from_slice(values);
+            };
+            #[cfg(feature = "parallel")]
+            {
+                use rayon::prelude::*;
+                out.pattern_blocks_mut()
+                    .par_iter_mut()
+                    .zip(self.reduced.par_chunks_exact(9))
+                    .with_min_len(BLOCKS_PER_TASK)
+                    .for_each(copy);
+            }
+            #[cfg(not(feature = "parallel"))]
+            out.pattern_blocks_mut()
                 .iter_mut()
                 .zip(self.reduced.chunks_exact(9))
-            {
-                block.as_mut_slice().copy_from_slice(values);
-            }
+                .for_each(copy);
             spread_outside(&system.extension, &outside, out);
             system.extension.carry(&mut gradient);
             HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
         } else {
-            lap.mark("copy back");
             system.extension.carry(&mut gradient);
             HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
         }
@@ -903,8 +910,7 @@ fn reduction_parts(
         firsts.par_iter().map(|&first| band(first)).collect()
     };
     #[cfg(not(feature = "parallel"))]
-    let bands: Vec<Result<Band, String>> =
-        firsts.iter().map(|&first| band(first)).collect();
+    let bands: Vec<Result<Band, String>> = firsts.iter().map(|&first| band(first)).collect();
     let bands = bands.into_iter().collect::<Result<Vec<_>, _>>()?;
     let slots = reduced.pattern_block_count();
     let mut start = vec![0_u32; slots + 1];
@@ -1088,12 +1094,12 @@ fn evaluate_terms(
     let size = indices.len().div_ceil(groups).max(1);
     let chunks: Vec<&[usize]> = indices.chunks(size).collect();
     type Group = (Vec<(usize, f64)>, Vec<Vector3<f64>>, Vec<Entry>);
-    let mut lap = super::super::tmpprof::Lap::new(if with_stiffness { "TK: " } else { "TF: " });
+    // Each group's matrix: every node's own block in its pattern, the rest
+    // kept apart.
+    let template = with_stiffness.then(|| BlockMatrix::for_elements::<[usize; 0]>(x.len(), &[]));
     let evaluate = |chunk: &&[usize]| -> Result<Group, SolidError> {
-        let started = Instant::now();
         let mut gradient = vec![Vector3::zeros(); x.len()];
-        let mut matrix =
-            with_stiffness.then(|| BlockMatrix::for_elements::<[usize; 0]>(x.len(), &[]));
+        let mut matrix = template.clone();
         let mut energies = Vec::with_capacity(chunk.len());
         for &index in chunk.iter() {
             let term: &dyn EnergyTerm = system.terms[index];
@@ -1116,7 +1122,6 @@ fn evaluate_terms(
             None => Vec::new(),
         };
         entries.sort_unstable_by_key(|&(row, column, _)| (row, column));
-        super::super::tmpprof::add(if with_stiffness { "TK: one group" } else { "TF: one group" }, started);
         Ok((energies, gradient, entries))
     };
     #[cfg(feature = "parallel")]
@@ -1126,7 +1131,6 @@ fn evaluate_terms(
     };
     #[cfg(not(feature = "parallel"))]
     let results: Vec<Result<Group, SolidError>> = chunks.iter().map(evaluate).collect();
-    lap.mark("parallel");
     let mut sums = TermSums {
         energies: vec![0.0; count],
         group_starts: Vec::with_capacity(results.len()),
@@ -1139,12 +1143,12 @@ fn evaluate_terms(
         for (index, value) in energies {
             sums.energies[index] = value;
         }
-        sums.group_starts.push(chunk.first().copied().unwrap_or(count));
+        sums.group_starts
+            .push(chunk.first().copied().unwrap_or(count));
         sums.gradients.push(gradient);
         lists.push(entries);
     }
     sums.blocks = merge_blocks(&lists, x.len());
-    lap.mark("merge");
     Ok(sums)
 }
 
@@ -1202,9 +1206,11 @@ fn prony_plan(system: &System<'_>) -> Result<Option<(PronyPlan, PronyLaws)>, Str
         first += body.solid.elements().len();
     }
     for part in &term.bodies {
-        let Some(body) = system.bodies.iter().position(|body| {
-            body.offset == part.offset && std::ptr::eq(body.solid, part.solid)
-        }) else {
+        let Some(body) = system
+            .bodies
+            .iter()
+            .position(|body| body.offset == part.offset && std::ptr::eq(body.solid, part.solid))
+        else {
             return Ok(None);
         };
         let solid = part.solid;
@@ -1426,7 +1432,11 @@ mod tests {
         for k in 0..4 {
             for j in 0..4 {
                 let masters = std::array::from_fn(|corner| {
-                    index(1 + (corner & 1), j + ((corner >> 1) & 1), k + ((corner >> 2) & 1))
+                    index(
+                        1 + (corner & 1),
+                        j + ((corner >> 1) & 1),
+                        k + ((corner >> 2) & 1),
+                    )
                 });
                 let mut weights = [0.1; 8];
                 weights[0] = 0.3;
@@ -1449,7 +1459,10 @@ mod tests {
             &system.extension,
         )?;
         let (cpu_start, cpu_sources, cpu_weights) = system.reduction().parts();
-        assert!(cpu_start.iter().map(|&value| value as u32).eq(start.iter().copied()));
+        assert!(cpu_start
+            .iter()
+            .map(|&value| value as u32)
+            .eq(start.iter().copied()));
         assert_eq!(cpu_sources, &sources[..]);
         assert!(cpu_weights
             .iter()

@@ -68,7 +68,9 @@ pub enum MixedError {
     Augmentation(f64),
     /// The split keeps one pressure per brick; a solid whose bricks share
     /// volume laws ([`Solid::with_aggregates`]) is not supported.
-    #[error("the mixed split keeps one pressure per brick, but the solid's bricks share volume laws")]
+    #[error(
+        "the mixed split keeps one pressure per brick, but the solid's bricks share volume laws"
+    )]
     Aggregated,
 }
 

@@ -271,7 +271,10 @@ fn check_rows(
     if start.first() != Some(&0) || start.last().map(|&end| end as usize) != Some(parts.len()) {
         return invalid("does not run from 0 to its parts");
     }
-    if start.windows(2).any(|pair| matches!(pair, &[a, b] if b < a)) {
+    if start
+        .windows(2)
+        .any(|pair| matches!(pair, &[a, b] if b < a))
+    {
         return invalid("its starts decrease");
     }
     if parts.iter().any(|&part| part as usize >= limit) {
@@ -479,7 +482,9 @@ impl Bricks {
             self.full = stream.alloc_zeros::<f64>(9 * full_slots).map_err(driver)?;
         }
         if self.reduced.len() < 9 * reduced_slots {
-            self.reduced = stream.alloc_zeros::<f64>(9 * reduced_slots).map_err(driver)?;
+            self.reduced = stream
+                .alloc_zeros::<f64>(9 * reduced_slots)
+                .map_err(driver)?;
         }
         self.full_slots = full_slots;
         self.reduced_slots = reduced_slots;
@@ -516,9 +521,7 @@ impl Bricks {
         }
         let stream = &self.stream;
         stream.memcpy_htod(x, &mut self.x).map_err(driver)?;
-        stream
-            .memset_zeros(&mut self.inverted)
-            .map_err(driver)?;
+        stream.memset_zeros(&mut self.inverted).map_err(driver)?;
         let count_i32 = to_i32("points", count)?;
         let mut launch = stream.launch_builder(&self.kernels.brick_points);
         launch
@@ -571,7 +574,11 @@ impl Bricks {
     ) -> Result<Responses<'_>, CudaError> {
         let started = Instant::now();
         check("fibre law values", 24 * self.bricks, fibre_law.len())?;
-        check("volume law coefficients", 2 * self.bricks, coefficients.len())?;
+        check(
+            "volume law coefficients",
+            2 * self.bricks,
+            coefficients.len(),
+        )?;
         if self.bricks == 0 {
             return Ok(Responses {
                 energy: &[],
@@ -657,18 +664,16 @@ impl Bricks {
         check("reduced blocks", 9 * self.reduced_slots, out.len())?;
         check("added blocks", 9 * slots.len(), values.len())?;
         if slots.iter().any(|&slot| slot as usize >= self.full_slots) {
-            return Err(CudaError::InvalidPattern("an added block is not in the pattern".into()));
+            return Err(CudaError::InvalidPattern(
+                "an added block is not in the pattern".into(),
+            ));
         }
         {
             let mut seen = vec![false; self.full_slots];
             for &slot in slots {
                 match seen.get_mut(slot as usize) {
                     Some(flag) if !*flag => *flag = true,
-                    _ => {
-                        return Err(CudaError::InvalidPattern(
-                            "a block is added twice".into(),
-                        ))
-                    }
+                    _ => return Err(CudaError::InvalidPattern("a block is added twice".into())),
                 }
             }
         }

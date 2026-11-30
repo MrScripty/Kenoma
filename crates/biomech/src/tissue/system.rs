@@ -71,11 +71,6 @@ pub trait EnergyTerm: Sync {
     fn viscoelastic(&self) -> Option<&super::prony::Viscoelastic<'_>> {
         None
     }
-
-    /// TEMPORARY (GPU2 profiling).
-    fn kind(&self) -> &'static str {
-        std::any::type_name::<Self>()
-    }
 }
 
 /// One body of a [`System`].
@@ -503,14 +498,10 @@ impl<'a> System<'a> {
             self.extension.carry(&mut evaluation.gradient);
             return Ok(evaluation);
         };
-        let t0 = std::time::Instant::now();
         let mut full = self.full_pattern();
-        super::tmpprof::add("K: pattern copy", t0);
         let mut evaluation = self.gather(x, Some(&mut full), curvature, keep)?;
         self.extension.carry(&mut evaluation.gradient);
-        let t0 = std::time::Instant::now();
         self.reduction().reduce(&self.extension, &full, reduced);
-        super::tmpprof::add("K: reduction", t0);
         Ok(evaluation)
     }
 
@@ -529,8 +520,6 @@ impl<'a> System<'a> {
         }
         let mut energy = 0.0;
         let mut gradient = vec![Vector3::zeros(); x.len()];
-        let prefix = if stiffness.is_some() { "K: " } else { "F: " };
-        let t_bricks = std::time::Instant::now();
         #[cfg(feature = "parallel")]
         {
             let curvature = if keep.is_some() {
@@ -576,23 +565,8 @@ impl<'a> System<'a> {
                 )?
                 .energy;
         }
-        super::tmpprof::add(&format!("{prefix}bricks"), t_bricks);
-        super::tmpprof::add(
-            &format!(
-                "{prefix}size: nodes {} bricks {} terms {} tied {} reduced blocks {} full blocks {}",
-                x.len(),
-                self.bodies.iter().map(|b| b.solid.elements().len()).sum::<usize>(),
-                self.terms.len(),
-                self.extension.tied().len(),
-                self.reduced.get().map_or(0, |m| m.pattern_block_count()),
-                self.full.get().map_or(0, |m| m.pattern_block_count()),
-            ),
-            t_bricks,
-        );
         for term in &self.terms {
-            let t0 = std::time::Instant::now();
             energy += term.accumulate(x, &mut gradient, stiffness.as_deref_mut(), curvature)?;
-            super::tmpprof::add(&format!("{prefix}{}", term.kind()), t0);
         }
         Ok(Evaluation { energy, gradient })
     }

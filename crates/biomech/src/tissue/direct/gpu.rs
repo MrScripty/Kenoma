@@ -309,15 +309,6 @@ impl Pattern {
             }
         };
         let mut extra = matrix.extra_blocks();
-        super::super::tmpprof::add(
-            &format!(
-                "L: lent {} same pattern {}",
-                lent.is_some(),
-                lent.is_some_and(|lent| lent.layout.pattern_blocks == matrix.pattern_block_count())
-            ),
-            Instant::now(),
-        );
-        super::super::tmpprof::add(&format!("L: extras ~{}k", extra.len() / 1000), Instant::now());
         if let Some(lent) = lent.filter(|lent| {
             lent.layout.node_count == matrix.node_count()
                 && lent.layout.pattern_blocks == matrix.pattern_block_count()
@@ -332,7 +323,6 @@ impl Pattern {
         }
         let laying = Instant::now();
         let layout = Layout::new(matrix, index, count, &extra);
-        super::super::tmpprof::add("L: layout", laying);
         LAYOUTS.fetch_add(1, Ordering::Relaxed);
         LAYOUT_NANOS.fetch_add(laying.elapsed().as_nanos() as u64, Ordering::Relaxed);
         let Some(layout) = layout else {
@@ -360,17 +350,12 @@ impl Pattern {
                     return Ok((solver, order));
                 }
                 if let Some(lent) = lent.filter(|lent| lent.order.permutation.len() == count) {
-                    let t0 = Instant::now();
                     let (solver, entries) = analysed(Some(&lent.order.permutation))?;
                     if entries as f64 <= REORDER_GROWTH * lent.order.entries as f64 {
-                        super::super::tmpprof::add("L: analyse lent kept", t0);
                         return Ok((solver, Arc::clone(&lent.order)));
                     }
-                    super::super::tmpprof::add("L: analyse lent refused", t0);
                 }
-                let t0 = Instant::now();
                 let (solver, entries) = analysed(None)?;
-                super::super::tmpprof::add("L: analyse fresh", t0);
                 let permutation = solver.permutation();
                 Ok((
                     solver,
@@ -494,7 +479,9 @@ impl Pattern {
             Ok(Some(factor)) => Some(Outcome::Factor(factor)),
             Ok(None) => Some(Outcome::NotPositiveDefinite),
             Err(error) => {
-                warn(&format!("a shifted factorisation on the GPU failed ({error})"));
+                warn(&format!(
+                    "a shifted factorisation on the GPU failed ({error})"
+                ));
                 None
             }
         };

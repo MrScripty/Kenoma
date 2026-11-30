@@ -20,11 +20,11 @@ use biomech::tissue::backend::{self, SolverBackend};
 use biomech::tissue::extension::Aggregation;
 use biomech::tissue::fibre::MuscleFibre;
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
-use biomech::tissue::rate::RateMuscleFibre;
 use biomech::tissue::prony::{
     advance, BodyLaw, BodyState, BodyStep, BranchStrain, FibreBranches, MatrixLaw, MatrixShape,
     PronySeries, PronyTerm, Viscoelastic, ViscoelasticBody,
 };
+use biomech::tissue::rate::RateMuscleFibre;
 use biomech::tissue::solid::{Curvature, FibreHistory, Material, Solid, SolidError};
 use biomech::tissue::sparse::BlockMatrix;
 use biomech::tissue::system::{EnergyTerm, Evaluation, NodeSpring, NodeSprings, System};
@@ -85,7 +85,11 @@ fn muscle() -> MuscleFibre {
 /// The bar's solid: half its cubes muscle with fibres along a tilted axis
 /// (the rate law when `rate`), the rest ground substance alone, with one
 /// volume law per aggregate and uneven Gauss-point shares.
-fn solid(lattice: &Lattice, aggregation: &Aggregation, rate: bool) -> Result<Solid, Box<dyn Error>> {
+fn solid(
+    lattice: &Lattice,
+    aggregation: &Aggregation,
+    rate: bool,
+) -> Result<Solid, Box<dyn Error>> {
     let fibre_law: Box<dyn biomech::tissue::material::FibreLaw + Send + Sync> = if rate {
         Box::new(RateMuscleFibre {
             fibre: muscle(),
@@ -394,7 +398,10 @@ fn an_inverted_brick_is_reported_on_the_gpu_as_on_the_cpu() -> TestResult {
     let gpu = backend::on_this_thread(SolverBackend::Cuda, || {
         system.evaluate(&x, None, Curvature::Exact)
     });
-    assert!(backend::cuda_evaluations() > before, "not evaluated on the GPU");
+    assert!(
+        backend::cuda_evaluations() > before,
+        "not evaluated on the GPU"
+    );
     match (cpu, gpu) {
         (Err(c), Err(g)) => {
             println!("CPU: {c}; GPU: {g}");

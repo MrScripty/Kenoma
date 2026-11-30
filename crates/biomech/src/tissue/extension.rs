@@ -301,7 +301,13 @@ impl Extension {
     }
 
     /// Adds the part of `Eᵀ K E` that block `(row, column)` of `K` makes.
-    pub(super) fn spread(&self, row: usize, column: usize, block: &Matrix3<f64>, out: &mut BlockMatrix) {
+    pub(super) fn spread(
+        &self,
+        row: usize,
+        column: usize,
+        block: &Matrix3<f64>,
+        out: &mut BlockMatrix,
+    ) {
         let (rows, row_weights, row_count) = self.targets(row);
         let (columns, column_weights, column_count) = self.targets(column);
         for a in 0..row_count {

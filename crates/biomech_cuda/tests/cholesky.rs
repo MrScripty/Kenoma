@@ -191,7 +191,11 @@ fn a_shift_on_the_device_is_the_shift_on_the_host() -> Result<(), CudaError> {
         }
         let on_host = solver.factorise(&shifted)?;
         let on_device = solver.factorise_shifted(&base, size)?;
-        assert_eq!(on_host.is_some(), on_device.is_some(), "verdicts differ at {size}");
+        assert_eq!(
+            on_host.is_some(),
+            on_device.is_some(),
+            "verdicts differ at {size}"
+        );
         if let (Some(host), Some(gpu)) = (on_host, on_device) {
             let (a, b) = (host.solve(&rhs)?, gpu.solve(&rhs)?);
             assert!(a.iter().zip(&b).all(|(p, q)| p.to_bits() == q.to_bits()));
