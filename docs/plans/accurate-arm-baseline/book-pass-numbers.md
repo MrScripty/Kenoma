@@ -3098,3 +3098,26 @@ No model number changed, so no chapter quote moves. **For the book lane (when `a
 - The lumped interossei are a constant 96.9 N, 27.4 % of the braced neutral grip. The chapter could say what the measurements bound: a wrist-level ulnar block costs 27–38 % of grip, sensory loss included (`kozin1999`, `wachter2018ulnar`, abstracts). The interossei's EMG is low in a maximal cylinder grip (`buchholz2001`). No study measures the share against wrist angle.
 - The constant share is why the bent-wrist grip loses less than the long flexors do (19.4 against 26.7 % at 30°, braced).
 - Glossary candidate: **ulnar nerve block** (what it paralyses and spares at the wrist).
+
+## From soft-tissue round ST4 (the probe in 3-D, the turned pre-stretch, two fat layers, the pads from labels; `reports/soft-tissue-st4.md`)
+
+**`arm/skin-and-fat.md` rewritten in sections 4, 6, 8, 9, 10 and the summary.** Every number comes from the report:
+- pre-stretch 1.08 along / 1.05 across; 28.8 / 18.8 N/m; brackets low 1.021 (7.7 N/m) and high 1.10 / 1.05 (35 / 21 N/m)
+  (`skin/tests.rs` `the_prestretch_brackets_hold_r47a_tensions`; `r47a_checks.py` A); leads 5.6–130 N/m (R47a);
+- the probe block: 35,035–102,879 nodes, 13–124 min a site (45 W); 3-D within −10 to +8 % of plane strain; at the
+  default moduli fat + muscle 347.7 / 504.5 / 182.2 / 153.9 against 591.0 ± 207.5 / 922.3 ± 390.9 / 314.5 ± 112.5 /
+  263.3 ± 101.6 mm/MPa (`tools/research/st4/out/site_medians_default.txt`);
+- the fit: μ_fat 3.80 kPa, objective flat from 2.8 to 6.2 kPa; muscle scales 0.26–0.69 (outside the grid); check half
+  passes one way, fails at two sites the other (`out/fit_probe.txt`); the low bracket +7–9 %, unstretched +11–14 %
+  (fat + muscle; `out/brackets_plane.txt`);
+- two layers: share 0.49 (men 0.44, women 0.53; R48b); T-F7 at 4.5 mm 0.118 / 0.131 / 0.133 / 0.989 for shares 0.13 /
+  0.3 / 0.5 / 0.7; alternatives 0.985, 0.79, 0.00 (`out/t_f7_slip.txt`);
+- the sleeve: 4,162 wedges, 1,024 nodes paired at the membranous layer (`out/as_built.txt`);
+- pads 3.42 cm³ built, 1.70 below M3's levels, 1.72 within; fossa fat 5.2 (4 mm) and 11.9 cm³ (12 mm) by M3's rule
+  (`out/m3_on_model.txt`).
+
+**`arm/limits.md`**: the "Fat" and "Skin" rows rewritten.
+
+**Not yet updated (for the book lane):** the glossary could add **membranous layer** (the superficial fascia between
+the two fat layers) and **superficial share**; `interfaces/interface-laws.md` could name the membranous layer as a
+second home of S T1.
