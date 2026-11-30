@@ -114,7 +114,7 @@ read = "full"
 verified = "2026-11-27"
 licence = "CC BY-NC-ND 4.0 (numbers cited, no copies)"
 licence_class = "non-commercial"
-notes = "Key, tip and palmar pinch by sex and age (R22c T-P1, T-P2). Thin citation from R22c's helper, to be completed from the record."
+notes = "Key, tip and palmar pinch by sex and age (R22c T-P1, T-P2). Thin citation from R22c's helper, to be completed from the record. Hand H2o (its helper read the methods in full; J Hand Surg Glob Online 5(3):272-276, doi 10.1016/j.jhsg.2023.01.007): 250 men and 270 women, 18-65 y; a spring pinch gauge, make and jaw size not stated; positioned per the ASHT guidelines (angles not restated); one trial per pinch. '2-point' = pincer or pulp pinch (the thumb's pulp on the index's); '3-point' = three-jaw chuck and palmar, the thumb against the index and the middle finger together; lateral = key. So the model's two-digit palmar pinch is not like for like with the 3-point norm."
 
 # Hand H2b (reports/hand-h2b.md): R22c's proposed ids cited by this round.
 

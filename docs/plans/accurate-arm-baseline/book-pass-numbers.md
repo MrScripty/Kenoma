@@ -2840,6 +2840,29 @@ Written into the book on 2026-11-29. Every number comes from a merged report; no
 - **`arm/fingers.md`** (checked): no quote of the thenar fibre lengths; nothing to change.
 - **Glossary** (check first): **operating length** (where on its force–length curve a muscle works in a given posture; for the hand's small muscles the model sets it by a chosen rule, the middle of one joint's range).
 
+## H2o — hand round H2o (every small hand muscle on 2.7 µm; the pulp pinch at one study's measured posture; `reports/hand-h2o.md`)
+
+**Model values changed.** Only arm.json's `hand` key: the fibre lengths and PCSAs of the interossei, the lumbricals and ADM; FDM's PCSA; and the PCSAs of APB, OP and both FPB heads (report section 1.3). The slack lengths follow. No H1 number moved.
+
+- **`arm/fingers.md`** (**done**):
+  - new paragraph "One sarcomere length for every muscle";
+  - the worked example (0.611, 0.517, 0.95 cm², about 56 N; lumbrical 0.138 cm²);
+  - T-F2's distal row (24.3 N, −0.0 SD) and its note.
+- **`arm/thumb.md`** (**done**):
+  - "What the norms' pinches are" and "One study's posture for the pulp pinch" (Goislard's table; at most 0.74 SD of change; CMC 14.4°);
+  - Nataraj's intercepts noted;
+  - the check table (tip 0.24 kg, −2.58 SD; palmar 0.80 kg, −2.92 SD, marked unlike; key 0.71; T-P3 6.0 to 52.4 N, 0 of 10 counted; T-P4 7,218 N², −1.73 SD; T-P5 3,274 N², 45.4 %, −1.66 SD);
+  - new section "The pulp pinch at a measured posture" (74.9 / 29.3 / 40.3 / 12.3 mm per newton against Goislard's derived 73.5 / 37.0 / 25.7 / 9.7; 2.29 against 0.91 N·m; FPB deep 0.64);
+  - "What is next" and the summary.
+  - **Check:** "Why the pinches still fail" item 1 still quotes the old posture's numbers (3.03 / 0.71 N·m, 65°), as H2n's. They now describe the palmar and key pinches' kind of posture, not the tip pinch's; a later pass may relabel them.
+- **`arm/grasp.md`** (**done**): two items under "What this model leaves out": the thumb at the measured posture (0.24 kg), and H1's lumped interossei at 6.71 cm² against H2's 9.20 cm².
+- **`arm/limits.md`** (**done**): the hand row's pinch range (0.24 to 0.80 kg).
+- **`accuracy/disagreements.md`** (**done**): the pinch entry (H2o's posture and numbers; the 2-point and 3-point norms); T-P3, T-P4 and T-P5; the hand summary line; the H2o count line.
+- **Glossary** (check first):
+  - **sarcomere length** (as normalisation);
+  - **three-jaw chuck**;
+  - **pulp pinch**.
+
 ## From neurovascular round 4 (`reports/neurovascular-volume-4.md`)
 
 **Already written by the lane** (re-measured; `crates/biomech_labs/tests/arm_nerves.rs` pins the nerves chapter's
