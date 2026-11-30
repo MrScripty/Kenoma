@@ -3776,3 +3776,25 @@ Branch `worktree-agent-ae8954762420a7b41` from `main`, fast-forwarded to `featur
   - labcheck 113 laboratories, 0 failed;
   - proofs not touched.
 - **Records:** roadmap (stage 3 bullets), `book-pass-numbers.md` "Own-mesh stage 3", the bone-shapes and fitting-to-CT chapters.
+
+## 2026-11-30 — Research lane R44a: measured attachment sites of the elbow-crossing muscles on the mean bones
+
+- **Report:** `reports/r44a-elbow-attachments.md`. A low-resource lane: no cargo and no tissue run; nothing in the model or the book was changed. One research helper read the epicondyle origins.
+- **Scripts** (`tools/research/r44a/`, seg-env Python, reading committed files only):
+  - `attachments.py` carries `arm.json`'s attachments through stage 3's atlas maps and measures them in bone frames;
+  - `levers.py` gives straight-line elbow levers (no wraps) and tries measured placements;
+  - `bernholt_points.py` places `bernholt2020`'s and `frangiamore2018`'s footprint points on the mean humerus. They land 0.5–2.6 mm from its surface, so the frames agree.
+- **Findings:**
+  - **Biceps:** the insertion carried to the mean (33.8 mm from the head's top, 134° from the styloid) matches the measured tuberosity (34 ± 2.4 mm, `hilgersom2021`) and the footprint angle (140–150°). Its straight line peaks at 92° (atlas 87°). So the variant's 104° comes from the path's wrapping surfaces, not from the attachment.
+  - **Tuberosity:** the atlas radius's points 66° from the styloid; the pooled measurement is 148.6° (n 906, abstracts). The mean radius's points 148°.
+  - **Lateral extensors:** the carried origins of ECRB, ED, EDM and ECU lie 9–19 mm posterior of Bernholt's footprints; ECRL's lies 8 mm posterior.
+  - **Medial side:** the common flexor's carried origins lie within 3 mm of Frangiamore's centre. Pronator teres's `from_axis` origin lies 11 mm anterior and 9 mm lateral of it; the measured centre gives 17.2 mm against Murray's 17 ± 3.
+  - **Brachialis:** the carried line point (15.7 mm past the coronoid tip, Ds 25.6) fits Murray's lever, not the footprint (11.1–41.2 mm).
+  - **Triceps:** the long and lateral heads sit about 6 mm nearer the olecranon tip than the measured tendon footprint.
+- **Records:**
+  - `reference/sources/r44a.toml` (8 new sources);
+  - `data-requests.md` 1.R44a (listed, not sent);
+  - the roadmap (stage 3's attachment item).
+  - No book-pass items: no chapter quote changed.
+- **Found:** `spec.toml` and R13a cite `vymazalova2015` and `mistry2021`. Neither is registered, and `mistry2021`'s DOI is not in Crossref.
+- **Checks:** `sources.py check`, 2,518 ok.
