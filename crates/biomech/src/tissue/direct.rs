@@ -43,6 +43,12 @@ use super::sparse::{BlockMatrix, Held};
 #[cfg(feature = "cuda")]
 mod gpu;
 
+/// The GPU back end's work so far ([`super::backend::cuda_work`]).
+#[cfg(feature = "cuda")]
+pub(super) fn gpu_work() -> String {
+    gpu::work()
+}
+
 /// The order in which a [`DirectSolver`] eliminates the free coordinates.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Ordering {
@@ -81,13 +87,10 @@ pub struct DirectSolver {
     /// The order asked for.
     ordering: Ordering,
     /// The pattern analysed on the GPU, when the CUDA back end was selected
-    /// at the analysis ([`super::backend`]); `symbolic` is then made only if
-    /// the GPU fails.
+    /// at the analysis ([`super::backend`]); `symbolic` and `structure` are
+    /// then not made.
     #[cfg(feature = "cuda")]
     gpu: Option<gpu::Pattern>,
-    /// The CPU's analysis made after the GPU failed.
-    #[cfg(feature = "cuda")]
-    fallback: std::sync::OnceLock<Option<Symbolic>>,
 }
 
 impl DirectSolver {
@@ -146,9 +149,20 @@ impl DirectSolver {
             ordering,
             #[cfg(feature = "cuda")]
             gpu: None,
-            #[cfg(feature = "cuda")]
-            fallback: std::sync::OnceLock::new(),
         };
+        #[cfg(feature = "cuda")]
+        if count > 0
+            && super::backend::selected() == super::backend::SolverBackend::Cuda
+            && count >= super::backend::cuda_min_unknowns()
+        {
+            let dissect = ordering == Ordering::NestedDissection && positions.len() == held.len();
+            let given = dissect.then(|| solver.dissection(matrix, positions));
+            let lent = previous.and_then(|previous| previous.gpu.as_ref());
+            solver.gpu = gpu::Pattern::analyse(matrix, &solver.index, count, given, lent);
+            if solver.gpu.is_some() {
+                return Some(solver);
+            }
+        }
         if count > 0 {
             let mut pairs = Vec::new();
             solver.visit_lower(matrix, |row, column, _| {
@@ -157,18 +171,6 @@ impl DirectSolver {
             let (structure, order) =
                 SymbolicSparseColMat::try_new_from_indices(count, count, &pairs).ok()?;
             let dissect = ordering == Ordering::NestedDissection && positions.len() == held.len();
-            #[cfg(feature = "cuda")]
-            if super::backend::selected() == super::backend::SolverBackend::Cuda
-                && count >= super::backend::cuda_min_unknowns()
-            {
-                let given = dissect.then(|| solver.dissection(matrix, positions));
-                let lent = previous.and_then(|previous| previous.gpu.as_ref());
-                solver.gpu = gpu::Pattern::analyse(&structure, given, lent);
-                if solver.gpu.is_some() {
-                    solver.structure = Some((structure, order));
-                    return Some(solver);
-                }
-            }
             solver.symbolic = Some(if dissect {
                 let permutation = solver.dissection(matrix, positions);
                 let inverse = inverse_permutation(&permutation);
@@ -217,6 +219,11 @@ impl DirectSolver {
     /// Whether the analysis holds for `matrix` and `held`: the same blocks
     /// and the same held coordinates.
     pub fn matches(&self, matrix: &BlockMatrix, held: &[Held]) -> bool {
+        // On the GPU, an analysis serves every matrix its pattern covers.
+        #[cfg(feature = "cuda")]
+        if let Some(pattern) = &self.gpu {
+            return self.held == held && pattern.covers(matrix);
+        }
         self.held == held
             && self.pattern_blocks == matrix.pattern_block_count()
             && self.extra_blocks.len() == matrix.extra_block_count()
@@ -273,19 +280,18 @@ impl DirectSolver {
     pub fn factorise(&self, matrix: &BlockMatrix) -> Option<Factor> {
         #[cfg(feature = "cuda")]
         if let Some(pattern) = &self.gpu {
-            match pattern.factorise(&self.lower_triangle(matrix)?) {
-                gpu::Outcome::Factor(factor) => {
-                    return Some(Factor {
-                        index: self.index.clone(),
-                        count: self.count,
-                        factor: Some(Numeric::Gpu(factor)),
-                    })
-                }
-                gpu::Outcome::NotPositiveDefinite => return None,
-                gpu::Outcome::Failed => {}
-            }
+            let numeric = match pattern.factorise(matrix, &self.index, self.count) {
+                gpu::Outcome::Factor(factor) => Numeric::Gpu(factor),
+                gpu::Outcome::NotPositiveDefinite | gpu::Outcome::Cpu(None) => return None,
+                gpu::Outcome::Cpu(Some(factor)) => Numeric::Default(factor),
+            };
+            return Some(Factor {
+                index: self.index.clone(),
+                count: self.count,
+                factor: Some(numeric),
+            });
         }
-        let factor = match self.cpu_symbolic() {
+        let factor = match &self.symbolic {
             None => None,
             Some(symbolic) => {
                 let sparse = self.lower_triangle(matrix)?;
@@ -316,27 +322,6 @@ impl DirectSolver {
             count: self.count,
             factor,
         })
-    }
-}
-
-impl DirectSolver {
-    /// The CPU's symbolic factorisation: the analysis's, or, when the
-    /// pattern was analysed on the GPU and the GPU then failed, one made
-    /// now. `None` when nothing is free.
-    fn cpu_symbolic(&self) -> Option<&Symbolic> {
-        #[cfg(feature = "cuda")]
-        if self.gpu.is_some() {
-            return self
-                .fallback
-                .get_or_init(|| {
-                    let (structure, _) = self.structure.as_ref()?;
-                    SymbolicLlt::try_new(structure.as_ref(), Side::Lower)
-                        .ok()
-                        .map(Symbolic::Default)
-                })
-                .as_ref();
-        }
-        self.symbolic.as_ref()
     }
 }
 

@@ -195,6 +195,20 @@ fn from_environment() -> SolverBackend {
     }
 }
 
+/// The GPU back end's work so far in this process (host layouts and
+/// gathers; the device's analyses, factorisations and solves, with their
+/// copies), or `None` in a build without the `cuda` feature.
+pub fn cuda_work() -> Option<String> {
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    {
+        Some(super::direct::gpu_work())
+    }
+    #[cfg(not(all(feature = "cuda", not(target_arch = "wasm32"))))]
+    {
+        None
+    }
+}
+
 /// Whether `backend` can run here.
 pub fn check(backend: SolverBackend) -> Result<(), BackendError> {
     match backend {

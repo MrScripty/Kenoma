@@ -1,34 +1,88 @@
 //! The direct solver's patterns factorised on the GPU (feature `cuda`,
 //! [`super::super::backend::SolverBackend::Cuda`]).
 //!
-//! The GPU factorises the same lower triangle the CPU would, in double
-//! precision, and reports a matrix that is not positive definite as the CPU
-//! does. What differs is the order of elimination, which cuDSS chooses
-//! (nested dissection), and the order of its sums.
+//! The GPU factorises the same lower triangle of the free–free stiffness the
+//! CPU would, in double precision, and reports a matrix that is not positive
+//! definite as the CPU does. What differs is the order of elimination, which
+//! cuDSS chooses (nested dissection), the order of its sums, and the pattern
+//! it is given, which may hold more entries than the matrix (below), as
+//! explicit zeros. All three change the factor's rounding only.
+//!
+//! **Covering patterns.** Contact between bodies changes which blocks the
+//! stiffness holds outside its fixed pattern every few iterations, and the
+//! CPU analyses each new pattern afresh. Here a pattern is analysed once with
+//! the blocks outside the fixed pattern that it has *and* those the search's
+//! last pattern had (as long as that at most doubles them,
+//! [`KEEP_FACTOR`]), and serves every later matrix whose blocks it covers;
+//! the entries a matrix lacks are zeros. A new analysis is needed only when a
+//! matrix has a block the pattern lacks.
 //!
 //! **Lent orders.** Choosing an order costs cuDSS about 80 ms on the curl's
 //! tissue (12,000 unknowns), against about 4 ms to analyse a pattern in an
-//! order given to it, and contact changes the stiffness's pattern every few
-//! iterations of a search. A new pattern of a search therefore borrows the
-//! order of the search's last one when they have the same unknowns: any order
+//! order given to it. A new pattern of a search therefore borrows the order
+//! of the search's last one when they have the same unknowns: any order
 //! factorises the matrix exactly, only the factor's fill depends on it. The
 //! order is chosen afresh when the borrowed one fills the factor more than
 //! [`REORDER_GROWTH`] times what it did on the pattern it was chosen for.
+//!
+//! When the GPU fails (an error of the driver or of cuDSS, not a matrix that
+//! is not positive definite), the CPU factorises the matrix instead, with a
+//! warning.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
-use faer::sparse::{SparseColMat, SymbolicSparseColMat};
+use faer::sparse::linalg::solvers::{Llt, SymbolicLlt};
+use faer::sparse::{SparseColMat, Triplet};
+use faer::Side;
 
 use super::super::counters::{self, Counter};
+use super::super::sparse::BlockMatrix;
 
 /// A lent order is kept while the factor it gives has at most this many
 /// times the entries it had where the order was chosen.
 const REORDER_GROWTH: f64 = 1.2;
 
+/// The blocks of the last pattern are kept in a new one while the two
+/// together are at most this many times the new matrix's own.
+const KEEP_FACTOR: usize = 2;
+
 /// Warnings printed before they are only counted.
 const WARNINGS: u64 = 5;
+
+/// A place in the values that no entry of the matrix fills.
+const NONE: u32 = u32::MAX;
+
+/// The host's share of the GPU back end's work, in nanoseconds: laying out
+/// patterns (with the extra blocks kept) and gathering each matrix's values
+/// into its layout ([`work`]).
+static LAYOUTS: AtomicU64 = AtomicU64::new(0);
+static LAYOUT_NANOS: AtomicU64 = AtomicU64::new(0);
+static GATHERS: AtomicU64 = AtomicU64::new(0);
+static GATHER_NANOS: AtomicU64 = AtomicU64::new(0);
+
+/// The GPU back end's work so far in this process: the host's layouts and
+/// gathers, and the device's analyses, factorisations and solves (each
+/// with its copies), as counts and seconds.
+pub(in super::super) fn work() -> String {
+    let read = |counter: &AtomicU64| counter.load(Ordering::Relaxed);
+    let device = biomech_cuda::timings();
+    format!(
+        "layouts {} in {:.2} s, gathers {} in {:.2} s; on the device: analyses {} in {:.2} s, \
+         factorisations {} in {:.2} s, solves {} in {:.2} s",
+        read(&LAYOUTS),
+        read(&LAYOUT_NANOS) as f64 * 1e-9,
+        read(&GATHERS),
+        read(&GATHER_NANOS) as f64 * 1e-9,
+        device.analyses,
+        device.analysis_nanos as f64 * 1e-9,
+        device.factorisations,
+        device.factorisation_nanos as f64 * 1e-9,
+        device.solves,
+        device.solve_nanos as f64 * 1e-9,
+    )
+}
 
 /// Prints a failure of the GPU to standard error, the first few times.
 pub(super) fn warn(message: &str) {
@@ -45,29 +99,197 @@ struct Order {
     entries: i64,
 }
 
+/// Where each entry of a covered matrix's lower triangle goes in the
+/// pattern's values.
+struct Layout {
+    node_count: usize,
+    pattern_blocks: usize,
+    /// The lower triangle's pattern, in compressed columns.
+    column_start: Vec<usize>,
+    row_index: Vec<usize>,
+    /// For each stored value, its source among the fixed pattern's blocks
+    /// (`9 × slot + row + 3 × column` of the block, column major as
+    /// `nalgebra` stores it), or [`NONE`].
+    source: Vec<u32>,
+    /// The blocks outside the fixed pattern, in increasing `(row, column)`
+    /// (the order [`BlockMatrix::extra_entries`] reads a matrix's), and the
+    /// place of each of their nine entries in the values ([`NONE`] where it
+    /// is not stored).
+    extra_keys: Vec<(usize, usize)>,
+    extra_places: Vec<[u32; 9]>,
+}
+
+impl Layout {
+    /// The layout of the fixed pattern of `matrix` with the blocks `extra`
+    /// outside it (in increasing order, each once), for the free coordinates `index` (`count` of them).
+    fn new(
+        matrix: &BlockMatrix,
+        index: &[[usize; 3]],
+        count: usize,
+        extra: &[(usize, usize)],
+    ) -> Option<Self> {
+        // Each lower entry: its column, its row, and where it comes from
+        // (a fixed slot's entry, or `9 × k + entry` of extra block `k`,
+        // marked by the top bit).
+        const EXTRA_BIT: u64 = 1 << 63;
+        let mut entries: Vec<(usize, usize, u64)> = Vec::new();
+        let mut visit = |row: usize, column: usize, source: u64| {
+            for a in 0..3 {
+                for b in 0..3 {
+                    let (i, j) = (index[row][a], index[column][b]);
+                    if i != usize::MAX && j != usize::MAX && i >= j {
+                        entries.push((j, i, source + (a + 3 * b) as u64));
+                    }
+                }
+            }
+        };
+        for (slot, (row, column)) in matrix.pattern_entries().enumerate() {
+            visit(row, column, 9 * slot as u64);
+        }
+        for (k, &(row, column)) in extra.iter().enumerate() {
+            visit(row, column, EXTRA_BIT | (9 * k) as u64);
+        }
+        entries.sort_unstable_by_key(|&(column, row, _)| (column, row));
+        if entries
+            .windows(2)
+            .any(|pair| pair[0].0 == pair[1].0 && pair[0].1 == pair[1].1)
+        {
+            // Two blocks give the same entry: the pattern is not what the
+            // direct solver assumes (each node pair once).
+            return None;
+        }
+        let mut column_start = vec![0; count + 1];
+        for &(column, _, _) in &entries {
+            column_start[column + 1] += 1;
+        }
+        for column in 0..count {
+            column_start[column + 1] += column_start[column];
+        }
+        let row_index: Vec<usize> = entries.iter().map(|&(_, row, _)| row).collect();
+        let mut source = vec![NONE; entries.len()];
+        let mut places: Vec<[u32; 9]> = vec![[NONE; 9]; extra.len()];
+        for (place, &(_, _, from)) in entries.iter().enumerate() {
+            let place = u32::try_from(place).ok().filter(|&p| p != NONE)?;
+            if from & EXTRA_BIT == 0 {
+                source[place as usize] = u32::try_from(from).ok()?;
+            } else {
+                let from = (from & !EXTRA_BIT) as usize;
+                places[from / 9][from % 9] = place;
+            }
+        }
+        Some(Self {
+            node_count: matrix.node_count(),
+            pattern_blocks: matrix.pattern_block_count(),
+            column_start,
+            row_index,
+            source,
+            extra_keys: extra.to_vec(),
+            extra_places: places,
+        })
+    }
+
+    /// The places of the nine entries of each block of `keys` (in
+    /// increasing order) outside the fixed pattern, `None` for a block the
+    /// layout lacks: a walk along the two ordered lists.
+    fn places<'a>(
+        &'a self,
+        keys: impl Iterator<Item = (usize, usize)> + 'a,
+    ) -> impl Iterator<Item = Option<&'a [u32; 9]>> + 'a {
+        let mut next = 0;
+        keys.map(move |key| {
+            while self.extra_keys.get(next).is_some_and(|&known| known < key) {
+                next += 1;
+            }
+            (self.extra_keys.get(next) == Some(&key))
+                .then(|| self.extra_places.get(next))
+                .flatten()
+        })
+    }
+
+    /// Whether `matrix` fits this layout: the same fixed pattern, and no
+    /// block outside it that the layout lacks.
+    fn covers(&self, matrix: &BlockMatrix) -> bool {
+        self.node_count == matrix.node_count()
+            && self.pattern_blocks == matrix.pattern_block_count()
+            && self
+                .places(matrix.extra_keys())
+                .all(|place| place.is_some())
+    }
+
+    /// The values of `matrix`'s lower triangle in this layout, zero where
+    /// it has no entry; `None` when it does not fit.
+    fn gather(&self, matrix: &BlockMatrix) -> Option<Vec<f64>> {
+        if self.node_count != matrix.node_count()
+            || self.pattern_blocks != matrix.pattern_block_count()
+        {
+            return None;
+        }
+        let blocks = matrix.pattern_blocks();
+        let read = |from: &u32| -> f64 {
+            if *from == NONE {
+                return 0.0;
+            }
+            let from = *from as usize;
+            blocks
+                .get(from / 9)
+                .and_then(|block| block.as_slice().get(from % 9))
+                .copied()
+                .unwrap_or(0.0)
+        };
+        #[cfg(feature = "parallel")]
+        let mut values: Vec<f64> = {
+            use rayon::prelude::*;
+            self.source
+                .par_iter()
+                .with_min_len(1 << 14)
+                .map(read)
+                .collect()
+        };
+        #[cfg(not(feature = "parallel"))]
+        let mut values: Vec<f64> = self.source.iter().map(read).collect();
+        let blocks = matrix.extra_entries().map(|(_, _, block)| block);
+        let keys = matrix.extra_keys();
+        for (place, block) in self.places(keys).zip(blocks) {
+            let places = place?;
+            for (place, value) in places.iter().zip(block.as_slice()) {
+                if let Some(slot) = values.get_mut(*place as usize) {
+                    *slot = *value;
+                }
+            }
+        }
+        Some(values)
+    }
+}
+
 /// One pattern analysed on the GPU.
 pub(super) struct Pattern {
+    layout: Layout,
     solver: biomech_cuda::SparseCholesky,
     order: Arc<Order>,
 }
 
-/// What a factorisation on the GPU found.
+/// What a factorisation found.
 pub(super) enum Outcome {
+    /// Factorised on the GPU.
     Factor(biomech_cuda::Factor),
     /// A pivot was not positive.
     NotPositiveDefinite,
-    /// The GPU failed; the CPU should factorise instead.
-    Failed,
+    /// The GPU failed and the CPU factorised instead: its factor, or `None`
+    /// when the matrix is not positive definite.
+    Cpu(Option<Llt<usize, f64>>),
 }
 
 impl Pattern {
-    /// Analyses the lower triangle's pattern `structure` on the GPU: in the
-    /// order `given` if there is one, else in the order of `lent` (the
-    /// search's last pattern) when it has the same unknowns and does not
-    /// fill the factor much more, else in an order cuDSS chooses. `None`,
-    /// with a warning, when the GPU cannot.
+    /// Analyses `matrix`'s pattern on the GPU for the free coordinates
+    /// `index` (`count` of them): with the blocks of `lent` (the search's
+    /// last pattern) too, if that at most doubles them; in the order `given`
+    /// if there is one, else in `lent`'s when it has the same unknowns and
+    /// does not fill the factor much more, else in an order cuDSS chooses.
+    /// `None`, with a warning, when the GPU cannot.
     pub(super) fn analyse(
-        structure: &SymbolicSparseColMat<usize>,
+        matrix: &BlockMatrix,
+        index: &[[usize; 3]],
+        count: usize,
         given: Option<Vec<usize>>,
         lent: Option<&Pattern>,
     ) -> Option<Self> {
@@ -78,64 +300,225 @@ impl Pattern {
                 return None;
             }
         };
+        let mut extra = matrix.extra_blocks();
+        if let Some(lent) = lent.filter(|lent| {
+            lent.layout.node_count == matrix.node_count()
+                && lent.layout.pattern_blocks == matrix.pattern_block_count()
+        }) {
+            let mut union = lent.layout.extra_keys.clone();
+            union.extend_from_slice(&extra);
+            union.sort_unstable();
+            union.dedup();
+            if union.len() <= KEEP_FACTOR * extra.len().max(1) {
+                extra = union;
+            }
+        }
+        let laying = Instant::now();
+        let layout = Layout::new(matrix, index, count, &extra);
+        LAYOUTS.fetch_add(1, Ordering::Relaxed);
+        LAYOUT_NANOS.fetch_add(laying.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        let Some(layout) = layout else {
+            warn("the stiffness's pattern could not be laid out");
+            return None;
+        };
         let pattern = biomech_cuda::LowerPattern {
-            n: structure.nrows(),
-            column_start: structure.col_ptr(),
-            row_index: structure.row_idx(),
+            n: count,
+            column_start: &layout.column_start,
+            row_index: &layout.row_index,
         };
         let analysed = |order: Option<&[usize]>| {
             let solver = biomech_cuda::SparseCholesky::analyse(device, pattern, order)?;
             let entries = solver.factor_entries()?;
             Ok::<_, biomech_cuda::CudaError>((solver, entries))
         };
-        let outcome = (|| {
-            if let Some(permutation) = given {
-                let (solver, entries) = analysed(Some(&permutation))?;
-                let order = Arc::new(Order {
-                    permutation,
-                    entries,
-                });
-                return Ok(Self { solver, order });
-            }
-            if let Some(lent) = lent.filter(|lent| lent.order.permutation.len() == pattern.n) {
-                let (solver, entries) = analysed(Some(&lent.order.permutation))?;
-                if entries as f64 <= REORDER_GROWTH * lent.order.entries as f64 {
-                    return Ok(Self {
-                        solver,
-                        order: Arc::clone(&lent.order),
+        let outcome =
+            (|| -> Result<(biomech_cuda::SparseCholesky, Arc<Order>), biomech_cuda::CudaError> {
+                if let Some(permutation) = given {
+                    let (solver, entries) = analysed(Some(&permutation))?;
+                    let order = Arc::new(Order {
+                        permutation,
+                        entries,
                     });
+                    return Ok((solver, order));
                 }
-            }
-            let (solver, entries) = analysed(None)?;
-            let permutation = solver.permutation();
-            Ok(Self {
+                if let Some(lent) = lent.filter(|lent| lent.order.permutation.len() == count) {
+                    let (solver, entries) = analysed(Some(&lent.order.permutation))?;
+                    if entries as f64 <= REORDER_GROWTH * lent.order.entries as f64 {
+                        return Ok((solver, Arc::clone(&lent.order)));
+                    }
+                }
+                let (solver, entries) = analysed(None)?;
+                let permutation = solver.permutation();
+                Ok((
+                    solver,
+                    Arc::new(Order {
+                        permutation,
+                        entries,
+                    }),
+                ))
+            })();
+        match outcome {
+            Ok((solver, order)) => Some(Self {
+                layout,
                 solver,
-                order: Arc::new(Order {
-                    permutation,
-                    entries,
-                }),
-            })
-        })();
-        outcome
-            .map_err(|error: biomech_cuda::CudaError| warn(&error.to_string()))
-            .ok()
+                order,
+            }),
+            Err(error) => {
+                warn(&error.to_string());
+                None
+            }
+        }
     }
 
-    /// Factorises the lower triangle `lower`, of this pattern.
-    pub(super) fn factorise(&self, lower: &SparseColMat<usize, f64>) -> Outcome {
+    /// Whether `matrix` can be factorised with this analysis.
+    pub(super) fn covers(&self, matrix: &BlockMatrix) -> bool {
+        self.layout.covers(matrix)
+    }
+
+    /// Factorises `matrix`, whose pattern this one covers, for the free
+    /// coordinates `index` (`count` of them).
+    pub(super) fn factorise(
+        &self,
+        matrix: &BlockMatrix,
+        index: &[[usize; 3]],
+        count: usize,
+    ) -> Outcome {
         counters::count(Counter::Factorisations);
         let started = Instant::now();
-        let outcome = self.solver.factorise(lower.val());
+        let gathering = Instant::now();
+        let gathered = self.layout.gather(matrix);
+        GATHERS.fetch_add(1, Ordering::Relaxed);
+        GATHER_NANOS.fetch_add(gathering.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        let outcome = match gathered {
+            None => Err("the matrix has a block its analysis lacks".to_owned()),
+            Some(values) => self
+                .solver
+                .factorise(&values)
+                .map_err(|error| format!("a factorisation on the GPU failed ({error})")),
+        };
+        let outcome = match outcome {
+            Ok(Some(factor)) => Outcome::Factor(factor),
+            Ok(None) => Outcome::NotPositiveDefinite,
+            Err(message) => {
+                warn(&message);
+                Outcome::Cpu(cpu_factor(matrix, index, count))
+            }
+        };
         counters::add(
             Counter::FactorisationNanos,
             started.elapsed().as_nanos() as u64,
         );
-        match outcome {
-            Ok(Some(factor)) => Outcome::Factor(factor),
-            Ok(None) => Outcome::NotPositiveDefinite,
-            Err(error) => {
-                warn(&format!("a factorisation on the GPU failed ({error})"));
-                Outcome::Failed
+        outcome
+    }
+}
+
+/// The CPU's factor of `matrix` on the free coordinates `index`, analysed
+/// afresh: what the GPU's failure falls back on. `None` when it is not
+/// positive definite.
+fn cpu_factor(matrix: &BlockMatrix, index: &[[usize; 3]], count: usize) -> Option<Llt<usize, f64>> {
+    let mut triplets = Vec::new();
+    for (row, column, block) in matrix.blocks() {
+        for a in 0..3 {
+            for b in 0..3 {
+                let (i, j) = (index[row][a], index[column][b]);
+                if i != usize::MAX && j != usize::MAX && i >= j {
+                    triplets.push(Triplet::new(i, j, block[(a, b)]));
+                }
+            }
+        }
+    }
+    let lower = SparseColMat::<usize, f64>::try_new_from_triplets(count, count, &triplets).ok()?;
+    let symbolic = SymbolicLlt::try_new(lower.symbolic(), Side::Lower).ok()?;
+    Llt::try_new_with_symbolic(symbolic, lower.as_ref(), Side::Lower).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use nalgebra::{Matrix3, Vector3};
+
+    use super::super::DirectSolver;
+    use super::*;
+
+    /// A chain of nodes, stiff on its diagonal, with the couplings `extra`
+    /// outside its pattern, one node partly held: the free coordinates,
+    /// their number and the matrix.
+    fn chain(extra: &[[usize; 2]]) -> (Vec<[usize; 3]>, usize, BlockMatrix) {
+        let count = 30;
+        let links: Vec<[usize; 2]> = (0..count - 1).map(|n| [n, n + 1]).collect();
+        let mut matrix = BlockMatrix::for_elements(count, &links);
+        for node in 0..count {
+            matrix.add(node, node, &(Matrix3::identity() * 40.0));
+        }
+        for (k, [a, b]) in links.iter().chain(extra).enumerate() {
+            let link = Matrix3::from_fn(|i, j| ((k * 7 + 3 * i + j) % 5) as f64 * 0.3 - 0.6);
+            matrix.add(*a, *b, &link);
+            matrix.add(*b, *a, &link.transpose());
+        }
+        let mut index = vec![[usize::MAX; 3]; count];
+        let mut free = 0;
+        for (node, place) in index.iter_mut().enumerate() {
+            for (axis, slot) in place.iter_mut().enumerate() {
+                if !(node == 4 && axis != 1) {
+                    *slot = free;
+                    free += 1;
+                }
+            }
+        }
+        (index, free, matrix)
+    }
+
+    #[test]
+    fn a_covering_pattern_solves_each_matrix_it_covers_as_the_cpu_does() {
+        if let Err(error) = biomech_cuda::device() {
+            eprintln!("skipped: {error}");
+            return;
+        }
+        let (index, count, first) = chain(&[[2, 17], [5, 29]]);
+        // As many couplings outside the pattern, so that keeping the
+        // first's too at most doubles them ([`KEEP_FACTOR`]).
+        let (_, _, second) = chain(&[[11, 23], [3, 19]]);
+        let Some(analysed) = Pattern::analyse(&first, &index, count, None, None) else {
+            panic!("the first pattern is analysed");
+        };
+        assert!(analysed.covers(&first));
+        assert!(!analysed.covers(&second));
+        // The second pattern keeps the first's blocks: it covers both.
+        let Some(covering) = Pattern::analyse(&second, &index, count, None, Some(&analysed)) else {
+            panic!("the covering pattern is analysed");
+        };
+        assert!(covering.covers(&first) && covering.covers(&second));
+        let held: Vec<[bool; 3]> = index
+            .iter()
+            .map(|place| place.map(|coordinate| coordinate == usize::MAX))
+            .collect();
+        let rhs: Vec<Vector3<f64>> = (0..index.len())
+            .map(|n| Vector3::new(n as f64, 1.0, -0.5 * n as f64))
+            .collect();
+        for matrix in [&first, &second] {
+            let Outcome::Factor(factor) = covering.factorise(matrix, &index, count) else {
+                panic!("positive definite, factorised on the GPU");
+            };
+            let mut free = vec![0.0; count];
+            for (node, value) in rhs.iter().enumerate() {
+                for axis in 0..3 {
+                    if let Some(slot) = free.get_mut(index[node][axis]) {
+                        *slot = value[axis];
+                    }
+                }
+            }
+            let Ok(gpu) = factor.solve(&free) else {
+                panic!("the GPU solves");
+            };
+            let cpu = DirectSolver::analyse(matrix, &held).and_then(|s| s.solve(matrix, &rhs));
+            let Some(cpu) = cpu else {
+                panic!("the CPU solves");
+            };
+            for (node, value) in cpu.iter().enumerate() {
+                for axis in 0..3 {
+                    if let Some(&x) = gpu.get(index[node][axis]) {
+                        assert!((x - value[axis]).abs() <= 1e-12 * value.norm().max(1.0));
+                    }
+                }
             }
         }
     }
