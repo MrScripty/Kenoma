@@ -3121,6 +3121,16 @@ No model number changed, so no chapter quote moves. **For the book lane (when `a
 **Not yet updated (for the book lane):** the glossary could add **membranous layer** (the superficial fascia between
 the two fat layers) and **superficial share**; `interfaces/interface-laws.md` could name the membranous layer as a
 second home of S T1.
+
+## From R49a (the relaxed muscle across its fibres; `reports/r49a-relaxed-muscle-transverse.md`)
+
+No quote changed. For the book lane:
+- `tissue/fibres.md` (the "Separate resistance to shear" item): `gennisson2010` Table 1's 1.58 / 5.86 kPa is one
+  volunteer (no. 1), and the biceps's 0.69 comes from the same volunteer's Table 2; say so. The same correction is due
+  in the register (`models/arm/register/tissue.toml`, "n = 5"), `tissue-spec.toml` and `tissue_viscoelastic.rs`.
+- `arm/skin-and-fat.md` (the probe section): the muscle in the probe block is R25b's isotropic 1 s fit, not the
+  solver's anisotropic, rate-dependent muscle; R49a's like-for-like reading (0.35–0.90 kPa against 0.77 needed at the
+  front of the upper arm; the triceps and forearm unmeasured across the fibres) when the next probe round reports.
 ## H2s — hand round H2s (one interossei lever for both hands; `reports/hand-h2s.md`)
 
 Applied in this round: `arm/grasp.md` (the lever, the worked example, the lab steps, the grip and bent-wrist numbers, the squeeze, the 30° gap, the summary; R46a's two suggestions), `arm/fingers.md` (T-G1's numbers, the phalanx loads, the ulnar block), `muscle/retinacula.md` (the restated window), `accuracy/disagreements.md` (the bent-wrist grip, the held tendons, the squeeze, the counts).

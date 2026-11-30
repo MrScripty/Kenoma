@@ -656,6 +656,17 @@ All listed, not sent.
 | medium | Schmidt CC et al. (2015) full text (`schmidt2015`, [10.2106/JBJS.N.01221](https://doi.org/10.2106/JBJS.N.01221)) | The footprint centroid's distance from the radius's axis (11.0 ± 2.1 mm) and its bearing, per arm and sex: the variant's 10.1 mm shaft cylinder and supination-lever failure | E1 1 | library |
 | medium | Bernholt DL et al. (2020) footprint outlines, or Kacena-Merrell's full text (`kacena-merrell2026`) | The ECRL footprint's area centroid (only its two ends are printed); the model's midpoint is 0.5 mm of axis distance short of Murray's smallest arm | E1 4 | authors / library |
 
+### 1.R49a From R49a (the relaxed muscle across its fibres; the MULTIS probe like for like, `r49a-relaxed-muscle-transverse.md`)
+
+Listed, not sent.
+
+| Pri | Item | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | A new measurement: shear-wave elastography with the transducer across the fibres (and along, at the same sites) of the triceps, the forearm flexors and extensors, biceps and brachialis; arm straight, supine or prone as MULTIS; one scanner with its band stated; both sexes, reported apart | The transverse shear modulus μ_T of the muscles under the probe at UA_P, LA_A and LA_P (unmeasured; the model uses brachialis's ratio, derived), and per-sex values (none exists) | R49a 1, 4, 5 | an SWE group (Gennisson's, Nordez's or Mäkelä's) |
+| medium | Chino K et al. (2017) full text (`chino2017`, [10.1111/cpf.12315](https://doi.org/10.1111/cpf.12315)) | Biceps transverse and longitudinal SWE values, 31 men | R49a 1.1 | library |
+| medium | Papazoglou S et al. (2006) (`papazoglou2006`, [10.1002/mrm.20993](https://doi.org/10.1002/mrm.20993)) and Guo J et al. (2016) (`guo2016`, [10.1002/mrm.25740](https://doi.org/10.1002/mrm.25740)) full texts | The biceps's perpendicular MRE modulus with its posture, frequency and sex; the leg's transverse-plane μ12 by sex | R49a 1.2 | library |
+| low | A new measurement: Yamada's skin-shear protocol (`yamada2024`) away from superficial veins on the forearm and upper arm, depth-resolved fraction of the skin's shift, both sexes | T-F7 like for like off a vein (no such measurement exists) | R49a 6 | an ultrasound group (Yamada's; Padova's fascia group) |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
