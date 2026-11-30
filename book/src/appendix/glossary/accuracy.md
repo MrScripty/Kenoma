@@ -112,6 +112,8 @@
 
 **SD score** — the model's value less the measured mean, divided by the measured standard deviation: how many standard deviations the model lies from the average subject. The CT fit calls it a residual.
 
+**Sexes weighted equally** — the rule that an average across people counts the women's mean and the men's mean once each, whatever their numbers: in a mean of two women and one man, the man counts as much as the two women together. Every table keeps each person's sex, "not reported" where the source is silent, so the sexes can be separated later.
+
 **Subject metadata** — who was measured for a value: how many, their sex, age and size, and the method; kept so that the model can later be fitted to a person or a group.
 
 **Symmetric** — said of a matrix whose entry in row $i$, column $j$ equals the one in row $j$, column $i$.

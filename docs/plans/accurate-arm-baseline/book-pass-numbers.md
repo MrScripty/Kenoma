@@ -1650,6 +1650,16 @@ No chapter number moves: H1 is still the default, and the grasp, grip-strength a
 - **Solving chapters, what made the curl dear:** a binding over 459 mm² next to the extended olecranon cost the first balance 4.5 times its iterations and 18 times its line-search trials, and the curl to 0.66 s 2.1 times round 19's. With the measured footprint the curl takes 12,340 iterations (round 19: 12,763); to 0.66 s 2,606 (2,106). A 10⁻⁵ change of one solver constant moves the 12 steps' count by 12–27 %.
 - **Staged ECRB's curl to the end:** motion met (0.12° off, stray 1.21°), contact not (1.06 mm between kept pairs; ECRL in ECRB 1.83 mm); 16,000 iterations against the default's 12,340, the hold's last 0.3 s 3.3 times. Replaces round 19's "stopped at 1.235 s" figures once the book describes the staged body.
 
+## From tissue round 21 (the bodies on M1's passive curve, ECRB against ECRL as built, the whole triceps against Murray; `reports/tissue-round21.md`)
+
+- **"Only the line muscles" / "the tissue's fibres keep the published curve"** (`joints/passive-elbow.md` lines about 132 and 199; `arm/limits.md`, "Two passive curves"; the glossary's *strain at F0*): no longer so. The bodies' fibres take their line muscle's curve, `persad2021`'s (shape 9.86, strain 0.50 at F0), since it is stress against sarcomere length (the lead's decision). One curve, two scales of model.
+- **The relaxed triceps' mismatch** (`accuracy/disagreements.md`, "A mismatch printed, not tested", 177.5 N against 8.8 N): in the re-recorded curl the relaxed lateral head's body pulls **53.2 N** at the end against its line's 8.8 N (long 11.1 against 5.7, medial 9.8 against 4.4). What is left is the body's spread of fibre stretch (relaxed at 110°, 35 % of its volume beyond l 1.2, its longest cube 1.80) on a curve that is extrapolated beyond l 1.34 (R43a), not two curves.
+- **The recorded curl** (`solving/inertia.md`, "the recording made on 28 November 2026"; `tissue/muscle-3d.md` wherever T20 9.6's numbers are quoted): re-recorded on 29 November 2026 (tissue round 21, on the base with carpus round 7 and H2k): MET, 0.05° off 110°, stray 1.52° in the lead-in and 1.55° from the move's start; into bone 0.40 mm, kept pairs 1.00 mm and surfaces 1.00 mm (the long head of triceps in the lateral head at 0.75 s, just under the 1 mm limit; two earlier runs of this round 0.68 mm); 16,817 iterations, 1,223 searches, 38,712 factorisations, 39,646 line-search trials; model-error estimate −20.3 N·m at 1.70 s; end activations BL 0.377, BS 0.231, BA 0.608, BR 0.424, ECRL 0.192; brachialis 207.1 N; 5,293 s of steps at 45 W.
+- **The long head's leverage** (`tissue/attachment.md`, "A cost to its leverage", 16.5 mm alone at 60°): that was one head on 5 mm cubes. Alone on the curl's 8 mm cubes it is 19.1 mm, and beside the other two heads 21.9 mm. **The like-for-like figure is the whole triceps** (`murray2002` measured the muscle as one, with one wire): the three bodies together give a peak of **23.5 mm at 30°**, against 23 ± 3 mm (18–28) at 44° (31–62°) in ten arms (five male, five female), falling to 12.3 mm at 120° (the line muscles: 20.7–20.8 mm at every angle). New test, passing.
+- **Staged bodies and their neighbours** (tissue chapter, wherever the staged ECRB or the interface laws are described): the atlas drew ECRB 1.23 mm inside ECRL, and the sliding interface between them keeps its rest gap, so the overlap stayed 1.0–1.3 mm at rest and grew to 1.83 mm in round 20's curl. The builder now pushes a staged body out of the committed ones, which keep their shapes (0.00 mm left; at most 1.29 mm moved; volume kept). ECRB's elbow lever is unchanged (+4.2 / +4.9 / +4.7 mm at 60 / 85 / 110°; Ettema's three arms).
+- **ECRB's curl** (replaces round 20's "contact not (1.06 mm; ECRL in ECRB 1.83 mm)"): on the pushed shape and the new curve, motion met (0.26° off, stray 2.05°), ECRL in ECRB 0.76 mm at worst, but the curl fails contact in the triceps (long head 1.92 mm in the lateral head at 0.85 s; medial head 1.13 mm into the humerus); 28,774 iterations against the default's 18,118 on the same base (×1.59). ECRB stays staged.
+- **Glossary** (check first): **rest gap** (of an interface law: the gap it keeps).
+
 ## From hand round H2d (`reports/hand-h2d.md`)
 
 No chapter number moves: H1 is still the default. For the staged hand section:
@@ -2762,6 +2772,53 @@ Written on 2026-11-29 (**done**: in the book). Every number is a laboratory's ow
 - **`muscle/retinacula.md` or wherever the held wrap is explained** (check): a held cord's unrolled length must stay positive; where a model's points pass each other about the axis and the ends sit at different heights along it, the length jumps by twice the rise (the reason for H2l's fix).
 - **`joints/fitting-to-ct.md`** (not done): the variants `carpus-ct-bias` and `pisiform-atlas-seat` read `carpus_seating_jr20_thumb.json` and `_jr15_thumb.json`, their seats with the default's thumb ray carried on their trapezia.
 - **Glossary** (check first): **held pulley** (a tendon held at a joint at the distance of its moment arm, standing for a sheath's pulleys together).
+
+## W8 (book pass for carpus round 7, hand rounds H2j, H2k and H2l, lane LS1 and lane L1; `reports/book-w8.md`)
+
+Written into the book on 2026-11-29. Every number comes from a merged report; none was re-measured. "CR7" is `reports/carpus-round7.md`, "H2j", "H2k", "H2l" the hand reports, "LS1" `reports/sharing-ls1.md`. *Derived* marks this lane's arithmetic. No chapter-number test pins any of them; the test that prints each is named, so a later pass can pin it.
+
+**`muscle/load-sharing.md`** (research update rewritten; check, leaves-out, summary)
+- Curl: 1.61 and 1.13 from the recording's last frame (110.1°); 1.56 and 1.12 from the line controller at the same posture (LS1 summary 2, 3.2; `flexor_sharing::survey_what_sets_the_elbow_flexors_shares`, ignored).
+- Naito's posture: supine −78.2°, prone +70°; 1.72 m, 65 kg (LS1 1.1, judged).
+- T1–T3 table: palm up 4.8 N·m 1.29 / 0.20 / 0.42 / 0.32 against 0.36–1.80 / 0.06–1.19 / 0–0.89 / 0–0.80; 7.2 N·m 1.34 / 0.18 / 0.48 / 0.36 against 0.30–1.20 / 0.17–0.95 / 0.04–0.58 / 0.07–0.76; palm down BA/BL 20–31, BR/BL 1.00 against 14 and 5.4, 4.1 and 2.8; T2 7 of 16, 0.5–1.7 SD low, BR −2.33; T3 0.33 / 0.50 against biceps 0.05 (0.08) / 0.15 (0.16), BR 0.43 (0.26) / 0.82 (0.29), BA 0.86 (0.34) / 1.03 (0.34), biceps +3.6 SD (LS1 summary 1, 2.1, 2.2; the four `flexor_sharing` tests).
+- Prone bars read by LS1: BL 7.8 ± 6.0, BS 5.1 ± 6.7, BA 42.4 ± 15.5, BR 22 ± 9 % (LS1 1.2). Grinspan: 1.799 m, 84.7 kg, MVC 61.1 N·m (LS1 1.1).
+- Elbow angle: BA/BL 1.14 / 1.16 at 30 / 60° against 0.89; BR/BL 0.68 at 15° nearer neutral (LS1 3.2, survey).
+- T2 amplitude: 15.6 % of 46.1 N·m; EMG 35–48 % (LS1 2.1).
+- Held / balanced table: Naito palm up BR/BL 1.02 / 0.48, BA/BL 1.64 / 1.34; curl end posture BR/BL 1.12 / 0.62, BA/BL 1.56 / 1.29 (LS1 3.2, survey).
+- Levers: BR +10.6, BL −3.8 mm supine; BR −10.0, BL −10.7 mm prone; PT 0.235 activation; floor −0.15 N·m; BR 0.034 with it cancelled (LS1 3.2, 3.3).
+- Capacity table: BL 12.9 N·m 26 %, l 0.735, 0.755; BS 1.6, 3 %, 0.556, 0.141; BA 21.9, 44 %, 0.923, 0.944; BR 13.1, 26 %, 1.083, 0.971 (LS1 3.1). Peaks 46.1 / 28.2 / 76.9 mm against 47 ± 4 / 26 ± 3 / 77 ± 7 (LS1 3.1).
+- Cost table: as LS1 3.4. Measured BS/BL 0.58 and BA/BL 0.85 (LS1 3.4; derived from Naito's regressions 23.8 / 41.3 and 35.0 / 41.3).
+- Evidence: `vanbolhuis1999` n 7, 20 N, 16 directions, r about 0.75; `borzelli2013` 9 people (5 M, 4 F; 8 analysed), R² 0.02 ± 0.20 against 0.65 (LS1 4; registry notes).
+
+**`accuracy/disagreements.md`**
+- New elbow entry for LS1's four tests (numbers above); elbow summary.
+- CT: 4 of 17 (3 before CR7); the re-seat's FCU check now failed by the committed model too (+2.12 SD, CR7 3.3), not re-judged since (no report does).
+- T-F2 palmar 37.7 N (H2j section 2 table), +2.4 SD *derived* ((37.7 − 27.9) / 4.1 = 2.39); index spread 21.7 N, −0.37 SD (H2j section 2 table). Ignored tests 126 (H2l section 5).
+- Across studies −1.56 SD extension, +1.29 flexion; Holzbaur flexion 0.85 (H2k section 5).
+
+**`arm/limits.md`**: across studies −1.56, Holzbaur 0.85 (H2k 5); new group 8 (LS1 numbers above); eight groups; tenodesis passing in the summary.
+
+**`arm/carpus.md`**: the re-seat's staging after CR7 (+2.12, CR7 3.3); the variants' thumb seat 0.54 mm (H2l section 3).
+
+**`joints/fitting-to-ct.md`**: 4 of 17 (CR7 3.3); the seat files `carpus_seating_h2k.json`, `_jr20_thumb.json`, `_jr15_thumb.json` (H2k 1.2, H2l 3; `models/arm/spec.toml`, `variants.toml`). No number `joints_ct_fit.rs` reads was changed.
+
+**`muscle/whole-arm-1d.md`** (wrist strength)
+- APL 5.0 mm against 6.8 (1.9), 19.3 against 23.6 (2.5); was 7.4 and 22.2 (H2k section 5).
+- Table: 10.48 (−0.26), 7.89 (−0.73), 6.71 (−1.09), 17.0 (+1.60) (H2k section 5; `atlas_forearm` Delp tests); the row's 5.48 (−1.83), 16.0 (+1.35) kept as history (CR5).
+- Across studies −1.56 / +1.29 / +0.12 / −0.47 (H2k 5; `wrist_strength_compared_with_every_isometric_study_of_men`); Holzbaur flexion 0.85 (H2k 5), extension 0.45 kept, labelled an earlier round.
+
+**`arm/fingers.md`**
+- CT table: man 0.5, women 0.25 each; mean moved ≤ 1.0 mm and 2.3°; scale 1.0745; index 46.1 / 24.6 / 20.7 mm (H2j section 2; H2j's book-pass entry for the 20.7).
+- Pulley ends: 0.4–4.2 mm at 71–84° (H2l 1, summary); A2 far edge 16.2 (1.8) of 39.5 (5.5) mm, 0.59 (H2l 1.3); 10 mm judged before the knuckle (H2l 1.3); 1,492 sweeps, 85 breaks before (H2l 1.5; `hand_h2k::every_hand_path_is_continuous_over_every_joint_it_crosses`).
+- T-F2 palmar 37.7 N, +2.4 *derived*; spread 21.7 N, −0.37 SD (H2j 2).
+
+**`muscle/retinacula.md`** (new section "When a held tendon's ends pass each other"): F = 8.19 − 16.63 q mm, 0.4925 rad = 28.2°, rise 0.40 mm, jump 0.80 mm (H2l 1.1); 1.98 and 20.40 mm (H2l 1.4); 1,492 sweeps, 85 breaks (H2l 1.5).
+
+**`accuracy/evidence.md`**: the load-sharing case (1.62 *derived* from tissue round 20's activations; 0.85; 1.34 against 0.30–1.20; 0.48 → 1.02, LS1 3.2); the pisiform seat (+2.12, CR7 3.3); H2k's thumb (2.5 mm, H2k summary); spread 21.7 N, −0.37 (H2j 2).
+
+**`solving/trust.md`**: one sentence on the split (LS1's four tests; Frey-Law at 90°, +0.68 SD, L1).
+
+**Glossary**: activation floor, balanced joint, held joint (`muscle.md`); sexes weighted equally (`accuracy.md`); carried by, A2 pulley (`arm.md`); held pulley and sesamoid extended.
 
 ## H2m — hand round H2m (the bent-wrist grip like for like; what gives way in the thumb's pinches; `reports/hand-h2m.md`)
 

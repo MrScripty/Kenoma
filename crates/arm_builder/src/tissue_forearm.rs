@@ -17,7 +17,10 @@
 //! part is staged until it is validated, then on by default). With them go
 //! the laws of the interface table's pairs whose two bodies are then built.
 //! Their surfaces are not relaxed against the nine committed bodies (the
-//! relaxation would move those); the report gives the overlap left.
+//! relaxation would move those): since tissue round 21 each is pushed out of
+//! them instead, the committed bodies keeping their shapes
+//! (`tissue_overlap::push_out`); the report gives the overlap before and
+//! after.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -36,6 +39,7 @@ use serde::Deserialize;
 use crate::atlas::Atlas;
 use crate::surface::{Bone, Surface};
 use crate::tissue::{as_written, main_part, rounded, surface_definition, write_json, Sizes};
+use crate::tissue_overlap;
 use crate::{emit, read, BuildError};
 
 #[derive(Debug, Deserialize)]
@@ -488,6 +492,51 @@ pub fn build(
                 staged.name, staged.origin
             )));
         }
+        // Tissue round 21: the staged body pushed out of the committed
+        // bodies, which keep their shapes (the atlas drew ECRB 1.2 mm inside
+        // ECRL, more than the curl allows between paired bodies); its ends
+        // stay where they are.
+        let mut ends = vec![false; surface.mesh.vertices().len()];
+        for &v in origin.iter().chain(&cap) {
+            ends[v] = true;
+        }
+        let committed_meshes: Vec<TriangleMesh> = committed
+            .muscles
+            .iter()
+            .map(|m| m.surface.mesh())
+            .collect::<Result<_, _>>()
+            .map_err(|error| BuildError::Atlas(format!("a committed body: {error}")))?;
+        let bone_meshes: Vec<TriangleMesh> = committed
+            .bones
+            .iter()
+            .map(|b| b.surface.mesh())
+            .collect::<Result<_, _>>()
+            .map_err(|error| BuildError::Atlas(format!("a bone: {error}")))?;
+        let pushed = tissue_overlap::push_out(&surface.mesh, &ends, &committed_meshes)?;
+        let in_bone = |mesh: &TriangleMesh| -> Result<f64, BuildError> {
+            Ok(
+                tissue_overlap::deepest(std::slice::from_ref(mesh), &[ends.clone()], &bone_meshes)?
+                    [0]
+                .0,
+            )
+        };
+        let (bone_before, bone_after) = (in_bone(&surface.mesh)?, in_bone(&pushed.mesh)?);
+        let pushed_note = format!(
+            "Pushed out of the committed bodies, which keep their shapes (tissue round 21): its \
+             deepest free point inside one {:.2} mm before, {:.2} mm after ({} rounds; clearance \
+             {} mm, chosen); {} vertices moved, at most {:.2} mm, {:.2} mm on average by area; \
+             the volume kept. Deepest inside a bone (not pushed) {:.2} mm before, {:.2} mm after.",
+            pushed.before * 1e3,
+            pushed.after * 1e3,
+            pushed.rounds,
+            tissue_overlap::STAGED_CLEARANCE * 1e3,
+            pushed.moved,
+            pushed.largest * 1e3,
+            pushed.mean_moved * 1e3,
+            bone_before * 1e3,
+            bone_after * 1e3,
+        );
+        let surface = Surface::new(pushed.mesh);
         let area = |vertices: &[usize]| vertices.iter().map(|&v| surface.area[v]).sum::<f64>();
         // The line muscle's volume (its atlas surface, whole, at the size
         // `spec.toml` gives it), which sets its peak force.
@@ -583,6 +632,7 @@ pub fn build(
             cube_edge: Some(staged.cube_edge_mm * 1e-3),
             origin_tendon,
         });
+        let _ = writeln!(report, "  {pushed_note}");
         if !staged.note.is_empty() {
             let _ = writeln!(report, "  {}", staged.note);
         }
