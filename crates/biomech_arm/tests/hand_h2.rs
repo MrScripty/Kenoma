@@ -501,10 +501,14 @@ struct SmutzProjection {
 /// with `F` the line's direction towards the muscle. Smutz's levers are
 /// then `m` along his flexion axis (the MCP's flexion axis made square to
 /// the metacarpal's long axis; valerocuevas2003's description) and his
-/// abduction axis (square to both). `c` is the point of the long axis
-/// nearest the common perpendicular of the model's flexion and abduction
-/// axes (judgement, as in `tools/research/h2h/h2h_cmc_levers.py`, which
-/// laid the levers by the inverse of this).
+/// abduction axis (square to both). `c` is, since hand H2l, the midpoint of
+/// the common perpendicular of the model's flexion and abduction axes: the
+/// point nearest both measured axes, at the joint between the trapezium and
+/// the metacarpal that crisco2015 puts them in (derived, as in
+/// `tools/research/h2h/h2h_cmc_levers.py`, which laid the levers by the
+/// inverse of this). Until hand H2l it was that point moved onto the
+/// metacarpal's long axis (hand H2h's judgement), 9.6 mm from the flexion
+/// axis once the ray sat on the trapezium (hand H2k).
 fn smutz_projection(arm: &Arm, muscle: &str) -> Result<SmutzProjection, Box<dyn Error>> {
     let mut q = arm.reference_pose();
     for name in [
@@ -554,13 +558,12 @@ fn smutz_projection(arm: &Arm, muscle: &str) -> Result<SmutzProjection, Box<dyn 
     if e_a.dot(&u_aa) < 0.0 {
         e_a = -e_a;
     }
-    // The common perpendicular's midpoint, then onto the long axis.
+    // The common perpendicular's midpoint.
     let w = p_fe - p_aa;
     let (b, d, e) = (u_fe.dot(&u_aa), u_fe.dot(&w), u_aa.dot(&w));
     let den = 1.0 - b * b;
     let (s, t) = ((b * e - d) / den, (e - b * d) / den);
-    let mid = ((p_fe + u_fe * s) + (p_aa + u_aa * t)) / 2.0;
-    let c = p_rot + e_l * e_l.dot(&(mid - p_rot));
+    let c = ((p_fe + u_fe * s) + (p_aa + u_aa * t)) / 2.0;
     // The line across the axial rotation.
     let points = hand
         .muscles
