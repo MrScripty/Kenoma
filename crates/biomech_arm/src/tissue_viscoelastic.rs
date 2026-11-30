@@ -24,8 +24,8 @@
 //!   (`tissue-spec.toml`, labelled measured or derived there and in the
 //!   register): brachialis 0.2696, measured (Gennisson et al. 2010, Table
 //!   1, 1.58 ± 0.15 kPa across against 5.86 ± 0.20 kPa along, supersonic
-//!   shear imaging, n = 5); both heads of biceps 0.6914, derived from the
-//!   same study's wave speeds (2.27 against 2.73 m/s, Table 2); every other
+//!   shear imaging, one volunteer, n = 1); both heads of biceps 0.6914,
+//!   derived from the same volunteer's wave speeds (2.27 against 2.73 m/s, Table 2); every other
 //!   muscle brachialis's, derived; [`TRANSVERSE_RATIO`] where a definition
 //!   states none. `:r` gives every muscle `r`, `:uniform` every muscle
 //!   [`TRANSVERSE_RATIO`] (round P14's `matrix-anisotropic`). The
@@ -75,8 +75,8 @@ pub const MATRIX_SERIES: [(f64, f64); 7] = [
 ];
 
 /// Cross-fibre over along-fibre shear modulus of relaxed muscle: the
-/// brachialis at rest, 1.58 / 5.86 kPa (`gennisson2010`, proposed id,
-/// Table 1). The biceps' group velocities in the same study (2.27 against
+/// brachialis at rest, 1.58 / 5.86 kPa (`gennisson2010`, Table 1: one
+/// volunteer, n = 1, sex not reported). The biceps' group velocities in the same study (2.27 against
 /// 2.73 m/s, Table 2) would give 0.69: the ratio is uncertain by that much.
 pub const TRANSVERSE_RATIO: f64 = 1.58 / 5.86;
 
