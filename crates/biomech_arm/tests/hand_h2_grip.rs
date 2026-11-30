@@ -23,6 +23,7 @@ mod common;
 
 use std::error::Error;
 
+use biomech::control::share_load;
 use biomech::joint::{element_forces, ForceElement, SkeletonState};
 use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
@@ -150,9 +151,17 @@ enum Measure {
     /// contacts on the far half only; a pad on the palm's half presses the
     /// half the palm does.
     Split,
+    /// A two-bar dynamometer (hand round H2t; Jamar, MIE): the fingers
+    /// close on the moving bar, the palm rests on the fixed one, and the
+    /// space between them holds nothing. The push along the squeeze of the
+    /// contacts on the far half (the moving bar's face); a pad on the palm's
+    /// half has nothing to press on and takes no force.
+    TwoBar,
 }
 
-/// [`largest_grip`], maximising `measure`.
+/// [`largest_grip`], maximising `measure`. The grip is the LP's optimum;
+/// the contact and muscle forces returned are those of least squared
+/// activation among the optima ([`grip_by_least_activation`]).
 #[allow(clippy::type_complexity)]
 fn largest_grip_by(
     arm: &Arm,
@@ -163,30 +172,106 @@ fn largest_grip_by(
     friction: bool,
     measure: Measure,
 ) -> Result<(f64, Vec<(PhalanxContact, f64)>, Vec<(String, f64)>), Box<dyn Error>> {
+    let chosen =
+        grip_by_least_activation(arm, handle, q, blocked, deviation_held, friction, measure)?;
+    Ok((chosen.grip, chosen.forces, chosen.pattern))
+}
+
+/// How far below the LP's optimum the least-activation choice holds the
+/// grip, as a fraction of it (judged: far below anything printed, and
+/// above the simplex's rounding so that the optimum's face is reached).
+const OPTIMUM_SLACK: f64 = 1e-7;
+
+/// The largest shortfall of the least-activation choice from its request,
+/// as a fraction of the grip (judged: far below the printed precision).
+const CHOICE_TOLERANCE: f64 = 1e-5;
+
+/// The scale of a contact's column in the least-activation choice, in
+/// newtons (judged): a contact's force counts in the summed squares as
+/// (force / this)², per newton squared a hundredth to a thousandth of a
+/// muscle's (whose capacity is a few hundred newtons), so the choice is the
+/// muscles' least squared activation, the contacts' smallest forces
+/// breaking ties. At 3e3 and 1e4 the shares printed agree to every digit;
+/// at 3e4 and above the load sharing no longer converges (its scaled joint
+/// equations grow too ill-conditioned).
+const CONTACT_SCALE: f64 = 1e4;
+
+/// One grip chosen among the LP's optima ([`grip_by_least_activation`]).
+struct GripChoice {
+    /// The LP's optimum (N).
+    grip: f64,
+    /// Each contact's normal force (N), of the least-activation choice.
+    forces: Vec<(PhalanxContact, f64)>,
+    /// Each contact's tangential (friction) force along its cone's plane,
+    /// signed, as a fraction of μ times its normal force: ±1 on the cone's
+    /// edge, 0 along the normal.
+    tilt: Vec<f64>,
+    /// The share of the grip that the contacts' tangential forces give.
+    friction_share: f64,
+    /// Each muscle's force (N), of the least-activation choice.
+    pattern: Vec<(String, f64)>,
+    /// The summed squared activations (force over capacity) of the choice,
+    /// and of the LP's own vertex.
+    effort: f64,
+    vertex_effort: f64,
+    /// Each contact's normal force (N) at the LP's own vertex.
+    vertex_forces: Vec<f64>,
+}
+
+/// The grip LP's pieces in pose `q` ([`grip_by_least_activation`]): the
+/// contacts within reach (on a [`Measure::TwoBar`] handle only those on its
+/// far half), each contact's two friction-cone edges (its index, the push's
+/// direction and its tangential part), the muscles crossing the finger
+/// joints, the joints balanced, and the rows: one per joint (muscle moment
+/// arms, then each edge's generalised force), and last the measure's
+/// reading of each edge (zero for the muscles). Also the squeeze's
+/// direction (world).
+struct GripRows {
+    contacts: Vec<PhalanxContact>,
+    edges: Vec<(usize, Vector3<f64>, Vector3<f64>)>,
+    muscles: Vec<String>,
+    coordinates: Vec<usize>,
+    rows: DMatrix<f64>,
+    reading: Vec<f64>,
+    normal: Vector3<f64>,
+}
+
+fn grip_rows(
+    arm: &Arm,
+    handle: &Handle,
+    q: &DVector<f64>,
+    deviation_held: bool,
+    friction: bool,
+    measure: Measure,
+) -> Result<GripRows, Box<dyn Error>> {
+    let kinematics = arm.model.skeleton().kinematics(q)?;
+    let hand = arm.body("hand").ok_or("no hand")?;
+    let normal = kinematics.rotation(hand.link)? * handle.normal;
+    let axis = kinematics.rotation(hand.link)? * handle.axis;
     let contacts: Vec<PhalanxContact> = handle
         .contacts(arm, q)?
         .into_iter()
         .filter(|c| c.gap < REACH)
+        .filter(|c| measure != Measure::TwoBar || c.normal.dot(&normal) > 0.0)
         .collect();
     let mut coordinates = finger_coordinates(arm)?;
     if deviation_held {
         coordinates.retain(|&c| !arm.coordinates[c].name.ends_with("mcp_deviation"));
     }
     let muscles = crossing(arm, &coordinates, q)?;
-    let kinematics = arm.model.skeleton().kinematics(q)?;
-    let hand = arm.body("hand").ok_or("no hand")?;
-    let normal = kinematics.rotation(hand.link)? * handle.normal;
-    let axis = kinematics.rotation(hand.link)? * handle.axis;
     // Each contact pushes within its friction cone, in the plane square to
     // the handle's axis (hand H2c): along the normal, tilted by ± μ towards
     // the handle's tangent; μ = 0 leaves the normal alone.
     let mu = if friction { handle.friction } else { 0.0 };
-    let edges: Vec<(usize, Vector3<f64>)> = contacts
+    let edges: Vec<(usize, Vector3<f64>, Vector3<f64>)> = contacts
         .iter()
         .enumerate()
         .flat_map(|(k, c)| {
             let tangent = axis.cross(&c.normal).normalize();
-            [(k, c.normal + tangent * mu), (k, c.normal - tangent * mu)]
+            [
+                (k, c.normal + tangent * mu, tangent * mu),
+                (k, c.normal - tangent * mu, -tangent * mu),
+            ]
         })
         .collect();
     let (m, n) = (muscles.len(), edges.len());
@@ -196,19 +281,65 @@ fn largest_grip_by(
             rows[(i, j)] = common::moment_arm(arm, muscle, &arm.coordinates[c].name, q)?;
         }
     }
-    for (e, (k, direction)) in edges.iter().enumerate() {
+    let mut reading = vec![0.0; n];
+    for (e, (k, direction, _)) in edges.iter().enumerate() {
         let contact = &contacts[*k];
         let push = generalised(arm, &contact.body, &contact.point, direction, q)?;
         for (i, &c) in coordinates.iter().enumerate() {
             rows[(i, m + e)] = push[c];
         }
-        rows[(coordinates.len(), m + e)] = match measure {
-            Measure::Squeeze => direction.dot(&normal),
+        reading[e] = match measure {
+            Measure::Squeeze | Measure::TwoBar => direction.dot(&normal),
             Measure::Normal => 1.0,
             Measure::Split if contact.normal.dot(&normal) > 0.0 => direction.dot(&normal),
             Measure::Split => 0.0,
         };
+        rows[(coordinates.len(), m + e)] = reading[e];
     }
+    Ok(GripRows {
+        contacts,
+        edges,
+        muscles,
+        coordinates,
+        rows,
+        reading,
+        normal,
+    })
+}
+
+/// The largest grip (`measure`) the finger muscles can hold in pose `q`,
+/// and among the muscle and contact forces that hold it, those of least
+/// summed squared activation (hand round H2t; the lead's decision on H2s).
+///
+/// The grip LP's optimum is a vertex, and its optimum is not unique: many
+/// sets of muscle and contact forces hold the same largest grip. H2s found
+/// the vertex's per-finger phalanx loads far from `neumann2019grip`'s. The
+/// model's own criterion for sharing a load among muscles is least summed
+/// squared activation (`biomech::control::share_load`, which the
+/// controller uses), so the choice among the optima is made by it: the
+/// joint balances and the grip at the optimum (less [`OPTIMUM_SLACK`]) are
+/// the request, each muscle's column its moment arms times its capacity
+/// (activation 0 to 1, rigid tendon, no passive force, as the LP has), and
+/// each friction-cone edge a column scaled by [`CONTACT_SCALE`].
+fn grip_by_least_activation(
+    arm: &Arm,
+    handle: &Handle,
+    q: &DVector<f64>,
+    blocked: &[&str],
+    deviation_held: bool,
+    friction: bool,
+    measure: Measure,
+) -> Result<GripChoice, Box<dyn Error>> {
+    let GripRows {
+        contacts,
+        edges,
+        muscles,
+        coordinates,
+        rows,
+        reading,
+        normal,
+    } = grip_rows(arm, handle, q, deviation_held, friction, measure)?;
+    let (m, n) = (muscles.len(), edges.len());
     let mut goal = DVector::zeros(coordinates.len() + 1);
     goal[coordinates.len()] = 1.0;
     let mut upper = Vec::with_capacity(m + n);
@@ -221,14 +352,78 @@ fn largest_grip_by(
     }
     upper.extend(std::iter::repeat_n(1e4, n));
     let (grip, x) = common::lp::largest(&rows, &goal, &upper).ok_or("no solution")?;
-    // Each contact's normal force: the sum over its two edges.
-    let mut normals = vec![0.0; contacts.len()];
-    for (e, (k, _)) in edges.iter().enumerate() {
-        normals[*k] += x[m + e];
+    // The least squared activation among the optima: columns in units of
+    // activation (muscles) and of CONTACT_SCALE (contacts).
+    let mut columns = rows.clone();
+    for (j, capacity) in upper.iter().enumerate().take(m) {
+        let scaled = columns.column(j) * *capacity;
+        columns.set_column(j, &scaled);
     }
-    let forces = contacts.into_iter().zip(normals).collect();
-    let pattern = muscles.into_iter().zip(x[..m].iter().copied()).collect();
-    Ok((grip, forces, pattern))
+    for e in 0..n {
+        let scaled = columns.column(m + e) * CONTACT_SCALE;
+        columns.set_column(m + e, &scaled);
+    }
+    let wanted = &goal * (grip * (1.0 - OPTIMUM_SLACK));
+    let shared = share_load(&columns, &DVector::zeros(rows.nrows()), &wanted);
+    let missed = shared.shortfall.amax();
+    // The request is the optimum's own face, so it is met to rounding or
+    // nearly: a shortfall within CHOICE_TOLERANCE of the grip is accepted
+    // whether or not the load sharing reports convergence (at 40° of wrist
+    // flexion it stops 5.6e-4 N short of 197 N, unconverged).
+    if missed > CHOICE_TOLERANCE * grip.max(1.0) {
+        return Err(format!(
+            "no least-activation grip at the optimum {grip:.3} N (shortfall {missed:.3e})"
+        )
+        .into());
+    }
+    let chosen: Vec<f64> = (0..m + n)
+        .map(|j| shared.activations[j] * if j < m { upper[j] } else { CONTACT_SCALE })
+        .collect();
+    let effort_of = |f: &[f64]| -> f64 {
+        (0..m)
+            .filter(|&j| upper[j] > 0.0)
+            .map(|j| (f[j] / upper[j]).powi(2))
+            .sum()
+    };
+    // Each contact's normal force and tilt, and the grip its tangential
+    // forces give.
+    let mut normals = vec![0.0; contacts.len()];
+    let mut vertex_normals = vec![0.0; contacts.len()];
+    let mut signed = vec![0.0; contacts.len()];
+    let mut from_friction = 0.0;
+    for (e, (k, _, tangential)) in edges.iter().enumerate() {
+        normals[*k] += chosen[m + e];
+        vertex_normals[*k] += x[m + e];
+        signed[*k] += if e % 2 == 0 {
+            chosen[m + e]
+        } else {
+            -chosen[m + e]
+        };
+        from_friction += chosen[m + e]
+            * match measure {
+                Measure::Normal => 0.0,
+                _ if reading[e] == 0.0 => 0.0,
+                _ => tangential.dot(&normal),
+            };
+    }
+    let tilt = normals
+        .iter()
+        .zip(&signed)
+        .map(|(n, s)| if *n > 1e-9 { s / n } else { 0.0 })
+        .collect();
+    Ok(GripChoice {
+        grip,
+        effort: effort_of(&chosen),
+        vertex_effort: effort_of(&x),
+        friction_share: from_friction / grip.max(1e-12),
+        forces: contacts.into_iter().zip(normals).collect(),
+        tilt,
+        pattern: muscles
+            .into_iter()
+            .zip(chosen[..m].iter().copied())
+            .collect(),
+        vertex_forces: vertex_normals,
+    })
 }
 
 /// The intrinsic muscles of the fingers.
@@ -408,6 +603,22 @@ fn grip_on_the_phalanges_compared_with_measurements() -> TestResult {
             .collect::<Vec<_>>()
             .join(", ")
     );
+    // Hand round H2t: the forces above are the least squared activation
+    // among the optima (`grip_by_least_activation`).
+    let chosen = grip_by_least_activation(&arm, &handle, &q, &[], true, true, Measure::Squeeze)?;
+    let on_edge = chosen
+        .tilt
+        .iter()
+        .zip(&chosen.forces)
+        .filter(|(t, _)| t.abs() > 0.999)
+        .count();
+    println!(
+        "least squared activation among the optima: {:.4} (the LP's vertex {:.4}); the contacts' friction gives {:.1} per cent of the grip; {on_edge} of {} contacts at the edge of their friction cones",
+        chosen.effort,
+        chosen.vertex_effort,
+        100.0 * chosen.friction_share,
+        chosen.forces.len()
+    );
     let free = largest_grip(&arm, &handle, &q, &[], false, true)?.0;
     println!("with the knuckles' deviation free (balanced by the muscles alone) {free:.0} N");
     let frictionless = largest_grip(&arm, &handle, &q, &[], true, false)?.0;
@@ -427,6 +638,351 @@ fn grip_on_the_phalanges_compared_with_measurements() -> TestResult {
         flexed < strongest,
         "grip with the wrist flexed {flexed:.0} N"
     );
+    Ok(())
+}
+
+/// The span of a Jamar dynamometer at its second position, the standard
+/// test setting: 47.6 mm at the middle of the gripping surfaces
+/// (`wimer2009cyl`, measured; the maker's 1 7/8 in; `mcdowell2012handle`
+/// measured 47 mm). `mogk2003`'s MIE dynamometer: 5.0 cm.
+const JAMAR_SPAN: f64 = 0.0476;
+
+/// The fingers at the measured grip posture and a two-bar dynamometer's
+/// handle (hand round H2t): the moving bar's gripping face at the Jamar's
+/// span from the palm's bar, fitted to the finger pads as the cylinder is.
+///
+/// Measured: the span. Not measured (searched by the H2t helper; data
+/// request 1.H2t): the bars' cross-section, and the fingers' angles on a
+/// two-bar handle, by either sex. So the moving bar's face is taken as the
+/// round face of a cylinder as wide as the span (judged; `mcdowell2012handle`
+/// cites the Jamar's grip as curved at its centre, second-hand), and the
+/// posture is the nearest measured one, `shimawaki2019`'s on a 48 mm
+/// cylinder (10 men; no women measured), as the cylinder test's. What makes
+/// it a two-bar handle is [`Measure::TwoBar`]: only the pads on the moving
+/// bar's half press, and its reading is their push along the squeeze.
+fn two_bar(arm: &Arm) -> Result<(Handle, DVector<f64>), Box<dyn Error>> {
+    let mut q = arm.reference_pose();
+    q[arm.coordinate("elbow_flexion").ok_or("no elbow")?] = 90.0_f64.to_radians();
+    let q = grip_pose(arm, &q)?;
+    let mut handle = Handle::of(arm)?;
+    handle.radius = JAMAR_SPAN / 2.0;
+    let (handle, _) = handle.fitted(arm, &q)?;
+    Ok((handle, q))
+}
+
+/// Hand round H2t (the lead's decision 3 on H2s): the grip tests on a
+/// two-bar dynamometer, like for like with the studies that set their
+/// targets, all of which used one: `odriscoll1992grip` (Jamar; T-G1's
+/// 402.1 (131.4) N through `mcfarland2023`), `bhardwaj2011` (Jamar, the
+/// wrist splinted: 46.3 per cent weaker at 30° of flexion than neutral; 100
+/// adults, 60 M, 40 F, not split), `mogk2003` (MIE, 5.0 cm; the wrist held
+/// by the subject: 43.6 per cent at 45°, 5 M and 5 F weighted equally) and
+/// the ulnar blocks (`wachter2018ulnar`: JAMAR; `kozin1999`: a
+/// computerised dynamometer). Elbow 90°, forearm neutral.
+///
+/// Asserted: the strongest grip within 1 SD of 402.1 (131.4) N (T-G1's
+/// window), and the loss at 30° of flexion within 10 points of
+/// `bhardwaj2011`'s 46.3 per cent (the braced test's window in
+/// `arm_catchup.rs`): H2's LP holds every joint but the fingers', as a
+/// splint holds the wrist. Printed: the loss at 45° beside `mogk2003`'s
+/// (held by the muscles there, braced here: not like for like), the ulnar
+/// block at the self-selected wrist (abstracts), and what friction gives.
+#[test]
+fn the_grip_on_a_two_bar_dynamometer_against_the_jamar_studies() -> TestResult {
+    let arm = hand_arm()?;
+    let (handle, base) = two_bar(&arm)?;
+    let grip_at = |wrist: f64, blocked: &[&str], friction: bool| -> Result<f64, Box<dyn Error>> {
+        let q = at_wrist(&arm, &base, wrist)?;
+        Ok(
+            grip_by_least_activation(&arm, &handle, &q, blocked, true, friction, Measure::TwoBar)?
+                .grip,
+        )
+    };
+    println!(
+        "two-bar dynamometer, span {:.1} mm; wrist flexion: grip N",
+        JAMAR_SPAN * 1e3
+    );
+    let mut best = (0.0_f64, 0.0);
+    for step in -8..=6 {
+        let wrist = 10.0 * f64::from(step);
+        let grip = grip_at(wrist, &[], true)?;
+        println!("{wrist:.0}°: {grip:.0}");
+        if grip > best.0 {
+            best = (grip, wrist);
+        }
+    }
+    let (strongest, at) = best;
+    let neutral = grip_at(0.0, &[], true)?;
+    let flexed30 = grip_at(30.0, &[], true)?;
+    let flexed45 = grip_at(45.0, &[], true)?;
+    let loss30 = 1.0 - flexed30 / neutral;
+    let loss45 = 1.0 - flexed45 / neutral;
+    println!(
+        "strongest {strongest:.0} N at {at:.0}° ({:+.2} SD of 402.1, 131.4); neutral {neutral:.0} N; 30° of flexion {flexed30:.0} N, {:.1} per cent less (bhardwaj2011, splinted: 46.3); 45° {flexed45:.0} N, {:.1} per cent less (mogk2003, held by the muscles: 43.6)",
+        (strongest - 402.1) / 131.4,
+        100.0 * loss30,
+        100.0 * loss45
+    );
+    let ulnar: Vec<&str> = INTRINSICS
+        .iter()
+        .copied()
+        .filter(|m| !matches!(*m, "lumbrical_1" | "lumbrical_2"))
+        .collect();
+    let chosen = {
+        let q = at_wrist(&arm, &base, -35.0)?;
+        grip_by_least_activation(&arm, &handle, &q, &[], true, true, Measure::TwoBar)?
+    };
+    let blocked = grip_at(-35.0, &ulnar, true)?;
+    println!(
+        "self-selected wrist (35° of extension): {:.1} N; the ulnar intrinsics off {blocked:.1} N ({:.1} per cent less; kozin1999 38, wachter2018ulnar 26.9, abstracts; motor floor about 6.0 to 13.5 points, derived)",
+        chosen.grip,
+        100.0 * (1.0 - blocked / chosen.grip)
+    );
+    println!(
+        "  contacts on the moving bar: {}",
+        chosen
+            .forces
+            .iter()
+            .zip(&chosen.tilt)
+            .map(|((c, f), t)| format!("{} {f:.0} N ({t:+.2} of the cone)", c.body))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    println!(
+        "  friction gives {:.1} per cent of the grip; with the contacts along their normals only {:.0} N",
+        100.0 * chosen.friction_share,
+        grip_at(-35.0, &[], false)?
+    );
+    let mut misses = Vec::new();
+    if ((strongest - 402.1) / 131.4).abs() >= 1.0 {
+        misses.push(format!("strongest {strongest:.0} N"));
+    }
+    if (loss30 - 0.463).abs() > 0.10 {
+        misses.push(format!(
+            "the grip falls {:.1} per cent at 30° of flexion, where bhardwaj2011's subjects lost 46.3",
+            100.0 * loss30
+        ));
+    }
+    assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}
+
+/// One kgf in newtons.
+const KGF: f64 = 9.80665;
+
+/// The largest reading of a two-bar dynamometer that the long finger
+/// flexors' slips alone give, FDS's slips together pulled with at most
+/// `fds` newtons and FDP's with at most `fdp` (each one clamp over the four
+/// tendons), every other muscle off, in pose `q`: the reading, and FDS's
+/// and FDP's summed pulls used.
+fn clamped_flexors_reading(
+    arm: &Arm,
+    handle: &Handle,
+    q: &DVector<f64>,
+    fds: f64,
+    fdp: f64,
+) -> Result<(f64, f64, f64), Box<dyn Error>> {
+    let GripRows {
+        edges,
+        muscles,
+        coordinates,
+        rows,
+        ..
+    } = grip_rows(arm, handle, q, true, true, Measure::TwoBar)?;
+    let (m, n, k) = (muscles.len(), edges.len(), coordinates.len());
+    let group = |name: &str| -> Option<usize> {
+        if name.starts_with("flexor_digitorum_superficialis") {
+            Some(0)
+        } else if name.starts_with("flexor_digitorum_profundus") {
+            Some(1)
+        } else {
+            None
+        }
+    };
+    // Rows: the joints, the reading, and each clamp's sum with its slack
+    // (sum + slack = pull).
+    let mut full = DMatrix::zeros(k + 3, m + n + 2);
+    full.view_mut((0, 0), (k + 1, m + n)).copy_from(&rows);
+    let mut upper = vec![0.0; m + n + 2];
+    for (j, muscle) in muscles.iter().enumerate() {
+        if let Some(g) = group(muscle) {
+            full[(k + 1 + g, j)] = 1.0;
+            upper[j] = [fds, fdp][g];
+        }
+    }
+    for value in upper.iter_mut().skip(m).take(n) {
+        *value = 1e4;
+    }
+    for g in 0..2 {
+        full[(k + 1 + g, m + n + g)] = 1.0;
+        upper[m + n + g] = [fds, fdp][g];
+    }
+    let mut goal = DVector::zeros(k + 3);
+    goal[k] = 1.0;
+    let mut offset = DVector::zeros(k + 3);
+    offset[k + 1] = -fds;
+    offset[k + 2] = -fdp;
+    let (reading, x) =
+        common::lp::largest_with(&full, &goal, &offset, &upper).ok_or("no solution")?;
+    Ok((reading, fds - x[m + n], fdp - x[m + n + 1]))
+}
+
+/// Hand round H2t (the lead's decision 1 on H2s): the squeeze test's band
+/// (1.5 to 3.9 N of FDS + FDP per newton of a held load) was not like for
+/// like: its top is `kursa2005`'s index fingertip press (an isometric pinch,
+/// MCP 33 to 37°, PIP 49 to 54°; T-F1 tests it like for like), its bottom
+/// an assumption. No living hand's FDS and FDP have been measured in a
+/// power grip (the H2t helper's search). The like-for-like measurement of
+/// how much a dynamometer reads per newton of the long flexors is
+/// `kaufmann2007jamar` (full; 11 fresh-frozen arms, sex and age not
+/// reported): FDS's and FDP's tendons each gathered in one clamp and pulled
+/// pneumatically, the intrinsics not, the wrist wired at 35° of extension
+/// and 7° of ulnar deviation, a Jamar at its second position. Its Table,
+/// the maximum over the handle's tilt: both at 142 N, 11.4 (1.2) kgf; FDP
+/// alone 5.9 (0.7), FDS alone 6.7 (1.0) kgf.
+///
+/// Printed, not asserted: not like for like in H2. The cadaver's fingers
+/// close until they balance on the handle, at the handle's best tilt for
+/// each mode (78° from the second metacarpal for FDP, 51° for FDS, 68° for
+/// both), with the extensors passive; H2's fingers are held in the measured
+/// grip posture. In that posture the flexors alone cannot balance the
+/// fingers on the moving bar, and the reading is 0. Released one joint at a
+/// time (a probe, hand-h2t.md section 3): with the knuckles' balance left
+/// out both clamps read 13.6 kgf and FDS alone 7.0, and FDP alone still
+/// needs its PIP or DIP released; so the knuckles' flexion that FDS and FDP
+/// give is more than the pads on the bar can hold back in this posture.
+/// H1's lumped knuckle, which has no such posture, is compared and asserted
+/// (`grasp.rs`).
+#[test]
+fn the_flexor_tendons_pulled_on_a_jamar_handle_printed_beside_kaufmann2007jamar() -> TestResult {
+    let arm = hand_arm()?;
+    let (handle, base) = two_bar(&arm)?;
+    let mut q = at_wrist(&arm, &base, -35.0)?;
+    q[arm.coordinate("wrist_deviation").ok_or("no deviation")?] = 7.0_f64.to_radians();
+    let pull = 142.0;
+    for (label, fds, fdp, (mean, sd)) in [
+        ("FDS and FDP", pull, pull, (11.4, 1.2)),
+        ("FDP alone", 0.0, pull, (5.9, 0.7)),
+        ("FDS alone", pull, 0.0, (6.7, 1.0)),
+    ] {
+        let (reading, used_fds, used_fdp) = clamped_flexors_reading(&arm, &handle, &q, fds, fdp)?;
+        println!(
+            "{label} at {pull:.0} N: the dynamometer reads {reading:.1} N ({:.2} kgf; kaufmann2007jamar {mean} ({sd}) kgf, {:+.2} SD); FDS {used_fds:.0} N, FDP {used_fdp:.0} N used, {:.2} N of tendon per newton read",
+            reading / KGF,
+            (reading / KGF - mean) / sd,
+            (used_fds + used_fdp) / reading.max(1e-9)
+        );
+    }
+    Ok(())
+}
+
+/// `neumann2019grip` Fig. 31 (p. 59): each finger phalanx's share of the
+/// whole hand's force in a maximal power grip on the 47.75 mm cylinder,
+/// mean (SD) per cent; 76 healthy adults, 38 M and 38 F (so the sexes
+/// weigh equally), dominant and non-dominant hands pooled; a capacitive
+/// pressure mat, so normal forces; seated, elbow 90°, forearm half pronated,
+/// the wrist free to extend as it would (`odriscoll1992grip`). Distal,
+/// middle, proximal of index, middle, ring and little. The MCP pads (2.6,
+/// 1.3, 0.8, 0.7), the thumb (9.1) and the palm (32.1) make up the rest.
+const NEUMANN_PHALANGES: [[(f64, f64); 3]; 4] = [
+    [(8.2, 2.1), (3.5, 1.7), (3.9, 1.6)],
+    [(10.6, 2.0), (5.0, 1.7), (2.6, 1.2)],
+    [(8.7, 1.6), (3.7, 1.5), (1.3, 0.9)],
+    [(4.1, 1.3), (1.1, 0.8), (0.6, 0.6)],
+];
+
+/// Hand round H2t (the lead's decision on H2s): H2's grip, its optimum
+/// chosen by least squared activation ([`grip_by_least_activation`]),
+/// finger by finger and phalanx by phalanx against `neumann2019grip`.
+///
+/// Like for like: both are normal forces on the phalanges of a ~48 mm
+/// cylinder in a maximal grip, elbow 90°, forearm neutral, the wrist where
+/// the subject puts it (35° of extension in the model, `odriscoll1992grip`).
+/// Not like for like, and left out: the MCP pads, the thumb and the palm,
+/// which H2's handle does not touch. So each phalanx is compared as its
+/// share of the twelve finger phalanges' summed normal force (derived from
+/// Fig. 31's shares of the whole hand, which sum to 53.3 per cent there;
+/// each SD divided by the same sum, which leaves out the sum's own
+/// spread, derived). Asserted: every phalanx within 1 SD (the grip test's
+/// window), and the distal phalanx the largest of each finger (the
+/// thesis's finding at every cylinder size, section 5.1.7.3.1). Printed:
+/// the LP's own vertex beside the chosen optimum, and how much of the grip
+/// the contacts' friction gives.
+#[test]
+fn the_phalanx_loads_of_the_least_activation_grip_against_neumann2019grip() -> TestResult {
+    let arm = hand_arm()?;
+    let (handle, base) = settled(&arm)?;
+    let q = at_wrist(&arm, &base, -35.0)?;
+    let chosen = grip_by_least_activation(&arm, &handle, &q, &[], true, true, Measure::Squeeze)?;
+    let summed: f64 = NEUMANN_PHALANGES.iter().flatten().map(|(m, _)| m).sum();
+    let model_sum: f64 = chosen.forces.iter().map(|(_, f)| f).sum();
+    let vertex_sum: f64 = chosen.vertex_forces.iter().sum();
+    println!(
+        "wrist 35° of extension: grip {:.1} N; summed squared activation {:.4} (the LP's vertex {:.4}); the contacts' friction gives {:.1} per cent of the grip",
+        chosen.grip,
+        chosen.effort,
+        chosen.vertex_effort,
+        100.0 * chosen.friction_share
+    );
+    println!("phalanx: share of the finger phalanges' normal force, per cent: least activation (vertex) | neumann2019grip mean (SD), z");
+    let mut outside = Vec::new();
+    let mut not_distal = Vec::new();
+    for (f, finger) in FINGERS.iter().enumerate() {
+        let mut shares = [0.0; 3];
+        for (b, bone) in ["distal", "middle", "proximal"].iter().enumerate() {
+            let body = phalanx(finger, bone);
+            let (on, vertex, tilt) = chosen
+                .forces
+                .iter()
+                .zip(&chosen.vertex_forces)
+                .zip(&chosen.tilt)
+                .filter(|(((c, _), _), _)| c.body == body)
+                .map(|(((_, n), v), t)| (*n, *v, *t))
+                .fold((0.0, 0.0, 0.0), |acc, x| (acc.0 + x.0, acc.1 + x.1, x.2));
+            let share = 100.0 * on / model_sum;
+            shares[b] = share;
+            let (mean, sd) = NEUMANN_PHALANGES[f][b];
+            let (mean, sd) = (100.0 * mean / summed, 100.0 * sd / summed);
+            let z = (share - mean) / sd;
+            println!(
+                "  {body}: {share:.1} ({:.1}) | {mean:.1} ({sd:.1}), {z:+.2}; normal {on:.0} N, friction at {:+.2} of the cone",
+                100.0 * vertex / vertex_sum,
+                tilt
+            );
+            if z.abs() > 1.0 {
+                outside.push(format!("{body} {z:+.2} SD"));
+            }
+        }
+        let measured_finger: f64 = NEUMANN_PHALANGES[f].iter().map(|(m, _)| m).sum();
+        println!(
+            "  {finger}: {:.1} per cent of the finger phalanges' force ({:.1} measured, no SD given)",
+            shares.iter().sum::<f64>(),
+            100.0 * measured_finger / summed
+        );
+        if shares[0] < shares[1] || shares[0] < shares[2] {
+            not_distal.push(format!(
+                "{finger} (distal / middle / proximal {:.1} / {:.1} / {:.1})",
+                shares[0], shares[1], shares[2]
+            ));
+        }
+    }
+    let on_edge: f64 = chosen
+        .forces
+        .iter()
+        .zip(&chosen.tilt)
+        .filter(|(_, t)| t.abs() > 0.999)
+        .map(|((_, f), _)| f)
+        .sum();
+    println!(
+        "{:.0} per cent of the normal force is on contacts at the edge of their friction cones",
+        100.0 * on_edge / model_sum
+    );
+    assert!(
+        not_distal.is_empty(),
+        "the distal phalanx is not the most loaded: {}",
+        not_distal.join(", ")
+    );
+    assert!(outside.is_empty(), "outside 1 SD: {}", outside.join(", "));
     Ok(())
 }
 
@@ -3369,6 +3925,7 @@ fn diagnose_the_proximal_phalanges_in_the_grip() -> TestResult {
                         Measure::Squeeze => "the squeeze maximised",
                         Measure::Normal => "the normal forces maximised",
                         Measure::Split => "the split handle's reading maximised",
+                        Measure::TwoBar => "the two-bar dynamometer's reading maximised",
                     },
                     100.0 * by_bone[0] / total,
                     100.0 * by_bone[1] / total,

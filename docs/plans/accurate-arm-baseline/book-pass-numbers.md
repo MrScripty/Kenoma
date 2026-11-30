@@ -3108,6 +3108,17 @@ Applied in this round: `arm/grasp.md` (the lever, the worked example, the lab st
 - `arm/limits.md`: the grasp row, if it names the interossei's lever or the squeeze test.
 - Glossary candidates: **ulnar nerve block**; **split handle** (a dynamometer handle in two halves, read across the split).
 
+## H2t — hand round H2t (the wrist's swing settled; the squeeze band replaced; Σa² among H2's optima; a two-bar handle; `reports/hand-h2t.md`)
+
+Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what settles it; the three runs' new numbers; the slack-length reckoning's), `arm/grasp.md` (the band's basis, Kaufmann's cadavers, the summary), `arm/fingers.md` (the least-activation choice, Neumann phalanx by phalanx, the two-bar handle, the cadaver pull), `accuracy/disagreements.md` (the squeeze entry replaced; two new H2 entries; the counts).
+
+**Still to bring up to date (for the book lane; re-measure first):**
+- `muscle/load-sharing.md` ("From a task to excitations"): a paragraph on the fibres' damping of the error and the new option, after the planning-ahead paragraph (the module notes of `biomech::task` have the text).
+- `arm/limits.md`: the grasp row (the squeeze band replaced by the cadaver pull) and the staged hand's row (the two-bar handle, Neumann).
+- `accuracy/evidence.md`: the squeeze band as an unlike comparison replaced like for like.
+- `arm/fingers.md` "The grip (T-G1)": "a third of the grip is friction" is H2s's reading (337 − 204 N); this round's friction share of the grip, 47 %, counts the tangential forces' part of the reading: say both, defined.
+- Glossary candidates: **two-bar dynamometer**; **activation horizon** (if not there).
+
 ## Own-mesh stage 4a (the joint fits re-run on the mean bones; `reports/ownmesh-stage4a.md`)
 
 **Model values changed: none in the default.** The variant `mean-bones` reads its re-fits from `models/imaging/multis-invitro/shape/stage3/fits/`. One committed test changed: Bottlang's flexion-axis check now reads the medial angle and is an ignored failure (atlas 91.5°, seated 91.4°, against 81.1–91.1°).

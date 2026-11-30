@@ -605,6 +605,22 @@ All listed, not sent.
 | An KN et al. (1983) (`an1983`), full text (also in 1.R46a) | [10.1016/0021-9290(83)90074-X](https://doi.org/10.1016/0021-9290(83)90074-X) | Both hands' interossei levers now rest on it, through `valerocuevas1998`'s table and one specimen's curves read from figures: the seven specimens' levers against MCP angle, their sex, and whether the curves are one specimen's or a mean | H2s 1 | library |
 | Mühldorfer-Fodor M et al. (2017), full text | [10.1016/j.jht.2016.10.009](https://doi.org/10.1016/j.jht.2016.10.009) | Phalanx-by-phalanx loads of a maximal cylinder grip in 152 people on the same pressure mat as `neumann2019grip`, by sex if given: a second like-for-like target for H2's per-finger loads | H2s 2.3 | library |
 
+### 1.H2t From hand round H2t (the squeeze band's basis; the two-bar dynamometer, `hand-h2t.md`)
+
+All listed, not sent.
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Schuind F et al. (1992) (`schuind1992`), full text | [10.1016/0363-5023(92)90408-H](https://doi.org/10.1016/0363-5023(92)90408-H) | Whether its in-vivo flexor tendon forces include a grasp or fist with an external load, per newton; the 5 patients' sex | H2t 2 | library |
+| Kinoshita H et al. (1996) (`kinoshita1996b`), full text | [10.1080/00140139608964536](https://doi.org/10.1080/00140139608964536) | Grip force against held load for 0.5, 1 and 2 kg cylinders 5-10 cm across in a five-digit grip, by sex (26: 11 F, 15 M): the grip law's squeeze per newton of load, like for like | H2t 2 | library |
+| Chao EY et al. (1976), full text | [10.1016/0021-9290(76)90116-0](https://doi.org/10.1016/0021-9290(76)90116-0) | Tendon force per unit applied force in a grasp (model from measured posture) | H2t 2 | library |
+| Lee JW, Rim K (1991), full text | [10.1016/0141-5425(91)90062-C](https://doi.org/10.1016/0141-5425(91)90062-C) | Finger joint angles on cylinders of several diameters (also in 1.R45a) | H2t 4 | library |
+| Amis AA (1987) (`amis1987`) and Talsania JS, Kozin SH (1998) (`talsania1998`), full texts | [10.1016/0141-5425(87)90079-3](https://doi.org/10.1016/0141-5425(87)90079-3); [10.1016/S0266-7681(98)80165-4](https://doi.org/10.1016/S0266-7681(98)80165-4) | Phalanx shares on cylinders with SDs; which dynamometer and handle sizes Talsania used, and its per-finger shares' SDs | H2t 3, 4 | library |
+| Bechtol CO (1954), full text, or a Jamar maker's drawing | [10.2106/00004623-195436040-00013](https://doi.org/10.2106/00004623-195436040-00013) | The Jamar bars' width, cross-section, length and curvature (none measured in what we found); a measurement of a Jamar handle would settle it | H2t 4 | library / measure |
+| MIE grip dynamometer specification (`mogk2003`'s instrument) | | Its bars' shape beyond the 5.0 cm span | H2t 4 | maker |
+| New measurement: finger MCP, PIP and DIP angles on a Jamar at its second position during a maximal grip, women and men | | The two-bar handle's posture (the model uses the 48 mm cylinder's, `shimawaki2019`, 10 men) | H2t 4 | new study |
+| Houghton et al. (2023), HFES 67:873 | [10.1177/21695067231193681](https://doi.org/10.1177/21695067231193681) | In-vivo FDS strain against grip (ultrasound), a lead for tendon load in grip | H2t 2 | library |
+
 ### 1.ST3 From soft-tissue rounds ST2/ST3 (skin, fat and pads, `soft-tissue-st2-st3.md`)
 
 - **The two layers of the arm's subcutaneous fat** (superficial and deep, either side of the membranous layer) by site in living adults, both sexes: thicknesses and where the slip under a skin shear happens (`yamada2024` measured the forearm only, 5 men). Needed for a two-layer fat; T-F7 fails with one layer.

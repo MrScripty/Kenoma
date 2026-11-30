@@ -123,6 +123,36 @@
 //! (up to 0.4 N·m) and their own (up to 0.03 N·m) accelerate them most.
 //! With [`Model::track_ahead`] no joint strays more than 0.33°, and with a
 //! horizon of 40 ms or a correction half as fast, no more than 1.4°.
+//!
+//! # The fibres' damping of the error
+//!
+//! A muscle's force falls as its fibres shorten faster (force–velocity),
+//! so its fibres damp any motion of the joints, error included. The
+//! controller reckons each muscle's force at the speed its fibres are
+//! predicted to move, so it asks for the activation that cancels that
+//! damping on the joints' present error speed. The activation arrives one
+//! horizon `T` later, when the error speed has changed: the cancelled
+//! damping `b` then acts on the change of the error speed over `T`, which
+//! for slow motions is a force `−b T ë`, an inertia `b T` that the
+//! controller does not see. Its corrections are shared over the joint's
+//! own inertia and that one, so on a light joint held between strongly
+//! co-contracting muscles the error decays far slower than the tracking
+//! asks and swings. In the whole arm carrying a kilogram, since hand round
+//! H2s's measured interossei lever (FDS and FDP carrying more of the
+//! grasp, the wrist's extensors balancing them), wrist deviation (0.004
+//! kg·m² with the kilogram) swung about 0.4° either way, 1.4 times a
+//! second, to the end of the hold. The tracking's rate, 20 s⁻¹, divided by
+//! the square root of about five gives that swing's 8.8 rad/s: an unseen
+//! inertia about four times the joint's own (derived). Halving the horizon (10 ms) settled it and
+//! doubling it (40 ms) sent the wrist 20° off (hand-h2t.md, section 1).
+//!
+//! [`Tracking::fibres_at_the_target_speed`] reckons each muscle's fibres
+//! at the speed the target motion gives their path instead. The muscles'
+//! damping of the error is then left to act, as a muscle's own viscosity
+//! does, and adds to the tracking's damping. Along the target motion and
+//! in a held pose the reckoning is the same. With it the same run settles:
+//! every joint within 0.02° of the target with a horizon of 20 ms, and
+//! within 0.04° with 40 ms.
 
 use std::sync::Arc;
 
@@ -215,6 +245,15 @@ pub struct Tracking {
     /// corrects a reckoning); see the module's notes and
     /// `docs/plans/accurate-arm-baseline/reports/p21-two-failures.md`.
     pub stretch_from_present_pose: bool,
+    /// Whether each muscle's fibres are reckoned to move at the speed the
+    /// target motion gives their path, rather than at the speed the joints
+    /// move (or are predicted to move) with their error from the target.
+    /// The muscles' force–velocity damping then acts on the error, as a
+    /// muscle's own viscosity does, instead of being undone by the
+    /// controller one activation horizon late (see the module's notes on
+    /// the fibres' damping). Off by default; on in the whole arm carrying a
+    /// kilogram (hand round H2t).
+    pub fibres_at_the_target_speed: bool,
 }
 
 impl Tracking {
@@ -228,6 +267,17 @@ impl Tracking {
             maximum_activation: 1.0,
             tendons_as_stretched: false,
             stretch_from_present_pose: true,
+            fibres_at_the_target_speed: false,
+        }
+    }
+
+    /// The same tracking, with each muscle's fibres reckoned to move at the
+    /// speed the target motion gives their path (see
+    /// [`Tracking::fibres_at_the_target_speed`]).
+    pub fn with_fibres_at_the_target_speed(self) -> Self {
+        Self {
+            fibres_at_the_target_speed: true,
+            ..self
         }
     }
 
@@ -584,11 +634,16 @@ impl Model {
         let paths = self.paths_in(&q, found)?;
         let muscles = self.muscles();
         let (present, paths_now) = present.unwrap_or((&qd, None));
+        let fibre_speeds = if tracking.fibres_at_the_target_speed {
+            &target.qd
+        } else {
+            &qd
+        };
         let mut capacity = DMatrix::zeros(n, muscles.len());
         let mut passive = DVector::zeros(n);
         for index in 0..muscles.len() {
             let path = self.path(&paths, index, &q)?;
-            let velocity = -path.moment_arms.dot(&qd);
+            let velocity = -path.moment_arms.dot(fibre_speeds);
             let activation_now = activations.get(index).copied().unwrap_or(floor);
             let now = match paths_now.and_then(|paths| paths.get(index)) {
                 Some(&(length, speed)) => (length, speed, activation_now),
@@ -754,11 +809,18 @@ impl Model {
         let paths = self.paths_in(&q, found)?;
         let muscles = self.muscles();
         let (present, paths_now) = present.unwrap_or((&qd, None));
+        // The untracked coordinates keep their own speeds.
+        let mut fibre_speeds = qd.clone();
+        if tracking.fibres_at_the_target_speed {
+            for (row, &index) in tracked.iter().enumerate() {
+                fibre_speeds[index] = target.qd[row];
+            }
+        }
         let mut capacity = DMatrix::zeros(k, muscles.len());
         let mut passive = DVector::zeros(n);
         for index in 0..muscles.len() {
             let path = self.path(&paths, index, &q)?;
-            let velocity = -path.moment_arms.dot(&qd);
+            let velocity = -path.moment_arms.dot(&fibre_speeds);
             let activation_now = activations.get(index).copied().unwrap_or(floor);
             let now = match paths_now.and_then(|paths| paths.get(index)) {
                 Some(&(length, speed)) => (length, speed, activation_now),

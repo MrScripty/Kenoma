@@ -3923,6 +3923,14 @@ Report: `reports/soft-tissue-st2-st3.md`. Branch from `feature/accurate-arm-base
 - **Workspace:** 1,531 passed, 43 failed, 139 ignored (36 against measurement, 3 held-kilogram controller checks newly failing, 3 base tissue, desktop); merged with stage 4a (Bottlang medial axis counted): 44 failed, 138 ignored. Re-pinned model-own: `arm_catchup` ×2, `real_elbow` grasped energy, `atlas_shoulder` reckoning window.
 - **Records:** `reference/sources/hand-h2s.toml` (3 new); `lee2015-finger`, `an1983` updated; data requests 1.H2s (listed, not sent); roadmap; book-pass H2s; chapters grasp, fingers, retinacula, whole-arm-1d, disagreements.
 
+## 2026-11-30 — Hand round H2t: the wrist's swing settled; the squeeze band replaced like for like; Σa² among H2's grip optima; a two-bar dynamometer handle
+
+- **Report:** `reports/hand-h2t.md`. One research helper (downloads in `local/research-data/h2t-helper/`). 45 W; measure profile only.
+- **Code:** `biomech::task::Tracking::fibres_at_the_target_speed` (off by default; on in `atlas_shoulder`'s whole-arm task) with a focused test; `hand_h2_grip`: `grip_by_least_activation` (LP optimum, then `share_load` on its face), `grip_rows`, `Measure::TwoBar`, `two_bar` (Jamar span 47.6 mm). No model value changed.
+- **Tests:** new `grasp::the_flexor_tendons_pulled_on_a_jamar_handle_against_kaufmann2007jamar` (fails on each tendon alone, −1.40 SD; both −0.98 SD), `hand_h2_grip::the_phalanx_loads_of_the_least_activation_grip_against_neumann2019grip` (fails), `…the_grip_on_a_two_bar_dynamometer_against_the_jamar_studies` (301 N passes; 30° loss 13.7 % vs 46.3 fails), `…printed_beside_kaufmann2007jamar` (H2 reads 0 in its fixed posture; printed). The squeeze tests' 1.5–3.9 band removed (top a fingertip pinch, bottom an assumption).
+- **Workspace:** 1,537 passed, 42 failed, 139 ignored (38 against measurement, 3 base tissue, desktop). Re-pinned model-own: `atlas_shoulder` held-kilogram quotes and the slack-length reckoning window.
+- **Records:** `reference/sources/hand-h2t.toml` (5 new); data requests 1.H2t (listed, not sent); roadmap; book-pass H2t; chapters whole-arm-1d, grasp, fingers, disagreements.
+
 ## 2026-11-30 — Research lane R47a: skin pre-tension, the two fat layers, the pads and a like-for-like probe model
 
 - **Report:** `reports/r47a-skin-tension-fat-layers.md`. A low-resource lane: no cargo and no tissue run; nothing in the model, tests or book was changed. One research helper surveyed the pads and the fossae.
