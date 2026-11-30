@@ -7299,21 +7299,35 @@ used = true
 
 [[parameter]]
 key = "spec.toml:grasp.intrinsic.pcsa_m2"
-value = 6.71e-4
+value = 9.20e-4
 unit = "m2"
 quantity = "Summed PCSA of the seven interossei, the lumped intrinsic actuator's cross-section"
-derivation = "direct"
-how = "jacobson1992's cadaver PCSA through wang2014-lumbrical's Table 1, summed over the seven interossei (R18e section 1.1); not the atlas volumes, 0.22 to 0.38 of cadaver masses."
-why = "The largest cadaver series with interosseous PCSA; read second-hand."
-evidence = "one source"
+derivation = "pooled"
+how = "Hand H2p (tools/research/h2p/h1_interossei.py): the sum of H2's seven interossei in [[hand.intrinsics]], each jacobson1992's PCSA x 2.2/2.7 (onto the model's 2.7 um), pooled 9 : 1 with mirakhorlo2016 and x 1.573 (living over cadaver volume, R41a), the first dorsal interosseous at nishikawa2024's living 2.36 cm2 (hand H2o). Before: jacobson1992's cadaver PCSAs summed, 6.71 cm2, on 2.2 um and unscaled."
+why = "The same data follow the same rule in both hands (the lead's decision, hand H2p)."
+evidence = "several sources"
 
 [[parameter.candidates]]
 source = "jacobson1992"
-value = "seven interossei 6.71 cm2 summed (R18e)"
-subjects = "fresh cadaver hands, about 9 per muscle"
+value = "seven interossei 6.71 cm2 summed (R18e), on fibres at 2.2 um"
+subjects = "9 formalin-fixed cadaver limbs, sex not reported"
 method = "dissection, PCSA from mass and fibre length"
 used = true
-note = "Second-hand through wang2014-lumbrical."
+note = "x 2.2/2.7 and pooled 9 : 1 with mirakhorlo2016, x 1.573 (hand H2o's rule)."
+
+[[parameter.candidates]]
+source = "mirakhorlo2016"
+value = "interossei PCSAs 51.7 to 123.5 mm2 (6.98 cm2 summed, the first dorsal's two heads included)"
+subjects = "one woman, 87 y"
+method = "dissection, laser diffraction, at 2.7 um"
+used = true
+
+[[parameter.candidates]]
+source = "nishikawa2024"
+value = "first dorsal interosseous 2.36 cm2 (living)"
+subjects = "27 young adults, 13 M and 14 F, 22 y"
+method = "B-mode ultrasound cross-section"
+used = true
 
 [[parameter]]
 key = "spec.toml:grasp.intrinsic.moment_arm_m"
@@ -7334,13 +7348,20 @@ used = true
 
 [[parameter]]
 key = "spec.toml:grasp.intrinsic.optimal_fibre_length_m"
-value = 0.025
+value = 0.032
 unit = "m"
 quantity = "Optimal fibre length of the lumped interossei"
-derivation = "constructed"
-how = "R18e section 7.4's lumped value, about 25 mm, from the interossei rows of jacobson1992 (via wang2014-lumbrical) and mirakhorlo2016 (16.9 to 39.6 mm)."
-why = "A representative length of the summed muscles."
-evidence = "constructed only"
+derivation = "pooled"
+how = "Hand H2p (tools/research/h2p/h1_interossei.py): the PCSA-weighted mean of H2's seven interossei's optimal fibre lengths (27.8 to 38.0 mm: jacobson1992's x 2.7/2.2 pooled 9 : 1 with mirakhorlo2016, hand H2o), 32.0 mm, which keeps their summed volume. Before: R18e section 7.4's lumped value, about 25 mm, on 2.2 um."
+why = "The same data follow the same rule in both hands (the lead's decision, hand H2p)."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "jacobson1992"
+value = "interossei 23.6 to 31.7 mm at 2.2 um"
+subjects = "9 formalin-fixed cadaver limbs, sex not reported"
+method = "dissection"
+used = true
 
 [[parameter.candidates]]
 source = "mirakhorlo2016"
@@ -9062,7 +9083,7 @@ value = 0.0
 unit = "deg"
 quantity = "Ranges of the thumb's CMC, MCP and IP coordinates, and the CMC's zero"
 derivation = "constructed"
-how = "Hand H2c. CMC zero: the ISB's first-CMC neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's, halilaj2013's frame from the CT; the trapezium's frame laid on the hand from the CT's second metacarpal), within kalshoven2024's 0 N m neutral (7.9 (12.9) deg FE, 0.2 (0.8) AA from that alignment). CMC ranges: kalshoven2024's passive ranges at 1 N m (FE 63.9, AA 67.3 deg) halved either side of that zero (the per-direction split is in its supplement, not read). MCP and IP: barakat2013's means (MCP -8.1 to 60.0, IP -12 to 88 deg). Before: the CMC zero at the atlas's posture and the MCP and IP ranges chosen."
+how = "Hand H2c. CMC zero: the ISB's first-CMC neutral (wu-isb-upper-limb-2005: the first metacarpal's frame aligned with the trapezium's, halilaj2013's frame from the CT; the trapezium's frame laid on the hand from the CT's second metacarpal), within kalshoven2024's 0 N m neutral (7.9 (12.9) deg FE, 0.2 (0.8) AA from that alignment). CMC ranges: kalshoven2024's passive ranges at 1 N m (FE 63.9, AA 67.3 deg) halved either side of that zero (the per-direction split is in its supplement, not read). MCP and IP: barakat2013's means (MCP -8.1 to 60.0, IP -12 to 88 deg). Before: the CMC zero at the atlas's posture and the MCP and IP ranges chosen. Hand H2m: the CMC ranges per direction from kalshoven2024's supplement. Hand H2q: those ranges are of kalshoven2024's measured Euler angles (its joint coordinate system: flexion about the trapezium's Z, abduction about the floating axis), not of the coordinates (turns about crisco2015's axes); each coordinate's range is where, moved alone, it brings its angle to the measured ends (derived by the builder: flexion -40.42 to 39.83, abduction -48.28 to 32.45 deg)."
 why = "A sourced anatomical zero lets measured ranges and postures be set; the CMC's halving stays a derivation until the per-direction split is read."
 evidence = "several sources"
 
@@ -9249,7 +9270,7 @@ value = 0.0
 unit = "N m"
 quantity = "The digit joints' own passive moments"
 derivation = "pooled"
-how = "MCP flexion: the mean of shi2020's four healthy fits. PIP: dionysian2005's 0.029 N m/rad about 25 deg; DIP: scaled by the condyles' radii; MCP deviation and the thumb's MCP and IP: the PIP's (chosen). Walls of 0.3 N m/rad beyond the ranges (chosen). Thumb CMC: kalshoven2024's toe and linear stiffness."
+how = "MCP flexion: the mean of shi2020's four healthy fits. PIP: dionysian2005's 0.029 N m/rad about 25 deg; DIP: scaled by the condyles' radii; MCP deviation and the thumb's MCP and IP: the PIP's (chosen). Walls of 0.3 N m/rad beyond the ranges (chosen). Thumb CMC: kalshoven2024's toe and linear stiffness; since hand H2q its flexion and abduction laws are of the CMC's measured Euler angles (kalshoven2024's joint coordinate system), loading the three CMC coordinates as each angle's slope."
 why = "R22c section 2.1: the joint-only term the extrinsic tendons' passive force does not give; without it a stimulated finger takes the wrong posture (kamper2002)."
 evidence = "several sources"
 

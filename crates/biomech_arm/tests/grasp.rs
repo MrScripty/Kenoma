@@ -468,6 +468,131 @@ fn the_fingers_close_as_the_wrist_extends_with_the_muscles_at_rest() -> TestResu
     Ok(())
 }
 
+/// FDP:FDS measured in vivo (kursa2005, full: buckle transducers on the
+/// index finger's tendons of 10 women and 5 men at carpal tunnel release,
+/// an isometric fingertip press ramped to 15 N; tendon over tip force FDP
+/// 2.4 (0.7), FDS 1.5 (1.0), so 1.6 as a ratio of means, derived; R18e
+/// section 7.2): the ratio hand H2q holds the squeeze's share at, as a
+/// sensitivity check. No in-vivo ratio in a power grip was found.
+const MEASURED_FDP_TO_FDS: f64 = 1.6;
+
+/// A held weight's shares: the weight (N) and each closer's force (N).
+type Shares = (f64, Vec<(String, f64)>);
+
+/// The 2 kg held weight's knuckle moment shared among the grasp's closers
+/// (grasp round 3: the grip law's squeeze, S 1.67, μ 0.45, w 1.22) by least
+/// squared activation, each muscle's force F_i / F0_i² ∝ its lever; with
+/// `held` FDP:FDS (hand H2q) the same least squared activation with FDP's
+/// force held at `held` times FDS's (a Lagrange multiplier on that
+/// constraint). Returns the weight (N) and each closer's force (N).
+fn held_weight_shares(arm: &Arm, held: Option<f64>) -> Result<Shares, Box<dyn Error>> {
+    let handle = HandleContact::of(arm)?;
+    let weight = 2.0 * 9.80665;
+    let law = biomech_arm::grasp::GripLaw::default();
+    let squeeze = law.safety * handle.needed_squeeze(weight);
+    let moment = squeeze * lever(arm)?;
+    let q = with_grasp(
+        arm,
+        pose(arm, &[("elbow_flexion", 90.0)])?,
+        arm.definition
+            .grasp
+            .as_ref()
+            .ok_or("no grasp")?
+            .handle
+            .closure
+            .to_degrees(),
+    )?;
+    let index = arm.coordinate(GRASP).ok_or("no grasp")?;
+    let kinematics = arm.model.skeleton().kinematics(&q)?;
+    // Each closer: name, F0² (the inverse of its activation's weight), its
+    // lever, and its place in the held ratio (+held for FDS, −1 for FDP).
+    let mut closers = Vec::new();
+    for muscle in arm.model.muscles() {
+        let lever = muscle
+            .path
+            .state_in(arm.model.skeleton(), &q, &kinematics)?
+            .moment_arms[index];
+        if lever > 0.0 {
+            let strongest = muscle.parameters.max_isometric_force;
+            let ratio = match (held, muscle.name.as_str()) {
+                (Some(r), name) if name.starts_with("flexor_digitorum_superficialis") => r,
+                (Some(_), "flexor_digitorum_profundus") => -1.0,
+                _ => 0.0,
+            };
+            closers.push((muscle.name.clone(), strongest * strongest, lever, ratio));
+        }
+    }
+    // F_i = F0_i² (λ r_i + ν c_i) with Σ F_i r_i = M and Σ F_i c_i = 0
+    // (c the ratio's coefficients); ν is zero without a held ratio.
+    let sum = |f: &dyn Fn(f64, f64) -> f64| -> f64 {
+        closers.iter().map(|(_, w, r, c)| w * f(*r, *c)).sum()
+    };
+    let (rr, rc, cc) = (sum(&|r, _| r * r), sum(&|r, c| r * c), sum(&|_, c| c * c));
+    let (lambda, nu) = if cc > 0.0 {
+        let det = rr * cc - rc * rc;
+        (moment * cc / det, -moment * rc / det)
+    } else {
+        (moment / rr, 0.0)
+    };
+    Ok((
+        weight,
+        closers
+            .into_iter()
+            .map(|(name, w, r, c)| (name, w * (lambda * r + nu * c)))
+            .collect(),
+    ))
+}
+
+/// FDS's and FDP's summed forces in a [`held_weight_shares`] result.
+fn long_flexors(shares: &[(String, f64)]) -> (f64, f64) {
+    let mut flexors = (0.0, 0.0);
+    for (name, force) in shares {
+        if name.starts_with("flexor_digitorum_superficialis") {
+            flexors.0 += force;
+        } else if name == "flexor_digitorum_profundus" {
+            flexors.1 += force;
+        }
+    }
+    flexors
+}
+
+/// Hand H2q (the lead's decision 2 on H2p): the squeeze test's pass rests
+/// on least squared activation in a lumped joint, which loads FDP 2.30
+/// times FDS against the 1.6 measured (kursa2005). As a sensitivity check
+/// that does not change that test's criterion, the same knuckle moment is
+/// shared with FDP:FDS held at the measured 1.6, the rest by least squared
+/// activation, against the same measured band (R18e's 1.5–3.9 N of FDS +
+/// FDP per newton of load).
+#[test]
+fn the_squeeze_with_fdp_to_fds_held_at_the_measured_ratio() -> TestResult {
+    let arm = grasping_arm()?;
+    let (weight, free) = held_weight_shares(&arm, None)?;
+    let (weight_held, held) = held_weight_shares(&arm, Some(MEASURED_FDP_TO_FDS))?;
+    let (f, h) = (long_flexors(&free), long_flexors(&held));
+    for (name, force) in &held {
+        println!(
+            "{name}: {force:.1} N (least squared activation alone: {:.1} N)",
+            free.iter()
+                .find(|(n, _)| n == name)
+                .map_or(f64::NAN, |(_, v)| *v)
+        );
+    }
+    let per_newton = (h.0 + h.1) / weight_held;
+    println!(
+        "FDP:FDS held at {MEASURED_FDP_TO_FDS}: FDS {:.1} N, FDP {:.1} N ({:.2}), {per_newton:.2} N per newton of load; free: FDS {:.1}, FDP {:.1} N ({:.2}), {:.2} N per newton",
+        h.0,
+        h.1,
+        h.1 / h.0,
+        f.0,
+        f.1,
+        f.1 / f.0,
+        (f.0 + f.1) / weight
+    );
+    assert!((h.1 / h.0 - MEASURED_FDP_TO_FDS).abs() < 1e-9);
+    assert!((1.5..=3.9).contains(&per_newton), "{per_newton:.2}");
+    Ok(())
+}
+
 #[test]
 fn a_held_weight_needs_a_squeeze_the_finger_flexors_make() -> TestResult {
     // A 2 kg object held in the handle with the forearm horizontal: the
@@ -550,7 +675,11 @@ fn a_held_weight_needs_a_squeeze_the_finger_flexors_make() -> TestResult {
     // R26a, 2.12 to 2.30 (window 2.0-2.25 before): FDS's and FDP's fibre
     // lengths became the pooled sarcomere-normalised means (8.45 and
     // 8.44 cm), FDS losing a tenth of its strength and FDP 7 per cent; the
-    // ask per newton moved 4.00 to 3.94, still above the band.
+    // ask per newton moved 4.00 to 3.94, still above the band. Hand H2p
+    // (H1's interossei on H2's rule): 3.62, inside the band. Hand H2q: with
+    // FDP:FDS held at the measured 1.6
+    // (`the_squeeze_with_fdp_to_fds_held_at_the_measured_ratio`) it asks
+    // 3.58, so the pass does not rest on the 2.30 share.
     let per_newton = (flexors.0 + flexors.1) / weight;
     println!("FDS + FDP per newton of load: {per_newton:.2}");
     assert!((2.2..=2.4).contains(&ratio), "FDP:FDS {ratio:.2}");

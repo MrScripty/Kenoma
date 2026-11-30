@@ -1,0 +1,98 @@
+# Hand round H2p (2026-11-30): the three-jaw chuck (Massy-Westropp's "3-point" pinch) built like
+# for like; H1's lumped interossei on H2's rule; the thumb MCP's sideways range from measurements
+# (docs/plans/accurate-arm-baseline/reports/hand-h2p.md).
+# Format: see reference/sources/README.md. "H2p helper" marks what the round's one research
+# helper read and the round did not re-read. Downloads sit in the main checkout's git-ignored
+# local/research-data/h2p-helper/; nothing of them is committed. Every citation below was checked
+# against its Crossref record by H2p.
+# Already registered and used here: goislard2014, shimawaki2020 (hand-h2o.toml), cooney1981
+# (hand-h2d.toml), massywestropp2023 (hand-h2.toml), bean1999thumb (hand-h2n.toml), jacobson1992,
+# mirakhorlo2016 (measurements.toml), nishikawa2024.
+
+[gryson2023]
+citation = "Gryson T, Van Der Velde G, Hollevoet N (2023). Metacarpophalangeal joint angle of the thumb during maximal pinch strength: a study of healthy volunteers. Journal of Hand Surgery (European Volume) 48(11):1229-1230."
+doi = "10.1177/17531934231184821"
+url = "https://biblio.ugent.be/publication/01H4G4S5P20XNQFKZ3W80W0KCP"
+read = "full"
+verified = "2026-11-30"
+licence = "accepted manuscript in Ghent University's repository (open access); the letter itself closed"
+licence_class = "closed"
+notes = "H2p helper (the accepted manuscript, its tables extracted from their images): 141 men and 159 women, 18-40 y; maximal tip, palmar and key pinch on a 'Jamar dynamometer' (a pinch gauge), the thumb MCP's flexion by goniometer during the press. Palmar is not defined in the letter; its trial registration (NCT04875156) names the positions key, tripod and opposition, so palmar is taken as the three-jaw chuck. Table 1, palmar pinch MCP angle, mean (SD) (range), deg: dominant hand men 10 (19) (-21 to +77), women 0 (18) (-26 to +60); non-dominant men 12 (19), women 3 (20). Palmar force men 9 (3), women 6 (2) kg. Tip pinch MCP men 27 (20), women 19 (21); key men 5 (15), women -2 (16) deg. Jaw gap not stated. Hand H2p: the chuck's thumb MCP flexion, the sexes weighted equally (5.0 (19.2) deg)."
+
+[curran2019]
+citation = "Curran PF, Bagley AM, Sison-Williamson M, James MA (2019). Three-dimensional functional workspace of thumb prehension. Clinical Biomechanics 63:63-72."
+doi = "10.1016/j.clinbiomech.2019.02.017"
+url = "https://escholarship.org/uc/item/9mq9p267"
+read = "full"
+verified = "2026-11-30"
+licence = "Elsevier copyright; eScholarship copy, no reuse licence"
+licence_class = "closed"
+notes = "H2p helper: 10 adults (5 men, 5 women), 28 (3.1) y, dominant hand, surface-marker motion capture; MCP and IP as hinges; the CMC as the first metacarpal on the hand in Cooney-style planes (not on the trapezium). A submaximal tripod pick-up (the thumb's tip to the index and long fingers) of a small ball and a bottle cap. Table 6, at the task's achievement, mean (SD) deg (+ flexion, abduction, supination): IP -12 (7), MCP 14 (6), CMC flexion 36 (5), CMC abduction 9 (5). Table 5, maxima in the tripod task: CMC pronation -33 (9), flexion 40 (4), abduction 12 (4), MCP flexion 25 (4). Hand H2p: the chuck's thumb IP; its CMC is a cross-check only (another frame)."
+
+[baudbovy2001]
+citation = "Baud-Bovy G, Soechting JF (2001). Two virtual fingers in the control of the tripod grasp. Journal of Neurophysiology 86(2):604-615."
+doi = "10.1152/jn.2001.86.2.604"
+url = "https://doi.org/10.1152/jn.2001.86.2.604"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "H2p helper (abstract; the publisher refused the full text): in a tripod grasp the thumb's force points midway between the index and the middle finger (a 'virtual finger'), and the two fingers' forces are mirror-symmetric about that axis. Hand H2p: the chuck's equal share of the load between the index and the middle finger. Subjects' n and sex not read."
+
+[tanaka2024]
+citation = "Tanaka T, Kodama A, Kurumadani H, Tanimoto K, Ishibashi S, Munemori M, Sunagawa T, Adachi N (2024). Three-dimensional motion analysis of pre- and postoperative thumb movement in trapeziometacarpal joint osteoarthritis: comparison of arthrodesis and trapeziectomy with suspensionplasty. PLoS One 19(5):e0302898."
+doi = "10.1371/journal.pone.0302898"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11098354/"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "H2p helper, by targeted reads of the full text (methods, Table 2, discussion and licence; not every section): its healthy volunteers, 9 people, 18 hands (2 male, 16 female hands), 48.5 (30-60) y; OptiTrack clusters, XYZ Euler angles after Nataraj and Li; active circumduction. Table 2: MCP abduction-adduction arc 39 (9) deg, flexion-extension 67 (13), pronation-supination 32 (8). The directions apart and the MCP's flexion during the sweep are not given. Hand H2p: one of the two adult arcs of the thumb MCP's sideways range."
+
+[hamann2014]
+citation = "Hamann N, Heidemann J, Heinrich K, Wu H, Bleuel J, Gonska C, Bruggemann GP (2014). Effect of carpometacarpal joint osteoarthritis, sex, and handedness on thumb in vivo kinematics. Journal of Hand Surgery (American) 39(11):2161-2167."
+doi = "10.1016/j.jhsa.2014.08.012"
+url = "https://doi.org/10.1016/j.jhsa.2014.08.012"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "H2p helper (abstract): 18 healthy controls (9 women, 9 men), surface markers, active opposition and reposition: the thumb MCP's abduction-adduction arc 32 deg (SD not in the abstract), pronation-supination arc 34 deg; no effect of sex or handedness. Hand H2p: one of the two adult arcs of the thumb MCP's sideways range."
+
+[engelhardt2016]
+citation = "Engelhardt TO, Djedovic G, Pedross F, Piza-Katzer H (2016). Defining postoperative stability in children with radial polydactyly. Journal of Hand Surgery (European Volume) 41(3):275-280."
+doi = "10.1177/1753193415613583"
+url = "https://doi.org/10.1177/1753193415613583"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "H2p helper (abstract; saved earlier in h2n-helper): 27 healthy (control) thumbs of children (8 girls, 19 boys), 9.7 y, in a study of radial polydactyly; passive stress testing: ulnar deviation 25 (10-45) deg, radial deviation 30 (10-55) deg; no SD. The only source found giving the two directions apart. Hand H2p: the split of the adult arc between abduction (radial) and adduction (ulnar), derived."
+
+[shaftel2015]
+citation = "Shaftel ND, Ayalon O, Liu S, Sapienza A, Green S (2015). Impact of joint position and joint morphology on assessment of thumb metacarpophalangeal joint radial collateral ligament integrity. Journal of Hand Surgery (American) 40(9):1838-1843."
+doi = "10.1016/j.jhsa.2015.06.007"
+url = "https://doi.org/10.1016/j.jhsa.2015.06.007"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "H2p helper (abstract): 14 cadaver specimens, the deviation that tests the radial collateral ligament under 45 N: 15 deg at 0 deg of MCP flexion, 18 at 15, 17 at 30, 16 at 45, 14 at full flexion. The helper reports it as radial deviation; the RCL is stretched by ulnar deviation, so the direction is not settled (not re-read by H2p). Sex not in the abstract. Hand H2p: a cadaver check of the derived range's ends (14-18 deg, either way)."
+
+[malik2009]
+citation = "Malik AK, Morris T, Chou D, Sorene E, Taylor E (2009). Clinical testing of ulnar collateral ligament injuries of the thumb. Journal of Hand Surgery (European Volume) 34(3):363-366."
+doi = "10.1177/1753193408100957"
+url = "https://doi.org/10.1177/1753193408100957"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "H2p helper (abstract): 200 thumbs of 100 normal people, valgus stress in extension and at 30 deg of flexion; the abstract gives only side-to-side differences (34 per cent differ by 10 deg or more in extension, 22 per cent in flexion). A lead (data request: the laxity angles themselves, by sex)."
+
+[arauz2017]
+citation = "Arauz P, DeChello K, Dagum A, Sisto SA, Kao I (2017). Biomechanics and pinch force of the index finger under simulated proximal interphalangeal arthrodesis. Journal of Hand Surgery (American) 42(8):658.e1-658.e7."
+doi = "10.1016/j.jhsa.2017.04.002"
+url = "https://doi.org/10.1016/j.jhsa.2017.04.002"
+read = "abstract"
+verified = "2026-11-30"
+licence_class = "closed"
+notes = "H2p helper (abstract): 5 healthy subjects, maximal chuck pinch (thumb, index and middle) on a mechanical pinch meter, motion capture of the index's MCP, PIP and DIP; the numbers are not in the abstract. The closest lead for the chuck's finger posture (data request)."
+
+# Hand H2p also uses lee2016jung (hand-h2c.toml) as a lead: its three-finger pinch of cylinders
+# and square pillars 2-8 cm across, 10 subjects, every thumb and finger joint (H2p helper,
+# abstract): one study's whole chuck posture (data request).

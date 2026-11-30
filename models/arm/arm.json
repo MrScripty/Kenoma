@@ -5351,9 +5351,9 @@
     ],
     "intrinsic": {
       "name": "interossei",
-      "peak_force": 393.877,
-      "optimal_fibre_length": 0.025,
-      "tendon_slack_length": 0.025,
+      "peak_force": 540.04,
+      "optimal_fibre_length": 0.032,
+      "tendon_slack_length": 0.032,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.04,
       "points": [
@@ -5403,7 +5403,7 @@
           "of": "peak_force",
           "kind": "derived",
           "source": "jacobson1992",
-          "note": "Cadaver PCSA of the seven interossei summed, 6.71 cm² times 58.7 N/cm² (saul2015) = 394 N. The seven interossei's cadaver PCSA summed, 6.71 cm2 (jacobson1992 through wang2014-lumbrical, secondary; R18e section 1.1), not their atlas volumes, which hold 0.22 to 0.38 of the cadaver masses (R18e section 1.2). Fibre length about 25 mm and MCP flexion moment arm 6.6 mm, the dorsal interosseus's (lee2015-finger, Table 2), lumped (R18e section 7.4). The lumbricals (0.4 cm2 together) and the thenar and hypothenar muscles are left out."
+          "note": "PCSA of the seven interossei summed, 9.20 cm² times 58.7 N/cm² (saul2015) = 540 N. Hand H2p (derived; tools/research/h2p/h1_interossei.py; the lead's decision that the same data follow the same rule): H2's seven interossei taken together, PCSA 6.71 -> 9.20 cm2 (the sum of [[hand.intrinsics]]'s: jacobson1992's PCSAs x 2.2/2.7 pooled 9 : 1 with mirakhorlo2016 and x 1.573, hand H2o, the first dorsal interosseous at nishikawa2024's living 2.36 cm2) and optimal fibre length 25 -> 32.0 mm (their PCSA-weighted mean, keeping their summed volume; jacobson1992's at 2.2 um x 2.7/2.2, pooled). Before: the seven interossei's cadaver PCSA summed, 6.71 cm2 (jacobson1992 through wang2014-lumbrical, secondary; R18e section 1.1), unscaled, and about 25 mm, both on 2.2 um. Not their atlas volumes, which hold 0.22 to 0.38 of the cadaver masses (R18e section 1.2). MCP flexion moment arm 6.6 mm, the dorsal interosseus's (lee2015-finger, Table 2), lumped (R18e section 7.4). The lumbricals (0.4 cm2 together) and the thenar and hypothenar muscles are left out. Sex: jacobson1992's donors' is not reported and mirakhorlo2016's donor is a woman, so the sexes cannot be weighted equally."
         }
       ]
     },
@@ -6171,8 +6171,8 @@
             ],
             "reference_angle": 0.2225794816,
             "range": [
-              -0.5663593423,
-              0.6190682857
+              -0.7054325066,
+              0.6952148723
             ],
             "source": "crisco2015"
           }
@@ -6221,8 +6221,8 @@
             ],
             "reference_angle": -0.2145436326,
             "range": [
-              -0.7532841052,
-              0.501607627
+              -0.8426951435,
+              0.5662868142
             ],
             "source": "crisco2015"
           }
@@ -6337,8 +6337,8 @@
             ],
             "reference_angle": -0.1004987671,
             "range": [
-              -0.1745329252,
-              0.1745329252
+              -0.2722713633,
+              0.3263765701
             ],
             "source": "andreassen2026data"
           }
@@ -9321,7 +9321,7 @@
                 ],
                 "radius": 0.00905,
                 "sense": "negative",
-                "least_turn": -2.0062530817,
+                "least_turn": -1.9747897928,
                 "held": true,
                 "friction": 0.03
               }
@@ -9344,7 +9344,7 @@
                 ],
                 "radius": 0.00595,
                 "sense": "positive",
-                "least_turn": -2.2229515223,
+                "least_turn": -2.2353174478,
                 "held": true,
                 "friction": 0.03
               }
@@ -9538,7 +9538,7 @@
                 ],
                 "radius": 0.01235,
                 "sense": "positive",
-                "least_turn": -2.1812234415,
+                "least_turn": -2.2126867304,
                 "held": true,
                 "friction": 0.1
               }
@@ -9561,7 +9561,7 @@
                 ],
                 "radius": 0.00553,
                 "sense": "positive",
-                "least_turn": -2.1682273467,
+                "least_turn": -2.1805932722,
                 "held": true,
                 "friction": 0.1
               }
@@ -9703,7 +9703,7 @@
                 ],
                 "radius": 0.00162,
                 "sense": "positive",
-                "least_turn": -0.8097681658,
+                "least_turn": -0.8412314547,
                 "held": true,
                 "friction": 0.1
               }
@@ -9726,7 +9726,7 @@
                 ],
                 "radius": 0.00783,
                 "sense": "negative",
-                "least_turn": -2.1650606836,
+                "least_turn": -2.152694758,
                 "held": true,
                 "friction": 0.1
               }
@@ -9837,7 +9837,7 @@
                 ],
                 "radius": 0.00092,
                 "sense": "negative",
-                "least_turn": -0.6635659989,
+                "least_turn": -0.63210271,
                 "held": true,
                 "friction": 0.03
               }
@@ -9860,7 +9860,7 @@
                 ],
                 "radius": 0.00828,
                 "sense": "negative",
-                "least_turn": -2.2018128438,
+                "least_turn": -2.1894469182,
                 "held": true,
                 "friction": 0.03
               }
@@ -12849,7 +12849,7 @@
                   ],
                   "radius": 0.00286,
                   "sense": "negative",
-                  "least_turn": -1.162322273,
+                  "least_turn": -1.1308589842,
                   "held": true
                 }
               }
@@ -12871,7 +12871,7 @@
                   ],
                   "radius": 0.02891,
                   "sense": "positive",
-                  "least_turn": -3.0015394782,
+                  "least_turn": -3.0139054037,
                   "held": true
                 }
               }
@@ -13016,7 +13016,7 @@
                   ],
                   "radius": 0.00335,
                   "sense": "negative",
-                  "least_turn": -1.2639544361,
+                  "least_turn": -1.2324911472,
                   "held": true
                 }
               }
@@ -13038,7 +13038,7 @@
                   ],
                   "radius": 0.02786,
                   "sense": "positive",
-                  "least_turn": -2.991985439,
+                  "least_turn": -3.0043513645,
                   "held": true
                 }
               }
@@ -13159,9 +13159,9 @@
             {
               "body": "thumb_proximal",
               "at": [
-                0.1547711285,
-                0.7651514866,
-                0.3093265725
+                0.1556490429,
+                0.7622230357,
+                0.3105183065
               ]
             }
           ],
@@ -13183,7 +13183,7 @@
                   ],
                   "radius": 0.01942,
                   "sense": "negative",
-                  "least_turn": -2.5191234892,
+                  "least_turn": -2.4876602003,
                   "held": true
                 }
               }
@@ -13205,7 +13205,7 @@
                   ],
                   "radius": 0.00618,
                   "sense": "negative",
-                  "least_turn": -1.9991938994,
+                  "least_turn": -1.9868279738,
                   "held": true
                 }
               }
@@ -13227,7 +13227,7 @@
                   ],
                   "radius": 0.0053,
                   "sense": "negative",
-                  "least_turn": -2.4631026572,
+                  "least_turn": -2.1712790064,
                   "held": true
                 }
               }
@@ -13244,7 +13244,7 @@
               "of": "path",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "Held on a pulley at each joint it crosses: from its measured origin (mirakhorlo2016data), cmc_flexion 19.42 mm, cmc_abduction 6.18 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +11.10 mm, internal rotation positive), mcp_abduction 8.70 mm (offset), mcp_flexion 5.30 mm. Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the printed origin (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +11.10 mm (internal rotation positive; R28a section 1.2; one origin and one insertion point printed). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+              "note": "Held on a pulley at each joint it crosses: from its measured origin (mirakhorlo2016data), cmc_flexion 19.42 mm, cmc_abduction 6.18 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +11.10 mm, internal rotation positive), held at mcp_flexion 4.00 mm before the joint and 7.28 mm after it (0.216 of the next bone's 33.71 mm), mcp_abduction 8.70 mm (offset), mcp_flexion 5.30 mm. Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the printed origin (on the MC3 segment, the carpus and third metacarpal as one body in the donor's model) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +11.10 mm (internal rotation positive; R28a section 1.2; one origin and one insertion point printed). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
             }
           ]
         },
@@ -13326,9 +13326,9 @@
             {
               "body": "thumb_proximal",
               "at": [
-                0.1547711285,
-                0.7651514866,
-                0.3093265725
+                0.1556490429,
+                0.7622230357,
+                0.3105183065
               ]
             }
           ],
@@ -13350,7 +13350,7 @@
                   ],
                   "radius": 0.01844,
                   "sense": "negative",
-                  "least_turn": -2.4899142888,
+                  "least_turn": -2.4584509999,
                   "held": true
                 }
               }
@@ -13372,7 +13372,7 @@
                   ],
                   "radius": 0.00475,
                   "sense": "negative",
-                  "least_turn": -1.8001504223,
+                  "least_turn": -1.7877844967,
                   "held": true
                 }
               }
@@ -13394,7 +13394,7 @@
                   ],
                   "radius": 0.0053,
                   "sense": "negative",
-                  "least_turn": -2.4631026572,
+                  "least_turn": -2.1712790064,
                   "held": true
                 }
               }
@@ -13411,7 +13411,7 @@
               "of": "path",
               "kind": "derived",
               "source": "valerocuevas2003",
-              "note": "Held on a pulley at each joint it crosses: from its measured origin (mirakhorlo2016data), cmc_flexion 18.44 mm, cmc_abduction 4.75 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +7.98 mm, internal rotation positive), mcp_abduction 8.70 mm (offset), mcp_flexion 5.30 mm. Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the printed origin (on the MC3 segment; the second origin as printed lies 150 mm from every other thumb point, a misprint left out, R28a section 1.1) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +7.98 mm (internal rotation positive; R28a section 1.2; one origin and one insertion point). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
+              "note": "Held on a pulley at each joint it crosses: from its measured origin (mirakhorlo2016data), cmc_flexion 18.44 mm, cmc_abduction 4.75 mm, the measured line across the CMC's axial rotation (mirakhorlo2016data; its lever about the donor's first metacarpal's long axis +7.98 mm, internal rotation positive), held at mcp_flexion 4.00 mm before the joint and 7.28 mm after it (0.216 of the next bone's 33.71 mm), mcp_abduction 8.70 mm (offset), mcp_flexion 5.30 mm. Measured line (mirakhorlo2016data): Hand H2g: derived, n 1 (mirakhorlo2016data, Tables 4 and 7: one fresh-frozen right arm, F 87 y, Optotrak): the printed origin (on the MC3 segment; the second origin as printed lies 150 mm from every other thumb point, a misprint left out, R28a section 1.1) and the printed insertion (the proximal phalanx's base), mapped onto the model's bones by tools/research/h2g/h2g_thenar_map.py. It replaces hand H2f's chosen origin, 35 mm before the CMC along the digit. The line across the CMC's axial rotation is the measured one: in the donor its lever there is +7.98 mm (internal rotation positive; R28a section 1.2; one origin and one insertion point). Constructed (R22c section 3.2 and R18e section 4.5): across each joint the tendon is held on a pulley fixed to the bone before it, a cylinder on the joint's axis whose radius is the moment arm, so that its excursion per radian is that moment arm whatever the angle; the A1-A5 pulleys and the extensor hood stand in it together. Its points either side lie 1 mm outside the pulley, 10 and 6 mm before and after the knuckle and 4 mm either side of the other joints. A sideways moment arm at the knuckle (radial deviation, or the thumb's MCP abduction) is an offset along the joint's flexion axis. The tendon keeps its muscle's path to its first point on the hand, or to a point on the line to it 0.4 of the way from the wrist to the knuckle where that point lies further on (the extensors, whose atlas ends lie at the knuckles), so that its line across the wrist is kept. Where a tendon has measured curves (franko2011 Table 2, hand H2b), its pulley carries a cam: the path gains the length minus the integral of the curve less the radius, and the pull that goes with it, so that its moment arm by excursion follows the curve and stays the path's derivative."
             }
           ]
         },
@@ -13517,7 +13517,7 @@
                   ],
                   "radius": 0.01804,
                   "sense": "negative",
-                  "least_turn": -2.4772627698,
+                  "least_turn": -2.4457994809,
                   "held": true
                 }
               }
@@ -13539,7 +13539,7 @@
                   ],
                   "radius": 0.01293,
                   "sense": "negative",
-                  "least_turn": -2.4565013212,
+                  "least_turn": -2.4441353956,
                   "held": true
                 }
               }
@@ -13668,7 +13668,7 @@
                   ],
                   "radius": 0.01403,
                   "sense": "negative",
-                  "least_turn": -2.3207609276,
+                  "least_turn": -2.2892976387,
                   "held": true
                 }
               }
@@ -13690,7 +13690,7 @@
                   ],
                   "radius": 0.00125,
                   "sense": "positive",
-                  "least_turn": -1.1506171597,
+                  "least_turn": -1.1629830852,
                   "held": true
                 }
               }
@@ -14072,8 +14072,30 @@
             "wall_above": 6.589014644
           }
         },
+        "jcs": {
+          "angle": "flexion",
+          "coordinates": [
+            "thumb_cmc_flexion",
+            "thumb_cmc_abduction",
+            "thumb_cmc_rotation"
+          ],
+          "fe_axis": [
+            -0.4235159556,
+            0.3576106121,
+            0.8323153762
+          ],
+          "aa_axis": [
+            -0.9041775091,
+            0.4222449991,
+            0.0645925131
+          ],
+          "range": [
+            -0.5663593423,
+            0.6190682857
+          ]
+        },
         "source": "kalshoven2024",
-        "note": "Derived from kalshoven2024 (full, 10 cadavers, 5 M and 5 F, 44.9 (14.7) y): the thumb CMC's moment is small until about 0.3 N m and then linear, reaching 1 N m at the range's end. Hand H2m: each direction apart, from the supplement's Appendix Tables 1 and 2 (the sexes' marginal means weighted equally): flexion to 35.47 deg at 0.115 N m/deg (F 0.11, M 0.12), extension to 32.45 deg at 0.105 (F 0.09, M 0.12). The walls lie 0.7 N m short of the ends (as for the axial rotation): 29.38 deg flexion and 25.78 deg extension, with 0.3 N m there and linear inside (0.010211 and 0.011637 N m/deg; the 0.3 N m and the linear inside are H2h's reading of the paper's pilot tests, judged). The rest is the CMC's zero (the ISB neutral since hand H2c, taken as kalshoven2024's 0 N m posture, judged). Before (H2h-H2l): 63.9 deg halved either way, walls at 26.2 deg, 0.0115 inside and 0.125 beyond (the split judged)."
+        "note": "Derived from kalshoven2024 (full, 10 cadavers, 5 M and 5 F, 44.9 (14.7) y): the thumb CMC's moment is small until about 0.3 N m and then linear, reaching 1 N m at the range's end. Hand H2m: each direction apart, from the supplement's Appendix Tables 1 and 2 (the sexes' marginal means weighted equally): flexion to 35.47 deg at 0.115 N m/deg (F 0.11, M 0.12), extension to 32.45 deg at 0.105 (F 0.09, M 0.12). The walls lie 0.7 N m short of the ends (as for the axial rotation): 29.38 deg flexion and 25.78 deg extension, with 0.3 N m there and linear inside (0.010211 and 0.011637 N m/deg; the 0.3 N m and the linear inside are H2h's reading of the paper's pilot tests, judged). The rest is the CMC's zero (the ISB neutral since hand H2c, taken as kalshoven2024's 0 N m posture, judged). Before (H2h-H2l): 63.9 deg halved either way, walls at 26.2 deg, 0.0115 inside and 0.125 beyond (the split judged). Hand H2q: the law is of the CMC's measured flexion angle (jcs = true), the Euler angle about the trapezium's Z of kalshoven2024's joint coordinate system (its methods, full: flexion about the trapezial Z, abduction about the floating X, rotation about the metacarpal's Y; halilaj2013's frame), in which the range and stiffness were measured, and not of the coordinate, a turn about crisco2015's FE axis (27 deg from Z, raised 21 deg). Through hand H2p the law was of the coordinate, so the flexion stop lay where the coordinate reached 35.47 deg, a measured flexion of about 31 deg; the builder now gives the coordinate the range over which, moved alone, it brings the measured angle to its ends."
       },
       {
         "coordinate": "thumb_cmc_abduction",
@@ -14088,8 +14110,30 @@
             "wall_above": 7.4484513367
           }
         },
+        "jcs": {
+          "angle": "abduction",
+          "coordinates": [
+            "thumb_cmc_flexion",
+            "thumb_cmc_abduction",
+            "thumb_cmc_rotation"
+          ],
+          "fe_axis": [
+            -0.4235159556,
+            0.3576106121,
+            0.8323153762
+          ],
+          "aa_axis": [
+            -0.9041775091,
+            0.4222449991,
+            0.0645925131
+          ],
+          "range": [
+            -0.7532841052,
+            0.501607627
+          ]
+        },
         "source": "kalshoven2024",
-        "note": "Derived from kalshoven2024 as for FE, each direction apart (hand H2m; supplement Appendix Tables 1 and 2, the sexes weighted equally): abduction to 28.74 deg at 0.13 N m/deg (F 0.13, M 0.13), adduction to 43.16 deg at 0.14 (F 0.15, M 0.13); walls 0.7 N m short of the ends, 23.355 deg abduction and 38.16 deg adduction, 0.3 N m there and linear inside (0.012845 and 0.007862 N m/deg). Before (H2h-H2l): 67.3 deg halved either way, walls at 28.0 deg, 0.0107 inside and 0.125 beyond."
+        "note": "Derived from kalshoven2024 as for FE, each direction apart (hand H2m; supplement Appendix Tables 1 and 2, the sexes weighted equally): abduction to 28.74 deg at 0.13 N m/deg (F 0.13, M 0.13), adduction to 43.16 deg at 0.14 (F 0.15, M 0.13); walls 0.7 N m short of the ends, 23.355 deg abduction and 38.16 deg adduction, 0.3 N m there and linear inside (0.012845 and 0.007862 N m/deg). Before (H2h-H2l): 67.3 deg halved either way, walls at 28.0 deg, 0.0107 inside and 0.125 beyond. Hand H2q: the law is of the CMC's measured abduction angle (jcs = true), about the floating axis of kalshoven2024's joint coordinate system, as for flexion."
       },
       {
         "coordinate": "thumb_cmc_rotation",
@@ -14127,8 +14171,8 @@
           "linear": {
             "stiffness": 0.0289916644,
             "rest": 0.0,
-            "low": -0.1745329252,
-            "high": 0.1745329252,
+            "low": -0.2722713633,
+            "high": 0.3263765701,
             "wall": 0.3000007015
           }
         },

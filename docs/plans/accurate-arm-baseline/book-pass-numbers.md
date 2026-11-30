@@ -2885,6 +2885,49 @@ quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy
   90° (`salihov2022`, the artery +1.7 mm); the push opens held rooms by up to 17 % (60°) and 72 % (90°); 120° failed to
   converge.
 
+## H2p — hand round H2p (the three-jaw chuck like for like; H1's interossei on H2's rule; the thumb MCP's sideways range; `reports/hand-h2p.md`)
+
+**Model values changed.**
+- `[grasp].intrinsic`: PCSA 6.71 → 9.20 cm², fibre 25 → 32.0 mm, peak 394 → 540 N.
+- `[hand.thumb].mcp_abduction_deg`: ±10° → −15.6 / +18.7°.
+- The palmar pinch test is now a three-jaw chuck.
+- H1's numbers moved wherever a weight is held in the grasp.
+
+- **`arm/grasp.md`** (**done**):
+  - the worked example (FDS 15.7, FDP 36.1, interossei 19.4 N; 52 N, 2.6 N/N);
+  - the lab steps (392, 360 and 434 N; 4.4 N/N);
+  - the grip check (415 N, +0.10 SD; 434 N);
+  - the wrist table (mogk 12 %) and the held-wrist grip (335 / 294 N);
+  - the curl paragraph (25–115 N, interossei 10–45 N, wrist 161 N, elbow 472 N; margin 1.59, hold 1.73–1.74, 0.022°);
+  - the grip law's 2 kg (FDS 21.5, FDP 49.5, interossei 26.5 N; 3.6 N/N, the squeeze test now passing);
+  - "What this model leaves out" (the lump on H2's rule; the thumb 0.21 kg) and the summary.
+  - **Check:** "Why the model loses so little" keeps the flexors' 34 / 31 / 9 N split of the 74 N fall. The fall is unchanged (434 − 360), but the split was not re-printed this round.
+- **`arm/thumb.md`** (**done**):
+  - the ranges table (the MCP's sideways row) and "What the norms' pinches are";
+  - Goislard's paragraph (0.45 SD, CMC 12.2°, MCP 17.3°);
+  - "Posing the key pinch" (Cooney's lateral CMC; Nataraj moved to a note) and the gauge-jaws paragraph;
+  - new "The three-jaw chuck" (posture table, 56.9 mm, 0.67 kg, 0.64–1.42 kg);
+  - the check table (tip 0.21 kg; palmar the chuck; the path check failing) and the H2n "range" bullet;
+  - the pulp-pinch section's new bullet (2.0 N, 52°, 35.8 mm/N, +0.81 / +0.91 N·m, 3.4 N) and the note to "Why the pinches still fail" item 1;
+  - "What is next" (the chuck, the sideways range by direction, the path break) and the summary.
+- **`arm/fingers.md`** (**done**): new paragraph "The same rule in the default hand"; the path check row (2 breaks, fails).
+- **`arm/limits.md`** (**done**): the hand row's pinches (0.21 to 0.71 kg; the palmar a chuck).
+- **`muscle/whole-arm-1d.md`** (**done**): the held kilogram's quotes (0.05°, 0.35°; ECRL / ECRB 0.16 / 0.10; the slack-length run 11.72° and 0.48°; the stretching run 0.44° and 0.01°).
+- **`accuracy/disagreements.md`** (**done**):
+  - the H2p count line (1,508 / 33 / 128: 31 against measurement, one construction check, the desktop) and the hand's count (8);
+  - the squeeze entry (passes, and why it counts);
+  - the pinches entry (H2p's chuck and tip; the test's new name);
+  - a new entry for the staged hand's paths, and the summary's hand line.
+- **`joints/real-elbow.md`** (**to do**). It is left to the book lane because lane LG1 is editing the elbow chapters. `real_elbow.rs` holds the new values, with H2p and LG1 merged:
+  - the curl table: hinged 897 steps; real elbow 10.902 J, 2,205 steps;
+  - "deepest overlap 22.3 %";
+  - "peaks at 404 N … 381 N … 36 N … 20.6 times", holding 169 N, 8.6 times;
+  - the energy table: 10.902, 10.192 and 10.192 J;
+  - "2.1 mJ … 15.8 mJ";
+  - the summary's "up to 404 N".
+- **`joints/passive-elbow.md`** (**to do**, same reason): "407 N at the peak" → 404 N.
+- **Glossary** (check first): **three-jaw chuck** (now built); **model-own pin**.
+
 ## LG1 — elbow ligament round LG1 (the anterior bundle on measured values; `reports/ligaments-lg1.md`)
 
 **Model values changed.** The anterior bundle: stiffness 72.3 → 42.7 N/mm (both models; 36.15 → 21.35 per line band), footprints 32.3 / 187.6 → 25.0 / 95.1 mm² (the line model's origin disc too), origin ring 11.7 ± 1.4 → 12.3 ± 1.9 mm (same point picked); failure strain 8.7 → 8.2 % (labs too); the bodies' window 7–10 → 4–7 %; PB footprints 18.7 / 10.8 → 20.0 / 13.4 mm²; LUCL insertion 14.77 → 12.6 mm; seated fan failure 9.4 → 8.9 %. Cartilage register only: schenck1994 for loy2018. The tissue arm is unchanged.
@@ -2920,3 +2963,70 @@ quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy
   - `arm/limits.md` and `accuracy/disagreements.md`: the staged variant's 22 measured failures belong to the variant, not to the default's count. Add one line saying the mean bones are staged and why they are not adopted.
   - `joints/real-elbow.md` and `arm/carpus.md`: a sentence that their fits are atlas-specific and wait to be fitted again on the mean bones.
   - Glossary (check `glossary/` first): **carrying angle**, **variant** (a staged build of the model), **sex-balanced mean**.
+
+## H2q — hand round H2q (the thumb CMC's measured angles; the squeeze test's share; FPB's insertion; `reports/hand-h2q.md`)
+
+**Model values changed.**
+- `[[hand.passive]]` cmc_flexion and cmc_abduction: `jcs = true`. The laws are of `kalshoven2024`'s measured Euler angles, not of the coordinates.
+- The coordinates' ranges are derived: flexion −40.42 / +39.83°, abduction −48.28 / +32.45°. The thenar slack lengths follow by the existing rule.
+- `[[hand.intrinsics]]` FPB superficial and deep: `held = { mcp_flexion = { after_share = 0.216 } }`, the insertion 7.28 mm past the MCP.
+- Pinch postures are set at the measured CMC angles exactly.
+- No H1 number moved.
+
+- **`arm/thumb.md`** (**done**):
+  - the ranges table (the CMC's two rows);
+  - the check table: path check passes; tip 0.16, chuck 0.88, key 0.72 kg; T-P3 0 of 10 (the key dorsal cell a fault pass); T-P4 5,704 N², −1.93; T-P5 2,901 N², 50.9 %, −1.74; `valerio2024` 0.38–0.79 rad;
+  - "The joint's own restraint" (0.38 to 0.79 rad);
+  - two new sections, "The angles the CMC was measured in" (with "The short flexor's insertion") and "Why the gathered pinches meet at the base's stop";
+  - "What is next" and the summary.
+- **`arm/grasp.md`** (**done**): "FDP against FDS". Kursa's ratio is a fingertip press (full); the squeeze is 3.58 N/N held at 1.6 against 3.62 free.
+- **`arm/fingers.md`** (**done**): the path check row passes.
+- **`arm/limits.md`** (**done**): the hand row's pinches (0.16 to 0.88 kg).
+- **`accuracy/disagreements.md`** (**done**):
+  - the H2q count line (1,510 / 35 / 130) and the summary count (35: 34 against measurement, the desktop; the elbow's 10 with LG1's three);
+  - the squeeze entry's sensitivity;
+  - the pinches entry (H2q);
+  - the paths entry (passes again);
+  - the summary's hand line.
+- **Still to do (book pass):**
+  - Glossary (check `glossary/` first): **joint coordinate system** (Grood and Suntay's three successive turns), **Euler angles**, **gathered posture**.
+  - `arm/thumb.md`'s "What holds it in the model" paragraph (H2m) still describes the search ending at the coordinate's stop, 35.5°. A sentence should say that since H2q the stop is the measured angle's end.
+
+## From lane S1 (one volume law per aggregate, the known-normal-traction readout; `reports/tissue-s1-stress.md`)
+
+Written by the lane (the book lane may polish):
+
+**`accuracy/stress.md`**, section renamed "Stress at a body's surface" (was "… (pending implementation)"; the anchor
+`#stress-at-a-bodys-surface-pending-implementation` is gone, its two links updated):
+- Opening paragraph: the fix is built; the arm's bricks still too coarse for a vein's channel.
+- "The test": "as the arm's were" (one rule per brick); numbers unchanged (0.15; 0.36–0.43).
+- "What it gives": 0.60, 0.42, 0.23, 0.17, 0.11 of the load on 2, 1.5, 1, 0.75, 0.5 mm (S1 §3.2, per aggregate);
+  free corners 0.58, 0.36, 0.21, 0.15, 0.10 (the untied column rounded); 0.39 per brick on 0.5 mm; pressure part 0.01
+  (was 0.31); tie reactions a tenth (0.033 against 0.330 on 0.5 mm). Test
+  `measure_the_traction_on_a_channels_wall_as_the_cubes_shrink` (`biomech/tests/tissue_channel_walls.rs`, ignored;
+  0.5 mm with `TUBE_CUBES=0.0005`).
+- "What it costs": 0.85 against 0.93 on 7.5 mm, 0.93 against 0.94 on 5 mm (S1 §4.1, `tissue_belly.rs`); "about a tenth
+  more iterations" (18,302 against 16,817, S1 §5).
+- "A second reading": 0.29 of the load imposed against 0.13 recovered (per aggregate) along the free wall on 0.75 mm
+  (S1 §2 table: 0.294 and 0.126).
+- "What the model does now": 42 to 68 mmHg per aggregate, 61 to 112 per brick, on 8 to 4 mm (S1 §4.2,
+  `veins.rs` `measure_the_wall_traction_as_the_walls_cubes_shrink`).
+- The 2-D demo's sentence: "where one rule per brick stays near 0.39" (was "the arm's way").
+- Leave-out list: "Stress in cut cubes" rewritten (0.11 on 0.5 mm); new bullet "Bodies softer near their surface on
+  coarse cubes" (0.85 on 7.5 mm, 0.93 on 5 mm; the coarse-and-fine check fails). Summary bullet rewritten.
+
+**`arm/vessels.md`**, "Channels" paragraph: past tense for the per-brick rule; "Now each aggregate of cubes keeps one
+rule, and the error falls again as the cubes shrink, to 0.17 of the load on 0.75 mm"; "The table's tied column is the
+old rule's." The table itself is unchanged (per-brick numbers).
+
+**Not yet updated (for the book lane):**
+- `tissue/muscle-3d.md` and `tissue/attachment.md` quote bodies against their lines (e.g. the long head 0.860 / 0.963,
+  half active, 5 mm) measured with one law per brick. With one law per aggregate the bodies pull 1–6 % less on 8 mm,
+  fully active (S1 §4.3: biceps long 0.968 / 0.711, brachialis 1.096 / 0.548, triceps long 0.783 / 0.835 at 11.9° /
+  90°); the half-active 5 mm cases were not re-measured.
+- Any chapter quoting the ties' gain (0.61–0.70 free to 0.78–1.09 tied, `tissue_arm.rs` step 8): part of that gain was
+  the per-brick law's over-constraint (S1 §4.1).
+- The 2 kg curl's numbers wherever quoted: S1 §5 (MET 0.18°, stray 1.76°, contact 0.50 / 0.95 / 0.50 mm, relaxed
+  lateral triceps 85.7 N against its line's 8.8 N).
+- `tissue/elements.md` ("one volume ratio for each brick") could point on to the aggregate's.
+- Glossary: no new term; **aggregate** (`glossary/accuracy.md`) could add "which keeps one volume rule".

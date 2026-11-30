@@ -15,7 +15,8 @@ prints:
   CMC's passive moment fixed at its value in the posture ("posed"), and
   with one coordinate's balance dropped at a time;
 - when no pinch is held, a Farkas certificate: a virtual motion dq of the
-  ten coordinates along which no muscle with any capacity lengthens
+  balanced coordinates (ten; fourteen in the three-jaw chuck, hand H2p,
+  which adds the middle finger) along which no muscle with any capacity lengthens
   (rows^T dq >= 0) while the pinch's load does positive work. No muscle can
   resist that motion, so no load can be held; it is the "collapse" the
   restraint must stop. The least-|dq| certificate is printed;
