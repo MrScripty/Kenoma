@@ -1,0 +1,68 @@
+1. Active curve: f(l)
+   l 0.55: 0.125
+   l 0.60: 0.302
+   l 0.65: 0.521
+   l 0.70: 0.684
+   l 0.75: 0.778
+   l 0.80: 0.836
+   l 0.85: 0.887
+   l 0.90: 0.937
+   l 1.00: 1.000
+   check 1: moments follow f(l) (H2m's 40-degree moments reproduced within 0.02 N m)
+
+2. The model's effective wrist excursion, 0 to 40 deg (derived), mm/rad
+   FDS: 10.8
+   FDSr: 11.0
+   FDP: 8.5
+
+3. Reproduce H2m's braced 40-deg loss: 8.4 % (moments 12.30 -> 11.27 N m; H2m: grip 363.2 -> 331.6 N, 8.7 % from neutral)
+
+4. Excursion from straight fingers to the grip (derived), mm
+   measured posture on 48 mm (shimawaki2019 via H2c): MCP 45.9, PIP 61.8, DIP 38.3 deg
+   FDS: full fingers 19.7, H1 lumped 13.2, missing in H1 6.5 (0.077 of L0)
+   FDP: full fingers 25.9, H1 lumped 12.2, missing in H1 13.7 (0.162 of L0)
+
+5. hauraix2018's anchor (derived)
+   belly at maximal effort, wrist 0, fingers straight: 0.949 of rest; optimum 0.947 (0.017)
+   1 SD of the optimum = 4.6 mm of belly = 0.055 of the model's FDS L0
+   the model now, fingers straight, wrist 0 (derived from H1's closure): FDS 0.968, FDSr 1.004, FDP 0.994
+
+6. Scenarios: grip loss with the wrist flexed (braced, finger flexors' force-length only)
+   A. H1 now:
+      neutral l: FDS 0.812, FDSr 0.848, FDP 0.849; neutral grip moment +0 % against the model now
+      loss at 30 deg 5.9 % (bhardwaj2011 46.3, braced); at 45 deg 9.8 % (mogk2003 43.6, held by the subject)
+   B. H1 + the measured IP excursion, anchor unchanged:
+      neutral l: FDS 0.735, FDSr 0.771, FDP 0.687; neutral grip moment -16 % against the model now
+      loss at 30 deg 20.6 % (bhardwaj2011 46.3, braced); at 45 deg 34.5 % (mogk2003 43.6, held by the subject)
+   C. hauraix2018 anchor (mean), full fingers; FDP judged as FDS:
+      neutral l: FDS 0.767, FDSr 0.767, FDP 0.693; neutral grip moment -14 % against the model now
+      loss at 30 deg 17.7 % (bhardwaj2011 46.3, braced); at 45 deg 30.1 % (mogk2003 43.6, held by the subject)
+   C. hauraix2018 anchor (-1 SD), full fingers; FDP judged as FDS:
+      neutral l: FDS 0.712, FDSr 0.712, FDP 0.638; neutral grip moment -27 % against the model now
+      loss at 30 deg 32.6 % (bhardwaj2011 46.3, braced); at 45 deg 48.9 % (mogk2003 43.6, held by the subject)
+   C. hauraix2018 anchor (+1 SD), full fingers; FDP judged as FDS:
+      neutral l: FDS 0.822, FDSr 0.822, FDP 0.748; neutral grip moment -6 % against the model now
+      loss at 30 deg 9.1 % (bhardwaj2011 46.3, braced); at 45 deg 16.0 % (mogk2003 43.6, held by the subject)
+
+7. Wrist lever sensitivity (scenario C mean): wrist excursion scaled
+   x0.75 (FDS 8.1, FDP 6.3 mm/rad): 30 deg 12.3 %, 45 deg 20.6 %
+   x1.00 (FDS 10.8, FDP 8.5 mm/rad): 30 deg 17.7 %, 45 deg 30.1 %
+   x1.25 (FDS 13.5, FDP 10.6 mm/rad): 30 deg 23.6 %, 45 deg 40.4 %
+   x1.50 (FDS 16.2, FDP 12.7 mm/rad): 30 deg 30.1 %, 45 deg 50.7 %
+
+8. Measured wrist levers in flexion (rolecki1978 Table 4.5: 4 unembalmed hands, 3 F and 1 M;
+   radius fitted to tendon excursion from 0 to 40 deg of flexion, 1 kp on each tendon)
+   by n: FDS 14.9, FDP 14.8 mm (model 10.8, 8.5)
+      A. H1 now...: 30 deg 9.9 %, 45 deg 18.6 %
+      B. H1 + the measured IP excursion, ancho...: 30 deg 36.9 %, 45 deg 57.1 %
+      C. hauraix2018 anchor (mean), full finge...: 30 deg 32.7 %, 45 deg 52.3 %
+      C. hauraix2018 anchor (+1 SD), full fing...: 30 deg 18.1 %, 45 deg 34.0 %
+      C. hauraix2018 anchor (-1 SD), full fing...: 30 deg 50.2 %, 45 deg 66.1 %
+   sexes weighted equally: FDS 16.4, FDP 16.4 mm (model 10.8, 8.5)
+      A. H1 now...: 30 deg 11.3 %, 45 deg 22.2 %
+      B. H1 + the measured IP excursion, ancho...: 30 deg 41.4 %, 45 deg 62.0 %
+      C. hauraix2018 anchor (mean), full finge...: 30 deg 36.9 %, 45 deg 57.4 %
+      C. hauraix2018 anchor (+1 SD), full fing...: 30 deg 21.0 %, 45 deg 39.6 %
+      C. hauraix2018 anchor (-1 SD), full fing...: 30 deg 54.2 %, 45 deg 69.1 %
+
+5 of 5 checks passed
