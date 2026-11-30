@@ -372,6 +372,51 @@ fn planning_for_the_end_of_the_activation_horizon_removes_the_controllers_lag() 
 }
 
 #[test]
+fn fibres_reckoned_at_the_target_speed_leave_their_damping_of_the_error() -> TestResult {
+    // Hand round H2t: the elbow held still at 60° while it turns at
+    // 0.1 rad/s into flexion. Reckoned at the joint's speed, the flexors'
+    // fibres shorten and lose force (force-velocity), so the controller asks
+    // them for more activation to cancel that loss; reckoned at the target's
+    // speed (still) it asks for less, and leaves the fibres' own damping to
+    // slow the joint. On the target the two reckonings ask for the same.
+    let arm = loaded_arm(Tendon::Rigid)?;
+    let count = arm.muscles().len();
+    let tracking = Tracking::critically_damped(25.0, 0.02);
+    let kept = tracking.with_fibres_at_the_target_speed();
+    let at = DVector::from_element(1, 60.0_f64.to_radians());
+    let held = Target::hold(at.clone());
+    let still = arm.pack(&at, &DVector::zeros(1), &vec![0.1; count], &[])?;
+    let (on, on_kept) = (
+        arm.track_ahead(&still, &held, &held, tracking)?,
+        arm.track_ahead(&still, &held, &held, kept)?,
+    );
+    assert_eq!(on.wanted_activations, on_kept.wanted_activations);
+    let turning = arm.pack(&at, &DVector::from_element(1, 0.1), &vec![0.1; count], &[])?;
+    let (undone, left) = (
+        arm.track_ahead(&turning, &held, &held, tracking)?,
+        arm.track_ahead(&turning, &held, &held, kept)?,
+    );
+    assert_eq!(undone.wanted_joint_forces, left.wanted_joint_forces);
+    let mut flexors = 0;
+    for (index, muscle) in arm.muscles().iter().enumerate() {
+        if muscle.name.starts_with("BIC") || muscle.name.starts_with("BRA") {
+            let (asked, kept_asked) = (
+                undone.wanted_activations[index],
+                left.wanted_activations[index],
+            );
+            println!(
+                "{}: {asked:.4} reckoned at the joint's speed, {kept_asked:.4} at the target's",
+                muscle.name
+            );
+            assert!(kept_asked < asked, "{}", muscle.name);
+            flexors += 1;
+        }
+    }
+    assert_eq!(flexors, 3);
+    Ok(())
+}
+
+#[test]
 fn a_path_memo_plans_ahead_as_the_model_does() -> TestResult {
     for tendon in [Tendon::Rigid, Tendon::Stretchy] {
         let (arm, _) = model(MODEL, &HashMap::new(), tendon)?;
