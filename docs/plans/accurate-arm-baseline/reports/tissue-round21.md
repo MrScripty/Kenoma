@@ -152,6 +152,7 @@ Final, on the branch merged with `feature/accurate-arm-baseline` at `4098c58d` (
 - `arm_builder --check` and `--volume --check` (measure-profile binary): pass, before and after each merge.
 - `python3 tools/book/sources.py check`: 2,486 sources ok (the `murray2002` note extended).
 - `./book/build.sh`: builds. `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed. Proofs not touched.
+- **Last merge** (`b64fa833`: H2l's thumb CMC lever transform, W8's book pass): `arm_builder --check` passes; `tissue_lift`, `tissue_muscles` and `bone_strain`'s plain tests pass. **The committed recording (C) predates H2l**, whose `arm.json` moves the thumb's line muscles beside the bodies again; not re-recorded (a fourth run of 1.5 h) — the lead's call.
 - **Disk:** the measure profile only (15 GB under `target/`); the shared disk stayed between 42 and 81 GB free.
 
 ## 7. For the owner
