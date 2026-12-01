@@ -4236,3 +4236,15 @@ Branch `worktree-agent-a4e02fce8dc61601c` from `main`, fast-forwarded to `featur
 - **Checks:** workspace (measure, toggle off, after merging E3) **1,552 passed, 50 failed, 141 ignored**, E3's 50 plus this round's passing unit test; clippy (`biomech`, `biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; sources 2,624 ok (the exponent registered in `register/elbow.toml`); book built; labcheck 113, 0 failed.
 - **Records:** `data-requests.md` 1.J22; `book-pass-numbers.md` "J22"; roadmap (elbow cartilage row); `accuracy/disagreements.md`. No new sources.
 
+## 2026-11-30 — Joint round J23: the rigs' validity check, the seated radial dish from its measured depth and diameter, the laws compared again
+
+Branch `worktree-agent-a6e49c401f1563839` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `07ee1887` (J22 merged). Report: `reports/joints-j23.md`. One research helper; own `target/`, `measure` profile, 45 W, other lanes running (GPU2, T22, ST5, E4).
+
+- **Built:** `ContactState::peak_overlap_share`; `RealElbow::overlap_checks`; `deepest_valid_overlap(law)` as the bounds' one owner. T4k's judged share, Markolf's three alignments (default forearm) and every Roth reading count only with every contact inside its law's bound. Solitro and T4h print validity. `radiocapitellar_contact_map_in_kahmanns_rig` (ignored diagnostic).
+- **Base, −ln law:** T4k's 67.0 % fails the check (radial head 61.7 %, ulna 30.8 % against 0.25); Markolf varus (ulna 96.5 %) and every Roth reading are fault passes.
+- **Traced:** the 17-32 mm² came from the seating test in the atlas's supination. Like for like (T4h) the area was 91 mm² against 76 ± 27, and in Kahmann's rig the whole dish bore at 12.35 MPa. The dish's 12.3 mm (`griswold2023`) is the head's convex rim, not the dish, so the dish rim-loaded in every rotation but its fit rotation.
+- **Adopted:** `[seated.dish] radius_mm` 12.3 → **20.6** (derived from `luenam2021`'s 2.03 mm depth and `farr2023`'s 17.1-18.6 mm diameter, both at the cartilage; `farr2023` new, CC BY). The dish is now 17.7 mm across with a half-angle of 25.5°; the radius's slide, the distal radio-ulnar joint and the olecranon stop are unchanged. On the −ln law: T6h 9 → 12 of 12, T5m 10 N passes; T2h, Markolf held (68.8 %) fail; misfit 39.0 → 50.5.
+- **Comparison on the corrected dish:** the curl passes on the stiffening law (17.9 %) and fails on −ln (25.9 %). T6h at 0°, +45° regresses honestly, 47.0 → 40.7 mm² (band 44-110; B 6 40.6, B 12 39.3). T4k fails under both laws (−ln 69.7 % at 66 % overlap; stiffening 100 % at 38.8 %, 45.7 MPa). **Not adopted**; the toggle stays off and nothing is re-pinned.
+- **For the lead:** the seat through rotation. The radial head pre-loads in pronation (Geyer's neck about 2 mm too volar; head travel 1.28 against 1.96 mm).
+- **Records:** `data-requests.md` 1.J23; `book-pass-numbers.md` "J23"; roadmap (elbow cartilage row); `accuracy/disagreements.md`; `reference/sources/joints-j23.toml` (`farr2023`).
+

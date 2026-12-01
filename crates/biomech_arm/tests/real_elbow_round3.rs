@@ -1085,8 +1085,10 @@ fn roth(
 
 /// What the Solitro-type rig reads: the angle at 0.5 N·m from rest (°),
 /// the slope of moment against angle over 0.5-5 N·m and the secant at 2
-/// N·m (N·m/°), and whether flexion was free.
-type SolitroReading = (f64, f64, f64, bool);
+/// N·m (N·m/°), and whether flexion was free; and (joint round J23) whether
+/// every contact stayed within its law's bound over the curve, with the
+/// text naming any past it.
+type SolitroReading = (f64, f64, f64, bool, bool);
 
 /// Solitro-type rig (solitro2021, full; R16 section 3): valgus moment 0.5
 /// to 5 N·m at 90°, the forearm at neutral rotation, the elbow's slides
@@ -1108,6 +1110,7 @@ fn solitro(elbow: &RealElbow) -> Result<Option<SolitroReading>, Box<dyn Error>> 
         };
         let mut q = at_rest.clone();
         let mut curve = Vec::new();
+        let mut worst = Vec::new();
         let mut failed = false;
         for step in 1..=10 {
             let moment = 0.5 * f64::from(step);
@@ -1123,20 +1126,28 @@ fn solitro(elbow: &RealElbow) -> Result<Option<SolitroReading>, Box<dyn Error>> 
                 }
             }
             curve.push(((q[c.valgus] - at_rest[c.valgus]).to_degrees(), moment));
+            keep_worst(&mut worst, &elbow.overlap_checks(&elbow.state(&q)?));
         }
         if failed {
             continue;
         }
         let at = |m: f64| curve.iter().find(|p| p.1 == m).map_or(f64::NAN, |p| p.0);
+        let (valid, past) = validity(&worst);
         println!(
-            "  Solitro curve ({}): valgus {:.2}° at 0.5, {:.2}° at 2, {:.2}° at 5 N·m; flexion moved {:+.1}°",
+            "  Solitro curve ({}): valgus {:.2}° at 0.5, {:.2}° at 2, {:.2}° at 5 N·m; flexion moved {:+.1}°; {past}",
             if flexion_free { "flexion free" } else { "flexion held" },
             at(0.5),
             at(2.0),
             at(5.0),
             (q[c.flexion] - at_rest[c.flexion]).to_degrees()
         );
-        return Ok(Some((at(0.5), slope(&curve), 2.0 / at(2.0), flexion_free)));
+        return Ok(Some((
+            at(0.5),
+            slope(&curve),
+            2.0 / at(2.0),
+            flexion_free,
+            valid,
+        )));
     }
     Ok(None)
 }
@@ -1232,8 +1243,8 @@ fn valgus_rigs_at_90_against_roth_and_solitro() -> TestResult {
             let intact = run(&[])?;
             let released = run(&["mcl_anterior_bundle"])?;
             let flex = |r: &Option<SolitroReading>| match r {
-                Some((.., true)) => "flexion free",
-                Some((.., false)) => "flexion held",
+                Some((_, _, _, true, _)) => "flexion free",
+                Some((_, _, _, false, _)) => "flexion held",
                 None => "no balance",
             };
             let intact_slope = intact.map(|r| r.1);

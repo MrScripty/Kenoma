@@ -713,6 +713,18 @@ Listed, not sent. The staged law passes the curl but moves Kahmann's rig far fro
 | high | Kahmann SL et al. (2023). J Biomech 111766, doi 10.1016/j.jbiomech.2023.111766, Table 1 and any supplement (`kahmann2023`) | Each specimen's measured axial joint stiffness (force over displacement above 400 N), and film area and peak pressure per joint at each 100 N step, with each donor's sex (1 F / 3 M pooled): the target for A in place of the large-strain law's curve | J22 3.2, 7 | the authors; the publisher (Table 1 is in the article) |
 | high | Radiocapitellar contact area against axial load in cadaver elbows (film or casts; any posture with the forearm potted), with donors' sex and age | A second measured target, beside `smithson2021`'s 76 +/- 27 mm2, for the seated radial dish's congruence, whose small bearing area pushes both contact laws past their bounds in Kahmann's rig | J22 4, 6 | literature search, then library |
 
+### 1.J23 From joint round J23 (the seated radial dish from its measured depth and diameter; the rigs' validity check; `joints-j23.md`)
+
+Listed, not sent. The dish's curvature is now derived from its measured depth (`luenam2021`) and diameter (`farr2023`); neither gives values by sex, and no study found measures the dish and the capitellum in the same elbows. `kahmann2023`'s Table 1 stays as listed in 1.J22.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Vanhees M et al. (2018) and van Riet RP et al. (2004), radial head morphology (paywalled; a search summary quotes inner dish diameters of 14-22 mm, unverified) | The dish's long and short diameters and curvature in more radii, ideally by sex: the elliptical dish's two radii in place of one sphere | J23 2.3 | library |
+| high | Pucher et al. (2026), J Biomech 113277, doi 10.1016/j.jbiomech.2026.113277 (`kahmann2023`'s group) | Radiocapitellar and ulnotrochlear area and pressure at 50-400 N in native elbows at 20° of flexion, with rotation and donors' sex: a second potted-rig target below Kahmann's loads | J23 4 | the authors; library |
+| medium | Bian K et al. (2021), J Shoulder Elbow Surg, doi 10.1016/j.jse.2020.08.042 | In vivo radiocapitellar contact centre and area under axial load in pronation and supination (6 volunteers, 2 M / 4 F), with the load: how far the head moves to centre under load, the seat-through-rotation target | J23 4 | library |
+| medium | Giannicola G et al. (2023), Eur J Trauma Emerg Surg, doi 10.1007/s00068-022-02053-3 | The capitellum's sagittal and transverse radii (10.7 and 13.0 mm, 24 M / 26 F) by sex: a toroidal capitellum in place of the sphere | J23 2.3 | library |
+| medium | A new measurement: the distance of the forearm's pronation-supination axis from the capitellum's centre in living or fresh elbows, both sexes | Whether the model's 3.31 mm (the seated atlas) is anatomical; it sets how the radial head rises and falls on the capitellum as the forearm turns | J23 4 | a kinematics group (CT or MRI in several rotations) |
+
 ### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
 
 Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them (still closed; E3's helper found no open copy of either).
