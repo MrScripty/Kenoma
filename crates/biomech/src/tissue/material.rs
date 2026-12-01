@@ -55,6 +55,27 @@ pub trait FibreLaw {
     ) -> FibreResponse {
         self.response(stretch, activation)
     }
+
+    /// The law as the CUDA back end's kernels evaluate it, for the laws
+    /// they know (lane GPU3); `None`, the default, keeps the law on the
+    /// host.
+    fn device_law(&self) -> Option<DeviceFibreLaw> {
+        None
+    }
+}
+
+/// A fibre law the CUDA back end evaluates on the device itself (lane GPU3;
+/// `biomech_cuda`'s `kernels/fibre.cu` repeats each law's arithmetic in its
+/// order). Plain numbers, so that it exists in every build.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum DeviceFibreLaw {
+    /// [`super::belly::BellyFibre`]: `[peak_stress, reference_extent,
+    /// length_gain, width, passive shape, passive strain at one,
+    /// max_shortening_velocity, d1, d2, d3, d4]`.
+    Belly([f64; 11]),
+    /// [`super::fibre::TendonFibre`]: `[reference_stress,
+    /// strain_at_reference_stress, reference_norm_length]`.
+    Tendon([f64; 3]),
 }
 
 /// A fibre law during one time step that began at a known stretch: the law

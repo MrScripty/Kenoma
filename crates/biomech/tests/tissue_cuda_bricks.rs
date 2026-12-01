@@ -16,9 +16,11 @@ mod tissue_shapes;
 
 use std::error::Error;
 
+use biomech::muscle::curves::{ForceVelocity, PassiveForceLength};
 use biomech::tissue::backend::{self, SolverBackend};
+use biomech::tissue::belly::BellyArchitecture;
 use biomech::tissue::extension::Aggregation;
-use biomech::tissue::fibre::MuscleFibre;
+use biomech::tissue::fibre::{MuscleFibre, TendonFibre};
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
 use biomech::tissue::prony::{
     advance, BodyLaw, BodyState, BodyStep, BranchStrain, FibreBranches, MatrixLaw, MatrixShape,
@@ -90,7 +92,34 @@ fn solid(
     aggregation: &Aggregation,
     rate: bool,
 ) -> Result<Solid, Box<dyn Error>> {
-    let fibre_law: Box<dyn biomech::tissue::material::FibreLaw + Send + Sync> = if rate {
+    solid_with(lattice, aggregation, rate, false)
+}
+
+/// [`solid`], with the arm's laws when `belly` (lane GPU3: a belly's fibres
+/// on the muscle cubes, tendon fibres on the rest, both of which the GPU
+/// evaluates itself).
+fn solid_with(
+    lattice: &Lattice,
+    aggregation: &Aggregation,
+    rate: bool,
+    belly: bool,
+) -> Result<Solid, Box<dyn Error>> {
+    type Law = Box<dyn biomech::tissue::material::FibreLaw + Send + Sync>;
+    let fibre_law: Law = if belly {
+        Box::new(
+            BellyArchitecture {
+                peak_force: 400.0,
+                optimal_fibre_length: 0.1,
+                pennation_at_optimal: 0.2,
+                reference_norm_length: 1.1,
+                belly_length: 0.22,
+                passive: PassiveForceLength::DE_GROOTE_2016,
+                max_shortening_velocity: 10.0,
+                force_velocity: ForceVelocity::DE_GROOTE_2016,
+            }
+            .fibre(1.2e-3)?,
+        )
+    } else if rate {
         Box::new(RateMuscleFibre {
             fibre: muscle(),
             max_shortening_velocity: 10.0,
@@ -98,6 +127,13 @@ fn solid(
     } else {
         Box::new(muscle())
     };
+    let other: Option<Law> = belly.then(|| {
+        Box::new(TendonFibre {
+            reference_stress: 2.0e7,
+            strain_at_reference_stress: 0.049,
+            reference_norm_length: 1.002,
+        }) as Law
+    });
     let materials = vec![
         Material {
             shear_modulus: 5230.0,
@@ -107,7 +143,7 @@ fn solid(
         Material {
             shear_modulus: 2000.0,
             bulk_modulus: 1.0e6,
-            fibre_law: None,
+            fibre_law: other,
         },
     ];
     let direction = Vector3::new(0.1, 0.2, 1.0).normalize();
@@ -231,12 +267,16 @@ fn series(equilibrium: f64) -> PronySeries {
 }
 
 fn compare(rate: bool, terms: Terms) -> TestResult {
+    compare_with(rate, terms, false)
+}
+
+fn compare_with(rate: bool, terms: Terms, belly: bool) -> TestResult {
     if backend::check(SolverBackend::Cuda).is_err() {
         eprintln!("no CUDA device: nothing to compare");
         return Ok(());
     }
     let (lattice, aggregation) = bar()?;
-    let solid = solid(&lattice, &aggregation, rate)?;
+    let solid = solid_with(&lattice, &aggregation, rate, belly)?;
     let activations = [0.4];
     let previous = bent(&lattice, &aggregation, 0.8);
     let x = bent(&lattice, &aggregation, 1.0);
@@ -471,6 +511,16 @@ fn the_gpu_evaluates_the_prony_laws_as_the_cpu_does() -> TestResult {
 #[test]
 fn the_gpu_evaluates_the_bricks_over_a_time_step_as_the_cpu_does() -> TestResult {
     compare(true, Terms::Springs)
+}
+
+/// Lane GPU3: the arm's fibre laws (a belly's fibres held still and over a
+/// time step, tendon fibres) evaluated on the GPU itself, with the Prony
+/// laws' fibre branches on them.
+#[test]
+fn the_gpu_evaluates_the_belly_and_tendon_laws_as_the_cpu_does() -> TestResult {
+    compare_with(false, Terms::Springs, true)?;
+    compare_with(true, Terms::Springs, true)?;
+    compare_with(true, Terms::Prony(BranchStrain::Green), true)
 }
 
 #[test]

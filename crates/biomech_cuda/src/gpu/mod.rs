@@ -13,7 +13,9 @@ use std::sync::{Arc, OnceLock};
 
 use cudarc::driver::CudaContext;
 
-pub use bricks::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses};
+pub use bricks::{
+    brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FIBRE_PARAMETERS,
+};
 pub use cholesky::{timings, Factor, ShiftBase, SparseCholesky, Timings};
 pub use mixed::{counts as mixed_counts, MixedCounts};
 pub use resident::{DeviceBlocks, GatherMap, RowPlan, UNFILLED};

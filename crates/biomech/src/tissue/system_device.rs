@@ -12,14 +12,20 @@
 //!   began with); the device finds the stretches, the host evaluates the
 //!   laws (the same Rust code the CPU path calls, on the same stretch to the
 //!   last digit or two) and the device uses their energy, stress and
-//!   stiffness;
+//!   stiffness. Since lane GPU3 the laws the device knows (the arm's
+//!   belly and tendon fibres, [`super::super::material::FibreLaw::device_law`])
+//!   are evaluated there, from the same arithmetic in the same order
+//!   (`kernels/fibre.cu`; the device's `exp`, `sinh` and `log1p` may
+//!   differ from the host's by an ulp), when every brick's law has a device
+//!   form; `KENOMA_CUDA_FIBRES=off` keeps them on the host;
 //! - **the volume laws.** Each brick's mean volume ratio comes from the
 //!   device's volume ratios at its Gauss points; the host forms each
 //!   brick's or aggregate's pressure and curvature exactly as
 //!   [`super::super::solid::Solid::add_responses`] does and gives the device each brick's two
 //!   coefficients;
-//! - **the forces' sum** over the bricks, in the CPU's order, from each
-//!   brick's force (24 numbers) the device returns;
+//! - **the energies' sum** over the bricks, in the CPU's order, from each
+//!   brick's energy the device returns (the forces are summed into each
+//!   node's on the device, in the CPU's order, since lane GPU3);
 //! - **the Prony laws' term** ([`Viscoelastic`]): its bricks are evaluated
 //!   on the device beside the bodies' own (`kernels/prony.cu`), their
 //!   stiffness added to the same blocks; the host gives it the scaled fibre
@@ -39,9 +45,12 @@
 //! is made per system, when its stiffness is first wanted, on several
 //! threads and with the CPU's reduction's parts in its order.
 //!
-//! The reduced matrix is copied back into the [`BlockMatrix`] the search
-//! holds, so the search, the factorisation and every diagnostic see the
-//! same matrix as before. What differs from the CPU is the order of a few
+//! The reduced matrix stays on the GPU (lane GPU3): the [`BlockMatrix`] the
+//! search holds keeps the device's blocks and copies them back only when
+//! the host reads them, and the factorisation gathers them on the device;
+//! the search, the factorisation and every diagnostic see the same matrix
+//! as before (`KENOMA_CUDA_RESIDENT=off` copies it back after each
+//! assembly, as lane GPU2 did). What differs from the CPU is the order of a few
 //! sums (each brick's own sums are formed in the CPU's order; the bricks'
 //! blocks are summed before the aggregates' and the terms' blocks rather
 //! than body by body; the terms' sums are grouped) and the last digits of
@@ -152,13 +161,15 @@ pub(in super::super) fn work() -> String {
     let read = |counter: &AtomicU64| counter.load(Ordering::Relaxed);
     let [points, respond, assemble] = biomech_cuda::brick_timings();
     format!(
-        "device bricks: evaluations {} ({} with the stiffness), set-ups {} in {:.2} s; \
+        "device bricks: evaluations {} ({} with the stiffness, {} with the fibre laws there), \
+         set-ups {} in {:.2} s; \
          points {} in {:.2} s, responses {} in {:.2} s, assemblies {} in {:.2} s; \
          host's share (laws, sums, terms) {:.2} s; copied to the device {:.1} MB, back {:.1} MB; \
          matrices kept on the device read back {}, products there {}; terms' blocks outside \
          the pattern {}, reduced blocks they touched {}, terms' blocks inside it {}",
         read(&EVALUATIONS),
         read(&ASSEMBLIES),
+        read(&DEVICE_LAWS),
         read(&BUILDS),
         read(&BUILD_NANOS) as f64 * 1e-9,
         points.0,
@@ -231,6 +242,9 @@ struct Mesh {
     weights: Vec<[f64; 8]>,
     aggregates: Vec<Aggregate>,
     vector_count: usize,
+    /// Whether the fibre laws are evaluated on the device (every brick's
+    /// law has a device form; lane GPU3).
+    laws_on_device: bool,
     plan_owner: u64,
     prony_owner: u64,
 }
@@ -515,7 +529,18 @@ impl Mesh {
             fibred: &fibred,
             fill: &fill,
         };
-        let bricks = biomech_cuda::Bricks::new(device, &mesh).map_err(|error| error.to_string())?;
+        let mut bricks =
+            biomech_cuda::Bricks::new(device, &mesh).map_err(|error| error.to_string())?;
+        // Lane GPU3: the fibre laws on the device when it knows every one.
+        let laws_on_device = match device_laws(system, &refs) {
+            Some((kinds, parameters)) => {
+                bricks
+                    .set_fibre_laws(&kinds, &parameters)
+                    .map_err(|error| error.to_string())?;
+                laws_wanted()
+            }
+            None => false,
+        };
         Ok(Self {
             bricks,
             refs,
@@ -526,6 +551,7 @@ impl Mesh {
             vector_count,
             plan_owner: 0,
             prony_owner: 0,
+            laws_on_device,
         })
     }
 }
@@ -735,7 +761,17 @@ impl DeviceSystem {
         // ratio.
         let jacobian = points.jacobian.to_vec();
         let stretch = points.stretch.to_vec();
-        fibre_responses(system, &mesh.refs, &stretch, &mut self.fibre_law);
+        let fibre_law = if mesh.laws_on_device {
+            let (activation, steps, previous) = law_inputs(system, &mesh.refs);
+            mesh.bricks
+                .fibre_laws(&activation, &steps, &previous)
+                .map_err(|error| error.to_string())?;
+            DEVICE_LAWS.fetch_add(1, Ordering::Relaxed);
+            None
+        } else {
+            fibre_responses(system, &mesh.refs, &stretch, &mut self.fibre_law);
+            Some(&self.fibre_law[..])
+        };
         let theta: Vec<f64> = mesh
             .weights
             .iter()
@@ -796,13 +832,24 @@ impl DeviceSystem {
         }
         HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
 
+        // The bricks' forces summed into the nodes' on the device (lane
+        // GPU3; the host's sums, bit for bit); each brick's volume
+        // derivative only for the aggregates' vectors of the stiffness.
         let responses = mesh
             .bricks
-            .respond(&self.fibre_law, &self.coefficients, with_stiffness)
+            .respond_summed(
+                fibre_law,
+                &self.coefficients,
+                with_stiffness,
+                with_stiffness && !mesh.aggregates.is_empty(),
+            )
             .map_err(|error| error.to_string())?;
         let brick_energy = responses.energy.to_vec();
-        let brick_gradient = responses.gradient.to_vec();
+        let node_forces = responses.gradient.to_vec();
         let dilatation = responses.dilatation.to_vec();
+        if node_forces.len() != 3 * x.len() {
+            return Err("the device's node forces have another length".into());
+        }
         // The positive stiffness: each brick's negative curvature removed
         // (`Solid::respond` and `Solid::add_responses` with
         // `Curvature::Positive`).
@@ -837,7 +884,10 @@ impl DeviceSystem {
         // The bricks' energies and forces, body by body in the order of the
         // bricks, as `add_brick_responses` adds them.
         let mut energy = 0.0;
-        let mut gradient = vec![Vector3::zeros(); x.len()];
+        let mut gradient: Vec<Vector3<f64>> = node_forces
+            .chunks_exact(3)
+            .map(|force| Vector3::new(force[0], force[1], force[2]))
+            .collect();
         let mut vectors = vec![0.0; 3 * mesh.vector_count];
         let mut next_aggregate = 0;
         let mut start = 0;
@@ -847,22 +897,8 @@ impl DeviceSystem {
             for index in start..start + count {
                 let brick = &mesh.refs[index];
                 let weight = body.solid.weight(brick.element);
-                let beta = self.coefficients[2 * index + 1];
                 let total_energy = brick_energy[index] + own_energy[index];
                 body_energy += weight * total_energy;
-                let element = &body.solid.elements()[brick.element];
-                for (a, &node) in element.nodes.iter().enumerate() {
-                    let at = 24 * index + 3 * a;
-                    let force = Vector3::new(
-                        brick_gradient[at],
-                        brick_gradient[at + 1],
-                        brick_gradient[at + 2],
-                    );
-                    let change =
-                        Vector3::new(dilatation[at], dilatation[at + 1], dilatation[at + 2]);
-                    let total = force + change * beta;
-                    gradient[node + body.offset] += total * weight;
-                }
             }
             // The body's aggregates: their energies, and the derivative of
             // each one's tissue volume at its nodes.
@@ -1360,6 +1396,8 @@ fn spread_inside_only(
 /// the reduced blocks they touched, over the process (lane GPU3).
 static SPREAD_TOUCHED: AtomicU64 = AtomicU64::new(0);
 static SPREAD_BLOCKS: AtomicU64 = AtomicU64::new(0);
+/// Evaluations whose fibre laws ran on the device (lane GPU3).
+static DEVICE_LAWS: AtomicU64 = AtomicU64::new(0);
 /// The terms' blocks inside the full pattern, added on the device.
 static TERM_BLOCKS_INSIDE: AtomicU64 = AtomicU64::new(0);
 
@@ -1739,6 +1777,79 @@ fn prony_sums(
         }
     }
     energy
+}
+
+/// Whether the fibre laws may run on the device (lane GPU3):
+/// `KENOMA_CUDA_FIBRES=off` keeps them on the host, as lane GPU2 did.
+fn laws_wanted() -> bool {
+    static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WANTED.get_or_init(|| {
+        std::env::var("KENOMA_CUDA_FIBRES").map_or(true, |value| {
+            !matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "off" | "0" | "no"
+            )
+        })
+    })
+}
+
+/// Each brick's fibre law as the device takes it (kind and
+/// `biomech_cuda::FIBRE_PARAMETERS` numbers), or `None` when a brick's law
+/// has no device form.
+fn device_laws(system: &System<'_>, refs: &[BrickRef]) -> Option<(Vec<i32>, Vec<f64>)> {
+    let width = biomech_cuda::FIBRE_PARAMETERS;
+    let mut kinds = vec![0_i32; refs.len()];
+    let mut parameters = vec![0.0; width * refs.len()];
+    for (index, brick) in refs.iter().enumerate() {
+        let body = system.bodies.get(brick.body)?;
+        let (_, material) = body.solid.brick_and_material(brick.element);
+        let Some(law) = material.fibre_law.as_deref() else {
+            continue;
+        };
+        let place = &mut parameters[width * index..width * (index + 1)];
+        match law.device_law()? {
+            super::super::material::DeviceFibreLaw::Belly(values) => {
+                kinds[index] = 1;
+                place[..values.len()].copy_from_slice(&values);
+            }
+            super::super::material::DeviceFibreLaw::Tendon(values) => {
+                kinds[index] = 2;
+                place[..values.len()].copy_from_slice(&values);
+            }
+        }
+    }
+    Some((kinds, parameters))
+}
+
+/// The fibre laws' inputs for the device: each brick's activation (as
+/// [`fibre_responses`] reads it) and time step (0 without a fibre
+/// history), and each point's stretch at the step's start (empty when no
+/// body has a history).
+fn law_inputs(system: &System<'_>, refs: &[BrickRef]) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
+    let mut activation = vec![0.0; refs.len()];
+    let mut steps = vec![0.0; refs.len()];
+    let stepped = system.bodies.iter().any(|body| body.history.is_some());
+    let mut previous = if stepped {
+        vec![1.0; 8 * refs.len()]
+    } else {
+        Vec::new()
+    };
+    for (index, brick) in refs.iter().enumerate() {
+        let body = &system.bodies[brick.body];
+        let element = &body.solid.elements()[brick.element];
+        activation[index] = body
+            .activations
+            .get(element.activation_group)
+            .copied()
+            .unwrap_or(0.0);
+        if let Some(history) = body.history {
+            steps[index] = history.time_step();
+            if let Some(stretches) = history.stretches().get(brick.element) {
+                previous[8 * index..8 * index + 8].copy_from_slice(&stretches[..8]);
+            }
+        }
+    }
+    (activation, steps, previous)
 }
 
 /// The fibre law's energy, stress and stiffness at each Gauss point of

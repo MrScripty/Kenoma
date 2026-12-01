@@ -40,7 +40,7 @@ mod gpu;
 /// The brick element evaluated, assembled and reduced on the GPU (only with
 /// the `cuda` feature: its callers are themselves behind it).
 #[cfg(feature = "cuda")]
-pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses};
+pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FIBRE_PARAMETERS};
 #[cfg(feature = "cuda")]
 pub use gpu::{
     device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,

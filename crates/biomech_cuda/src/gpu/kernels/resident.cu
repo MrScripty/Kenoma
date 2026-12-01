@@ -1,6 +1,30 @@
 // A matrix kept on the device between the assembly and the factorisation
 // (lane GPU3, `gpu/resident.rs`).
 
+// Each node's force from the bricks: `out[3 n + i] = Σ (gradient + dilatation
+// · beta) · fill` over the node's corners, in the order of the bricks and
+// their corners (`incidence[p] = 8 b + a`, `start[n] .. start[n + 1]`), from
+// zero, as the host adds each corner's `(force + change · beta) · weight`
+// to its node in turn. One thread per node and axis.
+extern "C" __global__ void node_forces(
+    int nodes, const unsigned int* start, const unsigned int* incidence,
+    const double* gradient, const double* dilatation, const double* coefficients,
+    const double* fill, double* out
+) {
+    int id = blockIdx.x * blockDim.x + threadIdx.x;
+    if (id >= 3 * nodes) return;
+    int n = id / 3, i = id % 3;
+    double sum = 0.0;
+    for (unsigned int p = start[n]; p < start[n + 1]; ++p) {
+        unsigned int b = incidence[p] / 8, a = incidence[p] % 8;
+        double force = gradient[24 * b + 3 * a + i];
+        double change = dilatation[24 * b + 3 * a + i];
+        double total = force + change * coefficients[2 * b + 1];
+        sum = sum + total * fill[b];
+    }
+    out[id] = sum;
+}
+
 // `out[9 k + e] = blocks[9 slots[k] + e]`: some blocks copied out.
 extern "C" __global__ void gather_blocks(
     int count, const unsigned int* slots, const double* blocks, double* out

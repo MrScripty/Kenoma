@@ -71,6 +71,10 @@ fn check(what: &'static str, expected: usize, found: usize) -> Result<(), CudaEr
     }
 }
 
+/// Numbers each brick's fibre law takes on the device
+/// ([`Bricks::set_fibre_laws`], `kernels/fibre.cu`).
+pub const FIBRE_PARAMETERS: usize = 12;
+
 /// Threads per block of the kernels that take one thread per value.
 const THREADS: u32 = 256;
 
@@ -250,6 +254,23 @@ pub struct Bricks {
     host_prony_gradient: Vec<f64>,
     full: CudaSlice<f64>,
     reduced: CudaSlice<f64>,
+    /// Each brick's fibre law for the device (`set_fibre_laws`), the
+    /// inputs of an evaluation of them, and whether the fibre laws' values
+    /// on the device are the last positions' (`fibre_laws`).
+    fibre_kinds: CudaSlice<i32>,
+    fibre_parameters: CudaSlice<f64>,
+    law_activation: CudaSlice<f64>,
+    law_step: CudaSlice<f64>,
+    law_previous: CudaSlice<f64>,
+    laws_set: bool,
+    laws_on_device: bool,
+    /// Each node's corners, `8 b + a` in the order of the bricks and their
+    /// corners, in compressed rows by node, and the nodes' summed forces
+    /// ([`Self::respond_summed`]).
+    node_start: CudaSlice<u32>,
+    incidence: CudaSlice<u32>,
+    node_forces: CudaSlice<f64>,
+    host_node_forces: Vec<f64>,
     /// Buffers of resident reduced matrices ([`Self::assemble_resident`]):
     /// one is reused when no [`DeviceBlocks`] holds it any longer.
     pool: Vec<Arc<super::resident::BlockBuffer>>,
@@ -344,6 +365,21 @@ impl Bricks {
         let fibres: Vec<f64> = mesh.fibres.iter().flatten().copied().collect();
         let fibred: Vec<i32> = mesh.fibred.iter().map(|&flag| i32::from(flag)).collect();
         let points = 8 * bricks;
+        // Each node's corners in the order of the bricks and their corners.
+        let mut node_start = vec![0_u32; mesh.node_count + 1];
+        for &node in &nodes {
+            node_start[node as usize + 1] += 1;
+        }
+        for node in 0..mesh.node_count {
+            node_start[node + 1] += node_start[node];
+        }
+        let mut next = node_start.clone();
+        let mut incidence = vec![0_u32; nodes.len()];
+        for (corner, &node) in nodes.iter().enumerate() {
+            let place = next[node as usize] as usize;
+            incidence[place] = to_u32("corners", corner)?;
+            next[node as usize] += 1;
+        }
         Ok(Self {
             kernels,
             bricks,
@@ -402,6 +438,17 @@ impl Bricks {
             host_prony_gradient: vec![0.0; 24 * bricks],
             full: zeros(1)?,
             reduced: zeros(1)?,
+            fibre_kinds: stream.alloc_zeros::<i32>(1).map_err(driver)?,
+            fibre_parameters: zeros(1)?,
+            law_activation: zeros(1)?,
+            law_step: zeros(1)?,
+            law_previous: zeros(1)?,
+            laws_set: false,
+            laws_on_device: false,
+            node_start: up_u32(&node_start)?,
+            incidence: up_u32(&incidence)?,
+            node_forces: zeros(3 * mesh.node_count)?,
+            host_node_forces: vec![0.0; 3 * mesh.node_count],
             pool: Vec::new(),
             host_jacobian: vec![0.0; points],
             host_stretch: vec![0.0; points],
@@ -537,6 +584,7 @@ impl Bricks {
                 first_inverted: None,
             });
         }
+        self.laws_on_device = false;
         let stream = &self.stream;
         stream.memcpy_htod(x, &mut self.x).map_err(driver)?;
         super::sent::<f64>(x.len());
@@ -594,27 +642,143 @@ impl Bricks {
         with_stiffness: bool,
     ) -> Result<Responses<'_>, CudaError> {
         let started = Instant::now();
-        check("fibre law values", 24 * self.bricks, fibre_law.len())?;
-        check(
-            "volume law coefficients",
-            2 * self.bricks,
-            coefficients.len(),
-        )?;
         if self.bricks == 0 {
+            check("fibre law values", 0, fibre_law.len())?;
+            check("volume law coefficients", 0, coefficients.len())?;
             return Ok(Responses {
                 energy: &[],
                 gradient: &[],
                 dilatation: &[],
             });
         }
+        self.launch_response(Some(fibre_law), coefficients, with_stiffness)?;
         let stream = &self.stream;
         stream
-            .memcpy_htod(fibre_law, &mut self.fibre_law)
+            .memcpy_dtoh(&self.energy, &mut self.host_energy)
             .map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.gradient, &mut self.host_gradient)
+            .map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.dilatation, &mut self.host_dilatation)
+            .map_err(driver)?;
+        super::fetched::<f64>(49 * self.bricks);
+        stream.synchronize().map_err(driver)?;
+        record(1, started);
+        Ok(Responses {
+            energy: &self.host_energy,
+            gradient: &self.host_gradient,
+            dilatation: &self.host_dilatation,
+        })
+    }
+
+    /// [`Self::respond`] with the bricks' forces summed on the device into
+    /// each node's (lane GPU3): `gradient` of the result is `3 ×
+    /// node_count`, each node's `Σ (force + dilatation · beta) · fill` over
+    /// its corners in the order of the bricks and their corners, from zero
+    /// (the sum the host forms corner by corner, bit for bit), instead of
+    /// each brick's 24 forces. `dilatation` is copied back only when
+    /// `dilatation` is asked for (the aggregates' volume vectors need it),
+    /// else it is empty.
+    ///
+    /// `fibre_law` `None` takes the values [`Self::fibre_laws`] left on the
+    /// device.
+    pub fn respond_summed(
+        &mut self,
+        fibre_law: Option<&[f64]>,
+        coefficients: &[f64],
+        with_stiffness: bool,
+        dilatation: bool,
+    ) -> Result<Responses<'_>, CudaError> {
+        let started = Instant::now();
+        if self.bricks == 0 {
+            check("fibre law values", 0, fibre_law.map_or(0, <[f64]>::len))?;
+            check("volume law coefficients", 0, coefficients.len())?;
+            self.host_node_forces.fill(0.0);
+            return Ok(Responses {
+                energy: &[],
+                gradient: &self.host_node_forces,
+                dilatation: &[],
+            });
+        }
+        self.launch_response(fibre_law, coefficients, with_stiffness)?;
+        let stream = &self.stream;
+        let nodes = to_i32("nodes", self.node_count)?;
+        let mut launch = stream.launch_builder(&self.kernels.node_forces);
+        launch
+            .arg(&nodes)
+            .arg(&self.node_start)
+            .arg(&self.incidence)
+            .arg(&self.gradient)
+            .arg(&self.dilatation)
+            .arg(&self.coefficients)
+            .arg(&self.fill)
+            .arg(&mut self.node_forces);
+        // SAFETY: one thread per node and axis below `3 × node_count`; node
+        // n reads its starts (`node_count + 1` of them, from 0 to the
+        // incidences, not decreasing: made so in `new`) and its incidences
+        // `8 b + a` (each brick b below `bricks`, corner a below 8: made in
+        // `new` from the mesh), and so entries `24 b + 3 a + i` of
+        // `gradient` and `dilatation` (24 per brick), `2 b + 1` of
+        // `coefficients` (2 per brick) and `b` of `fill`, and writes its own
+        // entry of `node_forces` (`3 × node_count` long).
+        unsafe { launch.launch(spread(3 * self.node_count)?) }.map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.energy, &mut self.host_energy)
+            .map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.node_forces, &mut self.host_node_forces)
+            .map_err(driver)?;
+        super::fetched::<f64>(self.bricks + 3 * self.node_count);
+        if dilatation {
+            stream
+                .memcpy_dtoh(&self.dilatation, &mut self.host_dilatation)
+                .map_err(driver)?;
+            super::fetched::<f64>(24 * self.bricks);
+        }
+        stream.synchronize().map_err(driver)?;
+        record(1, started);
+        Ok(Responses {
+            energy: &self.host_energy,
+            gradient: &self.host_node_forces,
+            dilatation: if dilatation {
+                &self.host_dilatation
+            } else {
+                &[]
+            },
+        })
+    }
+
+    /// Copies the fibre laws' values (unless they are on the device
+    /// already, `None`) and the volume laws' coefficients up (their lengths
+    /// checked) and launches each brick's response.
+    fn launch_response(
+        &mut self,
+        fibre_law: Option<&[f64]>,
+        coefficients: &[f64],
+        with_stiffness: bool,
+    ) -> Result<(), CudaError> {
+        check(
+            "volume law coefficients",
+            2 * self.bricks,
+            coefficients.len(),
+        )?;
+        let stream = &self.stream;
+        if let Some(fibre_law) = fibre_law {
+            check("fibre law values", 24 * self.bricks, fibre_law.len())?;
+            stream
+                .memcpy_htod(fibre_law, &mut self.fibre_law)
+                .map_err(driver)?;
+            super::sent::<f64>(fibre_law.len());
+        } else if !self.laws_on_device {
+            return Err(CudaError::InvalidPattern(
+                "the fibre laws were not evaluated on the device".into(),
+            ));
+        }
         stream
             .memcpy_htod(coefficients, &mut self.coefficients)
             .map_err(driver)?;
-        super::sent::<f64>(fibre_law.len() + coefficients.len());
+        super::sent::<f64>(coefficients.len());
         let bricks = to_i32("bricks", self.bricks)?;
         let with = i32::from(with_stiffness);
         let mut launch = stream.launch_builder(&self.kernels.brick_response);
@@ -649,23 +813,100 @@ impl Bricks {
         // of `energy`, 24b.. of `gradient` and `dilatation` and, with the
         // stiffness, 576b.. of `blocks`: all within their allocations.
         unsafe { launch.launch(config) }.map_err(driver)?;
+        Ok(())
+    }
+
+    /// Gives each brick's fibre law as the device evaluates it (lane GPU3):
+    /// `kinds[b]` 0 (no fibres), 1 (a belly's fibres) or 2 (tendon), and
+    /// [`FIBRE_PARAMETERS`] numbers each in `parameters` (the layout
+    /// `kernels/fibre.cu` reads). Kept until set again.
+    pub fn set_fibre_laws(&mut self, kinds: &[i32], parameters: &[f64]) -> Result<(), CudaError> {
+        check("fibre law kinds", self.bricks, kinds.len())?;
+        check(
+            "fibre law parameters",
+            FIBRE_PARAMETERS * self.bricks,
+            parameters.len(),
+        )?;
+        if kinds.iter().any(|&kind| !(0..=2).contains(&kind)) {
+            return Err(CudaError::InvalidPattern("an unknown fibre law".into()));
+        }
+        if self.bricks == 0 {
+            return Ok(());
+        }
+        let stream = &self.stream;
+        self.fibre_kinds = stream.clone_htod(kinds).map_err(driver)?;
+        self.fibre_parameters = stream.clone_htod(parameters).map_err(driver)?;
+        self.law_activation = stream.alloc_zeros::<f64>(self.bricks).map_err(driver)?;
+        self.law_step = stream.alloc_zeros::<f64>(self.bricks).map_err(driver)?;
+        self.law_previous = stream.alloc_zeros::<f64>(8 * self.bricks).map_err(driver)?;
+        super::sent::<i32>(kinds.len());
+        super::sent::<f64>(parameters.len());
+        self.laws_set = true;
+        Ok(())
+    }
+
+    /// Evaluates every Gauss point's fibre law on the device at the fibre
+    /// stretches of the last [`Self::points`] (lane GPU3), for
+    /// [`Self::respond_summed`] with `fibre_law` `None`: `activation` each
+    /// brick's, `time_step` each brick's step (0 for fibres held still) and
+    /// `previous` each point's stretch at the step's start (read only where
+    /// the step is not 0; empty when no brick has a step).
+    pub fn fibre_laws(
+        &mut self,
+        activation: &[f64],
+        time_step: &[f64],
+        previous: &[f64],
+    ) -> Result<(), CudaError> {
+        if !self.laws_set {
+            return Err(CudaError::InvalidPattern("no fibre laws were given".into()));
+        }
+        check("activations", self.bricks, activation.len())?;
+        check("time steps", self.bricks, time_step.len())?;
+        if !previous.is_empty() {
+            check("previous stretches", 8 * self.bricks, previous.len())?;
+        }
+        self.laws_on_device = false;
+        if self.bricks == 0 {
+            return Ok(());
+        }
+        let stream = &self.stream;
         stream
-            .memcpy_dtoh(&self.energy, &mut self.host_energy)
+            .memcpy_htod(activation, &mut self.law_activation)
             .map_err(driver)?;
         stream
-            .memcpy_dtoh(&self.gradient, &mut self.host_gradient)
+            .memcpy_htod(time_step, &mut self.law_step)
             .map_err(driver)?;
-        stream
-            .memcpy_dtoh(&self.dilatation, &mut self.host_dilatation)
-            .map_err(driver)?;
-        super::fetched::<f64>(49 * self.bricks);
-        stream.synchronize().map_err(driver)?;
-        record(1, started);
-        Ok(Responses {
-            energy: &self.host_energy,
-            gradient: &self.host_gradient,
-            dilatation: &self.host_dilatation,
-        })
+        super::sent::<f64>(activation.len() + time_step.len());
+        if !previous.is_empty() {
+            stream
+                .memcpy_htod(previous, &mut self.law_previous)
+                .map_err(driver)?;
+            super::sent::<f64>(previous.len());
+        } else if time_step.iter().any(|&step| step != 0.0) {
+            return Err(CudaError::InvalidPattern(
+                "a step without the stretches it began with".into(),
+            ));
+        }
+        let points = to_i32("points", 8 * self.bricks)?;
+        let mut launch = stream.launch_builder(&self.kernels.fibre_laws);
+        launch
+            .arg(&points)
+            .arg(&self.fibre_kinds)
+            .arg(&self.fibre_parameters)
+            .arg(&self.law_activation)
+            .arg(&self.law_step)
+            .arg(&self.law_previous)
+            .arg(&self.stretch)
+            .arg(&mut self.fibre_law);
+        // SAFETY: one thread per Gauss point below `8 × bricks`; point p of
+        // brick b = p / 8 reads `kinds[b]`, `activation[b]`, `time_step[b]`
+        // (`bricks` long), `parameters[12 b ..]` (`12 × bricks`, checked
+        // in `set_fibre_laws`), `previous[p]` and `stretch[p]` (`8 ×
+        // bricks`, allocated so) and writes `fibre_law[3 p ..]` (`24 ×
+        // bricks`).
+        unsafe { launch.launch(spread(8 * self.bricks)?) }.map_err(driver)?;
+        self.laws_on_device = true;
+        Ok(())
     }
 
     /// Forms the matrix over every node from the bricks' stiffnesses of the
