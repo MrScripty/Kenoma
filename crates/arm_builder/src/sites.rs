@@ -62,7 +62,10 @@ impl Landmarks {
                 path: path.clone(),
                 source,
             })?;
-        let column = if atlas.mean_bones().is_some() {
+        let column = if atlas
+            .mean_bones()
+            .is_some_and(|b| b.kind == crate::mean_bones::Kind::Mean)
+        {
             "mean"
         } else {
             "atlas"
@@ -90,6 +93,9 @@ impl Landmarks {
                 } else {
                     at
                 };
+                // Joint round J28 (staged): carried onto the reshaped ulna
+                // and the turned radius.
+                let at = atlas.on_reshaped(&at);
                 points.insert(name.clone(), at);
             }
         }

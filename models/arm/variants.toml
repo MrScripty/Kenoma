@@ -328,6 +328,16 @@ bones = "models/imaging/multis-invitro/shape/stage3"
 # carpus round 7's relations and the thumb ray carried on the trapezium as hand H2l does (tools/research/ownmesh4/).
 carpus_seating = "models/imaging/multis-invitro/shape/stage3/fits/carpus_seating.json"
 
+# Joint round J28 (reports/joints-j28.md): the atlas ulna's shaft turned to the MULTIS donors' mean angle
+# against the elbow's axis, its proximal end kept, the radius and hand turned with it ([ulna_shape] of
+# spec.toml, crates/arm_builder/src/ulna_shape.rs). Like mean-bones it writes the real elbow's files, the
+# drawn ulna, the nerves, the deep veins and the seated elbow's contact files (carried exactly: the joints
+# they describe move rigidly); the tissue stays the committed one (not rebuilt).
+[[variants]]
+name = "measured-ulna"
+note = "Joint round J28 (staged, not the default): the atlas ulna as built (joint rounds 13-16), its shaft turned 10.10 degrees into valgus about the capitellum's centre below the coronoid, to the nine MULTIS donors' mean angle between the ulna's diaphysis and the flexion axis (95.47 degrees, sexes equal; bottlang2000 94.6 +/- 3.8); the radius and the hand turned rigidly with it; the humerus, the notch, the coronoid and the olecranon kept; every other atlas surface and landmark carried by the bones' blended moves."
+ulna_shape = true
+
 # Elbow round E4 (reports/elbow-e4.md): the supinator's humeral part, staged in spec.toml
 # (`staged`). The volume split is ettema1998's assumption (Table 3 note b); no study measures it.
 [[variants]]
