@@ -1020,16 +1020,31 @@ changes = "Adds a 100 N case to axial_load_against_kahmann_and_asik; the clearan
 
 [[parameter]]
 key = "elbow-spec.toml:seated.dish.radius_mm"
-value = 12.3
+value = 20.6
 unit = "mm"
 quantity = "Radius of the radial head's dish (cartilage surface) in the seated elbow"
-derivation = "direct"
-how = "The median of griswold2023's MRI measurement; the dish is a sphere of this radius through the rim of the atlas dish."
-why = "The atlas dish fits a sphere of about 19 mm (R14m section 1.3), too flat to seat; the measured value replaces it."
-evidence = "one source"
+derivation = "pooled"
+how = "A spherical cap through the dish's measured depth at the cartilage (luenam2021, 2.03 mm) and its measured diameter with cartilage (farr2023, mean of 17.1 and 18.6 mm): (8.925^2 + 2.03^2) / (2 x 2.03) = 20.6 mm (joint round J23)."
+why = "Joint round J23 read griswold2023 in full: its 12.3 mm, used from R14m to J22, is the radius of the head's convex peripheral rim at the proximal radio-ulnar joint, not of the dish. The dish's own measured curvature (farr2023 21.1 and 18.7 mm; swieszkowski2001 20.27 mm) and the atlas's 19.3 mm agree with the derived value."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "farr2023"
+value = "dish diameter 17.1 +/- 1.9 (min), 18.6 +/- 1.9 mm (max), direct; facet radius 21.1 +/- 3.7 (photograph), 18.7 +/- 3.9 mm (CT)"
+subjects = "22 radii of 11 fresh donors (4 F, 7 M), 78.5 +/- 11.0 y; no values by sex"
+method = "dissection, caliper and CT"
+[[parameter.candidates]]
+source = "luenam2021"
+value = "dish depth at the cartilage 2.03 +/- 0.20 mm"
+subjects = "8 elbows of 7 formalin cadavers (4 M, 3 F)"
+method = "CT arthrography"
+[[parameter.candidates]]
+source = "swieszkowski2001"
+value = "largest radius of the concave surface 20.27 +/- 4.61 mm"
+subjects = "17 proximal radii of fresh male cadavers, 40-70 y"
+method = "coordinate measuring machine (abstract)"
 [[parameter.candidates]]
 source = "griswold2023"
-value = "radial head radius of curvature, median 12.3 mm (IQR 1.6); capitellum 11.9 mm (IQR 1.7)"
+value = "not the dish: radius of the head's convex peripheral rim 12.3 mm (IQR 1.6); capitellum 11.9 mm (IQR 1.7)"
 subjects = "83 patients (57 M, 26 F), 43 +/- 17 y"
 method = "in vivo MRI"
 

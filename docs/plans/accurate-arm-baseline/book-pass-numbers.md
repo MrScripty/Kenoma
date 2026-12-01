@@ -3338,3 +3338,21 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 
 **Still to do:** none from this round. If the seated radial head's seat is corrected and the law is then adopted, every number of the curl table, the energy table, the lab's worked examples (real elbow, joint balance, opening, levers) and the rig table moves; the re-pins are listed in the report, section 3.4.
 
+## J23 — joint round J23 (the rigs' validity check; the seated radial dish from its measured depth and diameter; the laws compared again; `reports/joints-j23.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**, *A law that stiffens as cartilage does*: the "Why" bullet replaced.
+  - 91 mm² mean radiocapitellar area in Smithson's rig on the old dish (`real_elbow_round9::t4h_…`, J23's base);
+  - 12.35 MPa and the whole dish in Kahmann's rig (`t4k_…` and `radiocapitellar_contact_map_in_kahmanns_rig`);
+  - griswold2023's 12.3 mm is the rim's; the dish 2.03 mm deep, 17.1-18.6 mm across, 20.6 mm (derived), 21.1 / 18.7 mm measured; the new dish 17.7 mm across, bearing 2-16° (`elbow-seated-report.md`; `t5_sagittal_…` bearings);
+  - Kahmann's 67.0 % read at 61.7 % overlap; 54 % and 23 % for 10.1 MPa under the two laws (derived);
+  - T6h at 0°, +45°: 47.0 against 40.7 mm² (T4h on both laws);
+  - 45.7 MPa and 100 % with the stiffening law in Kahmann's rig at 60°; Geyer's neck about 2 mm too volar in pronation (−2.04 against +0.7 mm).
+  - Summary bullet rewritten.
+- **`joints/contact.md`**, *Deep overlaps*: one sentence on the rigs' validity check.
+- **`accuracy/disagreements.md`**, *The seated elbow in the cadaver rigs*: a J23 bullet (12 of 12 ulnar areas; 59.5 against 67.8 mm²; Markolf held 68.8 %; Kahmann 69.7 % read past the bound).
+
+**Still to do:**
+- The bullets above it in *The seated elbow in the cadaver rigs* (Markolf free 75.3 %, Roth released 0.68, Solitro's neutral zone 1.67°, "10 of 12" areas) are joint rounds 17-18's. On the corrected dish they read 75.2 %, 0.47 (past the bound), 1.35° and 12 of 12 (`reports/joints-j23.md` section 2.4); the J23 bullet states the new ones, and the older bullets should be folded into it at the next book pass.
+- `joints/surfaces.md`, *The seated elbow*: it lists three ways the seated surfaces differ and does not mention the dish. Add the 20.6 mm dish (17.7 mm across) there.
+

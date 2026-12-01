@@ -14,8 +14,9 @@
 //! 2. The forearm's rotation axis is put through the fitted centre of the
 //!    radial head and a stated distance dorsal of the fitted centre of the
 //!    ulnar head.
-//! 3. The dish of the radial head is rebuilt as a sphere of the measured
-//!    radius through the rim of the atlas dish, and the radius is slid
+//! 3. The dish of the radial head is rebuilt as a sphere whose radius is
+//!    derived from the dish's measured depth and diameter (joint round
+//!    J23), and the radius is slid
 //!    along that axis until the dish meets the capitellum's cartilage at
 //!    the joint's clearance.
 //!
@@ -1098,7 +1099,9 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
     ));
     definition.provenance.push(provenance(
         "dish of the radial head",
-        "measured",
+        // Joint round J23: a sphere through the dish's measured depth and
+        // diameter (luenam2021, farr2023).
+        "derived",
         &seated_spec.dish.source,
         &format!("{} {}", seated_spec.dish.note, seated_spec.dish.depth_note),
     ));
@@ -1315,7 +1318,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             mm(least_distance(&old_axis_point, &c.frames.forearm_axis)),
         ),
         format!(
-            "Radial head dish: rebuilt as a sphere of {:.1} mm radius (source `{}`), {:.2} mm deep at its cartilage from the line of its rim (measured; the atlas dish is {:.2} mm deep from the head's highest point), so {:.2} mm across to its rim and a half-angle of {:.1}° (the atlas head is {:.2} mm in radius); the radius slid {:.2} mm towards the elbow along the forearm axis, until the middle of the dish stands {:.2} mm from the capitellum's cartilage surface ({:.2} mm radius) with the forearm turned to {:+.1}° (forearm_pronation; 0 is thumb-up, the reference pose is {:+.1}°).",
+            "Radial head dish: rebuilt as a sphere of {:.1} mm radius (derived; source `{}`), {:.2} mm deep at its cartilage from the line of its rim (measured; the atlas dish is {:.2} mm deep from the head's highest point), so {:.2} mm across to its rim and a half-angle of {:.1}° (the atlas head is {:.2} mm in radius); the radius slid {:.2} mm towards the elbow along the forearm axis, until the middle of the dish stands {:.2} mm from the capitellum's cartilage surface ({:.2} mm radius) with the forearm turned to {:+.1}° (forearm_pronation; 0 is thumb-up, the reference pose is {:+.1}°).",
             dish_spec.radius_mm,
             dish_spec.source,
             mm(depth),
