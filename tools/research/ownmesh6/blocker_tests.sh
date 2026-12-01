@@ -54,12 +54,21 @@ run() {
     --nocapture --test-threads=4 "$@" > "$LOGS/$name-$STATE.log" 2>&1 || true
   echo "$name: $(grep -c '^test .* ok$' "$LOGS/$name-$STATE.log") ok, $(grep -c '^test .* FAILED$' "$LOGS/$name-$STATE.log") failed"
 }
+if [ "${ONLY:-}" = biceps ]; then
+  # Blocker 2 on the default (VARIANT=shaft-rims): the biceps's levers, Pinter's shape, the curls.
+  run forearm atlas_forearm the_biceps forearm_rotation_moment_arms
+  run levers atlas_arm elbow_moment_arms_compared_with_murray_2002 pinter
+  run curl real_elbow the_real_elbow_curls
+  nice -n 10 cargo test --profile measure -j 2 -p biomech_labs --no-fail-fast --test arm -- --nocapture \
+    --test-threads=4 weight_curl > "$LOGS/labcurl-$STATE.log" 2>&1 || true
+  echo "labcurl: $(grep -c '^test .* ok$' "$LOGS/labcurl-$STATE.log") ok, $(grep -c '^test .* FAILED$' "$LOGS/labcurl-$STATE.log") failed"
+  exit 0
+fi
 # Blocker 1: the seat; Smithson (T4h), Kim (T5m), T1, T2; Lee, R52a.
 run seating real_elbow_seating
-run round3 real_elbow_round3 t1_dish_bearing_at_the_seat t2_rotation_sweep_of_the_dish \
-  t4h_hand_loaded_share_with_t2_and_t6_rejudged
+run round3 real_elbow_round3 t1_dish_bearing_at_the_seat t2_rotation_sweep_of_the_dish
 run round4 real_elbow_round4 t5_head_travel_with_the_muscles_acting the_seated_definition_carries
-run round9 real_elbow_round9 t4k_radial_share_in_kahmanns_potted_rig markolf
+run round9 real_elbow_round9 t4k_radial_share_in_kahmanns_potted_rig markolf t4h_hand_loaded_share
 run round17 real_elbow_round17 the_olecranon_meets_its_fossa
 run real_elbow real_elbow the_joint_stays_congruent valgus_and_varus_laxity
 # Blocker 2: the biceps (Schmidt, the rotation levers, Murray, continuity); blocker 4: the wrist levers.
