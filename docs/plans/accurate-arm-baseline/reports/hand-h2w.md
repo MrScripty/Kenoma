@@ -155,10 +155,11 @@ The same command on this round's code (`db5ae2fb`): **1,568 passed, 54 failed, 1
 - `./book/build.sh`: built (the usual warnings: mdbook-katex's version, the large search index, the unclosed `<run>` tag in `appendix/sources.md`). `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
 - Proofs: not touched.
 - The commit before H2v's merge (`d358d057`) was checked out only to run the curl, then the branch restored.
+- **After merging `feature/accurate-arm-baseline` (`bbf0dd3d`, J28: a measured ulna, staged off):** the ledger and book-pass conflicts were append-only and both sides kept; J28 touched no hand file and no quote of this round. On the merge: `arm_builder --check` and `--volume --check` pass, `hand_h2` 11 / 1 as before, `sources.py check` 2,642 ok. The workspace was not run again (J28's report gives its own tests).
 
 ## 5. For the owner and the lead
 
-1. **The thumb's base at its corner.** The free CMC restraint lets the yielding base sit at all three of Kalshoven's range ends at once, which he never measured together; there the adductor's fibres reach twice their length. Flagged here, and every reading there now fails. A thumb round could bound the three laws together (a coupled restraint), once a measurement of the combined ranges exists (data requests 1.H2w); until then the flag stands.
+1. **The thumb's base at its corner.** The free CMC restraint lets the yielding base sit at all three of Kalshoven's range ends at once, which the study never measured together; there the adductor's fibres reach twice their length. Flagged here, and every reading there now fails. A thumb round could bound the three laws together (a coupled restraint), once a measurement of the combined ranges exists (data requests 1.H2w); until then the flag stands.
 2. **The H2 curl's cost.** It now runs, but a whole run is about 17 hours at today's rate. Is a long unattended run wanted (one run, overnight, 45 W), or should it wait for a solver lane (reusing the Jacobian across steps, or the CUDA back end) before its verdict is read?
 
 ## 6. Sources and requests
