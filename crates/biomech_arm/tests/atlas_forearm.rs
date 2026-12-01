@@ -424,6 +424,86 @@ fn the_ecu_line_turns_the_elbow_as_ettemas_three_arms_do() -> TestResult {
     line_turns_the_elbow_as_ettemas_arms("extensor_carpi_ulnaris", &["ECU"])
 }
 
+/// Elbow round E4: the supinator's humeral part, staged (`spec.toml`,
+/// `supinator_humeral`; variant `supinator-humeral`), against `ettema1998`'s
+/// string from the supinator's most proximal (humeral) fibre bundle, S-p,
+/// by the E2/E3 criterion above. Not wholly like for like: Ettema's string
+/// starts at the part's most proximal bundle, at a place the paper does not
+/// give, and the model's line at the radial collateral ligament's measured
+/// centre (`bernholt2020`), where `calixto2015` has the superficial
+/// supinator arise; so this records how the line compares, and is not the
+/// part's validation. Run with `KENOMA_VARIANT=supinator-humeral` after
+/// `cargo run -p arm_builder -- --variants`.
+#[test]
+#[ignore = "staged: reads the variant supinator-humeral"]
+fn the_supinators_humeral_line_turns_the_elbow_as_ettemas_three_arms_do() -> TestResult {
+    line_turns_the_elbow_as_ettemas_arms("supinator_humeral", &["S-p"])
+}
+
+/// Elbow round E4: the supinator's humeral part, staged, turns the forearm
+/// as `ettema1998`'s three strings from its humeral bundle (S-p) did: with
+/// the elbow at 90° (Ettema's mid-range; the forearm test above holds the
+/// whole supinator so), the forearm at 30° of pronation, mid-prone and 30°
+/// of supination, its supination lever within the three arms' range (no
+/// widening), the wrist straight and the other joints at zero. Like for
+/// like on the forearm's axis, which the origin's place along the
+/// epicondyle hardly moves. This is the validation that would make the part
+/// default, with its elbow lever (the test above). Run with
+/// `KENOMA_VARIANT=supinator-humeral`.
+#[test]
+#[ignore = "staged: reads the variant supinator-humeral"]
+fn the_supinators_humeral_line_turns_the_forearm_as_ettemas_three_arms_do() -> TestResult {
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let table = measurements("a_ettema1998_table2_elbow_forearm_moment_arms.csv")?;
+    let mut failures = Vec::new();
+    for pronation in [30.0, 0.0, -30.0] {
+        let values: Vec<f64> = table
+            .iter()
+            .filter(|row| {
+                row.get("abbreviation").map(String::as_str) == Some("S-p")
+                    && row.get("motion").map(String::as_str) == Some("forearm pronation-supination")
+                    && row
+                        .get("joint_angle_orig")
+                        .and_then(|a| a.parse::<f64>().ok())
+                        == Some(-pronation)
+            })
+            .map(|row| number(row, "moment_arm_m"))
+            .collect::<Result<_, _>>()?;
+        if values.len() != 3 {
+            return Err(format!("three arms of S-p at {pronation}°: {values:?}").into());
+        }
+        let (low, high) = values
+            .iter()
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| {
+                (a.min(*v), b.max(*v))
+            });
+        let q = pose(
+            &arm,
+            &[("elbow_flexion", 90.0), ("forearm_pronation", pronation)],
+        )?;
+        let model = moment_arm(&arm, "supinator_humeral", "forearm_pronation", &q)?;
+        let whole = moment_arm(&arm, "supinator", "forearm_pronation", &q)?;
+        println!(
+            "pronation {pronation:+.0}°: humeral line {:.1} mm (ulnar line {:.1}) | S-p {:.1} to \
+             {:.1} mm",
+            model * 1e3,
+            whole * 1e3,
+            low * 1e3,
+            high * 1e3
+        );
+        if !(low..=high).contains(&model) {
+            failures.push(format!(
+                "at {pronation:+.0}°: {:.1} mm, the arms {:.1} to {:.1}",
+                model * 1e3,
+                low * 1e3,
+                high * 1e3
+            ));
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
+    Ok(())
+}
+
 /// Elbow round E3: extensor carpi radialis longus's line (origin at the
 /// midpoint of `bernholt2020`'s footprint, own-mesh stage 4b) against
 /// `ettema1998`'s three arms (14.1 to 26.9, 20.4 to 35.7 and 23.6 to 51.1

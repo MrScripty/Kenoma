@@ -257,7 +257,7 @@ basis = "Table notes and registry notes."
 
 [murray2002]
 source = "murray2002"
-tables = ["a_murray2002_scaling_relations", "a_murray2002_table1_bone_dimensions", "a_murray2002_table2_moment_arm_vs_bone_dimension_correlations", "a_murray2002_table3_peak_moment_arms", "a_murray2002_text_values", "i_elbow_body_targets"]
+tables = ["a_murray2002_fig5_triceps_moment_arms", "a_murray2002_scaling_relations", "a_murray2002_table1_bone_dimensions", "a_murray2002_table2_moment_arm_vs_bone_dimension_correlations", "a_murray2002_table3_peak_moment_arms", "a_murray2002_text_values", "i_elbow_body_targets"]
 provenance = "primary"
 read = "full"
 n_subjects = 9

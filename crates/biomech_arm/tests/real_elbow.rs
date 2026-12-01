@@ -305,10 +305,14 @@ fn with_its_loose_coordinates_at_zero_the_real_elbow_is_the_hinged_arm() -> Test
         };
         assert!((wrist(&hinged, &q)? - wrist(&real.arm, &loose)?).norm() < 1e-12);
     }
-    // The triceps cylinders were moved to the ulna, and only those: no other
-    // muscle has a surface on a different body than in the hinged arm. (A
-    // muscle may have a surface on the ulna of its own, as pronator
-    // quadratus has; that is not a move.)
+    // No cylinder is moved to the ulna: no muscle has a surface on a
+    // different body than in the hinged arm. (A muscle may have a surface on
+    // the ulna of its own, as pronator quadratus has, and since elbow round
+    // E4 the three heads of triceps, which wrap the olecranon; that is not
+    // a move.) Re-pinned in elbow round E4 (a statement of the model's own
+    // construction): until then the triceps heads' cylinders about the axis
+    // were fixed to the humerus, and the real elbow moved those three, and
+    // only those, to the ulna.
     let moved: Vec<&str> = real
         .arm
         .definition
@@ -324,7 +328,7 @@ fn with_its_loose_coordinates_at_zero_the_real_elbow_is_the_hinged_arm() -> Test
         })
         .map(|(muscle, _)| muscle.name.as_str())
         .collect();
-    assert_eq!(moved, ["triceps_long", "triceps_lateral", "triceps_medial"]);
+    assert!(moved.is_empty(), "{moved:?}");
     for (on_real, on_hinge) in real
         .arm
         .definition
@@ -1585,6 +1589,13 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // values, re-pinned, 2026-11-30): before it 10.856 and 10.913 J, 884
     // and 2007 steps, overlap 26.2 %, 169 N holding, 10.202 J and 18.1 mJ.
     // The overlap, 25.9 %, is still past `DEEPEST` (below).
+    // Elbow round E4 (the triceps wrapping the olecranon on the ulna, its
+    // lever falling with flexion; the model's own values, re-pinned,
+    // 2026-11-30): before it 0.019°, 10.848 and 10.904 J, 1959 steps on the
+    // real elbow, overlap 25.9 %, peak 434 N (ulna 411, radius 41) at 22.1
+    // times the weight, 168 N holding (8.6 times), 10.194 J and 18.2 mJ.
+    // The overlap, 26.0 %, is still past
+    // `DEEPEST`.
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
@@ -1592,34 +1603,34 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
         ),
         (
             "real elbow: largest departure from the wanted bend, °",
-            0.019,
+            0.020,
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
-        ("hinged arm: fibre work, J", 10.848),
-        ("real elbow: fibre work, J", 10.904),
+        ("hinged arm: fibre work, J", 10.854),
+        ("real elbow: fibre work, J", 10.908),
         ("hinged arm: time steps", 881.0),
         // Hand H2j: 2,215 until the grasp's knuckle pulleys' turn windows
         // were centred on the tendons' own end points; every other number
         // here is unchanged to its quoted digits, so the 15 fewer adaptive
         // steps are rounding in the wrap's turn (re-pinned).
-        ("real elbow: time steps", 1959.0),
+        ("real elbow: time steps", 1980.0),
         ("largest slide, mm", 1.14),
         ("largest tip or twist, °", 2.4),
-        ("deepest overlap, % of the cartilage", 25.9),
-        ("peak joint force, N", 434.0),
+        ("deepest overlap, % of the cartilage", 26.0),
+        ("peak joint force, N", 438.0),
         ("bend at the peak, °", 37.0),
-        ("ulna on humerus at the peak, N", 411.0),
-        ("radius on humerus at the peak, N", 41.0),
-        ("joint force holding at the end, N", 168.0),
-        ("peak over the weight", 22.1),
-        ("holding over the weight", 8.6),
+        ("ulna on humerus at the peak, N", 414.0),
+        ("radius on humerus at the peak, N", 42.0),
+        ("joint force holding at the end, N", 167.0),
+        ("peak over the weight", 22.3),
+        ("holding over the weight", 8.5),
         ("damping loss, J", 0.705),
         ("heat in ligaments and cartilage, J", 0.005),
-        ("left over, J", 10.194),
-        ("energy gained, J", 10.194),
+        ("left over, J", 10.198),
+        ("energy gained, J", 10.198),
         ("stored in the ligaments, mJ", 2.2),
-        ("stored in the cartilage, mJ", 18.2),
+        ("stored in the cartilage, mJ", 18.1),
     ];
     let grasped = grasp.is_some();
     let quoted = quoted.map(|(what, found, said, decimals)| {
