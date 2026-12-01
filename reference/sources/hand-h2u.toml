@@ -1,0 +1,22 @@
+# Hand round H2u (2026-12-01): the fingers' posture under load on a dynamometer handle, and how it
+# changes as the wrist flexes (docs/plans/accurate-arm-baseline/reports/hand-h2u.md).
+# Format: see reference/sources/README.md. Citations checked against Crossref on 2026-12-01.
+# No download is committed.
+
+[lee1991rim]
+citation = "Lee JW, Rim K (1991). Measurement of finger joint angles and maximum finger forces during cylinder grip activity. Journal of Biomedical Engineering 13(2):152-162."
+doi = "10.1016/0141-5425(91)90062-c"
+url = "https://doi.org/10.1016/0141-5425(91)90062-c"
+read = "abstract"
+verified = "2026-12-01"
+licence_class = "closed"
+notes = "Lead (hand round H2u; PubMed abstract): 4 healthy subjects (sex not in the abstract), maximal cylindrical grasp of five cylinder sizes; joint angles by multi-camera photogrammetry, phalanx forces by pressure-sensitive film. MCP and PIP flexion rise as the cylinder narrows; DIP stays about constant over all sizes; small deviation and axial rotation at every joint; phalanx force centres not at the phalanges' mid-points. The only measured finger angles at maximal grip on several cylinders found; numbers not read (data request 1.H2u). wu2009 (NIOSH, Medical Engineering & Physics 31:1214) used its angles as inputs but does not reprint them."
+
+[gulke2010]
+citation = "Gülke J, Wachter NJ, Geyer T, Schöll H, Apic G, Mentzel M (2010). Motion coordination patterns during cylinder grip analyzed with a sensor glove. Journal of Hand Surgery (American) 35(5):797-806."
+doi = "10.1016/j.jhsa.2009.12.031"
+url = "https://doi.org/10.1016/j.jhsa.2009.12.031"
+read = "abstract"
+verified = "2026-12-01"
+licence_class = "closed"
+notes = "Lead (hand round H2u; PubMed abstract): 48 subjects (11 F, 37 M), five cylinder sizes, a sensor glove; mean flexion in the grip PIP 43, MCP 28, DIP 26 deg (over sizes and fingers). Not maximal effort, wrist not controlled, sizes not given in the abstract: not usable as a target."
