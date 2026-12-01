@@ -1459,6 +1459,13 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         // N·s/mm to N·s/m.
         damping: Some(round(play_spec.damping_n_s_per_mm * 1e3)),
     });
+    // Joint round J27: the humerus's and the seated ulna's diaphyses as
+    // `bottlang2000` read them, for the tests and the report.
+    let distal = (c.frames.elbow - c.frames.shoulder).normalize();
+    let humeral_diaphysis = diaphysis::line(c.humerus, diaphysis::HUMERUS_WINDOW, &distal)
+        .ok_or_else(|| BuildError::Atlas("the humerus's diaphysis has too few sections".into()))?;
+    let ulnar_diaphysis = diaphysis::line(&ulna, diaphysis::ULNA_WINDOW, &distal)
+        .ok_or_else(|| BuildError::Atlas("the ulna's diaphysis has too few sections".into()))?;
     let r = motion.rotation;
     definition.seating = Some(SeatingDefinition {
         ulna: RigidMove {
@@ -1469,6 +1476,8 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         forearm_point: list(&(proximal + slide)),
         forearm_axis: list(&axis),
         radial_neck: Some([list(&neck_point), list(&neck)]),
+        humeral_diaphysis: Some([list(&humeral_diaphysis.0), list(&humeral_diaphysis.1)]),
+        ulnar_diaphysis: Some([list(&ulnar_diaphysis.0), list(&ulnar_diaphysis.1)]),
     });
     definition.provenance.push(provenance(
         "seating of the forearm bones",
@@ -1955,6 +1964,19 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             carrying_angle(&frames, &frames.wrist, c.hinge.reference_angle),
             frontal(&flexion_axis).angle(&frontal(&-humeral_long)).to_degrees()
         ),
+        {
+            // In the plane of the axis and each line, so the 3-D angle.
+            let b1 = (-flexion_axis).angle(&humeral_diaphysis.1).to_degrees();
+            let b2 = (-flexion_axis).angle(&ulnar_diaphysis.1).to_degrees();
+            format!(
+                "Diaphyses as `bottlang2000` read them (joint round J27; lines through the centres of 2 mm sections, the humerus {:.0}-{:.0} % and the ulna {:.0}-{:.0} % of its length above its distal end; `tools/research/j27/axis_shaft.py`): the flexion axis's medial end lies {b1:.1}° from the humeral diaphysis (published 86.1 ± 2.5°; the nine MULTIS donors by this rule 85.2 ± 2.9°) and {b2:.1}° from the ulnar diaphysis (published 180 − 85.4 = 94.6 ± 3.8°; donors 95.5 ± 4.4°), a carrying angle between the diaphyses of {:+.1}° (published 8.5°, derived; donors 10.3 ± 5.4°, sexes equal).",
+                100.0 * diaphysis::HUMERUS_WINDOW[0],
+                100.0 * diaphysis::HUMERUS_WINDOW[1],
+                100.0 * diaphysis::ULNA_WINDOW[0],
+                100.0 * diaphysis::ULNA_WINDOW[1],
+                b2 - b1
+            )
+        },
     ];
     let mut report = String::from(
         "# Seated elbow build report\n\nWritten by `cargo run -p arm_builder`. Do not edit.\n\n",

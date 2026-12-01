@@ -14,6 +14,10 @@ thiserror = "2"
 rusqlite = { version = "0.38", features = ["bundled"] }
 nalgebra = "0.35"
 serde_json = "1"
+# The hand tests' linear programmes (`crates/biomech_arm/tests/common/lp.rs`,
+# hand round H2v), a test dependency of biomech_arm and of biomech_labs
+# (whose tests share that module). Pure Rust; Apache-2.0.
+microlp = "0.8"
 # Desktop application (crates/kenoma_desktop). eframe, egui, egui-wgpu and
 # egui_plot must share one egui release, and wgpu must be the release that
 # egui-wgpu is built against. These are the newest releases that build with

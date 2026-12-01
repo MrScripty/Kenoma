@@ -75,6 +75,17 @@ pub struct SeatingDefinition {
     /// and tests (joint round 3), not used by the model.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub radial_neck: Option<[[f64; 3]; 2]>,
+    /// The humerus's diaphysis as `bottlang2000` read it (joint round J27):
+    /// a point on the line through the centres of its shaft's sections and
+    /// the unit direction pointing distally. For reports and tests, not used
+    /// by the model.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub humeral_diaphysis: Option<[[f64; 3]; 2]>,
+    /// The ulna's diaphysis in the seated pose, read the same way, its
+    /// direction pointing distally (joint round J27). For reports and
+    /// tests, not used by the model.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ulnar_diaphysis: Option<[[f64; 3]; 2]>,
 }
 
 /// Errors in applying a seating.
@@ -220,6 +231,8 @@ mod tests {
             forearm_point: [0.07, 1.03, 0.23],
             forearm_axis: [0.0, 1.0, 0.0],
             radial_neck: None,
+            humeral_diaphysis: None,
+            ulnar_diaphysis: None,
         };
         let seated = seat_forearm(arm.clone(), &seating, "ulna", "radius")?;
         let mark = |arm: &ArmDefinition, name: &str| -> Result<Vector3<f64>, String> {

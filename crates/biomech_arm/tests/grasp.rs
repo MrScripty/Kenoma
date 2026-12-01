@@ -226,10 +226,15 @@ fn moment_arms_at_the_knuckles_are_the_measured_ones() -> TestResult {
 /// Grip force: the largest closing moment at the knuckles, with the fingers
 /// on the handle, over the squeeze's lever.
 fn grip(arm: &Arm, wrist: f64) -> Result<f64, Box<dyn Error>> {
+    grip_with_the_elbow_at(arm, 90.0, wrist)
+}
+
+/// [`grip`] with the elbow at `elbow` degrees of flexion (hand round H2v).
+fn grip_with_the_elbow_at(arm: &Arm, elbow: f64, wrist: f64) -> Result<f64, Box<dyn Error>> {
     let grasp = arm.definition.grasp.as_ref().ok_or("no grasp")?;
     let q = with_grasp(
         arm,
-        pose(arm, &[("elbow_flexion", 90.0), ("wrist_flexion", wrist)])?,
+        pose(arm, &[("elbow_flexion", elbow), ("wrist_flexion", wrist)])?,
         grasp.handle.closure.to_degrees(),
     )?;
     let (closing, _) = strength_as(arm, GRASP, &q, Protocol::Grip)?;
@@ -301,10 +306,21 @@ fn grip_with_the_wrist_held_blocking(
     wrist: f64,
     blocked: &[&str],
 ) -> Result<(f64, Vec<String>), Box<dyn Error>> {
+    held_grip_with_the_elbow_at(arm, 90.0, wrist, blocked)
+}
+
+/// [`grip_with_the_wrist_held_blocking`] with the elbow at `elbow` degrees
+/// of flexion (hand round H2v).
+fn held_grip_with_the_elbow_at(
+    arm: &Arm,
+    elbow: f64,
+    wrist: f64,
+    blocked: &[&str],
+) -> Result<(f64, Vec<String>), Box<dyn Error>> {
     let grasp = arm.definition.grasp.as_ref().ok_or("no grasp")?;
     let q = with_grasp(
         arm,
-        pose(arm, &[("elbow_flexion", 90.0), ("wrist_flexion", wrist)])?,
+        pose(arm, &[("elbow_flexion", elbow), ("wrist_flexion", wrist)])?,
         grasp.handle.closure.to_degrees(),
     )?;
     let balanced = [
@@ -419,6 +435,52 @@ fn grip_with_the_wrist_held_by_its_own_muscles_against_mogk2003() -> TestResult 
         misses.push(format!("strongest at {:.0}°", best.1));
     }
     assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}
+
+/// Hand round H2v: the default hand's grip with the wrist splinted at 30°
+/// of flexion, like for like with `didomizio2008`
+/// (`common::hand::DIDOMIZIO_SPLINTED`: 5 F, 5 M; an MIE dynamometer at
+/// 50 mm; dorsal splints; `mogk2003`'s protocol, elbow 105°, forearm
+/// mid-prone; trials randomised; 23.1 per cent less than splinted neutral).
+/// A target of its own beside `bhardwaj2011`'s 46.3 per cent (Jamar,
+/// splinted, elbow 90°; `biomech_labs`'s `arm_catchup`
+/// `grip_strength_against_measurement_and_the_flexed_wrist`), which stays
+/// as it is: the two disagree, and a band holding both would loosen each.
+///
+/// Braced: the closing moment alone ([`grip`], as the grasp laboratory's
+/// curve), the elbow at 105°, the forearm at its zero. H1's lever does not
+/// depend on the handle's span (hand-h2t.md section 3.2). Asserted: the
+/// loss at 30° within 10 points of 23.1 per cent (`DIDOMIZIO_WINDOW`,
+/// judged, the Bhardwaj test's window), decided before the run. Printed:
+/// the wrist held by its own muscles beside the subjects' free 35.8 per
+/// cent (not asserted here; the held target is `mogk2003`'s).
+#[test]
+fn the_braced_grip_at_30_degrees_of_flexion_against_didomizio2008() -> TestResult {
+    use common::hand::{didomizio_loss, DIDOMIZIO_FREE, DIDOMIZIO_SPLINTED, DIDOMIZIO_WINDOW};
+    let arm = grasping_arm()?;
+    let measured = didomizio_loss(DIDOMIZIO_SPLINTED);
+    let measured_free = didomizio_loss(DIDOMIZIO_FREE);
+    let neutral = grip_with_the_elbow_at(&arm, 105.0, 0.0)?;
+    let flexed = grip_with_the_elbow_at(&arm, 105.0, 30.0)?;
+    let loss = 1.0 - flexed / neutral;
+    let (held_neutral, _) = held_grip_with_the_elbow_at(&arm, 105.0, 0.0, &[])?;
+    let (held_flexed, _) = held_grip_with_the_elbow_at(&arm, 105.0, 30.0, &[])?;
+    let held_loss = 1.0 - held_flexed / held_neutral;
+    println!(
+        "elbow 105°: braced neutral {neutral:.0} N, 30° of flexion {flexed:.0} N, {:.1} per cent less (didomizio2008, splinted: {:.1}, 5 F, 5 M); held by the muscles {held_neutral:.0} and {held_flexed:.0} N, {:.1} per cent less (didomizio2008, free: {:.1}; printed)",
+        100.0 * loss,
+        100.0 * measured,
+        100.0 * held_loss,
+        100.0 * measured_free
+    );
+    println!("{}", common::lp::summary());
+    assert!(
+        (loss - measured).abs() <= DIDOMIZIO_WINDOW,
+        "the braced grip falls {:.1} per cent at 30° of flexion, where didomizio2008's splinted subjects lost {:.1}",
+        100.0 * loss,
+        100.0 * measured
+    );
     Ok(())
 }
 

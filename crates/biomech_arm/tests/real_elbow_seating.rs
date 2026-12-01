@@ -308,6 +308,14 @@ fn axis_to_forearm(a: &Axes) -> (f64, f64) {
 // against 81.1-91.1°. The atlas's axis tilts into varus; the earlier pass read
 // the lateral side (88.5°), a fault pass (own-mesh stage 4a). The mean bones
 // give 86.9°. A measured failure is counted, not ignored.
+// Joint round J27: bottlang2000 read the humerus's axis on its diaphysis
+// (its arms were cut at mid-shaft), not through the shoulder; read so, the
+// seated axis lies 86.7° and passes
+// (`flexion_axis_against_the_humeral_diaphysis_bottlang_j27`). This test's
+// line from the shoulder centre reads 87.85 ± 3.09° on the nine MULTIS
+// donors, and the atlas's humeral head lies 16 mm medial of its diaphysis's
+// line (donors -3.4 ± 5.8 mm), which is most of the 92.0°. Left failing,
+// unchanged, as the lead asked.
 fn flexion_axis_against_the_humeral_shaft_bottlang() -> TestResult {
     // bottlang2000 (read in full): 86.1 ± 2.5°, seven cadavers. Band: 2 SD.
     let mut passed = true;
@@ -321,6 +329,81 @@ fn flexion_axis_against_the_humeral_shaft_bottlang() -> TestResult {
         passed &= (81.1..=91.1).contains(&found);
     }
     assert!(passed);
+    Ok(())
+}
+
+/// The flexion axis's medial end against a bone's diaphysis (pointing
+/// distally), in the plane the two lines span (degrees).
+fn axis_to_diaphysis(flexion: &Vector3<f64>, diaphysis: &[[f64; 3]; 2]) -> f64 {
+    (-flexion).angle(&Vector3::from(diaphysis[1])).to_degrees()
+}
+
+#[test]
+// Joint round J27, like for like. bottlang2000 (read in full, p. 197-199;
+// seven fresh-frozen arms "amputated at the mid-humeral shaft", sex and age
+// not reported) took "the longitudinal axis of the humerus ... by fitting a
+// line to the geometric center of the diaphyseal shaft" on AP radiographs
+// and found the average screw axis at 86.1° (SD 2.5) to it in the frontal
+// plane. `flexion_axis_against_the_humeral_shaft_bottlang` reads the line
+// from the shoulder centre to the elbow centre instead, which on the nine
+// MULTIS donors (multis-simtk; 4 F / 5 M, 39-65 y; the model's axis
+// construction) reads 87.85 ± 3.09°, against 85.19 ± 2.94° (F 85.87, M
+// 84.51) for the diaphysis by the builder's rule (the centres of the
+// sections 30-50 % of the length above the distal end; sexes equal;
+// `tools/research/j27/axis_shaft.py`). The diaphysis is written by the
+// builder (`seating.humeral_diaphysis`). Band: Bottlang's mean ± 2 SD, as
+// the shaft test's.
+fn flexion_axis_against_the_humeral_diaphysis_bottlang_j27() -> TestResult {
+    let definition = definition(Which::Seated)?;
+    let seating = definition.seating.as_ref().ok_or("no seating")?;
+    let flexion = Vector3::from(definition.humeroulnar.axis).normalize();
+    let found = axis_to_diaphysis(
+        &flexion,
+        &seating.humeral_diaphysis.ok_or("no humeral diaphysis")?,
+    );
+    println!(
+        "seated: flexion axis to the humeral diaphysis {found:.2}° (bottlang2000 86.1 ± 2.5°; MULTIS donors 85.19 ± 2.94°) {}",
+        mark(Some(found), 81.1, 91.1)
+    );
+    assert!((81.1..=91.1).contains(&found));
+    Ok(())
+}
+
+#[test]
+// Joint round J27, like for like, and left failing (counted, as the
+// humeral shaft test): bottlang2000 (as above) found the average screw axis
+// at 85.4° (SD 3.8) to the ulna's diaphysis on the side Fig. 4 draws, so
+// its medial end lies 180 - 85.4 = 94.6° from the ulna's distal diaphysis;
+// the carrying angle between the diaphyses is the difference of the two
+// readings, 94.6 - 86.1 = 8.5° (derived; Fig. 4: "The carrying angle is
+// b1 + b2"). The angle between a line fixed to the ulna and the flexion
+// axis does not change with flexion. On the nine MULTIS donors by the
+// builder's rule (the ulna's sections 25-75 % of its length): 95.47 ±
+// 4.39° (F 98.02, M 92.91), the carrying angle 10.28 ± 5.42° (F 12.15,
+// M 8.40). Band: Bottlang's mean ± 2 SD. The atlas ulna's diaphysis lies
+// about 12° into varus of the donors' against the flexion axis (and against
+// the trochlea's own axis); turning the seated ulna that far would about
+// double its notch's scatter about the trochlea, so it is the atlas ulna's
+// shape, not its seat (reports/joints-j27.md section 1).
+fn ulnar_diaphysis_against_the_flexion_axis_bottlang_j27() -> TestResult {
+    let definition = definition(Which::Seated)?;
+    let seating = definition.seating.as_ref().ok_or("no seating")?;
+    let flexion = Vector3::from(definition.humeroulnar.axis).normalize();
+    let humeral = axis_to_diaphysis(
+        &flexion,
+        &seating.humeral_diaphysis.ok_or("no humeral diaphysis")?,
+    );
+    let ulnar = axis_to_diaphysis(
+        &flexion,
+        &seating.ulnar_diaphysis.ok_or("no ulnar diaphysis")?,
+    );
+    let band = (94.6 - 2.0 * 3.8, 94.6 + 2.0 * 3.8);
+    println!(
+        "seated: flexion axis's medial end to the ulnar diaphysis {ulnar:.2}° (bottlang2000 94.6 ± 3.8°; MULTIS donors 95.47 ± 4.39°) {}; carrying angle between the diaphyses {:+.2}° (bottlang2000 8.5°, derived; donors 10.28 ± 5.42°)",
+        mark(Some(ulnar), band.0, band.1),
+        ulnar - humeral
+    );
+    assert!((band.0..=band.1).contains(&ulnar));
     Ok(())
 }
 
@@ -479,21 +562,34 @@ fn carrying_angle(elbow: &RealElbow) -> Result<f64, Box<dyn Error>> {
 }
 
 #[test]
-#[ignore = "fails (reported, not fixed in this round): the atlas bones' shapes give a carrying angle of -3.4° (atlas) and -0.1° (seated) against 11.6 ± 3.2° in men"]
+#[ignore = "fails: the carrying angle is -2.6° (atlas) and -1.9° (seated) against 14.2 ± 3.9° (sexes equal); J27: mostly the atlas ulna's shape, its diaphysis about 12° into varus of nine MULTIS donors' against the flexion axis (ulnar_diaphysis_against_the_flexion_axis_bottlang_j27)"]
 fn carrying_angle_against_van_roy() -> TestResult {
-    // vanroy2005 (abstract): 11.6 ± 3.2° in men, 16.7 ± 2.6° in women.
-    // Band: the men's mean ± 2 SD.
+    // vanroy2005 (abstract): 20 volunteers without elbow pathology, 10 men
+    // and 10 women, mean age 25; goniometer and electromagnetic tracking in
+    // extension, supinated: 11.6 ± 3.2° in men, 16.7 ± 2.6° in women. Joint
+    // round J27: the sexes weighted equally (the owner's rule of 2026-11-29),
+    // 14.15 ± 3.87° (the mean of the two means; the SD of the equal mixture,
+    // derived); band ± 2 SD, 6.4-21.9°. Until J27 the band was the men's
+    // (5.2-18.0°): the lower edge, where the model fails, rises. The model's
+    // reading (shoulder centre to elbow centre against elbow centre to
+    // wrist centre) is not the skin's: J27 also reads the carrying angle
+    // between the bones' diaphyses as bottlang2000 did
+    // (`ulnar_diaphysis_against_the_flexion_axis_bottlang_j27`).
+    let (men, women) = ((11.6_f64, 3.2_f64), (16.7_f64, 2.6_f64));
+    let mean = 0.5 * (men.0 + women.0);
+    let sd = (0.5 * (men.1.powi(2) + women.1.powi(2)) + (0.5 * (women.0 - men.0)).powi(2)).sqrt();
+    let band = (mean - 2.0 * sd, mean + 2.0 * sd);
     let mut found = Vec::new();
     for which in [Which::Atlas, Which::Seated] {
         let angle = carrying_angle(&model(which, &[], &[])?)?;
         println!(
-            "{}: carrying angle {angle:.1}° (men 11.6 ± 3.2°) {}",
+            "{}: carrying angle {angle:.1}° (vanroy2005, sexes equal, {mean:.2} ± {sd:.2}°; men 11.6 ± 3.2°, women 16.7 ± 2.6°) {}",
             name(which),
-            mark(Some(angle), 5.2, 18.0)
+            mark(Some(angle), band.0, band.1)
         );
         found.push(angle);
     }
-    assert!((5.2..=18.0).contains(&found[1]));
+    assert!((band.0..=band.1).contains(&found[1]));
     Ok(())
 }
 

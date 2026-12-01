@@ -3178,6 +3178,15 @@ Applied in this round: `arm/fingers.md` (the two-bar numbers re-measured, 299 / 
 - `accuracy/evidence.md`: a search that keeps the largest LP answer checks its balances (the small simplex's failures), as a method note.
 - Glossary candidates: **posture solved under load**; **braced** / **held** wrist (if not there).
 
+## H2v — hand round H2v (a robust LP for the hand tests; Di Domizio's splinted grip; `reports/hand-h2v.md`)
+
+Applied in this round: `arm/fingers.md` (the Kaufmann pull re-measured, 10.3 kgf measured posture and 16.5 kgf solved; "A second splinted study"; "How the strength tests are solved"), `arm/grasp.md` (Di Domizio's row in the bent-wrist table; "A second splinted study, which the model meets"; "What is left at 30°" updated), `accuracy/disagreements.md` (the default hand's bent-wrist entry; new "Two splinted studies disagree on the bent wrist" with the protocols side by side; the staged two-bar entry; the H2v count bullet).
+
+**Still to bring up to date (for the book lane; re-measure first):**
+- `arm/limits.md`: the staged hand's row, if it names the held measured posture as without an answer at 45°.
+- `accuracy/evidence.md`: a method note: every strength LP's answer is checked (balances, bounds, a dual certificate), and two disagreeing measured targets are kept as separate tests rather than one band.
+- Glossary candidates: **linear programme (LP)**; **dual certificate**; **splinted** / **braced** (if not there).
+
 ## Own-mesh stage 4a (the joint fits re-run on the mean bones; `reports/ownmesh-stage4a.md`)
 
 **Model values changed: none in the default.** The variant `mean-bones` reads its re-fits from `models/imaging/multis-invitro/shape/stage3/fits/`. One committed test changed: Bottlang's flexion-axis check now reads the medial angle and is an ignored failure (atlas 91.5°, seated 91.4°, against 81.1–91.1°).
@@ -3502,3 +3511,38 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - the ball sits on the flexion axis, as measured (J26: 0.47 mm on the donors, within the method's repeatability);
   - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
 - **J25's still-to-do items stand**, because the default seat is J25's.
+
+## ST6 — soft-tissue round ST6 (the forearm's cross-fibre ratio staged; the anterior sections; `reports/soft-tissue-st6.md`)
+
+Applied in this round:
+- `arm/skin-and-fat.md` section 6:
+  - the staged forearm ratio (0.61 from `yin2018swe`'s FCR, 10 M / 10 F, abstract only; extensors by analogue,
+    `smith2023mre`, `romano2021`), with its table: back of the forearm 348–398 → 310–325 mm/MPa over five meshes,
+    section 407 → 330, against 263 ± 102 (`tools/research/st6/out/mesh_bands.txt`, `sections.txt`);
+  - the back of the upper arm's section 856 (was 860);
+  - the two front sections unresolved, with the traced cause;
+  - section 10 and the summary.
+- `tissue/fibres.md` ("Separate resistance to shear"): the staged forearm ratio.
+- `arm/limits.md`: the "Fat" row.
+
+For the book lane (not done here):
+- `solving/` could describe the probe's active-set contact on a curved section, and the layers-crossed check
+  (`soft_tissue_block`, ST6) as an example of a fault caught before it becomes a reading.
+- The glossary could add **membranous layer** if not yet there (the chapter uses it), and **abstract-only input**.
+- When the staged curl has run with `matrix-anisotropic:forearm`, the chapter's sentence "becomes the forearm's default
+  only after..." needs its outcome.
+
+## J27 — joint round J27 (the humerus's axis as Bottlang read it; the carrying angle's source; the membrane's toe; `reports/joints-j27.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**, *A law that stiffens as cartilage does*:
+  - the rig table: Kahmann 65.3 %, Smithson 76.6 %, ulnar areas 8 of 12, Pfaeffle's neutral rig (67.7 % of the elbow's force; membrane 20.7 %, TFCC 6.8 %, 72.5 % to the proximal radius), Shepard's varus rig (51.9 % / 18.5 %), Markolf's free rig (80.6 %);
+  - the J26 bullets on the carrying angle and the membrane now point to J27;
+  - two J27 bullets: **the humerus's axis as Bottlang read it** (86.7°; the donors 85.2 ± 2.9°; the atlas head 16 mm medial of its shaft; the carrying angle between the shafts −2.7° against 10.3 ± 5.4° and 8.5°; the ulna's 84.0° against 94.6 ± 3.8°; the mean bones 95.5° and 10.7°), and **Pfaeffle's rig like for like** (6.7 % straight, 15.7 % at 90°; the rest gap 0.09 → 0.74 mm; the toe to 1 %; 20.5 %, 92 N, 51.9 %, 10.5 %; Smithson 76.6 %, 8 of 12).
+- **`joints/forearm-rotation.md`**: the membrane's toe in *The membrane, from its footprints*; two J27 bullets after J26's trace; the check table (Smithson, ulnar areas, Pfaeffle's and Shepard's rows new, Kahmann, Markolf free); *What this model leaves out*: the hand-loaded bullet.
+- **`accuracy/disagreements.md`**, *The seated elbow's axes and carrying angle*: the carrying angle (sexes equal; the shafts; the ulna) and the hand-loaded rig (J27's reading).
+- **`arm/bone-shapes.md`**, *The carrying angle*: the atlas's −1.9° since J25 and J27's finding.
+
+**Still to do:**
+- **`joints/surfaces.md`** and J26's still-to-do items stand.
+- **A figure** (optional): each donor's b1 and b2' with the atlas and the mean bones, from `tools/research/j27/out_axis_shaft.json`.

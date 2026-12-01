@@ -634,6 +634,16 @@ All listed, not sent.
 | New measurement: finger MCP, PIP and DIP angles during a maximal grip on a Jamar at its second position, the wrist splinted at 0 and 30° of flexion and held by the subject at 0 and 45°, women and men | | Whether the fingers open as the wrist flexes on a two-bar handle (the solved posture says at most 5.5°); the two-bar posture itself (extends 1.H2t's request) | H2u 1 | new study |
 | New measurement: grip on a Jamar at 30° of wrist flexion splinted and unsplinted in the same subjects, order randomised, with FDS and wrist-extensor EMG, women and men | | Whether `bhardwaj2011`'s 46 % at 30° comes from the splint and protocol or the muscles (the model loses 13-19 % braced, 30 % held) | H2u 3 | new study |
 
+### 1.H2v From hand round H2v (a robust LP for the hand tests; the second splinted study, `hand-h2v.md`)
+
+All listed, not sent.
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Di Domizio J, Mogk JPM, Keir PJ (2008) (`didomizio2008`): the per-subject grips | [10.1123/jab.24.3.298](https://doi.org/10.1123/jab.24.3.298) | Each subject's maximal grip in the six splinted and free postures, with sex: the loss at 30° per subject, its SD (the test's window is judged at 10 points; the bars give 15-21 derived), and the sexes separated; Fig. 1 was read from its pixels | H2v 2 | authors |
+| Bhardwaj P et al. (2011) (`bhardwaj2011`): the per-subject grips | [10.4103/0970-0358.81440](https://doi.org/10.4103/0970-0358.81440) | Each subject's splinted grips by posture and sex, the Jamar's handle position, and whether the peak was recorded: the loss's spread and a sex split (60 M, 40 F, pooled) | H2v 2 | authors |
+| New measurement (extends 1.H2u's): the splinted grip at 30° of flexion with a stiff and a soft splint, single attempts in a fixed order against repeated attempts in random order, standing and seated, women and men | | Which of the protocol differences gives `bhardwaj2011` twice `didomizio2008`'s loss | H2v 2 | new study |
+
 ### 1.ST3 From soft-tissue rounds ST2/ST3 (skin, fat and pads, `soft-tissue-st2-st3.md`)
 
 - **The two layers of the arm's subcutaneous fat** (superficial and deep, either side of the membranous layer) by site in living adults, both sexes: thicknesses and where the slip under a skin shear happens (`yamada2024` measured the forearm only, 5 men). Needed for a two-layer fat; T-F7 fails with one layer.
@@ -701,6 +711,16 @@ Listed, never sent. No cross-fibre measurement of any forearm extensor was found
 | medium | Smith DR et al. (2023) per-muscle rest data (`smith2023mre`), from the Sergi and Johnson groups (Delaware) | Each forearm muscle's absolute rest SWSS with each subject's sex (the paper prints only normalised values and the extensors-above-flexors sign); better, an anisotropic inversion of the forearm (the group has one for the gastrocnemius) giving μ_T per muscle | R53a 2.1 | the authors |
 | medium | Uffmann K et al. (2004), NMR Biomed 17:181 (`uffmann2004`) full text | FDP's MRE posture, frequency and subjects' sex (abstract: FDP 8.7 kPa against biceps 17.9, isotropic) | R53a 2.2 | library |
 | low | Kolb M et al. (2021), Acad Radiol 28:1118, doi 10.1016/j.acra.2020.04.043 (`kolb2021`) full text | Whether the 22 healthy controls had forearm SWE in the transverse and longitudinal orientations, and the values | R53a 2.3 | library |
+
+### 1.ST6 From soft-tissue round ST6 (the staged forearm ratio; the limb's sections; `reports/soft-tissue-st6.md`)
+
+Listed, never sent. 1.R53a's first two rows (the forearm muscles' transverse SWE in MULTIS's posture; `yin2018swe`'s full text) are what would turn the staged forearm ratio 0.61 from an abstract-only analogue into a measured input; they are not repeated here.
+
+| Pri | Item | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | The face geometry of MULTIS's two probes (the edge radius and the face's curvature across its width of the 14L5 and 9L4 linear arrays) | The probe's edges in the limb's sections: with square edges the skin wraps them and the contact set cycles (ST6 section 3); a measured edge radius would let a rounded face replace the square one like for like | ST6 3 | the manufacturer (Siemens Healthineers) or the MULTIS team |
+| medium | MULTIS's tangential force on the probe by direction (across against along the limb) for the four arm sites, and the probe's tilt to the skin if logged | The side force the trials carry is 0.10–0.11 of the normal force on the upper arm and 0.27 on the forearm (site medians, magnitude; ST4's table): whether it is the probe's tilt, the gel's friction or the skin drawn round the edges, which the sections' side walls give only 0.02–0.04 of | ST6 3 | the MULTIS team (the `.tdms` streams; CC BY) |
+| low | The anterior forearm's images read again for the deep boundary MULTIS calls "muscle" at LA_A (between the superficial and the deep flexors, or bone and membrane) | Whether T-F3 at LA_A reads the whole compartment (31 mm in the volume) or the superficial flexors (11 mm), which decides the like-for-like readout depth there | ST5 4.3, ST6 3 | internal (the CC BY archive's images) |
 
 ### 1.R50a From R50a (ECRB's elbow lever like for like; `r50a-ecrb-elbow-lever.md`)
 
@@ -799,6 +819,19 @@ Listed, not sent. J26 measured the capitellum's centre against the flexion axis 
 |---|---|---|---|---|
 | medium | Brownhill JR et al. (2006), on surgeons' accuracy in choosing the elbow's flexion-extension axis, J Shoulder Elbow Surg (cited from memory, volume and pages to be confirmed; not registered, not read) | The geometric axis (the capitellum's sphere and the groove's circle) against the kinematic axis in degrees and millimetres: a published check of J26's reading that the axis through the capitellum's centre is the turning axis | J26 1.5 | library |
 | medium | A cadaver or living measurement, by sex | The share of a hand load the interosseous membrane and the TFCC carry at neutral rotation, across flexion (`pfaeffle2005` gives 19 % at one posture, abstract only): the next lead for Smithson's share | J26 2.3 | research lane or library |
+
+### 1.J27 From joint round J27 (the humerus's axis as Bottlang read it; the carrying angle's source; the membrane's toe; `joints-j27.md`)
+
+Listed, not sent. J27 read the humerus's and ulna's axes on their shafts, as `bottlang2000` did: the atlas humerus lies within the nine MULTIS donors' spread, and its ulna's shaft about 12° into varus of theirs, most of the carrying angle's shortfall. The membrane's 6.9 % was the straight elbow's; its toe now ends at `carrillo2020`'s 1 %. 1.J26's membrane row is answered in part (the 19 % at one posture is now read like for like) and stands for the shares across flexion.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | A CT or dissection study of the ulna's shaft against its trochlear notch (its proximal varus angle) in both sexes, more than nine arms (search, then read; nothing registered) | A measured ulna for the default arm: the atlas ulna's shaft lies 84.0° from the elbow's axis against 95.5 ± 4.4° on nine donors, the carrying angle's main source | J27 1 | literature search |
+| high | Pfaeffle HJ et al. (2005) full text (`pfaeffle2005`) | The elbow's flexion in the rig, the load cells' places, how much of the membrane was kept, the specimens' sex and age: the 19 % read like for like | J27 2 | library |
+| medium | Markolf et al. (2000) full text (`markolf2000`) | The shares at each flexion angle, by specimen and sex: the model's shares change with flexion where the abstract says they do not | J27 2 | library |
+| medium | A cadaver or living measurement, by sex | The unloaded radiocapitellar gap across flexion with the ligaments intact (the model: 0.09 mm straight, 0.74 mm at 90°) | J27 2 | research lane or library |
+| low | Bottlang M et al. (2000), the authors (`bottlang2000`) | Each specimen's β1 and β2 with its sex and age (not reported) | J27 1 | authors |
+| low | Carrillo et al. (2020), the authors (`carrillo2020`) | The specimens' gauge lengths (not reported), to state the band's toe in millimetres | J27 2 | authors |
 
 ### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
 
