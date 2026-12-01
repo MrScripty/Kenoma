@@ -488,6 +488,10 @@ impl Posture {
     }
 }
 
+/// What [`solve_posture`] maximises in a pose: the whole value and each
+/// finger's part of it.
+type PostureValue<'a> = dyn Fn(&DVector<f64>) -> Result<(f64, [f64; 4]), Box<dyn Error>> + 'a;
+
 /// A finger posture solved under load ([`solve_posture`]).
 struct SolvedPosture {
     /// The pose.
@@ -519,7 +523,7 @@ fn solve_posture(
     far_half: bool,
     separable: bool,
     rounds: usize,
-    value: &dyn Fn(&DVector<f64>) -> Result<(f64, [f64; 4]), Box<dyn Error>>,
+    value: &PostureValue<'_>,
 ) -> Result<SolvedPosture, Box<dyn Error>> {
     let mut ranges = [(0.0, 0.0); 4];
     let mut measured = [0.0; 4];
@@ -589,9 +593,9 @@ fn solve_posture(
             c[f] = b[f] - ratio * (b[f] - a[f]);
             d[f] = a[f] + ratio * (b[f] - a[f]);
         }
-        let mut probe = |points: &[f64; 4],
-                         knuckles: &mut [f64; 4],
-                         best: &mut [(f64, f64); 4]|
+        let probe = |points: &[f64; 4],
+                     knuckles: &mut [f64; 4],
+                     best: &mut [(f64, f64); 4]|
          -> Result<[f64; 4], Box<dyn Error>> {
             for &f in which {
                 knuckles[f] = points[f];
