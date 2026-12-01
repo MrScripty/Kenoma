@@ -5,7 +5,7 @@ Brief: task 1, the fat-layer tie under large sliding and the probe's edge as MUL
 like for like; task 2, the staged forearm-ratio curl only after tissue round T24 (the defaults slice) has merged.
 
 **Task 2 was not run: T24 had not merged into `feature/accurate-arm-baseline` at hand-back** (last checked at
-[[BASE]]). No default of the arm changed.
+`8120406a` (R54a merged)). No default of the arm changed.
 
 **Labels.**
 - *Measured*: a number a source gives, or one this round's runs printed (logs in `tools/research/st7/out/`).
@@ -196,7 +196,7 @@ three fixes and the probe's face. Measured: mean ± SD, the sexes weighted equal
 | LA_A | 60.7 / 293.7 | 58.7 / 260.1 | 55.3 / 314.8; 54.0 / 281.0 | 85.7 ± 65.6 / 314.5 ± 112.5 | **not counted** (the floor at 11.3 mm, ST5 4.3) |
 | LA_P | 23.8 / **351.0** | 23.5 / **293.9** | 22.4 / 398.3; 16.6 / 323.1 | 36.4 ± 39.2 / 263.3 ± 101.6 | **default within (+0.86 SD); staged within (+0.30 SD)** |
 
-Layers crossed: 0.05 mm at every site. Costs: 19–34 s a site, 28–33 balances.
+Layers crossed: 0.05 mm at every site. Costs: 24–61 s a site, 28–34 balances, 319–1,120 Newton iterations.
 
 **LA_P's mesh scatter** (`out/mesh_la_p.txt`):
 
@@ -221,7 +221,7 @@ mesh (9,170 nodes in ST6) did not finish in 26 minutes under the searched pairin
 | LA_A | **14.7** / **196.7** | **15.2** / **238.1** | crossed 51 mm; crossed 2.3 mm | 85.7 ± 65.6 / 314.5 ± 112.5 | default: **fat fails (−1.08 SD), fat + muscle fails (−1.05 SD; borderline, −0.95 SD at 0.25 mm)**; staged: **fat fails (−1.07 SD)**, fat + muscle within (−0.68 SD) |
 | LA_P | 0.9 / **326.2** | 6.5 / **296.4** | 0.5 / 407.3; 18.2 / 330.1 | 36.4 ± 39.2 / 263.3 ± 101.6 | both within, at both ratios |
 
-Layers crossed: at most 0.06 mm anywhere at every site. Costs: 28–34 balances, 842–1,328 Newton iterations, 72–125 s a site
+Layers crossed: at most 0.06 mm anywhere at every site. Costs: 28–34 balances, 705–1,903 Newton iterations, 75–126 s a site
 (was 5–12 minutes in ST6).
 
 - **UA_A and LA_A now give like-for-like readings and are counted.** UA_A is too stiff in the section, while the flat block
@@ -267,7 +267,7 @@ Fat + muscle (mm/MPa), the default ratio unless named; the largest crossing anyw
 ## 5. Task 2: the staged forearm-ratio curl
 
 Not run. Tissue round T24 (the defaults slice: ECRB plus the controller option) had not merged into
-`feature/accurate-arm-baseline` at hand-back (last checked at [[BASE]]; its newest tissue merge is tissue round 22). The
+`feature/accurate-arm-baseline` at hand-back (last checked at `8120406a` (R54a merged); its newest tissue merge is tissue round 22). The
 curl with `matrix-anisotropic:forearm` waits for it.
 
 ## 6. Recommendation
@@ -303,7 +303,33 @@ curl with `matrix-anisotropic:forearm` waits for it.
 
 ## 8. Checks
 
-[[CHECKS]]
+**Workspace tests:** measure profile, `--no-fail-fast`, after merging the base at `8120406a` (own-mesh stage 5, R54a
+and the rounds before them since `b2de9049`): **1,570 passed, 57 failed, 151 ignored.** One of the 57 was this round's new
+`multis_probe_faces_are_smooth_and_hold_the_measured_chord`: its smoothness bound left out the slope's own growth on the
+flanks (a fault of the test, not the face); bounded instead by the normal's turn over the arc, it passes (rerun alone).
+**So 1,571 passed, 56 failed, 151 ignored**, against tissue round 22's 1,570 / 57 / 150 on its own base.
+
+- **This round's soft-tissue failures, both honest:**
+  - `soft_tissue_probe::the_probe_section_matches_each_sites_measured_compliance` (T-F3, plane strain): now outside only on
+    LA_A's floor, not counted ("LA_A fat + muscle 293.7: not counted, the flat block's floor at the trials' 11.3 mm is not
+    the bone"). UA_A, UA_P and LA_P pass; ST6 also failed LA_P;
+  - ST4's `tissue_fat_pads` pads test (`biomech_arm --lib`), unchanged.
+- **The other 54** are in code this round does not reach: the base's list (the atlases, the carpus, the hand, the joints,
+  the nerves, the real elbow's rounds, `tissue_belly` ×2, the labs' three targets, the desktop's `headless`) and tissue
+  round 22's `tissue_muscles` (the ledger records it as that round's).
+- **Why nothing else can have moved:** the fold stiffness is the interface's opt-in (`folds`, off by default) and only the
+  probe block sets it; the pairing modes, the guard, the monitors and the probe face live in the probe block's test module;
+  `soft_tissue_slip.rs` only gained the new field. P10's interface tests pass unchanged.
+- **New tests, passing:** `tissue_interface::a_tied_point_over_a_fold_is_held_by_the_folds_stiffness`;
+  `soft_tissue_probe::multis_probe_faces_are_smooth_and_hold_the_measured_chord`.
+
+**Other checks:**
+- Clippy (`biomech`, `biomech_arm`, all targets, measure profile, `-D warnings`): clean. rustfmt on the changed files.
+- `arm_builder --check` and `--volume --check`: pass. No model file changed.
+- `sources.py check`: 2,651 ok.
+- `./book/build.sh`: built. Its HTML warning is the generated `appendix/sources.md`'s, as before.
+- `labcheck`: 113 laboratories, 0 failed.
+- Proofs not touched.
 
 ## 9. Sources
 

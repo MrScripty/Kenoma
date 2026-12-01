@@ -1092,7 +1092,7 @@ fn site_medians(case: &Case, sites: &str) -> Vec<String> {
 #[test]
 fn multis_probe_faces_are_smooth_and_hold_the_measured_chord() {
     for profile in [ProbeProfile::L14_5, ProbeProfile::L9_4] {
-        let mut last: Option<(f64, f64)> = None;
+        let mut last: Option<(f64, (f64, f64))> = None;
         for k in 0..=1500 {
             let s = k as f64 * 1e-5;
             let h = profile.height(s);
@@ -1110,13 +1110,18 @@ fn multis_probe_faces_are_smooth_and_hold_the_measured_chord() {
             );
             let (inside, _) = profile.gap(s, h + 1e-5);
             assert!(inside < 0.0, "inside at {s}: {inside:e}");
-            // No corner: the slope changes by at most the curvature's step.
-            let slope = -nx / nz;
-            if let Some((h0, slope0)) = last {
+            // No corner: the normal turns by no more than the arc between
+            // two samples over the face's tightest radius.
+            if let Some((h0, (mx, mz))) = last {
                 assert!(h >= h0 - 1e-15, "the face rises away from its apex");
-                assert!((slope - slope0).abs() < 1e-5 / profile.edge.min(profile.lens) * 2.0);
+                let turn = (nx * mx + nz * mz).clamp(-1.0, 1.0).acos();
+                let arc = (1e-5_f64).hypot(h - h0);
+                assert!(
+                    turn <= arc / profile.edge.min(profile.lens) * 1.01 + 1e-9,
+                    "{profile:?}: the normal turns {turn:e} over {arc:e} m at {s}"
+                );
             }
-            last = Some((h, slope));
+            last = Some((h, (nx, nz)));
         }
         // Mirror symmetric.
         let (g1, n1) = profile.gap(3e-3, 0.0);
