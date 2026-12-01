@@ -16,6 +16,7 @@
 
 mod common;
 
+use std::cell::{Cell, RefCell};
 use std::error::Error;
 use std::time::Instant;
 
@@ -51,6 +52,10 @@ struct Run {
     wanted: (f64, f64),
     flexors: (f64, f64),
     steps: usize,
+    rejected: usize,
+    jacobians: usize,
+    outside: usize,
+    until: f64,
     seconds: f64,
 }
 
@@ -206,6 +211,14 @@ fn curl(hand: Hand) -> Result<Run, Box<dyn Error>> {
     let holding: Vec<f64> = holding.iter().map(|a| a.min(1.0)).collect();
     let start = model.pack(&start_q, &rest, &holding, &[])?;
     let mut paths = PathMemo::new(&model);
+    // Hand round H2w: a state outside the muscles' inputs (an activation
+    // past 1) is part of the integration, not its failure: the Jacobian's
+    // column at full activation is taken from inside
+    // (`biomech::integrate`), and a Newton stage that leaves the domain is
+    // retried shorter. Such evaluations are counted, and the last is
+    // printed only if the run stops.
+    let outside = Cell::new(0_usize);
+    let last_outside = RefCell::new(None::<String>);
     let mut derivative = |t: f64, y: &DVector<f64>| -> Result<DVector<f64>, ModelError> {
         let target = steer(Target::minimum_jerk(&start_q, &end_q, DURATION, t), t);
         let horizon = t + tracking.activation_horizon;
@@ -225,7 +238,9 @@ fn curl(hand: Hand) -> Result<Run, Box<dyn Error>> {
                             (a.min(v), b.max(v))
                         })
                 });
-                eprintln!("the derivative failed at {t:.4} s: {error}; activations {range:?}");
+                outside.set(outside.get() + 1);
+                *last_outside.borrow_mut() =
+                    Some(format!("at {t:.4} s: {error}; activations {range:?}"));
             })?;
         Ok(evaluated.derivative)
     };
@@ -296,19 +311,33 @@ fn curl(hand: Hand) -> Result<Run, Box<dyn Error>> {
         absolute: 1e-8,
         relative: 1e-8,
     };
-    let (end, work) = tr_bdf2(
-        &mut derivative,
-        0.0,
-        DURATION + HOLD,
-        &start,
-        tolerance,
-        &mut observe,
-    )?;
+    // Hand round H2w: `KENOMA_CURL_UNTIL` (seconds) stops the run early, for
+    // a diagnosis of its cost; the test then reports where it stopped.
+    let until = std::env::var("KENOMA_CURL_UNTIL")
+        .ok()
+        .and_then(|value| value.parse::<f64>().ok())
+        .map_or(DURATION + HOLD, |value| value.clamp(0.0, DURATION + HOLD));
+    let integrated = tr_bdf2(&mut derivative, 0.0, until, &start, tolerance, &mut observe);
+    let (end, work) = match integrated {
+        Ok(done) => done,
+        Err(error) => {
+            println!(
+                "{hand:?}: the integration stopped ({error}); {} evaluations outside the muscles' inputs, the last {}",
+                outside.get(),
+                last_outside.borrow().as_deref().unwrap_or("none")
+            );
+            return Err(error.into());
+        }
+    };
     if let Some(error) = failure {
         return Err(error.into());
     }
     run.ended = (model.unpack(&end)?.q[elbow] - to).to_degrees();
     run.steps = work.accepted_steps;
+    run.rejected = work.rejected_steps;
+    run.jacobians = work.jacobians;
+    run.outside = outside.get();
+    run.until = until;
     run.seconds = started.elapsed().as_secs_f64();
     Ok(run)
 }
@@ -324,7 +353,8 @@ fn the_arm_curls_eight_and_a_half_kilograms_on_either_hand() -> TestResult {
     for hand in [Hand::Fingers, Hand::Lumped] {
         let run = curl(hand)?;
         println!(
-            "{hand:?}: elbow strayed {:.3}°, ended {:+.4}°; margin least {:.2}, in the hold {:.2}-{:.2}; squeeze held {:.1}-{:.1} N, planned {:.1}-{:.1} N; FDS + FDP {:.1}-{:.1} N; {} steps, {:.0} s",
+            "{hand:?}: to {:.3} s: elbow strayed {:.3}°, ended {:+.4}°; margin least {:.2}, in the hold {:.2}-{:.2}; squeeze held {:.1}-{:.1} N, planned {:.1}-{:.1} N; FDS + FDP {:.1}-{:.1} N; {} steps ({} rejected, {} Jacobians, {} evaluations outside the muscles' inputs), {:.0} s",
+            run.until,
             run.strayed,
             run.ended,
             run.least_margin,
@@ -337,6 +367,9 @@ fn the_arm_curls_eight_and_a_half_kilograms_on_either_hand() -> TestResult {
             run.flexors.0,
             run.flexors.1,
             run.steps,
+            run.rejected,
+            run.jacobians,
+            run.outside,
             run.seconds
         );
         if run.least_margin < 1.0 {
@@ -347,6 +380,12 @@ fn the_arm_curls_eight_and_a_half_kilograms_on_either_hand() -> TestResult {
         }
         if run.strayed > 0.1 {
             misses.push(format!("{hand:?}: strayed {:.3}°", run.strayed));
+        }
+        if run.until < DURATION + HOLD {
+            misses.push(format!(
+                "{hand:?}: stopped at {:.3} s (KENOMA_CURL_UNTIL), not a whole run",
+                run.until
+            ));
         }
     }
     assert!(misses.is_empty(), "{}", misses.join("; "));
