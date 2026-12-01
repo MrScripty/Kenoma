@@ -474,9 +474,6 @@ pub fn capacity(arm: &Arm, muscle: &str, q: &DVector<f64>) -> Result<f64, Box<dy
     let (norm, along, fibre) = fibre_stretch(arm, muscle, q)?;
     let active = active_force_length(norm).0;
     let passive = p.passive_force_length.value(norm).0;
-    if std::env::var_os("KENOMA_H2W_CAPLOG").is_some() && norm > 1.344 {
-        eprintln!("H2WCAP {muscle} norm {norm:.4} cap {:.4e} q {:?}", p.max_isometric_force * (active + passive) * along / fibre, q.iter().map(|v| (v.to_degrees()*10.0).round()/10.0).collect::<Vec<_>>());
-    }
     Ok(p.max_isometric_force * (active + passive) * along / fibre)
 }
 
