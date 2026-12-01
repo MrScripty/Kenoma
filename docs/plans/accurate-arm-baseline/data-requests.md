@@ -747,6 +747,15 @@ Listed, not sent. R52a measured the quantity on the nine MULTIS donors' CT bones
 | medium | Hackl M et al. (2015), J Hand Surg Am 40:1428, doi 10.1016/j.jhsa.2015.04.029 (`hackl2015rcl`; closed) | How "the long axis of the proximal radius" is drawn, so that R52a's axis-based reading can be set beside the MRI line-based studies like for like | R52a 2 | library |
 | medium | A new measurement: the capitellum's centre against the forearm's helical axis in living elbows of both sexes, in several rotations and under active rotation (4-D CT or biplane fluoroscopy, as `oki2019` or `shiode2024`) | Whether R52a's cadaver reading holds with muscle tone, and how the head's place changes through rotation (R52a's nine donors, scanned at 20–111° of the rotation proxy, give a slope of +1.7 mm per 90°, r = 0.32, not resolved) | R52a 1.5 | a kinematics group |
 
+### 1.J25 From joint round J25 (the forearm seated where the capitellum's centre was measured against its axis; `joints-j25.md`)
+
+Listed, not sent. J25 seated the atlas forearm so the capitellum's centre lies at R52a's measured mean against the forearm axis. Because the model centres the capitellum on the flexion axis, the forearm and flexion axes now pass 0.3 mm apart, against about 4 mm in `veeger1997`'s abstract. 1.J24's and 1.R52a's rows stand.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Veeger HE, Yu B, An KN, Rozendal RH (1997), J Biomech 30:647, doi 10.1016/S0021-9290(97)00011-0 (`veeger1997`; abstract read) | The forearm axis's least distance from the flexion axis with its SD, where along the flexion axis the forearm axis crosses (against the capitellum's centre), and the subjects' sex: a like-for-like target for the axes' distance once the capitellum sits off the flexion axis | J25 4 | library |
+| medium | A new measurement (living elbows, both sexes) | The capitellum's centre against the forearm axis under muscle load and against the flexion axis, in the same subjects: whether R52a's unloaded cadaver reading and its 1.9-4.3 mm off the flexion axis hold in living arms | J25 4 | research lane or collaborator |
+
 ### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
 
 Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them (still closed; E3's helper found no open copy of either).

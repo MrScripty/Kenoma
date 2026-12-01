@@ -4299,3 +4299,40 @@ Branch `worktree-agent-aa0a05ab50fa80939`, fast-forwarded to `feature/accurate-a
 - **Found:** the mean-bones variant stops building on J24's seat (stage 4a's `elbow-druj.json` fitted on another seat).
 - **Checks:** `sources.py check` 2,631 ok. No Rust, book or proof file changed.
 - **Records:** `data-requests.md` 1.R52a; roadmap (elbow cartilage row); `reference/sources/r52a.toml` (`hackl2015rcl`).
+
+
+## 2026-11-30 — Joint round J25: the forearm seated where the capitellum's centre was measured against its axis
+
+Branch `worktree-agent-af8aea8a7bd96f293` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `c251f617` (R52a merged); `92157c78` merged before the workspace run. Report: `reports/joints-j25.md`. No helper; own `target/`, `measure` profile, 45 W, other lanes running (GPU2, T22, ST5).
+
+- **Check (measured, like for like):** `real_elbow_seating::capitellum_centre_against_the_forearm_axis_r52a`, C against the seated forearm axis at the nine MULTIS donors' mean, sexes equal: +0.33 ± 1.94 / +0.68 ± 0.77 mm, band ±1 SD (judged). Sex and size cannot be separated (r = −0.81 with head size). Base −1.61 / +3.27 (FAIL); mean-bones variant +0.12 / −0.33 (FAIL by 0.24 mm, independent).
+- **Adopted (derived seat):** `[seated.capitellum_offset]` (`multis-simtk`; register entries). The ulna's seat is the notch's fit made subject to C at that mean against the axis fitted on the moved bones (penalty raised in steps, three refits; miss < 0.01 mm). The proximal-point route would contradict `oki2019`. Against the notch's fit alone the forearm turns 5.25° and the radial head moves 2.74 mm; the notch's scatter is 0.48 → 0.70 mm rms. `reseat = false` reproduces J24 byte for byte.
+  - **Geometry:** dish 3.2° off the axis (was 18.9°), head on neck 4.3°, reference gap +0.31 mm (was −1.58).
+  - **Re-fitted by their committed scripts:** DRUJ contact (clearance 2.32 mm), olecranon stop (layer meets +1.23°, was −1.58°), membrane paths and restraints; `druj_axis.py` misfit 13.14 at no move.
+- **Fit rotation (owner's rule kept):** rigid least-gap spread over the arc 0.11 mm fitted at neutral (0.13 / 0.20 at ∓45°); J24's seat 1.96 (2.99 / 3.36). With the play, the 60° pre-load −0.155 → −0.032 mm. Printed in `elbow-seated-report.md`.
+- **Variant:** own-mesh stage 4a's DRUJ, olecranon and membrane fits re-run on J24's seat (`collect_fits.py`); it builds; `reseat = false` in its `fits/elbow-spec.toml`.
+- **Re-runs (base → J25):**
+  - **New honest failures** (all contacts valid): Smithson T4h share 64.1 → 78.8 % (44.8–70.8); T6h 12 → 7 of 12.
+  - **Fault pass removed:** `kim2011` 0.89 / 1.39 → 0.42 / 0.61 mm, FAIL.
+  - **Geyer:** +0.39 / −1.87 → +2.77 / −2.01 (supination now in band; along the axis +0.51 / −0.09).
+  - **Others:**
+    - Kahmann 68.5 %, invalid (olecranon at 54 %);
+    - Markolf 23.2 (invalid) / 71.4 / 82.0;
+    - T3o 56.1–61.3 % pass;
+    - olecranon −1.4° pass;
+    - relaxed rest 51.3°;
+    - T2's rigid option passes again.
+  - **Ignored and worse:** axes 0.3 mm apart (`veeger1997` about 4), carrying angle −1.9°. The model centres C on the flexion axis; the donors' C lies 1.9–4.3 mm off it (next question).
+- **Stiffening law (toggle):** not adopted. T3o 56.1–61.3 → 42.0–47.3 % (FAIL) and T6h 7 → 4 of 12 regress, valid. Curl 17.9 % on it.
+- **Checks:**
+  - workspace (measure) **1,555 passed, 51 failed, 144 ignored**: the 51 are E4's by-addition list, and the one more pass is the new check;
+  - clippy (`biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean;
+  - `arm_builder --check` and `--volume --check` pass;
+  - `sources.py check` 2,632 ok;
+  - `book/build.sh` built; labcheck 113, 0 failed.
+  - The tissue model is not reached (`tissue.json`, `arm.json`, `elbow.json` unchanged).
+- **Records:**
+  - `data-requests.md` 1.J25;
+  - `book-pass-numbers.md` "J25";
+  - roadmap (elbow cartilage row);
+  - register `seated.capitellum_offset.*`.
