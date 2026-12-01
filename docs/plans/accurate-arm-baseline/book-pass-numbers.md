@@ -3598,3 +3598,14 @@ For the book lane (not done here):
 **Still to do:**
 - **The check tables** (`joints/real-elbow.md`, `joints/forearm-rotation.md`) show the default; no row changes this round. If `measured-ulna` is adopted, every rig row and about 30 quoted numbers change (report section 4).
 - **A figure** (optional): the ulna's centreline in the frontal plane, the nine donors, the atlas and `measured-ulna`, from `tools/research/j28/out_ulna_profile.json`.
+
+## OM5 — own-mesh stage 5 (the mean-bones set evaluated as the candidate default; `reports/ownmesh-stage5.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**, J28's *what it costs* bullet: the lost rest pose was the search's, not the joint's; the sweep now splits such a step, and the reshaped ulna passes it.
+- **`accuracy/disagreements.md`**, after *The variant's supination levers*: a new bullet, **the biceps's path jumps where the radius's shaft ends** (the default: 6.1 / 7.4 mm at +70° / +80° of pronation near 25–27°; the mean bones up to 16.8 mm; the energy account).
+- **`arm/bone-shapes.md`**: a stage 5 paragraph after *what adoption still needs* (four measured passes gained, 18 measured checks and 2 rig criteria lost, two passes not yet counted, ten items before the swap); *The swap itself* and the summary's last bullet (from "fails 22 measured checks" to stage 5's counts).
+
+**Still to do:**
+- No default number moved this round, so no check table changes.
+- On adoption (stage 5's blocker 10): the about 40 quotes and windows of report section 1.3 (`biomech_labs` `arm.rs`, `arm_catchup`, `arm_nerves`, `arm_part`, `arm_vessels`, `joints.rs`, `joints_ct_fit`; `atlas_forearm`, `atlas_shoulder`, `nerves`), including the weight curl's too-fast move (8.1 → 9.3 N·m short on the set) and the held arm's stray (5.32 → 4.45°; wrist flexion 0.96 → 1.84°).

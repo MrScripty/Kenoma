@@ -882,6 +882,16 @@ All listed, not sent.
 | high | A new measurement: the thumb CMC's passive range at 1 N·m in combined directions with the axial rotation free (or set at its measured ends), in cadaver or living thumbs, women and men | Whether a living base reaches extension, abduction and internal rotation together; the model's yielding base reaches that corner, where its adductor is stretched to twice its optimal fibre length | H2w 1.4 | a hand biomechanics group |
 | medium | A new measurement (or a source found by search): the adductor pollicis's fibre or sarcomere length across the CMC's range, women and men, with the posture stated | Whether the model's adductor operating range (up to l 2.08 with Kalshoven's ranges taken together) is the muscle's; the passive curve is measured only to l 1.344 (`persad2021`) | H2w 1.4 | literature search, then a surgical group |
 
+### 1.OM5 From own-mesh stage 5 (the mean-bones set evaluated as the candidate default; `ownmesh-stage5.md`)
+
+Listed, not sent. Stage 5 ran every check on the mean bones beside the default. What still blocks the swap is partly carried atlas geometry that a measurement would replace.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | The rotator cuff's, pectoralis major's and latissimus dorsi's humeral footprints measured from bony landmarks, by sex (search, then read; nothing registered) | Measured shoulder insertion sites placed on any humerus by its landmarks, as `sites.rs` places the elbow's (blocker 8: Ackland's flexion levers, Holzbaur's adduction, the subacromial space, supraspinatus's reach, the capsule's mid-range pull) | OM5 4 | literature search |
+| medium | A CT study of the olecranon fossa's depth, by sex (stage 4a's request, kept) | The mean humerus's fossa against measurement: the olecranon's stop (0° on the set) and T4k (blocker 7) | OM5 4 | literature search |
+| medium | The biceps tendon's course round the proximal radius in pronation, MRI or cadaver | Where a shaft wrap should hand the path on, so that the path neither jumps nor cuts the bone (blocker 2) | OM5 3.2 | literature search |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

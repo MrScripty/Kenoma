@@ -410,6 +410,45 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - Holzbaur extension 0.81 → 0.70 (model-own window re-pinned); Frey-Law extension inside ±1.04 SD; Pinter's extension shape worse (+4.02 SD); the rest 51.4 → 50.2° (−2.28 SD, still failing), stiffness 0.589 (passes). The tissue three-heads test stopped on its solver after 90° (relaxing did not settle); at 30–90° the bodies lie inside Fig. 5's arms, long and lateral within ~1 mm of the new lines, the medial body 5–11 mm inside its line.
     - Supinator's humeral part (`supinator_humeral`, staged via `spec.toml` `staged` and the variant `supinator-humeral`): from the RCL's measured centre (`bernholt2020`; `calixto2015`); fails Ettema's S-p on both the forearm (0.9–2.0 against 2.4–9.6 mm) and the elbow (0.1 against 4.5–21.8 mm); stays staged.
     - **Next:** the three-heads tissue test re-run (or `TISSUE_ANGLES=120` alone) to see whether its solver stop is E4's; the medial head's own line of action (deep insertion; its lever now equals the superficial heads'); the triceps's operating length in living arms (rest, Pinter); the rest's shift on the real elbow traced; Berton 2013 and Ettema's S-p screw for the supinator; the trochlea and olecranon as two surfaces once the path solver can wrap overlapping surfaces.
+  - **Stage 5, the set evaluated as the candidate default, 2026-12-01** (`reports/ownmesh-stage5.md`; evaluation only, no default changed).
+    - **Full suite, default against `mean-bones`:**
+      - workspace 1,567 / 55 / 150 against 1,497 / 125 / 150 (after the merge of `d4559876`: 1,569 / 56 / 151 against 1,501 / 124 / 151);
+      - 75 tests newly fail and 5 newly pass (73 and 5 after merging tissue round 22 and H2w), plus 3 newly passing and 2 newly failing among the ignored rigs and the carrying angle.
+    - **Measured gains:**
+      - Bottlang's humeral axis, 86.9°;
+      - the signed forearm axis, 93.6°;
+      - the ulnar diaphysis, 95.5°;
+      - the carrying angle, 11.9°;
+      - Pinter's shape and Loren's ECU lever.
+    - **Not counted yet:** Smithson's share (56.1 %, 12 of 12) and Kim's travel (1.04 mm). They are read on a radial head 1.00 mm off the capitellum at rest (Lee ≤ 0.55 mm), on stage 4a's fitted play; judged possible fault passes.
+    - **Measured regressions: 18 checks and 2 rig criteria**, in five groups:
+      - the seat: J23–J25 not re-applied on the set;
+      - the triceps on the mean olecranon: 29.7–30.2 mm against 18–28 mm, and stiffness +2.8 SD;
+      - the biceps's shaft: Schmidt +2.8 SD;
+      - the shoulder's carried insertions: 5 checks;
+      - the wrist paths and the nerve stations.
+      - The rest are 33 quotes and layouts, 5 model-own windows, 7 atlas-only internal checks, 7 not valid on a variant, and 3 consistency failures.
+    - **Traced:**
+      - **The lab curl's stop** is the chapter's deliberately too-fast move. It stops on the default too: 8.1, 8.3 and 9.3 N·m short on the default, J28's variant and the set. The growth is the inertia with the weight (0.787 → 0.829 kg·m²). Model-own.
+      - **The held arm's stray** is the wrong-reckoning demonstration's model-own window (5.32 / 5.75 / 4.45°). Reckoned correctly, the run settles within 0.02°.
+      - **The lost rest pose** was the statics search stalling just above its tolerance after 400 iterations. The atlas elbow stalls the same way on other paths. T2's rest now splits such a step, and J28's variant passes T2.
+    - **New model fault, default and set:** the biceps's path length jumps where stage 4b's radius shaft wrap ends ("left straight" beyond an end).
+      - **Default:** 6.1 / 7.4 mm at +70° / +80° of pronation near 25–27°.
+      - **The set:** up to 16.8 mm, which breaks the whole-arm energy account by 6 mJ.
+      - Probes: `examples/path_jumps.rs` and `curl_start.rs`.
+    - **Blockers, in order:**
+      1. the seat rules on the set (M);
+      2. the biceps shaft's end, a shared wrap change with a default confirming run (M);
+      3. the triceps on the mean olecranon (S–M);
+      4. APL and ECU wrist paths (S–M);
+      5. the ulnar nerve's stations (S);
+      6. the MCL's anterior bundle (M);
+      7. the olecranon fossa (M, data);
+      8. the shoulder's measured insertions and capsule (L, research first);
+      9. the tissue on the mean bones (L; a trial `tissue.json` builds in under 3 min, the cost is S1's fits and the long curl);
+      10. the switch-over: the curl re-record and about 40 quotes (M).
+    - **Recommendation:** adopt the set as the default after 1–8, in one switch-over round (9–10). Tissue round 22 merged during this round (`d4559876`), so blocker 2 no longer waits for it.
+    - **Owner question:** switch before the shoulder's insertions (8) at the cost of 5 measured shoulder failures, or wait. Recommended: wait.
   - **Stage 1b, the hand bones, done 2026-11-28** (`reports/ownmesh-stage2b.md`, `tools/research/ownmesh2b/`).
     - The 27 hand bones of the nine donors are segmented. Andreassen's CT hands are registered as the prior, and a watershed on the CT places each boundary. 223 of 243 bone-donor cases resolve (carpals 67 of 72, metacarpals 45 of 45).
     - ISB frames and landmarks are committed; the meshes are local only (no code reads them yet).
