@@ -444,7 +444,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       5. the ulnar nerve's stations (S);
       6. the MCL's anterior bundle (M);
       7. the olecranon fossa (M, data);
-      8. the shoulder's measured insertions and capsule (L, research first);
+      8. the shoulder's measured insertions and capsule (L, research first). **Researched by R54a** (2026-12-01, `reports/r54a-shoulder-insertions-capsule.md`, `reports/r54a-proposed-sites.csv`): the shaft insertions and scapular origins from the Delft deposit in `sites.rs`'s frames (rear deltoid 30 mm too distal, teres major and minor misplaced, supraspinatus's origin 30 mm lateral); the cuff and the capsule's humeral ends need a new head frame (articular axis and margin), because the capsule is placed from the glenoid's facing direction and its superior ends lie on the cartilage. Next: the build lane;
       9. the tissue on the mean bones (L; a trial `tissue.json` builds in under 3 min, the cost is S1's fits and the long curl);
       10. the switch-over: the curl re-record and about 40 quotes (M).
     - **Recommendation:** adopt the set as the default after 1–8, in one switch-over round (9–10). Tissue round 22 merged during this round (`d4559876`), so blocker 2 no longer waits for it.
