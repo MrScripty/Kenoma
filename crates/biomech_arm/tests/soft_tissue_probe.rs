@@ -100,9 +100,12 @@ pub const RAMP_STANDIN: f64 = 0.249;
 /// front of the upper arm (judged, R49a section 4).
 pub const BICEPS_SHARE: f64 = 0.5;
 
+/// A site's muscle layers: each a name and the muscles it averages.
+pub type SiteLayers = &'static [(&'static str, &'static [&'static str])];
+
 /// The muscles under each site's probe, by layer from the fat down
 /// (judged from the site; see the module's notes).
-pub const SITE_MUSCLES: [(&str, &[(&str, &[&str])]); 4] = [
+pub const SITE_MUSCLES: [(&str, SiteLayers); 4] = [
     (
         "UA_A",
         &[
@@ -715,21 +718,25 @@ fn measured_to_bone(site: &str) -> bool {
     site != "LA_A"
 }
 
+/// One dense ray of a section: angle (radians) and the radii of the core,
+/// the fascia and the fat's face (metres).
+type DenseRay = (f64, f64, f64, f64);
+
 /// Each radius averaged over the rays within ±2 mm of arc at the fat's
 /// face (a circular moving mean): the volume's 1 mm voxels leave steps of
 /// a millimetre in the radii, which the probe's flat face would meet edge
 /// first (judged).
-fn smoothed(rays: &[(f64, f64, f64, f64)]) -> Vec<(f64, f64, f64, f64)> {
+fn smoothed(rays: &[DenseRay]) -> Vec<DenseRay> {
     let n = rays.len();
     let radius = rays.iter().map(|r| r.3).sum::<f64>() / n as f64;
     let reach =
         ((SMOOTHING_ARC / radius) / (2.0 * std::f64::consts::PI / n as f64)).round() as usize;
     (0..n)
         .map(|k| {
-            let window: Vec<&(f64, f64, f64, f64)> = (0..=2 * reach)
+            let window: Vec<&DenseRay> = (0..=2 * reach)
                 .map(|d| &rays[(k + n + d - reach) % n])
                 .collect();
-            let mean = |f: &dyn Fn(&(f64, f64, f64, f64)) -> f64| {
+            let mean = |f: &dyn Fn(&DenseRay) -> f64| {
                 window.iter().map(|r| f(r)).sum::<f64>() / window.len() as f64
             };
             (rays[k].0, mean(&|r| r.1), mean(&|r| r.2), mean(&|r| r.3))
@@ -746,7 +753,7 @@ const SMOOTHING_ARC: f64 = 2.0e-3;
 /// `tools/research/st5/probe_sections.py`): per site, dense rays (angle,
 /// radii of the core, the fascia, the fat's face; metres).
 struct LimbSections {
-    sites: HashMap<String, Vec<(f64, f64, f64, f64)>>,
+    sites: HashMap<String, Vec<DenseRay>>,
 }
 
 impl LimbSections {
@@ -759,7 +766,7 @@ impl LimbSections {
         let value: serde_json::Value = serde_json::from_str(&text).expect("JSON");
         let mut sites = HashMap::new();
         for site in SITES {
-            let rays: Vec<(f64, f64, f64, f64)> = value["sites"][site]["rays"]
+            let rays: Vec<DenseRay> = value["sites"][site]["rays"]
                 .as_array()
                 .expect("rays")
                 .iter()

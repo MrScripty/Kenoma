@@ -37,6 +37,14 @@
 //! into sublayers through its depth (the biceps over brachialis at the
 //! front of the upper arm), each with its own constants.
 //!
+//! **A limb's section** ([`LimbSection`]; ST5 step 4). In plane strain the
+//! same layers can be laid round a section of the limb taken from the
+//! volume model, on rays from the core's centroid: the bones' hull held,
+//! the deep fascia and the septa as membranes, the table under the far
+//! side, the flat probe meeting the curved skin by an active set, and the
+//! section settled under its built tensions before the probe touches it
+//! ([`Block::settle`]).
+//!
 //! Each cell of a face is cut into four triangles about a centre node (as
 //! ST3's strip), so that the mesh is symmetric about each cell's middle, or
 //! (with the solver's muscle, whose bricks need the cells whole) into two.
@@ -73,6 +81,9 @@ use nalgebra::Vector3;
 /// Half the width of the table's contact under a limb's section, metres
 /// (judged).
 pub const TABLE_HALF_WIDTH: f64 = 10e-3;
+
+/// The probe's force: normal, and tangential along x and y, newtons.
+pub type ProbeForce = (f64, f64, f64);
 
 /// The growth of the spacing away from the probe.
 pub const GROWTH: f64 = 1.3;
@@ -1271,7 +1282,7 @@ impl Block {
         push: f64,
         slide: Option<Vector3<f64>>,
         options: &NewtonOptions,
-    ) -> Result<((f64, f64, f64), Vec<f64>), String> {
+    ) -> Result<(ProbeForce, Vec<f64>), String> {
         let level = self.surface - push;
         let rounded = self.spec.edge_radius > 0.0 && slide.is_none();
         let contact = rounded.then(|| self.contact(level));
