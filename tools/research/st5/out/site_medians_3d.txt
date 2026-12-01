@@ -1,0 +1,3 @@
+== ST4_SECTION=full
+Full, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+(stopped by ST5 after 9 h 30 min at 45 W under contention: one site still running on one core; the per-site lines print only at the end, so none was kept. Since then each site logs a line as it finishes.)
