@@ -63,10 +63,10 @@ impl EnergyTerm for Link {
     }
 }
 
-/// A round bar 26 mm across and 60 mm long on 2.5 mm cubes (about 6,000
-/// unknowns, above the back end's threshold), its outer nodes tied.
+/// A round bar 26 mm across and 100 mm long on 2.5 mm cubes (about 10,000
+/// unknowns, above the device assembly's threshold), its outer nodes tied.
 fn bar() -> Result<(Lattice, Aggregation), Box<dyn Error>> {
-    let heights = tissue_shapes::evenly(0.0, 0.06, 25);
+    let heights = tissue_shapes::evenly(0.0, 0.10, 41);
     let mesh = tissue_shapes::revolved(&heights, |_| 0.013, 64)?;
     let lattice = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(0.0025))?;
     let aggregation = Aggregation::of(&lattice, &[])?;

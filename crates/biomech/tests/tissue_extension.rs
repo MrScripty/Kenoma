@@ -346,7 +346,13 @@ fn a_system_of_bodies_sums_each_body_as_the_body_alone_does_bit_for_bit() -> Tes
     }
     let x: Vec<Vector3<f64>> = shapes.iter().flatten().copied().collect();
     let mut stiffness = system.stiffness_pattern();
-    let state = system.evaluate(&x, Some(&mut stiffness), Curvature::Exact)?;
+    // A property of the CPU's evaluation: checked on the CPU whatever back
+    // end `KENOMA_SOLVER` selects (the GPU's agrees with it to rounding,
+    // `tests/tissue_cuda_bricks.rs`).
+    let state = biomech::tissue::backend::on_this_thread(
+        biomech::tissue::backend::SolverBackend::Cpu,
+        || system.evaluate(&x, Some(&mut stiffness), Curvature::Exact),
+    )?;
     let mut energy = 0.0;
     let mut offset = 0;
     for (index, (solid, shape)) in solids.iter().zip(&shapes).enumerate() {

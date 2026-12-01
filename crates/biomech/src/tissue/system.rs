@@ -394,6 +394,15 @@ impl<'a> System<'a> {
         if !same_shape || kept.bodies.len() != self.bodies.len() {
             return Ok(false);
         }
+        // The CUDA back end does not keep the bricks' stiffnesses on the
+        // host (`device`): they are evaluated here, on the CPU, in the same
+        // shape. On the CPU they are always complete.
+        if !self.kept_complete(kept) {
+            let mut fresh = KeptStiffness::default();
+            self.evaluate_kept_only(x, &mut fresh)?;
+            self.gather_filtered(x, &fresh, stiffness, filter, terms)?;
+            return Ok(true);
+        }
         self.gather_filtered(x, kept, stiffness, filter, terms)?;
         Ok(true)
     }
@@ -424,6 +433,17 @@ impl<'a> System<'a> {
             .iter()
             .map(|body| (body.solid, body.activations, body.history, body.offset))
             .collect()
+    }
+
+    /// Whether `kept` holds every body's bricks' stiffnesses (the CUDA back
+    /// end leaves them out, `device`; the CPU always keeps them).
+    pub(super) fn kept_complete(&self, kept: &KeptStiffness) -> bool {
+        kept.bodies.len() == self.bodies.len()
+            && self
+                .bodies
+                .iter()
+                .zip(&kept.bodies)
+                .all(|(body, bricks)| bricks.len() == body.solid.elements().len())
     }
 
     /// The bricks' stiffnesses `kept` holds for body `body`, if any.

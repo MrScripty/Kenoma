@@ -1885,6 +1885,18 @@ fn examine_failure(
     largest: f64,
     scratch: &mut BlockMatrix,
 ) -> Result<FailureRecord, SolidError> {
+    // The CUDA back end does not keep the bricks' stiffnesses: they are
+    // evaluated on the CPU in this shape for the diagnosis (never on the
+    // CPU back end, which keeps them).
+    let refreshed;
+    let kept = if system.kept_complete(kept) {
+        kept
+    } else {
+        let mut fresh = KeptStiffness::default();
+        system.evaluate_kept_only(x, &mut fresh)?;
+        refreshed = fresh;
+        &refreshed
+    };
     let bodies = indefinite::examine(system, x, kept)?;
     let mut factorises_as =
         |filter: EigenFilter, terms: Curvature| -> Result<Option<bool>, SolidError> {

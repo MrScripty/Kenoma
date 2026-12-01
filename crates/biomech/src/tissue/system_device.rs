@@ -92,6 +92,32 @@ fn assembly_wanted() -> bool {
     })
 }
 
+/// The fewest free coordinates a system has for its bricks to be evaluated
+/// on the GPU (`KENOMA_CUDA_ASSEMBLY_MIN_UNKNOWNS`; never fewer than the
+/// factorisation's own threshold).
+pub(super) const ASSEMBLY_MIN_VARIABLE: &str = "KENOMA_CUDA_ASSEMBLY_MIN_UNKNOWNS";
+
+/// Default of [`ASSEMBLY_MIN_VARIABLE`] (judgement). Below it a system's
+/// assembly takes a few milliseconds on the CPU, about what the GPU's
+/// stages cost in copies and waits alone; the arm's tissue has about
+/// 14,500. It also keeps small, very stiff test systems, whose searches
+/// must reach forces near the rounding of their own (`tissue_interface`'s
+/// saturating interface: 10⁻¹⁰ N with a penalty of 10⁹ Pa/m), on the
+/// matrices the CPU assembles; on the GPU's, equal to a few parts in 10¹⁶,
+/// that search stalls at 6 × 10⁻⁹ N (lane GPU2's report, section 4).
+pub(super) const DEFAULT_ASSEMBLY_MIN_UNKNOWNS: usize = 8_000;
+
+fn assembly_min_unknowns() -> usize {
+    static MINIMUM: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    let own = *MINIMUM.get_or_init(|| {
+        std::env::var(ASSEMBLY_MIN_VARIABLE)
+            .ok()
+            .and_then(|text| text.trim().parse().ok())
+            .unwrap_or(DEFAULT_ASSEMBLY_MIN_UNKNOWNS)
+    });
+    own.max(super::super::backend::cuda_min_unknowns())
+}
+
 static HOST_NANOS: AtomicU64 = AtomicU64::new(0);
 static EVALUATIONS: AtomicU64 = AtomicU64::new(0);
 static ASSEMBLIES: AtomicU64 = AtomicU64::new(0);
@@ -254,7 +280,7 @@ impl System<'_> {
             return false;
         }
         let free = 3 * (self.node_count - self.extension.tied().len());
-        free >= super::super::backend::cuda_min_unknowns() && !self.bodies.is_empty()
+        free >= assembly_min_unknowns() && !self.bodies.is_empty()
     }
 
     /// The device's copy of the system, made on first use; `None` (and the
@@ -1203,7 +1229,9 @@ fn evaluate_terms(
             energies.push((index, value));
         }
         // The group's blocks no term left zero, in the order of their rows
-        // and columns.
+        // and columns. (A zero block a term touched outside the pattern is
+        // left out too: the CPU's matrix holds it, with nothing in it; the
+        // factorisation's pattern differs by it, its values do not.)
         let mut entries: Vec<Entry> = match &matrix {
             Some(matrix) => matrix
                 .blocks()
