@@ -89,6 +89,44 @@ impl Bone {
         out
     }
 
+    /// The furthest point where the ray from `from` along the unit
+    /// `direction` crosses the surfaces (own-mesh stage 7: the outermost
+    /// bone on a ray from the humeral head's centre), with its distance.
+    pub fn outermost_on_ray(
+        &self,
+        from: &Vector3<f64>,
+        direction: &Vector3<f64>,
+    ) -> Option<(Vector3<f64>, f64)> {
+        let mut furthest: Option<f64> = None;
+        for (_, mesh) in &self.parts {
+            for index in 0..mesh.triangles().len() {
+                let [a, b, c] = mesh.triangle(index);
+                // Möller–Trumbore, both faces.
+                let (e1, e2) = (b - a, c - a);
+                let p = direction.cross(&e2);
+                let det = e1.dot(&p);
+                if det.abs() < 1e-18 {
+                    continue;
+                }
+                let s = from - a;
+                let u = s.dot(&p) / det;
+                if !(0.0..=1.0).contains(&u) {
+                    continue;
+                }
+                let q = s.cross(&e1);
+                let v = direction.dot(&q) / det;
+                if v < 0.0 || u + v > 1.0 {
+                    continue;
+                }
+                let t = e2.dot(&q) / det;
+                if t > 0.0 && furthest.is_none_or(|f| t > f) {
+                    furthest = Some(t);
+                }
+            }
+        }
+        furthest.map(|t| (from + direction * t, t))
+    }
+
     /// Every vertex of the surface's parts.
     pub fn vertices(&self) -> impl Iterator<Item = &Vector3<f64>> {
         self.parts.iter().flat_map(|(_, mesh)| mesh.vertices())

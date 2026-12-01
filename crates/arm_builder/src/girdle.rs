@@ -169,9 +169,17 @@ pub struct CapsuleSpec {
     #[serde(default)]
     pub toe_strain: Option<f64>,
     /// The band's measured (or derived) length in its first taut posture,
-    /// in millimetres; it places the humeral end.
+    /// in millimetres; it places the humeral end (with the `capsule` stage
+    /// of `[shoulder_sites]` on it is a check, not a fit).
     #[serde(default)]
     pub length_mm: Option<f64>,
+    /// Own-mesh stage 7 (staged, the `capsule` stage of `[shoulder_sites]`):
+    /// the centre of the band's humeral attachment, mm beyond the head's
+    /// own articular margin at `humerus_clock` (the head frame,
+    /// `crate::sites::HeadFrame`), in place of the rule from the glenoid's
+    /// facing direction.
+    #[serde(default)]
+    pub beyond_margin_mm: Option<f64>,
     /// Postures against the scapula (degrees): `abduction` of the humerus
     /// from the glenoid's long axis, `rotation` of its epicondylar axis
     /// from the glenoid's normal about its long axis, internal positive.
@@ -263,8 +271,29 @@ fn centroid(points: &[Vector3<f64>]) -> Result<Vector3<f64>, BuildError> {
     Ok(points.iter().sum::<Vector3<f64>>() / points.len() as f64)
 }
 
+/// The scapula's ISB landmarks AI, TS and AA by R18c's rules (world: x
+/// forward, y up, z right), from the atlas scapula's vertices and the
+/// humeral head's centre.
+pub(crate) fn isb_scapula_landmarks(
+    sv: &[Vector3<f64>],
+    glenohumeral: &Vector3<f64>,
+) -> Result<[Vector3<f64>; 3], BuildError> {
+    let ai = extreme(sv, |v| -v.y)?;
+    let top = sv.iter().map(|v| v.y).fold(f64::NEG_INFINITY, f64::max);
+    let cut = ai.y + 0.55 * (top - ai.y);
+    let ts = extreme(sv, |v| if v.y > cut { -v.z } else { f64::NEG_INFINITY })?;
+    let aa = extreme(sv, |v| {
+        if v.y > glenohumeral.y {
+            (v.z - v.x) * FRAC_1_SQRT_2
+        } else {
+            f64::NEG_INFINITY
+        }
+    })?;
+    Ok([ai, ts, aa])
+}
+
 /// The ISB scapula frame (columns: forward, up, lateral) from AI, TS, AA.
-fn scapula_frame(ai: &Vector3<f64>, ts: &Vector3<f64>, aa: &Vector3<f64>) -> Matrix3<f64> {
+pub(crate) fn scapula_frame(ai: &Vector3<f64>, ts: &Vector3<f64>, aa: &Vector3<f64>) -> Matrix3<f64> {
     let z = (aa - ts).normalize();
     let mut x = (ai - aa).cross(&(ts - aa)).normalize();
     if x.x < 0.0 {
@@ -306,19 +335,7 @@ impl AtlasGirdle {
         let clavicle = Surface::of(atlas, std::slice::from_ref(&spec.clavicle_mesh))?;
         let manubrium = Surface::of(atlas, &[MANUBRIUM.to_string()])?;
         let ribs = Surface::of(atlas, &spec.ribs)?;
-        // ISB landmarks by R18c's rules (world: x forward, y up, z right).
-        let sv = scapula.mesh.vertices();
-        let ai = extreme(sv, |v| -v.y)?;
-        let top = sv.iter().map(|v| v.y).fold(f64::NEG_INFINITY, f64::max);
-        let cut = ai.y + 0.55 * (top - ai.y);
-        let ts = extreme(sv, |v| if v.y > cut { -v.z } else { f64::NEG_INFINITY })?;
-        let aa = extreme(sv, |v| {
-            if v.y > glenohumeral.y {
-                (v.z - v.x) * FRAC_1_SQRT_2
-            } else {
-                f64::NEG_INFINITY
-            }
-        })?;
+        let [ai, ts, aa] = isb_scapula_landmarks(scapula.mesh.vertices(), &glenohumeral)?;
         let cv = clavicle.mesh.vertices();
         let medial = extreme(cv, |v| -v.z)?;
         let lateral = extreme(cv, |v| v.z)?;
@@ -505,7 +522,7 @@ fn mm(v: f64) -> String {
     format!("{:.1} mm", v * 1e3)
 }
 
-fn point_mm(v: &Vector3<f64>) -> String {
+pub(crate) fn point_mm(v: &Vector3<f64>) -> String {
     format!("({:.1}, {:.1}, {:.1}) mm", v.x * 1e3, v.y * 1e3, v.z * 1e3)
 }
 
@@ -915,12 +932,47 @@ pub fn build(
     let mut capsule_notes = Vec::new();
     let scapular = Scapular::new(&glenoid, definition)?;
     let mut taut_lengths = Vec::new();
+    // Own-mesh stage 7 (staged): the humeral ends from the head's own
+    // articular margin (R54a section 3), not from the glenoid's facing
+    // direction; the measured lengths are then checks.
+    let head_frame = if spec.shoulder_stage("capsule") {
+        let (frame, humerus) = crate::sites::HeadFrame::of_model(atlas, spec)?;
+        notes.push(format!(
+            "Capsule (own-mesh stage 7): humeral ends by the head frame, each the outermost bone \
+             on the ray from the head's centre at its clock, its band's centre beyond the \
+             articular margin, and at least 1 mm outside the head's sphere about the joint's \
+             centre ({}). {}",
+            mm(head_radius + 0.001),
+            frame.describe()
+        ));
+        Some((frame, humerus))
+    } else {
+        None
+    };
     for line in &girdle.capsule {
         let start = match line.glenoid_clock {
             Some(clock) => glenoid.rim(clock),
             None => glenoid.coracoid_base(&g)?,
         };
         let end = glenoid.on_head(line.humerus_clock, girdle.articular_margin_deg, head_radius);
+        let measured_end = match (&head_frame, line.beyond_margin_mm) {
+            (Some((frame, humerus)), Some(beyond)) => Some(capsule_end(
+                frame,
+                humerus,
+                line.humerus_clock,
+                beyond * 1e-3,
+                &g.glenohumeral,
+                head_radius + 0.001,
+            )?),
+            (Some(_), None) => {
+                return Err(BuildError::Spec(format!(
+                    "capsule line `{}` needs `beyond_margin_mm` with the capsule stage on",
+                    line.name
+                )))
+            }
+            _ => None,
+        };
+        let end = measured_end.as_ref().map_or(end, |found| found.at);
         let mut defined = CapsuleLineDefinition {
             name: line.name.clone(),
             glenoid: start.map(round).into(),
@@ -956,10 +1008,8 @@ pub fn build(
                 })
                 .collect(),
         };
-        // The line's length in pose `q` with its humeral end `margin`
-        // degrees from the head's articular centre.
-        let length_at = |margin: f64, q: &DVector<f64>| -> Result<f64, BuildError> {
-            let end = glenoid.on_head(line.humerus_clock, margin, head_radius);
+        // The line's length in pose `q` with its humeral end at `end`.
+        let length_with = |end: &Vector3<f64>, q: &DVector<f64>| -> Result<f64, BuildError> {
             let bundle = biomech_arm::path_on(
                 &line.name,
                 &[
@@ -969,7 +1019,7 @@ pub fn build(
                     },
                     PointDefinition {
                         body: "humerus".into(),
-                        at: end.into(),
+                        at: (*end).into(),
                     },
                 ],
                 &[WrapDefinition {
@@ -987,6 +1037,9 @@ pub fn build(
                 .map_err(|error| BuildError::Spec(format!("{}: {error}", line.name)))?
                 .length)
         };
+        // With its humeral end `margin` degrees from the head's articular
+        // centre facing the glenoid (the committed rule).
+        let on_head = |margin: f64| glenoid.on_head(line.humerus_clock, margin, head_radius);
         let mut postures = line
             .taut_deg
             .iter()
@@ -1002,32 +1055,84 @@ pub fn build(
         // Where a band's length was measured, its humeral end is placed
         // along the head so that the band has that length in its first
         // taut posture (bisection; the length grows with the arc).
-        let margin = match line.length_mm {
-            Some(wanted) => {
-                let (mut low, mut high) = (40.0_f64, 110.0_f64);
-                for _ in 0..50 {
-                    let middle = 0.5 * (low + high);
-                    if length_at(middle, first)? < wanted * 1e-3 {
-                        low = middle;
-                    } else {
-                        high = middle;
-                    }
-                }
-                0.5 * (low + high)
+        // With the head frame (own-mesh stage 7) the end is measured and the
+        // length is a check.
+        let (end, placed) = match &measured_end {
+            Some(found) => {
+                let first_length = length_with(&found.at, first)?;
+                // The check, where the length was measured, in the line's
+                // provenance (read by biomech_arm's shoulder_sites test).
+                defined.provenance.push(Provenance {
+                    of: "length in its first taut posture".into(),
+                    kind: "derived".into(),
+                    source: "momma2018".into(),
+                    note: format!(
+                        "{:.2} mm: the line's length in its first taut posture with its humeral end \
+                         by the head frame (own-mesh stage 7: {:.2} h, {:.2} mm beyond the head's \
+                         margin, momma2018's band; clock dekker2020, abstract){}.",
+                        first_length * 1e3,
+                        line.humerus_clock,
+                        line.beyond_margin_mm.unwrap_or_default(),
+                        line.length_mm.map_or(String::new(), |l| format!(
+                            "; the spec's {l} mm is now a check, not fitted"
+                        ))
+                    ),
+                });
+                (
+                    found.at,
+                    format!(
+                        "humeral end at {:.2} h, {:.2} mm beyond the head's margin, {:.1}° from \
+                         its articular axis ({}); {} in its first taut posture{}",
+                        line.humerus_clock,
+                        line.beyond_margin_mm.unwrap_or_default(),
+                        found.from_axis_deg,
+                        if found.moved > 0.0 {
+                            format!("the bone {} inside the sphere, moved out", mm(found.moved))
+                        } else {
+                            format!("on the bone, {} outside the sphere", mm(found.outside))
+                        },
+                        mm(first_length),
+                        line.length_mm.map_or(String::new(), |l| format!(
+                            " against the measured {l} mm (a check, not fitted)"
+                        ))
+                    ),
+                )
             }
-            None => girdle.articular_margin_deg,
+            None => {
+                let margin = match line.length_mm {
+                    Some(wanted) => {
+                        let (mut low, mut high) = (40.0_f64, 110.0_f64);
+                        for _ in 0..50 {
+                            let middle = 0.5 * (low + high);
+                            if length_with(&on_head(middle), first)? < wanted * 1e-3 {
+                                low = middle;
+                            } else {
+                                high = middle;
+                            }
+                        }
+                        0.5 * (low + high)
+                    }
+                    None => girdle.articular_margin_deg,
+                };
+                (
+                    on_head(margin),
+                    format!(
+                        "humeral end {margin:.0}° from the articular centre{}",
+                        line.length_mm.map_or(String::new(), |l| format!(
+                            ", set by its measured length {l} mm"
+                        ))
+                    ),
+                )
+            }
         };
-        defined.humerus = glenoid
-            .on_head(line.humerus_clock, margin, head_radius)
-            .map(round)
-            .into();
+        defined.humerus = end.map(round).into();
         // Zero-load length: the line's length in its strain-free posture
         // where one was measured, otherwise the shortest of its lengths in
         // the postures in which it was measured (or chosen) to become taut.
         let mut shortest = f64::INFINITY;
         let mut lengths = Vec::new();
         for q in &postures {
-            let length = length_at(margin, q)?;
+            let length = length_with(&end, q)?;
             lengths.push(mm(length));
             shortest = shortest.min(length);
         }
@@ -1035,25 +1140,22 @@ pub fn build(
             Some(posture) => {
                 let wanted = |name: &str| posture.get(name).copied().unwrap_or(0.0).to_radians();
                 let q = scapular.pose(&moving_arm, wanted("abduction"), wanted("rotation"))?;
-                Some(length_at(margin, &q)?)
+                Some(length_with(&end, &q)?)
             }
             None => None,
         };
-        let rest_length = length_at(margin, &moving_arm.reference_pose())?;
+        let rest_length = length_with(&end, &moving_arm.reference_pose())?;
         let mut slack_floor = 0.0_f64;
         for posture in &line.slack_deg {
-            slack_floor = slack_floor.max(length_at(margin, &stated_pose(&moving_arm, posture)?)?);
+            slack_floor =
+                slack_floor.max(length_with(&end, &stated_pose(&moving_arm, posture)?)?);
         }
         let shortest = shortest.max(slack_floor);
         defined.zero_load_length = round(strain_free.unwrap_or(shortest));
         taut_lengths.push((line.end_of_stretch, shortest, strain_free));
         capsule_notes.push(format!(
-            "{} (humeral end {margin:.0}° from the articular centre{}) {} at rest, {} in its \
-             taut postures{}, zero-load {}",
+            "{} ({placed}) {} at rest, {} in its taut postures{}, zero-load {}",
             line.name,
-            line.length_mm.map_or(String::new(), |l| format!(
-                ", set by its measured length {l} mm"
-            )),
             mm(rest_length),
             lengths.join(" and "),
             strain_free.map_or(String::new(), |l| format!(", {} where strain-free", mm(l))),
@@ -1061,6 +1163,9 @@ pub fn build(
         ));
         definition_girdle.capsule.push(defined);
     }
+    // Own-mesh stage 7: each line's humeral end and lengths, for the report
+    // (collected since shoulder round 1, not printed before).
+    notes.push(format!("Capsule lines: {}.", capsule_notes.join("; ")));
     // The strain at which a band is fully taut (nourissat2024's angles):
     // that of the bands whose strain-free posture is also measured, given
     // to the bands with only fully-taut angles.
@@ -1423,6 +1528,50 @@ impl Arch {
             point_mm(&g.glenohumeral)
         )
     }
+}
+
+/// A capsule line's humeral end by the head frame (own-mesh stage 7).
+struct CapsuleEnd {
+    at: Vector3<f64>,
+    from_axis_deg: f64,
+    /// How far the bone point lay inside the sphere it was moved out to, m.
+    moved: f64,
+    /// How far outside that sphere the bone point lies, m.
+    outside: f64,
+}
+
+/// The outermost bone on the head frame's ray at `clock` and `beyond` (m)
+/// beyond the articular margin, moved out along the ray, where it lies
+/// inside it, to the sphere of radius `outer` about the joint's centre
+/// `joint` that the capsule line wraps (a path's end must lie outside its
+/// surface; constructed, as the committed rule's 1 mm).
+fn capsule_end(
+    frame: &crate::sites::HeadFrame,
+    humerus: &crate::surface::Bone,
+    clock: f64,
+    beyond: f64,
+    joint: &Vector3<f64>,
+    outer: f64,
+) -> Result<CapsuleEnd, BuildError> {
+    let bone = frame.on_bone(humerus, clock, beyond)?;
+    let direction = frame.direction(clock, beyond);
+    let from_joint = (bone - joint).norm();
+    let (at, moved) = if from_joint < outer {
+        // |c + d t - j| = outer, the larger root.
+        let offset = frame.centre - joint;
+        let b = direction.dot(&offset);
+        let disc = b * b - (offset.norm_squared() - outer * outer);
+        let t = -b + disc.max(0.0).sqrt();
+        (frame.centre + direction * t, outer - from_joint)
+    } else {
+        (bone, 0.0)
+    };
+    Ok(CapsuleEnd {
+        at,
+        from_axis_deg: frame.read(&at).0,
+        moved,
+        outside: (from_joint - outer).max(0.0),
+    })
 }
 
 /// The glenoid (R18c's patch rule, without the connectivity step).

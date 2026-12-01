@@ -58,6 +58,10 @@ pub struct Spec {
     /// sites come from (`crate::sites`).
     #[serde(default)]
     pub sites: Option<SitesSpec>,
+    /// Own-mesh stage 7 (staged): the shoulder's measured attachment sites
+    /// and the capsule's humeral ends, built in the stages it turns on.
+    #[serde(default)]
+    pub shoulder_sites: Option<ShoulderSitesSpec>,
     /// Statements of the fibres' length in one posture, by name; each muscle
     /// names the one that applies to it.
     #[serde(default)]
@@ -84,6 +88,35 @@ pub struct SitesSpec {
     /// From the repository root.
     pub landmarks: String,
     pub note: String,
+}
+
+/// `[shoulder_sites]` (own-mesh stage 7, research lane R54a): which staged
+/// shoulder sites are built, and the head frame's articular margin.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShoulderSitesSpec {
+    /// The stages built (`crate::sites::STAGES`); empty builds the
+    /// committed model's attachments. A variant may turn stages on.
+    pub on: Vec<String>,
+    /// The head's articular margin: its angle from the articular axis,
+    /// degrees (the head frame's, `crate::sites::HeadFrame`).
+    pub margin_deg: f64,
+    pub margin_source: String,
+    pub note: String,
+}
+
+impl ShoulderSitesSpec {
+    /// Whether `stage` is built.
+    pub fn is_on(&self, stage: &str) -> bool {
+        self.on.iter().any(|s| s == stage)
+    }
+}
+
+impl Spec {
+    /// Whether the shoulder's staged sites of `stage` are built.
+    pub fn shoulder_stage(&self, stage: &str) -> bool {
+        self.shoulder_sites.as_ref().is_some_and(|s| s.is_on(stage))
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -550,6 +583,29 @@ pub struct AttachSpec {
     /// the centre of the atlas surface's contact area.
     #[serde(default)]
     pub site: Option<SiteSpec>,
+    /// Own-mesh stage 7 (staged): a measured site built only when its
+    /// `stage` is on (`[shoulder_sites]`); it then replaces `site`,
+    /// `footprint` and the atlas contact area.
+    #[serde(default)]
+    pub staged_site: Option<SiteSpec>,
+}
+
+impl AttachSpec {
+    /// The measured site built for this attachment, if any: the staged one
+    /// where its stage is on, else `site`.
+    pub fn active_site<'a>(&'a self, spec: &Spec) -> Option<&'a SiteSpec> {
+        match &self.staged_site {
+            Some(staged)
+                if staged
+                    .stage
+                    .as_deref()
+                    .is_some_and(|stage| spec.shoulder_stage(stage)) =>
+            {
+                Some(staged)
+            }
+            _ => self.site.as_ref(),
+        }
+    }
 }
 
 /// The bone frame a measured site is given in (own-mesh stage 4b,
@@ -561,8 +617,23 @@ pub enum SiteFrame {
     /// epicondyles' midpoint to the head's centre, lateral from the medial
     /// to the lateral epicondyle made square to it, anterior = superior ×
     /// lateral; `proximal_mm`, `anterior_mm`, `lateral_mm`. The site is
-    /// the humerus's surface point nearest to that place.
+    /// the humerus's surface point nearest to that place. Own-mesh stage 7:
+    /// `from` may be `GH`, and `proximal_fraction` (of |GH − mid(EL, EM)|)
+    /// may stand for `proximal_mm`.
     Humerus,
+    /// Own-mesh stage 7 (R54a section 3.3): on the humeral head, by the
+    /// head frame (`crate::sites::HeadFrame`: the head's sphere, its
+    /// articular axis and margin, a clock with 12 superior and 3 anterior):
+    /// `clock_h` round the articular axis and `beyond_margin_mm` beyond the
+    /// articular margin, along the bone. The site is the outermost point of
+    /// the bone on the ray from the head's centre in that direction.
+    Head,
+    /// Own-mesh stage 7 (R54a section 2.2): the ISB scapula frame from the
+    /// acromial angle AA (forward, up, lateral from the root of the spine TS
+    /// to AA; wu-isb-upper-limb-2005), `forward_mm`, `up_mm` and
+    /// `lateral_fraction` of |AA − TS|. The site is the bone's surface
+    /// point nearest to that place.
+    Scapula,
     /// Along the radius from the head's top centre to the distal centre,
     /// `distal_mm`, and about that axis from the radial styloid's
     /// direction, `angle_deg` (R44a's sign: anterior with the forearm
@@ -596,6 +667,34 @@ pub struct SiteSpec {
     pub angle_deg: Option<f64>,
     #[serde(default)]
     pub distance_mm: Option<f64>,
+    /// Own-mesh stage 7: the proximal offset as a share of the humerus's
+    /// length, |GH − mid(EL, EM)| (humerus frame).
+    #[serde(default)]
+    pub proximal_fraction: Option<f64>,
+    /// Own-mesh stage 7: the head frame's clock position, hours.
+    #[serde(default)]
+    pub clock_h: Option<f64>,
+    /// Own-mesh stage 7: the distance beyond the articular margin along the
+    /// bone, mm (head frame).
+    #[serde(default)]
+    pub beyond_margin_mm: Option<f64>,
+    /// Own-mesh stage 7: offsets in the ISB scapula frame (scapula frame).
+    #[serde(default)]
+    pub forward_mm: Option<f64>,
+    #[serde(default)]
+    pub up_mm: Option<f64>,
+    #[serde(default)]
+    pub lateral_fraction: Option<f64>,
+    /// Own-mesh stage 7: the parts of one measured muscle share one site
+    /// (the whole muscle's centroid): every attachment naming the same
+    /// group is moved by one shift, so that the mean of the parts' atlas
+    /// attachments lands on the site and the parts keep their spacing.
+    #[serde(default)]
+    pub group: Option<String>,
+    /// Own-mesh stage 7: the `[shoulder_sites]` stage that builds a
+    /// `staged_site`.
+    #[serde(default)]
+    pub stage: Option<String>,
     /// `measured`, `derived` or `judged`.
     pub kind: String,
     /// Registry ids.

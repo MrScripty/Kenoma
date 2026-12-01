@@ -92,6 +92,11 @@ struct Variant {
     /// this variant.
     #[serde(default)]
     muscles: Vec<String>,
+    /// Own-mesh stage 7: the stages of `[shoulder_sites]` of `spec.toml`
+    /// turned on (the shoulder's measured sites and the capsule's humeral
+    /// ends).
+    #[serde(default)]
+    shoulder_sites: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -239,6 +244,19 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             });
             if let Some(ulna) = spec.ulna.as_mut() {
                 ulna.correct_variance = false;
+            }
+        }
+        if !variant.shoulder_sites.is_empty() {
+            let shoulder = spec.shoulder_sites.as_mut().ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "variant `{}`: spec.toml has no [shoulder_sites] to turn on",
+                    variant.name
+                ))
+            })?;
+            for stage in &variant.shoulder_sites {
+                if !shoulder.on.contains(stage) {
+                    shoulder.on.push(stage.clone());
+                }
             }
         }
         if variant.ulna_shape {
