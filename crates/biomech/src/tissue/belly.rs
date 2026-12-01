@@ -96,7 +96,7 @@
 //! carries `cos α`, changes sign smoothly.
 
 use super::fibre::active_work;
-use super::material::{FibreLaw, FibreResponse};
+use super::material::{DeviceFibreLaw, FibreLaw, FibreResponse};
 use super::rate::active_work_over_step;
 use crate::muscle::curves::{active_force_length, ForceVelocity, PassiveForceLength};
 
@@ -307,6 +307,23 @@ impl FibreLaw for BellyFibre {
                 work,
             ),
         )
+    }
+
+    fn device_law(&self) -> Option<DeviceFibreLaw> {
+        let [d1, d2, d3, d4] = self.force_velocity.constants;
+        Some(DeviceFibreLaw::Belly([
+            self.peak_stress,
+            self.reference_extent,
+            self.length_gain,
+            self.width,
+            self.passive.shape,
+            self.passive.strain_at_one,
+            self.max_shortening_velocity,
+            d1,
+            d2,
+            d3,
+            d4,
+        ]))
     }
 }
 

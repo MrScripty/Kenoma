@@ -21,6 +21,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
 
 use super::ffi::{self, Config, ConfigParam, Data, DataParam, Handle, Matrix, Values};
+use super::resident::{DeviceBlocks, GatherMap};
 use super::Device;
 use crate::{CudaError, LowerPattern, Precision};
 
@@ -81,6 +82,10 @@ struct Slot {
     matrix: Matrix,
     solution: Matrix,
     rhs: Matrix,
+    /// The matrix's values in double precision, for a factor in single
+    /// precision: the refinement's residuals are formed from them (lane
+    /// GPU3, [`super::mixed`]).
+    double: Option<cudarc::driver::CudaSlice<f64>>,
     /// Held by every [`Factor`] made in this slot: the slot is free when
     /// only the slot holds it.
     kept: Arc<()>,
@@ -88,7 +93,7 @@ struct Slot {
 
 /// The state behind the mutex. The slots are declared before the handle so
 /// that they are dropped first (their cuDSS data was made with it).
-struct Inner {
+pub(super) struct Inner {
     slots: Vec<Slot>,
     config: Config,
     handle: Handle,
@@ -97,6 +102,12 @@ struct Inner {
     columns: Vec<i32>,
     /// The order of elimination every slot uses, once the first chose it.
     permutation: Option<Vec<i32>>,
+    /// For a factor in single precision: the pattern's symmetric product on
+    /// the device, and the same pattern analysed in double precision for
+    /// the solves single precision cannot refine (both made when first
+    /// needed; lane GPU3).
+    product: Option<super::mixed::Product>,
+    companion: Option<SparseCholesky>,
 }
 
 /// A matrix pattern analysed for factorisation on the GPU.
@@ -211,6 +222,8 @@ impl SparseCholesky {
                 row_start,
                 columns,
                 permutation,
+                product: None,
+                companion: None,
             })),
         };
         // The first slot is made, and the pattern analysed, now.
@@ -261,11 +274,21 @@ impl SparseCholesky {
             inner.permutation = Some(order);
         }
         stream.synchronize().map_err(driver)?;
+        let double = if single {
+            Some(
+                stream
+                    .alloc_zeros::<f64>(self.entries.max(1))
+                    .map_err(driver)?,
+            )
+        } else {
+            None
+        };
         inner.slots.push(Slot {
             data,
             matrix,
             solution,
             rhs,
+            double,
             kept: Arc::new(()),
         });
         ANALYSES.fetch_add(1, Ordering::Relaxed);
@@ -329,45 +352,14 @@ impl SparseCholesky {
                 found: values.len(),
             });
         }
-        if weights.len() != positions.len() {
-            return Err(CudaError::WrongLength {
-                what: "shift weights",
-                expected: positions.len(),
-                found: weights.len(),
-            });
-        }
-        let mut seen = vec![false; self.entries];
-        for &position in positions {
-            match seen.get_mut(position as usize) {
-                Some(flag) if !*flag => *flag = true,
-                _ => {
-                    return Err(CudaError::InvalidPattern(
-                        "a shift's position is out of range or named twice".into(),
-                    ))
-                }
-            }
-        }
+        self.check_shift(positions, weights)?;
         self.device.context().bind_to_thread().map_err(driver)?;
         let started = Instant::now();
         let inner = lock(&self.inner);
         let stream = inner.handle.stream().clone();
-        let base = ShiftBase {
-            values: stream.clone_htod(values).map_err(driver)?,
-            positions: if positions.is_empty() {
-                stream.alloc_zeros::<u32>(1).map_err(driver)?
-            } else {
-                stream.clone_htod(positions).map_err(driver)?
-            },
-            weights: if weights.is_empty() {
-                stream.alloc_zeros::<f64>(1).map_err(driver)?
-            } else {
-                stream.clone_htod(weights).map_err(driver)?
-            },
-            count: positions.len(),
-            entries: self.entries,
-        };
-        super::sent::<f64>(values.len() + weights.len());
-        super::sent::<u32>(positions.len());
+        let gathered = stream.clone_htod(values).map_err(driver)?;
+        super::sent::<f64>(values.len());
+        let base = self.base_from(&stream, gathered, positions, weights)?;
         add_time(&BASE_NANOS, started);
         BASES.fetch_add(1, Ordering::Relaxed);
         Ok(base)
@@ -389,6 +381,166 @@ impl SparseCholesky {
             });
         }
         self.factorise_from(Fill::Shifted(base, size))
+    }
+
+    /// The map from a resident matrix's block values to this pattern's
+    /// values ([`GatherMap`]): `source[k]` is the place among the blocks'
+    /// values (`9 · block + entry`) of the pattern's value `k`, or
+    /// [`super::resident::UNFILLED`] for a value filled otherwise (zero, or
+    /// a value given at each factorisation). Copied to the device once.
+    pub fn gather_map(&self, source: &[u32]) -> Result<GatherMap, CudaError> {
+        if source.len() != self.entries {
+            return Err(CudaError::WrongLength {
+                what: "gather sources",
+                expected: self.entries,
+                found: source.len(),
+            });
+        }
+        let reach = source
+            .iter()
+            .filter(|&&from| from != super::resident::UNFILLED)
+            .map(|&from| from as usize + 1)
+            .max()
+            .unwrap_or(0);
+        self.device.context().bind_to_thread().map_err(driver)?;
+        let inner = lock(&self.inner);
+        let stream = inner.handle.stream().clone();
+        let source = if source.is_empty() {
+            stream.alloc_zeros::<u32>(1).map_err(driver)?
+        } else {
+            stream.clone_htod(source).map_err(driver)?
+        };
+        stream.synchronize().map_err(driver)?;
+        super::sent::<u32>(self.entries);
+        Ok(GatherMap {
+            source,
+            entries: self.entries,
+            reach,
+        })
+    }
+
+    /// [`Self::factorise`] of a matrix kept on the device (lane GPU3): its
+    /// values gathered there from `blocks` through `map`, then `values[k]`
+    /// put at `places[k]` (the blocks outside the fixed pattern, from the
+    /// host; each place once). No copy of the whole matrix.
+    pub fn factorise_blocks(
+        &self,
+        map: &GatherMap,
+        blocks: &DeviceBlocks,
+        places: &[u32],
+        values: &[f64],
+    ) -> Result<Option<Factor>, CudaError> {
+        if map.entries != self.entries {
+            return Err(CudaError::WrongLength {
+                what: "gather map",
+                expected: self.entries,
+                found: map.entries,
+            });
+        }
+        self.factorise_from(Fill::Blocks {
+            map,
+            blocks,
+            places,
+            values,
+        })
+    }
+
+    /// [`Self::shift_base`] of a matrix kept on the device, gathered as
+    /// [`Self::factorise_blocks`] gathers it.
+    #[allow(clippy::too_many_arguments)]
+    pub fn shift_base_blocks(
+        &self,
+        map: &GatherMap,
+        blocks: &DeviceBlocks,
+        places: &[u32],
+        values: &[f64],
+        positions: &[u32],
+        weights: &[f64],
+    ) -> Result<ShiftBase, CudaError> {
+        if map.entries != self.entries {
+            return Err(CudaError::WrongLength {
+                what: "gather map",
+                expected: self.entries,
+                found: map.entries,
+            });
+        }
+        self.check_shift(positions, weights)?;
+        self.device.context().bind_to_thread().map_err(driver)?;
+        let started = Instant::now();
+        let inner = lock(&self.inner);
+        let stream = inner.handle.stream().clone();
+        let mut gathered = stream
+            .alloc_zeros::<f64>(self.entries.max(1))
+            .map_err(driver)?;
+        super::resident::gather(
+            super::kernels::kernels(self.device)?,
+            &stream,
+            map,
+            blocks,
+            places,
+            values,
+            &mut gathered,
+        )?;
+        let base = self.base_from(&stream, gathered, positions, weights)?;
+        // The gather has read the blocks before this returns (module
+        // invariants of `resident`).
+        stream.synchronize().map_err(driver)?;
+        add_time(&BASE_NANOS, started);
+        BASES.fetch_add(1, Ordering::Relaxed);
+        Ok(base)
+    }
+
+    /// Checks a shift's positions (each below the entries, named once) and
+    /// weights (one a position).
+    fn check_shift(&self, positions: &[u32], weights: &[f64]) -> Result<(), CudaError> {
+        if weights.len() != positions.len() {
+            return Err(CudaError::WrongLength {
+                what: "shift weights",
+                expected: positions.len(),
+                found: weights.len(),
+            });
+        }
+        let mut seen = vec![false; self.entries];
+        for &position in positions {
+            match seen.get_mut(position as usize) {
+                Some(flag) if !*flag => *flag = true,
+                _ => {
+                    return Err(CudaError::InvalidPattern(
+                        "a shift's position is out of range or named twice".into(),
+                    ))
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// A [`ShiftBase`] of the values `gathered` (on the device), with the
+    /// shift's positions and weights copied up.
+    fn base_from(
+        &self,
+        stream: &Arc<cudarc::driver::CudaStream>,
+        gathered: cudarc::driver::CudaSlice<f64>,
+        positions: &[u32],
+        weights: &[f64],
+    ) -> Result<ShiftBase, CudaError> {
+        let base = ShiftBase {
+            values: gathered,
+            positions: if positions.is_empty() {
+                stream.alloc_zeros::<u32>(1).map_err(driver)?
+            } else {
+                stream.clone_htod(positions).map_err(driver)?
+            },
+            weights: if weights.is_empty() {
+                stream.alloc_zeros::<f64>(1).map_err(driver)?
+            } else {
+                stream.clone_htod(weights).map_err(driver)?
+            },
+            count: positions.len(),
+            entries: self.entries,
+        };
+        super::sent::<f64>(weights.len());
+        super::sent::<u32>(positions.len());
+        Ok(base)
     }
 
     fn factorise_from(&self, fill: Fill<'_>) -> Result<Option<Factor>, CudaError> {
@@ -413,21 +565,42 @@ impl SparseCholesky {
             return Err(CudaError::Driver("a slot went missing".into()));
         };
         let stream = handle.stream().clone();
+        // The values in double precision: the factor's own, or (single
+        // precision) the slot's copy, rounded into the factor's below.
+        let target = match slot.double.as_mut() {
+            Some(double) => double,
+            None => match slot.matrix.values_mut().double_mut() {
+                Some(values) => values,
+                None => {
+                    return Err(CudaError::InvalidPattern(
+                        "a factor in single precision has no values in double".into(),
+                    ))
+                }
+            },
+        };
         match fill {
             Fill::Host(values) => {
-                slot.matrix
-                    .values_mut()
-                    .upload(&stream, values)
-                    .map_err(driver)?;
+                stream.memcpy_htod(values, target).map_err(driver)?;
                 super::sent::<f64>(values.len());
             }
+            Fill::Blocks {
+                map,
+                blocks,
+                places,
+                values,
+            } => {
+                super::resident::gather(
+                    super::kernels::kernels(self.device)?,
+                    &stream,
+                    map,
+                    blocks,
+                    places,
+                    values,
+                    target,
+                )?;
+            }
             Fill::Shifted(base, size) => {
-                let Some(values) = slot.matrix.values_mut().double_mut() else {
-                    return Err(CudaError::InvalidPattern(
-                        "a shifted factorisation needs double precision".into(),
-                    ));
-                };
-                stream.memcpy_dtod(&base.values, values).map_err(driver)?;
+                stream.memcpy_dtod(&base.values, target).map_err(driver)?;
                 super::kernels::shift_diagonal(
                     super::kernels::kernels(self.device)?,
                     &stream,
@@ -435,9 +608,31 @@ impl SparseCholesky {
                     &base.weights,
                     base.count,
                     size,
-                    values,
+                    target,
                 )?;
             }
+            Fill::Device(values) => {
+                stream
+                    .memcpy_dtod(
+                        &values.slice(0..self.entries),
+                        &mut target.slice_mut(0..self.entries),
+                    )
+                    .map_err(driver)?;
+            }
+        }
+        if let Some(double) = slot.double.as_ref() {
+            let Some(single) = slot.matrix.values_mut().single_mut() else {
+                return Err(CudaError::InvalidPattern(
+                    "a factor in double precision has a copy in double".into(),
+                ));
+            };
+            super::mixed::round(
+                super::kernels::kernels(self.device)?,
+                &stream,
+                double,
+                self.entries,
+                single,
+            )?;
         }
         // The indicator stays set after a failure until reset.
         handle.reset_info(&slot.data)?;
@@ -462,8 +657,15 @@ impl SparseCholesky {
             device: self.device,
             slot: index,
             n: self.n,
+            entries: self.entries,
+            single: self.precision == Precision::Single,
             _kept: Arc::clone(&slot.kept),
         }))
+    }
+
+    /// The precision of the factor.
+    pub fn precision(&self) -> Precision {
+        self.precision
     }
 }
 
@@ -471,6 +673,17 @@ impl SparseCholesky {
 enum Fill<'a> {
     Host(&'a [f64]),
     Shifted(&'a ShiftBase, f64),
+    /// Gathered on the device from a resident matrix, with the values
+    /// outside its fixed pattern from the host.
+    Blocks {
+        map: &'a GatherMap,
+        blocks: &'a DeviceBlocks,
+        places: &'a [u32],
+        values: &'a [f64],
+    },
+    /// Copied from values on the device (another slot's, lane GPU3), at
+    /// least the pattern's entries long, written before this is called.
+    Device(&'a cudarc::driver::CudaSlice<f64>),
 }
 
 /// A matrix's values kept on the device for factorisations with shifts of
@@ -503,6 +716,9 @@ pub struct Factor {
     device: &'static Device,
     slot: usize,
     n: usize,
+    entries: usize,
+    /// A factor in single precision, its solves refined in double.
+    single: bool,
     _kept: Arc<()>,
 }
 
@@ -529,35 +745,125 @@ impl Factor {
         self.device.context().bind_to_thread().map_err(driver)?;
         let started = Instant::now();
         let mut inner = lock(&self.inner);
-        let Inner {
-            slots,
-            config,
-            handle,
-            ..
-        } = &mut *inner;
-        let Some(slot) = slots.get_mut(self.slot) else {
-            return Err(CudaError::Driver("a slot went missing".into()));
+        let solution = if self.single {
+            super::mixed::refined_solve(self.device, &mut inner, self.slot, self.entries, rhs)?
+        } else {
+            solve_in_slot(&mut inner, self.slot, rhs)?
         };
-        let stream = handle.stream().clone();
-        slot.rhs.values_mut().upload(&stream, rhs).map_err(driver)?;
-        super::sent::<f64>(rhs.len());
-        handle.execute(
-            ffi::PHASE_SOLVE,
-            config,
-            &slot.data,
-            &slot.matrix,
-            &slot.solution,
-            &slot.rhs,
-        )?;
-        let mut solution = vec![0.0; self.n];
-        slot.solution
-            .values()
-            .download(&stream, &mut solution)
-            .map_err(driver)?;
-        stream.synchronize().map_err(driver)?;
         SOLVES.fetch_add(1, Ordering::Relaxed);
-        super::fetched::<f64>(self.n);
         add_time(&SOLVE_NANOS, started);
         Ok(solution)
+    }
+}
+
+/// One solve with the factor in slot `slot` (rounded to the factor's
+/// precision on the way in, and back to double on the way out).
+fn solve_in_slot(inner: &mut Inner, slot: usize, rhs: &[f64]) -> Result<Vec<f64>, CudaError> {
+    let Inner {
+        slots,
+        config,
+        handle,
+        ..
+    } = inner;
+    let Some(slot) = slots.get_mut(slot) else {
+        return Err(CudaError::Driver("a slot went missing".into()));
+    };
+    let stream = handle.stream().clone();
+    slot.rhs.values_mut().upload(&stream, rhs).map_err(driver)?;
+    super::sent::<f64>(rhs.len());
+    handle.execute(
+        ffi::PHASE_SOLVE,
+        config,
+        &slot.data,
+        &slot.matrix,
+        &slot.solution,
+        &slot.rhs,
+    )?;
+    let mut solution = vec![0.0; rhs.len()];
+    slot.solution
+        .values()
+        .download(&stream, &mut solution)
+        .map_err(driver)?;
+    stream.synchronize().map_err(driver)?;
+    super::fetched::<f64>(rhs.len());
+    Ok(solution)
+}
+
+impl Inner {
+    /// Makes the pattern's symmetric product on the device, once.
+    pub(super) fn ensure_product(&mut self, device: &'static Device) -> Result<(), CudaError> {
+        if self.product.is_none() {
+            let stream = self.handle.stream().clone();
+            let made = super::mixed::Product::new(device, &stream, &self.row_start, &self.columns)?;
+            self.product = Some(made);
+        }
+        Ok(())
+    }
+
+    /// The pattern's symmetric product (once made) and slot `slot`'s values
+    /// in double precision.
+    pub(super) fn product_and_values(
+        &self,
+        slot: usize,
+    ) -> Option<(&super::mixed::Product, &cudarc::driver::CudaSlice<f64>)> {
+        Some((self.product.as_ref()?, self.double_values(slot)?))
+    }
+
+    /// The pattern analysed in double precision in the same order, made on
+    /// first use, and slot `slot`'s values in double, for a solve the
+    /// refinement could not finish.
+    pub(super) fn companion_factor(
+        &mut self,
+        device: &'static Device,
+        slot: usize,
+    ) -> Result<Option<Factor>, CudaError> {
+        if self.companion.is_none() {
+            let n = self.row_start.len().saturating_sub(1);
+            let column_start: Vec<usize> = self.row_start.iter().map(|&v| v as usize).collect();
+            let row_index: Vec<usize> = self.columns.iter().map(|&v| v as usize).collect();
+            let order: Option<Vec<usize>> = self
+                .permutation
+                .as_ref()
+                .map(|order| order.iter().map(|&v| v as usize).collect());
+            let pattern = LowerPattern {
+                n,
+                column_start: &column_start,
+                row_index: &row_index,
+            };
+            self.companion = Some(SparseCholesky::analyse_in(
+                device,
+                pattern,
+                order.as_deref(),
+                Precision::Double,
+            )?);
+        }
+        let (Some(companion), Some(values)) = (
+            self.companion.as_ref(),
+            self.slots.get(slot).and_then(|slot| slot.double.as_ref()),
+        ) else {
+            return Err(CudaError::Driver(
+                "no values in double to fall back on".into(),
+            ));
+        };
+        // The single slot's work on its values is finished (its
+        // factorisation was waited for) before the companion's stream reads
+        // them.
+        self.handle.stream().synchronize().map_err(driver)?;
+        companion.factorise_from(Fill::Device(values))
+    }
+
+    /// Slot `slot`'s values in double precision, if it keeps them.
+    pub(super) fn double_values(&self, slot: usize) -> Option<&cudarc::driver::CudaSlice<f64>> {
+        self.slots.get(slot).and_then(|slot| slot.double.as_ref())
+    }
+
+    /// The stream of the pattern's work.
+    pub(super) fn stream(&self) -> Arc<cudarc::driver::CudaStream> {
+        self.handle.stream().clone()
+    }
+
+    /// One solve with slot `slot`'s factor.
+    pub(super) fn solve_with(&mut self, slot: usize, rhs: &[f64]) -> Result<Vec<f64>, CudaError> {
+        solve_in_slot(self, slot, rhs)
     }
 }

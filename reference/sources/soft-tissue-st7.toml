@@ -1,0 +1,29 @@
+# Soft-tissue round ST7 (2026-12-01): the fat's layers under large slide and MULTIS's probe face
+# (docs/plans/accurate-arm-baseline/reports/soft-tissue-st7.md). Format: see reference/sources/README.md.
+# The probe meshes are third-party data the model's code does not read: they stay in git-ignored local/
+# (tools/research/st7/fetch_probe_stl.sh, sha256-checked); only the derived profile is committed.
+
+[multis-wiki-instrumented]
+citation = "Erdemir A et al. Operation MULTIS project wiki: Infrastructure/InstrumentedUltrasound, with its attachment 'Load Cell Probe Placement.pdf'. SimTK, Cleveland Clinic."
+url = "https://simtk.org/plugins/moinmoin/multis/Infrastructure(2f)InstrumentedUltrasound.html"
+read = "full"
+verified = "2026-12-01"
+licence_class = "unknown"
+notes = "Read in full (the wiki page and the four-slide attachment). Transducers: Siemens 9L4 (4-9 MHz, 'Transducer head dimensions: 4.5 x 1.5 cm') and 14L5 (5-14 MHz, 'Transducer head dimensions: 4.5 x 0.8 cm'), ACUSON S1000/S2000/S3000. Force: ATI Nano 25, dual calibration SI-125-3 / SI-250-6. IMU VectorNav VN-100 Rugged in the probe's handle. The attachment's slide 2 reproduces the 14L5's dimensioned drawing: the head 57.4 x 29.6 mm, the lens window 45.5 mm by 8.6 mm (read at 300 dpi; the text layer gives 8.4) set in it, the probe 150 mm long. No edge radius or face curvature is given. ST7: the head's 29.6 mm thickness against the lens's 8.6 mm says the face is not a flat 8 mm punch."
+
+[multis-wiki-layered]
+citation = "Erdemir A et al. Operation MULTIS project wiki: Specifications/LayeredModelDevelopment1 and LayeredModelDevelopment2 (placement of the ultrasound probe in the layered indentation models). SimTK, Cleveland Clinic."
+url = "https://simtk.org/plugins/moinmoin/multis/Specifications(2f)LayeredModelDevelopment1.html"
+read = "full"
+verified = "2026-12-01"
+licence_class = "unknown"
+notes = "Read: the sections 'Placement of the ultrasound probe' and 'Model Assembly'. 'The probe Stls can be found at https://simtk.org/svn/multis/app/Registration/Probe%20STLS/'; placed with initial_probe_positions.py and the registration XML; the probe a rigid body in contact with the skin ('normals', multiplier 20); skin, fat and muscle tied ('proximity'). The IndentationModeling page's early cylindrical leg model used an ellipsoid indenter 'loosely sized based on ultrasound probe' (a = 9, b = 24, c = 1). ST7: names MULTIS's own probe meshes as their indentation models' probe."
+
+[multis-probe-stl]
+citation = "MULTIS project (Cleveland Clinic). Probe meshes 14L5.stl and 9L4.stl (and their .transformed copies), SimTK Subversion repository multis, revision 1079, app/Registration/Probe STLS/."
+url = "https://simtk.org/svn/multis/app/Registration/Probe%20STLS/"
+read = "full"
+verified = "2026-12-01"
+licence = "not stated in the repository (no licence file at its root; MULTIS's static data archives are CC BY 4.0, multis-simtk)"
+licence_class = "unknown"
+notes = "Fetched 2026-12-01 into git-ignored local/research-data/multis-probe-stl-st7/ (binary STL, MeshLab header; sha256 in tools/research/st7/fetch_probe_stl.sh): 14L5.stl 118,895 triangles, 57.4 x 110.1 x 30.8 mm; 9L4.stl 353,228 triangles, 62.3 x 115.5 x 31.7 mm. The head's width (57.4 mm) matches the 14L5 drawing (multis-wiki-instrumented). Read by tools/research/st7/probe_face.py (out/probe_face.txt, probe_face.csv, probe_face_fit.csv): neither face is flat with square edges. 14L5 across its thin direction (across the limb in the trials): a lens rising 0.2 mm over its middle 7 mm (radius about 18-25 mm), a rounded edge of local radius 3.4-5.7 mm from |s| 3.5 to 6 mm, then flanks at 50-65 degrees; its chord is 9.3 mm at 0.5 mm below the apex, 13.1 mm at 2 mm, 15.9 mm at 4 mm. 9L4: a lens of radius about 24 mm to |s| 4.7 mm, a shoulder at 0.5 mm to |s| 8.3 mm, a rounded edge of radius 2-3 mm, flanks at 55-70 degrees. Model profile (lens circle, tangent edge arc, straight flank) fitted to each face's first 8 mm: 14L5 lens 28.4 mm to 3.09 mm, edge 5.57 mm, flank 60.6 degrees (rms 0.08 mm); 9L4 lens 43.5 mm to 8.36 mm, edge 2.99 mm, flank 67.4 degrees (rms 0.09 mm). Whether a scan or a CAD export is not stated; the 14L5 lens shows a 0.04 mm scatter between sections (scan-like)."

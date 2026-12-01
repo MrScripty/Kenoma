@@ -60,6 +60,19 @@ const NONE: u32 = u32::MAX;
 static LAYOUTS: AtomicU64 = AtomicU64::new(0);
 static LAYOUT_NANOS: AtomicU64 = AtomicU64::new(0);
 static GATHERS: AtomicU64 = AtomicU64::new(0);
+/// Covering patterns made without a pattern of the same fixed blocks to
+/// lend its blocks, with its blocks kept, and with them dropped (the union
+/// more than [`KEEP_FACTOR`] times the matrix's own); the blocks outside
+/// the fixed pattern the matrices had, and those laid out (lane GPU3).
+static UNLENT: AtomicU64 = AtomicU64::new(0);
+static UNIONS_KEPT: AtomicU64 = AtomicU64::new(0);
+static UNIONS_DROPPED: AtomicU64 = AtomicU64::new(0);
+static OWN_EXTRA: AtomicU64 = AtomicU64::new(0);
+static NEW_BLOCKS: AtomicU64 = AtomicU64::new(0);
+/// Values outside the fixed pattern copied up for gathers on the device.
+static OUTSIDE_VALUES: AtomicU64 = AtomicU64::new(0);
+static NEW_ROWS: AtomicU64 = AtomicU64::new(0);
+static LAID_EXTRA: AtomicU64 = AtomicU64::new(0);
 static GATHER_NANOS: AtomicU64 = AtomicU64::new(0);
 
 /// The GPU back end's work so far in this process: the host's layouts and
@@ -68,19 +81,38 @@ static GATHER_NANOS: AtomicU64 = AtomicU64::new(0);
 pub(in super::super) fn work() -> String {
     let read = |counter: &AtomicU64| counter.load(Ordering::Relaxed);
     let device = biomech_cuda::timings();
+    let mixed = biomech_cuda::mixed_counts();
     format!(
-        "layouts {} in {:.2} s, gathers {} in {:.2} s; on the device: analyses {} in {:.2} s, \
-         factorisations {} in {:.2} s, solves {} in {:.2} s",
+        "layouts {} in {:.2} s (none lent {}, union kept {}, dropped {}; outside blocks {} own, \
+         {} laid out; new to the lent pattern {} in {} rows), gathers {} in {:.2} s ({} values outside the fixed pattern copied up); on the device: analyses {} in {:.2} s, \
+         factorisations {} in {:.2} s, solves {} in {:.2} s; single-precision solves refined {} \
+         (steps {}, fallen back on double {}, of them not positive definite {}; products {:.2} s, \
+         fallbacks' factors {:.2} s, listings {:.2} s)",
         read(&LAYOUTS),
         read(&LAYOUT_NANOS) as f64 * 1e-9,
+        read(&UNLENT),
+        read(&UNIONS_KEPT),
+        read(&UNIONS_DROPPED),
+        read(&OWN_EXTRA),
+        read(&LAID_EXTRA),
+        read(&NEW_BLOCKS),
+        read(&NEW_ROWS),
         read(&GATHERS),
         read(&GATHER_NANOS) as f64 * 1e-9,
+        read(&OUTSIDE_VALUES),
         device.analyses,
         device.analysis_nanos as f64 * 1e-9,
         device.factorisations,
         device.factorisation_nanos as f64 * 1e-9,
         device.solves,
         device.solve_nanos as f64 * 1e-9,
+        mixed.refined,
+        mixed.steps,
+        mixed.fallbacks,
+        mixed.indefinite,
+        mixed.product_seconds,
+        mixed.fallback_seconds,
+        mixed.setup_seconds,
     )
 }
 
@@ -217,6 +249,28 @@ impl Layout {
         })
     }
 
+    /// The values of a matrix kept on the GPU that its blocks there do not
+    /// give: the places and values of its blocks outside the fixed pattern
+    /// (lane GPU3), each place once, in the order the host's gather puts
+    /// them; `None` when it does not fit.
+    fn outside_values(&self, matrix: &BlockMatrix) -> Option<(Vec<u32>, Vec<f64>)> {
+        if self.node_count != matrix.node_count() || !self.fixed.matches(matrix) {
+            return None;
+        }
+        let mut places = Vec::new();
+        let mut values = Vec::new();
+        let blocks = matrix.extra_entries().map(|(_, _, block)| block);
+        for (place, block) in self.places(matrix.extra_keys()).zip(blocks) {
+            for (place, value) in place?.iter().zip(block.as_slice()) {
+                if *place != NONE {
+                    places.push(*place);
+                    values.push(*value);
+                }
+            }
+        }
+        Some((places, values))
+    }
+
     /// Whether `matrix` fits this layout: the same fixed pattern, and no
     /// block outside it that the layout lacks.
     fn covers(&self, matrix: &BlockMatrix) -> bool {
@@ -275,6 +329,10 @@ pub(super) struct Pattern {
     layout: Layout,
     solver: biomech_cuda::SparseCholesky,
     order: Arc<Order>,
+    /// The layout's sources on the device, for matrices kept there (lane
+    /// GPU3): made the first time one is factorised; `None` when the GPU
+    /// could not keep it.
+    map: std::sync::OnceLock<Option<biomech_cuda::GatherMap>>,
 }
 
 /// What a factorisation found.
@@ -310,17 +368,34 @@ impl Pattern {
             }
         };
         let mut extra = matrix.extra_blocks();
+        OWN_EXTRA.fetch_add(extra.len() as u64, Ordering::Relaxed);
         if let Some(lent) = lent.filter(|lent| {
             lent.layout.node_count == matrix.node_count() && lent.layout.fixed.matches(matrix)
         }) {
+            let fresh: Vec<(usize, usize)> = extra
+                .iter()
+                .copied()
+                .filter(|key| lent.layout.extra_keys.binary_search(key).is_err())
+                .collect();
+            NEW_BLOCKS.fetch_add(fresh.len() as u64, Ordering::Relaxed);
+            let mut rows: Vec<usize> = fresh.iter().map(|&(row, _)| row).collect();
+            rows.sort_unstable();
+            rows.dedup();
+            NEW_ROWS.fetch_add(rows.len() as u64, Ordering::Relaxed);
             let mut union = lent.layout.extra_keys.clone();
             union.extend_from_slice(&extra);
             union.sort_unstable();
             union.dedup();
             if union.len() <= KEEP_FACTOR * extra.len().max(1) {
                 extra = union;
+                UNIONS_KEPT.fetch_add(1, Ordering::Relaxed);
+            } else {
+                UNIONS_DROPPED.fetch_add(1, Ordering::Relaxed);
             }
+        } else {
+            UNLENT.fetch_add(1, Ordering::Relaxed);
         }
+        LAID_EXTRA.fetch_add(extra.len() as u64, Ordering::Relaxed);
         let laying = Instant::now();
         let layout = Layout::new(matrix, index, count, &extra);
         LAYOUTS.fetch_add(1, Ordering::Relaxed);
@@ -335,7 +410,12 @@ impl Pattern {
             row_index: &layout.row_index,
         };
         let analysed = |order: Option<&[usize]>| {
-            let solver = biomech_cuda::SparseCholesky::analyse(device, pattern, order)?;
+            let precision = match super::super::backend::gpu_precision() {
+                super::super::backend::GpuPrecision::Double => biomech_cuda::Precision::Double,
+                super::super::backend::GpuPrecision::Mixed => biomech_cuda::Precision::Single,
+            };
+            let solver =
+                biomech_cuda::SparseCholesky::analyse_in(device, pattern, order, precision)?;
             let entries = solver.factor_entries()?;
             Ok::<_, biomech_cuda::CudaError>((solver, entries))
         };
@@ -370,6 +450,7 @@ impl Pattern {
                 layout,
                 solver,
                 order,
+                map: std::sync::OnceLock::new(),
             }),
             Err(error) => {
                 warn(&error.to_string());
@@ -383,6 +464,45 @@ impl Pattern {
         self.layout.covers(matrix)
     }
 
+    /// The layout's map on the device (made on first use), for a matrix
+    /// kept there.
+    fn gather_map(&self) -> Option<&biomech_cuda::GatherMap> {
+        self.map
+            .get_or_init(|| match self.solver.gather_map(&self.layout.source) {
+                Ok(map) => Some(map),
+                Err(error) => {
+                    warn(&format!(
+                        "a gather map could not be kept on the GPU ({error})"
+                    ));
+                    None
+                }
+            })
+            .as_ref()
+    }
+
+    /// For a matrix whose blocks are kept on the GPU (lane GPU3): the map,
+    /// its blocks there, and the places and values of its blocks outside
+    /// the fixed pattern. `None` when it is not kept there, or when it does
+    /// not fit (the host's gather then reads it, or reports it).
+    fn on_device<'m>(
+        &self,
+        matrix: &'m BlockMatrix,
+    ) -> Option<(
+        &biomech_cuda::GatherMap,
+        &'m biomech_cuda::DeviceBlocks,
+        Vec<u32>,
+        Vec<f64>,
+    )> {
+        let blocks = matrix.resident()?.device();
+        let map = self.gather_map()?;
+        let gathering = Instant::now();
+        let (places, values) = self.layout.outside_values(matrix)?;
+        OUTSIDE_VALUES.fetch_add(places.len() as u64, Ordering::Relaxed);
+        GATHERS.fetch_add(1, Ordering::Relaxed);
+        GATHER_NANOS.fetch_add(gathering.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        Some((map, blocks, places, values))
+    }
+
     /// Factorises `matrix`, whose pattern this one covers, for the free
     /// coordinates `index` (`count` of them).
     pub(super) fn factorise(
@@ -393,6 +513,21 @@ impl Pattern {
     ) -> Outcome {
         counters::count(Counter::Factorisations);
         let started = Instant::now();
+        if let Some((map, blocks, places, values)) = self.on_device(matrix) {
+            let outcome = match self.solver.factorise_blocks(map, blocks, &places, &values) {
+                Ok(Some(factor)) => Outcome::Factor(factor),
+                Ok(None) => Outcome::NotPositiveDefinite,
+                Err(error) => {
+                    warn(&format!("a factorisation on the GPU failed ({error})"));
+                    Outcome::Cpu(cpu_factor(matrix, index, count))
+                }
+            };
+            counters::add(
+                Counter::FactorisationNanos,
+                started.elapsed().as_nanos() as u64,
+            );
+            return outcome;
+        }
         let gathering = Instant::now();
         let gathered = self.layout.gather(matrix);
         GATHERS.fetch_add(1, Ordering::Relaxed);
@@ -432,10 +567,39 @@ impl Pattern {
         index: &[[usize; 3]],
         weights: Option<&[f64]>,
     ) -> Option<biomech_cuda::ShiftBase> {
+        let (positions, amounts) = self.shift_positions(index, weights)?;
+        if let Some((map, blocks, places, values)) = self.on_device(matrix) {
+            return match self
+                .solver
+                .shift_base_blocks(map, blocks, &places, &values, &positions, &amounts)
+            {
+                Ok(base) => Some(base),
+                Err(error) => {
+                    warn(&format!("a matrix could not be kept on the GPU ({error})"));
+                    None
+                }
+            };
+        }
         let gathering = Instant::now();
         let values = self.layout.gather(matrix)?;
         GATHERS.fetch_add(1, Ordering::Relaxed);
         GATHER_NANOS.fetch_add(gathering.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        match self.solver.shift_base(&values, &positions, &amounts) {
+            Ok(base) => Some(base),
+            Err(error) => {
+                warn(&format!("a matrix could not be kept on the GPU ({error})"));
+                None
+            }
+        }
+    }
+
+    /// Each free coordinate's diagonal place in the layout and its weight
+    /// (`weights[node]`, or 1), in the order of the nodes and axes.
+    fn shift_positions(
+        &self,
+        index: &[[usize; 3]],
+        weights: Option<&[f64]>,
+    ) -> Option<(Vec<u32>, Vec<f64>)> {
         let mut positions = Vec::with_capacity(self.layout.column_start.len());
         let mut amounts = Vec::with_capacity(self.layout.column_start.len());
         for (node, coordinates) in index.iter().enumerate() {
@@ -456,13 +620,7 @@ impl Pattern {
                 amounts.push(weight);
             }
         }
-        match self.solver.shift_base(&values, &positions, &amounts) {
-            Ok(base) => Some(base),
-            Err(error) => {
-                warn(&format!("a matrix could not be kept on the GPU ({error})"));
-                None
-            }
-        }
+        Some((positions, amounts))
     }
 
     /// The factor of the matrix `base` keeps with its shift of `size`,

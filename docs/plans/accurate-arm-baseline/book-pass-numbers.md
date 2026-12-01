@@ -3538,6 +3538,24 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
 - **J25's still-to-do items stand**, because the default seat is J25's.
 
+## ST7 — soft-tissue round ST7 (the fat's layers under large slide; MULTIS's probe face; `reports/soft-tissue-st7.md`)
+
+Applied in this round:
+- `arm/skin-and-fat.md` section 6: the two front sections' three solver faults and their fixes (the tie's held planes,
+  the folds' stiffness, the one-way tie); MULTIS's probe face from its own meshes (`multis-probe-stl`); the sections'
+  table (UA_A 301, UA_P 544, LA_A 197 / staged 238, LA_P 326 / 296 mm/MPa; `tools/research/st7/out/sections.txt`);
+  after the forearm-ratio table, a paragraph with ST7's flat block (525 / 1,003 / 294 / 351; LA_P over four meshes
+  338–356 and 290–299; `plane.txt`, `mesh_la_p.txt`): LA_P no longer separates the ratios, LA_A's section does;
+  section 10 and the summary.
+
+For the book lane (not done here):
+- Section 6's ST5 table (562 / 1,079 / 315 / 398) and the forearm-ratio table (348–398 → 310–325; section 407 → 330)
+  are kept as the history the text tells; a later pass may fold them into ST7's numbers.
+- `solving/` could take the three faults as a worked example: a held plane has no curvature; the Gauss–Newton part leaves
+  out a faceted surface's folds; a one-way tie lets the other face through. And the crossing check read anywhere.
+- `arm/limits.md` ("Fat"): UA_A's section too stiff; LA_A counted.
+- The glossary could add **Gauss–Newton stiffness** if not there.
+
 ## ST6 — soft-tissue round ST6 (the forearm's cross-fibre ratio staged; the anterior sections; `reports/soft-tissue-st6.md`)
 
 Applied in this round:
@@ -3610,6 +3628,13 @@ For the book lane (not done here):
 - No default number moved this round, so no check table changes.
 - On adoption (stage 5's blocker 10): the about 40 quotes and windows of report section 1.3 (`biomech_labs` `arm.rs`, `arm_catchup`, `arm_nerves`, `arm_part`, `arm_vessels`, `joints.rs`, `joints_ct_fit`; `atlas_forearm`, `atlas_shoulder`, `nerves`), including the weight curl's too-fast move (8.1 → 9.3 N·m short on the set) and the held arm's stray (5.32 → 4.45°; wrist flexion 0.96 → 1.84°).
 
+## GPU3 — the matrix kept on the GPU, the fibre laws there, condition numbers, mixed precision (`reports/gpu3-device-resident.md`)
+
+- **`solving/linear-systems.md`, new subsections "Keeping the matrix on the card" and "Thirty-two bits after all?"** (written in the lane): the reduced stiffness kept on the card (12.6 MB back and 9 MB out again per iteration before), the contact blocks the only part of the matrix that crosses, the same states to the last digit on the curl's first 12 steps; the bricks' forces summed and the arm's fibre laws evaluated on the card; copied back per Newton iteration about 21 → under 7 MB (12-step run, base `b630cd0a`, 45 W, CPU contended); condition numbers of the curl's matrices 10⁴ to 2 × 10⁹, about 10⁷ in the middle, 10⁴ to 5 × 10⁶ scaled; the 32-bit factor 1.7 times quicker, the solves nine times slower, 5–6 refinements a solve and one in eight falling back. Re-check if the machine, the model or the back end changes. The summary bullet says the card can keep the matrix between the steps.
+- The subsection "Building the matrix on the card" still says the fibre laws stay on the CPU; that is GPU2's state, and the next subsection says they moved. A later pass could merge the two.
+- `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.41°, 0.64 N·m, 45 N, 0.047 activation) beside GPU1's and GPU2's.
+- No other chapter number changed.
+
 ## OM7 — own-mesh stage 7 (the shoulder's measured sites and capsule ends, staged; `reports/ownmesh-stage7.md`)
 
 **Done:**
@@ -3620,4 +3645,3 @@ For the book lane (not done here):
 - No default number moved this round, so no check table changes.
 - **When the `capsule` stage is flipped:** `arm/shoulder-girdle.md`'s factor of 5.02 (three places: *the capsule* paragraph, *Check against measurement*, *Built, but not the default*) becomes 12.10, and the capsule paragraph's ends and lengths change (report section 3.3); `atlas_shoulder.rs`'s capsule comment (5.02) likewise; the shoulder-girdle lab's worked example is unchanged on the atlas (its test passes with the stage on).
 - **When `head`, `origins` or `shaft` are flipped:** the joint-levers and whole-arm labs' quotes (`arm_part.rs` ×3, `arm.rs` worked example), the held-kilogram windows of `atlas_shoulder.rs` and Holzbaur's two model-own windows (report section 3.1).
-
