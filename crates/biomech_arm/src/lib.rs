@@ -351,6 +351,7 @@ pub fn path_on(
                 least_turn,
                 ends,
                 held,
+                rims,
                 friction: _,
                 cam,
             } => {
@@ -366,7 +367,7 @@ pub fn path_on(
                 let point = vector(point) - body.reference_origin;
                 let axis = vector(axis).normalize();
                 let radius = positive(owner, "a wrapping cylinder's radius", *radius)?;
-                if *least_turn == 0.0 && ends.is_none() && !*held {
+                if *least_turn == 0.0 && ends.is_none() && !*held && !*rims {
                     Obstacle::Cylinder {
                         point,
                         axis,
@@ -382,6 +383,7 @@ pub fn path_on(
                         least_turn: *least_turn,
                         ends: ends.map(|[low, high]| (low, high)),
                         held: *held,
+                        rims: *rims,
                     }
                 }
             }

@@ -213,6 +213,7 @@ pub fn build(
             least_turn: round((low.min(high) + low.max(high)) / 2.0 - PI),
             ends: None,
             held: true,
+            rims: false,
             friction,
             cam: None,
         })

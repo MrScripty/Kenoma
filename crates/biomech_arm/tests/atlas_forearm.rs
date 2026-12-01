@@ -1049,6 +1049,61 @@ fn the_biceps_supinates_as_schmidt_2019_measured() -> TestResult {
     Ok(())
 }
 
+/// Own-mesh stage 6: the biceps's path length is continuous where its
+/// contact with the radius's shaft crosses the shaft's end. Own-mesh stage 5
+/// (`examples/path_jumps.rs`, `grid`) found the length jumping there by 6.1
+/// and 7.4 mm on the default model at 25-27° of flexion in strong pronation
+/// (+70° and +80°), and by up to 16.8 mm on the mean bones, because a path
+/// that would touch the shaft beyond its end was left straight through it.
+/// The sweep reaches those poses: elbow flexion 0-140° in 0.1° steps at
+/// every 10° of forearm rotation from −80° to +80°, every other coordinate
+/// zero. A smooth length's second difference over such a step is of the
+/// order of 0.1 µm; a jump is millimetres. Every pose must have a path.
+#[test]
+fn the_biceps_path_length_is_continuous_past_the_radius_shafts_end() -> TestResult {
+    const JUMP: f64 = 1e-6;
+    let arm = common::variant::arm(Tendon::Rigid)?;
+    let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow_flexion")?;
+    let turn = arm
+        .coordinate("forearm_pronation")
+        .ok_or("no forearm_pronation")?;
+    let mut base = DVector::zeros(arm.coordinates.len());
+    if let Some(index) = arm.coordinate(biomech_arm::grasp::GRASP) {
+        base[index] = arm.coordinates[index].reference;
+    }
+    let muscles = arm.model.muscles();
+    let mut found = Vec::new();
+    for name in ["biceps_long", "biceps_short"] {
+        let muscle = muscles
+            .iter()
+            .find(|m| m.name == name)
+            .ok_or("no such muscle")?;
+        for rotation in (-8..=8).map(|k| f64::from(k) * 10.0) {
+            let lengths = (0..=1400)
+                .map(|k| {
+                    let mut q = base.clone();
+                    q[elbow] = (f64::from(k) * 0.1).to_radians();
+                    q[turn] = rotation.to_radians();
+                    Ok(muscle.path.state(arm.model.skeleton(), &q)?.length)
+                })
+                .collect::<Result<Vec<f64>, Box<dyn Error>>>()?;
+            let worst = (1..1400)
+                .map(|k| (k, lengths[k + 1] - 2.0 * lengths[k] + lengths[k - 1]))
+                .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
+                .ok_or("no steps")?;
+            if worst.1.abs() > JUMP {
+                found.push(format!(
+                    "{name} at {rotation:+.0}° of pronation: {:+.3} mm at elbow {:.1}°",
+                    worst.1 * 1e3,
+                    worst.0 as f64 * 0.1
+                ));
+            }
+        }
+    }
+    assert!(found.is_empty(), "the length jumps: {found:?}");
+    Ok(())
+}
+
 #[test]
 fn moment_arms_compared_with_the_published_models() -> TestResult {
     // The published model the fibre lengths come from (Holzbaur, Murray &

@@ -350,6 +350,7 @@ impl MusclePath {
                 least_turn,
                 ends,
                 held,
+                rims,
             } => Obstacle::Spool {
                 point: kinematics.point(item.link, &point)?,
                 axis: rotation * axis,
@@ -358,6 +359,7 @@ impl MusclePath {
                 least_turn,
                 ends,
                 held,
+                rims,
             },
             Obstacle::EllipticCylinder {
                 point,

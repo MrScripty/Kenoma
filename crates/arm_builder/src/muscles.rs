@@ -1929,6 +1929,7 @@ pub fn build(
                             least_turn: round(winding.least_turn),
                             ends: None,
                             held: false,
+                            rims: false,
                             friction: 0.0,
                             cam: None,
                         },
@@ -2043,6 +2044,7 @@ pub fn build(
                             least_turn: round(winding.least_turn),
                             ends: None,
                             held: false,
+                            rims: false,
                             friction: 0.0,
                             cam: None,
                         },
@@ -2200,6 +2202,7 @@ pub fn build(
                             least_turn: round(winding.least_turn),
                             ends: None,
                             held: wrap.held_by.is_some(),
+                            rims: false,
                             friction: if wrap.held_by.is_some() {
                                 spec.sheath_friction.synovial
                             } else {
@@ -2330,6 +2333,13 @@ pub fn build(
                             "forearm rotation"
                         })
                     ));
+                    if let Some(rims) = spec.shaft_rims.as_ref().filter(|r| r.on) {
+                        notes.push(format!(
+                            "past either end of the shaft the path passes over the end's rim \
+                             ([shaft_rims]): {}",
+                            rims.note
+                        ));
+                    }
                     WrapDefinition {
                         after_point,
                         body: cylinder.body.clone(),
@@ -2341,6 +2351,7 @@ pub fn build(
                             least_turn: round(winding.least_turn),
                             ends: Some([round(reach.0), round(reach.1)]),
                             held: false,
+                            rims: spec.shaft_rims.as_ref().is_some_and(|r| r.on),
                             friction: 0.0,
                             cam: None,
                         },

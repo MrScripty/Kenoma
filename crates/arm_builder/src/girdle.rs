@@ -823,6 +823,7 @@ pub fn build(
                 least_turn: 0.0,
                 ends: Some([0.0, round(arch.length)]),
                 held: false,
+                rims: false,
                 friction: 0.0,
                 cam: None,
             },

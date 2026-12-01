@@ -3628,6 +3628,17 @@ For the book lane (not done here):
 - No default number moved this round, so no check table changes.
 - On adoption (stage 5's blocker 10): the about 40 quotes and windows of report section 1.3 (`biomech_labs` `arm.rs`, `arm_catchup`, `arm_nerves`, `arm_part`, `arm_vessels`, `joints.rs`, `joints_ct_fit`; `atlas_forearm`, `atlas_shoulder`, `nerves`), including the weight curl's too-fast move (8.1 → 9.3 N·m short on the set) and the held arm's stray (5.32 → 4.45°; wrist flexion 0.96 → 1.84°).
 
+## OM6 — own-mesh stage 6 (blockers 1–6 of the mean-bones set, worked on the variant; `reports/ownmesh-stage6.md`)
+
+**Done:**
+- **`accuracy/disagreements.md`**, *the biceps's path jumps where the radius's shaft ends*: now tested (`atlas_forearm.rs`); the rim rule built and staged; on the default it removes both jumps and moves no other biceps reading; on the mean bones the end's jump goes and a winding-window jump (up to 10.4 mm) remains.
+- **`arm/bone-shapes.md`**: a stage 6 paragraph after stage 5's (the seat re-applied: Lee 0.44 mm, Kim's earlier pass a fault pass; the biceps's rim rule; the ulnar nerve's strain 8.4 % and slide 12.1 mm; what is not cleared; Pinter's shape on the set withdrawn as a fault pass), and *The swap itself*.
+
+**Still to do:**
+- No default number moved this round (the rim rule is staged), so no check table changes.
+- **When `[shaft_rims]` is turned on in the default** (after tissue round T24): `accuracy/disagreements.md`'s bullet loses "staged" and "until then the new test fails on the default"; **`arm/anatomy.md`'s *Try it by hand* step 4** (the shoulder at the side, raised sideways): latissimus dorsi superior 6.394 → **7.724 mm**, with `biomech_labs` `arm_part::joint_levers_steps_read_as_the_chapter_says` re-pinned (its old path ran through the humerus there). No other quoted number moves (the workspace with the rule on: only that quote and the continuity test change).
+- On adoption of the set (stage 5's blocker 10): `nerves.rs`'s last line in `the_corrected_landmarks_lie_where_the_measurements_put_them` pins R23a's atlas arithmetic (−13.2 mm; −15.9 on the mean bones' landmarks) and becomes variant-aware or is re-pinned with a comment.
+
 ## GPU3 — the matrix kept on the GPU, the fibre laws there, condition numbers, mixed precision (`reports/gpu3-device-resident.md`)
 
 - **`solving/linear-systems.md`, new subsections "Keeping the matrix on the card" and "Thirty-two bits after all?"** (written in the lane): the reduced stiffness kept on the card (12.6 MB back and 9 MB out again per iteration before), the contact blocks the only part of the matrix that crosses, the same states to the last digit on the curl's first 12 steps; the bricks' forces summed and the arm's fibre laws evaluated on the card; copied back per Newton iteration about 21 → under 7 MB (12-step run, base `b630cd0a`, 45 W, CPU contended); condition numbers of the curl's matrices 10⁴ to 2 × 10⁹, about 10⁷ in the middle, 10⁴ to 5 × 10⁶ scaled; the 32-bit factor 1.7 times quicker, the solves nine times slower, 5–6 refinements a solve and one in eight falling back. Re-check if the machine, the model or the back end changes. The summary bullet says the card can keep the matrix between the steps.

@@ -577,6 +577,47 @@ fn write_fit_inputs(
     Ok(())
 }
 
+/// Own-mesh stage 6: the atlas's landmark file (`models/atlas/bodyparts3d/
+/// landmarks.json`) in its own form, each landmark where the variant's
+/// bones have it (as placed, unseated: the atlas file's frame), so that the
+/// measurements that read the bones' landmarks read the variant's own when
+/// its files stand in for the committed ones. A name the builder keeps for
+/// one bone only (`most_proximal_point`) is carried for the other by the
+/// bones' blended move.
+fn write_landmarks(
+    atlas: &crate::atlas::Atlas,
+    bones: &MeanBones,
+    root: &Path,
+    out: &Path,
+) -> Result<(), BuildError> {
+    let mut file = read_json(&root.join("models/atlas/bodyparts3d/landmarks.json"))?;
+    let to_world = crate::atlas::to_world_axes();
+    let to_atlas = to_world.transpose();
+    let kept: Vec<String> = atlas.landmark_names().cloned().collect();
+    let mut seen = std::collections::BTreeSet::new();
+    for item in file["landmarks"].as_array_mut().into_iter().flatten() {
+        let name = item["landmark"].as_str().unwrap_or_default().to_string();
+        let raw = to_world * triple(&item["release4_mesh_m"])?;
+        let placed = if kept.contains(&name) && seen.insert(name.clone()) {
+            let found = atlas.landmark(&name)?;
+            // The builder's own landmark is this bone's when the atlas's
+            // file gives it near there (a name shared by two bones keeps one).
+            if (found - bones.place(&raw)).norm() < 0.02 {
+                found
+            } else {
+                bones.place(&raw)
+            }
+        } else {
+            bones.place(&raw)
+        };
+        let a = to_atlas * placed;
+        // Only the position the model reads changes; the atlas file's other
+        // entries (its meshes' readings, fit details) are the atlas's.
+        item["release4_mesh_m"] = serde_json::json!([a.x, a.y, a.z]);
+    }
+    write_json(&out.join("landmarks.json"), &file)
+}
+
 #[derive(Clone, Copy)]
 enum Bone {
     Humerus,
@@ -765,6 +806,7 @@ pub fn write_variant_files(
     write_text(&out.join(crate::ulna_length::DRAWN), &text)?;
 
     write_fit_inputs(atlas, bones, out)?;
+    write_landmarks(atlas, bones, root, out)?;
 
     // The nerves' stations and wraps.
     let mut nerves = read_json(&arm_directory.join("nerves").join("nerves.json"))?;
@@ -782,11 +824,32 @@ pub fn write_variant_files(
             }
         }
     }
-    write_json(&out.join("nerves").join("nerves.json"), &nerves)?;
-    notes.push(format!(
-        "nerves/nerves.json: {carried} station and wrap points carried by the blend (wrap axes and \
-         radii as built on the atlas)."
-    ));
+    // Own-mesh stage 6: the nerves placed again on these bones by their
+    // own measured rules (`tools/research/ownmesh6/variant_nerves.py`,
+    // which reads the carried file for the annotated course), committed
+    // beside the mean bones, replace the carried ones.
+    write_json(&out.join("nerves").join("nerves-carried.json"), &nerves)?;
+    match refits
+        .as_ref()
+        .map(|r| r.join("nerves.json"))
+        .filter(|r| r.exists())
+    {
+        Some(refit) => {
+            write_json(&out.join("nerves").join("nerves.json"), &read_json(&refit)?)?;
+            notes.push(format!(
+                "nerves/nerves.json: placed again on these bones by each station's own rule (own-mesh \
+                 stage 6; {refits_name}/nerves.json, tools/research/ownmesh6/variant_nerves.py); \
+                 nerves/nerves-carried.json: {carried} station and wrap points carried by the blend."
+            ));
+        }
+        None => {
+            write_json(&out.join("nerves").join("nerves.json"), &nerves)?;
+            notes.push(format!(
+                "nerves/nerves.json: {carried} station and wrap points carried by the blend (wrap axes \
+                 and radii as built on the atlas)."
+            ));
+        }
+    }
 
     // The deep veins' centrelines (atlas axes, mm).
     let mut veins =

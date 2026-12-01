@@ -88,6 +88,10 @@ struct Variant {
     /// the mean bones.
     #[serde(default)]
     ulna_shape: bool,
+    /// Own-mesh stage 6: a path past an end of a bone's shaft wrap passes
+    /// over the end's rim (`[shaft_rims]` of `spec.toml` turned on).
+    #[serde(default)]
+    shaft_rims: bool,
     /// Elbow round E4: staged muscles of `spec.toml` (`staged`) built in
     /// this variant.
     #[serde(default)]
@@ -249,6 +253,15 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
                 ))
             })?;
             shape.on = true;
+        }
+        if variant.shaft_rims {
+            let rims = spec.shaft_rims.as_mut().ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "variant `{}`: spec.toml has no [shaft_rims] to turn on",
+                    variant.name
+                ))
+            })?;
+            rims.on = true;
         }
         let carried = variant.bones.is_some() || variant.ulna_shape;
         let reseated = if variant.carpus_seating.is_some() || carried {
