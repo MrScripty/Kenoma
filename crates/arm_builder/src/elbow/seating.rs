@@ -14,8 +14,9 @@
 //! 2. The forearm's rotation axis is put through the fitted centre of the
 //!    radial head and a stated distance dorsal of the fitted centre of the
 //!    ulnar head.
-//! 3. The dish of the radial head is rebuilt as a sphere of the measured
-//!    radius through the rim of the atlas dish, and the radius is slid
+//! 3. The dish of the radial head is rebuilt as a sphere whose radius is
+//!    derived from the dish's measured depth and diameter (joint round
+//!    J23), and the radius is slid
 //!    along that axis until the dish meets the capitellum's cartilage at
 //!    the joint's clearance.
 //!
@@ -28,7 +29,7 @@ use biomech::joint::contact::sphere_cap_patch;
 use biomech_arm::elbow_incongruity::NotchIncongruity;
 use biomech_arm::elbow_layers::NotchOutline;
 use biomech_arm::elbow_seating::{RigidMove, SeatingDefinition};
-use biomech_arm::radial_play::{HeadCentre, OvalHead, RadialPlay};
+use biomech_arm::radial_play::{slide_directions, HeadCentre, OvalHead, RadialPlay};
 use biomech_arm::real_elbow::{DishDefinition, HumeroulnarDefinition, WidenedNotch};
 use nalgebra::{Matrix3, Matrix4, Vector4};
 
@@ -755,6 +756,39 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
     let axis = (head.centre - distal).normalize();
     // Refit the head about the new axis.
     let head = fit_head(&radius_on_ulna, &head.centre, &axis, &spec.fit)?;
+    // The axis's proximal point (joint round J24): the measured axis passes
+    // the radial head's centre at the play's head-centre offset
+    // (`[seated.radial_play] centre_offset_mm`, `oki2019`), so the radius
+    // turns about a line that far from its fitted centre and the bone's own
+    // head orbits as the play's spring and its reading of the head's travel
+    // assume. Until J24 the axis ran through the fitted centre and the
+    // orbit existed only in the play's reading. The offset is written in
+    // the play's frame ([`slide_directions`]) at the reference pose's
+    // rotation; the axis's direction depends on the point by a fraction of
+    // a degree, so the two are found together (three passes).
+    let pronation_reference = c
+        .arm_definition
+        .bodies
+        .iter()
+        .flat_map(|body| &body.joints)
+        .find(|joint| joint.coordinate == "forearm_pronation")
+        .map(|joint| joint.reference_angle)
+        .ok_or_else(|| BuildError::Spec("the arm has no forearm_pronation coordinate".into()))?;
+    let play_spec = &seated_spec.radial_play;
+    let head_centre = HeadCentre {
+        offset: play_spec.centre_offset_mm * MM,
+        lateral_at: play_spec.centre_lateral_at_deg.to_radians(),
+    };
+    let centre_off_axis = |axis: &Vector3<f64>| {
+        let (_, lateral) = slide_directions(axis, &triad.anterior, &triad.lateral);
+        head_centre.from_axis(pronation_reference, axis, &lateral)
+    };
+    let mut axis = axis;
+    for _ in 0..3 {
+        axis = (head.centre - centre_off_axis(&axis) - distal).normalize();
+    }
+    let axis = axis;
+    let proximal = head.centre - centre_off_axis(&axis);
 
     // 3. The dish and the radius's slide. The dish keeps the atlas head's
     // rim height and the depth of the atlas dish; its own axis is put
@@ -773,19 +807,12 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
     let middle = head.centre + axis * (head.top - depth + dish_layer * MM);
     // The dish is fitted with the forearm turned to `fit_rotation_deg`: as
     // the radius sees it, the capitellum's centre is turned back about the
-    // forearm's axis by the turn from the reference pose to that rotation.
-    let pronation_reference = c
-        .arm_definition
-        .bodies
-        .iter()
-        .flat_map(|body| &body.joints)
-        .find(|joint| joint.coordinate == "forearm_pronation")
-        .map(|joint| joint.reference_angle)
-        .ok_or_else(|| BuildError::Spec("the arm has no forearm_pronation coordinate".into()))?;
+    // forearm's axis by the turn from the reference pose to that rotation
+    // (about the axis's own line, through its proximal point, J24).
     let fit_turn = dish_spec.fit_rotation_deg.to_radians() - pronation_reference;
     let turn_back = rotation_about(&axis, -fit_turn);
     let capitellum = c.humeral.capitellum_centre;
-    let ball_centre = head.centre + turn_back * (capitellum - head.centre);
+    let ball_centre = proximal + turn_back * (capitellum - proximal);
     let ball = c.humeral.capitellum_radius + thickness.capitellum_mm * MM;
     let reach = ball + radial_clearance;
     // |middle + s axis - ball_centre| = reach, the root below (approaching).
@@ -1086,7 +1113,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             translation: list(&motion.translation),
         },
         radius_slide: list(&slide),
-        forearm_point: list(&frames.radial_head),
+        forearm_point: list(&(proximal + slide)),
         forearm_axis: list(&axis),
         radial_neck: Some([list(&neck_point), list(&neck)]),
     });
@@ -1098,7 +1125,9 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
     ));
     definition.provenance.push(provenance(
         "dish of the radial head",
-        "measured",
+        // Joint round J23: a sphere through the dish's measured depth and
+        // diameter (luenam2021, farr2023).
+        "derived",
         &seated_spec.dish.source,
         &format!("{} {}", seated_spec.dish.note, seated_spec.dish.depth_note),
     ));
@@ -1300,7 +1329,8 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             seated_spec.notch_note
         ),
         format!(
-            "Forearm axis: through the fitted centre of the radial head (side wall {:.2} mm in radius, circle misfit {:.2} mm) and {:.2} mm dorsal and {:.2} mm radial of the fitted centre of the ulnar head (sphere of {:.2} mm through {} points, misfit {:.2} mm); {:.2}° from the atlas axis (radial head landmark to ulnar head centre). Angle to the fitted flexion axis {:.1}° (atlas axis {:.1}°); least distance between the two axes {:.1} mm (atlas axis {:.1} mm).",
+            "Forearm axis: {:.2} mm from the fitted centre of the radial head (side wall {:.2} mm in radius, circle misfit {:.2} mm), the head's centre lying that far off it as the play's centre offset says (joint round J24; `oki2019`), and {:.2} mm dorsal and {:.2} mm radial of the fitted centre of the ulnar head (sphere of {:.2} mm through {} points, misfit {:.2} mm); {:.2}° from the atlas axis (radial head landmark to ulnar head centre). Angle to the fitted flexion axis {:.1}° (atlas axis {:.1}°); least distance between the two axes {:.1} mm (atlas axis {:.1} mm).",
+            mm((head.centre - proximal).norm()),
             mm(head.radius),
             mm(head.rms),
             axis_spec.dorsal_of_ulnar_head_mm,
@@ -1311,11 +1341,11 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             axis.angle(&atlas_axis).to_degrees(),
             axis.angle(&flexion_axis).to_degrees(),
             c.frames.forearm_axis.angle(&flexion_axis).to_degrees(),
-            mm(least_distance(&frames.radial_head, &axis)),
+            mm(least_distance(&(proximal + slide), &axis)),
             mm(least_distance(&old_axis_point, &c.frames.forearm_axis)),
         ),
         format!(
-            "Radial head dish: rebuilt as a sphere of {:.1} mm radius (source `{}`), {:.2} mm deep at its cartilage from the line of its rim (measured; the atlas dish is {:.2} mm deep from the head's highest point), so {:.2} mm across to its rim and a half-angle of {:.1}° (the atlas head is {:.2} mm in radius); the radius slid {:.2} mm towards the elbow along the forearm axis, until the middle of the dish stands {:.2} mm from the capitellum's cartilage surface ({:.2} mm radius) with the forearm turned to {:+.1}° (forearm_pronation; 0 is thumb-up, the reference pose is {:+.1}°).",
+            "Radial head dish: rebuilt as a sphere of {:.1} mm radius (derived; source `{}`), {:.2} mm deep at its cartilage from the line of its rim (measured; the atlas dish is {:.2} mm deep from the head's highest point), so {:.2} mm across to its rim and a half-angle of {:.1}° (the atlas head is {:.2} mm in radius); the radius slid {:.2} mm towards the elbow along the forearm axis, until the middle of the dish stands {:.2} mm from the capitellum's cartilage surface ({:.2} mm radius) with the forearm turned to {:+.1}° (forearm_pronation; 0 is thumb-up, the reference pose is {:+.1}°).",
             dish_spec.radius_mm,
             dish_spec.source,
             mm(depth),
@@ -1428,7 +1458,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
                 .join(" / "),
         ),
         format!(
-            "Radial head play (joint round 4, on for the seated elbow unless `ElbowOptions::rigid_radius`): the ring's spring {:.1} N/mm front to back and {:.1} N/mm sideways (`biewener2019`, {:.0} N moving the head {:.2} and {:.2} mm; derived, R16); the oval head {:.2} × {:.2} mm (`deschrijver2019`), its long axis at the notch at {:+.2}° of pronation (`deschrijver2019`, R17); the head's centre {:.2} mm off the forearm's axis, lateral of it at {:+.0}° (joint round 16: fitted on the seated distal radio-ulnar joint by one weighted fit of the measured elbow and forearm rigs, within the range `baeyens2006` and `kim2011` give over `matsuki2010`'s arc; R17 had derived 1.0 mm and constructed 0°).",
+            "Radial head play (joint round 4, on for the seated elbow unless `ElbowOptions::rigid_radius`): the ring's spring {:.1} N/mm front to back and {:.1} N/mm sideways (`biewener2019`, {:.0} N moving the head {:.2} and {:.2} mm; derived, R16); the oval head {:.2} × {:.2} mm (`deschrijver2019`), its long axis at the notch at {:+.2}° of pronation (`deschrijver2019`, R17); the head's centre {:.2} mm off the forearm's axis, lateral of it at {:+.0}°, so anterior of it in neutral rotation (joint round J24: the forearm's axis measured 0.0 mm radial and 0.4 mm posterior of the head's centre, `oki2019`, abstract, 4-D CT of 10 living forearms; the axis's proximal point is put there, so the bone's head orbits; joint rounds 4-17 had 1.0-1.12 mm, derived from the head's travel as if all orbit and fitted to the rigs, in the play's reading only).",
             play_spec.force_n / play_spec.displacement_mm[0],
             play_spec.force_n / play_spec.displacement_mm[1],
             play_spec.force_n,

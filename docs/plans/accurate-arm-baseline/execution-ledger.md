@@ -4247,3 +4247,44 @@ Branch `worktree-agent-a537aff42fe90627b` from `main`, fast-forwarded to `featur
 - **Files:** `arm.json`, `build-report.md`, `tissue-volume.json` (+ report); `tissue.json` two rule strings only (tissue round 22 to merge); `tissue-forearm.json` unchanged.
 - **Checks:** workspace (release, after merging J22) **1,555 passed, 50 failed, 143 ignored**, the base's 50 by name; ten model-own pins re-pinned naming E4. Clippy (`arm_builder`, `biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; rustfmt clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,625 ok; `./book/build.sh` built; labcheck 113, 0 failed.
 - **Records:** `reference/sources/elbow-e4.toml` (`calixto2015`); register entries for the new spec parameters; `data-requests.md` 1.E4; `book-pass-numbers.md` "E4"; roadmap (elbow follow-ups); chapters moment-arms, passive-elbow, disagreements, whole-arm-1d, scaling, anatomy, real-elbow.
+
+## 2026-11-30 — Joint round J23: the rigs' validity check, the seated radial dish from its measured depth and diameter, the laws compared again
+
+Branch `worktree-agent-a6e49c401f1563839` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `07ee1887` (J22 merged). Report: `reports/joints-j23.md`. One research helper; own `target/`, `measure` profile, 45 W, other lanes running (GPU2, T22, ST5, E4).
+
+- **Built:** `ContactState::peak_overlap_share`; `RealElbow::overlap_checks`; `deepest_valid_overlap(law)` as the bounds' one owner. T4k's judged share, Markolf's three alignments (default forearm) and every Roth reading count only with every contact inside its law's bound. Solitro and T4h print validity. `radiocapitellar_contact_map_in_kahmanns_rig` (ignored diagnostic).
+- **Base, −ln law:** T4k's 67.0 % fails the check (radial head 61.7 %, ulna 30.8 % against 0.25); Markolf varus (ulna 96.5 %) and every Roth reading are fault passes.
+- **Traced:** the 17-32 mm² came from the seating test in the atlas's supination. Like for like (T4h) the area was 91 mm² against 76 ± 27, and in Kahmann's rig the whole dish bore at 12.35 MPa. The dish's 12.3 mm (`griswold2023`) is the head's convex rim, not the dish, so the dish rim-loaded in every rotation but its fit rotation.
+- **Adopted:** `[seated.dish] radius_mm` 12.3 → **20.6** (derived from `luenam2021`'s 2.03 mm depth and `farr2023`'s 17.1-18.6 mm diameter, both at the cartilage; `farr2023` new, CC BY). The dish is now 17.7 mm across with a half-angle of 25.5°; the radius's slide, the distal radio-ulnar joint and the olecranon stop are unchanged. On the −ln law: T6h 9 → 12 of 12, T5m 10 N passes; T2h, Markolf held (68.8 %) fail; misfit 39.0 → 50.5.
+- **Comparison on the corrected dish:** the curl passes on the stiffening law (17.9 %) and fails on −ln (25.9 %). T6h at 0°, +45° regresses honestly, 47.0 → 40.7 mm² (band 44-110; B 6 40.6, B 12 39.3). T4k fails under both laws (−ln 69.7 % at 66 % overlap; stiffening 100 % at 38.8 %, 45.7 MPa). **Not adopted**; the toggle stays off and nothing is re-pinned.
+- **For the lead:** the seat through rotation. The radial head pre-loads in pronation (Geyer's neck about 2 mm too volar; head travel 1.28 against 1.96 mm).
+- **Checks:** workspace (measure, toggle off) **1,551 passed, 51 failed, 142 ignored**: J22's 50 plus T4k on the new validity check (one more ignored: the map diagnostic); clippy (`biomech`, `biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,625 ok; `book/build.sh` built (usual warnings: mdbook-katex version, `<run>` tag, search index size); labcheck 113 laboratories, 0 failed.
+- **Records:** `data-requests.md` 1.J23; `book-pass-numbers.md` "J23"; roadmap (elbow cartilage row); `accuracy/disagreements.md`; `reference/sources/joints-j23.toml` (`farr2023`).
+
+## 2026-11-30 — Joint round J24: the radius through forearm rotation
+
+Branch `worktree-agent-aa21f706f7b087ee3` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `28968db4` (J23 merged). Report: `reports/joints-j24.md`. One research helper; own `target/`, `measure` profile, 45 W, other lanes running (GPU2, T22, ST5, E4).
+
+- **History:** the neutral fit rotation is R15's judgement (`geyer2025`), approved by the owner on 2026-11-17 and built by joint round 3. Not changed. The evidence: the dish stands clear only in its fit rotation because the capitellum's centre lies 3.3–3.8 mm off the head's line, so no single fit rotation removes the pre-load. Owner question: keep the neutral fit, or fit for the least gap over the measured arc?
+- **Traced (Geyer, extension, the default play):** the neck line reads −1.87 mm in pronation (measured +0.7). It is made of three parts:
+  - (a) the forearm axis passes 1.5 mm in front of the capitellum's centre, where `schamberger2024` (by sex), `vieider2026` and `sandman2016` put the radius 0.4–1.8 mm behind it, so about 2.5 mm off (atlas placement; no measurement of the axis itself);
+  - (b) T5's neck line is 7.2° off the axis (5.1 ± 2.2°; `oki2019`: the proximal 16 % lies along the axis), a 4.5 mm cone at the capitellum;
+  - (c) the rim pre-load in pronation pushes the forearm back 1.7 mm.
+  - `gan2024` is the flexion axis, not the forearm's.
+- **Found:** the play's fitted 1.12 mm head-centre orbit existed only in its reading. The bone turned about its fitted head centre, and the spring's sideways rest moved the whole radius by minus the orbit's sideways part. About 2 mm of the head's reported front-to-back travel was virtual (derived).
+- **Adopted (measured anatomy, after a confirming run):** the forearm axis's proximal point lies `oki2019`'s offset from the fitted head centre (0.0 mm radial, 0.4 mm posterior; `vanloon2025` within 0.51 mm). The play's centre is 0.4 mm, lateral at −90° (was 1.12 mm at −25°, fitted). `slide_directions` is the frame's one owner. The seat rule re-fitted the dish: slide 0.82 mm (was 0.66); dish axis 18.9° off the forearm axis (was 16.2°); capitellum 3.82 mm off the head's line.
+  - **Geyer** +0.39 / −1.87 mm (was +0.66 / −2.04), change 2.26 mm (inside 0.8–2.6), FAIL.
+  - **The head's own travel** is 0.89 mm, backwards in pronation (`baeyens2006` FAIL). `kim2011`'s 0.89 / 1.39 mm pass is judged a fault pass.
+  - **T4k** 66.7 %, invalid (radial head 67.2 %). Markolf 20.8 (invalid) / 67.0 / 75.1; T4h 64.1 % pass; T6h 12 of 12; T2h FAIL.
+  - **New failure:** T2 for the rigid-radius option at 90°.
+  - **Olecranon stop:** solver tolerance 1e-7 J (named J24); reads −3.2°.
+- **Stiffening law (toggle):** not adopted. T6h at 0°, +45° falls 51.2 → 43.3 mm² and Eckstein's 1,280 N outline fraction falls 52.8–57.1 → 40.1–44.8 %, both valid.
+- **Checks:**
+  - workspace (measure) **1,551 passed, 51 failed, 142 ignored**, as J23 (T2's rigid-option failure is in an ignored test);
+  - clippy (`biomech`, `biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean;
+  - `arm_builder --check` and `--volume --check` pass;
+  - `sources.py check` 2,630 ok;
+  - `book/build.sh` and labcheck: see the report.
+  - The tissue model is not reached (`tissue.json`, `elbow.json` unchanged).
+- **Records:** `data-requests.md` 1.J24; `book-pass-numbers.md` "J24"; roadmap (elbow cartilage row); `reference/sources/joints-j24.toml` (`oki2019`, `vanloon2025`, `schamberger2024`, `sandman2016`, `vieider2026`); register `seated.radial_play.*`.
+
