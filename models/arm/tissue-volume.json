@@ -607,7 +607,7 @@
   "constants": {
     "matrix_transverse_ratio": {
       "kind": "derived",
-      "note": "DERIVED for every muscle that states no ratio of its own: the cross-fibre over along-fibre shear modulus of the relaxed ground substance, read only by the transversely isotropic matrix law (TISSUE_PATH matrix-anisotropic, round P17). It is brachialis's measured ratio (its own entry below) applied to the other muscles: Gennisson et al. 2010 (proposed id gennisson2010, not yet registered; R14c section 2), Table 1, supersonic shear imaging at rest, 1.58 (SD 0.15) kPa across against 5.86 (SD 0.20) kPa along, n = 5, our arithmetic 0.2696. No other arm muscle's across-fibre modulus is in the registry.",
+      "note": "DERIVED for every muscle that states no ratio of its own: the cross-fibre over along-fibre shear modulus of the relaxed ground substance, read only by the transversely isotropic matrix law (TISSUE_PATH matrix-anisotropic, round P17). It is brachialis's measured ratio (its own entry below) applied to the other muscles: Gennisson et al. 2010 (gennisson2010; R14c section 2), Table 1, supersonic shear imaging at rest, 1.58 (SD 0.15) kPa across against 5.86 (SD 0.20) kPa along, one volunteer (n = 1, sex not reported; corrected from n = 5 in round ST5 on R49a section 1.1), our arithmetic 0.2696. No other arm muscle's across-fibre modulus is in the registry.",
       "source": "",
       "unit": "1",
       "value": 0.2696
@@ -768,7 +768,7 @@
       },
       "matrix_transverse_ratio": {
         "kind": "derived",
-        "note": "DERIVED from measured wave speeds, round P17: Gennisson et al. 2010 (proposed id gennisson2010, not yet registered; R14c section 2), Table 2, the passive biceps at 90 deg, shear-wave group velocity 2.27 m/s across against 2.73 m/s along the fibres; the ratio of the shear moduli is the square of the ratio of the speeds (density cancels), our arithmetic (2.27/2.73)^2 = 0.6914. The study reports no biceps moduli, and its brachialis gives 0.27 from the moduli but 0.16 from the speeds, so the step from speed to modulus is uncertain by that much (judgement).",
+        "note": "DERIVED from measured wave speeds, round P17: Gennisson et al. 2010 (gennisson2010; R14c section 2), Table 2, one volunteer (n = 1, sex not reported), the passive biceps at 90 deg, shear-wave group velocity 2.27 m/s across against 2.73 m/s along the fibres; the ratio of the shear moduli is the square of the ratio of the speeds (density cancels), our arithmetic (2.27/2.73)^2 = 0.6914. The study reports no biceps moduli, and its brachialis gives 0.27 from the moduli but 0.16 from the speeds, so the step from speed to modulus is uncertain by that much (judgement).",
         "source": "",
         "unit": "1",
         "value": 0.6914
@@ -815,7 +815,7 @@
       },
       "matrix_transverse_ratio": {
         "kind": "derived",
-        "note": "DERIVED: the long head's ratio (from Gennisson et al. 2010's biceps wave speeds, proposed id gennisson2010), taken for the short head, which the study did not measure apart.",
+        "note": "DERIVED: the long head's ratio (from Gennisson et al. 2010's biceps wave speeds, gennisson2010, one volunteer), taken for the short head, which the study did not measure apart.",
         "source": "",
         "unit": "1",
         "value": 0.6914
@@ -864,7 +864,7 @@
       },
       "matrix_transverse_ratio": {
         "kind": "measured",
-        "note": "MEASURED: Gennisson et al. 2010 (proposed id gennisson2010, not yet registered; R14c section 2), Table 1, brachialis at rest with the elbow at 90 deg, supersonic shear imaging, 1.58 (SD 0.15) kPa across against 5.86 (SD 0.20) kPa along the fibres, n = 5 (sex and age not in the text read); the ratio is our arithmetic, 0.2696.",
+        "note": "MEASURED: Gennisson et al. 2010 (gennisson2010; R14c section 2), Table 1, brachialis at rest with the elbow at 90 deg, supersonic shear imaging, 1.58 (SD 0.15) kPa across against 5.86 (SD 0.20) kPa along the fibres, one volunteer (n = 1, volunteer no. 1 of Figures 7-8; sex and age not reported; the SD is that volunteer's repeat spread; corrected from n = 5 in round ST5 on R49a section 1.1); the ratio is our arithmetic, 0.2696.",
         "source": "",
         "unit": "1",
         "value": 0.2696

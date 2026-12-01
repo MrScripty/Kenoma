@@ -1,0 +1,15 @@
+== ST5_LIMB=on (sections with the deep fascia, its resting tension and the septa; 45 W)
+UA_A: no result (the probe's contact did not settle at push 0.011784977251394827), 312 s
+UA_P (median trial: skin 1.48, fat 9.13, muscle 27.30 mm, peak 6.72 N above 0.55 N, ramp 1.12 s, held 1.87 s before); muscle: triceps 1.00 of depth, r 0.2696, l 0.804, r μ_L 1.41 kPa (×0.249: 0.35)
+UA_P: fat 46.6 (superficial 32.3, deep 2.0) against T-F3 272.7 ± 362.0; fat + muscle 860.5 against T-F3 922.3 ± 390.9 mm/MPa; muscle 814.0; side/normal -0.000; 8 points, pushes 1.90/11.49 mm, ramp 1.12 s, 4340 nodes, 337 s
+LA_A (median trial: skin 1.26, fat 5.31, muscle 11.32 mm, peak 5.44 N above 0.87 N, ramp 1.03 s, held 1.81 s before); muscle: forearm flexors 1.00 of depth, r 0.2696, l 1.111, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_A: no result (no balance at push 0.01920778919843867: NewtonReport { converged: false, iterations: 33, residual: 0.011446344521296547, energy: 0.00015689849377494374, linear_iterations: 0, positive_steps: 34 }), 313 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.2696, l 1.035, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_P: fat 0.5 (superficial 0.5, deep 0.5) against T-F3 36.4 ± 39.2; fat + muscle 404.0 against T-F3 263.3 ± 101.6 mm/MPa; muscle 403.4; side/normal -0.000; 7 points, pushes 3.86/9.14 mm, ramp 1.06 s, 1400 nodes, 305 s
+== ST5_LIMB=on ST4_SITES=LA_A ST4_FALLBACK=1
+LA_A: no result (no balance at push 0.019599241270112096: NewtonReport { converged: false, iterations: 64, residual: 0.0021707144085620707, energy: 0.00012904474065451304, linear_iterations: 0, positive_steps: 1 }), 428 s
+== ST5_LIMB=on without the septa (earlier build in this round)
+UA_A: fat 478.2 (superficial 10.7, deep 26.3) against T-F3 62.4 ± 100.7; fat + muscle 878.5 against T-F3 591.0 ± 207.5 mm/MPa; muscle 400.3; side/normal -0.000; 10 points, pushes 2.85/22.53 mm, ramp 1.03 s, 2240 nodes, 210 s
+UA_P: fat -2.3 (superficial 44.0, deep -48.1) against T-F3 272.7 ± 362.0; fat + muscle 1139.2 against T-F3 922.3 ± 390.9 mm/MPa; muscle 1141.5; side/normal 0.000; 5 points, pushes 2.78/13.60 mm, ramp 1.12 s, 4340 nodes, 392 s
+LA_A: no result (no balance at push 0.020160531738498: NewtonReport { converged: false, iterations: 26, residual: 0.019654304805370688, energy: 0.00011468385427837432, linear_iterations: 0, positive_steps: 27 }), 265 s
+LA_P: no result (element 558: the deformation gradient has non-positive determinant -0.001583267390268977), 127 s
