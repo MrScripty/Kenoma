@@ -125,6 +125,8 @@ Both `bhardwaj2011` tests are unchanged and still fail (H1 laboratory 23.2 % at 
 - **ignored +2:** J26's trace and ST5's (J26's report).
 The 53: wrist muscles 10 (`atlas_forearm` ×6, `carpus_round4`, `carpus_round5`, `carpus_round6` ×2); wrist bones 2 (`joint_round20`); elbow 19 (`atlas_arm` ×4, `atlas_forearm` Ettema ×4, `flexor_sharing` ×4, `real_elbow` ligaments, `real_elbow_round9` T4k, `real_elbow_seating` Bottlang, `real_elbow_round19` relaxed rest, `arm_part` Murray, `joints` ×2); shoulder 1; hand 13 (`grasp` held and Kaufmann, `arm_catchup` braced against Bhardwaj, `hand_h2` T-F2, `hand_h2_grip` ×9); soft tissue 2 (`soft_tissue_probe`, `tissue_fat_pads` unit test); nerves 2; the base's `tissue_belly` ×2, the real elbow's curl, and the desktop window check (`headless`, environmental).
 
+**After merging `feature/accurate-arm-baseline` (ST6, `cabcaa39`):** no conflict; ST6 touched no hand file. `hand_h2`, `hand_h2_grip`, `hand_lp` and `grasp` re-run on the merge: the same verdicts (`hand_h2_grip` 9 passed, 9 failed, 6 ignored; `grasp` 13 / 2 / 2; `hand_lp` 4 / 0); `sources.py check` 2,642 ok; the book builds. The whole count was not run again (ST6's report gives its own tests' verdicts).
+
 **`biomech_labs`:** 330 passed, 4 failed (`arm_catchup` braced grip against Bhardwaj, `arm_part` Murray, `joints` ×2: the base's), 5 ignored; the same as H2u's.
 
 **New tests:** `hand_lp` ×4 (pass); `grasp::the_braced_grip_at_30_degrees_of_flexion_against_didomizio2008` (passes); `hand_h2_grip::the_braced_grip_on_an_mie_handle_at_30_degrees_of_flexion_against_didomizio2008` (passes).
