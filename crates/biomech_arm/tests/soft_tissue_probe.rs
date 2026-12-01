@@ -962,6 +962,15 @@ fn site_medians(case: &Case, sites: &str) -> Vec<String> {
                         "{site} fat + muscle {:.1} against {bulk_mean:.1} ± {bulk_sd:.1}",
                         c.bulk
                     ));
+                } else if !case.limb && !measured_to_bone(&site) {
+                    // A pass on a floor the arm does not have is not a pass
+                    // (the owner's rule on fault passes; ST5 section 4.3).
+                    outside.push(format!(
+                        "{site} fat + muscle {:.1}: not counted, the flat block's floor at the trials' \
+                         {:.1} mm is not the bone",
+                        c.bulk,
+                        trial.muscle * 1e3
+                    ));
                 }
             }
             Err(e) => {
