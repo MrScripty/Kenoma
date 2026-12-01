@@ -4137,6 +4137,7 @@ fn a_held_cord_lengthens_at_its_radius_per_radian_of_turn() -> TestResult {
             least_turn: -1.5,
             ends: None,
             held: true,
+            rims: false,
         };
         let p = Vector3::new(d, 0.0, 0.0);
         let at = |phi: f64| Vector3::new(d * phi.cos(), d * phi.sin(), 0.0);

@@ -629,6 +629,7 @@ fn line_path(arm: &Arm, file: &LineFile, upto: usize) -> Result<MusclePath, Nerv
                 least_turn: wrap.least_turn,
                 ends: None,
                 held: true,
+                rims: false,
                 friction: 0.0,
                 cam: None,
             },

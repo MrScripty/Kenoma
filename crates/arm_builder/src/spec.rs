@@ -51,6 +51,11 @@ pub struct Spec {
     /// measured angle against the elbow's axis (`crate::ulna_shape`).
     #[serde(default)]
     pub ulna_shape: Option<crate::ulna_shape::UlnaShapeSpec>,
+    /// Own-mesh stage 6 (staged): whether a path past an end of a bone's
+    /// shaft wrap passes over the end's rim (`rims` of the wrap) instead of
+    /// being left straight.
+    #[serde(default)]
+    pub shaft_rims: Option<ShaftRimsSpec>,
     /// Friction where tendons slide in sheaths (R18g), written on the
     /// surfaces that hold them; used only when asked for.
     pub sheath_friction: SheathFriction,
@@ -913,5 +918,13 @@ pub struct OperatingSpec {
     /// `chosen`.
     pub kind: String,
     pub source: String,
+    pub note: String,
+}
+
+/// `[shaft_rims]` of `spec.toml` (own-mesh stage 6).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShaftRimsSpec {
+    pub on: bool,
     pub note: String,
 }
