@@ -193,7 +193,12 @@ const OPTIMUM_SLACK: f64 = 1e-7;
 /// The largest shortfall of the least-activation choice from its request,
 /// as a fraction of the grip (judged: far below the printed precision;
 /// hand round H2u raised it from 1e-5, which a solved posture at 35° of
-/// extension missed by 2.2e-3 N of 218 N, unconverged).
+/// extension missed by 2.2e-3 N of 218 N, unconverged). Reviewed in hand
+/// round H2v with the robust LP: kept. The misses are the load sharing's,
+/// not the LP's: with every LP answer checked, two solved postures still
+/// miss by 1.0e-5 of the grip (2.2e-3 N of 218.1 N in the posture survey,
+/// 3.9e-3 N of 373.1 N on the two-bar handle at 20° of extension), both
+/// reported converged; at 1e-5 those two tests stop with an error.
 const CHOICE_TOLERANCE: f64 = 1e-4;
 
 /// The scale of a contact's column in the least-activation choice, in
@@ -785,8 +790,7 @@ fn grip_parts(
     let mut goal = DVector::zeros(coordinates.len() + 1);
     goal[coordinates.len()] = 1.0;
     let upper = grip_bounds(arm, &muscles, edges.len(), blocked, q)?;
-    let Some((grip, x)) = verified_largest(&rows, &goal, &DVector::zeros(rows.nrows()), &upper)
-    else {
+    let Some((grip, x)) = common::lp::largest(&rows, &goal, &upper) else {
         return Ok((f64::NEG_INFINITY, [f64::NEG_INFINITY; 4]));
     };
     let mut parts = [0.0; 4];
@@ -908,75 +912,6 @@ struct Extras {
     wrist_held: bool,
 }
 
-/// Whether `x` and `t` solve the LP `rows · x + offset = t · goal`,
-/// `0 ≤ x ≤ upper` (hand round H2u): within a millionth of the largest
-/// term in each row, and of each bound. The small simplex can stop on a
-/// rounded basis that breaks the balances; a search over postures, which
-/// keeps the largest reading it finds, would otherwise keep such a one.
-fn solves(
-    rows: &DMatrix<f64>,
-    goal: &DVector<f64>,
-    offset: &DVector<f64>,
-    upper: &[f64],
-    t: f64,
-    x: &[f64],
-) -> bool {
-    if !t.is_finite() || x.iter().any(|v| !v.is_finite()) {
-        return false;
-    }
-    let within_bounds = x
-        .iter()
-        .zip(upper)
-        .all(|(v, u)| *v >= -1e-6 * u.max(1.0) && *v <= u + 1e-6 * u.max(1.0));
-    let balanced = (0..rows.nrows()).all(|i| {
-        let terms: Vec<f64> = (0..rows.ncols()).map(|j| rows[(i, j)] * x[j]).collect();
-        let scale = terms
-            .iter()
-            .fold(offset[i].abs().max((t * goal[i]).abs()), |a, b| {
-                a.max(b.abs())
-            });
-        (terms.iter().sum::<f64>() + offset[i] - t * goal[i]).abs() <= 1e-6 * scale + 1e-8
-    });
-    within_bounds && balanced
-}
-
-/// How many LPs [`verified_largest`] found no verified answer for (hand
-/// round H2u: printed with the surveys that search postures).
-static UNSOLVED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-
-/// [`common::lp::largest_with`], verified ([`solves`]): as posed, or else
-/// with each row scaled to a largest entry of 1 (the same equations; the
-/// small simplex's pivots can then fall otherwise). `None` when neither
-/// answer keeps the balances and bounds; counted in [`UNSOLVED`].
-fn verified_largest(
-    rows: &DMatrix<f64>,
-    goal: &DVector<f64>,
-    offset: &DVector<f64>,
-    upper: &[f64],
-) -> Option<(f64, Vec<f64>)> {
-    if let Some((t, x)) = common::lp::largest_with(rows, goal, offset, upper) {
-        if solves(rows, goal, offset, upper, t, &x) {
-            return Some((t, x));
-        }
-    }
-    let (mut rows, mut goal, mut offset) = (rows.clone(), goal.clone(), offset.clone());
-    for i in 0..rows.nrows() {
-        let scale = rows.row(i).amax();
-        if scale > 0.0 {
-            rows.row_mut(i).unscale_mut(scale);
-            offset[i] /= scale;
-            goal[i] /= scale;
-        }
-    }
-    if let Some((t, x)) = common::lp::largest_with(&rows, &goal, &offset, upper) {
-        if solves(&rows, &goal, &offset, upper, t, &x) {
-            return Some((t, x));
-        }
-    }
-    UNSOLVED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    None
-}
-
 /// A muscle's passive fibre force along its tendon in pose `q` (rigid
 /// tendon), as [`common::lp::capacity`] reckons its passive part.
 fn passive_force(arm: &Arm, muscle: &str, q: &DVector<f64>) -> Result<f64, Box<dyn Error>> {
@@ -1063,7 +998,7 @@ fn grip_with(
             }
         }
     }
-    let Some((grip, x)) = verified_largest(&rows, &goal, &offset, &upper) else {
+    let Some((grip, x)) = common::lp::largest_with(&rows, &goal, &offset, &upper) else {
         return Ok((f64::NEG_INFINITY, [f64::NEG_INFINITY; 4]));
     };
     let mut parts = [0.0; 4];
@@ -1526,6 +1461,7 @@ fn the_grip_on_a_two_bar_dynamometer_against_the_jamar_studies() -> TestResult {
             }
         }
     }
+    println!("{}", common::lp::summary());
     assert!(misses.is_empty(), "{}", misses.join("; "));
     Ok(())
 }
@@ -1644,8 +1580,10 @@ const MIE_SPAN: f64 = 0.050;
 /// deviation balanced, the handle's push adding nothing at the wrist (the
 /// dynamometer is held in the hand); every muscle at least its passive
 /// fibre force and the finger joints with their passive moments (the
-/// model's own laws; without them the small simplex finds no balanced
-/// answer for the measured posture at 0° and 45°, hand-h2u.md). Elbow 90°
+/// model's own laws; H2u found no balanced answer without them for the
+/// measured posture at 45°, which was the small simplex's failure: with
+/// the robust LP of hand round H2v it reads 256 and 179 N, 30.2 per cent
+/// less, without them). Elbow 90°
 /// (judged near enough, as H1's), the forearm at its zero, the knuckles'
 /// deviation held.
 ///
@@ -1711,10 +1649,9 @@ fn the_grip_with_the_wrist_held_on_an_mie_handle_against_mogk2003() -> TestResul
             }
         }
     }
-    println!(
-        "LPs without a balanced answer so far in this test binary (skipped by the searches): {}",
-        UNSOLVED.load(std::sync::atomic::Ordering::Relaxed)
-    );
+    // Hand round H2v: every LP answer is checked (`common::lp`); none is
+    // skipped.
+    println!("{}", common::lp::summary());
     assert!(misses.is_empty(), "{}", misses.join("; "));
     Ok(())
 }
@@ -1775,8 +1712,8 @@ fn clamped_flexors_reading(
     let mut offset = DVector::zeros(k + 3);
     offset[k + 1] = -fds;
     offset[k + 2] = -fdp;
-    // Hand round H2u: verified ([`verified_largest`]).
-    let (reading, x) = verified_largest(&full, &goal, &offset, &upper)
+    // Hand round H2v: checked in `common::lp` (H2u verified it here).
+    let (reading, x) = common::lp::largest_with(&full, &goal, &offset, &upper)
         .ok_or("the clamped flexors' LP found no balanced answer")?;
     Ok((reading, fds - x[m + n], fdp - x[m + n + 1]))
 }
@@ -1799,12 +1736,15 @@ fn clamped_flexors_reading(
 /// close until they balance on the handle, at the handle's best tilt for
 /// each mode (78° from the second metacarpal for FDP, 51° for FDS, 68° for
 /// both), with the extensors passive; H2's fingers are held in the measured
-/// grip posture. In that posture the flexors alone cannot balance the
-/// fingers on the moving bar, and the reading is 0. Released one joint at a
-/// time (a probe, hand-h2t.md section 3): with the knuckles' balance left
-/// out both clamps read 13.6 kgf and FDS alone 7.0, and FDP alone still
-/// needs its PIP or DIP released; so the knuckles' flexion that FDS and FDP
-/// give is more than the pads on the bar can hold back in this posture.
+/// grip posture. In that posture each flexor alone cannot balance the
+/// fingers on the moving bar, and the reading is 0. Hand rounds H2t and
+/// H2u read 0 with both clamps too: that was the small simplex's answer
+/// (balanced, but not the largest); the robust LP of hand round H2v reads
+/// 10.34 kgf with both (−0.88 SD), and 16.53 kgf (+4.28 SD; H2u 14.84) in
+/// the posture solved under load, whose search had dropped the answers
+/// the small simplex broke. H2t's probe (hand-h2t.md section 3), with the
+/// knuckles' balance left out, read 13.6 kgf with both and 7.0 with FDS
+/// alone, FDP alone needing its PIP or DIP released.
 /// H1's lumped knuckle, which has no such posture, is compared and asserted
 /// (`grasp.rs`).
 #[test]
@@ -1849,10 +1789,9 @@ fn the_flexor_tendons_pulled_on_a_jamar_handle_printed_beside_kaufmann2007jamar(
             );
         }
     }
-    println!(
-        "LPs without a balanced answer so far in this test binary (skipped by the searches): {}",
-        UNSOLVED.load(std::sync::atomic::Ordering::Relaxed)
-    );
+    // Hand round H2v: every LP answer is checked (`common::lp`); none is
+    // skipped.
+    println!("{}", common::lp::summary());
     Ok(())
 }
 
@@ -5042,10 +4981,9 @@ fn diagnose_the_flexed_wrists_loss() -> TestResult {
             }
         }
     }
-    println!(
-        "LPs without a balanced answer so far in this test binary (skipped by the searches): {}",
-        UNSOLVED.load(std::sync::atomic::Ordering::Relaxed)
-    );
+    // Hand round H2v: every LP answer is checked (`common::lp`); none is
+    // skipped.
+    println!("{}", common::lp::summary());
     Ok(())
 }
 

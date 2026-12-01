@@ -25,5 +25,13 @@ thiserror.workspace = true
 # Rust, builds for wasm32.
 sha2 = "0.10"
 
+[dev-dependencies]
+# The hand tests' linear programmes (`tests/common/lp.rs`, hand round H2v):
+# a bounded-variable dual simplex with presolve, scaling, an LU-factorised
+# basis and Harris's ratio test, that checks each answer against the problem
+# as written. Pure Rust; Apache-2.0. The tests check every answer again
+# themselves (balances, bounds and a dual certificate of optimality).
+microlp = "0.8"
+
 [lints]
 workspace = true
