@@ -3466,3 +3466,9 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 - `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.83°, 0.95 N·m, 37 N, 0.086 activation) beside GPU1's older one.
 - No other chapter number changed.
 
+## GPU3 — the matrix kept on the GPU, the fibre laws there, condition numbers, mixed precision (`reports/gpu3-device-resident.md`)
+
+- **`solving/linear-systems.md`, new subsections "Keeping the matrix on the card" and "Thirty-two bits after all?"** (written in the lane): the reduced stiffness kept on the card (12.6 MB back and 9 MB out again per iteration before), the contact blocks the only part of the matrix that crosses, the same states to the last digit on the curl's first 12 steps; the bricks' forces summed and the arm's fibre laws evaluated on the card; copied back per Newton iteration about 21 → under 7 MB (12-step run, base `b630cd0a`, 45 W, CPU contended); condition numbers of the curl's matrices 10⁴ to 2 × 10⁹, about 10⁷ in the middle, 10⁴ to 5 × 10⁶ scaled; the 32-bit factor 1.7 times quicker, the solves nine times slower, 5–6 refinements a solve and one in eight falling back. Re-check if the machine, the model or the back end changes. The summary bullet says the card can keep the matrix between the steps.
+- The subsection "Building the matrix on the card" still says the fibre laws stay on the CPU; that is GPU2's state, and the next subsection says they moved. A later pass could merge the two.
+- `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.41°, 0.64 N·m, 45 N, 0.047 activation) beside GPU1's and GPU2's.
+- No other chapter number changed.
