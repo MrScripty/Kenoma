@@ -189,12 +189,17 @@ So T-F3 fails, and the default stays unchanged.
 
 ### 5.1 In three dimensions (`out/site_medians_3d.txt`)
 
-PENDING_3D
+**Not obtained.** The full block with the solver's muscle ran for 9 h 30 min (45 W, under contention from other
+lanes) and was stopped with one site still on its ramp (the large upper-arm block on one core, about 12 GB). The site
+summaries print only at the end, so none was kept; each site now logs a line as it finishes. The cost per site is far
+above ST4's 13–124 min with wedges: the held preload adds about 20 balances, each with secant tries, and the brick
+muscle's Prony term is evaluated in every one. ST4 found the full block within −10 to +8 % of its plane-strain section;
+whether that holds with the fibres' pre-tension along the limb is not measured here.
 
 ## 6. Step 5: the staged curl
 
 Not run. Tissue round 22 had not merged into `feature/accurate-arm-baseline` at hand-back (last checked at
-PENDING_BASE). The two-kilogram curl and the sweep with `TISSUE_SOFT=all`, T-A5, T-S11, T-B1, T-A6 and the passive
+`fc703ff8`). The two-kilogram curl and the sweep with `TISSUE_SOFT=all`, T-A5, T-S11, T-B1, T-A6 and the passive
 stiffness against M1's gap wait for it.
 
 ## 7. For the lead
@@ -217,7 +222,20 @@ stiffness against M1's gap wait for it.
 
 ## 8. Checks
 
-PENDING_CHECKS
+- **Workspace tests** (measure profile, `--no-fail-fast`, after merging the base at `e319e91a`): **1,548 passed, 48
+  failed, 142 ignored.** This round's: `soft_tissue_probe` `the_probe_section_matches_each_sites_measured_compliance`
+  (T-F3; failed before this round at all four sites, now at LA_P, with LA_A reported as not counted; honest) and
+  ST4's `tissue_fat_pads` test (honest, unchanged). The other 46 are in code the staged soft tissue does not reach
+  (the base's list: `atlas_arm`, `atlas_forearm`, `atlas_shoulder`, `carpus_round4/5/6`, `flexor_sharing`, `grasp`,
+  `hand_h2`, `hand_h2_grip`, `joint_round20`, `nerves`, `real_elbow`, `real_elbow_round19`, `real_elbow_seating`,
+  `tissue_belly` (2), `biomech_labs` (3 targets), `kenoma_desktop` `headless`). New and passing:
+  `muscle_transverse_swe`.
+- Clippy (`biomech_arm`, all targets, measure profile): clean after three type aliases. rustfmt on the changed files.
+- `arm_builder --check` and `--volume --check`: pass, after regenerating `tissue.json` and `tissue-volume.json` (the
+  builder copies `tissue-spec.toml`'s notes; notes only), and again after the final merge.
+- `sources.py check`: 2,607 ok. `./book/build.sh`: built. `labcheck`: 113 laboratories, 0 failed. Proofs not touched.
+- The final merge (`fc703ff8`) touched no soft-tissue code; the workspace was not re-run after it (the coordinator's
+  request to keep the machine's load low).
 
 ## 9. Sources
 

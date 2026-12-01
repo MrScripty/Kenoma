@@ -890,7 +890,7 @@ fn site_medians(case: &Case, sites: &str) -> Vec<String> {
                     // Each site as it finishes (the summary follows when all have).
                     if let Ok((c, nodes)) = &r {
                         eprintln!(
-                            "  {site} done: fat {:.1}, fat + muscle {:.1} mm/MPa, {nodes} nodes, {:.0} s",
+                            "{site} done: fat {:.1}, fat + muscle {:.1} mm/MPa, {nodes} nodes, {:.0} s",
                             c.fat,
                             c.bulk,
                             started.elapsed().as_secs_f64()
@@ -983,7 +983,7 @@ fn site_medians(case: &Case, sites: &str) -> Vec<String> {
 }
 
 #[test]
-#[ignore = "T-F3 in three dimensions: 13 to 124 minutes a site at 45 W (soft-tissue round ST4)"]
+#[ignore = "T-F3 in three dimensions: with the solver's muscle, hours a site (over 9 h for the four at 45 W under load; soft-tissue rounds ST4, ST5)"]
 fn the_probe_block_matches_each_sites_measured_compliance() {
     let outside = site_medians(&Case::from_env(), ALL_SITES);
     assert!(
