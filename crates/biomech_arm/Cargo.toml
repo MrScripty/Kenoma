@@ -31,7 +31,7 @@ sha2 = "0.10"
 # basis and Harris's ratio test, that checks each answer against the problem
 # as written. Pure Rust; Apache-2.0. The tests check every answer again
 # themselves (balances, bounds and a dual certificate of optimality).
-microlp = "0.8"
+microlp.workspace = true
 
 [lints]
 workspace = true
