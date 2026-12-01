@@ -31,10 +31,11 @@ use biomech_arm::definition::ArmDefinition;
 use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::forearm_paths::{wrist_loads, ForearmPaths, WRIST_ULNAR_FRACTION};
 use biomech_arm::real_elbow::{
-    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow,
-    RelaxedMuscles, PIVOT_BODY,
+    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, OverlapCheck,
+    RealElbow, RelaxedMuscles, PIVOT_BODY,
 };
 use biomech_arm::ATLAS_ARM_JSON;
+use common::validity::validity;
 use common::TestResult;
 use nalgebra::{DVector, Vector3};
 
@@ -333,6 +334,7 @@ fn within(value: f64, band: [f64; 2]) -> bool {
     (band[0]..=band[1]).contains(&value)
 }
 
+
 // ---------------------------------------------------------------------------
 // The paths' definitions (fast).
 
@@ -474,10 +476,15 @@ struct KahmannReading {
     seat_mm: Option<f64>,
     /// T1's bearing: degrees from the dish's middle (rim at its half-angle).
     bearing_deg: f64,
-    /// Peak pressure (MPa) and deepest overlap (share of the pair's
-    /// combined thickness) radiocapitellar and ulnotrochlear (joint round
-    /// J22: where each contact works on its pressure law).
+    /// Peak pressure (MPa) and deepest overlap (share of the combined
+    /// thickness at that point; joint round J23, J22 divided by the pair's
+    /// mean) radiocapitellar and ulnotrochlear (joint round J22: where each
+    /// contact works on its pressure law).
     peaks: [(f64, f64); 2],
+    /// Every contact's overlap against its law's bound (joint round J23).
+    checks: Vec<OverlapCheck>,
+    /// The balanced pose.
+    q: DVector<f64>,
 }
 
 /// T1's bearing (as `real_elbow_round3.rs`): the angle at the dish's sphere
@@ -534,6 +541,11 @@ type Readings = Vec<(f64, Option<KahmannReading>)>;
 /// Kahmann's rig at `rotation` (degrees of pronation), full extension:
 /// loads from 100 to 1,000 N in 100 N steps; the reading at each.
 fn kahmann(variant: &Variant, rotation: f64) -> Result<Readings, Box<dyn Error>> {
+    Ok(kahmann_rig(variant, rotation)?.1)
+}
+
+/// [`kahmann`], with the rig's elbow.
+fn kahmann_rig(variant: &Variant, rotation: f64) -> Result<(RealElbow, Readings), Box<dyn Error>> {
     let elbow = model(along_shaft(seated()?, shoulder_centre()?), variant.paths)?;
     let at_rest = rest(&elbow, 0.0, rotation)?;
     let c = elbow.coordinates;
@@ -570,25 +582,22 @@ fn kahmann(variant: &Variant, rotation: f64) -> Result<Readings, Box<dyn Error>>
                         bearing_deg: bearing(&elbow, &q)?,
                         peaks: [
                             state.humeroradial.map_or((0.0, 0.0), |contact| {
-                                (
-                                    1e-6 * contact.peak_pressure,
-                                    contact.peak_depth
-                                        / elbow.definition.humeroradial.cartilage.thickness,
-                                )
+                                (1e-6 * contact.peak_pressure, contact.peak_overlap_share)
                             }),
                             (
                                 1e-6 * state.humeroulnar.peak_pressure,
-                                state.humeroulnar.peak_depth
-                                    / elbow.definition.humeroulnar.cartilage.thickness,
+                                state.humeroulnar.peak_overlap_share,
                             ),
                         ],
+                        checks: elbow.overlap_checks(&state),
+                        q: q.clone(),
                     }),
                 ));
             }
             None => out.push((force, None)),
         }
     }
-    Ok(out)
+    Ok((elbow, out))
 }
 
 /// The elbow's radial-share acceptance test (joint round 10): T4k, a copy
@@ -604,22 +613,32 @@ fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
     // 1,000 N; contact incomplete below about 400 N. Judged: the film share
     // at 1,000 N in 60° pronation, against ±1 SD (39.0-75.4 %), for the
     // model's default. Printed: neutral rotation, the axial readout, the
-    // other variants.
+    // other variants. Joint round J23: the judged share counts only if every
+    // contact stays within its pressure law's validity bound at every step
+    // of the judged rotation (a share read past the bound is a fault pass).
     let mut passed = true;
     for variant in variants() {
         for rotation in [60.0, 0.0] {
+            let mut valid_so_far = true;
             for (force, reading) in kahmann(&variant, rotation)? {
                 match reading {
                     Some(r) => {
                         let judged = force == 1000.0 && rotation == 60.0;
-                        let ok = within(r.film, KAHMANN_BAND);
+                        // Joint round J23: the share counts only if every
+                        // contact stayed within its law's bound at every
+                        // step of the judged rotation up to this load.
+                        let (valid, past) = validity(&r.checks);
+                        if rotation == 60.0 {
+                            valid_so_far &= valid;
+                        }
+                        let ok = within(r.film, KAHMANN_BAND) && valid_so_far;
                         let verdict = if judged {
                             format!(" {}", mark(ok))
                         } else {
                             String::new()
                         };
                         println!(
-                            "T4k {} pron {rotation:+3.0}° {force:5.0} N: radial share by film {:.1} % ({:.1}-{:.1}){verdict}, by axial component {:.1} %; film areas radiocapitellar {:.0} + ulnotrochlear {:.0} = {:.0} mm² (395 at 1,000 N); approach {:.3} mm; radius rests {} on its slide; T1 bearing {:.1}° (≤ 20) {}; peak pressure radiocapitellar {:.2} MPa at {:.1} % overlap, ulnotrochlear {:.2} MPa at {:.1} %",
+                            "T4k {} pron {rotation:+3.0}° {force:5.0} N: radial share by film {:.1} % ({:.1}-{:.1}){verdict}, by axial component {:.1} %; film areas radiocapitellar {:.0} + ulnotrochlear {:.0} = {:.0} mm² (395 at 1,000 N); approach {:.3} mm; radius rests {} on its slide; T1 bearing {:.1}° (≤ 20) {}; peak pressure radiocapitellar {:.2} MPa at {:.1} % overlap, ulnotrochlear {:.2} MPa at {:.1} %; {past}",
                             variant.name,
                             r.film,
                             KAHMANN_BAND[0],
@@ -664,6 +683,124 @@ fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
         }
     }
     assert!(passed);
+    Ok(())
+}
+
+/// The radiocapitellar contact ring by ring over the dish (joint round
+/// J23): for each ring of the dish's patch (its polar angle about the dish's
+/// sphere centre), the points in contact, their area (mm²), the deepest
+/// overlap share `d/h`, the largest pressure (MPa) and the least gap (mm);
+/// then the deepest point's ring, its offset from the dish's middle (mm,
+/// anterior and lateral in the seated frame) and its two layers.
+fn radiocapitellar_map(elbow: &RealElbow, q: &DVector<f64>) -> Result<String, Box<dyn Error>> {
+    let pair = elbow.humeroradial.as_ref().ok_or("no radial head")?;
+    let definition = &elbow.definition.humeroradial;
+    let [rings, per_ring] = definition.dish_grid;
+    let k = elbow.arm.model.skeleton().kinematics(q)?;
+    let (rotation, origin) = (k.rotation(pair.surface_link)?, k.origin(pair.surface_link)?);
+    let middle = {
+        let dish = definition
+            .dish
+            .as_ref()
+            .ok_or("the seated elbow has a dish")?;
+        let body = elbow
+            .arm
+            .body(&elbow.definition.radius)
+            .ok_or("no radius")?;
+        let axis = Vector3::from(dish.axis).normalize();
+        k.point(
+            pair.patch_link,
+            &(Vector3::from(dish.centre) + axis * dish.radius - body.reference_origin),
+        )?
+    };
+    let mut text = String::new();
+    let mut deepest = (0.0, 0, Vector3::zeros(), 0.0, 0.0);
+    for ring in 0..rings {
+        let polar = (ring as f64 + 0.5) / rings as f64 * definition.dish_half_angle.to_degrees();
+        let (mut n, mut area, mut share, mut peak) = (0, 0.0, 0.0_f64, 0.0_f64);
+        let mut least = f64::INFINITY;
+        for index in ring * per_ring..(ring + 1) * per_ring {
+            let point = &pair.points[index];
+            let world = k.point(pair.patch_link, &point.position)?;
+            let local = rotation.transpose() * (world - origin);
+            let depth = -pair.surface.gap(&local).0;
+            least = least.min(-depth);
+            if depth <= 0.0 {
+                continue;
+            }
+            let (dish_layer, ball_layer) = match &pair.layers {
+                Some(layers) => (layers.patch[index], layers.surface.at(&local).0),
+                None => (
+                    0.5 * pair.foundation.thickness,
+                    0.5 * pair.foundation.thickness,
+                ),
+            };
+            let thickness = dish_layer + ball_layer;
+            let pressure = pair.foundation.pressure_at(depth, thickness).0;
+            n += 1;
+            area += point.area;
+            share = share.max(depth / thickness);
+            peak = peak.max(pressure);
+            if depth / thickness > deepest.0 {
+                deepest = (depth / thickness, ring, world - middle, dish_layer, ball_layer);
+            }
+        }
+        text += &format!(
+            "\n    ring {ring} at {polar:4.1}°: {n:2} of {per_ring} in contact, {:5.1} mm², deepest {:5.1} %, peak {:5.2} MPa, least gap {:+.3} mm",
+            1e6 * area,
+            100.0 * share,
+            1e-6 * peak,
+            1e3 * least
+        );
+    }
+    text += &format!(
+        "\n    deepest {:.1} % in ring {} (rim at {:.1}°), {:+.2} mm anterior, {:+.2} mm lateral of the dish's middle; dish layer {:.2} mm, capitellum layer {:.2} mm",
+        100.0 * deepest.0,
+        deepest.1,
+        definition.dish_half_angle.to_degrees(),
+        1e3 * deepest.2.x,
+        1e3 * deepest.2.z,
+        1e3 * deepest.3,
+        1e3 * deepest.4
+    );
+    Ok(text)
+}
+
+#[test]
+#[ignore = "diagnostic: run with --ignored --nocapture; logged in reports/joints-j23.md"]
+fn radiocapitellar_contact_map_in_kahmanns_rig() -> TestResult {
+    // Joint round J23: where on the dish the radial head bears in T4k, ring
+    // by ring, at rest and at 100, 400 and 1,000 N, for the model's default
+    // forearm at 60° pronation (judged) and neutral rotation. Printed only.
+    // `MAP_ROTATIONS=a,b,…` (degrees of pronation) asks for other rotations.
+    let variant = Variant {
+        name: "default",
+        paths: ForearmPaths::PIVOTED_CONTACT,
+        wrist: None,
+    };
+    let rotations: Vec<f64> = std::env::var("MAP_ROTATIONS")
+        .unwrap_or_else(|_| "60,0".into())
+        .split(',')
+        .filter_map(|r| r.trim().parse().ok())
+        .collect();
+    for rotation in rotations {
+        let (elbow, readings) = kahmann_rig(&variant, rotation)?;
+        let at_rest = rest(&elbow, 0.0, rotation)?;
+        println!(
+            "map pron {rotation:+3.0}° at rest:{}",
+            radiocapitellar_map(&elbow, &at_rest)?
+        );
+        for (force, reading) in readings {
+            if let (true, Some(r)) = ([100.0, 400.0, 1000.0].contains(&force), reading) {
+                println!(
+                    "map pron {rotation:+3.0}° {force:5.0} N (film share {:.1} %, film area radiocapitellar {:.0} mm²):{}",
+                    r.film,
+                    r.radial_area,
+                    radiocapitellar_map(&elbow, &r.q)?
+                );
+            }
+        }
+    }
     Ok(())
 }
 
@@ -753,6 +890,8 @@ struct HandReading {
     membrane: f64,
     tfcc: f64,
     valgus_deg: f64,
+    /// Every contact's overlap against its law's bound (joint round J23).
+    checks: Vec<OverlapCheck>,
 }
 
 /// Alignment of the hand-loaded rig.
@@ -804,6 +943,7 @@ fn hand_loaded(
         membrane: 100.0 * membrane / force,
         tfcc: 100.0 * (tfcc / force + variant.wrist.unwrap_or(0.0)),
         valgus_deg: (q[c.valgus] - valgus_rest).to_degrees(),
+        checks: elbow.overlap_checks(&state),
     }))
 }
 
@@ -899,30 +1039,45 @@ fn t4h_alignment_dependence_against_markolf_and_shepard() -> TestResult {
     // pfaeffle2005 (abstract) neutral alignment 75 ± 2 %. At 90° flexion
     // (shepard2001jbjs's posture), neutral rotation, 134 N. Cohort means
     // from abstracts: printed with the span of the means, not asserted.
+    // Joint round J23: asserted for the model's default, every contact
+    // within its pressure law's validity bound in each alignment (a share
+    // read past it would be a fault pass).
+    let mut default_valid = true;
     for variant in variants() {
         let elbow = model(seated()?, variant.paths)?;
+        let default = variant.paths == ForearmPaths::PIVOTED_CONTACT && variant.wrist.is_none();
         for (alignment, label, span) in [
             (Alignment::Varus, "varus, 2 mm gap", [7.0, 27.0]),
             (Alignment::Held, "held at rest", [75.0 - 2.0, 75.0 + 2.0]),
             (Alignment::Free, "free (valgus)", [88.2, 93.0]),
         ] {
             match hand_loaded(&elbow, &variant, 90.0, 0.0, alignment, 134.0)? {
-                Some(r) => println!(
-                    "Markolf {} {label}: proximal-radius share by axial component {:.1} % ({:.1}-{:.1}) {}, by film {:.1} %; valgus turned {:+.2}°; membrane {:.1} %, TFCC {:.1} %",
-                    variant.name,
-                    r.axial,
-                    span[0],
-                    span[1],
-                    mark(within(r.axial, span)),
-                    r.film,
-                    r.valgus_deg,
-                    r.membrane,
-                    r.tfcc
-                ),
+                Some(r) => {
+                    let (valid, past) = validity(&r.checks);
+                    if default {
+                        default_valid &= valid;
+                    }
+                    println!(
+                        "Markolf {} {label}: proximal-radius share by axial component {:.1} % ({:.1}-{:.1}) {}, by film {:.1} %; valgus turned {:+.2}°; membrane {:.1} %, TFCC {:.1} %; {past}",
+                        variant.name,
+                        r.axial,
+                        span[0],
+                        span[1],
+                        mark(within(r.axial, span)),
+                        r.film,
+                        r.valgus_deg,
+                        r.membrane,
+                        r.tfcc
+                    );
+                }
                 None => println!("Markolf {} {label}: no balance FAIL", variant.name),
             }
         }
     }
+    assert!(
+        default_valid,
+        "a contact was pressed past its pressure law's validity bound in the default forearm"
+    );
     Ok(())
 }
 

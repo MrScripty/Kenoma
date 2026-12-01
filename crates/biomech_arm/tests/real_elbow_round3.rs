@@ -28,10 +28,11 @@ use biomech_arm::elbow_incongruity::NotchCell;
 use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::radial_play::RadialPlay;
 use biomech_arm::real_elbow::{
-    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, RealElbow,
-    RelaxedMuscles,
+    BodyForce, ElbowDefinition, ElbowError, ElbowOptions, ElbowState, Loads, OverlapCheck,
+    RealElbow, RelaxedMuscles,
 };
 use biomech_arm::ATLAS_ARM_JSON;
+use common::validity::{keep_worst, validity};
 use common::TestResult;
 use nalgebra::{DVector, Vector3};
 
@@ -1046,14 +1047,20 @@ fn shown(value: Option<f64>) -> String {
 /// held. Returns the torque at 5° (N·m), the secant torque(5°)/5° and the
 /// slope of the linear region (fitted over 2.5-5°, chosen), N·m/°.
 /// With `translations_free` the elbow's slides and axial turn are balanced
-/// at each imposed angle instead (the other reading of the rig).
-fn roth(elbow: &RealElbow, translations_free: bool) -> Result<(f64, f64, f64), Box<dyn Error>> {
+/// at each imposed angle instead (the other reading of the rig). Also
+/// returns each contact's deepest overlap over the curve against its law's
+/// bound (joint round J23).
+fn roth(
+    elbow: &RealElbow,
+    translations_free: bool,
+) -> Result<(f64, f64, f64, Vec<OverlapCheck>), Box<dyn Error>> {
     let c = elbow.coordinates;
     let rest = rest(elbow, 90.0, -85.0)?;
     let base = element_force(elbow, &rest, c.valgus)?;
     let mut free: Vec<usize> = c.slides.to_vec();
     free.push(c.axial);
     let mut curve = Vec::new();
+    let mut worst = Vec::new();
     let mut last = rest.clone();
     for step in 0..=10 {
         let angle = 0.5 * f64::from(step);
@@ -1069,10 +1076,11 @@ fn roth(elbow: &RealElbow, translations_free: bool) -> Result<(f64, f64, f64), B
         }
         // The rig's torque balances the elements' generalized force.
         curve.push((angle, -(element_force(elbow, &q, c.valgus)? - base)));
+        keep_worst(&mut worst, &elbow.overlap_checks(&elbow.state(&q)?));
     }
     let at_five = curve.last().map_or(f64::NAN, |p| p.1);
     let linear: Vec<(f64, f64)> = curve.iter().copied().filter(|p| p.0 >= 2.5).collect();
-    Ok((at_five, at_five / 5.0, slope(&linear)))
+    Ok((at_five, at_five / 5.0, slope(&linear), worst))
 }
 
 /// What the Solitro-type rig reads: the angle at 0.5 N·m from rest (°),
@@ -1173,7 +1181,10 @@ fn valgus_rigs_at_90_against_roth_and_solitro() -> TestResult {
                 ..Setup::seated()
             })?;
             for translations_free in [false, true] {
-                let (torque, secant, tangent) = roth(&elbow, translations_free)?;
+                let (torque, secant, tangent, worst) = roth(&elbow, translations_free)?;
+                // Joint round J23: a reading counts only with every contact
+                // within its law's validity bound over the whole curve.
+                let (valid, past) = validity(&worst);
                 let reading = if translations_free {
                     "slides free"
                 } else {
@@ -1192,14 +1203,14 @@ fn valgus_rigs_at_90_against_roth_and_solitro() -> TestResult {
                     )
                 };
                 println!(
-                "Roth [{variant}] {state}, {reading}: torque at 5° {torque:.2} N·m ({}); secant {secant:.2} N·m/° ({}) {}; slope 2.5-5° {tangent:.2} N·m/° ({}) {}",
+                "Roth [{variant}] {state}, {reading}: torque at 5° {torque:.2} N·m ({}); secant {secant:.2} N·m/° ({}) {}; slope 2.5-5° {tangent:.2} N·m/° ({}) {}; {past}",
                 if intact { "6.2-7.1" } else { "1.9-3.3" },
                 if intact { "1.25-1.42" } else { "0.38-0.66" },
                 mark(secant_ok),
                 if intact { "1.28-3.17" } else { "0.57-1.89" },
                 mark(slope_ok)
             );
-                passed &= secant_ok && slope_ok;
+                passed &= secant_ok && slope_ok && valid;
             }
         }
         // Solitro: capsule and lateral complex on, and off.

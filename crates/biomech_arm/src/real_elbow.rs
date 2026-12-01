@@ -216,10 +216,7 @@ impl CartilageDefinition {
     ///   (joint round J21); no measurement sets it, and under the elbow's
     ///   large-strain law it is a pressure cap of 3.70 MPa (derived).
     pub fn deepest_valid_overlap(&self) -> f64 {
-        match self.law() {
-            FoundationLaw::Exponential { .. } => 0.30,
-            FoundationLaw::SmallStrain | FoundationLaw::LargeStrain => 0.25,
-        }
+        deepest_valid_overlap(self.law())
     }
 
     /// Takes `other`'s pressure law, keeping this cartilage's material and
@@ -228,6 +225,34 @@ impl CartilageDefinition {
         self.large_strain = other.large_strain;
         self.stiffening_exponent = other.stiffening_exponent;
         self.stiffening_scale = other.stiffening_scale;
+    }
+}
+
+/// The largest overlap share `d/h` for which `law` is meant
+/// ([`CartilageDefinition::deepest_valid_overlap`] gives the reasons).
+pub fn deepest_valid_overlap(law: FoundationLaw) -> f64 {
+    match law {
+        FoundationLaw::Exponential { .. } => 0.30,
+        FoundationLaw::SmallStrain | FoundationLaw::LargeStrain => 0.25,
+    }
+}
+
+/// One contact's deepest overlap against its law's validity bound (joint
+/// round J23).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OverlapCheck {
+    /// The contact's name.
+    pub contact: &'static str,
+    /// Its largest overlap over the combined thickness at that point.
+    pub share: f64,
+    /// Its pressure law's bound ([`deepest_valid_overlap`]).
+    pub bound: f64,
+}
+
+impl OverlapCheck {
+    /// Whether the overlap is within the bound.
+    pub fn valid(&self) -> bool {
+        self.share <= self.bound
     }
 }
 
@@ -1906,6 +1931,31 @@ impl RealElbow {
         Ok(solids.last_state())
     }
 
+    /// Each cartilage contact's deepest overlap in `state` against its
+    /// pressure law's validity bound (joint round J23): the humero-ulnar
+    /// and humero-radial joints, and the radio-ulnar, distal radio-ulnar
+    /// and olecranon contacts when the elbow has them.
+    pub fn overlap_checks(&self, state: &ElbowState) -> Vec<OverlapCheck> {
+        let check = |contact: &'static str, pair: &ContactPair, found: &ContactState| OverlapCheck {
+            contact,
+            share: found.peak_overlap_share,
+            bound: deepest_valid_overlap(pair.foundation.law),
+        };
+        let mut checks = vec![check("humeroulnar", &self.humeroulnar, &state.humeroulnar)];
+        let others = [
+            ("humeroradial", &self.humeroradial, &state.humeroradial),
+            ("radioulnar", &self.radioulnar, &state.radioulnar),
+            ("druj_contact", &self.druj_contact, &state.druj_contact),
+            ("olecranon", &self.olecranon, &state.olecranon),
+        ];
+        for (contact, pair, found) in others {
+            if let (Some(pair), Some(found)) = (pair, found) {
+                checks.push(check(contact, pair, found));
+            }
+        }
+        checks
+    }
+
     /// What ligaments and cartilage are doing with the arm at rest in pose `q`.
     pub fn state(&self, q: &DVector<f64>) -> Result<ElbowState, ElbowError> {
         let skeleton = self.arm.model.skeleton();
@@ -1926,13 +1976,20 @@ impl RealElbow {
         let from_layers = |name: &str| -> Option<ContactState> {
             let found = layered.as_ref()?;
             let (_, load) = found.layer_loads.iter().find(|(n, _)| n == name)?;
+            let thickness = if name == "humeroradial" {
+                self.definition.humeroradial.cartilage.thickness
+            } else {
+                self.definition.humeroulnar.cartilage.thickness
+            };
+            let peak_depth = (-load.smallest_gap).max(0.0);
             Some(ContactState {
                 force_on_surface: load.force,
                 moment_on_surface: load.moment,
                 total_pressure_force: load.total_pressure_force,
                 area: load.area,
                 peak_pressure: load.peak_pressure,
-                peak_depth: (-load.smallest_gap).max(0.0),
+                peak_depth,
+                peak_overlap_share: peak_depth / thickness,
                 smallest_gap: load.smallest_gap,
                 energy: 0.0,
                 dissipation: 0.0,
