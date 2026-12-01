@@ -58,8 +58,8 @@ use biomech_arm::tissue_arm::{
     CubeDeformation, MuscleContact, SolveSettings, DISTORTED, NEAR_INVERTED,
 };
 use biomech_arm::tissue_elbow::{
-    line_curl, CurlPlan, ElbowSample, ElbowSettings, LineMuscles, LineSample, TissueElbow, Wrist,
-    HELD_JOINTS,
+    line_curl, CurlPlan, ElbowSample, ElbowSettings, Forearm, LineMuscles, LineSample, TissueElbow,
+    Wrist, HELD_JOINTS,
 };
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_recording::{
@@ -218,6 +218,7 @@ fn build_as(load: f64, filler: Option<bool>) -> Result<TissueElbow, Box<dyn Erro
             // Tissue round 16: `TISSUE_PATH=wrist=balanced` frees the
             // wrist in the controller's model, `wrist=held` holds it.
             wrist: common::solver::wrist()?,
+            forearm: common::solver::forearm()?,
             ..ElbowSettings::default()
         },
     )?;
@@ -362,6 +363,77 @@ fn the_line_model_of_the_nine_muscles_curls_the_weight() -> TestResult {
 }
 
 #[test]
+fn the_balanced_forearm_is_held_still_by_the_muscles_that_turn_it() -> TestResult {
+    // Tissue round 22 (LS1's proposal). With the forearm's rotation free in
+    // the controller's model as well as the wrist, the controller asks the
+    // muscles to hold the forearm's rotation still too, at 20 and 110
+    // degrees, within their strength; the flexors' shares change as LS1
+    // found in the line controller at the curl's end posture.
+    let tissue = common::variant::atlas_tissue()?;
+    let definition: ArmDefinition = common::variant::arm_definition()?;
+    let bodies: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
+    let tracking = ElbowSettings::default().tracking;
+    let controller = |forearm: Forearm| {
+        LineMuscles::new(
+            &definition,
+            &tissue,
+            &bodies,
+            (2.0, Hold::Grasp),
+            &biomech_arm::tissue_elbow::controller_held(Wrist::Balanced, forearm),
+            0.2,
+            0.02,
+        )
+    };
+    let (held, balanced) = (controller(Forearm::Held)?, controller(Forearm::Balanced)?);
+    assert_eq!(held.controller_arm.coordinates.len(), 4);
+    assert_eq!(balanced.controller_arm.coordinates.len(), 5);
+    let forearm = balanced
+        .controller_arm
+        .coordinate(Forearm::COORDINATE)
+        .ok_or("no forearm coordinate")?;
+    for degrees in [20.0_f64, 110.0] {
+        let elbow = degrees.to_radians();
+        let mut shares = Vec::new();
+        for (name, lines) in [("held", &held), ("balanced", &balanced)] {
+            let still = lines.target(&Target::hold(DVector::from_element(1, elbow)));
+            let state = lines.controller_state(elbow, 0.0, &vec![0.02; bodies.len()])?;
+            let command = lines
+                .controller
+                .track_ahead(&state, &still, &still, tracking)?;
+            if name == "balanced" {
+                assert!(
+                    command.shortfall[forearm].abs() < 1e-6,
+                    "forearm at {degrees}°: {} N·m beyond the muscles",
+                    command.shortfall[forearm]
+                );
+            }
+            let wanted = |muscle: &str| {
+                lines
+                    .controller_arm
+                    .muscle(muscle)
+                    .map_or(f64::NAN, |index| command.wanted_activations[index])
+            };
+            let (bl, ba, br) = (
+                wanted("biceps_long"),
+                wanted("brachialis"),
+                wanted("brachioradialis"),
+            );
+            shares.push(format!(
+                "{name}: BL {bl:.3}, BS {:.3}, BA {ba:.3}, BR {br:.3}, PT {:.3}, supinator {:.3}; \
+                 BA/BL {:.2}, BR/BL {:.2}",
+                wanted("biceps_short"),
+                wanted("pronator_teres"),
+                wanted("supinator"),
+                ba / bl,
+                br / bl
+            ));
+        }
+        println!("{degrees}°, 2 kg held still: {}", shares.join(" | "));
+    }
+    Ok(())
+}
+
+#[test]
 fn the_balanced_wrist_is_held_still_by_the_muscles_that_cross_it() -> TestResult {
     // Tissue round 16. With the wrist free in the controller's model, the
     // controller asks the muscles that cross the wrist to hold the hand and
@@ -376,7 +448,7 @@ fn the_balanced_wrist_is_held_still_by_the_muscles_that_cross_it() -> TestResult
         &tissue,
         &bodies,
         (2.0, Hold::Grasp),
-        Wrist::Held,
+        &Wrist::Held.controller_held(),
         0.2,
         0.02,
     )?;
@@ -385,7 +457,7 @@ fn the_balanced_wrist_is_held_still_by_the_muscles_that_cross_it() -> TestResult
         &tissue,
         &bodies,
         (2.0, Hold::Grasp),
-        Wrist::Balanced,
+        &Wrist::Balanced.controller_held(),
         0.2,
         0.02,
     )?;
@@ -549,7 +621,7 @@ fn the_line_muscles_beside_the_bodies_are_the_forearms_muscles_without_bodies() 
             &tissue,
             &bodies,
             (load, hold),
-            Wrist::Held,
+            &Wrist::Held.controller_held(),
             0.2,
             0.02,
         )?;
@@ -1515,6 +1587,41 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
             last.line_pulls[index],
             line_last.pulls[muscle],
         );
+    }
+
+    // Tissue round 22: the bodies' cubes beyond the passive curve's
+    // measured range at the curl's end, flagged as the line muscles are
+    // (`biomech_arm::passive_range`); the curve is not changed.
+    if let Some(limit) = biomech_arm::passive_range::measured_to(&elbow.arm) {
+        println!(
+            "\n| body at the end ({:.1}°) | activation | pull | fibre force: active, passive, passive \
+             on the extrapolated curve | muscle volume beyond l {limit} | longest l \
+             |\n|---|---|---|---|---|---|",
+            elbow.q.to_degrees()
+        );
+        for (index, body) in elbow.bodies.bodies.iter().enumerate() {
+            let found = biomech_arm::passive_range::body_beyond_measured(
+                &elbow.bodies,
+                index,
+                elbow.activations.get(index).copied().unwrap_or(0.0),
+                limit,
+            )?;
+            println!(
+                "| {} | {:.3} | {:.1} N | {:.1} N, {:.1} N, {:.1} N | {:.1} % ({:.2} cm³) | {:.3} |",
+                body.name,
+                elbow.activations.get(index).copied().unwrap_or(f64::NAN),
+                last.pulls.get(index).copied().unwrap_or(f64::NAN),
+                found.active_force,
+                found.passive_force,
+                found.passive_force_beyond,
+                100.0 * found.volume_share(),
+                found.volume_beyond * 1e6,
+                found.longest,
+            );
+            if let Some(flag) = found.flag("the curl's end", limit) {
+                println!("{flag}");
+            }
+        }
     }
 
     print_line_muscles(&elbow, &samples, &plan)?;
