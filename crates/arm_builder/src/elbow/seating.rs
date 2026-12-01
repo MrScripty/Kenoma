@@ -113,6 +113,7 @@ pub(super) struct SeatedSpec {
     radial_play: RadialPlaySpec,
     forearm_axis: ForearmAxisSpec,
     capitellum_offset: CapitellumOffsetSpec,
+    capitellum_flexion: CapitellumFlexionSpec,
     fan: FanSpec,
     pb_wrap: pb_wrap::PbWrapSpec,
     extensor: ExtensorSpec,
@@ -235,6 +236,26 @@ struct CapitellumOffsetSpec {
     lateral_mm: f64,
     sd_mm: [f64; 2],
     reseat: bool,
+    note: String,
+}
+
+/// The capitellum's centre against the flexion axis (joint round J26): the
+/// donors' mean place of the free sphere's centre against the axis the
+/// builder fits (the trochlea's profile and a ball centred on the axis,
+/// fitted together), and whether the seated elbow's ball is put there
+/// (staged, off by default).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CapitellumFlexionSpec {
+    source: String,
+    /// In the plane square to the flexion axis: positive anterior (the
+    /// humerus's anterior made square to the axis) and distal (the axis
+    /// crossed with that, away from the shoulder), the sexes weighted
+    /// equally (mm), and the SDs of the equal mixture of the sexes.
+    anterior_mm: f64,
+    distal_mm: f64,
+    sd_mm: [f64; 2],
+    on: bool,
     note: String,
 }
 
@@ -803,6 +824,47 @@ fn ulnar_variance(
     mm(radius_end - ulna_end)
 }
 
+/// `humeral` with its capitellum ball's centre moved `anterior` and `distal`
+/// (m) off the flexion axis, in the plane square to it (joint round J26):
+/// anterior is the humerus's anterior made square to the axis, distal the
+/// axis crossed with that, pointing away from the shoulder. The ball's
+/// position along the axis is kept, and its radius is refitted to the same
+/// surface points (the least-squares radius about the fixed centre); the
+/// refit's misfit is returned beside it. The joint's clearance stays the
+/// atlas fit's (it is a multiple of the ball's misfit on the axis), so the
+/// two elbows differ only in the ball's place and radius.
+fn capitellum_off_axis(
+    humeral: &Humeral,
+    triad: &Triad,
+    anterior: f64,
+    distal: f64,
+) -> (Humeral, f64) {
+    let axis = humeral.axis.direction;
+    let front = (triad.anterior - axis * triad.anterior.dot(&axis)).normalize();
+    let down = axis.cross(&front);
+    let down = if down.dot(&triad.proximal) > 0.0 {
+        -down
+    } else {
+        down
+    };
+    let centre = humeral.capitellum_centre + front * anterior + down * distal;
+    let distances: Vec<f64> = humeral
+        .capitellum_samples
+        .iter()
+        .map(|p| (p - centre).norm())
+        .collect();
+    let radius = distances.iter().sum::<f64>() / distances.len().max(1) as f64;
+    let errors: Vec<f64> = distances.iter().map(|d| d - radius).collect();
+    (
+        Humeral {
+            capitellum_centre: centre,
+            capitellum_radius: radius,
+            ..humeral.clone()
+        },
+        rms(&errors),
+    )
+}
+
 // ---------------------------------------------------------------------------
 // Building.
 
@@ -924,6 +986,30 @@ fn place_forearm(
 
 /// Writes `elbow-seated.json` and `elbow-seated-report.md`.
 pub(super) fn build(c: &Context) -> Result<(), BuildError> {
+    // Joint round J26 (staged): with `[seated.capitellum_flexion] on`, the
+    // seated elbow's capitellum ball is centred the donors' mean off the
+    // flexion axis instead of on it, its radius refitted to the same
+    // surface points; everything after is built on it.
+    let flexion_spec = &c.spec.seated.capitellum_flexion;
+    let off_axis;
+    let off_context;
+    let on_axis = c.humeral;
+    let (c, off_axis_rms) = if flexion_spec.on {
+        let off_axis_rms;
+        (off_axis, off_axis_rms) = capitellum_off_axis(
+            c.humeral,
+            &Triad::new(c.frames),
+            flexion_spec.anterior_mm * MM,
+            flexion_spec.distal_mm * MM,
+        );
+        off_context = Context {
+            humeral: &off_axis,
+            ..*c
+        };
+        (&off_context, Some(off_axis_rms))
+    } else {
+        (c, None)
+    };
     let spec = c.spec;
     let seated_spec = &spec.seated;
     let thickness = &spec.contact.thickness;
@@ -1398,6 +1484,14 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             &offset_spec.note,
         ));
     }
+    if flexion_spec.on {
+        definition.provenance.push(provenance(
+            "capitellum against the flexion axis (staged)",
+            "measured",
+            &flexion_spec.source,
+            &flexion_spec.note,
+        ));
+    }
     definition.provenance.push(provenance(
         "dish of the radial head",
         // Joint round J23: a sphere through the dish's measured depth and
@@ -1639,6 +1733,30 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
                 format!(
                     "Capitellum against the forearm axis (joint round J25): {alone}; {measured}. Not re-seated (`[seated.capitellum_offset] reseat = false`)."
                 )
+            }
+        },
+        {
+            let measured = format!(
+                "the donors' sphere centre lies {:+.2} ± {:.2} mm anterior and {:+.2} ± {:.2} mm distal of the axis fitted by this builder's construction (`{}`, joint round J26: the nine MULTIS donors, 4 F / 5 M, sexes weighted equally; `tools/research/j26/capitellum_flexion.py`)",
+                flexion_spec.anterior_mm,
+                flexion_spec.sd_mm[0],
+                flexion_spec.distal_mm,
+                flexion_spec.sd_mm[1],
+                flexion_spec.source,
+            );
+            match off_axis_rms {
+                Some(refit) => format!(
+                    "Capitellum against the flexion axis (joint round J26; staged, `[seated.capitellum_flexion] on`): {measured}. The seated elbow's ball is centred there, {:.2} mm off the axis: radius {:.2} mm (on the axis {:.2} mm), misfit to the same {} surface points {:.2} mm (on the axis {:.2} mm); the joint's clearance is the atlas fit's.",
+                    mm((c.humeral.capitellum_centre - on_axis.capitellum_centre).norm()),
+                    mm(c.humeral.capitellum_radius),
+                    mm(on_axis.capitellum_radius),
+                    on_axis.capitellum_samples.len(),
+                    mm(refit),
+                    mm(on_axis.capitellum_rms),
+                ),
+                None => format!(
+                    "Capitellum against the flexion axis (joint round J26): {measured}. The ball stays centred on the axis (`[seated.capitellum_flexion] on = false`)."
+                ),
             }
         },
         format!(

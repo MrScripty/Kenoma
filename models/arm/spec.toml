@@ -1637,6 +1637,12 @@ source = "shimawaki2019"
 subjects = "10 Japanese men without hand injury or disease, 21-25 y, height 173.0 (4.4) cm, hand length 185.8 (8.1) mm; power grip with all five digits and the palm on polypropylene cylinders, forearm banded, wrist held neutral by a jig, grip force not reported; X-ray CT, bone models in 3D Slicer, each flexion angle between the base-to-head vectors of the two bones (zero with them in line, as the model's)"
 diameters_mm = [10.0, 60.0, 120.0]
 note = "Measured (shimawaki2019 Table 2, full, CC BY): MCP, PIP and DIP flexion, mean (SD), gripping cylinders 10, 60 and 120 mm across; the thumb was not measured. Derived (hand H2c): the posture on the grasp's 48 mm handle is the means interpolated linearly in the diameter between the 10 and 60 mm cylinders, 0.76 of the way; a curvature law, angle = a + b / (D/2 + t) with t the 6 mm pad, through the 60 and 120 mm means extrapolates every finger's summed flexion to 1.5-5.4 deg less (report hand-h2c.md section 2). No open table on a 48 mm cylinder or a dynamometer was found: lee2016jung's 40 and 60 mm and caumes2019's 48 mm handle are not open or not reported (hand-h2c.md section 2). The default is the mean; the SDs are kept for personalisation."
+# Hand round H2u (staged, off until validated): when true the strength tests
+# (biomech_arm tests hand_h2_grip.rs) solve each finger's posture on the handle
+# under load (PIP and DIP closed until their pads touch it, within the bk2024
+# ranges; the knuckle where the LP reads the most) in place of holding this
+# measured posture at every wrist angle. Report hand-h2u.md.
+under_load = false
 
 [hand.grip_posture.fingers.index]
 mcp_deg = [[65.6, 7.9], [39.7, 11.8], [32.2, 5.5]]
