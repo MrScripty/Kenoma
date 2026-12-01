@@ -24,8 +24,8 @@ are for the record only.
 | 2. Cubes beyond l 1.344 | **Flagged**, curve unchanged: `passive_range::body_beyond_measured` gives each body's volume beyond the measured range, its passive fibre force and the part on the extrapolated curve, with its active fibre force. At the curl's end every body has some; pronator teres a fifth of its volume. |
 | 3. 5 mm convergence | Whole triceps against `murray2002`: **23.5 mm (8 mm) and 22.2 mm (5 mm)** at 30°, both pass; **not converged** (−0.7 to −1.8 mm at every angle). Spindles: on 7.5 mm the shortfall is mostly discretisation (free 0.79), the per-cube hold added 0.08; on 5 mm the two laws agree within 0.01 (0.93). Relaxed lateral triceps alone at 110°: 25.0 N on 8 and 5 mm; fibres 18 N of it (2.2 / 1.3 N extrapolated). |
 | 4. Forearm held by muscles | **Built in the controller** (`Forearm::Balanced`, now the default); at 110° with 2 kg the controller's BA/BL 1.56 → 1.26, BR/BL 1.12 → 0.57. **Not done: the tissue skeleton still holds the rotation** (one-coordinate `TissueElbow`). LS1's four tests unchanged and failing (they do not use the curl's controller). Σa² stays. |
-| 5. Default curl | **MET, re-recorded on the latest base** (stage 4b's attachments, E2's ECRB origin, E4's triceps paths): 0.08° off, stray 1.48°, contact 0.39 / 0.40 / 0.39 mm; **19,602 iterations** (S1: 18,302); BA/BL 1.31, BR/BL 0.76; relaxed lateral triceps 42.5 N against its line's 9.5 N (S1: 85.7 against 8.8; 20.6–46.9 N over four runs: a run-to-run branch). Three earlier recordings (A–C) also met. |
-| 6. ECRB's curl | ECRB6 |
+| 5. Default curl | **MET, re-recorded on the latest base** (stage 4b's attachments, E2's ECRB origin, E4's triceps paths): 0.08° off, stray 1.48°, contact 0.39 / 0.40 / 0.39 mm; **19,602 iterations** (S1: 18,302); BA/BL 1.31, BR/BL 0.76; relaxed lateral triceps 42.5 N against its line's 9.5 N (S1: 85.7 against 8.8; 20.6–46.9 N over four models: a path sensitive to small changes). Three earlier recordings (A–C) also met. |
+| 6. ECRB's curl | **Meets every check** on E4's base, twice (identical, deterministic): 0.12°, stray 1.23°, contact 0.40 / 0.69 / 0.72 mm (ECRL in ECRB); 18,905 iterations, 0.96 of the default's. **Not made default**: 32 readers of the default tissue (curl, replay, nerves, laboratories) would change with it; a slice of its own. |
 | 7. Vein sweep 90→120° | Read from NV4's log, not re-run: the turn failed at the 400-iteration cap with 6.0 N left at the front of the elbow; 89–91 % of exact Newton steps failed on the way (clipped steps converge slowly). |
 | Checks | CHECKS1 |
 
@@ -361,8 +361,8 @@ forearm in a hand-held curl); the curl's ratios with it are in section 5.
   fibres 7.0 N (3.8 N on the extrapolated curve, 3.3 % of its volume beyond l 1.344, longest 1.78); the rest, about
   29 N, is its ground substance, tendon cubes and the contacts and interfaces around it. Alone at the same angle it
   pulls 25.0 N on 8 and 5 mm cubes at activation 0.02 (3.3). **(judgement)** B's 20.6 N is not stage 4b's doing: C,
-  which differs from B only in ECRB's line origin, is back at 42.7 N; the relaxed head's end state is one of the
-  run-to-run branches P20 measured. The mismatch with the line is 2–5 times over these runs, and it is mostly the body's
+  which differs from B only in ECRB's line origin, is back at 42.7 N. A curl is deterministic on one model (section 6:
+  two runs identical), so this is the path's sensitivity to a small change of the model (P20's branching), not noise. The mismatch with the line is 2–5 times over these runs, and it is mostly the body's
   non-fibre stiffness in the arm, which the line does not model.
 - **Bodies beyond the passive curve's measured range at the end of D** (*measured*, step 2's flags; force *derived*):
 
@@ -399,17 +399,17 @@ origin at `bernholt2020`'s proximal point, the body's caps 78.3 and 97.4 mm²). 
 
 | | Round 21 (ECRB, published curve) | **E** | **F (confirming)** | D (default, same base) |
 |---|---|---|---|---|
-| claim | MET, 0.26°; contact FAILED | **MET, 0.12° off**, peak 110.3° | FCLAIM | MET, 0.08° |
-| stray: lead-in; from the move's start | 1.58°; 2.05° | 1.42°; 1.23° | FSTRAY | 1.38°; 1.48° |
-| into bone; between kept pairs; surfaces' overlap (limit 1 mm) | 1.13; 1.92; – mm | **0.40; 0.69; 0.72 mm** (brachialis in the humerus at 0.29 s; ECRL in ECRB at 1.20 s) | FCONTACT | 0.39; 0.40; 0.39 mm |
-| iterations; searches | 28,774; 1,688 | **18,905; 1,116** | FITER | 19,602; 1,055 |
-| assemblies; factorisations | 30,462; 61,423 | 20,021; 42,033 | FASM | 20,657; 42,782 |
-| line-search trials (as printed) | 62,415 | 61,461 | FLS | 63,251 |
-| steps' wall time (contended) | 16,062 s | 12,466 s (36.7 s a step) | FWALL | 7,666 s |
-| model-error estimate at 1.70 s | −22.0 N·m | −15.4 N·m | FERR | −15.3 N·m |
-| ECRB at the end: activation, body pull (its line) | 0.101, 16.8 N (17.9) | 0.035, 6.0 N (5.9) | FECRB | – (line 0.016) |
-| relaxed lateral triceps at the end (its line) | 79.5 N (8.8) | 41.2 N (9.5) | FTRI | 42.5 N (9.5) |
-| work: tissue; line muscles; skeleton gained (unaccounted) | – | 10.428; 0.673; 10.402 J (+0.0000) | FWORK | 10.385; 0.732; 10.416 J |
+| claim | MET, 0.26°; contact FAILED | **MET, 0.12° off**, peak 110.3° | **MET, 0.12° off**, peak 110.3° | MET, 0.08° |
+| stray: lead-in; from the move's start | 1.58°; 2.05° | 1.42°; 1.23° | 1.42°; 1.23° | 1.38°; 1.48° |
+| into bone; between kept pairs; surfaces' overlap (limit 1 mm) | 1.13; 1.92; – mm | **0.40; 0.69; 0.72 mm** (brachialis in the humerus at 0.29 s; ECRL in ECRB at 1.20 s) | **0.40; 0.69; 0.72 mm** (the same points and times) | 0.39; 0.40; 0.39 mm |
+| iterations; searches | 28,774; 1,688 | **18,905; 1,116** | **18,905; 1,116** | 19,602; 1,055 |
+| assemblies; factorisations | 30,462; 61,423 | 20,021; 42,033 | 20,021; 42,033 | 20,657; 42,782 |
+| line-search trials (as printed) | 62,415 | 61,461 | 61,461 | 63,251 |
+| steps' wall time (contended) | 16,062 s | 12,466 s (36.7 s a step) | 10,790 s (31.7 s a step) | 7,666 s |
+| model-error estimate at 1.70 s | −22.0 N·m | −15.4 N·m | −15.4 N·m | −15.3 N·m |
+| ECRB at the end: activation, body pull (its line) | 0.101, 16.8 N (17.9) | 0.035, 6.0 N (5.9) | 0.035, 6.0 N (5.9) | – (line 0.016) |
+| relaxed lateral triceps at the end (its line) | 79.5 N (8.8) | 41.2 N (9.5) | 41.2 N (9.5) | 42.5 N (9.5) |
+| work: tissue; line muscles; skeleton gained (unaccounted) | – | 10.428; 0.673; 10.402 J (+0.0000) | 10.428; 0.673; 10.402 J (+0.0000) | 10.385; 0.732; 10.416 J |
 
 - **E meets every check:** the motion, the stray, and contact within 1 mm everywhere. The deepest overlap is ECRL in ECRB,
   0.72 mm at 1.20 s (round 21: 0.76 mm with the triceps failing at 1.92 mm). The triceps pair that failed round 21's
@@ -422,7 +422,18 @@ origin at `bernholt2020`'s proximal point, the body's caps 78.3 and 97.4 mm²). 
   share by construction (18.35 cm³ of its surface's 19.77 cm³, the cut belly of the line muscle's 18.96 cm³ at the size
   factor 0.9587; the push out of ECRL keeps its volume); ECRL keeps its committed shape and volume (32.91 cm³ at its size
   factor, unchanged by the push). The shared surface is ECRL's where they met.
-FVERDICT
+- **F repeats E exactly:** every count (iterations, searches, assemblies, factorisations, line-search trials), every
+  check and every end value is the same; only the wall time differs (load). The curl is deterministic on one model and
+  one binary, so a confirming run confirms the code path, not a second sample.
+- **Not made the default.** ECRB meets every check in both runs, but the bodies a run builds come from
+  `TissueDefinition::atlas()` (`tissue.json`); a staged body is added only by a run that names it (`TISSUE_FOREARM`,
+  `with_staged`). Making ECRB default means either committing it into `tissue.json` (the builder's relaxation then
+  includes it and every committed shape is rebuilt) or adding it in `atlas()`, and in either case 32 readers of the
+  default tissue change with it: the curl and its recording, the desktop replay, the nerves' embedding, the bone
+  surfaces, the tissue stress files, and five laboratories (`biomech_labs`, which the book quotes). That is a slice of
+  its own with its own recording and laboratory pass; it was not started at the end of this round. **ECRB stays staged,
+  ready**: its curl meets every check, its elbow test passed in round 21 (`ettema1998`), and its volume and ECRL's are
+  kept.
 
 ## 7. The vein sweep's 90→120° failure (step 7)
 
@@ -464,7 +475,8 @@ CHECKS
    builder change that rebuilds every body: should a tissue round take it?
 4. **The volume path's coronoid tip** (section 0) jumped 6 mm with a rebuild and moved brachialis's footprint with it.
    The landmark should come from the bone's shape, not the furthest-forward vertex. For the volume's owner.
-5. **The relaxed lateral triceps' end pull** varied 20.6–46.9 N over four curls that differ only in line muscles beside the bodies: P20's branching. A second run of one model would size it, if a number is wanted.
+5. **The relaxed lateral triceps' end pull** varied 20.6–46.9 N over four curls whose models differ only in line muscles beside the bodies (the curl itself is deterministic: section 6). A path that sensitive makes single end values of relaxed bodies weak evidence; should the next tissue round print them over a few perturbed runs?
+7. **ECRB as default** (section 6): it meets every check; making it default is a slice of its own (32 readers of the default tissue, the recording, five laboratories). Schedule it?
 6. **Stage 4b's item 3** (the bodies' binding reach and origin patches re-fitted where the line attachments moved) was
    not done in this round; the recording is on stage 4b's line attachments with the bodies' own attachments as before.
 
