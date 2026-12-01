@@ -45,6 +45,22 @@
 //! section settled under its built tensions before the probe touches it
 //! ([`Block::settle`]).
 //!
+//! **ST6** (why the anterior sections found no balance; `reports/
+//! soft-tissue-st6.md` section 3):
+//! - the ramp to the peak counts its failed steps in a row, not over the
+//!   whole ramp, and after a failure lets the next step grow at most
+//!   twofold (ST5 stopped after five failures in all, and aimed the step
+//!   after a failure straight at the peak again);
+//! - every reading checks, on the probe's centre line, that the
+//!   superficial fat's bottom has not passed below the deep fat's top
+//!   ([`Compliance::crossed`]); a reading with more than
+//!   [`LAYERS_CROSSED`] is a fault, not counted;
+//! - `ST6_CONTACT=present` (a sensitivity, not the default) puts the probe's
+//!   contact where the nodes are now (its face and its side walls) and
+//!   reads the layers where the probe's centre line now crosses them.
+//!   ST5's contact (the default) holds the nodes built under the face
+//!   wherever they slide.
+//!
 //! Each cell of a face is cut into four triangles about a centre node (as
 //! ST3's strip), so that the mesh is symmetric about each cell's middle, or
 //! (with the solver's muscle, whose bricks need the cells whole) into two.
@@ -84,6 +100,21 @@ pub const TABLE_HALF_WIDTH: f64 = 10e-3;
 
 /// The probe's force: normal, and tangential along x and y, newtons.
 pub type ProbeForce = (f64, f64, f64);
+
+/// A balance under the probe: its force, each face node's push on it and
+/// each wall node's (along x, along z) ([`Block::load_with`]).
+pub type Loaded = (ProbeForce, Vec<f64>, Vec<(f64, f64)>);
+
+/// A limb's section (ST6): the largest share of the probe's force a node
+/// held on its face may pull with, and the farthest a held node may lie
+/// beyond the face's edge or a free one inside the face above it, metres,
+/// for a contact set that cycles to be taken (the state of the cycle with
+/// the least of them). Judged: a ten-thousandth of the probe's force, and
+/// a twentieth of the finest spacing at the default 0.5 mm, against
+/// readings of millimetres; each such acceptance is counted and its
+/// worst violation reported.
+pub const CONTACT_PULL_SHARE: f64 = 1e-4;
+pub const CONTACT_GAP: f64 = 25e-6;
 
 /// The growth of the spacing away from the probe.
 pub const GROWTH: f64 = 1.3;
@@ -370,6 +401,8 @@ pub struct Block {
     /// bottom node, the superficial fat's bottom and the deep fat's top
     /// (two layers; otherwise both the fat's bottom), and the top node.
     pub centre: Centre,
+    /// The boundaries' rows through the centre nodes (a limb's section).
+    pub centre_rows: CentreRows,
     /// The fat's nodes on the line x = y = 0, from its inner face to its
     /// outer, by layer.
     pub fat_column: Vec<usize>,
@@ -388,6 +421,16 @@ pub struct Block {
     /// Newton iterations and balances so far (the solver's cost by counts).
     pub iterations: usize,
     pub balances: usize,
+    /// A limb's section: the contact sets taken from a cycle (ST6) and the
+    /// worst of their violations, (the pull's share of the probe's force,
+    /// the gap in metres).
+    pub contact_cycles: usize,
+    pub contact_worst: (f64, f64),
+    /// A limb's section: the nodes on the probe's side walls at the last
+    /// balance, with the wall's x (ST6), and the largest push the walls
+    /// took across the limb, as a share of the probe's normal force.
+    pub wall_nodes: Vec<(usize, f64)>,
+    pub wall_share: f64,
 }
 
 /// The solver's muscle: one Prony law per sublayer on the block's solid
@@ -411,6 +454,15 @@ pub struct Centre {
     pub top: usize,
 }
 
+/// The rows of nodes across the block (x, at y = 0) on which the centre
+/// nodes lie, in the order of [`Centre`]'s fields: a limb's section reads
+/// each layer's boundary where the probe's centre line now crosses it
+/// (ST6).
+#[derive(Clone, Debug, Default)]
+pub struct CentreRows {
+    pub rows: [Vec<usize>; 6],
+}
+
 /// Thicknesses on the centre line, metres.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Column {
@@ -418,6 +470,11 @@ pub struct Column {
     pub fat: f64,
     pub deep: f64,
     pub superficial: f64,
+    /// How far the superficial fat's bottom lies below the deep fat's top
+    /// where the probe's centre line (x = 0) crosses them now, metres (0
+    /// with one fat layer; ST6): the membranous layer's sides passing
+    /// through each other.
+    pub crossed: f64,
 }
 
 impl Block {
@@ -777,7 +834,12 @@ impl Block {
                 InterfaceSettings {
                     law,
                     stiffness,
-                    reach: 1e-3,
+                    // `ST6_REACH` (m): a sensitivity of the pairing's
+                    // reach (ST6).
+                    reach: std::env::var("ST6_REACH")
+                        .ok()
+                        .and_then(|v| v.parse().ok())
+                        .unwrap_or(1e-3),
                 },
             )
             .map_err(|e| format!("{e}"))?;
@@ -1065,6 +1127,30 @@ impl Block {
             top_areas,
             base,
             sheets,
+            centre_rows: {
+                let row = |face: &[usize]| -> Vec<usize> {
+                    (0..nx).map(|i| face[iy0 * nx + i]).collect()
+                };
+                let k = readout.map_or(0, |z| {
+                    (0..muscle_z.len())
+                        .min_by(|&a, &b| {
+                            (muscle_z[a] - z).abs().total_cmp(&(muscle_z[b] - z).abs())
+                        })
+                        .unwrap_or(0)
+                });
+                CentreRows {
+                    rows: [
+                        row(&muscle_top),
+                        row(&muscle_faces.ids[k]),
+                        row(&deep_faces.ids[0]),
+                        row(&deep_top),
+                        row(superficial_faces
+                            .as_ref()
+                            .map_or(&deep_faces.ids[0], |f| &f.ids[0])),
+                        row(&top),
+                    ],
+                }
+            },
             centre: Centre {
                 muscle_top: muscle_top[centre_vertex],
                 muscle_bottom: {
@@ -1090,6 +1176,10 @@ impl Block {
             analysed_with: None,
             iterations: 0,
             balances: 0,
+            contact_cycles: 0,
+            contact_worst: (0.0, 0.0),
+            wall_nodes: Vec::new(),
+            wall_share: 0.0,
         })
     }
 
@@ -1123,7 +1213,7 @@ impl Block {
     pub fn settle(&mut self, options: &NewtonOptions) -> Result<(), String> {
         self.step_start.clone_from(&self.x);
         self.time_step = None;
-        self.load_with(&[], 0.0, None, options)?;
+        self.load_with(&[], &[], 0.0, None, options)?;
         self.commit_muscle()?;
         let (a, x) = (self.spec.half_width, &self.x);
         self.surface = self
@@ -1151,15 +1241,69 @@ impl Block {
         self.x.len()
     }
 
-    /// The layers' thicknesses on the centre line.
+    /// The layers' thicknesses on the centre line: at the nodes built there
+    /// (ST5's readout), or, on a limb's section with `ST6_CONTACT=present`,
+    /// where the probe's centre line (x = 0, on the probe's side) now
+    /// crosses each boundary, as the trials' images were read on the
+    /// probe's centre line whatever slid under it. Either way the layers'
+    /// crossing ([`Column::crossed`]) is read on the centre line.
     pub fn column(&self) -> Column {
+        // Each boundary's height where the probe's centre line now crosses
+        // it (the highest crossing: the probe's side of a closed section).
+        let height = |row: &[usize]| -> f64 {
+            let n = row.len();
+            let pairs = if self.spec.limb.is_some() { n } else { n - 1 };
+            (0..pairs)
+                .filter_map(|i| {
+                    let (p, q) = (self.x[row[i]], self.x[row[(i + 1) % n]]);
+                    if (p.x <= 0.0) == (q.x <= 0.0) || (p.x - q.x).abs() < 1e-15 {
+                        return None;
+                    }
+                    let t = p.x / (p.x - q.x);
+                    Some(p.z + t * (q.z - p.z))
+                })
+                .fold(f64::NEG_INFINITY, f64::max)
+        };
+        let [muscle_top, muscle_bottom, fat_bottom, deep_top, superficial_bottom, top] =
+            self.centre_rows.rows.each_ref().map(|r| height(r));
         let c = self.centre;
+        let two_layers = c.superficial_bottom != c.fat_bottom;
+        let crossed = if two_layers {
+            (deep_top - superficial_bottom).max(0.0)
+        } else {
+            0.0
+        };
+        if std::env::var("ST6_COLUMN").is_ok() {
+            eprintln!(
+                "  column at x = 0 (mm): muscle {:.3}–{:.3}, fat {:.3}, deep top {:.3}, superficial bottom {:.3}, top {:.3}; the centre nodes now at x {:.3} / {:.3} / {:.3} / {:.3} mm",
+                muscle_bottom * 1e3,
+                muscle_top * 1e3,
+                fat_bottom * 1e3,
+                deep_top * 1e3,
+                superficial_bottom * 1e3,
+                top * 1e3,
+                self.x[c.muscle_top].x * 1e3,
+                self.x[c.fat_bottom].x * 1e3,
+                self.x[c.superficial_bottom].x * 1e3,
+                self.x[c.top].x * 1e3,
+            );
+        }
+        if self.spec.limb.is_some() && present_contact() {
+            return Column {
+                muscle: muscle_top - muscle_bottom,
+                fat: top - fat_bottom,
+                deep: deep_top - fat_bottom,
+                superficial: top - superficial_bottom,
+                crossed,
+            };
+        }
         let z = |n: usize| self.x[n].z;
         Column {
             muscle: z(c.muscle_top) - z(c.muscle_bottom),
             fat: z(c.top) - z(c.fat_bottom),
             deep: z(c.deep_top) - z(c.fat_bottom),
             superficial: z(c.top) - z(c.superficial_bottom),
+            crossed,
         }
     }
 
@@ -1232,15 +1376,170 @@ impl Block {
     ) -> Result<(f64, f64, f64), String> {
         let rounded = self.spec.edge_radius > 0.0 && slide.is_none();
         if rounded {
-            return Ok(self.load_with(&[], push, slide, options)?.0);
+            return Ok(self.load_with(&[], &[], push, slide, options)?.0);
         }
         let candidates = self.probe_nodes();
         if self.spec.limb.is_none() || slide.is_some() {
-            return Ok(self.load_with(&candidates, push, slide, options)?.0);
+            return Ok(self.load_with(&candidates, &[], push, slide, options)?.0);
         }
-        // A curved surface (a section of the limb): the probe's flat face
-        // holds the nodes it reaches and lets go of those that would pull
-        // on it (an active set, frictionless).
+        if !present_contact() {
+            return self.load_built(&candidates, push, slide, options);
+        }
+        // A curved surface (a section of the limb): the probe, a rigid
+        // frictionless body 2a wide with a flat face and square edges,
+        // holds the nodes that reach it and lets go of those that would
+        // pull on it (an active set). ST5 held every node built under the
+        // face at the face's level wherever it slid; the skin slides under a
+        // frictionless face by millimetres on an uneven section, so it held
+        // nodes up to twice the face's half-width out, and the set cycled.
+        // Since ST6 the contact is where the nodes are:
+        // - a node of the probe's side inside the probe (|x| < a, above the
+        //   face) is put back on the nearer of its face (held at the face's
+        //   level, free across) and its side wall (held at the wall's x, free
+        //   up and down): the skin that wraps the edge and bulges up beside
+        //   the probe rests on the wall;
+        // - a node on the face is let go when it pulls on the probe or slides
+        //   past the edge; one on a wall when it pulls away from it or slips
+        //   below the face's level.
+        let level = self.surface - push;
+        let a = self.spec.half_width;
+        let side: Vec<usize> = self
+            .top
+            .iter()
+            .map(|(n, _, _)| *n)
+            .filter(|&n| self.built[n].z > 0.0)
+            .collect();
+        let mut walls: Vec<(usize, f64)> = self.wall_nodes.clone();
+        let mut face: Vec<usize> = side
+            .iter()
+            .copied()
+            .filter(|&n| {
+                !walls.iter().any(|w| w.0 == n)
+                    && self.x[n].x.abs() <= a
+                    && self.x[n].z >= level - 1e-12
+            })
+            .collect();
+        face.sort_unstable();
+        let start = (self.x.clone(), self.interfaces.clone());
+        let verbose = std::env::var("ST4_VERBOSE").is_ok();
+        // Each set tried, with its violation (the pull's share, the gap).
+        type State = (Vec<usize>, Vec<(usize, f64)>);
+        let mut tried: Vec<(State, (f64, f64))> = Vec::new();
+        for _ in 0..16 {
+            let (forces, reactions, wall_reactions) =
+                self.load_with(&face, &walls, push, slide, options)?;
+            let total: f64 = reactions.iter().map(|r| r.max(0.0)).sum::<f64>().max(1e-12);
+            let mut pull: f64 = 0.0;
+            let mut gap: f64 = 0.0;
+            let mut across: f64 = 0.0;
+            let mut next_face: Vec<usize> = Vec::new();
+            let mut next_walls: Vec<(usize, f64)> = Vec::new();
+            for (&n, &r) in face.iter().zip(&reactions) {
+                pull = pull.max(-r / total);
+                gap = gap.max(self.x[n].x.abs() - a);
+                if r >= 0.0 && self.x[n].x.abs() <= a + 1e-9 {
+                    next_face.push(n);
+                }
+            }
+            for (&(n, wall), &(rx, _)) in walls.iter().zip(&wall_reactions) {
+                // Its push on the probe toward the probe's inside (positive
+                // when it presses on the wall).
+                let inward = -rx * wall.signum();
+                pull = pull.max(-inward / total);
+                gap = gap.max(level - self.x[n].z);
+                across += rx;
+                if inward >= 0.0 && self.x[n].z >= level - 1e-9 {
+                    next_walls.push((n, wall));
+                }
+            }
+            for &n in &side {
+                let held_now = face.contains(&n) || walls.iter().any(|w| w.0 == n);
+                let p = self.x[n];
+                let (into_face, into_wall) = (p.z - level, a - p.x.abs());
+                if held_now || into_face <= 1e-9 || into_wall <= 1e-9 {
+                    continue;
+                }
+                gap = gap.max(into_face.min(into_wall));
+                if into_wall < into_face {
+                    next_walls.push((n, a.copysign(p.x)));
+                } else {
+                    next_face.push(n);
+                }
+            }
+            next_face.sort_unstable();
+            next_walls.sort_by_key(|w| w.0);
+            if verbose {
+                eprintln!(
+                    "  contact: {} on the face, {} on its walls (across {:.1e} of the force); pull {:.1e}, gap {:.1e} m; next {} and {}",
+                    face.len(),
+                    walls.len(),
+                    across / total,
+                    pull.max(0.0),
+                    gap.max(0.0),
+                    next_face.len(),
+                    next_walls.len()
+                );
+            }
+            if next_face == face && next_walls == walls {
+                self.wall_nodes = walls;
+                self.wall_share = self.wall_share.max((across / total).abs());
+                return Ok(forces);
+            }
+            tried.push(((face.clone(), walls.clone()), (pull.max(0.0), gap.max(0.0))));
+            let next = (next_face, next_walls);
+            if let Some(first) = tried.iter().position(|(state, _)| *state == next) {
+                // A cycle: the state in it with the least violation, if
+                // within the bounds (counted and reported), solved again.
+                let ((set, set_walls), worst) = tried[first..]
+                    .iter()
+                    .min_by(|p, q| {
+                        let score =
+                            |v: &(f64, f64)| (v.0 / CONTACT_PULL_SHARE).max(v.1 / CONTACT_GAP);
+                        score(&p.1).total_cmp(&score(&q.1))
+                    })
+                    .cloned()
+                    .ok_or("an empty cycle")?;
+                if worst.0 > CONTACT_PULL_SHARE || worst.1 > CONTACT_GAP {
+                    return Err(format!(
+                        "the probe's contact cycles at push {push}: least violation pull {:.1e}, gap {:.1e} m",
+                        worst.0, worst.1
+                    ));
+                }
+                (self.x, self.interfaces) = start.clone();
+                let (forces, _, _) = self.load_with(&set, &set_walls, push, slide, options)?;
+                self.wall_nodes = set_walls;
+                self.contact_cycles += 1;
+                self.contact_worst = (
+                    self.contact_worst.0.max(worst.0),
+                    self.contact_worst.1.max(worst.1),
+                );
+                if verbose {
+                    eprintln!(
+                        "  contact: cycle of {} sets, taken with pull {:.1e}, gap {:.1e} m",
+                        tried.len() - first,
+                        worst.0,
+                        worst.1
+                    );
+                }
+                return Ok(forces);
+            }
+            (face, walls) = next;
+            (self.x, self.interfaces) = start.clone();
+        }
+        Err(format!("the probe's contact did not settle at push {push}"))
+    }
+
+    /// ST5's contact on a limb's section (the default): the probe's flat
+    /// face holds the nodes built under it (`candidates`) that reach it,
+    /// wherever they have slid, and lets go of those that would pull on it
+    /// (an active set, frictionless).
+    fn load_built(
+        &mut self,
+        candidates: &[usize],
+        push: f64,
+        slide: Option<Vector3<f64>>,
+        options: &NewtonOptions,
+    ) -> Result<ProbeForce, String> {
         let level = self.surface - push;
         let mut active: Vec<usize> = candidates
             .iter()
@@ -1249,14 +1548,14 @@ impl Block {
             .collect();
         let start = (self.x.clone(), self.interfaces.clone());
         for _ in 0..12 {
-            let (forces, reactions) = self.load_with(&active, push, slide, options)?;
+            let (forces, reactions, _) = self.load_with(&active, &[], push, slide, options)?;
             let mut next: Vec<usize> = active
                 .iter()
                 .zip(&reactions)
                 .filter(|(_, r)| **r >= 0.0)
                 .map(|(n, _)| *n)
                 .collect();
-            for &n in &candidates {
+            for &n in candidates {
                 if !next.contains(&n) && !active.contains(&n) && self.x[n].z > level + 1e-9 {
                     next.push(n);
                 }
@@ -1264,6 +1563,19 @@ impl Block {
             next.sort_unstable();
             let mut sorted = active.clone();
             sorted.sort_unstable();
+            if std::env::var("ST4_VERBOSE").is_ok() {
+                let widest = active
+                    .iter()
+                    .map(|&n| self.x[n].x.abs())
+                    .fold(0.0, f64::max);
+                eprintln!(
+                    "  contact (built): {} held, the widest now at {:.2} mm against the face's edge at {:.2}; next {}",
+                    active.len(),
+                    widest * 1e3,
+                    self.spec.half_width * 1e3,
+                    next.len()
+                );
+            }
             if next == sorted {
                 return Ok(forces);
             }
@@ -1273,16 +1585,19 @@ impl Block {
         Err(format!("the probe's contact did not settle at push {push}"))
     }
 
-    /// [`Self::load`] with the probe holding the nodes `probe`; also returns
-    /// each of them's push on the probe (its normal reaction, newtons, of
-    /// the solved part).
+    /// [`Self::load`] with the probe holding the nodes `probe` on its face
+    /// and the nodes `walls` on its side walls (held at the wall's x, free
+    /// along z: a limb's section, ST6); also returns each face node's push
+    /// on the probe (its normal reaction, newtons, of the solved part) and
+    /// each wall node's (along x, along z).
     fn load_with(
         &mut self,
         probe: &[usize],
+        walls: &[(usize, f64)],
         push: f64,
         slide: Option<Vector3<f64>>,
         options: &NewtonOptions,
-    ) -> Result<(ProbeForce, Vec<f64>), String> {
+    ) -> Result<Loaded, String> {
         let level = self.surface - push;
         let rounded = self.spec.edge_radius > 0.0 && slide.is_none();
         let contact = rounded.then(|| self.contact(level));
@@ -1314,6 +1629,10 @@ impl Block {
                 self.x[n].x = self.built[n].x + s.x;
                 self.x[n].y = self.built[n].y + s.y;
             }
+        }
+        for &(n, wall) in walls {
+            held[n][0] = true;
+            self.x[n].x = wall;
         }
         // The solver's muscle's step from the shape the balance starts from.
         let steps: Vec<BodyStep> = match &self.bricks {
@@ -1429,6 +1748,7 @@ impl Block {
         }
         let mut force = Vector3::zeros();
         let mut reactions = Vec::with_capacity(probe.len());
+        let mut edge_reactions = Vec::with_capacity(walls.len());
         {
             let terms = Terms::of(&self.muscle, &self.fat, self.skin.as_ref(), &self.sheets);
             let visco = viscoelastic(solid, self.bricks.as_ref(), &steps);
@@ -1439,6 +1759,11 @@ impl Block {
             for &n in probe {
                 let f = -(evaluation.gradient[n] - self.loads[n]);
                 reactions.push(f.z);
+                force += f;
+            }
+            for &(n, _) in walls {
+                let f = -(evaluation.gradient[n] - self.loads[n]);
+                edge_reactions.push((f.x, f.z));
                 force += f;
             }
         }
@@ -1456,6 +1781,7 @@ impl Block {
         Ok((
             (force.z * scale, force.x * scale, force.y * scale),
             reactions,
+            edge_reactions,
         ))
     }
 
@@ -1700,7 +2026,26 @@ pub struct Compliance {
     /// The time the ramp from the preload to the peak took, seconds (0
     /// without a rate).
     pub ramp_time: f64,
+    /// The most the superficial fat's bottom lay below the deep fat's top
+    /// on the centre line over the readings, metres: the two sides of the
+    /// membranous layer passing through each other, which no tissue does
+    /// (ST6). A reading with more than [`LAYERS_CROSSED`] is a fault and is
+    /// not counted.
+    pub crossed: f64,
 }
+
+/// `ST6_CONTACT=present`: a limb's section's probe contact where the nodes
+/// are now (face and side walls) and the readings on the probe's centre
+/// line ([`Block::column`]), ST6's set-up; otherwise ST5's (the nodes built
+/// under the face, read at the nodes built on the centre line).
+pub fn present_contact() -> bool {
+    std::env::var("ST6_CONTACT").as_deref() == Ok("present")
+}
+
+/// The most the layers may pass through each other on the centre line for
+/// a reading to count, metres: a tenth of a millimetre (judged; the tied
+/// normal's penalty keeps the sides within microns where it holds).
+pub const LAYERS_CROSSED: f64 = 0.1e-3;
 
 /// How the probe is loaded.
 #[derive(Clone, Copy, Debug)]
@@ -1740,6 +2085,7 @@ struct Snapshot {
     x: Vec<Vector3<f64>>,
     interfaces: Vec<SharedInterface>,
     states: Option<Vec<BodyState>>,
+    walls: Vec<(usize, f64)>,
     path: Path,
 }
 
@@ -1749,6 +2095,7 @@ impl Snapshot {
             x: block.x.clone(),
             interfaces: block.interfaces.clone(),
             states: block.bricks.as_ref().map(|b| b.states.clone()),
+            walls: block.wall_nodes.clone(),
             path: path.clone(),
         }
     }
@@ -1759,6 +2106,7 @@ impl Snapshot {
         if let (Some(bricks), Some(states)) = (block.bricks.as_mut(), &self.states) {
             bricks.states.clone_from(states);
         }
+        block.wall_nodes.clone_from(&self.walls);
         *path = self.path.clone();
     }
 }
@@ -1847,6 +2195,7 @@ fn balance(
     options: &NewtonOptions,
 ) -> Result<(f64, f64), String> {
     let saved = (block.x.clone(), block.interfaces.clone());
+    let saved_walls = block.wall_nodes.clone();
     // The solver's muscle steps from the last accepted balance.
     block.step_start.clone_from(&saved.0);
     let span = path.push - path.push_before;
@@ -1863,6 +2212,7 @@ fn balance(
             Err(_) => {
                 // Again from the last balance, with the column guess.
                 (block.x, block.interfaces) = saved.clone();
+                block.wall_nodes.clone_from(&saved_walls);
                 block.spread(push - path.push);
                 attempt(block, path.shift)?
             }
@@ -1902,6 +2252,7 @@ fn balance(
         }
         Err(error) => {
             (block.x, block.interfaces) = saved;
+            block.wall_nodes = saved_walls;
             Err(error)
         }
     }
@@ -2004,7 +2355,11 @@ pub fn indent(
     let mut points: Vec<(f64, Column)> = Vec::new();
     let mut step = (loading.peak / stiffness) / loading.steps as f64;
     let mut side_ratio = 0.0;
+    // Failed steps in a row (ST5 counted them over the whole ramp), and,
+    // after a failure, the longest step since taken: the next may be at
+    // most twice it (ST6; ST5 aimed the next straight at the peak again).
     let mut halvings = 0;
+    let mut recovering: Option<f64> = None;
     // At the trial's own rate: the time on the ramp so far, each step's
     // time from the force it is expected to reach (the time proportional to
     // the force above the preload), and the step that closes on the peak
@@ -2031,9 +2386,14 @@ pub fn indent(
                     return Err(e);
                 }
                 step *= 0.5;
+                recovering = Some(0.0);
                 continue;
             }
         };
+        halvings = 0;
+        if let Some(longest) = recovering.as_mut() {
+            *longest = longest.max(next - push0);
+        }
         if forces.0 > target {
             let back = push0 + (next - push0) * (target - force0) / (forces.0 - force0);
             if points.len() + 1 < loading.steps / 2 {
@@ -2065,6 +2425,9 @@ pub fn indent(
             let remaining = loading.steps.saturating_sub(points.len()).max(1);
             step = ((target - forces.0) / stiffness / remaining as f64).max(0.25 * step);
         }
+        if let Some(longest) = recovering {
+            step = step.min(2.0 * longest);
+        }
     }
     let through_zero = |read: &dyn Fn(&Column) -> f64| -> f64 {
         let (mut sxy, mut sxx) = (0.0, 0.0);
@@ -2076,7 +2439,12 @@ pub fn indent(
         // Metres per pascal into mm per MPa.
         sxy / sxx * 1e9
     };
+    let crossed = points
+        .iter()
+        .map(|(_, c)| c.crossed)
+        .fold(start.crossed, f64::max);
     Ok(Compliance {
+        crossed,
         fat: through_zero(&|c| c.fat),
         deep: through_zero(&|c| c.deep),
         superficial: through_zero(&|c| c.superficial),
