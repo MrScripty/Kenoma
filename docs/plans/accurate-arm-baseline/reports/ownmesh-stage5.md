@@ -35,8 +35,9 @@ Written on 2026-12-01 by the own-mesh lane, on branch `worktree-agent-a7a80d4ebe
 
 1. **The full measured suite, run on the set and on the default (section 1).**
    - **Workspace:** default **1,567 passed, 55 failed, 150 ignored**; the set **1,497 / 125 / 150**.
-   - **Changed verdicts:** 75 tests newly fail and 5 newly pass.
-   - **The ignored rigs:** 4 more newly pass and 2 newly fail.
+     - After merging `d4559876` (tissue round 22, H2w): **1,569 / 56 / 151** and **1,501 / 124 / 151**.
+   - **Changed verdicts:** 75 tests newly fail and 5 newly pass (73 and 5 after the merge; section 6).
+   - **The ignored rigs and the carrying angle:** 3 more newly pass (two of them not counted, below) and 2 newly fail.
    - **Measured improvements, kept:**
      - Bottlang's humeral axis, 86.9°;
      - the signed forearm axis, 93.62°;
@@ -56,7 +57,7 @@ Written on 2026-12-01 by the own-mesh lane, on branch `worktree-agent-a7a80d4ebe
      - 5 model-own windows (the too-fast curl is one of the quotes);
      - 7 internal checks written for the atlas;
      - 7 tests not valid on a variant (atlas OBJ files, the atlas tissue);
-     - 3 consistency failures, traced in section 3.2.
+     - 3 consistency failures (two traced in section 3.2, one not traced).
 2. **The three behaviours traced on both variants (section 3).** None was a measured disagreement.
    - **The lab's weight curl does not stop where it should not.** Every run in the chapter completes on both variants. The only stop is step 7's last move, 8.5 kg in 0.5 s, which the chapter makes too fast on purpose and which stops on the default too. It stops 8.1 N·m short on the default, 8.3 on J28's variant and 9.3 on the set.
      - The growth comes from the arm's inertia about the elbow with the weight: 0.787, 0.800 and 0.829 kg·m², because the grip lies further out.
@@ -73,7 +74,7 @@ Written on 2026-12-01 by the own-mesh lane, on branch `worktree-agent-a7a80d4ebe
      - The same stall, 1.0–3.8 × 10⁻⁹ J at 400 iterations, happens on the default atlas elbow on other paths: in 1° steps, at 11°, for five plays.
      - **Fix:** T2's `rest` helper now splits a step whose search runs out into thirds, down to 1°. The default's T2 is unchanged (its steps never split), and J28's variant now passes T2 at every play.
    - **New: a model fault in both the default and the set.** Both biceps heads' path lengths **jump** where the radius's shaft wrap ends (stage 4b's rule: a path that would touch a finite cylinder beyond its end is "left straight").
-     - **On the set:** up to 16.8 mm at 55° of flexion in full pronation, and 3.2 mm (long head) and 2.0 mm (short head) in the whole-arm run. That run's energy account then fails to close by 6 mJ (three held-kilogram tests).
+     - **On the set:** up to 16.8 mm at 55° of flexion in full pronation, and 3.2 mm (long head) and 2.0 mm (short head) in the whole-arm run. That run's energy account then fails to close by 6 mJ (two held-kilogram tests; judged, the third's 0.16° end error too).
      - **On the default:** 6.1 mm at +70° and 7.4 mm at +80° of pronation, near 25–27° of flexion. No test crosses it. The default is not changed in this round (evaluation only); it is blocker 2, the first that touches the default.
 3. **What still blocks the set (section 4):** ten items, sized and ordered. The largest are the shoulder's measured insertions (a research lane, then a build) and the tissue on the mean bones. A trial build shows the tissue builds in under 3 minutes; its own fits and the long curl are the cost.
 4. **Recommendation (section 5): adopt the set as the default, not now.**
@@ -295,12 +296,31 @@ Sizes: **S** is under a round; **M** is one round; **L** is more than one round 
 
 ## 6. Checks
 
-| Check | Result |
-|---|---|
-| Workspace, default (`runs.sh off`) | **1,567 passed, 55 failed, 150 ignored** |
-| Workspace, the set (`VARIANT=mean-bones runs.sh on`) | **1,497 passed, 125 failed, 150 ignored** |
-| Failures | The default's 55 are the base's (J28's list), less none and plus none. The set's extra 70 net are section 1.3's |
-| Other checks | See the ledger entry; they were run after the last edits |
+Sections 1–3 were measured at `bbf0dd3d` (J28). `feature/accurate-arm-baseline` then moved to `d4559876` (tissue round 22, hand round H2w). It was merged (conflicts in the ledger and data requests only, both sides kept), and every check below was run again on the merge. The variant was rebuilt first.
+
+| Check | Before the merge | After the merge |
+|---|---|---|
+| Workspace, default (`runs.sh off`) | 1,567 passed, 55 failed, 150 ignored | **1,569 passed, 56 failed, 151 ignored** |
+| Workspace, the set (`VARIANT=mean-bones runs.sh on`) | 1,497 / 125 / 150 | **1,501 / 124 / 151** |
+| Verdicts, default → set | 75 pass → fail, 5 fail → pass | **73 pass → fail, 5 fail → pass** |
+| Rigs / seating / levers, default | 46 / 23; 4 / 5; 1 / 1 | the same |
+| Rigs / seating / levers, the set | 36 / 33; 6 / 3; 0 / 2 | the same verdicts |
+| `arm_builder --check`, `--volume --check` | pass | pass |
+| `KENOMA_VARIANTS=mean-bones arm_builder --variants`; `collect_fits.py --check` | pass | pass |
+| clippy (`--workspace --all-targets -D warnings`) | clean (`biomech_arm`, all targets) | clean |
+| `sources.py check` | 2,642 ok | 2,642 ok |
+| `./book/build.sh` | built | built |
+| `node tools/labcheck/labcheck.mjs` | 113, 0 failed | 113, 0 failed |
+
+- **What the merge changed.**
+  - The default's new failure, `tissue_muscles::a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone`, comes from tissue round 22. That round's report expects 56 failures.
+  - The new tests are tissue round 22's and H2w's.
+  - Against the default, two of section 1.3's "not valid on a variant" tests leave the list:
+    - `bone_strain::the_joined_frame_bends_the_forearm_bones` now passes on the set;
+    - the tissue test now fails on both.
+  - The 18 measured regressions and the 5 gains are unchanged.
+- **The default's 56 failures** are the base's: J28's 55 and tissue round 22's one. This round adds none (its harness change leaves the default's T2 unchanged).
+- **Proofs** were not touched.
 
 ## 7. Data requests (`data-requests.md` 1.OM5; listed, never sent)
 

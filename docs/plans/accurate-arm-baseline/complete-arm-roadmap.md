@@ -412,8 +412,8 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - **Next:** the three-heads tissue test re-run (or `TISSUE_ANGLES=120` alone) to see whether its solver stop is E4's; the medial head's own line of action (deep insertion; its lever now equals the superficial heads'); the triceps's operating length in living arms (rest, Pinter); the rest's shift on the real elbow traced; Berton 2013 and Ettema's S-p screw for the supinator; the trochlea and olecranon as two surfaces once the path solver can wrap overlapping surfaces.
   - **Stage 5, the set evaluated as the candidate default, 2026-12-01** (`reports/ownmesh-stage5.md`; evaluation only, no default changed).
     - **Full suite, default against `mean-bones`:**
-      - workspace 1,567 / 55 / 150 against 1,497 / 125 / 150;
-      - 75 tests newly fail and 5 newly pass, plus 4 newly passing and 2 newly failing in the ignored rigs.
+      - workspace 1,567 / 55 / 150 against 1,497 / 125 / 150 (after the merge of `d4559876`: 1,569 / 56 / 151 against 1,501 / 124 / 151);
+      - 75 tests newly fail and 5 newly pass (73 and 5 after merging tissue round 22 and H2w), plus 3 newly passing and 2 newly failing among the ignored rigs and the carrying angle.
     - **Measured gains:**
       - Bottlang's humeral axis, 86.9°;
       - the signed forearm axis, 93.6°;

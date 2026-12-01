@@ -4654,7 +4654,13 @@ Branch `worktree-agent-a7a80d4ebe2fc209f` from `main`, fast-forwarded to `featur
   - `sources.py check` 2,642 ok;
   - book built;
   - labcheck 113, 0 failed.
-  - After the merge: see the report, section 6.
+  - After the merge of `d4559876`:
+    - workspace default **1,569 / 56 / 151**, the set **1,501 / 124 / 151**: 73 pass → fail and 5 fail → pass, with the same 18 measured regressions and 5 gains;
+    - the rigs, seating and levers verdicts are unchanged;
+    - the default's new failure is tissue round 22's `tissue_muscles` test;
+    - `arm_builder --check`, `--volume --check`, the variant build and `collect_fits.py --check` pass;
+    - clippy (`--workspace --all-targets -D warnings`) is clean;
+    - `sources.py check` 2,642 ok; book built; labcheck 113, 0 failed.
 - **Records:**
   - chapters `joints/real-elbow.md` (J28's lost rest corrected), `accuracy/disagreements.md` (the biceps's path jump), `arm/bone-shapes.md` (stage 5);
   - `book-pass-numbers.md` "OM5";
