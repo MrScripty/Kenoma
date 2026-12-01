@@ -454,7 +454,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - **Stage 7, the shoulder's measured sites and capsule ends, staged, 2026-12-01** (`reports/ownmesh-stage7.md`; `[shoulder_sites]`, off by default; variants `shoulder-sites`, `shoulder-capsule`, `mean-bones-shoulder`).
     - R54a's sites in four stages: shaft insertions (share of the humerus's length), the cuff on a new head frame (articular axis, 76° margin, clock; ray from the head's centre), the capsule's humeral ends on the same frame, the scapular origins (ISB frame). New tests against the deposit, `moatshe2018` and `nourissat2024`.
     - Every site lands where measured, except the biceps short head (9.5 mm off the atlas coracoid).
-    - **`capsule`: no measured verdict changes** on the default; the IGHL lengths become a passing check (39.2 / 49.1 mm); sheet factor 12.10. Recommended to flip once T24 has merged.
+    - **`capsule`: no verdict changes** over the whole workspace (1,577 / 59 / 151, as the default); the IGHL lengths become a passing check (39.2 / 49.1 mm); sheet factor 12.10. Recommended to flip once T24 has merged.
     - **`head`, `origins`, `shaft`: each regresses a measured check** (teres minor's line through the head; subscapularis superior's flexion sign; the inferior adductors' levers and latissimus's rotation), so they stay staged.
     - On the set: the shaft and Moatshe checks pass, the capsule's mid-range pull is gone; pooled adduction 1.30 fails; a moving-girdle wrap stop (not traced).
   - **Stage 1b, the hand bones, done 2026-11-28** (`reports/ownmesh-stage2b.md`, `tools/research/ownmesh2b/`).

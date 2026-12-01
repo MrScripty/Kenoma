@@ -44,7 +44,7 @@ Written on 2026-12-01 by the own-mesh lane, on branch `worktree-agent-a4821ae7cb
    - **On the mean bones, all stages together:** the shaft and Moatshe checks pass and the capsule no longer pulls in mid-range (stage 5's row 20). Ackland's lists gain the same two wrong-signed levers as on the atlas (subscapularis superior, teres minor); pooled adduction strength rises to 1.30 (fails, 1 ± 0.23); the anterior inferior band measures 34.5 mm (−2.1 SD).
    - **The supraspinatus fibre-length failure (R54a's judgement):** its measured origin helps a little (0.38 → 0.39 of optimal at the shortest, girdle fixed; 0.42 → 0.44 moving), not enough to pass. The head stage makes it worse (0.35).
 5. **Recommendation (section 5).** Flip the `capsule` stage once T24 has merged: it changes no measured verdict on the default, and it replaces a rule that is not like for like. Keep `head`, `origins` and `shaft` staged: each regresses a measured check, for the causes above.
-6. **Workspace (section 4).** Default 1,572 / 59 / 151 (stage 5's base plus this round's six tests, three of which fail on the committed model); `shoulder-sites` 1,555 / 76 / 151: 20 newly fail (4 measured, 5 model-own windows, 11 quotes), 3 newly pass. The `origins` stage also moves the biceps's and triceps's scapular origins, so the elbow's quotes move and the weight-curl lab stops at its start (7.1 N·m short).
+6. **Workspace (sections 4 and 6).** `shoulder-capsule` changes no verdict over the whole workspace (after the merge: 1,577 / 59 / 151, as the default). Before the merge: default 1,572 / 59 / 151 (stage 5's base plus this round's six tests, three of which fail on the committed model); `shoulder-sites` 1,555 / 76 / 151: 20 newly fail (4 measured, 5 model-own windows, 11 quotes), 3 newly pass. The `origins` stage also moves the biceps's and triceps's scapular origins, so the elbow's quotes move and the weight-curl lab stops at its start (7.1 N·m short).
 
 ## 1. What was built
 
@@ -194,7 +194,7 @@ Runs: `tools/research/ownmesh7/runs.sh default` and `runs.sh shoulder-sites` (th
   - **Lab and chapter quotes (11):** `arm.rs` `elbow_strength_steps_read_as_the_chapter_says` (16 against 17 %), `weight_curl_gives_the_numbers_its_chapter_quotes`, `whole_arm_worked_example_and_steps_read_as_the_chapter_says`; `arm_catchup` `beside_the_bodies_reproduces_the_worked_example` (57.2 N·m); `arm_part` `fit_to_person_*` ×3 (the elbow's bending 67.0 against 69.8 N·m; shoulder ratios 0.57 against 0.60), `joint_levers_*` ×3; `joints.rs` `flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives`.
   - **The weight curl stops at its start** (0.02 s, 7.1 N·m short), not only at the chapter's deliberately too-fast move. A targeted run per stage (`local/om7/quotes.sh`) puts every elbow quote, the curl and `beside_the_bodies` on the **`origins` stage**: it moves the biceps's two heads' and triceps long head's origins on the scapula (7.0, 3.9 and 10.4 mm), so their tendon slack lengths and the elbow's flexion strength change (69.8 → 67.0 N·m at the model's size). `fit_to_person`'s shoulder ratios move with `shaft` and `head` too. **The `capsule` stage changes none of these.**
 - Counted: 4 measured + 5 model-own windows + 11 quotes = 20 newly failing; 2 measured gains + 1 not counted = 3 newly passing.
-- `shoulder-capsule` alone was not run through the whole workspace; its targeted runs (`atlas_shoulder`, `shoulder_sites`, the shoulder labs, Ackland's lists and the elbow quotes above) change no verdict.
+- `shoulder-capsule` alone, run through the whole workspace after the merge (section 6), changes no verdict.
 
 ## 5. Recommendation
 
@@ -207,7 +207,24 @@ Runs: `tools/research/ownmesh7/runs.sh default` and `runs.sh shoulder-sites` (th
 
 ## 6. Checks
 
-CHECKS-PLACEHOLDER
+Sections 1–4 were measured at `8120406a` plus this round's commits. `feature/accurate-arm-baseline` then moved to `95611bac` (soft-tissue round ST7, lane GPU3); it was merged (`f58526d5`; conflicts in the ledger and the book pass only, both sides kept) and the checks below run again on the merge.
+
+| Check | Before the merge | After the merge |
+|---|---|---|
+| `arm_builder --check`, `--volume --check` | pass | pass |
+| The variants `shoulder-sites`, `shoulder-capsule`, `mean-bones`, `mean-bones-shoulder` build; `collect_fits.py --check` | pass | pass |
+| clippy (`-p arm_builder -p biomech_arm --all-targets -D warnings`) | clean | clean |
+| rustfmt on the changed files (two base hunks of `muscles.rs` left as they were) | clean | — |
+| Workspace, default | 1,572 / 59 / 151 | **1,577 / 59 / 151** (the merge's five new tests pass; no verdict of ours changed) |
+| Workspace, `shoulder-sites` | 1,555 / 76 / 151 (section 4) | not re-run |
+| Workspace, **`shoulder-capsule`** | — | **1,577 / 59 / 151: no test changes verdict against the default** |
+| `sources.py check` | 2,648 ok | 2,651 ok |
+| `./book/build.sh` | built | built |
+| `node tools/labcheck/labcheck.mjs` | 113, 0 failed | 113, 0 failed |
+
+- **The default's 59 failures:** stage 5's 56 (the base's) and this round's three new measured tests, which fail on the committed model (section 4).
+- **The `capsule` stage over the whole workspace** (after the merge) changes no verdict: the evidence for section 5's recommendation.
+- Proofs were not touched.
 
 ## 7. Data requests (`data-requests.md` 1.OM7; listed, never sent)
 

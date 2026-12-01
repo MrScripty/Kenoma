@@ -4763,6 +4763,9 @@ Branch `worktree-agent-a4821ae7cb0a86bf1`, fast-forwarded to `feature/accurate-a
   - Supraspinatus's fibre-length failure: 0.38 → 0.39 with its measured origin, not passed.
 - **On the set:** shaft and Moatshe pass; the capsule's mid-range pull (stage 5 row 20) gone; pooled adduction 1.30 fails (1 ± 0.23); anterior IGHL 34.5 mm (−2.1 SD); the moving-girdle fibre test stops on `Wrap(PointInside)` (not traced).
 - **Recommendation:** flip `capsule` once T24 has merged; keep the other three staged (causes in report section 3.1).
-- **Workspace:** WORKSPACE-LEDGER
-- **Checks:** CHECKS-LEDGER
+- **Workspace** (`tools/research/ownmesh7/runs.sh`):
+  - default 1,572 / 59 / 151 (stage 5's 56 plus the three new measured tests failing on the committed model);
+  - `shoulder-sites` 1,555 / 76 / 151: 20 newly fail (4 measured, 5 model-own windows, 11 quotes; the `origins` stage moves the biceps's and triceps's scapular origins, so the elbow's quotes move and the weight-curl lab stops at its start, 7.1 N·m short), 3 newly pass;
+  - after merging `95611bac`: default 1,577 / 59 / 151; **`shoulder-capsule` 1,577 / 59 / 151, no verdict changed.**
+- **Checks** (before and after merging `95611bac`, ST7 and GPU3; conflicts in the ledger and book pass, both kept): `arm_builder --check` and `--volume --check` pass; the four variants build; `collect_fits.py --check` passes; clippy (`arm_builder`, `biomech_arm`, all targets) clean; `sources.py check` 2,651 ok; book built; labcheck 113, 0 failed. Proofs not touched. The nested baseline worktree `local/om7/base` was removed unused.
 - **Records:** chapters `arm/anatomy.md` (measured sites, staged), `arm/shoulder-girdle.md` (the capsule's ends); `book-pass-numbers.md` "OM7"; `data-requests.md` 1.OM7; roadmap (own-mesh stage 7). No new registry entries.
