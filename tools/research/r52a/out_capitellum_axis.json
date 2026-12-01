@@ -1,0 +1,4047 @@
+{
+ "arms": [
+  {
+   "capitellum": {
+    "patch": {
+     "ct_to_flexion_axis_deg": 11.240448376099351,
+     "from_flexion_axis_mm": 3.920576798495302,
+     "points": 7580,
+     "radius": 9.749820106221115,
+     "rms": 0.5336212039401493
+    },
+    "window": {
+     "ct_to_flexion_axis_deg": 9.306470776362264,
+     "from_flexion_axis_mm": 3.3038691131084357,
+     "points": 5323,
+     "radius": 10.326910984023884,
+     "rms": 0.3911050317243754
+    }
+   },
+   "flexion_axis_rms": 0.7444100586858488,
+   "model": {
+    "along_axis": 13.852247034787622,
+    "anterior": -1.6098217902260592,
+    "flexion_to_forearm_deg": 85.57922003918287,
+    "lateral": 3.267143423112683,
+    "play_centre_offset_mm": 0.4
+   },
+   "name": "atlas (seated)",
+   "radial_head": {
+    "dish_plane_tilt_deg": 5.309232568199135,
+    "dish_radius": 7.344333971611363,
+    "dish_rms": 0.137610511354308,
+    "wall_radius": 10.354446134461966,
+    "wall_scatter": 0.18906153414634785,
+    "wallh_radius": 10.270224427833892,
+    "wallh_scatter": 0.10132390491473271
+   },
+   "readings": {
+    "patch/dish/dome": {
+     "along_axis_from_head": 9.65381824732758,
+     "ct": {
+      "anterior": -1.5513274733688056,
+      "lateral": 1.5504227178771917
+     },
+     "flexion": {
+      "anterior": -1.516741783650147,
+      "lateral": 1.5842733020120965
+     },
+     "flexion_to_forearm_deg": 79.11924905943644,
+     "tew": {
+      "anterior": -1.5633296834193295,
+      "lateral": 1.5383198089729453
+     }
+    },
+    "patch/dish/head": {
+     "along_axis_from_head": 9.66862118490007,
+     "ct": {
+      "anterior": -1.4221504794834523,
+      "lateral": 1.5817353390438103
+     },
+     "flexion": {
+      "anterior": -1.391171200428447,
+      "lateral": 1.60904983147618
+     },
+     "flexion_to_forearm_deg": 79.2882526766897,
+     "tew": {
+      "anterior": -1.4356354857001203,
+      "lateral": 1.5695061074343195
+     }
+    },
+    "patch/wall/dome": {
+     "along_axis_from_head": 13.659244090059921,
+     "ct": {
+      "anterior": -1.9246525274540751,
+      "lateral": 1.0392370019147295
+     },
+     "flexion": {
+      "anterior": -1.9009154630492884,
+      "lateral": 1.0820449620621995
+     },
+     "flexion_to_forearm_deg": 79.00015505728558,
+     "tew": {
+      "anterior": -1.932578300271024,
+      "lateral": 1.0244227696149848
+     }
+    },
+    "patch/wall/head": {
+     "along_axis_from_head": 13.680650569833915,
+     "ct": {
+      "anterior": -1.739279005162202,
+      "lateral": 1.083493672213148
+     },
+     "flexion": {
+      "anterior": -1.7176086395728078,
+      "lateral": 1.11752877224204
+     },
+     "flexion_to_forearm_deg": 79.16880026700564,
+     "tew": {
+      "anterior": -1.7484045550617222,
+      "lateral": 1.0687055288354104
+     }
+    },
+    "patch/wallh/dome": {
+     "along_axis_from_head": 14.680604674984854,
+     "ct": {
+      "anterior": -1.9374409344561145,
+      "lateral": 1.04729360780179
+     },
+     "flexion": {
+      "anterior": -1.9135091698408042,
+      "lateral": 1.0904053981817166
+     },
+     "flexion_to_forearm_deg": 79.00213093141782,
+     "tew": {
+      "anterior": -1.9454249733838602,
+      "lateral": 1.0323870148268415
+     }
+    },
+    "patch/wallh/head": {
+     "along_axis_from_head": 14.702148304729414,
+     "ct": {
+      "anterior": -1.7373208646965796,
+      "lateral": 1.0950827993662273
+     },
+     "flexion": {
+      "anterior": -1.7154247561166924,
+      "lateral": 1.1290739703313644
+     },
+     "flexion_to_forearm_deg": 79.17160445045397,
+     "tew": {
+      "anterior": -1.746545266462221,
+      "lateral": 1.0803100279902307
+     }
+    },
+    "window/dish/dome": {
+     "along_axis_from_head": 10.344456216420403,
+     "ct": {
+      "anterior": -2.093345524638001,
+      "lateral": 2.641691712122316
+     },
+     "flexion": {
+      "anterior": -2.1116507141831398,
+      "lateral": 2.627082383311858
+     },
+     "flexion_to_forearm_deg": 79.11924905943644,
+     "tew": {
+      "anterior": -2.189083529020617,
+      "lateral": 2.562917066623171
+     }
+    },
+    "window/dish/head": {
+     "along_axis_from_head": 10.36412179644793,
+     "ct": {
+      "anterior": -1.9550821397050306,
+      "lateral": 2.670400385008905
+     },
+     "flexion": {
+      "anterior": -1.979448304093018,
+      "lateral": 2.6523892626597223
+     },
+     "flexion_to_forearm_deg": 79.2882526766897,
+     "tew": {
+      "anterior": -2.0528668867131388,
+      "lateral": 2.595981882580465
+     }
+    },
+    "window/wall/dome": {
+     "along_axis_from_head": 14.351101784703054,
+     "ct": {
+      "anterior": -2.482346602883807,
+      "lateral": 2.1402477766618127
+     },
+     "flexion": {
+      "anterior": -2.4966031777055426,
+      "lateral": 2.123600191991233
+     },
+     "flexion_to_forearm_deg": 79.00015505728558,
+     "tew": {
+      "anterior": -2.5593015736481095,
+      "lateral": 2.047603637786602
+     }
+    },
+    "window/wall/head": {
+     "along_axis_from_head": 14.377509789893846,
+     "ct": {
+      "anterior": -2.28720263789359,
+      "lateral": 2.1800788912287192
+     },
+     "flexion": {
+      "anterior": -2.306575209771643,
+      "lateral": 2.1595718743388335
+     },
+     "flexion_to_forearm_deg": 79.16880026700564,
+     "tew": {
+      "anterior": -2.366488646664146,
+      "lateral": 2.0937457734830502
+     }
+    },
+    "window/wallh/dome": {
+     "along_axis_from_head": 15.372395406877082,
+     "ct": {
+      "anterior": -2.494927878372106,
+      "lateral": 2.148700874690605
+     },
+     "flexion": {
+      "anterior": -2.5092223877661284,
+      "lateral": 2.131990519657101
+     },
+     "flexion_to_forearm_deg": 79.00213093141782,
+     "tew": {
+      "anterior": -2.572181948327743,
+      "lateral": 2.0555925160088035
+     }
+    },
+    "window/wallh/head": {
+     "along_axis_from_head": 15.39896198015997,
+     "ct": {
+      "anterior": -2.2849075489048647,
+      "lateral": 2.1916406044548875
+     },
+     "flexion": {
+      "anterior": -2.304386717614214,
+      "lateral": 2.1711501334133976
+     },
+     "flexion_to_forearm_deg": 79.17160445045397,
+     "tew": {
+      "anterior": -2.364624292350225,
+      "lateral": 2.105384288476814
+     }
+    }
+   },
+   "sex": "not applicable",
+   "trochlear_groove": {
+    "points": 47,
+    "radius": 8.768358099393687
+   },
+   "ulnar_head_radius": 6.157341210753947,
+   "wall_less_dish_mm": 0.5663841614283387
+  },
+  {
+   "capitellum": {
+    "patch": {
+     "ct_to_flexion_axis_deg": 9.61015622178992,
+     "from_flexion_axis_mm": 3.957298639006127,
+     "points": 10299,
+     "radius": 10.968261379011745,
+     "rms": 0.4268044728445078
+    },
+    "window": {
+     "ct_to_flexion_axis_deg": 12.649953916421293,
+     "from_flexion_axis_mm": 4.945807024147959,
+     "points": 7612,
+     "radius": 10.16077520435724,
+     "rms": 0.36679970867813916
+    }
+   },
+   "flexion_axis_rms": 1.61171473497644,
+   "model": {
+    "along_axis": 15.510897310742676,
+    "anterior": 0.11564059436998447,
+    "flexion_to_forearm_deg": 86.3794571592124,
+    "lateral": -0.33204004396239856,
+    "play_centre_offset_mm": 0.6
+   },
+   "name": "mean-bones variant (seated)",
+   "radial_head": {
+    "dish_plane_tilt_deg": 5.23135735809263,
+    "dish_radius": 8.322989647759679,
+    "dish_rms": 0.2504218674370532,
+    "wall_radius": 10.898539111290837,
+    "wall_scatter": 0.35467756832209546,
+    "wallh_radius": 10.769785444733111,
+    "wallh_scatter": 0.20440510490990652
+   },
+   "readings": {
+    "patch/dish/dome": {
+     "along_axis_from_head": 11.474788974949588,
+     "ct": {
+      "anterior": 2.5636932451890866,
+      "lateral": -1.8490906050375004
+     },
+     "flexion": {
+      "anterior": 2.3811709458407875,
+      "lateral": -2.078866048534583
+     },
+     "flexion_to_forearm_deg": 89.45901634471909,
+     "tew": {
+      "anterior": 2.646796585204152,
+      "lateral": -1.7280413645563417
+     }
+    },
+    "patch/dish/head": {
+     "along_axis_from_head": 11.432742839815539,
+     "ct": {
+      "anterior": 2.7151392034039796,
+      "lateral": -1.8928421501741886
+     },
+     "flexion": {
+      "anterior": 2.5319670220044945,
+      "lateral": -2.1316602212404607
+     },
+     "flexion_to_forearm_deg": 89.19302262053719,
+     "tew": {
+      "anterior": 2.8004015101293045,
+      "lateral": -1.7642515924331053
+     }
+    },
+    "patch/wall/dome": {
+     "along_axis_from_head": 15.474727784093531,
+     "ct": {
+      "anterior": 0.2838373179969569,
+      "lateral": -1.351148949576767
+     },
+     "flexion": {
+      "anterior": 0.15553082029192328,
+      "lateral": -1.3718517671269836
+     },
+     "flexion_to_forearm_deg": 89.6240740534473,
+     "tew": {
+      "anterior": 0.34611609598537363,
+      "lateral": -1.3365518153554505
+     }
+    },
+    "patch/wall/head": {
+     "along_axis_from_head": 15.464790941868646,
+     "ct": {
+      "anterior": 0.49059144789716896,
+      "lateral": -1.4046096448387604
+     },
+     "flexion": {
+      "anterior": 0.35907817520647617,
+      "lateral": -1.4438390101442393
+     },
+     "flexion_to_forearm_deg": 89.35734200287224,
+     "tew": {
+      "anterior": 0.5553602755228159,
+      "lateral": -1.3802837344166352
+     }
+    },
+    "patch/wallh/dome": {
+     "along_axis_from_head": 16.787996114543333,
+     "ct": {
+      "anterior": 0.14944826599898567,
+      "lateral": -1.2157862311873249
+     },
+     "flexion": {
+      "anterior": 0.034372069123664195,
+      "lateral": -1.22445477867455
+     },
+     "flexion_to_forearm_deg": 89.65847937055644,
+     "tew": {
+      "anterior": 0.20559564789568735,
+      "lateral": -1.2075600911429363
+     }
+    },
+    "patch/wallh/head": {
+     "along_axis_from_head": 16.78017771721725,
+     "ct": {
+      "anterior": 0.37530447191314903,
+      "lateral": -1.2736038701434562
+     },
+     "flexion": {
+      "anterior": 0.25626549435305207,
+      "lateral": -1.3027848099691612
+     },
+     "flexion_to_forearm_deg": 89.39103053301419,
+     "tew": {
+      "anterior": 0.4341030345333131,
+      "lateral": -1.2547807856718904
+     }
+    },
+    "window/dish/dome": {
+     "along_axis_from_head": 10.712692091676807,
+     "ct": {
+      "anterior": 3.2019258507181907,
+      "lateral": -1.328526392401443
+     },
+     "flexion": {
+      "anterior": 3.006742061864532,
+      "lateral": -1.725344516964431
+     },
+     "flexion_to_forearm_deg": 89.45901634471909,
+     "tew": {
+      "anterior": 3.2172113579166077,
+      "lateral": -1.2910703339853251
+     }
+    },
+    "window/dish/head": {
+     "along_axis_from_head": 10.664143776882542,
+     "ct": {
+      "anterior": 3.3443330722752287,
+      "lateral": -1.3676831458868235
+     },
+     "flexion": {
+      "anterior": 3.147428671814027,
+      "lateral": -1.7744896848671
+     },
+     "flexion_to_forearm_deg": 89.19302262053719,
+     "tew": {
+      "anterior": 3.361060382252577,
+      "lateral": -1.326044491225279
+     }
+    },
+    "window/wall/dome": {
+     "along_axis_from_head": 14.717319035363419,
+     "ct": {
+      "anterior": 0.9130769512365324,
+      "lateral": -0.9103910796082191
+     },
+     "flexion": {
+      "anterior": 0.7880161136937385,
+      "lateral": -1.0205645698674026
+     },
+     "flexion_to_forearm_deg": 89.6240740534473,
+     "tew": {
+      "anterior": 0.9231732896584866,
+      "lateral": -0.9001513839186982
+     }
+    },
+    "window/wall/head": {
+     "along_axis_from_head": 14.700776628440435,
+     "ct": {
+      "anterior": 1.1114210329689256,
+      "lateral": -0.9559868375420979
+     },
+     "flexion": {
+      "anterior": 0.9815210361033213,
+      "lateral": -1.0889370972494776
+     },
+     "flexion_to_forearm_deg": 89.35734200287224,
+     "tew": {
+      "anterior": 1.1227229861686037,
+      "lateral": -0.9426879878348449
+     }
+    },
+    "window/wallh/dome": {
+     "along_axis_from_head": 16.030688831843115,
+     "ct": {
+      "anterior": 0.7744278617640145,
+      "lateral": -0.7801793567182844
+     },
+     "flexion": {
+      "anterior": 0.6672322609987199,
+      "lateral": -0.8736243194922378
+     },
+     "flexion_to_forearm_deg": 89.65847937055644,
+     "tew": {
+      "anterior": 0.7830568748084976,
+      "lateral": -0.771518160862652
+     }
+    },
+    "window/wallh/head": {
+     "along_axis_from_head": 16.016221673393883,
+     "ct": {
+      "anterior": 0.9920450464136726,
+      "lateral": -0.8293929706112739
+     },
+     "flexion": {
+      "anterior": 0.8790374115073092,
+      "lateral": -0.9483350162172806
+     },
+     "flexion_to_forearm_deg": 89.39103053301419,
+     "tew": {
+      "anterior": 1.00182638758803,
+      "lateral": -0.8175511989750968
+     }
+    }
+   },
+   "sex": "not applicable",
+   "trochlear_groove": {
+    "points": 53,
+    "radius": 10.442935194404804
+   },
+   "ulnar_head_radius": 7.349312434791229,
+   "wall_less_dish_mm": 2.1702601647174298
+  }
+ ],
+ "donors": [
+  {
+   "age": 56.0,
+   "capitellum": {
+    "patch": {
+     "ct_to_flexion_axis_deg": 3.7385699835610815,
+     "from_flexion_axis_mm": 1.873364481359499,
+     "points": 16577,
+     "radius": 10.844102217828459,
+     "rms": 0.3549136991771695
+    },
+    "window": {
+     "ct_to_flexion_axis_deg": 4.76042863653311,
+     "from_flexion_axis_mm": 2.208764362907198,
+     "points": 12222,
+     "radius": 10.56542855562597,
+     "rms": 0.2410380532718125
+    }
+   },
+   "donor": "004",
+   "flexion_axis_rms": 1.4019429636177554,
+   "name": "MULTIS 004",
+   "radial_head": {
+    "dish_plane_tilt_deg": 8.679638903141454,
+    "dish_radius": 7.965510432044619,
+    "dish_rms": 0.2930801070496283,
+    "wall_radius": 10.470847575166745,
+    "wall_scatter": 0.56266548170156,
+    "wallh_radius": 10.413481486187216,
+    "wallh_scatter": 0.3658087039923233
+   },
+   "readings": {
+    "patch/dish/dome": {
+     "along_axis_from_head": 10.650675731468379,
+     "ct": {
+      "anterior": 2.897280478165775,
+      "lateral": -0.505917713627953
+     },
+     "flexion": {
+      "anterior": 2.8653037242110875,
+      "lateral": -0.663491876472582
+     },
+     "flexion_to_forearm_deg": 85.1834294804668,
+     "tew": {
+      "anterior": 2.8865629238774604,
+      "lateral": -0.563862916513438
+     }
+    },
+    "patch/dish/head": {
+     "along_axis_from_head": 10.635198464741071,
+     "ct": {
+      "anterior": 2.9454259368243645,
+      "lateral": -0.5514527226009603
+     },
+     "flexion": {
+      "anterior": 2.9110206700013697,
+      "lateral": -0.7110504295804013
+     },
+     "flexion_to_forearm_deg": 85.43394846660537,
+     "tew": {
+      "anterior": 2.933730260988971,
+      "lateral": -0.610623296590694
+     }
+    },
+    "patch/wall/dome": {
+     "along_axis_from_head": 14.338335781590146,
+     "ct": {
+      "anterior": 0.6472157948973399,
+      "lateral": 0.36925634384635386
+     },
+     "flexion": {
+      "anterior": 0.6665590084881156,
+      "lateral": 0.3330729962616493
+     },
+     "flexion_to_forearm_deg": 84.92166908862332,
+     "tew": {
+      "anterior": 0.6544034920029909,
+      "lateral": 0.3563630203734161
+     }
+    },
+    "patch/wall/head": {
+     "along_axis_from_head": 14.33677260542769,
+     "ct": {
+      "anterior": 0.709787900935442,
+      "lateral": 0.31026426511516675
+     },
+     "flexion": {
+      "anterior": 0.7257414101588358,
+      "lateral": 0.27085454417908505
+     },
+     "flexion_to_forearm_deg": 85.16931261759402,
+     "tew": {
+      "anterior": 0.7158209048853682,
+      "lateral": 0.296079736981253
+     }
+    },
+    "patch/wallh/dome": {
+     "along_axis_from_head": 15.691686744028154,
+     "ct": {
+      "anterior": 0.35763410318556915,
+      "lateral": 0.33477233951814406
+     },
+     "flexion": {
+      "anterior": 0.3755330632007112,
+      "lateral": 0.3145625367250342
+     },
+     "flexion_to_forearm_deg": 84.92655469465163,
+     "tew": {
+      "anterior": 0.3641853070998024,
+      "lateral": 0.3276335348532266
+     }
+    },
+    "patch/wallh/head": {
+     "along_axis_from_head": 15.691230431651489,
+     "ct": {
+      "anterior": 0.4259702963296208,
+      "lateral": 0.2698970011611935
+     },
+     "flexion": {
+      "anterior": 0.4401482410638648,
+      "lateral": 0.24609878195419024
+     },
+     "flexion_to_forearm_deg": 85.17601264738924,
+     "tew": {
+      "anterior": 0.431248101426982,
+      "lateral": 0.26138125335718626
+     }
+    },
+    "window/dish/dome": {
+     "along_axis_from_head": 10.397944044729789,
+     "ct": {
+      "anterior": 3.1302063132625135,
+      "lateral": -0.22089835345437797
+     },
+     "flexion": {
+      "anterior": 3.108049467763175,
+      "lateral": -0.43245364154369054
+     },
+     "flexion_to_forearm_deg": 85.1834294804668,
+     "tew": {
+      "anterior": 3.1211617563505443,
+      "lateral": -0.32455652333937407
+     }
+    },
+    "window/dish/head": {
+     "along_axis_from_head": 10.38243310055295,
+     "ct": {
+      "anterior": 3.177897737378646,
+      "lateral": -0.2650978815177642
+     },
+     "flexion": {
+      "anterior": 3.152756998865412,
+      "lateral": -0.4789929249234125
+     },
+     "flexion_to_forearm_deg": 85.43394846660537,
+     "tew": {
+      "anterior": 3.167351614559375,
+      "lateral": -0.3703979829448911
+     }
+    },
+    "window/wall/dome": {
+     "along_axis_from_head": 14.087013328012945,
+     "ct": {
+      "anterior": 0.8710678849366424,
+      "lateral": 0.6241042763663789
+     },
+     "flexion": {
+      "anterior": 0.9116477293796428,
+      "lateral": 0.5631729978112754
+     },
+     "flexion_to_forearm_deg": 84.92166908862332,
+     "tew": {
+      "anterior": 0.8912285741897696,
+      "lateral": 0.5949596931679219
+     }
+    },
+    "window/wall/head": {
+     "along_axis_from_head": 14.085438982015253,
+     "ct": {
+      "anterior": 0.9334766544453226,
+      "lateral": 0.5667803199581386
+     },
+     "flexion": {
+      "anterior": 0.9698769581419454,
+      "lateral": 0.5019534655240555
+     },
+     "flexion_to_forearm_deg": 85.16931261759402,
+     "tew": {
+      "anterior": 0.9517216931290302,
+      "lateral": 0.535578579028226
+     }
+    },
+    "window/wallh/dome": {
+     "along_axis_from_head": 15.440711556307187,
+     "ct": {
+      "anterior": 0.5822517955038602,
+      "lateral": 0.58587476166924
+     },
+     "flexion": {
+      "anterior": 0.6209300091302141,
+      "lateral": 0.5447130561038628
+     },
+     "flexion_to_forearm_deg": 84.92655469465163,
+     "tew": {
+      "anterior": 0.6012979676068145,
+      "lateral": 0.566310112818385
+     }
+    },
+    "window/wallh/head": {
+     "along_axis_from_head": 15.440252481997632,
+     "ct": {
+      "anterior": 0.6505032088745668,
+      "lateral": 0.5227701428128482
+     },
+     "flexion": {
+      "anterior": 0.6845954105574528,
+      "lateral": 0.4772548279654661
+     },
+     "flexion_to_forearm_deg": 85.17601264738924,
+     "tew": {
+      "anterior": 0.6674394486613964,
+      "lateral": 0.5009666948443231
+     }
+    }
+   },
+   "rotation_proxy_deg": 23.936317034280503,
+   "sex": "F",
+   "stage1_capitellum_radius": 11.390963905025346,
+   "trochlear_groove": {
+    "points": 53,
+    "radius": 9.534800854233096
+   },
+   "ulnar_head_radius": 5.01440422531579,
+   "wall_less_dish_mm": 2.275081865911252
+  },
+  {
+   "age": 65.0,
+   "capitellum": {
+    "patch": {
+     "ct_to_flexion_axis_deg": 11.61089099276062,
+     "from_flexion_axis_mm": 4.9520260431940155,
+     "points": 13704,
+     "radius": 10.416829386229335,
+     "rms": 0.4517510271048707
+    },
+    "window": {
+     "ct_to_flexion_axis_deg": 9.410784205732773,
+     "from_flexion_axis_mm": 4.311604571751751,
+     "points": 10766,
+     "radius": 11.000293343427597,
+     "rms": 0.31256955173253786
+    }
+   },
+   "donor": "005",
+   "flexion_axis_rms": 1.541899181870903,
+   "name": "MULTIS 005",
+   "radial_head": {
+    "dish_plane_tilt_deg": 3.8030722594467,
+    "dish_radius": 7.937277481295456,
+    "dish_rms": 0.5176431126868504,
+    "wall_radius": 9.793562676141356,
+    "wall_scatter": 0.5015666337133395,
+    "wallh_radius": 9.716155459080834,
+    "wallh_scatter": 0.2862726623457459
+   },
+   "readings": {
+    "patch/dish/dome": {
+     "along_axis_from_head": 10.858217038508885,
+     "ct": {
+      "anterior": 3.171922900071912,
+      "lateral": -0.6463783356728259
+     },
+     "flexion": {
+      "anterior": 3.0381167524614154,
+      "lateral": -1.1174732369238574
+     },
+     "flexion_to_forearm_deg": 89.99201215789266,
+     "tew": {
+      "anterior": 3.1289808772451493,
+      "lateral": -0.8296857879112752
+     }
+    },
+    "patch/dish/head": {
+     "along_axis_from_head": 10.859911947527253,
+     "ct": {
+      "anterior": 3.157558238991485,
+      "lateral": -0.6869610989890337
+     },
+     "flexion": {
+      "anterior": 3.0175839909450572,
+      "lateral": -1.1559742392195982
+     },
+     "flexion_to_forearm_deg": 89.8048941889114,
+     "tew": {
+      "anterior": 3.112221293677568,
+      "lateral": -0.8695793254943204
+     }
+    },
+    "patch/wall/dome": {
+     "along_axis_from_head": 14.947389955514158,
+     "ct": {
+      "anterior": 0.6593251186461241,
+      "lateral": 0.7195674654183484
+     },
+     "flexion": {
+      "anterior": 0.7611982911465405,
+      "lateral": 0.6107897436286062
+     },
+     "flexion_to_forearm_deg": 89.57865984876925,
+     "tew": {
+      "anterior": 0.70051015176879,
+      "lateral": 0.679538429108449
+     }
+    },
+    "patch/wall/head": {
+     "along_axis_from_head": 14.950956904791413,
+     "ct": {
+      "anterior": 0.6377835043555279,
+      "lateral": 0.6626260364744491
+     },
+     "flexion": {
+      "anterior": 0.7313435964212665,
+      "lateral": 0.5576536618865364
+     },
+     "flexion_to_forearm_deg": 89.78234643374772,
+     "tew": {
+      "anterior": 0.6757017424533481,
+      "lateral": 0.6239136301503315
+     }
+    },
+    "patch/wallh/dome": {
+     "along_axis_from_head": 16.049711201133857,
+     "ct": {
+      "anterior": 0.5686353636664,
+      "lateral": 0.8821485394164805
+     },
+     "flexion": {
+      "anterior": 0.696360959459828,
+      "lateral": 0.7852475001850288
+     },
+     "flexion_to_forearm_deg": 89.53693467475256,
+     "tew": {
+      "anterior": 0.6195637037651445,
+      "lateral": 0.8471558530656949
+     }
+    },
+    "patch/wallh/head": {
+     "along_axis_from_head": 16.05377652719399,
+     "ct": {
+      "anterior": 0.5453240078716436,
+      "lateral": 0.820757457207869
+     },
+     "flexion": {
+      "anterior": 0.6641095620740467,
+      "lateral": 0.7279969551346607
+     },
+     "flexion_to_forearm_deg": 89.74131771471676,
+     "tew": {
+      "anterior": 0.592737416874539,
+      "lateral": 0.7871997407014424
+     }
+    },
+    "window/dish/dome": {
+     "along_axis_from_head": 11.47946032411662,
+     "ct": {
+      "anterior": 2.8178949154992337,
+      "lateral": -0.25983987570584494
+     },
+     "flexion": {
+      "anterior": 2.7591390462178773,
+      "lateral": -0.6286495362594061
+     },
+     "flexion_to_forearm_deg": 89.99201215789266,
+     "tew": {
+      "anterior": 2.8056927865897383,
+      "lateral": -0.3689668048504797
+     }
+    },
+    "window/dish/head": {
+     "along_axis_from_head": 11.482355518153124,
+     "ct": {
+      "anterior": 2.801779260352823,
+      "lateral": -0.30265918087209104
+     },
+     "flexion": {
+      "anterior": 2.737432184388312,
+      "lateral": -0.6693538969666295
+     },
+     "flexion_to_forearm_deg": 89.8048941889114,
+     "tew": {
+      "anterior": 2.7879175058477608,
+      "lateral": -0.411200175215161
+     }
+    },
+    "window/wall/dome": {
+     "along_axis_from_head": 15.562410913485886,
+     "ct": {
+      "anterior": 0.32561597575005674,
+      "lateral": 1.1575046833543254
+     },
+     "flexion": {
+      "anterior": 0.4763276995845776,
+      "lateral": 1.104062850683476
+     },
+     "flexion_to_forearm_deg": 89.57865984876925,
+     "tew": {
+      "anterior": 0.3705991955237503,
+      "lateral": 1.1438964515759318
+     }
+    },
+    "window/wall/head": {
+     "along_axis_from_head": 15.567157537594014,
+     "ct": {
+      "anterior": 0.30198572656951617,
+      "lateral": 1.0985841417541635
+     },
+     "flexion": {
+      "anterior": 0.44523836886238094,
+      "lateral": 1.04873509069651
+     },
+     "flexion_to_forearm_deg": 89.78234643374772,
+     "tew": {
+      "anterior": 0.3447134042890281,
+      "lateral": 1.0859351566594202
+     }
+    },
+    "window/wallh/dome": {
+     "along_axis_from_head": 16.664295652009802,
+     "ct": {
+      "anterior": 0.23792988838400367,
+      "lateral": 1.3222459692179327
+     },
+     "flexion": {
+      "anterior": 0.4113229420794507,
+      "lateral": 1.2789677369732981
+     },
+     "flexion_to_forearm_deg": 89.53693467475256,
+     "tew": {
+      "anterior": 0.28943258304498065,
+      "lateral": 1.31193514122132
+     }
+    },
+    "window/wallh/head": {
+     "along_axis_from_head": 16.669544457343616,
+     "ct": {
+      "anterior": 0.21244236142278056,
+      "lateral": 1.2589084320196118
+     },
+     "flexion": {
+      "anterior": 0.3778296582827146,
+      "lateral": 1.2195191455893308
+     },
+     "flexion_to_forearm_deg": 89.74131771471676,
+     "tew": {
+      "anterior": 0.26152208550088457,
+      "lateral": 1.249635305171966
+     }
+    }
+   },
+   "rotation_proxy_deg": 19.872392372397996,
+   "sex": "M",
+   "stage1_capitellum_radius": 11.04894547021259,
+   "trochlear_groove": {
+    "points": 50,
+    "radius": 10.18163347362103
+   },
+   "ulnar_head_radius": 5.569021493631625,
+   "wall_less_dish_mm": 2.726504482435255
+  },
+  {
+   "age": 55.0,
+   "capitellum": {
+    "patch": {
+     "ct_to_flexion_axis_deg": 11.156794393746242,
+     "from_flexion_axis_mm": 4.663200891955157,
+     "points": 15129,
+     "radius": 12.017205886027021,
+     "rms": 0.453097059152923
+    },
+    "window": {
+     "ct_to_flexion_axis_deg": 8.26961446650189,
+     "from_flexion_axis_mm": 3.92843114612766,
+     "points": 14297,
+     "radius": 12.749797967177571,
+     "rms": 0.326098576629561
+    }
+   },
+   "donor": "006",
+   "flexion_axis_rms": 1.3557685294991748,
+   "name": "MULTIS 006",
+   "radial_head": {
+    "dish_plane_tilt_deg": 7.949726564685412,
+    "dish_radius": 8.93936358213936,
+    "dish_rms": 0.5326247685642715,
+    "wall_radius": 11.429561123693627,
+    "wall_scatter": 0.37553019390303943,
+    "wallh_radius": 11.566892452510851,
+    "wallh_scatter": 0.30464949964655214
+   },
+   "readings": {
+    "patch/dish/dome": {
+     "along_axis_from_head": 12.232146701072892,
+     "ct": {
+      "anterior": -0.054458568437173865,
+      "lateral": -2.301781152912537
+     },
+     "flexion": {
+      "anterior": -0.1367233475858848,
+      "lateral": -2.298362229459165
+     },
+     "flexion_to_forearm_deg": 88.49349265213053,
+     "tew": {
+      "anterior": 0.05138499667694857,
+      "lateral": -2.301851818361926
+     }
+    },
+    "patch/dish/head": {
+     "along_axis_from_head": 12.228974277338121,
+     "ct": {
+      "anterior": 0.08448649554947199,
+      "lateral": -2.317676699719004
+     },
+     "flexion": {
+      "anterior": 0.006814842444318488,
+      "lateral": -2.31920607326582
+     },
+     "flexion_to_forearm_deg": 88.39594322676861,
+     "tew": {
+      "anterior": 0.19185256170809595,
+      "lateral": -2.3112671517841994
+     }
+    },
+    "patch/wall/dome": {
+     "along_axis_from_head": 15.62026874732562,
+     "ct": {
+      "anterior": -0.717919659344135,
+      "lateral": -0.6715297708839008
+     },
+     "flexion": {
+      "anterior": -0.7418153950587785,
+      "lateral": -0.6450354952326046
+     },
+     "flexion_to_forearm_deg": 88.89211806603207,
+     "tew": {
+      "anterior": -0.6863390324392823,
+      "lateral": -0.7037752503509149
+     }
+    },
+    "patch/wall/head": {
+     "along_axis_from_head": 15.626882666672984,
+     "ct": {
+      "anterior": -0.5339879196925561,
+      "lateral": -0.6888770810468067
+     },
+     "flexion": {
+      "anterior": -0.5570998094573065,
+      "lateral": -0.6703242002731103
+     },
+     "flexion_to_forearm_deg": 88.79994445636012,
+     "tew": {
+      "anterior": -0.5015100082907316,
+      "lateral": -0.7128691624368267
+     }
+    },
+    "patch/wallh/dome": {
+     "along_axis_from_head": 17.250391811912277,
+     "ct": {
+      "anterior": -0.6650942125271124,
+      "lateral": -0.4849832249016638
+     },
+     "flexion": {
+      "anterior": -0.6822352877947458,
+      "lateral": -0.4605584132992231
+     },
+     "flexion_to_forearm_deg": 88.93659718976699,
+     "tew": {
+      "anterior": -0.6421252796605537,
+      "lateral": -0.515008898169666
+     }
+    },
+    "patch/wallh/head": {
+     "along_axis_from_head": 17.2565284717566,
+     "ct": {
+      "anterior": -0.45985422288202477,
+      "lateral": -0.504317262856062
+     },
+     "flexion": {
+      "anterior": -0.4767040310746289,
+      "lateral": -0.4884210014672388
+     },
+     "flexion_to_forearm_deg": 88.84451403221858,
+     "tew": {
+      "anterior": -0.4359951199259497,
+      "lateral": -0.5250810064340721
+     }
+    },
+    "window/dish/dome": {
+     "along_axis_from_head": 13.073286958996276,
+     "ct": {
+      "anterior": -0.02090668299079022,
+      "lateral": -0.8319664028826558
+     },
+     "flexion": {
+      "anterior": -0.051947770667873754,
+      "lateral": -0.8306061726485188
+     },
+     "flexion_to_forearm_deg": 88.49349265213053,
+     "tew": {
+      "anterior": 0.016041260409622685,
+      "lateral": -0.8320744334995839
+     }
+    },
+    "window/dish/head": {
+     "along_axis_from_head": 13.071567753629315,
+     "ct": {
+      "anterior": 0.13132642443175324,
+      "lateral": -0.8487089782166337
+     },
+     "flexion": {
+      "anterior": 0.10095511663712951,
+      "lateral": -0.852854984088347
+     },
+     "flexion_to_forearm_deg": 88.39594322676861,
+     "tew": {
+      "anterior": 0.16868618150112027,
+      "lateral": -0.8420798843519076
+     }
+    },
+    "window/wall/dome": {
+     "along_axis_from_head": 16.45139032173655,
+     "ct": {
+      "anterior": -0.6898618151568793,
+      "lateral": 0.80308661749038
+     },
+     "flexion": {
+      "anterior": -0.6590831376433011,
+      "lateral": 0.8285329546119127
+     },
+     "flexion_to_forearm_deg": 88.89211806603207,
+     "tew": {
+      "anterior": -0.7248967561351969,
+      "lateral": 0.7716100907507324
+     }
+    },
+    "window/wall/head": {
+     "along_axis_from_head": 16.459340490283413,
+     "ct": {
+      "anterior": -0.4935026386836325,
+      "lateral": 0.784644332076611
+     },
+     "flexion": {
+      "anterior": -0.4648922163606497,
+      "lateral": 0.8019269352097744
+     },
+     "flexion_to_forearm_deg": 88.79994445636012,
+     "tew": {
+      "anterior": -0.527746941355998,
+      "lateral": 0.7620332985749689
+     }
+    },
+    "window/wallh/dome": {
+     "along_axis_from_head": 18.08034842738764,
+     "ct": {
+      "anterior": -0.6370735682056337,
+      "lateral": 0.990351836935105
+     },
+     "flexion": {
+      "anterior": -0.5993018113388764,
+      "lateral": 1.0136551835574743
+     },
+     "flexion_to_forearm_deg": 88.93659718976699,
+     "tew": {
+      "anterior": -0.6804903904351937,
+      "lateral": 0.9610371068550646
+     }
+    },
+    "window/wallh/head": {
+     "along_axis_from_head": 18.087809053751847,
+     "ct": {
+      "anterior": -0.4194219123562103,
+      "lateral": 0.9700039393805351
+     },
+     "flexion": {
+      "anterior": -0.38422086742755535,
+      "lateral": 0.9844778859941521
+     },
+     "flexion_to_forearm_deg": 88.84451403221858,
+     "tew": {
+      "anterior": -0.46194192982886595,
+      "lateral": 0.9504904189124058
+     }
+    }
+   },
+   "rotation_proxy_deg": 70.0314626845463,
+   "sex": "M",
+   "stage1_capitellum_radius": 12.261741023011007,
+   "trochlear_groove": {
+    "points": 52,
+    "radius": 10.961463109913984
+   },
+   "ulnar_head_radius": 8.050946414250081,
+   "wall_less_dish_mm": 1.6514105711281168
+  },
+  {
+   "age": 55.0,
+   "capitellum": {
+    "patch": {
+     "ct_to_flexion_axis_deg": 8.73457458096904,
+     "from_flexion_axis_mm": 2.482486202680734,
+     "points": 15130,
+     "radius": 9.609970844641863,
+     "rms": 0.43609644911264905
+    },
+    "window": {
+     "ct_to_flexion_axis_deg": 9.591444634658481,
+     "from_flexion_axis_mm": 2.651555016727432,
+     "points": 9110,
+     "radius": 9.528663010130165,
+     "rms": 0.3634567349797579
+    }
+   },
+   "donor": "007",
+   "flexion_axis_rms": 1.6082481790937815,
+   "name": "MULTIS 007",
+   "radial_head": {
+    "dish_plane_tilt_deg": 15.01105611940915,
+    "dish_radius": 7.202546034025718,
+    "dish_rms": 0.366981548165611,
+    "wall_radius": 9.416969294325884,
+    "wall_scatter": 0.8220807454741452,
+    "wallh_radius": 9.46153302966724,
+    "wallh_scatter": 0.1572455770076278
+   },
+   "readings": {
+    "patch/dish/dome": {
+     "along_axis_from_head": 9.81210050659106,
+     "ct": {
+      "anterior": 3.3214202859407367,
+      "lateral": 1.4332822925805002
+     },
+     "flexion": {
+      "anterior": 3.3311563944497773,
+      "lateral": 1.4105062643603608
+     },
+     "flexion_to_forearm_deg": 85.87409071359801,
+     "tew": {
+      "anterior": 3.1678365295761366,
+      "lateral": 1.7466947552352916
+     }
+    },
+    "patch/dish/head": {
+     "along_axis_from_head": 9.851727407170864,
+     "ct": {
+      "anterior": 3.2524665673675575,
+      "lateral": 1.3146769643082328
+     },
+     "flexion": {
+      "anterior": 3.2627513312601018,
+      "lateral": 1.2889406668605232
+     },
+     "flexion_to_forearm_deg": 86.59123183449027,
+     "tew": {
+      "anterior": 3.1124194163877137,
+      "lateral": 1.6185671653716358
+     }
+    },
+    "patch/wall/dome": {
+     "along_axis_from_head": 12.906089892952105,
+     "ct": {
+      "anterior": 1.8933397972711838,
+      "lateral": 1.6184264902075152
+     },
+     "flexion": {
+      "anterior": 1.9059976980176796,
+      "lateral": 1.6035001301177403
+     },
+     "flexion_to_forearm_deg": 85.8242213238969,
+     "tew": {
+      "anterior": 1.7302834235795996,
+      "lateral": 1.7916917051272978
+     }
+    },
+    "patch/wall/head": {
+     "along_axis_from_head": 12.938745543200335,
+     "ct": {
+      "anterior": 1.7995287127760158,
+      "lateral": 1.4566250022929554
+     },
+     "flexion": {
+      "anterior": 1.8124950200115921,
+      "lateral": 1.4404588809971062
+     },
+     "flexion_to_forearm_deg": 86.55105225046152,
+     "tew": {
+      "anterior": 1.6541980512454908,
+      "lateral": 1.6197804766899364
+     }
+    },
+    "patch/wallh/dome": {
+     "along_axis_from_head": 14.934371834152161,
+     "ct": {
+      "anterior": 1.8424392141843182,
+      "lateral": 1.542526028968643
+     },
+     "flexion": {
+      "anterior": 1.8545569912481397,
+      "lateral": 1.5279355923017646
+     },
+     "flexion_to_forearm_deg": 85.84387978703867,
+     "tew": {
+      "anterior": 1.6869205320960827,
+      "lateral": 1.7112182579678628
+     }
+    },
+    "patch/wallh/head": {
+     "along_axis_from_head": 14.965808443721455,
+     "ct": {
+      "anterior": 1.7332471378215333,
+      "lateral": 1.3527242415941116
+     },
+     "flexion": {
+      "anterior": 1.7453497929232544,
+      "lateral": 1.3370724045113092
+     },
+     "flexion_to_forearm_deg": 86.57866318137091,
+     "tew": {
+      "anterior": 1.5980807335015375,
+      "lateral": 1.5100153918997286
+     }
+    },
+    "window/dish/dome": {
+     "along_axis_from_head": 9.61083746941298,
+     "ct": {
+      "anterior": 3.1910213777785503,
+      "lateral": 1.2111151246935004
+     },
+     "flexion": {
+      "anterior": 3.18815216066826,
+      "lateral": 1.2186480538397357
+     },
+     "flexion_to_forearm_deg": 85.87409071359801,
+     "tew": {
+      "anterior": 3.0453920060370576,
+      "lateral": 1.541105060749155
+     }
+    },
+    "window/dish/head": {
+     "along_axis_from_head": 9.647097534520604,
+     "ct": {
+      "anterior": 3.1225207986273595,
+      "lateral": 1.0958955989324841
+     },
+     "flexion": {
+      "anterior": 3.1212329847865714,
+      "lateral": 1.0995580731822858
+     },
+     "flexion_to_forearm_deg": 86.59123183449027,
+     "tew": {
+      "anterior": 2.9911874538834384,
+      "lateral": 1.4155991372384833
+     }
+    },
+    "window/wall/dome": {
+     "along_axis_from_head": 12.704073890588614,
+     "ct": {
+      "anterior": 1.7661504410540594,
+      "lateral": 1.4091925988396707
+     },
+     "flexion": {
+      "anterior": 1.764387204051721,
+      "lateral": 1.4113996440549728
+     },
+     "flexion_to_forearm_deg": 85.8242213238969,
+     "tew": {
+      "anterior": 1.6092602661715034,
+      "lateral": 1.585998914495712
+     }
+    },
+    "window/wall/head": {
+     "along_axis_from_head": 12.733297472433946,
+     "ct": {
+      "anterior": 1.6724583846441208,
+      "lateral": 1.2508489152316056
+     },
+     "flexion": {
+      "anterior": 1.6724384897848867,
+      "lateral": 1.2508755153845454
+     },
+     "flexion_to_forearm_deg": 86.55105225046152,
+     "tew": {
+      "anterior": 1.5344498292505728,
+      "lateral": 1.4167581934174207
+     }
+    },
+    "window/wallh/dome": {
+     "along_axis_from_head": 14.732256893749174,
+     "ct": {
+      "anterior": 1.7146121304328588,
+      "lateral": 1.3338282876016962
+     },
+     "flexion": {
+      "anterior": 1.7129969137316465,
+      "lateral": 1.33590202940928
+     },
+     "flexion_to_forearm_deg": 85.84387978703867,
+     "tew": {
+      "anterior": 1.5659403286235631,
+      "lateral": 1.5055974049606708
+     }
+    },
+    "window/wallh/head": {
+     "along_axis_from_head": 14.760225243211684,
+     "ct": {
+      "anterior": 1.6053178566826298,
+      "lateral": 1.1476459343920222
+     },
+     "flexion": {
+      "anterior": 1.6053610964691936,
+      "lateral": 1.1475854485195771
+     },
+     "flexion_to_forearm_deg": 86.57866318137091,
+     "tew": {
+      "anterior": 1.4783897201827323,
+      "lateral": 1.3070961888739001
+     }
+    }
+   },
+   "rotation_proxy_deg": 60.48894609300781,
+   "sex": "F",
+   "stage1_capitellum_radius": 9.968894464090683,
+   "trochlear_groove": {
+    "points": 61,
+    "radius": 8.90364863715304
+   },
+   "ulnar_head_radius": 6.6593788667981135,
+   "wall_less_dish_mm": 1.3905130464841788
+  },
+  {
+   "age": 62.0,
+   "capitellum": {
+    "patch": {
+     "ct_to_flexion_axis_deg": 15.794125127904287,
+     "from_flexion_axis_mm": 5.396086728050449,
+     "points": 15252,
+     "radius": 10.367805071362856,
+     "rms": 0.44260000042650677
+    },
+    "window": {
+     "ct_to_flexion_axis_deg": 12.1000121031033,
+     "from_flexion_axis_mm": 4.143866794717573,
+     "points": 13254,
+     "radius": 11.457453350561183,
+     "rms": 0.28363219133824474
+    }
+   },
+   "donor": "008",
+   "flexion_axis_rms": 1.9834558994974334,
+   "name": "MULTIS 008",
+   "radial_head": {
+    "dish_plane_tilt_deg": 5.348289204223361,
+    "dish_radius": 8.502798851016614,
+    "dish_rms": 0.49742462578714614,
+    "wall_radius": 11.216443652411256,
+    "wall_scatter": 0.6793234796890525,
+    "wallh_radius": 10.812595637963385,
+    "wallh_scatter": 0.44386683423995776
+   },
+   "readings": {
+    "patch/dish/dome": {
+     "along_axis_from_head": 10.5844256005344,
+     "ct": {
+      "anterior": 2.356031391834701,
+      "lateral": -0.46119122904111026
+     },
+     "flexion": {
+      "anterior": 2.307944544142242,
+      "lateral": -0.6610395224334678
+     },
+     "flexion_to_forearm_deg": 88.6041827297855,
+     "tew": {
+      "anterior": 2.387251565915395,
+      "lateral": -0.2541873916808321
+     }
+    },
+    "patch/dish/head": {
+     "along_axis_from_head": 10.569016385124668,
+     "ct": {
+      "anterior": 2.4205504177274806,
+      "lateral": -0.4800780025252259
+     },
+     "flexion": {
+      "anterior": 2.3717574093029885,
+      "lateral": -0.6814000327896008
+     },
+     "flexion_to_forearm_deg": 88.71268519437857,
+     "tew": {
+      "anterior": 2.4535864133864647,
+      "lateral": -0.26353922917591643
+     }
+    },
+    "patch/wall/dome": {
+     "along_axis_from_head": 14.349658454620895,
+     "ct": {
+      "anterior": 1.1708470566317362,
+      "lateral": 1.0334989075090324
+     },
+     "flexion": {
+      "anterior": 1.2560924314475086,
+      "lateral": 0.9280272762725508
+     },
+     "flexion_to_forearm_deg": 88.26268293943238,
+     "tew": {
+      "anterior": 1.0776181552878275,
+      "lateral": 1.1303724754432156
+     }
+    },
+    "patch/wall/head": {
+     "along_axis_from_head": 14.343439770583824,
+     "ct": {
+      "anterior": 1.262187175722161,
+      "lateral": 1.0120867883710443
+     },
+     "flexion": {
+      "anterior": 1.3437073871358447,
+      "lateral": 0.9010474968109402
+     },
+     "flexion_to_forearm_deg": 88.36950168938911,
+     "tew": {
+      "anterior": 1.1686899926405752,
+      "lateral": 1.1187492278676545
+     }
+    },
+    "patch/wallh/dome": {
+     "along_axis_from_head": 15.651644465595343,
+     "ct": {
+      "anterior": 1.2302622101489897,
+      "lateral": 1.476954363925285
+     },
+     "flexion": {
+      "anterior": 1.353678766150295,
+      "lateral": 1.3647318772976742
+     },
+     "flexion_to_forearm_deg": 88.16881842504273,
+     "tew": {
+      "anterior": 1.0985717777805264,
+      "lateral": 1.5773646844984048
+     }
+    },
+    "patch/wallh/head": {
+     "along_axis_from_head": 15.645558837416692,
+     "ct": {
+      "anterior": 1.3311232177224774,
+      "lateral": 1.4537927707938916
+     },
+     "flexion": {
+      "anterior": 1.4498793867776263,
+      "lateral": 1.3353846655438866
+     },
+     "flexion_to_forearm_deg": 88.2752934629826,
+     "tew": {
+      "anterior": 1.1985586633661907,
+      "lateral": 1.5648832453708086
+     }
+    },
+    "window/dish/dome": {
+     "along_axis_from_head": 11.560345963146332,
+     "ct": {
+      "anterior": 1.4472519725380686,
+      "lateral": -0.17829403849649142
+     },
+     "flexion": {
+      "anterior": 1.439620068291567,
+      "lateral": -0.2319937394648876
+     },
+     "flexion_to_forearm_deg": 88.6041827297855,
+     "tew": {
+      "anterior": 1.4580679877854323,
+      "lateral": 0.019099193021146016
+     }
+    },
+    "window/dish/head": {
+     "along_axis_from_head": 11.550976237280723,
+     "ct": {
+      "anterior": 1.5175558073669084,
+      "lateral": -0.19974524053270665
+     },
+     "flexion": {
+      "anterior": 1.5094085844663803,
+      "lateral": -0.25408564447385723
+     },
+     "flexion_to_forearm_deg": 88.71268519437857,
+     "tew": {
+      "anterior": 1.5306174138513786,
+      "lateral": 0.009171804806831118
+     }
+    },
+    "window/wall/dome": {
+     "along_axis_from_head": 15.319570721841163,
+     "ct": {
+      "anterior": 0.3317094991305162,
+      "lateral": 1.3764078376415236
+     },
+     "flexion": {
+      "anterior": 0.3838824765349378,
+      "lateral": 1.3627780345837088
+     },
+     "flexion_to_forearm_deg": 88.26268293943238,
+     "tew": {
+      "anterior": 0.14359668425085628,
+      "lateral": 1.4085133011819917
+     }
+    },
+    "window/wall/head": {
+     "along_axis_from_head": 15.319459359997772,
+     "ct": {
+      "anterior": 0.4281268220490263,
+      "lateral": 1.3507957545262914
+     },
+     "flexion": {
+      "anterior": 0.4775060188298636,
+      "lateral": 1.334140078172193
+     },
+     "flexion_to_forearm_deg": 88.36950168938911,
+     "tew": {
+      "anterior": 0.24090279318889016,
+      "lateral": 1.3963909160538972
+     }
+    },
+    "window/wallh/dome": {
+     "along_axis_from_head": 16.621162377199365,
+     "ct": {
+      "anterior": 0.4130077776990031,
+      "lateral": 1.818097084604711
+     },
+     "flexion": {
+      "anterior": 0.48182871441406483,
+      "lateral": 1.8010812095666613
+     },
+     "flexion_to_forearm_deg": 88.16881842504273,
+     "tew": {
+      "anterior": 0.16462753262338947,
+      "lateral": 1.8571349463596751
+     }
+    },
+    "window/wallh/head": {
+     "along_axis_from_head": 16.621213004677013,
+     "ct": {
+      "anterior": 0.5187207552471214,
+      "lateral": 1.7903346709336667
+     },
+     "flexion": {
+      "anterior": 0.5840752790266084,
+      "lateral": 1.7700919536287643
+     },
+     "flexion_to_forearm_deg": 88.2752934629826,
+     "tew": {
+      "anterior": 0.2708832168897792,
+      "lateral": 1.8441777947580733
+     }
+    }
+   },
+   "rotation_proxy_deg": 55.54065292404151,
+   "sex": "F",
+   "stage1_capitellum_radius": 11.42189335055123,
+   "trochlear_groove": {
+    "points": 48,
+    "radius": 12.150731658476968
+   },
+   "ulnar_head_radius": 7.299689986902171,
+   "wall_less_dish_mm": 1.8113676058765786
+  },
+  {
+   "age": 44.0,
+   "capitellum": {
+    "patch": {
+     "ct_to_flexion_axis_deg": 8.116080492174277,
+     "from_flexion_axis_mm": 3.5375007950396773,
+     "points": 14167,
+     "radius": 11.810250485780259,
+     "rms": 0.4866653416848345
+    },
+    "window": {
+     "ct_to_flexion_axis_deg": 3.489187505416732,
+     "from_flexion_axis_mm": 1.8620998532594863,
+     "points": 14459,
+     "radius": 13.48249910988687,
+     "rms": 0.3667634826409202
+    }
+   },
+   "donor": "009",
+   "flexion_axis_rms": 1.480056710144827,
+   "name": "MULTIS 009",
+   "radial_head": {
+    "dish_plane_tilt_deg": 12.169869577558009,
+    "dish_radius": 9.597839846767625,
+    "dish_rms": 0.452424639865767,
+    "wall_radius": 12.035150626235604,
+    "wall_scatter": 1.2303683911801977,
+    "wallh_radius": 12.970734691768348,
+    "wallh_scatter": 0.48908079741262295
+   },
+   "readings": {
+    "patch/dish/dome": {
+     "along_axis_from_head": 12.099285862956224,
+     "ct": {
+      "anterior": -1.0349544038069753,
+      "lateral": -3.6790258159135045
+     },
+     "flexion": {
+      "anterior": -0.9761107602290477,
+      "lateral": -3.6950736604136263
+     },
+     "flexion_to_forearm_deg": 82.97125842348063,
+     "tew": {
+      "anterior": -0.7314415817704767,
+      "lateral": -3.7511804521476417
+     }
+    },
+    "patch/dish/head": {
+     "along_axis_from_head": 12.083346793563182,
+     "ct": {
+      "anterior": -1.1795944534139347,
+      "lateral": -3.6878675623741244
+     },
+     "flexion": {
+      "anterior": -1.1268903613581962,
+      "lateral": -3.7043121285353613
+     },
+     "flexion_to_forearm_deg": 82.92007275130607,
+     "tew": {
+      "anterior": -0.8789785429228434,
+      "lateral": -3.7708363731694083
+     }
+    },
+    "patch/wall/dome": {
+     "along_axis_from_head": 14.797032827955421,
+     "ct": {
+      "anterior": -3.424450354980794,
+      "lateral": -2.236150235566542
+     },
+     "flexion": {
+      "anterior": -3.3912495420769426,
+      "lateral": -2.286187799179086
+     },
+     "flexion_to_forearm_deg": 83.27326634405104,
+     "tew": {
+      "anterior": -3.2327705602989685,
+      "lateral": -2.5052789493820202
+     }
+    },
+    "patch/wall/head": {
+     "along_axis_from_head": 14.752474269459015,
+     "ct": {
+      "anterior": -3.604888841433519,
+      "lateral": -2.246928568335146
+     },
+     "flexion": {
+      "anterior": -3.5754909234103915,
+      "lateral": -2.2934201985031963
+     },
+     "flexion_to_forearm_deg": 83.22563972857327,
+     "tew": {
+      "anterior": -3.414576280148053,
+      "lateral": -2.5267727197638528
+     }
+    },
+    "patch/wallh/dome": {
+     "along_axis_from_head": 17.08644093445468,
+     "ct": {
+      "anterior": -4.130911170694647,
+      "lateral": -1.102698568205429
+     },
+     "flexion": {
+      "anterior": -4.114719415311889,
+      "lateral": -1.161660606953473
+     },
+     "flexion_to_forearm_deg": 83.51447780015593,
+     "tew": {
+      "anterior": -4.028797323010913,
+      "lateral": -1.431489910056031
+     }
+    },
+    "patch/wallh/head": {
+     "along_axis_from_head": 17.033225319202668,
+     "ct": {
+      "anterior": -4.342050551044953,
+      "lateral": -1.1147498717398694
+     },
+     "flexion": {
+      "anterior": -4.32772156170016,
+      "lateral": -1.1691434252346284
+     },
+     "flexion_to_forearm_deg": 83.46930977535031,
+     "tew": {
+      "anterior": -4.239935991017573,
+      "lateral": -1.4556830205946831
+     }
+    },
+    "window/dish/dome": {
+     "along_axis_from_head": 14.07623344334894,
+     "ct": {
+      "anterior": -0.8916405913153509,
+      "lateral": -1.3231461199498196
+     },
+     "flexion": {
+      "anterior": -0.8776848295174456,
+      "lateral": -1.3324443473760483
+     },
+     "flexion_to_forearm_deg": 82.97125842348063,
+     "tew": {
+      "anterior": -0.788323154401915,
+      "lateral": -1.3871860736949697
+     }
+    },
+    "window/dish/head": {
+     "along_axis_from_head": 14.06346508274964,
+     "ct": {
+      "anterior": -1.061818993344022,
+      "lateral": -1.3332579803361733
+     },
+     "flexion": {
+      "anterior": -1.0487253233860823,
+      "lateral": -1.3435816360924857
+     },
+     "flexion_to_forearm_deg": 82.92007275130607,
+     "tew": {
+      "anterior": -0.957399541158052,
+      "lateral": -1.4101143695979257
+     }
+    },
+    "window/wall/dome": {
+     "along_axis_from_head": 16.762320560607144,
+     "ct": {
+      "anterior": -3.307030776365062,
+      "lateral": 0.11967527374860781
+     },
+     "flexion": {
+      "anterior": -3.308058679168708,
+      "lateral": 0.08673235929626888
+     },
+     "flexion_to_forearm_deg": 83.27326634405104,
+     "tew": {
+      "anterior": -3.306559858387634,
+      "lateral": -0.13204783175826407
+     }
+    },
+    "window/wall/head": {
+     "along_axis_from_head": 16.72062604822297,
+     "ct": {
+      "anterior": -3.5120790935904282,
+      "lateral": 0.11013763833480707
+     },
+     "flexion": {
+      "anterior": -3.512945105713731,
+      "lateral": 0.07775952195630359
+     },
+     "flexion_to_forearm_deg": 83.22563972857327,
+     "tew": {
+      "anterior": -3.510309769988062,
+      "lateral": -0.15670091811885026
+     }
+    },
+    "window/wallh/dome": {
+     "along_axis_from_head": 19.041940699857633,
+     "ct": {
+      "anterior": -4.023957610496129,
+      "lateral": 1.258955602532399
+     },
+     "flexion": {
+      "anterior": -4.036093999344656,
+      "lateral": 1.2194873056622981
+     },
+     "flexion_to_forearm_deg": 83.51447780015593,
+     "tew": {
+      "anterior": -4.107966401034613,
+      "lateral": 0.9496399887263391
+     }
+    },
+    "window/wallh/head": {
+     "along_axis_from_head": 18.99144632643706,
+     "ct": {
+      "anterior": -4.258855871521711,
+      "lateral": 1.2489286499946535
+     },
+     "flexion": {
+      "anterior": -4.269975590991409,
+      "lateral": 1.210365465266582
+     },
+     "flexion_to_forearm_deg": 83.46930977535031,
+     "tew": {
+      "anterior": -4.341303405864567,
+      "lateral": 0.9223669797868552
+     }
+    }
+   },
+   "rotation_proxy_deg": 36.123292871671886,
+   "sex": "M",
+   "stage1_capitellum_radius": 13.48081312814998,
+   "trochlear_groove": {
+    "points": 50,
+    "radius": 11.408315739647724
+   },
+   "ulnar_head_radius": 9.123405154381228,
+   "wall_less_dish_mm": 2.692581321715188
+  },
+  {
+   "age": 44.0,
+   "capitellum": {
+    "patch": {
+     "ct_to_flexion_axis_deg": 9.747191241138385,
+     "from_flexion_axis_mm": 2.9944898769680397,
+     "points": 13493,
+     "radius": 9.037198170979432,
+     "rms": 0.40040477094776666
+    },
+    "window": {
+     "ct_to_flexion_axis_deg": 12.277568606669105,
+     "from_flexion_axis_mm": 3.785658841479774,
+     "points": 7537,
+     "radius": 8.350094995486522,
+     "rms": 0.28552782117257597
+    }
+   },
+   "donor": "010",
+   "flexion_axis_rms": 1.7443315773741532,
+   "name": "MULTIS 010",
+   "radial_head": {
+    "dish_plane_tilt_deg": 3.3475801610755096,
+    "dish_radius": 7.165386565036711,
+    "dish_rms": 0.3970652937338868,
+    "wall_radius": 8.551233521144807,
+    "wall_scatter": 0.6517658073865698,
+    "wallh_radius": 8.476763542989495,
+    "wallh_scatter": 0.6922319148675127
+   },
+   "readings": {
+    "patch/dish/dome": {
+     "along_axis_from_head": 10.596325706189955,
+     "ct": {
+      "anterior": 1.2772335714461582,
+      "lateral": -0.9656521629058553
+     },
+     "flexion": {
+      "anterior": 1.2249177491469312,
+      "lateral": -1.0312061886832724
+     },
+     "flexion_to_forearm_deg": 86.64230945119888,
+     "tew": {
+      "anterior": 1.2576456266311835,
+      "lateral": -0.9910283414561478
+     }
+    },
+    "patch/dish/head": {
+     "along_axis_from_head": 10.613589166967548,
+     "ct": {
+      "anterior": 1.1378212318861143,
+      "lateral": -0.9502715435675277
+     },
+     "flexion": {
+      "anterior": 1.0842577490392014,
+      "lateral": -1.010959097042749
+     },
+     "flexion_to_forearm_deg": 86.53787811430112,
+     "tew": {
+      "anterior": 1.1174366477984614,
+      "lateral": -0.9741604079421335
+     }
+    },
+    "patch/wall/dome": {
+     "along_axis_from_head": 14.702470568858356,
+     "ct": {
+      "anterior": 2.9216114849710495,
+      "lateral": 1.5644812257105274
+     },
+     "flexion": {
+      "anterior": 2.9977989628791266,
+      "lateral": 1.4130168268199395
+     },
+     "flexion_to_forearm_deg": 85.99575363392404,
+     "tew": {
+      "anterior": 2.9514035532270637,
+      "lateral": 1.5075252040062614
+     }
+    },
+    "patch/wall/head": {
+     "along_axis_from_head": 14.738274169280885,
+     "ct": {
+      "anterior": 2.7176985525430037,
+      "lateral": 1.5948182001328979
+     },
+     "flexion": {
+      "anterior": 2.7989724837603487,
+      "lateral": 1.4474403438905168
+     },
+     "flexion_to_forearm_deg": 85.87252466261104,
+     "tew": {
+      "anterior": 2.749934182372597,
+      "lateral": 1.5385683301654913
+     }
+    },
+    "patch/wallh/dome": {
+     "along_axis_from_head": 15.573603925045395,
+     "ct": {
+      "anterior": 3.0255873117770777,
+      "lateral": 1.5802961752354112
+     },
+     "flexion": {
+      "anterior": 3.102334226617626,
+      "lateral": 1.4237404710855597
+     },
+     "flexion_to_forearm_deg": 85.99289086046609,
+     "tew": {
+      "anterior": 3.055603375384101,
+      "lateral": 1.5214475327764032
+     }
+    },
+    "patch/wallh/head": {
+     "along_axis_from_head": 15.61082695226498,
+     "ct": {
+      "anterior": 2.809076654439072,
+      "lateral": 1.612396977410414
+     },
+     "flexion": {
+      "anterior": 2.891054830052794,
+      "lateral": 1.460321071855521
+     },
+     "flexion_to_forearm_deg": 85.86901568668858,
+     "tew": {
+      "anterior": 2.84159683259126,
+      "lateral": 1.5543690373537962
+     }
+    },
+    "window/dish/dome": {
+     "along_axis_from_head": 9.931173438772653,
+     "ct": {
+      "anterior": 1.733825176020181,
+      "lateral": -0.7530996154759408
+     },
+     "flexion": {
+      "anterior": 1.6682531120318083,
+      "lateral": -0.8889546254042489
+     },
+     "flexion_to_forearm_deg": 86.64230945119888,
+     "tew": {
+      "anterior": 1.6961456137244735,
+      "lateral": -0.8345051401127805
+     }
+    },
+    "window/dish/head": {
+     "along_axis_from_head": 9.954150732489042,
+     "ct": {
+      "anterior": 1.6028068802616735,
+      "lateral": -0.7398702198957384
+     },
+     "flexion": {
+      "anterior": 1.5363154925459475,
+      "lateral": -0.8695588220851016
+     },
+     "flexion_to_forearm_deg": 86.53787811430112,
+     "tew": {
+      "anterior": 1.564516543056008,
+      "lateral": -0.8177321225235099
+     }
+    },
+    "window/wall/dome": {
+     "along_axis_from_head": 14.032152001070283,
+     "ct": {
+      "anterior": 3.3040137818700153,
+      "lateral": 1.811792765296006
+     },
+     "flexion": {
+      "anterior": 3.4357444270175326,
+      "lateral": 1.5475013174094279
+     },
+     "flexion_to_forearm_deg": 85.99575363392404,
+     "tew": {
+      "anterior": 3.3848562983355848,
+      "lateral": 1.6558526307566954
+     }
+    },
+    "window/wall/head": {
+     "along_axis_from_head": 14.073601356853509,
+     "ct": {
+      "anterior": 3.1068444003703566,
+      "lateral": 1.8389270231755073
+     },
+     "flexion": {
+      "anterior": 3.2457441520346646,
+      "lateral": 1.580911010844871
+     },
+     "flexion_to_forearm_deg": 85.87252466261104,
+     "tew": {
+      "anterior": 3.1920822093563745,
+      "lateral": 1.6866374516736846
+     }
+    },
+    "window/wallh/dome": {
+     "along_axis_from_head": 14.903067534933951,
+     "ct": {
+      "anterior": 3.4072539300550906,
+      "lateral": 1.8302619269149847
+     },
+     "flexion": {
+      "anterior": 3.539960945502358,
+      "lateral": 1.558176681030897
+     },
+     "flexion_to_forearm_deg": 85.99289086046609,
+     "tew": {
+      "anterior": 3.4887447145291555,
+      "lateral": 1.669700087391533
+     }
+    },
+    "window/wallh/head": {
+     "along_axis_from_head": 14.945951866892463,
+     "ct": {
+      "anterior": 3.197462279549046,
+      "lateral": 1.858875407117831
+     },
+     "flexion": {
+      "anterior": 3.3375417812172707,
+      "lateral": 1.5937370131095987
+     },
+     "flexion_to_forearm_deg": 85.86901568668858,
+     "tew": {
+      "anterior": 3.2834671314756076,
+      "lateral": 1.7023590704800808
+     }
+    }
+   },
+   "rotation_proxy_deg": 110.59683578622125,
+   "sex": "F",
+   "stage1_capitellum_radius": 9.466001345477387,
+   "trochlear_groove": {
+    "points": 54,
+    "radius": 9.877278737058838
+   },
+   "ulnar_head_radius": 7.302382383260161,
+   "wall_less_dish_mm": 2.847854462598383
+  },
+  {
+   "age": 46.0,
+   "capitellum": {
+    "patch": {
+     "ct_to_flexion_axis_deg": 9.651196071677134,
+     "from_flexion_axis_mm": 3.4665457841297282,
+     "points": 15804,
+     "radius": 11.256797037013621,
+     "rms": 0.3640120110859794
+    },
+    "window": {
+     "ct_to_flexion_axis_deg": 8.757328419766575,
+     "from_flexion_axis_mm": 3.231219236139604,
+     "points": 12341,
+     "radius": 11.44923461178577,
+     "rms": 0.22585723525116588
+    }
+   },
+   "donor": "011",
+   "flexion_axis_rms": 1.2939905301631327,
+   "name": "MULTIS 011",
+   "radial_head": {
+    "dish_plane_tilt_deg": 6.283554126510105,
+    "dish_radius": 9.100113894200836,
+    "dish_rms": 0.3938793663166057,
+    "wall_radius": 11.874641653804963,
+    "wall_scatter": 0.29749542412784435,
+    "wallh_radius": 11.90948949445126,
+    "wallh_scatter": 0.2717661403155524
+   },
+   "readings": {
+    "patch/dish/dome": {
+     "along_axis_from_head": 10.640278979453116,
+     "ct": {
+      "anterior": 0.5990081557459837,
+      "lateral": -1.9112098105044952
+     },
+     "flexion": {
+      "anterior": 0.46118906651009506,
+      "lateral": -1.9490608906215272
+     },
+     "flexion_to_forearm_deg": 87.03052533148107,
+     "tew": {
+      "anterior": 0.5359373728584143,
+      "lateral": -1.9298458080355683
+     }
+    },
+    "patch/dish/head": {
+     "along_axis_from_head": 10.65126151198309,
+     "ct": {
+      "anterior": 0.4942706495603554,
+      "lateral": -1.8797327467865157
+     },
+     "flexion": {
+      "anterior": 0.3559045781578688,
+      "lateral": -1.9107670202315783
+     },
+     "flexion_to_forearm_deg": 86.82560555283285,
+     "tew": {
+      "anterior": 0.43167091540479446,
+      "lateral": -1.895088096936916
+     }
+    },
+    "patch/wall/dome": {
+     "along_axis_from_head": 14.257548167407489,
+     "ct": {
+      "anterior": 0.8130359636017191,
+      "lateral": -1.0804754738816686
+     },
+     "flexion": {
+      "anterior": 0.7340435995938861,
+      "lateral": -1.135620852954384
+     },
+     "flexion_to_forearm_deg": 86.854857028032,
+     "tew": {
+      "anterior": 0.7771309553328686,
+      "lateral": -1.106581314695407
+     }
+    },
+    "patch/wall/head": {
+     "along_axis_from_head": 14.268320866070765,
+     "ct": {
+      "anterior": 0.6676511985057809,
+      "lateral": -1.0370130248447316
+     },
+     "flexion": {
+      "anterior": 0.5903630757421091,
+      "lateral": -1.0828783751484479
+     },
+     "flexion_to_forearm_deg": 86.64451349007354,
+     "tew": {
+      "anterior": 0.632899528539741,
+      "lateral": -1.0585803339085793
+     }
+    },
+    "patch/wallh/dome": {
+     "along_axis_from_head": 15.762602755305082,
+     "ct": {
+      "anterior": 0.9879233740197316,
+      "lateral": -0.8498623458245487
+     },
+     "flexion": {
+      "anterior": 0.9249980303535209,
+      "lateral": -0.9179527458573463
+     },
+     "flexion_to_forearm_deg": 86.80784512496581,
+     "tew": {
+      "anterior": 0.9595072715282861,
+      "lateral": -0.8818187997935172
+     }
+    },
+    "patch/wallh/head": {
+     "along_axis_from_head": 15.77448949615941,
+     "ct": {
+      "anterior": 0.8256006382100712,
+      "lateral": -0.8011048265239165
+     },
+     "flexion": {
+      "anterior": 0.765149363503705,
+      "lateral": -0.8590295736601072
+     },
+     "flexion_to_forearm_deg": 86.59554487004701,
+     "tew": {
+      "anterior": 0.7985947512978,
+      "lateral": -0.8280288522101124
+     }
+    },
+    "window/dish/dome": {
+     "along_axis_from_head": 10.853858158013697,
+     "ct": {
+      "anterior": 0.4825005093281528,
+      "lateral": -1.393012730434175
+     },
+     "flexion": {
+      "anterior": 0.3893826787727154,
+      "lateral": -1.4218552451376292
+     },
+     "flexion_to_forearm_deg": 87.03052533148107,
+     "tew": {
+      "anterior": 0.4438728507909124,
+      "lateral": -1.405798029940415
+     }
+    },
+    "window/dish/head": {
+     "along_axis_from_head": 10.862224711559266,
+     "ct": {
+      "anterior": 0.37443070248447324,
+      "lateral": -1.3606631058282967
+     },
+     "flexion": {
+      "anterior": 0.2816954885676011,
+      "lateral": -1.3828413105797726
+     },
+     "flexion_to_forearm_deg": 86.82560555283285,
+     "tew": {
+      "anterior": 0.33650923489434575,
+      "lateral": -1.3705341926986514
+     }
+    },
+    "window/wall/dome": {
+     "along_axis_from_head": 14.469583671676578,
+     "ct": {
+      "anterior": 0.7011440241836883,
+      "lateral": -0.5627204875274415
+     },
+     "flexion": {
+      "anterior": 0.6624851144739058,
+      "lateral": -0.60775880317122
+     },
+     "flexion_to_forearm_deg": 86.854857028032,
+     "tew": {
+      "anterior": 0.6853454303223112,
+      "lateral": -0.5818581707494911
+     }
+    },
+    "window/wall/head": {
+     "along_axis_from_head": 14.477680766604651,
+     "ct": {
+      "anterior": 0.5525764194075516,
+      "lateral": -0.5181967217008346
+     },
+     "flexion": {
+      "anterior": 0.5163691392328262,
+      "lateral": -0.5542846323999187
+     },
+     "flexion_to_forearm_deg": 86.64451349007354,
+     "tew": {
+      "anterior": 0.5379729996759431,
+      "lateral": -0.5333419103037286
+     }
+    },
+    "window/wallh/dome": {
+     "along_axis_from_head": 15.97425651919963,
+     "ct": {
+      "anterior": 0.8774510288250863,
+      "lateral": -0.33281817186549195
+     },
+     "flexion": {
+      "anterior": 0.8536130829158288,
+      "lateral": -0.38991402665847363
+     },
+     "flexion_to_forearm_deg": 86.80784512496581,
+     "tew": {
+      "anterior": 0.8679327601730018,
+      "lateral": -0.3569047034273509
+     }
+    },
+    "window/wallh/head": {
+     "along_axis_from_head": 15.983446879746653,
+     "ct": {
+      "anterior": 0.7119922596247512,
+      "lateral": -0.2829354153395626
+     },
+     "flexion": {
+      "anterior": 0.6913158603053204,
+      "lateral": -0.33025415714150264
+     },
+     "flexion_to_forearm_deg": 86.59554487004701,
+     "tew": {
+      "anterior": 0.7038618943670473,
+      "lateral": -0.3025952092762902
+     }
+    }
+   },
+   "rotation_proxy_deg": 104.38384642460423,
+   "sex": "M",
+   "stage1_capitellum_radius": 11.45057652818198,
+   "trochlear_groove": {
+    "points": 55,
+    "radius": 9.847163519763981
+   },
+   "ulnar_head_radius": 7.9851557408014395,
+   "wall_less_dish_mm": 0.8254928606365434
+  },
+  {
+   "age": 39.0,
+   "capitellum": {
+    "patch": {
+     "ct_to_flexion_axis_deg": 10.317907415736586,
+     "from_flexion_axis_mm": 4.811319300229155,
+     "points": 14509,
+     "radius": 12.358193593562886,
+     "rms": 0.40247879767932665
+    },
+    "window": {
+     "ct_to_flexion_axis_deg": 8.089972528579853,
+     "from_flexion_axis_mm": 4.02091172421675,
+     "points": 16800,
+     "radius": 13.223003223788663,
+     "rms": 0.34685970899507534
+    }
+   },
+   "donor": "012",
+   "flexion_axis_rms": 1.1183895533075643,
+   "name": "MULTIS 012",
+   "radial_head": {
+    "dish_plane_tilt_deg": 7.651095546026212,
+    "dish_radius": 9.746961294241533,
+    "dish_rms": 0.3053896485761149,
+    "wall_radius": 13.35591037635353,
+    "wall_scatter": 0.5611119869631326,
+    "wallh_radius": 13.596865938279016,
+    "wallh_scatter": 0.16732056233744858
+   },
+   "readings": {
+    "patch/dish/dome": {
+     "along_axis_from_head": 12.355005184450816,
+     "ct": {
+      "anterior": -1.1898596970313955,
+      "lateral": -2.2856923818312596
+     },
+     "flexion": {
+      "anterior": -1.3547025903049221,
+      "lateral": -2.1920165726568395
+     },
+     "flexion_to_forearm_deg": 82.09391651056337,
+     "tew": {
+      "anterior": -0.5295297883448375,
+      "lateral": -2.521855262745381
+     }
+    },
+    "patch/dish/head": {
+     "along_axis_from_head": 12.324397921541038,
+     "ct": {
+      "anterior": -1.2834443803835263,
+      "lateral": -2.3975602734372448
+     },
+     "flexion": {
+      "anterior": -1.4593601399094733,
+      "lateral": -2.2947315146539324
+     },
+     "flexion_to_forearm_deg": 81.60926024813068,
+     "tew": {
+      "anterior": -0.5894446777116844,
+      "lateral": -2.654821974110486
+     }
+    },
+    "patch/wall/dome": {
+     "along_axis_from_head": 16.064425048976066,
+     "ct": {
+      "anterior": -1.2419877131683552,
+      "lateral": -1.289706594885953
+     },
+     "flexion": {
+      "anterior": -1.3334499310351413,
+      "lateral": -1.194900774949894
+     },
+     "flexion_to_forearm_deg": 82.29852712009324,
+     "tew": {
+      "anterior": -0.848192213696242,
+      "lateral": -1.5768470278307116
+     }
+    },
+    "patch/wall/head": {
+     "along_axis_from_head": 16.04188837433773,
+     "ct": {
+      "anterior": -1.3657444347786123,
+      "lateral": -1.4367283177004613
+     },
+     "flexion": {
+      "anterior": -1.46950107499793,
+      "lateral": -1.3304182464890795
+     },
+     "flexion_to_forearm_deg": 81.80899776102605,
+     "tew": {
+      "anterior": -0.9277077179960156,
+      "lateral": -1.7518003624790623
+     }
+    },
+    "patch/wallh/dome": {
+     "along_axis_from_head": 17.49724035132433,
+     "ct": {
+      "anterior": -1.4654250390096168,
+      "lateral": -0.7715311151993592
+     },
+     "flexion": {
+      "anterior": -1.5182596360446559,
+      "lateral": -0.6615273873655221
+     },
+     "flexion_to_forearm_deg": 82.4079478382709,
+     "tew": {
+      "anterior": -1.2030451447143646,
+      "lateral": -1.138162196901785
+     }
+    },
+    "patch/wallh/head": {
+     "along_axis_from_head": 17.477500514500065,
+     "ct": {
+      "anterior": -1.6012329322341223,
+      "lateral": -0.9322980108678576
+     },
+     "flexion": {
+      "anterior": -1.6666508018425568,
+      "lateral": -0.8095687673427209
+     },
+     "flexion_to_forearm_deg": 81.91684741421386,
+     "tew": {
+      "anterior": -1.2904628857702587,
+      "lateral": -1.3295984449407074
+     }
+    },
+    "window/dish/dome": {
+     "along_axis_from_head": 13.28249708219589,
+     "ct": {
+      "anterior": -1.4470084225768653,
+      "lateral": -1.3336428303202983
+     },
+     "flexion": {
+      "anterior": -1.529052348517409,
+      "lateral": -1.2387233304360261
+     },
+     "flexion_to_forearm_deg": 82.09391651056337,
+     "tew": {
+      "anterior": -1.017340640892105,
+      "lateral": -1.6844745751308823
+     }
+    },
+    "window/dish/head": {
+     "along_axis_from_head": 13.258452855258952,
+     "ct": {
+      "anterior": -1.5494414697157013,
+      "lateral": -1.4525234349973342
+     },
+     "flexion": {
+      "anterior": -1.6402800855321389,
+      "lateral": -1.349101344709836
+     },
+     "flexion_to_forearm_deg": 81.60926024813068,
+     "tew": {
+      "anterior": -1.0819629354017664,
+      "lateral": -1.8275528456676706
+     }
+    },
+    "window/wall/dome": {
+     "along_axis_from_head": 16.988519967288585,
+     "ct": {
+      "anterior": -1.4894932503511629,
+      "lateral": -0.3338800397942579
+     },
+     "flexion": {
+      "anterior": -1.5077392346888066,
+      "lateral": -0.238303218599118
+     },
+     "flexion_to_forearm_deg": 82.29852712009324,
+     "tew": {
+      "anterior": -1.3371025921798674,
+      "lateral": -0.7363577132077631
+     }
+    },
+    "window/wall/head": {
+     "along_axis_from_head": 16.9726344707433,
+     "ct": {
+      "anterior": -1.622267849797223,
+      "lateral": -0.48765033459252694
+     },
+     "flexion": {
+      "anterior": -1.6504501148200763,
+      "lateral": -0.3815366873634891
+     },
+     "flexion_to_forearm_deg": 81.80899776102605,
+     "tew": {
+      "anterior": -1.4214005852045852,
+      "lateral": -0.9215075700687283
+     }
+    },
+    "window/wallh/dome": {
+     "along_axis_from_head": 18.419391227453335,
+     "ct": {
+      "anterior": -1.7085632763164948,
+      "lateral": 0.18823458767031867
+     },
+     "flexion": {
+      "anterior": -1.6930746091973354,
+      "lateral": 0.2968486093348933
+     },
+     "flexion_to_forearm_deg": 82.4079478382709,
+     "tew": {
+      "anterior": -1.6931791754825876,
+      "lateral": -0.29625159726974504
+     }
+    },
+    "window/wallh/head": {
+     "along_axis_from_head": 18.40632974162135,
+     "ct": {
+      "anterior": -1.8534245597301977,
+      "lateral": 0.020898881593078213
+     },
+     "flexion": {
+      "anterior": -1.8481654133385697,
+      "lateral": 0.14108141905294394
+     },
+     "flexion_to_forearm_deg": 81.91684741421386,
+     "tew": {
+      "anterior": -1.7854145943760422,
+      "lateral": -0.49790971877635876
+     }
+    }
+   },
+   "rotation_proxy_deg": 85.27796837132796,
+   "sex": "M",
+   "stage1_capitellum_radius": 13.030411061260178,
+   "trochlear_groove": {
+    "points": 52,
+    "radius": 10.560607666375411
+   },
+   "ulnar_head_radius": 9.034032182168126,
+   "wall_less_dish_mm": 0.921378733332285
+  }
+ ],
+ "summary": {
+  "head_radius_r": -0.8088071748891746,
+  "pooled": {
+   "patch/dish/dome (ct)": {
+    "anterior": [
+     1.3806615545776566,
+     1.766360022531762,
+     [
+      [
+       2.462991431846843,
+       0.8837362402427117,
+       4
+      ],
+      [
+       0.2983316773084702,
+       1.7652732903489552,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     1.2604026793255245,
+     1.775546052655573
+    ],
+    "lateral": [
+     -1.1448436013077645,
+     1.4808371099497075,
+     [
+      [
+       -0.1248697032486046,
+       1.063494638992753,
+       4
+      ],
+      [
+       -2.1648174993669245,
+       1.0835325282602657,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/dish/dome (flexion)": {
+    "anterior": [
+     1.3193422135789201,
+     1.776166895143673,
+     [
+      [
+       2.432330602987509,
+       0.9071330696860976,
+       4
+      ],
+      [
+       0.20635382417033116,
+       1.7346933339278903,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     1.1956768369779658,
+     1.785929916589185
+    ],
+    "lateral": [
+     -1.2433525744111218,
+     1.4371219761898548,
+     [
+      [
+       -0.23630783080724035,
+       1.1115669543695785,
+       4
+      ],
+      [
+       -2.250397318015003,
+       0.931010109294626,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/dish/dome (tew)": {
+    "anterior": [
+     1.4579452684165415,
+     1.5814375035403092,
+     [
+      [
+       2.4248241615000437,
+       0.8424146833148661,
+       4
+      ],
+      [
+       0.4910663753330395,
+       1.5564437248941472,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     1.3505142802961525,
+     1.5862249273502964
+    ],
+    "lateral": [
+     -1.1412398997220703,
+     1.5996604735653877,
+     [
+      [
+       -0.015595973603781621,
+       1.213075900713244,
+       4
+      ],
+      [
+       -2.2668838258403587,
+       1.0545736691524412,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/dish/head (ct)": {
+    "anterior": [
+     1.346860674256075,
+     1.8014396109824216,
+     [
+      [
+       2.4390660384513794,
+       0.933024051484434,
+       4
+      ],
+      [
+       0.25465531006077036,
+       1.7983354381845933,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     1.2255045226788186,
+     1.8080137656185649
+    ],
+    "lateral": [
+     -1.1803705011787773,
+     1.4555988422391788,
+     [
+      [
+       -0.1667813260963703,
+       1.0090758937152497,
+       4
+      ],
+      [
+       -2.1939596762611844,
+       1.0791551269814628,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/dish/head (flexion)": {
+    "anterior": [
+     1.283128685978415,
+     1.8120573408155072,
+     [
+      [
+       2.407446789900915,
+       0.9552025057429937,
+       4
+      ],
+      [
+       0.15881058205591506,
+       1.7681938208842578,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     1.1582044522092485,
+     1.8193281467828935
+    ],
+    "lateral": [
+     -1.2778077091596574,
+     1.4086453516384132,
+     [
+      [
+       -0.27861722313805704,
+       1.0555874870667734,
+       4
+      ],
+      [
+       -2.2769981951812577,
+       0.9260319950309,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/dish/head (tew)": {
+    "anterior": [
+     1.4288787473357945,
+     1.6150078171278284,
+     [
+      [
+       2.4042931846404025,
+       0.9018824658668505,
+       4
+      ],
+      [
+       0.4534643100311862,
+       1.5812153134615745,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     1.3204993654130603,
+     1.6162583535554644
+    ],
+    "lateral": [
+     -1.1788787631916715,
+     1.5768222189291794,
+     [
+      [
+       -0.05743894208427702,
+       1.1543923331640815,
+       4
+      ],
+      [
+       -2.300318584299066,
+       1.0605943695016964,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/wall/dome (ct)": {
+    "anterior": [
+     0.4379271021968696,
+     1.8579167436536426,
+     [
+      [
+       1.6582535334428274,
+       0.9850721204613964,
+       4
+      ],
+      [
+       -0.7823993290490883,
+       1.7189965016229112,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.3023352765028743,
+     1.8697660361098773
+    ],
+    "lateral": [
+     0.117378409929207,
+     1.34480483123015,
+     [
+      [
+       1.1464157418183571,
+       0.5814636236095754,
+       4
+      ],
+      [
+       -0.9116589219599431,
+       1.0775270120863072,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/wall/dome (flexion)": {
+    "anterior": [
+     0.4561787148610102,
+     1.8805071250476708,
+     [
+      [
+       1.7066120252081076,
+       0.9985984405629991,
+       4
+      ],
+      [
+       -0.7942545954860872,
+       1.7170463948199122,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.3172416803779994,
+     1.8935122623385885
+    ],
+    "lateral": [
+     0.06960663581524873,
+     1.3081967851786382,
+     [
+      [
+       1.06940430736797,
+       0.5673033215837281,
+       4
+      ],
+      [
+       -0.9301910357374725,
+       1.0496350940870025,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/wall/dome (tew)": {
+    "anterior": [
+     0.4727475080789017,
+     1.7611336506135773,
+     [
+      [
+       1.6034271560243702,
+       1.0017075255385548,
+       4
+      ],
+      [
+       -0.6579321398665668,
+       1.6256975645458351,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.34711643608496073,
+     1.7658462520096576
+    ],
+    "lateral": [
+     0.07694963930371335,
+     1.4613646978723915,
+     [
+      [
+       1.1964881012375477,
+       0.6221449018927027,
+       4
+      ],
+      [
+       -1.042588822630121,
+       1.1736168650483434,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/wall/head (ct)": {
+    "anterior": [
+     0.39123164344274,
+     1.8547457046097517,
+     [
+      [
+       1.6223005854941557,
+       0.855115505393423,
+       4
+      ],
+      [
+       -0.8398372986086757,
+       1.7657517520323227,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.2544462054370271,
+     1.8753855916255
+    ],
+    "lateral": [
+     0.07203218644373832,
+     1.3360045288523563,
+     [
+      [
+       1.093448563978016,
+       0.5782923199445115,
+       4
+      ],
+      [
+       -0.9493841910905394,
+       1.0718261810250374,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/wall/head (flexion)": {
+    "anterior": [
+     0.4070760240631023,
+     1.8806490288156243,
+     [
+      [
+       1.670229075266655,
+       0.8742567593128739,
+       4
+      ],
+      [
+       -0.8560770271404505,
+       1.7658554290870936,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.2667256850404855,
+     1.9022576372322684
+    ],
+    "lateral": [
+     0.025536422381976287,
+     1.2939904336219008,
+     [
+      [
+       1.014950316469412,
+       0.5581987498408356,
+       4
+      ],
+      [
+       -0.9638774717054595,
+       1.038921042553086,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/wall/head (tew)": {
+    "anterior": [
+     0.4325611178488328,
+     1.752566593249571,
+     [
+      [
+       1.5721607827860078,
+       0.8736870071090499,
+       4
+      ],
+      [
+       -0.7070385470883422,
+       1.668015452119015,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.3059389328558133,
+     1.7664575115374752
+    ],
+    "lateral": [
+     0.029036326619242936,
+     1.4570663829432817,
+     [
+      [
+       1.1432944429260838,
+       0.6059855916485171,
+       4
+      ],
+      [
+       -1.085221789687598,
+       1.181407656911827,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/wallh/dome (ct)": {
+    "anterior": [
+     0.3365031864574698,
+     2.079943249055076,
+     [
+      [
+       1.6139807098239887,
+       1.1210817945027933,
+       4
+      ],
+      [
+       -0.9409743369090491,
+       2.0326351869434567,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.19456123941674558,
+     2.0857584993262024
+    ],
+    "lateral": [
+     0.38412594198448347,
+     1.100054791332516,
+     [
+      [
+       1.233637226911871,
+       0.6007623028127382,
+       4
+      ],
+      [
+       -0.46538534294290407,
+       0.78484832735276,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/wallh/dome (flexion)": {
+    "anterior": [
+     0.3663773459683024,
+     2.1039042888095967,
+     [
+      [
+       1.671525761804193,
+       1.1345097445465566,
+       4
+      ],
+      [
+       -0.9387710698675882,
+       2.039335523584549,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.22136085531987,
+     2.110637878569512
+    ],
+    "lateral": [
+     0.33722614434720055,
+     1.0582235043759074,
+     [
+      [
+       1.1577426193525082,
+       0.5661551315649482,
+       4
+      ],
+      [
+       -0.48329033065810717,
+       0.7567349376893188,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/wallh/dome (tew)": {
+    "anterior": [
+     0.3461704468358239,
+     2.016161536267242,
+     [
+      [
+       1.551320248090128,
+       1.1395212020217993,
+       4
+      ],
+      [
+       -0.8589793544184803,
+       1.9815483904924418,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.21226491336312356,
+     2.0159290652557225
+    ],
+    "lateral": [
+     0.33027560607645673,
+     1.2295790562610784,
+     [
+      [
+       1.2844160025239744,
+       0.6428052406700078,
+       4
+      ],
+      [
+       -0.6238647903710609,
+       0.8886860758968209,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/wallh/head (ct)": {
+    "anterior": [
+     0.28420585728114933,
+     2.084856344159739,
+     [
+      [
+       1.5748543265781758,
+       0.9878819777058618,
+       4
+      ],
+      [
+       -1.0064426120158771,
+       2.0942287857568633,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.14080047180370198,
+     2.099934062489588
+    ],
+    "lateral": [
+     0.3329301223919677,
+     1.091317204856854,
+     [
+      [
+       1.1722027477399026,
+       0.6109576010851265,
+       4
+      ],
+      [
+       -0.5063425029559673,
+       0.7745451656247235,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/wallh/head (flexion)": {
+    "anterior": [
+     0.31162228444823314,
+     2.1120058329945444,
+     [
+      [
+       1.631608062704385,
+       1.0085873221516803,
+       4
+      ],
+      [
+       -1.0083634938079187,
+       2.1021807679654625,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.16495719797532732,
+     2.1276767655387143
+    ],
+    "lateral": [
+     0.28754303422610994,
+     1.0419277176176112,
+     [
+      [
+       1.0947192309662268,
+       0.5687636546846906,
+       4
+      ],
+      [
+       -0.5196331625140069,
+       0.7380161362881732,
+       5
+      ]
+     ]
+    ]
+   },
+   "patch/wallh/head (tew)": {
+    "anterior": [
+     0.30117935850660216,
+     2.016291918320368,
+     [
+      [
+       1.5173710827214926,
+       1.0068750954609416,
+       4
+      ],
+      [
+       -0.9150123657082883,
+       2.039319524206789,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.1660469447049475,
+     2.02559999530765
+    ],
+    "lateral": [
+     0.2762119576498767,
+     1.2264254515254591,
+     [
+      [
+       1.22266223199538,
+       0.6412949360773634,
+       4
+      ],
+      [
+       -0.6702383166956265,
+       0.8974649506487852,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/dish/dome (ct)": {
+    "anterior": [
+     1.2818720777443522,
+     1.7247887351583597,
+     [
+      [
+       2.3755762098998283,
+       0.9143390497834712,
+       4
+      ],
+      [
+       0.18816794558887598,
+       1.6496663318718368,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     1.1603493963937437,
+     1.7330043428762896
+    ],
+    "lateral": [
+     -0.5068079062709431,
+     0.8614168658349296,
+     [
+      [
+       0.014705779316672524,
+       0.8393804626096487,
+       4
+      ],
+      [
+       -1.0283215918585586,
+       0.4853508256597508,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/dish/dome (flexion)": {
+    "anterior": [
+     1.2444930287231377,
+     1.7321634162961133,
+     [
+      [
+       2.3510187021887026,
+       0.9256897119272878,
+       4
+      ],
+      [
+       0.1379673552575728,
+       1.6416700724153972,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     1.1215457316714081,
+     1.740494688609981
+    ],
+    "lateral": [
+     -0.5870721072573993,
+     0.8526333357226148,
+     [
+      [
+       -0.08368848814327284,
+       0.910707710190168,
+       4
+      ],
+      [
+       -1.0904557263715258,
+       0.34320335223633086,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/dish/dome (tew)": {
+    "anterior": [
+     1.3110902307368137,
+     1.6075692651035394,
+     [
+      [
+       2.330191840974377,
+       0.8755492212942371,
+       4
+      ],
+      [
+       0.2919886204992507,
+       1.5247410473009948,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     1.1978567184881956,
+     1.6136455905518217
+    ],
+    "lateral": [
+     -0.5177071679218647,
+     1.0219615314579438,
+     [
+      [
+       0.10028564757953656,
+       1.0225583127163165,
+       4
+      ],
+      [
+       -1.135699983423266,
+       0.52854044370492,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/dish/head (ct)": {
+    "anterior": [
+     1.2472252453752561,
+     1.75489563869638,
+     [
+      [
+       2.355195305908647,
+       0.918940689977224,
+       4
+      ],
+      [
+       0.13925518484186528,
+       1.6910559138179326,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     1.124117460871546,
+     1.7636615160518487
+    ],
+    "lateral": [
+     -0.5433834859017685,
+     0.8323929257021921,
+     [
+      [
+       -0.027204435753431316,
+       0.7864709845570023,
+       4
+      ],
+      [
+       -1.0595625360501058,
+       0.4840844268761086,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/dish/head (flexion)": {
+    "anterior": [
+     1.208071995650521,
+     1.7635120885039322,
+     [
+      [
+       2.3299285151660776,
+       0.932073685137252,
+       4
+      ],
+      [
+       0.08621547613496432,
+       1.6834679436551643,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     1.0834212712599038,
+     1.7723487085796026
+    ],
+    "lateral": [
+     -0.6226582320312177,
+     0.8176977179955809,
+     [
+      [
+       -0.12576982957502136,
+       0.8555470059354682,
+       4
+      ],
+      [
+       -1.119546634487414,
+       0.3339195526983635,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/dish/head (tew)": {
+    "anterior": [
+     1.2820841727371157,
+     1.6334726309359031,
+     [
+      [
+       2.31341825633755,
+       0.8873564110283026,
+       4
+      ],
+      [
+       0.25075008913668173,
+       1.5562018788860263,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     1.1674914967815122,
+     1.6395093758306254
+    ],
+    "lateral": [
+     -0.5565680421810175,
+     0.9983952754961256,
+     [
+      [
+       0.05916020914422837,
+       0.9653817566030974,
+       4
+      ],
+      [
+       -1.1722962935062635,
+       0.5508010142726651,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/wall/dome (ct)": {
+    "anterior": [
+     0.3381551166799682,
+     1.9076126876949369,
+     [
+      [
+       1.5682354017478084,
+       1.2996327432552404,
+       4
+      ],
+      [
+       -0.891925168387872,
+       1.6008535378800595,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.2014795294502082,
+     1.8963062656486838
+    ],
+    "lateral": [
+     0.7710537894951088,
+     0.822562744449345,
+     [
+      [
+       1.3053743695358948,
+       0.495450135310753,
+       4
+      ],
+      [
+       0.23673320945432277,
+       0.7326330159243365,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/wall/dome (flexion)": {
+    "anterior": [
+     0.37835090587874604,
+     1.939645503301912,
+     [
+      [
+       1.6239154592459584,
+       1.335098452894653,
+       4
+      ],
+      [
+       -0.8672136474884663,
+       1.6245305059700275,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.23995484439350015,
+     1.926601910651437
+    ],
+    "lateral": [
+     0.7279331135145551,
+     0.7749717280147159,
+     [
+      [
+       1.2212129984648463,
+       0.44560532954323,
+       4
+      ],
+      [
+       0.23465322856426388,
+       0.718295314570375,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/wall/dome (tew)": {
+    "anterior": [
+     0.32235626978280063,
+     1.9060847240996934,
+     [
+      [
+       1.5072354557369285,
+       1.3874249850855118,
+       4
+      ],
+      [
+       -0.8625229161713273,
+       1.5916948485932354,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.1907030268990086,
+     1.8837551994746111
+    ],
+    "lateral": [
+     0.7021898501114048,
+     0.9139835394252007,
+     [
+      [
+       1.3113311349005803,
+       0.4887977994453775,
+       4
+      ],
+      [
+       0.0930485653222292,
+       0.8304831860240014,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/wall/head (ct)": {
+    "anterior": [
+     0.2902845390791817,
+     1.9001373213984518,
+     [
+      [
+       1.5352265653772066,
+       1.1657026476867525,
+       4
+      ],
+      [
+       -0.9546574872188431,
+       1.662052863128185,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.15195764726829006,
+     1.9007558939276905
+    ],
+    "lateral": [
+     0.7246709071986649,
+     0.826708744332522,
+     [
+      [
+       1.2518380032228857,
+       0.5240137280603354,
+       4
+      ],
+      [
+       0.197503811174444,
+       0.7324575171672407,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/wall/head (flexion)": {
+    "anterior": [
+     0.329027709468995,
+     1.935393406848332,
+     [
+      [
+       1.59139140469784,
+       1.2069897131224079,
+       4
+      ],
+      [
+       -0.9333359857598499,
+       1.6874676035103686,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.1887650766657901,
+     1.934090761513549
+    ],
+    "lateral": [
+     0.6827450315506263,
+     0.7701699074115248,
+     [
+      [
+       1.1669700174814164,
+       0.4649659923527421,
+       4
+      ],
+      [
+       0.19852004561983608,
+       0.70794231722693,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/wall/head (tew)": {
+    "anterior": [
+     0.2822174763572411,
+     1.8922531745603,
+     [
+      [
+       1.479789131231217,
+       1.2581242592413813,
+       4
+      ],
+      [
+       -0.9153541785167348,
+       1.6462113365118725,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.14915395914902155,
+     1.882050900395224
+    ],
+    "lateral": [
+     0.6530624481959617,
+     0.9248424449089825,
+     [
+      [
+       1.258841285043307,
+       0.4999920509493096,
+       4
+      ],
+      [
+       0.04728361134861636,
+       0.8524899098838099,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/wallh/dome (ct)": {
+    "anterior": [
+     0.23921935043043474,
+     2.1137040794976003,
+     [
+      [
+       1.529281408422703,
+       1.3788957145630942,
+       4
+      ],
+      [
+       -1.0508427075618336,
+       1.9249977279951875,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.09587912176462716,
+     2.101188604603459
+    ],
+    "lateral": [
+     1.0387047400478555,
+     0.7482682464618422,
+     [
+      [
+       1.392015515197658,
+       0.5850510203182169,
+       4
+      ],
+      [
+       0.6853939648980527,
+       0.726545960884007,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/wallh/dome (flexion)": {
+    "anterior": [
+     0.2881111333587266,
+     2.1448247870371837,
+     [
+      [
+       1.5889291456945709,
+       1.4123988563501622,
+       4
+      ],
+      [
+       -1.0127068789771176,
+       1.9548455699425977,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.14357579865474396,
+     2.1304761715901974
+    ],
+    "lateral": [
+     0.9968886029007867,
+     0.7090648741097825,
+     [
+      [
+       1.3099682440276754,
+       0.544391843249146,
+       4
+      ],
+      [
+       0.683808961773898,
+       0.7163419497838709,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/wallh/dome (tew)": {
+    "anterior": [
+     0.1951492555494242,
+     2.1446661727755374,
+     [
+      [
+       1.4551526358457307,
+       1.4767411747804051,
+       4
+      ],
+      [
+       -1.0648541247468823,
+       1.9604092560706028,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.05514887996094564,
+     2.1221211975215812
+    ],
+    "lateral": [
+     0.9567884125518458,
+     0.8160706717753349,
+     [
+      [
+       1.399685637882566,
+       0.5738465941786829,
+       4
+      ],
+      [
+       0.5138911872211256,
+       0.7812341931853197,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/wallh/head (ct)": {
+    "anterior": [
+     0.18577374028811178,
+     2.1150031819214785,
+     [
+      [
+       1.493001025088341,
+       1.2351555709226805,
+       4
+      ],
+      [
+       -1.1214535445121174,
+       2.0007951635393026,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.04052626419919742,
+     2.1148070273152846
+    ],
+    "lateral": [
+     0.9865337181718776,
+     0.7590852342791294,
+     [
+      [
+       1.329906538814092,
+       0.6262295154749132,
+       4
+      ],
+      [
+       0.6431608975296632,
+       0.7241875391344953,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/wallh/head (flexion)": {
+    "anterior": [
+     0.23312506059186577,
+     2.1492462425482013,
+     [
+      [
+       1.5528933918176313,
+       1.2754440604158996,
+       4
+      ],
+      [
+       -1.0866432706338998,
+       2.031793388795239,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.08648413490011403,
+     2.1469622183426726
+    ],
+    "lateral": [
+     0.9461026312790763,
+     0.7091767306207161,
+     [
+      [
+       1.2471673108058514,
+       0.576264557055822,
+       4
+      ],
+      [
+       0.6450379517523013,
+       0.7017852579471251,
+       5
+      ]
+     ]
+    ]
+   },
+   "window/wallh/head (tew)": {
+    "anterior": [
+     0.15019484463103516,
+     2.1400846775217417,
+     [
+      [
+       1.4250448793023789,
+       1.336990908837315,
+       4
+      ],
+      [
+       -1.1246551900403086,
+       2.0302450447692246,
+       5
+      ]
+     ]
+    ],
+    "anterior_by_number": [
+     0.008544840778663639,
+     2.130047382805491
+    ],
+    "lateral": [
+     0.901523746201405,
+     0.8336393883173286,
+     [
+      [
+       1.3386499372390943,
+       0.602923876332535,
+       4
+      ],
+      [
+       0.46439755516371567,
+       0.8026415420809546,
+       5
+      ]
+     ]
+    ]
+   }
+  },
+  "repeatability": {
+   "capitellum fit: window - patch (anterior)": {
+    "largest_abs_difference": 0.866201368305981,
+    "mean_difference": -0.07796060837469534,
+    "repeatability_coefficient": 0.7036792967361175,
+    "sd_difference": 0.37197363847754616,
+    "within_sd": 0.25403584719715433
+   },
+   "capitellum fit: window - patch (lateral)": {
+    "largest_abs_difference": 2.3711797204594998,
+    "mean_difference": 0.7133407100749438,
+    "repeatability_coefficient": 2.0129616838339626,
+    "sd_difference": 0.7846976049386598,
+    "within_sd": 0.7267009688931273
+   },
+   "distal point: head - dome (anterior)": {
+    "largest_abs_difference": 0.20488642654502298,
+    "mean_difference": -0.05118976772771015,
+    "repeatability_coefficient": 0.2762927957045448,
+    "sd_difference": 0.13941777690052704,
+    "within_sd": 0.09974469159008838
+   },
+   "distal point: head - dome (lateral)": {
+    "largest_abs_difference": 0.1605241286704273,
+    "mean_difference": -0.04418198207287324,
+    "repeatability_coefficient": 0.15815305748231814,
+    "sd_difference": 0.07168385970725813,
+    "within_sd": 0.05709496660011485
+   },
+   "head centre: wall - wallh (anterior)": {
+    "largest_abs_difference": 0.7570304852776784,
+    "mean_difference": 0.10228094176567605,
+    "repeatability_coefficient": 0.568998651343838,
+    "sd_difference": 0.28839228524596644,
+    "within_sd": 0.20541467557539278
+   },
+   "head centre: wall - wallh (lateral)": {
+    "largest_abs_difference": 1.1326059433102784,
+    "mean_difference": -0.2837087448844519,
+    "repeatability_coefficient": 0.8928459095474883,
+    "sd_difference": 0.37843248113132866,
+    "within_sd": 0.32232704315793803
+   },
+   "landmark, not a repeat: head centre (wall) - dish centre (anterior)": {
+    "largest_abs_difference": 2.464219782327649,
+    "mean_difference": -0.8946561945941135,
+    "repeatability_coefficient": 3.1005878404154807,
+    "sd_difference": 1.3851508324311343,
+    "within_sd": 1.1193457907637114
+   },
+   "landmark, not a repeat: head centre (wall) - dish centre (lateral)": {
+    "largest_abs_difference": 2.4504698329299726,
+    "mean_difference": 1.3068103098624446,
+    "repeatability_coefficient": 2.8343060371373254,
+    "sd_difference": 0.6591347222293547,
+    "within_sd": 1.0232151758618504
+   },
+   "side axis: flexion - ct (anterior)": {
+    "largest_abs_difference": 0.14325264229286477,
+    "mean_difference": 0.03680742939750003,
+    "repeatability_coefficient": 0.14079283494796407,
+    "sd_difference": 0.06548776586921155,
+    "within_sd": 0.05082773824836248
+   },
+   "side axis: flexion - ct (lateral)": {
+    "largest_abs_difference": 0.2580160123306363,
+    "mean_difference": -0.037154530082101955,
+    "repeatability_coefficient": 0.19307007969942197,
+    "sd_difference": 0.09683908437203037,
+    "within_sd": 0.06970038978318482
+   },
+   "side axis: flexion - tew (anterior)": {
+    "largest_abs_difference": 0.23660322564097344,
+    "mean_difference": 0.03961111751676855,
+    "repeatability_coefficient": 0.2488075122312998,
+    "sd_difference": 0.1280152103439981,
+    "within_sd": 0.08982220658169668
+   },
+   "side axis: flexion - tew (lateral)": {
+    "largest_abs_difference": 0.5399708827052392,
+    "mean_difference": 0.04318856678983719,
+    "repeatability_coefficient": 0.40963917996840976,
+    "sd_difference": 0.21704489294115248,
+    "within_sd": 0.14788418049401075
+   }
+  },
+  "rotation_r": 0.32451436520458016,
+  "rotation_slope_mm_per_90deg": 1.713513710946363
+ }
+}

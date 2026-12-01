@@ -736,6 +736,17 @@ Listed, not sent. The axis now passes 0.4 mm behind the radial head's centre (`o
 | medium | Hackl M et al. (2015), J Hand Surg Am, doi 10.1016/j.jhsa.2015.04.029 | How "the long axis of the proximal radius" is drawn in `geyer2025`'s and `vieider2026`'s method: which stretch of the radius, so that T5 reads the same line | J24 2.1 | library |
 | medium | Baeyens JP et al. (2006), Clin Biomech 21 Suppl 1:S9, doi 10.1016/j.clinbiomech.2005.09.008 (`baeyens2006`) | The radial head's path on the ulna through the arc, by direction (posterior to anterior), in 3 women: a second target beside `kim2011`'s size | J24 2.2 | library |
 
+### 1.R52a From research lane R52a (the capitellum's centre against the forearm axis, on MULTIS CT; `r52a-capitellum-forearm-axis.md`)
+
+Listed, not sent. R52a measured the quantity on the nine MULTIS donors' CT bones (cadavers, straight elbows, no muscle load). 1.J24's rows for `oki2019`, `galik2007` and Hackl 2015 stand; R52a's helper confirmed through OpenAlex that all three are closed with no repository copy. 1.J23's and 1.J24's new-measurement rows are answered for cadaver CT, but not in living elbows or under muscle load.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Galik K et al. (2007), J Hand Surg Am 32:1218, doi 10.1016/j.jhsa.2007.06.008 (`galik2007`; closed) | The axis's front-to-back place against the capitellum's centre (the abstract gives only 1.4 ± 1.9 mm medial; R52a's CT gives the centre 0.68 ± 0.77 mm lateral of the axis), the direction of the head's 2.1 mm front-to-back path under pronator teres and biceps loads, and donors' sex | R52a 2 | library |
+| high | Oki S et al. (2019), Surg Radiol Anat 41:423, doi 10.1007/s00276-018-2131-0 (`oki2019`; closed) | The SDs of the 0.4 mm posterior offset, the rotation it was read in and the subjects' sex: R52a adds it as a sensitivity (+0.40 mm) to the CT reading | R52a 1.4 | library |
+| medium | Hackl M et al. (2015), J Hand Surg Am 40:1428, doi 10.1016/j.jhsa.2015.04.029 (`hackl2015rcl`; closed) | How "the long axis of the proximal radius" is drawn, so that R52a's axis-based reading can be set beside the MRI line-based studies like for like | R52a 2 | library |
+| medium | A new measurement: the capitellum's centre against the forearm's helical axis in living elbows of both sexes, in several rotations and under active rotation (4-D CT or biplane fluoroscopy, as `oki2019` or `shiode2024`) | Whether R52a's cadaver reading holds with muscle tone, and how the head's place changes through rotation (R52a's nine donors, scanned at 20–111° of the rotation proxy, give a slope of +1.7 mm per 90°, r = 0.32, not resolved) | R52a 1.5 | a kinematics group |
+
 ### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
 
 Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them (still closed; E3's helper found no open copy of either).
