@@ -33,7 +33,9 @@
 //!   ulnar end lies inside the atlas ulna, standing for the measured width
 //!   (`models/arm/elbow-forearm-paths.json`,
 //!   `tools/research/jr10/forearm_paths.py`). R18d's derived law: a
-//!   quadratic toe to 1 mm, then 43.53 N/mm for
+//!   quadratic toe (since joint round J27 to 1 % strain, where
+//!   `carrillo2020` found the band's curve linear; it was 1 mm), then
+//!   43.53 N/mm for
 //!   the whole band (`carrillo2020`, full, mean of 5; its median is 34.02),
 //!   split equally between the rods. Each rod's zero-load length is its
 //!   length with the forearm in neutral rotation and the radius at its seat
@@ -112,8 +114,16 @@ pub const SEAT_PRONATION_SLOPE: f64 = 0.021e-3 * 180.0 / std::f64::consts::PI;
 /// (`carrillo2020`, mean of five specimens).
 pub const MEMBRANE_STIFFNESS: f64 = 43.53e3;
 
-/// Elongation at the end of the band's toe, m (R18d section 2.2).
-pub const MEMBRANE_TOE: f64 = 1e-3;
+/// The band's toe, as the law's `toe_strain` (half the strain at which the
+/// toe ends): the quadratic toe runs to 1 % strain of each rod's zero-load
+/// length. **Measured** (joint round J27): `carrillo2020` (full; 5 forearms,
+/// 3 M 2 F, 65 ± 10 y) found the central band's force-displacement curve
+/// linear "between 1% and 3% of the strain", as it read the oblique cords'
+/// from 1-1.3 %, so the band takes the restraints' toe ([`RESTRAINTS`]).
+/// Until J27 the toe ran to 1 mm (R18d section 2.2: "about 1.5-2 % of a
+/// 60 mm fibre"), which on the model's rods (36.9 and 50.5 mm) is 2.7 and
+/// 2.0 %.
+pub const MEMBRANE_TOE_STRAIN: f64 = 0.005;
 
 /// The wrist's ulnar share of an axial hand load in the hand-loaded rigs
 /// with the radial head seated: 1 − [`WRIST_RADIAL_FRACTION`] (joint round

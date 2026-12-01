@@ -1370,6 +1370,102 @@ fn membrane_length_through_rotation_against_shiode() -> TestResult {
     Ok(())
 }
 
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joints-j27.md"]
+fn membrane_transfer_against_pfaeffle_traced_j27() -> TestResult {
+    // Joint round J27, a diagnostic (printed only). pfaeffle2005 (abstract):
+    // 12 cadaver forearms, the central third dissected to bone, membrane and
+    // bone; 136 N to the hand, "neutral forearm rotation and neutral elbow
+    // varus-valgus", elbow flexion not given; the distal radius carried
+    // 94 ± 3 % and the proximal radius 75 ± 2 %, so the membrane passed
+    // 94 - 75 = 19 % (derived). markolf2000 (abstract): shares "unaffected by
+    // elbow flexion angle". The model's default forearm in that rig at each
+    // flexion, varus-valgus held at the unloaded rest (Pfaeffle's neutral)
+    // and, beside it, free (the head pressed into valgus, markolf1998's and
+    // shepard2001's "valgus": membrane 4.0-4.4 %): the membrane's and the
+    // wrist's shares, the elbow's radial share by axial component (Pfaeffle's
+    // proximal radius stands for it), the radius's ride along the axis, each
+    // band rod's stretch and tension, and the radiocapitellar gap at rest.
+    let variant = Variant {
+        name: "default",
+        paths: ForearmPaths::PIVOTED_CONTACT,
+        wrist: None,
+    };
+    let elbow = model(seated()?, variant.paths)?;
+    let c = elbow.coordinates;
+    let axial = c.radius_axial.ok_or("no slide")?;
+    let radial = elbow.humeroradial.as_ref().ok_or("no radial pair")?;
+    for flexion in [0.0, 30.0, 60.0, 90.0] {
+        let at_rest = rest(&elbow, flexion, 0.0)?;
+        let gap = least_gap(&elbow, radial, &at_rest)?;
+        let ulnar_gap = least_gap(&elbow, &elbow.humeroulnar, &at_rest)?;
+        let slides: Vec<String> = c
+            .slides
+            .iter()
+            .map(|&i| format!("{:+.3}", 1e3 * at_rest[i]))
+            .collect();
+        let radius_slides: Vec<String> = c
+            .radius_slides
+            .into_iter()
+            .flatten()
+            .map(|i| format!("{:+.3}", 1e3 * at_rest[i]))
+            .collect();
+        println!(
+            "Pfaeffle J27 {flexion:3.0}° rest: valgus {:+.3}°, humeroulnar slides [{}] mm, radius slides [{}] mm, axial ride {:+.3} mm; least gaps radiocapitellar {:+.3}, ulnotrochlear {:+.3} mm",
+            at_rest[c.valgus].to_degrees(),
+            slides.join(", "),
+            radius_slides.join(", "),
+            1e3 * at_rest[axial],
+            1e3 * gap,
+            1e3 * ulnar_gap
+        );
+        for (alignment, label) in [(Alignment::Held, "held"), (Alignment::Free, "free")] {
+            let loads = wrist_loads(&elbow, 136.0, variant.wrist)?;
+            let mut start = at_rest.clone();
+            let mut free = c.slides.to_vec();
+            if let Some(slides) = c.radius_slides {
+                free.extend(slides);
+            }
+            free.extend(c.druj_slides.into_iter().flatten());
+            free.push(axial);
+            if alignment == Alignment::Free {
+                free.push(c.valgus);
+            }
+            let Some(q) = balance(&elbow, &start, &free, &loads)? else {
+                println!("Pfaeffle J27 {flexion:3.0}° {label}: no balance");
+                continue;
+            };
+            start = q;
+            let state = elbow.state(&start)?;
+            let (membrane, tfcc) = crossings(&elbow, &start, &state)?;
+            let share = axial_share(&elbow, &start, &state)?;
+            let rods: Vec<String> = state
+                .membrane
+                .iter()
+                .map(|(name, rod)| {
+                    format!(
+                        "{name} {:+.2} mm, {:.1} N",
+                        1e3 * rod.strain * rod.length / (1.0 + rod.strain),
+                        rod.tension
+                    )
+                })
+                .collect();
+            println!(
+                "Pfaeffle J27 {flexion:3.0}° {label}: membrane {:.1} % (19), wrist's ulnar side {:.1} % (6), so the distal radius {:.1} % (94 ± 3) and the proximal radius {:.1} % (75 ± 2; the distal radius less the membrane); elbow's radial share by axial component {share:.1} %; radius rode {:+.3} mm (rest gap radiocapitellar {:+.3} mm); rods {}; valgus turned {:+.2}°",
+                100.0 * membrane / 136.0,
+                100.0 * tfcc / 136.0,
+                100.0 - 100.0 * tfcc / 136.0,
+                100.0 - 100.0 * (tfcc + membrane) / 136.0,
+                1e3 * (start[axial] - at_rest[axial]),
+                1e3 * gap,
+                rods.join("; "),
+                (start[c.valgus] - at_rest[c.valgus]).to_degrees()
+            );
+        }
+    }
+    Ok(())
+}
+
 // ---------------------------------------------------------------------------
 // Joint round 10: the radial head's seat at rest.
 

@@ -30,6 +30,7 @@ use biomech_arm::real_elbow::{
 use nalgebra::{DMatrix, DVector, Vector3};
 use serde::Deserialize;
 
+mod diaphysis;
 mod seating;
 
 use crate::atlas::Atlas;
