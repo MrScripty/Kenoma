@@ -25,7 +25,7 @@
 //! it, which is computed from the forces and keeps its relative accuracy: it
 //! is accepted when the size of the slope has at least halved.
 
-use nalgebra::{Matrix3, Vector3};
+use nalgebra::Vector3;
 
 use super::counters::{self, Counter, Probe, ProbeKind, StepRecord};
 use super::economy::{self, EconomyOptions};
@@ -690,15 +690,19 @@ fn interpolated_scale(scale: f64, change: f64, slope: f64) -> f64 {
 /// Adds `size` times `weights[node]` (or `size` alone, without weights) to
 /// the diagonal block of every node of `matrix` with a free coordinate.
 fn add_shift(matrix: &mut BlockMatrix, size: f64, weights: Option<&[f64]>, held: &[Held]) {
+    let mut amounts = Vec::with_capacity(held.len());
     for (node, flags) in held.iter().enumerate() {
         if flags.iter().all(|&flag| flag) {
             continue;
         }
         let value = size * weights.map_or(1.0, |weights| weights[node]);
         if value > 0.0 {
-            matrix.add(node, node, &(Matrix3::identity() * value));
+            amounts.push((node, value));
         }
     }
+    // One addition after another, as `BlockMatrix::add` of the identity
+    // times each value; on the GPU for a matrix kept there (lane GPU3).
+    matrix.add_identity_to_nodes(&amounts);
 }
 
 /// [`PathOptions::diagnose`]: probes the curvature of `stiffness` and

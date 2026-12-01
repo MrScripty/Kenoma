@@ -205,3 +205,77 @@ fn a_shift_on_the_device_is_the_shift_on_the_host() -> Result<(), CudaError> {
     assert!(solver.shift_base(&values, &[0, 0], &[1.0, 1.0]).is_err());
     Ok(())
 }
+
+/// Lane GPU3: a factor in single precision, its solve refined in double,
+/// solves as well as the factor in double: the free-ended chain of 400
+/// unknowns with a shift of 0.05 (κ ≈ 80), 10⁻⁶ (κ ≈ 4 × 10⁶, `κ u₃₂` ≈
+/// 0.25: nine steps) and 10⁻⁸ (κ ≈ 4 × 10⁸, beyond `1 / u₃₂`: the factor in
+/// single precision fails, or its solve falls back on the factor in
+/// double).
+#[test]
+fn a_single_factor_refined_in_double_solves_as_the_double_one() -> Result<(), CudaError> {
+    let Some(device) = device() else {
+        return Ok(());
+    };
+    let n = 400;
+    for shift in [0.05, 1e-6, 1e-8] {
+        // The chain with free ends (singular) plus `shift` on its diagonal:
+        // its smallest eigenvalue is `shift`.
+        let (starts, rows, mut values) = laplacian(n, shift);
+        values[starts[0]] = 1.0 + shift;
+        values[starts[n - 1]] = 1.0 + shift;
+        let pattern = LowerPattern {
+            n,
+            column_start: &starts,
+            row_index: &rows,
+        };
+        let rhs: Vec<f64> = (0..n).map(|i| (i as f64 * 0.37).sin()).collect();
+        let residual_of = |x: &[f64]| {
+            multiply(&starts, &rows, &values, x)
+                .iter()
+                .zip(&rhs)
+                .map(|(a, b)| (a - b).abs())
+                .fold(0.0, f64::max)
+        };
+        let double = SparseCholesky::analyse(device, pattern, None)?;
+        let single = SparseCholesky::analyse_in(
+            device,
+            pattern,
+            Some(&double.permutation()),
+            biomech_cuda::Precision::Single,
+        )?;
+        let Some(by_double) = double.factorise(&values)? else {
+            panic!("the shifted chain is positive definite");
+        };
+        let Some(by_single) = single.factorise(&values)? else {
+            // Single precision may find a pivot that is not positive where
+            // double does not, beyond `κ u₃₂ ≈ 1`; reported, not hidden.
+            println!("shift {shift}: not positive definite in single precision");
+            assert!(
+                shift < 1e-6,
+                "a well-conditioned chain fails in single precision"
+            );
+            continue;
+        };
+        let exact = by_double.solve(&rhs)?;
+        let refined = by_single.solve(&rhs)?;
+        let size = exact.iter().fold(0.0_f64, |high, v| high.max(v.abs()));
+        let apart = exact
+            .iter()
+            .zip(&refined)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0, f64::max);
+        assert!(
+            apart <= 1e-9 * size,
+            "shift {shift}: {apart} apart of {size}"
+        );
+        assert!(
+            residual_of(&refined) <= 10.0 * residual_of(&exact).max(1e-14),
+            "shift {shift}: residual {} against {}",
+            residual_of(&refined),
+            residual_of(&exact)
+        );
+        println!("shift {shift}: {:?}", biomech_cuda::mixed_counts());
+    }
+    Ok(())
+}

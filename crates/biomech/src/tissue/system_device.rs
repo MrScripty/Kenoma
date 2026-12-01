@@ -12,14 +12,20 @@
 //!   began with); the device finds the stretches, the host evaluates the
 //!   laws (the same Rust code the CPU path calls, on the same stretch to the
 //!   last digit or two) and the device uses their energy, stress and
-//!   stiffness;
+//!   stiffness. Since lane GPU3 the laws the device knows (the arm's
+//!   belly and tendon fibres, [`super::super::material::FibreLaw::device_law`])
+//!   are evaluated there, from the same arithmetic in the same order
+//!   (`kernels/fibre.cu`; the device's `exp`, `sinh` and `log1p` may
+//!   differ from the host's by an ulp), when every brick's law has a device
+//!   form; `KENOMA_CUDA_FIBRES=off` keeps them on the host;
 //! - **the volume laws.** Each brick's mean volume ratio comes from the
 //!   device's volume ratios at its Gauss points; the host forms each
 //!   brick's or aggregate's pressure and curvature exactly as
 //!   [`super::super::solid::Solid::add_responses`] does and gives the device each brick's two
 //!   coefficients;
-//! - **the forces' sum** over the bricks, in the CPU's order, from each
-//!   brick's force (24 numbers) the device returns;
+//! - **the energies' sum** over the bricks, in the CPU's order, from each
+//!   brick's energy the device returns (the forces are summed into each
+//!   node's on the device, in the CPU's order, since lane GPU3);
 //! - **the Prony laws' term** ([`Viscoelastic`]): its bricks are evaluated
 //!   on the device beside the bodies' own (`kernels/prony.cu`), their
 //!   stiffness added to the same blocks; the host gives it the scaled fibre
@@ -39,9 +45,12 @@
 //! is made per system, when its stiffness is first wanted, on several
 //! threads and with the CPU's reduction's parts in its order.
 //!
-//! The reduced matrix is copied back into the [`BlockMatrix`] the search
-//! holds, so the search, the factorisation and every diagnostic see the
-//! same matrix as before. What differs from the CPU is the order of a few
+//! The reduced matrix stays on the GPU (lane GPU3): the [`BlockMatrix`] the
+//! search holds keeps the device's blocks and copies them back only when
+//! the host reads them, and the factorisation gathers them on the device;
+//! the search, the factorisation and every diagnostic see the same matrix
+//! as before (`KENOMA_CUDA_RESIDENT=off` copies it back after each
+//! assembly, as lane GPU2 did). What differs from the CPU is the order of a few
 //! sums (each brick's own sums are formed in the CPU's order; the bricks'
 //! blocks are summed before the aggregates' and the terms' blocks rather
 //! than body by body; the terms' sums are grouped) and the last digits of
@@ -107,6 +116,24 @@ pub(super) const ASSEMBLY_MIN_VARIABLE: &str = "KENOMA_CUDA_ASSEMBLY_MIN_UNKNOWN
 /// that search stalls at 6 × 10⁻⁹ N (lane GPU2's report, section 4).
 pub(super) const DEFAULT_ASSEMBLY_MIN_UNKNOWNS: usize = 8_000;
 
+/// Whether the reduced matrix is kept on the GPU between its assembly and
+/// its factorisations (lane GPU3): `KENOMA_CUDA_RESIDENT=off` copies it
+/// back to the host after each assembly, as lane GPU2 did (for
+/// comparisons; the same matrix bit for bit).
+pub(super) const RESIDENT_VARIABLE: &str = "KENOMA_CUDA_RESIDENT";
+
+fn resident_wanted() -> bool {
+    static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WANTED.get_or_init(|| {
+        std::env::var(RESIDENT_VARIABLE).map_or(true, |value| {
+            !matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "off" | "0" | "no"
+            )
+        })
+    })
+}
+
 fn assembly_min_unknowns() -> usize {
     static MINIMUM: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
     let own = *MINIMUM.get_or_init(|| {
@@ -134,11 +161,15 @@ pub(in super::super) fn work() -> String {
     let read = |counter: &AtomicU64| counter.load(Ordering::Relaxed);
     let [points, respond, assemble] = biomech_cuda::brick_timings();
     format!(
-        "device bricks: evaluations {} ({} with the stiffness), set-ups {} in {:.2} s; \
+        "device bricks: evaluations {} ({} with the stiffness, {} with the fibre laws there), \
+         set-ups {} in {:.2} s; \
          points {} in {:.2} s, responses {} in {:.2} s, assemblies {} in {:.2} s; \
-         host's share (laws, sums, terms) {:.2} s; copied to the device {:.1} MB, back {:.1} MB",
+         host's share (laws, sums, terms) {:.2} s; copied to the device {:.1} MB, back {:.1} MB; \
+         matrices kept on the device read back {}, products there {}; terms' blocks outside \
+         the pattern {}, reduced blocks they touched {}, terms' blocks inside it {}",
         read(&EVALUATIONS),
         read(&ASSEMBLIES),
+        read(&DEVICE_LAWS),
         read(&BUILDS),
         read(&BUILD_NANOS) as f64 * 1e-9,
         points.0,
@@ -150,6 +181,11 @@ pub(in super::super) fn work() -> String {
         read(&HOST_NANOS) as f64 * 1e-9,
         biomech_cuda::transfer_bytes().0 as f64 * 1e-6,
         biomech_cuda::transfer_bytes().1 as f64 * 1e-6,
+        super::super::sparse::resident_downloads().0,
+        super::super::sparse::resident_downloads().1,
+        read(&SPREAD_BLOCKS),
+        read(&SPREAD_TOUCHED),
+        read(&TERM_BLOCKS_INSIDE),
     )
 }
 
@@ -206,6 +242,9 @@ struct Mesh {
     weights: Vec<[f64; 8]>,
     aggregates: Vec<Aggregate>,
     vector_count: usize,
+    /// Whether the fibre laws are evaluated on the device (every brick's
+    /// law has a device form; lane GPU3).
+    laws_on_device: bool,
     plan_owner: u64,
     prony_owner: u64,
 }
@@ -251,6 +290,9 @@ pub(super) struct DeviceSystem {
     /// Working memory.
     fibre_law: Vec<f64>,
     prony_fibre: Vec<f64>,
+    /// A matrix of the reduced pattern for the spread blocks of a matrix
+    /// kept on the GPU (lane GPU3).
+    scratch: Option<BlockMatrix>,
     coefficients: Vec<f64>,
     reduced: Vec<f64>,
 }
@@ -388,6 +430,7 @@ impl DeviceSystem {
             pattern: None,
             prony,
             reduced: Vec::new(),
+            scratch: None,
             fibre_law: vec![0.0; 24 * count],
             prony_fibre: vec![0.0; 24 * count],
             coefficients: vec![0.0; 2 * count],
@@ -486,7 +529,18 @@ impl Mesh {
             fibred: &fibred,
             fill: &fill,
         };
-        let bricks = biomech_cuda::Bricks::new(device, &mesh).map_err(|error| error.to_string())?;
+        let mut bricks =
+            biomech_cuda::Bricks::new(device, &mesh).map_err(|error| error.to_string())?;
+        // Lane GPU3: the fibre laws on the device when it knows every one.
+        let laws_on_device = match device_laws(system, &refs) {
+            Some((kinds, parameters)) => {
+                bricks
+                    .set_fibre_laws(&kinds, &parameters)
+                    .map_err(|error| error.to_string())?;
+                laws_wanted()
+            }
+            None => false,
+        };
         Ok(Self {
             bricks,
             refs,
@@ -497,6 +551,7 @@ impl Mesh {
             vector_count,
             plan_owner: 0,
             prony_owner: 0,
+            laws_on_device,
         })
     }
 }
@@ -706,7 +761,17 @@ impl DeviceSystem {
         // ratio.
         let jacobian = points.jacobian.to_vec();
         let stretch = points.stretch.to_vec();
-        fibre_responses(system, &mesh.refs, &stretch, &mut self.fibre_law);
+        let fibre_law = if mesh.laws_on_device {
+            let (activation, steps, previous) = law_inputs(system, &mesh.refs);
+            mesh.bricks
+                .fibre_laws(&activation, &steps, &previous)
+                .map_err(|error| error.to_string())?;
+            DEVICE_LAWS.fetch_add(1, Ordering::Relaxed);
+            None
+        } else {
+            fibre_responses(system, &mesh.refs, &stretch, &mut self.fibre_law);
+            Some(&self.fibre_law[..])
+        };
         let theta: Vec<f64> = mesh
             .weights
             .iter()
@@ -767,13 +832,24 @@ impl DeviceSystem {
         }
         HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
 
+        // The bricks' forces summed into the nodes' on the device (lane
+        // GPU3; the host's sums, bit for bit); each brick's volume
+        // derivative only for the aggregates' vectors of the stiffness.
         let responses = mesh
             .bricks
-            .respond(&self.fibre_law, &self.coefficients, with_stiffness)
+            .respond_summed(
+                fibre_law,
+                &self.coefficients,
+                with_stiffness,
+                with_stiffness && !mesh.aggregates.is_empty(),
+            )
             .map_err(|error| error.to_string())?;
         let brick_energy = responses.energy.to_vec();
-        let brick_gradient = responses.gradient.to_vec();
+        let node_forces = responses.gradient.to_vec();
         let dilatation = responses.dilatation.to_vec();
+        if node_forces.len() != 3 * x.len() {
+            return Err("the device's node forces have another length".into());
+        }
         // The positive stiffness: each brick's negative curvature removed
         // (`Solid::respond` and `Solid::add_responses` with
         // `Curvature::Positive`).
@@ -808,7 +884,10 @@ impl DeviceSystem {
         // The bricks' energies and forces, body by body in the order of the
         // bricks, as `add_brick_responses` adds them.
         let mut energy = 0.0;
-        let mut gradient = vec![Vector3::zeros(); x.len()];
+        let mut gradient: Vec<Vector3<f64>> = node_forces
+            .chunks_exact(3)
+            .map(|force| Vector3::new(force[0], force[1], force[2]))
+            .collect();
         let mut vectors = vec![0.0; 3 * mesh.vector_count];
         let mut next_aggregate = 0;
         let mut start = 0;
@@ -818,22 +897,8 @@ impl DeviceSystem {
             for index in start..start + count {
                 let brick = &mesh.refs[index];
                 let weight = body.solid.weight(brick.element);
-                let beta = self.coefficients[2 * index + 1];
                 let total_energy = brick_energy[index] + own_energy[index];
                 body_energy += weight * total_energy;
-                let element = &body.solid.elements()[brick.element];
-                for (a, &node) in element.nodes.iter().enumerate() {
-                    let at = 24 * index + 3 * a;
-                    let force = Vector3::new(
-                        brick_gradient[at],
-                        brick_gradient[at + 1],
-                        brick_gradient[at + 2],
-                    );
-                    let change =
-                        Vector3::new(dilatation[at], dilatation[at + 1], dilatation[at + 2]);
-                    let total = force + change * beta;
-                    gradient[node + body.offset] += total * weight;
-                }
             }
             // The body's aggregates: their energies, and the derivative of
             // each one's tissue volume at its nodes.
@@ -901,12 +966,7 @@ impl DeviceSystem {
             // The terms' blocks: those in the pattern are added on the GPU
             // before the reduction, the others spread here after it.
             let (slots, values, outside) = sort_blocks(full, &terms.blocks)?;
-            HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
-            ASSEMBLIES.fetch_add(1, Ordering::Relaxed);
-            mesh.bricks
-                .assemble(&curvature, &vectors, &slots, &values, &mut self.reduced)
-                .map_err(|error| error.to_string())?;
-            let host = Instant::now();
+            TERM_BLOCKS_INSIDE.fetch_add(slots.len() as u64, Ordering::Relaxed);
             let fits = self
                 .pattern
                 .as_ref()
@@ -914,6 +974,67 @@ impl DeviceSystem {
             if !fits || out.pattern_block_count() != mesh.bricks.reduced_blocks() {
                 return Err("the search's matrix has another pattern".into());
             }
+            if resident_wanted() {
+                // Lane GPU3: the reduced matrix stays on the GPU. The
+                // spread blocks that fall outside its pattern are kept here,
+                // as before; those inside it are added there, each block's
+                // parts in the order the host would add them.
+                out.clear();
+                SPREAD_BLOCKS.fetch_add(outside.len() as u64, Ordering::Relaxed);
+                let order = SpreadOrder::new(&system.extension, &outside, out.node_count());
+                let touched = spread_outside_only(&system.extension, &outside, &order, out);
+                SPREAD_TOUCHED.fetch_add(touched.len() as u64, Ordering::Relaxed);
+                if self
+                    .scratch
+                    .as_ref()
+                    .is_none_or(|scratch| !pattern_fits(scratch, out))
+                {
+                    self.scratch = Some(system.stiffness_pattern());
+                }
+                let Some(scratch) = self.scratch.as_mut() else {
+                    return Err("no scratch matrix".into());
+                };
+                HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+                ASSEMBLIES.fetch_add(1, Ordering::Relaxed);
+                // The touched reduced blocks come back, gain the parts that
+                // fall in them one after another, as the host's copy of the
+                // matrix would (`spread_outside`), and go back.
+                let mut finish = |blocks: &mut [f64]| {
+                    scratch.clear();
+                    {
+                        let pattern = scratch.pattern_blocks_mut();
+                        for (slot, block) in touched.iter().zip(blocks.chunks_exact(9)) {
+                            if let Some(place) = pattern.get_mut(*slot as usize) {
+                                *place = nalgebra::Matrix3::from_column_slice(block);
+                            }
+                        }
+                    }
+                    spread_inside_only(&system.extension, &outside, &order, scratch);
+                    let pattern = scratch.pattern_blocks();
+                    for (slot, block) in touched.iter().zip(blocks.chunks_exact_mut(9)) {
+                        if let Some(place) = pattern.get(*slot as usize) {
+                            block.copy_from_slice(place.as_slice());
+                        }
+                    }
+                };
+                let kept = mesh
+                    .bricks
+                    .assemble_resident(&curvature, &vectors, &slots, &values, &touched, &mut finish)
+                    .map_err(|error| error.to_string())?;
+                let host = Instant::now();
+                if !out.keep_on_device(kept) {
+                    return Err("the device's matrix has another size".into());
+                }
+                system.extension.carry(&mut gradient);
+                HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+                return Ok(Ok(Evaluation { energy, gradient }));
+            }
+            HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+            ASSEMBLIES.fetch_add(1, Ordering::Relaxed);
+            mesh.bricks
+                .assemble(&curvature, &vectors, &slots, &values, &mut self.reduced)
+                .map_err(|error| error.to_string())?;
+            let host = Instant::now();
             out.clear();
             let copy = |(block, values): (&mut nalgebra::Matrix3<f64>, &[f64])| {
                 block.as_mut_slice().copy_from_slice(values);
@@ -941,6 +1062,11 @@ impl DeviceSystem {
         }
         Ok(Ok(Evaluation { energy, gradient }))
     }
+}
+
+/// Whether `a` and `b` have one pattern.
+fn pattern_fits(a: &BlockMatrix, b: &BlockMatrix) -> bool {
+    a.pattern_block_count() == b.pattern_block_count() && a.pattern().matches(b)
 }
 
 /// Rows of the full matrix given to one task while the reduction's parts
@@ -1093,6 +1219,187 @@ fn spread_outside(
         extension.spread(*row, *column, block, out);
     }
 }
+
+/// The order [`spread_outside`] spreads blocks in: each block's target
+/// rows sorted by row, keeping the order of the blocks and of their rows,
+/// so that a band of rows visits its own parts in the order of the plain
+/// spread (lane GPU3; built once for both passes of a resident matrix).
+struct SpreadOrder {
+    counts: Vec<usize>,
+    order: Vec<(usize, usize)>,
+}
+
+impl SpreadOrder {
+    fn new(extension: &super::super::extension::Extension, blocks: &[Entry], rows: usize) -> Self {
+        let mut counts = vec![0_usize; rows + 1];
+        for (row, _, _) in blocks {
+            let (targets, _, count) = extension.targets(*row);
+            for &target in &targets[..count] {
+                if let Some(slot) = counts.get_mut(target + 1) {
+                    *slot += 1;
+                }
+            }
+        }
+        for row in 0..rows {
+            counts[row + 1] += counts[row];
+        }
+        let mut next = counts.clone();
+        let mut order = vec![(0_usize, 0_usize); counts[rows]];
+        for (index, (row, _, _)) in blocks.iter().enumerate() {
+            let (targets, _, count) = extension.targets(*row);
+            for (a, &target) in targets[..count].iter().enumerate() {
+                if let Some(place) = next.get_mut(target) {
+                    if let Some(part) = order.get_mut(*place) {
+                        *part = (index, a);
+                    }
+                    *place += 1;
+                }
+            }
+        }
+        Self { counts, order }
+    }
+
+    /// The parts (block, row target) of the rows `rows`.
+    fn parts(&self, rows: std::ops::Range<usize>) -> &[(usize, usize)] {
+        match (self.counts.get(rows.start), self.counts.get(rows.end)) {
+            (Some(&first), Some(&last)) => &self.order[first..last],
+            _ => &[],
+        }
+    }
+}
+
+/// The first of the two passes of [`spread_outside`] for a matrix kept on
+/// the GPU (lane GPU3): the parts that fall outside `out`'s pattern are
+/// added to `out` (extra blocks, exactly as [`spread_outside`] adds them);
+/// the slots of those inside it are returned, in increasing order, each
+/// once. `out` must hold no blocks outside its pattern.
+fn spread_outside_only(
+    extension: &super::super::extension::Extension,
+    blocks: &[Entry],
+    order: &SpreadOrder,
+    out: &mut BlockMatrix,
+) -> Vec<u32> {
+    #[cfg(feature = "parallel")]
+    {
+        type BandSlots = (usize, Vec<u32>);
+        let found: Mutex<Vec<BandSlots>> = Mutex::new(Vec::new());
+        let done = out.add_in_bands(SPREAD_BANDS, |band| {
+            let range = band.rows();
+            let mut own = Vec::new();
+            for &(index, a) in order.parts(range.clone()) {
+                let (row, column, block) = &blocks[index];
+                let (targets, row_weights, _) = extension.targets(*row);
+                let (columns, column_weights, column_count) = extension.targets(*column);
+                for b in 0..column_count {
+                    match band.slot(targets[a], columns[b]) {
+                        Some(slot) => own.push(slot as u32),
+                        None => band.add(
+                            targets[a],
+                            columns[b],
+                            &(block * (row_weights[a] * column_weights[b])),
+                        ),
+                    }
+                }
+            }
+            if !own.is_empty() {
+                own.sort_unstable();
+                own.dedup();
+                found
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+                    .push((range.start, own));
+            }
+        });
+        if done.is_some() {
+            let mut bands = found
+                .into_inner()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            // Bands hold disjoint, increasing ranges of slots.
+            bands.sort_by_key(|(first, _)| *first);
+            return bands.into_iter().flat_map(|(_, own)| own).collect();
+        }
+    }
+    let _ = order;
+    let mut touched = Vec::new();
+    for (row, column, block) in blocks {
+        let (targets, row_weights, row_count) = extension.targets(*row);
+        let (columns, column_weights, column_count) = extension.targets(*column);
+        for a in 0..row_count {
+            for b in 0..column_count {
+                match out.slot(targets[a], columns[b]) {
+                    Some(slot) => touched.push(slot as u32),
+                    None => out.add(
+                        targets[a],
+                        columns[b],
+                        &(block * (row_weights[a] * column_weights[b])),
+                    ),
+                }
+            }
+        }
+    }
+    touched.sort_unstable();
+    touched.dedup();
+    touched
+}
+
+/// The second pass: the parts that fall inside the pattern of `matrix`
+/// (which holds no blocks outside it) added to its blocks, each block's
+/// parts in the order [`spread_outside`] adds them; the parts outside it
+/// are left out (the first pass added them).
+fn spread_inside_only(
+    extension: &super::super::extension::Extension,
+    blocks: &[Entry],
+    order: &SpreadOrder,
+    matrix: &mut BlockMatrix,
+) {
+    #[cfg(feature = "parallel")]
+    {
+        let done = matrix.add_in_bands(SPREAD_BANDS, |band| {
+            for &(index, a) in order.parts(band.rows()) {
+                let (row, column, block) = &blocks[index];
+                let (targets, row_weights, _) = extension.targets(*row);
+                let (columns, column_weights, column_count) = extension.targets(*column);
+                for b in 0..column_count {
+                    if band.slot(targets[a], columns[b]).is_some() {
+                        band.add(
+                            targets[a],
+                            columns[b],
+                            &(block * (row_weights[a] * column_weights[b])),
+                        );
+                    }
+                }
+            }
+        });
+        if done.is_some() {
+            return;
+        }
+    }
+    let _ = order;
+    for (row, column, block) in blocks {
+        let (targets, row_weights, row_count) = extension.targets(*row);
+        let (columns, column_weights, column_count) = extension.targets(*column);
+        for a in 0..row_count {
+            for b in 0..column_count {
+                if matrix.slot(targets[a], columns[b]).is_some() {
+                    matrix.add(
+                        targets[a],
+                        columns[b],
+                        &(block * (row_weights[a] * column_weights[b])),
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// The terms' blocks spread on the host for matrices kept on the GPU, and
+/// the reduced blocks they touched, over the process (lane GPU3).
+static SPREAD_TOUCHED: AtomicU64 = AtomicU64::new(0);
+static SPREAD_BLOCKS: AtomicU64 = AtomicU64::new(0);
+/// Evaluations whose fibre laws ran on the device (lane GPU3).
+static DEVICE_LAWS: AtomicU64 = AtomicU64::new(0);
+/// The terms' blocks inside the full pattern, added on the device.
+static TERM_BLOCKS_INSIDE: AtomicU64 = AtomicU64::new(0);
 
 /// Blocks in the pattern (slots and values) and outside it.
 type Sorted = (Vec<u32>, Vec<f64>, Vec<Entry>);
@@ -1470,6 +1777,79 @@ fn prony_sums(
         }
     }
     energy
+}
+
+/// Whether the fibre laws may run on the device (lane GPU3):
+/// `KENOMA_CUDA_FIBRES=off` keeps them on the host, as lane GPU2 did.
+fn laws_wanted() -> bool {
+    static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WANTED.get_or_init(|| {
+        std::env::var("KENOMA_CUDA_FIBRES").map_or(true, |value| {
+            !matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "off" | "0" | "no"
+            )
+        })
+    })
+}
+
+/// Each brick's fibre law as the device takes it (kind and
+/// `biomech_cuda::FIBRE_PARAMETERS` numbers), or `None` when a brick's law
+/// has no device form.
+fn device_laws(system: &System<'_>, refs: &[BrickRef]) -> Option<(Vec<i32>, Vec<f64>)> {
+    let width = biomech_cuda::FIBRE_PARAMETERS;
+    let mut kinds = vec![0_i32; refs.len()];
+    let mut parameters = vec![0.0; width * refs.len()];
+    for (index, brick) in refs.iter().enumerate() {
+        let body = system.bodies.get(brick.body)?;
+        let (_, material) = body.solid.brick_and_material(brick.element);
+        let Some(law) = material.fibre_law.as_deref() else {
+            continue;
+        };
+        let place = &mut parameters[width * index..width * (index + 1)];
+        match law.device_law()? {
+            super::super::material::DeviceFibreLaw::Belly(values) => {
+                kinds[index] = 1;
+                place[..values.len()].copy_from_slice(&values);
+            }
+            super::super::material::DeviceFibreLaw::Tendon(values) => {
+                kinds[index] = 2;
+                place[..values.len()].copy_from_slice(&values);
+            }
+        }
+    }
+    Some((kinds, parameters))
+}
+
+/// The fibre laws' inputs for the device: each brick's activation (as
+/// [`fibre_responses`] reads it) and time step (0 without a fibre
+/// history), and each point's stretch at the step's start (empty when no
+/// body has a history).
+fn law_inputs(system: &System<'_>, refs: &[BrickRef]) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
+    let mut activation = vec![0.0; refs.len()];
+    let mut steps = vec![0.0; refs.len()];
+    let stepped = system.bodies.iter().any(|body| body.history.is_some());
+    let mut previous = if stepped {
+        vec![1.0; 8 * refs.len()]
+    } else {
+        Vec::new()
+    };
+    for (index, brick) in refs.iter().enumerate() {
+        let body = &system.bodies[brick.body];
+        let element = &body.solid.elements()[brick.element];
+        activation[index] = body
+            .activations
+            .get(element.activation_group)
+            .copied()
+            .unwrap_or(0.0);
+        if let Some(history) = body.history {
+            steps[index] = history.time_step();
+            if let Some(stretches) = history.stretches().get(brick.element) {
+                previous[8 * index..8 * index + 8].copy_from_slice(&stretches[..8]);
+            }
+        }
+    }
+    (activation, steps, previous)
 }
 
 /// The fibre law's energy, stress and stiffness at each Gauss point of
