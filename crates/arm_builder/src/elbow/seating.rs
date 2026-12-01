@@ -416,6 +416,11 @@ const OFFSET_PENALTY: [(f64, f64); 6] = [
     (1e7, 0.001),
 ];
 
+/// The forearm rotations (degrees of `forearm_pronation`) at which the
+/// report prints the rigid radius's least gap over its dish: the atlas's
+/// supination to the measured pronation (matsuki2010's arc, about ±77°).
+const FIT_SENSITIVITY_ARC_DEG: [f64; 6] = [-77.0, -45.0, 0.0, 45.0, 60.0, 77.0];
+
 fn seat_ulna(
     samples: &[Vector3<f64>],
     humeral: &Humeral,
@@ -1032,27 +1037,66 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
     // the radius sees it, the capitellum's centre is turned back about the
     // forearm's axis by the turn from the reference pose to that rotation
     // (about the axis's own line, through its proximal point, J24).
-    let fit_turn = dish_spec.fit_rotation_deg.to_radians() - pronation_reference;
-    let turn_back = rotation_about(&axis, -fit_turn);
     let capitellum = c.humeral.capitellum_centre;
-    let ball_centre = proximal + turn_back * (capitellum - proximal);
     let ball = c.humeral.capitellum_radius + thickness.capitellum_mm * MM;
     let reach = ball + radial_clearance;
-    // |middle + s axis - ball_centre| = reach, the root below (approaching).
-    let offset = middle - ball_centre;
-    let (b_half, c_term) = (offset.dot(&axis), offset.norm_squared() - reach * reach);
-    let discriminant = b_half * b_half - c_term;
-    if discriminant < 0.0 {
-        return Err(BuildError::Atlas(
-            "the radius cannot be slid onto the capitellum along the forearm's axis".into(),
-        ));
-    }
-    let slide_length = -b_half - discriminant.sqrt();
+    // The capitellum's centre as the radius sees it with the forearm at
+    // `rotation` (radians of `forearm_pronation`).
+    let seen_from_radius = |rotation: f64| {
+        let turn_back = rotation_about(&axis, pronation_reference - rotation);
+        proximal + turn_back * (capitellum - proximal)
+    };
+    // The radius's slide along the axis, the dish's pole and its sphere's
+    // centre, for the dish fitted with the forearm at `rotation`.
+    let fit_dish = |rotation: f64| -> Result<(f64, Vector3<f64>, Vector3<f64>), BuildError> {
+        let ball_centre = seen_from_radius(rotation);
+        // |middle + s axis - ball_centre| = reach, the root below (approaching).
+        let offset = middle - ball_centre;
+        let (b_half, c_term) = (offset.dot(&axis), offset.norm_squared() - reach * reach);
+        let discriminant = b_half * b_half - c_term;
+        if discriminant < 0.0 {
+            return Err(BuildError::Atlas(
+                "the radius cannot be slid onto the capitellum along the forearm's axis".into(),
+            ));
+        }
+        let slide_length = -b_half - discriminant.sqrt();
+        let pole = (middle + axis * slide_length - ball_centre).normalize();
+        let dish_centre = middle + axis * slide_length - pole * dish_radius;
+        Ok((slide_length, pole, dish_centre))
+    };
+    let fit_rotation = dish_spec.fit_rotation_deg.to_radians();
+    let ball_centre = seen_from_radius(fit_rotation);
+    let (slide_length, pole, dish_centre) = fit_dish(fit_rotation)?;
     let slide = axis * slide_length;
     let radius = moved_mesh(&radius_on_ulna, &|p| p + slide)?;
     let middle = middle + slide;
-    let pole = (middle - ball_centre).normalize();
-    let dish_centre = middle - pole * dish_radius;
+    // Joint round J25, for the owner's rule (the dish fitted at neutral,
+    // 2026-11-17): the rigid radius's least gap over its dish through the
+    // measured arc, with the dish fitted by the rule and, beside it, at 45
+    // degrees either way. Printed, not used.
+    let arc_deg = FIT_SENSITIVITY_ARC_DEG;
+    let mut fit_sensitivity = Vec::new();
+    for fit_deg in [-45.0, dish_spec.fit_rotation_deg, 45.0] {
+        let (_, fit_pole, fit_centre) = fit_dish(f64::to_radians(fit_deg))?;
+        let patch = sphere_cap_patch(
+            &fit_centre,
+            dish_radius,
+            &fit_pole,
+            half_angle,
+            (spec.contact.dish_grid[0], spec.contact.dish_grid[1]),
+        );
+        let gaps: Vec<f64> = arc_deg
+            .iter()
+            .map(|rotation| {
+                let seen = seen_from_radius(rotation.to_radians());
+                patch
+                    .iter()
+                    .map(|point| (point.position - seen).norm() - ball)
+                    .fold(f64::INFINITY, f64::min)
+            })
+            .collect();
+        fit_sensitivity.push((fit_deg, gaps));
+    }
     let contact_off_axis = pole.angle(&(-axis)).to_degrees();
     let off_line = {
         let offset = ball_centre - middle;
@@ -1629,7 +1673,7 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             pronation_reference.to_degrees(),
         ),
         format!(
-            "Dish tilt (derived seating rule, not a measured constant): the dish's own axis faces the capitellum's centre with the forearm at {:+.1}°; it lies {:.1}° from the forearm's axis, because the capitellum's centre lies {:.2} mm off that axis. Published, beside it: radial neck axis on the forearm's axis {:.1} ± {:.1}° (`velasquezgarcia2026`, abstract), here {:.1}° (fitted to slices {:.0}-{:.0} mm below the radial tip, mean radius {:.2} mm); head on its neck {:.1}-{:.1}° (`swieszkowski2001` abstract, `luenam2021` and `kadel2020` full, R15 section 1.3), here {:.1}°. In the reference pose ({:+.1}°, the atlas's supination) the capitellum's centre is {:.1}° from the dish's middle seen from the dish's centre (the rim at {:.1}°), and the least gap over the dish is {:+.2} mm: a rigid radius rim-loads there (R15 section 2).",
+            "Dish tilt (derived seating rule, not a measured constant): the dish's own axis faces the capitellum's centre with the forearm at {:+.1}°; it lies {:.1}° from the forearm's axis, because the capitellum's centre lies {:.2} mm off that axis. Published, beside it: radial neck axis on the forearm's axis {:.1} ± {:.1}° (`velasquezgarcia2026`, abstract), here {:.1}° (fitted to slices {:.0}-{:.0} mm below the radial tip, mean radius {:.2} mm); head on its neck {:.1}-{:.1}° (`swieszkowski2001` abstract, `luenam2021` and `kadel2020` full, R15 section 1.3), here {:.1}°. In the reference pose ({:+.1}°, the atlas's supination) the capitellum's centre is {:.1}° from the dish's middle seen from the dish's centre (the rim at {:.1}°), and the least gap over the dish is {:+.2} mm: {}.",
             dish_spec.fit_rotation_deg,
             contact_off_axis,
             off_line,
@@ -1646,7 +1690,48 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             reference_bearing,
             half_angle.to_degrees(),
             mm(reference_gap),
+            if reference_gap < 0.0 {
+                "a rigid radius rim-loads there (R15 section 2)"
+            } else {
+                "a rigid radius stands clear there"
+            },
         ),
+        {
+            let row = |gaps: &[f64]| {
+                arc_deg
+                    .iter()
+                    .zip(gaps)
+                    .map(|(rotation, gap)| format!("{rotation:+.0}° {:+.2}", mm(*gap)))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            };
+            let spread = |gaps: &[f64]| {
+                let (least, most) = gaps
+                    .iter()
+                    .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), g| {
+                        (a.min(*g), b.max(*g))
+                    });
+                mm(most - least)
+            };
+            let fits = fit_sensitivity
+                .iter()
+                .map(|(fit, gaps)| {
+                    format!(
+                        "fitted at {fit:+.0}°: {} (spread {:.2} mm)",
+                        row(gaps),
+                        spread(gaps)
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join("; ");
+            format!(
+                "Fit rotation (joint round J25, for the owner's rule of 2026-11-17; printed, not used): the rigid radius's least gap over its dish (mm, cartilage to cartilage, the clearance {:.2} mm at the dish's middle in the fit rotation) through the measured arc, {fits}. The capitellum's centre lies {:.2} mm off the forearm's axis, so the point the dish aims at moves {:.2} mm between the fit rotation and either end of the arc (2 d sin 38.5°).",
+                mm(radial_clearance),
+                mm((capitellum - proximal - axis * (capitellum - proximal).dot(&axis)).norm()),
+                2.0 * mm((capitellum - proximal - axis * (capitellum - proximal).dot(&axis)).norm())
+                    * 38.5_f64.to_radians().sin(),
+            )
+        },
         format!(
             "Notch incongruity (`eckstein1993` and `eckstein1994`, read in full, proposed for the registry by R15; R15 section 4.2): the notch's surface stands off the trochlea by the clearance plus a gap that is zero at the middles of the two contact sectors ({:.0}° and {:.0}° of the arc from the coronoid tip, 0°, to the olecranon tip, 180°), {:.2} mm at their edges (±{:.0}° and ±{:.0}°), at most {:.2} mm in the notch's depth, and {:.2} times that at its medial and lateral edges; beyond the sectors' middles, towards the tips, at most {:.2} mm, edges included (joint round 5, R18h section 3.3); the coronoid tip is the notch's end at {:.3} rad. On unless `ElbowOptions::congruent_notch`.",
             gap_spec.sector_middles_deg[0],
