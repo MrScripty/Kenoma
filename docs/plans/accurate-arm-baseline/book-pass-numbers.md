@@ -3476,3 +3476,29 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 - `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.83°, 0.95 N·m, 37 N, 0.086 activation) beside GPU1's older one.
 - No other chapter number changed.
 
+## J26 — joint round J26 (the capitellum against the flexion axis; Smithson's share traced; `reports/joints-j26.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**, *A law that stiffens as cartilage does*:
+  - Kahmann's default corrected to 66.9 % (radial head 61 %, olecranon 54 %). J25 quoted 68.5 %, which is the round-10 forearm's line in `real_elbow_round9`. Corrected in the rig table and in the J25 bullet.
+  - The J25 bullet's "cause not yet traced" and "1.9 to 4.3 mm" sentences now point to J26.
+  - Two J26 bullets:
+    - **the capitellum against the flexion axis**: +0.35 / +0.31 mm; 86.0 ± 3.2° against `bottlang2000`'s 86.1 ± 2.5°; the trochlea's own axis 82.0°; the axes +0.03 ± 1.94 mm apart at 95.45 ± 1.95°; the toggle's effects; the atlas's 90.4°;
+    - **Smithson traced**: the force 18–23° → 5–9° off the axis; the causes ruled out; the membrane 6.9 % against 19 %.
+- **`joints/forearm-rotation.md`**:
+  - *What follows*: the hand-loaded bullet carries J26's trace.
+  - The check table: Kahmann 66.9 %; Smithson's row notes the old pass.
+  - *What this model leaves out*: the hand-loaded bullet gains the membrane's 6.9 %. The capitellum bullet is rewritten as "measured, and not needed".
+  - The summary bullet.
+- **`accuracy/disagreements.md`**, *The seated elbow's axes and carrying angle*:
+  - the axes like for like;
+  - the capitellum and the flexion axis;
+  - the carrying angle's source (the atlas's 90.4°);
+  - the hand-loaded rig, traced.
+  - The "planned" line is gone.
+
+**Still to do:**
+- **`joints/surfaces.md`, *The capitellum*.** Two things to say:
+  - the ball sits on the flexion axis, as measured (J26: 0.47 mm on the donors, within the method's repeatability);
+  - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
+- **J25's still-to-do items stand**, because the default seat is J25's.
