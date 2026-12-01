@@ -4288,3 +4288,14 @@ Branch `worktree-agent-aa21f706f7b087ee3` from `main`, fast-forwarded to `featur
   - The tissue model is not reached (`tissue.json`, `elbow.json` unchanged).
 - **Records:** `data-requests.md` 1.J24; `book-pass-numbers.md` "J24"; roadmap (elbow cartilage row); `reference/sources/joints-j24.toml` (`oki2019`, `vanloon2025`, `schamberger2024`, `sandman2016`, `vieider2026`); register `seated.radial_play.*`.
 
+
+## 2026-11-30 — Research lane R52a: the capitellum's centre against the forearm axis, on MULTIS CT
+
+Branch `worktree-agent-aa0a05ab50fa80939`, fast-forwarded to `feature/accurate-arm-baseline` (J24 merged). Report: `reports/r52a-capitellum-forearm-axis.md`. One research helper; Python only, plus one variant build (measure profile, 45 W, other lanes running).
+
+- **Measured** (`tools/research/r52a/capitellum_axis.py`, on own-mesh stage 1's committed bones; 4 F, 5 M, cadavers, straight elbows): C lies **+0.33 ± 1.94 mm anterior, +0.68 ± 0.77 mm lateral** of the forearm axis (radial head centre to ulnar head), sexes equal; F +1.59 / +1.17, M −0.93 / +0.20; +0.73 anterior with `oki2019`'s 0.4 mm. Repeatability: two capitellum fits 0.25 mm within-donor SD front to back, two head-centre readings 0.21 mm; distal point and side axis ≤ 0.15 mm.
+- **Compared:** the seated atlas has −1.61 / +3.27 (C 3.64 mm off the axis; −1.0 SD, +3.4 SD); the mean-bones variant +0.12 / −0.33. `galik2007`'s 1.4 ± 1.9 mm medial axis agrees side to side; no open study gives the axis front to back (Galik, Oki, Hackl closed; `data-requests.md` 1.R52a).
+- **Proposed:** a like-for-like check at the donors' mean (±1 SD, judged); re-seat the atlas forearm (derived: 1.9 mm forward, 2.6 mm medial, through the ulna's seat or the axis's proximal point) or take the variant's placement; the dish tilt then falls from 18.9° to about 4° and the aim point's travel over ±77° from 4.5 to 2.3 mm (derived). The owner's neutral-fit rule is not contradicted and matters less after the re-seat (judged; an owner question once re-seated).
+- **Found:** the mean-bones variant stops building on J24's seat (stage 4a's `elbow-druj.json` fitted on another seat).
+- **Checks:** `sources.py check` 2,631 ok. No Rust, book or proof file changed.
+- **Records:** `data-requests.md` 1.R52a; roadmap (elbow cartilage row); `reference/sources/r52a.toml` (`hackl2015rcl`).
