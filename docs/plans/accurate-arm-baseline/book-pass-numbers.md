@@ -3319,3 +3319,18 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 **Still to do (book pass):**
 - `muscle/moment-arms.md`'s *Check against measurement* says the wrapped triceps is "constant once the tendon lies on the cylinder"; when the triceps build change (E3 section 5) lands, that paragraph and the triceps row move.
 - Murray 2002 Fig. 5's medians in `accuracy/disagreements.md` are the helper's eye reading; replace them with a proper digitisation (data request 1.E3) before any test uses them.
+
+## E4 — elbow round E4 (the triceps on the olecranon; Murray 2002 Fig. 5 digitised; the supinator's humeral part staged; `reports/elbow-e4.md`)
+
+`arm.json` changed (the triceps heads' surfaces), so model numbers moved. Applied in this round, each number with the test that prints it:
+- **`muscle/moment-arms.md`**, new section *The triceps's lever falls as the olecranon turns*: Murray's means 22.5 / 21.8 / 18.9 / 16.5 mm at 40 / 60 / 90 / 120° and ranges (`a_murray2002_fig5_triceps_moment_arms.csv`); the heads' levers 24.7 / 22.6 / 19.7 / 16.7 (long), 24.5 / 23.0 / 19.9 / 16.0 (lateral), 24.5 / 23.8 / 20.5 / 15.6 (medial) at 30 / 60 / 90 / 120°; peaks 24.5–24.7 mm at 30–38°; clearance 5.2 / 3.9 mm into the humerus at 145° (`atlas_arm.rs::the_triceps_lines_turn_the_elbow_as_murrays_ten_arms_do`; build report); the supinator part 0.9–2.0 and 0.1 mm (`atlas_forearm.rs::the_supinators_humeral_line_…`, ignored, variant `supinator-humeral`).
+- **`muscle/whole-arm-1d.md`**: strength steps 70.60 (+0.82) / 42.69 (−0.69) / −0.04 N·m; 23.67 (−2.42), shortfall 32.7, held back 5.13; 55.11, 0.781; 66.54; both Frey-Law tables and the new straightening paragraph (`arm.rs::elbow_strength_steps_read_as_the_chapter_says`; `atlas_arm.rs::elbow_strength_compared_with_frey_law_2012`); the weight curl 10.90 / −0.34 J, brachialis 0.22, 3.33 / −0.34 J, 11.62 J / 0.50° / 0.58, 10.26 J, 0.21 s (`arm.rs::weight_curl_gives_the_numbers_its_chapter_quotes`); the stretching tendons' 0.43 J (`atlas_shoulder.rs`); joint-levers step 6 −19.70 mm, the medial head's tendon 21.5 mm.
+- **`arm/scaling.md`**: worked example 69.80 / 78.28 / 78.17 / 1.000 and 35.10 / 39.36 / 39.36 / 0.632; the men's straightening column 0.63 / 0.80 / 0.98 / 0.59 / 0.82, mean 0.76; the women's 1.07 / 0.90 / 1.26 / 1.15 / 1.54; M4 79.68; M2 1.336 / 1.096; means 1.135 / 1.004; "four of the six columns" (`arm_part.rs::fit_to_person_*`); Holzbaur 0.95 / 0.70.
+- **`arm/anatomy.md`**: triceps long −19.70 mm, 571.8 N, −11.27 N·m; negative side −35.99 N·m (`arm_part.rs::joint_levers_reproduces_the_worked_example`).
+- **`joints/real-elbow.md`**: the curl table 0.020°, 10.854 / 10.908 J, 881 / 1,980 steps; overlap 26.0 %; peak 438 N (414, 42), 167 N holding, 22.3 and 8.5 times (`real_elbow.rs::the_real_elbow_curls_…`); the lab's holds 166 / 271 / 251 N and 143–295 N (`joints.rs::the_real_elbow_agrees_…`).
+- **`joints/passive-elbow.md`**: rest 50.2° (−2.28 SD), stiffness 0.589 N·m/rad (−1.39 SD) (`real_elbow_round19`); the muscles' zero 53.8 → 54.4° and the long head's −0.151 N·m at 60° (`elbow_parts relaxed`, `tools/research/e4/out_relaxed_e4.txt`).
+- **`accuracy/disagreements.md`**: the count (1,554 / 50 / 143); Pinter +2.13 / +4.02 SD; stiffness; the rest; the curl's 26.0 % and 438 N; the triceps item now a passing test; the staged supinator part.
+
+**Still to do (book pass):**
+- `muscle/moment-arms.md`'s *Check against measurement* still describes the second laboratory's wrapped triceps (a cylinder on the hinge, a teaching model); a sentence pointing at E4's section would help.
+- `joints/passive-elbow.md`'s other postures and the "who pulls" survey were passive round M1's and were not re-run on E4's model.
