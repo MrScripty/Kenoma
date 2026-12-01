@@ -10,7 +10,7 @@ Written on 2026-12-01 by the own-mesh lane, on branch `worktree-agent-a7a80d4ebe
 - No helper was used.
 
 **This round evaluates only. No default changed.**
-- `arm.json`, `elbow.json` and `tissue.json` are unchanged (tissue round 22 is recording on them).
+- `arm.json`, `elbow.json` and `tissue.json` are unchanged by this round. Tissue round 22 was recording on them. It merged into `feature/accurate-arm-baseline` at `d4559876` during this round, and was merged here before the final checks (section 6).
 - The only code changes are:
   - a test harness's continuation (section 3.3);
   - a new diagnostic test;
@@ -74,11 +74,11 @@ Written on 2026-12-01 by the own-mesh lane, on branch `worktree-agent-a7a80d4ebe
      - **Fix:** T2's `rest` helper now splits a step whose search runs out into thirds, down to 1°. The default's T2 is unchanged (its steps never split), and J28's variant now passes T2 at every play.
    - **New: a model fault in both the default and the set.** Both biceps heads' path lengths **jump** where the radius's shaft wrap ends (stage 4b's rule: a path that would touch a finite cylinder beyond its end is "left straight").
      - **On the set:** up to 16.8 mm at 55° of flexion in full pronation, and 3.2 mm (long head) and 2.0 mm (short head) in the whole-arm run. That run's energy account then fails to close by 6 mJ (three held-kilogram tests).
-     - **On the default:** 6.1 mm at +70° and 7.4 mm at +80° of pronation, near 25–27° of flexion. No test crosses it. The default is not changed in this round (tissue round 22); the item is listed first among the blockers that touch the default.
+     - **On the default:** 6.1 mm at +70° and 7.4 mm at +80° of pronation, near 25–27° of flexion. No test crosses it. The default is not changed in this round (evaluation only); it is blocker 2, the first that touches the default.
 3. **What still blocks the set (section 4):** ten items, sized and ordered. The largest are the shoulder's measured insertions (a research lane, then a build) and the tissue on the mean bones. A trial build shows the tissue builds in under 3 minutes; its own fits and the long curl are the cost.
 4. **Recommendation (section 5): adopt the set as the default, not now.**
    - **When:** after blockers 1–7 (the elbow's seat rules re-applied, the biceps's shaft end, the triceps on the mean olecranon, the wrist and nerve paths, the MCL and the fossa) and the shoulder's measured insertions (8).
-   - **How:** in one switch-over round that rebuilds the tissue, re-records the curl after tissue round 22 and re-pins the quotes (9, 10).
+   - **How:** in one switch-over round that rebuilds the tissue, re-records the curl on the set and re-pins the quotes (9, 10).
    - **One owner question** (section 5).
 
 ## 1. The suite, default against the set
@@ -268,7 +268,7 @@ Sizes: **S** is under a round; **M** is one round; **L** is more than one round 
 | # | Blocker | Fails it clears | Size | Notes |
 |---|---|---|---|---|
 | 1 | **The elbow's seat rules on the set:** J23's dish from measured depth and diameter, J24's `oki2019` head offset (0.4 mm) in place of stage 4a's fitted 0.60 mm / −45°, J25's seat at R52a, then the rig fits again | rows 1–5; decides whether Smithson's and Kim's passes are real; T4k and Markolf re-read | M | The builder rules exist; the variant's `elbow-spec.toml` override and its contact fits (`ownmesh4/`) need re-running in order |
-| 2 | **The biceps's radius shaft:** a wrap end that hands the path on smoothly (or overlapping wraps in turn, E4's open item), then the set's shaft size against Schmidt | the path jump in the default and the set; rows 10, 11; the energy account (a, b) | M | Shared wrap code: it changes the default's biceps in strong pronation, so it goes in after tissue round 22 records, with a default confirming run |
+| 2 | **The biceps's radius shaft:** a wrap end that hands the path on smoothly (or overlapping wraps in turn, E4's open item), then the set's shaft size against Schmidt | the path jump in the default and the set; rows 10, 11; the energy account (a, b) | M | Shared wrap code: it changes the default's biceps in strong pronation, so it needs a default confirming run (tissue round 22 has now recorded the curl, `d4559876`) |
 | 3 | **The triceps on the mean olecranon:** E4's ulna-fixed surface re-read on the mean ulna (the mean olecranon is not the atlas's −3.9 SD one) against Murray's ten arms; then the stiffness | rows 8, 9 | S–M | E4's rule and digitised curves exist |
 | 4 | **The wrist paths of APL and ECU** on the mean radius and ulna | rows 12, 13; the forms test's `PointInside`; possibly the friction test (c) | S–M | Stage 4a's b-out items |
 | 5 | **The ulnar nerve's stations** by a measured rule from the mean bones' landmarks | rows 14, 15 | S | The default's corrected-landmark rule exists |
@@ -276,7 +276,7 @@ Sizes: **S** is under a round; **M** is one round; **L** is more than one round 
 | 7 | **The olecranon fossa** of the mean humerus | row 6; T4k | M | Needs a fossa depth measurement (stage 4a; data request) |
 | 8 | **The shoulder's insertions and capsule**: the cuff, pectoralis major and latissimus insertions and the capsule's humeral ends, placed by measured sites as `sites.rs` does for the elbow | rows 16–20 | L | Needs an R44a-like research lane for the shoulder's footprints, by sex, then the build |
 | 9 | **The tissue on the mean bones**: `tissue.json`, `tissue-forearm.json` and the volume surfaces; tissue lane S1's fits (binding reach, origin patches, bone contact); brachialis bound over its measured footprint | the 2 tissue tests; the nerve bed | L | Trial here: with `own_tissue = true` the set's `tissue.json` builds in 2 min 47 s (325 MB). Its overlap step moves brachioradialis 9.5 mm on average (3.6 on the atlas) and leaves pronator teres 5.68 mm into a neighbour (1.29). Not committed; the scratch variant was removed |
-| 10 | **The switch-over:** the curl re-recorded after tissue round 22; about 40 quotes and windows re-pinned; the 7 atlas-only checks and 7 OBJ- or tissue-reading tests made variant-aware | the rest of section 1.3 | M | A book pass |
+| 10 | **The switch-over:** the curl re-recorded on the set (tissue round 22 recorded it on the atlas); about 40 quotes and windows re-pinned; the 7 atlas-only checks and 7 OBJ- or tissue-reading tests made variant-aware | the rest of section 1.3 | M | A book pass |
 
 ## 5. Recommendation
 
@@ -285,8 +285,8 @@ Sizes: **S** is under a round; **M** is one round; **L** is more than one round 
   - **What it costs today:** 18 measured checks and 2 rig criteria the default passes. None of them is a default fault pass made honest. They are carried atlas geometry (groups B, C, F, G, H) or rules the elbow rounds built after stage 4a and never re-applied on the set (group A).
   - **Fault passes don't count.** Smithson's and Kim's passes on the set are not counted until blocker 1.
 - **When.**
-  1. Blockers 1, 3, 4 and 5. They touch only the variant, so they can run while tissue round 22 records.
-  2. Blocker 2, after round 22, with a default confirming run.
+  1. Blockers 1, 3, 4 and 5. They touch only the variant.
+  2. Blocker 2, a shared wrap change, with a default confirming run (tissue round 22 has recorded, so it no longer waits).
   3. Blockers 6 and 7.
   4. Blocker 8, the largest.
   5. Then one switch-over round (9 and 10) that makes the set the default, rebuilds the tissue and re-records the curl. That round should start with a full suite like this one, with fewer measured failures on the set than on the default and none that the default passes for a measured reason.

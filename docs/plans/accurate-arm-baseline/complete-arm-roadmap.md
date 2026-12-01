@@ -438,7 +438,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       - Probes: `examples/path_jumps.rs` and `curl_start.rs`.
     - **Blockers, in order:**
       1. the seat rules on the set (M);
-      2. the biceps shaft's end, a shared wrap change after tissue round 22 (M);
+      2. the biceps shaft's end, a shared wrap change with a default confirming run (M);
       3. the triceps on the mean olecranon (S–M);
       4. APL and ECU wrist paths (S–M);
       5. the ulnar nerve's stations (S);
@@ -447,7 +447,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       8. the shoulder's measured insertions and capsule (L, research first);
       9. the tissue on the mean bones (L; a trial `tissue.json` builds in under 3 min, the cost is S1's fits and the long curl);
       10. the switch-over: the curl re-record and about 40 quotes (M).
-    - **Recommendation:** adopt the set as the default after 1–8, in one switch-over round (9–10) after tissue round 22.
+    - **Recommendation:** adopt the set as the default after 1–8, in one switch-over round (9–10). Tissue round 22 merged during this round (`d4559876`), so blocker 2 no longer waits for it.
     - **Owner question:** switch before the shoulder's insertions (8) at the cost of 5 measured shoulder failures, or wait. Recommended: wait.
   - **Stage 1b, the hand bones, done 2026-11-28** (`reports/ownmesh-stage2b.md`, `tools/research/ownmesh2b/`).
     - The 27 hand bones of the nine donors are segmented. Andreassen's CT hands are registered as the prior, and a watershed on the CT places each boundary. 223 of 243 bone-donor cases resolve (carpals 67 of 72, metacarpals 45 of 45).
