@@ -293,7 +293,11 @@ pub(crate) fn isb_scapula_landmarks(
 }
 
 /// The ISB scapula frame (columns: forward, up, lateral) from AI, TS, AA.
-pub(crate) fn scapula_frame(ai: &Vector3<f64>, ts: &Vector3<f64>, aa: &Vector3<f64>) -> Matrix3<f64> {
+pub(crate) fn scapula_frame(
+    ai: &Vector3<f64>,
+    ts: &Vector3<f64>,
+    aa: &Vector3<f64>,
+) -> Matrix3<f64> {
     let z = (aa - ts).normalize();
     let mut x = (ai - aa).cross(&(ts - aa)).normalize();
     if x.x < 0.0 {
@@ -1147,8 +1151,7 @@ pub fn build(
         let rest_length = length_with(&end, &moving_arm.reference_pose())?;
         let mut slack_floor = 0.0_f64;
         for posture in &line.slack_deg {
-            slack_floor =
-                slack_floor.max(length_with(&end, &stated_pose(&moving_arm, posture)?)?);
+            slack_floor = slack_floor.max(length_with(&end, &stated_pose(&moving_arm, posture)?)?);
         }
         let shortest = shortest.max(slack_floor);
         defined.zero_load_length = round(strain_free.unwrap_or(shortest));

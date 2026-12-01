@@ -3609,3 +3609,15 @@ For the book lane (not done here):
 **Still to do:**
 - No default number moved this round, so no check table changes.
 - On adoption (stage 5's blocker 10): the about 40 quotes and windows of report section 1.3 (`biomech_labs` `arm.rs`, `arm_catchup`, `arm_nerves`, `arm_part`, `arm_vessels`, `joints.rs`, `joints_ct_fit`; `atlas_forearm`, `atlas_shoulder`, `nerves`), including the weight curl's too-fast move (8.1 → 9.3 N·m short on the set) and the held arm's stray (5.32 → 4.45°; wrist flexion 0.96 → 1.84°).
+
+## OM7 — own-mesh stage 7 (the shoulder's measured sites and capsule ends, staged; `reports/ownmesh-stage7.md`)
+
+**Done:**
+- **`arm/anatomy.md`**, after *Coracobrachialis*: a paragraph on the measured attachment sites, built but staged (the deposit's centroids, the head's clock and margin, why they are not the default: teres minor's line through the head).
+- **`arm/shoulder-girdle.md`**, *Built, but not the default*: a bullet on the capsule's humeral ends (the rule not like for like; the staged ends' IGHL lengths 39.2 and 49.1 mm against 47 and 54; the factor 12.10).
+
+**Still to do:**
+- No default number moved this round, so no check table changes.
+- **When the `capsule` stage is flipped:** `arm/shoulder-girdle.md`'s factor of 5.02 (three places: *the capsule* paragraph, *Check against measurement*, *Built, but not the default*) becomes 12.10, and the capsule paragraph's ends and lengths change (report section 3.3); `atlas_shoulder.rs`'s capsule comment (5.02) likewise; the shoulder-girdle lab's worked example is unchanged on the atlas (its test passes with the stage on).
+- **When `head`, `origins` or `shaft` are flipped:** the joint-levers and whole-arm labs' quotes (`arm_part.rs` ×3, `arm.rs` worked example), the held-kilogram windows of `atlas_shoulder.rs` and Holzbaur's two model-own windows (report section 3.1).
+

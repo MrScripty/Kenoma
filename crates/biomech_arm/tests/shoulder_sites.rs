@@ -303,7 +303,11 @@ impl Humerus {
 }
 
 /// A muscle's first (origin) or last (insertion) path point, world, metres.
-fn end(definition: &ArmDefinition, muscle: &str, last: bool) -> Result<Vector3<f64>, Box<dyn Error>> {
+fn end(
+    definition: &ArmDefinition,
+    muscle: &str,
+    last: bool,
+) -> Result<Vector3<f64>, Box<dyn Error>> {
     let found = definition
         .muscles
         .iter()
@@ -520,7 +524,8 @@ fn scapula_landmarks(head: &Vector3<f64>) -> Result<[Vector3<f64>; 3], Box<dyn E
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../models/atlas/bodyparts3d/original/release4.0_isa_obj99/FJ3384.obj");
     let to_world = Matrix3::new(0.0, -1.0, 0.0, 0.0, 0.0, 1.0, -1.0, 0.0, 0.0) * 1e-3;
-    let mesh = parse_obj(&std::fs::read_to_string(path)?)?.transformed(&to_world, &Vector3::zeros())?;
+    let mesh =
+        parse_obj(&std::fs::read_to_string(path)?)?.transformed(&to_world, &Vector3::zeros())?;
     let sv = mesh.vertices();
     let extreme = |score: &dyn Fn(&Vector3<f64>) -> f64| {
         sv.iter()

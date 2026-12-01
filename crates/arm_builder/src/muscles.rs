@@ -755,9 +755,9 @@ fn carried_ends(
             ),
         )?,
         (None, Some(path)) => {
-            let mapping = mappings.get(&path.model).ok_or_else(|| {
-                spec_error(muscle, format!("no borrowed model `{}`", path.model))
-            })?;
+            let mapping = mappings
+                .get(&path.model)
+                .ok_or_else(|| spec_error(muscle, format!("no borrowed model `{}`", path.model)))?;
             let mut placed: Vec<(String, Vector3<f64>)> = path
                 .points
                 .iter()

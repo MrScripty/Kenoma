@@ -4700,3 +4700,28 @@ On `worktree-agent-a27c16e1646e551f9` (fast-forwarded to `02100d52`). Report: `r
 - **Registry:** new `moatshe2018`, `zhang2023-humerus`, `naidoo2016`, `nimura2012`, `sugalski2005`, `arai2008` (`reference/sources/r54a.toml`); `dugas2002` read in full. `sources.py check` 2,648 ok.
 - **Data requests:** 1.R54a (listed, not sent).
 - **Checks:** no Rust or book change, so no cargo build, tests, book build or labcheck.
+
+## 2026-12-01 — Own-mesh stage 7: the shoulder's measured sites and capsule ends, staged
+
+Branch `worktree-agent-a4821ae7cb0a86bf1`, fast-forwarded to `feature/accurate-arm-baseline` at `8120406a` (R54a merged). Report: `reports/ownmesh-stage7.md`. No helper. Own `target/`, `measure` profile, `-j 2`, 4 test threads, one run at a time, 45 W under contention. **Staged; no default changed** (`arm.json`, `tissue.json` unchanged); T24 not reported merged, so nothing flipped.
+
+- **Built** (`arm_builder::sites`, `[shoulder_sites]` off by default, stages `shaft`, `head`, `capsule`, `origins`):
+  - shaft insertions in R44a's frame from GH, the proximal offset a share of |GH − mid(EL, EM)|;
+  - a head frame (sphere, articular axis, `zhang2023-humerus`'s 76° margin, clock) fitted on each humerus, read by area; cuff sites by ray from the head's centre;
+  - the capsule's humeral ends on the head frame; the IGHL lengths (`nourissat2024`) become checks;
+  - scapular and clavicular origins in the ISB frame, lateral offset a share of |AA − TS|;
+  - parts of one measured muscle moved together onto its centroid (`group`).
+  - Variants `shoulder-sites`, `shoulder-capsule`, `mean-bones-shoulder`; 40 register entries; gap rank 26 flags `dekker2020`'s abstract-only clocks.
+- **New tests** (`shoulder_sites.rs`): the deposit's shaft and origin centroids, `moatshe2018`'s distances, `nourissat2024`'s band lengths. Default: 3 fail (rear deltoid −3.8 SD; Moatshe +2.4/+2.9; four origins). With every stage on: only the biceps short head's origin fails (9.5 mm off the atlas coracoid, z +4.5).
+- **Head frame:** atlas 22.20 mm, margin 82.1°; mean 24.87 mm, 75.8°. The variant carries the atlas head radius to 24.3 mm (not re-fitted).
+- **Measured shoulder tests by stage (atlas):**
+  - `capsule`: no verdict change; IGHL 39.2 / 49.1 mm (−1.3 / −0.7 SD); sheet factor 5.02 → 12.10.
+  - `head`: teres minor flexes the arm (+8.0 against −18.7 mm, Ackland), its measured insertion 3.2 mm inside the head's sphere; supraspinatus 0.39 of optimal (moving girdle).
+  - `origins`: subscapularis superior's flexion lever −2.7 against +35.3 mm; deltoid middle gains.
+  - `shaft`: pectoralis major and latissimus inferior abduction levers > 20 mm off (moving girdle); latissimus middle's rotation at −40° (Gray); Holzbaur's model-own windows (1.11); pooled strength still passes (1.20).
+  - Supraspinatus's fibre-length failure: 0.38 → 0.39 with its measured origin, not passed.
+- **On the set:** shaft and Moatshe pass; the capsule's mid-range pull (stage 5 row 20) gone; pooled adduction 1.30 fails (1 ± 0.23); anterior IGHL 34.5 mm (−2.1 SD); the moving-girdle fibre test stops on `Wrap(PointInside)` (not traced).
+- **Recommendation:** flip `capsule` once T24 has merged; keep the other three staged (causes in report section 3.1).
+- **Workspace:** WORKSPACE-LEDGER
+- **Checks:** CHECKS-LEDGER
+- **Records:** chapters `arm/anatomy.md` (measured sites, staged), `arm/shoulder-girdle.md` (the capsule's ends); `book-pass-numbers.md` "OM7"; `data-requests.md` 1.OM7; roadmap (own-mesh stage 7). No new registry entries.

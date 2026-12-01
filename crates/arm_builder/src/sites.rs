@@ -373,7 +373,12 @@ impl HeadFrame {
 
     /// The outermost point of `bone` on the ray from the centre at `clock_h`
     /// and `beyond` metres beyond the margin.
-    pub fn on_bone(&self, bone: &Bone, clock_h: f64, beyond: f64) -> Result<Vector3<f64>, BuildError> {
+    pub fn on_bone(
+        &self,
+        bone: &Bone,
+        clock_h: f64,
+        beyond: f64,
+    ) -> Result<Vector3<f64>, BuildError> {
         bone.outermost_on_ray(&self.centre, &self.direction(clock_h, beyond))
             .map(|(at, _)| at)
             .ok_or_else(|| {
@@ -389,8 +394,8 @@ impl HeadFrame {
     pub fn read(&self, p: &Vector3<f64>) -> (f64, f64, f64) {
         let u = (p - self.centre).normalize();
         let angle = u.dot(&self.axis).clamp(-1.0, 1.0).acos();
-        let clock = (u.dot(&self.three).atan2(u.dot(&self.twelve)).to_degrees() / 30.0)
-            .rem_euclid(12.0);
+        let clock =
+            (u.dot(&self.three).atan2(u.dot(&self.twelve)).to_degrees() / 30.0).rem_euclid(12.0);
         (
             angle.to_degrees(),
             clock,
@@ -575,8 +580,8 @@ pub fn place(
     let mm = |v: f64| v * 1e-3;
     match site.frame {
         SiteFrame::Humerus | SiteFrame::Scapula => {
-            let (target, described) = target(site, frames)?
-                .ok_or_else(|| error("a frame without a target"))?;
+            let (target, described) =
+                target(site, frames)?.ok_or_else(|| error("a frame without a target"))?;
             let (wanted, how) = match (shift, &site.group) {
                 (Some(shift), Some(group)) => (
                     carried + shift,
@@ -706,8 +711,14 @@ mod tests {
         for (clock, beyond) in [(0.19, 0.00865), (3.53, 0.0134), (8.99, 0.0141), (10.0, 0.0)] {
             let point = head.centre + head.direction(clock, beyond) * 0.03;
             let (_, read_clock, read_beyond) = head.read(&point);
-            assert!((read_clock - clock).abs() < 1e-9, "{read_clock} against {clock}");
-            assert!((read_beyond - beyond).abs() < 1e-12, "{read_beyond} against {beyond}");
+            assert!(
+                (read_clock - clock).abs() < 1e-9,
+                "{read_clock} against {clock}"
+            );
+            assert!(
+                (read_beyond - beyond).abs() < 1e-12,
+                "{read_beyond} against {beyond}"
+            );
         }
         // 3 o'clock lies towards `three`, 12 towards `twelve`.
         assert!(head.direction(3.0, 0.0).z > 0.9);
