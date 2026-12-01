@@ -3178,6 +3178,15 @@ Applied in this round: `arm/fingers.md` (the two-bar numbers re-measured, 299 / 
 - `accuracy/evidence.md`: a search that keeps the largest LP answer checks its balances (the small simplex's failures), as a method note.
 - Glossary candidates: **posture solved under load**; **braced** / **held** wrist (if not there).
 
+## H2v — hand round H2v (a robust LP for the hand tests; Di Domizio's splinted grip; `reports/hand-h2v.md`)
+
+Applied in this round: `arm/fingers.md` (the Kaufmann pull re-measured, 10.3 kgf measured posture and 16.5 kgf solved; "A second splinted study"; "How the strength tests are solved"), `arm/grasp.md` (Di Domizio's row in the bent-wrist table; "A second splinted study, which the model meets"; "What is left at 30°" updated), `accuracy/disagreements.md` (the default hand's bent-wrist entry; new "Two splinted studies disagree on the bent wrist" with the protocols side by side; the staged two-bar entry; the H2v count bullet).
+
+**Still to bring up to date (for the book lane; re-measure first):**
+- `arm/limits.md`: the staged hand's row, if it names the held measured posture as without an answer at 45°.
+- `accuracy/evidence.md`: a method note: every strength LP's answer is checked (balances, bounds, a dual certificate), and two disagreeing measured targets are kept as separate tests rather than one band.
+- Glossary candidates: **linear programme (LP)**; **dual certificate**; **splinted** / **braced** (if not there).
+
 ## Own-mesh stage 4a (the joint fits re-run on the mean bones; `reports/ownmesh-stage4a.md`)
 
 **Model values changed: none in the default.** The variant `mean-bones` reads its re-fits from `models/imaging/multis-invitro/shape/stage3/fits/`. One committed test changed: Bottlang's flexion-axis check now reads the medial angle and is an ignored failure (atlas 91.5°, seated 91.4°, against 81.1–91.1°).

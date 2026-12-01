@@ -634,6 +634,16 @@ All listed, not sent.
 | New measurement: finger MCP, PIP and DIP angles during a maximal grip on a Jamar at its second position, the wrist splinted at 0 and 30° of flexion and held by the subject at 0 and 45°, women and men | | Whether the fingers open as the wrist flexes on a two-bar handle (the solved posture says at most 5.5°); the two-bar posture itself (extends 1.H2t's request) | H2u 1 | new study |
 | New measurement: grip on a Jamar at 30° of wrist flexion splinted and unsplinted in the same subjects, order randomised, with FDS and wrist-extensor EMG, women and men | | Whether `bhardwaj2011`'s 46 % at 30° comes from the splint and protocol or the muscles (the model loses 13-19 % braced, 30 % held) | H2u 3 | new study |
 
+### 1.H2v From hand round H2v (a robust LP for the hand tests; the second splinted study, `hand-h2v.md`)
+
+All listed, not sent.
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Di Domizio J, Mogk JPM, Keir PJ (2008) (`didomizio2008`): the per-subject grips | [10.1123/jab.24.3.298](https://doi.org/10.1123/jab.24.3.298) | Each subject's maximal grip in the six splinted and free postures, with sex: the loss at 30° per subject, its SD (the test's window is judged at 10 points; the bars give 15-21 derived), and the sexes separated; Fig. 1 was read from its pixels | H2v 2 | authors |
+| Bhardwaj P et al. (2011) (`bhardwaj2011`): the per-subject grips | [10.4103/0970-0358.81440](https://doi.org/10.4103/0970-0358.81440) | Each subject's splinted grips by posture and sex, the Jamar's handle position, and whether the peak was recorded: the loss's spread and a sex split (60 M, 40 F, pooled) | H2v 2 | authors |
+| New measurement (extends 1.H2u's): the splinted grip at 30° of flexion with a stiff and a soft splint, single attempts in a fixed order against repeated attempts in random order, standing and seated, women and men | | Which of the protocol differences gives `bhardwaj2011` twice `didomizio2008`'s loss | H2v 2 | new study |
+
 ### 1.ST3 From soft-tissue rounds ST2/ST3 (skin, fat and pads, `soft-tissue-st2-st3.md`)
 
 - **The two layers of the arm's subcutaneous fat** (superficial and deep, either side of the membranous layer) by site in living adults, both sexes: thicknesses and where the slip under a skin shear happens (`yamada2024` measured the forearm only, 5 men). Needed for a two-layer fat; T-F7 fails with one layer.

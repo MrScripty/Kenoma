@@ -247,6 +247,11 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - Recommendation: keep the measured posture the default.
   - Lessons: a search that keeps the largest LP answer must check each answer's balances; a free posture chosen for the largest reading leans on friction.
   - *Next:* `caumes2019`'s index angles (authors); the bent-wrist target (braced vs held) decided; a robust LP for the hand tests.
+- **Hand round H2v** (2026-12-01, `reports/hand-h2v.md`). A robust LP; the second splinted study.
+  - The hand tests' LP solves with `microlp` and checks every answer (balances, bounds, dual certificate, proved infeasibility). No verdict changed and no fault pass was found; the old solver's sub-optimal answers had hidden H2's Kaufmann pull in the measured posture (0 → 10.3 kgf) and the held measured posture at 45°.
+  - `didomizio2008` (5 F, 5 M, randomised, splinted 23.1 % at 30°) tested like for like on both hands: both pass (H1 23.9 %, H2 14.1 %). `bhardwaj2011` (46.3 %) kept as its own test, failing; the two studies' protocols compared in the disagreements chapter.
+  - Lessons: a check of an LP answer needs its optimality too (a dual certificate), not only its balances; when two measured targets disagree, keep both as tests rather than one band.
+  - *Next:* the owner's choice of the primary braced target; the per-subject grips of both studies (authors); a bound on `capacity`'s extrapolated passive force in the thumb LPs.
 - **Passive round M2** (2026-11-29, `reports/passive-m2.md`). The lead's decisions after R43a.
   - Frey-Law is compared like for like, less the model's relaxed moment (15°: −2.03 → −2.11 SD, still failing).
   - `pinter2010`'s measured angles give a printed check: set 15° ≈ a measured 35°, −1.09 SD. Two new shape tests against measured angles: flexion fails narrowly (−2.08) and agrees near extension; extension fails (+3.27 at 20°, the model's extension torque nearly flat).
