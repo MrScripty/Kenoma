@@ -136,6 +136,10 @@ pub struct GripPostureSpec {
     /// and DIP.
     pub fingers: BTreeMap<String, GripFingerSpec>,
     pub note: String,
+    /// Hand round H2u (staged): the strength tests solve the fingers'
+    /// posture on the handle under load in place of the measured one.
+    #[serde(default)]
+    pub under_load: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -2457,6 +2461,7 @@ pub fn build(
         grip_posture: Some(GripPosture {
             diameter: round(handle_diameter_mm * MM),
             fingers: grip_fingers,
+            under_load: grip.under_load,
         }),
         ligaments,
         provenance: vec![

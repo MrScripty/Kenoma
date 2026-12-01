@@ -121,6 +121,25 @@ pub struct HandDefinition {
 pub struct GripPosture {
     pub diameter: f64,
     pub fingers: Vec<GripFinger>,
+    /// Hand round H2u (staged, off by default until validated): the
+    /// strength tests solve each finger's posture on the handle under load
+    /// (each finger closed until its pads touch the handle, its knuckle
+    /// where it reads the most; `biomech_arm` tests, `hand_h2_grip.rs`)
+    /// in place of holding the measured posture at every wrist angle.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub under_load: bool,
+}
+
+impl GripPosture {
+    /// Whether the arm's strength tests solve the fingers' grip posture
+    /// under load ([`GripPosture::under_load`]): false without a posture.
+    pub fn solved_in(arm: &crate::Arm) -> bool {
+        arm.definition
+            .hand
+            .as_ref()
+            .and_then(|hand| hand.grip_posture.as_ref())
+            .is_some_and(|posture| posture.under_load)
+    }
 }
 
 /// One finger's joints in [`GripPosture`].

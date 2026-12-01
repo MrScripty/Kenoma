@@ -3168,6 +3168,16 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
 - `arm/fingers.md` "The grip (T-G1)": "a third of the grip is friction" is H2s's reading (337 − 204 N); this round's friction share of the grip, 47 %, counts the tangential forces' part of the reading: say both, defined.
 - Glossary candidates: **two-bar dynamometer**; **activation horizon** (if not there).
 
+## H2u — hand round H2u (the fingers' posture under load; `reports/hand-h2u.md`)
+
+Applied in this round: `arm/fingers.md` (the two-bar numbers re-measured, 299 / 289 / 268 N and 13.4 %; the cadaver pull in the solved posture; new paragraphs "Fingers that close on the handle under load", "The wrist held by its own muscles" and "What still separates the bent wrist from Bhardwaj's"; the summary), `arm/grasp.md` ("What is left at 30°": the posture tried in the staged hand), `accuracy/disagreements.md` (the two-bar entry re-measured; two new H2 entries; the hand count).
+
+**Still to bring up to date (for the book lane; re-measure first):**
+- `accuracy/disagreements.md` "How many tests fail": the H2u count bullet (`hand-h2u.md` section 5).
+- `arm/limits.md`: the staged hand's row (the posture option, staged; the held-wrist test).
+- `accuracy/evidence.md`: a search that keeps the largest LP answer checks its balances (the small simplex's failures), as a method note.
+- Glossary candidates: **posture solved under load**; **braced** / **held** wrist (if not there).
+
 ## Own-mesh stage 4a (the joint fits re-run on the mean bones; `reports/ownmesh-stage4a.md`)
 
 **Model values changed: none in the default.** The variant `mean-bones` reads its re-fits from `models/imaging/multis-invitro/shape/stage3/fits/`. One committed test changed: Bottlang's flexion-axis check now reads the medial angle and is an ignored failure (atlas 91.5°, seated 91.4°, against 81.1–91.1°).

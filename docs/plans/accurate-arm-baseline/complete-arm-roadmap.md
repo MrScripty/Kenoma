@@ -238,6 +238,14 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - Two-bar dynamometer for H2 (Jamar span 47.6 mm measured; bars and postures not measured, judged): 301 N passes, 30° loss 13.7 % against 46.3 fails, friction 20 %. H1 unchanged (its lever does not depend on the span).
   - Lessons: a controller that cancels a plant's intrinsic damping with a lag adds inertia; a greatest-force LP's contact pattern can be unique even when its muscle pattern is not.
   - *Next:* the controller option as the default (a controller lane); finger posture under load on a handle (the posture is fixed in both hands); a Jamar's bars and finger angles on it, by sex.
+- **Hand round H2u** (2026-12-01, `reports/hand-h2u.md`). Finger posture under load.
+  - Research: no finger angles on a two-bar handle or against wrist flexion in a power grip can be read (`caumes2019` measured and did not report them; `lee1991rim` closed). `goislard2023forcelength` (9 M, 9 F, pinch and press, full): the index's joints move under 10–15° across wrist postures. Every grip posture source is men only.
+  - Built, staged off (`[hand.grip_posture] under_load`): each finger's PIP and DIP close until their pads touch the handle within the measured ranges, the knuckle where the LP reads most. Search LPs are verified (the small simplex fails on some).
+  - Two-bar braced loss at 30°: 13.4 → 18.8 % (46.3; fails both). New held-wrist test on Mogk's 5.0 cm handle: 30.9 % (fails) → 37.7 % (passes). Friction on two bars 20 → 44 %. Neumann 7 → 8 of 12 beyond 1 SD. New angle test against `shimawaki2019`: 3 of 12 joints beyond 1 SD (fails). Kaufmann's pull: 0 → 14.8 kgf (+2.9 SD).
+  - Passive muscle forces and joint moments: < 0.5 point. The solved fingers move ≤ 5.5° from 0 to 45°. The braced gap lies with the splint, the protocol and the drive.
+  - Recommendation: keep the measured posture the default.
+  - Lessons: a search that keeps the largest LP answer must check each answer's balances; a free posture chosen for the largest reading leans on friction.
+  - *Next:* `caumes2019`'s index angles (authors); the bent-wrist target (braced vs held) decided; a robust LP for the hand tests.
 - **Passive round M2** (2026-11-29, `reports/passive-m2.md`). The lead's decisions after R43a.
   - Frey-Law is compared like for like, less the model's relaxed moment (15°: −2.03 → −2.11 SD, still failing).
   - `pinter2010`'s measured angles give a printed check: set 15° ≈ a measured 35°, −1.09 SD. Two new shape tests against measured angles: flexion fails narrowly (−2.08) and agrees near extension; extension fails (+3.27 at 20°, the model's extension torque nearly flat).

@@ -57,13 +57,15 @@ Everything here is as the reports of 28 to 30 November 2026 give it. The full co
 - **elbow round E4** (30 November 2026), with the three heads of triceps wrapping a surface fixed to the olecranon and read off the bone, so that their lever falls with flexion; Murray's ten arms (Fig. 5) read twice into a table with each arm's sex; and the supinator's humeral part built, staged: **1,555 passed, 50 failed and 143 ignored** once the model's own values it moved were re-pinned. The new line test of the triceps against Murray's ten arms passes; the two new tests of the staged supinator part are ignored (they read its variant) and fail there. Every failing test is one that failed before, by name.
 - **after merging joint rounds J23 and J24** into elbow round E4 (30 November 2026): J23's like-for-like reading of Kahmann's potted rig (T4k) fails on its law's validity bound, as J23 and J24 report (1,551 passed, 51 failed, 142 ignored on their model); the real elbow's suites they touched were re-run on the merge and give their verdicts, and the rest reads 49.9°. The whole count was not run again; by addition it is 1,554 passed, 51 failed and 144 ignored.
 
+- **hand round H2u** (1 December 2026), with the staged hand's fingers able to close on the handle under load (an option, off): **1,555 passed, 53 failed and 146 ignored**, on joint round J25's model. The two new failures are the staged hand's held-wrist grip against Mogk and its solved posture against Shimawaki's; the two new ignored tests are its diagnoses. Every other test keeps its verdict, by name.
+
 So the model fails 50 tests (elbow round E4, after merging joint round J22: 1,555 passed, 50 failed, 143 ignored): **46 against measurement or a source**, two tissue tests that fail on the merged base before hand round H2r (lane S1's coarse-and-fine check, named in its report, and a spindle's pull against its line), the real elbow's curl, whose cartilage now overlaps past the limit its contact law was chosen for (below), and the check of the desktop application. The 46 are:
 
 - at the wrist's muscles, 10: the wrist's strength in two tests (the passive moment at full extension and the studies of men), Delp's three like-for-like tests, two flexors' fibre ranges (the held tendons' window passes since hand round H2s held FDS and FDP to their own measurement), extensor carpi ulnaris as the forearm turns, and the pisohamate span, flexor carpi ulnaris's change of sign and its lever at 20° of tilt;
 - the wrist's bones against CT, 2;
 - at the elbow, 18: Bottlang's flexion axis against the humeral shaft on the medial side (since own-mesh stage 4a), bending strength at 15°, the bending and straightening curves against `pinter2010`, lane LS1's four tests of how the elbow's flexors share a load, ligament round LG1's three tests of the measured anterior bundle, and since own-mesh stage 4b the biceps's late peak against Murray (in two tests, the arm's and the joint-levers laboratory's) and the relaxed elbow's rest, and since elbow round E3 four forearm muscles' lines against Ettema's strings (pronator teres, flexor carpi radialis, flexor carpi ulnaris and extensor carpi ulnaris);
 - at the shoulder, 1;
-- in the hand, 11: the default hand's grip with the wrist bent in two tests (braced and held, since hand round H2m; below), its flexors pulled on a dynamometer (since hand round H2t; below), and the staged hand's eight (its fingertip, five of the thumb, and since hand round H2t its phalanx loads and its bent-wrist grip on two bars; below);
+- in the hand, 11: the default hand's grip with the wrist bent in two tests (braced and held, since hand round H2m; below), its flexors pulled on a dynamometer (since hand round H2t; below), and the staged hand's eight (its fingertip, five of the thumb, and since hand round H2t its phalanx loads and its bent-wrist grip on two bars; below); since hand round H2u the staged hand also fails its held-wrist grip and its solved posture (two new tests; below);
 - in the soft tissue, 2: the probe section's compliance at each site and the built fat pads' volume (soft-tissue round ST4, which replaced ST3's fat test);
 - in the nerves, 2.
 
@@ -263,7 +265,18 @@ The default hand, H1, closes four lumped fingers on a handle. The hand with ever
 **The staged hand on a dynamometer's two bars** (`hand_h2_grip`, `the_grip_on_a_two_bar_dynamometer_against_the_jamar_studies`; since hand round H2t).
 
 - *Measured:* the targets' own instrument, a two-bar dynamometer, 47.6 mm across at a Jamar's second position ([Wimer et al. 2009](../appendix/sources.md#wimer2009cyl)); the bars' shape and the fingers' angles on them are not measured (judged: the cylinder's posture and a round moving bar).
-- *Model:* 301 N at its best (−0.77 SD of 402.1 (131.4) N, passes); 13.7 % weaker at 30° of flexion against Bhardwaj's 46.3 %: **fails**. Friction gives 20 % of the grip (47 % on the cylinder).
+- *Model:* 299 N at its best (−0.78 SD of 402.1 (131.4) N, passes; 301 N in hand round H2t, before the merges since); 13.4 % weaker at 30° of flexion against Bhardwaj's 46.3 %: **fails**. Friction gives 20 % of the grip (47 % on the cylinder).
+- *Since hand round H2u:* with the fingers' posture solved under load (an option, off), 409 N at best and 18.8 % weaker at 30°: still **fails**; the muscles' and joints' passive forces move it by under half a point. What is left: the splint and the drive (one attempt per posture in a fixed order; the splint's own cost; a robot holding the wrist raised a pinch 20 %, `popp2023wrist`).
+
+**The staged hand with the wrist held by its muscles** (`hand_h2_grip`, `the_grip_with_the_wrist_held_on_an_mie_handle_against_mogk2003`; since hand round H2u).
+
+- *Measured:* 5 men and 5 women holding the wrist themselves on a 5.0 cm dynamometer, 43.6 % weaker at 45° of flexion, the sexes weighted equally; the neutral norm 321 (102) N ([Mogk and Keir 2003](../appendix/sources.md#mogk2003)).
+- *Model* (the wrist's flexion and tilt balanced by its muscles; every muscle at least its passive force): measured posture 249 N straight (−0.70 SD), 30.9 % at 45°: **fails**. With the posture solved under load: 305 N, 37.7 %, inside the window.
+
+**The staged hand's solved posture against the measured one** (`hand_h2_grip`, `the_posture_solved_under_load_against_the_measured_grip_posture`; since hand round H2u).
+
+- *Measured:* the finger joints on a 48 mm cylinder, interpolated from 10 men's CT ([Shimawaki et al. 2019](../appendix/sources.md#shimawaki2019); derived means and SDs; grip force not reported).
+- *Model:* each finger closed on the handle, its knuckle where the grip is largest: 3 of 12 joints beyond 1 SD (index DIP 19° against 38 (11)°, ring PIP −1.0 SD, ring DIP +1.6 SD). **Fails.** The option stays off.
 
 **The staged hand's fingertip** (`hand_h2`, `the_index_fingertips_largest_forces_lie_within_the_measured_spread`, test T-F2).
 
