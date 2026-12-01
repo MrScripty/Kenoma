@@ -4667,3 +4667,36 @@ Branch `worktree-agent-a7a80d4ebe2fc209f` from `main`, fast-forwarded to `featur
   - `data-requests.md` 1.OM5;
   - roadmap (own-mesh stage 5).
   - No new registry entries.
+
+## 2026-12-01 — Research lane R54a: measured shoulder attachment sites and the capsule's humeral attachments (own-mesh blocker 8)
+
+On `worktree-agent-a27c16e1646e551f9` (fast-forwarded to `02100d52`). Report: `reports/r54a-shoulder-insertions-capsule.md`; proposed sites `reports/r54a-proposed-sites.csv`; scripts and derived outputs `tools/research/r54a/`. No model code, spec, model file or chapter changed; no helper.
+
+- **Source:** the Delft deposit already on disk (`veeger2024-4tu`, CC0): the VU study's element attachments for 6 right shoulders (4 M, 2 F, 74–90 y, embalmed) and Klein Breteler's l1091r (1 M, 56 y), with GH, EL, EM, AA, TS and AI. Each muscle's centroid read in `sites.rs`'s frames, the sexes weighted equally.
+- **Shaft insertions** (proximal scaled by humeral length; atlas / mean-bone z):
+  - rear deltoid 30 mm too distal (−3.8 / −3.7);
+  - middle deltoid 11 mm (−1.9);
+  - teres major 14 mm too high and 7–9 mm back (+1.4, −1.7 / −2.1);
+  - latissimus 8 / 12 mm medial (−1.9 / −2.8);
+  - pectoralis major and coracobrachialis within 1.3 SD.
+  - The deltoid's distances agree with `moatshe2018` (full, new); pectoralis major's differs by its footprint's length (46 against 69–81 mm).
+- **The deposit's cuff centroids are not like for like** (its head spheres are 22.7–31.0 mm). Placed by `sites.rs`'s rule they land on the cartilage, so they are not proposed.
+- **Head frame** (constructed rule: articular axis and margin):
+  - atlas 83.5° margin, neck-shaft 135.9°;
+  - mean humerus 76.7°, 146.9°;
+  - measured half arc 76° (`zhang2023-humerus`, new).
+- **The capsule's humeral ends are placed from the glenoid's facing direction, not the head's margin.** SGHL and CHL lie 12–19 mm on the cartilage; the anterior IGHL band lies 27–34 mm down the neck (the bound is 20 mm, `sugalski2005`). Proposed: `dekker2020` clocks and half `momma2018`'s band widths beyond the margin.
+- **Cuff in the head frame:** clocks from `vanbeesel2025`'s man (supraspinatus 0.2 h, infraspinatus 10.3, teres minor 9.0, subscapularis 3.5); distances 8.7, 11.9, 14.1 and 13.4 mm beyond the margin (`momma2018`, `mochizuki2008`, `dugas2002` now read in full, `gabardo2024`). The model's teres minor sits at 10.8 h on both bones; in the deposit's frame it is 14 mm too far forward (z +2.7).
+- **Scapular origins (atlas scapula):**
+  - supraspinatus 30 mm lateral and 13 mm low (z +3.4, −2.6);
+  - subscapularis 26 mm high (+3.8);
+  - biceps short head 11 mm high (+5.6, n 3);
+  - the rest within 1.8 SD.
+- **Build proposal:**
+  - a head frame in `sites.rs` (new landmarks: articular axis and margin), carrying the cuff and capsule;
+  - a length-scaled shaft option;
+  - ISB scapular sites.
+  - The IGHL lengths become checks.
+- **Registry:** new `moatshe2018`, `zhang2023-humerus`, `naidoo2016`, `nimura2012`, `sugalski2005`, `arai2008` (`reference/sources/r54a.toml`); `dugas2002` read in full. `sources.py check` 2,648 ok.
+- **Data requests:** 1.R54a (listed, not sent).
+- **Checks:** no Rust or book change, so no cargo build, tests, book build or labcheck.
