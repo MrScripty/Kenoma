@@ -149,10 +149,111 @@ pub struct CartilageDefinition {
     pub thickness: f64,
     /// Use the large-strain pressure law instead of the linear one.
     pub large_strain: bool,
+    /// The exponent `B` of the strain-stiffening law, `p = (S/B)(e^{B d/h}
+    /// − 1)` ([`FoundationLaw::Exponential`]; joint round J22, R51a); when
+    /// given it replaces the law [`CartilageDefinition::large_strain`]
+    /// picks. Absent in definitions written before J22.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stiffening_exponent: Option<f64>,
+    /// The strain-stiffening law's scale `A`, in pascals, when it is
+    /// calibrated; absent, `A = S/B`, which keeps the slope at zero depth at
+    /// the small-strain law's (joint round J22).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stiffening_scale: Option<f64>,
     /// Viscous pressure per unit speed of approach, in Pa·s/m.
     pub damping: f64,
     /// Overlap at which the viscous pressure is fully engaged, in metres.
     pub damping_depth: f64,
+}
+
+impl CartilageDefinition {
+    /// The pressure law of the elastic foundation this cartilage stands for.
+    pub fn law(&self) -> FoundationLaw {
+        match (self.stiffening_exponent, self.large_strain) {
+            (Some(stiffening), _) => match self.stiffening_scale {
+                Some(scale) => FoundationLaw::Exponential { stiffening, scale },
+                None => FoundationLaw::exponential_matching(stiffening, self.confined_modulus()),
+            },
+            (None, true) => FoundationLaw::LargeStrain,
+            (None, false) => FoundationLaw::SmallStrain,
+        }
+    }
+
+    /// Stiffness `S` of the layers against a squeeze that cannot spread
+    /// sideways, in pascals ([`Foundation::confined_modulus`]).
+    pub fn confined_modulus(&self) -> f64 {
+        Foundation {
+            youngs_modulus: self.youngs_modulus,
+            poisson_ratio: self.poisson_ratio,
+            thickness: self.thickness,
+            law: FoundationLaw::SmallStrain,
+        }
+        .confined_modulus()
+    }
+
+    /// The elastic foundation: this cartilage's material, combined
+    /// thickness and law.
+    pub fn foundation(&self) -> Foundation {
+        Foundation {
+            youngs_modulus: self.youngs_modulus,
+            poisson_ratio: self.poisson_ratio,
+            thickness: self.thickness,
+            law: self.law(),
+        }
+    }
+
+    /// The largest overlap of the undeformed surfaces, as a share of the
+    /// combined thickness, for which the pressure law is meant.
+    ///
+    /// - Strain-stiffening law: **0.30**, the measured range of the human
+    ///   short-time curve its exponent is fitted to (`robinson2016cartilage`,
+    ///   human knee plugs pressed to 30 % at 20 %/s; joint round J22, R51a).
+    ///   Past it the one analogue measured further (`li2021cartilage`,
+    ///   canine, to 40 %) stiffens less than the exponential. 19.8 MPa
+    ///   under the elbow's law (derived).
+    /// - Linear and large-strain laws: **0.25**, chosen with the real elbow
+    ///   (2026-11-13) for the linear law and kept for the large-strain law
+    ///   (joint round J21); no measurement sets it, and under the elbow's
+    ///   large-strain law it is a pressure cap of 3.70 MPa (derived).
+    pub fn deepest_valid_overlap(&self) -> f64 {
+        deepest_valid_overlap(self.law())
+    }
+
+    /// Takes `other`'s pressure law, keeping this cartilage's material and
+    /// thickness.
+    pub fn take_law(&mut self, other: &CartilageDefinition) {
+        self.large_strain = other.large_strain;
+        self.stiffening_exponent = other.stiffening_exponent;
+        self.stiffening_scale = other.stiffening_scale;
+    }
+}
+
+/// The largest overlap share `d/h` for which `law` is meant
+/// ([`CartilageDefinition::deepest_valid_overlap`] gives the reasons).
+pub fn deepest_valid_overlap(law: FoundationLaw) -> f64 {
+    match law {
+        FoundationLaw::Exponential { .. } => 0.30,
+        FoundationLaw::SmallStrain | FoundationLaw::LargeStrain => 0.25,
+    }
+}
+
+/// One contact's deepest overlap against its law's validity bound (joint
+/// round J23).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OverlapCheck {
+    /// The contact's name.
+    pub contact: &'static str,
+    /// Its largest overlap over the combined thickness at that point.
+    pub share: f64,
+    /// Its pressure law's bound ([`deepest_valid_overlap`]).
+    pub bound: f64,
+}
+
+impl OverlapCheck {
+    /// Whether the overlap is within the bound.
+    pub fn valid(&self) -> bool {
+        self.share <= self.bound
+    }
 }
 
 /// The trochlea, a solid of revolution on the humerus, and the trochlear
@@ -843,7 +944,8 @@ impl ElbowDefinition {
     /// One more thing changes. Behind the elbow the arm's muscles pass round
     /// cylinders about the hinge axis that are fixed to the humerus, and a
     /// muscle's attachment on the ulna can lie a fraction of a millimetre
-    /// outside such a cylinder (the triceps on the olecranon). On a hinge
+    /// outside such a cylinder (the triceps on the olecranon, until elbow
+    /// round E4 fixed its surfaces to the ulna itself). On a hinge
     /// that distance never changes; with the ulna free to shift, the
     /// attachment could pass inside the cylinder, where no path exists. A
     /// cylinder with a forearm attachment that close is therefore carried by
@@ -1251,17 +1353,14 @@ impl RealElbow {
                 .find(|body| body.name == elbow.radius)
                 .ok_or_else(|| ElbowError::UnknownBody(elbow.radius.clone()))?;
             let axis = vector(&elbow.joints[5].axis).normalize();
-            let dorsal = {
-                let back = -vector(&elbow.joints[0].axis);
-                (back - axis * back.dot(&axis)).normalize()
-            };
-            let lateral = axis.cross(&dorsal);
-            // The thumb side is the subject's lateral one in the reference pose.
-            let lateral = if lateral.dot(&vector(&elbow.joints[2].axis)) < 0.0 {
-                -lateral
-            } else {
-                lateral
-            };
+            // The thumb side is the subject's lateral one in the reference
+            // pose; the builder places the seated axis's proximal point in
+            // the same frame (joint round J24).
+            let (dorsal, lateral) = crate::radial_play::slide_directions(
+                &axis,
+                &vector(&elbow.joints[0].axis),
+                &vector(&elbow.joints[2].axis),
+            );
             let slide = |name: &str, along: &Vector3<f64>| JointDefinition {
                 coordinate: name.into(),
                 kind: JointKind::Slide,
@@ -1409,16 +1508,7 @@ impl RealElbow {
                 })
                 .collect()
         };
-        let foundation = |cartilage: &CartilageDefinition| Foundation {
-            youngs_modulus: cartilage.youngs_modulus,
-            poisson_ratio: cartilage.poisson_ratio,
-            thickness: cartilage.thickness,
-            law: if cartilage.large_strain {
-                FoundationLaw::LargeStrain
-            } else {
-                FoundationLaw::SmallStrain
-            },
-        };
+        let foundation = CartilageDefinition::foundation;
         let damping = |cartilage: &CartilageDefinition| {
             if options.damped {
                 (cartilage.damping, cartilage.damping_depth)
@@ -1734,12 +1824,15 @@ impl RealElbow {
             _ => None,
         };
         // Joint round 17: the distal radio-ulnar joint's cartilage contact.
+        // It and the olecranon's stop take the humero-ulnar cartilage's law
+        // (joint round J22), so that the one law of `elbow-spec.toml` acts
+        // in every cartilage contact of the elbow and forearm.
+        let elbow_cartilage = &elbow.humeroulnar.cartilage;
         let druj_contact = if forearm.druj_contact {
-            let pair = Arc::new(crate::druj_contact::DrujContactDefinition::atlas()?.pair(
-                (ulna, ulna_origin),
-                (radius, radius_origin),
-                options.damped,
-            ));
+            let mut druj = crate::druj_contact::DrujContactDefinition::atlas()?;
+            druj.cartilage.take_law(elbow_cartilage);
+            let pair =
+                Arc::new(druj.pair((ulna, ulna_origin), (radius, radius_origin), options.damped));
             elements.push(pair.clone());
             Some(pair)
         } else {
@@ -1747,13 +1840,13 @@ impl RealElbow {
         };
         // Joint round 17: the olecranon's contact in its fossa.
         let olecranon = if options.olecranon_stop && elbow.seating.is_some() {
-            let pair = Arc::new(
-                crate::olecranon_stop::OlecranonContactDefinition::atlas()?.pair(
-                    (ulna, ulna_origin),
-                    (humerus, humerus_origin),
-                    options.damped,
-                ),
-            );
+            let mut stop = crate::olecranon_stop::OlecranonContactDefinition::atlas()?;
+            stop.cartilage.take_law(elbow_cartilage);
+            let pair = Arc::new(stop.pair(
+                (ulna, ulna_origin),
+                (humerus, humerus_origin),
+                options.damped,
+            ));
             elements.push(pair.clone());
             Some(pair)
         } else {
@@ -1836,6 +1929,32 @@ impl RealElbow {
         Ok(solids.last_state())
     }
 
+    /// Each cartilage contact's deepest overlap in `state` against its
+    /// pressure law's validity bound (joint round J23): the humero-ulnar
+    /// and humero-radial joints, and the radio-ulnar, distal radio-ulnar
+    /// and olecranon contacts when the elbow has them.
+    pub fn overlap_checks(&self, state: &ElbowState) -> Vec<OverlapCheck> {
+        let check =
+            |contact: &'static str, pair: &ContactPair, found: &ContactState| OverlapCheck {
+                contact,
+                share: found.peak_overlap_share,
+                bound: deepest_valid_overlap(pair.foundation.law),
+            };
+        let mut checks = vec![check("humeroulnar", &self.humeroulnar, &state.humeroulnar)];
+        let others = [
+            ("humeroradial", &self.humeroradial, &state.humeroradial),
+            ("radioulnar", &self.radioulnar, &state.radioulnar),
+            ("druj_contact", &self.druj_contact, &state.druj_contact),
+            ("olecranon", &self.olecranon, &state.olecranon),
+        ];
+        for (contact, pair, found) in others {
+            if let (Some(pair), Some(found)) = (pair, found) {
+                checks.push(check(contact, pair, found));
+            }
+        }
+        checks
+    }
+
     /// What ligaments and cartilage are doing with the arm at rest in pose `q`.
     pub fn state(&self, q: &DVector<f64>) -> Result<ElbowState, ElbowError> {
         let skeleton = self.arm.model.skeleton();
@@ -1856,13 +1975,20 @@ impl RealElbow {
         let from_layers = |name: &str| -> Option<ContactState> {
             let found = layered.as_ref()?;
             let (_, load) = found.layer_loads.iter().find(|(n, _)| n == name)?;
+            let thickness = if name == "humeroradial" {
+                self.definition.humeroradial.cartilage.thickness
+            } else {
+                self.definition.humeroulnar.cartilage.thickness
+            };
+            let peak_depth = (-load.smallest_gap).max(0.0);
             Some(ContactState {
                 force_on_surface: load.force,
                 moment_on_surface: load.moment,
                 total_pressure_force: load.total_pressure_force,
                 area: load.area,
                 peak_pressure: load.peak_pressure,
-                peak_depth: (-load.smallest_gap).max(0.0),
+                peak_depth,
+                peak_overlap_share: peak_depth / thickness,
                 smallest_gap: load.smallest_gap,
                 energy: 0.0,
                 dissipation: 0.0,

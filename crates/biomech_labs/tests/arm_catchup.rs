@@ -736,7 +736,10 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         // 2026-11-30): ECRB and ED, two of the lines, arise from
         // `bernholt2020`'s footprints and now extend the elbow at 110°, so
         // they subtract from the lines' bending moment.
-        6.4,
+        // 6.4 before elbow round E2 (2026-11-30): ECRB's line arises at the
+        // proximal point of its measured footprint and bends the elbow at
+        // 110° again (7.27 now; model-own, re-pinned).
+        7.3,
         0.1
     ));
     assert!(quoted(
@@ -762,6 +765,9 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
     // 2.3 against 28.5 N·m before own-mesh stage 4b (re-pinned in quotes
     // lane Q2, 2026-11-30): the biceps's measured insertion has a smaller
     // lever near the straight elbow.
+    // 2.9 before elbow round E2 (2026-11-30): from its footprint's proximal
+    // point ECRB's line bends the elbow less near the straight arm (2.59
+    // now; model-own, re-pinned).
     let lab = lab_with("beside-the-bodies", &[("elbow", 20.0)])?;
     let frame = lab.frame();
     assert!(quoted(
@@ -769,7 +775,7 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The line muscles beside them, fully active: bending moment"
         )?,
-        2.9,
+        2.6,
         0.1
     ));
     assert!(quoted(

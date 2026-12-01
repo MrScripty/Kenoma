@@ -1153,9 +1153,12 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // it now lengthens a little as the elbow bends; quotes of the model,
         // re-pinned in quotes lane Q2, 2026-11-30): ECRB 0.145, printed
         // 0.14; 0.15 before it.
+        // Elbow round E2 (ECRB's line from the proximal point of its
+        // measured footprint, bending the elbow a little again; quotes of
+        // the model, re-pinned, 2026-11-30): ECRB 0.147, printed 0.15.
         for (name, quoted) in [
             ("extensor_carpi_radialis_longus", 0.22),
-            ("extensor_carpi_radialis_brevis", 0.14),
+            ("extensor_carpi_radialis_brevis", 0.15),
         ] {
             let index = run
                 .muscles
@@ -1208,7 +1211,11 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     // decision, 2026-11-18). Passive round M1 (a window of the model,
     // re-pinned): the triceps' operating length is the measured 0.789 at
     // 10° (0.75 before), so its fibres run from 0.751 to 1.050 of optimal
-    // and the upper limit is 1.06.
+    // and the upper limit is 1.06. Elbow round E4 (a window of the model,
+    // re-pinned): the triceps wraps the olecranon on the ulna, its lever
+    // falling with flexion, so the medial head's tendon slack length is
+    // 21.5 mm (20.3 before) and its fibres run from 0.743 to 1.127 of
+    // optimal; the upper limit is 1.13.
     let medial = run
         .muscles
         .iter()
@@ -1216,7 +1223,7 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         .ok_or("no medial head of triceps")?;
     let (strain, fibre) = (run.strain[medial], run.fibre[medial]);
     assert!(strain.0 > 0.0 && strain.1 < 0.01, "{strain:?}");
-    assert!(fibre.0 > 0.7 && fibre.1 < 1.06, "{fibre:?}");
+    assert!(fibre.0 > 0.7 && fibre.1 < 1.13, "{fibre:?}");
     // The numbers the chapter quotes for this run.
     // Since modelling round M-A and the I47 fix round's reckoning of each
     // tendon as stretching at its present rate (before M-A: 1.06°, 0.16°,
@@ -1281,14 +1288,19 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // model, re-pinned in quotes lane Q2, 2026-11-30): before it 0.02°,
         // 11.89, 11.02 and 0.41 J, the middle and front deltoid 0.39 and
         // 0.50.
+        // Elbow round E2 (ECRB's line from the proximal point of its
+        // measured footprint; quotes of the model, re-pinned, 2026-11-30):
+        // before it 0.03° at the end and 11.06 J gained.
         strayed: 0.20,
-        ended: 0.03,
+        ended: 0.02,
         work: 11.92,
         lost: 0.87,
-        gained: 11.06,
+        gained: 11.05,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's
-        // beak extended).
-        tendons: 0.44,
+        // beak extended). Elbow round E4 (the triceps wrapping the
+        // olecranon on the ulna; a quote of the model, re-pinned): 0.44 J
+        // before (0.434 now).
+        tendons: 0.43,
         activations: [
             ("infraspinatus_superior", 0.44),
             ("deltoid_acromial", 0.38),

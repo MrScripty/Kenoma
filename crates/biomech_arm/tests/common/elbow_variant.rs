@@ -3,6 +3,11 @@
 //!
 //! - `large` / `small`: the large-strain (`bei2004`) or the linear
 //!   foundation for both joints;
+//! - `stiffening:B`: the strain-stiffening law with exponent B for both
+//!   joints (joint round J22; the seated elbow's distal radio-ulnar joint
+//!   and olecranon stop follow the humero-ulnar joint's law);
+//! - `stiffening-scale:MPA`: that law's scale A, in MPa, for both joints
+//!   (joint round J22's refit to `kahmann2023`'s rig);
 //! - `uncapped`: the notch's incongruity without its tip cap;
 //! - `straight`: the trochlea's straight continuation beyond its crests;
 //! - `rigid`: no radial play;
@@ -38,13 +43,15 @@ pub fn apply(definition: &mut ElbowDefinition) -> String {
     let asked = std::env::var("ELBOW_VARIANT").unwrap_or_default();
     for part in asked.split('+').filter(|p| !p.is_empty()) {
         match part {
-            "large" => {
-                definition.humeroulnar.cartilage.large_strain = true;
-                definition.humeroradial.cartilage.large_strain = true;
-            }
-            "small" => {
-                definition.humeroulnar.cartilage.large_strain = false;
-                definition.humeroradial.cartilage.large_strain = false;
+            "large" | "small" => {
+                for cartilage in [
+                    &mut definition.humeroulnar.cartilage,
+                    &mut definition.humeroradial.cartilage,
+                ] {
+                    cartilage.large_strain = part == "large";
+                    cartilage.stiffening_exponent = None;
+                    cartilage.stiffening_scale = None;
+                }
             }
             "uncapped" => {
                 if let Some(gap) = &mut definition.humeroulnar.incongruity {
@@ -72,6 +79,21 @@ pub fn apply(definition: &mut ElbowDefinition) -> String {
             }
             other => match other.split_once(':') {
                 // Joint round 16: the play's head, for the weighted fit.
+                Some(("stiffening-scale", text)) => {
+                    let scale = 1e6
+                        * text
+                            .parse::<f64>()
+                            .unwrap_or_else(|_| panic!("ELBOW_VARIANT part `{other}`"));
+                    definition.humeroulnar.cartilage.stiffening_scale = Some(scale);
+                    definition.humeroradial.cartilage.stiffening_scale = Some(scale);
+                }
+                Some(("stiffening", text)) => {
+                    let exponent = text
+                        .parse::<f64>()
+                        .unwrap_or_else(|_| panic!("ELBOW_VARIANT part `{other}`"));
+                    definition.humeroulnar.cartilage.stiffening_exponent = Some(exponent);
+                    definition.humeroradial.cartilage.stiffening_exponent = Some(exponent);
+                }
                 Some((part @ ("offset" | "lateral-at" | "long-axis"), text)) => {
                     let value = text
                         .parse::<f64>()

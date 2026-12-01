@@ -1092,9 +1092,17 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // extensors that now straighten the elbow from `bernholt2020`'s origins
     // and the triceps's larger levers are antagonists the flexors pull
     // against, so the joint carries more at 60° and 25°.
-    for (bend, force) in [(110.0, 168.0), (60.0, 270.6), (25.0, 248.4)] {
+    // Re-pinned in elbow round E2 (2026-11-30; ECRB's line from the
+    // proximal point of its measured footprint; the model's own value):
+    // 168.0 N at 110° before (167.06 now; 270.62 and 248.47 N at 60° and
+    // 25°, and 151.9 to 292.7 N over the bends, within the pins below).
+    // Re-pinned in elbow round E4 (2026-11-30; the triceps wrapping the
+    // olecranon on the ulna; the model's own value): 167.1 N at 110°
+    // before (166.26 now), and 248.4 N at 25° (250.96 now).
+    for (bend, force) in [(110.0, 166.3), (60.0, 270.6), (25.0, 251.0)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
+        println!("holding at {bend}°: {held:.2} N (quoted {force})");
         assert!((held - force).abs() < 1.5, "holding at {bend}°: {held} N");
         // As the chapter prints it, to the newton.
         assert_eq!(
@@ -1132,13 +1140,17 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
         // now at 130° (143.7 N; 143.9 N at 140°), the most at 40°.
         // 143.7 and 272.6 N before own-mesh stage 4b (re-pinned in quotes
         // lane Q2, 2026-11-30); the least is still at 130°, the most at 40°.
-        (least - 153.1).abs() < 1.5 && (most - 292.4).abs() < 1.5,
+        // 153.1 and 292.4 N before elbow round E4 (the triceps wrapping the
+        // olecranon on the ulna; re-pinned, model-own); the least is now at
+        // 140°, the most at 40°.
+        (least - 142.8).abs() < 1.5 && (most - 294.9).abs() < 1.5,
         "holding: {least} N to {most} N"
     );
     // Seven to fourteen times the weight until own-mesh stage 4b; seven to
     // fifteen since (7.8 and 14.9; a comparison of the model with itself,
-    // re-pinned in quotes lane Q2).
-    assert!(least > 7.0 * weight && most < 15.0 * weight);
+    // re-pinned in quotes lane Q2). Elbow round E4: 7.3 and 15.03 times
+    // (the same comparison of the model with itself, re-pinned).
+    assert!(least > 7.0 * weight && most < 15.5 * weight);
     // With the muscles holding the weight the posterior bundle reaches 8.6 %
     // (re-measured in the cleanup pass of 2026-11-19; 8.5 % before carpus
     // round 2 and the muscle refit, 8.3 % before tissue round 14)
@@ -1208,8 +1220,13 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     )?;
     // 29.55° since the book pass of 2026-11-28 (29.47° before).
     assert!((cut - 29.55).abs() < 0.05, "cut at 30°: {cut}°");
-    // There the model is far outside what it is good for, and says so.
-    assert!(frame.notice.contains("beyond the strain") && frame.notice.contains("quarter"));
+    // There the model is far outside what it is good for, and says so
+    // (joint round J22: the notice names the pressure law's own bound, not
+    // "a quarter", since the bound depends on the law).
+    assert!(
+        frame.notice.contains("beyond the strain")
+            && frame.notice.contains("further than its pressure law")
+    );
     let intact = series(&frame, "opening", "with every ligament intact")?;
     // 2.68° before elbow ligament round LG1.
     assert!((at(&intact, 30.0)? - 3.52).abs() < 0.01);
@@ -1355,6 +1372,10 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
     // olecranon's tip); fourteen within 1.80 mm (ECRL at 120°) before.
     // Pronator teres, from `frangiamore2018`'s centre on the medial
     // epicondyle, joins the four flexors from there.
+    // Re-pinned in elbow round E2 (2026-11-30; the model compared with
+    // itself): ECRB's line, from the proximal point of its measured
+    // footprint, is now the furthest of the thirteen, 1.83 mm (at 120°);
+    // triceps long's 1.68 mm was the furthest before.
     // Printed for the chapter's re-measurement (`--nocapture`).
     for (name, list) in &crossing {
         println!(
@@ -1369,7 +1390,7 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
         .collect();
     assert_eq!(close.len(), 13);
     let largest = close.iter().copied().fold(0.0_f64, f64::max);
-    assert!((largest - 1.68).abs() < 0.02, "{largest} mm");
+    assert!((largest - 1.83).abs() < 0.02, "{largest} mm");
     // The other four are the wrist and finger flexors that arise from the
     // medial epicondyle. They agree to 1.9 mm up to 100°, and at 120° have
     // these moment arms on the hinge and on the real elbow, in millimetres.

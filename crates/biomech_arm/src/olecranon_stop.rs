@@ -14,9 +14,7 @@
 //! (`models/arm/elbow-olecranon.json`, the seated elbow's reference pose);
 //! see `reports/joint-round17.md`.
 
-use biomech::joint::contact::{
-    ArticularSurface, ContactPair, Foundation, FoundationLaw, PatchPoint,
-};
+use biomech::joint::contact::{ArticularSurface, ContactPair, PatchPoint};
 use nalgebra::Vector3;
 use serde::{Deserialize, Serialize};
 
@@ -102,16 +100,7 @@ impl OlecranonContactDefinition {
                     area,
                 })
                 .collect(),
-            foundation: Foundation {
-                youngs_modulus: cartilage.youngs_modulus,
-                poisson_ratio: cartilage.poisson_ratio,
-                thickness: cartilage.thickness,
-                law: if cartilage.large_strain {
-                    FoundationLaw::LargeStrain
-                } else {
-                    FoundationLaw::SmallStrain
-                },
-            },
+            foundation: cartilage.foundation(),
             damping: if damped { cartilage.damping } else { 0.0 },
             damping_depth: if damped { cartilage.damping_depth } else { 0.0 },
             layers: None,

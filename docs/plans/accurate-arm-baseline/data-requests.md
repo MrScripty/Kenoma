@@ -681,6 +681,110 @@ Listed, not sent.
 | medium | Veeger HEJ et al. (1997) full text (`veeger1997`) and Lemay & Crago (1996) (`lemay1996`) | ECRB's origin against the elbow axis in digitised cadavers; whether Lemay's ECRB crosses the elbow | R50a 1.2 | library |
 | medium | A new measurement: ECRB tendon excursion against elbow angle (0–130°) in fresh-frozen arms of both sexes, origin left intact (not a string), forearm neutral and pronated, wrist neutral; or in vivo by MRI at 0, 45, 90° | The first ECRB elbow lever with the tendon of origin in place over the capitellum | R50a 3 | a cadaver biomechanics group |
 
+### 1.J21 From joint round J21 (the curl past the contact law's overlap limit; `joints-j21.md`)
+
+Listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Kahmann SL, doctoral thesis (Universität zu Köln), the experiments of `kahmann2023` | The rig's loading rate and hold per step (helper: 0.6 mm/min, 60 s per 100 N step), the film's peak pressure and area at each step from 100 N, and each donor's sex: whether the 6 MPa fit is a seconds or a minutes response, and the measured peak pressure near the curl's 411 N | J21 3, 5 | the university's repository |
+| high | Human articular cartilage in confined compression or in situ indentation at 1-10 %/s to 40 % strain (any joint; elbow best), with donors' sex and age | The measured short-time stiffening from which a contact law valid beyond a quarter of the thickness could be fitted (`li2021cartilage` is canine and unconfined) | J21 3, 5 | literature search, then library |
+| medium | Merz B et al. (1997). J Biomech 30:713 | Film pressures in the trochlear notch under a stated load and posture (the abstract gives > 2 MPa front and back) | J21 3 | library |
+
+### 1.R51a From research lane R51a (a short-time cartilage contact law; `r51a-cartilage-short-time-law.md`)
+
+Listed, not sent. R51a read `kahmann2023`'s loading protocol in the paper itself (0.6 mm/min, 100 N steps each held 60 s), so the J21 thesis row above is now wanted only for the per-step film and stiffness values and each donor's sex.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Robinson DL et al. (2016). J Mech Behav Biomed Mater 61:96, doi 10.1016/j.jmbbm.2016.01.015, supplementary Table 1 and per-plug donor sex (`robinson2016cartilage`) | Per-specimen Yeoh constants with each plug's donor and sex, so the stiffening exponent B can be pooled with the sexes weighted equally (the paper pools 1 M / 2 F cadavers with 4 M / 6 F patients) | R51a 1, 3 | publisher supplement; the authors |
+| high | Deneweth JM et al. (2013). J Orthop Res 31:370, doi 10.1002/jor.22226; and Deneweth, McLean, Arruda (2013). J Biomech, doi 10.1016/j.jbiomech.2013.04.014 (`deneweth2013`) | Tibial cartilage of 8 women (41-54 y) in unconfined compression at 100 %/s: the curves and fitted constants, the only all-female short-time human set found | R51a 1 | library |
+| medium | Henak CR et al. (2014). Biomech Model Mechanobiol 13:387, doi 10.1007/s10237-013-0504-1 (`henak2014hip`; PMC3859708, refused to our tools) | The hip's instantaneous Veronda-Westmann constants by region and the test's strain range: a second human exponential shape | R51a 1 | open in a browser (section 2 kind) |
+| medium | Park S et al. (2004). Osteoarthritis Cartilage 12:65, doi 10.1016/j.joca.2003.08.005 (`park2004cartilage`) | The bovine stress-strain loops at 0.1-40 Hz, to check the Fung exponent read from the abstract's two moduli | R51a 1 | library |
+| medium | Kahmann SL et al. (2023) authors: per-specimen axial stiffness (N/mm) over 400-1000 N and peak film pressure at each step | The joint-level target for refitting the new law's scale A, and how far the film's 10.1 MPa peaks (calibrated to about 1.4 MPa) can be trusted | R51a 4, 5 | the authors |
+| high | A new measurement: in situ indentation or osteochondral-plug compression of fresh adult elbow cartilage (trochlea, trochlear notch, capitellum, radial head) at 1-20 %/s to 30-40 % strain, with thickness, site, donor sex and age, both sexes | The elbow's own short-time stress-strain curve, to replace the knee's shape in the contact law | R51a 5 | a cadaver biomechanics group |
+
+### 1.J22 From joint round J22 (R51a's stiffening law built and left staged; `joints-j22.md`)
+
+Listed, not sent. The staged law passes the curl but moves Kahmann's rig far from the default law's force-approach curve. The like-for-like target for calibrating its scale A is the rig's measured stiffness, which the paper's text does not print.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Kahmann SL et al. (2023). J Biomech 111766, doi 10.1016/j.jbiomech.2023.111766, Table 1 and any supplement (`kahmann2023`) | Each specimen's measured axial joint stiffness (force over displacement above 400 N), and film area and peak pressure per joint at each 100 N step, with each donor's sex (1 F / 3 M pooled): the target for A in place of the large-strain law's curve | J22 3.2, 7 | the authors; the publisher (Table 1 is in the article) |
+| high | Radiocapitellar contact area against axial load in cadaver elbows (film or casts; any posture with the forearm potted), with donors' sex and age | A second measured target, beside `smithson2021`'s 76 +/- 27 mm2, for the seated radial dish's congruence, whose small bearing area pushes both contact laws past their bounds in Kahmann's rig | J22 4, 6 | literature search, then library |
+
+### 1.J23 From joint round J23 (the seated radial dish from its measured depth and diameter; the rigs' validity check; `joints-j23.md`)
+
+Listed, not sent. The dish's curvature is now derived from its measured depth (`luenam2021`) and diameter (`farr2023`); neither gives values by sex, and no study found measures the dish and the capitellum in the same elbows. `kahmann2023`'s Table 1 stays as listed in 1.J22.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Vanhees M et al. (2018) and van Riet RP et al. (2004), radial head morphology (paywalled; a search summary quotes inner dish diameters of 14-22 mm, unverified) | The dish's long and short diameters and curvature in more radii, ideally by sex: the elliptical dish's two radii in place of one sphere | J23 2.3 | library |
+| high | Pucher et al. (2026), J Biomech 113277, doi 10.1016/j.jbiomech.2026.113277 (`kahmann2023`'s group) | Radiocapitellar and ulnotrochlear area and pressure at 50-400 N in native elbows at 20° of flexion, with rotation and donors' sex: a second potted-rig target below Kahmann's loads | J23 4 | the authors; library |
+| medium | Bian K et al. (2021), J Shoulder Elbow Surg, doi 10.1016/j.jse.2020.08.042 | In vivo radiocapitellar contact centre and area under axial load in pronation and supination (6 volunteers, 2 M / 4 F), with the load: how far the head moves to centre under load, the seat-through-rotation target | J23 4 | library |
+| medium | Giannicola G et al. (2023), Eur J Trauma Emerg Surg, doi 10.1007/s00068-022-02053-3 | The capitellum's sagittal and transverse radii (10.7 and 13.0 mm, 24 M / 26 F) by sex: a toroidal capitellum in place of the sphere | J23 2.3 | library |
+| medium | A new measurement: the distance of the forearm's pronation-supination axis from the capitellum's centre in living or fresh elbows, both sexes | Whether the model's 3.31 mm (the seated atlas) is anatomical; it sets how the radial head rises and falls on the capitellum as the forearm turns | J23 4 | a kinematics group (CT or MRI in several rotations) |
+
+### 1.J24 From joint round J24 (the radius through forearm rotation; the forearm axis's proximal point from `oki2019`; `joints-j24.md`)
+
+Listed, not sent. The axis now passes 0.4 mm behind the radial head's centre (`oki2019`, abstract). The capitellum's place against the axis, front to back, is the round's largest unexplained part of `geyer2025`'s offset; 1.J23's new-measurement row stands.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Oki S et al. (2019), Surg Radiol Anat 41:423, doi 10.1007/s00276-018-2131-0 (`oki2019`) | The axis's offsets from the radial head's centre and the ulnar fovea with SDs, the rotation the centre was read in, the subjects' sex, and the proximal-radius line's angle: the axis's proximal point from full text, and a like-for-like line for T5 | J24 2.3 | library |
+| high | Galik K et al. (2007), J Hand Surg Am 32:1218, doi 10.1016/j.jhsa.2007.06.008 (`galik2007`) | The axis's front-to-back place against the capitellum's centre (the abstract gives 1.4 ± 1.9 mm medial only), the head's 2.1 mm path under tendon loads, donors' sex | J24 2.3 | library |
+| medium | Hackl M et al. (2015), J Hand Surg Am, doi 10.1016/j.jhsa.2015.04.029 | How "the long axis of the proximal radius" is drawn in `geyer2025`'s and `vieider2026`'s method: which stretch of the radius, so that T5 reads the same line | J24 2.1 | library |
+| medium | Baeyens JP et al. (2006), Clin Biomech 21 Suppl 1:S9, doi 10.1016/j.clinbiomech.2005.09.008 (`baeyens2006`) | The radial head's path on the ulna through the arc, by direction (posterior to anterior), in 3 women: a second target beside `kim2011`'s size | J24 2.2 | library |
+
+### 1.R52a From research lane R52a (the capitellum's centre against the forearm axis, on MULTIS CT; `r52a-capitellum-forearm-axis.md`)
+
+Listed, not sent. R52a measured the quantity on the nine MULTIS donors' CT bones (cadavers, straight elbows, no muscle load). 1.J24's rows for `oki2019`, `galik2007` and Hackl 2015 stand; R52a's helper confirmed through OpenAlex that all three are closed with no repository copy. 1.J23's and 1.J24's new-measurement rows are answered for cadaver CT, but not in living elbows or under muscle load.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Galik K et al. (2007), J Hand Surg Am 32:1218, doi 10.1016/j.jhsa.2007.06.008 (`galik2007`; closed) | The axis's front-to-back place against the capitellum's centre (the abstract gives only 1.4 ± 1.9 mm medial; R52a's CT gives the centre 0.68 ± 0.77 mm lateral of the axis), the direction of the head's 2.1 mm front-to-back path under pronator teres and biceps loads, and donors' sex | R52a 2 | library |
+| high | Oki S et al. (2019), Surg Radiol Anat 41:423, doi 10.1007/s00276-018-2131-0 (`oki2019`; closed) | The SDs of the 0.4 mm posterior offset, the rotation it was read in and the subjects' sex: R52a adds it as a sensitivity (+0.40 mm) to the CT reading | R52a 1.4 | library |
+| medium | Hackl M et al. (2015), J Hand Surg Am 40:1428, doi 10.1016/j.jhsa.2015.04.029 (`hackl2015rcl`; closed) | How "the long axis of the proximal radius" is drawn, so that R52a's axis-based reading can be set beside the MRI line-based studies like for like | R52a 2 | library |
+| medium | A new measurement: the capitellum's centre against the forearm's helical axis in living elbows of both sexes, in several rotations and under active rotation (4-D CT or biplane fluoroscopy, as `oki2019` or `shiode2024`) | Whether R52a's cadaver reading holds with muscle tone, and how the head's place changes through rotation (R52a's nine donors, scanned at 20–111° of the rotation proxy, give a slope of +1.7 mm per 90°, r = 0.32, not resolved) | R52a 1.5 | a kinematics group |
+
+### 1.J25 From joint round J25 (the forearm seated where the capitellum's centre was measured against its axis; `joints-j25.md`)
+
+Listed, not sent. J25 seated the atlas forearm so the capitellum's centre lies at R52a's measured mean against the forearm axis. Because the model centres the capitellum on the flexion axis, the forearm and flexion axes now pass 0.3 mm apart, against about 4 mm in `veeger1997`'s abstract. 1.J24's and 1.R52a's rows stand.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Veeger HE, Yu B, An KN, Rozendal RH (1997), J Biomech 30:647, doi 10.1016/S0021-9290(97)00011-0 (`veeger1997`; abstract read) | The forearm axis's least distance from the flexion axis with its SD, where along the flexion axis the forearm axis crosses (against the capitellum's centre), and the subjects' sex: a like-for-like target for the axes' distance once the capitellum sits off the flexion axis | J25 4 | library |
+| medium | A new measurement (living elbows, both sexes) | The capitellum's centre against the forearm axis under muscle load and against the flexion axis, in the same subjects: whether R52a's unloaded cadaver reading and its 1.9-4.3 mm off the flexion axis hold in living arms | J25 4 | research lane or collaborator |
+
+### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
+
+Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them (still closed; E3's helper found no open copy of either).
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Ettema GJC et al. (1998) attachment coordinates (`ettema1998`), extending R50a's request to every string | Where each arm's ECU, FCR, FCU and PT screws sat relative to the epicondyles: the fits put the ECU screws 4 to 13 mm above the axis, beside the ECRB screws, where `bernholt2020` measured no ECU fibres | E3 2 | authors |
+| high | A new measurement: ECU tendon excursion against elbow angle (0 to 130°) in fresh-frozen arms of both sexes with the common extensor origin left intact (no string), forearm neutral, wrist neutral; the same for FCR and FCU | The sign of ECU's elbow lever from its own footprint, which no study has measured; FCR's lever near 60°, where Ettema's three arms read about zero and the model 11 mm | E3 2 | a cadaver biomechanics group |
+| high | Dragisic et al. (2025) full text (`dragisic2025`) | Each common-flexor muscle's own footprint on the medial epicondyle (FCU, FCR, PT order and sizes), so FCR and FCU need not take the atlas's origin or the whole tendon's centre | E3 2 | library |
+| high | Murray WM, Buchanan TS, Delp SL (2002) Fig. 5 digitised properly, each curve with its arm's sex (`murray2002`, open) | The triceps's and pronator teres's lever at every angle in ten arms (5 M, 5 F): E3's helper read the figure by eye (triceps median 21.2, 22.1, 19.0, 16.8 mm at 32, 60, 90 and 119°), enough to show the model's 22 to 25 mm cylinders above every arm at 119°, not enough for a test | E3 4 | our own digitising (open paper) |
+| medium | Gerbeaux M et al. (1996) full text (`gerbeaux1996`) | The triceps's lever from 0 to 140° in six arms with the olecranon's geometry: a measured shape for a surface whose lever falls with flexion | E3 4 | library |
+| medium | Sugisaki N et al. (2015) full text (`sugisaki2015`) | A second in vivo MRI series of the triceps lever at several angles (11 men) | E3 4 | library |
+| medium | Zoner CS et al. (2010) full text (`zoner2010`; an open repository copy refused automated fetches) | The common extensor origin's layout by MRI and dissection: whether ECU arises from the common tendon on the epicondyle or below it | E3 2 | open in a browser |
+| low | Kacena-Merrell (2026) full text (`kacena-merrell2026`) | ECU's and ECRL's footprints by a second group | E3 2 | library (also listed by E1) |
+
+### 1.E4 From elbow round E4 (the triceps's olecranon surface; Murray 2002 Fig. 5 digitised; the supinator's humeral part; `elbow-e4.md`)
+
+Listed, not sent. E3's Murray 2002 Fig. 5 request is done (`a_murray2002_fig5_triceps_moment_arms.csv`); `gerbeaux1996`, `sugisaki2010` and `sugisaki2015` stay where E1 and E3 listed them.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Murray WM et al. (2002) per-specimen curves (`murray2002`), as data rather than a figure | Each arm's triceps (and every other muscle's) moment arm against angle with its specimen label: Fig. 5 does not label its curves, so two curves' sexes (C5, C8: F7 or M3) and two near-tangent meetings (C2/C8 at 90-97°, C4/C7 at about 85°) cannot be told apart from the figure | E4 1 | the authors (open paper; the data behind it) |
+| high | A new measurement: the triceps tendon's thickness over the olecranon's tip and over the back of the trochlea in deep flexion, by ultrasound or MRI in living adults of both sexes, with the elbow at 30, 90 and 130° | Half of it sets the olecranon surface's reach; the model takes keener2010's 6.8 mm at the insertion (36 elbows, sex not reported, abstract) for the whole wrap, and the three heads share it (judged) | E4 2 | an imaging group |
+| high | Keener JD et al. (2010) full text (`keener2010`) | The tendon's thickness and width with their spreads and the donors' sex, which the abstract does not give | E4 2 | library |
+| high | Berton C et al. (2013). Surg Radiol Anat 35:217, doi 10.1007/s00276-012-1024-x (an author's repository copy is behind a bot check) | The superficial supinator's distances to the humeroradial joint line and to the lateral epicondyle (30 limbs), which the abstract names but does not print: where the humeral part arises, in place of the ligament's centre | E4 3 | open in a browser; library |
+| high | A new measurement: the supinator's humeral and ulnar parts' masses, fibre lengths and cross-sections apart, in fresh-frozen arms of both sexes | The split of the supinator's force between its parts, which no study has measured (Ettema assumed a third humeral) | E4 3 | a cadaver anatomy group |
+| medium | Ettema GJC et al. (1998) the S-p screw's place (`ettema1998`; with E3's coordinate request) | Where the proximal supinator string started on the humerus ('the most proximally placed fibre bundle'): the model's line from the ligament's centre turns the elbow by 0.1 mm, Ettema's strings by 4.5 to 21.8 mm | E4 3 | authors |
+| medium | Calixto Ballesteros LF et al. (2015) (`calixto2015`) per-elbow distances with SDs | The superficial and deep heads' humeral origins relative to ECRB's, given only as ranges | E4 3 | the authors |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

@@ -1,0 +1,14 @@
+# Research lane R52a (2026-11-30): where the capitellum's centre lies against the forearm's rotation axis,
+# measured on the nine MULTIS donors' CT bones (reports/r52a-capitellum-forearm-axis.md).
+# Format: see reference/sources/README.md. "R52a helper" marks what the lane's one research helper read
+# (abstracts through Europe PMC and PubMed; open status through OpenAlex). Details checked against Crossref.
+
+[hackl2015rcl]
+citation = "Hackl M, Wegmann K, Ries C, Leschinger T, Burkhart KJ, Muller LP (2015). Reliability of magnetic resonance imaging signs of posterolateral rotatory instability of the elbow. The Journal of Hand Surgery (Am) 40(7):1428-1433."
+doi = "10.1016/j.jhsa.2015.04.029"
+url = "https://pubmed.ncbi.nlm.nih.gov/?term=10.1016%2Fj.jhsa.2015.04.029"
+read = "abstract"
+verified = "2026-11-30"
+licence = "Elsevier; not open access (OpenAlex, R52a helper)"
+licence_class = "closed"
+notes = "R52a helper (abstract). MRI of 60 patients, 30 with posterolateral rotatory instability and 30 stable controls (sex not in the abstract); the radiocapitellar line's offset from the capitellum's centre, cut-offs 1.2 mm (screen) and more than 2 mm (highly suspicious). Group means quoted second-hand in geyer2025: 2.9 +/- 2.7 mm unstable, 1.3 +/- 1.0 mm stable; all scans in extension and supination (geyer2025). The construction geyer2025 and vieider2026 follow; how 'the long axis of the proximal radius' is drawn is not in the abstract (data request 1.R52a). Not the same paper as hackl2015 (nerve positions)."

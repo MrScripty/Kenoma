@@ -347,6 +347,63 @@ fn forearm_axis_against_the_flexion_axis_veeger_nikooyan() -> TestResult {
     Ok(())
 }
 
+/// The capitellum's centre against the seated forearm axis (mm, positive
+/// anterior and lateral): its offset from the axis, side to side along the
+/// flexion axis made square to the forearm's, front to back along their
+/// cross product (R52a's construction, `tools/research/r52a/capitellum_axis.py`,
+/// `model_offset`). The flexion axis points laterally.
+fn capitellum_against_forearm_axis(
+    definition: &ElbowDefinition,
+    anterior: &Vector3<f64>,
+) -> Result<(f64, f64), Box<dyn Error>> {
+    let seating = definition.seating.as_ref().ok_or("no seating")?;
+    let centre = Vector3::from(definition.humeroradial.centre);
+    let point = Vector3::from(seating.forearm_point);
+    let axis = Vector3::from(seating.forearm_axis).normalize();
+    let flexion = Vector3::from(definition.humeroulnar.axis).normalize();
+    let lateral = (flexion - axis * flexion.dot(&axis)).normalize();
+    let front = axis.cross(&lateral);
+    let front = if front.dot(anterior) < 0.0 {
+        -front
+    } else {
+        front
+    };
+    let offset = centre - point;
+    let off = offset - axis * offset.dot(&axis);
+    Ok((1e3 * off.dot(&front), 1e3 * off.dot(&lateral)))
+}
+
+#[test]
+// Joint round J25. Like for like: R52a measured the capitellum's centre
+// against the forearm axis (radial head's centre to ulnar head's) on the
+// nine MULTIS in vitro arms (multis-simtk, schimmoeller2020; own-mesh stage 1
+// bones; 4 F / 5 M, 39-65 y, cadavers, straight, unloaded), with the sexes
+// weighted equally: +0.33 ± 1.94 mm anterior and +0.68 ± 0.77 mm lateral
+// (women +1.59 / +1.17, men -0.93 / +0.20). The front-to-back reading follows
+// the radial head's size (r = -0.81) and the women's arms are the smaller, so
+// sex and size cannot be separated with nine donors (judged). Band: ±1 SD
+// (judged). The atlas forearm as the notch's fit alone seats it reads -1.61 /
+// +3.27 mm (+3.4 SD side to side); since J25 the atlas default's seat is made
+// to put the centre at this mean ([seated.capitellum_offset]), so on the
+// default this check is the seat's calibration, not an independent test. On
+// the mean-bones variant (not re-seated) it is independent.
+fn capitellum_centre_against_the_forearm_axis_r52a() -> TestResult {
+    let definition = definition(Which::Seated)?;
+    let a = axes(&model(Which::Seated, &[], &[])?)?;
+    let (anterior, lateral) = capitellum_against_forearm_axis(&definition, &a.anterior)?;
+    let (front_band, side_band) = ((0.33 - 1.94, 0.33 + 1.94), (0.68 - 0.77, 0.68 + 0.77));
+    println!(
+        "seated: capitellum's centre {anterior:+.2} mm anterior ({:+.1} SD) {}, {lateral:+.2} mm lateral ({:+.1} SD) {} of the forearm axis (R52a: +0.33 ± 1.94, +0.68 ± 0.77)",
+        (anterior - 0.33) / 1.94,
+        mark(Some(anterior), front_band.0, front_band.1),
+        (lateral - 0.68) / 0.77,
+        mark(Some(lateral), side_band.0, side_band.1),
+    );
+    assert!((front_band.0..=front_band.1).contains(&anterior));
+    assert!((side_band.0..=side_band.1).contains(&lateral));
+    Ok(())
+}
+
 /// Carrying angle (degrees, valgus positive) of the straight elbow: the
 /// line from the shoulder centre to the elbow centre against the line from
 /// the elbow centre to the wrist centre, seen from the front, with the
