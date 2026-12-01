@@ -87,6 +87,7 @@ use nalgebra::DVector;
 use soft_tissue_block::{
     axis as axis_positions, indent, Block, BlockSpec, Compliance, LimbFascia, LimbRay, LimbSection,
     Loading, MatrixRate, MuscleLayer, MuscleModel, PreloadHistory, Section, SkinEdges,
+    LAYERS_CROSSED,
 };
 
 /// The skin's fibres on the arm: 39.4° from the limb's axis (derived, ST3).
@@ -415,6 +416,12 @@ enum MuscleCase {
 ///   0.27–0.69), in place of each muscle's own;
 /// - `ST6_FOREARM`: `staged` gives the forearm's muscles R53a's staged
 ///   ratio, 0.61 (`off` by default; round ST6);
+/// - `ST6_CONTACT`: `present` puts a limb section's probe contact where
+///   the nodes are now and reads the layers on the probe's centre line
+///   (round ST6, a sensitivity; `soft_tissue_block`'s notes);
+///   `ST6_REACH` (m) the interfaces' pairing reach (1 mm); `ST6_COLUMN`
+///   prints the centre line's boundaries at each reading (`rows`: and the
+///   boundaries near it);
 /// - `ST5_FIBRES`: `off` leaves out the passive fibre law;
 /// - `ST5_BICEPS_SHARE`: the biceps's share of the front of the upper arm
 ///   (0.5);
@@ -694,6 +701,18 @@ fn run(
         );
     }
     let c = indent(&mut block, &case.loading(trial, budget), &options())?;
+    // The solver's cost by counts, and any contact set taken from a cycle
+    // (a limb's section; ST6).
+    eprintln!(
+        "{}: {} balances, {} Newton iterations; contact sets taken from a cycle {} (worst pull {:.1e} of the force, gap {:.1e} m); the probe's side walls' largest push across {:.1e} of its force",
+        trial.trial,
+        block.balances,
+        block.iterations,
+        block.contact_cycles,
+        block.contact_worst.0,
+        block.contact_worst.1,
+        block.wall_share
+    );
     Ok((c, nodes))
 }
 
@@ -981,7 +1000,7 @@ fn site_medians(case: &Case, sites: &str) -> Vec<String> {
                 println!(
                     "{site}: fat {:.1} (superficial {:.1}, deep {:.1}) against T-F3 {fat_mean:.1} ± {fat_sd:.1}; \
                      fat + muscle {:.1} against T-F3 {bulk_mean:.1} ± {bulk_sd:.1} mm/MPa; muscle {:.1}; \
-                     side/normal {:.3}; {} points, pushes {:.2}/{:.2} mm, ramp {:.2} s, {nodes} nodes, {seconds:.0} s",
+                     side/normal {:.3}; {} points, pushes {:.2}/{:.2} mm, ramp {:.2} s, layers crossed {:.2} mm, {nodes} nodes, {seconds:.0} s",
                     c.fat,
                     c.superficial,
                     c.deep,
@@ -991,8 +1010,18 @@ fn site_medians(case: &Case, sites: &str) -> Vec<String> {
                     c.points,
                     c.preload_push * 1e3,
                     c.peak_push * 1e3,
-                    c.ramp_time
+                    c.ramp_time,
+                    c.crossed * 1e3
                 );
+                if c.crossed > LAYERS_CROSSED {
+                    // The membranous layer's two sides passed through each
+                    // other: a fault of the solver, not a reading (ST6).
+                    outside.push(format!(
+                        "{site}: not counted, the fat's layers passed through each other by {:.2} mm",
+                        c.crossed * 1e3
+                    ));
+                    continue;
+                }
                 if (c.fat - fat_mean).abs() > fat_sd {
                     outside.push(format!(
                         "{site} fat {:.1} against {fat_mean:.1} ± {fat_sd:.1}",

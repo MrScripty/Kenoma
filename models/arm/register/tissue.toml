@@ -917,8 +917,24 @@ unit = "1"
 quantity = "Cross-fibre over along-fibre shear modulus of the relaxed ground substance, for muscles without their own (anisotropic matrix law, round P17)"
 derivation = "analogue"
 how = "Brachialis's measured ratio (gennisson2010, Table 1, one volunteer: 1.58 / 5.86 kPa at rest; our arithmetic 0.2696) applied to every muscle that states none: LABELLED DERIVED in tissue-spec.toml."
-why = "Shear-wave elastography gives the along-fibre modulus the model's 5.23 kPa is (eby2015); only Gennisson 2010 among the sources read measured across the fibres in an arm muscle (R14c section 2). Read only with TISSUE_PATH matrix-anisotropic, a default since round P17."
+why = "Shear-wave elastography gives the along-fibre modulus the model's 5.23 kPa is (eby2015); only Gennisson 2010 among the sources read measured across the fibres in an arm muscle (R14c section 2). Read only with TISSUE_PATH matrix-anisotropic, a default since round P17. Soft-tissue round ST6: for the forearm's muscles this value is carried from an upper-arm muscle (brachialis; biceps, the other measured arm ratio, has 0.6914), and the one cross-fibre measurement of a relaxed forearm muscle (yin2018swe, the flexor carpi radialis, abstract only) gives 0.61; that value is staged as code:crates/biomech_arm/src/tissue_viscoelastic.rs::FOREARM_TRANSVERSE_RATIO (TISSUE_PATH matrix-anisotropic:forearm), off by default."
 evidence = "analogue only"
+[[parameter.candidates]]
+source = "gennisson2010"
+value = "brachialis 1.58 / 5.86 kPa across / along (Table 1): 0.2696"
+subjects = "one volunteer, sex not reported"
+method = "supersonic shear imaging at rest, elbow at 90 deg"
+used = true
+[[parameter.candidates]]
+source = "yin2018swe"
+value = "flexor carpi radialis transverse-scan E 9.2 +/- 1.6 kPa: r 0.61 on the model's mu_L (R53a); staged for the forearm only"
+subjects = "20 adults, 10 M and 10 F"
+method = "2-D shear-wave elastography, transverse scan (abstract only)"
+[[parameter.candidates]]
+source = "knight2021"
+value = "vastus lateralis mu_T/mu_L 0.345 +/- 0.111"
+subjects = "1 F, 53 y"
+method = "shear-wave elastography along and across the fibres"
 
 [[parameter]]
 key = "tissue-spec.toml:muscles[brachialis].matrix_transverse_ratio.value"
