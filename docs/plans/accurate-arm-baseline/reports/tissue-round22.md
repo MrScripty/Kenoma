@@ -27,7 +27,7 @@ are for the record only.
 | 5. Default curl | **MET, re-recorded on the latest base** (stage 4b's attachments, E2's ECRB origin, E4's triceps paths): 0.08° off, stray 1.48°, contact 0.39 / 0.40 / 0.39 mm; **19,602 iterations** (S1: 18,302); BA/BL 1.31, BR/BL 0.76; relaxed lateral triceps 42.5 N against its line's 9.5 N (S1: 85.7 against 8.8; 20.6–46.9 N over four models: a path sensitive to small changes). Three earlier recordings (A–C) also met. |
 | 6. ECRB's curl | **Meets every check** on E4's base, twice (identical, deterministic): 0.12°, stray 1.23°, contact 0.40 / 0.69 / 0.72 mm (ECRL in ECRB); 18,905 iterations, 0.96 of the default's. **Not made default**: 32 readers of the default tissue (curl, replay, nerves, laboratories) would change with it; a slice of its own. |
 | 7. Vein sweep 90→120° | Read from NV4's log, not re-run: the turn failed at the 400-iteration cap with 6.0 N left at the front of the elbow; 89–91 % of exact Newton steps failed on the way (clipped steps converge slowly). |
-| Checks | CHECKS1 |
+| Checks | Workspace 1,570 passed, 57 failed, 150 ignored before the remesh laboratory's re-pin (then 56): this round's are two new passes, one new ignored measurement, the remesh laboratory (model-own, re-pinned) and the held long head's pull (0.848 against 0.85, a model check); the rest the base's kinds. Clippy, rustfmt, the three builder checks, sources (2,642), book, labcheck (113, 0 failed) pass. |
 
 ## 0. The volume rebuilt (step 0)
 
@@ -456,7 +456,36 @@ round's triceps shapes):
 
 ## 8. Checks
 
-CHECKS
+On the branch merged with `feature/accurate-arm-baseline` at `845536a7` (H2w, J26–J28, ST5, ST6, GPU2; the tissue
+code changed only on the CUDA path, off by default; `arm.json` unchanged and `tissue.json` in notes only, so recording D
+and ECRB's runs stand), measure profile, `-j 2`, 4 test threads:
+- **Workspace** (`cargo test --profile measure --features biomech/parallel --workspace --no-fail-fast`): **1,570
+  passed, 57 failed, 150 ignored**, then the remesh laboratory re-pinned (below): 1,571 / 56 / 150 expected (the
+  laboratory's test re-run alone: passes). The base (J28, by its ledger): 1,566 / 55 / 149.
+  - **This round's, named:** two new tests pass (`a_bodys_muscle_beyond_the_measured_passive_range_is_counted`,
+    `the_balanced_forearm_is_held_still_by_the_muscles_that_turn_it`), one new measurement is ignored
+    (`measure_where_one_body_lies_inside_another_as_built`). `biomech_labs` `interfaces_remesh`
+    `the_laboratory_reproduces_the_chapter` failed: the laboratory rebuilds the long head of biceps as `tissue.json`
+    has it, and the relaxation's twelve stages moved it (area 16,860 → 17,050 mm²); its model-own values are re-pinned
+    with a comment, the worked example's "within 5 %" becomes 6 % (2,328 triangles against an ideal 2,461), and the
+    chapter (`interfaces/remeshing.md`) quotes the new values.
+  - `tissue_muscles` `a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone` failed on the base for
+    S1's settling creep; it now fails first on the half-active long head's pull, 0.848 of its line against the bar
+    0.85 (S1: 0.857): the long head's relaxed shape (this round) or its new line (E4) moved it; not separated. A model
+    check, reported, not loosened.
+  - The other failures are the base's kinds (strength, wrist, hand, carpus, real elbow and seating, nerves' wrist
+    tests, LS1's four, S1's two spindles, ST4's fat pads, ST's probe, the headless render). The count differs from the
+    base's by one failure and two passes not traced by name (the base's list is not printed by name).
+- **Ignored measurements run:** the three heads on 8 mm (twice: before E4 and on E4's model) and 5 mm (pass); the
+  spindles both ways; the relaxed lateral triceps on 8 and 5 mm both ways; the overlap measurements; four default curls
+  (all met) and ECRB's (met, twice).
+- **Clippy** (`biomech_arm`, `arm_builder`, `biomech_labs`, all targets, `-D warnings`): clean. **rustfmt** on every
+  file this round changed: clean.
+- **`arm_builder --check`, `--volume --check`, `arm_volume --check`:** pass, after every merge (the generated files of
+  each conflict rebuilt by the builders, never edited).
+- **`python3 tools/book/sources.py check`:** 2,642 sources ok. **`./book/build.sh`:** built. **labcheck:** 113 laboratories, 0 failed.
+- Proofs not touched. **Disk:** this worktree's `target/` 4 GB (measure only); the shared disk went from 76 to 25 GB
+  free and back to 200 GB with the other lanes.
 
 ## 9. For the lead
 

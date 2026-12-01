@@ -4551,3 +4551,42 @@ Branch `worktree-agent-a037cb86a52a53ff0` from `main`, fast-forwarded to `featur
 - **Recommendation**: keep it staged; the default swap goes with the set (the lead's decision). Lead question: trace the lab's weight curl and the lost rest pose on the reshaped arm before adopting either variant. No owner question.
 - **Checks**: workspace (measure, off) **1,566 passed, 55 failed, 149 ignored** (J27 1,560 / 54 / 149; J28 +1 pass, the J26 check pass → fail; the other +6 passes H2v's and the base's, not traced by name); clippy (`arm_builder`, `biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,642 ok (six `[ulna_shape]` entries in `register/arm.toml`); book built; labcheck 113, 0 failed.
 - **Records**: `data-requests.md` 1.J28; `book-pass-numbers.md` "J28"; roadmap (elbow cartilage row). No new registry entries.
+
+## 2026-11-30 to 2026-12-01 — Tissue round 22: the volume rebuilt, the relaxation checked, body cubes flagged, 5 mm, the forearm balanced, the curl re-recorded, ECRB's curl
+
+Lane T (`reports/tissue-round22.md`). Base `239910ca` (S1), merged as the base moved: H2q/R44a, R45a, own-mesh stage 4b
+and H2r–H2t, E2/J21/GPU1, J22, E4/J23/J24, PR #26, and finally `845536a7` (H2w, J26–J28, ST5, ST6, GPU2). Generated
+files of every conflict rebuilt by the builders.
+- **Step 0:** `arm_volume` and `arm_builder --volume` re-run (NV4's nerves, the base's wrist and LG1's ligaments): 57
+  labels' volumes changed (abductor pollicis brevis −3.7 %, flexor retinaculum +25 %). Found: the volume path's
+  constructed coronoid tip jumped 6 mm and moved brachialis's footprint (484 → 325 mm²); reported.
+- **Step 1, a builder fault:** over nine stages the relaxation's pressure updates drove the long head of triceps deeper
+  into the lateral head (to 2.89 mm) and the shapes were written unchecked. `tissue_overlap::relax` now checks its
+  tolerance and refines the stages (`refined_stages`, up to `MOST_STAGES`; twelve: 0.31 mm); as built long in lateral
+  2.89 → 0.04 mm; brachialis in pronator teres 1.14 mm by the exact measure (coarse atlas triangles), gone after
+  settling. A vertex push-out tried first folded the coarse surface; dropped. New diagnostic
+  `measure_where_one_body_lies_inside_another_as_built`.
+- **Step 2:** `passive_range::body_beyond_measured` (volume beyond l 1.344, passive fibre force and its extrapolated
+  part, active fibre force); printed at the curl's end and by the turning measurement; test added.
+- **Step 3:** three heads vs `murray2002` 23.5 mm (8 mm) / 22.2 mm (5 mm) at 30°, both pass, not converged; on E4's
+  model (Fig. 5 too) passes to 120° on this round's shapes (E4 had stopped at 90° on the old ones). Spindles: coarse-cube
+  loss is discretisation (per-cube hold +0.08 on 7.5 mm, +0.01 on 5 mm). Relaxed lateral triceps alone at 110°: 25.0 N
+  on 8 and 5 mm, fibres 18 N of it.
+- **Step 4:** `tissue_elbow::Forearm` (Balanced default since the curl met): the controller balances
+  `forearm_pronation`; the tissue skeleton still holds it (not done: one-coordinate `TissueElbow`). LS1's four tests
+  unchanged (fail; they do not use the curl's controller). Σa² stays.
+- **Step 5:** the default curl met in four runs as the base moved; **recorded on E4's base**: 0.08° off, stray 1.48°,
+  contact 0.39 / 0.40 / 0.39 mm, 19,602 iterations; BA/BL 1.31, BR/BL 0.76 (held: 1.61, 1.13); relaxed lateral
+  triceps 42.5 N against its line's 9.5 N (20.6–46.9 N over the four models).
+- **Step 6:** ECRB's curl **meets every check** on E4's base, twice (identical: the curl is deterministic): 0.12°,
+  stray 1.23°, contact 0.40 / 0.69 / 0.72 mm (ECRL in ECRB), 18,905 iterations (0.96 of the default's). **Not made
+  default**: 32 readers of the default tissue (recording, replay, nerves, five laboratories) would change; proposed as
+  its own slice.
+- **Step 7:** the vein sweep's 90→120° failure read from NV4's log (not re-run): the turn met the 400-iteration cap;
+  89–91 % of exact Newton steps had failed and been replaced by clipped steps on the way.
+- **Re-pinned (model-own):** `interfaces_remesh` (the laboratory rebuilds the relaxed long head of biceps; 2,328
+  triangles; the worked example's 5 % → 6 %), the chapter's quotes with it.
+- **Checks:** workspace 1,570 / 57 / 150 (then the remesh laboratory re-pinned: 56 failures expected); this round's
+  named in the report (section 8); clippy, rustfmt, `arm_builder --check`, `--volume --check`, `arm_volume --check`,
+  sources (2,642), book, labcheck (113, 0 failed) pass. Book: the curl's chapters, load sharing, disagreements, limits,
+  attachment, remeshing; book-pass items listed.
