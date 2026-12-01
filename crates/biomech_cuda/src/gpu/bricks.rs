@@ -366,20 +366,13 @@ impl Bricks {
         let fibred: Vec<i32> = mesh.fibred.iter().map(|&flag| i32::from(flag)).collect();
         let points = 8 * bricks;
         // Each node's corners in the order of the bricks and their corners.
-        let mut node_start = vec![0_u32; mesh.node_count + 1];
-        for &node in &nodes {
-            node_start[node as usize + 1] += 1;
-        }
-        for node in 0..mesh.node_count {
-            node_start[node + 1] += node_start[node];
-        }
-        let mut next = node_start.clone();
-        let mut incidence = vec![0_u32; nodes.len()];
-        for (corner, &node) in nodes.iter().enumerate() {
-            let place = next[node as usize] as usize;
-            incidence[place] = to_u32("corners", corner)?;
-            next[node as usize] += 1;
-        }
+        let corners = nodes
+            .iter()
+            .enumerate()
+            .map(|(corner, &node)| Ok((node as usize, to_u32("corners", corner)?)))
+            .collect::<Result<Vec<_>, CudaError>>()?;
+        let (node_start, incidence) = super::compressed_rows(mesh.node_count, &corners)
+            .ok_or_else(|| CudaError::InvalidPattern("a corner is not a node".into()))?;
         Ok(Self {
             kernels,
             bricks,

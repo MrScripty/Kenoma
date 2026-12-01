@@ -17,7 +17,7 @@ pub use bricks::{
     brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FIBRE_PARAMETERS,
 };
 pub use cholesky::{timings, Factor, ShiftBase, SparseCholesky, Timings};
-pub use mixed::{counts as mixed_counts, MixedCounts};
+pub use mixed::counts as mixed_counts;
 pub use resident::{DeviceBlocks, GatherMap, RowPlan, UNFILLED};
 
 use crate::CudaError;
@@ -26,6 +26,37 @@ use crate::CudaError;
 /// (relaxed atomic sums; see [`transfer_bytes`]).
 static BYTES_UP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 static BYTES_DOWN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// `items` (each a row and a value, in order) grouped by row in compressed
+/// rows: the `rows + 1` row starts, and the values, each row's in the
+/// order they came (a counting sort). `None` when a row is not below
+/// `rows` or the count does not fit `u32`.
+pub(crate) fn compressed_rows<T: Copy + Default>(
+    rows: usize,
+    items: &[(usize, T)],
+) -> Option<(Vec<u32>, Vec<T>)> {
+    let mut start = vec![0_u32; rows + 1];
+    for &(row, _) in items {
+        if row >= rows {
+            return None;
+        }
+        let slot = start.get_mut(row + 1)?;
+        *slot = slot.checked_add(1)?;
+    }
+    for row in 0..rows {
+        let before = *start.get(row)?;
+        let slot = start.get_mut(row + 1)?;
+        *slot = slot.checked_add(before)?;
+    }
+    let mut next = start.clone();
+    let mut grouped = vec![T::default(); items.len()];
+    for &(row, value) in items {
+        let place = next.get_mut(row)?;
+        *grouped.get_mut(*place as usize)? = value;
+        *place += 1;
+    }
+    Some((start, grouped))
+}
 
 /// Counts `count` values of `T` copied to the device.
 pub(crate) fn sent<T>(count: usize) {

@@ -48,14 +48,33 @@ pub use gpu::{
 /// A matrix kept on the device between its assembly and its factorisations
 /// (lane GPU3; only with the `cuda` feature).
 #[cfg(feature = "cuda")]
-pub use gpu::{mixed_counts, DeviceBlocks, GatherMap, MixedCounts, RowPlan, UNFILLED};
+pub use gpu::{mixed_counts, DeviceBlocks, GatherMap, RowPlan, UNFILLED};
 
 #[cfg(not(feature = "cuda"))]
 mod stub;
 #[cfg(not(feature = "cuda"))]
 pub use stub::{
-    device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,
+    device, mixed_counts, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky,
+    Timings,
 };
+
+/// What the mixed-precision refinement did so far in this process (lane
+/// GPU3; all zero without the `cuda` feature): solves refined, their
+/// steps, solves that fell back on a factor in double precision, and those
+/// whose matrix the factor in double then found not positive definite.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct MixedCounts {
+    pub refined: u64,
+    pub steps: u64,
+    pub fallbacks: u64,
+    pub indefinite: u64,
+    /// Seconds in the refinement's products, in the fallbacks (the
+    /// factor in double made and solved with), and in making the
+    /// products' listings.
+    pub product_seconds: f64,
+    pub fallback_seconds: f64,
+    pub setup_seconds: f64,
+}
 
 /// The precision a factor is computed and stored in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

@@ -32,7 +32,7 @@ use super::cholesky::Inner;
 use super::kernels::Kernels;
 use super::resident::spread;
 use super::Device;
-use crate::CudaError;
+use crate::{CudaError, MixedCounts};
 
 fn driver(error: cudarc::driver::DriverError) -> CudaError {
     CudaError::Driver(error.to_string())
@@ -63,23 +63,6 @@ static SETUP_NANOS: AtomicU64 = AtomicU64::new(0);
 /// Adds the time since `started` to `counter`.
 fn add_since(counter: &AtomicU64, started: std::time::Instant) {
     counter.fetch_add(started.elapsed().as_nanos() as u64, Ordering::Relaxed);
-}
-
-/// What the refinement did so far in this process: solves refined, their
-/// steps, solves that fell back on a factor in double precision, and those
-/// whose matrix the factor in double then found not positive definite.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct MixedCounts {
-    pub refined: u64,
-    pub steps: u64,
-    pub fallbacks: u64,
-    pub indefinite: u64,
-    /// Seconds in the refinement's products, in the fallbacks (the
-    /// factor in double made and solved with), and in making the
-    /// products' listings.
-    pub product_seconds: f64,
-    pub fallback_seconds: f64,
-    pub setup_seconds: f64,
 }
 
 /// [`MixedCounts`] so far.
@@ -147,7 +130,12 @@ impl Product {
         let n = column_start.len().saturating_sub(1);
         let entries = rows.len();
         let place_of = |value: i32| usize::try_from(value).ok();
-        let mut counts = vec![0_usize; n + 1];
+        let to_u32 = |what: &'static str, value: usize| {
+            u32::try_from(value).map_err(|_| CudaError::TooLarge { what, value })
+        };
+        // Every row's entries of both triangles: (row, (place, column)), in
+        // the order of the columns and their entries.
+        let mut items: Vec<(usize, (u32, u32))> = Vec::with_capacity(2 * entries);
         for column in 0..n {
             let (Some(first), Some(last)) = (
                 column_start.get(column).copied().and_then(place_of),
@@ -155,61 +143,21 @@ impl Product {
             ) else {
                 return Err(CudaError::InvalidPattern("column starts".into()));
             };
-            for place in first..last {
-                let Some(row) = rows
-                    .get(place)
-                    .copied()
-                    .and_then(place_of)
-                    .filter(|&r| r < n)
-                else {
+            for (at, &row) in rows.iter().enumerate().take(last).skip(first) {
+                let Some(row) = place_of(row).filter(|&r| r < n) else {
                     return Err(CudaError::InvalidPattern("a row out of range".into()));
                 };
-                counts[row + 1] += 1;
+                let place = to_u32("entries", at)?;
+                items.push((row, (place, to_u32("unknowns", column)?)));
                 if row != column {
-                    counts[column + 1] += 1;
+                    items.push((column, (place, to_u32("unknowns", row)?)));
                 }
             }
         }
-        for row in 0..n {
-            counts[row + 1] += counts[row];
-        }
-        let total = counts[n];
-        let mut next = counts.clone();
-        let mut place = vec![0_u32; total];
-        let mut column_of = vec![0_u32; total];
-        let mut put = |row: usize, at: usize, other: usize| -> Result<(), CudaError> {
-            let slot = next[row];
-            next[row] += 1;
-            place[slot] = u32::try_from(at).map_err(|_| CudaError::TooLarge {
-                what: "entries",
-                value: at,
-            })?;
-            column_of[slot] = u32::try_from(other).map_err(|_| CudaError::TooLarge {
-                what: "unknowns",
-                value: other,
-            })?;
-            Ok(())
-        };
-        for column in 0..n {
-            let first = column_start[column] as usize;
-            let last = column_start[column + 1] as usize;
-            for at in first..last {
-                let row = rows[at] as usize;
-                put(row, at, column)?;
-                if row != column {
-                    put(column, at, row)?;
-                }
-            }
-        }
-        let start: Vec<u32> = counts
-            .iter()
-            .map(|&c| {
-                u32::try_from(c).map_err(|_| CudaError::TooLarge {
-                    what: "entries",
-                    value: c,
-                })
-            })
-            .collect::<Result<_, _>>()?;
+        let (start, listed) = super::compressed_rows(n, &items)
+            .ok_or_else(|| CudaError::InvalidPattern("the product's listing".into()))?;
+        let place: Vec<u32> = listed.iter().map(|&(place, _)| place).collect();
+        let column_of: Vec<u32> = listed.iter().map(|&(_, column)| column).collect();
         device.context().bind_to_thread().map_err(driver)?;
         let upload = |values: &[u32]| -> Result<CudaSlice<u32>, CudaError> {
             if values.is_empty() {

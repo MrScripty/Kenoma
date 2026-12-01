@@ -45,7 +45,7 @@ pub(super) fn wanted() -> bool {
         return false;
     }
     static SEEN: AtomicU64 = AtomicU64::new(0);
-    SEEN.fetch_add(1, Ordering::Relaxed) % every == 0
+    SEEN.fetch_add(1, Ordering::Relaxed).is_multiple_of(every)
 }
 
 /// `y = K x` for `K` given by its lower triangle in compressed columns.
@@ -99,7 +99,8 @@ fn largest(n: usize, apply: &mut dyn FnMut(&[f64]) -> Vec<f64>) -> f64 {
             }
         }
         let b = dot(&w, &w).sqrt();
-        if k + 1 == steps || !(b > 1e-300) || !b.is_finite() {
+        // A vanishing or non-finite next vector ends the space.
+        if k + 1 == steps || b <= 1e-300 || !b.is_finite() {
             break;
         }
         beta.push(b);
