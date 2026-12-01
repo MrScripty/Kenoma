@@ -3306,4 +3306,16 @@ Applied in this round, each number with the test that pins or prints it:
 **Still to do (book pass):**
 - `joints/passive-elbow.md`'s table column "Own-mesh stage 4b": the moments beyond straight were not re-read on E2's model (their test passes).
 - `arm/limits.md` item 6: the braced grip's "6 % at 30°" was not re-read (the test fails on the base and here).
-- ECU's line against Ettema (R50a section 4.2, test 4) is the next like-for-like check; until then the chapters say Gray has ECU straighten the elbow and say nothing of Ettema's ECU.
+- ~~ECU's line against Ettema (R50a section 4.2, test 4) is the next like-for-like check; until then the chapters say Gray has ECU straighten the elbow and say nothing of Ettema's ECU.~~ Done in E3.
+
+## E3 — elbow round E3 (every forearm muscle Ettema strung, like for like; `reports/elbow-e3.md`)
+
+No model file changed, so no quoted model number moved. Applied in this round, each number with the test that prints it:
+- **`muscle/moment-arms.md`**, new section *Every forearm muscle beside the same strings*: the table of model levers at 60 / 85 / 110° mid-prone (brachioradialis 56.6 / 71.6 / 76.8; ECRL 19.1 / 24.3 / 25.4; ECRB 4.6 / 5.0 / 4.4; PT 14.7 / 18.1 / 18.6; FCR 11.4 / 12.7 / 11.6; FCU 0.8 / 5.0 / 8.4; ECU −5.5 / −4.9 / −3.4 mm) and the three arms' ranges (`atlas_forearm::the_*_line_turns_the_elbow_as_ettemas_three_arms_do`, printed); the axis 4.7 mm distal and 5.7 anterior of EL, ECU's footprint 3.7–9.0 mm below it, every point extending by 1.9–8.9 mm, Ettema's fitted ECU screws 3.8–13 mm above, `gan2024`'s exit 9.2 ± 5.2 / 11.4 ± 4.1 mm and the footprint still extending there (−4.4 to −7.3 at 60°, −0.3 to −5.0 at 85°), FCR from Frangiamore's centre 6.9 / 8.4 / 8.5 mm, PT's peak 18.8 mm at 101° (`tools/research/e3/strings.py`, `out_strings.txt`, derived; the PT peak from `elbow_moment_arms_compared_with_murray_2002`'s print).
+- **`arm/anatomy.md`** step 3: one paragraph on Ettema's ECU (1.3–15.9 mm, measured); no model number changed (`arm_part.rs::joint_levers_steps_read_as_the_chapter_says` still reads −4.699 / −0.972 and −4.373 / −2.868 mm).
+- **`arm/limits.md`**: a paragraph on E3's six tests.
+- **`accuracy/disagreements.md`**: the count 1,551 / 50 / 141, 46 against measurement, the elbow 18; the textbook entry rewritten (ED only); the four failing lines with their causes; the triceps item gains Murray 2002 Fig. 5 (helper's figure reading: medians 22 / 19 / 17 mm at 60 / 90 / 119°, every arm below 21 mm at 90°; not checked) and the model's 24.5 / 22.8 / 18.5 mm (`tools/research/e3/out_triceps_levers.txt`).
+
+**Still to do (book pass):**
+- `muscle/moment-arms.md`'s *Check against measurement* says the wrapped triceps is "constant once the tendon lies on the cylinder"; when the triceps build change (E3 section 5) lands, that paragraph and the triceps row move.
+- Murray 2002 Fig. 5's medians in `accuracy/disagreements.md` are the helper's eye reading; replace them with a proper digitisation (data request 1.E3) before any test uses them.

@@ -372,7 +372,13 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       - the upper forearm against the flexion axis (`an1981`, data request);
       - the variant's supination levers and the styloid-versus-front bearing convention;
       - the lacertus fibrosus (`miller2025`).
-      - ECU's line against Ettema like for like (R50a section 4.2, test 4): Ettema's three arms flex with ECU (1.3–15.9 mm), Gray (p. 456) has it extend.
+      - ECU's line against Ettema like for like (R50a section 4.2, test 4): Ettema's three arms flex with ECU (1.3–15.9 mm), Gray (p. 456) has it extend. **Done in elbow round E3 (below).**
+  - **Elbow round E3, every forearm muscle against Ettema's strings, 2026-11-30** (`reports/elbow-e3.md`, `tools/research/e3/`). No model file changed.
+    - Six new line tests by the ECRB test's criterion: brachioradialis and ECRL pass; PT (60°), FCR (60, 85°), FCU (110°) and ECU (all three, on sign) fail.
+    - ECU: every point of `bernholt2020`'s footprint lies below the axis and gives an extending string, also with the axis moved to `gan2024`'s measured exit; Ettema's fitted screws sit 4–13 mm above the axis, beside their ECRB screws. Two measurements disagree on the origin; not moved. ECU out of the Gray test (now ED only).
+    - FCR and FCU keep the atlas origins: no muscle-specific medial footprint is measured; Frangiamore's common centre would improve FCR (still failing) and worsen FCU.
+    - Triceps: `sugisaki2010` still closed. Murray 2002 Fig. 5 (open; 10 arms, 5 M 5 F) read by eye falls from a median 22 mm at 60° to 17 at 119°, below the model's constant cylinders. **Proposed build change** (report section 5): an ulna-fixed olecranon surface from the model's own mesh, validated against Murray's ten curves digitised with sex and against Sugisaki when obtained.
+    - **Next:** the triceps build change; ECU and FCR excursion with the origin intact (data request); Dragisic's medial footprints; Ettema's screw coordinates.
   - **Stage 1b, the hand bones, done 2026-11-28** (`reports/ownmesh-stage2b.md`, `tools/research/ownmesh2b/`).
     - The 27 hand bones of the nine donors are segmented. Andreassen's CT hands are registered as the prior, and a watershed on the CT places each boundary. 223 of 243 bone-donor cases resolve (carpals 67 of 72, metacarpals 45 of 45).
     - ISB frames and landmarks are committed; the meshes are local only (no code reads them yet).

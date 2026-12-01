@@ -214,6 +214,33 @@ So no measurement shows the muscle straightening the elbow, and the only direct 
 
 **Still staged.** With its tendon of origin the body's 2 kg curl was run to the end. It followed its path, ending 0.12° from 110°, but its contact check failed: a pair of bodies meant to be kept apart went 1.06 mm into each other, beyond the 1 mm the curl allows, and the surfaces of extensor carpi radialis longus and this body overlapped by 1.83 mm ([Line muscles beside tissue bodies](../solving/line-and-tissue.md)). So the body stays staged.
 
+## Research update: every forearm muscle beside the same strings
+
+*From elbow round E3 (`elbow-e3.md`), 30 November 2026.*
+
+Ettema's three arms give more than extensor carpi radialis brevis. Of the forearm muscles that cross the elbow, the study strung brachioradialis (its most proximal and most distal fibres as two strings), pronator teres, flexor carpi radialis, flexor carpi ulnaris, both radial wrist extensors and extensor carpi ulnaris ([Ettema et al. 1998, Table 2](../appendix/sources.md#ettema1998)). Each string ran from a screw at the muscle's marked origin to a screw at its insertion, or, for the wrist's muscles, to the forearm bone at the level of the wrist's grooves, with the hand plated straight. That is what the line model is: a string from point to point. So each line is held to the test that extensor carpi radialis brevis passes: at 60°, 85° and 110° of flexion, with the forearm midway and averaged over 30° either way, its moment arm must lie within the three arms' range.
+
+| Muscle | Model at 60° / 85° / 110°, forearm midway (mm) | Three arms (mm) | Test |
+|---|---|---|---|
+| brachioradialis | 56.6 / 71.6 / 76.8 | 29.6–79.9 / 49.7–115.7 / 52.4–175.5 (both strings) | passes |
+| extensor carpi radialis longus | 19.1 / 24.3 / 25.4 | 14.1–26.9 / 20.4–35.7 / 23.6–51.1 | passes |
+| extensor carpi radialis brevis | 4.6 / 5.0 / 4.4 | 0.7–13.9 / 1.3–17.0 / 3.4–19.7 | passes |
+| pronator teres | 14.7 / 18.1 / 18.6 | 17.4–37.4 / 17.3–25.0 / 10.5–24.8 | fails at 60° |
+| flexor carpi radialis | 11.4 / 12.7 / 11.6 | −4.1–4.0 / 5.4–7.8 / 6.2–11.9 | fails at 60° and 85° |
+| flexor carpi ulnaris | 0.8 / 5.0 / 8.4 | −1.6–1.4 / 3.7–5.4 / 5.6–7.3 | fails at 110° |
+| extensor carpi ulnaris | −5.5 / −4.9 / −3.4 | 1.3–4.4 / 4.2–14.4 / 3.2–15.9 | fails at all three, on direction |
+
+The averages over the forearm's turn differ from these by 0.7 mm or less. Ettema's arms were embalmed and their sex and age are not reported. Two muscles that do not cross the elbow at all, pronator quadratus and the lower parts of supinator, still showed "levers" of up to 4.4 mm in the same table, so a value within about 4 mm of zero is within the method's own scatter (**judged**).
+
+**Why a line fails: the place it starts.** As for extensor carpi radialis brevis, a string that starts h mm above the elbow's axis and a mm in front of it, and runs down the forearm, has a moment arm of about $h \sin\theta + a \cos\theta$ at flexion $\theta$. Fitting that to each of Ettema's arms says where each screw effectively sat (**derived**, `tools/research/e3/strings.py`). The model's flexion axis lies 4.7 mm below and 5.7 mm in front of the lateral epicondyle.
+
+- **Extensor carpi ulnaris.** Its attachment was measured in ten male arms 8.5 to 13.8 mm below the lateral epicondyle ([Bernholt et al. 2020](../appendix/sources.md#bernholt2020)): all of it 3.7 to 9.0 mm below the model's axis. A string from any point of that footprint straightens the elbow, by 1.9 to 8.9 mm (**derived**). The strings fitted to Ettema's arms start 3.8 to 13 mm *above* the axis, next to where their strings for extensor carpi radialis brevis started: at the common tendon on the epicondyle, not on the muscle's own footprint (**judged**). Nor is the model's axis the cause. In fifteen elbows measured by CT the axis left the bone 9.2 ± 5.2 mm below and 11.4 ± 4.1 mm in front of the lateral epicondyle ([Gan et al. 2024, Table 2](../appendix/sources.md#gan2024); eight men, seven women), lower and further forward than the model's, but within 1.4 standard deviations; moved there, every point of the footprint still straightens the elbow at 60° (by 4.4 to 7.3 mm) and at 85° (by 0.3 to 5.0 mm) (**derived**). So the test fails on a disagreement between two measurements of where the muscle arises, not on a fault in the line, and the origin was not moved. The textbook has the muscle straighten the elbow ([Gray 1918, p. 456](../appendix/sources.md#gray1918)); a textbook does not stand against a measurement, so the textbook's check now asks only extensor digitorum, which Ettema did not measure.
+- **Flexor carpi radialis.** Its origin is still where the atlas draws it, 12.7 mm above the axis and 1 mm in front. Ettema's strings start 4 to 8 mm above it and 2 to 12 mm behind it, so their lever is near zero at 60° and grows as the elbow bends. The only measured place is the centre of the whole common flexor tendon's footprint ([Frangiamore et al. 2018](../appendix/sources.md#frangiamore2018), ten men); a line from there gives 6.9, 8.4 and 8.5 mm: nearer, but still outside at 60° and 85° (**derived**). The muscle's own part of that footprint has not been measured, so the origin was not moved.
+- **Flexor carpi ulnaris.** 1.1 mm above the three arms at 110° only, from the atlas's origin, which lies a little further behind the axis than Ettema's strings. The common footprint's centre would put it outside at every angle (**derived**), so it was not moved.
+- **Pronator teres.** Its origin is the measured centre of its footprint (Frangiamore). Its largest lever, 18.8 mm at 101°, matches the mean of Murray's ten arms, 17 ± 3 mm at 100° ([Murray et al. 2002](../appendix/sources.md#murray2002)); Ettema's three arms are larger, and stay large down to 60°, where the model is 14.7 mm. The two measurements disagree, and the model sits with the larger, sexed study.
+
+Tests: `the_brachioradialis_line_…`, `the_ecrl_line_…`, `the_pronator_teres_line_…`, `the_fcr_line_…`, `the_fcu_line_…` and `the_ecu_line_turns_the_elbow_as_ettemas_three_arms_do` in `atlas_forearm.rs`. Four of the six fail, and are reported as failures in [Where the model disagrees](../accuracy/disagreements.md).
+
 ## What this model leaves out
 
 - **The true shape of the bones.** A cylinder centred on the hinge is the simplest obstacle. The measured peak angles show that it is too simple. [Stage 3](whole-arm-1d.md) builds each path from an anatomy atlas: attachments where the muscle's surface meets the bone, and a wrapping surface sized from the muscle's own course past the joint.
