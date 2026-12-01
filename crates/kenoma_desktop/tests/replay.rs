@@ -344,7 +344,7 @@ fn committed_recording() -> PathBuf {
 }
 
 #[test]
-fn the_committed_curl_opens_with_its_nine_muscles_and_the_forearm_following_the_elbow() -> TestResult
+fn the_committed_curl_opens_with_its_ten_bodies_and_the_forearm_following_the_elbow() -> TestResult
 {
     let run = ReplayRun::open(&committed_recording(), None)?;
     // Re-recorded in round P17: version 2, with the load it carried.
@@ -353,7 +353,9 @@ fn the_committed_curl_opens_with_its_nine_muscles_and_the_forearm_following_the_
         return Err(format!("the load is not recorded: {:?}", run.load).into());
     };
     assert_eq!((load.mass, load.landmark.as_str()), (2.0, "grip"));
-    assert_eq!(run.muscles.len(), 9);
+    // Nine bodies until tissue round 24 re-recorded the curl with extensor
+    // carpi radialis brevis on by default (a model count).
+    assert_eq!(run.muscles.len(), 10);
     assert_eq!(run.frames.len(), 35);
     assert!(run.stress.is_none());
     let ulna = run
