@@ -481,9 +481,9 @@ impl<'a> System<'a> {
         #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
         let (mut stiffness, mut keep) = (stiffness, keep);
         #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
-        if self.device_wanted(curvature, stiffness.is_some(), keep.is_some()) {
+        if self.device_wanted(stiffness.is_some(), keep.is_some()) {
             if let Some(result) =
-                self.evaluate_on_device(x, stiffness.as_deref_mut(), keep.as_deref_mut())
+                self.evaluate_on_device(x, stiffness.as_deref_mut(), curvature, keep.as_deref_mut())
             {
                 return result;
             }

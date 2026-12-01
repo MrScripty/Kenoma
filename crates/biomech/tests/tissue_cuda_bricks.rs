@@ -151,10 +151,11 @@ fn evaluate(
     backend: SolverBackend,
     system: &System<'_>,
     x: &[Vector3<f64>],
+    curvature: Curvature,
 ) -> Result<(Evaluation, BlockMatrix), Box<dyn Error>> {
     backend::on_this_thread(backend, || {
         let mut stiffness = system.stiffness_pattern();
-        let evaluation = system.evaluate(x, Some(&mut stiffness), Curvature::Exact)?;
+        let evaluation = system.evaluate(x, Some(&mut stiffness), curvature)?;
         Ok((evaluation, stiffness))
     })
 }
@@ -195,6 +196,13 @@ fn relative_matrices(a: &BlockMatrix, b: &BlockMatrix) -> Result<f64, Box<dyn Er
 /// largest: the GPU forms some sums in another order and its `pow`, `sqrt`
 /// and division may differ from the CPU's in the last digit.
 const ROUNDING: f64 = 1e-11;
+
+/// The bound for the positive stiffness: two eigendecompositions agree to
+/// rounding in the eigenvalues they keep, but each brick's rigid motions
+/// give eigenvalues of zero that each may round to either side of it, and
+/// one clamps what the other keeps; such an eigenvalue is a rounding of
+/// the brick's largest, about 10⁻¹⁵ of it, times the 24 of a brick.
+const CLAMPED: f64 = 1e-12;
 
 /// The bound for a stiffness with a part by central differences of step
 /// `h = 10⁻⁶` (the Prony matrix's transversely isotropic part): rounding
@@ -310,9 +318,9 @@ fn compare(rate: bool, terms: Terms) -> TestResult {
     if matches!(terms, Terms::Prony(_)) {
         system.add_term(&prony);
     }
-    let (cpu, cpu_matrix) = evaluate(SolverBackend::Cpu, &system, &x)?;
+    let (cpu, cpu_matrix) = evaluate(SolverBackend::Cpu, &system, &x, Curvature::Exact)?;
     let before = backend::cuda_evaluations();
-    let (gpu, gpu_matrix) = evaluate(SolverBackend::Cuda, &system, &x)?;
+    let (gpu, gpu_matrix) = evaluate(SolverBackend::Cuda, &system, &x, Curvature::Exact)?;
     assert!(
         backend::cuda_evaluations() > before,
         "the evaluation was not made on the GPU"
@@ -343,6 +351,25 @@ fn compare(rate: bool, terms: Terms) -> TestResult {
         Terms::Prony(_) => DIFFERENCED,
     };
     assert!(stiffness < bound, "stiffness differs by {stiffness:e}");
+    // The positive stiffness (the search's fallback): each brick's negative
+    // curvature removed, by Jacobi rotations on the GPU and nalgebra's
+    // eigendecomposition on the CPU.
+    let (_, cpu_positive) = evaluate(SolverBackend::Cpu, &system, &x, Curvature::Positive)?;
+    let (_, gpu_positive) = evaluate(SolverBackend::Cuda, &system, &x, Curvature::Positive)?;
+    let positive = relative_matrices(&cpu_positive, &gpu_positive)?;
+    let clamped = relative_matrices(&cpu_matrix, &cpu_positive)?;
+    println!(
+        "positive stiffness: relative difference {positive:.2e} (the clamp changed the exact \
+         stiffness by {clamped:.2e})"
+    );
+    assert!(
+        clamped > 1e-6,
+        "no brick was clamped: the test shows nothing"
+    );
+    assert!(
+        positive < CLAMPED,
+        "positive stiffness differs by {positive:e}"
+    );
     // The forces alone (a line search's trial) are the forces with the
     // stiffness.
     let alone = backend::on_this_thread(SolverBackend::Cuda, || {

@@ -220,6 +220,8 @@ pub struct Bricks {
     vectors: CudaSlice<f64>,
     extra: CudaSlice<f64>,
     extra_slots: CudaSlice<u32>,
+    /// Each brick's Prony stiffness apart, for its positive part.
+    scratch: CudaSlice<f64>,
     /// How many vectors and groups the aggregates' pairs name.
     pair_vectors: usize,
     pair_groups: usize,
@@ -370,6 +372,7 @@ impl Bricks {
             vectors: zeros(1)?,
             extra: zeros(1)?,
             extra_slots: stream.alloc_zeros::<u32>(1).map_err(driver)?,
+            scratch: zeros(1)?,
             pair_vectors: 0,
             pair_groups: 0,
             prony: false,
@@ -774,6 +777,24 @@ impl Bricks {
         Ok(())
     }
 
+    /// Makes each brick's stiffness of the last [`Self::respond`] with the
+    /// stiffness positive in place: left as it is when it is positive
+    /// definite but for rounding (a ten-billionth of its mean diagonal
+    /// added), else its negative eigenvalues set to zero
+    /// (`biomech::tissue::solid::positive_part`).
+    pub fn positive(&mut self) -> Result<(), CudaError> {
+        if self.bricks == 0 {
+            return Ok(());
+        }
+        launch_positive(
+            self.kernels,
+            &self.stream,
+            self.bricks,
+            false,
+            &mut self.blocks,
+        )
+    }
+
     /// Gives the bricks the Prony series laws of one step: per brick its
     /// flags and four values (`kernels/prony.cu`), its unit fibre
     /// direction (3), its Gauss points' volumes with its fill weight (8)
@@ -823,6 +844,23 @@ impl Bricks {
         fibre_law: &[f64],
         with_stiffness: bool,
     ) -> Result<Responses<'_>, CudaError> {
+        self.prony_as(fibre_law, with_stiffness, false)
+    }
+
+    /// [`Self::prony`] with each brick's Prony stiffness made positive
+    /// (its negative eigenvalues set to zero, as
+    /// [`Self::positive`] with `symmetrise`) before it is added to the
+    /// brick's blocks: the Prony term's own positive stiffness.
+    pub fn prony_positive(&mut self, fibre_law: &[f64]) -> Result<Responses<'_>, CudaError> {
+        self.prony_as(fibre_law, true, true)
+    }
+
+    fn prony_as(
+        &mut self,
+        fibre_law: &[f64],
+        with_stiffness: bool,
+        positive: bool,
+    ) -> Result<Responses<'_>, CudaError> {
         let started = Instant::now();
         check("Prony fibre values", 24 * self.bricks, fibre_law.len())?;
         if !self.prony || self.bricks == 0 {
@@ -840,6 +878,20 @@ impl Bricks {
             .map_err(driver)?;
         let bricks = to_i32("bricks", self.bricks)?;
         let with = i32::from(with_stiffness);
+        if positive {
+            if self.scratch.len() < 576 * self.bricks {
+                self.scratch = stream
+                    .alloc_zeros::<f64>(576 * self.bricks)
+                    .map_err(driver)?;
+            } else {
+                stream.memset_zeros(&mut self.scratch).map_err(driver)?;
+            }
+        }
+        let target = if positive {
+            &mut self.scratch
+        } else {
+            &mut self.blocks
+        };
         let mut launch = stream.launch_builder(&self.kernels.prony_response);
         launch
             .arg(&bricks)
@@ -856,7 +908,7 @@ impl Bricks {
             .arg(&self.prony_fibre)
             .arg(&mut self.prony_energy)
             .arg(&mut self.prony_gradient)
-            .arg(&mut self.blocks);
+            .arg(target);
         let config = LaunchConfig {
             grid_dim: (to_u32("bricks", self.bricks)?, 1, 1),
             block_dim: (64, 1, 1),
@@ -868,8 +920,24 @@ impl Bricks {
         // `set_prony`, lengths checked there; `prony_fibre` checked above),
         // `x` at its corners (checked in `new`), and writes entry b of
         // `prony_energy`, 24b.. of `prony_gradient` and adds to 576b.. of
-        // `blocks`, each entry by one thread.
+        // `blocks` (or of `scratch`, at least 576 per brick, allocated
+        // above), each entry by one thread.
         unsafe { launch.launch(config) }.map_err(driver)?;
+        if positive {
+            launch_positive(self.kernels, stream, self.bricks, true, &mut self.scratch)?;
+            let count = 576 * self.bricks;
+            let count_i32 = to_i32("block entries", count)?;
+            let mut launch = stream.launch_builder(&self.kernels.add_values);
+            launch
+                .arg(&count_i32)
+                .arg(&self.scratch)
+                .arg(&mut self.blocks);
+            // SAFETY: one thread per entry below 576 × bricks, the length of
+            // `blocks` (allocated in `new`) and at most that of `scratch`
+            // (checked above); each entry read from `scratch` and added to
+            // `blocks` by one thread.
+            unsafe { launch.launch(spread(count)?) }.map_err(driver)?;
+        }
         stream
             .memcpy_dtoh(&self.prony_energy, &mut self.host_prony_energy)
             .map_err(driver)?;
@@ -884,4 +952,38 @@ impl Bricks {
             dilatation: &[],
         })
     }
+}
+
+/// Launches `positive_part` on the first `bricks` bricks' blocks of `blocks`
+/// (576 entries each), on `stream`.
+fn launch_positive(
+    kernels: &Kernels,
+    stream: &Arc<CudaStream>,
+    bricks: usize,
+    symmetrise: bool,
+    blocks: &mut CudaSlice<f64>,
+) -> Result<(), CudaError> {
+    if blocks.len() < 576 * bricks {
+        return Err(CudaError::WrongLength {
+            what: "brick blocks",
+            expected: 576 * bricks,
+            found: blocks.len(),
+        });
+    }
+    let count = to_i32("bricks", bricks)?;
+    let flag = i32::from(symmetrise);
+    let mut launch = stream.launch_builder(&kernels.positive_part);
+    launch.arg(&count).arg(&flag).arg(blocks);
+    let threads = 64_u32;
+    let config = LaunchConfig {
+        grid_dim: (to_u32("bricks", bricks)?.div_ceil(threads).max(1), 1, 1),
+        block_dim: (threads, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    // SAFETY: one thread per brick below `bricks`; it reads and writes the
+    // 576 entries of its own blocks, `576 b ..576 (b + 1)`, within `blocks`
+    // (at least 576 × bricks long, checked above); no two threads share an
+    // entry.
+    unsafe { launch.launch(config) }.map_err(driver)?;
+    Ok(())
 }

@@ -48,12 +48,17 @@
 //! `pow`, `sqrt` and division on the device: rounding only, measured at a
 //! few parts in 10¹⁶ of the largest entry (`tests/tissue_cuda_bricks.rs`).
 //!
-//! Only the exact stiffness is assembled here ([`super::super::solid::Curvature::Exact`]); the
-//! positive stiffness, which removes each brick's negative curvature by an
-//! eigendecomposition, is rare in the searches (about one iteration in a
-//! hundred) and is formed on the CPU. The bricks' own stiffnesses are
-//! therefore not kept ([`super::KeptStiffness`]): [`System::positive_stiffness`]
-//! finds them missing and evaluates the system on the CPU.
+//! Both stiffnesses the search asks for are assembled here: the exact one,
+//! and the positive one ([`super::super::solid::Curvature::Positive`]),
+//! each brick's negative curvature removed on the device (`positive_part`:
+//! left as it is when positive definite but for rounding, else its
+//! eigenvalues clamped at zero by Jacobi rotations; the Prony term's own
+//! apart, as the CPU's term does) and the terms' positive parts on the host.
+//! The bricks' own stiffnesses are not kept on the host
+//! ([`super::KeptStiffness`]): [`System::positive_stiffness`] finds them
+//! missing and evaluates the system again, here, with the positive
+//! curvature; an evaluation that only keeps them (for the other filters of
+//! [`super::EigenFilter`]) is made on the CPU.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -236,18 +241,16 @@ const TERM_GROUPS_PER_THREAD: usize = 2;
 
 impl System<'_> {
     /// Whether an evaluation with these arguments is made on the GPU.
-    pub(super) fn device_wanted(
-        &self,
-        curvature: super::Curvature,
-        stiffness: bool,
-        keep: bool,
-    ) -> bool {
+    pub(super) fn device_wanted(&self, stiffness: bool, keep: bool) -> bool {
         if super::super::backend::selected() != super::super::backend::SolverBackend::Cuda
             || !assembly_wanted()
         {
             return false;
         }
-        if stiffness && !keep && curvature != super::Curvature::Exact {
+        // The bricks' own stiffnesses are not kept on the host: an
+        // evaluation that only keeps them (for a filter other than the
+        // clamp) is made on the CPU.
+        if keep && !stiffness {
             return false;
         }
         let free = 3 * (self.node_count - self.extension.tied().len());
@@ -282,13 +285,20 @@ impl System<'_> {
         &self,
         x: &[Vector3<f64>],
         stiffness: Option<&mut BlockMatrix>,
+        curvature: super::Curvature,
         keep: Option<&mut [KeptBricks]>,
     ) -> Option<Result<Evaluation, SolidError>> {
+        // With `keep` the stiffness is the exact one, as on the CPU.
+        let curvature = if keep.is_some() {
+            super::Curvature::Exact
+        } else {
+            curvature
+        };
         let device = self.device()?;
         let mut device = device
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        match device.evaluate(self, x, stiffness) {
+        match device.evaluate(self, x, stiffness, curvature) {
             Ok(result) => {
                 EVALUATIONS.fetch_add(1, Ordering::Relaxed);
                 if let Some(kept) = keep {
@@ -570,6 +580,20 @@ impl DeviceSystem {
             system.reduced_pattern().pattern()
         });
         mesh.plan_owner = self.owner;
+        // The CPU's reduction is the same: give it to the system, so that a
+        // positive stiffness formed on the CPU (the search's fallback) need
+        // not work it out again (a quarter of a second on the curl).
+        if !system.extension.is_empty() && system.reduction.get().is_none() {
+            if let Some(reduction) = super::super::extension::Reduction::from_parts(
+                full,
+                system.reduced_pattern(),
+                &reduce_start,
+                reduce_sources,
+                reduce_weights,
+            ) {
+                let _ = system.reduction.set(reduction);
+            }
+        }
         Ok(())
     }
 
@@ -580,7 +604,9 @@ impl DeviceSystem {
         system: &System<'_>,
         x: &[Vector3<f64>],
         stiffness: Option<&mut BlockMatrix>,
+        curvature: super::Curvature,
     ) -> Result<Result<Evaluation, SolidError>, String> {
+        let positive = stiffness.is_some() && curvature == super::Curvature::Positive;
         let with_stiffness = stiffness.is_some();
         let shared = Arc::clone(&self.mesh);
         let mut guard = shared
@@ -720,6 +746,12 @@ impl DeviceSystem {
         let brick_energy = responses.energy.to_vec();
         let brick_gradient = responses.gradient.to_vec();
         let dilatation = responses.dilatation.to_vec();
+        // The positive stiffness: each brick's negative curvature removed
+        // (`Solid::respond` and `Solid::add_responses` with
+        // `Curvature::Positive`).
+        if positive {
+            mesh.bricks.positive().map_err(|error| error.to_string())?;
+        }
         // The Prony laws' bricks, after the bricks' own (they add to their
         // blocks).
         let prony = match &self.prony {
@@ -734,10 +766,12 @@ impl DeviceSystem {
                 };
                 prony_fibre_responses(term, plan, &stretch, &mut self.prony_fibre);
                 HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
-                let out = mesh
-                    .bricks
-                    .prony(&self.prony_fibre, with_stiffness)
-                    .map_err(|error| error.to_string())?;
+                let out = if positive {
+                    mesh.bricks.prony_positive(&self.prony_fibre)
+                } else {
+                    mesh.bricks.prony(&self.prony_fibre, with_stiffness)
+                }
+                .map_err(|error| error.to_string())?;
                 Some((out.energy.to_vec(), out.gradient.to_vec()))
             }
             None => None,
@@ -804,7 +838,7 @@ impl DeviceSystem {
         // The other terms, as on the CPU, in groups side by side; the
         // Prony term's sums from the GPU in its place among them.
         let prony_term = self.prony.as_ref().map(|plan| plan.term);
-        let terms = match evaluate_terms(system, x, with_stiffness, prony_term) {
+        let terms = match evaluate_terms(system, x, with_stiffness, curvature, prony_term) {
             Ok(terms) => terms,
             Err(error) => return Ok(Err(error)),
         };
@@ -830,7 +864,12 @@ impl DeviceSystem {
         }
         if let Some(out) = stiffness {
             let full = system.full_pattern_ref();
-            let curvature: Vec<f64> = states.iter().map(|&(_, second)| second).collect();
+            // The aggregates' one curvature each, clamped at zero for the
+            // positive stiffness (`AggregateCurvature::add_to`).
+            let curvature: Vec<f64> = states
+                .iter()
+                .map(|&(_, second)| if positive { second.max(0.0) } else { second })
+                .collect();
             // The terms' blocks: those in the pattern are added on the GPU
             // before the reduction, the others spread here after it.
             let (slots, values, outside) = sort_blocks(full, &terms.blocks)?;
@@ -1098,6 +1137,7 @@ fn evaluate_terms(
     system: &System<'_>,
     x: &[Vector3<f64>],
     with_stiffness: bool,
+    curvature: super::Curvature,
     skip: Option<usize>,
 ) -> Result<TermSums, SolidError> {
     let count = system.terms.len();
@@ -1126,12 +1166,7 @@ fn evaluate_terms(
         let mut energies = Vec::with_capacity(chunk.len());
         for &index in chunk.iter() {
             let term: &dyn EnergyTerm = system.terms[index];
-            let value = term.accumulate(
-                x,
-                &mut gradient,
-                matrix.as_mut(),
-                super::super::solid::Curvature::Exact,
-            )?;
+            let value = term.accumulate(x, &mut gradient, matrix.as_mut(), curvature)?;
             energies.push((index, value));
         }
         // The group's blocks no term left zero, in the order of their rows
@@ -1492,6 +1527,27 @@ mod tests {
             .zip(&weights)
             .all(|(a, b)| a.to_bits() == b.to_bits()));
         assert_eq!(cpu_weights.len(), weights.len());
+        // Given to the CPU, the plan reduces a matrix as the CPU's own
+        // reduction does, bit for bit.
+        let full = system.full_pattern_ref();
+        let reduced = system.reduced_pattern();
+        let plan = super::super::super::extension::Reduction::from_parts(
+            full, reduced, &start, sources, weights,
+        )
+        .ok_or("the plan does not fit")?;
+        let mut matrix = full.clone();
+        for (slot, block) in matrix.pattern_blocks_mut().iter_mut().enumerate() {
+            *block = nalgebra::Matrix3::from_fn(|i, j| ((slot * 7 + i * 3 + j) % 13) as f64 - 6.5);
+        }
+        let (mut a, mut b) = (reduced.clone(), reduced.clone());
+        system
+            .reduction()
+            .reduce(&system.extension, &matrix, &mut a);
+        plan.reduce(&system.extension, &matrix, &mut b);
+        assert!(a
+            .blocks()
+            .zip(b.blocks())
+            .all(|(p, q)| p.0 == q.0 && p.1 == q.1 && p.2 == q.2));
         Ok(())
     }
 }

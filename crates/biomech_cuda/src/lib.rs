@@ -8,7 +8,17 @@
 //! the CPU factorisation it also decides whether the matrix is positive
 //! definite, which the search's Levenberg–Marquardt shifts rely on.
 //!
-//! The crate knows nothing of the tissue: it takes the lower triangle of a
+//! It also evaluates the tissue's eight-node brick elements (`Bricks`, lane
+//! GPU2): their deformation, their ground substance's and fibres' stress and
+//! stiffness from fibre laws the caller evaluates, their mean-dilatation
+//! volume law and the Prony series laws of a step, and assembles their
+//! stiffness into a block sparse matrix and reduces it to the unknowns of
+//! tied nodes, all on the GPU in double precision, with kernels compiled at
+//! run time for the device (`gpu/kernels/*.cu`, NVRTC). Between the stages
+//! the caller supplies what varies (the fibre laws' values, the volume laws'
+//! coefficients, blocks of its own).
+//!
+//! The factorisation knows nothing of the tissue: it takes the lower triangle of a
 //! symmetric matrix in compressed columns and right-hand sides as plain
 //! numbers. `biomech` (feature `cuda`) adapts its block matrices to it.
 //!

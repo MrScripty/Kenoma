@@ -469,6 +469,38 @@ impl Reduction {
         (&self.start, &self.sources, &self.weights)
     }
 
+    /// The reduction of `full`'s pattern into `out`'s with the parts `start`,
+    /// `sources` and `weights` (in compressed rows: block `s`'s parts are
+    /// `start[s] .. start[s + 1]`), every part inside `out`'s pattern: the GPU back end's
+    /// plan (feature `cuda`), which holds [`Extension::reduction`]'s parts in
+    /// its order bit for bit, given to the CPU's reduction too so that it
+    /// need not be worked out again. `None` when the lists do not fit the
+    /// patterns.
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    pub(super) fn from_parts(
+        full: &BlockMatrix,
+        out: &BlockMatrix,
+        start: &[u32],
+        sources: Vec<u32>,
+        weights: Vec<f64>,
+    ) -> Option<Self> {
+        let start: Vec<usize> = start.iter().map(|&value| value as usize).collect();
+        let fits = start.len() == out.pattern_block_count() + 1
+            && start.last() == Some(&sources.len())
+            && weights.len() == sources.len()
+            && sources
+                .iter()
+                .all(|&source| (source as usize) < full.pattern_block_count());
+        fits.then(|| Self {
+            full: full.pattern(),
+            out: out.pattern(),
+            start,
+            sources,
+            weights,
+            outside: Vec::new(),
+        })
+    }
+
     /// Whether the reduction was worked out for matrices with the patterns
     /// of `full` and `out`.
     pub fn fits(&self, full: &BlockMatrix, out: &BlockMatrix) -> bool {

@@ -3,7 +3,7 @@ name = "biomech_cuda"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Optional CUDA back end of the tissue solver: sparse Cholesky factorisation by NVIDIA cuDSS on the GPU. Without the `cuda` feature it builds to a stub that reports the back end unavailable."
+description = "Optional CUDA back end of the tissue solver: sparse Cholesky factorisation by NVIDIA cuDSS, and the eight-node brick element, its assembly and reduction by its own kernels, on the GPU. Without the `cuda` feature it builds to a stub that reports the back end unavailable."
 
 [features]
 # The CUDA back end. Off by default: the workspace, the book's WebAssembly

@@ -36,6 +36,8 @@ pub(crate) struct Kernels {
     pub(crate) prony_response: CudaFunction,
     pub(crate) add_blocks: CudaFunction,
     pub(crate) shift_diagonal: CudaFunction,
+    pub(crate) positive_part: CudaFunction,
+    pub(crate) add_values: CudaFunction,
 }
 
 /// The kernels for `device`, compiled on the first call; the same answer
@@ -74,6 +76,8 @@ fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
         prony_response: function("prony_response")?,
         add_blocks: function("add_blocks")?,
         shift_diagonal: function("shift_diagonal")?,
+        positive_part: function("positive_part")?,
+        add_values: function("add_values")?,
         _module: module,
     })
 }
