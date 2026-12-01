@@ -3034,16 +3034,16 @@ old rule's." The table itself is unchanged (per-brick numbers).
 ## From tissue round 22 (the volume rebuilt, the relaxation checked, body flags, 5 mm, the balanced forearm; `reports/tissue-round22.md`)
 
 **Done in this round** (quotes from the re-recorded curl, report section 5, and sections 3–4):
-- `tissue/muscle-3d.md`: the curl's checks (0.12°, 1.17°, 0.40 / 0.40 / 0.38 mm), the controller's shortfall −13.8 N·m,
-  the "Re-recorded (30 November 2026)" paragraph (relaxed lateral triceps 20.6 N against 10.0 N; fibres about 12 N of
-  it, 3 N extrapolated, flagged), the summary bullet.
-- `arm/whole-arm-3d.md`: the same checks, 16,467 iterations, 8,053 s; end activations 0.457 / 0.349 / 0.216 / 0.267 /
-  0.140, brachialis 152.5 N; new bullet "The forearm held by its muscles" (1.31 and 0.77 against 1.61 and 1.13);
+- `tissue/muscle-3d.md`: the curl's checks (0.13°, 1.30°, 0.40 / 0.76 / 0.37 mm), the controller's shortfall −15.3 N·m,
+  the "Re-recorded (30 November 2026)" paragraph (relaxed lateral triceps 42.7 N against 10.0 N; fibres about 13 N of
+  it, 4 N extrapolated, flagged), the summary bullet.
+- `arm/whole-arm-3d.md`: the same checks, 18,686 iterations, 8,326 s; end activations 0.488 / 0.373 / 0.231 / 0.283 /
+  0.139, brachialis 164.8 N; new bullet "The forearm held by its muscles" (1.31 and 0.76 against 1.61 and 1.13);
   "Two passive curves" replaced by "One passive curve, one arm, a stiffer body".
-- `accuracy/disagreements.md`: the printed mismatch (20.6 N against 10.0 N; alone 25 N on 8 and 5 mm) and the shortfall
-  −13.8 N·m.
-- `arm/limits.md`, "Two passive curves": bodies flagged too; 20.6 N against 10.0 N.
-- `muscle/load-sharing.md`: the curl's ratios with the forearm balanced (1.31, 0.77; LS1's 1.29, 0.62); the held and
+- `accuracy/disagreements.md`: the printed mismatch (42.7 N against 10.0 N; alone 25 N on 8 and 5 mm) and the shortfall
+  −15.3 N·m.
+- `arm/limits.md`, "Two passive curves": bodies flagged too; 42.7 N against 10.0 N.
+- `muscle/load-sharing.md`: the curl's ratios with the forearm balanced (1.31, 0.76; LS1's 1.29, 0.62); the held and
   balanced joints paragraph.
 - `tissue/attachment.md`, the leverage bullet: the three heads 23.5 mm (8 mm) and 22.2 mm (5 mm) at 30°, not yet
   independent of the cubes.
@@ -3054,7 +3054,7 @@ old rule's." The table itself is unchanged (per-brick numbers).
 - `solving/line-and-tissue.md`, wherever the curl's controller is said to hold the forearm's turn: it balances it since
   this round; the skeleton the tissue moves still holds it.
 - `muscle/force-length.md` ("which passive curve"): the bodies' cubes beyond l 1.344 are flagged at the curl's end
-  (pronator teres 19 % of its volume; every body some).
+  (pronator teres 27 % of its volume; every body some).
 - ECRB's curl (report section 6) where `solving/line-and-tissue.md` says ECRB stays staged.
 
 ## H2r — hand round H2r (the finger flexors' measured wrist levers and operating lengths; H1's PIP and DIP excursion; `reports/hand-h2r.md`)
