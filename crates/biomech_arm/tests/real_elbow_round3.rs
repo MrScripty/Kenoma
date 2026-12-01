@@ -21,7 +21,7 @@ mod common;
 use std::error::Error;
 
 use biomech::joint::contact::{ArticularSurface, ContactPair};
-use biomech::joint::statics::StaticsError;
+use biomech::joint::statics::{StaticSettings, StaticsError};
 use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
 use biomech_arm::elbow_incongruity::NotchCell;
@@ -179,13 +179,51 @@ fn balance(
 
 /// The unloaded rest at `flexion` and `rotation`, reached in flexion steps of
 /// at most 15° with the loose coordinates (and the radius's play) free.
+///
+/// Own-mesh stage 5: a step whose search runs out of iterations is taken
+/// again in three steps of a third, down to steps of under 1°. On joint
+/// round J28's turned ulna the first step, straight to 15° with the forearm
+/// at +45°, ended its 400 iterations still 3.8e-9 J out of balance (the
+/// tolerance is 1e-9 J), so T2 found "no rest pose"; in steps of 5° or 1°,
+/// turned from neutral, or with 4,000 iterations, the same rest is found
+/// (`t2_rest_pose_traced_om5`). The search's crawl, not the joint, lost
+/// it. A step that settles at once is not split, so every rest the test
+/// found before is the same.
 fn rest(elbow: &RealElbow, flexion: f64, rotation: f64) -> Result<DVector<f64>, Box<dyn Error>> {
-    let c = elbow.coordinates;
     let mut q = pose(elbow, 0.0, rotation)?;
     let steps = (flexion / 15.0).ceil().max(1.0) as usize;
+    let mut from = 0.0;
     for step in 1..=steps {
-        q[c.flexion] = (flexion * step as f64 / steps as f64).to_radians();
-        q = balance(elbow, &q, &c.free(), &Loads::default())?.ok_or("no rest pose")?;
+        let to = flexion * step as f64 / steps as f64;
+        q = rest_step(elbow, &q, from, to)?;
+        from = to;
+    }
+    Ok(q)
+}
+
+/// One step of [`rest`]: from the rest `q` at `from` degrees of flexion to
+/// the rest at `to`, split into thirds while its search runs out of
+/// iterations and the step is 1° or more.
+fn rest_step(
+    elbow: &RealElbow,
+    q: &DVector<f64>,
+    from: f64,
+    to: f64,
+) -> Result<DVector<f64>, Box<dyn Error>> {
+    let c = elbow.coordinates;
+    let mut start = q.clone();
+    start[c.flexion] = to.to_radians();
+    if let Some(found) = balance(elbow, &start, &c.free(), &Loads::default())? {
+        return Ok(found);
+    }
+    if (to - from).abs() < 1.0 {
+        return Err("no rest pose".into());
+    }
+    let mut q = q.clone();
+    for third in 1..=3 {
+        let at = from + (to - from) * f64::from(third) / 3.0;
+        let before = from + (to - from) * f64::from(third - 1) / 3.0;
+        q = rest_step(elbow, &q, before, at)?;
     }
     Ok(q)
 }
@@ -472,6 +510,118 @@ fn t2_rotation_sweep_of_the_dish() -> TestResult {
         }
     }
     assert!(passed);
+    Ok(())
+}
+
+/// The free coordinates of `q`, slides in millimetres and turns in degrees.
+fn free_coordinates(elbow: &RealElbow, q: &DVector<f64>) -> String {
+    let c = elbow.coordinates;
+    c.free()
+        .iter()
+        .map(|&i| {
+            if c.is_slide(i) {
+                format!("{:.3}", q[i] * 1e3)
+            } else {
+                format!("{:.3}", q[i].to_degrees())
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Own-mesh stage 5: how [`rest`]'s path to one unloaded rest ends. The
+/// flexion goes from straight to `flexion` in steps of at most
+/// `flexion_step` with the forearm at `turn_from` (or at `rotation`), then
+/// the forearm turns to `rotation` in steps of at most 5°.
+fn reach(
+    elbow: &RealElbow,
+    flexion: f64,
+    rotation: f64,
+    flexion_step: f64,
+    turn_from: Option<f64>,
+    settings: StaticSettings,
+) -> Result<String, Box<dyn Error>> {
+    let c = elbow.coordinates;
+    let turn = rotation_index(elbow)?;
+    let start = turn_from.unwrap_or(rotation);
+    let mut q = pose(elbow, 0.0, start)?;
+    let mut path: Vec<(f64, f64)> = Vec::new();
+    let steps = (flexion / flexion_step).ceil().max(1.0) as usize;
+    for step in 1..=steps {
+        path.push((flexion * step as f64 / steps as f64, start));
+    }
+    if let Some(from) = turn_from {
+        let turns = ((rotation - from).abs() / 5.0).ceil().max(1.0) as usize;
+        for step in 1..=turns {
+            path.push((
+                flexion,
+                from + (rotation - from) * step as f64 / turns as f64,
+            ));
+        }
+    }
+    for (f, r) in path {
+        q[c.flexion] = f.to_radians();
+        q[turn] = r.to_radians();
+        let mut last = f64::NAN;
+        let settled =
+            elbow.settle_observed(&q, &c.free(), &Loads::default(), settings, &mut |it| {
+                last = it.imbalance;
+            });
+        match settled {
+            Ok(found) => q = found.q,
+            Err(error) => {
+                return Ok(format!(
+                    "lost at {f:.0}°, {r:+.1}° ({error}; last accepted imbalance {last:.2e} J); \
+                     the last rest's free coordinates (mm or °) {}",
+                    free_coordinates(elbow, &q)
+                ));
+            }
+        }
+    }
+    let (_, gap) = bearing(elbow, &q)?;
+    Ok(format!(
+        "rest found; least radiocapitellar gap {gap:+.2} mm; free coordinates (mm or °) {}",
+        free_coordinates(elbow, &q)
+    ))
+}
+
+/// Own-mesh stage 5: where the unloaded rest that [`rest`] looks for is
+/// lost. Joint round J28's turned ulna (variant `measured-ulna`) found no
+/// rest with J24's play at 30° and +45°. For each play and each rest T2
+/// asks for, this reaches the pose five ways and prints how each ends: the
+/// test's flexion steps of at most 15°, steps of 5°, steps of 1°, the rest
+/// in neutral turned to the rotation in steps of 5°, and the test's own path
+/// with ten times the solver's iterations. A path that fails where another
+/// finds a rest is the continuation's fault, not the joint's.
+#[test]
+#[ignore = "diagnostic: run with --ignored --nocapture (own-mesh stage 5)"]
+fn t2_rest_pose_traced_om5() -> TestResult {
+    let default = StaticSettings::default();
+    let longer = StaticSettings {
+        max_iterations: 10 * default.max_iterations,
+        ..default
+    };
+    for play in plays() {
+        let elbow = model(&Setup {
+            play,
+            ..Setup::seated()
+        })?;
+        let label = play_name(&play);
+        for flexion in [30.0, 90.0] {
+            for rotation in [ATLAS_ROTATION, -45.0, 0.0, 45.0] {
+                for (name, step, turn_from, settings) in [
+                    ("15° steps", 15.0, None, default),
+                    ("5° steps", 5.0, None, default),
+                    ("1° steps", 1.0, None, default),
+                    ("turned from neutral", 15.0, Some(0.0), default),
+                    ("15° steps, 4000 iterations", 15.0, None, longer),
+                ] {
+                    let outcome = reach(&elbow, flexion, rotation, step, turn_from, settings)?;
+                    println!("OM5 {label} {flexion:3.0}° {rotation:+6.1}° {name}: {outcome}");
+                }
+            }
+        }
+    }
     Ok(())
 }
 

@@ -1,0 +1,71 @@
+# Research lane R54a (2026-12-01): measured shoulder attachment sites and the glenohumeral capsule's humeral
+# attachments, for placing them by landmarks on the atlas and the mean bones
+# (docs/plans/accurate-arm-baseline/reports/r54a-shoulder-insertions-capsule.md).
+# Format: see reference/sources/README.md. Citations checked against Europe PMC and Crossref on 2026-12-01.
+# No download is committed; copies are in git-ignored local/r54a-dl/ and local/r54a-delft/.
+
+[moatshe2018]
+citation = "Moatshe G, Marchetti DC, Chahla J, Ferrari MB, Sanchez G, Lebus GF, Brady AW, Frank RM, LaPrade RF, Provencher MT (2018). Qualitative and quantitative anatomy of the proximal humerus muscle attachments and the axillary nerve: a cadaveric study. Arthroscopy 34(3):795-803."
+doi = "10.1016/j.arthro.2017.08.301"
+url = "https://drrobertlaprademd.com/wp-content/uploads/2017/12/qualitative-auantitative-anatomy-proximal-humerus-muscle-attachments-axillary-nerve.pdf"
+read = "full"
+verified = "2026-12-01"
+licence = "closed (Arthroscopy Association of North America); read in the accepted copy posted on an author's (LaPrade's) own site"
+licence_class = "closed"
+subject = "muscle"
+notes = "R54a. Ten non-paired fresh-frozen shoulders, 5 F and 5 M, 52 y (33-64), 5 right and 5 left; Romer portable coordinate-measuring arm (0.025 mm repeatability); footprint perimeters and centre points traced; the frame built on the humerus. Table 3 (centre to centre, mm, mean with 95 % CI): from the lesser tuberosity's centre to the deltoid 104.9, pectoralis major 61.5, latissimus dorsi 47.5, teres major 58.8; from the greater tuberosity's centre to the deltoid 101.0, pectoralis major 61.0, latissimus 50.0, teres major 61.1; deltoid to pectoralis major 43.5, to latissimus 58.5, to teres major 49.4; pectoralis major to latissimus 17.8, to teres major 16.4; latissimus to teres major 15.7. Table 2 areas: deltoid 732.4, pectoralis major 148.4, latissimus 113.2, teres major 131.5 mm2. Text: pectoralis major 3.5 and 0.8 mm lateral to the medial and lateral borders of the bicipital groove, length 46.0 mm; latissimus 0.6 and 4.7 mm from them, length 37.1 mm; teres major 6.2 and 10.7 mm medial, length 35.7 mm; the lesser and greater tuberosities' centres 30.9 mm apart. Sexes not split (5 and 5, so the pooled mean weights them equally). Used by R54a as a check of the VU deposit's centroids (report section 2.3)."
+
+[zhang2023-humerus]
+citation = "Zhang B, Guan H, Ye Z, Zhang Y (2023). Study on geometry and morphology of proximal humerus in Northern Chinese population based on 3-D CT. Journal of Orthopaedic Surgery and Research 18:47."
+doi = "10.1186/s13018-023-03504-2"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9843902/fullTextXML"
+read = "full"
+verified = "2026-12-01"
+licence = "CC BY 4.0"
+licence_class = "open"
+subject = "bones"
+notes = "R54a. CT of 80 humeri (42 M, 38 F; 38 left, 42 right), 46.5 +/- 13.1 y, northern Chinese; 3-D reconstruction. Table 2 by sex (M / F): humeral head arc angle in the coronal head plane 151.28 +/- 6.19 / 152.35 +/- 7.08 deg, in the transverse plane 152.36 +/- 7.96 / 151.71 +/- 9.57; radius of curvature coronal 24.93 +/- 1.31 / 21.62 +/- 1.23 mm, transverse 23.28 +/- 1.16 / 20.19 +/- 1.00; inclination (neck-shaft) 137.74 +/- 4.64 / 137.62 +/- 5.15 deg. R54a's arithmetic, sexes weighted equally: half the arc 75.9 deg coronal and 76.0 transverse, the articular margin's angle from the head's axis; radius 23.3 mm coronal. Used as the measured margin the capsule's and cuff's distances are counted from."
+
+[naidoo2016]
+citation = "Naidoo N, Lazarus L, Satyapal KS (2016). The rotator cuff footprint: a cadaveric study of the morphometry and morphology. International Journal of Morphology 34(3):975-985."
+doi = "10.4067/s0717-95022016000300027"
+url = "https://www.scielo.cl/pdf/ijmorphol/v34n3/art27.pdf"
+read = "full"
+verified = "2026-12-01"
+licence = "not stated in the PDF read (SciELO Chile)"
+licence_class = "unknown"
+subject = "tendon"
+notes = "R54a. 80 shoulders of 40 cadavers (24 M, 16 F; 74.8 +/- 12.9 y; 38 White, 2 Black), digital calliper. Footprint sizes only, no positions; Table I gives them by sex: e.g. the teres minor's supero-inferior distance M 20.16 +/- 5.60, F 17.33 +/- 4.06 mm (p 0.016), the whole cuff's medio-lateral distance M 77.59 +/- 10.93, F 71.56 +/- 11.33 (p 0.020). The infraspinatus extends 10.22 +/- 3.93 mm anteriorly (M 10.44, F 9.90). Cited facts only; the table is not transcribed. The only sexed cuff-footprint series R54a found."
+
+[nimura2012]
+citation = "Nimura A, Kato A, Yamaguchi K, Mochizuki T, Okawa A, Sugaya H, Akita K (2012). The superior capsule of the shoulder joint complements the insertion of the rotator cuff. Journal of Shoulder and Elbow Surgery 21(7):867-872."
+doi = "10.1016/j.jse.2011.04.034"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.jse.2011.04.034%22&resultType=core"
+read = "abstract"
+verified = "2026-12-01"
+licence = "closed"
+licence_class = "closed"
+subject = "ligament"
+notes = "R54a (proposed by shoulder round 5, not registered then). Abstract: the capsule's attachment on the greater tuberosity is widest, 9.1 mm, at the infraspinatus-teres minor border and narrowest, 3.5 mm, 10.9 mm behind the tuberosity's anterior margin and 1.5 mm in front of the supraspinatus's posterior margin. n, sex and age are not in the abstract. A lead beside momma2018 (same group, full)."
+
+[sugalski2005]
+citation = "Sugalski MT, Wiater JM, Levine WN, Bigliani LU (2005). An anatomic study of the humeral insertion of the inferior glenohumeral capsule. Journal of Shoulder and Elbow Surgery 14(1):91-95."
+doi = "10.1016/j.jse.2004.04.014"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15723019%20AND%20SRC:MED&resultType=core"
+read = "abstract"
+verified = "2026-12-01"
+licence = "closed"
+licence_class = "closed"
+subject = "ligament"
+notes = "R54a. Abstract: 12 cadaveric shoulders; the inferior humeral capsule split at 8 o'clock (right shoulder) into an internal fold beside the cartilage and an external fold on the surgical neck in 7, inserted broadly on the surgical neck in 5, the folds rejoining at 4 o'clock; it may extend 2 cm below the articular surface. Used as the outer bound of the inferior bands' humeral attachment."
+
+[arai2008]
+citation = "Arai R, Sugaya H, Mochizuki T, Nimura A, Moriishi J, Akita K (2008). Subscapularis tendon tear: an anatomic and clinical investigation. Arthroscopy 24(9):997-1004."
+doi = "10.1016/j.arthro.2008.04.076"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1016/j.arthro.2008.04.076%22&resultType=core"
+read = "abstract"
+verified = "2026-12-01"
+licence = "closed"
+licence_class = "closed"
+subject = "tendon"
+notes = "R54a (proposed by shoulder round 5, not registered then). Abstract: 33 embalmed shoulder girdles; the subscapularis's superior-most insertion lies on the lesser tuberosity's upper margin, with a thin tendinous slip to the fovea capitis; it supports the biceps tendon at the groove's entrance. No positions in numbers. A lead for the subscapularis's superior band."

@@ -892,6 +892,30 @@ All listed, not sent.
 | high | A new measurement: the thumb CMC's passive range at 1 N·m in combined directions with the axial rotation free (or set at its measured ends), in cadaver or living thumbs, women and men | Whether a living base reaches extension, abduction and internal rotation together; the model's yielding base reaches that corner, where its adductor is stretched to twice its optimal fibre length | H2w 1.4 | a hand biomechanics group |
 | medium | A new measurement (or a source found by search): the adductor pollicis's fibre or sarcomere length across the CMC's range, women and men, with the posture stated | Whether the model's adductor operating range (up to l 2.08 with Kalshoven's ranges taken together) is the muscle's; the passive curve is measured only to l 1.344 (`persad2021`) | H2w 1.4 | literature search, then a surgical group |
 
+### 1.OM5 From own-mesh stage 5 (the mean-bones set evaluated as the candidate default; `ownmesh-stage5.md`)
+
+Listed, not sent. Stage 5 ran every check on the mean bones beside the default. What still blocks the swap is partly carried atlas geometry that a measurement would replace.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | The rotator cuff's, pectoralis major's and latissimus dorsi's humeral footprints measured from bony landmarks, by sex (search, then read; nothing registered) | Measured shoulder insertion sites placed on any humerus by its landmarks, as `sites.rs` places the elbow's (blocker 8: Ackland's flexion levers, Holzbaur's adduction, the subacromial space, supraspinatus's reach, the capsule's mid-range pull) | OM5 4 | literature search |
+| medium | A CT study of the olecranon fossa's depth, by sex (stage 4a's request, kept) | The mean humerus's fossa against measurement: the olecranon's stop (0° on the set) and T4k (blocker 7) | OM5 4 | literature search |
+| medium | The biceps tendon's course round the proximal radius in pronation, MRI or cadaver | Where a shaft wrap should hand the path on, so that the path neither jumps nor cuts the bone (blocker 2) | OM5 3.2 | literature search |
+
+### 1.R54a From research lane R54a (measured shoulder attachment sites and the capsule's humeral attachments; `r54a-shoulder-insertions-capsule.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | DOI | What it would give us | Report | Route |
+|---|---|---|---|---|---|
+| high | New measurement: the rotator cuff's humeral footprint centroids relative to the head's centre, articular axis and margin, on CT or MRI, by sex (no source found; the best is `vanbeesel2025`'s one man) | | The cuff's clocks and distances beyond the margin on a sexed sample, in the head frame R54a proposes | R54a 3.3, 5 | literature search, then a proposed lane |
+| high | Veeger HEJ, van der Helm FCT (`veeger2024-4tu`): the VU study's raw digitised attachment points (only the proportional elements are published), specimen K3's elements, the left shoulders, and the Mayo specimens' sexes | [10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1](https://doi.org/10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1) | Footprint outlines and centroids, not element samples; a seventh VU specimen; sex for the Mayo rows; with the existing question on the pages' "non-commercial use only" line | R54a 2, 5 | authors |
+| high | Dekker TJ et al. (2020) (`dekker2020`): full text and per-specimen centres | [10.1177/0363546520917665](https://doi.org/10.1177/0363546520917665) | The humeral clock face's definition, the glenohumeral ligaments' footprint centres against landmarks, their spread and the donors' sex | R54a 3.3 | library; authors (Steadman Philippon) |
+| medium | Moatshe G et al. (2018) (`moatshe2018`): per-specimen coordinates in their humeral frame, with sex (5 F, 5 M) | [10.1016/j.arthro.2017.08.301](https://doi.org/10.1016/j.arthro.2017.08.301) | Sexed shaft insertions (deltoid, pectoralis major, latissimus, teres major) and the tuberosities' centres as landmarks | R54a 2.3 | authors |
+| medium | Momma D et al. (2018) (`momma2018`): the capsule widths per shoulder with sex (4 M, 7 F donors) | [10.1186/s40634-018-0134-8](https://doi.org/10.1186/s40634-018-0134-8) | Sexed capsule attachment widths, which set the capsule ends' distance beyond the margin | R54a 3.3 | authors |
+| medium | Mochizuki 2008, Curtis 2006, Nimura 2012, Arai 2008 (`mochizuki2008`, `curtis2006`, `nimura2012`, `arai2008`): full texts | | The cuff's positions against the margin, the bicipital groove and the tuberosities' facets in full text (abstracts only now) | R54a 1, 3.3 | library |
+| low | Reading task (own): the labels of the six glenohumeral ligament trusses in Klein Breteler's scanned report (`kleinbreteler1996`, 95 image pages) | | One man's measured capsule ends, labelled, in the same file as his muscle sites | R54a 3.4 | a proposed lane |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
