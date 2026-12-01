@@ -1,0 +1,24 @@
+# Elbow round E3 (2026-11-30): every forearm muscle Ettema strung, like for like
+# (docs/plans/accurate-arm-baseline/reports/elbow-e3.md).
+# Format: see reference/sources/README.md. "E3 helper" marks what the round's one research helper read.
+# Citations were checked against Crossref on 2026-11-30. No download is committed.
+
+[gan2024]
+citation = "Gan JZW, Pareatumbee P, Yew A, Tan Z, Koh DTS, Howe T, Koh S, Morrey B, Ng Y (2024). Quantifying the positional deviation between the true flexion-extension and epicondylar axes of the elbow: a 3D computational study. Cureus 16(10):e70816."
+doi = "10.7759/cureus.70816"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11531660/"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "E3 helper (full; Table 2 checked in the Europe PMC XML). 15 fresh-frozen cadaver elbows (8 M, 7 F), 50 to 75 y, CT in extension; results not given by sex. The flexion axis is the normal to a circle fitted to the trochlear groove; offsets in the humeral long-axis frame (anterior +, medial +, distal +). Where the axis leaves the bone: laterally (capitellar) from the lateral epicondyle 16 (SD 3.6) mm in all, 11.4 (4.1) anterior, 3.1 (1.6) medial, 9.2 (5.2) distal; medially (trochlear) from the medial epicondyle 23 (3.4) mm, 14.1 (4.0) anterior, 12.3 (3.4) lateral, 12.1 (5.3) distal. The model's axis leaves 4.7 mm distal and 5.7 anterior of EL (-0.87 and -1.39 SD) and 10.1 distal and 6.5 anterior of EM (E3, derived). Used by E3 only as a sensitivity: with the axis moved to these exits, every point of bernholt2020's ECU footprint still straightens the elbow at 60 degrees (tools/research/e3/strings.py)."
+
+[gerbeaux1996]
+citation = "Gerbeaux M, Turpin E, Lensel-Corbeil G (1996). Musculo-articular modelling of the triceps brachii. Journal of Biomechanics 29(2):171-180."
+doi = "10.1016/0021-9290(95)00032-1"
+url = "https://doi.org/10.1016/0021-9290(95)00032-1"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "E3 helper (abstract; a lead). Six cadaver arms, radiographs with torque: the triceps's elbow moment arm from 0 to 2.44 rad modelled as a function of ulna length; the flexion axis lies in the trochlea, not on the epicondylar line. The most likely source of a measured posterior olecranon profile for a triceps wrapping surface whose lever falls with flexion (judged). Listed as a data request (elbow-e3)."

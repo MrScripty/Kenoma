@@ -100,13 +100,40 @@ why = "Discretisation of the foundation."
 evidence = "not applicable"
 
 [[parameter]]
+key = "elbow-spec.toml:contact.stiffening.exponent"
+value = 9.0
+unit = "dimensionless"
+quantity = "Stiffening exponent B of the strain-stiffening cartilage contact law p = A (e^(B x) - 1), x the overlap over the combined thickness (staged, off by default)"
+derivation = "analogue"
+how = "Joint round J22 after R51a (reports/r51a-cartilage-short-time-law.md, reports/joints-j22.md): a Fung fit over 0-30 % strain (8.95, rms 0.045 MPa; R51a's arithmetic) to the Yeoh law robinson2016cartilage fitted to 32 human knee control plugs pressed unconfined on their bone at 20 %/s (C10 1.7, C20 3.9 MPa), rounded to 9.0. A = S/B (1.43 MPa with kahmann2023's S = 12.86 MPa) keeps the slope at zero depth at the small-strain law's."
+why = "The large-strain law stiffens 1.29-fold from 10 to 30 % strain; human cartilage loaded within a second stiffens about 6.4-fold (robinson2016cartilage), and the bovine and canine analogues agree on B (8.4-11.5). No short-time elbow tissue test exists, so the knee's shape is transferred to the elbow's thin layers (judged; data request 1.R51a). The law's validity bound is the measured range, 30 % of the thickness. Staged: joint round J22's confirming run passed the curl (17.9 % overlap) but regressed kahmann2023's and markolf1998's rigs of the seated elbow, whose radial head bears on too small an area, so the toggle ([contact.stiffening] on) is off."
+evidence = "analogue only"
+sensitivity = "Joint round J22: the curl's deepest overlap 20.3 / 17.9 / 16.1 % and peak pressure 5.09 / 5.75 / 6.33 MPa at B 6 / 9 / 12 (25.9 % and 3.86 MPa with the large-strain law); kahmann2023's radial share at 1000 N in 60 deg pronation 87.7 / 93.2 / 95.8 % (67.0 % with the large-strain law; band 39.0-75.4)."
+[[parameter.candidates]]
+source = "robinson2016cartilage"
+value = "B 8.95 (Fung fit to the pooled control Yeoh curve over 0-30 %, derived); tibia 8.90, femur 9.30; OA plugs 8.26"
+subjects = "human knee osteochondral plugs: cadavers 1 M / 2 F, 59 y; knee-replacement patients 4 M / 6 F, 70 y; sex per plug not given"
+method = "unconfined compression on bone at 20 %/s to 30 %, specimen-specific FE fits"
+used = true
+[[parameter.candidates]]
+source = "park2004cartilage"
+value = "B 8.4 (0.1 Hz) to 9.0 (40 Hz), derived from the incremental modulus against stress"
+subjects = "bovine femoral plugs, 12; sex not reported"
+method = "unconfined, load-controlled cyclic compression"
+[[parameter.candidates]]
+source = "li2021cartilage"
+value = "B 11.5 / 8.8 (medial / lateral, 10-30 %), 9.8 / 7.9 (10-40 %), derived from Table 1 tangents"
+subjects = "canine knees, 12 dogs, sex not reported"
+method = "unconfined compression at 5 %/s"
+
+[[parameter]]
 key = "elbow-spec.toml:contact.material.youngs_modulus_mpa"
 value = 6.0
 unit = "MPa"
 quantity = "Young's modulus of elbow cartilage in the elastic-foundation contact (the solid layers use the same)"
 derivation = "direct"
 how = "kahmann2023's best-fitting modulus of linear-elastic cartilage (tuned over 4-16 MPa, Poisson's ratio fixed at 0.4) in subject-specific finite-element models of eight elbows loaded axially to 1000 N, as printed; modelling round M-B (2026-11-16, finding cartilage-two-moduli) put it in the foundation as in the layers (cartilage-spec.toml). Until then the foundation used rahman2018mcl's 0.7 MPa (from Athanasiou 1991, not read). The foundation's pressure per depth is the confined modulus over the combined thickness: 12.86 MPa with 6 MPa and 0.4, against 23.6 MPa with 0.7 MPa and 0.495 before (our arithmetic)."
-why = "One cartilage material for both models of the joint surfaces, chosen by loading time: the validation tests load for seconds, nearer the short-time (instantaneous) moduli of knee cartilage (4.4-27 MPa) than its equilibrium ones (0.22-0.78 MPa); kahmann2023's is the one elbow-specific value, a joint-level fit. Elbow ligament round LG1 (2026-11-29; R40a, reports/r40a-cartilage-veins.md): the loading-time regime is stated. A 1 mm layer drains with a first-mode time of about 18-24 min (derived with cutcliffe2020's analogue permeability), and the model's quasi-static tests load for seconds, so the like-for-like value is the short-time one (kahmann2023's joint fit; knee tissue 4.4-27 MPa at 20 ms, shepherd1997). The equilibrium value recorded beside it is now the elbow's own, schenck1994's aggregate modulus 0.8 MPa with Poisson's ratio 0.07 (second-hand through sverrisdottir2019), in place of loy2018's glenohumeral 0.32 +/- 0.12 MPa (an analogue), which stays as a candidate. No default changes: 0.8 MPa belongs to holds of an hour or more."
+why = "One cartilage material for both models of the joint surfaces, chosen by loading time: the validation tests load for seconds, nearer the short-time (instantaneous) moduli of knee cartilage (4.4-27 MPa) than its equilibrium ones (0.22-0.78 MPa); kahmann2023's is the one elbow-specific value, a joint-level fit. Elbow ligament round LG1 (2026-11-29; R40a, reports/r40a-cartilage-veins.md): the loading-time regime is stated. A 1 mm layer drains with a first-mode time of about 18-24 min (derived with cutcliffe2020's analogue permeability), and the model's quasi-static tests load for seconds, so the like-for-like value is the short-time one (kahmann2023's joint fit; knee tissue 4.4-27 MPa at 20 ms, shepherd1997). The equilibrium value recorded beside it is now the elbow's own, schenck1994's aggregate modulus 0.8 MPa with Poisson's ratio 0.07 (second-hand through sverrisdottir2019), in place of loy2018's glenohumeral 0.32 +/- 0.12 MPa (an analogue), which stays as a candidate. No default changes: 0.8 MPa belongs to holds of an hour or more. R51a (2026-11-30; reports/r51a-cartilage-short-time-law.md) corrects the loading time: kahmann2023's fit is not to a response over seconds. Its rig (read in full) loaded the humerus at 0.6 mm/min after 30 preconditioning cycles between 10 and 100 N, then from 10 N to 100 N and in 100 N steps to 1000 N and back, each step held 60 s while film pressure and displacement were recorded, the protocol repeated three times; the stiffness was linearised over the steps above 400 N. So the 6 MPa is a joint response after tens of seconds to minutes at each step (peak pressures changed less than 0.04 MPa over a 60 s hold), still short of the 18-24 min drainage time, so nearer the short-time than the equilibrium regime (judged). The film was conditioned to 110 % of 1.27 MPa, its expected highest pressure, so the measured 10.1 +/- 3.3 MPa peaks at 1000 N lie far beyond its calibration (extrapolated)."
 evidence = "one source"
 sensitivity = "With the foundation and lines at the built clearances (0.26 mm at the notch, 0.41 mm at the dish) the radial head's share of an axial load at 0 deg is 5.2/21.9/32.9/41.7 % at 100/250/500/1000 N, against 0.0/10.9/23.4/34.1 % with 0.7 MPa and 0.495, and the peak pressure at 1000 N 3.70 MPa (kahmann2023 10.1 +/- 3.3); liu2022mcl's laxity with the lines 2.68/2.46/2.28/1.75 deg at 30/60/90/120 deg (2.61/2.39/2.21/1.67 before; 4.76/3.70/2.52/1.17 measured). With 6 MPa and 0.495 (a confined modulus of 203 MPa) at one clearance of 0.26 mm the share would be 48.2/42.1/40.6/41.3 % and the peak 9.35 MPa (ligament-solid-report.md, round M-B)."
 [[parameter.candidates]]
@@ -993,16 +1020,31 @@ changes = "Adds a 100 N case to axial_load_against_kahmann_and_asik; the clearan
 
 [[parameter]]
 key = "elbow-spec.toml:seated.dish.radius_mm"
-value = 12.3
+value = 20.6
 unit = "mm"
 quantity = "Radius of the radial head's dish (cartilage surface) in the seated elbow"
-derivation = "direct"
-how = "The median of griswold2023's MRI measurement; the dish is a sphere of this radius through the rim of the atlas dish."
-why = "The atlas dish fits a sphere of about 19 mm (R14m section 1.3), too flat to seat; the measured value replaces it."
-evidence = "one source"
+derivation = "pooled"
+how = "A spherical cap through the dish's measured depth at the cartilage (luenam2021, 2.03 mm) and its measured diameter with cartilage (farr2023, mean of 17.1 and 18.6 mm): (8.925^2 + 2.03^2) / (2 x 2.03) = 20.6 mm (joint round J23)."
+why = "Joint round J23 read griswold2023 in full: its 12.3 mm, used from R14m to J22, is the radius of the head's convex peripheral rim at the proximal radio-ulnar joint, not of the dish. The dish's own measured curvature (farr2023 21.1 and 18.7 mm; swieszkowski2001 20.27 mm) and the atlas's 19.3 mm agree with the derived value."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "farr2023"
+value = "dish diameter 17.1 +/- 1.9 (min), 18.6 +/- 1.9 mm (max), direct; facet radius 21.1 +/- 3.7 (photograph), 18.7 +/- 3.9 mm (CT)"
+subjects = "22 radii of 11 fresh donors (4 F, 7 M), 78.5 +/- 11.0 y; no values by sex"
+method = "dissection, caliper and CT"
+[[parameter.candidates]]
+source = "luenam2021"
+value = "dish depth at the cartilage 2.03 +/- 0.20 mm"
+subjects = "8 elbows of 7 formalin cadavers (4 M, 3 F)"
+method = "CT arthrography"
+[[parameter.candidates]]
+source = "swieszkowski2001"
+value = "largest radius of the concave surface 20.27 +/- 4.61 mm"
+subjects = "17 proximal radii of fresh male cadavers, 40-70 y"
+method = "coordinate measuring machine (abstract)"
 [[parameter.candidates]]
 source = "griswold2023"
-value = "radial head radius of curvature, median 12.3 mm (IQR 1.6); capitellum 11.9 mm (IQR 1.7)"
+value = "not the dish: radius of the head's convex peripheral rim 12.3 mm (IQR 1.6); capitellum 11.9 mm (IQR 1.7)"
 subjects = "83 patients (57 M, 26 F), 43 +/- 17 y"
 method = "in vivo MRI"
 
@@ -1096,11 +1138,11 @@ used = false
 
 [[parameter]]
 key = "elbow-spec.toml:seated.radial_play.*"
-value = "40 N moving the head 1.55 mm front to back and 0.7 mm sideways (25.8 and 57.1 N/mm); slides +/-6 mm; oval head 23.95 x 21.86 mm, its long axis at the notch at 33.46 deg of pronation; head centre 1.12 mm off the axis, lateral of it at 25 deg of supination (joint round 16 fitted 1.12 mm at -15 deg; joint round 17 re-fitted the pose on its re-fitted axis); a parallel damper of 0.5 N s/mm (joint round 5)"
+value = "40 N moving the head 1.55 mm front to back and 0.7 mm sideways (25.8 and 57.1 N/mm); slides +/-6 mm; oval head 23.95 x 21.86 mm, its long axis at the notch at 33.46 deg of pronation; head centre 0.4 mm off the axis, anterior of it in neutral rotation (lateral of it at -90 deg; joint round J24, measured; joint rounds 16-17 had fitted 1.12 mm at -25 deg), and the seated forearm axis's proximal point put that far from the fitted head centre so that the bone's head orbits; a parallel damper of 0.5 N s/mm (joint round 5)"
 unit = "N, mm, deg"
 quantity = "The radial head's play in its ring, on by default for the seated elbow"
 derivation = "constructed"
-how = "Stiffness: biewener2019 (read in full) whole-joint secants, R16 section 2. Oval and its orientation: deschrijver2019 (read in full; proposed for the registry), R17 section 1. Head-centre offset: 2 e sin(arc/2) with baeyens2006's 1.96 mm (abstract) over matsuki2010's 157 deg, R17 section 2.2; lateral of the axis from tay2010 (abstract); offset and pose fitted to every measured elbow and forearm rig (joint rounds 16 and 17, tools/research/jr16/rig_fit.py; R17 had 1.0 mm and a constructed neutral pose). Slide range chosen not to bind. Damper (joint round 5): the elbow's ligament damper, 0.5 N s/mm (rahman2018mcl, read in full; [ligament_law]), applied to the ring as to every other ligament."
+how = "Stiffness: biewener2019 (read in full) whole-joint secants, R16 section 2. Oval and its orientation: deschrijver2019 (read in full; proposed for the registry), R17 section 1. Head-centre offset (joint round J24): the forearm's rotation axis 0.0 mm radial and 0.4 mm posterior of the radial head's centre (oki2019, abstract: an input from an abstract, on the gap list), the rotation it was read in taken as neutral (judged); vanloon2025 (full) agrees within 0.51 mm. Before J24: 2 e sin(arc/2) with baeyens2006's 1.96 mm (abstract) over matsuki2010's 157 deg (R17 section 2.2), then offset and pose fitted to the rigs (joint rounds 16 and 17, tools/research/jr16/rig_fit.py), an orbit the bone did not follow (reports/joints-j24.md section 2). Slide range chosen not to bind. Damper (joint round 5): the elbow's ligament damper, 0.5 N s/mm (rahman2018mcl, read in full; [ligament_law]), applied to the ring as to every other ligament."
 why = "Joint round 4 (the owner's approval of 2026-11-18): R17 recommendations 1 and 6; the rigid radius rim-loads off neutral and cannot give the measured travel of the head."
 evidence = "several sources"
 
@@ -1153,6 +1195,53 @@ derivation = "numerical"
 how = "Chosen by looking at the atlas ulna; the fit's radius and misfit are reported in elbow-seated-report.md."
 why = "They select the articular head of one atlas subject and leave out the styloid."
 evidence = "not applicable"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.capitellum_offset.anterior_mm"
+value = 0.33
+unit = "mm"
+quantity = "The capitellum's centre against the forearm's rotation axis, front to back (positive anterior), the target of the seated ulna's seat"
+derivation = "pooled"
+how = "R52a (tools/research/r52a/capitellum_axis.py) on the nine MULTIS in vitro arms' own-mesh stage 1 bones: the centre of a sphere fitted to the capitellum against the line from the radial head's centre to the ulnar head's centre, front to back along the cross product of that line and the flexion axis; the mean of the women's mean (+1.59 +/- 1.21 mm, n 4) and the men's (-0.93 +/- 1.69 mm, n 5), sexes weighted equally (owner, 2026-11-29); SD 1.94 mm, of the equal mixture. Joint round J25 made the atlas ulna's seat meet it (with lateral_mm), as a condition on the notch's fit."
+why = "No open study measures the axis against the capitellum's centre front to back (R52a; galik2007's abstract gives side to side only). The radiological line studies (schamberger2024, vieider2026, sandman2016, geyer2025) agree in sign but read a line along the radius, not the axis. Sex and size cannot be separated with nine donors (r = -0.81 with the radial head's size; judged)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "+0.33 +/- 1.94 mm (sexes equal); F +1.59 +/- 1.21, M -0.93 +/- 1.69"
+subjects = "9 cadaver arms, 4 F / 5 M, 39-65 y, elbows straight, no muscle load"
+method = "CT bone surfaces (our own-mesh stage 1 segmentation), R52a's construction"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:seated.capitellum_offset.lateral_mm"
+value = 0.68
+unit = "mm"
+quantity = "The capitellum's centre against the forearm's rotation axis, side to side (positive lateral), the target of the seated ulna's seat"
+derivation = "pooled"
+how = "R52a as anterior_mm, side to side along the flexion axis made square to the forearm's: women +1.17 +/- 0.46 mm (n 4), men +0.20 +/- 0.71 mm (n 5), sexes weighted equally; SD 0.77 mm, of the equal mixture."
+why = "galik2007 (abstract, 13 cadaver arms under tendon loads, sex not given) puts the axis 1.4 +/- 1.9 mm medial of the capitellum's centre, which agrees. The atlas forearm, seated by the notch's fit alone, read +3.27 mm (+3.4 SD)."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "+0.68 +/- 0.77 mm (sexes equal); F +1.17 +/- 0.46, M +0.20 +/- 0.71"
+subjects = "9 cadaver arms, 4 F / 5 M, 39-65 y, elbows straight, no muscle load"
+method = "CT bone surfaces (our own-mesh stage 1 segmentation), R52a's construction"
+used = true
+[[parameter.candidates]]
+source = "galik2007"
+value = "the mean screw axis 1.4 +/- 1.9 mm medial of the capitellum's centre"
+subjects = "13 cadaver arms, sex not given"
+method = "tendon-driven forearm rotation at 90 deg of flexion, video markers (abstract)"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.capitellum_offset.sd_mm"
+value = [1.94, 0.77]
+unit = "mm"
+quantity = "SDs of the capitellum's place against the forearm axis (front to back, side to side), of the equal mixture of the sexes"
+derivation = "pooled"
+how = "R52a: the variance of the equal mixture, the mean of the two groups' variances plus the spread of their means. Printed in the report and used as the check's band (+/- 1 SD, judged) in real_elbow_seating."
+why = "The spread between donors is anatomy or posture, not reading error: two capitellum fits differ by 0.25 mm (within-donor SD) front to back (R52a section 1.4)."
+evidence = "one source"
 
 [[parameter]]
 key = "elbow-spec.toml:seated.fan.*"

@@ -327,3 +327,22 @@ bones = "models/imaging/multis-invitro/shape/stage3"
 # 15's weighted fit (the best candidate the builder can build; AIC's own choice moves the radius), the pisiform by
 # carpus round 7's relations and the thumb ray carried on the trapezium as hand H2l does (tools/research/ownmesh4/).
 carpus_seating = "models/imaging/multis-invitro/shape/stage3/fits/carpus_seating.json"
+
+# Elbow round E4 (reports/elbow-e4.md): the supinator's humeral part, staged in spec.toml
+# (`staged`). The volume split is ettema1998's assumption (Table 3 note b); no study measures it.
+[[variants]]
+name = "supinator-humeral"
+note = "Staged (elbow round E4): the supinator's humeral part as its own line, from the radial collateral ligament's humeral footprint centre (bernholt2020; calixto2015), with a third of the supinator's volume and the ulnar part two thirds (ettema1998's assumption)."
+muscles = ["supinator_humeral"]
+
+[[variants.sizes]]
+muscle = "supinator_humeral"
+volume_factor = 0.51023
+source = "ettema1998"
+locator = "A third of the supinator's factor 1.5307 (holzbaur2007vol's share): the humeral part's share of the cross-section as ettema1998 assumed it (Table 3 note b); not a measurement."
+
+[[variants.sizes]]
+muscle = "supinator"
+volume_factor = 1.02047
+source = "ettema1998"
+locator = "Two thirds of the supinator's factor 1.5307: the ulnar part, the rest of ettema1998's assumed split."

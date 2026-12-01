@@ -4165,3 +4165,185 @@ Report: `reports/gpu1-cuda-solver.md`. Branch from `feature/accurate-arm-baselin
 - **Checks:** PENDING_CHECKS_LEDGER
 - **Records:** chapter `arm/skin-and-fat.md` (section 6, section 10, summary), `tissue/fibres.md`, `arm/limits.md` (Fat), roadmap, book-pass items, `data-requests.md` 1.ST5. No new sources.
 
+## 2026-11-30 — Joint round J21: the real elbow's curl past its contact law's overlap limit
+
+- **Report:** `reports/joints-j21.md`. Release build in its own `target/`, at 45 W with other lanes running; no wall times compared. One research helper.
+- **Trace:**
+  - **Where.** The deepest overlap (0.49 mm, 26.2 %) is at the medial edge of the notch's coronoid half.
+  - **Why.** The grasp's medial flexors press the ulna onto the groove's medial wall. With the weight welded to the hand it is 19.6 % at 379 N.
+  - **Stage 4b's share** is the biceps's measured insertion. With the biceps taken back: 411 N, 24.9 %. With all four groups taken back: 412 N, 24.1 %.
+- **Joint force:** 22.1 × the weight. Models give 19.9 × (`king2019` via `meijering2023`) and 15.1 × (quasi-static, `varadarajan2019`/`kincaid2013`). No in vivo elbow measurement exists. Judged plausible.
+- **Limit and stiffness:**
+  - `DEEPEST` 0.25 was chosen on 2026-11-13 for the linear law. Under the large-strain law it is a 3.70 MPa pressure cap (derived).
+  - `kahmann2023`'s own film peak is 10.1 ± 3.3 MPa at 1000 N.
+  - Measured cartilage stiffens ten-fold from 10 to 30 % at 5 %/s (`li2021cartilage`); the law stiffens 1.3-fold.
+- **Fixes weighed, none adopted:**
+  - the measured thickness map gives 27.2 %, because the layer is thinner at the deep point;
+  - 2.2 mm gives 25.0 %;
+  - the seated elbow went deeper (rounds 3–5);
+  - a strain-stiffening law is the owner's question.
+
+  The limit was not moved, and the curl fails honestly.
+- **Code:** `real_elbow.rs` prints the contact map. `KENOMA_ARM_JSON` and an `ELBOW_DEFINITION` path select survey variants. `DEEPEST`'s comment and the lab record the trace. No model file changed.
+- **Records:** `reference/sources/j21.toml` (3 new); `data-requests.md` 1.J21; `book-pass-numbers.md` "J21"; roadmap (elbow cartilage row).
+
+## 2026-11-30 — Elbow round E2: ECRB's line at Bernholt's proximal point (the lead's decision on R50a)
+
+Branch `worktree-agent-a9987a1899ee8a716` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `f68bb4c4` (R50a merged). Report: `reports/elbow-e2.md`. No helper; shared `target/`, release profile, 45 W, other lanes running (GPU1, T22, ST5, J21).
+
+- **Change:** ECRB's line origin `site` in `models/arm/spec.toml` from Bernholt's midpoint (EL −10.3, 11.85, −2.3; constructed) to its proximal point (EL +0.1, 5.5, −3.7), `kind = "judged"` (the point measured; its use as the line's origin judged). 0.6 mm from the staged body's tendon-of-origin point. Slack length 195.1 → 205.4 mm. The build report's Gray paragraph (from `spec.toml`) rewritten on p. 456.
+- **Confirming run:** +0.7 / +4.58 / +4.96 / +4.40 mm at 0 / 60 / 85 / 110° mid-prone (R50a derived −0.2 / +4.3 / +5.1 / +4.9); palm up 0.0 / +4.3 / +5.0 (90°) / +4.7.
+- **Tests:** new `the_ecrb_line_turns_the_elbow_as_ettemas_three_arms_do` (passes, mid-prone and ±30° mean); Gray check renamed `ecu_and_extensor_digitorum_assist_elbow_extension_as_gray_says`, ECRB out, p. 456 cited (passes); new print `ecrb_sarcomere_change_with_elbow_beside_lieber_1997` (model −0.26 µm 0 → 95°, groups −0.17 / +0.19 to +0.21). The staged body's Ettema test re-run on the rebuilt `tissue-forearm.json`: passes, +4.3 / +5.0 / +4.7 mm.
+- **Re-judged:** Holzbaur wrist extension 0.454 passes its model-own window (0.45–0.70) by 0.004, not agreement; stage 4b's fault-pass verdict (misread Lieber) withdrawn. Holzbaur elbow extension 0.806 (flexion 0.94), model-own window. Relaxed rest 51.4° (−2.16 SD), fails; ECRB's relaxed pull +0.004 N·m, the muscles' zero 53.5 → 53.8°.
+- **Re-pinned (model-own, comments name E2):** 13 tests (`atlas_forearm` levers pin, `atlas_shoulder` ×2, `arm.rs` ×3, `arm_catchup` beside-the-bodies, `arm_part` ×5, `joints` real-elbow levers), and the model-own quotes in front of two base failures after merging J21 (`real_elbow` curl: overlap 26.2 → 25.9 %, still past `DEEPEST`; `joints` real-elbow holding 168 → 167 N, still failing on the measured failure strain). No measured test loosened.
+- **Tissue:** `tissue-forearm.json` changed (ECRB's cut follows the line's first span; caps 77.3 → 78.3 and 99.3 → 97.4 mm²); `tissue.json` unchanged. For tissue round 22.
+- **Chapters:** `muscle/moment-arms.md` (ECRB section), `muscle/whole-arm-1d.md`, `arm/anatomy.md`, `arm/scaling.md`, `arm/carpus.md`, `solving/line-and-tissue.md`, `joints/passive-elbow.md`, `arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`.
+- **Checks:** workspace (release, after merging GPU1) **1,549 passed, 46 failed, 141 ignored**, the 46 all failing on the base too (42 against measurement or a source); clippy (`biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; rustfmt on the changed tests; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,610 ok (after merging GPU1 and J21); `./book/build.sh` built; labcheck 113, 0 failed. Proofs not touched; the long tissue curl not run.
+- **Records:** `book-pass-numbers.md` "E2"; roadmap (stage 4b's R50a line; E1's next steps: ECU against Ettema); probe outputs `tools/research/e2/`. No new sources.
+
+## 2026-11-30 — Research lane R51a: a short-time cartilage contact law and its validity bound
+
+- **Report:** `reports/r51a-cartilage-short-time-law.md`. Low-resource: no cargo, build or test run; the arithmetic is in short Python scripts. One research helper (in vivo strains).
+- **Measured shape:**
+  - Human knee cartilage at 20 %/s to 30 % (`robinson2016cartilage`, full) stiffens 6.4-fold from 10 to 30 %; a Fung fit gives B 8.95.
+  - Bovine (`park2004cartilage`) 8.4–9.0 and canine (`li2021cartilage`) 7.9–11.5 agree.
+  - The model's −ln law stiffens 1.29-fold. No elbow short-time tissue test exists.
+- **In vivo:**
+  - knee gait 23 %, lunge 24–30 %, ankle 34.5 %;
+  - held knee stance 5.4 % at 1 s and 10.5 % at 50 s;
+  - dualMRI by sex (`chan2016dualmri`);
+  - no elbow study.
+- **Proposed law:** p = A (e^{Bx} − 1).
+  - B 9.0 (derived from the human curve). A = S/B = 1.43 MPa, which keeps `kahmann2023`'s small-strain slope.
+  - Valid to x = 0.30, the measured human range (19.8 MPa).
+  - A one-contact indicator (judged) puts the curl near 20 % and 7 MPa.
+  - The build step and the tests to re-run are in section 5; the owner's question is in section 6.
+- **`kahmann2023`'s loading time:**
+  - 0.6 mm/min, 100 N steps each held 60 s, three repetitions; stiffness linearised above 400 N.
+  - The film was calibrated to about 1.4 MPa, so its 10.1 MPa peaks are extrapolated.
+  - The "seconds" wording is corrected in the register (`cartilage.toml`, `elbow.toml`) and the registry note. The spec and JSON notes are left for the build round.
+- **Records:** `reference/sources/r51a.toml` (12 new); `data-requests.md` 1.R51a; roadmap (elbow cartilage row). Sources check: 2,622 ok.
+
+## 2026-11-30 — Elbow round E3: every forearm muscle Ettema strung, like for like
+
+Branch `worktree-agent-a728dbceca4d68821` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `7cd29e64` (E2 merged). Report: `reports/elbow-e3.md`. One research helper; shared `target/`, release profile, 45 W, other lanes running (GPU2, T22, ST5, R51a).
+
+- **Tests (`atlas_forearm.rs`, ECRB's criterion on one shared helper):** new line tests against `ettema1998` for brachioradialis (BR-p and BR-d together; passes), ECRL (passes), PT (fails at 60°: 14.7 against 17.4–37.4 mm), FCR (fails at 60 and 85°: 11.4 and 12.7 against at most 4.0 and 7.8), FCU (fails at 110°: 8.4 against at most 7.3) and ECU (fails at all three on sign: −5.5 / −4.9 / −3.4 against 1.3–15.9). ECRB's test moved onto the helper (same values). The Gray check is now `extensor_digitorum_assists_elbow_extension_as_gray_says` (ECU out: Gray p. 456 against Ettema's direct measurement).
+- **Traced (derived, `tools/research/e3/strings.py`):** ECU's whole measured footprint (`bernholt2020`) lies 3.7–9.0 mm below the axis and every point extends; Ettema's fitted ECU screws sit 4–13 mm above the axis beside their ECRB screws; with the axis at `gan2024`'s measured exit it still extends at 60 and 85°. FCR and FCU keep the atlas origins (no muscle-specific medial footprint; Frangiamore's common centre improves FCR, still failing, and worsens FCU). PT is at its measured centre and matches Murray's peak. No origin moved.
+- **Triceps:** `sugisaki2010` still closed; `murray2002` Fig. 5 (open; 10 arms, 5 M 5 F; the helper's eye reading) falls from a median 22 mm at 60° to 17 at 119°; the model's 24.5 / 22.8 mm heads lie above every arm at 90 and 119°. Build change proposed (report section 5), not built.
+- **Data:** 53 elbow rows of `a_ettema1998_table2_elbow_forearm_moment_arms.csv` restored from R14n's local copy (`tools/research/e3/restore_rows.py`).
+- **No model file changed;** `tissue.json` and `tissue-forearm.json` untouched.
+- **Checks:** workspace (release) **1,551 passed, 50 failed, 141 ignored**: E2's 46 by name plus the 4 new failing lines; nothing re-pinned. Clippy (`biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; rustfmt clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,612 ok; `./book/build.sh` built (usual warnings); labcheck 113, 0 failed.
+- **Records:** `reference/sources/elbow-e3.toml` (`gan2024`, `gerbeaux1996`); `data-requests.md` 1.E3; `book-pass-numbers.md` "E3"; roadmap (elbow follow-ups).
+
+## 2026-11-30 — Joint round J22: R51a's strain-stiffening cartilage law, built, run and left staged
+
+Branch `worktree-agent-a4e02fce8dc61601c` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `b971bc1b` (R51a merged); E3 (`f6055a23`) merged before the workspace run. Report: `reports/joints-j22.md`. No helper; own `target/`, `measure` profile, 45 W, other lanes running (GPU2, T22, ST5, E3).
+
+- **Built:** `FoundationLaw::Exponential { stiffening, scale }` (p = A (e^{Bx} − 1), exact tangent `Foundation::stiffness_at`; A = S/B by `exponential_matching`), behind `elbow-spec.toml` `[contact.stiffening] on` (**off**), B 9.0 (derived, `robinson2016cartilage`). The DRUJ contact and the olecranon stop take the humero-ulnar cartilage's law. The overlap bound is the law's own (`CartilageDefinition::deepest_valid_overlap`): 0.30 for the stiffening law (measured range), 0.25 kept for the large-strain law.
+- **Confirming run (toggle on):** the curl passes, 17.9 % at 5.75 MPa (B 6: 20.3 %; B 12: 16.1 %; welded hand 14.1 %). The seated rigs regress: T4k 67.0 → 93.2 % (FAIL), Markolf varus 15.3 → 0.6 % (out of 7–27), Roth intact secant 1.13 → 1.90, misfit 39.0 → 76.1. T4k's force–approach slope over 400–1000 N +110 %; no A from 0.2 to 1.43 MPa brings it within 12 % (the refit fails). In that rig the seated radiocapitellar contact is pressed through 58 % (large-strain, 12.4 MPa) or 36 % (stiffening, 39 MPa) of its thickness, past both bounds: its bearing area (17–32 mm² at 100 N, against `smithson2021`'s 76 ± 27) is the fault to fix first.
+- **Decision:** not adopted; nothing re-pinned; the curl fails on the quarter as before (25.9 %).
+- **Also:** `elbow-spec.toml`'s `kahmann2023` wording corrected (60 s steps, film calibrated to about 1.4 MPa, peaks extrapolated); `elbow.json`, `elbow-seated.json` regenerated. R51a's 10 and 20 % pressures corrected (2.09 and 7.21 MPa, not 2.11 and 7.80). T4k prints each contact's peak pressure and overlap. The lab's notice names the law's bound. The tissue model's bone contact is not reached.
+- **Checks:** workspace (measure, toggle off, after merging E3) **1,552 passed, 50 failed, 141 ignored**, E3's 50 plus this round's passing unit test; clippy (`biomech`, `biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; sources 2,624 ok (the exponent registered in `register/elbow.toml`); book built; labcheck 113, 0 failed.
+- **Records:** `data-requests.md` 1.J22; `book-pass-numbers.md` "J22"; roadmap (elbow cartilage row); `accuracy/disagreements.md`. No new sources.
+
+## 2026-11-30 — Elbow round E4: the triceps on the olecranon, Murray 2002 Fig. 5 digitised, the supinator's humeral part staged
+
+Branch `worktree-agent-a537aff42fe90627b` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `f6055a23` (E3 merged), merged again at `07ee1887` (J22). Report: `reports/elbow-e4.md`. One research helper (it started a sub-agent of its own for the supinator search, against the one-helper rule; recorded); shared `target/`, release profile, 45 W, other lanes running (GPU2, T22, ST5, J22).
+
+- **Data:** `murray2002` Fig. 5's ten triceps curves read twice, independently (mean |difference| 0.013 mm, largest 0.11 mm; sorted sets within 0.02 mm at 40–110°), into `a_murray2002_fig5_triceps_moment_arms.csv` with each curve's specimen and sex from Fig. 4 and Table 1 (C5/C8 one man and one woman, undetermined); the figure stays in `local/`. Ettema's S-p elbow rows restored from R14n's local copy.
+- **Build:** each triceps head wraps an ulna-fixed cylinder read off the model's ulna (`crates/arm_builder/src/olecranon.rs`: the bone's support square to the humerus over the elbow's range, or the trochlea's, plus half `keener2010`'s tendon, matched by a circle through the insertion); the humerus-fixed cylinders are gone. Levers 24.5–24.7 mm at 30° to 15.6–16.7 at 120°. `spec.toml` gains `staged` (built only by variants naming it); `supinator_humeral` staged (RCL centre, `bernholt2020`; `calixto2015`), variant `supinator-humeral`.
+- **Tests:** new `atlas_arm::the_triceps_lines_turn_the_elbow_as_murrays_ten_arms_do` (passes); two ignored supinator tests on the variant (both fail: 0.9–2.0 against 2.4–9.6 mm forearm, 0.1 against 4.5–21.8 mm elbow; stays staged); the tissue three-heads test also held to Fig. 5 per angle — its run stopped on the solver after 90° (relax did not settle), inside Fig. 5 at 30–90°.
+- **Moved:** Holzbaur extension 0.81 → 0.70 (model-own window re-pinned 0.6–0.8); Frey-Law straightening +0.42 to −1.04 SD (inside); Pinter extension +4.02 SD (fails, worse); rest 50.2° (−2.28 SD, fails); stiffness 0.589 (passes).
+- **Files:** `arm.json`, `build-report.md`, `tissue-volume.json` (+ report); `tissue.json` two rule strings only (tissue round 22 to merge); `tissue-forearm.json` unchanged.
+- **Checks:** workspace (release, after merging J22) **1,555 passed, 50 failed, 143 ignored**, the base's 50 by name; ten model-own pins re-pinned naming E4. After merging J23 and J24 (`52327f36`): both builder checks pass; the real elbow's suites and `joints` re-run with J24's verdicts (rest 49.9°); count by addition 1,554 / 51 / 144 (not re-run). Clippy (`arm_builder`, `biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; rustfmt clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,625 ok; `./book/build.sh` built; labcheck 113, 0 failed.
+- **Records:** `reference/sources/elbow-e4.toml` (`calixto2015`); register entries for the new spec parameters; `data-requests.md` 1.E4; `book-pass-numbers.md` "E4"; roadmap (elbow follow-ups); chapters moment-arms, passive-elbow, disagreements, whole-arm-1d, scaling, anatomy, real-elbow.
+
+## 2026-11-30 — Joint round J23: the rigs' validity check, the seated radial dish from its measured depth and diameter, the laws compared again
+
+Branch `worktree-agent-a6e49c401f1563839` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `07ee1887` (J22 merged). Report: `reports/joints-j23.md`. One research helper; own `target/`, `measure` profile, 45 W, other lanes running (GPU2, T22, ST5, E4).
+
+- **Built:** `ContactState::peak_overlap_share`; `RealElbow::overlap_checks`; `deepest_valid_overlap(law)` as the bounds' one owner. T4k's judged share, Markolf's three alignments (default forearm) and every Roth reading count only with every contact inside its law's bound. Solitro and T4h print validity. `radiocapitellar_contact_map_in_kahmanns_rig` (ignored diagnostic).
+- **Base, −ln law:** T4k's 67.0 % fails the check (radial head 61.7 %, ulna 30.8 % against 0.25); Markolf varus (ulna 96.5 %) and every Roth reading are fault passes.
+- **Traced:** the 17-32 mm² came from the seating test in the atlas's supination. Like for like (T4h) the area was 91 mm² against 76 ± 27, and in Kahmann's rig the whole dish bore at 12.35 MPa. The dish's 12.3 mm (`griswold2023`) is the head's convex rim, not the dish, so the dish rim-loaded in every rotation but its fit rotation.
+- **Adopted:** `[seated.dish] radius_mm` 12.3 → **20.6** (derived from `luenam2021`'s 2.03 mm depth and `farr2023`'s 17.1-18.6 mm diameter, both at the cartilage; `farr2023` new, CC BY). The dish is now 17.7 mm across with a half-angle of 25.5°; the radius's slide, the distal radio-ulnar joint and the olecranon stop are unchanged. On the −ln law: T6h 9 → 12 of 12, T5m 10 N passes; T2h, Markolf held (68.8 %) fail; misfit 39.0 → 50.5.
+- **Comparison on the corrected dish:** the curl passes on the stiffening law (17.9 %) and fails on −ln (25.9 %). T6h at 0°, +45° regresses honestly, 47.0 → 40.7 mm² (band 44-110; B 6 40.6, B 12 39.3). T4k fails under both laws (−ln 69.7 % at 66 % overlap; stiffening 100 % at 38.8 %, 45.7 MPa). **Not adopted**; the toggle stays off and nothing is re-pinned.
+- **For the lead:** the seat through rotation. The radial head pre-loads in pronation (Geyer's neck about 2 mm too volar; head travel 1.28 against 1.96 mm).
+- **Checks:** workspace (measure, toggle off) **1,551 passed, 51 failed, 142 ignored**: J22's 50 plus T4k on the new validity check (one more ignored: the map diagnostic); clippy (`biomech`, `biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,625 ok; `book/build.sh` built (usual warnings: mdbook-katex version, `<run>` tag, search index size); labcheck 113 laboratories, 0 failed.
+- **Records:** `data-requests.md` 1.J23; `book-pass-numbers.md` "J23"; roadmap (elbow cartilage row); `accuracy/disagreements.md`; `reference/sources/joints-j23.toml` (`farr2023`).
+
+## 2026-11-30 — Joint round J24: the radius through forearm rotation
+
+Branch `worktree-agent-aa21f706f7b087ee3` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `28968db4` (J23 merged). Report: `reports/joints-j24.md`. One research helper; own `target/`, `measure` profile, 45 W, other lanes running (GPU2, T22, ST5, E4).
+
+- **History:** the neutral fit rotation is R15's judgement (`geyer2025`), approved by the owner on 2026-11-17 and built by joint round 3. Not changed. The evidence: the dish stands clear only in its fit rotation because the capitellum's centre lies 3.3–3.8 mm off the head's line, so no single fit rotation removes the pre-load. Owner question: keep the neutral fit, or fit for the least gap over the measured arc?
+- **Traced (Geyer, extension, the default play):** the neck line reads −1.87 mm in pronation (measured +0.7). It is made of three parts:
+  - (a) the forearm axis passes 1.5 mm in front of the capitellum's centre, where `schamberger2024` (by sex), `vieider2026` and `sandman2016` put the radius 0.4–1.8 mm behind it, so about 2.5 mm off (atlas placement; no measurement of the axis itself);
+  - (b) T5's neck line is 7.2° off the axis (5.1 ± 2.2°; `oki2019`: the proximal 16 % lies along the axis), a 4.5 mm cone at the capitellum;
+  - (c) the rim pre-load in pronation pushes the forearm back 1.7 mm.
+  - `gan2024` is the flexion axis, not the forearm's.
+- **Found:** the play's fitted 1.12 mm head-centre orbit existed only in its reading. The bone turned about its fitted head centre, and the spring's sideways rest moved the whole radius by minus the orbit's sideways part. About 2 mm of the head's reported front-to-back travel was virtual (derived).
+- **Adopted (measured anatomy, after a confirming run):** the forearm axis's proximal point lies `oki2019`'s offset from the fitted head centre (0.0 mm radial, 0.4 mm posterior; `vanloon2025` within 0.51 mm). The play's centre is 0.4 mm, lateral at −90° (was 1.12 mm at −25°, fitted). `slide_directions` is the frame's one owner. The seat rule re-fitted the dish: slide 0.82 mm (was 0.66); dish axis 18.9° off the forearm axis (was 16.2°); capitellum 3.82 mm off the head's line.
+  - **Geyer** +0.39 / −1.87 mm (was +0.66 / −2.04), change 2.26 mm (inside 0.8–2.6), FAIL.
+  - **The head's own travel** is 0.89 mm, backwards in pronation (`baeyens2006` FAIL). `kim2011`'s 0.89 / 1.39 mm pass is judged a fault pass.
+  - **T4k** 66.7 %, invalid (radial head 67.2 %). Markolf 20.8 (invalid) / 67.0 / 75.1; T4h 64.1 % pass; T6h 12 of 12; T2h FAIL.
+  - **New failure:** T2 for the rigid-radius option at 90°.
+  - **Olecranon stop:** solver tolerance 1e-7 J (named J24); reads −3.2°.
+- **Stiffening law (toggle):** not adopted. T6h at 0°, +45° falls 51.2 → 43.3 mm² and Eckstein's 1,280 N outline fraction falls 52.8–57.1 → 40.1–44.8 %, both valid.
+- **Checks:**
+  - workspace (measure) **1,551 passed, 51 failed, 142 ignored**, as J23 (T2's rigid-option failure is in an ignored test);
+  - clippy (`biomech`, `biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean;
+  - `arm_builder --check` and `--volume --check` pass;
+  - `sources.py check` 2,630 ok;
+  - `book/build.sh` and labcheck: see the report.
+  - The tissue model is not reached (`tissue.json`, `elbow.json` unchanged).
+- **Records:** `data-requests.md` 1.J24; `book-pass-numbers.md` "J24"; roadmap (elbow cartilage row); `reference/sources/joints-j24.toml` (`oki2019`, `vanloon2025`, `schamberger2024`, `sandman2016`, `vieider2026`); register `seated.radial_play.*`.
+
+
+## 2026-11-30 — Research lane R52a: the capitellum's centre against the forearm axis, on MULTIS CT
+
+Branch `worktree-agent-aa0a05ab50fa80939`, fast-forwarded to `feature/accurate-arm-baseline` (J24 merged). Report: `reports/r52a-capitellum-forearm-axis.md`. One research helper; Python only, plus one variant build (measure profile, 45 W, other lanes running).
+
+- **Measured** (`tools/research/r52a/capitellum_axis.py`, on own-mesh stage 1's committed bones; 4 F, 5 M, cadavers, straight elbows): C lies **+0.33 ± 1.94 mm anterior, +0.68 ± 0.77 mm lateral** of the forearm axis (radial head centre to ulnar head), sexes equal; F +1.59 / +1.17, M −0.93 / +0.20; +0.73 anterior with `oki2019`'s 0.4 mm. Repeatability: two capitellum fits 0.25 mm within-donor SD front to back, two head-centre readings 0.21 mm; distal point and side axis ≤ 0.15 mm.
+- **Compared:** the seated atlas has −1.61 / +3.27 (C 3.64 mm off the axis; −1.0 SD, +3.4 SD); the mean-bones variant +0.12 / −0.33. `galik2007`'s 1.4 ± 1.9 mm medial axis agrees side to side; no open study gives the axis front to back (Galik, Oki, Hackl closed; `data-requests.md` 1.R52a).
+- **Proposed:** a like-for-like check at the donors' mean (±1 SD, judged); re-seat the atlas forearm (derived: 1.9 mm forward, 2.6 mm medial, through the ulna's seat or the axis's proximal point) or take the variant's placement; the dish tilt then falls from 18.9° to about 4° and the aim point's travel over ±77° from 4.5 to 2.3 mm (derived). The owner's neutral-fit rule is not contradicted and matters less after the re-seat (judged; an owner question once re-seated).
+- **Found:** the mean-bones variant stops building on J24's seat (stage 4a's `elbow-druj.json` fitted on another seat).
+- **Checks:** `sources.py check` 2,631 ok. No Rust, book or proof file changed.
+- **Records:** `data-requests.md` 1.R52a; roadmap (elbow cartilage row); `reference/sources/r52a.toml` (`hackl2015rcl`).
+
+
+## 2026-11-30 — Joint round J25: the forearm seated where the capitellum's centre was measured against its axis
+
+Branch `worktree-agent-af8aea8a7bd96f293` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `c251f617` (R52a merged); `92157c78` merged before the workspace run. Report: `reports/joints-j25.md`. No helper; own `target/`, `measure` profile, 45 W, other lanes running (GPU2, T22, ST5).
+
+- **Check (measured, like for like):** `real_elbow_seating::capitellum_centre_against_the_forearm_axis_r52a`, C against the seated forearm axis at the nine MULTIS donors' mean, sexes equal: +0.33 ± 1.94 / +0.68 ± 0.77 mm, band ±1 SD (judged). Sex and size cannot be separated (r = −0.81 with head size). Base −1.61 / +3.27 (FAIL); mean-bones variant +0.12 / −0.33 (FAIL by 0.24 mm, independent).
+- **Adopted (derived seat):** `[seated.capitellum_offset]` (`multis-simtk`; register entries). The ulna's seat is the notch's fit made subject to C at that mean against the axis fitted on the moved bones (penalty raised in steps, three refits; miss < 0.01 mm). The proximal-point route would contradict `oki2019`. Against the notch's fit alone the forearm turns 5.25° and the radial head moves 2.74 mm; the notch's scatter is 0.48 → 0.70 mm rms. `reseat = false` reproduces J24 byte for byte.
+  - **Geometry:** dish 3.2° off the axis (was 18.9°), head on neck 4.3°, reference gap +0.31 mm (was −1.58).
+  - **Re-fitted by their committed scripts:** DRUJ contact (clearance 2.32 mm), olecranon stop (layer meets +1.23°, was −1.58°), membrane paths and restraints; `druj_axis.py` misfit 13.14 at no move.
+- **Fit rotation (owner's rule kept):** rigid least-gap spread over the arc 0.11 mm fitted at neutral (0.13 / 0.20 at ∓45°); J24's seat 1.96 (2.99 / 3.36). With the play, the 60° pre-load −0.155 → −0.032 mm. Printed in `elbow-seated-report.md`.
+- **Variant:** own-mesh stage 4a's DRUJ, olecranon and membrane fits re-run on J24's seat (`collect_fits.py`); it builds; `reseat = false` in its `fits/elbow-spec.toml`.
+- **Re-runs (base → J25):**
+  - **New honest failures** (all contacts valid): Smithson T4h share 64.1 → 78.8 % (44.8–70.8); T6h 12 → 7 of 12.
+  - **Fault pass removed:** `kim2011` 0.89 / 1.39 → 0.42 / 0.61 mm, FAIL.
+  - **Geyer:** +0.39 / −1.87 → +2.77 / −2.01 (supination now in band; along the axis +0.51 / −0.09).
+  - **Others:**
+    - Kahmann 68.5 %, invalid (olecranon at 54 %);
+    - Markolf 23.2 (invalid) / 71.4 / 82.0;
+    - T3o 56.1–61.3 % pass;
+    - olecranon −1.4° pass;
+    - relaxed rest 51.3°;
+    - T2's rigid option passes again.
+  - **Ignored and worse:** axes 0.3 mm apart (`veeger1997` about 4), carrying angle −1.9°. The model centres C on the flexion axis; the donors' C lies 1.9–4.3 mm off it (next question).
+- **Stiffening law (toggle):** not adopted. T3o 56.1–61.3 → 42.0–47.3 % (FAIL) and T6h 7 → 4 of 12 regress, valid. Curl 17.9 % on it.
+- **Checks:**
+  - workspace (measure) **1,555 passed, 51 failed, 144 ignored**: the 51 are E4's by-addition list, and the one more pass is the new check;
+  - clippy (`biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean;
+  - `arm_builder --check` and `--volume --check` pass;
+  - `sources.py check` 2,632 ok;
+  - `book/build.sh` built; labcheck 113, 0 failed.
+  - The tissue model is not reached (`tissue.json`, `arm.json`, `elbow.json` unchanged).
+- **Records:**
+  - `data-requests.md` 1.J25;
+  - `book-pass-numbers.md` "J25";
+  - roadmap (elbow cartilage row);
+  - register `seated.capitellum_offset.*`.

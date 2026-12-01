@@ -1,0 +1,129 @@
+# Research lane R51a (2026-11-30): a short-time cartilage contact law fitted to measured stiffening,
+# its validity bound, in vivo cartilage strains, and kahmann2023's loading protocol
+# (docs/plans/accurate-arm-baseline/reports/r51a-cartilage-short-time-law.md). Format: README.md.
+# "R51a helper" marks what the lane's one research helper read. Downloads sat in fresh /tmp directories
+# and are not committed.
+
+# ------------------------------------------------- tissue tests at short times, to large strain
+
+[robinson2016cartilage]
+citation = "Robinson DL, Kersh ME, Walsh NC, Ackland DC, de Steiger RN, Pandy MG (2016). Mechanical properties of normal and osteoarthritic human articular cartilage. Journal of the Mechanical Behavior of Biomedical Materials 61:96-109."
+doi = "10.1016/j.jmbbm.2016.01.015"
+url = "https://minerva-access.unimelb.edu.au/server/api/core/bitstreams/8a43e263-4dab-542f-8cd4-973f7a872383/content"
+read = "full"
+verified = "2026-11-30"
+licence = "author manuscript in the University of Melbourne's Minerva Access repository; no licence printed"
+licence_class = "unknown"
+notes = "Read in full (author manuscript). Human knee osteochondral plugs, 3 mm cores, cartilage on its bone, unconfined compression against glass at 20 %/s to 30 % engineering strain (rates and strain chosen from liu2010gait's walking), side and contact cameras; specimen-specific FE fits with incompressible neo-Hookean and Yeoh cartilage. Donors: 3 cadaver knees (1 M, 2 F, 59.1 +/- 7.2 y, arthroscopically normal) and 10 TKA patients (4 M, 6 F, 69.7 +/- 9.3 y); controls are plugs graded OARSI 0-1 from either source (n = 32: tibial 10, femoral 22); sex per plug not given. Table 1, controls: neo-Hookean mu 6.0 +/- 1.6 MPa (tibia 6.2 +/- 1.1, femur 5.7 +/- 1.8); Yeoh C10 1.7 +/- 0.8, C20 3.9 +/- 3.4 MPa (tibia 2.0/4.5, femur 1.4/3.6); thickness 2.2 +/- 0.3 mm; OA plugs C10 1.1, C20 2.0. The neo-Hookean law over-predicts force at low strain and under-predicts it at high strain; the Yeoh law reproduces it at all strains to 30 %. Quotes henak2014hip's hip neo-Hookean mu 4.9 +/- 2.0 (femoral head) and 6.4 +/- 2.6 MPa (acetabulum). R51a (our arithmetic): the Yeoh controls in uniaxial compression give 1.31, 4.26, 11.8 MPa nominal at 10, 20, 30 %; the tangent rises 6.4-fold from 10 to 30 %; a Fung fit p = A (exp(B e) - 1) over 0-30 % gives B 8.95 (tibia 8.9, femur 9.3) with A 0.86 MPa, rms 0.045 MPa. The human shape behind R51a's proposed contact law."
+
+[park2004cartilage]
+citation = "Park S, Hung CT, Ateshian GA (2004). Mechanical response of bovine articular cartilage under dynamic unconfined compression loading at physiological stress levels. Osteoarthritis and Cartilage 12(1):65-73."
+doi = "10.1016/j.joca.2003.08.005"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:14697684%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract. Bovine distal femoral plugs (12, 3 mm), load-controlled cyclic unconfined compression at 0.1-40 Hz to 4.8 MPa Cauchy stress. Incremental dynamic modulus 14.6 +/- 6.9 MPa at zero stress and 48.2 +/- 13.5 MPa at 4 MPa (0.1 Hz); 28.7 +/- 7.8 and 64.8 +/- 13.0 MPa at 40 Hz; peak strain 15.8 +/- 3.4 % at 0.1 Hz, 8.7 +/- 1.8 % at 40 Hz. R51a (our arithmetic): a modulus rising linearly with stress is a Fung law with B = dE/dsigma, 8.4 (0.1 Hz) and 9.0 (40 Hz); it predicts 14.2 % strain at 4 MPa at 0.1 Hz. An analogue for the shape (bovine)."
+
+[deneweth2013]
+citation = "Deneweth JM, Newman KE, Sylvia SM, McLean SG, Arruda EM (2013). Heterogeneity of tibial plateau cartilage in response to a physiological compressive strain rate. Journal of Orthopaedic Research 31(3):370-375."
+doi = "10.1002/jor.22226"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:22952052%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract. 21 tibial plateau sites of 8 non-osteoarthritic female cadaver knees (41-54 y), unconfined compression at 100 %/s; tangent modulus at 10 % strain differs by region in a common pattern. The companion paper (Deneweth, McLean, Arruda 2013, J Biomech, doi 10.1016/j.jbiomech.2013.04.014, abstract) fits a transversely isotropic chain model to the non-linear curves. Values only in the closed full texts: a lead for the female human curve at walking rates (data-requests 1.R51a)."
+
+[henak2014hip]
+citation = "Henak CR, Kapron AL, Anderson AE, Ellis BJ, Maas SA, Weiss JA (2014). Specimen-specific predictions of contact stress under physiological loading in the human hip: validation and sensitivity studies. Biomechanics and Modeling in Mechanobiology 13(2):387-400."
+doi = "10.1007/s10237-013-0504-1"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:23736783%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "PMC author manuscript (PMC3859708; our tools were refused by the PMC browser check)"
+licence_class = "closed"
+notes = "Abstract. Five cadaver hips: instantaneous compression of healthy human hip cartilage by region, neo-Hookean and Veronda-Westmann fits; acetabular cartilage stiffer than femoral, lateral stiffer than medial; FE contact stresses within 25 % RMS of film. Second-hand through robinson2016cartilage: neo-Hookean mu 4.9 +/- 2.0 MPa (femoral head) and 6.4 +/- 2.6 MPa (acetabulum). The Veronda-Westmann constants (a second exponential shape) are in the full text."
+
+[barker2001]
+citation = "Barker MK, Seedhom BB (2001). The relationship of the compressive modulus of articular cartilage with its deformation response to cyclic loading: does cartilage optimize its modulus so as to minimize the strains arising in it due to the prevalent loading regime? Rheumatology (Oxford) 40(3):274-284."
+doi = "10.1093/rheumatology/40.3.274"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11285374%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract. 24 osteochondral plugs of 3 unembalmed human knees, in situ indentation under a walking-cycle load for over 1 h at 37 degrees C. Elastic strain fell exponentially with the instantaneous modulus: 0.18-0.36 below 4 MPa, 0.05-0.13 in stiffer plugs; viscous strain 0.02-0.22. Human cartilage under walking-like cyclic stress works at up to about a third of its thickness."
+
+[kerin1998]
+citation = "Kerin AJ, Wisnom MR, Adams MA (1998). The compressive strength of articular cartilage. Proceedings of the Institution of Mechanical Engineers Part H 212(4):273-280."
+doi = "10.1243/0954411981534051"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9769695%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract. Bovine cartilage-on-bone, flat impermeable indenters, 1 s linear load-unload ramps of increasing severity: surface failure at a nominal 14-59 MPa (mean 35.7 MPa). An analogue upper bound on short-time pressure before damage."
+
+# ------------------------------------------------- in vivo cartilage strain under load
+
+[hosseini2010]
+citation = "Hosseini A, Van de Velde SK, Kozanek M, Gill TJ, Grodzinsky AJ, Rubash HE, Li G (2010). In-vivo time-dependent articular cartilage contact behavior of the tibiofemoral joint. Osteoarthritis and Cartilage 18(7):909-916."
+doi = "10.1016/j.joca.2010.04.011"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20434573%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "PMC author manuscript (PMC2900485)"
+licence_class = "closed"
+notes = "Abstract read here; full text read by the R51a helper. 6 healthy knees (all men, 30-45 y), single-leg stance at full body weight held 300 s, dual fluoroscopy on MRI models; strain = overlap over the summed tibial and femoral thickness, peak local. Rapid rise in the first 20 s; after 50 s 10.5 +/- 0.8 % medial and 12.6 +/- 3.4 % lateral. Helper (full text): medial 4.0 +/- 1.3 % at 0 s, 5.4 +/- 1.7 % at 1 s, 8.3 +/- 1.2 % at 10 s, 12.1 +/- 1.4 % at 300 s; lateral 2.6 +/- 2.4 % at 0 s, 9.9 +/- 3.2 % at 10 s. The short-time in vivo strain under a held body weight."
+
+[chan2016dualmri]
+citation = "Chan DD, Cai L, Butz KD, Trippel SB, Nauman EA, Neu CP (2016). In vivo articular cartilage deformation: noninvasive quantification of intratissue strain during joint contact in the human knee. Scientific Reports 6:19220."
+doi = "10.1038/srep19220"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/srep19220&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Abstract read here; full text read by the R51a helper. 9 volunteers (5 M, 25.8 +/- 3.0 y; 4 F, 21.3 +/- 1.7 y), displacement-encoded MRI of the medial tibiofemoral joint under cyclic half-body-weight loading at the foot (1.4 s plateaus, about 65 cycles). Helper (full text): largest minimum principal strain by region, femur men -0.092 (0.020), women -0.103 (0.015); tibia men -0.081 (0.028), women -0.071 (0.014); shear dominant, up to about 12 %. Intratissue strain at a second's loading, both sexes reported."
+
+[zhang2018shoulder]
+citation = "Zhang H, Heckelman LN, Spritzer CE, Owusu-Akyaw KA, Martin JT, Taylor DC, Moorman CT, Garrigues GE, DeFrate LE (2018). In vivo assessment of exercise-induced glenohumeral cartilage strain. Orthopaedic Journal of Sports Medicine 6(7):2325967118784518."
+doi = "10.1177/2325967118784518"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1177/2325967118784518&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "CC BY"
+licence_class = "open"
+notes = "Abstract read here; full text read by the R51a helper (5 M, 3 F, 22-28 y; scan began within 3 min of 30 push-ups). Residual thickness strain after exercise, not under load: humeral head 17 +/- 6 %, glenoid 15 +/- 7 % (mean +/- 95 % CI), anterior glenoid 19 +/- 6 %, posterior 12 +/- 8 %. The nearest upper-limb in vivo cartilage strain; no elbow study was found."
+
+[rovedo2024]
+citation = "Rovedo P, Meine H, Hucker P, Taghizadeh E, Izadpanah K, Zaitsev M, Lange T (2024). Time-resolved quantification of patellofemoral cartilage deformation in response to loading and unloading via dynamic MRI with prospective motion correction. Journal of Magnetic Resonance Imaging."
+doi = "10.1002/jmri.28986"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1002/jmri.28986&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
+notes = "Abstract. 10 healthy men, 31.4 +/- 3.2 y; knee at about 40 degrees, 50 % body weight for 5 min in the scanner; strain = change in the patellofemoral bone-to-bone distance over the pre-load distance. Elastic (immediate) compression -12.5 +/- 3.1 %, viscous -7.6 +/- 1.5 %. Numbers only; non-commercial licence, so no copy in git."
+
+[bingham2008]
+citation = "Bingham JT, Papannagari R, Van de Velde SK, Gross C, Gill TJ, Felson DT, Rubash HE, Li G (2008). In vivo cartilage contact deformation in the healthy human tibiofemoral joint. Rheumatology (Oxford) 47(11):1622-1627."
+doi = "10.1093/rheumatology/ken345"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1093/rheumatology/ken345&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "PMC author manuscript (PMC2569133; refused to our tools)"
+licence_class = "closed"
+notes = "Abstract. 11 healthy knees (sex and age not in the abstract), quasi-static single-leg lunge, dual fluoroscopy on MRI models. Peak compartmental contact deformation least at 30 degrees (24 +/- 6 % medial, 17 +/- 7 % lateral) and largest at 120 degrees (30 +/- 13 % medial, 30 +/- 10 % lateral)."
+
+[wan2008ankle]
+citation = "Wan L, de Asla RJ, Rubash HE, Li G (2008). In vivo cartilage contact deformation of human ankle joints under full body weight. Journal of Orthopaedic Research 26(8):1081-1089."
+doi = "10.1002/jor.20593"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1002/jor.20593&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract. Living ankles, single-leg full body weight, dual fluoroscopy on MRI models: resting thickness tibia 1.43 +/- 0.15 mm, talus 1.42 +/- 0.18 mm (near the elbow's); peak contact strain 34.5 +/- 7.3 %; 42.4 +/- 15.7 % of the contact area above 15 %. The companion Li, Wan, Kozanek 2008 (J Biomech 41:128, doi 10.1016/j.jbiomech.2007.07.006, abstract): 4 ankles at 700-820 N, strain rose to 24-38 % within the first 20 s and was nearly steady after 50 s."

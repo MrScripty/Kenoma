@@ -34,9 +34,6 @@ const FAILURE_STRAIN: f64 = 0.082;
 /// The lab follows the joint up to this tip either way, in degrees. A
 /// forearm tipped further has left the joint.
 const LIMIT: f64 = 45.0;
-/// Overlap, as a share of the cartilage's thickness, beyond which the
-/// straight-line pressure law is not meant to be used.
-const DEEPEST: f64 = 0.25;
 /// Valgus rotation of eight intact elbows under 2 N·m, in degrees, at 30°,
 /// 60°, 90° and 120° of bending (Liu et al. 2022, Table 2).
 const MEASURED_OPENING: [[f64; 2]; 4] = [[30.0, 4.76], [60.0, 3.70], [90.0, 2.52], [120.0, 1.17]];
@@ -647,10 +644,15 @@ impl RealElbowLab {
                      breaking point and carry on.",
                 );
             }
-            if ulnar_share.max(radial_share) > DEEPEST {
+            // The pressure law's validity bound: 30 % of the thickness for
+            // the strain-stiffening law, the measured human range it is
+            // fitted over (robinson2016cartilage; joint round J22), and the
+            // quarter chosen for the linear and large-strain laws (J21).
+            let bound = thickness.humeroulnar.cartilage.deepest_valid_overlap();
+            if ulnar_share.max(radial_share) > bound {
                 warnings.push(
-                    "The cartilage overlaps by more than a quarter of its thickness, further \
-                     than its pressure law is meant for.",
+                    "The cartilage overlaps further than its pressure law is meant for (past \
+                     the range over which it was measured or chosen).",
                 );
             }
             warnings.join(" ")

@@ -32,7 +32,13 @@ In words: twice the offset, times the sine of half the arc. The model's arc is M
 | 1.00 mm | 1.96 mm | the offset that gives Baeyens's active travel of 1.96 mm |
 | 1.12 mm | 2.20 mm | the top of the range: Baeyens's 1.96 mm plus one SD of 0.24 mm, over the same arc |
 
-The two measurements give a range of offsets, 0.60 to 1.12 mm, without saying which is right. The model's value is the one that the cadaver rigs, fitted all at once, preferred: 1.12 mm, at the top of the range (section "The head's play, fitted" below).
+The two travels give a range of offsets, 0.60 to 1.12 mm, if all of the travel is orbit. Joint rounds 16 and 17 took 1.12 mm, the value the cadaver rigs preferred (section "The head's play, fitted" below).
+
+The axis itself has been measured, and it leaves no room for that much orbit. In ten living forearms followed by CT through the turn, the axis passed 0.0 mm to the radial side of the head's centre and 0.4 mm behind it ([Oki et al. 2019](../appendix/sources.md#oki2019), abstract). In eight cadaver forearms, the line from the head's centre to the ulnar head lay within 0.51 mm of the measured axis ([van Loon et al. 2025](../appendix/sources.md#vanloon2025); seven women, one man). With $e = 0.4$ mm the orbit gives
+
+$$d = 2 \times 0.4 \times 0.980 = 0.78\ \text{mm},$$
+
+so most of the measured 1.2 to 2 mm must be the head sliding on the ulna, not orbiting (a judged reading). Since joint round J24 the model's offset is Oki's 0.4 mm.
 
 ## The evidence, round by round
 
@@ -87,6 +93,26 @@ The slides are freed in the rigs whose specimens kept the joint and held in Kahm
 Two numbers of the head's play had not been measured. Its centre's offset from the axis had a range, 0.60 to 1.12 mm (the worked example). The pose of the turn at which the centre lies straight lateral of the axis had no source at all and had been set at neutral.
 
 Both were fitted to every cadaver rig at once, each reading divided by its measured spread, as [Fitting bones to CT scans](fitting-to-ct.md) fits the bones (joint round 16, `RadialPlay::jr16`). The offset came out at 1.12 mm, pressing on the top of its range, and the pose at 15° of supination. After the wrist joint was given cartilage and its axis refitted, the same grid moved the pose to 25° of supination (joint round 17, `RadialPlay::jr17`, the default). The fit is flat. Poses from 15° to 30° of supination score within about two units of misfit of each other, and moving 18° either way costs less than one unit. So the rigs fix the pose only to about ±18°, and a best value alone would claim more than the evidence says. With these values Smithson's rig reads 69.3%, inside its band.
+
+**The orbit was only in the reading (joint round J24).** The model's radius turned about an axis through its own head's centre, so the bone never made the fitted 1.12 mm orbit. Only the play's reading of the head's travel did, and the ring's sideways spring moved the whole radius by minus the orbit's sideways part. About 2 mm of the head's reported front-to-back travel was this orbit (a derived figure); the bone's own head moved backwards. Joint round J24 replaced the fit by Oki's measured offset, 0.4 mm, with the head's centre in front of the axis in neutral rotation, and moved the axis's upper point that far from the head's fitted centre. Now the bone's head orbits as the reading says.
+
+- **The head's travel.** It is 0.89 mm unloaded and 1.39 mm with 10 N on each muscle, inside Kim's 0.61 to 1.73 mm. But the head moves **backwards** as the forearm pronates, where Baeyens's moved forwards. The radial head's rim presses on the capitellum in pronation even unloaded, and pushes it back. A pass on the size with the motion reversed rests on that fault, so it does not count.
+- **What is missing.** The forward slide of the head under the turning muscles, which [Galik et al. 2007](../appendix/sources.md#galik2007) measured as 2.1 mm front to back in cadavers rotated by their tendons.
+
+### Where the axis passes the capitellum
+
+**Measured on CT bones.** The capitellum is the ball on the humerus that the radial head's dish turns against. Where its centre lies against the forearm axis decides whether the dish can stay clear as the forearm turns. Research lane R52a measured it on the nine cadaver arms of the MULTIS scans ([MULTIS](../appendix/sources.md#multis-simtk); 4 women and 5 men, elbows straight, no muscles pulling), on the project's own bone surfaces. With the sexes weighted equally, the centre lies 0.33 ± 1.94 mm in front of the axis and 0.68 ± 0.77 mm to its outer side. The women's arms read +1.59 and +1.17 mm, the men's −0.93 and +0.20 mm. The front-to-back reading follows the radial head's size, and the women's arms are the smaller, so nine arms cannot tell sex from size (a judged reading). Side to side it agrees with Galik's tendon-driven cadavers, whose axis passed 1.4 ± 1.9 mm to the inner side of the centre.
+
+**The atlas forearm was off.** Seated by the notch's fit alone, the atlas put the centre 1.61 mm behind the axis and 3.27 mm to its outer side, 3.4 SD out side to side. The radius cannot simply be moved on the ulna to fix that, because its head sits in the ulna's radial notch, and putting the axis 3.2 mm off the radial head's centre would contradict Oki's 0.4 mm.
+
+**The ulna's seat (joint round J25).** So the ulna, with the radius and hand on it, is now seated by the notch's fit made subject to the capitellum's centre lying at the donors' mean against the axis. That is a **derived** seat. The atlas notch's points scatter about any rigid fit, and the joint's notch surface is built as the trochlea's mate whatever the seat, so the measured relation decides where the forearm sits. The forearm turns 5.25° and the radial head moves 2.74 mm against the old seat. The notch points' scatter rises from 0.48 to 0.70 mm (root mean square).
+
+**What follows.**
+- **The dish faces the capitellum almost square.** Its axis lies 3.2° from the forearm axis, where it lay 18.9°. The head on its neck now reads 4.3°, inside the published 4.2 to 9.8°.
+- **The pre-load in pronation almost goes.** Unloaded at 60° of pronation, the radial head's least gap on the capitellum is −0.03 mm, where it was −0.16 mm. Thumb-up and at 45° of supination it now stands 0.09 mm clear.
+- **The head's travel is now an honest failure.** Unloaded it moves 0.42 mm through the turn, and 0.61 mm with 10 N on each turning muscle, against Kim's 0.61 to 1.73 mm (`real_elbow_round4::t5_head_travel_with_the_muscles_acting`). J24's pass on size came from the head being pushed backwards by that pre-load, so it never counted. The forward slide Galik measured is still missing.
+- **Which turn the dish is fitted in hardly matters now.** A rigid radius with the dish fitted thumb-up (the owner's rule of 17 November) keeps its least gap between 0.31 and 0.42 mm over the whole arc, a spread of 0.11 mm. Fitted at 45° either way the spread is 0.13 or 0.20 mm. On the old seat it was 1.96 mm, and the dish pressed up to 1.54 mm into the capitellum at the ends of the arc (`elbow-seated-report.md`).
+- **But the hand-loaded rig gets worse.** In Smithson's rig the radius now takes 78.8% of the load on average, above the measured band, and the ulna's contact area falls below the band in 5 of 12 postures. The cause is not yet traced; the check table below gives the numbers.
 
 ## The distal joint's cartilage, and why its seat waits
 
@@ -143,15 +169,16 @@ The forearm is judged in the cadaver rigs of [Stage 4](real-elbow.md), each copi
 
 | Comparison | Model | Measured | Verdict |
 |---|---|---|---|
-| Smithson's hand-loaded rig, mean share through the radial head | 69.3% | 57.8 ± 13.0% (band 44.8–70.8) | pass |
-| The same rig, area between ulna and humerus | 10 of 12 postures inside | 77 ± 33 mm² | 2 fail, both with the elbow straight |
-| Kahmann's potted rig, share through the radius | 63.2% (joint round 18) | 57.2 ± 18.2% | pass |
-| Forearm free to tip towards valgus, share to the proximal radius | 75.3% | 88–93% ([Markolf et al. 1998](../appendix/sources.md#markolf1998), abstract) | **fail** |
-| Roth's rig, anterior band released, secant stiffness | 0.68 N·m/° | 0.38–0.66 ([Roth et al. 2021](../appendix/sources.md#roth2021)) | **fail**, just outside |
+| Capitellum's centre against the axis, front to back / side to side (J25) | +0.33 / +0.68 mm | +0.33 ± 1.94 / +0.68 ± 0.77 mm (R52a, 9 MULTIS donors, sexes equal) | pass, but the seat is made to meet it: a calibration on the atlas (the mean-bones variant, not re-seated, reads +0.12 / −0.33 mm and fails side to side by 0.24 mm) |
+| Smithson's hand-loaded rig, mean share through the radial head | 78.8% (64.1% before J25) | 57.8 ± 13.0% (band 44.8–70.8) | **fail** since J25 |
+| The same rig, area between ulna and humerus | 7 of 12 postures inside (12 of 12 before J25) | 77 ± 33 mm² | **5 fail**, the ulna's area 33 to 42 mm² with the elbow straight |
+| Kahmann's potted rig, share through the radius | 68.5% | 57.2 ± 18.2% | **fail**: read with the radial head pressed through 62% of its cartilage and the olecranon through 54%, past the law's 25% |
+| Forearm free to tip towards valgus, share to the proximal radius | 82.0% | 88–93% ([Markolf et al. 1998](../appendix/sources.md#markolf1998), abstract) | **fail** |
+| Roth's rig, anterior band released, secant stiffness | 0.72 N·m/° | 0.38–0.66 ([Roth et al. 2021](../appendix/sources.md#roth2021)) | **fail**, and past the law's bound |
 | Biewener's 40 N on the head, forward / sideways / back | 1.49 / 0.70 / 1.60 mm | 1.5 / 0.7 / 1.6 mm | pass (the ring is fitted to it: a calibration) |
-| Head's travel through the turn, unloaded | 0.99 mm | 1.17 ± 0.56 mm ([Kim et al. 2011](../appendix/sources.md#kim2011)) | pass |
-| Ulnar head's glide in its notch | 2.52 mm | 3.9 ± 1.5 mm ([Matsuki et al. 2010](../appendix/sources.md#matsuki2010)) | pass |
-| Axis's offset from the ulnar head's centre | 0.42 mm | 1.9 ± 0.7 mm | −2.1 SD, reported |
+| Head's travel through the turn, unloaded / 10 N (the bone's own head) | 0.42 / 0.61 mm (J24: 0.89 / 1.39 mm, backwards) | 1.17 ± 0.56 mm ([Kim et al. 2011](../appendix/sources.md#kim2011)); forwards, 1.96 ± 0.24 mm ([Baeyens et al. 2006](../appendix/sources.md#baeyens2006)) | **fail** (J24's pass rested on the rim pre-load) |
+| Ulnar head's glide in its notch | 2.57 mm | 3.9 ± 1.5 mm ([Matsuki et al. 2010](../appendix/sources.md#matsuki2010)) | pass |
+| Axis's offset from the ulnar head's centre | 0.47 mm | 1.9 ± 0.7 mm | −2.0 SD, reported |
 | ECU's lever, pronated less supinated | −2.9 mm | +7.2 mm | **fail** |
 
 One more comparison is a survey, not a test. Pulling on its own, the model's pronator quadratus presses the radius onto the ulna at the wrist with 45 to 64% of its pull, where an instrumented ulnar head in cadavers read 2 to 10% ([Gordon et al. 2006](../appendix/sources.md#gordon2006), abstract). The model's single line for the muscle, wrapped round the ulna, pulls the radius almost straight onto the notch. The abstract does not give the posture or which component the implant read, so the two are not compared like for like.
@@ -162,13 +189,15 @@ One more comparison is a survey, not a test. Pulling on its own, the model's pro
 - **The ulnar head's cartilage.** Its layer is judged equal to the notch's 0.64 mm; the one study that measured it was not readable.
 - **Several stiffnesses rest on few specimens or on abstracts.** The distal oblique bundle's on one band, the oblique cord's and the annular capture's on derivations, the wrist joint's across stiffness on a lower bound, its front-to-back stiffness on quoted text.
 - **The wrist joint's spring is linear.** Studies suggest a soft toe of 2 to 3 mm before it stiffens, but its shape is not documented well enough to build.
-- **The hand-loaded rig straight at the elbow.** Two of Smithson's twelve postures fail, both at full extension, and a forearm free to tip does not swing into valgus as Markolf's did.
+- **The hand-loaded rig.** Since the forearm was seated to the capitellum's measured place (J25), the radius takes too much of Smithson's load and the ulna bears too small an area in five of twelve postures; a forearm free to tip does not swing into valgus as Markolf's did.
+- **A capitellum off the flexion axis.** The model centres the capitellum's ball on the flexion axis. In the MULTIS donors the centre lies 1.9 to 4.3 mm from their fitted flexion axis (R52a), so the forearm axis can pass near the centre and still pass about 4 mm from the flexion axis, as [Veeger et al. 1997](../appendix/sources.md#veeger1997) measured. In the model the two axes now pass 0.3 mm apart.
 - **ECU's course through the turn**, and the pronator quadratus as one line rather than two heads (whose separate attachments are not measured).
 - **One adult.** The bones are the atlas man's, corrected towards the mean of the scans.
 
 ## Summary
 
-- The radius turns about an axis from its own head to the head of the ulna. Neither end is a pin: the radial head orbits the axis by about a millimetre, and the ulnar head glides in its notch.
+- The radius turns about an axis from its own head to the head of the ulna. Neither end is a pin. The measured axis passes 0.4 mm from the radial head's centre, so the head orbits it a little and must slide on the ulna for the rest of its measured 1 to 2 mm of travel; the model's head does not yet slide forwards. The ulnar head glides in its notch.
+- The capitellum's centre lies near the axis, as measured on nine CT arms. Seating the forearm there squares the dish to the capitellum and nearly removes its pre-load in pronation, so the turn the dish is fitted in hardly matters. It also makes Smithson's hand-loaded rig fail.
 - The forearm is a load path. The radius slides along the axis, the membrane's central band and three oblique bands tie it to the ulna, and the wrist end is lax. Each was added when a cadaver rig, copied with its own mounting, showed what was missing.
 - A stiffness measured on a whole joint must be counted once. The ring was refitted net of the bands, and once the radius pivoted at the wrist the parts' values came out near those measured of them.
 - A structure found in only some forearms counts by how often it is found, so the default is the population's mean.

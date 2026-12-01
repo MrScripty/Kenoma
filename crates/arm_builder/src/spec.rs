@@ -417,8 +417,30 @@ pub struct MuscleSpec {
     /// (`muscle_parts::cross_section_shares`).
     #[serde(default)]
     pub pcsa_share: Option<PcsaShareSpec>,
+    /// Elbow round E4: a part of the anatomy not yet validated, built only
+    /// by the variants that name it (`variants.toml`, `muscles`), with the
+    /// reason it is staged. Anatomy is not optional: a staged part becomes
+    /// default once it is validated against measurements.
+    #[serde(default)]
+    pub staged: Option<String>,
     /// The anatomy the entries above encode, in words.
     pub note: String,
+}
+
+impl Spec {
+    /// Drops the staged muscles except those named in `keep`, which are
+    /// built as any other; `Err` names one of `keep` that is not staged.
+    pub fn stage(&mut self, keep: &[String]) -> Result<(), String> {
+        for name in keep {
+            let found = self.muscles.iter_mut().find(|m| &m.name == name);
+            match found {
+                Some(muscle) if muscle.staged.is_some() => muscle.staged = None,
+                _ => return Err(format!("spec.toml has no staged muscle `{name}`")),
+            }
+        }
+        self.muscles.retain(|m| m.staged.is_none());
+        Ok(())
+    }
 }
 
 /// One part of a broad muscle drawn as one atlas surface (shoulder round
@@ -694,6 +716,28 @@ pub enum WrapKind {
     /// cylinder about the humerus's long axis through the head's centre,
     /// of the neck's radius (`muscles::head_and_neck`).
     HeadAndNeck,
+    /// Elbow round E4: a cylinder along the elbow's axis, fixed to the
+    /// ulna over the olecranon's posterior-proximal corner and read off the
+    /// ulna's own surface (`olecranon.rs`), that the path passes behind;
+    /// listed after the muscle's `elbow_back` surface.
+    Olecranon,
+}
+
+/// Elbow round E4: the measured sizes the olecranon's surface is read with.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OlecranonSpec {
+    /// The tendon's thickness at its insertion, in mm.
+    pub tendon_thickness_mm: f64,
+    /// The tendon's width, in mm: the ulna's surface within half of it of
+    /// the insertion's level along the axis is read.
+    pub tendon_width_mm: f64,
+    /// The cartilage on the back of the trochlea, in mm: in deep flexion
+    /// the tendon lies on the humerus there (the bone mesh has no cartilage).
+    pub trochlea_cartilage_mm: f64,
+    /// Registry ids.
+    pub source: String,
+    pub note: String,
 }
 
 /// The two ends of a muscle.
@@ -761,6 +805,10 @@ pub struct WrapSpec {
     /// surface carried by the map; on the atlas it is not used.
     #[serde(default)]
     pub atlas_layer_mm: Option<f64>,
+    /// Elbow round E4: for the olecranon's surface, the measured sizes it
+    /// is read with.
+    #[serde(default)]
+    pub olecranon: Option<OlecranonSpec>,
 }
 
 /// A tendon's mean wrist levers from 0 to 40° of flexion and from 0 to 40°

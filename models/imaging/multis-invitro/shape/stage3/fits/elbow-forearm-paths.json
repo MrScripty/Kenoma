@@ -2,62 +2,62 @@
  "schema": 1,
  "note": "Written by tools/research/jr10/forearm_paths.py (joint round 10): the central band's margins at noda2009's levels, at 21 deg to the forearm axis (skahen1997); positions in the seated reference pose, metres; restraints (the distal restraints of the radius, noda2009's attachment centres) added by tools/research/jr11/forearm_restraints.py (joint round 11). Own-mesh stage 4a: re-fitted on the variant mean-bones' bones and seat by the same rule (tools/research/jr10/forearm_paths.py --write, then tools/research/jr11/forearm_restraints.py --write, with KENOMA_BONES=models/arm/variants/mean-bones/fit-inputs/world; tools/research/ownmesh4/README.md).",
  "bone_length": {
-  "radius": 0.24366189956828543,
-  "ulna": 0.26315678249097074
+  "radius": 0.24374335253492074,
+  "ulna": 0.26319350981725465
  },
  "membrane": [
   {
    "name": "iom_central_proximal",
    "on_radius": [
-    0.07549105360874589,
-    0.9501622543242315,
-    0.26862175076986516
+    0.0754910245087459,
+    0.9501538859242314,
+    0.26862565576986513
    ],
    "on_ulna": [
-    0.07372416128770296,
-    0.9169634315633484,
-    0.2683455424653175
+    0.0738457926631972,
+    0.9169646447389841,
+    0.26833847348194795
    ]
   },
   {
    "name": "iom_central_distal",
    "on_radius": [
-    0.07872968814430173,
-    0.926492628021522,
-    0.2810971020387605
+    0.07872965904430174,
+    0.9264842596215219,
+    0.28110100703876045
    ],
    "on_ulna": [
-    0.07993409481556966,
-    0.8794804185929984,
-    0.2795182026702036
+    0.08002806601312368,
+    0.879498767676307,
+    0.27958454055299786
    ]
   }
  ],
  "ulnar_head": [
-  0.09184290558088785,
-  0.8153252610957943,
-  0.3098446824794353
+  0.09184244300699454,
+  0.8153232656939609,
+  0.3098486431977369
  ],
  "restraints": [
   {
    "name": "oblique_cord",
    "on_radius": [
-    0.0693688127247169,
-    0.9835898960493166,
-    0.2538217794345455
+    0.0693687836247169,
+    0.9835815276493165,
+    0.25382568443454545
    ],
    "on_ulna": [
-    0.060605550419160555,
-    1.005957365611881,
-    0.23848385954735274
+    0.06089721318512053,
+    1.005964769472469,
+    0.23821516055678776
    ]
   },
   {
    "name": "dorsal_oblique_accessory_cord",
    "on_radius": [
-    0.07632097501469484,
-    0.9459069551438215,
-    0.2704274541158867
+    0.07632094591469485,
+    0.9458985867438214,
+    0.27043135911588667
    ],
    "on_ulna": [
     0.06838490586594498,
@@ -68,9 +68,9 @@
   {
    "name": "distal_oblique_bundle",
    "on_radius": [
-    0.08813194541245672,
-    0.8257258076488913,
-    0.31743111756055686
+    0.08813191631245673,
+    0.8257174392488912,
+    0.31743502256055683
    ],
    "on_ulna": [
     0.08350271823424987,
@@ -105,9 +105,9 @@
    ]
   },
   "radius_slide": [
-   4.70111e-05,
-   -0.0004625354,
-   0.0001568181
+   4.6982e-05,
+   -0.0004709038,
+   0.0001607231
   ],
   "note": "Own-mesh stage 4a: fitted on the variant mean-bones with this seat of the elbow (models/arm/variants/mean-bones/elbow-seated.json); the arm builder uses this file only on it."
  }
