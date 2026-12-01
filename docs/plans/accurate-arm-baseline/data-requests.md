@@ -677,6 +677,18 @@ Listed, not sent.
 | medium | A measurement of the interosseous membrane's deflection (or its through-plane compliance) under a compartment pressure or a probe on the forearm, in vivo or in fresh specimens, by sex | The membrane in ST5's forearm section is held rigid with the bones (judged, an upper bound on its support): its sag under the anterior compartment's pressure | ST5 4 | a forearm-biomechanics group (Pfaeffle's, McGinley's) |
 | low | Resting intracompartmental pressure of the forearm's and upper arm's compartments with the arm straight and supine (and prone), relaxed, by sex | The deep fascia's built tension (the model's 8 mmHg is R14g2's composite, not the trials' posture) | ST5 4 | a compartment-syndrome group |
 
+### 1.R53a From research lane R53a (the relaxed forearm muscles across their fibres; `r53a-forearm-cross-fibre-stiffness.md`)
+
+Listed, never sent. No cross-fibre measurement of any forearm extensor was found. The only forearm muscle measured across its fibres is the FCR (`yin2018swe`, abstract), on which R53a's proposed forearm ratio 0.61 rests (derived from an analogue, abstract-only). 1.R49a's transverse-SWE row stands; the first row here narrows it to the forearm and MULTIS's sites.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | A new measurement: SWE with the transducer across and along the fibres of ECRL, ECRB, ED, ECU, FCR, FDS and FCU at MULTIS's forearm probe sites. Posture: prone and supine, elbow straight, forearm supinated, shoulder abducted 45°. Rest confirmed by EMG; one scanner with its band stated; both sexes, reported apart | The extensors' own μ_T under the LA_P probe, which no study has measured, in place of the FCR analogue; the flexors' μ_T at LA_A; per-sex values (none exist) | R53a 4 | an SWE group (Gennisson's, Nordez's, Mäkelä's) |
+| high | Yin L et al. (2018), J Ultrasound Med 37:2053, doi 10.1002/jum.14559, full text (`yin2018swe`; closed) | The FCR's posture, the scanner and its E convention, how rest was confirmed, and the transverse and longitudinal values by sex (10 M / 10 F): it would make R53a's proposed r a full-text input | R53a 2.2, 3.2 | library |
+| medium | Smith DR et al. (2023) per-muscle rest data (`smith2023mre`), from the Sergi and Johnson groups (Delaware) | Each forearm muscle's absolute rest SWSS with each subject's sex (the paper prints only normalised values and the extensors-above-flexors sign); better, an anisotropic inversion of the forearm (the group has one for the gastrocnemius) giving μ_T per muscle | R53a 2.1 | the authors |
+| medium | Uffmann K et al. (2004), NMR Biomed 17:181 (`uffmann2004`) full text | FDP's MRE posture, frequency and subjects' sex (abstract: FDP 8.7 kPa against biceps 17.9, isotropic) | R53a 2.2 | library |
+| low | Kolb M et al. (2021), Acad Radiol 28:1118, doi 10.1016/j.acra.2020.04.043 (`kolb2021`) full text | Whether the 22 healthy controls had forearm SWE in the transverse and longitudinal orientations, and the values | R53a 2.3 | library |
+
 ### 1.R50a From R50a (ECRB's elbow lever like for like; `r50a-ecrb-elbow-lever.md`)
 
 Listed, not sent.

@@ -4347,3 +4347,27 @@ Branch `worktree-agent-af8aea8a7bd96f293` from `main`, fast-forwarded to `featur
   - `book-pass-numbers.md` "J25";
   - roadmap (elbow cartilage row);
   - register `seated.capitellum_offset.*`.
+
+## 2026-12-01 — Research lane R53a: the relaxed forearm muscles across their fibres
+
+- **Report:** `reports/r53a-forearm-cross-fibre-stiffness.md`. Low-resource lane: no cargo, build or tissue run; no constant, test or chapter changed. Arithmetic in `tools/research/r53a/r53a_mapping.py` (`out_r53a_mapping.txt`); searches through `tools/research/r53a/epmc.py`.
+- **Asked:** ST5's LA_P fails too compliant (398 / 404 against 263 ± 102 mm/MPa); the extensors under the probe carry brachialis's r 0.2696 (n = 1). Is there any cross-fibre measurement of the relaxed forearm muscles?
+- **Found:**
+  - **No extensor** has been measured across its fibres (SWE across the fibres, indentation or anisotropic MRE).
+  - **The FCR** is the only forearm muscle measured across its fibres (`yin2018swe`, abstract). With 10 M and 10 F, the pooled mean weights the sexes equally.
+    - Transverse-scan E 9.2 ± 1.6 kPa, μ_T 3.25 kPa at the model's density: **2.3× the model's 1.43 kPa**.
+    - Its along-fibre value is 2.1–2.2× the model's μ_L; its E_T/E_L is 0.26–0.28.
+  - **Extensors against flexors:** forearm MRE (`smith2023mre`, full; 11 M / 2 F, isotropic, 80 Hz) puts the extensors above the flexors (sign only). Along-fibre SWE gives ECR/FDP 1.19 (`romano2021`).
+  - **Forearm indentation** (`iivarinen2011`, `iivarinen2014`) does not resolve the muscle.
+- **Proposed (not applied):**
+  - The forearm extensors' and flexors' `matrix_transverse_ratio` **0.61** (extensors 0.51–0.86, flexors 0.51–0.72). It is derived from an analogue and is an abstract-only input, so it stays on the gap list until the full text or an extensor measurement replaces it. μ_L unchanged.
+  - Interpolated on ST5's runs, LA_P goes from 398 to about 316 mm/MPa (+0.52 SD; band 258–342). Any r ≥ 0.41 passes.
+  - The alternative, keeping r and raising μ_L to the extensors' along-fibre SWE, gives about 380 (still failing; not proposed).
+- **Question 2:**
+  - A per-site fitted ratio is not needed if the derived value is staged. That value is independent of MULTIS, so LA_P stays a check.
+  - A fitted one (about 0.84 to reach the mean) would make LA_P a calibration. The lead decides.
+- **Checks:** `sources.py check` 2,639 ok. No cargo, book build or labcheck (nothing they read changed).
+- **Records:**
+  - `reference/sources/r53a.toml` (7 new sources);
+  - `data-requests.md` 1.R53a (listed, never sent);
+  - roadmap soft-tissue bullet.
