@@ -4396,6 +4396,16 @@ Report: `reports/gpu2-cuda-assembly.md`. Branch from GPU1's (`1bc71721`), merged
 - **Records:** `reference/sources/hand-h2u.toml` (2 new; `goislard2023forcelength` upgraded to full); data requests 1.H2u; roadmap; book-pass H2u; chapters fingers, grasp, disagreements.
 
 
+## 2026-12-01 — Hand round H2v: a robust LP for the hand tests; Di Domizio's splinted grip like for like
+
+- **Report:** `reports/hand-h2v.md`. No helper. 45 W, the machine shared (cargo `-j 2`); measure profile only.
+- **LP:** `biomech_arm/tests/common/lp.rs` now solves with `microlp` 0.8 (Apache-2.0, pure Rust, bounded dual simplex; a workspace dev-dependency of `biomech_arm` and `biomech_labs`) and checks every answer, panicking on failure: bounds and balances within 1e-9 of the row's largest term + 1e-9, a dual certificate (gap ≤ 1e-8), infeasibility confirmed by the least violation. H2u's `verified_largest` wrapper removed. New `hand_lp` (random problems against their vertices, Beale, the check refusing broken answers). `KENOMA_LP_LOG` / `KENOMA_LP_DUMP` and `tools/research/h2v/cross_check_lps.py` (HiGHS): 3,043 sampled LPs agree.
+- **Re-run of every hand test:** no verdict changed; no fault pass exposed. Moved (printed): H2 Kaufmann pull, measured posture 0 → 10.34 kgf (the old solver's sub-optimal answer), solved 14.84 → 16.53 kgf; the held measured posture at 45° now answers (179 N, 30.2 %); vertex muscle patterns in pinches. Largest imbalance over 22,546 answers 9.1e-11 N·m.
+- **`CHOICE_TOLERANCE`:** kept at 1e-4: the load sharing, not the LP, misses by up to 1.04e-5 of the grip (converged).
+- **Di Domizio:** `didomizio2008` read in full; Fig. 1 digitised from its pixels (`tools/research/h2v/`): splinted loss at 30° 23.1 %, free 35.8 % (5 F, 5 M). New tests, window 10 points, elbow 105°: `grasp::the_braced_grip_at_30_degrees_of_flexion_against_didomizio2008` (H1 23.9 %, passes); `hand_h2_grip::the_braced_grip_on_an_mie_handle_at_30_degrees_of_flexion_against_didomizio2008` (H2 measured 14.1 %, passes; solved 18.4 %). Bhardwaj's tests unchanged (fail). Disagreement recorded like for like in `accuracy/disagreements.md`.
+- **Workspace:** 1,564 passed, 53 failed, 148 ignored (H2u, J26, ST5 merged): the 53 are H2u's by name; the six new tests pass. `biomech_labs` 330 / 4 / 5 (as H2u). Clippy, `arm_builder --check` and `--volume --check`, `sources.py check` (2,642), the book and labcheck (113, 0 failed) pass.
+- **Records:** `r45a.toml` (`didomizio2008` updated); data requests 1.H2v; roadmap; book-pass H2v; chapters fingers, grasp, disagreements.
+
 ## 2026-12-01 — Joint round J26: the capitellum against the flexion axis; Smithson's share traced
 
 Branch `worktree-agent-a265ed04a012b11d8` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `2f1f765c` (J25 merged); `40257d5b` (ST5) merged before the workspace run. Report: `reports/joints-j26.md`. No helper. Own `target/`, `measure` profile, 45 W; `-j 4`, then `-j 2` (coordinator, 2026-12-01: shared machine). Run under contention, so no wall times are compared.
