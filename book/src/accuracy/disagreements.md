@@ -209,9 +209,10 @@ Printed, not yet tested:
 
 **The seated elbow's axes and carrying angle** (ignored tests; joint round 17).
 
-- *The forearm's axis against the elbow's:* they pass 1.7 mm apart, against about 4 mm ([Veeger et al. 1997](../appendix/sources.md#veeger1997), abstract).
-- *The carrying angle:* −0.5°, against 11.6 ± 3.2° in men ([Van Roy et al. 2005](../appendix/sources.md#vanroy2005), abstract). The test's own note puts this on the atlas bones' shapes.
-- *Planned:* none in the reports.
+- *The forearm's axis against the elbow's:* they pass 1.7 mm apart, against about 4 mm ([Veeger et al. 1997](../appendix/sources.md#veeger1997), abstract). Since joint round J25 they pass 0.3 mm apart at 97.3° (94 to 96° measured). J25 seated the forearm so that the capitellum's centre lies where R52a measured it against the forearm axis (+0.33 mm in front, +0.68 mm lateral, nine MULTIS cadaver arms). The model centres the capitellum's ball on the flexion axis, so an axis that passes near the centre also passes near the flexion axis. In the MULTIS donors the centre lies 1.9 to 4.3 mm off their fitted flexion axis (R52a), which would let both measurements hold. The mean-bones variant reads 0.1 mm.
+- *The carrying angle:* −0.5°, against 11.6 ± 3.2° in men ([Van Roy et al. 2005](../appendix/sources.md#vanroy2005), abstract); −1.9° since J25. The test's own note puts this on the atlas bones' shapes.
+- *The hand-loaded rig after J25:* in Smithson's rig the radius takes 78.8 % on average (band 44.8 to 70.8 %; 64.1 % before) and the ulna's area lies below the band in 5 of 12 postures (12 of 12 inside before), every contact within its law's limit. That is an honest failure on the measured seat, not yet traced.
+- *Planned:* a round to seat the capitellum's ball off the flexion axis as measured (J25's report).
 
 ## The wrist's bones against CT
 
