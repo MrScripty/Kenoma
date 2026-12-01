@@ -702,6 +702,16 @@ Listed, never sent. No cross-fibre measurement of any forearm extensor was found
 | medium | Uffmann K et al. (2004), NMR Biomed 17:181 (`uffmann2004`) full text | FDP's MRE posture, frequency and subjects' sex (abstract: FDP 8.7 kPa against biceps 17.9, isotropic) | R53a 2.2 | library |
 | low | Kolb M et al. (2021), Acad Radiol 28:1118, doi 10.1016/j.acra.2020.04.043 (`kolb2021`) full text | Whether the 22 healthy controls had forearm SWE in the transverse and longitudinal orientations, and the values | R53a 2.3 | library |
 
+### 1.ST6 From soft-tissue round ST6 (the staged forearm ratio; the limb's sections; `reports/soft-tissue-st6.md`)
+
+Listed, never sent. 1.R53a's first two rows (the forearm muscles' transverse SWE in MULTIS's posture; `yin2018swe`'s full text) are what would turn the staged forearm ratio 0.61 from an abstract-only analogue into a measured input; they are not repeated here.
+
+| Pri | Item | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | The face geometry of MULTIS's two probes (the edge radius and the face's curvature across its width of the 14L5 and 9L4 linear arrays) | The probe's edges in the limb's sections: with square edges the skin wraps them and the contact set cycles (ST6 section 3); a measured edge radius would let a rounded face replace the square one like for like | ST6 3 | the manufacturer (Siemens Healthineers) or the MULTIS team |
+| medium | MULTIS's tangential force on the probe by direction (across against along the limb) for the four arm sites, and the probe's tilt to the skin if logged | The side force the trials carry is 0.10–0.11 of the normal force on the upper arm and 0.27 on the forearm (site medians, magnitude; ST4's table): whether it is the probe's tilt, the gel's friction or the skin drawn round the edges, which the sections' side walls give only 0.02–0.04 of | ST6 3 | the MULTIS team (the `.tdms` streams; CC BY) |
+| low | The anterior forearm's images read again for the deep boundary MULTIS calls "muscle" at LA_A (between the superficial and the deep flexors, or bone and membrane) | Whether T-F3 at LA_A reads the whole compartment (31 mm in the volume) or the superficial flexors (11 mm), which decides the like-for-like readout depth there | ST5 4.3, ST6 3 | internal (the CC BY archive's images) |
+
 ### 1.R50a From R50a (ECRB's elbow lever like for like; `r50a-ecrb-elbow-lever.md`)
 
 Listed, not sent.
