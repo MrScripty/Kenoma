@@ -3245,6 +3245,27 @@ Applied in this round: `arm/fingers.md` (the two-bar numbers re-measured, 299 / 
   - `muscle/whole-arm-1d.md`, "Turning the forearm": the biceps's largest supination lever at elbow 85° is quoted as 11.0 mm. The model now prints 9.4 mm at 40° of pronation; the Murray 1995 check still passes.
   - `arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`: with stage 4b's items, add brachialis's late peak (109°, the same cause judged as the biceps's), the triceps's constant lever against `sugisaki2010`'s fall, and the variant's supination levers (+2.8 SD).
 
+## ST5 — soft-tissue round ST5 (the probe with the solver's own muscle; `reports/soft-tissue-st5.md`)
+
+Applied in this round:
+- `tissue/fibres.md` (the "Separate resistance to shear" item): `gennisson2010`'s ratio is one volunteer's (Table 1),
+  and the biceps's 0.69 the same volunteer's wave speeds.
+- `arm/skin-and-fat.md` section 6: the probe with the simulator's own muscle (plane strain, `out/brackets_plane.txt`:
+  562 / 1,079 / 315 / 398 against 591 ± 208 / 922 ± 391 / 315 ± 113 / 263 ± 102 mm/MPa); the anterior forearm's
+  pass not counted (its rigid floor at 11 mm, against 31 mm of muscle to the bones and membrane in the volume); the
+  limb's sections (`out/sections_plane.txt`: back of the upper arm 860, back of the forearm 404, front of the forearm
+  no result); the transverse SWE check (biceps 3.7 kPa in 2.4–6.5, brachialis 1.4 in 1.1–3.4); section 10 and the
+  summary.
+- `arm/limits.md`: the "Fat" row.
+
+For the book lane (not done here):
+- The glossary could add **cross-fibre shear modulus** (μ_T, r μ_L) and **shear-wave elastography across the
+  fibres**, which the skin-and-fat chapter now uses.
+- `tissue/fibres.md` could point to the transverse SWE check (`muscle_transverse_swe.rs`) under "Check against
+  measurement".
+- `solving/damping.md`'s Prony section could quote the probe's ramp (1.0–1.1 s) as a use of the series at the
+  trials' own rate, and that the elastic stand-in 0.249 reads 1.2–1.3 times more compliant than the run at the rate.
+
 ## Q2 — quotes lane Q2 (stage 4b's and E1's quotes and windows re-pinned; `reports/quotes-q2.md`)
 
 **Done in this lane** (the stage 4b and E1 lists above). Every number below is the model's own, read from a test's print or a laboratory's readout on the merged model (stage 4b, E1, H2s, H2t; release profile). The pinning test is named.
