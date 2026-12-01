@@ -1,0 +1,81 @@
+Model axis from EL in R44a's frame (proximal, anterior, lateral; mm): -4.7, 5.7, 0.2 (closest point of the axis to EL)
+
+Ettema's strings fitted as h sin + a cos (mm; h proximal, a anterior of the axis):
+  BR-p  arm 1: 57.4 76.3 78.6  ->  h +77.4, a -18.4 (worst residual 0.8)
+  BR-p  arm 2: 79.9 91.0 68.8  ->  h +84.0, a +20.5 (worst residual 5.6)
+  BR-p  arm 3: 59.3 115.7 175.5  ->  h +135.8, a -126.1 (worst residual 8.6)
+  BR-d  arm 1: 37.1 49.7 52.4  ->  h +50.9, a -13.7 (worst residual 0.2)
+  BR-d  arm 2: 63.9 75.4 56.3  ->  h +68.7, a +15.0 (worst residual 5.6)
+  BR-d  arm 3: 29.6 58.8 89.8  ->  h +69.2, a -65.4 (worst residual 4.4)
+  PT    arm 1: 22.4 25.0 21.4  ->  h +24.3, a +3.3 (worst residual 0.5)
+  PT    arm 2: 37.4 17.3 10.5  ->  h +20.1, a +33.7 (worst residual 5.7)
+  PT    arm 3: 17.4 21.3 24.8  ->  h +23.2, a -6.8 (worst residual 1.2)
+  FCR   arm 1: 4.0 7.8 6.5  ->  h +6.8, a -2.4 (worst residual 1.2)
+  FCR   arm 2: -4.1 5.4 6.2  ->  h +3.8, a -11.9 (worst residual 2.6)
+  FCR   arm 3: 2.5 6.6 11.9  ->  h +8.4, a -10.4 (worst residual 0.8)
+  FCU   arm 1: 1.1 5.4 5.6  ->  h +4.8, a -4.9 (worst residual 1.1)
+  FCU   arm 2: -1.6 3.7 6.0  ->  h +3.7, a -8.7 (worst residual 0.8)
+  FCU   arm 3: 1.4 3.9 7.3  ->  h +5.1, a -6.6 (worst residual 0.6)
+  ECRL  arm 1: 14.1 20.4 23.6  ->  h +21.5, a -9.4 (worst residual 0.2)
+  ECRL  arm 2: 26.9 35.7 30.4  ->  h +33.4, a -1.2 (worst residual 2.5)
+  ECRL  arm 3: 14.7 31.4 51.1  ->  h +38.1, a -39.9 (worst residual 3.0)
+  ECRB  arm 1: 0.7 1.3 3.4  ->  h +2.2, a -3.0 (worst residual 0.6)
+  ECRB  arm 2: 13.9 17.0 15.8  ->  h +16.8, a -0.8 (worst residual 0.4)
+  ECRB  arm 3: 2.4 11.3 19.7  ->  h +13.6, a -19.4 (worst residual 0.6)
+  ECU   arm 1: 3.3 4.2 3.2  ->  h +3.8, a +0.5 (worst residual 0.4)
+  ECU   arm 2: 4.4 14.4 14.6  ->  h +13.0, a -11.0 (worst residual 2.4)
+  ECU   arm 3: 1.3 7.6 15.9  ->  h +10.2, a -16.4 (worst residual 1.2)
+
+The model's lines (forearm mid-prone in the atlas pose):
+  brachioradialis: origin EL + 72.1 proximal, -6.8 anterior, -13.9 lateral; from the axis h +77.2, a -12.7; first forearm point on the radius; string levers at 60/85/110: +51.5 +69.0 +77.8; fit h +72.9, a -24.9
+      axis moved 4.5 mm distal, 5.7 anterior (to gan2024's exit from EL):
+        from the model's origin: +50.2 +70.1 +82.1
+  pronator_teres: origin EM + 9.1 proximal, 2.1 anterior, 7.5 lateral; from the axis h +18.9, a -4.3; first forearm point on the radius; string levers at 60/85/110: +12.1 +16.5 +18.4; fit h +17.3, a -6.0
+      from frangiamore2018 PT humeral centre (the model's): h +19.2, a -4.0; string levers +12.4 +16.8 +18.6
+      axis moved 2.0 mm distal, 7.6 anterior (to gan2024's exit from EM):
+        from the model's origin: +8.6 +15.8 +20.9
+        from frangiamore2018 PT humeral centre (the model's): +8.9 +16.1 +21.1
+  flexor_carpi_radialis: origin EM + 2.9 proximal, 7.5 anterior, 8.9 lateral; from the axis h +12.7, a +1.1; first forearm point on the radius; string levers at 60/85/110: +11.9 +12.7 +11.1; fit h +12.5, a +2.0
+      from frangiamore2018 common flexor centre: h +8.5, a -2.0; string levers +6.9 +8.4 +8.5
+      from the medial epicondyle (EM) itself: h +10.1, a -6.5; string levers +6.5 +10.0 +11.8
+      axis moved 2.0 mm distal, 7.6 anterior (to gan2024's exit from EM):
+        from the model's origin: +10.0 +14.2 +16.0
+        from frangiamore2018 common flexor centre: +5.2 +10.0 +13.3
+        from the medial epicondyle (EM) itself: +4.7 +11.3 +16.2
+  flexor_carpi_ulnaris: origin EM + -4.1 proximal, -2.5 anterior, 2.8 lateral; from the axis h +5.8, a -9.0; first forearm point on the ulna; string levers at 60/85/110: +0.8 +5.0 +8.4; fit h +5.8, a -8.5
+      from frangiamore2018 common flexor centre: h +8.5, a -2.0; string levers +6.3 +8.2 +8.7
+      from the medial epicondyle (EM) itself: h +10.1, a -6.5; string levers +5.5 +9.3 +11.6
+      axis moved 2.0 mm distal, 7.6 anterior (to gan2024's exit from EM):
+        from the model's origin: -1.5 +5.6 +12.0
+        from frangiamore2018 common flexor centre: +3.8 +9.0 +12.7
+        from the medial epicondyle (EM) itself: +2.9 +9.8 +15.2
+  extensor_carpi_radialis_longus: origin EL + 19.7 proximal, -1.3 anterior, -12.9 lateral; from the axis h +24.8, a -7.2; first forearm point on the radius; string levers at 60/85/110: +16.7 +23.1 +25.8; fit h +24.2, a -8.7
+      axis moved 4.5 mm distal, 5.7 anterior (to gan2024's exit from EL):
+        from the model's origin: +16.7 +25.9 +31.2
+  extensor_carpi_radialis_brevis: origin EL + 0.2 proximal, 5.7 anterior, -3.1 lateral; from the axis h +5.0, a +0.0; first forearm point on the radius; string levers at 60/85/110: +4.3 +5.0 +4.7; fit h +5.0, a -0.1
+      axis moved 4.5 mm distal, 5.7 anterior (to gan2024's exit from EL):
+        from the model's origin: +5.0 +8.6 +10.7
+  extensor_carpi_ulnaris: origin EL + -9.7 proximal, 2.8 anterior, -4.1 lateral; from the axis h -4.8, a -2.9; first forearm point on the ulna; string levers at 60/85/110: -5.5 -4.9 -3.4; fit h -4.7, a -2.9
+      from bernholt2020 ECU proximal point: h -3.7, a -4.5; string levers -5.3 -4.0 -1.9
+      from bernholt2020 ECU midpoint (the model's): h -6.4, a -3.1; string levers -6.9 -6.4 -4.7
+      from bernholt2020 ECU distal point: h -9.0, a -1.6; string levers -8.5 -8.9 -7.6
+      from bernholt2020 EDC+EDM proximal point: h +9.3, a -7.2; string levers +4.1 +8.1 +10.7
+      from bernholt2020 ECRB proximal point: h +4.9, a -0.2; string levers +4.0 +4.8 +4.6
+      from the lateral epicondyle (EL) itself: h +4.7, a -5.7; string levers +1.1 +3.9 +6.1
+      axis moved 4.5 mm distal, 5.7 anterior (to gan2024's exit from EL):
+        from the model's origin: -4.6 -1.2 +2.3
+        from bernholt2020 ECU proximal point: -4.4 -0.3 +3.8
+        from bernholt2020 ECU midpoint (the model's): -5.8 -2.7 +1.0
+        from bernholt2020 ECU distal point: -7.3 -5.0 -1.8
+        from bernholt2020 EDC+EDM proximal point: +4.6 +11.3 +16.2
+        from bernholt2020 ECRB proximal point: +4.6 +8.3 +10.5
+        from the lateral epicondyle (EL) itself: +1.8 +7.3 +11.6
+
+Ettema's three arms' range at 60/85/110 (mm):
+  brachioradialis (BR-p+BR-d): 29.6 to 79.9; 49.7 to 115.7; 52.4 to 175.5
+  pronator_teres (PT): 17.4 to 37.4; 17.3 to 25.0; 10.5 to 24.8
+  flexor_carpi_radialis (FCR): -4.1 to 4.0; 5.4 to 7.8; 6.2 to 11.9
+  flexor_carpi_ulnaris (FCU): -1.6 to 1.4; 3.7 to 5.4; 5.6 to 7.3
+  extensor_carpi_radialis_longus (ECRL): 14.1 to 26.9; 20.4 to 35.7; 23.6 to 51.1
+  extensor_carpi_radialis_brevis (ECRB): 0.7 to 13.9; 1.3 to 17.0; 3.4 to 19.7
+  extensor_carpi_ulnaris (ECU): 1.3 to 4.4; 4.2 to 14.4; 3.2 to 15.9

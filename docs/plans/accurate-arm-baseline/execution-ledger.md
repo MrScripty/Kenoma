@@ -4212,3 +4212,15 @@ Branch `worktree-agent-a9987a1899ee8a716` from `main`, fast-forwarded to `featur
   - The film was calibrated to about 1.4 MPa, so its 10.1 MPa peaks are extrapolated.
   - The "seconds" wording is corrected in the register (`cartilage.toml`, `elbow.toml`) and the registry note. The spec and JSON notes are left for the build round.
 - **Records:** `reference/sources/r51a.toml` (12 new); `data-requests.md` 1.R51a; roadmap (elbow cartilage row). Sources check: 2,622 ok.
+
+## 2026-11-30 — Elbow round E3: every forearm muscle Ettema strung, like for like
+
+Branch `worktree-agent-a728dbceca4d68821` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `7cd29e64` (E2 merged). Report: `reports/elbow-e3.md`. One research helper; shared `target/`, release profile, 45 W, other lanes running (GPU2, T22, ST5, R51a).
+
+- **Tests (`atlas_forearm.rs`, ECRB's criterion on one shared helper):** new line tests against `ettema1998` for brachioradialis (BR-p and BR-d together; passes), ECRL (passes), PT (fails at 60°: 14.7 against 17.4–37.4 mm), FCR (fails at 60 and 85°: 11.4 and 12.7 against at most 4.0 and 7.8), FCU (fails at 110°: 8.4 against at most 7.3) and ECU (fails at all three on sign: −5.5 / −4.9 / −3.4 against 1.3–15.9). ECRB's test moved onto the helper (same values). The Gray check is now `extensor_digitorum_assists_elbow_extension_as_gray_says` (ECU out: Gray p. 456 against Ettema's direct measurement).
+- **Traced (derived, `tools/research/e3/strings.py`):** ECU's whole measured footprint (`bernholt2020`) lies 3.7–9.0 mm below the axis and every point extends; Ettema's fitted ECU screws sit 4–13 mm above the axis beside their ECRB screws; with the axis at `gan2024`'s measured exit it still extends at 60 and 85°. FCR and FCU keep the atlas origins (no muscle-specific medial footprint; Frangiamore's common centre improves FCR, still failing, and worsens FCU). PT is at its measured centre and matches Murray's peak. No origin moved.
+- **Triceps:** `sugisaki2010` still closed; `murray2002` Fig. 5 (open; 10 arms, 5 M 5 F; the helper's eye reading) falls from a median 22 mm at 60° to 17 at 119°; the model's 24.5 / 22.8 mm heads lie above every arm at 90 and 119°. Build change proposed (report section 5), not built.
+- **Data:** 53 elbow rows of `a_ettema1998_table2_elbow_forearm_moment_arms.csv` restored from R14n's local copy (`tools/research/e3/restore_rows.py`).
+- **No model file changed;** `tissue.json` and `tissue-forearm.json` untouched.
+- **Checks:** workspace (release) **1,551 passed, 50 failed, 141 ignored**: E2's 46 by name plus the 4 new failing lines; nothing re-pinned. Clippy (`biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; rustfmt clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,612 ok; `./book/build.sh` built (usual warnings); labcheck 113, 0 failed.
+- **Records:** `reference/sources/elbow-e3.toml` (`gan2024`, `gerbeaux1996`); `data-requests.md` 1.E3; `book-pass-numbers.md` "E3"; roadmap (elbow follow-ups).
