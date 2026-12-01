@@ -1222,7 +1222,7 @@
           "of": "path",
           "kind": "derived",
           "source": "bodyparts3d-2009",
-          "note": "Atlas surface FJ1505. Supinator, from the crest below the radial notch of the ulna round the back and outer side of the upper radius. Its atlas surface also lies on the lateral epicondyle of the humerus (the smaller of its two areas of origin); that part is not represented, so the muscle does not act on the elbow."
+          "note": "Atlas surface FJ1505. Supinator, from the crest below the radial notch of the ulna round the back and outer side of the upper radius. Its atlas surface also lies on the lateral epicondyle of the humerus (the smaller of its two areas of origin); that part is `supinator_humeral` (elbow round E4), staged, so in the default model this line carries the whole muscle and the muscle does not act on the elbow."
         },
         {
           "of": "tendon_slack_length",

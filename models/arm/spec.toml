@@ -526,7 +526,19 @@ fibres = { optimal_fibre_length_m = 0.033, pennation_deg = 0.0, source = "holzba
 operating = "middle"
 tendon = "forearm"
 published = { volume = "SUP", peak_force = ["SUP"] }
-note = "Supinator, from the crest below the radial notch of the ulna round the back and outer side of the upper radius. Its atlas surface also lies on the lateral epicondyle of the humerus (the smaller of its two areas of origin); that part is not represented, so the muscle does not act on the elbow."
+note = "Supinator, from the crest below the radial notch of the ulna round the back and outer side of the upper radius. Its atlas surface also lies on the lateral epicondyle of the humerus (the smaller of its two areas of origin); that part is `supinator_humeral` (elbow round E4), staged, so in the default model this line carries the whole muscle and the muscle does not act on the elbow."
+
+[[muscles]]
+name = "supinator_humeral"
+mesh = "FJ1505"
+staged = "Elbow round E4: the supinator's humeral part (ettema1998's S-p; Gray pp. 454-455; calixto2015), built by the variant `supinator-humeral`, which gives it a third of the supinator's volume (ettema1998's own assumption, Table 3 note b; no study measures the split). It becomes default once its levers are validated: ettema1998's S-p string turns the forearm by 2.4 to 9.6 mm (forearm -30, 0, +30 degrees) and the elbow by 4.5 to 21.8 mm, from 'the most proximally placed fibre bundle', a place the paper does not give."
+origin = { bone = "humerus", site = { frame = "humerus", from = "EL", proximal_mm = -5.6, anterior_mm = 6.6, lateral_mm = -1.6, kind = "judged", source = "bernholt2020", subjects = "10 men, 42 y, fresh-frozen, Romer arm digitiser, elbow extended and supinated", note = "Elbow round E4. The radial collateral ligament's humeral footprint centre (bernholt2020, full, Table 2 as registered in i_elbow_ligament_geometry: EL + 6.6 anterior, 5.6 distal, 1.6 medial; 44.3 mm2; 10 men; the female half missing, recorded, not filled). The superficial supinator arises at the base of the lateral epicondyle along the lateral collateral ligament in 15 of 18 elbows, 2 to 4 mm anteroinferior to ECRB's origin (calixto2015, full; 83 per cent male; kim2002 and bozkurt2005 likewise have its fibres arise from the ligaments). No study gives the humeral part's footprint, so the ligament's measured centre stands for it (judged). It lies about 1 mm from the model's flexion axis." } }
+insertion = { bone = "radius" }
+wraps = [{ surface = "shaft", bone = "radius", about = "insertion", passes = "lateral" }]
+fibres = { optimal_fibre_length_m = 0.033, pennation_deg = 0.0, source = "holzbaur2005", locator = "Table 1, SUP (the whole muscle's; no head is measured apart)" }
+operating = "middle"
+tendon = "forearm"
+note = "Supinator's humeral part (superficial layer), from the lateral collateral ligament at the base of the lateral epicondyle (calixto2015; Gray pp. 454-455) round the back and outer side of the upper radius, beside the ulnar part. Staged (elbow round E4)."
 
 [[muscles]]
 name = "anconeus"

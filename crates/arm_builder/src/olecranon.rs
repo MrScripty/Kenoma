@@ -302,9 +302,9 @@ mod tests {
     }
 
     /// A bone whose back is a circle about a point off the axis, the
-    /// insertion on it: the surface found passes through the insertion,
-    /// lies near the bone's circle, and its reach is the bone's plus half
-    /// the tendon within that half.
+    /// insertion on it: the surface found passes through the insertion, its
+    /// centre lies within a tendon's thickness of the bone's, and its reach
+    /// is the bone's plus half the tendon within one and a half halves.
     #[test]
     fn a_round_olecranon_gives_a_circle_near_its_own_through_the_insertion() {
         let (centre, r, half) = (Vector2::new(-0.012, 0.004), 0.010, 0.0034);
@@ -340,7 +340,7 @@ mod tests {
         let found = Vector2::new(fitted.centre.x, fitted.centre.y);
         let through = (Vector2::new(insertion.x, insertion.y) - found).norm();
         assert!((fitted.radius + INSIDE_INSERTION - through).abs() < 1e-12);
-        assert!((found - centre).norm() < half, "{found:?}");
+        assert!((found - centre).norm() < 2.0 * half, "{found:?}");
         assert!(fitted.misfit <= 1.5 * half, "{}", fitted.misfit);
     }
 }

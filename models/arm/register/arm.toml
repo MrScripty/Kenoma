@@ -9911,3 +9911,63 @@ method = "laser scanning"
 cohort = "miyamura2019"
 used = true
 
+[[parameter]]
+key = "spec.toml:muscles[supinator_humeral].origin.site.*"
+value = "proximal -5.6, anterior 6.6, lateral -1.6 mm from EL"
+unit = "mm"
+quantity = "Supinator's humeral part (staged, elbow round E4): the origin's site from the lateral epicondyle (proximal, anterior, lateral), R44a's humeral frame"
+derivation = "analogue"
+how = "The radial collateral ligament's humeral footprint centre as bernholt2020 prints it (6.6 anterior, 5.6 distal, 1.6 medial of EL), on which calixto2015 has the superficial supinator arise; placed by own-mesh stage 1's landmarks and put on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "No study gives the supinator's humeral footprint; the ligament it arises along is measured (judged)."
+evidence = "analogue only"
+sensitivity = "The part's elbow lever: the site lies about 1 mm from the flexion axis, so the line hardly turns the elbow (reports/elbow-e4.md)."
+
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "RCL humeral footprint centre: 9.2 mm from EL; 6.6 anterior, 5.6 distal, -1.6 lateral; 44.3 mm2"
+subjects = "10 fresh-frozen arms, all male, 42.2 y"
+method = "3-D digitiser (Romer arm)"
+cohort = "bernholt2020"
+used = true
+
+[[parameter.candidates]]
+source = "calixto2015"
+value = "superficial head from the base of the lateral epicondyle along the lateral collateral ligament in 83 %, 2-4 mm anteroinferior to ECRB's origin; band 2-4 mm wide"
+subjects = "18 fresh elbows, 83 % male, mean 36 y"
+method = "dissection"
+
+[[parameter]]
+key = "spec.toml:muscles[supinator_humeral].fibres.optimal_fibre_length_m"
+value = 0.033
+unit = "m"
+quantity = "Optimal fibre length of supinator's humeral part (staged)"
+derivation = "analogue"
+how = "The whole supinator's, holzbaur2005 Table 1, SUP, as printed."
+why = "No study measures the humeral part's fibres apart from the muscle's."
+evidence = "analogue only"
+
+[[parameter.candidates]]
+source = "holzbaur2005"
+value = "SUP: 3.3 cm (Table 1; architecture from An et al. 1981)"
+subjects = "model parameters for a 50th-percentile man"
+method = "model parameters as published"
+cohort = "holzbaur2005"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[supinator_humeral].fibres.pennation_deg"
+value = 0.0
+unit = "deg"
+quantity = "Pennation of supinator's humeral part (staged)"
+derivation = "analogue"
+how = "The whole supinator's, holzbaur2005 Table 1, SUP, as printed."
+why = "No study measures the humeral part apart from the muscle."
+evidence = "analogue only"
+
+[[parameter.candidates]]
+source = "holzbaur2005"
+value = "SUP: 0 deg (Table 1)"
+subjects = "model parameters for a 50th-percentile man"
+method = "model parameters as published"
+cohort = "holzbaur2005"
+used = true
