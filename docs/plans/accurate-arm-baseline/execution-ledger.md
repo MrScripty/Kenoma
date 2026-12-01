@@ -4249,3 +4249,30 @@ Branch `worktree-agent-a6e49c401f1563839` from `main`, fast-forwarded to `featur
 - **Checks:** workspace (measure, toggle off) **1,551 passed, 51 failed, 142 ignored**: J22's 50 plus T4k on the new validity check (one more ignored: the map diagnostic); clippy (`biomech`, `biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,625 ok; `book/build.sh` built (usual warnings: mdbook-katex version, `<run>` tag, search index size); labcheck 113 laboratories, 0 failed.
 - **Records:** `data-requests.md` 1.J23; `book-pass-numbers.md` "J23"; roadmap (elbow cartilage row); `accuracy/disagreements.md`; `reference/sources/joints-j23.toml` (`farr2023`).
 
+## 2026-11-30 — Joint round J24: the radius through forearm rotation
+
+Branch `worktree-agent-aa21f706f7b087ee3` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `28968db4` (J23 merged). Report: `reports/joints-j24.md`. One research helper; own `target/`, `measure` profile, 45 W, other lanes running (GPU2, T22, ST5, E4).
+
+- **History:** the neutral fit rotation is R15's judgement (`geyer2025`), approved by the owner on 2026-11-17 and built by joint round 3. Not changed. The evidence: the dish stands clear only in its fit rotation because the capitellum's centre lies 3.3–3.8 mm off the head's line, so no single fit rotation removes the pre-load. Owner question: keep the neutral fit, or fit for the least gap over the measured arc?
+- **Traced (Geyer, extension, the default play):** the neck line reads −1.87 mm in pronation (measured +0.7). It is made of three parts:
+  - (a) the forearm axis passes 1.5 mm in front of the capitellum's centre, where `schamberger2024` (by sex), `vieider2026` and `sandman2016` put the radius 0.4–1.8 mm behind it, so about 2.5 mm off (atlas placement; no measurement of the axis itself);
+  - (b) T5's neck line is 7.2° off the axis (5.1 ± 2.2°; `oki2019`: the proximal 16 % lies along the axis), a 4.5 mm cone at the capitellum;
+  - (c) the rim pre-load in pronation pushes the forearm back 1.7 mm.
+  - `gan2024` is the flexion axis, not the forearm's.
+- **Found:** the play's fitted 1.12 mm head-centre orbit existed only in its reading. The bone turned about its fitted head centre, and the spring's sideways rest moved the whole radius by minus the orbit's sideways part. About 2 mm of the head's reported front-to-back travel was virtual (derived).
+- **Adopted (measured anatomy, after a confirming run):** the forearm axis's proximal point lies `oki2019`'s offset from the fitted head centre (0.0 mm radial, 0.4 mm posterior; `vanloon2025` within 0.51 mm). The play's centre is 0.4 mm, lateral at −90° (was 1.12 mm at −25°, fitted). `slide_directions` is the frame's one owner. The seat rule re-fitted the dish: slide 0.82 mm (was 0.66); dish axis 18.9° off the forearm axis (was 16.2°); capitellum 3.82 mm off the head's line.
+  - **Geyer** +0.39 / −1.87 mm (was +0.66 / −2.04), change 2.26 mm (inside 0.8–2.6), FAIL.
+  - **The head's own travel** is 0.89 mm, backwards in pronation (`baeyens2006` FAIL). `kim2011`'s 0.89 / 1.39 mm pass is judged a fault pass.
+  - **T4k** 66.7 %, invalid (radial head 67.2 %). Markolf 20.8 (invalid) / 67.0 / 75.1; T4h 64.1 % pass; T6h 12 of 12; T2h FAIL.
+  - **New failure:** T2 for the rigid-radius option at 90°.
+  - **Olecranon stop:** solver tolerance 1e-7 J (named J24); reads −3.2°.
+- **Stiffening law (toggle):** not adopted. T6h at 0°, +45° falls 51.2 → 43.3 mm² and Eckstein's 1,280 N outline fraction falls 52.8–57.1 → 40.1–44.8 %, both valid.
+- **Checks:**
+  - workspace (measure) **1,551 passed, 51 failed, 142 ignored**, as J23 (T2's rigid-option failure is in an ignored test);
+  - clippy (`biomech`, `biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean;
+  - `arm_builder --check` and `--volume --check` pass;
+  - `sources.py check` 2,630 ok;
+  - `book/build.sh` and labcheck: see the report.
+  - The tissue model is not reached (`tissue.json`, `elbow.json` unchanged).
+- **Records:** `data-requests.md` 1.J24; `book-pass-numbers.md` "J24"; roadmap (elbow cartilage row); `reference/sources/joints-j24.toml` (`oki2019`, `vanloon2025`, `schamberger2024`, `sandman2016`, `vieider2026`); register `seated.radial_play.*`.
+
