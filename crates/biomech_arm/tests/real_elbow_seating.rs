@@ -325,7 +325,7 @@ fn flexion_axis_against_the_humeral_shaft_bottlang() -> TestResult {
 }
 
 #[test]
-#[ignore = "fails: seated, the axes meet at 95.1° (atlas 98.2°) but pass 1.8 mm apart, against about 4 mm"]
+#[ignore = "fails: seated, the axes meet at 97.3° (atlas 97.7°) and pass 0.3 mm apart, against 94-96° and about 4 mm in one specimen; J26's like-for-like check on the MULTIS donors is forearm_axis_against_the_flexion_axis_multis_j26"]
 fn forearm_axis_against_the_flexion_axis_veeger_nikooyan() -> TestResult {
     // veeger1997 (abstract) 94° and 4 mm; nikooyan2011 (full) 96.3°. Bands:
     // 94-96° (as R14m states it) and 2-6 mm (chosen about the one value).
@@ -344,6 +344,43 @@ fn forearm_axis_against_the_flexion_axis_veeger_nikooyan() -> TestResult {
             || ((94.0..=96.0).contains(&angle) && (2.0..=6.0).contains(&distance));
     }
     assert!(passed);
+    Ok(())
+}
+
+#[test]
+// Joint round J26. Like for like: on the nine MULTIS in vitro arms
+// (multis-simtk, schimmoeller2020; own-mesh stage 1 bones; 4 F / 5 M,
+// 39-65 y, cadavers, straight, unloaded) the flexion axis fitted by this
+// model's own construction (the trochlea's polynomial profile and a ball for
+// the capitellum centred on the axis, fitted together) and R52a's forearm
+// axis (the radial head's centre to the ulnar head's) meet at 95.45 ± 1.95°
+// and pass +0.03 ± 1.94 mm apart, positive where the forearm axis passes in
+// front of the flexion axis, the sexes weighted equally (women 96.65° and
+// -1.26 mm, men 94.26° and +1.31 mm; `tools/research/j26/capitellum_flexion.py`).
+// veeger1997's "about 4 mm" is one specimen's; donor 009 reads 4.0 mm.
+// Band: ±1 SD (judged). The donors' construction axis lies 86.0 ± 3.2°
+// from the humeral shaft, as bottlang2000's kinematic axis (86.1 ± 2.5°).
+fn forearm_axis_against_the_flexion_axis_multis_j26() -> TestResult {
+    let a = axes(&model(Which::Seated, &[], &[])?)?;
+    let (angle, _) = axis_to_forearm(&a);
+    let angle = angle.max(180.0 - angle);
+    let across = a.flexion.cross(&a.forearm).normalize();
+    let across = if across.dot(&a.anterior) < 0.0 {
+        -across
+    } else {
+        across
+    };
+    let distance = 1e3 * (a.forearm_point - a.flexion_point).dot(&across);
+    let (angle_band, distance_band) = ((95.45 - 1.95, 95.45 + 1.95), (0.03 - 1.94, 0.03 + 1.94));
+    println!(
+        "seated: forearm axis to flexion axis {angle:.2}° ({:+.1} SD) {}; signed least distance {distance:+.2} mm ({:+.1} SD) {} (MULTIS, J26: 95.45 ± 1.95°, +0.03 ± 1.94 mm)",
+        (angle - 95.45) / 1.95,
+        mark(Some(angle), angle_band.0, angle_band.1),
+        (distance - 0.03) / 1.94,
+        mark(Some(distance), distance_band.0, distance_band.1),
+    );
+    assert!((angle_band.0..=angle_band.1).contains(&angle));
+    assert!((distance_band.0..=distance_band.1).contains(&distance));
     Ok(())
 }
 

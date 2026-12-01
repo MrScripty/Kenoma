@@ -3168,6 +3168,16 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
 - `arm/fingers.md` "The grip (T-G1)": "a third of the grip is friction" is H2s's reading (337 − 204 N); this round's friction share of the grip, 47 %, counts the tangential forces' part of the reading: say both, defined.
 - Glossary candidates: **two-bar dynamometer**; **activation horizon** (if not there).
 
+## H2u — hand round H2u (the fingers' posture under load; `reports/hand-h2u.md`)
+
+Applied in this round: `arm/fingers.md` (the two-bar numbers re-measured, 299 / 289 / 268 N and 13.4 %; the cadaver pull in the solved posture; new paragraphs "Fingers that close on the handle under load", "The wrist held by its own muscles" and "What still separates the bent wrist from Bhardwaj's"; the summary), `arm/grasp.md` ("What is left at 30°": the posture tried in the staged hand), `accuracy/disagreements.md` (the two-bar entry re-measured; two new H2 entries; the hand count).
+
+**Still to bring up to date (for the book lane; re-measure first):**
+- `accuracy/disagreements.md` "How many tests fail": the H2u count bullet (`hand-h2u.md` section 5).
+- `arm/limits.md`: the staged hand's row (the posture option, staged; the held-wrist test).
+- `accuracy/evidence.md`: a search that keeps the largest LP answer checks its balances (the small simplex's failures), as a method note.
+- Glossary candidates: **posture solved under load**; **braced** / **held** wrist (if not there).
+
 ## Own-mesh stage 4a (the joint fits re-run on the mean bones; `reports/ownmesh-stage4a.md`)
 
 **Model values changed: none in the default.** The variant `mean-bones` reads its re-fits from `models/imaging/multis-invitro/shape/stage3/fits/`. One committed test changed: Bottlang's flexion-axis check now reads the medial angle and is an ignored failure (atlas 91.5°, seated 91.4°, against 81.1–91.1°).
@@ -3459,3 +3469,36 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - rest 51.3° (−2.17 SD), stiffness 0.705 N·m/rad (−1.04 SD) (`real_elbow_round19`);
   - the olecranon's stop first carries at −1.4° (was −3.2°; `real_elbow_round17`).
 - **Any chapter quoting the olecranon stop's fitted meeting angles.** They are now +1.23° (cartilage) and −2.19° (bone), where they were −1.58° and −4.65° (`tools/research/jr17/olecranon_contact.py`).
+
+## GPU2 — the tissue's assembly on the GPU (`reports/gpu2-cuda-assembly.md`)
+
+- **`solving/linear-systems.md`, new subsection "Building the matrix on the card"** (written in the lane): the arm's 3,424 bricks, 64 threads per brick, the fibre laws and contact on the CPU, agreement to a few parts in 10¹⁶; measured on the default curl (base `e319e91a`, 45 W, CPU contended): 3,940 s against 9,902 s, 0.21 against 0.44 s an iteration. Re-check if the machine, the model or the back end changes. The summary bullet says the card can build the matrix.
+- `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.83°, 0.95 N·m, 37 N, 0.086 activation) beside GPU1's older one.
+- No other chapter number changed.
+
+## J26 — joint round J26 (the capitellum against the flexion axis; Smithson's share traced; `reports/joints-j26.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**, *A law that stiffens as cartilage does*:
+  - Kahmann's default corrected to 66.9 % (radial head 61 %, olecranon 54 %). J25 quoted 68.5 %, which is the round-10 forearm's line in `real_elbow_round9`. Corrected in the rig table and in the J25 bullet.
+  - The J25 bullet's "cause not yet traced" and "1.9 to 4.3 mm" sentences now point to J26.
+  - Two J26 bullets:
+    - **the capitellum against the flexion axis**: +0.35 / +0.31 mm; 86.0 ± 3.2° against `bottlang2000`'s 86.1 ± 2.5°; the trochlea's own axis 82.0°; the axes +0.03 ± 1.94 mm apart at 95.45 ± 1.95°; the toggle's effects; the atlas's 90.4°;
+    - **Smithson traced**: the force 18–23° → 5–9° off the axis; the causes ruled out; the membrane 6.9 % against 19 %.
+- **`joints/forearm-rotation.md`**:
+  - *What follows*: the hand-loaded bullet carries J26's trace.
+  - The check table: Kahmann 66.9 %; Smithson's row notes the old pass.
+  - *What this model leaves out*: the hand-loaded bullet gains the membrane's 6.9 %. The capitellum bullet is rewritten as "measured, and not needed".
+  - The summary bullet.
+- **`accuracy/disagreements.md`**, *The seated elbow's axes and carrying angle*:
+  - the axes like for like;
+  - the capitellum and the flexion axis;
+  - the carrying angle's source (the atlas's 90.4°);
+  - the hand-loaded rig, traced.
+  - The "planned" line is gone.
+
+**Still to do:**
+- **`joints/surfaces.md`, *The capitellum*.** Two things to say:
+  - the ball sits on the flexion axis, as measured (J26: 0.47 mm on the donors, within the method's repeatability);
+  - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
+- **J25's still-to-do items stand**, because the default seat is J25's.

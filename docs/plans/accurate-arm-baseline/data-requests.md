@@ -621,6 +621,19 @@ All listed, not sent.
 | New measurement: finger MCP, PIP and DIP angles on a Jamar at its second position during a maximal grip, women and men | | The two-bar handle's posture (the model uses the 48 mm cylinder's, `shimawaki2019`, 10 men) | H2t 4 | new study |
 | Houghton et al. (2023), HFES 67:873 | [10.1177/21695067231193681](https://doi.org/10.1177/21695067231193681) | In-vivo FDS strain against grip (ultrasound), a lead for tendon load in grip | H2t 2 | library |
 
+### 1.H2u From hand round H2u (the fingers' posture under load, `hand-h2u.md`)
+
+All listed, not sent.
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Caumes M et al. (2019) (`caumes2019`): the index's joint angles it measured but did not report | [10.1038/s41598-019-55443-w](https://doi.org/10.1038/s41598-019-55443-w) | MCP, PIP and DIP at maximal four-finger grip on 28, 38 and 48 mm handles in flexed, neutral, extended and spontaneous wrist postures, 8 men and 8 women: the only measured finger angles against wrist flexion in a power grip; the like-for-like test of the posture solved under load | H2u 1 | authors |
+| Lee JW, Rim K (1991) (`lee1991rim`), full text (also in 1.H2t, 1.R45a) | [10.1016/0141-5425(91)90062-C](https://doi.org/10.1016/0141-5425(91)90062-C) | Finger angles at maximal grip on five cylinders with phalanx force centres (4 subjects; sex not in the abstract) | H2u 1 | library |
+| Gülke J et al. (2010) (`gulke2010`), full text | [10.1016/j.jhsa.2009.12.031](https://doi.org/10.1016/j.jhsa.2009.12.031) | Finger angles by cylinder size in 48 subjects (11 F, 37 M), split by sex if given | H2u 1 | library |
+| Goislard de Monsabert B et al. (2023) (`goislard2023forcelength`): Fig. 2's values | [10.1007/s10439-023-03276-0](https://doi.org/10.1007/s10439-023-03276-0) | The index's joint angles per wrist posture and task (9 M, 9 F) as numbers, by sex | H2u 1 | authors |
+| New measurement: finger MCP, PIP and DIP angles during a maximal grip on a Jamar at its second position, the wrist splinted at 0 and 30° of flexion and held by the subject at 0 and 45°, women and men | | Whether the fingers open as the wrist flexes on a two-bar handle (the solved posture says at most 5.5°); the two-bar posture itself (extends 1.H2t's request) | H2u 1 | new study |
+| New measurement: grip on a Jamar at 30° of wrist flexion splinted and unsplinted in the same subjects, order randomised, with FDS and wrist-extensor EMG, women and men | | Whether `bhardwaj2011`'s 46 % at 30° comes from the splint and protocol or the muscles (the model loses 13-19 % braced, 30 % held) | H2u 3 | new study |
+
 ### 1.ST3 From soft-tissue rounds ST2/ST3 (skin, fat and pads, `soft-tissue-st2-st3.md`)
 
 - **The two layers of the arm's subcutaneous fat** (superficial and deep, either side of the membranous layer) by site in living adults, both sexes: thicknesses and where the slip under a skin shear happens (`yamada2024` measured the forearm only, 5 men). Needed for a two-layer fat; T-F7 fails with one layer.
@@ -787,6 +800,15 @@ Listed, not sent. J25 seated the atlas forearm so the capitellum's centre lies a
 |---|---|---|---|---|
 | high | Veeger HE, Yu B, An KN, Rozendal RH (1997), J Biomech 30:647, doi 10.1016/S0021-9290(97)00011-0 (`veeger1997`; abstract read) | The forearm axis's least distance from the flexion axis with its SD, where along the flexion axis the forearm axis crosses (against the capitellum's centre), and the subjects' sex: a like-for-like target for the axes' distance once the capitellum sits off the flexion axis | J25 4 | library |
 | medium | A new measurement (living elbows, both sexes) | The capitellum's centre against the forearm axis under muscle load and against the flexion axis, in the same subjects: whether R52a's unloaded cadaver reading and its 1.9-4.3 mm off the flexion axis hold in living arms | J25 4 | research lane or collaborator |
+
+### 1.J26 From joint round J26 (the capitellum against the flexion axis; Smithson's share traced; `joints-j26.md`)
+
+Listed, not sent. J26 measured the capitellum's centre against the flexion axis on the nine MULTIS donors: on the axis the model's construction fits (0.47 mm off, within the method's repeatability), 2.2 mm distal of the trochlea's own axis. It traced Smithson's rise to the dish's sideways thrust on J24's seat; what is left is the forearm's transfer of load to the ulna. 1.J25's `veeger1997` row stands; its living-elbow row is answered for cadavers by J26 and stands for living arms.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | Brownhill JR et al. (2006), on surgeons' accuracy in choosing the elbow's flexion-extension axis, J Shoulder Elbow Surg (cited from memory, volume and pages to be confirmed; not registered, not read) | The geometric axis (the capitellum's sphere and the groove's circle) against the kinematic axis in degrees and millimetres: a published check of J26's reading that the axis through the capitellum's centre is the turning axis | J26 1.5 | library |
+| medium | A cadaver or living measurement, by sex | The share of a hand load the interosseous membrane and the TFCC carry at neutral rotation, across flexion (`pfaeffle2005` gives 19 % at one posture, abstract only): the next lead for Smithson's share | J26 2.3 | research lane or library |
 
 ### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
 

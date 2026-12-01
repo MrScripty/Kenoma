@@ -132,6 +132,16 @@ verified = "2026-11-14"
 licence_class = "unknown"
 notes = "Read: the table of contents and section 23.5, 'Damped Oscillatory Motion', in full (up to the start of section 23.5.1); the rest of the chapter was not read. Section 23.5: a spring and a linear dashpot, whose force is -b v, give -k x - b dx/dt = m d2x/dt2 (equation 23.5.3); when (b/m)^2 < 4k/m the oscillator is underdamped and x(t) = x_m e^(-alpha t) cos(gamma t + phi), with gamma = (k/m - (b/2m)^2)^(1/2) the angular frequency and alpha = b/2m the rate of exponential decay (equations 23.5.5 and 23.5.6). Used for the swing of a spring and damper against which the coupled step of skeleton and tissue is checked, with rotational inertia, joint stiffness and joint damping in place of m, k and b."
 
+["nvrtc-13.2"]
+citation = "NVIDIA NVRTC, the CUDA run-time compilation library, version 13.2.78 (wheel nvidia-cuda-nvrtc on PyPI), with its C header nvrtc.h."
+url = "https://pypi.org/project/nvidia-cuda-nvrtc/13.2.78/"
+access = "open"
+read = "abstract"
+verified = "2026-11-30"
+licence = "NVIDIA CUDA Toolkit End User License Agreement (proprietary; distributed by NVIDIA on PyPI; loaded at run time, never copied into the repository)"
+licence_class = "closed"
+notes = "Read level: the declarations of nvrtc.h the simulator calls (nvrtcCreateProgram, nvrtcCompileProgram, nvrtcGetProgramLogSize, nvrtcGetProgramLog, nvrtcGetCUBINSize, nvrtcGetCUBIN, nvrtcDestroyProgram) and the options --gpu-architecture=sm_120 and --fmad=false; the online documentation was not read. Measured (reports/gpu2-cuda-assembly.md): nvrtcGetSupportedArchs of this library lists 120, and the system's older NVRTC (12.0) refuses compute_120. Used for: the statement that the GPU back end's own kernels (the bricks, the Prony laws, the assembly and reduction, the shift) are compiled at run time to machine code for compute capability 12.0 without contraction into fused multiply-adds."
+
 ["cudss-1.0"]
 citation = "NVIDIA cuDSS, the CUDA direct sparse solver library, version 1.0.0.35 (wheel nvidia-cudss-cu13 on PyPI), with its C headers cudss.h and cudss_data_types.h."
 url = "https://pypi.org/project/nvidia-cudss-cu13/1.0.0.35/"
