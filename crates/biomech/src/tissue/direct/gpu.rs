@@ -103,7 +103,10 @@ struct Order {
 /// pattern's values.
 struct Layout {
     node_count: usize,
-    pattern_blocks: usize,
+    /// The fixed pattern the layout was made for (its blocks themselves,
+    /// not only their number: two systems of one search's bodies can have
+    /// as many blocks in different places).
+    fixed: super::super::sparse::Pattern,
     /// The lower triangle's pattern, in compressed columns.
     column_start: Vec<usize>,
     row_index: Vec<usize>,
@@ -187,7 +190,7 @@ impl Layout {
         }
         Some(Self {
             node_count: matrix.node_count(),
-            pattern_blocks: matrix.pattern_block_count(),
+            fixed: matrix.pattern(),
             column_start,
             row_index,
             source,
@@ -218,7 +221,7 @@ impl Layout {
     /// block outside it that the layout lacks.
     fn covers(&self, matrix: &BlockMatrix) -> bool {
         self.node_count == matrix.node_count()
-            && self.pattern_blocks == matrix.pattern_block_count()
+            && self.fixed.matches(matrix)
             && self
                 .places(matrix.extra_keys())
                 .all(|place| place.is_some())
@@ -227,9 +230,7 @@ impl Layout {
     /// The values of `matrix`'s lower triangle in this layout, zero where
     /// it has no entry; `None` when it does not fit.
     fn gather(&self, matrix: &BlockMatrix) -> Option<Vec<f64>> {
-        if self.node_count != matrix.node_count()
-            || self.pattern_blocks != matrix.pattern_block_count()
-        {
+        if self.node_count != matrix.node_count() || !self.fixed.matches(matrix) {
             return None;
         }
         let blocks = matrix.pattern_blocks();
@@ -310,8 +311,7 @@ impl Pattern {
         };
         let mut extra = matrix.extra_blocks();
         if let Some(lent) = lent.filter(|lent| {
-            lent.layout.node_count == matrix.node_count()
-                && lent.layout.pattern_blocks == matrix.pattern_block_count()
+            lent.layout.node_count == matrix.node_count() && lent.layout.fixed.matches(matrix)
         }) {
             let mut union = lent.layout.extra_keys.clone();
             union.extend_from_slice(&extra);
@@ -546,6 +546,53 @@ mod tests {
             }
         }
         (index, free, matrix)
+    }
+
+    /// Lane GPU2: a layout is of its fixed pattern itself, not only of its
+    /// number of blocks. Two systems can have as many blocks in different
+    /// places (a search's terms declare other couplings); a layout must not
+    /// cover the other's matrices, nor lend it its blocks outside the
+    /// pattern (which could then be inside the other's, and lay one entry
+    /// out twice: seen once on each of two curls before the fix).
+    #[test]
+    fn a_layout_covers_only_its_own_fixed_pattern() {
+        if let Err(error) = biomech_cuda::device() {
+            eprintln!("skipped: {error}");
+            return;
+        }
+        let count = 12;
+        let links_a: Vec<[usize; 2]> = (0..count - 1).map(|n| [n, n + 1]).collect();
+        // As many links, one of them elsewhere.
+        let mut links_b = links_a.clone();
+        links_b[5] = [2, 9];
+        let make = |links: &[[usize; 2]], extra: &[[usize; 2]]| {
+            let mut matrix = BlockMatrix::for_elements(count, links);
+            for node in 0..count {
+                matrix.add(node, node, &(Matrix3::identity() * 40.0));
+            }
+            for [a, b] in links.iter().chain(extra) {
+                let link = Matrix3::identity() * -1.0;
+                matrix.add(*a, *b, &link);
+                matrix.add(*b, *a, &link);
+            }
+            matrix
+        };
+        // The first's blocks outside its pattern are in the second's.
+        let first = make(&links_a, &[[2, 9]]);
+        let second = make(&links_b, &[]);
+        assert_eq!(first.pattern_block_count(), second.pattern_block_count());
+        let index: Vec<[usize; 3]> = (0..count).map(|n| [3 * n, 3 * n + 1, 3 * n + 2]).collect();
+        let Some(analysed) = Pattern::analyse(&first, &index, 3 * count, None, None) else {
+            panic!("the first pattern is analysed");
+        };
+        assert!(analysed.covers(&first));
+        assert!(!analysed.covers(&second));
+        // Lent to the second, it gives it nothing that would lay one entry
+        // out twice.
+        let Some(lent) = Pattern::analyse(&second, &index, 3 * count, None, Some(&analysed)) else {
+            panic!("the second pattern is analysed with the first lent");
+        };
+        assert!(lent.covers(&second) && !lent.covers(&first));
     }
 
     #[test]
