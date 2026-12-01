@@ -1220,8 +1220,13 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     )?;
     // 29.55° since the book pass of 2026-11-28 (29.47° before).
     assert!((cut - 29.55).abs() < 0.05, "cut at 30°: {cut}°");
-    // There the model is far outside what it is good for, and says so.
-    assert!(frame.notice.contains("beyond the strain") && frame.notice.contains("quarter"));
+    // There the model is far outside what it is good for, and says so
+    // (joint round J22: the notice names the pressure law's own bound, not
+    // "a quarter", since the bound depends on the law).
+    assert!(
+        frame.notice.contains("beyond the strain")
+            && frame.notice.contains("further than its pressure law")
+    );
     let intact = series(&frame, "opening", "with every ligament intact")?;
     // 2.68° before elbow ligament round LG1.
     assert!((at(&intact, 30.0)? - 3.52).abs() < 0.01);

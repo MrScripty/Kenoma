@@ -149,10 +149,86 @@ pub struct CartilageDefinition {
     pub thickness: f64,
     /// Use the large-strain pressure law instead of the linear one.
     pub large_strain: bool,
+    /// The exponent `B` of the strain-stiffening law, `p = (S/B)(e^{B d/h}
+    /// − 1)` ([`FoundationLaw::Exponential`]; joint round J22, R51a); when
+    /// given it replaces the law [`CartilageDefinition::large_strain`]
+    /// picks. Absent in definitions written before J22.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stiffening_exponent: Option<f64>,
+    /// The strain-stiffening law's scale `A`, in pascals, when it is
+    /// calibrated; absent, `A = S/B`, which keeps the slope at zero depth at
+    /// the small-strain law's (joint round J22).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stiffening_scale: Option<f64>,
     /// Viscous pressure per unit speed of approach, in Pa·s/m.
     pub damping: f64,
     /// Overlap at which the viscous pressure is fully engaged, in metres.
     pub damping_depth: f64,
+}
+
+impl CartilageDefinition {
+    /// The pressure law of the elastic foundation this cartilage stands for.
+    pub fn law(&self) -> FoundationLaw {
+        match (self.stiffening_exponent, self.large_strain) {
+            (Some(stiffening), _) => match self.stiffening_scale {
+                Some(scale) => FoundationLaw::Exponential { stiffening, scale },
+                None => FoundationLaw::exponential_matching(stiffening, self.confined_modulus()),
+            },
+            (None, true) => FoundationLaw::LargeStrain,
+            (None, false) => FoundationLaw::SmallStrain,
+        }
+    }
+
+    /// Stiffness `S` of the layers against a squeeze that cannot spread
+    /// sideways, in pascals ([`Foundation::confined_modulus`]).
+    pub fn confined_modulus(&self) -> f64 {
+        Foundation {
+            youngs_modulus: self.youngs_modulus,
+            poisson_ratio: self.poisson_ratio,
+            thickness: self.thickness,
+            law: FoundationLaw::SmallStrain,
+        }
+        .confined_modulus()
+    }
+
+    /// The elastic foundation: this cartilage's material, combined
+    /// thickness and law.
+    pub fn foundation(&self) -> Foundation {
+        Foundation {
+            youngs_modulus: self.youngs_modulus,
+            poisson_ratio: self.poisson_ratio,
+            thickness: self.thickness,
+            law: self.law(),
+        }
+    }
+
+    /// The largest overlap of the undeformed surfaces, as a share of the
+    /// combined thickness, for which the pressure law is meant.
+    ///
+    /// - Strain-stiffening law: **0.30**, the measured range of the human
+    ///   short-time curve its exponent is fitted to (`robinson2016cartilage`,
+    ///   human knee plugs pressed to 30 % at 20 %/s; joint round J22, R51a).
+    ///   Past it the one analogue measured further (`li2021cartilage`,
+    ///   canine, to 40 %) stiffens less than the exponential. 19.8 MPa
+    ///   under the elbow's law (derived).
+    /// - Linear and large-strain laws: **0.25**, chosen with the real elbow
+    ///   (2026-11-13) for the linear law and kept for the large-strain law
+    ///   (joint round J21); no measurement sets it, and under the elbow's
+    ///   large-strain law it is a pressure cap of 3.70 MPa (derived).
+    pub fn deepest_valid_overlap(&self) -> f64 {
+        match self.law() {
+            FoundationLaw::Exponential { .. } => 0.30,
+            FoundationLaw::SmallStrain | FoundationLaw::LargeStrain => 0.25,
+        }
+    }
+
+    /// Takes `other`'s pressure law, keeping this cartilage's material and
+    /// thickness.
+    pub fn take_law(&mut self, other: &CartilageDefinition) {
+        self.large_strain = other.large_strain;
+        self.stiffening_exponent = other.stiffening_exponent;
+        self.stiffening_scale = other.stiffening_scale;
+    }
 }
 
 /// The trochlea, a solid of revolution on the humerus, and the trochlear
@@ -1410,16 +1486,7 @@ impl RealElbow {
                 })
                 .collect()
         };
-        let foundation = |cartilage: &CartilageDefinition| Foundation {
-            youngs_modulus: cartilage.youngs_modulus,
-            poisson_ratio: cartilage.poisson_ratio,
-            thickness: cartilage.thickness,
-            law: if cartilage.large_strain {
-                FoundationLaw::LargeStrain
-            } else {
-                FoundationLaw::SmallStrain
-            },
-        };
+        let foundation = CartilageDefinition::foundation;
         let damping = |cartilage: &CartilageDefinition| {
             if options.damped {
                 (cartilage.damping, cartilage.damping_depth)
@@ -1735,12 +1802,15 @@ impl RealElbow {
             _ => None,
         };
         // Joint round 17: the distal radio-ulnar joint's cartilage contact.
+        // It and the olecranon's stop take the humero-ulnar cartilage's law
+        // (joint round J22), so that the one law of `elbow-spec.toml` acts
+        // in every cartilage contact of the elbow and forearm.
+        let elbow_cartilage = &elbow.humeroulnar.cartilage;
         let druj_contact = if forearm.druj_contact {
-            let pair = Arc::new(crate::druj_contact::DrujContactDefinition::atlas()?.pair(
-                (ulna, ulna_origin),
-                (radius, radius_origin),
-                options.damped,
-            ));
+            let mut druj = crate::druj_contact::DrujContactDefinition::atlas()?;
+            druj.cartilage.take_law(elbow_cartilage);
+            let pair =
+                Arc::new(druj.pair((ulna, ulna_origin), (radius, radius_origin), options.damped));
             elements.push(pair.clone());
             Some(pair)
         } else {
@@ -1748,13 +1818,13 @@ impl RealElbow {
         };
         // Joint round 17: the olecranon's contact in its fossa.
         let olecranon = if options.olecranon_stop && elbow.seating.is_some() {
-            let pair = Arc::new(
-                crate::olecranon_stop::OlecranonContactDefinition::atlas()?.pair(
-                    (ulna, ulna_origin),
-                    (humerus, humerus_origin),
-                    options.damped,
-                ),
-            );
+            let mut stop = crate::olecranon_stop::OlecranonContactDefinition::atlas()?;
+            stop.cartilage.take_law(elbow_cartilage);
+            let pair = Arc::new(stop.pair(
+                (ulna, ulna_origin),
+                (humerus, humerus_origin),
+                options.damped,
+            ));
             elements.push(pair.clone());
             Some(pair)
         } else {

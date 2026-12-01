@@ -100,6 +100,33 @@ why = "Discretisation of the foundation."
 evidence = "not applicable"
 
 [[parameter]]
+key = "elbow-spec.toml:contact.stiffening.exponent"
+value = 9.0
+unit = "dimensionless"
+quantity = "Stiffening exponent B of the strain-stiffening cartilage contact law p = A (e^(B x) - 1), x the overlap over the combined thickness (staged, off by default)"
+derivation = "analogue"
+how = "Joint round J22 after R51a (reports/r51a-cartilage-short-time-law.md, reports/joints-j22.md): a Fung fit over 0-30 % strain (8.95, rms 0.045 MPa; R51a's arithmetic) to the Yeoh law robinson2016cartilage fitted to 32 human knee control plugs pressed unconfined on their bone at 20 %/s (C10 1.7, C20 3.9 MPa), rounded to 9.0. A = S/B (1.43 MPa with kahmann2023's S = 12.86 MPa) keeps the slope at zero depth at the small-strain law's."
+why = "The large-strain law stiffens 1.29-fold from 10 to 30 % strain; human cartilage loaded within a second stiffens about 6.4-fold (robinson2016cartilage), and the bovine and canine analogues agree on B (8.4-11.5). No short-time elbow tissue test exists, so the knee's shape is transferred to the elbow's thin layers (judged; data request 1.R51a). The law's validity bound is the measured range, 30 % of the thickness. Staged: joint round J22's confirming run passed the curl (17.9 % overlap) but regressed kahmann2023's and markolf1998's rigs of the seated elbow, whose radial head bears on too small an area, so the toggle ([contact.stiffening] on) is off."
+evidence = "analogue only"
+sensitivity = "Joint round J22: the curl's deepest overlap 20.3 / 17.9 / 16.1 % and peak pressure 5.09 / 5.75 / 6.33 MPa at B 6 / 9 / 12 (25.9 % and 3.86 MPa with the large-strain law); kahmann2023's radial share at 1000 N in 60 deg pronation 87.7 / 93.2 / 95.8 % (67.0 % with the large-strain law; band 39.0-75.4)."
+[[parameter.candidates]]
+source = "robinson2016cartilage"
+value = "B 8.95 (Fung fit to the pooled control Yeoh curve over 0-30 %, derived); tibia 8.90, femur 9.30; OA plugs 8.26"
+subjects = "human knee osteochondral plugs: cadavers 1 M / 2 F, 59 y; knee-replacement patients 4 M / 6 F, 70 y; sex per plug not given"
+method = "unconfined compression on bone at 20 %/s to 30 %, specimen-specific FE fits"
+used = true
+[[parameter.candidates]]
+source = "park2004cartilage"
+value = "B 8.4 (0.1 Hz) to 9.0 (40 Hz), derived from the incremental modulus against stress"
+subjects = "bovine femoral plugs, 12; sex not reported"
+method = "unconfined, load-controlled cyclic compression"
+[[parameter.candidates]]
+source = "li2021cartilage"
+value = "B 11.5 / 8.8 (medial / lateral, 10-30 %), 9.8 / 7.9 (10-40 %), derived from Table 1 tangents"
+subjects = "canine knees, 12 dogs, sex not reported"
+method = "unconfined compression at 5 %/s"
+
+[[parameter]]
 key = "elbow-spec.toml:contact.material.youngs_modulus_mpa"
 value = 6.0
 unit = "MPa"

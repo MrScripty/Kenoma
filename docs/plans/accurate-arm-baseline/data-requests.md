@@ -704,6 +704,15 @@ Listed, not sent. R51a read `kahmann2023`'s loading protocol in the paper itself
 | medium | Kahmann SL et al. (2023) authors: per-specimen axial stiffness (N/mm) over 400-1000 N and peak film pressure at each step | The joint-level target for refitting the new law's scale A, and how far the film's 10.1 MPa peaks (calibrated to about 1.4 MPa) can be trusted | R51a 4, 5 | the authors |
 | high | A new measurement: in situ indentation or osteochondral-plug compression of fresh adult elbow cartilage (trochlea, trochlear notch, capitellum, radial head) at 1-20 %/s to 30-40 % strain, with thickness, site, donor sex and age, both sexes | The elbow's own short-time stress-strain curve, to replace the knee's shape in the contact law | R51a 5 | a cadaver biomechanics group |
 
+### 1.J22 From joint round J22 (R51a's stiffening law built and left staged; `joints-j22.md`)
+
+Listed, not sent. The staged law passes the curl but moves Kahmann's rig far from the default law's force-approach curve. The like-for-like target for calibrating its scale A is the rig's measured stiffness, which the paper's text does not print.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Kahmann SL et al. (2023). J Biomech 111766, doi 10.1016/j.jbiomech.2023.111766, Table 1 and any supplement (`kahmann2023`) | Each specimen's measured axial joint stiffness (force over displacement above 400 N), and film area and peak pressure per joint at each 100 N step, with each donor's sex (1 F / 3 M pooled): the target for A in place of the large-strain law's curve | J22 3.2, 7 | the authors; the publisher (Table 1 is in the article) |
+| high | Radiocapitellar contact area against axial load in cadaver elbows (film or casts; any posture with the forearm potted), with donors' sex and age | A second measured target, beside `smithson2021`'s 76 +/- 27 mm2, for the seated radial dish's congruence, whose small bearing area pushes both contact laws past their bounds in Kahmann's rig | J22 4, 6 | literature search, then library |
+
 ### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
 
 Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them (still closed; E3's helper found no open copy of either).

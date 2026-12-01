@@ -3334,3 +3334,22 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 **Still to do (book pass):**
 - `muscle/moment-arms.md`'s *Check against measurement* still describes the second laboratory's wrapped triceps (a cylinder on the hinge, a teaching model); a sentence pointing at E4's section would help.
 - `joints/passive-elbow.md`'s other postures and the "who pulls" survey were passive round M1's and were not re-run on E4's model.
+
+## J22 — joint round J22 (R51a's stiffening law built, run and left staged; `reports/joints-j22.md`)
+
+**Done:**
+- **`joints/contact.md`**, *Deep overlaps*: the third law, p = A (e^{B d/h} − 1); B 9.0 from `robinson2016cartilage` (derived; 6.4-fold from 10 to 30 %); A = S/B; meant to 30 % (the unit test `the_stiffening_law_is_its_energys_derivative_…` pins the values).
+- **`joints/real-elbow.md`**:
+  - New subsection *A law that stiffens as cartilage does*:
+    - 2.09 / 7.21 / 19.83 MPa against 1.36 / 2.87 / 4.59 at 10 / 20 / 30 % (unit test);
+    - the curl 17.9 % at 5.75 MPa, B 6 20.3 %, B 12 16.1 %, peak 435 N (ulna 423, radius 20) (`real_elbow.rs::the_real_elbow_curls_…` on the staged files and with `ELBOW_DEFINITION` at B 6 and 12);
+    - T4k 67.0 → 93.2 %, Markolf varus 15.3 → 0.6 %, stiffness +110 % and +83 % at A/7 (`real_elbow_round9::t4k_…`, `rigs.py`);
+    - the radial head's 17–32 mm² against 76 ± 27 (`real_elbow_seating::contact_area_…`);
+    - 58 % at 12.4 MPa and 36 % at 39 MPa (T4k's new print).
+  - *Why the curl presses past the quarter*: the last bullet adds Robinson's human curve.
+  - Lab steps 3 and 4: the notice's new wording.
+  - Summary bullet extended.
+- **`accuracy/disagreements.md`**, *The real elbow's cartilage in the curl*: J22's 17.9 % on the staged law and T4k's 93.2 % against 57.2 ± 18.2 %.
+
+**Still to do:** none from this round. If the seated radial head's seat is corrected and the law is then adopted, every number of the curl table, the energy table, the lab's worked examples (real elbow, joint balance, opening, levers) and the rig table moves; the re-pins are listed in the report, section 3.4.
+
