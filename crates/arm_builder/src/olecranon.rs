@@ -306,7 +306,7 @@ mod tests {
     /// centre lies within a tendon's thickness of the bone's, and its reach
     /// is the bone's plus half the tendon within one and a half halves.
     #[test]
-    fn a_round_olecranon_gives_a_circle_near_its_own_through_the_insertion() {
+    fn a_round_olecranon_gives_a_circle_near_its_own_through_the_insertion() -> Result<(), String> {
         let (centre, r, half) = (Vector2::new(-0.012, 0.004), 0.010, 0.0034);
         let mut samples = Vec::new();
         for z in [-0.010, -0.005, 0.0, 0.005, 0.010] {
@@ -335,12 +335,12 @@ mod tests {
             tendon_width: 0.02,
             tendon_thickness: 2.0 * half,
             trochlea: 0.0,
-        })
-        .expect("a fit");
+        })?;
         let found = Vector2::new(fitted.centre.x, fitted.centre.y);
         let through = (Vector2::new(insertion.x, insertion.y) - found).norm();
         assert!((fitted.radius + INSIDE_INSERTION - through).abs() < 1e-12);
         assert!((found - centre).norm() < 2.0 * half, "{found:?}");
         assert!(fitted.misfit <= 1.5 * half, "{}", fitted.misfit);
+        Ok(())
     }
 }
