@@ -75,6 +75,36 @@ pub struct HeadCentre {
     pub lateral_at: f64,
 }
 
+impl HeadCentre {
+    /// The head's centre from the forearm's axis with the forearm at
+    /// `rotation` (radians), square to `axis`: it lies along `lateral` at
+    /// `lateral_at` and turns towards `axis × lateral` as the rotation
+    /// grows. `axis` and `lateral` are the play's own unit directions
+    /// ([`slide_directions`]).
+    pub fn from_axis(&self, rotation: f64, axis: &Vector3<f64>, lateral: &Vector3<f64>) -> Vector3<f64> {
+        let t = rotation - self.lateral_at;
+        (lateral * t.cos() + axis.cross(lateral) * t.sin()) * self.offset
+    }
+}
+
+/// The play's two slide directions square to the forearm's `axis`: dorsal
+/// (the elbow's `anterior` turned back and made square to the axis) and
+/// lateral (square to both, on the side of the elbow's `lateral`, so from
+/// the ulna's radial notch towards the head). The one owner of the frame
+/// the play's spring, its head's centre and the seated forearm axis's
+/// proximal point are written in (joint round J24).
+pub fn slide_directions(
+    axis: &Vector3<f64>,
+    anterior: &Vector3<f64>,
+    lateral: &Vector3<f64>,
+) -> (Vector3<f64>, Vector3<f64>) {
+    let back = -anterior;
+    let dorsal = (back - axis * back.dot(axis)).normalize();
+    let across = axis.cross(&dorsal);
+    let across = if across.dot(lateral) < 0.0 { -across } else { across };
+    (dorsal, across)
+}
+
 /// The radial head's play on the ulna.
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -176,6 +206,29 @@ impl RadialPlay {
             ..Self::r17()
         }
     }
+
+    /// Joint round J24, the seated default: [`Self::r17`]'s ring and oval
+    /// with the head's centre where the forearm's measured axis passes it:
+    /// the axis runs 0.0 mm radial and 0.4 mm posterior of the radial
+    /// head's centre (`oki2019`, abstract, 10 living forearms by 4-D CT),
+    /// so the centre lies 0.4 mm anterior of it, taken in neutral rotation
+    /// (judged), that is lateral at −90°. Joint rounds 4-17 had 1.0-1.12 mm,
+    /// derived from the head's travel as if it were all orbit and then
+    /// fitted to the rigs; the measured axis leaves room for at most about
+    /// 0.5 mm (`vanloon2025`: 0.51 mm between the head-to-fovea line and
+    /// the helical axis). From J24 the seated forearm axis's proximal point
+    /// is put this offset from the fitted head centre, so the bone's own
+    /// head orbits as the play's reading says (before, the orbit was in the
+    /// reading only).
+    pub fn j24() -> Self {
+        Self {
+            centre: Some(HeadCentre {
+                offset: 0.4e-3,
+                lateral_at: (-90.0_f64).to_radians(),
+            }),
+            ..Self::r17()
+        }
+    }
 }
 
 /// The ring's spring between the radius and the ulna.
@@ -259,10 +312,7 @@ impl AnnularSpring {
         // rotation grows (the sense of `turn`).
         let (rest, slope, head_centre) = match &self.play.centre {
             Some(centre) => {
-                let at = |phi: f64| {
-                    let t = phi - centre.lateral_at;
-                    (lateral * t.cos() + axis.cross(&lateral) * t.sin()) * centre.offset
-                };
+                let at = |phi: f64| centre.from_axis(phi, &axis, &lateral);
                 let (now, then) = (at(rotation), at(self.reference_rotation));
                 // The notch holds the rim sideways: the axis stands off the
                 // notch by the oval's support less the centre's sideways

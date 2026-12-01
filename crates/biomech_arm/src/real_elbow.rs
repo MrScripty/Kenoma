@@ -1352,17 +1352,14 @@ impl RealElbow {
                 .find(|body| body.name == elbow.radius)
                 .ok_or_else(|| ElbowError::UnknownBody(elbow.radius.clone()))?;
             let axis = vector(&elbow.joints[5].axis).normalize();
-            let dorsal = {
-                let back = -vector(&elbow.joints[0].axis);
-                (back - axis * back.dot(&axis)).normalize()
-            };
-            let lateral = axis.cross(&dorsal);
-            // The thumb side is the subject's lateral one in the reference pose.
-            let lateral = if lateral.dot(&vector(&elbow.joints[2].axis)) < 0.0 {
-                -lateral
-            } else {
-                lateral
-            };
+            // The thumb side is the subject's lateral one in the reference
+            // pose; the builder places the seated axis's proximal point in
+            // the same frame (joint round J24).
+            let (dorsal, lateral) = crate::radial_play::slide_directions(
+                &axis,
+                &vector(&elbow.joints[0].axis),
+                &vector(&elbow.joints[2].axis),
+            );
             let slide = |name: &str, along: &Vector3<f64>| JointDefinition {
                 coordinate: name.into(),
                 kind: JointKind::Slide,
