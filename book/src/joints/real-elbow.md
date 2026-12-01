@@ -176,10 +176,12 @@ The arm is given a task on which it can be compared with the hinged arm of Stage
 
 | | Hinged arm | Real elbow |
 |---|---|---|
-| Largest departure from the wanted bend | 0.023° | 0.020° |
+| Largest departure from the wanted bend | 0.022° | 0.019° |
 | Bend at the end | 110.00° | 110.00° |
 | Work done by the muscle fibres | 10.854 J | 10.908 J |
-| Time steps taken | 881 | 1,980 |
+| Time steps taken | 886 | 1,965 |
+
+(Since tissue round 24 the controller reckons each muscle's fibres at the speed the wanted path gives them, not the speed the joint moves with its error ([Many muscles, one joint](../muscle/load-sharing.md)); before it the departures were 0.023° and 0.020° and the steps 881 and 1,980, and nothing else in this section moved by its quoted digits.)
 
 The curl succeeds as it did on the hinge. The fibres do under 1% more work. The slides stay within 1.14 mm and the tip and twist within 2.4°. But the deepest overlap of the cartilage is 26.0% of its thickness (26.2% from own-mesh stage 4b to elbow round E2, 25.9% from E2 to elbow round E4), past the quarter beyond which the contact's simple pressure law, which ignores how the layers spread, is no longer good. That limit was chosen for the law, not measured, and it is not moved: since own-mesh stage 4b (below) the test `the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up` fails on it. The real elbow needs more than twice as many time steps, because cartilage is a very stiff spring ([Stiff equations and implicit steps](../solving/stiff-steps.md)).
 

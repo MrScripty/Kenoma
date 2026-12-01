@@ -717,7 +717,10 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         // 54.8 before own-mesh stage 4b (re-pinned in quotes lane Q2,
         // 2026-11-30: the bodies' biceps, pronator teres and triceps follow
         // the measured attachments' line paths).
-        57.2,
+        // 57.2 before tissue round 24 (2026-12-01): extensor carpi radialis
+        // brevis is a body by default, so its bending moment moves from the
+        // lines to the bodies (58.11 now; model-own, re-pinned).
+        58.1,
         0.1
     ));
     assert!(quoted(
@@ -739,7 +742,10 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         // 6.4 before elbow round E2 (2026-11-30): ECRB's line arises at the
         // proximal point of its measured footprint and bends the elbow at
         // 110° again (7.27 now; model-own, re-pinned).
-        7.3,
+        // 7.3 before tissue round 24 (2026-12-01): ECRB is a body by
+        // default, no longer one of the lines (6.40 now; model-own,
+        // re-pinned).
+        6.4,
         0.1
     ));
     assert!(quoted(
@@ -768,6 +774,8 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
     // 2.9 before elbow round E2 (2026-11-30): from its footprint's proximal
     // point ECRB's line bends the elbow less near the straight arm (2.59
     // now; model-own, re-pinned).
+    // 2.6 and 25.6 before tissue round 24 (2026-12-01): ECRB is a body by
+    // default, no longer a line (2.30 and 25.86 now; model-own, re-pinned).
     let lab = lab_with("beside-the-bodies", &[("elbow", 20.0)])?;
     let frame = lab.frame();
     assert!(quoted(
@@ -775,7 +783,7 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The line muscles beside them, fully active: bending moment"
         )?,
-        2.6,
+        2.3,
         0.1
     ));
     assert!(quoted(
@@ -783,7 +791,7 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The muscles with bodies, fully active: bending moment"
         )?,
-        25.6,
+        25.9,
         0.1
     ));
     Ok(())
@@ -791,12 +799,13 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
 
 #[test]
 fn the_two_groups_share_no_muscle_and_the_lines_are_the_forearms() -> TestResult {
-    // Nine bodies and 22 line muscles, as tissue round 15 counts them; the
-    // summary names both counts, and no muscle is in both groups (the
-    // plot's series are the two groups' sums).
+    // Nine bodies and 22 line muscles, as tissue round 15 counts them; since
+    // tissue round 24 ten and 21 (extensor carpi radialis brevis a body by
+    // default; model counts). The summary names both counts, and no muscle
+    // is in both groups (the plot's series are the two groups' sums).
     let lab = lab_with("beside-the-bodies", &[])?;
     let summary = lab.describe().summary;
-    assert!(summary.contains("with 9 muscles"), "{summary}");
-    assert!(summary.contains("and 22 forearm muscles"), "{summary}");
+    assert!(summary.contains("with 10 muscles"), "{summary}");
+    assert!(summary.contains("and 21 forearm muscles"), "{summary}");
     Ok(())
 }
