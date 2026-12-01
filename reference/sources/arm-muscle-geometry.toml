@@ -147,11 +147,12 @@ notes = "Abstract only (closed). 20 fresh-frozen cadavers. Maximum insertion len
 [dugas2002]
 citation = "Dugas JR, Campbell DA, Warren RF, Robie BH, Millett PJ (2002). Anatomy and dimensions of rotator cuff insertions. Journal of Shoulder and Elbow Surgery 11(5):498-503."
 doi = "10.1067/mse.2002.126208"
-url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1067/mse.2002.126208%22&resultType=core"
-read = "abstract"
-verified = "2026-11-16"
-licence_class = "unknown"
-notes = "Abstract only (closed). 20 fresh-frozen specimens, 3-space digitiser. Three-tendon greater-tuberosity insertion 6.24 cm2 (SD 2.04); supraspinatus 1.55 cm2 (0.68-2.64, SD 0.66), infraspinatus 1.76 cm2 (SD 0.40); minimum mediolateral width 14.7 mm; no correlation between humeral head size and insertion size."
+url = "https://drmillett.com/wp-content/uploads/articles/Anatomy%20and%20dimensions%20of%20rotator%20cuff%20insertions.pdf"
+read = "full"
+verified = "2026-12-01"
+licence = "closed (JSES Board of Trustees); read in full by R54a in the copy posted on an author's (Millett's) own site"
+licence_class = "closed"
+notes = "R54a read the full text (2026-12-01; earlier rounds had the abstract only). 20 fresh-frozen upper limbs (10 matched pairs), 63 y (48-88), sex not reported; Polhemus 3-space digitiser, the periphery marked at 3 mm intervals, centroid and extents in each insertion's best-fit plane. Group 1 (10): three-tendon greater-tuberosity insertion 6.24 cm2 (SD 2.04), minimum medial-to-lateral width 14.7 mm (SD 3.2) in the middle of the supraspinatus, anterior-posterior 37.8 mm (SD 7.70); the cuff's most medial fibres lie within 1 mm of the articular margin from the bicipital groove backwards for 2.1 cm, then the gap grows to 13.9 mm at the inferior teres minor (Fig. 8). Group 2 (10), each tendon: subscapularis 2.41 cm2 (SD 0.81), 24.3 mm superior-inferior (SD 4.3), 17.9 mm medial-lateral (SD 7.3); supraspinatus 1.55 cm2 (SD 0.66), 12.7 mm medial-lateral (SD 6.3), 16.3 mm anterior-posterior (SD 5.5); infraspinatus 1.76 cm2 (SD 0.40), 13.4 (SD 2.0) by 16.4 mm (SD 3.1); teres minor 2.22 cm2 (SD 0.62), 11.4 (SD 3.2) by 20.7 mm (SD 5.4). No correlation between humeral head size and insertion size."
 
 [mochizuki2008]
 citation = "Mochizuki T, Sugaya H, Uomizu M, Maeda K, Matsuki K, Sekiya I, Muneta T, Akita K (2008). Humeral insertion of the supraspinatus and infraspinatus. New anatomical findings regarding the footprint of the rotator cuff. Journal of Bone and Joint Surgery (American) 90(5):962-969."

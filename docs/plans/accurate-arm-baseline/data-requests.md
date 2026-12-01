@@ -722,6 +722,16 @@ Listed, never sent. 1.R53a's first two rows (the forearm muscles' transverse SWE
 | medium | MULTIS's tangential force on the probe by direction (across against along the limb) for the four arm sites, and the probe's tilt to the skin if logged | The side force the trials carry is 0.10–0.11 of the normal force on the upper arm and 0.27 on the forearm (site medians, magnitude; ST4's table): whether it is the probe's tilt, the gel's friction or the skin drawn round the edges, which the sections' side walls give only 0.02–0.04 of | ST6 3 | the MULTIS team (the `.tdms` streams; CC BY) |
 | low | The anterior forearm's images read again for the deep boundary MULTIS calls "muscle" at LA_A (between the superficial and the deep flexors, or bone and membrane) | Whether T-F3 at LA_A reads the whole compartment (31 mm in the volume) or the superficial flexors (11 mm), which decides the like-for-like readout depth there | ST5 4.3, ST6 3 | internal (the CC BY archive's images) |
 
+### 1.ST7 From soft-tissue round ST7 (the fat's layers under slide; MULTIS's probe face; `reports/soft-tissue-st7.md`)
+
+Listed, never sent. 1.ST6's first row (the probes' face geometry) is answered by MULTIS's own probe meshes (`multis-probe-stl`); what remains of it is below.
+
+| Pri | Item | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | Whether MULTIS's probe meshes (`app/Registration/Probe STLS/14L5.stl`, `9L4.stl`) are scans or CAD exports, their accuracy, and the licence of the SimTK Subversion repository they sit in | How far the fitted face (rms 0.08–0.09 mm over its first 8 mm; the 14L5 lens scatters 0.04 mm between sections) can be trusted at the edge radius, and whether the meshes themselves may be committed (now local only) | ST7 1 | the MULTIS team (Cleveland Clinic) |
+| medium | The probe's position and tilt across the limb during each in vivo trial (the IMU's orientation stream and the Optotrak in vitro), and whether the hand let the probe drift sideways | The model holds the curved probe square to the section's ray and fixed across the limb; on the limb's sections it then carries a side force of 0.16–0.34 of the normal force, against the trials' 0.11–0.18. A probe free across the limb (or tilted as measured) is the like-for-like loading | ST7 3 | the MULTIS team (the `.tdms` streams' orientation channel; CC BY) |
+| low | The probe's gel layer thickness under load, if any was used as a standoff | Whether the face the skin met was the lens or a gel pad over it (not stated in the wiki pages read) | ST7 1 | the MULTIS team |
+
 ### 1.R50a From R50a (ECRB's elbow lever like for like; `r50a-ecrb-elbow-lever.md`)
 
 Listed, not sent.
@@ -891,6 +901,20 @@ Listed, not sent. Stage 5 ran every check on the mean bones beside the default. 
 | high | The rotator cuff's, pectoralis major's and latissimus dorsi's humeral footprints measured from bony landmarks, by sex (search, then read; nothing registered) | Measured shoulder insertion sites placed on any humerus by its landmarks, as `sites.rs` places the elbow's (blocker 8: Ackland's flexion levers, Holzbaur's adduction, the subacromial space, supraspinatus's reach, the capsule's mid-range pull) | OM5 4 | literature search |
 | medium | A CT study of the olecranon fossa's depth, by sex (stage 4a's request, kept) | The mean humerus's fossa against measurement: the olecranon's stop (0° on the set) and T4k (blocker 7) | OM5 4 | literature search |
 | medium | The biceps tendon's course round the proximal radius in pronation, MRI or cadaver | Where a shaft wrap should hand the path on, so that the path neither jumps nor cuts the bone (blocker 2) | OM5 3.2 | literature search |
+
+### 1.R54a From research lane R54a (measured shoulder attachment sites and the capsule's humeral attachments; `r54a-shoulder-insertions-capsule.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | DOI | What it would give us | Report | Route |
+|---|---|---|---|---|---|
+| high | New measurement: the rotator cuff's humeral footprint centroids relative to the head's centre, articular axis and margin, on CT or MRI, by sex (no source found; the best is `vanbeesel2025`'s one man) | | The cuff's clocks and distances beyond the margin on a sexed sample, in the head frame R54a proposes | R54a 3.3, 5 | literature search, then a proposed lane |
+| high | Veeger HEJ, van der Helm FCT (`veeger2024-4tu`): the VU study's raw digitised attachment points (only the proportional elements are published), specimen K3's elements, the left shoulders, and the Mayo specimens' sexes | [10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1](https://doi.org/10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1) | Footprint outlines and centroids, not element samples; a seventh VU specimen; sex for the Mayo rows; with the existing question on the pages' "non-commercial use only" line | R54a 2, 5 | authors |
+| high | Dekker TJ et al. (2020) (`dekker2020`): full text and per-specimen centres | [10.1177/0363546520917665](https://doi.org/10.1177/0363546520917665) | The humeral clock face's definition, the glenohumeral ligaments' footprint centres against landmarks, their spread and the donors' sex | R54a 3.3 | library; authors (Steadman Philippon) |
+| medium | Moatshe G et al. (2018) (`moatshe2018`): per-specimen coordinates in their humeral frame, with sex (5 F, 5 M) | [10.1016/j.arthro.2017.08.301](https://doi.org/10.1016/j.arthro.2017.08.301) | Sexed shaft insertions (deltoid, pectoralis major, latissimus, teres major) and the tuberosities' centres as landmarks | R54a 2.3 | authors |
+| medium | Momma D et al. (2018) (`momma2018`): the capsule widths per shoulder with sex (4 M, 7 F donors) | [10.1186/s40634-018-0134-8](https://doi.org/10.1186/s40634-018-0134-8) | Sexed capsule attachment widths, which set the capsule ends' distance beyond the margin | R54a 3.3 | authors |
+| medium | Mochizuki 2008, Curtis 2006, Nimura 2012, Arai 2008 (`mochizuki2008`, `curtis2006`, `nimura2012`, `arai2008`): full texts | | The cuff's positions against the margin, the bicipital groove and the tuberosities' facets in full text (abstracts only now) | R54a 1, 3.3 | library |
+| low | Reading task (own): the labels of the six glenohumeral ligament trusses in Klein Breteler's scanned report (`kleinbreteler1996`, 95 image pages) | | One man's measured capsule ends, labelled, in the same file as his muscle sites | R54a 3.4 | a proposed lane |
 
 ## 2. Open items our tools were blocked from
 

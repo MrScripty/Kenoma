@@ -1,0 +1,553 @@
+{
+ "note": "written by tools/research/r54a/head_axis.py; mm and degrees; rules in the docstring",
+ "heads": {
+  "atlas": {
+   "radius_mm": 22.147469068109256,
+   "centre_to_GH_mm": 1.772986405496618,
+   "inliers": 1574,
+   "margin_deg": {
+    "90": 102.95003270026108,
+    "95": 116.41620997842288,
+    "99": 134.75135153819957
+   },
+   "sector_margins_deg": [
+    80.0,
+    100.0,
+    97.5,
+    75.0,
+    75.0,
+    77.5,
+    72.5,
+    85.0,
+    82.5,
+    75.0,
+    97.5,
+    85.0
+   ],
+   "cap_margin_mean_deg": 83.54166666666667,
+   "neck_shaft_angle_deg": 135.8852119286601,
+   "axis_from_medial_towards_posterior_deg": 21.63495660348222,
+   "axis": [
+    -0.14854151819578798,
+    0.6004619968021625,
+    -0.78573583841419
+   ],
+   "centre": [
+    75.81520469194088,
+    1314.4103373842258,
+    162.70736526778626
+   ]
+  },
+  "mean": {
+   "radius_mm": 24.857798184851674,
+   "centre_to_GH_mm": 0.2204618764982869,
+   "inliers": 1596,
+   "margin_deg": {
+    "90": 110.10485750315036,
+    "95": 119.28777749675282,
+    "99": 129.63742152134424
+   },
+   "sector_margins_deg": [
+    82.5,
+    90.0,
+    97.5,
+    65.0,
+    80.0,
+    87.5,
+    82.5,
+    67.5,
+    60.0,
+    60.0,
+    62.5,
+    85.0
+   ],
+   "cap_margin_mean_deg": 76.66666666666667,
+   "neck_shaft_angle_deg": 146.9268194719651,
+   "axis_from_medial_towards_posterior_deg": 30.197494097361695,
+   "axis": [
+    -0.18145876505603484,
+    0.7493844163154942,
+    -0.6367854530120993
+   ],
+   "centre": [
+    75.86100767487174,
+    1314.0928821190969,
+    166.17807064915826
+   ]
+  }
+ },
+ "model_capsule": [
+  {
+   "line": "superior_glenohumeral",
+   "atlas": {
+    "from_axis_deg": 63.05106614475999,
+    "clock": 1.8211287784293808,
+    "from_centre_mm": 23.409754190099644,
+    "beyond_sphere_mm": 1.262285121990388,
+    "sector_margin_deg": 100.0,
+    "beyond_margin_mm": -14.282472053141278
+   },
+   "mean": {
+    "from_axis_deg": 57.636327869090415,
+    "clock": 1.9598525921691703,
+    "from_centre_mm": 26.040823562800917,
+    "beyond_sphere_mm": 1.1830253779492423,
+    "sector_margin_deg": 90.0,
+    "beyond_margin_mm": -14.040992847774593
+   }
+  },
+  {
+   "line": "coracohumeral",
+   "atlas": {
+    "from_axis_deg": 49.65426925269617,
+    "clock": 0.7211577384915052,
+    "from_centre_mm": 23.745663653719223,
+    "beyond_sphere_mm": 1.598194585609967,
+    "sector_margin_deg": 80.0,
+    "beyond_margin_mm": -11.730028612694372
+   },
+   "mean": {
+    "from_axis_deg": 38.522638282488316,
+    "clock": 0.9629704804615741,
+    "from_centre_mm": 26.67453816814204,
+    "beyond_sphere_mm": 1.8167399832903648,
+    "sector_margin_deg": 82.5,
+    "beyond_margin_mm": -19.07959698892869
+   }
+  },
+  {
+   "line": "middle_glenohumeral",
+   "atlas": {
+    "from_axis_deg": 82.7656338581488,
+    "clock": 3.607176877319931,
+    "from_centre_mm": 22.68883949386737,
+    "beyond_sphere_mm": 0.5413704257581138,
+    "sector_margin_deg": 75.0,
+    "beyond_margin_mm": 3.0017766950590548
+   },
+   "mean": {
+    "from_axis_deg": 86.35306692439363,
+    "clock": 3.512525403404644,
+    "from_centre_mm": 24.262471834804384,
+    "beyond_sphere_mm": -0.5953263500472907,
+    "sector_margin_deg": 65.0,
+    "beyond_margin_mm": 9.264037120099102
+   }
+  },
+  {
+   "line": "inferior_glenohumeral_anterior",
+   "atlas": {
+    "from_axis_deg": 145.07494464737456,
+    "clock": 3.8447820413584077,
+    "from_centre_mm": 24.104667345166288,
+    "beyond_sphere_mm": 1.9571982770570315,
+    "sector_margin_deg": 75.0,
+    "beyond_margin_mm": 27.087207508414
+   },
+   "mean": {
+    "from_axis_deg": 144.37708607426768,
+    "clock": 3.3674075963403705,
+    "from_centre_mm": 23.86059968040751,
+    "beyond_sphere_mm": -0.9971985044441638,
+    "sector_margin_deg": 65.0,
+    "beyond_margin_mm": 34.437782379507034
+   }
+  },
+  {
+   "line": "inferior_glenohumeral_posterior",
+   "atlas": {
+    "from_axis_deg": 93.48767758305124,
+    "clock": 8.465578802619898,
+    "from_centre_mm": 24.33759223841354,
+    "beyond_sphere_mm": 2.1901231703042825,
+    "sector_margin_deg": 82.5,
+    "beyond_margin_mm": 4.247245634304022
+   },
+   "mean": {
+    "from_axis_deg": 79.47852029229578,
+    "clock": 7.972751118138567,
+    "from_centre_mm": 21.91572445805266,
+    "beyond_sphere_mm": -2.9420737267990127,
+    "sector_margin_deg": 67.5,
+    "beyond_margin_mm": 5.196886097187171
+   }
+  },
+  {
+   "line": "posterior_capsule",
+   "atlas": {
+    "from_axis_deg": 69.96266161089349,
+    "clock": 9.363023379358289,
+    "from_centre_mm": 24.38306051702773,
+    "beyond_sphere_mm": 2.2355914489184734,
+    "sector_margin_deg": 75.0,
+    "beyond_margin_mm": -1.947164295633019
+   },
+   "mean": {
+    "from_axis_deg": 61.30424740378623,
+    "clock": 8.924716126826798,
+    "from_centre_mm": 26.686757885986772,
+    "beyond_sphere_mm": 1.8289597011350978,
+    "sector_margin_deg": 60.0,
+    "beyond_margin_mm": 0.5658482879883359
+   }
+  }
+ ],
+ "model_humeral": [
+  {
+   "muscle": "supraspinatus",
+   "atlas": {
+    "from_axis_deg": 106.39827334520439,
+    "clock": 0.1610601459446763,
+    "from_centre_mm": 25.666954912881568,
+    "beyond_sphere_mm": 3.519485844772312,
+    "sector_margin_deg": 80.0,
+    "beyond_margin_mm": 10.204153732316586
+   },
+   "mean": {
+    "from_axis_deg": 95.34150712444571,
+    "clock": 0.11292818632697049,
+    "from_centre_mm": 26.904146126014886,
+    "beyond_sphere_mm": 2.046347941163212,
+    "sector_margin_deg": 82.5,
+    "beyond_margin_mm": 5.571293299464073
+   }
+  },
+  {
+   "muscle": "infraspinatus_superior",
+   "atlas": {
+    "from_axis_deg": 97.67488987925934,
+    "clock": 10.38035480284821,
+    "from_centre_mm": 22.39999351075612,
+    "beyond_sphere_mm": 0.25252444264686247,
+    "sector_margin_deg": 97.5,
+    "beyond_margin_mm": 0.06760302807883392
+   },
+   "mean": {
+    "from_axis_deg": 83.16153996384912,
+    "clock": 10.13096458644589,
+    "from_centre_mm": 22.28842921073301,
+    "beyond_sphere_mm": -2.569368974118664,
+    "sector_margin_deg": 62.5,
+    "beyond_margin_mm": 8.964017855666645
+   }
+  },
+  {
+   "muscle": "infraspinatus_inferior",
+   "atlas": {
+    "from_axis_deg": 105.25619015146268,
+    "clock": 9.468494662144856,
+    "from_centre_mm": 20.77551720245803,
+    "beyond_sphere_mm": -1.3719518656512264,
+    "sector_margin_deg": 75.0,
+    "beyond_margin_mm": 11.695417030592075
+   },
+   "mean": {
+    "from_axis_deg": 90.36324038479135,
+    "clock": 9.1989230617603,
+    "from_centre_mm": 20.976261807288335,
+    "beyond_sphere_mm": -3.8815363775633394,
+    "sector_margin_deg": 60.0,
+    "beyond_margin_mm": 13.173104688294655
+   }
+  },
+  {
+   "muscle": "teres_minor",
+   "atlas": {
+    "from_axis_deg": 142.866440724918,
+    "clock": 10.82250941677339,
+    "from_centre_mm": 25.581303914557047,
+    "beyond_sphere_mm": 3.433834846447791,
+    "sector_margin_deg": 97.5,
+    "beyond_margin_mm": 17.53622782033917
+   },
+   "mean": {
+    "from_axis_deg": 129.4541966194042,
+    "clock": 10.6453684636937,
+    "from_centre_mm": 25.19566993471529,
+    "beyond_sphere_mm": 0.33787174986361634,
+    "sector_margin_deg": 62.5,
+    "beyond_margin_mm": 29.048106533117526
+   }
+  },
+  {
+   "muscle": "subscapularis_superior",
+   "atlas": {
+    "from_axis_deg": 85.4203373101013,
+    "clock": 2.64765576704056,
+    "from_centre_mm": 21.155034423551808,
+    "beyond_sphere_mm": -0.9924346445574486,
+    "sector_margin_deg": 97.5,
+    "beyond_margin_mm": -4.669348389206205
+   },
+   "mean": {
+    "from_axis_deg": 83.61393887842935,
+    "clock": 2.6058323026173835,
+    "from_centre_mm": 23.452873170139164,
+    "beyond_sphere_mm": -1.4049250147125107,
+    "sector_margin_deg": 97.5,
+    "beyond_margin_mm": -6.024473493090431
+   }
+  },
+  {
+   "muscle": "subscapularis_middle",
+   "atlas": {
+    "from_axis_deg": 102.6568205786483,
+    "clock": 3.443923811614115,
+    "from_centre_mm": 19.584452798254464,
+    "beyond_sphere_mm": -2.563016269854792,
+    "sector_margin_deg": 75.0,
+    "beyond_margin_mm": 10.69064045368302
+   },
+   "mean": {
+    "from_axis_deg": 102.70950027025732,
+    "clock": 3.3948028208946135,
+    "from_centre_mm": 23.783499249609818,
+    "beyond_sphere_mm": -1.0742989352418562,
+    "sector_margin_deg": 65.0,
+    "beyond_margin_mm": 16.36028264796774
+   }
+  },
+  {
+   "muscle": "subscapularis_inferior",
+   "atlas": {
+    "from_axis_deg": 121.7232739091183,
+    "clock": 4.514453248921246,
+    "from_centre_mm": 20.559568965382844,
+    "beyond_sphere_mm": -1.5879001027264117,
+    "sector_margin_deg": 75.0,
+    "beyond_margin_mm": 18.060706608009717
+   },
+   "mean": {
+    "from_axis_deg": 123.04916456643392,
+    "clock": 4.219379055104061,
+    "from_centre_mm": 22.733179712839302,
+    "beyond_sphere_mm": -2.124618472012372,
+    "sector_margin_deg": 80.0,
+    "beyond_margin_mm": 18.676898262193024
+   }
+  },
+  {
+   "muscle": "teres_major",
+   "atlas": {
+    "from_axis_deg": 131.4984545646978,
+    "clock": 5.883017996891331,
+    "from_centre_mm": 43.493888266129154,
+    "beyond_sphere_mm": 21.3464191980199,
+    "sector_margin_deg": 77.5,
+    "beyond_margin_mm": 20.872900453763467
+   },
+   "mean": {
+    "from_axis_deg": 134.88401758896035,
+    "clock": 5.744736034642029,
+    "from_centre_mm": 45.16670405521322,
+    "beyond_sphere_mm": 20.30890587036155,
+    "sector_margin_deg": 87.5,
+    "beyond_margin_mm": 20.557576080187502
+   }
+  },
+  {
+   "muscle": "latissimus_dorsi_superior",
+   "atlas": {
+    "from_axis_deg": 115.79318279452752,
+    "clock": 4.56373648732758,
+    "from_centre_mm": 23.414183096995057,
+    "beyond_sphere_mm": 1.2667140288858008,
+    "sector_margin_deg": 75.0,
+    "beyond_margin_mm": 15.768452088608676
+   },
+   "mean": {
+    "from_axis_deg": 119.13165875833842,
+    "clock": 4.280476595902004,
+    "from_centre_mm": 25.76110937062081,
+    "beyond_sphere_mm": 0.9033111857691374,
+    "sector_margin_deg": 80.0,
+    "beyond_margin_mm": 16.97728670976817
+   }
+  },
+  {
+   "muscle": "latissimus_dorsi_middle",
+   "atlas": {
+    "from_axis_deg": 134.14585521065823,
+    "clock": 5.494010445470823,
+    "from_centre_mm": 39.32633099389952,
+    "beyond_sphere_mm": 17.17886192579026,
+    "sector_margin_deg": 77.5,
+    "beyond_margin_mm": 21.896243262179457
+   },
+   "mean": {
+    "from_axis_deg": 137.96429147474055,
+    "clock": 5.290539237014008,
+    "from_centre_mm": 40.590883056028794,
+    "beyond_sphere_mm": 15.73308487117712,
+    "sector_margin_deg": 87.5,
+    "beyond_margin_mm": 21.89395420886468
+   }
+  }
+ ],
+ "placed": [
+  {
+   "site": "supraspinatus",
+   "atlas": {
+    "target_off_bone_mm": 1.7301335326970104,
+    "placed": {
+     "from_axis_deg": 67.15173687192059,
+     "clock": 11.883113073943326,
+     "from_centre_mm": 22.329805095175384,
+     "beyond_sphere_mm": 0.18233602706612828,
+     "sector_margin_deg": 85.0,
+     "beyond_margin_mm": -6.899179292226164
+    },
+    "target": {
+     "from_axis_deg": 65.74670197822527,
+     "clock": 11.89694967728199,
+     "from_centre_mm": 23.957100026203737,
+     "beyond_sphere_mm": 1.8096309580944805,
+     "sector_margin_deg": 85.0,
+     "beyond_margin_mm": -7.442290270245515
+    }
+   },
+   "mean": {
+    "target_off_bone_mm": 0.6560526941567746,
+    "placed": {
+     "from_axis_deg": 51.40545472786947,
+     "clock": 11.860284239678919,
+     "from_centre_mm": 24.946653302074512,
+     "beyond_sphere_mm": 0.08885511722283823,
+     "sector_margin_deg": 85.0,
+     "beyond_margin_mm": -14.57500768090272
+    },
+    "target": {
+     "from_axis_deg": 50.24662482736597,
+     "clock": 11.831077076180227,
+     "from_centre_mm": 24.642426795039853,
+     "beyond_sphere_mm": -0.21537138981182125,
+     "sector_margin_deg": 85.0,
+     "beyond_margin_mm": -15.07776652356251
+    }
+   }
+  },
+  {
+   "site": "infraspinatus",
+   "atlas": {
+    "target_off_bone_mm": 1.800040909921769,
+    "placed": {
+     "from_axis_deg": 74.66652333283274,
+     "clock": 10.082723755786866,
+     "from_centre_mm": 21.441812416113972,
+     "beyond_sphere_mm": -0.7056566519952838,
+     "sector_margin_deg": 97.5,
+     "beyond_margin_mm": -8.826194922228334
+    },
+    "target": {
+     "from_axis_deg": 75.76728731356565,
+     "clock": 10.021700293471735,
+     "from_centre_mm": 23.049947555120774,
+     "beyond_sphere_mm": 0.9024784870115177,
+     "sector_margin_deg": 97.5,
+     "beyond_margin_mm": -8.400698726491884
+    }
+   },
+   "mean": {
+    "target_off_bone_mm": 0.9692729948624358,
+    "placed": {
+     "from_axis_deg": 59.83482983385567,
+     "clock": 9.702104055793924,
+     "from_centre_mm": 23.829679874914728,
+     "beyond_sphere_mm": -1.0281183099369464,
+     "sector_margin_deg": 60.0,
+     "beyond_margin_mm": -0.07165914646883662
+    },
+    "target": {
+     "from_axis_deg": 61.172472516450256,
+     "clock": 9.700428938336218,
+     "from_centre_mm": 23.029637681198192,
+     "beyond_sphere_mm": -1.828160503653482,
+     "sector_margin_deg": 60.0,
+     "beyond_margin_mm": 0.5086776973607796
+    }
+   }
+  },
+  {
+   "site": "teres_minor",
+   "atlas": {
+    "target_off_bone_mm": 3.642477392982768,
+    "placed": {
+     "from_axis_deg": 135.31365243119257,
+     "clock": 8.463433191340773,
+     "from_centre_mm": 21.234541913441305,
+     "beyond_sphere_mm": -0.9129271546679512,
+     "sector_margin_deg": 82.5,
+     "beyond_margin_mm": 20.414919624693056
+    },
+    "target": {
+     "from_axis_deg": 128.57442132554957,
+     "clock": 8.445939103313533,
+     "from_centre_mm": 23.740156457298248,
+     "beyond_sphere_mm": 1.5926873891889919,
+     "sector_margin_deg": 82.5,
+     "beyond_margin_mm": 17.809895070991182
+    }
+   },
+   "mean": {
+    "target_off_bone_mm": 1.577976657530322,
+    "placed": {
+     "from_axis_deg": 125.49167288845197,
+     "clock": 8.586967360143676,
+     "from_centre_mm": 21.307933144681563,
+     "beyond_sphere_mm": -3.5498650401701113,
+     "sector_margin_deg": 60.0,
+     "beyond_margin_mm": 28.413589993618032
+    },
+    "target": {
+     "from_axis_deg": 123.64691685254589,
+     "clock": 8.46790386831246,
+     "from_centre_mm": 22.17728641086387,
+     "beyond_sphere_mm": -2.680511773987803,
+     "sector_margin_deg": 60.0,
+     "beyond_margin_mm": 27.613241806883437
+    }
+   }
+  },
+  {
+   "site": "subscapularis",
+   "atlas": {
+    "target_off_bone_mm": 2.051709860632907,
+    "placed": {
+     "from_axis_deg": 119.24899173848563,
+     "clock": 3.005941082091825,
+     "from_centre_mm": 22.337134779826613,
+     "beyond_sphere_mm": 0.1896657117173568,
+     "sector_margin_deg": 75.0,
+     "beyond_margin_mm": 17.104282098114552
+    },
+    "target": {
+     "from_axis_deg": 118.4559786568003,
+     "clock": 2.962415216032019,
+     "from_centre_mm": 24.30923123677288,
+     "beyond_sphere_mm": 2.161762168663625,
+     "sector_margin_deg": 97.5,
+     "beyond_margin_mm": 8.10045509525653
+    }
+   },
+   "mean": {
+    "target_off_bone_mm": 0.8416380586391662,
+    "placed": {
+     "from_axis_deg": 117.66904699781927,
+     "clock": 2.635655236712455,
+     "from_centre_mm": 23.70575788325454,
+     "beyond_sphere_mm": -1.1520403015971326,
+     "sector_margin_deg": 97.5,
+     "beyond_margin_mm": 8.750349573970015
+    },
+    "target": {
+     "from_axis_deg": 117.80720953611079,
+     "clock": 2.5648238814894384,
+     "from_centre_mm": 24.00884142348984,
+     "beyond_sphere_mm": -0.8489567613618334,
+     "sector_margin_deg": 97.5,
+     "beyond_margin_mm": 8.810291449667393
+    }
+   }
+  }
+ ]
+}
