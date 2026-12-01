@@ -385,6 +385,12 @@ fn flexion_axis_against_the_humeral_diaphysis_bottlang_j27() -> TestResult {
 // the trochlea's own axis); turning the seated ulna that far would about
 // double its notch's scatter about the trochlea, so it is the atlas ulna's
 // shape, not its seat (reports/joints-j27.md section 1).
+// Joint round J28: a measured ulna is staged behind `[ulna_shape]`
+// (off; the variant measured-ulna): the atlas ulna's shaft turned below the
+// coronoid to the donors' mean, the radius and hand with it. It reads
+// 95.26° (pass) and a carrying angle between the diaphyses of +8.54°
+// (reports/joints-j28.md). The default stays the atlas ulna (the lead's
+// decision of 2026-12-01: the bones are replaced as a set).
 fn ulnar_diaphysis_against_the_flexion_axis_bottlang_j27() -> TestResult {
     let definition = definition(Which::Seated)?;
     let seating = definition.seating.as_ref().ok_or("no seating")?;
@@ -443,10 +449,28 @@ fn forearm_axis_against_the_flexion_axis_veeger_nikooyan() -> TestResult {
 // veeger1997's "about 4 mm" is one specimen's; donor 009 reads 4.0 mm.
 // Band: ±1 SD (judged). The donors' construction axis lies 86.0 ± 3.2°
 // from the humeral shaft, as bottlang2000's kinematic axis (86.1 ± 2.5°).
+//
+// Joint round J28: the angle is read signed, as the other axes' angles
+// are (`axis_to_diaphysis`): the flexion axis's medial end against the
+// forearm axis's distal direction, more than 90° when the forearm runs
+// into valgus. J26 read it unsigned (the larger of the angle and its
+// supplement), which folded the atlas forearm's 82.8° (into varus) onto
+// 97.2° and passed it: a fault pass (owner, 2026-11-29). Read signed on the
+// same nine donors and axes (`tools/research/j28/ulna_profile.py`,
+// "forearm axis (signed)"): 93.65 ± 4.73° (women 96.65 ± 1.05°, n 4; men
+// 90.66 ± 5.08°, n 5; two men's forearms run into varus, 84.2° and 86.8°,
+// which the unsigned reading folded to 95.8° and 93.2°, so its SD was
+// 1.95°). Band: ±1 SD, as before. The default seated forearm now fails
+// (counted, as the ulnar diaphysis's test); the staged measured ulna
+// (`[ulna_shape]`, variant measured-ulna) reads 93.67° and passes.
 fn forearm_axis_against_the_flexion_axis_multis_j26() -> TestResult {
     let a = axes(&model(Which::Seated, &[], &[])?)?;
-    let (angle, _) = axis_to_forearm(&a);
-    let angle = angle.max(180.0 - angle);
+    let distal = if a.forearm.dot(&a.humeral) > 0.0 {
+        -a.forearm
+    } else {
+        a.forearm
+    };
+    let angle = (-a.flexion).angle(&distal).to_degrees();
     let across = a.flexion.cross(&a.forearm).normalize();
     let across = if across.dot(&a.anterior) < 0.0 {
         -across
@@ -454,10 +478,10 @@ fn forearm_axis_against_the_flexion_axis_multis_j26() -> TestResult {
         across
     };
     let distance = 1e3 * (a.forearm_point - a.flexion_point).dot(&across);
-    let (angle_band, distance_band) = ((95.45 - 1.95, 95.45 + 1.95), (0.03 - 1.94, 0.03 + 1.94));
+    let (angle_band, distance_band) = ((93.65 - 4.73, 93.65 + 4.73), (0.03 - 1.94, 0.03 + 1.94));
     println!(
-        "seated: forearm axis to flexion axis {angle:.2}° ({:+.1} SD) {}; signed least distance {distance:+.2} mm ({:+.1} SD) {} (MULTIS, J26: 95.45 ± 1.95°, +0.03 ± 1.94 mm)",
-        (angle - 95.45) / 1.95,
+        "seated: the flexion axis's medial end to the forearm axis's distal direction {angle:.2}° ({:+.1} SD) {}; signed least distance {distance:+.2} mm ({:+.1} SD) {} (MULTIS, signed (J28): 93.65 ± 4.73°; J26: +0.03 ± 1.94 mm)",
+        (angle - 93.65) / 4.73,
         mark(Some(angle), angle_band.0, angle_band.1),
         (distance - 0.03) / 1.94,
         mark(Some(distance), distance_band.0, distance_band.1),
@@ -562,7 +586,7 @@ fn carrying_angle(elbow: &RealElbow) -> Result<f64, Box<dyn Error>> {
 }
 
 #[test]
-#[ignore = "fails: the carrying angle is -2.6° (atlas) and -1.9° (seated) against 14.2 ± 3.9° (sexes equal); J27: mostly the atlas ulna's shape, its diaphysis about 12° into varus of nine MULTIS donors' against the flexion axis (ulnar_diaphysis_against_the_flexion_axis_bottlang_j27)"]
+#[ignore = "fails: the carrying angle is -2.6° (atlas) and -1.9° (seated) against 14.2 ± 3.9° (sexes equal); J27: mostly the atlas ulna's shape, its diaphysis about 12° into varus of nine MULTIS donors' against the flexion axis (ulnar_diaphysis_against_the_flexion_axis_bottlang_j27); J28: the staged measured ulna (variant measured-ulna) reads 8.8° seated, inside"]
 fn carrying_angle_against_van_roy() -> TestResult {
     // vanroy2005 (abstract): 20 volunteers without elbow pathology, 10 men
     // and 10 women, mean age 25; goniometer and electromagnetic tracking in

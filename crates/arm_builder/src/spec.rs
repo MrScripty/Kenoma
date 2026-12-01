@@ -47,6 +47,10 @@ pub struct Spec {
     /// variant `mean-bones`, `crate::mean_bones`).
     #[serde(default)]
     pub bone_geometry: Option<crate::mean_bones::BoneGeometrySpec>,
+    /// Joint round J28 (staged): the atlas ulna's shaft turned to the
+    /// measured angle against the elbow's axis (`crate::ulna_shape`).
+    #[serde(default)]
+    pub ulna_shape: Option<crate::ulna_shape::UlnaShapeSpec>,
     /// Friction where tendons slide in sheaths (R18g), written on the
     /// surfaces that hold them; used only when asked for.
     pub sheath_friction: SheathFriction,

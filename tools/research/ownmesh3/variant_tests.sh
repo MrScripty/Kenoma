@@ -14,7 +14,8 @@
 set -euo pipefail
 LOG="$1"
 shift
-V=models/arm/variants/mean-bones
+# Joint round J28: VARIANT names another variant that writes the same files (measured-ulna); JOBS sets cargo -j.
+V=models/arm/variants/${VARIANT:-mean-bones}
 FILES=(
   "$V/arm.json:models/arm/arm.json"
   "$V/elbow.json:models/arm/elbow.json"
@@ -45,7 +46,7 @@ for pair in "${FILES[@]}"; do
   cp "${pair%%:*}" "${pair##*:}"
 done
 set +e
-CARGO_INCREMENTAL=0 nice -n 10 cargo test --profile measure -j 4 --no-fail-fast "$@" > "$LOG" 2>&1
+CARGO_INCREMENTAL=0 nice -n 10 cargo test --profile measure -j "${JOBS:-4}" --no-fail-fast "$@" > "$LOG" 2>&1
 status=$?
 set -e
 echo "cargo test exit $status (log $LOG)"
