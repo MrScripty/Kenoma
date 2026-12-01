@@ -233,6 +233,8 @@ The test reads the atlas's landmark file; with the variant's standing in (`tools
   - 15 + 31 + 2 + 7 + 1 + 7 + 1 + 2 + 6 = 72.
 - **Rigs, default → set:** 10 newly fail (the 5 `atlas_forearm` tests above, the olecranon, the stiffness, T1, `real_elbow_round8` ×2). `t2_rotation_sweep_of_the_dish` and `the_seated_definition_carries_the_default_play…` now pass on both; `t4h_hand_loaded_share…` and `t5_head_travel…` fail on both (section 1.3).
 
+**After merging `95611bac`** (soft-tissue ST7, CUDA GPU3; conflicts in the ledger and book pass only, both sides kept) at `589684c3`: the default workspace **1,577 / 57 / 151**, the same 57 failures by name and the five new ST7 and GPU3 tests passing; clippy clean; `arm_builder --check` and `--volume --check` pass; the set builds, `collect_fits.py --check` and `variant_nerves.py --check` pass; `sources.py check` 2,651 ok; the book builds and labcheck passes (below). The set's suite was not run again on the merge (neither round touches a file the set's checks read differently).
+
 **Checks** (at `78623301` plus this round's last commits):
 
 | Check | Result |
