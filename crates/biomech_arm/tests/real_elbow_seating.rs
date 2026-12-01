@@ -385,6 +385,12 @@ fn flexion_axis_against_the_humeral_diaphysis_bottlang_j27() -> TestResult {
 // the trochlea's own axis); turning the seated ulna that far would about
 // double its notch's scatter about the trochlea, so it is the atlas ulna's
 // shape, not its seat (reports/joints-j27.md section 1).
+// Joint round J28: a measured ulna is staged behind `[ulna_shape]`
+// (off; the variant measured-ulna): the atlas ulna's shaft turned below the
+// coronoid to the donors' mean, the radius and hand with it. It reads
+// 95.26° (pass) and a carrying angle between the diaphyses of +8.54°
+// (reports/joints-j28.md). The default stays the atlas ulna (the lead's
+// decision of 2026-12-01: the bones are replaced as a set).
 fn ulnar_diaphysis_against_the_flexion_axis_bottlang_j27() -> TestResult {
     let definition = definition(Which::Seated)?;
     let seating = definition.seating.as_ref().ok_or("no seating")?;
@@ -456,7 +462,7 @@ fn forearm_axis_against_the_flexion_axis_veeger_nikooyan() -> TestResult {
 // which the unsigned reading folded to 95.8° and 93.2°, so its SD was
 // 1.95°). Band: ±1 SD, as before. The default seated forearm now fails
 // (counted, as the ulnar diaphysis's test); the staged measured ulna
-// (`[ulna_shape]`, variant measured-ulna) reads 94.2°.
+// (`[ulna_shape]`, variant measured-ulna) reads 93.67° and passes.
 fn forearm_axis_against_the_flexion_axis_multis_j26() -> TestResult {
     let a = axes(&model(Which::Seated, &[], &[])?)?;
     let distal = if a.forearm.dot(&a.humeral) > 0.0 {
@@ -580,7 +586,7 @@ fn carrying_angle(elbow: &RealElbow) -> Result<f64, Box<dyn Error>> {
 }
 
 #[test]
-#[ignore = "fails: the carrying angle is -2.6° (atlas) and -1.9° (seated) against 14.2 ± 3.9° (sexes equal); J27: mostly the atlas ulna's shape, its diaphysis about 12° into varus of nine MULTIS donors' against the flexion axis (ulnar_diaphysis_against_the_flexion_axis_bottlang_j27)"]
+#[ignore = "fails: the carrying angle is -2.6° (atlas) and -1.9° (seated) against 14.2 ± 3.9° (sexes equal); J27: mostly the atlas ulna's shape, its diaphysis about 12° into varus of nine MULTIS donors' against the flexion axis (ulnar_diaphysis_against_the_flexion_axis_bottlang_j27); J28: the staged measured ulna (variant measured-ulna) reads 8.8° seated, inside"]
 fn carrying_angle_against_van_roy() -> TestResult {
     // vanroy2005 (abstract): 20 volunteers without elbow pathology, 10 men
     // and 10 women, mean age 25; goniometer and electromagnetic tracking in
