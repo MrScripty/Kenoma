@@ -1,0 +1,162 @@
+{
+ "note": "written by tools/research/r54a/vanbeesel_head.py; vanbeesel2025 specimen 36 (man, 81 y); derived values; rules in the docstring",
+ "humeri": {
+  "Humerus_SupraInfraTerMin": {
+   "radius": 27.32016196921195,
+   "sector_margins_deg": [
+    82.5,
+    85.0,
+    62.5,
+    65.0,
+    72.5,
+    77.5,
+    65.0,
+    85.0,
+    87.5,
+    70.0,
+    67.5,
+    77.5
+   ],
+   "cap_margin_mean_deg": 74.79166666666667,
+   "neck_shaft_angle_deg": 147.00459405035198,
+   "length_mm": 345.81638284714586
+  },
+  "Humerus_TerMaj": {
+   "radius": 27.416035537475537,
+   "sector_margins_deg": [
+    80.0,
+    62.5,
+    82.5,
+    70.0,
+    80.0,
+    80.0,
+    65.0,
+    87.5,
+    72.5,
+    65.0,
+    65.0,
+    75.0
+   ],
+   "cap_margin_mean_deg": 73.75,
+   "neck_shaft_angle_deg": 150.12640207062606,
+   "length_mm": 345.81634078930006
+  },
+  "Humerus_subscap": {
+   "radius": 27.32016194210304,
+   "sector_margins_deg": [
+    80.0,
+    77.5,
+    65.0,
+    67.5,
+    77.5,
+    82.5,
+    65.0,
+    90.0,
+    75.0,
+    67.5,
+    65.0,
+    75.0
+   ],
+   "cap_margin_mean_deg": 73.95833333333333,
+   "neck_shaft_angle_deg": 149.04990595082165,
+   "length_mm": 345.81638393873976
+  }
+ },
+ "footprints": {
+  "supraspinatus": {
+   "area_mm2": 425.29531268467986,
+   "centroid_from_axis_deg": 91.97194586748816,
+   "centroid_clock": 0.18929558909486796,
+   "from_axis_range_deg": [
+    75.54351026493201,
+    100.3519750649221
+   ],
+   "clock_range": [
+    0.04334569004875745,
+    11.95597519665521
+   ],
+   "centroid_beyond_margin_mm": 8.192017185760701,
+   "medial_edge_beyond_margin_mm": 0.35849916092744966,
+   "height_above_centre_mm": 16.348271093579683,
+   "horizontal_from_centre_mm": 27.37553097580013,
+   "from_centre_mm": 31.885508682725533,
+   "height_fraction_of_length": 0.04727442626917353
+  },
+  "infraspinatus": {
+   "area_mm2": 217.7181938267646,
+   "centroid_from_axis_deg": 76.38384566867072,
+   "centroid_clock": 10.318723669967593,
+   "from_axis_range_deg": [
+    62.676145712302535,
+    97.65939915430387
+   ],
+   "clock_range": [
+    9.648815825205554,
+    10.879274948684714
+   ],
+   "centroid_beyond_margin_mm": 0.7591935843860318,
+   "medial_edge_beyond_margin_mm": -5.7770048270140535,
+   "height_above_centre_mm": 13.007756443557316,
+   "horizontal_from_centre_mm": 20.566051199183168,
+   "from_centre_mm": 24.33442396323221,
+   "height_fraction_of_length": 0.037614633339412576
+  },
+  "teres_minor": {
+   "area_mm2": 317.73918701533853,
+   "centroid_from_axis_deg": 134.42037283571332,
+   "centroid_clock": 8.994417448018996,
+   "from_axis_range_deg": [
+    111.14387970094057,
+    147.36908304195532
+   ],
+   "clock_range": [
+    8.030358923079103,
+    9.694134200678484
+   ],
+   "centroid_beyond_margin_mm": 28.432563871147583,
+   "medial_edge_beyond_margin_mm": 17.333708633964836,
+   "height_above_centre_mm": -15.213534288205306,
+   "horizontal_from_centre_mm": 20.91883604567313,
+   "from_centre_mm": 25.865987842032087,
+   "height_fraction_of_length": -0.043993098773836385
+  },
+  "subscapularis": {
+   "area_mm2": 551.4509475293197,
+   "centroid_from_axis_deg": 100.81475089982877,
+   "centroid_clock": 3.5312237549682988,
+   "from_axis_range_deg": [
+    69.44590649979286,
+    126.92015323655777
+   ],
+   "clock_range": [
+    2.0130091122709115,
+    5.395699789143131
+   ],
+   "centroid_beyond_margin_mm": 12.805859058674049,
+   "medial_edge_beyond_margin_mm": -2.1516459483035475,
+   "height_above_centre_mm": -7.932627567706488,
+   "horizontal_from_centre_mm": 25.259145096954736,
+   "from_centre_mm": 26.475479054342898,
+   "height_fraction_of_length": -0.022938842507565307
+  },
+  "teres_major": {
+   "area_mm2": 280.0062145895831,
+   "centroid_from_axis_deg": 145.78320199913315,
+   "centroid_clock": 5.393271106507992,
+   "from_axis_range_deg": [
+    141.71300764426925,
+    148.03785669223413
+   ],
+   "clock_range": [
+    5.079684471402536,
+    5.534084592345567
+   ],
+   "centroid_beyond_margin_mm": 34.46789349354202,
+   "medial_edge_beyond_margin_mm": 32.52030513667357,
+   "height_above_centre_mm": -82.46555534398951,
+   "horizontal_from_centre_mm": 15.35026570947702,
+   "from_centre_mm": 83.88205097363881,
+   "height_fraction_of_length": -0.23846633492150202
+  }
+ }
+}
