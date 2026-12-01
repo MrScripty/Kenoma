@@ -1346,8 +1346,18 @@ fn two_bar(arm: &Arm) -> Result<(Handle, DVector<f64>), Box<dyn Error>> {
 /// [`two_bar`] with the bars `span` apart (metres; hand round H2u:
 /// `mogk2003`'s MIE dynamometer at 5.0 cm).
 fn two_bar_at(arm: &Arm, span: f64) -> Result<(Handle, DVector<f64>), Box<dyn Error>> {
+    two_bar_with_elbow(arm, span, 90.0)
+}
+
+/// [`two_bar_at`] with the elbow at `elbow` degrees of flexion (hand round
+/// H2v: `didomizio2008`'s protocol, `mogk2003`'s, at 105°).
+fn two_bar_with_elbow(
+    arm: &Arm,
+    span: f64,
+    elbow: f64,
+) -> Result<(Handle, DVector<f64>), Box<dyn Error>> {
     let mut q = arm.reference_pose();
-    q[arm.coordinate("elbow_flexion").ok_or("no elbow")?] = 90.0_f64.to_radians();
+    q[arm.coordinate("elbow_flexion").ok_or("no elbow")?] = elbow.to_radians();
     let q = grip_pose(arm, &q)?;
     let mut handle = Handle::of(arm)?;
     handle.radius = span / 2.0;
@@ -1651,6 +1661,95 @@ fn the_grip_with_the_wrist_held_on_an_mie_handle_against_mogk2003() -> TestResul
     }
     // Hand round H2v: every LP answer is checked (`common::lp`); none is
     // skipped.
+    println!("{}", common::lp::summary());
+    assert!(misses.is_empty(), "{}", misses.join("; "));
+    Ok(())
+}
+
+/// Hand round H2v: H2's grip with the wrist splinted at 30° of flexion,
+/// like for like with `didomizio2008` (`common::hand::DIDOMIZIO_SPLINTED`:
+/// 5 F, 5 M; an MIE dynamometer at 50 mm; dorsal splints; `mogk2003`'s
+/// protocol, elbow 105°, forearm mid-prone; trials randomised; splinted
+/// 30° of flexion 55.17 against splinted neutral 71.73 per cent of the
+/// free neutral maximum, 23.1 per cent less). A target of its own beside
+/// `bhardwaj2011`'s (46.3 per cent, Jamar, splinted, elbow 90°, one
+/// attempt per posture in a fixed order;
+/// `the_grip_on_a_two_bar_dynamometer_against_the_jamar_studies`), which
+/// stays as it is: the two disagree, and a band holding both would loosen
+/// each (`book/src/accuracy/disagreements.md`).
+///
+/// The LP as the Jamar test's (braced: only the finger joints balanced, as
+/// a splint holds the wrist), on a two-bar handle at the MIE's 50 mm span
+/// ([`MIE_SPAN`]), the elbow at 105° and the forearm at its zero, the
+/// knuckles' deviation held. Asserted in the arm's own posture
+/// (`Posture::of`): the loss at 30° within 10 points of 23.1 per cent
+/// (`DIDOMIZIO_WINDOW`, judged, the Jamar test's window), decided before
+/// the run. Printed: the other posture, and the free wrist beside the
+/// subjects' free 35.8 per cent (the model's wrist held by its muscles as
+/// in the `mogk2003` test; not asserted here).
+#[test]
+fn the_braced_grip_on_an_mie_handle_at_30_degrees_of_flexion_against_didomizio2008() -> TestResult {
+    use common::hand::{didomizio_loss, DIDOMIZIO_FREE, DIDOMIZIO_SPLINTED, DIDOMIZIO_WINDOW};
+    let arm = hand_arm()?;
+    let (handle, base) = two_bar_with_elbow(&arm, MIE_SPAN, 105.0)?;
+    let measured = didomizio_loss(DIDOMIZIO_SPLINTED);
+    let measured_free = didomizio_loss(DIDOMIZIO_FREE);
+    let held = Extras {
+        passive_muscles: true,
+        passive_joints: true,
+        wrist_held: true,
+    };
+    let posture = Posture::of(&arm);
+    let mut misses = Vec::new();
+    for shown in [posture, posture.other()] {
+        let braced = |wrist: f64| -> Result<(GripChoice, DVector<f64>), Box<dyn Error>> {
+            let q = at_wrist(&arm, &base, wrist)?;
+            grip_in(&arm, &handle, &q, &[], true, true, Measure::TwoBar, shown)
+        };
+        let (neutral, at_neutral) = braced(0.0)?;
+        let (flexed, at_flexed) = braced(30.0)?;
+        let loss = 1.0 - flexed.grip / neutral.grip;
+        let (free_neutral, _) = grip_with_in(
+            &arm,
+            &handle,
+            &at_wrist(&arm, &base, 0.0)?,
+            Measure::TwoBar,
+            held,
+            shown,
+        )?;
+        let (free_flexed, _) = grip_with_in(
+            &arm,
+            &handle,
+            &at_wrist(&arm, &base, 30.0)?,
+            Measure::TwoBar,
+            held,
+            shown,
+        )?;
+        let free_loss = 1.0 - free_flexed / free_neutral;
+        println!(
+            "{}, span {:.0} mm, elbow 105°: braced neutral {:.0} N, 30° of flexion {:.0} N, {:.1} per cent less (didomizio2008, splinted: {:.1}, 5 F, 5 M); held by the muscles {free_neutral:.0} and {free_flexed:.0} N, {:.1} per cent less (didomizio2008, free: {:.1}; printed)",
+            shown.label(),
+            MIE_SPAN * 1e3,
+            neutral.grip,
+            flexed.grip,
+            100.0 * loss,
+            100.0 * measured,
+            100.0 * free_loss,
+            100.0 * measured_free
+        );
+        println!(
+            "  0°: {}; 30°: {}",
+            angle_words(&arm, &at_neutral)?,
+            angle_words(&arm, &at_flexed)?
+        );
+        if shown == posture && (!loss.is_finite() || (loss - measured).abs() > DIDOMIZIO_WINDOW) {
+            misses.push(format!(
+                "the braced grip falls {:.1} per cent at 30° of flexion, where didomizio2008's splinted subjects lost {:.1}",
+                100.0 * loss,
+                100.0 * measured
+            ));
+        }
+    }
     println!("{}", common::lp::summary());
     assert!(misses.is_empty(), "{}", misses.join("; "));
     Ok(())
