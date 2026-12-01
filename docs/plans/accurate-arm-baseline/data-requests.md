@@ -800,6 +800,19 @@ Listed, not sent. J26 measured the capitellum's centre against the flexion axis 
 | medium | Brownhill JR et al. (2006), on surgeons' accuracy in choosing the elbow's flexion-extension axis, J Shoulder Elbow Surg (cited from memory, volume and pages to be confirmed; not registered, not read) | The geometric axis (the capitellum's sphere and the groove's circle) against the kinematic axis in degrees and millimetres: a published check of J26's reading that the axis through the capitellum's centre is the turning axis | J26 1.5 | library |
 | medium | A cadaver or living measurement, by sex | The share of a hand load the interosseous membrane and the TFCC carry at neutral rotation, across flexion (`pfaeffle2005` gives 19 % at one posture, abstract only): the next lead for Smithson's share | J26 2.3 | research lane or library |
 
+### 1.J27 From joint round J27 (the humerus's axis as Bottlang read it; the carrying angle's source; the membrane's toe; `joints-j27.md`)
+
+Listed, not sent. J27 read the humerus's and ulna's axes on their shafts, as `bottlang2000` did: the atlas humerus lies within the nine MULTIS donors' spread, and its ulna's shaft about 12° into varus of theirs, most of the carrying angle's shortfall. The membrane's 6.9 % was the straight elbow's; its toe now ends at `carrillo2020`'s 1 %. 1.J26's membrane row is answered in part (the 19 % at one posture is now read like for like) and stands for the shares across flexion.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | A CT or dissection study of the ulna's shaft against its trochlear notch (its proximal varus angle) in both sexes, more than nine arms (search, then read; nothing registered) | A measured ulna for the default arm: the atlas ulna's shaft lies 84.0° from the elbow's axis against 95.5 ± 4.4° on nine donors, the carrying angle's main source | J27 1 | literature search |
+| high | Pfaeffle HJ et al. (2005) full text (`pfaeffle2005`) | The elbow's flexion in the rig, the load cells' places, how much of the membrane was kept, the specimens' sex and age: the 19 % read like for like | J27 2 | library |
+| medium | Markolf et al. (2000) full text (`markolf2000`) | The shares at each flexion angle, by specimen and sex: the model's shares change with flexion where the abstract says they do not | J27 2 | library |
+| medium | A cadaver or living measurement, by sex | The unloaded radiocapitellar gap across flexion with the ligaments intact (the model: 0.09 mm straight, 0.74 mm at 90°) | J27 2 | research lane or library |
+| low | Bottlang M et al. (2000), the authors (`bottlang2000`) | Each specimen's β1 and β2 with its sex and age (not reported) | J27 1 | authors |
+| low | Carrillo et al. (2020), the authors (`carrillo2020`) | The specimens' gauge lengths (not reported), to state the band's toe in millimetres | J27 2 | authors |
+
 ### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
 
 Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them (still closed; E3's helper found no open copy of either).

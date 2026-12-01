@@ -4436,3 +4436,37 @@ Branch `worktree-agent-a265ed04a012b11d8` from `main`, fast-forwarded to `featur
   - `book-pass-numbers.md` "J26";
   - roadmap (elbow cartilage row);
   - register `seated.capitellum_flexion.*`.
+
+## 2026-12-01 — Joint round J27: the humerus's axis as Bottlang read it; the carrying angle's source; the membrane's toe
+
+Branch `worktree-agent-abda9ac0260abb7cd` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `05e4fc99` (J26 and H2u merged). Report: `reports/joints-j27.md`. No helper. Own `target/`, `measure` profile, `-j 2`, one run at a time, 45 W, under contention; no wall times compared.
+
+- **Measured** (`tools/research/j27/axis_shaft.py`; nine MULTIS donors, 4 F / 5 M, own-mesh stage 1 bones, no scan read; sexes equal):
+  - `bottlang2000` (full, re-read) drew the humerus's axis through its diaphysis's centres (arms cut at mid-shaft), not through the shoulder. By that rule (sections 30–50 % of the length) the donors read **85.19 ± 2.94°** (F 85.87, M 84.51), the atlas **87.05°** (the builder 86.72°): inside 86.1 ± 2.5°.
+  - J26's 90.4° (the head to the epicondyles) and the test's 92.0° (the shoulder centre to the elbow centre) run through the head, which on the atlas lies **16.1 mm medial** of its diaphysis's line (donors −3.4 ± 5.8 mm). The test's construction reads 87.85 ± 3.09° on the donors.
+  - **The carrying angle between the diaphyses**: donors 10.28 ± 5.42° (F 12.15, M 8.40), Bottlang 8.5° (derived), the atlas **−2.7°** (−4.0° by the script). The ulna's diaphysis lies **84.0°** from the flexion axis at its medial end (donors 95.47 ± 4.39°; Bottlang 94.6 ± 3.8°): about 12° of the 14° shortfall. Turning the seated ulna 12° into valgus would about double its notch's scatter (0.64 → 1.13 mm; `ulna_valgus_seat.py`), so it is the atlas ulna's shape. The mean-bones variant reads 84.8°, 95.5° and +10.7°.
+- **Built**: the builder writes `seating.humeral_diaphysis` and `ulnar_diaphysis` to `elbow-seated.json` (not used by the model; `arm_builder` `elbow/diaphysis.rs`), and the report line.
+- **Tests**:
+  - new `real_elbow_seating::flexion_axis_against_the_humeral_diaphysis_bottlang_j27`: 86.72°, **pass**;
+  - new `ulnar_diaphysis_against_the_flexion_axis_bottlang_j27`: 84.00° against 87.0–102.2°, **FAIL** (counted);
+  - `flexion_axis_against_the_humeral_shaft_bottlang`: unchanged, still failing (92.0°), comment added;
+  - `carrying_angle_against_van_roy` (ignored): band now sexes equal, 14.15 ± 3.87° (6.4–21.9°; the men's 5.2–18.0° before); −1.9°, FAIL;
+  - new ignored `real_elbow_round9::membrane_transfer_against_pfaeffle_traced_j27`.
+- **The membrane**: J26's 6.9 % was the straight elbow's; in `pfaeffle2005`'s rig (neutral, 136 N; flexion not given) it was 6.7 / 11.8 / 13.6 / 15.7 % at 0 / 30 / 60 / 90°, following the radial head's rest gap (0.09 → 0.74 mm), where `markolf2000` found no flexion effect (recorded, not fixed).
+- **Measured correction, adopted**: the central band's toe ends at 1 % strain (`carrillo2020`, full: linear from 1 %; the oblique cords already took it), not 1 mm (2.0–2.7 % on the rods). `MEMBRANE_TOE_STRAIN`. J26 → J27: Pfaeffle at 90° 15.7 → 20.5 % (19); Shepard's gap 84 → 92 N (89); varus membrane 47.4 → 51.9 % (51–54); valgus 7.8 → 10.5 % (4.0–9, worse); Smithson 78.8 → 76.6 % (FAIL), T6h 7 → 8 of 12, T2h fails at 0° only; Kahmann 66.9 → 65.3 % (invalid); Markolf held / free 71.4 / 82.0 → 67.7 / 80.6 (FAIL); Roth, Solitro, Eckstein, `kim2011`, `baeyens2006`, the olecranon unchanged; Geyer's change 4.78 → 4.68 mm. **No verdict changed** (identical lists, the joint suites with ignored tests, default forearm). Seated elbow only: no tissue effect.
+- **Stiffening law (`stiffening:9`) on J27**: T4h 77.5 %, T6h 6 of 12, T3o 42.0–47.3 % FAIL. Stays off.
+- **Curl** (atlas elbow, CPU): 26.0 % against 0.25, FAIL, as J26.
+- **J26's axes quote corrected**: the like-for-like check prints −0.33 mm (J26 wrote +0.33); pass.
+- **Owner question**: a measured ulna for the default arm (the variant's, or the atlas ulna's shaft re-shaped to the donors' angle, staged), or the atlas ulna until the bones are replaced as a set.
+- **Checks**:
+  - workspace (measure) **1,560 passed, 54 failed, 149 ignored** (J26 1,557 / 51 / 146; H2u +2 failed +2 ignored; J27 +2 passed, +1 failed, +1 ignored; one pass more than addition, not traced by name);
+  - clippy (`biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean;
+  - `arm_builder --check` and `--volume --check` pass; `arm.json`, `elbow.json`, `tissue.json` unchanged;
+  - the variant builds, `collect_fits.py --check` passes;
+  - `sources.py check` 2,642 ok;
+  - book built; labcheck 113, 0 failed.
+- **Records**:
+  - `data-requests.md` 1.J27;
+  - `book-pass-numbers.md` "J27";
+  - roadmap (elbow cartilage row);
+  - registry: `bottlang2000`'s note (the axes' definition).
