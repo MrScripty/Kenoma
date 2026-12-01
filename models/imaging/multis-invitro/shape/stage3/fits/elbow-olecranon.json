@@ -28892,9 +28892,9 @@
    ]
   },
   "radius_slide": [
-   4.70111e-05,
-   -0.0004625354,
-   0.0001568181
+   4.6982e-05,
+   -0.0004709038,
+   0.0001607231
   ],
   "note": "Own-mesh stage 4a: fitted on the variant mean-bones with this seat of the elbow (models/arm/variants/mean-bones/elbow-seated.json); the arm builder uses this file only on it."
  }
