@@ -334,7 +334,6 @@ fn within(value: f64, band: [f64; 2]) -> bool {
     (band[0]..=band[1]).contains(&value)
 }
 
-
 // ---------------------------------------------------------------------------
 // The paths' definitions (fast).
 
@@ -742,7 +741,13 @@ fn radiocapitellar_map(elbow: &RealElbow, q: &DVector<f64>) -> Result<String, Bo
             share = share.max(depth / thickness);
             peak = peak.max(pressure);
             if depth / thickness > deepest.0 {
-                deepest = (depth / thickness, ring, world - middle, dish_layer, ball_layer);
+                deepest = (
+                    depth / thickness,
+                    ring,
+                    world - middle,
+                    dish_layer,
+                    ball_layer,
+                );
             }
         }
         text += &format!(

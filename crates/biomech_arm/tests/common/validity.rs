@@ -26,7 +26,10 @@ pub fn validity(checks: &[OverlapCheck]) -> (bool, String) {
     if past.is_empty() {
         (true, "every contact within its law's bound".into())
     } else {
-        (false, format!("past the law's bound: {} FAIL", past.join(", ")))
+        (
+            false,
+            format!("past the law's bound: {} FAIL", past.join(", ")),
+        )
     }
 }
 

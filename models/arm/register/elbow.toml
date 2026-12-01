@@ -1023,7 +1023,7 @@ key = "elbow-spec.toml:seated.dish.radius_mm"
 value = 20.6
 unit = "mm"
 quantity = "Radius of the radial head's dish (cartilage surface) in the seated elbow"
-derivation = "derived"
+derivation = "pooled"
 how = "A spherical cap through the dish's measured depth at the cartilage (luenam2021, 2.03 mm) and its measured diameter with cartilage (farr2023, mean of 17.1 and 18.6 mm): (8.925^2 + 2.03^2) / (2 x 2.03) = 20.6 mm (joint round J23)."
 why = "Joint round J23 read griswold2023 in full: its 12.3 mm, used from R14m to J22, is the radius of the head's convex peripheral rim at the proximal radio-ulnar joint, not of the dish. The dish's own measured curvature (farr2023 21.1 and 18.7 mm; swieszkowski2001 20.27 mm) and the atlas's 19.3 mm agree with the derived value."
 evidence = "several sources"

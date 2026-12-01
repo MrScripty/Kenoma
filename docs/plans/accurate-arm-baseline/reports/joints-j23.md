@@ -238,7 +238,27 @@ The map, the new dish, the −ln law:
 
 ## 7. Checks
 
-See the "Checks" addendum at the end, written after the workspace run.
+**Workspace** (`cargo test --profile measure --workspace --no-fail-fast`, the corrected dish, toggle off): **1,551 passed, 51 failed, 142 ignored.**
+- **Against J22** (1,552 / 50 / 141):
+  - The one more ignored test is the new contact-map diagnostic.
+  - The one more failure is `real_elbow_round9::t4k_radial_share_in_kahmanns_potted_rig`. It fails on the new validity check: the radial head at 66.1 % and the ulna at 28.8 % against the −ln law's 0.25. That is the intended honest failure.
+- **The other 50 are J22's list, failing for the same reasons.** Among them:
+  - the curl (25.9 % against 0.25);
+  - `ligament_strains_…` (1.50 of the failure strain);
+  - `valgus_stiffness_…` (`roth2021`, 1.59 N·m/°);
+  - `the_real_elbow_agrees_…` (the pooled failure strain);
+  - `the_relaxed_elbow_rests_…` and `flexion_axis_against_the_humeral_shaft_bottlang`.
+- **No model-own pin moved**, so nothing was re-pinned.
+- **Ignored tests that now fail.** Markolf's (validity) and Roth's (validity) were run in section 3. T4h was failing already (T6h 9 of 12 on the old dish; T2h on the new one).
+
+**Tools.**
+- `cargo clippy --profile measure -p biomech -p biomech_arm -p biomech_labs -p arm_builder --all-targets -- -D warnings`: clean, after one type alias for Roth's reading.
+- `rustfmt` was run on the changed Rust files (not on the base's unformatted `elbow/seating.rs`, where only two strings and a comment changed).
+- `arm_builder --check` and `arm_builder --volume --check` pass. The dish changes only `elbow-seated.json` and `elbow-seated-report.md`.
+- `python3 tools/book/sources.py check`: 2,625 sources ok (`farr2023` new; the register entry's derivation is `pooled`).
+- `./book/build.sh`: built, with its usual warnings (the mdbook-katex version note, the `<run>` tag in the sources page, the search index's size). `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
+- Proofs not touched.
+- **No tissue run.** The tissue model does not use the joint contact or the seated elbow (`tissue.json` is unchanged).
 
 ## Sources
 

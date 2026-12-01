@@ -1042,6 +1042,11 @@ fn shown(value: Option<f64>) -> String {
     value.map_or_else(|| "-".into(), |v| format!("{v:.2}"))
 }
 
+/// What the Roth-type rig reads: the torque at 5° (N·m), the secant and the
+/// slope (N·m/°), and each contact's deepest overlap against its law's
+/// bound over the curve (joint round J23).
+type RothReading = (f64, f64, f64, Vec<OverlapCheck>);
+
 /// Roth-type rig (roth2021, full; R16 section 3): forearm fully supinated
 /// and fixed, valgus imposed 0-5° from the rest at 90°, every other freedom
 /// held. Returns the torque at 5° (N·m), the secant torque(5°)/5° and the
@@ -1050,10 +1055,7 @@ fn shown(value: Option<f64>) -> String {
 /// at each imposed angle instead (the other reading of the rig). Also
 /// returns each contact's deepest overlap over the curve against its law's
 /// bound (joint round J23).
-fn roth(
-    elbow: &RealElbow,
-    translations_free: bool,
-) -> Result<(f64, f64, f64, Vec<OverlapCheck>), Box<dyn Error>> {
+fn roth(elbow: &RealElbow, translations_free: bool) -> Result<RothReading, Box<dyn Error>> {
     let c = elbow.coordinates;
     let rest = rest(elbow, 90.0, -85.0)?;
     let base = element_force(elbow, &rest, c.valgus)?;

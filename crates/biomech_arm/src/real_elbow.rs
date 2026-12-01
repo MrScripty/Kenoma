@@ -1936,11 +1936,12 @@ impl RealElbow {
     /// and humero-radial joints, and the radio-ulnar, distal radio-ulnar
     /// and olecranon contacts when the elbow has them.
     pub fn overlap_checks(&self, state: &ElbowState) -> Vec<OverlapCheck> {
-        let check = |contact: &'static str, pair: &ContactPair, found: &ContactState| OverlapCheck {
-            contact,
-            share: found.peak_overlap_share,
-            bound: deepest_valid_overlap(pair.foundation.law),
-        };
+        let check =
+            |contact: &'static str, pair: &ContactPair, found: &ContactState| OverlapCheck {
+                contact,
+                share: found.peak_overlap_share,
+                bound: deepest_valid_overlap(pair.foundation.law),
+            };
         let mut checks = vec![check("humeroulnar", &self.humeroulnar, &state.humeroulnar)];
         let others = [
             ("humeroradial", &self.humeroradial, &state.humeroradial),
