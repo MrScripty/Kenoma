@@ -67,8 +67,8 @@ Written on 2026-11-30 by elbow round E4, on branch `worktree-agent-a537aff42fe90
 | Frey-Law straightening, 15 / 40 / 65 / 90 / 110° | +0.08 / −0.32 / −0.29 / −0.14 / −0.00 SD | +0.42 / +0.02 / −0.19 / −0.69 / −1.04 SD | measured; passes; the test fails on bending at 15° (−2.42, −2.39 before) |
 | Pinter shape, extension | +3.07 SD at 20° | **+4.02 SD at 20°** | measured; fails before and after |
 | Pinter shape, flexion | +2.48 SD at 81° | +2.13 SD at 81° | measured; fails before and after |
-| Relaxed rest | 51.4°, −2.16 SD | **50.2°, −2.28 SD** | measured; fails before and after |
-| Stiffness about rest | 0.564, −1.46 SD | 0.589, −1.39 SD | measured; passes |
+| Relaxed rest | 51.4°, −2.16 SD | **50.2°, −2.28 SD** (49.9°, −2.31 SD, after merging J23 and J24) | measured; fails before and after |
+| Stiffness about rest | 0.564, −1.46 SD | 0.589, −1.39 SD (0.580 after J24) | measured; passes |
 
 - **Holzbaur.** The window is a regression window on the model's value (its comments since 2026-11-19; E1, E2); re-pinning it with a comment naming E4 is not a loosening. The extension fell because the lever now falls with flexion as measured: at 90° the heads hold 19.7–20.5 mm against 24.5, 22.8 and 18.5 before.
 - **Pinter's straightening shape** now falls further with the bend (the men's torque peaks near 50–60°). The lever is inside the ten arms at every angle, so the shape's failure lies in the fibres' operating lengths (passive round M2's reading; judged), not the lever.
@@ -123,6 +123,8 @@ A first run on E4's model before the re-pins gave 1,544 / 60 / 143. The ten test
 **Base failures with model-own quotes in front of their real check**, re-pinned so each fails only where it failed on the base: `real_elbow::the_real_elbow_curls_…` (0.020°, 10.854 / 10.908 J, 1,980 steps, 26.0 %, 438 / 414 / 42 N, 167 N, 22.3 / 8.5 times, 10.198 J, 18.1 mJ; still fails on `DEEPEST`, 26.0 % against 25 %) and `biomech_labs::joints::the_real_elbow_agrees_…` (holds 166.3 / 270.6 / 251.0 N, range 142.8–294.9 N, under 15.5 times the weight; still fails on the posterior bundle, 9.09 % against 8.2 %).
 
 **Measured tests whose values moved, failing before and after:** the relaxed rest (51.4 → 50.2°), Pinter's extension shape (+3.07 → +4.02 SD) and flexion (+2.48 → +2.13), Frey-Law at 15° (−2.39 → −2.42). None was loosened.
+
+**After merging J23 and J24** (`52327f36`): `arm_builder --check` and `--volume --check` pass; the real elbow's suites (`real_elbow`, rounds 3, 4, 9, 17, 19) and `biomech_labs::joints` were re-run: the same verdicts as J24's list (T4k fails on validity, J23's; the curl on 26.0 %; the LG1 three; the rest, now 49.9°, −2.31 SD; stiffness 0.580). The whole workspace was not run again; by addition 1,554 passed, 51 failed, 144 ignored.
 
 **Other checks:**
 - `cargo clippy --release -p arm_builder -p biomech_arm -p biomech_labs --all-targets -- -D warnings`: clean (one `expect` in the new unit test fixed). `rustfmt --check` on every changed Rust file: clean (by hand where the repository's files are not wholly formatted by this rustfmt).
