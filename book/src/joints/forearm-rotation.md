@@ -32,7 +32,13 @@ In words: twice the offset, times the sine of half the arc. The model's arc is M
 | 1.00 mm | 1.96 mm | the offset that gives Baeyens's active travel of 1.96 mm |
 | 1.12 mm | 2.20 mm | the top of the range: Baeyens's 1.96 mm plus one SD of 0.24 mm, over the same arc |
 
-The two measurements give a range of offsets, 0.60 to 1.12 mm, without saying which is right. The model's value is the one that the cadaver rigs, fitted all at once, preferred: 1.12 mm, at the top of the range (section "The head's play, fitted" below).
+The two travels give a range of offsets, 0.60 to 1.12 mm, if all of the travel is orbit. Joint rounds 16 and 17 took 1.12 mm, the value the cadaver rigs preferred (section "The head's play, fitted" below).
+
+The axis itself has been measured, and it leaves no room for that much orbit. In ten living forearms followed by CT through the turn, the axis passed 0.0 mm to the radial side of the head's centre and 0.4 mm behind it ([Oki et al. 2019](../appendix/sources.md#oki2019), abstract). In eight cadaver forearms, the line from the head's centre to the ulnar head lay within 0.51 mm of the measured axis ([van Loon et al. 2025](../appendix/sources.md#vanloon2025); seven women, one man). With $e = 0.4$ mm the orbit gives
+
+$$d = 2 \times 0.4 \times 0.980 = 0.78\ \text{mm},$$
+
+so most of the measured 1.2 to 2 mm must be the head sliding on the ulna, not orbiting (a judged reading). Since joint round J24 the model's offset is Oki's 0.4 mm.
 
 ## The evidence, round by round
 
@@ -87,6 +93,11 @@ The slides are freed in the rigs whose specimens kept the joint and held in Kahm
 Two numbers of the head's play had not been measured. Its centre's offset from the axis had a range, 0.60 to 1.12 mm (the worked example). The pose of the turn at which the centre lies straight lateral of the axis had no source at all and had been set at neutral.
 
 Both were fitted to every cadaver rig at once, each reading divided by its measured spread, as [Fitting bones to CT scans](fitting-to-ct.md) fits the bones (joint round 16, `RadialPlay::jr16`). The offset came out at 1.12 mm, pressing on the top of its range, and the pose at 15° of supination. After the wrist joint was given cartilage and its axis refitted, the same grid moved the pose to 25° of supination (joint round 17, `RadialPlay::jr17`, the default). The fit is flat. Poses from 15° to 30° of supination score within about two units of misfit of each other, and moving 18° either way costs less than one unit. So the rigs fix the pose only to about ±18°, and a best value alone would claim more than the evidence says. With these values Smithson's rig reads 69.3%, inside its band.
+
+**The orbit was only in the reading (joint round J24).** The model's radius turned about an axis through its own head's centre, so the bone never made the fitted 1.12 mm orbit. Only the play's reading of the head's travel did, and the ring's sideways spring moved the whole radius by minus the orbit's sideways part. About 2 mm of the head's reported front-to-back travel was this orbit (a derived figure); the bone's own head moved backwards. Joint round J24 replaced the fit by Oki's measured offset, 0.4 mm, with the head's centre in front of the axis in neutral rotation, and moved the axis's upper point that far from the head's fitted centre. Now the bone's head orbits as the reading says.
+
+- **The head's travel.** It is 0.89 mm unloaded and 1.39 mm with 10 N on each muscle, inside Kim's 0.61 to 1.73 mm. But the head moves **backwards** as the forearm pronates, where Baeyens's moved forwards. The radial head's rim presses on the capitellum in pronation even unloaded, and pushes it back. A pass on the size with the motion reversed rests on that fault, so it does not count.
+- **What is missing.** The forward slide of the head under the turning muscles, which [Galik et al. 2007](../appendix/sources.md#galik2007) measured as 2.1 mm front to back in cadavers rotated by their tendons.
 
 ## The distal joint's cartilage, and why its seat waits
 
@@ -149,7 +160,7 @@ The forearm is judged in the cadaver rigs of [Stage 4](real-elbow.md), each copi
 | Forearm free to tip towards valgus, share to the proximal radius | 75.3% | 88–93% ([Markolf et al. 1998](../appendix/sources.md#markolf1998), abstract) | **fail** |
 | Roth's rig, anterior band released, secant stiffness | 0.68 N·m/° | 0.38–0.66 ([Roth et al. 2021](../appendix/sources.md#roth2021)) | **fail**, just outside |
 | Biewener's 40 N on the head, forward / sideways / back | 1.49 / 0.70 / 1.60 mm | 1.5 / 0.7 / 1.6 mm | pass (the ring is fitted to it: a calibration) |
-| Head's travel through the turn, unloaded | 0.99 mm | 1.17 ± 0.56 mm ([Kim et al. 2011](../appendix/sources.md#kim2011)) | pass |
+| Head's travel through the turn, unloaded (the bone's own head, J24) | 0.89 mm, backwards | 1.17 ± 0.56 mm ([Kim et al. 2011](../appendix/sources.md#kim2011)); forwards, 1.96 ± 0.24 mm ([Baeyens et al. 2006](../appendix/sources.md#baeyens2006)) | passes Kim on size; reversed, so not counted |
 | Ulnar head's glide in its notch | 2.52 mm | 3.9 ± 1.5 mm ([Matsuki et al. 2010](../appendix/sources.md#matsuki2010)) | pass |
 | Axis's offset from the ulnar head's centre | 0.42 mm | 1.9 ± 0.7 mm | −2.1 SD, reported |
 | ECU's lever, pronated less supinated | −2.9 mm | +7.2 mm | **fail** |
@@ -168,7 +179,7 @@ One more comparison is a survey, not a test. Pulling on its own, the model's pro
 
 ## Summary
 
-- The radius turns about an axis from its own head to the head of the ulna. Neither end is a pin: the radial head orbits the axis by about a millimetre, and the ulnar head glides in its notch.
+- The radius turns about an axis from its own head to the head of the ulna. Neither end is a pin. The measured axis passes 0.4 mm from the radial head's centre, so the head orbits it a little and must slide on the ulna for the rest of its measured 1 to 2 mm of travel; the model's head does not yet slide forwards. The ulnar head glides in its notch.
 - The forearm is a load path. The radius slides along the axis, the membrane's central band and three oblique bands tie it to the ulna, and the wrist end is lax. Each was added when a cadaver rig, copied with its own mounting, showed what was missing.
 - A stiffness measured on a whole joint must be counted once. The ring was refitted net of the bands, and once the radius pivoted at the wrist the parts' values came out near those measured of them.
 - A structure found in only some forearms counts by how often it is found, so the default is the population's mean.

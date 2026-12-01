@@ -171,6 +171,17 @@ On the desktop, every Newton step of a deformable body is solved by sparse Chole
 
 In the browser, where the laboratories of this book run, that library is not built in, and the same step is solved by conjugate gradients with the corner-by-corner preconditioner. The bodies in the laboratories are small enough for this to be quick.
 
+### On the CPU or on the GPU
+
+A desktop build can also factorise on an NVIDIA graphics card. The factorisation is the same sparse Cholesky, in the same 64-bit numbers, done by NVIDIA's cuDSS library instead of faer ([cuDSS 1.0](../appendix/sources.md#cudss-1.0); [faer](../appendix/sources.md#faer-0.24)). It is a **solver back end**: a choice of where the same arithmetic runs. The desktop application offers it in its header, beside the theme, when the card and the library are there, and `KENOMA_SOLVER=cuda` chooses it for a run without a window. Small systems, such as the laboratories', stay on the CPU, where the card's fixed cost per call is larger than the whole job.
+
+Two things must stay the same for the choice to be safe.
+
+- **The test of positive definiteness.** The search on a saddle needs to know when the matrix is not positive definite ([Steps near a saddle](saddles.md)). A Cholesky factorisation finds out by meeting a pivot that is not positive, on either device. The card says where it stopped, and the back end passes that on as a failure, exactly as the CPU does.
+- **The precision.** A graphics card for games does 64-bit arithmetic at about a sixtieth of its 32-bit rate: measured on the machine this book was written on, 0.75 against 46 trillion operations a second. The back end still factorises in 64 bits. A 32-bit factor of a matrix whose bulk modulus is ten thousand times its shear modulus can meet a pivot that is not positive where the 64-bit one does not, and that would change which steps the search takes.
+
+The two devices still do not give the same numbers to the last digit. Each eliminates the unknowns in its own order and adds the pieces of each sum in its own order, so their steps differ by rounding, about one part in $10^{13}$. A single solve cannot tell. A whole curl can: [When two runs disagree](two-runs.md) shows that a change that small sends the search down a different path to a different balance of the same test. So a run on the card is judged the way any change of the solver's path is judged, against the spread of the CPU's own runs, not frame by frame.
+
 ## Try it: two ways down a bowl
 
 The lab draws the bowl of the worked example from above. The rings are curves of equal height, and both methods start at $(0, 0)$. Each press of **Step** takes one step of each.
@@ -207,6 +218,6 @@ A block of tissue stands on a smooth table against two smooth walls and is pulle
 - Elimination, kept as a factorisation, costs the same whatever the stiffnesses are. For a sparse matrix its cost is set by fill-in, and so by the order in which unknowns are removed. On a block of bricks even a good order makes the work grow as the square of the unknowns: halving the bricks multiplies it by 64 to 100.
 - Solving $K d = b$ is finding the bottom of a bowl. Steepest descent zigzags and needs steps in proportion to the condition number; conjugate gradients need steps in proportion to its square root.
 - Tissue that hardly changes volume makes the bowl a narrow valley, and a corner-by-corner preconditioner does not widen it.
-- The simulator factorises on the desktop and uses preconditioned conjugate gradients in the browser.
+- The simulator factorises on the desktop, on the CPU or, where one is present, on an NVIDIA graphics card in the same 64-bit precision, and uses preconditioned conjugate gradients in the browser.
 
 **Next:** a stiffness matrix that is not positive definite, and what Newton's method should do with it: [Steps near a saddle](saddles.md).

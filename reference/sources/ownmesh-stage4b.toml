@@ -1,0 +1,21 @@
+# Own-mesh stage 4b (2026-11-30): two sources quoted by earlier lanes but never registered (lead's decision on
+# R44a; docs/plans/accurate-arm-baseline/reports/ownmesh-stage4b.md). Format: see reference/sources/README.md.
+
+[vymazalova2015]
+citation = "Vymazalova K, Vargova L, Joukal M (2015). Variability of the pronator teres muscle and its clinical significance. Romanian Journal of Morphology and Embryology 56(3):1127-1135."
+url = "https://rjme.ro/RJME/resources/files/56031511271135.pdf"
+read = "full"
+verified = "2026-11-30"
+licence = "not stated in the PDF read"
+licence_class = "unknown"
+notes = "Read in full (the journal's PDF; text and Table 1). 68 adult upper limbs (33 left, 35 right), 40 women's and 28 men's (40 + 28 = 68: counted by limb; limbs could not be assessed bilaterally), 47-96 y, fixed in alcohol, glycerol, formalin and phenol; classical dissection. Humeral head of pronator teres always from the medial epicondyle; also from the medial intermuscular septum in 48 of 68 (70.6 %; the Discussion prints 46, 71.6 %), over a width of 28.4 mm (SD 11.4) on the septum; epicondyle only 20 (29.4 %); one duplicated (1.5 %). Ulnar head absent in 3 (4.4 %); when present from the coronoid in 96.9 % (N 65). No values split by sex. Quoted by spec.toml's pronator teres since carpus round 3 and by R44a (section 2.5) without a registry entry; registered by own-mesh stage 4b. DOI not printed."
+
+[mistry2021]
+citation = "Mistry PN, Rajguru J, Dave MR (2021). An anatomical insight into the morphology of the brachialis muscle and its clinical implications. International Journal of Anatomy, Radiology and Surgery 10(2):AO16-AO20."
+doi = "10.7860/IJARS/2021/46128:2625"
+url = "https://doaj.org/api/articles/6803a1a220b249898407bc4fb2ec8f60"
+read = "abstract"
+verified = "2026-11-30"
+licence = "CC BY-NC-ND 4.0 (the journal's DOAJ record)"
+licence_class = "non-commercial"
+notes = "Abstract and bibliographic record read through DOAJ's API by own-mesh stage 4b; R13a read the full text (reports/r13a-distal-attachments.md) and cited it as mistry2021 without registering it. The DOI is the publisher's (JCDR) and does not resolve at doi.org or Crossref (checked 2026-11-30), as R44a found. 82 upper limbs dissected for first-year students, Parul Institute of Medical Sciences and Research, Vadodara (sex and age not in the abstract). Brachialis arose by a lateral superficial and a medial deep head in all 82; the deep head inserted on the coronoid process and the upper ulnar tuberosity by an aponeurosis; the superficial head on the ulnar tuberosity distal to the deep head by a round tendon in 81 (98.8 %), into the biceps tendon on the radial tuberosity in 1; nerve supply musculocutaneous and radial in 75 (91.5 %); accessory slips in 4 (5 %). Facts cited only (non-commercial)."

@@ -140,15 +140,26 @@ impl Direct {
             solver.matches(matrix, held) && solver.ordering() == self.ordering
         });
         if !reusable {
+            // The analysis just replaced lends its order of elimination to
+            // the new one on the GPU back end; the CPU's does not read it
+            // ([`super::direct::DirectSolver::analyse_after`]).
+            let previous = self.solver.take();
             self.solver = match self.ordering {
                 super::direct::Ordering::MinimumDegree => {
-                    super::direct::DirectSolver::analyse(matrix, held)
+                    super::direct::DirectSolver::analyse_after(
+                        matrix,
+                        held,
+                        super::direct::Ordering::MinimumDegree,
+                        &[],
+                        previous.as_ref(),
+                    )
                 }
-                ordering => super::direct::DirectSolver::analyse_ordered(
+                ordering => super::direct::DirectSolver::analyse_after(
                     matrix,
                     held,
                     ordering,
                     &self.positions,
+                    previous.as_ref(),
                 ),
             };
         }

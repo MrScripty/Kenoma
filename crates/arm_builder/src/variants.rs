@@ -82,6 +82,10 @@ struct Variant {
     /// deep veins and the seated elbow's contact files on those bones.
     #[serde(default)]
     bones: Option<String>,
+    /// Elbow round E4: staged muscles of `spec.toml` (`staged`) built in
+    /// this variant.
+    #[serde(default)]
+    muscles: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -137,6 +141,8 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             )));
         }
         let mut spec: spec::Spec = toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
+        spec.stage(&variant.muscles)
+            .map_err(|error| BuildError::Spec(format!("variant `{}`: {error}", variant.name)))?;
         for change in &variant.fibres {
             let muscle = spec
                 .muscles
@@ -291,7 +297,9 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
         crate::emit(&out.join("arm.json"), &json, false)?;
         let report = if variant.bones.is_some() {
             // The committed atlas's frames, for what is carried from its fit.
-            let committed: spec::Spec = toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
+            let mut committed: spec::Spec =
+                toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
+            committed.stage(&[]).map_err(BuildError::Spec)?;
             let committed_frames = crate::skeleton::build(committed_atlas, &committed)?.frames;
             let notes = crate::mean_bones::write_variant_files(
                 atlas,

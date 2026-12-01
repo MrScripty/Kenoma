@@ -72,11 +72,39 @@ pub const SKIN_FIBRE_K2: f64 = 7.4;
 /// The fibres' dispersion `κ`: 0.14 (measured ex vivo, range 0.10–0.17;
 /// `niannaidh2012b`, back skin of 12 donors).
 pub const SKIN_DISPERSION: f64 = 0.14;
-/// The skin's pre-stretch along its fibres and across them: 1.05 and 1.08
-/// (judged composite of R14h section 4, range 1.02–1.12; no arm excision
-/// study exists, R39a 1.4). It holds a resting tension of about 10 N/m
-/// (5–20; `flynn2011`, `diridollou2000`, leads).
-pub const SKIN_PRESTRETCH: (f64, f64) = (1.05, 1.08);
+/// The skin's pre-stretch along its fibres and across them: 1.08 and 1.05
+/// (soft-tissue round ST4; R47a 1.3's middle bracket). The magnitudes are
+/// judged (R14h section 4's composite, range 1.02–1.12; no arm excision
+/// study by direction exists). The split is turned from ST3's 1.05 / 1.08
+/// so that the larger stretch lies along the fibres, as the direction data
+/// say: excised skin shrinks more along Langer's lines than across them
+/// (Ridge & Wright, 9 % against 5 %, `ridge1966`, second-hand; Langer's
+/// ellipses), and on the forearm Langer's lines follow the stiff fibre
+/// direction (`lakhani2021`). Judged pending Ridge & Wright's full text.
+/// With R39a's constants it holds 28.8 N/m along the fibres and 18.8 N/m
+/// across (R47a A); the tension leads span 5.6–130 N/m (`flynn2011`,
+/// `flynn2011b`, `diridollou2000`, abstracts). The two other brackets are
+/// [`SKIN_PRESTRETCH_LOW`] and [`SKIN_PRESTRETCH_HIGH`].
+pub const SKIN_PRESTRETCH: (f64, f64) = (1.08, 1.05);
+/// R47a 1.3's low bracket: equibiaxial 1.021, about `flynn2011`'s mean
+/// tension (7.7 N/m; lead).
+pub const SKIN_PRESTRETCH_LOW: (f64, f64) = (1.021, 1.021);
+/// R47a 1.3's high bracket: Ridge & Wright's retraction along and across
+/// Langer's lines, 1.10 / 1.05 (35 / 21 N/m; second-hand).
+pub const SKIN_PRESTRETCH_HIGH: (f64, f64) = (1.10, 1.05);
+
+/// The pre-stretch bracket named `name` (`low`, `mid`, `high` or
+/// `unstretched`), for the measurements' sensitivity runs; `None` for any
+/// other name.
+pub fn prestretch_bracket(name: &str) -> Option<(f64, f64)> {
+    match name {
+        "low" => Some(SKIN_PRESTRETCH_LOW),
+        "mid" => Some(SKIN_PRESTRETCH),
+        "high" => Some(SKIN_PRESTRETCH_HIGH),
+        "unstretched" => Some((1.0, 1.0)),
+        _ => None,
+    }
+}
 
 /// The skin's law, apart from its thickness (which varies by site and is
 /// held by each triangle).

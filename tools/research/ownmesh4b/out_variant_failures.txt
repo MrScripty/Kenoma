@@ -1,0 +1,403 @@
+== the_default_fat_matches_each_sites_measured_compliance
+outside the measured spread: ["LA_A fat + muscle 191.0 against 314.5 ± 112.5", "LA_P fat + muscle 160.9 against 263.3 ± 101.6"]
+
+== a_spindle_bound_at_its_ends_with_its_outer_nodes_tied_pulls_alike_on_coarse_and_fine_cubes
+0.8502209799822611 and 0.9331373860972931
+
+== a_spindle_with_belly_fibres_pulls_nearly_as_its_one_dimensional_muscle_and_one_with_the_specific_tension_does_not
+tied: the spindle is 0.04407852141627144 (active) and 0.007989478849047549 (passive) from the line muscle
+
+== bone_surfaces::tests::the_drawn_ulna_is_the_bone_the_model_uses
+assertion `left == right` failed
+  left: 5999
+ right: 500
+
+== elbow_moment_arms_compared_with_murray_2002
+biceps_long: peak at 109°, measured 80–93°
+
+== elbow_strength_compared_with_each_man_of_holzbaur_2007
+extension: model over measured 0.81
+
+== elbow_extension_torque_angle_shape_compared_with_pinter_2010
+furthest from the measured mean: TH20 at 20°: +3.82
+
+== elbow_flexion_torque_angle_shape_compared_with_pinter_2010
+furthest from the measured mean: TH20 at 81°: +2.23
+
+== elbow_strength_compared_with_frey_law_2012
+furthest from the measured mean: 2.38 standard deviations
+
+== three_forearm_extensors_bend_the_elbow_at_a_right_angle
+extensor_carpi_radialis_brevis straight: 3.4 mm
+
+== tendons_held_by_the_retinacula_keep_their_wrist_moment_arms
+flexor_digitorum_superficialis 1.12
+
+== fibre_lengths_compared_with_measurements
+at 0°: -2.0 SD
+
+== wrist_moment_arms_compared_with_measurements
+[("ECU flexion-extension", -2.2832241136433145), ("APL flexion-extension", -2.094767199460658), ("APL radial-ulnar deviation", 2.774801601895026)]
+
+== forearm_rotation_moment_arms_compared_with_measurements
+biceps_long at 30°: -12.8 mm, measured -8.7 to -6.6 mm
+
+== wrist_deviation_moments_at_delp_1996_s_three_positions_lie_in_the_ten_men_s_ranges
+outside the ten men's range: ["radial deviators at full radial: 11.38 N·m", "radial deviators at neutral: 6.51 N·m", "ulnar deviators at full ulnar: 7.78 N·m", "radial deviators at full ulnar: -2.14 N·m"]
+
+== wrist_deviation_strength_compared_with_delp_1996_in_its_posture
+ulnar at neutral -1.08 SD
+
+== wrist_flexion_moment_at_40_degrees_compared_with_the_ten_men_s_mean
+20.0 N·m at 40°, +2.42 SD
+
+== fibre_lengths_stay_within_reach_over_the_ranges_of_motion
+{"palmaris_longus": (0.37619050014008676, 1.6219809805084462), "flexor_carpi_radialis": (0.3567200871405254, 1.6498651350638929)}
+
+== wrist_strength_compared_with_every_isometric_study_of_men
+extension -1.63
+
+== wrist_strength_compared_with_measurements
+assertion failed: (0.8..=2.0).contains(&passive_flexion)
+
+== the_capsule_restrains_only_the_ends_of_the_range
+[("superior_glenohumeral", 0.0), ("coracohumeral", 0.0), ("middle_glenohumeral", 0.0), ("inferior_glenohumeral_anterior", 0.0), ("inferior_glenohumeral_posterior", 10.493261765670331), ("posterior_capsule", 0.0)]
+
+== shoulder_fibre_lengths_over_the_ranges_of_motion
+supraspinatus: 0.33 to 1.33
+
+== shoulder_moment_arms_compared_with_ackland_2008
+assertion `left == right` failed: ["supraspinatus anterior flexion", "supraspinatus posterior flexion", "subscapularis superior flexion", "subscapularis middle flexion", "subscapularis inferior flexion", "pectoralis major superior flexion", "pectoralis major inferior flexion", "latissimus dorsi middle flexion", "latissimus dorsi inferior flexion"]
+  left: ["supraspinatus anterior flexion", "supraspinatus posterior flexion", "subscapularis superior flexion", "subscapularis middle flexion", "subscapularis inferior flexion", "pectoralis major superior flexion", "pectoralis major inferior flexion", "latissimus dorsi middle flexion", "latissimus dorsi inferior flexion"]
+ right: ["supraspinatus an
+
+== shoulder_strength_compared_with_each_man_of_holzbaur_2007
+adduction 1.11
+
+== subacromial_space_with_the_moving_girdle
+7.9 mm at 120
+
+== shoulder_fibre_lengths_with_the_moving_girdle
+["supraspinatus"]
+
+== the_whole_arm_moves_a_held_kilogram_to_a_target_pose
+gained 11.490680245924096 J, fibre work 12.353187650547499 J, damping loss 0.8685179751863877 J, handle 0.000045087336556344036 J
+
+== tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target
+ended -1.75°
+
+== the_whole_arm_moves_a_held_kilogram_with_the_moving_girdle
+shoulder_flexion ended -0.18° from the target
+
+== the_whole_arm_moves_a_held_kilogram_with_stretching_tendons
+gained 11.96803931053681 J, fibre work 12.834449854414403 J, damping loss 0.8689367626382096 J, handle 0.00004358910567965256 J
+
+== the_two_kilogram_hold_matches_r18f_on_these_sections
+assertion failed: (model_lever - 0.314).abs() < 0.0025
+
+== the_whole_post_processor_holds_two_kilograms_near_r18f
+assertion failed: agrees(h_strain * 1e6, 625.0, 0.15)
+
+== the_joined_frame_bends_the_forearm_bones
+1: 0.0009378634136574548 against 0.0009266449571537716
+
+== the_joint_centres_lie_where_the_axes_were_measured
+assertion failed: (beyond * 1e3 - 7.44).abs() < 0.01
+
+== the_forms_of_the_wrist_side_by_side
+d the measured 1.344 (persad2021) (tendon in balance; relaxed tension 53.5 N, 0.29 F0)
+PASSIVE CURVE EXTRAPOLATED: extensor_carpi_radialis_brevis at elbow_flexion 90.0°, wrist_flexion 80.0° (strength about wrist_flexion): l = 1.446, beyond the measured 1.344 (persad2021) (tendon in balance; relaxed tension 62.8 N, 0.34 F0)
+Error: Path { muscle: "extensor_carpi_ulnaris", source: Wrap(PointInside) }
+
+== beside_the_row_a_held_tendon_is_a_pulley_of_its_cylinders_radius
+flexor_digitorum_superficialis at -45°: 0.009275195392582111 against 0.011938424228066926
+
+== fcu_deviation_lever_compared_with_loren_1996_in_the_neutral_forearm
+beyond two SD: [(20.0, 2.1326555542261487)]
+
+== fcu_deviation_lever_changes_sign_where_loren_1996_measured
+crossing None outside [18.7, 23.2]
+
+== the_pisohamate_span_keeps_its_length_as_in_the_brown_database
+beyond two SD of the Brown database: ["\"ud -25..-12\": +4.80 SD", "\"ud -12..-4\": +3.47 SD", "\"ud 20..28\": -2.70 SD", "\"ud 28..40\": -6.97 SD"]
+
+== elbow_flexor_activation_ratios_in_pronation_compared_with_naito_1998
+sured 14.3; pass if above 1
+  BR/BL: model 1.00, measured 4.1; pass if above 1
+prone, 7.2 N·m: model BL 0.010 BS 0.010 BA 0.384 BR 0.010; measured BL 7.8 BS 5.1 BA 42.4 BR 22.0 %Max
+  BA/BL: model 38.44, measured 5.4; pass if above 1
+  BR/BL: model 1.00, measured 2.8; pass if above 1
+Error: "prone flexor shares miss naito1998: BR/BL at 4.8 N·m: 1.00 not above 1; BR/BL at 7.2 N·m: 1.00 not above 1"
+
+== elbow_flexor_activations_compared_with_naito_1998
+-0.61
+prone 7.2 N·m brachialis: model 38.4 | measured 42.4 (15.5) %Max | z -0.26
+prone 7.2 N·m brachioradialis: model 1.0 | measured 22.0 (9.0) %Max | z -2.33
+Error: "flexor activations outside naito1998's mean ± SD: supine 4.8 N·m biceps_short z -1.09; supine 7.2 N·m biceps_long z -1.44; supine 7.2 N·m biceps_short z -1.66; prone 7.2 N·m biceps_long z -1.13; prone 7.2 N·m brachioradialis z -2.33"
+
+== elbow_flexor_activation_ratios_in_supination_compared_with_naito_1998
+ 0.75 (0.30–1.20); regressions 0.85 | OUTSIDE
+  BS/BL: model 0.23 | measured 0.56 (0.17–0.95); regressions 0.58 | inside
+  BR/BL: model 0.84 | measured 0.31 (0.04–0.58); regressions 0.27 | OUTSIDE
+  BR/BA: model 0.59 | measured 0.42 (0.07–0.76); regressions 0.32 | inside
+Error: "supine flexor shares miss naito1998: BA/BL at 7.2 N·m: 1.44 outside 0.30–1.20; BR/BL at 7.2 N·m: 0.84 outside 0.04–0.58"
+
+== elbow_flexor_force_profiles_compared_with_grinspan_2023
+C brachioradialis: model 0.83 (force 49.8 N) | measured 1.01 (0.15) | z -1.16 (printed)
+  25 % MVC brachialis: model 0.83 (force 355.1 N) | measured 1.02 (0.36) | z -0.51 (printed)
+Error: "force profiles outside grinspan2023's: biceps_brachii at 10 % MVC z +3.59; brachialis at 10 % MVC z -1.52; biceps_brachii at 15 % MVC z +2.18; brachioradialis at 15 % MVC z -1.11; brachialis at 15 % MVC z -1.57"
+
+== grip_with_the_wrist_held_by_its_own_muscles_against_mogk2003
+the grip falls 24.9 per cent at 45° of flexion, where mogk2003's subjects lost 43.6
+
+== the_index_fingertips_largest_forces_lie_within_the_measured_spread
+palmar 37.9 N against 27.9 (4.1); medial 2.2 N against 22.9 (7.8); dorsal 4.1 N against 7.5 (1.5)
+
+== the_cmc_yields_under_valerio2024s_laxity_loads_as_measured
+flexion 0.375 rad against 0.1 (0.03); abduction 0.384 rad against 0.2 (0.09); adduction 0.790 rad against 0.12 (0.05); extension 0.516 rad against 0.24 (0.06)
+
+== the_thumb_tips_force_in_five_directions_against_valerocuevas2003
+key dorsal 13.9 N against 11 (2.2); key palmar 10.8 N against 51.9 (20.4); key distal 5.9 N against 65 (27.9); key medial 5.8 N against 21.3 (7.8); key lateral 10.4 N against 19.5 (4.8); opposition dorsal 15.3 N against 11.5 (2.7); opposition palmar 7.2 N against 47.8 (27.2); opposition distal 13.9 N against 56 (34.1); opposition lateral 6.4 N against 36.6 (21.5)
+
+== the_thumbs_pinches_against_the_norms
+tip pinch 0.21 kg against 5.80 (2.16); palmar pinch 0.58 kg against 7.50 (2.29); key pinch 0.77 kg against 8.45 (2.35)
+
+== the_thumbs_force_envelope_at_its_proximal_phalanx_against_li2004
+the envelope's area 5422 N²
+
+== the_median_block_takes_its_measured_share_of_the_thumbs_force
+the blocked envelope's area 2632 N²
+
+== the_carpal_spaces_lie_in_their_bias_corrected_ct_windows
+outside their bias-corrected CT windows: Capitate-Hamate 0.37 mm, Lunate-Capitate 0.64 mm, Lunate-Radius inf mm, Lunate-Triquetrum 0.63 mm, Scaphoid-Capitate 0.48 mm, Scaphoid-Radius inf mm, Scaphoid-Trapezium 0.59 mm, Scaphoid-Trapezoid 0.45 mm, Trapezium-Trapezoid 0.21 mm, Trapezoid-Capitate 0.26 mm, Triquetrum-Hamate 0.43 mm, Triquetrum-Pisiform 0.85 mm
+
+== the_distal_radioulnar_space_lies_in_its_bias_corrected_ct_window
+24.93 mm outside 1.10-1.42
+
+== every_contact_point_the_definition_names_takes_part
+mcl_anterior_bundle against humerus
+
+== the_corrected_landmarks_lie_where_the_measurements_put_them
+assertion failed: ((fds - me).norm() - 75.0 * mm).abs() < 0.1 * mm
+
+== the_bed_moves_with_the_tissue_on_the_recorded_curl
+median between the pronator heads: no node bound
+
+== a_frictionless_bed_is_round_1
+assertion failed: (palm - 3.99).abs() < 0.01
+
+== the_bed_reproduces_r23a_s_one_dimensional_results
+frictionless: median palm 90->0 (mm): 3.973 against 4
+
+== ulnar_strain_with_wrist_extension_at_90_degrees_in_mihata_s_specimens
+0.05 %
+
+== ulnar_gliding_by_segment_with_wrist_motion_in_mihata_s_specimens
+segment 1: +0.05 against 1.9 ± 1.1; segment 2: +0.05 against 2 ± 1.1; segment 3: +0.05 against 2.6 ± 0.8; segment 4: +0.06 against 2.3 ± 1.3; segment 5: +0.06 against 3.8 ± 1.6; segment 6: +0.07 against 5.4 ± 2.9
+
+== ulnar_strain_proximal_to_the_cubital_tunnel_with_elbow_flexion
+4.94 %
+
+== the_joint_surfaces_fit_the_atlas_humerus_within_half_a_millimetre
+assertion failed: fits.notch_space_mean > cartilage && fits.dish_space_min > cartilage
+
+== with_its_loose_coordinates_at_zero_the_real_elbow_is_the_hinged_arm
+assertion `left == right` failed
+  left: []
+ right: ["triceps_long", "triceps_lateral", "triceps_medial"]
+
+== flexion_moment_arms_match_the_hinged_arm
+flexor_carpi_radialis at 80°: -0.002142840992231306 m from the hinged arm
+
+== ligament_strains_follow_the_published_pattern_and_stay_below_failure
+assertion failed: range(&front) < 0.5 * range(&rear)
+
+== valgus_and_varus_laxity_compared_with_cadaver_measurements
+120°
+
+== the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up
+hinged arm: largest departure from the wanted bend, °: 0.021466495812414065 against 0.022; real elbow: largest departure from the wanted bend, °: 0.03523629887086072 against 0.019; hinged arm: fibre work, J: 10.978602479850517 against 10.835; real elbow: fibre work, J: 11.12850625975578 against 10.901; hinged arm: time steps: 901 against 895; real elbow: time steps: 1807 against 2191; largest slide, mm: 1.4005811531588728 against 1.13; largest tip or twist, °: 4.654617645644147 against 2.3; deepest overlap, % of the cartilage: 30.073707893762215 against 22.7; peak joint force, N: 443.08397838018504 against 406; bend at the peak, °: 37.765521977735524 against 37; ulna on humerus at the peak, 
+
+== the_olecranon_meets_its_fossa_a_few_degrees_beyond_straight
+assertion failed: meets < -0.8
+
+== the_relaxed_elbow_rests_where_living_elbows_do
+rest 52.5°
+
+== the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest
+stiffness 1.749 N·m/rad, living elbows 1.06 ± 0.34
+
+== the_seated_definition_carries_the_default_play_and_the_notch_outline
+assertion failed: near(centre.offset, want.offset) && near(centre.lateral_at, want.lateral_at)
+
+== past_its_lateral_crest_the_trochlea_climbs_behind_and_falls_in_front
+behind 0.0044174934924733076, below -0.0019448688564130477
+
+== the_seated_elbow_carries_the_flank_the_measured_width_and_the_cartilage_map
+widened by 0.0077690336 m
+
+== t4k_radial_share_in_kahmanns_potted_rig
+assertion failed: passed
+
+== the_seated_elbow_moves_the_forearm_and_keeps_its_groups_optional
+assertion failed: slide.dot(&axis) > 0.0 && slide.cross(&axis).norm() < 1e-9
+
+== a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone
+body over line 1.0345235337129146
+
+== labs::skeleton::bones::tests::bones_sit_in_their_joint_frames_at_life_size
+assertion failed: low.x > -0.06 && high.x < 0.06 && low.z > -0.06 && high.z < 0.06
+
+== whole_arm_worked_example_and_steps_read_as_the_chapter_says
+imal: 1.249 against 1.279; 30°: force, N: 250.5 against 229.4; 30°: moment arm, mm: 16.61 against 20.75; 30°: torque, N·m: 4.161 against 4.762; palm up: path, mm: 316.5 against 304.2; palm up: moment arm, mm: 46.49 against 48.00; shoulder 60°: path, mm: 321.5 against 305.7; shoulder 60°: fibre ÷ optimal: 0.901 against 0.878; shoulder 60°: moment arm about shoulder flexion, mm: 11.15 against 11.07"
+
+== wrist_strength_steps_read_as_the_chapter_says
+N·m: 4.53 against 4.02; -24°: toward the thumb, N·m: 11.38 against 10.50; 35°: toward the little finger, N·m: 7.78 against 8.65; 35°: toward the thumb, N·m: -2.14 against -2.56; toward the little finger: greatest of three, N·m: 7.78 against 8.65; toward the little finger: z: -0.78 against -0.38; toward the thumb: greatest of three, N·m: 11.38 against 10.50; toward the thumb: z: 0.19 against -0.25"
+
+== elbow_strength_steps_read_as_the_chapter_says
+assertion `left == right` failed
+  left: Some("44 %")
+ right: Some("40 %")
+
+== weight_curl_gives_the_numbers_its_chapter_quotes
+The run stopped at 0.02 s: the muscles cannot supply the torque this motion needs. They fall 9.0 N·m short. Try a lighter weight or a slower move.
+
+== held_tendons_reproduces_the_worked_example
+assertion failed: quoted(readout(&frame, "Moment arm, held")?, 10.7, 0.1)
+
+== shoulder_girdle_reproduces_the_worked_example
+Shoulder blade: posterior tilt
+
+== grip_strength_as_the_grasp_chapter_quotes_it
+assertion failed: quoted(strongest, 411.0, 1.0)
+
+== grasp_reproduces_the_worked_example
+assertion failed: quoted(readout(&frame, "FDS (both parts)")?, 15.7, 0.1)
+
+== the_rhythm_is_near_the_measured_ratio_and_the_capsule_is_silent_mid_range
+assertion failed: readout(&lab.frame(), "Capsule's torque about the turn")?.abs() < 1e-9
+
+== beside_the_bodies_reproduces_the_worked_example
+assertion failed: quoted(readout(&frame,
+            "The muscles with bodies, fully active: bending moment")?, 54.8,
+    0.1)
+
+== a_held_tendon_keeps_its_leverage_like_a_pulley_and_a_cut_one_bowstrings
+4 at -45: 10.690515512624525 (carry 0.746 mm)
+
+== grip_strength_against_measurement_and_the_flexed_wrist
+0.19422732379509855
+
+== bone_bending_reproduces_the_worked_example
+assertion failed: quoted(readout(&frame, "Humerus: largest shaft strain")?, 693.0, 1.0)
+
+== the_chapter_quotes_the_model
+arm/nerves.md does not quote:
+ulnar line's lengthening 0 → 90°, mm: `11.1 mm`
+ulnar line's slack length, mm: `759 mm`
+ulnar whole-line strain 0 → 90°, frictionless, %: `1.47 %`
+ulnar Struthers–tunnel, frictionless, %: `1.47 %`
+Struthers to the FCU heads, mm: `83 mm`
+ulnar Struthers–tunnel, living, %: `1.57 %`
+ulnar Struthers–tunnel, cadaver, % (mihata2025 9.3 ± 2.6): `5.82 %`
+median distal forearm, frictionless, mm: `4.73 mm`
+median distal forearm, living, mm (tomazin2026 3.8 ± 1.2): `4.46 mm`
+median upper arm, living, mm (dilley2003 up to 10.4): `6.00 mm`
+median whole-line strain, elbow 90 → 0, %: `2.57 %`
+gauge length, mm: `147.0 mm`
+ulnar 3 cm above, cadaver, mm (novak2012 7 ± 3): `4.65 m
+
+== the_lab_reads_as_the_chapter_says
+arm/nerves.md does not quote:
+1: lengthening: `11.1 mm`
+1: segment, frictionless: `1.47 %`
+2: segment, cadaver: `5.82 %`
+3: 3 cm, cadaver 140°: `4.65 mm`
+3: 14 cm, cadaver 140°: `0.51 mm`
+4: segment, living: `1.57 %`
+5: median distal forearm, living: `4.46 mm`
+
+== the_tendons_and_forces_the_anatomy_chapter_singles_out
+pronator_quadratus
+
+== scaling_keeps_brachioradialis_and_biceps_inside_the_measured_range_only_over_a_band_of_statures
+assertion `left == right` failed: brachioradialis
+  left: "77.9"
+ right: "76.9"
+
+== joint_levers_steps_read_as_the_chapter_says
+extensor carpi radialis brevis
+
+== joint_levers_reproduces_the_worked_example
+assertion `left == right` failed: biceps long: moment arm: 44.87262590539168
+  left: "44.87"
+ right: "45.57"
+
+== joint_levers_compares_elbow_peaks_with_murray_2002
+assertion `left == right` failed
+  left: 8
+ right: 9
+
+== fit_to_person_reproduces_the_worked_example
+assertion `left == right` failed: Elbow: bending: model at its own size: 65.32579196989481
+  left: "65.33"
+ right: "71.72"
+
+== fit_to_person_shows_each_persons_measurement_and_the_chapter_tables_hold
+assertion `left == right` failed: M1 Shoulder: raising sideways
+  left: "0.57"
+ right: "0.55"
+
+== joint_levers_lays_its_chart_out_for_a_phone
+assertion failed: labels(&lab.frame()).contains(&"45.6 mm, 16.07 N·m")
+
+== fit_to_person_steps_read_as_the_chapter_says
+assertion `left == right` failed
+  left: ("0.53", "0.87")
+ right: ("0.55", "0.90")
+
+== the_blood_column_and_the_hanging_veins_are_the_chapters
+the chapter does not say `brachial pair to 1.14 and 1.16 times`
+
+== surface_fit_lab_reproduces_the_fit_recorded_in_the_elbow_model
+Error: "Trochlea: points: expected 446, read 142"
+
+== bundle_strains_match_the_builders_report_and_measured_lengths
+anterior band at 20°: 3.6953776440909905 %, reported 2.1 %
+
+== ligament_bundles_lab_reproduces_the_worked_example
+Error: "Distance between the attachments of the anterior band: expected 21.761, read 21.697461400275543"
+
+== six_freedoms_lab_reproduces_the_worked_example
+forearm 0.2618986741425645 m
+
+== joint_balance_lab_reproduces_the_worked_example
+Balance after 9 steps: every force and torque on the forearm cancels. Press Reset to watch again.
+
+== opening_under_a_moment_matches_the_arm_tests_and_lies_near_measurement
+30°: valgus 2.821773121509656°
+
+== flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives
+assertion `left == right` failed
+  left: 13
+ right: 14
+
+== valgus_stiffness_of_the_joint_lies_within_the_measured_spread
+1.829360208546733° against 1.92°
+
+== real_elbow_lab_reproduces_the_worked_example
+Error: "Tip of the forearm from where it rests unloaded (valgus is positive): expected 3.09, read 2.4511405593943265"
+
+== bending_is_free_and_the_other_five_freedoms_are_resisted
+bending stores 54.510815250479205 mJ
+
+== the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured
+least 144.09257410541366 N
+
+== the_chapter_quotes_the_fit_and_the_built_model
+joints/fitting-to-ct.md does not quote:
+built lengths: `the ulna is 264.7 mm and the radius 237.6 mm long, a difference of 27.1 mm`
+
+== every_lab_renders_as_a_whole_window
+assertion failed: shot.time > 0.0
+

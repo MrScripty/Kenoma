@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/human_core", "crates/human_persistence", "crates/human_wasm", "crates/human_surface", "crates/human_rig", "crates/biomech", "crates/biomech_labs", "crates/biomech_wasm", "crates/biomech_arm", "crates/arm_builder", "crates/arm_volume","crates/kenoma_desktop", "crates/bone_shape"]
+members = ["crates/human_core", "crates/human_persistence", "crates/human_wasm", "crates/human_surface", "crates/human_rig", "crates/biomech", "crates/biomech_labs", "crates/biomech_wasm", "crates/biomech_arm", "crates/arm_builder", "crates/arm_volume","crates/kenoma_desktop", "crates/bone_shape", "crates/biomech_cuda"]
 resolver = "2"
 
 [workspace.package]

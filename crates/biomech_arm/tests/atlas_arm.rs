@@ -11,8 +11,8 @@ use biomech::model::Tendon;
 use biomech_arm::strength::{relaxed_moment, strength_less_relaxed, Protocol};
 use biomech_arm::Arm;
 use common::{
-    flag_passive_range, measurements, number, path_length, peak_elbow_moment_arm, pose, row,
-    scaled_atlas, strength_as, TestResult,
+    flag_passive_range, measurements, moment_arm, number, path_length, peak_elbow_moment_arm, pose,
+    row, scaled_atlas, strength_as, TestResult,
 };
 use nalgebra::{DVector, Vector3};
 
@@ -252,6 +252,104 @@ fn elbow_moment_arms_compared_with_murray_2002() -> TestResult {
             predicted * 1e3
         );
     }
+    Ok(())
+}
+
+/// Elbow round E4: the triceps's lever against flexion, line by line,
+/// against the ten arms of Murray, Buchanan & Delp (2002) Fig. 5, as our
+/// two independent readings give them
+/// (`a_murray2002_fig5_triceps_moment_arms.csv`; 5 male and 5 female arms,
+/// unembalmed; the triceps as one muscle, its wire from the lateral head's
+/// origin under 7.5 N, forearm in mid-rotation, 30–120°).
+///
+/// Like for like: each head's line from its own origin, the forearm in
+/// mid-rotation, other joints at zero. The lateral head's is the wire's own
+/// path; the long and medial heads share the tendon and the olecranon it
+/// wraps, so each is held to the same arms. The criterion is tissue round
+/// 21's for the three heads together (`tissue_muscles.rs`), applied at
+/// every angle the figure gives: the lever extends, lies within the arms'
+/// range at each 10° from 30 to 120° where seven or more arms are plotted
+/// (every angle from 40 to 110°), its peak over 30–120° lies within Table
+/// 3's range of peaks (18–28 mm), and the peak's angle within 10° of
+/// Table 3's range of angles (31–62°). The arms' mean at each angle is
+/// printed: five arms of each sex, so the mean of the ten weights the sexes
+/// equally (two curves' sexes are not told apart, but one is male and one
+/// female).
+#[test]
+fn the_triceps_lines_turn_the_elbow_as_murrays_ten_arms_do() -> TestResult {
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let figure = measurements("a_murray2002_fig5_triceps_moment_arms.csv")?;
+    let table = measurements("a_murray2002_table3_peak_moment_arms.csv")?;
+    let peaks = row(&table, "muscle", "triceps brachii")?;
+    let (low, high) = {
+        let (a, b) = (
+            number(peaks, "peak_moment_arm_range_from_m")?.abs(),
+            number(peaks, "peak_moment_arm_range_to_m")?.abs(),
+        );
+        (a.min(b), a.max(b))
+    };
+    let (first, last) = (
+        number(peaks, "angle_of_peak_min_orig")?,
+        number(peaks, "angle_of_peak_max_orig")?,
+    );
+    let mut failures = Vec::new();
+    for muscle in ["triceps_lateral", "triceps_long", "triceps_medial"] {
+        println!("{muscle}: angle | model (mm) | arms' range, mean (n)");
+        for degrees in (30..=120).step_by(10) {
+            let arms: Vec<f64> = figure
+                .iter()
+                .filter(|r| r["elbow_flexion_orig"] == degrees.to_string())
+                .map(|r| r["moment_arm_m"].parse::<f64>().map(f64::abs))
+                .collect::<Result<_, _>>()?;
+            let q = pose(&arm, &[("elbow_flexion", f64::from(degrees))])?;
+            let lever = moment_arm(&arm, muscle, "elbow_flexion", &q)?;
+            let (least, most) = arms
+                .iter()
+                .fold((f64::INFINITY, 0.0_f64), |(a, b), &v| (a.min(v), b.max(v)));
+            let mean = arms.iter().sum::<f64>() / arms.len() as f64;
+            println!(
+                "  {degrees:3}° | {:6.1} | {:.1}–{:.1}, {:.1} ({})",
+                lever * 1e3,
+                least * 1e3,
+                most * 1e3,
+                mean * 1e3,
+                arms.len()
+            );
+            if lever >= 0.0 {
+                failures.push(format!("{muscle} flexes the elbow at {degrees}°"));
+            }
+            if arms.len() >= 7 && !(least..=most).contains(&lever.abs()) {
+                failures.push(format!(
+                    "{muscle} at {degrees}°: {:.1} mm, the arms {:.1}–{:.1}",
+                    lever.abs() * 1e3,
+                    least * 1e3,
+                    most * 1e3
+                ));
+            }
+        }
+        let mut peak = (0.0_f64, 0.0);
+        for degrees in 30..=120 {
+            let q = pose(&arm, &[("elbow_flexion", f64::from(degrees))])?;
+            let value = moment_arm(&arm, muscle, "elbow_flexion", &q)?.abs();
+            if value > peak.0 {
+                peak = (value, f64::from(degrees));
+            }
+        }
+        println!(
+            "  peak {:.1} mm at {:.0}° | Table 3: {:.0}–{:.0} mm at {first:.0}–{last:.0}°",
+            peak.0 * 1e3,
+            peak.1,
+            low * 1e3,
+            high * 1e3
+        );
+        if !(low..=high).contains(&peak.0) {
+            failures.push(format!("{muscle}: peak {:.1} mm", peak.0 * 1e3));
+        }
+        if !(first - 10.0..=last + 10.0).contains(&peak.1) {
+            failures.push(format!("{muscle}: peak at {:.0}°", peak.1));
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
     Ok(())
 }
 
@@ -747,6 +845,27 @@ fn elbow_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
     // round's specific tension (58.7 N/cm², ×1.155) and the Elbow
     // protocol's co-contraction moved the mean ratio from about 0.6 to
     // 0.71, so the window 0.45–0.7 becomes 0.6–0.8 about it.
+    // Re-pinned in quotes lane Q2 (2026-11-30; still a regression window on
+    // the model's value, centred on the model and not on the men's 1.0):
+    // own-mesh stage 4b inserted triceps long and lateral 19.9 mm from the
+    // olecranon's tip (`hilgersom2021` and R44a), so the insertions no
+    // longer cap their elbow cylinders, which take the atlas layer's 24.5
+    // and 22.8 mm (21.8 and 21.3 before); ECRB, ECU and ED now extend at
+    // 90° from `bernholt2020`'s origins. The mean went 0.74 → 0.81 (men
+    // 0.67, 0.85, 1.04, 0.62, 0.88), traced muscle by muscle in elbow round
+    // E1 (reports/elbow-e1.md, section 2). E1 judged the long head's 25.0 mm
+    // at 90° likely too large against `sugisaki2010`'s falling lever, so
+    // this window should give way to a like-for-like test once the
+    // triceps's lever against angle is measured. The window 0.6–0.8
+    // becomes 0.7–0.9 about 0.81.
+    // Re-pinned in elbow round E4 (2026-11-30; still a regression window on
+    // the model's value): the triceps now wraps the olecranon on the ulna,
+    // so its lever falls with flexion as Murray's ten arms' does (19.7 to
+    // 20.5 mm at 90°, against 24.5, 22.8 and 18.5 mm before), and is held
+    // to those arms like for like
+    // (`the_triceps_lines_turn_the_elbow_as_murrays_ten_arms_do`). The mean
+    // went 0.81 → 0.70 (men 0.58, 0.73, 0.89, 0.53, 0.75). The window
+    // 0.7–0.9 becomes 0.6–0.8 about 0.70.
     assert!(
         (0.6..=0.8).contains(&extension),
         "extension: model over measured {extension:.2}"

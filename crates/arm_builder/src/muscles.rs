@@ -1306,6 +1306,11 @@ pub fn build(
             .ok_or_else(|| spec_error(muscle, format!("unknown bone `{bone}`")))
     };
     let rig = Rig::new(skeleton)?;
+    let landmarks = spec
+        .sites
+        .as_ref()
+        .map(|sites| crate::sites::Landmarks::read(sites, atlas))
+        .transpose()?;
     let head_radius = atlas.fitted_radius("humeral_head")?;
     let (radial_styloid_tip, ulnar_styloid_tip) = (
         atlas.landmark("radial_styloid_tip")?,
@@ -1319,6 +1324,13 @@ pub fn build(
     )?;
 
     let mut report = Vec::new();
+    if let (Some(sites), Some(found)) = (&spec.sites, &landmarks) {
+        report.push(format!(
+            "Measured attachment sites (own-mesh stage 4b) are placed by the landmarks of `{}`, \
+             column `{}`: {}",
+            sites.landmarks, found.column, sites.note
+        ));
+    }
     for (name, (point, direction)) in &levels {
         let (centre, joint) = if *name == "humeral_neck" {
             (frames.shoulder, "shoulder")
@@ -1434,6 +1446,56 @@ pub fn build(
                 ))
             }
         };
+
+        // Own-mesh stage 4b: measured sites in place of the contact
+        // centres (the centreline still runs from the whole contact area).
+        for (end, attach) in [
+            (End::Origin, &muscle.origin),
+            (End::Insertion, &muscle.insertion),
+        ] {
+            let Some(site) = &attach.site else {
+                continue;
+            };
+            if attach.same_as.is_some() || attach.from_axis.is_some() || attach.footprint.is_some()
+            {
+                return Err(spec_error(
+                    muscle,
+                    "a measured site replaces `same_as`, `from_axis` and `footprint`",
+                ));
+            }
+            let landmarks = landmarks
+                .as_ref()
+                .ok_or_else(|| spec_error(muscle, "a measured site needs `[sites]`"))?;
+            let bone = bones
+                .get(&attach.bone)
+                .ok_or_else(|| spec_error(muscle, format!("unknown bone `{}`", attach.bone)))?;
+            let (name, carried) = match end {
+                End::Origin => ("origin", found.origin),
+                End::Insertion => ("insertion", found.insertion),
+            };
+            let placed = crate::sites::place(site, landmarks, bone, &carried)
+                .map_err(|error| spec_error(muscle, error))?;
+            notes.push(format!(
+                "{name} at the measured site ({}, {}; {}): {}; {:.1} mm from the atlas contact \
+                 area's centre. {}",
+                site.kind,
+                site.source,
+                site.subjects,
+                placed.note,
+                (placed.at - carried).norm() * 1e3,
+                site.note
+            ));
+            found.patches.insert(end, vec![(placed.at, 1.0)]);
+            match end {
+                End::Origin => found.origin = placed.at,
+                End::Insertion => {
+                    found.insertion = placed.at;
+                    if let Some(last) = found.centreline.last_mut() {
+                        *last = placed.at;
+                    }
+                }
+            }
+        }
 
         // Shafts come first: they put the attachment on the bone's surface.
         for wrap in muscle.wraps.iter().filter(|w| w.surface == WrapKind::Shaft) {
@@ -1729,14 +1791,89 @@ pub fn build(
                                         _ => measured,
                                     }
                                 }
-                                (None, Some(at)) => CLEARANCE * from_axis(&at),
-                                (_, None) => {
-                                    CLEARANCE
-                                        * found
-                                            .centreline
-                                            .iter()
-                                            .map(from_axis)
-                                            .fold(f64::INFINITY, f64::min)
+                                (None, Some(at)) => {
+                                    // Own-mesh stage 4b: the humerus's surface
+                                    // there, so the atlas's layer over its own
+                                    // bone is reported, and on other bones the
+                                    // surface is that layer over theirs.
+                                    let from_surface = CLEARANCE * from_axis(&at);
+                                    let reach = bones.get("humerus").and_then(|humerus| {
+                                        bone_reach(
+                                            humerus,
+                                            &frames.elbow,
+                                            &frames.elbow_axis,
+                                            &along,
+                                            &at,
+                                        )
+                                    });
+                                    match (reach, wrap.atlas_layer_mm, atlas.mean_bones()) {
+                                        (Some(reach), Some(layer), Some(_)) => {
+                                            let radius = reach + layer * 1e-3;
+                                            notes.push(format!(
+                                                "elbow surface from the bone (own-mesh stage 4b): \
+                                                 the humerus's surface {:.1} mm from the axis where \
+                                                 the muscle crosses the joint line, plus the atlas's \
+                                                 {layer:.1} mm layer over its own bone: {:.1} mm (the \
+                                                 atlas surface carried by the map gives {:.1} mm)",
+                                                reach * 1e3,
+                                                radius * 1e3,
+                                                from_surface * 1e3
+                                            ));
+                                            radius
+                                        }
+                                        (Some(reach), _, _) => {
+                                            notes.push(format!(
+                                                "the humerus's surface {:.1} mm from the axis where \
+                                                 the muscle crosses the joint line; the surface's \
+                                                 layer over it {:.1} mm",
+                                                reach * 1e3,
+                                                (from_surface - reach) * 1e3
+                                            ));
+                                            from_surface
+                                        }
+                                        (None, _, _) => from_surface,
+                                    }
+                                }
+                                (layer, None) => {
+                                    let nearest = found
+                                        .centreline
+                                        .iter()
+                                        .min_by(|a, b| from_axis(a).total_cmp(&from_axis(b)))
+                                        .copied();
+                                    let from_surface =
+                                        CLEARANCE * nearest.map_or(f64::INFINITY, |p| from_axis(&p));
+                                    // Own-mesh stage 4b: where the carried
+                                    // centreline does not cross the joint line,
+                                    // the bone's surface is taken towards its
+                                    // nearest point.
+                                    let reach = match (layer, nearest, bones.get("humerus")) {
+                                        (None, Some(at), Some(humerus)) => bone_reach(
+                                            humerus,
+                                            &frames.elbow,
+                                            &frames.elbow_axis,
+                                            &along,
+                                            &at,
+                                        ),
+                                        _ => None,
+                                    };
+                                    match (reach, wrap.atlas_layer_mm, atlas.mean_bones()) {
+                                        (Some(reach), Some(layer), Some(_)) => {
+                                            let radius = reach + layer * 1e-3;
+                                            notes.push(format!(
+                                                "elbow surface from the bone (own-mesh stage 4b): \
+                                                 the humerus's surface {:.1} mm from the axis towards \
+                                                 the muscle's nearest approach (its carried centreline \
+                                                 does not cross the joint line), plus the atlas's \
+                                                 {layer:.1} mm layer over its own bone: {:.1} mm (the \
+                                                 atlas surface carried by the map gives {:.1} mm)",
+                                                reach * 1e3,
+                                                radius * 1e3,
+                                                from_surface * 1e3
+                                            ));
+                                            radius
+                                        }
+                                        _ => from_surface,
+                                    }
                                 }
                             }
                         }
@@ -1788,6 +1925,120 @@ pub fn build(
                             point: list(&frames.elbow),
                             axis: list(&frames.elbow_axis),
                             radius: round(radius),
+                            sense: winding.sense(),
+                            least_turn: round(winding.least_turn),
+                            ends: None,
+                            held: false,
+                            friction: 0.0,
+                            cam: None,
+                        },
+                    }
+                }
+                WrapKind::Olecranon => {
+                    let after_point = span(rig.rank("ulna")?, "elbow")?;
+                    let sizes = wrap.olecranon.as_ref().ok_or_else(|| {
+                        spec_error(muscle, "an olecranon surface needs its measured sizes")
+                    })?;
+                    let ulna = bones
+                        .get("ulna")
+                        .ok_or_else(|| spec_error(muscle, "no ulna to read the olecranon from"))?;
+                    let tip = landmarks
+                        .as_ref()
+                        .ok_or_else(|| spec_error(muscle, "the olecranon's tip needs `[sites]`"))?
+                        .get("olecranon_tip")
+                        .map_err(|error| spec_error(muscle, error))?;
+                    let insertion = points
+                        .get(after_point + 1)
+                        .filter(|point| point.body == "ulna")
+                        .map(|point| Vector3::from(point.at))
+                        .ok_or_else(|| {
+                            spec_error(
+                                muscle,
+                                "the olecranon's surface needs a point on the ulna after it",
+                            )
+                        })?;
+                    let samples: Vec<Vector3<f64>> =
+                        ulna.samples().into_iter().map(|(at, _)| at).collect();
+                    let flexion = coordinate("elbow_flexion")?;
+                    let along = (frames.shoulder - frames.elbow).normalize();
+                    let behind = frames.elbow + frames.elbow_axis.cross(&along).normalize() * 0.02;
+                    let trochlea = bones
+                        .get("humerus")
+                        .and_then(|humerus| {
+                            bone_reach(humerus, &frames.elbow, &frames.elbow_axis, &along, &behind)
+                        })
+                        .ok_or_else(|| spec_error(muscle, "no humerus behind the elbow's axis"))?;
+                    let fitted = crate::olecranon::fit(&crate::olecranon::Inputs {
+                        samples: &samples,
+                        elbow: frames.elbow,
+                        axis: frames.elbow_axis,
+                        along,
+                        tip,
+                        insertion,
+                        flexion_in_atlas: rig.arm.reference_pose()[flexion],
+                        range: (
+                            rig.arm.coordinates[flexion].range[0],
+                            rig.arm.coordinates[flexion].range[1],
+                        ),
+                        tendon_width: sizes.tendon_width_mm * 1e-3,
+                        tendon_thickness: sizes.tendon_thickness_mm * 1e-3,
+                        trochlea: trochlea + sizes.trochlea_cartilage_mm * 1e-3,
+                    })
+                    .map_err(|error| {
+                        spec_error(muscle, format!("its olecranon surface: {error}"))
+                    })?;
+                    let ends = (&points[after_point], &points[after_point + 1]);
+                    let winding = Winding::measure(
+                        &rig,
+                        &Wound {
+                            body: "ulna",
+                            point: &fitted.centre,
+                            axis: &frames.elbow_axis,
+                            ends,
+                            passed: &side(Side::Posterior),
+                        },
+                        Some(1.0),
+                        &[flexion],
+                    )?
+                    .ok_or_else(|| {
+                        spec_error(muscle, "its turn about the olecranon is undefined")
+                    })?;
+                    let reach = fitted
+                        .reach
+                        .iter()
+                        .map(|(deg, mm)| format!("{:.1} mm at {deg:.0}°", mm * 1e3))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    notes.push(format!(
+                        "olecranon surface (elbow round E4), fixed to the ulna and read off its surface \
+                         (olecranon.rs): the convex outline of the ulna within {:.2} mm of the insertion's \
+                         level along the axis, from the olecranon's tip ({:.1} mm from the outline) over \
+                         {} of its vertices to the insertion, or the back of the trochlea where that \
+                         lies further ({:.1} mm from the axis on the bone, {:.2} mm of cartilage); that \
+                         reach square to the humerus plus half the tendon's {:.1} mm, {reach}; the circle through the insertion that matches it \
+                         best, {:.1} mm about an axis {:.1} mm from the flexion axis (at most {:.1} mm off \
+                         the reach, at {:.0}°); ({}; {}); {}",
+                        0.5 * sizes.tendon_width_mm,
+                        fitted.tip_on_outline * 1e3,
+                        fitted.vertices,
+                        trochlea * 1e3,
+                        sizes.trochlea_cartilage_mm,
+                        sizes.tendon_thickness_mm,
+                        fitted.radius * 1e3,
+                        fitted.from_axis * 1e3,
+                        fitted.misfit * 1e3,
+                        fitted.misfit_at_deg,
+                        sizes.source,
+                        sizes.note,
+                        winding.describe("elbow flexion")
+                    ));
+                    WrapDefinition {
+                        after_point,
+                        body: "ulna".into(),
+                        surface: WrapSurface::Cylinder {
+                            point: list(&fitted.centre),
+                            axis: list(&frames.elbow_axis),
+                            radius: round(fitted.radius),
                             sense: winding.sense(),
                             least_turn: round(winding.least_turn),
                             ends: None,
@@ -1868,8 +2119,14 @@ pub fn build(
                     // In series (carpus round 2) the cylinder rides on the
                     // proximal row (`biomech_arm::carpus::carry_wraps`): it
                     // must clear the path's points as both joints turn.
+                    // A cylinder with measured levers gets a cam (hand
+                    // H2r, `finger_anchor.rs`) and stays on the radius, so
+                    // it must clear them as the radius carries it (own-mesh
+                    // stage 4b: sized for the row, the mean bones' FDS
+                    // cylinder took in the retinaculum's point at full
+                    // ulnar deviation).
                     let carrier = match &skeleton.carpus {
-                        Some(carpus) if carpus.series => PROXIMAL_ROW,
+                        Some(carpus) if carpus.series && wrap.levers.is_none() => PROXIMAL_ROW,
                         _ => "radius",
                     };
                     let mut radius = CLEARANCE * offset.norm();
@@ -2010,6 +2267,47 @@ pub fn build(
                         let top = (frames.shoulder - cylinder.point).dot(&cylinder.axis) - ball;
                         reach.1 = reach.1.min(top);
                     }
+                    // Own-mesh stage 4b: likewise the shaft of the radius
+                    // ends where it would enter the elbow's cylinder that
+                    // the same path passes round (the radial head lies in
+                    // the joint, inside the annular ligament). Overlapping,
+                    // the two left no path where the turn onto the elbow
+                    // fell inside the shaft's continuation (the mean bones'
+                    // biceps, pronated, with its measured insertion).
+                    if cylinder.body == "radius" {
+                        let elbow = wraps.iter().find_map(|wrap| match &wrap.surface {
+                            WrapSurface::Cylinder {
+                                point,
+                                axis,
+                                radius,
+                                ..
+                            } if wrap.body == "humerus" => Some((
+                                Vector3::from(*point),
+                                Vector3::from(*axis).normalize(),
+                                *radius,
+                            )),
+                            _ => None,
+                        });
+                        if let Some((at, about, elbow_radius)) = elbow {
+                            let towards_elbow =
+                                cylinder.axis.dot(&(frames.elbow - cylinder.point)).signum();
+                            let clear = |height: f64| {
+                                let on_axis = cylinder.point + cylinder.axis * height;
+                                across(&(on_axis - at), &about).norm()
+                                    >= elbow_radius + cylinder.radius
+                            };
+                            let mut end = if towards_elbow > 0.0 { reach.1 } else { -reach.0 };
+                            while end > 0.0 && !clear(towards_elbow * end) {
+                                end -= 0.0005;
+                            }
+                            let end = end.max(0.0);
+                            if towards_elbow > 0.0 {
+                                reach.1 = reach.1.min(end);
+                            } else {
+                                reach.0 = reach.0.max(-end);
+                            }
+                        }
+                    }
                     let radius = cylinder.radius.min(
                         CLEARANCE
                             * rig.least_distance(
@@ -2021,8 +2319,11 @@ pub fn build(
                             )?,
                     );
                     notes.push(format!(
-                        "winds round the shaft, radius {:.1} mm ({})",
+                        "winds round the shaft, radius {:.1} mm, from {:.1} to {:.1} mm along \
+                         it ({})",
                         radius * 1e3,
+                        reach.0 * 1e3,
+                        reach.1 * 1e3,
                         winding.describe(if cylinder.body == "humerus" {
                             "shoulder rotation"
                         } else {

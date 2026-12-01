@@ -50,6 +50,10 @@ pub struct Spec {
     /// Friction where tendons slide in sheaths (R18g), written on the
     /// surfaces that hold them; used only when asked for.
     pub sheath_friction: SheathFriction,
+    /// Own-mesh stage 4b: where the landmarks of the measured attachment
+    /// sites come from (`crate::sites`).
+    #[serde(default)]
+    pub sites: Option<SitesSpec>,
     /// Statements of the fibres' length in one posture, by name; each muscle
     /// names the one that applies to it.
     #[serde(default)]
@@ -64,6 +68,18 @@ pub struct Spec {
     /// of the `biomech_arm` crate, so that it cannot go stale unnoticed.
     #[serde(default)]
     pub findings: Vec<String>,
+}
+
+/// The landmarks measured attachment sites are placed by (own-mesh stage
+/// 4b): own-mesh stage 1's landmarks, measured by the same rules on the
+/// atlas bones as drawn and on the mean bones (`atlas_map.json`), so that
+/// the frames are R44a's on either.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SitesSpec {
+    /// From the repository root.
+    pub landmarks: String,
+    pub note: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -401,8 +417,30 @@ pub struct MuscleSpec {
     /// (`muscle_parts::cross_section_shares`).
     #[serde(default)]
     pub pcsa_share: Option<PcsaShareSpec>,
+    /// Elbow round E4: a part of the anatomy not yet validated, built only
+    /// by the variants that name it (`variants.toml`, `muscles`), with the
+    /// reason it is staged. Anatomy is not optional: a staged part becomes
+    /// default once it is validated against measurements.
+    #[serde(default)]
+    pub staged: Option<String>,
     /// The anatomy the entries above encode, in words.
     pub note: String,
+}
+
+impl Spec {
+    /// Drops the staged muscles except those named in `keep`, which are
+    /// built as any other; `Err` names one of `keep` that is not staged.
+    pub fn stage(&mut self, keep: &[String]) -> Result<(), String> {
+        for name in keep {
+            let found = self.muscles.iter_mut().find(|m| &m.name == name);
+            match found {
+                Some(muscle) if muscle.staged.is_some() => muscle.staged = None,
+                _ => return Err(format!("spec.toml has no staged muscle `{name}`")),
+            }
+        }
+        self.muscles.retain(|m| m.staged.is_none());
+        Ok(())
+    }
 }
 
 /// One part of a broad muscle drawn as one atlas surface (shoulder round
@@ -503,6 +541,64 @@ pub struct AttachSpec {
     /// place of the atlas surface's contact area.
     #[serde(default)]
     pub footprint: Option<FootprintSpec>,
+    /// Own-mesh stage 4b: the attachment placed where a measurement puts
+    /// it relative to the bone's landmarks (`crate::sites`), in place of
+    /// the centre of the atlas surface's contact area.
+    #[serde(default)]
+    pub site: Option<SiteSpec>,
+}
+
+/// The bone frame a measured site is given in (own-mesh stage 4b,
+/// R44a section 1).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum SiteFrame {
+    /// From an epicondyle (`from`: `EL` or `EM`): superior from the
+    /// epicondyles' midpoint to the head's centre, lateral from the medial
+    /// to the lateral epicondyle made square to it, anterior = superior ×
+    /// lateral; `proximal_mm`, `anterior_mm`, `lateral_mm`. The site is
+    /// the humerus's surface point nearest to that place.
+    Humerus,
+    /// Along the radius from the head's top centre to the distal centre,
+    /// `distal_mm`, and about that axis from the radial styloid's
+    /// direction, `angle_deg` (R44a's sign: anterior with the forearm
+    /// supinated is −90°, medial ±180°). The site is R44a's: the point of
+    /// the bone's surface within 6° of the bearing and 1 mm of the level
+    /// furthest from the slice's centroid.
+    Radius,
+    /// The ulna's surface point `distance_mm` from the olecranon's tip
+    /// nearest to the atlas's contact centre: the attachment slid over the
+    /// bone to the measured distance from the tip.
+    Olecranon,
+}
+
+/// A measured attachment site (own-mesh stage 4b).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SiteSpec {
+    pub frame: SiteFrame,
+    /// The landmark the offsets start from (humerus: `EL` or `EM`).
+    #[serde(default)]
+    pub from: Option<String>,
+    #[serde(default)]
+    pub proximal_mm: Option<f64>,
+    #[serde(default)]
+    pub anterior_mm: Option<f64>,
+    #[serde(default)]
+    pub lateral_mm: Option<f64>,
+    #[serde(default)]
+    pub distal_mm: Option<f64>,
+    #[serde(default)]
+    pub angle_deg: Option<f64>,
+    #[serde(default)]
+    pub distance_mm: Option<f64>,
+    /// `measured`, `derived` or `judged`.
+    pub kind: String,
+    /// Registry ids.
+    pub source: String,
+    /// The subjects: number, sex (always), age and method.
+    pub subjects: String,
+    pub note: String,
 }
 
 /// The part of an attachment's contact area furthest from a joint's axis
@@ -620,6 +716,28 @@ pub enum WrapKind {
     /// cylinder about the humerus's long axis through the head's centre,
     /// of the neck's radius (`muscles::head_and_neck`).
     HeadAndNeck,
+    /// Elbow round E4: a cylinder along the elbow's axis, fixed to the
+    /// ulna over the olecranon's posterior-proximal corner and read off the
+    /// ulna's own surface (`olecranon.rs`), that the path passes behind;
+    /// listed after the muscle's `elbow_back` surface.
+    Olecranon,
+}
+
+/// Elbow round E4: the measured sizes the olecranon's surface is read with.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OlecranonSpec {
+    /// The tendon's thickness at its insertion, in mm.
+    pub tendon_thickness_mm: f64,
+    /// The tendon's width, in mm: the ulna's surface within half of it of
+    /// the insertion's level along the axis is read.
+    pub tendon_width_mm: f64,
+    /// The cartilage on the back of the trochlea, in mm: in deep flexion
+    /// the tendon lies on the humerus there (the bone mesh has no cartilage).
+    pub trochlea_cartilage_mm: f64,
+    /// Registry ids.
+    pub source: String,
+    pub note: String,
 }
 
 /// The two ends of a muscle.
@@ -679,6 +797,18 @@ pub struct WrapSpec {
     /// atlas surface's own thickness.
     #[serde(default)]
     pub layer: Option<LayerSpec>,
+    /// Own-mesh stage 4b: for an elbow surface without a measured layer,
+    /// the atlas's own soft tissue between the humerus and the surface
+    /// where the muscle crosses the joint line, in mm (the atlas build
+    /// reports it). On other bones (the mean bones) the radius is the
+    /// bone's surface there plus this layer, in place of the atlas muscle
+    /// surface carried by the map; on the atlas it is not used.
+    #[serde(default)]
+    pub atlas_layer_mm: Option<f64>,
+    /// Elbow round E4: for the olecranon's surface, the measured sizes it
+    /// is read with.
+    #[serde(default)]
+    pub olecranon: Option<OlecranonSpec>,
 }
 
 /// A tendon's mean wrist levers from 0 to 40° of flexion and from 0 to 40°

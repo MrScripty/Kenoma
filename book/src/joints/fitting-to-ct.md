@@ -172,6 +172,15 @@ The nine arms whose mean these bones are read −2.27 ± 1.17 mm there, as the m
 
 With that one relation left out, the fit chooses to move the wrist bones only (AIC 70.1, against 70.4 for also seating the ulna's head). That is the seat the variant is built with: the ulna exactly as measured, the wrist bones moved, 15 of the 17 joint spaces between them inside the living wrists' range, and a distal radio-ulnar space of 0.38 mm against the wrists' 0.12 to 0.28 mm.
 
+**Where the muscles attach, on either set of bones.** A fitted bone carries the muscles that attach to it. On the mean bones those attachments first came from the atlas, carried across by the map from the atlas bones to the mean ones. Own-mesh stage 4b places the ones that have been measured by the bone's own landmarks instead, as the measuring studies did. The landmarks are the epicondyles, the centre of the humeral head, the radial head and styloid, and the tip of the olecranon.
+
+- The forearm extensors' origins go on the footprints measured around the lateral epicondyle ([Bernholt et al. 2020](../appendix/sources.md#bernholt2020), ten men's arms).
+- Pronator teres's humeral origin goes at the centre measured above the medial epicondyle ([Frangiamore et al. 2018](../appendix/sources.md#frangiamore2018), ten men).
+- The long and lateral heads of triceps insert 19.9 mm from the olecranon's tip, the centre of their measured footprint.
+- The biceps tendon inserts 34 mm below the radial head ([Hilgersom et al. 2021](../appendix/sources.md#hilgersom2021)), turned 144° from the radial styloid about the radius.
+
+The same rules run on the atlas bones too, so the default arm now carries the measured sites as well. The atlas's own sites lay 8 to 26 mm from them. The atlas radius shows why the bone's landmarks matter: its tuberosity, where biceps inserts, is turned 66° from the styloid, against 148.6° in 906 measured radii (abstracts). The mean radius's tuberosity is turned 148°. The measured bearing is given two ways, from the styloid and from the front of the forearm in full supination, and the two agree only if the styloid points straight to the side in full supination. On the atlas forearm it is about 18° off that, so the placed insertion may lie up to 14° further round from the front than the measured footprint (elbow round E1, **judged**; it does not move the biceps's peak, and is left for the next biceps round).
+
 ## What this model leaves out
 
 - **The styloid's own shape.** AIC did not ask for it, and the builder has no rule to reshape it; the model's ulna ends at the dome of its head.

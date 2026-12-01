@@ -8572,24 +8572,6 @@ method = "digitised attachments and tendon excursion"
 used = true
 
 [[parameter]]
-key = "spec.toml:muscles[pronator_teres].origin.from_axis.distance_mm"
-value = 16.1
-unit = "mm"
-quantity = "Distance of pronator teres's humeral origin from the elbow's flexion axis (Ds)"
-derivation = "constructed"
-how = "As brachioradialis's: (1.7 - 0.162)/0.957 = 1.61 cm from murray2000's peak of 1.7 (SD 0.3) cm in ten arms (men 1.9 (0.1), women 1.5 (0.2), murray2002). No far part of the atlas contact (8-26 mm from the axis) has its centre beyond 14.7 mm, and the humeral head also arises from the medial intermuscular septum (70.6 per cent of 68 limbs, over 28.4 (11.4) mm, vymazalova2015; 72 per cent of 50, olewnik2018), so the contact's centre is moved 6.0 mm up the arm onto the septum (carpus round 3)."
-why = "The atlas origin, 10.7 mm from the axis, left the peak moment arm at 10.5 mm, below every measured arm (issue I9)."
-evidence = "several sources"
-sensitivity = "Peak elbow moment arm 15.9 mm (measured 13-20), at 68 degrees against 94-113; where on the septum the pull lies is not measured."
-
-[[parameter.candidates]]
-source = "murray2002"
-value = "Ds read off Fig. 2: about 1.0-2.5 cm, most 1.2-1.5 cm; men's peak 1.9 cm would give 18.2 mm"
-subjects = "10 unembalmed extremities from 9 cadavers, both sexes"
-method = "digitised attachments and tendon excursion"
-used = true
-
-[[parameter]]
 key = "spec.toml:muscles[abductor_pollicis_longus].via[0].palmar_of_wrist_axis.mm"
 value = 10.7
 unit = "mm"
@@ -9522,3 +9504,470 @@ derivation = "chosen"
 how = "The extensors' atlas ends lie at the knuckles; a point on the same line 0.4 of the way along keeps each tendon's line across the wrist."
 why = "Keeps the wrist moment arms the model has (R22c: each slip keeps the forearm path)."
 evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_radialis_longus].origin.site.*"
+value = "proximal 20.5, anterior 1.35, lateral -11.1 mm from EL"
+unit = "mm"
+quantity = "ECRL: the humeral origin's site from the lateral epicondyle (proximal, anterior, lateral), R44a's humeral frame"
+derivation = "constructed"
+how = "The midpoint of bernholt2020's most proximal and most distal footprint points (the paper prints no centroid; R44a section 2.8), (ant, prox, med) turned to (proximal, anterior, lateral); placed by own-mesh stage 1's landmarks on the atlas or the mean bones and put on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: the atlas origin, carried to the mean bones, lay 8 to 19 mm posterior (and for ECRB and ECU 8 to 18 mm proximal) of the measured footprint (R44a; own-mesh stage 4b)."
+evidence = "one source"
+sensitivity = "The muscle's elbow lever and its sign near a right angle (atlas_forearm three extensors at 90 degrees; reports/ownmesh-stage4b.md)."
+
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "(ant, prox, med) most proximal -12.9, 45.2, 19.9; most distal 15.6, -4.2, 2.3 mm from EL; 451.2 mm2"
+subjects = "10 male fresh-frozen arms, 42 y"
+method = "Romer arm digitiser, elbow extended and supinated; humeral frame from shaft rings and the epicondyles"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_radialis_brevis].origin.site.*"
+value = "proximal -10.3, anterior 11.85, lateral -2.3 mm from EL"
+unit = "mm"
+quantity = "ECRB: the humeral origin's site from the lateral epicondyle (proximal, anterior, lateral), R44a's humeral frame"
+derivation = "constructed"
+how = "The midpoint of bernholt2020's most proximal and most distal footprint points (the paper prints no centroid; R44a section 2.8), (ant, prox, med) turned to (proximal, anterior, lateral); placed by own-mesh stage 1's landmarks on the atlas or the mean bones and put on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: the atlas origin, carried to the mean bones, lay 8 to 19 mm posterior (and for ECRB and ECU 8 to 18 mm proximal) of the measured footprint (R44a; own-mesh stage 4b)."
+evidence = "one source"
+sensitivity = "The muscle's elbow lever and its sign near a right angle (atlas_forearm three extensors at 90 degrees; reports/ownmesh-stage4b.md)."
+
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "most proximal 5.5, 0.1, 3.7; most distal 18.2, -20.7, 0.9 mm from EL; 237.2 mm2; distal 20.4 % on the capsule"
+subjects = "10 male fresh-frozen arms, 42 y"
+method = "Romer arm digitiser, elbow extended and supinated; humeral frame from shaft rings and the epicondyles"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_digitorum].origin.site.*"
+value = "proximal -6.0, anterior 3.15, lateral -2.45 mm from EL"
+unit = "mm"
+quantity = "EDC with EDM: the humeral origin's site from the lateral epicondyle (proximal, anterior, lateral), R44a's humeral frame"
+derivation = "constructed"
+how = "The midpoint of bernholt2020's most proximal and most distal footprint points (the paper prints no centroid; R44a section 2.8), (ant, prox, med) turned to (proximal, anterior, lateral); placed by own-mesh stage 1's landmarks on the atlas or the mean bones and put on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: the atlas origin, carried to the mean bones, lay 8 to 19 mm posterior (and for ECRB and ECU 8 to 18 mm proximal) of the measured footprint (R44a; own-mesh stage 4b)."
+evidence = "one source"
+sensitivity = "The muscle's elbow lever and its sign near a right angle (atlas_forearm three extensors at 90 degrees; reports/ownmesh-stage4b.md)."
+
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "most proximal -1.4, 4.4, 4.8; most distal 7.7, -16.4, 0.1 mm from EL; 157.6 mm2"
+subjects = "10 male fresh-frozen arms, 42 y"
+method = "Romer arm digitiser, elbow extended and supinated; humeral frame from shaft rings and the epicondyles"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_digiti_minimi].origin.site.*"
+value = "proximal -6.0, anterior 3.15, lateral -2.45 mm from EL"
+unit = "mm"
+quantity = "EDC with EDM (EDM not measured apart): the humeral origin's site from the lateral epicondyle (proximal, anterior, lateral), R44a's humeral frame"
+derivation = "constructed"
+how = "The midpoint of bernholt2020's most proximal and most distal footprint points (the paper prints no centroid; R44a section 2.8), (ant, prox, med) turned to (proximal, anterior, lateral); placed by own-mesh stage 1's landmarks on the atlas or the mean bones and put on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: the atlas origin, carried to the mean bones, lay 8 to 19 mm posterior (and for ECRB and ECU 8 to 18 mm proximal) of the measured footprint (R44a; own-mesh stage 4b)."
+evidence = "one source"
+sensitivity = "The muscle's elbow lever and its sign near a right angle (atlas_forearm three extensors at 90 degrees; reports/ownmesh-stage4b.md)."
+
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "most proximal -1.4, 4.4, 4.8; most distal 7.7, -16.4, 0.1 mm from EL; 157.6 mm2"
+subjects = "10 male fresh-frozen arms, 42 y"
+method = "Romer arm digitiser, elbow extended and supinated; humeral frame from shaft rings and the epicondyles"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[extensor_carpi_ulnaris].origin.site.*"
+value = "proximal -11.15, anterior 2.65, lateral -2.75 mm from EL"
+unit = "mm"
+quantity = "ECU: the humeral origin's site from the lateral epicondyle (proximal, anterior, lateral), R44a's humeral frame"
+derivation = "constructed"
+how = "The midpoint of bernholt2020's most proximal and most distal footprint points (the paper prints no centroid; R44a section 2.8), (ant, prox, med) turned to (proximal, anterior, lateral); placed by own-mesh stage 1's landmarks on the atlas or the mean bones and put on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: the atlas origin, carried to the mean bones, lay 8 to 19 mm posterior (and for ECRB and ECU 8 to 18 mm proximal) of the measured footprint (R44a; own-mesh stage 4b)."
+evidence = "one source"
+sensitivity = "The muscle's elbow lever and its sign near a right angle (atlas_forearm three extensors at 90 degrees; reports/ownmesh-stage4b.md)."
+
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "most proximal 1.2, -8.5, 2.3; most distal 4.1, -13.8, 3.2 mm from EL; 32.5 mm2"
+subjects = "10 male fresh-frozen arms, 42 y"
+method = "Romer arm digitiser, elbow extended and supinated; humeral frame from shaft rings and the epicondyles"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[anconeus].origin.site.*"
+value = "proximal -9.4, anterior -6.8, lateral -18.45 mm from EL"
+unit = "mm"
+quantity = "anconeus (humeral): the humeral origin's site from the lateral epicondyle (proximal, anterior, lateral), R44a's humeral frame"
+derivation = "constructed"
+how = "The midpoint of bernholt2020's most proximal and most distal footprint points (the paper prints no centroid; R44a section 2.8), (ant, prox, med) turned to (proximal, anterior, lateral); placed by own-mesh stage 1's landmarks on the atlas or the mean bones and put on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: the atlas origin, carried to the mean bones, lay 8 to 19 mm posterior (and for ECRB and ECU 8 to 18 mm proximal) of the measured footprint (R44a; own-mesh stage 4b)."
+evidence = "one source"
+sensitivity = "The muscle's elbow lever and its sign near a right angle (atlas_forearm three extensors at 90 degrees; reports/ownmesh-stage4b.md)."
+
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "most proximal -10.7, -3.0, 22.4; most distal -2.9, -15.8, 14.5 mm from EL; 157.3 mm2"
+subjects = "10 male fresh-frozen arms, 42 y"
+method = "Romer arm digitiser, elbow extended and supinated; humeral frame from shaft rings and the epicondyles"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[pronator_teres].origin.site.*"
+value = "proximal 9.4, anterior 2.4, lateral 7.4 mm from EM"
+unit = "mm"
+quantity = "Pronator teres: the humeral head's origin from the medial epicondyle (proximal, anterior, lateral), R44a's humeral frame"
+derivation = "direct"
+how = "frangiamore2018's footprint centre (Table 3): 9.4 proximal, 2.4 anterior, 7.4 lateral of the medial epicondyle; placed by own-mesh stage 1's landmarks and put on the humerus's nearest point (crates/arm_builder/src/sites.rs). Replaces carpus round 3's 16.1 mm from the axis by murray2002's regression."
+why = "Research beats the atlas: the from_axis point lay 11 mm anterior and 9 mm lateral of the measured centre (R44a); from the measured centre a straight line gives 17.2 mm against murray2000's 17 (3) mm."
+evidence = "one source"
+sensitivity = "Pronator teres's elbow lever (atlas_arm Murray 2002) and its forearm-rotation lever."
+
+[[parameter.candidates]]
+source = "frangiamore2018"
+value = "centre 2.4 anterior, 9.4 proximal, 7.4 lateral of EM (total 12.7, CI 9.8-15.7); 40.1 mm2"
+subjects = "10 male fresh-frozen elbows, 54 y"
+method = "Romer arm digitiser"
+used = true
+
+[[parameter.candidates]]
+source = "murray2002"
+value = "Ds from the regression on the peak, 16.1 mm (the former value)"
+subjects = "10 unembalmed extremities from 9 cadavers, both sexes"
+method = "digitised attachments and tendon excursion"
+
+[[parameter.candidates]]
+source = "vymazalova2015"
+value = "humeral head also from the medial intermuscular septum in 70.6 % of 68 limbs, over 28.4 (11.4) mm"
+subjects = "68 limbs, 40 women's and 28 men's, 47-96 y"
+method = "dissection"
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_*].insertion.site.distance_mm"
+value = "19.9 mm, both heads"
+unit = "mm"
+quantity = "Triceps long and lateral heads: the insertion's distance from the olecranon's tip (the superficial footprint's centre)"
+derivation = "pooled"
+how = "R44a section 3: the superficial footprint from 13.8 mm (pooled start, n 128) to 26.0 mm (adding the pooled height 12.2 mm); centre 19.9 mm. The site is the ulna's surface point at that distance nearest the atlas contact centre (constructed, crates/arm_builder/src/sites.rs)."
+why = "The atlas contact centres lay 13.6 and 16.5 mm from the tip on the mean bones, the long head's before the footprint's start (R44a)."
+evidence = "several sources"
+sensitivity = "Elbow extension levers and strength (atlas_arm Murray 2002, Holzbaur)."
+
+[[parameter.candidates]]
+source = "wegmann2022"
+value = "tip to footprint 12.9 mm (capsule 7.4 + deep 5.5); superficial height 12.0 (1.5) mm"
+subjects = "82 elbows of 20 men and 21 women, not split"
+method = "dissection and measurement"
+used = true
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "tip to footprint 14.8 mm"
+subjects = "36 elbows, sex not reported"
+method = "dissection (abstract)"
+used = true
+
+[[parameter.candidates]]
+source = "yamamoto2026"
+value = "capsule 9.4 (1.6) + bundle 7.6 (0.9) = 17.0 mm"
+subjects = "10 Japanese elbows, sex not reported"
+method = "dissection"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[biceps_long].insertion.site.*"
+value = "34.0 mm distal, -144 degrees"
+unit = "mm and degrees"
+quantity = "Biceps insertion: distance distal to the radial head's top centre, and bearing about the radius from the radial styloid (R44a's sign)"
+derivation = "pooled"
+how = "34 mm: hilgersom2021's tuberosity centre. -144 degrees: 54 degrees medial of anterior in supination, pooled by number from forthman2008 (50, n 30) and hutchinson2008 (about 60, n 20). Placed by own-mesh stage 1's landmarks by R44a's rule: in a 2 mm slice, the bone's surface point within 6 degrees of the bearing furthest from the slice's centroid (crates/arm_builder/src/sites.rs; the bearing as placed is in the build report)."
+why = "Research beats the atlas: the atlas radius's tuberosity is turned 66 degrees from the styloid against 148.6 measured (906 radii), and its contact centre lay at 100 degrees (R44a)."
+evidence = "several sources"
+sensitivity = "The biceps' forearm-rotation lever (atlas_forearm) and its elbow lever's peak angle (atlas_arm Murray 2002)."
+
+[[parameter.candidates]]
+source = "hilgersom2021"
+value = "tuberosity centre 34 (2.4) mm from the head's articular-surface centre"
+subjects = "18 living controls, 16 men and 2 women, 46 y"
+method = "CT 3D models"
+used = true
+
+[[parameter.candidates]]
+source = "forthman2008"
+value = "footprint midpoint 50 degrees of pronation from anterior (abstract)"
+subjects = "30 radii, sex not reported"
+method = "CT and sections"
+used = true
+
+[[parameter.candidates]]
+source = "hutchinson2008"
+value = "footprint centre about 30 degrees anterior to the coronal plane in full supination (abstract)"
+subjects = "20, sex not reported"
+method = "dissection"
+used = true
+
+[[parameter.candidates]]
+source = "weinberg2016"
+value = "tuberosity 158 (14) degrees from the styloid (abstract)"
+subjects = "600 radii, sex not reported"
+method = "osteology, digitised"
+
+[[parameter]]
+key = "spec.toml:muscles[biceps_long].wraps[1].atlas_layer_mm"
+value = 6.7
+unit = "mm"
+quantity = "The atlas muscle surface's layer over the humerus where biceps_long crosses the elbow's joint line (its elbow wrapping radius less the humerus's surface there)"
+derivation = "constructed"
+how = "Read from the committed (atlas) build: the elbow surface's radius from the atlas centreline (0.98 of its crossing's distance from the axis) less the humerus's surface there by the brachialis layer rule (crates/arm_builder/src/muscles.rs, bone_reach); build-report.md. Used only on other bones (the variant mean-bones): the radius is their humerus's surface plus this layer."
+why = "Own-mesh stage 4b: the elbow surfaces of the mean bones are sized from the bone, not from the atlas muscle surface warped by the map (stage 4a, R44a); no layer is measured for this muscle."
+evidence = "constructed only"
+sensitivity = "The variant's elbow levers near the surface's engaged range (reports/ownmesh-stage4b.md)."
+
+[[parameter]]
+key = "spec.toml:muscles[brachioradialis].wraps[0].atlas_layer_mm"
+value = 5.2
+unit = "mm"
+quantity = "The atlas muscle surface's layer over the humerus where brachioradialis crosses the elbow's joint line (its elbow wrapping radius less the humerus's surface there)"
+derivation = "constructed"
+how = "Read from the committed (atlas) build: the elbow surface's radius from the atlas centreline (0.98 of its crossing's distance from the axis) less the humerus's surface there by the brachialis layer rule (crates/arm_builder/src/muscles.rs, bone_reach); build-report.md. Used only on other bones (the variant mean-bones): the radius is their humerus's surface plus this layer."
+why = "Own-mesh stage 4b: the elbow surfaces of the mean bones are sized from the bone, not from the atlas muscle surface warped by the map (stage 4a, R44a); no layer is measured for this muscle."
+evidence = "constructed only"
+sensitivity = "The variant's elbow levers near the surface's engaged range (reports/ownmesh-stage4b.md)."
+
+[[parameter]]
+key = "spec.toml:muscles[pronator_teres].wraps[0].atlas_layer_mm"
+value = 4.8
+unit = "mm"
+quantity = "The atlas muscle surface's layer over the humerus where pronator_teres crosses the elbow's joint line (its elbow wrapping radius less the humerus's surface there)"
+derivation = "constructed"
+how = "Read from the committed (atlas) build: the elbow surface's radius from the atlas centreline (0.98 of its crossing's distance from the axis) less the humerus's surface there by the brachialis layer rule (crates/arm_builder/src/muscles.rs, bone_reach); build-report.md. Used only on other bones (the variant mean-bones): the radius is their humerus's surface plus this layer."
+why = "Own-mesh stage 4b: the elbow surfaces of the mean bones are sized from the bone, not from the atlas muscle surface warped by the map (stage 4a, R44a); no layer is measured for this muscle."
+evidence = "constructed only"
+sensitivity = "The variant's elbow levers near the surface's engaged range (reports/ownmesh-stage4b.md)."
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_long].wraps[1].olecranon.tendon_thickness_mm"
+value = 6.8
+unit = "mm"
+quantity = "The triceps tendon's thickness at its insertion; half of it sets the olecranon surface's reach over the bone (triceps_long)"
+derivation = "direct"
+how = "As printed (abstract): central tendon 6.8 mm thick at the insertion. Elbow round E4 (crates/arm_builder/src/olecranon.rs): the line of action runs half that above the bone the tendon lies on."
+why = "The only measured thickness of the triceps tendon at the olecranon registered; the three heads share the tendon (judged)."
+evidence = "one source"
+sensitivity = "Every triceps lever by about half a millimetre per millimetre of thickness (reports/elbow-e4.md)."
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "central tendon 6.8 mm thick at insertion"
+subjects = "36 elbows of 23 cadavers, sex not reported"
+method = "dissection (abstract)"
+cohort = "keener2010"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_long].wraps[1].olecranon.tendon_width_mm"
+value = 23.7
+unit = "mm"
+quantity = "The triceps tendon proper's width; the ulna within half of it of the insertion's level is read for the olecranon surface (triceps_long)"
+derivation = "direct"
+how = "As printed (abstract): tendon proper 23.7 mm wide. Elbow round E4: the slab of the ulna's surface the outline is taken from."
+why = "The tendon bears on the olecranon over its width."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "tendon proper 23.7 mm wide"
+subjects = "36 elbows of 23 cadavers, sex not reported"
+method = "dissection (abstract)"
+cohort = "keener2010"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_long].wraps[1].olecranon.trochlea_cartilage_mm"
+value = 0.79
+unit = "mm"
+quantity = "The cartilage on the back of the trochlea, under the triceps tendon in deep flexion (triceps_long)"
+derivation = "direct"
+how = "Median of the trochlea's posterior zone as printed (laser scanning). Elbow round E4: added to the humerus mesh's reach behind the axis (the mesh carries no cartilage)."
+why = "The same value cartilage-spec.toml uses for the trochlea's posterior zone."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "miyamura2019"
+value = "trochlea posterior zone 0.79 mm (median)"
+subjects = "20 elderly embalmed elbows, sex not split"
+method = "laser scanning"
+cohort = "miyamura2019"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_lateral].wraps[0].olecranon.tendon_thickness_mm"
+value = 6.8
+unit = "mm"
+quantity = "The triceps tendon's thickness at its insertion; half of it sets the olecranon surface's reach over the bone (triceps_lateral)"
+derivation = "direct"
+how = "As printed (abstract): central tendon 6.8 mm thick at the insertion. Elbow round E4 (crates/arm_builder/src/olecranon.rs): the line of action runs half that above the bone the tendon lies on."
+why = "The only measured thickness of the triceps tendon at the olecranon registered; the three heads share the tendon (judged)."
+evidence = "one source"
+sensitivity = "Every triceps lever by about half a millimetre per millimetre of thickness (reports/elbow-e4.md)."
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "central tendon 6.8 mm thick at insertion"
+subjects = "36 elbows of 23 cadavers, sex not reported"
+method = "dissection (abstract)"
+cohort = "keener2010"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_lateral].wraps[0].olecranon.tendon_width_mm"
+value = 23.7
+unit = "mm"
+quantity = "The triceps tendon proper's width; the ulna within half of it of the insertion's level is read for the olecranon surface (triceps_lateral)"
+derivation = "direct"
+how = "As printed (abstract): tendon proper 23.7 mm wide. Elbow round E4: the slab of the ulna's surface the outline is taken from."
+why = "The tendon bears on the olecranon over its width."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "tendon proper 23.7 mm wide"
+subjects = "36 elbows of 23 cadavers, sex not reported"
+method = "dissection (abstract)"
+cohort = "keener2010"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_lateral].wraps[0].olecranon.trochlea_cartilage_mm"
+value = 0.79
+unit = "mm"
+quantity = "The cartilage on the back of the trochlea, under the triceps tendon in deep flexion (triceps_lateral)"
+derivation = "direct"
+how = "Median of the trochlea's posterior zone as printed (laser scanning). Elbow round E4: added to the humerus mesh's reach behind the axis (the mesh carries no cartilage)."
+why = "The same value cartilage-spec.toml uses for the trochlea's posterior zone."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "miyamura2019"
+value = "trochlea posterior zone 0.79 mm (median)"
+subjects = "20 elderly embalmed elbows, sex not split"
+method = "laser scanning"
+cohort = "miyamura2019"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_medial].wraps[0].olecranon.tendon_thickness_mm"
+value = 6.8
+unit = "mm"
+quantity = "The triceps tendon's thickness at its insertion; half of it sets the olecranon surface's reach over the bone (triceps_medial)"
+derivation = "direct"
+how = "As printed (abstract): central tendon 6.8 mm thick at the insertion. Elbow round E4 (crates/arm_builder/src/olecranon.rs): the line of action runs half that above the bone the tendon lies on."
+why = "The only measured thickness of the triceps tendon at the olecranon registered; the three heads share the tendon (judged)."
+evidence = "one source"
+sensitivity = "Every triceps lever by about half a millimetre per millimetre of thickness (reports/elbow-e4.md)."
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "central tendon 6.8 mm thick at insertion"
+subjects = "36 elbows of 23 cadavers, sex not reported"
+method = "dissection (abstract)"
+cohort = "keener2010"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_medial].wraps[0].olecranon.tendon_width_mm"
+value = 23.7
+unit = "mm"
+quantity = "The triceps tendon proper's width; the ulna within half of it of the insertion's level is read for the olecranon surface (triceps_medial)"
+derivation = "direct"
+how = "As printed (abstract): tendon proper 23.7 mm wide. Elbow round E4: the slab of the ulna's surface the outline is taken from."
+why = "The tendon bears on the olecranon over its width."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "tendon proper 23.7 mm wide"
+subjects = "36 elbows of 23 cadavers, sex not reported"
+method = "dissection (abstract)"
+cohort = "keener2010"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_medial].wraps[0].olecranon.trochlea_cartilage_mm"
+value = 0.79
+unit = "mm"
+quantity = "The cartilage on the back of the trochlea, under the triceps tendon in deep flexion (triceps_medial)"
+derivation = "direct"
+how = "Median of the trochlea's posterior zone as printed (laser scanning). Elbow round E4: added to the humerus mesh's reach behind the axis (the mesh carries no cartilage)."
+why = "The same value cartilage-spec.toml uses for the trochlea's posterior zone."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "miyamura2019"
+value = "trochlea posterior zone 0.79 mm (median)"
+subjects = "20 elderly embalmed elbows, sex not split"
+method = "laser scanning"
+cohort = "miyamura2019"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[supinator_humeral].origin.site.*"
+value = "proximal -5.6, anterior 6.6, lateral -1.6 mm from EL"
+unit = "mm"
+quantity = "Supinator's humeral part (staged, elbow round E4): the origin's site from the lateral epicondyle (proximal, anterior, lateral), R44a's humeral frame"
+derivation = "analogue"
+how = "The radial collateral ligament's humeral footprint centre as bernholt2020 prints it (6.6 anterior, 5.6 distal, 1.6 medial of EL), on which calixto2015 has the superficial supinator arise; placed by own-mesh stage 1's landmarks and put on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "No study gives the supinator's humeral footprint; the ligament it arises along is measured (judged)."
+evidence = "analogue only"
+sensitivity = "The part's elbow lever: the site lies about 1 mm from the flexion axis, so the line hardly turns the elbow (reports/elbow-e4.md)."
+
+[[parameter.candidates]]
+source = "bernholt2020"
+value = "RCL humeral footprint centre: 9.2 mm from EL; 6.6 anterior, 5.6 distal, -1.6 lateral; 44.3 mm2"
+subjects = "10 fresh-frozen arms, all male, 42.2 y"
+method = "3-D digitiser (Romer arm)"
+cohort = "bernholt2020"
+used = true
+
+[[parameter.candidates]]
+source = "calixto2015"
+value = "superficial head from the base of the lateral epicondyle along the lateral collateral ligament in 83 %, 2-4 mm anteroinferior to ECRB's origin; band 2-4 mm wide"
+subjects = "18 fresh elbows, 83 % male, mean 36 y"
+method = "dissection"
+
+[[parameter]]
+key = "spec.toml:muscles[supinator_humeral].fibres.optimal_fibre_length_m"
+value = 0.033
+unit = "m"
+quantity = "Optimal fibre length of supinator's humeral part (staged)"
+derivation = "analogue"
+how = "The whole supinator's, holzbaur2005 Table 1, SUP, as printed."
+why = "No study measures the humeral part's fibres apart from the muscle's."
+evidence = "analogue only"
+
+[[parameter.candidates]]
+source = "holzbaur2005"
+value = "SUP: 3.3 cm (Table 1; architecture from An et al. 1981)"
+subjects = "model parameters for a 50th-percentile man"
+method = "model parameters as published"
+cohort = "holzbaur2005"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[supinator_humeral].fibres.pennation_deg"
+value = 0.0
+unit = "deg"
+quantity = "Pennation of supinator's humeral part (staged)"
+derivation = "analogue"
+how = "The whole supinator's, holzbaur2005 Table 1, SUP, as printed."
+why = "No study measures the humeral part apart from the muscle."
+evidence = "analogue only"
+
+[[parameter.candidates]]
+source = "holzbaur2005"
+value = "SUP: 0 deg (Table 1)"
+subjects = "model parameters for a 50th-percentile man"
+method = "model parameters as published"
+cohort = "holzbaur2005"
+used = true
