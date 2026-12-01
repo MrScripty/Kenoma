@@ -38,7 +38,7 @@ use faer::{Conj, Mat, Par, Side};
 use nalgebra::Vector3;
 
 use super::counters::{self, Counter, FactorSizes};
-use super::sparse::{BlockMatrix, Held};
+use super::sparse::{BlockMatrix, Held, Pattern};
 
 #[cfg(feature = "cuda")]
 mod gpu;
@@ -80,9 +80,12 @@ pub struct DirectSolver {
     /// The pattern of the lower triangle of the free–free part, and the
     /// order its entries, as [`Self::lower_values`] reads them, take in it.
     structure: Option<(SymbolicSparseColMat<usize>, Argsort<usize>)>,
-    /// What the analysis was made for.
+    /// What the analysis was made for: the held coordinates, the fixed
+    /// pattern itself (not only its number of blocks: two systems of one
+    /// search's bodies can have as many blocks in different places, lane
+    /// GPU2) and the blocks outside it.
     held: Vec<Held>,
-    pattern_blocks: usize,
+    fixed: Pattern,
     extra_blocks: Vec<(usize, usize)>,
     /// The order asked for.
     ordering: Ordering,
@@ -144,7 +147,7 @@ impl DirectSolver {
             symbolic: None,
             structure: None,
             held: held.to_vec(),
-            pattern_blocks: matrix.pattern_block_count(),
+            fixed: matrix.pattern(),
             extra_blocks: matrix.extra_blocks(),
             ordering,
             #[cfg(feature = "cuda")]
@@ -225,7 +228,7 @@ impl DirectSolver {
             return self.held == held && pattern.covers(matrix);
         }
         self.held == held
-            && self.pattern_blocks == matrix.pattern_block_count()
+            && self.fixed.matches(matrix)
             && self.extra_blocks.len() == matrix.extra_block_count()
             && self.extra_blocks.iter().copied().eq(matrix.extra_keys())
     }
@@ -585,6 +588,66 @@ mod tests {
             super::super::backend::SolverBackend::Cpu,
             the_kept_order_gives_the_factor_of_sorted_triplets_bit_for_bit_on_the_cpu,
         );
+    }
+
+    /// Lane GPU3: an analysis is of its fixed pattern itself, not only of
+    /// its number of blocks. Two matrices with as many blocks in different
+    /// places, and the same blocks outside them, used to be taken for one
+    /// pattern, and the second factorised with the first's order of
+    /// entries: a different matrix, without any sign.
+    #[test]
+    fn an_analysis_matches_only_its_own_fixed_pattern() {
+        super::super::backend::on_this_thread(
+            super::super::backend::SolverBackend::Cpu,
+            an_analysis_matches_only_its_own_fixed_pattern_on_the_cpu,
+        );
+    }
+
+    fn an_analysis_matches_only_its_own_fixed_pattern_on_the_cpu() {
+        let count = 12;
+        let links_a: Vec<[usize; 2]> = (0..count - 1).map(|n| [n, n + 1]).collect();
+        // As many links, one of them elsewhere.
+        let mut links_b = links_a.clone();
+        links_b[5] = [2, 9];
+        let make = |links: &[[usize; 2]]| {
+            let mut matrix = BlockMatrix::for_elements(count, links);
+            for node in 0..count {
+                matrix.add(node, node, &(Matrix3::identity() * 40.0));
+            }
+            for (k, [a, b]) in links.iter().enumerate() {
+                let link = Matrix3::from_fn(|i, j| ((k * 7 + 3 * i + j) % 5) as f64 * 0.3 - 0.6);
+                matrix.add(*a, *b, &link);
+                matrix.add(*b, *a, &link.transpose());
+            }
+            matrix
+        };
+        let (first, second) = (make(&links_a), make(&links_b));
+        assert_eq!(first.pattern_block_count(), second.pattern_block_count());
+        assert_eq!(first.extra_block_count(), second.extra_block_count());
+        let held = vec![[false; 3]; count];
+        let Some(solver) = DirectSolver::analyse(&first, &held) else {
+            panic!("the analysis succeeds");
+        };
+        assert!(solver.matches(&first, &held));
+        assert!(!solver.matches(&second, &held));
+        // The second's own analysis solves it as a fresh one does.
+        let rhs: Vec<Vector3<f64>> = (0..count)
+            .map(|n| Vector3::new(n as f64, 1.0, -0.5 * n as f64))
+            .collect();
+        let (Some(own), Some(fresh)) = (
+            DirectSolver::analyse(&second, &held).and_then(|s| s.solve(&second, &rhs)),
+            solve(&second, &rhs, &held),
+        ) else {
+            panic!("both solve");
+        };
+        assert!(own.iter().zip(&fresh).all(|(a, b)| a == b));
+        let residual = second
+            .multiply(&own)
+            .iter()
+            .zip(&rhs)
+            .map(|(k, b)| (k - b).norm())
+            .fold(0.0, f64::max);
+        assert!(residual < 1e-9);
     }
 
     fn the_kept_order_gives_the_factor_of_sorted_triplets_bit_for_bit_on_the_cpu() {
