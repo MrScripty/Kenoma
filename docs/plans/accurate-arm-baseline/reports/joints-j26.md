@@ -1,6 +1,6 @@
 # Joint round J26: the capitellum against the flexion axis, and why Smithson's share rose
 
-Written on 2026-12-01 by joint round J26, on branch `worktree-agent-a265ed04a012b11d8`. The branch was fast-forwarded to `feature/accurate-arm-baseline` at `2f1f765c` (J25 merged).
+Written on 2026-12-01 by joint round J26, on branch `worktree-agent-a265ed04a012b11d8`. The branch was fast-forwarded to `feature/accurate-arm-baseline` at `2f1f765c` (J25 merged). `40257d5b` (ST5) was merged before the workspace run.
 
 **Build and timing.** Own `target/`, `measure` profile only; `nice -n 10`, `CARGO_INCREMENTAL=0`, `-j 4` and then `-j 2` (the coordinator's request of 2026-12-01: another repository's builds share the machine). Power was 45 W, under contention, so no wall times are compared. No helper was used.
 
@@ -20,7 +20,7 @@ Written on 2026-12-01 by joint round J26, on branch `worktree-agent-a265ed04a012
 ## Summary
 
 1. **Measured (task 1): against the model's own kind of flexion axis, the donors' C lies on it.** On the nine MULTIS donors (4 F / 5 M, 39–65 y, cadavers, straight, unloaded; `multis-simtk`), with the sexes weighted equally:
-   - **Against the axis the model's construction fits on the donors:** C lies **+0.35 ± 0.15 mm anterior and +0.31 ± 0.12 mm distal** (0.47 ± 0.18 mm off). F +0.29 / +0.29, M +0.40 / +0.32. The two capitellum fits disagree by more than that (within-donor SD 0.31 mm front to back, 0.58 mm up and down), so the offset is not resolved from zero.
+   - **Against the axis the model's construction fits on the donors:** C lies **+0.35 ± 0.15 mm anterior and +0.31 ± 0.12 mm distal** (0.47 ± 0.18 mm off). F +0.29 / +0.29, M +0.40 / +0.32. The two capitellum fits of one donor differ by as much (within-donor SD 0.31 mm front to back and 0.58 mm up and down; repeatability coefficients 0.85 and 1.61 mm), so the offset is not resolved from zero.
    - **Against the trochlea's own axis:** C lies +0.08 ± 1.03 mm anterior and **+2.20 ± 0.84 mm distal** (F +2.12, M +2.27). The capitellum's sagittal arcs are centred 1.5–3.5 mm off that axis in every donor, and a solid of revolution about it fits the capitellum two to five times worse than a ball (section 1.3). So this offset is real anatomy, but it is against an axis that is not the kinematic one.
    - **Which axis the elbow turns about.** On the donors, the model's construction lies **86.0 ± 3.2°** from the humeral shaft (the medial reading) and the trochlea's own axis 82.0 ± 3.9°. `bottlang2000` (full) measured the kinematic axis at **86.1 ± 2.5°**, and its average screw axis passes the trochlea's centre and "the center of the projection of the capitellum onto a parasagittal plane". `london1981`, `deland1987` and `ericson2003` say the same in their abstracts. So the axis through C is the kinematic one, as the model has it.
    - **J25's "1.9–4.3 mm off the flexion axis"** was against R24a's surface of revolution over both joints, a third construction, 5.8° from the trochlea's own axis. Against it C reads +1.97 / +2.59 mm.
@@ -49,7 +49,7 @@ Written on 2026-12-01 by joint round J26, on branch `worktree-agent-a265ed04a012
    - **Not the load line.** Moving the rig's line 4 mm either way changes the mean by under 0.5 point, because the rig holds varus-valgus. Loading along the forearm's long axis instead gives 80.8 % (69.6 % on J24).
    - **The ulnar areas** fall for the same reason: the ulna carries less.
    - **What is left (judged; leads, not fixes).** The model sends too little load from radius to ulna in the forearm. The membrane carries 6.9 % at neutral, straight (`pfaeffle2005`: 19 %), and the TFCC 4.2 % (6–18 %). No measurement supports a fix this round, so nothing was changed.
-6. **The stiffening law on J26's default** (`ELBOW_VARIANT=stiffening:9`, the seated suites): T4h 79.6 %, T6h 4 of 12, as J25's B. It stays off. The default is J25's model, so J25's comparison stands; the atlas curl on it (17.9 %) was not re-run.
+6. **The stiffening law on J26's default** (`ELBOW_VARIANT=stiffening:9`, the seated suites): T4h 79.6 %, T6h 4 of 12, and Eckstein's 1,280 N fraction 42.0–47.3 % (FAIL; 56.1–61.3 % on the default law), as J25's B. It stays off. The default is J25's model, so J25's comparison stands; the atlas curl on it (17.9 %) was not re-run.
 7. **The mean-bones variant (task 3).** The default seat does not change, so its fits stand. It builds, and `collect_fits.py --check` passes (section 5).
 8. **No owner question** on the neutral-fit rule. The offset, which is off, does not touch it.
 
@@ -286,12 +286,12 @@ No measured band was loosened. No model pin moved, so nothing was re-pinned.
 
 ## 5. Checks
 
-- **Workspace** (`cargo test --profile measure --workspace --no-fail-fast`): WORKSPACE_PLACEHOLDER
-- **clippy** (`biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`): CLIPPY_PLACEHOLDER
-- **The builder.** `arm_builder --check` and `arm_builder --volume --check`: BUILDER_PLACEHOLDER. With the toggle off it writes J25's `elbow-seated.json` byte for byte; only `elbow-seated-report.md` gains its J26 line.
-- **The variant.** `KENOMA_VARIANTS=mean-bones arm_builder --variants` and `collect_fits.py --check`: VARIANT_PLACEHOLDER
-- `python3 tools/book/sources.py check`: SOURCES_PLACEHOLDER
-- `./book/build.sh`: BOOK_PLACEHOLDER. `node tools/labcheck/labcheck.mjs`: LAB_PLACEHOLDER.
+- **Workspace** (`cargo test --profile measure --workspace --no-fail-fast`): **1,557 passed, 51 failed, 146 ignored**, after merging `40257d5b` (ST5), against J25's 1,555 / 51 / 144. One more pass is the new like-for-like axes check and one more ignored is the J26 trace; the other pass and ignored test arrive with ST5's merge (by elimination). The 51 failures are the same kinds J25 listed, failing for the same reasons: T4k (validity), the curl (26.0 %), LG1's `ligament_strains_…`, `valgus_stiffness_…` and `the_real_elbow_agrees_…`, `the_relaxed_elbow_rests_…`, `flexion_axis_against_the_humeral_shaft_bottlang`, and the hand, wrist, strength, tissue (including ST5's probe section) and GUI tests of other lanes. None is in code this round touched
+- **clippy** (`biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`): clean (run before the merge of `40257d5b`, which touches none of these crates' code this round changed)
+- **The builder.** `arm_builder --check` and `arm_builder --volume --check`: both pass, before and after the merge. With the toggle off it writes J25's `elbow-seated.json` byte for byte; only `elbow-seated-report.md` gains its J26 line.
+- **The variant.** `KENOMA_VARIANTS=mean-bones arm_builder --variants` and `collect_fits.py --check`: it builds; `collect_fits.py --check` passes (exit 0)
+- `python3 tools/book/sources.py check`: 2,632 sources ok (no new sources)
+- `./book/build.sh`: built, with its usual warnings (the `<run>` tag in the sources page, the search index's size). `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
 - Proofs were not touched. No tissue run: `tissue.json`, `arm.json` and `elbow.json` are unchanged.
 
 ## 6. Data requests (`data-requests.md` 1.J26, listed, never sent)
