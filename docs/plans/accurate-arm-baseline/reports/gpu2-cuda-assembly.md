@@ -75,16 +75,111 @@ The bounds asserted are 10⁻¹¹ (and 10⁻¹⁰ with the Prony matrix's centra
 
 ### 2.2 Determinism and the CPU path
 
-- **The GPU path repeats.** Two builds that differ only in where the shift is added (host, device) wrote the same 28 state files byte for byte for the setup and 12 steps (`SOLVER_DUMP`), and so did two runs of one build: the device's sums are gathers in a fixed order.
-- **The CPU path is unchanged.** CPU-PLACEHOLDER
+- **The GPU path repeats, and its rearrangements are exact.** Builds of the GPU path that differ only by an exact rearrangement wrote the same 28 state files byte for byte for the setup and 12 steps: before and after the shared meshes and the parallel reduction plan, before and after the shift on the device, and before and after the banded spread of section 3.4. The device's sums are gathers in a fixed order, so a run repeats.
+- **The CPU path is unchanged.** `solver_cost.rs` `measure_the_curl_setup_and_its_first_steps` (the first balance, the turning to 20°, 12 steps; `SOLVER_DUMP`, every node to all digits), the base's own binary (`1bc71721`; the merge of `e319e91a` changed no Rust source or model file) against this branch (`8692d419`): **28 of 28 files byte for byte** built without the `cuda` feature, and **28 of 28** built with it and `KENOMA_SOLVER=cpu`. The supporting changes of section 1.4 are therefore behaviour-free on the CPU, as designed.
 
 ### 2.3 The default curl
 
-CURL-PLACEHOLDER
+`tissue_lift.rs` `measure_the_tissue_elbow_curling_a_two_kilogram_weight`, `TISSUE_PATH=near,ledger`, one binary (`8692d419`, with `cuda`), `KENOMA_SOLVER=cpu` then `cuda`, recorded to `target/gpu2/curl-{cpu,gpu3}.kenrun`, on base `e319e91a`. The committed recording is stale on this base (GPU1, section 2.3; tissue round 22 is re-recording it), so the CPU run is the reference. The CPU's own spread is measured by a second CPU run with the shift changed by 10⁻⁵ (`lm=100.001`, P20's and GPU1's perturbation): CPU-LM-SENTENCE
+
+| | CPU (reference) | GPU (final) |
+|---|---|---|
+| Claim (motion) | **MET**: peak 110.3°, end 0.18° off 110° | **MET**: peak 110.2°, end 0.13° off |
+| Stray: lead-in; from the move's start | 1.50°; 2.04° | 1.48°; 1.69° |
+| Contact (limit 1 mm each): into bone; between kept pairs; surfaces' overlap | 0.47; **1.04**; 0.52 mm — **the test fails** (a kept pair over 1 mm, as GPU1 found on the CPU at 1.30 mm) | 0.40; 0.53; 0.53 mm — the test passes |
+| Work: tissue on the skeleton; line muscles; joint damping; skeleton gained (unaccounted) | 10.470; 0.651; 0.693; 10.429 J (+0.0001) | 10.505; 0.614; 0.696; 10.422 J (+0.0001) |
+| Fibres delivered; passive and contact gained; fibres − (work + stored) | 15.128; 3.015; +1.643 J | 14.425; 2.604; +1.317 J |
+| Energy ledger: muscles in; bones (bound); elastic change; numerical loss; **residual** | +15.103; −10.357; +2.728; +2.332 J; **−0.128 J** | +14.403; −10.363; +2.305; +2.376 J; **−0.151 J** |
+
+Frame by frame (GPU − CPU; `tools/research/gpu1/compare_curls.py`):
+
+| t (s) | 0.25 | 0.50 | 0.75 | 1.00 | 1.25 | 1.50 | 1.70 |
+|---|---|---|---|---|---|---|---|
+| angle (°) | −0.008 | −0.001 | −0.016 | +0.236 | +0.316 | −0.047 | −0.049 |
+| joint moment (N·m) | +0.104 | +0.201 | +0.241 | −0.112 | +0.015 | +0.008 | −0.070 |
+| largest pull difference (N), body | 2.3 BRA | 6.7 BRA | 7.1 TLat | 17.2 BL | 32.9 BL | 39.8 BL | 40.7 BL |
+| largest activation difference | 0.004 | 0.009 | 0.012 | 0.046 | 0.088 | 0.072 | 0.069 |
+
+Largest over the 35 frames, against the CPU run:
+
+| | angle | joint moment | pull | activation | surface | end of the hold (mean from 1.5 s): angle; moment |
+|---|---|---|---|---|---|---|
+| **GPU (final)** | 0.699° | 0.853 N·m | 42.7 N | 0.095 | 22.2 mm | −0.033°; −0.007 N·m |
+| GPU, first curl of the lane (positive stiffness on the CPU) | 0.492° | 1.663 N·m (one frame, 0.65 s) | 96.2 N (the same frame) | 0.046 | 18.3 mm | −0.072°; +0.001 N·m |
+| GPU, second curl (before the layout fix) | 1.328° | 0.881 N·m | 82.7 N | 0.216 | 20.1 mm | +0.064°; −0.017 N·m |
+| CPU with `lm=100.001` (the CPU's own spread) | CPU-LM-ROW |
+| *GPU1's measure of the CPU's spread, an older base* | *0.370°* | *0.847 N·m* | *27.5 N* | *0.060* | *30.1 mm* | *−0.055°; −0.024 N·m* |
+
+**Reading (judgement).** CURL-READING
+
+
 
 ## 3. Speed
 
-SPEED-PLACEHOLDER
+**The 10× target is not reached.** Measured on the default curl the GPU back end now takes **3,940 s against the CPU's 9,902 s (2.5×)**; per Newton iteration of the curl's steps, which does not depend on how many iterations each run's path needed, **212 ms against 440 ms (2.1×)**. GPU1's back end was 1.04× on the curl.
+
+### 3.1 The default curl
+
+`tissue_lift.rs` `measure_the_tissue_elbow_curling_a_two_kilogram_weight`, `TISSUE_PATH=near,ledger`, one binary with `cuda` (commit `8692d419`), `KENOMA_SOLVER=cpu` then `cuda`, one run at a time, 45 W.
+
+| | CPU | GPU | ratio |
+|---|---|---|---|
+| Load average while it ran (24 threads) | 17.3 at the start, 9.6 at the end | 8.7 at the start, 8.5 at the end | |
+| **Whole run** | **9,902 s** | **3,940 s** | **2.51×** |
+| First balance; turning to 20° | 219 s; 223 s | 67 s; 174 s | 3.3×; 1.3× |
+| The 340 steps | 9,456 s (27.8 s a step) | 3,696 s (10.9 s a step) | 2.56× |
+| Searches; iterations; positive steps | 1,473; 21,480; 2,815 | 1,245; 17,446; 2,905 | |
+| **Time per iteration** (steps) | **440 ms** | **212 ms** | **2.08×** |
+| Assemblies (exact stiffness): count, each | 22,953, 148 ms | 18,691, 72 ms | 2.05× |
+| Line-search trials: count, each | 49,064, 19.4 ms | 43,961, 7.7 ms | 2.5× |
+| Factorisations (failed shift tries): count, each | 45,938 (23,925), 53 ms | 40,118 (22,180), 17.1 ms | 3.1× |
+| Patterns analysed | 7,368 | 2,449 layouts in 60 s; 4,149 device analyses in 119 s | |
+| The GPU's own work | | bricks 71,341 evaluations (22,618 with the stiffness): Gauss points 12.7 s, bricks and Prony 704 s, assembly and reduction 65 s; host's share (fibre laws, sums, other terms) 1,513 s; set-ups 2,282 in 76 s | |
+
+The CPU run's machine was busier at its start (load 17 against 9–10); GPU1 measured about ±10 % between identical runs on this machine, so the curl's ratio is uncertain by about that much. Its iterations differ because the two runs took different paths (section 2.3); the time per iteration is the like-for-like figure. Two earlier GPU curls of this lane, before the positive stiffness moved to the device and before the layout fix (section 1.3), took 4,576 s (load 16–17; 246 ms an iteration) and 4,047 s (load 10–12; 232 ms an iteration).
+
+### 3.2 The curl's setup and 12 steps, at equal load
+
+`solver_cost.rs` `measure_the_curl_setup_and_its_first_steps` (`TISSUE_PATH=near`), each alone, load 8–12 for the CPU's and this lane's runs: the CPU (the base's own binary), GPU1's back end (the base's binary with `cuda`, run at the lane's start, load 12–17) and this lane's.
+
+| | CPU | GPU1's back end | **GPU (this lane)** |
+|---|---|---|---|
+| Whole run | 611.6 s | 561.9 s | **359.7 s** |
+| First balance: time, iterations, per iteration | 194.0 s, 559, 347 ms | 172.7 s, 605, 285 ms | **69.1 s, 430, 161 ms** |
+| Turning to 20° | 180.6 s, 507, 356 ms | 189.7 s, 611, 310 ms | 175.8 s, 1,011, **174 ms** |
+| 12 steps | 235.0 s, 613, 383 ms | 196.3 s, 560, 351 ms | 112.4 s, 482, **233 ms** |
+| Assembly, each (first / turning / steps) | 127 / 122 / 132 ms | 143 / 137 / 144 ms | **73 / 74 / 82 ms** |
+| Line-search trial, each | 20.9 / 25.2 / 21.0 ms | 24.4 / 28.6 / 21.6 ms | **10.7 / 11.7 / 9.9 ms** |
+| Factorisation, each | 56 / 45 / 47 ms | 22 / 22 / 20 ms | **17 / 18 / 17 ms** |
+
+Per iteration this lane's back end is 2.2× the CPU on the first balance, 2.0× on the turning and 1.6× on the steps (whose time includes each step's own work outside the searches: building its terms and systems, the Prony branches, the ledger, the load). The turning here needed twice the CPU's iterations by its path, so the whole run is 1.7×.
+
+### 3.3 Where an iteration's time goes now
+
+From the instrumented runs of the lane (temporary timers, removed before the final runs; the first balance and the turning, load 13–17), per iteration of about 150–175 ms:
+
+| Phase | ms | Note |
+|---|---|---|
+| Assembly of the exact stiffness | 60–70 | |
+| — the other terms on the host (contact between bodies above all), in groups side by side | 20–27 | 83 pair contacts, 27 bone contacts, sheets, interfaces, Voigt; 0.4 ms each pair on one thread |
+| — the Prony bricks (GPU, with the host's scaled fibre law) | 7 | |
+| — the fibre laws and volume laws on the host | 4–5 | 24,000 points on 8 threads |
+| — the bricks (GPU, with copies) | 4 | |
+| — the terms' blocks sorted, slots and outside | 4.5 | |
+| — assembly and reduction (GPU), the copy back (12.6 MB) | 3 + 2 | |
+| — the terms' contact blocks spread over the unknowns, in bands | 20 | every band read every block; after the final curl, each band reads only its own (section 3.4) |
+| — the Gauss points (GPU) and the plan, amortised | 3 | |
+| Line-search trials, about 1.4 an iteration | 10–12 each | bricks 2, Prony 3, fibre laws 4, terms 3 |
+| The shift base: gather and keep the matrix on the GPU, with new patterns' layouts and analyses | 19 | of which about 14 the covering patterns (a layout of 28 ms and two device analyses of 30 ms every four or five iterations) |
+| Factorisations, about 1.9 an iteration | 18 each | cuDSS, failed tries included |
+| The positive stiffness (about one iteration in six on the curl's steps) | | on the device since the second GPU curl; its per-brick eigendecomposition (one thread per brick, Jacobi) is about 0.1 s and the obvious next kernel to make parallel |
+| Search bookkeeping (residuals, the near-balance record) | 2–3 | |
+
+**Why not 10× (judgement from these numbers).** The work that moved to the GPU now takes about 15 ms of an iteration. What is left is spread over many pieces of a few to 20 ms each, none of them dominant: the factorisations (36 ms), the covering patterns (14 ms), the contact terms on the host (15–20 ms), the fibre laws (4 ms an evaluation), the copies and the host's handling of contact blocks (about 10 ms after section 3.4). An order of magnitude, 44 ms an iteration, would need all of section 5's items, including a faster factorisation than cuDSS gives on this matrix (18 ms for a 12,000-unknown factor with 60–100 thousand contact blocks).
+
+### 3.4 After the final curl
+
+SPREAD-PLACEHOLDER
 
 ## 4. Tests and checks
 
@@ -92,7 +187,16 @@ TESTS-PLACEHOLDER
 
 ## 5. What is left
 
-LEFT-PLACEHOLDER
+In order of payoff on the curl **(judgement from the phase times of section 3)**:
+
+1. **The factorisations themselves** (about 36 ms of an iteration: two tries, half of them failing, at 18 ms each in cuDSS). Fewer failed tries is a change of the search's path (P19's `hold-shift` measured it), not of the back end; a faster factorisation would need cuDSS's own options (its hybrid and multi-threaded modes were not tried) or a smaller pattern.
+2. **Fewer covering patterns** (item 4 of the brief, about 15 ms an iteration): a new layout and two device analyses every four or five iterations, because the contact between bodies adds blocks outside the pattern as it moves. A pattern made once per step with every block the step's contact candidates could make (they are known before its searches) would remove most of them; it needs the candidates from `coupled.rs`'s pair terms and a bound on the fill it adds.
+3. **The contact terms on the device** (15–20 ms an assembly on the host's threads, 3–5 ms a trial): mesh and cube contact with point location and pull-back. The largest port left, and the one most specific to the arm.
+4. **The fibre laws on the device** (4 ms an evaluation on 8 threads): the belly law's curves and its active work by Gauss panels; the device would need them as code, and they would have to be checked against the CPU's at every point.
+5. **A device-resident search**: the reduced matrix copied to the host (12.6 MB, 1–3 ms), its 60–100 thousand contact blocks spread on the host and gathered again for the factorisation; residuals and line-search sums on the device. Each saves a few ms; together perhaps 10 ms an iteration.
+6. **Batch throughput** (item 5): **not done.** Independent runs (bands, sweeps) could share the GPU: the device's work per iteration is about 15 ms of 150, so several runs side by side would each keep their own host threads and share the card. It needs nothing of the solver but a process per run and the card's memory (about 1.5 GB a run, measured peak 1.46 GB on the host).
+7. **A calibrated band** of the default on one base (P20's item 1; GPU1's item 2): still needed before any path change, this back end's included, can be judged by `curl_band.py` rather than by the scale of the CPU's spread.
+
 
 ## Sources
 

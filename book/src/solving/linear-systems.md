@@ -182,6 +182,14 @@ Two things must stay the same for the choice to be safe.
 
 The two devices still do not give the same numbers to the last digit. Each eliminates the unknowns in its own order and adds the pieces of each sum in its own order, so their steps differ by rounding, about one part in $10^{13}$. A single solve cannot tell. A whole curl can: [When two runs disagree](two-runs.md) shows that a change that small sends the search down a different path to a different balance of the same test. So a run on the card is judged the way any change of the solver's path is judged, against the spread of the CPU's own runs, not frame by frame.
 
+### Building the matrix on the card
+
+Factorising is only half of a Newton step on the arm. Before it the matrix has to be built. Each of the arm's 3,424 bricks has a 24 × 24 block of second derivatives, worked out at its eight sample points from the tissue's law and its fibres; the blocks are added into the matrix, and the rows of the nodes that follow other nodes are folded onto the nodes they follow. On the CPU this took as long as the factorisation, and the trial shapes of each line search (forces only) half as long again.
+
+The card now does that too. Each brick gets 64 of the card's threads, one for each pair of its corners, and every sum is formed in a fixed order, so a run on the card repeats exactly. Two things stay on the CPU. The fibre laws, a muscle's force–length curve and its rate law, are a function of one number at each sample point, its fibre stretch: the card works out the stretches, the CPU evaluates the laws with the same code as before, and the card uses the results. The contact between bodies, which must find where each point of one muscle lies in the bricks of another, also stays on the CPU, spread over its threads. For one evaluation of the arm's matrix the card agrees with the CPU to a few parts in $10^{16}$ of the largest entry.
+
+Measured on the default curl with 2 kg, on the machine this book was written on, the whole run took 3,940 s with the card against 9,902 s on the CPU alone, and a Newton iteration 0.21 s against 0.44 s: about twice as fast, not the ten times that was asked for. What is left is spread over many pieces of a few milliseconds each, none of them dominant: the factorisations themselves, the contact between bodies and the fibre laws on the CPU, and the copies between the two. The run on the card follows a different path to the same balances, as any change of the solver's arithmetic does ([When two runs disagree](two-runs.md)), and is judged the same way.
+
 ## Try it: two ways down a bowl
 
 The lab draws the bowl of the worked example from above. The rings are curves of equal height, and both methods start at $(0, 0)$. Each press of **Step** takes one step of each.
@@ -218,6 +226,6 @@ A block of tissue stands on a smooth table against two smooth walls and is pulle
 - Elimination, kept as a factorisation, costs the same whatever the stiffnesses are. For a sparse matrix its cost is set by fill-in, and so by the order in which unknowns are removed. On a block of bricks even a good order makes the work grow as the square of the unknowns: halving the bricks multiplies it by 64 to 100.
 - Solving $K d = b$ is finding the bottom of a bowl. Steepest descent zigzags and needs steps in proportion to the condition number; conjugate gradients need steps in proportion to its square root.
 - Tissue that hardly changes volume makes the bowl a narrow valley, and a corner-by-corner preconditioner does not widen it.
-- The simulator factorises on the desktop, on the CPU or, where one is present, on an NVIDIA graphics card in the same 64-bit precision, and uses preconditioned conjugate gradients in the browser.
+- The simulator factorises on the desktop, on the CPU or, where one is present, on an NVIDIA graphics card in the same 64-bit precision, which can also build the matrix; it uses preconditioned conjugate gradients in the browser.
 
 **Next:** a stiffness matrix that is not positive definite, and what Newton's method should do with it: [Steps near a saddle](saddles.md).
