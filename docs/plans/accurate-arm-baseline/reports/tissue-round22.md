@@ -24,7 +24,7 @@ are for the record only.
 | 2. Cubes beyond l 1.344 | **Flagged**, curve unchanged: `passive_range::body_beyond_measured` gives each body's volume beyond the measured range, its passive fibre force and the part on the extrapolated curve, with its active fibre force. At the curl's end every body has some; pronator teres a fifth of its volume. |
 | 3. 5 mm convergence | Whole triceps against `murray2002`: **23.5 mm (8 mm) and 22.2 mm (5 mm)** at 30°, both pass; **not converged** (−0.7 to −1.8 mm at every angle). Spindles: on 7.5 mm the shortfall is mostly discretisation (free 0.79), the per-cube hold added 0.08; on 5 mm the two laws agree within 0.01 (0.93). Relaxed lateral triceps alone at 110°: 25.0 N on 8 and 5 mm; fibres 18 N of it (2.2 / 1.3 N extrapolated). |
 | 4. Forearm held by muscles | **Built in the controller** (`Forearm::Balanced`, now the default); at 110° with 2 kg the controller's BA/BL 1.56 → 1.26, BR/BL 1.12 → 0.57. **Not done: the tissue skeleton still holds the rotation** (one-coordinate `TissueElbow`). LS1's four tests unchanged and failing (they do not use the curl's controller). Σa² stays. |
-| 5. Default curl | **MET, re-recorded on the latest base** (stage 4b's attachments, E2's ECRB origin): 0.13° off, stray 1.30°, contact 0.40 / 0.76 / 0.37 mm; **18,686 iterations** (S1: 18,302); BA/BL 1.31, BR/BL 0.76; relaxed lateral triceps 42.7 N against its line's 10.0 N (S1: 85.7 against 8.8; 20.6–46.9 N over three runs: a run-to-run branch). Two earlier recordings (A, B) also met. |
+| 5. Default curl | **MET, re-recorded on the latest base** (stage 4b's attachments, E2's ECRB origin, E4's triceps paths): 0.08° off, stray 1.48°, contact 0.39 / 0.40 / 0.39 mm; **19,602 iterations** (S1: 18,302); BA/BL 1.31, BR/BL 0.76; relaxed lateral triceps 42.5 N against its line's 9.5 N (S1: 85.7 against 8.8; 20.6–46.9 N over four runs: a run-to-run branch). Three earlier recordings (A–C) also met. |
 | 6. ECRB's curl | ECRB6 |
 | 7. Vein sweep 90→120° | Read from NV4's log, not re-run: the turn failed at the 400-iteration cap with 6.0 N left at the front of the elbow; 89–91 % of exact Newton steps failed on the way (clipped steps converge slowly). |
 | Checks | CHECKS1 |
@@ -324,63 +324,64 @@ forearm in a hand-held curl); the curl's ratios with it are in section 5.
   `Forearm::Balanced` the default and was committed as the recording (`9b5bbf75`), then superseded.
 - **B** after own-mesh stage 4b merged (`f0bd13df`: the committed model's elbow attachments on R44a's measured sites;
   `tissue.json` and `tissue-forearm.json` rebuilt by the builder). Met; committed (`9f42dcc9`), then superseded.
-- **C (recorded)** after elbow round E2 merged (`c855aafd`: ECRB's line origin on Bernholt's proximal point, `arm.json`
-  and `tissue-forearm.json` changed; also J21, GPU1). The base then moved to `07ee1887` (J22: the real elbow's contact,
-  not read by the tissue curl's hinge); `arm.json` and `tissue.json` are unchanged by it.
+- **C** after elbow round E2 merged (`c855aafd`: ECRB's line origin on Bernholt's proximal point, `arm.json` and
+  `tissue-forearm.json` changed; also J21, GPU1). Met; committed (`13c6e8d9`), then superseded.
+- **D (recorded)** after elbow round E4 merged (`68df4279`: the triceps lines wrap an olecranon cylinder on the ulna;
+  `arm.json` changed, `tissue.json` in two rule strings; also J22–J24), then `92157c78` (PR #26, documents only).
 
-| | S1 (forearm held) | A (balanced, before stage 4b) | B (balanced, stage 4b) | **C (balanced, E2; recorded)** |
-|---|---|---|---|---|
-| claim | MET, 0.18° off, peak 110.2° | MET, 0.14°, peak 110.4° | MET, 0.12°, peak 110.3° | **MET, 0.13° off**, peak 110.3° |
-| stray: lead-in; from the move's start | 1.60°; 1.76° | 1.50°; 1.37° | 1.38°; 1.17° | 1.39°; **1.30°** |
-| into bone; between kept pairs; surfaces' overlap (limit 1 mm) | 0.50; 0.95; 0.50 mm (triceps long in lateral) | 0.40; 0.71; 0.38 mm (triceps lateral in ECRL) | 0.40; 0.40; 0.38 mm (brachioradialis in brachialis) | **0.40; 0.76; 0.37 mm** (brachialis in the humerus at 0.61 s; triceps lateral in ECRL at 1.00 s) |
-| iterations; searches | 18,302; 1,254 | 18,218; 939 | 16,467; 956 | **18,686; 1,081** |
-| assemblies; factorisations | 19,556; 42,081 | 19,157; 39,756 | 17,423; 35,898 | 19,767; 39,646 |
-| line-search trials (as printed) | 43,470 | 70,618 | 55,010 | 63,043 |
-| steps' wall time (45 W, other loads) | 6,722 s | 7,645 s | 8,053 s | 8,326 s (24.5 s a step) |
-| model-error estimate at 1.70 s | −18.7 N·m | −14.4 N·m | −13.8 N·m | **−15.3 N·m** |
-| end activation: BL, BS, BA, BR, ECRL, PT | 0.353, 0.216, 0.569, 0.399, 0.182, – | 0.373, 0.219, 0.501, 0.247, 0.116, 0.048 | 0.349, 0.216, 0.457, 0.267, 0.140, 0.078 | 0.373, 0.231, 0.488, 0.283, 0.139, 0.082 |
-| end ratios BA/BL; BR/BL (*derived*) | 1.61; 1.13 | 1.34; 0.66 | 1.31; 0.77 | **1.31; 0.76** |
-| end pull: brachialis; relaxed lateral triceps (its line) | 171.5; 85.7 N (8.8) | 174.7; 46.9 N (8.8) | 152.5; 20.6 N (10.0) | 164.8; **42.7 N** (10.0) |
-| relaxed long; medial triceps (lines) | 8.9 (5.7); 11.0 (4.4) N | 10.0 (5.7); 7.8 (4.4) N | 9.0 (5.6); 7.6 (4.4) N | 9.8 (5.7); 7.6 (4.4) N |
-| work: tissue on the skeleton; line muscles; skeleton gained (unaccounted) | 10.238; 0.897; 10.428 J (+0.0001) | 10.355; 0.778; 10.424 J (+0.0001) | 10.485; 0.638; 10.421 J (+0.0001) | 10.399; 0.723; 10.423 J (+0.0001) |
+| | S1 (forearm held) | A (balanced, before stage 4b) | B (balanced, stage 4b) | C (balanced, E2) | **D (balanced, E4; recorded)** |
+|---|---|---|---|---|---|
+| claim | MET, 0.18° off, peak 110.2° | MET, 0.14°, peak 110.4° | MET, 0.12°, peak 110.3° | MET, 0.13°, peak 110.3° | **MET, 0.08° off**, peak 110.3° |
+| stray: lead-in; from the move's start | 1.60°; 1.76° | 1.50°; 1.37° | 1.38°; 1.17° | 1.39°; 1.30° | 1.38°; **1.48°** |
+| into bone; between kept pairs; surfaces' overlap (limit 1 mm) | 0.50; 0.95; 0.50 mm (triceps long in lateral) | 0.40; 0.71; 0.38 mm (triceps lateral in ECRL) | 0.40; 0.40; 0.38 mm (brachioradialis in brachialis) | 0.40; 0.76; 0.37 mm (triceps lateral in ECRL) | **0.39; 0.40; 0.39 mm** (brachialis in the humerus at 0.75 s; triceps lateral in ECRL at 0.65 s) |
+| iterations; searches | 18,302; 1,254 | 18,218; 939 | 16,467; 956 | 18,686; 1,081 | **19,602; 1,055** |
+| assemblies; factorisations | 19,556; 42,081 | 19,157; 39,756 | 17,423; 35,898 | 19,767; 39,646 | 20,657; 42,782 |
+| line-search trials (as printed) | 43,470 | 70,618 | 55,010 | 63,043 | 63,251 |
+| steps' wall time (45 W, other loads) | 6,722 s | 7,645 s | 8,053 s | 8,326 s | 7,666 s (22.5 s a step) |
+| model-error estimate at 1.70 s | −18.7 N·m | −14.4 N·m | −13.8 N·m | −15.3 N·m | **−15.3 N·m** |
+| end activation: BL, BS, BA, BR, ECRL, PT | 0.353, 0.216, 0.569, 0.399, 0.182, – | 0.373, 0.219, 0.501, 0.247, 0.116, 0.048 | 0.349, 0.216, 0.457, 0.267, 0.140, 0.078 | 0.373, 0.231, 0.488, 0.283, 0.139, 0.082 | 0.373, 0.231, 0.489, 0.284, 0.139, 0.082 |
+| end ratios BA/BL; BR/BL (*derived*) | 1.61; 1.13 | 1.34; 0.66 | 1.31; 0.77 | 1.31; 0.76 | **1.31; 0.76** |
+| end pull: brachialis; relaxed lateral triceps (its line) | 171.5; 85.7 N (8.8) | 174.7; 46.9 N (8.8) | 152.5; 20.6 N (10.0) | 164.8; 42.7 N (10.0) | 152.7; **42.5 N** (9.5) |
+| relaxed long; medial triceps (lines) | 8.9 (5.7); 11.0 (4.4) N | 10.0 (5.7); 7.8 (4.4) N | 9.0 (5.6); 7.6 (4.4) N | 9.8 (5.7); 7.6 (4.4) N | 9.8 (5.7); 7.6 (6.1) N |
+| work: tissue on the skeleton; line muscles; skeleton gained (unaccounted) | 10.238; 0.897; 10.428 J (+0.0001) | 10.355; 0.778; 10.424 J (+0.0001) | 10.485; 0.638; 10.421 J (+0.0001) | 10.399; 0.723; 10.423 J (+0.0001) | 10.385; 0.732; 10.416 J (+0.0001) |
 
-- **The claim holds with every check in all three runs**, further inside the contact limit than S1's. The triceps pair
+- **The claim holds with every check in all four runs**, further inside the contact limit than S1's. The triceps pair
   that limited round 21's and S1's curls (long in lateral, 0.95–1.00 mm) is no longer near the limit.
-  `models/arm/recordings/elbow-curl.kenrun` is C (35 frames).
+  `models/arm/recordings/elbow-curl.kenrun` is D (35 frames).
 - **The forearm balanced:** brachioradialis falls from 0.399 to 0.25–0.27 and the long head of biceps changes little;
   the supinator line muscle beside the bodies takes up the rotation (in A: activation 0.096, 20.4 N, −0.16 N·m about
-  the forearm at the end). The ratios (1.31–1.34 and 0.66–0.77 over the three runs) are the line controller's (1.26 and 0.57 at 110° still,
+  the forearm at the end). The ratios (1.31–1.34 and 0.66–0.77 over the four runs) are the line controller's (1.26 and 0.57 at 110° still,
   section 4.1; LS1's 1.29 and 0.62); the bodies carry the controller's ratios, as before. Neither is a measured test:
   the like-for-like tests are LS1's (section 4.2).
-- **Cost by counts (C against S1):** iterations +2 %, factorisations −6 %, assemblies +1 %; over A–C 16,467–18,686
+- **Cost by counts (D against S1):** iterations +7 %, factorisations +2 %, assemblies +6 %; over A–D 16,467–19,602
   iterations, inside P20's spread of about a fifth. The controller's estimate of the bodies' shortfall is smaller (−13.8
   to −15.3 against −18.7 N·m).
-- **The relaxed lateral triceps** pulls 42.7 N at the end in C (its line 10.0 N, its line model's own 9.9 N); 46.9 N
-  in A, 20.6 N in B, 85.7 N in S1. Split by step 2's count in C (*derived*): active fibres 6.3 N (activation 0.010),
-  passive fibres 7.0 N (3.9 N on the extrapolated curve, 3.3 % of its volume beyond l 1.344, longest 1.78); the rest,
-  about 29 N, is its ground substance, tendon cubes and the contacts and interfaces around it. Alone at the same angle it
+- **The relaxed lateral triceps** pulls 42.5 N at the end in D (its line 9.5 N on E4's path); 42.7 N in C, 20.6 N in B,
+  46.9 N in A, 85.7 N in S1. Split by step 2's count in D (*derived*): active fibres 6.3 N (activation 0.010), passive
+  fibres 7.0 N (3.8 N on the extrapolated curve, 3.3 % of its volume beyond l 1.344, longest 1.78); the rest, about
+  29 N, is its ground substance, tendon cubes and the contacts and interfaces around it. Alone at the same angle it
   pulls 25.0 N on 8 and 5 mm cubes at activation 0.02 (3.3). **(judgement)** B's 20.6 N is not stage 4b's doing: C,
   which differs from B only in ECRB's line origin, is back at 42.7 N; the relaxed head's end state is one of the
   run-to-run branches P20 measured. The mismatch with the line is 2–5 times over these runs, and it is mostly the body's
   non-fibre stiffness in the arm, which the line does not model.
-- **Bodies beyond the passive curve's measured range at the end of C** (*measured*, step 2's flags; force *derived*):
+- **Bodies beyond the passive curve's measured range at the end of D** (*measured*, step 2's flags; force *derived*):
 
   | Body | Activation | Pull | Fibres: active, passive, passive extrapolated | Volume beyond l 1.344 | Longest l |
   |---|---|---|---|---|---|
-  | biceps long | 0.373 | 69.6 N | 70.3, 1.3, 1.0 N | 2.4 % | 1.76 |
-  | biceps short | 0.231 | 17.8 N | 26.4, 0.2, 0.2 N | 0.3 % | 1.77 |
-  | brachialis | 0.488 | 164.8 N | 258.5, 8.3, 7.9 N | 1.6 % | 1.84 |
-  | brachioradialis | 0.283 | 43.7 N | 43.1, 8.7, 8.6 N | 11.4 % | 1.79 |
-  | **pronator teres** | 0.082 | 21.8 N | 12.6, 35.9, **34.6 N** | **26.8 %** | 1.92 |
-  | ECRL | 0.139 | 26.1 N | 18.6, 4.6, 4.3 N | 12.1 % | 1.70 |
-  | triceps long | 0.010 | 9.8 N | 5.2, 1.1, 0.1 N | 0.1 % | 1.62 |
-  | triceps lateral | 0.010 | 42.7 N | 6.3, 7.0, 3.9 N | 3.3 % | 1.78 |
-  | triceps medial | 0.010 | 7.6 N | 3.1, 2.4, 1.1 N | 1.9 % | 1.65 |
+  | biceps long | 0.373 | 72.8 N | 69.8, 1.3, 1.0 N | 2.3 % | 1.75 |
+  | biceps short | 0.231 | 16.2 N | 26.2, 0.2, 0.1 N | 0.1 % | 1.77 |
+  | brachialis | 0.489 | 152.7 N | 258.1, 8.1, 7.7 N | 1.5 % | 1.84 |
+  | brachioradialis | 0.284 | 43.7 N | 43.1, 8.7, 8.6 N | 11.6 % | 1.77 |
+  | **pronator teres** | 0.082 | 19.0 N | 13.0, 22.5, **21.4 N** | **22.4 %** | 1.88 |
+  | ECRL | 0.139 | 26.0 N | 18.6, 4.6, 4.3 N | 12.3 % | 1.69 |
+  | triceps long | 0.010 | 9.8 N | 5.2, 1.1, 0.1 N | 0.1 % | 1.63 |
+  | triceps lateral | 0.010 | 42.5 N | 6.3, 7.0, 3.8 N | 3.3 % | 1.78 |
+  | triceps medial | 0.010 | 7.6 N | 3.1, 2.5, 1.1 N | 1.6 % | 1.65 |
 
   Every body has some volume beyond the measured range at the curl's end; in all but the long head of triceps most of
   its passive fibre force is on the extrapolated curve. Pronator teres (a quarter of its volume), brachioradialis and
   ECRL (a ninth each) stand out. The flagged forces are a belly mean, not the pull at one section (pronator teres's
-  35.9 N exceeds its 21.8 N pull: fibres stretched at one end and slack at the other); they say where the extrapolation enters, not
+  22.5 N exceeds its 19.0 N pull: fibres stretched at one end and slack at the other); they say where the extrapolation enters, not
   how much of a pull it makes **(judgement)**.
 - **Not re-run:** T-B1 (waits for ST2/ST3); the nerves' and `mihata2025`'s ignored measurements (the workspace's
   recording tests read the new file, section 8). Stage 4b's item 3 (the binding reach and origin patches re-fitted
@@ -431,7 +432,7 @@ CHECKS
    builder change that rebuilds every body: should a tissue round take it?
 4. **The volume path's coronoid tip** (section 0) jumped 6 mm with a rebuild and moved brachialis's footprint with it.
    The landmark should come from the bone's shape, not the furthest-forward vertex. For the volume's owner.
-5. **The relaxed lateral triceps' end pull** varied 20.6–46.9 N over three curls that differ only in line muscles beside the bodies: P20's branching. A second run of one model would size it, if a number is wanted.
+5. **The relaxed lateral triceps' end pull** varied 20.6–46.9 N over four curls that differ only in line muscles beside the bodies: P20's branching. A second run of one model would size it, if a number is wanted.
 6. **Stage 4b's item 3** (the bodies' binding reach and origin patches re-fitted where the line attachments moved) was
    not done in this round; the recording is on stage 4b's line attachments with the bodies' own attachments as before.
 
