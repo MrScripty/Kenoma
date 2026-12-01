@@ -390,7 +390,39 @@ forearm in a hand-held curl); the curl's ratios with it are in section 5.
 
 ## 6. ECRB's curl (step 6)
 
-ECRB
+Step 1 cleared the triceps' contact (the default curls' kept pairs 0.40–0.76 mm), so ECRB's staged curl was run:
+`TISSUE_FOREARM=extensor_carpi_radialis_brevis`, `TISSUE_PATH=near`, the default otherwise (the forearm balanced, one
+law per aggregate, this round's shapes), recorded to scratch. Runs started on earlier bases were stopped when the base
+moved under them (at 1.03 s on the stage-4b-less base, at 0.66 s on stage 4b's, at 0.73 s on E2's; diagnostics only).
+**E** and its confirming run **F** are on E4's base, the same as recording D (`68df4279`/`92157c78`; E2's ECRB line
+origin at `bernholt2020`'s proximal point, the body's caps 78.3 and 97.4 mm²). *Measured*, 45 W under heavy contention:
+
+| | Round 21 (ECRB, published curve) | **E** | **F (confirming)** | D (default, same base) |
+|---|---|---|---|---|
+| claim | MET, 0.26°; contact FAILED | **MET, 0.12° off**, peak 110.3° | FCLAIM | MET, 0.08° |
+| stray: lead-in; from the move's start | 1.58°; 2.05° | 1.42°; 1.23° | FSTRAY | 1.38°; 1.48° |
+| into bone; between kept pairs; surfaces' overlap (limit 1 mm) | 1.13; 1.92; – mm | **0.40; 0.69; 0.72 mm** (brachialis in the humerus at 0.29 s; ECRL in ECRB at 1.20 s) | FCONTACT | 0.39; 0.40; 0.39 mm |
+| iterations; searches | 28,774; 1,688 | **18,905; 1,116** | FITER | 19,602; 1,055 |
+| assemblies; factorisations | 30,462; 61,423 | 20,021; 42,033 | FASM | 20,657; 42,782 |
+| line-search trials (as printed) | 62,415 | 61,461 | FLS | 63,251 |
+| steps' wall time (contended) | 16,062 s | 12,466 s (36.7 s a step) | FWALL | 7,666 s |
+| model-error estimate at 1.70 s | −22.0 N·m | −15.4 N·m | FERR | −15.3 N·m |
+| ECRB at the end: activation, body pull (its line) | 0.101, 16.8 N (17.9) | 0.035, 6.0 N (5.9) | FECRB | – (line 0.016) |
+| relaxed lateral triceps at the end (its line) | 79.5 N (8.8) | 41.2 N (9.5) | FTRI | 42.5 N (9.5) |
+| work: tissue; line muscles; skeleton gained (unaccounted) | – | 10.428; 0.673; 10.402 J (+0.0000) | FWORK | 10.385; 0.732; 10.416 J |
+
+- **E meets every check:** the motion, the stray, and contact within 1 mm everywhere. The deepest overlap is ECRL in ECRB,
+  0.72 mm at 1.20 s (round 21: 0.76 mm with the triceps failing at 1.92 mm). The triceps pair that failed round 21's
+  ECRB curl is no longer near the limit.
+- **Cost:** 18,905 iterations, 0.96 times the default's on the same base (round 21: 1.59 times); factorisations 0.98
+  times. The staged body no longer makes the curl dearer by counts.
+- ECRB works lightly with the forearm balanced (0.035 at the end; its line 0.016) and pulls as its line does (6.0 against
+  5.9 N).
+- **Volumes, as the lead's rule for a staged body going default asks** (T21 decision 4): ECRB's body keeps its measured
+  share by construction (18.35 cm³ of its surface's 19.77 cm³, the cut belly of the line muscle's 18.96 cm³ at the size
+  factor 0.9587; the push out of ECRL keeps its volume); ECRL keeps its committed shape and volume (32.91 cm³ at its size
+  factor, unchanged by the push). The shared surface is ECRL's where they met.
+FVERDICT
 
 ## 7. The vein sweep's 90→120° failure (step 7)
 
