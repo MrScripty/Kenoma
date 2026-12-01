@@ -4590,3 +4590,80 @@ files of every conflict rebuilt by the builders.
   named in the report (section 8); clippy, rustfmt, `arm_builder --check`, `--volume --check`, `arm_volume --check`,
   sources (2,642), book, labcheck (113, 0 failed) pass. Book: the curl's chapters, load sharing, disagreements, limits,
   attachment, remeshing; book-pass items listed.
+
+## 2026-12-01 — Own-mesh stage 5: the mean-bones set evaluated as the candidate default
+
+Branch `worktree-agent-a7a80d4ebe2fc209f` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `bbf0dd3d` (J28 merged); `d4559876` (tissue round 22, H2w) merged before the final checks. Report: `reports/ownmesh-stage5.md`. No helper. Own `target/`, `measure` profile, `-j 2`, 4 test threads, one run at a time, 45 W, under contention; no wall times compared. **Evaluation only: no default file changed** (`arm.json`, `elbow.json`, `tissue.json` untouched).
+
+- **Full suite, default against `mean-bones`** (`tools/research/j28/runs.sh`, now `VARIANT=`-aware):
+  - workspace **1,567 / 55 / 150** against **1,497 / 125 / 150**;
+  - rigs 46 / 23 against 36 / 33;
+  - seating 4 / 5 against 6 / 3;
+  - levers 1 / 1 against 0 / 2.
+- **Measured gains:**
+  - Bottlang's humeral shaft, 86.9°;
+  - the signed forearm axis, 93.62°;
+  - the ulnar diaphysis, 95.49°;
+  - van Roy's carrying angle, 11.9° seated and 13.2° atlas;
+  - Pinter's torque–angle shape;
+  - Loren's ECU lever.
+- **Not counted (judged possible fault passes):** Smithson 56.1 % (12 of 12, T2h) and Kim 1.04 mm. They are read on a radial head 1.00 mm off the capitellum at rest (`lee2016mra` ≤ 0.55), with R52a's seat −1.3 SD and stage 4a's fitted play (not J24's).
+- **Measured regressions:** 18 workspace checks and T1 / T2 bearing.
+  - **The seat:** Lee, R52a, the axis's wander.
+  - **The olecranon stop:** 0°.
+  - **Laxity at 120°.**
+  - **The triceps:** 29.7–30.2 mm against Murray's 28; stiffness 2.009 N·m/rad (+2.79 SD).
+  - **The biceps:** Schmidt +2.8 SD; the rotation lever −12.8 mm.
+  - **The wrist:** ECU and APL levers; forearm fibre lengths −2.0 SD.
+  - **The nerve:** ulnar strain 4.94 %; the FDS arcade.
+  - **The shoulder:** Ackland, Holzbaur adduction 1.11, the subacromial space 7.9 mm, supraspinatus reach, the posterior IGHL at mid-range.
+  - **The other 57 new failures:**
+    - 31 quotes and 2 layouts;
+    - 5 model-own windows;
+    - 3 consistency failures (two energy accounts and the friction test);
+    - 7 atlas-only internal checks;
+    - 2 carried constructions;
+    - 7 not valid on a variant.
+- **Traced (J28's untraced behaviours, both variants):**
+  - **The lab curl's stop** is step 7's deliberately too-fast move, which stops on the default too: 8.1 / 8.3 / 9.3 N·m short (default / `measured-ulna` / set). The growth is the elbow's inertia with the weight: 0.787 / 0.800 / 0.829 kg·m², from new probe `examples/curl_start.rs`. The flexors' levers at 20° do not fall. Model-own.
+  - **The held arm's stray** is the wrong-reckoning test's model-own window: 5.32 / 5.75 / 4.45°, with wrist flexion ending 0.96 / 1.23 / 1.84°. Reckoned correctly, `measured-ulna` settles within 0.02°.
+  - **The lost rest pose** was the statics search: 400 iterations ending at 3.8 × 10⁻⁹ J against 10⁻⁹. The rest is found in smaller steps, from neutral or with 4,000 iterations, and the atlas elbow stalls the same way in 1° steps. New ignored diagnostic `real_elbow_round3::t2_rest_pose_traced_om5`.
+- **Fixed (test harness):** `real_elbow_round3::rest` splits a step whose search runs out into thirds, down to under 1°. Default T2 unchanged; `measured-ulna` passes T2 at every play.
+- **New model fault, default and set** (`examples/path_jumps.rs`): the biceps's length jumps where stage 4b's radius shaft wrap ends ("left straight" beyond an end).
+  - **Default:** +6.1 / +7.4 mm at 25–27° of flexion, pronation +70° / +80°. No test crosses it.
+  - **The set:** both heads at −30° to +80°, up to 16.8 mm; in the held-kilogram motion 3.2 / 2.0 mm, and the energy account misses by 6 mJ.
+  - Removing the ends removes it; a bone-sized cylinder halves it. Not fixed: shared wrap code, which changes the default.
+- **Tissue trial:** `mean-bones` with `own_tissue` builds `tissue.json` in 2 min 47 s (325 MB). Overlap step: brachioradialis moved 9.5 mm mean (atlas 3.6); pronator teres 5.68 mm into a neighbour (1.29). Scratch, removed.
+- **Blockers, in order:**
+  1. the seat rules J23–J25 on the set (M);
+  2. the biceps shaft's end (M; shared, with a default confirming run);
+  3. the triceps on the mean olecranon (S–M);
+  4. APL and ECU wrist paths (S–M);
+  5. the ulnar nerve's stations (S);
+  6. the MCL's anterior bundle (M);
+  7. the olecranon fossa (M, data);
+  8. the shoulder's measured insertions and capsule (L, research first);
+  9. the tissue on the mean bones and S1's fits (L);
+  10. the switch-over: the curl re-record and about 40 quotes (M).
+- **Recommendation:** adopt the set after 1–8, in one switch-over round (9–10).
+- **Owner question:** switch before the shoulder (8), with 5 measured shoulder failures meanwhile, or wait? Recommended: wait.
+- **Checks** (before the merge of `d4559876`):
+  - clippy (`biomech_arm`, all targets, `-D warnings`) clean;
+  - `arm_builder --check` and `--volume --check` pass;
+  - `collect_fits.py --check` passes;
+  - `sources.py check` 2,642 ok;
+  - book built;
+  - labcheck 113, 0 failed.
+  - After the merge of `d4559876`:
+    - workspace default **1,569 / 56 / 151**, the set **1,501 / 124 / 151**: 73 pass → fail and 5 fail → pass, with the same 18 measured regressions and 5 gains;
+    - the rigs, seating and levers verdicts are unchanged;
+    - the default's new failure is tissue round 22's `tissue_muscles` test;
+    - `arm_builder --check`, `--volume --check`, the variant build and `collect_fits.py --check` pass;
+    - clippy (`--workspace --all-targets -D warnings`) is clean;
+    - `sources.py check` 2,642 ok; book built; labcheck 113, 0 failed.
+- **Records:**
+  - chapters `joints/real-elbow.md` (J28's lost rest corrected), `accuracy/disagreements.md` (the biceps's path jump), `arm/bone-shapes.md` (stage 5);
+  - `book-pass-numbers.md` "OM5";
+  - `data-requests.md` 1.OM5;
+  - roadmap (own-mesh stage 5).
+  - No new registry entries.
