@@ -210,6 +210,15 @@ one law per aggregate (*measured*):
 - Contact: into bone 0.05–0.24 mm, between the heads 0.10–0.35 mm, on both. Wall time 960 s (8 mm) and 4,783 s (5 mm)
   at 45 W, load 12–19.
 
+**On elbow round E4's model** (the triceps lines wrapping an olecranon cylinder on the ulna; the test now also held
+to Fig. 5's ten curves at each angle), merged here with this round's shapes (`68df4279`), 8 mm cubes (*measured*,
+838 s): **passes**, every angle reached: 23.5, 22.6, 20.6, 18.1, 15.5 and 11.2 mm at 30–120° (lines 24.6 → 16.2 mm),
+inside Fig. 5's arms at every angle (15.0–20.5 mm at 90°, 10.7–19.0 at 120°); 1,494–1,725 iterations an angle, 8,811
+at 120°. E4 had found the test stopping on its solver after 90° (relaxing the bodies left 2.89 N after 400
+iterations) on the base's shapes, which still had the long head 2.89 mm inside the lateral head. **(judgement)** On
+the shapes free of that overlap the relaxation settles; the two runs differ in nothing else that the bodies read but
+two rule strings, and a single run cannot exclude P20's run-to-run branch.
+
 ### 3.2 The spindles: discretisation against the cut layer's hold
 
 `tissue_belly.rs` `measure_the_spindle_with_its_outer_nodes_tied`, `SPINDLE_SPACINGS=7.5,5`, both laws, re-run on this
