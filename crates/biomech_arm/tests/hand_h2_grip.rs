@@ -2562,10 +2562,27 @@ fn restrained(
     }))
 }
 
+/// Hand round H2w: the largest turn of any CMC coordinate in one Newton
+/// step of [`deflected`] (radians; 2°, judged). The measured angles are
+/// Euler angles of the coordinates, so the same angles are met again on
+/// other branches far from the pose: with full Newton steps H2v's thumb
+/// tests reached CMC coordinates of −215°, −564° and +580°, poses that
+/// stretched thumb muscles' fibres to 3.4 times their optimal length.
+/// Steps this short keep the search on the branch the pose lies on, and
+/// reach the same solution where the full steps stayed near the pose.
+const DEFLECTION_STEP: f64 = 2.0 * std::f64::consts::PI / 180.0;
+
+/// The most Newton steps [`deflected`] takes: enough to cross the CMC's
+/// whole range (about 90° per coordinate) in [`DEFLECTION_STEP`]s and then
+/// converge.
+const DEFLECTION_ITERATIONS: usize = 400;
+
 /// Pose `q` with the CMC moved to where its laws carry the moments found
 /// ([`Restrained::passive`]): each law's argument at its law's inverse,
 /// the CMC's coordinates found by Newton's method (hand H2q: the
-/// arguments are the measured angles, which move together).
+/// arguments are the measured angles, which move together), in steps of at
+/// most [`DEFLECTION_STEP`] from `q` (hand round H2w). An error if the
+/// arguments are not met.
 fn deflected(
     arm: &Arm,
     q: &DVector<f64>,
@@ -2582,7 +2599,7 @@ fn deflected(
     }
     let moving: Vec<usize> = targets.iter().map(|(law, _)| law.coordinate).collect();
     let mut out = q.clone();
-    for _ in 0..60 {
+    for _ in 0..DEFLECTION_ITERATIONS {
         let mut miss = DVector::zeros(targets.len());
         let mut slope = DMatrix::zeros(targets.len(), moving.len());
         for (i, (law, target)) in targets.iter().enumerate() {
@@ -2595,14 +2612,86 @@ fn deflected(
             }
         }
         if miss.amax() < 1e-12 {
-            break;
+            return Ok(out);
         }
-        let step = slope.lu().solve(&miss).ok_or("singular")?;
+        let mut step = slope.lu().solve(&miss).ok_or("singular")?;
+        let largest = step.amax();
+        if largest > DEFLECTION_STEP {
+            step *= DEFLECTION_STEP / largest;
+        }
         for (k, &c) in moving.iter().enumerate() {
             out[c] += step[k];
         }
     }
+    Err("the CMC's deflection did not meet its laws' arguments".into())
+}
+
+/// Hand round H2w: why a strength reading in pose `q` rests on more than
+/// the model's measured ranges, one line per cause (none if it does not):
+/// one of the thumb CMC's measured angles outside the range its law was
+/// measured over (`kalshoven2024`; [`CmcLaw::range`]), the thumb's MCP or
+/// IP outside its coordinate's measured range, or a muscle of `muscles`
+/// whose fibres lie beyond the passive curve's measured range
+/// (`persad2021`, l = 1.344), where its capacity is the curve's
+/// extrapolation ([`common::lp::beyond_measured`]). A measured check read
+/// in such a pose would be a fault pass and does not count (owner,
+/// 2026-11-29), as a rig reading past the cartilage law's bound does not
+/// (`common::validity`). The CMC's coordinates themselves are not checked
+/// against the builder's ranges: those are derived, each from its measured
+/// angle with the other coordinates at zero, and the measured angles are
+/// what was measured.
+fn outside_measured(
+    arm: &Arm,
+    q: &DVector<f64>,
+    muscles: &[String],
+) -> Result<Vec<String>, Box<dyn Error>> {
+    // Rounding: the deflection meets a law's argument to 1e-12 rad
+    // ([`deflected`]), a thousand times inside this.
+    const ANGLE_TOLERANCE: f64 = 1e-9;
+    let mut out = Vec::new();
+    let laws = cmc_laws(arm)?;
+    for law in &laws {
+        let (argument, _) = law.argument(arm, q);
+        let [low, high] = law.range;
+        if argument < low - ANGLE_TOLERANCE || argument > high + ANGLE_TOLERANCE {
+            out.push(format!(
+                "the CMC's measured angle of {} at {:.1}°, outside its measured range {:.1} to {:.1}°",
+                arm.coordinates[law.coordinate].name,
+                argument.to_degrees(),
+                low.to_degrees(),
+                high.to_degrees()
+            ));
+        }
+    }
+    for name in &THUMB[3..] {
+        let c = arm.coordinate(name).ok_or("no coordinate")?;
+        let [low, high] = arm.coordinates[c].range;
+        if q[c] < low - ANGLE_TOLERANCE || q[c] > high + ANGLE_TOLERANCE {
+            out.push(format!(
+                "{name} {:.1}° outside its range {:.1} to {:.1}°",
+                q[c].to_degrees(),
+                low.to_degrees(),
+                high.to_degrees()
+            ));
+        }
+    }
+    let limit = biomech_arm::passive_range::measured_to(arm).unwrap_or(f64::INFINITY);
+    for (muscle, norm) in common::lp::beyond_measured(arm, muscles, q)? {
+        out.push(format!(
+            "{muscle}'s fibres at l = {norm:.3}, beyond the passive curve's measured {limit} (persad2021)"
+        ));
+    }
     Ok(out)
+}
+
+/// Hand round H2w: the flags of [`outside_measured`] in one line for a
+/// test's print.
+fn flagged_line(flags: &[String]) -> String {
+    if flags.is_empty() {
+        "every reading within the measured ranges".into()
+    } else {
+        format!("OUTSIDE THE MEASURED RANGES: {}", flags.join("; "))
+    }
 }
 
 /// Hand H2h, decision 2: the muscles' capacity about each balanced
@@ -3038,13 +3127,15 @@ fn thumb_force(
     Ok((found, muscles, rows, goal, upper))
 }
 
-/// A push with the CMC deflected: the push, the pose and the rounds taken.
-type Deflected = (f64, DVector<f64>, usize);
+/// A push with the CMC deflected: the push, the pose, the rounds taken and
+/// (hand round H2w) the pose's flags ([`outside_measured`]).
+type Deflected = (f64, DVector<f64>, usize, Vec<String>);
 
 /// Hand H2h: [`thumb_force`] with the CMC free to deflect: solved, the CMC
 /// moved to where its laws carry the moments found ([`deflected`]), the
 /// load's point and direction taken again in the moved pose, until the CMC
-/// moves less than 0.05°. Returns the push, the pose and the rounds.
+/// moves less than 0.05°. Returns the push, the pose, the rounds and the
+/// pose's flags for the LP's muscles that are not blocked.
 #[allow(clippy::too_many_arguments)]
 fn thumb_force_deflected(
     arm: &Arm,
@@ -3062,7 +3153,7 @@ fn thumb_force_deflected(
     let mut q = start.clone();
     let mut last = None;
     for round in 1..=30 {
-        let (found, ..) = thumb_force(
+        let (found, muscles, ..) = thumb_force(
             arm,
             &q,
             coordinates,
@@ -3080,7 +3171,12 @@ fn thumb_force_deflected(
             .iter()
             .map(|&c| (moved[c] - q[c]).to_degrees().abs())
             .fold(0.0, f64::max);
-        last = Some((found.load, q.clone(), round));
+        let acting: Vec<String> = muscles
+            .into_iter()
+            .filter(|m| !blocked.contains(&m.as_str()))
+            .collect();
+        let flags = outside_measured(arm, &q, &acting)?;
+        last = Some((found.load, q.clone(), round, flags));
         if change < 0.05 {
             break;
         }
@@ -3193,7 +3289,9 @@ fn the_thumbs_force_at_its_ip_compared_with_li2003() -> TestResult {
             &along,
             &[],
         )?
-        .map_or((f64::NAN, 0), |(f, _, rounds)| (f, rounds));
+        .map_or((f64::NAN, 0, Vec::new()), |(f, _, rounds, flags)| {
+            (f, rounds, flags)
+        });
         // A diagnosis: with one coordinate held.
         let mut held = Vec::new();
         for (skip, name) in THUMB.iter().enumerate() {
@@ -3218,11 +3316,16 @@ fn the_thumbs_force_at_its_ip_compared_with_li2003() -> TestResult {
             &[],
             Restraint::Off,
         )?;
+        // Hand round H2w: whether the posture and the deflected pose stay
+        // within the measured ranges.
+        let in_posture = outside_measured(&arm, &q, &muscles)?;
         found.push(format!(
-            "{label} {force:.1} N (li2003thumbmotor {measured:.1}; with the CMC's restraint in the posture {posed:.1}, free to deflect {:.1} in {} rounds; with one held: {}); at li2003's force, by coordinate: {}",
+            "{label} {force:.1} N (li2003thumbmotor {measured:.1}; with the CMC's restraint in the posture {posed:.1}, free to deflect {:.1} in {} rounds; with one held: {}); the posture: {}; deflected: {}; at li2003's force, by coordinate: {}",
             free.0,
             free.1,
             held.join(", "),
+            flagged_line(&in_posture),
+            flagged_line(&free.2),
             capacities(&arm, &coordinates, &muscles, &rows, &goal, &upper, measured)
         ));
     }
@@ -3458,7 +3561,9 @@ fn the_thumb_tips_force_in_five_directions_against_valerocuevas2003() -> TestRes
                 &direction,
                 &[],
             )?
-            .map_or((0.0, 0, q.clone()), |(f, at, rounds)| (f, rounds, at));
+            .map_or((0.0, 0, q.clone(), Vec::new()), |(f, at, rounds, flags)| {
+                (f, rounds, at, flags)
+            });
             // Hand H2q: where the CMC deflected to, as its measured angles.
             let cmc = thumb_coordinates(&arm, 3)?;
             let deflected = CmcFrame::of(&arm)?
@@ -3474,18 +3579,26 @@ fn the_thumb_tips_force_in_five_directions_against_valerocuevas2003() -> TestRes
                 Restraint::Off,
             )?;
             println!(
-                "T-P3 {posture} {label}: {:.1} N with the CMC free to deflect ({} rounds; the CMC then at flexion {:.1}°, abduction {:.1}°, rotation {:.1}° as measured angles), {:+.2} SD of valerocuevas2003's {mean} ({sd}) N; without the CMC's restraint {off:.1} N, with it in the posture {posed:.1} N; at the measured force, by coordinate: {}",
+                "T-P3 {posture} {label}: {:.1} N with the CMC free to deflect ({} rounds; the CMC then at flexion {:.1}°, abduction {:.1}°, rotation {:.1}° as measured angles; {}), {:+.2} SD of valerocuevas2003's {mean} ({sd}) N; without the CMC's restraint {off:.1} N, with it in the posture {posed:.1} N; at the measured force, by coordinate: {}",
                 free.0,
                 free.1,
                 deflected[0],
                 deflected[1],
                 deflected[2],
+                flagged_line(&free.3),
                 (free.0 - mean) / sd,
                 capacities(&arm, &coordinates, &muscles, &rows, &goal, &upper, mean)
             );
             if (free.0 - mean).abs() > sd {
                 misses.push(format!(
                     "{posture} {label} {:.1} N against {mean} ({sd})",
+                    free.0
+                ));
+            } else if !free.3.is_empty() {
+                // Hand round H2w: within 1 SD, but read outside the
+                // measured ranges: a fault pass, counted as a miss.
+                misses.push(format!(
+                    "{posture} {label} {:.1} N within 1 SD but outside the measured ranges",
                     free.0
                 ));
             }
@@ -3508,8 +3621,10 @@ fn the_thumb_tips_force_in_five_directions_against_valerocuevas2003() -> TestRes
 /// at zero (judgement: the paper gives neither); the ring at the midpoint
 /// of the MCP's and IP's centres; flexion the way that point moves as the
 /// MCP flexes, abduction the way it moves as the CMC abducts, both square
-/// to the phalanx; the envelope from 72 directions 5° apart.
-fn li2004_envelope(arm: &Arm, blocked: &[&str]) -> Result<(f64, [f64; 4]), Box<dyn Error>> {
+/// to the phalanx; the envelope from 72 directions 5° apart. Hand round
+/// H2w: also each direction whose reading is outside the measured ranges
+/// ([`outside_measured`]), with its flags.
+fn li2004_envelope(arm: &Arm, blocked: &[&str]) -> Result<Envelope, Box<dyn Error>> {
     let q = thumb_posed(arm, -20.0, [0.0, 0.0, 0.0, 15.0, 0.0, 0.0])?;
     let coordinates = thumb_coordinates(arm, 5)?;
     let skeleton = arm.model.skeleton();
@@ -3540,6 +3655,7 @@ fn li2004_envelope(arm: &Arm, blocked: &[&str]) -> Result<(f64, [f64; 4]), Box<d
     };
     let steps = 72;
     let mut radii = Vec::with_capacity(steps);
+    let mut flagged = Vec::new();
     for k in 0..steps {
         let angle = std::f64::consts::TAU * k as f64 / steps as f64;
         let direction = |q: &DVector<f64>| -> Result<Vector3<f64>, Box<dyn Error>> {
@@ -3555,21 +3671,51 @@ fn li2004_envelope(arm: &Arm, blocked: &[&str]) -> Result<(f64, [f64; 4]), Box<d
             &direction,
             blocked,
         )?;
-        radii.push(found.map_or(0.0, |(f, _, _)| f));
+        if let Some((_, _, _, flags)) = &found {
+            if !flags.is_empty() {
+                flagged.push(format!("{}°: {}", 5 * k, flags.join(", ")));
+            }
+        }
+        radii.push(found.map_or(0.0, |(f, ..)| f));
     }
     let wedge = (std::f64::consts::TAU / steps as f64).sin() / 2.0;
     let area: f64 = (0..steps)
         .map(|k| radii[k] * radii[(k + 1) % steps] * wedge)
         .sum();
-    Ok((
+    Ok(Envelope {
         area,
-        [
+        quadrants: [
             radii[0],
             radii[steps / 4],
             radii[steps / 2],
             radii[3 * steps / 4],
         ],
-    ))
+        flagged,
+    })
+}
+
+/// [`li2004_envelope`]'s answer: the area (N²), the largest force each way
+/// (flexion, abduction, extension, adduction; N) and (hand round H2w) the
+/// directions read outside the measured ranges, with their flags.
+struct Envelope {
+    area: f64,
+    quadrants: [f64; 4],
+    flagged: Vec<String>,
+}
+
+impl Envelope {
+    /// The flagged directions in one line for a print.
+    fn flags(&self) -> String {
+        if self.flagged.is_empty() {
+            "every direction read within the measured ranges".into()
+        } else {
+            format!(
+                "{} of 72 directions OUTSIDE THE MEASURED RANGES: {}",
+                self.flagged.len(),
+                self.flagged.join("; ")
+            )
+        }
+    }
 }
 
 /// Hand H2h, T-P4 (R41a section 2.3): the thumb's force envelope at its
@@ -3580,18 +3726,23 @@ fn li2004_envelope(arm: &Arm, blocked: &[&str]) -> Result<(f64, [f64; 4]), Box<d
 #[test]
 fn the_thumbs_force_envelope_at_its_proximal_phalanx_against_li2004() -> TestResult {
     let arm = hand_arm()?;
-    let (area, quadrants) = li2004_envelope(&arm, &[])?;
+    let envelope = li2004_envelope(&arm, &[])?;
+    let (area, quadrants) = (envelope.area, envelope.quadrants);
     println!(
-        "T-P4: the envelope's area {area:.0} N² ({:+.2} SD of li2004block's 20,628 (7,747) N²); flexion {:.1}, abduction {:.1}, extension {:.1}, adduction {:.1} N",
+        "T-P4: the envelope's area {area:.0} N² ({:+.2} SD of li2004block's 20,628 (7,747) N²); flexion {:.1}, abduction {:.1}, extension {:.1}, adduction {:.1} N; {}",
         (area - 20_628.0) / 7_747.0,
         quadrants[0],
         quadrants[1],
         quadrants[2],
-        quadrants[3]
+        quadrants[3],
+        envelope.flags()
     );
+    // Hand round H2w: an area read outside the measured ranges would be a
+    // fault pass.
     assert!(
-        ((area - 20_628.0) / 7_747.0).abs() <= 1.0,
-        "the envelope's area {area:.0} N²"
+        ((area - 20_628.0) / 7_747.0).abs() <= 1.0 && envelope.flagged.is_empty(),
+        "the envelope's area {area:.0} N²; {}",
+        envelope.flags()
     );
     Ok(())
 }
@@ -3607,8 +3758,8 @@ fn the_thumbs_force_envelope_at_its_proximal_phalanx_against_li2004() -> TestRes
 #[test]
 fn the_median_block_takes_its_measured_share_of_the_thumbs_force() -> TestResult {
     let arm = hand_arm()?;
-    let (before, intact) = li2004_envelope(&arm, &[])?;
-    let (after, blocked) = li2004_envelope(
+    let whole = li2004_envelope(&arm, &[])?;
+    let block = li2004_envelope(
         &arm,
         &[
             "abductor_pollicis_brevis",
@@ -3616,6 +3767,8 @@ fn the_median_block_takes_its_measured_share_of_the_thumbs_force() -> TestResult
             "flexor_pollicis_brevis_superficial",
         ],
     )?;
+    let (before, intact) = (whole.area, whole.quadrants);
+    let (after, blocked) = (block.area, block.quadrants);
     let fall = |k: usize| {
         if intact[k] > 0.0 {
             100.0 * (1.0 - blocked[k] / intact[k])
@@ -3624,17 +3777,21 @@ fn the_median_block_takes_its_measured_share_of_the_thumbs_force() -> TestResult
         }
     };
     println!(
-        "T-P5: after the median block the envelope's area {after:.0} N² ({:+.2} SD of li2004block's 10,700 (4,474) N²), {:.1} per cent of before (li2004block 51.9); the force falls {:.1} (flexion; li2004block 33.5), {:.1} (abduction; 41.2), {:.1} (extension; 21.2), {:.1} per cent (adduction; 17.3)",
+        "T-P5: after the median block the envelope's area {after:.0} N² ({:+.2} SD of li2004block's 10,700 (4,474) N²), {:.1} per cent of before (li2004block 51.9); the force falls {:.1} (flexion; li2004block 33.5), {:.1} (abduction; 41.2), {:.1} (extension; 21.2), {:.1} per cent (adduction; 17.3); after the block {}",
         (after - 10_700.0) / 4_474.0,
         if before > 0.0 { 100.0 * after / before } else { f64::NAN },
         fall(0),
         fall(1),
         fall(2),
-        fall(3)
+        fall(3),
+        block.flags()
     );
+    // Hand round H2w: an area read outside the measured ranges would be a
+    // fault pass.
     assert!(
-        ((after - 10_700.0) / 4_474.0).abs() <= 1.0,
-        "the blocked envelope's area {after:.0} N²"
+        ((after - 10_700.0) / 4_474.0).abs() <= 1.0 && block.flagged.is_empty(),
+        "the blocked envelope's area {after:.0} N²; {}",
+        block.flags()
     );
     Ok(())
 }
@@ -3711,7 +3868,8 @@ type Of<'a, T> = dyn Fn(&DVector<f64>) -> Result<T, Box<dyn Error>> + 'a;
 /// thumb's MCP and IP and each touched finger's coordinates moved by least
 /// change until the pads meet again ([`pads_to`]), and again, until the
 /// CMC moves less than 0.05°. Returns the pinch, the pose, the muscles'
-/// forces, the CMC's passive moments and the rounds taken. Hand H2o: the
+/// forces, the CMC's passive moments, the rounds taken and (hand round
+/// H2w) the pose's flags ([`outside_measured`]). Hand H2o: the
 /// pads meet again by the least change in `spread`, the posture's spreads
 /// of those coordinates ([`PinchPosture::weights`]).
 #[allow(clippy::type_complexity)]
@@ -3729,6 +3887,7 @@ fn deflected_pinch(
         Vec<(String, f64)>,
         Vec<(usize, f64)>,
         usize,
+        Vec<String>,
     ),
     Box<dyn Error>,
 > {
@@ -3755,7 +3914,9 @@ fn deflected_pinch(
             .iter()
             .map(|&c| (moved[c] - q[c]).to_degrees().abs())
             .fold(0.0, f64::max);
-        last = Some((force, q.clone(), pattern, passive, round));
+        let muscles: Vec<String> = pattern.iter().map(|(m, _)| m.clone()).collect();
+        let flags = outside_measured(arm, &q, &muscles)?;
+        last = Some((force, q.clone(), pattern, passive, round, flags));
         if change < 0.05 {
             break;
         }
@@ -4091,7 +4252,7 @@ fn the_thumbs_pinches_against_the_norms() -> TestResult {
         );
         // Hand H2h, decision 1: the CMC free to deflect under the pinch.
         let weights = posture.weights()?;
-        let (force, at, pattern, passive, rounds) =
+        let (force, at, pattern, passive, rounds, flags) =
             match deflected_pinch(&arm, &q, contact, on, thickness, &weights[3..]) {
                 Ok(found) => found,
                 Err(error) => {
@@ -4129,7 +4290,8 @@ fn the_thumbs_pinches_against_the_norms() -> TestResult {
         let met = pad_gap(&arm, &at, on, thickness)?.norm();
         let facing = facing_miss(&arm, &at, on, thickness)?;
         println!(
-            "{name} pinch with the CMC free to deflect ({rounds} rounds): {force:.1} N = {:.2} kg ({:+.2} SD of the pooled {mean:.2} ({sd:.2}) kg; massywestropp2023, 18-25 y: men {} ({}), women {} ({}) kg); the CMC deflects {}; the pulps {:.2} mm from meeting, the contact {facing:.0}° from the thumb pulp's volar pole; {}",
+            "{name} pinch with the CMC free to deflect ({rounds} rounds; {}): {force:.1} N = {:.2} kg ({:+.2} SD of the pooled {mean:.2} ({sd:.2}) kg; massywestropp2023, 18-25 y: men {} ({}), women {} ({}) kg); the CMC deflects {}; the pulps {:.2} mm from meeting, the contact {facing:.0}° from the thumb pulp's volar pole; {}",
+            flagged_line(&flags),
             force / kg,
             (force / kg - mean) / sd,
             men.0,
@@ -4158,6 +4320,13 @@ fn the_thumbs_pinches_against_the_norms() -> TestResult {
         if (force / kg - mean).abs() > sd {
             misses.push(format!(
                 "{name} pinch {:.2} kg against {mean:.2} ({sd:.2})",
+                force / kg
+            ));
+        } else if !flags.is_empty() {
+            // Hand round H2w: within 1 SD, but read outside the measured
+            // ranges: a fault pass, counted as a miss.
+            misses.push(format!(
+                "{name} pinch {:.2} kg within 1 SD but outside the measured ranges",
                 force / kg
             ));
         }

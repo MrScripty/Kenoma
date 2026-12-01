@@ -833,6 +833,16 @@ Listed, not sent. J27 read the humerus's and ulna's axes on their shafts, as `bo
 | low | Bottlang M et al. (2000), the authors (`bottlang2000`) | Each specimen's β1 and β2 with its sex and age (not reported) | J27 1 | authors |
 | low | Carrillo et al. (2020), the authors (`carrillo2020`) | The specimens' gauge lengths (not reported), to state the band's toe in millimetres | J27 2 | authors |
 
+### 1.J28 From joint round J28 (a measured ulna, staged; J26's forearm-axis check read signed; `joints-j28.md`)
+
+Listed, not sent. J28 read the whole atlas ulna on the nine MULTIS donors: the forearm leans about 12° into varus from just below the coronoid. A measured ulna is staged (variant `measured-ulna`): the atlas ulna's shaft turned about the capitellum's centre. No rigid turn keeps both the radial head's place against the capitellum and its place in the ulna's radial notch; the turn keeps the measured first, and the PRUJ opens to 4.1 mm. 1.J27's CT request on the ulna's proximal angle stands, widened below.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | A CT study of the proximal radio-ulnar joint, by sex (search, then read; nothing registered) | The radial head's centre against the ulna's radial notch and against the capitellum, in the frontal plane of the flexion axis: the reshape's centre (MULTIS rough reading: the bones' least gap 0.60 ± 0.43 mm, the capitellum's centre −0.12 ± 1.12 mm lateral of the head's) | J28 1, 3 | literature search |
+| high | A CT study of the ulna's frontal-plane centreline in both sexes, more than nine arms (widens 1.J27's request) | The proximal shaft's valgus angulation below the coronoid and where it lies along the shaft: the band and the size of the turn from more than nine arms (MULTIS: 109.8 ± 4.3° over 10–25 %, 95.5 ± 4.4° over 25–75 %) | J28 1 | literature search |
+| medium | Van Roy P et al. (2005) full text (`vanroy2005`) | The carrying angle's landmarks and posture, to read the model's shoulder–elbow–wrist reading like for like (the staged ulna: 8.8°) | J28 4 | library |
+
 ### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
 
 Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them (still closed; E3's helper found no open copy of either).
@@ -861,6 +871,16 @@ Listed, not sent. E3's Murray 2002 Fig. 5 request is done (`a_murray2002_fig5_tr
 | high | A new measurement: the supinator's humeral and ulnar parts' masses, fibre lengths and cross-sections apart, in fresh-frozen arms of both sexes | The split of the supinator's force between its parts, which no study has measured (Ettema assumed a third humeral) | E4 3 | a cadaver anatomy group |
 | medium | Ettema GJC et al. (1998) the S-p screw's place (`ettema1998`; with E3's coordinate request) | Where the proximal supinator string started on the humerus ('the most proximally placed fibre bundle'): the model's line from the ligament's centre turns the elbow by 0.1 mm, Ettema's strings by 4.5 to 21.8 mm | E4 3 | authors |
 | medium | Calixto Ballesteros LF et al. (2015) (`calixto2015`) per-elbow distances with SDs | The superficial and deep heads' humeral origins relative to ECRB's, given only as ranges | E4 3 | the authors |
+
+### 1.H2w From hand round H2w (the thumb's extrapolated strengths; the curl past its start; `hand-h2w.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Kalshoven JM et al. (2024) (`kalshoven2024`): the 20 combined (multidirectional) tests per specimen, with each specimen's sex (5 M, 5 F) | The CMC's moment when flexion and abduction are combined: whether the base can sit at two range ends at once, which the model's three independent laws allow | H2w 1.4 | the authors |
+| high | A new measurement: the thumb CMC's passive range at 1 N·m in combined directions with the axial rotation free (or set at its measured ends), in cadaver or living thumbs, women and men | Whether a living base reaches extension, abduction and internal rotation together; the model's yielding base reaches that corner, where its adductor is stretched to twice its optimal fibre length | H2w 1.4 | a hand biomechanics group |
+| medium | A new measurement (or a source found by search): the adductor pollicis's fibre or sarcomere length across the CMC's range, women and men, with the posture stated | Whether the model's adductor operating range (up to l 2.08 with Kalshoven's ranges taken together) is the muscle's; the passive curve is measured only to l 1.344 (`persad2021`) | H2w 1.4 | literature search, then a surgical group |
 
 ## 2. Open items our tools were blocked from
 

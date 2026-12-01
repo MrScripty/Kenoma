@@ -97,8 +97,38 @@ impl BoneMap {
     }
 }
 
+/// Which bones the map leads to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// Own-mesh stage 3: the MULTIS mean bones (variant `mean-bones`).
+    Mean,
+    /// Joint round J28: the atlas's bones with the ulna's shaft turned to
+    /// the measured angle (`crate::ulna_shape`, variant `measured-ulna`).
+    Reshaped,
+}
+
+impl Kind {
+    /// The bones' name in the build report.
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::Mean => "the mean bones",
+            Kind::Reshaped => "the reshaped ulna",
+        }
+    }
+
+    /// The variant that builds them.
+    pub fn variant(self) -> &'static str {
+        match self {
+            Kind::Mean => "mean-bones",
+            Kind::Reshaped => "measured-ulna",
+        }
+    }
+}
+
 /// The mean bones and the map of the atlas onto them.
 pub struct MeanBones {
+    /// Which bones these are.
+    pub kind: Kind,
     /// The placed mean bones by atlas file.
     meshes: BTreeMap<String, TriangleMesh>,
     maps: Vec<(String, BoneMap)>,
@@ -113,8 +143,10 @@ pub struct MeanBones {
     /// What the report says about the bones.
     pub notes: Vec<String>,
     /// Own-mesh stage 4a: where the fits re-run on the mean bones are
-    /// committed, from the repository root (`<directory>/fits`).
-    refits: String,
+    /// committed, from the repository root (`<directory>/fits`); none for
+    /// the reshaped ulna, whose contact files are carried exactly (the
+    /// joints they describe move rigidly).
+    refits: Option<String>,
 }
 
 fn read_bytes(path: &Path) -> Result<Vec<u8>, BuildError> {
@@ -245,7 +277,8 @@ impl MeanBones {
         let fixed = merged(&fixed.into_iter().map(|(_, m)| m).collect::<Vec<_>>())?;
         let hand = merged(&hand.into_iter().map(|(_, m)| m).collect::<Vec<_>>())?;
         Ok(Self {
-            refits: format!("{directory}/fits"),
+            kind: Kind::Mean,
+            refits: Some(format!("{directory}/fits")),
             meshes,
             maps,
             fixed,
@@ -254,6 +287,57 @@ impl MeanBones {
             hand_files,
             hand_rotation,
             hand_translation,
+            notes,
+        })
+    }
+
+    /// Bones given as maps of their atlas surfaces (joint round J28): for
+    /// each of the three atlas files, its surface as the builder has it
+    /// (`template`) and where each vertex goes (`mapped`); the hand's bones
+    /// move by `hand_motion` (`R x + t`); the thorax's (`fixed`) stay.
+    pub fn from_maps(
+        kind: Kind,
+        bones: Vec<(String, TriangleMesh, Vec<Vector3<f64>>)>,
+        fixed: Vec<(String, TriangleMesh)>,
+        hand: Vec<(String, TriangleMesh)>,
+        hand_motion: (Matrix3<f64>, Vector3<f64>),
+        notes: Vec<String>,
+    ) -> Result<Self, BuildError> {
+        let mut meshes = BTreeMap::new();
+        let mut maps = Vec::new();
+        for (file, template, mapped) in bones {
+            if mapped.len() != template.vertices().len() {
+                return Err(atlas_error(format!("{file}: the map has the wrong length")));
+            }
+            let placed = TriangleMesh::new(mapped.clone(), template.triangles().to_vec())
+                .map_err(|error| atlas_error(format!("{file}: {error}")))?;
+            let tree =
+                Bvh::build(&template).map_err(|error| atlas_error(format!("{file}: {error}")))?;
+            meshes.insert(file.clone(), placed);
+            maps.push((
+                file,
+                BoneMap {
+                    tree,
+                    template,
+                    mapped,
+                },
+            ));
+        }
+        let fixed_files = fixed.iter().map(|(f, _)| f.clone()).collect();
+        let hand_files = hand.iter().map(|(f, _)| f.clone()).collect();
+        let fixed = merged(&fixed.into_iter().map(|(_, m)| m).collect::<Vec<_>>())?;
+        let hand = merged(&hand.into_iter().map(|(_, m)| m).collect::<Vec<_>>())?;
+        Ok(Self {
+            kind,
+            refits: None,
+            meshes,
+            maps,
+            fixed,
+            fixed_files,
+            hand,
+            hand_files,
+            hand_rotation: hand_motion.0,
+            hand_translation: hand_motion.1,
             notes,
         })
     }
@@ -444,11 +528,18 @@ fn write_fit_inputs(
         };
         for (_, file) in BONES {
             let mesh = atlas.mesh(file)?;
-            let mut text = format!(
-                "# The variant mean-bones' {file} (own-mesh stage 4a fit input, frame `{frame}`), atlas \
-                 axes, mm. Written by `cargo run -p arm_builder -- --variants`; do not edit.\n\
-                 # Derived from MULTIS (Cleveland Clinic Foundation, simtk.org/projects/multis), CC BY 4.0.\n"
-            );
+            let mut text = match bones.kind {
+                Kind::Mean => format!(
+                    "# The variant mean-bones' {file} (own-mesh stage 4a fit input, frame `{frame}`), atlas \
+                     axes, mm. Written by `cargo run -p arm_builder -- --variants`; do not edit.\n\
+                     # Derived from MULTIS (Cleveland Clinic Foundation, simtk.org/projects/multis), CC BY 4.0.\n"
+                ),
+                Kind::Reshaped => format!(
+                    "# The variant measured-ulna's {file} (joint round J28, frame `{frame}`), atlas axes, mm. \
+                     Written by `cargo run -p arm_builder -- --variants`; do not edit.\n\
+                     # Derived from BodyParts3D (DBCLS), CC BY 4.0.\n"
+                ),
+            };
             for p in mesh.vertices() {
                 let a = to_frame(p);
                 text.push_str(&format!("v {:.6} {:.6} {:.6}\n", a.x, a.y, a.z));
@@ -473,8 +564,10 @@ fn write_fit_inputs(
             &directory.join("landmarks.json"),
             &serde_json::json!({
                 "note": format!(
-                    "The variant mean-bones' landmarks carried onto the mean bones, frame `{frame}`, \
-                     atlas axes, m (radii mm)."
+                    "The variant {}' landmarks carried onto {}, frame `{frame}`, \
+                     atlas axes, m (radii mm).",
+                    bones.kind.variant(),
+                    bones.kind.name()
                 ),
                 "landmarks": marks,
                 "radii_mm": radii,
@@ -550,8 +643,8 @@ pub fn write_variant_files(
     let bones = atlas
         .mean_bones()
         .ok_or_else(|| atlas_error("the variant's atlas is not on the mean bones"))?;
-    let refits_name = bones.refits.as_str();
-    let refits = root.join(refits_name);
+    let refits_name = bones.refits.clone().unwrap_or_default();
+    let refits = bones.refits.as_ref().map(|name| root.join(name));
     for name in ["ligament-spec.toml", "cartilage-spec.toml"] {
         let to = out.join(name);
         std::fs::copy(arm_directory.join(name), &to)
@@ -560,65 +653,49 @@ pub fn write_variant_files(
     // The windows that pick the humerus's joint surfaces were set by eye on
     // the atlas humerus, in millimetres about the elbow's centre; on the
     // mean humerus they are scaled by the map's local size about the
-    // trochlea's centre (constructed).
-    let scale = bones.scale_at(&frames.elbow, ELBOW_WINDOW_REACH)?;
+    // trochlea's centre (constructed). The reshaped ulna keeps the atlas
+    // humerus, so its windows and crest are the committed ones.
     let spec_path = arm_directory.join("elbow-spec.toml");
     let mut elbow_spec: toml::Value = toml::from_str(&crate::read(&spec_path)?)?;
-    let fit = elbow_spec
-        .get_mut("fit")
-        .and_then(toml::Value::as_table_mut)
-        .ok_or_else(|| atlas_error("elbow-spec.toml has no [fit]"))?;
-    for key in [
-        "trochlea_along_mm",
-        "trochlea_within_mm",
-        "capitellum_along_mm",
-        "capitellum_shell_mm",
-    ] {
-        let scaled = match fit.get(key) {
-            Some(toml::Value::Float(x)) => toml::Value::Float(x * scale),
-            Some(toml::Value::Array(list)) => toml::Value::Array(
-                list.iter()
-                    .map(|v| toml::Value::Float(v.as_float().unwrap_or(f64::NAN) * scale))
-                    .collect(),
-            ),
-            _ => return Err(atlas_error(format!("elbow-spec.toml [fit] has no `{key}`"))),
-        };
-        fit.insert(key.to_string(), scaled);
-    }
-    // The mean trochlea's lateral ridge is smoothed away by the averaging:
-    // its profile has the medial crest only. The lateral crest is then taken
-    // as far lateral of the groove's deepest point as the atlas's lies,
-    // scaled (constructed).
-    let (committed_atlas, committed_frames) = committed;
-    let beyond =
-        crate::elbow::lateral_crest_from_groove(committed_atlas, arm_directory, committed_frames)?;
-    fit.insert(
-        "lateral_crest_from_groove_mm".to_string(),
-        toml::Value::Float(beyond * 1e3 * scale),
-    );
-    // Own-mesh stage 4a: the values of the elbow's specification that the
-    // joint rounds fitted on the atlas (the forearm axis's distal point,
-    // joint round 17; the radial play's head, joint rounds 16-17), fitted
-    // again on the mean bones by the same rules (`refits/elbow-spec.toml`,
-    // `tools/research/ownmesh4/`).
-    let overrides = refits.join("elbow-spec.toml");
-    let mut refitted_spec = Vec::new();
-    if overrides.exists() {
-        let found: toml::Value = toml::from_str(&crate::read(&overrides)?)?;
-        merge_spec(&mut elbow_spec, &found, "", &mut refitted_spec)?;
-    }
-    let text = toml::to_string(&elbow_spec)
-        .map_err(|error| atlas_error(format!("elbow-spec.toml: {error}")))?;
-    write_text(&out.join("elbow-spec.toml"), &text)?;
-    crate::elbow::build(atlas, out, definition, frames, false)?;
     let mut notes = Vec::new();
-    if !refitted_spec.is_empty() {
+    if bones.kind == Kind::Mean {
+        let scale = bones.scale_at(&frames.elbow, ELBOW_WINDOW_REACH)?;
+        let fit = elbow_spec
+            .get_mut("fit")
+            .and_then(toml::Value::as_table_mut)
+            .ok_or_else(|| atlas_error("elbow-spec.toml has no [fit]"))?;
+        for key in [
+            "trochlea_along_mm",
+            "trochlea_within_mm",
+            "capitellum_along_mm",
+            "capitellum_shell_mm",
+        ] {
+            let scaled = match fit.get(key) {
+                Some(toml::Value::Float(x)) => toml::Value::Float(x * scale),
+                Some(toml::Value::Array(list)) => toml::Value::Array(
+                    list.iter()
+                        .map(|v| toml::Value::Float(v.as_float().unwrap_or(f64::NAN) * scale))
+                        .collect(),
+                ),
+                _ => return Err(atlas_error(format!("elbow-spec.toml [fit] has no `{key}`"))),
+            };
+            fit.insert(key.to_string(), scaled);
+        }
+        // The mean trochlea's lateral ridge is smoothed away by the averaging:
+        // its profile has the medial crest only. The lateral crest is then taken
+        // as far lateral of the groove's deepest point as the atlas's lies,
+        // scaled (constructed).
+        let (committed_atlas, committed_frames) = committed;
+        let beyond = crate::elbow::lateral_crest_from_groove(
+            committed_atlas,
+            arm_directory,
+            committed_frames,
+        )?;
+        fit.insert(
+            "lateral_crest_from_groove_mm".to_string(),
+            toml::Value::Float(beyond * 1e3 * scale),
+        );
         notes.push(format!(
-            "elbow-spec.toml: re-fitted on the mean bones (own-mesh stage 4a; {refits_name}/elbow-spec.toml): {}.",
-            refitted_spec.join(", ")
-        ));
-    }
-    notes.push(format!(
         "elbow.json, elbow-seated.json, ligaments.json, cartilage.json: built again on the mean bones \
          from the committed elbow, ligament and cartilage specifications (their footprints, the \
          cartilage map and the seat follow the bones); the windows that pick the humerus's joint \
@@ -628,15 +705,56 @@ pub fn write_variant_files(
         beyond * 1e3 * scale,
         beyond * 1e3
     ));
+    } else {
+        notes.push(
+            "elbow.json, elbow-seated.json, ligaments.json, cartilage.json: built again on the reshaped \
+             ulna, the turned radius and the atlas humerus from the committed elbow, ligament and \
+             cartilage specifications (their footprints, the cartilage map and the seat follow the \
+             bones; the humerus's windows are the committed ones)."
+                .to_string(),
+        );
+    }
+    // Own-mesh stage 4a: the values of the elbow's specification that the
+    // joint rounds fitted on the atlas (the forearm axis's distal point,
+    // joint round 17; the radial play's head, joint rounds 16-17), fitted
+    // again on the mean bones by the same rules (`refits/elbow-spec.toml`,
+    // `tools/research/ownmesh4/`).
+    let overrides = refits.as_ref().map(|r| r.join("elbow-spec.toml"));
+    let mut refitted_spec = Vec::new();
+    if let Some(overrides) = overrides.filter(|o| o.exists()) {
+        let found: toml::Value = toml::from_str(&crate::read(&overrides)?)?;
+        merge_spec(&mut elbow_spec, &found, "", &mut refitted_spec)?;
+    }
+    let text = toml::to_string(&elbow_spec)
+        .map_err(|error| atlas_error(format!("elbow-spec.toml: {error}")))?;
+    write_text(&out.join("elbow-spec.toml"), &text)?;
+    crate::elbow::build(atlas, out, definition, frames, false)?;
+    if !refitted_spec.is_empty() {
+        notes.insert(
+            0,
+            format!(
+                "elbow-spec.toml: re-fitted on the mean bones (own-mesh stage 4a; {refits_name}/elbow-spec.toml): {}.",
+                refitted_spec.join(", ")
+            ),
+        );
+    }
 
     // The drawn ulna, in the atlas's axes and millimetres.
     let ulna = atlas.mesh(crate::ulna_length::ULNA)?;
     let to_atlas = crate::atlas::to_world_axes().transpose() * 1e3;
-    let mut text = String::from(
-        "# The right ulna as the variant mean-bones has it: the MULTIS mean ulna (own-mesh stage 3), \
-         in the atlas's axes, mm. Written by `cargo run -p arm_builder -- --variants`; do not edit.\n\
-         # Derived from MULTIS (Cleveland Clinic Foundation, simtk.org/projects/multis), CC BY 4.0.\n",
-    );
+    let mut text = String::from(match bones.kind {
+        Kind::Mean => {
+            "# The right ulna as the variant mean-bones has it: the MULTIS mean ulna (own-mesh stage 3), \
+             in the atlas's axes, mm. Written by `cargo run -p arm_builder -- --variants`; do not edit.\n\
+             # Derived from MULTIS (Cleveland Clinic Foundation, simtk.org/projects/multis), CC BY 4.0.\n"
+        }
+        Kind::Reshaped => {
+            "# The right ulna as the variant measured-ulna has it: the atlas ulna as built (joint rounds \
+             13 and 16), its shaft turned to the measured angle (joint round J28, crate::ulna_shape), in \
+             the atlas's axes, mm. Written by `cargo run -p arm_builder -- --variants`; do not edit.\n\
+             # Derived from BodyParts3D (DBCLS), CC BY 4.0.\n"
+        }
+    });
     for p in ulna.vertices() {
         let a = to_atlas * p;
         text.push_str(&format!("v {:.6} {:.6} {:.6}\n", a.x, a.y, a.z));
@@ -752,8 +870,7 @@ pub fn write_variant_files(
         // Own-mesh stage 4a: a file re-fitted on the mean bones by its joint
         // round's own rule (`tools/research/ownmesh4/`), committed beside the
         // mean bones, replaces the carried one, if it was fitted on this seat.
-        let refit = refits.join(name);
-        if refit.exists() {
+        if let Some(refit) = refits.as_ref().map(|r| r.join(name)).filter(|r| r.exists()) {
             let mut value = read_json(&refit)?;
             check_fitted_seat(&value, &variant_seat, &refit)?;
             if let Some(map) = value.as_object_mut() {
@@ -785,11 +902,18 @@ pub fn write_variant_files(
             value["head"]["axis"] = json_triple(&variant_seat.forearm_axis);
         }
         if let Some(note) = value["note"].as_str() {
-            value["note"] = serde_json::json!(format!(
-                "{note} Variant mean-bones (own-mesh stage 3): the positions carried from the atlas's \
-                 seat through the map onto the mean bones and the variant's seat; the fitted sizes kept \
-                 (not re-fitted on the mean bones)."
-            ));
+            value["note"] = serde_json::json!(match bones.kind {
+                Kind::Mean => format!(
+                    "{note} Variant mean-bones (own-mesh stage 3): the positions carried from the atlas's \
+                     seat through the map onto the mean bones and the variant's seat; the fitted sizes kept \
+                     (not re-fitted on the mean bones)."
+                ),
+                Kind::Reshaped => format!(
+                    "{note} Variant measured-ulna (joint round J28): the positions carried from the atlas's \
+                     seat through the reshape onto the variant's seat; the fitted sizes kept (the joints \
+                     move rigidly with the turned forearm)."
+                ),
+            });
         }
         write_json(&out.join(name), &value)?;
     }
@@ -806,7 +930,8 @@ pub fn write_variant_files(
         } else {
             format!(
                 "{name}: positions carried from the atlas's seat through the map to the variant's seat; \
-                 the fitted sizes kept (not re-fitted on the mean bones)"
+                 the fitted sizes kept (not re-fitted on {})",
+                bones.kind.name()
             )
         });
     }

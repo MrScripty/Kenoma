@@ -3546,3 +3546,29 @@ For the book lane (not done here):
 **Still to do:**
 - **`joints/surfaces.md`** and J26's still-to-do items stand.
 - **A figure** (optional): each donor's b1 and b2' with the atlas and the mean bones, from `tools/research/j27/out_axis_shaft.json`.
+
+## H2w — hand round H2w (the thumb's extrapolated strengths; the curl past its start; `reports/hand-h2w.md`)
+
+**Model values changed: none** (`arm.json` unchanged). Test-side and solver changes only: the CMC deflection search's branch guard, the thumb readings' flags, the Jacobian's inward column.
+
+**Done:**
+- **`arm/thumb.md`**: the check table's T-P4 (5,668 N², −1.93 SD; 39 of 72 directions flagged; the base's 5,557 given, since the chapter's 5,704 was stale) and T-P5 (3,108 N², 54.8 %, −1.70 SD; 48 flagged; the base's 2,800); new paragraph *Readings beyond the measured ranges* in *The joint's own restraint* (the branch jumps, 8 × 10¹⁸ N, the corner at −32.5° / 28.7° / 49.0°, l 2.08); a *What is next* bullet (the base's ranges together).
+- **`arm/fingers.md`**: the curl's row (starts; not run to its end; not known) and *The curl* rewritten (the Jacobian's nudge to 1.0000001; 10 ms numbers; 18 µs against 240 µs steps; about 17 hours); one sentence in *How the strength tests are solved* on the flags.
+- **`accuracy/disagreements.md`**, the staged thumb's T-P4/T-P5 line (it still quoted H2o's 7,218 and 3,274 N²): 5,668 and 3,108 N², and the flags.
+
+**Still to do:**
+- **`arm/limits.md`**, the line on the two passive curves (line 77): the strength tests too now say which readings rest on a muscle past 1.34 (the staged thumb's, hand round H2w).
+- **`accuracy/evidence.md`**: a method note: a numerical stop read as physiology (the curl's t = 0) and a solver landing on another branch of its angles (the thumb's deflection) are faults of the method, found by tracing the number back to its first wrong step.
+- **`muscle/force-length.md`**, after the measured-range bullet: the strength tests now flag, as the dynamic tests do, a muscle past l 1.344.
+
+## J28 — joint round J28 (a measured ulna, staged; J26's forearm-axis check read signed; `reports/joints-j28.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**: J26's *axes' distance* bullet (the angle had no side; the distance alone quoted); a J28 bullet block, **a measured ulna, staged** (the whole forearm 12° into varus below the coronoid; the fault pass; the rule; 95.3°, 93.7°, 8.8°, 8.5°; the cost: 2.9 mm at the PRUJ, the hand 44 mm, Kahmann 51.1 %, Smithson 78.1 %, varus membrane 55.7 %, a lost rest pose; staged until the set is replaced).
+- **`joints/forearm-rotation.md`**: a J28 bullet, *the forearm axis's side* (93.65 ± 4.73°; the model 82.8°; the staged ulna 93.7°; Kim 0.57 mm, Geyer 4.53 mm, Pfaeffle 20.5 %, Shepard 91 N on it).
+- **`accuracy/disagreements.md`**, *The seated elbow's axes and carrying angle*: the forearm-axis bullet (the fault pass) and the carrying-angle bullet (J28's reading and the staged ulna).
+- **`arm/bone-shapes.md`**, *The carrying angle*: J28's reading along the ulna and the staged measured ulna.
+
+**Still to do:**
+- **The check tables** (`joints/real-elbow.md`, `joints/forearm-rotation.md`) show the default; no row changes this round. If `measured-ulna` is adopted, every rig row and about 30 quoted numbers change (report section 4).
+- **A figure** (optional): the ulna's centreline in the frontal plane, the nine donors, the atlas and `measured-ulna`, from `tools/research/j28/out_ulna_profile.json`.

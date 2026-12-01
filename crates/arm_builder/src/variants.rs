@@ -82,6 +82,12 @@ struct Variant {
     /// deep veins and the seated elbow's contact files on those bones.
     #[serde(default)]
     bones: Option<String>,
+    /// Joint round J28: build on the atlas ulna with its shaft turned to the
+    /// measured angle (`[ulna_shape]` of `spec.toml` turned on,
+    /// `crate::ulna_shape`); the variant then writes the same files as one on
+    /// the mean bones.
+    #[serde(default)]
+    ulna_shape: bool,
     /// Elbow round E4: staged muscles of `spec.toml` (`staged`) built in
     /// this variant.
     #[serde(default)]
@@ -235,7 +241,17 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
                 ulna.correct_variance = false;
             }
         }
-        let reseated = if variant.carpus_seating.is_some() || variant.bones.is_some() {
+        if variant.ulna_shape {
+            let shape = spec.ulna_shape.as_mut().ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "variant `{}`: spec.toml has no [ulna_shape] to turn on",
+                    variant.name
+                ))
+            })?;
+            shape.on = true;
+        }
+        let carried = variant.bones.is_some() || variant.ulna_shape;
+        let reseated = if variant.carpus_seating.is_some() || carried {
             Some(crate::prepared_atlas(root, &spec)?)
         } else {
             None
@@ -295,7 +311,7 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             crate::arm_report(root, &definition, &spec, &skeleton, &built, &arm, atlas)?
         );
         crate::emit(&out.join("arm.json"), &json, false)?;
-        let report = if variant.bones.is_some() {
+        let report = if carried {
             // The committed atlas's frames, for what is carried from its fit.
             let mut committed: spec::Spec =
                 toml::from_str(&read(&arm_directory.join("spec.toml"))?)?;
@@ -311,7 +327,11 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
                 (committed_atlas, &committed_frames),
             )?;
             let mut report = report;
-            report.push_str("\n## Other files of the variant (own-mesh stage 3)\n\n");
+            report.push_str(if variant.ulna_shape {
+                "\n## Other files of the variant (joint round J28)\n\n"
+            } else {
+                "\n## Other files of the variant (own-mesh stage 3)\n\n"
+            });
             for note in notes {
                 report.push_str("- ");
                 report.push_str(&note);
