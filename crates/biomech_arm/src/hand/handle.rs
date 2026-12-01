@@ -311,6 +311,160 @@ impl Handle {
     }
 }
 
+/// How deep a pad closed onto the handle may lie in it (hand round H2u;
+/// judged: a hundredth of a millimetre, far below the pad's 6 mm and above
+/// the closing's rounding).
+pub const CLOSED_TOLERANCE: f64 = 1e-5;
+
+/// The step in which a joint is closed from the open end of its range
+/// before the touch is found by bisection (hand round H2u; judged: a
+/// degree, finer than any pad's sweep across the handle).
+const CLOSING_STEP: f64 = 0.017_453_292_519_943_295;
+
+impl Handle {
+    /// One phalanx's pad against the handle in pose `q` (as
+    /// [`Handle::contacts`] gives it), and whether it lies on the handle's
+    /// far half along the squeeze.
+    fn pad_contact(
+        &self,
+        arm: &Arm,
+        q: &DVector<f64>,
+        body: &str,
+    ) -> Result<(PhalanxContact, bool), ArmError> {
+        let kinematics = arm.model.skeleton().kinematics(q)?;
+        let hand = arm
+            .body("hand")
+            .ok_or_else(|| invalid("the arm has no hand"))?;
+        let centre = arm.carried(hand, &self.centre, &kinematics)?;
+        let rotation = kinematics.rotation(hand.link)?;
+        let axis = rotation * self.axis;
+        let squeeze = rotation * self.normal;
+        let (a, b) = self.pad_line(arm, &kinematics, body)?;
+        let point = nearest_to_line(&a, &b, &centre, &axis);
+        let radial = (point - centre) - axis * axis.dot(&(point - centre));
+        let distance = radial.norm();
+        let normal = radial / distance.max(f64::EPSILON);
+        let far = normal.dot(&squeeze) > 0.0;
+        Ok((
+            PhalanxContact {
+                body: body.to_string(),
+                point,
+                normal,
+                gap: distance - self.radius,
+            },
+            far,
+        ))
+    }
+
+    /// Whether `body`'s pad touches or presses into the handle in pose `q`;
+    /// with `far_half` only on the half beyond the axis along the squeeze
+    /// (a two-bar dynamometer's moving bar: the near half is the space
+    /// between the bars, which holds nothing). Also the pad's gap.
+    fn pad_touches(
+        &self,
+        arm: &Arm,
+        q: &DVector<f64>,
+        body: &str,
+        far_half: bool,
+    ) -> Result<(bool, f64), ArmError> {
+        let (contact, far) = self.pad_contact(arm, q, body)?;
+        Ok((contact.gap <= 0.0 && (far || !far_half), contact.gap))
+    }
+
+    /// Hand round H2u: coordinate `coordinate` (a finger joint's flexion)
+    /// closed from the open end of its measured range until `body`'s pad
+    /// first touches the handle ([`Handle::pad_touches`]), every other
+    /// coordinate as in `q`: the angle, or `None` when the pad already
+    /// touches with the joint fully open, when no angle in the range brings
+    /// it onto the handle, or when it meets the handle more than
+    /// [`CLOSED_TOLERANCE`] deep (a two-bar handle's edge).
+    pub fn closed_joint(
+        &self,
+        arm: &Arm,
+        q: &DVector<f64>,
+        coordinate: usize,
+        body: &str,
+        far_half: bool,
+    ) -> Result<Option<f64>, ArmError> {
+        let [low, high] = arm.coordinates[coordinate].range;
+        let mut probe = q.clone();
+        let mut touches = |angle: f64| -> Result<(bool, f64), ArmError> {
+            probe[coordinate] = angle;
+            self.pad_touches(arm, &probe, body, far_half)
+        };
+        if touches(low)?.0 {
+            return Ok(None);
+        }
+        let mut open = low;
+        let mut shut = None;
+        while open < high {
+            let next = (open + CLOSING_STEP).min(high);
+            if touches(next)?.0 {
+                shut = Some(next);
+                break;
+            }
+            open = next;
+        }
+        let Some(mut shut) = shut else {
+            return Ok(None);
+        };
+        for _ in 0..60 {
+            let middle = 0.5 * (open + shut);
+            if touches(middle)?.0 {
+                shut = middle;
+            } else {
+                open = middle;
+            }
+        }
+        let (_, gap) = touches(shut)?;
+        Ok((gap >= -CLOSED_TOLERANCE).then_some(shut))
+    }
+
+    /// Hand round H2u: finger `finger` in pose `q` with its knuckle at
+    /// `mcp` (radians of flexion, undeviated), then its PIP and its DIP
+    /// each closed from the open end of its measured range until its
+    /// phalanx's pad touches the handle ([`Handle::closed_joint`]): the
+    /// finger wrapped round the handle, its middle and distal pads on it.
+    /// `None` when the knuckle lies outside its measured range, when the
+    /// PIP's or the DIP's range cannot bring its pad onto the handle, or
+    /// when the proximal pad then presses into the handle more than
+    /// [`CLOSED_TOLERANCE`] (with `far_half`, on the moving bar's half).
+    pub fn close_finger(
+        &self,
+        arm: &Arm,
+        q: &DVector<f64>,
+        finger: &str,
+        mcp: f64,
+        far_half: bool,
+    ) -> Result<Option<DVector<f64>>, ArmError> {
+        let coordinate = |joint: &str| -> Result<usize, ArmError> {
+            let name = format!("{finger}_{joint}");
+            arm.coordinate(&name)
+                .ok_or_else(|| invalid(format!("no coordinate {name}")))
+        };
+        let knuckle = coordinate("mcp_flexion")?;
+        let [low, high] = arm.coordinates[knuckle].range;
+        if !(low..=high).contains(&mcp) {
+            return Ok(None);
+        }
+        let mut out = q.clone();
+        out[knuckle] = mcp;
+        out[coordinate("mcp_deviation")?] = 0.0;
+        for (joint, bone) in [("pip_flexion", "middle"), ("dip_flexion", "distal")] {
+            let c = coordinate(joint)?;
+            match self.closed_joint(arm, &out, c, &phalanx(finger, bone), far_half)? {
+                Some(angle) => out[c] = angle,
+                None => return Ok(None),
+            }
+        }
+        let (contact, far) = self.pad_contact(arm, &out, &phalanx(finger, "proximal"))?;
+        if contact.gap < -CLOSED_TOLERANCE && (far || !far_half) {
+            return Ok(None);
+        }
+        Ok(Some(out))
+    }
+}
+
 /// The body after a finger phalanx, if any.
 fn next(body: &str) -> Option<String> {
     for finger in FINGERS {

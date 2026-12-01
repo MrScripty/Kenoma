@@ -4154,6 +4154,17 @@ Report: `reports/gpu1-cuda-solver.md`. Branch from `feature/accurate-arm-baselin
 - **Checks:** workspace (feature off) 1,528 passed, 66 failed (the base's), 141 ignored; with the GPU selected the same 66; with every system forced onto the GPU three more (two near-singular 60-node bodies at 2 × 10⁻¹¹ N, one CPU step-count pin). Clippy clean with and without the feature; WASM check clean; both builder checks pass; sources 2,587 ok; book built; labcheck 113 laboratories, 0 failed.
 - **Records:** roadmap ("Runs alongside"); `book-pass-numbers.md` "GPU1"; book `solving/linear-systems.md` "On the CPU or on the GPU"; README's optional-GPU build notes; sources `cudss-1.0` (new), `cudarc-0.19` (read level raised).
 
+## 2026-11-30 — Soft-tissue round ST5: the probe with the solver's own muscle, a transverse SWE check, the limb's sections (staged)
+
+- **Report:** `reports/soft-tissue-st5.md`. R49a section 4's steps 1–4, all staged (`TISSUE_SOFT`; default none). **Step 5 (the staged curl, T-A5, T-S11, T-B1, T-A6, passive stiffness against M1's gap) pending: tissue round 22 had not merged.**
+- **Step 1:** `gennisson2010` corrected to one volunteer (n = 1) in the registry, `tissue-spec.toml`, the register, `tissue_viscoelastic.rs` and `tissue/fibres.md`.
+- **Step 2:** the probe block's muscle is the solver's own (bricks; transversely isotropic matrix, μ_L 5.23 kPa, each muscle's r; R14c's Prony series at each trial's ramp, after the probe's measured rest at the preload, `tools/research/st5/probe_hold.py`; passive fibre law at the trials' posture from the line model; bulk 1e8 Pa). `FITTED_MUSCLE_SHEAR` removed. The block, probe and slip tests moved to `crates/biomech_arm/tests/`. T-F3 in plane strain: fat + muscle 562 / 1,079 / 315 / 398 against 591 ± 208 / 922 ± 391 / 315 ± 113 / 263 ± 102 mm/MPa; fat within at all four. **LA_P fails** (too compliant, 348–398 over four meshes); **LA_A's pass not counted** (rigid floor at the trials' 11.3 mm where the volume has 30.6 mm of muscle to the bones and membrane). R49a's elastic stand-in 0.249 reads 1.2–1.3× more compliant than the run at the rate. 3-D: not obtained (stopped after 9 h 30 min with one site still running; see the report).
+- **Step 3:** new standing `muscle_transverse_swe.rs` (T-M-transverse): biceps 3.66 kPa in 2.35–6.52, brachialis 1.43 in 1.10–3.36 (rate-matched at 300 Hz, the model's density): **passes**.
+- **Step 4:** `LimbSection` in the block (sections from `arm_volume --labels`, `models/arm/volume/probe-sections.json`; bones' hull and membrane held, deep fascia with resting tension, septa, table, active-set probe, settling). **UA_P 860 passes; LA_P 404 fails; LA_A no balance** (the first push after settling). Ignored test `the_limbs_sections_match_the_measured_compliance_behind_the_arm_and_on_the_forearm`.
+- **Costs (45 W, load 13–16):** plane strain 15–35 s a site; sections 5–7 min a site (settling 156–220 Newton iterations); 3-D over 9 h 30 min for four sites, unfinished.
+- **Checks:** workspace (measure, after merging `e319e91a`): 1,548 passed, **48 failed**, 142 ignored; this round's: T-F3's plane-strain test (honest: LA_P; LA_A not counted) and ST4's pads test (unchanged); the other 46 are the base's. New `muscle_transverse_swe` passes. Clippy (biomech_arm, all targets) clean; `arm_builder --check` and `--volume --check` pass (tissue.json and tissue-volume.json regenerated for the corrected notes); `sources.py check` 2,607 ok; book built; labcheck 113/0.
+- **Records:** chapter `arm/skin-and-fat.md` (section 6, section 10, summary), `tissue/fibres.md`, `arm/limits.md` (Fat), roadmap, book-pass items, `data-requests.md` 1.ST5. No new sources.
+
 ## 2026-11-30 — Joint round J21: the real elbow's curl past its contact law's overlap limit
 
 - **Report:** `reports/joints-j21.md`. Release build in its own `target/`, at 45 W with other lanes running; no wall times compared. One research helper.
@@ -4299,3 +4310,244 @@ Branch `worktree-agent-aa0a05ab50fa80939`, fast-forwarded to `feature/accurate-a
 - **Found:** the mean-bones variant stops building on J24's seat (stage 4a's `elbow-druj.json` fitted on another seat).
 - **Checks:** `sources.py check` 2,631 ok. No Rust, book or proof file changed.
 - **Records:** `data-requests.md` 1.R52a; roadmap (elbow cartilage row); `reference/sources/r52a.toml` (`hackl2015rcl`).
+
+
+## 2026-11-30 — Joint round J25: the forearm seated where the capitellum's centre was measured against its axis
+
+Branch `worktree-agent-af8aea8a7bd96f293` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `c251f617` (R52a merged); `92157c78` merged before the workspace run. Report: `reports/joints-j25.md`. No helper; own `target/`, `measure` profile, 45 W, other lanes running (GPU2, T22, ST5).
+
+- **Check (measured, like for like):** `real_elbow_seating::capitellum_centre_against_the_forearm_axis_r52a`, C against the seated forearm axis at the nine MULTIS donors' mean, sexes equal: +0.33 ± 1.94 / +0.68 ± 0.77 mm, band ±1 SD (judged). Sex and size cannot be separated (r = −0.81 with head size). Base −1.61 / +3.27 (FAIL); mean-bones variant +0.12 / −0.33 (FAIL by 0.24 mm, independent).
+- **Adopted (derived seat):** `[seated.capitellum_offset]` (`multis-simtk`; register entries). The ulna's seat is the notch's fit made subject to C at that mean against the axis fitted on the moved bones (penalty raised in steps, three refits; miss < 0.01 mm). The proximal-point route would contradict `oki2019`. Against the notch's fit alone the forearm turns 5.25° and the radial head moves 2.74 mm; the notch's scatter is 0.48 → 0.70 mm rms. `reseat = false` reproduces J24 byte for byte.
+  - **Geometry:** dish 3.2° off the axis (was 18.9°), head on neck 4.3°, reference gap +0.31 mm (was −1.58).
+  - **Re-fitted by their committed scripts:** DRUJ contact (clearance 2.32 mm), olecranon stop (layer meets +1.23°, was −1.58°), membrane paths and restraints; `druj_axis.py` misfit 13.14 at no move.
+- **Fit rotation (owner's rule kept):** rigid least-gap spread over the arc 0.11 mm fitted at neutral (0.13 / 0.20 at ∓45°); J24's seat 1.96 (2.99 / 3.36). With the play, the 60° pre-load −0.155 → −0.032 mm. Printed in `elbow-seated-report.md`.
+- **Variant:** own-mesh stage 4a's DRUJ, olecranon and membrane fits re-run on J24's seat (`collect_fits.py`); it builds; `reseat = false` in its `fits/elbow-spec.toml`.
+- **Re-runs (base → J25):**
+  - **New honest failures** (all contacts valid): Smithson T4h share 64.1 → 78.8 % (44.8–70.8); T6h 12 → 7 of 12.
+  - **Fault pass removed:** `kim2011` 0.89 / 1.39 → 0.42 / 0.61 mm, FAIL.
+  - **Geyer:** +0.39 / −1.87 → +2.77 / −2.01 (supination now in band; along the axis +0.51 / −0.09).
+  - **Others:**
+    - Kahmann 68.5 %, invalid (olecranon at 54 %);
+    - Markolf 23.2 (invalid) / 71.4 / 82.0;
+    - T3o 56.1–61.3 % pass;
+    - olecranon −1.4° pass;
+    - relaxed rest 51.3°;
+    - T2's rigid option passes again.
+  - **Ignored and worse:** axes 0.3 mm apart (`veeger1997` about 4), carrying angle −1.9°. The model centres C on the flexion axis; the donors' C lies 1.9–4.3 mm off it (next question).
+- **Stiffening law (toggle):** not adopted. T3o 56.1–61.3 → 42.0–47.3 % (FAIL) and T6h 7 → 4 of 12 regress, valid. Curl 17.9 % on it.
+- **Checks:**
+  - workspace (measure) **1,555 passed, 51 failed, 144 ignored**: the 51 are E4's by-addition list, and the one more pass is the new check;
+  - clippy (`biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean;
+  - `arm_builder --check` and `--volume --check` pass;
+  - `sources.py check` 2,632 ok;
+  - `book/build.sh` built; labcheck 113, 0 failed.
+  - The tissue model is not reached (`tissue.json`, `arm.json`, `elbow.json` unchanged).
+- **Records:**
+  - `data-requests.md` 1.J25;
+  - `book-pass-numbers.md` "J25";
+  - roadmap (elbow cartilage row);
+  - register `seated.capitellum_offset.*`.
+
+## 2026-12-01 — Research lane R53a: the relaxed forearm muscles across their fibres
+
+- **Report:** `reports/r53a-forearm-cross-fibre-stiffness.md`. Low-resource lane: no cargo, build or tissue run; no constant, test or chapter changed. Arithmetic in `tools/research/r53a/r53a_mapping.py` (`out_r53a_mapping.txt`); searches through `tools/research/r53a/epmc.py`.
+- **Asked:** ST5's LA_P fails too compliant (398 / 404 against 263 ± 102 mm/MPa); the extensors under the probe carry brachialis's r 0.2696 (n = 1). Is there any cross-fibre measurement of the relaxed forearm muscles?
+- **Found:**
+  - **No extensor** has been measured across its fibres (SWE across the fibres, indentation or anisotropic MRE).
+  - **The FCR** is the only forearm muscle measured across its fibres (`yin2018swe`, abstract). With 10 M and 10 F, the pooled mean weights the sexes equally.
+    - Transverse-scan E 9.2 ± 1.6 kPa, μ_T 3.25 kPa at the model's density: **2.3× the model's 1.43 kPa**.
+    - Its along-fibre value is 2.1–2.2× the model's μ_L; its E_T/E_L is 0.26–0.28.
+  - **Extensors against flexors:** forearm MRE (`smith2023mre`, full; 11 M / 2 F, isotropic, 80 Hz) puts the extensors above the flexors (sign only). Along-fibre SWE gives ECR/FDP 1.19 (`romano2021`).
+  - **Forearm indentation** (`iivarinen2011`, `iivarinen2014`) does not resolve the muscle.
+- **Proposed (not applied):**
+  - The forearm extensors' and flexors' `matrix_transverse_ratio` **0.61** (extensors 0.51–0.86, flexors 0.51–0.72). It is derived from an analogue and is an abstract-only input, so it stays on the gap list until the full text or an extensor measurement replaces it. μ_L unchanged.
+  - Interpolated on ST5's runs, LA_P goes from 398 to about 316 mm/MPa (+0.52 SD; band 258–342). Any r ≥ 0.41 passes.
+  - The alternative, keeping r and raising μ_L to the extensors' along-fibre SWE, gives about 380 (still failing; not proposed).
+- **Question 2:**
+  - A per-site fitted ratio is not needed if the derived value is staged. That value is independent of MULTIS, so LA_P stays a check.
+  - A fitted one (about 0.84 to reach the mean) would make LA_P a calibration. The lead decides.
+- **Checks:** `sources.py check` 2,639 ok. No cargo, book build or labcheck (nothing they read changed).
+- **Records:**
+  - `reference/sources/r53a.toml` (7 new sources);
+  - `data-requests.md` 1.R53a (listed, never sent);
+  - roadmap soft-tissue bullet.
+
+## 2026-12-01 — Lane GPU2: the tissue's assembly on the GPU
+
+Report: `reports/gpu2-cuda-assembly.md`. Branch from GPU1's (`1bc71721`), merged with the feature branch at `e319e91a` and `2f1f765c`. 45 W throughout; the machine shared (load 8–21; from 2026-12-01 01:00 another repo's builds contended the CPU); one long run at a time; costs by counts and per-iteration times.
+
+- **Built:** `system_device.rs` (feature `cuda`): with `KENOMA_SOLVER=cuda` a system's bricks (ground substance, fibres, volume and aggregate laws), the Prony laws' bricks, the exact and positive stiffness, the assembly and the reduction to the tied nodes' unknowns run on the GPU in double precision; the fibre laws, volume laws and the other terms (contact, ties, sheets, interfaces; in groups side by side) on the host. `biomech_cuda`: `Bricks` and its kernels (`gpu/kernels/*.cu`, compiled by NVRTC 13.2 for `sm_120`, `--fmad=false`), `ShiftBase`/`factorise_shifted` (the Levenberg–Marquardt tries shift the matrix kept on the device), `transfer_bytes`. Supporting, behaviour-free on the CPU: `Solid::identity`, `EnergyTerm::viscoelastic`, accessors; `KENOMA_CUDA_ASSEMBLY=off`, `KENOMA_CUDA_ASSEMBLY_MIN_UNKNOWNS` (8,000).
+- **Found and fixed:** GPU1's covering patterns were recognised by their number of blocks (a layout could be taken for another system's pattern; twice per curl an entry was laid out twice). The CPU's `DirectSolver::matches` has the same count-only test: reported, not changed (the CPU is the reference).
+- **CPU unchanged:** 28 of 28 state files byte for byte (feature off; feature on with the CPU), before and after the last merge.
+- **Equivalence:** one evaluation equals the CPU's to 10⁻¹⁶–10⁻¹⁴ (energy bit for bit). The default curl on the GPU meets the claim and every contact check (0.40 / 0.53 / 0.53 mm), work +0.0001 J, ledger residual −0.151 J; it differs from the CPU default by 0.70°, 0.85 N·m, 43 N, 0.095 activation (end of hold −0.033°, −0.007 N·m), the CPU's own `lm=100.001` run by 0.83°, 0.95 N·m, 37 N, 0.086 (end −0.117°, −0.123 N·m). The CPU default fails the kept-pair check (1.04 mm); its perturbed run passes.
+- **Measured:** the default curl 3,940 s on the GPU against 9,902 s on the CPU (2.5×; the CPU run under the heavier load), 212 against 440 ms an iteration (2.1×); assembly 72 against 148 ms, trial 7.7 against 19.4 ms, factorisation 17 against 53 ms. **10× not reached.** On the merged base, setup and 12 steps (CPU contended): 341 against 682 s; about 20 MB each way copied per iteration (`transfer_bytes`, new).
+- **Checks:** workspace (feature off) 1,558 passed, 51 failed (the base's), 144 ignored; with `cuda` and `KENOMA_SOLVER=cuda` the same 51 and the lane's 6 GPU tests passing. Clippy clean with and without the feature; WASM check clean; `arm_builder --check` passes; sources 2,633 ok; book built; labcheck 113, 0 failed.
+- **Next (owner, 2026-12-01):** fewer transfers (the reduced matrix down and the triangle up again each iteration), the contact terms and fibre laws on the device; fewer covering patterns; a parallel eigendecomposition for the positive stiffness; batch runs.
+- **Records:** roadmap ("Runs alongside"); `book-pass-numbers.md` "GPU2"; book `solving/linear-systems.md` "Building the matrix on the card"; README's GPU notes; source `nvrtc-13.2` (new).
+
+## 2026-12-01 — Hand round H2u: the fingers' posture under load on a handle (staged off)
+
+- **Report:** `reports/hand-h2u.md`. No helper (the brief forbade sub-agents). 45 W, the machine shared (cargo `-j 2`); measure profile only.
+- **Research:** no finger angles on a two-bar handle, or against wrist flexion in a power grip, can be read (`caumes2019` did not report its index angles; `lee1991rim` closed). `goislard2023forcelength` read in full (9 M, 9 F; pinch and press: the index moves under 10–15° across wrist postures). Every grip posture source is men only.
+- **Code:** `biomech_arm::hand::Handle::closed_joint` and `close_finger` (a finger closed on the handle within its measured ranges); `GripPosture::under_load` and `solved_in` (`[hand.grip_posture] under_load = false`; `arm.json` unchanged); `hand_h2_grip`: `Posture`, `solve_posture` (the knuckle where the LP reads most), `grip_in`, `grip_with` and `Extras` (passive muscle forces, passive joint moments, the wrist held), `verified_largest` (search LPs checked against their balances), `two_bar_at`, `wrist_sweep`. `CHOICE_TOLERANCE` 1e-5 → 1e-4 (judged).
+- **Tests:** new `hand_h2_grip::the_grip_with_the_wrist_held_on_an_mie_handle_against_mogk2003` (measured posture 30.9 % at 45°, fails; solved 37.7 %, passes) and `…the_posture_solved_under_load_against_the_measured_grip_posture` (3 of 12 joints beyond 1 SD of `shimawaki2019`, fails); ignored diagnoses `diagnose_the_flexed_wrists_loss`, `survey_the_posture_solved_under_load`. T-G1, the two-bar test, Neumann and the ulnar block assert in the arm's own posture as before and print the other. Two-bar braced 30° loss 13.4 → 18.8 % (fails both); friction 20 → 44 %; Neumann 7 → 8 of 12. Nothing loosened, nothing re-pinned.
+- **Workspace** (before merging ST5): 1,555 passed, 53 failed, 146 ignored: J25's 51 and the two new tests; the two new ignored diagnoses. `biomech_labs`: 330 passed, 4 failed (base), 5 ignored.
+- **Recommendation:** keep the measured posture the default.
+- **Records:** `reference/sources/hand-h2u.toml` (2 new; `goislard2023forcelength` upgraded to full); data requests 1.H2u; roadmap; book-pass H2u; chapters fingers, grasp, disagreements.
+
+
+## 2026-12-01 — Hand round H2v: a robust LP for the hand tests; Di Domizio's splinted grip like for like
+
+- **Report:** `reports/hand-h2v.md`. No helper. 45 W, the machine shared (cargo `-j 2`); measure profile only.
+- **LP:** `biomech_arm/tests/common/lp.rs` now solves with `microlp` 0.8 (Apache-2.0, pure Rust, bounded dual simplex; a workspace dev-dependency of `biomech_arm` and `biomech_labs`) and checks every answer, panicking on failure: bounds and balances within 1e-9 of the row's largest term + 1e-9, a dual certificate (gap ≤ 1e-8), infeasibility confirmed by the least violation. H2u's `verified_largest` wrapper removed. New `hand_lp` (random problems against their vertices, Beale, the check refusing broken answers). `KENOMA_LP_LOG` / `KENOMA_LP_DUMP` and `tools/research/h2v/cross_check_lps.py` (HiGHS): 3,043 sampled LPs agree.
+- **Re-run of every hand test:** no verdict changed; no fault pass exposed. Moved (printed): H2 Kaufmann pull, measured posture 0 → 10.34 kgf (the old solver's sub-optimal answer), solved 14.84 → 16.53 kgf; the held measured posture at 45° now answers (179 N, 30.2 %); vertex muscle patterns in pinches. Largest imbalance over 22,546 answers 9.1e-11 N·m.
+- **`CHOICE_TOLERANCE`:** kept at 1e-4: the load sharing, not the LP, misses by up to 1.04e-5 of the grip (converged).
+- **Di Domizio:** `didomizio2008` read in full; Fig. 1 digitised from its pixels (`tools/research/h2v/`): splinted loss at 30° 23.1 %, free 35.8 % (5 F, 5 M). New tests, window 10 points, elbow 105°: `grasp::the_braced_grip_at_30_degrees_of_flexion_against_didomizio2008` (H1 23.9 %, passes); `hand_h2_grip::the_braced_grip_on_an_mie_handle_at_30_degrees_of_flexion_against_didomizio2008` (H2 measured 14.1 %, passes; solved 18.4 %). Bhardwaj's tests unchanged (fail). Disagreement recorded like for like in `accuracy/disagreements.md`.
+- **Workspace:** 1,564 passed, 53 failed, 148 ignored (H2u, J26, ST5 merged): the 53 are H2u's by name; the six new tests pass. `biomech_labs` 330 / 4 / 5 (as H2u). Clippy, `arm_builder --check` and `--volume --check`, `sources.py check` (2,642), the book and labcheck (113, 0 failed) pass.
+- **Records:** `r45a.toml` (`didomizio2008` updated); data requests 1.H2v; roadmap; book-pass H2v; chapters fingers, grasp, disagreements.
+
+## 2026-12-01 — Joint round J26: the capitellum against the flexion axis; Smithson's share traced
+
+Branch `worktree-agent-a265ed04a012b11d8` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `2f1f765c` (J25 merged); `40257d5b` (ST5) merged before the workspace run. Report: `reports/joints-j26.md`. No helper. Own `target/`, `measure` profile, 45 W; `-j 4`, then `-j 2` (coordinator, 2026-12-01: shared machine). Run under contention, so no wall times are compared.
+
+- **Measured** (`tools/research/j26/capitellum_flexion.py`, `capitellum_shape.py`; nine MULTIS donors, 4 F / 5 M, own-mesh stage 1 bones, no scan read; sexes equal):
+  - **Against the flexion axis this model's construction fits** (the trochlea's degree-6 profile and a ball centred on the axis, together): C lies +0.35 ± 0.15 mm anterior, +0.31 ± 0.12 mm distal (0.47 mm). Window against patch: within-donor SD 0.31 / 0.58 mm. Not resolved from zero.
+  - **Against the trochlea's own axis**: +0.08 ± 1.03 / +2.20 ± 0.84 mm. The capitellum's sagittal arcs sit 1.5–3.5 mm off it, and a ball fits 2–5 times better than a solid of revolution about it.
+  - **Axes to the humeral shaft** (medial reading): the construction 86.0 ± 3.2°, the trochlea's own 82.0 ± 3.9°; `bottlang2000` (full) 86.1 ± 2.5°, through the capitellum's sagittal centre. So the construction is the kinematic axis. J25's 1.9–4.3 mm was against R24a's both-joint axis.
+  - **The atlas**: 90.4° by the same rule (4.4° into varus of the donors), its window C −0.64 / −0.06 mm off the model's axis.
+- **Like for like (new check)**: the forearm and flexion axes on the donors, +0.03 ± 1.94 mm apart at 95.45 ± 1.95° (`veeger1997`'s 4 mm is one specimen; donor 009 reads 4.0 mm). `real_elbow_seating::forearm_axis_against_the_flexion_axis_multis_j26` passes at 97.3° / +0.33 mm. Veeger's test stays ignored; its message is updated.
+- **Staged, off**: `[seated.capitellum_flexion]` (+0.35 / +0.31 mm; register entries). It moves the seated ball 0.47 mm off the axis, radius refitted 10.09 mm. With it off, the builder writes J25's `elbow-seated.json` byte for byte.
+- **Re-runs, off → on** (the default seat is J25's):
+  - Smithson 78.8 → 83.4 %, T6h 7 → 2 of 12;
+  - Kahmann 66.9 → 59.3 %, invalid both (J25 quoted 68.5 %, another forearm's line);
+  - Markolf 71.4 / 82.0 / 23.2 → 78.1 / 87.9 / 32.9;
+  - Roth 1.34 / 0.72 → 1.10 / 0.56, invalid both;
+  - `kim2011` 0.42 / 0.61 → 0.42 / 0.62; `baeyens2006` 0.42; Geyer +2.77 / −2.01 → +2.64 / −1.99;
+  - T3o 56.1–61.3 → 56.2–61.7 %;
+  - axes 0.3 → 0.1 mm; carrying angle −1.9 → −1.5°;
+  - **new failures on**: the olecranon's stop at −0.4°, and `posterior_bundle_fan_against_r14l` (no rest pose);
+  - the atlas curl 26.0 %, FAIL, both.
+  - **Not to be default (judged).**
+- **Smithson traced** (`real_elbow_round9::t4h_load_line_traced_j26`, new, ignored):
+  - **Cause**: on J24's seat the radiocapitellar force stood 18–23° off the forearm axis (the dish 18.9°), and its sideways part loaded the ulna through the radio-ulnar joint. On J25's seat it stands 5–9° off. So J24's 64.1 % was partly a fault pass, and J25's failure is honest.
+  - **Ruled out**: the cartilage (uniform, congruent, small strain, stiffening: 78.8–79.6 %), the membrane's refit (78.3 %) and the load line (±4 mm: < 0.5 point; along the long axis 80.8 %).
+  - **Lead**: the forearm's transfer to the ulna (membrane 6.9 % against `pfaeffle2005`'s 19 %). Nothing was changed.
+- **Stiffening law (`stiffening:9`) on the default**: T4h 79.6 %, T6h 4 of 12, T3o 42.0–47.3 % FAIL. As J25's B; it stays off.
+- **Checks**:
+  - workspace (measure) **1,557 passed, 51 failed, 146 ignored**, after merging `40257d5b` (J25: 1,555 / 51 / 144). The new check adds a pass and the trace an ignored test; ST5's merge adds the rest;
+  - clippy (`biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean;
+  - `arm_builder --check` and `--volume --check` pass;
+  - the variant builds, and `collect_fits.py --check` passes;
+  - `sources.py check` 2,632 ok;
+  - book built; labcheck 113, 0 failed.
+  - The tissue model is not reached.
+- **Records**:
+  - `data-requests.md` 1.J26;
+  - `book-pass-numbers.md` "J26";
+  - roadmap (elbow cartilage row);
+  - register `seated.capitellum_flexion.*`.
+
+## 2026-12-01 — Soft-tissue round ST6: the forearm's cross-fibre ratio staged; why the anterior sections found no balance (staged)
+
+- **Report:** `reports/soft-tissue-st6.md`. The lead's decisions on R53a and ST5, steps 1–3 and 5. **Step 4 (the staged curl) not run: tissue round 22 had not merged** (last checked at `bb7f2f87`). No default changed. Measure profile, cargo `-j 2`, `RAYON_NUM_THREADS=4`, 45 W on a shared machine; costs by counts.
+- **Step 1:** `TISSUE_PATH` item `matrix-anisotropic:forearm` (off by default). The forearm's 24 line-model muscles (flexor and extensor compartments) take `tissue_viscoelastic::FOREARM_TRANSVERSE_RATIO` 0.61; every other muscle keeps its own.
+  - Flexors derived from `yin2018swe`'s FCR (abstract only; 10 M / 10 F). Band 0.51–0.72.
+  - Extensors an analogue, judged (`smith2023mre`, `romano2021`). Band 0.51–0.86.
+  - Not fitted to MULTIS. Registered (`code.toml`); abstract-only input on the gap list (rank 25). The register says the forearm's 0.2696 is brachialis's, carried from the upper arm.
+  - The probe reads it with `ST6_FOREARM=staged`.
+- **Step 2, T-F3** (plane strain; fat + muscle against 263 ± 102 at LA_P):
+  - LA_P off: 398.3, fails (+1.33 SD).
+  - LA_P on: **323.1, passes (+0.59 SD)**; 310–325 over five meshes, all inside (off: 348–398).
+  - Bands: r 0.51 → 333, 0.86 → 285.
+  - LA_A flat: 315 off, 281 on; not counted (the floor).
+  - Upper arm unchanged: 562 / 1,079.
+  - Limb's sections: UA_P 856 passes; LA_P 407 off (fails), **330 on (passes)**.
+  - T-M-transverse passes under both options (biceps 3.66, brachialis 1.43 kPa). FCR is printed (1.43 → 3.23 against `yin2018swe` 3.25, its own basis, not a check). Brachioradialis has no measurement.
+- **Step 3, anterior sections not resolved.** Neither fails at the first push.
+  - UA_A: ST5's contact held nodes the skin had slid up to 9.1 mm from the centre of a face 4 mm wide, and the active set cycled at 11.8 mm.
+  - LA_A: the ramp stopped after five failures in all at 16–19 mm (31 mm of soft muscle).
+  - Fixed in the default: the ramp counts failures in a row and caps the step's growth after one (flat block unchanged to the digit).
+  - New check: a reading with the superficial fat more than 0.1 mm below the deep fat on the probe's centre line is not counted (`LAYERS_CROSSED`).
+  - With the ramp fixed, LA_A reaches its peak only with the layers crossed: 51 mm off (66 mm push), 2.3 mm on. Not counted.
+  - `ST6_CONTACT=present` (a sensitivity: face and side walls, readout on the centre line):
+    - UA_A reaches its peak, crossed 8.6 mm;
+    - LA_A crossed 6.6 mm;
+    - UA_P and LA_P lose the preload.
+  - The pairing's reach at 4 mm (`ST6_REACH`) leaves the crossing in place.
+  - Cause traced to the membranous layer's tied-normal pairing under large slide, plus the probe's square edges: a solver question. No tolerance a measured test rests on was changed.
+- **Recommendation:** keep the forearm ratio staged until the staged curl (after T22) shows no measured check broken in the tissue arm (brachioradialis, pronator teres, ECRL, ECRB change); then make it the forearm's default, labelled analogue / abstract-only. Owner question: may a default rest on an abstract (`yin2018swe`) on a confirming curl alone?
+- **Checks:**
+  - Workspace (measure, after merging `bb7f2f87`): 1,561 passed, **53 failed**, 148 ignored (ST5: 1,548 / 48 / 142).
+  - This round's: T-F3's plane-strain test (honest: LA_P at the default ratio; LA_A not counted) and ST4's pads test (unchanged).
+  - The other 51 are in code this round does not reach (the base's list plus `real_elbow_round9` from the merged base).
+  - New `the_staged_forearm_ratio_reaches_the_forearm_only` passes; T-M-transverse passes under both options.
+  - Clippy (biomech_arm, all targets) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,642 ok; book built; labcheck 113 laboratories, 0 failed.
+- **Records:**
+  - chapters: `arm/skin-and-fat.md` (section 6, section 10, summary), `tissue/fibres.md`, `arm/limits.md` (Fat);
+  - roadmap, book-pass items;
+  - `data-requests.md` 1.ST6 (probe face geometry; MULTIS's side force by direction; LA_A's deep boundary).
+  - No new sources.
+
+## 2026-12-01 — Joint round J27: the humerus's axis as Bottlang read it; the carrying angle's source; the membrane's toe
+
+Branch `worktree-agent-abda9ac0260abb7cd` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `05e4fc99` (J26 and H2u merged). Report: `reports/joints-j27.md`. No helper. Own `target/`, `measure` profile, `-j 2`, one run at a time, 45 W, under contention; no wall times compared.
+
+- **Measured** (`tools/research/j27/axis_shaft.py`; nine MULTIS donors, 4 F / 5 M, own-mesh stage 1 bones, no scan read; sexes equal):
+  - `bottlang2000` (full, re-read) drew the humerus's axis through its diaphysis's centres (arms cut at mid-shaft), not through the shoulder. By that rule (sections 30–50 % of the length) the donors read **85.19 ± 2.94°** (F 85.87, M 84.51), the atlas **87.05°** (the builder 86.72°): inside 86.1 ± 2.5°.
+  - J26's 90.4° (the head to the epicondyles) and the test's 92.0° (the shoulder centre to the elbow centre) run through the head, which on the atlas lies **16.1 mm medial** of its diaphysis's line (donors −3.4 ± 5.8 mm). The test's construction reads 87.85 ± 3.09° on the donors.
+  - **The carrying angle between the diaphyses**: donors 10.28 ± 5.42° (F 12.15, M 8.40), Bottlang 8.5° (derived), the atlas **−2.7°** (−4.0° by the script). The ulna's diaphysis lies **84.0°** from the flexion axis at its medial end (donors 95.47 ± 4.39°; Bottlang 94.6 ± 3.8°): about 12° of the 14° shortfall. Turning the seated ulna 12° into valgus would about double its notch's scatter (0.64 → 1.13 mm; `ulna_valgus_seat.py`), so it is the atlas ulna's shape. The mean-bones variant reads 84.8°, 95.5° and +10.7°.
+- **Built**: the builder writes `seating.humeral_diaphysis` and `ulnar_diaphysis` to `elbow-seated.json` (not used by the model; `arm_builder` `elbow/diaphysis.rs`), and the report line.
+- **Tests**:
+  - new `real_elbow_seating::flexion_axis_against_the_humeral_diaphysis_bottlang_j27`: 86.72°, **pass**;
+  - new `ulnar_diaphysis_against_the_flexion_axis_bottlang_j27`: 84.00° against 87.0–102.2°, **FAIL** (counted);
+  - `flexion_axis_against_the_humeral_shaft_bottlang`: unchanged, still failing (92.0°), comment added;
+  - `carrying_angle_against_van_roy` (ignored): band now sexes equal, 14.15 ± 3.87° (6.4–21.9°; the men's 5.2–18.0° before); −1.9°, FAIL;
+  - new ignored `real_elbow_round9::membrane_transfer_against_pfaeffle_traced_j27`.
+- **The membrane**: J26's 6.9 % was the straight elbow's; in `pfaeffle2005`'s rig (neutral, 136 N; flexion not given) it was 6.7 / 11.8 / 13.6 / 15.7 % at 0 / 30 / 60 / 90°, following the radial head's rest gap (0.09 → 0.74 mm), where `markolf2000` found no flexion effect (recorded, not fixed).
+- **Measured correction, adopted**: the central band's toe ends at 1 % strain (`carrillo2020`, full: linear from 1 %; the oblique cords already took it), not 1 mm (2.0–2.7 % on the rods). `MEMBRANE_TOE_STRAIN`. J26 → J27: Pfaeffle at 90° 15.7 → 20.5 % (19); Shepard's gap 84 → 92 N (89); varus membrane 47.4 → 51.9 % (51–54); valgus 7.8 → 10.5 % (4.0–9, worse); Smithson 78.8 → 76.6 % (FAIL), T6h 7 → 8 of 12, T2h fails at 0° only; Kahmann 66.9 → 65.3 % (invalid); Markolf held / free 71.4 / 82.0 → 67.7 / 80.6 (FAIL); Roth, Solitro, Eckstein, `kim2011`, `baeyens2006`, the olecranon unchanged; Geyer's change 4.78 → 4.68 mm. **No verdict changed** (identical lists, the joint suites with ignored tests, default forearm). Seated elbow only: no tissue effect.
+- **Stiffening law (`stiffening:9`) on J27**: T4h 77.5 %, T6h 6 of 12, T3o 42.0–47.3 % FAIL. Stays off.
+- **Curl** (atlas elbow, CPU): 26.0 % against 0.25, FAIL, as J26.
+- **J26's axes quote corrected**: the like-for-like check prints −0.33 mm (J26 wrote +0.33); pass.
+- **Owner question**: a measured ulna for the default arm (the variant's, or the atlas ulna's shaft re-shaped to the donors' angle, staged), or the atlas ulna until the bones are replaced as a set.
+- **Checks**:
+  - workspace (measure) **1,560 passed, 54 failed, 149 ignored** (J26 1,557 / 51 / 146; H2u +2 failed +2 ignored; J27 +2 passed, +1 failed, +1 ignored; one pass more than addition, not traced by name);
+  - clippy (`biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean;
+  - `arm_builder --check` and `--volume --check` pass; `arm.json`, `elbow.json`, `tissue.json` unchanged;
+  - the variant builds, `collect_fits.py --check` passes;
+  - `sources.py check` 2,642 ok;
+  - book built; labcheck 113, 0 failed.
+- **Records**:
+  - `data-requests.md` 1.J27;
+  - `book-pass-numbers.md` "J27";
+  - roadmap (elbow cartilage row);
+  - registry: `bottlang2000`'s note (the axes' definition).
+
+## 2026-12-01 — Hand round H2w: the thumb's extrapolated strengths; the curl past its start; the workspace's untraced pass
+
+Branch `worktree-agent-aa024658ac52bb8e9`, fast-forwarded to `feature/accurate-arm-baseline` at `3b6b5f0a` (H2v, J27, ST6 merged). Report: `reports/hand-h2w.md`. No helper. Own `target/`, measure profile, cargo `-j 2`, `nice -n 10`, one run at a time, 45 W, under contention.
+
+- **Thumb capacities of 10¹²–10¹⁸ N (H2v's question 2)**: only in `hand_h2_grip`'s T-P4/T-P5 (to l 3.45, adductor oblique 7.9 × 10¹⁸ N; FPB deep, adductor transverse, APB next) and, mildly, T-P3 and the li2003 report (l ≤ 1.65). Cause: `deflected`'s full Newton steps on the CMC's measured (Euler) angles jumped to other branches (coordinates −215°, −564°, +580°). **Fixed**: steps ≤ 2° (`DEFLECTION_STEP`), an error if not met. Left: l 2.08 (1.5 × 10⁷ N) where the three CMC laws sit at their measured ends together (−32.5°, 28.7°, 49.0°), a combination `kalshoven2024` did not measure (each range with the others locked).
+- **Choice**: flag, not cap (M2's rule; no measurement past l 1.344). `outside_measured`: a CMC measured angle outside Kalshoven's range, the thumb MCP/IP outside range, or an LP muscle past l 1.344 (`common::lp::beyond_measured`); a flagged reading cannot pass T-P3, T-P4, T-P5 or the pinches. `capacity` bit-identical.
+- **Hand tests re-run** (ignored included): **no verdict changed; no fault pass exposed.** Moved: T-P4 5,557 → 5,668 N² (−1.95 → −1.93 SD; 39 of 72 directions flagged), T-P5 2,800 → 3,108 N² (−1.77 → −1.70 SD, 50.4 → 54.8 %; 48 flagged). T-P3, li2003, pinches: numbers unchanged (two T-P3 misses and li2003's deflected abduction flagged). `hand_h2`, `hand_h2k`, `hand_lp`, `grasp`: identical.
+- **`hand_h2_curl`**: fails identically on `d358d057` (before H2v's merge); present since H2d (its report saw the 1.0000001). Cause: `tr_bdf2`'s forward-difference Jacobian nudged the 10 saturated activations (clamped to 1) to 1 + 10⁻⁷, refused by the muscle model. **Fixed** in `biomech::integrate::difference_jacobian`: a column whose forward point leaves the domain is taken backward; the derivative's check unchanged; unit test added. The curl now runs: to 10 ms, 542 steps (6 rejected), stray 0.003°, margin 1.65; steps ~18 µs (H1 ~240 µs), so a whole run is ~17 h: not run, verdict not known. `KENOMA_CURL_UNTIL` added for bounded diagnoses (a bounded run never passes).
+- **The untraced pass (J27, H2v)**: GPU2's `biomech_cuda` `cholesky::a_shift_on_the_device_is_the_shift_on_the_host` (`75a1dbb5`, merged `b630cd0a`); J26's run predated GPU2's merge on its branch. Settled by comparing the J26 and H2v workspace logs test by test (`tools/research/h2w/diff_workspace_logs.py`).
+- **Workspace** (measure, 4 test threads): base `3b6b5f0a` **1,567 passed, 54 failed, 149 ignored** (J26 + H2u + J27 + ST6's one unit test + GPU2's one + H2v, every difference named); after **1,568 / 54 / 149** (+ the new `integrate` unit test). `biomech_labs` 330 / 4 / 5 (as H2v).
+- **Checks**: clippy (`biomech`, `biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; rustfmt clean on the changed files; `arm_builder --check` and `--volume --check` pass, `arm.json` unchanged; `sources.py check` 2,642 ok; book built (usual warnings); labcheck 113, 0 failed. Proofs not touched. After merging J28 (`bbf0dd3d`; append-only conflicts, both kept): `arm_builder` checks pass, `hand_h2` 11 / 1, sources 2,642 ok.
+- **Owner questions**: a coupled CMC restraint once the combined ranges are measured; the H2 curl's 17-hour run (overnight, or after a solver lane).
+- **Records**: `data-requests.md` 1.H2w; `book-pass-numbers.md` "H2w"; roadmap (hand H2w); chapters `arm/thumb.md`, `arm/fingers.md`, `accuracy/disagreements.md`.
+
+## 2026-12-01 — Joint round J28: a measured ulna, staged; J26's forearm-axis check read signed
+
+Branch `worktree-agent-a037cb86a52a53ff0` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `3b6b5f0a` (J27 and H2v merged). Report: `reports/joints-j28.md`. No helper. Own `target/`, `measure` profile, `-j 2`, 4 test threads, one run at a time, 45 W, under contention; no wall times compared.
+
+- **Measured** (`tools/research/j28/ulna_profile.py`; nine MULTIS donors, 4 F / 5 M, own-mesh stage 1 bones, no scan read; sexes equal): the atlas notch sits on the trochlea as the donors' do and its radial head stands where theirs does (20.6 against 19.9 ± 2.8 mm lateral of the groove), but from just below the coronoid the whole forearm leans about 12° into varus: the shaft 16.3° over 10–25 % of its length (−3.8 SD) to 6.6° over 75–90 %; the ulnar head 10.9 mm medial of the groove (donors 33.3 ± 18.3 mm lateral); the forearm axis, read signed, **81.9° against 93.65 ± 4.73°** (F 96.65, M 90.66).
+- **Fault pass corrected**: `real_elbow_seating::forearm_axis_against_the_flexion_axis_multis_j26` read the angle unsigned, so the atlas's 82.75° (varus) read as 97.25° and passed 95.45 ± 1.95°. Now signed, with the donors' signed band 93.65 ± 4.73°: **the default fails (82.75°, −2.3 SD), counted**; the distance part passes (−0.33 mm).
+- **Candidates**: (a) the mean-bones ulna in the atlas arm (ulna − radius 27.2 against 17.4 ± 2.5 mm; a notch sized for the mean trochlea on the atlas's; no rule for the atlas radius; every joint fit to redo): not built. (b) the atlas ulna's shaft turned: **recommended and built**.
+- **Built, staged, off**: `[ulna_shape]` (`spec.toml`, `on = false`), `crates/arm_builder/src/ulna_shape.rs`, variant **`measured-ulna`** (`variants.toml`). Every point of the ulna turns about the axis through the capitellum's centre square to the diaphysis and the flexion axis, by a quintic smoothstep share over 12.5–25 % of its length; the radius and hand turn rigidly by **10.10°** (derived: one secant step from 12.38° to the donors' 95.47°); the notch, the coronoid, the olecranon, the seat and the cartilage stay; every other surface and landmark is carried by the mean-bones machinery (`MeanBones::from_maps`, `Kind::Reshaped`; the DRUJ, olecranon and membrane files carried exactly). `tools/research/j28/reshape.py` derives the numbers.
+- **On**: b2' 95.26° (builder; script 95.18°), every shaft segment within 1.3 SD, the forearm axis 93.27° (script) / 93.67° (test), the carrying angle 8.8° seated (6.4–21.9°) and +8.54° between the diaphyses. Cost: the radial head 2.9 mm further from the ulna's radial notch (least bone gap 4.09 mm; donors 0.60 ± 0.43; atlas 2.05), the hand 44 mm lateral.
+- **Verdict changes, off → on**: pass on: the ulnar diaphysis, the signed forearm axis, the carrying angle (ignored test). Fail on: `real_elbow_round3::t2_rotation_sweep_of_the_dish` (no rest pose, default play, 30°, +45°); T2h also at 30°; `baeyens2006`'s printed mark at 80 N. Moved, same verdict: Kahmann 65.3 → 51.1 % (invalid both), Smithson 76.6 → 78.1 %, T6h 8 of 12, Markolf held / free 67.7 / 80.6 → 69.3 / 83.9 %, varus membrane 51.9 → 55.7 % (51–54), Roth released 0.72 → 0.68, Solitro's secant 0.48 → 0.35 (invalid both), Geyer 4.68 → 4.53 mm, `kim2011` 0.60 → 0.57 mm, Eckstein 56.1–61.3 % both, Pfaeffle 20.5 % both, Shepard 92 → 91 N, the olecranon −1.4 → −1.2°, the curl 25.96 → 25.84 %; Murray, Ettema, the triceps's Fig. 5, anconeus, `schmidt2019`, the DRUJ and wrist tests unchanged. Workspace on: 1,527 / 94 / 149 (41 newly fail: 28 quotes, 2 layout, 5 not valid, 2 internal, 2 carried constructions, 2 behaviour not traced: the shoulder's held arm strays 5.75°, the lab's weight curl stops 8.3 N·m short).
+- **Tissue**: `arm.json`, `elbow.json`, `tissue.json` unchanged (`--check`, `--volume --check`); the variant does not rebuild the tissue; tissue round 22 unaffected.
+- **Variants**: mean-bones builds, `collect_fits.py --check` passes; measured-ulna builds.
+- **Recommendation**: keep it staged; the default swap goes with the set (the lead's decision). Lead question: trace the lab's weight curl and the lost rest pose on the reshaped arm before adopting either variant. No owner question.
+- **Checks**: workspace (measure, off) **1,566 passed, 55 failed, 149 ignored** (J27 1,560 / 54 / 149; J28 +1 pass, the J26 check pass → fail; the other +6 passes H2v's and the base's, not traced by name); clippy (`arm_builder`, `biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,642 ok (six `[ulna_shape]` entries in `register/arm.toml`); book built; labcheck 113, 0 failed.
+- **Records**: `data-requests.md` 1.J28; `book-pass-numbers.md` "J28"; roadmap (elbow cartilage row). No new registry entries.

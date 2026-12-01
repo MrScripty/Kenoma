@@ -237,6 +237,13 @@ const NEWTON_ITERATIONS: usize = 8;
 
 /// The Jacobian of the derivative at `(t, y)` by forward differences, where
 /// `f0` is the derivative there.
+///
+/// A state on the edge of the derivative's domain (hand round H2w: a muscle
+/// held at full activation, 1, where an activation of 1 + 1e-7 is outside
+/// the muscle model's inputs) has no forward neighbour, so that column is
+/// taken by a backward difference instead, from inside the domain. Where
+/// the forward point is in the domain the Jacobian is unchanged; where
+/// neither is, the forward point's error is returned.
 fn difference_jacobian<E>(
     eval: &mut impl FnMut(f64, &DVector<f64>) -> Result<DVector<f64>, E>,
     t: f64,
@@ -249,7 +256,17 @@ fn difference_jacobian<E>(
         let delta = 1e-7 * y[column].abs().max(1e-3);
         let mut shifted = y.clone();
         shifted[column] += delta;
-        jacobian.set_column(column, &((eval(t, &shifted)? - f0) / delta));
+        let slope = match eval(t, &shifted) {
+            Ok(forward) => (forward - f0) / delta,
+            Err(outside) => {
+                shifted[column] = y[column] - delta;
+                match eval(t, &shifted) {
+                    Ok(backward) => (f0 - backward) / delta,
+                    Err(_) => return Err(outside),
+                }
+            }
+        };
+        jacobian.set_column(column, &slope);
     }
     Ok(jacobian)
 }
@@ -549,6 +566,45 @@ mod tests {
         } else {
             Ok(y * -100.0)
         }
+    }
+
+    /// A rise towards 1 whose derivative is undefined above 1, as a muscle's
+    /// activation is (hand round H2w).
+    fn rise_to_one(_: f64, y: &DVector<f64>) -> Result<DVector<f64>, &'static str> {
+        if y[0] > 1.0 {
+            Err("above one")
+        } else {
+            Ok(DVector::from_element(1, 10.0 * (1.0 - y[0])))
+        }
+    }
+
+    #[test]
+    fn a_state_on_the_edge_of_the_domain_gets_its_jacobian_from_inside() {
+        // At 1 the forward point 1 + 1e-7 is outside the domain: the
+        // column is the backward difference, the slope −10.
+        let mut eval = rise_to_one;
+        let edge = DVector::from_element(1, 1.0);
+        let f0 = DVector::from_element(1, 0.0);
+        let jacobian = difference_jacobian(&mut eval, 0.0, &edge, &f0);
+        assert!(matches!(&jacobian, Ok(j) if (j[(0, 0)] + 10.0).abs() < 1e-6));
+        // Inside the domain the forward difference is kept, bit for bit.
+        let inside = DVector::from_element(1, 0.5);
+        let f_inside = DVector::from_element(1, 5.0);
+        let forward = (rise_to_one(0.0, &DVector::from_element(1, 0.5 + 0.5e-7))
+            .unwrap_or_else(|_| DVector::from_element(1, f64::NAN))
+            - &f_inside)
+            / 0.5e-7;
+        let kept = difference_jacobian(&mut eval, 0.0, &inside, &f_inside);
+        assert!(matches!(&kept, Ok(j) if j[(0, 0)] == forward[0]));
+        // A state held at the edge integrates; the derivative check stays.
+        let tolerance = Tolerance {
+            absolute: 1e-12,
+            relative: 1e-9,
+        };
+        let held = tr_bdf2(&mut eval, 0.0, 1.0, &edge, tolerance, &mut |_, _| {});
+        assert!(matches!(held, Ok((end, _)) if end[0] == 1.0));
+        let outside = DVector::from_element(1, 1.0 + 1e-6);
+        assert!(tr_bdf2(&mut eval, 0.0, 1.0, &outside, tolerance, &mut |_, _| {}).is_err());
     }
 
     #[test]

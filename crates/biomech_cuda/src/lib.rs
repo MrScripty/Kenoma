@@ -8,7 +8,17 @@
 //! the CPU factorisation it also decides whether the matrix is positive
 //! definite, which the search's Levenberg–Marquardt shifts rely on.
 //!
-//! The crate knows nothing of the tissue: it takes the lower triangle of a
+//! It also evaluates the tissue's eight-node brick elements (`Bricks`, lane
+//! GPU2): their deformation, their ground substance's and fibres' stress and
+//! stiffness from fibre laws the caller evaluates, their mean-dilatation
+//! volume law and the Prony series laws of a step, and assembles their
+//! stiffness into a block sparse matrix and reduces it to the unknowns of
+//! tied nodes, all on the GPU in double precision, with kernels compiled at
+//! run time for the device (`gpu/kernels/*.cu`, NVRTC). Between the stages
+//! the caller supplies what varies (the fibre laws' values, the volume laws'
+//! coefficients, blocks of its own).
+//!
+//! The factorisation knows nothing of the tissue: it takes the lower triangle of a
 //! symmetric matrix in compressed columns and right-hand sides as plain
 //! numbers. `biomech` (feature `cuda`) adapts its block matrices to it.
 //!
@@ -27,13 +37,21 @@ pub use error::CudaError;
 
 #[cfg(feature = "cuda")]
 mod gpu;
+/// The brick element evaluated, assembled and reduced on the GPU (only with
+/// the `cuda` feature: its callers are themselves behind it).
 #[cfg(feature = "cuda")]
-pub use gpu::{device, timings, Device, Factor, SparseCholesky, Timings};
+pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses};
+#[cfg(feature = "cuda")]
+pub use gpu::{
+    device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,
+};
 
 #[cfg(not(feature = "cuda"))]
 mod stub;
 #[cfg(not(feature = "cuda"))]
-pub use stub::{device, timings, Device, Factor, SparseCholesky, Timings};
+pub use stub::{
+    device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,
+};
 
 /// The precision a factor is computed and stored in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

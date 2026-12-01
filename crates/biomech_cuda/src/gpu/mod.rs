@@ -1,16 +1,51 @@
 //! The GPU back end proper (feature `cuda`).
 
+mod bricks;
 mod cholesky;
 mod ffi;
+mod kernels;
+mod nvrtc;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
 use cudarc::driver::CudaContext;
 
-pub use cholesky::{timings, Factor, SparseCholesky, Timings};
+pub use bricks::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses};
+pub use cholesky::{timings, Factor, ShiftBase, SparseCholesky, Timings};
 
 use crate::CudaError;
+
+/// Bytes copied from the host to the device and back, over the process
+/// (relaxed atomic sums; see [`transfer_bytes`]).
+static BYTES_UP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static BYTES_DOWN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Counts `count` values of `T` copied to the device.
+pub(crate) fn sent<T>(count: usize) {
+    BYTES_UP.fetch_add(
+        (count * std::mem::size_of::<T>()) as u64,
+        std::sync::atomic::Ordering::Relaxed,
+    );
+}
+
+/// Counts `count` values of `T` copied back to the host.
+pub(crate) fn fetched<T>(count: usize) {
+    BYTES_DOWN.fetch_add(
+        (count * std::mem::size_of::<T>()) as u64,
+        std::sync::atomic::Ordering::Relaxed,
+    );
+}
+
+/// Bytes the back end has copied so far in this process: to the device,
+/// and back to the host (every copy of the factorisation's and the
+/// bricks' values, set-ups included).
+pub fn transfer_bytes() -> (u64, u64) {
+    (
+        BYTES_UP.load(std::sync::atomic::Ordering::Relaxed),
+        BYTES_DOWN.load(std::sync::atomic::Ordering::Relaxed),
+    )
+}
 
 /// The cuDSS release this back end is written against (`tools/cuda/`).
 const CUDSS_LIBRARY: &str = "libcudss.so.1";
@@ -47,6 +82,18 @@ impl Device {
             self.memory as f64 / 1e9,
             self.library.display()
         )
+    }
+
+    /// The directory cuDSS was loaded from, when it was loaded by path.
+    pub(crate) fn library_directory(&self) -> Option<&Path> {
+        self.library
+            .parent()
+            .filter(|directory| !directory.as_os_str().is_empty())
+    }
+
+    /// The device's compute capability, `(major, minor)`.
+    pub(crate) fn capability(&self) -> (i32, i32) {
+        self.capability
     }
 
     pub(crate) fn context(&self) -> &Arc<CudaContext> {

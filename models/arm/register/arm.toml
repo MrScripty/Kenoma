@@ -9971,3 +9971,81 @@ subjects = "model parameters for a 50th-percentile man"
 method = "model parameters as published"
 cohort = "holzbaur2005"
 used = true
+
+[[parameter]]
+key = "spec.toml:ulna_shape.diaphysis_deg"
+value = 95.47
+unit = "deg"
+quantity = "The ulna's diaphysis against the flexion axis's medial end (b2'), the target of the staged measured ulna (on = false)"
+derivation = "pooled"
+how = "Joint round J27 (tools/research/j27/axis_shaft.py) on the nine MULTIS in vitro arms' own-mesh stage 1 bones: a line through the centroids of 2 mm sections of the ulna, 25-75 % of its length, against the flexion axis the builder's construction fits (J26); the mean of the women's mean (98.02 +/- 0.72 deg, n 4) and the men's (92.91 +/- 4.99 deg, n 5), sexes weighted equally (owner, 2026-11-29); SD 4.39 deg, of the equal mixture."
+why = "bottlang2000 (read in full) measured the same angle on seven arms, 94.6 +/- 3.8 deg (180 - 85.4, its Fig. 4 drawn on the other side of the axis), sex and age not reported; the donors are read like for like by the model's own rules and keep each arm's sex. The atlas ulna reads 83.09 deg by the same rule (-2.8 SD); J28 found the whole atlas forearm leaning about 12 deg into varus below the coronoid (tools/research/j28/ulna_profile.py)."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "95.47 +/- 4.39 deg (sexes equal); F 98.02 +/- 0.72, M 92.91 +/- 4.99"
+subjects = "9 cadaver arms, 4 F / 5 M, 39-65 y, elbows near straight, no muscle load"
+method = "CT bone surfaces (our own-mesh stage 1 segmentation), J27's diaphysis rule against the builder's flexion axis"
+used = true
+[[parameter.candidates]]
+source = "bottlang2000"
+value = "180 - 85.4 = 94.6 +/- 3.8 deg (derived from the published 85.4)"
+subjects = "7 fresh-frozen cadaver arms, sex and age not reported"
+method = "AP radiographs, a line through the diaphysis's geometric centres against the average screw axis"
+used = false
+
+[[parameter]]
+key = "spec.toml:ulna_shape.turn_deg"
+value = 10.10
+unit = "deg"
+quantity = "The turn of the staged measured ulna's shaft, the radius and the hand into valgus (on = false)"
+derivation = "calibrated"
+how = "Joint round J28: the turn that brings the variant measured-ulna's diaphysis, read on its own seat, to diaphysis_deg. The donors' mean less the atlas's reading by the same rule, 95.47 - 83.09 = 12.38 deg, read 97.75 (J27's script) and 97.8 (the builder) once built (the ulna as built is extended at the olecranon and shortened at the head, and J25's seat, solved again, turned the ulna 1.1 deg further); one secant step, 12.38 - 2.28 = 10.10 deg, reads 95.18 and 95.3."
+why = "The measured quantity is the shaft's angle against the elbow's axis; the turn is the model's means of reaching it."
+evidence = "one source"
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "b2' 95.47 +/- 4.39 deg (sexes equal), the target"
+subjects = "9 cadaver arms, 4 F / 5 M, 39-65 y"
+method = "as diaphysis_deg"
+used = true
+
+[[parameter]]
+key = "spec.toml:ulna_shape.pivot_m"
+value = [0.0683865, 1.0451349, 0.2299834]
+unit = "m"
+quantity = "The point the staged measured ulna's turn is about: the capitellum's centre, in the builder's world frame of the bones as drawn"
+derivation = "constructed"
+how = "Joint round J28 (tools/research/j28/reshape.py): the seated elbow's capitellum centre (elbow-seated.json humeroradial.centre) pulled back through the default seat (seating.ulna), since the builder reshapes the bones before it seats the elbow."
+why = "A turn about the capitellum's centre keeps the radial head's dish on the capitellum and the capitellum's centre against the forearm axis (R52a's measurement, held by J25's seat). No rigid turn also keeps the radial head in the ulna's radial notch: the proximal radio-ulnar gap opens from 2.05 to 4.09 mm (MULTIS 0.60 +/- 0.43 mm, rough; data request 1.J28)."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:ulna_shape.axis"
+value = [-0.9526222, -0.2954373, -0.072303]
+unit = "1"
+quantity = "The direction of the staged measured ulna's turn, in the builder's world frame of the bones as drawn"
+derivation = "constructed"
+how = "Joint round J28 (tools/research/j28/reshape.py): square to the seated ulna's diaphysis (J27's rule) and the flexion axis, u x L, so a positive turn carries the shaft towards the axis's lateral end (valgus); pulled back through the default seat."
+why = "The turn changes the shaft's angle against the flexion axis and nothing else to first order."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:ulna_shape.along"
+value = [0.255397, -0.9605491, 0.1100812]
+unit = "1"
+quantity = "The ulna's long axis (the principal axis of its surface, distal), along which the turn's band is measured, in the builder's world frame of the bones as drawn"
+derivation = "constructed"
+how = "Joint round J28 (tools/research/j28/reshape.py): the principal axis of the atlas ulna's sampled surface, as J27's and ulna_profile.py's sections take it; pulled back through the default seat."
+why = "The band is defined by fractions of the ulna's length along the same axis the donors were read along."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:ulna_shape.band_m"
+value = [0.0193753, 0.0512599]
+unit = "m"
+quantity = "Where the staged measured ulna's turn rises from none to all of it, measured along `along` from the pivot"
+derivation = "constructed"
+how = "Joint round J28 (tools/research/j28/reshape.py): 12.5-25 % of the atlas ulna's 255.1 mm length below its proximal end, the share rising by the quintic smoothstep."
+why = "Judged: from the notch's lowest point (the ulna within 4 mm of the humerus ends at 12.4 %), so the notch, the coronoid, the olecranon, the seat and the cartilage stay, to J27's diaphysis window (25 %); the donors' ulna differs most from the atlas's over 10-25 % (-3.8 SD)."
+evidence = "constructed only"

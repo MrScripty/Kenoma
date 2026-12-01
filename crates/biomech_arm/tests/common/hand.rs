@@ -104,3 +104,48 @@ pub fn every_10_ms(end: f64) -> Vec<f64> {
     let steps = (end / 0.01).round() as usize;
     (0..=steps).map(|step| step as f64 * 0.01).collect()
 }
+
+/// Hand round H2v: `didomizio2008`'s grips at maximal effort with the wrist
+/// at 30° of flexion and neutral, splinted and free, as a percentage of
+/// each subject's free neutral maximum: mean (SD) of 10 adults, 5 women and
+/// 5 men (equal numbers, so the mean weights the sexes equally; not split
+/// by sex), 22.6 (2.8) y, the right hand.
+///
+/// Protocol (full text): seated, the forearm supported mid-prone, the
+/// wrist, hand and dynamometer unsupported (the protocol of `mogk2003`,
+/// which the paper cites: elbow 105°); an MIE dynamometer at a 50 mm span,
+/// power grip; custom dorsal Plexiglas splints, 12–15 cm long and 4 mm
+/// thick, taped across the distal palm and just proximal to the wrist
+/// crease, holding 30° of flexion, neutral or 30° of extension with no
+/// radioulnar deviation; the 24 trials randomised between splinted and
+/// free, postures and efforts; each trial 10 s, its force the mean over
+/// 3 s at the target. The maximum: free neutral wrist, the best of efforts
+/// repeated until two agreed within 5 %. "Use of a splint did not
+/// significantly alter grip force at any target force level."
+///
+/// Fig. 1's 100 % bars, digitised in hand round H2v from the figure's
+/// pixels (`tools/research/h2v/digitise_didomizio2008_fig1.py`; reading
+/// within about 0.2 %): splinted neutral 71.73 (9.94), splinted 30° of
+/// flexion 55.17 (12.67); free neutral 70.76 (11.89), free flexion 45.42
+/// (12.09). Each pair is `(mean, SD)`, neutral first.
+pub const DIDOMIZIO_SPLINTED: [(f64, f64); 2] = [(71.73, 9.94), (55.17, 12.67)];
+
+/// [`DIDOMIZIO_SPLINTED`]'s free (unsplinted) pair: the wrist held by the
+/// subject.
+pub const DIDOMIZIO_FREE: [(f64, f64); 2] = [(70.76, 11.89), (45.42, 12.09)];
+
+/// The loss at 30° of flexion against neutral, from a pair of
+/// [`DIDOMIZIO_SPLINTED`] or [`DIDOMIZIO_FREE`] (derived: the ratio of the
+/// means; the per-subject losses are not printed). Splinted 23.1 per cent,
+/// free 35.8.
+pub fn didomizio_loss(pair: [(f64, f64); 2]) -> f64 {
+    let [(neutral, _), (flexed, _)] = pair;
+    1.0 - flexed / neutral
+}
+
+/// The window of a flexed-wrist loss test against `didomizio2008`, in
+/// fractions (judged): 0.10, `bhardwaj2011`'s braced window. The loss's
+/// own spread is not printed; from the bars' SDs it is 15 to 21 points
+/// (derived, first order, for a correlation of 0.5 to 0 between a
+/// subject's two grips), so 10 points is the narrower choice.
+pub const DIDOMIZIO_WINDOW: f64 = 0.10;

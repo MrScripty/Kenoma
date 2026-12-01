@@ -130,10 +130,14 @@ impl Atlas {
     ) -> Result<Self, BuildError> {
         if let Some(found) = &bones {
             let mut landmarks = BTreeMap::new();
-            for (name, x) in &self.landmarks {
+            for name in self.landmarks.keys() {
                 let inside = name.ends_with("_centre");
                 let key = name.trim_end_matches("_centre");
-                let (moved, radius) = found.landmark(x, inside, self.radii.get(key).copied())?;
+                // The landmark on the bone as built (joint round J28: the
+                // reshaped ulna keeps the atlas ulna's corrections, which
+                // come first), then carried.
+                let x = self.landmark(name)?;
+                let (moved, radius) = found.landmark(&x, inside, self.radii.get(key).copied())?;
                 if let Some(radius) = radius {
                     self.radii.insert(key.to_string(), radius);
                 }
@@ -189,6 +193,17 @@ impl Atlas {
         self.ulna.as_ref().map_or(*x, |ulna| ulna.place(x))
     }
 
+    /// Where the model has the point `x` given on the bones as built before
+    /// any carrying: carried by the bones' blend when the atlas is built on
+    /// the reshaped ulna (joint round J28); `x` itself otherwise (the mean
+    /// bones' landmarks are read on the mean bones themselves).
+    pub fn on_reshaped(&self, x: &Vector3<f64>) -> Vector3<f64> {
+        match &self.bones {
+            Some(bones) if bones.kind == crate::mean_bones::Kind::Reshaped => bones.place(x),
+            _ => *x,
+        }
+    }
+
     /// The names of the bony landmarks the atlas records.
     pub fn landmark_names(&self) -> impl Iterator<Item = &String> {
         self.landmarks.keys()
@@ -201,8 +216,10 @@ impl Atlas {
             .get(name)
             .copied()
             .ok_or_else(|| BuildError::Atlas(format!("the atlas has no landmark `{name}`")))?;
-        Ok(match (&self.ulna, name) {
-            (Some(ulna), "ulnar_styloid_tip") => ulna.place(&found),
+        // On carried bones the landmarks were carried from the ulna as built
+        // (`Self::with_bones`).
+        Ok(match (&self.ulna, &self.bones, name) {
+            (Some(ulna), None, "ulnar_styloid_tip") => ulna.place(&found),
             _ => found,
         })
     }

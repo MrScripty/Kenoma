@@ -50,8 +50,8 @@ use crate::elbow_layers::{DishLayers, FlankDefinition, NotchLayers, NotchOutline
 use crate::elbow_seating::{seat_forearm, SeatingDefinition, SeatingError};
 use crate::forearm_paths::{
     AxialSpring, AxialState, ForearmPaths, ForearmPathsDefinition, SeatRotation,
-    ANNULAR_CAPTURE_STIFFNESS, ANNULAR_CAPTURE_TOE, AXIAL_RANGE, MEMBRANE_STIFFNESS, MEMBRANE_TOE,
-    PRONATION, RADIUS_AXIAL_SLIDE, RESIDUAL_STIFFNESS, RESTRAINTS,
+    ANNULAR_CAPTURE_STIFFNESS, ANNULAR_CAPTURE_TOE, AXIAL_RANGE, MEMBRANE_STIFFNESS,
+    MEMBRANE_TOE_STRAIN, PRONATION, RADIUS_AXIAL_SLIDE, RESIDUAL_STIFFNESS, RESTRAINTS,
 };
 use crate::ligament_solids::{
     LigamentSolidOptions, LigamentSolids, LigamentSolidsDefinition, LigamentSolidsError,
@@ -1231,14 +1231,15 @@ fn forearm_elements(
     if paths.membrane {
         let per_rod = MEMBRANE_STIFFNESS / definition.membrane.len().max(1) as f64;
         for found in &definition.membrane {
+            let on_ulna = definition.on_ulna_corrected(&found.on_ulna, &towards_elbow);
+            // Joint round J27: the toe runs to 1 % strain, as the restraints'.
+            let length = (vector(&found.on_radius) - on_ulna).norm();
             membrane.push(rod(
                 &found.name,
                 found.on_radius,
-                definition
-                    .on_ulna_corrected(&found.on_ulna, &towards_elbow)
-                    .into(),
+                on_ulna.into(),
                 per_rod,
-                MEMBRANE_TOE,
+                2.0 * MEMBRANE_TOE_STRAIN * length,
                 false,
             )?);
         }

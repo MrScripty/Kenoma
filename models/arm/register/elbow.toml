@@ -1197,6 +1197,95 @@ why = "They select the articular head of one atlas subject and leave out the sty
 evidence = "not applicable"
 
 [[parameter]]
+key = "elbow-spec.toml:seated.capitellum_offset.anterior_mm"
+value = 0.33
+unit = "mm"
+quantity = "The capitellum's centre against the forearm's rotation axis, front to back (positive anterior), the target of the seated ulna's seat"
+derivation = "pooled"
+how = "R52a (tools/research/r52a/capitellum_axis.py) on the nine MULTIS in vitro arms' own-mesh stage 1 bones: the centre of a sphere fitted to the capitellum against the line from the radial head's centre to the ulnar head's centre, front to back along the cross product of that line and the flexion axis; the mean of the women's mean (+1.59 +/- 1.21 mm, n 4) and the men's (-0.93 +/- 1.69 mm, n 5), sexes weighted equally (owner, 2026-11-29); SD 1.94 mm, of the equal mixture. Joint round J25 made the atlas ulna's seat meet it (with lateral_mm), as a condition on the notch's fit."
+why = "No open study measures the axis against the capitellum's centre front to back (R52a; galik2007's abstract gives side to side only). The radiological line studies (schamberger2024, vieider2026, sandman2016, geyer2025) agree in sign but read a line along the radius, not the axis. Sex and size cannot be separated with nine donors (r = -0.81 with the radial head's size; judged)."
+evidence = "one source"
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "+0.33 +/- 1.94 mm (sexes equal); F +1.59 +/- 1.21, M -0.93 +/- 1.69"
+subjects = "9 cadaver arms, 4 F / 5 M, 39-65 y, elbows straight, no muscle load"
+method = "CT bone surfaces (our own-mesh stage 1 segmentation), R52a's construction"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:seated.capitellum_offset.lateral_mm"
+value = 0.68
+unit = "mm"
+quantity = "The capitellum's centre against the forearm's rotation axis, side to side (positive lateral), the target of the seated ulna's seat"
+derivation = "pooled"
+how = "R52a as anterior_mm, side to side along the flexion axis made square to the forearm's: women +1.17 +/- 0.46 mm (n 4), men +0.20 +/- 0.71 mm (n 5), sexes weighted equally; SD 0.77 mm, of the equal mixture."
+why = "galik2007 (abstract, 13 cadaver arms under tendon loads, sex not given) puts the axis 1.4 +/- 1.9 mm medial of the capitellum's centre, which agrees. The atlas forearm, seated by the notch's fit alone, read +3.27 mm (+3.4 SD)."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "+0.68 +/- 0.77 mm (sexes equal); F +1.17 +/- 0.46, M +0.20 +/- 0.71"
+subjects = "9 cadaver arms, 4 F / 5 M, 39-65 y, elbows straight, no muscle load"
+method = "CT bone surfaces (our own-mesh stage 1 segmentation), R52a's construction"
+used = true
+[[parameter.candidates]]
+source = "galik2007"
+value = "the mean screw axis 1.4 +/- 1.9 mm medial of the capitellum's centre"
+subjects = "13 cadaver arms, sex not given"
+method = "tendon-driven forearm rotation at 90 deg of flexion, video markers (abstract)"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.capitellum_offset.sd_mm"
+value = [1.94, 0.77]
+unit = "mm"
+quantity = "SDs of the capitellum's place against the forearm axis (front to back, side to side), of the equal mixture of the sexes"
+derivation = "pooled"
+how = "R52a: the variance of the equal mixture, the mean of the two groups' variances plus the spread of their means. Printed in the report and used as the check's band (+/- 1 SD, judged) in real_elbow_seating."
+why = "The spread between donors is anatomy or posture, not reading error: two capitellum fits differ by 0.25 mm (within-donor SD) front to back (R52a section 1.4)."
+evidence = "one source"
+
+[[parameter]]
+key = "elbow-spec.toml:seated.capitellum_flexion.anterior_mm"
+value = 0.35
+unit = "mm"
+quantity = "The capitellum's centre against the flexion axis, front to back (positive anterior, in the plane square to the axis); staged (on = false)"
+derivation = "pooled"
+how = "Joint round J26 (tools/research/j26/capitellum_flexion.py) on the nine MULTIS in vitro arms' own-mesh stage 1 bones: the flexion axis fitted by the builder's own construction (the trochlea's degree-6 profile and a ball centred on the axis, fitted together, trimmed twice at 1 mm), the capitellum's centre R52a's free window sphere; the mean of the women's mean (+0.29 +/- 0.13 mm, n 4) and the men's (+0.40 +/- 0.15 mm, n 5), sexes weighted equally (owner, 2026-11-29); SD 0.15 mm, of the equal mixture."
+why = "The like-for-like reading of the model's own flexion axis: bottlang2000 (full) puts the kinematic axis through the trochlea's centre and the centre of the capitellum's sagittal projection, and on the donors the construction's axis lies 86.0 +/- 3.2 deg from the humeral shaft against bottlang2000's 86.1 +/- 2.5. The trochlea's own axis (82.0 +/- 3.9 deg) puts the centre +2.20 mm distal, but it is not the kinematic axis. The offset is within the two capitellum fits' repeatability (J26 section 1.3), so the model's ball stays on the axis by default."
+evidence = "one source"
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "+0.35 +/- 0.15 mm (sexes equal); F +0.29 +/- 0.13, M +0.40 +/- 0.15"
+subjects = "9 cadaver arms, 4 F / 5 M, 39-65 y, elbows straight, no muscle load"
+method = "CT bone surfaces (our own-mesh stage 1 segmentation), the builder's axis construction and R52a's window sphere"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:seated.capitellum_flexion.distal_mm"
+value = 0.31
+unit = "mm"
+quantity = "The capitellum's centre against the flexion axis, up and down (positive distal, in the plane square to the axis); staged (on = false)"
+derivation = "pooled"
+how = "Joint round J26 as anterior_mm: women +0.29 +/- 0.14 mm (n 4), men +0.32 +/- 0.09 mm (n 5), sexes weighted equally; SD 0.12 mm, of the equal mixture. Against the trochlea's own axis the same centre lies +2.20 +/- 0.84 mm distal (F +2.12, M +2.27)."
+why = "As anterior_mm."
+evidence = "one source"
+[[parameter.candidates]]
+source = "multis-simtk"
+value = "+0.31 +/- 0.12 mm (sexes equal); F +0.29 +/- 0.14, M +0.32 +/- 0.09"
+subjects = "9 cadaver arms, 4 F / 5 M, 39-65 y, elbows straight, no muscle load"
+method = "CT bone surfaces (our own-mesh stage 1 segmentation), the builder's axis construction and R52a's window sphere"
+used = true
+
+[[parameter]]
+key = "elbow-spec.toml:seated.capitellum_flexion.sd_mm"
+value = [0.15, 0.12]
+unit = "mm"
+quantity = "SDs of the capitellum's centre against the flexion axis (front to back, up and down), of the equal mixture of the sexes"
+derivation = "pooled"
+how = "Joint round J26: the variance of the equal mixture, the mean of the two groups' variances plus the spread of their means. Printed in the seated report."
+why = "The spread between donors is smaller than the two capitellum fits' disagreement (window against patch, J26 section 1.3), so the offset is not resolved from zero by this method."
+evidence = "one source"
+
+[[parameter]]
 key = "elbow-spec.toml:seated.fan.*"
 value = "5 sub-bands over an 8.0 mm base, just taut from 80 to 120 deg and slack to 60 deg, 52.2 N/mm shared, failure strain 0.089 (derived)"
 unit = "1, mm, deg, N/mm, 1"

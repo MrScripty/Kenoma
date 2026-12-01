@@ -1,0 +1,53 @@
+== ST4_SECTION=plane ST4_SITES=LA_P ST4_FINE=0.25e-3
+PlaneStrain, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.25 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.2696, l 1.035, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_P: fat 21.8 (superficial 21.8, deep 21.8) against T-F3 36.4 ± 39.2; fat + muscle 348.4 against T-F3 263.3 ± 101.6 mm/MPa; muscle 326.6; side/normal 0.000; 5 points, pushes 1.54/7.28 mm, ramp 1.06 s, 2212 nodes, 28 s
+== ST4_SECTION=plane ST4_SITES=LA_P ST4_MUSCLE_TOP=0.5e-3
+PlaneStrain, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.2696, l 1.035, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_P: no result (element 416: the deformation gradient has non-positive determinant -0.15098479742528026), 96 s
+outside: ["LA_P: no result"]
+== ST4_SECTION=plane ST4_SITES=LA_P ST4_FAT_PER_MM=4
+PlaneStrain, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.2696, l 1.035, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_P: fat 15.5 (superficial 15.5, deep 15.5) against T-F3 36.4 ± 39.2; fat + muscle 391.3 against T-F3 263.3 ± 101.6 mm/MPa; muscle 375.8; side/normal -0.000; 5 points, pushes 1.54/7.53 mm, ramp 1.06 s, 1862 nodes, 57 s
+== ST4_SECTION=plane ST4_SITES=LA_P ST4_FINE=0.125e-3 ST4_MUSCLE_TOP=0.25e-3 ST4_FAT_PER_MM=8
+PlaneStrain, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.12 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.2696, l 1.035, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_P: fat 20.6 (superficial 20.6, deep 20.6) against T-F3 36.4 ± 39.2; fat + muscle 379.6 against T-F3 263.3 ± 101.6 mm/MPa; muscle 359.0; side/normal -0.000; 7 points, pushes 1.56/7.47 mm, ramp 1.06 s, 9170 nodes, 882 s
+== ST4_SECTION=plane ST4_SITES=UA_A ST5_MUSCLE=standin ST5_RATIO=1 ST5_STANDIN=0.5589 ST5_FIBRES=off
+PlaneStrain, muscle StandIn(0.5589) (ratio 1, fibres off, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A (median trial: skin 1.07, fat 4.19, muscle 25.64 mm, peak 5.57 N above 0.83 N, ramp 1.02 s, held 1.74 s before); muscle: biceps 0.50 of depth, r 1.0000, l 1.345, r μ_L 5.23 kPa (×0.249: 1.30); brachialis 0.50 of depth, r 1.0000, l 1.261, r μ_L 5.23 kPa (×0.249: 1.30)
+UA_A: fat 29.5 (superficial 7.7, deep 21.5) against T-F3 62.4 ± 100.7; fat + muscle 371.2 against T-F3 591.0 ± 207.5 mm/MPa; muscle 341.7; side/normal 0.000; 8 points, pushes 1.04/6.55 mm, ramp 0.00 s, 2120 nodes, 7 s
+== ST4_SECTION=plane ST5_MUSCLE=wedges ST4_MU_MUSCLE=UA_A=770,UA_P=1390,LA_A=2520,LA_P=2170
+PlaneStrain, muscle Wedges (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A (median trial: skin 1.07, fat 4.19, muscle 25.64 mm, peak 5.57 N above 0.83 N, ramp 1.02 s, held 1.74 s before); muscle: muscle 1.00 of depth, r 1.0000, l 1.000, r μ_L 0.77 kPa (×0.249: 0.19)
+UA_A: fat 37.9 (superficial 6.0, deep 31.7) against T-F3 62.4 ± 100.7; fat + muscle 657.6 against T-F3 591.0 ± 207.5 mm/MPa; muscle 619.7; side/normal -0.000; 8 points, pushes 2.17/11.85 mm, ramp 0.00 s, 2120 nodes, 8 s
+UA_P (median trial: skin 1.48, fat 9.13, muscle 27.30 mm, peak 6.72 N above 0.55 N, ramp 1.12 s, held 1.87 s before); muscle: muscle 1.00 of depth, r 1.0000, l 1.000, r μ_L 1.39 kPa (×0.249: 0.35)
+UA_P: fat 102.4 (superficial 25.3, deep 76.5) against T-F3 272.7 ± 362.0; fat + muscle 755.5 against T-F3 922.3 ± 390.9 mm/MPa; muscle 653.1; side/normal 0.000; 8 points, pushes 0.75/7.99 mm, ramp 0.00 s, 4278 nodes, 11 s
+LA_A (median trial: skin 1.26, fat 5.31, muscle 11.32 mm, peak 5.44 N above 0.87 N, ramp 1.03 s, held 1.81 s before); muscle: muscle 1.00 of depth, r 1.0000, l 1.000, r μ_L 2.52 kPa (×0.249: 0.63)
+LA_A: fat 49.4 (superficial 14.5, deep 34.4) against T-F3 85.7 ± 65.6; fat + muscle 216.0 against T-F3 314.5 ± 112.5 mm/MPa; muscle 166.6; side/normal 0.000; 8 points, pushes 0.64/3.81 mm, ramp 0.00 s, 1960 nodes, 5 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: muscle 1.00 of depth, r 1.0000, l 1.000, r μ_L 2.17 kPa (×0.249: 0.54)
+LA_P: fat 16.9 (superficial 16.9, deep 16.9) against T-F3 36.4 ± 39.2; fat + muscle 256.8 against T-F3 263.3 ± 101.6 mm/MPa; muscle 239.9; side/normal 0.000; 8 points, pushes 0.58/5.00 mm, ramp 0.00 s, 1372 nodes, 4 s
+== ST4_SECTION=plane ST5_MUSCLE=wedges ST4_MU_MUSCLE=UA_A=770,UA_P=620,LA_A=620,LA_P=620
+PlaneStrain, muscle Wedges (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A (median trial: skin 1.07, fat 4.19, muscle 25.64 mm, peak 5.57 N above 0.83 N, ramp 1.02 s, held 1.74 s before); muscle: muscle 1.00 of depth, r 1.0000, l 1.000, r μ_L 0.77 kPa (×0.249: 0.19)
+UA_A: fat 37.9 (superficial 6.0, deep 31.7) against T-F3 62.4 ± 100.7; fat + muscle 657.6 against T-F3 591.0 ± 207.5 mm/MPa; muscle 619.7; side/normal -0.000; 8 points, pushes 2.17/11.85 mm, ramp 0.00 s, 2120 nodes, 9 s
+UA_P (median trial: skin 1.48, fat 9.13, muscle 27.30 mm, peak 6.72 N above 0.55 N, ramp 1.12 s, held 1.87 s before); muscle: muscle 1.00 of depth, r 1.0000, l 1.000, r μ_L 0.62 kPa (×0.249: 0.15)
+UA_P: fat 108.0 (superficial 22.6, deep 84.9) against T-F3 272.7 ± 362.0; fat + muscle 1050.9 against T-F3 922.3 ± 390.9 mm/MPa; muscle 942.9; side/normal 0.000; 8 points, pushes 1.11/11.09 mm, ramp 0.00 s, 4278 nodes, 13 s
+LA_A (median trial: skin 1.26, fat 5.31, muscle 11.32 mm, peak 5.44 N above 0.87 N, ramp 1.03 s, held 1.81 s before); muscle: muscle 1.00 of depth, r 1.0000, l 1.000, r μ_L 0.62 kPa (×0.249: 0.15)
+LA_A: fat 54.1 (superficial 12.7, deep 41.0) against T-F3 85.7 ± 65.6; fat + muscle 353.9 against T-F3 314.5 ± 112.5 mm/MPa; muscle 299.8; side/normal 0.000; 8 points, pushes 1.14/6.23 mm, ramp 0.00 s, 1960 nodes, 5 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: muscle 1.00 of depth, r 1.0000, l 1.000, r μ_L 0.62 kPa (×0.249: 0.15)
+LA_P: no result (element 414: the deformation gradient has non-positive determinant -0.0016041391954484396), 23 s
+outside: ["LA_P: no result"]
+== ST4_SECTION=plane ST5_MUSCLE=standin ST5_RATIO=1 ST5_STANDIN=0.1185 ST5_FIBRES=off
+PlaneStrain, muscle StandIn(0.1185) (ratio 1, fibres off, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1
+UA_A (median trial: skin 1.07, fat 4.19, muscle 25.64 mm, peak 5.57 N above 0.83 N, ramp 1.02 s, held 1.74 s before); muscle: biceps 0.50 of depth, r 1.0000, l 1.345, r μ_L 5.23 kPa (×0.249: 1.30); brachialis 0.50 of depth, r 1.0000, l 1.261, r μ_L 5.23 kPa (×0.249: 1.30)
+UA_A: fat 36.3 (superficial 5.8, deep 30.2) against T-F3 62.4 ± 100.7; fat + muscle 704.7 against T-F3 591.0 ± 207.5 mm/MPa; muscle 668.4; side/normal 0.000; 8 points, pushes 2.41/12.76 mm, ramp 0.00 s, 2120 nodes, 14 s
+UA_P (median trial: skin 1.48, fat 9.13, muscle 27.30 mm, peak 6.72 N above 0.55 N, ramp 1.12 s, held 1.87 s before); muscle: triceps 1.00 of depth, r 1.0000, l 0.804, r μ_L 5.23 kPa (×0.249: 1.30)
+UA_P: fat 106.2 (superficial 22.8, deep 83.0) against T-F3 272.7 ± 362.0; fat + muscle 1045.8 against T-F3 922.3 ± 390.9 mm/MPa; muscle 939.6; side/normal -0.000; 8 points, pushes 1.11/11.06 mm, ramp 0.00 s, 4278 nodes, 18 s
+LA_A (median trial: skin 1.26, fat 5.31, muscle 11.32 mm, peak 5.44 N above 0.87 N, ramp 1.03 s, held 1.81 s before); muscle: forearm flexors 1.00 of depth, r 1.0000, l 1.111, r μ_L 5.23 kPa (×0.249: 1.30)
+LA_A: fat 51.9 (superficial 12.7, deep 38.8) against T-F3 85.7 ± 65.6; fat + muscle 351.6 against T-F3 314.5 ± 112.5 mm/MPa; muscle 299.7; side/normal 0.000; 8 points, pushes 1.13/6.19 mm, ramp 0.00 s, 1960 nodes, 10 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 1.0000, l 1.035, r μ_L 5.23 kPa (×0.249: 1.30)
+LA_P: no result (element 255: the deformation gradient has non-positive determinant -0.06639643400788944), 100 s
+outside: ["LA_P: no result"]

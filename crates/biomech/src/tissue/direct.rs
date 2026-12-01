@@ -325,6 +325,56 @@ impl DirectSolver {
     }
 }
 
+/// A matrix kept on the GPU for factorisations with shifts of its diagonal
+/// ([`DirectSolver::shift_base`]); never made on the CPU.
+pub struct ShiftBase {
+    #[cfg(feature = "cuda")]
+    base: biomech_cuda::ShiftBase,
+    #[cfg(not(feature = "cuda"))]
+    _never: std::convert::Infallible,
+}
+
+impl DirectSolver {
+    /// `matrix` (which the analysis must [match](Self::matches)) kept on the
+    /// GPU for factorisations with a shift of its diagonal,
+    /// `size · weights[node]` (or `size`) on each free coordinate, as the
+    /// search's Levenberg–Marquardt tries add it: each try then forms its
+    /// matrix on the GPU instead of copying it there (lane GPU2). `None` on
+    /// the CPU, and when the GPU cannot keep it.
+    pub fn shift_base(&self, matrix: &BlockMatrix, weights: Option<&[f64]>) -> Option<ShiftBase> {
+        #[cfg(feature = "cuda")]
+        if let Some(pattern) = &self.gpu {
+            return pattern
+                .shift_base(matrix, &self.index, weights)
+                .map(|base| ShiftBase { base });
+        }
+        let _ = (matrix, weights);
+        None
+    }
+
+    /// The factor of `base`'s matrix with its shift of `size`: the factor
+    /// [`Self::factorise`] gives of the shifted matrix. The outer `None`
+    /// when the GPU failed (the shifted matrix must then be factorised as
+    /// usual); the inner when it is not positive definite.
+    pub fn factorise_shifted(&self, base: &ShiftBase, size: f64) -> Option<Option<Factor>> {
+        #[cfg(feature = "cuda")]
+        if let Some(pattern) = &self.gpu {
+            let numeric = match pattern.factorise_shifted(&base.base, size)? {
+                gpu::Outcome::Factor(factor) => Numeric::Gpu(factor),
+                gpu::Outcome::NotPositiveDefinite | gpu::Outcome::Cpu(None) => return Some(None),
+                gpu::Outcome::Cpu(Some(factor)) => Numeric::Default(factor),
+            };
+            return Some(Some(Factor {
+                index: self.index.clone(),
+                count: self.count,
+                factor: Some(numeric),
+            }));
+        }
+        let _ = (base, size);
+        None
+    }
+}
+
 /// The values of `L` in `L Lᵀ` for the `lower` triangle of a matrix
 /// analysed with a given order, or `None` when it is not positive definite.
 fn factorise_ordered(

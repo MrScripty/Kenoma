@@ -90,11 +90,11 @@ notes = "Helper's reading (full): 11 women, 22.9 (4.8) y; tasks at 80 per cent e
 citation = "Goislard de Monsabert B, Caumes M, Berton E, Vigouroux L (2023). Influence of force-length relationship and task-specific constraints on finger force-generating capacities. Annals of Biomedical Engineering 51:2453-2464."
 doi = "10.1007/s10439-023-03276-0"
 url = "https://arxiv.org/abs/2306.12842"
-read = "registry"
-verified = "2026-11-28"
+read = "full"
+verified = "2026-12-01"
 licence = "accepted manuscript on arXiv (Springer terms)"
 licence_class = "closed"
-notes = "Helper's reading (full): 18 adults (9 M, 9 F), maximal thumb-index pulp pinch; index PIP 38.4 (8.9) deg, DIP 41.6 (9.8) deg, MCP 8-29 deg across conditions; pinch about 25 per cent lower with the wrist flexed. R28a: measured pinch postures (reported)."
+notes = "Helper's reading (full): 18 adults (9 M, 9 F), maximal thumb-index pulp pinch; index PIP 38.4 (8.9) deg, DIP 41.6 (9.8) deg, MCP 8-29 deg across conditions; pinch about 25 per cent lower with the wrist flexed. R28a: measured pinch postures (reported). Hand round H2u read the accepted version in full (methods and results re-read; citation checked against Crossref): 18 adults, 9 M and 9 F (so the sexes weigh equally); standing, shoulder about 30 deg flexed, elbow 45 deg; maximal isometric pinch (index and thumb pulps) and four-finger press, each in four wrist postures: neutral, flexed and extended 20 deg short of each subject's maximum, and spontaneous; the index instructed to 30 deg at MCP, PIP and DIP; motion capture (Cardan Z-Y-X). Measured wrist flexion from -67.8 (14.0) deg (press, extended) to 37.8 (13.6) deg (press, flexed). Index MCP flexion 7.8 (18.0) to 29.1 (13.9) deg, posture effect significant only in press (more flexed with the wrist flexed); PIP 20.7 (11.8) to 38.4 (8.9) deg and DIP 25.8 (20.9) to 41.6 (9.8) deg, no significant effect of wrist posture; the authors: the finger joints stayed stable across wrist postures, natural variations below 15 deg. Maximal force fell with the wrist flexed in pinch (nMFF down to about 0.7) but not in press. Per-posture means are in its Fig. 2 only. Not a power grip, so not like for like with the grip tests: printed beside the posture solved under load (hand_h2_grip.rs)."
 
 [qin2010passive]
 citation = "Qin J, Lee D, Li Z, Chen H, Dennerlein JT (2010). Estimating in vivo passive forces of the index finger muscles: exploring model parameters. Journal of Biomechanics 43:1358-1363."

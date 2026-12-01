@@ -1,0 +1,18 @@
+J28 reshape: turn 12.38 deg (donors' b2' 95.47, sexes equal, less the atlas's 83.09 by the same rule); band 0.12-0.25 of the ulna's 255.1 mm
+the ulna's points within 4 mm of the humerus reach f = 0.124 (the band starts at 0.12); weight there 0.0000
+segment 10-25: 93.56 -> 106.34
+segment 25-50: 84.39 -> 97.32
+segment 50-75: 84.05 -> 96.35
+segment 75-90: 91.58 -> 103.99
+segment 25-75: 83.09 -> 95.59
+notch_head_deg: 87.35 -> 99.57
+forearm_deg: 81.87 -> 94.19
+radial_head_lateral_mm: 20.56 -> 23.79
+ulnar_head_lateral_mm: -10.92 -> 40.05
+diaphysis_at_head_lateral_of_head_mm: -6.93 -> -6.69
+b2' by J27's rule: 83.09 -> 95.59 (target 95.47)
+proximal radio-ulnar least distance: 2.05 -> 4.70 mm (donors 0.60 +/- 0.43, scratch reading)
+C lateral of the radial head's wall centre: +1.89 -> -1.34 mm
+distal radio-ulnar least distance: 1.170 -> 1.170 mm
+radius's distal end moves 53.2 mm
+spec (builder's world frame of the ulna as drawn; band measured along `along` from the pivot): {"turn_deg": 12.38, "pivot_m": [0.0683865, 1.0451349, 0.2299834], "axis": [-0.9526222, -0.2954373, -0.072303], "along": [0.255397, -0.9605491, 0.1100812], "band_m": [0.0193753, 0.0512599]}
