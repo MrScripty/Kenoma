@@ -783,10 +783,9 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         let (_, lateral) = slide_directions(axis, &triad.anterior, &triad.lateral);
         head_centre.from_axis(pronation_reference, axis, &lateral)
     };
-    let (mut axis, mut proximal) = (axis, head.centre);
+    let mut axis = axis;
     for _ in 0..3 {
-        proximal = head.centre - centre_off_axis(&axis);
-        axis = (proximal - distal).normalize();
+        axis = (head.centre - centre_off_axis(&axis) - distal).normalize();
     }
     let axis = axis;
     let proximal = head.centre - centre_off_axis(&axis);

@@ -81,7 +81,12 @@ impl HeadCentre {
     /// `lateral_at` and turns towards `axis × lateral` as the rotation
     /// grows. `axis` and `lateral` are the play's own unit directions
     /// ([`slide_directions`]).
-    pub fn from_axis(&self, rotation: f64, axis: &Vector3<f64>, lateral: &Vector3<f64>) -> Vector3<f64> {
+    pub fn from_axis(
+        &self,
+        rotation: f64,
+        axis: &Vector3<f64>,
+        lateral: &Vector3<f64>,
+    ) -> Vector3<f64> {
         let t = rotation - self.lateral_at;
         (lateral * t.cos() + axis.cross(lateral) * t.sin()) * self.offset
     }
@@ -101,7 +106,11 @@ pub fn slide_directions(
     let back = -anterior;
     let dorsal = (back - axis * back.dot(axis)).normalize();
     let across = axis.cross(&dorsal);
-    let across = if across.dot(lateral) < 0.0 { -across } else { across };
+    let across = if across.dot(lateral) < 0.0 {
+        -across
+    } else {
+        across
+    };
     (dorsal, across)
 }
 
