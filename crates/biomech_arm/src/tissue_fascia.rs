@@ -200,7 +200,7 @@ pub const LACERTUS: EmbeddedSheetLaw = EmbeddedSheetLaw {
     fibre_modulus: 100.0e6,
 };
 /// The fascia's crossed families, ±38° to the limb's axis (R14g2 1.3).
-const CROSSED: f64 = 38.0 * PI / 180.0;
+pub const CROSSED: f64 = 38.0 * PI / 180.0;
 /// Within this far above the elbow's centre the arm's families run along
 /// the axis and round it (R14g2 1.3, `macchi2014`).
 const DISTAL_REACH: f64 = 0.060;

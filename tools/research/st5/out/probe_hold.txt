@@ -1,0 +1,4 @@
+UA_A: n 94; first analysed frame at 1.73 s (10th-90th centile 1.37-2.04); a tenth of the rise after 0.24 s; the peak after 0.99 s
+UA_P: n 100; first analysed frame at 1.87 s (10th-90th centile 1.54-2.23); a tenth of the rise after 0.24 s; the peak after 1.12 s
+LA_A: n 77; first analysed frame at 1.81 s (10th-90th centile 1.47-2.05); a tenth of the rise after 0.20 s; the peak after 0.99 s
+LA_P: n 95; first analysed frame at 1.89 s (10th-90th centile 1.49-2.22); a tenth of the rise after 0.24 s; the peak after 1.06 s

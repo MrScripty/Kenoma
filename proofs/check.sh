@@ -94,7 +94,23 @@ done
 # its prebuilt objects for the pinned commit are downloaded once.
 rm -rf .lake/build
 if [[ ! -d .lake/packages/mathlib/.lake/build/lib ]]; then
-    lake exe cache get || fail "could not fetch the prebuilt mathlib objects"
+    # The download sometimes returns a short error page instead of the archive
+    # (seen in CI when two runs start together). A bad leantar archive would be
+    # reused on the next attempt, so it is removed before retrying. The objects
+    # fetched are the same pinned ones either way.
+    fetched=0
+    for attempt in 1 2 3 4; do
+        if lake exe cache get; then
+            fetched=1
+            break
+        fi
+        echo "proofs/check.sh: mathlib cache fetch failed (attempt ${attempt}); retrying" >&2
+        if [[ -n "${MATHLIB_CACHE_DIR:-}" ]]; then
+            rm -f "${MATHLIB_CACHE_DIR}"/leantar-*.tar.gz
+        fi
+        sleep $((attempt * 20))
+    done
+    [[ "${fetched}" -eq 1 ]] || fail "could not fetch the prebuilt mathlib objects"
 fi
 lake build Kenoma || fail "the Lean project does not build"
 
