@@ -3386,3 +3386,55 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 - `joints/surfaces.md`, *The seated elbow*: the forearm axis passes 0.4 mm from the head's centre (J24); the dish's axis is 18.9° off the forearm axis, the capitellum's centre 3.82 mm off the head's line, the radius slid 0.82 mm (`elbow-seated-report.md`).
 - `accuracy/disagreements.md`, *The seated elbow in the cadaver rigs*: Geyer's offset against Schamberger, Vieider and Sandman (radius 0.4–1.8 mm behind the capitellum's centre); the model's axis about 2.5 mm in front (J24 section 2.1).
 
+
+## J25 — joint round J25 (the forearm seated where the capitellum's centre was measured against its axis; `reports/joints-j25.md`)
+
+**Done:**
+- **`joints/forearm-rotation.md`**:
+  - **New subsection, *Where the axis passes the capitellum*:**
+    - R52a's +0.33 ± 1.94 / +0.68 ± 0.77 mm, sexes equal (F +1.59 / +1.17, M −0.93 / +0.20; sex and size not separable);
+    - the atlas's −1.61 / +3.27 mm;
+    - the derived seat (5.25°, 2.74 mm, scatter 0.48 → 0.70 mm; `elbow-seated-report.md`);
+    - the dish 3.2° (was 18.9°), the head on its neck 4.3°;
+    - the 60° pre-load −0.155 → −0.032 mm (`real_elbow_round9` seat lines);
+    - the head's travel 0.42 / 0.61 mm (`real_elbow_round4::t5_head_travel_with_the_muscles_acting`);
+    - the fit rotation's spread 0.11 mm (1.96 before; `elbow-seated-report.md`).
+  - **The check table, at J25's numbers:**
+    - Smithson 78.8 % and 7 of 12;
+    - Kahmann 68.5 %, invalid (radial head 62 %, olecranon 54 %);
+    - Markolf free 82.0 %; Roth released 0.72, invalid;
+    - head travel 0.42 / 0.61 mm, FAIL; glide 2.57 mm;
+    - the axis 0.47 mm from the ulnar head's centre (`druj_axis.py`);
+    - a new capitellum row (a calibration; the variant reads +0.12 / −0.33 mm).
+    - This clears J24's "still to do" for this table.
+  - **Other edits:**
+    - *What this model leaves out*: the hand-loaded rig line rewritten, and a bullet on the capitellum centred on the flexion axis (`veeger1997`; 0.3 mm);
+    - a summary bullet.
+- **`joints/real-elbow.md`**:
+  - **The cadaver-rig table, at J25's numbers** (`real_elbow_round9`, `real_elbow_round3`); this clears J24's "still to do" for the table:
+    - Kahmann 68.5 %, invalid;
+    - Smithson 78.8 % and 7 of 12;
+    - Pfaeffle's held alignment 71.4 % (membrane 15.8 %, TFCC 7.7 %);
+    - Shepard's varus case 47.4 / 19.5 %;
+    - Markolf free 82.0 %;
+    - Roth 1.34 / 0.72 and Solitro 1.53 / 0.79, all past the bound.
+  - ***A law that stiffens as cartilage does*:**
+    - a J25 bullet with five sub-bullets: Geyer +2.77 / −2.01 (along the axis +0.5 / −0.1); the pre-load and the fit rotation; Kahmann; Smithson; the axes and the carrying angle;
+    - the stiffening-law bullet on J25: T3o 56.1–61.3 → 42.0–47.3 %, T6h 7 → 4 of 12, curl 17.9 / 26.0 %.
+- **`accuracy/disagreements.md`**, *The seated elbow's axes and carrying angle*:
+  - the axes 0.3 mm apart at 97.3°;
+  - the carrying angle −1.9°;
+  - the hand-loaded rig after J25;
+  - the plan: the capitellum off the flexion axis.
+
+**Still to do:**
+- **`joints/surfaces.md`, *The seated elbow*.** It supersedes J24's item for this chapter (0.82 mm, 18.9°, 3.82 mm). The numbers (`elbow-seated-report.md`):
+  - since J25 the ulna's seat is the notch's fit made to put the capitellum's centre at R52a's mean against the forearm axis;
+  - the radius slides 1.16 mm;
+  - the dish's axis lies 3.2° off the forearm axis, and C 0.66 mm off the head's line;
+  - the forearm and flexion axes are 82.7° and 0.3 mm apart.
+- **`joints/forearm-rotation.md`, *The distal joint's cartilage*.** The clearance is 2.32 mm on J25's seat (was 2.23 mm; `tools/research/jr17/druj_contact.py`, `elbow-druj.json`). The arithmetic line `0.95 + 1.28 = 2.23 mm` becomes 1.04 + 1.28 = 2.32 mm.
+- **`joints/passive-elbow.md`, the rest table** (after J25):
+  - rest 51.3° (−2.17 SD), stiffness 0.705 N·m/rad (−1.04 SD) (`real_elbow_round19`);
+  - the olecranon's stop first carries at −1.4° (was −3.2°; `real_elbow_round17`).
+- **Any chapter quoting the olecranon stop's fitted meeting angles.** They are now +1.23° (cartilage) and −2.19° (bone), where they were −1.58° and −4.65° (`tools/research/jr17/olecranon_contact.py`).
