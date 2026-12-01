@@ -1476,6 +1476,49 @@ fn the_three_heads_of_triceps_turn_the_elbow_as_murrays_ten_arms_do() -> TestRes
         "peak at {:.0}°, measured {first:.0}° to {last:.0}°",
         peak.angle
     );
+    // Elbow round E4: at every angle, within the ten arms' curves of
+    // Fig. 5 as read twice (`a_murray2002_fig5_triceps_moment_arms.csv`;
+    // each curve straight between its 10° readings), where seven or more
+    // arms are plotted there.
+    let figure = common::measurements("a_murray2002_fig5_triceps_moment_arms.csv")?;
+    let mut curves: std::collections::BTreeMap<String, Vec<(f64, f64)>> = Default::default();
+    for r in &figure {
+        curves.entry(r["curve"].clone()).or_default().push((
+            r["elbow_flexion_orig"].parse::<f64>()?,
+            r["moment_arm_m"].parse::<f64>()?.abs(),
+        ));
+    }
+    let mut outside = Vec::new();
+    for case in &cases {
+        let at: Vec<f64> = curves
+            .values()
+            .filter_map(|points| {
+                points.windows(2).find_map(|w| {
+                    let ((a0, v0), (a1, v1)) = (w[0], w[1]);
+                    (a0 <= case.angle && case.angle <= a1)
+                        .then(|| v0 + (v1 - v0) * (case.angle - a0) / (a1 - a0))
+                })
+            })
+            .collect();
+        let (least, most) = at
+            .iter()
+            .fold((f64::INFINITY, 0.0_f64), |(a, b), &v| (a.min(v), b.max(v)));
+        println!(
+            "Fig. 5 at {:.0}°: {} arms, {:.1} to {:.1} mm; the whole triceps {:.1} mm",
+            case.angle,
+            at.len(),
+            1e3 * least,
+            1e3 * most,
+            -1e3 * case.lever()
+        );
+        if at.len() >= 7 && !(least..=most).contains(&-case.lever()) {
+            outside.push(format!("{:.0}°: {:.1} mm", case.angle, -1e3 * case.lever()));
+        }
+    }
+    assert!(
+        outside.is_empty(),
+        "outside the ten arms of Fig. 5: {outside:?}"
+    );
     Ok(())
 }
 

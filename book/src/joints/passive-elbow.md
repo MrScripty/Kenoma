@@ -86,8 +86,8 @@ Their stiffness is not measured. No tensile test of the human elbow capsule coul
 | Moment at 5° beyond straight | 2.49 N·m | 0.73 N·m (−1.44 SD) | **0.69 N·m** (−1.46 SD) | 3.66 ± 2.03 ([Chen 1986](../appendix/sources.md#chen1986), 10 men) | pass |
 | at 10° | 3.77 N·m | 1.03 N·m (−1.24 SD) | **1.04 N·m** (−1.24 SD) | 7.08 ± 4.86 | pass |
 | at 15° | 6.07 N·m | 2.24 N·m (−1.03 SD) | **2.26 N·m** (−1.03 SD) | 12.16 ± 9.65 | pass |
-| Rest angle, no moment | 72.8° of flexion | 57.3° (−1.57 SD) | **51.2°** (−2.18 SD; 51.4°, −2.16 SD, since elbow round E2) | 73 ± 10° ([Wiegner and Watts 1986](../appendix/sources.md#wiegner1986), 19 adults) | **fail** |
-| Stiffness about rest (±30°) | 2.66 N·m/rad (+4.7 SD against the pooled target: fail) | 0.515 N·m/rad (−1.60 SD) | **0.564 N·m/rad** (−1.46 SD) | 1.06 ± 0.34 (pooled, 32 adults) | pass |
+| Rest angle, no moment | 72.8° of flexion | 57.3° (−1.57 SD) | **51.2°** (−2.18 SD; 51.4°, −2.16 SD, since elbow round E2; 50.2°, −2.28 SD, since elbow round E4; 49.9°, −2.31 SD, after joint round J24) | 73 ± 10° ([Wiegner and Watts 1986](../appendix/sources.md#wiegner1986), 19 adults) | **fail** |
+| Stiffness about rest (±30°) | 2.66 N·m/rad (+4.7 SD against the pooled target: fail) | 0.515 N·m/rad (−1.60 SD) | **0.564 N·m/rad** (−1.46 SD; 0.589, −1.39 SD, since elbow round E4; 0.580, −1.41 SD, after joint round J24) | 1.06 ± 0.34 (pooled, 32 adults) | pass |
 
 The tests are `the_relaxed_elbow_resists_hyperextension_as_living_arms_do`, `the_relaxed_elbow_rests_where_living_elbows_do` and `the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest`, in `real_elbow_round19`. All three passed in passive round M1; since own-mesh stage 4b the rest fails.
 
@@ -100,7 +100,9 @@ The tests are `the_relaxed_elbow_resists_hyperextension_as_living_arms_do`, `the
 
 **Elbow round E2** moved the line of extensor carpi radialis brevis from the middle of its measured footprint to the footprint's first point, from which it bends the elbow at every angle, as in Ettema's three cadaver arms ([Leverage](../muscle/moment-arms.md)). Its relaxed pull at 50° to 60° is now +0.004 N·m: it bends the elbow again, but with about a quarter of the pull it had with the atlas's origin (+0.016 N·m), whose lever was three times as large and lay on the neighbouring muscle's footprint. The muscles' zero moves from 53.5° to 53.8°, and the test's rest from 51.2° to 51.4°. So the rest now waits on the triceps alone (computed with `elbow_parts relaxed`, `tools/research/e2/out_relaxed_e2.txt`).
 
-The rest was fragile before. Passive round M1 found that one standard error on the triceps' measured operating length moved it by 4°. The same quantity, the triceps' moment arm as the elbow bends, is behind both this failure and the extension strength's (see [The whole arm](../muscle/whole-arm-1d.md)). Measured arms show that moment arm falling with the bend; the model's cylinder holds it constant. That is the next thing to measure and change, and nothing was tuned here.
+The rest was fragile before. Passive round M1 found that one standard error on the triceps' measured operating length moved it by 4°. The same quantity, the triceps' moment arm as the elbow bends, is behind both this failure and the extension strength's (see [The whole arm](../muscle/whole-arm-1d.md)). Measured arms show that moment arm falling with the bend; the model's cylinder held it constant.
+
+**Elbow round E4** gave the triceps that falling moment arm: each head now wraps a surface fixed to the olecranon, read off the bone, and lies within the ten measured arms' range at every angle from 30° to 120° ([Leverage](../muscle/moment-arms.md)). The rest did not come back. It moved to **50.2°** (−2.28 SD), and the stiffness to 0.589 N·m/rad (−1.39 SD, still passing); after joint round J24 moved the forearm's axis through the radial head's measured place, 49.9° (−2.31 SD) and 0.580 N·m/rad. On the hinge, in the test's posture, the muscles' relaxed moments alone now cancel at 54.4°, a little more bent than before (53.8°): the long head's relaxed pull at 60° fell from −0.168 to −0.151 N·m, and the medial and lateral heads, whose levers near the straight arm grew, pull a little more beyond 70° (computed with `elbow_parts relaxed`, `tools/research/e4/out_relaxed_e4.txt`). The test's elbow is the real one, whose ulna is free to slide and tip a little, and there the rest moved the other way, by 1.2°. Why is not traced (**judged**: the surface now turns with the ulna about an axis it is not centred on, so the ulna's small loose motions change the triceps' length, where the old cylinder about the axis was unchanged by them). So the failure is now not the triceps' lever shape; the operating length found fragile in passive round M1, and the real elbow's loose motions, are where it lies. Nothing was tuned.
 
 **Every check is low.** The model's elbow rests 22° straighter than living elbows, and is about half as stiff. Beyond straight it carries a sixth to a fifth of Chen's moments. The stiffness and the moments are inside 2 SD only because the measured spreads are wide; the rest is not.
 
@@ -206,8 +208,8 @@ The softer curve and the measured lengths reach every chapter that uses the line
 | The stop first carries force | 3.6° beyond straight | 3.85 ± 4.85° ([CDC](../appendix/sources.md#cdc-normal-rom)) | pass |
 | Bones, capsule and ligaments beyond straight, 5 / 10 / 15° | 0.00 / 0.12 / 0.76 N·m | below 3.66 / 7.08 / 12.16 N·m (+2 SD) | pass, as an upper bound |
 | With the relaxed muscles' pull (the default) | 0.69 / 1.04 / 2.26 N·m | 3.66 / 7.08 / 12.16 N·m | pass (−1.46 / −1.24 / −1.03 SD) |
-| Rest angle | 51.4° | 73 ± 10° | **fail** (−2.16 SD) |
-| Stiffness about rest, ±30° | 0.564 N·m/rad | 1.06 ± 0.34 (Wiegner and Howell pooled) | pass (−1.46 SD) |
+| Rest angle | 49.9° | 73 ± 10° | **fail** (−2.31 SD) |
+| Stiffness about rest, ±30° | 0.580 N·m/rad | 1.06 ± 0.34 (Wiegner and Howell pooled) | pass (−1.41 SD) |
 | Slope over Howell's window (printed) | 0.427 N·m/rad | 1.20 ± 0.17 | not a test (−4.5 SD) |
 
 ## What this model leaves out

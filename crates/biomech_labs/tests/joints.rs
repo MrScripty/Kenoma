@@ -1096,7 +1096,10 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // proximal point of its measured footprint; the model's own value):
     // 168.0 N at 110° before (167.06 now; 270.62 and 248.47 N at 60° and
     // 25°, and 151.9 to 292.7 N over the bends, within the pins below).
-    for (bend, force) in [(110.0, 167.1), (60.0, 270.6), (25.0, 248.4)] {
+    // Re-pinned in elbow round E4 (2026-11-30; the triceps wrapping the
+    // olecranon on the ulna; the model's own value): 167.1 N at 110°
+    // before (166.26 now), and 248.4 N at 25° (250.96 now).
+    for (bend, force) in [(110.0, 166.3), (60.0, 270.6), (25.0, 251.0)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
         println!("holding at {bend}°: {held:.2} N (quoted {force})");
@@ -1137,13 +1140,17 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
         // now at 130° (143.7 N; 143.9 N at 140°), the most at 40°.
         // 143.7 and 272.6 N before own-mesh stage 4b (re-pinned in quotes
         // lane Q2, 2026-11-30); the least is still at 130°, the most at 40°.
-        (least - 153.1).abs() < 1.5 && (most - 292.4).abs() < 1.5,
+        // 153.1 and 292.4 N before elbow round E4 (the triceps wrapping the
+        // olecranon on the ulna; re-pinned, model-own); the least is now at
+        // 140°, the most at 40°.
+        (least - 142.8).abs() < 1.5 && (most - 294.9).abs() < 1.5,
         "holding: {least} N to {most} N"
     );
     // Seven to fourteen times the weight until own-mesh stage 4b; seven to
     // fifteen since (7.8 and 14.9; a comparison of the model with itself,
-    // re-pinned in quotes lane Q2).
-    assert!(least > 7.0 * weight && most < 15.0 * weight);
+    // re-pinned in quotes lane Q2). Elbow round E4: 7.3 and 15.03 times
+    // (the same comparison of the model with itself, re-pinned).
+    assert!(least > 7.0 * weight && most < 15.5 * weight);
     // With the muscles holding the weight the posterior bundle reaches 8.6 %
     // (re-measured in the cleanup pass of 2026-11-19; 8.5 % before carpus
     // round 2 and the muscle refit, 8.3 % before tissue round 14)

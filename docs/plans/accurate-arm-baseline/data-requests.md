@@ -751,6 +751,20 @@ Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them
 | medium | Zoner CS et al. (2010) full text (`zoner2010`; an open repository copy refused automated fetches) | The common extensor origin's layout by MRI and dissection: whether ECU arises from the common tendon on the epicondyle or below it | E3 2 | open in a browser |
 | low | Kacena-Merrell (2026) full text (`kacena-merrell2026`) | ECU's and ECRL's footprints by a second group | E3 2 | library (also listed by E1) |
 
+### 1.E4 From elbow round E4 (the triceps's olecranon surface; Murray 2002 Fig. 5 digitised; the supinator's humeral part; `elbow-e4.md`)
+
+Listed, not sent. E3's Murray 2002 Fig. 5 request is done (`a_murray2002_fig5_triceps_moment_arms.csv`); `gerbeaux1996`, `sugisaki2010` and `sugisaki2015` stay where E1 and E3 listed them.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Murray WM et al. (2002) per-specimen curves (`murray2002`), as data rather than a figure | Each arm's triceps (and every other muscle's) moment arm against angle with its specimen label: Fig. 5 does not label its curves, so two curves' sexes (C5, C8: F7 or M3) and two near-tangent meetings (C2/C8 at 90-97°, C4/C7 at about 85°) cannot be told apart from the figure | E4 1 | the authors (open paper; the data behind it) |
+| high | A new measurement: the triceps tendon's thickness over the olecranon's tip and over the back of the trochlea in deep flexion, by ultrasound or MRI in living adults of both sexes, with the elbow at 30, 90 and 130° | Half of it sets the olecranon surface's reach; the model takes keener2010's 6.8 mm at the insertion (36 elbows, sex not reported, abstract) for the whole wrap, and the three heads share it (judged) | E4 2 | an imaging group |
+| high | Keener JD et al. (2010) full text (`keener2010`) | The tendon's thickness and width with their spreads and the donors' sex, which the abstract does not give | E4 2 | library |
+| high | Berton C et al. (2013). Surg Radiol Anat 35:217, doi 10.1007/s00276-012-1024-x (an author's repository copy is behind a bot check) | The superficial supinator's distances to the humeroradial joint line and to the lateral epicondyle (30 limbs), which the abstract names but does not print: where the humeral part arises, in place of the ligament's centre | E4 3 | open in a browser; library |
+| high | A new measurement: the supinator's humeral and ulnar parts' masses, fibre lengths and cross-sections apart, in fresh-frozen arms of both sexes | The split of the supinator's force between its parts, which no study has measured (Ettema assumed a third humeral) | E4 3 | a cadaver anatomy group |
+| medium | Ettema GJC et al. (1998) the S-p screw's place (`ettema1998`; with E3's coordinate request) | Where the proximal supinator string started on the humerus ('the most proximally placed fibre bundle'): the model's line from the ligament's centre turns the elbow by 0.1 mm, Ettema's strings by 4.5 to 21.8 mm | E4 3 | authors |
+| medium | Calixto Ballesteros LF et al. (2015) (`calixto2015`) per-elbow distances with SDs | The superficial and deep heads' humeral origins relative to ECRB's, given only as ranges | E4 3 | the authors |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
