@@ -928,6 +928,17 @@ All listed, not sent.
 | medium | Mochizuki 2008, Curtis 2006, Nimura 2012, Arai 2008 (`mochizuki2008`, `curtis2006`, `nimura2012`, `arai2008`): full texts | | The cuff's positions against the margin, the bicipital groove and the tuberosities' facets in full text (abstracts only now) | R54a 1, 3.3 | library |
 | low | Reading task (own): the labels of the six glenohumeral ligament trusses in Klein Breteler's scanned report (`kleinbreteler1996`, 95 image pages) | | One man's measured capsule ends, labelled, in the same file as his muscle sites | R54a 3.4 | a proposed lane |
 
+### 1.OM7 From own-mesh stage 7 (the shoulder's measured sites and capsule ends, staged; `ownmesh-stage7.md`)
+
+All listed, not sent. R54a's requests (1.R54a) stand; these are what the build added.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Literature search, then a lane: shoulder attachment centroids of women, from bony landmarks (GH, the epicondyles; AA, TS, AI) | Every female mean of the staged sites rests on the Delft deposit's two women (`veeger2024-4tu`), and the biceps heads' on none; a sexed sample would let the sexes be weighted on more than two specimens | OM7 2 | literature search |
+| high | A measurement of the teres minor's and the inferior subscapularis's tendon course from the cuff to their insertions on the humeral neck (MRI or dissection, with the arm's posture) | The measured insertions lie on the neck, inside the head's sphere (teres minor 3.2 mm on the atlas, 3.7 on the mean bone); a sphere about the head cannot carry such a line, which then flexes the arm against Ackland's sign. The course would say which surface the tendon wraps | OM7 3.1 | literature search |
+| medium | The coracoid's tip and the conjoint tendon's centre against AA, TS and AI on CT, by sex | The deposit's three men put the short head 9.5 mm below AA; the atlas coracoid has no bone there (the site lands 9.5 mm from its place, z +4.5); a sexed CT sample would say whether the atlas coracoid or the three men are atypical | OM7 3.3 | literature search |
+| medium | Dekker TJ et al. (2020) (`dekker2020`), full text (kept from 1.R54a) | The clock face's definition behind every staged capsule end; abstract-only values are on the gap list | OM7 2.3 | library; authors |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

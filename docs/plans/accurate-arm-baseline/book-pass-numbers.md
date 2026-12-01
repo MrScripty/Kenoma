@@ -3645,3 +3645,14 @@ For the book lane (not done here):
 - The subsection "Building the matrix on the card" still says the fibre laws stay on the CPU; that is GPU2's state, and the next subsection says they moved. A later pass could merge the two.
 - `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.41°, 0.64 N·m, 45 N, 0.047 activation) beside GPU1's and GPU2's.
 - No other chapter number changed.
+
+## OM7 — own-mesh stage 7 (the shoulder's measured sites and capsule ends, staged; `reports/ownmesh-stage7.md`)
+
+**Done:**
+- **`arm/anatomy.md`**, after *Coracobrachialis*: a paragraph on the measured attachment sites, built but staged (the deposit's centroids, the head's clock and margin, why they are not the default: teres minor's line through the head).
+- **`arm/shoulder-girdle.md`**, *Built, but not the default*: a bullet on the capsule's humeral ends (the rule not like for like; the staged ends' IGHL lengths 39.2 and 49.1 mm against 47 and 54; the factor 12.10).
+
+**Still to do:**
+- No default number moved this round, so no check table changes.
+- **When the `capsule` stage is flipped:** `arm/shoulder-girdle.md`'s factor of 5.02 (three places: *the capsule* paragraph, *Check against measurement*, *Built, but not the default*) becomes 12.10, and the capsule paragraph's ends and lengths change (report section 3.3); `atlas_shoulder.rs`'s capsule comment (5.02) likewise; the shoulder-girdle lab's worked example is unchanged on the atlas (its test passes with the stage on).
+- **When `head`, `origins` or `shaft` are flipped:** the joint-levers and whole-arm labs' quotes (`arm_part.rs` ×3, `arm.rs` worked example), the held-kilogram windows of `atlas_shoulder.rs` and Holzbaur's two model-own windows (report section 3.1).

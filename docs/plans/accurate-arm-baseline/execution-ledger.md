@@ -4761,3 +4761,31 @@ Report: `reports/gpu3-device-resident.md`. Branch from `feature/accurate-arm-bas
 - **Not done:** the contact terms on the device; a per-step superset of the contact candidates; the full-32-bit preview (task 5).
 - **Checks:** workspace (feature off) 1,562 passed, 51 failed (the base's, GPU2's 23 targets), 145 ignored; with `cuda` and `KENOMA_SOLVER=cuda` 1,569 passed and the same 51; after merging `eed7e9e2`, with `cuda` 1,583 passed, 56 failed (the five new ones fail identically on the CPU: the merged base's), 151 ignored; CPU 28 of 28 state files byte for byte. Clippy clean with and without the feature; WASM check clean; `arm_builder --check` passes; sources 2,640 ok; book built; labcheck 113, 0 failed.
 - **Records:** roadmap ("Runs alongside"); `book-pass-numbers.md` "GPU3"; book `solving/linear-systems.md` "Keeping the matrix on the card" and "Thirty-two bits after all?"; README's GPU notes. No new source (`carson-higham-2018` cited).
+
+## 2026-12-01 — Own-mesh stage 7: the shoulder's measured sites and capsule ends, staged
+
+Branch `worktree-agent-a4821ae7cb0a86bf1`, fast-forwarded to `feature/accurate-arm-baseline` at `8120406a` (R54a merged). Report: `reports/ownmesh-stage7.md`. No helper. Own `target/`, `measure` profile, `-j 2`, 4 test threads, one run at a time, 45 W under contention. **Staged; no default changed** (`arm.json`, `tissue.json` unchanged); T24 not reported merged, so nothing flipped.
+
+- **Built** (`arm_builder::sites`, `[shoulder_sites]` off by default, stages `shaft`, `head`, `capsule`, `origins`):
+  - shaft insertions in R44a's frame from GH, the proximal offset a share of |GH − mid(EL, EM)|;
+  - a head frame (sphere, articular axis, `zhang2023-humerus`'s 76° margin, clock) fitted on each humerus, read by area; cuff sites by ray from the head's centre;
+  - the capsule's humeral ends on the head frame; the IGHL lengths (`nourissat2024`) become checks;
+  - scapular and clavicular origins in the ISB frame, lateral offset a share of |AA − TS|;
+  - parts of one measured muscle moved together onto its centroid (`group`).
+  - Variants `shoulder-sites`, `shoulder-capsule`, `mean-bones-shoulder`; 40 register entries; gap rank 26 flags `dekker2020`'s abstract-only clocks.
+- **New tests** (`shoulder_sites.rs`): the deposit's shaft and origin centroids, `moatshe2018`'s distances, `nourissat2024`'s band lengths. Default: 3 fail (rear deltoid −3.8 SD; Moatshe +2.4/+2.9; four origins). With every stage on: only the biceps short head's origin fails (9.5 mm off the atlas coracoid, z +4.5).
+- **Head frame:** atlas 22.20 mm, margin 82.1°; mean 24.87 mm, 75.8°. The variant carries the atlas head radius to 24.3 mm (not re-fitted).
+- **Measured shoulder tests by stage (atlas):**
+  - `capsule`: no verdict change; IGHL 39.2 / 49.1 mm (−1.3 / −0.7 SD); sheet factor 5.02 → 12.10.
+  - `head`: teres minor flexes the arm (+8.0 against −18.7 mm, Ackland), its measured insertion 3.2 mm inside the head's sphere; supraspinatus 0.39 of optimal (moving girdle).
+  - `origins`: subscapularis superior's flexion lever −2.7 against +35.3 mm; deltoid middle gains.
+  - `shaft`: pectoralis major and latissimus inferior abduction levers > 20 mm off (moving girdle); latissimus middle's rotation at −40° (Gray); Holzbaur's model-own windows (1.11); pooled strength still passes (1.20).
+  - Supraspinatus's fibre-length failure: 0.38 → 0.39 with its measured origin, not passed.
+- **On the set:** shaft and Moatshe pass; the capsule's mid-range pull (stage 5 row 20) gone; pooled adduction 1.30 fails (1 ± 0.23); anterior IGHL 34.5 mm (−2.1 SD); the moving-girdle fibre test stops on `Wrap(PointInside)` (not traced).
+- **Recommendation:** flip `capsule` once T24 has merged; keep the other three staged (causes in report section 3.1).
+- **Workspace** (`tools/research/ownmesh7/runs.sh`):
+  - default 1,572 / 59 / 151 (stage 5's 56 plus the three new measured tests failing on the committed model);
+  - `shoulder-sites` 1,555 / 76 / 151: 20 newly fail (4 measured, 5 model-own windows, 11 quotes; the `origins` stage moves the biceps's and triceps's scapular origins, so the elbow's quotes move and the weight-curl lab stops at its start, 7.1 N·m short), 3 newly pass;
+  - after merging `95611bac`: default 1,577 / 59 / 151; **`shoulder-capsule` 1,577 / 59 / 151, no verdict changed.**
+- **Checks** (before and after merging `95611bac`, ST7 and GPU3; conflicts in the ledger and book pass, both kept): `arm_builder --check` and `--volume --check` pass; the four variants build; `collect_fits.py --check` passes; clippy (`arm_builder`, `biomech_arm`, all targets) clean; `sources.py check` 2,651 ok; book built; labcheck 113, 0 failed. Proofs not touched. The nested baseline worktree `local/om7/base` was removed unused.
+- **Records:** chapters `arm/anatomy.md` (measured sites, staged), `arm/shoulder-girdle.md` (the capsule's ends); `book-pass-numbers.md` "OM7"; `data-requests.md` 1.OM7; roadmap (own-mesh stage 7). No new registry entries.
