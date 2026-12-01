@@ -241,6 +241,35 @@ The averages over the forearm's turn differ from these by 0.7 mm or less. Ettema
 
 Tests: `the_brachioradialis_line_…`, `the_ecrl_line_…`, `the_pronator_teres_line_…`, `the_fcr_line_…`, `the_fcu_line_…` and `the_ecu_line_turns_the_elbow_as_ettemas_three_arms_do` in `atlas_forearm.rs`. Four of the six fail, and are reported as failures in [Where the model disagrees](../accuracy/disagreements.md).
 
+## Research update: the triceps's lever falls as the olecranon turns
+
+*From elbow round E4 (`elbow-e4.md`), 30 November 2026.*
+
+**What was measured.** Murray's ten arms (five from men, five from women, unembalmed) give the triceps's moment arm at every angle from 30° to 120° as ten curves ([Murray et al. 2002, Fig. 5](../appendix/sources.md#murray2002)). The triceps was measured as one muscle: one wire from the lateral head's origin to the olecranon, the bony point of the elbow, under a steady 7.5 N. The curves are only drawn, not tabulated, so this round read the figure twice, independently, by tracing its pixels (**derived**; the two readings agree within 0.11 mm, and the sorted ten values within 0.02 mm from 40° to 110°). Every arm's lever falls as the elbow bends. Their mean is 22.5 mm at 40°, 21.8 at 60°, 18.9 at 90° and 16.5 at 120°, and the ten arms span 17.6 to 27.6 mm at 40° and 10.7 to 19.0 mm at 120°. The curves are not labelled. Matching each curve's peak to the per-arm peaks of the paper's Fig. 4 and Table 1 gives eight of the ten their arm and sex; two remain one man's and one woman's, in unknown order. With five arms of each sex, the plain mean of the ten weights the sexes equally.
+
+**Why the old model could not follow.** Each head's path wrapped a cylinder centred on the elbow's axis, fixed to the upper arm. A cord on such a cylinder has the cylinder's radius as its lever at every angle (step 4 of the second laboratory), so the levers were 24.5, 22.8 and 18.5 mm everywhere. The long and lateral heads lay above every one of Murray's arms at 90° and beyond.
+
+**The new surface.** The tendon actually rides over the back of the olecranon. The olecranon belongs to the forearm's ulna and turns forward and down about the axis as the elbow bends. So each head now wraps a cylinder **fixed to the ulna**, parallel to the axis but not on it. Its size and place are read off the model's own ulna, and nothing is fitted to a lever curve:
+
+1. Take the ulna's surface within half the tendon's measured width (23.7 mm) of the insertion's level, seen along the axis. Its **convex outline** is the shape a tendon can lie on, since a tendon bridges hollows.
+2. Take the stretch of that outline from the olecranon's tip to the insertion.
+3. For each angle the elbow reaches, take how far that stretch lies behind the axis in the direction square to the upper arm. This is its *support*: the lever a tendon pressed onto it would have. Where the back of the trochlea lies further behind the axis, take that instead. The trochlea is the humerus's pulley-shaped end, and in deep flexion the tendon lies on it, covered by 0.79 mm of cartilage ([Miyamura et al. 2019](../appendix/sources.md#miyamura2019)). The trochlea is a circle about the axis, so as the ulna turns it stays put, seen from the ulna. Add half the tendon's measured thickness at its insertion, 6.8 mm ([Keener et al. 2010](../appendix/sources.md#keener2010)).
+4. Find the circle through the insertion whose own support matches that best (least squares). The tendon's line of action then lies on the circle and meets the bone at its insertion.
+
+The circle matches the bone's support within 2.8 to 3.5 mm, worst near full extension, where it cannot both pass through the insertion and reach half a tendon's thickness beyond the bone (**constructed**). The two surfaces, the olecranon and the trochlea, could not be wrapped one after the other: the path solver needs each surface's end points to lie outside the next surface, and these two overlap. One circle stands for both.
+
+| Head | 30° | 60° | 90° | 120° | Murray's ten arms at 30 / 60 / 90 / 120° |
+|---|---|---|---|---|---|
+| long | 24.7 | 22.6 | 19.7 | 16.7 | 17.1–28.0 / 18.0–25.6 / 15.0–20.5 / 10.7–19.0 mm |
+| lateral | 24.5 | 23.0 | 19.9 | 16.0 | |
+| medial | 24.5 | 23.8 | 20.5 | 15.6 | |
+
+Each head now lies inside the ten arms' range at every 10° from 30° to 120°. Its peak over Murray's range, 24.5 to 24.7 mm at 30° to 38°, lies within Table 3's 18 to 28 mm and within 10° of its 31° to 62° (`atlas_arm.rs`, `the_triceps_lines_turn_the_elbow_as_murrays_ten_arms_do`, passes). The medial head touches the top of the range at 90° (20.5 mm). From the peak to 120° the levers fall by 32 to 37%, more than the median arm's 21%. In deep flexion the circle undershoots the trochlea: at 145° the lateral and medial lines pass 5.2 and 3.9 mm into the bone (**judged**: beyond the measured range).
+
+The same three heads as tissue bodies were already held to Table 3 (tissue round 21). Their test now also holds the whole muscle to Fig. 5's ten curves at each of its angles.
+
+**The supinator's humeral part.** Supinator, the muscle that turns the palm up, also arises from the humerus: from the base of the lateral epicondyle, along the lateral collateral ligament, in 15 of 18 elbows ([Calixto Ballesteros et al. 2015](../appendix/sources.md#calixto2015)). The model's supinator arose from the ulna only. A line for the humeral part now exists, **staged**: it is built only in the variant `supinator-humeral`. It arises at the ligament's measured humeral centre ([Bernholt et al. 2020](../appendix/sources.md#bernholt2020), ten men) and takes a third of the muscle's volume, which is Ettema's assumption, not a measurement. Ettema strung the part's most proximal fibres. Those strings turned the forearm by 2.4 to 9.6 mm and the elbow by 4.5 to 21.8 mm. The model's line turns the forearm by only 0.9 to 2.0 mm, and the elbow by 0.1 mm, because the ligament's centre lies about 1 mm from the elbow's axis. Both tests fail, so the part stays staged. Ettema does not say where on the humerus his string started; that is a data request.
+
 ## What this model leaves out
 
 - **The true shape of the bones.** A cylinder centred on the hinge is the simplest obstacle. The measured peak angles show that it is too simple. [Stage 3](whole-arm-1d.md) builds each path from an anatomy atlas: attachments where the muscle's surface meets the bone, and a wrapping surface sized from the muscle's own course past the joint.

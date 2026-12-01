@@ -1211,7 +1211,11 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
     // decision, 2026-11-18). Passive round M1 (a window of the model,
     // re-pinned): the triceps' operating length is the measured 0.789 at
     // 10° (0.75 before), so its fibres run from 0.751 to 1.050 of optimal
-    // and the upper limit is 1.06.
+    // and the upper limit is 1.06. Elbow round E4 (a window of the model,
+    // re-pinned): the triceps wraps the olecranon on the ulna, its lever
+    // falling with flexion, so the medial head's tendon slack length is
+    // 21.5 mm (20.3 before) and its fibres run from 0.743 to 1.127 of
+    // optimal; the upper limit is 1.13.
     let medial = run
         .muscles
         .iter()
@@ -1219,7 +1223,7 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         .ok_or("no medial head of triceps")?;
     let (strain, fibre) = (run.strain[medial], run.fibre[medial]);
     assert!(strain.0 > 0.0 && strain.1 < 0.01, "{strain:?}");
-    assert!(fibre.0 > 0.7 && fibre.1 < 1.06, "{fibre:?}");
+    assert!(fibre.0 > 0.7 && fibre.1 < 1.13, "{fibre:?}");
     // The numbers the chapter quotes for this run.
     // Since modelling round M-A and the I47 fix round's reckoning of each
     // tendon as stretching at its present rate (before M-A: 1.06°, 0.16°,
@@ -1293,8 +1297,10 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         lost: 0.87,
         gained: 11.05,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's
-        // beak extended).
-        tendons: 0.44,
+        // beak extended). Elbow round E4 (the triceps wrapping the
+        // olecranon on the ulna; a quote of the model, re-pinned): 0.44 J
+        // before (0.434 now).
+        tendons: 0.43,
         activations: [
             ("infraspinatus_superior", 0.44),
             ("deltoid_acromial", 0.38),

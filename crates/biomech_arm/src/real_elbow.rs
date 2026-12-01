@@ -843,7 +843,8 @@ impl ElbowDefinition {
     /// One more thing changes. Behind the elbow the arm's muscles pass round
     /// cylinders about the hinge axis that are fixed to the humerus, and a
     /// muscle's attachment on the ulna can lie a fraction of a millimetre
-    /// outside such a cylinder (the triceps on the olecranon). On a hinge
+    /// outside such a cylinder (the triceps on the olecranon, until elbow
+    /// round E4 fixed its surfaces to the ulna itself). On a hinge
     /// that distance never changes; with the ulna free to shift, the
     /// attachment could pass inside the cylinder, where no path exists. A
     /// cylinder with a forearm attachment that close is therefore carried by

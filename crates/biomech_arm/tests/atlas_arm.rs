@@ -858,8 +858,16 @@ fn elbow_strength_compared_with_each_man_of_holzbaur_2007() -> TestResult {
     // this window should give way to a like-for-like test once the
     // triceps's lever against angle is measured. The window 0.6–0.8
     // becomes 0.7–0.9 about 0.81.
+    // Re-pinned in elbow round E4 (2026-11-30; still a regression window on
+    // the model's value): the triceps now wraps the olecranon on the ulna,
+    // so its lever falls with flexion as Murray's ten arms' does (19.7 to
+    // 20.5 mm at 90°, against 24.5, 22.8 and 18.5 mm before), and is held
+    // to those arms like for like
+    // (`the_triceps_lines_turn_the_elbow_as_murrays_ten_arms_do`). The mean
+    // went 0.81 → 0.70 (men 0.58, 0.73, 0.89, 0.53, 0.75). The window
+    // 0.7–0.9 becomes 0.6–0.8 about 0.70.
     assert!(
-        (0.7..=0.9).contains(&extension),
+        (0.6..=0.8).contains(&extension),
         "extension: model over measured {extension:.2}"
     );
     Ok(())
