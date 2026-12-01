@@ -3511,3 +3511,24 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - the ball sits on the flexion axis, as measured (J26: 0.47 mm on the donors, within the method's repeatability);
   - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
 - **J25's still-to-do items stand**, because the default seat is J25's.
+
+## ST6 — soft-tissue round ST6 (the forearm's cross-fibre ratio staged; the anterior sections; `reports/soft-tissue-st6.md`)
+
+Applied in this round:
+- `arm/skin-and-fat.md` section 6:
+  - the staged forearm ratio (0.61 from `yin2018swe`'s FCR, 10 M / 10 F, abstract only; extensors by analogue,
+    `smith2023mre`, `romano2021`), with its table: back of the forearm 348–398 → 310–325 mm/MPa over five meshes,
+    section 407 → 330, against 263 ± 102 (`tools/research/st6/out/mesh_bands.txt`, `sections.txt`);
+  - the back of the upper arm's section 856 (was 860);
+  - the two front sections unresolved, with the traced cause;
+  - section 10 and the summary.
+- `tissue/fibres.md` ("Separate resistance to shear"): the staged forearm ratio.
+- `arm/limits.md`: the "Fat" row.
+
+For the book lane (not done here):
+- `solving/` could describe the probe's active-set contact on a curved section, and the layers-crossed check
+  (`soft_tissue_block`, ST6) as an example of a fault caught before it becomes a reading.
+- The glossary could add **membranous layer** if not yet there (the chapter uses it), and **abstract-only input**.
+- When the staged curl has run with `matrix-anisotropic:forearm`, the chapter's sentence "becomes the forearm's default
+  only after..." needs its outcome.
+

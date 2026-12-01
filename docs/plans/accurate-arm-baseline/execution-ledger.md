@@ -4446,3 +4446,44 @@ Branch `worktree-agent-a265ed04a012b11d8` from `main`, fast-forwarded to `featur
   - `book-pass-numbers.md` "J26";
   - roadmap (elbow cartilage row);
   - register `seated.capitellum_flexion.*`.
+
+## 2026-12-01 — Soft-tissue round ST6: the forearm's cross-fibre ratio staged; why the anterior sections found no balance (staged)
+
+- **Report:** `reports/soft-tissue-st6.md`. The lead's decisions on R53a and ST5, steps 1–3 and 5. **Step 4 (the staged curl) not run: tissue round 22 had not merged** (last checked at `bb7f2f87`). No default changed. Measure profile, cargo `-j 2`, `RAYON_NUM_THREADS=4`, 45 W on a shared machine; costs by counts.
+- **Step 1:** `TISSUE_PATH` item `matrix-anisotropic:forearm` (off by default). The forearm's 24 line-model muscles (flexor and extensor compartments) take `tissue_viscoelastic::FOREARM_TRANSVERSE_RATIO` 0.61; every other muscle keeps its own.
+  - Flexors derived from `yin2018swe`'s FCR (abstract only; 10 M / 10 F). Band 0.51–0.72.
+  - Extensors an analogue, judged (`smith2023mre`, `romano2021`). Band 0.51–0.86.
+  - Not fitted to MULTIS. Registered (`code.toml`); abstract-only input on the gap list (rank 25). The register says the forearm's 0.2696 is brachialis's, carried from the upper arm.
+  - The probe reads it with `ST6_FOREARM=staged`.
+- **Step 2, T-F3** (plane strain; fat + muscle against 263 ± 102 at LA_P):
+  - LA_P off: 398.3, fails (+1.33 SD).
+  - LA_P on: **323.1, passes (+0.59 SD)**; 310–325 over five meshes, all inside (off: 348–398).
+  - Bands: r 0.51 → 333, 0.86 → 285.
+  - LA_A flat: 315 off, 281 on; not counted (the floor).
+  - Upper arm unchanged: 562 / 1,079.
+  - Limb's sections: UA_P 856 passes; LA_P 407 off (fails), **330 on (passes)**.
+  - T-M-transverse passes under both options (biceps 3.66, brachialis 1.43 kPa). FCR is printed (1.43 → 3.23 against `yin2018swe` 3.25, its own basis, not a check). Brachioradialis has no measurement.
+- **Step 3, anterior sections not resolved.** Neither fails at the first push.
+  - UA_A: ST5's contact held nodes the skin had slid up to 9.1 mm from the centre of a face 4 mm wide, and the active set cycled at 11.8 mm.
+  - LA_A: the ramp stopped after five failures in all at 16–19 mm (31 mm of soft muscle).
+  - Fixed in the default: the ramp counts failures in a row and caps the step's growth after one (flat block unchanged to the digit).
+  - New check: a reading with the superficial fat more than 0.1 mm below the deep fat on the probe's centre line is not counted (`LAYERS_CROSSED`).
+  - With the ramp fixed, LA_A reaches its peak only with the layers crossed: 51 mm off (66 mm push), 2.3 mm on. Not counted.
+  - `ST6_CONTACT=present` (a sensitivity: face and side walls, readout on the centre line):
+    - UA_A reaches its peak, crossed 8.6 mm;
+    - LA_A crossed 6.6 mm;
+    - UA_P and LA_P lose the preload.
+  - The pairing's reach at 4 mm (`ST6_REACH`) leaves the crossing in place.
+  - Cause traced to the membranous layer's tied-normal pairing under large slide, plus the probe's square edges: a solver question. No tolerance a measured test rests on was changed.
+- **Recommendation:** keep the forearm ratio staged until the staged curl (after T22) shows no measured check broken in the tissue arm (brachioradialis, pronator teres, ECRL, ECRB change); then make it the forearm's default, labelled analogue / abstract-only. Owner question: may a default rest on an abstract (`yin2018swe`) on a confirming curl alone?
+- **Checks:**
+  - Workspace (measure, after merging `bb7f2f87`): 1,561 passed, **53 failed**, 148 ignored (ST5: 1,548 / 48 / 142).
+  - This round's: T-F3's plane-strain test (honest: LA_P at the default ratio; LA_A not counted) and ST4's pads test (unchanged).
+  - The other 51 are in code this round does not reach (the base's list plus `real_elbow_round9` from the merged base).
+  - New `the_staged_forearm_ratio_reaches_the_forearm_only` passes; T-M-transverse passes under both options.
+  - Clippy (biomech_arm, all targets) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,642 ok; book built; labcheck 113 laboratories, 0 failed.
+- **Records:**
+  - chapters: `arm/skin-and-fat.md` (section 6, section 10, summary), `tissue/fibres.md`, `arm/limits.md` (Fat);
+  - roadmap, book-pass items;
+  - `data-requests.md` 1.ST6 (probe face geometry; MULTIS's side force by direction; LA_A's deep boundary).
+  - No new sources.

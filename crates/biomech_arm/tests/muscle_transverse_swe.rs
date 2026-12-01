@@ -33,6 +33,17 @@
 //! reports them apart), so none is taken. `knight2021`'s vastus lateralis
 //! (one woman; μ_T 1.93 ± 0.41 kPa, μ_T/μ_L 0.345 ± 0.111) is printed as an
 //! analogue for the muscles that take brachialis's ratio.
+//!
+//! **Round ST6.** The check is made under the default per-muscle ratios
+//! (`matrix-anisotropic`) and under the staged forearm ratio
+//! (`matrix-anisotropic:forearm`, R53a), through the solver's own option
+//! path ([`Viscoelasticity::matrix_law`]): biceps and brachialis are not
+//! forearm muscles, so both must pass unchanged. The forearm's flexor carpi
+//! radialis is printed against `yin2018swe`'s transverse scan (20 adults,
+//! 10 M and 10 F; abstract only) and not tested: the staged 0.61 is derived
+//! from that value, so it is no check of it. No cross-fibre measurement of
+//! brachioradialis or of any forearm extensor exists (R53a section 2.1);
+//! brachioradialis's model value is printed only.
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 
@@ -41,7 +52,7 @@ mod common;
 use biomech::tissue::prony::{matrix_response, MatrixShape};
 use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_mass::MUSCLE_DENSITY;
-use biomech_arm::tissue_viscoelastic::{matrix_series, MATRIX_REFERENCE_SHEAR};
+use biomech_arm::tissue_viscoelastic::{matrix_series, Viscoelasticity, MATRIX_REFERENCE_SHEAR};
 use common::TestResult;
 use nalgebra::{Matrix3, Vector3};
 
@@ -66,6 +77,11 @@ const BRACHIALIS: [(&str, f64); 4] = [
     ("gennisson2010 Table 2, 140°", 1.020),
     ("gennisson2010 Table 2, 165°", 1.780),
 ];
+
+/// `yin2018swe` (abstract): the relaxed flexor carpi radialis, transverse
+/// scan, 2-D SWE, Young's modulus 9.2 ± 1.6 kPa (E = 3ρc², ρ 1000 kg/m³;
+/// 20 adults, 10 M and 10 F, pooled).
+const FCR_TRANSVERSE_E: (f64, f64) = (9.2e3, 1.6e3);
 
 /// The law's shear modulus per unit μ_L for a small simple shear in the
 /// plane normal to the fibres (fibres along y, shear of x along z).
@@ -108,32 +124,43 @@ fn the_models_cross_fibre_shear_lies_in_the_measured_swe_range() -> TestResult {
         SWE_BAND[1]
     );
     let mut outside = Vec::new();
-    for (muscles, measured) in [
-        (&["biceps_long", "biceps_short"][..], &BICEPS[..]),
-        (&["brachialis"][..], &BRACHIALIS[..]),
-    ] {
-        let moduli: Vec<f64> = measured
-            .iter()
-            .map(|(_, c)| MUSCLE_DENSITY * c * c)
-            .collect();
-        for ((source, c), mu) in measured.iter().zip(&moduli) {
-            println!("  measured {source}: {c:.3} m/s, {:.2} kPa", mu * 1e-3);
-        }
-        let low = moduli.iter().copied().fold(f64::INFINITY, f64::min);
-        let high = moduli.iter().copied().fold(0.0, f64::max);
-        for name in muscles {
-            let muscle = tissue
-                .muscles
+    for item in ["matrix-anisotropic", "matrix-anisotropic:forearm"] {
+        let mut options = Viscoelasticity::default();
+        assert_eq!(options.read(item), Ok(true), "{item}");
+        println!("== {item}");
+        for (muscles, measured) in [
+            (&["biceps_long", "biceps_short"][..], &BICEPS[..]),
+            (&["brachialis"][..], &BRACHIALIS[..]),
+        ] {
+            let moduli: Vec<f64> = measured
                 .iter()
-                .find(|m| m.name == *name)
-                .ok_or(format!("no tissue body {name}"))?;
-            let ratio = muscle
-                .transverse_ratio(constants)
-                .ok_or(format!("{name} states no cross-fibre ratio"))?;
-            let unit = transverse_unit_modulus(ratio)?;
-            let model = |f: f64| along * unit * series.storage(f);
-            let (centre, band) = (model(SWE_FREQUENCY), SWE_BAND.map(model));
-            println!(
+                .map(|(_, c)| MUSCLE_DENSITY * c * c)
+                .collect();
+            for ((source, c), mu) in measured.iter().zip(&moduli) {
+                println!("  measured {source}: {c:.3} m/s, {:.2} kPa", mu * 1e-3);
+            }
+            let low = moduli.iter().copied().fold(f64::INFINITY, f64::min);
+            let high = moduli.iter().copied().fold(0.0, f64::max);
+            for name in muscles {
+                let muscle = tissue
+                    .muscles
+                    .iter()
+                    .find(|m| m.name == *name)
+                    .ok_or(format!("no tissue body {name}"))?;
+                let own = muscle
+                    .transverse_ratio(constants)
+                    .ok_or(format!("{name} states no cross-fibre ratio"))?;
+                // The ratio the solver gives the body under this option.
+                let ratio = options
+                    .matrix_law(name, Some(own))
+                    .ok_or("no matrix law")?
+                    .shape
+                    .transverse_ratio;
+                assert_eq!(ratio, own, "{item} changes {name}'s ratio");
+                let unit = transverse_unit_modulus(ratio)?;
+                let model = |f: f64| along * unit * series.storage(f);
+                let (centre, band) = (model(SWE_FREQUENCY), SWE_BAND.map(model));
+                println!(
                 "{name}: r {ratio:.4} (the law's transverse modulus per unit μ_L {unit:.4}); model μ_T {:.2} kPa at {SWE_FREQUENCY} Hz ({:.2}–{:.2} over the band) against {:.2}–{:.2} kPa measured",
                 centre * 1e-3,
                 band[0] * 1e-3,
@@ -141,18 +168,48 @@ fn the_models_cross_fibre_shear_lies_in_the_measured_swe_range() -> TestResult {
                 low * 1e-3,
                 high * 1e-3
             );
-            assert!(
-                (unit - ratio).abs() < 1e-4,
-                "{name}: the law's transverse modulus {unit} is not r = {ratio}"
-            );
-            if !(low..=high).contains(&centre) {
-                outside.push(format!(
-                    "{name} {:.2} kPa against {:.2}–{:.2}",
-                    centre * 1e-3,
-                    low * 1e-3,
-                    high * 1e-3
-                ));
+                assert!(
+                    (unit - ratio).abs() < 1e-4,
+                    "{name}: the law's transverse modulus {unit} is not r = {ratio}"
+                );
+                if !(low..=high).contains(&centre) {
+                    outside.push(format!(
+                        "{item}: {name} {:.2} kPa against {:.2}–{:.2}",
+                        centre * 1e-3,
+                        low * 1e-3,
+                        high * 1e-3
+                    ));
+                }
             }
+        }
+        // The forearm (round ST6): printed, not tested.
+        for name in ["flexor_carpi_radialis", "brachioradialis"] {
+            let own = tissue
+                .muscles
+                .iter()
+                .find(|m| m.name == name)
+                .and_then(|m| m.transverse_ratio(constants))
+                .or(constants.matrix_transverse_ratio.as_ref().map(|c| c.value));
+            let ratio = options
+                .matrix_law(name, own)
+                .ok_or("no matrix law")?
+                .shape
+                .transverse_ratio;
+            let model = along * transverse_unit_modulus(ratio)? * series.storage(SWE_FREQUENCY);
+            let measured = if name == "flexor_carpi_radialis" {
+                let (e, sd) = FCR_TRANSVERSE_E;
+                format!(
+                "yin2018swe transverse {:.2} ± {:.2} kPa (E/3 ×{to_model:.2}; abstract only; the staged ratio's own basis, not a check)",
+                e / 3.0 * to_model * 1e-3,
+                sd / 3.0 * to_model * 1e-3
+            )
+            } else {
+                "no cross-fibre measurement".to_string()
+            };
+            println!(
+            "  {name}: r {ratio:.4}; model μ_T {:.2} kPa at {SWE_FREQUENCY} Hz; measured: {measured}",
+            model * 1e-3
+        );
         }
     }
     // knight2021's vastus lateralis (one woman), the analogue for the
