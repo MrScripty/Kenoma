@@ -4590,3 +4590,22 @@ files of every conflict rebuilt by the builders.
   named in the report (section 8); clippy, rustfmt, `arm_builder --check`, `--volume --check`, `arm_volume --check`,
   sources (2,642), book, labcheck (113, 0 failed) pass. Book: the curl's chapters, load sharing, disagreements, limits,
   attachment, remeshing; book-pass items listed.
+
+## 2026-12-01 — Soft-tissue round ST7: the fat's layers held under large slide; MULTIS's probe face; the anterior sections counted (staged)
+
+- **Report:** `reports/soft-tissue-st7.md`. Base `b2de9049` (tissue round 22 merged). **Task 2 (the staged forearm-ratio curl) not run: T24 had not merged.** No arm default changed. Measure profile, cargo `-j 2`, `RAYON_NUM_THREADS=2`, 45 W on a shared machine; costs by counts.
+- **Why the layers crossed** (a monitor of each sliding interface against the true closest point, `Block::interface_health`; `tools/research/st7/out/diagnosis.txt`), three faults:
+  - ST4–ST6's held planes (renewed once a balance) drifted 0.36–1.1 mm from the surface under the anterior sections' slide, and points past the 1 mm reach were let go (2–5 unpaired at 12.7–15.3 mm push). Renewing until settled cycles (period 2 and 4): a held plane has no curvature, the only restraint of a frictionless slide.
+  - Searched inside the energy (P10's mode), the layers hold but Newton crawled (300 iterations at 2–4e-6 N): the Gauss–Newton stiffness lacked the faceted surface's folds.
+  - The tie was one-way: the deep face's nodes passed up through the superficial face by 0.74–1.45 mm on the sections, off the centre line ST6 checked.
+- **Fixed:**
+  - solver: `SharedInterface::feature_block` (`interface.rs`), the tied normal's exact stiffness at an edge (`k A (I − t tᵀ)`) or a corner (`k A I`) when the closest point is searched inside the energy; the held path unchanged; new test `a_tied_point_over_a_fold_is_held_by_the_folds_stiffness`;
+  - probe block: in-energy pairing by default (`ST7_PAIRING`: `energy`, `settled`, `fixed`); each sliding pair guarded the other way by `Touching` beyond `LAYER_GUARD` 50 μm (`ST7_SIDES`: guard, `tied`, `one`); the crossing read anywhere, both ways (`Block::crossed_anywhere`; `LAYERS_CROSSED` 0.1 mm unchanged, the check stricter).
+  - The layers now cross by at most 0.06 mm at every site; the sections reach their peak in 28–34 balances (72–125 s a site; ST6 5–12 min).
+- **MULTIS's probe face:** MULTIS's own probe meshes (`multis-probe-stl`, named by `multis-wiki-layered`; kept in `local/`, fetched by a sha256-checked script) and the 14L5 drawing (`multis-wiki-instrumented`: head 57.4 × 29.6 mm, lens 45.5 × 8.6 mm). No flat face, no square edges: the 14L5's lens rises 0.2 mm over 7 mm, its edges round at 3.4–5.7 mm into flanks at 50–65°; the 9L4's lens has a 24 mm radius, its edges 2–3 mm. Fitted (`ProbeProfile::L14_5`, `L9_4`; rms 0.08–0.09 mm; `ST7_PROFILE=shallow` the 4 mm fits) and built as a rigid frictionless face (`ST7_PROBE`, default `profile` in plane strain; the 3-D block keeps the flat face). Pressure still over the nominal face; layers read on the centre line. New test `multis_probe_faces_are_smooth_and_hold_the_measured_chord`.
+- **T-F3, the flat block (standing test)**, default / staged forearm ratio: UA_A 525 (591 ± 208) within; UA_P 1,003 (922 ± 391) within; LA_A 294 / 260 not counted (the floor); **LA_P 351 / 294 (263 ± 102), both within**; over four meshes 338–356 / 290–299 (ST6's held planes: 348–398, outside on four of five).
+- **T-F3, the limb's sections:** **UA_A 301, fails too stiff (−1.40 SD)**; UA_P 544 within (−0.97 SD); **LA_A 197 fails (−1.05 SD), staged 238 within; its fat 15 fails at both (−1.1 SD)**; LA_P 326 / 296 within. UA_A and LA_A are counted for the first time.
+- **Sensitivities** (sections; the report's section 3.3): the flat square-edged probe, the shallow profile, a tied reverse pass, a finer mesh. The one-way tie crosses 0.7–1.5 mm: not counted.
+- **The forearm ratio:** LA_P no longer separates the ratios (both pass); LA_A's section does (the default fails, the staged passes). Recommendation unchanged: the forearm's default after the staged curl (after T24).
+- **Owner question:** the section at UA_A is twice as stiff as the trials while the flat block agrees; which is T-F3's record?
+- **Records:** chapter `arm/skin-and-fat.md` (section 6, section 10, summary); book-pass items; roadmap; `data-requests.md` 1.ST7; sources `reference/sources/soft-tissue-st7.toml` (3 new).

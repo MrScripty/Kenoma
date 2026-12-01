@@ -939,9 +939,12 @@ impl EnergyTerm for SharedInterface {
                 (self.settings.law, response.reading.as_ref())
             {
                 if pressed(reading) {
-                    let block =
-                        reading.direction * reading.direction.transpose() * (k * point.area);
-                    add_outer(matrix, &normal_shares, &block);
+                    let mut block = reading.direction * reading.direction.transpose();
+                    if self.held.is_none() && matches!(self.settings.law, InterfaceLaw::Sliding(_))
+                    {
+                        block = self.feature_block(x, reading, point.rest_gap, block);
+                    }
+                    add_outer(matrix, &normal_shares, &(block * (k * point.area)));
                 }
             }
         }
@@ -950,6 +953,53 @@ impl EnergyTerm for SharedInterface {
 }
 
 impl SharedInterface {
+    /// The tied normal's stiffness (per unit `k A`) when the closest point
+    /// is searched inside the energy (soft-tissue round ST7). The
+    /// Gauss–Newton part `u uᵀ` (`gauss_newton`) is the exact second
+    /// derivative of `½ (g − g₀)²` where the closest point lies inside a
+    /// triangle. Where it lies on an edge or a corner of B's faceted side,
+    /// the closest point stays on that feature as the point moves, and the
+    /// exact derivative with respect to the point is `u uᵀ + c (Q − u uᵀ)`,
+    /// with `Q = I − t tᵀ` on an edge along `t` and `Q = I` at a corner, and
+    /// `c = (g − g₀)/g`: with no rest gap (`c = 1`) the projector `Q`, the
+    /// fold's own stiffness, which the Gauss–Newton part leaves out and
+    /// without which Newton's method crawls as points slide over the folds
+    /// of a curved surface (measured: 300 iterations at 2–4e-6 N on the
+    /// anterior forearm's section; ST7 section 2). `c` is kept in [0, 1] so
+    /// that the block stays positive semi-definite where a rest gap is held.
+    /// It is applied to the point's and the feature's corners' shares alike
+    /// (the dropped part, from the feature's own turning, is of the size of
+    /// the gap).
+    fn feature_block(
+        &self,
+        x: &[Vector3<f64>],
+        reading: &Reading,
+        rest_gap: f64,
+        gauss_newton: Matrix3<f64>,
+    ) -> Matrix3<f64> {
+        const ZERO: f64 = 1e-9;
+        let corners = self.patch.triangles[reading.triangle];
+        let live: Vec<usize> = (0..3).filter(|&i| reading.weights[i] > ZERO).collect();
+        let projector = match live.as_slice() {
+            [i, j] => {
+                let a = self.patch.vertices[corners[*i] as usize].position(x);
+                let b = self.patch.vertices[corners[*j] as usize].position(x);
+                match (b - a).try_normalize(1e-15) {
+                    Some(t) => Matrix3::identity() - t * t.transpose(),
+                    None => return gauss_newton,
+                }
+            }
+            [_] => Matrix3::identity(),
+            _ => return gauss_newton,
+        };
+        let c = if reading.gap.abs() > ON_SURFACE {
+            ((reading.gap - rest_gap) / reading.gap).clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        gauss_newton + (projector - gauss_newton) * c
+    }
+
     /// The nodes each point's terms couple, as far as they are known
     /// without a shape: the point and its anchor (for the bond and the
     /// shear law), and the point and its held closest point (for the tied

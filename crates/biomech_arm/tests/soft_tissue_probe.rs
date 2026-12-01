@@ -86,8 +86,8 @@ use biomech_arm::Arm;
 use nalgebra::DVector;
 use soft_tissue_block::{
     axis as axis_positions, indent, Block, BlockSpec, Compliance, LimbFascia, LimbRay, LimbSection,
-    Loading, MatrixRate, MuscleLayer, MuscleModel, PreloadHistory, Section, SkinEdges,
-    LAYERS_CROSSED,
+    Loading, MatrixRate, MuscleLayer, MuscleModel, PreloadHistory, ProbeProfile, Section,
+    SkinEdges, LAYERS_CROSSED,
 };
 
 /// The skin's fibres on the arm: 39.4° from the limb's axis (derived, ST3).
@@ -465,6 +465,10 @@ struct Case {
     fascia: bool,
     relaxed_preload: bool,
     wedge_shear: HashMap<String, f64>,
+    /// `ST7_PROBE`: `profile` (the default), MULTIS's probe's own face
+    /// (ST7; plane strain and the limb's sections only, the 3-D block keeps
+    /// the flat face), or `flat`, ST3–ST6's flat face with square edges.
+    profiled: bool,
 }
 
 impl Case {
@@ -517,6 +521,11 @@ impl Case {
             fibres: env_str("ST5_FIBRES", "on") != "off",
             biceps_share: env_f64("ST5_BICEPS_SHARE").unwrap_or(BICEPS_SHARE),
             limb: env_str("ST5_LIMB", "off") == "on",
+            profiled: match env_str("ST7_PROBE", "profile").as_str() {
+                "profile" => true,
+                "flat" => false,
+                other => panic!("ST7_PROBE: profile or flat, not {other}"),
+            },
             fascia: env_str("ST5_FASCIA", "on") != "off",
             relaxed_preload: env_str("ST5_PRELOAD", "held") == "relaxed",
             wedge_shear,
@@ -526,7 +535,7 @@ impl Case {
     fn describe(&self) -> String {
         format!(
             "{:?}, muscle {:?} (ratio {}{}, fibres {}, biceps share {}, preload {}), {} fat layer(s) (share {}; posterior forearm two: {}), \
-             pre-stretch {:?}, skin edges {:?}, side load {}, fine {:.2} mm, along {:.1} mm, μ fat {:.0} Pa (deep ×{}), extent ×{}",
+             pre-stretch {:?}, skin edges {:?}, side load {}, fine {:.2} mm, along {:.1} mm, μ fat {:.0} Pa (deep ×{}), extent ×{}, probe {}",
             self.section,
             self.muscle,
             self.ratio.map_or("each muscle's own".to_string(), |r| r.to_string()),
@@ -548,7 +557,12 @@ impl Case {
             self.along * 1e3,
             self.fat_shear,
             self.deep_scale,
-            self.extent
+            self.extent,
+            if self.profiled && (self.limb || self.section == Section::PlaneStrain) {
+                "MULTIS's face (profile)"
+            } else {
+                "flat, square edges"
+            }
         )
     }
 
@@ -646,6 +660,20 @@ impl Case {
             skin_edges: self.edges,
             crossed: self.muscle == MuscleCase::Wedges && std::env::var("ST4_CROSSED").is_ok(),
             edge_radius: env_f64("ST4_EDGE").unwrap_or(0.0),
+            // MULTIS's 9L4 (45 × 15 mm) at the back of the upper arm, its
+            // 14L5 (45 × 8 mm) elsewhere (R25b, from each trial's probe);
+            // `ST7_PROFILE=shallow` takes each face fitted to its first 4 mm.
+            profile: (self.profiled && (self.limb || self.section == Section::PlaneStrain)).then(
+                || {
+                    let shallow = env_str("ST7_PROFILE", "deep") == "shallow";
+                    match (trial.half_width > 6e-3, shallow) {
+                        (true, false) => ProbeProfile::L9_4,
+                        (true, true) => ProbeProfile::L9_4_SHALLOW,
+                        (false, false) => ProbeProfile::L14_5,
+                        (false, true) => ProbeProfile::L14_5_SHALLOW,
+                    }
+                },
+            ),
             limb,
             muscle_readout,
         }
@@ -704,14 +732,16 @@ fn run(
     // The solver's cost by counts, and any contact set taken from a cycle
     // (a limb's section; ST6).
     eprintln!(
-        "{}: {} balances, {} Newton iterations; contact sets taken from a cycle {} (worst pull {:.1e} of the force, gap {:.1e} m); the probe's side walls' largest push across {:.1e} of its force",
+        "{}: {} balances, {} Newton iterations; contact sets taken from a cycle {} (worst pull {:.1e} of the force, gap {:.1e} m); the probe's side walls' largest push across {:.1e} of its force; the sliding layers' pairing {:?} (held planes settled within {} solves)",
         trial.trial,
         block.balances,
         block.iterations,
         block.contact_cycles,
         block.contact_worst.0,
         block.contact_worst.1,
-        block.wall_share
+        block.wall_share,
+        soft_tissue_block::pairing(),
+        block.pairing_rounds
     );
     Ok((c, nodes))
 }
@@ -1051,6 +1081,67 @@ fn site_medians(case: &Case, sites: &str) -> Vec<String> {
         }
     }
     outside
+}
+
+/// MULTIS's probe faces as the model holds them (ST7): tangent-continuous,
+/// the gap zero on the face, positive below it (the skin's side) and
+/// negative inside, and the 14L5's chord at its measured depths
+/// (`tools/research/st7/out/probe_face.txt`: half-chords 4.66, 6.53 and
+/// 7.96 mm at 0.5, 2 and 4 mm below the apex, from MULTIS's mesh; the
+/// fitted profile within 0.25 mm of each).
+#[test]
+fn multis_probe_faces_are_smooth_and_hold_the_measured_chord() {
+    for profile in [ProbeProfile::L14_5, ProbeProfile::L9_4] {
+        let mut last: Option<(f64, f64)> = None;
+        for k in 0..=1500 {
+            let s = k as f64 * 1e-5;
+            let h = profile.height(s);
+            let (on, (nx, nz)) = profile.gap(s, h);
+            assert!(
+                on.abs() < 1e-9,
+                "{profile:?}: gap {on:e} on the face at {s}"
+            );
+            assert!(((nx * nx + nz * nz).sqrt() - 1.0).abs() < 1e-12);
+            assert!(nz < 0.0, "the face looks down at {s}");
+            let (below, _) = profile.gap(s, h - 1e-4);
+            assert!(
+                below > 0.0 && below <= 1e-4 + 1e-12,
+                "below at {s}: {below:e}"
+            );
+            let (inside, _) = profile.gap(s, h + 1e-5);
+            assert!(inside < 0.0, "inside at {s}: {inside:e}");
+            // No corner: the slope changes by at most the curvature's step.
+            let slope = -nx / nz;
+            if let Some((h0, slope0)) = last {
+                assert!(h >= h0 - 1e-15, "the face rises away from its apex");
+                assert!((slope - slope0).abs() < 1e-5 / profile.edge.min(profile.lens) * 2.0);
+            }
+            last = Some((h, slope));
+        }
+        // Mirror symmetric.
+        let (g1, n1) = profile.gap(3e-3, 0.0);
+        let (g2, n2) = profile.gap(-3e-3, 0.0);
+        assert!((g1 - g2).abs() < 1e-15 && (n1.0 + n2.0).abs() < 1e-15);
+    }
+    let chord = |depth: f64| {
+        let (mut lo, mut hi) = (0.0, 20e-3);
+        for _ in 0..60 {
+            let mid = 0.5 * (lo + hi);
+            if ProbeProfile::L14_5.height(mid) < depth {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        lo
+    };
+    for (depth, measured) in [(0.5e-3, 4.66e-3), (2e-3, 6.53e-3), (4e-3, 7.96e-3)] {
+        let model = chord(depth);
+        assert!(
+            (model - measured).abs() < 0.25e-3,
+            "14L5 half-chord at {depth}: {model} against {measured}"
+        );
+    }
 }
 
 #[test]

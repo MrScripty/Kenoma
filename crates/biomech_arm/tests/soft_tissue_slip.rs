@@ -90,6 +90,7 @@ fn spec(layers: Layers, half_width: f64, fat_shear: f64) -> BlockSpec {
         skin_edges: SkinEdges::Held,
         crossed: true,
         edge_radius: 0.0,
+        profile: None,
         limb: None,
         muscle_readout: None,
     }

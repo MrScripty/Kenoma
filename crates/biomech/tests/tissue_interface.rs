@@ -606,6 +606,89 @@ fn interface_forces_are_the_derivatives_of_its_energy_and_balance_exactly() -> T
     Ok(())
 }
 
+/// Soft-tissue round ST7: with the closest point searched inside the
+/// energy and no rest gap, a point over a fold of B's faceted side (its
+/// closest point on the fold's edge) or over a corner is stiff along every
+/// direction the fold holds it in, not only along the gap: the stiffness
+/// for the point is `k A (I − t tᵀ)` on an edge along `t` and `k A I` at a
+/// corner, the derivative of its gradient. Inside a face it is `k A n nᵀ`
+/// as before.
+#[test]
+fn a_tied_point_over_a_fold_is_held_by_the_folds_stiffness() -> TestResult {
+    // A ridge along y: two faces meeting at x = 0, falling away either side.
+    let vertices = [
+        Vector3::new(0.0, -0.01, 0.0),
+        Vector3::new(0.0, 0.01, 0.0),
+        Vector3::new(-0.01, 0.0, -0.004),
+        Vector3::new(0.01, 0.0, -0.004),
+    ];
+    let carried = |n: usize| ContactPoint {
+        nodes: [n; 8],
+        weights: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        area: 0.0,
+    };
+    let patch = InterfacePatch {
+        vertices: (0..4).map(carried).collect(),
+        triangles: vec![[0, 1, 2], [1, 0, 3]],
+        closed: false,
+    };
+    let (k, area) = (1.0e8, 1.0e-6);
+    for (rest, moved, projector) in [
+        // On the ridge's edge: held across it and out of it, free along it.
+        (
+            Vector3::new(0.0, 0.0, 0.0),
+            Vector3::new(0.0003, 0.0002, 0.0012),
+            nalgebra::Matrix3::identity() - Vector3::y() * Vector3::y().transpose(),
+        ),
+        // Past the ridge's end corner: held every way.
+        (
+            Vector3::new(0.0, 0.0099, 0.0),
+            Vector3::new(0.0002, 0.0105, 0.0006),
+            nalgebra::Matrix3::identity(),
+        ),
+    ] {
+        let mut x: Vec<Vector3<f64>> = vertices.to_vec();
+        x.push(rest);
+        let interface = SharedInterface::pair(
+            &[SamplePoint {
+                nodes: vec![(4, 1.0)],
+                area,
+            }],
+            patch.clone(),
+            &x,
+            settings(InterfaceLaw::Sliding(Tangential::Free), k, 0.01),
+        )?;
+        assert_eq!(interface.points.len(), 1);
+        assert!(interface.points[0].rest_gap.abs() < 1e-12);
+        x[4] = moved;
+        let gradient_at = |x: &[Vector3<f64>]| -> Fallible<Vector3<f64>> {
+            let mut gradient = vec![Vector3::zeros(); x.len()];
+            interface.accumulate(x, &mut gradient, None, Curvature::Exact)?;
+            Ok(gradient[4])
+        };
+        let mut matrix = BlockMatrix::for_elements(x.len(), &[]);
+        let mut scratch = vec![Vector3::zeros(); x.len()];
+        interface.accumulate(&x, &mut scratch, Some(&mut matrix), Curvature::Exact)?;
+        for axis in 0..3 {
+            let mut direction = vec![Vector3::zeros(); x.len()];
+            direction[4][axis] = 1.0;
+            let product = matrix.multiply(&direction)[4];
+            let h = 1e-9;
+            let (mut plus, mut minus) = (x.clone(), x.clone());
+            plus[4][axis] += h;
+            minus[4][axis] -= h;
+            let slope = (gradient_at(&plus)? - gradient_at(&minus)?) / (2.0 * h);
+            assert!(
+                (slope - product).norm() < 1e-6 * k * area,
+                "axis {axis}: the gradient's derivative {slope:?} against the stiffness {product:?}"
+            );
+            let expected = projector.column(axis) * (k * area);
+            assert!((product - expected).norm() < 1e-9 * k * area, "axis {axis}");
+        }
+    }
+    Ok(())
+}
+
 #[test]
 fn the_saturating_law_is_stiff_then_bounded() {
     // φ′ = τ tanh(k s / τ); φ″(0) = k; φ′/s → k; the energy is the integral
