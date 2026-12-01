@@ -9,6 +9,7 @@ pub mod hand;
 pub mod lp;
 pub mod relaxed;
 pub mod solver;
+pub mod validity;
 pub mod variant;
 
 use std::collections::HashMap;

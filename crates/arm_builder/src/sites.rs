@@ -96,7 +96,7 @@ impl Landmarks {
         Ok(Self { points, column })
     }
 
-    fn get(&self, name: &str) -> Result<Vector3<f64>, BuildError> {
+    pub fn get(&self, name: &str) -> Result<Vector3<f64>, BuildError> {
         self.points
             .get(name)
             .copied()

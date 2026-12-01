@@ -1,0 +1,52 @@
+# Sources registered by joint round J24 (the radius through forearm rotation;
+# reports/joints-j24.md). Details checked against Crossref on 2026-11-30.
+
+[oki2019]
+citation = "Oki S, Inaba N, Matsumura N, Iwamoto T, Yamada Y, Jinzaki M, Nagura T (2019). The relationship between the morphological axis and the kinematic axis of the proximal radius. Surgical and Radiologic Anatomy 41(4):423-429."
+doi = "10.1007/s00276-018-2131-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1007/s00276-018-2131-0&resultType=core&format=json"
+read = "abstract"
+verified = "2026-11-30"
+licence = "Springer; not open access"
+licence_class = "closed"
+notes = "Abstract read (Europe PMC, PMID 30406354). 10 healthy volunteers (sex and age not in the abstract), 4-D CT of the dominant forearm through supination and pronation; the rotation axis from all frames. The axis passed 0.0 mm radial and 0.4 mm posterior to the centre of the radial head proximally and 2.0 mm radial and 1.2 mm volar to the fovea of the ulnar head distally (no SDs in the abstract); the principal axis of inertia of the proximal 15.9 % of the radius (SD 1.4 %) coincided with the rotation axis. Joint round J24: the seated forearm axis's proximal point and the radial play's head-centre offset (0.4 mm, the head's centre anterior of the axis, the rotation taken as neutral, judged); the proximal-radius axis is a lead for a like-for-like line in geyer2025's test."
+
+[vanloon2025]
+citation = "van Loon DFR, Siemensma MF, van Es EM, Eygendaal D, Veeger DHEJ, Colaris JW (2025). Simple assessment for rotation of the forearm using three-dimensional bone models. Clinical Biomechanics 127:106590."
+doi = "10.1016/j.clinbiomech.2025.106590"
+url = "https://doi.org/10.1016/j.clinbiomech.2025.106590"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full by joint round J24's helper. 8 cadaver forearms (7 F, 1 M; 61-90 y), CT in seven rotations. The landmark axis from the radial head's centre to the ulnar fovea differed from the mean helical axis by 0.38 deg (SD 0.34) and 0.51 mm (minimal distance), and from a circle-fit axis by 0.40 deg (0.32). Joint round J24: agrees with oki2019 that the rotation axis passes within about half a millimetre of the radial head's centre."
+
+[schamberger2024]
+citation = "Schamberger CT, Grossner T, Rehnitz C, Findeisen S, Ferbert T, Suda AJ, Schmidmaier G, Stein S (2024). The HuRaA Trial: the radiocapitellar line shows significant posterior translation in healthy elbows: a prospective analysis of 53 healthy individuals. Biomedicines 12(12):2660."
+doi = "10.3390/biomedicines12122660"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11726721/"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full by joint round J24's helper. 53 healthy adults, 18-45 y (27 M / 26 F; its Table 1 says 26 / 27), MRI in maximum extension and supination. The radiocapitellar line, from the neck's centre at the supinator's level through the head's midpoint, passed 1.77 +/- 1.06 mm posterior of the capitellum's centre (its most prominent point), reported unsigned as posterior: men 1.88 +/- 1.23, women 1.67 +/- 0.88 mm (Table 2; p 0.45); sexes weighted equally 1.78 mm (derived, J24). Joint round J24: a measurement of the radius against the capitellum independent of geyer2025 (reports/joints-j24.md section 2)."
+
+[sandman2016]
+citation = "Sandman E, Canet F, Petit Y, Laflamme GY, Athwal GS, Rouleau DM (2016). Effect of elbow position on radiographic measurements of radio-capitellar alignment. World Journal of Orthopedics 7(2):117-122."
+doi = "10.5312/wjo.v7.i2.117"
+url = "https://doi.org/10.5312/wjo.v7.i2.117"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY-NC 4.0 (World Journal of Orthopedics)"
+licence_class = "non-commercial"
+notes = "Read in full by joint round J24's helper. 51 volunteers (31 F, 20 M; 32 +/- 9 y), lateral radiographs. The radial head's centre against the capitellum's centre as a share of the capitellum's diameter (+ anterior): -2 +/- 7 % in maximum extension, -2 +/- 5 % at 90 deg in neutral, +1 +/- 6 % in supination and +1 +/- 5 % in pronation at 90 deg; no values by sex. Joint round J24: on a capitellum of about 22 mm, within about 0.5 mm of the capitellum's centre (derived), a lead for the radius's place against the capitellum."
+
+[vieider2026]
+citation = "Vieider RP, Siebenlist S, Marka AW, Muench LN, Lacheta L, Rudolph F, Geyer S, Kadantsev P (2026). Lateral radial head offset can be associated with chronic epicondylopathia humeri radialis: a new radiological parameter. Knee Surgery, Sports Traumatology, Arthroscopy 34(7):2545-2552."
+doi = "10.1002/ksa.70410"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13327416/"
+read = "full"
+verified = "2026-11-30"
+licence = "CC BY"
+licence_class = "open"
+notes = "Read in full by R15 and by joint round J24's helper. Controls: 40 elbows, 20 M / 20 F, 31.3 +/- 7.0 y, MRI in extension and supination. Posterior radial head translation (capitellum centre to the radial shaft axis, Hackl's method as geyer2025): 0.7 +/- 1.2 mm; the lateral offset (1.5 +/- 2.1 mm) is measured from the common extensor origin, not the capitellum. No values by sex. The same group's geyer2025 reads 2.4 mm (median) in the same position; the difference is unexplained. Joint round J24: a measurement of the radius against the capitellum beside geyer2025."

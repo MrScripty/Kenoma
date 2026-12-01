@@ -577,6 +577,11 @@ pub struct ContactState {
     pub peak_pressure: f64,
     /// Largest overlap of the undeformed surfaces, in metres.
     pub peak_depth: f64,
+    /// Largest overlap over the combined cartilage thickness at the same
+    /// point, `d/h`: the share the pressure law is written in, whose
+    /// validity is bounded (joint round J23). With layers the thickness is
+    /// each point's own, so this need not be at the deepest point.
+    pub peak_overlap_share: f64,
     /// Smallest gap over the patch, in metres (negative in contact).
     pub smallest_gap: f64,
     /// Elastic energy stored, in joules.
@@ -606,6 +611,7 @@ impl ContactPair {
             area: 0.0,
             peak_pressure: 0.0,
             peak_depth: 0.0,
+            peak_overlap_share: 0.0,
             smallest_gap: f64::INFINITY,
             energy: 0.0,
             dissipation: 0.0,
@@ -624,10 +630,10 @@ impl ContactPair {
             if depth <= 0.0 {
                 continue;
             }
-            let (elastic, energy, gradient) = match &self.layers {
+            let (elastic, energy, gradient, thickness) = match &self.layers {
                 None => {
                     let (elastic, energy) = self.foundation.pressure(depth);
-                    (elastic, energy, gradient)
+                    (elastic, energy, gradient, self.foundation.thickness)
                 }
                 Some(layers) => {
                     let (surface_layer, layer_gradient) = layers.surface.at(&local);
@@ -641,7 +647,7 @@ impl ContactPair {
                     } else {
                         gradient
                     };
-                    (elastic, energy, line)
+                    (elastic, energy, line, thickness)
                 }
             };
             let outward = surface_rotation * gradient;
@@ -663,6 +669,7 @@ impl ContactPair {
             found.area += point.area;
             found.peak_pressure = found.peak_pressure.max(pressure);
             found.peak_depth = found.peak_depth.max(depth);
+            found.peak_overlap_share = found.peak_overlap_share.max(depth / thickness);
             found.energy += energy * point.area;
         }
         Ok(found)

@@ -3346,6 +3346,21 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 - `muscle/moment-arms.md`'s *Check against measurement* says the wrapped triceps is "constant once the tendon lies on the cylinder"; when the triceps build change (E3 section 5) lands, that paragraph and the triceps row move.
 - Murray 2002 Fig. 5's medians in `accuracy/disagreements.md` are the helper's eye reading; replace them with a proper digitisation (data request 1.E3) before any test uses them.
 
+## E4 — elbow round E4 (the triceps on the olecranon; Murray 2002 Fig. 5 digitised; the supinator's humeral part staged; `reports/elbow-e4.md`)
+
+`arm.json` changed (the triceps heads' surfaces), so model numbers moved. Applied in this round, each number with the test that prints it:
+- **`muscle/moment-arms.md`**, new section *The triceps's lever falls as the olecranon turns*: Murray's means 22.5 / 21.8 / 18.9 / 16.5 mm at 40 / 60 / 90 / 120° and ranges (`a_murray2002_fig5_triceps_moment_arms.csv`); the heads' levers 24.7 / 22.6 / 19.7 / 16.7 (long), 24.5 / 23.0 / 19.9 / 16.0 (lateral), 24.5 / 23.8 / 20.5 / 15.6 (medial) at 30 / 60 / 90 / 120°; peaks 24.5–24.7 mm at 30–38°; clearance 5.2 / 3.9 mm into the humerus at 145° (`atlas_arm.rs::the_triceps_lines_turn_the_elbow_as_murrays_ten_arms_do`; build report); the supinator part 0.9–2.0 and 0.1 mm (`atlas_forearm.rs::the_supinators_humeral_line_…`, ignored, variant `supinator-humeral`).
+- **`muscle/whole-arm-1d.md`**: strength steps 70.60 (+0.82) / 42.69 (−0.69) / −0.04 N·m; 23.67 (−2.42), shortfall 32.7, held back 5.13; 55.11, 0.781; 66.54; both Frey-Law tables and the new straightening paragraph (`arm.rs::elbow_strength_steps_read_as_the_chapter_says`; `atlas_arm.rs::elbow_strength_compared_with_frey_law_2012`); the weight curl 10.90 / −0.34 J, brachialis 0.22, 3.33 / −0.34 J, 11.62 J / 0.50° / 0.58, 10.26 J, 0.21 s (`arm.rs::weight_curl_gives_the_numbers_its_chapter_quotes`); the stretching tendons' 0.43 J (`atlas_shoulder.rs`); joint-levers step 6 −19.70 mm, the medial head's tendon 21.5 mm.
+- **`arm/scaling.md`**: worked example 69.80 / 78.28 / 78.17 / 1.000 and 35.10 / 39.36 / 39.36 / 0.632; the men's straightening column 0.63 / 0.80 / 0.98 / 0.59 / 0.82, mean 0.76; the women's 1.07 / 0.90 / 1.26 / 1.15 / 1.54; M4 79.68; M2 1.336 / 1.096; means 1.135 / 1.004; "four of the six columns" (`arm_part.rs::fit_to_person_*`); Holzbaur 0.95 / 0.70.
+- **`arm/anatomy.md`**: triceps long −19.70 mm, 571.8 N, −11.27 N·m; negative side −35.99 N·m (`arm_part.rs::joint_levers_reproduces_the_worked_example`).
+- **`joints/real-elbow.md`**: the curl table 0.020°, 10.854 / 10.908 J, 881 / 1,980 steps; overlap 26.0 %; peak 438 N (414, 42), 167 N holding, 22.3 and 8.5 times (`real_elbow.rs::the_real_elbow_curls_…`); the lab's holds 166 / 271 / 251 N and 143–295 N (`joints.rs::the_real_elbow_agrees_…`).
+- **`joints/passive-elbow.md`**: rest 50.2° (−2.28 SD), stiffness 0.589 N·m/rad (−1.39 SD) (`real_elbow_round19`); the muscles' zero 53.8 → 54.4° and the long head's −0.151 N·m at 60° (`elbow_parts relaxed`, `tools/research/e4/out_relaxed_e4.txt`).
+- **`accuracy/disagreements.md`**: the count (1,555 / 50 / 143, after merging J22); Pinter +2.13 / +4.02 SD; stiffness; the rest; the curl's 26.0 % and 438 N; the triceps item now a passing test; the staged supinator part.
+
+**Still to do (book pass):**
+- `muscle/moment-arms.md`'s *Check against measurement* still describes the second laboratory's wrapped triceps (a cylinder on the hinge, a teaching model); a sentence pointing at E4's section would help.
+- `joints/passive-elbow.md`'s other postures and the "who pulls" survey were passive round M1's and were not re-run on E4's model.
+
 ## J22 — joint round J22 (R51a's stiffening law built, run and left staged; `reports/joints-j22.md`)
 
 **Done:**
@@ -3363,4 +3378,37 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 - **`accuracy/disagreements.md`**, *The real elbow's cartilage in the curl*: J22's 17.9 % on the staged law and T4k's 93.2 % against 57.2 ± 18.2 %.
 
 **Still to do:** none from this round. If the seated radial head's seat is corrected and the law is then adopted, every number of the curl table, the energy table, the lab's worked examples (real elbow, joint balance, opening, levers) and the rig table moves; the re-pins are listed in the report, section 3.4.
+
+## J23 — joint round J23 (the rigs' validity check; the seated radial dish from its measured depth and diameter; the laws compared again; `reports/joints-j23.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**, *A law that stiffens as cartilage does*: the "Why" bullet replaced.
+  - 91 mm² mean radiocapitellar area in Smithson's rig on the old dish (`real_elbow_round9::t4h_…`, J23's base);
+  - 12.35 MPa and the whole dish in Kahmann's rig (`t4k_…` and `radiocapitellar_contact_map_in_kahmanns_rig`);
+  - griswold2023's 12.3 mm is the rim's; the dish 2.03 mm deep, 17.1-18.6 mm across, 20.6 mm (derived), 21.1 / 18.7 mm measured; the new dish 17.7 mm across, bearing 2-16° (`elbow-seated-report.md`; `t5_sagittal_…` bearings);
+  - Kahmann's 67.0 % read at 61.7 % overlap; 54 % and 23 % for 10.1 MPa under the two laws (derived);
+  - T6h at 0°, +45°: 47.0 against 40.7 mm² (T4h on both laws);
+  - 45.7 MPa and 100 % with the stiffening law in Kahmann's rig at 60°; Geyer's neck about 2 mm too volar in pronation (−2.04 against +0.7 mm).
+  - Summary bullet rewritten.
+- **`joints/contact.md`**, *Deep overlaps*: one sentence on the rigs' validity check.
+- **`accuracy/disagreements.md`**, *The seated elbow in the cadaver rigs*: a J23 bullet (12 of 12 ulnar areas; 59.5 against 67.8 mm²; Markolf held 68.8 %; Kahmann 69.7 % read past the bound).
+
+**Still to do:**
+- The bullets above it in *The seated elbow in the cadaver rigs* (Markolf free 75.3 %, Roth released 0.68, Solitro's neutral zone 1.67°, "10 of 12" areas) are joint rounds 17-18's. On the corrected dish they read 75.2 %, 0.47 (past the bound), 1.35° and 12 of 12 (`reports/joints-j23.md` section 2.4); the J23 bullet states the new ones, and the older bullets should be folded into it at the next book pass.
+- `joints/surfaces.md`, *The seated elbow*: it lists three ways the seated surfaces differ and does not mention the dish. Add the 20.6 mm dish (17.7 mm across) there.
+
+## J24 — joint round J24 (the radius through forearm rotation; the forearm axis's proximal point from `oki2019`; `reports/joints-j24.md`)
+
+**Done:**
+- **`joints/forearm-rotation.md`**:
+  - *A worked example*: the closing paragraph rewritten; `oki2019`'s 0.0 / 0.4 mm and `vanloon2025`'s 0.51 mm; 0.78 mm of orbit at 0.4 mm (derived).
+  - *The head's play, fitted*: a J24 paragraph (the orbit was in the reading only; about 2 mm of it front to back, derived; the head's own travel 0.89 mm unloaded and 1.39 mm at 10 N, backwards; `real_elbow_round4::t5_head_travel_with_the_muscles_acting`).
+  - The evidence table's head-travel row; the first summary bullet.
+- **`joints/real-elbow.md`**, *A law that stiffens as cartilage does*: three J24 bullets (Geyer's −1.87 mm taken apart, from `real_elbow_round3::t5_sagittal_radiocapitellar_offset_against_geyer`: the axis 1.5 mm in front at neutral, the 7.2° neck line, the 1.7 mm push back; `schamberger2024`, `vieider2026`, `sandman2016`; the fit rotation and the 3.8 mm offset from `elbow-seated-report.md`; the stiffening law's T6h 51.2 → 43.3 mm² and T3o 52.8–57.1 → 40.1–44.8 %).
+
+**Still to do:**
+- `joints/real-elbow.md`, the cadaver-rig table: Kahmann's row quotes joint round 18's 63.2 %. On J24's model T4k reads 66.7 % at 1,000 N in 60° of pronation, past the law's bound (radial head 67.2 %), so the row should say it fails on validity (as since J23). Markolf: free 75.1 %, held 67.0 %, varus 20.8 % read with the ulna at 78.1 % (`real_elbow_round9`).
+- `joints/forearm-rotation.md`, the evidence table: Smithson's mean share 64.1 % (was 69.3 %), 12 of 12 ulnar areas (was "10 of 12"), Roth's released secant 0.51 past the bound (was 0.68), Markolf free 75.1 %, Kahmann 66.7 % past the bound (`real_elbow_round9`, J24).
+- `joints/surfaces.md`, *The seated elbow*: the forearm axis passes 0.4 mm from the head's centre (J24); the dish's axis is 18.9° off the forearm axis, the capitellum's centre 3.82 mm off the head's line, the radius slid 0.82 mm (`elbow-seated-report.md`).
+- `accuracy/disagreements.md`, *The seated elbow in the cadaver rigs*: Geyer's offset against Schamberger, Vieider and Sandman (radius 0.4–1.8 mm behind the capitellum's centre); the model's axis about 2.5 mm in front (J24 section 2.1).
 

@@ -1934,6 +1934,120 @@ pub fn build(
                         },
                     }
                 }
+                WrapKind::Olecranon => {
+                    let after_point = span(rig.rank("ulna")?, "elbow")?;
+                    let sizes = wrap.olecranon.as_ref().ok_or_else(|| {
+                        spec_error(muscle, "an olecranon surface needs its measured sizes")
+                    })?;
+                    let ulna = bones
+                        .get("ulna")
+                        .ok_or_else(|| spec_error(muscle, "no ulna to read the olecranon from"))?;
+                    let tip = landmarks
+                        .as_ref()
+                        .ok_or_else(|| spec_error(muscle, "the olecranon's tip needs `[sites]`"))?
+                        .get("olecranon_tip")
+                        .map_err(|error| spec_error(muscle, error))?;
+                    let insertion = points
+                        .get(after_point + 1)
+                        .filter(|point| point.body == "ulna")
+                        .map(|point| Vector3::from(point.at))
+                        .ok_or_else(|| {
+                            spec_error(
+                                muscle,
+                                "the olecranon's surface needs a point on the ulna after it",
+                            )
+                        })?;
+                    let samples: Vec<Vector3<f64>> =
+                        ulna.samples().into_iter().map(|(at, _)| at).collect();
+                    let flexion = coordinate("elbow_flexion")?;
+                    let along = (frames.shoulder - frames.elbow).normalize();
+                    let behind = frames.elbow + frames.elbow_axis.cross(&along).normalize() * 0.02;
+                    let trochlea = bones
+                        .get("humerus")
+                        .and_then(|humerus| {
+                            bone_reach(humerus, &frames.elbow, &frames.elbow_axis, &along, &behind)
+                        })
+                        .ok_or_else(|| spec_error(muscle, "no humerus behind the elbow's axis"))?;
+                    let fitted = crate::olecranon::fit(&crate::olecranon::Inputs {
+                        samples: &samples,
+                        elbow: frames.elbow,
+                        axis: frames.elbow_axis,
+                        along,
+                        tip,
+                        insertion,
+                        flexion_in_atlas: rig.arm.reference_pose()[flexion],
+                        range: (
+                            rig.arm.coordinates[flexion].range[0],
+                            rig.arm.coordinates[flexion].range[1],
+                        ),
+                        tendon_width: sizes.tendon_width_mm * 1e-3,
+                        tendon_thickness: sizes.tendon_thickness_mm * 1e-3,
+                        trochlea: trochlea + sizes.trochlea_cartilage_mm * 1e-3,
+                    })
+                    .map_err(|error| {
+                        spec_error(muscle, format!("its olecranon surface: {error}"))
+                    })?;
+                    let ends = (&points[after_point], &points[after_point + 1]);
+                    let winding = Winding::measure(
+                        &rig,
+                        &Wound {
+                            body: "ulna",
+                            point: &fitted.centre,
+                            axis: &frames.elbow_axis,
+                            ends,
+                            passed: &side(Side::Posterior),
+                        },
+                        Some(1.0),
+                        &[flexion],
+                    )?
+                    .ok_or_else(|| {
+                        spec_error(muscle, "its turn about the olecranon is undefined")
+                    })?;
+                    let reach = fitted
+                        .reach
+                        .iter()
+                        .map(|(deg, mm)| format!("{:.1} mm at {deg:.0}°", mm * 1e3))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    notes.push(format!(
+                        "olecranon surface (elbow round E4), fixed to the ulna and read off its surface \
+                         (olecranon.rs): the convex outline of the ulna within {:.2} mm of the insertion's \
+                         level along the axis, from the olecranon's tip ({:.1} mm from the outline) over \
+                         {} of its vertices to the insertion, or the back of the trochlea where that \
+                         lies further ({:.1} mm from the axis on the bone, {:.2} mm of cartilage); that \
+                         reach square to the humerus plus half the tendon's {:.1} mm, {reach}; the circle through the insertion that matches it \
+                         best, {:.1} mm about an axis {:.1} mm from the flexion axis (at most {:.1} mm off \
+                         the reach, at {:.0}°); ({}; {}); {}",
+                        0.5 * sizes.tendon_width_mm,
+                        fitted.tip_on_outline * 1e3,
+                        fitted.vertices,
+                        trochlea * 1e3,
+                        sizes.trochlea_cartilage_mm,
+                        sizes.tendon_thickness_mm,
+                        fitted.radius * 1e3,
+                        fitted.from_axis * 1e3,
+                        fitted.misfit * 1e3,
+                        fitted.misfit_at_deg,
+                        sizes.source,
+                        sizes.note,
+                        winding.describe("elbow flexion")
+                    ));
+                    WrapDefinition {
+                        after_point,
+                        body: "ulna".into(),
+                        surface: WrapSurface::Cylinder {
+                            point: list(&fitted.centre),
+                            axis: list(&frames.elbow_axis),
+                            radius: round(fitted.radius),
+                            sense: winding.sense(),
+                            least_turn: round(winding.least_turn),
+                            ends: None,
+                            held: false,
+                            friction: 0.0,
+                            cam: None,
+                        },
+                    }
+                }
                 WrapKind::Shoulder => {
                     let after_point = span(rig.rank("humerus")?, "shoulder")?;
                     // The head of the humerus, or as far out as the

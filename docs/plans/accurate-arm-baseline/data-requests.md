@@ -713,6 +713,29 @@ Listed, not sent. The staged law passes the curl but moves Kahmann's rig far fro
 | high | Kahmann SL et al. (2023). J Biomech 111766, doi 10.1016/j.jbiomech.2023.111766, Table 1 and any supplement (`kahmann2023`) | Each specimen's measured axial joint stiffness (force over displacement above 400 N), and film area and peak pressure per joint at each 100 N step, with each donor's sex (1 F / 3 M pooled): the target for A in place of the large-strain law's curve | J22 3.2, 7 | the authors; the publisher (Table 1 is in the article) |
 | high | Radiocapitellar contact area against axial load in cadaver elbows (film or casts; any posture with the forearm potted), with donors' sex and age | A second measured target, beside `smithson2021`'s 76 +/- 27 mm2, for the seated radial dish's congruence, whose small bearing area pushes both contact laws past their bounds in Kahmann's rig | J22 4, 6 | literature search, then library |
 
+### 1.J23 From joint round J23 (the seated radial dish from its measured depth and diameter; the rigs' validity check; `joints-j23.md`)
+
+Listed, not sent. The dish's curvature is now derived from its measured depth (`luenam2021`) and diameter (`farr2023`); neither gives values by sex, and no study found measures the dish and the capitellum in the same elbows. `kahmann2023`'s Table 1 stays as listed in 1.J22.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Vanhees M et al. (2018) and van Riet RP et al. (2004), radial head morphology (paywalled; a search summary quotes inner dish diameters of 14-22 mm, unverified) | The dish's long and short diameters and curvature in more radii, ideally by sex: the elliptical dish's two radii in place of one sphere | J23 2.3 | library |
+| high | Pucher et al. (2026), J Biomech 113277, doi 10.1016/j.jbiomech.2026.113277 (`kahmann2023`'s group) | Radiocapitellar and ulnotrochlear area and pressure at 50-400 N in native elbows at 20° of flexion, with rotation and donors' sex: a second potted-rig target below Kahmann's loads | J23 4 | the authors; library |
+| medium | Bian K et al. (2021), J Shoulder Elbow Surg, doi 10.1016/j.jse.2020.08.042 | In vivo radiocapitellar contact centre and area under axial load in pronation and supination (6 volunteers, 2 M / 4 F), with the load: how far the head moves to centre under load, the seat-through-rotation target | J23 4 | library |
+| medium | Giannicola G et al. (2023), Eur J Trauma Emerg Surg, doi 10.1007/s00068-022-02053-3 | The capitellum's sagittal and transverse radii (10.7 and 13.0 mm, 24 M / 26 F) by sex: a toroidal capitellum in place of the sphere | J23 2.3 | library |
+| medium | A new measurement: the distance of the forearm's pronation-supination axis from the capitellum's centre in living or fresh elbows, both sexes | Whether the model's 3.31 mm (the seated atlas) is anatomical; it sets how the radial head rises and falls on the capitellum as the forearm turns | J23 4 | a kinematics group (CT or MRI in several rotations) |
+
+### 1.J24 From joint round J24 (the radius through forearm rotation; the forearm axis's proximal point from `oki2019`; `joints-j24.md`)
+
+Listed, not sent. The axis now passes 0.4 mm behind the radial head's centre (`oki2019`, abstract). The capitellum's place against the axis, front to back, is the round's largest unexplained part of `geyer2025`'s offset; 1.J23's new-measurement row stands.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Oki S et al. (2019), Surg Radiol Anat 41:423, doi 10.1007/s00276-018-2131-0 (`oki2019`) | The axis's offsets from the radial head's centre and the ulnar fovea with SDs, the rotation the centre was read in, the subjects' sex, and the proximal-radius line's angle: the axis's proximal point from full text, and a like-for-like line for T5 | J24 2.3 | library |
+| high | Galik K et al. (2007), J Hand Surg Am 32:1218, doi 10.1016/j.jhsa.2007.06.008 (`galik2007`) | The axis's front-to-back place against the capitellum's centre (the abstract gives 1.4 ± 1.9 mm medial only), the head's 2.1 mm path under tendon loads, donors' sex | J24 2.3 | library |
+| medium | Hackl M et al. (2015), J Hand Surg Am, doi 10.1016/j.jhsa.2015.04.029 | How "the long axis of the proximal radius" is drawn in `geyer2025`'s and `vieider2026`'s method: which stretch of the radius, so that T5 reads the same line | J24 2.1 | library |
+| medium | Baeyens JP et al. (2006), Clin Biomech 21 Suppl 1:S9, doi 10.1016/j.clinbiomech.2005.09.008 (`baeyens2006`) | The radial head's path on the ulna through the arc, by direction (posterior to anterior), in 3 women: a second target beside `kim2011`'s size | J24 2.2 | library |
+
 ### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
 
 Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them (still closed; E3's helper found no open copy of either).
@@ -727,6 +750,20 @@ Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them
 | medium | Sugisaki N et al. (2015) full text (`sugisaki2015`) | A second in vivo MRI series of the triceps lever at several angles (11 men) | E3 4 | library |
 | medium | Zoner CS et al. (2010) full text (`zoner2010`; an open repository copy refused automated fetches) | The common extensor origin's layout by MRI and dissection: whether ECU arises from the common tendon on the epicondyle or below it | E3 2 | open in a browser |
 | low | Kacena-Merrell (2026) full text (`kacena-merrell2026`) | ECU's and ECRL's footprints by a second group | E3 2 | library (also listed by E1) |
+
+### 1.E4 From elbow round E4 (the triceps's olecranon surface; Murray 2002 Fig. 5 digitised; the supinator's humeral part; `elbow-e4.md`)
+
+Listed, not sent. E3's Murray 2002 Fig. 5 request is done (`a_murray2002_fig5_triceps_moment_arms.csv`); `gerbeaux1996`, `sugisaki2010` and `sugisaki2015` stay where E1 and E3 listed them.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Murray WM et al. (2002) per-specimen curves (`murray2002`), as data rather than a figure | Each arm's triceps (and every other muscle's) moment arm against angle with its specimen label: Fig. 5 does not label its curves, so two curves' sexes (C5, C8: F7 or M3) and two near-tangent meetings (C2/C8 at 90-97°, C4/C7 at about 85°) cannot be told apart from the figure | E4 1 | the authors (open paper; the data behind it) |
+| high | A new measurement: the triceps tendon's thickness over the olecranon's tip and over the back of the trochlea in deep flexion, by ultrasound or MRI in living adults of both sexes, with the elbow at 30, 90 and 130° | Half of it sets the olecranon surface's reach; the model takes keener2010's 6.8 mm at the insertion (36 elbows, sex not reported, abstract) for the whole wrap, and the three heads share it (judged) | E4 2 | an imaging group |
+| high | Keener JD et al. (2010) full text (`keener2010`) | The tendon's thickness and width with their spreads and the donors' sex, which the abstract does not give | E4 2 | library |
+| high | Berton C et al. (2013). Surg Radiol Anat 35:217, doi 10.1007/s00276-012-1024-x (an author's repository copy is behind a bot check) | The superficial supinator's distances to the humeroradial joint line and to the lateral epicondyle (30 limbs), which the abstract names but does not print: where the humeral part arises, in place of the ligament's centre | E4 3 | open in a browser; library |
+| high | A new measurement: the supinator's humeral and ulnar parts' masses, fibre lengths and cross-sections apart, in fresh-frozen arms of both sexes | The split of the supinator's force between its parts, which no study has measured (Ettema assumed a third humeral) | E4 3 | a cadaver anatomy group |
+| medium | Ettema GJC et al. (1998) the S-p screw's place (`ettema1998`; with E3's coordinate request) | Where the proximal supinator string started on the humerus ('the most proximally placed fibre bundle'): the model's line from the ligament's centre turns the elbow by 0.1 mm, Ettema's strings by 4.5 to 21.8 mm | E4 3 | authors |
+| medium | Calixto Ballesteros LF et al. (2015) (`calixto2015`) per-elbow distances with SDs | The superficial and deep heads' humeral origins relative to ECRB's, given only as ranges | E4 3 | the authors |
 
 ## 2. Open items our tools were blocked from
 
