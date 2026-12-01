@@ -112,6 +112,7 @@ pub(super) struct SeatedSpec {
     outline: OutlineSpec,
     radial_play: RadialPlaySpec,
     forearm_axis: ForearmAxisSpec,
+    capitellum_offset: CapitellumOffsetSpec,
     fan: FanSpec,
     pb_wrap: pb_wrap::PbWrapSpec,
     extensor: ExtensorSpec,
@@ -221,6 +222,22 @@ struct ForearmAxisSpec {
     note: String,
 }
 
+/// The capitellum's centre against the forearm's rotation axis (joint
+/// round J25; R52a): the measured place, front to back and side to side,
+/// and whether the ulna's seat is made to put it there.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CapitellumOffsetSpec {
+    source: String,
+    /// Positive anterior and lateral, the sexes weighted equally (mm), and
+    /// the SDs of the equal mixture of the sexes.
+    anterior_mm: f64,
+    lateral_mm: f64,
+    sd_mm: [f64; 2],
+    reseat: bool,
+    note: String,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct FanSpec {
@@ -319,16 +336,92 @@ fn moved_mesh(
 /// The seat of the ulna: the rigid move after which the notch points lie
 /// most nearly at one distance from the trochlea's bone surface (the
 /// notch's own axis on the trochlea's); `target` is the distance they
-/// would lie at with published cartilage, for the report.
+/// would lie at with published cartilage, for the report. With a goal, the
+/// move also puts the capitellum's centre at the stated place against the
+/// forearm's axis (joint round J25).
 struct UlnaSeat {
     motion: Move,
     /// Root-mean-square, mean, least and greatest space from the bone after the move.
     spaces: [f64; 4],
+    /// Root-mean-square of the spaces about their mean: the fit's own misfit.
+    spread: f64,
     shift: f64,
     turn: f64,
 }
 
-fn seat_ulna(samples: &[Vector3<f64>], humeral: &Humeral, target: f64) -> UlnaSeat {
+/// The capitellum's centre against the forearm's axis, as the seat sees it
+/// (joint round J25): the axis fitted on the forearm bones in another seat,
+/// taken back to the ulna's atlas pose and carried with the ulna, and the
+/// place wanted.
+struct OffsetGoal<'a> {
+    /// The axis's proximal point and direction in the atlas pose of the ulna.
+    point: Vector3<f64>,
+    direction: Vector3<f64>,
+    capitellum: Vector3<f64>,
+    flexion: Vector3<f64>,
+    triad: &'a Triad,
+    /// Front to back and side to side (m).
+    wanted: [f64; 2],
+}
+
+/// The capitellum's centre `capitellum` against the forearm's axis (the line
+/// through `point` along `axis`): front to back and side to side, in metres,
+/// positive anterior and lateral. Side to side is along the flexion axis
+/// made square to the forearm's, front to back along their cross product
+/// (R52a's construction, `tools/research/r52a/capitellum_axis.py`,
+/// `model_offset`).
+fn capitellum_offset(
+    capitellum: &Vector3<f64>,
+    point: &Vector3<f64>,
+    axis: &Vector3<f64>,
+    flexion: &Vector3<f64>,
+    triad: &Triad,
+) -> [f64; 2] {
+    let square = (flexion - axis * flexion.dot(axis)).normalize();
+    let lateral = if square.dot(&triad.lateral) < 0.0 {
+        -square
+    } else {
+        square
+    };
+    let across = axis.cross(&lateral);
+    let anterior = if across.dot(&triad.anterior) < 0.0 {
+        -across
+    } else {
+        across
+    };
+    let offset = capitellum - point;
+    let off = offset - axis * offset.dot(axis);
+    [off.dot(&anterior), off.dot(&lateral)]
+}
+
+/// The rigid move that brings the line `line` (in the ulna) onto the
+/// trochlea's axis, sliding points along it by `shift`.
+fn seat_move(axis: &Axis, line: &Axis, shift: f64) -> Move {
+    let rotation = turning(&line.direction, &axis.direction);
+    let translation = axis.point + axis.direction * shift - rotation * line.point;
+    Move {
+        rotation,
+        translation,
+    }
+}
+
+/// The penalty's weights (per square metre of miss) and the simplex's first
+/// steps, raised in turn from the unconstrained seat.
+const OFFSET_PENALTY: [(f64, f64); 6] = [
+    (1e2, 0.05),
+    (1e3, 0.02),
+    (1e4, 0.01),
+    (1e5, 0.005),
+    (1e6, 0.002),
+    (1e7, 0.001),
+];
+
+fn seat_ulna(
+    samples: &[Vector3<f64>],
+    humeral: &Humeral,
+    target: f64,
+    goal: Option<&OffsetGoal>,
+) -> UlnaSeat {
     let axis = &humeral.axis;
     let spaces = |line: &Axis, shift: f64| -> Vec<f64> {
         samples
@@ -339,24 +432,43 @@ fn seat_ulna(samples: &[Vector3<f64>], humeral: &Humeral, target: f64) -> UlnaSe
             })
             .collect()
     };
-    let mut cost = |x: &[f64]| {
+    let spread = |x: &[f64]| {
         // Most nearly one distance from the trochlea: the notch's axis
         // brought onto the trochlea's (as `measure_notch`, R14m section 1.3).
         let found = spaces(&axis.adjusted(&x[..4]), x[4] * 20.0 * MM);
         let mean = found.iter().sum::<f64>() / found.len().max(1) as f64;
         rms(&found.iter().map(|space| space - mean).collect::<Vec<_>>())
     };
-    let found = minimise(&mut cost, &[0.0; 5], &[0.05; 5]);
+    let mut found = minimise(&mut |x: &[f64]| spread(x), &[0.0; 5], &[0.05; 5]);
+    if let Some(goal) = goal {
+        // The capitellum's place against the forearm's axis is held by a
+        // penalty, raised in steps from the unconstrained seat until it is
+        // met to well under a micrometre; the notch's spread is least
+        // within it.
+        let miss = |x: &[f64]| {
+            let motion = seat_move(axis, &axis.adjusted(&x[..4]), x[4] * 20.0 * MM);
+            let reading = capitellum_offset(
+                &goal.capitellum,
+                &motion.point(&goal.point),
+                &motion.direction(&goal.direction),
+                &goal.flexion,
+                goal.triad,
+            );
+            (reading[0] - goal.wanted[0]).powi(2) + (reading[1] - goal.wanted[1]).powi(2)
+        };
+        for (weight, step) in OFFSET_PENALTY {
+            found = minimise(
+                &mut |x: &[f64]| spread(x) + weight * miss(x),
+                &found,
+                &[step; 5],
+            );
+        }
+    }
     let line = axis.adjusted(&found[..4]);
     let shift = found[4] * 20.0 * MM;
     // The line in the ulna becomes the trochlea's axis, and points along it
     // slide by `shift`.
-    let rotation = turning(&line.direction, &axis.direction);
-    let translation = axis.point + axis.direction * shift - rotation * line.point;
-    let motion = Move {
-        rotation,
-        translation,
-    };
+    let motion = seat_move(axis, &line, shift);
     let after: Vec<f64> = samples
         .iter()
         .map(|p| {
@@ -378,6 +490,7 @@ fn seat_ulna(samples: &[Vector3<f64>], humeral: &Humeral, target: f64) -> UlnaSe
         shift: (motion.point(&middle) - middle).norm(),
         turn: line.direction.angle(&axis.direction),
         spaces: [rms(&residual), mean, least, greatest],
+        spread: spread(&found),
         motion,
     }
 }
@@ -703,28 +816,37 @@ pub(super) struct Context<'a> {
     pub atlas_built: &'a Built,
 }
 
-/// Writes `elbow-seated.json` and `elbow-seated-report.md`.
-pub(super) fn build(c: &Context) -> Result<(), BuildError> {
+/// The forearm bones moved by the ulna's seat, and the forearm's rotation
+/// axis fitted on them.
+struct PlacedForearm {
+    ulna: TriangleMesh,
+    radius_on_ulna: TriangleMesh,
+    olecranon: Vector3<f64>,
+    atlas_axis: Vector3<f64>,
+    head: FittedHead,
+    ulnar_centre: Vector3<f64>,
+    ulnar_radius: f64,
+    ulnar_rms: f64,
+    ulnar_points: usize,
+    /// The axis's proximal point and its direction (towards the elbow).
+    proximal: Vector3<f64>,
+    axis: Vector3<f64>,
+}
+
+fn place_forearm(
+    c: &Context,
+    motion: &Move,
+    triad: &Triad,
+    pronation_reference: f64,
+) -> Result<PlacedForearm, BuildError> {
     let spec = c.spec;
     let seated_spec = &spec.seated;
-    let thickness = &spec.contact.thickness;
-    let notch_layer = mean(&thickness.notch_mm)?;
-    let atlas_definition = &c.atlas_built.definition;
-    let ulnar_clearance = atlas_definition.humeroulnar.clearance;
-    let radial_clearance = atlas_definition.humeroradial.clearance;
-    let triad = Triad::new(c.frames);
     let landmark = |name: &str| c.atlas.landmark(name);
-
-    // 1. The ulna, with the radius and hand on it.
-    let target = (thickness.trochlea_mm + notch_layer) * MM + ulnar_clearance;
-    let seat = seat_ulna(&c.atlas_built.notch.samples, c.humeral, target);
-    let motion = &seat.motion;
     let ulna = moved_mesh(c.ulna, &|p| motion.point(p))?;
     let radius_on_ulna = moved_mesh(c.radius, &|p| motion.point(p))?;
     let olecranon = motion.point(&landmark("olecranon_tip")?);
     let styloid = motion.point(&landmark("ulnar_styloid_tip")?);
 
-    // 2. The forearm's axis.
     let atlas_axis = motion.direction(&c.frames.forearm_axis);
     let head = fit_head(
         &radius_on_ulna,
@@ -766,14 +888,6 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
     // the play's frame ([`slide_directions`]) at the reference pose's
     // rotation; the axis's direction depends on the point by a fraction of
     // a degree, so the two are found together (three passes).
-    let pronation_reference = c
-        .arm_definition
-        .bodies
-        .iter()
-        .flat_map(|body| &body.joints)
-        .find(|joint| joint.coordinate == "forearm_pronation")
-        .map(|joint| joint.reference_angle)
-        .ok_or_else(|| BuildError::Spec("the arm has no forearm_pronation coordinate".into()))?;
     let play_spec = &seated_spec.radial_play;
     let head_centre = HeadCentre {
         offset: play_spec.centre_offset_mm * MM,
@@ -787,8 +901,117 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
     for _ in 0..3 {
         axis = (head.centre - centre_off_axis(&axis) - distal).normalize();
     }
-    let axis = axis;
     let proximal = head.centre - centre_off_axis(&axis);
+    Ok(PlacedForearm {
+        ulna,
+        radius_on_ulna,
+        olecranon,
+        atlas_axis,
+        head,
+        ulnar_centre,
+        ulnar_radius,
+        ulnar_rms,
+        ulnar_points,
+        proximal,
+        axis,
+    })
+}
+
+/// Writes `elbow-seated.json` and `elbow-seated-report.md`.
+pub(super) fn build(c: &Context) -> Result<(), BuildError> {
+    let spec = c.spec;
+    let seated_spec = &spec.seated;
+    let thickness = &spec.contact.thickness;
+    let notch_layer = mean(&thickness.notch_mm)?;
+    let atlas_definition = &c.atlas_built.definition;
+    let ulnar_clearance = atlas_definition.humeroulnar.clearance;
+    let radial_clearance = atlas_definition.humeroradial.clearance;
+    let triad = Triad::new(c.frames);
+    let landmark = |name: &str| c.atlas.landmark(name);
+    let pronation_reference = c
+        .arm_definition
+        .bodies
+        .iter()
+        .flat_map(|body| &body.joints)
+        .find(|joint| joint.coordinate == "forearm_pronation")
+        .map(|joint| joint.reference_angle)
+        .ok_or_else(|| BuildError::Spec("the arm has no forearm_pronation coordinate".into()))?;
+
+    // 1. The ulna, with the radius and hand on it, and 2. the forearm's
+    // axis fitted on them.
+    let target = (thickness.trochlea_mm + notch_layer) * MM + ulnar_clearance;
+    let samples = &c.atlas_built.notch.samples;
+    let notch_seat = seat_ulna(samples, c.humeral, target, None);
+    let notch_placed = place_forearm(c, &notch_seat.motion, &triad, pronation_reference)?;
+    let capitellum = c.humeral.capitellum_centre;
+    let flexion = c.humeral.axis.direction;
+    let offset_of = |placed: &PlacedForearm| {
+        capitellum_offset(
+            &capitellum,
+            &placed.proximal,
+            &placed.axis,
+            &flexion,
+            &triad,
+        )
+    };
+    let notch_reading = offset_of(&notch_placed);
+    let notch_spread = notch_seat.spread;
+    let notch_points = [
+        notch_placed.head.centre,
+        notch_placed.ulnar_centre,
+        notch_placed.olecranon,
+    ];
+    let notch_rotation = notch_seat.motion.rotation;
+    // Joint round J25: the capitellum's centre against the forearm's axis
+    // is measured (R52a, the nine MULTIS donors), so the seat is the notch's
+    // fit that also puts it there. The axis is fitted on the bones, so the
+    // seat carries the last fit's axis with the ulna and the fit is made
+    // again on the new seat; the play's offset, fixed to the humerus's
+    // frame, makes the carried axis differ from the refitted one by a few
+    // micrometres, so the wanted place is corrected by the miss, three times.
+    let offset_spec = &seated_spec.capitellum_offset;
+    let measured_offset = [offset_spec.anterior_mm * MM, offset_spec.lateral_mm * MM];
+    let (seat, placed) = if offset_spec.reseat {
+        let mut wanted = measured_offset;
+        let mut seat = notch_seat;
+        let mut placed = notch_placed;
+        for _ in 0..3 {
+            let back = seat.motion.rotation.transpose();
+            let goal = OffsetGoal {
+                point: back * (placed.proximal - seat.motion.translation),
+                direction: back * placed.axis,
+                capitellum,
+                flexion,
+                triad: &triad,
+                wanted,
+            };
+            seat = seat_ulna(samples, c.humeral, target, Some(&goal));
+            placed = place_forearm(c, &seat.motion, &triad, pronation_reference)?;
+            let reading = offset_of(&placed);
+            for i in 0..2 {
+                wanted[i] += measured_offset[i] - reading[i];
+            }
+        }
+        (seat, placed)
+    } else {
+        (notch_seat, notch_placed)
+    };
+    let reading = offset_of(&placed);
+    let motion = &seat.motion;
+    let PlacedForearm {
+        ulna,
+        radius_on_ulna,
+        olecranon,
+        atlas_axis,
+        head,
+        ulnar_centre,
+        ulnar_radius,
+        ulnar_rms,
+        ulnar_points,
+        proximal,
+        axis,
+    } = placed;
+    let axis_spec = &seated_spec.forearm_axis;
 
     // 3. The dish and the radius's slide. The dish keeps the atlas head's
     // rim height and the depth of the atlas dish; its own axis is put
@@ -1123,6 +1346,14 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         "bodyparts3d-2009",
         &format!("{} {}", seated_spec.note, seated_spec.notch_note),
     ));
+    if offset_spec.reseat {
+        definition.provenance.push(provenance(
+            "capitellum against the forearm axis (the ulna's seat)",
+            "derived",
+            &offset_spec.source,
+            &offset_spec.note,
+        ));
+    }
     definition.provenance.push(provenance(
         "dish of the radial head",
         // Joint round J23: a sphere through the dish's measured depth and
@@ -1328,6 +1559,44 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             mm(seat.spaces[0]),
             seated_spec.notch_note
         ),
+        {
+            let measured = format!(
+                "measured {:+.2} ± {:.2} mm anterior and {:+.2} ± {:.2} mm lateral (`{}`, R52a: the nine MULTIS donors, 4 F / 5 M, sexes weighted equally, the forearm axis from the radial head's centre to the ulnar head's)",
+                offset_spec.anterior_mm,
+                offset_spec.sd_mm[0],
+                offset_spec.lateral_mm,
+                offset_spec.sd_mm[1],
+                offset_spec.source,
+            );
+            let alone = format!(
+                "the notch's fit alone puts the capitellum's centre {:+.2} mm anterior and {:+.2} mm lateral of the forearm's axis ({:+.1} and {:+.1} SD), root mean square of the notch points about their mean {:.2} mm",
+                mm(notch_reading[0]),
+                mm(notch_reading[1]),
+                mm(notch_reading[0]) / offset_spec.sd_mm[0] - offset_spec.anterior_mm / offset_spec.sd_mm[0],
+                mm(notch_reading[1]) / offset_spec.sd_mm[1] - offset_spec.lateral_mm / offset_spec.sd_mm[1],
+                mm(notch_spread),
+            );
+            if offset_spec.reseat {
+                let turned = {
+                    let relative = motion.rotation * notch_rotation.transpose();
+                    ((relative.trace() - 1.0) / 2.0).clamp(-1.0, 1.0).acos()
+                };
+                format!(
+                    "Capitellum against the forearm axis (joint round J25; derived seat): {alone}; {measured}. The seat is the notch's fit that puts it there instead: {:+.2} mm anterior and {:+.2} mm lateral, the notch points' root mean square about their mean {:.2} mm. Against the notch's fit alone the forearm is turned {:.2}° and the radial head's centre moved {:.2} mm, the ulnar head's {:.2} mm and the olecranon's tip {:.2} mm.",
+                    mm(reading[0]),
+                    mm(reading[1]),
+                    mm(seat.spread),
+                    turned.to_degrees(),
+                    mm((head.centre - notch_points[0]).norm()),
+                    mm((ulnar_centre - notch_points[1]).norm()),
+                    mm((olecranon - notch_points[2]).norm()),
+                )
+            } else {
+                format!(
+                    "Capitellum against the forearm axis (joint round J25): {alone}; {measured}. Not re-seated (`[seated.capitellum_offset] reseat = false`)."
+                )
+            }
+        },
         format!(
             "Forearm axis: {:.2} mm from the fitted centre of the radial head (side wall {:.2} mm in radius, circle misfit {:.2} mm), the head's centre lying that far off it as the play's centre offset says (joint round J24; `oki2019`), and {:.2} mm dorsal and {:.2} mm radial of the fitted centre of the ulnar head (sphere of {:.2} mm through {} points, misfit {:.2} mm); {:.2}° from the atlas axis (radial head landmark to ulnar head centre). Angle to the fitted flexion axis {:.1}° (atlas axis {:.1}°); least distance between the two axes {:.1} mm (atlas axis {:.1} mm).",
             mm((head.centre - proximal).norm()),
