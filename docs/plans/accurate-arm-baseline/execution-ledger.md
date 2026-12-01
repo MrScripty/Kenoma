@@ -4154,6 +4154,17 @@ Report: `reports/gpu1-cuda-solver.md`. Branch from `feature/accurate-arm-baselin
 - **Checks:** workspace (feature off) 1,528 passed, 66 failed (the base's), 141 ignored; with the GPU selected the same 66; with every system forced onto the GPU three more (two near-singular 60-node bodies at 2 × 10⁻¹¹ N, one CPU step-count pin). Clippy clean with and without the feature; WASM check clean; both builder checks pass; sources 2,587 ok; book built; labcheck 113 laboratories, 0 failed.
 - **Records:** roadmap ("Runs alongside"); `book-pass-numbers.md` "GPU1"; book `solving/linear-systems.md` "On the CPU or on the GPU"; README's optional-GPU build notes; sources `cudss-1.0` (new), `cudarc-0.19` (read level raised).
 
+## 2026-11-30 — Soft-tissue round ST5: the probe with the solver's own muscle, a transverse SWE check, the limb's sections (staged)
+
+- **Report:** `reports/soft-tissue-st5.md`. R49a section 4's steps 1–4, all staged (`TISSUE_SOFT`; default none). **Step 5 (the staged curl, T-A5, T-S11, T-B1, T-A6, passive stiffness against M1's gap) pending: tissue round 22 had not merged.**
+- **Step 1:** `gennisson2010` corrected to one volunteer (n = 1) in the registry, `tissue-spec.toml`, the register, `tissue_viscoelastic.rs` and `tissue/fibres.md`.
+- **Step 2:** the probe block's muscle is the solver's own (bricks; transversely isotropic matrix, μ_L 5.23 kPa, each muscle's r; R14c's Prony series at each trial's ramp, after the probe's measured rest at the preload, `tools/research/st5/probe_hold.py`; passive fibre law at the trials' posture from the line model; bulk 1e8 Pa). `FITTED_MUSCLE_SHEAR` removed. The block, probe and slip tests moved to `crates/biomech_arm/tests/`. T-F3 in plane strain: fat + muscle 562 / 1,079 / 315 / 398 against 591 ± 208 / 922 ± 391 / 315 ± 113 / 263 ± 102 mm/MPa; fat within at all four. **LA_P fails** (too compliant, 348–398 over four meshes); **LA_A's pass not counted** (rigid floor at the trials' 11.3 mm where the volume has 30.6 mm of muscle to the bones and membrane). R49a's elastic stand-in 0.249 reads 1.2–1.3× more compliant than the run at the rate. 3-D: not obtained (stopped after 9 h 30 min with one site still running; see the report).
+- **Step 3:** new standing `muscle_transverse_swe.rs` (T-M-transverse): biceps 3.66 kPa in 2.35–6.52, brachialis 1.43 in 1.10–3.36 (rate-matched at 300 Hz, the model's density): **passes**.
+- **Step 4:** `LimbSection` in the block (sections from `arm_volume --labels`, `models/arm/volume/probe-sections.json`; bones' hull and membrane held, deep fascia with resting tension, septa, table, active-set probe, settling). **UA_P 860 passes; LA_P 404 fails; LA_A no balance** (the first push after settling). Ignored test `the_limbs_sections_match_the_measured_compliance_behind_the_arm_and_on_the_forearm`.
+- **Costs (45 W, load 13–16):** plane strain 15–35 s a site; sections 5–7 min a site (settling 156–220 Newton iterations); 3-D over 9 h 30 min for four sites, unfinished.
+- **Checks:** workspace (measure, after merging `e319e91a`): 1,548 passed, **48 failed**, 142 ignored; this round's: T-F3's plane-strain test (honest: LA_P; LA_A not counted) and ST4's pads test (unchanged); the other 46 are the base's. New `muscle_transverse_swe` passes. Clippy (biomech_arm, all targets) clean; `arm_builder --check` and `--volume --check` pass (tissue.json and tissue-volume.json regenerated for the corrected notes); `sources.py check` 2,607 ok; book built; labcheck 113/0.
+- **Records:** chapter `arm/skin-and-fat.md` (section 6, section 10, summary), `tissue/fibres.md`, `arm/limits.md` (Fat), roadmap, book-pass items, `data-requests.md` 1.ST5. No new sources.
+
 ## 2026-11-30 — Joint round J21: the real elbow's curl past its contact law's overlap limit
 
 - **Report:** `reports/joints-j21.md`. Release build in its own `target/`, at 45 W with other lanes running; no wall times compared. One research helper.
@@ -4336,6 +4347,30 @@ Branch `worktree-agent-af8aea8a7bd96f293` from `main`, fast-forwarded to `featur
   - `book-pass-numbers.md` "J25";
   - roadmap (elbow cartilage row);
   - register `seated.capitellum_offset.*`.
+
+## 2026-12-01 — Research lane R53a: the relaxed forearm muscles across their fibres
+
+- **Report:** `reports/r53a-forearm-cross-fibre-stiffness.md`. Low-resource lane: no cargo, build or tissue run; no constant, test or chapter changed. Arithmetic in `tools/research/r53a/r53a_mapping.py` (`out_r53a_mapping.txt`); searches through `tools/research/r53a/epmc.py`.
+- **Asked:** ST5's LA_P fails too compliant (398 / 404 against 263 ± 102 mm/MPa); the extensors under the probe carry brachialis's r 0.2696 (n = 1). Is there any cross-fibre measurement of the relaxed forearm muscles?
+- **Found:**
+  - **No extensor** has been measured across its fibres (SWE across the fibres, indentation or anisotropic MRE).
+  - **The FCR** is the only forearm muscle measured across its fibres (`yin2018swe`, abstract). With 10 M and 10 F, the pooled mean weights the sexes equally.
+    - Transverse-scan E 9.2 ± 1.6 kPa, μ_T 3.25 kPa at the model's density: **2.3× the model's 1.43 kPa**.
+    - Its along-fibre value is 2.1–2.2× the model's μ_L; its E_T/E_L is 0.26–0.28.
+  - **Extensors against flexors:** forearm MRE (`smith2023mre`, full; 11 M / 2 F, isotropic, 80 Hz) puts the extensors above the flexors (sign only). Along-fibre SWE gives ECR/FDP 1.19 (`romano2021`).
+  - **Forearm indentation** (`iivarinen2011`, `iivarinen2014`) does not resolve the muscle.
+- **Proposed (not applied):**
+  - The forearm extensors' and flexors' `matrix_transverse_ratio` **0.61** (extensors 0.51–0.86, flexors 0.51–0.72). It is derived from an analogue and is an abstract-only input, so it stays on the gap list until the full text or an extensor measurement replaces it. μ_L unchanged.
+  - Interpolated on ST5's runs, LA_P goes from 398 to about 316 mm/MPa (+0.52 SD; band 258–342). Any r ≥ 0.41 passes.
+  - The alternative, keeping r and raising μ_L to the extensors' along-fibre SWE, gives about 380 (still failing; not proposed).
+- **Question 2:**
+  - A per-site fitted ratio is not needed if the derived value is staged. That value is independent of MULTIS, so LA_P stays a check.
+  - A fitted one (about 0.84 to reach the mean) would make LA_P a calibration. The lead decides.
+- **Checks:** `sources.py check` 2,639 ok. No cargo, book build or labcheck (nothing they read changed).
+- **Records:**
+  - `reference/sources/r53a.toml` (7 new sources);
+  - `data-requests.md` 1.R53a (listed, never sent);
+  - roadmap soft-tissue bullet.
 
 ## 2026-12-01 — Lane GPU2: the tissue's assembly on the GPU
 

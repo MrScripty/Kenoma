@@ -24,29 +24,66 @@
 //! sliding by the membranous layer's law on the deep fat (DAT), which is
 //! bonded to the muscle's fascia.
 //!
+//! **Muscle** ([`MuscleModel`]; soft-tissue round ST5, R49a section 4).
+//! Either ST4's isotropic neo-Hookean wedges of one shear modulus per
+//! sublayer, or the solver's own muscle: bricks with mean dilatation
+//! ([`biomech::tissue::element`]) whose ground substance is the
+//! transversely isotropic matrix about fibres along the limb
+//! ([`biomech::tissue::prony::MatrixShape`], ratio `r` across the fibres),
+//! carried by the Prony term ([`biomech::tissue::prony::Viscoelastic`]) at
+//! each step's own time step, with the passive fibre law of the arm's
+//! bodies ([`biomech::tissue::belly::BellyFibre`]) at the muscle's length in
+//! the trials' posture and the tissue's bulk modulus. The muscle may be cut
+//! into sublayers through its depth (the biceps over brachialis at the
+//! front of the upper arm), each with its own constants.
+//!
+//! **A limb's section** ([`LimbSection`]; ST5 step 4). In plane strain the
+//! same layers can be laid round a section of the limb taken from the
+//! volume model, on rays from the core's centroid: the bones' hull held,
+//! the deep fascia and the septa as membranes, the table under the far
+//! side, the flat probe meeting the curved skin by an active set, and the
+//! section settled under its built tensions before the probe touches it
+//! ([`Block::settle`]).
+//!
 //! Each cell of a face is cut into four triangles about a centre node (as
-//! ST3's strip), so that the mesh is symmetric about each cell's middle.
+//! ST3's strip), so that the mesh is symmetric about each cell's middle, or
+//! (with the solver's muscle, whose bricks need the cells whole) into two.
 //! Spacing is `fine` near the probe's edges and ends and grows by
 //! [`GROWTH`] away from them, out to the block's edge; inside the probe's
 //! face along the limb it may coarsen to `along`.
 
 #![allow(dead_code)]
 
+use biomech::muscle::curves::{ForceVelocity, PassiveForceLength};
+use biomech::tissue::belly::BellyArchitecture;
 use biomech::tissue::contact::ContactPoint;
+use biomech::tissue::embedded_sheet::{EmbeddedSheet, EmbeddedSheetLaw, Family};
 use biomech::tissue::fallback::{Continuation, FallbackOptions};
 use biomech::tissue::interface::{
     InterfaceLaw, InterfacePatch, InterfaceSettings, SharedInterface,
 };
+use biomech::tissue::membrane_body::{free_sheet, FreeTriangle};
 use biomech::tissue::mesh_contact::SamplePoint;
 use biomech::tissue::near_balance::NearBalanceOptions;
 use biomech::tissue::newton::{
     minimise_with, Factorisation, LinearSolver, PathOptions, ShiftMetric,
 };
 use biomech::tissue::prism::{layer_between, PrismLayer, FAT_BULK_RATIO};
+use biomech::tissue::prony::{
+    advance, BodyLaw, BodyState, BodyStep, BranchStrain, MatrixLaw, MatrixShape, PronySeries,
+    Viscoelastic, ViscoelasticBody,
+};
 use biomech::tissue::skin::{SkinLaw, SkinSheet, SkinTriangle};
-use biomech::tissue::solid::{Curvature, NewtonOptions, Solid};
+use biomech::tissue::solid::{Curvature, Element, Material, NewtonOptions, Solid};
 use biomech::tissue::system::System;
 use nalgebra::Vector3;
+
+/// Half the width of the table's contact under a limb's section, metres
+/// (judged).
+pub const TABLE_HALF_WIDTH: f64 = 10e-3;
+
+/// The probe's force: normal, and tangential along x and y, newtons.
+pub type ProbeForce = (f64, f64, f64);
 
 /// The growth of the spacing away from the probe.
 pub const GROWTH: f64 = 1.3;
@@ -70,8 +107,122 @@ pub enum SkinEdges {
     DeadLoad,
 }
 
+/// One sublayer of the muscle, from the fat down: its share of the
+/// muscle's thickness and its constants.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MuscleLayer {
+    pub name: String,
+    pub share: f64,
+    /// The wedges' shear modulus, or the solver's along-fibre one (μ_L),
+    /// pascals.
+    pub shear: f64,
+    /// The solver's cross-fibre over along-fibre ratio `r` (1 for wedges).
+    pub transverse_ratio: f64,
+    /// The solver's fibres' normalised length in the block's built shape
+    /// (the muscle's relaxed length in the trials' posture).
+    pub norm_length: f64,
+}
+
+impl MuscleLayer {
+    /// One isotropic layer of shear modulus `shear` (ST4's wedges).
+    pub fn whole(shear: f64) -> Vec<Self> {
+        vec![Self {
+            name: "muscle".into(),
+            share: 1.0,
+            shear,
+            transverse_ratio: 1.0,
+            norm_length: 1.0,
+        }]
+    }
+}
+
+/// How the solver's matrix answers in time ([`MuscleModel::Solver`]).
+#[derive(Clone, Debug, PartialEq)]
+pub enum MatrixRate {
+    /// A Prony series per unit of μ_L (R14c's, `matrix=prony`), run over the
+    /// steps' own time steps: the balances up to the preload are taken
+    /// without a step (fully relaxed, the probe settled), and the ramp from
+    /// the preload to the peak lasts `ramp` seconds, the trial's own, with
+    /// the time proportional to the force above the preload (judged: the
+    /// operator's hand raises the force steadily).
+    Prony { series: PronySeries, ramp: f64 },
+    /// Elastic, μ_L times this factor (R49a's stand-in for the ramp's
+    /// secant modulus, 0.249).
+    Elastic(f64),
+}
+
+/// The muscle's law under the probe.
+#[derive(Clone, Debug, PartialEq)]
+pub enum MuscleModel {
+    /// ST4's: neo-Hookean wedges, bulk [`FAT_BULK_RATIO`] times each
+    /// sublayer's shear modulus.
+    Wedges,
+    /// The solver's muscle ([`self`], Muscle).
+    Solver {
+        /// Bulk modulus, pascals (the tissue's, 1.0e8).
+        bulk: f64,
+        rate: MatrixRate,
+        /// The passive fibre curve and the fibres' peak stress `F₀/A`
+        /// (pascals), or no fibres.
+        fibres: Option<(PassiveForceLength, f64)>,
+    },
+}
+
+/// One ray of a limb's section ([`LimbSection`]): its angle from the
+/// probe's direction (radians, toward +x) and its radii from the section's
+/// centre, metres.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LimbRay {
+    pub angle: f64,
+    /// The core's edge: bone, or the interosseous membrane between the
+    /// forearm's bones (held).
+    pub core: f64,
+    /// The deep fascia (the muscle's outer face).
+    pub fascia: f64,
+    /// The fat's outer face (the skin's inner face).
+    pub fat: f64,
+    /// The fascia lies on bone here and is bound to it (the ulna's
+    /// subcutaneous border): the muscle's nodes on this ray are held.
+    pub bound: bool,
+    /// On the limb's front (for the fascia's law).
+    pub front: bool,
+}
+
+/// The deep fascia of a limb's section: its law on the front and the back,
+/// its fibre families about the limb's axis, and the resting pressure it is
+/// built stretched round the limb to hold, pascals (as the arm's sleeve,
+/// `biomech_arm::tissue_fascia`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LimbFascia {
+    pub front: EmbeddedSheetLaw,
+    pub back: EmbeddedSheetLaw,
+    pub families: [Family; 2],
+    pub pressure: f64,
+}
+
+/// A section across the limb (soft-tissue round ST5, step 4; R49a section
+/// 4): the block's layers laid round the limb on rays from a centre, from
+/// the volume model's geometry, in place of a flat block on a flat bone.
+/// The probe's ray is angle 0, along +z; the block's flat heights are the
+/// probe ray's (core at 0, fascia at `muscle`, fat's face at `muscle + fat`
+/// above the core), and every other ray takes the same fractions of its own
+/// layers. The section is closed round the limb: no edges.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LimbSection {
+    pub rays: Vec<LimbRay>,
+    pub fascia: Option<LimbFascia>,
+    /// The intermuscular septa: a membrane from the core to the fascia on
+    /// the rays where the core reaches furthest either way across the
+    /// limb (as the arm's septa run from the humerus's most medial and
+    /// lateral points, `biomech_arm::tissue_fascia`), with their law, or
+    /// none. Without them the incompressible muscle flows round the bone
+    /// from one side of the limb to the other, which the septa and the
+    /// fascia's attachments stop.
+    pub septa: Option<(EmbeddedSheetLaw, [Family; 2])>,
+}
+
 /// What the block is made of; lengths in metres, moduli in pascals.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct BlockSpec {
     pub muscle: f64,
     pub fat: f64,
@@ -79,7 +230,9 @@ pub struct BlockSpec {
     pub skin: f64,
     /// The superficial fat's share of the fat, when the fat is two layers.
     pub superficial_share: Option<f64>,
-    pub muscle_shear: f64,
+    /// The muscle's sublayers, from the fat down (their shares sum to 1).
+    pub muscle_layers: Vec<MuscleLayer>,
+    pub muscle_model: MuscleModel,
     /// The superficial (or only) fat's shear modulus.
     pub fat_shear: f64,
     /// The deep fat's shear modulus (two layers only).
@@ -122,12 +275,18 @@ pub struct BlockSpec {
     /// frictionless body with rounded edges pressed on the skin by a penalty
     /// contact (R47a 4.4: about 1 mm, judged).
     pub edge_radius: f64,
+    /// A section of the limb in place of the flat block (plane strain).
+    pub limb: Option<LimbSection>,
+    /// The depth below the fascia to which the muscle's thinning is read
+    /// (the trial's measured muscle, where its deep boundary is not the
+    /// block's core); `None`: the whole muscle.
+    pub muscle_readout: Option<f64>,
 }
 
 /// Node positions along one axis, from 0 outward: `fine` within `band` of
 /// `edge` on both sides, growing by [`GROWTH`] toward 0 up to `inside`
 /// (never past it) and away from the edge out to `extent`.
-fn axis(edge: f64, extent: f64, fine: f64, inside: f64) -> Vec<f64> {
+pub fn axis(edge: f64, extent: f64, fine: f64, inside: f64) -> Vec<f64> {
     let band = (2e-3_f64).max(4.0 * fine);
     let mut points = vec![edge];
     // Inward from the edge.
@@ -180,10 +339,25 @@ pub struct Block {
     pub spec: BlockSpec,
     pub x: Vec<Vector3<f64>>,
     pub built: Vec<Vector3<f64>>,
-    pub muscle: PrismLayer,
+    /// The muscle's wedges, one layer per sublayer ([`MuscleModel::Wedges`];
+    /// empty for the solver's muscle).
+    pub muscle: Vec<PrismLayer>,
+    /// The block's nodes as one solid: no elements, or the solver's muscle
+    /// bricks.
+    pub solid: Solid,
+    /// The solver's muscle's Prony laws and their state.
+    pub bricks: Option<BrickMuscle>,
+    /// The next balance's time step, seconds (`None`: a balance without a
+    /// step, the branches relaxed), and the shape the step starts from.
+    pub time_step: Option<f64>,
+    pub step_start: Vec<Vector3<f64>>,
     /// The fat's layers: the only one, or the deep then the superficial.
     pub fat: Vec<PrismLayer>,
     pub skin: Option<SkinSheet>,
+    /// The deep fascia of a limb's section, one sheet per law.
+    pub sheets: Vec<EmbeddedSheet>,
+    /// The built height of the probe ray's core (0 for the flat block).
+    pub base: f64,
     pub interfaces: Vec<SharedInterface>,
     pub held: Vec<[bool; 3]>,
     /// Constant loads (the skin's dead load at its free edges).
@@ -216,10 +390,21 @@ pub struct Block {
     pub balances: usize,
 }
 
+/// The solver's muscle: one Prony law per sublayer on the block's solid
+/// (each law's reference modulus is zero outside its sublayer), the
+/// branches' state after the last accepted balance, and the steps of the
+/// balance being found.
+pub struct BrickMuscle {
+    pub laws: Vec<BodyLaw>,
+    pub states: Vec<BodyState>,
+    steps: Vec<BodyStep>,
+}
+
 /// Nodes on the probe's centre line.
 #[derive(Clone, Copy, Debug)]
 pub struct Centre {
     pub muscle_top: usize,
+    pub muscle_bottom: usize,
     pub fat_bottom: usize,
     pub deep_top: usize,
     pub superficial_bottom: usize,
@@ -240,7 +425,14 @@ impl Block {
         let bulk = spec.muscle + spec.fat + spec.skin;
         let across = (spec.across_extent.1 * spec.half_width + spec.across_extent.0 * bulk)
             .max(spec.half_width + 4.0 * bulk.min(10e-3));
-        let xs = mirrored(&axis(spec.half_width, across, spec.fine, spec.fine));
+        let limb = spec.limb.as_ref();
+        if limb.is_some() && (spec.crossed || spec.skin_edges == SkinEdges::DeadLoad) {
+            return Err("a limb's section has whole cells and held skin".into());
+        }
+        let xs: Vec<f64> = match limb {
+            Some(section) => section.rays.iter().map(|r| r.angle).collect(),
+            None => mirrored(&axis(spec.half_width, across, spec.fine, spec.fine)),
+        };
         let ys = match spec.section {
             Section::Full => mirrored(&axis(
                 spec.half_length,
@@ -255,11 +447,27 @@ impl Block {
         let iy0 = ys.iter().position(|v| v.abs() < 1e-15).ok_or("no y = 0")?;
         let crossed = spec.crossed;
         let per_face = nx * ny + if crossed { (nx - 1) * (ny - 1) } else { 0 };
+        // A node's place: flat, or on its ray at the probe ray's fraction
+        // of its layer.
+        let place = |i: usize, x: f64, y: f64, z: f64| -> Vector3<f64> {
+            match limb {
+                None => Vector3::new(x, y, z),
+                Some(section) => {
+                    let ray = &section.rays[i];
+                    let r = if z <= spec.muscle {
+                        ray.core + (z / spec.muscle) * (ray.fascia - ray.core)
+                    } else {
+                        ray.fascia + ((z - spec.muscle) / spec.fat) * (ray.fat - ray.fascia)
+                    };
+                    Vector3::new(r * ray.angle.sin(), y, r * ray.angle.cos())
+                }
+            }
+        };
         let face_points = |z: f64| -> Vec<Vector3<f64>> {
             let mut points = Vec::with_capacity(per_face);
             for &y in &ys {
-                for &x in &xs {
-                    points.push(Vector3::new(x, y, z));
+                for (i, &x) in xs.iter().enumerate() {
+                    points.push(place(i, x, y, z));
                 }
             }
             if crossed {
@@ -275,12 +483,17 @@ impl Block {
             }
             points
         };
-        let mut triangles = Vec::with_capacity(4 * (nx - 1) * (ny - 1));
+        // Cells across: open, or closed round a limb's section.
+        let across_cells: Vec<(usize, usize)> = match limb {
+            Some(_) => (0..nx).map(|i| (i, (i + 1) % nx)).collect(),
+            None => (0..nx - 1).map(|i| (i, i + 1)).collect(),
+        };
+        let mut triangles = Vec::with_capacity(4 * across_cells.len() * (ny - 1));
         for j in 0..ny - 1 {
-            for i in 0..nx - 1 {
+            for &(i, i1) in &across_cells {
                 let a = j * nx + i;
-                let b = a + 1;
-                let c = a + nx + 1;
+                let b = j * nx + i1;
+                let c = b + nx;
                 let d = a + nx;
                 if crossed {
                     let m = nx * ny + j * (nx - 1) + i;
@@ -306,6 +519,45 @@ impl Block {
             h *= spec.muscle_growth;
         }
         muscle_z.reverse();
+        // The sublayers' boundaries, each a face: the nearest graded face
+        // is moved onto it (or one is added where none is near).
+        let mut boundaries = Vec::new();
+        let mut from_top = 0.0;
+        for layer in spec
+            .muscle_layers
+            .iter()
+            .take(spec.muscle_layers.len().saturating_sub(1))
+        {
+            from_top += layer.share;
+            boundaries.push(spec.muscle * (1.0 - from_top));
+        }
+        // The depth the muscle's thinning is read to, when not the whole
+        // muscle: a face there too.
+        let readout = spec
+            .muscle_readout
+            .map(|depth| spec.muscle - depth.min(spec.muscle));
+        for &z in boundaries.iter().chain(readout.iter()) {
+            let nearest = (1..muscle_z.len() - 1)
+                .min_by(|&a, &b| (muscle_z[a] - z).abs().total_cmp(&(muscle_z[b] - z).abs()));
+            match nearest {
+                Some(k) if (muscle_z[k] - z).abs() < 0.4 * (muscle_z[k + 1] - muscle_z[k - 1]) => {
+                    muscle_z[k] = z;
+                }
+                _ => {
+                    muscle_z.push(z);
+                    muscle_z.sort_by(f64::total_cmp);
+                }
+            }
+        }
+        // Which sublayer a cell between faces `k` and `k + 1` lies in.
+        let sublayer_of = |k: usize| -> usize {
+            let mid = 0.5 * (muscle_z[k] + muscle_z[k + 1]);
+            boundaries.iter().filter(|&&z| mid < z).count()
+        };
+        let solver = matches!(spec.muscle_model, MuscleModel::Solver { .. });
+        if solver && spec.crossed {
+            return Err("the solver's muscle needs whole cells (crossed off)".into());
+        }
         let uniform = |from: f64, thickness: f64| -> Vec<f64> {
             let n = ((thickness * spec.fat_per_metre).ceil() as usize).max(1);
             (0..=n)
@@ -370,7 +622,73 @@ impl Block {
             PrismLayer::new(&x, wedges_of(faces), shear, shear * FAT_BULK_RATIO)
                 .map_err(|(i, e)| format!("{name} wedge {i}: {e}"))
         };
-        let muscle = layer(&muscle_faces, spec.muscle_shear, "muscle")?;
+        let mut muscle = Vec::new();
+        let mut elements = Vec::new();
+        let mut materials = Vec::new();
+        match &spec.muscle_model {
+            MuscleModel::Wedges => {
+                for (index, sub) in spec.muscle_layers.iter().enumerate() {
+                    let ids: Vec<Vec<usize>> = (0..muscle_faces.ids.len() - 1)
+                        .filter(|&k| sublayer_of(k) == index)
+                        .flat_map(|k| [k, k + 1])
+                        .collect::<std::collections::BTreeSet<_>>()
+                        .into_iter()
+                        .map(|k| muscle_faces.ids[k].clone())
+                        .collect();
+                    muscle.push(layer(&Faces { ids }, sub.shear, &sub.name)?);
+                }
+            }
+            MuscleModel::Solver { bulk, fibres, .. } => {
+                for sub in &spec.muscle_layers {
+                    let fibre_law = match fibres {
+                        Some((passive, peak_stress)) => {
+                            let law = BellyArchitecture {
+                                peak_force: *peak_stress,
+                                // Fibres the belly's length (pennation 0, as
+                                // the arm's fibre field with its own lengths).
+                                optimal_fibre_length: 1.0 / sub.norm_length,
+                                pennation_at_optimal: 0.0,
+                                reference_norm_length: sub.norm_length,
+                                belly_length: 1.0,
+                                passive: *passive,
+                                max_shortening_velocity: 10.0,
+                                force_velocity: ForceVelocity::DE_GROOTE_2016,
+                            }
+                            .fibre(1.0)
+                            .map_err(|e| format!("{}: {e}", sub.name))?;
+                            Some(Box::new(law) as Box<_>)
+                        }
+                        None => None,
+                    };
+                    materials.push(Material {
+                        shear_modulus: sub.shear,
+                        bulk_modulus: *bulk,
+                        fibre_law,
+                    });
+                }
+                for k in 0..muscle_faces.ids.len() - 1 {
+                    let (lower, upper) = (&muscle_faces.ids[k], &muscle_faces.ids[k + 1]);
+                    for j in 0..ny - 1 {
+                        for &(i, i1) in &across_cells {
+                            let (a, b) = (j * nx + i, j * nx + i1);
+                            let corners = [a, b, a + nx, b + nx];
+                            let mut nodes = [0; 8];
+                            for (c, &v) in corners.iter().enumerate() {
+                                nodes[c] = lower[v];
+                                nodes[c + 4] = upper[v];
+                            }
+                            elements.push(Element {
+                                nodes,
+                                material: sublayer_of(k),
+                                fibre: Vector3::y(),
+                                activation_group: 0,
+                                fill: 1.0,
+                            });
+                        }
+                    }
+                }
+            }
+        }
         let mut fat = Vec::new();
         match &superficial_faces {
             Some(sup) => {
@@ -379,12 +697,24 @@ impl Block {
             }
             None => fat.push(layer(&deep_faces, spec.fat_shear, "fat")?),
         }
+        // The direction across the limb at a point: x, or round a limb's
+        // section.
+        let round = |p: &Vector3<f64>| -> Vector3<f64> {
+            match limb {
+                None => Vector3::x(),
+                Some(_) => Vector3::new(p.z, 0.0, -p.x)
+                    .try_normalize(1e-15)
+                    .unwrap_or_else(Vector3::x),
+            }
+        };
         let skin = (spec.skin > 0.0).then(|| {
-            let fibre = Vector3::new(spec.fibre_angle.sin(), spec.fibre_angle.cos(), 0.0);
             let triangles = triangles
                 .iter()
                 .filter_map(|t| {
                     let nodes = t.map(|v| top[v]);
+                    let centre = (x[nodes[0]] + x[nodes[1]] + x[nodes[2]]) / 3.0;
+                    let fibre = round(&centre) * spec.fibre_angle.sin()
+                        + Vector3::y() * spec.fibre_angle.cos();
                     SkinTriangle::new(
                         nodes.map(|n| x[n]),
                         nodes,
@@ -400,24 +730,26 @@ impl Block {
             }
         });
 
+        // Each node's share of its face's area, from the face's built place.
+        let areas_of = |ids: &[usize], x: &[Vector3<f64>]| -> Vec<f64> {
+            let mut areas = vec![0.0; per_face];
+            for t in &triangles {
+                let p = t.map(|v| x[ids[v]]);
+                let area = 0.5 * (p[1] - p[0]).cross(&(p[2] - p[0])).norm();
+                for &v in t {
+                    areas[v] += area / 3.0;
+                }
+            }
+            areas
+        };
         // Interfaces: samples on the upper face's nodes, the patch the lower
         // face's triangles.
-        let face = face_points(0.0);
-        let mut areas = vec![0.0; per_face];
-        for t in &triangles {
-            let area = 0.5
-                * (face[t[1]] - face[t[0]])
-                    .cross(&(face[t[2]] - face[t[0]]))
-                    .norm();
-            for &v in t {
-                areas[v] += area / 3.0;
-            }
-        }
         let interface = |upper: &[usize],
                          lower: &[usize],
                          law: InterfaceLaw,
                          stiffness: f64,
                          x: &[Vector3<f64>]| {
+            let areas = areas_of(upper, x);
             let samples: Vec<SamplePoint> = upper
                 .iter()
                 .zip(&areas)
@@ -477,16 +809,122 @@ impl Block {
             }
         }
 
+        // The deep fascia on a limb's section: a membrane on the muscle's
+        // outer face, built stretched round the limb so that it holds the
+        // resting pressure by Laplace's law (as the arm's sleeve).
+        let mut sheets = Vec::new();
+        if let Some(fascia) = limb.and_then(|section| section.fascia.map(|f| (section, f))) {
+            let (section, fascia) = fascia;
+            let perimeter: f64 = (0..nx)
+                .map(|i| {
+                    let (a, b) = (&section.rays[i], &section.rays[(i + 1) % nx]);
+                    let pa = Vector3::new(a.fascia * a.angle.sin(), 0.0, a.fascia * a.angle.cos());
+                    let pb = Vector3::new(b.fascia * b.angle.sin(), 0.0, b.fascia * b.angle.cos());
+                    (pb - pa).norm()
+                })
+                .sum();
+            let radius = perimeter / (2.0 * std::f64::consts::PI);
+            for front in [true, false] {
+                let law = if front { fascia.front } else { fascia.back };
+                // Its stiffness round the hoop, held along the axis
+                // (`tissue_fascia::hoop_stiffness`).
+                let fibres: f64 = fascia
+                    .families
+                    .iter()
+                    .map(|(angle, share)| share * angle.sin().powi(4))
+                    .sum();
+                let hoop = law.thickness * (8.0 * law.matrix_c1 + law.fibre_modulus * fibres);
+                let stretch = 1.0 + fascia.pressure * radius / hoop;
+                let free: Vec<FreeTriangle> = triangles
+                    .iter()
+                    .filter(|t| {
+                        let i = t[0] % nx;
+                        section.rays[i].front == front
+                    })
+                    .map(|t| {
+                        let nodes = t.map(|v| muscle_top[v]);
+                        let centre = (x[nodes[0]] + x[nodes[1]] + x[nodes[2]]) / 3.0;
+                        FreeTriangle {
+                            nodes,
+                            fibre: Vector3::y(),
+                            families: fascia.families,
+                            prestretch: Some((round(&centre), stretch)),
+                        }
+                    })
+                    .collect();
+                let (sheet, dropped) = free_sheet(&x, &free, law);
+                if dropped > 0 {
+                    return Err(format!("{dropped} fascia triangles left out"));
+                }
+                sheets.push(sheet);
+            }
+        }
+        if let Some((law, families)) = limb.and_then(|section| section.septa) {
+            let section = limb.ok_or("no section")?;
+            // The rays where the core reaches furthest either way across.
+            let across = |i: &usize| section.rays[*i].core * section.rays[*i].angle.sin();
+            let rays = [
+                (0..nx).max_by(|a, b| across(a).total_cmp(&across(b))),
+                (0..nx).min_by(|a, b| across(a).total_cmp(&across(b))),
+            ];
+            let mut free = Vec::new();
+            for i in rays.into_iter().flatten() {
+                for pair in muscle_faces.ids.windows(2) {
+                    for j in 0..ny - 1 {
+                        let (a, b) = (j * nx + i, (j + 1) * nx + i);
+                        let corners = [pair[0][a], pair[0][b], pair[1][b], pair[1][a]];
+                        for nodes in [
+                            [corners[0], corners[1], corners[2]],
+                            [corners[0], corners[2], corners[3]],
+                        ] {
+                            free.push(FreeTriangle {
+                                nodes,
+                                fibre: Vector3::y(),
+                                families,
+                                prestretch: None,
+                            });
+                        }
+                    }
+                }
+            }
+            let (sheet, dropped) = free_sheet(&x, &free, law);
+            if dropped > 0 {
+                return Err(format!("{dropped} septum triangles left out"));
+            }
+            sheets.push(sheet);
+        }
+
         // Holds: the bone face whole; the block's edges in their normal;
-        // plane strain in y throughout.
+        // plane strain in y throughout; on a limb's section, the muscle on
+        // the rays where the fascia is bound to bone.
         let x_edge = xs.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
         let y_edge = ys.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
         let mut held = vec![[false; 3]; x.len()];
         for &n in &muscle_faces.ids[0] {
             held[n] = [true; 3];
         }
+        if let Some(section) = limb {
+            for face in &muscle_faces.ids {
+                for (v, &n) in face.iter().enumerate() {
+                    if section.rays[v % nx].bound {
+                        held[n] = [true; 3];
+                    }
+                }
+            }
+            // The table: the limb lies on the side opposite the probe
+            // (supine for the front, prone for the back), so the skin there
+            // is held, 10 mm either side of the far point (judged). It also
+            // stops the layers that slide on each other turning round the
+            // limb, which nothing else in a closed section does.
+            for (v, &n) in top.iter().enumerate() {
+                let ray = &section.rays[v % nx];
+                if ray.angle.abs() > std::f64::consts::PI - TABLE_HALF_WIDTH / ray.fat {
+                    held[n] = [true; 3];
+                }
+            }
+        }
         for (n, p) in x.iter().enumerate() {
-            if (p.x.abs() - x_edge).abs() < 1e-12 {
+            if limb.is_none() && (p.x.abs() - x_edge).abs() < 1e-12 {
                 held[n][0] = true;
             }
             if spec.section == Section::PlaneStrain || (p.y.abs() - y_edge).abs() < 1e-12 {
@@ -547,21 +985,98 @@ impl Block {
         let faces = muscle_faces.ids.len()
             + deep_faces.ids.len()
             + superficial_faces.as_ref().map_or(0, |f| f.ids.len());
-        let surface = spec.muscle + spec.fat;
+        // The probe's ray's fat face (the flat block's top, or a limb's
+        // section's apex) and its core.
+        // (the highest point under the probe's face: on a curved section
+        // the first it meets).
+        let surface = top
+            .iter()
+            .map(|&n| x[n])
+            .filter(|p| p.x.abs() <= spec.half_width + 1e-12 && p.z > 0.0)
+            .fold(x[top[centre_vertex]].z, |m, p| m.max(p.z));
+        let base = x[muscle_faces.ids[0][centre_vertex]].z;
+        let top_areas = areas_of(&top, &x);
+        let brick_materials = materials.len();
+        let mut solid = Solid::new(x.clone(), elements, materials).map_err(|e| format!("{e}"))?;
+        let bricks = match &spec.muscle_model {
+            MuscleModel::Wedges => None,
+            MuscleModel::Solver { rate, .. } => {
+                let series = match rate {
+                    MatrixRate::Prony { series, .. } => series.clone(),
+                    MatrixRate::Elastic(scale) => PronySeries {
+                        equilibrium: *scale,
+                        terms: Vec::new(),
+                    },
+                };
+                let count = solid.elements().len();
+                let laws: Vec<BodyLaw> = spec
+                    .muscle_layers
+                    .iter()
+                    .enumerate()
+                    .map(|(index, sub)| BodyLaw {
+                        matrix: Some(MatrixLaw {
+                            series: series.clone(),
+                            shape: MatrixShape {
+                                transverse_ratio: sub.transverse_ratio,
+                            },
+                            branches: BranchStrain::Green,
+                        }),
+                        matrix_reference: solid
+                            .elements()
+                            .iter()
+                            .map(|e| if e.material == index { sub.shear } else { 0.0 })
+                            .collect(),
+                        fibre: None,
+                        fibre_modulus: vec![0.0; count],
+                    })
+                    .collect();
+                if laws.iter().any(|law| !law.valid(count)) {
+                    return Err("the muscle's Prony laws are not well formed".into());
+                }
+                // The matrix law carries the ground substance (as
+                // `CoupledTissue::set_viscoelastic` does): the bricks' own
+                // shape-changing energy is taken off; the bulk and the
+                // fibres stay.
+                for material in 0..brick_materials {
+                    solid.set_shear_modulus(material, 0.0);
+                }
+                Some(BrickMuscle {
+                    states: laws.iter().map(BodyState::relaxed).collect(),
+                    laws,
+                    steps: Vec::new(),
+                })
+            }
+        };
         Ok(Self {
-            spec: *spec,
+            spec: spec.clone(),
             built: x.clone(),
+            step_start: x.clone(),
             x,
             muscle,
+            solid,
+            bricks,
+            time_step: None,
             fat,
             skin,
             interfaces,
             held,
             loads,
             top: top_list,
-            top_areas: areas.clone(),
+            top_areas,
+            base,
+            sheets,
             centre: Centre {
                 muscle_top: muscle_top[centre_vertex],
+                muscle_bottom: {
+                    let k = readout.map_or(0, |z| {
+                        (0..muscle_z.len())
+                            .min_by(|&a, &b| {
+                                (muscle_z[a] - z).abs().total_cmp(&(muscle_z[b] - z).abs())
+                            })
+                            .unwrap_or(0)
+                    });
+                    muscle_faces.ids[k][centre_vertex]
+                },
                 fat_bottom: deep_faces.ids[0][centre_vertex],
                 deep_top: deep_top_node,
                 superficial_bottom,
@@ -578,6 +1093,59 @@ impl Block {
         })
     }
 
+    /// The solver's muscle's branches carried to the end of the balance just
+    /// accepted (from [`Self::step_start`] to the present shape).
+    pub fn commit_muscle(&mut self) -> Result<(), String> {
+        let Some(bricks) = self.bricks.as_mut() else {
+            return Ok(());
+        };
+        if bricks.steps.len() != bricks.laws.len() {
+            return Err("no step to commit".into());
+        }
+        for ((law, state), step) in bricks
+            .laws
+            .iter()
+            .zip(&mut bricks.states)
+            .zip(&bricks.steps)
+        {
+            *state = advance(law, state, step, &self.solid, &self.step_start, &self.x)
+                .map_err(|e| format!("{e}"))?;
+        }
+        Ok(())
+    }
+
+    /// A limb's section settled before the probe touches it: the skin's and
+    /// the fascia's built tensions squeeze the closed section, which finds
+    /// its balance with the muscle relaxed (a balance without a step: the
+    /// arm at rest long before the trial). The probe's surface is then the
+    /// settled section's highest point under its face, and the readings are
+    /// taken from there.
+    pub fn settle(&mut self, options: &NewtonOptions) -> Result<(), String> {
+        self.step_start.clone_from(&self.x);
+        self.time_step = None;
+        self.load_with(&[], 0.0, None, options)?;
+        self.commit_muscle()?;
+        let (a, x) = (self.spec.half_width, &self.x);
+        self.surface = self
+            .top
+            .iter()
+            .filter(|(n, bx, _)| bx.abs() <= a + 1e-12 && self.built[*n].z > 0.0)
+            .map(|(n, _, _)| x[*n].z)
+            .fold(f64::NEG_INFINITY, f64::max);
+        Ok(())
+    }
+
+    /// The ramp's length when the muscle runs at the trial's own rate.
+    pub fn ramp(&self) -> Option<f64> {
+        match &self.spec.muscle_model {
+            MuscleModel::Solver {
+                rate: MatrixRate::Prony { ramp, .. },
+                ..
+            } => Some(*ramp),
+            _ => None,
+        }
+    }
+
     /// Nodes in the block.
     pub fn node_count(&self) -> usize {
         self.x.len()
@@ -588,7 +1156,7 @@ impl Block {
         let c = self.centre;
         let z = |n: usize| self.x[n].z;
         Column {
-            muscle: z(c.muscle_top),
+            muscle: z(c.muscle_top) - z(c.muscle_bottom),
             fat: z(c.top) - z(c.fat_bottom),
             deep: z(c.deep_top) - z(c.fat_bottom),
             superficial: z(c.top) - z(c.superficial_bottom),
@@ -600,9 +1168,11 @@ impl Block {
         let (a, b) = (self.spec.half_width, self.spec.half_length);
         self.top
             .iter()
-            .filter(|(_, x, y)| {
+            .filter(|(n, x, y)| {
                 x.abs() <= a + 1e-12
                     && (self.spec.section == Section::PlaneStrain || y.abs() <= b + 1e-12)
+                    // A limb's section: the probe's side only.
+                    && (self.spec.limb.is_none() || self.built[*n].z > 0.0)
             })
             .map(|&(n, _, _)| n)
             .collect()
@@ -633,7 +1203,13 @@ impl Block {
             radius: r,
             // A thousand times the fat's stiffness over the finest spacing:
             // the skin enters the probe by microns.
-            stiffness: 1e3 * self.spec.fat_shear.max(self.spec.muscle_shear) / self.spec.fine,
+            stiffness: 1e3
+                * self
+                    .spec
+                    .muscle_layers
+                    .iter()
+                    .fold(self.spec.fat_shear, |m, l| m.max(l.shear))
+                / self.spec.fine,
         }
     }
 
@@ -654,31 +1230,105 @@ impl Block {
         slide: Option<Vector3<f64>>,
         options: &NewtonOptions,
     ) -> Result<(f64, f64, f64), String> {
+        let rounded = self.spec.edge_radius > 0.0 && slide.is_none();
+        if rounded {
+            return Ok(self.load_with(&[], push, slide, options)?.0);
+        }
+        let candidates = self.probe_nodes();
+        if self.spec.limb.is_none() || slide.is_some() {
+            return Ok(self.load_with(&candidates, push, slide, options)?.0);
+        }
+        // A curved surface (a section of the limb): the probe's flat face
+        // holds the nodes it reaches and lets go of those that would pull
+        // on it (an active set, frictionless).
+        let level = self.surface - push;
+        let mut active: Vec<usize> = candidates
+            .iter()
+            .copied()
+            .filter(|&n| self.x[n].z >= level - 1e-12)
+            .collect();
+        let start = (self.x.clone(), self.interfaces.clone());
+        for _ in 0..12 {
+            let (forces, reactions) = self.load_with(&active, push, slide, options)?;
+            let mut next: Vec<usize> = active
+                .iter()
+                .zip(&reactions)
+                .filter(|(_, r)| **r >= 0.0)
+                .map(|(n, _)| *n)
+                .collect();
+            for &n in &candidates {
+                if !next.contains(&n) && !active.contains(&n) && self.x[n].z > level + 1e-9 {
+                    next.push(n);
+                }
+            }
+            next.sort_unstable();
+            let mut sorted = active.clone();
+            sorted.sort_unstable();
+            if next == sorted {
+                return Ok(forces);
+            }
+            active = next;
+            (self.x, self.interfaces) = start.clone();
+        }
+        Err(format!("the probe's contact did not settle at push {push}"))
+    }
+
+    /// [`Self::load`] with the probe holding the nodes `probe`; also returns
+    /// each of them's push on the probe (its normal reaction, newtons, of
+    /// the solved part).
+    fn load_with(
+        &mut self,
+        probe: &[usize],
+        push: f64,
+        slide: Option<Vector3<f64>>,
+        options: &NewtonOptions,
+    ) -> Result<(ProbeForce, Vec<f64>), String> {
         let level = self.surface - push;
         let rounded = self.spec.edge_radius > 0.0 && slide.is_none();
-        let probe = if rounded {
-            Vec::new()
-        } else {
-            self.probe_nodes()
-        };
         let contact = rounded.then(|| self.contact(level));
+        if std::env::var("ST4_VERBOSE").is_ok() {
+            let moved = self
+                .x
+                .iter()
+                .zip(&self.built)
+                .map(|(a, b)| (a - b).norm())
+                .fold(0.0, f64::max);
+            eprintln!(
+                "  load at push {:.4} mm: {} probe nodes, largest move so far {:.3} mm",
+                push * 1e3,
+                probe.len(),
+                moved * 1e3
+            );
+        }
         let mut held = self.held.clone();
-        for &n in &probe {
+        for &n in probe {
             held[n][2] = true;
             if slide.is_some() {
                 held[n][0] = true;
                 held[n][1] = true;
             }
         }
-        for &n in &probe {
+        for &n in probe {
             self.x[n].z = level;
             if let Some(s) = slide {
                 self.x[n].x = self.built[n].x + s.x;
                 self.x[n].y = self.built[n].y + s.y;
             }
         }
-        let solid =
-            Solid::new(self.built.clone(), Vec::new(), Vec::new()).map_err(|e| format!("{e}"))?;
+        // The solver's muscle's step from the shape the balance starts from.
+        let steps: Vec<BodyStep> = match &self.bricks {
+            Some(bricks) => bricks
+                .laws
+                .iter()
+                .zip(&bricks.states)
+                .map(|(law, state)| {
+                    BodyStep::begin(law, state, &self.solid, &self.step_start, self.time_step)
+                })
+                .collect::<Result<_, _>>()
+                .map_err(|e| format!("{e}"))?,
+            None => Vec::new(),
+        };
+        let solid = &self.solid;
         // Solve, pair the sliding faces again where they moved off their
         // triangles, and solve once more (`ST4_SOLVES`, 2 by default; the
         // last balance is read with the pairing it was found with).
@@ -693,8 +1343,9 @@ impl Block {
                 self.analysed_with = Some(self.interfaces.clone());
             }
             let report = {
-                let terms = Terms::of(&self.muscle, &self.fat, self.skin.as_ref());
-                let mut system = assemble(&solid, &terms, &self.interfaces);
+                let terms = Terms::of(&self.muscle, &self.fat, self.skin.as_ref(), &self.sheets);
+                let visco = viscoelastic(solid, self.bricks.as_ref(), &steps);
+                let mut system = assemble(solid, &terms, &self.interfaces, visco.as_ref());
                 if let Some(c) = &contact {
                     system.add_term(c);
                 }
@@ -776,24 +1427,36 @@ impl Block {
                 break;
             }
         }
-        let terms = Terms::of(&self.muscle, &self.fat, self.skin.as_ref());
-        let system = assemble(&solid, &terms, &self.interfaces);
-        let evaluation = system
-            .evaluate(&self.x, None, Curvature::Exact)
-            .map_err(|e| format!("{e}"))?;
         let mut force = Vector3::zeros();
-        for &n in &probe {
-            force -= evaluation.gradient[n] - self.loads[n];
+        let mut reactions = Vec::with_capacity(probe.len());
+        {
+            let terms = Terms::of(&self.muscle, &self.fat, self.skin.as_ref(), &self.sheets);
+            let visco = viscoelastic(solid, self.bricks.as_ref(), &steps);
+            let system = assemble(solid, &terms, &self.interfaces, visco.as_ref());
+            let evaluation = system
+                .evaluate(&self.x, None, Curvature::Exact)
+                .map_err(|e| format!("{e}"))?;
+            for &n in probe {
+                let f = -(evaluation.gradient[n] - self.loads[n]);
+                reactions.push(f.z);
+                force += f;
+            }
         }
         if let Some(c) = &contact {
             force += c.force(&self.x);
+        }
+        if let Some(bricks) = self.bricks.as_mut() {
+            bricks.steps = steps;
         }
         let scale = match self.spec.section {
             Section::Full => 1.0,
             // The section stands for the probe's whole length.
             Section::PlaneStrain => 2.0 * self.spec.half_length / self.spec.fine,
         };
-        Ok((force.z * scale, force.x * scale, force.y * scale))
+        Ok((
+            (force.z * scale, force.x * scale, force.y * scale),
+            reactions,
+        ))
     }
 
     /// A first guess that keeps every wedge right side out (ST3's strip):
@@ -802,7 +1465,7 @@ impl Block {
     /// thickness.
     pub fn spread(&mut self, change: f64) {
         let (a, b) = (self.spec.half_width, self.spec.half_length);
-        let surface = self.surface;
+        let (surface, base) = (self.surface, self.base);
         let plane = self.spec.section == Section::PlaneStrain;
         for (n, p) in self.x.iter_mut().enumerate() {
             if self.held[n][2] {
@@ -812,7 +1475,7 @@ impl Block {
             let beyond = |v: f64, edge: f64| (v.abs() - edge).max(0.0);
             let fade =
                 (-(beyond(q.x, a) + if plane { 0.0 } else { beyond(q.y, b) }) / surface).exp();
-            p.z -= change * (q.z / surface).clamp(0.0, 1.0) * fade;
+            p.z -= change * ((q.z - base) / (surface - base)).clamp(0.0, 1.0) * fade;
         }
     }
 
@@ -937,34 +1600,76 @@ impl biomech::tissue::system::EnergyTerm for ProbeContact {
 
 /// The block's terms, borrowed for one system.
 struct Terms<'a> {
-    muscle: biomech::tissue::prism::PrismTerm<'a>,
+    muscle: Vec<biomech::tissue::prism::PrismTerm<'a>>,
     fat: Vec<biomech::tissue::prism::PrismTerm<'a>>,
     skin: Option<biomech::tissue::skin::SkinTerm<'a>>,
+    sheets: Vec<biomech::tissue::embedded_sheet::SheetTerm<'a>>,
 }
 
 impl<'a> Terms<'a> {
-    fn of(muscle: &'a PrismLayer, fat: &'a [PrismLayer], skin: Option<&'a SkinSheet>) -> Self {
+    fn of(
+        muscle: &'a [PrismLayer],
+        fat: &'a [PrismLayer],
+        skin: Option<&'a SkinSheet>,
+        sheets: &'a [EmbeddedSheet],
+    ) -> Self {
         Self {
-            muscle: muscle.term(0),
+            muscle: muscle.iter().map(|m| m.term(0)).collect(),
             fat: fat.iter().map(|f| f.term(0)).collect(),
             skin: skin.map(|s| s.term(0)),
+            sheets: sheets.iter().map(|s| s.term(0)).collect(),
         }
     }
 }
 
-/// The block's system: its nodes, its layers and its interfaces.
+/// The solver's muscle's Prony term for the steps `steps` (one per law).
+fn viscoelastic<'a>(
+    solid: &'a Solid,
+    bricks: Option<&'a BrickMuscle>,
+    steps: &'a [BodyStep],
+) -> Option<Viscoelastic<'a>> {
+    let bricks = bricks?;
+    Some(Viscoelastic {
+        bodies: bricks
+            .laws
+            .iter()
+            .zip(steps)
+            .map(|(law, step)| ViscoelasticBody {
+                solid,
+                offset: 0,
+                law,
+                step,
+            })
+            .collect(),
+    })
+}
+
+/// The muscle bricks' activation (relaxed).
+const RELAXED: [f64; 1] = [0.0];
+
+/// The block's system: its nodes (and the solver's muscle bricks), its
+/// layers, its interfaces and the muscle's Prony term.
 fn assemble<'a>(
     solid: &'a Solid,
     terms: &'a Terms<'a>,
     interfaces: &'a [SharedInterface],
+    visco: Option<&'a Viscoelastic<'a>>,
 ) -> System<'a> {
     let mut system = System::new();
-    system.add_body(solid, &[], None);
-    system.add_term(&terms.muscle);
+    system.add_body(solid, &RELAXED, None);
+    if let Some(term) = visco {
+        system.add_term(term);
+    }
+    for term in &terms.muscle {
+        system.add_term(term);
+    }
     for term in &terms.fat {
         system.add_term(term);
     }
     if let Some(term) = &terms.skin {
+        system.add_term(term);
+    }
+    for term in &terms.sheets {
         system.add_term(term);
     }
     for interface in interfaces {
@@ -992,6 +1697,9 @@ pub struct Compliance {
     /// The probe's side force over its normal force (above the preload) at
     /// the peak, when a side load is applied.
     pub side_ratio: f64,
+    /// The time the ramp from the preload to the peak took, seconds (0
+    /// without a rate).
+    pub ramp_time: f64,
 }
 
 /// How the probe is loaded.
@@ -1010,10 +1718,112 @@ pub struct Loading {
     pub side: Option<f64>,
     /// Wall-clock budget, seconds.
     pub budget: f64,
+    /// How the probe came to the preload, read when the muscle runs at the
+    /// trial's own rate ([`MatrixRate::Prony`]).
+    pub history: PreloadHistory,
+}
+
+/// How the probe came to the preload before the readings started.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum PreloadHistory {
+    /// Held there long: the muscle's branches relaxed (a balance without a
+    /// step).
+    Relaxed,
+    /// Pressed there in `approach` seconds, the force rising steadily
+    /// (four steps), then held at that force for `hold` seconds (three
+    /// steps).
+    Held { approach: f64, hold: f64 },
+}
+
+/// The state a balance is taken from, to take a step again from it.
+struct Snapshot {
+    x: Vec<Vector3<f64>>,
+    interfaces: Vec<SharedInterface>,
+    states: Option<Vec<BodyState>>,
+    path: Path,
+}
+
+impl Snapshot {
+    fn take(block: &Block, path: &Path) -> Self {
+        Self {
+            x: block.x.clone(),
+            interfaces: block.interfaces.clone(),
+            states: block.bricks.as_ref().map(|b| b.states.clone()),
+            path: path.clone(),
+        }
+    }
+
+    fn restore(&self, block: &mut Block, path: &mut Path) {
+        block.x.clone_from(&self.x);
+        block.interfaces.clone_from(&self.interfaces);
+        if let (Some(bricks), Some(states)) = (block.bricks.as_mut(), &self.states) {
+            bricks.states.clone_from(states);
+        }
+        *path = self.path.clone();
+    }
+}
+
+/// One balance `time_step` long from the last accepted one, at the push at
+/// which the probe carries `target` newtons (secant on the push, each try
+/// taken again from the same start). `stiffness` (N/m) is the first guess's
+/// slope, updated.
+fn step_to_force(
+    block: &mut Block,
+    path: &mut Path,
+    target: f64,
+    time_step: Option<f64>,
+    stiffness: &mut f64,
+    options: &NewtonOptions,
+) -> Result<(), String> {
+    let snapshot = Snapshot::take(block, path);
+    let (push0, force0) = (path.push, path.force);
+    let mut tries: Vec<(f64, f64)> = Vec::new();
+    let mut push = push0 + (target - force0) / *stiffness;
+    for _ in 0..16 {
+        snapshot.restore(block, path);
+        block.time_step = time_step;
+        match balance(block, path, push.max(0.0), None, 0.0, options) {
+            Ok((force, _)) => {
+                if std::env::var("ST4_VERBOSE").is_ok() {
+                    eprintln!(
+                        "  step of {:?} s to {target:.4} N: push {:.4} mm carries {force:.4} N",
+                        time_step,
+                        push * 1e3
+                    );
+                }
+                if (force - target).abs() <= 0.005 * target.abs().max(1e-3) {
+                    // The slope from a step that changed the force (not a
+                    // hold).
+                    if push > push0 && (force - force0) > 0.05 * target.abs() {
+                        *stiffness = ((force - force0) / (push - push0)).max(1e-6);
+                    }
+                    return Ok(());
+                }
+                tries.push((push, force));
+                // Secant on the last two tries where its slope is positive.
+                let slope = match tries.as_slice() {
+                    [.., (p0, f0), (p1, f1)] if (p1 - p0).abs() > 1e-12 => (f1 - f0) / (p1 - p0),
+                    _ => 0.0,
+                };
+                push += (target - force) / if slope > 0.0 { slope } else { *stiffness };
+            }
+            Err(e) => {
+                if tries.len() > 12 {
+                    return Err(e);
+                }
+                // Halfway back toward the start.
+                tries.push((push, f64::NAN));
+                tries.retain(|t| t.1.is_finite());
+                push = 0.5 * (push + push0);
+            }
+        }
+    }
+    Err(format!("no push carries {target} N over the step"))
 }
 
 /// Where the press has got to: the balance before the last step (for the
 /// next step's first guess), the push and force now and before.
+#[derive(Clone)]
 struct Path {
     before: Vec<Vector3<f64>>,
     push: f64,
@@ -1037,6 +1847,8 @@ fn balance(
     options: &NewtonOptions,
 ) -> Result<(f64, f64), String> {
     let saved = (block.x.clone(), block.interfaces.clone());
+    // The solver's muscle steps from the last accepted balance.
+    block.step_start.clone_from(&saved.0);
     let span = path.push - path.push_before;
     if span > 0.0 {
         block.predict(&path.before, ((push - path.push) / span).clamp(0.0, 1.0));
@@ -1079,6 +1891,7 @@ fn balance(
         }
         Ok::<_, String>((normal, side))
     })();
+    let result = result.and_then(|forces| block.commit_muscle().map(|()| forces));
     match result {
         Ok(forces) => {
             path.before = saved.0;
@@ -1104,6 +1917,9 @@ pub fn indent(
     let started = std::time::Instant::now();
     let over = || started.elapsed().as_secs_f64() > loading.budget;
     let area = block.probe_area();
+    if block.spec.limb.is_some() {
+        block.settle(options)?;
+    }
     let mut path = Path {
         before: block.x.clone(),
         push: 0.0,
@@ -1112,11 +1928,53 @@ pub fn indent(
         shift: 0.0,
     };
     // A first small push gives the starting stiffness.
-    let small = 0.02e-3;
+    let mut small = 0.02e-3;
+    let built = Snapshot::take(block, &path);
     balance(block, &mut path, small, None, 0.0, options)?;
+    // On a curved section the probe may touch only a few nodes at first:
+    // pressed further until it carries a hundredth of the preload.
+    while path.force < 0.01 * loading.preload && small < 1e-3 {
+        small *= 4.0;
+        balance(block, &mut path, small, None, 0.0, options)?;
+    }
     let mut stiffness = (path.force / small).max(1e-6);
-    // The preload, by secant on the push, never more than doubling it.
+    let history = if block.ramp().is_some() {
+        loading.history
+    } else {
+        PreloadHistory::Relaxed
+    };
+    if let PreloadHistory::Held { approach, hold } = history {
+        // From the built shape, relaxed: the probe pressed to the preload
+        // with the force rising steadily, then held there.
+        built.restore(block, &mut path);
+        for k in 1..=4 {
+            let target = loading.preload * k as f64 / 4.0;
+            step_to_force(
+                block,
+                &mut path,
+                target,
+                Some(approach / 4.0),
+                &mut stiffness,
+                options,
+            )?;
+        }
+        for _ in 0..3 {
+            step_to_force(
+                block,
+                &mut path,
+                loading.preload,
+                Some(hold / 3.0),
+                &mut stiffness,
+                options,
+            )?;
+        }
+    }
+    // The preload, by secant on the push, never more than doubling it
+    // (balances without a step: relaxed, or elastic).
     for _ in 0..16 {
+        if history != PreloadHistory::Relaxed {
+            break;
+        }
         if (path.force - loading.preload).abs() <= 0.01 * loading.preload {
             break;
         }
@@ -1147,12 +2005,24 @@ pub fn indent(
     let mut step = (loading.peak / stiffness) / loading.steps as f64;
     let mut side_ratio = 0.0;
     let mut halvings = 0;
+    // At the trial's own rate: the time on the ramp so far, each step's
+    // time from the force it is expected to reach (the time proportional to
+    // the force above the preload), and the step that closes on the peak
+    // taken again from the balance before it, so that the branches see
+    // only the path the probe took.
+    let ramp = block.ramp();
+    let mut elapsed = 0.0;
+    let time_at =
+        |force: f64| ramp.map(|r| r * ((force - preload_force) / loading.peak).clamp(0.0, 1.0));
     while points.len() < 4 * loading.steps {
         if over() {
             return Err(format!("over the budget at {} points", points.len()));
         }
         let (push0, force0) = (path.push, path.force);
         let next = push0 + step;
+        let snapshot = Snapshot::take(block, &path);
+        block.time_step = time_at((force0 + stiffness * step).min(target))
+            .map(|t| (t - elapsed).max(1e-3 * ramp.unwrap_or(0.0)));
         let forces = match balance(block, &mut path, next, loading.side, preload_force, options) {
             Ok(forces) => forces,
             Err(e) => {
@@ -1165,13 +2035,28 @@ pub fn indent(
             }
         };
         if forces.0 > target {
-            // Close on the peak and stop.
             let back = push0 + (next - push0) * (target - force0) / (forces.0 - force0);
+            if points.len() + 1 < loading.steps / 2 {
+                // Past the peak too soon (the response stiffens): the step
+                // taken again, shorter, so that the ramp has its points.
+                snapshot.restore(block, &mut path);
+                let left = (loading.steps / 2 - points.len()) as f64;
+                step = (back - push0) / left;
+                continue;
+            }
+            // Close on the peak and stop, from the balance before (with a
+            // rate, the branches see only the path the probe took).
+            if ramp.is_some() {
+                snapshot.restore(block, &mut path);
+                block.time_step = ramp.map(|r| (r - elapsed).max(1e-3 * r));
+            }
             let forces = balance(block, &mut path, back, loading.side, preload_force, options)?;
+            elapsed += block.time_step.unwrap_or(0.0);
             points.push(((forces.0 - preload_force) / area, block.column()));
             side_ratio = forces.1 / (forces.0 - preload_force).max(1e-12);
             break;
         }
+        elapsed += block.time_step.unwrap_or(0.0);
         points.push(((forces.0 - preload_force) / area, block.column()));
         side_ratio = forces.1 / (forces.0 - preload_force).max(1e-12);
         stiffness = ((forces.0 - force0) / step).abs().max(1e-6);
@@ -1201,5 +2086,6 @@ pub fn indent(
         preload_push,
         peak_push: path.push,
         side_ratio,
+        ramp_time: elapsed,
     })
 }

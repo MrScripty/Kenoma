@@ -3,7 +3,7 @@ against the MULTIS arm indentation trials (T-F3 like for like; R47a 4.4).
 
     <main>/.tools/seg-env/bin/python -I tools/research/st4/fit_probe.py <base.csv> <rep grid dir> [factors.csv]
 
-Inputs, all from `measure_every_trial` (crates/biomech/tests/soft_tissue_probe.rs), in the solver's plane-strain
+Inputs, all from `measure_every_trial` (crates/biomech_arm/tests/soft_tissue_probe.rs), in the solver's plane-strain
 section with ST4's design (skin membrane at the turned pre-stretch, two fat layers at R48b's share 0.5, one at the
 posterior forearm, muscle wedges; MULTIS's preload; the readout as R25b's):
 - <base.csv>: every trial at one pair of moduli (mu_fat0, muscle scale 1 x the per-site values in the file);

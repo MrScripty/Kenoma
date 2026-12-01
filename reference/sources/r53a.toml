@@ -1,0 +1,71 @@
+# Research lane R53a (2026-12-01): the relaxed forearm muscles' stiffness across their fibres
+# (docs/plans/accurate-arm-baseline/reports/r53a-forearm-cross-fibre-stiffness.md).
+# Format: see reference/sources/README.md. Bibliographic details and DOIs were checked against
+# Crossref on 2026-12-01. Values from abstracts are leads or abstract-only inputs, not acceptance
+# targets. No download is committed.
+
+[yin2018swe]
+citation = "Yin L, Lu R, Cao W, Zhang L, Li W, Sun H, Guo R (2018). Three-dimensional shear wave elastography of skeletal muscle: preliminary study. Journal of Ultrasound in Medicine 37(8):2053-2062."
+doi = "10.1002/jum.14559"
+read = "abstract"
+verified = "2026-12-01"
+licence = "Wiley; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (Europe PMC); full text closed. 20 healthy volunteers (10 M, 10 F; 25 +/- 5 y), Beijing. Flexor carpi radialis 'in the relaxed state'; 2-D and 3-D shear-wave elastography, longitudinal and transverse scanning. Young's modulus, transverse scanning: 2-D 9.2 +/- 1.6 kPa, 3-D 9.1 +/- 2.1 (transverse plane), 9.1 +/- 2.0 (sagittal), 8.8 +/- 2.1 (coronal); longitudinal scanning: 2-D 32.7 +/- 5.2, 3-D 34.9 +/- 5.7 (sagittal). Posture, scanner, how rest was confirmed and per-sex values are not in the abstract. R53a: the only cross-fibre (transverse-scan) shear-wave measurement of a relaxed forearm muscle found; mu_T = E/3 = 3.07 kPa (rho 1000; our arithmetic, assuming the scanners' E = 3 rho c^2), 2.3 times the model's r mu_L at 300 Hz. With 10 M / 10 F the pooled mean is the mean of the sexes' means."
+
+[smith2023mre]
+citation = "Smith DR, Helm CA, Zonnino A, McGarry MDJ, Johnson CL, Sergi F (2023). Individual muscle force estimation in the human forearm using multi-muscle MR elastography (MM-MRE). IEEE Transactions on Biomedical Engineering 70(11):3206-3215."
+doi = "10.1109/TBME.2023.3283185"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=10636590&rettype=xml"
+read = "full"
+verified = "2026-12-01"
+licence = "IEEE copyright; NIH author manuscript in PMC (PMC10636590)"
+licence_class = "closed"
+notes = "Read in the PMC author manuscript. 13 healthy adults (11 M, 2 F; 22-35 y, BMI 21.5-27.4); prone, head first, right arm forward (overhead) in a pneumatic MRE driver under the ulna, hand in the MREbot; wrist at -15, 0 and 15 deg of flexion, radial-ulnar neutral; rest and isometric wrist torques of 0.5 and 1.0 N m. MRE at 80 Hz, 2 x 2 x 3 mm voxels; nonlinear inversion with an ISOTROPIC viscoelastic model (rho 1000), reported as shear wave speed squared (SWSS = mu / rho). Thirteen forearm muscles segmented (APL, EPL, ED, EDM, ECRL, ECRB, ECU, FCR, PL, FDS, FCU, FDP, FPL). Rest = no torque cued, the force sensor zeroed; no EMG. 'Extensors exhibited higher SWSS than flexors' (linear mixed model over all states, muscle type F 16.51, p 0.0019, Table I); results otherwise normalised; no absolute rest values printed. R53a: the only forearm-wide comparison of extensors with flexors in the same subjects; isotropic inversion mixes mu_T and mu_L, so not like for like with the probe's mu_T (sign only)."
+
+[tantipoon2023]
+citation = "Tantipoon P, Praditpod N, Pakleppa M, Li C, Huang Z (2023). Characterization of flexor digitorum superficialis muscle stiffness using ultrasound shear wave elastography and MyotonPRO: a cross-sectional study investigating the correlation between different approaches. Applied Sciences 13(11):6384."
+doi = "10.3390/app13116384"
+url = "https://www.mdpi.com/2076-3417/13/11/6384"
+read = "full"
+verified = "2026-12-01"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read on the publisher's page (the last 2 % of the page text not read). 25 healthy adults (12 M, 13 F; 29.6 +/- 9.8 y), dominant FDS; seated, elbow about 90 deg, forearm supinated, wrist and fingers relaxed; no EMG (grip dynamometer for the contraction levels). Verasonics F-CUSE comb-push SWE with the probe ALONG the fibres, E = 3 rho c^2 (rho 1000). At rest: men 35.86 +/- 8.74 kPa, women 27.47 +/- 5.59 (p 0.010), pooled 31.50 +/- 8.30 (Table 2); MyotonPRO dynamic stiffness men 355.46 +/- 26.07, women 303.54 +/- 45.66 N/m. R53a: an along-fibre per-sex value (sexes equal 31.66 kPa E, our arithmetic), not like for like with mu_T."
+
+[iivarinen2011]
+citation = "Iivarinen JT, Korhonen RK, Julkunen P, Jurvelin JS (2011). Experimental and computational analysis of soft tissue stiffness in forearm using a manual indentation device. Medical Engineering & Physics 33(10):1245-1253."
+doi = "10.1016/j.medengphy.2011.05.015"
+read = "abstract"
+verified = "2026-12-01"
+licence = "Elsevier; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). Nine healthy subjects; hand-held indentation stiffness meter on the forearm at rest, under isometric flexor and extensor loading and under venous occlusion; ultrasound layer thicknesses; layered hyperelastic FE fit: skin 210 kPa and fat 1.9 kPa at rest; the response was 9-16 times more sensitive to the skin than to fat and muscle. No muscle modulus fitted in the abstract. R53a: indentation on the forearm that does not resolve the muscle (excluded as a mu_T source)."
+
+[iivarinen2014]
+citation = "Iivarinen JT, Korhonen RK, Jurvelin JS (2014). Experimental and numerical analysis of soft tissue stiffness measurement using manual indentation device - significance of indentation geometry and soft tissue thickness. Skin Research and Technology 20(3):347-354."
+doi = "10.1111/srt.12125"
+read = "abstract"
+verified = "2026-12-01"
+licence = "Wiley; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). Forearm indentation in 11 subjects with a pQCT-based FE model: skin 130.2 kPa, fat 2.5 kPa; the response 4.9 +/- 2.0 times more sensitive to the skin than to muscle. R53a: excluded as a mu_T source (the muscle is not resolved)."
+
+[kolb2021]
+citation = "Kolb M, Peisen F, Ekert K, Xenitidis T, Fritz J, Ioanoviciu SD, Henes J, Horger M (2021). Shear wave elastography for assessment of muscular abnormalities related to systemic sclerosis. Academic Radiology 28(8):1118-1124."
+doi = "10.1016/j.acra.2020.04.043"
+read = "abstract"
+verified = "2026-12-01"
+licence = "Elsevier; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). 55 systemic sclerosis patients (forearms in 9) and 22 healthy controls (7 F, 52 y) under the same protocol; Siemens Virtual Touch IQ shear-wave velocity in transverse and longitudinal orientation. No values in the abstract; which muscles the controls had is not stated. R53a lead: the controls' forearm values by orientation, if any, are in the full text (data request)."
+
+[paramalingam2021]
+citation = "Paramalingam S, Needham M, Raymond W, Mastaglia F, Lightowler D, Morin N, Counsel P, Keen HI (2021). Muscle shear wave elastography, conventional B mode and power doppler ultrasonography in healthy adults and patients with autoimmune inflammatory myopathies: a pilot cross-sectional study. BMC Musculoskeletal Disorders 22:537."
+doi = "10.1186/s12891-021-04424-0"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8199828/fullTextXML"
+read = "full"
+verified = "2026-12-01"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (Europe PMC XML). 29 healthy controls (44.8 % F); Canon Aplio 500 SWE along the fibres of the deltoid and vastus lateralis only; the forearm (FDP, FCU) had B-mode, power Doppler and fascia thickness, no SWE. R53a: checked and excluded (no forearm elastography)."
