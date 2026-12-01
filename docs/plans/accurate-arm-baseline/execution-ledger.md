@@ -4336,3 +4336,13 @@ Branch `worktree-agent-af8aea8a7bd96f293` from `main`, fast-forwarded to `featur
   - `book-pass-numbers.md` "J25";
   - roadmap (elbow cartilage row);
   - register `seated.capitellum_offset.*`.
+
+## 2026-12-01 — Hand round H2u: the fingers' posture under load on a handle (staged off)
+
+- **Report:** `reports/hand-h2u.md`. No helper (the brief forbade sub-agents). 45 W, the machine shared (cargo `-j 2`); measure profile only.
+- **Research:** no finger angles on a two-bar handle, or against wrist flexion in a power grip, can be read (`caumes2019` did not report its index angles; `lee1991rim` closed). `goislard2023forcelength` read in full (9 M, 9 F; pinch and press: the index moves under 10–15° across wrist postures). Every grip posture source is men only.
+- **Code:** `biomech_arm::hand::Handle::closed_joint` and `close_finger` (a finger closed on the handle within its measured ranges); `GripPosture::under_load` and `solved_in` (`[hand.grip_posture] under_load = false`; `arm.json` unchanged); `hand_h2_grip`: `Posture`, `solve_posture` (the knuckle where the LP reads most), `grip_in`, `grip_with` and `Extras` (passive muscle forces, passive joint moments, the wrist held), `verified_largest` (search LPs checked against their balances), `two_bar_at`, `wrist_sweep`. `CHOICE_TOLERANCE` 1e-5 → 1e-4 (judged).
+- **Tests:** new `hand_h2_grip::the_grip_with_the_wrist_held_on_an_mie_handle_against_mogk2003` (measured posture 30.9 % at 45°, fails; solved 37.7 %, passes) and `…the_posture_solved_under_load_against_the_measured_grip_posture` (3 of 12 joints beyond 1 SD of `shimawaki2019`, fails); ignored diagnoses `diagnose_the_flexed_wrists_loss`, `survey_the_posture_solved_under_load`. T-G1, the two-bar test, Neumann and the ulnar block assert in the arm's own posture as before and print the other. Two-bar braced 30° loss 13.4 → 18.8 % (fails both); friction 20 → 44 %; Neumann 7 → 8 of 12. Nothing loosened, nothing re-pinned.
+- **Workspace** (before merging ST5): 1,555 passed, 53 failed, 146 ignored: J25's 51 and the two new tests; the two new ignored diagnoses. `biomech_labs`: 330 passed, 4 failed (base), 5 ignored.
+- **Recommendation:** keep the measured posture the default.
+- **Records:** `reference/sources/hand-h2u.toml` (2 new; `goislard2023forcelength` upgraded to full); data requests 1.H2u; roadmap; book-pass H2u; chapters fingers, grasp, disagreements.
