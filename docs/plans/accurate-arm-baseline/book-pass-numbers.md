@@ -3609,3 +3609,14 @@ For the book lane (not done here):
 **Still to do:**
 - No default number moved this round, so no check table changes.
 - On adoption (stage 5's blocker 10): the about 40 quotes and windows of report section 1.3 (`biomech_labs` `arm.rs`, `arm_catchup`, `arm_nerves`, `arm_part`, `arm_vessels`, `joints.rs`, `joints_ct_fit`; `atlas_forearm`, `atlas_shoulder`, `nerves`), including the weight curl's too-fast move (8.1 → 9.3 N·m short on the set) and the held arm's stray (5.32 → 4.45°; wrist flexion 0.96 → 1.84°).
+
+## OM6 — own-mesh stage 6 (blockers 1–6 of the mean-bones set, worked on the variant; `reports/ownmesh-stage6.md`)
+
+**Done:**
+- **`accuracy/disagreements.md`**, *the biceps's path jumps where the radius's shaft ends*: now tested (`atlas_forearm.rs`); the rim rule built and staged; on the default it removes both jumps and moves no other biceps reading; on the mean bones the end's jump goes and a winding-window jump (up to 10.4 mm) remains.
+- **`arm/bone-shapes.md`**: a stage 6 paragraph after stage 5's (the seat re-applied: Lee 0.44 mm, Kim's earlier pass a fault pass; the biceps's rim rule; the ulnar nerve's strain 8.4 % and slide 12.1 mm; what is not cleared; Pinter's shape on the set withdrawn as a fault pass), and *The swap itself*.
+
+**Still to do:**
+- No default number moved this round (the rim rule is staged), so no check table changes.
+- **When `[shaft_rims]` is turned on in the default** (after tissue round T24): `accuracy/disagreements.md`'s bullet loses "staged" and "until then the new test fails on the default"; no other quoted number moves (the confirming runs printed every biceps, curl and Pinter reading unchanged).
+- On adoption of the set (stage 5's blocker 10): `nerves.rs`'s last line in `the_corrected_landmarks_lie_where_the_measurements_put_them` pins R23a's atlas arithmetic (−13.2 mm; −15.9 on the mean bones' landmarks) and becomes variant-aware or is re-pinned with a comment.

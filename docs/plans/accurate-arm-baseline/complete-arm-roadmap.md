@@ -449,6 +449,15 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       10. the switch-over: the curl re-record and about 40 quotes (M).
     - **Recommendation:** adopt the set as the default after 1–8, in one switch-over round (9–10). Tissue round 22 merged during this round (`d4559876`), so blocker 2 no longer waits for it.
     - **Owner question:** switch before the shoulder's insertions (8) at the cost of 5 measured shoulder failures, or wait. Recommended: wait.
+  - **Stage 6, blockers 1–6 worked on the variant, 2026-12-01** (`reports/ownmesh-stage6.md`; no default file changed).
+    - **1, the seat: cleared on the set.** J24's head offset and J25's re-seat applied, the contacts fitted again: Lee 0.44 mm (pass), R52a and T2 pass. Kim's stage-5 pass was a fault pass (0.40 mm, FAIL). Smithson reads 54.6 % but with the olecranon past its law's bound: it waits on the fossa (7).
+    - **2, the biceps's shaft end: fixed, staged** (`[shaft_rims]`, `biomech::wrap::rims`: the path passes over the end's rim). The default with it has no jump and no other reading changes; turn it on after tissue round T24 (one line). On the set the end's jump goes and the held-kilogram energy accounts close; Pinter's flexion pass is withdrawn as a fault pass (it needed the biceps through the radius). **New 2a:** the set's winding window for the biceps (up to 10.4 mm in strong pronation).
+    - **3, the triceps: not cleared.** E4's rule on a donor-mean olecranon gives 33.7 mm at 30°, above all of Murray's arms; the default's pass rests on the atlas's short olecranon (judged a probable fault pass; the nine donors' own reach is the confirming reading).
+    - **4, APL and ECU: not cleared** (the atlas carpus on the mean radius; carpus lane).
+    - **5, the ulnar nerve: placed by its measured rules** on the mean bones: Mihata's strain passes (8.43 %), Novak's excursion now fails (12.07 mm); the judged cubital-tunnel station decides both (data request).
+    - **6, the MCL: not cleared** (already measured; cut gain at 120° 0.46°, the contact check 62 of 65).
+    - **Workspace:** default 1,572 / 57 / 151 (the new continuity test fails until the rule is on); the set 1,504 / 125 / 151; measured regressions 18 → 15.
+    - **Next:** turn the rule on in the default after T24; 2a; the donors' olecranon reach (3); the cubital tunnel's measured place (5); then 7 and 8.
   - **Stage 1b, the hand bones, done 2026-11-28** (`reports/ownmesh-stage2b.md`, `tools/research/ownmesh2b/`).
     - The 27 hand bones of the nine donors are segmented. Andreassen's CT hands are registered as the prior, and a watershed on the CT places each boundary. 223 of 243 bone-donor cases resolve (carpals 67 of 72, metacarpals 45 of 45).
     - ISB frames and landmarks are committed; the meshes are local only (no code reads them yet).
