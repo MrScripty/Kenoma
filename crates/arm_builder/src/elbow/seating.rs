@@ -113,6 +113,7 @@ pub(super) struct SeatedSpec {
     radial_play: RadialPlaySpec,
     forearm_axis: ForearmAxisSpec,
     capitellum_offset: CapitellumOffsetSpec,
+    capitellum_flexion: CapitellumFlexionSpec,
     fan: FanSpec,
     pb_wrap: pb_wrap::PbWrapSpec,
     extensor: ExtensorSpec,
@@ -235,6 +236,26 @@ struct CapitellumOffsetSpec {
     lateral_mm: f64,
     sd_mm: [f64; 2],
     reseat: bool,
+    note: String,
+}
+
+/// The capitellum's centre against the flexion axis (joint round J26): the
+/// donors' mean place of the free sphere's centre against the axis the
+/// builder fits (the trochlea's profile and a ball centred on the axis,
+/// fitted together), and whether the seated elbow's ball is put there
+/// (staged, off by default).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CapitellumFlexionSpec {
+    source: String,
+    /// In the plane square to the flexion axis: positive anterior (the
+    /// humerus's anterior made square to the axis) and distal (the axis
+    /// crossed with that, away from the shoulder), the sexes weighted
+    /// equally (mm), and the SDs of the equal mixture of the sexes.
+    anterior_mm: f64,
+    distal_mm: f64,
+    sd_mm: [f64; 2],
+    on: bool,
     note: String,
 }
 
@@ -803,6 +824,47 @@ fn ulnar_variance(
     mm(radius_end - ulna_end)
 }
 
+/// `humeral` with its capitellum ball's centre moved `anterior` and `distal`
+/// (m) off the flexion axis, in the plane square to it (joint round J26):
+/// anterior is the humerus's anterior made square to the axis, distal the
+/// axis crossed with that, pointing away from the shoulder. The ball's
+/// position along the axis is kept, and its radius is refitted to the same
+/// surface points (the least-squares radius about the fixed centre); the
+/// refit's misfit is returned beside it. The joint's clearance stays the
+/// atlas fit's (it is a multiple of the ball's misfit on the axis), so the
+/// two elbows differ only in the ball's place and radius.
+fn capitellum_off_axis(
+    humeral: &Humeral,
+    triad: &Triad,
+    anterior: f64,
+    distal: f64,
+) -> (Humeral, f64) {
+    let axis = humeral.axis.direction;
+    let front = (triad.anterior - axis * triad.anterior.dot(&axis)).normalize();
+    let down = axis.cross(&front);
+    let down = if down.dot(&triad.proximal) > 0.0 {
+        -down
+    } else {
+        down
+    };
+    let centre = humeral.capitellum_centre + front * anterior + down * distal;
+    let distances: Vec<f64> = humeral
+        .capitellum_samples
+        .iter()
+        .map(|p| (p - centre).norm())
+        .collect();
+    let radius = distances.iter().sum::<f64>() / distances.len().max(1) as f64;
+    let errors: Vec<f64> = distances.iter().map(|d| d - radius).collect();
+    (
+        Humeral {
+            capitellum_centre: centre,
+            capitellum_radius: radius,
+            ..humeral.clone()
+        },
+        rms(&errors),
+    )
+}
+
 // ---------------------------------------------------------------------------
 // Building.
 
@@ -924,6 +986,30 @@ fn place_forearm(
 
 /// Writes `elbow-seated.json` and `elbow-seated-report.md`.
 pub(super) fn build(c: &Context) -> Result<(), BuildError> {
+    // Joint round J26 (staged): with `[seated.capitellum_flexion] on`, the
+    // seated elbow's capitellum ball is centred the donors' mean off the
+    // flexion axis instead of on it, its radius refitted to the same
+    // surface points; everything after is built on it.
+    let flexion_spec = &c.spec.seated.capitellum_flexion;
+    let off_axis;
+    let off_context;
+    let on_axis = c.humeral;
+    let (c, off_axis_rms) = if flexion_spec.on {
+        let off_axis_rms;
+        (off_axis, off_axis_rms) = capitellum_off_axis(
+            c.humeral,
+            &Triad::new(c.frames),
+            flexion_spec.anterior_mm * MM,
+            flexion_spec.distal_mm * MM,
+        );
+        off_context = Context {
+            humeral: &off_axis,
+            ..*c
+        };
+        (&off_context, Some(off_axis_rms))
+    } else {
+        (c, None)
+    };
     let spec = c.spec;
     let seated_spec = &spec.seated;
     let thickness = &spec.contact.thickness;
@@ -1373,6 +1459,13 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         // N·s/mm to N·s/m.
         damping: Some(round(play_spec.damping_n_s_per_mm * 1e3)),
     });
+    // Joint round J27: the humerus's and the seated ulna's diaphyses as
+    // `bottlang2000` read them, for the tests and the report.
+    let distal = (c.frames.elbow - c.frames.shoulder).normalize();
+    let humeral_diaphysis = diaphysis::line(c.humerus, diaphysis::HUMERUS_WINDOW, &distal)
+        .ok_or_else(|| BuildError::Atlas("the humerus's diaphysis has too few sections".into()))?;
+    let ulnar_diaphysis = diaphysis::line(&ulna, diaphysis::ULNA_WINDOW, &distal)
+        .ok_or_else(|| BuildError::Atlas("the ulna's diaphysis has too few sections".into()))?;
     let r = motion.rotation;
     definition.seating = Some(SeatingDefinition {
         ulna: RigidMove {
@@ -1383,6 +1476,8 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
         forearm_point: list(&(proximal + slide)),
         forearm_axis: list(&axis),
         radial_neck: Some([list(&neck_point), list(&neck)]),
+        humeral_diaphysis: Some([list(&humeral_diaphysis.0), list(&humeral_diaphysis.1)]),
+        ulnar_diaphysis: Some([list(&ulnar_diaphysis.0), list(&ulnar_diaphysis.1)]),
     });
     definition.provenance.push(provenance(
         "seating of the forearm bones",
@@ -1396,6 +1491,14 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             "derived",
             &offset_spec.source,
             &offset_spec.note,
+        ));
+    }
+    if flexion_spec.on {
+        definition.provenance.push(provenance(
+            "capitellum against the flexion axis (staged)",
+            "measured",
+            &flexion_spec.source,
+            &flexion_spec.note,
         ));
     }
     definition.provenance.push(provenance(
@@ -1641,6 +1744,30 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
                 )
             }
         },
+        {
+            let measured = format!(
+                "the donors' sphere centre lies {:+.2} ± {:.2} mm anterior and {:+.2} ± {:.2} mm distal of the axis fitted by this builder's construction (`{}`, joint round J26: the nine MULTIS donors, 4 F / 5 M, sexes weighted equally; `tools/research/j26/capitellum_flexion.py`)",
+                flexion_spec.anterior_mm,
+                flexion_spec.sd_mm[0],
+                flexion_spec.distal_mm,
+                flexion_spec.sd_mm[1],
+                flexion_spec.source,
+            );
+            match off_axis_rms {
+                Some(refit) => format!(
+                    "Capitellum against the flexion axis (joint round J26; staged, `[seated.capitellum_flexion] on`): {measured}. The seated elbow's ball is centred there, {:.2} mm off the axis: radius {:.2} mm (on the axis {:.2} mm), misfit to the same {} surface points {:.2} mm (on the axis {:.2} mm); the joint's clearance is the atlas fit's.",
+                    mm((c.humeral.capitellum_centre - on_axis.capitellum_centre).norm()),
+                    mm(c.humeral.capitellum_radius),
+                    mm(on_axis.capitellum_radius),
+                    on_axis.capitellum_samples.len(),
+                    mm(refit),
+                    mm(on_axis.capitellum_rms),
+                ),
+                None => format!(
+                    "Capitellum against the flexion axis (joint round J26): {measured}. The ball stays centred on the axis (`[seated.capitellum_flexion] on = false`)."
+                ),
+            }
+        },
         format!(
             "Forearm axis: {:.2} mm from the fitted centre of the radial head (side wall {:.2} mm in radius, circle misfit {:.2} mm), the head's centre lying that far off it as the play's centre offset says (joint round J24; `oki2019`), and {:.2} mm dorsal and {:.2} mm radial of the fitted centre of the ulnar head (sphere of {:.2} mm through {} points, misfit {:.2} mm); {:.2}° from the atlas axis (radial head landmark to ulnar head centre). Angle to the fitted flexion axis {:.1}° (atlas axis {:.1}°); least distance between the two axes {:.1} mm (atlas axis {:.1} mm).",
             mm((head.centre - proximal).norm()),
@@ -1837,6 +1964,19 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             carrying_angle(&frames, &frames.wrist, c.hinge.reference_angle),
             frontal(&flexion_axis).angle(&frontal(&-humeral_long)).to_degrees()
         ),
+        {
+            // In the plane of the axis and each line, so the 3-D angle.
+            let b1 = (-flexion_axis).angle(&humeral_diaphysis.1).to_degrees();
+            let b2 = (-flexion_axis).angle(&ulnar_diaphysis.1).to_degrees();
+            format!(
+                "Diaphyses as `bottlang2000` read them (joint round J27; lines through the centres of 2 mm sections, the humerus {:.0}-{:.0} % and the ulna {:.0}-{:.0} % of its length above its distal end; `tools/research/j27/axis_shaft.py`): the flexion axis's medial end lies {b1:.1}° from the humeral diaphysis (published 86.1 ± 2.5°; the nine MULTIS donors by this rule 85.2 ± 2.9°) and {b2:.1}° from the ulnar diaphysis (published 180 − 85.4 = 94.6 ± 3.8°; donors 95.5 ± 4.4°), a carrying angle between the diaphyses of {:+.1}° (published 8.5°, derived; donors 10.3 ± 5.4°, sexes equal).",
+                100.0 * diaphysis::HUMERUS_WINDOW[0],
+                100.0 * diaphysis::HUMERUS_WINDOW[1],
+                100.0 * diaphysis::ULNA_WINDOW[0],
+                100.0 * diaphysis::ULNA_WINDOW[1],
+                b2 - b1
+            )
+        },
     ];
     let mut report = String::from(
         "# Seated elbow build report\n\nWritten by `cargo run -p arm_builder`. Do not edit.\n\n",

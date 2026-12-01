@@ -897,6 +897,10 @@ struct HandReading {
     valgus_deg: f64,
     /// Every contact's overlap against its law's bound (joint round J23).
     checks: Vec<OverlapCheck>,
+    /// The radiocapitellar and ulnotrochlear contact forces (N), and the
+    /// radiocapitellar force's angle to the forearm's axis (degrees; joint
+    /// round J26's trace).
+    forces: [f64; 3],
 }
 
 /// Alignment of the hand-loaded rig.
@@ -918,6 +922,20 @@ fn hand_loaded(
     alignment: Alignment,
     force: f64,
 ) -> Result<Option<HandReading>, Box<dyn Error>> {
+    let loads = wrist_loads(elbow, force, variant.wrist)?;
+    hand_loaded_by(elbow, variant, flexion, rotation, alignment, force, &loads)
+}
+
+/// [`hand_loaded`] with the loads given (joint round J26's load-line trace).
+fn hand_loaded_by(
+    elbow: &RealElbow,
+    variant: &Variant,
+    flexion: f64,
+    rotation: f64,
+    alignment: Alignment,
+    force: f64,
+    loads: &Loads,
+) -> Result<Option<HandReading>, Box<dyn Error>> {
     let c = elbow.coordinates;
     let mut start = rest(elbow, flexion, rotation)?;
     let valgus_rest = start[c.valgus];
@@ -933,8 +951,7 @@ fn hand_loaded(
         Alignment::Free => free.push(c.valgus),
         Alignment::Varus => start[c.valgus] += varus_for_gap(elbow, &start, 2e-3)?,
     }
-    let loads = wrist_loads(elbow, force, variant.wrist)?;
-    let Some(q) = balance(elbow, &start, &free, &loads)? else {
+    let Some(q) = balance(elbow, &start, &free, loads)? else {
         return Ok(None);
     };
     let state = elbow.state(&q)?;
@@ -949,7 +966,34 @@ fn hand_loaded(
         tfcc: 100.0 * (tfcc / force + variant.wrist.unwrap_or(0.0)),
         valgus_deg: (q[c.valgus] - valgus_rest).to_degrees(),
         checks: elbow.overlap_checks(&state),
+        forces: contact_forces(elbow, &q, &state)?,
     }))
+}
+
+/// The radiocapitellar and ulnotrochlear contact forces (N) and the
+/// radiocapitellar force's angle to the forearm's axis (degrees).
+fn contact_forces(
+    elbow: &RealElbow,
+    q: &DVector<f64>,
+    state: &ElbowState,
+) -> Result<[f64; 3], Box<dyn Error>> {
+    let k = elbow.arm.model.skeleton().kinematics(q)?;
+    let ulna = elbow
+        .arm
+        .body(&elbow.definition.ulna)
+        .ok_or("no ulna")?
+        .link;
+    let axis = k.rotation(ulna)? * Vector3::from(elbow.definition.joints[5].axis).normalize();
+    let radial = state
+        .humeroradial
+        .map_or_else(Vector3::zeros, |c| c.force_on_surface);
+    let tilt = if radial.norm() > 0.0 {
+        let angle = radial.angle(&axis).to_degrees();
+        angle.min(180.0 - angle)
+    } else {
+        f64::NAN
+    };
+    Ok([radial.norm(), state.humeroulnar.force_on_surface.norm(), tilt])
 }
 
 #[test]
@@ -1034,6 +1078,146 @@ fn t4h_hand_loaded_share_with_t2_and_t6_rejudged() -> TestResult {
         }
     }
     assert!(default_passed);
+    Ok(())
+}
+
+/// Where a load line (through `at`, along `along`, both in world axes) passes
+/// the capitellum's centre and the trochlear groove's middle, in mm: each
+/// point's offset from the line, along the flexion axis made square to the
+/// line (+ lateral) and along the line crossed with that.
+fn load_line_offsets(
+    elbow: &RealElbow,
+    q: &DVector<f64>,
+    at: &Vector3<f64>,
+    along: &Vector3<f64>,
+) -> Result<[f64; 4], Box<dyn Error>> {
+    let k = elbow.arm.model.skeleton().kinematics(q)?;
+    let humerus = elbow
+        .arm
+        .body(&elbow.definition.humerus)
+        .ok_or("no humerus")?;
+    let d = &elbow.definition;
+    let centre = elbow
+        .arm
+        .carried(humerus, &Vector3::from(d.humeroradial.centre), &k)?;
+    let axis_point = Vector3::from(d.humeroulnar.axis_point);
+    let axis_direction = Vector3::from(d.humeroulnar.axis).normalize();
+    let groove = elbow.arm.carried(
+        humerus,
+        &(axis_point + axis_direction * d.humeroulnar.profile_centre),
+        &k,
+    )?;
+    let flexion = k.rotation(humerus.link)? * axis_direction;
+    let line = along.normalize();
+    let lateral = (flexion - line * flexion.dot(&line)).normalize();
+    let front = line.cross(&lateral);
+    let off = |p: &Vector3<f64>| {
+        let v = p - at;
+        let v = v - line * v.dot(&line);
+        [1e3 * v.dot(&lateral), 1e3 * v.dot(&front)]
+    };
+    let [a, b] = off(&centre);
+    let [c, e] = off(&groove);
+    Ok([a, b, c, e])
+}
+
+#[test]
+#[ignore = "diagnostic: run with --ignored --nocapture; logged in reports/joints-j26.md"]
+fn t4h_load_line_traced_j26() -> TestResult {
+    // Joint round J26: why J25's re-seat raised the hand-loaded radial share
+    // (T4h, 64.1 -> 78.8 %). The rig pushes 100 N at the wrist centre along
+    // the forearm's rotation axis (`wrist_loads`); smithson2021 (full)
+    // loaded the hand with the wrist extended 90° and does not say along
+    // which line. Printed for the default forearm: where the rig's load
+    // line passes the capitellum's centre and the trochlear groove at the
+    // unloaded rest, and the shares again with the load along the forearm's
+    // long axis instead (the wrist centre towards the elbow centre; a
+    // sensitivity, not a measured line).
+    let variant = variants()
+        .into_iter()
+        .find(|v| v.paths == ForearmPaths::PIVOTED_CONTACT && v.wrist.is_none())
+        .ok_or("no default forearm")?;
+    let elbow = model(seated()?, variant.paths)?;
+    let landmark = |name: &str| -> Result<(String, Vector3<f64>), Box<dyn Error>> {
+        let m = elbow
+            .arm
+            .definition
+            .landmarks
+            .iter()
+            .find(|m| m.name == name)
+            .ok_or("no landmark")?;
+        Ok((m.body.clone(), Vector3::from(m.at)))
+    };
+    let (wrist_body, wrist) = landmark("wrist_centre")?;
+    let (_, elbow_centre) = landmark("elbow_centre")?;
+    let axis = Vector3::from(elbow.definition.joints[5].axis).normalize();
+    let long = (elbow_centre - wrist).normalize();
+    let long = if long.dot(&axis) < 0.0 { -long } else { long };
+    println!(
+        "J26 load line: the forearm's long axis lies {:.2}° from its rotation axis",
+        long.angle(&axis).to_degrees()
+    );
+    // The rig's line moved parallel to itself along the flexion axis (made
+    // square to the line, + lateral), to read the share's sensitivity to
+    // where the line passes the joint.
+    let flexion = Vector3::from(elbow.definition.humeroulnar.axis).normalize();
+    let lateral = (flexion - axis * flexion.dot(&axis)).normalize();
+    for (label, direction, shift) in [
+        ("rotation axis (the rig)", axis, 0.0),
+        ("long axis", long, 0.0),
+        ("rotation axis, moved 4 mm medially", axis, -4.0),
+        ("rotation axis, moved 2 mm medially", axis, -2.0),
+        ("rotation axis, moved 2 mm laterally", axis, 2.0),
+    ] {
+        let at = wrist + lateral * (shift * 1e-3);
+        let loads = Loads {
+            body_forces: vec![BodyForce {
+                body: wrist_body.clone(),
+                at,
+                force: direction * 100.0,
+                follows: true,
+            }],
+            ..Loads::default()
+        };
+        let (mut shares, mut t6) = (Vec::new(), 0);
+        for flexion in [0.0, 30.0, 60.0, 90.0] {
+            for rotation in [-45.0, 0.0, 45.0] {
+                let q = rest(&elbow, flexion, rotation)?;
+                let k = elbow.arm.model.skeleton().kinematics(&q)?;
+                let hand = elbow.arm.body(&wrist_body).ok_or("no hand")?;
+                let point = elbow.arm.carried(hand, &at, &k)?;
+                let along = k.rotation(hand.link)? * direction;
+                let [cl, ca, gl, ga] = load_line_offsets(&elbow, &q, &point, &along)?;
+                match hand_loaded_by(
+                    &elbow,
+                    &variant,
+                    flexion,
+                    rotation,
+                    Alignment::Held,
+                    100.0,
+                    &loads,
+                )? {
+                    Some(r) => {
+                        t6 += usize::from(within(r.ulnar_area, [44.0, 110.0]));
+                        let (_, past) = validity(&r.checks);
+                        println!(
+                            "J26 load line, {label}, {flexion:3.0}° rot {rotation:+4.0}°: capitellum's centre {cl:+.2} mm lateral, {ca:+.2} mm across; groove {gl:+.2} / {ga:+.2} mm; radial share by film {:.1} %; areas {:.1} / {:.1} mm²; membrane {:.1} %, TFCC {:.1} %; contact forces radiocapitellar {:.1} N at {:.1}° to the forearm axis, ulnotrochlear {:.1} N; {past}",
+                            r.film, r.radial_area, r.ulnar_area, r.membrane, r.tfcc, r.forces[0], r.forces[2], r.forces[1]
+                        );
+                        shares.push(r.film);
+                    }
+                    None => println!(
+                        "J26 load line, {label}, {flexion:3.0}° rot {rotation:+4.0}°: no balance"
+                    ),
+                }
+            }
+        }
+        println!(
+            "J26 load line, {label}: mean radial share by film {:.1} % over {} conditions (44.8-70.8); T6h {t6} of 12",
+            shares.iter().sum::<f64>() / shares.len().max(1) as f64,
+            shares.len()
+        );
+    }
     Ok(())
 }
 
@@ -1182,6 +1366,102 @@ fn membrane_length_through_rotation_against_shiode() -> TestResult {
             })
             .collect();
         println!("Shiode rot {rotation:+3.0}°: {}", lengths.join("; "));
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "long: run with --ignored --nocapture; logged in reports/joints-j27.md"]
+fn membrane_transfer_against_pfaeffle_traced_j27() -> TestResult {
+    // Joint round J27, a diagnostic (printed only). pfaeffle2005 (abstract):
+    // 12 cadaver forearms, the central third dissected to bone, membrane and
+    // bone; 136 N to the hand, "neutral forearm rotation and neutral elbow
+    // varus-valgus", elbow flexion not given; the distal radius carried
+    // 94 ± 3 % and the proximal radius 75 ± 2 %, so the membrane passed
+    // 94 - 75 = 19 % (derived). markolf2000 (abstract): shares "unaffected by
+    // elbow flexion angle". The model's default forearm in that rig at each
+    // flexion, varus-valgus held at the unloaded rest (Pfaeffle's neutral)
+    // and, beside it, free (the head pressed into valgus, markolf1998's and
+    // shepard2001's "valgus": membrane 4.0-4.4 %): the membrane's and the
+    // wrist's shares, the elbow's radial share by axial component (Pfaeffle's
+    // proximal radius stands for it), the radius's ride along the axis, each
+    // band rod's stretch and tension, and the radiocapitellar gap at rest.
+    let variant = Variant {
+        name: "default",
+        paths: ForearmPaths::PIVOTED_CONTACT,
+        wrist: None,
+    };
+    let elbow = model(seated()?, variant.paths)?;
+    let c = elbow.coordinates;
+    let axial = c.radius_axial.ok_or("no slide")?;
+    let radial = elbow.humeroradial.as_ref().ok_or("no radial pair")?;
+    for flexion in [0.0, 30.0, 60.0, 90.0] {
+        let at_rest = rest(&elbow, flexion, 0.0)?;
+        let gap = least_gap(&elbow, radial, &at_rest)?;
+        let ulnar_gap = least_gap(&elbow, &elbow.humeroulnar, &at_rest)?;
+        let slides: Vec<String> = c
+            .slides
+            .iter()
+            .map(|&i| format!("{:+.3}", 1e3 * at_rest[i]))
+            .collect();
+        let radius_slides: Vec<String> = c
+            .radius_slides
+            .into_iter()
+            .flatten()
+            .map(|i| format!("{:+.3}", 1e3 * at_rest[i]))
+            .collect();
+        println!(
+            "Pfaeffle J27 {flexion:3.0}° rest: valgus {:+.3}°, humeroulnar slides [{}] mm, radius slides [{}] mm, axial ride {:+.3} mm; least gaps radiocapitellar {:+.3}, ulnotrochlear {:+.3} mm",
+            at_rest[c.valgus].to_degrees(),
+            slides.join(", "),
+            radius_slides.join(", "),
+            1e3 * at_rest[axial],
+            1e3 * gap,
+            1e3 * ulnar_gap
+        );
+        for (alignment, label) in [(Alignment::Held, "held"), (Alignment::Free, "free")] {
+            let loads = wrist_loads(&elbow, 136.0, variant.wrist)?;
+            let mut start = at_rest.clone();
+            let mut free = c.slides.to_vec();
+            if let Some(slides) = c.radius_slides {
+                free.extend(slides);
+            }
+            free.extend(c.druj_slides.into_iter().flatten());
+            free.push(axial);
+            if alignment == Alignment::Free {
+                free.push(c.valgus);
+            }
+            let Some(q) = balance(&elbow, &start, &free, &loads)? else {
+                println!("Pfaeffle J27 {flexion:3.0}° {label}: no balance");
+                continue;
+            };
+            start = q;
+            let state = elbow.state(&start)?;
+            let (membrane, tfcc) = crossings(&elbow, &start, &state)?;
+            let share = axial_share(&elbow, &start, &state)?;
+            let rods: Vec<String> = state
+                .membrane
+                .iter()
+                .map(|(name, rod)| {
+                    format!(
+                        "{name} {:+.2} mm, {:.1} N",
+                        1e3 * rod.strain * rod.length / (1.0 + rod.strain),
+                        rod.tension
+                    )
+                })
+                .collect();
+            println!(
+                "Pfaeffle J27 {flexion:3.0}° {label}: membrane {:.1} % (19), wrist's ulnar side {:.1} % (6), so the distal radius {:.1} % (94 ± 3) and the proximal radius {:.1} % (75 ± 2; the distal radius less the membrane); elbow's radial share by axial component {share:.1} %; radius rode {:+.3} mm (rest gap radiocapitellar {:+.3} mm); rods {}; valgus turned {:+.2}°",
+                100.0 * membrane / 136.0,
+                100.0 * tfcc / 136.0,
+                100.0 - 100.0 * tfcc / 136.0,
+                100.0 - 100.0 * (tfcc + membrane) / 136.0,
+                1e3 * (start[axial] - at_rest[axial]),
+                1e3 * gap,
+                rods.join("; "),
+                (start[c.valgus] - at_rest[c.valgus]).to_degrees()
+            );
+        }
     }
     Ok(())
 }

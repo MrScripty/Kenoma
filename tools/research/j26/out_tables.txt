@@ -1,0 +1,46 @@
+J26: the capitellum's centre against the flexion axis (mm; + anterior, + distal, in the plane square to the axis)
+
+donor | sex | age | rotation proxy | C window r (rms) | troch: anterior / distal / distance / angle | band | both (R52a's) | free C from the model's ball (mm) | trochlea rms troch / model | ball rms on axis / free
+004 | F | 56 | 24 | 10.57 (0.24) | +0.23 / +0.93 / 0.96 / +76 | +0.14 / +1.13 | +1.72 / +1.38 / 2.21 | 0.18 | 0.28 / 0.27 | 0.23 / 0.24
+005 | M | 65 | 20 | 11.00 (0.31) | +0.67 / +2.81 / 2.89 / +77 | +1.07 / +2.56 | +3.43 / +2.62 / 4.31 | 0.74 | 0.36 / 0.36 | 0.28 / 0.31
+006 | M | 55 | 70 | 12.75 (0.33) | -0.34 / +3.06 / 3.08 / +96 | -0.34 / +3.83 | +2.18 / +3.27 / 3.93 | 0.51 | 0.27 / 0.29 | 0.30 / 0.33
+007 | F | 55 | 60 | 9.53 (0.36) | +0.19 / +1.65 / 1.66 / +83 | -0.34 / +2.51 | +1.43 / +2.23 / 2.65 | 0.59 | 0.27 / 0.27 | 0.35 / 0.36
+008 | F | 62 | 56 | 11.46 (0.28) | -1.03 / +2.99 / 3.16 / +109 | -2.22 / +3.52 | +1.81 / +3.73 / 4.14 | 0.35 | 0.37 / 0.35 | 0.26 / 0.28
+009 | M | 44 | 36 | 13.48 (0.37) | -1.78 / +2.03 / 2.70 / +131 | -2.36 / +2.15 | +0.21 / +1.85 / 1.86 | 0.63 | 0.29 / 0.35 | 0.32 / 0.37
+010 | F | 44 | 111 | 8.35 (0.29) | +0.98 / +2.91 / 3.07 / +71 | +0.50 / +3.48 | +2.70 / +2.65 / 3.79 | 0.55 | 0.31 / 0.34 | 0.28 / 0.29
+011 | M | 46 | 104 | 11.45 (0.23) | +1.39 / +1.62 / 2.13 / +49 | +1.33 / +1.72 | +2.47 / +2.08 / 3.23 | 0.39 | 0.32 / 0.41 | 0.21 / 0.23
+012 | M | 39 | 85 | 13.22 (0.35) | +0.39 / +1.83 / 1.87 / +78 | -0.59 / +3.26 | +1.84 / +3.58 / 4.02 | 0.35 | 0.30 / 0.36 | 0.34 / 0.35
+
+reading (C fit / axis) | anterior: sexes equal mean +/- SD [F; M] | distal | distance
+window/troch | +0.08 +/- 1.03 [+0.09 0.83 n4; +0.07 1.20 n5] | +2.20 +/- 0.84 [+2.12 1.00 n4; +2.27 0.63 n5] | +2.37 +/- 0.86 [+2.21 1.08 n4; +2.54 0.51 n5]
+window/band | -0.33 +/- 1.36 [-0.48 1.21 n4; -0.18 1.48 n5] | +2.68 +/- 0.99 [+2.66 1.12 n4; +2.71 0.85 n5] | +2.95 +/- 1.03 [+2.84 1.31 n4; +3.06 0.62 n5]
+window/both | +1.97 +/- 0.92 [+1.91 0.55 n4; +2.02 1.18 n5] | +2.59 +/- 0.87 [+2.50 0.98 n4; +2.68 0.74 n5] | +3.33 +/- 0.96 [+3.20 0.92 n4; +3.47 0.98 n5]
+window/model | +0.35 +/- 0.15 [+0.29 0.13 n4; +0.40 0.15 n5] | +0.31 +/- 0.12 [+0.29 0.14 n4; +0.32 0.09 n5] | +0.47 +/- 0.18 [+0.41 0.19 n4; +0.52 0.16 n5]
+patch/troch | +0.25 +/- 0.85 [+0.15 0.22 n4; +0.36 1.17 n5] | +2.57 +/- 1.22 [+2.10 1.37 n4; +3.05 0.81 n5] | +2.69 +/- 1.22 [+2.11 1.37 n4; +3.27 0.67 n5]
+patch/band | -0.17 +/- 1.13 [-0.43 0.54 n4; +0.09 1.47 n5] | +3.07 +/- 1.33 [+2.64 1.45 n4; +3.51 1.01 n5] | +3.23 +/- 1.35 [+2.69 1.52 n4; +3.78 0.85 n5]
+patch/both | +2.08 +/- 0.99 [+1.95 0.61 n4; +2.20 1.24 n5] | +2.99 +/- 1.30 [+2.48 1.50 n4; +3.49 0.80 n5] | +3.74 +/- 1.32 [+3.19 1.54 n4; +4.29 0.72 n5]
+patch/model | +0.50 +/- 0.52 [+0.35 0.67 n4; +0.65 0.21 n5] | +0.73 +/- 0.73 [+0.28 0.60 n4; +1.18 0.54 n5] | +1.00 +/- 0.73 [+0.64 0.72 n4; +1.37 0.52 n5]
+
+repeatability | quantity | mean difference | SD of differences | within-donor SD | repeatability coefficient | largest |difference|
+C fit: window - patch (troch axis) | anterior | -0.19 | 0.43 | 0.32 | 0.88 | 0.99
+C fit: window - patch (troch axis) | distal | -0.42 | 0.67 | 0.54 | 1.50 | 1.56
+C fit: window - patch (model axis) | anterior | -0.16 | 0.43 | 0.31 | 0.85 | 0.98
+C fit: window - patch (model axis) | distal | -0.47 | 0.72 | 0.58 | 1.61 | 1.71
+trochlea's axis: troch - band (window C) | anterior | +0.39 | 0.50 | 0.43 | 1.20 | 1.19
+trochlea's axis: troch - band (window C) | distal | -0.48 | 0.50 | 0.48 | 1.32 | 1.43
+not a repeat: troch - both (window C) | anterior | -1.90 | 0.66 | 1.41 | 3.91 | 2.83
+not a repeat: troch - both (window C) | distal | -0.40 | 0.62 | 0.50 | 1.39 | 1.74
+
+axis angle from troch (deg, mean / max): band 2.1 / 5.4; both 5.8 / 8.6; model 4.4 / 6.4
+window/troch against the radial head's radius: r = -0.31 (anterior), -0.21 (distal); against the rotation proxy: +0.49, +0.15
+
+axis | to the humeral long axis, medial (deg; bottlang2000 86.1 +/- 2.5) | to the forearm axis (deg; veeger1997 94, nikooyan2011 96.3) | forearm axis's least distance, signed + anterior (mm; veeger1997 about 4) | |least distance|: sexes equal mean +/- SD
+troch | 82.03 +/- 3.94 [+82.30 4.83 n4; +81.76 2.76 n5] | 93.56 +/- 2.33 [+92.68 1.07 n4; +94.45 2.85 n5] | -0.52 +/- 1.52 [-1.74 0.79 n4; +0.70 1.00 n5] | 1.32 +/- 0.89
+band | 83.10 +/- 4.62 [+83.38 5.41 n4; +82.83 3.63 n5] | 93.94 +/- 2.35 [+93.56 1.50 n4; +94.32 2.92 n5] | -1.03 +/- 1.66 [-2.44 1.03 n4; +0.39 0.65 n5] | 1.55 +/- 1.16
+both | 83.63 +/- 3.63 [+84.24 4.03 n4; +83.02 3.06 n5] | 93.73 +/- 2.64 [+93.51 1.37 n4; +93.95 3.46 n5] | 1.20 +/- 1.70 [-0.17 1.11 n4; +2.57 0.91 n5] | 1.76 +/- 1.06
+model | 85.97 +/- 3.24 [+86.39 3.75 n4; +85.54 2.58 n5] | 95.45 +/- 1.95 [+96.65 1.05 n4; +94.26 1.91 n5] | 0.03 +/- 1.94 [-1.26 1.12 n4; +1.31 1.71 n5] | 1.35 +/- 1.37
+per donor, troch / model: to humerus; least distance: 004 85.4/87.1 -0.81/-0.81; 005 84.9/89.4 +0.06/+0.23; 006 78.2/83.7 -0.49/+0.79; 007 85.1/88.3 -1.88/-1.32; 008 83.5/89.2 -1.55/-0.13; 009 80.4/83.8 +1.49/+4.01; 010 75.2/80.9 -2.71/-2.77; 011 81.2/83.9 +0.50/-0.33; 012 84.2/87.0 +1.93/+1.87
+atlas (seated): troch to humerus 86.4, to forearm 101.7, least distance -1.00; band to humerus 85.8, to forearm 102.2, least distance -1.46; both to humerus 83.5, to forearm 105.8, least distance +1.54; model to humerus 90.8, to forearm 98.3, least distance +1.11; model_own to humerus 90.4, to forearm 98.0, least distance +0.16
+
+atlas (seated): window C against troch -1.30 / +2.22 (2.57); band -1.64 / +2.72; both +1.48 / +3.38; patch C against troch -0.39 / +2.80
+    against the model's own axis (elbow-seated.json humeroulnar): window C -0.64 / -0.06 (0.65); patch C +0.23 / +0.63; the model's own C +0.36 / +0.30; this script's model construction on the atlas: ball 0.54 mm from the window C; troch axis 4.3 deg from the model's own

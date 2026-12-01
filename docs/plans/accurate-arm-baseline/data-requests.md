@@ -621,6 +621,29 @@ All listed, not sent.
 | New measurement: finger MCP, PIP and DIP angles on a Jamar at its second position during a maximal grip, women and men | | The two-bar handle's posture (the model uses the 48 mm cylinder's, `shimawaki2019`, 10 men) | H2t 4 | new study |
 | Houghton et al. (2023), HFES 67:873 | [10.1177/21695067231193681](https://doi.org/10.1177/21695067231193681) | In-vivo FDS strain against grip (ultrasound), a lead for tendon load in grip | H2t 2 | library |
 
+### 1.H2u From hand round H2u (the fingers' posture under load, `hand-h2u.md`)
+
+All listed, not sent.
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Caumes M et al. (2019) (`caumes2019`): the index's joint angles it measured but did not report | [10.1038/s41598-019-55443-w](https://doi.org/10.1038/s41598-019-55443-w) | MCP, PIP and DIP at maximal four-finger grip on 28, 38 and 48 mm handles in flexed, neutral, extended and spontaneous wrist postures, 8 men and 8 women: the only measured finger angles against wrist flexion in a power grip; the like-for-like test of the posture solved under load | H2u 1 | authors |
+| Lee JW, Rim K (1991) (`lee1991rim`), full text (also in 1.H2t, 1.R45a) | [10.1016/0141-5425(91)90062-C](https://doi.org/10.1016/0141-5425(91)90062-C) | Finger angles at maximal grip on five cylinders with phalanx force centres (4 subjects; sex not in the abstract) | H2u 1 | library |
+| Gülke J et al. (2010) (`gulke2010`), full text | [10.1016/j.jhsa.2009.12.031](https://doi.org/10.1016/j.jhsa.2009.12.031) | Finger angles by cylinder size in 48 subjects (11 F, 37 M), split by sex if given | H2u 1 | library |
+| Goislard de Monsabert B et al. (2023) (`goislard2023forcelength`): Fig. 2's values | [10.1007/s10439-023-03276-0](https://doi.org/10.1007/s10439-023-03276-0) | The index's joint angles per wrist posture and task (9 M, 9 F) as numbers, by sex | H2u 1 | authors |
+| New measurement: finger MCP, PIP and DIP angles during a maximal grip on a Jamar at its second position, the wrist splinted at 0 and 30° of flexion and held by the subject at 0 and 45°, women and men | | Whether the fingers open as the wrist flexes on a two-bar handle (the solved posture says at most 5.5°); the two-bar posture itself (extends 1.H2t's request) | H2u 1 | new study |
+| New measurement: grip on a Jamar at 30° of wrist flexion splinted and unsplinted in the same subjects, order randomised, with FDS and wrist-extensor EMG, women and men | | Whether `bhardwaj2011`'s 46 % at 30° comes from the splint and protocol or the muscles (the model loses 13-19 % braced, 30 % held) | H2u 3 | new study |
+
+### 1.H2v From hand round H2v (a robust LP for the hand tests; the second splinted study, `hand-h2v.md`)
+
+All listed, not sent.
+
+| Citation | DOI | What it would give us | Reports | Route |
+|---|---|---|---|---|
+| Di Domizio J, Mogk JPM, Keir PJ (2008) (`didomizio2008`): the per-subject grips | [10.1123/jab.24.3.298](https://doi.org/10.1123/jab.24.3.298) | Each subject's maximal grip in the six splinted and free postures, with sex: the loss at 30° per subject, its SD (the test's window is judged at 10 points; the bars give 15-21 derived), and the sexes separated; Fig. 1 was read from its pixels | H2v 2 | authors |
+| Bhardwaj P et al. (2011) (`bhardwaj2011`): the per-subject grips | [10.4103/0970-0358.81440](https://doi.org/10.4103/0970-0358.81440) | Each subject's splinted grips by posture and sex, the Jamar's handle position, and whether the peak was recorded: the loss's spread and a sex split (60 M, 40 F, pooled) | H2v 2 | authors |
+| New measurement (extends 1.H2u's): the splinted grip at 30° of flexion with a stiff and a soft splint, single attempts in a fixed order against repeated attempts in random order, standing and seated, women and men | | Which of the protocol differences gives `bhardwaj2011` twice `didomizio2008`'s loss | H2v 2 | new study |
+
 ### 1.ST3 From soft-tissue rounds ST2/ST3 (skin, fat and pads, `soft-tissue-st2-st3.md`)
 
 - **The two layers of the arm's subcutaneous fat** (superficial and deep, either side of the membranous layer) by site in living adults, both sexes: thicknesses and where the slip under a skin shear happens (`yamada2024` measured the forearm only, 5 men). Needed for a two-layer fat; T-F7 fails with one layer.
@@ -688,6 +711,26 @@ Listed, never sent. No cross-fibre measurement of any forearm extensor was found
 | medium | Smith DR et al. (2023) per-muscle rest data (`smith2023mre`), from the Sergi and Johnson groups (Delaware) | Each forearm muscle's absolute rest SWSS with each subject's sex (the paper prints only normalised values and the extensors-above-flexors sign); better, an anisotropic inversion of the forearm (the group has one for the gastrocnemius) giving μ_T per muscle | R53a 2.1 | the authors |
 | medium | Uffmann K et al. (2004), NMR Biomed 17:181 (`uffmann2004`) full text | FDP's MRE posture, frequency and subjects' sex (abstract: FDP 8.7 kPa against biceps 17.9, isotropic) | R53a 2.2 | library |
 | low | Kolb M et al. (2021), Acad Radiol 28:1118, doi 10.1016/j.acra.2020.04.043 (`kolb2021`) full text | Whether the 22 healthy controls had forearm SWE in the transverse and longitudinal orientations, and the values | R53a 2.3 | library |
+
+### 1.ST6 From soft-tissue round ST6 (the staged forearm ratio; the limb's sections; `reports/soft-tissue-st6.md`)
+
+Listed, never sent. 1.R53a's first two rows (the forearm muscles' transverse SWE in MULTIS's posture; `yin2018swe`'s full text) are what would turn the staged forearm ratio 0.61 from an abstract-only analogue into a measured input; they are not repeated here.
+
+| Pri | Item | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | The face geometry of MULTIS's two probes (the edge radius and the face's curvature across its width of the 14L5 and 9L4 linear arrays) | The probe's edges in the limb's sections: with square edges the skin wraps them and the contact set cycles (ST6 section 3); a measured edge radius would let a rounded face replace the square one like for like | ST6 3 | the manufacturer (Siemens Healthineers) or the MULTIS team |
+| medium | MULTIS's tangential force on the probe by direction (across against along the limb) for the four arm sites, and the probe's tilt to the skin if logged | The side force the trials carry is 0.10–0.11 of the normal force on the upper arm and 0.27 on the forearm (site medians, magnitude; ST4's table): whether it is the probe's tilt, the gel's friction or the skin drawn round the edges, which the sections' side walls give only 0.02–0.04 of | ST6 3 | the MULTIS team (the `.tdms` streams; CC BY) |
+| low | The anterior forearm's images read again for the deep boundary MULTIS calls "muscle" at LA_A (between the superficial and the deep flexors, or bone and membrane) | Whether T-F3 at LA_A reads the whole compartment (31 mm in the volume) or the superficial flexors (11 mm), which decides the like-for-like readout depth there | ST5 4.3, ST6 3 | internal (the CC BY archive's images) |
+
+### 1.ST7 From soft-tissue round ST7 (the fat's layers under slide; MULTIS's probe face; `reports/soft-tissue-st7.md`)
+
+Listed, never sent. 1.ST6's first row (the probes' face geometry) is answered by MULTIS's own probe meshes (`multis-probe-stl`); what remains of it is below.
+
+| Pri | Item | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | Whether MULTIS's probe meshes (`app/Registration/Probe STLS/14L5.stl`, `9L4.stl`) are scans or CAD exports, their accuracy, and the licence of the SimTK Subversion repository they sit in | How far the fitted face (rms 0.08–0.09 mm over its first 8 mm; the 14L5 lens scatters 0.04 mm between sections) can be trusted at the edge radius, and whether the meshes themselves may be committed (now local only) | ST7 1 | the MULTIS team (Cleveland Clinic) |
+| medium | The probe's position and tilt across the limb during each in vivo trial (the IMU's orientation stream and the Optotrak in vitro), and whether the hand let the probe drift sideways | The model holds the curved probe square to the section's ray and fixed across the limb; on the limb's sections it then carries a side force of 0.16–0.34 of the normal force, against the trials' 0.11–0.18. A probe free across the limb (or tilted as measured) is the like-for-like loading | ST7 3 | the MULTIS team (the `.tdms` streams' orientation channel; CC BY) |
+| low | The probe's gel layer thickness under load, if any was used as a standoff | Whether the face the skin met was the lens or a gel pad over it (not stated in the wiki pages read) | ST7 1 | the MULTIS team |
 
 ### 1.R50a From R50a (ECRB's elbow lever like for like; `r50a-ecrb-elbow-lever.md`)
 
@@ -778,6 +821,38 @@ Listed, not sent. J25 seated the atlas forearm so the capitellum's centre lies a
 | high | Veeger HE, Yu B, An KN, Rozendal RH (1997), J Biomech 30:647, doi 10.1016/S0021-9290(97)00011-0 (`veeger1997`; abstract read) | The forearm axis's least distance from the flexion axis with its SD, where along the flexion axis the forearm axis crosses (against the capitellum's centre), and the subjects' sex: a like-for-like target for the axes' distance once the capitellum sits off the flexion axis | J25 4 | library |
 | medium | A new measurement (living elbows, both sexes) | The capitellum's centre against the forearm axis under muscle load and against the flexion axis, in the same subjects: whether R52a's unloaded cadaver reading and its 1.9-4.3 mm off the flexion axis hold in living arms | J25 4 | research lane or collaborator |
 
+### 1.J26 From joint round J26 (the capitellum against the flexion axis; Smithson's share traced; `joints-j26.md`)
+
+Listed, not sent. J26 measured the capitellum's centre against the flexion axis on the nine MULTIS donors: on the axis the model's construction fits (0.47 mm off, within the method's repeatability), 2.2 mm distal of the trochlea's own axis. It traced Smithson's rise to the dish's sideways thrust on J24's seat; what is left is the forearm's transfer of load to the ulna. 1.J25's `veeger1997` row stands; its living-elbow row is answered for cadavers by J26 and stands for living arms.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | Brownhill JR et al. (2006), on surgeons' accuracy in choosing the elbow's flexion-extension axis, J Shoulder Elbow Surg (cited from memory, volume and pages to be confirmed; not registered, not read) | The geometric axis (the capitellum's sphere and the groove's circle) against the kinematic axis in degrees and millimetres: a published check of J26's reading that the axis through the capitellum's centre is the turning axis | J26 1.5 | library |
+| medium | A cadaver or living measurement, by sex | The share of a hand load the interosseous membrane and the TFCC carry at neutral rotation, across flexion (`pfaeffle2005` gives 19 % at one posture, abstract only): the next lead for Smithson's share | J26 2.3 | research lane or library |
+
+### 1.J27 From joint round J27 (the humerus's axis as Bottlang read it; the carrying angle's source; the membrane's toe; `joints-j27.md`)
+
+Listed, not sent. J27 read the humerus's and ulna's axes on their shafts, as `bottlang2000` did: the atlas humerus lies within the nine MULTIS donors' spread, and its ulna's shaft about 12° into varus of theirs, most of the carrying angle's shortfall. The membrane's 6.9 % was the straight elbow's; its toe now ends at `carrillo2020`'s 1 %. 1.J26's membrane row is answered in part (the 19 % at one posture is now read like for like) and stands for the shares across flexion.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | A CT or dissection study of the ulna's shaft against its trochlear notch (its proximal varus angle) in both sexes, more than nine arms (search, then read; nothing registered) | A measured ulna for the default arm: the atlas ulna's shaft lies 84.0° from the elbow's axis against 95.5 ± 4.4° on nine donors, the carrying angle's main source | J27 1 | literature search |
+| high | Pfaeffle HJ et al. (2005) full text (`pfaeffle2005`) | The elbow's flexion in the rig, the load cells' places, how much of the membrane was kept, the specimens' sex and age: the 19 % read like for like | J27 2 | library |
+| medium | Markolf et al. (2000) full text (`markolf2000`) | The shares at each flexion angle, by specimen and sex: the model's shares change with flexion where the abstract says they do not | J27 2 | library |
+| medium | A cadaver or living measurement, by sex | The unloaded radiocapitellar gap across flexion with the ligaments intact (the model: 0.09 mm straight, 0.74 mm at 90°) | J27 2 | research lane or library |
+| low | Bottlang M et al. (2000), the authors (`bottlang2000`) | Each specimen's β1 and β2 with its sex and age (not reported) | J27 1 | authors |
+| low | Carrillo et al. (2020), the authors (`carrillo2020`) | The specimens' gauge lengths (not reported), to state the band's toe in millimetres | J27 2 | authors |
+
+### 1.J28 From joint round J28 (a measured ulna, staged; J26's forearm-axis check read signed; `joints-j28.md`)
+
+Listed, not sent. J28 read the whole atlas ulna on the nine MULTIS donors: the forearm leans about 12° into varus from just below the coronoid. A measured ulna is staged (variant `measured-ulna`): the atlas ulna's shaft turned about the capitellum's centre. No rigid turn keeps both the radial head's place against the capitellum and its place in the ulna's radial notch; the turn keeps the measured first, and the PRUJ opens to 4.1 mm. 1.J27's CT request on the ulna's proximal angle stands, widened below.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | A CT study of the proximal radio-ulnar joint, by sex (search, then read; nothing registered) | The radial head's centre against the ulna's radial notch and against the capitellum, in the frontal plane of the flexion axis: the reshape's centre (MULTIS rough reading: the bones' least gap 0.60 ± 0.43 mm, the capitellum's centre −0.12 ± 1.12 mm lateral of the head's) | J28 1, 3 | literature search |
+| high | A CT study of the ulna's frontal-plane centreline in both sexes, more than nine arms (widens 1.J27's request) | The proximal shaft's valgus angulation below the coronoid and where it lies along the shaft: the band and the size of the turn from more than nine arms (MULTIS: 109.8 ± 4.3° over 10–25 %, 95.5 ± 4.4° over 25–75 %) | J28 1 | literature search |
+| medium | Van Roy P et al. (2005) full text (`vanroy2005`) | The carrying angle's landmarks and posture, to read the model's shoulder–elbow–wrist reading like for like (the staged ulna: 8.8°) | J28 4 | library |
+
 ### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
 
 Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them (still closed; E3's helper found no open copy of either).
@@ -806,6 +881,40 @@ Listed, not sent. E3's Murray 2002 Fig. 5 request is done (`a_murray2002_fig5_tr
 | high | A new measurement: the supinator's humeral and ulnar parts' masses, fibre lengths and cross-sections apart, in fresh-frozen arms of both sexes | The split of the supinator's force between its parts, which no study has measured (Ettema assumed a third humeral) | E4 3 | a cadaver anatomy group |
 | medium | Ettema GJC et al. (1998) the S-p screw's place (`ettema1998`; with E3's coordinate request) | Where the proximal supinator string started on the humerus ('the most proximally placed fibre bundle'): the model's line from the ligament's centre turns the elbow by 0.1 mm, Ettema's strings by 4.5 to 21.8 mm | E4 3 | authors |
 | medium | Calixto Ballesteros LF et al. (2015) (`calixto2015`) per-elbow distances with SDs | The superficial and deep heads' humeral origins relative to ECRB's, given only as ranges | E4 3 | the authors |
+
+### 1.H2w From hand round H2w (the thumb's extrapolated strengths; the curl past its start; `hand-h2w.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Kalshoven JM et al. (2024) (`kalshoven2024`): the 20 combined (multidirectional) tests per specimen, with each specimen's sex (5 M, 5 F) | The CMC's moment when flexion and abduction are combined: whether the base can sit at two range ends at once, which the model's three independent laws allow | H2w 1.4 | the authors |
+| high | A new measurement: the thumb CMC's passive range at 1 N·m in combined directions with the axial rotation free (or set at its measured ends), in cadaver or living thumbs, women and men | Whether a living base reaches extension, abduction and internal rotation together; the model's yielding base reaches that corner, where its adductor is stretched to twice its optimal fibre length | H2w 1.4 | a hand biomechanics group |
+| medium | A new measurement (or a source found by search): the adductor pollicis's fibre or sarcomere length across the CMC's range, women and men, with the posture stated | Whether the model's adductor operating range (up to l 2.08 with Kalshoven's ranges taken together) is the muscle's; the passive curve is measured only to l 1.344 (`persad2021`) | H2w 1.4 | literature search, then a surgical group |
+
+### 1.OM5 From own-mesh stage 5 (the mean-bones set evaluated as the candidate default; `ownmesh-stage5.md`)
+
+Listed, not sent. Stage 5 ran every check on the mean bones beside the default. What still blocks the swap is partly carried atlas geometry that a measurement would replace.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | The rotator cuff's, pectoralis major's and latissimus dorsi's humeral footprints measured from bony landmarks, by sex (search, then read; nothing registered) | Measured shoulder insertion sites placed on any humerus by its landmarks, as `sites.rs` places the elbow's (blocker 8: Ackland's flexion levers, Holzbaur's adduction, the subacromial space, supraspinatus's reach, the capsule's mid-range pull) | OM5 4 | literature search |
+| medium | A CT study of the olecranon fossa's depth, by sex (stage 4a's request, kept) | The mean humerus's fossa against measurement: the olecranon's stop (0° on the set) and T4k (blocker 7) | OM5 4 | literature search |
+| medium | The biceps tendon's course round the proximal radius in pronation, MRI or cadaver | Where a shaft wrap should hand the path on, so that the path neither jumps nor cuts the bone (blocker 2) | OM5 3.2 | literature search |
+
+### 1.R54a From research lane R54a (measured shoulder attachment sites and the capsule's humeral attachments; `r54a-shoulder-insertions-capsule.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | DOI | What it would give us | Report | Route |
+|---|---|---|---|---|---|
+| high | New measurement: the rotator cuff's humeral footprint centroids relative to the head's centre, articular axis and margin, on CT or MRI, by sex (no source found; the best is `vanbeesel2025`'s one man) | | The cuff's clocks and distances beyond the margin on a sexed sample, in the head frame R54a proposes | R54a 3.3, 5 | literature search, then a proposed lane |
+| high | Veeger HEJ, van der Helm FCT (`veeger2024-4tu`): the VU study's raw digitised attachment points (only the proportional elements are published), specimen K3's elements, the left shoulders, and the Mayo specimens' sexes | [10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1](https://doi.org/10.4121/61a954ad-43ff-4736-996f-b2dc23683d8f.v1) | Footprint outlines and centroids, not element samples; a seventh VU specimen; sex for the Mayo rows; with the existing question on the pages' "non-commercial use only" line | R54a 2, 5 | authors |
+| high | Dekker TJ et al. (2020) (`dekker2020`): full text and per-specimen centres | [10.1177/0363546520917665](https://doi.org/10.1177/0363546520917665) | The humeral clock face's definition, the glenohumeral ligaments' footprint centres against landmarks, their spread and the donors' sex | R54a 3.3 | library; authors (Steadman Philippon) |
+| medium | Moatshe G et al. (2018) (`moatshe2018`): per-specimen coordinates in their humeral frame, with sex (5 F, 5 M) | [10.1016/j.arthro.2017.08.301](https://doi.org/10.1016/j.arthro.2017.08.301) | Sexed shaft insertions (deltoid, pectoralis major, latissimus, teres major) and the tuberosities' centres as landmarks | R54a 2.3 | authors |
+| medium | Momma D et al. (2018) (`momma2018`): the capsule widths per shoulder with sex (4 M, 7 F donors) | [10.1186/s40634-018-0134-8](https://doi.org/10.1186/s40634-018-0134-8) | Sexed capsule attachment widths, which set the capsule ends' distance beyond the margin | R54a 3.3 | authors |
+| medium | Mochizuki 2008, Curtis 2006, Nimura 2012, Arai 2008 (`mochizuki2008`, `curtis2006`, `nimura2012`, `arai2008`): full texts | | The cuff's positions against the margin, the bicipital groove and the tuberosities' facets in full text (abstracts only now) | R54a 1, 3.3 | library |
+| low | Reading task (own): the labels of the six glenohumeral ligament trusses in Klein Breteler's scanned report (`kleinbreteler1996`, 95 image pages) | | One man's measured capsule ends, labelled, in the same file as his muscle sites | R54a 3.4 | a proposed lane |
 
 ## 2. Open items our tools were blocked from
 

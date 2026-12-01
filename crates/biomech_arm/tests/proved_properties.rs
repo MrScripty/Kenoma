@@ -18,7 +18,7 @@ use biomech::ligament::LigamentLaw;
 use biomech::model::Tendon;
 use biomech::tissue::lattice::{Lattice, LatticeSettings};
 use biomech_arm::definition::ArmDefinition;
-use biomech_arm::forearm_paths::{MEMBRANE_STIFFNESS, MEMBRANE_TOE, RESTRAINTS};
+use biomech_arm::forearm_paths::{MEMBRANE_STIFFNESS, MEMBRANE_TOE_STRAIN, RESTRAINTS};
 use biomech_arm::grasp::{GripLaw, HandleContact, HandleDefinition};
 use biomech_arm::strength::{
     fitted_factor, Direction, Effort, Group, Protocol, SeoGrip, REST, VOLUNTARY,
@@ -338,10 +338,10 @@ fn the_fitted_factor_makes_the_weighted_misfit_least() -> TestResult {
 #[test]
 fn the_forearms_rods_pull_never_push_at_their_measured_stiffness() -> TestResult {
     // Built as `real_elbow` builds them: the membrane's two rods share the
-    // band's stiffness with a 1 mm toe, each restraint has its own stiffness
-    // and a toe of twice its toe strain.
+    // band's stiffness, each restraint its own, and every rod a toe of
+    // twice its toe strain (joint round J27: the band's was 1 mm).
     for l0 in [0.02, 0.035, 0.06] {
-        let mut rods = vec![(MEMBRANE_STIFFNESS / 2.0, MEMBRANE_TOE)];
+        let mut rods = vec![(MEMBRANE_STIFFNESS / 2.0, 2.0 * MEMBRANE_TOE_STRAIN * l0)];
         rods.extend(
             RESTRAINTS
                 .iter()

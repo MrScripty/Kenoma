@@ -1,0 +1,72 @@
+== RAYON_NUM_THREADS=2 ST5_LIMB=on ST4_SECTION=plane (2026-12-01T15:28:53Z)
+PlaneStrain, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1, probe MULTIS's face (profile)
+UA_A median: 29 balances, 804 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+UA_A done: fat 8.7, fat + muscle 310.1 mm/MPa, 2240 nodes, 74 s
+UA_P median: 32 balances, 612 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+UA_P done: fat 66.6, fat + muscle 534.5 mm/MPa, 4340 nodes, 86 s
+LA_A median: 34 balances, 982 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_A done: fat 13.8, fat + muscle 189.1 mm/MPa, 2576 nodes, 104 s
+LA_P median: 40 balances, 2002 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_P done: fat 2.1, fat + muscle 303.2 mm/MPa, 1400 nodes, 125 s
+UA_A (median trial: skin 1.07, fat 4.19, muscle 25.64 mm, peak 5.57 N above 0.83 N, ramp 1.02 s, held 1.74 s before); muscle: biceps 0.50 of depth, r 0.6914, l 1.345, r μ_L 3.62 kPa (×0.249: 0.90); brachialis 0.50 of depth, r 0.2696, l 1.261, r μ_L 1.41 kPa (×0.249: 0.35)
+UA_A: fat 8.7 (superficial 12.0, deep -3.5) against T-F3 62.4 ± 100.7; fat + muscle 310.1 against T-F3 591.0 ± 207.5 mm/MPa; muscle 301.3; side/normal 0.310; 4 points, pushes 2.23/6.81 mm, ramp 1.02 s, layers crossed 0.01 mm, 2240 nodes, 74 s
+UA_P (median trial: skin 1.48, fat 9.13, muscle 27.30 mm, peak 6.72 N above 0.55 N, ramp 1.12 s, held 1.87 s before); muscle: triceps 1.00 of depth, r 0.2696, l 0.801, r μ_L 1.41 kPa (×0.249: 0.35)
+UA_P: fat 66.6 (superficial 58.8, deep 7.4) against T-F3 272.7 ± 362.0; fat + muscle 534.5 against T-F3 922.3 ± 390.9 mm/MPa; muscle 467.9; side/normal -0.162; 5 points, pushes 2.07/7.05 mm, ramp 1.12 s, layers crossed 0.00 mm, 4340 nodes, 86 s
+LA_A (median trial: skin 1.26, fat 5.31, muscle 11.32 mm, peak 5.44 N above 0.87 N, ramp 1.03 s, held 1.81 s before); muscle: forearm flexors 1.00 of depth, r 0.2696, l 1.111, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_A: fat 13.8 (superficial 5.7, deep 7.5) against T-F3 85.7 ± 65.6; fat + muscle 189.1 against T-F3 314.5 ± 112.5 mm/MPa; muscle 175.2; side/normal 0.269; 8 points, pushes 6.09/12.74 mm, ramp 1.03 s, layers crossed 0.01 mm, 2576 nodes, 104 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.2696, l 1.031, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_P: fat 2.1 (superficial 2.1, deep 2.1) against T-F3 36.4 ± 39.2; fat + muscle 303.2 against T-F3 263.3 ± 101.6 mm/MPa; muscle 301.1; side/normal 0.230; 11 points, pushes 3.22/8.58 mm, ramp 1.06 s, layers crossed 0.00 mm, 1400 nodes, 125 s
+== RAYON_NUM_THREADS=2 ST5_LIMB=on ST4_SECTION=plane ST6_FOREARM=staged (2026-12-01T15:30:58Z)
+PlaneStrain, muscle Prony (ratio each muscle's own, the forearm's staged 0.61, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1, probe MULTIS's face (profile)
+UA_A median: 29 balances, 804 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+UA_A done: fat 8.7, fat + muscle 310.1 mm/MPa, 2240 nodes, 72 s
+LA_A median: 28 balances, 829 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_A done: fat 12.8, fat + muscle 259.9 mm/MPa, 2576 nodes, 80 s
+UA_P median: 32 balances, 612 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+UA_P done: fat 66.6, fat + muscle 534.5 mm/MPa, 4340 nodes, 83 s
+LA_P median: 36 balances, 1340 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_P done: fat 5.0, fat + muscle 287.2 mm/MPa, 1400 nodes, 86 s
+UA_A (median trial: skin 1.07, fat 4.19, muscle 25.64 mm, peak 5.57 N above 0.83 N, ramp 1.02 s, held 1.74 s before); muscle: biceps 0.50 of depth, r 0.6914, l 1.345, r μ_L 3.62 kPa (×0.249: 0.90); brachialis 0.50 of depth, r 0.2696, l 1.261, r μ_L 1.41 kPa (×0.249: 0.35)
+UA_A: fat 8.7 (superficial 12.0, deep -3.5) against T-F3 62.4 ± 100.7; fat + muscle 310.1 against T-F3 591.0 ± 207.5 mm/MPa; muscle 301.3; side/normal 0.310; 4 points, pushes 2.23/6.81 mm, ramp 1.02 s, layers crossed 0.01 mm, 2240 nodes, 72 s
+UA_P (median trial: skin 1.48, fat 9.13, muscle 27.30 mm, peak 6.72 N above 0.55 N, ramp 1.12 s, held 1.87 s before); muscle: triceps 1.00 of depth, r 0.2696, l 0.801, r μ_L 1.41 kPa (×0.249: 0.35)
+UA_P: fat 66.6 (superficial 58.8, deep 7.4) against T-F3 272.7 ± 362.0; fat + muscle 534.5 against T-F3 922.3 ± 390.9 mm/MPa; muscle 467.9; side/normal -0.162; 5 points, pushes 2.07/7.05 mm, ramp 1.12 s, layers crossed 0.00 mm, 4340 nodes, 83 s
+LA_A (median trial: skin 1.26, fat 5.31, muscle 11.32 mm, peak 5.44 N above 0.87 N, ramp 1.03 s, held 1.81 s before); muscle: forearm flexors 1.00 of depth, r 0.6100, l 1.111, r μ_L 3.19 kPa (×0.249: 0.79)
+LA_A: fat 12.8 (superficial 4.8, deep 7.4) against T-F3 85.7 ± 65.6; fat + muscle 259.9 against T-F3 314.5 ± 112.5 mm/MPa; muscle 247.2; side/normal 0.314; 4 points, pushes 4.22/12.03 mm, ramp 1.03 s, layers crossed 0.01 mm, 2576 nodes, 80 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.6100, l 1.031, r μ_L 3.19 kPa (×0.249: 0.79)
+LA_P: fat 5.0 (superficial 5.0, deep 5.0) against T-F3 36.4 ± 39.2; fat + muscle 287.2 against T-F3 263.3 ± 101.6 mm/MPa; muscle 282.2; side/normal 0.246; 9 points, pushes 2.56/7.67 mm, ramp 1.06 s, layers crossed 0.00 mm, 1400 nodes, 86 s
+== RAYON_NUM_THREADS=2 ST5_LIMB=on ST4_SECTION=plane ST7_PROBE=flat (2026-12-01T15:32:24Z)
+PlaneStrain, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1, probe flat, square edges
+UA_A median: 71 balances, 1627 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+UA_A done: fat 14.2, fat + muscle 239.2 mm/MPa, 2240 nodes, 126 s
+LA_P median: 61 balances, 2145 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_P done: fat 0.9, fat + muscle 365.0 mm/MPa, 1400 nodes, 128 s
+LA_A median: 68 balances, 1634 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_A done: fat 18.6, fat + muscle 254.2 mm/MPa, 2576 nodes, 145 s
+UA_P median: 66 balances, 2524 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+UA_P done: fat 54.4, fat + muscle 747.7 mm/MPa, 4340 nodes, 274 s
+UA_A (median trial: skin 1.07, fat 4.19, muscle 25.64 mm, peak 5.57 N above 0.83 N, ramp 1.02 s, held 1.74 s before); muscle: biceps 0.50 of depth, r 0.6914, l 1.345, r μ_L 3.62 kPa (×0.249: 0.90); brachialis 0.50 of depth, r 0.2696, l 1.261, r μ_L 1.41 kPa (×0.249: 0.35)
+UA_A: fat 14.2 (superficial 12.1, deep 1.7) against T-F3 62.4 ± 100.7; fat + muscle 239.2 against T-F3 591.0 ± 207.5 mm/MPa; muscle 225.0; side/normal -0.000; 4 points, pushes 2.34/5.89 mm, ramp 1.02 s, layers crossed 0.01 mm, 2240 nodes, 126 s
+UA_P (median trial: skin 1.48, fat 9.13, muscle 27.30 mm, peak 6.72 N above 0.55 N, ramp 1.12 s, held 1.87 s before); muscle: triceps 1.00 of depth, r 0.2696, l 0.801, r μ_L 1.41 kPa (×0.249: 0.35)
+UA_P: fat 54.4 (superficial 31.5, deep 11.6) against T-F3 272.7 ± 362.0; fat + muscle 747.7 against T-F3 922.3 ± 390.9 mm/MPa; muscle 693.3; side/normal -0.000; 9 points, pushes 1.76/9.49 mm, ramp 1.12 s, layers crossed 0.01 mm, 4340 nodes, 274 s
+LA_A (median trial: skin 1.26, fat 5.31, muscle 11.32 mm, peak 5.44 N above 0.87 N, ramp 1.03 s, held 1.81 s before); muscle: forearm flexors 1.00 of depth, r 0.2696, l 1.111, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_A: fat 18.6 (superficial 27.8, deep -11.0) against T-F3 85.7 ± 65.6; fat + muscle 254.2 against T-F3 314.5 ± 112.5 mm/MPa; muscle 235.6; side/normal 0.000; 6 points, pushes 4.83/12.37 mm, ramp 1.03 s, layers crossed 0.00 mm, 2576 nodes, 145 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.2696, l 1.031, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_P: fat 0.9 (superficial 0.9, deep 0.9) against T-F3 36.4 ± 39.2; fat + muscle 365.0 against T-F3 263.3 ± 101.6 mm/MPa; muscle 364.1; side/normal -0.000; 7 points, pushes 3.53/9.18 mm, ramp 1.06 s, layers crossed 0.00 mm, 1400 nodes, 128 s
+== RAYON_NUM_THREADS=2 ST5_LIMB=on ST4_SECTION=plane ST7_PROBE=flat ST6_FOREARM=staged (2026-12-01T15:36:58Z)
+PlaneStrain, muscle Prony (ratio each muscle's own, the forearm's staged 0.61, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1, probe flat, square edges
+LA_A median: 66 balances, 1186 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_A done: fat 20.0, fat + muscle 233.2 mm/MPa, 2576 nodes, 104 s
+LA_P median: 58 balances, 2198 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_P done: fat 9.1, fat + muscle 297.3 mm/MPa, 1400 nodes, 115 s
+UA_A median: 71 balances, 1627 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+UA_A done: fat 14.2, fat + muscle 239.2 mm/MPa, 2240 nodes, 118 s
+UA_P median: 66 balances, 2524 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+UA_P done: fat 54.4, fat + muscle 747.7 mm/MPa, 4340 nodes, 264 s
+UA_A (median trial: skin 1.07, fat 4.19, muscle 25.64 mm, peak 5.57 N above 0.83 N, ramp 1.02 s, held 1.74 s before); muscle: biceps 0.50 of depth, r 0.6914, l 1.345, r μ_L 3.62 kPa (×0.249: 0.90); brachialis 0.50 of depth, r 0.2696, l 1.261, r μ_L 1.41 kPa (×0.249: 0.35)
+UA_A: fat 14.2 (superficial 12.1, deep 1.7) against T-F3 62.4 ± 100.7; fat + muscle 239.2 against T-F3 591.0 ± 207.5 mm/MPa; muscle 225.0; side/normal -0.000; 4 points, pushes 2.34/5.89 mm, ramp 1.02 s, layers crossed 0.01 mm, 2240 nodes, 118 s
+UA_P (median trial: skin 1.48, fat 9.13, muscle 27.30 mm, peak 6.72 N above 0.55 N, ramp 1.12 s, held 1.87 s before); muscle: triceps 1.00 of depth, r 0.2696, l 0.801, r μ_L 1.41 kPa (×0.249: 0.35)
+UA_P: fat 54.4 (superficial 31.5, deep 11.6) against T-F3 272.7 ± 362.0; fat + muscle 747.7 against T-F3 922.3 ± 390.9 mm/MPa; muscle 693.3; side/normal -0.000; 9 points, pushes 1.76/9.49 mm, ramp 1.12 s, layers crossed 0.01 mm, 4340 nodes, 264 s
+LA_A (median trial: skin 1.26, fat 5.31, muscle 11.32 mm, peak 5.44 N above 0.87 N, ramp 1.03 s, held 1.81 s before); muscle: forearm flexors 1.00 of depth, r 0.6100, l 1.111, r μ_L 3.19 kPa (×0.249: 0.79)
+LA_A: fat 20.0 (superficial 29.2, deep -10.9) against T-F3 85.7 ± 65.6; fat + muscle 233.2 against T-F3 314.5 ± 112.5 mm/MPa; muscle 213.3; side/normal -0.000; 4 points, pushes 3.88/11.16 mm, ramp 1.03 s, layers crossed 0.01 mm, 2576 nodes, 104 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.6100, l 1.031, r μ_L 3.19 kPa (×0.249: 0.79)
+LA_P: fat 9.1 (superficial 9.1, deep 9.1) against T-F3 36.4 ± 39.2; fat + muscle 297.3 against T-F3 263.3 ± 101.6 mm/MPa; muscle 288.2; side/normal -0.000; 4 points, pushes 2.75/7.90 mm, ramp 1.06 s, layers crossed 0.00 mm, 1400 nodes, 115 s

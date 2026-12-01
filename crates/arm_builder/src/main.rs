@@ -47,6 +47,7 @@ mod tissue;
 mod tissue_forearm;
 mod tissue_overlap;
 mod ulna_length;
+mod ulna_shape;
 mod variants;
 
 use std::path::{Path, PathBuf};
@@ -186,24 +187,14 @@ fn prepared_atlas(root: &Path, spec: &spec::Spec) -> Result<atlas::Atlas, BuildE
                     .into(),
             ));
         }
-        let files = |names: &[String]| -> Result<
-            Vec<(String, biomech::geometry::mesh::TriangleMesh)>,
-            BuildError,
-        > {
-            names
-                .iter()
-                .map(|f| Ok((f.clone(), atlas.mesh(f)?)))
-                .collect()
-        };
-        let mut fixed: Vec<String> = spec.meshes.get("thorax").cloned().unwrap_or_default();
-        for bone in spec.bones.values().filter(|b| b.body == "thorax") {
-            fixed.extend(bone.files.iter().cloned());
+        if spec.ulna_shape.as_ref().is_some_and(|s| s.on) {
+            return Err(BuildError::Spec(
+                "[bone_geometry] multis-mean and [ulna_shape] on: the reshape is of the atlas ulna"
+                    .into(),
+            ));
         }
-        fixed.sort();
-        fixed.dedup();
-        let hand: Vec<String> = spec.meshes.get("hand").cloned().unwrap_or_default();
-        let bones =
-            mean_bones::MeanBones::read(root, &geometry.directory, files(&fixed)?, files(&hand)?)?;
+        let (fixed, hand) = carried_groups(&atlas, spec)?;
+        let bones = mean_bones::MeanBones::read(root, &geometry.directory, fixed, hand)?;
         return atlas.with_bones(Some(bones));
     }
     // Joint round 13: the ulna shortened to the measured ulnar variance.
@@ -273,7 +264,43 @@ fn prepared_atlas(root: &Path, spec: &spec::Spec) -> Result<atlas::Atlas, BuildE
             )));
         }
     }
-    Ok(atlas.with_ulna(ulna))
+    let atlas = atlas.with_ulna(ulna);
+    // Joint round J28 (staged, `[ulna_shape]`): the ulna as built, its shaft
+    // turned to the measured angle against the elbow's axis, the radius and
+    // the hand turned with it, and every other surface and landmark carried
+    // (`crate::ulna_shape`).
+    match spec.ulna_shape.as_ref().filter(|s| s.on) {
+        Some(shape) => {
+            let (fixed, hand) = carried_groups(&atlas, spec)?;
+            let bones = ulna_shape::bones(&atlas, shape, fixed, hand)?;
+            atlas.with_bones(Some(bones))
+        }
+        None => Ok(atlas),
+    }
+}
+
+/// The surfaces of the thorax's bones (which stay) and the hand's (which
+/// move rigidly) when the atlas is carried onto other bones.
+type Surfaces = Vec<(String, biomech::geometry::mesh::TriangleMesh)>;
+
+fn carried_groups(
+    atlas: &atlas::Atlas,
+    spec: &spec::Spec,
+) -> Result<(Surfaces, Surfaces), BuildError> {
+    let files = |names: &[String]| -> Result<Surfaces, BuildError> {
+        names
+            .iter()
+            .map(|f| Ok((f.clone(), atlas.mesh(f)?)))
+            .collect()
+    };
+    let mut fixed: Vec<String> = spec.meshes.get("thorax").cloned().unwrap_or_default();
+    for bone in spec.bones.values().filter(|b| b.body == "thorax") {
+        fixed.extend(bone.files.iter().cloned());
+    }
+    fixed.sort();
+    fixed.dedup();
+    let hand: Vec<String> = spec.meshes.get("hand").cloned().unwrap_or_default();
+    Ok((files(&fixed)?, files(&hand)?))
 }
 
 fn run() -> Result<(), BuildError> {

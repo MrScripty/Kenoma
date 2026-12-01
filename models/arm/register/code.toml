@@ -714,3 +714,37 @@ how = "The deep veins' wall rule: the 0.5 mm sheath of the volume rules (assumed
 why = "No measurement; the atlas bodies' surfaces lie near but not on the nerves, and the same rule as the veins keeps the bundles' readings alike."
 evidence = "constructed only"
 sensitivity = "In the living bed the tissue ground changes the recorded curl's excursions by at most 0.25 mm (tests/nerves.rs, the_bed_moves_with_the_tissue_on_the_recorded_curl)."
+
+# Soft-tissue round ST6: R53a's staged cross-fibre ratio for the forearm's muscles.
+
+[[parameter]]
+key = "code:crates/biomech_arm/src/tissue_viscoelastic.rs::FOREARM_TRANSVERSE_RATIO"
+value = 0.61
+unit = "1"
+quantity = "STAGED (TISSUE_PATH item matrix-anisotropic:forearm; off by default): cross-fibre over along-fibre shear modulus of the relaxed ground substance of the forearm's flexors and extensors"
+derivation = "analogue"
+how = "Flexors DERIVED from yin2018swe, read in abstract only (an ABSTRACT-ONLY INPUT, on the gap list): the relaxed flexor carpi radialis's transverse-scan 2-D shear-wave elastography, E 9.2 +/- 1.6 kPa, 20 adults (10 M, 10 F, so the pooled mean weights the sexes equally; no values by sex); mu_T = E/3 = 3.07 kPa at the scanners' 1000 kg/m3, 3.25 kPa at the model's 1060; r = 3.25 / (5.23 x G'(300 Hz)/G_ref 1.012) = 0.614 (R53a section 3.2), taken as 0.61; band 0.51-0.72 (+/-1 SD). Extensors an ANALOGUE, JUDGED: no cross-fibre measurement of any forearm extensor exists (R53a section 2.1); smith2023mre (MRE, isotropic inversion, sign only) and romano2021 (along-fibre SWE, ECR over FDP by 1.19 in modulus) put the extensors at or above the flexors, so the flexor's value is carried at a factor 1.00 (central) to 1.19; band 0.51-0.86. Brachioradialis, pronator quadratus and the thumb's and index's deep extensors join their compartments by judgement. NOT FITTED to the MULTIS indentation trials, so T-F3 at the forearm stays a check. The default it would replace for the forearm, tissue-spec.toml constants.matrix_transverse_ratio 0.2696, is itself carried from an upper-arm muscle (brachialis; the biceps's 0.6914 is the only other arm ratio measured)."
+why = "The probe on the forearm engages the muscle's cross-fibre shear (R49a section 2); the one cross-fibre measurement of a relaxed forearm muscle is 2.3 times the model's r mu_L at 0.2696 (R53a)."
+evidence = "analogue only"
+sensitivity = "T-F3 at the posterior forearm, plane strain: 398 mm/MPa at 0.2696 against 323 at the staged 0.61 (measured 263 +/- 102); reports/soft-tissue-st6.md section 2."
+[[parameter.candidates]]
+source = "yin2018swe"
+value = "FCR transverse-scan E 9.2 +/- 1.6 kPa (2-D), 9.1 +/- 2.1 (3-D); longitudinal 32.7 +/- 5.2 (2-D)"
+subjects = "20 healthy adults, 10 M and 10 F, 25 +/- 5 y; posture not in the abstract"
+method = "2-D and 3-D shear-wave elastography, transverse and longitudinal scans (abstract only)"
+used = true
+[[parameter.candidates]]
+source = "smith2023mre"
+value = "extensors' shear-wave speed above the flexors' at rest (sign only; no absolute rest values printed)"
+subjects = "13 adults, 11 M and 2 F, 22-35 y"
+method = "MR elastography at 80 Hz, isotropic nonlinear inversion"
+[[parameter.candidates]]
+source = "romano2021"
+value = "ECR 2.51 against FDP 2.30 m/s along the fibres: 1.19 in modulus (different postures)"
+subjects = "27 adults, 15 M and 12 F, 26.5 +/- 3.1 y"
+method = "shear-wave elastography along the fibres (Canon Aplio i800)"
+[[parameter.candidates]]
+source = "gennisson2010"
+value = "brachialis 0.2696 (Table 1), biceps 0.69 from speeds (Table 2): the upper-arm ratios the forearm otherwise carries"
+subjects = "one volunteer, sex not reported"
+method = "supersonic shear imaging along and across the fibres"

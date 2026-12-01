@@ -97,7 +97,16 @@ jobs:
       - name: Install a browser for the laboratory checks
         run: |
           python3 -m pip install "playwright==$PLAYWRIGHT_VERSION"
-          python3 -m playwright install --with-deps chromium-headless-shell
+          # The Ubuntu mirrors sometimes time out on the browser's font packages
+          # (run 46674649449); the same pinned install is retried.
+          for attempt in 1 2 3; do
+            if python3 -m playwright install --with-deps chromium-headless-shell; then
+              exit 0
+            fi
+            echo "browser install failed (attempt ${attempt}); retrying" >&2
+            sleep $((attempt * 30))
+          done
+          exit 1
       - name: Build the book (every cited source registered, laboratories compiled, notices written)
         run: ./book/build.sh
       - name: Load and exercise every laboratory in a real browser

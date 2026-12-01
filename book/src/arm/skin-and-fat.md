@@ -105,9 +105,40 @@ So the block now carries the simulator's own muscle: its bricks, its cross-fibre
 
 Three sites now lie within the people's spread, and the fat alone does at all four. The back of the forearm is too compliant, by 1.3 standard deviations (348 to 398 over four meshes: borderline, but outside on three of them). Its muscles' cross-fibre stiffness has never been measured; the model borrows brachialis's ratio.
 
+**The forearm's own ratio, staged.** One forearm muscle has been measured across its fibres: the flexor carpi radialis of 20 adults, 10 men and 10 women, at 3.25 kPa ([Yin et al. 2018](../appendix/sources.md#yin2018swe); read only in abstract, so its posture and scanner are unknown). On the model's along-fibre 5.23 kPa that is a ratio of 0.61, not 0.27. No extensor has been measured across its fibres. The studies that compare the two groups put the extensors at or above the flexors ([Smith et al. 2023](../appendix/sources.md#smith2023mre); [Romano et al. 2021](../appendix/sources.md#romano2021)), so they take the same 0.61 by analogy. The value comes from outside the probe trials, so the back of the forearm stays a test of the model and not a fit. It is staged (`TISSUE_PATH` item `matrix-anisotropic:forearm`):
+
+| Back of the forearm | Ratio 0.27 (default) | Ratio 0.61 (staged) | Measured |
+|---|---|---|---|
+| Flat block, five meshes (mm/MPa) | 348 to 398 | **310 to 325** | 263 ± 102 |
+| The limb's section | 407 | **330** | |
+
+With its own ratio the back of the forearm passes on every mesh. The biceps and brachialis, which the option leaves alone, still match their cross-fibre measurements. The staged ratio becomes the forearm's default only after the arm's curl has been run with it and breaks no measured check.
+
+Those numbers came from a solver whose tie between sliding layers was later found faulty (below). With the tie fixed and MULTIS's own probe face, the flat block reads 525, 1,003, 294 and 351 mm/MPa at the four sites, and the back of the forearm agrees at both ratios: 338 to 356 at the default and 290 to 299 at the staged, over four meshes. It no longer tells the two ratios apart; the front of the forearm's section does.
+
 The front of the forearm's agreement is not counted. There the trials' "muscle" is 11 mm thick (8 to 17 in most people), while in the model's arm the fascia lies 31 mm from the bones and the membrane between them. The trials' deep boundary there is probably an echo inside the muscle, between the superficial and deep finger flexors, not bone. The block holds a rigid floor at 11 mm, which the arm does not have, and a check that passes because of a fault in the model does not pass.
 
-**Does the limb's shape matter?** A flat block on a flat bone is not an arm. The model also lays the same layers round a section of its own arm, taken from its labelled volume. The bones are held, and in the forearm the membrane between them too. The deep fascia is built stretched to hold the compartments' resting pressure, and the septa tie it to the bone either side. The arm lies on a table on the far side. With that shape the back of the upper arm still agrees (860 against 922 ± 391), and the back of the forearm is still too compliant (404). The front of the forearm, with its full depth of muscle, did not reach a balance in the solver, so that site is unresolved.
+**Does the limb's shape matter?** A flat block on a flat bone is not an arm. The model also lays the same layers round a section of its own arm, taken from its labelled volume. The bones are held, and in the forearm the membrane between them too. The deep fascia is built stretched to hold the compartments' resting pressure, and the septa tie it to the bone either side. The arm lies on a table on the far side.
+
+At first the two front sections gave no reading at all. Their press runs deep (to 13 mm on the front of the forearm, over 31 mm of soft muscle), the skin slides millimetres across the probe's face, and the press reached its peak only after the superficial fat had passed straight through the deep fat. No tissue does that. Three faults of the solver were behind it.
+- **The tie between the two fat layers assumed a small slide.** Each point of the superficial fat was held against a fixed plane through the nearest point of the deep fat, renewed once a step. Over a step the fat slid millimetres over a curved surface, the plane drifted up to a millimetre from it, and points that ended more than a millimetre away were let go. Renewing the planes again and again does not settle either: for a frictionless slide, the surface's curve is the only thing that holds a point in place, and a plane has none.
+- **Searched afresh at every step of the solver,** the nearest point keeps the layers together, but the solver crawled. A surface built of triangles bends only at their edges, and the stiffness the solver was given left that bend out. With it (a point on an edge is held in both directions across the edge, a point at a corner in all three), each press reaches its peak in about thirty steps.
+- **The tie held one way.** The superficial fat's nodes were held on the deep fat's surface, but nothing kept the deep fat's nodes out of the superficial fat, and its folds passed up between them by up to 1.5 mm, away from the probe's centre line where the earlier check looked. Each pair of sliding layers is now also kept apart the other way, by a contact that acts only once a node is 0.05 mm through, and the check reads the whole section.
+
+**And the probe has no square edges.** MULTIS placed meshes of its two probes in its own models ([MULTIS's probe meshes](../appendix/sources.md#multis-probe-stl)). Across the limb neither face is flat: the narrow probe's lens rises 0.2 mm over its middle 7 mm, then its edges round over at a radius of 3 to 6 mm into flanks at 50 to 65°. The model's probe now has that face, fitted to within 0.1 mm. Its pressure is still the force over the nominal 45 by 8 mm, as the trials were read.
+
+With all of that, every section reaches its peak, the layers never pass more than 0.06 mm into each other, and both front sections are counted:
+
+| Site (the limb's section) | Fat + muscle, model (mm/MPa) | With the forearm's staged ratio | Measured |
+|---|---|---|---|
+| Front of the upper arm | **301** | 301 | 591 ± 208 |
+| Back of the upper arm | 544 | 544 | 922 ± 391 |
+| Front of the forearm | **197** | 238 | 315 ± 113 |
+| Back of the forearm | 326 | 296 | 263 ± 102 |
+
+- **The front of the upper arm fails, too stiff** (1.4 standard deviations), though the flat block agrees there (525). The section's tensed fascia, its septa and the bone it rests on carry the probe; each is a judgement of the model's, not a measurement.
+- **The front of the forearm fails at the default ratio and agrees with the forearm's own** (238). Its fat thins too little under either (15 against 86 ± 66 mm/MPa).
+- **The back of the forearm now agrees at both ratios**, on the flat block (351 and 294) and on its section. Part of its earlier miss was the tie's fault, not the borrowed ratio's.
 
 **A check of the muscle itself.** The same cross-fibre modulus can be measured directly, by timing a shear wave with the ultrasound probe turned across the fibres. In the trials' posture (lying down, arm straight, palm up) the biceps gives 2.4 to 6.5 kPa (two scanners in 24 people, 18 women and 6 men, pooled, [Vuorenmaa et al. 2022](../appendix/sources.md#vuorenmaa2022); and one volunteer, [Gennisson et al. 2010](../appendix/sources.md#gennisson2010)), and brachialis 1.1 to 3.4 kPa (the one volunteer). The wave's mode measures the modulus across the fibres ([Ngo et al. 2022](../appendix/sources.md#ngo2022)). At the waves' frequency the model's biceps has 3.7 kPa and its brachialis 1.4 kPa, both inside.
 
@@ -151,7 +182,7 @@ What the skin does to the arm's girth when the elbow bends (+6.6 ± 3.0 % at mid
 
 ## 10. Why it is staged
 
-The model's rule for a new part ([What the model leaves out](limits.md)) is that it becomes the default only when it meets every measured check it can be compared with and breaks none the model passed before. The skin and fat still fail checks. With the simulator's own muscle the probe agrees at the upper arm, but the back of the forearm thins too much and the front of the forearm is unresolved. The slip through the fat passes at the model's share but fails at the top of its range. The pads lie too far down the arm, and the fossa's fat is about three times the donors'. So they stay staged, switched on by `TISSUE_SOFT=skin` (or `pads`, or `all`) in the measurements.
+The model's rule for a new part ([What the model leaves out](limits.md)) is that it becomes the default only when it meets every measured check it can be compared with and breaks none the model passed before. The skin and fat still fail checks. On the flat block the probe agrees at three sites (the fourth stands on a floor the arm does not have). On the limb's sections the front of the upper arm is too stiff, and the front of the forearm too stiff at the default ratio; it agrees with the staged forearm ratio, which waits for its confirming run in the curl. The slip through the fat passes at the model's share but fails at the top of its range. The pads lie too far down the arm, and the fossa's fat is about three times the donors'. So they stay staged, switched on by `TISSUE_SOFT=skin` (or `pads`, or `all`) in the measurements.
 
 ## Summary
 
@@ -159,4 +190,5 @@ The model's rule for a new part ([What the model leaves out](limits.md)) is that
 - The model's skin is built stretched more along its fibres (1.08) than across them (1.05), as excised skin shrinks; it holds 29 and 19 N/m, inside the measured leads' wide 5.6 to 130.
 - The skin's stiff direction, pooled over the studies at the model's posture with the sexes weighted equally, is 39.4° from the limb's axis.
 - Fat is built in two layers split at the membranous layer, halfway through the fat as the ultrasound of 95 people shows; the superficial layer slides on the deep one, which is why living fat slips inside itself.
-- The fat's stiffness, 6.33 kPa, comes from 95 people pressed with a probe; the trials barely fix it. With the simulator's own muscle (stiffer along its fibres than across, softening over the second the press takes) the probe agrees at three of four sites without any fitting; the back of the forearm thins too much.
+- The fat's stiffness, 6.33 kPa, comes from 95 people pressed with a probe; the trials barely fix it. With the simulator's own muscle (stiffer along its fibres than across, softening over the second the press takes) and MULTIS's own probe face, the flat block agrees at every site it can be read at, without any fitting. Laid round the limb's own sections, the front of the upper arm is too stiff, and the front of the forearm agrees only with its muscles' own measured cross-fibre ratio (0.61, from one forearm flexor in 20 people, staged).
+- The two fat layers slide on each other but never pass through each other: the solver holds the superficial layer on the deep one's surface as it bends, and keeps the deep one from passing up through it.

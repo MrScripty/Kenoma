@@ -1,0 +1,1243 @@
+{
+ "humeral": {
+  "supraspinatus": {
+   "n": 6,
+   "men": 4,
+   "women": 2,
+   "stat": {
+    "proximal": {
+     "sex_equal": 23.381216909259063,
+     "male": 25.71731786554018,
+     "female": 21.045115952977945,
+     "sd": 7.273980822568659
+    },
+    "anterior": {
+     "sex_equal": 2.1624333515604075,
+     "male": 2.5964676441118364,
+     "female": 1.7283990590089786,
+     "sd": 7.316351443799942
+    },
+    "lateral": {
+     "sex_equal": 7.259250482460152,
+     "male": 2.897471036071661,
+     "female": 11.621029928848642,
+     "sd": 11.860951132984713
+    },
+    "proximal_fraction": {
+     "sex_equal": 0.08151671375915255,
+     "male": 0.08879851683075607,
+     "female": 0.07423491068754903,
+     "sd": 0.024104333045349893
+    }
+   },
+   "model": {
+    "atlas": {
+     "model": {
+      "proximal": 13.010230715079912,
+      "anterior": 10.29183257021486,
+      "lateral": 18.934849261493852,
+      "proximal_fraction": 0.04884393764460758
+     },
+     "z_proximal": -1.4257648524452458,
+     "z_anterior": 1.1111274904028166,
+     "z_lateral": 0.9843728928757192,
+     "proposed_proximal_mm_on_this_bone": 23.381216909259063,
+     "distance_mm": 17.60579714597119
+    },
+    "mean": {
+     "model": {
+      "proximal": 12.371675902214516,
+      "anterior": 13.306679973516646,
+      "lateral": 19.934596386616242,
+      "proximal_fraction": 0.04506546709317802
+     },
+     "z_proximal": -1.5135510081200283,
+     "z_anterior": 1.52319728044231,
+     "z_lateral": 1.0686618435604702,
+     "proposed_proximal_mm_on_this_bone": 23.381216909259063,
+     "distance_mm": 20.151144378093893
+    }
+   }
+  },
+  "infraspinatus": {
+   "n": 6,
+   "men": 4,
+   "women": 2,
+   "stat": {
+    "proximal": {
+     "sex_equal": 13.130967100674496,
+     "male": 13.835004452649235,
+     "female": 12.426929748699756,
+     "sd": 5.248255616355583
+    },
+    "anterior": {
+     "sex_equal": -16.296540833080467,
+     "male": -16.161875934405284,
+     "female": -16.43120573175565,
+     "sd": 5.462507984786773
+    },
+    "lateral": {
+     "sex_equal": 9.657938071743816,
+     "male": 11.021281622061238,
+     "female": 8.294594521426394,
+     "sd": 6.69502327518171
+    },
+    "proximal_fraction": {
+     "sex_equal": 0.04563043756374904,
+     "male": 0.04751875351886041,
+     "female": 0.043742121608637684,
+     "sd": 0.016819444042232987
+    }
+   },
+   "model": {
+    "atlas": {
+     "model": {
+      "proximal": 4.902011826340274,
+      "anterior": -13.09222311093896,
+      "lateral": 14.550724511880459,
+      "proximal_fraction": 0.018403483014438046
+     },
+     "z_proximal": -1.5679410219063326,
+     "z_anterior": 0.586601929199118,
+     "z_lateral": 0.7308094742962409,
+     "proposed_proximal_mm_on_this_bone": 13.130967100674496,
+     "distance_mm": 10.095678091154063
+    },
+    "mean": {
+     "model": {
+      "proximal": 4.8994821679481415,
+      "anterior": -14.253543408742491,
+      "lateral": 14.71526127500221,
+      "proximal_fraction": 0.017847012333531705
+     },
+     "z_proximal": -1.5684230217510524,
+     "z_anterior": 0.37400355844380956,
+     "z_lateral": 0.7553854550447596,
+     "proposed_proximal_mm_on_this_bone": 13.130967100674496,
+     "distance_mm": 9.874598759229073
+    }
+   }
+  },
+  "teres_minor": {
+   "n": 7,
+   "men": 5,
+   "women": 2,
+   "stat": {
+    "proximal": {
+     "sex_equal": -13.18974370940408,
+     "male": -14.184440921799943,
+     "female": -12.195046497008219,
+     "sd": 5.919932534430176
+    },
+    "anterior": {
+     "sex_equal": -14.128163599902837,
+     "male": -10.901411527236371,
+     "female": -17.354915672569305,
+     "sd": 5.417648005571087
+    },
+    "lateral": {
+     "sex_equal": 11.228773588890936,
+     "male": 14.713757506315948,
+     "female": 7.743789671465923,
+     "sd": 8.122918875860455
+    },
+    "proximal_fraction": {
+     "sex_equal": -0.04588281314145201,
+     "male": -0.048623087073066354,
+     "female": -0.043142539209837676,
+     "sd": 0.02040754784022027
+    }
+   },
+   "model": {
+    "atlas": {
+     "model": {
+      "proximal": -4.73787821643866,
+      "anterior": 0.2787900603765934,
+      "lateral": 23.53365556635038,
+      "proximal_fraction": -0.017787280889895663
+     },
+     "z_proximal": 1.427696252247739,
+     "z_anterior": 2.659263511668614,
+     "z_lateral": 1.5148350199614662,
+     "proposed_proximal_mm_on_this_bone": -13.18974370940408,
+     "distance_mm": 20.746191567606445
+    },
+    "mean": {
+     "model": {
+      "proximal": -5.4827443929556825,
+      "anterior": -0.35382152879998463,
+      "lateral": 24.79902416584563,
+      "proximal_fraction": -0.019971622193628847
+     },
+     "z_proximal": 1.3018728290609205,
+     "z_anterior": 2.542494834832088,
+     "z_lateral": 1.6706125943572478,
+     "proposed_proximal_mm_on_this_bone": -13.18974370940408,
+     "distance_mm": 20.815427900401886
+    }
+   }
+  },
+  "subscapularis": {
+   "n": 6,
+   "men": 4,
+   "women": 2,
+   "stat": {
+    "proximal": {
+     "sex_equal": -6.8896701737350945,
+     "male": -2.797633727631815,
+     "female": -10.981706619838373,
+     "sd": 7.511560723140506
+    },
+    "anterior": {
+     "sex_equal": 22.956535336935083,
+     "male": 25.66341747452439,
+     "female": 20.24965319934578,
+     "sd": 7.208788454936207
+    },
+    "lateral": {
+     "sex_equal": -1.4660135287343974,
+     "male": -5.494884388252682,
+     "female": 2.5628573307838876,
+     "sd": 7.356649626177067
+    },
+    "proximal_fraction": {
+     "sex_equal": -0.02473681408638301,
+     "male": -0.010581178844245857,
+     "female": -0.038892449328520165,
+     "sd": 0.026586781828288063
+    }
+   },
+   "model": {
+    "atlas": {
+     "model": {
+      "proximal": -5.090993236554534,
+      "anterior": 15.997893530847543,
+      "lateral": -7.701631144246419,
+      "proximal_fraction": -0.019112970526123468
+     },
+     "z_proximal": 0.2394544893499246,
+     "z_anterior": -0.9652997656385132,
+     "z_lateral": -0.8476165010392649,
+     "proposed_proximal_mm_on_this_bone": -6.8896701737350945,
+     "distance_mm": 9.515296188593307
+    },
+    "mean": {
+     "model": {
+      "proximal": -6.38116523932959,
+      "anterior": 17.283671181453617,
+      "lateral": -10.391238404336661,
+      "proximal_fraction": -0.023244239049106056
+     },
+     "z_proximal": 0.06769630881621945,
+     "z_anterior": -0.7869372490181733,
+     "z_lateral": -1.2132186972509549,
+     "proposed_proximal_mm_on_this_bone": -6.8896701737350945,
+     "distance_mm": 10.58771004868053
+    }
+   }
+  },
+  "deltoid_clavicular": {
+   "n": 6,
+   "men": 4,
+   "women": 2,
+   "stat": {
+    "proximal": {
+     "sex_equal": -96.46437790848239,
+     "male": -92.09882375078804,
+     "female": -100.82993206617674,
+     "sd": 19.17717183505804
+    },
+    "anterior": {
+     "sex_equal": 11.061491844847245,
+     "male": 14.96913320459595,
+     "female": 7.15385048509854,
+     "sd": 6.874675090155656
+    },
+    "lateral": {
+     "sex_equal": 12.276057441975892,
+     "male": 12.606584603309807,
+     "female": 11.945530280641977,
+     "sd": 4.288460122854995
+    },
+    "proximal_fraction": {
+     "sex_equal": -0.33636677125142367,
+     "male": -0.3174288941620855,
+     "female": -0.35530464834076186,
+     "sd": 0.061698021865446165
+    }
+   },
+   "model": {
+    "atlas": {
+     "model": {
+      "proximal": -105.42267869726743,
+      "anterior": 12.657390189465373,
+      "lateral": 17.552052467526533,
+      "proximal_fraction": -0.3957853521112752
+     },
+     "z_proximal": -0.9630548770175199,
+     "z_anterior": 0.23214163923229042,
+     "z_lateral": 1.2302772730548803,
+     "proposed_proximal_mm_on_this_bone": -89.5957514873019,
+     "distance_mm": 16.75931502017721
+    },
+    "mean": {
+     "model": {
+      "proximal": -108.61876636322133,
+      "anterior": 10.932847328682229,
+      "lateral": 10.886685894283985,
+      "proximal_fraction": -0.3956582341740096
+     },
+     "z_proximal": -0.9609945526599118,
+     "z_anterior": -0.0187128139843629,
+     "z_lateral": -0.3239791225496922,
+     "proposed_proximal_mm_on_this_bone": -92.34167416023286,
+     "distance_mm": 16.33678772873245
+    }
+   }
+  },
+  "deltoid_acromial": {
+   "n": 7,
+   "men": 5,
+   "women": 2,
+   "stat": {
+    "proximal": {
+     "sex_equal": -101.91276305695115,
+     "male": -99.44260383705698,
+     "female": -104.38292227684533,
+     "sd": 6.832388804628606
+    },
+    "anterior": {
+     "sex_equal": 7.32152601470135,
+     "male": 9.986838043242718,
+     "female": 4.656213986159981,
+     "sd": 7.18218701006289
+    },
+    "lateral": {
+     "sex_equal": 11.762985355578763,
+     "male": 11.709531191144213,
+     "female": 11.816439520013315,
+     "sd": 5.100461435299638
+    },
+    "proximal_fraction": {
+     "sex_equal": -0.3540467702653827,
+     "male": -0.3399161349603992,
+     "female": -0.36817740557036627,
+     "sd": 0.021768855238364488
+    }
+   },
+   "model": {
+    "atlas": {
+     "model": {
+      "proximal": -105.49418537002899,
+      "anterior": 8.998997139221686,
+      "lateral": 17.74613375383308,
+      "proximal_fraction": -0.3960538075708306
+     },
+     "z_proximal": -1.929685178456995,
+     "z_anterior": 0.2335599340660509,
+     "z_lateral": 1.1730602170316822,
+     "proposed_proximal_mm_on_this_bone": -94.30505375297186,
+     "distance_mm": 12.798774959853002
+    },
+    "mean": {
+     "model": {
+      "proximal": -108.68233866840988,
+      "anterior": 7.102255026777575,
+      "lateral": 10.706915343386175,
+      "proximal_fraction": -0.39588980471062535
+     },
+     "z_proximal": -1.9221513482022825,
+     "z_anterior": -0.030529835496702643,
+     "z_lateral": -0.20705381769650555,
+     "proposed_proximal_mm_on_this_bone": -97.1953067055235,
+     "distance_mm": 11.537558968567431
+    }
+   }
+  },
+  "deltoid_spinal": {
+   "n": 7,
+   "men": 5,
+   "women": 2,
+   "stat": {
+    "proximal": {
+     "sex_equal": -102.41159388755469,
+     "male": -102.33472295930518,
+     "female": -102.4884648158042,
+     "sd": 5.779561818919858
+    },
+    "anterior": {
+     "sex_equal": -1.6490656456587747,
+     "male": -0.29856366048568994,
+     "female": -2.9995676308318595,
+     "sd": 5.825888220624158
+    },
+    "lateral": {
+     "sex_equal": 12.771142330020067,
+     "male": 13.299564686600046,
+     "female": 12.242719973440089,
+     "sd": 5.090782093635041
+    },
+    "proximal_fraction": {
+     "sex_equal": -0.356266594992394,
+     "male": -0.3507483812172043,
+     "female": -0.3617848087675837,
+     "sd": 0.028974455561075686
+    }
+   },
+   "model": {
+    "atlas": {
+     "model": {
+      "proximal": -124.31913080031383,
+      "anterior": -0.9407268599081142,
+      "lateral": 20.20203368541877,
+      "proximal_fraction": -0.46672776262177496
+     },
+     "z_proximal": -3.8123638732930885,
+     "z_anterior": 0.12158468527478414,
+     "z_lateral": 1.4596757862980383,
+     "proposed_proximal_mm_on_this_bone": -94.89633351537742,
+     "distance_mm": 30.354915421420618
+    },
+    "mean": {
+     "model": {
+      "proximal": -127.55452019882316,
+      "anterior": -2.2460937175991464,
+      "lateral": 14.445603188924885,
+      "proximal_fraction": -0.4646342240162657
+     },
+     "z_proximal": -3.7401092419300843,
+     "z_anterior": -0.1024784632542107,
+     "z_lateral": 0.32892015963487825,
+     "proposed_proximal_mm_on_this_bone": -97.8047079578288,
+     "distance_mm": 29.802878888810504
+    }
+   }
+  },
+  "pectoralis_major": {
+   "n": 7,
+   "men": 5,
+   "women": 2,
+   "stat": {
+    "proximal": {
+     "sex_equal": -76.88514007586559,
+     "male": -69.32215972758334,
+     "female": -84.44812042414785,
+     "sd": 12.907774935426456
+    },
+    "anterior": {
+     "sex_equal": 14.597451091857979,
+     "male": 18.733737210927597,
+     "female": 10.46116497278836,
+     "sd": 6.745343515481355
+    },
+    "lateral": {
+     "sex_equal": 9.17171719985717,
+     "male": 7.046101994401042,
+     "female": 11.297332405313298,
+     "sd": 5.5425043939400895
+    },
+    "proximal_fraction": {
+     "sex_equal": -0.2673282051660893,
+     "male": -0.23706871040928465,
+     "female": -0.29758769992289397,
+     "sd": 0.04545927585024784
+    }
+   },
+   "model": {
+    "atlas": {
+     "model": {
+      "proximal": -60.153813108863936,
+      "anterior": 12.342355854619173,
+      "lateral": 7.212852527113,
+      "proximal_fraction": -0.22583374276131588
+     },
+     "z_proximal": 0.912783180741036,
+     "z_anterior": -0.3343188129801095,
+     "z_lateral": -0.3534259124604212,
+     "proposed_proximal_mm_on_this_bone": -71.20641360173005,
+     "distance_mm": 11.449130228539044
+    },
+    "mean": {
+     "model": {
+      "proximal": -62.136250427279265,
+      "anterior": 10.642528279460105,
+      "lateral": 2.0767180417411892,
+      "proximal_fraction": -0.22633951705951086
+     },
+     "z_proximal": 0.9016573040363316,
+     "z_anterior": -0.5863189626029959,
+     "z_lateral": -1.280107087668404,
+     "proposed_proximal_mm_on_this_bone": -73.38874147243048,
+     "distance_mm": 13.878003538942476
+    }
+   }
+  },
+  "latissimus_dorsi": {
+   "n": 7,
+   "men": 5,
+   "women": 2,
+   "stat": {
+    "proximal": {
+     "sex_equal": -41.20397515182043,
+     "male": -42.21995040197938,
+     "female": -40.187999901661485,
+     "sd": 9.324204185155581
+    },
+    "anterior": {
+     "sex_equal": 14.5145944745172,
+     "male": 17.311610449510763,
+     "female": 11.717578499523636,
+     "sd": 5.226446825277479
+    },
+    "lateral": {
+     "sex_equal": 1.652220956400447,
+     "male": -1.5712570362108267,
+     "female": 4.875698949011721,
+     "sd": 4.25264612046447
+    },
+    "proximal_fraction": {
+     "sex_equal": -0.14405471688600657,
+     "male": -0.14624001799071812,
+     "female": -0.14186941578129503,
+     "sd": 0.038445523535067846
+    }
+   },
+   "model": {
+    "atlas": {
+     "model": {
+      "proximal": -33.444240328776594,
+      "anterior": 7.402262070907312,
+      "lateral": -6.233231750839164,
+      "proximal_fraction": -0.12555875640980135
+     },
+     "z_proximal": 0.4810952947313684,
+     "z_anterior": -1.3608351220969868,
+     "z_lateral": -1.854246152599777,
+     "proposed_proximal_mm_on_this_bone": -38.37088475378838,
+     "distance_mm": 11.70630009473751
+    },
+    "mean": {
+     "model": {
+      "proximal": -35.1439916678091,
+      "anterior": 6.959119053262242,
+      "lateral": -10.367322064846773,
+      "proximal_fraction": -0.1280166416051263
+     },
+     "z_proximal": 0.41716365928145693,
+     "z_anterior": -1.4456237045621958,
+     "z_lateral": -2.826368026111342,
+     "proposed_proximal_mm_on_this_bone": -39.546872238426886,
+     "distance_mm": 14.864049939364579
+    }
+   }
+  },
+  "teres_major": {
+   "n": 7,
+   "men": 5,
+   "women": 2,
+   "stat": {
+    "proximal": {
+     "sex_equal": -60.246401338272726,
+     "male": -61.055628898952705,
+     "female": -59.43717377759275,
+     "sd": 9.83532294988979
+    },
+    "anterior": {
+     "sex_equal": 7.998359547749733,
+     "male": 7.435443024217911,
+     "female": 8.561276071281556,
+     "sd": 4.299543937151337
+    },
+    "lateral": {
+     "sex_equal": -4.605444932093084,
+     "male": -5.4425562663262195,
+     "female": -3.7683335978599475,
+     "sd": 4.8864902966422905
+    },
+    "proximal_fraction": {
+     "sex_equal": -0.2098542873451068,
+     "male": -0.2100621614756612,
+     "female": -0.2096464132145524,
+     "sd": 0.03791810529098277
+    }
+   },
+   "model": {
+    "atlas": {
+     "model": {
+      "proximal": -42.190434936271785,
+      "anterior": 0.6529165836628764,
+      "lateral": -5.1501299159429195,
+      "proximal_fraction": -0.15839434506242533
+     },
+     "z_proximal": 1.3571337989537953,
+     "z_anterior": -1.7084237471366743,
+     "z_lateral": -0.1114675259304436,
+     "proposed_proximal_mm_on_this_bone": -55.89747318846511,
+     "distance_mm": 15.56069123520468
+    },
+    "mean": {
+     "model": {
+      "proximal": -44.139042622621375,
+      "anterior": -0.9534898580373865,
+      "lateral": -9.900660646223617,
+      "proximal_fraction": -0.16078230536883611
+     },
+     "z_proximal": 1.294157015486224,
+     "z_anterior": -2.082046267381133,
+     "z_lateral": -1.0836439638014006,
+     "proposed_proximal_mm_on_this_bone": -57.610614006414615,
+     "distance_mm": 17.01934642669051
+    }
+   }
+  },
+  "coracobrachialis": {
+   "n": 7,
+   "men": 5,
+   "women": 2,
+   "stat": {
+    "proximal": {
+     "sex_equal": -135.4909343019039,
+     "male": -136.24186090334314,
+     "female": -134.74000770046467,
+     "sd": 14.048099309631052
+    },
+    "anterior": {
+     "sex_equal": 4.1484091437932085,
+     "male": 5.397788984559574,
+     "female": 2.8990293030268433,
+     "sd": 3.5648440958424437
+    },
+    "lateral": {
+     "sex_equal": -8.485380054323906,
+     "male": -8.852220063137718,
+     "female": -8.118540045510095,
+     "sd": 4.549141487163728
+    },
+    "proximal_fraction": {
+     "sex_equal": -0.47081817440351237,
+     "male": -0.4664733147387894,
+     "female": -0.47516303406823535,
+     "sd": 0.05038074198414607
+    }
+   },
+   "model": {
+    "atlas": {
+     "model": {
+      "proximal": -123.635078476225,
+      "anterior": 1.3333124986622749,
+      "lateral": 0.21415082183222367,
+      "proximal_fraction": -0.46415964451571273
+     },
+     "z_proximal": 0.13216418864761753,
+     "z_anterior": -0.7896829621284378,
+     "z_lateral": 1.9123456372380414,
+     "proposed_proximal_mm_on_this_bone": -125.40866623841256,
+     "distance_mm": 9.314087187524215
+    },
+    "mean": {
+     "model": {
+      "proximal": -127.03026617523513,
+      "anterior": -1.634976685176956,
+      "lateral": -9.445810883933742,
+      "proximal_fraction": -0.46272455934066237
+     },
+     "z_proximal": 0.16064898499106905,
+     "z_anterior": -1.6223390626577836,
+     "z_lateral": -0.21112353447785143,
+     "proposed_proximal_mm_on_this_bone": -129.25217995741846,
+     "distance_mm": 6.269519908306712
+    }
+   }
+  }
+ },
+ "scapular": {
+  "deltoid_clavicular": {
+   "n": 6,
+   "men": 4,
+   "stat": {
+    "forward": {
+     "sex_equal": 57.61420957211666,
+     "sd": 5.816455826861776
+    },
+    "up": {
+     "sex_equal": 29.016838799778903,
+     "sd": 6.142281214177944
+    },
+    "lateral": {
+     "sex_equal": -27.970863979501416,
+     "sd": 4.0774581746628025
+    },
+    "lateral_fraction": {
+     "sex_equal": -0.22163042032643598,
+     "sd": 0.02879106276041785
+    }
+   },
+   "model_atlas": {
+    "forward": 54.73875972601021,
+    "up": 29.4932779861482,
+    "lateral": -27.196847314720692,
+    "lateral_fraction": -0.24004278300724355
+   },
+   "z": {
+    "forward": -0.49436459790976794,
+    "up": 0.07756713992019044,
+    "lateral_fraction": -0.6395166039553429
+   }
+  },
+  "deltoid_acromial": {
+   "n": 7,
+   "men": 5,
+   "stat": {
+    "forward": {
+     "sex_equal": 32.07593705886219,
+     "sd": 11.339601956863644
+    },
+    "up": {
+     "sex_equal": 14.763068294076444,
+     "sd": 6.546799801961917
+    },
+    "lateral": {
+     "sex_equal": 0.15537246484065637,
+     "sd": 7.147857210156245
+    },
+    "lateral_fraction": {
+     "sex_equal": 0.0022156331720887363,
+     "sd": 0.056580240447869926
+    }
+   },
+   "model_atlas": {
+    "forward": 25.937431070885413,
+    "up": 10.991272176044568,
+    "lateral": 8.028484723988214,
+    "lateral_fraction": 0.07086041239177594
+   },
+   "z": {
+    "forward": -0.5413334622615439,
+    "up": -0.5761282202186112,
+    "lateral_fraction": 1.213228835302192
+   }
+  },
+  "deltoid_spinal": {
+   "n": 7,
+   "men": 5,
+   "stat": {
+    "forward": {
+     "sex_equal": -4.6150761221982375,
+     "sd": 4.6721177384434185
+    },
+    "up": {
+     "sex_equal": 4.5037979761222084,
+     "sd": 4.611514210745402
+    },
+    "lateral": {
+     "sex_equal": -44.3122803602856,
+     "sd": 9.839725281279424
+    },
+    "lateral_fraction": {
+     "sex_equal": -0.3532743749462166,
+     "sd": 0.07412582028586806
+    }
+   },
+   "model_atlas": {
+    "forward": -2.228687512487891,
+    "up": 0.9316241355659027,
+    "lateral": -41.986414900643474,
+    "lateral_fraction": -0.3705773601115929
+   },
+   "z": {
+    "forward": 0.5107723613372391,
+    "up": -0.7746205860610157,
+    "lateral_fraction": -0.23342723356917908
+   }
+  },
+  "supraspinatus": {
+   "n": 6,
+   "men": 4,
+   "stat": {
+    "forward": {
+     "sex_equal": 15.136325651179071,
+     "sd": 6.493291276672418
+    },
+    "up": {
+     "sex_equal": 20.757026923186366,
+     "sd": 4.937976010280106
+    },
+    "lateral": {
+     "sex_equal": -86.72231683195983,
+     "sd": 12.336242336256145
+    },
+    "lateral_fraction": {
+     "sex_equal": -0.6854420112044597,
+     "sd": 0.05608682464877865
+    }
+   },
+   "model_atlas": {
+    "forward": 15.002246083034482,
+    "up": 8.054787689360902,
+    "lateral": -56.20426636544458,
+    "lateral_fraction": -0.4960658990771808
+   },
+   "z": {
+    "forward": -0.02064893787011816,
+    "up": -2.5723574208099347,
+    "lateral_fraction": 3.3764812558594857
+   }
+  },
+  "infraspinatus": {
+   "n": 6,
+   "men": 4,
+   "stat": {
+    "forward": {
+     "sex_equal": 1.1252574483893403,
+     "sd": 2.8337105439252195
+    },
+    "up": {
+     "sex_equal": -38.557530766925595,
+     "sd": 6.2380121575390906
+    },
+    "lateral": {
+     "sex_equal": -103.55434918621835,
+     "sd": 9.214558975653977
+    },
+    "lateral_fraction": {
+     "sex_equal": -0.8220273889601264,
+     "sd": 0.06537479033445802
+    }
+   },
+   "model_atlas": {
+    "forward": 4.1761608698778545,
+    "up": -38.573047726394165,
+    "lateral": -84.50457330007964,
+    "lateral_fraction": -0.7458479549874638
+   },
+   "z": {
+    "forward": 1.0766461055907433,
+    "up": -0.0024874846468224436,
+    "lateral_fraction": 1.1652723256614348
+   }
+  },
+  "teres_minor": {
+   "n": 7,
+   "men": 5,
+   "stat": {
+    "forward": {
+     "sex_equal": 10.738442842675093,
+     "sd": 3.5284579991440412
+    },
+    "up": {
+     "sex_equal": -57.956294424947316,
+     "sd": 8.367591584002295
+    },
+    "lateral": {
+     "sex_equal": -63.21677559180637,
+     "sd": 10.974196451517395
+    },
+    "lateral_fraction": {
+     "sex_equal": -0.5011634742340453,
+     "sd": 0.05821661342583435
+    }
+   },
+   "model_atlas": {
+    "forward": 13.937994693001919,
+    "up": -58.08796521383245,
+    "lateral": -57.79122898753066,
+    "lateral_fraction": -0.5100726300752927
+   },
+   "z": {
+    "forward": 0.9067847346072975,
+    "up": -0.015735804928250555,
+    "lateral_fraction": -0.1530345947140556
+   }
+  },
+  "subscapularis": {
+   "n": 6,
+   "men": 4,
+   "stat": {
+    "forward": {
+     "sex_equal": 8.757614242738772,
+     "sd": 3.9989575195623734
+    },
+    "up": {
+     "sex_equal": -43.40336687925668,
+     "sd": 6.955309908421789
+    },
+    "lateral": {
+     "sex_equal": -99.61887034926133,
+     "sd": 15.488957820757639
+    },
+    "lateral_fraction": {
+     "sex_equal": -0.7884857898545259,
+     "sd": 0.08327299534277481
+    }
+   },
+   "model_atlas": {
+    "forward": 15.134336060420551,
+    "up": -17.029036042141076,
+    "lateral": -85.89248552082238,
+    "lateral_fraction": -0.7580978421961375
+   },
+   "z": {
+    "forward": 1.5945960382143838,
+    "up": 3.7919706216369207,
+    "lateral_fraction": 0.3649195940809277
+   }
+  },
+  "teres_major": {
+   "n": 7,
+   "men": 5,
+   "stat": {
+    "forward": {
+     "sex_equal": -0.7688825139678229,
+     "sd": 7.5660648847872025
+    },
+    "up": {
+     "sex_equal": -95.24982728635696,
+     "sd": 9.27860950039014
+    },
+    "lateral": {
+     "sex_equal": -104.50202940483759,
+     "sd": 10.051462773126122
+    },
+    "lateral_fraction": {
+     "sex_equal": -0.8337445357011368,
+     "sd": 0.09008909260909387
+    }
+   },
+   "model_atlas": {
+    "forward": -0.08101146223938294,
+    "up": -99.6553789286578,
+    "lateral": -99.72957039227286,
+    "lateral_fraction": -0.8802256874869626
+   },
+   "z": {
+    "forward": 0.0909152990627289,
+    "up": -0.4748073126814524,
+    "lateral_fraction": -0.5159464974024374
+   }
+  },
+  "coracobrachialis": {
+   "n": 7,
+   "men": 5,
+   "stat": {
+    "forward": {
+     "sex_equal": 68.69674031005815,
+     "sd": 7.012207707354502
+    },
+    "up": {
+     "sex_equal": -7.802676435829079,
+     "sd": 7.184936153237652
+    },
+    "lateral": {
+     "sex_equal": -21.4086690964651,
+     "sd": 6.117699497507475
+    },
+    "lateral_fraction": {
+     "sex_equal": -0.16930620687947848,
+     "sd": 0.04182925570292151
+    }
+   },
+   "model_atlas": {
+    "forward": 70.18415011256654,
+    "up": 0.11862829339750292,
+    "lateral": -17.464906043800287,
+    "lateral_fraction": -0.15414744963636617
+   },
+   "z": {
+    "forward": 0.21211719113060198,
+    "up": 1.1024878384837296,
+    "lateral_fraction": 0.362396054827568
+   }
+  },
+  "biceps_short": {
+   "n": 3,
+   "men": 3,
+   "stat": {
+    "forward": {
+     "sex_equal": 73.06382534170083,
+     "sd": 12.018420625305325
+    },
+    "up": {
+     "sex_equal": -9.50257269466214,
+     "sd": 1.91914724859683
+    },
+    "lateral": {
+     "sex_equal": -15.475454183241766,
+     "sd": 6.26985539507586
+    },
+    "lateral_fraction": {
+     "sex_equal": -0.11876685970148888,
+     "sd": 0.04688548554893887
+    }
+   },
+   "model_atlas": {
+    "forward": 68.67603640126316,
+    "up": 1.2069003964781597,
+    "lateral": -10.733641614627379,
+    "lateral_fraction": -0.09473646614852056
+   },
+   "z": {
+    "forward": -0.36508864827038806,
+    "up": 5.5803290232005125,
+    "lateral_fraction": 0.5125337462461703
+   }
+  },
+  "biceps_long": {
+   "n": 3,
+   "men": 3,
+   "stat": {
+    "forward": {
+     "sex_equal": 41.31269986810519,
+     "sd": 10.097704526883374
+    },
+    "up": {
+     "sex_equal": -2.5700117243114335,
+     "sd": 4.226604708752925
+    },
+    "lateral": {
+     "sex_equal": -16.0624858782173,
+     "sd": 3.4940808603919584
+    },
+    "lateral_fraction": {
+     "sex_equal": -0.12314162133308426,
+     "sd": 0.017410953867079453
+    }
+   },
+   "model_atlas": {
+    "forward": 39.70820077644062,
+    "up": 5.19198671587137,
+    "lateral": -16.181578794567486,
+    "lateral_fraction": -0.14282064249397605
+   },
+   "z": {
+    "forward": -0.15889740954420611,
+    "up": 1.8364618825385755,
+    "lateral_fraction": -1.1302666879211476
+   }
+  },
+  "triceps_long": {
+   "n": 7,
+   "men": 5,
+   "stat": {
+    "forward": {
+     "sex_equal": 23.455417043067044,
+     "sd": 5.264846847168515
+    },
+    "up": {
+     "sex_equal": -42.78006580706687,
+     "sd": 5.222189603035526
+    },
+    "lateral": {
+     "sex_equal": -35.98788632361852,
+     "sd": 8.42089444481508
+    },
+    "lateral_fraction": {
+     "sex_equal": -0.28522181710165073,
+     "sd": 0.05398758641734175
+    }
+   },
+   "model_atlas": {
+    "forward": 27.89672312478397,
+    "up": -35.49318776681717,
+    "lateral": -25.641551684229526,
+    "lateral_fraction": -0.2263155488458034
+   },
+   "z": {
+    "forward": 0.8435774507107465,
+    "up": 1.3953683405164032,
+    "lateral_fraction": 1.0911076446441328
+   }
+  }
+ },
+ "moatshe_check": {
+  "deltoid-pectoralis_major": {
+   "deposit_mean": 28.508427295785562,
+   "deposit_sd": 12.453362741900378,
+   "n": 7,
+   "moatshe2018": 43.5
+  },
+  "deltoid-latissimus_dorsi": {
+   "deposit_mean": 60.61783777939977,
+   "deposit_sd": 13.821634518146057,
+   "n": 7,
+   "moatshe2018": 58.5
+  },
+  "deltoid-teres_major": {
+   "deposit_mean": 44.19837317403443,
+   "deposit_sd": 10.384624402986308,
+   "n": 7,
+   "moatshe2018": 49.4
+  },
+  "pectoralis_major-latissimus_dorsi": {
+   "deposit_mean": 34.44950051512152,
+   "deposit_sd": 15.987331088960568,
+   "n": 7,
+   "moatshe2018": 17.8
+  },
+  "pectoralis_major-teres_major": {
+   "deposit_mean": 26.95897202931652,
+   "deposit_sd": 11.496078156725595,
+   "n": 7,
+   "moatshe2018": 16.4
+  },
+  "latissimus_dorsi-teres_major": {
+   "deposit_mean": 23.109365010501296,
+   "deposit_sd": 8.645220029245186,
+   "n": 7,
+   "moatshe2018": 15.7
+  }
+ },
+ "lengths": {
+  "atlas": 266.3632651761903,
+  "mean": 274.52674298559157
+ },
+ "head_frame": {
+  "cuff": {
+   "supraspinatus": {
+    "clock": 0.18929558909486796,
+    "beyond_margin_mm": 8.65,
+    "vanbeesel_beyond_margin_mm": 8.192017185760701,
+    "model": "supraspinatus: 0.16 h, +10.2 mm (mean 0.11 h, +5.6)"
+   },
+   "infraspinatus": {
+    "clock": 10.318723669967593,
+    "beyond_margin_mm": 11.85,
+    "vanbeesel_beyond_margin_mm": 0.7591935843860318,
+    "model": "infraspinatus_superior: 10.38 h, +0.1 mm (mean 10.13 h, +9.0); infraspinatus_inferior: 9.47 h, +11.7 mm (mean 9.20 h, +13.2)"
+   },
+   "teres_minor": {
+    "clock": 8.994417448018996,
+    "beyond_margin_mm": 14.1,
+    "vanbeesel_beyond_margin_mm": 28.432563871147583,
+    "model": "teres_minor: 10.82 h, +17.5 mm (mean 10.65 h, +29.0)"
+   },
+   "subscapularis": {
+    "clock": 3.5312237549682988,
+    "beyond_margin_mm": 13.4,
+    "vanbeesel_beyond_margin_mm": 12.805859058674049,
+    "model": "subscapularis_superior: 2.65 h, -4.7 mm (mean 2.61 h, -6.0); subscapularis_middle: 3.44 h, +10.7 mm (mean 3.39 h, +16.4); subscapularis_inferior: 4.51 h, +18.1 mm (mean 4.22 h, +18.7)"
+   }
+  },
+  "capsule": {
+   "superior_glenohumeral": {
+    "clock": 1.291666666666666,
+    "beyond_margin_mm": 2.55,
+    "model_atlas": {
+     "from_axis_deg": 63.05106614475999,
+     "clock": 1.8211287784293808,
+     "from_centre_mm": 23.409754190099644,
+     "beyond_sphere_mm": 1.262285121990388,
+     "sector_margin_deg": 100.0,
+     "beyond_margin_mm": -14.282472053141278
+    },
+    "model_mean": {
+     "from_axis_deg": 57.636327869090415,
+     "clock": 1.9598525921691703,
+     "from_centre_mm": 26.040823562800917,
+     "beyond_sphere_mm": 1.1830253779492423,
+     "sector_margin_deg": 90.0,
+     "beyond_margin_mm": -14.040992847774593
+    }
+   },
+   "coracohumeral": {
+    "clock": 0.2916666666666661,
+    "beyond_margin_mm": 2.575,
+    "model_atlas": {
+     "from_axis_deg": 49.65426925269617,
+     "clock": 0.7211577384915052,
+     "from_centre_mm": 23.745663653719223,
+     "beyond_sphere_mm": 1.598194585609967,
+     "sector_margin_deg": 80.0,
+     "beyond_margin_mm": -11.730028612694372
+    },
+    "model_mean": {
+     "from_axis_deg": 38.522638282488316,
+     "clock": 0.9629704804615741,
+     "from_centre_mm": 26.67453816814204,
+     "beyond_sphere_mm": 1.8167399832903648,
+     "sector_margin_deg": 82.5,
+     "beyond_margin_mm": -19.07959698892869
+    }
+   },
+   "middle_glenohumeral": {
+    "clock": 2.875,
+    "beyond_margin_mm": 3.95,
+    "model_atlas": {
+     "from_axis_deg": 82.7656338581488,
+     "clock": 3.607176877319931,
+     "from_centre_mm": 22.68883949386737,
+     "beyond_sphere_mm": 0.5413704257581138,
+     "sector_margin_deg": 75.0,
+     "beyond_margin_mm": 3.0017766950590548
+    },
+    "model_mean": {
+     "from_axis_deg": 86.35306692439363,
+     "clock": 3.512525403404644,
+     "from_centre_mm": 24.262471834804384,
+     "beyond_sphere_mm": -0.5953263500472907,
+     "sector_margin_deg": 65.0,
+     "beyond_margin_mm": 9.264037120099102
+    }
+   },
+   "inferior_glenohumeral_anterior": {
+    "clock": 4.625,
+    "beyond_margin_mm": 7.0,
+    "model_atlas": {
+     "from_axis_deg": 145.07494464737456,
+     "clock": 3.8447820413584077,
+     "from_centre_mm": 24.104667345166288,
+     "beyond_sphere_mm": 1.9571982770570315,
+     "sector_margin_deg": 75.0,
+     "beyond_margin_mm": 27.087207508414
+    },
+    "model_mean": {
+     "from_axis_deg": 144.37708607426768,
+     "clock": 3.3674075963403705,
+     "from_centre_mm": 23.86059968040751,
+     "beyond_sphere_mm": -0.9971985044441638,
+     "sector_margin_deg": 65.0,
+     "beyond_margin_mm": 34.437782379507034
+    }
+   },
+   "inferior_glenohumeral_posterior": {
+    "clock": 8.25,
+    "beyond_margin_mm": 6.45,
+    "model_atlas": {
+     "from_axis_deg": 93.48767758305124,
+     "clock": 8.465578802619898,
+     "from_centre_mm": 24.33759223841354,
+     "beyond_sphere_mm": 2.1901231703042825,
+     "sector_margin_deg": 82.5,
+     "beyond_margin_mm": 4.247245634304022
+    },
+    "model_mean": {
+     "from_axis_deg": 79.47852029229578,
+     "clock": 7.972751118138567,
+     "from_centre_mm": 21.91572445805266,
+     "beyond_sphere_mm": -2.9420737267990127,
+     "sector_margin_deg": 67.5,
+     "beyond_margin_mm": 5.196886097187171
+    }
+   },
+   "posterior_capsule": {
+    "clock": 9.5,
+    "beyond_margin_mm": 4.2,
+    "model_atlas": {
+     "from_axis_deg": 69.96266161089349,
+     "clock": 9.363023379358289,
+     "from_centre_mm": 24.38306051702773,
+     "beyond_sphere_mm": 2.2355914489184734,
+     "sector_margin_deg": 75.0,
+     "beyond_margin_mm": -1.947164295633019
+    },
+    "model_mean": {
+     "from_axis_deg": 61.30424740378623,
+     "clock": 8.924716126826798,
+     "from_centre_mm": 26.686757885986772,
+     "beyond_sphere_mm": 1.8289597011350978,
+     "sector_margin_deg": 60.0,
+     "beyond_margin_mm": 0.5658482879883359
+    }
+   }
+  }
+ }
+}

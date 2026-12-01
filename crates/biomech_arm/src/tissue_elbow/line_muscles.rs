@@ -33,7 +33,7 @@ use crate::tissue_arm::{forearm_line_muscles, grasped_line_definition, TissueArm
 use crate::tissue_definition::TissueDefinition;
 use crate::Arm;
 
-use super::{ElbowError, Wrist, HELD_JOINTS};
+use super::{ElbowError, HELD_JOINTS};
 
 /// The line muscles beside the bodies, and the controller that drives both.
 pub struct LineMuscles {
@@ -69,15 +69,16 @@ impl LineMuscles {
     /// The forearm's muscles of `definition` without a body in `tissue`,
     /// beside the bodies `bodies` (in their order), at `activation`, for
     /// the tissue elbow holding `load` kilograms as `hold` says, with the
-    /// wrist as `wrist` says in the controller's model (tissue round 16) and
-    /// joint damping `damping` (N·m·s/rad) on every coordinate of the
-    /// controller.
+    /// joints `held` held in the controller's model (the wrist balanced or
+    /// not, tissue round 16; the forearm's rotation, tissue round 22:
+    /// [`super::controller_held`]) and joint damping `damping` (N·m·s/rad)
+    /// on every coordinate of the controller.
     pub fn new(
         definition: &ArmDefinition,
         tissue: &TissueDefinition,
         bodies: &[&str],
         (load, hold): (f64, Hold),
-        wrist: Wrist,
+        held: &[&str],
         damping: f64,
         activation: f64,
     ) -> Result<Self, ElbowError> {
@@ -107,15 +108,8 @@ impl LineMuscles {
         {
             return Err(TissueArmError::UnknownMuscle(muscle).into());
         }
-        let controller_definition = grasped_line_definition(
-            definition,
-            tissue,
-            bodies,
-            &kept,
-            &wrist.controller_held(),
-            load,
-            hold,
-        )?;
+        let controller_definition =
+            grasped_line_definition(definition, tissue, bodies, &kept, held, load, hold)?;
         let controller_arm = Arm::assemble(controller_definition, Tendon::Rigid)?;
         let coordinates = controller_arm.coordinates.len();
         let controller = controller_arm

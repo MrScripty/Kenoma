@@ -17,7 +17,7 @@ use biomech::tissue::semismooth::{self, Semismooth};
 use biomech_arm::tissue_damping::TissueDamping;
 use biomech_arm::tissue_defaults;
 use biomech_arm::tissue_definition::TissueDefinition;
-use biomech_arm::tissue_elbow::{BalanceCap, StepControl, Wrist, ACTIVE};
+use biomech_arm::tissue_elbow::{BalanceCap, Forearm, StepControl, Wrist, ACTIVE};
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_surfaces::TissueSurfaces;
 use biomech_arm::veins::Veins;
@@ -108,6 +108,8 @@ use biomech_arm::veins::Veins;
 ///   `legacy` keeps them).
 /// - tissue round 16: `wrist=held|balanced`, the wrist in the controller's
 ///   model (read by [`wrist`]; the model's control, so `legacy` keeps it).
+/// - tissue round 22: `forearm=held|balanced`, the forearm's rotation in the
+///   controller's model (read by [`forearm`]).
 ///
 /// Since round P17 the list is [`items`]: the defaults of
 /// `biomech_arm::tissue_defaults` with the named items over them, or with
@@ -173,6 +175,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             Some(("force-tolerance", _)) => {}
             Some(("line-muscles", _)) => {}
             Some(("wrist", _)) => {}
+            Some(("forearm", _)) => {}
             Some(("veins", _)) => {}
             None if item == "volume-tolerance" => {
                 path.newton.near.volume_scaled = Some(VOLUME_FLOOR)
@@ -440,6 +443,26 @@ pub fn wrist() -> Result<Wrist, Box<dyn Error>> {
     }
     println!("wrist in the controller: {wrist:?}");
     Ok(wrist)
+}
+
+/// How the controller treats the forearm's rotation (tissue round 22,
+/// `biomech_arm::tissue_elbow::Forearm`): `forearm=held` or
+/// `forearm=balanced` in `TISSUE_PATH`; the default otherwise. Anatomy and
+/// control, as the wrist.
+pub fn forearm() -> Result<Forearm, Box<dyn Error>> {
+    let mut forearm = Forearm::default();
+    for item in items() {
+        match item.split_once('=') {
+            Some(("forearm", "held")) => forearm = Forearm::Held,
+            Some(("forearm", "balanced")) => forearm = Forearm::Balanced,
+            Some(("forearm", other)) => {
+                return Err(format!("TISSUE_PATH: forearm={other}: held or balanced").into())
+            }
+            _ => {}
+        }
+    }
+    println!("forearm's rotation in the controller: {forearm:?}");
+    Ok(forearm)
 }
 
 /// Whether the deep veins are read from each recorded state as

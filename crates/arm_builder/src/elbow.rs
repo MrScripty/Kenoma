@@ -30,6 +30,7 @@ use biomech_arm::real_elbow::{
 use nalgebra::{DMatrix, DVector, Vector3};
 use serde::Deserialize;
 
+mod diaphysis;
 mod seating;
 
 use crate::atlas::Atlas;
@@ -565,6 +566,7 @@ fn best_axis(
 }
 
 /// The fitted joint surfaces of the humerus (bone, without cartilage).
+#[derive(Clone)]
 struct Humeral {
     /// The axis, with its point nearest the elbow centre of the hinged arm.
     axis: Axis,
@@ -576,6 +578,8 @@ struct Humeral {
     capitellum_radius: f64,
     capitellum_rms: f64,
     capitellum_points: usize,
+    /// The capitellum's surface points the ball is fitted to (after the trim).
+    capitellum_samples: Vec<Vector3<f64>>,
     /// Radius at the medial crest, the bottom of the groove and the lateral crest.
     radii: [f64; 3],
     /// Positions along the axis of the medial crest, the groove's deepest
@@ -731,6 +735,7 @@ fn fit_humerus(
         capitellum_radius,
         capitellum_rms: rms(&found.capitellum_errors),
         capitellum_points: found.capitellum_errors.len(),
+        capitellum_samples: capitellum,
         radii: [radius_at(medial), groove, radius_at(lateral)],
         crests: [
             medial_crest,
@@ -1808,13 +1813,24 @@ fn definition(
             mm(humeral.radii[2]),
             mm(2.0 * humeral.profile.half_width)
         ),
-        format!(
-            "Capitellum (bone): ball of radius {:.2} mm centred on the axis, fitted to {} surface points, root-mean-square misfit {:.2} mm; its centre is {:.2} mm from the atlas's landmark centre.",
-            mm(humeral.capitellum_radius),
-            fits.capitellum_points,
-            mm(fits.capitellum_rms),
-            mm((humeral.capitellum_centre - landmark_capitellum).norm())
-        ),
+        {
+            // Joint round J26: the seated elbow's ball may stand off the axis
+            // (`[seated.capitellum_flexion] on`).
+            let off = humeral.capitellum_centre - humeral.axis.point;
+            let off = (off - humeral.axis.direction * off.dot(&humeral.axis.direction)).norm();
+            let place = if off < 1e-6 {
+                "centred on the axis".to_string()
+            } else {
+                format!("centred {:.2} mm off the axis", mm(off))
+            };
+            format!(
+                "Capitellum (bone): ball of radius {:.2} mm {place}, fitted to {} surface points, root-mean-square misfit {:.2} mm; its centre is {:.2} mm from the atlas's landmark centre.",
+                mm(humeral.capitellum_radius),
+                fits.capitellum_points,
+                mm(fits.capitellum_rms),
+                mm((humeral.capitellum_centre - landmark_capitellum).norm())
+            )
+        },
         format!(
             "Trochlear notch: {} surface points of the atlas ulna face the trochlea, over {:.0}° about the axis. In the {pose_name} they lie {:.2} mm (mean; {:.2} to {:.2} mm) outside the trochlea's bone surface, against {:.2} mm of published cartilage. Moving the ulna rigidly by {:.1} mm and {:.1}° would leave them a uniform {:.2} mm outside it with a root-mean-square misfit of {:.2} mm{}.",
             fits.notch_points,

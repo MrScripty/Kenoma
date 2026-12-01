@@ -3031,6 +3031,32 @@ old rule's." The table itself is unchanged (per-brick numbers).
 - `tissue/elements.md` ("one volume ratio for each brick") could point on to the aggregate's.
 - Glossary: no new term; **aggregate** (`glossary/accuracy.md`) could add "which keeps one volume rule".
 
+## From tissue round 22 (the volume rebuilt, the relaxation checked, body flags, 5 mm, the balanced forearm; `reports/tissue-round22.md`)
+
+**Done in this round** (quotes from the re-recorded curl, report section 5, and sections 3–4):
+- `tissue/muscle-3d.md`: the curl's checks (0.08°, 1.48°, 0.39 / 0.40 / 0.39 mm), the controller's shortfall −15.3 N·m,
+  the "Re-recorded (30 November 2026)" paragraph (relaxed lateral triceps 42.5 N against 9.5 N; fibres about 13 N of
+  it, 4 N extrapolated, flagged), the summary bullet.
+- `arm/whole-arm-3d.md`: the same checks, 19,602 iterations, 7,666 s; end activations 0.489 / 0.373 / 0.231 / 0.284 /
+  0.139, brachialis 152.7 N; new bullet "The forearm held by its muscles" (1.31 and 0.76 against 1.61 and 1.13);
+  "Two passive curves" replaced by "One passive curve, one arm, a stiffer body".
+- `accuracy/disagreements.md`: the printed mismatch (42.5 N against 9.5 N; alone 25 N on 8 and 5 mm) and the shortfall
+  −15.3 N·m.
+- `arm/limits.md`, "Two passive curves": bodies flagged too; 42.5 N against 9.5 N.
+- `muscle/load-sharing.md`: the curl's ratios with the forearm balanced (1.31, 0.76; LS1's 1.29, 0.62); the held and
+  balanced joints paragraph.
+- `tissue/attachment.md`, the leverage bullet: the three heads 23.5 mm (8 mm) and 22.2 mm (5 mm) at 30°, not yet
+  independent of the cubes.
+
+**Not yet updated (for the book lane):**
+- `arm/vessels.md` and `arm/nerves.md`, if they quote the volume's labels: abductor pollicis brevis 7.23 → 6.96 cm³,
+  flexor retinaculum 1.02 → 1.27 cm³ (report section 0).
+- `solving/line-and-tissue.md`, wherever the curl's controller is said to hold the forearm's turn: it balances it since
+  this round; the skeleton the tissue moves still holds it.
+- `muscle/force-length.md` ("which passive curve"): the bodies' cubes beyond l 1.344 are flagged at the curl's end
+  (pronator teres 22 % of its volume; every body some).
+- ECRB's curl (report section 6) where `solving/line-and-tissue.md` says ECRB stays staged.
+
 ## H2r — hand round H2r (the finger flexors' measured wrist levers and operating lengths; H1's PIP and DIP excursion; `reports/hand-h2r.md`)
 
 **Model values changed.**
@@ -3167,6 +3193,25 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
 - `accuracy/evidence.md`: the squeeze band as an unlike comparison replaced like for like.
 - `arm/fingers.md` "The grip (T-G1)": "a third of the grip is friction" is H2s's reading (337 − 204 N); this round's friction share of the grip, 47 %, counts the tangential forces' part of the reading: say both, defined.
 - Glossary candidates: **two-bar dynamometer**; **activation horizon** (if not there).
+
+## H2u — hand round H2u (the fingers' posture under load; `reports/hand-h2u.md`)
+
+Applied in this round: `arm/fingers.md` (the two-bar numbers re-measured, 299 / 289 / 268 N and 13.4 %; the cadaver pull in the solved posture; new paragraphs "Fingers that close on the handle under load", "The wrist held by its own muscles" and "What still separates the bent wrist from Bhardwaj's"; the summary), `arm/grasp.md` ("What is left at 30°": the posture tried in the staged hand), `accuracy/disagreements.md` (the two-bar entry re-measured; two new H2 entries; the hand count).
+
+**Still to bring up to date (for the book lane; re-measure first):**
+- `accuracy/disagreements.md` "How many tests fail": the H2u count bullet (`hand-h2u.md` section 5).
+- `arm/limits.md`: the staged hand's row (the posture option, staged; the held-wrist test).
+- `accuracy/evidence.md`: a search that keeps the largest LP answer checks its balances (the small simplex's failures), as a method note.
+- Glossary candidates: **posture solved under load**; **braced** / **held** wrist (if not there).
+
+## H2v — hand round H2v (a robust LP for the hand tests; Di Domizio's splinted grip; `reports/hand-h2v.md`)
+
+Applied in this round: `arm/fingers.md` (the Kaufmann pull re-measured, 10.3 kgf measured posture and 16.5 kgf solved; "A second splinted study"; "How the strength tests are solved"), `arm/grasp.md` (Di Domizio's row in the bent-wrist table; "A second splinted study, which the model meets"; "What is left at 30°" updated), `accuracy/disagreements.md` (the default hand's bent-wrist entry; new "Two splinted studies disagree on the bent wrist" with the protocols side by side; the staged two-bar entry; the H2v count bullet).
+
+**Still to bring up to date (for the book lane; re-measure first):**
+- `arm/limits.md`: the staged hand's row, if it names the held measured posture as without an answer at 45°.
+- `accuracy/evidence.md`: a method note: every strength LP's answer is checked (balances, bounds, a dual certificate), and two disagreeing measured targets are kept as separate tests rather than one band.
+- Glossary candidates: **linear programme (LP)**; **dual certificate**; **splinted** / **braced** (if not there).
 
 ## Own-mesh stage 4a (the joint fits re-run on the mean bones; `reports/ownmesh-stage4a.md`)
 
@@ -3465,6 +3510,123 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 - **`solving/linear-systems.md`, new subsection "Building the matrix on the card"** (written in the lane): the arm's 3,424 bricks, 64 threads per brick, the fibre laws and contact on the CPU, agreement to a few parts in 10¹⁶; measured on the default curl (base `e319e91a`, 45 W, CPU contended): 3,940 s against 9,902 s, 0.21 against 0.44 s an iteration. Re-check if the machine, the model or the back end changes. The summary bullet says the card can build the matrix.
 - `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.83°, 0.95 N·m, 37 N, 0.086 activation) beside GPU1's older one.
 - No other chapter number changed.
+
+## J26 — joint round J26 (the capitellum against the flexion axis; Smithson's share traced; `reports/joints-j26.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**, *A law that stiffens as cartilage does*:
+  - Kahmann's default corrected to 66.9 % (radial head 61 %, olecranon 54 %). J25 quoted 68.5 %, which is the round-10 forearm's line in `real_elbow_round9`. Corrected in the rig table and in the J25 bullet.
+  - The J25 bullet's "cause not yet traced" and "1.9 to 4.3 mm" sentences now point to J26.
+  - Two J26 bullets:
+    - **the capitellum against the flexion axis**: +0.35 / +0.31 mm; 86.0 ± 3.2° against `bottlang2000`'s 86.1 ± 2.5°; the trochlea's own axis 82.0°; the axes +0.03 ± 1.94 mm apart at 95.45 ± 1.95°; the toggle's effects; the atlas's 90.4°;
+    - **Smithson traced**: the force 18–23° → 5–9° off the axis; the causes ruled out; the membrane 6.9 % against 19 %.
+- **`joints/forearm-rotation.md`**:
+  - *What follows*: the hand-loaded bullet carries J26's trace.
+  - The check table: Kahmann 66.9 %; Smithson's row notes the old pass.
+  - *What this model leaves out*: the hand-loaded bullet gains the membrane's 6.9 %. The capitellum bullet is rewritten as "measured, and not needed".
+  - The summary bullet.
+- **`accuracy/disagreements.md`**, *The seated elbow's axes and carrying angle*:
+  - the axes like for like;
+  - the capitellum and the flexion axis;
+  - the carrying angle's source (the atlas's 90.4°);
+  - the hand-loaded rig, traced.
+  - The "planned" line is gone.
+
+**Still to do:**
+- **`joints/surfaces.md`, *The capitellum*.** Two things to say:
+  - the ball sits on the flexion axis, as measured (J26: 0.47 mm on the donors, within the method's repeatability);
+  - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
+- **J25's still-to-do items stand**, because the default seat is J25's.
+
+## ST7 — soft-tissue round ST7 (the fat's layers under large slide; MULTIS's probe face; `reports/soft-tissue-st7.md`)
+
+Applied in this round:
+- `arm/skin-and-fat.md` section 6: the two front sections' three solver faults and their fixes (the tie's held planes,
+  the folds' stiffness, the one-way tie); MULTIS's probe face from its own meshes (`multis-probe-stl`); the sections'
+  table (UA_A 301, UA_P 544, LA_A 197 / staged 238, LA_P 326 / 296 mm/MPa; `tools/research/st7/out/sections.txt`);
+  after the forearm-ratio table, a paragraph with ST7's flat block (525 / 1,003 / 294 / 351; LA_P over four meshes
+  338–356 and 290–299; `plane.txt`, `mesh_la_p.txt`): LA_P no longer separates the ratios, LA_A's section does;
+  section 10 and the summary.
+
+For the book lane (not done here):
+- Section 6's ST5 table (562 / 1,079 / 315 / 398) and the forearm-ratio table (348–398 → 310–325; section 407 → 330)
+  are kept as the history the text tells; a later pass may fold them into ST7's numbers.
+- `solving/` could take the three faults as a worked example: a held plane has no curvature; the Gauss–Newton part leaves
+  out a faceted surface's folds; a one-way tie lets the other face through. And the crossing check read anywhere.
+- `arm/limits.md` ("Fat"): UA_A's section too stiff; LA_A counted.
+- The glossary could add **Gauss–Newton stiffness** if not there.
+
+## ST6 — soft-tissue round ST6 (the forearm's cross-fibre ratio staged; the anterior sections; `reports/soft-tissue-st6.md`)
+
+Applied in this round:
+- `arm/skin-and-fat.md` section 6:
+  - the staged forearm ratio (0.61 from `yin2018swe`'s FCR, 10 M / 10 F, abstract only; extensors by analogue,
+    `smith2023mre`, `romano2021`), with its table: back of the forearm 348–398 → 310–325 mm/MPa over five meshes,
+    section 407 → 330, against 263 ± 102 (`tools/research/st6/out/mesh_bands.txt`, `sections.txt`);
+  - the back of the upper arm's section 856 (was 860);
+  - the two front sections unresolved, with the traced cause;
+  - section 10 and the summary.
+- `tissue/fibres.md` ("Separate resistance to shear"): the staged forearm ratio.
+- `arm/limits.md`: the "Fat" row.
+
+For the book lane (not done here):
+- `solving/` could describe the probe's active-set contact on a curved section, and the layers-crossed check
+  (`soft_tissue_block`, ST6) as an example of a fault caught before it becomes a reading.
+- The glossary could add **membranous layer** if not yet there (the chapter uses it), and **abstract-only input**.
+- When the staged curl has run with `matrix-anisotropic:forearm`, the chapter's sentence "becomes the forearm's default
+  only after..." needs its outcome.
+
+## J27 — joint round J27 (the humerus's axis as Bottlang read it; the carrying angle's source; the membrane's toe; `reports/joints-j27.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**, *A law that stiffens as cartilage does*:
+  - the rig table: Kahmann 65.3 %, Smithson 76.6 %, ulnar areas 8 of 12, Pfaeffle's neutral rig (67.7 % of the elbow's force; membrane 20.7 %, TFCC 6.8 %, 72.5 % to the proximal radius), Shepard's varus rig (51.9 % / 18.5 %), Markolf's free rig (80.6 %);
+  - the J26 bullets on the carrying angle and the membrane now point to J27;
+  - two J27 bullets: **the humerus's axis as Bottlang read it** (86.7°; the donors 85.2 ± 2.9°; the atlas head 16 mm medial of its shaft; the carrying angle between the shafts −2.7° against 10.3 ± 5.4° and 8.5°; the ulna's 84.0° against 94.6 ± 3.8°; the mean bones 95.5° and 10.7°), and **Pfaeffle's rig like for like** (6.7 % straight, 15.7 % at 90°; the rest gap 0.09 → 0.74 mm; the toe to 1 %; 20.5 %, 92 N, 51.9 %, 10.5 %; Smithson 76.6 %, 8 of 12).
+- **`joints/forearm-rotation.md`**: the membrane's toe in *The membrane, from its footprints*; two J27 bullets after J26's trace; the check table (Smithson, ulnar areas, Pfaeffle's and Shepard's rows new, Kahmann, Markolf free); *What this model leaves out*: the hand-loaded bullet.
+- **`accuracy/disagreements.md`**, *The seated elbow's axes and carrying angle*: the carrying angle (sexes equal; the shafts; the ulna) and the hand-loaded rig (J27's reading).
+- **`arm/bone-shapes.md`**, *The carrying angle*: the atlas's −1.9° since J25 and J27's finding.
+
+**Still to do:**
+- **`joints/surfaces.md`** and J26's still-to-do items stand.
+- **A figure** (optional): each donor's b1 and b2' with the atlas and the mean bones, from `tools/research/j27/out_axis_shaft.json`.
+
+## H2w — hand round H2w (the thumb's extrapolated strengths; the curl past its start; `reports/hand-h2w.md`)
+
+**Model values changed: none** (`arm.json` unchanged). Test-side and solver changes only: the CMC deflection search's branch guard, the thumb readings' flags, the Jacobian's inward column.
+
+**Done:**
+- **`arm/thumb.md`**: the check table's T-P4 (5,668 N², −1.93 SD; 39 of 72 directions flagged; the base's 5,557 given, since the chapter's 5,704 was stale) and T-P5 (3,108 N², 54.8 %, −1.70 SD; 48 flagged; the base's 2,800); new paragraph *Readings beyond the measured ranges* in *The joint's own restraint* (the branch jumps, 8 × 10¹⁸ N, the corner at −32.5° / 28.7° / 49.0°, l 2.08); a *What is next* bullet (the base's ranges together).
+- **`arm/fingers.md`**: the curl's row (starts; not run to its end; not known) and *The curl* rewritten (the Jacobian's nudge to 1.0000001; 10 ms numbers; 18 µs against 240 µs steps; about 17 hours); one sentence in *How the strength tests are solved* on the flags.
+- **`accuracy/disagreements.md`**, the staged thumb's T-P4/T-P5 line (it still quoted H2o's 7,218 and 3,274 N²): 5,668 and 3,108 N², and the flags.
+
+**Still to do:**
+- **`arm/limits.md`**, the line on the two passive curves (line 77): the strength tests too now say which readings rest on a muscle past 1.34 (the staged thumb's, hand round H2w).
+- **`accuracy/evidence.md`**: a method note: a numerical stop read as physiology (the curl's t = 0) and a solver landing on another branch of its angles (the thumb's deflection) are faults of the method, found by tracing the number back to its first wrong step.
+- **`muscle/force-length.md`**, after the measured-range bullet: the strength tests now flag, as the dynamic tests do, a muscle past l 1.344.
+
+## J28 — joint round J28 (a measured ulna, staged; J26's forearm-axis check read signed; `reports/joints-j28.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**: J26's *axes' distance* bullet (the angle had no side; the distance alone quoted); a J28 bullet block, **a measured ulna, staged** (the whole forearm 12° into varus below the coronoid; the fault pass; the rule; 95.3°, 93.7°, 8.8°, 8.5°; the cost: 2.9 mm at the PRUJ, the hand 44 mm, Kahmann 51.1 %, Smithson 78.1 %, varus membrane 55.7 %, a lost rest pose; staged until the set is replaced).
+- **`joints/forearm-rotation.md`**: a J28 bullet, *the forearm axis's side* (93.65 ± 4.73°; the model 82.8°; the staged ulna 93.7°; Kim 0.57 mm, Geyer 4.53 mm, Pfaeffle 20.5 %, Shepard 91 N on it).
+- **`accuracy/disagreements.md`**, *The seated elbow's axes and carrying angle*: the forearm-axis bullet (the fault pass) and the carrying-angle bullet (J28's reading and the staged ulna).
+- **`arm/bone-shapes.md`**, *The carrying angle*: J28's reading along the ulna and the staged measured ulna.
+
+**Still to do:**
+- **The check tables** (`joints/real-elbow.md`, `joints/forearm-rotation.md`) show the default; no row changes this round. If `measured-ulna` is adopted, every rig row and about 30 quoted numbers change (report section 4).
+- **A figure** (optional): the ulna's centreline in the frontal plane, the nine donors, the atlas and `measured-ulna`, from `tools/research/j28/out_ulna_profile.json`.
+
+## OM5 — own-mesh stage 5 (the mean-bones set evaluated as the candidate default; `reports/ownmesh-stage5.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**, J28's *what it costs* bullet: the lost rest pose was the search's, not the joint's; the sweep now splits such a step, and the reshaped ulna passes it.
+- **`accuracy/disagreements.md`**, after *The variant's supination levers*: a new bullet, **the biceps's path jumps where the radius's shaft ends** (the default: 6.1 / 7.4 mm at +70° / +80° of pronation near 25–27°; the mean bones up to 16.8 mm; the energy account).
+- **`arm/bone-shapes.md`**: a stage 5 paragraph after *what adoption still needs* (four measured passes gained, 18 measured checks and 2 rig criteria lost, two passes not yet counted, ten items before the swap); *The swap itself* and the summary's last bullet (from "fails 22 measured checks" to stage 5's counts).
+
+**Still to do:**
+- No default number moved this round, so no check table changes.
+- On adoption (stage 5's blocker 10): the about 40 quotes and windows of report section 1.3 (`biomech_labs` `arm.rs`, `arm_catchup`, `arm_nerves`, `arm_part`, `arm_vessels`, `joints.rs`, `joints_ct_fit`; `atlas_forearm`, `atlas_shoulder`, `nerves`), including the weight curl's too-fast move (8.1 → 9.3 N·m short on the set) and the held arm's stray (5.32 → 4.45°; wrist flexion 0.96 → 1.84°).
 
 ## GPU3 — the matrix kept on the GPU, the fibre laws there, condition numbers, mixed precision (`reports/gpu3-device-resident.md`)
 

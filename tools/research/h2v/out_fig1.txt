@@ -1,0 +1,24 @@
+axis 0 % at y 527.5, 100 % at y 14.5: 5.130 px per %
+gridlines found (y): 14.5, 65.5, 117.0, 168.5, 219.5, 271.0, 322.0, 373.5, 424.5, 476.0
+  gridline 0: 100.00 %
+  gridline 1: 90.06 %
+  gridline 2: 80.02 %
+  gridline 3: 69.98 %
+  gridline 4: 60.04 %
+  gridline 5: 50.00 %
+  gridline 6: 40.06 %
+  gridline 7: 30.02 %
+  gridline 8: 20.08 %
+  gridline 9: 10.04 %
+Flexion           mean  45.42 %, SD 12.09 % (columns 735-755, bar top y 294, cap y 232)
+Neutral           mean  70.76 %, SD 11.89 % (columns 757-777, bar top y 164, cap y 103)
+Extension         mean  78.17 %, SD 16.96 % (columns 778-800, bar top y 126, cap y 39)
+Flexion-Splint    mean  55.17 %, SD 12.67 % (columns 801-820, bar top y 244, cap y 179)
+Neutral-Splint    mean  71.73 %, SD  9.94 % (columns 822-842, bar top y 159, cap y 108)
+Extension-Splint  mean  82.26 %, SD 13.06 % (columns 843-865, bar top y 105, cap y 38)
+loss at 30 deg of flexion, splinted (ratio of means): 23.10 %
+loss at 30 deg of flexion, free (ratio of means): 35.81 %
+  splinted: SD of the loss with r = 0.0: 20.6 points (derived, first order)
+  splinted: SD of the loss with r = 0.5: 15.4 points (derived, first order)
+  free: SD of the loss with r = 0.0: 20.2 points (derived, first order)
+  free: SD of the loss with r = 0.5: 15.0 points (derived, first order)
