@@ -9747,34 +9747,167 @@ evidence = "constructed only"
 sensitivity = "The variant's elbow levers near the surface's engaged range (reports/ownmesh-stage4b.md)."
 
 [[parameter]]
-key = "spec.toml:muscles[triceps_long].wraps[1].atlas_layer_mm"
-value = 12.0
+key = "spec.toml:muscles[triceps_long].wraps[1].olecranon.tendon_thickness_mm"
+value = 6.8
 unit = "mm"
-quantity = "The atlas muscle surface's layer over the humerus where triceps_long crosses the elbow's joint line (its elbow wrapping radius less the humerus's surface there)"
-derivation = "constructed"
-how = "Read from the committed (atlas) build: the elbow surface's radius from the atlas centreline (0.98 of its crossing's distance from the axis) less the humerus's surface there by the brachialis layer rule (crates/arm_builder/src/muscles.rs, bone_reach); build-report.md. Used only on other bones (the variant mean-bones): the radius is their humerus's surface plus this layer."
-why = "Own-mesh stage 4b: the elbow surfaces of the mean bones are sized from the bone, not from the atlas muscle surface warped by the map (stage 4a, R44a); no layer is measured for this muscle."
-evidence = "constructed only"
-sensitivity = "The variant's elbow levers near the surface's engaged range (reports/ownmesh-stage4b.md)."
+quantity = "The triceps tendon's thickness at its insertion; half of it sets the olecranon surface's reach over the bone (triceps_long)"
+derivation = "direct"
+how = "As printed (abstract): central tendon 6.8 mm thick at the insertion. Elbow round E4 (crates/arm_builder/src/olecranon.rs): the line of action runs half that above the bone the tendon lies on."
+why = "The only measured thickness of the triceps tendon at the olecranon registered; the three heads share the tendon (judged)."
+evidence = "one source"
+sensitivity = "Every triceps lever by about half a millimetre per millimetre of thickness (reports/elbow-e4.md)."
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "central tendon 6.8 mm thick at insertion"
+subjects = "36 elbows of 23 cadavers, sex not reported"
+method = "dissection (abstract)"
+cohort = "keener2010"
+used = true
 
 [[parameter]]
-key = "spec.toml:muscles[triceps_lateral].wraps[0].atlas_layer_mm"
-value = 10.3
+key = "spec.toml:muscles[triceps_long].wraps[1].olecranon.tendon_width_mm"
+value = 23.7
 unit = "mm"
-quantity = "The atlas muscle surface's layer over the humerus where triceps_lateral crosses the elbow's joint line (its elbow wrapping radius less the humerus's surface there)"
-derivation = "constructed"
-how = "Read from the committed (atlas) build: the elbow surface's radius from the atlas centreline (0.98 of its crossing's distance from the axis) less the humerus's surface there by the brachialis layer rule (crates/arm_builder/src/muscles.rs, bone_reach); build-report.md. Used only on other bones (the variant mean-bones): the radius is their humerus's surface plus this layer."
-why = "Own-mesh stage 4b: the elbow surfaces of the mean bones are sized from the bone, not from the atlas muscle surface warped by the map (stage 4a, R44a); no layer is measured for this muscle."
-evidence = "constructed only"
-sensitivity = "The variant's elbow levers near the surface's engaged range (reports/ownmesh-stage4b.md)."
+quantity = "The triceps tendon proper's width; the ulna within half of it of the insertion's level is read for the olecranon surface (triceps_long)"
+derivation = "direct"
+how = "As printed (abstract): tendon proper 23.7 mm wide. Elbow round E4: the slab of the ulna's surface the outline is taken from."
+why = "The tendon bears on the olecranon over its width."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "tendon proper 23.7 mm wide"
+subjects = "36 elbows of 23 cadavers, sex not reported"
+method = "dissection (abstract)"
+cohort = "keener2010"
+used = true
 
 [[parameter]]
-key = "spec.toml:muscles[triceps_medial].wraps[0].atlas_layer_mm"
-value = 6.2
+key = "spec.toml:muscles[triceps_long].wraps[1].olecranon.trochlea_cartilage_mm"
+value = 0.79
 unit = "mm"
-quantity = "The atlas muscle surface's layer over the humerus where triceps_medial crosses the elbow's joint line (its elbow wrapping radius less the humerus's surface there)"
-derivation = "constructed"
-how = "Read from the committed (atlas) build: the elbow surface's radius from the atlas centreline (0.98 of its crossing's distance from the axis) less the humerus's surface there by the brachialis layer rule (crates/arm_builder/src/muscles.rs, bone_reach); build-report.md. Used only on other bones (the variant mean-bones): the radius is their humerus's surface plus this layer."
-why = "Own-mesh stage 4b: the elbow surfaces of the mean bones are sized from the bone, not from the atlas muscle surface warped by the map (stage 4a, R44a); no layer is measured for this muscle."
-evidence = "constructed only"
-sensitivity = "The variant's elbow levers near the surface's engaged range (reports/ownmesh-stage4b.md)."
+quantity = "The cartilage on the back of the trochlea, under the triceps tendon in deep flexion (triceps_long)"
+derivation = "direct"
+how = "Median of the trochlea's posterior zone as printed (laser scanning). Elbow round E4: added to the humerus mesh's reach behind the axis (the mesh carries no cartilage)."
+why = "The same value cartilage-spec.toml uses for the trochlea's posterior zone."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "miyamura2019"
+value = "trochlea posterior zone 0.79 mm (median)"
+subjects = "20 elderly embalmed elbows, sex not split"
+method = "laser scanning"
+cohort = "miyamura2019"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_lateral].wraps[0].olecranon.tendon_thickness_mm"
+value = 6.8
+unit = "mm"
+quantity = "The triceps tendon's thickness at its insertion; half of it sets the olecranon surface's reach over the bone (triceps_lateral)"
+derivation = "direct"
+how = "As printed (abstract): central tendon 6.8 mm thick at the insertion. Elbow round E4 (crates/arm_builder/src/olecranon.rs): the line of action runs half that above the bone the tendon lies on."
+why = "The only measured thickness of the triceps tendon at the olecranon registered; the three heads share the tendon (judged)."
+evidence = "one source"
+sensitivity = "Every triceps lever by about half a millimetre per millimetre of thickness (reports/elbow-e4.md)."
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "central tendon 6.8 mm thick at insertion"
+subjects = "36 elbows of 23 cadavers, sex not reported"
+method = "dissection (abstract)"
+cohort = "keener2010"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_lateral].wraps[0].olecranon.tendon_width_mm"
+value = 23.7
+unit = "mm"
+quantity = "The triceps tendon proper's width; the ulna within half of it of the insertion's level is read for the olecranon surface (triceps_lateral)"
+derivation = "direct"
+how = "As printed (abstract): tendon proper 23.7 mm wide. Elbow round E4: the slab of the ulna's surface the outline is taken from."
+why = "The tendon bears on the olecranon over its width."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "tendon proper 23.7 mm wide"
+subjects = "36 elbows of 23 cadavers, sex not reported"
+method = "dissection (abstract)"
+cohort = "keener2010"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_lateral].wraps[0].olecranon.trochlea_cartilage_mm"
+value = 0.79
+unit = "mm"
+quantity = "The cartilage on the back of the trochlea, under the triceps tendon in deep flexion (triceps_lateral)"
+derivation = "direct"
+how = "Median of the trochlea's posterior zone as printed (laser scanning). Elbow round E4: added to the humerus mesh's reach behind the axis (the mesh carries no cartilage)."
+why = "The same value cartilage-spec.toml uses for the trochlea's posterior zone."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "miyamura2019"
+value = "trochlea posterior zone 0.79 mm (median)"
+subjects = "20 elderly embalmed elbows, sex not split"
+method = "laser scanning"
+cohort = "miyamura2019"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_medial].wraps[0].olecranon.tendon_thickness_mm"
+value = 6.8
+unit = "mm"
+quantity = "The triceps tendon's thickness at its insertion; half of it sets the olecranon surface's reach over the bone (triceps_medial)"
+derivation = "direct"
+how = "As printed (abstract): central tendon 6.8 mm thick at the insertion. Elbow round E4 (crates/arm_builder/src/olecranon.rs): the line of action runs half that above the bone the tendon lies on."
+why = "The only measured thickness of the triceps tendon at the olecranon registered; the three heads share the tendon (judged)."
+evidence = "one source"
+sensitivity = "Every triceps lever by about half a millimetre per millimetre of thickness (reports/elbow-e4.md)."
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "central tendon 6.8 mm thick at insertion"
+subjects = "36 elbows of 23 cadavers, sex not reported"
+method = "dissection (abstract)"
+cohort = "keener2010"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_medial].wraps[0].olecranon.tendon_width_mm"
+value = 23.7
+unit = "mm"
+quantity = "The triceps tendon proper's width; the ulna within half of it of the insertion's level is read for the olecranon surface (triceps_medial)"
+derivation = "direct"
+how = "As printed (abstract): tendon proper 23.7 mm wide. Elbow round E4: the slab of the ulna's surface the outline is taken from."
+why = "The tendon bears on the olecranon over its width."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "keener2010"
+value = "tendon proper 23.7 mm wide"
+subjects = "36 elbows of 23 cadavers, sex not reported"
+method = "dissection (abstract)"
+cohort = "keener2010"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_medial].wraps[0].olecranon.trochlea_cartilage_mm"
+value = 0.79
+unit = "mm"
+quantity = "The cartilage on the back of the trochlea, under the triceps tendon in deep flexion (triceps_medial)"
+derivation = "direct"
+how = "Median of the trochlea's posterior zone as printed (laser scanning). Elbow round E4: added to the humerus mesh's reach behind the axis (the mesh carries no cartilage)."
+why = "The same value cartilage-spec.toml uses for the trochlea's posterior zone."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "miyamura2019"
+value = "trochlea posterior zone 0.79 mm (median)"
+subjects = "20 elderly embalmed elbows, sex not split"
+method = "laser scanning"
+cohort = "miyamura2019"
+used = true
+

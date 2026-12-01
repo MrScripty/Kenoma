@@ -4904,7 +4904,7 @@
       "name": "triceps_long",
       "peak_force": 583.6941074269,
       "optimal_fibre_length": 0.134,
-      "tendon_slack_length": 0.1502737093,
+      "tendon_slack_length": 0.1502747789,
       "pennation": 0.2094395102,
       "tendon_strain_at_peak_force": 0.082,
       "points": [
@@ -4942,22 +4942,22 @@
         },
         {
           "after_point": 0,
-          "body": "humerus",
+          "body": "ulna",
           "surface": {
             "cylinder": {
               "point": [
-                0.0693446297,
-                1.0450172747,
-                0.2167834037
+                0.0643584745,
+                1.0425293114,
+                0.2086090546
               ],
               "axis": [
                 -0.1275511616,
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0245487236,
+              "radius": 0.0193151208,
               "sense": "positive",
-              "least_turn": -0.467701811
+              "least_turn": -0.4640257011
             }
           }
         }
@@ -4999,7 +4999,7 @@
       "name": "triceps_lateral",
       "peak_force": 847.1880736983,
       "optimal_fibre_length": 0.09,
-      "tendon_slack_length": 0.0934607154,
+      "tendon_slack_length": 0.0937279555,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.082,
       "points": [
@@ -5023,22 +5023,22 @@
       "wraps": [
         {
           "after_point": 0,
-          "body": "humerus",
+          "body": "ulna",
           "surface": {
             "cylinder": {
               "point": [
-                0.0693446297,
-                1.0450172747,
-                0.2167834037
+                0.0618872656,
+                1.0469804458,
+                0.2138461772
               ],
               "axis": [
                 -0.1275511616,
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0228413333,
+              "radius": 0.0165594709,
               "sense": "positive",
-              "least_turn": -0.3878224117
+              "least_turn": -0.1418595755
             }
           }
         }
@@ -5080,7 +5080,7 @@
       "name": "triceps_medial",
       "peak_force": 442.988409209,
       "optimal_fibre_length": 0.085,
-      "tendon_slack_length": 0.0202870504,
+      "tendon_slack_length": 0.0215378593,
       "pennation": 0.1570796327,
       "tendon_strain_at_peak_force": 0.082,
       "points": [
@@ -5104,22 +5104,22 @@
       "wraps": [
         {
           "after_point": 0,
-          "body": "humerus",
+          "body": "ulna",
           "surface": {
             "cylinder": {
               "point": [
-                0.0693446297,
-                1.0450172747,
-                0.2167834037
+                0.060486706,
+                1.05027483,
+                0.2068257195
               ],
               "axis": [
                 -0.1275511616,
                 0.2068921405,
                 0.970013579
               ],
-              "radius": 0.0185265601,
+              "radius": 0.0124976476,
               "sense": "positive",
-              "least_turn": -0.5617398278
+              "least_turn": 0.1783880706
             }
           }
         }
@@ -14663,7 +14663,7 @@
       },
       {
         "muscle": "triceps_long",
-        "tendon_slack_length": 0.1541671761,
+        "tendon_slack_length": 0.1541674044,
         "note": "The fixed-girdle value 150.3 mm changed by the change the moving girdle makes to its length in the calibration pose (+3.9 mm), so that the fibres keep the operating length of the calibration (`triceps`)."
       }
     ],
