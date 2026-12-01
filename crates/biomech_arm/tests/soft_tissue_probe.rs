@@ -32,7 +32,9 @@
 //! (`eby2015`, measured) and each muscle's cross-fibre ratio `r` from
 //! `tissue-spec.toml` (brachialis 0.2696 measured, `gennisson2010`, one
 //! volunteer; biceps 0.6914 derived from the same volunteer's wave speeds;
-//! every other muscle 0.2696, derived), R14c's Prony series
+//! every other muscle 0.2696, derived; `ST6_FOREARM=staged` gives the
+//! forearm's muscles R53a's staged 0.61 instead, [`FOREARM_TRANSVERSE_RATIO`],
+//! the TISSUE_PATH item `matrix-anisotropic:forearm`), R14c's Prony series
 //! (`matrix=prony`, [`matrix_series`]) run at each trial's own ramp, and the
 //! arm's passive fibre curve (`persad2021`) at each muscle's relaxed length
 //! in the trials' posture (supine or prone, arm abducted 45°, elbow straight,
@@ -77,7 +79,9 @@ use biomech_arm::tissue_definition::TissueDefinition;
 use biomech_arm::tissue_fascia::{
     ANTERIOR, BOUND_REACH, CROSSED, FOREARM, POSTERIOR, RESTING_PRESSURE, SEPTUM,
 };
-use biomech_arm::tissue_viscoelastic::{matrix_series, TRANSVERSE_RATIO};
+use biomech_arm::tissue_viscoelastic::{
+    matrix_series, staged_forearm_ratio, FOREARM_TRANSVERSE_RATIO, TRANSVERSE_RATIO,
+};
 use biomech_arm::Arm;
 use nalgebra::DVector;
 use soft_tissue_block::{
@@ -351,13 +355,27 @@ impl MuscleConstants {
     }
 
     /// A site's layers: each the mean ratio and length of its muscles; the
-    /// ratio replaced by `ratio` when given.
-    fn layers(&self, site: &str, ratio: Option<f64>, biceps_share: f64) -> Vec<MuscleLayer> {
+    /// ratio replaced by `ratio` when given, and each forearm muscle's by
+    /// R53a's staged ratio when `forearm_staged` (round ST6).
+    fn layers(
+        &self,
+        site: &str,
+        ratio: Option<f64>,
+        forearm_staged: bool,
+        biceps_share: f64,
+    ) -> Vec<MuscleLayer> {
         let (_, layers) = SITE_MUSCLES.iter().find(|(s, _)| *s == site).expect(site);
         layers
             .iter()
             .map(|(name, members)| {
-                let values: Vec<(f64, f64)> = members.iter().map(|m| self.muscles[*m]).collect();
+                let values: Vec<(f64, f64)> = members
+                    .iter()
+                    .map(|m| {
+                        let (own, length) = self.muscles[*m];
+                        let staged = staged_forearm_ratio(m).filter(|_| forearm_staged);
+                        (staged.unwrap_or(own), length)
+                    })
+                    .collect();
                 let n = values.len() as f64;
                 MuscleLayer {
                     name: (*name).into(),
@@ -395,6 +413,8 @@ enum MuscleCase {
 ///   `UA_A=…,…` in Pa, required);
 /// - `ST5_RATIO`: one cross-fibre ratio for every layer (the bracket
 ///   0.27–0.69), in place of each muscle's own;
+/// - `ST6_FOREARM`: `staged` gives the forearm's muscles R53a's staged
+///   ratio, 0.61 (`off` by default; round ST6);
 /// - `ST5_FIBRES`: `off` leaves out the passive fibre law;
 /// - `ST5_BICEPS_SHARE`: the biceps's share of the front of the upper arm
 ///   (0.5);
@@ -430,6 +450,8 @@ struct Case {
     extent: f64,
     muscle: MuscleCase,
     ratio: Option<f64>,
+    /// `ST6_FOREARM=staged`: the forearm's muscles at R53a's staged ratio.
+    forearm_staged: bool,
     fibres: bool,
     biceps_share: f64,
     limb: bool,
@@ -480,6 +502,11 @@ impl Case {
             extent: env_f64("ST4_EXTENT").unwrap_or(1.0),
             muscle,
             ratio: env_f64("ST5_RATIO"),
+            forearm_staged: match env_str("ST6_FOREARM", "off").as_str() {
+                "staged" => true,
+                "off" => false,
+                other => panic!("ST6_FOREARM: staged or off, not {other}"),
+            },
             fibres: env_str("ST5_FIBRES", "on") != "off",
             biceps_share: env_f64("ST5_BICEPS_SHARE").unwrap_or(BICEPS_SHARE),
             limb: env_str("ST5_LIMB", "off") == "on",
@@ -491,11 +518,16 @@ impl Case {
 
     fn describe(&self) -> String {
         format!(
-            "{:?}, muscle {:?} (ratio {}, fibres {}, biceps share {}, preload {}), {} fat layer(s) (share {}; posterior forearm two: {}), \
+            "{:?}, muscle {:?} (ratio {}{}, fibres {}, biceps share {}, preload {}), {} fat layer(s) (share {}; posterior forearm two: {}), \
              pre-stretch {:?}, skin edges {:?}, side load {}, fine {:.2} mm, along {:.1} mm, μ fat {:.0} Pa (deep ×{}), extent ×{}",
             self.section,
             self.muscle,
             self.ratio.map_or("each muscle's own".to_string(), |r| r.to_string()),
+            if self.forearm_staged && self.ratio.is_none() {
+                format!(", the forearm's staged {FOREARM_TRANSVERSE_RATIO}")
+            } else {
+                String::new()
+            },
             if self.fibres { "on" } else { "off" },
             self.biceps_share,
             if self.relaxed_preload { "relaxed" } else { "held" },
@@ -534,14 +566,24 @@ impl Case {
                 MuscleModel::Wedges,
             ),
             MuscleCase::Prony => (
-                constants.layers(&trial.site, self.ratio, self.biceps_share),
+                constants.layers(
+                    &trial.site,
+                    self.ratio,
+                    self.forearm_staged,
+                    self.biceps_share,
+                ),
                 solver(MatrixRate::Prony {
                     series: matrix_series(),
                     ramp: trial.ramp,
                 }),
             ),
             MuscleCase::StandIn(factor) => (
-                constants.layers(&trial.site, self.ratio, self.biceps_share),
+                constants.layers(
+                    &trial.site,
+                    self.ratio,
+                    self.forearm_staged,
+                    self.biceps_share,
+                ),
                 solver(MatrixRate::Elastic(factor)),
             ),
         }

@@ -31,6 +31,17 @@
 //!   [`TRANSVERSE_RATIO`] (round P14's `matrix-anisotropic`). The
 //!   along-fibre modulus stays the body's own (`eby2015` measured along the
 //!   fibres). With `matrix=prony` the series acts on the anisotropic law.
+//! - `matrix-anisotropic:forearm` (round ST6, staged; R53a): as
+//!   `matrix-anisotropic`, except that the forearm's muscles
+//!   ([`FOREARM_FLEXORS`], [`FOREARM_EXTENSORS`]) take
+//!   [`FOREARM_TRANSVERSE_RATIO`], 0.61, in place of the 0.2696 they
+//!   otherwise carry over from brachialis. The flexors' value is derived
+//!   from the flexor carpi radialis's own transverse shear-wave
+//!   elastography (`yin2018swe`, read in abstract: an abstract-only input on
+//!   the gap list); the extensors' is an analogue, carried from the flexor
+//!   by judgement (`smith2023mre`, `romano2021`: no study puts the extensors
+//!   below the flexors). Nothing here is fitted to the MULTIS indentation
+//!   trials, so T-F3 at the forearm stays a check.
 //! - `tendon=prony`: R14d's five-branch Prony series on the tendon fibres'
 //!   stress (`r14d-tendon-viscoelasticity.md` section 9), the body's 1-D
 //!   tendon curve taken as the relaxed response; on the origin and
@@ -80,6 +91,75 @@ pub const MATRIX_SERIES: [(f64, f64); 7] = [
 /// 2.73 m/s, Table 2) would give 0.69: the ratio is uncertain by that much.
 pub const TRANSVERSE_RATIO: f64 = 1.58 / 5.86;
 
+/// R53a's staged cross-fibre ratio for the forearm's muscles (round ST6;
+/// `matrix-anisotropic:forearm`). DERIVED from `yin2018swe` (abstract only:
+/// 20 adults, 10 men and 10 women, 25 ± 5 years; relaxed flexor carpi
+/// radialis, transverse scan, 2-D shear-wave elastography E 9.2 ± 1.6 kPa;
+/// μ_T = E/3 = 3.07 kPa at the scanners' density 1000 kg/m³, 3.25 kPa at the
+/// model's 1060): r μ_L G′(300 Hz)/G_ref = 3.25 kPa with μ_L 5.23 kPa gives
+/// r = 0.614 (R53a section 3.2, `tools/research/r53a/r53a_mapping.py`).
+/// The pooled mean of 10 men and 10 women weights the sexes equally; the
+/// study gives no values by sex. For the extensors an ANALOGUE, JUDGED: no
+/// measurement of their cross-fibre stiffness exists (R53a section 2.1);
+/// `smith2023mre` (MRE, 11 M / 2 F) puts the extensors above the flexors and
+/// `romano2021` (along-fibre SWE, 15 M / 12 F) ECR over FDP by 1.19, so the
+/// flexor's value is carried at a factor 1.00 (central) to 1.19.
+pub const FOREARM_TRANSVERSE_RATIO: f64 = 0.61;
+
+/// The flexors' band on [`FOREARM_TRANSVERSE_RATIO`]: ±1 SD of
+/// `yin2018swe`'s transverse value (derived, R53a section 3.4).
+pub const FOREARM_FLEXOR_BAND: [f64; 2] = [0.51, 0.72];
+
+/// The extensors' band: the flexors' ±1 SD times the extensor factor
+/// 1.00–1.19 (derived from an analogue, judged; R53a section 3.4).
+pub const FOREARM_EXTENSOR_BAND: [f64; 2] = [0.51, 0.86];
+
+/// The forearm's flexor (anterior) compartment, by the arm definition's
+/// names (heads included): R53a's flexors (FCR, PL, FDS, FDP, FCU, FPL and
+/// pronator teres) and pronator quadratus, the compartment's deep muscle
+/// (judged: the same compartment, unmeasured).
+pub const FOREARM_FLEXORS: [&str; 11] = [
+    "pronator_teres",
+    "pronator_teres_ulnar",
+    "flexor_carpi_radialis",
+    "palmaris_longus",
+    "flexor_carpi_ulnaris",
+    "flexor_carpi_ulnaris_ulnar",
+    "flexor_digitorum_superficialis",
+    "flexor_digitorum_superficialis_radial",
+    "flexor_digitorum_profundus",
+    "flexor_pollicis_longus",
+    "pronator_quadratus",
+];
+
+/// The forearm's extensor (posterior) compartment: R53a's extensors (ECRL,
+/// ECRB, ED, EDM, ECU, anconeus and supinator) with the deep extensors of the
+/// thumb and index and brachioradialis, the compartment's radial group with
+/// ECRL and ECRB (judged: the same compartment, unmeasured across its
+/// fibres).
+pub const FOREARM_EXTENSORS: [&str; 13] = [
+    "brachioradialis",
+    "extensor_carpi_radialis_longus",
+    "extensor_carpi_radialis_brevis",
+    "extensor_carpi_ulnaris",
+    "extensor_carpi_ulnaris_ulnar",
+    "extensor_digitorum",
+    "extensor_digiti_minimi",
+    "extensor_indicis",
+    "extensor_pollicis_longus",
+    "extensor_pollicis_brevis",
+    "abductor_pollicis_longus",
+    "supinator",
+    "anconeus",
+];
+
+/// The staged forearm ratio ([`FOREARM_TRANSVERSE_RATIO`]) for a forearm
+/// muscle named `name`, or `None` for any other muscle.
+pub fn staged_forearm_ratio(name: &str) -> Option<f64> {
+    (FOREARM_FLEXORS.contains(&name) || FOREARM_EXTENSORS.contains(&name))
+        .then_some(FOREARM_TRANSVERSE_RATIO)
+}
+
 /// R14d's tendon branches in the relaxed-curve form, `(τ in s, γᵢ)`: τ one
 /// per decade from 1 ms to 10 s. R14d's table (weights 0.0733, 0.0655,
 /// 0.0605, 0.0610, 0.0275 of the instantaneous modulus for tan δ 0.05,
@@ -123,6 +203,10 @@ pub enum TransverseRatio {
     /// (`crate::tissue_arm::BodyInfo::matrix_transverse_ratio`), or
     /// [`TRANSVERSE_RATIO`] where it states none.
     PerMuscle,
+    /// As [`Self::PerMuscle`], the forearm's muscles taking R53a's staged
+    /// [`FOREARM_TRANSVERSE_RATIO`] (`matrix-anisotropic:forearm`, round
+    /// ST6).
+    PerMuscleForearmStaged,
 }
 
 /// Which rate-dependent laws are named.
@@ -133,7 +217,7 @@ pub struct Viscoelasticity {
     /// The matrix branches' form: Green (`matrix=prony`, round P17) or
     /// isochoric (`matrix=prony-qlv`, round P14).
     pub branches: BranchStrain,
-    /// `matrix-anisotropic[:r|:uniform]`: the cross-fibre ratio.
+    /// `matrix-anisotropic[:r|:uniform|:forearm]`: the cross-fibre ratio.
     pub transverse_ratio: Option<TransverseRatio>,
     /// `tendon=prony`.
     pub tendon_prony: bool,
@@ -168,6 +252,9 @@ impl Viscoelasticity {
                 Some(("matrix-anisotropic", "uniform")) => {
                     self.transverse_ratio = Some(TransverseRatio::Uniform(TRANSVERSE_RATIO))
                 }
+                Some(("matrix-anisotropic", "forearm")) => {
+                    self.transverse_ratio = Some(TransverseRatio::PerMuscleForearmStaged)
+                }
                 Some(("matrix-anisotropic", value)) => {
                     let ratio: f64 = value
                         .parse()
@@ -189,9 +276,9 @@ impl Viscoelasticity {
         self.matrix_prony || self.transverse_ratio.is_some() || self.tendon_prony
     }
 
-    /// The matrix law named, if any, for a muscle whose definition states
-    /// the cross-fibre ratio `own` ([`TransverseRatio::PerMuscle`]).
-    pub fn matrix_law(&self, own: Option<f64>) -> Option<MatrixLaw> {
+    /// The matrix law named, if any, for the muscle `name` whose definition
+    /// states the cross-fibre ratio `own` ([`TransverseRatio::PerMuscle`]).
+    pub fn matrix_law(&self, name: &str, own: Option<f64>) -> Option<MatrixLaw> {
         if !(self.matrix_prony || self.transverse_ratio.is_some()) {
             return None;
         }
@@ -210,6 +297,9 @@ impl Viscoelasticity {
                     None => 1.0,
                     Some(TransverseRatio::Uniform(ratio)) => ratio,
                     Some(TransverseRatio::PerMuscle) => own.unwrap_or(TRANSVERSE_RATIO),
+                    Some(TransverseRatio::PerMuscleForearmStaged) => staged_forearm_ratio(name)
+                        .or(own)
+                        .unwrap_or(TRANSVERSE_RATIO),
                 },
             },
             branches: self.branches,
@@ -276,7 +366,8 @@ pub fn give_viscoelasticity(
     }
     let tendon = options.tendon_law();
     for index in 0..bodies.bodies.len() {
-        let matrix = options.matrix_law(bodies.bodies[index].matrix_transverse_ratio);
+        let body = &bodies.bodies[index];
+        let matrix = options.matrix_law(&body.name, body.matrix_transverse_ratio);
         let regions = &bodies.bodies[index].regions;
         let muscle: Vec<bool> = regions.iter().map(|r| *r == Region::Muscle).collect();
         let tendinous: Vec<bool> = regions.iter().map(|r| *r != Region::Muscle).collect();
@@ -375,16 +466,52 @@ mod tests {
         assert_eq!(w.read("matrix-anisotropic"), Ok(true));
         assert_eq!(w.branches, BranchStrain::Isochoric);
         assert_eq!(w.transverse_ratio, Some(TransverseRatio::PerMuscle));
-        let law = w.matrix_law(Some(0.6914)).map(|l| l.shape.transverse_ratio);
-        assert_eq!(law, Some(0.6914));
-        assert_eq!(
-            w.matrix_law(None).map(|l| l.shape.transverse_ratio),
-            Some(TRANSVERSE_RATIO)
-        );
+        let ratio = |v: &Viscoelasticity, name: &str, own: Option<f64>| {
+            v.matrix_law(name, own).map(|l| l.shape.transverse_ratio)
+        };
+        assert_eq!(ratio(&w, "biceps_long", Some(0.6914)), Some(0.6914));
+        assert_eq!(ratio(&w, "brachioradialis", None), Some(TRANSVERSE_RATIO));
         assert_eq!(w.read("matrix-anisotropic:uniform"), Ok(true));
         assert_eq!(
-            w.matrix_law(Some(0.6914)).map(|l| l.shape.transverse_ratio),
+            ratio(&w, "biceps_long", Some(0.6914)),
             Some(TRANSVERSE_RATIO)
         );
+    }
+
+    /// Round ST6: `matrix-anisotropic:forearm` gives the forearm's muscles
+    /// R53a's staged ratio and leaves every other muscle its own.
+    #[test]
+    fn the_staged_forearm_ratio_reaches_the_forearm_only() {
+        let mut v = Viscoelasticity::default();
+        assert_eq!(v.read("matrix-anisotropic:forearm"), Ok(true));
+        assert_eq!(
+            v.transverse_ratio,
+            Some(TransverseRatio::PerMuscleForearmStaged)
+        );
+        let ratio = |name: &str, own: Option<f64>| {
+            v.matrix_law(name, own).map(|l| l.shape.transverse_ratio)
+        };
+        for name in FOREARM_FLEXORS.iter().chain(&FOREARM_EXTENSORS) {
+            assert_eq!(ratio(name, None), Some(FOREARM_TRANSVERSE_RATIO), "{name}");
+            assert_eq!(ratio(name, Some(0.2696)), Some(FOREARM_TRANSVERSE_RATIO));
+        }
+        assert_eq!(ratio("biceps_long", Some(0.6914)), Some(0.6914));
+        assert_eq!(ratio("brachialis", Some(0.2696)), Some(0.2696));
+        assert_eq!(ratio("triceps_long", None), Some(TRANSVERSE_RATIO));
+        // Off by default: the per-muscle ratios are unchanged.
+        let mut w = Viscoelasticity::default();
+        assert_eq!(w.read("matrix-anisotropic"), Ok(true));
+        assert_eq!(
+            w.matrix_law("flexor_carpi_radialis", None)
+                .map(|l| l.shape.transverse_ratio),
+            Some(TRANSVERSE_RATIO)
+        );
+        // The value lies in both bands, and no name is in both lists.
+        for band in [FOREARM_FLEXOR_BAND, FOREARM_EXTENSOR_BAND] {
+            assert!((band[0]..=band[1]).contains(&FOREARM_TRANSVERSE_RATIO));
+        }
+        assert!(FOREARM_FLEXORS
+            .iter()
+            .all(|n| !FOREARM_EXTENSORS.contains(n)));
     }
 }
