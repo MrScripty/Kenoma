@@ -1,6 +1,7 @@
 # Soft-tissue round ST6: the forearm's cross-fibre ratio staged; why the anterior sections found no balance
 
-Soft-tissue lane, round ST6, 2026-12-01. Base `feature/accurate-arm-baseline` at `be4b14c5` (R53a merged). Brief: the
+Soft-tissue lane, round ST6, 2026-12-01. Base `feature/accurate-arm-baseline` at `be4b14c5` (R53a merged), merged
+again at `bb7f2f87` before the workspace tests. Brief: the
 lead's decisions on R53a and ST5:
 1. stage R53a's forearm ratio;
 2. re-run T-F3 with it on and off;
@@ -9,7 +10,7 @@ lead's decisions on R53a and ST5:
 5. recommend on the default.
 
 **Step 4 was not run: tissue round 22 had not merged into `feature/accurate-arm-baseline` at hand-back** (last checked
-at `f7176109`). No default changed.
+at `bb7f2f87`). No default changed.
 
 **Labels.**
 - *Measured*: a number a source gives, or one this round's runs printed (logs in `tools/research/st6/out/`).
@@ -207,7 +208,7 @@ targets and the probe's frictionless face are as in ST5. LA_A and UA_A stay with
 ## 4. Step 4: the staged curl
 
 Not run. Tissue round 22 had not merged into `feature/accurate-arm-baseline` at hand-back (last checked at
-`f7176109`, GPU2 merged). The following all wait for it:
+`bb7f2f87`: GPU2, H2u and J26 merged). The following all wait for it:
 - the two-kilogram curl and the sweep with `TISSUE_SOFT=all`;
 - T-A5, T-S11, T-B1, T-A6;
 - the passive stiffness against M1's gap;
@@ -249,7 +250,32 @@ Before it becomes the default:
 
 ## 7. Checks
 
-CHECKS
+**Workspace tests:** measure profile, `--no-fail-fast`, run after merging the base at `bb7f2f87` (E2, J21–J26, H2u,
+GPU2 and others since ST5). **1,561 passed, 53 failed, 148 ignored**, against ST5's 1,548 / 48 / 142.
+
+- **This round's two soft-tissue failures, both honest:**
+  - `soft_tissue_probe::the_probe_section_matches_each_sites_measured_compliance` (T-F3). The default is unchanged, so
+    LA_P fails (398.3) and LA_A is not counted (the floor);
+  - ST4's `tissue_fat_pads` pads test, unchanged.
+- **The other 51** are in code this round does not reach: the line model, the joints, the hand, the carpus, the nerves,
+  the labs, `tissue_belly` (2) and the desktop's `headless`. ST5 listed the same targets; `real_elbow_round9` is new and
+  came with the merged base.
+- **Why nothing else can have moved:**
+  - the forearm option is off by default, and with `matrix-anisotropic` the solver's ratios are as before
+    (`matrix_law` gives each body its own);
+  - the block's changes reach only the probe tests;
+  - the flat block's T-F3 reproduces its numbers to the digit.
+- **New tests, passing:**
+  - `tissue_viscoelastic::the_staged_forearm_ratio_reaches_the_forearm_only`;
+  - T-M-transverse under both options.
+
+**Other checks:**
+- Clippy (`biomech_arm`, all targets, measure profile): clean after one type alias. rustfmt on the changed files.
+- `arm_builder --check` and `--volume --check`: pass. No model file changed.
+- `sources.py check`: 2,642 ok.
+- `./book/build.sh`: built. Its one HTML warning is in the generated `appendix/sources.md` and was there before.
+- `labcheck`: 113 laboratories, 0 failed.
+- Proofs not touched.
 
 ## 8. Sources
 
