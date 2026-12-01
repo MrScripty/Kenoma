@@ -833,6 +833,16 @@ Listed, not sent. J27 read the humerus's and ulna's axes on their shafts, as `bo
 | low | Bottlang M et al. (2000), the authors (`bottlang2000`) | Each specimen's β1 and β2 with its sex and age (not reported) | J27 1 | authors |
 | low | Carrillo et al. (2020), the authors (`carrillo2020`) | The specimens' gauge lengths (not reported), to state the band's toe in millimetres | J27 2 | authors |
 
+### 1.J28 From joint round J28 (a measured ulna, staged; J26's forearm-axis check read signed; `joints-j28.md`)
+
+Listed, not sent. J28 read the whole atlas ulna on the nine MULTIS donors: the forearm leans about 12° into varus from just below the coronoid. A measured ulna is staged (variant `measured-ulna`): the atlas ulna's shaft turned about the capitellum's centre. No rigid turn keeps both the radial head's place against the capitellum and its place in the ulna's radial notch; the turn keeps the measured first, and the PRUJ opens to 4.1 mm. 1.J27's CT request on the ulna's proximal angle stands, widened below.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | A CT study of the proximal radio-ulnar joint, by sex (search, then read; nothing registered) | The radial head's centre against the ulna's radial notch and against the capitellum, in the frontal plane of the flexion axis: the reshape's centre (MULTIS rough reading: the bones' least gap 0.60 ± 0.43 mm, the capitellum's centre −0.12 ± 1.12 mm lateral of the head's) | J28 1, 3 | literature search |
+| high | A CT study of the ulna's frontal-plane centreline in both sexes, more than nine arms (widens 1.J27's request) | The proximal shaft's valgus angulation below the coronoid and where it lies along the shaft: the band and the size of the turn from more than nine arms (MULTIS: 109.8 ± 4.3° over 10–25 %, 95.5 ± 4.4° over 25–75 %) | J28 1 | literature search |
+| medium | Van Roy P et al. (2005) full text (`vanroy2005`) | The carrying angle's landmarks and posture, to read the model's shoulder–elbow–wrist reading like for like (the staged ulna: 8.8°) | J28 4 | library |
+
 ### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
 
 Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them (still closed; E3's helper found no open copy of either).

@@ -3560,3 +3560,15 @@ For the book lane (not done here):
 - **`arm/limits.md`**, the line on the two passive curves (line 77): the strength tests too now say which readings rest on a muscle past 1.34 (the staged thumb's, hand round H2w).
 - **`accuracy/evidence.md`**: a method note: a numerical stop read as physiology (the curl's t = 0) and a solver landing on another branch of its angles (the thumb's deflection) are faults of the method, found by tracing the number back to its first wrong step.
 - **`muscle/force-length.md`**, after the measured-range bullet: the strength tests now flag, as the dynamic tests do, a muscle past l 1.344.
+
+## J28 — joint round J28 (a measured ulna, staged; J26's forearm-axis check read signed; `reports/joints-j28.md`)
+
+**Done:**
+- **`joints/real-elbow.md`**: J26's *axes' distance* bullet (the angle had no side; the distance alone quoted); a J28 bullet block, **a measured ulna, staged** (the whole forearm 12° into varus below the coronoid; the fault pass; the rule; 95.3°, 93.7°, 8.8°, 8.5°; the cost: 2.9 mm at the PRUJ, the hand 44 mm, Kahmann 51.1 %, Smithson 78.1 %, varus membrane 55.7 %, a lost rest pose; staged until the set is replaced).
+- **`joints/forearm-rotation.md`**: a J28 bullet, *the forearm axis's side* (93.65 ± 4.73°; the model 82.8°; the staged ulna 93.7°; Kim 0.57 mm, Geyer 4.53 mm, Pfaeffle 20.5 %, Shepard 91 N on it).
+- **`accuracy/disagreements.md`**, *The seated elbow's axes and carrying angle*: the forearm-axis bullet (the fault pass) and the carrying-angle bullet (J28's reading and the staged ulna).
+- **`arm/bone-shapes.md`**, *The carrying angle*: J28's reading along the ulna and the staged measured ulna.
+
+**Still to do:**
+- **The check tables** (`joints/real-elbow.md`, `joints/forearm-rotation.md`) show the default; no row changes this round. If `measured-ulna` is adopted, every rig row and about 30 quoted numbers change (report section 4).
+- **A figure** (optional): the ulna's centreline in the frontal plane, the nine donors, the atlas and `measured-ulna`, from `tools/research/j28/out_ulna_profile.json`.
