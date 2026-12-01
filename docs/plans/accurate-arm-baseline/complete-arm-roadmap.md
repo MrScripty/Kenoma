@@ -252,6 +252,13 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - `didomizio2008` (5 F, 5 M, randomised, splinted 23.1 % at 30°) tested like for like on both hands: both pass (H1 23.9 %, H2 14.1 %). `bhardwaj2011` (46.3 %) kept as its own test, failing; the two studies' protocols compared in the disagreements chapter.
   - Lessons: a check of an LP answer needs its optimality too (a dual certificate), not only its balances; when two measured targets disagree, keep both as tests rather than one band.
   - *Next:* the owner's choice of the primary braced target; the per-subject grips of both studies (authors); a bound on `capacity`'s extrapolated passive force in the thumb LPs.
+- **Hand round H2w** (2026-12-01, `reports/hand-h2w.md`). The thumb's extrapolated strengths; the curl past its start.
+  - The 10¹²–10¹⁸ N capacities were a solver fault: the CMC's deflection search jumped to other branches of the measured (Euler) angles (coordinates to ±580°), stretching thumb muscles to l 3.45. Short Newton steps keep it on the posture's branch. Left: the adductor at l 2.08 where all three CMC laws sit at their measured ends together, a corner `kalshoven2024` never measured.
+  - Every thumb reading now flags a muscle past the passive curve's measured range (l 1.344) or a CMC measured angle outside Kalshoven's range; a flagged reading cannot pass (M2's flag-not-fit rule). No verdict changed; T-P4 5,557 → 5,668 N², T-P5 2,800 → 3,108 N² (both still failing).
+  - The H2 curl's "fails at t = 0" (since H2d) was the Jacobian nudging a saturated activation to 1.0000001; the column is now taken from inside the domain. The curl runs (10 ms: margin 1.65, stray 0.003°) but a whole run is about 17 h; its verdict is not known.
+  - The workspace's untraced pass (J27, H2v) is GPU2's `biomech_cuda` cholesky shift test, which J26's run predated.
+  - Lessons: a Newton solve on Euler angles needs a branch guard; a forward difference at the edge of a domain must look inward; "cannot start", read as physiology since H2d, was a numerical fault.
+  - *Next:* a coupled CMC restraint once its combined ranges are measured (data requests 1.H2w); the H2 curl's whole run (17 h) or a cheaper Jacobian.
 - **Passive round M2** (2026-11-29, `reports/passive-m2.md`). The lead's decisions after R43a.
   - Frey-Law is compared like for like, less the model's relaxed moment (15°: −2.03 → −2.11 SD, still failing).
   - `pinter2010`'s measured angles give a printed check: set 15° ≈ a measured 35°, −1.09 SD. Two new shape tests against measured angles: flexion fails narrowly (−2.08) and agrees near extension; extension fails (+3.27 at 20°, the model's extension torque nearly flat).
