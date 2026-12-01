@@ -185,6 +185,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             // them out.
             line_muscles: common::solver::line_muscles()?,
             wrist: common::solver::wrist()?,
+            forearm: common::solver::forearm()?,
             ..ElbowSettings::default()
         },
     )?;

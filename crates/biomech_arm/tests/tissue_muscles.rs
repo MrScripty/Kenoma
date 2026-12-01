@@ -788,6 +788,185 @@ fn a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone() -> 
     Ok(())
 }
 
+/// Tissue round 22: the count of a body's muscle beyond the passive curve's
+/// measured range (`passive_range::body_beyond_measured`) covers the
+/// muscle's volume, splits it at the limit, and in the reference shape
+/// (every fibre at the line muscle's reference length) gives the line
+/// muscle's passive tension.
+#[test]
+fn a_bodys_muscle_beyond_the_measured_passive_range_is_counted() -> TestResult {
+    use biomech_arm::passive_range::body_beyond_measured;
+    let tissue = TissueDefinition::atlas()?;
+    let names = ["triceps_lateral"];
+    let arm = elbow_arm(&tissue, &names)?;
+    let bodies = TissueArm::build(
+        &arm,
+        &tissue,
+        &names,
+        &Contact::none(),
+        &BodySettings::with_spacing(0.008),
+        &SolveSettings::default(),
+    )?;
+    let info = &bodies.bodies[0];
+    let all = body_beyond_measured(&bodies, 0, 0.0, 0.0)?;
+    let none = body_beyond_measured(&bodies, 0, 0.0, f64::INFINITY)?;
+    let limit = biomech_arm::passive_range::measured_to(&arm).ok_or("no measured range")?;
+    let found = body_beyond_measured(&bodies, 0, 0.0, limit)?;
+    println!(
+        "{found:?}; muscle cubes' volume {:.2} cm³",
+        info.facts.muscle_volume * 1e6
+    );
+    assert_eq!(all.volume_beyond, all.muscle_volume);
+    assert_eq!(all.passive_force_beyond, all.passive_force);
+    assert_eq!(none.volume_beyond, 0.0);
+    assert!(none.flag("anywhere", f64::INFINITY).is_none());
+    assert!(found.volume_beyond <= found.muscle_volume);
+    assert!(found.passive_force_beyond <= found.passive_force);
+    assert!(
+        (found.muscle_volume / info.facts.muscle_volume - 1.0).abs() < 0.05,
+        "{} against {}",
+        found.muscle_volume,
+        info.facts.muscle_volume
+    );
+    // Unstretched, every Gauss point is at the reference length.
+    assert!((found.longest - info.line.norm_fibre_length).abs() < 1e-6);
+    Ok(())
+}
+
+/// Tissue round 22: where one body's surface lies inside another's as
+/// built (`TISSUE_PAIR=a,b`, default the long head of triceps in the
+/// lateral), and how the cubes that carry those points are held: for each
+/// of the deepest points of `a` inside `b` (outside `a`'s attachment
+/// zones), how many of the eight corners of `a`'s cube that carries it,
+/// and of `b`'s cube that holds it, are bound to a bone, and how far the
+/// point is from each body's nearest end vertex. A point whose cubes are
+/// bound in both bodies cannot be moved out by contact. Run with
+/// `cargo test -p biomech_arm --test tissue_muscles -- --ignored --nocapture where_one_body`.
+#[test]
+#[ignore = "a measurement that takes a minute"]
+fn measure_where_one_body_lies_inside_another_as_built() -> TestResult {
+    let tissue = TissueDefinition::atlas()?;
+    let pair = std::env::var("TISSUE_PAIR").unwrap_or("triceps_long,triceps_lateral".into());
+    let names: Vec<&str> = pair.split(',').map(str::trim).collect();
+    let [first, second] = names[..] else {
+        return Err("TISSUE_PAIR names two bodies".into());
+    };
+    let arm = elbow_arm(&tissue, &names)?;
+    let spacing = numbers_from_env("TISSUE_SPACING", &[0.008])[0];
+    let bodies = TissueArm::build(
+        &arm,
+        &tissue,
+        &names,
+        &Contact::all(),
+        &BodySettings::with_spacing(spacing),
+        &SolveSettings::default(),
+    )?;
+    let (a, b) = (
+        bodies.body(first).ok_or("no first body")?,
+        bodies.body(second).ok_or("no second body")?,
+    );
+    let ends = |name: &str| -> Result<Vec<nalgebra::Vector3<f64>>, Box<dyn Error>> {
+        let muscle = tissue.muscle(name).ok_or("no muscle")?;
+        let mesh = muscle.surface.mesh()?;
+        Ok(muscle
+            .origin
+            .vertices
+            .iter()
+            .chain(&muscle.insertion.vertices)
+            .chain(muscle.held.iter().flat_map(|h| h.vertices.iter()))
+            .map(|&v| mesh.vertices()[v as usize])
+            .collect())
+    };
+    let (ends_a, ends_b) = (ends(first)?, ends(second)?);
+    let nearest = |list: &[nalgebra::Vector3<f64>], p: &nalgebra::Vector3<f64>| {
+        list.iter()
+            .map(|q| (q - p).norm())
+            .fold(f64::INFINITY, f64::min)
+    };
+    let body_a = bodies.tissue.body(a).ok_or("no body a")?;
+    let body_b = bodies.tissue.body(b).ok_or("no body b")?;
+    let (touch_a, touch_b) = (
+        body_a.touch.as_ref().ok_or("a has no surface")?,
+        body_b.touch.as_ref().ok_or("b has no surface")?,
+    );
+    let bound = |body: &biomech::tissue::coupled::TissueBody,
+                 cell: usize,
+                 lattice: &biomech::tissue::lattice::Lattice| {
+        let held: std::collections::HashSet<usize> =
+            body.attachments.iter().map(|x| x.node).collect();
+        lattice.cells()[cell]
+            .nodes
+            .iter()
+            .filter(|n| held.contains(n))
+            .count()
+    };
+    let positions = bodies.tissue.surface_positions(a);
+    let other = biomech::tissue::overlap::DeformedSurface::new(
+        &bodies.tissue.surface_positions(b),
+        &bodies.bodies[b].triangles,
+    )?;
+    // The contact's points: the active vertices, then the centres of the
+    // triangles whose three corners are active.
+    let mut points: Vec<(nalgebra::Vector3<f64>, &str, f64)> = positions
+        .iter()
+        .enumerate()
+        .filter(|(v, _)| touch_a.active[*v])
+        .map(|(_, p)| (*p, "vertex", 0.0))
+        .collect();
+    for corners in &bodies.bodies[a].triangles {
+        if corners.iter().all(|&c| touch_a.active[c as usize]) {
+            let [p, q, r] = corners.map(|c| positions[c as usize]);
+            let longest = (p - q).norm().max((q - r).norm()).max((r - p).norm());
+            points.push(((p + q + r) / 3.0, "triangle centre", longest));
+        }
+    }
+    let mut found: Vec<(f64, usize)> = points
+        .iter()
+        .enumerate()
+        .map(|(i, (p, _, _))| (other.depth(p), i))
+        .filter(|(depth, _)| *depth > 0.0)
+        .collect();
+    found.sort_by(|x, y| y.0.total_cmp(&x.0));
+    println!(
+        "{first} in {second} on {:.0} mm cubes: {} of its {} contact points inside",
+        spacing * 1e3,
+        found.len(),
+        points.len()
+    );
+    println!(
+        "| depth (mm) | at (mm) | point (longest edge, mm) | {first}'s cube: corners bound | \
+         {second}'s cube: corners bound | to {first}'s nearest end vertex (mm) | to {second}'s (mm) |"
+    );
+    println!("|---|---|---|---|---|---|---|");
+    for &(depth, i) in found.iter().take(12) {
+        let (p, kind, longest) = points[i];
+        let cell_a = touch_a
+            .lattice
+            .embed(&p)
+            .ok_or("a point outside its cubes")?
+            .cell;
+        let in_b = touch_b
+            .lattice
+            .embed(&p)
+            .map_or("outside its cubes".to_string(), |e| {
+                format!("{} of 8", bound(body_b, e.cell, &touch_b.lattice))
+            });
+        println!(
+            "| {:.2} | ({:.1}, {:.1}, {:.1}) | {kind} ({:.1}) | {} of 8 | {} | {:.1} | {:.1} |",
+            depth * 1e3,
+            p.x * 1e3,
+            p.y * 1e3,
+            p.z * 1e3,
+            longest * 1e3,
+            bound(body_a, cell_a, &touch_a.lattice),
+            in_b,
+            nearest(&ends_a, &p) * 1e3,
+            nearest(&ends_b, &p) * 1e3,
+        );
+    }
+    Ok(())
+}
+
 /// How far neighbouring bodies overlap in the atlas pose, outside their
 /// attachment zones, each way, by the independent measure of
 /// [`TissueArm::overlap`], beside the radius of each body's reconstructed
@@ -3492,6 +3671,26 @@ fn turning_report(
                 .map_or(f64::NAN, |s| s.0)
         };
         let long: f64 = samples.iter().filter(|s| s.0 > 1.2).map(|s| s.1).sum();
+        // Tissue round 22: the Gauss points beyond the passive curve's
+        // measured range and the passive force they carry, flagged.
+        let limit = biomech_arm::passive_range::measured_to(arm).unwrap_or(f64::INFINITY);
+        let beyond =
+            biomech_arm::passive_range::body_beyond_measured(bodies, 0, case.activation, limit)?;
+        writeln!(
+            text,
+            "TURN {tag} | beyond the measured l {limit}: {:.1} % of the muscle's volume, longest l \
+             {:.3}; fibre force at activation {}: active {:.1} N, passive {:.1} N, {:.1} N of it on \
+             the extrapolated curve |",
+            100.0 * beyond.volume_share(),
+            beyond.longest,
+            case.activation,
+            beyond.active_force,
+            beyond.passive_force,
+            beyond.passive_force_beyond
+        )?;
+        if let Some(flag) = beyond.flag(&tag, limit) {
+            writeln!(text, "TURN {tag} | {flag} |")?;
+        }
         if let Some(last) = samples.last() {
             let (s, nn, w) = frame(&last.3);
             writeln!(

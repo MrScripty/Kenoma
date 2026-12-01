@@ -153,6 +153,132 @@ pub fn flags(
         .collect())
 }
 
+/// The part of one tissue body's muscle whose fibres lie beyond the passive
+/// curve's measured range, in one shape (tissue round 22, the lead's
+/// decision after tissue round 21: flag the cubes as M1 and R43a flag the
+/// line muscles; the curve is not changed).
+///
+/// A body's fibres take their line muscle's curve
+/// ([`biomech::tissue::belly::BellyArchitecture::passive`]), but unlike the
+/// line muscle a body has a fibre length at every Gauss point of every
+/// cube, and a body stretched as a whole can have a few cubes far beyond
+/// the measured range while its mean lies within it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BodyBeyondMeasured {
+    pub body: String,
+    /// The muscle's tissue volume (Gauss points with belly fibres, each
+    /// weighted by its share of tissue), and the part of it whose fibres are
+    /// longer than the measured range, in cubic metres.
+    pub muscle_volume: f64,
+    pub volume_beyond: f64,
+    /// The longest normalised fibre length at any Gauss point.
+    pub longest: f64,
+    /// The body's passive fibre force over its muscle, and the part of it
+    /// carried beyond the measured range, in newtons: the nominal passive
+    /// fibre stress times the reference volume, summed, over the belly's
+    /// reference length (`Σ w′ V / L_b`, the pull of a uniformly stretched
+    /// belly; derived).
+    pub passive_force: f64,
+    pub passive_force_beyond: f64,
+    /// The active fibre force at the body's activation, reckoned the same
+    /// way (`Σ w′_act V / L_b`, fibres held still), in newtons: beside the
+    /// passive force it says how much of a body's pull its fibres carry.
+    pub active_force: f64,
+}
+
+impl BodyBeyondMeasured {
+    /// The share of the muscle's volume beyond the measured range.
+    pub fn volume_share(&self) -> f64 {
+        if self.muscle_volume > 0.0 {
+            self.volume_beyond / self.muscle_volume
+        } else {
+            0.0
+        }
+    }
+
+    /// The flag printed for the body in a shape `when` names, or `None`
+    /// when no fibre lies beyond `limit`.
+    pub fn flag(&self, when: &str, limit: f64) -> Option<String> {
+        (self.volume_beyond > 0.0).then(|| {
+            format!(
+                "PASSIVE CURVE EXTRAPOLATED: body {} at {when}: {:.1} % of its muscle's volume \
+                 ({:.2} of {:.2} cm³) beyond the measured l {limit} (persad2021), longest l = \
+                 {:.3}; passive fibre force {:.1} N, of which {:.1} N ({:.0} %) on the \
+                 extrapolated curve",
+                self.body,
+                100.0 * self.volume_share(),
+                self.volume_beyond * 1e6,
+                self.muscle_volume * 1e6,
+                self.longest,
+                self.passive_force,
+                self.passive_force_beyond,
+                if self.passive_force > 0.0 {
+                    100.0 * self.passive_force_beyond / self.passive_force
+                } else {
+                    0.0
+                }
+            )
+        })
+    }
+}
+
+/// How much of body `index` of `bodies`, in its present shape at
+/// `activation`, lies beyond the normalised fibre length `limit`
+/// ([`measured_to`]).
+pub fn body_beyond_measured(
+    bodies: &crate::tissue_arm::TissueArm,
+    index: usize,
+    activation: f64,
+    limit: f64,
+) -> Result<BodyBeyondMeasured, biomech::tissue::stress::StressError> {
+    use biomech::tissue::stress::StressError;
+    let missing = StressError::WrongLength {
+        expected: bodies.bodies.len(),
+        found: index,
+    };
+    let (Some(info), Some(body)) = (bodies.bodies.get(index), bodies.tissue.body(index)) else {
+        return Err(missing);
+    };
+    let solid = &body.solid;
+    let x = bodies.tissue.positions(index);
+    let mut per_body = vec![0.0; bodies.bodies.len()];
+    per_body[index] = activation;
+    let groups = bodies.activations(&per_body);
+    let activations = groups.get(index).ok_or(missing)?;
+    let sampled = biomech::tissue::stress::sample(solid, x, activations, None)?;
+    let mut found = BodyBeyondMeasured {
+        body: info.name.clone(),
+        muscle_volume: 0.0,
+        volume_beyond: 0.0,
+        longest: 0.0,
+        passive_force: 0.0,
+        passive_force_beyond: 0.0,
+        active_force: 0.0,
+    };
+    for (element, raw) in sampled.elements.iter().enumerate() {
+        let Some(Some(law)) = info.fibres.get(element) else {
+            continue;
+        };
+        let volumes = solid.point_volumes(element);
+        for (point, volume) in raw.points.iter().zip(volumes) {
+            let Some(fibre) = point.fibre.as_ref() else {
+                continue;
+            };
+            let length = law.norm_length(fibre.stretch);
+            let force = fibre.nominal_passive * volume / info.facts.belly;
+            found.muscle_volume += volume;
+            found.passive_force += force;
+            found.active_force += fibre.nominal_active * volume / info.facts.belly;
+            found.longest = found.longest.max(length);
+            if length > limit {
+                found.volume_beyond += volume;
+                found.passive_force_beyond += force;
+            }
+        }
+    }
+    Ok(found)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
