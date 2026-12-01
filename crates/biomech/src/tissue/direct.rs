@@ -40,6 +40,7 @@ use nalgebra::Vector3;
 use super::counters::{self, Counter, FactorSizes};
 use super::sparse::{BlockMatrix, Held, Pattern};
 
+mod condition;
 #[cfg(feature = "cuda")]
 mod gpu;
 
@@ -203,7 +204,9 @@ impl DirectSolver {
     fn dissection(&self, matrix: &BlockMatrix, positions: &[Vector3<f64>]) -> Vec<usize> {
         let free = |node: usize| self.index[node].iter().any(|&i| i != usize::MAX);
         let mut neighbours = vec![Vec::new(); self.index.len()];
-        for (row, column, _) in matrix.blocks() {
+        // The blocks' places only (not their values, which a matrix kept on
+        // the GPU would have to copy back).
+        for (row, column) in matrix.pattern_entries().chain(matrix.extra_keys()) {
             if row != column && free(row) && free(column) {
                 neighbours[row].push(column);
             }
@@ -317,7 +320,13 @@ impl DirectSolver {
                     Counter::FactorisationNanos,
                     started.elapsed().as_nanos() as u64,
                 );
-                Some(factor?)
+                let factor = factor?;
+                // Lane GPU3: the matrix's condition, when asked for
+                // (`KENOMA_CONDITION`); nothing changes.
+                if condition::wanted() {
+                    report_condition(&sparse, &factor);
+                }
+                Some(factor)
             }
         };
         Some(Factor {
@@ -375,6 +384,25 @@ impl DirectSolver {
         }
         let _ = (base, size);
         None
+    }
+}
+
+/// Prints the condition of the matrix whose `lower` triangle `factor` is
+/// the factor of ([`condition`]).
+fn report_condition(lower: &SparseColMat<usize, f64>, factor: &Numeric) {
+    match factor {
+        Numeric::Default(llt) => condition::report(lower, &|column| llt.solve_in_place(column)),
+        Numeric::Ordered { symbolic, values } => condition::report(lower, &|column| {
+            let mut buffer = MemBuffer::new(symbolic.solve_in_place_scratch::<f64>(1, Par::Seq));
+            LltRef::<'_, usize, f64>::new(symbolic, values).solve_in_place_with_conj(
+                Conj::No,
+                column.as_mut(),
+                Par::Seq,
+                MemStack::new(&mut buffer),
+            );
+        }),
+        #[cfg(feature = "cuda")]
+        Numeric::Gpu(_) => {}
     }
 }
 

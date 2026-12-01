@@ -107,6 +107,24 @@ pub(super) const ASSEMBLY_MIN_VARIABLE: &str = "KENOMA_CUDA_ASSEMBLY_MIN_UNKNOWN
 /// that search stalls at 6 × 10⁻⁹ N (lane GPU2's report, section 4).
 pub(super) const DEFAULT_ASSEMBLY_MIN_UNKNOWNS: usize = 8_000;
 
+/// Whether the reduced matrix is kept on the GPU between its assembly and
+/// its factorisations (lane GPU3): `KENOMA_CUDA_RESIDENT=off` copies it
+/// back to the host after each assembly, as lane GPU2 did (for
+/// comparisons; the same matrix bit for bit).
+pub(super) const RESIDENT_VARIABLE: &str = "KENOMA_CUDA_RESIDENT";
+
+fn resident_wanted() -> bool {
+    static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WANTED.get_or_init(|| {
+        std::env::var(RESIDENT_VARIABLE).map_or(true, |value| {
+            !matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "off" | "0" | "no"
+            )
+        })
+    })
+}
+
 fn assembly_min_unknowns() -> usize {
     static MINIMUM: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
     let own = *MINIMUM.get_or_init(|| {
@@ -136,7 +154,9 @@ pub(in super::super) fn work() -> String {
     format!(
         "device bricks: evaluations {} ({} with the stiffness), set-ups {} in {:.2} s; \
          points {} in {:.2} s, responses {} in {:.2} s, assemblies {} in {:.2} s; \
-         host's share (laws, sums, terms) {:.2} s; copied to the device {:.1} MB, back {:.1} MB",
+         host's share (laws, sums, terms) {:.2} s; copied to the device {:.1} MB, back {:.1} MB; \
+         matrices kept on the device read back {}, products there {}; terms' blocks outside \
+         the pattern {}, reduced blocks they touched {}, terms' blocks inside it {}",
         read(&EVALUATIONS),
         read(&ASSEMBLIES),
         read(&BUILDS),
@@ -150,6 +170,11 @@ pub(in super::super) fn work() -> String {
         read(&HOST_NANOS) as f64 * 1e-9,
         biomech_cuda::transfer_bytes().0 as f64 * 1e-6,
         biomech_cuda::transfer_bytes().1 as f64 * 1e-6,
+        super::super::sparse::resident_downloads().0,
+        super::super::sparse::resident_downloads().1,
+        read(&SPREAD_BLOCKS),
+        read(&SPREAD_TOUCHED),
+        read(&TERM_BLOCKS_INSIDE),
     )
 }
 
@@ -251,6 +276,9 @@ pub(super) struct DeviceSystem {
     /// Working memory.
     fibre_law: Vec<f64>,
     prony_fibre: Vec<f64>,
+    /// A matrix of the reduced pattern for the spread blocks of a matrix
+    /// kept on the GPU (lane GPU3).
+    scratch: Option<BlockMatrix>,
     coefficients: Vec<f64>,
     reduced: Vec<f64>,
 }
@@ -388,6 +416,7 @@ impl DeviceSystem {
             pattern: None,
             prony,
             reduced: Vec::new(),
+            scratch: None,
             fibre_law: vec![0.0; 24 * count],
             prony_fibre: vec![0.0; 24 * count],
             coefficients: vec![0.0; 2 * count],
@@ -901,12 +930,7 @@ impl DeviceSystem {
             // The terms' blocks: those in the pattern are added on the GPU
             // before the reduction, the others spread here after it.
             let (slots, values, outside) = sort_blocks(full, &terms.blocks)?;
-            HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
-            ASSEMBLIES.fetch_add(1, Ordering::Relaxed);
-            mesh.bricks
-                .assemble(&curvature, &vectors, &slots, &values, &mut self.reduced)
-                .map_err(|error| error.to_string())?;
-            let host = Instant::now();
+            TERM_BLOCKS_INSIDE.fetch_add(slots.len() as u64, Ordering::Relaxed);
             let fits = self
                 .pattern
                 .as_ref()
@@ -914,6 +938,67 @@ impl DeviceSystem {
             if !fits || out.pattern_block_count() != mesh.bricks.reduced_blocks() {
                 return Err("the search's matrix has another pattern".into());
             }
+            if resident_wanted() {
+                // Lane GPU3: the reduced matrix stays on the GPU. The
+                // spread blocks that fall outside its pattern are kept here,
+                // as before; those inside it are added there, each block's
+                // parts in the order the host would add them.
+                out.clear();
+                SPREAD_BLOCKS.fetch_add(outside.len() as u64, Ordering::Relaxed);
+                let order = SpreadOrder::new(&system.extension, &outside, out.node_count());
+                let touched = spread_outside_only(&system.extension, &outside, &order, out);
+                SPREAD_TOUCHED.fetch_add(touched.len() as u64, Ordering::Relaxed);
+                if self
+                    .scratch
+                    .as_ref()
+                    .is_none_or(|scratch| !pattern_fits(scratch, out))
+                {
+                    self.scratch = Some(system.stiffness_pattern());
+                }
+                let Some(scratch) = self.scratch.as_mut() else {
+                    return Err("no scratch matrix".into());
+                };
+                HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+                ASSEMBLIES.fetch_add(1, Ordering::Relaxed);
+                // The touched reduced blocks come back, gain the parts that
+                // fall in them one after another, as the host's copy of the
+                // matrix would (`spread_outside`), and go back.
+                let mut finish = |blocks: &mut [f64]| {
+                    scratch.clear();
+                    {
+                        let pattern = scratch.pattern_blocks_mut();
+                        for (slot, block) in touched.iter().zip(blocks.chunks_exact(9)) {
+                            if let Some(place) = pattern.get_mut(*slot as usize) {
+                                *place = nalgebra::Matrix3::from_column_slice(block);
+                            }
+                        }
+                    }
+                    spread_inside_only(&system.extension, &outside, &order, scratch);
+                    let pattern = scratch.pattern_blocks();
+                    for (slot, block) in touched.iter().zip(blocks.chunks_exact_mut(9)) {
+                        if let Some(place) = pattern.get(*slot as usize) {
+                            block.copy_from_slice(place.as_slice());
+                        }
+                    }
+                };
+                let kept = mesh
+                    .bricks
+                    .assemble_resident(&curvature, &vectors, &slots, &values, &touched, &mut finish)
+                    .map_err(|error| error.to_string())?;
+                let host = Instant::now();
+                if !out.keep_on_device(kept) {
+                    return Err("the device's matrix has another size".into());
+                }
+                system.extension.carry(&mut gradient);
+                HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+                return Ok(Ok(Evaluation { energy, gradient }));
+            }
+            HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+            ASSEMBLIES.fetch_add(1, Ordering::Relaxed);
+            mesh.bricks
+                .assemble(&curvature, &vectors, &slots, &values, &mut self.reduced)
+                .map_err(|error| error.to_string())?;
+            let host = Instant::now();
             out.clear();
             let copy = |(block, values): (&mut nalgebra::Matrix3<f64>, &[f64])| {
                 block.as_mut_slice().copy_from_slice(values);
@@ -941,6 +1026,11 @@ impl DeviceSystem {
         }
         Ok(Ok(Evaluation { energy, gradient }))
     }
+}
+
+/// Whether `a` and `b` have one pattern.
+fn pattern_fits(a: &BlockMatrix, b: &BlockMatrix) -> bool {
+    a.pattern_block_count() == b.pattern_block_count() && a.pattern().matches(b)
 }
 
 /// Rows of the full matrix given to one task while the reduction's parts
@@ -1093,6 +1183,185 @@ fn spread_outside(
         extension.spread(*row, *column, block, out);
     }
 }
+
+/// The order [`spread_outside`] spreads blocks in: each block's target
+/// rows sorted by row, keeping the order of the blocks and of their rows,
+/// so that a band of rows visits its own parts in the order of the plain
+/// spread (lane GPU3; built once for both passes of a resident matrix).
+struct SpreadOrder {
+    counts: Vec<usize>,
+    order: Vec<(usize, usize)>,
+}
+
+impl SpreadOrder {
+    fn new(extension: &super::super::extension::Extension, blocks: &[Entry], rows: usize) -> Self {
+        let mut counts = vec![0_usize; rows + 1];
+        for (row, _, _) in blocks {
+            let (targets, _, count) = extension.targets(*row);
+            for &target in &targets[..count] {
+                if let Some(slot) = counts.get_mut(target + 1) {
+                    *slot += 1;
+                }
+            }
+        }
+        for row in 0..rows {
+            counts[row + 1] += counts[row];
+        }
+        let mut next = counts.clone();
+        let mut order = vec![(0_usize, 0_usize); counts[rows]];
+        for (index, (row, _, _)) in blocks.iter().enumerate() {
+            let (targets, _, count) = extension.targets(*row);
+            for (a, &target) in targets[..count].iter().enumerate() {
+                if let Some(place) = next.get_mut(target) {
+                    if let Some(part) = order.get_mut(*place) {
+                        *part = (index, a);
+                    }
+                    *place += 1;
+                }
+            }
+        }
+        Self { counts, order }
+    }
+
+    /// The parts (block, row target) of the rows `rows`.
+    fn parts(&self, rows: std::ops::Range<usize>) -> &[(usize, usize)] {
+        match (self.counts.get(rows.start), self.counts.get(rows.end)) {
+            (Some(&first), Some(&last)) => &self.order[first..last],
+            _ => &[],
+        }
+    }
+}
+
+/// The first of the two passes of [`spread_outside`] for a matrix kept on
+/// the GPU (lane GPU3): the parts that fall outside `out`'s pattern are
+/// added to `out` (extra blocks, exactly as [`spread_outside`] adds them);
+/// the slots of those inside it are returned, in increasing order, each
+/// once. `out` must hold no blocks outside its pattern.
+fn spread_outside_only(
+    extension: &super::super::extension::Extension,
+    blocks: &[Entry],
+    order: &SpreadOrder,
+    out: &mut BlockMatrix,
+) -> Vec<u32> {
+    #[cfg(feature = "parallel")]
+    {
+        type BandSlots = (usize, Vec<u32>);
+        let found: Mutex<Vec<BandSlots>> = Mutex::new(Vec::new());
+        let done = out.add_in_bands(SPREAD_BANDS, |band| {
+            let range = band.rows();
+            let mut own = Vec::new();
+            for &(index, a) in order.parts(range.clone()) {
+                let (row, column, block) = &blocks[index];
+                let (targets, row_weights, _) = extension.targets(*row);
+                let (columns, column_weights, column_count) = extension.targets(*column);
+                for b in 0..column_count {
+                    match band.slot(targets[a], columns[b]) {
+                        Some(slot) => own.push(slot as u32),
+                        None => band.add(
+                            targets[a],
+                            columns[b],
+                            &(block * (row_weights[a] * column_weights[b])),
+                        ),
+                    }
+                }
+            }
+            if !own.is_empty() {
+                own.sort_unstable();
+                own.dedup();
+                found
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+                    .push((range.start, own));
+            }
+        });
+        if done.is_some() {
+            let mut bands = found
+                .into_inner()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            // Bands hold disjoint, increasing ranges of slots.
+            bands.sort_by_key(|(first, _)| *first);
+            return bands.into_iter().flat_map(|(_, own)| own).collect();
+        }
+    }
+    let _ = order;
+    let mut touched = Vec::new();
+    for (row, column, block) in blocks {
+        let (targets, row_weights, row_count) = extension.targets(*row);
+        let (columns, column_weights, column_count) = extension.targets(*column);
+        for a in 0..row_count {
+            for b in 0..column_count {
+                match out.slot(targets[a], columns[b]) {
+                    Some(slot) => touched.push(slot as u32),
+                    None => out.add(
+                        targets[a],
+                        columns[b],
+                        &(block * (row_weights[a] * column_weights[b])),
+                    ),
+                }
+            }
+        }
+    }
+    touched.sort_unstable();
+    touched.dedup();
+    touched
+}
+
+/// The second pass: the parts that fall inside the pattern of `matrix`
+/// (which holds no blocks outside it) added to its blocks, each block's
+/// parts in the order [`spread_outside`] adds them; the parts outside it
+/// are left out (the first pass added them).
+fn spread_inside_only(
+    extension: &super::super::extension::Extension,
+    blocks: &[Entry],
+    order: &SpreadOrder,
+    matrix: &mut BlockMatrix,
+) {
+    #[cfg(feature = "parallel")]
+    {
+        let done = matrix.add_in_bands(SPREAD_BANDS, |band| {
+            for &(index, a) in order.parts(band.rows()) {
+                let (row, column, block) = &blocks[index];
+                let (targets, row_weights, _) = extension.targets(*row);
+                let (columns, column_weights, column_count) = extension.targets(*column);
+                for b in 0..column_count {
+                    if band.slot(targets[a], columns[b]).is_some() {
+                        band.add(
+                            targets[a],
+                            columns[b],
+                            &(block * (row_weights[a] * column_weights[b])),
+                        );
+                    }
+                }
+            }
+        });
+        if done.is_some() {
+            return;
+        }
+    }
+    let _ = order;
+    for (row, column, block) in blocks {
+        let (targets, row_weights, row_count) = extension.targets(*row);
+        let (columns, column_weights, column_count) = extension.targets(*column);
+        for a in 0..row_count {
+            for b in 0..column_count {
+                if matrix.slot(targets[a], columns[b]).is_some() {
+                    matrix.add(
+                        targets[a],
+                        columns[b],
+                        &(block * (row_weights[a] * column_weights[b])),
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// The terms' blocks spread on the host for matrices kept on the GPU, and
+/// the reduced blocks they touched, over the process (lane GPU3).
+static SPREAD_TOUCHED: AtomicU64 = AtomicU64::new(0);
+static SPREAD_BLOCKS: AtomicU64 = AtomicU64::new(0);
+/// The terms' blocks inside the full pattern, added on the device.
+static TERM_BLOCKS_INSIDE: AtomicU64 = AtomicU64::new(0);
 
 /// Blocks in the pattern (slots and values) and outside it.
 type Sorted = (Vec<u32>, Vec<f64>, Vec<Entry>);

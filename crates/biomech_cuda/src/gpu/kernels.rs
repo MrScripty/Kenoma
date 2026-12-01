@@ -25,6 +25,10 @@ const BRICKS: &str = include_str!("kernels/bricks.cu");
 /// The Prony series laws on the same bricks (after [`BRICKS`], whose
 /// functions it uses), and the addition of the host's blocks.
 const PRONY: &str = include_str!("kernels/prony.cu");
+/// The matrix kept on the device: the host's parts added after the
+/// reduction, the factorisation's values gathered from the blocks, their
+/// rounding to single precision and the symmetric product (lane GPU3).
+const RESIDENT: &str = include_str!("kernels/resident.cu");
 
 /// The compiled kernels.
 pub(crate) struct Kernels {
@@ -38,6 +42,14 @@ pub(crate) struct Kernels {
     pub(crate) shift_diagonal: CudaFunction,
     pub(crate) positive_part: CudaFunction,
     pub(crate) add_values: CudaFunction,
+    pub(crate) gather_blocks: CudaFunction,
+    pub(crate) scatter_blocks: CudaFunction,
+    pub(crate) gather_values: CudaFunction,
+    pub(crate) scatter_values: CudaFunction,
+    pub(crate) round_single: CudaFunction,
+    pub(crate) symmetric_product: CudaFunction,
+    pub(crate) add_identity: CudaFunction,
+    pub(crate) block_product: CudaFunction,
 }
 
 /// The kernels for `device`, compiled on the first call; the same answer
@@ -53,7 +65,7 @@ pub(crate) fn kernels(device: &'static Device) -> Result<&'static Kernels, CudaE
 fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
     let code = super::nvrtc::compile(
         device.library_directory(),
-        &format!("{BRICKS}\n{PRONY}"),
+        &format!("{BRICKS}\n{PRONY}\n{RESIDENT}"),
         "bricks.cu",
         device.capability(),
         &["--fmad=false"],
@@ -78,6 +90,14 @@ fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
         shift_diagonal: function("shift_diagonal")?,
         positive_part: function("positive_part")?,
         add_values: function("add_values")?,
+        gather_blocks: function("gather_blocks")?,
+        scatter_blocks: function("scatter_blocks")?,
+        gather_values: function("gather_values")?,
+        scatter_values: function("scatter_values")?,
+        round_single: function("round_single")?,
+        symmetric_product: function("symmetric_product")?,
+        add_identity: function("add_identity")?,
+        block_product: function("block_product")?,
         _module: module,
     })
 }

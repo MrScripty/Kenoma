@@ -43,6 +43,7 @@ use std::time::Instant;
 use cudarc::driver::{CudaSlice, CudaStream, LaunchConfig, PushKernelArg};
 
 use super::kernels::{kernels, Kernels};
+use super::resident::DeviceBlocks;
 use super::Device;
 use crate::CudaError;
 
@@ -80,6 +81,16 @@ fn spread(count: usize) -> Result<LaunchConfig, CudaError> {
         block_dim: (THREADS, 1, 1),
         shared_mem_bytes: 0,
     })
+}
+
+/// Where [`Bricks::assemble_to`] puts the reduced matrix: copied to the
+/// host, or kept on the device with the host's parts added.
+enum Target<'a> {
+    Host(&'a mut [f64]),
+    Device {
+        touched: &'a [u32],
+        finish: &'a mut dyn FnMut(&mut [f64]),
+    },
 }
 
 /// A mesh of bricks as the host describes it. `b` is a brick, `g` a Gauss
@@ -239,6 +250,9 @@ pub struct Bricks {
     host_prony_gradient: Vec<f64>,
     full: CudaSlice<f64>,
     reduced: CudaSlice<f64>,
+    /// Buffers of resident reduced matrices ([`Self::assemble_resident`]):
+    /// one is reused when no [`DeviceBlocks`] holds it any longer.
+    pool: Vec<Arc<super::resident::BlockBuffer>>,
     // Their copies on the host.
     host_jacobian: Vec<f64>,
     host_stretch: Vec<f64>,
@@ -388,6 +402,7 @@ impl Bricks {
             host_prony_gradient: vec![0.0; 24 * bricks],
             full: zeros(1)?,
             reduced: zeros(1)?,
+            pool: Vec::new(),
             host_jacobian: vec![0.0; points],
             host_stretch: vec![0.0; points],
             host_inverted: vec![0; bricks],
@@ -668,8 +683,50 @@ impl Bricks {
         values: &[f64],
         out: &mut [f64],
     ) -> Result<(), CudaError> {
-        let started = Instant::now();
         check("reduced blocks", 9 * self.reduced_slots, out.len())?;
+        self.assemble_to(curvature, vectors, slots, values, Target::Host(out))
+            .map(|_| ())
+    }
+
+    /// [`Self::assemble`] with the reduced matrix kept on the device (lane
+    /// GPU3): only the reduced blocks `touched` (each named once) are
+    /// copied to the host, changed there by `finish` (9 values a block,
+    /// column major, in the order of `touched`: the host adds its terms'
+    /// blocks spread inside the pattern, one after another, as it would to
+    /// its own copy of the matrix) and copied back.
+    pub fn assemble_resident(
+        &mut self,
+        curvature: &[f64],
+        vectors: &[f64],
+        slots: &[u32],
+        values: &[f64],
+        touched: &[u32],
+        finish: &mut dyn FnMut(&mut [f64]),
+    ) -> Result<DeviceBlocks, CudaError> {
+        if touched
+            .iter()
+            .any(|&slot| slot as usize >= self.reduced_slots)
+        {
+            return Err(CudaError::InvalidPattern(
+                "a touched block is not in the reduced pattern".into(),
+            ));
+        }
+        let target = Target::Device { touched, finish };
+        match self.assemble_to(curvature, vectors, slots, values, target)? {
+            Some(blocks) => Ok(blocks),
+            None => Err(CudaError::Driver("the resident matrix was not made".into())),
+        }
+    }
+
+    fn assemble_to(
+        &mut self,
+        curvature: &[f64],
+        vectors: &[f64],
+        slots: &[u32],
+        values: &[f64],
+        target: Target<'_>,
+    ) -> Result<Option<DeviceBlocks>, CudaError> {
+        let started = Instant::now();
         check("added blocks", 9 * slots.len(), values.len())?;
         if slots.iter().any(|&slot| slot as usize >= self.full_slots) {
             return Err(CudaError::InvalidPattern(
@@ -690,9 +747,21 @@ impl Bricks {
             check("aggregate curvatures", self.pair_groups, curvature.len())?;
             check("aggregate vectors", 3 * self.pair_vectors, vectors.len())?;
         }
+        // The reduced matrix's buffer: the host's copy is made from
+        // `self.reduced`; a resident matrix gets a buffer of the pool that
+        // no [`DeviceBlocks`] holds, or a new one.
+        let mut resident = match &target {
+            Target::Host(_) => None,
+            Target::Device { .. } => Some(self.free_buffer()?),
+        };
         if self.full_slots == 0 || self.reduced_slots == 0 {
-            out.fill(0.0);
-            return Ok(());
+            return match target {
+                Target::Host(out) => {
+                    out.fill(0.0);
+                    Ok(None)
+                }
+                Target::Device { .. } => Ok(resident.map(|buffer| self.keep(buffer))),
+            };
         }
         let stream = Arc::clone(&self.stream);
         let upload = |values: &[f64], buffer: &mut CudaSlice<f64>| -> Result<(), CudaError> {
@@ -763,6 +832,10 @@ impl Bricks {
             unsafe { launch.launch(spread(9 * slots.len())?) }.map_err(driver)?;
         }
         let slots = to_i32("reduced blocks", self.reduced_slots)?;
+        let reduced = match resident.as_mut() {
+            Some(buffer) => &mut buffer.values,
+            None => &mut self.reduced,
+        };
         let mut launch = stream.launch_builder(&self.kernels.reduce_blocks);
         launch
             .arg(&slots)
@@ -770,19 +843,78 @@ impl Bricks {
             .arg(&self.reduce_sources)
             .arg(&self.reduce_weights)
             .arg(&self.full)
-            .arg(&mut self.reduced);
+            .arg(reduced);
         // SAFETY: one thread per entry of the reduced blocks; block s reads
         // its parts of `reduce_sources` and `reduce_weights` (each source
         // below `full_slots`, checked in `new`) and their entries of `full`,
-        // and writes its 9 entries of `reduced`.
+        // and writes its 9 entries of `reduced` (`self.reduced`, or a
+        // pool buffer, each at least `9 × reduced_slots` long: `set_plan`
+        // and `free_buffer`).
         unsafe { launch.launch(spread(9 * self.reduced_slots)?) }.map_err(driver)?;
-        stream
-            .memcpy_dtoh(&self.reduced.slice(0..9 * self.reduced_slots), out)
-            .map_err(driver)?;
-        super::fetched::<f64>(9 * self.reduced_slots);
+        let made = match (target, resident) {
+            (Target::Host(out), _) => {
+                stream
+                    .memcpy_dtoh(&self.reduced.slice(0..9 * self.reduced_slots), out)
+                    .map_err(driver)?;
+                super::fetched::<f64>(9 * self.reduced_slots);
+                None
+            }
+            (
+                Target::Device {
+                    touched, finish, ..
+                },
+                Some(mut buffer),
+            ) => {
+                super::resident::touch_up(
+                    self.kernels,
+                    &stream,
+                    touched,
+                    finish,
+                    &mut buffer.values,
+                )?;
+                Some(self.keep(buffer))
+            }
+            (Target::Device { .. }, None) => None,
+        };
+        // Every write to the reduced blocks is finished when this returns:
+        // a resident matrix is then read on other streams (the
+        // factorisation's), and the host reads its copy.
         stream.synchronize().map_err(driver)?;
         record(2, started);
-        Ok(())
+        Ok(made)
+    }
+
+    /// A buffer for a resident reduced matrix: one of the pool's that no
+    /// [`DeviceBlocks`] holds, else a new one; at least `9 ×
+    /// reduced_slots` long.
+    fn free_buffer(&mut self) -> Result<super::resident::BlockBuffer, CudaError> {
+        let length = (9 * self.reduced_slots).max(1);
+        if let Some(place) = self
+            .pool
+            .iter()
+            .position(|kept| Arc::strong_count(kept) == 1 && kept.values.len() >= length)
+        {
+            let kept = self.pool.swap_remove(place);
+            if let Ok(buffer) = Arc::try_unwrap(kept) {
+                return Ok(buffer);
+            }
+        }
+        // Forget buffers no matrix holds any longer before making another.
+        self.pool.retain(|kept| Arc::strong_count(kept) > 1);
+        Ok(super::resident::BlockBuffer {
+            values: self.stream.alloc_zeros::<f64>(length).map_err(driver)?,
+            blocks: 0,
+            stream: Arc::clone(&self.stream),
+        })
+    }
+
+    /// `buffer`, now holding the reduced matrix, kept in the pool and
+    /// handed out as a [`DeviceBlocks`].
+    fn keep(&mut self, mut buffer: super::resident::BlockBuffer) -> DeviceBlocks {
+        buffer.blocks = self.reduced_slots;
+        let shared = Arc::new(buffer);
+        self.pool.push(Arc::clone(&shared));
+        DeviceBlocks::new(shared)
     }
 
     /// Makes each brick's stiffness of the last [`Self::respond`] with the

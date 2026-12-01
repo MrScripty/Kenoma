@@ -45,6 +45,10 @@ pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses};
 pub use gpu::{
     device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,
 };
+/// A matrix kept on the device between its assembly and its factorisations
+/// (lane GPU3; only with the `cuda` feature).
+#[cfg(feature = "cuda")]
+pub use gpu::{mixed_counts, DeviceBlocks, GatherMap, MixedCounts, RowPlan, UNFILLED};
 
 #[cfg(not(feature = "cuda"))]
 mod stub;

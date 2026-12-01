@@ -488,6 +488,14 @@ impl Values {
         }
     }
 
+    /// The values, when they are in single precision.
+    pub(super) fn single_mut(&mut self) -> Option<&mut CudaSlice<f32>> {
+        match self {
+            Values::Double(_) => None,
+            Values::Single(values) => Some(values),
+        }
+    }
+
     /// Copies the values out into `host`.
     pub(super) fn download(
         &self,

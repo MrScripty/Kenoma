@@ -381,6 +381,79 @@ fn compare(rate: bool, terms: Terms) -> TestResult {
         .iter()
         .zip(&gpu.gradient)
         .all(|(a, b)| a == b));
+    resident_operations(&system, &x, &aggregation)
+}
+
+/// Lane GPU3: a stiffness kept on the GPU, and what the search does with
+/// it there (its product with a vector, its largest diagonal entry, shifts
+/// of its diagonal, its factorisation), give exactly what the host gives
+/// with the same matrix copied back.
+fn resident_operations(
+    system: &System<'_>,
+    x: &[Vector3<f64>],
+    aggregation: &Aggregation,
+) -> TestResult {
+    let (_, kept) = evaluate(SolverBackend::Cuda, system, x, Curvature::Exact)?;
+    let probe: Vec<Vector3<f64>> = (0..x.len())
+        .map(|n| Vector3::new((n as f64 * 0.37).sin(), 1.0, -0.5 + (n % 7) as f64))
+        .collect();
+    let shifts = [(1, 2.0), (1, 0.5), (4, -1.0), (x.len() - 1, 1e3)];
+    // On the device first (before anything copies the matrix back).
+    let product = kept.multiply(&probe);
+    let largest = kept.largest_diagonal();
+    let mut shifted = kept.clone();
+    shifted.add_to_diagonal(3.5);
+    shifted.add_identity_to_nodes(&shifts);
+    let shifted_product = shifted.multiply(&probe);
+    // The same on the host, with the blocks copied back.
+    let mut host = system.stiffness_pattern();
+    for (row, column, block) in kept.blocks() {
+        host.add(row, column, block);
+    }
+    let same = |a: &[Vector3<f64>], b: &[Vector3<f64>]| a.iter().zip(b).all(|(p, q)| p == q);
+    assert!(
+        same(&product, &host.multiply(&probe)),
+        "the products differ"
+    );
+    assert_eq!(largest, host.largest_diagonal());
+    let mut host_shifted = host.clone();
+    host_shifted.add_to_diagonal(3.5);
+    host_shifted.add_identity_to_nodes(&shifts);
+    assert!(
+        same(&shifted_product, &host_shifted.multiply(&probe)),
+        "the shifted products differ"
+    );
+    assert!(shifted
+        .blocks()
+        .zip(host_shifted.blocks())
+        .all(|(a, b)| a.0 == b.0 && a.1 == b.1 && a.2 == b.2));
+    // The factorisation gathers the kept matrix on the device; the host's
+    // copy is gathered on the host: one matrix, one solution.
+    let mut held = vec![[false; 3]; x.len()];
+    for entry in aggregation.extension.tied() {
+        held[entry.node] = [true; 3];
+    }
+    let rhs: Vec<Vector3<f64>> = probe.iter().map(|v| v * 1e-3).collect();
+    let solved = backend::on_this_thread(SolverBackend::Cuda, || {
+        let solver = biomech::tissue::direct::DirectSolver::analyse(&shifted, &held)?;
+        Some((
+            solver.solve(&shifted, &rhs),
+            solver.solve(&host_shifted, &rhs),
+        ))
+    });
+    match solved {
+        Some((Some(a), Some(b))) => assert!(
+            a.iter().zip(&b).all(|(p, q)| p == q),
+            "the solutions differ"
+        ),
+        Some((None, None)) => println!("not positive definite on either"),
+        other => panic!(
+            "the two factorisations disagree: {:?}",
+            other.map(|(a, b)| (a.is_some(), b.is_some()))
+        ),
+    }
+    // What the device did (its products and the matrices read back).
+    println!("{}", backend::cuda_work().unwrap_or_default());
     Ok(())
 }
 
