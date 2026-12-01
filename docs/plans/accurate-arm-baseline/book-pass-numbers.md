@@ -3538,6 +3538,24 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
 - **J25's still-to-do items stand**, because the default seat is J25's.
 
+## ST7 — soft-tissue round ST7 (the fat's layers under large slide; MULTIS's probe face; `reports/soft-tissue-st7.md`)
+
+Applied in this round:
+- `arm/skin-and-fat.md` section 6: the two front sections' three solver faults and their fixes (the tie's held planes,
+  the folds' stiffness, the one-way tie); MULTIS's probe face from its own meshes (`multis-probe-stl`); the sections'
+  table (UA_A 301, UA_P 544, LA_A 197 / staged 238, LA_P 326 / 296 mm/MPa; `tools/research/st7/out/sections.txt`);
+  after the forearm-ratio table, a paragraph with ST7's flat block (525 / 1,003 / 294 / 351; LA_P over four meshes
+  338–356 and 290–299; `plane.txt`, `mesh_la_p.txt`): LA_P no longer separates the ratios, LA_A's section does;
+  section 10 and the summary.
+
+For the book lane (not done here):
+- Section 6's ST5 table (562 / 1,079 / 315 / 398) and the forearm-ratio table (348–398 → 310–325; section 407 → 330)
+  are kept as the history the text tells; a later pass may fold them into ST7's numbers.
+- `solving/` could take the three faults as a worked example: a held plane has no curvature; the Gauss–Newton part leaves
+  out a faceted surface's folds; a one-way tie lets the other face through. And the crossing check read anywhere.
+- `arm/limits.md` ("Fat"): UA_A's section too stiff; LA_A counted.
+- The glossary could add **Gauss–Newton stiffness** if not there.
+
 ## ST6 — soft-tissue round ST6 (the forearm's cross-fibre ratio staged; the anterior sections; `reports/soft-tissue-st6.md`)
 
 Applied in this round:
