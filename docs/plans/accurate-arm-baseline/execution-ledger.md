@@ -4347,3 +4347,41 @@ Branch `worktree-agent-af8aea8a7bd96f293` from `main`, fast-forwarded to `featur
   - `book-pass-numbers.md` "J25";
   - roadmap (elbow cartilage row);
   - register `seated.capitellum_offset.*`.
+
+## 2026-12-01 — Research lane R53a: the relaxed forearm muscles across their fibres
+
+- **Report:** `reports/r53a-forearm-cross-fibre-stiffness.md`. Low-resource lane: no cargo, build or tissue run; no constant, test or chapter changed. Arithmetic in `tools/research/r53a/r53a_mapping.py` (`out_r53a_mapping.txt`); searches through `tools/research/r53a/epmc.py`.
+- **Asked:** ST5's LA_P fails too compliant (398 / 404 against 263 ± 102 mm/MPa); the extensors under the probe carry brachialis's r 0.2696 (n = 1). Is there any cross-fibre measurement of the relaxed forearm muscles?
+- **Found:**
+  - **No extensor** has been measured across its fibres (SWE across the fibres, indentation or anisotropic MRE).
+  - **The FCR** is the only forearm muscle measured across its fibres (`yin2018swe`, abstract). With 10 M and 10 F, the pooled mean weights the sexes equally.
+    - Transverse-scan E 9.2 ± 1.6 kPa, μ_T 3.25 kPa at the model's density: **2.3× the model's 1.43 kPa**.
+    - Its along-fibre value is 2.1–2.2× the model's μ_L; its E_T/E_L is 0.26–0.28.
+  - **Extensors against flexors:** forearm MRE (`smith2023mre`, full; 11 M / 2 F, isotropic, 80 Hz) puts the extensors above the flexors (sign only). Along-fibre SWE gives ECR/FDP 1.19 (`romano2021`).
+  - **Forearm indentation** (`iivarinen2011`, `iivarinen2014`) does not resolve the muscle.
+- **Proposed (not applied):**
+  - The forearm extensors' and flexors' `matrix_transverse_ratio` **0.61** (extensors 0.51–0.86, flexors 0.51–0.72). It is derived from an analogue and is an abstract-only input, so it stays on the gap list until the full text or an extensor measurement replaces it. μ_L unchanged.
+  - Interpolated on ST5's runs, LA_P goes from 398 to about 316 mm/MPa (+0.52 SD; band 258–342). Any r ≥ 0.41 passes.
+  - The alternative, keeping r and raising μ_L to the extensors' along-fibre SWE, gives about 380 (still failing; not proposed).
+- **Question 2:**
+  - A per-site fitted ratio is not needed if the derived value is staged. That value is independent of MULTIS, so LA_P stays a check.
+  - A fitted one (about 0.84 to reach the mean) would make LA_P a calibration. The lead decides.
+- **Checks:** `sources.py check` 2,639 ok. No cargo, book build or labcheck (nothing they read changed).
+- **Records:**
+  - `reference/sources/r53a.toml` (7 new sources);
+  - `data-requests.md` 1.R53a (listed, never sent);
+  - roadmap soft-tissue bullet.
+
+## 2026-12-01 — Lane GPU2: the tissue's assembly on the GPU
+
+Report: `reports/gpu2-cuda-assembly.md`. Branch from GPU1's (`1bc71721`), merged with the feature branch at `e319e91a` and `2f1f765c`. 45 W throughout; the machine shared (load 8–21; from 2026-12-01 01:00 another repo's builds contended the CPU); one long run at a time; costs by counts and per-iteration times.
+
+- **Built:** `system_device.rs` (feature `cuda`): with `KENOMA_SOLVER=cuda` a system's bricks (ground substance, fibres, volume and aggregate laws), the Prony laws' bricks, the exact and positive stiffness, the assembly and the reduction to the tied nodes' unknowns run on the GPU in double precision; the fibre laws, volume laws and the other terms (contact, ties, sheets, interfaces; in groups side by side) on the host. `biomech_cuda`: `Bricks` and its kernels (`gpu/kernels/*.cu`, compiled by NVRTC 13.2 for `sm_120`, `--fmad=false`), `ShiftBase`/`factorise_shifted` (the Levenberg–Marquardt tries shift the matrix kept on the device), `transfer_bytes`. Supporting, behaviour-free on the CPU: `Solid::identity`, `EnergyTerm::viscoelastic`, accessors; `KENOMA_CUDA_ASSEMBLY=off`, `KENOMA_CUDA_ASSEMBLY_MIN_UNKNOWNS` (8,000).
+- **Found and fixed:** GPU1's covering patterns were recognised by their number of blocks (a layout could be taken for another system's pattern; twice per curl an entry was laid out twice). The CPU's `DirectSolver::matches` has the same count-only test: reported, not changed (the CPU is the reference).
+- **CPU unchanged:** 28 of 28 state files byte for byte (feature off; feature on with the CPU), before and after the last merge.
+- **Equivalence:** one evaluation equals the CPU's to 10⁻¹⁶–10⁻¹⁴ (energy bit for bit). The default curl on the GPU meets the claim and every contact check (0.40 / 0.53 / 0.53 mm), work +0.0001 J, ledger residual −0.151 J; it differs from the CPU default by 0.70°, 0.85 N·m, 43 N, 0.095 activation (end of hold −0.033°, −0.007 N·m), the CPU's own `lm=100.001` run by 0.83°, 0.95 N·m, 37 N, 0.086 (end −0.117°, −0.123 N·m). The CPU default fails the kept-pair check (1.04 mm); its perturbed run passes.
+- **Measured:** the default curl 3,940 s on the GPU against 9,902 s on the CPU (2.5×; the CPU run under the heavier load), 212 against 440 ms an iteration (2.1×); assembly 72 against 148 ms, trial 7.7 against 19.4 ms, factorisation 17 against 53 ms. **10× not reached.** On the merged base, setup and 12 steps (CPU contended): 341 against 682 s; about 20 MB each way copied per iteration (`transfer_bytes`, new).
+- **Checks:** workspace (feature off) 1,558 passed, 51 failed (the base's), 144 ignored; with `cuda` and `KENOMA_SOLVER=cuda` the same 51 and the lane's 6 GPU tests passing. Clippy clean with and without the feature; WASM check clean; `arm_builder --check` passes; sources 2,633 ok; book built; labcheck 113, 0 failed.
+- **Next (owner, 2026-12-01):** fewer transfers (the reduced matrix down and the triangle up again each iteration), the contact terms and fibre laws on the device; fewer covering patterns; a parallel eigendecomposition for the positive stiffness; batch runs.
+- **Records:** roadmap ("Runs alongside"); `book-pass-numbers.md` "GPU2"; book `solving/linear-systems.md` "Building the matrix on the card"; README's GPU notes; source `nvrtc-13.2` (new).
+

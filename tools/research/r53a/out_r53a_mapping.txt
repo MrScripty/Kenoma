@@ -1,0 +1,51 @@
+== A. The model's forearm muscles now ==
+mu_T(300 Hz) = r mu_L G'(300)/G_ref = 0.2696 x 5.23 x 1.012 = 1.43 kPa (band 1.23-1.56)
+at a 1 s ramp (x0.249, 0.135-0.440): 0.36 kPa (0.19-0.63)
+
+== B. yin2018 (abstract): flexor carpi radialis, relaxed, 10 M / 10 F, 25 +/- 5 y ==
+Young's modulus E = 3 rho c^2 (rho 1000; the scanners' convention, JUDGED from the kPa units)
+  2D, transverse scan                      E 9.2 +/- 1.6 kPa -> mu 3.07 +/- 0.53 kPa (rho 1000); x1.06 -> 3.25
+  3D, transverse scan (sagittal plane)     E 9.1 +/- 2.0 kPa -> mu 3.03 +/- 0.67 kPa (rho 1000); x1.06 -> 3.22
+  3D, transverse scan (transverse plane)   E 9.1 +/- 2.1 kPa -> mu 3.03 +/- 0.70 kPa (rho 1000); x1.06 -> 3.22
+  3D, transverse scan (coronal plane)      E 8.8 +/- 2.1 kPa -> mu 2.93 +/- 0.70 kPa (rho 1000); x1.06 -> 3.11
+  2D, longitudinal scan                    E 32.7 +/- 5.2 kPa -> mu 10.90 +/- 1.73 kPa (rho 1000); x1.06 -> 11.55
+  3D, longitudinal scan (sagittal plane)   E 34.9 +/- 5.7 kPa -> mu 11.63 +/- 1.90 kPa (rho 1000); x1.06 -> 12.33
+within-study E_T/E_L (= mu_T/mu_L if both are 3 rho c^2): 2D 0.281, 3D 0.261
+mu_L(FCR) 10.90-11.63 kPa against the model's 5.23: x2.08-2.22
+sexes: 10 M / 10 F, so the pooled mean equals the mean of the two sexes' means (equal weights)
+FCR: r_eff = mu_T x 1.06 / (mu_L G300) = 3.07 x 1.06 / 5.293 = 0.614 (+/- 1 SD: 0.507-0.721)
+  measured mu_T (x1.06) 3.25 kPa against the model's 1.43: x2.28
+  scanner band (R14c's G' 0.870-1.106 over 150-500 Hz) moves r by x0.92-1.16: 0.562-0.714
+
+== C. Extensors against flexors (same subjects; JUDGED carried to mu_T) ==
+  romano2021 protocol 2 BB   1.95 m/s -> mu_L 3.80 kPa (rho 1000), x1.06 4.03
+  romano2021 protocol 2 ECR  2.51 m/s -> mu_L 6.30 kPa (rho 1000), x1.06 6.68
+  romano2021 protocol 2 FDP  2.30 m/s -> mu_L 5.29 kPa (rho 1000), x1.06 5.61
+  romano2021 protocol 2 TR   1.81 m/s -> mu_L 3.28 kPa (rho 1000), x1.06 3.47
+  romano2021 protocol 2 DE   2.26 m/s -> mu_L 5.11 kPa (rho 1000), x1.06 5.41
+ECR / FDP along fibres: 1.191; ECR / BB 1.657; FDP / BB 1.391
+smith2023 (MRE, isotropic inversion, 80 Hz, 11 M / 2 F): extensors' SWSS higher than flexors' (muscle type F 16.51, p 0.0019, all states); no absolute values printed
+uffmann2004 (MRE abstract, isotropic): FDP 8.7 +/- 2.8 kPa against biceps 17.9 +/- 5.5
+extensor factor over the FCR, JUDGED: 1.00 (smith2023's sign only) to 1.19 (romano2021)
+
+== D. Proposed extensor ratio (DERIVED from an analogue) ==
+  central (factor 1.00)        r 0.614: mu_T(300 Hz) 3.25 kPa; at 1 s 0.81 (0.44-1.43); LA_P (interp.) 316 mm/MPa (+0.52 SD)
+  factor 1.19                  r 0.731: mu_T(300 Hz) 3.87 kPa; at 1 s 0.96 (0.52-1.70); LA_P (interp.) 288 mm/MPa (+0.25 SD)
+  low (-1 SD, factor 1.00)     r 0.507: mu_T(300 Hz) 2.69 kPa; at 1 s 0.67 (0.36-1.18); LA_P (interp.) 342 mm/MPa (+0.77 SD)
+  high (+1 SD, factor 1.19)    r 0.859: mu_T(300 Hz) 4.54 kPa; at 1 s 1.13 (0.61-2.00); LA_P (interp.) 258 mm/MPa (-0.05 SD)
+LA_P passes (<= mean + 1 SD = 364.9) for r >= 0.409; reaches the mean 263.3 at r 0.838 (extrapolated)
+check: interpolation reproduces ST5's two runs: r 0.2696 -> 398.1, r 0.6914 -> 298.0
+
+== E. The other reading: keep r 0.2696, raise mu_L to the forearm's along-fibre SWE ==
+  romano2021 ECR (elbow 90 deg)            mu_L 6.68 kPa -> mu_T 1.82 kPa, r_eff 0.344, LA_P (interp.) 380
+  seo2018 ECRB rest (E/3, elbow 90 deg)    mu_L 6.91 kPa -> mu_T 1.89 kPa, r_eff 0.356, LA_P (interp.) 378
+  yin2018 FCR 2D longitudinal (E/3)        mu_L 11.55 kPa -> mu_T 3.15 kPa, r_eff 0.596, LA_P (interp.) 321
+
+== F. Measured cross-fibre values of relaxed limb muscle (kPa, x1.06 applied) ==
+  brachialis gennisson2010 90-165 deg (n 1)    1.10-3.36
+  biceps vuorenmaa2022 GE / Canon (24)         2.35-5.76
+  vastus lateralis knight2021 (1 F)            2.05-2.05
+  FCR yin2018 2D (20)                          2.69-3.82
+
+== G. tantipoon2023: FDS along fibres, per sex (E = 3 rho c^2, elbow 90 deg) ==
+  men 35.86, women 27.47 kPa; sexes equal 31.66 (pooled 31.50, 12 M / 13 F); men / women 1.31

@@ -27,6 +27,12 @@ use super::solid::BRICKS_PER_TASK;
 use super::solid::{Curvature, FibreHistory, KeptBricks, Solid, SolidError};
 use super::sparse::BlockMatrix;
 
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+#[path = "system_device.rs"]
+mod device;
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+pub(super) use device::{evaluations as device_evaluations, work as device_work};
+
 /// Something that stores energy as a function of node positions. A term
 /// must be shareable between threads (`Sync`), so that systems can be
 /// solved side by side ([`super::newton::minimise_each`]).
@@ -58,6 +64,13 @@ pub trait EnergyTerm: Sync {
     fn complementarity(&self) -> Option<&dyn Complementarity> {
         None
     }
+
+    /// The term as the Prony laws' term ([`super::prony::Viscoelastic`]),
+    /// whose bricks the CUDA back end evaluates on the GPU with the bodies'
+    /// own (lane GPU2); `None` for every other term.
+    fn viscoelastic(&self) -> Option<&super::prony::Viscoelastic<'_>> {
+        None
+    }
 }
 
 /// One body of a [`System`].
@@ -86,6 +99,10 @@ pub struct System<'a> {
     reduced: OnceLock<BlockMatrix>,
     /// How the first reduces into the second, made with them.
     reduction: OnceLock<Reduction>,
+    /// The bricks on the GPU (feature `cuda`), made on first use when the
+    /// CUDA back end is selected; `None` when they could not be.
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    device: OnceLock<Option<std::sync::Mutex<device::DeviceSystem>>>,
 }
 
 /// A system's energy and its derivative in one shape.
@@ -138,6 +155,10 @@ impl<'a> System<'a> {
         self.full = OnceLock::new();
         self.reduced = OnceLock::new();
         self.reduction = OnceLock::new();
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        {
+            self.device = OnceLock::new();
+        }
     }
 
     pub fn node_count(&self) -> usize {
@@ -373,6 +394,15 @@ impl<'a> System<'a> {
         if !same_shape || kept.bodies.len() != self.bodies.len() {
             return Ok(false);
         }
+        // The CUDA back end does not keep the bricks' stiffnesses on the
+        // host (`device`): they are evaluated here, on the CPU, in the same
+        // shape. On the CPU they are always complete.
+        if !self.kept_complete(kept) {
+            let mut fresh = KeptStiffness::default();
+            self.evaluate_kept_only(x, &mut fresh)?;
+            self.gather_filtered(x, &fresh, stiffness, filter, terms)?;
+            return Ok(true);
+        }
         self.gather_filtered(x, kept, stiffness, filter, terms)?;
         Ok(true)
     }
@@ -403,6 +433,17 @@ impl<'a> System<'a> {
             .iter()
             .map(|body| (body.solid, body.activations, body.history, body.offset))
             .collect()
+    }
+
+    /// Whether `kept` holds every body's bricks' stiffnesses (the CUDA back
+    /// end leaves them out, `device`; the CPU always keeps them).
+    pub(super) fn kept_complete(&self, kept: &KeptStiffness) -> bool {
+        kept.bodies.len() == self.bodies.len()
+            && self
+                .bodies
+                .iter()
+                .zip(&kept.bodies)
+                .all(|(body, bricks)| bricks.len() == body.solid.elements().len())
     }
 
     /// The bricks' stiffnesses `kept` holds for body `body`, if any.
@@ -454,6 +495,18 @@ impl<'a> System<'a> {
                 expected: self.node_count,
                 found: x.len(),
             });
+        }
+        // The CUDA back end evaluates the bricks and assembles the matrix on
+        // the GPU (lane GPU2, [`device`]); the CPU's path below is unchanged.
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        let (mut stiffness, mut keep) = (stiffness, keep);
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        if self.device_wanted(stiffness.is_some(), keep.is_some()) {
+            if let Some(result) =
+                self.evaluate_on_device(x, stiffness.as_deref_mut(), curvature, keep.as_deref_mut())
+            {
+                return result;
+            }
         }
         if self.extension.is_empty() {
             return self.gather(x, stiffness, curvature, keep);

@@ -480,6 +480,14 @@ impl Values {
         }
     }
 
+    /// The values, when they are in double precision.
+    pub(super) fn double_mut(&mut self) -> Option<&mut CudaSlice<f64>> {
+        match self {
+            Values::Double(values) => Some(values),
+            Values::Single(_) => None,
+        }
+    }
+
     /// Copies the values out into `host`.
     pub(super) fn download(
         &self,

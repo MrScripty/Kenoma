@@ -257,7 +257,7 @@ impl Extension {
 
     /// The unknowns `node` stands for, with their weights: the node itself
     /// with weight one, or the masters of a tied node.
-    fn targets(&self, node: usize) -> ([usize; 8], [f64; 8], usize) {
+    pub(super) fn targets(&self, node: usize) -> ([usize; 8], [f64; 8], usize) {
         match self.slot.get(node) {
             Some(&slot) if slot != u32::MAX => {
                 let entry = &self.tied[slot as usize];
@@ -301,7 +301,13 @@ impl Extension {
     }
 
     /// Adds the part of `Eᵀ K E` that block `(row, column)` of `K` makes.
-    fn spread(&self, row: usize, column: usize, block: &Matrix3<f64>, out: &mut BlockMatrix) {
+    pub(super) fn spread(
+        &self,
+        row: usize,
+        column: usize,
+        block: &Matrix3<f64>,
+        out: &mut BlockMatrix,
+    ) {
         let (rows, row_weights, row_count) = self.targets(row);
         let (columns, column_weights, column_count) = self.targets(column);
         for a in 0..row_count {
@@ -454,6 +460,47 @@ impl Reduction {
 }
 
 impl Reduction {
+    /// Each reduced block's parts, in compressed rows: block `s` is
+    /// `Σ weights[p] · full block sources[p]` over `p` in `start[s] ..
+    /// start[s + 1]`, in that order (to check the GPU's plan of it, feature
+    /// `cuda`).
+    #[cfg(all(test, feature = "cuda", not(target_arch = "wasm32")))]
+    pub(super) fn parts(&self) -> (&[usize], &[u32], &[f64]) {
+        (&self.start, &self.sources, &self.weights)
+    }
+
+    /// The reduction of `full`'s pattern into `out`'s with the parts `start`,
+    /// `sources` and `weights` (in compressed rows: block `s`'s parts are
+    /// `start[s] .. start[s + 1]`), every part inside `out`'s pattern: the GPU back end's
+    /// plan (feature `cuda`), which holds [`Extension::reduction`]'s parts in
+    /// its order bit for bit, given to the CPU's reduction too so that it
+    /// need not be worked out again. `None` when the lists do not fit the
+    /// patterns.
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    pub(super) fn from_parts(
+        full: &BlockMatrix,
+        out: &BlockMatrix,
+        start: &[u32],
+        sources: Vec<u32>,
+        weights: Vec<f64>,
+    ) -> Option<Self> {
+        let start: Vec<usize> = start.iter().map(|&value| value as usize).collect();
+        let fits = start.len() == out.pattern_block_count() + 1
+            && start.last() == Some(&sources.len())
+            && weights.len() == sources.len()
+            && sources
+                .iter()
+                .all(|&source| (source as usize) < full.pattern_block_count());
+        fits.then(|| Self {
+            full: full.pattern(),
+            out: out.pattern(),
+            start,
+            sources,
+            weights,
+            outside: Vec::new(),
+        })
+    }
+
     /// Whether the reduction was worked out for matrices with the patterns
     /// of `full` and `out`.
     pub fn fits(&self, full: &BlockMatrix, out: &BlockMatrix) -> bool {
