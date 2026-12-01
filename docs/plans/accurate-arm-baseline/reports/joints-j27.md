@@ -1,6 +1,6 @@
 # Joint round J27: the humerus's axis as Bottlang read it, the carrying angle's source, and the membrane's toe
 
-Written on 2026-12-01 by joint round J27, on branch `worktree-agent-abda9ac0260abb7cd`. The branch was fast-forwarded to `feature/accurate-arm-baseline` at `05e4fc99` (J26 and H2u merged).
+Written on 2026-12-01 by joint round J27, on branch `worktree-agent-abda9ac0260abb7cd`. The branch was fast-forwarded to `feature/accurate-arm-baseline` at `05e4fc99` (J26 and H2u merged). `cabcaa39` (ST6, soft tissue only) was merged after the workspace run; the ledger and book-pass conflicts were append-only and both sides were kept, and clippy (`biomech_arm`, `arm_builder`, all targets) is clean on the merge. ST6 touches no file this round changed, so no shared quote was re-measured.
 
 **Build and timing.** Own `target/`, `measure` profile only; `nice -n 10`, `-j 2`, `CARGO_INCREMENTAL=0`; one build, test or run at a time (the shared-machine rules of 2026-12-01). Power was 45 W, under contention, so no wall times are compared. No helper was used.
 
