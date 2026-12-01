@@ -1005,22 +1005,55 @@ fn spread_outside(
 ) {
     #[cfg(feature = "parallel")]
     {
+        // Each block's rows of the reduced matrix (the unknowns its row
+        // stands for), sorted by row keeping the order of the blocks and of
+        // their rows: a band then visits only its own rows' parts, in the
+        // order in which the plain spread adds them, so each block of the
+        // result is the same sum (instead of every band reading every
+        // block: 64 bands over 60-100 thousand contact blocks took 20 ms
+        // of an assembly).
+        let rows = out.node_count();
+        let mut counts = vec![0_usize; rows + 1];
+        for (row, _, _) in blocks {
+            let (targets, _, count) = extension.targets(*row);
+            for &target in &targets[..count] {
+                if let Some(slot) = counts.get_mut(target + 1) {
+                    *slot += 1;
+                }
+            }
+        }
+        for row in 0..rows {
+            counts[row + 1] += counts[row];
+        }
+        let mut next = counts.clone();
+        let mut parts = vec![(0_usize, 0_usize); counts[rows]];
+        for (index, (row, _, _)) in blocks.iter().enumerate() {
+            let (targets, _, count) = extension.targets(*row);
+            for (a, &target) in targets[..count].iter().enumerate() {
+                if let Some(place) = next.get_mut(target) {
+                    if let Some(part) = parts.get_mut(*place) {
+                        *part = (index, a);
+                    }
+                    *place += 1;
+                }
+            }
+        }
         let done = out.add_in_bands(SPREAD_BANDS, |band| {
-            let rows = band.rows();
-            for (row, column, block) in blocks {
-                let (targets, row_weights, row_count) = extension.targets(*row);
+            let range = band.rows();
+            let (Some(&first), Some(&last)) = (counts.get(range.start), counts.get(range.end))
+            else {
+                return;
+            };
+            for &(index, a) in &parts[first..last] {
+                let (row, column, block) = &blocks[index];
+                let (targets, row_weights, _) = extension.targets(*row);
                 let (columns, column_weights, column_count) = extension.targets(*column);
-                for a in 0..row_count {
-                    if !rows.contains(&targets[a]) {
-                        continue;
-                    }
-                    for b in 0..column_count {
-                        band.add(
-                            targets[a],
-                            columns[b],
-                            &(block * (row_weights[a] * column_weights[b])),
-                        );
-                    }
+                for b in 0..column_count {
+                    band.add(
+                        targets[a],
+                        columns[b],
+                        &(block * (row_weights[a] * column_weights[b])),
+                    );
                 }
             }
         });
