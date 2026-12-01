@@ -4590,3 +4590,137 @@ files of every conflict rebuilt by the builders.
   named in the report (section 8); clippy, rustfmt, `arm_builder --check`, `--volume --check`, `arm_volume --check`,
   sources (2,642), book, labcheck (113, 0 failed) pass. Book: the curl's chapters, load sharing, disagreements, limits,
   attachment, remeshing; book-pass items listed.
+
+## 2026-12-01 — Own-mesh stage 5: the mean-bones set evaluated as the candidate default
+
+Branch `worktree-agent-a7a80d4ebe2fc209f` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `bbf0dd3d` (J28 merged); `d4559876` (tissue round 22, H2w) merged before the final checks. Report: `reports/ownmesh-stage5.md`. No helper. Own `target/`, `measure` profile, `-j 2`, 4 test threads, one run at a time, 45 W, under contention; no wall times compared. **Evaluation only: no default file changed** (`arm.json`, `elbow.json`, `tissue.json` untouched).
+
+- **Full suite, default against `mean-bones`** (`tools/research/j28/runs.sh`, now `VARIANT=`-aware):
+  - workspace **1,567 / 55 / 150** against **1,497 / 125 / 150**;
+  - rigs 46 / 23 against 36 / 33;
+  - seating 4 / 5 against 6 / 3;
+  - levers 1 / 1 against 0 / 2.
+- **Measured gains:**
+  - Bottlang's humeral shaft, 86.9°;
+  - the signed forearm axis, 93.62°;
+  - the ulnar diaphysis, 95.49°;
+  - van Roy's carrying angle, 11.9° seated and 13.2° atlas;
+  - Pinter's torque–angle shape;
+  - Loren's ECU lever.
+- **Not counted (judged possible fault passes):** Smithson 56.1 % (12 of 12, T2h) and Kim 1.04 mm. They are read on a radial head 1.00 mm off the capitellum at rest (`lee2016mra` ≤ 0.55), with R52a's seat −1.3 SD and stage 4a's fitted play (not J24's).
+- **Measured regressions:** 18 workspace checks and T1 / T2 bearing.
+  - **The seat:** Lee, R52a, the axis's wander.
+  - **The olecranon stop:** 0°.
+  - **Laxity at 120°.**
+  - **The triceps:** 29.7–30.2 mm against Murray's 28; stiffness 2.009 N·m/rad (+2.79 SD).
+  - **The biceps:** Schmidt +2.8 SD; the rotation lever −12.8 mm.
+  - **The wrist:** ECU and APL levers; forearm fibre lengths −2.0 SD.
+  - **The nerve:** ulnar strain 4.94 %; the FDS arcade.
+  - **The shoulder:** Ackland, Holzbaur adduction 1.11, the subacromial space 7.9 mm, supraspinatus reach, the posterior IGHL at mid-range.
+  - **The other 57 new failures:**
+    - 31 quotes and 2 layouts;
+    - 5 model-own windows;
+    - 3 consistency failures (two energy accounts and the friction test);
+    - 7 atlas-only internal checks;
+    - 2 carried constructions;
+    - 7 not valid on a variant.
+- **Traced (J28's untraced behaviours, both variants):**
+  - **The lab curl's stop** is step 7's deliberately too-fast move, which stops on the default too: 8.1 / 8.3 / 9.3 N·m short (default / `measured-ulna` / set). The growth is the elbow's inertia with the weight: 0.787 / 0.800 / 0.829 kg·m², from new probe `examples/curl_start.rs`. The flexors' levers at 20° do not fall. Model-own.
+  - **The held arm's stray** is the wrong-reckoning test's model-own window: 5.32 / 5.75 / 4.45°, with wrist flexion ending 0.96 / 1.23 / 1.84°. Reckoned correctly, `measured-ulna` settles within 0.02°.
+  - **The lost rest pose** was the statics search: 400 iterations ending at 3.8 × 10⁻⁹ J against 10⁻⁹. The rest is found in smaller steps, from neutral or with 4,000 iterations, and the atlas elbow stalls the same way in 1° steps. New ignored diagnostic `real_elbow_round3::t2_rest_pose_traced_om5`.
+- **Fixed (test harness):** `real_elbow_round3::rest` splits a step whose search runs out into thirds, down to under 1°. Default T2 unchanged; `measured-ulna` passes T2 at every play.
+- **New model fault, default and set** (`examples/path_jumps.rs`): the biceps's length jumps where stage 4b's radius shaft wrap ends ("left straight" beyond an end).
+  - **Default:** +6.1 / +7.4 mm at 25–27° of flexion, pronation +70° / +80°. No test crosses it.
+  - **The set:** both heads at −30° to +80°, up to 16.8 mm; in the held-kilogram motion 3.2 / 2.0 mm, and the energy account misses by 6 mJ.
+  - Removing the ends removes it; a bone-sized cylinder halves it. Not fixed: shared wrap code, which changes the default.
+- **Tissue trial:** `mean-bones` with `own_tissue` builds `tissue.json` in 2 min 47 s (325 MB). Overlap step: brachioradialis moved 9.5 mm mean (atlas 3.6); pronator teres 5.68 mm into a neighbour (1.29). Scratch, removed.
+- **Blockers, in order:**
+  1. the seat rules J23–J25 on the set (M);
+  2. the biceps shaft's end (M; shared, with a default confirming run);
+  3. the triceps on the mean olecranon (S–M);
+  4. APL and ECU wrist paths (S–M);
+  5. the ulnar nerve's stations (S);
+  6. the MCL's anterior bundle (M);
+  7. the olecranon fossa (M, data);
+  8. the shoulder's measured insertions and capsule (L, research first);
+  9. the tissue on the mean bones and S1's fits (L);
+  10. the switch-over: the curl re-record and about 40 quotes (M).
+- **Recommendation:** adopt the set after 1–8, in one switch-over round (9–10).
+- **Owner question:** switch before the shoulder (8), with 5 measured shoulder failures meanwhile, or wait? Recommended: wait.
+- **Checks** (before the merge of `d4559876`):
+  - clippy (`biomech_arm`, all targets, `-D warnings`) clean;
+  - `arm_builder --check` and `--volume --check` pass;
+  - `collect_fits.py --check` passes;
+  - `sources.py check` 2,642 ok;
+  - book built;
+  - labcheck 113, 0 failed.
+  - After the merge of `d4559876`:
+    - workspace default **1,569 / 56 / 151**, the set **1,501 / 124 / 151**: 73 pass → fail and 5 fail → pass, with the same 18 measured regressions and 5 gains;
+    - the rigs, seating and levers verdicts are unchanged;
+    - the default's new failure is tissue round 22's `tissue_muscles` test;
+    - `arm_builder --check`, `--volume --check`, the variant build and `collect_fits.py --check` pass;
+    - clippy (`--workspace --all-targets -D warnings`) is clean;
+    - `sources.py check` 2,642 ok; book built; labcheck 113, 0 failed.
+- **Records:**
+  - chapters `joints/real-elbow.md` (J28's lost rest corrected), `accuracy/disagreements.md` (the biceps's path jump), `arm/bone-shapes.md` (stage 5);
+  - `book-pass-numbers.md` "OM5";
+  - `data-requests.md` 1.OM5;
+  - roadmap (own-mesh stage 5).
+  - No new registry entries.
+
+## 2026-12-01 — Research lane R54a: measured shoulder attachment sites and the capsule's humeral attachments (own-mesh blocker 8)
+
+On `worktree-agent-a27c16e1646e551f9` (fast-forwarded to `02100d52`). Report: `reports/r54a-shoulder-insertions-capsule.md`; proposed sites `reports/r54a-proposed-sites.csv`; scripts and derived outputs `tools/research/r54a/`. No model code, spec, model file or chapter changed; no helper.
+
+- **Source:** the Delft deposit already on disk (`veeger2024-4tu`, CC0): the VU study's element attachments for 6 right shoulders (4 M, 2 F, 74–90 y, embalmed) and Klein Breteler's l1091r (1 M, 56 y), with GH, EL, EM, AA, TS and AI. Each muscle's centroid read in `sites.rs`'s frames, the sexes weighted equally.
+- **Shaft insertions** (proximal scaled by humeral length; atlas / mean-bone z):
+  - rear deltoid 30 mm too distal (−3.8 / −3.7);
+  - middle deltoid 11 mm (−1.9);
+  - teres major 14 mm too high and 7–9 mm back (+1.4, −1.7 / −2.1);
+  - latissimus 8 / 12 mm medial (−1.9 / −2.8);
+  - pectoralis major and coracobrachialis within 1.3 SD.
+  - The deltoid's distances agree with `moatshe2018` (full, new); pectoralis major's differs by its footprint's length (46 against 69–81 mm).
+- **The deposit's cuff centroids are not like for like** (its head spheres are 22.7–31.0 mm). Placed by `sites.rs`'s rule they land on the cartilage, so they are not proposed.
+- **Head frame** (constructed rule: articular axis and margin):
+  - atlas 83.5° margin, neck-shaft 135.9°;
+  - mean humerus 76.7°, 146.9°;
+  - measured half arc 76° (`zhang2023-humerus`, new).
+- **The capsule's humeral ends are placed from the glenoid's facing direction, not the head's margin.** SGHL and CHL lie 12–19 mm on the cartilage; the anterior IGHL band lies 27–34 mm down the neck (the bound is 20 mm, `sugalski2005`). Proposed: `dekker2020` clocks and half `momma2018`'s band widths beyond the margin.
+- **Cuff in the head frame:** clocks from `vanbeesel2025`'s man (supraspinatus 0.2 h, infraspinatus 10.3, teres minor 9.0, subscapularis 3.5); distances 8.7, 11.9, 14.1 and 13.4 mm beyond the margin (`momma2018`, `mochizuki2008`, `dugas2002` now read in full, `gabardo2024`). The model's teres minor sits at 10.8 h on both bones; in the deposit's frame it is 14 mm too far forward (z +2.7).
+- **Scapular origins (atlas scapula):**
+  - supraspinatus 30 mm lateral and 13 mm low (z +3.4, −2.6);
+  - subscapularis 26 mm high (+3.8);
+  - biceps short head 11 mm high (+5.6, n 3);
+  - the rest within 1.8 SD.
+- **Build proposal:**
+  - a head frame in `sites.rs` (new landmarks: articular axis and margin), carrying the cuff and capsule;
+  - a length-scaled shaft option;
+  - ISB scapular sites.
+  - The IGHL lengths become checks.
+- **Registry:** new `moatshe2018`, `zhang2023-humerus`, `naidoo2016`, `nimura2012`, `sugalski2005`, `arai2008` (`reference/sources/r54a.toml`); `dugas2002` read in full. `sources.py check` 2,648 ok.
+- **Data requests:** 1.R54a (listed, not sent).
+- **Checks:** no Rust or book change, so no cargo build, tests, book build or labcheck.
+
+## 2026-12-01 — Soft-tissue round ST7: the fat's layers held under large slide; MULTIS's probe face; the anterior sections counted (staged)
+
+- **Report:** `reports/soft-tissue-st7.md`. Base `b2de9049` (tissue round 22 merged). **Task 2 (the staged forearm-ratio curl) not run: T24 had not merged.** No arm default changed. Measure profile, cargo `-j 2`, `RAYON_NUM_THREADS=2`, 45 W on a shared machine; costs by counts.
+- **Why the layers crossed** (a monitor of each sliding interface against the true closest point, `Block::interface_health`; `tools/research/st7/out/diagnosis.txt`), three faults:
+  - ST4–ST6's held planes (renewed once a balance) drifted 0.36–1.1 mm from the surface under the anterior sections' slide, and points past the 1 mm reach were let go (2–5 unpaired at 12.7–15.3 mm push). Renewing until settled cycles (period 2 and 4): a held plane has no curvature, the only restraint of a frictionless slide.
+  - Searched inside the energy (P10's mode), the layers hold but Newton crawled (300 iterations at 2–4e-6 N): the Gauss–Newton stiffness lacked the faceted surface's folds.
+  - The tie was one-way: the deep face's nodes passed up through the superficial face by 0.74–1.45 mm on the sections, off the centre line ST6 checked.
+- **Fixed:**
+  - solver: `SharedInterface::feature_block` (`interface.rs`), the tied normal's exact stiffness at an edge (`k A (I − t tᵀ)`) or a corner (`k A I`) when the closest point is searched inside the energy and the interface opts in (`SharedInterface::folds`, off by default: at every edge it broke P10's flat-face shear test; past a 1° fold angle the block crawled again); the held path and every existing interface unchanged; new test `a_tied_point_over_a_fold_is_held_by_the_folds_stiffness`;
+  - probe block: in-energy pairing by default (`ST7_PAIRING`: `energy`, `settled`, `fixed`); each sliding pair guarded the other way by `Touching` beyond `LAYER_GUARD` 50 μm (`ST7_SIDES`: guard, `tied`, `one`); the crossing read anywhere, both ways (`Block::crossed_anywhere`; `LAYERS_CROSSED` 0.1 mm unchanged, the check stricter).
+  - The layers now cross by at most 0.06 mm at every site; the sections reach their peak in 28–34 balances (75–126 s a site; ST6 5–12 min).
+- **MULTIS's probe face:** MULTIS's own probe meshes (`multis-probe-stl`, named by `multis-wiki-layered`; kept in `local/`, fetched by a sha256-checked script) and the 14L5 drawing (`multis-wiki-instrumented`: head 57.4 × 29.6 mm, lens 45.5 × 8.6 mm). No flat face, no square edges: the 14L5's lens rises 0.2 mm over 7 mm, its edges round at 3.4–5.7 mm into flanks at 50–65°; the 9L4's lens has a 24 mm radius, its edges 2–3 mm. Fitted (`ProbeProfile::L14_5`, `L9_4`; rms 0.08–0.09 mm; `ST7_PROFILE=shallow` the 4 mm fits) and built as a rigid frictionless face (`ST7_PROBE`, default `profile` in plane strain; the 3-D block keeps the flat face). Pressure still over the nominal face; layers read on the centre line. New test `multis_probe_faces_are_smooth_and_hold_the_measured_chord`.
+- **T-F3, the flat block (standing test)**, default / staged forearm ratio: UA_A 525 (591 ± 208) within; UA_P 1,003 (922 ± 391) within; LA_A 294 / 260 not counted (the floor); **LA_P 351 / 294 (263 ± 102), both within**; over four meshes 338–356 / 290–299 (ST6's held planes: 348–398, outside on four of five).
+- **T-F3, the limb's sections:** **UA_A 301, fails too stiff (−1.40 SD)**; UA_P 544 within (−0.97 SD); **LA_A 197 fails (−1.05 SD), staged 238 within; its fat 15 fails at both (−1.1 SD)**; LA_P 326 / 296 within. UA_A and LA_A are counted for the first time.
+- **Sensitivities** (sections; the report's section 3.3): the flat square-edged probe, the shallow profile, a tied reverse pass, a finer mesh. The one-way tie crosses 0.7–1.5 mm: not counted.
+- **The forearm ratio:** LA_P no longer separates the ratios (both pass); LA_A's section does (the default fails, the staged passes). Recommendation unchanged: the forearm's default after the staged curl (after T24).
+- **Owner question:** the section at UA_A is twice as stiff as the trials while the flat block agrees; which is T-F3's record?
+- **Checks:**
+  - workspace (measure, after merging `8120406a`): 1,570 passed, 57 failed, 151 ignored; one was this round's new profile test (its smoothness bound, a test fault; fixed and passing alone), so **1,571 / 56 / 151**;
+  - this round's, honest: T-F3's plane-strain test, now outside only on LA_A's uncounted floor (UA_A, UA_P, LA_P pass), and ST4's pads test (unchanged); the other 54 are the base's (with tissue round 22's `tissue_muscles`);
+  - new and passing: `a_tied_point_over_a_fold_is_held_by_the_folds_stiffness`, `multis_probe_faces_are_smooth_and_hold_the_measured_chord`; P10's interface tests pass;
+  - clippy (`biomech`, `biomech_arm`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,651 ok; book built; labcheck 113, 0 failed.
+- **Records:** chapter `arm/skin-and-fat.md` (section 6, section 10, summary); book-pass items; roadmap; `data-requests.md` 1.ST7; sources `reference/sources/soft-tissue-st7.toml` (3 new).

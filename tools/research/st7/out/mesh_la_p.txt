@@ -1,0 +1,42 @@
+== RAYON_NUM_THREADS=2 ST4_SECTION=plane ST4_SITES=LA_P ST4_FINE=0.25e-3 (2026-12-01T16:06:21Z)
+PlaneStrain, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.25 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1, probe MULTIS's face (profile)
+LA_P median: 29 balances, 925 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_P done: fat 28.9, fat + muscle 355.7 mm/MPa, 2212 nodes, 63 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.2696, l 1.031, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_P: fat 28.9 (superficial 28.9, deep 28.9) against T-F3 36.4 ± 39.2; fat + muscle 355.7 against T-F3 263.3 ± 101.6 mm/MPa; muscle 326.9; side/normal 0.000; 4 points, pushes 1.82/7.25 mm, ramp 1.06 s, layers crossed 0.05 mm, 2212 nodes, 63 s
+== RAYON_NUM_THREADS=2 ST4_SECTION=plane ST4_SITES=LA_P ST4_FAT_PER_MM=4 (2026-12-01T16:07:24Z)
+PlaneStrain, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1, probe MULTIS's face (profile)
+LA_P median: 30 balances, 962 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_P done: fat 24.9, fat + muscle 351.2 mm/MPa, 1862 nodes, 53 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.2696, l 1.031, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_P: fat 24.9 (superficial 24.9, deep 24.9) against T-F3 36.4 ± 39.2; fat + muscle 351.2 against T-F3 263.3 ± 101.6 mm/MPa; muscle 326.3; side/normal -0.000; 4 points, pushes 1.82/7.26 mm, ramp 1.06 s, layers crossed 0.05 mm, 1862 nodes, 53 s
+== RAYON_NUM_THREADS=2 ST4_SECTION=plane ST4_SITES=LA_P ST4_FINE=0.25e-3 ST4_MUSCLE_TOP=0.5e-3 ST4_FAT_PER_MM=4 (2026-12-01T16:08:18Z)
+PlaneStrain, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.25 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1, probe MULTIS's face (profile)
+LA_P median: 37 balances, 2769 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_P done: fat 29.9, fat + muscle 338.4 mm/MPa, 3476 nodes, 299 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.2696, l 1.031, r μ_L 1.41 kPa (×0.249: 0.35)
+LA_P: fat 29.9 (superficial 29.9, deep 29.9) against T-F3 36.4 ± 39.2; fat + muscle 338.4 against T-F3 263.3 ± 101.6 mm/MPa; muscle 308.6; side/normal -0.002; 9 points, pushes 1.84/7.52 mm, ramp 1.06 s, layers crossed 0.05 mm, 3476 nodes, 299 s
+== RAYON_NUM_THREADS=2 ST4_SECTION=plane ST4_SITES=LA_P ST4_FINE=0.125e-3 ST4_MUSCLE_TOP=0.25e-3 ST4_FAT_PER_MM=8 (2026-12-01T16:13:16Z)
+PlaneStrain, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.12 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1, probe MULTIS's face (profile)
+== RAYON_NUM_THREADS=2 ST4_SECTION=plane ST4_SITES=LA_P ST6_FOREARM=staged ST4_FINE=0.25e-3 (2026-12-01T16:39:26Z)
+LA_P: stopped by hand after 26 min (finest mesh, default ratio): no result recorded
+PlaneStrain, muscle Prony (ratio each muscle's own, the forearm's staged 0.61, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.25 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1, probe MULTIS's face (profile)
+LA_P median: 35 balances, 1333 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_P done: fat 28.2, fat + muscle 289.7 mm/MPa, 2212 nodes, 76 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.6100, l 1.031, r μ_L 3.19 kPa (×0.249: 0.79)
+LA_P: fat 28.2 (superficial 28.2, deep 28.2) against T-F3 36.4 ± 39.2; fat + muscle 289.7 against T-F3 263.3 ± 101.6 mm/MPa; muscle 261.5; side/normal 0.000; 8 points, pushes 1.35/6.37 mm, ramp 1.06 s, layers crossed 0.05 mm, 2212 nodes, 76 s
+== RAYON_NUM_THREADS=2 ST4_SECTION=plane ST4_SITES=LA_P ST6_FOREARM=staged ST4_FAT_PER_MM=4 (2026-12-01T16:40:47Z)
+PlaneStrain, muscle Prony (ratio each muscle's own, the forearm's staged 0.61, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.50 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1, probe MULTIS's face (profile)
+LA_P median: 33 balances, 754 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_P done: fat 23.9, fat + muscle 293.4 mm/MPa, 1862 nodes, 43 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.6100, l 1.031, r μ_L 3.19 kPa (×0.249: 0.79)
+LA_P: fat 23.9 (superficial 23.9, deep 23.9) against T-F3 36.4 ± 39.2; fat + muscle 293.4 against T-F3 263.3 ± 101.6 mm/MPa; muscle 269.6; side/normal 0.000; 7 points, pushes 1.35/6.29 mm, ramp 1.06 s, layers crossed 0.06 mm, 1862 nodes, 43 s
+== RAYON_NUM_THREADS=2 ST4_SECTION=plane ST4_SITES=LA_P ST6_FOREARM=staged ST4_FINE=0.25e-3 ST4_MUSCLE_TOP=0.5e-3 ST4_FAT_PER_MM=4 (2026-12-01T16:41:31Z)
+PlaneStrain, muscle Prony (ratio each muscle's own, the forearm's staged 0.61, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.25 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1, probe MULTIS's face (profile)
+LA_P median: 44 balances, 3623 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+LA_P done: fat 30.1, fat + muscle 298.5 mm/MPa, 3476 nodes, 356 s
+LA_P (median trial: skin 1.19, fat 2.73, muscle 13.92 mm, peak 6.47 N above 0.64 N, ramp 1.06 s, held 1.89 s before); muscle: forearm extensors 1.00 of depth, r 0.6100, l 1.031, r μ_L 3.19 kPa (×0.249: 0.79)
+LA_P: fat 30.1 (superficial 30.1, deep 30.1) against T-F3 36.4 ± 39.2; fat + muscle 298.5 against T-F3 263.3 ± 101.6 mm/MPa; muscle 268.4; side/normal 0.000; 9 points, pushes 1.36/6.37 mm, ramp 1.06 s, layers crossed 0.05 mm, 3476 nodes, 356 s
+== RAYON_NUM_THREADS=2 ST4_SECTION=plane ST4_SITES=LA_P ST6_FOREARM=staged ST4_FINE=0.125e-3 ST4_MUSCLE_TOP=0.25e-3 ST4_FAT_PER_MM=8 (2026-12-01T16:47:26Z)
+PlaneStrain, muscle Prony (ratio each muscle's own, the forearm's staged 0.61, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 0.12 mm, along 2.0 mm, μ fat 6330 Pa (deep ×1), extent ×1, probe MULTIS's face (profile)
+LA_P: stopped by hand at once (finest mesh, staged; the default ratio's took over 26 min): no result recorded

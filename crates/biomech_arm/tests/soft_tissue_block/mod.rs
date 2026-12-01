@@ -61,6 +61,20 @@
 //!   ST5's contact (the default) holds the nodes built under the face
 //!   wherever they slide.
 //!
+//! **ST7** (the fat's layers under large slide; MULTIS's probe face;
+//! `reports/soft-tissue-st7.md`):
+//! - the sliding interfaces' closest points are searched inside the energy
+//!   ([`Pairing::InEnergy`], `ST7_PAIRING`), with the solver's stiffness at
+//!   the faceted surface's folds (`SharedInterface`'s feature block): ST4–ST6
+//!   held planes renewed once a balance, which drifted a millimetre from
+//!   the surface under the anterior sections' slide and let points go;
+//! - each sliding pair is guarded the other way by frictionless contact
+//!   beyond [`LAYER_GUARD`] (`ST7_SIDES`), and the layers' crossing is read
+//!   across the whole block, both ways ([`Block::crossed_anywhere`]);
+//! - the probe's face may be MULTIS's own ([`ProbeProfile`], plane strain):
+//!   a lens with edges rounded over several millimetres, not a flat face
+//!   with square edges.
+//!
 //! Each cell of a face is cut into four triangles about a centre node (as
 //! ST3's strip), so that the mesh is symmetric about each cell's middle, or
 //! (with the solver's muscle, whose bricks need the cells whole) into two.
@@ -76,7 +90,7 @@ use biomech::tissue::contact::ContactPoint;
 use biomech::tissue::embedded_sheet::{EmbeddedSheet, EmbeddedSheetLaw, Family};
 use biomech::tissue::fallback::{Continuation, FallbackOptions};
 use biomech::tissue::interface::{
-    InterfaceLaw, InterfacePatch, InterfaceSettings, SharedInterface,
+    InterfaceLaw, InterfacePatch, InterfaceSettings, SharedInterface, Tangential,
 };
 use biomech::tissue::membrane_body::{free_sheet, FreeTriangle};
 use biomech::tissue::mesh_contact::SamplePoint;
@@ -115,6 +129,51 @@ pub type Loaded = (ProbeForce, Vec<f64>, Vec<(f64, f64)>);
 /// worst violation reported.
 pub const CONTACT_PULL_SHARE: f64 = 1e-4;
 pub const CONTACT_GAP: f64 = 25e-6;
+
+/// The most a sliding interface's held plane may lie from the surface's
+/// true closest point at an accepted balance, metres (ST7; judged: a
+/// quarter of [`LAYERS_CROSSED`], a twentieth of the finest spacing at the
+/// default 0.5 mm). A point over a fold of the faceted surface can trade
+/// one face's plane for the next's at every renewal (measured: 10–25 μm at
+/// the anterior forearm's section), so the bound is not set at the
+/// penalty's microns.
+pub const PAIRING_DRIFT: f64 = 25e-6;
+
+/// The most solves a balance may take for its sliding interfaces' pairing
+/// to settle (ST7; judged).
+pub const PAIRING_ROUNDS: usize = 8;
+
+/// How far a node of the lower face of a sliding pair may pass up through
+/// the upper face before the guard of the reverse pass pushes it back,
+/// metres (ST7; judged: half [`LAYERS_CROSSED`], above the faceted faces'
+/// own sag as they slide, `h²/8R`, 1–30 μm for cells of 0.5–3 mm on the
+/// limb's 40 mm radius).
+pub const LAYER_GUARD: f64 = 50e-6;
+
+/// How the sliding interfaces' points find their closest point on the
+/// surface they slide on (ST7; `ST7_PAIRING`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Pairing {
+    /// ST4–ST6 (`fixed`): held planes, renewed once between two solves
+    /// (`ST4_SOLVES`), the second solve read whatever it slid.
+    Fixed,
+    /// `settled`: held planes, renewed and solved again until each point's
+    /// held plane is within [`PAIRING_DRIFT`] of the surface.
+    Settled,
+    /// `energy`: the closest point searched in every evaluation of the
+    /// energy ([`SharedInterface::held`] `None`): one potential, the
+    /// surface's own shape seen by every Newton step.
+    InEnergy,
+}
+
+/// The pairing `ST7_PAIRING` names.
+pub fn pairing() -> Pairing {
+    match std::env::var("ST7_PAIRING").as_deref() {
+        Ok("fixed") => Pairing::Fixed,
+        Ok("settled") => Pairing::Settled,
+        _ => Pairing::InEnergy,
+    }
+}
 
 /// The growth of the spacing away from the probe.
 pub const GROWTH: f64 = 1.3;
@@ -306,6 +365,11 @@ pub struct BlockSpec {
     /// frictionless body with rounded edges pressed on the skin by a penalty
     /// contact (R47a 4.4: about 1 mm, judged).
     pub edge_radius: f64,
+    /// The probe's face as MULTIS's probe meshes give it (ST7,
+    /// [`ProbeProfile`]): a rigid, frictionless, convex face pressed on the
+    /// skin by a penalty contact, in place of the flat face (plane strain
+    /// only). `None`: the flat face (or `edge_radius`'s rounded one).
+    pub profile: Option<ProbeProfile>,
     /// A section of the limb in place of the flat block (plane strain).
     pub limb: Option<LimbSection>,
     /// The depth below the fascia to which the muscle's thinning is read
@@ -390,6 +454,9 @@ pub struct Block {
     /// The built height of the probe ray's core (0 for the flat block).
     pub base: f64,
     pub interfaces: Vec<SharedInterface>,
+    /// Each sliding pair taken the other way round, as a monitor of the
+    /// layers' crossing (never in the energy; ST7).
+    pub monitors: Vec<SharedInterface>,
     pub held: Vec<[bool; 3]>,
     /// Constant loads (the skin's dead load at its free edges).
     pub loads: Vec<Vector3<f64>>,
@@ -431,6 +498,8 @@ pub struct Block {
     /// took across the limb, as a share of the probe's normal force.
     pub wall_nodes: Vec<(usize, f64)>,
     pub wall_share: f64,
+    /// The most solves any balance took for its pairing to settle (ST7).
+    pub pairing_rounds: usize,
 }
 
 /// The solver's muscle: one Prony law per sublayer on the block's solid
@@ -463,6 +532,24 @@ pub struct CentreRows {
     pub rows: [Vec<usize>; 6],
 }
 
+/// A sliding interface against the surface it lies on (ST7,
+/// [`Block::interface_health`]), metres.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct InterfaceHealth {
+    pub points: usize,
+    /// Points with no held pairing (beyond the reach at the last renewal):
+    /// they store nothing and are free to pass through.
+    pub unpaired: usize,
+    /// The deepest point below the surface (negative) and the farthest
+    /// above it, beyond each point's rest gap, by the true closest point.
+    pub deepest: f64,
+    pub widest: f64,
+    /// The largest difference between a point's gap against its held
+    /// plane and against the true closest point (infinite where a point is
+    /// unpaired).
+    pub drift: f64,
+}
+
 /// Thicknesses on the centre line, metres.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Column {
@@ -473,7 +560,8 @@ pub struct Column {
     /// How far the superficial fat's bottom lies below the deep fat's top
     /// where the probe's centre line (x = 0) crosses them now, metres (0
     /// with one fat layer; ST6): the membranous layer's sides passing
-    /// through each other.
+    /// through each other; since ST7 also the deepest crossing of either
+    /// face of a sliding pair anywhere ([`Block::crossed_anywhere`]).
     pub crossed: f64,
 }
 
@@ -483,6 +571,9 @@ impl Block {
         let across = (spec.across_extent.1 * spec.half_width + spec.across_extent.0 * bulk)
             .max(spec.half_width + 4.0 * bulk.min(10e-3));
         let limb = spec.limb.as_ref();
+        if spec.profile.is_some() && spec.section != Section::PlaneStrain {
+            return Err("the probe's profile is a face across the limb (plane strain only)".into());
+        }
         if limb.is_some() && (spec.crossed || spec.skin_edges == SkinEdges::DeadLoad) {
             return Err("a limb's section has whole cells and held skin".into());
         }
@@ -805,7 +896,8 @@ impl Block {
                          lower: &[usize],
                          law: InterfaceLaw,
                          stiffness: f64,
-                         x: &[Vector3<f64>]| {
+                         x: &[Vector3<f64>],
+                         turned: bool| {
             let areas = areas_of(upper, x);
             let samples: Vec<SamplePoint> = upper
                 .iter()
@@ -824,7 +916,19 @@ impl Block {
                         area: 0.0,
                     })
                     .collect(),
-                triangles: triangles.iter().map(|t| t.map(|v| v as u32)).collect(),
+                // Turned (the reverse pass): the upper face's triangles
+                // looking down at the lower face's nodes.
+                triangles: triangles
+                    .iter()
+                    .map(|t| {
+                        let t = t.map(|v| v as u32);
+                        if turned {
+                            [t[0], t[2], t[1]]
+                        } else {
+                            t
+                        }
+                    })
+                    .collect(),
                 closed: false,
             };
             let mut interface = SharedInterface::pair(
@@ -844,30 +948,69 @@ impl Block {
             )
             .map_err(|e| format!("{e}"))?;
             interface.renew(x).map_err(|e| format!("{e}"))?;
+            if pairing() == Pairing::InEnergy && !matches!(law, InterfaceLaw::Bonded) {
+                // The closest point searched in every evaluation, however
+                // far (ST7): the tied normal never lets a point go.
+                interface.held = None;
+                interface.folds = true;
+                interface.settings.reach = f64::INFINITY;
+            }
             Ok::<_, String>(interface)
         };
         let mut interfaces = Vec::new();
+        let mut monitors = Vec::new();
         // A penalty a thousand times the fat's stiffness over its
         // thickness: the normal gap under the probe stays microns (ST3).
         let penalty = 1e3 * spec.fat_shear / spec.fat.max(1e-4);
+        // Each sliding pair is guarded both ways (ST7): the upper face's
+        // nodes are held on the lower face's triangles by the pair's law,
+        // and the lower face's nodes are kept from passing up through the
+        // upper face's triangles by frictionless contact (`Touching`: it
+        // acts only on a node that has crossed, so it adds no tie). One way
+        // only, a fold of the lower face passed up between the upper face's
+        // nodes under the square-edged probe (1.16 mm at the anterior
+        // forearm's section; ST7 section 2). A second tied normal
+        // (`ST7_SIDES=tied`) reads within 2–7 % of the guard on the
+        // sections; `ST7_SIDES=one` keeps ST4–ST6's one way, which crosses
+        // by 0.7–1.5 mm there. Both are sensitivities.
+        let sides = std::env::var("ST7_SIDES").unwrap_or_default();
+        let reverse = match sides.as_str() {
+            "one" => None,
+            "tied" => Some(InterfaceLaw::Sliding(Tangential::Free)),
+            _ => Some(InterfaceLaw::Touching),
+        };
+        let mut slide = |upper: &[usize], lower: &[usize], law: InterfaceLaw| {
+            interfaces.push(interface(upper, lower, law, penalty, &x, false)?);
+            if let (Some(guard), InterfaceLaw::Sliding(_)) = (reverse, law) {
+                let mut turned = interface(lower, upper, guard, penalty, &x, true)?;
+                if guard == InterfaceLaw::Touching {
+                    // Free until a node is [`LAYER_GUARD`] through: the
+                    // faceted faces' own mismatch as they slide is left
+                    // alone.
+                    for point in &mut turned.points {
+                        point.rest_gap = -LAYER_GUARD;
+                    }
+                }
+                interfaces.push(turned);
+            }
+            // The reverse pass as a monitor only (never in the energy): the
+            // lower face's nodes against the upper face, however far, for
+            // [`Block::crossed_anywhere`].
+            if matches!(law, InterfaceLaw::Sliding(_)) {
+                let mut monitor =
+                    interface(lower, upper, InterfaceLaw::Touching, penalty, &x, true)?;
+                monitor.held = None;
+                monitor.settings.reach = f64::INFINITY;
+                monitors.push(monitor);
+            }
+            Ok::<_, String>(())
+        };
         if !deep_bonded {
-            interfaces.push(interface(
-                &deep_faces.ids[0],
-                &muscle_top,
-                spec.fat_on_muscle,
-                penalty,
-                &x,
-            )?);
+            slide(&deep_faces.ids[0], &muscle_top, spec.fat_on_muscle)?;
         }
         if let Some(sup) = &superficial_faces {
             if !matches!(spec.membranous, InterfaceLaw::Bonded) {
-                interfaces.push(interface(
-                    &sup.ids[0],
-                    &deep_top,
-                    spec.membranous,
-                    penalty,
-                    &x,
-                )?);
+                slide(&sup.ids[0], &deep_top, spec.membranous)?;
             }
         }
 
@@ -1121,6 +1264,7 @@ impl Block {
             fat,
             skin,
             interfaces,
+            monitors,
             held,
             loads,
             top: top_list,
@@ -1180,6 +1324,7 @@ impl Block {
             contact_worst: (0.0, 0.0),
             wall_nodes: Vec::new(),
             wall_share: 0.0,
+            pairing_rounds: 0,
         })
     }
 
@@ -1242,7 +1387,8 @@ impl Block {
     }
 
     /// The layers' thicknesses on the centre line: at the nodes built there
-    /// (ST5's readout), or, on a limb's section with `ST6_CONTACT=present`,
+    /// (ST5's readout), or, under MULTIS's probe's face (ST7) or on a limb's
+    /// section with `ST6_CONTACT=present`,
     /// where the probe's centre line (x = 0, on the probe's side) now
     /// crosses each boundary, as the trials' images were read on the
     /// probe's centre line whatever slid under it. Either way the layers'
@@ -1272,7 +1418,9 @@ impl Block {
             (deep_top - superficial_bottom).max(0.0)
         } else {
             0.0
-        };
+        }
+        // And anywhere across the block, both ways round (ST7).
+        .max(self.crossed_anywhere());
         if std::env::var("ST6_COLUMN").is_ok() {
             eprintln!(
                 "  column at x = 0 (mm): muscle {:.3}–{:.3}, fat {:.3}, deep top {:.3}, superficial bottom {:.3}, top {:.3}; the centre nodes now at x {:.3} / {:.3} / {:.3} / {:.3} mm",
@@ -1288,7 +1436,10 @@ impl Block {
                 self.x[c.top].x * 1e3,
             );
         }
-        if self.spec.limb.is_some() && present_contact() {
+        // MULTIS's probe's face (ST7) is frictionless and curved: the
+        // skin slides under it, and the trials' images were read on the
+        // probe's centre line, so the layers are read where it crosses them.
+        if (self.spec.limb.is_some() && present_contact()) || self.spec.profile.is_some() {
             return Column {
                 muscle: muscle_top - muscle_bottom,
                 fat: top - fat_bottom,
@@ -1331,20 +1482,36 @@ impl Block {
             self.spec.edge_radius,
         );
         let plane = self.spec.section == Section::PlaneStrain;
-        let nodes = self
-            .top
-            .iter()
-            .zip(&self.top_areas)
-            .filter(|((_, x, y), _)| {
-                x.abs() <= a + self.spec.fine && (plane || y.abs() <= b + self.spec.fine)
-            })
-            .map(|((n, _, _), area)| (*n, *area))
-            .collect();
+        let nodes = match &self.spec.profile {
+            // The profiled face reaches across the whole head: every top
+            // node on the probe's side.
+            Some(_) => self
+                .top
+                .iter()
+                .zip(&self.top_areas)
+                .filter(|((n, _, _), _)| self.spec.limb.is_none() || self.built[*n].z > 0.0)
+                .map(|((n, _, _), area)| (*n, *area))
+                .collect(),
+            None => self
+                .top
+                .iter()
+                .zip(&self.top_areas)
+                .filter(|((_, x, y), _)| {
+                    x.abs() <= a + self.spec.fine && (plane || y.abs() <= b + self.spec.fine)
+                })
+                .map(|((n, _, _), area)| (*n, *area))
+                .collect(),
+        };
         ProbeContact {
             nodes,
             level,
-            inner: (a - r, if plane { f64::INFINITY } else { b - r }),
-            radius: r,
+            shape: match self.spec.profile {
+                Some(profile) => ProbeShape::Profile(profile),
+                None => ProbeShape::Rounded {
+                    inner: (a - r, if plane { f64::INFINITY } else { b - r }),
+                    radius: r,
+                },
+            },
             // A thousand times the fat's stiffness over the finest spacing:
             // the skin enters the probe by microns.
             stiffness: 1e3
@@ -1355,6 +1522,85 @@ impl Block {
                     .fold(self.spec.fat_shear, |m, l| m.max(l.shear))
                 / self.spec.fine,
         }
+    }
+
+    /// Each sliding interface's state against the surface it lies on, read
+    /// by a closest-point search without the pairing's reach (ST7): how far
+    /// its held pairing has drifted from the true one.
+    pub fn interface_health(&self) -> Vec<InterfaceHealth> {
+        self.health_of(&self.interfaces)
+    }
+
+    /// How far the layers of each sliding pair have passed through each
+    /// other anywhere across the block, metres (ST7): the deepest node of
+    /// either face below the other face, by the true closest point. ST6's
+    /// check read only the probe's centre line.
+    pub fn crossed_anywhere(&self) -> f64 {
+        let forward: Vec<SharedInterface> = self
+            .interfaces
+            .iter()
+            .filter(|i| matches!(i.settings.law, InterfaceLaw::Sliding(_)))
+            .cloned()
+            .collect();
+        self.health_of(&forward)
+            .iter()
+            .chain(self.health_of(&self.monitors).iter())
+            .map(|h| -h.deepest)
+            .fold(0.0, f64::max)
+    }
+
+    fn health_of(&self, interfaces: &[SharedInterface]) -> Vec<InterfaceHealth> {
+        interfaces
+            .iter()
+            .map(|interface| {
+                let mut wide = interface.clone();
+                wide.settings.reach = 1.0;
+                let truth = wide.pairings(&self.x).unwrap_or_default();
+                let corner = |t: usize, w: [f64; 3]| -> Vector3<f64> {
+                    interface.patch.triangles[t]
+                        .iter()
+                        .zip(w)
+                        .map(|(v, s)| interface.patch.vertices[*v as usize].position(&self.x) * s)
+                        .sum()
+                };
+                let mut health = InterfaceHealth {
+                    points: interface.points.len(),
+                    ..InterfaceHealth::default()
+                };
+                for (index, point) in interface.points.iter().enumerate() {
+                    let at: Vector3<f64> = point.nodes.iter().map(|(n, w)| self.x[*n] * *w).sum();
+                    let true_gap = truth
+                        .get(index)
+                        .copied()
+                        .flatten()
+                        .map(|p| p.normal.dot(&(at - corner(p.triangle, p.weights))));
+                    let held = interface
+                        .held
+                        .as_ref()
+                        .and_then(|h| h.get(index).copied().flatten());
+                    // Searched in the energy (`Pairing::InEnergy`): the true one.
+                    let held_gap = if interface.held.is_none() {
+                        true_gap
+                    } else {
+                        held.map(|p| p.normal.dot(&(at - corner(p.triangle, p.weights))))
+                    };
+                    if held.is_none() && interface.held.is_some() {
+                        health.unpaired += 1;
+                    }
+                    if let Some(g) = true_gap {
+                        let g = g - point.rest_gap;
+                        health.deepest = health.deepest.min(g);
+                        health.widest = health.widest.max(g);
+                    }
+                    if let (Some(a), Some(b)) = (true_gap, held_gap) {
+                        health.drift = health.drift.max((a - b).abs());
+                    } else if held.is_none() && interface.held.is_some() {
+                        health.drift = f64::INFINITY;
+                    }
+                }
+                health
+            })
+            .collect()
     }
 
     /// The probe's face area (the whole probe's; a plane-strain section
@@ -1374,7 +1620,8 @@ impl Block {
         slide: Option<Vector3<f64>>,
         options: &NewtonOptions,
     ) -> Result<(f64, f64, f64), String> {
-        let rounded = self.spec.edge_radius > 0.0 && slide.is_none();
+        let rounded =
+            (self.spec.edge_radius > 0.0 || self.spec.profile.is_some()) && slide.is_none();
         if rounded {
             return Ok(self.load_with(&[], &[], push, slide, options)?.0);
         }
@@ -1599,7 +1846,8 @@ impl Block {
         options: &NewtonOptions,
     ) -> Result<Loaded, String> {
         let level = self.surface - push;
-        let rounded = self.spec.edge_radius > 0.0 && slide.is_none();
+        let rounded =
+            (self.spec.edge_radius > 0.0 || self.spec.profile.is_some()) && slide.is_none();
         let contact = rounded.then(|| self.contact(level));
         if std::env::var("ST4_VERBOSE").is_ok() {
             let moved = self
@@ -1648,14 +1896,30 @@ impl Block {
             None => Vec::new(),
         };
         let solid = &self.solid;
-        // Solve, pair the sliding faces again where they moved off their
-        // triangles, and solve once more (`ST4_SOLVES`, 2 by default; the
-        // last balance is read with the pairing it was found with).
-        let solves = std::env::var("ST4_SOLVES")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(2_usize)
-            .max(1);
+        // The sliding faces' pairing (ST7, [`Pairing`]). By default the closest
+        // points are searched inside the energy: one solve. With held planes
+        // (`ST7_PAIRING=settled`), solve, pair again and solve again until every
+        // point is paired and its held plane within [`PAIRING_DRIFT`] of the
+        // surface (it cycles under large slide; a sensitivity), failing after
+        // [`PAIRING_ROUNDS`] so that the ramp takes a shorter step.
+        // ST4–ST6 solved twice (`ST4_SOLVES`, still a sensitivity with
+        // `ST7_PAIRING=fixed`) and read the second solve whatever it had
+        // slid: under the anterior sections' slide the held planes drifted
+        // a millimetre from the surface and the points beyond the reach were
+        // let go (ST7 section 2).
+        let mode = pairing();
+        let settled = mode == Pairing::Settled;
+        let solves = if settled {
+            PAIRING_ROUNDS
+        } else if mode == Pairing::InEnergy {
+            1
+        } else {
+            std::env::var("ST4_SOLVES")
+                .ok()
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(2_usize)
+                .max(1)
+        };
         for round in 0..solves {
             if self.analysed_with.as_ref() != Some(&self.interfaces) {
                 self.factorisation = Factorisation::default();
@@ -1733,6 +1997,44 @@ impl Block {
             };
             if !report.converged {
                 return Err(format!("no balance at push {push}: {report:?}"));
+            }
+            if std::env::var("ST7_TRACE").is_ok() {
+                for (i, h) in self.interface_health().iter().enumerate() {
+                    eprintln!(
+                        "  interface {i} after solve {round} at push {:.3} mm: {} points, {} unpaired, deepest {:.3} mm, widest {:.3} mm, drift {:.3} mm",
+                        push * 1e3,
+                        h.points,
+                        h.unpaired,
+                        h.deepest * 1e3,
+                        h.widest * 1e3,
+                        h.drift * 1e3
+                    );
+                }
+            }
+            if settled {
+                let health = self.interface_health();
+                let drift = health.iter().map(|h| h.drift).fold(0.0, f64::max);
+                if drift <= PAIRING_DRIFT {
+                    self.pairing_rounds = self.pairing_rounds.max(round + 1);
+                    break;
+                }
+                if round + 1 == solves {
+                    return Err(format!(
+                        "the sliding layers' pairing did not settle at push {push}: drift {drift:.2e} m after {solves} solves"
+                    ));
+                }
+                // Paired again by the true closest point, however far: a
+                // tied normal holds its point to the surface and never lets
+                // it go.
+                let positions = self.x.clone();
+                for interface in &mut self.interfaces {
+                    let reach = interface.settings.reach;
+                    interface.settings.reach = f64::INFINITY;
+                    let renewed = interface.renew(&positions);
+                    interface.settings.reach = reach;
+                    renewed.map_err(|e| format!("{e}"))?;
+                }
+                continue;
             }
             if round + 1 == solves {
                 break;
@@ -1864,24 +2166,156 @@ impl Block {
 pub struct ProbeContact {
     nodes: Vec<(usize, f64)>,
     level: f64,
-    inner: (f64, f64),
-    radius: f64,
+    shape: ProbeShape,
     stiffness: f64,
 }
 
+/// The probe's solid ([`ProbeContact`]).
+#[derive(Clone, Copy, Debug)]
+enum ProbeShape {
+    /// Every point within `radius` of the rectangle `inner` at the face's
+    /// level plus `radius` (ST4).
+    Rounded { inner: (f64, f64), radius: f64 },
+    /// A MULTIS probe's face across the limb (ST7).
+    Profile(ProbeProfile),
+}
+
+/// The face of a MULTIS probe across the limb (soft-tissue round ST7), as
+/// MULTIS's own probe meshes give it (`multis-probe-stl`;
+/// `tools/research/st7/probe_face.py`, `out/probe_face_fit.csv`): a lens,
+/// a circle of radius `lens` about the probe's axis out to `lens_half`
+/// either side, an edge arc of radius `edge` tangent to it, turning until
+/// the face slopes at `flank` (radians), then a straight flank. It is
+/// tangent-continuous, so a node sliding over it meets no corner. The
+/// probe is the convex region above the face, extruded along the limb
+/// (plane strain).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ProbeProfile {
+    pub lens: f64,
+    pub lens_half: f64,
+    pub edge: f64,
+    pub flank: f64,
+}
+
+impl ProbeProfile {
+    /// MULTIS's 14L5 (the front of the upper arm and both forearm sites):
+    /// fitted to the face's first 8 mm (rms 0.08 mm), metres (derived).
+    pub const L14_5: Self = Self {
+        lens: 28.37e-3,
+        lens_half: 3.09e-3,
+        edge: 5.57e-3,
+        flank: 60.6 * std::f64::consts::PI / 180.0,
+    };
+    /// MULTIS's 9L4 (the back of the upper arm): fitted to the face's first
+    /// 8 mm (rms 0.09 mm), metres (derived).
+    pub const L9_4: Self = Self {
+        lens: 43.54e-3,
+        lens_half: 8.36e-3,
+        edge: 2.99e-3,
+        flank: 67.4 * std::f64::consts::PI / 180.0,
+    };
+
+    /// The same faces fitted to their first 4 mm only (rms 0.03 and
+    /// 0.09 mm; a sensitivity, `ST7_PROFILE=shallow`), metres (derived).
+    pub const L14_5_SHALLOW: Self = Self {
+        lens: 25.30e-3,
+        lens_half: 3.84e-3,
+        edge: 3.95e-3,
+        flank: 52.9 * std::f64::consts::PI / 180.0,
+    };
+    pub const L9_4_SHALLOW: Self = Self {
+        lens: 43.3e-3,
+        lens_half: 8.70e-3,
+        edge: 2.05e-3,
+        flank: 61.3 * std::f64::consts::PI / 180.0,
+    };
+
+    /// The edge arc's centre (across, up) and the lens's slope angle where
+    /// the two meet.
+    fn edge_centre(&self) -> (f64, f64, f64) {
+        let a1 = (self.lens_half / self.lens).min(1.0).asin();
+        let h1 = self.lens - (self.lens * self.lens - self.lens_half * self.lens_half).sqrt();
+        (
+            self.lens_half - self.edge * a1.sin(),
+            h1 + self.edge * a1.cos(),
+            a1,
+        )
+    }
+
+    /// The face's height above its apex at `s` across, metres.
+    pub fn height(&self, s: f64) -> f64 {
+        let s = s.abs();
+        if s <= self.lens_half {
+            return self.lens - (self.lens * self.lens - s * s).sqrt();
+        }
+        let (cx, cy, _) = self.edge_centre();
+        let s2 = cx + self.edge * self.flank.sin();
+        if s <= s2 {
+            return cy
+                - (self.edge * self.edge - (s - cx) * (s - cx))
+                    .max(0.0)
+                    .sqrt();
+        }
+        let h2 = cy - self.edge * self.flank.cos();
+        h2 + (s - s2) * self.flank.tan()
+    }
+
+    /// The signed gap of the point `s` across and `t` above the apex to the
+    /// face (negative inside the probe), and the face's outward normal
+    /// (across, up) at the point's closest point on it.
+    pub fn gap(&self, s: f64, t: f64) -> (f64, (f64, f64)) {
+        let sign = if s < 0.0 { -1.0 } else { 1.0 };
+        let u = s.abs();
+        let (cx, cy, a1) = self.edge_centre();
+        // An arc about (ax, ay) of radius `rho` from angle `lo` to `hi`, its
+        // point at angle θ at (ax + rho sin θ, ay − rho cos θ): the distance
+        // to its nearest point, the signed gap and the normal there.
+        let arc = |ax: f64, ay: f64, rho: f64, lo: f64, hi: f64| {
+            let (vx, vy) = (u - ax, t - ay);
+            let theta = vx.atan2(-vy).clamp(lo, hi);
+            let n = (theta.sin(), -theta.cos());
+            let (dx, dy) = (u - ax - rho * n.0, t - ay - rho * n.1);
+            ((dx * dx + dy * dy).sqrt(), dx * n.0 + dy * n.1, n)
+        };
+        let lens = arc(0.0, self.lens, self.lens, 0.0, a1);
+        let edge = arc(cx, cy, self.edge, a1, self.flank);
+        let flank = {
+            let n = (self.flank.sin(), -self.flank.cos());
+            let (px, py) = (cx + self.edge * n.0, cy + self.edge * n.1);
+            let (ex, ey) = (self.flank.cos(), self.flank.sin());
+            let along = ((u - px) * ex + (t - py) * ey).max(0.0);
+            let (dx, dy) = (u - px - along * ex, t - py - along * ey);
+            ((dx * dx + dy * dy).sqrt(), dx * n.0 + dy * n.1, n)
+        };
+        let (_, gap, (nx, ny)) = [lens, edge, flank]
+            .into_iter()
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .unwrap_or((0.0, 0.0, (0.0, -1.0)));
+        (gap, (sign * nx, ny))
+    }
+}
+
 impl ProbeContact {
-    /// The gap (negative inside the probe) and the unit direction from the
-    /// probe's inner rectangle to the point.
+    /// The gap (negative inside the probe) and the probe's outward unit
+    /// normal at the point's closest point on it.
     fn gap(&self, p: &Vector3<f64>) -> (f64, Vector3<f64>) {
-        let c = Vector3::new(
-            p.x.clamp(-self.inner.0, self.inner.0),
-            p.y.clamp(-self.inner.1, self.inner.1),
-            self.level + self.radius,
-        );
-        let d = p - c;
-        let rho = d.norm();
-        let n = if rho > 1e-15 { d / rho } else { -Vector3::z() };
-        (rho - self.radius, n)
+        match self.shape {
+            ProbeShape::Rounded { inner, radius } => {
+                let c = Vector3::new(
+                    p.x.clamp(-inner.0, inner.0),
+                    p.y.clamp(-inner.1, inner.1),
+                    self.level + radius,
+                );
+                let d = p - c;
+                let rho = d.norm();
+                let n = if rho > 1e-15 { d / rho } else { -Vector3::z() };
+                (rho - radius, n)
+            }
+            ProbeShape::Profile(profile) => {
+                let (g, (nx, nz)) = profile.gap(p.x, p.z - self.level);
+                (g, Vector3::new(nx, 0.0, nz))
+            }
+        }
     }
 
     /// The force the tissue puts on the probe (newtons).
@@ -2027,10 +2461,10 @@ pub struct Compliance {
     /// without a rate).
     pub ramp_time: f64,
     /// The most the superficial fat's bottom lay below the deep fat's top
-    /// on the centre line over the readings, metres: the two sides of the
-    /// membranous layer passing through each other, which no tissue does
-    /// (ST6). A reading with more than [`LAYERS_CROSSED`] is a fault and is
-    /// not counted.
+    /// on the centre line, or of either face of a sliding pair below the
+    /// other anywhere across the block (ST7), over the readings, metres:
+    /// layers passing through each other, which no tissue does. A reading
+    /// with more than [`LAYERS_CROSSED`] is a fault and is not counted.
     pub crossed: f64,
 }
 
@@ -2042,9 +2476,9 @@ pub fn present_contact() -> bool {
     std::env::var("ST6_CONTACT").as_deref() == Ok("present")
 }
 
-/// The most the layers may pass through each other on the centre line for
-/// a reading to count, metres: a tenth of a millimetre (judged; the tied
-/// normal's penalty keeps the sides within microns where it holds).
+/// The most the layers may pass through each other (anywhere across the
+/// block since ST7; on the centre line in ST6) for a reading to count,
+/// metres: a tenth of a millimetre (judged).
 pub const LAYERS_CROSSED: f64 = 0.1e-3;
 
 /// How the probe is loaded.

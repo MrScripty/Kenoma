@@ -8,11 +8,12 @@
 # Each state runs, one after the other: the workspace's tests (measure profile, --no-fail-fast, 4 test threads),
 # then the joint suites' ignored rigs with the default forearm only (FOREARM_VARIANT=9, as J27 ran them) and the
 # carrying angle. Build the variant first: KENOMA_VARIANTS=measured-ulna arm_builder --variants.
+# Own-mesh stage 5: VARIANT names another variant that writes the same files (mean-bones); measured-ulna by default.
 set -euo pipefail
 STATE="$1"
 LOGS="$2"
 mkdir -p "$LOGS"
-V=models/arm/variants/measured-ulna
+V=models/arm/variants/${VARIANT:-measured-ulna}
 FILES=(
   "$V/arm.json:models/arm/arm.json"
   "$V/elbow.json:models/arm/elbow.json"
