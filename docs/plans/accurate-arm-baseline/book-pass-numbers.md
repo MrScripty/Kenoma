@@ -3329,7 +3329,7 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 - **`arm/anatomy.md`**: triceps long −19.70 mm, 571.8 N, −11.27 N·m; negative side −35.99 N·m (`arm_part.rs::joint_levers_reproduces_the_worked_example`).
 - **`joints/real-elbow.md`**: the curl table 0.020°, 10.854 / 10.908 J, 881 / 1,980 steps; overlap 26.0 %; peak 438 N (414, 42), 167 N holding, 22.3 and 8.5 times (`real_elbow.rs::the_real_elbow_curls_…`); the lab's holds 166 / 271 / 251 N and 143–295 N (`joints.rs::the_real_elbow_agrees_…`).
 - **`joints/passive-elbow.md`**: rest 50.2° (−2.28 SD), stiffness 0.589 N·m/rad (−1.39 SD) (`real_elbow_round19`); the muscles' zero 53.8 → 54.4° and the long head's −0.151 N·m at 60° (`elbow_parts relaxed`, `tools/research/e4/out_relaxed_e4.txt`).
-- **`accuracy/disagreements.md`**: the count (1,554 / 50 / 143); Pinter +2.13 / +4.02 SD; stiffness; the rest; the curl's 26.0 % and 438 N; the triceps item now a passing test; the staged supinator part.
+- **`accuracy/disagreements.md`**: the count (1,555 / 50 / 143, after merging J22); Pinter +2.13 / +4.02 SD; stiffness; the rest; the curl's 26.0 % and 438 N; the triceps item now a passing test; the staged supinator part.
 
 **Still to do (book pass):**
 - `muscle/moment-arms.md`'s *Check against measurement* still describes the second laboratory's wrapped triceps (a cylinder on the hinge, a teaching model); a sentence pointing at E4's section would help.

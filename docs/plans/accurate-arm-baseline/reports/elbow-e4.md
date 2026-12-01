@@ -34,10 +34,10 @@ Written on 2026-11-30 by elbow round E4, on branch `worktree-agent-a537aff42fe90
    | Murray's ten arms | 17.1–28.0 (7) | 18.0–25.6 | 15.0–20.5 | 10.7–19.0 (9) | 18–28 at 31–62° |
 
    The medial head touches the top of the range at 90° (20.5 mm). Before E4 the long and lateral heads lay above every arm at 90° and beyond, and this test would have failed.
-4. **The tissue three-heads test** (`tissue_muscles.rs`, ignored; now also held to Fig. 5's curves at each of its angles): see section 4.
+4. **The tissue three-heads test** (`tissue_muscles.rs`, ignored; now also held to Fig. 5's curves at each of its angles) **failed on the solver**: after measuring 90°, relaxing the bodies did not settle (2.89 N left after 400 iterations), so 120° and the assertions were not reached (tissue round 21 passed it on the base; cause not traced). At 30–90° the whole muscle's body lever (23.7 → 15.5 mm) lies inside Fig. 5's ten arms and its peak meets Table 3; the long and lateral bodies follow the new lines within about 1 mm to 75°; the medial body lies 5–11 mm inside its line (section 4).
 5. **What moved** (section 3): Holzbaur extension 0.81 → **0.70** (a model-own window, re-pinned 0.6–0.8); Frey-Law straightening now +0.42 SD at 15° to −1.04 SD at 110° (passes; bending unchanged, still failing at 15°, −2.42); Pinter's straightening shape **worse**, +4.02 SD at 20° (+3.07 before; fails before and after); the relaxed rest **50.2°, −2.28 SD** (51.4°, −2.16 before; fails before and after); stiffness 0.589 N·m/rad (passes). Nothing measured was loosened.
 6. **The supinator's humeral part, staged** (task 3). `supinator_humeral` arises at the radial collateral ligament's measured humeral centre (`bernholt2020`, 10 men), along which the superficial supinator arises in 15 of 18 elbows (`calixto2015`, full; 83 % male); it takes a third of the supinator's volume (`ettema1998`'s own assumption; unmeasured). New staging machinery: `spec.toml` `staged`, built only by variants that name it (`variants.toml` `muscles`); variant `supinator-humeral`. Two ignored tests read the variant and **fail**: its supination lever 0.9–2.0 mm against Ettema's S-p strings' 2.4–9.6 mm, and its elbow lever 0.1 mm against 4.5–21.8 mm (the ligament's centre lies about 1 mm from the flexion axis). It stays staged.
-7. **Workspace (after merging J22):** see section 6. Every failure is one that failed on the base, by name; ten model-own pins the surface moved were re-pinned with comments naming E4.
+7. **Workspace (after merging J22): 1,555 passed, 50 failed, 143 ignored**; the 50 are the base's, by name. Ten model-own pins the surface moved were re-pinned with comments naming E4 (section 6).
 8. **Model files:** `arm.json`, `build-report.md`, `tissue-volume.json` (and its report) changed; **`tissue.json` changed in two rule strings only** (the long and medial heads' fibre lengths printed in their origin rules, 106.2 → 106.3 and 66.3 → 66.6 mm; no vertex, surface or number the solver reads); `tissue-forearm.json` unchanged. Tissue round 22 should take the new `tissue.json` (trivially) and `arm.json`. `arm_builder --check` and `--volume --check` pass (section 6).
 
 ## 1. Fig. 5: method and agreement
@@ -76,7 +76,23 @@ Written on 2026-11-30 by elbow round E4, on branch `worktree-agent-a537aff42fe90
 
 ## 4. The tissue three-heads test
 
-(Filled in below when the run completes.)
+`tissue_muscles.rs`, `the_three_heads_of_triceps_turn_the_elbow_as_murrays_ten_arms_do` (ignored; release, `--features parallel`, 6 threads, 45 W with other lanes running; 7,508 s), on E4's model. The test now also asks the whole muscle's body lever to lie within Fig. 5's ten curves at each of its angles (each curve straight between its 10° readings; where seven or more arms are plotted), beside tissue round 21's Table 3 criterion.
+
+| Elbow | Whole triceps, bodies | Line muscles | Long body / line | Lateral body / line | Medial body / line | Fig. 5's ten arms |
+|---|---|---|---|---|---|---|
+| 30° | 23.7 | 24.6 | 25.1 / 24.7 | 25.6 / 24.5 | 19.0 / 24.5 | 17.1–28.0 (7) |
+| 44° | 23.0 | 24.2 | 24.1 / 23.9 | 25.2 / 24.1 | 17.8 / 24.6 | 17.8–27.3 |
+| 60° | 21.1 | 23.1 | 22.4 / 22.7 | 23.4 / 23.0 | 15.4 / 23.8 | 18.0–25.6 |
+| 75° | 18.9 | 21.7 | 20.7 / 21.3 | 21.2 / 21.7 | 12.3 / 22.4 | 16.8–23.2 |
+| 90° | 15.5 | 20.0 | 21.7 / 19.8 | 14.5 / 19.9 | 11.1 / 20.5 | 15.0–20.5 |
+| 120° | not reached | | | | | 10.7–19.0 (9) |
+
+(mm, extension levers as magnitudes; the bodies half active.)
+
+- **The run failed, on the solver, not on a measurement:** after measuring 90°, relaxing the three bodies did not reach equilibrium in 400 iterations (2.89 N left unbalanced), so 120° was not measured and the assertions were not reached. Tissue round 21 passed the same test on the base. What differs for the bodies: `tissue.json` only in two rule strings, but each body's tendon stiffness is scaled by its line muscle's tendon slack length (`tissue_arm.rs`, `tendon_strain`), and the medial head's slack rose 20.3 → 21.5 mm; whether that, or the run-to-run branch P20 measured, is the cause is **not traced**. The deciding run is the same test again, or with `TISSUE_ANGLES=120` alone (listed as next).
+- **What it measured agrees with Fig. 5:** at 30, 44, 60, 75 and 90° the whole muscle's body lever lies inside the ten arms (15.5 mm at 90° near their least, 15.0); its peak, 23.7 mm at 30°, is inside Table 3's 18–28 mm and within 10° of 31–62° (round 21: 23.5 mm at 30°).
+- **The long and lateral bodies follow the new lines within about 1 mm to 75°**, an independent check of the olecranon surface from the bodies' own contact with the bone (the bodies wrap the bone by contact; they do not read the line's cylinder). At 90° the lateral body drops to 14.5 mm against its line's 19.9.
+- **The medial body does not:** 19.0 mm at 30° falling to 11.1 at 90°, 5–11 mm below its line. Its deep insertion and the muscle lying on the bone put its line of action nearer the axis than the superficial tendon's; the surface rule gives the medial line the superficial tendon's offset (section 2, judged). This is the next thing to look at.
 
 ## 5. The supinator's humeral part
 
@@ -87,7 +103,33 @@ Written on 2026-11-30 by elbow round E4, on branch `worktree-agent-a537aff42fe90
 
 ## 6. Workspace run and checks
 
-(Filled in below with the final run after merging J22.)
+**Workspace** (`cargo test --release --workspace --no-fail-fast`, after merging J22 at `07ee1887`; 45 W, other lanes running): **1,555 passed, 50 failed, 143 ignored** (J22's base: 1,552 / 50 / 141). The difference: the new triceps line test and two unit tests of `olecranon.rs` pass; the two staged supinator tests are ignored. **The 50 failures are the base's 50, by name** (E3's list; section 6 of `elbow-e3.md`).
+
+A first run on E4's model before the re-pins gave 1,544 / 60 / 143. The ten tests that went from passing to failing were all model-own values or constructions, each re-pinned with a comment naming E4 (`8e20e463`):
+
+| Test | Before → E4 (model-own) |
+|---|---|
+| `atlas_arm::elbow_strength_compared_with_each_man_of_holzbaur_2007` | extension 0.81 → 0.70; regression window 0.7–0.9 → 0.6–0.8 |
+| `atlas_shoulder::the_whole_arm_moves_a_held_kilogram_with_stretching_tendons` | medial head's fibres to 1.127 of optimal (limit 1.06 → 1.13); tendons' energy 0.44 → 0.43 J |
+| `real_elbow::with_its_loose_coordinates_at_zero_the_real_elbow_is_the_hinged_arm` | the real elbow now moves no cylinder to the ulna (the triceps's are on it already); lengths and levers still match to 1e-12 |
+| `biomech_labs::arm::elbow_strength_steps_read_as_the_chapter_says` | 69.95 → 70.60 N·m (+0.82 SD), 49.13 → 42.69 (−0.69), −0.03 → −0.04, 54.62 → 55.11, 65.98 → 66.54, 24.09 → 23.67 (−2.42), held back 4.71 → 5.13 |
+| `…::weight_curl_gives_the_numbers_its_chapter_quotes` | 10.89 → 10.90 J, −0.35 → −0.34, 0.21 → 0.22, 3.32 → 3.33, 11.61 → 11.62, 0.49 → 0.50°, 0.57 → 0.58, 10.25 → 10.26, 0.20 → 0.21 s |
+| `arm_part::joint_levers_reproduces_the_worked_example` | triceps long −24.54 mm, 570.3 N, −13.99 N·m → −19.70, 571.8, −11.27; negative side −41.20 → −35.99 N·m |
+| `arm_part::fit_to_person_reproduces_the_worked_example` | 69.76 / 78.13 / 0.999 → 69.80 / 78.17 / 1.000; 40.11 / 44.98 / 0.722 → 35.10 / 39.36 / 0.632 |
+| `arm_part::fit_to_person_shows_each_persons_measurement_and_the_chapter_tables_hold` | the chapter's straightening columns (men 0.63–0.98, mean 0.76; women 0.90–1.54) |
+| `arm_part::fit_to_person_steps_read_as_the_chapter_says` | 79.64 → 79.68, 1.335 → 1.336, 1.095 → 1.096, 1.134 → 1.135, 1.003 → 1.004; straightening above the man's in none (M3 before) |
+| `arm_part::the_tendons_and_forces_the_anatomy_chapter_singles_out` | the medial head's tendon 20.3 → 21.5 mm |
+
+**Base failures with model-own quotes in front of their real check**, re-pinned so each fails only where it failed on the base: `real_elbow::the_real_elbow_curls_…` (0.020°, 10.854 / 10.908 J, 1,980 steps, 26.0 %, 438 / 414 / 42 N, 167 N, 22.3 / 8.5 times, 10.198 J, 18.1 mJ; still fails on `DEEPEST`, 26.0 % against 25 %) and `biomech_labs::joints::the_real_elbow_agrees_…` (holds 166.3 / 270.6 / 251.0 N, range 142.8–294.9 N, under 15.5 times the weight; still fails on the posterior bundle, 9.09 % against 8.2 %).
+
+**Measured tests whose values moved, failing before and after:** the relaxed rest (51.4 → 50.2°), Pinter's extension shape (+3.07 → +4.02 SD) and flexion (+2.48 → +2.13), Frey-Law at 15° (−2.39 → −2.42). None was loosened.
+
+**Other checks:**
+- `cargo clippy --release -p arm_builder -p biomech_arm -p biomech_labs --all-targets -- -D warnings`: clean (one `expect` in the new unit test fixed). `rustfmt --check` on every changed Rust file: clean (by hand where the repository's files are not wholly formatted by this rustfmt).
+- `arm_builder --check` and `arm_builder --volume --check`: pass, after merging J22.
+- `python3 tools/book/sources.py check`: 2,625 sources ok.
+- `./book/build.sh`: built (its usual warnings: the `<run>` tag in the sources page, the search index's size). `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
+- The tissue three-heads test: section 4 (solver stop). Proofs not touched.
 
 ## Sources
 
