@@ -155,6 +155,11 @@ pub struct CartilageDefinition {
     /// picks. Absent in definitions written before J22.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stiffening_exponent: Option<f64>,
+    /// The strain-stiffening law's scale `A`, in pascals, when it is
+    /// calibrated; absent, `A = S/B`, which keeps the slope at zero depth at
+    /// the small-strain law's (joint round J22).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stiffening_scale: Option<f64>,
     /// Viscous pressure per unit speed of approach, in Pa·s/m.
     pub damping: f64,
     /// Overlap at which the viscous pressure is fully engaged, in metres.
@@ -165,10 +170,25 @@ impl CartilageDefinition {
     /// The pressure law of the elastic foundation this cartilage stands for.
     pub fn law(&self) -> FoundationLaw {
         match (self.stiffening_exponent, self.large_strain) {
-            (Some(stiffening), _) => FoundationLaw::Exponential { stiffening },
+            (Some(stiffening), _) => match self.stiffening_scale {
+                Some(scale) => FoundationLaw::Exponential { stiffening, scale },
+                None => FoundationLaw::exponential_matching(stiffening, self.confined_modulus()),
+            },
             (None, true) => FoundationLaw::LargeStrain,
             (None, false) => FoundationLaw::SmallStrain,
         }
+    }
+
+    /// Stiffness `S` of the layers against a squeeze that cannot spread
+    /// sideways, in pascals ([`Foundation::confined_modulus`]).
+    pub fn confined_modulus(&self) -> f64 {
+        Foundation {
+            youngs_modulus: self.youngs_modulus,
+            poisson_ratio: self.poisson_ratio,
+            thickness: self.thickness,
+            law: FoundationLaw::SmallStrain,
+        }
+        .confined_modulus()
     }
 
     /// The elastic foundation: this cartilage's material, combined
@@ -207,6 +227,7 @@ impl CartilageDefinition {
     pub fn take_law(&mut self, other: &CartilageDefinition) {
         self.large_strain = other.large_strain;
         self.stiffening_exponent = other.stiffening_exponent;
+        self.stiffening_scale = other.stiffening_scale;
     }
 }
 

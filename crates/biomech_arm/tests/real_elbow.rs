@@ -1669,6 +1669,13 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // peak pressure alone, 1 - exp(-p / S), so the quarter is a cap of
     // 3.70 MPa; a measured thickness (1.65 to 2.2 mm) moves it only from
     // 27.2 to 25.0 %. No measured fix was found; the failure stands.
+    // Joint round J22 built R51a's strain-stiffening law (staged in
+    // `elbow-spec.toml` [contact.stiffening], off) and its bound, 0.30. On
+    // it this curl reaches 17.9 % at 5.75 MPa (B 6: 20.3 %, 5.09 MPa; B 12:
+    // 16.1 %, 6.33 MPa) and passes; but the seated elbow's measured rigs
+    // regress (`kahmann2023`'s radial share, `markolf1998`'s varus share),
+    // so the law was not adopted and this failure stands on the large-strain
+    // law's chosen quarter (`reports/joints-j22.md`).
     let bound = overlap_bound(&elbow.definition.humeroulnar.cartilage);
     assert!(
         deepest < bound,

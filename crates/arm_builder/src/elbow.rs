@@ -1409,6 +1409,7 @@ fn definition(
             .stiffening
             .on
             .then_some(spec.contact.stiffening.exponent),
+        stiffening_scale: None,
         // N·s/mm per element of the stated area, as a pressure per speed.
         damping: round(
             spec.contact.damping.n_s_per_mm * 1e3 / (spec.contact.damping.element_mm2 * MM * MM),
