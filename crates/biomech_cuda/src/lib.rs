@@ -42,12 +42,16 @@ mod gpu;
 #[cfg(feature = "cuda")]
 pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses};
 #[cfg(feature = "cuda")]
-pub use gpu::{device, timings, Device, Factor, ShiftBase, SparseCholesky, Timings};
+pub use gpu::{
+    device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,
+};
 
 #[cfg(not(feature = "cuda"))]
 mod stub;
 #[cfg(not(feature = "cuda"))]
-pub use stub::{device, timings, Device, Factor, ShiftBase, SparseCholesky, Timings};
+pub use stub::{
+    device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,
+};
 
 /// The precision a factor is computed and stored in.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

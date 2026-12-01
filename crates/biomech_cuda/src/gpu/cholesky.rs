@@ -234,6 +234,7 @@ impl SparseCholesky {
         let n = i64::from(to_i32("unknowns", self.n)?);
         let row_start = stream.clone_htod(&inner.row_start).map_err(driver)?;
         let columns = stream.clone_htod(&inner.columns).map_err(driver)?;
+        super::sent::<i32>(inner.row_start.len() + inner.columns.len());
         let single = self.precision == Precision::Single;
         let zeros = |count: usize| Values::zeros(&stream, count, single).map_err(driver);
         let matrix =
@@ -365,6 +366,8 @@ impl SparseCholesky {
             count: positions.len(),
             entries: self.entries,
         };
+        super::sent::<f64>(values.len() + weights.len());
+        super::sent::<u32>(positions.len());
         add_time(&BASE_NANOS, started);
         BASES.fetch_add(1, Ordering::Relaxed);
         Ok(base)
@@ -411,11 +414,13 @@ impl SparseCholesky {
         };
         let stream = handle.stream().clone();
         match fill {
-            Fill::Host(values) => slot
-                .matrix
-                .values_mut()
-                .upload(&stream, values)
-                .map_err(driver)?,
+            Fill::Host(values) => {
+                slot.matrix
+                    .values_mut()
+                    .upload(&stream, values)
+                    .map_err(driver)?;
+                super::sent::<f64>(values.len());
+            }
             Fill::Shifted(base, size) => {
                 let Some(values) = slot.matrix.values_mut().double_mut() else {
                     return Err(CudaError::InvalidPattern(
@@ -535,6 +540,7 @@ impl Factor {
         };
         let stream = handle.stream().clone();
         slot.rhs.values_mut().upload(&stream, rhs).map_err(driver)?;
+        super::sent::<f64>(rhs.len());
         handle.execute(
             ffi::PHASE_SOLVE,
             config,
@@ -550,6 +556,7 @@ impl Factor {
             .map_err(driver)?;
         stream.synchronize().map_err(driver)?;
         SOLVES.fetch_add(1, Ordering::Relaxed);
+        super::fetched::<f64>(self.n);
         add_time(&SOLVE_NANOS, started);
         Ok(solution)
     }

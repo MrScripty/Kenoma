@@ -136,7 +136,7 @@ pub(in super::super) fn work() -> String {
     format!(
         "device bricks: evaluations {} ({} with the stiffness), set-ups {} in {:.2} s; \
          points {} in {:.2} s, responses {} in {:.2} s, assemblies {} in {:.2} s; \
-         host's share (laws, sums, terms) {:.2} s",
+         host's share (laws, sums, terms) {:.2} s; copied to the device {:.1} MB, back {:.1} MB",
         read(&EVALUATIONS),
         read(&ASSEMBLIES),
         read(&BUILDS),
@@ -148,6 +148,8 @@ pub(in super::super) fn work() -> String {
         assemble.0,
         assemble.1,
         read(&HOST_NANOS) as f64 * 1e-9,
+        biomech_cuda::transfer_bytes().0 as f64 * 1e-6,
+        biomech_cuda::transfer_bytes().1 as f64 * 1e-6,
     )
 }
 

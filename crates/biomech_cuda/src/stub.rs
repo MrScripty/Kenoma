@@ -124,3 +124,8 @@ pub struct Timings {
 pub fn timings() -> Timings {
     Timings::default()
 }
+
+/// Nothing is copied without the `cuda` feature.
+pub fn transfer_bytes() -> (u64, u64) {
+    (0, 0)
+}

@@ -524,6 +524,7 @@ impl Bricks {
         }
         let stream = &self.stream;
         stream.memcpy_htod(x, &mut self.x).map_err(driver)?;
+        super::sent::<f64>(x.len());
         stream.memset_zeros(&mut self.inverted).map_err(driver)?;
         let count_i32 = to_i32("points", count)?;
         let mut launch = stream.launch_builder(&self.kernels.brick_points);
@@ -553,6 +554,8 @@ impl Bricks {
         stream
             .memcpy_dtoh(&self.inverted, &mut self.host_inverted)
             .map_err(driver)?;
+        super::fetched::<f64>(2 * count);
+        super::fetched::<i32>(self.bricks);
         stream.synchronize().map_err(driver)?;
         record(0, started);
         Ok(Points {
@@ -596,6 +599,7 @@ impl Bricks {
         stream
             .memcpy_htod(coefficients, &mut self.coefficients)
             .map_err(driver)?;
+        super::sent::<f64>(fibre_law.len() + coefficients.len());
         let bricks = to_i32("bricks", self.bricks)?;
         let with = i32::from(with_stiffness);
         let mut launch = stream.launch_builder(&self.kernels.brick_response);
@@ -639,6 +643,7 @@ impl Bricks {
         stream
             .memcpy_dtoh(&self.dilatation, &mut self.host_dilatation)
             .map_err(driver)?;
+        super::fetched::<f64>(49 * self.bricks);
         stream.synchronize().map_err(driver)?;
         record(1, started);
         Ok(Responses {
@@ -699,6 +704,8 @@ impl Bricks {
             }
             stream.memcpy_htod(values, buffer).map_err(driver)
         };
+        super::sent::<f64>(curvature.len() + vectors.len() + values.len());
+        super::sent::<u32>(slots.len());
         if pairs {
             upload(curvature, &mut self.curvature)?;
             upload(vectors, &mut self.vectors)?;
@@ -772,6 +779,7 @@ impl Bricks {
         stream
             .memcpy_dtoh(&self.reduced.slice(0..9 * self.reduced_slots), out)
             .map_err(driver)?;
+        super::fetched::<f64>(9 * self.reduced_slots);
         stream.synchronize().map_err(driver)?;
         record(2, started);
         Ok(())
@@ -876,6 +884,7 @@ impl Bricks {
         stream
             .memcpy_htod(fibre_law, &mut self.prony_fibre)
             .map_err(driver)?;
+        super::sent::<f64>(fibre_law.len());
         let bricks = to_i32("bricks", self.bricks)?;
         let with = i32::from(with_stiffness);
         if positive {
@@ -944,6 +953,7 @@ impl Bricks {
         stream
             .memcpy_dtoh(&self.prony_gradient, &mut self.host_prony_gradient)
             .map_err(driver)?;
+        super::fetched::<f64>(25 * self.bricks);
         stream.synchronize().map_err(driver)?;
         record(1, started);
         Ok(Responses {

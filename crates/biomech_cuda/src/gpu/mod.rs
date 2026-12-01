@@ -16,6 +16,37 @@ pub use cholesky::{timings, Factor, ShiftBase, SparseCholesky, Timings};
 
 use crate::CudaError;
 
+/// Bytes copied from the host to the device and back, over the process
+/// (relaxed atomic sums; see [`transfer_bytes`]).
+static BYTES_UP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static BYTES_DOWN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Counts `count` values of `T` copied to the device.
+pub(crate) fn sent<T>(count: usize) {
+    BYTES_UP.fetch_add(
+        (count * std::mem::size_of::<T>()) as u64,
+        std::sync::atomic::Ordering::Relaxed,
+    );
+}
+
+/// Counts `count` values of `T` copied back to the host.
+pub(crate) fn fetched<T>(count: usize) {
+    BYTES_DOWN.fetch_add(
+        (count * std::mem::size_of::<T>()) as u64,
+        std::sync::atomic::Ordering::Relaxed,
+    );
+}
+
+/// Bytes the back end has copied so far in this process: to the device,
+/// and back to the host (every copy of the factorisation's and the
+/// bricks' values, set-ups included).
+pub fn transfer_bytes() -> (u64, u64) {
+    (
+        BYTES_UP.load(std::sync::atomic::Ordering::Relaxed),
+        BYTES_DOWN.load(std::sync::atomic::Ordering::Relaxed),
+    )
+}
+
 /// The cuDSS release this back end is written against (`tools/cuda/`).
 const CUDSS_LIBRARY: &str = "libcudss.so.1";
 
