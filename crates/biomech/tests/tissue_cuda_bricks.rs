@@ -16,9 +16,11 @@ mod tissue_shapes;
 
 use std::error::Error;
 
+use biomech::muscle::curves::{ForceVelocity, PassiveForceLength};
 use biomech::tissue::backend::{self, SolverBackend};
+use biomech::tissue::belly::BellyArchitecture;
 use biomech::tissue::extension::Aggregation;
-use biomech::tissue::fibre::MuscleFibre;
+use biomech::tissue::fibre::{MuscleFibre, TendonFibre};
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
 use biomech::tissue::prony::{
     advance, BodyLaw, BodyState, BodyStep, BranchStrain, FibreBranches, MatrixLaw, MatrixShape,
@@ -90,7 +92,34 @@ fn solid(
     aggregation: &Aggregation,
     rate: bool,
 ) -> Result<Solid, Box<dyn Error>> {
-    let fibre_law: Box<dyn biomech::tissue::material::FibreLaw + Send + Sync> = if rate {
+    solid_with(lattice, aggregation, rate, false)
+}
+
+/// [`solid`], with the arm's laws when `belly` (lane GPU3: a belly's fibres
+/// on the muscle cubes, tendon fibres on the rest, both of which the GPU
+/// evaluates itself).
+fn solid_with(
+    lattice: &Lattice,
+    aggregation: &Aggregation,
+    rate: bool,
+    belly: bool,
+) -> Result<Solid, Box<dyn Error>> {
+    type Law = Box<dyn biomech::tissue::material::FibreLaw + Send + Sync>;
+    let fibre_law: Law = if belly {
+        Box::new(
+            BellyArchitecture {
+                peak_force: 400.0,
+                optimal_fibre_length: 0.1,
+                pennation_at_optimal: 0.2,
+                reference_norm_length: 1.1,
+                belly_length: 0.22,
+                passive: PassiveForceLength::DE_GROOTE_2016,
+                max_shortening_velocity: 10.0,
+                force_velocity: ForceVelocity::DE_GROOTE_2016,
+            }
+            .fibre(1.2e-3)?,
+        )
+    } else if rate {
         Box::new(RateMuscleFibre {
             fibre: muscle(),
             max_shortening_velocity: 10.0,
@@ -98,6 +127,13 @@ fn solid(
     } else {
         Box::new(muscle())
     };
+    let other: Option<Law> = belly.then(|| {
+        Box::new(TendonFibre {
+            reference_stress: 2.0e7,
+            strain_at_reference_stress: 0.049,
+            reference_norm_length: 1.002,
+        }) as Law
+    });
     let materials = vec![
         Material {
             shear_modulus: 5230.0,
@@ -107,7 +143,7 @@ fn solid(
         Material {
             shear_modulus: 2000.0,
             bulk_modulus: 1.0e6,
-            fibre_law: None,
+            fibre_law: other,
         },
     ];
     let direction = Vector3::new(0.1, 0.2, 1.0).normalize();
@@ -231,12 +267,16 @@ fn series(equilibrium: f64) -> PronySeries {
 }
 
 fn compare(rate: bool, terms: Terms) -> TestResult {
+    compare_with(rate, terms, false)
+}
+
+fn compare_with(rate: bool, terms: Terms, belly: bool) -> TestResult {
     if backend::check(SolverBackend::Cuda).is_err() {
         eprintln!("no CUDA device: nothing to compare");
         return Ok(());
     }
     let (lattice, aggregation) = bar()?;
-    let solid = solid(&lattice, &aggregation, rate)?;
+    let solid = solid_with(&lattice, &aggregation, rate, belly)?;
     let activations = [0.4];
     let previous = bent(&lattice, &aggregation, 0.8);
     let x = bent(&lattice, &aggregation, 1.0);
@@ -381,6 +421,79 @@ fn compare(rate: bool, terms: Terms) -> TestResult {
         .iter()
         .zip(&gpu.gradient)
         .all(|(a, b)| a == b));
+    resident_operations(&system, &x, &aggregation)
+}
+
+/// Lane GPU3: a stiffness kept on the GPU, and what the search does with
+/// it there (its product with a vector, its largest diagonal entry, shifts
+/// of its diagonal, its factorisation), give exactly what the host gives
+/// with the same matrix copied back.
+fn resident_operations(
+    system: &System<'_>,
+    x: &[Vector3<f64>],
+    aggregation: &Aggregation,
+) -> TestResult {
+    let (_, kept) = evaluate(SolverBackend::Cuda, system, x, Curvature::Exact)?;
+    let probe: Vec<Vector3<f64>> = (0..x.len())
+        .map(|n| Vector3::new((n as f64 * 0.37).sin(), 1.0, -0.5 + (n % 7) as f64))
+        .collect();
+    let shifts = [(1, 2.0), (1, 0.5), (4, -1.0), (x.len() - 1, 1e3)];
+    // On the device first (before anything copies the matrix back).
+    let product = kept.multiply(&probe);
+    let largest = kept.largest_diagonal();
+    let mut shifted = kept.clone();
+    shifted.add_to_diagonal(3.5);
+    shifted.add_identity_to_nodes(&shifts);
+    let shifted_product = shifted.multiply(&probe);
+    // The same on the host, with the blocks copied back.
+    let mut host = system.stiffness_pattern();
+    for (row, column, block) in kept.blocks() {
+        host.add(row, column, block);
+    }
+    let same = |a: &[Vector3<f64>], b: &[Vector3<f64>]| a.iter().zip(b).all(|(p, q)| p == q);
+    assert!(
+        same(&product, &host.multiply(&probe)),
+        "the products differ"
+    );
+    assert_eq!(largest, host.largest_diagonal());
+    let mut host_shifted = host.clone();
+    host_shifted.add_to_diagonal(3.5);
+    host_shifted.add_identity_to_nodes(&shifts);
+    assert!(
+        same(&shifted_product, &host_shifted.multiply(&probe)),
+        "the shifted products differ"
+    );
+    assert!(shifted
+        .blocks()
+        .zip(host_shifted.blocks())
+        .all(|(a, b)| a.0 == b.0 && a.1 == b.1 && a.2 == b.2));
+    // The factorisation gathers the kept matrix on the device; the host's
+    // copy is gathered on the host: one matrix, one solution.
+    let mut held = vec![[false; 3]; x.len()];
+    for entry in aggregation.extension.tied() {
+        held[entry.node] = [true; 3];
+    }
+    let rhs: Vec<Vector3<f64>> = probe.iter().map(|v| v * 1e-3).collect();
+    let solved = backend::on_this_thread(SolverBackend::Cuda, || {
+        let solver = biomech::tissue::direct::DirectSolver::analyse(&shifted, &held)?;
+        Some((
+            solver.solve(&shifted, &rhs),
+            solver.solve(&host_shifted, &rhs),
+        ))
+    });
+    match solved {
+        Some((Some(a), Some(b))) => assert!(
+            a.iter().zip(&b).all(|(p, q)| p == q),
+            "the solutions differ"
+        ),
+        Some((None, None)) => println!("not positive definite on either"),
+        other => panic!(
+            "the two factorisations disagree: {:?}",
+            other.map(|(a, b)| (a.is_some(), b.is_some()))
+        ),
+    }
+    // What the device did (its products and the matrices read back).
+    println!("{}", backend::cuda_work().unwrap_or_default());
     Ok(())
 }
 
@@ -398,6 +511,16 @@ fn the_gpu_evaluates_the_prony_laws_as_the_cpu_does() -> TestResult {
 #[test]
 fn the_gpu_evaluates_the_bricks_over_a_time_step_as_the_cpu_does() -> TestResult {
     compare(true, Terms::Springs)
+}
+
+/// Lane GPU3: the arm's fibre laws (a belly's fibres held still and over a
+/// time step, tendon fibres) evaluated on the GPU itself, with the Prony
+/// laws' fibre branches on them.
+#[test]
+fn the_gpu_evaluates_the_belly_and_tendon_laws_as_the_cpu_does() -> TestResult {
+    compare_with(false, Terms::Springs, true)?;
+    compare_with(true, Terms::Springs, true)?;
+    compare_with(true, Terms::Prony(BranchStrain::Green), true)
 }
 
 #[test]

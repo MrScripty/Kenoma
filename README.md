@@ -49,7 +49,7 @@ It needs a graphics adapter that wgpu supports (Vulkan, Metal or DirectX 12). `c
 
 ### Optional: the tissue solver on an NVIDIA GPU
 
-The tissue solver can run on an NVIDIA GPU, in double precision like the CPU: the sparse factorisations through NVIDIA's cuDSS, and the bricks, their Prony laws, the assembly of the stiffness and its reduction to the unknowns through the back end's own kernels (`crates/biomech_cuda`; reports `docs/plans/accurate-arm-baseline/reports/gpu1-cuda-solver.md` and `gpu2-cuda-assembly.md`). It is off by default and nothing else needs it: without it the workspace, the book and CI build and behave exactly as before. To use it:
+The tissue solver can run on an NVIDIA GPU, in double precision like the CPU: the sparse factorisations through NVIDIA's cuDSS, and the bricks, their Prony laws, the assembly of the stiffness and its reduction to the unknowns through the back end's own kernels (`crates/biomech_cuda`; reports `docs/plans/accurate-arm-baseline/reports/gpu1-cuda-solver.md`, `gpu2-cuda-assembly.md` and `gpu3-device-resident.md`). The assembled stiffness stays on the GPU between its assembly and its factorisations. It is off by default and nothing else needs it: without it the workspace, the book and CI build and behave exactly as before. To use it:
 
 ```sh
 tools/cuda/install.sh                     # CUDA 13.2 run-time libraries and cuDSS into .tools/cuda-13.2/ (about 0.8 GB, checksums pinned)
@@ -58,7 +58,7 @@ KENOMA_SOLVER=cuda cargo test --release --features biomech/cuda,biomech/parallel
 tools/cuda/test.sh                        # the workspace's tests with every system on the GPU
 ```
 
-The build needs no CUDA toolkit: the driver and cuDSS are loaded when the program starts, from `KENOMA_CUDA_LIB` if set, else `.tools/cuda-13.2/lib`. If the GPU cannot be used, the program says why and solves on the CPU. Systems under 4,000 unknowns stay on the CPU (`KENOMA_CUDA_MIN_UNKNOWNS` changes this); `KENOMA_CUDA_ASSEMBLY=off` keeps the bricks and the assembly on the CPU and only the factorisations on the GPU. The GPU's results agree with the CPU's to rounding, not bit for bit, so a run on it is compared with the CPU's reproducibility band rather than frame by frame.
+The build needs no CUDA toolkit: the driver and cuDSS are loaded when the program starts, from `KENOMA_CUDA_LIB` if set, else `.tools/cuda-13.2/lib`. If the GPU cannot be used, the program says why and solves on the CPU. Systems under 4,000 unknowns stay on the CPU (`KENOMA_CUDA_MIN_UNKNOWNS` changes this); `KENOMA_CUDA_ASSEMBLY=off` keeps the bricks and the assembly on the CPU and only the factorisations on the GPU; `KENOMA_CUDA_RESIDENT=off` copies the stiffness back to the host after each assembly (lane GPU2's path, for comparisons); `KENOMA_CUDA_PRECISION=mixed` factorises in single precision and refines each solve in double (measured slower on the curl; off by default); `KENOMA_CONDITION=n` prints a condition-number estimate of every `n`-th matrix the CPU factorises. The GPU's results agree with the CPU's to rounding, not bit for bit, so a run on it is compared with the CPU's reproducibility band rather than frame by frame.
 
 ## What you need installed
 

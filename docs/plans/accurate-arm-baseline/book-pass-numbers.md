@@ -3538,6 +3538,24 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
 - **J25's still-to-do items stand**, because the default seat is J25's.
 
+## ST7 — soft-tissue round ST7 (the fat's layers under large slide; MULTIS's probe face; `reports/soft-tissue-st7.md`)
+
+Applied in this round:
+- `arm/skin-and-fat.md` section 6: the two front sections' three solver faults and their fixes (the tie's held planes,
+  the folds' stiffness, the one-way tie); MULTIS's probe face from its own meshes (`multis-probe-stl`); the sections'
+  table (UA_A 301, UA_P 544, LA_A 197 / staged 238, LA_P 326 / 296 mm/MPa; `tools/research/st7/out/sections.txt`);
+  after the forearm-ratio table, a paragraph with ST7's flat block (525 / 1,003 / 294 / 351; LA_P over four meshes
+  338–356 and 290–299; `plane.txt`, `mesh_la_p.txt`): LA_P no longer separates the ratios, LA_A's section does;
+  section 10 and the summary.
+
+For the book lane (not done here):
+- Section 6's ST5 table (562 / 1,079 / 315 / 398) and the forearm-ratio table (348–398 → 310–325; section 407 → 330)
+  are kept as the history the text tells; a later pass may fold them into ST7's numbers.
+- `solving/` could take the three faults as a worked example: a held plane has no curvature; the Gauss–Newton part leaves
+  out a faceted surface's folds; a one-way tie lets the other face through. And the crossing check read anywhere.
+- `arm/limits.md` ("Fat"): UA_A's section too stiff; LA_A counted.
+- The glossary could add **Gauss–Newton stiffness** if not there.
+
 ## ST6 — soft-tissue round ST6 (the forearm's cross-fibre ratio staged; the anterior sections; `reports/soft-tissue-st6.md`)
 
 Applied in this round:
@@ -3620,3 +3638,10 @@ For the book lane (not done here):
 - No default number moved this round (the rim rule is staged), so no check table changes.
 - **When `[shaft_rims]` is turned on in the default** (after tissue round T24): `accuracy/disagreements.md`'s bullet loses "staged" and "until then the new test fails on the default"; **`arm/anatomy.md`'s *Try it by hand* step 4** (the shoulder at the side, raised sideways): latissimus dorsi superior 6.394 → **7.724 mm**, with `biomech_labs` `arm_part::joint_levers_steps_read_as_the_chapter_says` re-pinned (its old path ran through the humerus there). No other quoted number moves (the workspace with the rule on: only that quote and the continuity test change).
 - On adoption of the set (stage 5's blocker 10): `nerves.rs`'s last line in `the_corrected_landmarks_lie_where_the_measurements_put_them` pins R23a's atlas arithmetic (−13.2 mm; −15.9 on the mean bones' landmarks) and becomes variant-aware or is re-pinned with a comment.
+
+## GPU3 — the matrix kept on the GPU, the fibre laws there, condition numbers, mixed precision (`reports/gpu3-device-resident.md`)
+
+- **`solving/linear-systems.md`, new subsections "Keeping the matrix on the card" and "Thirty-two bits after all?"** (written in the lane): the reduced stiffness kept on the card (12.6 MB back and 9 MB out again per iteration before), the contact blocks the only part of the matrix that crosses, the same states to the last digit on the curl's first 12 steps; the bricks' forces summed and the arm's fibre laws evaluated on the card; copied back per Newton iteration about 21 → under 7 MB (12-step run, base `b630cd0a`, 45 W, CPU contended); condition numbers of the curl's matrices 10⁴ to 2 × 10⁹, about 10⁷ in the middle, 10⁴ to 5 × 10⁶ scaled; the 32-bit factor 1.7 times quicker, the solves nine times slower, 5–6 refinements a solve and one in eight falling back. Re-check if the machine, the model or the back end changes. The summary bullet says the card can keep the matrix between the steps.
+- The subsection "Building the matrix on the card" still says the fibre laws stay on the CPU; that is GPU2's state, and the next subsection says they moved. A later pass could merge the two.
+- `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.41°, 0.64 N·m, 45 N, 0.047 activation) beside GPU1's and GPU2's.
+- No other chapter number changed.
