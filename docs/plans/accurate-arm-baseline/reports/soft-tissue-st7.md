@@ -20,7 +20,7 @@ at a time). Costs are given by counts.
 | Step | What was done | Outcome |
 |---|---|---|
 | Why the layers crossed | traced with a new monitor of each sliding interface against the surface's true closest point (`Block::interface_health`) | **three faults, not one.** (1) ST4–ST6's held planes drifted 0.36–1.1 mm from the surface over a balance and let go of points past the 1 mm reach (2–5 points unpaired at 12.7–15.3 mm push); renewing them until they settle cycles, because a held plane drops the surface's curvature, the only thing that holds a frictionless slide. (2) Searched inside the energy instead, the layers stay together, but Newton's method crawled (300 iterations at 2–4 × 10⁻⁶ N): its stiffness lacked the faceted surface's folds. (3) The tie is one-way: the deep face's nodes passed up through the superficial face between its nodes, by **0.74–1.45 mm** in the limb's sections, off the probe's centre line where ST6's check did not look |
-| The fix (solver and set-up) | the tied normal's stiffness at a fold or corner, `k A (I − t tᵀ)` or `k A I` (`interface.rs`, used only when the closest point is searched inside the energy); the probe block's sliding layers searched inside the energy (`ST7_PAIRING`, default `energy`); each sliding pair guarded the other way by frictionless contact beyond 50 μm (`ST7_SIDES`); the crossing check read across the whole block, both ways (`Block::crossed_anywhere`) | the layers slide and **never cross by more than 0.06 mm** at any site, flat block or section, under either probe; every section reaches its peak in 28–34 balances. No tolerance a measured test rests on changed; the crossing check is stricter than ST6's |
+| The fix (solver and set-up) | the tied normal's stiffness at a fold or corner, `k A (I − t tᵀ)` or `k A I` (`interface.rs`, used only when the closest point is searched inside the energy and the interface opts in, `folds`); the probe block's sliding layers searched inside the energy (`ST7_PAIRING`, default `energy`); each sliding pair guarded the other way by frictionless contact beyond 50 μm (`ST7_SIDES`); the crossing check read across the whole block, both ways (`Block::crossed_anywhere`) | the layers slide and **never cross by more than 0.06 mm** at any site, flat block or section, under either probe; every section reaches its peak in 28–34 balances. No tolerance a measured test rests on changed; the crossing check is stricter than ST6's |
 | MULTIS's probe | the face read from **MULTIS's own probe meshes** (`multis-probe-stl`, the meshes MULTIS placed in its indentation models), and the 14L5's drawing on the MULTIS wiki | **neither probe has a flat face or square edges.** 14L5: a lens rising 0.2 mm over its middle 7 mm, edges rounded at a radius of 3.4–5.7 mm, flanks at 50–65°; 9L4: a lens of radius 24 mm to ±4.7 mm, a shoulder, edges of radius 2–3 mm. Fitted (lens circle, edge arc, flank; rms 0.08–0.09 mm) and built as a rigid, frictionless, convex face (`ProbeProfile`, `ST7_PROBE`, default `profile` in plane strain) |
 | The anterior sections | re-run like for like, both ratios | **both now give readings, and both are counted. UA_A fails: 301 mm/MPa against 591 ± 208, too stiff (−1.40 SD). LA_A fails at the default ratio: 197 against 315 ± 113 (−1.05 SD), and passes with the staged ratio, 238 (−0.68 SD); its fat fails at both (15 against 86 ± 66, −1.1 SD)** |
 | The other sites | the flat block (the standing T-F3) and the sections again under the fixes | UA_P passes on both (1,003; section 544, −0.97 SD). **LA_P now passes at the default ratio too** (flat 351, section 326) as well as the staged (294 / 296): ST6's LA_P failure was partly the held planes' fault |
@@ -144,12 +144,19 @@ fold's stiffness is what the Gauss–Newton part leaves out, and it is the discr
 
 Added: `SharedInterface::feature_block` (`crates/biomech/src/tissue/interface.rs`), used only for a sliding law searched
 inside the energy; the factor is kept in [0, 1] so that the block stays positive semi-definite where a rest gap is held.
+The projector holds only inside the fold's own region, whose width is the gap times the fold's angle. Applied to every
+interface searched inside the energy, it broke P10's `the_saturating_interface_carries_the_bounded_shear` (two blocks on a
+flat face: Newton stopped at 2.5 × 10⁻⁹ N against 10⁻¹⁰): on a nearly flat patch a step leaves the region at once, and the
+projector holds the free slide by the full penalty. Taking it only past a fold angle of one degree passed P10's test but
+brought the crawl back on the probe block (UA_P's flat block: 1,746 Newton iterations against 302). So it is the
+interface's own choice (`SharedInterface::folds`, off by default: every existing interface as before), and the probe
+block sets it. P10's tests pass.
 A new test, `a_tied_point_over_a_fold_is_held_by_the_folds_stiffness` (`tissue_interface.rs`), checks it against the
 derivative of the gradient on an edge and at a corner. **With it, LA_A's section reached its peak in 31 balances and
 1,323 Newton iterations** (the most a balance took: 150), the layers within 0.06 mm.
 
-**Reach of the change.** The arm's default path does not search inside the energy (its interfaces are held, or none);
-only the probe block and P10's tests do. The held path's stiffness is unchanged.
+**Reach of the change.** Only an interface that sets `folds` takes it, and only the probe block does. The arm's default
+path does not search inside the energy (its interfaces are held, or none); P10's tests keep the Gauss–Newton part.
 
 ### 2.4 The tie is one-way (set-up)
 
@@ -320,3 +327,13 @@ Files:
 - `crates/biomech_arm/tests/soft_tissue_probe.rs` (`ST7_PROBE`, `ST7_PROFILE`, the profile test);
 - `crates/biomech_arm/tests/soft_tissue_slip.rs` (the new field);
 - `tools/research/st7/` (`probe_face.py`, `fetch_probe_stl.sh`, `run_cases.sh`, the logs).
+
+Logs (`tools/research/st7/out/`), in the order they were made:
+- `diagnosis.txt`: the LA_A traces of section 2;
+- `plane_onesided.txt`, `sections_onesided.txt`: searched pairing with the folds, one-way tie, the centre-line check only
+  (both probes, both ratios);
+- `plane_twosided_tied.txt`, `sections_twosided_tied.txt`: a tied reverse pass, the centre-line check;
+- `plane_guard_centreline.txt`, `sections_guard_centreline.txt`: the guard, the centre-line check;
+- `plane.txt`, `sections.txt` (**the round's defaults**), `mesh_la_p.txt`, `sections_sensitivity.txt`: the guard and the
+  crossing read anywhere; `sections.txt` also holds the one-way tie under the anywhere check;
+- `confirm.txt`: the defaults again after the fold stiffness became the interface's opt-in (`folds`).

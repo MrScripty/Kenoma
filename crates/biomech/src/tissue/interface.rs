@@ -460,6 +460,13 @@ pub struct SharedInterface {
     /// stiffness is exact; the pairing is renewed between searches by
     /// whoever drives them. `None` searches inside the energy.
     pub held: Option<Vec<Option<HeldPairing>>>,
+    /// Soft-tissue round ST7: with the closest point searched inside the
+    /// energy, give a sliding law's tied normal the stiffness of the fold or
+    /// corner its closest point lies on (`feature_block`), not only the
+    /// Gauss–Newton part. Off by default (every existing interface as
+    /// before); the probe block sets it, whose layers slide millimetres over
+    /// curved, faceted surfaces.
+    pub folds: bool,
 }
 
 /// Where one point of A is held against B's side
@@ -489,6 +496,7 @@ impl SharedInterface {
             patch,
             settings,
             held: None,
+            folds: false,
         };
         interface.check_length(rest, samples)?;
         let Some(placed) = interface.patch.place(rest) else {
@@ -940,7 +948,9 @@ impl EnergyTerm for SharedInterface {
             {
                 if pressed(reading) {
                     let mut block = reading.direction * reading.direction.transpose();
-                    if self.held.is_none() && matches!(self.settings.law, InterfaceLaw::Sliding(_))
+                    if self.folds
+                        && self.held.is_none()
+                        && matches!(self.settings.law, InterfaceLaw::Sliding(_))
                     {
                         block = self.feature_block(x, reading, point.rest_gap, block);
                     }
@@ -970,6 +980,15 @@ impl SharedInterface {
     /// It is applied to the point's and the feature's corners' shares alike
     /// (the dropped part, from the feature's own turning, is of the size of
     /// the gap).
+    ///
+    /// The projector holds only inside the fold's own region, as wide as the
+    /// gap times the fold's angle: on a flat or nearly flat patch a Newton
+    /// step leaves it at once, and the projector then holds the free slide by
+    /// the full penalty (measured: P10's two blocks on a flat face stopped at
+    /// 2.5e-9 N against 1e-10 with it at every edge). Taking it only past a
+    /// fold angle (one degree tried) brought the crawl back on the probe
+    /// block. So it is the interface's choice ([`Self::folds`]), off unless
+    /// set.
     fn feature_block(
         &self,
         x: &[Vector3<f64>],

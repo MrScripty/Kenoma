@@ -952,6 +952,7 @@ impl Block {
                 // The closest point searched in every evaluation, however
                 // far (ST7): the tied normal never lets a point go.
                 interface.held = None;
+                interface.folds = true;
                 interface.settings.reach = f64::INFINITY;
             }
             Ok::<_, String>(interface)

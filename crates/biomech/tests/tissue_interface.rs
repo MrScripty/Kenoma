@@ -606,8 +606,8 @@ fn interface_forces_are_the_derivatives_of_its_energy_and_balance_exactly() -> T
     Ok(())
 }
 
-/// Soft-tissue round ST7: with the closest point searched inside the
-/// energy and no rest gap, a point over a fold of B's faceted side (its
+/// Soft-tissue round ST7: with the closest point searched inside the energy,
+/// no rest gap and `folds` set, a point over a fold of B's faceted side (its
 /// closest point on the fold's edge) or over a corner is stiff along every
 /// direction the fold holds it in, not only along the gap: the stiffness
 /// for the point is `k A (I − t tᵀ)` on an edge along `t` and `k A I` at a
@@ -649,7 +649,7 @@ fn a_tied_point_over_a_fold_is_held_by_the_folds_stiffness() -> TestResult {
     ] {
         let mut x: Vec<Vector3<f64>> = vertices.to_vec();
         x.push(rest);
-        let interface = SharedInterface::pair(
+        let mut interface = SharedInterface::pair(
             &[SamplePoint {
                 nodes: vec![(4, 1.0)],
                 area,
@@ -658,6 +658,7 @@ fn a_tied_point_over_a_fold_is_held_by_the_folds_stiffness() -> TestResult {
             &x,
             settings(InterfaceLaw::Sliding(Tangential::Free), k, 0.01),
         )?;
+        interface.folds = true;
         assert_eq!(interface.points.len(), 1);
         assert!(interface.points[0].rest_gap.abs() < 1e-12);
         x[4] = moved;
@@ -666,7 +667,7 @@ fn a_tied_point_over_a_fold_is_held_by_the_folds_stiffness() -> TestResult {
             interface.accumulate(x, &mut gradient, None, Curvature::Exact)?;
             Ok(gradient[4])
         };
-        let mut matrix = BlockMatrix::for_elements(x.len(), &[]);
+        let mut matrix = BlockMatrix::for_elements::<[usize; 8]>(x.len(), &[]);
         let mut scratch = vec![Vector3::zeros(); x.len()];
         interface.accumulate(&x, &mut scratch, Some(&mut matrix), Curvature::Exact)?;
         for axis in 0..3 {
