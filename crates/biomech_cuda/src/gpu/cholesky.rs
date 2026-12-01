@@ -32,6 +32,8 @@ static SOLVE_NANOS: AtomicU64 = AtomicU64::new(0);
 static ANALYSES: AtomicU64 = AtomicU64::new(0);
 static FACTORISATIONS: AtomicU64 = AtomicU64::new(0);
 static SOLVES: AtomicU64 = AtomicU64::new(0);
+static BASES: AtomicU64 = AtomicU64::new(0);
+static BASE_NANOS: AtomicU64 = AtomicU64::new(0);
 
 /// The work done by the GPU solver so far in this process: counts and the
 /// wall time of each phase, including the copies to and from the device.
@@ -43,6 +45,10 @@ pub struct Timings {
     pub factorisation_nanos: u64,
     pub solves: u64,
     pub solve_nanos: u64,
+    /// Matrices kept on the device for shifted factorisations, and the
+    /// time their copies took.
+    pub shift_bases: u64,
+    pub shift_base_nanos: u64,
 }
 
 /// The GPU solver's work so far in this process.
@@ -55,6 +61,8 @@ pub fn timings() -> Timings {
         factorisation_nanos: read(&FACTOR_NANOS),
         solves: read(&SOLVES),
         solve_nanos: read(&SOLVE_NANOS),
+        shift_bases: read(&BASES),
+        shift_base_nanos: read(&BASE_NANOS),
     }
 }
 
@@ -226,6 +234,7 @@ impl SparseCholesky {
         let n = i64::from(to_i32("unknowns", self.n)?);
         let row_start = stream.clone_htod(&inner.row_start).map_err(driver)?;
         let columns = stream.clone_htod(&inner.columns).map_err(driver)?;
+        super::sent::<i32>(inner.row_start.len() + inner.columns.len());
         let single = self.precision == Precision::Single;
         let zeros = |count: usize| Values::zeros(&stream, count, single).map_err(driver);
         let matrix =
@@ -300,6 +309,89 @@ impl SparseCholesky {
                 found: values.len(),
             });
         }
+        self.factorise_from(Fill::Host(values))
+    }
+
+    /// Keeps on the device the lower triangle's `values` (in the pattern's
+    /// order) of a matrix to be factorised with shifts of its diagonal
+    /// ([`Self::factorise_shifted`]): `size · weights[k]` added at
+    /// `positions[k]` (each a diagonal entry, each named once).
+    pub fn shift_base(
+        &self,
+        values: &[f64],
+        positions: &[u32],
+        weights: &[f64],
+    ) -> Result<ShiftBase, CudaError> {
+        if values.len() != self.entries {
+            return Err(CudaError::WrongLength {
+                what: "values",
+                expected: self.entries,
+                found: values.len(),
+            });
+        }
+        if weights.len() != positions.len() {
+            return Err(CudaError::WrongLength {
+                what: "shift weights",
+                expected: positions.len(),
+                found: weights.len(),
+            });
+        }
+        let mut seen = vec![false; self.entries];
+        for &position in positions {
+            match seen.get_mut(position as usize) {
+                Some(flag) if !*flag => *flag = true,
+                _ => {
+                    return Err(CudaError::InvalidPattern(
+                        "a shift's position is out of range or named twice".into(),
+                    ))
+                }
+            }
+        }
+        self.device.context().bind_to_thread().map_err(driver)?;
+        let started = Instant::now();
+        let inner = lock(&self.inner);
+        let stream = inner.handle.stream().clone();
+        let base = ShiftBase {
+            values: stream.clone_htod(values).map_err(driver)?,
+            positions: if positions.is_empty() {
+                stream.alloc_zeros::<u32>(1).map_err(driver)?
+            } else {
+                stream.clone_htod(positions).map_err(driver)?
+            },
+            weights: if weights.is_empty() {
+                stream.alloc_zeros::<f64>(1).map_err(driver)?
+            } else {
+                stream.clone_htod(weights).map_err(driver)?
+            },
+            count: positions.len(),
+            entries: self.entries,
+        };
+        super::sent::<f64>(values.len() + weights.len());
+        super::sent::<u32>(positions.len());
+        add_time(&BASE_NANOS, started);
+        BASES.fetch_add(1, Ordering::Relaxed);
+        Ok(base)
+    }
+
+    /// Factorises the matrix `base` keeps with its shift of `size`, formed
+    /// on the device (no copy from the host). `None` when it is not
+    /// positive definite.
+    pub fn factorise_shifted(
+        &self,
+        base: &ShiftBase,
+        size: f64,
+    ) -> Result<Option<Factor>, CudaError> {
+        if base.entries != self.entries {
+            return Err(CudaError::WrongLength {
+                what: "shift base",
+                expected: self.entries,
+                found: base.entries,
+            });
+        }
+        self.factorise_from(Fill::Shifted(base, size))
+    }
+
+    fn factorise_from(&self, fill: Fill<'_>) -> Result<Option<Factor>, CudaError> {
         self.device.context().bind_to_thread().map_err(driver)?;
         let mut inner = lock(&self.inner);
         let free = inner
@@ -321,10 +413,32 @@ impl SparseCholesky {
             return Err(CudaError::Driver("a slot went missing".into()));
         };
         let stream = handle.stream().clone();
-        slot.matrix
-            .values_mut()
-            .upload(&stream, values)
-            .map_err(driver)?;
+        match fill {
+            Fill::Host(values) => {
+                slot.matrix
+                    .values_mut()
+                    .upload(&stream, values)
+                    .map_err(driver)?;
+                super::sent::<f64>(values.len());
+            }
+            Fill::Shifted(base, size) => {
+                let Some(values) = slot.matrix.values_mut().double_mut() else {
+                    return Err(CudaError::InvalidPattern(
+                        "a shifted factorisation needs double precision".into(),
+                    ));
+                };
+                stream.memcpy_dtod(&base.values, values).map_err(driver)?;
+                super::kernels::shift_diagonal(
+                    super::kernels::kernels(self.device)?,
+                    &stream,
+                    &base.positions,
+                    &base.weights,
+                    base.count,
+                    size,
+                    values,
+                )?;
+            }
+        }
         // The indicator stays set after a failure until reset.
         handle.reset_info(&slot.data)?;
         handle.execute(
@@ -350,6 +464,32 @@ impl SparseCholesky {
             n: self.n,
             _kept: Arc::clone(&slot.kept),
         }))
+    }
+}
+
+/// Where a factorisation's values come from.
+enum Fill<'a> {
+    Host(&'a [f64]),
+    Shifted(&'a ShiftBase, f64),
+}
+
+/// A matrix's values kept on the device for factorisations with shifts of
+/// its diagonal ([`SparseCholesky::shift_base`]).
+pub struct ShiftBase {
+    values: cudarc::driver::CudaSlice<f64>,
+    positions: cudarc::driver::CudaSlice<u32>,
+    weights: cudarc::driver::CudaSlice<f64>,
+    count: usize,
+    entries: usize,
+}
+
+impl std::fmt::Debug for ShiftBase {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("ShiftBase")
+            .field("entries", &self.entries)
+            .field("shifted", &self.count)
+            .finish()
     }
 }
 
@@ -400,6 +540,7 @@ impl Factor {
         };
         let stream = handle.stream().clone();
         slot.rhs.values_mut().upload(&stream, rhs).map_err(driver)?;
+        super::sent::<f64>(rhs.len());
         handle.execute(
             ffi::PHASE_SOLVE,
             config,
@@ -415,6 +556,7 @@ impl Factor {
             .map_err(driver)?;
         stream.synchronize().map_err(driver)?;
         SOLVES.fetch_add(1, Ordering::Relaxed);
+        super::fetched::<f64>(self.n);
         add_time(&SOLVE_NANOS, started);
         Ok(solution)
     }

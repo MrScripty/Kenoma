@@ -3459,3 +3459,10 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - rest 51.3° (−2.17 SD), stiffness 0.705 N·m/rad (−1.04 SD) (`real_elbow_round19`);
   - the olecranon's stop first carries at −1.4° (was −3.2°; `real_elbow_round17`).
 - **Any chapter quoting the olecranon stop's fitted meeting angles.** They are now +1.23° (cartilage) and −2.19° (bone), where they were −1.58° and −4.65° (`tools/research/jr17/olecranon_contact.py`).
+
+## GPU2 — the tissue's assembly on the GPU (`reports/gpu2-cuda-assembly.md`)
+
+- **`solving/linear-systems.md`, new subsection "Building the matrix on the card"** (written in the lane): the arm's 3,424 bricks, 64 threads per brick, the fibre laws and contact on the CPU, agreement to a few parts in 10¹⁶; measured on the default curl (base `e319e91a`, 45 W, CPU contended): 3,940 s against 9,902 s, 0.21 against 0.44 s an iteration. Re-check if the machine, the model or the back end changes. The summary bullet says the card can build the matrix.
+- `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.83°, 0.95 N·m, 37 N, 0.086 activation) beside GPU1's older one.
+- No other chapter number changed.
+

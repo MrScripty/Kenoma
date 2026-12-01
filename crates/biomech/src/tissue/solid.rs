@@ -131,6 +131,15 @@ pub struct Solid {
     /// Groups of bricks that share one volume law; see
     /// [`Solid::with_aggregates`].
     aggregates: Option<Aggregates>,
+    /// A number no other solid of this process has had, renewed by every
+    /// change to the solid ([`Self::identity`]).
+    identity: u64,
+}
+
+/// The next solid's [`Solid::identity`].
+fn next_identity() -> u64 {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
 /// The bricks of a [`Solid`] that share one volume law
@@ -301,6 +310,7 @@ impl Solid {
             min_fill: DEFAULT_MIN_FILL,
             extension: None,
             aggregates: None,
+            identity: next_identity(),
         })
     }
 
@@ -314,6 +324,7 @@ impl Solid {
     /// [`Self::assemble`] still reports the derivative with respect to every
     /// node; [`Self::carry`] turns it into forces on the unknowns.
     pub fn with_extension(mut self, extension: Extension) -> Result<Self, SolidError> {
+        self.identity = next_identity();
         if extension.node_count() != self.reference.len() {
             return Err(SolidError::WrongLength {
                 expected: self.reference.len(),
@@ -362,6 +373,7 @@ impl Solid {
     /// couples the bricks of an aggregate; the coupling pattern grows by it
     /// ([`Self::volume_groups`]).
     pub fn with_aggregates(mut self, roots: &[Option<usize>]) -> Result<Self, SolidError> {
+        self.identity = next_identity();
         let count = self.elements.len();
         if roots.len() != count {
             return Err(SolidError::WrongLength {
@@ -408,6 +420,14 @@ impl Solid {
         }
         self.aggregates = (!groups.is_empty()).then_some(Aggregates { group_of, groups });
         Ok(self)
+    }
+
+    /// A number that names this solid as it is now: no other solid of the
+    /// process has it, and it changes with every change to the solid, so
+    /// that what is made from a solid (the GPU's copy of its bricks) can be
+    /// kept for as long as the solid is unchanged.
+    pub fn identity(&self) -> u64 {
+        self.identity
     }
 
     /// Whether some bricks share a volume law ([`Self::with_aggregates`]).
@@ -475,6 +495,7 @@ impl Solid {
     /// The same solid with a different smallest element weight; see
     /// [`DEFAULT_MIN_FILL`] for what the value trades.
     pub fn with_min_fill(mut self, min_fill: f64) -> Result<Self, SolidError> {
+        self.identity = next_identity();
         if !(min_fill > 0.0 && min_fill <= 1.0) {
             return Err(SolidError::InvalidMinFill);
         }
@@ -491,6 +512,7 @@ impl Solid {
     /// the body, whose outer corners nothing else holds, no longer carries
     /// fibres that can shorten freely ([`super::element::Brick::evaluate_shared`]).
     pub fn with_point_shares(mut self, shares: Vec<[f64; 8]>) -> Result<Self, SolidError> {
+        self.identity = next_identity();
         if shares.len() != self.elements.len() {
             return Err(SolidError::WrongLength {
                 expected: self.elements.len(),
@@ -549,6 +571,7 @@ impl Solid {
     /// [`super::prony`]). `None` when there is no such material or the
     /// value is negative or not finite.
     pub fn set_shear_modulus(&mut self, material: usize, shear: f64) -> Option<f64> {
+        self.identity = next_identity();
         if !(shear.is_finite() && shear >= 0.0) {
             return None;
         }
