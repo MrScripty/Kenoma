@@ -439,17 +439,65 @@ fn least_violation(rows: &DMatrix<f64>, rhs: &DVector<f64>, upper: &[Option<f64>
     (least, scale)
 }
 
-/// The force a muscle can exert at full activation in pose `q`, with a
-/// rigid tendon: its active and passive fibre force along the tendon.
-pub fn capacity(arm: &Arm, muscle: &str, q: &DVector<f64>) -> Result<f64, Box<dyn Error>> {
+/// A muscle's fibres in pose `q` with a rigid tendon, as [`capacity`]
+/// reckons them: their length over the optimal (the passive curve's
+/// argument), and their length along the tendon and their own length (m).
+pub fn fibre_stretch(
+    arm: &Arm,
+    muscle: &str,
+    q: &DVector<f64>,
+) -> Result<(f64, f64, f64), Box<dyn Error>> {
     let index = arm.muscle(muscle).ok_or("no muscle")?;
     let p = &arm.model.muscles()[index].parameters;
     let length = super::path_length(arm, muscle, q)?;
     let height = p.optimal_fiber_length * p.pennation_at_optimal.sin();
     let along = (length - p.tendon_slack_length).max(1e-6);
     let fibre = (along * along + height * height).sqrt();
-    let norm = fibre / p.optimal_fiber_length;
+    Ok((fibre / p.optimal_fiber_length, along, fibre))
+}
+
+/// The force a muscle can exert at full activation in pose `q`, with a
+/// rigid tendon: its active and passive fibre force along the tendon.
+///
+/// Hand round H2w: beyond the passive curve's measured range (`persad2021`,
+/// to l = 1.344; `biomech_arm::passive_range`) the passive part is the
+/// curve's extrapolation, which the arm keeps (passive round M2: flag, not
+/// fit). It grows e-fold every 0.05 of l, so a pose that stretches a muscle
+/// far past the range gives it an unphysical capacity: H2v found 1e12 to
+/// 4e18 N, in thumb poses where the CMC's deflection had left its range
+/// on another branch of its angles (hand round H2w). [`beyond_measured`]
+/// names a strength LP's muscles past the range, so that its test can flag
+/// the reading.
+pub fn capacity(arm: &Arm, muscle: &str, q: &DVector<f64>) -> Result<f64, Box<dyn Error>> {
+    let index = arm.muscle(muscle).ok_or("no muscle")?;
+    let p = &arm.model.muscles()[index].parameters;
+    let (norm, along, fibre) = fibre_stretch(arm, muscle, q)?;
     let active = active_force_length(norm).0;
     let passive = p.passive_force_length.value(norm).0;
+    if std::env::var_os("KENOMA_H2W_CAPLOG").is_some() && norm > 1.344 {
+        eprintln!("H2WCAP {muscle} norm {norm:.4} cap {:.4e} q {:?}", p.max_isometric_force * (active + passive) * along / fibre, q.iter().map(|v| (v.to_degrees()*10.0).round()/10.0).collect::<Vec<_>>());
+    }
     Ok(p.max_isometric_force * (active + passive) * along / fibre)
+}
+
+/// Hand round H2w: the muscles of `muscles` whose fibres in pose `q` (rigid
+/// tendon, as [`capacity`] reckons them) are longer than the passive
+/// curve's measured range, each with its normalised fibre length. Empty
+/// when the arm's curve has no measured range.
+pub fn beyond_measured(
+    arm: &Arm,
+    muscles: &[String],
+    q: &DVector<f64>,
+) -> Result<Vec<(String, f64)>, Box<dyn Error>> {
+    let Some(limit) = biomech_arm::passive_range::measured_to(arm) else {
+        return Ok(Vec::new());
+    };
+    let mut out = Vec::new();
+    for muscle in muscles {
+        let (norm, ..) = fibre_stretch(arm, muscle, q)?;
+        if norm > limit {
+            out.push((muscle.clone(), norm));
+        }
+    }
+    Ok(out)
 }
