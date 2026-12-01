@@ -134,7 +134,13 @@ Force–length: the middle finger's FDP slip can pull 0.73 / 0.47 / 0.28 of its 
 
 ## 5. Tests and checks
 
-WORKSPACE
+**Workspace** (`cargo test --profile measure --workspace --no-fail-fast`, 45 W, `-j 2`, 4 test threads; on this round's branch before merging ST5): **1,555 passed, 53 failed, 146 ignored.** Against J25's 1,555 / 51 / 144: the two new tests below fail and the two new diagnoses are ignored; every other test has the same verdict, by name. The 53:
+- against measurement 49: wrist muscles 10 (`atlas_forearm` ×6, `carpus_round4`, `carpus_round5`, `carpus_round6` ×2); wrist bones 2 (`joint_round20`); elbow 19 (`atlas_arm` ×4, `atlas_forearm` Ettema ×4, `flexor_sharing` ×4, `real_elbow` ligaments, `real_elbow_round9` T4k, `real_elbow_seating` Bottlang, `real_elbow_round19` relaxed rest, `arm_part` Murray, `joints` ×2); shoulder 1; hand 13 (`grasp` held and Kaufmann, `arm_catchup` braced, `hand_h2` T-F2, `hand_h2_grip` ×9: five thumb tests, Neumann, two-bar, and this round's two); soft tissue 2 (`soft_tissue_probe`, the fat pads in `tissue_thin_bodies`); nerves 2;
+- the base's tissue tests 2 (`tissue_belly`), the real elbow's curl, and the desktop window check (environmental).
+
+**`biomech_labs`:** 330 passed, 4 failed (`arm_catchup` braced grip, `arm_part` Murray, `joints` ×2: the base's), 5 ignored.
+
+**After merging `feature/accurate-arm-baseline` (ST5, `ca046b4b`):** no conflict; ST5 touched no hand file. `hand_h2_grip` re-run on the merge: the same 8 passed, 9 failed, 6 ignored. The whole count was not run again (by addition, ST5's own report gives its tests' verdicts).
 
 **New tests (against measurement):**
 - `hand_h2_grip::the_grip_with_the_wrist_held_on_an_mie_handle_against_mogk2003`: fails (measured posture 30.9 %; solved passes).
@@ -147,8 +153,9 @@ WORKSPACE
 **Other checks:**
 - `arm_builder --check` and `--volume --check`: pass (`arm.json` unchanged).
 - `cargo clippy --profile measure -p biomech_arm -p arm_builder -p biomech_labs --all-targets -- -D warnings`: clean. rustfmt: this round's files clean.
-- `python3 tools/book/sources.py check`: SOURCES.
-- BOOK
+- `python3 tools/book/sources.py check`: 2,634 sources ok (after the merge).
+- `./book/build.sh`: built (the usual warnings: mdbook-katex's version, a large search index, an unclosed `<run>` tag in `appendix/sources.md` from another lane's entry). `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
+- `arm_builder --check` and `--volume --check` re-run after the merge: pass.
 - Proofs: not touched.
 - **Timing:** 45 W, the machine shared (cargo `-j 2`); no wall times compared. Solver cost by counts: a braced posture search is about 60 LPs (grid) + 30 (golden); a held one about 560.
 
