@@ -1111,12 +1111,28 @@ pub(super) fn build(c: &Context) -> Result<(), BuildError> {
             seated_spec.dish.fit_rotation_note, seated_spec.dish.orientation_note
         ),
     ));
-    definition.provenance.push(provenance(
-        "cartilage pressure law of the seated elbow",
-        "measured",
-        "bei2004",
-        &seated_spec.large_strain_note,
-    ));
+    // Joint round J22: with the strain-stiffening law on, the seated elbow
+    // takes it from the atlas elbow's cartilage, cloned above.
+    let stiffening = &spec.contact.stiffening;
+    definition.provenance.push(if stiffening.on {
+        provenance(
+            "cartilage pressure law of the seated elbow",
+            "derived",
+            &stiffening.source,
+            &format!(
+                "The atlas elbow's strain-stiffening law ([contact.stiffening]) in place of \
+                 the large-strain law, for both joints. {}",
+                stiffening.note
+            ),
+        )
+    } else {
+        provenance(
+            "cartilage pressure law of the seated elbow",
+            "measured",
+            "bei2004",
+            &seated_spec.large_strain_note,
+        )
+    });
     definition.provenance.push(provenance(
         "incongruity of the trochlear notch",
         "measured",

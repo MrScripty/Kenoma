@@ -21,8 +21,8 @@ use biomech_arm::elbow_seating::ATLAS_SEATED_ELBOW_JSON;
 use biomech_arm::grasp::GripPlan;
 use biomech_arm::grasp::{HandleContact, GRASP};
 use biomech_arm::real_elbow::{
-    screw_between, BodyForce, ElbowDefinition, ElbowError, ElbowOptions, Loads, RealElbow,
-    ATLAS_ELBOW_JSON,
+    screw_between, BodyForce, CartilageDefinition, ElbowDefinition, ElbowError, ElbowOptions,
+    Loads, RealElbow, ATLAS_ELBOW_JSON,
 };
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::hand::{every_10_ms, holding_weight, reference_with};
@@ -41,18 +41,21 @@ const HELD: [&str; 6] = [
 ];
 
 /// The joint surfaces may overlap by at most this fraction of the combined
-/// cartilage thickness (chosen: beyond a quarter, the linear pressure law
-/// and the neglect of the layers' spreading are no longer good).
+/// cartilage thickness: the pressure law's validity bound
+/// ([`CartilageDefinition::deepest_valid_overlap`]).
 ///
-/// Joint round J21 (2026-11-30) checked where it comes from and did not move
-/// it. It was chosen with the real elbow (2026-11-13), for the linear law;
-/// since joint round 6 the law is `bei2004`'s large-strain one, so its first
-/// reason has gone and the second (each spring acts alone) remains. No
-/// measurement sets it: the stiffness is `kahmann2023`'s joint-level fit,
-/// not a tissue test, and the one measured stress-strain curve to 40 % at a
-/// second's rate (`li2021cartilage`, canine, unconfined) stiffens about ten
-/// times from 10 to 30 % where the law's stiffens 1.3 times.
-const DEEPEST: f64 = 0.25;
+/// Joint round J22 (2026-11-30): with the strain-stiffening law it is 0.30,
+/// the measured range of the human short-time curve the law's exponent is
+/// fitted to (`robinson2016cartilage`, 0-30 % at 20 %/s; R51a). It is not a
+/// loosened measured test: the 0.25 the large-strain law keeps was chosen
+/// on 2026-11-13 for the linear law ("beyond a quarter, the linear pressure
+/// law and the neglect of the layers' spreading are no longer good"), and
+/// under the large-strain law it is a cap of 3.70 MPa, which `kahmann2023`'s
+/// own elbows passed (10.1 ± 3.3 MPa at 1000 N, extrapolated film). Joint
+/// round J21 traced where the 0.25 came from; no measurement sets it.
+fn overlap_bound(cartilage: &CartilageDefinition) -> f64 {
+    cartilage.deepest_valid_overlap()
+}
 
 /// The atlas elbow, or with `ELBOW_DEFINITION=seated` the seated one
 /// (issue I16; `models/arm/elbow-seated.json`), or with a path ending in
@@ -506,9 +509,10 @@ fn the_joint_stays_congruent_and_turns_about_one_axis_through_flexion() -> TestR
         );
         // Congruent: no deep overlap, and the notch never leaves the
         // trochlea by more than the play built into the joint.
+        let bound = overlap_bound(&with_gravity.definition.humeroulnar.cartilage);
         assert!(
-            deepest < DEEPEST,
-            "{label}: overlap {deepest} of the thickness"
+            deepest < bound,
+            "{label}: overlap {deepest} of the thickness, past {bound}"
         );
         assert!(widest <= play + 1e-6, "{label}: gap {widest} m");
         if loaded {
@@ -1283,6 +1287,9 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // The poses of the deepest overlap and of the peak force (joint round
     // J21's map of the contact).
     let (mut deepest_q, mut peak_q) = (DVector::zeros(coordinates), DVector::zeros(coordinates));
+    // The largest cartilage pressure over the curl, for comparison with
+    // `kahmann2023`'s film (joint round J22).
+    let mut peak_pressure = 0.0_f64;
     let mut observe = |t: f64, y: &DVector<f64>| {
         let target = Target::minimum_jerk(&from, &to, duration, t);
         largest_error = largest_error.max((y[c.flexion] - target.q[0]).abs());
@@ -1292,6 +1299,9 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
                 let ulnar = state.humeroulnar;
                 let radial = state.humeroradial.map_or(ulnar, |found| found);
                 let here = (ulnar.peak_depth / thickness[0]).max(radial.peak_depth / thickness[1]);
+                peak_pressure = peak_pressure
+                    .max(ulnar.peak_pressure)
+                    .max(radial.peak_pressure);
                 if here > deepest {
                     deepest = here;
                     deepest_q.copy_from(&q);
@@ -1374,6 +1384,15 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     let cartilage = after.contact - handle_energy;
     humeroulnar_contact_map(&elbow, &deepest_q)?;
     humeroulnar_contact_map(&elbow, &peak_q)?;
+    // For information, not asserted: the film's peaks are extrapolated about
+    // seven-fold past its calibration (R51a) and were taken at 1000 N along
+    // a potted forearm, not in a curl.
+    println!(
+        "real elbow: peak cartilage pressure over the curl {:.2} MPa ({:?}; overlap bound {:.2}); kahmann2023's film read 10.1 ± 3.3 MPa at 1000 N along the forearm (8 elbows, 4 donors, 1 F / 3 M; film calibrated to about 1.4 MPa, so extrapolated)",
+        1e-6 * peak_pressure,
+        elbow.definition.humeroulnar.cartilage.law(),
+        overlap_bound(&elbow.definition.humeroulnar.cartilage)
+    );
     println!(
         "real elbow: elastic energy at the end {:.5} J in ligaments, {:.5} J in cartilage ({handle_energy:.5} J more in the handle); deepest overlap {:.1} % of the cartilage; slides up to {:.2} mm, valgus and axial turns up to {:.1}°",
         after.ligament,
@@ -1650,9 +1669,17 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // peak pressure alone, 1 - exp(-p / S), so the quarter is a cap of
     // 3.70 MPa; a measured thickness (1.65 to 2.2 mm) moves it only from
     // 27.2 to 25.0 %. No measured fix was found; the failure stands.
+    // Joint round J22 built R51a's strain-stiffening law (staged in
+    // `elbow-spec.toml` [contact.stiffening], off) and its bound, 0.30. On
+    // it this curl reaches 17.9 % at 5.75 MPa (B 6: 20.3 %, 5.09 MPa; B 12:
+    // 16.1 %, 6.33 MPa) and passes; but the seated elbow's measured rigs
+    // regress (`kahmann2023`'s radial share, `markolf1998`'s varus share),
+    // so the law was not adopted and this failure stands on the large-strain
+    // law's chosen quarter (`reports/joints-j22.md`).
+    let bound = overlap_bound(&elbow.definition.humeroulnar.cartilage);
     assert!(
-        deepest < DEEPEST,
-        "deepest overlap {deepest} of the cartilage, past the contact law's limit {DEEPEST}"
+        deepest < bound,
+        "deepest overlap {deepest} of the cartilage, past the contact law's limit {bound}"
     );
     assert!(slide < 2e-3 && turn < 8.0_f64.to_radians());
     // Energy: what the model gained is the work of its fibres less what

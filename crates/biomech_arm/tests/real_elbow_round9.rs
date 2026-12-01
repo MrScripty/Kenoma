@@ -474,6 +474,10 @@ struct KahmannReading {
     seat_mm: Option<f64>,
     /// T1's bearing: degrees from the dish's middle (rim at its half-angle).
     bearing_deg: f64,
+    /// Peak pressure (MPa) and deepest overlap (share of the pair's
+    /// combined thickness) radiocapitellar and ulnotrochlear (joint round
+    /// J22: where each contact works on its pressure law).
+    peaks: [(f64, f64); 2],
 }
 
 /// T1's bearing (as `real_elbow_round3.rs`): the angle at the dish's sphere
@@ -564,6 +568,20 @@ fn kahmann(variant: &Variant, rotation: f64) -> Result<Readings, Box<dyn Error>>
                         approach_mm: 1e3 * (q[c.slides[0]] - at_rest[c.slides[0]]),
                         seat_mm: c.radius_axial.map(|i| 1e3 * at_rest[i]),
                         bearing_deg: bearing(&elbow, &q)?,
+                        peaks: [
+                            state.humeroradial.map_or((0.0, 0.0), |contact| {
+                                (
+                                    1e-6 * contact.peak_pressure,
+                                    contact.peak_depth
+                                        / elbow.definition.humeroradial.cartilage.thickness,
+                                )
+                            }),
+                            (
+                                1e-6 * state.humeroulnar.peak_pressure,
+                                state.humeroulnar.peak_depth
+                                    / elbow.definition.humeroulnar.cartilage.thickness,
+                            ),
+                        ],
                     }),
                 ));
             }
@@ -601,7 +619,7 @@ fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
                             String::new()
                         };
                         println!(
-                            "T4k {} pron {rotation:+3.0}° {force:5.0} N: radial share by film {:.1} % ({:.1}-{:.1}){verdict}, by axial component {:.1} %; film areas radiocapitellar {:.0} + ulnotrochlear {:.0} = {:.0} mm² (395 at 1,000 N); approach {:.3} mm; radius rests {} on its slide; T1 bearing {:.1}° (≤ 20) {}",
+                            "T4k {} pron {rotation:+3.0}° {force:5.0} N: radial share by film {:.1} % ({:.1}-{:.1}){verdict}, by axial component {:.1} %; film areas radiocapitellar {:.0} + ulnotrochlear {:.0} = {:.0} mm² (395 at 1,000 N); approach {:.3} mm; radius rests {} on its slide; T1 bearing {:.1}° (≤ 20) {}; peak pressure radiocapitellar {:.2} MPa at {:.1} % overlap, ulnotrochlear {:.2} MPa at {:.1} %",
                             variant.name,
                             r.film,
                             KAHMANN_BAND[0],
@@ -613,7 +631,11 @@ fn t4k_radial_share_in_kahmanns_potted_rig() -> TestResult {
                             r.approach_mm,
                             r.seat_mm.map_or("-".into(), |s| format!("{s:+.3} mm")),
                             r.bearing_deg,
-                            mark(r.bearing_deg <= 20.0)
+                            mark(r.bearing_deg <= 20.0),
+                            r.peaks[0].0,
+                            100.0 * r.peaks[0].1,
+                            r.peaks[1].0,
+                            100.0 * r.peaks[1].1
                         );
                         // Judged: the model's default (joint round 13, the
                         // pivoted forearm), joint round 12's restrained one,
