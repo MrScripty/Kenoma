@@ -3618,5 +3618,5 @@ For the book lane (not done here):
 
 **Still to do:**
 - No default number moved this round (the rim rule is staged), so no check table changes.
-- **When `[shaft_rims]` is turned on in the default** (after tissue round T24): `accuracy/disagreements.md`'s bullet loses "staged" and "until then the new test fails on the default"; no other quoted number moves (the confirming runs printed every biceps, curl and Pinter reading unchanged).
+- **When `[shaft_rims]` is turned on in the default** (after tissue round T24): `accuracy/disagreements.md`'s bullet loses "staged" and "until then the new test fails on the default"; **`arm/anatomy.md`'s *Try it by hand* step 4** (the shoulder at the side, raised sideways): latissimus dorsi superior 6.394 → **7.724 mm**, with `biomech_labs` `arm_part::joint_levers_steps_read_as_the_chapter_says` re-pinned (its old path ran through the humerus there). No other quoted number moves (the workspace with the rule on: only that quote and the continuity test change).
 - On adoption of the set (stage 5's blocker 10): `nerves.rs`'s last line in `the_corrected_landmarks_lie_where_the_measurements_put_them` pins R23a's atlas arithmetic (−13.2 mm; −15.9 on the mean bones' landmarks) and becomes variant-aware or is re-pinned with a comment.
