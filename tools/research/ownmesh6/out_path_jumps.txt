@@ -1,0 +1,51 @@
+=== models/arm/arm.json (grid)
+forearm +70°: biceps_long: largest jump +6.106 mm at elbow 25.1°
+forearm +80°: biceps_long: largest jump +7.387 mm at elbow 27.1°
+=== models/arm/arm.json (held-kilogram motion)
+no path jumps or fails along the motion
+=== models/arm/variants/shaft-rims/arm.json (grid)
+no path jumps or fails over the grid
+=== models/arm/variants/shaft-rims/arm.json (held-kilogram motion)
+no path jumps or fails along the motion
+=== models/arm/variants/mean-bones-norims/arm.json (grid)
+forearm -30°: biceps_long: largest jump -0.336 mm at elbow 25.7°
+forearm -20°: biceps_long: largest jump +0.633 mm at elbow 27.4°
+forearm -10°: biceps_long: largest jump +1.086 mm at elbow 30.5°
+forearm -10°: biceps_short: largest jump +0.571 mm at elbow 27.0°
+forearm +0°: biceps_long: largest jump +1.748 mm at elbow 34.1°
+forearm +0°: biceps_short: largest jump +1.021 mm at elbow 28.3°
+forearm +10°: biceps_long: largest jump +2.648 mm at elbow 37.4°
+forearm +10°: biceps_short: largest jump +1.694 mm at elbow 32.0°
+forearm +20°: biceps_long: largest jump +3.816 mm at elbow 40.5°
+forearm +20°: biceps_short: largest jump +2.659 mm at elbow 35.6°
+forearm +30°: biceps_long: largest jump +5.271 mm at elbow 43.4°
+forearm +30°: biceps_short: largest jump +3.916 mm at elbow 38.9°
+forearm +40°: biceps_long: largest jump +7.022 mm at elbow 46.1°
+forearm +40°: biceps_short: largest jump +5.467 mm at elbow 41.8°
+forearm +50°: biceps_long: largest jump +9.067 mm at elbow 48.6°
+forearm +50°: biceps_short: largest jump +7.326 mm at elbow 44.5°
+forearm +60°: biceps_long: largest jump +11.382 mm at elbow 50.8°
+forearm +60°: biceps_short: largest jump +9.488 mm at elbow 47.0°
+forearm +70°: biceps_long: largest jump +13.965 mm at elbow 52.9°
+forearm +70°: biceps_short: largest jump +11.934 mm at elbow 49.3°
+forearm +80°: biceps_long: largest jump +16.774 mm at elbow 54.8°
+forearm +80°: biceps_short: largest jump +14.620 mm at elbow 51.3°
+=== models/arm/variants/mean-bones-norims/arm.json (held-kilogram motion)
+biceps_long: 2 jumps over 1 µm, 0 poses with no path; largest 0.739 s: +3.1553 mm, 0.740 s: -3.1475 mm
+biceps_short: 2 jumps over 1 µm, 0 poses with no path; largest 0.671 s: +1.9723 mm, 0.672 s: -1.9654 mm
+=== models/arm/variants/mean-bones/arm.json (grid)
+forearm +20°: biceps_long: largest jump +1.375 mm at elbow 34.9°
+forearm +30°: biceps_long: largest jump -0.110 mm at elbow 43.4°
+forearm +30°: biceps_short: largest jump -1.341 mm at elbow 32.5°
+forearm +40°: biceps_long: largest jump -1.519 mm at elbow 46.2°
+forearm +40°: biceps_short: largest jump -0.107 mm at elbow 41.9°
+forearm +50°: biceps_long: largest jump -3.409 mm at elbow 48.7°
+forearm +50°: biceps_short: largest jump -1.848 mm at elbow 44.6°
+forearm +60°: biceps_long: largest jump -5.544 mm at elbow 50.9°
+forearm +60°: biceps_short: largest jump -3.841 mm at elbow 47.1°
+forearm +70°: biceps_long: largest jump -7.873 mm at elbow 53.0°
+forearm +70°: biceps_short: largest jump -6.052 mm at elbow 49.4°
+forearm +80°: biceps_long: largest jump -10.403 mm at elbow 54.9°
+forearm +80°: biceps_short: largest jump -8.465 mm at elbow 51.4°
+=== models/arm/variants/mean-bones/arm.json (held-kilogram motion)
+no path jumps or fails along the motion
