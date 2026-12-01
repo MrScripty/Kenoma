@@ -4522,6 +4522,20 @@ Branch `worktree-agent-abda9ac0260abb7cd` from `main`, fast-forwarded to `featur
   - roadmap (elbow cartilage row);
   - registry: `bottlang2000`'s note (the axes' definition).
 
+## 2026-12-01 — Hand round H2w: the thumb's extrapolated strengths; the curl past its start; the workspace's untraced pass
+
+Branch `worktree-agent-aa024658ac52bb8e9`, fast-forwarded to `feature/accurate-arm-baseline` at `3b6b5f0a` (H2v, J27, ST6 merged). Report: `reports/hand-h2w.md`. No helper. Own `target/`, measure profile, cargo `-j 2`, `nice -n 10`, one run at a time, 45 W, under contention.
+
+- **Thumb capacities of 10¹²–10¹⁸ N (H2v's question 2)**: only in `hand_h2_grip`'s T-P4/T-P5 (to l 3.45, adductor oblique 7.9 × 10¹⁸ N; FPB deep, adductor transverse, APB next) and, mildly, T-P3 and the li2003 report (l ≤ 1.65). Cause: `deflected`'s full Newton steps on the CMC's measured (Euler) angles jumped to other branches (coordinates −215°, −564°, +580°). **Fixed**: steps ≤ 2° (`DEFLECTION_STEP`), an error if not met. Left: l 2.08 (1.5 × 10⁷ N) where the three CMC laws sit at their measured ends together (−32.5°, 28.7°, 49.0°), a combination `kalshoven2024` did not measure (each range with the others locked).
+- **Choice**: flag, not cap (M2's rule; no measurement past l 1.344). `outside_measured`: a CMC measured angle outside Kalshoven's range, the thumb MCP/IP outside range, or an LP muscle past l 1.344 (`common::lp::beyond_measured`); a flagged reading cannot pass T-P3, T-P4, T-P5 or the pinches. `capacity` bit-identical.
+- **Hand tests re-run** (ignored included): **no verdict changed; no fault pass exposed.** Moved: T-P4 5,557 → 5,668 N² (−1.95 → −1.93 SD; 39 of 72 directions flagged), T-P5 2,800 → 3,108 N² (−1.77 → −1.70 SD, 50.4 → 54.8 %; 48 flagged). T-P3, li2003, pinches: numbers unchanged (two T-P3 misses and li2003's deflected abduction flagged). `hand_h2`, `hand_h2k`, `hand_lp`, `grasp`: identical.
+- **`hand_h2_curl`**: fails identically on `d358d057` (before H2v's merge); present since H2d (its report saw the 1.0000001). Cause: `tr_bdf2`'s forward-difference Jacobian nudged the 10 saturated activations (clamped to 1) to 1 + 10⁻⁷, refused by the muscle model. **Fixed** in `biomech::integrate::difference_jacobian`: a column whose forward point leaves the domain is taken backward; the derivative's check unchanged; unit test added. The curl now runs: to 10 ms, 542 steps (6 rejected), stray 0.003°, margin 1.65; steps ~18 µs (H1 ~240 µs), so a whole run is ~17 h: not run, verdict not known. `KENOMA_CURL_UNTIL` added for bounded diagnoses (a bounded run never passes).
+- **The untraced pass (J27, H2v)**: GPU2's `biomech_cuda` `cholesky::a_shift_on_the_device_is_the_shift_on_the_host` (`75a1dbb5`, merged `b630cd0a`); J26's run predated GPU2's merge on its branch. Settled by comparing the J26 and H2v workspace logs test by test (`tools/research/h2w/diff_workspace_logs.py`).
+- **Workspace** (measure, 4 test threads): base `3b6b5f0a` **1,567 passed, 54 failed, 149 ignored** (J26 + H2u + J27 + ST6's one unit test + GPU2's one + H2v, every difference named); after **1,568 / 54 / 149** (+ the new `integrate` unit test). `biomech_labs` 330 / 4 / 5 (as H2v).
+- **Checks**: clippy (`biomech`, `biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; rustfmt clean on the changed files; `arm_builder --check` and `--volume --check` pass, `arm.json` unchanged; `sources.py check` 2,642 ok; book built (usual warnings); labcheck 113, 0 failed. Proofs not touched. After merging J28 (`bbf0dd3d`; append-only conflicts, both kept): `arm_builder` checks pass, `hand_h2` 11 / 1, sources 2,642 ok.
+- **Owner questions**: a coupled CMC restraint once the combined ranges are measured; the H2 curl's 17-hour run (overnight, or after a solver lane).
+- **Records**: `data-requests.md` 1.H2w; `book-pass-numbers.md` "H2w"; roadmap (hand H2w); chapters `arm/thumb.md`, `arm/fingers.md`, `accuracy/disagreements.md`.
+
 ## 2026-12-01 — Joint round J28: a measured ulna, staged; J26's forearm-axis check read signed
 
 Branch `worktree-agent-a037cb86a52a53ff0` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `3b6b5f0a` (J27 and H2v merged). Report: `reports/joints-j28.md`. No helper. Own `target/`, `measure` profile, `-j 2`, 4 test threads, one run at a time, 45 W, under contention; no wall times compared.
@@ -4537,6 +4551,45 @@ Branch `worktree-agent-a037cb86a52a53ff0` from `main`, fast-forwarded to `featur
 - **Recommendation**: keep it staged; the default swap goes with the set (the lead's decision). Lead question: trace the lab's weight curl and the lost rest pose on the reshaped arm before adopting either variant. No owner question.
 - **Checks**: workspace (measure, off) **1,566 passed, 55 failed, 149 ignored** (J27 1,560 / 54 / 149; J28 +1 pass, the J26 check pass → fail; the other +6 passes H2v's and the base's, not traced by name); clippy (`arm_builder`, `biomech_arm`, `biomech_labs`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,642 ok (six `[ulna_shape]` entries in `register/arm.toml`); book built; labcheck 113, 0 failed.
 - **Records**: `data-requests.md` 1.J28; `book-pass-numbers.md` "J28"; roadmap (elbow cartilage row). No new registry entries.
+
+## 2026-11-30 to 2026-12-01 — Tissue round 22: the volume rebuilt, the relaxation checked, body cubes flagged, 5 mm, the forearm balanced, the curl re-recorded, ECRB's curl
+
+Lane T (`reports/tissue-round22.md`). Base `239910ca` (S1), merged as the base moved: H2q/R44a, R45a, own-mesh stage 4b
+and H2r–H2t, E2/J21/GPU1, J22, E4/J23/J24, PR #26, and finally `845536a7` (H2w, J26–J28, ST5, ST6, GPU2). Generated
+files of every conflict rebuilt by the builders.
+- **Step 0:** `arm_volume` and `arm_builder --volume` re-run (NV4's nerves, the base's wrist and LG1's ligaments): 57
+  labels' volumes changed (abductor pollicis brevis −3.7 %, flexor retinaculum +25 %). Found: the volume path's
+  constructed coronoid tip jumped 6 mm and moved brachialis's footprint (484 → 325 mm²); reported.
+- **Step 1, a builder fault:** over nine stages the relaxation's pressure updates drove the long head of triceps deeper
+  into the lateral head (to 2.89 mm) and the shapes were written unchecked. `tissue_overlap::relax` now checks its
+  tolerance and refines the stages (`refined_stages`, up to `MOST_STAGES`; twelve: 0.31 mm); as built long in lateral
+  2.89 → 0.04 mm; brachialis in pronator teres 1.14 mm by the exact measure (coarse atlas triangles), gone after
+  settling. A vertex push-out tried first folded the coarse surface; dropped. New diagnostic
+  `measure_where_one_body_lies_inside_another_as_built`.
+- **Step 2:** `passive_range::body_beyond_measured` (volume beyond l 1.344, passive fibre force and its extrapolated
+  part, active fibre force); printed at the curl's end and by the turning measurement; test added.
+- **Step 3:** three heads vs `murray2002` 23.5 mm (8 mm) / 22.2 mm (5 mm) at 30°, both pass, not converged; on E4's
+  model (Fig. 5 too) passes to 120° on this round's shapes (E4 had stopped at 90° on the old ones). Spindles: coarse-cube
+  loss is discretisation (per-cube hold +0.08 on 7.5 mm, +0.01 on 5 mm). Relaxed lateral triceps alone at 110°: 25.0 N
+  on 8 and 5 mm, fibres 18 N of it.
+- **Step 4:** `tissue_elbow::Forearm` (Balanced default since the curl met): the controller balances
+  `forearm_pronation`; the tissue skeleton still holds it (not done: one-coordinate `TissueElbow`). LS1's four tests
+  unchanged (fail; they do not use the curl's controller). Σa² stays.
+- **Step 5:** the default curl met in four runs as the base moved; **recorded on E4's base**: 0.08° off, stray 1.48°,
+  contact 0.39 / 0.40 / 0.39 mm, 19,602 iterations; BA/BL 1.31, BR/BL 0.76 (held: 1.61, 1.13); relaxed lateral
+  triceps 42.5 N against its line's 9.5 N (20.6–46.9 N over the four models).
+- **Step 6:** ECRB's curl **meets every check** on E4's base, twice (identical: the curl is deterministic): 0.12°,
+  stray 1.23°, contact 0.40 / 0.69 / 0.72 mm (ECRL in ECRB), 18,905 iterations (0.96 of the default's). **Not made
+  default**: 32 readers of the default tissue (recording, replay, nerves, five laboratories) would change; proposed as
+  its own slice.
+- **Step 7:** the vein sweep's 90→120° failure read from NV4's log (not re-run): the turn met the 400-iteration cap;
+  89–91 % of exact Newton steps had failed and been replaced by clipped steps on the way.
+- **Re-pinned (model-own):** `interfaces_remesh` (the laboratory rebuilds the relaxed long head of biceps; 2,328
+  triangles; the worked example's 5 % → 6 %), the chapter's quotes with it.
+- **Checks:** workspace 1,570 / 57 / 150 (then the remesh laboratory re-pinned: 56 failures expected); this round's
+  named in the report (section 8); clippy, rustfmt, `arm_builder --check`, `--volume --check`, `arm_volume --check`,
+  sources (2,642), book, labcheck (113, 0 failed) pass. Book: the curl's chapters, load sharing, disagreements, limits,
+  attachment, remeshing; book-pass items listed.
 
 ## 2026-12-01 — Own-mesh stage 5: the mean-bones set evaluated as the candidate default
 

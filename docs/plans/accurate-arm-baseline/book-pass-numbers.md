@@ -3031,6 +3031,32 @@ old rule's." The table itself is unchanged (per-brick numbers).
 - `tissue/elements.md` ("one volume ratio for each brick") could point on to the aggregate's.
 - Glossary: no new term; **aggregate** (`glossary/accuracy.md`) could add "which keeps one volume rule".
 
+## From tissue round 22 (the volume rebuilt, the relaxation checked, body flags, 5 mm, the balanced forearm; `reports/tissue-round22.md`)
+
+**Done in this round** (quotes from the re-recorded curl, report section 5, and sections 3–4):
+- `tissue/muscle-3d.md`: the curl's checks (0.08°, 1.48°, 0.39 / 0.40 / 0.39 mm), the controller's shortfall −15.3 N·m,
+  the "Re-recorded (30 November 2026)" paragraph (relaxed lateral triceps 42.5 N against 9.5 N; fibres about 13 N of
+  it, 4 N extrapolated, flagged), the summary bullet.
+- `arm/whole-arm-3d.md`: the same checks, 19,602 iterations, 7,666 s; end activations 0.489 / 0.373 / 0.231 / 0.284 /
+  0.139, brachialis 152.7 N; new bullet "The forearm held by its muscles" (1.31 and 0.76 against 1.61 and 1.13);
+  "Two passive curves" replaced by "One passive curve, one arm, a stiffer body".
+- `accuracy/disagreements.md`: the printed mismatch (42.5 N against 9.5 N; alone 25 N on 8 and 5 mm) and the shortfall
+  −15.3 N·m.
+- `arm/limits.md`, "Two passive curves": bodies flagged too; 42.5 N against 9.5 N.
+- `muscle/load-sharing.md`: the curl's ratios with the forearm balanced (1.31, 0.76; LS1's 1.29, 0.62); the held and
+  balanced joints paragraph.
+- `tissue/attachment.md`, the leverage bullet: the three heads 23.5 mm (8 mm) and 22.2 mm (5 mm) at 30°, not yet
+  independent of the cubes.
+
+**Not yet updated (for the book lane):**
+- `arm/vessels.md` and `arm/nerves.md`, if they quote the volume's labels: abductor pollicis brevis 7.23 → 6.96 cm³,
+  flexor retinaculum 1.02 → 1.27 cm³ (report section 0).
+- `solving/line-and-tissue.md`, wherever the curl's controller is said to hold the forearm's turn: it balances it since
+  this round; the skeleton the tissue moves still holds it.
+- `muscle/force-length.md` ("which passive curve"): the bodies' cubes beyond l 1.344 are flagged at the curl's end
+  (pronator teres 22 % of its volume; every body some).
+- ECRB's curl (report section 6) where `solving/line-and-tissue.md` says ECRB stays staged.
+
 ## H2r — hand round H2r (the finger flexors' measured wrist levers and operating lengths; H1's PIP and DIP excursion; `reports/hand-h2r.md`)
 
 **Model values changed.**
@@ -3546,6 +3572,20 @@ For the book lane (not done here):
 **Still to do:**
 - **`joints/surfaces.md`** and J26's still-to-do items stand.
 - **A figure** (optional): each donor's b1 and b2' with the atlas and the mean bones, from `tools/research/j27/out_axis_shaft.json`.
+
+## H2w — hand round H2w (the thumb's extrapolated strengths; the curl past its start; `reports/hand-h2w.md`)
+
+**Model values changed: none** (`arm.json` unchanged). Test-side and solver changes only: the CMC deflection search's branch guard, the thumb readings' flags, the Jacobian's inward column.
+
+**Done:**
+- **`arm/thumb.md`**: the check table's T-P4 (5,668 N², −1.93 SD; 39 of 72 directions flagged; the base's 5,557 given, since the chapter's 5,704 was stale) and T-P5 (3,108 N², 54.8 %, −1.70 SD; 48 flagged; the base's 2,800); new paragraph *Readings beyond the measured ranges* in *The joint's own restraint* (the branch jumps, 8 × 10¹⁸ N, the corner at −32.5° / 28.7° / 49.0°, l 2.08); a *What is next* bullet (the base's ranges together).
+- **`arm/fingers.md`**: the curl's row (starts; not run to its end; not known) and *The curl* rewritten (the Jacobian's nudge to 1.0000001; 10 ms numbers; 18 µs against 240 µs steps; about 17 hours); one sentence in *How the strength tests are solved* on the flags.
+- **`accuracy/disagreements.md`**, the staged thumb's T-P4/T-P5 line (it still quoted H2o's 7,218 and 3,274 N²): 5,668 and 3,108 N², and the flags.
+
+**Still to do:**
+- **`arm/limits.md`**, the line on the two passive curves (line 77): the strength tests too now say which readings rest on a muscle past 1.34 (the staged thumb's, hand round H2w).
+- **`accuracy/evidence.md`**: a method note: a numerical stop read as physiology (the curl's t = 0) and a solver landing on another branch of its angles (the thumb's deflection) are faults of the method, found by tracing the number back to its first wrong step.
+- **`muscle/force-length.md`**, after the measured-range bullet: the strength tests now flag, as the dynamic tests do, a muscle past l 1.344.
 
 ## J28 — joint round J28 (a measured ulna, staged; J26's forearm-axis check read signed; `reports/joints-j28.md`)
 

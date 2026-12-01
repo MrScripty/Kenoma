@@ -2333,6 +2333,7 @@ fn build_from(
             contact_before: worst,
             contact_after: worst,
             stages: 0,
+            attempts: Vec::new(),
         }
     } else {
         let stages = if options.contains(tissue_overlap::EARLIER_STAGES_OPTION) {
@@ -2340,7 +2341,17 @@ fn build_from(
         } else {
             tissue_overlap::STAGES
         };
-        tissue_overlap::relax(arm, &provisional, &fixed, &kept, &atlas_meshes, stages)?
+        // The earlier model is rebuilt as it was, without refining.
+        let refine = !options.contains(tissue_overlap::EARLIER_STAGES_OPTION);
+        tissue_overlap::relax(
+            arm,
+            &provisional,
+            &fixed,
+            &kept,
+            &atlas_meshes,
+            stages,
+            refine,
+        )?
     };
     let mut separation_notes = Vec::new();
 
@@ -2826,6 +2837,27 @@ fn build_from(
     for note in &separation_notes {
         report.push_str(note);
         report.push('\n');
+    }
+    if separated.attempts.len() > 1 {
+        let tried: Vec<String> = separated
+            .attempts
+            .iter()
+            .map(|(stages, (bone, body))| {
+                format!(
+                    "{stages} stages: {:.2} mm in bone, {:.2} mm in another body",
+                    bone * 1e3,
+                    body * 1e3
+                )
+            })
+            .collect();
+        let _ = write!(
+            report,
+            "\nThe balance must end within its tolerance (tissue round 22): where it does not, \
+             the stages are made finer by a third and the relaxation is begun again from the \
+             atlas shapes. Tried, as the contacts measure it at the end: {}. The shapes above are \
+             the last.\n",
+            tried.join("; ")
+        );
     }
     if !septum_notes.is_empty() {
         let _ = write!(
