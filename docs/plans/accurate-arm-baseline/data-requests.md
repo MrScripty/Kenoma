@@ -725,6 +725,17 @@ Listed, not sent. The dish's curvature is now derived from its measured depth (`
 | medium | Giannicola G et al. (2023), Eur J Trauma Emerg Surg, doi 10.1007/s00068-022-02053-3 | The capitellum's sagittal and transverse radii (10.7 and 13.0 mm, 24 M / 26 F) by sex: a toroidal capitellum in place of the sphere | J23 2.3 | library |
 | medium | A new measurement: the distance of the forearm's pronation-supination axis from the capitellum's centre in living or fresh elbows, both sexes | Whether the model's 3.31 mm (the seated atlas) is anatomical; it sets how the radial head rises and falls on the capitellum as the forearm turns | J23 4 | a kinematics group (CT or MRI in several rotations) |
 
+### 1.J24 From joint round J24 (the radius through forearm rotation; the forearm axis's proximal point from `oki2019`; `joints-j24.md`)
+
+Listed, not sent. The axis now passes 0.4 mm behind the radial head's centre (`oki2019`, abstract). The capitellum's place against the axis, front to back, is the round's largest unexplained part of `geyer2025`'s offset; 1.J23's new-measurement row stands.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Oki S et al. (2019), Surg Radiol Anat 41:423, doi 10.1007/s00276-018-2131-0 (`oki2019`) | The axis's offsets from the radial head's centre and the ulnar fovea with SDs, the rotation the centre was read in, the subjects' sex, and the proximal-radius line's angle: the axis's proximal point from full text, and a like-for-like line for T5 | J24 2.3 | library |
+| high | Galik K et al. (2007), J Hand Surg Am 32:1218, doi 10.1016/j.jhsa.2007.06.008 (`galik2007`) | The axis's front-to-back place against the capitellum's centre (the abstract gives 1.4 ± 1.9 mm medial only), the head's 2.1 mm path under tendon loads, donors' sex | J24 2.3 | library |
+| medium | Hackl M et al. (2015), J Hand Surg Am, doi 10.1016/j.jhsa.2015.04.029 | How "the long axis of the proximal radius" is drawn in `geyer2025`'s and `vieider2026`'s method: which stretch of the radius, so that T5 reads the same line | J24 2.1 | library |
+| medium | Baeyens JP et al. (2006), Clin Biomech 21 Suppl 1:S9, doi 10.1016/j.clinbiomech.2005.09.008 (`baeyens2006`) | The radial head's path on the ulna through the arc, by direction (posterior to anterior), in 3 women: a second target beside `kim2011`'s size | J24 2.2 | library |
+
 ### 1.E3 From elbow round E3 (every forearm muscle against Ettema's strings; the triceps's lever against angle; `elbow-e3.md`)
 
 Listed, not sent. `sugisaki2010` and `an1981` stay where E1 and R50a listed them (still closed; E3's helper found no open copy of either).

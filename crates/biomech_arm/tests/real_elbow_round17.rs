@@ -149,9 +149,13 @@ fn the_olecranon_meets_its_fossa_a_few_degrees_beyond_straight() -> TestResult {
     // Joint round 18: with the anterior capsule in the default elbow, just
     // taut at straight, the balance at -2.8° stalls at 1.5e-9 J against the
     // default 1e-9 J (1.5 µN over 1 mm); 1e-8 J (10 µN) is a thousandth of
-    // the 0.01 N this test counts as contact.
+    // the 0.01 N this test counts as contact. Joint round J24: with the
+    // radius turning about the measured axis (0.4 mm off the head's centre)
+    // the balance at -2.2° stalls at 2.0e-8 J; 1e-7 J (100 µN over 1 mm) is
+    // still a hundredth of that contact threshold. A solver setting, not the
+    // measured band (cdc-normal-rom), which is unchanged.
     let settings = biomech::joint::statics::StaticSettings {
-        tolerance: 1e-8,
+        tolerance: 1e-7,
         ..Default::default()
     };
     let mut q = DVector::zeros(elbow.arm.coordinates.len());

@@ -3356,3 +3356,18 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 - The bullets above it in *The seated elbow in the cadaver rigs* (Markolf free 75.3 %, Roth released 0.68, Solitro's neutral zone 1.67°, "10 of 12" areas) are joint rounds 17-18's. On the corrected dish they read 75.2 %, 0.47 (past the bound), 1.35° and 12 of 12 (`reports/joints-j23.md` section 2.4); the J23 bullet states the new ones, and the older bullets should be folded into it at the next book pass.
 - `joints/surfaces.md`, *The seated elbow*: it lists three ways the seated surfaces differ and does not mention the dish. Add the 20.6 mm dish (17.7 mm across) there.
 
+## J24 — joint round J24 (the radius through forearm rotation; the forearm axis's proximal point from `oki2019`; `reports/joints-j24.md`)
+
+**Done:**
+- **`joints/forearm-rotation.md`**:
+  - *A worked example*: the closing paragraph rewritten; `oki2019`'s 0.0 / 0.4 mm and `vanloon2025`'s 0.51 mm; 0.78 mm of orbit at 0.4 mm (derived).
+  - *The head's play, fitted*: a J24 paragraph (the orbit was in the reading only; about 2 mm of it front to back, derived; the head's own travel 0.89 mm unloaded and 1.39 mm at 10 N, backwards; `real_elbow_round4::t5_head_travel_with_the_muscles_acting`).
+  - The evidence table's head-travel row; the first summary bullet.
+- **`joints/real-elbow.md`**, *A law that stiffens as cartilage does*: three J24 bullets (Geyer's −1.87 mm taken apart, from `real_elbow_round3::t5_sagittal_radiocapitellar_offset_against_geyer`: the axis 1.5 mm in front at neutral, the 7.2° neck line, the 1.7 mm push back; `schamberger2024`, `vieider2026`, `sandman2016`; the fit rotation and the 3.8 mm offset from `elbow-seated-report.md`; the stiffening law's T6h 51.2 → 43.3 mm² and T3o 52.8–57.1 → 40.1–44.8 %).
+
+**Still to do:**
+- `joints/real-elbow.md`, the cadaver-rig table: Kahmann's row quotes joint round 18's 63.2 %. On J24's model T4k reads 66.7 % at 1,000 N in 60° of pronation, past the law's bound (radial head 67.2 %), so the row should say it fails on validity (as since J23). Markolf: free 75.1 %, held 67.0 %, varus 20.8 % read with the ulna at 78.1 % (`real_elbow_round9`).
+- `joints/forearm-rotation.md`, the evidence table: Smithson's mean share 64.1 % (was 69.3 %), 12 of 12 ulnar areas (was "10 of 12"), Roth's released secant 0.51 past the bound (was 0.68), Markolf free 75.1 %, Kahmann 66.7 % past the bound (`real_elbow_round9`, J24).
+- `joints/surfaces.md`, *The seated elbow*: the forearm axis passes 0.4 mm from the head's centre (J24); the dish's axis is 18.9° off the forearm axis, the capitellum's centre 3.82 mm off the head's line, the radius slid 0.82 mm (`elbow-seated-report.md`).
+- `accuracy/disagreements.md`, *The seated elbow in the cadaver rigs*: Geyer's offset against Schamberger, Vieider and Sandman (radius 0.4–1.8 mm behind the capitellum's centre); the model's axis about 2.5 mm in front (J24 section 2.1).
+
