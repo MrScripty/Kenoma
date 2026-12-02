@@ -14,6 +14,18 @@ use crate::tissue::mesh_contact::SamplePoint;
 use crate::tissue::newton::Factorisation;
 use crate::tissue::solid::SolidError;
 
+/// The guard of a searched layer slide the other way round
+/// ([`CoupledTissue::add_searched_layer_slide`]).
+#[derive(Clone, Copy, Debug)]
+pub struct LayerGuard<'a> {
+    /// The lower side's nodes, each with the area it stands for (m²).
+    pub lower: &'a [(usize, f64)],
+    /// The upper side's triangles, turned toward the lower side.
+    pub upper: &'a [[usize; 3]],
+    /// How far a node may pass through before the guard acts, metres.
+    pub depth: f64,
+}
+
 impl CoupledTissue {
     /// Adds a layer body (`body`, nodes and no bricks, as
     /// [`crate::tissue::membrane_body::body`] makes) carrying `parts` to the
@@ -82,6 +94,75 @@ impl CoupledTissue {
         law: InterfaceLaw,
         reach: f64,
     ) -> Result<usize, CoupledError> {
+        let mut interface = self.layer_interface(body, upper, lower, law, reach)?;
+        let group_index = self.place[body].0;
+        if matches!(law, InterfaceLaw::Sliding(_) | InterfaceLaw::Touching) {
+            interface.renew(&self.groups[group_index].x)?;
+        }
+        let paired = interface.points.len();
+        self.push_layer_slide(body, interface);
+        Ok(paired)
+    }
+
+    /// [`Self::add_layer_slide`] with ST7's fix for a slide that is not small
+    /// (soft-tissue round ST8): each point's closest point on `lower` is
+    /// searched in every evaluation of the energy ([`SharedInterface::held`]
+    /// `None`, however far: a tied point is never let go), so the surface's
+    /// own shape holds the slide, and never renewed between solves; with
+    /// `folds` the tied normal's stiffness at the faceted surface's edges and
+    /// corners ([`SharedInterface::folds`], opt-in). With `guard`, the lower
+    /// side is also kept from passing up through the upper side: its nodes
+    /// `guard.lower` (each with the area it stands for) against the upper
+    /// side's triangles `guard.upper` (the body's own nodes, turned toward
+    /// the lower side) by frictionless contact that acts only once a node
+    /// is `guard.depth` through (the one-way tie let the lower side's folds
+    /// through, ST7). Returns how many nodes were paired each way.
+    pub fn add_searched_layer_slide(
+        &mut self,
+        body: usize,
+        upper: &[(usize, f64)],
+        lower: &[[usize; 3]],
+        law: InterfaceLaw,
+        folds: bool,
+        guard: Option<LayerGuard<'_>>,
+    ) -> Result<(usize, usize), CoupledError> {
+        let searched = |mut interface: SharedInterface| {
+            interface.held = None;
+            interface.folds = folds;
+            interface.settings.reach = f64::INFINITY;
+            interface
+        };
+        let interface = searched(self.layer_interface(body, upper, lower, law, f64::INFINITY)?);
+        let paired = interface.points.len();
+        self.push_layer_slide(body, interface);
+        let mut guarded = 0;
+        if let Some(guard) = guard {
+            let mut interface = searched(self.layer_interface(
+                body,
+                guard.lower,
+                guard.upper,
+                InterfaceLaw::Touching,
+                f64::INFINITY,
+            )?);
+            for point in &mut interface.points {
+                point.rest_gap = -guard.depth;
+            }
+            guarded = interface.points.len();
+            self.push_layer_slide(body, interface);
+        }
+        Ok((paired, guarded))
+    }
+
+    /// The interface of body `body`'s nodes `upper` on its triangles
+    /// `lower`, paired in the present shape within `reach`.
+    fn layer_interface(
+        &self,
+        body: usize,
+        upper: &[(usize, f64)],
+        lower: &[[usize; 3]],
+        law: InterfaceLaw,
+        reach: f64,
+    ) -> Result<SharedInterface, CoupledError> {
         let count = self.bodies.len();
         if body >= count || !self.layers.iter().any(|(b, _)| *b == body) {
             return Err(CoupledError::UnknownBody { body, count });
@@ -125,7 +206,7 @@ impl CoupledTissue {
                 .collect(),
             closed: false,
         };
-        let mut interface = SharedInterface::pair(
+        Ok(SharedInterface::pair(
             &samples,
             patch,
             &group.x,
@@ -134,18 +215,18 @@ impl CoupledTissue {
                 stiffness: self.settings.body_stiffness,
                 reach,
             },
-        )?;
-        if matches!(law, InterfaceLaw::Sliding(_) | InterfaceLaw::Touching) {
-            interface.renew(&group.x)?;
-        }
-        let paired = interface.points.len();
+        )?)
+    }
+
+    /// Holds `interface` as one of body `body`'s slides on itself.
+    fn push_layer_slide(&mut self, body: usize, interface: SharedInterface) {
+        let group_index = self.place[body].0;
         self.slides.push(Slide {
             membrane: body,
             onto: body,
             interface,
         });
         *lock(&self.factorisations[group_index]) = Factorisation::default();
-        Ok(paired)
     }
 
     /// The parts each layer body carries, by body index.

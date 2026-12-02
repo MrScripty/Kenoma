@@ -152,7 +152,9 @@
 //! does, and adds to the tracking's damping. Along the target motion and
 //! in a held pose the reckoning is the same. With it the same run settles:
 //! every joint within 0.02° of the target with a horizon of 20 ms, and
-//! within 0.04° with 40 ms.
+//! within 0.04° with 40 ms. It is the default since tissue round 24 (the
+//! lead's decision after tissue round 22): a controller standing in for a
+//! person should not undo the fibres' own damping of its error.
 
 use std::sync::Arc;
 
@@ -251,8 +253,11 @@ pub struct Tracking {
     /// The muscles' force–velocity damping then acts on the error, as a
     /// muscle's own viscosity does, instead of being undone by the
     /// controller one activation horizon late (see the module's notes on
-    /// the fibres' damping). Off by default; on in the whole arm carrying a
-    /// kilogram (hand round H2t).
+    /// the fibres' damping). Built in hand round H2t for the whole arm
+    /// carrying a kilogram; on by default since tissue round 24 (the lead's
+    /// decision after tissue round 22).
+    /// [`Tracking::with_fibres_at_the_joint_speed`] restores the earlier
+    /// reckoning, to reproduce earlier runs.
     pub fibres_at_the_target_speed: bool,
 }
 
@@ -267,7 +272,7 @@ impl Tracking {
             maximum_activation: 1.0,
             tendons_as_stretched: false,
             stretch_from_present_pose: true,
-            fibres_at_the_target_speed: false,
+            fibres_at_the_target_speed: true,
         }
     }
 
@@ -277,6 +282,18 @@ impl Tracking {
     pub fn with_fibres_at_the_target_speed(self) -> Self {
         Self {
             fibres_at_the_target_speed: true,
+            ..self
+        }
+    }
+
+    /// The same tracking, with each muscle's fibres reckoned to move at the
+    /// speed the joints move (or are predicted to move) with their error
+    /// from the target, as before tissue round 24 (see
+    /// [`Tracking::fibres_at_the_target_speed`]); kept to reproduce earlier
+    /// runs.
+    pub fn with_fibres_at_the_joint_speed(self) -> Self {
+        Self {
+            fibres_at_the_target_speed: false,
             ..self
         }
     }

@@ -22,9 +22,10 @@ use biomech::geometry::bvh::Bvh;
 use biomech::geometry::mesh::TriangleMesh;
 use biomech::model::Tendon;
 use biomech_arm::definition::{
-    ArmDefinition, CapsuleLaw, CapsuleLineDefinition, CarriedPointDefinition, GirdleBoneDefinition,
-    GirdleDefinition, GirdleTendonDefinition, GirdleWrapDefinition, GlidingSurfaceDefinition,
-    PointDefinition, Provenance, Surface as WrapSurface, WrapDefinition, WrapSense,
+    ArmDefinition, CapsuleLaw, CapsuleLineDefinition, CapsuleMembraneDefinition,
+    CarriedPointDefinition, GirdleBoneDefinition, GirdleDefinition, GirdleTendonDefinition,
+    GirdleWrapDefinition, GlenoidFrameDefinition, GlidingSurfaceDefinition, PointDefinition,
+    Provenance, Surface as WrapSurface, WrapDefinition, WrapSense,
 };
 use biomech_arm::girdle::{isb_angles, isb_rotation, Rhythm};
 use biomech_arm::{Arm, Girdle};
@@ -119,6 +120,9 @@ pub struct GirdleSpec {
     /// lines marked `end_of_stretch` are fully taut (shoulder round 2).
     #[serde(default)]
     pub capsule_fit: Option<CapsuleFitSpec>,
+    /// The capsule as one membrane (capsule round C1), staged.
+    #[serde(default)]
+    pub capsule_membrane: Option<crate::capsule_membrane::MembraneSpec>,
     /// The girdle's own muscles (shoulder round 2).
     #[serde(default)]
     pub muscles: Vec<crate::girdle_muscles::GirdleMuscleSpec>,
@@ -169,9 +173,17 @@ pub struct CapsuleSpec {
     #[serde(default)]
     pub toe_strain: Option<f64>,
     /// The band's measured (or derived) length in its first taut posture,
-    /// in millimetres; it places the humeral end.
+    /// in millimetres; it places the humeral end (with the `capsule` stage
+    /// of `[shoulder_sites]` on it is a check, not a fit).
     #[serde(default)]
     pub length_mm: Option<f64>,
+    /// Own-mesh stage 7 (staged, the `capsule` stage of `[shoulder_sites]`):
+    /// the centre of the band's humeral attachment, mm beyond the head's
+    /// own articular margin at `humerus_clock` (the head frame,
+    /// `crate::sites::HeadFrame`), in place of the rule from the glenoid's
+    /// facing direction.
+    #[serde(default)]
+    pub beyond_margin_mm: Option<f64>,
     /// Postures against the scapula (degrees): `abduction` of the humerus
     /// from the glenoid's long axis, `rotation` of its epicondylar axis
     /// from the glenoid's normal about its long axis, internal positive.
@@ -263,8 +275,33 @@ fn centroid(points: &[Vector3<f64>]) -> Result<Vector3<f64>, BuildError> {
     Ok(points.iter().sum::<Vector3<f64>>() / points.len() as f64)
 }
 
+/// The scapula's ISB landmarks AI, TS and AA by R18c's rules (world: x
+/// forward, y up, z right), from the atlas scapula's vertices and the
+/// humeral head's centre.
+pub(crate) fn isb_scapula_landmarks(
+    sv: &[Vector3<f64>],
+    glenohumeral: &Vector3<f64>,
+) -> Result<[Vector3<f64>; 3], BuildError> {
+    let ai = extreme(sv, |v| -v.y)?;
+    let top = sv.iter().map(|v| v.y).fold(f64::NEG_INFINITY, f64::max);
+    let cut = ai.y + 0.55 * (top - ai.y);
+    let ts = extreme(sv, |v| if v.y > cut { -v.z } else { f64::NEG_INFINITY })?;
+    let aa = extreme(sv, |v| {
+        if v.y > glenohumeral.y {
+            (v.z - v.x) * FRAC_1_SQRT_2
+        } else {
+            f64::NEG_INFINITY
+        }
+    })?;
+    Ok([ai, ts, aa])
+}
+
 /// The ISB scapula frame (columns: forward, up, lateral) from AI, TS, AA.
-fn scapula_frame(ai: &Vector3<f64>, ts: &Vector3<f64>, aa: &Vector3<f64>) -> Matrix3<f64> {
+pub(crate) fn scapula_frame(
+    ai: &Vector3<f64>,
+    ts: &Vector3<f64>,
+    aa: &Vector3<f64>,
+) -> Matrix3<f64> {
     let z = (aa - ts).normalize();
     let mut x = (ai - aa).cross(&(ts - aa)).normalize();
     if x.x < 0.0 {
@@ -306,19 +343,7 @@ impl AtlasGirdle {
         let clavicle = Surface::of(atlas, std::slice::from_ref(&spec.clavicle_mesh))?;
         let manubrium = Surface::of(atlas, &[MANUBRIUM.to_string()])?;
         let ribs = Surface::of(atlas, &spec.ribs)?;
-        // ISB landmarks by R18c's rules (world: x forward, y up, z right).
-        let sv = scapula.mesh.vertices();
-        let ai = extreme(sv, |v| -v.y)?;
-        let top = sv.iter().map(|v| v.y).fold(f64::NEG_INFINITY, f64::max);
-        let cut = ai.y + 0.55 * (top - ai.y);
-        let ts = extreme(sv, |v| if v.y > cut { -v.z } else { f64::NEG_INFINITY })?;
-        let aa = extreme(sv, |v| {
-            if v.y > glenohumeral.y {
-                (v.z - v.x) * FRAC_1_SQRT_2
-            } else {
-                f64::NEG_INFINITY
-            }
-        })?;
+        let [ai, ts, aa] = isb_scapula_landmarks(scapula.mesh.vertices(), &glenohumeral)?;
         let cv = clavicle.mesh.vertices();
         let medial = extreme(cv, |v| -v.z)?;
         let lateral = extreme(cv, |v| v.z)?;
@@ -505,7 +530,7 @@ fn mm(v: f64) -> String {
     format!("{:.1} mm", v * 1e3)
 }
 
-fn point_mm(v: &Vector3<f64>) -> String {
+pub(crate) fn point_mm(v: &Vector3<f64>) -> String {
     format!("({:.1}, {:.1}, {:.1}) mm", v.x * 1e3, v.y * 1e3, v.z * 1e3)
 }
 
@@ -749,6 +774,9 @@ pub fn build(
         tendon_slack_lengths: Vec::new(),
         wraps: Vec::new(),
         capsule: Vec::new(),
+        glenoid: None,
+        capsule_membrane: None,
+        capsule_fibre_membrane: None,
         muscles: Vec::new(),
         scapulothoracic: None,
         provenance: girdle
@@ -823,6 +851,7 @@ pub fn build(
                 least_turn: 0.0,
                 ends: Some([0.0, round(arch.length)]),
                 held: false,
+                rims: false,
                 friction: 0.0,
                 cam: None,
             },
@@ -913,14 +942,50 @@ pub fn build(
         girdle.articular_margin_deg
     ));
     let mut capsule_notes = Vec::new();
+    definition_girdle.glenoid = Some(glenoid.frame());
     let scapular = Scapular::new(&glenoid, definition)?;
     let mut taut_lengths = Vec::new();
+    // Own-mesh stage 7 (staged): the humeral ends from the head's own
+    // articular margin (R54a section 3), not from the glenoid's facing
+    // direction; the measured lengths are then checks.
+    let head_frame = if spec.shoulder_stage("capsule") {
+        let (frame, humerus) = crate::sites::HeadFrame::of_model(atlas, spec)?;
+        notes.push(format!(
+            "Capsule (own-mesh stage 7): humeral ends by the head frame, each the outermost bone \
+             on the ray from the head's centre at its clock, its band's centre beyond the \
+             articular margin, and at least 1 mm outside the head's sphere about the joint's \
+             centre ({}). {}",
+            mm(head_radius + 0.001),
+            frame.describe()
+        ));
+        Some((frame, humerus))
+    } else {
+        None
+    };
     for line in &girdle.capsule {
         let start = match line.glenoid_clock {
             Some(clock) => glenoid.rim(clock),
             None => glenoid.coracoid_base(&g)?,
         };
         let end = glenoid.on_head(line.humerus_clock, girdle.articular_margin_deg, head_radius);
+        let measured_end = match (&head_frame, line.beyond_margin_mm) {
+            (Some((frame, humerus)), Some(beyond)) => Some(capsule_end(
+                frame,
+                humerus,
+                line.humerus_clock,
+                beyond * 1e-3,
+                &g.glenohumeral,
+                head_radius + 0.001,
+            )?),
+            (Some(_), None) => {
+                return Err(BuildError::Spec(format!(
+                    "capsule line `{}` needs `beyond_margin_mm` with the capsule stage on",
+                    line.name
+                )))
+            }
+            _ => None,
+        };
+        let end = measured_end.as_ref().map_or(end, |found| found.at);
         let mut defined = CapsuleLineDefinition {
             name: line.name.clone(),
             glenoid: start.map(round).into(),
@@ -956,10 +1021,8 @@ pub fn build(
                 })
                 .collect(),
         };
-        // The line's length in pose `q` with its humeral end `margin`
-        // degrees from the head's articular centre.
-        let length_at = |margin: f64, q: &DVector<f64>| -> Result<f64, BuildError> {
-            let end = glenoid.on_head(line.humerus_clock, margin, head_radius);
+        // The line's length in pose `q` with its humeral end at `end`.
+        let length_with = |end: &Vector3<f64>, q: &DVector<f64>| -> Result<f64, BuildError> {
             let bundle = biomech_arm::path_on(
                 &line.name,
                 &[
@@ -969,7 +1032,7 @@ pub fn build(
                     },
                     PointDefinition {
                         body: "humerus".into(),
-                        at: end.into(),
+                        at: (*end).into(),
                     },
                 ],
                 &[WrapDefinition {
@@ -987,6 +1050,9 @@ pub fn build(
                 .map_err(|error| BuildError::Spec(format!("{}: {error}", line.name)))?
                 .length)
         };
+        // With its humeral end `margin` degrees from the head's articular
+        // centre facing the glenoid (the committed rule).
+        let on_head = |margin: f64| glenoid.on_head(line.humerus_clock, margin, head_radius);
         let mut postures = line
             .taut_deg
             .iter()
@@ -1002,32 +1068,84 @@ pub fn build(
         // Where a band's length was measured, its humeral end is placed
         // along the head so that the band has that length in its first
         // taut posture (bisection; the length grows with the arc).
-        let margin = match line.length_mm {
-            Some(wanted) => {
-                let (mut low, mut high) = (40.0_f64, 110.0_f64);
-                for _ in 0..50 {
-                    let middle = 0.5 * (low + high);
-                    if length_at(middle, first)? < wanted * 1e-3 {
-                        low = middle;
-                    } else {
-                        high = middle;
-                    }
-                }
-                0.5 * (low + high)
+        // With the head frame (own-mesh stage 7) the end is measured and the
+        // length is a check.
+        let (end, placed) = match &measured_end {
+            Some(found) => {
+                let first_length = length_with(&found.at, first)?;
+                // The check, where the length was measured, in the line's
+                // provenance (read by biomech_arm's shoulder_sites test).
+                defined.provenance.push(Provenance {
+                    of: "length in its first taut posture".into(),
+                    kind: "derived".into(),
+                    source: "momma2018".into(),
+                    note: format!(
+                        "{:.2} mm: the line's length in its first taut posture with its humeral end \
+                         by the head frame (own-mesh stage 7: {:.2} h, {:.2} mm beyond the head's \
+                         margin, momma2018's band; clock dekker2020, abstract){}.",
+                        first_length * 1e3,
+                        line.humerus_clock,
+                        line.beyond_margin_mm.unwrap_or_default(),
+                        line.length_mm.map_or(String::new(), |l| format!(
+                            "; the spec's {l} mm is now a check, not fitted"
+                        ))
+                    ),
+                });
+                (
+                    found.at,
+                    format!(
+                        "humeral end at {:.2} h, {:.2} mm beyond the head's margin, {:.1}° from \
+                         its articular axis ({}); {} in its first taut posture{}",
+                        line.humerus_clock,
+                        line.beyond_margin_mm.unwrap_or_default(),
+                        found.from_axis_deg,
+                        if found.moved > 0.0 {
+                            format!("the bone {} inside the sphere, moved out", mm(found.moved))
+                        } else {
+                            format!("on the bone, {} outside the sphere", mm(found.outside))
+                        },
+                        mm(first_length),
+                        line.length_mm.map_or(String::new(), |l| format!(
+                            " against the measured {l} mm (a check, not fitted)"
+                        ))
+                    ),
+                )
             }
-            None => girdle.articular_margin_deg,
+            None => {
+                let margin = match line.length_mm {
+                    Some(wanted) => {
+                        let (mut low, mut high) = (40.0_f64, 110.0_f64);
+                        for _ in 0..50 {
+                            let middle = 0.5 * (low + high);
+                            if length_with(&on_head(middle), first)? < wanted * 1e-3 {
+                                low = middle;
+                            } else {
+                                high = middle;
+                            }
+                        }
+                        0.5 * (low + high)
+                    }
+                    None => girdle.articular_margin_deg,
+                };
+                (
+                    on_head(margin),
+                    format!(
+                        "humeral end {margin:.0}° from the articular centre{}",
+                        line.length_mm.map_or(String::new(), |l| format!(
+                            ", set by its measured length {l} mm"
+                        ))
+                    ),
+                )
+            }
         };
-        defined.humerus = glenoid
-            .on_head(line.humerus_clock, margin, head_radius)
-            .map(round)
-            .into();
+        defined.humerus = end.map(round).into();
         // Zero-load length: the line's length in its strain-free posture
         // where one was measured, otherwise the shortest of its lengths in
         // the postures in which it was measured (or chosen) to become taut.
         let mut shortest = f64::INFINITY;
         let mut lengths = Vec::new();
         for q in &postures {
-            let length = length_at(margin, q)?;
+            let length = length_with(&end, q)?;
             lengths.push(mm(length));
             shortest = shortest.min(length);
         }
@@ -1035,25 +1153,21 @@ pub fn build(
             Some(posture) => {
                 let wanted = |name: &str| posture.get(name).copied().unwrap_or(0.0).to_radians();
                 let q = scapular.pose(&moving_arm, wanted("abduction"), wanted("rotation"))?;
-                Some(length_at(margin, &q)?)
+                Some(length_with(&end, &q)?)
             }
             None => None,
         };
-        let rest_length = length_at(margin, &moving_arm.reference_pose())?;
+        let rest_length = length_with(&end, &moving_arm.reference_pose())?;
         let mut slack_floor = 0.0_f64;
         for posture in &line.slack_deg {
-            slack_floor = slack_floor.max(length_at(margin, &stated_pose(&moving_arm, posture)?)?);
+            slack_floor = slack_floor.max(length_with(&end, &stated_pose(&moving_arm, posture)?)?);
         }
         let shortest = shortest.max(slack_floor);
         defined.zero_load_length = round(strain_free.unwrap_or(shortest));
         taut_lengths.push((line.end_of_stretch, shortest, strain_free));
         capsule_notes.push(format!(
-            "{} (humeral end {margin:.0}° from the articular centre{}) {} at rest, {} in its \
-             taut postures{}, zero-load {}",
+            "{} ({placed}) {} at rest, {} in its taut postures{}, zero-load {}",
             line.name,
-            line.length_mm.map_or(String::new(), |l| format!(
-                ", set by its measured length {l} mm"
-            )),
             mm(rest_length),
             lengths.join(" and "),
             strain_free.map_or(String::new(), |l| format!(", {} where strain-free", mm(l))),
@@ -1061,6 +1175,9 @@ pub fn build(
         ));
         definition_girdle.capsule.push(defined);
     }
+    // Own-mesh stage 7: each line's humeral end and lengths, for the report
+    // (collected since shoulder round 1, not printed before).
+    notes.push(format!("Capsule lines: {}.", capsule_notes.join("; ")));
     // The strain at which a band is fully taut (nourissat2024's angles):
     // that of the bands whose strain-free posture is also measured, given
     // to the bands with only fully-taut angles.
@@ -1224,6 +1341,241 @@ pub fn build(
             fit.external_deg,
             fit.source
         ));
+    }
+
+    // Capsule round C1: the capsule as one membrane between its measured
+    // ends (staged; crate::capsule_membrane).
+    if let Some(membrane) = &girdle.capsule_membrane {
+        let Some((frame, humerus)) = &head_frame else {
+            return Err(BuildError::Spec(
+                "[girdle.capsule_membrane] needs the capsule stage of [shoulder_sites] (the \
+                 humeral ends by the head frame)"
+                    .into(),
+            ));
+        };
+        // Each line's clocks; and (in a construction posture) its strain.
+        let lines = biomech_arm::girdle::capsule_lines(&definition_girdle, &moving_arm.bodies)?;
+        let (mut offsets, mut beyond) = (Vec::new(), Vec::new());
+        for spec_line in &girdle.capsule {
+            if let Some(b) = spec_line.beyond_margin_mm {
+                beyond.push((spec_line.humerus_clock, b));
+            }
+            if let Some(clock) = spec_line.glenoid_clock {
+                let offset = (clock - spec_line.humerus_clock + 6.0).rem_euclid(12.0) - 6.0;
+                offsets.push((spec_line.humerus_clock, offset));
+            }
+        }
+        // The membrane's inputs in construction posture `posture`: the pose,
+        // and the lines' strains there (their zero-load lengths come from
+        // their measured taut postures and do not depend on it), with a note.
+        let inputs_at =
+            |posture: &crate::capsule_membrane::PostureSpec,
+             fibre: bool|
+             -> Result<(crate::capsule_membrane::Inputs<'_>, String), BuildError> {
+                let construction = scapular.pose(
+                    &moving_arm,
+                    posture.abduction.to_radians(),
+                    posture.rotation.to_radians(),
+                )?;
+                let mut strains = Vec::new();
+                let mut anchor_notes = Vec::new();
+                for (spec_line, line) in girdle.capsule.iter().zip(&lines) {
+                    if spec_line.glenoid_clock.is_none() {
+                        continue;
+                    }
+                    let length = line
+                        .path
+                        .state(moving_arm.model.skeleton(), &construction)
+                        .map_err(|error| BuildError::Spec(format!("{}: {error}", line.name)))?
+                        .length;
+                    let strain = length / line.zero_load_length - 1.0;
+                    strains.push((spec_line.humerus_clock, strain));
+                    anchor_notes.push(format!(
+                        "{} {:.2} h {:+.1} %",
+                        line.name,
+                        spec_line.humerus_clock,
+                        strain * 100.0
+                    ));
+                }
+                Ok((
+                    crate::capsule_membrane::Inputs {
+                        arm: &moving_arm,
+                        head: g.glenohumeral,
+                        radius: head_radius,
+                        construction,
+                        strain_anchors: strains,
+                        posture: posture.clone(),
+                        fibre,
+                    },
+                    format!(
+                    "Capsule membrane ({}): the lines' strains in the construction posture, {}° \
+                     of abduction and {}° of rotation (from their measured taut postures; \
+                     interpolated round the clock face for the meridians): {}.",
+                    if fibre { "fibre-reinforced" } else { "isotropic" },
+                    posture.abduction,
+                    posture.rotation,
+                    anchor_notes.join(", ")
+                ),
+                ))
+            };
+        let meridians =
+            |around: usize| -> Result<Vec<crate::capsule_membrane::MeridianEnds>, BuildError> {
+                (0..around)
+                    .map(|k| {
+                        let clock = 12.0 * k as f64 / around as f64;
+                        let glenoid_clock =
+                            clock + crate::capsule_membrane::periodic(&offsets, clock);
+                        let past = crate::capsule_membrane::periodic(&beyond, clock);
+                        let end = capsule_end(
+                            frame,
+                            humerus,
+                            clock,
+                            past * 1e-3,
+                            &g.glenohumeral,
+                            head_radius + 0.001,
+                        )?;
+                        Ok(crate::capsule_membrane::MeridianEnds {
+                            clock,
+                            glenoid: glenoid.rim(glenoid_clock),
+                            humerus: end.at,
+                        })
+                    })
+                    .collect()
+            };
+        // The membrane's torque against external rotation where the lines'
+        // factor was fitted, on each mesh, beside the lines'.
+        let torque_rows = |meshes: &[(String, &CapsuleMembraneDefinition)]|
+         -> Result<Option<String>, BuildError> {
+            let Some(fit) = &girdle.capsule_fit else {
+                return Ok(None);
+            };
+            let rotation = moving_arm
+                .coordinate("shoulder_rotation")
+                .ok_or_else(|| BuildError::Spec("no shoulder rotation".into()))?;
+            let skeleton = moving_arm.model.skeleton();
+            let mut rows = Vec::new();
+            for (label, definition_membrane) in meshes {
+                let sheet = biomech_arm::capsule_membrane::CapsuleMembrane::new(
+                    definition_membrane,
+                    &moving_arm.bodies,
+                    skeleton.link_count(),
+                )?;
+                let mut values = Vec::new();
+                let mut warm: Option<Vec<Vector3<f64>>> = None;
+                for external in [10.0, 30.0, fit.external_deg, 75.0] {
+                    let q = scapular.pose(
+                        &moving_arm,
+                        fit.abduction_deg.to_radians(),
+                        -f64::to_radians(external),
+                    )?;
+                    // Reported, not required: a balance that fails is
+                    // written as failed.
+                    match sheet.joint_forces(skeleton, &q, warm.as_deref()) {
+                        Ok((forces, balance)) => {
+                            values.push(format!(
+                                "{external:.1}° {:.2} ({} iterations)",
+                                forces[rotation], balance.iterations
+                            ));
+                            warm = Some(balance.positions);
+                        }
+                        Err(error) => {
+                            values.push(format!("{external:.1}° not balanced ({error})"));
+                            warm = None;
+                        }
+                    }
+                }
+                // Capsule round C2: and at the reference pose (the silence
+                // check's), from a fresh start.
+                match sheet.joint_forces(skeleton, &moving_arm.reference_pose(), None) {
+                    Ok((forces, _)) => values.push(format!("at rest {:.2}", forces[rotation])),
+                    Err(error) => values.push(format!("at rest not balanced ({error})")),
+                }
+                rows.push(format!(
+                    "{label} ({} triangles) {}",
+                    definition_membrane.triangles.len(),
+                    values.join(", ")
+                ));
+            }
+            Ok(Some(format!(
+                "at {}° of glenohumeral abduction (N·m, positive turns the model's rotation up, \
+                 as the lines' curve above; no factor): {}",
+                fit.abduction_deg,
+                rows.join("; ")
+            )))
+        };
+        let (inputs, anchors) = inputs_at(&membrane.construction_gh, false)?;
+        let built = crate::capsule_membrane::build(
+            membrane,
+            &meridians(membrane.around)?,
+            membrane.along,
+            &inputs,
+        )?;
+        notes.extend(built.notes.iter().cloned());
+        notes.push(anchors);
+        let finer = match membrane.check_mesh {
+            Some([around, along]) => Some(crate::capsule_membrane::build(
+                membrane,
+                &meridians(around)?,
+                along,
+                &inputs,
+            )?),
+            None => None,
+        };
+        let mut meshes = vec![("mesh".to_string(), &built.definition)];
+        if let Some(finer) = &finer {
+            meshes.push(("finer mesh".to_string(), &finer.definition));
+        }
+        if let Some(rows) = torque_rows(&meshes)? {
+            notes.push(format!(
+                "Capsule membrane (isotropic) torque against external rotation {rows}."
+            ));
+        }
+        // Capsule round C2: the fibre-reinforced membrane on the same ends,
+        // regions and joint volume, in its own construction posture. Staged,
+        // it is kept beside the isotropic one; on (a variant), it takes the
+        // isotropic one's place.
+        let mut fibre_built = None;
+        if let Some(fibre) = &membrane.fibre {
+            let (inputs, anchors) = inputs_at(&fibre.construction_gh, true)?;
+            let built = crate::capsule_membrane::build(
+                membrane,
+                &meridians(membrane.around)?,
+                membrane.along,
+                &inputs,
+            )?;
+            notes.extend(built.notes.iter().cloned());
+            notes.push(anchors);
+            let mut checks = Vec::new();
+            for [around, along] in &fibre.check_meshes {
+                checks.push((
+                    format!("{around} × {along}"),
+                    crate::capsule_membrane::build(
+                        membrane,
+                        &meridians(*around)?,
+                        *along,
+                        &inputs,
+                    )?
+                    .definition,
+                ));
+            }
+            let mut meshes = vec![(
+                format!("{} × {}", membrane.around, membrane.along),
+                &built.definition,
+            )];
+            meshes.extend(checks.iter().map(|(label, d)| (label.clone(), d)));
+            if let Some(rows) = torque_rows(&meshes)? {
+                notes.push(format!(
+                    "Capsule membrane (fibre-reinforced) torque against external rotation {rows}."
+                ));
+            }
+            fibre_built = Some((fibre.on, built.definition));
+        }
+        definition_girdle.capsule_membrane = Some(built.definition);
+        match fibre_built {
+            Some((true, on)) => definition_girdle.capsule_membrane = Some(on),
+            Some((false, staged)) => definition_girdle.capsule_fibre_membrane = Some(staged),
+            None => {}
+        }
     }
 
     // Shoulder round 3: the scapulothoracic gliding surface.
@@ -1425,6 +1777,50 @@ impl Arch {
     }
 }
 
+/// A capsule line's humeral end by the head frame (own-mesh stage 7).
+struct CapsuleEnd {
+    at: Vector3<f64>,
+    from_axis_deg: f64,
+    /// How far the bone point lay inside the sphere it was moved out to, m.
+    moved: f64,
+    /// How far outside that sphere the bone point lies, m.
+    outside: f64,
+}
+
+/// The outermost bone on the head frame's ray at `clock` and `beyond` (m)
+/// beyond the articular margin, moved out along the ray, where it lies
+/// inside it, to the sphere of radius `outer` about the joint's centre
+/// `joint` that the capsule line wraps (a path's end must lie outside its
+/// surface; constructed, as the committed rule's 1 mm).
+fn capsule_end(
+    frame: &crate::sites::HeadFrame,
+    humerus: &crate::surface::Bone,
+    clock: f64,
+    beyond: f64,
+    joint: &Vector3<f64>,
+    outer: f64,
+) -> Result<CapsuleEnd, BuildError> {
+    let bone = frame.on_bone(humerus, clock, beyond)?;
+    let direction = frame.direction(clock, beyond);
+    let from_joint = (bone - joint).norm();
+    let (at, moved) = if from_joint < outer {
+        // |c + d t - j| = outer, the larger root.
+        let offset = frame.centre - joint;
+        let b = direction.dot(&offset);
+        let disc = b * b - (offset.norm_squared() - outer * outer);
+        let t = -b + disc.max(0.0).sqrt();
+        (frame.centre + direction * t, outer - from_joint)
+    } else {
+        (bone, 0.0)
+    };
+    Ok(CapsuleEnd {
+        at,
+        from_axis_deg: frame.read(&at).0,
+        moved,
+        outside: (from_joint - outer).max(0.0),
+    })
+}
+
 /// The glenoid (R18c's patch rule, without the connectivity step).
 struct Glenoid {
     centre: Vector3<f64>,
@@ -1491,6 +1887,17 @@ impl Glenoid {
         })
     }
 
+    /// The glenoid's frame as the definition records it (unrounded: the
+    /// postures read from it are the builder's own).
+    fn frame(&self) -> GlenoidFrameDefinition {
+        GlenoidFrameDefinition {
+            centre: self.centre.into(),
+            superior: self.superior.into(),
+            normal: self.normal.into(),
+            head: self.head.into(),
+        }
+    }
+
     /// The direction of a clock position in the glenoid's plane.
     fn clock(&self, hours: f64) -> Vector3<f64> {
         let angle = (hours * 30.0).to_radians();
@@ -1529,111 +1936,31 @@ impl Glenoid {
 }
 
 /// The humerus's posture against the scapula, as cadaver studies of the
-/// capsule state it (nourissat2024, moore2010): abduction is the angle of the
-/// humerus's long axis (head centre to elbow centre) from the glenoid's long
-/// axis pointing down, rotation the angle of the elbow's flexion axis (a
-/// stand-in for the epicondylar axis) from the glenoid's normal about the
-/// humerus's long axis, internal positive, both carried by the moving
-/// girdle.
-struct Scapular {
-    centre: Vector3<f64>,
-    superior: Vector3<f64>,
-    normal: Vector3<f64>,
-    head: Vector3<f64>,
-    elbow: Vector3<f64>,
-    axis: Vector3<f64>,
-}
+/// capsule state it (nourissat2024, moore2010): since capsule round C1 the
+/// reading is `biomech_arm::scapular_posture`, so that tests read the same
+/// postures; this holds it for the glenoid the builder measured.
+struct Scapular(biomech_arm::scapular_posture::ScapularPosture);
 
 impl Scapular {
     fn new(glenoid: &Glenoid, definition: &ArmDefinition) -> Result<Self, BuildError> {
-        let ulna = definition
-            .bodies
-            .iter()
-            .find(|b| b.name == "ulna")
-            .ok_or_else(|| BuildError::Spec("no ulna".into()))?;
-        let joint = ulna
-            .joints
-            .first()
-            .ok_or_else(|| BuildError::Spec("the ulna has no joint".into()))?;
-        let mut axis = Vector3::from(joint.axis).normalize();
-        // Pointing to the lateral epicondyle (world z is to the right).
-        if axis.z < 0.0 {
-            axis = -axis;
-        }
-        Ok(Self {
-            centre: glenoid.centre,
-            superior: glenoid.superior,
-            normal: glenoid.normal,
-            head: glenoid.head,
-            elbow: Vector3::from(ulna.joint_centre),
-            axis,
-        })
+        Ok(Self(biomech_arm::scapular_posture::ScapularPosture::new(
+            &glenoid.frame(),
+            definition,
+        )?))
     }
 
     /// Abduction and rotation (radians, internal positive) in pose `q`.
     fn angles(&self, arm: &Arm, q: &DVector<f64>) -> Result<(f64, f64), BuildError> {
-        let kinematics = arm
-            .model
-            .skeleton()
-            .kinematics(q)
-            .map_err(|error| BuildError::Spec(error.to_string()))?;
-        let body = |name: &str| {
-            arm.body(name)
-                .ok_or_else(|| BuildError::Spec(format!("no body `{name}`")))
-        };
-        let (scapula, humerus) = (body("scapula")?, body("humerus")?);
-        let carry = |b: &biomech_arm::Body, p: &Vector3<f64>| arm.carried(b, p, &kinematics);
-        let c = carry(scapula, &self.centre)?;
-        let superior = (carry(scapula, &(self.centre + self.superior))? - c).normalize();
-        let normal = (carry(scapula, &(self.centre + self.normal))? - c).normalize();
-        let head = carry(humerus, &self.head)?;
-        let elbow = carry(humerus, &self.elbow)?;
-        let long = (elbow - head).normalize();
-        let axis = (carry(humerus, &(self.elbow + self.axis))? - elbow).normalize();
-        // Signed, in the plane of the glenoid's long axis and its normal (the
-        // abduction plane against the scapula), so that nought is reachable.
-        let abduction = long.dot(&normal).atan2(long.dot(&(-superior)));
-        let flat = |v: Vector3<f64>| (v - long * long.dot(&v)).normalize();
-        // The glenoid's normal points from the glenoid to the head, that is
-        // laterally, as the epicondylar axis does in neutral rotation.
-        let (n, e) = (flat(normal), flat(axis));
-        // External rotation turns the lateral epicondyle backwards: about
-        // the long axis pointing down, internal is positive by the right hand
-        // when the axis is reversed.
-        let rotation = (-long).dot(&n.cross(&e)).atan2(n.dot(&e));
-        Ok((abduction, rotation))
+        self.0
+            .angles(arm, q)
+            .map_err(|error| BuildError::Spec(error.to_string()))
     }
 
     /// The model's pose (flexion 0) at abduction and rotation against the
-    /// scapula, found by fixed-point steps.
+    /// scapula.
     fn pose(&self, arm: &Arm, abduction: f64, rotation: f64) -> Result<DVector<f64>, BuildError> {
-        let index = |name: &str| {
-            arm.coordinate(name)
-                .ok_or_else(|| BuildError::Spec(format!("no coordinate `{name}`")))
-        };
-        let (a, r) = (index("shoulder_abduction")?, index("shoulder_rotation")?);
-        let mut q = DVector::zeros(arm.coordinates.len());
-        q[a] = abduction / 0.7;
-        q[r] = rotation;
-        // Which way the scapular rotation turns with the model's.
-        let (_, r0) = self.angles(arm, &q)?;
-        let mut probe = q.clone();
-        probe[r] += 0.1;
-        let (_, r1) = self.angles(arm, &probe)?;
-        let sense = if r1 > r0 { 1.0 } else { -1.0 };
-        for _ in 0..60 {
-            let (found_a, found_r) = self.angles(arm, &q)?;
-            q[a] += (abduction - found_a) / 0.7;
-            q[r] += sense * (rotation - found_r);
-        }
-        let (found_a, found_r) = self.angles(arm, &q)?;
-        if (found_a - abduction).abs() > 1e-3 || (found_r - rotation).abs() > 1e-3 {
-            return Err(BuildError::Spec(format!(
-                "no pose has {:.1}° of abduction and {:.1}° of rotation against the scapula",
-                abduction.to_degrees(),
-                rotation.to_degrees()
-            )));
-        }
-        Ok(q)
+        self.0
+            .pose(arm, abduction, rotation)
+            .map_err(|error| BuildError::Spec(error.to_string()))
     }
 }

@@ -3538,6 +3538,22 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
 - **J25's still-to-do items stand**, because the default seat is J25's.
 
+## ST8 — soft-tissue round ST8 (the front of the upper arm's section; the probe across the limb; the arm's membranous layer; `reports/soft-tissue-st8.md`)
+
+Applied in this round:
+- `arm/skin-and-fat.md` section 6, after the sections' bullets: why the front of the upper arm's section is stiff (the
+  fascia unstretched 316, no septa 561, neither 753 mm/MPa; the closed compartment in plane strain, judged; the 3-D
+  section did not finish; `tools/research/st8/out/ua_a.txt`, `ua_a_3d.txt`); the probe held on its line (MULTIS's
+  protocol; a free probe slides off; the side force across the limb from the probe's own axes, 0.09 / 0.07 / 0.25 /
+  0.26 against the model's 0.26 / 0.15 / 0.27 / 0.23; `out/probe_axes.txt`);
+- section 9: the arm's two fat layers cross from the first balance (slide 6 mm, drift 1.9 mm, crossing 2.9 mm, 3.8 mm
+  straightened; `out/sweep_membranous.txt`) and the fix does not yet balance there;
+- section 10 and the summary.
+
+For the book lane (not done here):
+- `arm/limits.md` ("Fat", "Skin"): the sleeve's membranous layer crosses; UA_A's section stiff for a judged reason.
+- `solving/` could add the free probe on a convex limb as a worked example of an unstable frictionless contact.
+
 ## ST7 — soft-tissue round ST7 (the fat's layers under large slide; MULTIS's probe face; `reports/soft-tissue-st7.md`)
 
 Applied in this round:
@@ -3628,9 +3644,141 @@ For the book lane (not done here):
 - No default number moved this round, so no check table changes.
 - On adoption (stage 5's blocker 10): the about 40 quotes and windows of report section 1.3 (`biomech_labs` `arm.rs`, `arm_catchup`, `arm_nerves`, `arm_part`, `arm_vessels`, `joints.rs`, `joints_ct_fit`; `atlas_forearm`, `atlas_shoulder`, `nerves`), including the weight curl's too-fast move (8.1 → 9.3 N·m short on the set) and the held arm's stray (5.32 → 4.45°; wrist flexion 0.96 → 1.84°).
 
+## OM6 — own-mesh stage 6 (blockers 1–6 of the mean-bones set, worked on the variant; `reports/ownmesh-stage6.md`)
+
+**Done:**
+- **`accuracy/disagreements.md`**, *the biceps's path jumps where the radius's shaft ends*: now tested (`atlas_forearm.rs`); the rim rule built and staged; on the default it removes both jumps and moves no other biceps reading; on the mean bones the end's jump goes and a winding-window jump (up to 10.4 mm) remains.
+- **`arm/bone-shapes.md`**: a stage 6 paragraph after stage 5's (the seat re-applied: Lee 0.44 mm, Kim's earlier pass a fault pass; the biceps's rim rule; the ulnar nerve's strain 8.4 % and slide 12.1 mm; what is not cleared; Pinter's shape on the set withdrawn as a fault pass), and *The swap itself*.
+
+**Still to do:**
+- No default number moved this round (the rim rule is staged), so no check table changes.
+- **When `[shaft_rims]` is turned on in the default** (after tissue round T24): `accuracy/disagreements.md`'s bullet loses "staged" and "until then the new test fails on the default"; **`arm/anatomy.md`'s *Try it by hand* step 4** (the shoulder at the side, raised sideways): latissimus dorsi superior 6.394 → **7.724 mm**, with `biomech_labs` `arm_part::joint_levers_steps_read_as_the_chapter_says` re-pinned (its old path ran through the humerus there). No other quoted number moves (the workspace with the rule on: only that quote and the continuity test change).
+- On adoption of the set (stage 5's blocker 10): `nerves.rs`'s last line in `the_corrected_landmarks_lie_where_the_measurements_put_them` pins R23a's atlas arithmetic (−13.2 mm; −15.9 on the mean bones' landmarks) and becomes variant-aware or is re-pinned with a comment.
+
 ## GPU3 — the matrix kept on the GPU, the fibre laws there, condition numbers, mixed precision (`reports/gpu3-device-resident.md`)
 
 - **`solving/linear-systems.md`, new subsections "Keeping the matrix on the card" and "Thirty-two bits after all?"** (written in the lane): the reduced stiffness kept on the card (12.6 MB back and 9 MB out again per iteration before), the contact blocks the only part of the matrix that crosses, the same states to the last digit on the curl's first 12 steps; the bricks' forces summed and the arm's fibre laws evaluated on the card; copied back per Newton iteration about 21 → under 7 MB (12-step run, base `b630cd0a`, 45 W, CPU contended); condition numbers of the curl's matrices 10⁴ to 2 × 10⁹, about 10⁷ in the middle, 10⁴ to 5 × 10⁶ scaled; the 32-bit factor 1.7 times quicker, the solves nine times slower, 5–6 refinements a solve and one in eight falling back. Re-check if the machine, the model or the back end changes. The summary bullet says the card can keep the matrix between the steps.
 - The subsection "Building the matrix on the card" still says the fibre laws stay on the CPU; that is GPU2's state, and the next subsection says they moved. A later pass could merge the two.
 - `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.41°, 0.64 N·m, 45 N, 0.047 activation) beside GPU1's and GPU2's.
 - No other chapter number changed.
+
+## OM7 — own-mesh stage 7 (the shoulder's measured sites and capsule ends, staged; `reports/ownmesh-stage7.md`)
+
+**Done:**
+- **`arm/anatomy.md`**, after *Coracobrachialis*: a paragraph on the measured attachment sites, built but staged (the deposit's centroids, the head's clock and margin, why they are not the default: teres minor's line through the head).
+- **`arm/shoulder-girdle.md`**, *Built, but not the default*: a bullet on the capsule's humeral ends (the rule not like for like; the staged ends' IGHL lengths 39.2 and 49.1 mm against 47 and 54; the factor 12.10).
+
+**Still to do:**
+- No default number moved this round, so no check table changes.
+- **When the `capsule` stage is flipped:** `arm/shoulder-girdle.md`'s factor of 5.02 (three places: *the capsule* paragraph, *Check against measurement*, *Built, but not the default*) becomes 12.10, and the capsule paragraph's ends and lengths change (report section 3.3); `atlas_shoulder.rs`'s capsule comment (5.02) likewise; the shoulder-girdle lab's worked example is unchanged on the atlas (its test passes with the stage on).
+- **When `head`, `origins` or `shaft` are flipped:** the joint-levers and whole-arm labs' quotes (`arm_part.rs` ×3, `arm.rs` worked example), the held-kilogram windows of `atlas_shoulder.rs` and Holzbaur's two model-own windows (report section 3.1).
+
+## From tissue round 24 (ECRB in the default tissue arm; the fibres at the target's speed by default; the curl re-recorded; `reports/tissue-round24.md`)
+
+**Done in this round** (quotes from the re-recorded curl, report section 5, and the re-pinned laboratories, section 4):
+- `arm/whole-arm-3d.md`: ten bodies (ECRB described: cut at its junction, tendon of origin, 3 mm cubes), 10,289
+  corners, 713 cm³; 21 line muscles; the controller's 31 = 21 + 10; the curl's paragraphs (0.09°, 1.20°, 0.40 /
+  0.68 / 0.70 mm, work, 18,166 iterations, 11,149 s, −14.7 N·m, end activations, ECRB 6.0 N against 5.7, ratios
+  1.31 and 0.76 as before, lateral triceps 46.3 N); the default table dated 1 December 2026; the summary.
+- `tissue/muscle-3d.md`: ten bodies (8,472 nodes, 4,699 cubes, 10,289 corners), 45 pairs, the ECRB–ECRL law; the
+  curl's checks; "Re-recorded (1 December 2026)"; the summary bullets.
+- `solving/line-and-tissue.md`: 21 lines; the worked example (58.1 / 6.4 N·m, 9.9 %; 2.3 / 25.9 N·m at 20°); the
+  run's readings from the new recording (the dated readings kept as one sentence); "The first forearm body" (passed,
+  the default); the cap and belly (78.3 mm², 18.35 cm³); what the model leaves out; the summary.
+- `interfaces/interface-laws.md` ("In the arm"), `muscle/moment-arms.md` (staged, then the default),
+  `accuracy/disagreements.md` (46.3 N; −14.7 N·m), `arm/limits.md` (ten bodies; 46.3 N).
+- `muscle/load-sharing.md`: new paragraph **The fibres' speed** in the controller's steps; the fast lift 0.33°; the new
+  recording's activations (0.363, 0.224, 0.475, 0.277; ratios 1.31, 0.76).
+- `muscle/whole-arm-1d.md` (fast lift: 1.42 J, 0.48°), `joints/real-elbow.md` (the curl table: 0.022° / 0.019°,
+  886 / 1,965 steps, with a note).
+- `solving/inertia.md`, the recording's paragraph: 1 December 2026, ten bodies, 21 lines, 0.09°, 1.20°, 18,166
+  iterations, 11,149 s, 0.40 and 0.68 mm.
+- `README.md`, stage 5's row: ten bodies; within 0.7 mm of one another.
+
+**Not yet updated (for the book lane):**
+- `solving/energy-ledger.md` and `accuracy/convergence.md`, wherever they quote the curl's
+  counts or say nine bodies (not searched line by line this round).
+- `tissue/attachment.md` speaks of "the nine bodies' 19 bound areas": true of the audit it reports; ECRB's origin is
+  a tendon of origin, not a bound area, and could be named there.
+- The stress file's size in `arm/whole-arm-3d.md` is the nine bodies' 8.6 MB with an estimate for the tenth; replace
+  it when a stress file of the new recording is written.
+- A figure (optional): the ten bodies at the curl's end, ECRB highlighted.
+
+## D1 — defaults round D1 (`[shaft_rims]` and the capsule stage of `[shoulder_sites]` on by default; `reports/defaults-d1.md`)
+
+**Done:**
+- **`arm/anatomy.md`**, *Try it by hand* step 4: latissimus dorsi superior 6.394 → **7.724 mm** (model-own; `biomech_labs` `arm_part::joint_levers_steps_read_as_the_chapter_says` re-pinned with a comment: its old path ran through the humerus). OM6's item done. The measured-sites paragraph: the capsule's ends are the default, the muscles' sites staged.
+- **`accuracy/disagreements.md`**, *the biceps's path jumps where the radius's shaft ends*: the rule is the default, the test passes, the latissimus quote named. OM6's item done.
+- **`arm/bone-shapes.md`**, stage 6's biceps line: "(the default since defaults round D1, on both bone sets)".
+- **`arm/shoulder-girdle.md`** (OM7's item done): *The capsule* — the ends from the cartilage's edge by `dekker2020`'s clocks and half `momma2018`'s widths, about 0.25 N·m unscaled (was "about 0.55", which was round 2's), the factor **12.10** on the four tissue-law lines and why it is large (`ciccone2000`, `rainis2012`; derived in the report, section 3.2); *Check against measurement* — 12.10 and the IGHL lengths 39.2 / 49.1 mm against 47 (6) / 54 (7) as a check; *Built, but not the default* — the calibration bullet at 12.10, the unlike-for-like ends bullet removed.
+- **`arm/limits.md`**: the calibrations table row and the eight calibrated values (12.10).
+- `atlas_shoulder.rs`'s capsule comment (12.10).
+
+**Still to do:**
+- The shoulder-girdle lab's step 4 (the capsule at the ends) is qualitative and its test passes; if a later pass quotes the capsule's torque at −80°, take it from the new curve (14.8 N·m at the model's −50°, report section 3.1).
+- `arm/limits.md` or `accuracy/disagreements.md` could add the capsule's stiffness under internal rotation at 90° of abduction (−8.26 N·m at 60°, against −0.34 before), which no check covers.
+- **When `head`, `origins` or `shaft` are flipped:** OM7's list stands.
+
+## C1 — capsule round C1 (the shoulder capsule as a staged membrane; the capsule's end-range checks; `reports/capsule-c1.md`)
+
+**Done:**
+- **`arm/shoulder-girdle.md`**: new closing section *The capsule against its measured range (1 December 2026)*. It gives `southgate2009`'s ranges, the lines' failure (53.9° against 118 ± 22 in neutral; 13.5° at 90°; 8 of 12 readings) and the membrane: built, staged, 3 N·m at 49° with no fit, 26 N·m at rest, 37° at 30° against 140 ± 31.
+- **`arm/limits.md`**: new closing section *The shoulder capsule's factor exceeds its basis (1 December 2026)*: the flag, the arithmetic (662 against about 579 mm²), the measured consequence and what carries the flag.
+
+**Still to do (for the book lane):**
+- `arm/shoulder-girdle.md`'s earlier paragraphs (*The capsule*, *Check against measurement*, *Built, but not the default*, *What this model leaves out*: "The capsule as a sheet. It is six lines with a calibrated cross-section.") predate C1. They should point to the new section, and the *Summary* could add the failed range check.
+- `arm/limits.md`: the list of failing comparisons (*Nine groups of comparisons fail*) and its *Summary* should count the capsule's range check (`shoulder_capsule::the_capsule_lines_rotation_range_against_southgate_2009`), and the calibrations table's row could carry "flagged". This round appended the section and left those lines.
+- `accuracy/disagreements.md` could list the lines' range failure beside the other shoulder disagreements.
+- The shoulder-girdle lab's step 4 (the capsule at the ends) quotes nothing numeric; if a pass quotes the capsule at 90° of abduction, use the lines' 13.5° range.
+- **If the membrane is ever made the default:** every quote of the capsule's moment, the sheet factor's rows in both chapters and the glossary's capsule entry change.
+
+## OM8 — own-mesh stage 8 (the shoulder's paths under the staged sites, the elbow's quotes, the set's blockers; `reports/ownmesh-stage8.md`)
+
+**Done:**
+- **`arm/anatomy.md`**, *Measured attachment sites, built but not yet the default*: the teres minor sentence corrected (stage 7 said its line cuts through the head; it does not: the straight line clears the head, and every free line between its measured ends raises the arm); a paragraph on the parts' own measured sites (latissimus untwisted in the atlas, twisted in the deposit) and the new stage `arm_origins`.
+- **`arm/bone-shapes.md`**, after stage 6's list: *Stage 8* (the nine donors' olecranon reach, 33.4 mm at 30° against Murray's top of 28.0: the default's triceps pass does not count; the head's own radius on the mean bones; what is still not cleared).
+
+**Still to do:**
+- No default number moved this round (every change is staged), so no check table changes.
+- **When `shaft` is flipped:** `arm/anatomy.md` *Try it by hand* step 4: latissimus dorsi superior, "7.724 mm" (D1) on the positive side, goes to the negative side, as the textbook says: −17.12 mm, read on the base before D1 turned `[shaft_rims]` on, so re-read at the flip (re-pin `arm_part.rs` `joint_levers_steps_read_as_the_chapter_says` with a comment; the sentence "Two muscles are on the positive side ..." loses latissimus). `fit_to_person`: M1 raising sideways 0.56 (0.57 pinned; the steps' pair 0.54 / 0.89 against 0.55 / 0.90), read before D1 likewise.
+- **When `origins` is flipped:** step 4's deltoid acromial 24.13 → **25.51 mm**; `fit_to_person` M1 0.60 (0.57 pinned; the pair 0.58 / 0.95).
+- **When `head` is flipped:** step 4's supraspinatus 19.54 → **19.45 mm**; `fit_to_person` M1 0.59 (0.57 pinned; the pair 0.57 / 0.94).
+- **When `arm_origins` is flipped** (model-own quotes; report section 3's table): `arm.rs` the elbow's strength step 16 % (17 %); the weight curl's worked example stops at its start, 7.1 N·m short, so the chapter's example takes a lighter weight or new quotes; `arm_catchup.rs` the bending moment beside the bodies (57.2 N·m pinned); `arm_part.rs` the elbow's bending at the model's size 67.00 (69.80) N·m, biceps long's force 340.1 (355.1) N, biceps short's lever −8.511 (−8.534) mm, the joint-levers chart's label ("46.7 mm, 16.58 N·m"), M1 0.54 (0.57) and the pair 0.53 / 0.86; `joints.rs` the real elbow's flexion levers.
+- With any stage flipped, the held-kilogram windows of `atlas_shoulder.rs` (model-own) take the stage's values (report section 4).
+- **On adoption of the set:** `atlas_arm.rs`'s triceps check becomes an honest failure (the default's pass is a fault pass, report section 5.2); the chapters that quote it as passing say so.
+
+## C2 — capsule round C2 (the shoulder capsule as a staged fibre-reinforced membrane; `reports/capsule-c2.md`)
+
+**Done:**
+- **`arm/shoulder-girdle.md`**: new closing section *The capsule with fibres (2 December 2026)*:
+  - the transverse ratios (3.3, 4.8, abstracts);
+  - Kim's fold-free posture (30°, neutral) and the volume as a check (26.5 against 23.15 ± 3.48 mL);
+  - the results: 3 N·m at 47°, 5.4 N·m at rest, a neutral total of 37° against 118 ± 22, 8 of 12 readings;
+  - the split by part of the law (fibres 0.003 against 3.6 N·m at 30° outward with the arm down).
+- **`arm/limits.md`**: new closing section *The capsule membrane's ratios rest on abstracts (2 December 2026)*: the flag (gap rank 28), Rainis's contrary abstract, the failed checks.
+
+**Still to do (for the book lane):**
+- C1's list stands (the earlier capsule paragraphs of `arm/shoulder-girdle.md` and `arm/limits.md`'s counts predate both rounds).
+- `arm/limits.md`'s list of failing comparisons could add the fibre membrane's two failing checks only if it counts staged models; it does not now (judged: leave it).
+- The glossary could gain *tension field*, *fibre-reinforced* and *transverse ratio* if a pass adds the capsule's membranes to the glossary.
+- Every number quoted is on the committed 72 × 18 mesh; converged values (report section 4) are 5.02 N·m at 54.7° and 4.53 N·m at rest. A chapter that quotes the converged values should say so.
+
+## GPU4 — the contact terms on the GPU (`reports/gpu4-contact-device.md`)
+
+- **`solving/linear-systems.md`, new subsection "Contact on the card"** (written in the lane): the bones' contact, the muscles kept apart and the filler's tethers on the card; 51,600 points read against the bones' grids and 9,300 planes an evaluation, about 60 and 200 pressing, about 900 tethered points; one byte per point back; the bones' and planes' energy, forces and blocks the CPU's to the last digit, the tethers' to the last digit of `tanh`, `exp`, `log1p`; on the curl's first 12 steps an assembly 40–54 ms instead of 70–83, an iteration 148–209 ms instead of 174–272 (10–25 % less); back to the CPU per iteration about 5 MB more (the blocks between bodies), out about 1 MB less. Base `95611bac`, 45 W, CPU contended. Re-check if the machine, the model or the back end changes.
+- `solving/two-runs.md` could add the kept-pair contact check's spread across runs (CPU 0.40–1.30 mm, GPU 0.40–1.23 mm over four bases): a failure of that check on one run is a stalled pressure update, not a property of the back end (report section 1).
+- No other chapter number changed.
+
+## OM9 — own-mesh stage 9 (the shoulder's measured sites on by default; the olecranon's reach check; `reports/ownmesh-stage9.md`)
+
+**Done:**
+- **`arm/anatomy.md`**: the measured-sites paragraph's heading and its "staged" sentence (now the default; `arm_origins` still staged); a new paragraph *What changed in own-mesh stage 9* (the two measured gains, the three honest Ackland failures and why); *Try it* step 4 (25.51 / 20.68 mm; every textbook adductor on the negative side: subscapularis −1.400 / −2.187 / −10.80, latissimus superior −17.12, deltoid −30.49 / −13.78) and step 5 (latissimus inward; deltoid spinal −41.11 mm, 1.87 × the next); *Check against measurement* (four wrong signs, twelve over 20 mm).
+- **`arm/scaling.md`**: the table's shoulder columns (M1–M5 and the mean, 0.73 / 1.25); step 2 (0.60–0.97, 1.17–1.35); *What the table shows* (twelve of 34).
+- **`muscle/whole-arm-1d.md`**: *Leverage at the shoulder* (four wrong signs, twelve over 20 mm, the values, a paragraph on why); *Try it* step 9 (6.525 / 22.08 / 6.614 / −1.937 mm); *Strength at the shoulder* (0.70 / 1.10; pooled 0.93 / 1.15); Ward's sarcomere ranges; the held kilogram's paragraphs (11.40 / 10.53 J, infraspinatus 0.57, middle deltoid 0.40; stretching 0.23°, 11.94 / 11.07 / 0.46 J); the summary bullet.
+- **`arm/shoulder-girdle.md`** *Strength* and **`arm/limits.md`**'s shoulder bullet: the ratios re-read on the new default (they were older than the model before this round; both given).
+
+**Still to do:**
+- `muscle/whole-arm-1d.md` *Strength at the shoulder*: "The front part of the model's deltoid has 7.6 mm of leverage for raising the arm sideways at that height" was not re-read (the abduction lever at 60°).
+- **When `arm_origins` is flipped:** OM8's list stands unchanged (`arm.rs`, `arm_catchup.rs`, `arm_part.rs`, `joints.rs`, the weight curl's worked example; book pass "OM8").
+- **On adoption of the set:** `atlas_arm`'s olecranon-reach check is expected to pass (the mean olecranon 33.7 mm) and Murray's triceps check to fail; the chapters that quote the triceps check as passing should then say so.
+- The glossary could gain *fault pass* if a pass adds it.

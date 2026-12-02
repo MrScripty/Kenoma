@@ -732,6 +732,15 @@ Listed, never sent. 1.ST6's first row (the probes' face geometry) is answered by
 | medium | The probe's position and tilt across the limb during each in vivo trial (the IMU's orientation stream and the Optotrak in vitro), and whether the hand let the probe drift sideways | The model holds the curved probe square to the section's ray and fixed across the limb; on the limb's sections it then carries a side force of 0.16–0.34 of the normal force, against the trials' 0.11–0.18. A probe free across the limb (or tilted as measured) is the like-for-like loading | ST7 3 | the MULTIS team (the `.tdms` streams' orientation channel; CC BY) |
 | low | The probe's gel layer thickness under load, if any was used as a standoff | Whether the face the skin met was the lens or a gel pad over it (not stated in the wiki pages read) | ST7 1 | the MULTIS team |
 
+### 1.ST8 From soft-tissue round ST8 (the front of the upper arm's section; the probe across the limb; `reports/soft-tissue-st8.md`)
+
+Listed, never sent.
+
+| Pri | Item | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | The axes of MULTIS's "probe coordinate system" (`neumann2018`): whether x is the face's thin direction and y the array, as the `.transformed.stl` registration meshes and the trials' moments say, and which way +x and +y point relative to the probe's orientation mark and to the casing's "vertical" and "horizontal" markings (`multis-wiki-invivo`) | The sign of the trials' side force across the limb in anatomical terms, so that the model's side force (held on its line) can be compared in sign as well as in size; ST8 reads the axes from the meshes and moments (derived) and compares magnitudes only | ST8 2.2 | the MULTIS team (Cleveland Clinic) |
+| low | Whether the operator was told to keep the probe square to the skin, or to hold it still across the limb, during the indentation trials (no such instruction is in the in vivo specification) | Whether the model's probe, held on its line along the section's ray, is the operator's; a free probe slides off the limb in the model | ST8 2.3 | the MULTIS team |
+
 ### 1.R50a From R50a (ECRB's elbow lever like for like; `r50a-ecrb-elbow-lever.md`)
 
 Listed, not sent.
@@ -902,6 +911,18 @@ Listed, not sent. Stage 5 ran every check on the mean bones beside the default. 
 | medium | A CT study of the olecranon fossa's depth, by sex (stage 4a's request, kept) | The mean humerus's fossa against measurement: the olecranon's stop (0° on the set) and T4k (blocker 7) | OM5 4 | literature search |
 | medium | The biceps tendon's course round the proximal radius in pronation, MRI or cadaver | Where a shaft wrap should hand the path on, so that the path neither jumps nor cuts the bone (blocker 2) | OM5 3.2 | literature search |
 
+### 1.OM6 From own-mesh stage 6 (blockers 1–6 of the mean-bones set, worked on the variant; `ownmesh-stage6.md`)
+
+Listed, not sent. Blockers 1 and 2 (in the default, staged) were cleared; 5 was placed by its rules and traded one measured check for another; 3, 4 and 6 were traced.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | `keener2010` full text: the triceps tendon's thickness over the olecranon's tip and along its insertion, with sex | Whether half the tendon at its insertion (6.8 mm) is the offset of its line over the tip, the input that puts E4's rule above Murray's arms on a donor-mean olecranon (blocker 3) | OM6 3 | library |
+| high | A study giving the olecranon's depth behind the trochlea and the triceps's moment arm in the same arms, by sex (literature search) | A like-for-like test of E4's rule across olecranon sizes; whether its default pass rests on the atlas's short olecranon (blocker 3) | OM6 3 | literature search |
+| medium | `callaway1997` full text: the anterior bundle's cut gain in valgus at each flexion angle, with its spread and the donors' sex | A band for the cut gain at 120° (the set 0.46°, the test's floor 0.5°, the second-hand mean 3.0°) (blocker 6) | OM6 6 | library |
+| medium | An MRI study of the biceps tendon's turn about the radius through pronation at several elbow angles, by sex (widening 1.OM5's request) | The winding the biceps keeps on the radius's shaft, for the set's winding window (new blocker 2a) | OM6 2.3 | literature search |
+| medium | The cubital tunnel's place (Osborne's band) against the medial epicondyle and the olecranon's tip, by sex (literature search) | The ulnar nerve's held offset behind the elbow, which the judged midpoint sets and which decides both Mihata's strain (passes on the set) and Novak's excursion (now fails on it) (blocker 5) | OM6 5 | literature search |
+
 ### 1.R54a From research lane R54a (measured shoulder attachment sites and the capsule's humeral attachments; `r54a-shoulder-insertions-capsule.md`)
 
 All listed, not sent.
@@ -915,6 +936,84 @@ All listed, not sent.
 | medium | Momma D et al. (2018) (`momma2018`): the capsule widths per shoulder with sex (4 M, 7 F donors) | [10.1186/s40634-018-0134-8](https://doi.org/10.1186/s40634-018-0134-8) | Sexed capsule attachment widths, which set the capsule ends' distance beyond the margin | R54a 3.3 | authors |
 | medium | Mochizuki 2008, Curtis 2006, Nimura 2012, Arai 2008 (`mochizuki2008`, `curtis2006`, `nimura2012`, `arai2008`): full texts | | The cuff's positions against the margin, the bicipital groove and the tuberosities' facets in full text (abstracts only now) | R54a 1, 3.3 | library |
 | low | Reading task (own): the labels of the six glenohumeral ligament trusses in Klein Breteler's scanned report (`kleinbreteler1996`, 95 image pages) | | One man's measured capsule ends, labelled, in the same file as his muscle sites | R54a 3.4 | a proposed lane |
+
+### 1.OM7 From own-mesh stage 7 (the shoulder's measured sites and capsule ends, staged; `ownmesh-stage7.md`)
+
+All listed, not sent. R54a's requests (1.R54a) stand; these are what the build added.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Literature search, then a lane: shoulder attachment centroids of women, from bony landmarks (GH, the epicondyles; AA, TS, AI) | Every female mean of the staged sites rests on the Delft deposit's two women (`veeger2024-4tu`), and the biceps heads' on none; a sexed sample would let the sexes be weighted on more than two specimens | OM7 2 | literature search |
+| high | A measurement of the teres minor's and the inferior subscapularis's tendon course from the cuff to their insertions on the humeral neck (MRI or dissection, with the arm's posture) | The measured insertions lie on the neck, inside the head's sphere (teres minor 3.2 mm on the atlas, 3.7 on the mean bone); a sphere about the head cannot carry such a line, which then flexes the arm against Ackland's sign. The course would say which surface the tendon wraps | OM7 3.1 | literature search |
+| medium | The coracoid's tip and the conjoint tendon's centre against AA, TS and AI on CT, by sex | The deposit's three men put the short head 9.5 mm below AA; the atlas coracoid has no bone there (the site lands 9.5 mm from its place, z +4.5); a sexed CT sample would say whether the atlas coracoid or the three men are atypical | OM7 3.3 | literature search |
+| medium | Dekker TJ et al. (2020) (`dekker2020`), full text (kept from 1.R54a) | The clock face's definition behind every staged capsule end; abstract-only values are on the gap list | OM7 2.3 | library; authors |
+
+### 1.T24 From tissue round 24 (ECRB in the default tissue arm; the fibres at the target's speed by default; `tissue-round24.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | DOI | What it would give us | Report | Route |
+|---|---|---|---|---|---|
+| high | New measurement (or a source found by search): surface or fine-wire EMG of ECRB and ECRL, beside biceps, brachialis and brachioradialis, during a hand-held 2 kg curl to about 110° and its hold, forearm free to turn, normalised to MVC, women and men reported apart | | A test of the bodies' activations in the curl's own task: the model's ECRB ends at 0.034 and ECRL at 0.135, the controller's numbers with nothing measured to hold them against | T24 5 | literature search, then an EMG laboratory |
+| high | New measurement: ECRB's and ECRL's humeral footprints in female arms, in `bernholt2020`'s frame (proximal point, centroid, area, against the lateral epicondyle) | | The women's half of the default's ECRB origin, which rests on ten male arms (`bernholt2020`; the female half recorded as missing, not filled) | T24 1 | an anatomy or sports-medicine group |
+| medium | New measurement: the shear between ECRB and ECRL as the wrist and elbow move, by ultrasound speckle tracking, in living adults of both sexes | | Whether the two extensors slide on loose tissue as the model's interface law (`tissue-interfaces.toml` rule 5) assumes; no slide between two muscles of the arm has been measured | T24 1 | a musculoskeletal ultrasound group |
+
+### 1.D1 From defaults round D1 (the shaft rims and the capsule's humeral ends on by default; `defaults-d1.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | New measurement (or a source found by search): the glenohumeral capsule's moment against internal rotation at 90° of abduction, capsule only (muscles removed), in a rig like `moore2010`'s or `drury2011`'s, women and men reported apart | With the measured capsule ends the calibrated sheet factor (12.10) also scales the posterior lines, which now hold 8.3 N·m at 60° of internal rotation against 0.34 N·m before; no check covers it | D1 3.1, 6.3 | literature search; a cadaver lab |
+| medium | Ciccone WJ et al. (2000) (`ciccone2000`), full text; or a CT/MRI study of the capsular sleeve's circumference and thickness at the humeral margin by region, by sex | The derived bound on the sheet factor rests on an abstract's thickness (2.17 mm at the humerus) and the model's own head sphere | D1 3.2 | library; literature search |
+
+### 1.C1 From capsule round C1 (the capsule as a membrane, staged; the end-range checks; `capsule-c1.md`)
+
+All listed, not sent. 1.D1's two rows stand (the internal-rotation moment at 90° of abduction is now partly answered by `southgate2009`'s ranges).
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Southgate DFL et al. (2009) (`southgate2009`): the per-specimen moment–rotation curves (Figure 3's data) with each donor's sex, and the coronal and forward planes | A capsule-only moment–angle curve through the whole range at four abductions, not only its ±1 N·m ends; the sexes could then be weighted equally (5 M of 9, not split) | C1 2 | authors (Imperial College, Bull) |
+| high | New measurement (or a source found by search): the inflated glenohumeral capsule's surface in a stated posture, by CT or MRI, women and men reported apart (as `moore2010` did for one man, not published as data) | The membrane's reference shape: here it is built from the lines' taut postures and one common bow set by a living joint volume, and it is far too stiff away from that posture | C1 3 | a shoulder biomechanics group (Pittsburgh, Utah) |
+| high | Debski RE et al. (2003) (`debski2003`), Gohlke F et al. (1994) (`gohlke1994`), Moore SM et al. (2004, 2005) (`moore2004`, `moore2005`): full texts | The capsule's regional fibre directions and its longitudinal-to-transverse stiffness ratio (3.3 and 4.8 in the abstracts), for an anisotropic membrane whose shear is not the isotropic law's | C1 3.3 | library |
+| medium | Voycheck CA et al. (2010) (`voycheck2010`): full text, read again here | Its averaged-curve fits and sample thicknesses first-hand (R18c's reading is used), and the curves by sex | C1 1 | library |
+| medium | Ciccone WJ et al. (2000) (`ciccone2000`): full text (kept from 1.D1) | The capsule's thickness by six quadrants and along each, with the donors' sex; the membrane pools its three abstract values with `itoi1993caps` and `nourissat2024` | C1 1 | library |
+| medium | A capsule-only passive rotation range at 0° and 90° of abduction in women and men separately (any rig like `southgate2009`'s, `moore2010`'s or `drury2011`'s) | Sexed checks for the capsule's end range; every check now rests on shoulders not split by sex (Moore's and Drury's are men) | C1 2 | literature search |
+
+### 1.OM8 From own-mesh stage 8 (the shoulder's paths, the elbow's quotes, the set's blockers; `ownmesh-stage8.md`)
+
+All listed, not sent. 1.OM7's requests stand; the teres minor course request (1.OM7, second row) is sharpened by the first row here.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Literature search, then a lane: the course of teres minor's and the lower infraspinatus's tendons over the posterior-inferior head and capsule with the arm at the side (MRI or dissection, with the arm's rotation), and whether they are held to the capsule there | `ackland2008` measures both as extensors at the side (teres minor −18.7 mm); with the measured insertion behind the head's centre (`vanbeesel2025`, the deposit) and the measured origin below and behind it, every free line flexes the arm, wrapped round the head or not (section 1.1). Only a tendon held low on the head, below the centre, could extend it | OM8 1.1 | literature search |
+| high | Literature search: humeral rotation moment arms of the rotator cuff measured in cadavers or by imaging, with the sex of each specimen | The only measured cuff levers registered are `ackland2008`'s flexion and abduction ones; a head wrap or a held cuff changes the rotation levers most (teres minor −12.9 → −17.4 mm with the whole head), so they are the check such a surface needs | OM8 1.1 | literature search |
+| medium | Literature search: the twist of latissimus dorsi's and pectoralis major's humeral insertions by the fibres' origin (which fibres insert highest), with sex | The deposit's elements put latissimus's lowest fibres highest on the humerus and the atlas the reverse (section 2); every female value rests on the deposit's two women | OM8 2 | literature search |
+| medium | A CT or MRI study of the greater tubercle's clearance under the acromion at the ends of the shoulder's range, by sex | On the mean humerus the measured supraspinatus insertion meets the acromial arch at 108° of abduction (with −19° of flexion and −92° of rotation, or 75° of flexion), which stops the moving-girdle fibre test (section 1.4); a measured bony limit would say which of the grid's corners a living shoulder reaches | OM8 1.4 | literature search |
+| medium | Keener JD et al. (2010) (`keener2010`), full text (kept from 1.OM6), and a study giving the triceps tendon's thickness over the olecranon's tip | The nine donors' olecranon reach plus half the tendon at the insertion is 33.4 mm at 30° (sexes equal), above all ten of Murray's arms (section 5.2); a thinner tendon over the tip, or a lever measured on the same arms as the olecranon, is what would decide between the rule and Murray | OM8 5.2 | library; literature search |
+
+### 1.OM9 From own-mesh stage 9 (the shoulder's measured sites the default; the olecranon's reach check; `ownmesh-stage9.md`)
+
+All listed, not sent. 1.OM7's and 1.OM8's requests stand (the teres minor course, the cuff's rotation levers, the insertions' twist, the tubercle's clearance, `keener2010` in full).
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Literature search: the course of the upper subscapularis tendon over the front of the humeral head with the arm at the side (MRI, CT arthrography or dissection, with the arm's rotation), and whether the coracohumeral ligament or the biceps pulley holds it above the head's centre, with sex | `ackland2008` measured 35.3 mm of flexion leverage for the upper subscapularis at the start of flexion, more than the head's radius (22.9 mm); a line wrapping the head cannot reach that from any origin. On its measured origin (the deposit) the model's line passes below the centre and extends the arm (−1.9 mm moving girdle, −5.6 fixed); on the atlas's misplaced origin it flexed by 2.1 mm, a fault pass | OM9 2 | search, then a lane |
+| medium | Ackland DC et al. (2008) (`ackland2008`): each specimen's attachment sites (insertion of pectoralis major's parts along the humerus) and its sex, by request to the authors | Pectoralis major's abduction lever is a straight line's from one thoracic point to the insertion; it grows with the insertion's distance from the joint centre (sternocostal part: 63.6 → 84.6 mm on the measured insertion, lever 42.4 → 54.0 mm at 41°; measured 32.9). Whether Ackland's specimens had insertions as distal as the deposit's would separate the site from the line model | OM9 2 | authors |
+| medium | Literature search: pectoralis major's sternocostal and abdominal origins as areas (not one point) on the sternum, costal cartilages and rectus sheath, with sex; and moment arms measured part by part with the fibres spread | The model's sternocostal and abdominal parts each pull from one point on the trunk (the atlas's); a fan of fibres pulls nearer the joint centre at elevation than its single line (judged). The 20 mm crossings (moving girdle −54.4 against −33.6 mm at 64°, fixed −54.0 against −32.9 at 41°) would be tested against that | OM9 2 | search |
+| medium | A study measuring the triceps's elbow lever on the same arms as their olecranons' size (CT or dissection), with sex | The new measured check holds the model's olecranon to the nine MULTIS donors (33.4 mm at 30°, sexes equal); on every donor E4's rule then gives a lever above Murray's ten arms. Arms whose lever and olecranon were both measured would say whether the rule (half the tendon's thickness beyond the bone) or the comparison is at fault (sharpens 1.OM8's last row) | OM9 3 | search |
+
+### 1.C2 From capsule round C2 (the capsule as a fibre-reinforced membrane, staged; `capsule-c2.md`)
+
+All listed, not sent. 1.C1's rows stand; its row for `moore2004`, `moore2005`, `debski2003` and `gohlke1994` is now the first below, sharpened.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Moore SM et al. (2004, 2005) (`moore2004`, `moore2005`): full texts | The abstract-only transverse ratios now in the staged membrane (3.3, 4.8): the samples' preload and strain measure, the toe-region moduli (the membrane works at small strains, the ratios are of linear-region moduli), the donors' sex | C2 1.2 | library |
+| high | Rainis EJ et al. (2009) (`rainis2009`) and Rainis EJ's 2006 MS thesis (`rainis2006thesis`): full texts | The axillary pouch's and posterior capsule's coefficients in two perpendicular tensions and in finite simple shear. The abstracts say the tensile directions do not differ (against Moore's ratios) and that shear and tension do differ: the capsule's in-plane shear response is what holds the membrane at rest (C2 3.2) | C2 1.2, 3.2 | library; the thesis's PDF (core.ac.uk) refused this machine |
+| high | Voycheck CA (2011) PhD dissertation (`voycheck2011diss`): full text | The capsule's collagen orientation by region and the coefficients of the structural (fibre-based) law that predicted the capsule better than a phenomenological one | C2 1.1 | Pitt d-scholarship (in copyright; PDF refused this machine) |
+| high | New measurement (or a source found by search): the capsule's moment, or its regional strain, against rotation at 0 and 30° of abduction from its unloaded neutral, with the strain-free (unfolded, unstretched) reference stated, women and men apart | The capsule's slack metric: how much it can twist before its tissue is stretched. `kim2025capsule`'s strains are counted from a fold-minimised, not a strain-free, state | C2 3 | a shoulder biomechanics group (Pittsburgh, Seoul) |
+| medium | Gohlke F et al. (1994) (`gohlke1994`), Debski RE et al. (2003) (`debski2003`): full texts (kept from 1.C1) | The fibre directions by region as angles (crossing spirals anteriorly and inferiorly, radial and circular posteriorly), for a second family of fibres | C2 1.1 | library |
 
 ## 2. Open items our tools were blocked from
 

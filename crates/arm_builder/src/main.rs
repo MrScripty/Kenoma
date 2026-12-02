@@ -16,6 +16,7 @@
 
 mod atlas;
 mod borrowed;
+mod capsule_membrane;
 mod carpus;
 mod cartilage;
 mod clearance;
@@ -195,7 +196,16 @@ fn prepared_atlas(root: &Path, spec: &spec::Spec) -> Result<atlas::Atlas, BuildE
         }
         let (fixed, hand) = carried_groups(&atlas, spec)?;
         let bones = mean_bones::MeanBones::read(root, &geometry.directory, fixed, hand)?;
-        return atlas.with_bones(Some(bones));
+        let atlas = atlas.with_bones(Some(bones))?;
+        // Own-mesh stage 8: the head's sphere fitted on the mean humerus by
+        // the head frame's rule, as the head frame itself is, in place of
+        // the atlas's sphere carried by the map's local scale (own-mesh
+        // stage 7: 24.3 mm carried against 24.87 mm fitted).
+        if geometry.refit_head {
+            let (frame, _) = sites::HeadFrame::of_model(&atlas, spec)?;
+            return atlas.with_head(frame.centre, frame.radius);
+        }
+        return Ok(atlas);
     }
     // Joint round 13: the ulna shortened to the measured ulnar variance.
     let ulna = match spec.ulna.as_ref().filter(|u| u.correct_variance) {
@@ -626,13 +636,43 @@ fn write_arm(
     look: Option<PathBuf>,
     check: bool,
 ) -> Result<(), BuildError> {
-    let mut json = serde_json::to_string_pretty(definition).map_err(BuildError::Serialize)?;
+    // Capsule round C1: a staged (off) capsule membrane is written to its
+    // own file, `capsule-membrane.json`, which the tests read, so that the
+    // committed arm.json (embedded in every binary) does not carry it.
+    let mut committed = definition.clone();
+    let staged_membrane = match committed.girdle.as_mut() {
+        Some(girdle) if girdle.capsule_membrane.as_ref().is_some_and(|m| !m.on) => {
+            girdle.capsule_membrane.take()
+        }
+        _ => None,
+    };
+    // Capsule round C2: the staged fibre-reinforced membrane likewise, to
+    // `capsule-fibre-membrane.json`.
+    let staged_fibre = committed
+        .girdle
+        .as_mut()
+        .and_then(|girdle| girdle.capsule_fibre_membrane.take());
+    let mut json = serde_json::to_string_pretty(&committed).map_err(BuildError::Serialize)?;
     json.push('\n');
     let report = arm_report(root, definition, spec, skeleton, built, arm, atlas)?;
     if let Some(directory) = look {
         return look::write(arm, atlas, spec, &directory);
     }
     emit(&arm_directory.join("arm.json"), &json, check)?;
+    if let Some(membrane) = &staged_membrane {
+        let mut text = serde_json::to_string(membrane).map_err(BuildError::Serialize)?;
+        text.push('\n');
+        emit(&arm_directory.join("capsule-membrane.json"), &text, check)?;
+    }
+    if let Some(membrane) = &staged_fibre {
+        let mut text = serde_json::to_string(membrane).map_err(BuildError::Serialize)?;
+        text.push('\n');
+        emit(
+            &arm_directory.join("capsule-fibre-membrane.json"),
+            &text,
+            check,
+        )?;
+    }
     emit(&arm_directory.join("build-report.md"), &report, check)?;
     if !check {
         print!("{report}");

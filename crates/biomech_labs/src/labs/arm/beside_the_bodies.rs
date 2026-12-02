@@ -1,5 +1,5 @@
-//! Which muscles move the tissue arm's elbow: the nine with bodies of
-//! tissue, and the forearm's muscles that have no body yet and pull beside
+//! Which muscles move the tissue arm's elbow: those with bodies of tissue (ten
+//! since tissue round 24), and the forearm's muscles that have no body yet and pull beside
 //! them as lines. The lab compares what each group can do about the elbow.
 
 use biomech::muscle::unit::MuscleError;
@@ -93,7 +93,7 @@ pub(crate) struct BesideTheBodiesLab {
     /// The same arm carrying the curl's weight at the grip.
     loaded: Arm,
     figure: Figure,
-    /// The nine muscles with tissue bodies, and the line muscles beside them.
+    /// The muscles with tissue bodies, and the line muscles beside them.
     pub(crate) bodies: Vec<String>,
     pub(crate) lines: Vec<String>,
     curves: Curves,

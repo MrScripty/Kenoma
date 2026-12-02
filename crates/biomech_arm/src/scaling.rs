@@ -150,6 +150,35 @@ impl ArmDefinition {
                     CapsuleLaw::Linear { stiffness, .. } => *stiffness *= length,
                 }
             }
+            if let Some(glenoid) = &mut girdle.glenoid {
+                scale3(&mut glenoid.centre, length);
+                scale3(&mut glenoid.head, length);
+            }
+            // Capsule round C1: the membrane's places scale with length, and
+            // its thickness too, so that its tension per width (a force per
+            // length) scales with length as the lines' tension does.
+            // Capsule round C2: the fibre-reinforced membrane alike (its
+            // fibre directions and ratios are dimensionless).
+            for membrane in [
+                &mut girdle.capsule_membrane,
+                &mut girdle.capsule_fibre_membrane,
+            ]
+            .into_iter()
+            .flatten()
+            {
+                for node in &mut membrane.nodes {
+                    scale3(&mut node.reference, length);
+                    scale3(&mut node.on_scapula, length);
+                    scale3(&mut node.on_humerus, length);
+                }
+                for triangle in &mut membrane.triangles {
+                    triangle.thickness *= length;
+                }
+                scale3(&mut membrane.head_centre, length);
+                membrane.head_radius *= length;
+                // A penalty in pascals per metre: pressure per penetration.
+                membrane.contact_stiffness /= length;
+            }
             for tendon in &mut girdle.tendon_slack_lengths {
                 // As every tendon below: the growth of the path at optimal
                 // fibre length goes to the tendon.

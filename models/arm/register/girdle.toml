@@ -674,3 +674,208 @@ value = "scapular nodes 155, 158, 161 of parts 10-12, PCSA 0.63, 0.23, 1.12 cm2"
 subjects = "1 embalmed man, 56 y, right side"
 method = "digitised attachments, Delft parameter file (veeger2024-4tu, CC0)"
 used = true
+
+# Capsule round C1 (2026-12-01; docs/plans/accurate-arm-baseline/reports/capsule-c1.md): the
+# capsule as one membrane, staged (`[girdle.capsule_membrane]`, on = false).
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_membrane.regions[*].thickness_mm"
+value = "superior 1.60, anterior 1.96, inferior 2.02, posterior 1.31 mm"
+unit = "mm"
+quantity = "The capsule membrane's thickness by region (humeral clock 10:30-1:30, 1:30-5, 5-7:30, 7:30-10:30)"
+derivation = "pooled"
+how = "Each region's study means pooled by number of shoulders: anterior (2.42 x 8 + 1.8 x 12 + 1.8 x 12) / 32; inferior (2.80 x 8 + 1.5 x 12) / 20; posterior (2.22 x 8 + 1.0 x 12 + 1.0 x 12) / 32; superior itoi1993caps alone. Uniform along each meridian (ciccone2000 finds 3.03 mm at the glenoid thinning to 2.17 at the humerus; not applied, judged)."
+why = "The membrane's stiffness is its measured thickness times its measured law, not a calibration. No study splits thickness by sex; histology (ciccone2000) reads thicker than calliper (itoi1993caps)."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "ciccone2000"
+value = "anterior 2.42, inferior pouch 2.80, posterior 2.22 mm, 2.5 cm off the glenoid; 3.03 at the glenoid to 2.17 at the humerus"
+subjects = "8 fresh cadaveric shoulders, sex not in the abstract"
+method = "histology (H&E sections), digitised"
+used = true
+note = "abstract only"
+
+[[parameter.candidates]]
+source = "itoi1993caps"
+value = "superior 1.6 +/- 0.4, anterior 1.8 +/- 0.3, inferior 1.5 +/- 0.3, posterior 1.0 +/- 0.4 mm"
+subjects = "12 fresh-frozen shoulders, 62.8 y, sex not reported"
+method = "calliper on humeral-half strips"
+used = true
+
+[[parameter.candidates]]
+source = "nourissat2024"
+value = "anterior band 1.8 mm (1.4-2.0); posterior band about 1 mm"
+subjects = "12 fresh-frozen shoulders, 8 M 4 F, 74 y, not split by sex"
+method = "dissection and calliper"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_membrane.regions[*].c*"
+value = "superior and anterior 0.36 MPa, 4.6; inferior 0.16 MPa, 9.3; posterior 0.34 MPa, 8.5"
+unit = "MPa, 1"
+quantity = "The capsule membrane's Veronda-Westmann constants C1 and C2 by region"
+derivation = "direct"
+how = "Each region's averaged-curve fit (the per-specimen uniaxial curves averaged, then fitted): rainis2012 for the anterior band, voycheck2010 for the axillary pouch and the posterior capsule. No test of the superior capsule was read: it takes the anterior band's (chosen), as the middle glenohumeral line does."
+why = "The same laws the capsule lines use, so that the membrane and the lines differ only in geometry. The per-specimen means are larger in C1 (rainis2012 0.71 MPa; voycheck2010 by sex, equally weighted, 0.255 and 0.415 MPa) and are run as a sensitivity (ignored test in shoulder_capsule.rs)."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "rainis2012"
+value = "averaged curve C1 0.36 MPa, C2 4.6; per specimen 0.71 +/- 0.51 MPa, 3.2 +/- 1.8"
+subjects = "6 shoulders, 4 M 2 F, 57 +/- 8 y, not split by sex"
+method = "uniaxial extension of 20 x 15 mm samples, inverse finite elements"
+used = true
+
+[[parameter.candidates]]
+source = "voycheck2010"
+value = "axillary pouch averaged curve 0.16 MPa, 9.3; posterior 0.34 MPa, 8.5 (R18c's reading); per specimen by sex: pouch M 0.28/8.2, F 0.23/7.7; posterior M 0.49/7.8, F 0.34/7.2 (abstract)"
+subjects = "20 shoulders, 10 F 10 M, 53 +/- 9 y"
+method = "uniaxial extension, inverse finite elements"
+used = true
+note = "the averaged-curve fits second-hand through R18c; the sex split from the abstract"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_membrane.regions[*].*_clock"
+value = "superior 10.5-1.5, anterior 1.5-5, inferior 5-7.5, posterior 7.5-10.5 (humeral clock)"
+unit = "h"
+quantity = "Where each region of the capsule membrane starts and ends round the humeral clock face"
+derivation = "chosen"
+how = "Boundaries between dekker2020's bands: the anterior region holds the middle glenohumeral ligament (2:10-3:35) and most of the anterior band (4:05-5:10); the posterior region the posterior band (7:40-8:50)."
+why = "The tensile tests are by region; where one region ends is not measured."
+evidence = "constructed only"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_membrane.joint_volume_ml"
+value = 23.15
+unit = "mL"
+quantity = "The glenohumeral joint's volume, which sets the capsule membrane's inflated reference shape"
+derivation = "direct"
+how = "guclu2024's 21 controls (Table 2). Every meridian is bowed out at least as far as gives the cavity this volume in moore2010's reference posture (the builder's bisection on one common bow; crates/arm_builder/src/capsule_membrane.rs)."
+why = "moore2010's strain-free reference is the capsule inflated until no fold is left; the joint's distended volume is the one measurement of how far it then stands off the head. The volume was measured with the arm at the side, in living shoulders (judged to carry over)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "guclu2024"
+value = "23.15 +/- 3.48 cm3 (controls); recesses RI 4.58, anterior 6.61, posterior 7.65, biceps sheath 0.90, axillary 3.41"
+subjects = "21 living controls, 14 M 7 F, 35.7 +/- 12.8 y, not split by sex"
+method = "3-T 3-D MR arthrography, injected until the plunger rebounded"
+used = true
+
+[[parameter.candidates]]
+source = "yamamoto2006"
+value = "36 +/- 9 mL"
+subjects = "7 shoulders"
+method = "as R18c records it"
+used = false
+note = "abstract only (R18c)"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_membrane.construction_gh.*"
+value = "60 deg of glenohumeral abduction, 10 deg of external rotation"
+unit = "deg"
+quantity = "The posture the capsule membrane is built in: its strain-free reference"
+derivation = "direct"
+how = "moore2010's reference strain configuration: the whole capsule inflated to 5.2 kPa, folds gone, at 60 deg of abduction, neutral horizontal abduction and 10 deg of external rotation (the posture of least marker motion between 4.8 and 6.2 kPa)."
+why = "The one measured strain-free posture of the whole capsule; the anterior lines' zero-load lengths come from it too."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "moore2010"
+value = "60 deg abduction, 10 deg ER, inflated to 5.2 kPa"
+subjects = "1 male cadaveric shoulder, 45 y"
+method = "inflation with markers, CT"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_membrane.contact_stiffness_pa_per_m"
+value = 1.0e10
+unit = "Pa/m"
+quantity = "Penalty of the capsule membrane's frictionless contact with the head's sphere"
+derivation = "numerical"
+how = "Each free node's share of the sheet's area times this is its spring: about 0.05 mm of penetration at 0.5 MPa of contact pressure (penetrations are printed by the diagnostic test)."
+why = "A penalty, not a property of the tissue: small against the sheet's thickness."
+evidence = "not applicable"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_membrane.around"
+value = 72
+unit = "1"
+quantity = "Meridians of the capsule membrane round the clock face"
+derivation = "numerical"
+how = "About 2 mm between meridians at the humeral ring. Capsule round C1 compared 48 x 12, 72 x 18 and 108 x 27 meshes (the moment at 54.7 deg of external rotation 7.35, 5.49 and 4.24 N m: first-order convergence, reports/capsule-c1.md section 3)."
+why = "A discretisation."
+evidence = "not applicable"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_membrane.along"
+value = 18
+unit = "1"
+quantity = "Segments along each meridian of the capsule membrane"
+derivation = "numerical"
+how = "About 2 to 3 mm per segment; see the entry for `around`."
+why = "A discretisation."
+evidence = "not applicable"
+
+# Capsule round C2 (reports/capsule-c2.md, 2026-12-02): the capsule as a
+# fibre-reinforced membrane, staged (`[girdle.capsule_membrane.fibre]`,
+# on = false).
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_membrane.regions[*].transverse_ratio"
+value = "superior 4.05, anterior 3.3, inferior 3.3, posterior 4.8"
+unit = "1"
+quantity = "The ratio of the capsule's tangent modulus along its bands' axis to that across it, by region (the fibre-reinforced membrane only)"
+derivation = "direct"
+how = "inferior: moore2004 (axillary pouch, longitudinal 14.8 +/- 13.1 and transverse 5.4 +/- 2.9 MPa, ratio 3.3 +/- 2.8); posterior: moore2005 (31.5 +/- 12.7 and 10.3 +/- 6.6 MPa, ratio 4.8 +/- 4.2); anterior: moore2004's ratio (judged: the samples were cut along and across the anterior band's axis, no anterior sample was tested); superior: the mean of the two studies, each weighted equally (judged: no superior sample was tested). The fibre-reinforced law keeps the measured law along the fibres and divides it by the ratio across them."
+why = "The lead's decision of 2026-12-01 under the owner's rule (abstract-only values may be used, and become a default once an independent measured check passes, flagged on the gap list). ABSTRACT-ONLY INPUT (gaps.toml rank 28). Contradicted by rainis2009 (abstract): no difference between the axillary pouch's coefficients in two perpendicular directions; debski2003 (abstract): the pouch's collagen randomly oriented. No study gives the ratio by sex."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "moore2004"
+value = "3.3 +/- 2.8 (axillary pouch)"
+subjects = "10 cadaveric shoulders, sex not in the abstract"
+method = "punched dog-bone samples along and across the anterior band's axis, loaded to failure; tangent moduli"
+used = true
+note = "abstract only"
+
+[[parameter.candidates]]
+source = "moore2005"
+value = "4.8 +/- 4.2 (posterior capsule)"
+subjects = "11 cadaveric shoulders, sex not in the abstract"
+method = "punched samples along and across the posterior band's axis, loaded to failure; tangent moduli"
+used = true
+note = "abstract only"
+
+[[parameter.candidates]]
+source = "rainis2009"
+value = "isotropic: no difference between two perpendicular directions (axillary pouch)"
+subjects = "not in the abstract"
+method = "two perpendicular tensile and finite simple shear tests, inverse finite elements"
+used = false
+note = "abstract only; contradicts the ratios above"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_membrane.fibre.construction_gh.*"
+value = "30 deg of glenohumeral abduction in the plane of the scapula, neutral rotation"
+unit = "deg"
+quantity = "The posture the fibre-reinforced capsule membrane is built in"
+derivation = "direct"
+how = "kim2025capsule (full; 6 male shoulders): the posture that 'minimized folds, wrinkles, and redundancy' of the capsule, in which its markers were drawn. Each meridian there carries the strain the lines' measured taut postures give it (all slack there, -18 to -35 per cent), so every meridian takes the lines' posture-independent rest length; the joint's cavity is then 26.5 mL against guclu2024's 23.15 +/- 3.48 (z +1.0), a check rather than an input."
+why = "The fold-free posture measured for the whole capsule. moore2010's inflated posture (60 deg, 10 deg ER; the isotropic membrane's) was run as a sensitivity (reports/capsule-c2.md section 3). Neither posture is chosen against southgate2009, the check."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "kim2025capsule"
+value = "30 deg abduction in the scapular plane, neutral rotation: fewest folds"
+subjects = "6 male cadaveric shoulders, 42-61 y"
+method = "stereo imaging of 40 ink markers; folds observed"
+used = true
+
+[[parameter.candidates]]
+source = "moore2010"
+value = "60 deg abduction, 10 deg ER, inflated to 5.2 kPa"
+subjects = "1 male cadaveric shoulder, 45 y"
+method = "inflation with markers, CT"
+used = false
+note = "the isotropic membrane's construction posture; run as a sensitivity for the fibre-reinforced one"

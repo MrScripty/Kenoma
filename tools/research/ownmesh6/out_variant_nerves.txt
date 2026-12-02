@@ -1,0 +1,10 @@
+wrote models/imaging/multis-invitro/shape/stage3/fits/nerves.json
+  median: anterior offset at the elbow (mm): 11.21
+  median: carpal tunnel moment arm (mm): 12.47
+  ulnar: posterior offset at the cubital tunnel (mm): -13.92
+  ulnar: medial epicondyle's distal end up the humerus from the flexion axis (mm): -2.75
+  ulnar: groove's proximal end (M3) up the humerus from the flexion axis (mm): 24.0
+  ulnar: trochlea's medial boundary along the axis from the elbow centre (mm): -22.96
+  ulnar: roof length, medial epicondyle to olecranon tip, reference pose (mm): 26.34
+  radial: division level distal of the axis (mm): -15.9
+  radial: anterior offset at the division (mm): 10.62

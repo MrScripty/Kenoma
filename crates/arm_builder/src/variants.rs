@@ -88,10 +88,31 @@ struct Variant {
     /// the mean bones.
     #[serde(default)]
     ulna_shape: bool,
+    /// Own-mesh stage 6: a path past an end of a bone's shaft wrap passes
+    /// over the end's rim (`[shaft_rims]` of `spec.toml` turned on).
+    #[serde(default)]
+    shaft_rims: bool,
     /// Elbow round E4: staged muscles of `spec.toml` (`staged`) built in
     /// this variant.
     #[serde(default)]
     muscles: Vec<String>,
+    /// Own-mesh stage 7: the stages of `[shoulder_sites]` of `spec.toml`
+    /// turned on (the shoulder's measured sites and the capsule's humeral
+    /// ends).
+    #[serde(default)]
+    shoulder_sites: Vec<String>,
+    /// Own-mesh stage 8: on the mean bones, the humeral head's sphere
+    /// re-fitted on the mean humerus (`[bone_geometry] refit_head`).
+    #[serde(default)]
+    refit_head: bool,
+    /// Capsule round C1: the capsule membrane acts in place of the lines it
+    /// replaces (`[girdle.capsule_membrane] on` of `spec.toml` turned on).
+    #[serde(default)]
+    capsule_membrane: bool,
+    /// Capsule round C2: the fibre-reinforced membrane acts in place of the
+    /// lines it replaces (`[girdle.capsule_membrane.fibre] on` turned on).
+    #[serde(default)]
+    capsule_fibre_membrane: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -236,9 +257,23 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
                 source: "multis-mean".into(),
                 directory: directory.clone(),
                 note: variant.note.clone(),
+                refit_head: variant.refit_head,
             });
             if let Some(ulna) = spec.ulna.as_mut() {
                 ulna.correct_variance = false;
+            }
+        }
+        if !variant.shoulder_sites.is_empty() {
+            let shoulder = spec.shoulder_sites.as_mut().ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "variant `{}`: spec.toml has no [shoulder_sites] to turn on",
+                    variant.name
+                ))
+            })?;
+            for stage in &variant.shoulder_sites {
+                if !shoulder.on.contains(stage) {
+                    shoulder.on.push(stage.clone());
+                }
             }
         }
         if variant.ulna_shape {
@@ -249,6 +284,42 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
                 ))
             })?;
             shape.on = true;
+        }
+        if variant.shaft_rims {
+            let rims = spec.shaft_rims.as_mut().ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "variant `{}`: spec.toml has no [shaft_rims] to turn on",
+                    variant.name
+                ))
+            })?;
+            rims.on = true;
+        }
+        if variant.capsule_membrane {
+            let membrane = spec
+                .girdle
+                .as_mut()
+                .and_then(|g| g.capsule_membrane.as_mut())
+                .ok_or_else(|| {
+                    BuildError::Spec(format!(
+                        "variant `{}`: spec.toml has no [girdle.capsule_membrane] to turn on",
+                        variant.name
+                    ))
+                })?;
+            membrane.on = true;
+        }
+        if variant.capsule_fibre_membrane {
+            let fibre = spec
+                .girdle
+                .as_mut()
+                .and_then(|g| g.capsule_membrane.as_mut())
+                .and_then(|m| m.fibre.as_mut())
+                .ok_or_else(|| {
+                    BuildError::Spec(format!(
+                        "variant `{}`: spec.toml has no [girdle.capsule_membrane.fibre] to turn on",
+                        variant.name
+                    ))
+                })?;
+            fibre.on = true;
         }
         let carried = variant.bones.is_some() || variant.ulna_shape;
         let reseated = if variant.carpus_seating.is_some() || carried {

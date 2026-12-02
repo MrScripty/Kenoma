@@ -31,7 +31,9 @@
 //!   [`TRANSVERSE_RATIO`] (round P14's `matrix-anisotropic`). The
 //!   along-fibre modulus stays the body's own (`eby2015` measured along the
 //!   fibres). With `matrix=prony` the series acts on the anisotropic law.
-//! - `matrix-anisotropic:forearm` (round ST6, staged; R53a): as
+//! - `matrix-anisotropic:forearm` (round ST6, staged; R53a; **the default
+//!   since soft-tissue round ST8**, `crate::tissue_defaults`, after the 2 kg
+//!   curl with it met every check, `reports/soft-tissue-st8.md` section 4): as
 //!   `matrix-anisotropic`, except that the forearm's muscles
 //!   ([`FOREARM_FLEXORS`], [`FOREARM_EXTENSORS`]) take
 //!   [`FOREARM_TRANSVERSE_RATIO`], 0.61, in place of the 0.2696 they

@@ -1,5 +1,5 @@
 //! How big the elbow's muscles are in the two arms of the model: the tissue
-//! arm, whose nine bodies are scaled to the measured shares of the elbow
+//! arm, whose nine elbow bodies are scaled to the measured shares of the elbow
 //! set since the cleanup pass of 2026-11-19 (the atlas's sizes are variant
 //! `sizes-atlas`), and the line model, whose elbow muscles take the same
 //! shares. A muscle's
@@ -200,7 +200,7 @@ impl Lab for ElbowSetSizesLab {
         Description {
             name: "elbow-set-sizes".into(),
             title: "The elbow's muscles in the two arms".into(),
-            summary: "The tissue arm's nine bodies and the line model both give the elbow's \
+            summary: "The tissue arm's bodies and the line model both give the elbow's \
                       muscles their measured shares of the set: the bodies are the atlas's \
                       shapes scaled across their length to the measured volumes. The plot sets \
                       each muscle's share in both against the measured share. The bodies are \
