@@ -123,15 +123,19 @@ Both were fitted to every cadaver rig at once, each reading divided by its measu
 
 **The axis moved.** Turned about the axis of the round before, which lay 1.9 mm towards the back of the hand from the ulnar head's centre as Matsuki measured, the radius's notch came and went from the head by 2.7 mm through the arc. No seat can hold a spread like that: with no gap the contact pressed the resting joint with 15 to 18 N, and with a gap it lost contact at both ends of the turn. So the axis's lower point was refitted to three things at once: Matsuki's offset, Matsuki's glide, and how evenly the joint's space stays through the turn. It now passes 0.65 mm to the back and 0.5 mm to the radial side of the head's centre. The head glides 2.52 mm to the back as the forearm pronates, against Matsuki's 3.9 ± 1.5 mm (test `the_ulnar_head_glides_dorsally_in_its_notch_as_the_forearm_pronates`, passes), and near the 2.2 mm of Li's living wrists and the 1.3 to 2.2 mm of [Olerud et al. 1988](../appendix/sources.md#olerud1988). The price is Matsuki's offset: the axis now lies 0.42 mm from the head's centre, 2.1 SD short of 1.9 ± 0.7 mm. Which point Matsuki measured from would settle it; only the abstract was read.
 
-**The clearance.** The atlas bones do not fit together closely enough for their cartilage to meet evenly. So the contact carries a **clearance**, a gap left between the two cartilage surfaces at rest. Its size is **derived**: turned through its whole range, the atlas's notch comes closest to the fitted head at 10° to 15° of supination, where it lies 0.95 mm inside it. Add the two layers, 1.28 mm, and the clearance at which the layers just meet there is
+**The clearance.** The atlas bones do not fit together closely enough for their cartilage to meet evenly. So the contact carries a **clearance**, a gap left between the two cartilage surfaces at rest. Its size is **derived**: turned through its whole range, the atlas's notch comes closest to the fitted head at one point of the turn, where it lies inside it. On joint round J25's seat of the forearm that deepest point is 1.04 mm inside (on the seat before, 0.95 mm at 10° to 15° of supination). Add the two layers, 1.28 mm, and the clearance at which the layers just meet there is
 
-$$0.95 + 1.28 = 2.23\ \text{mm}.$$
+$$1.04 + 1.28 = 2.32\ \text{mm}$$
+
+(2.23 mm before joint round J25; re-fitted by `tools/research/jr17/druj_contact.py`).
 
 Turned unloaded, the joint then touches with at most 0.03 N in mid-range, and the radio-ulnar ring, the bands and the springs carry the rest (joint rounds 17 and 18). The clearance stands for the mismatch of the bones' shapes. It is not a measured gap.
 
 **Why not seat the bones instead?** The three living wrists the model's wrist was fitted to have 0.12 to 0.28 mm between radius and ulna at their closest ([Andreassen et al. 2026, data](../appendix/sources.md#andreassen2026data)), and [Fitting bones to CT scans](fitting-to-ct.md) seated the ulna's head to that space. But 0.28 mm cannot hold 1.28 mm of cartilage. Joint round 18 measured why: on CT, a thin joint is blurred, and the surfaces traced from the scan stand a little proud of the bone. On nine donated elbows the space between humerus and ulna reads 1.50 ± 0.23 mm where about 2.3 mm of cartilage was measured, and the reading moves 0.8 mm between two common thresholds. So the CT's space is not the space the cartilage fills.
 
-The joint fit was then re-run with the cartilage itself as the target, 1.28 ± 0.18 mm. No candidate could seat the atlas bones there without giving up what else was measured. The best left the joint 0.67 mm (3.3 SD) short of its cartilage, and moved the axis 1.0 mm towards the palm side of the head, 4.1 SD from Matsuki, which reverses the direction in which the head glides. Living forearms glide the other way in every study read. The judgement of joint round 18 is that the atlas's notch and head are not shaped so that a radius turning about the measured axis keeps an even cartilage space. Only bones reshaped from CT can be seated on their cartilage, and the project's own-mesh lane is making them from the MULTIS scans. Until then the seat of the ulnar head and the 2.23 mm clearance stay, labelled as interim (joint round 19).
+The joint fit was then re-run with the cartilage itself as the target, 1.28 ± 0.18 mm. No candidate could seat the atlas bones there without giving up what else was measured. The best left the joint 0.67 mm (3.3 SD) short of its cartilage, and moved the axis 1.0 mm towards the palm side of the head, 4.1 SD from Matsuki, which reverses the direction in which the head glides. Living forearms glide the other way in every study read. The judgement of joint round 18 is that the atlas's notch and head are not shaped so that a radius turning about the measured axis keeps an even cartilage space. Only bones reshaped from CT can be seated on their cartilage, and the project's own-mesh lane is making them from the MULTIS scans. Until then the seat of the ulnar head and the clearance (2.32 mm since joint round J25) stay, labelled as interim (joint round 19).
+
+**On the mean bones** (own-mesh stage 4a, a staged variant). The joint fit re-run on the mean bones built from the nine donors' CT moves the axis's lower point to 0.15 mm to the back of the ulnar head's centre and 0.0 mm to the side (0.65 and 0.5 mm on the atlas bones). With that axis, Kahmann's potted rig sends 21 % of the load through the radius, against 39 to 75 %, and fails; on the mean bones before the re-fit (own-mesh stage 3) it passed. That variant is not the default ([Bones from CT scans](../arm/bone-shapes.md)).
 
 ## Ulnar variance, and how much to shorten the ulna
 
@@ -190,7 +194,7 @@ One more comparison is a survey, not a test. Pulling on its own, the model's pro
 
 ## What this model leaves out
 
-- **Bones shaped for their cartilage.** The distal joint's seat is interim, with a 2.23 mm clearance standing for the atlas bones' misfit, until bones reshaped from CT arrive.
+- **Bones shaped for their cartilage.** The distal joint's seat is interim, with a 2.32 mm clearance standing for the atlas bones' misfit, until bones reshaped from CT arrive.
 - **The ulnar head's cartilage.** Its layer is judged equal to the notch's 0.64 mm; the one study that measured it was not readable.
 - **Several stiffnesses rest on few specimens or on abstracts.** The distal oblique bundle's on one band, the oblique cord's and the annular capture's on derivations, the wrist joint's across stiffness on a lower bound, its front-to-back stiffness on quoted text.
 - **The wrist joint's spring is linear.** Studies suggest a soft toe of 2 to 3 mm before it stiffens, but its shape is not documented well enough to build.
@@ -206,7 +210,7 @@ One more comparison is a survey, not a test. Pulling on its own, the model's pro
 - The forearm is a load path. The radius slides along the axis, the membrane's central band and three oblique bands tie it to the ulna, and the wrist end is lax. Each was added when a cadaver rig, copied with its own mounting, showed what was missing.
 - A stiffness measured on a whole joint must be counted once. The ring was refitted net of the bands, and once the radius pivoted at the wrist the parts' values came out near those measured of them.
 - A structure found in only some forearms counts by how often it is found, so the default is the population's mean.
-- The distal joint has cartilage and a derived clearance of 2.23 mm. Its seat waits for bones reshaped from CT, because a CT joint space is thinner than the cartilage in it.
+- The distal joint has cartilage and a derived clearance of 2.32 mm (since joint round J25). Its seat waits for bones reshaped from CT, because a CT joint space is thinner than the cartilage in it.
 - Ulnar variance must be read along the same line in model and scan. Read so, the ulna was shortened 3.91 mm in one fit with its neighbours.
 - ECU's leverage falls as the forearm pronates, where measurements rise; the test fails and the cause is not yet fixed.
 

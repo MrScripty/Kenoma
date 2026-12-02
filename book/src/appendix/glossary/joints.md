@@ -24,7 +24,7 @@
 
 **Central band (of the interosseous membrane)** — the membrane's strongest part, running from high on the radius down to lower on the ulna; it resists the radius being pushed towards the elbow.
 
-**Clearance (of a contact)** — a gap left between two cartilage surfaces at rest, standing for a mismatch of the bones' shapes; the model's distal radio-ulnar joint carries 2.23 mm.
+**Clearance (of a contact)** — a gap left between two cartilage surfaces at rest, standing for a mismatch of the bones' shapes; the model's distal radio-ulnar joint carries 2.32 mm (2.23 mm before joint round J25).
 
 **Computed tomography (CT)** — X-ray images of a body taken from many directions and combined into a stack of thin slices, in which bone shows bright.
 
