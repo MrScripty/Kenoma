@@ -6,8 +6,8 @@ default after a staged curl); task 1, why UA_A's section is about twice as stiff
 across the limb as in the trials; task 3, the arm's own layer slide (`add_layer_slide`) under the arm's real motions,
 before the skin becomes a default; task 4, the staged forearm-ratio curl, only after tissue round T24 merges.
 
-**Task 4 was not run: T24 had not merged into `feature/accurate-arm-baseline` at hand-back** (last checked at
-`c8d67ea4`, own-mesh stage 7). The forearm ratio stays staged.
+**Task 4 was run after T24 merged (`9bd13e9c`, merged here as `d2255330`): the staged curl met every check, and the
+forearm's own cross-fibre ratio is now the default** (section 4).
 
 **Labels.**
 - *Measured*: a number a source gives, or one this round's runs printed (logs in `tools/research/st8/out/`).
@@ -182,7 +182,7 @@ fault growing with the motion.
 of the energy, never let go, never renewed between solves (`hold_slides` now skips such slides), with an optional
 `LayerGuard`, the lower side's nodes kept out of the upper side by frictionless contact beyond 50 μm
 (`tissue_soft::MEMBRANOUS_GUARD`, ST7's judged `LAYER_GUARD`). The sleeve takes it through the new
-`SoftParts::membranous` ([`MembranousPairing`]); the default stays ST4's held planes.
+`SoftParts::membranous` (`MembranousPairing`); the default stays ST4's held planes.
 
 | Pairing | First balance | Crossed (superficial through deep / deep through superficial) |
 |---|---|---|
@@ -211,5 +211,105 @@ and the fix does not yet balance in the arm.
 - **The staged skin and fat curl.** With the membranous layer crossing at the first balance, a curl with
   `TISSUE_SOFT=skin` would rest on a fault, and no pairing that holds the layer apart balances yet. Its effect on the curl
   is therefore not reported: **the skin cannot become a default until the membranous layer balances without crossing.**
+  The arm's default path does not build the sleeve, so nothing here changes it.
 
-(sections 4 to 7 follow)
+## 4. The staged forearm-ratio curl, and the default (task 4)
+
+`tissue_lift.rs` `measure_the_tissue_elbow_curling_a_two_kilogram_weight`, `TISSUE_PATH=near,matrix-anisotropic:forearm`
+(the items printed: the defaults with `matrix-anisotropic:forearm` in place of `matrix-anisotropic`), `TISSUE_VERBOSE=1`,
+`RAYON_NUM_THREADS=6`, on the CPU, at `d2255330` (T24 merged), the recording written to a scratch file
+(`TISSUE_RECORDING_OUT`). In the default tissue arm the option reaches brachioradialis, pronator teres, ECRL and ECRB.
+Log: `out/staged_curl_full.txt`. *Measured*, against T24's recorded default:
+
+| | T24 (recorded default) | **ST8, forearm ratio 0.61** |
+|---|---|---|
+| claim | MET, 0.09° off, peak 110.1° | **MET, 0.10° off, peak 110.1°** |
+| stray: lead-in; from the move's start | 1.38°; 1.20° | **1.38°; 1.19°** |
+| into bone; between kept pairs; surfaces' overlap (limit 1 mm) | 0.40; 0.68; 0.70 mm | **0.40; 0.69; 0.70 mm** (brachialis in the humerus at 0.33 s; ECRL in ECRB at 1.15 s) |
+| work: tissue on the skeleton; line muscles; damping; skeleton gained (unaccounted) | 10.449; 0.648; 0.699; 10.398 J (+0.0001) | **10.439; 0.659; 0.699; 10.400 J (+0.0001)** |
+| iterations; searches | 18,166; 1,027 | 18,904; 1,111 |
+| assemblies; line-search trials | 19,193; 64,570 | 20,015; 69,019 |
+| steps' wall time (45 W, heavily contended) | 11,149 s (32.8 s a step) | 14,636 s (43.1 s a step); whole run 15,548 s |
+| end activation: BL, BS, BA, BR, PT, ECRL, ECRB | 0.363, 0.224, 0.475, 0.277, 0.080, 0.135, 0.034 | 0.376, 0.232, 0.492, 0.287, 0.083, 0.137, 0.034 |
+| end ratios BA/BL; BR/BL (*derived*) | 1.31; 0.76 | **1.31; 0.76** |
+| end pull: brachialis; BL; BR; PT; ECRL | 159.1; 66.9 N; –; –; – | 171.9; 52.9; 44.1; 18.7; 25.5 N |
+| relaxed triceps at the end: lateral; long; medial | 46.3; 9.8; 7.3 N | 42.3; 9.2; 7.4 N |
+| model-error estimate at 1.70 s | −14.7 N·m | −15.5 N·m |
+
+- **Every check the default curl has is met**: the motion, the contacts (all under 1 mm), the work balance. The
+  flexors' shares at the end are unchanged to the printed digits. The cost rises 4 % in iterations (the forearm bodies
+  are stiffer across their fibres).
+- **The other measured checks the ratio reaches** are unchanged or better: T-M-transverse reads only biceps and
+  brachialis, which the option leaves alone (ST6); T-F3 at the posterior forearm passes at both ratios and at the
+  anterior forearm's section only with this one (ST7). No measured check is broken.
+- **So, by the brief and the owner's rule for an abstract-only value, the forearm ratio is the default**
+  (`tissue_defaults::DEFAULT_ITEMS`: `matrix-anisotropic:forearm`; the item `matrix-anisotropic` restores 0.2696 for the
+  forearm). The label stays: flexors derived from one abstract (`yin2018swe`), extensors an analogue, judged, on the
+  gap list (`gaps.toml`, the register's `FOREARM_TRANSVERSE_RATIO`).
+- **The default curl's recording** (`models/arm/recordings/elbow-curl.kenrun`) is replaced by this run's: the same base
+  and the new default's items, so it is the new default curl (35 frames, 2,174,333 bytes). The probe block's muscles
+  follow the arm's default (`ST6_FOREARM` now `staged` by default; `off` gives 0.2696).
+
+## 5. Recommendation
+
+1. **Keep the forearm's own ratio as the default** (done) with its label. Its weakest point is still one abstract;
+   `yin2018swe`'s full text or a transverse SWE of the forearm's extensors in MULTIS's posture would replace it
+   (data requests 1.R53a, 1.ST6).
+2. **Keep UA_A's section as the reading of record, failing**, and settle its cause with the section in three dimensions.
+   On the CPU at 44,520 nodes it did not reach its peak in four hours on the shared machine; the CUDA lane (GPU1–GPU3)
+   is the way to run it. If the 3-D section reads inside the trials, plane strain is the fault of the section, and T-F3
+   should be read in 3-D on the sections, or the sections' plane-strain readings labelled with the closure's bias.
+3. **The probe stays held on its line.** Compare its side force across the limb with the trials' `|Fx|/Fz` (this
+   round's axes), not with `hypot(Fx, Fy)`. A free probe is not a like-for-like option: it slides off.
+4. **Do not make the skin a default yet.** Its membranous layer crosses from the arm's first balance. The next solver
+   step is to make the guarded, searched tie balance at the arm's first settle, for example:
+   - building the sleeve on the bodies' settled shapes, so that the first balance does not carry the 3.6 mm settle;
+   - or bringing the guard in over a few solves (its depth from the crossing found down to 50 μm);
+   - or the guard on held planes renewed each solve, searched only in the forward tie.
+   Then the forearm rotation (`measure_the_membranous_layer_through_the_forearms_rotation`, ready) and the curl with
+   `TISSUE_SOFT=skin`.
+
+## 6. For the lead
+
+1. **The forearm ratio is the default.** Its staged curl met every check (0.10° off at 110°, contacts 0.40 / 0.69 /
+   0.70 mm, shares BA/BL 1.31 and BR/BL 0.76 unchanged); the label stays abstract-only / analogue on the gap list; the
+   default curl's recording was replaced by this run's.
+2. **UA_A's section is stiff because its compartment is closed and plane strain forbids flow along the limb** (septa
+   off 561, fascia and septa off 753; the fascia's tension 5 %). Judged; the 3-D confirmation did not finish (4 h).
+   Nothing changed; it stays a failure.
+3. **MULTIS held the probe freehand on a marked line; a free frictionless probe slides off the limb**, so the held
+   probe is like for like. The trials' side force across the limb is 0.07–0.09 on the upper arm and 0.25 on the
+   forearm (x identified as across by MULTIS's meshes and the trials' moments); the model's matches on the forearm and
+   is 2–3 × on the upper arm.
+4. **The arm's membranous layer crosses** (held planes: drift 1.9 mm, crossing up to 3.8 mm, from the first balance).
+   ST7's fix is staged in the arm (`membranous:searched`, `membranous:folds`), but with its guard the arm's first
+   balance is not found. The skin cannot be a default until it is.
+5. **Owner question:** should T-F3's sections be read in 3-D (GPU) before UA_A's failure is taken as the tissue's, or
+   should the plane-strain section stay the record with the closure named as its known bias?
+
+## 7. Checks
+
+(filled in below)
+
+## 8. Sources and files
+
+No new registry entries. Cited, already registered: `multis-wiki-invivo`, `multis-wiki-instrumented`,
+`multis-probe-stl`, `neumann2018`, `schimmoeller2019probe`, `doherty2022`, `yin2018swe`, `smith2023mre`,
+`romano2021`, `gennisson2010`, `tubbs2009`. Data requests (listed, never sent): `data-requests.md` 1.ST8.
+
+Files:
+- `crates/biomech/src/tissue/interface.rs` (`SharedInterface::health`, `InterfaceHealth`);
+  `crates/biomech/src/tissue/coupled/layers.rs` (`add_searched_layer_slide`, `LayerGuard`);
+  `crates/biomech/src/tissue/coupled/membranes.rs` (`slide_health`, `group_positions`; held-plane renewal skips a
+  searched slide); `crates/biomech/src/tissue/coupled.rs` (re-export);
+- `crates/biomech_arm/src/tissue_soft.rs` (`MembranousPairing`, `MEMBRANOUS_GUARD`, `SleeveFacts::faces`);
+  `crates/biomech_arm/src/tissue_defaults.rs` (the default item); `crates/biomech_arm/src/tissue_viscoelastic.rs` (docs);
+- `crates/biomech_arm/tests/soft_tissue_block/mod.rs` (the free probe's node, `set_side_force`, the readout at its
+  offset, the table switch, the shared monitor); `crates/biomech_arm/tests/soft_tissue_probe.rs` (`ST8_PRESSURE`,
+  `ST8_SEPTA`, `ST8_TABLE`, `ST8_LIMB3D`, `ST8_PROBE`, `ST8_SIDE`; `ST6_FOREARM` default `staged`);
+  `crates/biomech_arm/tests/tissue_soft.rs` (the membranous monitor in the sweep; the forearm-rotation measurement);
+  `crates/biomech_arm/tests/soft_tissue_slip.rs` (the new field);
+- `models/arm/recordings/elbow-curl.kenrun` (the new default curl); `models/arm/register/code.toml`, `gaps.toml`;
+- `tools/research/st8/` (`probe_axes.py`, `probe_frame.py`, `run_cases.sh`; logs in `out/`: `ua_a.txt`,
+  `ua_a_3d.txt`, `probe_axes.txt`, `probe_frame.txt`, `st8_probe_axes.csv`, `sweep_membranous.txt`,
+  `staged_curl_full.txt`).

@@ -99,6 +99,10 @@ fn skin_of(elbow: &TissueElbow, facts: &SleeveFacts) -> Option<(SkinSheet, Vec<V
 /// millimetre).
 const LAYERS_CROSSED: f64 = 0.1e-3;
 
+/// The membranous layer's state, metres: (drift, unpaired, deepest one way,
+/// deepest the other, largest slip) ([`membranous_health`]).
+type Membranous = (f64, usize, f64, f64, f64);
+
 /// The sleeve's membranous layer against the surfaces it slides on in the
 /// present shape (soft-tissue round ST8; ST7's fault 1 was the held planes'
 /// drift under slide): the superficial fat's bottom against the deep fat's
@@ -111,7 +115,7 @@ const LAYERS_CROSSED: f64 = 0.1e-3;
 fn membranous_health(
     tissue: &biomech::tissue::coupled::CoupledTissue,
     facts: &SleeveFacts,
-) -> Result<(f64, usize, f64, f64, f64), Box<dyn Error>> {
+) -> Result<Membranous, Box<dyn Error>> {
     use biomech::tissue::contact::ContactPoint;
     use biomech::tissue::interface::{
         InterfaceLaw, InterfacePatch, InterfaceSettings, SharedInterface,
