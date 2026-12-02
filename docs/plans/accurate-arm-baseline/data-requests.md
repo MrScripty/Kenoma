@@ -1027,6 +1027,16 @@ All listed, not sent. 1.C1's rows stand; its row for `moore2004`, `moore2005`, `
 | high | New measurement (or a source found by search): the capsule's moment, or its regional strain, against rotation at 0 and 30° of abduction from its unloaded neutral, with the strain-free (unfolded, unstretched) reference stated, women and men apart | The capsule's slack metric: how much it can twist before its tissue is stretched. `kim2025capsule`'s strains are counted from a fold-minimised, not a strain-free, state | C2 3 | a shoulder biomechanics group (Pittsburgh, Seoul) |
 | medium | Gohlke F et al. (1994) (`gohlke1994`), Debski RE et al. (2003) (`debski2003`): full texts (kept from 1.C1) | The fibre directions by region as angles (crossing spirals anteriorly and inferiorly, radial and circular posteriorly), for a second family of fibres | C2 1.1 | library |
 
+### 1.ST9 From soft-tissue round ST9 (the arm's membranous layer; the sleeve's twisted band; `reports/soft-tissue-st9.md`)
+
+Listed, never sent. No source was read this round; each row names what is needed, not a paper.
+
+| Pri | Item | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | A measurement, in living arms, of how far the superficial fat slides over the deep fat (or the skin over the deep fascia) round the elbow and the forearm through elbow flexion and forearm rotation, by ultrasound speckle tracking or a like method, women and men reported apart | A like-for-like check of the membranous layer's slide in the arm: the model slides it 4.6 mm at rest after the release and 8.4 mm through 48° of rotation, with S T1 saturating at 300 Pa; today only `yamada2024`'s forearm skin pull (five men) bounds it | ST9 3, 4 | search, then library |
+| medium | The superficial fascia's (membranous layer's) course and depth over the elbow's bony points (olecranon, epicondyles) and in the cubital fossa, from dissection or high-frequency ultrasound, by sex | Whether the two fat layers exist where the fat is under 1 mm thick (over the olecranon the model's fat is 0.17 mm, split in two), and where the sleeve's surfaces should be smooth | ST9 2, 3 | search |
+| low | Surface scans of the relaxed arm at several elbow angles and forearm rotations, with each subject's sex | The skin's shape to compare with the sleeve's faceted rings (their own bulge is 0.45 mm on a smooth ring and up to 8 mm at the hull's ridges) | ST9 2 | search |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

@@ -1,0 +1,70 @@
+== TISSUE_SOFT=skin TISSUE_SWEEP=12 ST9_DUMP=/tmp/st9/held RAYON_NUM_THREADS=4 (2026-12-02T07:54:49Z)
+
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,matrix-anisotropic:forearm,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01
+wrist in the controller: Balanced
+path-changing ways: TissuePath { newton: PathOptions { positive_steps_after_failure: 0, absolute_eigenvalues: false, predictor: false, shift: None, positive_shift: None, interpolate: false, reuse: 0, nested_dissection: false, diagnose: false, linear_solver: Direct, semismooth: None, fallback: FallbackOptions { why: false, newton_cg: true, trust: false, negative_curvature: false, partial: false, continuation: Some(Continuation { metric: Identity, size: 100.0 }), blend: false }, near: NearBalanceOptions { observe: false, loose_updates: None, energy_stop: Some(1e-6), force_merit: false, exact_first: false, stretch: false, force_cap: None, volume_scaled: None }, economy: EconomyOptions { cubic: false, predict_carry: false, predict_start: false, hold_shift: false } }, pressure_change: None, interfaces: None, contact_in_time: InSolve, consistent_start: true }
+tissue mass: TissueMass { gravity: true, inertia: Some(InertiaOptions { integrator: Newmark { beta: 0.4444444444444444, gamma: 0.8333333333333333, alpha_m: -0.3333333333333333 }, mass: Lumped }) }
+tissue damping: TissueDamping { voigt: Some(0.0), viscoelastic: Viscoelasticity { matrix_prony: true, branches: Green, transverse_ratio: Some(PerMuscleForearmStaged), tendon_prony: true, tendon_slow: false }, ledger: false, options: DampingOptions { backward_rate: true, geometric_stiffness: true } }
+skin sleeve: body 11, 34 rings of 32 nodes, 2112 skin triangles (698.5 cm²), 4160 wedges of fat (271.70 cm³, 0.17–8.65 mm thick); inner nodes sliding [(0, 75), (1, 75), (2, 106), (3, 110), (4, 49), (5, 55), (6, 139), (7, 136), (8, 32), (9, 18)], at the crease [(0, 1), (3, 6), (4, 1)], bound 261, kept out of bone 1019; 80 triangles built unstretched over the olecranon
+with the skin and fat, as built: membranous layer: largest slip 0.00 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.000 mm (superficial through deep) and 0.000 mm (deep through superficial) (read in 0.1 s)
+    dumped the sleeve (built) to /tmp/st9/held: ok
+with the skin and fat: first balance at 12.0° (608 s); before it, deepest in bone 3.60 mm, between bodies 1.14 mm
+    membranous layer: largest slip 5.54 mm; held planes' drift 1.789 mm, 0 unpaired; crossed 1.652 mm (superficial through deep) and 2.867 mm (deep through superficial) — FAULT (read in 0.1 s)
+    dumped the sleeve (first) to /tmp/st9/held: ok
+== TISSUE_SOFT=skin ST9_DUMP=/tmp/st9/fixed RAYON_NUM_THREADS=4 (2026-12-02T08:05:12Z)
+    dumped the sleeve (with-12) to /tmp/st9/held: ok
+with 12°: tissue moment +0.2316 N·m; deepest in bone 0.10 mm, between bodies 0.29 mm; triceps over the olecranon tip 0.78 mm; 1 solves, 22 iterations, 46 s
+    bursae: normal force on the ulna from triceps 0.000 N, from the skin and fat 15.805 N; friction moment bound μ 0.03: 8.38 mN·m (3.62 % of the tissue moment), μ 0.06: 16.75, μ 0.1: 27.92 mN·m
+    skin: girth mid upper arm 28.53 cm, elbow 16.87 cm; triangles taut 1973, wrinkled 133, slack 6; tension median 17.5 / 8.7 N/m (larger / smaller), largest 195.2; fat 131.64 cm³ (built 131.66, -0.017 %); fat 139.99 cm³ (built 140.04, -0.035 %)
+    membranous layer: largest slip 5.77 mm; held planes' drift 0.500 mm, 0 unpaired; crossed 0.283 mm (superficial through deep) and 3.502 mm (deep through superficial) — FAULT (read in 0.1 s)
+T-S11 (with), 12° from 12°: lateral elbow (260 triangles within 40 mm of the elbow's centre, ±72° of lateral): smallest E₂ -0.000, largest E₁ +0.000 (measured: −0.34 to −0.49 and +0.36 to +0.60); over the olecranon E₁ +0.000, E₂ +0.000 (subject A about 0.5 and 0.3); in the cubital fossa E₂ -0.000 (about −0.4)
+test measure_the_skin_and_fat_on_a_passive_sweep ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 654.24s
+
+== exit 0 (2026-12-02T08:05:43Z)
+
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,matrix-anisotropic:forearm,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01
+wrist in the controller: Balanced
+path-changing ways: TissuePath { newton: PathOptions { positive_steps_after_failure: 0, absolute_eigenvalues: false, predictor: false, shift: None, positive_shift: None, interpolate: false, reuse: 0, nested_dissection: false, diagnose: false, linear_solver: Direct, semismooth: None, fallback: FallbackOptions { why: false, newton_cg: true, trust: false, negative_curvature: false, partial: false, continuation: Some(Continuation { metric: Identity, size: 100.0 }), blend: false }, near: NearBalanceOptions { observe: false, loose_updates: None, energy_stop: Some(1e-6), force_merit: false, exact_first: false, stretch: false, force_cap: None, volume_scaled: None }, economy: EconomyOptions { cubic: false, predict_carry: false, predict_start: false, hold_shift: false } }, pressure_change: None, interfaces: None, contact_in_time: InSolve, consistent_start: true }
+tissue mass: TissueMass { gravity: true, inertia: Some(InertiaOptions { integrator: Newmark { beta: 0.4444444444444444, gamma: 0.8333333333333333, alpha_m: -0.3333333333333333 }, mass: Lumped }) }
+tissue damping: TissueDamping { voigt: Some(0.0), viscoelastic: Viscoelasticity { matrix_prony: true, branches: Green, transverse_ratio: Some(PerMuscleForearmStaged), tendon_prony: true, tendon_slow: false }, ledger: false, options: DampingOptions { backward_rate: true, geometric_stiffness: true } }
+skin sleeve: 34 rings × 32, 2112 skin triangles (617.2 cm²), 4224 wedges (272.09 cm³ of fat, 0.17–8.65 mm); deep fat held to the bodies [(0, 74), (1, 75), (2, 106), (3, 111), (4, 48), (5, 57), (6, 139), (7, 136), (8, 31), (9, 16)]; superficial fat paired at the membranous layer 1024; crease [(0, 1), (3, 6), (4, 1)]; bound 261; touching 1019; 80 triangles unstretched over the olecranon; 0 wedges left out (inside out as built)
+    dumped the sleeve (built) to /tmp/st9/fixed: ok
+T-F6 (R25b M3, nine cadaver arms, 4 F / 5 M): pads 3.23 ± 0.65 cm³; cubital fossa fat 2.9 ± 1.3 (4 mm envelope) to 4.1 ± 1.5 cm³ (12 mm)
+test measure_the_soft_tissue_as_built ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 3.49s
+
+== exit 0 (2026-12-02T08:06:02Z)
+== TISSUE_SOFT=skin ST9_DUMP=/tmp/st9/fixed RAYON_NUM_THREADS=4 (2026-12-02T08:06:29Z)
+
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,matrix-anisotropic:forearm,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01
+wrist in the controller: Balanced
+path-changing ways: TissuePath { newton: PathOptions { positive_steps_after_failure: 0, absolute_eigenvalues: false, predictor: false, shift: None, positive_shift: None, interpolate: false, reuse: 0, nested_dissection: false, diagnose: false, linear_solver: Direct, semismooth: None, fallback: FallbackOptions { why: false, newton_cg: true, trust: false, negative_curvature: false, partial: false, continuation: Some(Continuation { metric: Identity, size: 100.0 }), blend: false }, near: NearBalanceOptions { observe: false, loose_updates: None, energy_stop: Some(1e-6), force_merit: false, exact_first: false, stretch: false, force_cap: None, volume_scaled: None }, economy: EconomyOptions { cubic: false, predict_carry: false, predict_start: false, hold_shift: false } }, pressure_change: None, interfaces: None, contact_in_time: InSolve, consistent_start: true }
+tissue mass: TissueMass { gravity: true, inertia: Some(InertiaOptions { integrator: Newmark { beta: 0.4444444444444444, gamma: 0.8333333333333333, alpha_m: -0.3333333333333333 }, mass: Lumped }) }
+tissue damping: TissueDamping { voigt: Some(0.0), viscoelastic: Viscoelasticity { matrix_prony: true, branches: Green, transverse_ratio: Some(PerMuscleForearmStaged), tendon_prony: true, tendon_slow: false }, ledger: false, options: DampingOptions { backward_rate: true, geometric_stiffness: true } }
+skin sleeve: 34 rings × 32, 2112 skin triangles (616.8 cm²), 4224 wedges (272.25 cm³ of fat, 0.17–8.65 mm); deep fat held to the bodies [(0, 74), (1, 75), (2, 106), (3, 112), (4, 48), (5, 56), (6, 137), (7, 138), (8, 31), (9, 15)]; superficial fat paired at the membranous layer 1024; crease [(0, 2), (3, 5), (4, 1)]; bound 261; touching 1019; 80 triangles unstretched over the olecranon; 0 wedges left out (inside out as built)
+    dumped the sleeve (built) to /tmp/st9/fixed: ok
+T-F6 (R25b M3, nine cadaver arms, 4 F / 5 M): pads 3.23 ± 0.65 cm³; cubital fossa fat 2.9 ± 1.3 (4 mm envelope) to 4.1 ± 1.5 cm³ (12 mm)
+test measure_the_soft_tissue_as_built ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 4.46s
+
+== exit 0 (2026-12-02T08:07:18Z)
+== TISSUE_SOFT=skin,membranous:searched TISSUE_SWEEP=12 ST9_DUMP=/tmp/st9/searched ST9_TRACE=1 RAYON_NUM_THREADS=4 (2026-12-02T08:07:24Z)
+
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,matrix-anisotropic:forearm,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01
+wrist in the controller: Balanced
+path-changing ways: TissuePath { newton: PathOptions { positive_steps_after_failure: 0, absolute_eigenvalues: false, predictor: false, shift: None, positive_shift: None, interpolate: false, reuse: 0, nested_dissection: false, diagnose: false, linear_solver: Direct, semismooth: None, fallback: FallbackOptions { why: false, newton_cg: true, trust: false, negative_curvature: false, partial: false, continuation: Some(Continuation { metric: Identity, size: 100.0 }), blend: false }, near: NearBalanceOptions { observe: false, loose_updates: None, energy_stop: Some(1e-6), force_merit: false, exact_first: false, stretch: false, force_cap: None, volume_scaled: None }, economy: EconomyOptions { cubic: false, predict_carry: false, predict_start: false, hold_shift: false } }, pressure_change: None, interfaces: None, contact_in_time: InSolve, consistent_start: true }
+tissue mass: TissueMass { gravity: true, inertia: Some(InertiaOptions { integrator: Newmark { beta: 0.4444444444444444, gamma: 0.8333333333333333, alpha_m: -0.3333333333333333 }, mass: Lumped }) }
+tissue damping: TissueDamping { voigt: Some(0.0), viscoelastic: Viscoelasticity { matrix_prony: true, branches: Green, transverse_ratio: Some(PerMuscleForearmStaged), tendon_prony: true, tendon_slow: false }, ledger: false, options: DampingOptions { backward_rate: true, geometric_stiffness: true } }
+skin sleeve: body 11, 34 rings of 32 nodes, 2112 skin triangles (616.8 cm²), 4224 wedges of fat (272.25 cm³, 0.17–8.65 mm thick); inner nodes sliding [(0, 74), (1, 75), (2, 106), (3, 112), (4, 48), (5, 56), (6, 137), (7, 138), (8, 31), (9, 15)], at the crease [(0, 2), (3, 5), (4, 1)], bound 261, kept out of bone 1019; 80 triangles built unstretched over the olecranon
+with the skin and fat, as built: membranous layer: largest slip 0.00 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.000 mm (superficial through deep) and 0.000 mm (deep through superficial) (read in 0.1 s)
+    dumped the sleeve (built) to /tmp/st9/searched: ok
+error: test failed, to rerun pass `-p biomech_arm --test tissue_soft`
+
+Caused by:
+  process didn't exit successfully: `/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a9c18075287c1742f/target/measure/deps/tissue_soft-fc441ac8f0b34c89 --ignored --nocapture measure_the_skin_and_fat_on_a_passive_sweep` (signal: 15, SIGTERM: termination signal)
+== exit 101 (2026-12-02T09:12:25Z)
+== stopped by hand (PID 3842820) after 1 h 05 min in the first balance, not balanced, to run the unguarded pairing on the fixed sleeve (2026-12-02T09:12:28Z)
