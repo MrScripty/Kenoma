@@ -1,7 +1,8 @@
 # Tissue round 24: ECRB in the default tissue arm, the fibres reckoned at the target's speed by default, the curl re-recorded
 
 Lane T, 2026-12-01, a defaults slice. Base `feature/accurate-arm-baseline` at `b2de9049` (tissue round 22 merged),
-merged at the end with `da69f46c` (own-mesh stage 5, the T2 rest probes, R54a, ST7). The lead's decisions, under the
+merged at the end with `da69f46c` (own-mesh stage 5, the T2 rest probes, R54a, ST7) and then `c8d67ea4` (GPU3,
+own-mesh stages 6 and 7). The lead's decisions, under the
 standing rule that every real part ends up on by default and a toggle only stages it until it is validated:
 
 1. make extensor carpi radialis brevis (ECRB) part of the default tissue arm, with every reader of the default tissue;
@@ -31,8 +32,8 @@ record.
 | 1. ECRB on by default | **Done.** `tissue-forearm-spec.toml` marks it `on_by_default`; the builder writes `on_by_default` into `tissue-forearm.json` (the body itself byte for byte T22's); `TissueDefinition::atlas()` is `tissue.json`'s nine bodies with the forearm bodies on by default and their pair law. Every reader of the default tissue reads `atlas()`, so all take it; their model-own pins re-pinned (section 4). |
 | 2. Fibres at the target's speed by default | **Done.** `Tracking::critically_damped` sets it; `with_fibres_at_the_joint_speed()` restores the earlier reckoning. **No measured test regressed**: no measured verdict changed, and the failing measured tests that use the controller print the same values or values that moved by less than their quoted digits (section 3). |
 | 3. Default curl re-recorded | **MET, every check**, on the CPU: 0.09° off at the end (peak 110.1°), stray 1.20° from the move's start (1.38° in the lead-in); contact 0.40 mm into bone, 0.68 mm between kept pairs, 0.70 mm surfaces' overlap (ECRL in ECRB at 1.25 s), all under 1 mm; work balanced to +0.0001 J; **the energy ledger closes**: residual −0.317 J, the unbalanced forces' work (+0.317 J) to the printed digits (confirming run with `ledger`, the recording bit for bit the same). 18,166 iterations (T22's D: 19,602). **BA/BL 1.31, BR/BL 0.76** (T22: 1.31, 0.76). Relaxed triceps: lateral **46.3 N** (its line 9.5 N; T22 42.5 N), long 9.8 N (5.7), medial 7.3 N (6.1). |
-| 4. Workspace, verdicts by name | **The same 56 failures by name before and after** (base 1,571 / 56 / 150; final 1,573 / 56 / 151). Seven tests passed, failed with the changes and passed again after model-own re-pins; one renamed; the merge brought two new passes and one new ignored (section 6). |
-| Checks | `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,651 ok; clippy (`biomech`, `biomech_arm`, `arm_builder`, `biomech_labs`, `kenoma_desktop`, all targets, `-D warnings`) clean; rustfmt clean on every file this round changed (four files of the base are not, untouched); book built; labcheck 113 laboratories, 0 failed. Proofs not touched. |
+| 4. Workspace, verdicts by name | **The same 56 failures by name before and after** (base 1,571 / 56 / 150; final 1,573 / 56 / 151; after the second merge 1,582 / 60 / 151, the four new failures the merged lanes' own new tests). Seven tests passed, failed with the changes and passed again after model-own re-pins; one renamed; the merge brought two new passes and one new ignored (section 6). |
+| Checks | `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,651 ok; clippy (`biomech`, `biomech_arm`, `arm_builder`, `biomech_labs`, `kenoma_desktop`, all targets, `-D warnings`) clean; rustfmt clean on every file this round changed (four files of the base are not, untouched); book built; labcheck 113 laboratories, 0 failed; all re-run after the second merge with the same results. Proofs not touched. |
 
 ## 1. ECRB in the default tissue arm (decision 1)
 
@@ -194,6 +195,7 @@ each run's results parsed by name (binary and test) into a list (`target/t24/*-r
 | Base `b2de9049` (before any change) | 1,571 | 56 | 150 |
 | After the two changes, before the re-record (`49c1a084`, `ws-1`) | 1,564 | 63 | 150 |
 | **Final** (re-pins, the new recording, merged with `da69f46c`) | **1,573** | **56** | **151** |
+| After merging `c8d67ea4` (GPU3, own-mesh stages 6–7) | 1,582 | 60 | 151 |
 
 **The 56 failures are the same 56 tests, by name, before and after.** Every verdict change, named:
 - *This round, during the work (`ws-1`, all fixed by model-own re-pins, section 4; none measured):*
@@ -208,6 +210,17 @@ each run's results parsed by name (binary and test) into a list (`target/t24/*-r
 - *From the merge (`da69f46c`), not this round:* new and passing `soft_tissue_probe::multis_probe_faces_are_smooth_and_hold_the_measured_chord`
   and `tissue_interface::a_tied_point_over_a_fold_is_held_by_the_folds_stiffness` (ST7); new and ignored
   `real_elbow_round3::t2_rest_pose_traced_om5` (own-mesh stage 5's probe).
+- *From the second merge (`c8d67ea4`), not this round:* new and failing
+  `atlas_forearm::the_biceps_path_length_is_continuous_past_the_radius_shafts_end` (own-mesh stage 6; its rim rule is
+  staged off), `shoulder_sites::shoulder_insertion_distances_against_moatshe_2018`,
+  `shoulder_sites::shoulder_origins_against_the_delft_deposit_r54a`,
+  `shoulder_sites::shoulder_shaft_insertions_against_the_delft_deposit_r54a` (own-mesh stage 7, staged sites); new
+  and passing `shoulder_sites::inferior_glenohumeral_band_lengths_against_nourissat_2024`, GPU3's
+  `cholesky::a_single_factor_refined_in_double_solves_as_the_double_one`, `direct::tests::an_analysis_matches_only_its_own_fixed_pattern`,
+  `direct::condition::tests::the_estimate_finds_a_diagonal_matrix_s_condition`, three `wrap` rim tests and two
+  `arm_builder::sites` tests. The 56 earlier failures print the same after it (line numbers aside). GPU3 and stage 6
+  leave the CPU curl's path and the default arm as they were (their ledgers: 28 state files byte for byte; `rims`
+  off), so the recording stands.
 - *Within the failing tests, printed values that moved:* `real_elbow::the_real_elbow_curls_the_weight…` (section 3:
   model-own quotes re-pinned; it still fails on the cartilage's overlap, 25.9620 → 25.9626 %, past the contact law's
   chosen 25 %); `soft_tissue_probe::the_probe_section_matches_each_sites_measured_compliance` (ST7's merged changes:
