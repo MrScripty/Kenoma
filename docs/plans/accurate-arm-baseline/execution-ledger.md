@@ -5025,3 +5025,40 @@ counts.
 - **Records:** chapters (whole arm 3-D, muscle 3-D, remeshing, attachment, load sharing, line muscles beside the
   bodies, inertia, disagreements, glossary), the remeshing laboratory and its test, book pass, roadmap,
   `data-requests.md` 1.T23. No new sources.
+
+## 2026-12-02 — Research lane R55a: forearm rotation during voluntary elbow flexion
+
+- **Report:** `reports/r55a-forearm-rotation-during-flexion.md`; derived table
+  `reports/r55a-forearm-rotation-during-flexion.csv`.
+  - Low-resource lane: no cargo, build or tissue run; no code, constant, test or chapter changed.
+  - Searches through `tools/research/r55a/epmc.py`.
+- **Asked:** the free forearm drifts to +3.16° in the curl under a weak hold (about 2.5 N·m/rad). What do living
+  people do?
+- **Found:**
+  - **No measurement of the forearm's rotation angle through a curl**, with or without a load. The nearest sources
+    are task-driven: `lan2004` (cup kept level) and `gates2016adl` (ADL range −53/0/13°), both abstracts.
+  - **No measurement of the forearm's active rotational stiffness.**
+  - The relaxed stiffness in `formica2012` (7 M / 3 F): toward pronation M 0.285, F 0.135; toward supination M 0.217,
+    F 0.114 N·m/rad. **With the sexes equal: 0.188.**
+  - `drake2014ps` gives 0.756 (second-hand, through `davidson2017tremor` Table 1).
+  - A wrist analogue (second-hand) gives ×1–10 under co-contraction.
+  - **EMG:**
+    - holding a neutral forearm against 0.98 N·m co-activates all four rotators (`kondi2026`, 3 M / 1 F);
+    - pronator teres and quadratus co-activate even unresisted (`lunasin2026`);
+    - pronator teres works in flexion with no rotation demand (`thepautmathieu1985`, `stewart1981`);
+    - biceps flexes and supinates at once (`naito1994`).
+  - **Instructions to subjects**, where printed: "maintain a neutral forearm position" (`kondi2026`); "relax"
+    (`formica2012`).
+- **Recommended: no change to the controller's forearm hold (judgement).**
+  - Nothing measured is a target.
+  - 2.5 N·m/rad is 13 × the relaxed floor, and inside the derived co-contraction band of 0.76–7.6.
+  - If a measurement arrives, set the hold in N·m/rad from it.
+- **Proposed model-side checks, not made:**
+  - a relaxed-forearm stiffness test like for like with `formica2012`;
+  - the rotation's judged damping (0.2 N·m·s/rad) against `davidson2017tremor`'s derived 0.021. Neither value is
+    measured.
+- **Checks:** `sources.py check` 2,677 ok.
+- **Records:**
+  - `reference/sources/r55a.toml` (19 new sources);
+  - `data-requests.md` 1.R55a (listed, never sent);
+  - the roadmap's tissue round 23 bullet.
