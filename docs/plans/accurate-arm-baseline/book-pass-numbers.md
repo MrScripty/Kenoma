@@ -3538,6 +3538,22 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
 - **J25's still-to-do items stand**, because the default seat is J25's.
 
+## ST8 — soft-tissue round ST8 (the front of the upper arm's section; the probe across the limb; the arm's membranous layer; `reports/soft-tissue-st8.md`)
+
+Applied in this round:
+- `arm/skin-and-fat.md` section 6, after the sections' bullets: why the front of the upper arm's section is stiff (the
+  fascia unstretched 316, no septa 561, neither 753 mm/MPa; the closed compartment in plane strain, judged; the 3-D
+  section did not finish; `tools/research/st8/out/ua_a.txt`, `ua_a_3d.txt`); the probe held on its line (MULTIS's
+  protocol; a free probe slides off; the side force across the limb from the probe's own axes, 0.09 / 0.07 / 0.25 /
+  0.26 against the model's 0.26 / 0.15 / 0.27 / 0.23; `out/probe_axes.txt`);
+- section 9: the arm's two fat layers cross from the first balance (slide 6 mm, drift 1.9 mm, crossing 2.9 mm, 3.8 mm
+  straightened; `out/sweep_membranous.txt`) and the fix does not yet balance there;
+- section 10 and the summary.
+
+For the book lane (not done here):
+- `arm/limits.md` ("Fat", "Skin"): the sleeve's membranous layer crosses; UA_A's section stiff for a judged reason.
+- `solving/` could add the free probe on a convex limb as a worked example of an unstable frictionless contact.
+
 ## ST7 — soft-tissue round ST7 (the fat's layers under large slide; MULTIS's probe face; `reports/soft-tissue-st7.md`)
 
 Applied in this round:
@@ -3715,6 +3731,21 @@ For the book lane (not done here):
 - `accuracy/disagreements.md` could list the lines' range failure beside the other shoulder disagreements.
 - The shoulder-girdle lab's step 4 (the capsule at the ends) quotes nothing numeric; if a pass quotes the capsule at 90° of abduction, use the lines' 13.5° range.
 - **If the membrane is ever made the default:** every quote of the capsule's moment, the sheet factor's rows in both chapters and the glossary's capsule entry change.
+
+## OM8 — own-mesh stage 8 (the shoulder's paths under the staged sites, the elbow's quotes, the set's blockers; `reports/ownmesh-stage8.md`)
+
+**Done:**
+- **`arm/anatomy.md`**, *Measured attachment sites, built but not yet the default*: the teres minor sentence corrected (stage 7 said its line cuts through the head; it does not: the straight line clears the head, and every free line between its measured ends raises the arm); a paragraph on the parts' own measured sites (latissimus untwisted in the atlas, twisted in the deposit) and the new stage `arm_origins`.
+- **`arm/bone-shapes.md`**, after stage 6's list: *Stage 8* (the nine donors' olecranon reach, 33.4 mm at 30° against Murray's top of 28.0: the default's triceps pass does not count; the head's own radius on the mean bones; what is still not cleared).
+
+**Still to do:**
+- No default number moved this round (every change is staged), so no check table changes.
+- **When `shaft` is flipped:** `arm/anatomy.md` *Try it by hand* step 4: latissimus dorsi superior, "7.724 mm" (D1) on the positive side, goes to the negative side, as the textbook says: −17.12 mm, read on the base before D1 turned `[shaft_rims]` on, so re-read at the flip (re-pin `arm_part.rs` `joint_levers_steps_read_as_the_chapter_says` with a comment; the sentence "Two muscles are on the positive side ..." loses latissimus). `fit_to_person`: M1 raising sideways 0.56 (0.57 pinned; the steps' pair 0.54 / 0.89 against 0.55 / 0.90), read before D1 likewise.
+- **When `origins` is flipped:** step 4's deltoid acromial 24.13 → **25.51 mm**; `fit_to_person` M1 0.60 (0.57 pinned; the pair 0.58 / 0.95).
+- **When `head` is flipped:** step 4's supraspinatus 19.54 → **19.45 mm**; `fit_to_person` M1 0.59 (0.57 pinned; the pair 0.57 / 0.94).
+- **When `arm_origins` is flipped** (model-own quotes; report section 3's table): `arm.rs` the elbow's strength step 16 % (17 %); the weight curl's worked example stops at its start, 7.1 N·m short, so the chapter's example takes a lighter weight or new quotes; `arm_catchup.rs` the bending moment beside the bodies (57.2 N·m pinned); `arm_part.rs` the elbow's bending at the model's size 67.00 (69.80) N·m, biceps long's force 340.1 (355.1) N, biceps short's lever −8.511 (−8.534) mm, the joint-levers chart's label ("46.7 mm, 16.58 N·m"), M1 0.54 (0.57) and the pair 0.53 / 0.86; `joints.rs` the real elbow's flexion levers.
+- With any stage flipped, the held-kilogram windows of `atlas_shoulder.rs` (model-own) take the stage's values (report section 4).
+- **On adoption of the set:** `atlas_arm.rs`'s triceps check becomes an honest failure (the default's pass is a fault pass, report section 5.2); the chapters that quote it as passing say so.
 
 ## GPU4 — the contact terms on the GPU (`reports/gpu4-contact-device.md`)
 

@@ -309,6 +309,9 @@ pub struct LimbSection {
     /// from one side of the limb to the other, which the septa and the
     /// fascia's attachments stop.
     pub septa: Option<(EmbeddedSheetLaw, [Family; 2])>,
+    /// The table under the far side: the skin held there (ST5; `false`, a
+    /// sensitivity of ST8, leaves the section held by its core alone).
+    pub table: bool,
 }
 
 /// What the block is made of; lengths in metres, moduli in pascals.
@@ -370,6 +373,12 @@ pub struct BlockSpec {
     /// skin by a penalty contact, in place of the flat face (plane strain
     /// only). `None`: the flat face (or `edge_radius`'s rounded one).
     pub profile: Option<ProbeProfile>,
+    /// The profiled probe free across the limb (ST8): `Some(share)` lets the
+    /// probe translate across the limb (never turn: as MULTIS's own models
+    /// moved it, `doherty2022`), its side force held at `share` of its
+    /// normal force above the preload (0: the hand pushes along the probe's
+    /// axis only); `None` holds it on the probe's ray (ST7).
+    pub free_across: Option<f64>,
     /// A section of the limb in place of the flat block (plane strain).
     pub limb: Option<LimbSection>,
     /// The depth below the fascia to which the muscle's thinning is read
@@ -500,6 +509,12 @@ pub struct Block {
     pub wall_share: f64,
     /// The most solves any balance took for its pairing to settle (ST7).
     pub pairing_rounds: usize,
+    /// The profiled probe's place across the limb (ST8): a node of its own,
+    /// held along the limb and in depth, whose x is the probe's offset; free
+    /// across only when the spec frees the probe and it bears on the skin
+    /// ([`Self::probe_engaged`]).
+    pub probe_node: Option<usize>,
+    pub probe_engaged: bool,
 }
 
 /// The solver's muscle: one Prony law per sublayer on the block's solid
@@ -533,22 +548,9 @@ pub struct CentreRows {
 }
 
 /// A sliding interface against the surface it lies on (ST7,
-/// [`Block::interface_health`]), metres.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct InterfaceHealth {
-    pub points: usize,
-    /// Points with no held pairing (beyond the reach at the last renewal):
-    /// they store nothing and are free to pass through.
-    pub unpaired: usize,
-    /// The deepest point below the surface (negative) and the farthest
-    /// above it, beyond each point's rest gap, by the true closest point.
-    pub deepest: f64,
-    pub widest: f64,
-    /// The largest difference between a point's gap against its held
-    /// plane and against the true closest point (infinite where a point is
-    /// unpaired).
-    pub drift: f64,
-}
+/// [`Block::interface_health`]): the solver's own monitor since ST8
+/// ([`SharedInterface::health`]).
+pub use biomech::tissue::interface::InterfaceHealth;
 
 /// Thicknesses on the centre line, metres.
 #[derive(Clone, Copy, Debug, Default)]
@@ -1099,6 +1101,16 @@ impl Block {
             sheets.push(sheet);
         }
 
+        // The profiled probe's place across the limb (ST8): a node of its
+        // own, at the probe's axis.
+        if spec.free_across.is_some() && spec.profile.is_none() {
+            return Err("only the profiled probe can be free across the limb".into());
+        }
+        let probe_node = spec.profile.is_some().then(|| {
+            x.push(Vector3::zeros());
+            x.len() - 1
+        });
+
         // Holds: the bone face whole; the block's edges in their normal;
         // plane strain in y throughout; on a limb's section, the muscle on
         // the rays where the fascia is bound to bone.
@@ -1123,10 +1135,16 @@ impl Block {
             // limb, which nothing else in a closed section does.
             for (v, &n) in top.iter().enumerate() {
                 let ray = &section.rays[v % nx];
-                if ray.angle.abs() > std::f64::consts::PI - TABLE_HALF_WIDTH / ray.fat {
+                if section.table
+                    && ray.angle.abs() > std::f64::consts::PI - TABLE_HALF_WIDTH / ray.fat
+                {
                     held[n] = [true; 3];
                 }
             }
+        }
+        if let Some(p) = probe_node {
+            // Free across only once engaged ([`Self::load_with`]).
+            held[p] = [true; 3];
         }
         for (n, p) in x.iter().enumerate() {
             if limb.is_none() && (p.x.abs() - x_edge).abs() < 1e-12 {
@@ -1325,6 +1343,8 @@ impl Block {
             wall_nodes: Vec::new(),
             wall_share: 0.0,
             pairing_rounds: 0,
+            probe_node,
+            probe_engaged: false,
         })
     }
 
@@ -1396,16 +1416,20 @@ impl Block {
     pub fn column(&self) -> Column {
         // Each boundary's height where the probe's centre line now crosses
         // it (the highest crossing: the probe's side of a closed section).
+        // The probe's centre line: x = 0, or the probe's offset when it is
+        // free across the limb (ST8).
+        let u = self.probe_offset();
         let height = |row: &[usize]| -> f64 {
             let n = row.len();
             let pairs = if self.spec.limb.is_some() { n } else { n - 1 };
             (0..pairs)
                 .filter_map(|i| {
                     let (p, q) = (self.x[row[i]], self.x[row[(i + 1) % n]]);
-                    if (p.x <= 0.0) == (q.x <= 0.0) || (p.x - q.x).abs() < 1e-15 {
+                    let (px, qx) = (p.x - u, q.x - u);
+                    if (px <= 0.0) == (qx <= 0.0) || (px - qx).abs() < 1e-15 {
                         return None;
                     }
-                    let t = p.x / (p.x - q.x);
+                    let t = px / (px - qx);
                     Some(p.z + t * (q.z - p.z))
                 })
                 .fold(f64::NEG_INFINITY, f64::max)
@@ -1505,6 +1529,7 @@ impl Block {
         ProbeContact {
             nodes,
             level,
+            probe: self.probe_node,
             shape: match self.spec.profile {
                 Some(profile) => ProbeShape::Profile(profile),
                 None => ProbeShape::Rounded {
@@ -1552,54 +1577,7 @@ impl Block {
     fn health_of(&self, interfaces: &[SharedInterface]) -> Vec<InterfaceHealth> {
         interfaces
             .iter()
-            .map(|interface| {
-                let mut wide = interface.clone();
-                wide.settings.reach = 1.0;
-                let truth = wide.pairings(&self.x).unwrap_or_default();
-                let corner = |t: usize, w: [f64; 3]| -> Vector3<f64> {
-                    interface.patch.triangles[t]
-                        .iter()
-                        .zip(w)
-                        .map(|(v, s)| interface.patch.vertices[*v as usize].position(&self.x) * s)
-                        .sum()
-                };
-                let mut health = InterfaceHealth {
-                    points: interface.points.len(),
-                    ..InterfaceHealth::default()
-                };
-                for (index, point) in interface.points.iter().enumerate() {
-                    let at: Vector3<f64> = point.nodes.iter().map(|(n, w)| self.x[*n] * *w).sum();
-                    let true_gap = truth
-                        .get(index)
-                        .copied()
-                        .flatten()
-                        .map(|p| p.normal.dot(&(at - corner(p.triangle, p.weights))));
-                    let held = interface
-                        .held
-                        .as_ref()
-                        .and_then(|h| h.get(index).copied().flatten());
-                    // Searched in the energy (`Pairing::InEnergy`): the true one.
-                    let held_gap = if interface.held.is_none() {
-                        true_gap
-                    } else {
-                        held.map(|p| p.normal.dot(&(at - corner(p.triangle, p.weights))))
-                    };
-                    if held.is_none() && interface.held.is_some() {
-                        health.unpaired += 1;
-                    }
-                    if let Some(g) = true_gap {
-                        let g = g - point.rest_gap;
-                        health.deepest = health.deepest.min(g);
-                        health.widest = health.widest.max(g);
-                    }
-                    if let (Some(a), Some(b)) = (true_gap, held_gap) {
-                        health.drift = health.drift.max((a - b).abs());
-                    } else if held.is_none() && interface.held.is_some() {
-                        health.drift = f64::INFINITY;
-                    }
-                }
-                health
-            })
+            .map(|interface| interface.health(&self.x).unwrap_or_default())
             .collect()
     }
 
@@ -1864,6 +1842,14 @@ impl Block {
             );
         }
         let mut held = self.held.clone();
+        if let (Some(p), Some(_)) = (self.probe_node, self.spec.free_across) {
+            // The probe free across the limb once it bears on the skin (ST8):
+            // before, nothing holds its node across.
+            // Nor while no node is inside its face at the first guess: the
+            // probe's node would have no stiffness across.
+            let touching = contact.as_ref().is_some_and(|c| c.touching(&self.x) >= 3);
+            held[p][0] = !(self.probe_engaged && touching);
+        }
         for &n in probe {
             held[n][2] = true;
             if slide.is_some() {
@@ -1984,11 +1970,12 @@ impl Block {
                 .map_err(|e| format!("{e}"))?;
                 if std::env::var("ST4_VERBOSE").is_ok() {
                     eprintln!(
-                        "  balance at push {:.3} mm: {} iterations, residual {:.1e} N, {:.1} s",
+                        "  balance at push {:.3} mm: {} iterations, residual {:.1e} N, {:.1} s, probe across {:.3} mm",
                         push * 1e3,
                         report.iterations,
                         report.residual,
-                        started.elapsed().as_secs_f64()
+                        started.elapsed().as_secs_f64(),
+                        self.probe_offset() * 1e3
                     );
                 }
                 self.iterations += report.iterations;
@@ -2087,6 +2074,26 @@ impl Block {
         ))
     }
 
+    /// The side force the hand puts on the profiled probe free across the
+    /// limb (ST8): the probe's node is loaded so that, balanced, the tissue
+    /// pushes the probe across by `side` newtons (the whole probe's; a
+    /// plane-strain section carries its share).
+    pub fn set_side_force(&mut self, side: f64) {
+        if let Some(p) = self.probe_node {
+            let scale = match self.spec.section {
+                Section::Full => 1.0,
+                Section::PlaneStrain => 2.0 * self.spec.half_length / self.spec.fine,
+            };
+            self.loads[p].x = -side / scale;
+        }
+    }
+
+    /// The profiled probe's offset across the limb, metres (ST8; 0 when it
+    /// is held on its ray).
+    pub fn probe_offset(&self) -> f64 {
+        self.probe_node.map_or(0.0, |p| self.x[p].x)
+    }
+
     /// A first guess that keeps every wedge right side out (ST3's strip):
     /// a change of push `change` spread down each column in proportion to
     /// its built height, fading beyond the probe's edges over the block's
@@ -2166,6 +2173,9 @@ impl Block {
 pub struct ProbeContact {
     nodes: Vec<(usize, f64)>,
     level: f64,
+    /// The node whose x is the profiled probe's offset across the limb
+    /// (ST8), or none (the probe on x = 0).
+    probe: Option<usize>,
     shape: ProbeShape,
     stiffness: f64,
 }
@@ -2296,9 +2306,14 @@ impl ProbeProfile {
 }
 
 impl ProbeContact {
+    /// The probe's offset across the limb (ST8; 0 on the probe's ray).
+    fn offset(&self, x: &[Vector3<f64>]) -> f64 {
+        self.probe.map_or(0.0, |p| x[p].x)
+    }
+
     /// The gap (negative inside the probe) and the probe's outward unit
     /// normal at the point's closest point on it.
-    fn gap(&self, p: &Vector3<f64>) -> (f64, Vector3<f64>) {
+    fn gap(&self, p: &Vector3<f64>, offset: f64) -> (f64, Vector3<f64>) {
         match self.shape {
             ProbeShape::Rounded { inner, radius } => {
                 let c = Vector3::new(
@@ -2312,17 +2327,27 @@ impl ProbeContact {
                 (rho - radius, n)
             }
             ProbeShape::Profile(profile) => {
-                let (g, (nx, nz)) = profile.gap(p.x, p.z - self.level);
+                let (g, (nx, nz)) = profile.gap(p.x - offset, p.z - self.level);
                 (g, Vector3::new(nx, 0.0, nz))
             }
         }
     }
 
+    /// How many of its nodes are inside the probe's face at `x`.
+    pub fn touching(&self, x: &[Vector3<f64>]) -> usize {
+        let offset = self.offset(x);
+        self.nodes
+            .iter()
+            .filter(|(node, _)| self.gap(&x[*node], offset).0 < 0.0)
+            .count()
+    }
+
     /// The force the tissue puts on the probe (newtons).
     pub fn force(&self, x: &[Vector3<f64>]) -> Vector3<f64> {
+        let offset = self.offset(x);
         let mut f = Vector3::zeros();
         for &(node, area) in &self.nodes {
-            let (g, n) = self.gap(&x[node]);
+            let (g, n) = self.gap(&x[node], offset);
             if g < 0.0 {
                 f += n * (self.stiffness * area * g);
             }
@@ -2339,19 +2364,32 @@ impl biomech::tissue::system::EnergyTerm for ProbeContact {
         mut stiffness: Option<&mut biomech::tissue::sparse::BlockMatrix>,
         _curvature: Curvature,
     ) -> Result<f64, biomech::tissue::solid::SolidError> {
+        let offset = self.offset(x);
         let mut energy = 0.0;
         for &(node, area) in &self.nodes {
-            let (g, n) = self.gap(&x[node]);
+            let (g, n) = self.gap(&x[node], offset);
             if g >= 0.0 {
                 continue;
             }
             let k = self.stiffness * area;
             energy += 0.5 * k * g * g;
             gradient[node] += n * (k * g);
+            // The probe free across (ST8): the gap depends on the node's
+            // place relative to the probe's, so the probe's node takes the
+            // opposite (its held directions are dropped by the solver).
+            if let Some(p) = self.probe {
+                gradient[p] -= n * (k * g);
+            }
             if let Some(matrix) = stiffness.as_deref_mut() {
                 // The normal part only (positive semi-definite; the
                 // curvature of the rounded edge is left out).
-                matrix.add(node, node, &(n * n.transpose() * k));
+                let block = n * n.transpose() * k;
+                matrix.add(node, node, &block);
+                if let Some(p) = self.probe {
+                    matrix.add(node, p, &(-block));
+                    matrix.add(p, node, &(-block));
+                    matrix.add(p, p, &block);
+                }
             }
         }
         Ok(energy)
@@ -2466,6 +2504,9 @@ pub struct Compliance {
     /// layers passing through each other, which no tissue does. A reading
     /// with more than [`LAYERS_CROSSED`] is a fault and is not counted.
     pub crossed: f64,
+    /// The profiled probe's offset across the limb at the peak, metres
+    /// (ST8; 0 when it is held on its ray).
+    pub probe_offset: f64,
 }
 
 /// `ST6_CONTACT=present`: a limb's section's probe contact where the nodes
@@ -2613,6 +2654,10 @@ struct Path {
     force: f64,
     /// The probe's shift across the limb (side load only).
     shift: f64,
+    /// The profiled probe free across the limb (ST8): the normal force from
+    /// which its side force is reckoned (the preload, once reached); before
+    /// it, no side force.
+    side_base: Option<f64>,
 }
 
 /// One balance at `push` from a first guess carried on along the last
@@ -2652,6 +2697,20 @@ fn balance(
             }
         };
         let (mut normal, mut side, _) = first;
+        // The profiled probe free across (ST8): its side force follows the
+        // normal force above the preload, set on its node and solved again
+        // until the two agree (the side force is exact; the normal moves
+        // with it).
+        if let (Some(across), Some(base)) = (block.spec.free_across, path.side_base) {
+            for _ in 0..8 {
+                let target = across * (normal - base).max(0.0);
+                if (side - target).abs() <= 0.01 * (normal - base).abs().max(1e-3) {
+                    break;
+                }
+                block.set_side_force(target);
+                (normal, side, _) = attempt(block, path.shift)?;
+            }
+        }
         if let Some(share) = share {
             // Secant on the shift for the side force.
             let mut shift = path.shift;
@@ -2711,6 +2770,7 @@ pub fn indent(
         push_before: 0.0,
         force: 0.0,
         shift: 0.0,
+        side_base: None,
     };
     // A first small push gives the starting stiffness.
     let mut small = 0.02e-3;
@@ -2783,6 +2843,13 @@ pub fn indent(
     }
     let preload_push = path.push;
     let preload_force = path.force;
+    // The profiled probe free across the limb (ST8) from the preload on:
+    // the operator placed it on the marked line (`multis-wiki-invivo`) and
+    // pressed it there; from the first analysed frame the hand sets its
+    // force, not its place. Free from the first touch, a frictionless
+    // convex face on the convex limb slides off it (ST8 section 2).
+    path.side_base = Some(preload_force);
+    block.probe_engaged = true;
     let start = block.column();
     // Steps to the peak; a step that fails is taken again in halves.
     let target = preload_force + loading.peak;
@@ -2879,6 +2946,7 @@ pub fn indent(
         .fold(start.crossed, f64::max);
     Ok(Compliance {
         crossed,
+        probe_offset: block.probe_offset(),
         fat: through_zero(&|c| c.fat),
         deep: through_zero(&|c| c.deep),
         superficial: through_zero(&|c| c.superficial),

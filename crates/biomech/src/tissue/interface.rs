@@ -780,6 +780,54 @@ impl SharedInterface {
             .collect())
     }
 
+    /// The interface against the surface it lies on in shape `x`, read by
+    /// a closest-point search with no reach (soft-tissue rounds ST7, ST8): a
+    /// monitor, never part of the energy. With held pairings it reports
+    /// how far each point's held plane has drifted from the surface's true
+    /// closest point and the points left unpaired; either way, the deepest
+    /// point below the surface (A passed through B) and the farthest above
+    /// it, beyond each point's rest gap.
+    pub fn health(&self, x: &[Vector3<f64>]) -> Result<InterfaceHealth, SolidError> {
+        let mut wide = self.clone();
+        wide.settings.reach = f64::INFINITY;
+        let truth = wide.pairings(x)?;
+        let mut health = InterfaceHealth {
+            points: self.points.len(),
+            ..InterfaceHealth::default()
+        };
+        for (index, point) in self.points.iter().enumerate() {
+            let at = point.position(x);
+            let gap = |pairing: &HeldPairing| {
+                pairing
+                    .normal
+                    .dot(&(at - self.patch.position(x, pairing.triangle, pairing.weights)))
+            };
+            let true_gap = truth.get(index).copied().flatten().map(|p| gap(&p));
+            let held = self
+                .held
+                .as_ref()
+                .map(|held| held.get(index).copied().flatten());
+            if let Some(g) = true_gap {
+                let g = g - point.rest_gap;
+                health.deepest = health.deepest.min(g);
+                health.widest = health.widest.max(g);
+            }
+            match (held, true_gap) {
+                // Searched in the energy: the true closest point itself.
+                (None, _) => {}
+                (Some(None), _) => {
+                    health.unpaired += 1;
+                    health.drift = f64::INFINITY;
+                }
+                (Some(Some(pairing)), Some(truth)) => {
+                    health.drift = health.drift.max((gap(&pairing) - truth).abs());
+                }
+                (Some(Some(_)), None) => {}
+            }
+        }
+        Ok(health)
+    }
+
     /// What A's points do to B in shape `x`.
     pub fn load(&self, x: &[Vector3<f64>]) -> Result<InterfaceLoad, SolidError> {
         let mut load = InterfaceLoad {
@@ -822,6 +870,25 @@ impl SharedInterface {
         }
         Ok(load)
     }
+}
+
+/// A shared interface against the surface it lies on
+/// ([`SharedInterface::health`]), metres.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct InterfaceHealth {
+    pub points: usize,
+    /// Points with no held pairing (beyond the reach at the last renewal):
+    /// they store nothing and are free to pass through.
+    pub unpaired: usize,
+    /// The deepest point below the surface (negative: A has passed through
+    /// B) and the farthest above it, beyond each point's rest gap, by the
+    /// true closest point.
+    pub deepest: f64,
+    pub widest: f64,
+    /// The largest difference between a point's gap against its held plane
+    /// and against the true closest point (0 when searched in the energy;
+    /// infinite where a point is unpaired).
+    pub drift: f64,
 }
 
 /// Node shares with each node once, in increasing order of node.

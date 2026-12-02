@@ -51,6 +51,12 @@ pub struct BoneGeometrySpec {
     /// The directory of the mean bones and the map, from the repository root.
     pub directory: String,
     pub note: String,
+    /// Own-mesh stage 8: the humeral head's sphere (the shoulder's joint
+    /// centre and the head's radius) re-fitted on the mean humerus by the
+    /// head frame's rule (`crate::sites::HeadFrame`), in place of the
+    /// atlas's sphere carried by the map's local similarity.
+    #[serde(default)]
+    pub refit_head: bool,
 }
 
 /// The atlas files of the three bones and the stage-3 files of each.
