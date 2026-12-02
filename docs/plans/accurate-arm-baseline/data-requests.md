@@ -916,6 +916,16 @@ All listed, not sent.
 | medium | Mochizuki 2008, Curtis 2006, Nimura 2012, Arai 2008 (`mochizuki2008`, `curtis2006`, `nimura2012`, `arai2008`): full texts | | The cuff's positions against the margin, the bicipital groove and the tuberosities' facets in full text (abstracts only now) | R54a 1, 3.3 | library |
 | low | Reading task (own): the labels of the six glenohumeral ligament trusses in Klein Breteler's scanned report (`kleinbreteler1996`, 95 image pages) | | One man's measured capsule ends, labelled, in the same file as his muscle sites | R54a 3.4 | a proposed lane |
 
+### 1.T24 From tissue round 24 (ECRB in the default tissue arm; the fibres at the target's speed by default; `tissue-round24.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | DOI | What it would give us | Report | Route |
+|---|---|---|---|---|---|
+| high | New measurement (or a source found by search): surface or fine-wire EMG of ECRB and ECRL, beside biceps, brachialis and brachioradialis, during a hand-held 2 kg curl to about 110° and its hold, forearm free to turn, normalised to MVC, women and men reported apart | | A test of the bodies' activations in the curl's own task: the model's ECRB ends at 0.034 and ECRL at 0.135, the controller's numbers with nothing measured to hold them against | T24 5 | literature search, then an EMG laboratory |
+| high | New measurement: ECRB's and ECRL's humeral footprints in female arms, in `bernholt2020`'s frame (proximal point, centroid, area, against the lateral epicondyle) | | The women's half of the default's ECRB origin, which rests on ten male arms (`bernholt2020`; the female half recorded as missing, not filled) | T24 1 | an anatomy or sports-medicine group |
+| medium | New measurement: the shear between ECRB and ECRL as the wrist and elbow move, by ultrasound speckle tracking, in living adults of both sexes | | Whether the two extensors slide on loose tissue as the model's interface law (`tissue-interfaces.toml` rule 5) assumes; no slide between two muscles of the arm has been measured | T24 1 | a musculoskeletal ultrasound group |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
