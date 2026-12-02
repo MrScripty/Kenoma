@@ -22,6 +22,74 @@ pub struct BlockMatrix {
     blocks: Vec<Matrix3<f64>>,
     /// Blocks outside the pattern.
     extra: ExtraBlocks,
+    /// The pattern's blocks kept on the GPU (lane GPU3, [`Resident`]):
+    /// while set, `blocks` is not read; the values are those on the device,
+    /// copied to the host only when something reads them here.
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    resident: Option<std::sync::Arc<Resident>>,
+}
+
+/// A [`BlockMatrix`]'s pattern blocks kept on the GPU by the CUDA back end's
+/// assembly (feature `cuda`, lane GPU3), and their copy on the host, made
+/// the first time the host reads them. The factorisation on the GPU reads
+/// them where they are (`direct/gpu.rs`); a matrix the host changes takes
+/// its blocks back first ([`BlockMatrix::materialise`]).
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+#[derive(Debug)]
+pub(super) struct Resident {
+    device: biomech_cuda::DeviceBlocks,
+    host: OnceLock<Vec<Matrix3<f64>>>,
+    /// The pattern on the device for products, made on the first.
+    plan: OnceLock<Option<biomech_cuda::RowPlan>>,
+}
+
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+impl Resident {
+    /// The blocks on the device.
+    pub(super) fn device(&self) -> &biomech_cuda::DeviceBlocks {
+        &self.device
+    }
+
+    /// The blocks on the host, copied from the device the first time
+    /// (counted: [`resident_downloads`]). A device that fails gives
+    /// blocks of NaN, with a warning, so that no factorisation or product
+    /// with them passes for a result.
+    fn host(&self) -> &[Matrix3<f64>] {
+        self.host.get_or_init(|| {
+            let count = self.device.blocks();
+            let mut values = vec![0.0; 9 * count];
+            if let Err(error) = self.device.download(&mut values) {
+                eprintln!(
+                    "CUDA back end: a matrix kept on the GPU could not be read back ({error}); \
+                     its blocks are NaN"
+                );
+                values.fill(f64::NAN);
+            }
+            RESIDENT_DOWNLOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            values
+                .chunks_exact(9)
+                .map(Matrix3::from_column_slice)
+                .collect()
+        })
+    }
+}
+
+/// Resident matrices whose blocks the host read back (lane GPU3).
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+static RESIDENT_DOWNLOADS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Products formed on the GPU with a matrix kept there (lane GPU3).
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+static RESIDENT_PRODUCTS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// How many matrices kept on the GPU the host has read back so far in this
+/// process, and how many products were formed there (lane GPU3).
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+pub(super) fn resident_downloads() -> (u64, u64) {
+    (
+        RESIDENT_DOWNLOADS.load(std::sync::atomic::Ordering::Relaxed),
+        RESIDENT_PRODUCTS.load(std::sync::atomic::Ordering::Relaxed),
+    )
 }
 
 /// Where a [`BlockMatrix`] has blocks in its pattern, without their values.
@@ -118,6 +186,16 @@ impl Band<'_> {
         self.rows.clone()
     }
 
+    /// The matrix's slot of block `(row, column)`, if its pattern has one.
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    pub(super) fn slot(&self, row: usize, column: usize) -> Option<usize> {
+        let (start, end) = (self.row_start[row], self.row_start[row + 1]);
+        self.columns[start..end]
+            .binary_search(&column)
+            .ok()
+            .map(|offset| start + offset)
+    }
+
     /// Adds `block` to entry `(row, column)`, as [`BlockMatrix::add`] does.
     /// `row` must be one of the band's rows; another is a programming error
     /// and panics.
@@ -197,7 +275,55 @@ impl BlockMatrix {
             columns,
             blocks,
             extra: ExtraBlocks::default(),
+            #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+            resident: None,
         }
+    }
+
+    /// The pattern's blocks: the host's, or those kept on the GPU, copied
+    /// back the first time they are read.
+    fn values(&self) -> &[Matrix3<f64>] {
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        if let Some(resident) = &self.resident {
+            return resident.host();
+        }
+        &self.blocks
+    }
+
+    /// Takes the pattern's blocks back from the GPU before the host changes
+    /// them (nothing to do for a matrix that is not kept there).
+    fn materialise(&mut self) {
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        if let Some(resident) = self.resident.take() {
+            let host = resident.host();
+            if host.len() == self.blocks.len() {
+                self.blocks.copy_from_slice(host);
+            } else {
+                self.blocks.fill(Matrix3::from_element(f64::NAN));
+            }
+        }
+    }
+
+    /// The pattern's blocks kept on the GPU, if they are (lane GPU3).
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    pub(super) fn resident(&self) -> Option<&Resident> {
+        self.resident.as_deref()
+    }
+
+    /// Makes `device` the pattern's blocks (one per slot, in the order of
+    /// the slots): the host's blocks are no longer read. `false`, and
+    /// nothing changed, when it does not have one block per slot.
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    pub(super) fn keep_on_device(&mut self, device: biomech_cuda::DeviceBlocks) -> bool {
+        if device.blocks() != self.blocks.len() {
+            return false;
+        }
+        self.resident = Some(std::sync::Arc::new(Resident {
+            device,
+            host: OnceLock::new(),
+            plan: OnceLock::new(),
+        }));
+        true
     }
 
     pub fn node_count(&self) -> usize {
@@ -206,6 +332,10 @@ impl BlockMatrix {
 
     /// Sets every block to zero and forgets the blocks outside the pattern.
     pub fn clear(&mut self) {
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        {
+            self.resident = None;
+        }
         self.blocks.fill(Matrix3::zeros());
         self.extra.clear();
     }
@@ -247,6 +377,7 @@ impl BlockMatrix {
         if self.extra.len() > 0 {
             return None;
         }
+        self.materialise();
         let nodes = self.node_count();
         let total = self.blocks.len().max(1);
         let count = count.clamp(1, nodes.max(1));
@@ -321,11 +452,12 @@ impl BlockMatrix {
 
     /// The blocks of the pattern, in the order of its slots.
     pub(super) fn pattern_blocks(&self) -> &[Matrix3<f64>] {
-        &self.blocks
+        self.values()
     }
 
     /// The blocks of the pattern, in the order of its slots, to be written.
     pub(super) fn pattern_blocks_mut(&mut self) -> &mut [Matrix3<f64>] {
+        self.materialise();
         &mut self.blocks
     }
 
@@ -351,7 +483,10 @@ impl BlockMatrix {
     /// exist; naming one that does not is a programming error and panics.
     pub fn add(&mut self, row: usize, column: usize, block: &Matrix3<f64>) {
         match self.slot(row, column) {
-            Some(slot) => self.blocks[slot] += block,
+            Some(slot) => {
+                self.materialise();
+                self.blocks[slot] += block
+            }
             None => {
                 assert!(
                     column < self.node_count(),
@@ -364,6 +499,11 @@ impl BlockMatrix {
 
     /// Largest entry on the matrix diagonal.
     pub fn largest_diagonal(&self) -> f64 {
+        // A matrix kept on the GPU copies back its diagonal blocks only.
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        if let Some(largest) = self.resident_largest_diagonal() {
+            return largest;
+        }
         (0..self.node_count())
             .map(|node| self.diagonal(node).diagonal().max())
             .fold(0.0, f64::max)
@@ -371,40 +511,187 @@ impl BlockMatrix {
 
     /// Adds `value` to every diagonal entry.
     pub fn add_to_diagonal(&mut self, value: f64) {
-        for node in 0..self.node_count() {
-            if let Some(slot) = self.slot(node, node) {
-                self.blocks[slot] += Matrix3::identity() * value;
-            }
+        let amounts: Vec<(usize, f64)> = (0..self.node_count()).map(|node| (node, value)).collect();
+        self.add_identity_to_nodes(&amounts);
+    }
+
+    /// Adds the identity times `value` to the diagonal block of each
+    /// `(node, value)`, in turn: [`Self::add`] of `Matrix3::identity() *
+    /// value` for each. A matrix kept on the GPU is changed there, the same
+    /// values bit for bit (lane GPU3).
+    pub fn add_identity_to_nodes(&mut self, amounts: &[(usize, f64)]) {
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        if self.add_identity_on_device(amounts) {
+            return;
+        }
+        for &(node, value) in amounts {
+            self.add(node, node, &(Matrix3::identity() * value));
         }
     }
 
     /// Every stored block as `(row node, column node, block)`.
     pub fn blocks(&self) -> impl Iterator<Item = (usize, usize, &Matrix3<f64>)> {
+        let blocks = self.values();
         (0..self.node_count())
             .flat_map(move |row| {
                 (self.row_start[row]..self.row_start[row + 1])
-                    .map(move |slot| (row, self.columns[slot], &self.blocks[slot]))
+                    .map(move |slot| (row, self.columns[slot], &blocks[slot]))
             })
             .chain(self.extra_entries())
     }
 
     pub fn diagonal(&self, node: usize) -> Matrix3<f64> {
         self.slot(node, node)
-            .map_or_else(Matrix3::zeros, |slot| self.blocks[slot])
+            .map_or_else(Matrix3::zeros, |slot| self.values()[slot])
     }
 
     /// The product of the matrix with `x`.
     pub fn multiply(&self, x: &[Vector3<f64>]) -> Vec<Vector3<f64>> {
-        let mut out = vec![Vector3::zeros(); x.len()];
-        for (row, value) in out.iter_mut().enumerate() {
-            for slot in self.row_start[row]..self.row_start[row + 1] {
-                *value += self.blocks[slot] * x[self.columns[slot]];
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        let found = self.multiply_on_device(x);
+        #[cfg(not(all(feature = "cuda", not(target_arch = "wasm32"))))]
+        let found: Option<Vec<Vector3<f64>>> = None;
+        let mut out = match found {
+            Some(out) => out,
+            None => {
+                let blocks = self.values();
+                let mut out = vec![Vector3::zeros(); x.len()];
+                for (row, value) in out.iter_mut().enumerate() {
+                    for slot in self.row_start[row]..self.row_start[row + 1] {
+                        *value += blocks[slot] * x[self.columns[slot]];
+                    }
+                }
+                out
             }
-        }
+        };
         for ((row, column), block) in self.extra.ordered() {
             out[*row] += block * x[*column];
         }
         out
+    }
+}
+
+/// The operations a matrix kept on the GPU does there (lane GPU3), each
+/// giving the host's values bit for bit, or `None`/`false` (and the host
+/// does it) when the matrix is not kept there or the GPU fails.
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+impl BlockMatrix {
+    /// The slots of the nodes' diagonal blocks, in the order of the nodes
+    /// (nodes without one left out), and their nodes.
+    fn diagonal_slots(&self) -> (Vec<u32>, Vec<usize>) {
+        let mut slots = Vec::with_capacity(self.node_count());
+        let mut nodes = Vec::with_capacity(self.node_count());
+        for node in 0..self.node_count() {
+            if let Some(slot) = self.slot(node, node) {
+                if let Ok(slot) = u32::try_from(slot) {
+                    slots.push(slot);
+                    nodes.push(node);
+                }
+            }
+        }
+        (slots, nodes)
+    }
+
+    /// [`Self::largest_diagonal`] of a matrix kept on the GPU whose blocks
+    /// the host has not read: from its diagonal blocks alone.
+    fn resident_largest_diagonal(&self) -> Option<f64> {
+        let resident = self.resident.as_ref()?;
+        if resident.host.get().is_some() {
+            return None;
+        }
+        let (slots, nodes) = self.diagonal_slots();
+        let values = resident.device.download_blocks(&slots).ok()?;
+        let mut diagonals = vec![Matrix3::zeros(); self.node_count()];
+        for (node, block) in nodes.iter().zip(values.chunks_exact(9)) {
+            diagonals[*node] = Matrix3::from_column_slice(block);
+        }
+        Some(
+            diagonals
+                .iter()
+                .map(|block| block.diagonal().max())
+                .fold(0.0, f64::max),
+        )
+    }
+
+    /// [`Self::add_identity_to_nodes`] on the GPU: `false`, and nothing
+    /// changed, when the matrix is not kept there or the GPU fails.
+    fn add_identity_on_device(&mut self, amounts: &[(usize, f64)]) -> bool {
+        let Some(resident) = self.resident.as_ref() else {
+            return false;
+        };
+        // Each node's additions in turn: one pass on the device per run of
+        // distinct nodes.
+        let mut device = resident.device.clone();
+        let mut rest = amounts;
+        while !rest.is_empty() {
+            let mut seen = std::collections::HashSet::new();
+            let mut slots = Vec::new();
+            let mut values = Vec::new();
+            let mut taken = 0;
+            for &(node, value) in rest {
+                if !seen.insert(node) {
+                    break;
+                }
+                taken += 1;
+                // A node without a diagonal block (or beyond the matrix) is
+                // left to the host.
+                let Some(slot) = (node < self.node_count())
+                    .then(|| self.slot(node, node))
+                    .flatten()
+                    .and_then(|slot| u32::try_from(slot).ok())
+                else {
+                    return false;
+                };
+                slots.push(slot);
+                values.push(value);
+            }
+            device = match device.with_identity_added(&slots, &values) {
+                Ok(device) => device,
+                Err(_) => return false,
+            };
+            rest = &rest[taken..];
+        }
+        self.resident = Some(std::sync::Arc::new(Resident {
+            device,
+            host: OnceLock::new(),
+            plan: OnceLock::new(),
+        }));
+        true
+    }
+
+    /// The product with the pattern's blocks of a matrix kept on the GPU
+    /// whose blocks the host has not read, formed there (the blocks outside
+    /// the pattern are added by the caller).
+    fn multiply_on_device(&self, x: &[Vector3<f64>]) -> Option<Vec<Vector3<f64>>> {
+        let resident = self.resident.as_ref()?;
+        if resident.host.get().is_some() || x.len() != self.node_count() {
+            return None;
+        }
+        let plan = resident
+            .plan
+            .get_or_init(|| {
+                let start: Option<Vec<u32>> = self
+                    .row_start
+                    .iter()
+                    .map(|&s| u32::try_from(s).ok())
+                    .collect();
+                let column: Option<Vec<u32>> = self
+                    .columns
+                    .iter()
+                    .map(|&c| u32::try_from(c).ok())
+                    .collect();
+                biomech_cuda::RowPlan::new(&start?, &column?).ok()
+            })
+            .as_ref()?;
+        let flat: Vec<f64> = x.iter().flat_map(|v| [v.x, v.y, v.z]).collect();
+        let product = resident.device.multiply(plan, &flat).ok()?;
+        RESIDENT_PRODUCTS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        Some(
+            product
+                .chunks_exact(3)
+                .map(|v| Vector3::new(v[0], v[1], v[2]))
+                .collect(),
+        )
     }
 }
 

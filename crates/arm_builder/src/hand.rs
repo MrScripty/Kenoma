@@ -824,6 +824,7 @@ fn cross(
                 least_turn: round(least_turn),
                 ends: None,
                 held: true,
+                rims: false,
                 friction,
                 cam,
             },

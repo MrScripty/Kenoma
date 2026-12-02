@@ -10049,3 +10049,840 @@ derivation = "constructed"
 how = "Joint round J28 (tools/research/j28/reshape.py): 12.5-25 % of the atlas ulna's 255.1 mm length below its proximal end, the share rising by the quintic smoothstep."
 why = "Judged: from the notch's lowest point (the ulna within 4 mm of the humerus ends at 12.4 %), so the notch, the coronoid, the olecranon, the seat and the cartilage stay, to J27's diaphysis window (25 %); the donors' ulna differs most from the atlas's over 10-25 % (-3.8 SD)."
 evidence = "constructed only"
+
+# Own-mesh stage 7 (staged): the shoulder's measured sites (reports/ownmesh-stage7.md; R54a).
+
+[[parameter]]
+key = "spec.toml:shoulder_sites.margin_deg"
+value = 76.0
+unit = "degree"
+quantity = "The humeral head's articular margin, its angle from the articular axis (the head frame of own-mesh stage 7)"
+derivation = "constructed"
+how = "Half the head's arc on CT, 75.9 degrees coronal and 76.0 transverse, the sexes weighted equally (zhang2023-humerus; R54a's arithmetic on its per-sex arcs)."
+why = "A measured population mean; the bone's own margin by R54a's rule scatters 10-15 degrees by sector (reported as a check)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "zhang2023-humerus"
+value = "half arc 75.9 coronal, 76.0 transverse (sexes weighted equally)"
+subjects = "80 humeri, 42 M 38 F, 46 y"
+method = "CT"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[deltoid_clavicular].insertion.staged_site.*"
+value = "GH + -0.3364 of the humerus's length proximal, 11.06 anterior, 12.28 lateral (mm)"
+unit = "1, mm"
+quantity = "deltoid_clavicular: the humeral insertion's site (staged, own-mesh stage 7), R44a's humeral frame from GH"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's deltoid clavicular elements in our frame, the proximal offset as a share of |GH - mid(EL, EM)|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found the committed insertion off the deposit's centroid in the same frame (rear deltoid -3.8 SD proximally, teres major -2.1 SD anteriorly on the mean bones, latissimus -2.8 SD laterally)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "share -0.3364 (SD 0.062), anterior 11.06 (SD 6.9), lateral 12.28 (SD 4.3) mm; M -0.317, 15.0, 12.6; F -0.355, 7.2, 11.9 (share, anterior, lateral)"
+subjects = "6 right shoulders, 4 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r); GH a sphere fit"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[deltoid_acromial].insertion.staged_site.*"
+value = "GH + -0.354 of the humerus's length proximal, 7.32 anterior, 11.76 lateral (mm)"
+unit = "1, mm"
+quantity = "deltoid_acromial: the humeral insertion's site (staged, own-mesh stage 7), R44a's humeral frame from GH"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's deltoid acromial elements in our frame, the proximal offset as a share of |GH - mid(EL, EM)|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found the committed insertion off the deposit's centroid in the same frame (rear deltoid -3.8 SD proximally, teres major -2.1 SD anteriorly on the mean bones, latissimus -2.8 SD laterally)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "share -0.354 (SD 0.022), anterior 7.32 (SD 7.2), lateral 11.76 (SD 5.1) mm; M -0.340, 10.0, 11.7; F -0.368, 4.7, 11.8 (share, anterior, lateral)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r); GH a sphere fit"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[deltoid_spinal].insertion.staged_site.*"
+value = "GH + -0.3563 of the humerus's length proximal, -1.65 anterior, 12.77 lateral (mm)"
+unit = "1, mm"
+quantity = "deltoid_spinal: the humeral insertion's site (staged, own-mesh stage 7), R44a's humeral frame from GH"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's deltoid spinal elements in our frame, the proximal offset as a share of |GH - mid(EL, EM)|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found the committed insertion off the deposit's centroid in the same frame (rear deltoid -3.8 SD proximally, teres major -2.1 SD anteriorly on the mean bones, latissimus -2.8 SD laterally)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "share -0.3563 (SD 0.029), anterior -1.65 (SD 5.8), lateral 12.77 (SD 5.1) mm; M -0.351, -0.3, 13.3; F -0.362, -3.0, 12.2 (share, anterior, lateral)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r); GH a sphere fit"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[teres_major].insertion.staged_site.*"
+value = "GH + -0.2099 of the humerus's length proximal, 8.0 anterior, -4.61 lateral (mm)"
+unit = "1, mm"
+quantity = "teres_major: the humeral insertion's site (staged, own-mesh stage 7), R44a's humeral frame from GH"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's teres major elements in our frame, the proximal offset as a share of |GH - mid(EL, EM)|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found the committed insertion off the deposit's centroid in the same frame (rear deltoid -3.8 SD proximally, teres major -2.1 SD anteriorly on the mean bones, latissimus -2.8 SD laterally)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "share -0.2099 (SD 0.038), anterior 8.0 (SD 4.3), lateral -4.61 (SD 4.9) mm; M -0.210, 7.4, -5.4; F -0.210, 8.6, -3.8 (share, anterior, lateral)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r); GH a sphere fit"
+used = true
+
+[[parameter.candidates]]
+source = "moatshe2018"
+value = "centre to centre: deltoid-latissimus 58.5, deltoid-teres major 49.4, deltoid-pectoralis major 43.5, pectoralis major-latissimus 17.8, pectoralis major-teres major 16.4, latissimus-teres major 15.7 mm (Table 3)"
+subjects = "10 shoulders, 5 F 5 M, 52 y"
+method = "fresh-frozen; Romer arm; footprint centre points"
+
+[[parameter]]
+key = "spec.toml:muscles[coracobrachialis].insertion.staged_site.*"
+value = "GH + -0.4708 of the humerus's length proximal, 4.15 anterior, -8.49 lateral (mm)"
+unit = "1, mm"
+quantity = "coracobrachialis: the humeral insertion's site (staged, own-mesh stage 7), R44a's humeral frame from GH"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's coracobrachialis elements in our frame, the proximal offset as a share of |GH - mid(EL, EM)|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the humerus's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found the committed insertion off the deposit's centroid in the same frame (rear deltoid -3.8 SD proximally, teres major -2.1 SD anteriorly on the mean bones, latissimus -2.8 SD laterally)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "share -0.4708 (SD 0.050), anterior 4.15 (SD 3.6), lateral -8.49 (SD 4.5) mm; M -0.466, 5.4, -8.9; F -0.475, 2.9, -8.1 (share, anterior, lateral)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r); GH a sphere fit"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[pectoralis_major_clavicular].insertion.staged_site.*"
+value = "GH + -0.2673 of the humerus's length proximal, 14.6 anterior, 9.17 lateral (mm)"
+unit = "1, mm"
+quantity = "pectoralis_major_clavicular: the humeral insertion's site (staged, own-mesh stage 7), R44a's humeral frame from GH"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's pectoralis major elements in our frame, the proximal offset as a share of |GH - mid(EL, EM)|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the humerus's nearest point (crates/arm_builder/src/sites.rs); the parts moved together onto it (group)."
+why = "Research beats the atlas: R54a found the committed insertion off the deposit's centroid in the same frame (rear deltoid -3.8 SD proximally, teres major -2.1 SD anteriorly on the mean bones, latissimus -2.8 SD laterally)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "share -0.2673 (SD 0.045), anterior 14.6 (SD 6.7), lateral 9.17 (SD 5.5) mm; M -0.237, 18.7, 7.0; F -0.298, 10.5, 11.3 (share, anterior, lateral)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r); GH a sphere fit"
+used = true
+
+[[parameter.candidates]]
+source = "moatshe2018"
+value = "centre to centre: deltoid-latissimus 58.5, deltoid-teres major 49.4, deltoid-pectoralis major 43.5, pectoralis major-latissimus 17.8, pectoralis major-teres major 16.4, latissimus-teres major 15.7 mm (Table 3)"
+subjects = "10 shoulders, 5 F 5 M, 52 y"
+method = "fresh-frozen; Romer arm; footprint centre points"
+
+[[parameter]]
+key = "spec.toml:muscles[pectoralis_major_sternocostal].insertion.staged_site.*"
+value = "GH + -0.2673 of the humerus's length proximal, 14.6 anterior, 9.17 lateral (mm)"
+unit = "1, mm"
+quantity = "pectoralis_major_sternocostal: the humeral insertion's site (staged, own-mesh stage 7), R44a's humeral frame from GH"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's pectoralis major elements in our frame, the proximal offset as a share of |GH - mid(EL, EM)|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the humerus's nearest point (crates/arm_builder/src/sites.rs); the parts moved together onto it (group)."
+why = "Research beats the atlas: R54a found the committed insertion off the deposit's centroid in the same frame (rear deltoid -3.8 SD proximally, teres major -2.1 SD anteriorly on the mean bones, latissimus -2.8 SD laterally)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "share -0.2673 (SD 0.045), anterior 14.6 (SD 6.7), lateral 9.17 (SD 5.5) mm; M -0.237, 18.7, 7.0; F -0.298, 10.5, 11.3 (share, anterior, lateral)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r); GH a sphere fit"
+used = true
+
+[[parameter.candidates]]
+source = "moatshe2018"
+value = "centre to centre: deltoid-latissimus 58.5, deltoid-teres major 49.4, deltoid-pectoralis major 43.5, pectoralis major-latissimus 17.8, pectoralis major-teres major 16.4, latissimus-teres major 15.7 mm (Table 3)"
+subjects = "10 shoulders, 5 F 5 M, 52 y"
+method = "fresh-frozen; Romer arm; footprint centre points"
+
+[[parameter]]
+key = "spec.toml:muscles[pectoralis_major_abdominal].insertion.staged_site.*"
+value = "GH + -0.2673 of the humerus's length proximal, 14.6 anterior, 9.17 lateral (mm)"
+unit = "1, mm"
+quantity = "pectoralis_major_abdominal: the humeral insertion's site (staged, own-mesh stage 7), R44a's humeral frame from GH"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's pectoralis major elements in our frame, the proximal offset as a share of |GH - mid(EL, EM)|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the humerus's nearest point (crates/arm_builder/src/sites.rs); the parts moved together onto it (group)."
+why = "Research beats the atlas: R54a found the committed insertion off the deposit's centroid in the same frame (rear deltoid -3.8 SD proximally, teres major -2.1 SD anteriorly on the mean bones, latissimus -2.8 SD laterally)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "share -0.2673 (SD 0.045), anterior 14.6 (SD 6.7), lateral 9.17 (SD 5.5) mm; M -0.237, 18.7, 7.0; F -0.298, 10.5, 11.3 (share, anterior, lateral)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r); GH a sphere fit"
+used = true
+
+[[parameter.candidates]]
+source = "moatshe2018"
+value = "centre to centre: deltoid-latissimus 58.5, deltoid-teres major 49.4, deltoid-pectoralis major 43.5, pectoralis major-latissimus 17.8, pectoralis major-teres major 16.4, latissimus-teres major 15.7 mm (Table 3)"
+subjects = "10 shoulders, 5 F 5 M, 52 y"
+method = "fresh-frozen; Romer arm; footprint centre points"
+
+[[parameter]]
+key = "spec.toml:muscles[latissimus_dorsi_superior].insertion.staged_site.*"
+value = "GH + -0.1441 of the humerus's length proximal, 14.51 anterior, 1.65 lateral (mm)"
+unit = "1, mm"
+quantity = "latissimus_dorsi_superior: the humeral insertion's site (staged, own-mesh stage 7), R44a's humeral frame from GH"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's latissimus dorsi elements in our frame, the proximal offset as a share of |GH - mid(EL, EM)|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the humerus's nearest point (crates/arm_builder/src/sites.rs); the parts moved together onto it (group)."
+why = "Research beats the atlas: R54a found the committed insertion off the deposit's centroid in the same frame (rear deltoid -3.8 SD proximally, teres major -2.1 SD anteriorly on the mean bones, latissimus -2.8 SD laterally)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "share -0.1441 (SD 0.038), anterior 14.51 (SD 5.2), lateral 1.65 (SD 4.3) mm; M -0.146, 17.3, -1.6; F -0.142, 11.7, 4.9 (share, anterior, lateral)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r); GH a sphere fit"
+used = true
+
+[[parameter.candidates]]
+source = "moatshe2018"
+value = "centre to centre: deltoid-latissimus 58.5, deltoid-teres major 49.4, deltoid-pectoralis major 43.5, pectoralis major-latissimus 17.8, pectoralis major-teres major 16.4, latissimus-teres major 15.7 mm (Table 3)"
+subjects = "10 shoulders, 5 F 5 M, 52 y"
+method = "fresh-frozen; Romer arm; footprint centre points"
+
+[[parameter]]
+key = "spec.toml:muscles[latissimus_dorsi_middle].insertion.staged_site.*"
+value = "GH + -0.1441 of the humerus's length proximal, 14.51 anterior, 1.65 lateral (mm)"
+unit = "1, mm"
+quantity = "latissimus_dorsi_middle: the humeral insertion's site (staged, own-mesh stage 7), R44a's humeral frame from GH"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's latissimus dorsi elements in our frame, the proximal offset as a share of |GH - mid(EL, EM)|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the humerus's nearest point (crates/arm_builder/src/sites.rs); the parts moved together onto it (group)."
+why = "Research beats the atlas: R54a found the committed insertion off the deposit's centroid in the same frame (rear deltoid -3.8 SD proximally, teres major -2.1 SD anteriorly on the mean bones, latissimus -2.8 SD laterally)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "share -0.1441 (SD 0.038), anterior 14.51 (SD 5.2), lateral 1.65 (SD 4.3) mm; M -0.146, 17.3, -1.6; F -0.142, 11.7, 4.9 (share, anterior, lateral)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r); GH a sphere fit"
+used = true
+
+[[parameter.candidates]]
+source = "moatshe2018"
+value = "centre to centre: deltoid-latissimus 58.5, deltoid-teres major 49.4, deltoid-pectoralis major 43.5, pectoralis major-latissimus 17.8, pectoralis major-teres major 16.4, latissimus-teres major 15.7 mm (Table 3)"
+subjects = "10 shoulders, 5 F 5 M, 52 y"
+method = "fresh-frozen; Romer arm; footprint centre points"
+
+[[parameter]]
+key = "spec.toml:muscles[latissimus_dorsi_inferior].insertion.staged_site.*"
+value = "GH + -0.1441 of the humerus's length proximal, 14.51 anterior, 1.65 lateral (mm)"
+unit = "1, mm"
+quantity = "latissimus_dorsi_inferior: the humeral insertion's site (staged, own-mesh stage 7), R44a's humeral frame from GH"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's latissimus dorsi elements in our frame, the proximal offset as a share of |GH - mid(EL, EM)|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the humerus's nearest point (crates/arm_builder/src/sites.rs); the parts moved together onto it (group)."
+why = "Research beats the atlas: R54a found the committed insertion off the deposit's centroid in the same frame (rear deltoid -3.8 SD proximally, teres major -2.1 SD anteriorly on the mean bones, latissimus -2.8 SD laterally)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "share -0.1441 (SD 0.038), anterior 14.51 (SD 5.2), lateral 1.65 (SD 4.3) mm; M -0.146, 17.3, -1.6; F -0.142, 11.7, 4.9 (share, anterior, lateral)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r); GH a sphere fit"
+used = true
+
+[[parameter.candidates]]
+source = "moatshe2018"
+value = "centre to centre: deltoid-latissimus 58.5, deltoid-teres major 49.4, deltoid-pectoralis major 43.5, pectoralis major-latissimus 17.8, pectoralis major-teres major 16.4, latissimus-teres major 15.7 mm (Table 3)"
+subjects = "10 shoulders, 5 F 5 M, 52 y"
+method = "fresh-frozen; Romer arm; footprint centre points"
+
+[[parameter]]
+key = "spec.toml:muscles[supraspinatus].insertion.staged_site.*"
+value = "0.19 h, 8.65 mm beyond the articular margin"
+unit = "h, mm"
+quantity = "supraspinatus: the humeral insertion's site on the head (staged, own-mesh stage 7), head frame"
+derivation = "constructed"
+how = "vanbeesel2025's footprint centroid (1 M, 81 y), read in the head frame by R54a, 0.19 h; the distance is the capsule band at the tendon's posterior edge, 5.2 mm (momma2018 H6), plus half the tendon's medial-lateral length with the capsule excluded, 6.9 / 2 (mochizuki2008, abstract); dugas2002's definition gives 7.4 mm, van Beesel's own centroid 8.2 (band 7.4-8.7) (R54a section 3.3; tools/research/r54a/vanbeesel_head.py, compare.py)."
+why = "The committed cuff insertions read against the head's own axis lie on the cartilage (subscapularis superior) or a clock-hour and three-quarters round (teres minor); the measured definitions count from the articular margin (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "footprint centroid clock (head frame, R54a)"
+subjects = "1 male donor, 81 y"
+method = "dissection; footprints outlined and surface-scanned onto a CT humerus"
+used = true
+
+[[parameter.candidates]]
+source = "momma2018"
+value = "capsule attachment widths H5 8.3, H6 5.2 mm"
+subjects = "9 shoulders of 11 donors, 4 M 7 F, 83 y"
+method = "formalin; calliper"
+used = true
+
+[[parameter.candidates]]
+source = "mochizuki2008"
+value = "supraspinatus 6.9 mm, infraspinatus 10.2 mm medial-lateral"
+subjects = "26 shoulders, sex not in the abstract"
+method = "dissection (abstract)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[infraspinatus_inferior].insertion.staged_site.*"
+value = "10.01 h, 11.85 mm beyond the articular margin"
+unit = "h, mm"
+quantity = "infraspinatus_inferior: the humeral insertion's site on the head (staged, own-mesh stage 7), head frame"
+derivation = "constructed"
+how = "vanbeesel2025's infraspinatus footprint (1 M, 81 y) in the head frame: centroid 10.32 h over 9.65-10.88 h; the two parts sit at the centres of halves of that span about the centroid (constructed), the lower at 10.01 h. The distance is the capsule band it spans, 6.75 mm (the mean of momma2018 H6 5.2 and H5 8.3), plus half the tendon's medial-lateral length, 10.2 / 2 (mochizuki2008, abstract); dugas2002 gives 7.0 (band 7.0-11.9; van Beesel's centroid 0.8, its patch reaching onto the cap by R54a's rule, recorded) (R54a section 3.3; tools/research/r54a/vanbeesel_head.py, compare.py)."
+why = "The committed cuff insertions read against the head's own axis lie on the cartilage (subscapularis superior) or a clock-hour and three-quarters round (teres minor); the measured definitions count from the articular margin (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "footprint centroid clock (head frame, R54a)"
+subjects = "1 male donor, 81 y"
+method = "dissection; footprints outlined and surface-scanned onto a CT humerus"
+used = true
+
+[[parameter.candidates]]
+source = "momma2018"
+value = "capsule attachment widths H5 8.3, H6 5.2 mm"
+subjects = "9 shoulders of 11 donors, 4 M 7 F, 83 y"
+method = "formalin; calliper"
+used = true
+
+[[parameter.candidates]]
+source = "mochizuki2008"
+value = "supraspinatus 6.9 mm, infraspinatus 10.2 mm medial-lateral"
+subjects = "26 shoulders, sex not in the abstract"
+method = "dissection (abstract)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[infraspinatus_superior].insertion.staged_site.*"
+value = "10.63 h, 11.85 mm beyond the articular margin"
+unit = "h, mm"
+quantity = "infraspinatus_superior: the humeral insertion's site on the head (staged, own-mesh stage 7), head frame"
+derivation = "constructed"
+how = "vanbeesel2025's infraspinatus footprint (1 M, 81 y) in the head frame: centroid 10.32 h over 9.65-10.88 h; the two parts sit at the centres of halves of that span about the centroid (constructed), the upper at 10.63 h. The distance is the capsule band it spans, 6.75 mm (the mean of momma2018 H6 5.2 and H5 8.3), plus half the tendon's medial-lateral length, 10.2 / 2 (mochizuki2008, abstract); dugas2002 gives 7.0 (band 7.0-11.9; van Beesel's centroid 0.8, its patch reaching onto the cap by R54a's rule, recorded) (R54a section 3.3; tools/research/r54a/vanbeesel_head.py, compare.py)."
+why = "The committed cuff insertions read against the head's own axis lie on the cartilage (subscapularis superior) or a clock-hour and three-quarters round (teres minor); the measured definitions count from the articular margin (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "footprint centroid clock (head frame, R54a)"
+subjects = "1 male donor, 81 y"
+method = "dissection; footprints outlined and surface-scanned onto a CT humerus"
+used = true
+
+[[parameter.candidates]]
+source = "momma2018"
+value = "capsule attachment widths H5 8.3, H6 5.2 mm"
+subjects = "9 shoulders of 11 donors, 4 M 7 F, 83 y"
+method = "formalin; calliper"
+used = true
+
+[[parameter.candidates]]
+source = "mochizuki2008"
+value = "supraspinatus 6.9 mm, infraspinatus 10.2 mm medial-lateral"
+subjects = "26 shoulders, sex not in the abstract"
+method = "dissection (abstract)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[teres_minor].insertion.staged_site.*"
+value = "8.99 h, 14.1 mm beyond the articular margin"
+unit = "h, mm"
+quantity = "teres_minor: the humeral insertion's site on the head (staged, own-mesh stage 7), head frame"
+derivation = "constructed"
+how = "vanbeesel2025's teres minor footprint centroid (1 M, 81 y) in the head frame, 8.99 h (span 8.03-9.69); the committed insertion sits at 10.8 h on both bones, where infraspinatus does (the deposit agrees: 14 mm too far forward, z +2.7; R54a). The distance is the capsule band, 8.4 mm (the mean of momma2018 H4 8.5 and H5 8.3), plus half its medial-lateral width, 11.4 / 2 (dugas2002, full); dugas2002's largest margin-to-cuff gap is 13.9 mm at the inferior teres minor, van Beesel's centroid 28.4 (band 14-28) (R54a section 3.3; tools/research/r54a/vanbeesel_head.py, compare.py)."
+why = "The committed cuff insertions read against the head's own axis lie on the cartilage (subscapularis superior) or a clock-hour and three-quarters round (teres minor); the measured definitions count from the articular margin (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "footprint centroid clock (head frame, R54a)"
+subjects = "1 male donor, 81 y"
+method = "dissection; footprints outlined and surface-scanned onto a CT humerus"
+used = true
+
+[[parameter.candidates]]
+source = "dugas2002"
+value = "teres minor 11.4 mm medial-lateral; margin to cuff up to 13.9 mm at the inferior teres minor"
+subjects = "20 limbs (10 pairs), 63 y, sex not reported"
+method = "fresh-frozen; Polhemus digitiser"
+used = true
+
+[[parameter.candidates]]
+source = "momma2018"
+value = "capsule attachment widths H4 8.5, H5 8.3 mm"
+subjects = "9 shoulders of 11 donors, 4 M 7 F, 83 y"
+method = "formalin; calliper"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_superior].insertion.staged_site.*"
+value = "2.4 h, 11.2 mm beyond the articular margin"
+unit = "h, mm"
+quantity = "subscapularis_superior: the humeral insertion's site on the head (staged, own-mesh stage 7), head frame"
+derivation = "constructed"
+how = "vanbeesel2025's subscapularis footprint (1 M, 81 y) in the head frame: centroid 3.53 h over 2.01-5.40 h; the three parts sit at the centres of thirds of that span about the centroid, superior to inferior (constructed), this part at 2.40 h. The distance is gabardo2024's bare bone between the footprint and the cartilage at this level (3.2 mm; superior / middle / inferior 3.2 / 5.4 / 15.9) plus half the footprint's largest width, 16 / 2 (gabardo2024, full); at the middle, 13.4 mm against van Beesel's centroid 12.8 (R54a section 3.3; tools/research/r54a/vanbeesel_head.py, compare.py)."
+why = "The committed cuff insertions read against the head's own axis lie on the cartilage (subscapularis superior) or a clock-hour and three-quarters round (teres minor); the measured definitions count from the articular margin (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "footprint centroid clock (head frame, R54a)"
+subjects = "1 male donor, 81 y"
+method = "dissection; footprints outlined and surface-scanned onto a CT humerus"
+used = true
+
+[[parameter.candidates]]
+source = "gabardo2024"
+value = "bare bone to cartilage 3.2 / 5.4 / 15.9 mm superior / middle / inferior; footprint 37.3 x 16 mm"
+subjects = "12 shoulders of 6 Thiel donors, 4 F 2 M"
+method = "calliper"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_middle].insertion.staged_site.*"
+value = "3.53 h, 13.4 mm beyond the articular margin"
+unit = "h, mm"
+quantity = "subscapularis_middle: the humeral insertion's site on the head (staged, own-mesh stage 7), head frame"
+derivation = "constructed"
+how = "vanbeesel2025's subscapularis footprint (1 M, 81 y) in the head frame: centroid 3.53 h over 2.01-5.40 h; the three parts sit at the centres of thirds of that span about the centroid, superior to inferior (constructed), this part at 3.53 h. The distance is gabardo2024's bare bone between the footprint and the cartilage at this level (5.4 mm; superior / middle / inferior 3.2 / 5.4 / 15.9) plus half the footprint's largest width, 16 / 2 (gabardo2024, full); at the middle, 13.4 mm against van Beesel's centroid 12.8 (R54a section 3.3; tools/research/r54a/vanbeesel_head.py, compare.py)."
+why = "The committed cuff insertions read against the head's own axis lie on the cartilage (subscapularis superior) or a clock-hour and three-quarters round (teres minor); the measured definitions count from the articular margin (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "footprint centroid clock (head frame, R54a)"
+subjects = "1 male donor, 81 y"
+method = "dissection; footprints outlined and surface-scanned onto a CT humerus"
+used = true
+
+[[parameter.candidates]]
+source = "gabardo2024"
+value = "bare bone to cartilage 3.2 / 5.4 / 15.9 mm superior / middle / inferior; footprint 37.3 x 16 mm"
+subjects = "12 shoulders of 6 Thiel donors, 4 F 2 M"
+method = "calliper"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_inferior].insertion.staged_site.*"
+value = "4.66 h, 23.9 mm beyond the articular margin"
+unit = "h, mm"
+quantity = "subscapularis_inferior: the humeral insertion's site on the head (staged, own-mesh stage 7), head frame"
+derivation = "constructed"
+how = "vanbeesel2025's subscapularis footprint (1 M, 81 y) in the head frame: centroid 3.53 h over 2.01-5.40 h; the three parts sit at the centres of thirds of that span about the centroid, superior to inferior (constructed), this part at 4.66 h. The distance is gabardo2024's bare bone between the footprint and the cartilage at this level (15.9 mm; superior / middle / inferior 3.2 / 5.4 / 15.9) plus half the footprint's largest width, 16 / 2 (gabardo2024, full); at the middle, 13.4 mm against van Beesel's centroid 12.8 (R54a section 3.3; tools/research/r54a/vanbeesel_head.py, compare.py)."
+why = "The committed cuff insertions read against the head's own axis lie on the cartilage (subscapularis superior) or a clock-hour and three-quarters round (teres minor); the measured definitions count from the articular margin (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "vanbeesel2025"
+value = "footprint centroid clock (head frame, R54a)"
+subjects = "1 male donor, 81 y"
+method = "dissection; footprints outlined and surface-scanned onto a CT humerus"
+used = true
+
+[[parameter.candidates]]
+source = "gabardo2024"
+value = "bare bone to cartilage 3.2 / 5.4 / 15.9 mm superior / middle / inferior; footprint 37.3 x 16 mm"
+subjects = "12 shoulders of 6 Thiel donors, 4 F 2 M"
+method = "calliper"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[deltoid_clavicular].origin.staged_site.*"
+value = "AA + 57.61 forward, 29.02 up (mm), -0.2216 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "deltoid_clavicular: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's deltoid clavicular elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 57.61 (SD 5.8), up 29.02 (SD 6.1) mm, share -0.2216 (SD 0.029)"
+subjects = "6 right shoulders, 4 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[deltoid_acromial].origin.staged_site.*"
+value = "AA + 32.08 forward, 14.76 up (mm), 0.0022 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "deltoid_acromial: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's deltoid acromial elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 32.08 (SD 11.3), up 14.76 (SD 6.5) mm, share 0.0022 (SD 0.057)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[deltoid_spinal].origin.staged_site.*"
+value = "AA + -4.62 forward, 4.5 up (mm), -0.3533 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "deltoid_spinal: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's deltoid spinal elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward -4.62 (SD 4.7), up 4.5 (SD 4.6) mm, share -0.3533 (SD 0.074)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[supraspinatus].origin.staged_site.*"
+value = "AA + 15.14 forward, 20.76 up (mm), -0.6854 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "supraspinatus: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's supraspinatus elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 15.14 (SD 6.5), up 20.76 (SD 4.9) mm, share -0.6854 (SD 0.056)"
+subjects = "6 right shoulders, 4 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[infraspinatus_superior].origin.staged_site.*"
+value = "AA + 1.13 forward, -38.56 up (mm), -0.822 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "infraspinatus_superior: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's infraspinatus elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs); the parts moved together onto it (group)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 1.13 (SD 2.8), up -38.56 (SD 6.2) mm, share -0.822 (SD 0.065)"
+subjects = "6 right shoulders, 4 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[infraspinatus_inferior].origin.staged_site.*"
+value = "AA + 1.13 forward, -38.56 up (mm), -0.822 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "infraspinatus_inferior: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's infraspinatus elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs); the parts moved together onto it (group)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 1.13 (SD 2.8), up -38.56 (SD 6.2) mm, share -0.822 (SD 0.065)"
+subjects = "6 right shoulders, 4 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[teres_minor].origin.staged_site.*"
+value = "AA + 10.74 forward, -57.96 up (mm), -0.5012 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "teres_minor: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's teres minor elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 10.74 (SD 3.5), up -57.96 (SD 8.4) mm, share -0.5012 (SD 0.058)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_superior].origin.staged_site.*"
+value = "AA + 8.76 forward, -43.4 up (mm), -0.7885 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "subscapularis_superior: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's subscapularis elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs); the parts moved together onto it (group)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 8.76 (SD 4.0), up -43.4 (SD 7.0) mm, share -0.7885 (SD 0.083)"
+subjects = "6 right shoulders, 4 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_middle].origin.staged_site.*"
+value = "AA + 8.76 forward, -43.4 up (mm), -0.7885 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "subscapularis_middle: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's subscapularis elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs); the parts moved together onto it (group)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 8.76 (SD 4.0), up -43.4 (SD 7.0) mm, share -0.7885 (SD 0.083)"
+subjects = "6 right shoulders, 4 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[subscapularis_inferior].origin.staged_site.*"
+value = "AA + 8.76 forward, -43.4 up (mm), -0.7885 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "subscapularis_inferior: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's subscapularis elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs); the parts moved together onto it (group)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 8.76 (SD 4.0), up -43.4 (SD 7.0) mm, share -0.7885 (SD 0.083)"
+subjects = "6 right shoulders, 4 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[teres_major].origin.staged_site.*"
+value = "AA + -0.77 forward, -95.25 up (mm), -0.8337 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "teres_major: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's teres major elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward -0.77 (SD 7.6), up -95.25 (SD 9.3) mm, share -0.8337 (SD 0.090)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[coracobrachialis].origin.staged_site.*"
+value = "AA + 68.7 forward, -7.8 up (mm), -0.1693 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "coracobrachialis: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's coracobrachialis elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 68.7 (SD 7.0), up -7.8 (SD 7.2) mm, share -0.1693 (SD 0.042)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[biceps_short].origin.staged_site.*"
+value = "AA + 73.06 forward, -9.5 up (mm), -0.1188 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "biceps_short: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's biceps short elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 73.06 (SD 12.0), up -9.5 (SD 1.9) mm, share -0.1188 (SD 0.047)"
+subjects = "3 right shoulders, 3 M 0 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[biceps_long].origin.staged_site.*"
+value = "AA + 41.31 forward, -2.57 up (mm), -0.1231 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "biceps_long: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's biceps long elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 41.31 (SD 10.1), up -2.57 (SD 4.2) mm, share -0.1231 (SD 0.017)"
+subjects = "3 right shoulders, 3 M 0 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:muscles[triceps_long].origin.staged_site.*"
+value = "AA + 23.46 forward, -42.78 up (mm), -0.2852 of |AA - TS| lateral"
+unit = "mm, 1"
+quantity = "triceps_long: the origin's site (staged, own-mesh stage 7), ISB scapula frame from AA"
+derivation = "constructed"
+how = "R54a's centroid of the deposit's triceps long elements' origins in the ISB frame, the lateral offset as a share of |AA - TS|, the sexes weighted equally (tools/research/r54a/delft_sites.py, compare.py); placed on the bone's nearest point (crates/arm_builder/src/sites.rs)."
+why = "Research beats the atlas: R54a found supraspinatus 30 mm lateral and 13 mm low (z +3.4, -2.6), subscapularis 26 mm high (z +3.8) and biceps short head 11 mm high (z +5.6, n 3) against the deposit; the rest within 1.8 SD."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "veeger2024-4tu"
+value = "forward 23.46 (SD 5.3), up -42.78 (SD 5.2) mm, share -0.2852 (SD 0.054)"
+subjects = "7 right shoulders, 5 M 2 F, 56-90 y"
+method = "embalmed; palpator digitiser (VU) and the Delft model file (l1091r)"
+used = true
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[superior_glenohumeral].beyond_margin_mm"
+value = 2.55
+unit = "mm"
+quantity = "superior_glenohumeral: the centre of its humeral attachment beyond the head's articular margin (staged, own-mesh stage 7)"
+derivation = "constructed"
+how = "Half the capsule's humeral attachment width there: momma2018 H1 5.1 mm (the superior edge of subscapularis), half (R54a section 3.3); the clock is the spec's dekker2020 clock (abstract)."
+why = "The measured definitions count the capsule's humeral attachment from the head's own articular margin (dekker2020: along the intra-articular cartilage margin; momma2018: widths from it); the committed rule counts 75 degrees from the glenoid's facing direction, which put SGHL and CHL 12-19 mm on the cartilage and the anterior IGHL band 27-34 mm down the neck (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "momma2018"
+value = "humeral attachment widths H1 5.1, H2 10.7, H3 17.3, H4 8.5, H5 8.3, H6 5.2 mm"
+subjects = "9 shoulders of 11 Japanese donors, 4 M 7 F, 83 y, not split"
+method = "formalin; calliper; from the articular margin outwards"
+used = true
+
+[[parameter.candidates]]
+source = "sugalski2005"
+value = "inferior capsule up to 20 mm below the cartilage (a bound)"
+subjects = "12 shoulders, sex not in the abstract"
+method = "dissection (abstract)"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[coracohumeral].beyond_margin_mm"
+value = 2.58
+unit = "mm"
+quantity = "coracohumeral: the centre of its humeral attachment beyond the head's articular margin (staged, own-mesh stage 7)"
+derivation = "constructed"
+how = "Half the capsule's humeral attachment width there: the mean of momma2018 H1 5.1 and H6 5.2 mm, half (R54a section 3.3); the clock is the spec's dekker2020 clock (abstract)."
+why = "The measured definitions count the capsule's humeral attachment from the head's own articular margin (dekker2020: along the intra-articular cartilage margin; momma2018: widths from it); the committed rule counts 75 degrees from the glenoid's facing direction, which put SGHL and CHL 12-19 mm on the cartilage and the anterior IGHL band 27-34 mm down the neck (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "momma2018"
+value = "humeral attachment widths H1 5.1, H2 10.7, H3 17.3, H4 8.5, H5 8.3, H6 5.2 mm"
+subjects = "9 shoulders of 11 Japanese donors, 4 M 7 F, 83 y, not split"
+method = "formalin; calliper; from the articular margin outwards"
+used = true
+
+[[parameter.candidates]]
+source = "sugalski2005"
+value = "inferior capsule up to 20 mm below the cartilage (a bound)"
+subjects = "12 shoulders, sex not in the abstract"
+method = "dissection (abstract)"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[middle_glenohumeral].beyond_margin_mm"
+value = 3.95
+unit = "mm"
+quantity = "middle_glenohumeral: the centre of its humeral attachment beyond the head's articular margin (staged, own-mesh stage 7)"
+derivation = "constructed"
+how = "Half the capsule's humeral attachment width there: the mean of momma2018 H1 5.1 and H2 10.7 mm (judged: it spans the subscapularis's height), half (R54a section 3.3); the clock is the spec's dekker2020 clock (abstract)."
+why = "The measured definitions count the capsule's humeral attachment from the head's own articular margin (dekker2020: along the intra-articular cartilage margin; momma2018: widths from it); the committed rule counts 75 degrees from the glenoid's facing direction, which put SGHL and CHL 12-19 mm on the cartilage and the anterior IGHL band 27-34 mm down the neck (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "momma2018"
+value = "humeral attachment widths H1 5.1, H2 10.7, H3 17.3, H4 8.5, H5 8.3, H6 5.2 mm"
+subjects = "9 shoulders of 11 Japanese donors, 4 M 7 F, 83 y, not split"
+method = "formalin; calliper; from the articular margin outwards"
+used = true
+
+[[parameter.candidates]]
+source = "sugalski2005"
+value = "inferior capsule up to 20 mm below the cartilage (a bound)"
+subjects = "12 shoulders, sex not in the abstract"
+method = "dissection (abstract)"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[inferior_glenohumeral_anterior].beyond_margin_mm"
+value = 7.0
+unit = "mm"
+quantity = "inferior_glenohumeral_anterior: the centre of its humeral attachment beyond the head's articular margin (staged, own-mesh stage 7)"
+derivation = "constructed"
+how = "Half the capsule's humeral attachment width there: the mean of momma2018 H2 10.7 and H3 17.3 mm, half (R54a section 3.3); the clock is the spec's dekker2020 clock (abstract)."
+why = "The measured definitions count the capsule's humeral attachment from the head's own articular margin (dekker2020: along the intra-articular cartilage margin; momma2018: widths from it); the committed rule counts 75 degrees from the glenoid's facing direction, which put SGHL and CHL 12-19 mm on the cartilage and the anterior IGHL band 27-34 mm down the neck (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "momma2018"
+value = "humeral attachment widths H1 5.1, H2 10.7, H3 17.3, H4 8.5, H5 8.3, H6 5.2 mm"
+subjects = "9 shoulders of 11 Japanese donors, 4 M 7 F, 83 y, not split"
+method = "formalin; calliper; from the articular margin outwards"
+used = true
+
+[[parameter.candidates]]
+source = "sugalski2005"
+value = "inferior capsule up to 20 mm below the cartilage (a bound)"
+subjects = "12 shoulders, sex not in the abstract"
+method = "dissection (abstract)"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[inferior_glenohumeral_posterior].beyond_margin_mm"
+value = 6.45
+unit = "mm"
+quantity = "inferior_glenohumeral_posterior: the centre of its humeral attachment beyond the head's articular margin (staged, own-mesh stage 7)"
+derivation = "constructed"
+how = "Half the capsule's humeral attachment width there: the mean of momma2018 H3 17.3 and H4 8.5 mm, half (R54a section 3.3); the clock is the spec's dekker2020 clock (abstract)."
+why = "The measured definitions count the capsule's humeral attachment from the head's own articular margin (dekker2020: along the intra-articular cartilage margin; momma2018: widths from it); the committed rule counts 75 degrees from the glenoid's facing direction, which put SGHL and CHL 12-19 mm on the cartilage and the anterior IGHL band 27-34 mm down the neck (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "momma2018"
+value = "humeral attachment widths H1 5.1, H2 10.7, H3 17.3, H4 8.5, H5 8.3, H6 5.2 mm"
+subjects = "9 shoulders of 11 Japanese donors, 4 M 7 F, 83 y, not split"
+method = "formalin; calliper; from the articular margin outwards"
+used = true
+
+[[parameter.candidates]]
+source = "sugalski2005"
+value = "inferior capsule up to 20 mm below the cartilage (a bound)"
+subjects = "12 shoulders, sex not in the abstract"
+method = "dissection (abstract)"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule[posterior_capsule].beyond_margin_mm"
+value = 4.2
+unit = "mm"
+quantity = "posterior_capsule: the centre of its humeral attachment beyond the head's articular margin (staged, own-mesh stage 7)"
+derivation = "constructed"
+how = "Half the capsule's humeral attachment width there: the mean of momma2018 H4 8.5 and H5 8.3 mm, half (R54a section 3.3); the clock is the spec's dekker2020 clock (abstract, judged for the posterior capsule)."
+why = "The measured definitions count the capsule's humeral attachment from the head's own articular margin (dekker2020: along the intra-articular cartilage margin; momma2018: widths from it); the committed rule counts 75 degrees from the glenoid's facing direction, which put SGHL and CHL 12-19 mm on the cartilage and the anterior IGHL band 27-34 mm down the neck (R54a section 3.2)."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "momma2018"
+value = "humeral attachment widths H1 5.1, H2 10.7, H3 17.3, H4 8.5, H5 8.3, H6 5.2 mm"
+subjects = "9 shoulders of 11 Japanese donors, 4 M 7 F, 83 y, not split"
+method = "formalin; calliper; from the articular margin outwards"
+used = true
+
+[[parameter.candidates]]
+source = "sugalski2005"
+value = "inferior capsule up to 20 mm below the cartilage (a bound)"
+subjects = "12 shoulders, sex not in the abstract"
+method = "dissection (abstract)"

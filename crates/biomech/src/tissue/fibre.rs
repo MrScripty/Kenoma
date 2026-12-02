@@ -28,7 +28,7 @@
 //! and by 1.6% below 0.45, where the curve's second term narrows, and
 //! equilibrium searches stalled there.)
 
-use super::material::{FibreLaw, FibreResponse};
+use super::material::{DeviceFibreLaw, FibreLaw, FibreResponse};
 use crate::muscle::curves::{
     active_force_length, passive_energy, passive_force_length, tendon_energy, tendon_force,
 };
@@ -183,6 +183,14 @@ impl FibreLaw for TendonFibre {
             stress,
             stiffness,
         }
+    }
+
+    fn device_law(&self) -> Option<DeviceFibreLaw> {
+        Some(DeviceFibreLaw::Tendon([
+            self.reference_stress,
+            self.strain_at_reference_stress,
+            self.reference_norm_length,
+        ]))
     }
 }
 

@@ -269,6 +269,86 @@ pub fn select(backend: SolverBackend) -> Result<(), BackendError> {
     Ok(())
 }
 
+/// The environment variable that selects the GPU's factor precision at
+/// start ([`GpuPrecision`]).
+pub const PRECISION_VARIABLE: &str = "KENOMA_CUDA_PRECISION";
+
+/// The precision of the GPU back end's factors (lane GPU3). The tissue's
+/// matrices, residuals and forces are formed in double precision in
+/// either; only the factor differs.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum GpuPrecision {
+    /// Factors in double precision, as the CPU's: the reference.
+    #[default]
+    Double,
+    /// Factors in single precision, each solve refined in double from the
+    /// matrix in double, falling back on a factor in double when the
+    /// refinement does not settle (`biomech_cuda`'s `mixed` module). Whether
+    /// a matrix is positive definite is decided by the factor in single
+    /// precision.
+    Mixed,
+}
+
+impl GpuPrecision {
+    /// Both, in the order a selector lists them.
+    pub const ALL: [GpuPrecision; 2] = [GpuPrecision::Double, GpuPrecision::Mixed];
+
+    /// The name `KENOMA_CUDA_PRECISION` takes.
+    pub fn name(self) -> &'static str {
+        match self {
+            GpuPrecision::Double => "double",
+            GpuPrecision::Mixed => "mixed",
+        }
+    }
+
+    /// The precision a name stands for, ignoring case.
+    pub fn parse(name: &str) -> Option<Self> {
+        match name.trim().to_ascii_lowercase().as_str() {
+            "double" | "f64" => Some(GpuPrecision::Double),
+            "mixed" | "single" | "f32" => Some(GpuPrecision::Mixed),
+            _ => None,
+        }
+    }
+}
+
+static PRECISION: AtomicU8 = AtomicU8::new(UNSET);
+
+/// The GPU factors' precision for patterns analysed from now on: as
+/// [`select_precision`] set it, else as `KENOMA_CUDA_PRECISION` says, else
+/// [`GpuPrecision::Double`].
+pub fn gpu_precision() -> GpuPrecision {
+    match PRECISION.load(Ordering::Relaxed) {
+        1 => GpuPrecision::Double,
+        2 => GpuPrecision::Mixed,
+        _ => {
+            let chosen = std::env::var(PRECISION_VARIABLE)
+                .ok()
+                .and_then(|name| GpuPrecision::parse(&name))
+                .unwrap_or_default();
+            let _ = PRECISION.compare_exchange(
+                UNSET,
+                precision_code(chosen),
+                Ordering::Relaxed,
+                Ordering::Relaxed,
+            );
+            chosen
+        }
+    }
+}
+
+fn precision_code(precision: GpuPrecision) -> u8 {
+    match precision {
+        GpuPrecision::Double => 1,
+        GpuPrecision::Mixed => 2,
+    }
+}
+
+/// Selects the GPU factors' precision for every pattern analysed from now
+/// on.
+pub fn select_precision(precision: GpuPrecision) {
+    PRECISION.store(precision_code(precision), Ordering::Relaxed);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

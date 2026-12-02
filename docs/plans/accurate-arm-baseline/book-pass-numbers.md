@@ -3628,6 +3628,35 @@ For the book lane (not done here):
 - No default number moved this round, so no check table changes.
 - On adoption (stage 5's blocker 10): the about 40 quotes and windows of report section 1.3 (`biomech_labs` `arm.rs`, `arm_catchup`, `arm_nerves`, `arm_part`, `arm_vessels`, `joints.rs`, `joints_ct_fit`; `atlas_forearm`, `atlas_shoulder`, `nerves`), including the weight curl's too-fast move (8.1 → 9.3 N·m short on the set) and the held arm's stray (5.32 → 4.45°; wrist flexion 0.96 → 1.84°).
 
+## OM6 — own-mesh stage 6 (blockers 1–6 of the mean-bones set, worked on the variant; `reports/ownmesh-stage6.md`)
+
+**Done:**
+- **`accuracy/disagreements.md`**, *the biceps's path jumps where the radius's shaft ends*: now tested (`atlas_forearm.rs`); the rim rule built and staged; on the default it removes both jumps and moves no other biceps reading; on the mean bones the end's jump goes and a winding-window jump (up to 10.4 mm) remains.
+- **`arm/bone-shapes.md`**: a stage 6 paragraph after stage 5's (the seat re-applied: Lee 0.44 mm, Kim's earlier pass a fault pass; the biceps's rim rule; the ulnar nerve's strain 8.4 % and slide 12.1 mm; what is not cleared; Pinter's shape on the set withdrawn as a fault pass), and *The swap itself*.
+
+**Still to do:**
+- No default number moved this round (the rim rule is staged), so no check table changes.
+- **When `[shaft_rims]` is turned on in the default** (after tissue round T24): `accuracy/disagreements.md`'s bullet loses "staged" and "until then the new test fails on the default"; **`arm/anatomy.md`'s *Try it by hand* step 4** (the shoulder at the side, raised sideways): latissimus dorsi superior 6.394 → **7.724 mm**, with `biomech_labs` `arm_part::joint_levers_steps_read_as_the_chapter_says` re-pinned (its old path ran through the humerus there). No other quoted number moves (the workspace with the rule on: only that quote and the continuity test change).
+- On adoption of the set (stage 5's blocker 10): `nerves.rs`'s last line in `the_corrected_landmarks_lie_where_the_measurements_put_them` pins R23a's atlas arithmetic (−13.2 mm; −15.9 on the mean bones' landmarks) and becomes variant-aware or is re-pinned with a comment.
+
+## GPU3 — the matrix kept on the GPU, the fibre laws there, condition numbers, mixed precision (`reports/gpu3-device-resident.md`)
+
+- **`solving/linear-systems.md`, new subsections "Keeping the matrix on the card" and "Thirty-two bits after all?"** (written in the lane): the reduced stiffness kept on the card (12.6 MB back and 9 MB out again per iteration before), the contact blocks the only part of the matrix that crosses, the same states to the last digit on the curl's first 12 steps; the bricks' forces summed and the arm's fibre laws evaluated on the card; copied back per Newton iteration about 21 → under 7 MB (12-step run, base `b630cd0a`, 45 W, CPU contended); condition numbers of the curl's matrices 10⁴ to 2 × 10⁹, about 10⁷ in the middle, 10⁴ to 5 × 10⁶ scaled; the 32-bit factor 1.7 times quicker, the solves nine times slower, 5–6 refinements a solve and one in eight falling back. Re-check if the machine, the model or the back end changes. The summary bullet says the card can keep the matrix between the steps.
+- The subsection "Building the matrix on the card" still says the fibre laws stay on the CPU; that is GPU2's state, and the next subsection says they moved. A later pass could merge the two.
+- `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.41°, 0.64 N·m, 45 N, 0.047 activation) beside GPU1's and GPU2's.
+- No other chapter number changed.
+
+## OM7 — own-mesh stage 7 (the shoulder's measured sites and capsule ends, staged; `reports/ownmesh-stage7.md`)
+
+**Done:**
+- **`arm/anatomy.md`**, after *Coracobrachialis*: a paragraph on the measured attachment sites, built but staged (the deposit's centroids, the head's clock and margin, why they are not the default: teres minor's line through the head).
+- **`arm/shoulder-girdle.md`**, *Built, but not the default*: a bullet on the capsule's humeral ends (the rule not like for like; the staged ends' IGHL lengths 39.2 and 49.1 mm against 47 and 54; the factor 12.10).
+
+**Still to do:**
+- No default number moved this round, so no check table changes.
+- **When the `capsule` stage is flipped:** `arm/shoulder-girdle.md`'s factor of 5.02 (three places: *the capsule* paragraph, *Check against measurement*, *Built, but not the default*) becomes 12.10, and the capsule paragraph's ends and lengths change (report section 3.3); `atlas_shoulder.rs`'s capsule comment (5.02) likewise; the shoulder-girdle lab's worked example is unchanged on the atlas (its test passes with the stage on).
+- **When `head`, `origins` or `shaft` are flipped:** the joint-levers and whole-arm labs' quotes (`arm_part.rs` ×3, `arm.rs` worked example), the held-kilogram windows of `atlas_shoulder.rs` and Holzbaur's two model-own windows (report section 3.1).
+
 ## From tissue round 24 (ECRB in the default tissue arm; the fibres at the target's speed by default; the curl re-recorded; `reports/tissue-round24.md`)
 
 **Done in this round** (quotes from the re-recorded curl, report section 5, and the re-pinned laboratories, section 4):

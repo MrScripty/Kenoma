@@ -1,0 +1,4 @@
+oblique_cord: length 29.0 mm, 19.4 deg from the forearm axis; ulnar end +27.3 mm towards the elbow of the radial end; axial share of a rod's stiffness cos^2 = 0.89
+dorsal_oblique_accessory_cord: length 26.2 mm, 19.3 deg from the forearm axis; ulnar end +24.7 mm towards the elbow of the radial end; axial share of a rod's stiffness cos^2 = 0.89
+distal_oblique_bundle: length 28.4 mm, 18.1 deg from the forearm axis; ulnar end +27.0 mm towards the elbow of the radial end; axial share of a rod's stiffness cos^2 = 0.90
+wrote /media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a6790dd3dd0f3c58d/models/arm/variants/mean-bones/elbow-forearm-paths.json
