@@ -801,6 +801,23 @@ impl PairTerm<'_> {
 }
 
 impl super::system::EnergyTerm for PairTerm<'_> {
+    fn device_contact(&self) -> Option<super::system::DeviceContact<'_>> {
+        match self {
+            Self::Mesh(term) => term.device_contact(),
+            Self::Shared(term) => term.device_contact(),
+            _ => None,
+        }
+    }
+
+    fn kind(&self) -> &'static str {
+        match self {
+            Self::Cubes(term) => term.kind(),
+            Self::Surface(term) => term.kind(),
+            Self::Mesh(term) => term.kind(),
+            Self::Shared(term) => term.kind(),
+        }
+    }
+
     fn accumulate(
         &self,
         x: &[Vector3<f64>],
