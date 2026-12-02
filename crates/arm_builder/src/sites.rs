@@ -127,8 +127,10 @@ impl Landmarks {
 
 /// The stages of `[shoulder_sites]` (own-mesh stage 7): the humeral shaft's
 /// insertions, the cuff on the head, the capsule's humeral ends, and the
-/// origins on the scapula and the clavicle.
-pub const STAGES: [&str; 4] = ["shaft", "head", "capsule", "origins"];
+/// origins on the scapula and the clavicle. Own-mesh stage 8: the origins of
+/// the two-joint arm muscles (the biceps's heads, the triceps's long head)
+/// are their own stage, `arm_origins`, since their move changes the elbow.
+pub const STAGES: [&str; 5] = ["shaft", "head", "capsule", "origins", "arm_origins"];
 
 // The head frame's rule (R54a section 3.1, `tools/research/r54a/
 // head_axis.py`; constructed).

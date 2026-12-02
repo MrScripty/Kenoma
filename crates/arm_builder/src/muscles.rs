@@ -1435,6 +1435,18 @@ pub fn build(
             sites.landmarks, found.column, sites.note
         ));
     }
+    if let Some((fitted, carried_radius)) = atlas.head_refit() {
+        report.push(format!(
+            "Humeral head (own-mesh stage 8): its radius re-fitted on the humerus built on by the \
+             head frame's rule (own-mesh stage 1's fit, R54a section 3.1), {:.2} mm, in place of \
+             the atlas's carried by the map's local scale ({:.2} mm). The fitted sphere's centre \
+             lies {:.2} mm from the carried joint centre, which is kept: moving it moves the \
+             humerus's long axis, on which the elbow's seat and its fits were made.",
+            head_radius * 1e3,
+            carried_radius * 1e3,
+            (atlas.landmark("humeral_head_centre")? - fitted).norm() * 1e3
+        ));
+    }
     for (name, (point, direction)) in &levels {
         let (centre, joint) = if *name == "humeral_neck" {
             (frames.shoulder, "shoulder")
@@ -1461,7 +1473,7 @@ pub fn build(
     } else {
         None
     };
-    let scapula = if spec.shoulder_stage("origins") {
+    let scapula = if spec.shoulder_stage("origins") || spec.shoulder_stage("arm_origins") {
         let bone = bones
             .get("scapula")
             .ok_or_else(|| BuildError::Spec("no bone `scapula` for the ISB frame".into()))?;

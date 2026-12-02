@@ -195,7 +195,16 @@ fn prepared_atlas(root: &Path, spec: &spec::Spec) -> Result<atlas::Atlas, BuildE
         }
         let (fixed, hand) = carried_groups(&atlas, spec)?;
         let bones = mean_bones::MeanBones::read(root, &geometry.directory, fixed, hand)?;
-        return atlas.with_bones(Some(bones));
+        let atlas = atlas.with_bones(Some(bones))?;
+        // Own-mesh stage 8: the head's sphere fitted on the mean humerus by
+        // the head frame's rule, as the head frame itself is, in place of
+        // the atlas's sphere carried by the map's local scale (own-mesh
+        // stage 7: 24.3 mm carried against 24.87 mm fitted).
+        if geometry.refit_head {
+            let (frame, _) = sites::HeadFrame::of_model(&atlas, spec)?;
+            return atlas.with_head(frame.centre, frame.radius);
+        }
+        return Ok(atlas);
     }
     // Joint round 13: the ulna shortened to the measured ulnar variance.
     let ulna = match spec.ulna.as_ref().filter(|u| u.correct_variance) {
