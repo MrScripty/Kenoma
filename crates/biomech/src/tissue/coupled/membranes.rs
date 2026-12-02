@@ -9,7 +9,8 @@ use super::{lock, CoupledError, CoupledTissue, TissueBody};
 use crate::tissue::contact::ContactSurface;
 use crate::tissue::embedded_sheet::EmbeddedSheet;
 use crate::tissue::interface::{
-    InterfaceLaw, InterfacePatch, InterfaceSettings, InterfaceTraction, SharedInterface,
+    InterfaceHealth, InterfaceLaw, InterfacePatch, InterfaceSettings, InterfaceTraction,
+    SharedInterface,
 };
 use crate::tissue::membrane_body::Slide;
 use crate::tissue::mesh_contact::SamplePoint;
@@ -203,7 +204,11 @@ impl CoupledTissue {
     pub(super) fn hold_slides(&mut self, shapes: &[Vec<Vector3<f64>>]) -> Result<(), CoupledError> {
         for index in 0..self.slides.len() {
             let slide = &self.slides[index];
-            if matches!(slide.interface.settings.law, InterfaceLaw::Bonded) {
+            // Bonded, or searched in the energy (soft-tissue round ST8's layer
+            // slides): nothing held to renew.
+            if matches!(slide.interface.settings.law, InterfaceLaw::Bonded)
+                || slide.interface.held.is_none()
+            {
                 continue;
             }
             let Some(shape) = shapes.get(self.place[slide.membrane].0) else {
@@ -239,6 +244,32 @@ impl CoupledTissue {
             ));
         }
         Ok(found)
+    }
+
+    /// Each membrane or layer interface against the surface it lies on in
+    /// the present shape (soft-tissue round ST8;
+    /// [`SharedInterface::health`]): the membrane, the body it lies on, and
+    /// its health. A monitor: nothing here changes the solve.
+    pub fn slide_health(&self) -> Result<Vec<(usize, usize, InterfaceHealth)>, CoupledError> {
+        let mut found = Vec::with_capacity(self.slides.len());
+        for slide in &self.slides {
+            let group = &self.groups[self.place[slide.membrane].0];
+            found.push((
+                slide.membrane,
+                slide.onto,
+                slide.interface.health(&group.x)?,
+            ));
+        }
+        Ok(found)
+    }
+
+    /// The positions of the group holding body `body`, in the group's
+    /// numbering (the numbering of the body's interfaces), with the offset
+    /// of the body's own nodes in it.
+    pub fn group_positions(&self, body: usize) -> Option<(&[Vector3<f64>], usize)> {
+        let (group, slot) = *self.place.get(body)?;
+        let group = self.groups.get(group)?;
+        Some((&group.x, *group.offsets.get(slot)?))
     }
 
     /// How many of the bodies are membranes (no surface and no bricks).
