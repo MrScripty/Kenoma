@@ -442,6 +442,83 @@ fn the_balanced_forearm_is_held_still_by_the_muscles_that_turn_it() -> TestResul
 }
 
 #[test]
+fn the_free_forearm_turns_in_the_skeleton_and_its_correction_acts_there_alone() -> TestResult {
+    // Tissue round 23. With the forearm free (the default), the skeleton the
+    // tissue moves has the elbow and the forearm's rotation, elbow first; the
+    // line muscles beside the bodies turn it too; the controller is given
+    // the rotation's actual state; and its correction for the model's error
+    // about the rotation changes its wanted joint forces there alone, as the
+    // elbow's does at the elbow.
+    use biomech_arm::tissue_elbow::{controller_held, skeleton_held, HeldJoints};
+    assert_eq!(ElbowSettings::default().forearm, Forearm::Free);
+    assert_eq!(skeleton_held(Forearm::Balanced), HELD_JOINTS.to_vec());
+    assert_eq!(skeleton_held(Forearm::Held), HELD_JOINTS.to_vec());
+    let held = skeleton_held(Forearm::Free);
+    assert!(!held.contains(&Forearm::COORDINATE));
+    assert_eq!(held.len(), HELD_JOINTS.len() - 1);
+    let tissue = common::variant::atlas_tissue()?;
+    let definition: ArmDefinition = common::variant::arm_definition()?;
+    let bodies: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
+    let skeleton = Arm::assemble(
+        held_line_definition(&definition, &tissue, &bodies, &held, 2.0, Hold::Grasp)?,
+        Tendon::Rigid,
+    )?;
+    let names: Vec<&str> = skeleton
+        .coordinates
+        .iter()
+        .map(|c| c.name.as_str())
+        .collect();
+    assert_eq!(names, ["elbow_flexion", Forearm::COORDINATE]);
+    let lines = LineMuscles::with_skeleton(
+        &definition,
+        &tissue,
+        &bodies,
+        (2.0, Hold::Grasp),
+        HeldJoints {
+            controller: &controller_held(Wrist::Balanced, Forearm::Free),
+            skeleton: &held,
+        },
+        0.2,
+        0.02,
+    )?;
+    assert_eq!(lines.skeleton_elbow, 0);
+    assert_eq!(lines.skeleton_forearm, Some(1));
+    let forearm = lines.forearm.ok_or("no forearm's rotation in the controller")?;
+    let tracking = ElbowSettings::default().tracking;
+    let elbow = 60.0_f64.to_radians();
+    let turned = Some([lines.reference[forearm] + 0.05, 0.1]);
+    let activations = vec![0.02; bodies.len()];
+    let plain = Target::hold(DVector::from_element(1, elbow));
+    let wanted = |state: &DVector<f64>, target: &Target| -> Result<DVector<f64>, Box<dyn Error>> {
+        Ok(lines
+            .controller
+            .track_ahead(state, &lines.target(&plain), target, tracking)?
+            .wanted_joint_forces)
+    };
+    // Turned off its reference and turning, the controller asks for a moment
+    // that brings it back: against the turn.
+    let still = lines.controller_state(elbow, 0.0, &activations)?;
+    let state = lines.controller_state_turned(elbow, 0.0, turned, &activations)?;
+    let back = wanted(&state, &lines.target(&plain))?[forearm] - wanted(&still, &lines.target(&plain))?[forearm];
+    println!("the controller's answer to the turned forearm: {back:+.4} N·m");
+    assert!(back < 0.0, "the controller pushed the turned forearm on: {back} N·m");
+    let correction = -0.3;
+    let change = wanted(
+        &state,
+        &lines.corrected_target_turned(&plain, elbow, turned, [0.0, correction])?,
+    )? - wanted(&state, &lines.target(&plain))?;
+    println!("the forearm correction's change of the wanted joint forces: {change:?}");
+    for (index, value) in change.iter().enumerate() {
+        let expected = if index == forearm { -correction } else { 0.0 };
+        assert!(
+            (value - expected).abs() < 1e-6,
+            "coordinate {index}: {value} N·m against {expected}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn the_balanced_wrist_is_held_still_by_the_muscles_that_cross_it() -> TestResult {
     // Tissue round 16. With the wrist free in the controller's model, the
     // controller asks the muscles that cross the wrist to hold the hand and

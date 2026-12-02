@@ -332,7 +332,7 @@ No cost passes every window. Higher powers pull every ratio towards 1, which men
 
 ### What is next
 
-1. **Balance the forearm in the curl's controller.** This is the one change the measured evidence supports. It is tissue code, because the tissue skeleton holds the forearm's turn too, so it is proposed to the tissue lane and not made; after it, the curl, the strength tests and these four tests are to be run again.
+1. **Balance the forearm in the curl's controller.** This was the one change the measured evidence supports, and it is made: the curl's controller balances the forearm's turn since 30 November 2026 (tissue round 22), and the tissue arm's skeleton turns it too since 1 December 2026 (tissue round 23), so nothing holds it but the muscles. The four tests above do not change with it: they run the line model's own controller in Naito's and Grinspan's tasks, where the forearm was balanced already, and they still fail.
 2. **The short head's operating length with the shoulder flexed.** It rests on the long head's measured value; a measured length for the short head is a data request.
 3. **Brachialis's operating length** is still calibrated. Whether to keep it is an open question for the owner.
 4. **The activation floor's moments.** Whether the controller should count the floor's small turning moments in what it balances is a question for the owner.
@@ -349,7 +349,7 @@ The same contact makes the bodies lose pull in a way muscle does not. In tissue 
 ## What this model leaves out
 
 - **Other rules for sharing.** Least squared activation is one criterion among several. Thelen and co-authors point to [Crowninshield and Brand 1981](../appendix/sources.md#crowninshield1981) for the idea of settling redundancy with such a criterion, and for evidence from walking in favour of the sum of squared muscle stresses, a stress being a force divided by the muscle's cross-section ([Thelen et al. 2003, sections 2.2 and 4](../appendix/sources.md#thelen-cmc-2003)). The 1981 paper itself was not read for this book, and no test of that cost at the elbow was found (lane LS1); tried on the model's flexors it fails as the others do ("What sets the split", above).
-- **A forearm balanced by its own muscles in the curl.** The curl's controller holds the forearm's turn with a support. In a hand-held curl nothing holds it, and holding it is the largest single cause of the curl's high share for brachioradialis ("What sets the split", above).
+- **How people hold the forearm's turn in a curl.** Since 1 December 2026 nothing holds it in the tissue arm but the muscles, and the controller keeps it at one angle by feedback. Whether people keep it still or let it turn as the flexors load has not been measured for this task (a data request), so the turn the model allows has nothing to be compared with.
 - **Reasons to co-contract.** Least effort never switches on an antagonist. People do, for example to steady a joint. The laboratory lets you add co-contraction by hand; nothing in the model chooses it.
 - **Planning further ahead.** The controller looks one activation horizon, 0.02 s, ahead and no further. A muscle that will be needed later in the move is not warmed up in advance.
 - **A tendon that changes length within the instant.** Step 3 holds each tendon at its present length. While a tendon is lengthening or shortening that is an approximation, and the correction in step 1 absorbs the difference.
