@@ -1181,15 +1181,18 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
         // shoulder's measured sites became the default (0.55 to 0.90 before).
         ("0.60".to_string(), "0.97".to_string()) // 0.46 to 0.74 fully active (round 4)
     );
-    // ... and pulls it down with 1.17 to 1.35 times his (newly pinned in Q1;
+    // ... and pulls it down with 1.13 to 1.30 times his (newly pinned in Q1;
     // the chapter printed 1.11 to 1.29 from before passive round M1; 1.10 to
-    // 1.27 before own-mesh stage 9's measured shoulder sites).
+    // 1.27 before own-mesh stage 9's measured shoulder sites). Re-pinned in
+    // own-mesh stage 10 (2026-12-02; model-own) when pectoralis major's parts
+    // became fans of lines from their measured trunk origins (1.17 to 1.35
+    // before).
     let pulling = column("Shoulder: pulling down")?;
     let low = pulling.iter().copied().fold(f64::INFINITY, f64::min);
     let high = pulling.iter().copied().fold(0.0, f64::max);
     assert_eq!(
         (format!("{low:.2}"), format!("{high:.2}")),
-        ("1.17".to_string(), "1.35".to_string())
+        ("1.13".to_string(), "1.30".to_string())
     );
     // In three of six motions the model errs the same way for all five men
     // (four until passive round M1, when straightening was also one; Q1,

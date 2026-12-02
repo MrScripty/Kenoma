@@ -1300,7 +1300,10 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // quotes of the model, re-pinned, 2026-12-02): before it 0.20°,
         // 11.92, 11.05 and 0.43 J, the upper infraspinatus 0.44 and the
         // middle deltoid 0.38.
-        strayed: 0.23,
+        // Own-mesh stage 10 (pectoralis major's parts as fans of lines from
+        // the deposit's trunk origins, `trunk_origins`; a quote of the
+        // model, re-pinned, 2026-12-02): 0.2404° now, 0.23 before it.
+        strayed: 0.24,
         ended: 0.02,
         work: 11.94,
         lost: 0.87,

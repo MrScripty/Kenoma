@@ -1,0 +1,51 @@
+== TISSUE_SOFT=skin,membranous:settled TISSUE_ROTATION=-85,-37.4,-77.4 TISSUE_SWEEP_STEP=5 RAYON_NUM_THREADS=4 (2026-12-02T12:13:54Z)
+
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,matrix-anisotropic:forearm,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01
+Error: Arm(Grasp("a held object needs a positive mass and a squeeze of at least zero (0 kg, 0 N)"))
+test measure_the_membranous_layer_through_the_forearms_rotation ... FAILED
+
+failures:
+
+failures:
+    measure_the_membranous_layer_through_the_forearms_rotation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p biomech_arm --test tissue_soft`
+== exit 101 (2026-12-02T12:14:28Z)
+== TISSUE_SOFT=skin,membranous:settled TISSUE_ROTATION=-85,-37.4,-77.4 TISSUE_SWEEP_STEP=5 RAYON_NUM_THREADS=4 (2026-12-02T12:15:26Z)
+
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,matrix-anisotropic:forearm,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01
+path-changing ways: TissuePath { newton: PathOptions { positive_steps_after_failure: 0, absolute_eigenvalues: false, predictor: false, shift: None, positive_shift: None, interpolate: false, reuse: 0, nested_dissection: false, diagnose: false, linear_solver: Direct, semismooth: None, fallback: FallbackOptions { why: false, newton_cg: true, trust: false, negative_curvature: false, partial: false, continuation: Some(Continuation { metric: Identity, size: 100.0 }), blend: false }, near: NearBalanceOptions { observe: false, loose_updates: None, energy_stop: Some(1e-6), force_merit: false, exact_first: false, stretch: false, force_cap: None, volume_scaled: None }, economy: EconomyOptions { cubic: false, predict_carry: false, predict_start: false, hold_shift: false } }, pressure_change: None, interfaces: None, contact_in_time: InSolve, consistent_start: true }
+forearm's rotation: 10 bodies, the sleeve body 11; first balance at -78.2° (241 s; before it, deepest in bone 5.01 mm, between bodies 1.14 mm); range -85.0° to 76.9°
+    membranous layer: largest slip 0.00 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.005 mm (superficial through deep) and 0.006 mm (deep through superficial); beyond each node's own faceting 0.005 and 0.004 mm (read in 0.1 s)
+pronation -85°: 2 solves, 253 iterations, 381 s; tissue moment +0.1230 N·m
+    membranous layer: largest slip 4.87 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 1.215 mm (superficial through deep) and 0.012 mm (deep through superficial); beyond each node's own faceting 0.109 and 0.003 mm — FAULT (read in 0.1 s)
+pronation -37°: 10 solves, 457 iterations, 1073 s; tissue moment -0.1274 N·m
+    membranous layer: largest slip 8.44 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 1.307 mm (superficial through deep) and 0.008 mm (deep through superficial); beyond each node's own faceting 0.221 and 0.008 mm — FAULT (read in 0.1 s)
+pronation -77°: 9 solves, 355 iterations, 660 s; tissue moment +0.0866 N·m
+    membranous layer: largest slip 8.43 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 1.370 mm (superficial through deep) and 0.012 mm (deep through superficial); beyond each node's own faceting 0.124 and 0.003 mm — FAULT (read in 0.1 s)
+over the rotation (every solve): largest slip 8.44 mm; held planes' drift 0.000 mm, at most 0 unpaired; crossed 1.370 mm (superficial through deep) and 0.012 mm (deep through superficial); beyond each node's own faceting 0.221 and 0.009 mm; deepest in bone 0.11 mm, between bodies 0.36 mm
+test measure_the_membranous_layer_through_the_forearms_rotation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 2356.10s
+
+== exit 0 (2026-12-02T12:54:43Z)
+== TISSUE_SOFT=skin TISSUE_ROTATION=-85,-37.4,-77.4 TISSUE_SWEEP_STEP=5 RAYON_NUM_THREADS=4 (2026-12-02T12:55:12Z)
+
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,matrix-anisotropic:forearm,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01
+path-changing ways: TissuePath { newton: PathOptions { positive_steps_after_failure: 0, absolute_eigenvalues: false, predictor: false, shift: None, positive_shift: None, interpolate: false, reuse: 0, nested_dissection: false, diagnose: false, linear_solver: Direct, semismooth: None, fallback: FallbackOptions { why: false, newton_cg: true, trust: false, negative_curvature: false, partial: false, continuation: Some(Continuation { metric: Identity, size: 100.0 }), blend: false }, near: NearBalanceOptions { observe: false, loose_updates: None, energy_stop: Some(1e-6), force_merit: false, exact_first: false, stretch: false, force_cap: None, volume_scaled: None }, economy: EconomyOptions { cubic: false, predict_carry: false, predict_start: false, hold_shift: false } }, pressure_change: None, interfaces: None, contact_in_time: InSolve, consistent_start: true }
+forearm's rotation: 10 bodies, the sleeve body 11; first balance at -78.2° (230 s; before it, deepest in bone 5.01 mm, between bodies 1.14 mm); range -85.0° to 76.9°
+    membranous layer: largest slip 5.53 mm; held planes' drift 1.347 mm, 0 unpaired; crossed 1.349 mm (superficial through deep) and 1.720 mm (deep through superficial); beyond each node's own faceting 1.349 and 0.310 mm — FAULT (read in 0.1 s)
+pronation -85°: 2 solves, 165 iterations, 249 s; tissue moment +0.1198 N·m
+    membranous layer: largest slip 6.20 mm; held planes' drift 0.393 mm, 0 unpaired; crossed 0.393 mm (superficial through deep) and 2.026 mm (deep through superficial); beyond each node's own faceting 0.393 and 0.472 mm — FAULT (read in 0.0 s)
+pronation -37°: 10 solves, 287 iterations, 765 s; tissue moment -0.1264 N·m
+    membranous layer: largest slip 9.08 mm; held planes' drift 0.426 mm, 0 unpaired; crossed 0.156 mm (superficial through deep) and 2.301 mm (deep through superficial); beyond each node's own faceting 0.156 and 0.347 mm — FAULT (read in 0.0 s)
+pronation -77°: 9 solves, 241 iterations, 496 s; tissue moment +0.0850 N·m
+    membranous layer: largest slip 8.80 mm; held planes' drift 0.130 mm, 0 unpaired; crossed 0.124 mm (superficial through deep) and 2.091 mm (deep through superficial); beyond each node's own faceting 0.124 and 0.389 mm — FAULT (read in 0.0 s)
+over the rotation (every solve): largest slip 9.08 mm; held planes' drift 0.558 mm, at most 0 unpaired; crossed 0.393 mm (superficial through deep) and 2.301 mm (deep through superficial); beyond each node's own faceting 0.393 and 0.512 mm; deepest in bone 0.11 mm, between bodies 0.36 mm
+test measure_the_membranous_layer_through_the_forearms_rotation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1740.76s
+
+== exit 0 (2026-12-02T13:24:13Z)

@@ -32,6 +32,7 @@ use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{BodySettings, Contact, MuscleContact, SolveSettings};
 use biomech_arm::tissue_elbow::{ElbowSettings, TissueElbow};
 use biomech_arm::tissue_soft::{SleeveFacts, SoftParts};
+use common::soft::{membranous_health, membranous_line, Membranous};
 use common::TestResult;
 use nalgebra::{DVector, Matrix2, Vector3};
 
@@ -77,6 +78,27 @@ fn build(soft: SoftParts) -> Result<TissueElbow, Box<dyn Error>> {
     elbow.give_tissue_mass(&mass)?;
     elbow.give_tissue_damping(&common::solver::tissue_damping()?)?;
     elbow.balance_cap = common::solver::balance_cap()?;
+    // ST9: each search's and each pressure update's line, when asked.
+    if std::env::var("ST9_TRACE").is_ok() {
+        elbow.bodies.tissue.trace = Some(|line| println!("TRACE {line}"));
+        // The solver's own counts every two minutes, to see a long search
+        // proceed (the thread ends with the process).
+        let started = Instant::now();
+        std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_secs(120));
+            let c = biomech::tissue::counters::snapshot();
+            println!(
+                "PROGRESS {:.0} s: assemblies {}, line-search trials {}, exact factorisations failed {} of {}, \
+                 positive steps {}",
+                started.elapsed().as_secs_f64(),
+                c.assemblies,
+                c.line_search_trials,
+                c.exact_failures,
+                c.exact_attempts,
+                c.positive_steps
+            );
+        });
+    }
     Ok(elbow)
 }
 
@@ -94,123 +116,41 @@ fn skin_of(elbow: &TissueElbow, facts: &SleeveFacts) -> Option<(SkinSheet, Vec<V
     Some((sheet, tissue.positions(facts.body).to_vec()))
 }
 
-/// The layers' crossing a reading may show before it is a fault, metres
-/// (soft-tissue round ST7's `LAYERS_CROSSED`, judged: a tenth of a
-/// millimetre).
-const LAYERS_CROSSED: f64 = 0.1e-3;
-
-/// The membranous layer's state, metres: (drift, unpaired, deepest one way,
-/// deepest the other, largest slip) ([`membranous_health`]).
-type Membranous = (f64, usize, f64, f64, f64);
-
-/// The sleeve's membranous layer against the surfaces it slides on in the
-/// present shape (soft-tissue round ST8; ST7's fault 1 was the held planes'
-/// drift under slide): the superficial fat's bottom against the deep fat's
-/// top as the solver holds it (its held planes' drift from the true closest
-/// point, the points left unpaired, the deepest point through), the deep
-/// fat's top against the superficial fat's bottom the other way round (a
-/// monitor, never in the energy: the tie is one-way), and the largest slip
-/// across the layer. Metres: (drift, unpaired, deepest one way, deepest the
-/// other, largest slip).
-fn membranous_health(
-    tissue: &biomech::tissue::coupled::CoupledTissue,
-    facts: &SleeveFacts,
-) -> Result<Membranous, Box<dyn Error>> {
-    use biomech::tissue::contact::ContactPoint;
-    use biomech::tissue::interface::{
-        InterfaceLaw, InterfacePatch, InterfaceSettings, SharedInterface,
+/// Writes the sleeve's four faces in the present shape to
+/// `$ST9_DUMP/<stage>.csv` (soft-tissue round ST9, for the membranous
+/// layer's diagnosis offline, `tools/research/st9/`): one row per ring
+/// node, its ring, angle and level, then the inner face, the deep fat's top,
+/// the superficial fat's bottom and the outer face (metres, world). The
+/// ring mesh's triangles go to `$ST9_DUMP/faces.csv`. Nothing is written
+/// unless `ST9_DUMP` is set.
+fn dump_sleeve(tissue: &biomech::tissue::coupled::CoupledTissue, facts: &SleeveFacts, stage: &str) {
+    use std::fmt::Write as _;
+    let Ok(directory) = std::env::var("ST9_DUMP") else {
+        return;
     };
-    use biomech::tissue::mesh_contact::SamplePoint;
-    let forward = tissue
-        .slide_health()?
-        .into_iter()
-        .find(|(membrane, onto, _)| *membrane == facts.body && *onto == facts.body)
-        .map(|(_, _, health)| health)
-        .ok_or("no membranous layer in the sleeve")?;
-    // The first of the sleeve's slides on itself is the membranous layer
-    // (a searched pairing's guard, `membranous:searched`, comes after it).
-    let slip = tissue
-        .slide_tractions()?
-        .into_iter()
-        .find(|(membrane, onto, _)| *membrane == facts.body && *onto == facts.body)
-        .map_or(0.0, |(_, _, tractions)| {
-            tractions
-                .into_iter()
-                .map(|t| t.slip.norm())
-                .fold(0.0, f64::max)
-        });
-    let (x, offset) = tissue
-        .group_positions(facts.body)
-        .ok_or("no group for the sleeve")?;
+    let x = tissue.positions(facts.body);
     let count = facts.rings * facts.ring_nodes;
-    let node = |v: usize| ContactPoint {
-        nodes: [offset + v; 8],
-        weights: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-        area: 0.0,
-    };
-    // The deep fat's top nodes against the superficial fat's bottom,
-    // turned toward them.
-    let samples: Vec<SamplePoint> = (0..count)
-        .map(|v| SamplePoint {
-            nodes: vec![(offset + count + v, 1.0)],
-            area: 1.0,
-        })
-        .collect();
-    let patch = InterfacePatch {
-        vertices: (0..4 * count).map(node).collect(),
-        triangles: facts
-            .faces
-            .iter()
-            .map(|t| [t[0], t[2], t[1]].map(|v| u32::try_from(2 * count + v).unwrap_or(u32::MAX)))
-            .collect(),
-        closed: false,
-    };
-    let mut reverse = SharedInterface::pair(
-        &samples,
-        patch,
-        x,
-        InterfaceSettings {
-            law: InterfaceLaw::Touching,
-            stiffness: 1.0,
-            reach: f64::INFINITY,
-        },
-    )?;
-    for point in &mut reverse.points {
-        point.rest_gap = 0.0;
+    let mut text = String::from("v,ring,angle,level_mm,ix,iy,iz,dx,dy,dz,sx,sy,sz,ox,oy,oz\n");
+    for v in 0..count {
+        let ring = v / facts.ring_nodes;
+        let level = facts.levels.get(ring).map_or(f64::NAN, |l| l.1 * 1e3);
+        let _ = write!(text, "{v},{ring},{:.3},{level:.3}", facts.angles[v]);
+        for face in 0..4 {
+            let p = x[face * count + v];
+            let _ = write!(text, ",{:.9},{:.9},{:.9}", p.x, p.y, p.z);
+        }
+        text.push('\n');
     }
-    let back = reverse.health(x)?;
-    Ok((
-        forward.drift,
-        forward.unpaired,
-        forward.deepest,
-        back.deepest,
-        slip,
-    ))
-}
-
-/// [`membranous_health`] as one line of a measurement.
-fn membranous_line(
-    tissue: &biomech::tissue::coupled::CoupledTissue,
-    facts: &SleeveFacts,
-) -> String {
-    let started = Instant::now();
-    match membranous_health(tissue, facts) {
-        Ok((drift, unpaired, one, other, slip)) => format!(
-            "membranous layer: largest slip {:.2} mm; held planes' drift {:.3} mm, {unpaired} unpaired; \
-             crossed {:.3} mm (superficial through deep) and {:.3} mm (deep through superficial){} (read in {:.1} s)",
-            slip * 1e3,
-            drift * 1e3,
-            (-one).max(0.0) * 1e3,
-            (-other).max(0.0) * 1e3,
-            if (-one).max(-other) > LAYERS_CROSSED || unpaired > 0 {
-                " — FAULT"
-            } else {
-                ""
-            },
-            started.elapsed().as_secs_f64()
-        ),
-        Err(error) => format!("membranous layer: not read ({error})"),
+    let written = std::fs::write(format!("{directory}/{stage}.csv"), text);
+    let mut faces = String::from("a,b,c\n");
+    for t in &facts.faces {
+        let _ = writeln!(faces, "{},{},{}", t[0], t[1], t[2]);
     }
+    let _ = std::fs::write(format!("{directory}/faces.csv"), faces);
+    println!(
+        "    dumped the sleeve ({stage}) to {directory}: {}",
+        if written.is_ok() { "ok" } else { "failed" }
+    );
 }
 
 /// The perimeter (metres) of the convex hull of the skin's section by the
@@ -517,6 +457,11 @@ fn sweep(
                 "\n    {}",
                 membranous_line(&elbow.bodies.tissue, facts)
             ));
+            dump_sleeve(
+                &elbow.bodies.tissue,
+                facts,
+                &format!("{label}-{degrees:.0}"),
+            );
         }
         println!("{line}");
         poses.push(Pose {
@@ -580,6 +525,7 @@ fn measure_the_skin_and_fat_on_a_passive_sweep() -> TestResult {
                 "{label} the skin and fat, as built: {}",
                 membranous_line(&elbow.bodies.tissue, facts)
             );
+            dump_sleeve(&elbow.bodies.tissue, facts, "built");
         }
         let (in_bone, in_body) = elbow.start()?;
         println!(
@@ -592,6 +538,7 @@ fn measure_the_skin_and_fat_on_a_passive_sweep() -> TestResult {
         );
         if let Some(facts) = &elbow.bodies.soft.skin {
             println!("    {}", membranous_line(&elbow.bodies.tissue, facts));
+            dump_sleeve(&elbow.bodies.tissue, facts, "first");
         }
         elbow.settings.turn_step = step;
         let poses = sweep(&mut elbow, &angles, label)?;
@@ -733,6 +680,7 @@ fn measure_the_soft_tissue_as_built() -> TestResult {
             facts.olecranon_triangles,
             facts.dropped_wedges
         );
+        dump_sleeve(&elbow.bodies.tissue, facts, "built");
     }
     for pad in &soft.pads {
         println!(
@@ -902,7 +850,7 @@ fn measure_the_flexors_outline_at_thirty_percent() -> TestResult {
 #[ignore = "a long measurement: the tissue arm turned through the forearm's rotation"]
 fn measure_the_membranous_layer_through_the_forearms_rotation() -> TestResult {
     use biomech::model::Tendon;
-    use biomech_arm::tissue_arm::{held_line_definition, TissueArm};
+    use biomech_arm::tissue_arm::{line_definition_keeping, TissueArm};
     use biomech_arm::Arm;
     let parts = common::soft(SoftParts {
         skin: true,
@@ -919,14 +867,10 @@ fn measure_the_membranous_layer_through_the_forearms_rotation() -> TestResult {
         "wrist_flexion",
         "wrist_deviation",
     ];
-    let line = held_line_definition(
-        &definition,
-        &tissue,
-        &names,
-        &held,
-        0.0,
-        common::hand::hand(),
-    )?;
+    // The empty hand: no grasp and nothing carried (ST9: ST8's
+    // `held_line_definition` with no load asked the grasp for a positive
+    // mass and stopped before the build).
+    let line = line_definition_keeping(&definition, &tissue, &names, &[])?.holding(&held);
     let arm = Arm::assemble(line, Tendon::Rigid)?;
     if arm.coordinates.len() != 1 || arm.coordinates[0].name != "forearm_pronation" {
         return Err(format!(
@@ -992,13 +936,16 @@ fn measure_the_membranous_layer_through_the_forearms_rotation() -> TestResult {
     let step = number("TISSUE_SWEEP_STEP", 2.0).to_radians();
     let activations = bodies.activations(&resting);
     let mut angle = reference;
-    // Over every solve: drift, unpaired, deepest each way, slip.
-    let mut worst = (0.0_f64, 0_usize, 0.0_f64, 0.0_f64, 0.0_f64);
+    // Over every solve: the membranous layer's worst, and the deepest
+    // contact in bone and between bodies.
+    let mut worst = Membranous::default();
+    let mut contacts = (0.0_f64, 0.0_f64);
     for target in targets {
         let started = Instant::now();
         let parts = ((target - angle).abs() / step).ceil().max(1.0) as usize;
         let from = angle;
         let mut iterations = 0;
+        let mut moment = 0.0;
         for part in 1..=parts {
             let next = from + (target - from) * part as f64 / parts as f64;
             let load = bodies.tissue.step(
@@ -1008,31 +955,44 @@ fn measure_the_membranous_layer_through_the_forearms_rotation() -> TestResult {
                 0.01,
             )?;
             iterations += load.bodies.first().map_or(0, |b| b.solve.iterations);
+            contacts = (
+                contacts.0.max(load.deepest_in_obstacle),
+                contacts.1.max(load.deepest_in_body),
+            );
+            moment = load.joint_forces.get(0).copied().unwrap_or(f64::NAN);
             angle = next;
             let h = membranous_health(&bodies.tissue, &facts)?;
-            worst = (
-                worst.0.max(h.0),
-                worst.1.max(h.1),
-                worst.2.min(h.2),
-                worst.3.min(h.3),
-                worst.4.max(h.4),
-            );
+            worst = Membranous {
+                drift: worst.drift.max(h.drift),
+                unpaired: worst.unpaired.max(h.unpaired),
+                one: worst.one.max(h.one),
+                other: worst.other.max(h.other),
+                one_beyond: worst.one_beyond.max(h.one_beyond),
+                other_beyond: worst.other_beyond.max(h.other_beyond),
+                slip: worst.slip.max(h.slip),
+            };
         }
         println!(
-            "pronation {:.0}°: {parts} solves, {iterations} iterations, {:.0} s\n    {}",
+            "pronation {:.0}°: {parts} solves, {iterations} iterations, {:.0} s; tissue moment {:+.4} N·m\n    {}",
             angle.to_degrees(),
             started.elapsed().as_secs_f64(),
+            moment,
             membranous_line(&bodies.tissue, &facts)
         );
     }
     println!(
         "over the rotation (every solve): largest slip {:.2} mm; held planes' drift {:.3} mm, at most {} unpaired; \
-         crossed {:.3} mm (superficial through deep) and {:.3} mm (deep through superficial)",
-        worst.4 * 1e3,
-        worst.0 * 1e3,
-        worst.1,
-        (-worst.2).max(0.0) * 1e3,
-        (-worst.3).max(0.0) * 1e3
+         crossed {:.3} mm (superficial through deep) and {:.3} mm (deep through superficial); beyond each node's own \
+         faceting {:.3} and {:.3} mm; deepest in bone {:.2} mm, between bodies {:.2} mm",
+        worst.slip * 1e3,
+        worst.drift * 1e3,
+        worst.unpaired,
+        worst.one * 1e3,
+        worst.other * 1e3,
+        worst.one_beyond.max(0.0) * 1e3,
+        worst.other_beyond.max(0.0) * 1e3,
+        contacts.0 * 1e3,
+        contacts.1 * 1e3
     );
     Ok(())
 }

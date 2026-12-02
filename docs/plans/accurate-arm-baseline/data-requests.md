@@ -1003,6 +1003,18 @@ All listed, not sent. 1.OM7's and 1.OM8's requests stand (the teres minor course
 | medium | Literature search: pectoralis major's sternocostal and abdominal origins as areas (not one point) on the sternum, costal cartilages and rectus sheath, with sex; and moment arms measured part by part with the fibres spread | The model's sternocostal and abdominal parts each pull from one point on the trunk (the atlas's); a fan of fibres pulls nearer the joint centre at elevation than its single line (judged). The 20 mm crossings (moving girdle −54.4 against −33.6 mm at 64°, fixed −54.0 against −32.9 at 41°) would be tested against that | OM9 2 | search |
 | medium | A study measuring the triceps's elbow lever on the same arms as their olecranons' size (CT or dissection), with sex | The new measured check holds the model's olecranon to the nine MULTIS donors (33.4 mm at 30°, sexes equal); on every donor E4's rule then gives a lever above Murray's ten arms. Arms whose lever and olecranon were both measured would say whether the rule (half the tendon's thickness beyond the bone) or the comparison is at fault (sharpens 1.OM8's last row) | OM9 3 | search |
 
+### 1.OM10 From own-mesh stage 10 (per-comparison Ackland tests; pectoralis major's trunk origins as fans; `ownmesh-stage10.md`)
+
+All listed, not sent. 1.OM9's rows stand; its row for pectoralis major's origins as areas is answered in part by the deposit's elements (now the default) and is narrowed below.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Ackland DC et al. (2008) (`ackland2008`): the between-specimen SD of every largest moment arm in Table 1 (the paper says it was computed for each but prints six), and each specimen's sex with its values, by request to the authors | The per-comparison tests now use the six printed SDs (2.1-3.5 mm) and, for the other 28, the largest printed (3.5 mm). The SD of each would make every band Ackland's own, and the specimens' values by sex would let the sexes be weighed equally rather than by the equal numbers (4 M, 4 F) | OM10 1 | authors |
+| high | Garner BA, Pandy MG (2001), the upper-limb model built on the Visible Human Male: its lines of action of pectoralis major's and latissimus dorsi's parts (the lines Ackland's rig took through its Perspex plates), and the rhythm it used; closed access (R1b) | Ackland's pectoralis major and latissimus dorsi values are tendon excursions along one man's modelled lines, not the specimens' own. With those lines the model's fans could be compared like for like, separating the measured origins and insertions from the modelled lines. Five of pectoralis major's six comparisons and both lower latissimus bundles in flexion fail | OM10 1, 2 | library |
+| medium | Literature search: pectoralis major moment arms measured with each part's own fibres (tendon excursion or imaging on specimens, with the origins kept), with sex | A like-for-like check of the measured fans themselves, in place of Ackland's modelled lines | OM10 2 | search |
+| medium | Veeger and van der Helm 2024 (`veeger2024-4tu`): the VU specimens' thorax landmarks (PX, C7, T8) and the raw digitised origin points, by request to the depositors | The trunk origins are laid in the deposit's thorax frame from the jugular notch with world axes (the specimens upright) and scaled by \|IJ - AC\|; the ISB thorax frame would remove the posture judgement, and the raw points would give the origins as areas, not element ends | OM10 2 | depositors |
+| low | Literature search: the shoulder girdle's posture in embalmed cadavers digitised upright (the clavicle's elevation) | The VU specimens' acromioclavicular joints lie 0.24-0.52 of \|IJ - AC\| above the notch (the atlas 0.15), so the clavicular origins are carried along the clavicle's own line; a measured posture would say whether that is the embalming or the people | OM10 2 | search |
+
 ### 1.C2 From capsule round C2 (the capsule as a fibre-reinforced membrane, staged; `capsule-c2.md`)
 
 All listed, not sent. 1.C1's rows stand; its row for `moore2004`, `moore2005`, `debski2003` and `gohlke1994` is now the first below, sharpened.
@@ -1014,6 +1026,16 @@ All listed, not sent. 1.C1's rows stand; its row for `moore2004`, `moore2005`, `
 | high | Voycheck CA (2011) PhD dissertation (`voycheck2011diss`): full text | The capsule's collagen orientation by region and the coefficients of the structural (fibre-based) law that predicted the capsule better than a phenomenological one | C2 1.1 | Pitt d-scholarship (in copyright; PDF refused this machine) |
 | high | New measurement (or a source found by search): the capsule's moment, or its regional strain, against rotation at 0 and 30° of abduction from its unloaded neutral, with the strain-free (unfolded, unstretched) reference stated, women and men apart | The capsule's slack metric: how much it can twist before its tissue is stretched. `kim2025capsule`'s strains are counted from a fold-minimised, not a strain-free, state | C2 3 | a shoulder biomechanics group (Pittsburgh, Seoul) |
 | medium | Gohlke F et al. (1994) (`gohlke1994`), Debski RE et al. (2003) (`debski2003`): full texts (kept from 1.C1) | The fibre directions by region as angles (crossing spirals anteriorly and inferiorly, radial and circular posteriorly), for a second family of fibres | C2 1.1 | library |
+
+### 1.ST9 From soft-tissue round ST9 (the arm's membranous layer; the sleeve's twisted band; `reports/soft-tissue-st9.md`)
+
+Listed, never sent. No source was read this round; each row names what is needed, not a paper.
+
+| Pri | Item | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | A measurement, in living arms, of how far the superficial fat slides over the deep fat (or the skin over the deep fascia) round the elbow and the forearm through elbow flexion and forearm rotation, by ultrasound speckle tracking or a like method, women and men reported apart | A like-for-like check of the membranous layer's slide in the arm: the model slides it 4.6 mm at rest after the release and 8.4 mm through 48° of rotation, with S T1 saturating at 300 Pa; today only `yamada2024`'s forearm skin pull (five men) bounds it | ST9 3, 4 | search, then library |
+| medium | The superficial fascia's (membranous layer's) course and depth over the elbow's bony points (olecranon, epicondyles) and in the cubital fossa, from dissection or high-frequency ultrasound, by sex | Whether the two fat layers exist where the fat is under 1 mm thick (over the olecranon the model's fat is 0.17 mm, split in two), and where the sleeve's surfaces should be smooth | ST9 2, 3 | search |
+| low | Surface scans of the relaxed arm at several elbow angles and forearm rotations, with each subject's sex | The skin's shape to compare with the sleeve's faceted rings (their own bulge is 0.45 mm on a smooth ring and up to 8 mm at the hull's ridges) | ST9 2 | search |
 
 ## 2. Open items our tools were blocked from
 

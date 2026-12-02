@@ -326,6 +326,10 @@ pub struct GirdleBoneDefinition {
 pub struct CarriedPointDefinition {
     pub muscle: String,
     pub point: usize,
+    /// Own-mesh stage 10: the point is one of the muscle's `parts`' (this
+    /// index), not of its own path.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub part: Option<usize>,
     /// `clavicle` or `scapula`.
     pub bone: String,
 }
