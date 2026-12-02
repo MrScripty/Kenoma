@@ -469,6 +469,21 @@ struct Case {
     /// (ST7; plane strain and the limb's sections only, the 3-D block keeps
     /// the flat face), or `flat`, ST3–ST6's flat face with square edges.
     profiled: bool,
+    /// `ST8_PROBE`: `free` lets MULTIS's profiled probe translate across the
+    /// limb with its side force at `ST8_SIDE` of its normal force above the
+    /// preload (0 by default), as the freehand probe was held (ST8); `fixed`
+    /// holds it on the probe's ray (ST7).
+    free_across: Option<f64>,
+    /// `ST8_PRESSURE` (Pa): the deep fascia's resting pressure on a limb's
+    /// section (`RESTING_PRESSURE`, 8 mmHg, by default).
+    pressure: f64,
+    /// `ST8_SEPTA=off`: a limb's section without its septa (the fascia kept).
+    septa: bool,
+    /// `ST8_TABLE=off`: a limb's section without the table under its far side.
+    table: bool,
+    /// `ST8_LIMB3D=on`: a limb's section in three dimensions
+    /// ([`Self::effective_section`]).
+    limb3d: bool,
 }
 
 impl Case {
@@ -527,6 +542,15 @@ impl Case {
                 other => panic!("ST7_PROBE: profile or flat, not {other}"),
             },
             fascia: env_str("ST5_FASCIA", "on") != "off",
+            free_across: match env_str("ST8_PROBE", "fixed").as_str() {
+                "free" => Some(env_f64("ST8_SIDE").unwrap_or(0.0)),
+                "fixed" => None,
+                other => panic!("ST8_PROBE: free or fixed, not {other}"),
+            },
+            pressure: env_f64("ST8_PRESSURE").unwrap_or(RESTING_PRESSURE),
+            septa: env_str("ST8_SEPTA", "on") != "off",
+            table: env_str("ST8_TABLE", "on") != "off",
+            limb3d: env_str("ST8_LIMB3D", "off") == "on",
             relaxed_preload: env_str("ST5_PRELOAD", "held") == "relaxed",
             wedge_shear,
         }
@@ -535,8 +559,9 @@ impl Case {
     fn describe(&self) -> String {
         format!(
             "{:?}, muscle {:?} (ratio {}{}, fibres {}, biceps share {}, preload {}), {} fat layer(s) (share {}; posterior forearm two: {}), \
-             pre-stretch {:?}, skin edges {:?}, side load {}, fine {:.2} mm, along {:.1} mm, μ fat {:.0} Pa (deep ×{}), extent ×{}, probe {}",
-            self.section,
+             pre-stretch {:?}, skin edges {:?}, side load {}, fine {:.2} mm, along {:.1} mm, μ fat {:.0} Pa (deep ×{}), extent ×{}, probe {}{}; \
+             a limb's section: fascia's resting pressure {:.0} Pa, septa {}, table {}",
+            self.effective_section(),
             self.muscle,
             self.ratio.map_or("each muscle's own".to_string(), |r| r.to_string()),
             if self.forearm_staged && self.ratio.is_none() {
@@ -558,12 +583,32 @@ impl Case {
             self.fat_shear,
             self.deep_scale,
             self.extent,
-            if self.profiled && (self.limb || self.section == Section::PlaneStrain) {
+            if self.profiled && self.effective_section() == Section::PlaneStrain {
                 "MULTIS's face (profile)"
             } else {
                 "flat, square edges"
-            }
+            },
+            match self.free_across {
+                Some(share) => format!(", free across the limb (side force {share} of the normal)"),
+                None => String::new(),
+            },
+            self.pressure,
+            if self.septa { "on" } else { "off" },
+            if self.table { "on" } else { "off" },
         )
+    }
+
+    /// The section built: a limb's section in plane strain, or in three
+    /// dimensions with `ST8_LIMB3D=on` (ST8: the limb's compartments free to
+    /// flow along the limb, as they are; the probe then has ST3–ST6's flat
+    /// face with square edges, the profile being a face across the limb);
+    /// otherwise `ST4_SECTION`'s.
+    fn effective_section(&self) -> Section {
+        match (self.limb, self.limb3d) {
+            (true, false) => Section::PlaneStrain,
+            (true, true) => Section::Full,
+            (false, _) => self.section,
+        }
     }
 
     fn muscle(
@@ -619,8 +664,15 @@ impl Case {
         // A limb's section (step 4): the volume's shape, the probe ray's
         // depth to the core, and where the muscle's thinning is read.
         let (limb, muscle, muscle_readout) = if self.limb {
-            let (section, depth, readout) =
+            let (mut section, depth, readout) =
                 constants.sections.section(trial, self.fine, self.fascia);
+            if let Some(fascia) = section.fascia.as_mut() {
+                fascia.pressure = self.pressure;
+            }
+            if !self.septa {
+                section.septa = None;
+            }
+            section.table = self.table;
             (Some(section), depth, readout)
         } else {
             (None, trial.muscle, None)
@@ -652,18 +704,14 @@ impl Case {
             muscle_growth: 1.3,
             across_extent: (2.0 * self.extent, 4.0 * self.extent),
             along_extent: 4.0 * self.extent,
-            section: if self.limb {
-                Section::PlaneStrain
-            } else {
-                self.section
-            },
+            section: self.effective_section(),
             skin_edges: self.edges,
             crossed: self.muscle == MuscleCase::Wedges && std::env::var("ST4_CROSSED").is_ok(),
             edge_radius: env_f64("ST4_EDGE").unwrap_or(0.0),
             // MULTIS's 9L4 (45 × 15 mm) at the back of the upper arm, its
             // 14L5 (45 × 8 mm) elsewhere (R25b, from each trial's probe);
             // `ST7_PROFILE=shallow` takes each face fitted to its first 4 mm.
-            profile: (self.profiled && (self.limb || self.section == Section::PlaneStrain)).then(
+            profile: (self.profiled && self.effective_section() == Section::PlaneStrain).then(
                 || {
                     let shallow = env_str("ST7_PROFILE", "deep") == "shallow";
                     match (trial.half_width > 6e-3, shallow) {
@@ -674,6 +722,11 @@ impl Case {
                     }
                 },
             ),
+            free_across: if self.profiled && self.effective_section() == Section::PlaneStrain {
+                self.free_across
+            } else {
+                None
+            },
             limb,
             muscle_readout,
         }
@@ -949,6 +1002,7 @@ impl LimbSections {
                 // (`tubbs2009` 1.0 mm; one family along the limb, 0.8, and
                 // one across, 0.2; R14g table 3.2).
                 septa: fascia.then_some((SEPTUM, [(0.0, 0.8), (FRAC_PI_2, 0.2)])),
+                table: true,
             },
             muscle0 * scale_muscle,
             (!to_bone).then_some(trial.muscle),
@@ -1030,13 +1084,14 @@ fn site_medians(case: &Case, sites: &str) -> Vec<String> {
                 println!(
                     "{site}: fat {:.1} (superficial {:.1}, deep {:.1}) against T-F3 {fat_mean:.1} ± {fat_sd:.1}; \
                      fat + muscle {:.1} against T-F3 {bulk_mean:.1} ± {bulk_sd:.1} mm/MPa; muscle {:.1}; \
-                     side/normal {:.3}; {} points, pushes {:.2}/{:.2} mm, ramp {:.2} s, layers crossed {:.2} mm, {nodes} nodes, {seconds:.0} s",
+                     side/normal {:.3}, probe across {:.2} mm; {} points, pushes {:.2}/{:.2} mm, ramp {:.2} s, layers crossed {:.2} mm, {nodes} nodes, {seconds:.0} s",
                     c.fat,
                     c.superficial,
                     c.deep,
                     c.bulk,
                     c.muscle,
                     c.side_ratio,
+                    c.probe_offset * 1e3,
                     c.points,
                     c.preload_push * 1e3,
                     c.peak_push * 1e3,

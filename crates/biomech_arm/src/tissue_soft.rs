@@ -56,7 +56,7 @@ use std::f64::consts::PI;
 
 use biomech::geometry::bvh::Bvh;
 use biomech::tissue::attached::Attachment;
-use biomech::tissue::coupled::{CoupledError, CoupledTissue};
+use biomech::tissue::coupled::{CoupledError, CoupledTissue, LayerGuard};
 use biomech::tissue::interface::{InterfaceLaw, Tangential};
 use biomech::tissue::layer::LayerPart;
 use biomech::tissue::membrane_body;
@@ -79,6 +79,27 @@ pub struct SoftParts {
     /// [`crate::tissue_fat_pads::PAD_SHEAR_MODULUS`] (100; R39a's
     /// sensitivity cases 50 and 200): `pads:50` in [`Self::parse`].
     pub pad_percent: u32,
+    /// How the superficial fat is held on the deep fat at the membranous
+    /// layer (soft-tissue round ST8; [`MembranousPairing`]).
+    pub membranous: MembranousPairing,
+}
+
+/// How the sleeve's membranous layer pairs the superficial fat's nodes with
+/// the deep fat's surface (soft-tissue round ST8): `membranous:held`,
+/// `membranous:searched` or `membranous:folds` in [`SoftParts::parse`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MembranousPairing {
+    /// ST4's: each point held against the plane through its closest point,
+    /// renewed at the start of every solve, and let go beyond half a cube
+    /// edge; one way only.
+    Held,
+    /// ST7's fix (`reports/soft-tissue-st7.md` section 2): the closest point
+    /// searched in every evaluation of the energy, never let go, and the
+    /// deep fat kept from passing up through the superficial fat by a
+    /// frictionless guard beyond [`MEMBRANOUS_GUARD`]. With `folds`, also
+    /// the tied normal's stiffness at the faceted surface's folds
+    /// (`SharedInterface::folds`, opt-in).
+    Searched { folds: bool },
 }
 
 impl Default for SoftParts {
@@ -93,7 +114,9 @@ impl SoftParts {
     }
 
     /// The parts named in `text`, separated by commas or `+`: `skin`,
-    /// `pads` (or `pads:P`, the pads' modulus at P %), `all` or `none`.
+    /// `pads` (or `pads:P`, the pads' modulus at P %), `all` or `none`, and
+    /// how the membranous layer is paired (`membranous:held`,
+    /// `membranous:searched`, `membranous:folds`; [`MembranousPairing`]).
     /// `None` for an unknown name.
     pub fn parse(text: &str) -> Option<Self> {
         let mut parts = Self::default();
@@ -110,6 +133,13 @@ impl SoftParts {
                     parts.pads = true;
                 }
                 "none" => parts = Self::default(),
+                "membranous:held" => parts.membranous = MembranousPairing::Held,
+                "membranous:searched" => {
+                    parts.membranous = MembranousPairing::Searched { folds: false }
+                }
+                "membranous:folds" => {
+                    parts.membranous = MembranousPairing::Searched { folds: true }
+                }
                 other => {
                     let percent = other.strip_prefix("pads:")?.parse().ok()?;
                     parts.pads = true;
@@ -126,7 +156,15 @@ pub const DEFAULT_SOFT: SoftParts = SoftParts {
     skin: false,
     pads: false,
     pad_percent: 100,
+    membranous: MembranousPairing::Held,
 };
+
+/// How far the deep fat's nodes may pass up through the superficial fat
+/// before the membranous layer's guard pushes them back, metres (soft-tissue
+/// round ST7's `LAYER_GUARD`, judged: half the 0.1 mm a crossing may reach,
+/// above the faceted faces' own sag as they slide). Read with
+/// [`MembranousPairing::Searched`].
+pub const MEMBRANOUS_GUARD: f64 = 50e-6;
 
 /// Nodes round each ring of the skin sleeve.
 pub const RING_NODES: usize = 32;
@@ -370,6 +408,13 @@ pub struct SleeveFacts {
     /// outer nodes in the same order).
     pub rings: usize,
     pub ring_nodes: usize,
+    /// The ring mesh's triangles, outward, by ring-node index `v` (soft-tissue
+    /// round ST8, for monitors of the membranous layer). The layer body's
+    /// nodes are four copies of the ring nodes, `count` = rings × ring
+    /// nodes each: the inner face `v`, the deep fat's top `count + v`, the
+    /// superficial fat's bottom `2 count + v` and the outer face `3 count +
+    /// v`.
+    pub faces: Vec<[usize; 3]>,
     /// Each ring's level: the segment (0 upper arm, 1 forearm) and the
     /// distance from the elbow's centre along its axis (metres, negative
     /// above the elbow).
@@ -424,6 +469,7 @@ pub(crate) fn add_skin(
     bones: &[TissueBoneDefinition],
     carriers: &[Carrier<'_>],
     spacing: f64,
+    pairing: MembranousPairing,
 ) -> Result<Option<SleeveFacts>, CoupledError> {
     let (Some(humerus), Some(ulna), Some(radius)) = (
         bone(arm, bones, "humerus"),
@@ -718,13 +764,43 @@ pub(crate) fn add_skin(
         .map(|(v, &node)| (node, membranous_areas[v]))
         .collect();
     let lower: Vec<[usize; 3]> = flat.iter().map(|t| t.map(|v| deep_top[v])).collect();
-    let membranous_paired = tissue.add_layer_slide(
-        index,
-        &upper,
-        &lower,
-        InterfaceLaw::Sliding(MEMBRANOUS_LAYER),
-        half,
-    )?;
+    let membranous_paired = match pairing {
+        MembranousPairing::Held => tissue.add_layer_slide(
+            index,
+            &upper,
+            &lower,
+            InterfaceLaw::Sliding(MEMBRANOUS_LAYER),
+            half,
+        )?,
+        MembranousPairing::Searched { folds } => {
+            // The guard: the deep fat's top nodes against the superficial
+            // fat's bottom, turned toward them.
+            let guarded: Vec<(usize, f64)> = deep_top
+                .iter()
+                .enumerate()
+                .filter(|&(v, &node)| !bound[node] && v < count)
+                .map(|(v, &node)| (node, membranous_areas[v]))
+                .collect();
+            let turned: Vec<[usize; 3]> = flat
+                .iter()
+                .map(|t| [t[0], t[2], t[1]].map(|v| superficial_bottom[v]))
+                .collect();
+            tissue
+                .add_searched_layer_slide(
+                    index,
+                    &upper,
+                    &lower,
+                    InterfaceLaw::Sliding(MEMBRANOUS_LAYER),
+                    folds,
+                    Some(LayerGuard {
+                        lower: &guarded,
+                        upper: &turned,
+                        depth: MEMBRANOUS_GUARD,
+                    }),
+                )?
+                .0
+        }
+    };
     // Each free inner node held to the body it lies on: the deep fat bonded
     // to the deep fascia (R47a 2.4; ST3 slid it by S T1).
     let bvhs: Vec<(usize, Bvh)> = carriers
@@ -788,6 +864,7 @@ pub(crate) fn add_skin(
         body: index,
         rings,
         ring_nodes: n,
+        faces: flat,
         levels: kept_levels,
         angles,
         skin_triangles: skin_sheet.triangles.len(),
@@ -892,7 +969,7 @@ pub(crate) fn add_soft(
         .collect::<Vec<_>>();
     let mut facts = SoftFacts::default();
     if parts.skin {
-        facts.skin = add_skin(tissue, arm, bones, &carriers, spacing)?;
+        facts.skin = add_skin(tissue, arm, bones, &carriers, spacing, parts.membranous)?;
     }
     if parts.pads {
         // The fossa fat is the volume's label, which lies inside the deep
