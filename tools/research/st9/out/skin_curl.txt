@@ -69,3 +69,11 @@ t 0.060: q 18.97° target 20.00°, moment 4.291 (line 8.161), 2 solves 168 its, 
 t 0.065: q 18.87° target 20.00°, moment 4.647 (line 8.566), 2 solves 103 its, tissue kinetic 6.828e-4 J
 t 0.070: q 18.77° target 20.00°, moment 4.910 (line 8.886), 2 solves 143 its, tissue kinetic 5.766e-4 J
 t 0.075: q 18.69° target 20.00°, moment 5.147 (line 9.119), 1 solves 107 its, tissue kinetic 7.780e-4 J
+t 0.080: q 18.63° target 20.00°, moment 5.534 (line 9.266), 1 solves 31 its, tissue kinetic 6.288e-4 J
+t 0.085: q 18.58° target 20.00°, moment 5.711 (line 9.319), 1 solves 90 its, tissue kinetic 4.074e-4 J
+error: test failed, to rerun pass `-p biomech_arm --test tissue_lift`
+
+Caused by:
+  process didn't exit successfully: `/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a9c18075287c1742f/target/measure/deps/tissue_lift-17f02324970bcebf --ignored --nocapture measure_the_tissue_elbow_curling_a_two_kilogram_weight` (signal: 15, SIGTERM: termination signal)
+== exit 101 (2026-12-02T15:53:28Z)
+== note (ST9): the 'stopped by hand (PID 75443)' line above was wrong. PID 75443 was not this run: it was another lane's tissue_lift process with the same binary name, found by name and stopped by mistake at about 14:23 UTC. This run went on (lines above) until it was stopped by its verified PID 90078 at t 0.080 s (15:53 UTC), having run beside this round's other checks from 14:23.

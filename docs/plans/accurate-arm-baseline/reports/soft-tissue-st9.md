@@ -33,7 +33,7 @@ into the augmentation energy), the sleeve's build (`biomech_arm::tissue_soft`) a
 | Does it balance | **Yes**: the first balance in 317 + 35 iterations (bonded), then 203 at the same pose after the release. The guarded variant (`membranous:settled-guarded`) still does not (550 iterations at 12° after the release, stopped) |
 | Do the layers cross | **Not beyond the faceting, to 0.1 mm**: at 12° after the release the superficial fat's bottom lies under the deep fat's chords by up to 0.888 mm, all at concave superficial nodes and within each node's own faceting (largest excess 0.101 mm); the deep fat's nodes stay on the superficial fat (0.014 mm). ST4's held planes on the fixed sleeve: 1.48 / 1.83 mm at the first balance, 0.21 / 2.24 mm at 0°, up to 1.71 mm beyond the faceting. **Raw node-to-face crossings below the faceting remain at this mesh** |
 | Rotation | ST8's measurement, now runnable, 48° of forearm rotation and back in 21 solves, no halvings: `membranous:settled` **deep through superficial 0.012 mm, superficial through deep 1.370 mm (0.221 beyond the faceting)**, no drift, contacts 0.11 / 0.36 mm; ST4's held planes 0.393 / **2.301 mm** (0.512 beyond), drift 0.558 mm |
-| Curl | **Not finished**: first balance and the turn to 20° (1,876 s against 685), then 5 of about 340 steps at 3.3 × the default's iterations (about 21 h projected on the shared CPU); stopped. The claim, contacts over the motion and work balance were not reached. No measured check of the skin was run on the corrected sleeve |
+| Curl | **Not finished**: first balance and the turn to 20° (1,876 s against 685), then 16 of about 340 steps at 3.4 × the default's iterations (about 21 h projected on the shared CPU); stopped. The claim, contacts over the motion and work balance were not reached. No measured check of the skin was run on the corrected sleeve. (Stopping it, another lane's curl process was stopped by mistake: section 5) |
 | Default? | **No.** Keep `membranous:settled` as the sleeve's pairing (staged), drop the guard for the sleeve, and run the skin's curl and sweeps where they can finish (the CUDA lane). Owner question: read ST7's 0.1 mm beyond the faceting, or refine the membranous surface |
 
 ## 1. The sleeve was twisted at the elbow (a build fault since ST3)
@@ -235,13 +235,22 @@ base's own-mesh stages 8–9). The curl now reads the membranous layer at every 
 | turned to 20° (8 solves) | 685 s | 1,876 s |
 | membranous layer at 20°, t 0 | — | slip 7.85 mm; **1.378 / 0.015 mm**; beyond the faceting **0.066 / 0.007 mm** |
 | first five steps (to t 0.025 s): iterations | 224 | **732** (3.3 ×) |
-| a step's wall time | 43 s | about 3.8 min |
-| q at t 0.025 s; moment | 19.76°; 1.380 N·m | 19.75°; 1.296 N·m |
+| first sixteen steps (to t 0.080 s): iterations | 768 | **2,586** (3.4 ×) |
+| a step's wall time (the first five, before other runs shared the machine) | 43 s | about 3.8 min |
+| q; moment at t 0.025 s | 19.76°; 1.380 N·m | 19.75°; 1.296 N·m |
+| q; moment at t 0.080 s | 18.70°; 5.630 N·m | 18.63°; 5.534 N·m |
+| membranous layer at t 0.050 s | — | slip 10.90 mm; 1.367 / 0.018 mm; beyond the faceting 0.332 / 0.004 mm |
 
-**Stopped by hand at t 0.025 s** (of about 1.7 s; 5 of about 340 steps). At this rate the curl would take about 21 h on
-the shared CPU. So the curl's claim, its contacts over the motion, its work balance and the flexors' shares **were not
-reached**, and nothing is reported for them. The first steps follow the default's path (q within 0.01°, the moment 6 %
-lower; judged: the skin's and fat's own moment at the start).
+**Stopped by hand at t 0.080 s** (of about 1.7 s; 16 of about 340 steps), by its own PID at 15:53 UTC. At the first
+steps' rate the curl would take about 21 h on the shared CPU. So the curl's claim, its contacts over the motion, its
+work balance and the flexors' shares **were not reached**, and nothing is reported for them. The first steps follow the
+default's path (q within 0.07°, the moment 2–6 % lower; judged: the skin's and fat's own moment).
+
+**A mistake in stopping it.** At about 14:23 UTC this run was to be stopped at t 0.025 s. The process was found by the
+binary's name, which another lane's curl shares, and **another lane's `tissue_lift` process (PID 75443, started about
+12:53 UTC) was stopped instead**. This run went on, beside this round's later checks (the merged-base re-run, the
+workspace tests, the builder checks and the book), until it was found and stopped by its verified PID. Every later
+stop was by a PID checked against this worktree's path. The lead should tell the lane whose curl stopped at 14:23 UTC.
 
 The curl with the skin is the CUDA lane's kind of run (GPU1–GPU4), or a dedicated day of the CPU with the machine to
 itself.
@@ -293,9 +302,12 @@ What the corrected sleeve touches, check by check:
    then the deep fat tied on the superficial fat, no guard. Through 48° of forearm rotation the deep fat never passes up
    (12 μm); the superficial fat lies under the deep fat's chords by up to 1.37 mm at hollows, 0.22 mm beyond their own
    depth. ST4's held planes: 2.30 mm, 0.51 mm beyond.
-4. **The skin curl did not finish** (5 of 340 steps, 3.3 × the default's iterations, about 21 h projected); no measured
-   check of the skin was run on the corrected sleeve. The skin stays staged.
-5. **Owner question:** should ST7's crossing mark (0.1 mm, judged) be read beyond each node's own faceting for the arm's
+4. **The skin curl did not finish** (16 of 340 steps, 3.4 × the default's iterations, about 21 h projected); no
+   measured check of the skin was run on the corrected sleeve. The skin stays staged.
+5. **I stopped another lane's process by mistake**: a `tissue_lift` curl, PID 75443 (started about 12:53 UTC, stopped
+   about 14:23 UTC), found by the binary's name, which it shares with this round's curl. Please tell its lane; it needs
+   re-running. Every other stop this round was checked against this worktree's path.
+6. **Owner question:** should ST7's crossing mark (0.1 mm, judged) be read beyond each node's own faceting for the arm's
    sleeve, the triangles' error being no crossing of the tissue; or must the raw corner-to-face crossing meet 0.1 mm,
    which needs the membranous surface refined to about 2 mm at the elbow (up to 16 times the sleeve's nodes) or made
    smooth?
@@ -313,7 +325,8 @@ faceting 0.101 / 0.008; `out/settled_merged.txt`). The elbow's tissue model does
   `out/workspace_failures.txt`): the soft-tissue lane's two (T-F3's plane-strain test `the_probe_section_matches_each_sites_measured_compliance`
   and ST4's pads test), the capsule rounds' five (C1's lines and membrane, C2's fibre membrane), own-mesh 9's (Ackland ×2, the moving girdle's
   fibre band, the olecranon's reach), and the earlier rounds' measured-check failures. None builds the skin sleeve, so
-  no verdict changed with this round.
+  no verdict changed with this round. (This round's curl was still running beside the workspace tests, section 5;
+  the tests' verdicts do not depend on the machine's load.)
 - **Clippy** (`biomech`, `biomech_arm`, all targets, measure profile, `-D warnings`): clean. rustfmt on the changed files.
 - **`arm_builder --check` and `--volume --check`**: pass.
 - **`sources.py check`**: 2,658 ok.
