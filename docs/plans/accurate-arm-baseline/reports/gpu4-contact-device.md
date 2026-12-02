@@ -141,6 +141,7 @@ Final code merged with the feature branch (`f3061745`: capsule C1, defaults D1, 
 - **GPU3's path kept:** the same with `KENOMA_SOLVER=cuda KENOMA_CUDA_CONTACT=off`, the base's binary against this lane's: 28 of 28 byte for byte.
 - **Clippy** (`-D warnings`, `--all-targets`): the workspace without the feature, clean; `biomech`, `biomech_cuda`, `biomech_arm` with `biomech/cuda`, `biomech_cuda/cuda`, `biomech/parallel`, clean (after replacing the new module's indexing in its checks by patterns). `cargo check -p biomech --target wasm32-unknown-unknown`: clean. rustfmt on this lane's files.
 - `arm_builder --check` passes; `python3 tools/book/sources.py check`: 2,654 sources ok; `./book/build.sh` built (its warnings the base's: an unclosed `<run>` in the generated `appendix/sources.md`, the search index's size, mdbook-katex's version note); `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed. No proofs touched.
+- **After merging `31a6115b`** (own-mesh stage 8, soft-tissue ST8): with `cuda` and `KENOMA_SOLVER=cuda` **1,597 passed, the same 62 failed by name, 156 ignored** (one more ignored test merged); the contact tests pass; clippy with the feature clean.
 - **Not run:** the whole workspace forced onto the GPU (`KENOMA_CUDA_MIN_UNKNOWNS=0`); the curl on the merged base (the model changed with D1 and T24; this report's curls are of `95611bac`).
 
 ## 6. What is left
