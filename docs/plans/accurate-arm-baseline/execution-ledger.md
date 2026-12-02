@@ -4830,3 +4830,44 @@ Defaults lane (`reports/defaults-d1.md`). Base `9bd13e9c` (tissue round T24 merg
 - **Variants:** `shaft-rims` and `shoulder-capsule` now build the committed `arm.json` (kept, commented); `mean-bones` inherits the capsule stage (factor 17.43; not run through the shoulder tests).
 - **Checks:** `arm_builder --check` and `--volume --check` pass; the `mean-bones` variant builds, `collect_fits.py --check` and `variant_nerves.py --check` pass; clippy (workspace, all targets, `-D warnings`) clean; `sources.py check` 2,651 ok; book built; labcheck 113, 0 failed. Proofs not touched.
 - **Records:** chapters `arm/anatomy.md`, `arm/shoulder-girdle.md`, `arm/limits.md`, `accuracy/disagreements.md`, `arm/bone-shapes.md`; `atlas_shoulder.rs` comment; `gaps.toml` rank 26; `book-pass-numbers.md` "D1"; `data-requests.md` 1.D1; roadmap. No new sources.
+
+## 2026-12-01 — Capsule round C1: the shoulder capsule as a staged membrane; the capsule's measured end-range checks
+
+Capsule lane (`reports/capsule-c1.md`). Base `89a8ec05` (defaults D1), merged with `9f99cd84`. 45 W, shared machine, cargo `-j 2`, `nice -n 10`, one run at a time, measure profile with `biomech/parallel`; no wall times compared. No helper.
+- **Lead's decisions:** keep D1's flip; flag the sheet factor; build the capsule as a membrane.
+- **Research:**
+  - `southgate2009` (new, full postprint): capsule-only ±1 N·m ranges at 0/30/60/90° of abduction, 8 shoulders (5 M of 9, not split by sex). Totals 118 ± 22, 140 ± 31, 134 ± 46, 93 ± 50°.
+  - `guclu2024` (new, full, CC BY): joint volume 23.15 ± 3.48 mL in 21 controls (14 M, 7 F).
+  - `gerber2003` (new, abstract, second-hand values): a lead.
+  - `itoi1993caps` re-read in full: regional thickness 1.6/1.8/1.5/1.0 mm. `voycheck2010`'s abstract coefficients by sex added.
+  - Pooled thickness: superior 1.60, anterior 1.96, inferior 2.02, posterior 1.31 mm. No thickness study splits by sex.
+- **Lines against the new checks** (`shoulder_capsule::the_capsule_lines_rotation_range_against_southgate_2009`, new, **FAILS**):
+  - ±1 N·m totals 53.9 (z −2.9), 61.3 (z −2.5), 43.9 (z −2.0) and 13.5° (z −1.6).
+  - At 90° the internal end is +66.6° on the external side (−18 ± 24, z +3.5). 8 of 12 readings fail.
+- **Built, staged** (`[girdle.capsule_membrane] on = false`; variant `capsule-membrane`; data in `models/arm/capsule-membrane.json`, kept out of `arm.json`):
+  - `biomech_arm::capsule_membrane`: a Veronda–Westmann tension-field membrane, 72 × 18 (2,592 triangles), between the lines' measured ends. Each region has its measured law and pooled thickness, with no factor.
+  - Natural lengths come from the lines' taut postures, every meridian bowed at least 8.25 mm so that the joint holds `guclu2024`'s 23.15 mL in `moore2010`'s posture.
+  - `biomech_arm::scapular_posture` now holds the builder's posture reading; `girdle.glenoid` is written.
+- **Membrane against the checks:**
+  - 3 N·m at **49.1°** (54.7, SD judged 26; z −0.2) — passes with no fit.
+  - Silent at rest — **fails** (26.1 N·m).
+  - Southgate — **fails**: no slack range in neutral; totals 37.1 (z −3.3), 62.1 and 24.5°.
+  - Cause: isotropic shear and twist from a single reference; strains of 100–300 % at rest (diagnostics).
+  - Mesh: 7.35, 5.49, 4.24 N·m at 54.7° on 48/72/108 meridians (first order).
+- **Flags:** `gaps.toml` rank 27 (the factor exceeds its physical basis), `arm/limits.md`.
+- **Workspace, by name:** 1,588 passed, 62 failed, 155 ignored (D1: 1,583 / 59 / 151).
+  - The 59 earlier failures unchanged by name.
+  - +12 tests (4 unit, 4 run, 4 ignored), of which 3 new measured checks fail honestly: the lines' range, the membrane's range and the membrane's silence at rest.
+  - No existing verdict changed: the committed arm is unchanged (`arm.json` gains only `girdle.glenoid`).
+- **Records:** chapters `arm/shoulder-girdle.md`, `arm/limits.md` (sections appended); `register/girdle.toml` (7 entries); `gaps.toml` rank 27; sources `capsule-c1.toml`; `data-requests.md` 1.C1; `book-pass-numbers.md` "C1"; roadmap.
+- **Recommendation:** neither model is fit; the lines stay (flagged), the membrane stays off. It needs a measured anisotropic fibre law and an inflated reference geometry (1.C1).
+
+## 2026-12-02 — Soft-tissue round ST8: the forearm's own ratio the default; why UA_A's section is stiff; the probe held on its line; the arm's membranous layer (staged)
+
+- **Report:** `reports/soft-tissue-st8.md`. Base `eed7e9e2` (ST7), T24 merged at `d2255330`, D1 and C1 at `5d0dcff8`. Measure profile, cargo `-j 2`, one run at a time, 45 W on a heavily shared machine; costs by counts.
+- **Task 4, the staged forearm-ratio curl** (after T24): `TISSUE_PATH=near,matrix-anisotropic:forearm` **met every check**: 0.10° off at 110° (peak 110.1°), stray 1.19°, contacts 0.40 / 0.69 / 0.70 mm, work +0.0001 J; BA/BL 1.31, BR/BL 0.76 (as T24); 18,904 iterations (T24 18,166). **`matrix-anisotropic:forearm` is now a default item** (`tissue_defaults`; `matrix-anisotropic` restores 0.2696); label kept (flexors one abstract, `yin2018swe`; extensors an analogue; gap list and register updated). The default curl's recording replaced by this run's. The probe block follows (`ST6_FOREARM` default `staged`).
+- **Task 1, UA_A's section** (`tools/research/st8/out/ua_a.txt`): default 301; fascia unstretched 316; **no septa 561**; no fascia and no septa 753; no table 405 (mm/MPa; 591 ± 208). The septa and fascia close the front compartment and plane strain forbids flow along the limb: judged the reading's fault. The 3-D section (`ST8_LIMB3D`, 44,520 nodes) was stopped after 4 h 06 min without a reading. Nothing changed; UA_A stays a failure.
+- **Task 2, the probe across the limb:** MULTIS's protocol read (`multis-wiki-invivo`, `neumann2018`, `doherty2022`): freehand on a marked line. The probe's axes identified (MULTIS's `.transformed.stl` and the trials' moments: x across the limb; `probe_axes.py`, `probe_frame.py`): side force across the limb 0.091 / 0.067 / 0.250 / 0.260 (site medians, sexes equal), the model held on its line 0.259 / 0.149 / 0.272 / 0.231. The profiled probe free across (`ST8_PROBE=free`) slides off the limb from the first touch and from the preload: the held probe stays the like-for-like one.
+- **Task 3, the arm's membranous layer:** new monitor `SharedInterface::health` (the probe block's, moved into the solver) and `CoupledTissue::slide_health`; the sleeve's layer read both ways in the sweep. **ST4's held planes fail from the first balance**: drift 1.93 mm, crossing 1.82 / 2.86 mm; 0.31 / 3.84 mm at 0°. ST7's fix added (`CoupledTissue::add_searched_layer_slide`, `LayerGuard`; held-plane renewal skips such slides) and staged (`TISSUE_SOFT` items `membranous:searched|folds|unguarded`): with the guard the arm's first balance is not found (81 / 71 iterations, residual 10 / 4.5 N); without it the tie holds one way (0.004 mm) and the deep fat crosses 2.87 mm. `folds` stays opt-in. The forearm-rotation measurement written (`measure_the_membranous_layer_through_the_forearms_rotation`), not run; the skin's curl not run. The skin cannot become a default yet.
+- **Checks:** workspace at `90c60fcc`: **1,580 passed, 60 failed, 152 ignored**; the 60 by name are T24's 56 plus its merge's four; no verdict changed (T-F3's plane-strain test still outside only on LA_A's uncounted floor, now LA_A 260.1, LA_P 293.9). Clippy (`biomech`, `biomech_arm`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,651 ok; book built; labcheck 113, 0 failed. After merging `5d0dcff8` the touched tests were re-run (report section 7).
+- **Records:** chapters `arm/skin-and-fat.md` (sections 6, 9, 10, summary), `tissue/fibres.md`; roadmap; book pass; register `code.toml`, `gaps.toml`; `data-requests.md` 1.ST8. No new sources.

@@ -732,6 +732,15 @@ Listed, never sent. 1.ST6's first row (the probes' face geometry) is answered by
 | medium | The probe's position and tilt across the limb during each in vivo trial (the IMU's orientation stream and the Optotrak in vitro), and whether the hand let the probe drift sideways | The model holds the curved probe square to the section's ray and fixed across the limb; on the limb's sections it then carries a side force of 0.16–0.34 of the normal force, against the trials' 0.11–0.18. A probe free across the limb (or tilted as measured) is the like-for-like loading | ST7 3 | the MULTIS team (the `.tdms` streams' orientation channel; CC BY) |
 | low | The probe's gel layer thickness under load, if any was used as a standoff | Whether the face the skin met was the lens or a gel pad over it (not stated in the wiki pages read) | ST7 1 | the MULTIS team |
 
+### 1.ST8 From soft-tissue round ST8 (the front of the upper arm's section; the probe across the limb; `reports/soft-tissue-st8.md`)
+
+Listed, never sent.
+
+| Pri | Item | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | The axes of MULTIS's "probe coordinate system" (`neumann2018`): whether x is the face's thin direction and y the array, as the `.transformed.stl` registration meshes and the trials' moments say, and which way +x and +y point relative to the probe's orientation mark and to the casing's "vertical" and "horizontal" markings (`multis-wiki-invivo`) | The sign of the trials' side force across the limb in anatomical terms, so that the model's side force (held on its line) can be compared in sign as well as in size; ST8 reads the axes from the meshes and moments (derived) and compares magnitudes only | ST8 2.2 | the MULTIS team (Cleveland Clinic) |
+| low | Whether the operator was told to keep the probe square to the skin, or to hold it still across the limb, during the indentation trials (no such instruction is in the in vivo specification) | Whether the model's probe, held on its line along the section's ray, is the operator's; a free probe slides off the limb in the model | ST8 2.3 | the MULTIS team |
+
 ### 1.R50a From R50a (ECRB's elbow lever like for like; `r50a-ecrb-elbow-lever.md`)
 
 Listed, not sent.
@@ -968,6 +977,19 @@ All listed, not sent.
 | high | New measurement: the length of the long head of triceps's tendon of origin from the infraglenoid tubercle to its first muscle fibres, by dissection or MRI, by sex | The remeshed surface gives the body a 30.4 mm tendon of origin (none before), which moves the held long head's ratio from 0.886 to 1.043 between 11.9° and 60°; a measured length would say which shape is right | T23 2.4, 4 | literature search |
 | medium | New measurement (CT morphometry): the coronoid tip's distance down the ulna from the olecranon tip and its forward reach, by sex | The constructed tip (28.0 mm down, on the atlas's ulna) is now stable across resampling but still a construction; a measured landmark would replace it | T23 3 | literature search |
 | medium | New measurement: the passive viscous damping of forearm rotation in living adults (pendulum or perturbation), by sex | The free rotation's damping is the elbow's 0.2 N·m·s/rad, taken from the controller's model (judgement) | T23 1.1 | literature search |
+
+### 1.C1 From capsule round C1 (the capsule as a membrane, staged; the end-range checks; `capsule-c1.md`)
+
+All listed, not sent. 1.D1's two rows stand (the internal-rotation moment at 90° of abduction is now partly answered by `southgate2009`'s ranges).
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Southgate DFL et al. (2009) (`southgate2009`): the per-specimen moment–rotation curves (Figure 3's data) with each donor's sex, and the coronal and forward planes | A capsule-only moment–angle curve through the whole range at four abductions, not only its ±1 N·m ends; the sexes could then be weighted equally (5 M of 9, not split) | C1 2 | authors (Imperial College, Bull) |
+| high | New measurement (or a source found by search): the inflated glenohumeral capsule's surface in a stated posture, by CT or MRI, women and men reported apart (as `moore2010` did for one man, not published as data) | The membrane's reference shape: here it is built from the lines' taut postures and one common bow set by a living joint volume, and it is far too stiff away from that posture | C1 3 | a shoulder biomechanics group (Pittsburgh, Utah) |
+| high | Debski RE et al. (2003) (`debski2003`), Gohlke F et al. (1994) (`gohlke1994`), Moore SM et al. (2004, 2005) (`moore2004`, `moore2005`): full texts | The capsule's regional fibre directions and its longitudinal-to-transverse stiffness ratio (3.3 and 4.8 in the abstracts), for an anisotropic membrane whose shear is not the isotropic law's | C1 3.3 | library |
+| medium | Voycheck CA et al. (2010) (`voycheck2010`): full text, read again here | Its averaged-curve fits and sample thicknesses first-hand (R18c's reading is used), and the curves by sex | C1 1 | library |
+| medium | Ciccone WJ et al. (2000) (`ciccone2000`): full text (kept from 1.D1) | The capsule's thickness by six quadrants and along each, with the donors' sex; the membrane pools its three abstract values with `itoi1993caps` and `nourissat2024` | C1 1 | library |
+| medium | A capsule-only passive rotation range at 0° and 90° of abduction in women and men separately (any rig like `southgate2009`'s, `moore2010`'s or `drury2011`'s) | Sexed checks for the capsule's end range; every check now rests on shoulders not split by sex (Moore's and Drury's are men) | C1 2 | literature search |
 
 ## 2. Open items our tools were blocked from
 

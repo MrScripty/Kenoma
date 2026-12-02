@@ -16,6 +16,7 @@
 
 mod atlas;
 mod borrowed;
+mod capsule_membrane;
 mod carpus;
 mod cartilage;
 mod clearance;
@@ -626,13 +627,28 @@ fn write_arm(
     look: Option<PathBuf>,
     check: bool,
 ) -> Result<(), BuildError> {
-    let mut json = serde_json::to_string_pretty(definition).map_err(BuildError::Serialize)?;
+    // Capsule round C1: a staged (off) capsule membrane is written to its
+    // own file, `capsule-membrane.json`, which the tests read, so that the
+    // committed arm.json (embedded in every binary) does not carry it.
+    let mut committed = definition.clone();
+    let staged_membrane = match committed.girdle.as_mut() {
+        Some(girdle) if girdle.capsule_membrane.as_ref().is_some_and(|m| !m.on) => {
+            girdle.capsule_membrane.take()
+        }
+        _ => None,
+    };
+    let mut json = serde_json::to_string_pretty(&committed).map_err(BuildError::Serialize)?;
     json.push('\n');
     let report = arm_report(root, definition, spec, skeleton, built, arm, atlas)?;
     if let Some(directory) = look {
         return look::write(arm, atlas, spec, &directory);
     }
     emit(&arm_directory.join("arm.json"), &json, check)?;
+    if let Some(membrane) = &staged_membrane {
+        let mut text = serde_json::to_string(membrane).map_err(BuildError::Serialize)?;
+        text.push('\n');
+        emit(&arm_directory.join("capsule-membrane.json"), &text, check)?;
+    }
     emit(&arm_directory.join("build-report.md"), &report, check)?;
     if !check {
         print!("{report}");

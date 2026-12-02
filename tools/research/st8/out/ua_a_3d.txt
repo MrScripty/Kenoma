@@ -1,0 +1,11 @@
+== RAYON_NUM_THREADS=2 ST5_LIMB=on ST4_SECTION=plane ST4_SITES=UA_A ST4_VERBOSE=1 ST7_PROBE=flat ST4_FINE=0.001 ST4_ALONG=0.004 ST4_EXTENT=0.5 (2026-12-01T18:52:13Z)
+PlaneStrain, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 1.00 mm, along 4.0 mm, μ fat 6330 Pa (deep ×1), extent ×0.5, probe flat, square edges; a limb's section: fascia's resting pressure 1067 Pa, septa on, table on
+UA_A median: 1680 nodes, 84 per face, 21 faces
+UA_A median: 57 balances, 879 Newton iterations; contact sets taken from a cycle 0 (worst pull 0.0e0 of the force, gap 0.0e0 m); the probe's side walls' largest push across 0.0e0 of its force; the sliding layers' pairing InEnergy (held planes settled within 0 solves)
+UA_A done: fat 22.3, fat + muscle 219.8 mm/MPa, 1680 nodes, 39 s
+UA_A (median trial: skin 1.07, fat 4.19, muscle 25.64 mm, peak 5.57 N above 0.83 N, ramp 1.02 s, held 1.74 s before); muscle: biceps 0.50 of depth, r 0.6914, l 1.345, r μ_L 3.62 kPa (×0.249: 0.90); brachialis 0.50 of depth, r 0.2696, l 1.261, r μ_L 1.41 kPa (×0.249: 0.35)
+UA_A: fat 22.3 (superficial 19.6, deep 2.1) against T-F3 62.4 ± 100.7; fat + muscle 219.8 against T-F3 591.0 ± 207.5 mm/MPa; muscle 197.5; side/normal -0.000, probe across 0.00 mm; 4 points, pushes 2.55/5.79 mm, ramp 1.02 s, layers crossed 0.06 mm, 1680 nodes, 39 s
+== RAYON_NUM_THREADS=2 ST5_LIMB=on ST4_SECTION=plane ST4_SITES=UA_A ST4_VERBOSE=1 ST7_PROBE=flat ST4_FINE=0.001 ST4_ALONG=0.004 ST4_EXTENT=0.5 ST8_LIMB3D=on (2026-12-01T18:52:57Z)
+Full, muscle Prony (ratio each muscle's own, fibres on, biceps share 0.5, preload held), 2 fat layer(s) (share 0.5; posterior forearm two: false), pre-stretch (1.08, 1.05), skin edges Held, side load false, fine 1.00 mm, along 4.0 mm, μ fat 6330 Pa (deep ×1), extent ×0.5, probe flat, square edges; a limb's section: fascia's resting pressure 1067 Pa, septa on, table on
+UA_A median: 44520 nodes, 2226 per face, 21 faces
+== killed after 4 h 06 min (PID 2449490): no reading; 44,520 nodes, single-threaded factorisation, no progress visible (2026-12-01T22:59:20Z)

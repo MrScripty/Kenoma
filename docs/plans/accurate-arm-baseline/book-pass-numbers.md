@@ -3538,6 +3538,22 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
 - **J25's still-to-do items stand**, because the default seat is J25's.
 
+## ST8 — soft-tissue round ST8 (the front of the upper arm's section; the probe across the limb; the arm's membranous layer; `reports/soft-tissue-st8.md`)
+
+Applied in this round:
+- `arm/skin-and-fat.md` section 6, after the sections' bullets: why the front of the upper arm's section is stiff (the
+  fascia unstretched 316, no septa 561, neither 753 mm/MPa; the closed compartment in plane strain, judged; the 3-D
+  section did not finish; `tools/research/st8/out/ua_a.txt`, `ua_a_3d.txt`); the probe held on its line (MULTIS's
+  protocol; a free probe slides off; the side force across the limb from the probe's own axes, 0.09 / 0.07 / 0.25 /
+  0.26 against the model's 0.26 / 0.15 / 0.27 / 0.23; `out/probe_axes.txt`);
+- section 9: the arm's two fat layers cross from the first balance (slide 6 mm, drift 1.9 mm, crossing 2.9 mm, 3.8 mm
+  straightened; `out/sweep_membranous.txt`) and the fix does not yet balance there;
+- section 10 and the summary.
+
+For the book lane (not done here):
+- `arm/limits.md` ("Fat", "Skin"): the sleeve's membranous layer crosses; UA_A's section stiff for a judged reason.
+- `solving/` could add the free probe on a convex limb as a worked example of an unstable frictionless contact.
+
 ## ST7 — soft-tissue round ST7 (the fat's layers under large slide; MULTIS's probe face; `reports/soft-tissue-st7.md`)
 
 Applied in this round:
@@ -3702,3 +3718,16 @@ For the book lane (not done here):
 - The shoulder-girdle lab's step 4 (the capsule at the ends) is qualitative and its test passes; if a later pass quotes the capsule's torque at −80°, take it from the new curve (14.8 N·m at the model's −50°, report section 3.1).
 - `arm/limits.md` or `accuracy/disagreements.md` could add the capsule's stiffness under internal rotation at 90° of abduction (−8.26 N·m at 60°, against −0.34 before), which no check covers.
 - **When `head`, `origins` or `shaft` are flipped:** OM7's list stands.
+
+## C1 — capsule round C1 (the shoulder capsule as a staged membrane; the capsule's end-range checks; `reports/capsule-c1.md`)
+
+**Done:**
+- **`arm/shoulder-girdle.md`**: new closing section *The capsule against its measured range (1 December 2026)*. It gives `southgate2009`'s ranges, the lines' failure (53.9° against 118 ± 22 in neutral; 13.5° at 90°; 8 of 12 readings) and the membrane: built, staged, 3 N·m at 49° with no fit, 26 N·m at rest, 37° at 30° against 140 ± 31.
+- **`arm/limits.md`**: new closing section *The shoulder capsule's factor exceeds its basis (1 December 2026)*: the flag, the arithmetic (662 against about 579 mm²), the measured consequence and what carries the flag.
+
+**Still to do (for the book lane):**
+- `arm/shoulder-girdle.md`'s earlier paragraphs (*The capsule*, *Check against measurement*, *Built, but not the default*, *What this model leaves out*: "The capsule as a sheet. It is six lines with a calibrated cross-section.") predate C1. They should point to the new section, and the *Summary* could add the failed range check.
+- `arm/limits.md`: the list of failing comparisons (*Nine groups of comparisons fail*) and its *Summary* should count the capsule's range check (`shoulder_capsule::the_capsule_lines_rotation_range_against_southgate_2009`), and the calibrations table's row could carry "flagged". This round appended the section and left those lines.
+- `accuracy/disagreements.md` could list the lines' range failure beside the other shoulder disagreements.
+- The shoulder-girdle lab's step 4 (the capsule at the ends) quotes nothing numeric; if a pass quotes the capsule at 90° of abduction, use the lines' 13.5° range.
+- **If the membrane is ever made the default:** every quote of the capsule's moment, the sheet factor's rows in both chapters and the glossary's capsule entry change.
