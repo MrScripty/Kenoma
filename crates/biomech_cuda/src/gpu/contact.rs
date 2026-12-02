@@ -558,7 +558,10 @@ impl ContactState {
         self.obstacle_first.set(stream, set.obstacle_first)?;
         let mut item_term = Vec::with_capacity(set.obstacle_points.len());
         for (term, bounds) in set.obstacle_first.windows(2).enumerate() {
-            let count = bounds[1].saturating_sub(bounds[0]) as usize;
+            let count = match bounds {
+                &[first, last] => last.saturating_sub(first) as usize,
+                _ => 0,
+            };
             item_term.extend(std::iter::repeat_n(to_u32("obstacle terms", term)?, count));
         }
         self.obstacle_item_term.set(stream, &item_term)?;
@@ -683,9 +686,7 @@ impl ContactState {
             let Some(row) = columns.get(first as usize..last as usize) else {
                 return invalid("a row runs past the columns");
             };
-            if row.iter().any(|&column| column as usize >= rows)
-                || row.windows(2).any(|pair| pair[0] >= pair[1])
-            {
+            if row.iter().any(|&column| column as usize >= rows) || !increasing(row) {
                 return invalid("a row's columns do not increase within the pattern");
             }
         }
@@ -809,7 +810,7 @@ impl ContactState {
                 .mesh_term_real
                 .host
                 .chunks_exact(3)
-                .map(|term| term[2])
+                .filter_map(|term| term.get(2).copied())
                 .collect();
             let mut energies = self.energies.slice_mut(self.obstacle_terms..);
             stream
@@ -923,7 +924,7 @@ impl ContactState {
             if start.len() != items + 1
                 || start.first() != Some(&0)
                 || start.last().map(|&end| end as usize) != Some(nodes.len())
-                || start.windows(2).any(|pair| pair[1] < pair[0])
+                || decreasing(start)
                 || coef.len() != 3 * nodes.len()
                 || nodes.iter().any(|&node| node as usize >= self.node_count)
             {
@@ -953,7 +954,7 @@ impl ContactState {
             if start.len() != nodes.len() + 1
                 || start.first() != Some(&0)
                 || start.last().map(|&end| end as usize) != Some(entries.len())
-                || start.windows(2).any(|pair| pair[1] < pair[0])
+                || decreasing(start)
                 || slots.len() != entries.len()
                 || nodes.iter().any(|&node| node as usize >= limit)
             {
@@ -1008,16 +1009,18 @@ impl ContactState {
             if start.len() != rows_count + 1
                 || start.first() != Some(&0)
                 || start.last().map(|&end| end as usize) != Some(plan.block_columns.len())
-                || start.windows(2).any(|pair| pair[1] < pair[0])
+                || decreasing(start)
                 || plan.block_column_slots.len() != plan.block_columns.len()
                 || plan
                     .block_columns
                     .iter()
                     .any(|&column| column as usize >= self.node_count)
-                || start.windows(2).any(|pair| {
-                    plan.block_columns[pair[0] as usize..pair[1] as usize]
-                        .windows(2)
-                        .any(|two| two[0] >= two[1])
+                || start.windows(2).any(|pair| match pair {
+                    &[first, last] => plan
+                        .block_columns
+                        .get(first as usize..last as usize)
+                        .is_none_or(|row| !increasing(row)),
+                    _ => true,
                 })
                 || plan
                     .outside
@@ -1227,6 +1230,23 @@ impl ContactState {
     }
 }
 
+/// Whether `list` ever decreases.
+fn decreasing(list: &[u32]) -> bool {
+    list.windows(2)
+        .any(|pair| matches!(pair, &[first, second] if second < first))
+}
+
+/// Whether `list` strictly increases.
+fn increasing(list: &[u32]) -> bool {
+    list.windows(2)
+        .all(|pair| matches!(pair, &[first, second] if first < second))
+}
+
+/// Whether `index` lies in the range `bounds` (a start and an end).
+fn within(bounds: &[u32], index: usize) -> bool {
+    matches!(bounds, &[first, last] if (first as usize..last as usize).contains(&index))
+}
+
 /// Checks every index of `set`.
 fn check_set(node_count: usize, set: &ContactSet<'_>) -> Result<(), CudaError> {
     for grid in set.grids {
@@ -1260,7 +1280,7 @@ fn check_set(node_count: usize, set: &ContactSet<'_>) -> Result<(), CudaError> {
         if first.len() != terms + 1
             || first.first() != Some(&0)
             || first.last().map(|&end| end as usize) != Some(items)
-            || first.windows(2).any(|pair| pair[1] < pair[0])
+            || decreasing(first)
         {
             return invalid(what);
         }
@@ -1289,7 +1309,7 @@ fn check_set(node_count: usize, set: &ContactSet<'_>) -> Result<(), CudaError> {
     let samples = set.sample_start.len().saturating_sub(1);
     if set.sample_start.first().is_some_and(|&first| first != 0)
         || set.sample_start.last().map_or(0, |&end| end as usize) != set.sample_nodes.len()
-        || set.sample_start.windows(2).any(|pair| pair[1] < pair[0])
+        || decreasing(set.sample_start)
         || set.sample_weights.len() != set.sample_nodes.len()
     {
         return invalid("the sample points' rows");
@@ -1312,7 +1332,7 @@ fn check_set(node_count: usize, set: &ContactSet<'_>) -> Result<(), CudaError> {
         let term_ok = set
             .tether_first
             .get(tether.term as usize..tether.term as usize + 2)
-            .is_some_and(|bounds| (bounds[0] as usize..bounds[1] as usize).contains(&index));
+            .is_some_and(|bounds| within(bounds, index));
         if !term_ok
             || tether.point as usize >= samples
             || tether.triangle as usize >= set.triangles.len()
@@ -1324,7 +1344,7 @@ fn check_set(node_count: usize, set: &ContactSet<'_>) -> Result<(), CudaError> {
         let term_ok = set
             .mesh_first
             .get(plane.term as usize..plane.term as usize + 2)
-            .is_some_and(|bounds| (bounds[0] as usize..bounds[1] as usize).contains(&index));
+            .is_some_and(|bounds| within(bounds, index));
         if !term_ok
             || plane.point as usize >= samples
             || plane.triangle as usize >= set.triangles.len()

@@ -40,6 +40,8 @@ use biomech::tissue::system::{EnergyTerm, System};
 use nalgebra::{Matrix3, Rotation3, Vector3};
 
 type TestResult = Result<(), Box<dyn Error>>;
+/// A term's energy, forces and blocks on the CPU.
+type TermOnCpu = (f64, Vec<Vector3<f64>>, BlockMatrix);
 
 /// A block of ground substance on `lattice`, its outer nodes tied when
 /// `tied`.
@@ -79,7 +81,7 @@ fn on_the_cpu(
     term: &dyn EnergyTerm,
     x: &[Vector3<f64>],
     curvature: Curvature,
-) -> Result<(f64, Vec<Vector3<f64>>, BlockMatrix), Box<dyn Error>> {
+) -> Result<TermOnCpu, Box<dyn Error>> {
     let mut gradient = vec![Vector3::zeros(); x.len()];
     let mut matrix = BlockMatrix::for_elements::<[usize; 0]>(x.len(), &[]);
     let energy = term.accumulate(x, &mut gradient, Some(&mut matrix), curvature)?;
