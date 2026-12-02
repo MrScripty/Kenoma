@@ -3538,6 +3538,22 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
 - **J25's still-to-do items stand**, because the default seat is J25's.
 
+## ST8 — soft-tissue round ST8 (the front of the upper arm's section; the probe across the limb; the arm's membranous layer; `reports/soft-tissue-st8.md`)
+
+Applied in this round:
+- `arm/skin-and-fat.md` section 6, after the sections' bullets: why the front of the upper arm's section is stiff (the
+  fascia unstretched 316, no septa 561, neither 753 mm/MPa; the closed compartment in plane strain, judged; the 3-D
+  section did not finish; `tools/research/st8/out/ua_a.txt`, `ua_a_3d.txt`); the probe held on its line (MULTIS's
+  protocol; a free probe slides off; the side force across the limb from the probe's own axes, 0.09 / 0.07 / 0.25 /
+  0.26 against the model's 0.26 / 0.15 / 0.27 / 0.23; `out/probe_axes.txt`);
+- section 9: the arm's two fat layers cross from the first balance (slide 6 mm, drift 1.9 mm, crossing 2.9 mm, 3.8 mm
+  straightened; `out/sweep_membranous.txt`) and the fix does not yet balance there;
+- section 10 and the summary.
+
+For the book lane (not done here):
+- `arm/limits.md` ("Fat", "Skin"): the sleeve's membranous layer crosses; UA_A's section stiff for a judged reason.
+- `solving/` could add the free probe on a convex limb as a worked example of an unstable frictionless contact.
+
 ## ST7 — soft-tissue round ST7 (the fat's layers under large slide; MULTIS's probe face; `reports/soft-tissue-st7.md`)
 
 Applied in this round:

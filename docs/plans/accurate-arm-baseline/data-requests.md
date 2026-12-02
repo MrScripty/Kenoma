@@ -732,6 +732,15 @@ Listed, never sent. 1.ST6's first row (the probes' face geometry) is answered by
 | medium | The probe's position and tilt across the limb during each in vivo trial (the IMU's orientation stream and the Optotrak in vitro), and whether the hand let the probe drift sideways | The model holds the curved probe square to the section's ray and fixed across the limb; on the limb's sections it then carries a side force of 0.16–0.34 of the normal force, against the trials' 0.11–0.18. A probe free across the limb (or tilted as measured) is the like-for-like loading | ST7 3 | the MULTIS team (the `.tdms` streams' orientation channel; CC BY) |
 | low | The probe's gel layer thickness under load, if any was used as a standoff | Whether the face the skin met was the lens or a gel pad over it (not stated in the wiki pages read) | ST7 1 | the MULTIS team |
 
+### 1.ST8 From soft-tissue round ST8 (the front of the upper arm's section; the probe across the limb; `reports/soft-tissue-st8.md`)
+
+Listed, never sent.
+
+| Pri | Item | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | The axes of MULTIS's "probe coordinate system" (`neumann2018`): whether x is the face's thin direction and y the array, as the `.transformed.stl` registration meshes and the trials' moments say, and which way +x and +y point relative to the probe's orientation mark and to the casing's "vertical" and "horizontal" markings (`multis-wiki-invivo`) | The sign of the trials' side force across the limb in anatomical terms, so that the model's side force (held on its line) can be compared in sign as well as in size; ST8 reads the axes from the meshes and moments (derived) and compares magnitudes only | ST8 2.2 | the MULTIS team (Cleveland Clinic) |
+| low | Whether the operator was told to keep the probe square to the skin, or to hold it still across the limb, during the indentation trials (no such instruction is in the in vivo specification) | Whether the model's probe, held on its line along the section's ray, is the operator's; a free probe slides off the limb in the model | ST8 2.3 | the MULTIS team |
+
 ### 1.R50a From R50a (ECRB's elbow lever like for like; `r50a-ecrb-elbow-lever.md`)
 
 Listed, not sent.
