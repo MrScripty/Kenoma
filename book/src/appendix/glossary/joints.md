@@ -32,6 +32,8 @@
 
 **Degree (of a polynomial)** — its highest power.
 
+**Derived stiffness** — a ligament's stiffness worked out from a tissue modulus measured in place times a section over a length, where the study that measured the modulus did not print the section.
+
 **Distal** — farther from the trunk along a limb.
 
 **Distal oblique bundle** — a band in the lower part of the interosseous membrane, from the ulna down to the radius, found in under half of forearms.
@@ -143,6 +145,8 @@
 **Residual (of a relation)** — the model's value of a relation less the measured mean, divided by the measured standard deviation.
 
 **Rest angle** — the bend at which a relaxed, unloaded limb settles, where the muscles' passive pulls on either side balance.
+
+**Rest gap** — the gap that a law between two surfaces keeps when nothing pushes them together or apart.
 
 **Resting pose** — the pose in which an unloaded joint sits, with every push and pull in balance.
 

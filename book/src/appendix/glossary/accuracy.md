@@ -2,6 +2,8 @@
 
 **27-node brick** — a brick with three nodes along each direction (corners, edge middles, face middles and centre), whose weights are products of quadratic weights.
 
+**Abstract-only input** — a model value read only from a paper's abstract, not its full text; the register lists every one, and a chapter says so where one is used.
+
 **Aggregate** — a brick wholly inside an embedded body together with the cut bricks at the surface whose outer corners are tied to it; since lane S1 each aggregate keeps one volume ratio, so one volume rule.
 
 **Artefact (of a model)** — a result that comes from how the model is built rather than from the anatomy it stands for, such as flexor carpi ulnaris's lever flipping because the pisiform was carried on the wrong bone.
@@ -44,6 +46,8 @@
 
 **Extrapolation** — using a fitted curve beyond the range of the measurements it was fitted to. The arm's passive curve was measured to 1.34 times optimal length; beyond that it is extrapolated.
 
+**Fault pass** — see pass from a fault.
+
 **Fibre tension** — the part of the Cauchy stress the fibres carry, $\bar\lambda\,w'(\bar\lambda)/J$, split into an active part (made because the fibres are switched on) and a passive part.
 
 **Finding (of the register)** — a recorded case where sources conflict or the evidence argues for another value, with a proposal; the model's value is not changed by it until a modelling round acts.
@@ -73,6 +77,8 @@
 **Material point method** — a particle method that carries the material on points moving through a background grid.
 
 **Meshless method** — a method with nodes and no elements, each node's weight built from the nodes near it.
+
+**Model-own pin** — a test that pins a number the model itself gives, not a measurement; it may be re-pinned, with a comment, when the model changes.
 
 **Nine-node square** — a square with a node at each corner, at the middle of each edge and at its centre, whose edges can curve.
 
