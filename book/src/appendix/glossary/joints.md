@@ -24,13 +24,15 @@
 
 **Central band (of the interosseous membrane)** — the membrane's strongest part, running from high on the radius down to lower on the ulna; it resists the radius being pushed towards the elbow.
 
-**Clearance (of a contact)** — a gap left between two cartilage surfaces at rest, standing for a mismatch of the bones' shapes; the model's distal radio-ulnar joint carries 2.23 mm.
+**Clearance (of a contact)** — a gap left between two cartilage surfaces at rest, standing for a mismatch of the bones' shapes; the model's distal radio-ulnar joint carries 2.32 mm (2.23 mm before joint round J25).
 
 **Computed tomography (CT)** — X-ray images of a body taken from many directions and combined into a stack of thin slices, in which bone shows bright.
 
 **Couple** — two equal and opposite forces some distance apart; its torque is one of the forces times the distance between their lines.
 
 **Degree (of a polynomial)** — its highest power.
+
+**Derived stiffness** — a ligament's stiffness worked out from a tissue modulus measured in place times a section over a length, where the study that measured the modulus did not print the section.
 
 **Distal** — farther from the trunk along a limb.
 
@@ -143,6 +145,8 @@
 **Residual (of a relation)** — the model's value of a relation less the measured mean, divided by the measured standard deviation.
 
 **Rest angle** — the bend at which a relaxed, unloaded limb settles, where the muscles' passive pulls on either side balance.
+
+**Rest gap** — the gap that a law between two surfaces keeps when nothing pushes them together or apart.
 
 **Resting pose** — the pose in which an unloaded joint sits, with every push and pull in balance.
 

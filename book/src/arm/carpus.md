@@ -296,7 +296,7 @@ The seat described above was fitted to joint spaces read from CT. CT reads a nar
 - **Ligaments that go slack.** The pisohamate and pisometacarpal ligaments are one inextensible span of FCU's tendon; their stiffness and slack length are not measured. A form that goes slack is built as an option and not adopted.
 - **How the soft tissue shares the hand's move.** The tendons over the carpus follow the seated hand by a linear rule, a judgement.
 - **Loads through the row.** The hand's joint force passes straight to the radius, not through the row's bones. Cartilage contact between the bones ([Cartilage in contact](../joints/contact.md)) and ligaments between them ([Ligaments between real bones](../joints/ligaments-3d.md)) would supply it.
-- **A person's own wrist.** The coupling is the pooled fit of two wrists.
+- **A person's own wrist.** The coupling is the pooled fit of two wrists. The row's seat, the shortened ulna and the pisiform's seat were fitted on the atlas bones and hold only for them; on the mean bones built from nine donors' CT they wait to be fitted again (own-mesh stage 4a re-ran the joint fit there, staged; [Bones from CT scans](bone-shapes.md)).
 - **ECU's course as the forearm turns.** The tendon is held at a point fixed to the ulna, the radius does not glide on the ulna's head in the muscle-line model, and nothing holds the tendon on the wrist's cartilage disc. The rotation test fails.
 - **Delp's fingers.** The bending test's men had their fingers held flexed; the default hand has no finger joints.
 - **The wrist bones' seat corrected for CT's bias.** Only 4 of 17 carpal spaces are inside the corrected windows. The re-seat is staged.
