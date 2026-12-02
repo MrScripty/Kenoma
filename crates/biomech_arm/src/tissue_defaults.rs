@@ -9,10 +9,14 @@
 //! - `gravity`, `dynamics=bossak:0.5`, `start=consistent`: the tissue's own
 //!   weight and inertia (round P5), Bossak ρ∞ = 0.5 (R14j), a step from rest
 //!   started with its consistent acceleration (P15);
-//! - `matrix=prony`, `matrix-anisotropic`, `tendon=prony`, `damping=tendon`,
-//!   `voigt-rate=backward`: the muscle matrix's Prony series on Green
-//!   branches with an exact free energy (P14, P17), transversely isotropic
-//!   with each muscle's cross-fibre ratio (P17), the tendon fibres' Prony
+//! - `matrix=prony`, `matrix-anisotropic:forearm`, `tendon=prony`,
+//!   `damping=tendon`, `voigt-rate=backward`: the muscle matrix's Prony
+//!   series on Green branches with an exact free energy (P14, P17),
+//!   transversely isotropic with each muscle's cross-fibre ratio (P17), the
+//!   forearm's muscles at their own (R53a's 0.61, an abstract-only input on
+//!   the gap list; default since soft-tissue round ST8, after its staged
+//!   curl met every check; `matrix-anisotropic` restores brachialis's 0.2696
+//!   for them), the tendon fibres' Prony
 //!   branches (P14, R14d), Kelvin–Voigt damping of the tendon matrix with
 //!   the backward strain rate (P9);
 //! - `ncg`, `lm=100`: Newton–CG with a Levenberg–Marquardt shift (P11);
@@ -38,7 +42,7 @@ pub const DEFAULT_ITEMS: [&str; 12] = [
     "dynamics=bossak:0.5",
     "start=consistent",
     "matrix=prony",
-    "matrix-anisotropic",
+    "matrix-anisotropic:forearm",
     "tendon=prony",
     "damping=tendon",
     "voigt-rate=backward",
@@ -109,6 +113,8 @@ mod tests {
         let items = resolve(Some("matrix-anisotropic:0.5,matrix=prony-qlv"));
         assert!(items.contains(&"matrix-anisotropic:0.5".to_string()));
         assert!(!items.contains(&"matrix-anisotropic".to_string()));
+        // The default's own form (ST8) is replaced too.
+        assert!(!items.contains(&"matrix-anisotropic:forearm".to_string()));
         assert!(items.contains(&"matrix=prony-qlv".to_string()));
         assert_eq!(resolve(Some("legacy")), Vec::<String>::new());
         assert_eq!(resolve(Some("ncg,legacy,lm=100")), vec!["ncg", "lm=100"]);

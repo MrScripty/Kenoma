@@ -32,9 +32,9 @@
 //! (`eby2015`, measured) and each muscle's cross-fibre ratio `r` from
 //! `tissue-spec.toml` (brachialis 0.2696 measured, `gennisson2010`, one
 //! volunteer; biceps 0.6914 derived from the same volunteer's wave speeds;
-//! every other muscle 0.2696, derived; `ST6_FOREARM=staged` gives the
-//! forearm's muscles R53a's staged 0.61 instead, [`FOREARM_TRANSVERSE_RATIO`],
-//! the TISSUE_PATH item `matrix-anisotropic:forearm`), R14c's Prony series
+//! every other muscle 0.2696, derived; the forearm's muscles R53a's 0.61,
+//! [`FOREARM_TRANSVERSE_RATIO`], the arm's default since ST8 (the TISSUE_PATH
+//! item `matrix-anisotropic:forearm`; `ST6_FOREARM=off` gives them 0.2696)), R14c's Prony series
 //! (`matrix=prony`, [`matrix_series`]) run at each trial's own ramp, and the
 //! arm's passive fibre curve (`persad2021`) at each muscle's relaxed length
 //! in the trials' posture (supine or prone, arm abducted 45°, elbow straight,
@@ -414,8 +414,9 @@ enum MuscleCase {
 ///   `UA_A=…,…` in Pa, required);
 /// - `ST5_RATIO`: one cross-fibre ratio for every layer (the bracket
 ///   0.27–0.69), in place of each muscle's own;
-/// - `ST6_FOREARM`: `staged` gives the forearm's muscles R53a's staged
-///   ratio, 0.61 (`off` by default; round ST6);
+/// - `ST6_FOREARM`: `staged` gives the forearm's muscles R53a's ratio, 0.61
+///   (round ST6; the default since ST8, as the arm's), `off` brachialis's
+///   0.2696;
 /// - `ST6_CONTACT`: `present` puts a limb section's probe contact where
 ///   the nodes are now and reads the layers on the probe's centre line
 ///   (round ST6, a sensitivity; `soft_tissue_block`'s notes);
@@ -528,7 +529,9 @@ impl Case {
             extent: env_f64("ST4_EXTENT").unwrap_or(1.0),
             muscle,
             ratio: env_f64("ST5_RATIO"),
-            forearm_staged: match env_str("ST6_FOREARM", "off").as_str() {
+            // The forearm's own ratio is the arm's default since ST8
+            // (`tissue_defaults`); `ST6_FOREARM=off` gives them brachialis's.
+            forearm_staged: match env_str("ST6_FOREARM", "staged").as_str() {
                 "staged" => true,
                 "off" => false,
                 other => panic!("ST6_FOREARM: staged or off, not {other}"),

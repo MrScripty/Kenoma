@@ -1,0 +1,574 @@
+== TISSUE_PATH=near,matrix-anisotropic:forearm TISSUE_VERBOSE=1 RAYON_NUM_THREADS=6 TISSUE_RECORDING_OUT=/tmp/st8_scratch/staged-forearm-curl.kenrun (2026-12-02T02:28:25Z), base d2255330
+   Compiling biomech v0.1.0 (/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a3735a8dfb41a6e63/crates/biomech)
+   Compiling biomech_arm v0.1.0 (/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a3735a8dfb41a6e63/crates/biomech_arm)
+    Finished `measure` profile [optimized + debuginfo] target(s) in 1m 28s
+     Running tests/tissue_lift.rs (target/measure/deps/tissue_lift-17f02324970bcebf)
+
+running 1 test
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01,near,matrix-anisotropic:forearm
+model: committed
+wrist in the controller: Balanced
+forearm's rotation in the controller: Balanced
+path-changing ways: TissuePath { newton: PathOptions { positive_steps_after_failure: 0, absolute_eigenvalues: false, predictor: false, shift: None, positive_shift: None, interpolate: false, reuse: 0, nested_dissection: false, diagnose: false, linear_solver: Direct, semismooth: None, fallback: FallbackOptions { why: false, newton_cg: true, trust: false, negative_curvature: false, partial: false, continuation: Some(Continuation { metric: Identity, size: 100.0 }), blend: false }, near: NearBalanceOptions { observe: true, loose_updates: None, energy_stop: Some(1e-6), force_merit: false, exact_first: false, stretch: false, force_cap: None, volume_scaled: None }, economy: EconomyOptions { cubic: false, predict_carry: false, predict_start: false, hold_shift: false } }, pressure_change: None, interfaces: None, contact_in_time: InSolve, consistent_start: true }
+tissue mass: TissueMass { gravity: true, inertia: Some(InertiaOptions { integrator: Newmark { beta: 0.4444444444444444, gamma: 0.8333333333333333, alpha_m: -0.3333333333333333 }, mass: Lumped }) }
+tissue mass in the trunk: 0.0021 kg (segment 0.0000 kg), centre (91.1, 1327.4, 154.3) mm in its frame
+tissue mass in the humerus: 0.6325 kg (segment 1.7615 kg), centre (-13.7, -161.8, 29.8) mm in its frame
+tissue mass in the ulna: 0.0722 kg (segment 0.7256 kg), centre (16.1, -56.4, 31.5) mm in its frame
+tissue mass in the radius: 0.0591 kg (segment 0.3274 kg), centre (14.1, -40.7, 17.7) mm in its frame
+tissue mass in the hand: 0.0002 kg (segment 1.2842 kg), centre (-4.4, -10.9, 19.2) mm in its frame
+tissue damping: TissueDamping { voigt: Some(0.0), viscoelastic: Viscoelasticity { matrix_prony: true, branches: Green, transverse_ratio: Some(PerMuscleForearmStaged), tendon_prony: true, tendon_slow: false }, ledger: false, options: DampingOptions { backward_rate: true, geometric_stiffness: true } }
+weight in the hand: 2 kg
+10 bodies on 8 mm cubes: 8472 nodes, 4699 cubes, 10289 surface vertices; 45 pairs kept apart, 1 groups solved separately; built in 3.8 s
+  biceps_long: 759 nodes, 377 cubes
+  biceps_short: 622 nodes, 316 cubes
+  brachialis: 993 nodes, 579 cubes
+  brachioradialis: 697 nodes, 334 cubes
+  pronator_teres: 387 nodes, 182 cubes
+  extensor_carpi_radialis_longus: 525 nodes, 237 cubes
+  triceps_long: 950 nodes, 552 cubes
+  triceps_lateral: 891 nodes, 524 cubes
+  triceps_medial: 599 nodes, 318 cubes
+  extensor_carpi_radialis_brevis: 2049 nodes, 1280 cubes
+test measure_the_tissue_elbow_curling_a_two_kilogram_weight has been running for over 60 seconds
+overlap in the atlas pose as built, outside the attachment zones: 0.23 mm with bone, 1.14 mm between the paired muscles; first balance in 222 s
+fascia after the first balance:
+  brachial fascia (body 10): 776 nodes, 1484 triangles, 583.8 cm², 81 bound to bone, built stretched 1.0013–1.0054 round the limb
+  membrane 10 on biceps_long: 70 points, 62.1 cm²; pressure mean 1.38 mmHg, largest 71.73 mmHg; largest slip 7.51 mm, largest gap 4.193 mm
+  membrane 10 on biceps_short: 77 points, 56.0 cm²; pressure mean 2.62 mmHg, largest 29.08 mmHg; largest slip 13.56 mm, largest gap 3.025 mm
+  membrane 10 on brachialis: 103 points, 81.5 cm²; pressure mean 2.68 mmHg, largest 112.37 mmHg; largest slip 11.94 mm, largest gap 6.503 mm
+  membrane 10 on brachioradialis: 20 points, 8.8 cm²; pressure mean 1.21 mmHg, largest 13.31 mmHg; largest slip 3.33 mm, largest gap 5.406 mm
+  membrane 10 on extensor_carpi_radialis_longus: 5 points, 1.8 cm²; pressure mean 6.27 mmHg, largest 33.18 mmHg; largest slip 2.42 mm, largest gap 0.857 mm
+  membrane 10 on triceps_long: 131 points, 127.8 cm²; pressure mean 0.96 mmHg, largest 51.28 mmHg; largest slip 12.78 mm, largest gap 6.746 mm
+  membrane 10 on triceps_lateral: 144 points, 79.1 cm²; pressure mean 0.93 mmHg, largest 17.54 mmHg; largest slip 14.40 mm, largest gap 7.559 mm
+  membrane 10 on triceps_medial: 23 points, 13.2 cm²; pressure mean 1.34 mmHg, largest 14.86 mmHg; largest slip 9.00 mm, largest gap 3.844 mm
+turned to 20° in 8 solves, 685 s
+t 0.000: q 20.00° target 20.00°, moment -0.157 (line 0.380), 0 solves 0 its, tissue kinetic -0.000e0 J
+t 0.005: q 19.99° target 20.00°, moment 0.123 (line 0.951), 2 solves 43 its, tissue kinetic 2.370e-3 J
+t 0.010: q 19.96° target 20.00°, moment 0.358 (line 1.560), 2 solves 56 its, tissue kinetic 1.596e-3 J
+t 0.015: q 19.91° target 20.00°, moment 0.658 (line 2.207), 2 solves 34 its, tissue kinetic 1.515e-3 J
+t 0.020: q 19.84° target 20.00°, moment 1.001 (line 2.888), 2 solves 47 its, tissue kinetic 1.491e-3 J
+t 0.025: q 19.76° target 20.00°, moment 1.380 (line 3.588), 2 solves 44 its, tissue kinetic 1.429e-3 J
+t 0.030: q 19.67° target 20.00°, moment 1.847 (line 4.294), 2 solves 60 its, tissue kinetic 1.417e-3 J
+t 0.035: q 19.56° target 20.00°, moment 2.225 (line 4.988), 2 solves 72 its, tissue kinetic 1.207e-3 J
+t 0.040: q 19.46° target 20.00°, moment 2.734 (line 5.660), 2 solves 89 its, tissue kinetic 1.124e-3 J
+t 0.045: q 19.35° target 20.00°, moment 3.074 (line 6.293), 2 solves 61 its, tissue kinetic 1.010e-3 J
+t 0.050: q 19.23° target 20.00°, moment 3.432 (line 6.879), 2 solves 65 its, tissue kinetic 9.818e-4 J
+t 0.055: q 19.13° target 20.00°, moment 3.902 (line 7.407), 2 solves 43 its, tissue kinetic 9.064e-4 J
+t 0.060: q 19.02° target 20.00°, moment 4.232 (line 7.867), 2 solves 37 its, tissue kinetic 6.403e-4 J
+t 0.065: q 18.92° target 20.00°, moment 4.730 (line 8.251), 2 solves 35 its, tissue kinetic 6.189e-4 J
+t 0.070: q 18.84° target 20.00°, moment 5.010 (line 8.549), 1 solves 14 its, tissue kinetic 4.444e-4 J
+t 0.075: q 18.76° target 20.00°, moment 5.250 (line 8.757), 1 solves 16 its, tissue kinetic 4.067e-4 J
+t 0.080: q 18.70° target 20.00°, moment 5.630 (line 8.874), 1 solves 35 its, tissue kinetic 4.433e-4 J
+t 0.085: q 18.66° target 20.00°, moment 5.780 (line 8.894), 1 solves 17 its, tissue kinetic 2.978e-4 J
+t 0.090: q 18.63° target 20.00°, moment 5.875 (line 8.818), 1 solves 28 its, tissue kinetic 2.022e-4 J
+t 0.095: q 18.62° target 20.00°, moment 5.926 (line 8.651), 1 solves 24 its, tissue kinetic 1.614e-4 J
+t 0.100: q 18.63° target 20.00°, moment 5.923 (line 8.404), 1 solves 24 its, tissue kinetic 1.783e-4 J
+t 0.105: q 18.66° target 20.00°, moment 5.881 (line 8.082), 1 solves 30 its, tissue kinetic 1.352e-4 J
+t 0.110: q 18.70° target 20.00°, moment 5.807 (line 7.693), 2 solves 30 its, tissue kinetic 1.330e-4 J
+t 0.115: q 18.76° target 20.00°, moment 5.661 (line 7.250), 2 solves 19 its, tissue kinetic 1.428e-4 J
+t 0.120: q 18.84° target 20.00°, moment 5.483 (line 6.764), 2 solves 61 its, tissue kinetic 2.431e-4 J
+t 0.125: q 18.93° target 20.00°, moment 5.262 (line 6.247), 2 solves 32 its, tissue kinetic 3.217e-4 J
+t 0.130: q 19.03° target 20.00°, moment 5.010 (line 5.759), 2 solves 70 its, tissue kinetic 3.718e-4 J
+t 0.135: q 19.14° target 20.00°, moment 4.726 (line 5.327), 2 solves 25 its, tissue kinetic 3.793e-4 J
+t 0.140: q 19.26° target 20.00°, moment 4.442 (line 4.943), 2 solves 69 its, tissue kinetic 4.518e-4 J
+t 0.145: q 19.39° target 20.00°, moment 4.184 (line 4.598), 2 solves 65 its, tissue kinetic 4.810e-4 J
+t 0.150: q 19.52° target 20.00°, moment 3.913 (line 4.287), 1 solves 33 its, tissue kinetic 4.584e-4 J
+t 0.155: q 19.66° target 20.00°, moment 3.558 (line 4.005), 1 solves 41 its, tissue kinetic 4.999e-4 J
+t 0.160: q 19.80° target 20.00°, moment 3.290 (line 3.749), 1 solves 24 its, tissue kinetic 4.124e-4 J
+t 0.165: q 19.93° target 20.00°, moment 3.066 (line 3.514), 1 solves 19 its, tissue kinetic 4.808e-4 J
+t 0.170: q 20.06° target 20.00°, moment 2.837 (line 3.267), 1 solves 32 its, tissue kinetic 6.597e-4 J
+t 0.175: q 20.19° target 20.00°, moment 2.639 (line 3.022), 1 solves 22 its, tissue kinetic 5.672e-4 J
+t 0.180: q 20.31° target 20.00°, moment 2.430 (line 2.792), 1 solves 107 its, tissue kinetic 6.418e-4 J
+t 0.185: q 20.43° target 20.00°, moment 2.234 (line 2.583), 1 solves 24 its, tissue kinetic 4.716e-4 J
+t 0.190: q 20.53° target 20.00°, moment 2.075 (line 2.424), 1 solves 42 its, tissue kinetic 3.827e-4 J
+t 0.195: q 20.63° target 20.00°, moment 1.859 (line 2.317), 1 solves 49 its, tissue kinetic 6.408e-4 J
+t 0.200: q 20.71° target 20.00°, moment 1.770 (line 2.255), 1 solves 35 its, tissue kinetic 3.425e-4 J
+t 0.205: q 20.79° target 20.00°, moment 1.704 (line 2.193), 1 solves 39 its, tissue kinetic 2.655e-4 J
+t 0.210: q 20.85° target 20.00°, moment 1.622 (line 2.131), 1 solves 23 its, tissue kinetic 1.949e-4 J
+t 0.215: q 20.90° target 20.00°, moment 1.590 (line 2.100), 1 solves 22 its, tissue kinetic 1.744e-4 J
+t 0.220: q 20.93° target 20.01°, moment 1.591 (line 2.176), 1 solves 51 its, tissue kinetic 1.658e-4 J
+t 0.225: q 20.96° target 20.01°, moment 1.639 (line 2.333), 1 solves 16 its, tissue kinetic 1.355e-4 J
+t 0.230: q 20.97° target 20.02°, moment 1.722 (line 2.561), 1 solves 22 its, tissue kinetic 1.165e-4 J
+t 0.235: q 20.97° target 20.04°, moment 1.839 (line 2.852), 1 solves 6 its, tissue kinetic 1.173e-4 J
+t 0.240: q 20.95° target 20.05°, moment 1.975 (line 3.203), 1 solves 27 its, tissue kinetic 1.736e-4 J
+t 0.245: q 20.93° target 20.08°, moment 2.133 (line 3.609), 2 solves 30 its, tissue kinetic 2.042e-4 J
+t 0.250: q 20.91° target 20.10°, moment 2.336 (line 4.069), 2 solves 18 its, tissue kinetic 2.167e-4 J
+t 0.255: q 20.87° target 20.14°, moment 2.565 (line 4.574), 2 solves 30 its, tissue kinetic 2.593e-4 J
+t 0.260: q 20.83° target 20.18°, moment 2.844 (line 5.111), 2 solves 31 its, tissue kinetic 3.458e-4 J
+t 0.265: q 20.78° target 20.22°, moment 3.145 (line 5.674), 2 solves 41 its, tissue kinetic 3.746e-4 J
+t 0.270: q 20.73° target 20.28°, moment 3.464 (line 6.253), 2 solves 27 its, tissue kinetic 3.688e-4 J
+t 0.275: q 20.69° target 20.34°, moment 3.789 (line 6.837), 2 solves 27 its, tissue kinetic 4.216e-4 J
+t 0.280: q 20.64° target 20.41°, moment 4.222 (line 7.417), 2 solves 29 its, tissue kinetic 6.676e-4 J
+t 0.285: q 20.60° target 20.48°, moment 4.590 (line 7.981), 2 solves 73 its, tissue kinetic 4.137e-4 J
+t 0.290: q 20.57° target 20.57°, moment 4.941 (line 8.514), 2 solves 34 its, tissue kinetic 3.792e-4 J
+t 0.295: q 20.55° target 20.67°, moment 5.278 (line 9.011), 2 solves 37 its, tissue kinetic 3.716e-4 J
+t 0.300: q 20.55° target 20.77°, moment 5.790 (line 9.461), 2 solves 35 its, tissue kinetic 4.411e-4 J
+t 0.305: q 20.55° target 20.88°, moment 6.057 (line 9.852), 2 solves 32 its, tissue kinetic 3.926e-4 J
+t 0.310: q 20.58° target 21.01°, moment 6.335 (line 10.181), 2 solves 53 its, tissue kinetic 3.930e-4 J
+t 0.315: q 20.63° target 21.14°, moment 6.757 (line 10.444), 1 solves 62 its, tissue kinetic 4.301e-4 J
+t 0.320: q 20.69° target 21.29°, moment 6.963 (line 10.635), 1 solves 59 its, tissue kinetic 3.547e-4 J
+t 0.325: q 20.78° target 21.44°, moment 7.130 (line 10.754), 1 solves 25 its, tissue kinetic 3.404e-4 J
+t 0.330: q 20.90° target 21.61°, moment 7.284 (line 10.804), 1 solves 29 its, tissue kinetic 2.899e-4 J
+t 0.335: q 21.04° target 21.79°, moment 7.525 (line 10.789), 1 solves 31 its, tissue kinetic 3.786e-4 J
+t 0.340: q 21.20° target 21.98°, moment 7.595 (line 10.706), 1 solves 27 its, tissue kinetic 3.385e-4 J
+t 0.345: q 21.39° target 22.18°, moment 7.609 (line 10.561), 1 solves 35 its, tissue kinetic 3.623e-4 J
+t 0.350: q 21.61° target 22.40°, moment 7.613 (line 10.363), 1 solves 23 its, tissue kinetic 3.947e-4 J
+t 0.355: q 21.86° target 22.62°, moment 7.589 (line 10.120), 1 solves 47 its, tissue kinetic 4.467e-4 J
+t 0.360: q 22.12° target 22.86°, moment 7.520 (line 9.840), 1 solves 21 its, tissue kinetic 4.999e-4 J
+t 0.365: q 22.42° target 23.11°, moment 7.427 (line 9.532), 1 solves 28 its, tissue kinetic 6.007e-4 J
+t 0.370: q 22.73° target 23.37°, moment 7.317 (line 9.203), 2 solves 33 its, tissue kinetic 7.206e-4 J
+t 0.375: q 23.07° target 23.65°, moment 7.195 (line 8.861), 2 solves 63 its, tissue kinetic 8.035e-4 J
+t 0.380: q 23.43° target 23.93°, moment 7.065 (line 8.508), 2 solves 64 its, tissue kinetic 1.043e-3 J
+t 0.385: q 23.81° target 24.23°, moment 6.902 (line 8.152), 2 solves 99 its, tissue kinetic 1.093e-3 J
+t 0.390: q 24.21° target 24.55°, moment 6.751 (line 7.799), 2 solves 51 its, tissue kinetic 1.040e-3 J
+t 0.395: q 24.62° target 24.87°, moment 6.565 (line 7.458), 2 solves 28 its, tissue kinetic 1.054e-3 J
+t 0.400: q 25.05° target 25.21°, moment 6.372 (line 7.134), 2 solves 90 its, tissue kinetic 1.033e-3 J
+t 0.405: q 25.49° target 25.56°, moment 6.184 (line 6.833), 2 solves 55 its, tissue kinetic 1.126e-3 J
+t 0.410: q 25.95° target 25.93°, moment 5.976 (line 6.567), 1 solves 20 its, tissue kinetic 1.239e-3 J
+t 0.415: q 26.41° target 26.31°, moment 5.805 (line 6.338), 1 solves 16 its, tissue kinetic 1.388e-3 J
+t 0.420: q 26.88° target 26.70°, moment 5.642 (line 6.149), 1 solves 35 its, tissue kinetic 1.469e-3 J
+t 0.425: q 27.37° target 27.10°, moment 5.487 (line 6.004), 1 solves 23 its, tissue kinetic 1.469e-3 J
+t 0.430: q 27.85° target 27.52°, moment 5.359 (line 5.906), 1 solves 10 its, tissue kinetic 1.452e-3 J
+t 0.435: q 28.34° target 27.95°, moment 5.262 (line 5.860), 1 solves 8 its, tissue kinetic 1.418e-3 J
+t 0.440: q 28.84° target 28.39°, moment 4.938 (line 5.866), 1 solves 45 its, tissue kinetic 1.581e-3 J
+t 0.445: q 29.34° target 28.85°, moment 4.902 (line 5.934), 1 solves 43 its, tissue kinetic 1.474e-3 J
+t 0.450: q 29.83° target 29.32°, moment 4.932 (line 6.061), 1 solves 56 its, tissue kinetic 1.577e-3 J
+t 0.455: q 30.33° target 29.80°, moment 4.983 (line 6.241), 1 solves 25 its, tissue kinetic 1.643e-3 J
+t 0.460: q 30.83° target 30.29°, moment 5.053 (line 6.463), 1 solves 21 its, tissue kinetic 1.635e-3 J
+t 0.465: q 31.33° target 30.80°, moment 5.142 (line 6.724), 1 solves 39 its, tissue kinetic 1.444e-3 J
+t 0.470: q 31.83° target 31.32°, moment 5.233 (line 7.019), 1 solves 26 its, tissue kinetic 1.361e-3 J
+t 0.475: q 32.33° target 31.85°, moment 5.388 (line 7.344), 1 solves 43 its, tissue kinetic 4.305e-3 J
+t 0.480: q 32.84° target 32.39°, moment 5.525 (line 7.694), 1 solves 63 its, tissue kinetic 2.270e-3 J
+t 0.485: q 33.34° target 32.94°, moment 5.729 (line 8.063), 1 solves 12 its, tissue kinetic 2.269e-3 J
+t 0.490: q 33.85° target 33.51°, moment 5.929 (line 8.445), 1 solves 16 its, tissue kinetic 2.140e-3 J
+t 0.495: q 34.37° target 34.09°, moment 6.098 (line 8.833), 1 solves 14 its, tissue kinetic 1.891e-3 J
+t 0.500: q 34.89° target 34.68°, moment 6.325 (line 9.221), 1 solves 24 its, tissue kinetic 1.874e-3 J
+t 0.505: q 35.42° target 35.28°, moment 6.543 (line 9.603), 1 solves 18 its, tissue kinetic 1.935e-3 J
+t 0.510: q 35.96° target 35.89°, moment 6.730 (line 9.972), 1 solves 40 its, tissue kinetic 1.895e-3 J
+t 0.515: q 36.51° target 36.51°, moment 6.948 (line 10.325), 1 solves 13 its, tissue kinetic 1.949e-3 J
+t 0.520: q 37.07° target 37.15°, moment 7.070 (line 10.656), 1 solves 21 its, tissue kinetic 2.210e-3 J
+t 0.525: q 37.64° target 37.79°, moment 7.281 (line 10.964), 1 solves 29 its, tissue kinetic 2.043e-3 J
+t 0.530: q 38.22° target 38.45°, moment 7.447 (line 11.244), 1 solves 17 its, tissue kinetic 2.061e-3 J
+t 0.535: q 38.81° target 39.11°, moment 7.617 (line 11.495), 1 solves 10 its, tissue kinetic 2.136e-3 J
+t 0.540: q 39.42° target 39.79°, moment 7.757 (line 11.712), 1 solves 26 its, tissue kinetic 2.278e-3 J
+t 0.545: q 40.05° target 40.47°, moment 7.895 (line 11.894), 1 solves 21 its, tissue kinetic 2.452e-3 J
+t 0.550: q 40.69° target 41.17°, moment 8.006 (line 12.041), 1 solves 15 its, tissue kinetic 2.710e-3 J
+t 0.555: q 41.34° target 41.87°, moment 8.112 (line 12.152), 1 solves 17 its, tissue kinetic 2.759e-3 J
+t 0.560: q 42.01° target 42.58°, moment 8.165 (line 12.226), 1 solves 29 its, tissue kinetic 2.886e-3 J
+t 0.565: q 42.70° target 43.30°, moment 8.204 (line 12.253), 1 solves 21 its, tissue kinetic 2.817e-3 J
+t 0.570: q 43.40° target 44.03°, moment 8.215 (line 12.237), 1 solves 45 its, tissue kinetic 3.005e-3 J
+t 0.575: q 44.12° target 44.77°, moment 8.224 (line 12.185), 1 solves 21 its, tissue kinetic 3.251e-3 J
+t 0.580: q 44.85° target 45.51°, moment 8.133 (line 12.174), 1 solves 27 its, tissue kinetic 3.338e-3 J
+t 0.585: q 45.59° target 46.27°, moment 8.091 (line 12.149), 1 solves 25 its, tissue kinetic 3.685e-3 J
+t 0.590: q 46.35° target 47.03°, moment 7.975 (line 12.109), 1 solves 30 its, tissue kinetic 3.667e-3 J
+t 0.595: q 47.12° target 47.80°, moment 7.898 (line 12.062), 1 solves 27 its, tissue kinetic 3.542e-3 J
+t 0.600: q 47.90° target 48.57°, moment 7.716 (line 12.014), 1 solves 39 its, tissue kinetic 3.360e-3 J
+t 0.605: q 48.69° target 49.35°, moment 7.551 (line 11.973), 1 solves 39 its, tissue kinetic 3.678e-3 J
+t 0.610: q 49.49° target 50.14°, moment 7.420 (line 11.948), 1 solves 43 its, tissue kinetic 4.124e-3 J
+t 0.615: q 50.29° target 50.93°, moment 7.433 (line 11.939), 1 solves 20 its, tissue kinetic 4.402e-3 J
+t 0.620: q 51.10° target 51.73°, moment 7.326 (line 11.943), 1 solves 31 its, tissue kinetic 4.333e-3 J
+t 0.625: q 51.92° target 52.53°, moment 7.097 (line 11.967), 1 solves 29 its, tissue kinetic 4.545e-3 J
+t 0.630: q 52.74° target 53.34°, moment 7.093 (line 12.014), 1 solves 26 its, tissue kinetic 4.169e-3 J
+t 0.635: q 53.56° target 54.15°, moment 6.611 (line 12.090), 1 solves 64 its, tissue kinetic 9.757e-3 J
+t 0.640: q 54.38° target 54.97°, moment 6.584 (line 12.209), 1 solves 31 its, tissue kinetic 5.819e-3 J
+t 0.645: q 55.19° target 55.79°, moment 6.743 (line 12.364), 1 solves 45 its, tissue kinetic 5.097e-3 J
+t 0.650: q 56.01° target 56.62°, moment 6.826 (line 12.541), 1 solves 30 its, tissue kinetic 4.760e-3 J
+t 0.655: q 56.83° target 57.45°, moment 6.840 (line 12.732), 1 solves 189 its, tissue kinetic 4.672e-3 J
+t 0.660: q 57.64° target 58.28°, moment 6.881 (line 12.936), 1 solves 112 its, tissue kinetic 4.501e-3 J
+t 0.665: q 58.46° target 59.11°, moment 6.897 (line 13.148), 1 solves 138 its, tissue kinetic 4.490e-3 J
+t 0.670: q 59.27° target 59.95°, moment 6.907 (line 13.367), 1 solves 78 its, tissue kinetic 6.379e-3 J
+t 0.675: q 60.09° target 60.79°, moment 6.923 (line 13.593), 1 solves 101 its, tissue kinetic 7.800e-3 J
+t 0.680: q 60.90° target 61.63°, moment 7.076 (line 13.821), 1 solves 101 its, tissue kinetic 7.858e-3 J
+t 0.685: q 61.71° target 62.47°, moment 6.939 (line 14.049), 1 solves 75 its, tissue kinetic 7.684e-3 J
+t 0.690: q 62.53° target 63.31°, moment 7.068 (line 14.280), 1 solves 72 its, tissue kinetic 6.166e-3 J
+t 0.695: q 63.34° target 64.16°, moment 7.110 (line 14.509), 1 solves 90 its, tissue kinetic 4.857e-3 J
+t 0.700: q 64.15° target 65.00°, moment 7.086 (line 14.734), 1 solves 72 its, tissue kinetic 4.579e-3 J
+t 0.705: q 64.96° target 65.84°, moment 7.068 (line 14.957), 1 solves 28 its, tissue kinetic 4.086e-3 J
+t 0.710: q 65.77° target 66.69°, moment 7.119 (line 15.179), 1 solves 17 its, tissue kinetic 4.065e-3 J
+t 0.715: q 66.58° target 67.53°, moment 7.248 (line 15.393), 1 solves 20 its, tissue kinetic 7.144e-3 J
+t 0.720: q 67.38° target 68.37°, moment 7.307 (line 15.593), 1 solves 23 its, tissue kinetic 5.597e-3 J
+t 0.725: q 68.19° target 69.21°, moment 7.349 (line 15.778), 1 solves 35 its, tissue kinetic 5.434e-3 J
+t 0.730: q 69.00° target 70.05°, moment 7.456 (line 15.945), 1 solves 17 its, tissue kinetic 5.063e-3 J
+t 0.735: q 69.81° target 70.89°, moment 7.441 (line 16.090), 1 solves 23 its, tissue kinetic 5.050e-3 J
+t 0.740: q 70.62° target 71.72°, moment 7.490 (line 16.217), 1 solves 24 its, tissue kinetic 8.865e-3 J
+t 0.745: q 71.43° target 72.55°, moment 7.510 (line 16.322), 1 solves 45 its, tissue kinetic 1.063e-2 J
+t 0.750: q 72.24° target 73.38°, moment 7.477 (line 16.408), 1 solves 33 its, tissue kinetic 7.767e-3 J
+t 0.755: q 73.05° target 74.21°, moment 7.457 (line 16.476), 1 solves 23 its, tissue kinetic 6.491e-3 J
+t 0.760: q 73.86° target 75.03°, moment 7.485 (line 16.529), 1 solves 17 its, tissue kinetic 5.535e-3 J
+t 0.765: q 74.67° target 75.85°, moment 7.470 (line 16.563), 1 solves 17 its, tissue kinetic 4.991e-3 J
+t 0.770: q 75.47° target 76.66°, moment 7.431 (line 16.582), 1 solves 19 its, tissue kinetic 5.158e-3 J
+t 0.775: q 76.28° target 77.47°, moment 7.407 (line 16.585), 1 solves 17 its, tissue kinetic 4.870e-3 J
+t 0.780: q 77.09° target 78.27°, moment 7.352 (line 16.576), 1 solves 20 its, tissue kinetic 4.964e-3 J
+t 0.785: q 77.89° target 79.07°, moment 7.252 (line 16.557), 1 solves 20 its, tissue kinetic 4.423e-3 J
+t 0.790: q 78.70° target 79.86°, moment 7.171 (line 16.532), 1 solves 17 its, tissue kinetic 3.993e-3 J
+t 0.795: q 79.49° target 80.65°, moment 7.095 (line 16.504), 1 solves 18 its, tissue kinetic 4.163e-3 J
+t 0.800: q 80.29° target 81.43°, moment 7.065 (line 16.473), 1 solves 20 its, tissue kinetic 4.244e-3 J
+t 0.805: q 81.08° target 82.20°, moment 6.990 (line 16.438), 1 solves 27 its, tissue kinetic 3.960e-3 J
+t 0.810: q 81.86° target 82.97°, moment 6.878 (line 16.403), 1 solves 17 its, tissue kinetic 4.113e-3 J
+t 0.815: q 82.64° target 83.73°, moment 6.788 (line 16.370), 1 solves 16 its, tissue kinetic 4.343e-3 J
+t 0.820: q 83.41° target 84.49°, moment 6.737 (line 16.340), 1 solves 15 its, tissue kinetic 4.002e-3 J
+t 0.825: q 84.18° target 85.23°, moment 5.789 (line 16.339), 1 solves 79 its, tissue kinetic 2.766e-2 J
+t 0.830: q 84.93° target 85.97°, moment 6.184 (line 16.386), 1 solves 16 its, tissue kinetic 1.744e-2 J
+t 0.835: q 85.68° target 86.70°, moment 6.260 (line 16.446), 1 solves 17 its, tissue kinetic 8.802e-3 J
+t 0.840: q 86.41° target 87.42°, moment 6.165 (line 16.514), 1 solves 17 its, tissue kinetic 5.570e-3 J
+t 0.845: q 87.13° target 88.13°, moment 6.612 (line 16.577), 1 solves 78 its, tissue kinetic 7.873e-3 J
+t 0.850: q 87.84° target 88.83°, moment 6.556 (line 16.615), 1 solves 33 its, tissue kinetic 6.021e-3 J
+t 0.855: q 88.55° target 89.53°, moment 6.411 (line 16.638), 1 solves 21 its, tissue kinetic 5.300e-3 J
+t 0.860: q 89.25° target 90.21°, moment 6.373 (line 16.654), 1 solves 16 its, tissue kinetic 4.761e-3 J
+t 0.865: q 89.93° target 90.89°, moment 6.311 (line 16.665), 1 solves 15 its, tissue kinetic 3.949e-3 J
+t 0.870: q 90.61° target 91.55°, moment 6.307 (line 16.670), 1 solves 17 its, tissue kinetic 3.502e-3 J
+t 0.875: q 91.28° target 92.21°, moment 6.245 (line 16.671), 1 solves 15 its, tissue kinetic 3.500e-3 J
+t 0.880: q 91.94° target 92.85°, moment 6.204 (line 16.667), 1 solves 16 its, tissue kinetic 2.946e-3 J
+t 0.885: q 92.59° target 93.49°, moment 6.124 (line 16.661), 1 solves 53 its, tissue kinetic 2.485e-3 J
+t 0.890: q 93.22° target 94.11°, moment 6.043 (line 16.656), 1 solves 13 its, tissue kinetic 2.389e-3 J
+t 0.895: q 93.85° target 94.72°, moment 5.969 (line 16.654), 1 solves 112 its, tissue kinetic 2.679e-3 J
+t 0.900: q 94.47° target 95.32°, moment 5.898 (line 16.657), 1 solves 108 its, tissue kinetic 3.063e-3 J
+t 0.905: q 95.07° target 95.91°, moment 5.869 (line 16.663), 1 solves 72 its, tissue kinetic 2.901e-3 J
+t 0.910: q 95.66° target 96.49°, moment 5.821 (line 16.672), 1 solves 38 its, tissue kinetic 2.483e-3 J
+t 0.915: q 96.24° target 97.06°, moment 5.753 (line 16.685), 1 solves 57 its, tissue kinetic 2.061e-3 J
+t 0.920: q 96.81° target 97.61°, moment 5.675 (line 16.703), 1 solves 44 its, tissue kinetic 1.794e-3 J
+t 0.925: q 97.36° target 98.15°, moment 5.620 (line 16.728), 1 solves 27 its, tissue kinetic 1.745e-3 J
+t 0.930: q 97.90° target 98.68°, moment 5.544 (line 16.760), 1 solves 30 its, tissue kinetic 1.673e-3 J
+t 0.935: q 98.43° target 99.20°, moment 5.465 (line 16.802), 1 solves 36 its, tissue kinetic 1.793e-3 J
+t 0.940: q 98.95° target 99.71°, moment 5.414 (line 16.854), 1 solves 25 its, tissue kinetic 1.872e-3 J
+t 0.945: q 99.45° target 100.20°, moment 5.390 (line 16.915), 1 solves 26 its, tissue kinetic 1.826e-3 J
+t 0.950: q 99.93° target 100.68°, moment 5.379 (line 16.983), 1 solves 25 its, tissue kinetic 1.842e-3 J
+t 0.955: q 100.40° target 101.15°, moment 5.368 (line 17.055), 1 solves 22 its, tissue kinetic 1.532e-3 J
+t 0.960: q 100.86° target 101.61°, moment 5.337 (line 17.131), 1 solves 23 its, tissue kinetic 1.335e-3 J
+t 0.965: q 101.31° target 102.05°, moment 5.297 (line 17.210), 1 solves 44 its, tissue kinetic 2.007e-3 J
+t 0.970: q 101.74° target 102.48°, moment 5.206 (line 17.298), 1 solves 26 its, tissue kinetic 1.552e-3 J
+t 0.975: q 102.15° target 102.90°, moment 5.169 (line 17.396), 1 solves 22 its, tissue kinetic 1.574e-3 J
+t 0.980: q 102.56° target 103.30°, moment 5.152 (line 17.502), 1 solves 19 its, tissue kinetic 1.566e-3 J
+t 0.985: q 102.94° target 103.69°, moment 5.112 (line 17.617), 1 solves 39 its, tissue kinetic 1.154e-3 J
+t 0.990: q 103.32° target 104.07°, moment 5.096 (line 17.740), 1 solves 84 its, tissue kinetic 9.634e-4 J
+t 0.995: q 103.68° target 104.44°, moment 5.104 (line 17.870), 1 solves 16 its, tissue kinetic 1.048e-3 J
+t 1.000: q 104.02° target 104.79°, moment 5.120 (line 18.004), 1 solves 84 its, tissue kinetic 1.433e-3 J
+t 1.005: q 104.35° target 105.13°, moment 5.146 (line 18.139), 1 solves 63 its, tissue kinetic 1.460e-3 J
+t 1.010: q 104.67° target 105.45°, moment 5.154 (line 18.273), 1 solves 70 its, tissue kinetic 1.089e-3 J
+t 1.015: q 104.97° target 105.77°, moment 5.180 (line 18.407), 1 solves 71 its, tissue kinetic 1.045e-3 J
+t 1.020: q 105.26° target 106.07°, moment 5.185 (line 18.538), 1 solves 96 its, tissue kinetic 1.099e-3 J
+t 1.025: q 105.54° target 106.35°, moment 5.206 (line 18.668), 1 solves 33 its, tissue kinetic 1.499e-3 J
+t 1.030: q 105.81° target 106.63°, moment 5.214 (line 18.795), 1 solves 44 its, tissue kinetic 1.293e-3 J
+t 1.035: q 106.06° target 106.89°, moment 5.233 (line 18.919), 1 solves 25 its, tissue kinetic 9.698e-4 J
+t 1.040: q 106.30° target 107.14°, moment 5.246 (line 19.041), 1 solves 34 its, tissue kinetic 1.399e-3 J
+t 1.045: q 106.53° target 107.38°, moment 5.273 (line 19.160), 1 solves 34 its, tissue kinetic 1.140e-3 J
+t 1.050: q 106.75° target 107.60°, moment 5.286 (line 19.275), 1 solves 30 its, tissue kinetic 1.179e-3 J
+t 1.055: q 106.95° target 107.82°, moment 5.303 (line 19.388), 1 solves 38 its, tissue kinetic 2.165e-3 J
+t 1.060: q 107.15° target 108.02°, moment 5.332 (line 19.497), 1 solves 33 its, tissue kinetic 2.026e-3 J
+t 1.065: q 107.33° target 108.21°, moment 5.360 (line 19.603), 1 solves 25 its, tissue kinetic 2.465e-3 J
+t 1.070: q 107.50° target 108.39°, moment 5.398 (line 19.705), 1 solves 25 its, tissue kinetic 1.279e-3 J
+t 1.075: q 107.67° target 108.56°, moment 5.395 (line 19.804), 1 solves 23 its, tissue kinetic 1.955e-3 J
+t 1.080: q 107.82° target 108.71°, moment 5.372 (line 19.904), 1 solves 20 its, tissue kinetic 1.800e-3 J
+t 1.085: q 107.96° target 108.86°, moment 5.348 (line 20.009), 1 solves 23 its, tissue kinetic 1.533e-3 J
+t 1.090: q 108.10° target 108.99°, moment 5.406 (line 20.117), 1 solves 27 its, tissue kinetic 2.788e-3 J
+t 1.095: q 108.22° target 109.12°, moment 5.509 (line 20.223), 1 solves 21 its, tissue kinetic 2.486e-3 J
+t 1.100: q 108.33° target 109.23°, moment 5.541 (line 20.325), 1 solves 26 its, tissue kinetic 2.800e-3 J
+t 1.105: q 108.44° target 109.33°, moment 5.567 (line 20.425), 1 solves 22 its, tissue kinetic 3.895e-3 J
+t 1.110: q 108.54° target 109.43°, moment 5.570 (line 20.525), 1 solves 29 its, tissue kinetic 1.545e-3 J
+t 1.115: q 108.63° target 109.52°, moment 5.603 (line 20.627), 1 solves 17 its, tissue kinetic 4.104e-3 J
+t 1.120: q 108.71° target 109.59°, moment 5.649 (line 20.730), 1 solves 19 its, tissue kinetic 3.701e-3 J
+t 1.125: q 108.78° target 109.66°, moment 5.699 (line 20.835), 1 solves 12 its, tissue kinetic 1.369e-3 J
+t 1.130: q 108.85° target 109.72°, moment 5.685 (line 20.942), 1 solves 22 its, tissue kinetic 5.945e-3 J
+t 1.135: q 108.90° target 109.78°, moment 5.700 (line 21.058), 1 solves 26 its, tissue kinetic 2.506e-3 J
+t 1.140: q 108.96° target 109.82°, moment 5.784 (line 21.179), 1 solves 19 its, tissue kinetic 3.232e-3 J
+t 1.145: q 109.00° target 109.86°, moment 5.865 (line 21.302), 1 solves 22 its, tissue kinetic 5.354e-3 J
+t 1.150: q 109.04° target 109.90°, moment 5.903 (line 21.427), 1 solves 21 its, tissue kinetic 2.532e-3 J
+t 1.155: q 109.07° target 109.92°, moment 5.928 (line 21.558), 1 solves 15 its, tissue kinetic 2.489e-3 J
+t 1.160: q 109.10° target 109.95°, moment 5.571 (line 21.712), 1 solves 31 its, tissue kinetic 6.597e-3 J
+t 1.165: q 109.12° target 109.96°, moment 5.784 (line 21.899), 1 solves 50 its, tissue kinetic 2.485e-3 J
+t 1.170: q 109.13° target 109.98°, moment 5.990 (line 22.096), 1 solves 62 its, tissue kinetic 1.975e-3 J
+t 1.175: q 109.14° target 109.99°, moment 6.176 (line 22.292), 1 solves 34 its, tissue kinetic 1.095e-3 J
+t 1.180: q 109.15° target 109.99°, moment 6.254 (line 22.487), 1 solves 17 its, tissue kinetic 1.288e-3 J
+t 1.185: q 109.15° target 110.00°, moment 6.307 (line 22.684), 1 solves 28 its, tissue kinetic 1.305e-3 J
+t 1.190: q 109.15° target 110.00°, moment 6.402 (line 22.863), 1 solves 65 its, tissue kinetic 1.180e-3 J
+t 1.195: q 109.15° target 110.00°, moment 6.503 (line 23.025), 1 solves 13 its, tissue kinetic 9.173e-4 J
+t 1.200: q 109.15° target 110.00°, moment 6.612 (line 23.170), 1 solves 61 its, tissue kinetic 9.348e-4 J
+t 1.205: q 109.15° target 110.00°, moment 6.681 (line 23.299), 1 solves 13 its, tissue kinetic 5.053e-4 J
+t 1.210: q 109.14° target 110.00°, moment 6.736 (line 23.415), 1 solves 12 its, tissue kinetic 6.046e-4 J
+t 1.215: q 109.14° target 110.00°, moment 6.774 (line 23.517), 1 solves 21 its, tissue kinetic 4.524e-4 J
+t 1.220: q 109.14° target 110.00°, moment 6.827 (line 23.605), 1 solves 27 its, tissue kinetic 4.069e-4 J
+t 1.225: q 109.14° target 110.00°, moment 6.876 (line 23.678), 1 solves 12 its, tissue kinetic 7.908e-4 J
+t 1.230: q 109.14° target 110.00°, moment 6.933 (line 23.735), 1 solves 41 its, tissue kinetic 7.402e-4 J
+t 1.235: q 109.14° target 110.00°, moment 6.984 (line 23.773), 1 solves 11 its, tissue kinetic 8.564e-4 J
+t 1.240: q 109.15° target 110.00°, moment 7.040 (line 23.793), 1 solves 13 its, tissue kinetic 8.381e-4 J
+t 1.245: q 109.15° target 110.00°, moment 7.046 (line 23.794), 1 solves 14 its, tissue kinetic 5.667e-4 J
+t 1.250: q 109.16° target 110.00°, moment 7.066 (line 23.780), 1 solves 15 its, tissue kinetic 6.260e-4 J
+t 1.255: q 109.18° target 110.00°, moment 7.076 (line 23.750), 1 solves 13 its, tissue kinetic 5.235e-4 J
+t 1.260: q 109.19° target 110.00°, moment 7.094 (line 23.706), 1 solves 41 its, tissue kinetic 4.212e-4 J
+t 1.265: q 109.21° target 110.00°, moment 7.087 (line 23.649), 1 solves 21 its, tissue kinetic 6.241e-4 J
+t 1.270: q 109.23° target 110.00°, moment 7.087 (line 23.581), 1 solves 18 its, tissue kinetic 7.965e-4 J
+t 1.275: q 109.25° target 110.00°, moment 7.079 (line 23.502), 1 solves 13 its, tissue kinetic 5.093e-4 J
+t 1.280: q 109.28° target 110.00°, moment 7.061 (line 23.415), 1 solves 11 its, tissue kinetic 6.540e-4 J
+t 1.285: q 109.30° target 110.00°, moment 7.046 (line 23.320), 1 solves 11 its, tissue kinetic 7.253e-4 J
+t 1.290: q 109.33° target 110.00°, moment 7.025 (line 23.220), 1 solves 15 its, tissue kinetic 6.113e-4 J
+t 1.295: q 109.36° target 110.00°, moment 7.002 (line 23.116), 1 solves 9 its, tissue kinetic 6.528e-4 J
+t 1.300: q 109.39° target 110.00°, moment 6.977 (line 23.008), 1 solves 12 its, tissue kinetic 5.585e-4 J
+t 1.305: q 109.43° target 110.00°, moment 6.920 (line 22.900), 1 solves 13 its, tissue kinetic 5.730e-4 J
+t 1.310: q 109.46° target 110.00°, moment 6.908 (line 22.794), 1 solves 243 its, tissue kinetic 5.053e-4 J
+t 1.315: q 109.50° target 110.00°, moment 6.878 (line 22.688), 1 solves 10 its, tissue kinetic 7.272e-4 J
+t 1.320: q 109.53° target 110.00°, moment 6.825 (line 22.585), 1 solves 8 its, tissue kinetic 7.600e-4 J
+t 1.325: q 109.57° target 110.00°, moment 6.788 (line 22.487), 1 solves 12 its, tissue kinetic 4.727e-4 J
+t 1.330: q 109.60° target 110.00°, moment 6.773 (line 22.394), 1 solves 15 its, tissue kinetic 1.027e-3 J
+t 1.335: q 109.64° target 110.00°, moment 6.729 (line 22.306), 1 solves 10 its, tissue kinetic 5.781e-4 J
+t 1.340: q 109.68° target 110.00°, moment 6.690 (line 22.225), 1 solves 13 its, tissue kinetic 1.366e-3 J
+t 1.345: q 109.71° target 110.00°, moment 6.650 (line 22.152), 1 solves 14 its, tissue kinetic 8.309e-4 J
+t 1.350: q 109.74° target 110.00°, moment 6.637 (line 22.087), 1 solves 17 its, tissue kinetic 8.957e-4 J
+t 1.355: q 109.78° target 110.00°, moment 6.617 (line 22.029), 1 solves 9 its, tissue kinetic 9.399e-4 J
+t 1.360: q 109.81° target 110.00°, moment 6.595 (line 21.979), 1 solves 16 its, tissue kinetic 1.035e-3 J
+t 1.365: q 109.83° target 110.00°, moment 6.558 (line 21.937), 1 solves 14 its, tissue kinetic 7.574e-4 J
+t 1.370: q 109.86° target 110.00°, moment 6.534 (line 21.904), 1 solves 34 its, tissue kinetic 4.823e-4 J
+t 1.375: q 109.89° target 110.00°, moment 6.519 (line 21.881), 1 solves 13 its, tissue kinetic 1.046e-3 J
+t 1.380: q 109.91° target 110.00°, moment 6.515 (line 21.865), 1 solves 18 its, tissue kinetic 5.580e-4 J
+t 1.385: q 109.93° target 110.00°, moment 6.508 (line 21.857), 1 solves 11 its, tissue kinetic 5.466e-4 J
+t 1.390: q 109.95° target 110.00°, moment 6.499 (line 21.857), 1 solves 24 its, tissue kinetic 7.487e-4 J
+t 1.395: q 109.97° target 110.00°, moment 6.475 (line 21.865), 1 solves 12 its, tissue kinetic 4.961e-4 J
+t 1.400: q 109.99° target 110.00°, moment 6.482 (line 21.880), 1 solves 34 its, tissue kinetic 9.915e-4 J
+t 1.405: q 110.00° target 110.00°, moment 6.506 (line 21.901), 1 solves 10 its, tissue kinetic 6.823e-4 J
+t 1.410: q 110.01° target 110.00°, moment 6.503 (line 21.927), 1 solves 19 its, tissue kinetic 8.325e-4 J
+t 1.415: q 110.02° target 110.00°, moment 6.487 (line 21.959), 1 solves 14 its, tissue kinetic 7.664e-4 J
+t 1.420: q 110.03° target 110.00°, moment 6.513 (line 21.996), 1 solves 20 its, tissue kinetic 1.056e-3 J
+t 1.425: q 110.03° target 110.00°, moment 6.538 (line 22.035), 1 solves 6 its, tissue kinetic 8.005e-4 J
+t 1.430: q 110.04° target 110.00°, moment 6.545 (line 22.077), 1 solves 10 its, tissue kinetic 9.402e-4 J
+t 1.435: q 110.04° target 110.00°, moment 6.549 (line 22.122), 1 solves 14 its, tissue kinetic 7.665e-4 J
+t 1.440: q 110.04° target 110.00°, moment 6.569 (line 22.168), 1 solves 20 its, tissue kinetic 3.208e-4 J
+t 1.445: q 110.04° target 110.00°, moment 6.588 (line 22.216), 1 solves 8 its, tissue kinetic 7.618e-4 J
+t 1.450: q 110.04° target 110.00°, moment 6.616 (line 22.263), 1 solves 13 its, tissue kinetic 7.380e-4 J
+t 1.455: q 110.04° target 110.00°, moment 6.634 (line 22.309), 1 solves 16 its, tissue kinetic 4.738e-4 J
+t 1.460: q 110.03° target 110.00°, moment 6.651 (line 22.354), 1 solves 36 its, tissue kinetic 6.173e-4 J
+t 1.465: q 110.03° target 110.00°, moment 6.658 (line 22.398), 1 solves 12 its, tissue kinetic 6.484e-4 J
+t 1.470: q 110.03° target 110.00°, moment 6.674 (line 22.440), 1 solves 15 its, tissue kinetic 1.230e-3 J
+t 1.475: q 110.02° target 110.00°, moment 6.716 (line 22.480), 1 solves 12 its, tissue kinetic 5.202e-4 J
+t 1.480: q 110.02° target 110.00°, moment 6.742 (line 22.516), 1 solves 11 its, tissue kinetic 9.936e-4 J
+t 1.485: q 110.01° target 110.00°, moment 6.736 (line 22.547), 1 solves 12 its, tissue kinetic 6.009e-4 J
+t 1.490: q 110.01° target 110.00°, moment 6.744 (line 22.577), 1 solves 15 its, tissue kinetic 8.789e-4 J
+t 1.495: q 110.00° target 110.00°, moment 6.777 (line 22.603), 1 solves 36 its, tissue kinetic 8.839e-4 J
+t 1.500: q 110.00° target 110.00°, moment 6.798 (line 22.624), 1 solves 15 its, tissue kinetic 5.713e-4 J
+t 1.505: q 109.99° target 110.00°, moment 6.793 (line 22.640), 1 solves 10 its, tissue kinetic 8.411e-4 J
+t 1.510: q 109.99° target 110.00°, moment 6.802 (line 22.654), 1 solves 17 its, tissue kinetic 6.474e-4 J
+t 1.515: q 109.98° target 110.00°, moment 6.828 (line 22.663), 1 solves 9 its, tissue kinetic 7.489e-4 J
+t 1.520: q 109.98° target 110.00°, moment 6.840 (line 22.668), 1 solves 13 its, tissue kinetic 6.680e-4 J
+t 1.525: q 109.98° target 110.00°, moment 6.849 (line 22.667), 1 solves 18 its, tissue kinetic 3.815e-4 J
+t 1.530: q 109.98° target 110.00°, moment 6.851 (line 22.662), 1 solves 14 its, tissue kinetic 6.116e-4 J
+t 1.535: q 109.97° target 110.00°, moment 6.842 (line 22.654), 1 solves 9 its, tissue kinetic 5.950e-4 J
+t 1.540: q 109.97° target 110.00°, moment 6.847 (line 22.643), 1 solves 11 its, tissue kinetic 8.619e-4 J
+t 1.545: q 109.97° target 110.00°, moment 6.863 (line 22.629), 1 solves 15 its, tissue kinetic 4.276e-4 J
+t 1.550: q 109.98° target 110.00°, moment 6.869 (line 22.610), 1 solves 11 its, tissue kinetic 5.679e-4 J
+t 1.555: q 109.98° target 110.00°, moment 6.851 (line 22.588), 1 solves 11 its, tissue kinetic 7.002e-4 J
+t 1.560: q 109.98° target 110.00°, moment 6.830 (line 22.566), 1 solves 14 its, tissue kinetic 4.946e-4 J
+t 1.565: q 109.98° target 110.00°, moment 6.839 (line 22.542), 1 solves 7 its, tissue kinetic 9.002e-4 J
+t 1.570: q 109.99° target 110.00°, moment 6.861 (line 22.516), 1 solves 18 its, tissue kinetic 5.334e-4 J
+t 1.575: q 109.99° target 110.00°, moment 6.834 (line 22.488), 1 solves 8 its, tissue kinetic 9.780e-4 J
+t 1.580: q 109.99° target 110.00°, moment 6.805 (line 22.460), 1 solves 12 its, tissue kinetic 7.868e-4 J
+t 1.585: q 110.00° target 110.00°, moment 6.839 (line 22.432), 1 solves 13 its, tissue kinetic 4.985e-4 J
+t 1.590: q 110.01° target 110.00°, moment 6.813 (line 22.402), 1 solves 11 its, tissue kinetic 1.122e-3 J
+t 1.595: q 110.01° target 110.00°, moment 6.785 (line 22.373), 1 solves 30 its, tissue kinetic 1.069e-3 J
+t 1.600: q 110.02° target 110.00°, moment 6.808 (line 22.346), 1 solves 10 its, tissue kinetic 7.871e-4 J
+t 1.605: q 110.02° target 110.00°, moment 6.767 (line 22.318), 1 solves 16 its, tissue kinetic 6.307e-4 J
+t 1.610: q 110.03° target 110.00°, moment 6.766 (line 22.294), 1 solves 10 its, tissue kinetic 6.704e-4 J
+t 1.615: q 110.04° target 110.00°, moment 6.795 (line 22.269), 1 solves 12 its, tissue kinetic 4.023e-4 J
+t 1.620: q 110.04° target 110.00°, moment 6.748 (line 22.245), 1 solves 14 its, tissue kinetic 9.914e-4 J
+t 1.625: q 110.05° target 110.00°, moment 6.730 (line 22.224), 1 solves 6 its, tissue kinetic 8.273e-4 J
+t 1.630: q 110.05° target 110.00°, moment 6.765 (line 22.205), 1 solves 10 its, tissue kinetic 3.759e-4 J
+t 1.635: q 110.06° target 110.00°, moment 6.728 (line 22.187), 1 solves 25 its, tissue kinetic 5.260e-4 J
+t 1.640: q 110.06° target 110.00°, moment 6.720 (line 22.172), 1 solves 10 its, tissue kinetic 5.311e-4 J
+t 1.645: q 110.07° target 110.00°, moment 6.750 (line 22.158), 1 solves 12 its, tissue kinetic 2.647e-4 J
+t 1.650: q 110.07° target 110.00°, moment 6.709 (line 22.146), 1 solves 36 its, tissue kinetic 9.393e-4 J
+t 1.655: q 110.08° target 110.00°, moment 6.692 (line 22.137), 1 solves 6 its, tissue kinetic 8.489e-4 J
+t 1.660: q 110.08° target 110.00°, moment 6.733 (line 22.130), 1 solves 9 its, tissue kinetic 4.113e-4 J
+t 1.665: q 110.09° target 110.00°, moment 6.712 (line 22.124), 1 solves 19 its, tissue kinetic 5.675e-4 J
+t 1.670: q 110.09° target 110.00°, moment 6.702 (line 22.120), 1 solves 6 its, tissue kinetic 2.759e-4 J
+t 1.675: q 110.09° target 110.00°, moment 6.719 (line 22.118), 1 solves 5 its, tissue kinetic 4.522e-4 J
+t 1.680: q 110.10° target 110.00°, moment 6.699 (line 22.116), 1 solves 14 its, tissue kinetic 8.020e-4 J
+t 1.685: q 110.10° target 110.00°, moment 6.692 (line 22.118), 1 solves 7 its, tissue kinetic 7.359e-4 J
+t 1.690: q 110.10° target 110.00°, moment 6.727 (line 22.121), 1 solves 6 its, tissue kinetic 5.560e-4 J
+t 1.695: q 110.10° target 110.00°, moment 6.725 (line 22.123), 1 solves 6 its, tissue kinetic 4.652e-4 J
+t 1.700: q 110.10° target 110.00°, moment 6.691 (line 22.126), 1 solves 5 its, tissue kinetic 5.086e-4 J
+
+| tethered pair (first on second) | points | area | mean slip since the curl's start: largest (at), last | largest point's slip | net shear force: largest, last | sum of shear forces: largest | largest change of gap | bellies' shortening: first, second, difference |
+|---|---|---|---|---|---|---|---|---|
+| biceps_long on brachialis | 246 | 18.4 cm² | 17.9 mm (1.15 s), 17.8 mm | 34.2 mm | 0.533 N, 0.532 N | 0.551 N | 2.21 mm | 59.5 mm, 31.7 mm, 27.8 mm |
+| biceps_short on biceps_long | 5 | 0.4 cm² | 4.6 mm (0.40 s), 3.1 mm | 6.0 mm | 0.011 N, 0.009 N | 0.011 N | 1.88 mm | 49.1 mm, 59.5 mm, -10.4 mm |
+| biceps_short on brachialis | 140 | 6.5 cm² | 31.6 mm (1.50 s), 31.5 mm | 40.7 mm | 0.190 N, 0.189 N | 0.195 N | 1.68 mm | 49.1 mm, 31.7 mm, 17.4 mm |
+| brachioradialis on brachialis | 138 | 1.8 cm² | 9.4 mm (0.60 s), 4.8 mm | 19.4 mm | 0.055 N, 0.054 N | 0.055 N | 2.15 mm | 62.0 mm, 31.7 mm, 30.2 mm |
+| brachioradialis on extensor_carpi_radialis_longus | 291 | 3.8 cm² | 31.1 mm (1.70 s), 31.1 mm | 46.2 mm | 0.113 N, 0.113 N | 0.114 N | 2.05 mm | 62.0 mm, 11.1 mm, 50.9 mm |
+| pronator_teres on biceps_long | 1 | 0.5 cm² | 20.2 mm (1.05 s), 16.0 mm | 20.2 mm | 0.015 N, 0.015 N | 0.015 N | 0.94 mm | 1.8 mm, 59.5 mm, -57.7 mm |
+| pronator_teres on brachialis | 0 | -0.0 cm² | 0.0 mm (NaN s), 0.0 mm | 0.0 mm | 0.000 N, 0.000 N | 0.000 N | 0.00 mm | 1.8 mm, 31.7 mm, -29.9 mm |
+| pronator_teres on brachioradialis | 0 | -0.0 cm² | 0.0 mm (NaN s), 0.0 mm | 0.0 mm | 0.000 N, 0.000 N | 0.000 N | 0.00 mm | 1.8 mm, 62.0 mm, -60.1 mm |
+| triceps_lateral on triceps_long | 44 | 1.6 cm² | 2.4 mm (0.75 s), 1.8 mm | 6.3 mm | 0.025 N, 0.015 N | 0.041 N | 1.96 mm | -36.6 mm, -39.3 mm, 2.7 mm |
+| triceps_medial on triceps_long | 8 | 1.6 cm² | 13.3 mm (1.00 s), 12.8 mm | 17.6 mm | 0.047 N, 0.045 N | 0.048 N | 1.94 mm | -29.8 mm, -39.3 mm, 9.5 mm |
+| triceps_medial on triceps_lateral | 0 | -0.0 cm² | 0.0 mm (NaN s), 0.0 mm | 0.0 mm | 0.000 N, 0.000 N | 0.000 N | 0.00 mm | -29.8 mm, -36.6 mm, 6.8 mm |
+| extensor_carpi_radialis_brevis on extensor_carpi_radialis_longus | 378 | 17.0 cm² | 29.2 mm (1.05 s), 28.6 mm | 40.8 mm | 0.507 N, 0.506 N | 0.510 N | 0.69 mm | 5.4 mm, 11.1 mm, -5.6 mm |
+curl's work: searches 1111, iterations 18904, exact tried 0 (failed 0), positive steps 2432, shifted tried 39457 (failed 22535, steps 16922), reused steps 0, assemblies 20015, positive 2432, force-only evaluations 69019, line-search trials 69019, analyses 5088, factorisations 41889 in 3639.28 s; assemblies 4973.97 s, line-search trials 2650.01 s; iterations below 1 N 7407 (shapes below it reached by a switch 0), semismooth updates 0 (solves 0, active readings 0, cut back 0); fallback work: CG steps 2432 (3022 iterations), negative curvature met 2014, on the radius 0, curved steps 0, partial clampings 0 (factorised 0), blends 0 (factorised 0)
+near (curl): 1111 searches, 18904 iterations, 6957 begun below 1 N; steps lengthened so far 0
+near (curl) halving0: 277 searches (0 begun below 1 N), 4100 iterations, 1800 below 1 N; ended: balanced 43; energy 144; failed-start 90;
+near (curl) halving1: 180 searches (0 begun below 1 N), 4220 iterations, 1198 below 1 N; ended: balanced 29; energy 45; failed-start 106;
+near (curl) halving2: 212 searches (0 begun below 1 N), 7077 iterations, 2558 below 1 N; ended: balanced 64; energy 148;
+near (curl) start: 383 searches (0 begun below 1 N), 2981 iterations, 1088 below 1 N; ended: balanced 28; energy 78; failed-start 277;
+near (curl) update1: 47 searches (0 begun below 1 N), 406 iterations, 240 below 1 N; ended: balanced 20; energy 27;
+near (curl) update2: 8 searches (1 begun below 1 N), 92 iterations, 54 below 1 N; ended: balanced 3; energy 5;
+near (curl) update3: 4 searches (0 begun below 1 N), 28 iterations, 19 below 1 N; ended: balanced 1; energy 3;
+near (curl) steps Shifted: 6659 (96 %)
+near (curl) steps PositiveCg: 298 (4 %)
+near (curl): force after the step below a tenth 399 (6 %), a tenth to one 3033 (44 %), not lower 3525 (51 %); step cut 4056 (58 %); a contact switched over the step 0 (0 %); accepted by the slope, not the potential 0; predicted change below the potential's resolution 0
+
+cost of the curl: 340 steps of 5 ms in 14636 s (43.05 s a step); 383 tissue solves, 27.7 iterations a solve; peak memory 897 MB
+
+motion: largest distance from the target 1.38° during the lead-in, 1.19° from the start of the move on; at the end 0.10° from 110° and turning at 0.002 rad/s
+contact: deepest penetration of a contact point 0.40 mm into bone; 45 pairs of muscles kept apart, deepest 0.69 mm; deepest overlap of any two muscles' surfaces, outside their attachment zones, 0.70 mm (extensor_carpi_radialis_longus in extensor_carpi_radialis_brevis at 1.15 s)
+         among the pairs kept apart, deepest overlap of the surfaces 0.70 mm (extensor_carpi_radialis_longus in extensor_carpi_radialis_brevis at 1.15 s)
+         deepest in bone at a sample: 0.40 mm, brachialis in humerus at 0.33 s; contact pressures updated +22.5823 J of stored energy
+
+work: the tissue's joint force did 10.439 J on the skeleton, the line muscles beside the bodies 0.659 J, and joint damping took 0.6985 J; the skeleton gained 10.400 J (unaccounted +0.0001 J)
+      the active fibres delivered 14.357 J; the tissue's passive structures and contacts gained 1.925 J; fibres − (work on skeleton + stored) = +1.992 J
+      the updates of the contact pressures changed the stored energy in place by +21.6714 J during the curl; with that taken off the stored energy, fibres − (work on skeleton + stored) = +23.663 J
+      the tissue's own motion gained 0.0005 J of kinetic energy; fibres − (work on skeleton + stored + kinetic) = +1.991 J
+line model of the same muscles: largest distance from the target 0.022°, fibre work 10.864 J, damping loss 0.7051 J
+
+| time | target | tissue elbow | line model | moment wanted from the muscles | controller's estimate of the model's error | tissue moment | line muscles in the tissue elbow's state | line model's own moment |
+|---|---|---|---|---|---|---|---|---|
+| 0.20 s | 20.0° | 20.7° | 20.0° | -0.03 N·m | -0.95 N·m | +1.77 N·m | +2.25 N·m | +3.53 N·m |
+| 0.30 s | 20.8° | 20.5° | 20.8° | +9.01 N·m | -2.07 N·m | +5.79 N·m | +9.46 N·m | +5.11 N·m |
+| 0.40 s | 25.2° | 25.0° | 25.2° | +4.09 N·m | -2.17 N·m | +6.37 N·m | +7.13 N·m | +6.32 N·m |
+| 0.50 s | 34.7° | 34.9° | 34.7° | +9.01 N·m | -1.72 N·m | +6.32 N·m | +9.22 N·m | +7.29 N·m |
+| 0.60 s | 48.6° | 47.9° | 48.6° | +8.88 N·m | -3.51 N·m | +7.72 N·m | +12.01 N·m | +7.97 N·m |
+| 0.70 s | 65.0° | 64.1° | 65.0° | +10.23 N·m | -5.67 N·m | +7.09 N·m | +14.73 N·m | +8.00 N·m |
+| 0.80 s | 81.4° | 80.3° | 81.4° | +8.68 N·m | -8.34 N·m | +7.06 N·m | +16.47 N·m | +7.38 N·m |
+| 0.90 s | 95.3° | 94.5° | 95.3° | +7.16 N·m | -9.92 N·m | +5.90 N·m | +16.66 N·m | +6.35 N·m |
+| 1.00 s | 104.8° | 104.0° | 104.8° | +6.98 N·m | -11.54 N·m | +5.12 N·m | +18.00 N·m | +5.57 N·m |
+| 1.10 s | 109.2° | 108.3° | 109.2° | +7.30 N·m | -13.66 N·m | +5.54 N·m | +20.33 N·m | +5.69 N·m |
+| 1.20 s | 110.0° | 109.1° | 110.0° | +8.58 N·m | -15.46 N·m | +6.61 N·m | +23.17 N·m | +6.96 N·m |
+| 1.45 s | 110.0° | 110.0° | 110.0° | +7.07 N·m | -15.57 N·m | +6.62 N·m | +22.26 N·m | +7.11 N·m |
+| 1.70 s | 110.0° | 110.1° | 110.0° | +6.91 N·m | -15.48 N·m | +6.69 N·m | +22.13 N·m | +7.11 N·m |
+
+| muscle | activation halfway through the move: tissue elbow, line model | pull: body, its line muscle in the same state, line model's own | at the end: activation tissue, line | pull: body, line in the same state, line model's own |
+|---|---|---|---|---|
+| biceps_long | 0.353, 0.233 | 66.2 N, 69.7 N, 45.3 N | 0.376, 0.111 | 52.9 N, 111.2 N, 32.9 N |
+| biceps_short | 0.281, 0.183 | 28.2 N, 42.4 N, 27.0 N | 0.232, 0.072 | 47.6 N, 42.5 N, 13.1 N |
+| brachialis | 0.645, 0.349 | 238.2 N, 381.3 N, 202.8 N | 0.492, 0.159 | 171.9 N, 357.7 N, 115.6 N |
+| brachioradialis | 0.299, 0.132 | 34.3 N, 25.9 N, 12.0 N | 0.287, 0.114 | 44.1 N, 52.7 N, 20.9 N |
+| pronator_teres | 0.150, 0.064 | 25.3 N, 22.4 N, 9.5 N | 0.083, 0.039 | 18.7 N, 18.3 N, 8.7 N |
+| extensor_carpi_radialis_longus | 0.205, 0.078 | 33.1 N, 29.2 N, 11.2 N | 0.137, 0.049 | 25.5 N, 28.8 N, 10.4 N |
+| triceps_long | 0.010, 0.010 | 7.8 N, 6.6 N, 6.7 N | 0.010, 0.010 | 9.2 N, 5.7 N, 5.7 N |
+| triceps_lateral | 0.010, 0.010 | 21.0 N, 10.4 N, 10.4 N | 0.010, 0.010 | 42.3 N, 9.5 N, 9.5 N |
+| triceps_medial | 0.010, 0.010 | 5.4 N, 5.5 N, 5.5 N | 0.010, 0.010 | 7.4 N, 6.1 N, 6.1 N |
+| extensor_carpi_radialis_brevis | 0.075, 0.025 | 12.7 N, 10.2 N, 3.8 N | 0.034, 0.016 | 6.1 N, 5.7 N, 2.7 N |
+
+| body at the end (110.1°) | activation | pull | fibre force: active, passive, passive on the extrapolated curve | muscle volume beyond l 1.344 | longest l |
+|---|---|---|---|---|---|
+| biceps_long | 0.376 | 52.9 N | 72.6 N, 1.3 N, 1.0 N | 2.1 % (1.32 cm³) | 1.693 |
+PASSIVE CURVE EXTRAPOLATED: body biceps_long at the curl's end: 2.1 % of its muscle's volume (1.32 of 61.85 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.693; passive fibre force 1.3 N, of which 1.0 N (81 %) on the extrapolated curve
+| biceps_short | 0.232 | 47.6 N | 27.8 N, 0.3 N, 0.3 N | 0.4 % (0.18 cm³) | 1.734 |
+PASSIVE CURVE EXTRAPOLATED: body biceps_short at the curl's end: 0.4 % of its muscle's volume (0.18 of 44.81 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.734; passive fibre force 0.3 N, of which 0.3 N (94 %) on the extrapolated curve
+| brachialis | 0.492 | 171.9 N | 255.3 N, 8.8 N, 8.3 N | 1.3 % (1.61 cm³) | 1.824 |
+PASSIVE CURVE EXTRAPOLATED: body brachialis at the curl's end: 1.3 % of its muscle's volume (1.61 of 120.94 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.824; passive fibre force 8.8 N, of which 8.3 N (95 %) on the extrapolated curve
+| brachioradialis | 0.287 | 44.1 N | 43.7 N, 8.7 N, 8.6 N | 11.5 % (5.90 cm³) | 1.784 |
+PASSIVE CURVE EXTRAPOLATED: body brachioradialis at the curl's end: 11.5 % of its muscle's volume (5.90 of 51.13 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.784; passive fibre force 8.7 N, of which 8.6 N (99 %) on the extrapolated curve
+| pronator_teres | 0.083 | 18.7 N | 13.3 N, 10.6 N, 9.5 N | 19.9 % (4.79 cm³) | 1.774 |
+PASSIVE CURVE EXTRAPOLATED: body pronator_teres at the curl's end: 19.9 % of its muscle's volume (4.79 of 24.08 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.774; passive fibre force 10.6 N, of which 9.5 N (89 %) on the extrapolated curve
+| extensor_carpi_radialis_longus | 0.137 | 25.5 N | 18.6 N, 4.8 N, 4.5 N | 12.5 % (3.63 cm³) | 1.717 |
+PASSIVE CURVE EXTRAPOLATED: body extensor_carpi_radialis_longus at the curl's end: 12.5 % of its muscle's volume (3.63 of 28.98 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.717; passive fibre force 4.8 N, of which 4.5 N (93 %) on the extrapolated curve
+| triceps_long | 0.010 | 9.2 N | 5.2 N, 1.1 N, 0.1 N | 0.1 % (0.13 cm³) | 1.621 |
+PASSIVE CURVE EXTRAPOLATED: body triceps_long at the curl's end: 0.1 % of its muscle's volume (0.13 of 128.46 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.621; passive fibre force 1.1 N, of which 0.1 N (9 %) on the extrapolated curve
+| triceps_lateral | 0.010 | 42.3 N | 6.3 N, 6.9 N, 3.7 N | 3.2 % (3.86 cm³) | 1.778 |
+PASSIVE CURVE EXTRAPOLATED: body triceps_lateral at the curl's end: 3.2 % of its muscle's volume (3.86 of 121.55 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.778; passive fibre force 6.9 N, of which 3.7 N (54 %) on the extrapolated curve
+| triceps_medial | 0.010 | 7.4 N | 3.1 N, 2.3 N, 0.9 N | 1.4 % (0.93 cm³) | 1.642 |
+PASSIVE CURVE EXTRAPOLATED: body triceps_medial at the curl's end: 1.4 % of its muscle's volume (0.93 of 65.07 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.642; passive fibre force 2.3 N, of which 0.9 N (41 %) on the extrapolated curve
+| extensor_carpi_radialis_brevis | 0.034 | 6.1 N | 5.3 N, 0.6 N, 0.1 N | 0.6 % (0.11 cm³) | 1.688 |
+PASSIVE CURVE EXTRAPOLATED: body extensor_carpi_radialis_brevis at the curl's end: 0.6 % of its muscle's volume (0.11 of 17.22 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.688; passive fibre force 0.6 N, of which 0.1 N (24 %) on the extrapolated curve
+
+line muscles: largest difference of their elbow moment between the elbow's skeleton and the one with the forearm free 3.90e-14 N·m
+
+line muscles beside the bodies (21): their elbow moment from the move's start on -0.123 to +0.713 N·m; about the forearm's rotation (carried by the held joint) -0.170 to +0.480 N·m
+
+| line muscle | elbow moment, least to largest (N·m) | forearm-rotation moment, least to largest (N·m) | halfway: activation, tension, elbow, forearm | at the end: activation, tension, elbow, forearm |
+|---|---|---|---|---|
+| pronator_teres_ulnar | -0.0000 to +0.0000 | +0.0011 to +0.0026 | 0.021, 1.9 N, -0.0000, +0.0024 | 0.010, 0.9 N, +0.0000, +0.0011 |
+| pronator_quadratus | -0.0000 to +0.0000 | +0.0049 to +0.0334 | 0.058, 11.8 N, -0.0000, +0.0284 | 0.010, 2.0 N, +0.0000, +0.0049 |
+| supinator | -0.0000 to +0.0000 | -0.4043 to -0.0171 | 0.010, 2.1 N, -0.0000, -0.0171 | 0.058, 12.3 N, -0.0000, -0.0990 |
+| anconeus | -0.0153 to -0.0097 | +0.0000 to +0.0000 | 0.010, 1.4 N, -0.0148, +0.0000 | 0.010, 1.2 N, -0.0129, +0.0000 |
+| extensor_carpi_ulnaris | -0.0697 to -0.0040 | +0.0029 to +0.0389 | 0.010, 1.3 N, -0.0074, +0.0033 | 0.010, 1.2 N, -0.0040, +0.0029 |
+| extensor_carpi_ulnaris_ulnar | -0.0000 to +0.0000 | +0.0013 to +0.0108 | 0.018, 1.3 N, -0.0000, +0.0024 | 0.010, 0.7 N, +0.0000, +0.0013 |
+| flexor_carpi_radialis | +0.0283 to +0.5591 | +0.0170 to +0.2173 | 0.204, 43.4 N, +0.5271, +0.1990 | 0.051, 15.5 N, +0.1711, +0.0720 |
+| flexor_carpi_ulnaris | -0.0119 to +0.0481 | +0.0062 to +0.0237 | 0.029, 5.3 N, +0.0084, +0.0182 | 0.010, 2.1 N, +0.0175, +0.0071 |
+| flexor_carpi_ulnaris_ulnar | -0.0000 to +0.0000 | +0.0055 to +0.0132 | 0.015, 2.4 N, -0.0000, +0.0083 | 0.010, 1.6 N, +0.0000, +0.0055 |
+| palmaris_longus | +0.0039 to +0.0347 | +0.0033 to +0.0144 | 0.050, 3.0 N, +0.0318, +0.0120 | 0.018, 1.4 N, +0.0160, +0.0058 |
+| flexor_digitorum_superficialis | +0.0021 to +0.1289 | +0.0520 to +0.1537 | 0.161, 46.7 N, +0.1256, +0.1326 | 0.065, 19.0 N, +0.0738, +0.0529 |
+| flexor_digitorum_superficialis_radial | -0.0000 to +0.0000 | -0.0000 to +0.0000 | 0.021, 2.1 N, -0.0000, +0.0000 | 0.028, 2.8 N, +0.0000, +0.0000 |
+| flexor_digitorum_profundus | -0.0000 to +0.0000 | +0.0319 to +0.0856 | 0.099, 45.2 N, -0.0000, +0.0474 | 0.071, 32.3 N, +0.0000, +0.0339 |
+| flexor_pollicis_longus | -0.0000 to +0.0000 | -0.0000 to +0.0000 | 0.010, 1.5 N, -0.0000, -0.0000 | 0.015, 2.3 N, +0.0000, +0.0000 |
+| extensor_digitorum | -0.0637 to -0.0006 | +0.0010 to +0.0098 | 0.010, 2.2 N, -0.0049, +0.0010 | 0.010, 2.1 N, -0.0006, +0.0012 |
+| extensor_digiti_minimi | -0.0015 to -0.0001 | +0.0002 to +0.0003 | 0.010, 0.5 N, -0.0012, +0.0003 | 0.010, 0.5 N, -0.0001, +0.0002 |
+| extensor_indicis | -0.0000 to +0.0000 | -0.0034 to -0.0009 | 0.010, 0.4 N, -0.0000, -0.0009 | 0.010, 0.4 N, +0.0000, -0.0009 |
+| extensor_pollicis_longus | -0.0000 to +0.0000 | -0.0251 to -0.0019 | 0.010, 0.6 N, -0.0000, -0.0019 | 0.020, 1.2 N, +0.0000, -0.0037 |
+| extensor_pollicis_brevis | -0.0000 to +0.0000 | -0.0000 to +0.0000 | 0.026, 1.5 N, -0.0000, -0.0000 | 0.017, 1.0 N, +0.0000, +0.0000 |
+| abductor_pollicis_longus | -0.0000 to +0.0000 | -0.0000 to +0.0000 | 0.019, 2.7 N, -0.0000, -0.0000 | 0.022, 3.2 N, +0.0000, +0.0000 |
+| interossei | -0.0000 to +0.0000 | -0.0000 to +0.0000 | 0.044, 23.8 N, +0.0000, +0.0000 | 0.035, 18.5 N, -0.0000, +0.0000 |
+
+wrist balance (Balanced in the controller): the moment a held wrist carries, largest from the move's start: flexion -0.749 N·m, deviation +0.354 N·m
+| time | elbow | muscles' wrist moment: flexion, deviation (N·m) | needed to hold the hand still | carried by a held wrist |
+|---|---|---|---|---|
+| 0.20 s | 20.7° | +0.354, -0.095 | +0.886, -0.204 | +0.531, -0.109 |
+| 0.70 s | 64.1° | +1.661, -0.689 | +1.085, -0.361 | -0.576, +0.327 |
+| 1.20 s | 109.1° | +0.819, -0.464 | +0.650, -0.428 | -0.169, +0.036 |
+| 1.70 s | 110.1° | +0.604, -0.421 | +0.635, -0.428 | +0.031, -0.006 |
+
+| time | elbow | biceps long head: activation, thickness | brachialis: activation, thickness |
+|---|---|---|---|
+| 0.00 s | 20.0° | 0.020, 28.3 mm | 0.020, 26.1 mm |
+| 0.25 s | 20.9° | 0.104, 28.5 mm | 0.251, 30.0 mm |
+| 0.50 s | 34.9° | 0.274, 27.7 mm | 0.572, 33.5 mm |
+| 0.75 s | 72.2° | 0.377, 30.6 mm | 0.651, 41.8 mm |
+| 1.00 s | 104.0° | 0.352, 32.1 mm | 0.488, 30.1 mm |
+| 1.25 s | 109.2° | 0.400, 32.0 mm | 0.527, 29.4 mm |
+| 1.50 s | 110.0° | 0.382, 32.0 mm | 0.501, 29.0 mm |
+
+| frame | muscle | cubes | inverted | nearly inverted (volume ratio under 0.2) | smallest volume ratio | distortion: median, 99th percentile, largest | distorted (over 2) | fibre angle to the muscle's line: reference, now (mean) | now: 10th, 50th, 90th percentile | fibre angle to the tendon's direction: reference, now |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 20.0° | biceps_long | 377 | 0 | 15 | 0.021 | 1.23, 4.73, 120.01 | 64 | 3.7°, 3.5° | 1.4°, 3.0°, 6.0° | 0.8°, 0.9° |
+| 20.0° | biceps_short | 316 | 0 | 26 | 0.016 | 1.95, 26.90, 182.33 | 180 | 4.2°, 6.2° | 1.7°, 4.5°, 13.5° | 1.3°, 1.5° |
+| 20.0° | brachialis | 579 | 0 | 43 | 0.004 | 2.16, 12.15, 820.13 | 385 | 29.9°, 30.7° | 5.9°, 25.3°, 62.3° | 5.6°, 7.3° |
+| 20.0° | brachioradialis | 334 | 0 | 47 | 0.006 | 1.49, 63.63, 1090.90 | 162 | 6.1°, 7.5° | 1.0°, 2.7°, 17.4° | 1.7°, 2.2° |
+| 20.0° | pronator_teres | 182 | 0 | 26 | 0.024 | 2.84, 60.89, 399.99 | 151 | 15.5°, 18.8° | 2.7°, 10.0°, 50.0° | 0.0°, 0.0° |
+| 20.0° | extensor_carpi_radialis_longus | 237 | 0 | 28 | 0.007 | 2.18, 65.73, 392.28 | 164 | 8.5°, 11.2° | 1.4°, 3.9°, 29.9° | 5.1°, 6.2° |
+| 20.0° | triceps_long | 552 | 0 | 24 | 0.021 | 1.60, 9.48, 178.89 | 200 | 12.3°, 12.4° | 3.1°, 8.6°, 28.7° | 0.0°, 0.0° |
+| 20.0° | triceps_lateral | 524 | 0 | 27 | 0.003 | 1.94, 23.62, 1502.43 | 265 | 29.5°, 28.3° | 7.2°, 22.4°, 61.7° | 0.0°, 0.0° |
+| 20.0° | triceps_medial | 318 | 0 | 24 | 0.003 | 2.15, 29.11, 431.80 | 210 | 59.6°, 62.3° | 36.0°, 62.6°, 85.7° | 0.0°, 0.0° |
+| 20.0° | extensor_carpi_radialis_brevis | 1280 | 0 | 38 | 0.008 | 1.92, 5.08, 225.08 | 679 | 4.6°, 5.3° | 0.8°, 2.5°, 9.4° | 0.0°, 0.0° |
+| 110.0° | biceps_long | 377 | 0 | 33 | 0.004 | 4.31, 64.41, 1108.88 | 318 | 3.7°, 9.4° | 2.8°, 8.2°, 16.7° | 0.8°, 1.9° |
+| 110.0° | biceps_short | 316 | 0 | 46 | 0.005 | 4.54, 185.43, 922.77 | 280 | 4.2°, 16.0° | 4.8°, 13.2°, 28.3° | 1.3°, 2.7° |
+| 110.0° | brachialis | 579 | 0 | 83 | 0.000 | 5.47, 369.59, 25375.64 | 522 | 29.9°, 43.7° | 12.5°, 44.0°, 79.3° | 5.6°, 8.9° |
+| 110.0° | brachioradialis | 334 | 0 | 60 | 0.005 | 5.78, 426.98, 1669.11 | 302 | 6.1°, 14.3° | 3.4°, 9.1°, 35.4° | 1.7°, 3.7° |
+| 110.0° | pronator_teres | 182 | 0 | 41 | 0.005 | 6.32, 163.69, 1491.35 | 169 | 15.5°, 23.5° | 2.3°, 12.8°, 63.8° | 0.0°, 0.0° |
+| 110.0° | extensor_carpi_radialis_longus | 237 | 0 | 45 | 0.016 | 4.67, 314.84, 855.65 | 213 | 8.5°, 19.8° | 4.1°, 11.4°, 67.1° | 5.1°, 6.6° |
+| 110.0° | triceps_long | 552 | 0 | 31 | 0.013 | 1.84, 7.08, 387.93 | 260 | 12.3°, 11.1° | 3.0°, 7.2°, 24.9° | 0.0°, 0.0° |
+| 110.0° | triceps_lateral | 524 | 0 | 33 | 0.006 | 2.58, 23.09, 1103.09 | 409 | 29.5°, 24.0° | 3.7°, 15.6°, 59.8° | 0.0°, 0.0° |
+| 110.0° | triceps_medial | 318 | 0 | 26 | 0.013 | 2.74, 33.92, 432.84 | 241 | 59.6°, 57.8° | 30.9°, 58.2°, 84.0° | 0.0°, 0.0° |
+| 110.0° | extensor_carpi_radialis_brevis | 1280 | 0 | 43 | 0.001 | 2.22, 6.59, 1153.07 | 947 | 4.6°, 6.1° | 1.2°, 3.3°, 12.2° | 0.0°, 0.0° |
+
+Bone strain and hand-position error budget (rigid bones; beam post-processor, bone rounds 1-4), soft / central / stiff:
+  humerus peak shaft strain: 940 / 596 / 452 µε (central at 0.35 s; 30 % of the 2000 µε in vivo ceiling)
+  forearm peak shaft strain: -1343 / -951 / -751 µε (central in the ulna at 0.35 s; 48 % of the ceiling)
+  hand error (grip displaced from where rigid bones put it), peak: 11.29 / 6.64 / 4.39 mm (central at 0.00 s)
+  hand error at the end (1.70 s): 6.12 / 3.57 / 1.28 mm
+  rotation across the humerus / forearm, peak: 1.00 / 0.59 / 0.38 ° / 2.23 / 1.79 / 0.72 °; forearm twist (the bones joined as a frame, pronation held at its joint; bone rounds 3-4) -2.18 / -1.78 / -0.56 °
+
+recording: 35 frames of 10289 vertices, 2174333 bytes, position step 8.4 µm
+written to /tmp/st8_scratch/staged-forearm-curl.kenrun
+whole run 15548 s
+
+MET: the elbow peaks at 110.1° and ends within 0.1° of 110° with 2 kg.
+fascia at the end:
+  brachial fascia (body 10): 776 nodes, 1484 triangles, 583.8 cm², 81 bound to bone, built stretched 1.0013–1.0054 round the limb
+  membrane 10 on biceps_long: 70 points, 62.1 cm²; pressure mean 50.55 mmHg, largest 795.43 mmHg; largest slip 64.59 mm, largest gap 8.058 mm
+  membrane 10 on biceps_short: 77 points, 56.0 cm²; pressure mean 26.57 mmHg, largest 446.30 mmHg; largest slip 66.10 mm, largest gap 7.448 mm
+  membrane 10 on brachialis: 103 points, 81.5 cm²; pressure mean 6.70 mmHg, largest 115.15 mmHg; largest slip 62.90 mm, largest gap 8.377 mm
+  membrane 10 on brachioradialis: 20 points, 8.8 cm²; pressure mean -0.00 mmHg, largest -0.00 mmHg; largest slip 44.03 mm, largest gap 7.310 mm
+  membrane 10 on extensor_carpi_radialis_longus: 5 points, 1.8 cm²; pressure mean 39.86 mmHg, largest 232.31 mmHg; largest slip 2.49 mm, largest gap 1.009 mm
+  membrane 10 on triceps_long: 131 points, 127.8 cm²; pressure mean 3.97 mmHg, largest 157.78 mmHg; largest slip 44.69 mm, largest gap 7.567 mm
+  membrane 10 on triceps_lateral: 144 points, 79.1 cm²; pressure mean 5.26 mmHg, largest 148.30 mmHg; largest slip 46.13 mm, largest gap 7.877 mm
+  membrane 10 on triceps_medial: 23 points, 13.2 cm²; pressure mean 12.62 mmHg, largest 202.94 mmHg; largest slip 28.41 mm, largest gap 5.836 mm
+test measure_the_tissue_elbow_curling_a_two_kilogram_weight ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 15547.68s
+
+== finished 2026-12-02T06:49:01Z

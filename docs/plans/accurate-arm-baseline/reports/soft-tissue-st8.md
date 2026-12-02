@@ -145,4 +145,71 @@ default since ST4), and its side force is a reading to compare, not a load to im
 across the limb, is now the comparison: the forearm agrees, the upper arm's excess is part of section 1's fault. No
 default changed. The free probe is kept as a documented sensitivity; it gives no reading.
 
-(sections 3 to 7 follow)
+## 3. The arm's own membranous layer (task 3)
+
+### 3.1 The monitor
+
+`SharedInterface::health` (new, `crates/biomech/src/tissue/interface.rs`) reads an interface against the surface it
+lies on by a closest-point search with no reach: the points left unpaired, the drift of each held plane from the true
+closest point, and the deepest point through the surface. It is ST7's block monitor moved into the solver (the probe
+block now uses it), and `CoupledTissue::slide_health` reads every membrane and layer slide of the arm with it. The test
+`tissue_soft.rs` (`membranous_health`) reads the sleeve's membranous layer both ways: the superficial fat's bottom
+against the deep fat's top as the solver holds it, and the deep fat's top against the superficial fat's bottom (a
+monitor never in the energy), with the largest slip across the layer (`SharedInterface::tractions`). A crossing over
+ST7's 0.1 mm, or an unpaired point, is a fault. `SleeveFacts::faces` now records the ring mesh the monitor needs.
+
+### 3.2 The held planes in the arm (`out/sweep_membranous.txt`)
+
+`measure_the_skin_and_fat_on_a_passive_sweep`, `TISSUE_SOFT=skin` (ST4's sleeve: held planes, renewed at the start of
+every solve, reach half a cube edge, one way), the tissue elbow at 8 mm cubes, resting activations, turned by hand.
+
+| State | Largest slip | Held planes' drift | Unpaired | Crossed: superficial through deep | Crossed: deep through superficial |
+|---|---|---|---|---|---|
+| as built | 0 | 0 | 0 | 0 | 0 |
+| **first balance** at 12° (the bodies pushed out of 3.6 mm of overlap with bone) | 6.29 mm | **1.93 mm** | 0 | **1.82 mm** | **2.86 mm** |
+| one solve later, still at 12° | 7.15 mm | 0.73 mm | 0 | 0.36 mm | 2.64 mm |
+| extended to 0° (seven solves of 2°) | 8.94 mm | 0.38 mm | 0 | 0.31 mm | **3.84 mm** |
+
+**ST7's fault 1 is in the arm, and not only under motion: the first balance already crosses.** The membranous layer
+slides 6–9 mm (the arm's skin and superficial fat bound at the sleeve's ends, the deep fat bonded to bodies that move),
+the held planes drift up to 1.9 mm, and the deep fat passes up through the superficial fat by up to 3.8 mm. A sweep to
+30° was stopped after 2 h 24 min (about 70 minutes a pose on the shared machine); the extension to 0° already shows the
+fault growing with the motion.
+
+### 3.3 ST7's fix in the arm (staged: `TISSUE_SOFT` items `membranous:searched`, `membranous:folds`, `membranous:unguarded`)
+
+`CoupledTissue::add_searched_layer_slide` (new, `coupled/layers.rs`): the closest point searched in every evaluation
+of the energy, never let go, never renewed between solves (`hold_slides` now skips such slides), with an optional
+`LayerGuard`, the lower side's nodes kept out of the upper side by frictionless contact beyond 50 μm
+(`tissue_soft::MEMBRANOUS_GUARD`, ST7's judged `LAYER_GUARD`). The sleeve takes it through the new
+`SoftParts::membranous` ([`MembranousPairing`]); the default stays ST4's held planes.
+
+| Pairing | First balance | Crossed (superficial through deep / deep through superficial) |
+|---|---|---|
+| searched, with the guard, no folds (`membranous:searched`) | **no balance**: 81 iterations, residual 10.0 N | — |
+| searched, with the guard and the folds' stiffness (`membranous:folds`) | **no balance**: 71 iterations, residual 4.5 N | — |
+| searched, no guard, folds (`membranous:unguarded`, a sensitivity) | balanced (905 s; held planes 460 s) | **0.004** / **2.87 mm** — fault |
+
+- **Searched inside the energy, the tie holds**: the superficial fat no longer passes into the deep fat (0.004 mm against
+  1.82).
+- **But the tie is one-way**, as ST7 found on the probe block: the deep fat's folds pass up through the superficial fat
+  by 2.9 mm.
+- **With the guard, the arm's first balance is not found**, with or without the folds' stiffness. The first balance is
+  the arm's largest settle (the bodies pushed out of 3.6 mm of bone), and the guard must push 2.9 mm of crossed fat back
+  while the bodies move. ST7's block never started from such a settle.
+
+So `folds` stays opt-in (it did not rescue the balance), and neither pairing is a default: the held planes cross,
+and the fix does not yet balance in the arm.
+
+### 3.4 Not run
+
+- **The forearm's rotation** (`measure_the_membranous_layer_through_the_forearms_rotation`, new: the tissue arm with
+  every joint held but the forearm's rotation, turned by hand from the reference to the coordinate's two ends and back,
+  the membranous layer read at every solve). Not run: the held planes fail at the first balance, before any rotation,
+  and the searched pairing with its guard has no first balance to start from; at about an hour a pose on the shared
+  machine the time went to task 4.
+- **The staged skin and fat curl.** With the membranous layer crossing at the first balance, a curl with
+  `TISSUE_SOFT=skin` would rest on a fault, and no pairing that holds the layer apart balances yet. Its effect on the curl
+  is therefore not reported: **the skin cannot become a default until the membranous layer balances without crossing.**
+
+(sections 4 to 7 follow)
