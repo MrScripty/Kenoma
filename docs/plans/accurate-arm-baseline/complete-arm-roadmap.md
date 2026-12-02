@@ -497,3 +497,9 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - The fibres alone are slack through mid-range; the matrix's shear holds the moment.
   - Mesh: second-order convergence over four meshes; the committed 72 × 18 reads 15–19 % high.
   - Next for the capsule: the capsule's transverse and shear response at small strain, and an unfolded reference (data requests 1.C2). Until then the lines stay (flagged) and both membranes stay off.
+- **Own-mesh stage 9, the shoulder's measured sites on by default, 2026-12-02** (`reports/ownmesh-stage9.md`).
+  - `[shoulder_sites]` `shaft`, `head` and `origins` on (with `capsule`), after a whole-workspace run on `shoulder-only-sites`. Gains: the deposit's shaft insertions and Moatshe's distances pass. Honest failures, traced: Ackland's teres minor and upper subscapularis signs (fault passes removed) and pectoralis major's abduction over the 20 mm line (a one-point origin on the measured insertion). Model-own quotes re-pinned.
+  - New measured check: the olecranon's reach against the nine MULTIS donors (33.4 mm at 30°, sexes equal); the atlas fails it (26.3 mm, z −2.66). Murray's triceps pass is marked as a fault pass.
+  - `headless::every_lab_renders_as_a_whole_window` fixed (a slider's snap to its step was taken for an edit and restarted the vein lab).
+  - **Still staged:** `arm_origins`, until tissue round T23 has merged (then OM8's re-pins and the curl re-recorded).
+  - **Next:** `arm_origins` after T23; a held course for teres minor and the upper subscapularis once measured (1.OM8, 1.OM9); pectoralis major's origins as areas; the set's shoulder (pooled adduction, the anterior band) at its switch-over.

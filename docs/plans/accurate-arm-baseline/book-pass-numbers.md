@@ -3768,3 +3768,17 @@ For the book lane (not done here):
 - **`solving/linear-systems.md`, new subsection "Contact on the card"** (written in the lane): the bones' contact, the muscles kept apart and the filler's tethers on the card; 51,600 points read against the bones' grids and 9,300 planes an evaluation, about 60 and 200 pressing, about 900 tethered points; one byte per point back; the bones' and planes' energy, forces and blocks the CPU's to the last digit, the tethers' to the last digit of `tanh`, `exp`, `log1p`; on the curl's first 12 steps an assembly 40–54 ms instead of 70–83, an iteration 148–209 ms instead of 174–272 (10–25 % less); back to the CPU per iteration about 5 MB more (the blocks between bodies), out about 1 MB less. Base `95611bac`, 45 W, CPU contended. Re-check if the machine, the model or the back end changes.
 - `solving/two-runs.md` could add the kept-pair contact check's spread across runs (CPU 0.40–1.30 mm, GPU 0.40–1.23 mm over four bases): a failure of that check on one run is a stalled pressure update, not a property of the back end (report section 1).
 - No other chapter number changed.
+
+## OM9 — own-mesh stage 9 (the shoulder's measured sites on by default; the olecranon's reach check; `reports/ownmesh-stage9.md`)
+
+**Done:**
+- **`arm/anatomy.md`**: the measured-sites paragraph's heading and its "staged" sentence (now the default; `arm_origins` still staged); a new paragraph *What changed in own-mesh stage 9* (the two measured gains, the three honest Ackland failures and why); *Try it* step 4 (25.51 / 20.68 mm; every textbook adductor on the negative side: subscapularis −1.400 / −2.187 / −10.80, latissimus superior −17.12, deltoid −30.49 / −13.78) and step 5 (latissimus inward; deltoid spinal −41.11 mm, 1.87 × the next); *Check against measurement* (four wrong signs, twelve over 20 mm).
+- **`arm/scaling.md`**: the table's shoulder columns (M1–M5 and the mean, 0.73 / 1.25); step 2 (0.60–0.97, 1.17–1.35); *What the table shows* (twelve of 34).
+- **`muscle/whole-arm-1d.md`**: *Leverage at the shoulder* (four wrong signs, twelve over 20 mm, the values, a paragraph on why); *Try it* step 9 (6.525 / 22.08 / 6.614 / −1.937 mm); *Strength at the shoulder* (0.70 / 1.10; pooled 0.93 / 1.15); Ward's sarcomere ranges; the held kilogram's paragraphs (11.40 / 10.53 J, infraspinatus 0.57, middle deltoid 0.40; stretching 0.23°, 11.94 / 11.07 / 0.46 J); the summary bullet.
+- **`arm/shoulder-girdle.md`** *Strength* and **`arm/limits.md`**'s shoulder bullet: the ratios re-read on the new default (they were older than the model before this round; both given).
+
+**Still to do:**
+- `muscle/whole-arm-1d.md` *Strength at the shoulder*: "The front part of the model's deltoid has 7.6 mm of leverage for raising the arm sideways at that height" was not re-read (the abduction lever at 60°).
+- **When `arm_origins` is flipped:** OM8's list stands unchanged (`arm.rs`, `arm_catchup.rs`, `arm_part.rs`, `joints.rs`, the weight curl's worked example; book pass "OM8").
+- **On adoption of the set:** `atlas_arm`'s olecranon-reach check is expected to pass (the mean olecranon 33.7 mm) and Murray's triceps check to fail; the chapters that quote the triceps check as passing should then say so.
+- The glossary could gain *fault pass* if a pass adds it.
