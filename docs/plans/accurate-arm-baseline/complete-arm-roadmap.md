@@ -503,3 +503,9 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - `headless::every_lab_renders_as_a_whole_window` fixed (a slider's snap to its step was taken for an edit and restarted the vein lab).
   - **Still staged:** `arm_origins`, until tissue round T23 has merged (then OM8's re-pins and the curl re-recorded).
   - **Next:** `arm_origins` after T23; a held course for teres minor and the upper subscapularis once measured (1.OM8, 1.OM9); pectoralis major's origins as areas; the set's shoulder (pooled adduction, the anterior band) at its switch-over.
+- **Own-mesh stage 10, Ackland one by one and pectoralis major's fans, 2026-12-02** (`reports/ownmesh-stage10.md`).
+  - Ackland re-read in full: angles and levers are glenohumeral, the scapulohumeral parts' pulleys rode with the scapula (so the fixed girdle is the like-for-like reading; the aggregate moving-girdle test is not), the trunk muscles' lines came from Garner and Pandy's model; six SDs printed (2.1–3.5 mm).
+  - New: `ackland_parts`, the 34 comparisons one test each against two of Ackland's SDs (the largest printed for the 28 without one): 16 pass, 18 fail, each traced in its doc comment. The aggregate tests unchanged.
+  - Pectoralis major's three parts are fans (3, 3, 2 lines) from the deposit's element origins (`trunk_origins`, on by default after the variant run): the lower part's abduction now passes; no measured loss; the middle part still 18 mm over at 41° (the one-point origin was not the main cause). Model-own quotes re-pinned.
+  - **Still staged:** `arm_origins` (T23 not merged).
+  - **Next:** `arm_origins` after T23; a like-for-like replacement of the aggregate moving-girdle Ackland test (lead's decision); Garner and Pandy's lines or pectoralis levers measured on the specimens' own fibres (1.OM10); OM6's blockers 2a, 4 and 6 on the set.

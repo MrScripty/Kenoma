@@ -1322,6 +1322,239 @@ impl Winding {
         )
     }
 }
+/// Own-mesh stage 10: the muscle's fan, when its stage is on.
+fn active_fan<'a>(muscle: &'a MuscleSpec, spec: &Spec) -> Option<&'a crate::spec::FanSpec> {
+    muscle
+        .fan
+        .as_ref()
+        .filter(|fan| spec.shoulder_stage(&fan.stage))
+}
+
+/// A fan's origins: each line's place from the jugular notch `ij` by the
+/// thorax's breadth |IJ − AC| in the fan's frame (world axes: x forward,
+/// y up, z right), put on the bone's nearest point; with how far that moved
+/// it, metres.
+fn fan_origins(
+    fan: &crate::spec::FanSpec,
+    ij: &Vector3<f64>,
+    ac: &Vector3<f64>,
+    bone: &Bone,
+) -> Result<Vec<(Vector3<f64>, f64)>, String> {
+    if fan.lines.is_empty() {
+        return Err("a fan needs at least one line".into());
+    }
+    let breadth = (ac - ij).norm();
+    let axes = match fan.frame {
+        // Right, up, back.
+        crate::spec::FanFrame::Thorax => [Vector3::z(), Vector3::y(), -Vector3::x()],
+        // Along the notch to AC, up made square to it, back = along × up.
+        crate::spec::FanFrame::Clavicle => {
+            let along = (ac - ij).normalize();
+            let up = (Vector3::y() - along * along.y).normalize();
+            [along, up, along.cross(&up)]
+        }
+    };
+    fan.lines
+        .iter()
+        .map(|line| {
+            let wanted = ij + (axes[0] * line[0] + axes[1] * line[1] + axes[2] * line[2]) * breadth;
+            let at = bone
+                .closest(&wanted)
+                .ok_or_else(|| format!("the {} has no surface", fan.bone))?;
+            Ok((at, (at - wanted).norm()))
+        })
+        .collect()
+}
+
+/// The same cylinder passed the other way round: a path's span reversed
+/// turns the same amount the other way about the axis, so its sense flips
+/// and its turn is counted from the same value.
+fn reversed_wrap(wrap: &WrapDefinition, least: Option<f64>) -> Result<WrapDefinition, String> {
+    let mut wrap = wrap.clone();
+    match &mut wrap.surface {
+        WrapSurface::Cylinder {
+            sense, least_turn, ..
+        } => {
+            *sense = match sense {
+                WrapSense::Positive => WrapSense::Negative,
+                WrapSense::Negative => WrapSense::Positive,
+                WrapSense::Shortest => WrapSense::Shortest,
+            };
+            if let Some(least) = least {
+                *least_turn = round(least);
+            }
+        }
+        _ => return Err("a fan's path may pass round a cylinder only".into()),
+    }
+    Ok(wrap)
+}
+
+/// Own-mesh stage 10: the parts that make a path from `origins[main]` to the
+/// insertion (`points`, `wraps`) the mean of the fan's lines, each line
+/// taking an equal share of the force: the path's own line taken back by
+/// all but its share, and each other line from the insertion back to its
+/// origin, round the same shaft with the turn measured for that line over
+/// the shoulder's rotation. The construction is checked: the path with its
+/// parts is as long as the mean of the lines, drawn alone, in poses over
+/// the shoulder's range.
+fn fan_parts(
+    muscle: &MuscleSpec,
+    points: &[PointDefinition],
+    wraps: &[WrapDefinition],
+    origins: &[PointDefinition],
+    main: usize,
+    rig: &Rig,
+) -> Result<Vec<biomech_arm::definition::PathPartDefinition>, BuildError> {
+    use biomech_arm::definition::PathPartDefinition;
+    let fail = |message: &str| spec_error(muscle, format!("its fan: {message}"));
+    let [_, insertion] = points else {
+        return Err(fail(
+            "the path must run from the origin to the insertion alone",
+        ));
+    };
+    let [shaft] = wraps else {
+        return Err(fail("the path must pass round one shaft"));
+    };
+    let passes = muscle
+        .wraps
+        .iter()
+        .find(|w| w.surface == WrapKind::Shaft && w.about == Some(End::Insertion))
+        .and_then(|w| w.passes)
+        .ok_or_else(|| fail("its shaft must be about the insertion"))?;
+    let WrapSurface::Cylinder {
+        point, axis, sense, ..
+    } = &shaft.surface
+    else {
+        return Err(fail("the shaft must be a cylinder"));
+    };
+    let way = match sense {
+        WrapSense::Positive => 1.0,
+        WrapSense::Negative => -1.0,
+        WrapSense::Shortest => return Err(fail("the shaft's sense must be set")),
+    };
+    let rotation = rig
+        .arm
+        .coordinate("shoulder_rotation")
+        .ok_or_else(|| fail("no shoulder rotation"))?;
+    let (point, axis) = (Vector3::from(*point), Vector3::from(*axis));
+    let passed = side(passes);
+    let share = 1.0 / origins.len() as f64;
+    let mut parts = Vec::new();
+    let mut lines = Vec::new();
+    for (k, origin) in origins.iter().enumerate() {
+        let winding = Winding::measure(
+            rig,
+            &Wound {
+                body: &shaft.body,
+                point: &point,
+                axis: &axis,
+                ends: (origin, insertion),
+                passed: &passed,
+            },
+            Some(way),
+            &[rotation],
+        )?
+        .ok_or_else(|| fail("no turn round the shaft"))?;
+        let mut forward = shaft.clone();
+        if let WrapSurface::Cylinder { least_turn, .. } = &mut forward.surface {
+            *least_turn = round(winding.least_turn);
+        }
+        lines.push((vec![origin.clone(), insertion.clone()], forward));
+        if k == main {
+            parts.insert(
+                0,
+                PathPartDefinition {
+                    share: -(1.0 - share),
+                    offset: 0.0,
+                    relative: false,
+                    points: vec![insertion.clone(), origin.clone()],
+                    wraps: vec![reversed_wrap(shaft, None).map_err(|m| fail(&m))?],
+                    note: format!(
+                        "the path's own line (fan line {}) taken back by all but its share",
+                        k + 1
+                    ),
+                },
+            );
+        } else {
+            parts.push(PathPartDefinition {
+                share,
+                offset: 0.0,
+                relative: false,
+                points: vec![insertion.clone(), origin.clone()],
+                wraps: vec![reversed_wrap(shaft, Some(winding.least_turn)).map_err(|m| fail(&m))?],
+                note: format!("fan line {}, from the insertion back to its origin", k + 1),
+            });
+        }
+    }
+    // The check: the fan against its lines drawn alone.
+    let dummy = |name: String, points, wraps, parts| MuscleDefinition {
+        name,
+        peak_force: 1.0,
+        optimal_fibre_length: 0.1,
+        tendon_slack_length: 0.1,
+        pennation: 0.0,
+        tendon_strain_at_peak_force: 0.033,
+        points,
+        wraps,
+        provenance: Vec::new(),
+        parts,
+        slack_end: None,
+    };
+    let mut trial = rig.arm.definition.clone();
+    trial.muscles = vec![dummy(
+        "fan".into(),
+        points.to_vec(),
+        wraps.to_vec(),
+        parts.clone(),
+    )];
+    for (k, (line, wrap)) in lines.into_iter().enumerate() {
+        trial
+            .muscles
+            .push(dummy(format!("line {k}"), line, vec![wrap], Vec::new()));
+    }
+    let arm = Arm::assemble(trial, Tendon::Rigid)?;
+    let coordinate = |name: &str| arm.coordinate(name).ok_or_else(|| fail("no shoulder"));
+    let (flexion, abduction) = (
+        coordinate("shoulder_flexion")?,
+        coordinate("shoulder_abduction")?,
+    );
+    for (f, a, r) in [
+        (0.0, 0.0, 0.0),
+        (0.0, 60.0, 0.0),
+        (0.0, 120.0, 0.0),
+        (60.0, 0.0, 0.0),
+        (120.0, 0.0, 0.0),
+        (30.0, 40.0, -60.0),
+        (30.0, 40.0, 60.0),
+    ] {
+        let mut q = arm.reference_pose();
+        for (index, degrees) in [(flexion, f), (abduction, a), (rotation, r)] {
+            q[index] = f64::to_radians(degrees);
+        }
+        let length = |k: usize| -> Result<f64, BuildError> {
+            Ok(arm.model.muscles()[k]
+                .path
+                .state(arm.model.skeleton(), &q)
+                .map_err(|error| fail(&format!("{error}")))?
+                .length)
+        };
+        let fan = length(0)?;
+        let mut mean = 0.0;
+        for k in 1..arm.model.muscles().len() {
+            mean += length(k)? * share;
+        }
+        if (fan - mean).abs() > 1e-9 {
+            return Err(fail(&format!(
+                "{:.4} mm long against its lines' mean {:.4} mm at flexion {f}°, abduction {a}°, \
+                 rotation {r}°",
+                fan * 1e3,
+                mean * 1e3
+            )));
+        }
+    }
+    Ok(parts)
+}
+
 /// The world direction of a side of the limb in the atlas pose.
 fn side(side: Side) -> Vector3<f64> {
     match side {
@@ -1594,6 +1827,26 @@ pub fn build(
         }
     }
 
+    // Own-mesh stage 10: the thorax frame the fans' origins are laid in.
+    let notch = if spec.muscles.iter().any(|m| active_fan(m, spec).is_some()) {
+        let girdle = spec.girdle.as_ref().ok_or_else(|| {
+            BuildError::Spec("a fan needs `[girdle]` for its thorax frame".into())
+        })?;
+        let (ij, ac) = crate::girdle::notch_and_acromioclavicular(atlas, girdle, frames.shoulder)?;
+        report.push(format!(
+            "Fans (own-mesh stage 10, `trunk_origins`): origins laid from the jugular notch {} by \
+             the thorax's breadth |IJ - AC| {:.1} mm (to the acromioclavicular centre {}), in a \
+             fan's frame (thorax: the world's right, up and back; clavicle: along IJ to AC, up \
+             made square to it, back), and put on the bone's nearest point.",
+            crate::girdle::point_mm(&ij),
+            (ac - ij).norm() * 1e3,
+            crate::girdle::point_mm(&ac)
+        ));
+        Some((ij, ac))
+    } else {
+        None
+    };
+
     let mut measured: BTreeMap<String, Measured> = BTreeMap::new();
     let mut muscles = Vec::new();
     let mut strengths = Vec::new();
@@ -1674,6 +1927,66 @@ pub fn build(
                 }
             }
         }
+
+        // Own-mesh stage 10: a fan's origins; the middle line is the path's
+        // own, the others are added as its parts (`fan_parts`).
+        let fan = match active_fan(muscle, spec) {
+            Some(fan) => {
+                if muscle.origin.active_site(spec).is_some() {
+                    return Err(spec_error(muscle, "a fan replaces a measured origin site"));
+                }
+                if body_of(muscle, &fan.bone)? != body_of(muscle, &muscle.origin.bone)? {
+                    return Err(spec_error(
+                        muscle,
+                        "a fan's bone must be on the origin's body",
+                    ));
+                }
+                let (ij, ac) =
+                    notch.ok_or_else(|| spec_error(muscle, "no thorax frame for its fan"))?;
+                let bone = bones
+                    .get(&fan.bone)
+                    .ok_or_else(|| spec_error(muscle, format!("unknown bone `{}`", fan.bone)))?;
+                let placed = fan_origins(fan, &ij, &ac, bone)
+                    .map_err(|message| spec_error(muscle, message))?;
+                let main = fan.lines.len() / 2;
+                notes.push(format!(
+                    "origin a fan of {} lines sharing its force equally ({}, {}; {}): {}; the \
+                     path's own is line {} ({:.1} mm from the atlas contact area's centre), the \
+                     others its parts. {}",
+                    fan.lines.len(),
+                    fan.kind,
+                    fan.source,
+                    fan.subjects,
+                    placed
+                        .iter()
+                        .zip(&fan.lines)
+                        .enumerate()
+                        .map(|(k, ((at, moved), line))| format!(
+                            "line {} at ({:.3}, {:.3}, {:.3}) of |IJ - AC| in the {:?} frame, \
+                             {} ({:.1} mm to the {})",
+                            k + 1,
+                            line[0],
+                            line[1],
+                            line[2],
+                            fan.frame,
+                            crate::girdle::point_mm(at),
+                            moved * 1e3,
+                            fan.bone
+                        ))
+                        .collect::<Vec<_>>()
+                        .join("; "),
+                    main + 1,
+                    (placed[main].0 - found.origin).norm() * 1e3,
+                    fan.note
+                ));
+                found.origin = placed[main].0;
+                found
+                    .patches
+                    .insert(End::Origin, vec![(placed[main].0, 1.0)]);
+                Some((fan, placed, main))
+            }
+            None => None,
+        };
 
         // Shafts come first: they put the attachment on the bone's surface.
         for wrap in muscle.wraps.iter().filter(|w| w.surface == WrapKind::Shaft) {
@@ -2651,8 +2964,30 @@ pub fn build(
                 .map(|point| point.body.clone())
                 .unwrap_or_default(),
         );
+        let parts = match &fan {
+            Some((fan, placed, main)) => {
+                let origins: Vec<PointDefinition> = placed
+                    .iter()
+                    .map(|(at, _)| {
+                        Ok(PointDefinition {
+                            body: body_of(muscle, &fan.bone)?,
+                            at: list(at),
+                        })
+                    })
+                    .collect::<Result<_, BuildError>>()?;
+                let parts = fan_parts(muscle, &points, &wraps, &origins, *main, &rig)?;
+                notes.push(format!(
+                    "the fan's lines are the path's own taken {:.3} times and {} parts, each from \
+                     the insertion back to its origin with the shaft's turn measured for it",
+                    1.0 / origins.len() as f64,
+                    origins.len() - 1
+                ));
+                parts
+            }
+            None => Vec::new(),
+        };
         let mut definition = MuscleDefinition {
-            parts: Vec::new(),
+            parts,
             // Carpus round 7: the sesamoid's ligaments may go slack.
             slack_end: muscle
                 .sesamoid
