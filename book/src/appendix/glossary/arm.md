@@ -34,6 +34,8 @@
 
 **Body-mass ratio** — a person's body mass divided by the atlas man's, written $\mu$; scaling the arm to the person multiplies every mass, muscle volumes included, by it.
 
+**Braced and held wrist** — two ways a grip test can hold the wrist bent: braced, by a splint, so the model leaves the wrist's balance out; held, by the person's own muscles, so the model's wrist muscles must balance it.
+
 **Brachial artery** — the main artery of the upper arm, which divides just below the elbow into the radial and ulnar arteries.
 
 **Brachial plexus** — the network in the neck and armpit in which the spinal roots join, divide and join again to form the nerves of the arm.
@@ -56,6 +58,8 @@
 
 **Carried by (a bone)** — placed by another bone's seat followed by its own place relative to that bone, so that it moves whenever that bone is re-seated; the thumb's metacarpal and phalanges are carried by the trapezium.
 
+**Carrying angle** — the angle at which the forearm angles away from the body with the elbow straight and the palm forward: 11.6 ± 3.2° in men and 16.7 ± 2.6° in women in one study; the atlas arm's is −1.9°.
+
 **Central slip** — the part of a finger's extensor mechanism that ends on the middle phalanx and straightens the PIP.
 
 **Centroid size** — the size of a shape as one number: the square root of the sum of the squared distances of all its points from their centre.
@@ -66,7 +70,11 @@
 
 **Collapse** — of a vein: the inward buckling and flattening of its wall when the pressure outside it exceeds the pressure inside.
 
+**Collapse motion** — a way a balanced chain of joints can give, along which no muscle lengthens while the load does work, so that no activation of the muscles can hold it.
+
 **Compactness (of a shape model)** — the share of the differences between the shapes that the first few modes hold.
+
+**Compliance (of a probe)** — how far the tissue under a probe gives for each unit of pressure, in millimetres per megapascal; the inverse of stiffness.
 
 **Condyles** — the two rounded knobs at the head of a bone; at a finger joint, spheres fitted to them give the joint's axis.
 
@@ -88,6 +96,8 @@
 
 **Covariance** — how much two quantities vary together: the products of their differences from their means, added and divided by one fewer than the number of cases; positive when they tend to rise together.
 
+**Cross-fibre shear modulus** — a relaxed muscle's resistance to shearing across its fibres; in the model the ground substance's shear modulus times the muscle's cross-fibre ratio.
+
 **Cubital tunnel** — the passage behind the medial epicondyle through which the ulnar nerve passes the elbow.
 
 **Cuff pressure** — the pressure in an inflated cuff round the upper arm. A vein's area measured against it is not yet a tube law: the blood's pressure inside the vein, and the tissue's outside it, must be worked out from it first.
@@ -106,6 +116,8 @@
 
 **Distension** — of a vein: its widening when the pressure inside it exceeds the pressure outside.
 
+**Dual certificate** — a second set of numbers that comes with a linear programme's answer and proves that no larger answer exists; every strength test's answer is checked against one.
+
 **Dynamometer** — a meter that measures a force or a moment; a grip dynamometer is a handle squeezed in the fist, and the model's handle is the size of a common one.
 
 **Effective axial force** — the force along a pressurised tube that keeps it taut: the wall's pull less the pressure times the lumen's area, $N = N_\text{wall} - pA$.
@@ -115,6 +127,8 @@
 **Elevation** — of the clavicle, its outer end rising; of the arm, its angle from the trunk's vertical, worked out from the arm's flexion and abduction.
 
 **Error budget** — how far a result would move if a simplification were removed; for rigid bones, how far the hand would be from where they put it if the bones bent and twisted.
+
+**Euler angles** — three successive turns, each about an axis set by the turns before it, that together give a bone's orientation; a joint's measured angles are usually given this way.
 
 **Euler characteristic** — written $\chi$: the corners less the edges plus the faces of a closed mesh; 2 for a surface with no handles, and 2 less for each handle.
 
@@ -137,6 +151,8 @@
 **Extensor pollicis brevis** — a muscle from the back of the radius to the first bone of the thumb, which straightens it.
 
 **Extensor pollicis longus** — a muscle from the back of the ulna to the last bone of the thumb, which straightens it.
+
+**Fan (of a muscle part)** — a broad muscle part drawn as several lines sharing its force, each from its own measured origin to the common insertion.
 
 **First dorsal interosseous** — the interosseous between the first two metacarpals; it spreads the index away from the middle finger.
 
@@ -168,9 +184,13 @@
 
 **Friction margin** — the sideways force two opposed contacts could hold, $2\mu N$, divided by the load they carry; at 1 the load is about to slip.
 
+**Gathered posture** — a posture of the hand put together joint by joint from different studies, because no one study measured the whole of it.
+
 **Generalised Procrustes analysis** — lining up many shapes by aligning each to their average, averaging again, and repeating until the average stops changing.
 
 **Genus** — the number of handles of a closed surface: 0 for a ball, 1 for a doughnut.
+
+**Glenohumeral angle** — the angle of the humerus against the shoulder blade, at the ball-and-socket joint itself, as against the arm's angle to the trunk.
 
 **Glenohumeral joint** — the ball and socket between the head of the humerus and the glenoid cavity of the shoulder blade. A strength test of the shoulder measures the moment about it.
 
@@ -214,6 +234,8 @@
 
 **Intertubercular groove** — the deep groove between the two tubercles of the humerus, in which the tendon of the long head of biceps runs.
 
+**Joint coordinate system** — a way of reporting a joint's angles as three successive turns about axes fixed in its two bones (after Grood and Suntay), used for the thumb base's measured angles.
+
 **Judged value** — a number in a model chosen where no measurement says, with the reason given.
 
 **Labrum** — the rim of fibrous cartilage round the socket of the shoulder joint; the model leaves it out.
@@ -227,6 +249,8 @@
 **Lateral epicondyle** — the projection on the outer side of the lower end of the humerus, where most of the muscles that straighten the wrist and fingers start.
 
 **Latissimus dorsi** — the broad flat muscle of the lower back, ending at the bottom of the intertubercular groove; it draws the arm down and back and turns it inward.
+
+**Layer body** — a body made of nodes whose energy is its sheets and its layers of wedges, as the skin and the fat under it are built round the elbow.
 
 **Leave-one-out error** — how far a model built without one subject misses that subject, averaged over every choice of the subject left out; it measures how well the model generalises to people it has not seen.
 
@@ -253,6 +277,8 @@
 **Median nerve** — the nerve that runs down the front of the upper arm, in front of the elbow and through the middle of the forearm and the carpal tunnel to the thumb, index and middle fingers.
 
 **Medoid** — the member of a group that lies nearest all the others; unlike the mean, it is one of the real members.
+
+**Membranous layer** — the thin sheet of superficial fascia that splits the fat under the skin into a superficial layer, bound to the skin, and a deep layer on the muscles' fascia.
 
 **Mesh (of a surface)** — a surface made of triangles joined at their edges and corners.
 
@@ -310,6 +336,8 @@
 
 **Posterior tilt** — the top of the scapula tipping back against the thorax; negative when it tips forward.
 
+**Posture solved under load** — a hand posture found by letting the fingers close on the handle until the grip is largest, rather than set from a measured posture; built as an option, off.
+
 **Principal component analysis** — a way of finding, among many lists of numbers that differ, the few directions in which they differ most, in order of how much of the difference each accounts for.
 
 **Procrustes alignment** — the move and turn (and, if wanted, the scaling) that lays one shape on another with the least sum of squared distances between partner points.
@@ -326,6 +354,8 @@
 
 **Pulleys (of a finger)** — the bands that hold the flexor tendons' sheath to the phalanges, so that the tendons keep close to the bones as the finger bends.
 
+**Pulp pinch** — a pinch in which the pads of the thumb's and the index's tips press together; the tip pinch of the norms' "2-point" pinch.
+
 **Radial artery** — the artery on the thumb side of the forearm, one of the two into which the brachial artery divides.
 
 **Radial deviation** — tilting the hand towards the thumb.
@@ -340,6 +370,8 @@
 
 **Retraction** — the clavicle's outer end swinging back, or the scapula turning back round the chest; the opposite of protraction.
 
+**Retrocondylar groove** — the groove behind the medial epicondyle of the humerus in which the ulnar nerve runs at the elbow.
+
 **Rhomboids** — rhomboid major and minor, two of the scapula's own muscles, which turn it down.
 
 **Rhythm (of the shoulder)** — the fixed number of degrees by which each angle of the scapula and the clavicle changes for each degree of the arm's elevation, so that the girdle moves with the arm.
@@ -347,6 +379,8 @@
 **Riding origin** — a muscle's origin on another muscle's tendon, which moves with that tendon; a lumbrical's origin rides on flexor digitorum profundus's tendon, and its pull slackens it.
 
 **Ring (of a nerve line)** — a point carried by a bone through which a model nerve passes and along which it can slide.
+
+**Roof station** — a nerve's ring placed where the nerve passes under the edge of a band joining two bones, so that it moves as the band's ends move; the cubital tunnel's, under its roof from the medial epicondyle to the olecranon.
 
 **Rotator cuff** — supraspinatus, infraspinatus, teres minor and subscapularis together, the four short muscles that wrap the head of the humerus.
 
@@ -380,6 +414,10 @@
 
 **Spine of the scapula** — the plate of bone across the upper back of the scapula that divides it into a hollow above and a hollow below.
 
+**Splinted** — of a grip test: with the wrist held at a set angle by a splint, so that the wrist's own muscles need not hold it.
+
+**Split handle** — a dynamometer handle made in two halves and read across the split, so that the load between the halves is what is measured.
+
 **Squeeze** — in the grasp, the normal force with which the palm and the fingers press the handle from either side.
 
 **Staged** — of a part of the model: built and kept, but switched off by default until it can be checked against measurement.
@@ -397,6 +435,8 @@
 **Subscapularis** — the muscle filling the front face of the scapula, ending on the lesser tubercle; it turns the arm inward.
 
 **Superficial radial nerve** — the branch of the radial nerve to the skin on the back of the hand.
+
+**Superficial share** — the fraction of the fat's depth that lies above the membranous layer; 0.49 in the ultrasound of 95 people.
 
 **Superficial veins** — the veins under the skin, apart from the deep veins that run beside the arteries.
 
@@ -424,6 +464,8 @@
 
 **Thorax** — the chest. The ISB measures the angles of the girdle bones against a frame fixed in it.
 
+**Three-jaw chuck** — a pinch in which the thumb presses against the index and the middle finger together, as the norms' "3-point" or palmar pinch is held.
+
 **Threshold (in a scan)** — a level of brightness above which every voxel is counted as part of a tissue.
 
 **Tied node (of a cut cube)** — a corner of a cube that the body's surface cuts and that belongs to no whole cube; in the arm it follows the whole cubes beside it instead of moving freely.
@@ -436,6 +478,8 @@
 
 **Transmural pressure** — the pressure inside a vessel less the pressure outside it, written $p_t$.
 
+**Transverse ratio** — of a fibre-reinforced tissue: how many times stiffer it is along its fibres than across them.
+
 **Trapezium** — the bone of the wrist's distal row on which the thumb's metacarpal sits.
 
 **Trapezius** — a muscle in three parts and one of the scapula's own muscles; its upper and lower parts turn the scapula up and so help raise the arm.
@@ -446,17 +490,23 @@
 
 **Tunnel (of a nerve)** — a narrow passage walled by bone, ligament or muscle through which a nerve passes.
 
+**Two-bar dynamometer** — a grip dynamometer whose handle is two bars, one fixed and one moving, as the Jamar's is; the instrument the grip norms were measured on.
+
 **Ulnar artery** — the artery on the little-finger side of the forearm, one of the two into which the brachial artery divides.
 
 **Ulnar deviation** — tilting the hand towards the little finger.
 
 **Ulnar nerve** — the nerve that runs down the inner side of the upper arm, behind the medial epicondyle and along the little-finger side of the forearm to the ring and little fingers.
 
+**Ulnar nerve block** — numbing the ulnar nerve at the wrist, which paralyses the interossei and most small muscles of the hand and spares the long finger flexors; used to measure the small muscles' share of a grip.
+
 **Ultrasound** — imaging from the echoes of sound too high to hear.
 
 **Upward rotation** — the scapula turning so that its socket faces up, as it does when the arm is raised.
 
 **Variance (in statistics)** — the square of a standard deviation.
+
+**Variant** — a staged build of the model beside the default, such as the mean bones or the measured ulna, so that the two can be compared before one is adopted.
 
 **Vein** — a blood vessel that carries blood back to the heart, at low pressure.
 
@@ -465,5 +515,7 @@
 **Volume fraction** — one muscle's share of the volume of all the arm's muscles in the same person.
 
 **Watershed** — a segmentation that floods an image from seeds in order of brightness, so that neighbouring regions meet along the darkest surfaces between them.
+
+**Wedge (prism)** — a solid element with two triangular faces joined by three four-sided ones; the fat under the skin is built of them.
 
 **Wrap factor** — how much more a whole hand wrapped round a cylinder can hold by friction than two opposed contacts with the same squeeze; 1.22 for a 48 mm handle.

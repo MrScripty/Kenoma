@@ -340,6 +340,16 @@ The mean bones lie beyond one SD only on the styloid, which averaging blunts, an
 
 What adoption still needs is listed in the stage 3 report (`reports/ownmesh-stage3.md`, section 7): fit those parts again on the mean bones, measured attachment sites for the muscles that cross the elbow, the tissue rebuilt, and then every measured check run again.
 
+**Stage 4a: the joint fits run again on the mean bones.** Own-mesh stage 4a ran every fit that stage 3 had only carried through the map again on the mean bones, each by its own committed script and rule, against the same data: the shoulder's seat, the joint fit of the wrist and forearm bones, the contacts of the radio-ulnar joint and the olecranon, and the membrane (`reports/ownmesh-stage4a.md`). The default still uses the atlas bones. It then sorted stage 3's 22 new measured failures (computed there):
+- **1 fixed by a re-fit:** the relaxed elbow finds its rest again.
+- **1 a fault of the test:** Bottlang's angle between the elbow's axis and the humerus's shaft was read on the lateral side, where his 86.1° is the medial angle. Read as measured, the atlas fails it (91.5°) and the mean bones pass (86.9°). Bottlang's check had passed the atlas only through that fault, so it now fails on the default, honestly ([Stage 4](../joints/real-elbow.md)).
+- **17 from atlas geometry carried across:** the surfaces and attachments of the muscles that cross the elbow, the shoulder's attachments and the nerve's stations, which wait for measured sites.
+- **3 genuine disagreements:** the elbow's anterior bundle never meets the mean humerus (two tests), and its laxity with that bundle cut at 120°.
+
+The re-fits add two measured failures: in Kahmann's potted rig the radius takes 21 % against 39 to 75 %, and the olecranon's stop meets at straight. On the mean bones the carrying angle (11.8°) and Bottlang (86.9°) both pass, where the default fails both.
+
+**The joint fit's own choice is a disagreement.** On the mean bones the fit's selection rule (Akaike's information criterion, which weighs a better fit against the number of corrections it takes) chose to move and shorten the radius and to shorten the ulna by 8.5 mm. Nearly all of that gain is one relation: the radial head against the coronoid, which the mean bones miss by −4.4 SD of the measured value ([Doornberg et al. 2006](../appendix/sources.md#doornberg2006)); the nine donors themselves read −2.27 ± 1.17 mm by the same rule. With that relation left out, the rule chooses moving the carpus alone, and that is the variant's seat: no correction of the mean ulna, and 15 of 17 carpal spaces inside the CT wrists' range ([Fitting bones to CT scans](../joints/fitting-to-ct.md)).
+
 **Stage 5: the set weighed as the default.** Own-mesh stage 5 ran every check on the mean bones beside the default (`reports/ownmesh-stage5.md`).
 
 What the mean bones gain, by measurement:
