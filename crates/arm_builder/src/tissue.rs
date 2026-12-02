@@ -116,6 +116,7 @@ struct TendonReachSpec {
 }
 
 mod channel_walls;
+pub(crate) mod remeshing;
 mod size;
 mod triceps;
 pub use triceps::Options;
@@ -1405,7 +1406,27 @@ fn build_from(
         .ok_or_else(|| BuildError::Spec("the tissue specification has no ulna".into()))?;
     let axis = ulna_axis(atlas)?;
     let up_humerus = humerus_axis(atlas)?;
-    let coronoid = coronoid_tip(atlas, ulna)?;
+    // Tissue round 23: the tip is found on the atlas's ulna whichever
+    // surfaces the bodies are built from, and carried onto the ulna they are
+    // built on (its nearest point there). On the labelled volume's 2 mm
+    // re-surfaced ulna the furthest-forward vertex of the nearly flat front
+    // of the coronoid jumped 5.9 mm down the ulna with one rebuild (27.3 to
+    // 33.2 mm from the olecranon tip; tissue round 22, section 0), and
+    // brachialis's footprint, measured from it, went with it (484 to
+    // 325 mm²): a landmark that moves with the resampling of one bone is
+    // not a landmark of the bone. On the atlas path nothing changes (the
+    // tip lies on that surface already).
+    let ulna_file = spec
+        .bones
+        .iter()
+        .find(|bone| bone.name == "ulna")
+        .map(|bone| bone.file.as_str())
+        .ok_or_else(|| BuildError::Spec("the tissue specification has no ulna".into()))?;
+    let atlas_ulna = as_written(&atlas.mesh(ulna_file)?, "ulna")?;
+    let coronoid = Bvh::build(ulna)
+        .map_err(|error| BuildError::Atlas(format!("the ulna: {error}")))?
+        .closest_point(&coronoid_tip(atlas, &atlas_ulna)?)
+        .point;
     // Tissue round 20: footprints are measured from the tip of the
     // olecranon as built, which joint round 16 extended 3.56 mm (the
     // landmark is the drawn bone's). Measured from the drawn tip, the
@@ -1590,6 +1611,13 @@ fn build_from(
     // lie on.
     let mut surfaces: Vec<Surface> = Vec::new();
     let mut as_targets: BTreeMap<&str, Bone> = BTreeMap::new();
+    // Tissue round 23: each atlas surface remeshed with even triangles
+    // ([`remeshing`]), and the volume it enclosed as the atlas drew it,
+    // which the size step gives back. The volume's shared surfaces are its
+    // own (2 mm voxels re-surfaced) and are not remeshed.
+    let mut remesh_rows = Vec::new();
+    let mut atlas_volumes: BTreeMap<String, (f64, f64)> = BTreeMap::new();
+    let mut atlas_drawn: BTreeMap<String, TriangleMesh> = BTreeMap::new();
     for muscle in &spec.muscles {
         if !arm.muscles.iter().any(|line| line.name == muscle.name) {
             return Err(spec_error(muscle, "the arm has no muscle of this name"));
@@ -1600,6 +1628,35 @@ fn build_from(
         let whole = Surface::new(source.mesh(atlas, &muscle.name, &muscle.surface)?);
         let mesh = main_part(&whole)
             .map_err(|error| BuildError::Atlas(format!("surface of `{}`: {error}", muscle.name)))?;
+        let mesh = if source.is_volume() {
+            mesh
+        } else {
+            // Its contact with each bone, as the attachment rule reads it
+            // on the atlas surface (within the contact reach), kept as a
+            // feature region: the outline of every patch the attachments
+            // and footprints are found in stays the atlas's.
+            let atlas_surface = Surface::new(mesh.clone());
+            let contacts: Vec<Vec<u32>> = bones
+                .values()
+                .map(|(bone, _)| {
+                    atlas_surface
+                        .touching(bone, reach)
+                        .into_iter()
+                        .map(|vertex| vertex as u32)
+                        .collect::<Vec<u32>>()
+                })
+                .filter(|patch| !patch.is_empty())
+                .collect();
+            let remeshed =
+                remeshing::remeshed(&mesh, &muscle.name, remeshing::BODY_CUBE_EDGE, &contacts)?;
+            remesh_rows.push(remeshed.row(&muscle.name));
+            atlas_volumes.insert(
+                muscle.name.clone(),
+                (remeshed.volume_before, remeshed.volume_after),
+            );
+            atlas_drawn.insert(muscle.name.clone(), mesh.clone());
+            remeshed.mesh
+        };
         as_targets.insert(&muscle.name, Bone::new(&muscle.name, vec![mesh.clone()])?);
         surfaces.push(Surface::new(mesh));
     }
@@ -2149,8 +2206,14 @@ fn build_from(
     // area) unmoved ([`size`]).
     let mut size_notes = Vec::new();
     for (index, muscle) in spec.muscles.iter().enumerate() {
-        let Some(&factor) = sizes.get(&muscle.name) else {
-            continue;
+        // Tissue round 23: a remeshed surface is scaled to the volume the
+        // atlas's surface enclosed, times its size factor where it has one.
+        let given_back = atlas_volumes
+            .get(&muscle.name)
+            .map(|(atlas, remeshed)| atlas / remeshed);
+        let factor = match (sizes.get(&muscle.name), given_back) {
+            (None, None) => continue,
+            (size, back) => size.copied().unwrap_or(1.0) * back.unwrap_or(1.0),
         };
         let ends = &prepared[index];
         let surface = &surfaces[index];
@@ -2182,10 +2245,19 @@ fn build_from(
             .collect();
         let found = size::scaled(surface, &fixed, &bone_distance, reach, &from, &to, factor)?;
         size_notes.push(format!(
-            "**{}** — volume factor {factor:.4}: {:.1} → {:.1} cm³; belly scaled {:.4} across \
+            "**{}** — volume factor {factor:.4}{}: {:.1} → {:.1} cm³; belly scaled {:.4} across \
              the line from origin to insertion; largest section {:.2} → {:.2} cm²; largest \
              move {:.1} mm; {} end and held vertices unmoved",
             muscle.name,
+            match (sizes.get(&muscle.name), given_back) {
+                (Some(size), Some(back)) => format!(
+                    " (the measured size {size:.4} times {back:.4}, the volume the remeshing took)"
+                ),
+                (None, Some(back)) => {
+                    format!(" (the volume the remeshing took, {back:.4}; no measured size)")
+                }
+                _ => String::new(),
+            },
             found.volume_before * 1e6,
             found.volume_after * 1e6,
             found.belly_scale,
@@ -2786,8 +2858,10 @@ fn build_from(
              the radius from the radial styloid tip toward the centre of the radial head (atlas \
              landmarks). The olecranon tip, the lateral epicondyle and the radial styloid tip \
              are atlas landmarks. The \
-             coronoid tip is constructed: the ulna vertex furthest forward (the world's x made \
-             square to the ulna's axis) within {:.0} mm of the olecranon tip along that axis; it \
+             coronoid tip is constructed: the vertex of the atlas's ulna furthest forward (the \
+             world's x made square to the ulna's axis) within {:.0} mm of the olecranon tip along \
+             that axis, carried onto the ulna the bodies are built on (its nearest point there; \
+             tissue round 23, so that it does not move with the resampling of the bone); it \
              lies {:.1} mm down the axis from the olecranon tip and {:.1} mm in front of it. The \
              width of a footprint is left as the atlas's contact area has it.\n\n",
             CORONOID_SEARCH * 1e3,
@@ -2879,6 +2953,27 @@ fn build_from(
         for note in &septum_notes {
             report.push_str("- ");
             report.push_str(note);
+            report.push('\n');
+        }
+    }
+    if !remesh_rows.is_empty() {
+        report.push_str(&format!(
+            "\n## The atlas surfaces remeshed (tissue round 23)\n\nEach muscle's atlas surface \
+             (its largest connected part) is rebuilt with even triangles before its ends are \
+             found: the target edge the first of {:?} mm that keeps the shape (at most half the \
+             default bodies' 8 mm cubes), {} iterations, every vertex projected back onto the \
+             atlas surface, its tips kept (`crates/arm_builder/src/tissue/remeshing.rs`; \
+             `biomech::geometry::remesh`). Tolerance: {}, measured each way from the triangles' \
+             centres weighted by their area; the size step below then gives back the volume the \
+             flat triangles cut off.\n\n{}\n",
+            remeshing::EDGE_STEPS
+                .map(|s| s * remeshing::largest_edge(remeshing::BODY_CUBE_EDGE) * 1e3),
+            remeshing::ITERATIONS,
+            remeshing::SHAPE_TOLERANCE,
+            remeshing::Remeshed::HEADER,
+        ));
+        for row in &remesh_rows {
+            report.push_str(row);
             report.push('\n');
         }
     }
@@ -2976,7 +3071,77 @@ fn build_from(
     if !check {
         println!("{json_name}: {} bytes", json.len());
     }
+    // Tissue round 23: the committed model's long head of biceps as the
+    // atlas draws it, for the remeshing laboratory (the chapter "Even
+    // triangles"), whose story is the atlas's own triangles.
+    if !source.is_volume() && options.is_empty() && out_directory == arm_directory {
+        if let Some(drawn) = atlas_drawn.get(LAB_MUSCLE) {
+            let text = lab_surface(drawn, &definition, LAB_MUSCLE)?;
+            emit(&out_directory.join(LAB_SURFACE_FILE), &text, check)?;
+        }
+    }
     Ok(extras)
+}
+
+/// Tissue round 23: the muscle the remeshing laboratory rebuilds.
+const LAB_MUSCLE: &str = "biceps_long";
+/// Tissue round 23: the file of [`lab_surface`], beside `tissue.json`.
+pub const LAB_SURFACE_FILE: &str = "tissue-atlas-biceps-long.json";
+/// How near a drawn vertex must lie to an attachment's triangles of the
+/// written surface to be counted in it, in metres: the ends lie on the
+/// atlas surface (the size step and the relaxation leave them, and the
+/// remeshing projects onto it), the held patch within the relaxation's
+/// moves.
+const LAB_REACH: f64 = 1.0e-3;
+
+/// The atlas surface `drawn` of `name` (its largest part, in the world
+/// frame, before the remeshing) as JSON, with its origin, insertion and
+/// first held area: each a set of its vertices that lie within
+/// [`LAB_REACH`] of a triangle of that attachment on the written surface.
+fn lab_surface(
+    drawn: &TriangleMesh,
+    definition: &TissueDefinition,
+    name: &str,
+) -> Result<String, BuildError> {
+    let muscle = definition
+        .muscle(name)
+        .ok_or_else(|| BuildError::Spec(format!("the tissue definition has no `{name}`")))?;
+    let written = muscle
+        .surface
+        .mesh()
+        .map_err(|error| BuildError::Atlas(format!("{name}: {error}")))?;
+    let tree = Bvh::build(&written).map_err(|error| BuildError::Atlas(error.to_string()))?;
+    let held = muscle
+        .held
+        .first()
+        .map(|h| h.vertices.clone())
+        .unwrap_or_default();
+    let sets = [&muscle.origin.vertices, &muscle.insertion.vertices, &held];
+    let mut regions: Vec<Vec<u32>> = vec![Vec::new(); sets.len()];
+    for (index, vertex) in drawn.vertices().iter().enumerate() {
+        let found = tree.closest_point(vertex);
+        if found.distance > LAB_REACH {
+            continue;
+        }
+        let corners = written.triangles()[found.triangle];
+        if let Some(k) = sets
+            .iter()
+            .position(|set| corners.iter().all(|c| set.contains(c)))
+        {
+            regions[k].push(index as u32);
+        }
+    }
+    let value = serde_json::json!({
+        "note": "Written by `cargo run -p arm_builder` (tissue round 23). Do not edit. The long head of biceps as the atlas (BodyParts3D, CC BY 4.0) draws it, in the world frame, before the builder remeshes it; origin, insertion and held: its vertices within 1 mm of that attachment's triangles in tissue.json. Read by the remeshing laboratory.",
+        "surface": surface_definition(drawn),
+        "origin": regions[0],
+        "insertion": regions[1],
+        "held": regions[2],
+    });
+    let mut json = String::new();
+    write_json(&value, 0, &mut json);
+    json.push('\n');
+    Ok(json)
 }
 
 #[cfg(test)]

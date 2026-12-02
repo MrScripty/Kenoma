@@ -58,8 +58,8 @@ use biomech_arm::tissue_arm::{
     CubeDeformation, MuscleContact, SolveSettings, DISTORTED, NEAR_INVERTED,
 };
 use biomech_arm::tissue_elbow::{
-    line_curl, CurlPlan, ElbowSample, ElbowSettings, Forearm, LineMuscles, LineSample, TissueElbow,
-    Wrist, HELD_JOINTS,
+    line_curl, CurlPlan, ElbowSample, ElbowSettings, Forearm, ForearmSample, LineMuscles,
+    LineSample, TissueElbow, Wrist, HELD_JOINTS,
 };
 use biomech_arm::tissue_mass::TissueMass;
 use biomech_arm::tissue_recording::{
@@ -276,6 +276,13 @@ fn path() -> Result<TissuePath, Box<dyn Error>> {
 /// The line model the tissue elbow is compared with: the muscles that have
 /// bodies (ten since tissue round 24), on the same skeleton with the same weight.
 fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
+    line_model_moving(load, &["elbow_flexion"])
+}
+
+/// Tissue round 23: [`line_model`] with the coordinates `moving` free (the
+/// elbow, and the forearm's rotation when the run turned it): the line model
+/// of a recording, whose coordinates it must have.
+fn line_model_moving<S: AsRef<str>>(load: f64, moving: &[S]) -> Result<Arm, Box<dyn Error>> {
     // With the staged forearm bodies of `TISSUE_FOREARM` (tissue round 20:
     // the bone-strain budget applies each recorded body's pull along its
     // line muscle, so a staged body needs its line here too).
@@ -286,7 +293,7 @@ fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
         &definition,
         &tissue,
         &names,
-        &HELD_JOINTS,
+        &biomech_arm::tissue_elbow::held_except(moving),
         load,
         common::hand::hand(),
     )?;
@@ -430,6 +437,89 @@ fn the_balanced_forearm_is_held_still_by_the_muscles_that_turn_it() -> TestResul
             ));
         }
         println!("{degrees}°, 2 kg held still: {}", shares.join(" | "));
+    }
+    Ok(())
+}
+
+#[test]
+fn the_free_forearm_turns_in_the_skeleton_and_its_correction_acts_there_alone() -> TestResult {
+    // Tissue round 23. With the forearm free (the default), the skeleton the
+    // tissue moves has the elbow and the forearm's rotation, elbow first; the
+    // line muscles beside the bodies turn it too; the controller is given
+    // the rotation's actual state; and its correction for the model's error
+    // about the rotation changes its wanted joint forces there alone, as the
+    // elbow's does at the elbow.
+    use biomech_arm::tissue_elbow::{controller_held, skeleton_held, HeldJoints};
+    assert_eq!(ElbowSettings::default().forearm, Forearm::Free);
+    assert_eq!(skeleton_held(Forearm::Balanced), HELD_JOINTS.to_vec());
+    assert_eq!(skeleton_held(Forearm::Held), HELD_JOINTS.to_vec());
+    let held = skeleton_held(Forearm::Free);
+    assert!(!held.contains(&Forearm::COORDINATE));
+    assert_eq!(held.len(), HELD_JOINTS.len() - 1);
+    let tissue = common::variant::atlas_tissue()?;
+    let definition: ArmDefinition = common::variant::arm_definition()?;
+    let bodies: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
+    let skeleton = Arm::assemble(
+        held_line_definition(&definition, &tissue, &bodies, &held, 2.0, Hold::Grasp)?,
+        Tendon::Rigid,
+    )?;
+    let names: Vec<&str> = skeleton
+        .coordinates
+        .iter()
+        .map(|c| c.name.as_str())
+        .collect();
+    assert_eq!(names, ["elbow_flexion", Forearm::COORDINATE]);
+    let lines = LineMuscles::with_skeleton(
+        &definition,
+        &tissue,
+        &bodies,
+        (2.0, Hold::Grasp),
+        HeldJoints {
+            controller: &controller_held(Wrist::Balanced, Forearm::Free),
+            skeleton: &held,
+        },
+        0.2,
+        0.02,
+    )?;
+    assert_eq!(lines.skeleton_elbow, 0);
+    assert_eq!(lines.skeleton_forearm, Some(1));
+    let forearm = lines
+        .forearm
+        .ok_or("no forearm's rotation in the controller")?;
+    let tracking = ElbowSettings::default().tracking;
+    let elbow = 60.0_f64.to_radians();
+    let turned = Some([lines.reference[forearm] + 0.05, 0.1]);
+    let activations = vec![0.02; bodies.len()];
+    let plain = Target::hold(DVector::from_element(1, elbow));
+    let wanted = |state: &DVector<f64>, target: &Target| -> Result<DVector<f64>, Box<dyn Error>> {
+        Ok(lines
+            .controller
+            .track_ahead(state, &lines.target(&plain), target, tracking)?
+            .wanted_joint_forces)
+    };
+    // Turned off its reference and turning, the controller asks for a moment
+    // that brings it back: against the turn.
+    let still = lines.controller_state(elbow, 0.0, &activations)?;
+    let state = lines.controller_state_turned(elbow, 0.0, turned, &activations)?;
+    let back = wanted(&state, &lines.target(&plain))?[forearm]
+        - wanted(&still, &lines.target(&plain))?[forearm];
+    println!("the controller's answer to the turned forearm: {back:+.4} N·m");
+    assert!(
+        back < 0.0,
+        "the controller pushed the turned forearm on: {back} N·m"
+    );
+    let correction = -0.3;
+    let change = wanted(
+        &state,
+        &lines.corrected_target_turned(&plain, elbow, turned, [0.0, correction])?,
+    )? - wanted(&state, &lines.target(&plain))?;
+    println!("the forearm correction's change of the wanted joint forces: {change:?}");
+    for (index, value) in change.iter().enumerate() {
+        let expected = if index == forearm { -correction } else { 0.0 };
+        assert!(
+            (value - expected).abs() < 1e-6,
+            "coordinate {index}: {value} N·m against {expected}"
+        );
     }
     Ok(())
 }
@@ -759,6 +849,12 @@ fn print_line_muscles(elbow: &TissueElbow, samples: &[ElbowSample], plan: &CurlP
         q[elbow_index] = sample.q;
         let mut qd = DVector::zeros(q.len());
         qd[elbow_index] = sample.qd;
+        // Tissue round 23: the forearm's rotation where the skeleton turned
+        // it, when it turns.
+        if let Some(turned) = &sample.forearm {
+            q[forearm] = turned.q;
+            qd[forearm] = turned.qd;
+        }
         let state = model.pack(&q, &qd, &sample.line_muscle_activations, &[])?;
         let evaluation = model.evaluate(&state, &sample.line_muscle_activations)?;
         let moments: Vec<(f64, f64, f64)> = evaluation
@@ -798,8 +894,8 @@ fn print_line_muscles(elbow: &TissueElbow, samples: &[ElbowSample], plan: &CurlP
     let (forearm_low, forearm_high) = range(&mut forearm_total.into_iter());
     println!(
         "\nline muscles beside the bodies ({}): their elbow moment from the move's start on \
-         {low:+.3} to {high:+.3} N·m; about the forearm's rotation (carried by the held joint) \
-         {forearm_low:+.3} to {forearm_high:+.3} N·m",
+         {low:+.3} to {high:+.3} N·m; about the forearm's rotation (carried by the held joint, \
+         or with the forearm free part of its balance) {forearm_low:+.3} to {forearm_high:+.3} N·m",
         names.len()
     );
     let middle = plan.lead_in + 0.5 * plan.duration;
@@ -874,12 +970,19 @@ fn print_wrist_balance(
         .map(|b| b.name.as_str())
         .collect();
     let kept: Vec<&str> = lines.names.iter().map(String::as_str).collect();
+    // Tissue round 23: with the forearm turning in the skeleton, the
+    // measuring arm turns it too, to where the run turned it.
+    let turned = samples.iter().any(|sample| sample.forearm.is_some());
+    let held = biomech_arm::tissue_elbow::controller_held(
+        Wrist::Balanced,
+        if turned { Forearm::Free } else { Forearm::Held },
+    );
     let both = grasped_line_definition(
         &definition,
         &tissue,
         &bodies,
         &kept,
-        &Wrist::Balanced.controller_held(),
+        &held,
         elbow.settings.load,
         elbow.settings.hold,
     )?;
@@ -928,9 +1031,13 @@ fn print_wrist_balance(
         plan.lead_in + plan.duration,
         plan.length(),
     ];
+    let forearm_index = arm.coordinate(Forearm::COORDINATE);
     for sample in samples.iter().filter(moving) {
         let mut q = reference.clone();
         q[elbow_index] = sample.q;
+        if let (Some(index), Some(turned)) = (forearm_index, &sample.forearm) {
+            q[index] = turned.q;
+        }
         let zero = DVector::zeros(q.len());
         let activations: Vec<f64> = source
             .iter()
@@ -1237,9 +1344,12 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
             }
             frames.push(Frame {
                 time: sample.time,
-                q: vec![sample.q],
-                target: vec![sample.target],
-                joint_forces: vec![sample.moment],
+                // Tissue round 23: every coordinate of the skeleton the
+                // tissue moves (the elbow, and the forearm's rotation when
+                // it turns).
+                q: sample.pose.clone(),
+                target: sample.pose_target.clone(),
+                joint_forces: sample.joint_forces.clone(),
                 activations: sample.activations.clone(),
                 pulls: sample.pulls.clone(),
                 surfaces: (0..elbow.bodies.bodies.len())
@@ -1253,7 +1363,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                 stresses.push(recorder.frame(
                     &elbow.bodies,
                     elbow.model.skeleton(),
-                    &DVector::from_element(1, elbow.q),
+                    &elbow.skeleton_pose(),
                     &elbow.activations,
                 ));
                 stress_seconds += computing.elapsed().as_secs_f64();
@@ -1342,6 +1452,20 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                 sample.deepest_in_bone * 1e3,
                 sample.deepest_in_muscle * 1e3
             );
+            // Tissue round 23: the forearm's rotation, when it turns.
+            if let Some(turned) = &sample.forearm {
+                println!(
+                    "      forearm {:+.2}° from its reference, {:+.3} rad/s; moment about it: \
+                     tissue {:+.3} (bodies' lines {:+.3}), line muscles {:+.3} N·m; estimate \
+                     {:+.3} N·m",
+                    (turned.q - turned.target).to_degrees(),
+                    turned.qd,
+                    turned.moment,
+                    turned.line_moment,
+                    turned.line_muscle_moment,
+                    turned.model_error
+                );
+            }
             // `TISSUE_SWITCHING_EACH_FRAME` with `TISSUE_PATH=switching`:
             // each frame's contact switching (it is then not summed at the
             // end).
@@ -1483,6 +1607,50 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         plan.to.to_degrees(),
         last.qd
     );
+    // Tissue round 23: the forearm's rotation, when the skeleton turns it.
+    if last.forearm.is_some() {
+        let turned: Vec<(f64, ForearmSample)> = samples
+            .iter()
+            .filter_map(|s| s.forearm.map(|f| (s.time, f)))
+            .collect();
+        let off = |f: &ForearmSample| (f.q - f.target).to_degrees();
+        let largest = |filter: &dyn Fn(f64) -> bool| {
+            turned
+                .iter()
+                .filter(|(time, _)| filter(*time))
+                .map(|(time, f)| (off(f), *time))
+                .fold(
+                    (0.0_f64, 0.0),
+                    |a, b| if b.0.abs() > a.0.abs() { b } else { a },
+                )
+        };
+        let (lead, lead_at) = largest(&|time| time < plan.lead_in);
+        let (moving, moving_at) = largest(&|time| time >= plan.lead_in);
+        let (_, end) = turned.last().ok_or("no samples")?;
+        let mismatch = turned
+            .iter()
+            .filter(|(time, _)| *time >= plan.lead_in)
+            .map(|(_, f)| f.moment - f.line_moment)
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| {
+                (lo.min(v), hi.max(v))
+            });
+        println!(
+            "\nforearm's rotation (free in the skeleton): largest distance from its reference \
+             {lead:+.2}° during the lead-in (at {lead_at:.2} s), {moving:+.2}° from the start of \
+             the move on (at {moving_at:.2} s); at the end {:+.2}° and turning at {:.3} rad/s; the \
+             bodies' moment about it less their lines' from the move's start {:+.3} to {:+.3} N·m; \
+             at the end tissue {:+.3}, the bodies' lines {:+.3}, the line muscles beside them \
+             {:+.3} N·m, the controller's estimate {:+.3} N·m",
+            off(end),
+            end.qd,
+            mismatch.0,
+            mismatch.1,
+            end.moment,
+            end.line_moment,
+            end.line_muscle_moment,
+            end.model_error
+        );
+    }
     println!(
         "contact: deepest penetration of a contact point {:.2} mm into bone; {} pairs of \
          muscles kept apart, deepest {:.2} mm; deepest overlap of any two muscles' surfaces, \
@@ -1559,7 +1727,12 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     common::solver::write_ledger(&elbow.bodies.tissue)?;
 
     // The line model's own curl, for comparison.
-    let line = line_curl(&elbow.model, &plan, elbow.settings.tracking, 0.001, 5)?;
+    // On the line model of the elbow alone (tissue round 23: the tissue's
+    // skeleton may turn the forearm too; the line model's own curl holds it).
+    let elbow_line = line_model(load)?
+        .model
+        .with_damping(DVector::from_element(1, elbow.settings.joint_damping))?;
+    let line = line_curl(&elbow_line, &plan, elbow.settings.tracking, 0.001, 5)?;
     let line_worst = line
         .iter()
         .map(|sample| (sample.q - sample.target).abs())
@@ -1753,7 +1926,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                 plan.lead_in,
                 plan.hold
             ),
-            coordinates: vec!["elbow_flexion".into()],
+            coordinates: elbow.coordinate_names(),
             bodies: recorded_bodies,
             lattice_spacing: elbow.bodies.settings.spacing,
             frame_interval,
@@ -1777,12 +1950,15 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     )?;
     // Bone round 2: the bones' strain range and the hand-position error
     // budget beside every run, in its summary and in the recording's header.
+    // The bone budget's forearm is the ulna and the radius as one beam, so
+    // it reads the elbow alone (tissue round 23: the forearm's turn, a few
+    // degrees, at its reference there; `Recording::keeping`).
     let line_arm = line_model(load)?;
     let texts = BoneTexts::read(&Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(".."))?;
     let budget = BoneRange::of_run(
         &line_arm,
         &texts.files(),
-        &recording_states(&line_arm, &recording)?,
+        &recording_states(&line_arm, &recording.keeping(&["elbow_flexion"]))?,
     )?;
     print!("\n{}", budget.report());
     recording.header.bone_error = Some(budget.record());

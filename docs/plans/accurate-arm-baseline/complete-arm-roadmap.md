@@ -511,3 +511,18 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - **Next:** `arm_origins` after T23; a like-for-like replacement of the aggregate moving-girdle Ackland test (lead's decision); Garner and Pandy's lines or pectoralis levers measured on the specimens' own fibres (1.OM10); OM6's blockers 2a, 4 and 6 on the set.
 
 - **Soft-tissue round ST9, 2026-12-02** (`reports/soft-tissue-st9.md`), staged: the sleeve was twisted 125° at the elbow since ST3 (the forearm's rings' anterior; 24 triangles inside out, 64 wedges left out, every angle below the elbow off), fixed (`ring_frame`, the elbow's ring on the bisector). The guarded membranous slide cannot balance in the arm: on 8 mm faces a slide of about 0.5 mm breaches the guard's 50 μm by the faceting alone (491 of 505 crossings within their own faceting). New staged pairing `membranous:settled`: bonded through the first balance, then the deep fat tied on the superficial fat (stiffer side the master), no guard: deep through superficial ≤ 0.014 mm; superficial through deep up to 1.37 mm at hollows, at most 0.22 mm beyond the faceting, through 48° of forearm rotation (ST4's held planes 2.30 mm, 0.51 beyond). The 2 kg curl with the skin was stopped after 16 of about 340 steps (3.4 times the iterations; about 21 h projected on the shared CPU); none of the skin's measured checks was run on the corrected sleeve. **The skin stays staged.** Next: a finer or smooth membranous surface (or one shared surface for the two fat layers) to bring the raw crossing under 0.1 mm; the skin's curl to its end (CUDA lane or a long CPU run); T-A5, T-S11, T-B1 and the passive moment on the fixed sleeve.
+
+- **Tissue round 23, 2026-12-02** (`reports/tissue-round23.md`): **the forearm's rotation is free in the tissue
+  skeleton by default** (`Forearm::Free`; the controller balances it and corrects for the bodies' moment about it),
+  and **the elbow bodies are built from remeshed atlas surfaces** (at most half a cube; 4 mm, 3 mm for PT and ECRL,
+  1.5 mm for ECRB; the shape within 1 mm over 95 % of the area and the volume within 5 %; contact patches kept). T22's
+  two coarse-triangle faults are gone (the two overlap measures agree, 0.38 mm). The volume path's coronoid tip is
+  carried from the atlas ulna (a fault, fixed: brachialis's footprint there 456 mm²). The held long head's 0.848 was
+  T22's shapes (the old 0.857 a fault pass); on the new shapes it fails at 60° (1.043, above the bar). The default
+  curl **re-recorded, MET with every check** (0.02°, stray 1.66°, contact 0.40 / 0.70 / 0.65 mm, the forearm within
+  3.2°), 24,403 iterations; **BA/BL 1.49, BR/BL 1.07**: the bodies pronate 0.44 N·m less than their lines, which a
+  support used to carry. Workspace 1,591 / 65 / 158 (1,610 / 83 / 158 after own-mesh stage 10 merged), no measured regression from this round.
+  - **Next:** which bodies fall short about the forearm (print each body's moment about the rotation; compare with
+    `ettema1998`'s forearm levers within ±30°); the forearm's oscillation (the controller's feedback scales with the
+    rotation's small inertia); `arm_origins` (own-mesh stage 8) can now flip; the long head of triceps's tendon of
+    origin (data request).

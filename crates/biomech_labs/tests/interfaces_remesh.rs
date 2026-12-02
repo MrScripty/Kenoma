@@ -158,26 +158,36 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
     // 0.138 mm; the atlas 48.22 mm and 80.3 %; free 0.31 %; at 8 mm
     // −11.4 %, 4.77 mm and 644; one iteration 5232, 3.09 mm and 24.8 %; ten
     // 2266 and 1.46 %; at 3 mm 4162, −1.9 % and 2.14 mm.
+    // Re-pinned in tissue round 23 (2026-12-02): the tissue arm's bodies are
+    // now built from remeshed surfaces, so the laboratory starts from the
+    // atlas's own long head as the builder does
+    // (`models/arm/tissue-atlas-biceps-long.json`: 95.5 cm³, not narrowed,
+    // its attachments projected from tissue.json). Before, 2328 triangles,
+    // 4.06 and 9.04 mm, 52.2°, 1.68 %, 3.10 mm, −3.40 %, 0.152 mm and
+    // −11.3 % (the insertion); the atlas 47.61 mm, 53.1 and 80.1 %, 17,050
+    // mm², 2461 ideal; free 0.36 %; at 8 mm −11.8 %, 5.28 mm and 646; one
+    // iteration 5238, 3.08 mm and 24.4 %; ten 2240 and 1.96 %; at 3 mm 4160,
+    // −1.95 % and 2.45 mm. Model-own values, all.
     let frame = lab.frame();
     near(readout(&frame, "Iteration shown")?, 5.0, 0.0, "iteration");
     let triangles = readout(&frame, "Triangles")?;
-    near(triangles, 2328.0, 0.0, "triangles");
-    near(readout(&frame, "Median edge")?, 4.06, 0.005, "median edge");
+    near(triangles, 2588.0, 0.0, "triangles");
+    near(readout(&frame, "Median edge")?, 4.09, 0.005, "median edge");
     near(
         readout(&frame, "Longest edge")?,
-        9.04,
+        6.91,
         0.005,
         "longest edge",
     );
     near(
         readout(&frame, "Median smallest angle")?,
-        52.2,
+        52.9,
         0.05,
         "median angle",
     );
     near(
         readout(&frame, "Triangles with smallest angle under 20°")?,
-        1.68,
+        1.70,
         0.005,
         "under 20°",
     );
@@ -186,27 +196,27 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
             &frame,
             "Farthest distance between the new and the atlas surface",
         )?,
-        3.10,
+        3.47,
         0.005,
         "distance",
     );
-    near(readout(&frame, "Change of volume")?, -3.40, 0.005, "volume");
+    near(readout(&frame, "Change of volume")?, -2.78, 0.005, "volume");
     near(
         readout(
             &frame,
             "Offset of the whole surface that would restore the volume",
         )?,
-        0.152,
+        0.148,
         0.0005,
         "offset",
     );
     near(
         readout(&frame, "Change of the area of the insertion on the radius")?,
-        -11.3,
+        1.1,
         0.05,
         "insertion",
     );
-    // The worked example: a surface of 168.6 cm² in equilateral triangles
+    // The worked example: a surface of 188.4 cm² in equilateral triangles
     // of side 4 mm needs area ÷ (√3/4 × 16 mm²) triangles. The remeshed
     // surface comes within 5 % of that count.
     let mut atlas = create("remesh")?;
@@ -220,29 +230,30 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
     );
     near(
         readout(&first, "Longest edge")?,
-        47.61,
+        48.91,
         0.005,
         "atlas longest edge",
     );
     near(
         readout(&first, "Triangles with smallest angle under 10°")?,
-        53.1, // 53.0 before passive round M1 (Q1)
+        49.7, // 53.0 before passive round M1 (Q1); 53.1 before tissue round 23
         0.05,
         "atlas under 10°",
     );
     near(
         readout(&first, "Triangles with smallest angle under 20°")?,
-        80.1,
+        78.3,
         0.05,
         "atlas under 20°",
     );
     let area = 100.0 * readout(&first, "Area of the surface")?; // mm²
-    near(area, 17_050.0, 1.0, "atlas area");
+    near(area, 18_838.0, 1.0, "atlas area");
     let ideal = area / (3f64.sqrt() / 4.0 * 16.0);
-    near(ideal, 2461.0, 1.0, "ideal count");
-    // Within 6 % of the ideal count (5 % until tissue round 22, when the
-    // relaxed surface's count came 5.4 % short; a model-own figure).
-    assert!((triangles - ideal).abs() < 0.06 * ideal);
+    near(ideal, 2719.0, 1.0, "ideal count");
+    // Within 5 % of the ideal count (6 % from tissue round 22, when the
+    // relaxed surface's count came 5.4 % short, to tissue round 23, when the
+    // atlas's own surface came 4.8 % short; a model-own figure).
+    assert!((triangles - ideal).abs() < 0.05 * ideal);
     // Step 3: with the boundaries free the insertion's triangles are lost.
     lab.set("attachments", 1.0)?;
     let free = lab.frame();
@@ -254,7 +265,7 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
     );
     near(
         readout(&free, "Triangles with smallest angle under 20°")?,
-        0.36,
+        0.44,
         0.005,
         "free under 20°",
     );
@@ -264,7 +275,7 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
     let coarse = lab.frame();
     near(
         readout(&coarse, "Change of volume")?,
-        -11.8,
+        -8.76,
         0.05,
         "volume at 8 mm",
     );
@@ -273,13 +284,13 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
             &coarse,
             "Farthest distance between the new and the atlas surface",
         )?,
-        5.28,
+        5.59,
         0.005,
         "distance at 8 mm",
     );
     near(
         readout(&coarse, "Triangles")?,
-        646.0,
+        722.0,
         0.0,
         "triangles at 8 mm",
     );
@@ -289,25 +300,25 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
     lab.set("edge", 4.0)?;
     lab.set("iterations", 1.0)?;
     let one = lab.frame();
-    near(readout(&one, "Triangles")?, 5238.0, 0.0, "one iteration");
+    near(readout(&one, "Triangles")?, 5358.0, 0.0, "one iteration");
     near(
         readout(&one, "Median edge")?,
-        3.08,
+        3.15,
         0.005,
         "one: median edge",
     );
     near(
         readout(&one, "Triangles with smallest angle under 20°")?,
-        24.4,
+        17.8,
         0.05,
         "one: under 20°",
     );
     lab.set("iterations", 10.0)?;
     let ten = lab.frame();
-    near(readout(&ten, "Triangles")?, 2240.0, 0.0, "ten iterations");
+    near(readout(&ten, "Triangles")?, 2520.0, 0.0, "ten iterations");
     near(
         readout(&ten, "Triangles with smallest angle under 20°")?,
-        1.96,
+        1.55,
         0.005,
         "ten: under 20°",
     );
@@ -316,13 +327,13 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
     let fine = lab.frame();
     near(
         readout(&fine, "Triangles")?,
-        4160.0,
+        4662.0,
         0.0,
         "triangles at 3 mm",
     );
     near(
         readout(&fine, "Change of volume")?,
-        -1.95,
+        -1.43,
         0.05,
         "volume at 3 mm",
     );
@@ -331,7 +342,7 @@ fn the_laboratory_reproduces_the_chapter() -> TestResult {
             &fine,
             "Farthest distance between the new and the atlas surface",
         )?,
-        2.45,
+        2.22,
         0.005,
         "distance at 3 mm",
     );

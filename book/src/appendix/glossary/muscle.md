@@ -24,7 +24,7 @@
 
 **Attachment area** — the part of a muscle's surface that lies on the bone it attaches to.
 
-**Balanced joint** — a joint that nothing but the muscles holds, so the controller must find activations that give its moment as well; the forearm's turn in Naito's task, where people kept the palm up or down by their own muscles. Compare **held joint**.
+**Balanced joint** — a joint that nothing but the muscles holds, so the controller must find activations that give its moment as well; the forearm's turn in Naito's task, where people kept the palm up or down by their own muscles, and since 1 December 2026 in the tissue arm's curl. Compare **held joint**.
 
 **Belly** — the thick middle part of a muscle, between its tendons.
 
@@ -110,7 +110,7 @@
 
 **Head** — one of the separate parts in which some muscles begin, each with its own origin; the biceps has two and the triceps three.
 
-**Held joint** — a joint a support keeps still, so the muscles need supply no moment about it; the curl's controller holds the forearm's turn this way. Compare **balanced joint**.
+**Held joint** — a joint a support keeps still, so the muscles need supply no moment about it; the curl's controller held the forearm's turn this way until 30 November 2026, and the tissue arm's skeleton until 1 December 2026; since then nothing holds it in the curl but the muscles. Compare **balanced joint**.
 
 **Hill's hyperbola** — A. V. Hill's 1938 relation between load and shortening speed, $(P + a)(v + b) = (P_0 + a)\,b$.
 

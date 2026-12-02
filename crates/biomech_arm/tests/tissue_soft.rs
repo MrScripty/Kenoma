@@ -275,7 +275,7 @@ fn triceps_gap(elbow: &TissueElbow) -> Result<f64, Box<dyn Error>> {
     let kinematics = elbow
         .model
         .skeleton()
-        .kinematics(&DVector::from_element(1, elbow.q))?;
+        .kinematics(&elbow.skeleton_pose())?;
     let rotation = *kinematics.rotation(carrier.link)?;
     let origin = *kinematics.origin(carrier.link)?;
     let mut widest = 0.0_f64;

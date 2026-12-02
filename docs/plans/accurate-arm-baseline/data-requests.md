@@ -967,6 +967,17 @@ All listed, not sent.
 | medium | New measurement (or a source found by search): the glenohumeral capsule's moment against internal rotation at 90° of abduction, capsule only (muscles removed), in a rig like `moore2010`'s or `drury2011`'s, women and men reported apart | With the measured capsule ends the calibrated sheet factor (12.10) also scales the posterior lines, which now hold 8.3 N·m at 60° of internal rotation against 0.34 N·m before; no check covers it | D1 3.1, 6.3 | literature search; a cadaver lab |
 | medium | Ciccone WJ et al. (2000) (`ciccone2000`), full text; or a CT/MRI study of the capsular sleeve's circumference and thickness at the humeral margin by region, by sex | The derived bound on the sheet factor rests on an abstract's thickness (2.17 mm at the humerus) and the model's own head sphere | D1 3.2 | library; literature search |
 
+### 1.T23 From tissue round 23 (the forearm free in the tissue skeleton; the atlas muscle surfaces remeshed; the coronoid tip; `tissue-round23.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | New measurement (or a source found by search): the forearm's rotation (pronation–supination angle) through a hand-held elbow curl with a 1–2 kg weight, by motion capture, the forearm free to turn, women and men reported apart | A measured excursion for the free forearm's stray in the default curl (section 5), which no test now bounds; and whether people hold the rotation still or let it drift as the flexors load | T23 5 | literature search; lab |
+| high | New measurement: the length of the long head of triceps's tendon of origin from the infraglenoid tubercle to its first muscle fibres, by dissection or MRI, by sex | The remeshed surface gives the body a 30.4 mm tendon of origin (none before), which moves the held long head's ratio from 0.886 to 1.043 between 11.9° and 60°; a measured length would say which shape is right | T23 2.4, 4 | literature search |
+| medium | New measurement (CT morphometry): the coronoid tip's distance down the ulna from the olecranon tip and its forward reach, by sex | The constructed tip (28.0 mm down, on the atlas's ulna) is now stable across resampling but still a construction; a measured landmark would replace it | T23 3 | literature search |
+| medium | New measurement: the passive viscous damping of forearm rotation in living adults (pendulum or perturbation), by sex | The free rotation's damping is the elbow's 0.2 N·m·s/rad, taken from the controller's model (judgement) | T23 1.1 | literature search |
+
 ### 1.C1 From capsule round C1 (the capsule as a membrane, staged; the end-range checks; `capsule-c1.md`)
 
 All listed, not sent. 1.D1's two rows stand (the internal-rotation moment at 90° of abduction is now partly answered by `southgate2009`'s ranges).
