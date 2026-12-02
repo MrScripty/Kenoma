@@ -10,7 +10,10 @@
 #
 # A staged body is built only when a run asks for it (TISSUE_FOREARM in the
 # tests): the owner's rule is that a part stays staged until its 2 kg curl
-# is met and its checks pass, and is then on by default.
+# is met and its checks pass, and is then on by default. `on_by_default =
+# true` marks a body so validated: the builder names it in the file's
+# `on_by_default`, and it is part of the default tissue arm
+# (TissueDefinition::atlas).
 #
 # `cube_edge_mm`: the edge of the body's own cubes. Every forearm muscle is
 # thinner than the arm's 8 mm cubes (R22b section 7.1), and a body is
@@ -23,6 +26,13 @@ name = "extensor_carpi_radialis_brevis"
 surface = "FJ1489"
 origin = "humerus"
 insertion = { bone = "third_metacarpal", body = "hand" }
+# Tissue round 24 (the lead's decision after tissue round 22): on by
+# default. Its 2 kg curl met every check in tissue round 22, twice with
+# identical counts (0.12 deg off, stray 1.23 deg, contact 0.40 / 0.69 /
+# 0.72 mm, 18,905 iterations), its elbow lever lies inside ettema1998's
+# three arms (tissue round 21, elbow round E2), and its volume and ECRL's
+# keep their measured shares.
+on_by_default = true
 cube_edge_mm = 3.0
 cube_edge_note = "numerical choice: the atlas ECRB's belly median thickness is 6.6 mm (R14k's census; R22b section 7.1), so 3 mm cubes put two across it (tissue_thin_bodies: two across, +4.8 % against beam theory), at about a third of the cost of 2 mm."
 note = "R22b moves ECRB into stage F1 beside the superficial flexors: the thickest extensor and the bed of ECRL and brachioradialis, the bodies already built. Its origin is held by its tendon of origin from the measured footprint (origin_tendon, tissue round 20)."

@@ -303,7 +303,10 @@ pub fn tissue_definition() -> Result<TissueDefinition, Box<dyn Error>> {
 /// Lane T, stage F0's toggle `TISSUE_FOREARM`: the staged forearm bodies
 /// (`models/arm/tissue-forearm.json`) added to `definition`, by name
 /// (separated by commas), or `all`; unset or `none`, the definition as it
-/// is. With them come the interface laws of their pairs.
+/// is. With them come the interface laws of their pairs. A body on by
+/// default (since tissue round 24, extensor carpi radialis brevis) is
+/// already in the default definition; naming it replaces it with the named
+/// file's body (`TissueDefinition::with_staged`).
 pub fn staged_forearm(definition: TissueDefinition) -> Result<TissueDefinition, Box<dyn Error>> {
     let wanted = std::env::var("TISSUE_FOREARM").unwrap_or_default();
     if wanted.is_empty() || wanted == "none" {

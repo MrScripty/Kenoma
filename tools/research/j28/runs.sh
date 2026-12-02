@@ -9,6 +9,7 @@
 # then the joint suites' ignored rigs with the default forearm only (FOREARM_VARIANT=9, as J27 ran them) and the
 # carrying angle. Build the variant first: KENOMA_VARIANTS=measured-ulna arm_builder --variants.
 # Own-mesh stage 5: VARIANT names another variant that writes the same files (mean-bones); measured-ulna by default.
+# Own-mesh stage 6: the variant's own landmarks (the atlas file's form) stand in for the atlas's too.
 set -euo pipefail
 STATE="$1"
 LOGS="$2"
@@ -26,6 +27,7 @@ FILES=(
   "$V/bones/ulna.obj:models/arm/bones/ulna.obj"
   "$V/nerves/nerves.json:models/arm/nerves/nerves.json"
   "$V/vessels_interim/centrelines.json:models/atlas/bodyparts3d/vessels_interim/centrelines.json"
+  "$V/landmarks.json:models/atlas/bodyparts3d/landmarks.json"
 )
 if [ "$STATE" = on ]; then
   targets=()

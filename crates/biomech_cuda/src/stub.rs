@@ -125,6 +125,11 @@ pub fn timings() -> Timings {
     Timings::default()
 }
 
+/// Always zero without the `cuda` feature.
+pub fn mixed_counts() -> crate::MixedCounts {
+    crate::MixedCounts::default()
+}
+
 /// Nothing is copied without the `cuda` feature.
 pub fn transfer_bytes() -> (u64, u64) {
     (0, 0)
