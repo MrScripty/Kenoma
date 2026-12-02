@@ -41,6 +41,9 @@ pub struct Atlas {
     bones: Option<crate::mean_bones::MeanBones>,
     /// The surfaces already carried onto the mean bones, by file.
     carried: std::sync::Mutex<BTreeMap<String, TriangleMesh>>,
+    /// Own-mesh stage 8: the humeral head's sphere as carried (centre,
+    /// radius) when it has been re-fitted on the bone built on.
+    head_refit: Option<(Vector3<f64>, f64)>,
 }
 
 impl Atlas {
@@ -99,6 +102,7 @@ impl Atlas {
             ulna: None,
             bones: None,
             carried: std::sync::Mutex::new(BTreeMap::new()),
+            head_refit: None,
         })
     }
 
@@ -147,6 +151,24 @@ impl Atlas {
         }
         self.bones = bones;
         Ok(self)
+    }
+
+    /// Own-mesh stage 8: the humeral head's radius (`humeral_head`) set to
+    /// that of a sphere fitted on the humerus built on. The shoulder's joint
+    /// centre (`humeral_head_centre`) stays the carried one: moving it moves
+    /// the humerus's long axis, on which the elbow's seat and its fits were
+    /// made. Kept for the report: the fitted centre and the carried radius.
+    pub fn with_head(mut self, centre: Vector3<f64>, radius: f64) -> Result<Self, BuildError> {
+        let carried = self.fitted_radius("humeral_head")?;
+        self.radii.insert("humeral_head".into(), radius);
+        self.head_refit = Some((centre, carried));
+        Ok(self)
+    }
+
+    /// The fitted head's centre and the carried radius, if the head was
+    /// re-fitted ([`Atlas::with_head`]).
+    pub fn head_refit(&self) -> Option<(Vector3<f64>, f64)> {
+        self.head_refit
     }
 
     /// The mean bones, if the atlas is built on them.
@@ -237,6 +259,7 @@ impl Atlas {
             ulna: None,
             bones: None,
             carried: std::sync::Mutex::new(BTreeMap::new()),
+            head_refit: None,
         };
         unseated.mesh(file_id)
     }
