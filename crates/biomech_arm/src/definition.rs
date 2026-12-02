@@ -100,6 +100,16 @@ pub struct GirdleDefinition {
     /// that restrain the joint at the ends of its range.
     #[serde(default)]
     pub capsule: Vec<CapsuleLineDefinition>,
+    /// The glenoid's frame on the scapula, from which postures of the
+    /// humerus against the scapula are read as the capsule's cadaver
+    /// studies state them ([`crate::scapular_posture`]; capsule round C1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub glenoid: Option<GlenoidFrameDefinition>,
+    /// The capsule as one membrane between its measured ends (capsule
+    /// round C1, [`crate::capsule_membrane`]); staged: it acts in place of
+    /// the lines it names only when `on`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub capsule_membrane: Option<CapsuleMembraneDefinition>,
     /// The girdle's own muscles (trapezius, serratus anterior, the
     /// rhomboids, levator scapulae, pectoralis minor), from the thorax to
     /// the collar bone or the shoulder blade. They are part of the arm only
@@ -190,6 +200,87 @@ pub enum CapsuleLaw {
     /// A measured structural stiffness in N/m past a toe region (the
     /// ligament law of `biomech::ligament`).
     Linear { stiffness: f64, toe_strain: f64 },
+}
+
+/// The glenoid's frame (R18c's patch rule, measured by the builder), world
+/// positions and directions in the atlas pose, carried by the scapula.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct GlenoidFrameDefinition {
+    /// The centre of the glenoid's articular patch.
+    pub centre: [f64; 3],
+    /// Unit vector along the glenoid's long axis, upwards.
+    pub superior: [f64; 3],
+    /// Unit vector from the glenoid's centre towards the head's centre.
+    pub normal: [f64; 3],
+    /// The head's centre (the glenohumeral joint's centre), carried by the
+    /// humerus.
+    pub head: [f64; 3],
+}
+
+/// The glenohumeral capsule as one membrane (capsule round C1): triangles
+/// between a ring of nodes on the glenoid's rim and a ring on the humerus
+/// beyond the head's articular margin, their middle nodes free, the sheet
+/// sliding without friction over the head's sphere. Every geometric value
+/// is in metres; the reference positions are those of the construction
+/// posture (the capsule's measured strain-free posture), the bound
+/// positions those of the atlas pose.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct CapsuleMembraneDefinition {
+    /// Whether the membrane acts in the assembled arm (with the moving
+    /// girdle), in place of the lines named in `replaces`. Staged: false
+    /// until it is validated.
+    pub on: bool,
+    /// The capsule lines the membrane replaces when `on`.
+    pub replaces: Vec<String>,
+    pub nodes: Vec<MembraneNodeDefinition>,
+    pub triangles: Vec<MembraneTriangleDefinition>,
+    /// The sphere of the head the sheet slides on, carried by the humerus.
+    pub head_centre: [f64; 3],
+    pub head_radius: f64,
+    /// Penalty of the sheet's contact with the head, in pascals per metre
+    /// of penetration (each node's share of the sheet's area times this is
+    /// its spring).
+    pub contact_stiffness: f64,
+    #[serde(default)]
+    pub provenance: Vec<Provenance>,
+}
+
+/// One node of the capsule membrane.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct MembraneNodeDefinition {
+    /// Its place in the construction posture (the reference shape).
+    pub reference: [f64; 3],
+    /// The bone it is fixed to (`scapula` or `humerus`), or none for a free
+    /// node.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bound: Option<String>,
+    /// Where it lies in the atlas pose if carried by the scapula and by the
+    /// humerus from the construction posture; a free node's start in a new
+    /// pose blends the two by `share`.
+    pub on_scapula: [f64; 3],
+    pub on_humerus: [f64; 3],
+    pub share: f64,
+}
+
+/// One triangle of the capsule membrane: a Veronda–Westmann sheet
+/// ([`crate::capsule_membrane::SheetLaw`]) whose reference shape is the
+/// construction shape scaled by `meridian_scale` along `meridian`.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct MembraneTriangleDefinition {
+    pub nodes: [usize; 3],
+    /// Veronda–Westmann constants: `c1` in pascals, `c2` dimensionless.
+    pub c1: f64,
+    pub c2: f64,
+    /// Reference thickness, in metres.
+    pub thickness: f64,
+    /// The direction from the glenoid towards the humerus in the
+    /// construction posture, and the scale of the reference shape along it.
+    pub meridian: [f64; 3],
+    pub meridian_scale: f64,
 }
 
 /// One girdle bone's orientation against the thorax, as ISB Y–X′–Z″ angles.

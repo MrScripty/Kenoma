@@ -394,3 +394,12 @@ shoulder_sites = ["shaft", "head", "capsule", "origins"]
 name = "shoulder-capsule"
 note = "Own-mesh stage 7 (staged, not the default): only the capsule's humeral ends by the head frame (the head's articular axis and its 76-degree margin, zhang2023-humerus; clocks dekker2020, abstract; the centre of each band beyond the margin, half momma2018's widths), in place of 75 degrees from the glenoid's facing direction; the inferior bands' measured lengths (nourissat2024) become checks."
 shoulder_sites = ["capsule"]
+
+# Capsule round C1 (reports/capsule-c1.md): the capsule as one membrane, staged in spec.toml
+# (`[girdle.capsule_membrane]`, on = false). The committed arm.json already carries the membrane
+# (the tests measure it beside the lines); this variant makes it act in the assembled arm in place
+# of the four tissue-law lines whose cross-sections the sheet factor scales.
+[[variants]]
+name = "capsule-membrane"
+note = "Capsule round C1 (staged, not the default): the glenohumeral capsule as one Veronda-Westmann membrane between the lines' measured ends, with no sheet factor, in place of the middle glenohumeral, both inferior glenohumeral and the posterior capsule lines (the superior glenohumeral and coracohumeral lines stay). It fails the capsule's measured checks (reports/capsule-c1.md section 3)."
+capsule_membrane = true

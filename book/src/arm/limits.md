@@ -146,3 +146,11 @@ The weight-curl laboratory of Stage 3 shows where the model's strength in a curl
 - Every shape comes from one man of 22, partly redrawn; checking the arm against imaging of many people has begun with the wrist bones and the elbow's muscles.
 
 **Next:** the appendices list the [sources](../appendix/sources.md) behind every value, and the [proved properties](../appendix/proofs.md) of the equations.
+
+## The shoulder capsule's factor exceeds its basis (1 December 2026)
+
+The shoulder capsule's factor of 12.10 (in the table of values set to make the model agree) is **flagged: it exceeds its physical basis.**
+- **The arithmetic.** The factor multiplies the cross-section of the capsule's lines so that they hold 3 N·m at one posture ([Moore et al. 2010](../appendix/sources.md#moore2010)). At 12.10 the two lines that pull there are asked for 662 mm² of tissue. The whole sleeve round the head is worth about 579 mm², from its measured thickness and stiffness (defaults round D1's arithmetic).
+- **The consequence.** Against capsule-only shoulders turned by ±1 N·m ([Southgate et al. 2009](../appendix/sources.md#southgate2009)) the lines are too stiff at every abduction tested. Their range with the arm down is 53.9° against 118 ± 22°. At 90° of abduction the posterior lines, scaled by the same factor, hold 1 N·m against inward turning at 66.6° on the outward side of neutral, against −18 ± 24°. Eight of twelve readings fail.
+- **What carries the flag.** Any result of the moving girdle that depends on the capsule's end range. The default arm's girdle is fixed and has no capsule.
+- **The replacement tried.** A capsule membrane with measured thickness and law and no factor (capsule round C1, staged) fails too: it is far too stiff away from the posture it is built in ([The moving shoulder girdle](shoulder-girdle.md)).

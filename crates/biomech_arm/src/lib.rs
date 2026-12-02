@@ -12,6 +12,7 @@
 pub mod bone_strain;
 pub mod bone_surfaces;
 pub mod capsule;
+pub mod capsule_membrane;
 pub mod carpus;
 pub mod cartilage_layers;
 pub mod definition;
@@ -31,6 +32,7 @@ pub mod passive_range;
 pub mod radial_play;
 pub mod real_elbow;
 mod scaling;
+pub mod scapular_posture;
 pub mod strength;
 pub mod tendon_friction;
 pub mod tissue_arm;
@@ -835,17 +837,31 @@ impl Arm {
         }
         let mut model = Model::new(skeleton, muscles, tendon);
         if let Some(found) = &moving {
-            let lines = girdle::capsule_lines(found, &bodies)?;
-            if !lines.is_empty() {
-                model = model.with_elements(
-                    lines
-                        .into_iter()
-                        .map(|line| {
-                            std::sync::Arc::new(line)
-                                as std::sync::Arc<dyn biomech::joint::ForceElement>
-                        })
-                        .collect(),
-                );
+            let mut lines = girdle::capsule_lines(found, &bodies)?;
+            // Capsule round C1: the membrane, when on, in place of the lines
+            // it replaces (staged: off in the committed model).
+            let membrane = match &found.capsule_membrane {
+                Some(definition) if definition.on => {
+                    lines.retain(|line| !definition.replaces.contains(&line.name));
+                    Some(capsule_membrane::CapsuleMembrane::new(
+                        definition,
+                        &bodies,
+                        model.skeleton().link_count(),
+                    )?)
+                }
+                _ => None,
+            };
+            let mut elements: Vec<std::sync::Arc<dyn biomech::joint::ForceElement>> = lines
+                .into_iter()
+                .map(|line| {
+                    std::sync::Arc::new(line) as std::sync::Arc<dyn biomech::joint::ForceElement>
+                })
+                .collect();
+            if let Some(membrane) = membrane {
+                elements.push(std::sync::Arc::new(membrane));
+            }
+            if !elements.is_empty() {
+                model = model.with_elements(elements);
             }
         }
         let mut arm = Self {
