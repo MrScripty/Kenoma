@@ -438,7 +438,9 @@ note = "Own-mesh stage 8 (staged, not the default): the stages capsule, shaft, h
 shoulder_sites = ["shaft", "head", "capsule", "origins"]
 # Own-mesh stage 10 (reports/ownmesh-stage10.md): pectoralis major's three parts as fans of lines from their
 # measured origins on the clavicle and the chest (the deposit's elements, `trunk_origins`), with the four stages
-# of the committed model.
+# of the committed model before stage 10. Since stage 10 (2026-12-02) `trunk_origins` is on in the committed
+# model, so this variant builds the committed arm.json's muscles, and shoulder-only-sites is the model before
+# stage 10; mean-bones, which starts from spec.toml, carries the five stages.
 [[variants]]
 name = "shoulder-trunk-origins"
 note = "Own-mesh stage 10 (staged): the committed model's four shoulder stages and trunk_origins: pectoralis major's clavicular, sternocostal and abdominal parts each drawn as three, three and two lines sharing its force, from the Delft deposit's element origins (veeger2024-4tu, 6 right shoulders, 4 M 2 F) in its thorax frame from the jugular notch, to the part's measured insertion."

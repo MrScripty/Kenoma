@@ -1,6 +1,7 @@
 //! Own-mesh stage 10: each of Ackland et al. (2008)'s thirty-four
-//! comparisons of a muscle part's largest moment arm (`ackland2008`, table
-//! 1) as its own test, against Ackland's own spread between specimens.
+//! comparisons of a muscle part's largest moment arm (`ackland2008`, its
+//! table 1) as its own test, like for like with Ackland's rig and against
+//! Ackland's own spread between specimens.
 //!
 //! `atlas_shoulder`'s two aggregate tests (`shoulder_moment_arms_compared_
 //! with_ackland_2008`, fixed girdle; `girdle_moment_arms_compared_with_
@@ -10,49 +11,69 @@
 //! kept unchanged. Here each comparison is one test, so that a change in
 //! either direction shows by name.
 //!
-//! **The comparison** is the aggregate's: the model's moment arm about the
-//! same coordinate, at the angle of its humerus against the trunk at which
-//! Ackland's specimens' mean moment arm was largest in magnitude (coronal-
-//! plane abduction, sagittal-plane flexion; 2.5° to 120°, latissimus dorsi
-//! and teres major from 10°), with the shoulder blade fixed and with it
-//! moving by the model's rhythm (the like-for-like one: Ackland's rig turned
-//! the scapula 1° for every 2° of the humerus beyond 30°).
+//! **Ackland's rig** (read in full on PMC2644775, 2026-12-02). Moment arms
+//! are "the gradient of the plot of tendon excursion vs. joint angle", the
+//! joint angles being "glenohumeral joint angles" from bone pins on the
+//! humerus and the scapula. Each scapulohumeral part's suture ran over
+//! pulleys "fixed to the rotary frame" that carried the potted scapula,
+//! towards its origin's centroid, which "ensured the lines-of-action of
+//! these muscles remained fixed relative to the scapula during rotation of
+//! the rotary frame" (the deltoid's through eyelets at its origins, the
+//! clavicle pinned). So for those twelve parts the scapula's turn (the
+//! rig's rhythm) changes nothing: the like-for-like model is the humerus
+//! turned against a still scapula by Ackland's glenohumeral angle, which is
+//! the model with its girdle fixed, whose shoulder coordinates then turn
+//! the humerus against the scapula alone. The aggregate moving-girdle test
+//! takes the leverage about the shoulder coordinate, which with the girdle
+//! moving measures the humerus against the trunk (`biomech_arm::girdle`),
+//! at a humerus-to-trunk angle equal to Ackland's glenohumeral one: not
+//! like for like (own-mesh stage 10's report, section 1).
 //!
-//! **Ackland's spread** (read in full on PMC2644775, 2026-12-02): "The
-//! standard deviation of each moment arm across the eight specimens was
-//! computed and used as the measure of the dispersion of results" (Data
-//! analysis), but table 1 prints means only and figures 3 to 5 draw the
-//! means without bars. The text prints the SD of six of the thirty-four
-//! largest moment arms (Results and Discussion): the anterior and posterior
-//! supraspinatus in flexion, 41.8 ± 2.6 and 43.5 ± 3.1 mm; the middle
-//! deltoid in flexion, 12.2 ± 3.2 mm; teres major's "peak adduction and
-//! extensor moment arms of 46.1 ± 2.3 mm and 54.4 ± 3.5 mm"; the superior
-//! pectoralis major in flexion, 53.7 ± 2.1 mm. Those six use their own SD;
-//! the other twenty-eight use the largest SD Ackland prints, 3.5 mm
-//! (constructed: no band is wider than a spread Ackland measured; the six
-//! lie between 2.1 and 3.5 mm whatever the size of the moment arm). The SD
-//! of every comparison is a data request (`data-requests.md` 1.OM10).
+//! Pectoralis major and latissimus dorsi arise on the trunk, and their
+//! lines were not their specimens' own: "Lines-of-action were determined
+//! using a computational model as described elsewhere (Garner & Pandy,
+//! 2001)", through holes in Perspex plates positioned around the scapula,
+//! one of fifteen for each part along the motion, and the Discussion names
+//! it a limitation that they "were based on the anatomy of the Visual Human
+//! Male ... and were not representative of specimen-specific anatomy".
+//! Their comparisons are with tendon excursion on the specimens' humeri
+//! along one man's modelled lines, read here like the others, with the
+//! trunk at rest against the scapula (judged the nearest the model allows:
+//! a reading with the girdle moved by the model's rhythm to the same
+//! glenohumeral turn was tried and does not reproduce even the
+//! scapulohumeral parts, whose lever must not depend on it, because the
+//! model's rhythm tilts and protracts the scapula where Ackland's rig only
+//! pivoted it; the middle deltoid at 95° reads 15.9 mm that way against
+//! 27.0 mm with the scapula still). In every comparison the model's plane
+//! of abduction is the trunk's coronal plane; Ackland's lay 30° behind the
+//! scapular plane, and the atlas scapula is protracted 15.5° (judged near).
+//!
+//! **Ackland's spread.** "The standard deviation of each moment arm across
+//! the eight specimens was computed and used as the measure of the
+//! dispersion of results" (Data analysis), but table 1 prints means only
+//! and figures 3 to 5 draw the means without bars. The text prints the SD
+//! of six of the thirty-four largest moment arms (Results and Discussion):
+//! the anterior and posterior supraspinatus in flexion, 41.8 ± 2.6 and
+//! 43.5 ± 3.1 mm; the middle deltoid in flexion, 12.2 ± 3.2 mm; teres
+//! major's "peak adduction and extensor moment arms of 46.1 ± 2.3 mm and
+//! 54.4 ± 3.5 mm"; the superior pectoralis major in flexion, 53.7 ± 2.1
+//! mm. Those six use their own SD; the other twenty-eight use the largest
+//! SD Ackland prints, 3.5 mm (constructed: no band is wider than a spread
+//! Ackland measured; the six lie between 2.1 and 3.5 mm whatever the size
+//! of the moment arm). The SD of every comparison is a data request
+//! (`data-requests.md` 1.OM10).
 //!
 //! **The band** is two SDs either side of Ackland's mean (constructed, the
 //! convention of R54a's and own-mesh stage 9's measured site checks: a
 //! model within it reads as one more specimen). Eight specimens, four men
-//! and four women, 81 to 98 years, fresh-frozen; tendon excursion; each
-//! moment arm scaled to the specimens' mean head radius (not printed; the
-//! model's is not scaled). The sexes are equal in number, so the mean
-//! weights them equally.
+//! and four women, 81 to 98 years, fresh-frozen; each moment arm scaled to
+//! the specimens' mean head radius (not printed; the model's is not
+//! scaled). The sexes are equal in number, so the mean weights them
+//! equally.
 //!
-//! **Pectoralis major and latissimus dorsi** were not pulled along their
-//! specimens' own lines: "Lines-of-action were determined using a
-//! computational model as described elsewhere (Garner & Pandy, 2001)",
-//! through holes in Perspex plates, and the Discussion names it a limitation
-//! that they "were based on the anatomy of the Visual Human Male ... and
-//! were not representative of specimen-specific anatomy". Their comparisons
-//! are with tendon excursion on the specimens' humeri along one man's
-//! modelled lines (recorded at each such test).
-//!
-//! Each test's verdict on own-mesh stage 10's default is pinned in its
-//! doc comment: a pass, or an honest failure with its trace. Never widen a
-//! band to make one pass.
+//! Each test's verdict on own-mesh stage 10's default is in its doc
+//! comment: a pass, or an honest failure with its trace. Never widen a band
+//! to make one pass.
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
 
@@ -80,7 +101,7 @@ const PRINTED_SD: [(&str, &str, &str, f64); 6] = [
     ("pectoralis major", "superior", "flexion", 0.0021),
 ];
 
-/// Ackland's part, the model's line for it.
+/// Ackland's part and the model's line for it.
 const PARTS: [(&str, &str, &str); 17] = [
     ("deltoid", "anterior", "deltoid_clavicular"),
     ("deltoid", "middle", "deltoid_acromial"),
@@ -94,8 +115,16 @@ const PARTS: [(&str, &str, &str); 17] = [
     ("subscapularis", "inferior", "subscapularis_inferior"),
     ("teres minor", "", "teres_minor"),
     ("teres major", "", "teres_major"),
-    ("pectoralis major", "superior", "pectoralis_major_clavicular"),
-    ("pectoralis major", "middle", "pectoralis_major_sternocostal"),
+    (
+        "pectoralis major",
+        "superior",
+        "pectoralis_major_clavicular",
+    ),
+    (
+        "pectoralis major",
+        "middle",
+        "pectoralis_major_sternocostal",
+    ),
     ("pectoralis major", "inferior", "pectoralis_major_abdominal"),
     ("latissimus dorsi", "middle", "latissimus_dorsi_middle"),
     ("latissimus dorsi", "inferior", "latissimus_dorsi_inferior"),
@@ -106,8 +135,9 @@ const MOTIONS: [(&str, &str); 2] = [
     ("flexion", "shoulder_flexion"),
 ];
 
-/// One comparison: Ackland's part and motion, the angle, the measured mean
-/// and SD, whether the SD is printed, and the model's moment arm (metres).
+/// One comparison: Ackland's part and motion, the glenohumeral angle
+/// (degrees), the measured mean and SD (metres), whether the SD is printed,
+/// and the model's moment arm there (metres).
 #[derive(Clone, Debug)]
 struct Comparison {
     muscle: &'static str,
@@ -120,8 +150,8 @@ struct Comparison {
     model: f64,
 }
 
-fn compare(girdle: Girdle) -> Result<Vec<Comparison>, Box<dyn Error>> {
-    let arm = Arm::atlas_with(Tendon::Rigid, girdle)?;
+fn compare() -> Result<Vec<Comparison>, Box<dyn Error>> {
+    let arm = Arm::atlas_with(Tendon::Rigid, Girdle::Fixed)?;
     let table = measurements("a_ackland2008_table1_shoulder_moment_arm_extrema.csv")?;
     let mut out = Vec::new();
     for (muscle, part, line) in PARTS {
@@ -142,7 +172,6 @@ fn compare(girdle: Girdle) -> Result<Vec<Comparison>, Box<dyn Error>> {
                 .iter()
                 .find(|(m, p, w, _)| *m == muscle && *p == part && *w == motion)
                 .map(|(.., sd)| *sd);
-            let model = moment_arm(&arm, line, coordinate, &pose(&arm, &[(coordinate, angle)])?)?;
             out.push(Comparison {
                 muscle,
                 part,
@@ -151,162 +180,193 @@ fn compare(girdle: Girdle) -> Result<Vec<Comparison>, Box<dyn Error>> {
                 measured,
                 sd: printed.unwrap_or(LARGEST_PRINTED_SD),
                 printed: printed.is_some(),
-                model,
+                model: moment_arm(&arm, line, coordinate, &pose(&arm, &[(coordinate, angle)])?)?,
             });
         }
     }
     Ok(out)
 }
 
-/// The comparisons with the girdle fixed and moving, found once for every
-/// test of this file.
-fn comparisons(girdle: Girdle) -> Result<&'static [Comparison], Box<dyn Error>> {
-    static FIXED: OnceLock<Result<Vec<Comparison>, String>> = OnceLock::new();
-    static MOVING: OnceLock<Result<Vec<Comparison>, String>> = OnceLock::new();
-    let cell = match girdle {
-        Girdle::Fixed => &FIXED,
-        Girdle::Rhythm => &MOVING,
-    };
-    match cell.get_or_init(|| compare(girdle).map_err(|error| error.to_string())) {
+/// The comparisons, found once for every test of this file.
+fn comparisons() -> Result<&'static [Comparison], Box<dyn Error>> {
+    static FOUND: OnceLock<Result<Vec<Comparison>, String>> = OnceLock::new();
+    match FOUND.get_or_init(|| compare().map_err(|error| error.to_string())) {
         Ok(found) => Ok(found),
         Err(error) => Err(error.clone().into()),
     }
 }
 
-/// The model's moment arm for Ackland's `muscle` `part` in `motion`, with
-/// the girdle `girdle`, within two of Ackland's SDs of the measured mean.
-fn check(girdle: Girdle, muscle: &str, part: &str, motion: &str) -> TestResult {
-    let found = comparisons(girdle)?
+fn describe(c: &Comparison) -> String {
+    format!(
+        "{} {}, {}: model {:.1} mm against Ackland's {:.1} ± {:.1} mm ({}) at {}° \
+         glenohumeral; z {:+.2}",
+        c.muscle,
+        c.part,
+        c.motion,
+        c.model * 1e3,
+        c.measured * 1e3,
+        c.sd * 1e3,
+        if c.printed {
+            "printed SD"
+        } else {
+            "the largest printed SD"
+        },
+        c.angle,
+        (c.model - c.measured) / c.sd
+    )
+}
+
+/// The model's moment arm for Ackland's `muscle` `part` in `motion` within
+/// two of Ackland's SDs of the measured mean.
+fn check(muscle: &str, part: &str, motion: &str) -> TestResult {
+    let found = comparisons()?
         .iter()
         .find(|c| c.muscle == muscle && c.part == part && c.motion == motion)
         .ok_or_else(|| format!("no comparison {muscle} {part} {motion}"))?;
+    println!("{}", describe(found));
     let z = (found.model - found.measured) / found.sd;
-    println!(
-        "{muscle} {part}, {motion}, girdle {girdle:?}: model {:.1} mm at {}° against {:.1} mm, SD \
-         {:.1} mm ({}); z {z:+.2}",
-        found.model * 1e3,
-        found.angle,
-        found.measured * 1e3,
-        found.sd * 1e3,
-        if found.printed {
-            "printed"
-        } else {
-            "the largest printed"
-        }
-    );
-    assert!(
-        z.abs() <= BAND_SD,
-        "{muscle} {part}, {motion}, girdle {girdle:?}: model {:.1} mm against Ackland's {:.1} ± \
-         {:.1} mm at {}° (z {z:+.2})",
-        found.model * 1e3,
-        found.measured * 1e3,
-        found.sd * 1e3,
-        found.angle
-    );
+    assert!(z.abs() <= BAND_SD, "{}", describe(found));
     Ok(())
 }
 
 /// Every comparison, printed together (not a check: the tests below are).
 #[test]
 fn ackland_comparisons_listed() -> TestResult {
-    for girdle in [Girdle::Fixed, Girdle::Rhythm] {
-        for c in comparisons(girdle)? {
-            println!(
-                "{girdle:?}\t{} {}\t{}\t{}°\tmodel {:.1}\tmeasured {:.1}\tSD {:.1}{}\tz {:+.2}",
-                c.muscle,
-                c.part,
-                c.motion,
-                c.angle,
-                c.model * 1e3,
-                c.measured * 1e3,
-                c.sd * 1e3,
-                if c.printed { "" } else { "*" },
-                (c.model - c.measured) / c.sd
-            );
-        }
+    for c in comparisons()? {
+        println!("{}", describe(c));
     }
     Ok(())
 }
 
 macro_rules! comparison_tests {
-    ($($(#[$meta:meta])* $test:ident: $girdle:ident, $muscle:literal, $part:literal, $motion:literal;)*) => {
+    ($($(#[$meta:meta])* $test:ident: $muscle:literal, $part:literal, $motion:literal;)*) => {
         $(
             $(#[$meta])*
             #[test]
             fn $test() -> TestResult {
-                check(Girdle::$girdle, $muscle, $part, $motion)
+                check($muscle, $part, $motion)
             }
         )*
     };
 }
 
 comparison_tests! {
-    fixed_deltoid_anterior_abduction: Fixed, "deltoid", "anterior", "coronal-plane abduction";
-    fixed_deltoid_anterior_flexion: Fixed, "deltoid", "anterior", "flexion";
-    fixed_deltoid_middle_abduction: Fixed, "deltoid", "middle", "coronal-plane abduction";
-    fixed_deltoid_middle_flexion: Fixed, "deltoid", "middle", "flexion";
-    fixed_deltoid_posterior_abduction: Fixed, "deltoid", "posterior", "coronal-plane abduction";
-    fixed_deltoid_posterior_flexion: Fixed, "deltoid", "posterior", "flexion";
-    fixed_supraspinatus_anterior_abduction: Fixed, "supraspinatus", "anterior", "coronal-plane abduction";
-    fixed_supraspinatus_anterior_flexion: Fixed, "supraspinatus", "anterior", "flexion";
-    fixed_supraspinatus_posterior_abduction: Fixed, "supraspinatus", "posterior", "coronal-plane abduction";
-    fixed_supraspinatus_posterior_flexion: Fixed, "supraspinatus", "posterior", "flexion";
-    fixed_infraspinatus_superior_abduction: Fixed, "infraspinatus", "superior", "coronal-plane abduction";
-    fixed_infraspinatus_superior_flexion: Fixed, "infraspinatus", "superior", "flexion";
-    fixed_infraspinatus_inferior_abduction: Fixed, "infraspinatus", "inferior", "coronal-plane abduction";
-    fixed_infraspinatus_inferior_flexion: Fixed, "infraspinatus", "inferior", "flexion";
-    fixed_subscapularis_superior_abduction: Fixed, "subscapularis", "superior", "coronal-plane abduction";
-    fixed_subscapularis_superior_flexion: Fixed, "subscapularis", "superior", "flexion";
-    fixed_subscapularis_middle_abduction: Fixed, "subscapularis", "middle", "coronal-plane abduction";
-    fixed_subscapularis_middle_flexion: Fixed, "subscapularis", "middle", "flexion";
-    fixed_subscapularis_inferior_abduction: Fixed, "subscapularis", "inferior", "coronal-plane abduction";
-    fixed_subscapularis_inferior_flexion: Fixed, "subscapularis", "inferior", "flexion";
-    fixed_teres_minor_abduction: Fixed, "teres minor", "", "coronal-plane abduction";
-    fixed_teres_minor_flexion: Fixed, "teres minor", "", "flexion";
-    fixed_teres_major_abduction: Fixed, "teres major", "", "coronal-plane abduction";
-    fixed_teres_major_flexion: Fixed, "teres major", "", "flexion";
-    fixed_pectoralis_major_superior_abduction: Fixed, "pectoralis major", "superior", "coronal-plane abduction";
-    fixed_pectoralis_major_superior_flexion: Fixed, "pectoralis major", "superior", "flexion";
-    fixed_pectoralis_major_middle_abduction: Fixed, "pectoralis major", "middle", "coronal-plane abduction";
-    fixed_pectoralis_major_middle_flexion: Fixed, "pectoralis major", "middle", "flexion";
-    fixed_pectoralis_major_inferior_abduction: Fixed, "pectoralis major", "inferior", "coronal-plane abduction";
-    fixed_pectoralis_major_inferior_flexion: Fixed, "pectoralis major", "inferior", "flexion";
-    fixed_latissimus_dorsi_middle_abduction: Fixed, "latissimus dorsi", "middle", "coronal-plane abduction";
-    fixed_latissimus_dorsi_middle_flexion: Fixed, "latissimus dorsi", "middle", "flexion";
-    fixed_latissimus_dorsi_inferior_abduction: Fixed, "latissimus dorsi", "inferior", "coronal-plane abduction";
-    fixed_latissimus_dorsi_inferior_flexion: Fixed, "latissimus dorsi", "inferior", "flexion";
-    moving_deltoid_anterior_abduction: Rhythm, "deltoid", "anterior", "coronal-plane abduction";
-    moving_deltoid_anterior_flexion: Rhythm, "deltoid", "anterior", "flexion";
-    moving_deltoid_middle_abduction: Rhythm, "deltoid", "middle", "coronal-plane abduction";
-    moving_deltoid_middle_flexion: Rhythm, "deltoid", "middle", "flexion";
-    moving_deltoid_posterior_abduction: Rhythm, "deltoid", "posterior", "coronal-plane abduction";
-    moving_deltoid_posterior_flexion: Rhythm, "deltoid", "posterior", "flexion";
-    moving_supraspinatus_anterior_abduction: Rhythm, "supraspinatus", "anterior", "coronal-plane abduction";
-    moving_supraspinatus_anterior_flexion: Rhythm, "supraspinatus", "anterior", "flexion";
-    moving_supraspinatus_posterior_abduction: Rhythm, "supraspinatus", "posterior", "coronal-plane abduction";
-    moving_supraspinatus_posterior_flexion: Rhythm, "supraspinatus", "posterior", "flexion";
-    moving_infraspinatus_superior_abduction: Rhythm, "infraspinatus", "superior", "coronal-plane abduction";
-    moving_infraspinatus_superior_flexion: Rhythm, "infraspinatus", "superior", "flexion";
-    moving_infraspinatus_inferior_abduction: Rhythm, "infraspinatus", "inferior", "coronal-plane abduction";
-    moving_infraspinatus_inferior_flexion: Rhythm, "infraspinatus", "inferior", "flexion";
-    moving_subscapularis_superior_abduction: Rhythm, "subscapularis", "superior", "coronal-plane abduction";
-    moving_subscapularis_superior_flexion: Rhythm, "subscapularis", "superior", "flexion";
-    moving_subscapularis_middle_abduction: Rhythm, "subscapularis", "middle", "coronal-plane abduction";
-    moving_subscapularis_middle_flexion: Rhythm, "subscapularis", "middle", "flexion";
-    moving_subscapularis_inferior_abduction: Rhythm, "subscapularis", "inferior", "coronal-plane abduction";
-    moving_subscapularis_inferior_flexion: Rhythm, "subscapularis", "inferior", "flexion";
-    moving_teres_minor_abduction: Rhythm, "teres minor", "", "coronal-plane abduction";
-    moving_teres_minor_flexion: Rhythm, "teres minor", "", "flexion";
-    moving_teres_major_abduction: Rhythm, "teres major", "", "coronal-plane abduction";
-    moving_teres_major_flexion: Rhythm, "teres major", "", "flexion";
-    moving_pectoralis_major_superior_abduction: Rhythm, "pectoralis major", "superior", "coronal-plane abduction";
-    moving_pectoralis_major_superior_flexion: Rhythm, "pectoralis major", "superior", "flexion";
-    moving_pectoralis_major_middle_abduction: Rhythm, "pectoralis major", "middle", "coronal-plane abduction";
-    moving_pectoralis_major_middle_flexion: Rhythm, "pectoralis major", "middle", "flexion";
-    moving_pectoralis_major_inferior_abduction: Rhythm, "pectoralis major", "inferior", "coronal-plane abduction";
-    moving_pectoralis_major_inferior_flexion: Rhythm, "pectoralis major", "inferior", "flexion";
-    moving_latissimus_dorsi_middle_abduction: Rhythm, "latissimus dorsi", "middle", "coronal-plane abduction";
-    moving_latissimus_dorsi_middle_flexion: Rhythm, "latissimus dorsi", "middle", "flexion";
-    moving_latissimus_dorsi_inferior_abduction: Rhythm, "latissimus dorsi", "inferior", "coronal-plane abduction";
-    moving_latissimus_dorsi_inferior_flexion: Rhythm, "latissimus dorsi", "inferior", "flexion";
+    /// Passes (OM10: 28.6 against 30.2 mm at 120°, z −0.44).
+    deltoid_anterior_abduction: "deltoid", "anterior", "coronal-plane abduction";
+    /// Fails, honestly (OM10: 22.1 against 40.0 mm at 120°, z −5.1). The
+    /// line raises the arm forward the right way with about half the
+    /// leverage (shoulder round 2 freed it from the humeral neck); Ackland
+    /// names the anterior deltoid's moment arms "subject to error, as the
+    /// clavicle was pinned in the anatomical position". Not traced further.
+    deltoid_anterior_flexion: "deltoid", "anterior", "flexion";
+    /// Passes (OM10: 26.8 against 29.1 mm at 86°, z −0.65).
+    deltoid_middle_abduction: "deltoid", "middle", "coronal-plane abduction";
+    /// Passes (OM10: 10.9 against 12.2 ± 3.2 mm at 120°, z −0.41).
+    deltoid_middle_flexion: "deltoid", "middle", "flexion";
+    /// Passes (OM10: −12.6 against −15.9 mm at 5°, z +0.94).
+    deltoid_posterior_abduction: "deltoid", "posterior", "coronal-plane abduction";
+    /// Passes (OM10: −38.6 against −33.0 mm at 30°, z −1.61).
+    deltoid_posterior_flexion: "deltoid", "posterior", "flexion";
+    /// Passes (OM10: 20.6 against 23.2 mm at 10°, z −0.75).
+    supraspinatus_anterior_abduction: "supraspinatus", "anterior", "coronal-plane abduction";
+    /// Fails, honestly (OM10: 9.8 against 41.8 ± 2.6 mm at 2.5°, z −12.3).
+    /// The measured lever is nearly twice the head's radius (22.9 mm on the
+    /// atlas); the model's tendon lies over the top of the head, as one
+    /// line for both of Ackland's halves (shoulder round 3; `atlas_shoulder`'s
+    /// `EXPECTED_FAR`).
+    supraspinatus_anterior_flexion: "supraspinatus", "anterior", "flexion";
+    /// Passes (OM10: 20.7 against 26.8 mm at 2.5°, z −1.76).
+    supraspinatus_posterior_abduction: "supraspinatus", "posterior", "coronal-plane abduction";
+    /// Fails, honestly (OM10: 9.8 against 43.5 ± 3.1 mm at 2.5°, z −10.9),
+    /// as the anterior half.
+    supraspinatus_posterior_flexion: "supraspinatus", "posterior", "flexion";
+    /// Passes, near the band's edge (OM10: 6.6 against 13.4 mm at 28°,
+    /// z −1.94).
+    infraspinatus_superior_abduction: "infraspinatus", "superior", "coronal-plane abduction";
+    /// Passes (OM10: 2.7 against 7.1 mm at 33°, z −1.25).
+    infraspinatus_superior_flexion: "infraspinatus", "superior", "flexion";
+    /// Passes (OM10: 8.5 against 10.9 mm at 75°, z −0.70).
+    infraspinatus_inferior_abduction: "infraspinatus", "inferior", "coronal-plane abduction";
+    /// Fails, honestly (OM10: +5.0 against −6.8 mm at 23°, z +3.4). On its
+    /// measured footprint the inferior infraspinatus inserts behind the
+    /// head's centre and its free line raises the arm forward, as teres
+    /// minor's does (own-mesh stage 8, section 1.1; Ackland: "in flexion,
+    /// the teres minor and inferior infraspinatus had mainly extensor
+    /// moment arms"). Data request 1.OM8.
+    infraspinatus_inferior_flexion: "infraspinatus", "inferior", "flexion";
+    /// Fails, honestly (OM10: +0.5 against −9.5 mm at 94°, z +2.9). The
+    /// upper part's measured origin and insertion (own-mesh stage 9) leave
+    /// its line near the joint's centre in abduction. Not traced further.
+    subscapularis_superior_abduction: "subscapularis", "superior", "coronal-plane abduction";
+    /// Fails, honestly (OM10: −5.6 against +35.3 mm at 2.5°, z −11.7). The
+    /// measured lever exceeds the head's radius, which no line lying on the
+    /// head can have; on its measured origin the line passes below the
+    /// centre (own-mesh stage 9, section 2.2). Data request 1.OM9.
+    subscapularis_superior_flexion: "subscapularis", "superior", "flexion";
+    /// Passes (OM10: −11.2 against −12.7 mm at 94°, z +0.43).
+    subscapularis_middle_abduction: "subscapularis", "middle", "coronal-plane abduction";
+    /// Fails, honestly (OM10: −13.3 against +24.2 mm at 2.5°, z −10.7): the
+    /// line lies on the head and passes below its centre (shoulder round 3;
+    /// `atlas_shoulder`'s `EXPECTED_WRONG_WAY`).
+    subscapularis_middle_flexion: "subscapularis", "middle", "flexion";
+    /// Passes (OM10: −19.5 against −16.6 mm at 90°, z −0.83).
+    subscapularis_inferior_abduction: "subscapularis", "inferior", "coronal-plane abduction";
+    /// Fails, honestly (OM10: −23.0 against +10.4 mm at 2.5°, z −9.5), as
+    /// the middle part.
+    subscapularis_inferior_flexion: "subscapularis", "inferior", "flexion";
+    /// Passes (OM10: 3.6 against 5.1 mm at 120°, z −0.42).
+    teres_minor_abduction: "teres minor", "", "coronal-plane abduction";
+    /// Fails, honestly (OM10: +7.8 against −18.7 mm at 2.5°, z +7.6). The
+    /// measured insertion lies behind the head's centre and every free line
+    /// to the measured origin raises the arm forward; extension needs a
+    /// tendon held below the centre, which nothing measured describes
+    /// (own-mesh stage 8, section 1.1; data request 1.OM8).
+    teres_minor_flexion: "teres minor", "", "flexion";
+    /// Fails, honestly (OM10: −38.6 against −46.1 ± 2.3 mm at 83°, z +3.3):
+    /// 7.5 mm short of a printed SD of 2.3 mm. Not traced; its ends are the
+    /// deposit's (own-mesh stage 9).
+    teres_major_abduction: "teres major", "", "coronal-plane abduction";
+    /// Fails, honestly (OM10: −46.2 against −54.4 ± 3.5 mm at 56°, z +2.3),
+    /// as in abduction.
+    teres_major_flexion: "teres major", "", "flexion";
+    /// Fails, honestly (OM10: 36.0 against 11.2 mm at 120°, z +7.1; 32.3
+    /// with the one atlas origin). The clavicular part's lines from the
+    /// deposit's clavicle origins pass well above the joint at 120°; Ackland's
+    /// line was Garner and Pandy's modelled one, not the specimens'. Data
+    /// request 1.OM10.
+    pectoralis_major_superior_abduction: "pectoralis major", "superior", "coronal-plane abduction";
+    /// Fails, honestly (OM10: 19.9 against 53.7 ± 2.1 mm at 71°, z −16.1;
+    /// 15.9 with the one atlas origin), as in abduction: a modelled line in
+    /// the rig against the measured origins here.
+    pectoralis_major_superior_flexion: "pectoralis major", "superior", "flexion";
+    /// Fails, honestly (OM10: −51.1 against −32.9 mm at 41°, z −5.2; −54.0
+    /// with the one atlas origin). Own-mesh stage 9 judged the one-point
+    /// origin the cause; the measured fan brings 2.9 mm of the 21. What is
+    /// left lies with the insertion 84.6 mm down the shaft (the deposit's,
+    /// which passes its own check) against a line Ackland's rig took from
+    /// one man's model. Data request 1.OM10.
+    pectoralis_major_middle_abduction: "pectoralis major", "middle", "coronal-plane abduction";
+    /// Fails, honestly (OM10: 8.3 against 15.9 mm at 45°, z −2.2; 7.6 with
+    /// the one atlas origin), as in abduction.
+    pectoralis_major_middle_flexion: "pectoralis major", "middle", "flexion";
+    /// Passes since OM10 (−38.2 against −33.6 mm at 64°, z −1.30): the
+    /// deposit's lower costal origins lie about 70 mm higher than the atlas's one
+    /// origin, which gave −44.0 (z −2.98, failing).
+    pectoralis_major_inferior_abduction: "pectoralis major", "inferior", "coronal-plane abduction";
+    /// Fails, honestly (OM10: −48.1 against −9.3 mm at 98°, z −11.1; −50.9
+    /// with the one atlas origin). The lines from the lower chest stand off
+    /// the still shoulder blade as the arm rises; Ackland's were modelled.
+    pectoralis_major_inferior_flexion: "pectoralis major", "inferior", "flexion";
+    /// Passes (OM10: −36.5 against −38.6 mm at 64°, z +0.61).
+    latissimus_dorsi_middle_abduction: "latissimus dorsi", "middle", "coronal-plane abduction";
+    /// Fails, honestly (OM10: −39.1 against −7.8 mm at 30°, z −8.9). The
+    /// line from one point on the trunk pulls the raised arm back far more
+    /// than Ackland's modelled line did; not traced further (data request
+    /// 1.OM10).
+    latissimus_dorsi_middle_flexion: "latissimus dorsi", "middle", "flexion";
+    /// Passes (OM10: −36.0 against −38.1 mm at 71°, z +0.59).
+    latissimus_dorsi_inferior_abduction: "latissimus dorsi", "inferior", "coronal-plane abduction";
+    /// Fails, honestly (OM10: −38.6 against −10.8 mm at 53°, z −7.9), as
+    /// the middle bundle.
+    latissimus_dorsi_inferior_flexion: "latissimus dorsi", "inferior", "flexion";
 }

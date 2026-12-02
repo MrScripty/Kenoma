@@ -20,8 +20,14 @@ Frame (the deposit's, VUstudy_intro.htm): "a global coordinate system ... with i
 Jugularis, the Y-axis directed cranially, the Z-axis in the sagittal plane towards the back and the X-axis along the
 frontal plane towards the right shoulder", set in the intact, upright specimen. Offsets are given here as shares of
 the specimen's |IJ - AC| (the deposit's acromioclavicular landmark), so that a thorax of another breadth takes them
-in proportion (constructed). The builder lays them on the atlas thorax from its jugular notch with the world's axes
-(right = +z, up = +y, back = -x; the atlas stands upright, as the specimens did when the frame was set; judged).
+in proportion (constructed). Two frames (constructed), both from the notch:
+  * thorax (the sternocostal and abdominal parts): the deposit's own axes, right, up and back. The builder lays
+    them on the atlas from its jugular notch with the world's axes (right = +z, up = +y, back = -x; the atlas
+    stands upright, as the specimens did when the frame was set; judged);
+  * clavicle (the clavicular part): along the line from the notch to AC; up, the thorax's up made square to it;
+    back, square to both. The specimens' shoulders sit higher than the atlas's (AC 0.24-0.52 of |IJ - AC| above
+    the notch, the atlas's 0.15), so the clavicle's own line carries its origins onto the atlas clavicle (2.7-5.8 mm
+    from its nearest vertex, against 6-18 mm in the thorax frame; own-mesh stage 10's trial).
 
 Parts (constructed rule, from each element's origin):
   * clavicular: above the notch (up > 5 mm) and right of the midline (right > 0): the notch is the top of the
@@ -49,8 +55,27 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "r54a"))
 import delft_sites as r54a  # noqa: E402
 
-PARTS = [("pectoralis_major_clavicular", 3, 0, +1), ("pectoralis_major_sternocostal", 3, 1, -1),
-         ("pectoralis_major_abdominal", 2, 0, +1)]
+# (part, lines, the axis its elements are ordered along, that axis's sense, frame)
+PARTS = [("pectoralis_major_clavicular", 3, 0, +1, "clavicle"), ("pectoralis_major_sternocostal", 3, 1, -1, "thorax"),
+         ("pectoralis_major_abdominal", 2, 0, +1, "thorax")]
+
+
+def in_frame(point, ac, frame):
+    """`point` (the deposit's X right, Y up, Z back, from the notch; mm) in `frame`: thorax [right, up, back];
+    clavicle [along the notch to AC, up made square to it, back square to both]."""
+    p = np.asarray(point, dtype=float)
+    if frame == "thorax":
+        return p
+    a = ac / np.linalg.norm(ac)
+    up = np.array([0.0, 1.0, 0.0])
+    u = up - (up @ a) * a
+    u /= np.linalg.norm(u)
+    # Back square to both: the deposit's Z made square to a and u (the same direction as a x u, since X right x
+    # Y up = Z back; the builder takes a x u in the world's axes).
+    back = np.array([0.0, 0.0, 1.0])
+    b = back - (back @ a) * a - (back @ u) * u
+    b /= np.linalg.norm(b)
+    return np.array([p @ a, p @ u, p @ b])
 
 
 def part_of(origin):
@@ -91,16 +116,19 @@ def main():
         for _, origin, _ in items:
             groups.setdefault(part_of(origin), []).append(np.asarray(origin, dtype=float))
         lines = {}
-        for name, k, axis, sense in PARTS:
+        ac = np.asarray(vlm[sp]["AC"], dtype=float)
+        for name, k, axis, sense, frame in PARTS:
             pts = sorted(groups.get(name, []), key=lambda p: sense * p[axis])
             if len(pts) < k:
                 raise SystemExit(f"{sp}: {len(pts)} elements of {name}, fewer than {k} bands")
-            lines[name] = [(np.mean([pts[i] for i in idx], axis=0) / breadth).tolist() for idx in bands(len(pts), k)]
+            lines[name] = [(in_frame(np.mean([pts[i] for i in idx], axis=0), ac, frame) / breadth).tolist()
+                           for idx in bands(len(pts), k)]
         rows.append({"specimen": "VU-" + sp, "sex": r54a.VU_SEX[sp], "age": r54a.VU_AGE[sp],
                      "breadth_ij_ac_mm": round(breadth, 1), "elements": {n: len(groups.get(n, [])) for n, *_ in PARTS},
                      "lines": lines})
     out = {"note": "Own-mesh stage 10 (reports/ownmesh-stage10.md section 2); pect_fan.py; derived. Each line's origin "
-                   "as shares of |IJ - AC| along the deposit's thorax axes [right, up, back] from the jugular notch.",
+                   "as shares of |IJ - AC| from the jugular notch: thorax frame [right, up, back], clavicle frame "
+                   "[along the notch to AC, up, back].",
            "source": "veeger2024-4tu", "specimens": rows, "parts": {}}
     men = [r for r in rows if r["sex"] == "M"]
     women = [r for r in rows if r["sex"] == "F"]
@@ -109,18 +137,18 @@ def main():
     out["breadth_ij_ac_mm"] = {"M": round(breadth["M"], 1), "F": round(breadth["F"], 1),
                                "sexes_equal": round(0.5 * (breadth["M"] + breadth["F"]), 1)}
     print(f"|IJ - AC|: men {breadth['M']:.1f} mm (n {len(men)}), women {breadth['F']:.1f} (n {len(women)})")
-    for name, k, _, _ in PARTS:
+    for name, k, _, _, frame in PARTS:
         m = np.array([r["lines"][name] for r in men])
         f = np.array([r["lines"][name] for r in women])
         equal = 0.5 * (m.mean(0) + f.mean(0))
         sd = np.array([r["lines"][name] for r in rows]).std(0, ddof=1)
-        out["parts"][name] = {"lines": [[round(v, 4) for v in line] for line in equal.tolist()],
+        out["parts"][name] = {"frame": frame, "lines": [[round(v, 4) for v in line] for line in equal.tolist()],
                               "sd": [[round(v, 4) for v in line] for line in sd.tolist()],
                               "men": [[round(v, 4) for v in line] for line in m.mean(0).tolist()],
                               "women": [[round(v, 4) for v in line] for line in f.mean(0).tolist()],
                               "n": {"M": len(m), "F": len(f)},
                               "elements": {r["specimen"]: r["elements"][name] for r in rows}}
-        print(f"\n{name}: {k} lines (shares of |IJ - AC|: right, up, back; SD between specimens)")
+        print(f"\n{name}: {k} lines ({frame} frame, shares of |IJ - AC|; SD between specimens)")
         for j in range(k):
             print(f"  line {j + 1}: {np.array2string(equal[j], precision=3)}  SD {np.array2string(sd[j], precision=3)}"
                   f"  ({np.array2string(equal[j] * 0.5 * (breadth['M'] + breadth['F']), precision=1)} mm at the "

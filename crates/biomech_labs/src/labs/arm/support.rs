@@ -412,7 +412,15 @@ pub(super) fn muscle_points(
         if !drawn(index) {
             continue;
         }
-        for found in &muscle.points {
+        // Own-mesh stage 10: with the points of the parts it draws (a fan's
+        // other lines, a tendon network's branches; those taken back, with a
+        // negative share, are not drawn).
+        let drawn_parts = muscle
+            .parts
+            .iter()
+            .filter(|part| part.share > 0.0)
+            .flat_map(|part| &part.points);
+        for found in muscle.points.iter().chain(drawn_parts) {
             let body = arm.body(&found.body).ok_or_else(|| {
                 LabError::Model(format!(
                     "a point of {} is on the unknown body `{}`",

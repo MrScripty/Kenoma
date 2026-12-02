@@ -500,9 +500,11 @@ pub struct FanSpec {
     pub stage: String,
     /// The bone the origins lie on (`[bones]`).
     pub bone: String,
+    /// The frame the lines' origins are given in.
+    pub frame: FanFrame,
     /// Each line's origin from the jugular notch, as shares of the thorax's
-    /// breadth |IJ − AC| along the right, up and back axes (the deposit's
-    /// thorax frame, `veeger2024-4tu`). The lines share the force equally.
+    /// breadth |IJ − AC| along the frame's three axes. The lines share the
+    /// force equally.
     pub lines: Vec<[f64; 3]>,
     /// `measured`, `derived` or `judged`.
     pub kind: String,
@@ -511,6 +513,20 @@ pub struct FanSpec {
     /// The subjects: number, sex (always), age and method.
     pub subjects: String,
     pub note: String,
+}
+
+/// The frames a fan's origins are given in, both from the jugular notch IJ
+/// and scaled by |IJ − AC| (`tools/research/ownmesh10/pect_fan.py`).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum FanFrame {
+    /// The deposit's thorax axes (`veeger2024-4tu`): right, up, back, laid
+    /// on the world's axes (the atlas stands upright, as the specimens did).
+    Thorax,
+    /// Along the line from IJ to the acromioclavicular centre; up, the
+    /// world's up made square to it; back, square to both (along × up). It
+    /// carries origins on the clavicle across shoulders held higher or lower.
+    Clavicle,
 }
 
 /// One part of a broad muscle drawn as one atlas surface (shoulder round

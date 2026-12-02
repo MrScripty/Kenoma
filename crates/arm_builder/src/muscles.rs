@@ -1331,21 +1331,33 @@ fn active_fan<'a>(muscle: &'a MuscleSpec, spec: &Spec) -> Option<&'a crate::spec
 }
 
 /// A fan's origins: each line's place from the jugular notch `ij` by the
-/// thorax's breadth (world axes: x forward, y up, z right), put on the
-/// bone's nearest point; with how far that moved it, metres.
+/// thorax's breadth |IJ − AC| in the fan's frame (world axes: x forward,
+/// y up, z right), put on the bone's nearest point; with how far that moved
+/// it, metres.
 fn fan_origins(
     fan: &crate::spec::FanSpec,
     ij: &Vector3<f64>,
-    breadth: f64,
+    ac: &Vector3<f64>,
     bone: &Bone,
 ) -> Result<Vec<(Vector3<f64>, f64)>, String> {
     if fan.lines.is_empty() {
         return Err("a fan needs at least one line".into());
     }
+    let breadth = (ac - ij).norm();
+    let axes = match fan.frame {
+        // Right, up, back.
+        crate::spec::FanFrame::Thorax => [Vector3::z(), Vector3::y(), -Vector3::x()],
+        // Along the notch to AC, up made square to it, back = along × up.
+        crate::spec::FanFrame::Clavicle => {
+            let along = (ac - ij).normalize();
+            let up = (Vector3::y() - along * along.y).normalize();
+            [along, up, along.cross(&up)]
+        }
+    };
     fan.lines
         .iter()
-        .map(|[right, up, back]| {
-            let wanted = ij + Vector3::new(-back, *up, *right) * breadth;
+        .map(|line| {
+            let wanted = ij + (axes[0] * line[0] + axes[1] * line[1] + axes[2] * line[2]) * breadth;
             let at = bone
                 .closest(&wanted)
                 .ok_or_else(|| format!("the {} has no surface", fan.bone))?;
@@ -1396,7 +1408,9 @@ fn fan_parts(
     use biomech_arm::definition::PathPartDefinition;
     let fail = |message: &str| spec_error(muscle, format!("its fan: {message}"));
     let [_, insertion] = points else {
-        return Err(fail("the path must run from the origin to the insertion alone"));
+        return Err(fail(
+            "the path must run from the origin to the insertion alone",
+        ));
     };
     let [shaft] = wraps else {
         return Err(fail("the path must pass round one shaft"));
@@ -1467,9 +1481,7 @@ fn fan_parts(
                 offset: 0.0,
                 relative: false,
                 points: vec![insertion.clone(), origin.clone()],
-                wraps: vec![
-                    reversed_wrap(shaft, Some(winding.least_turn)).map_err(|m| fail(&m))?
-                ],
+                wraps: vec![reversed_wrap(shaft, Some(winding.least_turn)).map_err(|m| fail(&m))?],
                 note: format!("fan line {}, from the insertion back to its origin", k + 1),
             });
         }
@@ -1502,7 +1514,10 @@ fn fan_parts(
     }
     let arm = Arm::assemble(trial, Tendon::Rigid)?;
     let coordinate = |name: &str| arm.coordinate(name).ok_or_else(|| fail("no shoulder"));
-    let (flexion, abduction) = (coordinate("shoulder_flexion")?, coordinate("shoulder_abduction")?);
+    let (flexion, abduction) = (
+        coordinate("shoulder_flexion")?,
+        coordinate("shoulder_abduction")?,
+    );
     for (f, a, r) in [
         (0.0, 0.0, 0.0),
         (0.0, 60.0, 0.0),
@@ -1814,19 +1829,20 @@ pub fn build(
 
     // Own-mesh stage 10: the thorax frame the fans' origins are laid in.
     let notch = if spec.muscles.iter().any(|m| active_fan(m, spec).is_some()) {
-        let girdle = spec
-            .girdle
-            .as_ref()
-            .ok_or_else(|| BuildError::Spec("a fan needs `[girdle]` for its thorax frame".into()))?;
-        let (ij, ac) =
-            crate::girdle::notch_and_acromioclavicular(atlas, girdle, frames.shoulder)?;
+        let girdle = spec.girdle.as_ref().ok_or_else(|| {
+            BuildError::Spec("a fan needs `[girdle]` for its thorax frame".into())
+        })?;
+        let (ij, ac) = crate::girdle::notch_and_acromioclavicular(atlas, girdle, frames.shoulder)?;
         report.push(format!(
-            "Fans (own-mesh stage 10, `trunk_origins`): origins laid from the jugular notch {} by              the thorax's breadth |IJ - AC| {:.1} mm (to the acromioclavicular centre {}), along              the world's right, up and back axes, and put on the bone's nearest point.",
+            "Fans (own-mesh stage 10, `trunk_origins`): origins laid from the jugular notch {} by \
+             the thorax's breadth |IJ - AC| {:.1} mm (to the acromioclavicular centre {}), in a \
+             fan's frame (thorax: the world's right, up and back; clavicle: along IJ to AC, up \
+             made square to it, back), and put on the bone's nearest point.",
             crate::girdle::point_mm(&ij),
             (ac - ij).norm() * 1e3,
             crate::girdle::point_mm(&ac)
         ));
-        Some((ij, (ac - ij).norm()))
+        Some((ij, ac))
     } else {
         None
     };
@@ -1925,16 +1941,18 @@ pub fn build(
                         "a fan's bone must be on the origin's body",
                     ));
                 }
-                let (ij, breadth) =
+                let (ij, ac) =
                     notch.ok_or_else(|| spec_error(muscle, "no thorax frame for its fan"))?;
                 let bone = bones
                     .get(&fan.bone)
                     .ok_or_else(|| spec_error(muscle, format!("unknown bone `{}`", fan.bone)))?;
-                let placed = fan_origins(fan, &ij, breadth, bone)
+                let placed = fan_origins(fan, &ij, &ac, bone)
                     .map_err(|message| spec_error(muscle, message))?;
                 let main = fan.lines.len() / 2;
                 notes.push(format!(
-                    "origin a fan of {} lines sharing its force equally ({}, {}; {}): {}; the                      path's own is line {} ({:.1} mm from the atlas contact area's centre), the                      others its parts. {}",
+                    "origin a fan of {} lines sharing its force equally ({}, {}; {}): {}; the \
+                     path's own is line {} ({:.1} mm from the atlas contact area's centre), the \
+                     others its parts. {}",
                     fan.lines.len(),
                     fan.kind,
                     fan.source,
@@ -1944,11 +1962,13 @@ pub fn build(
                         .zip(&fan.lines)
                         .enumerate()
                         .map(|(k, ((at, moved), line))| format!(
-                            "line {} at ({:.3}, {:.3}, {:.3}) of |IJ - AC| right, up and back,                              {} ({:.1} mm to the {})",
+                            "line {} at ({:.3}, {:.3}, {:.3}) of |IJ - AC| in the {:?} frame, \
+                             {} ({:.1} mm to the {})",
                             k + 1,
                             line[0],
                             line[1],
                             line[2],
+                            fan.frame,
                             crate::girdle::point_mm(at),
                             moved * 1e3,
                             fan.bone
@@ -1960,7 +1980,9 @@ pub fn build(
                     fan.note
                 ));
                 found.origin = placed[main].0;
-                found.patches.insert(End::Origin, vec![(placed[main].0, 1.0)]);
+                found
+                    .patches
+                    .insert(End::Origin, vec![(placed[main].0, 1.0)]);
                 Some((fan, placed, main))
             }
             None => None,
@@ -2955,7 +2977,8 @@ pub fn build(
                     .collect::<Result<_, BuildError>>()?;
                 let parts = fan_parts(muscle, &points, &wraps, &origins, *main, &rig)?;
                 notes.push(format!(
-                    "the fan's lines are the path's own taken {:.3} times and {} parts, each from                      the insertion back to its origin with the shaft's turn measured for it",
+                    "the fan's lines are the path's own taken {:.3} times and {} parts, each from \
+                     the insertion back to its origin with the shaft's turn measured for it",
                     1.0 / origins.len() as f64,
                     origins.len() - 1
                 ));
