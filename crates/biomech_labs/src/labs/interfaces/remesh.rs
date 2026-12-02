@@ -7,8 +7,9 @@ use biomech::geometry::remesh::{
     edge_lengths, hausdorff_distance, percentile, remesh, smallest_angles, triangle_regions,
     Options,
 };
-use biomech_arm::tissue_definition::TissueDefinition;
+use biomech_arm::tissue_definition::SurfaceDefinition;
 use nalgebra::{Rotation3, Vector3};
+use serde::Deserialize;
 
 use crate::labs::joints::kit::{self, model_error, point, readout, source, stopped, trimmed};
 use crate::labs::Panel;
@@ -22,9 +23,8 @@ const BIN: f64 = 5.0;
 /// Triangles whose smallest angle is under this, in degrees, are drawn as
 /// slivers.
 const SLIVER: f64 = 20.0;
-/// The muscle shown, and the names of its attachments in the order of
-/// [`atlas_muscle`]'s vertex sets.
-const MUSCLE: &str = "biceps_long";
+/// The names of the attachments of the muscle shown (the long head of
+/// biceps), in the order of [`atlas_muscle`]'s vertex sets.
 const ATTACHMENTS: [&str; 3] = [
     "origin on the scapula",
     "insertion on the radius",
@@ -59,24 +59,25 @@ struct Stage {
     labels: Vec<u8>,
 }
 
+/// Tissue round 23: the long head of biceps as the atlas draws it, before
+/// the builder remeshes it for the tissue arm, with its attachments
+/// (`models/arm/tissue-atlas-biceps-long.json`, written by the builder).
+const ATLAS_SURFACE: &str = include_str!("../../../../../models/arm/tissue-atlas-biceps-long.json");
+
+#[derive(Deserialize)]
+struct DrawnSurface {
+    surface: SurfaceDefinition,
+    origin: Vec<u32>,
+    insertion: Vec<u32>,
+    held: Vec<u32>,
+}
+
 /// The atlas surface laid along x, shoulder end at the left, middle of its
 /// box at the origin, with its attachments as vertex sets.
 fn atlas_muscle() -> Result<(TriangleMesh, Vec<Vec<u32>>), LabError> {
-    let definition = TissueDefinition::atlas().map_err(model_error)?;
-    let muscle = definition
-        .muscle(MUSCLE)
-        .ok_or_else(|| model_error("the atlas has no long head of the biceps"))?;
-    let mesh = muscle.surface.mesh().map_err(model_error)?;
-    let held = muscle
-        .held
-        .first()
-        .map(|h| h.vertices.clone())
-        .unwrap_or_default();
-    let regions = vec![
-        muscle.origin.vertices.clone(),
-        muscle.insertion.vertices.clone(),
-        held,
-    ];
+    let drawn: DrawnSurface = serde_json::from_str(ATLAS_SURFACE).map_err(model_error)?;
+    let mesh = drawn.surface.mesh().map_err(model_error)?;
+    let regions = vec![drawn.origin, drawn.insertion, drawn.held];
     let centroid = |set: &[u32]| -> Vector3<f64> {
         let sum: Vector3<f64> = set
             .iter()

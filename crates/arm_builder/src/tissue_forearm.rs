@@ -433,6 +433,7 @@ pub fn build(
         let whole = Surface::new(as_written(&atlas.mesh(&staged.surface)?, &staged.name)?);
         let mesh = main_part(&whole)
             .map_err(|error| BuildError::Atlas(format!("surface of `{}`: {error}", staged.name)))?;
+        let atlas_mesh = mesh.clone();
         let from_insertion = staged.tendon_line.from_insertion_mm * 1e-3;
         let (at, toward_origin, first) = cut_place(&assembled, arm, &staged.name, from_insertion)?;
         // Lane T, round 20: a body with a tendon of origin is first cut at
@@ -455,7 +456,6 @@ pub fn build(
         };
         let (cut_mesh, cap, loops) = cut(&start_mesh, &at, &toward_origin, 2e-4)?;
         let cut_mesh = as_written(&cut_mesh, &staged.name)?;
-        let surface = Surface::new(cut_mesh);
         // The proximal cap's vertices in the twice-cut surface (the second
         // cut moves none of them).
         let proximal_cap: Option<Vec<usize>> = match &proximal {
@@ -463,8 +463,7 @@ pub fn build(
                 points
                     .iter()
                     .map(|p| {
-                        surface
-                            .mesh
+                        cut_mesh
                             .vertices()
                             .iter()
                             .position(|q| (q - p).norm() < 1e-6)
@@ -479,6 +478,47 @@ pub fn build(
             ),
             None => None,
         };
+        // Tissue round 23: the cut surface remeshed with even triangles of
+        // at most half its own cube edge (`tissue::remeshing`), the caps'
+        // edges kept as feature loops; the caps are the remeshed triangles
+        // of their regions. The line muscle's volume stays the atlas
+        // surface's (below).
+        let mut regions = vec![cap.iter().map(|&v| v as u32).collect::<Vec<u32>>()];
+        if let Some(proximal) = &proximal_cap {
+            regions.push(proximal.iter().map(|&v| v as u32).collect());
+        }
+        let remeshed = crate::tissue::remeshing::remeshed(
+            &cut_mesh,
+            &staged.name,
+            staged.cube_edge_mm * 1e-3,
+            &regions,
+        )?;
+        let _ = writeln!(
+            report,
+            "- **{}** remeshed after its cuts (tissue round 23): target edge at most {:.1} mm, \
+             half its cubes', the caps' edges kept ({}).\n\n{}\n{}\n",
+            staged.name,
+            0.5 * staged.cube_edge_mm,
+            crate::tissue::remeshing::SHAPE_TOLERANCE,
+            crate::tissue::remeshing::Remeshed::HEADER,
+            remeshed.row(&staged.name)
+        );
+        let region_vertices = |region: u8| -> Vec<usize> {
+            let mut found: Vec<usize> = remeshed
+                .mesh
+                .triangles()
+                .iter()
+                .zip(&remeshed.regions)
+                .filter(|(_, &r)| r == region)
+                .flat_map(|(corners, _)| corners.iter().map(|&v| v as usize))
+                .collect();
+            found.sort_unstable();
+            found.dedup();
+            found
+        };
+        let cap = region_vertices(1);
+        let proximal_cap = proximal_cap.map(|_| region_vertices(2));
+        let surface = Surface::new(as_written(&remeshed.mesh, &staged.name)?);
         let bone = committed
             .bones
             .iter()
@@ -549,7 +589,7 @@ pub fn build(
         // The line muscle's volume (its atlas surface, whole, at the size
         // `spec.toml` gives it), which sets its peak force.
         let factor = sizes.get(&staged.name).copied().unwrap_or(1.0);
-        let volume = rounded(mesh.signed_volume() * 1e6) / 1e6 * factor;
+        let volume = rounded(atlas_mesh.signed_volume() * 1e6) / 1e6 * factor;
         let body_volume = surface.mesh.signed_volume();
         let _ = writeln!(
             report,
@@ -565,7 +605,7 @@ pub fn build(
             area(&cap) * 1e6,
             cap.len(),
             body_volume * 1e6,
-            mesh.signed_volume() * 1e6,
+            atlas_mesh.signed_volume() * 1e6,
             volume * 1e6,
             staged.origin,
             area(&origin) * 1e4,

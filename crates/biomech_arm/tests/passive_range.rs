@@ -20,15 +20,17 @@ use biomech_arm::definition::ArmDefinition;
 use biomech_arm::passive_range::{self, BeyondMeasured};
 use biomech_arm::tissue_arm::held_line_definition;
 use biomech_arm::tissue_definition::TissueDefinition;
-use biomech_arm::tissue_elbow::HELD_JOINTS;
+use biomech_arm::tissue_elbow::held_except;
 use biomech_arm::tissue_recording::Recording;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::TestResult;
 use nalgebra::DVector;
 
 /// The line model a tissue run carries beside its bodies, holding `load`
-/// kilograms (as `bone_strain.rs` builds it).
-fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
+/// kilograms (as `bone_strain.rs` builds it), moving the coordinates
+/// `moving` (the recording's: the elbow, and since tissue round 23 the
+/// forearm's rotation when the run turned it).
+fn line_model(load: f64, moving: &[String]) -> Result<Arm, Box<dyn Error>> {
     let tissue = TissueDefinition::atlas()?;
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     let names: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
@@ -37,7 +39,7 @@ fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
             &definition,
             &tissue,
             &names,
-            &HELD_JOINTS,
+            &held_except(moving),
             load,
             common::hand::hand(),
         )?,
@@ -64,7 +66,7 @@ fn the_recorded_curl_flags_every_muscle_beyond_the_measured_passive_range() -> T
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../models/arm/recordings/elbow-curl.kenrun");
     let recording = Recording::from_bytes(&std::fs::read(path)?)?;
     let load = recording.header.load.as_ref().map_or(2.0, |l| l.mass);
-    let arm = line_model(load)?;
+    let arm = line_model(load, &recording.header.coordinates)?;
     let limit = passive_range::measured_to(&arm).ok_or("the curve has no measured range")?;
     let elbow = arm.coordinate("elbow_flexion").ok_or("no elbow")?;
     let mut passages: Vec<(String, Passage)> = Vec::new();

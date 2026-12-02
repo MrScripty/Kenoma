@@ -1707,6 +1707,13 @@ fn committed_motions(arm: &Arm) -> Result<Vec<Motion>, Box<dyn Error>> {
             .map(|f| {
                 let mut q = arm.reference_pose();
                 q[arm_elbow] = f.q[elbow];
+                // Tissue round 23: every other recorded coordinate too (the
+                // forearm's rotation when the run turned it).
+                for (name, &value) in recording.header.coordinates.iter().zip(&f.q) {
+                    if let Some(index) = arm.coordinate(name) {
+                        q[index] = value;
+                    }
+                }
                 q
             })
             .collect(),
