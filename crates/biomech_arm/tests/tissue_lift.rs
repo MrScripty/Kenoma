@@ -483,7 +483,9 @@ fn the_free_forearm_turns_in_the_skeleton_and_its_correction_acts_there_alone() 
     )?;
     assert_eq!(lines.skeleton_elbow, 0);
     assert_eq!(lines.skeleton_forearm, Some(1));
-    let forearm = lines.forearm.ok_or("no forearm's rotation in the controller")?;
+    let forearm = lines
+        .forearm
+        .ok_or("no forearm's rotation in the controller")?;
     let tracking = ElbowSettings::default().tracking;
     let elbow = 60.0_f64.to_radians();
     let turned = Some([lines.reference[forearm] + 0.05, 0.1]);
@@ -499,9 +501,13 @@ fn the_free_forearm_turns_in_the_skeleton_and_its_correction_acts_there_alone() 
     // that brings it back: against the turn.
     let still = lines.controller_state(elbow, 0.0, &activations)?;
     let state = lines.controller_state_turned(elbow, 0.0, turned, &activations)?;
-    let back = wanted(&state, &lines.target(&plain))?[forearm] - wanted(&still, &lines.target(&plain))?[forearm];
+    let back = wanted(&state, &lines.target(&plain))?[forearm]
+        - wanted(&still, &lines.target(&plain))?[forearm];
     println!("the controller's answer to the turned forearm: {back:+.4} N·m");
-    assert!(back < 0.0, "the controller pushed the turned forearm on: {back} N·m");
+    assert!(
+        back < 0.0,
+        "the controller pushed the turned forearm on: {back} N·m"
+    );
     let correction = -0.3;
     let change = wanted(
         &state,
@@ -1576,7 +1582,10 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                 .iter()
                 .filter(|(time, _)| filter(*time))
                 .map(|(time, f)| (off(f), *time))
-                .fold((0.0_f64, 0.0), |a, b| if b.0.abs() > a.0.abs() { b } else { a })
+                .fold(
+                    (0.0_f64, 0.0),
+                    |a, b| if b.0.abs() > a.0.abs() { b } else { a },
+                )
         };
         let (lead, lead_at) = largest(&|time| time < plan.lead_in);
         let (moving, moving_at) = largest(&|time| time >= plan.lead_in);
@@ -1585,7 +1594,9 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
             .iter()
             .filter(|(time, _)| *time >= plan.lead_in)
             .map(|(_, f)| f.moment - f.line_moment)
-            .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| (lo.min(v), hi.max(v)));
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| {
+                (lo.min(v), hi.max(v))
+            });
         println!(
             "\nforearm's rotation (free in the skeleton): largest distance from its reference \
              {lead:+.2}° during the lead-in (at {lead_at:.2} s), {moving:+.2}° from the start of \

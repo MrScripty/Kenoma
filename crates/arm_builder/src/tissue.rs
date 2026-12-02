@@ -1647,12 +1647,8 @@ fn build_from(
                 })
                 .filter(|patch| !patch.is_empty())
                 .collect();
-            let remeshed = remeshing::remeshed(
-                &mesh,
-                &muscle.name,
-                remeshing::BODY_CUBE_EDGE,
-                &contacts,
-            )?;
+            let remeshed =
+                remeshing::remeshed(&mesh, &muscle.name, remeshing::BODY_CUBE_EDGE, &contacts)?;
             remesh_rows.push(remeshed.row(&muscle.name));
             atlas_volumes.insert(
                 muscle.name.clone(),
@@ -2970,7 +2966,8 @@ fn build_from(
              `biomech::geometry::remesh`). Tolerance: {}, measured each way from the triangles' \
              centres weighted by their area; the size step below then gives back the volume the \
              flat triangles cut off.\n\n{}\n",
-            remeshing::EDGE_STEPS.map(|s| s * remeshing::largest_edge(remeshing::BODY_CUBE_EDGE) * 1e3),
+            remeshing::EDGE_STEPS
+                .map(|s| s * remeshing::largest_edge(remeshing::BODY_CUBE_EDGE) * 1e3),
             remeshing::ITERATIONS,
             remeshing::SHAPE_TOLERANCE,
             remeshing::Remeshed::HEADER,

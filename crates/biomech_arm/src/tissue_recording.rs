@@ -305,7 +305,9 @@ impl Recording {
             .map(|(index, _)| index)
             .collect();
         let pick = |values: &[f64]| -> Vec<f64> {
-            kept.iter().filter_map(|&i| values.get(i).copied()).collect()
+            kept.iter()
+                .filter_map(|&i| values.get(i).copied())
+                .collect()
         };
         let mut header = self.header.clone();
         header.coordinates = kept

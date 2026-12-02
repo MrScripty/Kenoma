@@ -1355,9 +1355,8 @@ impl TissueElbow {
             // then (the elbow is one coordinate, so a change of acceleration
             // δ changes the wanted moment by the elbow's inertia times δ).
             let target = plan.target(time);
-            let mut ahead = self.skeleton_target(
-                &plan.target(time + self.settings.tracking.activation_horizon),
-            );
+            let mut ahead = self
+                .skeleton_target(&plan.target(time + self.settings.tracking.activation_horizon));
             let uncorrected = plan.target(time + self.settings.tracking.activation_horizon);
             let estimate = self.model_error;
             let correction = estimate.estimate;
@@ -1486,7 +1485,12 @@ impl TissueElbow {
             }
             step += multiple;
             let after = time + dt;
-            let sample = self.sample(after, plan.target(after).q[0], (wanted_moment, estimate), cost)?;
+            let sample = self.sample(
+                after,
+                plan.target(after).q[0],
+                (wanted_moment, estimate),
+                cost,
+            )?;
             if let Some(time_constant) = self.settings.model_error_time {
                 self.model_error
                     .follow(sample.moment - sample.line_moment, dt, time_constant);

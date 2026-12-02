@@ -3782,3 +3782,31 @@ For the book lane (not done here):
 - **When `arm_origins` is flipped:** OM8's list stands unchanged (`arm.rs`, `arm_catchup.rs`, `arm_part.rs`, `joints.rs`, the weight curl's worked example; book pass "OM8").
 - **On adoption of the set:** `atlas_arm`'s olecranon-reach check is expected to pass (the mean olecranon 33.7 mm) and Murray's triceps check to fail; the chapters that quote the triceps check as passing should then say so.
 - The glossary could gain *fault pass* if a pass adds it.
+
+## From tissue round 23 (the forearm free in the tissue skeleton; the atlas muscle surfaces remeshed; the curl re-recorded; `reports/tissue-round23.md`)
+
+**Done in this round** (quotes from the re-recorded curl, report section 5, and the builder's report, section 2):
+- `arm/whole-arm-3d.md`: the bodies from remeshed surfaces, 15,230 corners; "Re-recorded (2 December 2026)"; *What it
+  did* (0.02°, 1.66° / 1.62°, the forearm within 3.2°, 0.40 / 0.70 / 0.65 mm, work, ledger −0.39 J, 24,403
+  iterations, 13,765 s); *What it shows* (−19.5 N·m; end activations; the forearm free and the shares 1.49 / 1.07
+  with their cause; lateral triceps 21.2 N); the summary bullet.
+- `tissue/muscle-3d.md`: remeshed surfaces, 8,331 nodes, 4,641 cubes, 15,230 corners; the curl's checks; the
+  estimates −19.5 N·m and −0.44 N·m; "Re-recorded (2 December 2026)"; the lateral triceps 21.2 N.
+- `interfaces/remeshing.md`: *What this model leaves out*, the simulator's own bodies (now remeshed, the rule, the
+  two measures agreeing at 0.38 mm); the laboratory now starts from the atlas's own long head
+  (`models/arm/tissue-atlas-biceps-long.json`). The laboratory's quotes re-measured: the atlas 1,416 triangles, 49.7 % and 78.3 % thin, longest 48.9 mm, 188.4 cm² (2,720 ideal); at 4 mm 2,588 triangles, 4.09 / 6.91 mm, 52.9°, 1.7 %, 3.47 mm, −2.8 %, 0.148 mm; one iteration 5,358, 3.15 mm, 17.8 %; ten 2,520, 1.55 %; free 0.44 %, origin −52 %, held −20 %; 8 mm 722, −8.8 %, 5.6 mm; 3 mm 4,662, −1.4 %, 2.22 mm.
+- `tissue/attachment.md`: the remeshed bodies bind the patch everywhere (409 and 342 nodes).
+- `muscle/load-sharing.md`: *What is next* item 1 done (controller T22, skeleton T23; LS1's tests unchanged); the new
+  recording's activations and ratios (0.385, 0.239, 0.572, 0.410; 1.49, 1.07) and their cause; *What this model
+  leaves out*: how people hold the forearm's turn (unmeasured).
+- `solving/line-and-tissue.md` (the new recording's headline; the readings below kept as T24's, dated; ECRB's end
+  pull 8.9 N against 7.6), `solving/inertia.md` (the recording's paragraph), `accuracy/disagreements.md` (21.2 N;
+  −19.5 N·m and the forearm's −0.44 N·m), the glossary's *held joint* and *balanced joint*.
+
+**Not yet updated (for the book lane):**
+- `solving/line-and-tissue.md`'s readings from the recording (the worked moments' paragraph) are still T24's,
+  dated; re-read them from the new recording (the line muscles' forearm moment is now part of the balance).
+- `solving/energy-ledger.md` and `accuracy/convergence.md`, wherever they quote the curl's counts (not searched
+  line by line).
+- `arm/limits.md` still quotes the 28 November recording's 2.14° stray in one bullet (older than T24).
+- A figure (optional): the forearm's turn through the curl (+3.2° in the lead-in, ±2° in the move).

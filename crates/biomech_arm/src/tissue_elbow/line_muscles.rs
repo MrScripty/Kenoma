@@ -159,8 +159,15 @@ impl LineMuscles {
         {
             return Err(TissueArmError::UnknownMuscle(muscle).into());
         }
-        let controller_definition =
-            grasped_line_definition(definition, tissue, bodies, &kept, held.controller, load, hold)?;
+        let controller_definition = grasped_line_definition(
+            definition,
+            tissue,
+            bodies,
+            &kept,
+            held.controller,
+            load,
+            hold,
+        )?;
         let controller_arm = Arm::assemble(controller_definition, Tendon::Rigid)?;
         let coordinates = controller_arm.coordinates.len();
         let controller = controller_arm

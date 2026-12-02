@@ -28,7 +28,18 @@ time, measure profile only. Costs are compared by counts; wall times are for the
 measured the CUDA back end at 1.6–1.85 times the CPU on this curl, not worth a second build at this load
 **(judgement)**.
 
-<<SUMMARY>>
+## Summary
+
+| Step | Outcome |
+|---|---|
+| 1. The forearm free | **Done, the default** (`Forearm::Free`): the tissue skeleton turns the forearm; the controller reads its state, keeps an estimate of the model's error about it and corrects for it; recordings carry both coordinates and their readers hold the rest. New test passes. LS1's four tests re-run: **all four still fail, every value the same** (they run the line controller, where the forearm was already balanced). |
+| 2. Remeshing | **Done in the builder** by a measured rule: target edge at most half the cube (4 mm; 3 mm for PT and ECRL, where 4 mm moved 8.8 % of PT's area over 1 mm and lost 8–9 % of the volume; 1.5 mm for ECRB), **tolerance: 95 % of either surface's area within 1 mm, volume within 5 %**, bone-contact outlines kept, volume given back. T22's two coarse-triangle faults are gone: brachialis in PT reads **0.38 mm by both measures** (1.14 against 0.31 before), the triceps pair 0.01 mm. The volume path's surfaces are re-surfaced voxels, not atlas triangles; not remeshed. |
+| 3a. Coronoid tip | **A fault, fixed:** a furthest-forward vertex on a nearly flat front moves with the bone's resampling. Now found on the atlas's ulna and carried onto the volume's: 27.8 mm (33.2), brachialis's footprint on the volume path **456 mm²** (325; 484 before T22). |
+| 3b. The held long head's 0.848 | **T22's new shapes, not E4's line** (E4's line undone: 0.848; T22's relaxation undone: 0.857, a fault pass on the stalled relaxation's shape). On the remeshed shapes: 0.886 at 11.9° (passes), **1.043 at 60° (fails above the bar)**, a new 30.4 mm tendon of origin. Not loosened. |
+| 4. The curl | **Re-recorded, MET with every check** on the merged base (ST8's forearm ratio, D1, OM9, C2): 0.02° off, stray 1.66° (lead-in 1.62°), contact **0.40 / 0.70 / 0.65 mm**, work −0.0001 J, **ledger closes** (residual −0.389 J, the unbalanced forces' work); the forearm within +3.16°, ending +0.14°. **24,403 iterations** (ST8 18,904, T24 18,166). **BA/BL 1.49, BR/BL 1.07** (ST8 and T24: 1.31, 0.76): the bodies pronate 0.44 N·m less than their lines, which the held skeleton carried; the controller makes it up with brachioradialis and pronator teres. Relaxed triceps: lateral 21.2, long 13.6, medial 15.9 N (lines 9.5, 5.7, 6.1). T24's −0.317 J residual: **not traced further** than T24 took it. It is, to the printed digits, the work of the force the searches leave unbalanced (this run: −0.389 against +0.389 J); which bodies or steps carry it was not separated (the ledger is kept per step, not per body). |
+| 5. Workspace | Base 1,582 / 60 / 151; final **1,591 / 65 / 158**. This round's verdict changes: one new pass (the free-forearm test) and the remeshing laboratory's model-own re-pin; every other change is a merged lane's, named (section 6). No measured test regressed. |
+| Checks | `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,658 ok; clippy (`biomech_arm`, `arm_builder`, `biomech_labs`, `kenoma_desktop`, all targets, `-D warnings`) clean; rustfmt clean on this round's files; book built; labcheck 113 laboratories, 0 failed. Proofs not touched. |
+| Disruptions | Run D was ended from outside by another lane at 0.705 s (by binary name); its results are not used. Run E (the recording) is C to every printed digit. |
 
 ## 1. The forearm free in the tissue skeleton (decision 1)
 
@@ -72,7 +83,9 @@ measured the CUDA back end at 1.6–1.85 times the CPU on this curl, not worth a
 
 `flexor_sharing.rs` (*measured*, after the merge with D1): **all four still fail**, by construction, as tissue round
 22 found: they run the line model's own controller in `naito1998`'s and `grinspan2023`'s tasks with the forearm
-already balanced there; neither the curl's controller nor the tissue skeleton enters them. <<LS1>>
+already balanced there; neither the curl's controller nor the tissue skeleton enters them. Every printed value is
+the base's: T1 supine at 7.2 N·m BA/BL **1.30** outside 0.30–1.20 (BR/BL 0.56 inside), T1 prone BR/BL **1.00 and
+1.00**, not above 1, T2's z-scores as before, T3 linear.
 
 ## 2. The atlas muscle surfaces remeshed (decision 2)
 
@@ -223,7 +236,12 @@ CPU. The default items printed include ST8's `matrix-anisotropic:forearm`. Runs:
   `--volume --check` pass there: no tissue file changed): every step equal to C's to the printed digits up to
   0.705 s, when the process was ended from outside (no panic, no out-of-memory record; another process on the shared
   machine, by its binary's name, **judgement**).
-- **E (recorded)**, the same binary copied under a name of its own (`t23_elbow_record`). <<E>>
+- **E (recorded)**, the same binary copied under a name of its own (`t23_elbow_record`), 13,526 s: every step equal
+  to C's to the printed digits and its energy ledger **byte for byte C's**, every summary value the same; it passed
+  the bone budget and wrote `models/arm/recordings/elbow-curl.kenrun` (35 frames, 15,230 vertices, 3,212,339 bytes;
+  the coordinates `elbow_flexion` and `forearm_pronation`). The curl is deterministic on one model (T22), so E
+  confirms C and C's numbers below are the recording's. The bone budget (central set): humerus 681 µε, forearm
+  −944 µε (47 % of the ceiling), hand error 6.38 mm at its peak and 3.80 mm at the end.
 
 *Measured* (C; D below), against tissue round 24's recording and ST8's re-recording, the committed one when this round
 began:
@@ -284,3 +302,84 @@ began:
 - **The line muscles beside the bodies**: elbow moment −0.14 to +0.68 N·m from the move's start; about the rotation
   −0.14 to +0.51 N·m (supinator to −0.38 N·m), now part of its balance; the held wrist carries at most 0.75 N·m of
   flexion and 0.39 N·m of deviation.
+
+## 6. The workspace, by name
+
+`cargo test --profile measure --features biomech/parallel --workspace --no-fail-fast -- --test-threads=4`, `-j 2`,
+each run parsed by name (`target/t23/*-results.tsv`).
+
+| Run | Passed | Failed | Ignored |
+|---|---|---|---|
+| Base `2686fd67` (before any change) | 1,582 | 60 | 151 |
+| **Final** (`ecc1581f`, with the recording and the laboratory's re-pin; D1, ST8, C1, own-mesh 8–9, GPU4, C2 merged) | **1,591** | **65** | **158** |
+
+**Every verdict change, named.**
+- *This round:* new and passing `tissue_lift::the_free_forearm_turns_in_the_skeleton_and_its_correction_acts_there_alone`;
+  `biomech_labs` `interfaces_remesh::the_laboratory_reproduces_the_chapter` failed on its model-own readouts when the
+  laboratory moved to the atlas's own long head, and passes after the re-pin (section 7); no other test changed its
+  verdict with the free forearm, the remeshed bodies, the carried coronoid tip or the new recording.
+- *From the merges, not this round* (each named in its lane's report): pass → **fail**
+  `atlas_shoulder::girdle_moment_arms_compared_with_ackland_2008`, `shoulder_moment_arms_compared_with_ackland_2008`,
+  `shoulder_fibre_lengths_with_the_moving_girdle` (own-mesh stage 9's sites); new and failing
+  `atlas_arm::the_olecranons_reach_against_the_nine_multis_donors` (stage 9), five `shoulder_capsule` tests (C1, C2);
+  fail → **pass** `atlas_forearm::the_biceps_path_length_is_continuous_past_the_radius_shafts_end` (D1),
+  `shoulder_sites::shoulder_insertion_distances_against_moatshe_2018` and
+  `shoulder_shaft_insertions_against_the_delft_deposit_r54a` (stage 9), `headless::every_lab_renders_as_a_whole_window`
+  (stage 9's fix); new and passing: five `capsule_membrane` unit tests, one `kenoma_desktop` workbench test, one
+  `shoulder_capsule`; new and ignored: six `shoulder_capsule` and one `tissue_soft` measurement.
+- *Within the failing tests, printed values:* every failure message is the base's (compared line by line) except the
+  merged lanes' new tests, and `tissue_muscles::a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone`,
+  whose body ÷ line moved from 0.848 (11.9°) to **1.043 (60°)** on the remeshed shapes (section 4). LS1's four print
+  the same values.
+- **No measured test regressed with this round's changes**, so nothing was staged back: `Forearm::Free` and the
+  remeshed surfaces are the default.
+
+**The 65 failures, by name:** the base's 60 (tissue round 24's list) less `atlas_forearm::the_biceps_path_length_is_continuous_past_the_radius_shafts_end`,
+`headless::every_lab_renders_as_a_whole_window`, `shoulder_sites::shoulder_insertion_distances_against_moatshe_2018`
+and `shoulder_sites::shoulder_shaft_insertions_against_the_delft_deposit_r54a`, plus `atlas_arm::the_olecranons_reach_against_the_nine_multis_donors`,
+`atlas_shoulder::girdle_moment_arms_compared_with_ackland_2008`, `atlas_shoulder::shoulder_fibre_lengths_with_the_moving_girdle`,
+`atlas_shoulder::shoulder_moment_arms_compared_with_ackland_2008`, `shoulder_capsule::the_capsule_fibre_membrane_is_silent_at_rest_and_in_mid_range`,
+`shoulder_capsule::the_capsule_fibre_membrane_rotation_range_against_southgate_2009`,
+`shoulder_capsule::the_capsule_lines_rotation_range_against_southgate_2009`,
+`shoulder_capsule::the_capsule_membrane_is_silent_at_rest_and_in_mid_range` and
+`shoulder_capsule::the_capsule_membrane_rotation_range_against_southgate_2009`.
+
+## 7. Chapters and records
+
+- **Chapters:** `arm/whole-arm-3d.md` (remeshed bodies, 15,230 corners, "Re-recorded (2 December 2026)", the curl's
+  paragraphs, the forearm free and the new shares with their cause, the summary), `tissue/muscle-3d.md`,
+  `interfaces/remeshing.md` (the laboratory from the atlas's own long head: 1,416 → 2,588 triangles, 3.47 mm, −2.8 %,
+  the steps re-measured; what this model leaves out: the bodies now remeshed), `tissue/attachment.md`,
+  `muscle/load-sharing.md` (*What is next* 1 done; the new recording's shares and their cause; what it leaves out),
+  `solving/line-and-tissue.md`, `solving/inertia.md`, `accuracy/disagreements.md`, the glossary's *held joint* and
+  *balanced joint*.
+- **Laboratory:** `remesh` reads `models/arm/tissue-atlas-biceps-long.json` (written by the builder); its test
+  re-pinned with the earlier values in a comment (model-own).
+- **Ledger, book pass, roadmap, data requests (1.T23):** written.
+
+## 8. For the lead and the owner
+
+1. **The bodies and their lines disagree about the forearm's rotation** (section 5): free, the forearm shows the
+   bodies pronating 0.44 N·m less than their lines, and the controller buys it back with brachioradialis and
+   pronator teres, moving BA/BL to 1.49 and BR/BL to 1.07 (LS1's measured direction is the other way). The next step
+   is to print each body's moment about the rotation against its line's and against `ettema1998`'s forearm levers
+   (±30°), to find which body (or line) is wrong. Schedule it as the next tissue slice?
+2. **The forearm's oscillation.** The controller holds the rotation at about 2.5 N·m/rad (its feedback is an
+   acceleration and the rotation's inertia is small), so the forearm swings about ±2° through the move. No
+   measurement of a curling subject's forearm turn is used (data request); if one shows people hold it stiller, the
+   controller would need a feedback in moment terms for small inertias, which is a change of the task controller.
+3. **The held long head now fails high** (1.043 at 60°) because the remeshed surface gives it a 30.4 mm tendon of
+   origin; the bar is a model check. A measured tendon-of-origin length would decide it (data request).
+4. **Cost.** The curl's iterations rose 29 % (15,230 surface corners, half again as many; a second moving joint). If
+   that matters, the contact points could be thinned to the triangles' corners on the coarse cubes; not done.
+
+## 9. Data requests
+
+Listed in `data-requests.md` 1.T23, not sent: the forearm's rotation through a hand-held curl, by sex; the long head
+of triceps's tendon-of-origin length, by sex; the coronoid tip by CT morphometry, by sex; the passive viscous damping
+of forearm rotation, by sex.
+
+## Sources
+
+Registry ids used: `naito1998`, `grinspan2023`, `ettema1998`, `persad2021`, `cage1995`, `kamineni2015-brachialis`,
+`cucchi2022`, `botsch2004` (named by the remesher), `holzbaur2007vol` (the size factors). New sources: none.

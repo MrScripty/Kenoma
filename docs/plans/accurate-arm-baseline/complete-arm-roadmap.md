@@ -503,3 +503,17 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - `headless::every_lab_renders_as_a_whole_window` fixed (a slider's snap to its step was taken for an edit and restarted the vein lab).
   - **Still staged:** `arm_origins`, until tissue round T23 has merged (then OM8's re-pins and the curl re-recorded).
   - **Next:** `arm_origins` after T23; a held course for teres minor and the upper subscapularis once measured (1.OM8, 1.OM9); pectoralis major's origins as areas; the set's shoulder (pooled adduction, the anterior band) at its switch-over.
+- **Tissue round 23, 2026-12-02** (`reports/tissue-round23.md`): **the forearm's rotation is free in the tissue
+  skeleton by default** (`Forearm::Free`; the controller balances it and corrects for the bodies' moment about it),
+  and **the elbow bodies are built from remeshed atlas surfaces** (at most half a cube; 4 mm, 3 mm for PT and ECRL,
+  1.5 mm for ECRB; the shape within 1 mm over 95 % of the area and the volume within 5 %; contact patches kept). T22's
+  two coarse-triangle faults are gone (the two overlap measures agree, 0.38 mm). The volume path's coronoid tip is
+  carried from the atlas ulna (a fault, fixed: brachialis's footprint there 456 mm²). The held long head's 0.848 was
+  T22's shapes (the old 0.857 a fault pass); on the new shapes it fails at 60° (1.043, above the bar). The default
+  curl **re-recorded, MET with every check** (0.02°, stray 1.66°, contact 0.40 / 0.70 / 0.65 mm, the forearm within
+  3.2°), 24,403 iterations; **BA/BL 1.49, BR/BL 1.07**: the bodies pronate 0.44 N·m less than their lines, which a
+  support used to carry. Workspace 1,591 / 65 / 158, no measured regression from this round.
+  - **Next:** which bodies fall short about the forearm (print each body's moment about the rotation; compare with
+    `ettema1998`'s forearm levers within ±30°); the forearm's oscillation (the controller's feedback scales with the
+    rotation's small inertia); `arm_origins` (own-mesh stage 8) can now flip; the long head of triceps's tendon of
+    origin (data request).
