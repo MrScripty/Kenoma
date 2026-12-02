@@ -1,0 +1,60 @@
+== TISSUE_SOFT=skin,membranous:settled TISSUE_VERBOSE=1 RAYON_NUM_THREADS=4 TISSUE_RECORDING_OUT=/tmp/st9/curl/skin-curl.kenrun (2026-12-02T13:24:30Z), base 3080cd2f
+
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,matrix-anisotropic:forearm,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01
+model: committed
+wrist in the controller: Balanced
+forearm's rotation in the controller: Balanced
+path-changing ways: TissuePath { newton: PathOptions { positive_steps_after_failure: 0, absolute_eigenvalues: false, predictor: false, shift: None, positive_shift: None, interpolate: false, reuse: 0, nested_dissection: false, diagnose: false, linear_solver: Direct, semismooth: None, fallback: FallbackOptions { why: false, newton_cg: true, trust: false, negative_curvature: false, partial: false, continuation: Some(Continuation { metric: Identity, size: 100.0 }), blend: false }, near: NearBalanceOptions { observe: false, loose_updates: None, energy_stop: Some(1e-6), force_merit: false, exact_first: false, stretch: false, force_cap: None, volume_scaled: None }, economy: EconomyOptions { cubic: false, predict_carry: false, predict_start: false, hold_shift: false } }, pressure_change: None, interfaces: None, contact_in_time: InSolve, consistent_start: true }
+tissue mass: TissueMass { gravity: true, inertia: Some(InertiaOptions { integrator: Newmark { beta: 0.4444444444444444, gamma: 0.8333333333333333, alpha_m: -0.3333333333333333 }, mass: Lumped }) }
+tissue mass in the trunk: 0.0021 kg (segment 0.0000 kg), centre (91.1, 1327.4, 154.3) mm in its frame
+tissue mass in the humerus: 0.6325 kg (segment 1.7615 kg), centre (-13.7, -161.8, 29.8) mm in its frame
+tissue mass in the ulna: 0.0722 kg (segment 0.7256 kg), centre (16.1, -56.4, 31.5) mm in its frame
+tissue mass in the radius: 0.0591 kg (segment 0.3274 kg), centre (14.1, -40.7, 17.7) mm in its frame
+tissue mass in the hand: 0.0002 kg (segment 1.2842 kg), centre (-4.4, -10.9, 19.2) mm in its frame
+tissue damping: TissueDamping { voigt: Some(0.0), viscoelastic: Viscoelasticity { matrix_prony: true, branches: Green, transverse_ratio: Some(PerMuscleForearmStaged), tendon_prony: true, tendon_slow: false }, ledger: false, options: DampingOptions { backward_rate: true, geometric_stiffness: true } }
+weight in the hand: 2 kg
+10 bodies on 8 mm cubes: 8472 nodes, 4699 cubes, 10289 surface vertices; 45 pairs kept apart, 1 groups solved separately; built in 2.7 s
+  biceps_long: 759 nodes, 377 cubes
+  biceps_short: 622 nodes, 316 cubes
+  brachialis: 993 nodes, 579 cubes
+  brachioradialis: 697 nodes, 334 cubes
+  pronator_teres: 387 nodes, 182 cubes
+  extensor_carpi_radialis_longus: 525 nodes, 237 cubes
+  triceps_long: 950 nodes, 552 cubes
+  triceps_lateral: 891 nodes, 524 cubes
+  triceps_medial: 599 nodes, 318 cubes
+  extensor_carpi_radialis_brevis: 2049 nodes, 1280 cubes
+overlap in the atlas pose as built, outside the attachment zones: 5.01 mm with bone, 1.14 mm between the paired muscles; first balance in 482 s
+fascia after the first balance:
+  brachial fascia (body 10): 776 nodes, 1484 triangles, 583.8 cm², 81 bound to bone, built stretched 1.0013–1.0054 round the limb
+  membrane 10 on biceps_long: 70 points, 62.1 cm²; pressure mean 0.70 mmHg, largest 33.88 mmHg; largest slip 3.52 mm, largest gap 3.780 mm
+  membrane 10 on biceps_short: 77 points, 56.0 cm²; pressure mean 0.80 mmHg, largest 16.94 mmHg; largest slip 3.06 mm, largest gap 2.079 mm
+  membrane 10 on brachialis: 103 points, 81.5 cm²; pressure mean 1.81 mmHg, largest 90.71 mmHg; largest slip 6.60 mm, largest gap 4.506 mm
+  membrane 10 on brachioradialis: 20 points, 8.8 cm²; pressure mean 1.12 mmHg, largest 20.82 mmHg; largest slip 2.77 mm, largest gap 5.389 mm
+  membrane 10 on extensor_carpi_radialis_longus: 5 points, 1.8 cm²; pressure mean 2.92 mmHg, largest 14.63 mmHg; largest slip 1.03 mm, largest gap 0.160 mm
+  membrane 10 on triceps_long: 131 points, 127.8 cm²; pressure mean 0.89 mmHg, largest 38.88 mmHg; largest slip 4.75 mm, largest gap 4.825 mm
+  membrane 10 on triceps_lateral: 144 points, 79.1 cm²; pressure mean 0.45 mmHg, largest 19.47 mmHg; largest slip 4.18 mm, largest gap 5.585 mm
+  membrane 10 on triceps_medial: 23 points, 13.2 cm²; pressure mean 0.89 mmHg, largest 16.89 mmHg; largest slip 6.31 mm, largest gap 3.330 mm
+  membrane 11 on biceps_long: 74 points, 51.2 cm²; pressure mean 1.36 mmHg, largest 82.08 mmHg; largest slip 0.01 mm, largest gap 0.000 mm
+  membrane 11 on biceps_long: 2 points, 0.5 cm²; pressure mean -48.98 mmHg, largest -22.60 mmHg; largest slip 0.00 mm, largest gap 0.000 mm
+  membrane 11 on biceps_short: 75 points, 54.9 cm²; pressure mean 3.28 mmHg, largest 31.97 mmHg; largest slip 0.01 mm, largest gap 0.000 mm
+  membrane 11 on brachialis: 106 points, 67.4 cm²; pressure mean 4.84 mmHg, largest 48.32 mmHg; largest slip 0.01 mm, largest gap 0.000 mm
+  membrane 11 on brachioradialis: 112 points, 46.7 cm²; pressure mean -1.84 mmHg, largest 51.39 mmHg; largest slip 0.01 mm, largest gap 0.000 mm
+  membrane 11 on brachioradialis: 5 points, 2.1 cm²; pressure mean -9.79 mmHg, largest 23.51 mmHg; largest slip 0.01 mm, largest gap 0.000 mm
+  membrane 11 on pronator_teres: 48 points, 24.8 cm²; pressure mean 1.38 mmHg, largest 35.70 mmHg; largest slip 0.01 mm, largest gap 0.000 mm
+  membrane 11 on pronator_teres: 1 points, 0.3 cm²; pressure mean -35.51 mmHg, largest -35.51 mmHg; largest slip 0.01 mm, largest gap 0.000 mm
+  membrane 11 on extensor_carpi_radialis_longus: 56 points, 28.8 cm²; pressure mean 5.60 mmHg, largest 38.80 mmHg; largest slip 0.01 mm, largest gap 0.000 mm
+  membrane 11 on triceps_long: 137 points, 91.6 cm²; pressure mean 1.45 mmHg, largest 48.29 mmHg; largest slip 0.01 mm, largest gap 0.000 mm
+  membrane 11 on triceps_lateral: 138 points, 79.9 cm²; pressure mean 1.37 mmHg, largest 53.21 mmHg; largest slip 0.01 mm, largest gap 0.000 mm
+  membrane 11 on triceps_medial: 31 points, 17.9 cm²; pressure mean -4.31 mmHg, largest 10.97 mmHg; largest slip 0.01 mm, largest gap 0.000 mm
+  membrane 11 on extensor_carpi_radialis_brevis: 15 points, 8.2 cm²; pressure mean 1.62 mmHg, largest 29.02 mmHg; largest slip 0.01 mm, largest gap 0.000 mm
+  membrane 11 on ?: 1024 points, 639.1 cm²; pressure mean -0.00 mmHg, largest 0.00 mmHg; largest slip 0.00 mm, largest gap 0.000 mm
+turned to 20° in 8 solves, 1876 s
+  t 0.000: q 20.00°; membranous layer: largest slip 7.85 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 1.378 mm (superficial through deep) and 0.015 mm (deep through superficial); beyond each node's own faceting 0.066 and 0.007 mm — FAULT (read in 0.1 s)
+t 0.000: q 20.00° target 20.00°, moment -0.297 (line 0.380), 0 solves 0 its, tissue kinetic -0.000e0 J
+t 0.005: q 19.99° target 20.00°, moment -0.025 (line 0.951), 2 solves 94 its, tissue kinetic 2.838e-3 J
+t 0.010: q 19.96° target 20.00°, moment 0.204 (line 1.568), 2 solves 132 its, tissue kinetic 1.677e-3 J
+t 0.015: q 19.90° target 20.00°, moment 0.515 (line 2.230), 2 solves 170 its, tissue kinetic 1.319e-3 J
+t 0.020: q 19.83° target 20.00°, moment 0.894 (line 2.932), 2 solves 159 its, tissue kinetic 1.276e-3 J
+t 0.025: q 19.75° target 20.00°, moment 1.296 (line 3.656), 3 solves 177 its, tissue kinetic 1.190e-3 J
+== stopped by hand (PID 75443) at t 0.025 s of the curl (5 steps after the turn to 20°, 732 iterations, about 3.8 min a step against ST8's 43 s): at this rate the curl's 340 steps would take about 21 h on the shared CPU (2026-12-02T14:22:47Z)

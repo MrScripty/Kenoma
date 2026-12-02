@@ -1,0 +1,128 @@
+== TISSUE_SOFT=skin,membranous:settled TISSUE_SWEEP=12,0 ST9_DUMP=/tmp/st9/settled ST9_TRACE=1 RAYON_NUM_THREADS=4 (2026-12-02T09:36:22Z)
+
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,matrix-anisotropic:forearm,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01
+wrist in the controller: Balanced
+path-changing ways: TissuePath { newton: PathOptions { positive_steps_after_failure: 0, absolute_eigenvalues: false, predictor: false, shift: None, positive_shift: None, interpolate: false, reuse: 0, nested_dissection: false, diagnose: false, linear_solver: Direct, semismooth: None, fallback: FallbackOptions { why: false, newton_cg: true, trust: false, negative_curvature: false, partial: false, continuation: Some(Continuation { metric: Identity, size: 100.0 }), blend: false }, near: NearBalanceOptions { observe: false, loose_updates: None, energy_stop: Some(1e-6), force_merit: false, exact_first: false, stretch: false, force_cap: None, volume_scaled: None }, economy: EconomyOptions { cubic: false, predict_carry: false, predict_start: false, hold_shift: false } }, pressure_change: None, interfaces: None, contact_in_time: InSolve, consistent_start: true }
+tissue mass: TissueMass { gravity: true, inertia: Some(InertiaOptions { integrator: Newmark { beta: 0.4444444444444444, gamma: 0.8333333333333333, alpha_m: -0.3333333333333333 }, mass: Lumped }) }
+tissue damping: TissueDamping { voigt: Some(0.0), viscoelastic: Viscoelasticity { matrix_prony: true, branches: Green, transverse_ratio: Some(PerMuscleForearmStaged), tendon_prony: true, tendon_slow: false }, ledger: false, options: DampingOptions { backward_rate: true, geometric_stiffness: true } }
+skin sleeve: body 11, 34 rings of 32 nodes, 2112 skin triangles (616.8 cm²), 4224 wedges of fat (272.25 cm³, 0.17–8.65 mm thick); inner nodes sliding [(0, 74), (1, 75), (2, 106), (3, 112), (4, 48), (5, 56), (6, 137), (7, 138), (8, 31), (9, 15)], at the crease [(0, 2), (3, 5), (4, 1)], bound 261, kept out of bone 1019; 80 triangles built unstretched over the olecranon
+with the skin and fat, as built: membranous layer: largest slip 0.00 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.000 mm (superficial through deep) and 0.000 mm (deep through superficial) (read in 0.1 s)
+    dumped the sleeve (built) to /tmp/st9/settled: ok
+PROGRESS 120 s: assemblies 72, line-search trials 107, exact factorisations failed 0 of 0, positive steps 1
+PROGRESS 240 s: assemblies 144, line-search trials 253, exact factorisations failed 0 of 0, positive steps 1
+PROGRESS 360 s: assemblies 217, line-search trials 472, exact factorisations failed 0 of 0, positive steps 1
+PROGRESS 480 s: assemblies 300, line-search trials 644, exact factorisations failed 0 of 0, positive steps 2
+TRACE group 0 (12 bodies): 317 iterations (3 with the positive stiffness), residual 6.54e-3 N, balanced, 0 halvings
+TRACE contact pressures: deepest point 1.285 mm in, body 6 in body 8 (point 958) at (57.6, 1180.7, 172.8) mm
+TRACE group 0 (12 bodies): 35 iterations (0 with the positive stiffness), residual 3.61e-3 N, balanced, 0 halvings
+TRACE contact pressures: deepest point 0.284 mm in, body 2 in body 4 (point 791) at (84.3, 1050.9, 201.7) mm
+with the skin and fat: first balance at 12.0° (566 s); before it, deepest in bone 5.01 mm, between bodies 1.14 mm
+    membranous layer: largest slip 0.00 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.006 mm (superficial through deep) and 0.007 mm (deep through superficial) (read in 0.1 s)
+    dumped the sleeve (first) to /tmp/st9/settled: ok
+PROGRESS 600 s: assemblies 375, line-search trials 803, exact factorisations failed 0 of 0, positive steps 4
+PROGRESS 720 s: assemblies 444, line-search trials 1170, exact factorisations failed 0 of 0, positive steps 4
+PROGRESS 840 s: assemblies 501, line-search trials 1675, exact factorisations failed 0 of 0, positive steps 4
+PROGRESS 960 s: assemblies 552, line-search trials 2239, exact factorisations failed 0 of 0, positive steps 4
+PROGRESS 1080 s: assemblies 610, line-search trials 2812, exact factorisations failed 0 of 0, positive steps 4
+PROGRESS 1200 s: assemblies 664, line-search trials 3356, exact factorisations failed 0 of 0, positive steps 4
+PROGRESS 1320 s: assemblies 717, line-search trials 3908, exact factorisations failed 0 of 0, positive steps 4
+PROGRESS 1440 s: assemblies 779, line-search trials 4353, exact factorisations failed 0 of 0, positive steps 5
+PROGRESS 1560 s: assemblies 848, line-search trials 4731, exact factorisations failed 0 of 0, positive steps 5
+PROGRESS 1680 s: assemblies 905, line-search trials 5232, exact factorisations failed 0 of 0, positive steps 5
+error: test failed, to rerun pass `-p biomech_arm --test tissue_soft`
+
+Caused by:
+  process didn't exit successfully: `/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a9c18075287c1742f/target/measure/deps/tissue_soft-fc441ac8f0b34c89 --ignored --nocapture measure_the_skin_and_fat_on_a_passive_sweep` (signal: 15, SIGTERM: termination signal)
+== exit 101 (2026-12-02T10:04:56Z)
+== stopped by hand (PID 3988149) after 28 min: the 12° solve after the release had taken about 550 iterations (905 assemblies, 5,232 line-search trials over the run) without a balance (2026-12-02T10:04:58Z)
+== TISSUE_SOFT=skin,membranous:settled TISSUE_SWEEP=12,0 ST9_DUMP=/tmp/st9/settled2 ST9_TRACE=1 RAYON_NUM_THREADS=4 (2026-12-02T10:07:38Z)
+
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,matrix-anisotropic:forearm,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01
+wrist in the controller: Balanced
+path-changing ways: TissuePath { newton: PathOptions { positive_steps_after_failure: 0, absolute_eigenvalues: false, predictor: false, shift: None, positive_shift: None, interpolate: false, reuse: 0, nested_dissection: false, diagnose: false, linear_solver: Direct, semismooth: None, fallback: FallbackOptions { why: false, newton_cg: true, trust: false, negative_curvature: false, partial: false, continuation: Some(Continuation { metric: Identity, size: 100.0 }), blend: false }, near: NearBalanceOptions { observe: false, loose_updates: None, energy_stop: Some(1e-6), force_merit: false, exact_first: false, stretch: false, force_cap: None, volume_scaled: None }, economy: EconomyOptions { cubic: false, predict_carry: false, predict_start: false, hold_shift: false } }, pressure_change: None, interfaces: None, contact_in_time: InSolve, consistent_start: true }
+tissue mass: TissueMass { gravity: true, inertia: Some(InertiaOptions { integrator: Newmark { beta: 0.4444444444444444, gamma: 0.8333333333333333, alpha_m: -0.3333333333333333 }, mass: Lumped }) }
+tissue damping: TissueDamping { voigt: Some(0.0), viscoelastic: Viscoelasticity { matrix_prony: true, branches: Green, transverse_ratio: Some(PerMuscleForearmStaged), tendon_prony: true, tendon_slow: false }, ledger: false, options: DampingOptions { backward_rate: true, geometric_stiffness: true } }
+skin sleeve: body 11, 34 rings of 32 nodes, 2112 skin triangles (616.8 cm²), 4224 wedges of fat (272.25 cm³, 0.17–8.65 mm thick); inner nodes sliding [(0, 74), (1, 75), (2, 106), (3, 112), (4, 48), (5, 56), (6, 137), (7, 138), (8, 31), (9, 15)], at the crease [(0, 2), (3, 5), (4, 1)], bound 261, kept out of bone 1019; 80 triangles built unstretched over the olecranon
+with the skin and fat, as built: membranous layer: largest slip 0.00 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.000 mm (superficial through deep) and 0.000 mm (deep through superficial); beyond each node's own faceting 0.000 and 0.000 mm (read in 0.1 s)
+    dumped the sleeve (built) to /tmp/st9/settled2: ok
+PROGRESS 120 s: assemblies 77, line-search trials 116, exact factorisations failed 0 of 0, positive steps 1
+PROGRESS 240 s: assemblies 151, line-search trials 274, exact factorisations failed 0 of 0, positive steps 1
+PROGRESS 360 s: assemblies 232, line-search trials 503, exact factorisations failed 0 of 0, positive steps 1
+PROGRESS 480 s: assemblies 316, line-search trials 672, exact factorisations failed 0 of 0, positive steps 3
+TRACE group 0 (12 bodies): 317 iterations (3 with the positive stiffness), residual 6.54e-3 N, balanced, 0 halvings
+TRACE contact pressures: deepest point 1.285 mm in, body 6 in body 8 (point 958) at (57.6, 1180.7, 172.8) mm
+TRACE group 0 (12 bodies): 35 iterations (0 with the positive stiffness), residual 3.61e-3 N, balanced, 0 halvings
+TRACE contact pressures: deepest point 0.284 mm in, body 2 in body 4 (point 791) at (84.3, 1050.9, 201.7) mm
+with the skin and fat: first balance at 12.0° (545 s); before it, deepest in bone 5.01 mm, between bodies 1.14 mm
+    membranous layer: largest slip 0.00 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.006 mm (superficial through deep) and 0.007 mm (deep through superficial); beyond each node's own faceting 0.006 and 0.002 mm (read in 0.1 s)
+    dumped the sleeve (first) to /tmp/st9/settled2: ok
+PROGRESS 600 s: assemblies 389, line-search trials 836, exact factorisations failed 0 of 0, positive steps 5
+PROGRESS 720 s: assemblies 452, line-search trials 1170, exact factorisations failed 0 of 0, positive steps 5
+PROGRESS 840 s: assemblies 522, line-search trials 1443, exact factorisations failed 0 of 0, positive steps 5
+TRACE group 0 (12 bodies): 203 iterations (2 with the positive stiffness), residual 2.06e-1 N, balanced, 0 halvings
+TRACE contact pressures: deepest point 0.167 mm in, body 3 in body 5 (point 971) at (67.5, 1057.9, 243.1) mm
+    dumped the sleeve (with-12) to /tmp/st9/settled2: ok
+with 12°: tissue moment +0.2131 N·m; deepest in bone 0.09 mm, between bodies 0.23 mm; triceps over the olecranon tip 0.78 mm; 1 solves, 203 iterations, 355 s
+    bursae: normal force on the ulna from triceps 0.000 N, from the skin and fat 0.668 N; friction moment bound μ 0.03: 0.35 mN·m (0.17 % of the tissue moment), μ 0.06: 0.71, μ 0.1: 1.18 mN·m
+    skin: girth mid upper arm 28.53 cm, elbow 20.93 cm; triangles taut 2073, wrinkled 39, slack 0; tension median 20.3 / 10.0 N/m (larger / smaller), largest 180.6; fat 131.93 cm³ (built 131.95, -0.016 %); fat 140.25 cm³ (built 140.29, -0.031 %)
+    membranous layer: largest slip 4.62 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.888 mm (superficial through deep) and 0.014 mm (deep through superficial); beyond each node's own faceting 0.101 and 0.008 mm — FAULT (read in 0.1 s)
+PROGRESS 960 s: assemblies 598, line-search trials 1682, exact factorisations failed 0 of 0, positive steps 9
+PROGRESS 1080 s: assemblies 675, line-search trials 1840, exact factorisations failed 0 of 0, positive steps 10
+PROGRESS 1200 s: assemblies 738, line-search trials 2152, exact factorisations failed 0 of 0, positive steps 15
+PROGRESS 1320 s: assemblies 808, line-search trials 2387, exact factorisations failed 0 of 0, positive steps 24
+PROGRESS 1440 s: assemblies 874, line-search trials 2614, exact factorisations failed 0 of 0, positive steps 30
+PROGRESS 1560 s: assemblies 937, line-search trials 2940, exact factorisations failed 0 of 0, positive steps 37
+PROGRESS 1680 s: assemblies 998, line-search trials 3264, exact factorisations failed 0 of 0, positive steps 39
+PROGRESS 1800 s: assemblies 1065, line-search trials 3527, exact factorisations failed 0 of 0, positive steps 46
+TRACE group 0 (12 bodies): 75 iterations (8 with the positive stiffness), residual 1.51e-1 N, balanced, 3 halvings
+TRACE contact pressures: deepest point 0.237 mm in, body 3 in body 5 (point 971) at (67.2, 1058.0, 243.4) mm
+error: test failed, to rerun pass `-p biomech_arm --test tissue_soft`
+
+Caused by:
+  process didn't exit successfully: `/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a9c18075287c1742f/target/measure/deps/tissue_soft-fc441ac8f0b34c89 --ignored --nocapture measure_the_skin_and_fat_on_a_passive_sweep` (signal: 15, SIGTERM: termination signal)
+== exit 101 (2026-12-02T10:38:47Z)
+== stopped by hand (PID 4027663) after 33 min, during the extension from 12°: the first 2° solve balanced only after 3 halvings (75 iterations in the last; about 480 iterations over the failed tries), to run the held-plane variant (2026-12-02T10:38:49Z)
+== note: in the runs above, 'membranous:settled' was the build of that hour: settled, superficial master, searched with the folds' stiffness, unguarded (now 'membranous:settled-searched'); the first 'membranous:settled' run (stopped after 28 min) was the same with the guard (now 'membranous:settled-guarded'). From here 'membranous:settled' is the held-plane variant.
+== TISSUE_SOFT=skin,membranous:settled TISSUE_SWEEP=12,0 ST9_DUMP=/tmp/st9/held2 ST9_TRACE=1 RAYON_NUM_THREADS=4 (2026-12-02T10:39:39Z)
+
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,matrix-anisotropic:forearm,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01
+wrist in the controller: Balanced
+path-changing ways: TissuePath { newton: PathOptions { positive_steps_after_failure: 0, absolute_eigenvalues: false, predictor: false, shift: None, positive_shift: None, interpolate: false, reuse: 0, nested_dissection: false, diagnose: false, linear_solver: Direct, semismooth: None, fallback: FallbackOptions { why: false, newton_cg: true, trust: false, negative_curvature: false, partial: false, continuation: Some(Continuation { metric: Identity, size: 100.0 }), blend: false }, near: NearBalanceOptions { observe: false, loose_updates: None, energy_stop: Some(1e-6), force_merit: false, exact_first: false, stretch: false, force_cap: None, volume_scaled: None }, economy: EconomyOptions { cubic: false, predict_carry: false, predict_start: false, hold_shift: false } }, pressure_change: None, interfaces: None, contact_in_time: InSolve, consistent_start: true }
+tissue mass: TissueMass { gravity: true, inertia: Some(InertiaOptions { integrator: Newmark { beta: 0.4444444444444444, gamma: 0.8333333333333333, alpha_m: -0.3333333333333333 }, mass: Lumped }) }
+tissue damping: TissueDamping { voigt: Some(0.0), viscoelastic: Viscoelasticity { matrix_prony: true, branches: Green, transverse_ratio: Some(PerMuscleForearmStaged), tendon_prony: true, tendon_slow: false }, ledger: false, options: DampingOptions { backward_rate: true, geometric_stiffness: true } }
+skin sleeve: body 11, 34 rings of 32 nodes, 2112 skin triangles (616.8 cm²), 4224 wedges of fat (272.25 cm³, 0.17–8.65 mm thick); inner nodes sliding [(0, 74), (1, 75), (2, 106), (3, 112), (4, 48), (5, 56), (6, 137), (7, 138), (8, 31), (9, 15)], at the crease [(0, 2), (3, 5), (4, 1)], bound 261, kept out of bone 1019; 80 triangles built unstretched over the olecranon
+with the skin and fat, as built: membranous layer: largest slip 0.00 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.000 mm (superficial through deep) and 0.000 mm (deep through superficial); beyond each node's own faceting 0.000 and 0.000 mm (read in 0.1 s)
+    dumped the sleeve (built) to /tmp/st9/held2: ok
+PROGRESS 120 s: assemblies 78, line-search trials 117, exact factorisations failed 0 of 0, positive steps 1
+PROGRESS 240 s: assemblies 157, line-search trials 286, exact factorisations failed 0 of 0, positive steps 1
+PROGRESS 360 s: assemblies 242, line-search trials 535, exact factorisations failed 0 of 0, positive steps 1
+TRACE group 0 (12 bodies): 317 iterations (3 with the positive stiffness), residual 6.54e-3 N, balanced, 0 halvings
+TRACE contact pressures: deepest point 1.285 mm in, body 6 in body 8 (point 958) at (57.6, 1180.7, 172.8) mm
+PROGRESS 480 s: assemblies 334, line-search trials 696, exact factorisations failed 0 of 0, positive steps 3
+TRACE group 0 (12 bodies): 35 iterations (0 with the positive stiffness), residual 3.61e-3 N, balanced, 0 halvings
+TRACE contact pressures: deepest point 0.284 mm in, body 2 in body 4 (point 791) at (84.3, 1050.9, 201.7) mm
+with the skin and fat: first balance at 12.0° (513 s); before it, deepest in bone 5.01 mm, between bodies 1.14 mm
+    membranous layer: largest slip 0.00 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.006 mm (superficial through deep) and 0.007 mm (deep through superficial); beyond each node's own faceting 0.006 and 0.002 mm (read in 0.1 s)
+    dumped the sleeve (first) to /tmp/st9/held2: ok
+PROGRESS 600 s: assemblies 406, line-search trials 1058, exact factorisations failed 0 of 0, positive steps 4
+TRACE group 0 (12 bodies): 89 iterations (1 with the positive stiffness), residual 8.27e-2 N, balanced, 0 halvings
+TRACE contact pressures: deepest point 0.184 mm in, body 3 in body 5 (point 971) at (67.5, 1057.9, 243.1) mm
+    dumped the sleeve (with-12) to /tmp/st9/held2: ok
+with 12°: tissue moment +0.2102 N·m; deepest in bone 0.09 mm, between bodies 0.23 mm; triceps over the olecranon tip 0.78 mm; 1 solves, 89 iterations, 162 s
+    bursae: normal force on the ulna from triceps 0.000 N, from the skin and fat 0.697 N; friction moment bound μ 0.03: 0.37 mN·m (0.18 % of the tissue moment), μ 0.06: 0.74, μ 0.1: 1.23 mN·m
+    skin: girth mid upper arm 28.53 cm, elbow 20.91 cm; triangles taut 2071, wrinkled 41, slack 0; tension median 20.1 / 9.9 N/m (larger / smaller), largest 190.1; fat 131.93 cm³ (built 131.95, -0.017 %); fat 140.25 cm³ (built 140.29, -0.031 %)
+    membranous layer: largest slip 4.62 mm; held planes' drift 0.900 mm, 0 unpaired; crossed 1.279 mm (superficial through deep) and 0.637 mm (deep through superficial); beyond each node's own faceting 0.167 and 0.414 mm — FAULT (read in 0.1 s)
+PROGRESS 720 s: assemblies 481, line-search trials 1486, exact factorisations failed 0 of 0, positive steps 9
+PROGRESS 840 s: assemblies 570, line-search trials 1678, exact factorisations failed 0 of 0, positive steps 10
+PROGRESS 960 s: assemblies 653, line-search trials 1931, exact factorisations failed 0 of 0, positive steps 16
+PROGRESS 1080 s: assemblies 736, line-search trials 2244, exact factorisations failed 0 of 0, positive steps 24
+PROGRESS 1200 s: assemblies 814, line-search trials 2551, exact factorisations failed 0 of 0, positive steps 30
+TRACE group 0 (12 bodies): 49 iterations (5 with the positive stiffness), residual 1.23e-1 N, balanced, 3 halvings
+TRACE contact pressures: deepest point 0.238 mm in, body 3 in body 5 (point 971) at (67.2, 1058.0, 243.3) mm
+error: test failed, to rerun pass `-p biomech_arm --test tissue_soft`
+
+Caused by:
+  process didn't exit successfully: `/media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a9c18075287c1742f/target/measure/deps/tissue_soft-fc441ac8f0b34c89 --ignored --nocapture measure_the_skin_and_fat_on_a_passive_sweep` (signal: 15, SIGTERM: termination signal)
+== exit 101 (2026-12-02T11:01:07Z)
+== stopped by hand (PID 4056684) after 21 min: the first 2° solve of the extension from 12° balanced only after 3 halvings (49 iterations in the last), as the searched variant's (2026-12-02T11:01:09Z)
+== note (renamed after these runs): the held-plane variant run above as 'membranous:settled' (dump held2) is now 'membranous:settled-held'; 'membranous:settled' is now the searched variant (the settled2 run, then named 'membranous:settled').
