@@ -4816,3 +4816,48 @@ by counts.
 - **Records:** chapters (whole arm 3-D, muscle 3-D, line muscles beside the bodies, inertia, interface laws, moment
   arms, load sharing, whole arm 1-D, real elbow, disagreements, limits), README's stage 5 row; book pass; roadmap;
   `data-requests.md` 1.T24. No new sources.
+
+## 2026-12-01 — Defaults round D1: `[shaft_rims]` and the capsule stage of `[shoulder_sites]` on by default
+
+Defaults lane (`reports/defaults-d1.md`). Base `9bd13e9c` (tissue round T24 merged). 45 W, shared machine, cargo `-j 2`, `nice -n 10`, one run at a time, measure profile with `biomech/parallel`; no wall times compared.
+- **Flips** (`spec.toml`, dated notes): `[shaft_rims] on = true`; `[shoulder_sites] on = ["capsule"]` (`head`, `origins`, `shaft` stay staged). Rebuilt: `arm.json`, `build-report.md` only; `tissue.json`, `tissue-forearm.json`, `tissue-volume.json`, the elbow's files and the drawn ulna byte for byte unchanged. The build report's shoulder-sites label no longer says "staged" (`muscles.rs`, one string).
+- **`arm.json`:** `rims` on all 14 shaft wraps; seven shoulder tendon slack lengths +0.09–0.48 mm (as OM6 2.4); the capsule's six humeral ends on the head frame (as OM7 3.3); sheet factor 5.02 → **12.10**.
+- **Re-pinned (model-own, with a comment):** `arm_part::joint_levers_steps_read_as_the_chapter_says`, latissimus dorsi superior at the side 6.394 → 7.724 mm (`arm/anatomy.md` too).
+- **Workspace, by name:** before 1,582 / 60 / 151 (T24's 60); after **1,583 / 59 / 151**. One verdict change: `atlas_forearm::the_biceps_path_length_is_continuous_past_the_radius_shafts_end` FAIL → pass. No measured test regressed; the only printed value that moved in a failing measured test is the clavicular deltoid's shortest fibre length (0.61 → 0.60, inside 0.4–1.7; the test fails on supraspinatus 0.38 as before).
+- **Capsule:** `nourissat2024`'s IGHL lengths now a passing check (39.2 / 49.1 mm, z −1.3 / −0.7); `the_capsule_restrains_only_the_ends_of_the_range` passes (3 N·m at 54.7°, silent at rest, mid-range and reference). Beyond the fit, steeper: 14.8 against 8.3 N·m at −50°; under internal rotation at 90° abduction −8.26 against −0.34 N·m at 60°.
+- **Calibration basis:** 12.10 is within the stated basis as written (same procedure, target and owner's condition; no bound stated) but exceeds what it stands for: 12.10 × (MGHL + anterior IGHL, 54.7 mm²) = 662 mm², more than the whole sleeve at the humeral margin at per-specimen stiffness (about 579 mm² equivalent; `ciccone2000` 2.17 mm, `rainis2012` C₁ ×1.97; derived), where 5.02 (275 mm²) lay within the anterior half (289–323). Owner question in the report.
+- **Curl:** not re-recorded (no default tissue file changed; the capsule acts only in the moving girdle).
+- **Variants:** `shaft-rims` and `shoulder-capsule` now build the committed `arm.json` (kept, commented); `mean-bones` inherits the capsule stage (factor 17.43; not run through the shoulder tests).
+- **Checks:** `arm_builder --check` and `--volume --check` pass; the `mean-bones` variant builds, `collect_fits.py --check` and `variant_nerves.py --check` pass; clippy (workspace, all targets, `-D warnings`) clean; `sources.py check` 2,651 ok; book built; labcheck 113, 0 failed. Proofs not touched.
+- **Records:** chapters `arm/anatomy.md`, `arm/shoulder-girdle.md`, `arm/limits.md`, `accuracy/disagreements.md`, `arm/bone-shapes.md`; `atlas_shoulder.rs` comment; `gaps.toml` rank 26; `book-pass-numbers.md` "D1"; `data-requests.md` 1.D1; roadmap. No new sources.
+
+## 2026-12-01 — Capsule round C1: the shoulder capsule as a staged membrane; the capsule's measured end-range checks
+
+Capsule lane (`reports/capsule-c1.md`). Base `89a8ec05` (defaults D1), merged with `9f99cd84`. 45 W, shared machine, cargo `-j 2`, `nice -n 10`, one run at a time, measure profile with `biomech/parallel`; no wall times compared. No helper.
+- **Lead's decisions:** keep D1's flip; flag the sheet factor; build the capsule as a membrane.
+- **Research:**
+  - `southgate2009` (new, full postprint): capsule-only ±1 N·m ranges at 0/30/60/90° of abduction, 8 shoulders (5 M of 9, not split by sex). Totals 118 ± 22, 140 ± 31, 134 ± 46, 93 ± 50°.
+  - `guclu2024` (new, full, CC BY): joint volume 23.15 ± 3.48 mL in 21 controls (14 M, 7 F).
+  - `gerber2003` (new, abstract, second-hand values): a lead.
+  - `itoi1993caps` re-read in full: regional thickness 1.6/1.8/1.5/1.0 mm. `voycheck2010`'s abstract coefficients by sex added.
+  - Pooled thickness: superior 1.60, anterior 1.96, inferior 2.02, posterior 1.31 mm. No thickness study splits by sex.
+- **Lines against the new checks** (`shoulder_capsule::the_capsule_lines_rotation_range_against_southgate_2009`, new, **FAILS**):
+  - ±1 N·m totals 53.9 (z −2.9), 61.3 (z −2.5), 43.9 (z −2.0) and 13.5° (z −1.6).
+  - At 90° the internal end is +66.6° on the external side (−18 ± 24, z +3.5). 8 of 12 readings fail.
+- **Built, staged** (`[girdle.capsule_membrane] on = false`; variant `capsule-membrane`; data in `models/arm/capsule-membrane.json`, kept out of `arm.json`):
+  - `biomech_arm::capsule_membrane`: a Veronda–Westmann tension-field membrane, 72 × 18 (2,592 triangles), between the lines' measured ends. Each region has its measured law and pooled thickness, with no factor.
+  - Natural lengths come from the lines' taut postures, every meridian bowed at least 8.25 mm so that the joint holds `guclu2024`'s 23.15 mL in `moore2010`'s posture.
+  - `biomech_arm::scapular_posture` now holds the builder's posture reading; `girdle.glenoid` is written.
+- **Membrane against the checks:**
+  - 3 N·m at **49.1°** (54.7, SD judged 26; z −0.2) — passes with no fit.
+  - Silent at rest — **fails** (26.1 N·m).
+  - Southgate — **fails**: no slack range in neutral; totals 37.1 (z −3.3), 62.1 and 24.5°.
+  - Cause: isotropic shear and twist from a single reference; strains of 100–300 % at rest (diagnostics).
+  - Mesh: 7.35, 5.49, 4.24 N·m at 54.7° on 48/72/108 meridians (first order).
+- **Flags:** `gaps.toml` rank 27 (the factor exceeds its physical basis), `arm/limits.md`.
+- **Workspace, by name:** 1,588 passed, 62 failed, 155 ignored (D1: 1,583 / 59 / 151).
+  - The 59 earlier failures unchanged by name.
+  - +12 tests (4 unit, 4 run, 4 ignored), of which 3 new measured checks fail honestly: the lines' range, the membrane's range and the membrane's silence at rest.
+  - No existing verdict changed: the committed arm is unchanged (`arm.json` gains only `girdle.glenoid`).
+- **Records:** chapters `arm/shoulder-girdle.md`, `arm/limits.md` (sections appended); `register/girdle.toml` (7 entries); `gaps.toml` rank 27; sources `capsule-c1.toml`; `data-requests.md` 1.C1; `book-pass-numbers.md` "C1"; roadmap.
+- **Recommendation:** neither model is fit; the lines stay (flagged), the membrane stays off. It needs a measured anisotropic fibre law and an inflated reference geometry (1.C1).

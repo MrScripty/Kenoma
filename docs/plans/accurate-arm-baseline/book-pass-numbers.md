@@ -3703,3 +3703,31 @@ For the book lane (not done here):
 - The stress file's size in `arm/whole-arm-3d.md` is the nine bodies' 8.6 MB with an estimate for the tenth; replace
   it when a stress file of the new recording is written.
 - A figure (optional): the ten bodies at the curl's end, ECRB highlighted.
+
+## D1 — defaults round D1 (`[shaft_rims]` and the capsule stage of `[shoulder_sites]` on by default; `reports/defaults-d1.md`)
+
+**Done:**
+- **`arm/anatomy.md`**, *Try it by hand* step 4: latissimus dorsi superior 6.394 → **7.724 mm** (model-own; `biomech_labs` `arm_part::joint_levers_steps_read_as_the_chapter_says` re-pinned with a comment: its old path ran through the humerus). OM6's item done. The measured-sites paragraph: the capsule's ends are the default, the muscles' sites staged.
+- **`accuracy/disagreements.md`**, *the biceps's path jumps where the radius's shaft ends*: the rule is the default, the test passes, the latissimus quote named. OM6's item done.
+- **`arm/bone-shapes.md`**, stage 6's biceps line: "(the default since defaults round D1, on both bone sets)".
+- **`arm/shoulder-girdle.md`** (OM7's item done): *The capsule* — the ends from the cartilage's edge by `dekker2020`'s clocks and half `momma2018`'s widths, about 0.25 N·m unscaled (was "about 0.55", which was round 2's), the factor **12.10** on the four tissue-law lines and why it is large (`ciccone2000`, `rainis2012`; derived in the report, section 3.2); *Check against measurement* — 12.10 and the IGHL lengths 39.2 / 49.1 mm against 47 (6) / 54 (7) as a check; *Built, but not the default* — the calibration bullet at 12.10, the unlike-for-like ends bullet removed.
+- **`arm/limits.md`**: the calibrations table row and the eight calibrated values (12.10).
+- `atlas_shoulder.rs`'s capsule comment (12.10).
+
+**Still to do:**
+- The shoulder-girdle lab's step 4 (the capsule at the ends) is qualitative and its test passes; if a later pass quotes the capsule's torque at −80°, take it from the new curve (14.8 N·m at the model's −50°, report section 3.1).
+- `arm/limits.md` or `accuracy/disagreements.md` could add the capsule's stiffness under internal rotation at 90° of abduction (−8.26 N·m at 60°, against −0.34 before), which no check covers.
+- **When `head`, `origins` or `shaft` are flipped:** OM7's list stands.
+
+## C1 — capsule round C1 (the shoulder capsule as a staged membrane; the capsule's end-range checks; `reports/capsule-c1.md`)
+
+**Done:**
+- **`arm/shoulder-girdle.md`**: new closing section *The capsule against its measured range (1 December 2026)*. It gives `southgate2009`'s ranges, the lines' failure (53.9° against 118 ± 22 in neutral; 13.5° at 90°; 8 of 12 readings) and the membrane: built, staged, 3 N·m at 49° with no fit, 26 N·m at rest, 37° at 30° against 140 ± 31.
+- **`arm/limits.md`**: new closing section *The shoulder capsule's factor exceeds its basis (1 December 2026)*: the flag, the arithmetic (662 against about 579 mm²), the measured consequence and what carries the flag.
+
+**Still to do (for the book lane):**
+- `arm/shoulder-girdle.md`'s earlier paragraphs (*The capsule*, *Check against measurement*, *Built, but not the default*, *What this model leaves out*: "The capsule as a sheet. It is six lines with a calibrated cross-section.") predate C1. They should point to the new section, and the *Summary* could add the failed range check.
+- `arm/limits.md`: the list of failing comparisons (*Nine groups of comparisons fail*) and its *Summary* should count the capsule's range check (`shoulder_capsule::the_capsule_lines_rotation_range_against_southgate_2009`), and the calibrations table's row could carry "flagged". This round appended the section and left those lines.
+- `accuracy/disagreements.md` could list the lines' range failure beside the other shoulder disagreements.
+- The shoulder-girdle lab's step 4 (the capsule at the ends) quotes nothing numeric; if a pass quotes the capsule at 90° of abduction, use the lines' 13.5° range.
+- **If the membrane is ever made the default:** every quote of the capsule's moment, the sheet factor's rows in both chapters and the glossary's capsule entry change.

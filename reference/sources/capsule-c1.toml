@@ -1,0 +1,34 @@
+# Sources for the glenohumeral capsule as a membrane and its measured passive rotation moments
+# (capsule round C1; report docs/plans/accurate-arm-baseline/reports/capsule-c1.md).
+# Format: see reference/sources/README.md.
+
+[southgate2009]
+citation = "Southgate DFL, Hill AM, Alexander S, Wallace AL, Hansen UN, Bull AMJ (2009). The range of axial rotation of the glenohumeral joint. Journal of Biomechanics 42(9):1307-1312."
+doi = "10.1016/j.jbiomech.2009.03.007"
+url = "https://spiral.imperial.ac.uk/entities/publication/1a1b543c-d4f1-47bf-9417-b93e76d44836"
+read = "full"
+verified = "2026-12-01"
+licence = "authors' postprint in Imperial College's repository (all rights reserved; read, not copied)"
+licence_class = "closed"
+subject = "ligament"
+notes = "Capsule round C1. Read in full (authors' postprint). 9 unpaired fresh-frozen shoulders (5 male, so 4 female by subtraction; 5 right; 61 y, 47-70), one lost, 8 analysed, not split by sex. All muscle removed, leaving scapula, humerus (cut at mid-shaft) and the glenohumeral capsule; 6-degree-of-freedom rig, no compression, translations not applied. Internal and external rotation moments of 0 to 1 N m in 0.1 N m steps at 0, 30, 60 and 90 deg of glenohumeral abduction in the scapular, coronal and 30-deg-forward planes. Rotation zeroed where the joint rested unloaded, each specimen offset so that its neutral curve averages to nought. Table 1, scapular plane, +/-1 N m, mean (SD) deg: neutral ER 60 (12), IR -58 (11), total 118 (22); 30 deg 73 (20), -67 (13), 140 (31); 60 deg 79 (26), -55 (22), 134 (46); 90 deg 75 (30), -18 (24), 93 (50). Toe region ends near 0.5 N m; the inferior capsule visibly tightens at 90 deg. Second-hand in its discussion: harryman1992ri 128.5 deg under 1.5 N m in neutral; gerber2003 at 0.5 N m. Used as the measured end-range checks of the capsule (crates/biomech_arm/tests/shoulder_capsule.rs)."
+
+[guclu2024]
+citation = "Guclu D, Unlu EN, Arican M, Acar O, Uludag V, Ogul H (2024). Glenohumeral joint volume measurement in patients with shoulder instability: a 3D volumetric magnetic resonance arthrographic study. Medicina (Kaunas) 60(9):1508."
+doi = "10.3390/medicina60091508"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11433850/fullTextXML"
+read = "full"
+verified = "2026-12-01"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Capsule round C1. Read in full. Retrospective 3-T MR arthrography (3-D VIBE, 0.4 mm), dilute gadolinium injected under ultrasound until the plunger rebounded or the patient felt pain; volumes segmented in 3D Slicer. 21 controls without instability (14 M, 7 F, 35.7 +/- 12.8 y) and 21 patients (16 M, 5 F, 29.5 y); not split by sex. Controls: total joint 23.15 +/- 3.48 cm3; rotator interval 4.58 +/- 1.53, anterior 6.61 +/- 2.06, posterior 7.65 +/- 1.46, biceps sheath 0.90 +/- 0.38, axillary recess 3.41 +/- 1.24 cm3 (Table 2). Patients' total 29.85 +/- 6.40. Used for the capsule membrane's inflated reference: the joint's cavity at the controls' total volume."
+
+[gerber2003]
+citation = "Gerber C, Werner CML, Macy JC, Jacob HAC, Nyffeler RW (2003). Effect of selective capsulorrhaphy on the passive range of motion of the glenohumeral joint. Journal of Bone and Joint Surgery (American) 85(1):48-55."
+doi = "10.2106/00004623-200301000-00008"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.2106/00004623-200301000-00008%22&resultType=core"
+read = "abstract"
+verified = "2026-12-01"
+licence = "closed"
+licence_class = "closed"
+notes = "Capsule round C1. Abstract: 8 cadaveric shoulders, 0.5 or 1 N m applied, passive glenohumeral ranges by electronic goniometers before and after selective plications; the specimens' preparation (muscles kept or removed) is not in the abstract. Second-hand through southgate2009's discussion: at 0.5 N m in the scapular plane internal rotation 45, 39 and 31 deg and external rotation 53, 104 and 133 deg at 0, 30 and 60 deg of abduction. A lead, not a check: second-hand, and the preparation is unknown."

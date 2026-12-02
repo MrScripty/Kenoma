@@ -958,6 +958,28 @@ All listed, not sent.
 | high | New measurement: ECRB's and ECRL's humeral footprints in female arms, in `bernholt2020`'s frame (proximal point, centroid, area, against the lateral epicondyle) | | The women's half of the default's ECRB origin, which rests on ten male arms (`bernholt2020`; the female half recorded as missing, not filled) | T24 1 | an anatomy or sports-medicine group |
 | medium | New measurement: the shear between ECRB and ECRL as the wrist and elbow move, by ultrasound speckle tracking, in living adults of both sexes | | Whether the two extensors slide on loose tissue as the model's interface law (`tissue-interfaces.toml` rule 5) assumes; no slide between two muscles of the arm has been measured | T24 1 | a musculoskeletal ultrasound group |
 
+### 1.D1 From defaults round D1 (the shaft rims and the capsule's humeral ends on by default; `defaults-d1.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | New measurement (or a source found by search): the glenohumeral capsule's moment against internal rotation at 90° of abduction, capsule only (muscles removed), in a rig like `moore2010`'s or `drury2011`'s, women and men reported apart | With the measured capsule ends the calibrated sheet factor (12.10) also scales the posterior lines, which now hold 8.3 N·m at 60° of internal rotation against 0.34 N·m before; no check covers it | D1 3.1, 6.3 | literature search; a cadaver lab |
+| medium | Ciccone WJ et al. (2000) (`ciccone2000`), full text; or a CT/MRI study of the capsular sleeve's circumference and thickness at the humeral margin by region, by sex | The derived bound on the sheet factor rests on an abstract's thickness (2.17 mm at the humerus) and the model's own head sphere | D1 3.2 | library; literature search |
+
+### 1.C1 From capsule round C1 (the capsule as a membrane, staged; the end-range checks; `capsule-c1.md`)
+
+All listed, not sent. 1.D1's two rows stand (the internal-rotation moment at 90° of abduction is now partly answered by `southgate2009`'s ranges).
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Southgate DFL et al. (2009) (`southgate2009`): the per-specimen moment–rotation curves (Figure 3's data) with each donor's sex, and the coronal and forward planes | A capsule-only moment–angle curve through the whole range at four abductions, not only its ±1 N·m ends; the sexes could then be weighted equally (5 M of 9, not split) | C1 2 | authors (Imperial College, Bull) |
+| high | New measurement (or a source found by search): the inflated glenohumeral capsule's surface in a stated posture, by CT or MRI, women and men reported apart (as `moore2010` did for one man, not published as data) | The membrane's reference shape: here it is built from the lines' taut postures and one common bow set by a living joint volume, and it is far too stiff away from that posture | C1 3 | a shoulder biomechanics group (Pittsburgh, Utah) |
+| high | Debski RE et al. (2003) (`debski2003`), Gohlke F et al. (1994) (`gohlke1994`), Moore SM et al. (2004, 2005) (`moore2004`, `moore2005`): full texts | The capsule's regional fibre directions and its longitudinal-to-transverse stiffness ratio (3.3 and 4.8 in the abstracts), for an anisotropic membrane whose shear is not the isotropic law's | C1 3.3 | library |
+| medium | Voycheck CA et al. (2010) (`voycheck2010`): full text, read again here | Its averaged-curve fits and sample thicknesses first-hand (R18c's reading is used), and the curves by sex | C1 1 | library |
+| medium | Ciccone WJ et al. (2000) (`ciccone2000`): full text (kept from 1.D1) | The capsule's thickness by six quadrants and along each, with the donors' sex; the membrane pools its three abstract values with `itoi1993caps` and `nourissat2024` | C1 1 | library |
+| medium | A capsule-only passive rotation range at 0° and 90° of abduction in women and men separately (any rig like `southgate2009`'s, `moore2010`'s or `drury2011`'s) | Sexed checks for the capsule's end range; every check now rests on shoulders not split by sex (Moore's and Drury's are men) | C1 2 | literature search |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
