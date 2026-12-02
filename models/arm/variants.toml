@@ -418,3 +418,10 @@ shoulder_sites = ["arm_origins"]
 name = "shoulder-shaft"
 note = "Own-mesh stage 8 (staged, not the default): only the humeral shaft insertions (the deltoid's parts, pectoralis major, latissimus dorsi, teres major, coracobrachialis) by the Delft deposit's centroids (veeger2024-4tu) with the proximal offset as a share of the humerus's length."
 shoulder_sites = ["shaft"]
+
+# Own-mesh stage 8: the four stages that cross only the shoulder together, without `arm_origins` (whose move
+# changes the elbow's strength and its chapters' quotes): what flipping them together would give.
+[[variants]]
+name = "shoulder-only-sites"
+note = "Own-mesh stage 8 (staged, not the default): the stages capsule, shaft, head and origins of shoulder-sites together, without arm_origins (the biceps's and the triceps's long head's scapular origins)."
+shoulder_sites = ["shaft", "head", "capsule", "origins"]

@@ -362,6 +362,11 @@ The swap waits for ten listed items, the largest being measured shoulder inserti
 - **Not yet cleared:** the triceps (the same rule that passes on the atlas's short olecranon gives levers above all ten of Murray's arms on a normal-sized one), the wrist levers of two thumb and wrist tendons (the atlas carpus sits on the larger mean radius) and the elbow's anterior ligament band at 120°.
 - **Two earlier passes withdrawn.** The radial head's travel (above) and the shape of the elbow's bending strength across angles ([Pinter et al. 2010](../appendix/sources.md#pinter2010)): on the mean bones that passed only while the biceps's path cut through the radius.
 
+**Stage 8: the triceps settled by the donors, and the shoulder on the mean bones.** Own-mesh stage 8 (`reports/ownmesh-stage8.md`):
+- **The triceps.** The rule that wraps the triceps over the olecranon was read on each of the nine donors' own ulnae and humeri. At 30° of flexion, how far the olecranon reaches behind the elbow's axis plus half the tendon's thickness is 33.4 mm on average (the sexes weighted equally; men 34.2, women 32.6), from 28.0 to 36.4 mm. All nine lie above the top of Murray's ten arms (28.0 mm; [Murray et al. 2002](../appendix/sources.md#murray2002)), eight of them if each donor's flexion is read by the model's own convention. The model's atlas olecranon gives 26.3 mm, below every donor. So the default's pass of Murray's triceps check rests on an olecranon shorter than any donor's: it does not count. The disagreement is between the rule and Murray's arms, not the mean bones; what would settle it is the tendon's thickness over the olecranon's tip, or a lever measured on the same arms as the olecranon.
+- **The humeral head.** The mean bones now take the head's own fitted radius, 24.87 mm, instead of the atlas's carried onto them (24.35 mm).
+- **Still not cleared:** the biceps's second jump (the builder counts the tendon's turns about the radius from the path's points, but where the path comes over the shaft's end it turns from the end's edge), the two thumb and wrist tendons, and the anterior ligament band.
+
 ## Try it by hand
 
 1. **Check the first worked example.** Two 300 mm bones, centred, one pointing up the page and one turned 90°. Average them without turning one onto the other: the mean runs from $(-75, -75)$ to $(75, 75)$, 212.1 mm long.

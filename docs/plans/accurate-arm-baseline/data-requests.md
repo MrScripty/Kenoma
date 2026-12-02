@@ -939,6 +939,18 @@ All listed, not sent. R54a's requests (1.R54a) stand; these are what the build a
 | medium | The coracoid's tip and the conjoint tendon's centre against AA, TS and AI on CT, by sex | The deposit's three men put the short head 9.5 mm below AA; the atlas coracoid has no bone there (the site lands 9.5 mm from its place, z +4.5); a sexed CT sample would say whether the atlas coracoid or the three men are atypical | OM7 3.3 | literature search |
 | medium | Dekker TJ et al. (2020) (`dekker2020`), full text (kept from 1.R54a) | The clock face's definition behind every staged capsule end; abstract-only values are on the gap list | OM7 2.3 | library; authors |
 
+### 1.OM8 From own-mesh stage 8 (the shoulder's paths, the elbow's quotes, the set's blockers; `ownmesh-stage8.md`)
+
+All listed, not sent. 1.OM7's requests stand; the teres minor course request (1.OM7, second row) is sharpened by the first row here.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Literature search, then a lane: the course of teres minor's and the lower infraspinatus's tendons over the posterior-inferior head and capsule with the arm at the side (MRI or dissection, with the arm's rotation), and whether they are held to the capsule there | `ackland2008` measures both as extensors at the side (teres minor −18.7 mm); with the measured insertion behind the head's centre (`vanbeesel2025`, the deposit) and the measured origin below and behind it, every free line flexes the arm, wrapped round the head or not (section 1.1). Only a tendon held low on the head, below the centre, could extend it | OM8 1.1 | literature search |
+| high | Literature search: humeral rotation moment arms of the rotator cuff measured in cadavers or by imaging, with the sex of each specimen | The only measured cuff levers registered are `ackland2008`'s flexion and abduction ones; a head wrap or a held cuff changes the rotation levers most (teres minor −12.9 → −17.4 mm with the whole head), so they are the check such a surface needs | OM8 1.1 | literature search |
+| medium | Literature search: the twist of latissimus dorsi's and pectoralis major's humeral insertions by the fibres' origin (which fibres insert highest), with sex | The deposit's elements put latissimus's lowest fibres highest on the humerus and the atlas the reverse (section 2); every female value rests on the deposit's two women | OM8 2 | literature search |
+| medium | A CT or MRI study of the greater tubercle's clearance under the acromion at the ends of the shoulder's range, by sex | On the mean humerus the measured supraspinatus insertion meets the acromial arch at 108° of abduction (with −19° of flexion and −92° of rotation, or 75° of flexion), which stops the moving-girdle fibre test (section 1.4); a measured bony limit would say which of the grid's corners a living shoulder reaches | OM8 1.4 | literature search |
+| medium | Keener JD et al. (2010) (`keener2010`), full text (kept from 1.OM6), and a study giving the triceps tendon's thickness over the olecranon's tip | The nine donors' olecranon reach plus half the tendon at the insertion is 33.4 mm at 30° (sexes equal), above all ten of Murray's arms (section 5.2); a thinner tendon over the tip, or a lever measured on the same arms as the olecranon, is what would decide between the rule and Murray | OM8 5.2 | library; literature search |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
