@@ -643,10 +643,18 @@ impl SharedInterface {
             self.patch
                 .add_shares(reading.triangle, reading.weights, -1.0, &mut normal);
         }
+        [merge(normal), self.anchor_shares(point)]
+    }
+
+    /// A point's node shares in its offset from its anchor (the point, less
+    /// its anchor), merged by node in increasing order. They do not depend
+    /// on the shape, so the CUDA back end makes them once per system for a
+    /// tether's points (lane GPU4).
+    pub(super) fn anchor_shares(&self, point: &InterfacePoint) -> Vec<(usize, f64)> {
         let mut anchor = point.nodes.clone();
         self.patch
             .add_shares(point.anchor.0, point.anchor.1, -1.0, &mut anchor);
-        [merge(normal), merge(anchor)]
+        merge(anchor)
     }
 
     /// The triangle of B's side each point is paired with in shape `x`
@@ -871,6 +879,19 @@ impl SaturatingShear {
 }
 
 impl EnergyTerm for SharedInterface {
+    fn device_contact(&self) -> Option<super::system::DeviceContact<'_>> {
+        match self.settings.law {
+            InterfaceLaw::Tethered { stiffness, limit } => {
+                Some(super::system::DeviceContact::Tether {
+                    interface: self,
+                    stiffness,
+                    limit,
+                })
+            }
+            _ => None,
+        }
+    }
+
     fn couplings(&self) -> Vec<[usize; 8]> {
         let mut groups = Vec::new();
         for nodes in self.coupled_nodes() {

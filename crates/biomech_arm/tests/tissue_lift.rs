@@ -1304,7 +1304,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         if number("TISSUE_VERBOSE", 0.0) > 0.5 {
             println!(
                 "t {:.3}: q {:.2}° target {:.2}°, moment {:.3} (line {:.3}), {} solves {} its, \
-                 tissue kinetic {:.3e} J",
+                 tissue kinetic {:.3e} J; deepest in bone {:.3} mm, in a kept muscle {:.3} mm",
                 sample.time,
                 sample.q.to_degrees(),
                 sample.target.to_degrees(),
@@ -1312,7 +1312,9 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                 sample.line_moment,
                 sample.solves,
                 sample.iterations,
-                elbow.tissue_kinetic_energy()
+                elbow.tissue_kinetic_energy(),
+                sample.deepest_in_bone * 1e3,
+                sample.deepest_in_muscle * 1e3
             );
             // `TISSUE_SWITCHING_EACH_FRAME` with `TISSUE_PATH=switching`:
             // each frame's contact switching (it is then not summed at the
