@@ -449,8 +449,9 @@ pub fn wrist() -> Result<Wrist, Box<dyn Error>> {
 }
 
 /// How the controller treats the forearm's rotation (tissue round 22,
-/// `biomech_arm::tissue_elbow::Forearm`): `forearm=held` or
-/// `forearm=balanced` in `TISSUE_PATH`; the default otherwise. Anatomy and
+/// `biomech_arm::tissue_elbow::Forearm`): `forearm=held`,
+/// `forearm=balanced` or (tissue round 23) `forearm=free` in `TISSUE_PATH`;
+/// the default otherwise. Anatomy and
 /// control, as the wrist.
 pub fn forearm() -> Result<Forearm, Box<dyn Error>> {
     let mut forearm = Forearm::default();
@@ -458,8 +459,11 @@ pub fn forearm() -> Result<Forearm, Box<dyn Error>> {
         match item.split_once('=') {
             Some(("forearm", "held")) => forearm = Forearm::Held,
             Some(("forearm", "balanced")) => forearm = Forearm::Balanced,
+            // Tissue round 23: balanced in the controller and free in the
+            // skeleton the tissue moves too.
+            Some(("forearm", "free")) => forearm = Forearm::Free,
             Some(("forearm", other)) => {
-                return Err(format!("TISSUE_PATH: forearm={other}: held or balanced").into())
+                return Err(format!("TISSUE_PATH: forearm={other}: held, balanced or free").into())
             }
             _ => {}
         }

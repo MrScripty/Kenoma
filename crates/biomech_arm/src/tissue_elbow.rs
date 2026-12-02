@@ -90,7 +90,7 @@ use biomech::multibody::Multibody;
 use crate::definition::ArmDefinition;
 use crate::grasp::Hold;
 use crate::tissue_arm::{
-    held_line_definition, BodySettings, Contact, SolveSettings, TissueArm, TissueArmError,
+    held_line_definition, BodySettings, Contact, SolveSettings, TissueArm, TissueArmError, ELBOW,
 };
 use crate::tissue_definition::TissueDefinition;
 use crate::tissue_mass::{give_mass, SegmentShare, TissueMass, TissueMassError};
@@ -100,7 +100,7 @@ mod balance_cap;
 mod line_muscles;
 mod step_control;
 pub use balance_cap::{BalanceCap, ACTIVE, PROPOSED_FRACTION};
-pub use line_muscles::LineMuscles;
+pub use line_muscles::{HeldJoints, LineMuscles};
 pub use step_control::StepControl;
 
 /// Every joint of the arm but the elbow.
@@ -112,6 +112,28 @@ pub const HELD_JOINTS: [&str; 6] = [
     "wrist_flexion",
     "wrist_deviation",
 ];
+
+/// Tissue round 23: the joints the skeleton the tissue moves holds:
+/// [`HELD_JOINTS`], less the forearm's rotation when `forearm` turns it in
+/// that skeleton ([`Forearm::Free`]).
+pub fn skeleton_held(forearm: Forearm) -> Vec<&'static str> {
+    held_except(if forearm.turns_in_skeleton() {
+        &[ELBOW, Forearm::COORDINATE][..]
+    } else {
+        &[ELBOW][..]
+    })
+}
+
+/// Tissue round 23: [`HELD_JOINTS`] less the coordinates `moving`: the
+/// joints to hold in a line model of a recording whose coordinates are
+/// `moving` (the elbow alone, or the elbow and the forearm's rotation).
+pub fn held_except<S: AsRef<str>>(moving: &[S]) -> Vec<&'static str> {
+    HELD_JOINTS
+        .iter()
+        .copied()
+        .filter(|joint| !moving.iter().any(|name| name.as_ref() == *joint))
+        .collect()
+}
 
 /// How the tissue-driven elbow is run. Every value here is a choice.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -168,6 +190,12 @@ impl ElbowSettings {
     pub fn controller_held(&self) -> Vec<&'static str> {
         controller_held(self.wrist, self.forearm)
     }
+
+    /// Tissue round 23: the joints held in the skeleton the tissue moves
+    /// ([`skeleton_held`]).
+    pub fn skeleton_held(&self) -> Vec<&'static str> {
+        skeleton_held(self.forearm)
+    }
 }
 
 /// Tissue round 16: the wrist in the controller's picture of the arm. The
@@ -207,9 +235,10 @@ impl Wrist {
 /// muscles: biceps supinates and brachioradialis and pronator teres pronate
 /// as they flex, so whether the controller must balance it changes how it
 /// shares the elbow's moment (LS1: at the curl's end the line controller's
-/// BA/BL goes from 1.56 to 1.29 and BR/BL from 1.12 to 0.62). The skeleton
-/// the tissue moves holds the rotation in both, as it holds the wrist: its
-/// one coordinate is the elbow.
+/// BA/BL goes from 1.56 to 1.29 and BR/BL from 1.12 to 0.62). In `Held`
+/// and `Balanced` the skeleton the tissue moves holds the rotation, as it
+/// holds the wrist: its one coordinate is the elbow. Since tissue round 23
+/// `Free` turns it in that skeleton too.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Forearm {
     /// Held in the controller's model: a support carries whatever rotation
@@ -219,15 +248,36 @@ pub enum Forearm {
     /// Free in the controller's model and held still at the reference by
     /// the muscles: the controller must balance the forearm's rotation with
     /// the muscles that cross it, and uses them for the elbow only within
-    /// that balance. The default since tissue round 22: the 2 kg curl with
-    /// it is met (`reports/tissue-round22.md`).
-    #[default]
+    /// that balance. The default from tissue round 22 to 23: the 2 kg curl
+    /// with it is met (`reports/tissue-round22.md`). The skeleton the tissue
+    /// moves still holds the rotation, so whatever moment about it the
+    /// bodies give beyond their line muscles is carried by a support.
     Balanced,
+    /// Tissue round 23 (the lead's decision after tissue round 22): balanced
+    /// in the controller's model as `Balanced`, and free in the skeleton the
+    /// tissue moves too, a second coordinate beside the elbow. Nothing holds
+    /// the forearm's rotation but the muscles, bodies and line muscles
+    /// alike, as in a hand-held curl; the controller holds it still at the
+    /// reference by feedback and by its estimate of the model's error about
+    /// it, as it does the elbow ([`ModelErrorEstimate::forearm`]).
+    #[default]
+    Free,
 }
 
 impl Forearm {
     /// The coordinate of the forearm's rotation.
     pub const COORDINATE: &'static str = "forearm_pronation";
+
+    /// Whether the controller balances the rotation with the muscles.
+    pub fn balanced_by_muscles(self) -> bool {
+        self != Forearm::Held
+    }
+
+    /// Whether the skeleton the tissue moves turns the forearm (tissue
+    /// round 23).
+    pub fn turns_in_skeleton(self) -> bool {
+        self == Forearm::Free
+    }
 }
 
 /// The joints held in the controller's model: [`HELD_JOINTS`], less the
@@ -238,7 +288,7 @@ pub fn controller_held(wrist: Wrist, forearm: Forearm) -> Vec<&'static str> {
         .iter()
         .copied()
         .filter(|joint| wrist == Wrist::Held || !Wrist::COORDINATES.contains(joint))
-        .filter(|joint| forearm == Forearm::Held || *joint != Forearm::COORDINATE)
+        .filter(|joint| !forearm.balanced_by_muscles() || *joint != Forearm::COORDINATE)
         .collect()
 }
 
@@ -280,6 +330,9 @@ pub struct ModelErrorEstimate {
     /// Tissue moment less line-muscle moment in the same state and at the
     /// same activations, followed with a first-order lag, in N·m.
     pub estimate: f64,
+    /// Tissue round 23: the same about the forearm's rotation, when the
+    /// skeleton turns it ([`Forearm::Free`]); zero otherwise.
+    pub forearm: f64,
 }
 
 impl ModelErrorEstimate {
@@ -287,9 +340,19 @@ impl ModelErrorEstimate {
     /// `time`: the exact step of the first-order lag for a measurement held
     /// over the step.
     pub fn follow(&mut self, measured: f64, time_step: f64, time: f64) {
-        let share = 1.0 - (-time_step / time).exp();
-        self.estimate += share * (measured - self.estimate);
+        self.estimate += lag_share(time_step, time) * (measured - self.estimate);
     }
+
+    /// Tissue round 23: [`Self::follow`] for the forearm's rotation.
+    pub fn follow_forearm(&mut self, measured: f64, time_step: f64, time: f64) {
+        self.forearm += lag_share(time_step, time) * (measured - self.forearm);
+    }
+}
+
+/// The share of the way a first-order lag of time constant `time` goes to a
+/// measurement held over `time_step` seconds.
+fn lag_share(time_step: f64, time: f64) -> f64 {
+    1.0 - (-time_step / time).exp()
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -308,6 +371,11 @@ pub enum ElbowError {
     Mass(#[from] TissueMassError),
     #[error("the arm has {found} free joint coordinates; the tissue elbow needs exactly one")]
     NotAnElbow { found: usize },
+    #[error(
+        "the skeleton has {found} free joint coordinates; the tissue elbow needs {expected} \
+         (the elbow, and the forearm's rotation when it turns)"
+    )]
+    WrongCoordinates { found: usize, expected: usize },
     #[error("the controller's mass matrix is not positive definite")]
     MassMatrix,
     #[error("{found} activations were given for {expected} bodies")]
@@ -400,6 +468,35 @@ pub struct ElbowSample {
     /// Tissue solves this step took, and their iterations.
     pub solves: usize,
     pub iterations: usize,
+    /// Tissue round 23: the forearm's rotation, when the skeleton turns it
+    /// ([`Forearm::Free`]); `None` when the skeleton holds it.
+    pub forearm: Option<ForearmSample>,
+    /// Tissue round 23: the skeleton's coordinates, their targets and the
+    /// tissue's joint forces on them, in the order of
+    /// [`TissueElbow::coordinate_names`] (for a recording).
+    pub pose: Vec<f64>,
+    pub pose_target: Vec<f64>,
+    pub joint_forces: Vec<f64>,
+}
+
+/// Tissue round 23: the forearm's rotation at one instant of a run with it
+/// free in the skeleton the tissue moves.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ForearmSample {
+    /// Angle and speed of the rotation, in radians (per second), and the
+    /// angle the controller holds it at (its reference).
+    pub q: f64,
+    pub qd: f64,
+    pub target: f64,
+    /// Moment of the tissue about it, of the bodies' line muscles in the
+    /// same state at the same activations, and of the line muscles beside
+    /// the bodies, in newton metres (pronation positive, as the coordinate).
+    pub moment: f64,
+    pub line_moment: f64,
+    pub line_muscle_moment: f64,
+    /// The controller's estimate of the model's error about it at the start
+    /// of the step that ended here, in newton metres.
+    pub model_error: f64,
 }
 
 /// Energy exchanged since the account was last cleared, in joules.
@@ -435,6 +532,10 @@ pub struct TissueElbow {
     /// Elbow angle and speed, in radians (per second).
     pub q: f64,
     pub qd: f64,
+    /// Tissue round 23: the forearm's rotation, angle and speed (radians,
+    /// per second), when the skeleton turns it ([`Forearm::Free`]); `None`
+    /// when it holds it at the reference.
+    pub forearm: Option<[f64; 2]>,
     /// One activation per body.
     pub activations: Vec<f64>,
     /// What the tissue did to the skeleton at the last solve.
@@ -460,6 +561,10 @@ pub struct TissueElbow {
     /// The tissue's mass alone, whose weight is taken off the skeleton
     /// ([`biomech::tissue::motion::Drive::relieved`]).
     relieved: Option<Multibody>,
+    /// Tissue round 23: the elbow's coordinate in the skeleton, and the
+    /// forearm's rotation's and its reference when the skeleton turns it.
+    elbow_index: usize,
+    forearm_index: Option<(usize, f64)>,
 }
 
 impl TissueElbow {
@@ -479,41 +584,56 @@ impl TissueElbow {
             .iter()
             .map(|muscle| muscle.name.as_str())
             .collect();
+        let held = settings.skeleton_held();
         let line = held_line_definition(
             definition,
             tissue,
             &names,
-            &HELD_JOINTS,
+            &held,
             settings.load,
             settings.hold,
         )?;
         let arm = Arm::assemble(line, Tendon::Rigid)?;
-        if arm.coordinates.len() != 1 {
-            return Err(ElbowError::NotAnElbow {
-                found: arm.coordinates.len(),
-            });
-        }
+        let expected = 1 + usize::from(settings.forearm.turns_in_skeleton());
+        let found = arm.coordinates.len();
+        let forearm_coordinate = arm.coordinate(Forearm::COORDINATE);
+        let (Some(elbow_index), true) = (
+            arm.coordinate(ELBOW),
+            found == expected && forearm_coordinate.is_some() == (expected == 2),
+        ) else {
+            return Err(ElbowError::WrongCoordinates { found, expected });
+        };
+        let reference = arm.reference_pose();
+        let forearm_index = forearm_coordinate.map(|index| (index, reference[index]));
+        // Tissue round 23: the forearm's rotation, when it turns, is damped
+        // as the elbow is: the controller's model has that damping on every
+        // coordinate ([`LineMuscles`]), so the skeleton and the controller's
+        // picture of it agree (a choice; no measurement of the rotation's
+        // viscous damping is used).
         let model = arm
             .model
             .clone()
-            .with_damping(DVector::from_element(1, settings.joint_damping))?;
+            .with_damping(DVector::from_element(found, settings.joint_damping))?;
         let bodies = TissueArm::build(&arm, tissue, &[], contact, body, solve)?;
         let count = bodies.bodies.len();
         let line_muscles = if settings.line_muscles {
             let order: Vec<&str> = bodies.bodies.iter().map(|b| b.name.as_str()).collect();
-            Some(LineMuscles::new(
+            Some(LineMuscles::with_skeleton(
                 definition,
                 tissue,
                 &order,
                 (settings.load, settings.hold),
-                &settings.controller_held(),
+                HeldJoints {
+                    controller: &settings.controller_held(),
+                    skeleton: &held,
+                },
                 settings.joint_damping,
                 body.resting_activation,
             )?)
         } else {
             None
         };
-        let q = arm.reference_pose()[0];
+        let q = reference[elbow_index];
         let mut elbow = Self {
             arm,
             model,
@@ -521,6 +641,7 @@ impl TissueElbow {
             settings,
             q,
             qd: 0.0,
+            forearm: forearm_index.map(|(_, angle)| [angle, 0.0]),
             activations: vec![body.resting_activation; count],
             load: None,
             account: WorkAccount::default(),
@@ -533,6 +654,8 @@ impl TissueElbow {
             motion: None,
             moved: None,
             relieved: None,
+            elbow_index,
+            forearm_index,
         };
         elbow.fibres = (0..count)
             .map(|index| elbow.fibre_state(index, None))
@@ -541,7 +664,64 @@ impl TissueElbow {
     }
 
     fn pose(&self) -> DVector<f64> {
-        DVector::from_element(1, self.q)
+        self.pose_at(self.q)
+    }
+
+    /// The skeleton's pose with the elbow at `angle` and the forearm's
+    /// rotation, when it turns, where it is.
+    fn pose_at(&self, angle: f64) -> DVector<f64> {
+        let mut pose = DVector::zeros(self.arm.coordinates.len());
+        pose[self.elbow_index] = angle;
+        if let (Some((index, _)), Some([rotation, _])) = (self.forearm_index, self.forearm) {
+            pose[index] = rotation;
+        }
+        pose
+    }
+
+    /// The skeleton's speeds.
+    fn speeds(&self) -> DVector<f64> {
+        let mut speeds = DVector::zeros(self.arm.coordinates.len());
+        speeds[self.elbow_index] = self.qd;
+        if let (Some((index, _)), Some([_, speed])) = (self.forearm_index, self.forearm) {
+            speeds[index] = speed;
+        }
+        speeds
+    }
+
+    /// Takes the skeleton's state from `q` and `qd`.
+    fn set_state(&mut self, q: &DVector<f64>, qd: &DVector<f64>) {
+        self.q = q[self.elbow_index];
+        self.qd = qd[self.elbow_index];
+        if let Some((index, _)) = self.forearm_index {
+            self.forearm = Some([q[index], qd[index]]);
+        }
+    }
+
+    /// Tissue round 23: the names of the skeleton's coordinates, in the order
+    /// of its poses ([`ElbowSample::pose`]): the elbow, and the forearm's
+    /// rotation when the skeleton turns it.
+    pub fn coordinate_names(&self) -> Vec<String> {
+        self.arm
+            .coordinates
+            .iter()
+            .map(|coordinate| coordinate.name.clone())
+            .collect()
+    }
+
+    /// Tissue round 23: the pose of the skeleton the tissue moves now, in the
+    /// order of [`Self::coordinate_names`].
+    pub fn skeleton_pose(&self) -> DVector<f64> {
+        self.pose()
+    }
+
+    /// Tissue round 23: the skeleton's speeds now, in the same order.
+    pub fn skeleton_speeds(&self) -> DVector<f64> {
+        self.speeds()
+    }
+
+    /// Tissue round 23: the elbow's coordinate in the skeleton's poses.
+    pub fn elbow_coordinate(&self) -> usize {
+        self.elbow_index
     }
 
     /// Gives the bodies their own mass, with weight, inertia or both as
@@ -694,7 +874,7 @@ impl TissueElbow {
         let inertia = self.bodies.tissue.dynamics.inertia.take();
         let load = self.bodies.tissue.step(
             &skeleton,
-            &DVector::from_element(1, angle),
+            &self.pose_at(angle),
             &self.bodies.activations(activations),
             time_step,
         );
@@ -702,6 +882,9 @@ impl TissueElbow {
         let load = load?;
         self.q = angle;
         self.qd = 0.0;
+        if let Some([_, speed]) = &mut self.forearm {
+            *speed = 0.0;
+        }
         self.activations = activations.to_vec();
         self.motion = None;
         if let Some(line) = &mut self.line_muscles {
@@ -803,7 +986,7 @@ impl TissueElbow {
     /// energy is the tissue's ([`Self::stored_energy`]), not the skeleton's.
     pub fn skeleton_energy(&self) -> Result<f64, ElbowError> {
         let skeleton = self.skeleton();
-        let (q, qd) = (self.pose(), DVector::from_element(1, self.qd));
+        let (q, qd) = (self.pose(), self.speeds());
         let relieved = match &self.relieved {
             Some(relieved) => relieved.potential_energy(&q).map_err(CoupledError::from)?,
             None => 0.0,
@@ -911,7 +1094,7 @@ impl TissueElbow {
                         time_step,
                     )?,
                 };
-                let (pose, speed) = (self.pose(), DVector::from_element(1, self.qd));
+                let (pose, speed) = (self.pose(), self.speeds());
                 match &self.line_muscles {
                     // The line muscles at the activations they have now.
                     Some(line) => drive.resume_applying(pose, speed, load, &mut |q, qd| {
@@ -961,8 +1144,7 @@ impl TissueElbow {
                     line.activations = lines.to_vec();
                     line.last_force = Some(end);
                 }
-                self.q = motion.q[0];
-                self.qd = motion.qd[0];
+                self.set_state(&motion.q, &motion.qd);
                 self.activations = activations.to_vec();
                 self.account.on_skeleton += work.tissue;
                 self.account.damping += work.damping;
@@ -1009,24 +1191,26 @@ impl TissueElbow {
     /// inverse dynamics' joint force per unit of joint acceleration.
     fn inertia(&self) -> Result<f64, ElbowError> {
         let skeleton = self.model.skeleton();
-        let (q, qd) = (self.pose(), DVector::from_element(1, self.qd));
+        let (q, qd) = (self.pose(), self.speeds());
+        let elbow = self.elbow_index;
         let at = |acceleration: f64| {
+            let mut accelerations = DVector::zeros(q.len());
+            accelerations[elbow] = acceleration;
             skeleton
-                .inverse_dynamics(&q, &qd, &DVector::from_element(1, acceleration), &[])
-                .map(|force| force[0])
+                .inverse_dynamics(&q, &qd, &accelerations, &[])
+                .map(|force| force[elbow])
                 .map_err(CoupledError::from)
         };
         Ok(at(1.0)? - at(0.0)?)
     }
 
     /// What the line model says of the present state at the present
-    /// activations: its elbow moment and the tension of each body's line
-    /// muscle.
-    fn line_now(&self) -> Result<(f64, Vec<f64>), ElbowError> {
+    /// activations: its joint forces on the skeleton (the elbow moment, and
+    /// the moment about the forearm's rotation when it turns) and the
+    /// tension of each body's line muscle.
+    fn line_now(&self) -> Result<(DVector<f64>, Vec<f64>), ElbowError> {
         let line = self.line_activations(&self.activations);
-        let state =
-            self.model
-                .pack(&self.pose(), &DVector::from_element(1, self.qd), &line, &[])?;
+        let state = self.model.pack(&self.pose(), &self.speeds(), &line, &[])?;
         let evaluation = self.model.evaluate(&state, &line)?;
         let pulls = self
             .bodies
@@ -1034,7 +1218,7 @@ impl TissueElbow {
             .iter()
             .map(|body| evaluation.muscles[body.line.index].state.tendon_force)
             .collect();
-        Ok((evaluation.muscle_joint_forces[0], pulls))
+        Ok((evaluation.muscle_joint_forces, pulls))
     }
 
     /// The present state as a sample at `time` seconds with the elbow's
@@ -1043,24 +1227,53 @@ impl TissueElbow {
         &self,
         time: f64,
         target: f64,
-        (wanted_moment, model_error): (f64, f64),
+        (wanted_moment, model_error): (f64, ModelErrorEstimate),
         (solves, iterations): (usize, usize),
     ) -> Result<ElbowSample, ElbowError> {
-        let (line_moment, line_pulls) = self.line_now()?;
+        let (line_forces, line_pulls) = self.line_now()?;
+        let (pose, speeds) = (self.pose(), self.speeds());
         let (line_muscle_moment, line_muscle_pulls) = match &self.line_muscles {
-            Some(lines) => lines.now(&self.pose(), &DVector::from_element(1, self.qd))?,
+            Some(lines) => lines.now(&pose, &speeds)?,
             None => (0.0, Vec::new()),
         };
         let load = self.load.as_ref();
         let pulls = balance_cap::body_pulls(&self.bodies, load);
+        let joint_forces: Vec<f64> = match load {
+            Some(load) => load.joint_forces.iter().copied().collect(),
+            None => vec![0.0; pose.len()],
+        };
+        let forearm = match (self.forearm_index, self.forearm) {
+            (Some((index, reference)), Some([q, qd])) => Some(ForearmSample {
+                q,
+                qd,
+                target: reference,
+                moment: joint_forces[index],
+                line_moment: line_forces[index],
+                line_muscle_moment: match &self.line_muscles {
+                    Some(lines) => match lines.skeleton_forearm {
+                        Some(at) => lines.joint_forces(&pose, &speeds, &lines.activations)?[at],
+                        None => 0.0,
+                    },
+                    None => 0.0,
+                },
+                model_error: model_error.forearm,
+            }),
+            _ => None,
+        };
+        let mut pose_target = pose.clone();
+        pose_target[self.elbow_index] = target;
+        if let Some((index, reference)) = self.forearm_index {
+            pose_target[index] = reference;
+        }
+        let model_error = model_error.estimate;
         Ok(ElbowSample {
             time,
             target,
             q: self.q,
             qd: self.qd,
             activations: self.activations.clone(),
-            moment: load.map_or(0.0, |load| load.joint_forces[0]),
-            line_moment,
+            moment: joint_forces[self.elbow_index],
+            line_moment: line_forces[self.elbow_index],
             wanted_moment,
             model_error,
             line_muscle_moment,
@@ -1075,7 +1288,26 @@ impl TissueElbow {
             deepest_in_muscle: load.map_or(0.0, |load| load.deepest_in_body),
             solves,
             iterations,
+            forearm,
+            pose: pose.iter().copied().collect(),
+            pose_target: pose_target.iter().copied().collect(),
+            joint_forces,
         })
+    }
+
+    /// Tissue round 23: the elbow's target `elbow` (one coordinate) as the
+    /// skeleton's, the forearm's rotation, when it turns, held still at its
+    /// reference.
+    fn skeleton_target(&self, elbow: &Target) -> Target {
+        let count = self.arm.coordinates.len();
+        let mut target = Target::hold(DVector::zeros(count));
+        target.q[self.elbow_index] = elbow.q[0];
+        target.qd[self.elbow_index] = elbow.qd[0];
+        target.qdd[self.elbow_index] = elbow.qdd[0];
+        if let Some((index, reference)) = self.forearm_index {
+            target.q[index] = reference;
+        }
+        target
     }
 
     /// Follows `plan` from the present state (which should be at rest at
@@ -1096,12 +1328,7 @@ impl TissueElbow {
         let base = self.settings.time_step;
         let steps = (plan.length() / base).round() as usize;
         let mut samples = Vec::with_capacity(steps + 1);
-        let first = self.sample(
-            0.0,
-            plan.target(0.0).q[0],
-            (0.0, self.model_error.estimate),
-            (0, 0),
-        )?;
+        let first = self.sample(0.0, plan.target(0.0).q[0], (0.0, self.model_error), (0, 0))?;
         each(&first, self)?;
         samples.push(first);
         // The base step reached, and the rung of the next step
@@ -1119,7 +1346,8 @@ impl TissueElbow {
             } else {
                 multiple as f64 * base
             };
-            let before = self.motion.as_ref().map(|motion| motion.qdd[0]);
+            let elbow_index = self.elbow_index;
+            let before = self.motion.as_ref().map(|motion| motion.qdd[elbow_index]);
             // Planned for the end of the activation horizon, when the
             // activations asked for now arrive (`Model::track_ahead`).
             // The correction for the model's error: the wanted moment less
@@ -1127,13 +1355,24 @@ impl TissueElbow {
             // then (the elbow is one coordinate, so a change of acceleration
             // δ changes the wanted moment by the elbow's inertia times δ).
             let target = plan.target(time);
-            let mut ahead = plan.target(time + self.settings.tracking.activation_horizon);
-            let uncorrected = ahead.clone();
-            let correction = self.model_error.estimate;
-            let correcting = self.settings.model_error_time.is_some() && correction != 0.0;
+            let mut ahead = self.skeleton_target(
+                &plan.target(time + self.settings.tracking.activation_horizon),
+            );
+            let uncorrected = plan.target(time + self.settings.tracking.activation_horizon);
+            let estimate = self.model_error;
+            let correction = estimate.estimate;
+            // Tissue round 23: with the forearm turning in the skeleton, the
+            // estimate about its rotation is corrected for too.
+            let forearm_correction = if self.forearm_index.is_some() {
+                estimate.forearm
+            } else {
+                0.0
+            };
+            let correcting = self.settings.model_error_time.is_some()
+                && (correction != 0.0 || forearm_correction != 0.0);
             if correcting {
                 let inertia = self.inertia()?;
-                ahead.qdd[0] -= correction / inertia;
+                ahead.qdd[elbow_index] -= correction / inertia;
             }
             // With line muscles beside the bodies, the controller's line
             // model has them too (and the grasp free, held on the handle);
@@ -1146,15 +1385,29 @@ impl TissueElbow {
             // forces by the correction at the elbow alone.
             let (command, elbow) = match &self.line_muscles {
                 Some(lines) => {
-                    let state = lines.controller_state(self.q, self.qd, &self.activations)?;
+                    let state = lines.controller_state_turned(
+                        self.q,
+                        self.qd,
+                        self.forearm,
+                        &self.activations,
+                    )?;
                     // Tissue round 22: likewise with the forearm's rotation
-                    // balanced.
+                    // balanced. Tissue round 23: with it turning in the
+                    // skeleton, the controller sees its actual angle and
+                    // speed, holds it at the reference, and the change of
+                    // the target's accelerations also corrects for the
+                    // estimate about it.
                     let others_free = self.settings.wrist == Wrist::Balanced
-                        || self.settings.forearm == Forearm::Balanced;
+                        || self.settings.forearm.balanced_by_muscles();
                     let ahead = if others_free && correcting {
-                        lines.corrected_target(&uncorrected, self.q, correction)?
+                        lines.corrected_target_turned(
+                            &uncorrected,
+                            self.q,
+                            self.forearm,
+                            [correction, forearm_correction],
+                        )?
                     } else {
-                        lines.target(&ahead)
+                        lines.target(&elbow_part(&ahead, elbow_index))
                     };
                     let command = lines.controller.track_ahead(
                         &state,
@@ -1165,17 +1418,18 @@ impl TissueElbow {
                     (command, lines.elbow)
                 }
                 None => {
+                    // Without the line muscles the controller is the bodies'
+                    // line muscles on the skeleton itself; with the forearm
+                    // turning it holds the rotation at its reference.
                     let line = self.line_activations(&self.activations);
-                    let state = self.model.pack(
-                        &self.pose(),
-                        &DVector::from_element(1, self.qd),
-                        &line,
-                        &[],
+                    let state = self.model.pack(&self.pose(), &self.speeds(), &line, &[])?;
+                    let command = self.model.track_ahead(
+                        &state,
+                        &self.skeleton_target(&target),
+                        &ahead,
+                        self.settings.tracking,
                     )?;
-                    let command =
-                        self.model
-                            .track_ahead(&state, &target, &ahead, self.settings.tracking)?;
-                    (command, 0)
+                    (command, elbow_index)
                 }
             };
             let wanted_moment = command.wanted_joint_forces[elbow]
@@ -1223,7 +1477,7 @@ impl TissueElbow {
             };
             let cost = self.advance(&next, &lines_next, dt, self.settings.max_halvings)?;
             if let Some(control) = self.settings.step_control {
-                let after = self.motion.as_ref().map(|motion| motion.qdd[0]);
+                let after = self.motion.as_ref().map(|motion| motion.qdd[elbow_index]);
                 let error = match (before, after) {
                     (Some(before), Some(after)) => StepControl::error(dt, before, after),
                     _ => 0.0,
@@ -1232,21 +1486,32 @@ impl TissueElbow {
             }
             step += multiple;
             let after = time + dt;
-            let sample = self.sample(
-                after,
-                plan.target(after).q[0],
-                (wanted_moment, correction),
-                cost,
-            )?;
+            let sample = self.sample(after, plan.target(after).q[0], (wanted_moment, estimate), cost)?;
             if let Some(time_constant) = self.settings.model_error_time {
                 self.model_error
                     .follow(sample.moment - sample.line_moment, dt, time_constant);
+                if let Some(forearm) = &sample.forearm {
+                    self.model_error.follow_forearm(
+                        forearm.moment - forearm.line_moment,
+                        dt,
+                        time_constant,
+                    );
+                }
             }
             each(&sample, self)?;
             samples.push(sample);
         }
         Ok(samples)
     }
+}
+
+/// The elbow's part of the skeleton's target `skeleton` (the elbow at
+/// `elbow`), as a one-coordinate target.
+fn elbow_part(skeleton: &Target, elbow: usize) -> Target {
+    let mut target = Target::hold(DVector::from_element(1, skeleton.q[elbow]));
+    target.qd[0] = skeleton.qd[elbow];
+    target.qdd[0] = skeleton.qdd[elbow];
+    target
 }
 
 /// The activation `activation` of `muscle` after `dt` seconds of the

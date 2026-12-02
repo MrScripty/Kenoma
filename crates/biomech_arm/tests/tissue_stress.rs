@@ -25,7 +25,6 @@ use biomech_arm::tissue_elbow::{ElbowSettings, TissueElbow};
 use biomech_arm::tissue_stress::StressRecorder;
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
-use nalgebra::DVector;
 
 /// The flexors activated in the static state, and their activation.
 const FLEXORS: [&str; 4] = [
@@ -78,7 +77,7 @@ fn measure_stress_under_refinement() -> TestResult {
         let frame = recorder.frame(
             &elbow.bodies,
             elbow.model.skeleton(),
-            &DVector::from_element(1, elbow.q),
+            &elbow.skeleton_pose(),
             &elbow.activations,
         )?;
         let cubes: usize = elbow.bodies.bodies.iter().map(|b| b.facts.cubes).sum();

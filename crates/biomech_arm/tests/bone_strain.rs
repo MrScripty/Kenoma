@@ -448,6 +448,13 @@ fn the_whole_post_processor_holds_two_kilograms_near_r18f() -> TestResult {
 
 /// The nine-muscle line model of the tissue curl, with `load` in the hand.
 fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
+    line_model_moving(load, &["elbow_flexion"])
+}
+
+/// Tissue round 23: [`line_model`] moving the coordinates `moving` (a
+/// recording's: the elbow, and the forearm's rotation when the run turned
+/// it).
+fn line_model_moving<S: AsRef<str>>(load: f64, moving: &[S]) -> Result<Arm, Box<dyn Error>> {
     let tissue = TissueDefinition::atlas()?;
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     let names: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
@@ -456,7 +463,7 @@ fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
             &definition,
             &tissue,
             &names,
-            &HELD_JOINTS,
+            &biomech_arm::tissue_elbow::held_except(moving),
             load,
             common::hand::hand(),
         )?,
@@ -647,7 +654,7 @@ fn recorded_curl() -> Result<(Arm, Vec<ArmState>), Box<dyn Error>> {
     let path = workspace().join("models/arm/recordings/elbow-curl.kenrun");
     let recording = Recording::from_bytes(&std::fs::read(path)?)?;
     let load = recording.header.load.as_ref().map_or(2.0, |l| l.mass);
-    let arm = line_model(load)?;
+    let arm = line_model_moving(load, &recording.header.coordinates)?;
     let states = recording_states(&arm, &recording)?;
     Ok((arm, states))
 }

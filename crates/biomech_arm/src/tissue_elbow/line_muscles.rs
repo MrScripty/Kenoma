@@ -33,15 +33,20 @@ use crate::tissue_arm::{forearm_line_muscles, grasped_line_definition, TissueArm
 use crate::tissue_definition::TissueDefinition;
 use crate::Arm;
 
-use super::{ElbowError, HELD_JOINTS};
+use super::{ElbowError, Forearm, HELD_JOINTS};
 
 /// The line muscles beside the bodies, and the controller that drives both.
 pub struct LineMuscles {
     /// The muscles, in the order of [`Self::activations`].
     pub names: Vec<String>,
-    /// These muscles alone, on the skeleton the tissue moves (the elbow its
-    /// one coordinate): their joint force on it.
+    /// These muscles alone, on the skeleton the tissue moves (the elbow, and
+    /// since tissue round 23 the forearm's rotation when that skeleton turns
+    /// it): their joint force on it.
     pub on_skeleton: Model,
+    /// Tissue round 23: the elbow's coordinate in [`Self::on_skeleton`], and
+    /// the forearm's rotation's when the skeleton turns it.
+    pub skeleton_elbow: usize,
+    pub skeleton_forearm: Option<usize>,
     /// The controller's line model: the bodies' line muscles (their peak
     /// forces from the bodies' volumes, [`crate::tissue_arm::line_peak_force`])
     /// and these, with the grasp free when the object is held in it.
@@ -50,6 +55,9 @@ pub struct LineMuscles {
     pub controller_arm: Arm,
     /// The elbow's coordinate in the controller's model.
     pub elbow: usize,
+    /// Tissue round 23: the forearm's rotation's coordinate in the
+    /// controller's model, when the controller balances it.
+    pub forearm: Option<usize>,
     /// The controller's reference pose: every coordinate but the elbow is
     /// held there (the grasp closed on the handle).
     pub reference: DVector<f64>,
@@ -63,6 +71,14 @@ pub struct LineMuscles {
     /// The line muscles' joint force on the skeleton at the end of the last
     /// step, for the account of their work; `None` before the first.
     pub last_force: Option<DVector<f64>>,
+}
+
+/// Tissue round 23: the joints held in the controller's model and in the
+/// skeleton the tissue moves ([`LineMuscles::with_skeleton`]).
+#[derive(Clone, Copy, Debug)]
+pub struct HeldJoints<'a> {
+    pub controller: &'a [&'a str],
+    pub skeleton: &'a [&'a str],
 }
 
 impl LineMuscles {
@@ -82,6 +98,34 @@ impl LineMuscles {
         damping: f64,
         activation: f64,
     ) -> Result<Self, ElbowError> {
+        Self::with_skeleton(
+            definition,
+            tissue,
+            bodies,
+            (load, hold),
+            HeldJoints {
+                controller: held,
+                skeleton: &HELD_JOINTS,
+            },
+            damping,
+            activation,
+        )
+    }
+
+    /// Tissue round 23: [`Self::new`] with the joints `held.skeleton` held in
+    /// the skeleton the tissue moves (the elbow alone in [`Self::new`];
+    /// with the forearm's rotation too when it turns,
+    /// [`super::skeleton_held`]) and `held.controller` in the controller's
+    /// model.
+    pub fn with_skeleton(
+        definition: &ArmDefinition,
+        tissue: &TissueDefinition,
+        bodies: &[&str],
+        (load, hold): (f64, Hold),
+        held: HeldJoints<'_>,
+        damping: f64,
+        activation: f64,
+    ) -> Result<Self, ElbowError> {
         let full = match hold {
             Hold::Welded => definition.clone(),
             Hold::Grasp => definition.clone().grasping(load)?,
@@ -89,12 +133,19 @@ impl LineMuscles {
         let names = forearm_line_muscles(&full, tissue);
         let kept: Vec<&str> = names.iter().map(String::as_str).collect();
         let skeleton_definition =
-            grasped_line_definition(definition, tissue, &[], &kept, &HELD_JOINTS, load, hold)?;
+            grasped_line_definition(definition, tissue, &[], &kept, held.skeleton, load, hold)?;
         let skeleton_definition = match hold {
             Hold::Welded => skeleton_definition,
             Hold::Grasp => skeleton_definition.holding(&[GRASP]),
         };
-        let on_skeleton = Arm::assemble(skeleton_definition, Tendon::Rigid)?.model;
+        let skeleton_arm = Arm::assemble(skeleton_definition, Tendon::Rigid)?;
+        let skeleton_elbow = skeleton_arm
+            .coordinate(ELBOW)
+            .ok_or(ElbowError::NotAnElbow {
+                found: skeleton_arm.coordinates.len(),
+            })?;
+        let skeleton_forearm = skeleton_arm.coordinate(Forearm::COORDINATE);
+        let on_skeleton = skeleton_arm.model;
         // Its muscles are the line muscles, in their order.
         if let Some(muscle) = on_skeleton
             .muscles()
@@ -109,7 +160,7 @@ impl LineMuscles {
             return Err(TissueArmError::UnknownMuscle(muscle).into());
         }
         let controller_definition =
-            grasped_line_definition(definition, tissue, bodies, &kept, held, load, hold)?;
+            grasped_line_definition(definition, tissue, bodies, &kept, held.controller, load, hold)?;
         let controller_arm = Arm::assemble(controller_definition, Tendon::Rigid)?;
         let coordinates = controller_arm.coordinates.len();
         let controller = controller_arm
@@ -119,6 +170,7 @@ impl LineMuscles {
         let elbow = controller_arm
             .coordinate(ELBOW)
             .ok_or(ElbowError::NotAnElbow { found: coordinates })?;
+        let forearm = controller_arm.coordinate(Forearm::COORDINATE);
         let index = |name: &str| {
             controller_arm
                 .muscle(name)
@@ -136,10 +188,13 @@ impl LineMuscles {
             activations: vec![activation; names.len()],
             names,
             on_skeleton,
+            skeleton_elbow,
+            skeleton_forearm,
             reference: controller_arm.reference_pose(),
             controller,
             controller_arm,
             elbow,
+            forearm,
             body_index,
             line_index,
             last_force: None,
@@ -155,10 +210,25 @@ impl LineMuscles {
         qd: f64,
         bodies: &[f64],
     ) -> Result<DVector<f64>, ModelError> {
-        let mut pose = self.reference.clone();
-        pose[self.elbow] = q;
+        self.controller_state_turned(q, qd, None, bodies)
+    }
+
+    /// Tissue round 23: [`Self::controller_state`] with the forearm's
+    /// rotation at `forearm` (angle and speed) when given and the controller
+    /// has it free, at its reference and still otherwise.
+    pub fn controller_state_turned(
+        &self,
+        q: f64,
+        qd: f64,
+        forearm: Option<[f64; 2]>,
+        bodies: &[f64],
+    ) -> Result<DVector<f64>, ModelError> {
+        let pose = self.controller_pose(q, forearm);
         let mut speeds = DVector::zeros(pose.len());
         speeds[self.elbow] = qd;
+        if let (Some(index), Some([_, speed])) = (self.forearm, forearm) {
+            speeds[index] = speed;
+        }
         let mut activations = vec![0.0; self.controller.muscles().len()];
         for (&index, &activation) in self.body_index.iter().zip(bodies) {
             activations[index] = activation;
@@ -191,18 +261,49 @@ impl LineMuscles {
         q: f64,
         correction: f64,
     ) -> Result<Target, ElbowError> {
-        let mut target = self.target(elbow);
+        self.corrected_target_turned(elbow, q, None, [correction, 0.0])
+    }
+
+    /// The controller's reference pose with the elbow at `q` and, when given
+    /// and the controller has it free, the forearm's rotation at `forearm`'s
+    /// angle.
+    fn controller_pose(&self, q: f64, forearm: Option<[f64; 2]>) -> DVector<f64> {
         let mut pose = self.reference.clone();
         pose[self.elbow] = q;
+        if let (Some(index), Some([angle, _])) = (self.forearm, forearm) {
+            pose[index] = angle;
+        }
+        pose
+    }
+
+    /// Tissue round 23: [`Self::corrected_target`] with the forearm's
+    /// rotation at `forearm` (when the skeleton turns it) and the
+    /// corrections `[elbow, forearm]`: `δq̈ = −M⁻¹ (e_elbow c_elbow +
+    /// e_forearm c_forearm)`, the wanted joint forces changing by the
+    /// corrections at those two coordinates and by nothing elsewhere. The
+    /// forearm's correction is dropped when the controller holds the
+    /// forearm.
+    pub fn corrected_target_turned(
+        &self,
+        elbow: &Target,
+        q: f64,
+        forearm: Option<[f64; 2]>,
+        corrections: [f64; 2],
+    ) -> Result<Target, ElbowError> {
+        let mut target = self.target(elbow);
+        let pose = self.controller_pose(q, forearm);
         let mass = self
             .controller
             .skeleton()
             .mass_matrix(&pose)
             .map_err(biomech::tissue::coupled::CoupledError::from)?;
-        let mut unit = DVector::zeros(pose.len());
-        unit[self.elbow] = 1.0;
-        let change = mass.cholesky().ok_or(ElbowError::MassMatrix)?.solve(&unit);
-        target.qdd -= change * correction;
+        let mut force = DVector::zeros(pose.len());
+        force[self.elbow] = corrections[0];
+        if let Some(index) = self.forearm {
+            force[index] = corrections[1];
+        }
+        let change = mass.cholesky().ok_or(ElbowError::MassMatrix)?.solve(&force);
+        target.qdd -= change;
         Ok(target)
     }
 
@@ -227,7 +328,7 @@ impl LineMuscles {
         let state = self.on_skeleton.pack(q, qd, &self.activations, &[])?;
         let evaluation = self.on_skeleton.evaluate(&state, &self.activations)?;
         Ok((
-            evaluation.muscle_joint_forces[0],
+            evaluation.muscle_joint_forces[self.skeleton_elbow],
             evaluation
                 .muscles
                 .iter()

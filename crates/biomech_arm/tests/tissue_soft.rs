@@ -33,7 +33,7 @@ use biomech_arm::tissue_arm::{BodySettings, Contact, MuscleContact, SolveSetting
 use biomech_arm::tissue_elbow::{ElbowSettings, TissueElbow};
 use biomech_arm::tissue_soft::{SleeveFacts, SoftParts};
 use common::TestResult;
-use nalgebra::{DVector, Matrix2, Vector3};
+use nalgebra::{Matrix2, Vector3};
 
 fn number(name: &str, otherwise: f64) -> f64 {
     std::env::var(name)
@@ -216,7 +216,7 @@ fn triceps_gap(elbow: &TissueElbow) -> Result<f64, Box<dyn Error>> {
     let kinematics = elbow
         .model
         .skeleton()
-        .kinematics(&DVector::from_element(1, elbow.q))?;
+        .kinematics(&elbow.skeleton_pose())?;
     let rotation = *kinematics.rotation(carrier.link)?;
     let origin = *kinematics.origin(carrier.link)?;
     let mut widest = 0.0_f64;
