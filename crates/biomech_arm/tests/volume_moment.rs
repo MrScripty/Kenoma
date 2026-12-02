@@ -366,7 +366,7 @@ fn print_moments(phase: &str, elbow: &TissueElbow, bone_links: &[usize]) -> Test
     };
     let links = link_names(elbow);
     let skeleton = elbow.model.skeleton();
-    let q = DVector::from_element(1, elbow.q);
+    let q = elbow.skeleton_pose();
     // The line model in the same state at the same activations.
     let mut line_activations = vec![0.0; elbow.model.muscles().len()];
     for (body, a) in elbow.bodies.bodies.iter().zip(&elbow.activations) {
@@ -374,7 +374,7 @@ fn print_moments(phase: &str, elbow: &TissueElbow, bone_links: &[usize]) -> Test
     }
     let state = elbow.model.pack(
         &q,
-        &DVector::from_element(1, elbow.qd),
+        &elbow.skeleton_speeds(),
         &line_activations,
         &[],
     )?;

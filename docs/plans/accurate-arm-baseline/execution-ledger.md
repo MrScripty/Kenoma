@@ -4986,6 +4986,46 @@ Branch `worktree-agent-a96938613838c1dc2` from `feature/accurate-arm-baseline` a
 - **Checks:** `sources.py check` 2,658 ok; `./book/build.sh` (own `target/`, `-j 2`, `nice`) built with its usual warnings (mdbook-katex's version, the `<run>` tag in the sources page, the search index's size), no KaTeX error, the new anchors resolve; labcheck 113 laboratories, 0 failed. Workspace tests not run (a writing lane).
 - **Records:** `book-pass-numbers.md` "W9".
 
+## 2026-12-02 — Tissue round 23: the forearm free in the tissue skeleton; the atlas muscle surfaces remeshed; the coronoid tip carried; the held long head traced; the curl re-recorded
+
+Lane T (`reports/tissue-round23.md`). Base `2686fd67` (T24 merged); merged before the recorded curl with D1, ST8,
+C1, own-mesh stages 8–9, GPU4 and C2 (`68f41359`). 45 W, shared machine, cargo `-j 2`, one run at a time; costs by
+counts.
+- **Base, by name:** 1,582 passed, 60 failed, 151 ignored (T24's post-merge list).
+- **The forearm free (`Forearm::Free`, the default):** the tissue skeleton has the elbow and `forearm_pronation`;
+  the controller reads the rotation's state and keeps a second model-error estimate about it
+  (`ModelErrorEstimate::forearm`, `corrected_target_turned`); the line muscles beside the bodies turn it
+  (`LineMuscles::with_skeleton`); samples and recordings carry every coordinate; readers hold what a recording did not
+  move (`held_except`, `Recording::keeping` for the bone budget, whose forearm is one beam). Rotation damping 0.2
+  N·m·s/rad, the controller's (judged). New test `the_free_forearm_turns_in_the_skeleton_and_its_correction_acts_there_alone`.
+- **LS1's four tests re-run:** still failing, unchanged (they run the line controller, where the forearm was
+  balanced already).
+- **Remeshing (`arm_builder::tissue::remeshing`):** each elbow body's atlas surface remeshed before its ends are found,
+  at the first of 4, 3, 2.5, 2 mm (at most half the 8 mm cubes) that keeps 95 % of either surface's area within 1 mm
+  and the volume within 5 % (PT and ECRL 3 mm, the rest 4 mm), the bone-contact patches' outlines kept as feature
+  loops, the volume given back by the size step; ECRB remeshed after its cuts at 1.5 mm, caps kept. 15,230 surface
+  vertices (10,289). As built: brachialis in PT 0.38 mm by both measures (T22: 1.14 against 0.31), the triceps pair
+  0.01 mm; the relaxation meets its tolerance in nine stages. The attachments re-found: some smaller (the long head
+  of triceps's insertion 140 → 68 mm²), the bound corners the same or more; the long head of triceps gains a 30.4 mm
+  tendon of origin. The volume path's surfaces are re-surfaced voxels, not atlas triangles: not remeshed.
+  `tissue-atlas-biceps-long.json` keeps the atlas's long head for the remeshing laboratory.
+- **Coronoid tip (volume path): a fault, fixed** — found on the atlas's ulna and carried onto the volume's (27.8 mm
+  down the ulna, was 33.2); brachialis's footprint there 325 → 456 mm².
+- **Held long head (0.848):** T22's twelve-stage shapes, not E4's line (pre-E4 line: 0.848; pre-T22 shapes: 0.857, a
+  fault pass on the stalled relaxation's shape). On the remeshed shapes 0.886 at 11.9° (passes) and 1.043 at 60°
+  (fails above the bar); not loosened.
+- **The curl re-recorded (CPU), MET with every check:** 0.02° off, peak 110.0°, stray 1.66° (lead-in 1.62°); the
+  forearm within +3.16° (lead-in), +2.21° (move), +0.14° at the end; contact 0.40 / 0.70 / 0.65 mm (ECRL in ECRB);
+  work −0.0001 J; ledger closes (residual −0.389 J = the unbalanced forces' work); 24,403 iterations (ST8 18,904);
+  **BA/BL 1.49, BR/BL 1.07** (ST8 1.31, 0.76): the bodies pronate 0.44 N·m less than their lines, which the held
+  skeleton carried; the controller makes it up with BR and PT. Relaxed lateral triceps 21.2 N (line 9.5). A first
+  complete run stopped in the bone budget (`MembersMoved`) before writing; fixed; the recording (run E, a re-run after another lane ended run D by name) repeats C to every printed digit and its ledger byte for byte.
+- **Workspace after** (`ecc1581f`, all merges in): **1,591 / 65 / 158**; this round's verdict changes: the new free-forearm test passes; the remeshing laboratory's model-own re-pin; every other change a merged lane's (D1, OM9, C1, C2), named in the report. No measured test regressed. The held long head now fails at 1.043 (60°). After merging `134ba18b` (own-mesh 10, ST9): **1,610 / 83 / 158**, the new failures stage 10's `ackland_parts`; the recording stands.
+- **Checks:** `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,658 ok; clippy (`biomech_arm`, `arm_builder`, `biomech_labs`, `kenoma_desktop`, all targets, `-D warnings`) clean; rustfmt clean on this round's files; book built; labcheck 113, 0 failed.
+- **Records:** chapters (whole arm 3-D, muscle 3-D, remeshing, attachment, load sharing, line muscles beside the
+  bodies, inertia, disagreements, glossary), the remeshing laboratory and its test, book pass, roadmap,
+  `data-requests.md` 1.T23. No new sources.
+
 ## 2026-12-02 — Lane SOLVE1: where the curl's iterations go; the tangent prediction of carried moves by default
 
 Report: `reports/solve1-fewer-iterations.md`. Branch from `feature/accurate-arm-baseline` at `95611bac` (GPU3 merged), merged with `60529a0a` (GPU4, ST8, own-mesh stage 9) and `134ba18b` (OM10, ST9, W9) at the end. 45 W throughout; the machine shared (load 3–33; another repository's builds, lane GPU4 on the GPU); cargo `-j 2`, one build, test or run at a time; costs by counts.

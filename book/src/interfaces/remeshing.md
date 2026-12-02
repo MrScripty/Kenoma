@@ -8,7 +8,7 @@ By the end you will be able to say how deep a neighbour can sink between two tes
 
 ## Slivers and long edges
 
-Look closely at the surface of the long head of the biceps as the atlas gives it. It has 1,416 triangles. Half of them are thin: their smallest corner is under 10°, and four in five have a smallest corner under 20°. The **median** edge, longer than one half of the edges and shorter than the other, is 6 mm long, but the longest is 48 mm. (The surface is the one the tissue arm uses: the atlas's triangles, with the belly narrowed across its length to the muscle's measured volume, 70.9 cm³, as [The whole arm in three dimensions](../arm/whole-arm-3d.md) describes. The narrowing moves corners but adds and removes none.) A triangle with one very small angle is called a **sliver**: two of its corners lie close together and the third far away. The other atlas muscles of the arm are the same: in the four studied, 45 to 54 % of the triangles have a smallest angle under 10°, and the longest edges run from 34 to 106 mm (measurements made on the atlas surfaces, [Data and model files](../appendix/data.md)).
+Look closely at the surface of the long head of the biceps as the atlas gives it. It has 1,416 triangles. Half of them are thin: their smallest corner is under 10°, and four in five have a smallest corner under 20°. The **median** edge, longer than one half of the edges and shorter than the other, is 6 mm long, but the longest is 49 mm. (The surface is the atlas's own, as the atlas draws it, 95.5 cm³; the tissue arm's builder starts from the same surface, rebuilds it as this chapter does, and then narrows its belly to the muscle's measured volume, 70.9 cm³, as [The whole arm in three dimensions](../arm/whole-arm-3d.md) describes.) A triangle with one very small angle is called a **sliver**: two of its corners lie close together and the third far away. The other atlas muscles of the arm are the same: in the four studied, 45 to 54 % of the triangles have a smallest angle under 10°, and the longest edges run from 34 to 106 mm (measurements made on the atlas surfaces, [Data and model files](../appendix/data.md)).
 
 This matters in three ways.
 
@@ -56,19 +56,19 @@ The remedy is to mark the boundary of each patch. Its edges are **feature edges*
 
 ## A worked example
 
-Rebuild the long head of the biceps with a target edge of 4 mm. Its surface has an area of 170.5 cm², or 17,050 mm².
+Rebuild the long head of the biceps with a target edge of 4 mm. Its surface has an area of 188.4 cm², or 18,838 mm².
 
 | Quantity | Calculation | Result |
 |---|---|---|
 | Area of one equilateral triangle of side 4 mm | $\tfrac{\sqrt3}{4} \times 4^2$ | 6.93 mm² |
-| Triangles needed | $17{,}050 \div 6.93$ | about 2,460 |
+| Triangles needed | $18{,}838 \div 6.93$ | about 2,720 |
 | An edge is split above | $\tfrac43 \times 4$ | 5.33 mm |
 | An edge is collapsed below | $\tfrac45 \times 4$ | 3.2 mm |
-| Depth a ball of radius 40 mm can sink between points 47.6 mm apart | $40 - \sqrt{40^2 - 23.8^2}$ | 7.9 mm |
-| The same between points 9.0 mm apart | $40 - \sqrt{40^2 - 4.52^2}$ | 0.26 mm |
+| Depth a ball of radius 40 mm can sink between points 48.9 mm apart | $40 - \sqrt{40^2 - 24.5^2}$ | 8.4 mm |
+| The same between points 6.9 mm apart | $40 - \sqrt{40^2 - 3.45^2}$ | 0.15 mm |
 | Sag of a 4 mm chord across the widest part of the belly, radius 13.6 mm | $4^2 \div (8 \times 13.6)$ | 0.15 mm |
 
-The 13.6 mm is the radius of a circle of the same area as the belly's largest cross-section, 578 mm² (measured on the surface, square to the line from origin to insertion). After five iterations the laboratory's surface has 2,328 triangles, within 6 % of the count, its longest edge is 9.0 mm, so a ball of the size of the last chapter's can sink no more than about a quarter of a millimetre between two of its points, and the whole surface would have to move out by 0.152 mm to give back the volume it lost: close to the sag of a 4 mm chord across the belly.
+The 13.6 mm is the radius of a circle of the same area as the narrowed belly's largest cross-section, 578 mm² (measured on the tissue arm's surface, square to the line from origin to insertion); the atlas's own belly is wider, so its sag is smaller still. After five iterations the laboratory's surface has 2,588 triangles, within 5 % of the count, its longest edge is 6.9 mm, so a ball of the size of the last chapter's can sink no more than about a sixth of a millimetre between two of its points, and the whole surface would have to move out by 0.148 mm to give back the volume it lost: close to the sag of a 4 mm chord across the belly.
 
 ## Try it: even triangles on the long head of the biceps
 
@@ -76,11 +76,11 @@ The surface is drawn along its length, the shoulder end at the left. Triangles w
 
 <kenoma-lab name="remesh"></kenoma-lab>
 
-1. **Check the worked example.** With a target of 4 mm, five iterations and the attachments kept, the surface has 2,328 triangles and 1,164 corners. The median edge is 4.06 mm and the longest 9.04 mm. The median smallest angle is 52.2°, and only 1.7 % of the triangles have a smallest angle under 20°, where the atlas had 80.1 %. No part of either surface is more than 3.10 mm from the other. The volume has fallen by 3.4 %, and an offset of the whole surface by 0.152 mm would restore it.
-2. **One iteration at a time.** Set the iterations to 1. The first iteration splits far more than it collapses: 5,238 triangles, with a median edge of 3.08 mm and 24.4 % still under 20°. By the fifth the count has fallen to 2,328, and ten iterations change little more: 2,240 triangles and 1.96 % under 20°. The plot on the right shows the share of thin triangles falling iteration by iteration.
-3. **Predict, then check: let the attachments go.** Set the iterations back to 5 and choose "free to move". With the loops kept, the origin's patch lost 2.8 % of its area, the insertion's 11.3 % and the long patch on the humerus 4.9 %, all because their insides were rebuilt. What happens when the loops are free? The triangles get better, only 0.36 % under 20°, because the loops' short edges are no longer protected. But the insertion, a patch of 16.6 mm², no longer has a single triangle over it, the origin's patch loses 86 % and the patch on the humerus 12 %.
-4. **Coarser triangles.** Keep the attachments, and set the target to 8 mm. The surface has only 646 triangles, but it has lost 11.8 % of its volume and lies up to 5.3 mm from the atlas: the tendons at the two ends, a few millimetres across, cannot be drawn with triangles of 8 mm and are flattened.
-5. **Finer triangles.** Set the target to 3 mm. There are 4,160 triangles, the volume falls by only 2.0 % and the greatest distance is 2.45 mm, a little less than the 3.10 mm at 4 mm. The thin tendons at the two ends still ask for finer triangles than that, more than a laboratory can rebuild while you wait.
+1. **Check the worked example.** With a target of 4 mm, five iterations and the attachments kept, the surface has 2,588 triangles and 1,296 corners. The median edge is 4.09 mm and the longest 6.91 mm. The median smallest angle is 52.9°, and only 1.7 % of the triangles have a smallest angle under 20°, where the atlas had 78.3 %. No part of either surface is more than 3.47 mm from the other. The volume has fallen by 2.8 %, and an offset of the whole surface by 0.148 mm would restore it.
+2. **One iteration at a time.** Set the iterations to 1. The first iteration splits far more than it collapses: 5,358 triangles, with a median edge of 3.15 mm and 17.8 % still under 20°. By the fifth the count has fallen to 2,588, and ten iterations change little more: 2,520 triangles and 1.55 % under 20°. The plot on the right shows the share of thin triangles falling iteration by iteration.
+3. **Predict, then check: let the attachments go.** Set the iterations back to 5 and choose "free to move". With the loops kept, the origin's patch lost 1.4 % of its area, the insertion's gained 1.1 % and the long patch on the humerus lost 3.0 %, all because their insides were rebuilt. What happens when the loops are free? The triangles get better, only 0.44 % under 20°, because the loops' short edges are no longer protected. But the insertion, a patch of 2.6 mm² on the atlas's triangles, no longer has a single triangle over it, the origin's patch loses 52 % and the patch on the humerus 20 %. (The patches are the tissue arm's attachments carried onto the atlas's surface; the builder finds its attachments after rebuilding, so it keeps each muscle's whole contact with a bone as a loop instead.)
+4. **Coarser triangles.** Keep the attachments, and set the target to 8 mm. The surface has only 722 triangles, but it has lost 8.8 % of its volume and lies up to 5.6 mm from the atlas: the tendons at the two ends, a few millimetres across, cannot be drawn with triangles of 8 mm and are flattened.
+5. **Finer triangles.** Set the target to 3 mm. There are 4,662 triangles, the volume falls by only 1.4 % and the greatest distance is 2.22 mm, a little less than the 3.47 mm at 4 mm. The thin tendons at the two ends still ask for finer triangles than that, more than a laboratory can rebuild while you wait.
 
 ## Check against measurement
 
@@ -88,18 +88,18 @@ There is nothing measured to compare a remeshed surface with but the atlas surfa
 
 ## What this model leaves out
 
-- **The simulator's own bodies.** The bodies of the arm are built from the atlas's own triangles, not from rebuilt ones. Everything in this chapter is about one surface, rebuilt on its own.
+- **The simulator's own bodies, since 1 December 2026.** Until then the bodies of the arm were built from the atlas's own triangles. Tissue round 23 rebuilds every body's surface this way before the builder finds its attachments: the target edge is at most half the bodies' 8 mm bricks (4 mm), finer (3 mm for pronator teres and extensor carpi radialis longus) where a coarser one would move more than 5 % of the surface over 1 mm or change the volume by more than 5 %, and each muscle's contact with a bone is kept as a feature loop. Extensor carpi radialis brevis, on its own 3 mm bricks, is rebuilt at 1.5 mm after its cuts. The laboratory above still starts from the atlas's own surface, as the builder does. Where the rebuilt triangles once parted from the bricks that carry them, two measures of the same overlap disagreed by 0.83 mm (1.14 against 0.31 mm, brachialis in pronator teres); on the rebuilt surfaces they agree (0.38 and 0.38 mm).
 - **Features smaller than a triangle.** A tendon narrower than the target is flattened. The cure is a target that changes over the surface, finer where it curves tightly, which this method does not do.
 - **Features smaller than a brick.** Even triangles do not change the lattice the surface is embedded in: a groove or a tendon narrower than a brick still moves with the brick ([A muscle from its surface](../tissue/bodies-from-surfaces.md)).
-- **The volume.** Rebuilding loses some volume, here 3.3 %. The offset that would restore it is reported, not applied.
+- **The volume.** Rebuilding loses some volume, here 2.8 %. In the laboratory the offset that would restore it is reported, not applied; the tissue arm's builder gives it back by scaling each belly across its axis.
 - **Testing whole surfaces.** Even triangles make the tested points evenly spaced, but they are still points. Testing the whole surface between them is the next chapter's subject.
 
 ## Summary
 
-- The atlas's triangles are uneven: on the long head of the biceps half have a smallest angle under 10° and the longest edge is 48 mm. A round neighbour of radius $R$ can sink about $e^2/8R$ between two tested points $e$ apart.
+- The atlas's triangles are uneven: on the long head of the biceps half have a smallest angle under 10° and the longest edge is 49 mm. A round neighbour of radius $R$ can sink about $e^2/8R$ between two tested points $e$ apart.
 - A surface of area $A$ needs about $A / (\tfrac{\sqrt3}{4} L^2)$ equilateral triangles of side $L$.
 - Isotropic remeshing repeats five passes: split edges longer than $\tfrac43 L$, collapse edges shorter than $\tfrac45 L$, flip edges towards valence six, smooth along the surface, and project back onto the original surface. Projecting keeps the shape to within the sag of the new triangles.
 - Attachments are kept by marking their boundaries as feature loops whose corners never move.
-- At 4 mm the long head of the biceps becomes 2,328 triangles, 1.7 % of them thin, within 3.10 mm of the atlas, with 3.4 % less volume.
+- At 4 mm the long head of the biceps becomes 2,588 triangles, 1.7 % of them thin, within 3.47 mm of the atlas, with 2.8 % less volume. Since 1 December 2026 the tissue arm's bodies are built this way.
 
 **Next:** even triangles still meet a neighbour only at their points. [Surfaces that touch everywhere](surface-contact.md) tests the surface between them.

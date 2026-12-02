@@ -66,7 +66,7 @@ use biomech_arm::tissue_arm::held_line_definition;
 use biomech_arm::tissue_definition::{
     AttachedTo, AttachmentDefinition, TissueDefinition, TissueMuscleDefinition,
 };
-use biomech_arm::tissue_elbow::{ElbowSettings, HELD_JOINTS};
+use biomech_arm::tissue_elbow::{held_except, ElbowSettings};
 use biomech_arm::tissue_recording::Recording;
 use biomech_arm::tissue_stress::StressRecording;
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
@@ -328,7 +328,8 @@ fn percentile(values: &mut [f64], share: f64) -> f64 {
 /// Muscle surfaces of one instant, the bones' poses at it, and its label.
 struct Instant<'a> {
     label: &'a str,
-    elbow: f64,
+    /// The skeleton's coordinates (the recording's).
+    pose: Vec<f64>,
     surfaces: Vec<Vec<Vector3<f64>>>,
 }
 
@@ -357,7 +358,9 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
         )
         .into());
     }
-    if header.coordinates != ["elbow_flexion"] {
+    // Tissue round 23: the recording moves the elbow, and the forearm's
+    // rotation when the run turned it; the line model holds the rest.
+    if header.coordinates.first().map(String::as_str) != Some("elbow_flexion") {
         return Err(format!("the recording moves {:?}", header.coordinates).into());
     }
     let muscles = header
@@ -386,19 +389,27 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
             &definition,
             &tissue,
             &names,
-            &HELD_JOINTS,
+            &held_except(&header.coordinates),
             load,
             ElbowSettings::default().hold,
         )?,
         Tendon::Rigid,
     )?;
+    let moving: Vec<&str> = arm.coordinates.iter().map(|c| c.name.as_str()).collect();
+    if moving != header.coordinates {
+        return Err(format!(
+            "the line model moves {moving:?}, the recording {:?}",
+            header.coordinates
+        )
+        .into());
+    }
     let skeleton = arm.model.skeleton();
-    let kinematics_at = |elbow: f64| skeleton.kinematics(&DVector::from_element(1, elbow));
+    let kinematics_at = |pose: &[f64]| skeleton.kinematics(&DVector::from_column_slice(pose));
 
     // The bones' frames in the atlas pose are the world's, moved to the
     // joint centres: the convention the run's obstacles were built in.
-    let atlas_elbow = arm.reference_pose()[0];
-    let atlas = kinematics_at(atlas_elbow)?;
+    let atlas_pose: Vec<f64> = arm.reference_pose().iter().copied().collect();
+    let atlas = kinematics_at(&atlas_pose)?;
     for body in &arm.bodies {
         let (rotation, origin) = pose(&arm, &atlas, &body.name)?;
         assert!(
@@ -526,10 +537,11 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
         .max(1);
     let kept: Vec<usize> = (0..frames).step_by(keep_every).collect();
     let count = kept.len();
+    // The elbow is the recording's first coordinate (checked above).
     let elbow: Vec<f64> = kept.iter().map(|&f| recording.frames[f].q[0]).collect();
-    let poses: Vec<Kinematics> = elbow
+    let poses: Vec<Kinematics> = kept
         .iter()
-        .map(|&q| kinematics_at(q))
+        .map(|&f| kinematics_at(&recording.frames[f].q))
         .collect::<Result<_, _>>()?;
 
     // The binary file.
@@ -708,17 +720,17 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
     let instants = [
         Instant {
             label: "atlas pose (tissue definition)",
-            elbow: atlas_elbow,
+            pose: atlas_pose.clone(),
             surfaces: atlas_surfaces,
         },
         Instant {
             label: "first frame",
-            elbow: first.q[0],
+            pose: first.q.clone(),
             surfaces: first.surfaces.clone(),
         },
         Instant {
             label: "last frame",
-            elbow: last.q[0],
+            pose: last.q.clone(),
             surfaces: last.surfaces.clone(),
         },
     ];
@@ -729,7 +741,7 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
         "| muscle | attachment | on | vertices | {} |",
         instants
             .iter()
-            .map(|i| format!("{} ({:.1}°)", i.label, i.elbow.to_degrees()))
+            .map(|i| format!("{} ({:.1}°)", i.label, i.pose[0].to_degrees()))
             .collect::<Vec<_>>()
             .join(" | ")
     );
@@ -751,7 +763,7 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
                         let (body, hierarchy) = targets
                             .get(bone)
                             .ok_or_else(|| format!("no surface for the bone `{bone}`"))?;
-                        let (rotation, origin) = pose(&arm, &kinematics_at(instant.elbow)?, body)?;
+                        let (rotation, origin) = pose(&arm, &kinematics_at(&instant.pose)?, body)?;
                         points
                             .iter()
                             .map(|p| {
@@ -787,7 +799,7 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
                 cells.push(format!("{:.2} / {:.2}", median * 1e3, high * 1e3));
                 results.push(json!({
                     "at": instant.label,
-                    "elbow_angle": instant.elbow,
+                    "elbow_angle": instant.pose[0],
                     "median_m": median,
                     "p90_m": high,
                 }));

@@ -30,7 +30,6 @@ use biomech_arm::tissue_stress::StressRecorder;
 use biomech_arm::veins::{summary, VeinBinding, VeinSet, INTERSTITIAL};
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
-use nalgebra::DVector;
 
 const FLEXORS: [&str; 4] = [
     "biceps_long",
@@ -127,7 +126,7 @@ fn measure_the_deep_veins_in_the_tissue_elbow() -> TestResult {
         let frame = recorder.frame(
             &elbow.bodies,
             elbow.model.skeleton(),
-            &DVector::from_element(1, elbow.q),
+            &elbow.skeleton_pose(),
             &elbow.activations,
         )?;
         let (_, outside) = binding.read(&veins, &elbow.bodies, &frame)?;
@@ -241,7 +240,7 @@ fn pose(elbow: &TissueElbow) -> Result<biomech::multibody::Kinematics, Box<dyn s
     Ok(elbow
         .model
         .skeleton()
-        .kinematics(&DVector::from_element(1, elbow.q))?)
+        .kinematics(&elbow.skeleton_pose())?)
 }
 
 /// Brings the elbow's bodies to rest (every body at the resting 0.02) and
