@@ -526,3 +526,14 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     `ettema1998`'s forearm levers within ±30°); the forearm's oscillation (the controller's feedback scales with the
     rotation's small inertia); `arm_origins` (own-mesh stage 8) can now flip; the long head of triceps's tendon of
     origin (data request).
+  - **R55a (research, 2026-12-02, `reports/r55a-forearm-rotation-during-flexion.md`):**
+    - No study measures the forearm's rotation through a curl, or its active stiffness.
+    - The relaxed forearm's rotational stiffness is 0.188 N·m/rad with the sexes equal (`formica2012`; 0.756
+      second-hand, `drake2014ps`).
+    - Co-active rotators hold a free forearm (`kondi2026`); pronator teres works in flexion (`thepautmathieu1985`,
+      `stewart1981`); biceps turns the forearm as it flexes (`naito1994`).
+    - **Recommended: no change to the controller's forearm hold** (2.5 N·m/rad lies inside a derived
+      co-contraction band); the excursion stays reported, not tested.
+    - Proposed model-side checks: a relaxed-forearm stiffness test like for like with `formica2012`; the rotation's
+      judged 0.2 N·m·s/rad damping against a derived 0.021.
+    - Data requests 1.R55a.
