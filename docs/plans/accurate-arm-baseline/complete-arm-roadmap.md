@@ -489,3 +489,10 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - The nine donors' olecranon reach (33.4 mm at 30°) puts every donor above Murray's arms: the default's triceps pass is a fault pass.
   - **Recommended:** flip `shaft`, `origins` and `head` together (`capsule` is on since D1; variant `shoulder-only-sites`: pooled strength and Holzbaur's windows kept, the deposit and Moatshe tests pass, one chapter quote moves; Ackland's lists take honest failures). Keep `arm_origins` staged.
   - **Next:** the whole workspace on `shoulder-only-sites` before the flip; blocker 2a's window measured from the rim point; the set's head centre with its elbow fits run again; the set's pooled adduction (1.30) and anterior band (−2.2 SD).
+- **Capsule round C2, 2026-12-02** (`reports/capsule-c2.md`): the capsule as a fibre-reinforced membrane, staged beside C1's (`[girdle.capsule_membrane.fibre]`, off; variant `capsule-fibre-membrane`; `models/arm/capsule-fibre-membrane.json`).
+  - The measured law along the bands' axes, over `moore2004`'s and `moore2005`'s abstract-only ratios (3.3, 4.8) across them (flagged, gap rank 28; `rainis2009`'s abstract finds the tissue isotropic).
+  - Built in `kim2025capsule`'s fold-free posture (30°, neutral) with the lines' rest lengths; the joint volume becomes a passing check (26.5 against 23.15 ± 3.48 mL).
+  - Moore and Drury's point passes (47.2°). Silence at rest fails (5.40 N·m; 4.53 converged), and 8 of Southgate's 12 readings fail, as for the lines.
+  - The fibres alone are slack through mid-range; the matrix's shear holds the moment.
+  - Mesh: second-order convergence over four meshes; the committed 72 × 18 reads 15–19 % high.
+  - Next for the capsule: the capsule's transverse and shear response at small strain, and an unfolded reference (data requests 1.C2). Until then the lines stay (flagged) and both membranes stay off.

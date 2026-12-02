@@ -4890,3 +4890,27 @@ Branch `worktree-agent-a825d5a79774f4a33`, fast-forwarded to `feature/accurate-a
 - **Checks:** `arm_builder --check` and `--volume --check` pass; nine variants build; `collect_fits.py --check` passes; clippy (workspace, all targets, `-D warnings`) clean; `sources.py check` 2,651 ok; book built; labcheck 113, 0 failed. Proofs not touched.
 - **After merging `4c902527`** (T24, D1, C1; both sides kept) at `91e70f6b`: `--check` and `--volume --check` pass; the variants build; default workspace **1,586 / 62 / 155**, every difference the merged rounds' (D1's continuity test passes; C1's three membrane and line range tests fail, its own); `shoulder-only-sites` reads as before the merge; book built, labcheck 113, 0 failed, sources 2,654 ok.
 - **Records:** chapters `arm/anatomy.md` (teres minor corrected; the parts' sites; `arm_origins`), `arm/bone-shapes.md` (stage 8); `book-pass-numbers.md` "OM8"; `data-requests.md` 1.OM8; roadmap. No new registry entries.
+
+## 2026-12-02 — Capsule round C2: the shoulder capsule as a staged fibre-reinforced membrane
+
+Capsule lane (`reports/capsule-c2.md`). Base `4c902527` (C1), merged with `a8c23a6c` (ST8) and, at the end, `31a6115b` (own-mesh stage 8: builder files only; `--check`, `--volume --check`, clippy and `sources.py check` re-run and pass). 45 W, shared machine, cargo `-j 2`, `nice -n 10`, one run at a time, measure profile with `biomech/parallel`; costs by iterations. No helper.
+- **Lead's decision:** build the fibre-reinforced membrane on `moore2004`/`moore2005`'s abstract ratios (3.3, 4.8) under the owner's rule of 2026-12-01; flag them; request the full texts.
+- **Research:**
+  - Fibres along the bands' axes (`dekker2020`'s clocks; Moore's longitudinal samples; `obrien1990`).
+  - Contrary evidence: `rainis2009` (new, abstract) finds the pouch isotropic in two directions, with shear unlike tension; `debski2003` random collagen.
+  - Fold-free posture 30° abduction, neutral rotation (`kim2025capsule`, new, full, 6 M; CC BY-NC-ND, derived values only).
+  - New: `rainis2009`, `rainis2006thesis`, `voycheck2011diss` (abstracts; full texts refused this machine), `kim2025capsule`.
+- **Built, staged** (`[girdle.capsule_membrane.fibre] on = false`; `models/arm/capsule-fibre-membrane.json`; variant `capsule-fibre-membrane`):
+  - `biomech_arm::capsule_membrane::Reinforcement`: `W = W_relaxed/r + (1 − 1/r) W_uniaxial(a·C·a)`; exact along and across the fibres (unit test).
+  - Built in Kim's posture with the lines' posture-independent rest lengths; the cavity 26.5 mL against `guclu2024`'s 23.15 ± 3.48 (z +1.0) is now a check.
+  - `arm.json` and `capsule-membrane.json` byte for byte unchanged. The build report gives each membrane's moment at rest.
+- **Against the checks (72 × 18):**
+  - Moore/Drury 3 N·m at **47.2°** (z −0.3): **passes**.
+  - Silent at rest: **fails**, 5.40 N·m (C1 26.1).
+  - `southgate2009`: **8 of 12 fail** (neutral total 37.4 against 118 ± 22; at 60° and 90° the internal end lies on the external side). Lines 8 of 12; C1 10 of 12.
+  - Sensitivity, built at `moore2010`'s 60°/10°: 8.8 N·m at rest, neutral total 10.9°.
+- **Why:** the fibres alone carry nothing in mid-range (0.003 N·m at 0°/30° external); the matrix's in-plane shear holds the moment (3.51 of 3.59 N·m). That is the transverse and shear law on which Moore and Rainis disagree. Continuation confirms the at-rest balances, for C1's membrane too.
+- **Mesh:** 48 × 12, 72 × 18, 108 × 27, 144 × 36 converge at second order. Limits: 5.02 N·m at 54.7°, 4.53 N·m at rest; 72 × 18 reads 15–19 % high; no verdict changes.
+- **Workspace:** 1,588 passed, 64 failed, 158 ignored. The 2 new failures are the fibre membrane's measured checks (honest); the other 62 are the base's (C1's 3 unchanged in value; the headless window test environmental, failing alone too). Builder `--check`, `--volume --check`, variants, `collect_fits.py --check`, clippy, `sources.py check` (2,658), book build, labcheck (113, 0 failed): pass.
+- **Records:** chapters `arm/shoulder-girdle.md`, `arm/limits.md` (sections appended); `register/girdle.toml` (2 entries); `gaps.toml` rank 28; sources `capsule-c2.toml`; `data-requests.md` 1.C2; `book-pass-numbers.md` "C2"; roadmap.
+- **Recommendation:** not the default; both membranes stay off and the lines stay (flagged). Missing: the capsule's transverse and shear response at small strain, and an unfolded reference (1.C2).
