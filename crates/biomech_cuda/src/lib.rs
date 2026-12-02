@@ -41,6 +41,15 @@ mod gpu;
 /// the `cuda` feature: its callers are themselves behind it).
 #[cfg(feature = "cuda")]
 pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FIBRE_PARAMETERS};
+/// The tissue's contact terms on the GPU (lane GPU4; only with the `cuda`
+/// feature).
+#[cfg(feature = "cuda")]
+pub use gpu::{
+    CarriedPoint, ContactActivity, ContactPlan, ContactSet, GridShape, MeshTerm, ObstacleTerm,
+    OutsideBlocks, Plane, Tether, TetherTerm,
+};
+#[cfg(feature = "cuda")]
+pub use gpu::contact_timings;
 #[cfg(feature = "cuda")]
 pub use gpu::{
     device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,

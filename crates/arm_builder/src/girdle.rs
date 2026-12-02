@@ -22,10 +22,10 @@ use biomech::geometry::bvh::Bvh;
 use biomech::geometry::mesh::TriangleMesh;
 use biomech::model::Tendon;
 use biomech_arm::definition::{
-    ArmDefinition, CapsuleLaw, CapsuleLineDefinition, CarriedPointDefinition, GirdleBoneDefinition,
-    GirdleDefinition, GirdleTendonDefinition, GirdleWrapDefinition, GlenoidFrameDefinition,
-    GlidingSurfaceDefinition, PointDefinition, Provenance, Surface as WrapSurface, WrapDefinition,
-    WrapSense,
+    ArmDefinition, CapsuleLaw, CapsuleLineDefinition, CapsuleMembraneDefinition,
+    CarriedPointDefinition, GirdleBoneDefinition, GirdleDefinition, GirdleTendonDefinition,
+    GirdleWrapDefinition, GlenoidFrameDefinition, GlidingSurfaceDefinition, PointDefinition,
+    Provenance, Surface as WrapSurface, WrapDefinition, WrapSense,
 };
 use biomech_arm::girdle::{isb_angles, isb_rotation, Rhythm};
 use biomech_arm::{Arm, Girdle};
@@ -776,6 +776,7 @@ pub fn build(
         capsule: Vec::new(),
         glenoid: None,
         capsule_membrane: None,
+        capsule_fibre_membrane: None,
         muscles: Vec::new(),
         scapulothoracic: None,
         provenance: girdle
@@ -1352,37 +1353,71 @@ pub fn build(
                     .into(),
             ));
         };
-        let construction = scapular.pose(
-            &moving_arm,
-            membrane.construction_gh.abduction.to_radians(),
-            membrane.construction_gh.rotation.to_radians(),
-        )?;
-        // Each line's clocks and its strain in the construction posture.
+        // Each line's clocks; and (in a construction posture) its strain.
         let lines = biomech_arm::girdle::capsule_lines(&definition_girdle, &moving_arm.bodies)?;
-        let (mut offsets, mut beyond, mut strains) = (Vec::new(), Vec::new(), Vec::new());
-        let mut anchor_notes = Vec::new();
-        for (spec_line, line) in girdle.capsule.iter().zip(&lines) {
+        let (mut offsets, mut beyond) = (Vec::new(), Vec::new());
+        for spec_line in &girdle.capsule {
             if let Some(b) = spec_line.beyond_margin_mm {
                 beyond.push((spec_line.humerus_clock, b));
             }
             if let Some(clock) = spec_line.glenoid_clock {
                 let offset = (clock - spec_line.humerus_clock + 6.0).rem_euclid(12.0) - 6.0;
                 offsets.push((spec_line.humerus_clock, offset));
-                let length = line
-                    .path
-                    .state(moving_arm.model.skeleton(), &construction)
-                    .map_err(|error| BuildError::Spec(format!("{}: {error}", line.name)))?
-                    .length;
-                let strain = length / line.zero_load_length - 1.0;
-                strains.push((spec_line.humerus_clock, strain));
-                anchor_notes.push(format!(
-                    "{} {:.2} h {:+.1} %",
-                    line.name,
-                    spec_line.humerus_clock,
-                    strain * 100.0
-                ));
             }
         }
+        // The membrane's inputs in construction posture `posture`: the pose,
+        // and the lines' strains there (their zero-load lengths come from
+        // their measured taut postures and do not depend on it), with a note.
+        let inputs_at =
+            |posture: &crate::capsule_membrane::PostureSpec,
+             fibre: bool|
+             -> Result<(crate::capsule_membrane::Inputs<'_>, String), BuildError> {
+                let construction = scapular.pose(
+                    &moving_arm,
+                    posture.abduction.to_radians(),
+                    posture.rotation.to_radians(),
+                )?;
+                let mut strains = Vec::new();
+                let mut anchor_notes = Vec::new();
+                for (spec_line, line) in girdle.capsule.iter().zip(&lines) {
+                    if spec_line.glenoid_clock.is_none() {
+                        continue;
+                    }
+                    let length = line
+                        .path
+                        .state(moving_arm.model.skeleton(), &construction)
+                        .map_err(|error| BuildError::Spec(format!("{}: {error}", line.name)))?
+                        .length;
+                    let strain = length / line.zero_load_length - 1.0;
+                    strains.push((spec_line.humerus_clock, strain));
+                    anchor_notes.push(format!(
+                        "{} {:.2} h {:+.1} %",
+                        line.name,
+                        spec_line.humerus_clock,
+                        strain * 100.0
+                    ));
+                }
+                Ok((
+                    crate::capsule_membrane::Inputs {
+                        arm: &moving_arm,
+                        head: g.glenohumeral,
+                        radius: head_radius,
+                        construction,
+                        strain_anchors: strains,
+                        posture: posture.clone(),
+                        fibre,
+                    },
+                    format!(
+                    "Capsule membrane ({}): the lines' strains in the construction posture, {}° \
+                     of abduction and {}° of rotation (from their measured taut postures; \
+                     interpolated round the clock face for the meridians): {}.",
+                    if fibre { "fibre-reinforced" } else { "isotropic" },
+                    posture.abduction,
+                    posture.rotation,
+                    anchor_notes.join(", ")
+                ),
+                ))
+            };
         let meridians =
             |around: usize| -> Result<Vec<crate::capsule_membrane::MeridianEnds>, BuildError> {
                 (0..around)
@@ -1407,47 +1442,18 @@ pub fn build(
                     })
                     .collect()
             };
-        let inputs = crate::capsule_membrane::Inputs {
-            arm: &moving_arm,
-            head: g.glenohumeral,
-            radius: head_radius,
-            construction: construction.clone(),
-            strain_anchors: strains.clone(),
-        };
-        let built = crate::capsule_membrane::build(
-            membrane,
-            &meridians(membrane.around)?,
-            membrane.along,
-            &inputs,
-        )?;
-        notes.extend(built.notes.iter().cloned());
-        notes.push(format!(
-            "Capsule membrane: the lines' strains in the construction posture (from their \
-             measured taut postures; interpolated round the clock face for the meridians): {}.",
-            anchor_notes.join(", ")
-        ));
         // The membrane's torque against external rotation where the lines'
-        // factor was fitted, on this mesh and, when the specification asks
-        // for one, a finer one (a check of the mesh), beside the lines'.
-        if let Some(fit) = &girdle.capsule_fit {
-            let finer = match membrane.check_mesh {
-                Some([around, along]) => Some(crate::capsule_membrane::build(
-                    membrane,
-                    &meridians(around)?,
-                    along,
-                    &inputs,
-                )?),
-                None => None,
+        // factor was fitted, on each mesh, beside the lines'.
+        let torque_rows = |meshes: &[(String, &CapsuleMembraneDefinition)]|
+         -> Result<Option<String>, BuildError> {
+            let Some(fit) = &girdle.capsule_fit else {
+                return Ok(None);
             };
             let rotation = moving_arm
                 .coordinate("shoulder_rotation")
                 .ok_or_else(|| BuildError::Spec("no shoulder rotation".into()))?;
             let skeleton = moving_arm.model.skeleton();
             let mut rows = Vec::new();
-            let mut meshes = vec![("mesh", &built.definition)];
-            if let Some(finer) = &finer {
-                meshes.push(("finer mesh", &finer.definition));
-            }
             for (label, definition_membrane) in meshes {
                 let sheet = biomech_arm::capsule_membrane::CapsuleMembrane::new(
                     definition_membrane,
@@ -1478,21 +1484,98 @@ pub fn build(
                         }
                     }
                 }
+                // Capsule round C2: and at the reference pose (the silence
+                // check's), from a fresh start.
+                match sheet.joint_forces(skeleton, &moving_arm.reference_pose(), None) {
+                    Ok((forces, _)) => values.push(format!("at rest {:.2}", forces[rotation])),
+                    Err(error) => values.push(format!("at rest not balanced ({error})")),
+                }
                 rows.push(format!(
                     "{label} ({} triangles) {}",
                     definition_membrane.triangles.len(),
                     values.join(", ")
                 ));
             }
-            notes.push(format!(
-                "Capsule membrane torque against external rotation at {}° of glenohumeral \
-                 abduction (N·m, positive turns the model's rotation up, as the lines' curve \
-                 above; no factor): {}.",
+            Ok(Some(format!(
+                "at {}° of glenohumeral abduction (N·m, positive turns the model's rotation up, \
+                 as the lines' curve above; no factor): {}",
                 fit.abduction_deg,
                 rows.join("; ")
+            )))
+        };
+        let (inputs, anchors) = inputs_at(&membrane.construction_gh, false)?;
+        let built = crate::capsule_membrane::build(
+            membrane,
+            &meridians(membrane.around)?,
+            membrane.along,
+            &inputs,
+        )?;
+        notes.extend(built.notes.iter().cloned());
+        notes.push(anchors);
+        let finer = match membrane.check_mesh {
+            Some([around, along]) => Some(crate::capsule_membrane::build(
+                membrane,
+                &meridians(around)?,
+                along,
+                &inputs,
+            )?),
+            None => None,
+        };
+        let mut meshes = vec![("mesh".to_string(), &built.definition)];
+        if let Some(finer) = &finer {
+            meshes.push(("finer mesh".to_string(), &finer.definition));
+        }
+        if let Some(rows) = torque_rows(&meshes)? {
+            notes.push(format!(
+                "Capsule membrane (isotropic) torque against external rotation {rows}."
             ));
         }
+        // Capsule round C2: the fibre-reinforced membrane on the same ends,
+        // regions and joint volume, in its own construction posture. Staged,
+        // it is kept beside the isotropic one; on (a variant), it takes the
+        // isotropic one's place.
+        let mut fibre_built = None;
+        if let Some(fibre) = &membrane.fibre {
+            let (inputs, anchors) = inputs_at(&fibre.construction_gh, true)?;
+            let built = crate::capsule_membrane::build(
+                membrane,
+                &meridians(membrane.around)?,
+                membrane.along,
+                &inputs,
+            )?;
+            notes.extend(built.notes.iter().cloned());
+            notes.push(anchors);
+            let mut checks = Vec::new();
+            for [around, along] in &fibre.check_meshes {
+                checks.push((
+                    format!("{around} × {along}"),
+                    crate::capsule_membrane::build(
+                        membrane,
+                        &meridians(*around)?,
+                        *along,
+                        &inputs,
+                    )?
+                    .definition,
+                ));
+            }
+            let mut meshes = vec![(
+                format!("{} × {}", membrane.around, membrane.along),
+                &built.definition,
+            )];
+            meshes.extend(checks.iter().map(|(label, d)| (label.clone(), d)));
+            if let Some(rows) = torque_rows(&meshes)? {
+                notes.push(format!(
+                    "Capsule membrane (fibre-reinforced) torque against external rotation {rows}."
+                ));
+            }
+            fibre_built = Some((fibre.on, built.definition));
+        }
         definition_girdle.capsule_membrane = Some(built.definition);
+        match fibre_built {
+            Some((true, on)) => definition_girdle.capsule_membrane = Some(on),
+            Some((false, staged)) => definition_girdle.capsule_fibre_membrane = Some(staged),
+            None => {}
+        }
     }
 
     // Shoulder round 3: the scapulothoracic gliding surface.

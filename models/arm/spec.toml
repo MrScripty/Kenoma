@@ -1430,6 +1430,12 @@ to_clock = 1.5
 c1_mpa = 0.36
 c2 = 4.6
 thickness_mm = 1.60
+transverse_ratio = 4.05
+[[girdle.capsule_membrane.regions.provenance]]
+of = "transverse_ratio"
+kind = "judged"
+source = "moore2004"
+note = "No study tested the superior capsule along and across its fibres: the mean, each study weighted equally, of the axillary pouch's 3.3 (moore2004, abstract) and the posterior capsule's 4.8 (moore2005, abstract). gohlke1994 (abstract) describes the superior capsule's fibres as cross-linked in a complex pattern. Abstract-only (owner's rule of 2026-12-01); flagged on the gap list."
 [[girdle.capsule_membrane.regions.provenance]]
 of = "law"
 kind = "chosen"
@@ -1448,6 +1454,12 @@ to_clock = 5.0
 c1_mpa = 0.36
 c2 = 4.6
 thickness_mm = 1.96
+transverse_ratio = 3.3
+[[girdle.capsule_membrane.regions.provenance]]
+of = "transverse_ratio"
+kind = "judged"
+source = "moore2004"
+note = "moore2004 (abstract): axillary pouch samples cut along and across the anterior band of the inferior glenohumeral ligament, 10 shoulders (sex not in the abstract); ratio of the longitudinal to the transverse tangent modulus 3.3 +/- 2.8 (14.8 +/- 13.1 and 5.4 +/- 2.9 MPa). Given to the anterior region, the band's own region, as no anterior capsule sample was tested (judged). Abstract-only (owner's rule of 2026-12-01); flagged on the gap list."
 [[girdle.capsule_membrane.regions.provenance]]
 of = "law"
 kind = "measured"
@@ -1466,6 +1478,12 @@ to_clock = 7.5
 c1_mpa = 0.16
 c2 = 9.3
 thickness_mm = 2.02
+transverse_ratio = 3.3
+[[girdle.capsule_membrane.regions.provenance]]
+of = "transverse_ratio"
+kind = "measured"
+source = "moore2004"
+note = "moore2004 (abstract): 10 cadaveric shoulders (sex not in the abstract), one sample of the axillary pouch cut along and one across the axis of the anterior band of the inferior glenohumeral ligament, loaded to failure; tangent moduli 14.8 +/- 13.1 (longitudinal) and 5.4 +/- 2.9 MPa (transverse); ratio 3.3 +/- 2.8. Against it: rainis2009 (abstract) found no difference between the pouch's coefficients in two perpendicular directions by inverse finite elements, and debski2003 (abstract) found the pouch's collagen randomly oriented. Abstract-only (owner's rule of 2026-12-01); flagged on the gap list."
 [[girdle.capsule_membrane.regions.provenance]]
 of = "law"
 kind = "measured"
@@ -1484,6 +1502,12 @@ to_clock = 10.5
 c1_mpa = 0.34
 c2 = 8.5
 thickness_mm = 1.31
+transverse_ratio = 4.8
+[[girdle.capsule_membrane.regions.provenance]]
+of = "transverse_ratio"
+kind = "measured"
+source = "moore2005"
+note = "moore2005 (abstract): 11 cadaveric shoulders (sex not in the abstract), one sample of the posterior capsule cut along and one across the axis of the posterior band of the inferior glenohumeral ligament; tangent moduli 31.5 +/- 12.7 (longitudinal) and 10.3 +/- 6.6 MPa (transverse); ratio 4.8 +/- 4.2. gohlke1994 (abstract): the posterior capsule's fibres run radially and circularly. Abstract-only (owner's rule of 2026-12-01); flagged on the gap list."
 [[girdle.capsule_membrane.regions.provenance]]
 of = "law"
 kind = "measured"
@@ -1494,6 +1518,43 @@ of = "thickness"
 kind = "measured"
 source = "ciccone2000"
 note = "Pooled by number of shoulders: ciccone2000 (abstract; 8) 2.22 mm posteriorly; itoi1993caps (full; 12) 1.0 +/- 0.4 mm at 9 o'clock; nourissat2024 (full; 12) the posterior band about 1 mm. (2.22 x 8 + 1.0 x 12 + 1.0 x 12) / 32 = 1.31 mm."
+
+# Capsule round C2 (reports/capsule-c2.md): the capsule as a
+# fibre-reinforced membrane, on the isotropic membrane's ends, regions, laws,
+# thicknesses and joint volume. Each triangle keeps its region's measured law
+# along its fibres and that law over the region's `transverse_ratio` across
+# them (moore2004, moore2005: abstract-only, flagged on the gap list). The
+# fibres run along the meridians, glenoid to humerus: the line between each
+# band's measured attachments (dekker2020's clocks), the axis along which
+# moore2004 and moore2005 cut their longitudinal samples. Staged (`on =
+# false`): written to models/arm/capsule-fibre-membrane.json; the variant
+# capsule-fibre-membrane makes it act.
+[girdle.capsule_membrane.fibre]
+on = false
+# kim2025capsule (full; 6 male shoulders): 30 degrees of abduction in the
+# plane of the scapula and neutral rotation is the posture that "minimized
+# folds, wrinkles, and redundancy" of the capsule. There every capsule line
+# is slack, so every meridian takes the lines' posture-independent rest
+# length, and the joint's cavity (26.5 mL) is a check against guclu2024's
+# 23.15 +/- 3.48 mL rather than an input. moore2010's inflated posture (the
+# isotropic membrane's, above) was run as a sensitivity (reports/capsule-c2.md).
+construction_gh = { abduction = 30.0, rotation = 0.0 }
+# check_meshes = [[48, 12], [108, 27], [144, 36]] (capsule round C2 ran them: reports/capsule-c2.md, section 4)
+[[girdle.capsule_membrane.fibre.provenance]]
+of = "construction_gh"
+kind = "measured"
+source = "kim2025capsule"
+note = "30 deg of glenohumeral abduction in the scapular plane, neutral rotation: the posture of fewest folds, wrinkles and redundancy (kim2025capsule, full; 6 fresh-frozen male shoulders, 51 y; CC BY-NC-ND, derived values only). Each meridian's natural length is the lines' (from their measured taut postures), all longer than its path there, so the inflation rule adds nothing; the cavity is 26.5 mL against guclu2024's 23.15 +/- 3.48 (z +1.0)."
+[[girdle.capsule_membrane.fibre.provenance]]
+of = "fibre direction"
+kind = "measured"
+source = "dekker2020"
+note = "Along each meridian, from its glenoid end to its humeral end: the bands' axes between their measured glenoid and humeral clocks (dekker2020, abstract), interpolated round the clock face between the bands. moore2004 and moore2005 (abstracts) cut their longitudinal samples along the axes of the anterior and posterior bands of the inferior glenohumeral ligament; obrien1990 (abstract) found the bands made of well-organised collagen bundles. gohlke1994 (abstract): radial and circular fibres posteriorly, crossing spirals anteriorly and inferiorly, cross-links superiorly; debski2003 (abstract): the axillary pouch's fibres randomly oriented. One family of fibres along the bands is the simplest reading (judged)."
+[[girdle.capsule_membrane.fibre.provenance]]
+of = "law"
+kind = "constructed"
+source = "moore2004"
+note = "W = W_iso(C) / r + (1 - 1/r) W_uni(a.C.a): the isotropic relaxed Veronda-Westmann energy over the ratio r, plus the measured uniaxial energy, nought in compression, of the fibre stretch along the fibres' direction a. Stretched along the fibres it gives the measured law exactly; across them the measured law over r (unit tests in crates/biomech_arm/src/capsule_membrane.rs). The measured laws (rainis2012, voycheck2010) are taken as the longitudinal ones."
 
 # The girdle's own muscles (shoulder round 2, reports/shoulder-round2.md).
 # Each is a line from the thorax to the clavicle or the scapula, measured on

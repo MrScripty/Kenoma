@@ -146,6 +146,17 @@ fn assembly_min_unknowns() -> usize {
 }
 
 static HOST_NANOS: AtomicU64 = AtomicU64::new(0);
+/// Parts of an evaluation's host time (lane GPU4): the contact terms'
+/// first stages (the device's work and waits included), the host's terms,
+/// sorting their blocks, spreading those outside the pattern, and the
+/// contact terms' blocks.
+static PART_NANOS: [AtomicU64; 5] = [const { AtomicU64::new(0) }; 5];
+
+fn add_part(part: usize, started: Instant) {
+    if let Some(counter) = PART_NANOS.get(part) {
+        counter.fetch_add(started.elapsed().as_nanos() as u64, Ordering::Relaxed);
+    }
+}
 static EVALUATIONS: AtomicU64 = AtomicU64::new(0);
 static ASSEMBLIES: AtomicU64 = AtomicU64::new(0);
 static BUILDS: AtomicU64 = AtomicU64::new(0);
@@ -160,13 +171,16 @@ pub(in super::super) fn evaluations() -> u64 {
 pub(in super::super) fn work() -> String {
     let read = |counter: &AtomicU64| counter.load(Ordering::Relaxed);
     let [points, respond, assemble] = biomech_cuda::brick_timings();
-    format!(
+    let terms = term_work();
+    let line = format!(
         "device bricks: evaluations {} ({} with the stiffness, {} with the fibre laws there), \
          set-ups {} in {:.2} s; \
          points {} in {:.2} s, responses {} in {:.2} s, assemblies {} in {:.2} s; \
          host's share (laws, sums, terms) {:.2} s; copied to the device {:.1} MB, back {:.1} MB; \
          matrices kept on the device read back {}, products there {}; terms' blocks outside \
-         the pattern {}, reduced blocks they touched {}, terms' blocks inside it {}",
+         the pattern {}, reduced blocks they touched {}, terms' blocks inside it {}; contact on \
+         the device: evaluations {}, items pressing {}, blocks outside the pattern {}; host parts: \
+         contact {:.2} s, terms {:.2} s, sorting {:.2} s, spreading {:.2} s, contact blocks {:.2} s",
         read(&EVALUATIONS),
         read(&ASSEMBLIES),
         read(&DEVICE_LAWS),
@@ -186,7 +200,25 @@ pub(in super::super) fn work() -> String {
         read(&SPREAD_BLOCKS),
         read(&SPREAD_TOUCHED),
         read(&TERM_BLOCKS_INSIDE),
-    )
+        read(&CONTACT_EVALUATIONS),
+        read(&CONTACT_PRESSING),
+        read(&CONTACT_OUTSIDE),
+        read(&PART_NANOS[0]) as f64 * 1e-9,
+        read(&PART_NANOS[1]) as f64 * 1e-9,
+        read(&PART_NANOS[2]) as f64 * 1e-9,
+        read(&PART_NANOS[3]) as f64 * 1e-9,
+        read(&PART_NANOS[4]) as f64 * 1e-9,
+    );
+    let [kernel, copy] = biomech_cuda::contact_timings();
+    let line = format!(
+        "{line}; contact blocks' kernel {} in {:.2} s, copies {} in {:.2} s",
+        kernel.0, kernel.1, copy.0, copy.1
+    );
+    if terms.is_empty() {
+        line
+    } else {
+        format!("{line}\n{terms}")
+    }
 }
 
 fn warn(message: &str) {
@@ -247,6 +279,10 @@ struct Mesh {
     laws_on_device: bool,
     plan_owner: u64,
     prony_owner: u64,
+    /// The systems whose contact terms and reduced pattern the device's
+    /// contact state holds (lane GPU4).
+    contact_owner: u64,
+    contact_pattern_owner: u64,
 }
 
 /// What names a [`Mesh`]: the number of nodes, and each body's identity and
@@ -295,6 +331,10 @@ pub(super) struct DeviceSystem {
     scratch: Option<BlockMatrix>,
     coefficients: Vec<f64>,
     reduced: Vec<f64>,
+    /// The contact terms evaluated on the device (lane GPU4), and the
+    /// reduced pattern their blocks are placed in (row starts, columns).
+    contacts: Option<super::device_contact::HostContacts>,
+    contact_pattern: Option<(Vec<u32>, Vec<u32>)>,
 }
 
 /// The system's Prony laws' term ([`Viscoelastic`]) on the GPU: its index
@@ -434,6 +474,8 @@ impl DeviceSystem {
             fibre_law: vec![0.0; 24 * count],
             prony_fibre: vec![0.0; 24 * count],
             coefficients: vec![0.0; 2 * count],
+            contacts: super::device_contact::HostContacts::new(system)?,
+            contact_pattern: None,
         })
     }
 }
@@ -551,6 +593,8 @@ impl Mesh {
             vector_count,
             plan_owner: 0,
             prony_owner: 0,
+            contact_owner: 0,
+            contact_pattern_owner: 0,
             laws_on_device,
         })
     }
@@ -761,6 +805,40 @@ impl DeviceSystem {
         // ratio.
         let jacobian = points.jacobian.to_vec();
         let stretch = points.stretch.to_vec();
+        // Lane GPU4: the contact terms on the device. Their energies, the
+        // plan of the items that press, and the forces those give.
+        let contact_started = Instant::now();
+        let contact = match self.contacts.as_mut() {
+            Some(contacts) => {
+                if mesh.contact_owner != self.owner {
+                    mesh.bricks
+                        .set_contacts(&contacts.set())
+                        .map_err(|error| error.to_string())?;
+                    mesh.contact_owner = self.owner;
+                }
+                let activity = mesh
+                    .bricks
+                    .contact_activity(!positive)
+                    .map_err(|error| error.to_string())?;
+                let energies = activity.energies.to_vec();
+                let (plan, outside_keys) = contacts.plan(
+                    system,
+                    activity.obstacle_active,
+                    activity.plane_active,
+                    stiffness.as_deref(),
+                )?;
+                let forces = mesh
+                    .bricks
+                    .contact_forces(&plan)
+                    .map_err(|error| error.to_string())?
+                    .to_vec();
+                CONTACT_EVALUATIONS.fetch_add(1, Ordering::Relaxed);
+                CONTACT_PRESSING.fetch_add(plan.items.len() as u64, Ordering::Relaxed);
+                Some((energies, plan, forces, outside_keys))
+            }
+            None => None,
+        };
+        add_part(0, contact_started);
         let fibre_law = if mesh.laws_on_device {
             let (activation, steps, previous) = law_inputs(system, &mesh.refs);
             mesh.bricks
@@ -931,10 +1009,21 @@ impl DeviceSystem {
         // The other terms, as on the CPU, in groups side by side; the
         // Prony term's sums from the GPU in its place among them.
         let prony_term = self.prony.as_ref().map(|plan| plan.term);
-        let terms = match evaluate_terms(system, x, with_stiffness, curvature, prony_term) {
+        let on_device: Vec<bool> = (0..system.terms.len())
+            .map(|index| {
+                Some(index) == prony_term
+                    || self
+                        .contacts
+                        .as_ref()
+                        .is_some_and(|contacts| contacts.energy_slot[index].is_some())
+            })
+            .collect();
+        let terms_started = Instant::now();
+        let terms = match evaluate_terms(system, x, with_stiffness, curvature, &on_device) {
             Ok(terms) => terms,
             Err(error) => return Ok(Err(error)),
         };
+        add_part(1, terms_started);
         let mut group = 0;
         for (index, term_energy) in terms.energies.iter().enumerate() {
             if Some(index) == prony_term {
@@ -947,6 +1036,12 @@ impl DeviceSystem {
                 }
                 continue;
             }
+            if let (Some(contacts), Some((energies, _, _, _))) = (&self.contacts, &contact) {
+                if let Some(slot) = contacts.energy_slot[index] {
+                    energy += energies.get(slot).copied().unwrap_or(f64::NAN);
+                    continue;
+                }
+            }
             if terms.group_starts.get(group) == Some(&index) {
                 for (sum, part) in gradient.iter_mut().zip(&terms.gradients[group]) {
                     *sum += part;
@@ -954,6 +1049,15 @@ impl DeviceSystem {
                 group += 1;
             }
             energy += term_energy;
+        }
+        // The contact terms' forces after the host's terms'.
+        if let Some((_, plan, forces, _)) = &contact {
+            for (&node, force) in plan.force_rows.iter().zip(forces.chunks_exact(3)) {
+                let place = gradient
+                    .get_mut(node as usize)
+                    .ok_or("a contact force's node is out of range")?;
+                *place += Vector3::new(force[0], force[1], force[2]);
+            }
         }
         if let Some(out) = stiffness {
             let full = system.full_pattern_ref();
@@ -965,7 +1069,9 @@ impl DeviceSystem {
                 .collect();
             // The terms' blocks: those in the pattern are added on the GPU
             // before the reduction, the others spread here after it.
+            let sort_started = Instant::now();
             let (slots, values, outside) = sort_blocks(full, &terms.blocks)?;
+            add_part(2, sort_started);
             TERM_BLOCKS_INSIDE.fetch_add(slots.len() as u64, Ordering::Relaxed);
             let fits = self
                 .pattern
@@ -974,16 +1080,55 @@ impl DeviceSystem {
             if !fits || out.pattern_block_count() != mesh.bricks.reduced_blocks() {
                 return Err("the search's matrix has another pattern".into());
             }
+            // Lane GPU4: the contact terms' blocks over the unknowns; those
+            // in the pattern wait on the device for the assembly, those
+            // outside it come back to join the host's.
+            let contact_blocks_started = Instant::now();
+            let mut contact_outside: Vec<(usize, usize, nalgebra::Matrix3<f64>)> = Vec::new();
+            if let Some((_, _, _, keys)) = &contact {
+                if mesh.contact_pattern_owner != self.owner {
+                    if self.contact_pattern.is_none() {
+                        self.contact_pattern = Some(row_pattern(out)?);
+                    }
+                    if let Some((start, columns)) = &self.contact_pattern {
+                        mesh.bricks
+                            .set_contact_pattern(start, columns)
+                            .map_err(|error| error.to_string())?;
+                    }
+                    mesh.contact_pattern_owner = self.owner;
+                }
+                let blocks = mesh
+                    .bricks
+                    .contact_blocks()
+                    .map_err(|error| error.to_string())?;
+                if blocks.values.len() != 9 * keys.len() {
+                    return Err("the contact blocks are short".into());
+                }
+                for (&(row, column), values) in keys.iter().zip(blocks.values.chunks_exact(9)) {
+                    contact_outside.push((
+                        row,
+                        column,
+                        nalgebra::Matrix3::from_column_slice(values),
+                    ));
+                }
+                CONTACT_OUTSIDE.fetch_add(contact_outside.len() as u64, Ordering::Relaxed);
+            }
+            add_part(4, contact_blocks_started);
             if resident_wanted() {
                 // Lane GPU3: the reduced matrix stays on the GPU. The
                 // spread blocks that fall outside its pattern are kept here,
                 // as before; those inside it are added there, each block's
                 // parts in the order the host would add them.
+                let spread_started = Instant::now();
                 out.clear();
                 SPREAD_BLOCKS.fetch_add(outside.len() as u64, Ordering::Relaxed);
                 let order = SpreadOrder::new(&system.extension, &outside, out.node_count());
                 let touched = spread_outside_only(&system.extension, &outside, &order, out);
                 SPREAD_TOUCHED.fetch_add(touched.len() as u64, Ordering::Relaxed);
+                for (row, column, block) in &contact_outside {
+                    out.add(*row, *column, block);
+                }
+                add_part(3, spread_started);
                 if self
                     .scratch
                     .as_ref()
@@ -1054,6 +1199,9 @@ impl DeviceSystem {
                 .zip(self.reduced.chunks_exact(9))
                 .for_each(copy);
             spread_outside(&system.extension, &outside, out);
+            for (row, column, block) in &contact_outside {
+                out.add(*row, *column, block);
+            }
             system.extension.carry(&mut gradient);
             HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
         } else {
@@ -1061,6 +1209,115 @@ impl DeviceSystem {
             HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
         }
         Ok(Ok(Evaluation { energy, gradient }))
+    }
+}
+
+/// What the device makes of a system's contact terms at one shape (lane
+/// GPU4; [`System::device_contact_parts`]).
+#[derive(Clone, Debug, Default)]
+pub struct DeviceContactParts {
+    /// Each term's energy, by its index among the system's terms; `None`
+    /// for a term the host evaluates.
+    pub energies: Vec<Option<f64>>,
+    /// The device's terms' force on each node, in the system's numbering.
+    pub forces: Vec<Vector3<f64>>,
+    /// Their blocks over the unknowns: row, column and value, in the order
+    /// of the rows and columns.
+    pub blocks: Vec<(usize, usize, nalgebra::Matrix3<f64>)>,
+}
+
+impl System<'_> {
+    /// The contact terms the CUDA back end evaluates on the GPU (lane
+    /// GPU4), evaluated there alone at `x` with `curvature`, for checks
+    /// against each term's own [`EnergyTerm::accumulate`]. `Err` with a
+    /// reason when the device cannot.
+    pub fn device_contact_parts(
+        &self,
+        x: &[Vector3<f64>],
+        curvature: super::Curvature,
+    ) -> Result<DeviceContactParts, String> {
+        let mut device = DeviceSystem::new(self)?;
+        let Some(contacts) = device.contacts.as_mut() else {
+            return Ok(DeviceContactParts {
+                energies: vec![None; self.terms.len()],
+                ..DeviceContactParts::default()
+            });
+        };
+        let mut guard = device
+            .mesh
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mesh: &mut Mesh = &mut guard;
+        let positions: Vec<f64> = x.iter().flat_map(|p| [p.x, p.y, p.z]).collect();
+        mesh.bricks
+            .points(&positions)
+            .map_err(|error| error.to_string())?;
+        mesh.bricks
+            .set_contacts(&contacts.set())
+            .map_err(|error| error.to_string())?;
+        mesh.contact_owner = device.owner;
+        let activity = mesh
+            .bricks
+            .contact_activity(curvature == super::Curvature::Exact)
+            .map_err(|error| error.to_string())?;
+        let device_energies = activity.energies.to_vec();
+        let pattern = self.stiffness_pattern();
+        let (plan, keys) = contacts.plan(
+            self,
+            activity.obstacle_active,
+            activity.plane_active,
+            Some(&pattern),
+        )?;
+        let forces = mesh
+            .bricks
+            .contact_forces(&plan)
+            .map_err(|error| error.to_string())?
+            .to_vec();
+        let (start, columns) = row_pattern(&pattern)?;
+        mesh.bricks
+            .set_contact_pattern(&start, &columns)
+            .map_err(|error| error.to_string())?;
+        mesh.contact_pattern_owner = device.owner;
+        let mut blocks = Vec::new();
+        {
+            let outside = mesh
+                .bricks
+                .contact_blocks()
+                .map_err(|error| error.to_string())?;
+            for (&(row, column), values) in keys.iter().zip(outside.values.chunks_exact(9)) {
+                blocks.push((row, column, nalgebra::Matrix3::from_column_slice(values)));
+            }
+        }
+        let (slots, values) = mesh
+            .bricks
+            .contact_pending_blocks()
+            .map_err(|error| error.to_string())?;
+        let place: Vec<(usize, usize)> = (0..pattern.node_count())
+            .flat_map(|row| {
+                let (_, own) = pattern.row_pattern(row);
+                own.iter()
+                    .map(move |&column| (row, column))
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        for (slot, value) in slots.iter().zip(values.chunks_exact(9)) {
+            let (row, column) = place[*slot as usize];
+            blocks.push((row, column, nalgebra::Matrix3::from_column_slice(value)));
+        }
+        blocks.sort_by_key(|&(row, column, _)| (row, column));
+        let mut all_forces = vec![Vector3::zeros(); x.len()];
+        for (&node, force) in plan.force_rows.iter().zip(forces.chunks_exact(3)) {
+            all_forces[node as usize] = Vector3::new(force[0], force[1], force[2]);
+        }
+        Ok(DeviceContactParts {
+            energies: contacts
+                .energy_slot
+                .iter()
+                .map(|slot| slot.and_then(|slot| device_energies.get(slot).copied()))
+                .collect(),
+            forces: all_forces,
+            blocks,
+        })
     }
 }
 
@@ -1396,10 +1653,81 @@ fn spread_inside_only(
 /// the reduced blocks they touched, over the process (lane GPU3).
 static SPREAD_TOUCHED: AtomicU64 = AtomicU64::new(0);
 static SPREAD_BLOCKS: AtomicU64 = AtomicU64::new(0);
+/// Evaluations whose contact terms ran on the device, the items that
+/// pressed in them, and their blocks outside the pattern (lane GPU4).
+static CONTACT_EVALUATIONS: AtomicU64 = AtomicU64::new(0);
+static CONTACT_PRESSING: AtomicU64 = AtomicU64::new(0);
+static CONTACT_OUTSIDE: AtomicU64 = AtomicU64::new(0);
+
+/// The pattern of `matrix` as row starts and columns.
+fn row_pattern(matrix: &BlockMatrix) -> Result<(Vec<u32>, Vec<u32>), String> {
+    let rows = matrix.node_count();
+    let mut start = Vec::with_capacity(rows + 1);
+    let mut columns = Vec::with_capacity(matrix.pattern_block_count());
+    start.push(0_u32);
+    let to_u32 =
+        |value: usize| u32::try_from(value).map_err(|_| "the pattern is too large".to_owned());
+    for row in 0..rows {
+        let (_, own) = matrix.row_pattern(row);
+        for &column in own {
+            columns.push(to_u32(column)?);
+        }
+        start.push(to_u32(columns.len())?);
+    }
+    Ok((start, columns))
+}
+
 /// Evaluations whose fibre laws ran on the device (lane GPU3).
 static DEVICE_LAWS: AtomicU64 = AtomicU64::new(0);
 /// The terms' blocks inside the full pattern, added on the device.
 static TERM_BLOCKS_INSIDE: AtomicU64 = AtomicU64::new(0);
+
+/// `KENOMA_CUDA_TERM_PROFILE=1`: each kind of term the host evaluates is
+/// timed and its new blocks counted (lane GPU4; it changes no result).
+fn term_profile_wanted() -> bool {
+    static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WANTED.get_or_init(|| {
+        std::env::var("KENOMA_CUDA_TERM_PROFILE").is_ok_and(|value| value.trim() == "1")
+    })
+}
+
+/// Per kind of term: evaluations, nanoseconds, blocks it added outside a
+/// group's diagonal (a block another term of its group made first is not
+/// counted).
+type TermProfile = std::collections::BTreeMap<&'static str, [u64; 3]>;
+
+fn term_profile() -> &'static Mutex<TermProfile> {
+    static PROFILE: std::sync::OnceLock<Mutex<TermProfile>> = std::sync::OnceLock::new();
+    PROFILE.get_or_init(|| Mutex::new(TermProfile::new()))
+}
+
+fn record_term(kind: &'static str, started: Instant, blocks: usize) {
+    let nanos = started.elapsed().as_nanos() as u64;
+    let mut profile = term_profile()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let entry = profile.entry(kind).or_insert([0; 3]);
+    entry[0] += 1;
+    entry[1] += nanos;
+    entry[2] += blocks as u64;
+}
+
+/// The profile of the host's terms so far (`KENOMA_CUDA_TERM_PROFILE`),
+/// a line per kind; empty when not asked for.
+fn term_work() -> String {
+    let profile = term_profile()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    profile
+        .iter()
+        .map(|(kind, [count, nanos, blocks])| {
+            format!(
+                "  host term {kind}: {count} evaluations, {:.2} s, {blocks} new blocks\n",
+                *nanos as f64 * 1e-9
+            )
+        })
+        .collect::<String>()
+}
 
 /// Blocks in the pattern (slots and values) and outside it.
 type Sorted = (Vec<u32>, Vec<f64>, Vec<Entry>);
@@ -1506,10 +1834,12 @@ fn evaluate_terms(
     x: &[Vector3<f64>],
     with_stiffness: bool,
     curvature: super::Curvature,
-    skip: Option<usize>,
+    skip: &[bool],
 ) -> Result<TermSums, SolidError> {
     let count = system.terms.len();
-    let indices: Vec<usize> = (0..count).filter(|&index| Some(index) != skip).collect();
+    let indices: Vec<usize> = (0..count)
+        .filter(|&index| !skip.get(index).copied().unwrap_or(false))
+        .collect();
     #[cfg(feature = "parallel")]
     let threads = rayon::current_num_threads();
     #[cfg(not(feature = "parallel"))]
@@ -1532,9 +1862,16 @@ fn evaluate_terms(
         let mut gradient = vec![Vector3::zeros(); x.len()];
         let mut matrix = template.clone();
         let mut energies = Vec::with_capacity(chunk.len());
+        let profile = term_profile_wanted();
         for &index in chunk.iter() {
             let term: &dyn EnergyTerm = system.terms[index];
+            let started = profile.then(Instant::now);
+            let before = matrix.as_ref().map_or(0, BlockMatrix::extra_block_count);
             let value = term.accumulate(x, &mut gradient, matrix.as_mut(), curvature)?;
+            if let Some(started) = started {
+                let after = matrix.as_ref().map_or(0, BlockMatrix::extra_block_count);
+                record_term(term.kind(), started, after.saturating_sub(before));
+            }
             energies.push((index, value));
         }
         // The group's blocks no term left zero, in the order of their rows

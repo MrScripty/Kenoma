@@ -1,0 +1,45 @@
+# Sources for the glenohumeral capsule as a fibre-reinforced membrane
+# (capsule round C2; report docs/plans/accurate-arm-baseline/reports/capsule-c2.md).
+# Format: see reference/sources/README.md.
+
+[rainis2009]
+citation = "Rainis EJ, Maas SA, Henninger HB, McMahon PJ, Weiss JA, Debski RE (2009). Material properties of the axillary pouch of the glenohumeral capsule: is isotropic material symmetry appropriate? Journal of Biomechanical Engineering 131(3):031007."
+doi = "10.1115/1.3005169"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19154066%20AND%20SRC:MED&resultType=core&format=json"
+read = "abstract"
+verified = "2026-12-02"
+licence = "closed"
+licence_class = "closed"
+subject = "ligament"
+notes = "Capsule round C2. Abstract: axillary pouch samples loaded in two perpendicular tensile directions and in finite simple shear; an isotropic hyperelastic law fitted to each by inverse finite elements. No significant difference between the coefficients of the two perpendicular tensile directions, and coefficients from one direction predicted the other: the authors read the pouch as isotropic. The coefficients from tension and from shear did differ, so one law did not predict both. Number of specimens, sex, the law's form and the direction of the tension-shear difference are not in the abstract. Recorded against the fibre-reinforced membrane's transverse ratios (moore2004, moore2005), which it contradicts; a lead, not an input."
+
+[rainis2006thesis]
+citation = "Rainis EJ (2006). Characterizing the mechanical properties of the glenohumeral capsule: implications for finite element modeling. MS thesis, University of Pittsburgh (advisor Debski RE)."
+url = "https://core.ac.uk/works/5240676"
+read = "abstract"
+verified = "2026-12-02"
+licence = "not stated in what was read (the full text, core.ac.uk/download/12208641.pdf, refused this machine's requests)"
+licence_class = "unknown"
+subject = "ligament"
+notes = "Capsule round C2. Abstract (as search records and the repository's record give it): axillary pouch and posterior capsule tested in two perpendicular tensile and in simple shear elongations; with an isotropic law no significant difference between the directions or between the two regions; recommends an isotropic law with common coefficients for both regions in finite element models of the capsule, while noting discrepancies between tensile and shear coefficients. The full text holds the coefficients; listed in data-requests.md 1.C2."
+
+[voycheck2011diss]
+citation = "Voycheck CA (2011). Characterizing the effects of simulated injury on the structure and function of the glenohumeral capsule. PhD dissertation, University of Pittsburgh."
+url = "https://d-scholarship.pitt.edu/6521/"
+read = "abstract"
+verified = "2026-12-02"
+licence = "In Copyright (rightsstatements.org InC 1.0), as the repository states; the PDF refused this machine's requests"
+licence_class = "closed"
+subject = "ligament"
+notes = "Capsule round C2. Repository record and abstract: anterior dislocation stiffened the capsule's tissue, the posterior axillary pouch most; a structural constitutive model (one built from the collagen fibres' orientation) predicted the capsule's behaviour better than a phenomenological one. The fibre orientations by region and the structural model's coefficients are in the full text, not read; listed in data-requests.md 1.C2."
+
+[kim2025capsule]
+citation = "Kim SY, Chang M, Chae SW (2025). Three-dimensional comparative strain analysis of the capsuloligamentous complex during passive glenohumeral motion. Journal of Orthopaedic Surgery and Research 20 (2025), article s13018-025-06548-8."
+doi = "10.1186/s13018-025-06548-8"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12781786/fullTextXML"
+read = "full"
+verified = "2026-12-02"
+licence = "CC BY-NC-ND 4.0 (read, not copied; derived values only)"
+licence_class = "non-commercial"
+subject = "ligament"
+notes = "Capsule round C2. Read in full. Six fresh-frozen shoulders, all male, 51 y (42-61); muscle removed, capsule vented at the rotator interval, 22 N of axial compression; 40 ink markers (30 subregions in four regions) tracked stereoscopically at 0, 30, 60 and 90 deg of abduction in the plane of the scapula, from 60 deg of internal to 60 deg of external rotation in 15-deg steps. The markers were drawn with the humerus at 30 deg of abduction in the scapular plane and neutral rotation, the posture which 'minimized folds, wrinkles, and redundancy' of the capsule; strains are counted from there (comparative, not from a measured strain-free state). Findings by region: at 0 and 30 deg of abduction the posterior region strains positively in internal rotation and the anterior in external rotation; the superior region only near neutral at 0 deg and is negative from 30 deg up; the inferior region strains positively at every rotation at 60 and 90 deg (e.g. 0.18 +/- 0.06 at 90 deg and 60 deg of external rotation) and negatively at 0 and 30 deg. Used as the measured fold-free posture of the fibre-reinforced membrane's construction, and its regional pattern as a qualitative reading."

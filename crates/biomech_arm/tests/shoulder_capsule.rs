@@ -14,6 +14,10 @@
 //!   to 52 and 57.3° of external rotation at 60° of abduction (the lines'
 //!   fitted point; a check for the membrane).
 //!
+//! Capsule round C2 (`reports/capsule-c2.md`) adds the fibre-reinforced
+//! membrane, staged in `models/arm/capsule-fibre-membrane.json`, and runs
+//! every check on the three models.
+//!
 //! **How the model is read.** Postures are against the scapula as the
 //! builder reads them (`biomech_arm::scapular_posture`: abduction in the
 //! plane of the glenoid's long axis and its normal, about the plane of the
@@ -52,21 +56,37 @@ fn girdle_arm() -> Result<Arm, Box<dyn Error>> {
     )?)
 }
 
-/// The committed membrane, staged in `models/arm/capsule-membrane.json`
-/// while it is off (the builder keeps it out of `arm.json`), or the one in
-/// the definition (a variant with it on).
+/// The committed membrane of `model`, staged in
+/// `models/arm/capsule-membrane.json` (isotropic) or
+/// `models/arm/capsule-fibre-membrane.json` (fibre-reinforced) while it is
+/// off (the builder keeps both out of `arm.json`), or the one in the
+/// definition (a variant with it on) if it is of that kind.
 fn membrane_definition(
     definition: &ArmDefinition,
+    model: Model,
 ) -> Result<CapsuleMembraneDefinition, Box<dyn Error>> {
+    let fibre = model == Model::FibreMembrane;
     if let Some(found) = definition
         .girdle
         .as_ref()
         .and_then(|g| g.capsule_membrane.as_ref())
+        .filter(|m| m.triangles.first().is_some_and(|t| t.fibre.is_some()) == fibre)
     {
         return Ok(found.clone());
     }
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../models/arm/capsule-membrane.json");
+    let file = if fibre {
+        "capsule-fibre-membrane.json"
+    } else {
+        "capsule-membrane.json"
+    };
+    let mut path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../models/arm")
+        .join(file);
+    // A fibre-reinforced membrane built elsewhere (another construction
+    // posture, for the report's sensitivity runs), when named.
+    if let (true, Ok(other)) = (fibre, std::env::var("KENOMA_CAPSULE_FIBRE_JSON")) {
+        path = std::path::PathBuf::from(other);
+    }
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(serde_json::from_str(&text)?)
 }
@@ -79,6 +99,8 @@ enum Model {
     /// The membrane, with the lines it does not replace (the superior
     /// glenohumeral and coracohumeral ligaments, measured stiffnesses).
     Membrane,
+    /// Capsule round C2: the fibre-reinforced membrane, with the same lines.
+    FibreMembrane,
 }
 
 /// The capsule of one model on one arm, with the last balance kept as the
@@ -97,8 +119,8 @@ impl<'a> Capsule<'a> {
         arm.definition.girdle.as_ref().ok_or("no girdle")?;
         let (membrane, replaced) = match model {
             Model::Lines => (None, Vec::new()),
-            Model::Membrane => {
-                let definition = membrane_definition(&arm.definition)?;
+            Model::Membrane | Model::FibreMembrane => {
+                let definition = membrane_definition(&arm.definition, model)?;
                 (
                     Some(CapsuleMembrane::new(
                         &definition,
@@ -221,6 +243,15 @@ impl<'a> Capsule<'a> {
         points.sort_by(|a, b| a.0.total_cmp(&b.0));
         points.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-9);
         Ok(Curve { middle, points })
+    }
+}
+
+/// The membrane the ignored diagnostics read: `KENOMA_CAPSULE_MODEL=fibre`
+/// for the fibre-reinforced one, otherwise the isotropic one.
+fn diagnostic_model() -> Model {
+    match std::env::var("KENOMA_CAPSULE_MODEL").as_deref() {
+        Ok("fibre") => Model::FibreMembrane,
+        _ => Model::Membrane,
     }
 }
 
@@ -387,6 +418,17 @@ fn the_capsule_membrane_rotation_range_against_southgate_2009() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn the_capsule_fibre_membrane_rotation_range_against_southgate_2009() -> TestResult {
+    let outside = against_southgate(Model::FibreMembrane)?;
+    assert!(
+        outside.is_empty(),
+        "the fibre-reinforced membrane's ±1 N·m range outside two SD of southgate2009: {}",
+        outside.join("; ")
+    );
+    Ok(())
+}
+
 /// The external rotation (degrees) at which the capsule holds 3 N·m at
 /// 60° of abduction, with the moment there of the measured 54.7°.
 fn at_three_newton_metres(model: Model) -> Result<(f64, f64), Box<dyn Error>> {
@@ -406,31 +448,31 @@ fn the_capsule_membrane_holds_3_nm_where_moore_and_drury_measured_it() -> TestRe
     // the external end at 60° of abduction, 26° (8 shoulders; judged: the
     // same quantity, the end of external rotation under a fixed moment).
     // The lines' sheet factor is fitted here, so for them this is no check.
-    for model in [Model::Lines, Model::Membrane] {
+    // Capsule round C2: the fibre-reinforced membrane too.
+    let mut outside = Vec::new();
+    for model in [Model::Lines, Model::Membrane, Model::FibreMembrane] {
         let (external, at_measured) = at_three_newton_metres(model)?;
+        let score = z(external, (54.7, 26.0));
         println!(
-            "{model:?}: 3 N·m at {external:.1}° of external rotation (measured 54.7); {at_measured:.2} \
-             N·m at 54.7°"
+            "{model:?}: 3 N·m at {external:.1}° of external rotation (measured 54.7; z {score:+.1}); \
+             {at_measured:.2} N·m at 54.7°"
         );
-        if model == Model::Membrane {
-            let score = z(external, (54.7, 26.0));
-            assert!(
-                score.abs() <= Z_BAND,
-                "the membrane holds 3 N·m at {external:.1}° of external rotation, z {score:+.1} \
+        if model != Model::Lines && score.abs() > Z_BAND {
+            outside.push(format!(
+                "{model:?} holds 3 N·m at {external:.1}° of external rotation, z {score:+.1} \
                  against 54.7 (SD 26)"
-            );
+            ));
         }
     }
+    assert!(outside.is_empty(), "{}", outside.join("; "));
     Ok(())
 }
 
-#[test]
-fn the_capsule_membrane_is_silent_at_rest_and_in_mid_range() -> TestResult {
-    // As the lines (R18c: in situ force nought in mid-range; debski1999,
-    // sekiya2012): at the reference pose and in the whole-arm task's target
-    // posture the membrane holds next to nothing.
+/// The capsule's joint forces about the shoulder's coordinates at the
+/// reference pose and in the whole-arm task's target posture.
+fn at_rest_and_in_mid_range(model: Model) -> Result<(f64, f64), Box<dyn Error>> {
     let arm = girdle_arm()?;
-    let mut capsule = Capsule::new(&arm, Model::Membrane)?;
+    let mut capsule = Capsule::new(&arm, model)?;
     let rotation = arm.coordinate("shoulder_rotation").ok_or("no rotation")?;
     let rest = arm.reference_pose();
     let at_rest = capsule.joint_forces(&rest)?;
@@ -446,7 +488,7 @@ fn the_capsule_membrane_is_silent_at_rest_and_in_mid_range() -> TestResult {
     capsule.warm = None;
     let in_target = capsule.joint_forces(&target)?;
     println!(
-        "membrane and kept lines, N·m about the shoulder's coordinates: at rest {:?}; in the \
+        "{model:?} and kept lines, N·m about the shoulder's coordinates: at rest {:?}; in the \
          target posture {:?}",
         at_rest
             .rows(0, 3)
@@ -459,8 +501,26 @@ fn the_capsule_membrane_is_silent_at_rest_and_in_mid_range() -> TestResult {
             .map(|v| format!("{v:.3}"))
             .collect::<Vec<_>>()
     );
-    assert!(at_rest[rotation].abs() < 0.05, "{}", at_rest[rotation]);
-    assert!(in_target[rotation].abs() < 0.05, "{}", in_target[rotation]);
+    Ok((at_rest[rotation], in_target[rotation]))
+}
+
+#[test]
+fn the_capsule_membrane_is_silent_at_rest_and_in_mid_range() -> TestResult {
+    // As the lines (R18c: in situ force nought in mid-range; debski1999,
+    // sekiya2012): at the reference pose and in the whole-arm task's target
+    // posture the membrane holds next to nothing.
+    let (at_rest, in_target) = at_rest_and_in_mid_range(Model::Membrane)?;
+    assert!(at_rest.abs() < 0.05, "{at_rest}");
+    assert!(in_target.abs() < 0.05, "{in_target}");
+    Ok(())
+}
+
+#[test]
+fn the_capsule_fibre_membrane_is_silent_at_rest_and_in_mid_range() -> TestResult {
+    // Capsule round C2: the same check of the fibre-reinforced membrane.
+    let (at_rest, in_target) = at_rest_and_in_mid_range(Model::FibreMembrane)?;
+    assert!(at_rest.abs() < 0.05, "{at_rest}");
+    assert!(in_target.abs() < 0.05, "{in_target}");
     Ok(())
 }
 
@@ -472,7 +532,7 @@ fn the_capsule_membrane_with_the_per_specimen_coefficients() -> TestResult {
     // voycheck2010 (abstract) by sex, weighted equally: the pouch 0.255 MPa
     // and 7.95, the posterior capsule 0.415 MPa and 7.5.
     let mut definition = common::variant::arm_definition()?;
-    let mut membrane = membrane_definition(&definition)?;
+    let mut membrane = membrane_definition(&definition, Model::Membrane)?;
     for triangle in &mut membrane.triangles {
         let (c1, c2) = if (triangle.c1 - 0.16e6).abs() < 1.0 {
             (0.255e6, 7.95)
@@ -512,8 +572,9 @@ fn the_capsule_membrane_with_the_per_specimen_coefficients() -> TestResult {
 #[ignore = "a diagnostic for the report: the membrane's strain by region under external rotation at 60° of abduction"]
 fn the_capsule_membrane_under_external_rotation_by_region() -> TestResult {
     let arm = girdle_arm()?;
-    let mut capsule = Capsule::new(&arm, Model::Membrane)?;
-    let definition = membrane_definition(&arm.definition)?;
+    let model = diagnostic_model();
+    let mut capsule = Capsule::new(&arm, model)?;
+    let definition = membrane_definition(&arm.definition, model)?;
     let region = |c1: f64, t: f64| -> usize {
         if (c1 - 0.16e6).abs() < 1.0 {
             2
@@ -581,8 +642,9 @@ fn the_capsule_membrane_under_external_rotation_by_region() -> TestResult {
 #[ignore = "a diagnostic for the report: meridian lengths of the membrane against the lines"]
 fn the_capsule_membrane_meridians_against_the_lines() -> TestResult {
     let arm = girdle_arm()?;
-    let mut capsule = Capsule::new(&arm, Model::Membrane)?;
-    let definition = membrane_definition(&arm.definition)?;
+    let model = diagnostic_model();
+    let mut capsule = Capsule::new(&arm, model)?;
+    let definition = membrane_definition(&arm.definition, model)?;
     let girdle = arm.definition.girdle.as_ref().ok_or("no girdle")?;
     let skeleton = arm.model.skeleton();
     let membrane = capsule.membrane.take().ok_or("no membrane")?;
@@ -641,8 +703,9 @@ fn the_capsule_membrane_meridians_against_the_lines() -> TestResult {
 #[ignore = "a diagnostic for the report: where the membrane is loaded with the arm at the side"]
 fn the_capsule_membrane_at_rest_by_region() -> TestResult {
     let arm = girdle_arm()?;
-    let mut capsule = Capsule::new(&arm, Model::Membrane)?;
-    let definition = membrane_definition(&arm.definition)?;
+    let model = diagnostic_model();
+    let mut capsule = Capsule::new(&arm, model)?;
+    let definition = membrane_definition(&arm.definition, model)?;
     let skeleton = arm.model.skeleton();
     let membrane = capsule.membrane.take().ok_or("no membrane")?;
     let along = definition
@@ -697,6 +760,147 @@ fn the_capsule_membrane_at_rest_by_region() -> TestResult {
             balance.states,
             row.join(", ")
         );
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "a diagnostic for the report (capsule round C2): which part of the fibre-reinforced law carries the moment"]
+fn the_capsule_fibre_membrane_by_part_of_its_law() -> TestResult {
+    // The committed fibre-reinforced membrane, then the same with its
+    // fibres alone (the matrix a millionth) and with its matrix alone (no
+    // fibres, the law over the ratio): the moment about rotation against the
+    // scapula in four postures. A diagnostic, not a fit: nothing is kept.
+    let base = common::variant::arm_definition()?;
+    let fibre = membrane_definition(&base, Model::FibreMembrane)?;
+    let mut fibres_alone = fibre.clone();
+    for t in &mut fibres_alone.triangles {
+        if let Some(f) = &mut t.fibre {
+            f.transverse_ratio = 1e6;
+        }
+    }
+    let mut matrix_alone = fibre.clone();
+    for t in &mut matrix_alone.triangles {
+        if let Some(f) = t.fibre.take() {
+            t.c1 /= f.transverse_ratio;
+        }
+    }
+    let postures = [
+        ("0° abd, 0°", 0.0, 0.0),
+        ("0° abd, 30° ER", 0.0, -30.0),
+        ("0° abd, 30° IR", 0.0, 30.0),
+        ("30° abd, 30° ER", 30.0, -30.0),
+        ("60° abd, 54.7° ER", 60.0, -54.7),
+    ];
+    for (label, membrane) in [
+        ("as built", fibre),
+        ("fibres alone", fibres_alone),
+        ("matrix alone", matrix_alone),
+    ] {
+        let mut definition = base.clone();
+        let mut on = membrane;
+        on.on = false;
+        // Read through the isotropic slot when the fibres are gone.
+        let is_fibre = on.triangles.first().is_some_and(|t| t.fibre.is_some());
+        definition
+            .girdle
+            .as_mut()
+            .ok_or("no girdle")?
+            .capsule_membrane = Some(on);
+        let arm = Arm::assemble_with(definition, Tendon::Rigid, Girdle::Rhythm)?;
+        let model = if is_fibre {
+            Model::FibreMembrane
+        } else {
+            Model::Membrane
+        };
+        let mut capsule = Capsule::new(&arm, model)?;
+        let mut row = Vec::new();
+        for (name, abduction, rotation) in postures {
+            capsule.warm = None;
+            row.push(format!(
+                "{name} {:.3}",
+                capsule.moment(abduction, rotation)?
+            ));
+        }
+        println!("{label}: N·m towards internal rotation: {}", row.join(", "));
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "a diagnostic for the report (capsule round C2): the membrane at rest balanced from a fresh start and by continuation from mid-range"]
+fn the_capsule_membrane_at_rest_by_continuation() -> TestResult {
+    // A balance started afresh in a pose far from the construction posture
+    // may find a tangled local minimum; carried there in small steps from a
+    // mid-range posture it should not. Both are printed (moment about the
+    // rotation against the scapula, energy, iterations).
+    let arm = girdle_arm()?;
+    let model = diagnostic_model();
+    let mut capsule = Capsule::new(&arm, model)?;
+    let skeleton = arm.model.skeleton();
+    let membrane = capsule.membrane.take().ok_or("no membrane")?;
+    let rest = arm.reference_pose();
+    let (rest_abduction, rest_rotation) = capsule.posture.angles(&arm, &rest)?;
+    let targets = [
+        (
+            "rest",
+            rest_abduction.to_degrees(),
+            rest_rotation.to_degrees(),
+        ),
+        ("0° abduction, 0° rotation", 0.0, 0.0),
+        ("0° abduction, 30° external", 0.0, -30.0),
+    ];
+    for (label, abduction, rotation) in targets {
+        let q = capsule.pose(abduction, rotation)?;
+        let rate = (capsule.pose(abduction, rotation + 0.05)?
+            - capsule.pose(abduction, rotation - 0.05)?)
+            / (2.0 * 0.05_f64.to_radians());
+        let (fresh, fresh_balance) = membrane.joint_forces(skeleton, &q, None)?;
+        println!(
+            "{model:?} {label}: fresh start {:.3} N·m, E {:.4} J, {} iterations, states {:?}",
+            fresh.dot(&rate),
+            fresh_balance.energy,
+            fresh_balance.iterations,
+            fresh_balance.states
+        );
+        for (from_abduction, from_rotation) in [(60.0, -10.0), (30.0, 0.0)] {
+            let mut warm: Option<Vec<Vector3<f64>>> = None;
+            let steps = 40;
+            let mut last = None;
+            let mut restarts = 0;
+            for k in 0..=steps {
+                let t = f64::from(k) / f64::from(steps);
+                let a = from_abduction + t * (abduction - from_abduction);
+                let r = from_rotation + t * (rotation - from_rotation);
+                let qk = capsule.pose(a, r)?;
+                // A step whose carried balance stalls starts afresh, as the
+                // force element does; such restarts are counted.
+                let (forces, balance) = match membrane.joint_forces(skeleton, &qk, warm.as_deref())
+                {
+                    Ok(found) => found,
+                    Err(_) => {
+                        restarts += 1;
+                        match membrane.joint_forces(skeleton, &qk, None) {
+                            Ok(found) => found,
+                            // Neither balances: the step is skipped and the
+                            // next carried from the last that did.
+                            Err(_) if k < steps => continue,
+                            Err(error) => return Err(error.into()),
+                        }
+                    }
+                };
+                warm = Some(balance.positions.clone());
+                last = Some((forces, balance));
+            }
+            let (forces, balance) = last.ok_or("no step")?;
+            println!(
+                "  carried from {from_abduction}°/{from_rotation}°: {:.3} N·m, E {:.4} J, states {:?} \
+                 ({restarts} steps restarted)",
+                forces.dot(&rate),
+                balance.energy,
+                balance.states
+            );
+        }
     }
     Ok(())
 }

@@ -31,6 +31,8 @@ const PRONY: &str = include_str!("kernels/prony.cu");
 const RESIDENT: &str = include_str!("kernels/resident.cu");
 /// The arm's fibre laws at the Gauss points (lane GPU3).
 const FIBRE: &str = include_str!("kernels/fibre.cu");
+/// The contact terms (lane GPU4).
+const CONTACT: &str = include_str!("kernels/contact.cu");
 
 /// The compiled kernels.
 pub(crate) struct Kernels {
@@ -54,6 +56,15 @@ pub(crate) struct Kernels {
     pub(crate) symmetric_product: CudaFunction,
     pub(crate) add_identity: CudaFunction,
     pub(crate) block_product: CudaFunction,
+    pub(crate) obstacle_items: CudaFunction,
+    pub(crate) obstacle_energies: CudaFunction,
+    pub(crate) plane_items: CudaFunction,
+    pub(crate) plane_energies: CudaFunction,
+    pub(crate) contact_forces: CudaFunction,
+    pub(crate) contact_blocks: CudaFunction,
+    pub(crate) tether_items: CudaFunction,
+    pub(crate) tether_energies: CudaFunction,
+    pub(crate) add_slotted_blocks: CudaFunction,
 }
 
 /// The kernels for `device`, compiled on the first call; the same answer
@@ -69,7 +80,7 @@ pub(crate) fn kernels(device: &'static Device) -> Result<&'static Kernels, CudaE
 fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
     let code = super::nvrtc::compile(
         device.library_directory(),
-        &format!("{BRICKS}\n{PRONY}\n{RESIDENT}\n{FIBRE}"),
+        &format!("{BRICKS}\n{PRONY}\n{RESIDENT}\n{FIBRE}\n{CONTACT}"),
         "bricks.cu",
         device.capability(),
         &["--fmad=false"],
@@ -104,6 +115,15 @@ fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
         symmetric_product: function("symmetric_product")?,
         add_identity: function("add_identity")?,
         block_product: function("block_product")?,
+        obstacle_items: function("obstacle_items")?,
+        obstacle_energies: function("obstacle_energies")?,
+        plane_items: function("plane_items")?,
+        plane_energies: function("plane_energies")?,
+        contact_forces: function("contact_forces")?,
+        contact_blocks: function("contact_blocks")?,
+        tether_items: function("tether_items")?,
+        tether_energies: function("tether_energies")?,
+        add_slotted_blocks: function("add_slotted_blocks")?,
         _module: module,
     })
 }

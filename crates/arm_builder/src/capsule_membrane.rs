@@ -28,7 +28,8 @@
 
 use biomech_arm::capsule_membrane::CapsuleMembrane;
 use biomech_arm::definition::{
-    CapsuleMembraneDefinition, MembraneNodeDefinition, MembraneTriangleDefinition, Provenance,
+    CapsuleMembraneDefinition, MembraneFibreDefinition, MembraneNodeDefinition,
+    MembraneTriangleDefinition, Provenance,
 };
 use biomech_arm::Arm;
 use nalgebra::{DVector, Vector3};
@@ -57,6 +58,30 @@ pub struct RegionSpec {
     pub c1_mpa: f64,
     pub c2: f64,
     pub thickness_mm: f64,
+    /// Capsule round C2: the ratio of the tissue's tangent modulus along the
+    /// bands' axis to that across it, for the fibre-reinforced membrane.
+    #[serde(default)]
+    pub transverse_ratio: Option<f64>,
+    pub provenance: Vec<crate::girdle::ProvenanceSpec>,
+}
+
+/// `[girdle.capsule_membrane.fibre]` of `spec.toml` (capsule round C2): the
+/// fibre-reinforced membrane, built beside the isotropic one on the same
+/// ends, regions and joint volume.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FibreSpec {
+    /// Whether it acts in the assembled arm (in the isotropic membrane's
+    /// place, with the lines in `replaces` removed). Staged: off; it is then
+    /// written to `capsule-fibre-membrane.json`.
+    pub on: bool,
+    /// The posture it is built in.
+    pub construction_gh: PostureSpec,
+    /// Further meshes `[around, along]` whose torque the build report gives
+    /// beside the committed one (a convergence check; empty unless asked:
+    /// each slows the build).
+    #[serde(default)]
+    pub check_meshes: Vec<[usize; 2]>,
     pub provenance: Vec<crate::girdle::ProvenanceSpec>,
 }
 
@@ -87,6 +112,9 @@ pub struct MembraneSpec {
     pub joint_volume_ml: Option<f64>,
     pub regions: Vec<RegionSpec>,
     pub provenance: Vec<crate::girdle::ProvenanceSpec>,
+    /// Capsule round C2: the fibre-reinforced membrane.
+    #[serde(default)]
+    pub fibre: Option<FibreSpec>,
 }
 
 impl MembraneSpec {
@@ -305,6 +333,11 @@ pub struct Inputs<'a> {
     /// The meridians' strain in the construction posture, by humeral clock
     /// (interpolated from the lines'), as anchors `(clock, strain)`.
     pub strain_anchors: Vec<(f64, f64)>,
+    /// The construction posture as the specification states it.
+    pub posture: PostureSpec,
+    /// Capsule round C2: whether the triangles are fibre-reinforced along
+    /// their meridians (each region's `transverse_ratio`).
+    pub fibre: bool,
 }
 
 /// The built membrane and a description for the build report.
@@ -536,6 +569,25 @@ pub fn build(
                     Some((_, total)) => *total += area,
                     None => area_by_region.push((region.name.clone(), area)),
                 }
+                // Capsule round C2: the fibres run along the meridian, the
+                // line from the band's glenoid attachment to its humeral one
+                // (dekker2020's clocks), the axis along which moore2004 and
+                // moore2005 measured the longitudinal modulus.
+                let fibre = if inputs.fibre {
+                    let ratio = region.transverse_ratio.ok_or_else(|| {
+                        BuildError::Spec(format!(
+                            "[girdle.capsule_membrane] region `{}` needs `transverse_ratio` for \
+                             the fibre-reinforced membrane",
+                            region.name
+                        ))
+                    })?;
+                    Some(MembraneFibreDefinition {
+                        direction: meridian.map(round).into(),
+                        transverse_ratio: ratio,
+                    })
+                } else {
+                    None
+                };
                 triangles.push(MembraneTriangleDefinition {
                     nodes: corners,
                     c1: round(region.c1_mpa * 1e6),
@@ -543,20 +595,32 @@ pub fn build(
                     thickness: round(region.thickness_mm * 1e-3),
                     meridian: meridian.map(round).into(),
                     meridian_scale: round(scale),
+                    fibre,
                 });
             }
         }
     }
     let mut definition_provenance = provenance(&spec.provenance);
+    if inputs.fibre {
+        if let Some(fibre) = &spec.fibre {
+            definition_provenance.extend(provenance(&fibre.provenance));
+        }
+    }
     for region in &spec.regions {
         let mut entries = provenance(&region.provenance);
+        // The isotropic sheet has no transverse ratio.
+        entries.retain(|entry| inputs.fibre || entry.of != "transverse_ratio");
         for entry in &mut entries {
             entry.of = format!("region {}: {}", region.name, entry.of);
         }
         definition_provenance.extend(entries);
     }
     let definition = CapsuleMembraneDefinition {
-        on: spec.on,
+        on: if inputs.fibre {
+            spec.fibre.as_ref().is_some_and(|f| f.on)
+        } else {
+            spec.on
+        },
         replaces: spec.replaces.clone(),
         nodes,
         triangles,
@@ -577,12 +641,22 @@ pub fn build(
         .map(|(_, l, n)| n / l)
         .fold(f64::NEG_INFINITY, f64::max);
     let notes = vec![format!(
-        "Capsule membrane (capsule round C1, {}): {} meridians by {} segments, {} nodes ({} free), \
+        "Capsule membrane ({}, {}): {} meridians by {} segments, {} nodes ({} free), \
          {} triangles, {:.0} mm² in the construction shape ({}); built at {}° of glenohumeral \
          abduction and {}° of rotation (internal positive) against the scapula; natural length \
          over the path there {:.3} to {:.3}, {} meridians bowed out (largest {:.1} mm; common \
          inflation bow {:.2} mm), {} built shortened; the joint's cavity {:.2} mL{}.",
-        if spec.on { "on" } else { "staged, off" },
+        if inputs.fibre {
+            "fibre-reinforced, capsule round C2"
+        } else {
+            "isotropic, capsule round C1"
+        },
+        if (inputs.fibre && spec.fibre.as_ref().is_some_and(|f| f.on)) || (!inputs.fibre && spec.on)
+        {
+            "on"
+        } else {
+            "staged, off"
+        },
         around,
         along,
         around * (along + 1),
@@ -594,8 +668,8 @@ pub fn build(
             .map(|(n, a)| format!("{n} {:.0}", a * 1e6))
             .collect::<Vec<_>>()
             .join(", "),
-        spec.construction_gh.abduction,
-        spec.construction_gh.rotation,
+        inputs.posture.abduction,
+        inputs.posture.rotation,
         shortest,
         longest,
         bowed_count,

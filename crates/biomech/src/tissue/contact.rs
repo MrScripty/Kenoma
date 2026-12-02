@@ -694,6 +694,13 @@ impl Smooth<ObstacleContact<'_>> {
 }
 
 impl EnergyTerm for Smooth<ObstacleContact<'_>> {
+    fn device_contact(&self) -> Option<super::system::DeviceContact<'_>> {
+        Some(super::system::DeviceContact::Obstacle {
+            contact: &self.0,
+            multipliers: &[],
+        })
+    }
+
     fn accumulate(
         &self,
         x: &[Vector3<f64>],
@@ -760,6 +767,13 @@ impl Augmented<'_, Smooth<ObstacleContact<'_>>> {
 }
 
 impl EnergyTerm for Augmented<'_, Smooth<ObstacleContact<'_>>> {
+    fn device_contact(&self) -> Option<super::system::DeviceContact<'_>> {
+        Some(super::system::DeviceContact::Obstacle {
+            contact: &self.contact.0,
+            multipliers: self.multipliers,
+        })
+    }
+
     fn accumulate(
         &self,
         x: &[Vector3<f64>],
