@@ -104,3 +104,27 @@ The moving girdle is part of the model. Compared like for like, about the glenoh
 - A strength test measures the moment about the glenohumeral joint, and the model compares that. With the girdle moving the shoulder's strength averages 1.07 of young men's in sixteen directions and 0.68 and 1.12 of four studies' men pooled; three cuff moment arms with the wrong sign, its strength against Holzbaur's men and a calibrated capsule are among the reasons the moving girdle is built but not the default.
 
 **Next:** [Fitting the arm to a person](scaling.md) asks how the model is made someone else's size.
+
+## The capsule against its measured range (1 December 2026)
+
+Since capsule round C1 the capsule has two more checks, and a second model.
+
+**The checks.** [Southgate et al. 2009](../appendix/sources.md#southgate2009) turned eight shoulders with every muscle removed, so that only the capsule held them. They applied ±1 N·m about the humerus's long axis at 0, 30, 60 and 90° of abduction. The capsule let the joint turn through a wide range before it held 1 N·m: 118 ± 22° in all with the arm down, 93 ± 50° at 90°.
+
+**The lines fail them.** The lines' factor of 12.10 buys the 3 N·m of [Moore et al. 2010](../appendix/sources.md#moore2010) at one posture and makes the capsule too stiff almost everywhere else.
+- With the arm down, the lines' range is 53.9° (two standard deviations would allow 74°).
+- At 90° the range is 13.5°, and it lies wholly on the outward side: the factor also scales the posterior lines.
+- Eight of the twelve readings are more than two standard deviations away. The factor asks the lines for more cross-section than the whole sleeve has, so the failure is no surprise ([The model's limits](limits.md)).
+
+**A membrane, staged.** The capsule was built as one sheet of 2,592 triangles between the lines' measured ends. Each region has the measured law and the pooled measured thickness (1.3 to 2.0 mm; [Itoi et al. 1993](../appendix/sources.md#itoi1993caps), [Ciccone et al. 2000, abstract](../appendix/sources.md#ciccone2000), [Nourissat et al. 2024](../appendix/sources.md#nourissat2024)), with no factor.
+- The sheet wrinkles rather than carrying compression, and slides on the head.
+- It is built in Moore's strain-free posture. Each meridian has the slack the lines' measured taut postures give it, and the sheet is bowed out until the joint holds the 23.15 mL measured by MR arthrography in 21 people ([Güçlü et al. 2024](../appendix/sources.md#guclu2024)).
+
+It meets Moore's point without a fit: 3 N·m at 49° against 52 to 57°. But it fails everywhere else, too stiff in the other way:
+- With the arm at the side it holds 26 N·m against turning;
+- it has no slack range with the arm down;
+- its range at 30° is 37° against 140 ± 31°.
+
+A sheet with the same stiffness in every direction resists the twist the capsule goes through between postures. The real capsule is folded where it is slack, and its fibres run in set directions. Neither is in this sheet. So the membrane stays off (`[girdle.capsule_membrane]`), and the lines stay, flagged, until the capsule's fibre directions and its inflated shape are measured.
+
+- **Predict, then check.** Will a sheet built to be just slack at one posture be slack at another? Here it is not: at 30° of abduction it stores 0.04 J, at rest 12 J.
