@@ -17,6 +17,15 @@ forearm's own cross-fibre ratio is now the default** (section 4).
 Timings are at 45 W on a machine shared with another repository's builds and other lanes' workspace runs (cargo `-j 2`,
 one run at a time). Costs are given by counts; wall times only show what was feasible.
 
+## Summary
+
+| Task | Outcome |
+|---|---|
+| 1. UA_A's section twice as stiff | **Traced, not fixed.** The fascia's resting tension is not it (unstretched: 316 against 301). The septa with the fascia close the front compartment; in plane strain the nearly incompressible muscle cannot flow along the limb, so the closed section is stiff (no septa 561, inside; no fascia either 753). Judged a fault of the plane-strain reading; the 3-D section (44,520 nodes) did not finish in 4 h. Nothing measured supports a change; **UA_A stays a failure (301 against 591 ± 208)** |
+| 2. The probe across the limb | MULTIS held the probe freehand on a marked line (`multis-wiki-invivo`, `neumann2018`, `doherty2022`). A free frictionless probe slides off the limb, from the first touch or from the preload: **the held probe is the like-for-like one**. The probe's own axes identified (x across the limb, from MULTIS's meshes and the trials' moments): the trials' side force across the limb is 0.09 / 0.07 / 0.25 / 0.26; the model's 0.26 / 0.15 / 0.27 / 0.23 (forearm matches, upper arm 2–3 ×) |
+| 3. The arm's own layer slide | **Faulty in the arm, from the first balance**: held planes drift 1.9 mm, the layers cross by up to 3.8 mm (0° after extension). ST7's fix added to the solver (`add_searched_layer_slide`, `LayerGuard`) and staged in the sleeve: the searched tie holds one way, but **with the guard the arm's first balance is not found** (with or without `folds`, which stays opt-in). The rotation measurement is written, not run; the skin's curl not run. **The skin cannot become a default yet** |
+| 4. The staged forearm-ratio curl | Run after T24: **met every check** (0.10° off, contacts 0.40 / 0.69 / 0.70 mm, work +0.0001 J, BA/BL 1.31, BR/BL 0.76). **The forearm ratio is now the default**, label kept; the default curl re-recorded with it |
+
 ## 1. Why the front of the upper arm's section is twice as stiff as the trials (task 1)
 
 ### 1.1 The candidates, one at a time (`out/ua_a.txt`)
@@ -289,7 +298,35 @@ Log: `out/staged_curl_full.txt`. *Measured*, against T24's recorded default:
 
 ## 7. Checks
 
-(filled in below)
+**Workspace tests:** measure profile, `--no-fail-fast`, `--test-threads=4`, `-j 2`, at `90c60fcc` (T24 merged and the
+forearm ratio the default): **1,580 passed, 60 failed, 152 ignored**. The 60 failures are, by name, exactly T24's 56
+plus the four its second merge brought (`atlas_forearm::the_biceps_path_length_is_continuous_past_the_radius_shafts_end`,
+three `shoulder_sites` tests): **no test changed verdict** with this round's changes or with the new default. T24 counted
+1,582 / 60 / 151 with `--features biomech/parallel`; the one more ignored is this round's new rotation measurement.
+- **This round's soft-tissue failures, both honest and unchanged in verdict:**
+  `soft_tissue_probe::the_probe_section_matches_each_sites_measured_compliance` (T-F3, plane strain), still outside only
+  on LA_A's uncounted floor; with the forearm ratio the default it now reads LA_A 260.1 and LA_P 293.9 mm/MPa (was
+  293.7 and 351.0), UA_A 525.4 and UA_P 1,002.5 unchanged; and ST4's `tissue_fat_pads` pads test.
+- **Within the passing tests:** the replay, bone-strain and nerve tests that read the committed curl pass on the new
+  recording.
+- **New and passing:** none needed a new standing test: the monitor is exercised by the probe block's standing test
+  (`Block::crossed_anywhere` now runs through `SharedInterface::health`), and the default item by
+  `tissue_defaults`'s test (extended: the default's own form is replaced by a named item). **New, ignored:**
+  `tissue_soft::measure_the_membranous_layer_through_the_forearms_rotation`.
+
+After merging the base again (`5d0dcff8`: defaults D1, capsule C1; no default tissue file changed, D1 section 4) the
+touched tests were re-run (`biomech_arm --lib`, `soft_tissue_probe`, `soft_tissue_slip`, `bone_strain`, `nerves`,
+`tissue_soft`, `muscle_transverse_swe`): the same verdicts (the pads test, T-F3's plane-strain test and the two
+Mihata nerve tests fail, as on the base; the recorded-curl tests pass). The full workspace was not run again.
+
+**Other checks:**
+- Clippy (`biomech`, `biomech_arm`, all targets, measure profile, `-D warnings`): clean (after a type alias in
+  `tissue_soft.rs`). rustfmt on the changed files.
+- `arm_builder --check` and `--volume --check`: pass.
+- `sources.py check`: 2,651 ok.
+- `./book/build.sh`: built (its warning is the generated `appendix/sources.md`'s, as before).
+- `labcheck`: 113 laboratories, 0 failed.
+- Proofs not touched.
 
 ## 8. Sources and files
 
