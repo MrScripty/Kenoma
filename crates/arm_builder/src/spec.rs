@@ -453,6 +453,12 @@ pub struct MuscleSpec {
     /// one atlas surface (`muscle_parts.rs`). `None` is the whole muscle.
     #[serde(default)]
     pub part: Option<PartSpec>,
+    /// Own-mesh stage 10: the part arises along a line of origins on the
+    /// trunk, drawn as several lines that share its force (a fan), each
+    /// from a measured origin to the one insertion. Built only when its
+    /// `[shoulder_sites]` stage is on; it replaces the origin.
+    #[serde(default)]
+    pub fan: Option<FanSpec>,
     /// Shoulder round 6: this muscle is one of several drawn as separate
     /// atlas surfaces that make up one measured muscle (the deltoid's three
     /// parts), and takes its measured share of their cross-section
@@ -483,6 +489,44 @@ impl Spec {
         self.muscles.retain(|m| m.staged.is_none());
         Ok(())
     }
+}
+
+/// Own-mesh stage 10: a muscle part's origins as several lines from the
+/// trunk to its insertion (`MuscleSpec::fan`).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FanSpec {
+    /// The `[shoulder_sites]` stage that builds the fan.
+    pub stage: String,
+    /// The bone the origins lie on (`[bones]`).
+    pub bone: String,
+    /// The frame the lines' origins are given in.
+    pub frame: FanFrame,
+    /// Each line's origin from the jugular notch, as shares of the thorax's
+    /// breadth |IJ − AC| along the frame's three axes. The lines share the
+    /// force equally.
+    pub lines: Vec<[f64; 3]>,
+    /// `measured`, `derived` or `judged`.
+    pub kind: String,
+    /// Registry ids.
+    pub source: String,
+    /// The subjects: number, sex (always), age and method.
+    pub subjects: String,
+    pub note: String,
+}
+
+/// The frames a fan's origins are given in, both from the jugular notch IJ
+/// and scaled by |IJ − AC| (`tools/research/ownmesh10/pect_fan.py`).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum FanFrame {
+    /// The deposit's thorax axes (`veeger2024-4tu`): right, up, back, laid
+    /// on the world's axes (the atlas stands upright, as the specimens did).
+    Thorax,
+    /// Along the line from IJ to the acromioclavicular centre; up, the
+    /// world's up made square to it; back, square to both (along × up). It
+    /// carries origins on the clavicle across shoulders held higher or lower.
+    Clavicle,
 }
 
 /// One part of a broad muscle drawn as one atlas surface (shoulder round

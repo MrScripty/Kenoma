@@ -218,9 +218,44 @@ impl CoupledTissue {
         )?)
     }
 
-    /// Holds `interface` as one of body `body`'s slides on itself.
+    /// Removes every slide of layer body `body` on itself (soft-tissue round
+    /// ST9: the membranous layer's bond through the first balance, before
+    /// its slide is paired where that balance left it,
+    /// `biomech_arm::tissue_soft::release_membranous`). The energy they
+    /// stored in the present shape is taken into
+    /// [`Self::augmentation_energy`], as a renewal of held planes is: the
+    /// energy function changes, not the shape. Returns how many were
+    /// removed.
+    pub fn remove_layer_slides(&mut self, body: usize) -> Result<usize, CoupledError> {
+        let count = self.bodies.len();
+        if body >= count || !self.layers.iter().any(|(b, _)| *b == body) {
+            return Err(CoupledError::UnknownBody { body, count });
+        }
+        let group_index = self.place[body].0;
+        let before = self.slides.len();
+        let mut stored = 0.0;
+        for slide in self
+            .slides
+            .iter()
+            .filter(|slide| slide.membrane == body && slide.onto == body)
+        {
+            stored += slide_energy(&slide.interface, &self.groups[group_index].x)?;
+        }
+        self.slides
+            .retain(|slide| !(slide.membrane == body && slide.onto == body));
+        self.augmentation_energy -= stored;
+        *lock(&self.factorisations[group_index]) = Factorisation::default();
+        Ok(before - self.slides.len())
+    }
+
+    /// Holds `interface` as one of body `body`'s slides on itself; the
+    /// energy it stores in the present shape (none at a build, where it is
+    /// paired) is taken into [`Self::augmentation_energy`].
     fn push_layer_slide(&mut self, body: usize, interface: SharedInterface) {
         let group_index = self.place[body].0;
+        if let Ok(stored) = slide_energy(&interface, &self.groups[group_index].x) {
+            self.augmentation_energy += stored;
+        }
         self.slides.push(Slide {
             membrane: body,
             onto: body,
@@ -267,4 +302,16 @@ impl CoupledTissue {
         }
         Ok(())
     }
+}
+
+/// The energy `interface` stores at `x`, joules.
+fn slide_energy(interface: &SharedInterface, x: &[Vector3<f64>]) -> Result<f64, SolidError> {
+    let mut gradient = vec![Vector3::zeros(); x.len()];
+    crate::tissue::system::EnergyTerm::accumulate(
+        interface,
+        x,
+        &mut gradient,
+        None,
+        crate::tissue::solid::Curvature::Exact,
+    )
 }

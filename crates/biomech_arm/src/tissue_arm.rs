@@ -2738,7 +2738,14 @@ impl TissueArm {
             .tissue
             .hold(skeleton, q, &self.activations(activations));
         self.tissue.settings.newton.max_iterations = usual;
-        Ok((in_bone, in_body, outcome?))
+        let load = outcome?;
+        // The skin sleeve's membranous slide, bonded through this balance
+        // (`membranous:settled`, soft-tissue round ST9), is paired where it
+        // left the layers.
+        if let Some(facts) = self.soft.skin.as_mut() {
+            crate::tissue_soft::release_membranous(&mut self.tissue, facts)?;
+        }
+        Ok((in_bone, in_body, load))
     }
 
     /// How far the surface of body `a`, outside its attachment zones, lies

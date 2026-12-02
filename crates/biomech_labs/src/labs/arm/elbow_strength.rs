@@ -61,7 +61,11 @@ const BAR_HALF_HEIGHT: f64 = 0.016;
 /// The arm is drawn small above the chart to show the posture: this fraction
 /// of life size, with its shoulder at this point of the scene.
 const FIGURE_SIZE: f64 = 0.6;
-const FIGURE_SHOULDER: [f64; 3] = [0.16, 0.45, 0.0];
+/// Own-mesh stage 10: 0.05 lower (0.45 before), so that pectoralis major's
+/// lines from their measured origins on the clavicle, which reach higher
+/// than the one atlas origin did, stay inside the view at the largest
+/// figure.
+const FIGURE_SHOULDER: [f64; 3] = [0.16, 0.40, 0.0];
 /// The two lines that say what the figure shows, centred here, one row apart.
 const POSTURE_TEXT: [f64; 2] = [1.08, 0.3];
 /// The view of the chart in a view as wide as the book's.
@@ -95,7 +99,9 @@ const NARROW_ROW_SPACING: f64 = 0.104;
 const NARROW_HEADING_SPACING: f64 = 0.1;
 /// The figure's shoulder, and the first line of what the figure shows,
 /// below the lowest the hand reaches at the largest stature.
-const NARROW_FIGURE_SHOULDER: [f64; 3] = [0.38, -0.12, 0.0];
+/// Own-mesh stage 10: 0.03 lower (-0.12 before), for the same reason as
+/// `FIGURE_SHOULDER`.
+const NARROW_FIGURE_SHOULDER: [f64; 3] = [0.38, -0.15, 0.0];
 const NARROW_POSTURE_TEXT: [f64; 2] = [NARROW_MIDDLE, -0.6];
 /// From one line of text to the next, where a line has no bar below it.
 const NARROW_LINE_SPACING: f64 = 0.085;

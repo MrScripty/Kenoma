@@ -336,3 +336,77 @@ fn a_prestretched_sleeve_presses_by_laplace_and_slides_where_frictionless() -> T
     assert!(slips[2] < bond_give, "{slips:?} against p / k {bond_give}");
     Ok(())
 }
+
+/// Soft-tissue round ST9: a layer body's slides on itself are removed and
+/// paired again in the present shape (the skin sleeve's membranous layer,
+/// bonded through the arm's first balance and then let slide,
+/// `biomech_arm::tissue_soft::release_membranous`). Two coincident sheets
+/// of the sleeve's nodes on one layer body: the bond, then the searched tie
+/// with its guard, each paired node for node; removing them changes the
+/// stored energy by nothing in the shape they were paired in; a body that
+/// is not a layer body is refused.
+#[test]
+fn a_layer_bodys_slides_are_removed_and_paired_again() -> TestResult {
+    use biomech::tissue::coupled::LayerGuard;
+    let mut tissue = CoupledTissue::new(vec![cylinder()?], Vec::new(), &[], &[], settings())?;
+    let mut sheet = Vec::new();
+    for ring in 0..RINGS {
+        for around in 0..RING {
+            let angle = 2.0 * PI * around as f64 / RING as f64;
+            sheet.push(Vector3::new(
+                RADIUS * angle.cos(),
+                RADIUS * angle.sin(),
+                LOWEST + STEP * ring as f64,
+            ));
+        }
+    }
+    let count = sheet.len();
+    let mut corners = Vec::new();
+    for ring in 0..RINGS - 1 {
+        for around in 0..RING {
+            let (a, b) = (node(ring, around), node(ring, around + 1));
+            let (c, d) = (node(ring + 1, around + 1), node(ring + 1, around));
+            corners.push([a, b, c]);
+            corners.push([a, c, d]);
+        }
+    }
+    let nodes: Vec<Vector3<f64>> = sheet.iter().chain(&sheet).copied().collect();
+    let body = membrane_body::body(nodes, Vec::new())?;
+    let layer = tissue.add_layer_body(body, Vec::new(), 0, &[])?;
+    let areas = membrane_body::node_areas(&sheet, &corners);
+    // The upper sheet's nodes (count + v) on the lower sheet's triangles,
+    // and the lower's nodes against the upper's triangles turned down.
+    let upper: Vec<(usize, f64)> = (0..count).map(|v| (count + v, areas[v])).collect();
+    let lower: Vec<(usize, f64)> = (0..count).map(|v| (v, areas[v])).collect();
+    let turned: Vec<[usize; 3]> = corners
+        .iter()
+        .map(|t| [t[0], t[2], t[1]].map(|v| count + v))
+        .collect();
+    let before = tissue.augmentation_energy();
+    let bonded =
+        tissue.add_layer_slide(layer, &upper, &corners, InterfaceLaw::Bonded, 0.5 * STEP)?;
+    assert_eq!(bonded, count);
+    assert_eq!(tissue.remove_layer_slides(layer)?, 1);
+    let paired = tissue.add_searched_layer_slide(
+        layer,
+        &upper,
+        &corners,
+        InterfaceLaw::Sliding(Tangential::loose_tissue()),
+        true,
+        Some(LayerGuard {
+            lower: &lower,
+            upper: &turned,
+            depth: 50e-6,
+        }),
+    )?;
+    assert_eq!(paired, (count, count));
+    assert_eq!(tissue.slide_health()?.len(), 2);
+    assert_eq!(tissue.remove_layer_slides(layer)?, 2);
+    assert!(tissue.slide_health()?.is_empty());
+    assert!((tissue.augmentation_energy() - before).abs() < 1e-15);
+    assert!(
+        tissue.remove_layer_slides(0).is_err(),
+        "the cylinder is no layer body"
+    );
+    Ok(())
+}

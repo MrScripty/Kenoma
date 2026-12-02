@@ -244,4 +244,15 @@ fn scale_muscle(muscle: &mut MuscleDefinition, length: f64, mass: f64) {
     for wrap in &mut muscle.wraps {
         scale_surface(&mut wrap.surface, length);
     }
+    // The paths counted in its length (own-mesh stage 10: a fan's other
+    // lines; a tendon network's branches) are lengths too.
+    for part in &mut muscle.parts {
+        part.offset *= length;
+        for point in &mut part.points {
+            scale3(&mut point.at, length);
+        }
+        for wrap in &mut part.wraps {
+            scale_surface(&mut wrap.surface, length);
+        }
+    }
 }

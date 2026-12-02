@@ -139,6 +139,17 @@ The lab opens with steps of 20 ms. Each press of **Step** halves the step and co
 4. **Read the second plot.** It counts the decimal places of the angle that each rule has right. Each halving is worth 0.3 of a place to a first-order rule, 0.6 to TR-BDF2 and 1.2 to Runge–Kutta 4.
 5. **A different swing.** Set the starting angle to 170°, nearly upside down, and halve five times. The errors are different and the factors are the same: 1.99 and 2.01 for the two Euler rules, 4.00 for TR-BDF2 and 15.9 for Runge–Kutta 4.
 
+## Faults caught before they became readings
+
+A check of the solver's own state, read before any number is compared with a measurement, catches faults that no comparison would. The skin-and-fat probe of the soft-tissue rounds gives four worked examples ([Skin, fat and the bursae](../arm/skin-and-fat.md)).
+
+- **Read the crossing everywhere** (soft-tissue rounds ST6 and ST7). Two layers of fat that slide on each other must never pass through each other. A check that the layers have not crossed, made over the whole section rather than along the probe's centre line, found the superficial fat passing through the deep fat before any compliance was read; read only on the centre line it had looked clean.
+- **A held plane has no curvature** (ST7). Each point of one layer was held on a fixed plane through the nearest point of the other, renewed once a step. For a frictionless slide the surface's curve is the only thing that holds a point in place, and a plane has none, so the points drifted off.
+- **The Gauss–Newton stiffness leaves out a faceted surface's folds** (ST7). The nearest point searched afresh at every iteration kept the layers together, but the solver crawled: a surface of triangles bends only at their edges, and the stiffness it was given left that bend out. With it, each press reaches its peak in about thirty steps.
+- **A tie one way lets the other face through** (ST7). Holding one layer's nodes on the other's surface did not keep the other's nodes out; a contact the other way does.
+- **A free probe slides off a convex limb** (ST8). Pressed with nothing holding it sideways, a frictionless probe on a rounded limb slides off: there is no balance to find. MULTIS's operators held the probe on a line drawn on the skin, so the model's probe is held on its line, like for like.
+- **Two faceted surfaces cannot be guarded both ways** (ST9). Tied one way and guarded against crossing the other, two surfaces of flat triangles are over-constrained once they slide far enough. Slid by $s$ round a limb of radius $R$ on triangles $h$ across, the far surface's corner stands about $s(h - s)/2R$ out of the tied surface's chord (derived), so a guard of $\delta$ is breached once $s$ passes about $2R\delta/h$: with $R$ = 35 mm, $h$ = 6.9 mm and the guard's 50 μm, about half a millimetre. The solver then cannot balance. The cure is to tie the corners of one surface on the triangles of the other and to guard nothing; contact mechanics makes the stiffer, convex side the master.
+
 ## What this model leaves out
 
 - **How uncertain the inputs are.** The checks above take the model's inputs as given. A muscle's strength and a tendon's slack length are themselves measurements with a spread, and that spread passes through the model into its results. Following it through is a study of its own ([Thacker et al. 2004, section 4.4](../appendix/sources.md#thacker-2004)); [What the model leaves out](../arm/limits.md) lists what is known to matter for the arm.
@@ -153,5 +164,6 @@ The lab opens with steps of 20 ms. Each press of **Step** halves the step and co
 - A proof covers every input of an equation and says nothing about the program, so each proved property is also tried on the program at many inputs.
 - Published measurements are the only check against a body. The arm model matches most of them within the spread of people and misses some, and a measurement used to set one of the model's numbers no longer counts as a check.
 - Halving the step should divide a rule's error by two to the power of its order. It is a check anyone can run.
+- Checks of the solver's own state, such as whether two layers have crossed anywhere, catch faults before they become readings: a held plane with no curvature, a stiffness that leaves out a faceted surface's folds, a tie that holds one way, a probe free to slide off, and a guard two faceted surfaces cannot meet.
 
 **Next:** a solver can be verified and still give two runs that disagree. How large a difference is the model's own spread? [When two runs disagree](two-runs.md).

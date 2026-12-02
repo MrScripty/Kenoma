@@ -94,7 +94,7 @@ A part becomes the default only once its check passes. That curl failed its cont
 - **The forearm's body on the volume's surfaces.** The bodies built on the labelled volume's shared surfaces (an option) are still the elbow's nine: the forearm body is pushed out of the atlas's bodies, not the volume's.
 - **Stretching tendons.** The 21 have rigid tendons, as in the controller's line model.
 - **Their strength from their bodies.** Their peak forces are the line model's, not the bodies' rule of volume.
-- **Their own joints.** In the tissue curl only the elbow moves; the lines' moments about the forearm's turn, the wrist and the grasp are carried by held joints.
+- **Their own joints.** In the tissue curl only the elbow moves; the lines' moments about the wrist and the grasp are carried by held joints. The forearm's turn is held still in the skeleton the tissue moves on, but since tissue round 22 the controller balances it: the muscles that turn the forearm must supply its moment, as Naito's people's did, where before a support did ([Many muscles, one joint](../muscle/load-sharing.md)).
 
 ## Summary
 
