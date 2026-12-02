@@ -86,7 +86,8 @@ pub struct SoftParts {
 
 /// How the sleeve's membranous layer pairs the superficial fat's nodes with
 /// the deep fat's surface (soft-tissue round ST8): `membranous:held`,
-/// `membranous:searched` or `membranous:folds` in [`SoftParts::parse`].
+/// `membranous:searched`, `membranous:folds` or `membranous:unguarded` in
+/// [`SoftParts::parse`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MembranousPairing {
     /// ST4's: each point held against the plane through its closest point,
@@ -98,8 +99,9 @@ pub enum MembranousPairing {
     /// deep fat kept from passing up through the superficial fat by a
     /// frictionless guard beyond [`MEMBRANOUS_GUARD`]. With `folds`, also
     /// the tied normal's stiffness at the faceted surface's folds
-    /// (`SharedInterface::folds`, opt-in).
-    Searched { folds: bool },
+    /// (`SharedInterface::folds`, opt-in). Without `guard` the deep fat is
+    /// not guarded (a sensitivity, `membranous:unguarded`).
+    Searched { folds: bool, guard: bool },
 }
 
 impl Default for SoftParts {
@@ -135,10 +137,22 @@ impl SoftParts {
                 "none" => parts = Self::default(),
                 "membranous:held" => parts.membranous = MembranousPairing::Held,
                 "membranous:searched" => {
-                    parts.membranous = MembranousPairing::Searched { folds: false }
+                    parts.membranous = MembranousPairing::Searched {
+                        folds: false,
+                        guard: true,
+                    }
                 }
                 "membranous:folds" => {
-                    parts.membranous = MembranousPairing::Searched { folds: true }
+                    parts.membranous = MembranousPairing::Searched {
+                        folds: true,
+                        guard: true,
+                    }
+                }
+                "membranous:unguarded" => {
+                    parts.membranous = MembranousPairing::Searched {
+                        folds: true,
+                        guard: false,
+                    }
                 }
                 other => {
                     let percent = other.strip_prefix("pads:")?.parse().ok()?;
@@ -772,7 +786,7 @@ pub(crate) fn add_skin(
             InterfaceLaw::Sliding(MEMBRANOUS_LAYER),
             half,
         )?,
-        MembranousPairing::Searched { folds } => {
+        MembranousPairing::Searched { folds, guard } => {
             // The guard: the deep fat's top nodes against the superficial
             // fat's bottom, turned toward them.
             let guarded: Vec<(usize, f64)> = deep_top
@@ -792,7 +806,7 @@ pub(crate) fn add_skin(
                     &lower,
                     InterfaceLaw::Sliding(MEMBRANOUS_LAYER),
                     folds,
-                    Some(LayerGuard {
+                    guard.then_some(LayerGuard {
                         lower: &guarded,
                         upper: &turned,
                         depth: MEMBRANOUS_GUARD,

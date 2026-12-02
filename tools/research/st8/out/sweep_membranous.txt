@@ -31,3 +31,14 @@ with 12°: tissue moment +0.2511 N·m; deepest in bone 0.13 mm, between bodies 0
     membranous layer: largest slip 7.15 mm; held planes' drift 0.729 mm, 0 unpaired; crossed 0.361 mm (superficial through deep) and 2.644 mm (deep through superficial) — FAULT (read in 0.1 s)
 == TISSUE_SOFT=skin,membranous:searched TISSUE_SOFT_BASELINE=off TISSUE_SWEEP=0,55,110 TISSUE_SWEEP_STEP=5 RAYON_NUM_THREADS=4 (2026-12-02T01:36:36Z)
 with the skin and fat, as built: membranous layer: largest slip 0.00 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.000 mm (superficial through deep) and 0.000 mm (deep through superficial) (read in 0.1 s)
+Error: Tissue(NotConverged { bodies: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], iterations: 81, residual: 9.984441434579894, at: [0.09104912872145506, 1.0507885872393619, 0.25057246220332546] })
+error: test failed, to rerun pass `-p biomech_arm --test tissue_soft`
+== TISSUE_SOFT=skin,membranous:folds TISSUE_SOFT_BASELINE=off TISSUE_SWEEP=0,55,110 TISSUE_SWEEP_STEP=5 RAYON_NUM_THREADS=4 (2026-12-02T01:53:27Z)
+with the skin and fat, as built: membranous layer: largest slip 0.00 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.000 mm (superficial through deep) and 0.000 mm (deep through superficial) (read in 0.1 s)
+Error: Tissue(NotConverged { bodies: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], iterations: 71, residual: 4.484183934328106, at: [0.0837981720550185, 1.0368882485621072, 0.19510027602960364] })
+error: test failed, to rerun pass `-p biomech_arm --test tissue_soft`
+== TISSUE_SOFT=skin,membranous:unguarded TISSUE_SOFT_BASELINE=off TISSUE_SWEEP=0,55,110 TISSUE_SWEEP_STEP=5 RAYON_NUM_THREADS=4 (2026-12-02T02:09:54Z)
+with the skin and fat, as built: membranous layer: largest slip 0.00 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.000 mm (superficial through deep) and 0.000 mm (deep through superficial) (read in 0.0 s)
+with the skin and fat: first balance at 12.0° (905 s); before it, deepest in bone 3.60 mm, between bodies 1.14 mm
+    membranous layer: largest slip 7.57 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 0.004 mm (superficial through deep) and 2.872 mm (deep through superficial) — FAULT (read in 0.1 s)
+== stopped by hand after the first balance (PID 3132345) to run task 4's curl (2026-12-02T02:28:03Z)
