@@ -902,6 +902,18 @@ Listed, not sent. Stage 5 ran every check on the mean bones beside the default. 
 | medium | A CT study of the olecranon fossa's depth, by sex (stage 4a's request, kept) | The mean humerus's fossa against measurement: the olecranon's stop (0° on the set) and T4k (blocker 7) | OM5 4 | literature search |
 | medium | The biceps tendon's course round the proximal radius in pronation, MRI or cadaver | Where a shaft wrap should hand the path on, so that the path neither jumps nor cuts the bone (blocker 2) | OM5 3.2 | literature search |
 
+### 1.OM6 From own-mesh stage 6 (blockers 1–6 of the mean-bones set, worked on the variant; `ownmesh-stage6.md`)
+
+Listed, not sent. Blockers 1 and 2 (in the default, staged) were cleared; 5 was placed by its rules and traded one measured check for another; 3, 4 and 6 were traced.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | `keener2010` full text: the triceps tendon's thickness over the olecranon's tip and along its insertion, with sex | Whether half the tendon at its insertion (6.8 mm) is the offset of its line over the tip, the input that puts E4's rule above Murray's arms on a donor-mean olecranon (blocker 3) | OM6 3 | library |
+| high | A study giving the olecranon's depth behind the trochlea and the triceps's moment arm in the same arms, by sex (literature search) | A like-for-like test of E4's rule across olecranon sizes; whether its default pass rests on the atlas's short olecranon (blocker 3) | OM6 3 | literature search |
+| medium | `callaway1997` full text: the anterior bundle's cut gain in valgus at each flexion angle, with its spread and the donors' sex | A band for the cut gain at 120° (the set 0.46°, the test's floor 0.5°, the second-hand mean 3.0°) (blocker 6) | OM6 6 | library |
+| medium | An MRI study of the biceps tendon's turn about the radius through pronation at several elbow angles, by sex (widening 1.OM5's request) | The winding the biceps keeps on the radius's shaft, for the set's winding window (new blocker 2a) | OM6 2.3 | literature search |
+| medium | The cubital tunnel's place (Osborne's band) against the medial epicondyle and the olecranon's tip, by sex (literature search) | The ulnar nerve's held offset behind the elbow, which the judged midpoint sets and which decides both Mihata's strain (passes on the set) and Novak's excursion (now fails on it) (blocker 5) | OM6 5 | literature search |
+
 ### 1.R54a From research lane R54a (measured shoulder attachment sites and the capsule's humeral attachments; `r54a-shoulder-insertions-capsule.md`)
 
 All listed, not sent.
@@ -915,6 +927,17 @@ All listed, not sent.
 | medium | Momma D et al. (2018) (`momma2018`): the capsule widths per shoulder with sex (4 M, 7 F donors) | [10.1186/s40634-018-0134-8](https://doi.org/10.1186/s40634-018-0134-8) | Sexed capsule attachment widths, which set the capsule ends' distance beyond the margin | R54a 3.3 | authors |
 | medium | Mochizuki 2008, Curtis 2006, Nimura 2012, Arai 2008 (`mochizuki2008`, `curtis2006`, `nimura2012`, `arai2008`): full texts | | The cuff's positions against the margin, the bicipital groove and the tuberosities' facets in full text (abstracts only now) | R54a 1, 3.3 | library |
 | low | Reading task (own): the labels of the six glenohumeral ligament trusses in Klein Breteler's scanned report (`kleinbreteler1996`, 95 image pages) | | One man's measured capsule ends, labelled, in the same file as his muscle sites | R54a 3.4 | a proposed lane |
+
+### 1.OM7 From own-mesh stage 7 (the shoulder's measured sites and capsule ends, staged; `ownmesh-stage7.md`)
+
+All listed, not sent. R54a's requests (1.R54a) stand; these are what the build added.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Literature search, then a lane: shoulder attachment centroids of women, from bony landmarks (GH, the epicondyles; AA, TS, AI) | Every female mean of the staged sites rests on the Delft deposit's two women (`veeger2024-4tu`), and the biceps heads' on none; a sexed sample would let the sexes be weighted on more than two specimens | OM7 2 | literature search |
+| high | A measurement of the teres minor's and the inferior subscapularis's tendon course from the cuff to their insertions on the humeral neck (MRI or dissection, with the arm's posture) | The measured insertions lie on the neck, inside the head's sphere (teres minor 3.2 mm on the atlas, 3.7 on the mean bone); a sphere about the head cannot carry such a line, which then flexes the arm against Ackland's sign. The course would say which surface the tendon wraps | OM7 3.1 | literature search |
+| medium | The coracoid's tip and the conjoint tendon's centre against AA, TS and AI on CT, by sex | The deposit's three men put the short head 9.5 mm below AA; the atlas coracoid has no bone there (the site lands 9.5 mm from its place, z +4.5); a sexed CT sample would say whether the atlas coracoid or the three men are atypical | OM7 3.3 | literature search |
+| medium | Dekker TJ et al. (2020) (`dekker2020`), full text (kept from 1.R54a) | The clock face's definition behind every staged capsule end; abstract-only values are on the gap list | OM7 2.3 | library; authors |
 
 ## 2. Open items our tools were blocked from
 

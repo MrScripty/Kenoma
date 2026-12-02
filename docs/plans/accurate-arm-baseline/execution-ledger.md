@@ -4701,6 +4701,26 @@ On `worktree-agent-a27c16e1646e551f9` (fast-forwarded to `02100d52`). Report: `r
 - **Data requests:** 1.R54a (listed, not sent).
 - **Checks:** no Rust or book change, so no cargo build, tests, book build or labcheck.
 
+## 2026-12-01 — Own-mesh stage 6: blockers 1–6 of the mean-bones set, worked on the variant
+
+Branch `worktree-agent-a6790dd3dd0f3c58d` from `main`, fast-forwarded to `feature/accurate-arm-baseline` at `02100d52` (own-mesh stage 5); `8120406a` (R54a) merged before the final runs. Report: `reports/ownmesh-stage6.md`. No helper. Own `target/`, `measure` profile, `-j 2`, 4 test threads, one build, test or fit at a time, 45 W under contention; no wall times compared. **No default file changed** (`arm_builder --check` and `--volume --check` pass); blocker 2's rule is staged off because tissue round T24 had not merged.
+
+- **Blocker 1, the seat (cleared on the set).** `fits/elbow-spec.toml`: J24's head offset (0.4 mm, `oki2019`) replaces stage 4a's fitted 0.60 mm at −45°; `reseat = true` (J25). J23's dish and the neutral fit rotation were already shared. DRUJ, olecranon (`olecranon_contact.py --scan-from`, new) and membrane fits run again (`tools/research/ownmesh6/refits.sh`); the forearm axis's distal point 0.15 → 0.40 mm dorsal by stage 4a's scan, then stood.
+  - Lee 1.00 → **0.44 mm** (pass); R52a pass (calibration); T2 pass.
+  - **`kim2011`: stage 5's pass was a fault pass** (the fitted play): 0.40 / 0.51 mm, FAIL, as on the default.
+  - **Smithson:** 54.6 % in band, but the olecranon 85–144 % past its bound at 0° and 30°: fails on validity; countable after the fossa (blocker 7).
+  - Still failing: T1 at 7.8° (23.3°), the axis's wander, T4k (28.0 %, invalid), Markolf, the olecranon stop (+0.0°; the bone now meets at +0.78°).
+- **Blocker 2, the biceps's jump (fixed in the default, staged).** `biomech::wrap::rims` (new): with `Obstacle::Spool { rims }` a path that would touch a shaft wrap beyond its end passes over the end's rim at the least-length point (bisection on the closed-form rate), continuous with the helix and with the straight line, its pulls a taut string's. `[shaft_rims] on = false` in `spec.toml`; variants `mean-bones` (on) and `shaft-rims` (the default with it). 3 new `wrap` unit tests; new test `atlas_forearm::the_biceps_path_length_is_continuous_past_the_radius_shafts_end`; new probe `examples/rim_probe.rs`.
+  - **Default with the rule:** no jump on the grid or the held-kilogram motion (was 6.1 / 7.4 mm); every printed reading of Schmidt, the rotation levers, Murray, Pinter, the real elbow's curl and the lab's weight curl identical. It also sets `rims` on the other 12 shaft wraps and lengthens seven shoulder tendons by 0.09–0.48 mm (their paths ran through the humerus at the ends of the range). The whole workspace with it on: 1,572 / 57 / 151; only the continuity test (fail → pass) and one chapter quote change (`arm_part::joint_levers_steps…`: latissimus dorsi superior 6.394 → 7.724 mm at the side, its old path through the humerus; re-pin at the switch).
+  - **The set:** the end's jump and the motion's jump gone; the held-kilogram energy accounts close (those runs now fail only on model-own pins). A second jump, up to 10.4 mm in strong pronation, is the builder's winding window for the biceps on the mean radius (new blocker 2a).
+  - **Pinter's flexion shape on the set was a fault pass** (stage 5's gain): it fails with the rule (+2.09 SD at 81°) and passes without; the rule changes a path only where its straight line enters the shaft.
+- **Blocker 3, the triceps (not cleared).** E4's rule is already the set's. Its reach plus half `keener2010`'s tendon is 33.7 mm at 30° on the mean olecranon, above all ten of Murray's arms (28.0) before any fit; on the atlas's short olecranon 26.3. **E4's default pass judged a probable fault pass** (the atlas olecranon −3.9 SD); the confirming reading (the nine donors' own reach) is next.
+- **Blocker 4, APL and ECU (not cleared).** Same rules on both bone sets; the three failing levers (ECU flexion −6.1 mm, APL flexion 2.8, deviation −16.7) are the default's nearest-edge three moved further by the atlas carpus on the mean radius (judged).
+- **Blocker 5, the ulnar nerve (placed by its rules).** `nerves_from_annotations.py`'s build run on the variant's arm, landmarks (the builder now writes `landmarks.json` in the atlas file's form), mean humerus and artery (`tools/research/ownmesh6/variant_nerves.py`; `fits/nerves.json`, used by the builder in place of carrying). Mihata's strain 4.94 → **8.43 %** (pass); **Novak's excursion now fails, 12.07 mm** (7 ± 3): both follow the judged cubital-tunnel station (13.9 mm behind the axis on the mean bones, 9.7 on the atlas). `the_corrected_landmarks…` fails only on R23a's atlas arithmetic.
+- **Blocker 6, the MCL's anterior bundle (not cleared).** Already placed by LG1's measured attachments; cut gain at 120° 0.46° (asserted > 0.5°; Callaway 3.0°); 62 of 65 contact points take part (98 % asked).
+- **Workspace:** default **1,572 / 57 / 151** (stage 5's 56 plus the new continuity test; the 3 wrap tests pass); the set **1,504 / 125 / 151**: 72 newly fail, 4 newly pass. Measured regressions 18 → 15 (Lee, R52a, Mihata out; Novak in). Rigs 46 / 24 against 36 / 34; seating 4 / 5 against 8 / 1; levers 1 / 1 against 0 / 2.
+- **Records:** chapters `arm/bone-shapes.md` (stage 6), `accuracy/disagreements.md` (the biceps's jump: the rule, staged); `book-pass-numbers.md` "OM6"; `data-requests.md` 1.OM6; roadmap (own-mesh stage 6). No new registry entries.
+
 ## 2026-12-01 — Soft-tissue round ST7: the fat's layers held under large slide; MULTIS's probe face; the anterior sections counted (staged)
 
 - **Report:** `reports/soft-tissue-st7.md`. Base `b2de9049` (tissue round 22 merged). **Task 2 (the staged forearm-ratio curl) not run: T24 had not merged.** No arm default changed. Measure profile, cargo `-j 2`, `RAYON_NUM_THREADS=2`, 45 W on a shared machine; costs by counts.
@@ -4724,3 +4744,48 @@ On `worktree-agent-a27c16e1646e551f9` (fast-forwarded to `02100d52`). Report: `r
   - new and passing: `a_tied_point_over_a_fold_is_held_by_the_folds_stiffness`, `multis_probe_faces_are_smooth_and_hold_the_measured_chord`; P10's interface tests pass;
   - clippy (`biomech`, `biomech_arm`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,651 ok; book built; labcheck 113, 0 failed.
 - **Records:** chapter `arm/skin-and-fat.md` (section 6, section 10, summary); book-pass items; roadmap; `data-requests.md` 1.ST7; sources `reference/sources/soft-tissue-st7.toml` (3 new).
+
+## 2026-12-01 — Lane GPU3: the matrix kept on the GPU, the fibre laws there, condition numbers, mixed precision
+
+Report: `reports/gpu3-device-resident.md`. Branch from `feature/accurate-arm-baseline` at `b630cd0a` (GPU2 merged). 45 W throughout; the machine shared (load 5–25; another repository's builds contending); cargo `-j 2`, one build or run at a time; costs by counts and per-iteration times.
+
+- **Built:** the reduced stiffness stays on the GPU after its assembly (`biomech_cuda::DeviceBlocks`; `BlockMatrix` keeps it and copies it back only when the host reads it); the factorisation and the shift base gather it on the device through a map per covering pattern, only the blocks outside the fixed pattern copied up; the contact blocks that fall inside the reduced pattern touch up only the blocks they reach, in the host's order; the search's products, largest diagonal and diagonal shifts run on the device. The bricks' forces are summed into the nodes' on the device (bit for bit the host's sums). The arm's fibre laws (belly, held still and over a step; tendon) are evaluated on the device (`kernels/fibre.cu`, `FibreLaw::device_law`). `KENOMA_CUDA_PRECISION=mixed` (32-bit factor, 64-bit refinement, 64-bit fallback; off by default); `KENOMA_CONDITION=n` (Lanczos condition estimates); `KENOMA_CUDA_RESIDENT=off`, `KENOMA_CUDA_FIBRES=off` for comparisons.
+- **Exact where claimed:** with the fibre laws on the host the setup and 12 steps write GPU2's 28 state files byte for byte; the device's products, shifts and gathers equal the host's (`tests/tissue_cuda_bricks.rs`); the device's fibre laws agree to 7 × 10⁻¹⁶ of the largest force.
+- **Bytes per Newton iteration** (12-step run): back 21.1 → 6.6 MB, up 20.8 → 18.9 MB; what still crosses is the contact terms' output (about 9 MB up).
+- **Condition numbers:** the curl's matrices 1.0 × 10⁴ – 2.4 × 10⁹ (median 6.6 × 10⁶; diagonally scaled to 5.3 × 10⁶); GPU1's ringing block 4 × 10³ – 8 × 10⁴ (not ill-conditioned: its GPU stall is an absolute-force tolerance), the thin strip 4 × 10⁷ – 2.8 × 10¹⁰.
+- **Mixed precision measured slower:** 32-bit factorisation 1.68× faster (9.6 against 16.1 ms), but 5.2 refinement steps a solve and 13 % fallbacks; the 12-step run 578 against 297 s. The reference stays 64-bit.
+- **Fewer analyses:** not achieved; new covering patterns come from contact reaching new nodes (about 40 rows, 450 blocks every 6.5 iterations); a neighbour-anticipating superset gave 254 against 245 layouts and was reverted.
+- **The curl (GPU, final code):** claim MET (end 0.15° off), work +0.0001 J, ledger residual −0.160 J; **the kept-pair contact check fails, 1.23 mm** (CPU default 0.78, perturbed 0.40 mm; the CPU default failed it on GPU1's and GPU2's bases). Against the CPU default 0.61°, 0.60 N·m, 40 N, 0.037; the CPU's spread 0.41°, 0.64 N·m, 45 N, 0.047. A second GPU curl with the fibre laws on the host (GPU2's arithmetic) fails the same check at 1.23 mm: possibly systematic in the GPU path, not resolved.
+- **Speed:** the curl 4,195 s against 6,851 s (1.6×), 208 against 385 ms an iteration (1.85×; GPU2 212 ms). **10× not reached**; the time per iteration did not move: about a third of it is the host's contact terms and sums, a sixth cuDSS's factorisations.
+- **CPU bug (task 6):** `DirectSolver::matches` compares the fixed pattern itself (`9e978b72`, with a test). No mistaken match on the 12 steps or either CPU curl; the 28 state files byte for byte; no committed result affected on the curl's path.
+- **Not done:** the contact terms on the device; a per-step superset of the contact candidates; the full-32-bit preview (task 5).
+- **Checks:** workspace (feature off) 1,562 passed, 51 failed (the base's, GPU2's 23 targets), 145 ignored; with `cuda` and `KENOMA_SOLVER=cuda` 1,569 passed and the same 51; after merging `eed7e9e2`, with `cuda` 1,583 passed, 56 failed (the five new ones fail identically on the CPU: the merged base's), 151 ignored; CPU 28 of 28 state files byte for byte. Clippy clean with and without the feature; WASM check clean; `arm_builder --check` passes; sources 2,640 ok; book built; labcheck 113, 0 failed.
+- **Records:** roadmap ("Runs alongside"); `book-pass-numbers.md` "GPU3"; book `solving/linear-systems.md` "Keeping the matrix on the card" and "Thirty-two bits after all?"; README's GPU notes. No new source (`carson-higham-2018` cited).
+
+## 2026-12-01 — Own-mesh stage 7: the shoulder's measured sites and capsule ends, staged
+
+Branch `worktree-agent-a4821ae7cb0a86bf1`, fast-forwarded to `feature/accurate-arm-baseline` at `8120406a` (R54a merged). Report: `reports/ownmesh-stage7.md`. No helper. Own `target/`, `measure` profile, `-j 2`, 4 test threads, one run at a time, 45 W under contention. **Staged; no default changed** (`arm.json`, `tissue.json` unchanged); T24 not reported merged, so nothing flipped.
+
+- **Built** (`arm_builder::sites`, `[shoulder_sites]` off by default, stages `shaft`, `head`, `capsule`, `origins`):
+  - shaft insertions in R44a's frame from GH, the proximal offset a share of |GH − mid(EL, EM)|;
+  - a head frame (sphere, articular axis, `zhang2023-humerus`'s 76° margin, clock) fitted on each humerus, read by area; cuff sites by ray from the head's centre;
+  - the capsule's humeral ends on the head frame; the IGHL lengths (`nourissat2024`) become checks;
+  - scapular and clavicular origins in the ISB frame, lateral offset a share of |AA − TS|;
+  - parts of one measured muscle moved together onto its centroid (`group`).
+  - Variants `shoulder-sites`, `shoulder-capsule`, `mean-bones-shoulder`; 40 register entries; gap rank 26 flags `dekker2020`'s abstract-only clocks.
+- **New tests** (`shoulder_sites.rs`): the deposit's shaft and origin centroids, `moatshe2018`'s distances, `nourissat2024`'s band lengths. Default: 3 fail (rear deltoid −3.8 SD; Moatshe +2.4/+2.9; four origins). With every stage on: only the biceps short head's origin fails (9.5 mm off the atlas coracoid, z +4.5).
+- **Head frame:** atlas 22.20 mm, margin 82.1°; mean 24.87 mm, 75.8°. The variant carries the atlas head radius to 24.3 mm (not re-fitted).
+- **Measured shoulder tests by stage (atlas):**
+  - `capsule`: no verdict change; IGHL 39.2 / 49.1 mm (−1.3 / −0.7 SD); sheet factor 5.02 → 12.10.
+  - `head`: teres minor flexes the arm (+8.0 against −18.7 mm, Ackland), its measured insertion 3.2 mm inside the head's sphere; supraspinatus 0.39 of optimal (moving girdle).
+  - `origins`: subscapularis superior's flexion lever −2.7 against +35.3 mm; deltoid middle gains.
+  - `shaft`: pectoralis major and latissimus inferior abduction levers > 20 mm off (moving girdle); latissimus middle's rotation at −40° (Gray); Holzbaur's model-own windows (1.11); pooled strength still passes (1.20).
+  - Supraspinatus's fibre-length failure: 0.38 → 0.39 with its measured origin, not passed.
+- **On the set:** shaft and Moatshe pass; the capsule's mid-range pull (stage 5 row 20) gone; pooled adduction 1.30 fails (1 ± 0.23); anterior IGHL 34.5 mm (−2.1 SD); the moving-girdle fibre test stops on `Wrap(PointInside)` (not traced).
+- **Recommendation:** flip `capsule` once T24 has merged; keep the other three staged (causes in report section 3.1).
+- **Workspace** (`tools/research/ownmesh7/runs.sh`):
+  - default 1,572 / 59 / 151 (stage 5's 56 plus the three new measured tests failing on the committed model);
+  - `shoulder-sites` 1,555 / 76 / 151: 20 newly fail (4 measured, 5 model-own windows, 11 quotes; the `origins` stage moves the biceps's and triceps's scapular origins, so the elbow's quotes move and the weight-curl lab stops at its start, 7.1 N·m short), 3 newly pass;
+  - after merging `95611bac`: default 1,577 / 59 / 151; **`shoulder-capsule` 1,577 / 59 / 151, no verdict changed.**
+- **Checks** (before and after merging `95611bac`, ST7 and GPU3; conflicts in the ledger and book pass, both kept): `arm_builder --check` and `--volume --check` pass; the four variants build; `collect_fits.py --check` passes; clippy (`arm_builder`, `biomech_arm`, all targets) clean; `sources.py check` 2,651 ok; book built; labcheck 113, 0 failed. Proofs not touched. The nested baseline worktree `local/om7/base` was removed unused.
+- **Records:** chapters `arm/anatomy.md` (measured sites, staged), `arm/shoulder-girdle.md` (the capsule's ends); `book-pass-numbers.md` "OM7"; `data-requests.md` 1.OM7; roadmap (own-mesh stage 7). No new registry entries.

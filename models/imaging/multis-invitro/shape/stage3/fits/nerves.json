@@ -1,0 +1,1266 @@
+{
+ "description": "The arm's nerves as tension-only lines sliding through rings carried by the bones (nerves round 1, R18a section 8). Stations in the reference pose, world frame, metres.",
+ "generated_by": "tools/research/ownmesh6/variant_nerves.py (tools/meshes/nerves_from_annotations.py's build on the variant mean-bones' arm, landmarks, humerus and artery; the annotations carried by the nearest station's move)",
+ "spec": "models/arm/nerves/nerve-spec.toml",
+ "source": {
+  "data_set": "AnatomicMaps human-nerves (University of Auckland, NIH SPARC MAP-Core)",
+  "id": "anatomicmaps2024",
+  "url": "https://github.com/AnatomicMaps/human-nerves",
+  "commit": "4e64bd1baeec806f9a3bd532c88dabacfab27f5a",
+  "file": "nerve_point_annotations.json",
+  "sha256": "3664fcc55d7988d06d47285d9509c50065805822b212ca4d1cc33b776b9300e0",
+  "licence": "Apache-2.0"
+ },
+ "law": {
+  "in_situ_strain": 0.08,
+  "toe_end_strain": 0.18,
+  "linear_modulus_pa": 15000000.0,
+  "in_situ_point": [
+   0.11,
+   50000.0
+  ],
+  "failure": [
+   0.35,
+   4000000.0
+  ]
+ },
+ "thresholds": [
+  {
+   "name": "conduction_reduced",
+   "effect": "reversible conduction loss within 1 h",
+   "strain_beyond_in_situ": 0.06,
+   "sources": [
+    "kwan1992",
+    "wall1992"
+   ]
+  },
+  {
+   "name": "blood_flow_halved",
+   "effect": "intraneural blood flow about halved",
+   "strain_beyond_in_situ": 0.08,
+   "sources": [
+    "clark1992",
+    "lundborg1973"
+   ]
+  },
+  {
+   "name": "near_block",
+   "effect": "conduction near-block within 1 h",
+   "strain_beyond_in_situ": 0.12,
+   "sources": [
+    "kwan1992",
+    "wall1992"
+   ]
+  },
+  {
+   "name": "ischaemia",
+   "effect": "ischaemia",
+   "strain_beyond_in_situ": 0.15,
+   "sources": [
+    "kwan1992",
+    "wall1992"
+   ]
+  },
+  {
+   "name": "perineurial_rupture",
+   "effect": "perineurial rupture",
+   "strain_beyond_in_situ": 0.25,
+   "sources": [
+    "kwan1992"
+   ]
+  }
+ ],
+ "pressure_thresholds": [
+  {
+   "name": "venular_flow",
+   "effect": "venular flow and axonal transport impaired",
+   "mmhg": [
+    20.0,
+    30.0
+   ],
+   "sources": [
+    "rydevik1981",
+    "dahlin1984"
+   ]
+  },
+  {
+   "name": "paraesthesia",
+   "effect": "paraesthesia in people",
+   "mmhg": [
+    30.0,
+    30.0
+   ],
+   "sources": [
+    "lundborg1982",
+    "gelberman1983"
+   ]
+  },
+  {
+   "name": "conduction_block",
+   "effect": "conduction block in people",
+   "mmhg": [
+    40.0,
+    50.0
+   ],
+   "sources": [
+    "lundborg1982",
+    "gelberman1983"
+   ]
+  }
+ ],
+ "areas_m2": {
+  "median": 8.3e-06,
+  "ulnar": 5.9e-06,
+  "radial": 5.08e-06,
+  "musculocutaneous": 3.81e-06
+ },
+ "bed": {
+  "default": "living",
+  "slip_to_limit_m": 0.005,
+  "slip_to_limit_kind": "judged",
+  "slip_to_limit_note": "By analogy with the carpal tunnel's subsynovial connective tissue: R18g 2.4's derived law, tau_max 3 kPa over k_t 6e5 Pa/m, is 5.0 mm of slip to its limit. No slip of a nerve's paraneurium is measured. In the cadaver condition the mihata2025 strain leaves its band between 5 and 10 mm (R23a 3.4: 8.12 % at 1 mm, 6.48 % at 10 mm).",
+  "living": {
+   "resistance_n_per_m": 0.05,
+   "kind": "derived",
+   "sources": [
+    "tomazin2026",
+    "dilley2003"
+   ],
+   "note": "No living bed has been measured. Fitted by R23a 3.3 (tools/research/r23a/r23a_nerve_bed.py) to two independent living measurements: 0.055 N/m gives tomazin2026's mean median excursion in the distal forearm (3.8 mm, elbow 90 -> 0 deg, 20 healthy adults, ultrasound) and 0.057 N/m dilley2003's mean forearm strain for 40 deg of wrist extension (1.1 %, SEM 0.2, living, ultrasound); 0.05 is taken. The window keeps both inside their bands (Tomazin's below 0.43, Dilley's +/- SEM below 0.28 N/m)."
+  },
+  "cadaver": {
+   "resistance_n_per_m": 18.7,
+   "kind": "derived",
+   "sources": [
+    "kleinrensink1995"
+   ],
+   "note": "The mean of the two forearm tension gradients of the embalmed human median nerve (kleinrensink1995, full: 10 arms of 5 bodies, embalmed 48-60 h post mortem and stored 3 months; buckle transducers at Ax, PP and Wr): (8.44 - 4.81) N over 220.2 mm for elbow 90 deg -> extension, 16.5 N/m, and (8.34 - 3.72) N for hand neutral -> 70 deg dorsiflexion, 21.0 N/m, the distance PP -> Wr taken along the model's median (tools/research/r23a/r23a_arithmetic.py). A lower bound on the bed's limit, since the nerve may not slide along the whole segment. It lies below the rat sciatic pull-out (smit2004, 38.1 +/- 6.2 N/m, n 14) and the carpal tunnel SSCT spread round the median (33 N/m, R18g), and inside the window fitted to the three cadaver targets (from 11.2 N/m for mihata2025; novak2012 still in band at 60 N/m; R23a 3.4)."
+  }
+ },
+ "build": [
+  {
+   "quantity": "median: anterior offset at the elbow (mm)",
+   "value": 11.21
+  },
+  {
+   "quantity": "median: carpal tunnel moment arm (mm)",
+   "value": 12.47
+  },
+  {
+   "quantity": "ulnar: posterior offset at the cubital tunnel (mm)",
+   "value": -13.92
+  },
+  {
+   "quantity": "ulnar: medial epicondyle's distal end up the humerus from the flexion axis (mm)",
+   "value": -2.75
+  },
+  {
+   "quantity": "ulnar: groove's proximal end (M3) up the humerus from the flexion axis (mm)",
+   "value": 24.0
+  },
+  {
+   "quantity": "ulnar: trochlea's medial boundary along the axis from the elbow centre (mm)",
+   "value": -22.96
+  },
+  {
+   "quantity": "ulnar: roof length, medial epicondyle to olecranon tip, reference pose (mm)",
+   "value": 26.34
+  },
+  {
+   "quantity": "radial: division level distal of the axis (mm)",
+   "value": -15.9
+  },
+  {
+   "quantity": "radial: anterior offset at the division (mm)",
+   "value": 10.62
+  }
+ ],
+ "lines": [
+  {
+   "name": "median",
+   "nerve": "median",
+   "origin": {
+    "kind": "tie"
+   },
+   "area": "median",
+   "stations": [
+    {
+     "name": "C7 root, leaving its foramen",
+     "kind": "tie",
+     "body": "thorax",
+     "at": [
+      0.0770872562,
+      1.3801766436,
+      0.0167710345
+     ],
+     "provenance": "annotation",
+     "note": "the line starts at the C7 spinal nerve's root (judged: the root the nerve mainly carries); the plexus is carried by the thorax"
+    },
+    {
+     "name": "plexus (C7 anterior) 1",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.088301751,
+      1.3869271892,
+      0.0484798275
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C7 anterior) 2",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0760178992,
+      1.3653157965,
+      0.0340649511
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C7 anterior) 3",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.089716493,
+      1.325593709,
+      0.1044860183
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C7 anterior) 4",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0895715282,
+      1.3256616339,
+      0.1084365805
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C7 anterior) 5",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0847557139,
+      1.3053280625,
+      0.1239992174
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "roots merge",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0882556472,
+      1.2915018283,
+      0.1317369173
+     ],
+     "provenance": "annotation",
+     "note": "the median nerve's start where its two roots merge, on the cords (anatomicmaps2024)"
+    },
+    {
+     "name": "medial bicipital groove, with the brachial artery",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0782691858,
+      1.2131061363,
+      0.1528587246
+     ],
+     "provenance": "annotation, snapped",
+     "note": "annotation 4.1 mm from the artery's centreline, held to 3.0-8.0 mm",
+     "moved_mm": 0.0
+    },
+    {
+     "name": "medial to biceps, above the elbow",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0870635791,
+      1.0759264778,
+      0.2026963828
+     ],
+     "provenance": "annotation, snapped",
+     "note": "annotation 11.03 mm from the artery's centreline, held to 3.0-8.0 mm",
+     "moved_mm": 3.03
+    },
+    {
+     "name": "between the heads of pronator teres",
+     "kind": "ring",
+     "body": "ulna",
+     "at": [
+      0.0851239038,
+      1.0066874089,
+      0.2237524418
+     ],
+     "provenance": "derived",
+     "note": "where the annotated course passes nearest the ulnar head of pronator teres in arm.json (11.75 mm from its line); the nerve passes between the heads in about 74 % (R10b)"
+    },
+    {
+     "name": "anterior interosseous origin",
+     "kind": "fork",
+     "body": "ulna",
+     "at": [
+      0.08569851,
+      1.0009438138,
+      0.226795358
+     ],
+     "provenance": "pooled",
+     "note": "47.1 mm below the inter-epicondylar line (ankolekar2021, caetano2018ain); the annotation's origin moved 35.83 mm",
+     "moved_mm": 35.83
+    },
+    {
+     "name": "arch of flexor digitorum superficialis",
+     "kind": "ring",
+     "body": "ulna",
+     "at": [
+      0.0869844691,
+      0.9880897448,
+      0.233605353
+     ],
+     "provenance": "measured",
+     "note": "75 mm from the medial epicondyle (caetano2018fds)"
+    },
+    {
+     "name": "palmar cutaneous branch origin",
+     "kind": "site",
+     "body": "radius",
+     "at": [
+      0.1004739747,
+      0.8532526079,
+      0.3050411165
+     ],
+     "provenance": "measured",
+     "note": "48.6 mm above the mid-styloid level (contimica2016); the annotation's origin moved 49.54 mm",
+     "moved_mm": 49.54
+    },
+    {
+     "name": "carpal tunnel, proximal",
+     "kind": "ring",
+     "body": "proximal_row",
+     "at": [
+      0.1096467229,
+      0.8048171372,
+      0.3288057128
+     ],
+     "provenance": "derived",
+     "note": "palmar of the radiocarpal centre by the FDS wrap's 11.39 mm plus the nerve's half-thickness: 12.47 mm"
+    },
+    {
+     "name": "carpal tunnel, distal (division in the palm)",
+     "kind": "ring",
+     "body": "hand",
+     "at": [
+      0.1127307115,
+      0.7838900611,
+      0.3374708142
+     ],
+     "provenance": "annotation level, derived depth",
+     "note": "at the annotated division's level along the hand, 12.47 mm palmar of the hand's axis; moved 17.55 mm from the annotation",
+     "moved_mm": 17.55
+    },
+    {
+     "name": "common palmar digital nerve to digits 2 and 3",
+     "kind": "ring",
+     "body": "hand",
+     "at": [
+      0.1058805719,
+      0.7486104518,
+      0.3628154371
+     ],
+     "provenance": "annotation, seated",
+     "note": "the annotation's point, moved with the seated hand (carpus round 2)"
+    },
+    {
+     "name": "end in the index finger",
+     "kind": "tie",
+     "body": "hand",
+     "at": [
+      0.1325296174,
+      0.6896819399,
+      0.3949330167
+     ],
+     "provenance": "annotation, seated",
+     "note": "the annotation's point on the skin of digit 2, moved with the seated hand; the fingers are carried by the hand in this arm"
+    }
+   ],
+   "wraps": [
+    {
+     "after_station": 8,
+     "body": "humerus",
+     "radius": 0.011209897,
+     "sense": "negative",
+     "point": [
+      0.0714959091,
+      1.0373299353,
+      0.2201988362
+     ],
+     "axis": [
+      -0.158979108699,
+      0.296702768599,
+      0.941643833996
+     ],
+     "least_turn": -3.1415926536,
+     "note": "in front of the elbow: the pronator point's offset 11.21 mm"
+    }
+   ]
+  },
+  {
+   "name": "anterior_interosseous",
+   "nerve": "median",
+   "origin": {
+    "kind": "passenger",
+    "of": "median",
+    "fork": "anterior interosseous origin"
+   },
+   "area": null,
+   "stations": [
+    {
+     "name": "anterior interosseous origin",
+     "kind": "fork",
+     "body": "ulna",
+     "at": [
+      0.08569851,
+      1.0009438138,
+      0.226795358
+     ],
+     "provenance": "pooled",
+     "note": "as on the median"
+    },
+    {
+     "name": "on the interosseous membrane",
+     "kind": "tie",
+     "body": "ulna",
+     "at": [
+      0.082021574,
+      0.9078607911,
+      0.2864480988
+     ],
+     "provenance": "annotation",
+     "note": "the annotation's destination on the interosseous membrane (anatomicmaps2024)"
+    }
+   ],
+   "wraps": []
+  },
+  {
+   "name": "ulnar",
+   "nerve": "ulnar",
+   "origin": {
+    "kind": "tie"
+   },
+   "area": "ulnar",
+   "stations": [
+    {
+     "name": "C8 root, leaving its foramen",
+     "kind": "tie",
+     "body": "thorax",
+     "at": [
+      0.0745385089,
+      1.3728092049,
+      0.0125869249
+     ],
+     "provenance": "annotation",
+     "note": "the line starts at the C8 spinal nerve's root (judged: the root the nerve mainly carries); the plexus is carried by the thorax"
+    },
+    {
+     "name": "plexus (C8 anterior) 1",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0749113007,
+      1.3617966309,
+      0.041742817
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C8 anterior) 2",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0784334946,
+      1.3562705078,
+      0.0442407494
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C8 anterior) 3",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.1049354707,
+      1.3275550538,
+      0.0706189501
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "medial cord",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0899807222,
+      1.3056204096,
+      0.1278672104
+     ],
+     "provenance": "annotation",
+     "note": "the ulnar nerve's start on the medial cord"
+    },
+    {
+     "name": "medial to the brachial artery, upper arm",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0805245465,
+      1.2120161412,
+      0.1501799611
+     ],
+     "provenance": "annotation course, snapped",
+     "note": "on the annotated course at the median's artery level, 7.69 mm from the artery, held to 3.0-8.0 mm",
+     "moved_mm": 0.0
+    },
+    {
+     "name": "arcade of Struthers",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0678284939,
+      1.0863411571,
+      0.1801375116
+     ],
+     "provenance": "measured",
+     "note": "48.2 mm from the medial epicondyle on the annotated course (patra2026)"
+    },
+    {
+     "name": "retrocondylar groove, proximal end",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0633793212,
+      1.0530517662,
+      0.1888556068
+     ],
+     "provenance": "derived",
+     "note": "the nerve enters its groove behind the medial epicondyle at the groove's most proximal point (przyklenk2024's M3), taken at the epicondyle's proximal end on the model's humerus, 24.0 mm up the humerus from the flexion axis (its distal end -2.75 mm); on the course from the arcade to the tunnel, held 1.37 mm (the nerve's radius) behind the bone (moved 0.0 mm)"
+    },
+    {
+     "name": "cubital tunnel (Osborne's band)",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0619851428,
+      1.0426203097,
+      0.1915874811
+     ],
+     "provenance": "judged",
+     "note": "under the edge of the cubital tunnel's roof (R18a 8: its midpoint between the medial epicondyle and the olecranon, 4.57 mm from the annotation); neurovascular round 4: the roof's olecranon end is carried by the ulna, so the station is where the line passes nearest the roof's edge and moves along the course with flexion",
+     "moved_mm": 4.57,
+     "roof": {
+      "from": {
+       "body": "humerus",
+       "at": [
+        0.0683531361,
+        1.0381509967,
+        0.1809579932
+       ]
+      },
+      "to": {
+       "body": "ulna",
+       "at": [
+        0.0556171494,
+        1.0470896227,
+        0.2022169691
+       ]
+      }
+     }
+    },
+    {
+     "name": "between the heads of flexor carpi ulnaris",
+     "kind": "ring",
+     "body": "ulna",
+     "at": [
+      0.0674476977,
+      1.0085914297,
+      0.206507083
+     ],
+     "provenance": "judged",
+     "note": "30 mm below the inter-epicondylar line on the annotated course (no measured distance)"
+    },
+    {
+     "name": "dorsal cutaneous branch origin",
+     "kind": "site",
+     "body": "ulna",
+     "at": [
+      0.0919836858,
+      0.8469133725,
+      0.2878977847
+     ],
+     "provenance": "measured",
+     "note": "51 mm above the mid-styloid level (root2013); the annotation's origin moved 20.3 mm",
+     "moved_mm": 20.3
+    },
+    {
+     "name": "distal forearm, with the ulnar artery",
+     "kind": "ring",
+     "body": "ulna",
+     "at": [
+      0.0978468629,
+      0.8264757298,
+      0.3021888248
+     ],
+     "provenance": "annotation",
+     "note": "the annotation's palmar cutaneous branch origin"
+    },
+    {
+     "name": "Guyon's canal, proximal",
+     "kind": "ring",
+     "body": "pisiform",
+     "at": [
+      0.1120378787,
+      0.7971103926,
+      0.3191936526
+     ],
+     "provenance": "judged",
+     "note": "5 mm radial of the pisiform point of flexor carpi ulnaris in arm.json"
+    },
+    {
+     "name": "bifurcation in Guyon's canal",
+     "kind": "ring",
+     "body": "hand",
+     "at": [
+      0.1145612303,
+      0.7740489456,
+      0.3270709847
+     ],
+     "provenance": "measured",
+     "note": "24.5 mm distal to the proximal pisiform along the hand (depukat2017)"
+    },
+    {
+     "name": "end in the little finger",
+     "kind": "tie",
+     "body": "hand",
+     "at": [
+      0.1397631918,
+      0.6879387158,
+      0.3152621803
+     ],
+     "provenance": "annotation, seated",
+     "note": "the superficial branch's proper palmar digital nerve: the annotation's point on the skin of digit 5, moved with the seated hand"
+    }
+   ],
+   "wraps": [
+    {
+     "after_station": 7,
+     "body": "humerus",
+     "radius": 0.0139180519,
+     "sense": "positive",
+     "point": [
+      0.0714959091,
+      1.0373299353,
+      0.2201988362
+     ],
+     "axis": [
+      -0.158979108699,
+      0.296702768599,
+      0.941643833996
+     ],
+     "least_turn": -0.7853981634,
+     "note": "behind the elbow, from the groove: the cubital tunnel point's offset -13.92 mm"
+    }
+   ]
+  },
+  {
+   "name": "radial",
+   "nerve": "radial",
+   "origin": {
+    "kind": "tie"
+   },
+   "area": "radial",
+   "stations": [
+    {
+     "name": "C7 root, leaving its foramen",
+     "kind": "tie",
+     "body": "thorax",
+     "at": [
+      0.0770872562,
+      1.3801766436,
+      0.0167710345
+     ],
+     "provenance": "annotation",
+     "note": "the line starts at the C7 spinal nerve's root (judged: the root the nerve mainly carries); the plexus is carried by the thorax"
+    },
+    {
+     "name": "plexus (C7 posterior) 1",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.088301751,
+      1.3869271892,
+      0.0484798275
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C7 posterior) 2",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.076153733,
+      1.3654617928,
+      0.033894694
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C7 posterior) 3",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0919739966,
+      1.3250950178,
+      0.1001663374
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C7 posterior) 4",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.090263894,
+      1.3253336969,
+      0.1039328699
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C7 posterior) 5",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0786478192,
+      1.3076890819,
+      0.1302955864
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "posterior cord",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0790552211,
+      1.3068786874,
+      0.1380430555
+     ],
+     "provenance": "annotation",
+     "note": "the radial nerve's start"
+    },
+    {
+     "name": "posterior cutaneous nerve of arm origin",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0594538461,
+      1.2764951116,
+      0.1621371627
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "spiral groove",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0651377426,
+      1.2665578156,
+      0.1848098002
+     ],
+     "provenance": "annotation",
+     "note": "bound in the groove under the lateral head's origin (R13c)"
+    },
+    {
+     "name": "posterior antebrachial cutaneous origin",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0572938936,
+      1.1603999814,
+      0.1990760852
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "through the lateral septum",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0624934223,
+      1.121701453,
+      0.2089010833
+     ],
+     "provenance": "annotation",
+     "note": "72.6 mm above the lateral epicondyle; agrees with theeuwes2017 and dasilva2025rn (R18a 2.3)"
+    },
+    {
+     "name": "division",
+     "kind": "fork",
+     "body": "humerus",
+     "at": [
+      0.0816476267,
+      1.0567902859,
+      0.2219729311
+     ],
+     "provenance": "pooled",
+     "note": "level -15.9 mm distal of the flexion axis: the subject-weighted mean of qawasmi2025pin (6.7 mm, n 29), theeuwes2017 (-38.86 mm, n 20) and caetano2020rb (-22.44 mm, n 30); pooled SD 17.7 mm (R23a 4.3); moved 21.79 mm from the annotation along its course",
+     "moved_mm": 21.79
+    }
+   ],
+   "wraps": []
+  },
+  {
+   "name": "posterior_interosseous",
+   "nerve": "radial",
+   "origin": {
+    "kind": "division",
+    "of": "radial",
+    "area_fraction": 0.5
+   },
+   "area": "radial",
+   "stations": [
+    {
+     "name": "division",
+     "kind": "fork",
+     "body": "humerus",
+     "at": [
+      0.0816476267,
+      1.0567902859,
+      0.2219729311
+     ],
+     "provenance": "pooled",
+     "note": "as on the radial nerve"
+    },
+    {
+     "name": "arcade of Frohse",
+     "kind": "ring",
+     "body": "ulna",
+     "at": [
+      0.0645307536,
+      1.0078925297,
+      0.2382740796
+     ],
+     "provenance": "measured",
+     "note": "22 mm below the radiocapitellar joint (33.7 mm below the axis; qawasmi2025pin), on the course from the division to the annotated end"
+    },
+    {
+     "name": "supinator exit",
+     "kind": "tie",
+     "body": "radius",
+     "at": [
+      0.0668113576,
+      0.9736111467,
+      0.2545285052
+     ],
+     "provenance": "measured",
+     "note": "38 mm below the arcade (thomas2000): the annotation's end moved 36.23 mm down the forearm"
+    }
+   ],
+   "wraps": [
+    {
+     "after_station": 0,
+     "body": "humerus",
+     "radius": 0.0106205271,
+     "sense": "negative",
+     "point": [
+      0.0714959091,
+      1.0373299353,
+      0.2201988362
+     ],
+     "axis": [
+      -0.158979108699,
+      0.296702768599,
+      0.941643833996
+     ],
+     "least_turn": -3.1415926536,
+     "note": "in front of the elbow: the division's offset 10.62 mm"
+    }
+   ]
+  },
+  {
+   "name": "superficial_radial",
+   "nerve": "radial",
+   "origin": {
+    "kind": "division",
+    "of": "radial",
+    "area_fraction": 0.5
+   },
+   "area": "radial",
+   "stations": [
+    {
+     "name": "division",
+     "kind": "fork",
+     "body": "humerus",
+     "at": [
+      0.0816476267,
+      1.0567902859,
+      0.2219729311
+     ],
+     "provenance": "pooled",
+     "note": "as on the radial nerve"
+    },
+    {
+     "name": "emergence between brachioradialis and ECRL",
+     "kind": "ring",
+     "body": "radius",
+     "at": [
+      0.089279853,
+      0.887630737,
+      0.3075427308
+     ],
+     "provenance": "pooled",
+     "note": "85.9 mm above the radial styloid (samarakoon2011, folberg2009)"
+    },
+    {
+     "name": "division into terminal branches",
+     "kind": "tie",
+     "body": "radius",
+     "at": [
+      0.0904959192,
+      0.8606780236,
+      0.3211768312
+     ],
+     "provenance": "measured",
+     "note": "55.7 mm above the radial styloid (samarakoon2011); the annotation's split moved 0.93 mm",
+     "moved_mm": 0.93
+    }
+   ],
+   "wraps": [
+    {
+     "after_station": 0,
+     "body": "humerus",
+     "radius": 0.0106205271,
+     "sense": "negative",
+     "point": [
+      0.0714959091,
+      1.0373299353,
+      0.2201988362
+     ],
+     "axis": [
+      -0.158979108699,
+      0.296702768599,
+      0.941643833996
+     ],
+     "least_turn": -3.1415926536,
+     "note": "in front of the elbow: the division's offset 10.62 mm"
+    }
+   ]
+  },
+  {
+   "name": "musculocutaneous",
+   "nerve": "musculocutaneous",
+   "origin": {
+    "kind": "tie"
+   },
+   "area": "musculocutaneous",
+   "stations": [
+    {
+     "name": "C6 root, leaving its foramen",
+     "kind": "tie",
+     "body": "thorax",
+     "at": [
+      0.0838324617,
+      1.3955273986,
+      0.0162924775
+     ],
+     "provenance": "annotation",
+     "note": "the line starts at the C6 spinal nerve's root (judged: the root the nerve mainly carries); the plexus is carried by the thorax"
+    },
+    {
+     "name": "plexus (C6 anterior) 1",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0867499823,
+      1.407980357,
+      0.0342218215
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C6 anterior) 2",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0854817176,
+      1.3968899013,
+      0.0346201439
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C6 anterior) 3",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0856661659,
+      1.3861493327,
+      0.0345919908
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C6 anterior) 4",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0757903938,
+      1.3757631891,
+      0.0344924967
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C6 anterior) 5",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0896219195,
+      1.3254910057,
+      0.1045990651
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C6 anterior) 6",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0895715282,
+      1.3256616339,
+      0.1084365805
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C6 anterior) 7",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0847557139,
+      1.3053280625,
+      0.1239992174
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "lateral cord",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0848525441,
+      1.3052737785,
+      0.128137092
+     ],
+     "provenance": "annotation",
+     "note": "the nerve's start"
+    },
+    {
+     "name": "entry into coracobrachialis",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0895387961,
+      1.2731114757,
+      0.1485740183
+     ],
+     "provenance": "measured",
+     "note": "51.1 mm from the coracobrachialis line's origin along it (singh2020mcn)"
+    },
+    {
+     "name": "lateral antebrachial cutaneous exit",
+     "kind": "tie",
+     "body": "humerus",
+     "at": [
+      0.0838149519,
+      1.0776826473,
+      0.2238582705
+     ],
+     "provenance": "annotation",
+     "note": "where it leaves as the lateral antebrachial cutaneous nerve, 28.7 mm above the lateral epicondyle (rosen1998: 3.2 cm, abstract); beyond it the nerve is cutaneous"
+    }
+   ],
+   "wraps": []
+  },
+  {
+   "name": "axillary",
+   "nerve": "axillary",
+   "origin": {
+    "kind": "tie"
+   },
+   "area": null,
+   "stations": [
+    {
+     "name": "C5 root, leaving its foramen",
+     "kind": "tie",
+     "body": "thorax",
+     "at": [
+      0.0856251354,
+      1.4117951546,
+      0.0189446364
+     ],
+     "provenance": "annotation",
+     "note": "the line starts at the C5 spinal nerve's root (judged: the root the nerve mainly carries); the plexus is carried by the thorax"
+    },
+    {
+     "name": "plexus (C5 posterior) 1",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.086762674,
+      1.4079453398,
+      0.0344422228
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C5 posterior) 2",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0854817176,
+      1.3968899013,
+      0.0346201439
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C5 posterior) 3",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0856661659,
+      1.3861493327,
+      0.0345919908
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C5 posterior) 4",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0769033102,
+      1.3769464197,
+      0.0340066987
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C5 posterior) 5",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0919206327,
+      1.3249613871,
+      0.0996887512
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C5 posterior) 6",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.090263894,
+      1.3253336969,
+      0.1039328699
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "plexus (C5 posterior) 7",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0786478192,
+      1.3076890819,
+      0.1302955864
+     ],
+     "provenance": "annotation",
+     "note": ""
+    },
+    {
+     "name": "posterior cord",
+     "kind": "ring",
+     "body": "thorax",
+     "at": [
+      0.0790732007,
+      1.3068582713,
+      0.1380703797
+     ],
+     "provenance": "annotation",
+     "note": "the nerve's start"
+    },
+    {
+     "name": "quadrangular space, round the surgical neck",
+     "kind": "ring",
+     "body": "humerus",
+     "at": [
+      0.0612678993,
+      1.299937855,
+      0.1611988545
+     ],
+     "provenance": "annotation",
+     "note": "not corrected: the atlas landmarks hold no lateral acromion for gulihar2008 / ikemoto2015"
+    },
+    {
+     "name": "deltoid (anterior branch)",
+     "kind": "tie",
+     "body": "humerus",
+     "at": [
+      0.0921657352,
+      1.3032700304,
+      0.1772904427
+     ],
+     "provenance": "annotation",
+     "note": ""
+    }
+   ],
+   "wraps": []
+  }
+ ]
+}

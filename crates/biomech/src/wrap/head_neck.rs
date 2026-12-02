@@ -187,7 +187,7 @@ impl HeadAndNeck {
             self.neck(),
             (Sense::Shortest, 0.0),
             Some((self.crease(), f64::INFINITY)),
-            false,
+            (false, false),
         )?
         .map(|wrapped| Piece {
             wrapped,

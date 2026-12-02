@@ -327,6 +327,9 @@ bones = "models/imaging/multis-invitro/shape/stage3"
 # 15's weighted fit (the best candidate the builder can build; AIC's own choice moves the radius), the pisiform by
 # carpus round 7's relations and the thumb ray carried on the trapezium as hand H2l does (tools/research/ownmesh4/).
 carpus_seating = "models/imaging/multis-invitro/shape/stage3/fits/carpus_seating.json"
+# Own-mesh stage 6 (reports/ownmesh-stage6.md section 2): a path past an end of a bone's shaft wrap passes over
+# the end's rim (`[shaft_rims]`), which removes the biceps's path jump on the mean radius.
+shaft_rims = true
 
 # Joint round J28 (reports/joints-j28.md): the atlas ulna's shaft turned to the MULTIS donors' mean angle
 # against the elbow's axis, its proximal end kept, the radius and hand turned with it ([ulna_shape] of
@@ -337,6 +340,13 @@ carpus_seating = "models/imaging/multis-invitro/shape/stage3/fits/carpus_seating
 name = "measured-ulna"
 note = "Joint round J28 (staged, not the default): the atlas ulna as built (joint rounds 13-16), its shaft turned 10.10 degrees into valgus about the capitellum's centre below the coronoid, to the nine MULTIS donors' mean angle between the ulna's diaphysis and the flexion axis (95.47 degrees, sexes equal; bottlang2000 94.6 +/- 3.8); the radius and the hand turned rigidly with it; the humerus, the notch, the coronoid and the olecranon kept; every other atlas surface and landmark carried by the bones' blended moves."
 ulna_shape = true
+
+# Own-mesh stage 6 (reports/ownmesh-stage6.md section 2): the committed model with `[shaft_rims]` on, for the
+# default's confirming runs before the rule is adopted.
+[[variants]]
+name = "shaft-rims"
+note = "Own-mesh stage 6 (staged): the committed model with a path past an end of a bone's shaft wrap passing over the end's rim instead of being left straight ([shaft_rims] of spec.toml), which removes the biceps's path jump at the radius shaft's end in strong pronation (own-mesh stage 5)."
+shaft_rims = true
 
 # Elbow round E4 (reports/elbow-e4.md): the supinator's humeral part, staged in spec.toml
 # (`staged`). The volume split is ettema1998's assumption (Table 3 note b); no study measures it.
@@ -356,3 +366,27 @@ muscle = "supinator"
 volume_factor = 1.02047
 source = "ettema1998"
 locator = "Two thirds of the supinator's factor 1.5307: the ulnar part, the rest of ettema1998's assumed split."
+
+# Own-mesh stage 7 (reports/ownmesh-stage7.md): the shoulder's measured attachment sites and the
+# capsule's humeral ends (R54a), staged in spec.toml as `staged_site`s and `[shoulder_sites]`, every
+# stage on: on the atlas bones (shoulder-sites, which writes only arm.json) and on the mean bones
+# (mean-bones-shoulder, mean-bones with them, which writes mean-bones's files). The tissue stays the
+# committed one (not rebuilt).
+[[variants]]
+name = "shoulder-sites"
+note = "Own-mesh stage 7 (staged, not the default): the shoulder's measured sites on the atlas bones: the deltoid's parts, pectoralis major, latissimus dorsi, teres major and coracobrachialis on the humeral shaft by the Delft deposit's centroids (veeger2024-4tu, 6-7 shoulders, sexes equal) with the proximal offset as a share of the humerus's length; the cuff and the capsule's humeral ends by the head frame (the head's articular axis and its 76-degree margin, zhang2023-humerus; clocks vanbeesel2025 and dekker2020, distances momma2018, mochizuki2008, dugas2002, gabardo2024); the origins on the scapula and clavicle by the deposit in the ISB frame, the lateral offset as a share of |AA - TS|."
+shoulder_sites = ["shaft", "head", "capsule", "origins"]
+
+[[variants]]
+name = "mean-bones-shoulder"
+note = "Own-mesh stage 7 (staged, not the default): the variant mean-bones (own-mesh stage 3: the MULTIS mean humerus, ulna and radius, 9 donors, 4 F and 5 M, each sex weighing one half; the carpus re-seated by own-mesh stage 4a) with the shoulder's measured sites of shoulder-sites, fitted on the mean humerus: the head frame's sphere, axis and margin re-read on that bone."
+bones = "models/imaging/multis-invitro/shape/stage3"
+carpus_seating = "models/imaging/multis-invitro/shape/stage3/fits/carpus_seating.json"
+shoulder_sites = ["shaft", "head", "capsule", "origins"]
+
+# Own-mesh stage 7: the capsule stage alone on the atlas bones, the one stage whose measured shoulder
+# checks all keep their verdicts (reports/ownmesh-stage7.md section 3); the candidate to turn on first.
+[[variants]]
+name = "shoulder-capsule"
+note = "Own-mesh stage 7 (staged, not the default): only the capsule's humeral ends by the head frame (the head's articular axis and its 76-degree margin, zhang2023-humerus; clocks dekker2020, abstract; the centre of each band beyond the margin, half momma2018's widths), in place of 75 degrees from the glenoid's facing direction; the inferior bands' measured lengths (nourissat2024) become checks."
+shoulder_sites = ["capsule"]

@@ -728,6 +728,110 @@ fn measure(
     ))
 }
 
+/// What one muscle's atlas surface (or borrowed path) gives for its ends,
+/// before any measured site: the attachments, the centreline and the held
+/// points, with notes for the build report.
+#[allow(clippy::too_many_arguments)]
+fn carried_ends(
+    muscle: &MuscleSpec,
+    surface: Option<&Surface>,
+    bones: &BTreeMap<String, Bone>,
+    reach: f64,
+    measured: &BTreeMap<String, Measured>,
+    frames: &Frames,
+    mappings: &BTreeMap<String, Mapping>,
+) -> Result<(Measured, Vec<String>), BuildError> {
+    Ok(match (surface, &muscle.borrowed) {
+        (Some(surface), None) => measure(
+            muscle,
+            surface,
+            bones,
+            reach,
+            measured,
+            (
+                &frames.elbow,
+                &frames.elbow_axis,
+                &(frames.shoulder - frames.elbow).normalize(),
+            ),
+        )?,
+        (None, Some(path)) => {
+            let mapping = mappings
+                .get(&path.model)
+                .ok_or_else(|| spec_error(muscle, format!("no borrowed model `{}`", path.model)))?;
+            let mut placed: Vec<(String, Vector3<f64>)> = path
+                .points
+                .iter()
+                .map(|point| {
+                    (
+                        match point.frame {
+                            crate::spec::FrameName::Thorax => "thorax".to_string(),
+                            crate::spec::FrameName::Humerus => "humerus".to_string(),
+                        },
+                        mapping.place(point.frame, &point.at),
+                    )
+                })
+                .collect();
+            let mut described = vec![format!(
+                "path of {} points taken from the model `{}`",
+                placed.len(),
+                path.model
+            )];
+            if let Some(extension) = path.extend_origin_m {
+                // Move the first point back along the line from the
+                // second through it; both lie on the same body.
+                let (Some((first_body, first)), Some((second_body, second))) =
+                    (placed.first(), placed.get(1))
+                else {
+                    return Err(spec_error(muscle, "an extended path needs two points"));
+                };
+                if first_body != second_body {
+                    return Err(spec_error(
+                        muscle,
+                        "an extended path's first two points must be on one body",
+                    ));
+                }
+                let along = (first - second).normalize();
+                let moved = first + along * extension;
+                if let Some(point) = placed.first_mut() {
+                    point.1 = moved;
+                }
+                described.push(format!(
+                    "its first point moved {:.1} mm back along its first segment",
+                    extension * 1e3
+                ));
+            }
+            let (Some(first), Some(last)) = (placed.first(), placed.last()) else {
+                return Err(spec_error(muscle, "its borrowed path has no points"));
+            };
+            let middle = placed.len().saturating_sub(1).max(1);
+            (
+                Measured {
+                    origin: first.1,
+                    insertion: last.1,
+                    patches: BTreeMap::new(),
+                    centreline: placed.iter().map(|(_, at)| *at).collect(),
+                    elbow_radius: None,
+                    shafts: BTreeMap::new(),
+                    holds: placed[1..middle]
+                        .iter()
+                        .map(|(body, at)| PointDefinition {
+                            body: body.clone(),
+                            at: list(at),
+                        })
+                        .collect(),
+                },
+                described,
+            )
+        }
+        _ => {
+            return Err(spec_error(
+                muscle,
+                "it needs either an atlas surface (`mesh`) or a borrowed path",
+            ))
+        }
+    })
+}
+
 /// The skeleton without muscles, for asking where things are in other poses.
 struct Rig {
     arm: Arm,
@@ -1349,6 +1453,135 @@ pub fn build(
         mappings.insert(name.clone(), mapping);
     }
 
+    // Own-mesh stage 7: the frames the shoulder's staged sites need.
+    let head = if spec.shoulder_stage("head") {
+        let (frame, _) = crate::sites::HeadFrame::of_model(atlas, spec)?;
+        report.push(frame.describe());
+        Some(frame)
+    } else {
+        None
+    };
+    let scapula = if spec.shoulder_stage("origins") {
+        let bone = bones
+            .get("scapula")
+            .ok_or_else(|| BuildError::Spec("no bone `scapula` for the ISB frame".into()))?;
+        let frame = crate::sites::ScapulaFrame::new(bone, &frames.shoulder)?;
+        report.push(format!(
+            "Scapular sites (own-mesh stage 7) are placed in the ISB scapula frame of the atlas \
+             scapula from AA {}, |AA - TS| {:.1} mm (R18c's landmark rules).",
+            crate::girdle::point_mm(&frame.aa),
+            frame.width * 1e3
+        ));
+        Some(frame)
+    } else {
+        None
+    };
+    if let Some(shoulder) = &spec.shoulder_sites {
+        for stage in &shoulder.on {
+            if !crate::sites::STAGES.contains(&stage.as_str()) {
+                return Err(BuildError::Spec(format!(
+                    "[shoulder_sites]: no stage `{stage}` (stages: {})",
+                    crate::sites::STAGES.join(", ")
+                )));
+            }
+        }
+        report.push(format!(
+            "Shoulder sites (own-mesh stage 7, staged): stages on: {}. The head frame's articular \
+             margin {}° ({}). {}",
+            if shoulder.on.is_empty() {
+                "none (the committed attachments)".to_string()
+            } else {
+                shoulder.on.join(", ")
+            },
+            shoulder.margin_deg,
+            shoulder.margin_source,
+            shoulder.note
+        ));
+    }
+    let site_frames = landmarks
+        .as_ref()
+        .map(|landmarks| crate::sites::SiteFrames {
+            landmarks,
+            head: head.as_ref(),
+            scapula: scapula.as_ref(),
+        });
+    // Own-mesh stage 7: the parts of one measured muscle that share a site
+    // (`group`) are measured ahead, so that one shift moves them all: the
+    // site's place less the mean of their atlas attachments.
+    let mut premeasured: BTreeMap<String, (Measured, Vec<String>)> = BTreeMap::new();
+    let mut shifts: BTreeMap<(String, End), Vector3<f64>> = BTreeMap::new();
+    {
+        let mut groups: BTreeMap<(String, End), Vec<(&MuscleSpec, &crate::spec::SiteSpec)>> =
+            BTreeMap::new();
+        for muscle in &spec.muscles {
+            for (end, attach) in [
+                (End::Origin, &muscle.origin),
+                (End::Insertion, &muscle.insertion),
+            ] {
+                if let Some(site) = attach.active_site(spec) {
+                    if let Some(group) = &site.group {
+                        groups
+                            .entry((group.clone(), end))
+                            .or_default()
+                            .push((muscle, site));
+                    }
+                }
+            }
+        }
+        let empty = BTreeMap::new();
+        for ((group, end), members) in &groups {
+            let frames_of = site_frames
+                .as_ref()
+                .ok_or_else(|| BuildError::Spec(format!("group `{group}` needs `[sites]`")))?;
+            let (first_muscle, first) = members[0];
+            let (target, _) = crate::sites::target(first, frames_of)
+                .and_then(|t| t.ok_or_else(|| BuildError::Spec("no target".into())))
+                .map_err(|error| spec_error(first_muscle, error))?;
+            let mut sum = Vector3::zeros();
+            for (muscle, site) in members {
+                if crate::sites::target(site, frames_of)?.map(|(t, _)| t) != Some(target) {
+                    return Err(spec_error(
+                        muscle,
+                        format!("its site differs from the rest of the group `{group}`"),
+                    ));
+                }
+                if !premeasured.contains_key(&muscle.name) {
+                    let surface = match &muscle.mesh {
+                        Some(file) => Some(Surface::new(atlas.mesh(file)?)),
+                        None => None,
+                    };
+                    let ahead = carried_ends(
+                        muscle,
+                        surface.as_ref(),
+                        &bones,
+                        reach,
+                        &empty,
+                        frames,
+                        &mappings,
+                    )?;
+                    premeasured.insert(muscle.name.clone(), ahead);
+                }
+                let (ahead, _) = &premeasured[&muscle.name];
+                sum += match end {
+                    End::Origin => ahead.origin,
+                    End::Insertion => ahead.insertion,
+                };
+            }
+            let mean = sum / members.len() as f64;
+            report.push(format!(
+                "Group `{group}` ({}): the parts' atlas attachments' mean moved {:.1} mm onto the \
+                 measured site (own-mesh stage 7).",
+                members
+                    .iter()
+                    .map(|(m, _)| m.name.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", "),
+                (target - mean).norm() * 1e3
+            ));
+            shifts.insert((group.clone(), *end), target - mean);
+        }
+    }
+
     let mut measured: BTreeMap<String, Measured> = BTreeMap::new();
     let mut muscles = Vec::new();
     let mut strengths = Vec::new();
@@ -1357,94 +1590,18 @@ pub fn build(
             Some(file) => Some((file.clone(), Surface::new(atlas.mesh(file)?))),
             None => None,
         };
-        let (mut found, mut notes) = match (&surface, &muscle.borrowed) {
-            (Some((_, surface)), None) => measure(
+        // Own-mesh stage 7: a muscle measured ahead for its group's shift.
+        let (mut found, mut notes) = match premeasured.remove(&muscle.name) {
+            Some(ahead) => ahead,
+            None => carried_ends(
                 muscle,
-                surface,
+                surface.as_ref().map(|(_, s)| s),
                 &bones,
                 reach,
                 &measured,
-                (
-                    &frames.elbow,
-                    &frames.elbow_axis,
-                    &(frames.shoulder - frames.elbow).normalize(),
-                ),
+                frames,
+                &mappings,
             )?,
-            (None, Some(path)) => {
-                let mapping = mappings.get(&path.model).ok_or_else(|| {
-                    spec_error(muscle, format!("no borrowed model `{}`", path.model))
-                })?;
-                let mut placed: Vec<(String, Vector3<f64>)> = path
-                    .points
-                    .iter()
-                    .map(|point| {
-                        (
-                            match point.frame {
-                                crate::spec::FrameName::Thorax => "thorax".to_string(),
-                                crate::spec::FrameName::Humerus => "humerus".to_string(),
-                            },
-                            mapping.place(point.frame, &point.at),
-                        )
-                    })
-                    .collect();
-                let mut described = vec![format!(
-                    "path of {} points taken from the model `{}`",
-                    placed.len(),
-                    path.model
-                )];
-                if let Some(extension) = path.extend_origin_m {
-                    // Move the first point back along the line from the
-                    // second through it; both lie on the same body.
-                    let (Some((first_body, first)), Some((second_body, second))) =
-                        (placed.first(), placed.get(1))
-                    else {
-                        return Err(spec_error(muscle, "an extended path needs two points"));
-                    };
-                    if first_body != second_body {
-                        return Err(spec_error(
-                            muscle,
-                            "an extended path's first two points must be on one body",
-                        ));
-                    }
-                    let along = (first - second).normalize();
-                    let moved = first + along * extension;
-                    if let Some(point) = placed.first_mut() {
-                        point.1 = moved;
-                    }
-                    described.push(format!(
-                        "its first point moved {:.1} mm back along its first segment",
-                        extension * 1e3
-                    ));
-                }
-                let (Some(first), Some(last)) = (placed.first(), placed.last()) else {
-                    return Err(spec_error(muscle, "its borrowed path has no points"));
-                };
-                let middle = placed.len().saturating_sub(1).max(1);
-                (
-                    Measured {
-                        origin: first.1,
-                        insertion: last.1,
-                        patches: BTreeMap::new(),
-                        centreline: placed.iter().map(|(_, at)| *at).collect(),
-                        elbow_radius: None,
-                        shafts: BTreeMap::new(),
-                        holds: placed[1..middle]
-                            .iter()
-                            .map(|(body, at)| PointDefinition {
-                                body: body.clone(),
-                                at: list(at),
-                            })
-                            .collect(),
-                    },
-                    described,
-                )
-            }
-            _ => {
-                return Err(spec_error(
-                    muscle,
-                    "it needs either an atlas surface (`mesh`) or a borrowed path",
-                ))
-            }
         };
 
         // Own-mesh stage 4b: measured sites in place of the contact
@@ -1453,17 +1610,22 @@ pub fn build(
             (End::Origin, &muscle.origin),
             (End::Insertion, &muscle.insertion),
         ] {
-            let Some(site) = &attach.site else {
+            let Some(site) = attach.active_site(spec) else {
                 continue;
             };
-            if attach.same_as.is_some() || attach.from_axis.is_some() || attach.footprint.is_some()
+            // A staged site may replace a measured footprint (the parts'
+            // bands are then cut, but the site is the attachment).
+            let staged = attach.site.as_ref().is_none_or(|s| !std::ptr::eq(s, site));
+            if attach.same_as.is_some()
+                || attach.from_axis.is_some()
+                || (attach.footprint.is_some() && !staged)
             {
                 return Err(spec_error(
                     muscle,
                     "a measured site replaces `same_as`, `from_axis` and `footprint`",
                 ));
             }
-            let landmarks = landmarks
+            let site_frames = site_frames
                 .as_ref()
                 .ok_or_else(|| spec_error(muscle, "a measured site needs `[sites]`"))?;
             let bone = bones
@@ -1473,7 +1635,11 @@ pub fn build(
                 End::Origin => ("origin", found.origin),
                 End::Insertion => ("insertion", found.insertion),
             };
-            let placed = crate::sites::place(site, landmarks, bone, &carried)
+            let shift = site
+                .group
+                .as_ref()
+                .and_then(|group| shifts.get(&(group.clone(), end)));
+            let placed = crate::sites::place(site, site_frames, bone, &carried, shift)
                 .map_err(|error| spec_error(muscle, error))?;
             notes.push(format!(
                 "{name} at the measured site ({}, {}; {}): {}; {:.1} mm from the atlas contact \
@@ -1929,6 +2095,7 @@ pub fn build(
                             least_turn: round(winding.least_turn),
                             ends: None,
                             held: false,
+                            rims: false,
                             friction: 0.0,
                             cam: None,
                         },
@@ -2043,6 +2210,7 @@ pub fn build(
                             least_turn: round(winding.least_turn),
                             ends: None,
                             held: false,
+                            rims: false,
                             friction: 0.0,
                             cam: None,
                         },
@@ -2200,6 +2368,7 @@ pub fn build(
                             least_turn: round(winding.least_turn),
                             ends: None,
                             held: wrap.held_by.is_some(),
+                            rims: false,
                             friction: if wrap.held_by.is_some() {
                                 spec.sheath_friction.synovial
                             } else {
@@ -2330,6 +2499,13 @@ pub fn build(
                             "forearm rotation"
                         })
                     ));
+                    if let Some(rims) = spec.shaft_rims.as_ref().filter(|r| r.on) {
+                        notes.push(format!(
+                            "past either end of the shaft the path passes over the end's rim \
+                             ([shaft_rims]): {}",
+                            rims.note
+                        ));
+                    }
                     WrapDefinition {
                         after_point,
                         body: cylinder.body.clone(),
@@ -2341,6 +2517,7 @@ pub fn build(
                             least_turn: round(winding.least_turn),
                             ends: Some([round(reach.0), round(reach.1)]),
                             held: false,
+                            rims: spec.shaft_rims.as_ref().is_some_and(|r| r.on),
                             friction: 0.0,
                             cam: None,
                         },

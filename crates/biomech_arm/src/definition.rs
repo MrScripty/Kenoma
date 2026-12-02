@@ -525,7 +525,7 @@ pub enum Surface {
     /// With `ends` the cylinder has a finite length, like the shaft of a
     /// bone: it reaches from the first to the second of those heights along
     /// the axis, measured from `point`, and a path that would touch it
-    /// beyond an end is straight.
+    /// beyond an end is straight, or with `rims` passes over the end's rim.
     ///
     /// With `held` the path is held on the surface on both sides, as a
     /// retinaculum or a fibro-osseous tunnel holds a tendon at the wrist:
@@ -542,6 +542,12 @@ pub enum Surface {
         ends: Option<[f64; 2]>,
         #[serde(default, skip_serializing_if = "is_false")]
         held: bool,
+        /// With `ends`: a path that would touch the cylinder beyond an end
+        /// passes over that end's rim instead of being straight, so its
+        /// length changes continuously as the bodies move (own-mesh stage
+        /// 6; `Obstacle::Spool`'s `rims`). Not used with `held`.
+        #[serde(default, skip_serializing_if = "is_false")]
+        rims: bool,
         /// Coulomb friction coefficient of the sheath the tendon slides in
         /// here (R18g). Used only when tendon friction is asked for
         /// ([`crate::tendon_friction`]); off, the path is frictionless.
