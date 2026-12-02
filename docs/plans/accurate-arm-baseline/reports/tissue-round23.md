@@ -37,7 +37,7 @@ measured the CUDA back end at 1.6–1.85 times the CPU on this curl, not worth a
 | 3a. Coronoid tip | **A fault, fixed:** a furthest-forward vertex on a nearly flat front moves with the bone's resampling. Now found on the atlas's ulna and carried onto the volume's: 27.8 mm (33.2), brachialis's footprint on the volume path **456 mm²** (325; 484 before T22). |
 | 3b. The held long head's 0.848 | **T22's new shapes, not E4's line** (E4's line undone: 0.848; T22's relaxation undone: 0.857, a fault pass on the stalled relaxation's shape). On the remeshed shapes: 0.886 at 11.9° (passes), **1.043 at 60° (fails above the bar)**, a new 30.4 mm tendon of origin. Not loosened. |
 | 4. The curl | **Re-recorded, MET with every check** on the merged base (ST8's forearm ratio, D1, OM9, C2): 0.02° off, stray 1.66° (lead-in 1.62°), contact **0.40 / 0.70 / 0.65 mm**, work −0.0001 J, **ledger closes** (residual −0.389 J, the unbalanced forces' work); the forearm within +3.16°, ending +0.14°. **24,403 iterations** (ST8 18,904, T24 18,166). **BA/BL 1.49, BR/BL 1.07** (ST8 and T24: 1.31, 0.76): the bodies pronate 0.44 N·m less than their lines, which the held skeleton carried; the controller makes it up with brachioradialis and pronator teres. Relaxed triceps: lateral 21.2, long 13.6, medial 15.9 N (lines 9.5, 5.7, 6.1). T24's −0.317 J residual: **not traced further** than T24 took it. It is, to the printed digits, the work of the force the searches leave unbalanced (this run: −0.389 against +0.389 J); which bodies or steps carry it was not separated (the ledger is kept per step, not per body). |
-| 5. Workspace | Base 1,582 / 60 / 151; final **1,591 / 65 / 158**. This round's verdict changes: one new pass (the free-forearm test) and the remeshing laboratory's model-own re-pin; every other change is a merged lane's, named (section 6). No measured test regressed. |
+| 5. Workspace | Base 1,582 / 60 / 151; after the round 1,591 / 65 / 158; after the last merge **1,610 / 83 / 158** (own-mesh stage 10's new `ackland_parts` tests). This round's verdict changes: one new pass (the free-forearm test) and the remeshing laboratory's model-own re-pin; every other change is a merged lane's, named (section 6). No measured test regressed. |
 | Checks | `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,658 ok; clippy (`biomech_arm`, `arm_builder`, `biomech_labs`, `kenoma_desktop`, all targets, `-D warnings`) clean; rustfmt clean on this round's files; book built; labcheck 113 laboratories, 0 failed. Proofs not touched. |
 | Disruptions | Run D was ended from outside by another lane at 0.705 s (by binary name); its results are not used. Run E (the recording) is C to every printed digit. |
 
@@ -311,7 +311,8 @@ each run parsed by name (`target/t23/*-results.tsv`).
 | Run | Passed | Failed | Ignored |
 |---|---|---|---|
 | Base `2686fd67` (before any change) | 1,582 | 60 | 151 |
-| **Final** (`ecc1581f`, with the recording and the laboratory's re-pin; D1, ST8, C1, own-mesh 8–9, GPU4, C2 merged) | **1,591** | **65** | **158** |
+| After the round (`ecc1581f`, with the recording and the laboratory's re-pin; D1, ST8, C1, own-mesh 8–9, GPU4, C2 merged) | 1,591 | 65 | 158 |
+| **Final, after merging `134ba18b`** (own-mesh stage 10, ST9, book W9; `789091fc`) | **1,610** | **83** | **158** |
 
 **Every verdict change, named.**
 - *This round:* new and passing `tissue_lift::the_free_forearm_turns_in_the_skeleton_and_its_correction_acts_there_alone`;
@@ -334,7 +335,15 @@ each run parsed by name (`target/t23/*-results.tsv`).
 - **No measured test regressed with this round's changes**, so nothing was staged back: `Forearm::Free` and the
   remeshed surfaces are the default.
 
-**The 65 failures, by name:** the base's 60 (tissue round 24's list) less `atlas_forearm::the_biceps_path_length_is_continuous_past_the_radius_shafts_end`,
+**After the last merge** (`134ba18b`): the only verdict changes are own-mesh stage 10's new `ackland_parts` tests
+(18 failing, 17 passing, by its report) and ST9's two new passes
+(`tissue_soft::tests::the_forearms_rings_start_from_the_upper_arms_anterior`,
+`tissue_membrane_body::a_layer_bodys_slides_are_removed_and_paired_again`); every other failure prints as before.
+Stage 10 and ST9 change neither a default tissue file (`arm_builder --check` and `--volume --check` pass) nor the
+default curl's path (ST9's changes act only with the staged skin; stage 10's are trunk origins of the shoulder's
+muscles, which the curl's line model does not hold), so the recording stands **(judgement, from the diffs)**.
+
+**The 65 failures before that merge, by name:** the base's 60 (tissue round 24's list) less `atlas_forearm::the_biceps_path_length_is_continuous_past_the_radius_shafts_end`,
 `headless::every_lab_renders_as_a_whole_window`, `shoulder_sites::shoulder_insertion_distances_against_moatshe_2018`
 and `shoulder_sites::shoulder_shaft_insertions_against_the_delft_deposit_r54a`, plus `atlas_arm::the_olecranons_reach_against_the_nine_multis_donors`,
 `atlas_shoulder::girdle_moment_arms_compared_with_ackland_2008`, `atlas_shoulder::shoulder_fibre_lengths_with_the_moving_girdle`,

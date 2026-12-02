@@ -521,7 +521,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   T22's shapes (the old 0.857 a fault pass); on the new shapes it fails at 60° (1.043, above the bar). The default
   curl **re-recorded, MET with every check** (0.02°, stray 1.66°, contact 0.40 / 0.70 / 0.65 mm, the forearm within
   3.2°), 24,403 iterations; **BA/BL 1.49, BR/BL 1.07**: the bodies pronate 0.44 N·m less than their lines, which a
-  support used to carry. Workspace 1,591 / 65 / 158, no measured regression from this round.
+  support used to carry. Workspace 1,591 / 65 / 158 (1,610 / 83 / 158 after own-mesh stage 10 merged), no measured regression from this round.
   - **Next:** which bodies fall short about the forearm (print each body's moment about the rotation; compare with
     `ettema1998`'s forearm levers within ±30°); the forearm's oscillation (the controller's feedback scales with the
     rotation's small inertia); `arm_origins` (own-mesh stage 8) can now flip; the long head of triceps's tendon of

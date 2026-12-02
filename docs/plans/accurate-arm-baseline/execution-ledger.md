@@ -5020,7 +5020,7 @@ counts.
   **BA/BL 1.49, BR/BL 1.07** (ST8 1.31, 0.76): the bodies pronate 0.44 N·m less than their lines, which the held
   skeleton carried; the controller makes it up with BR and PT. Relaxed lateral triceps 21.2 N (line 9.5). A first
   complete run stopped in the bone budget (`MembersMoved`) before writing; fixed; the recording (run E, a re-run after another lane ended run D by name) repeats C to every printed digit and its ledger byte for byte.
-- **Workspace after** (`ecc1581f`, all merges in): **1,591 / 65 / 158**; this round's verdict changes: the new free-forearm test passes; the remeshing laboratory's model-own re-pin; every other change a merged lane's (D1, OM9, C1, C2), named in the report. No measured test regressed. The held long head now fails at 1.043 (60°).
+- **Workspace after** (`ecc1581f`, all merges in): **1,591 / 65 / 158**; this round's verdict changes: the new free-forearm test passes; the remeshing laboratory's model-own re-pin; every other change a merged lane's (D1, OM9, C1, C2), named in the report. No measured test regressed. The held long head now fails at 1.043 (60°). After merging `134ba18b` (own-mesh 10, ST9): **1,610 / 83 / 158**, the new failures stage 10's `ackland_parts`; the recording stands.
 - **Checks:** `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,658 ok; clippy (`biomech_arm`, `arm_builder`, `biomech_labs`, `kenoma_desktop`, all targets, `-D warnings`) clean; rustfmt clean on this round's files; book built; labcheck 113, 0 failed.
 - **Records:** chapters (whole arm 3-D, muscle 3-D, remeshing, attachment, load sharing, line muscles beside the
   bodies, inertia, disagreements, glossary), the remeshing laboratory and its test, book pass, roadmap,
