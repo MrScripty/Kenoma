@@ -1,0 +1,180 @@
+# Research lane R55a (2026-12-02): forearm rotation during voluntary elbow flexion; the forearm's rotational
+# stiffness in vivo; the forearm rotators' EMG during flexion
+# (docs/plans/accurate-arm-baseline/reports/r55a-forearm-rotation-during-flexion.md).
+# Format: see reference/sources/README.md. Bibliographic details checked against Europe PMC on 2026-12-02.
+# Values from abstracts are leads, not acceptance targets. No download is committed. Already registered and
+# used by R55a: formica2012, kleiber2015, naito1998, jamison1993, buchanan1989, gielen1986, haugstvedt2001.
+
+[drake2014ps]
+citation = "Drake WB, Charles SK (2014). Passive stiffness of coupled wrist and forearm rotations. Annals of Biomedical Engineering 42(9):1853-1866."
+doi = "10.1007/s10439-014-1054-0"
+read = "abstract"
+verified = "2026-12-02"
+licence = "Springer; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (Europe PMC); full text closed. 10 subjects (sex and age not in the abstract); wrist and forearm robot; passive (relaxed) stiffness of simultaneous pronation-supination, wrist flexion-extension and radial-ulnar deviation as a 3-by-3 matrix. R55a: the forearm diagonal, 0.756 N m/rad, is read second-hand from davidson2017tremor Table 1 (its ref. 16 is this paper; symmetric part); not like for like with a curl (relaxed, robot-held)."
+
+[peaden2014]
+citation = "Peaden AW, Charles SK (2014). Dynamics of wrist and forearm rotations. Journal of Biomechanics 47(11):2779-2785."
+doi = "10.1016/j.jbiomech.2014.01.053"
+read = "abstract"
+verified = "2026-12-02"
+licence = "Elsevier; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). Equations of motion for combined wrist flexion-extension, radial-ulnar deviation and forearm pronation-supination with measured kinematics and subject-specific inertia, damping and stiffness: stiffness dominates inertia and damping by about an order of magnitude; the DOF are coupled through stiffness. The subject-specific parameters are not in the abstract. R55a: a lead for the forearm's impedance (data request)."
+
+[davidson2017tremor]
+citation = "Davidson AD, Charles SK (2017). Fundamental principles of tremor propagation in the upper limb. Annals of Biomedical Engineering 45(4):1133-1147."
+doi = "10.1007/s10439-016-1765-5"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=5541859&rettype=xml"
+read = "full"
+verified = "2026-12-02"
+licence = "NIH author manuscript in PMC (PMC5541859); publisher's copyright"
+licence_class = "closed"
+notes = "Read in the PMC author manuscript (Methods on the impedance matrices, Table 1, the co-contraction Discussion). A model, not a measurement: a 7-DOF linear impedance model assembled from prior measurements. Table 1, forearm pronation-supination (posture 1): inertia 0.002 kg m^2 (from segment inertias), damping 0.021 N m s/rad (0.028 s times stiffness, chosen so single-DOF damping ratios 0.18-0.42 match measured 0.14-0.48), stiffness 0.756 N m/rad (passive, from drake2014ps). Co-contraction simulated as stiffness x1-10 and damping x sqrt of that, citing wrist flexion-extension stiffness rising 1-10 fold for torques 0-2.1 N m (de Serres 1991, de Vlugt 2011, Klomp 2014; not read here). R55a: second-hand route to drake2014ps's forearm stiffness; derived damping and inertia."
+
+[park2017forearm]
+citation = "Park K, Chang PH, Kang SH (2017). In vivo estimation of human forearm and wrist dynamic properties. IEEE Transactions on Neural Systems and Rehabilitation Engineering 25(5):436-446."
+doi = "10.1109/tnsre.2016.2573844"
+read = "abstract"
+verified = "2026-12-02"
+licence = "IEEE copyright"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). Eight healthy subjects; 3-DOF impedance (forearm pronation-supination, wrist flexion-extension and radial-ulnar deviation, cross terms included) by a robot-based method (dIMBIC); linear behaviour verified. Sex, age, muscle state and values are not in the abstract. R55a: a lead for an in vivo forearm impedance (data request)."
+
+[lan2004]
+citation = "Lan N, Baker L (2004). Biomechanical couplings between elbow and forearm movements. Conference Proceedings of the IEEE Engineering in Medicine and Biology Society 2004:4661-4664."
+doi = "10.1109/iembs.2004.1404291"
+read = "abstract"
+verified = "2026-12-02"
+licence = "IEEE copyright"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). Normal subjects (n, sex, age not in the abstract) reached to, grasped and brought back a cup; forearm rotation was coordinated with elbow motion to keep the cup level; a model's moment-arm analysis gives biceps and brachioradialis forearm-neutral positions that vary with elbow angle. R55a: the only kinematic lead found that couples forearm rotation to elbow flexion in living people; task-driven (keep the cup level), no load or excursion values in the abstract."
+
+[gates2016adl]
+citation = "Gates DH, Walters LS, Cowley J, Wilken JM, Resnik L (2016). Range of motion requirements for upper-limb activities of daily living. American Journal of Occupational Therapy 70(1):7001350010p1-7001350010p10."
+doi = "10.5014/ajot.2016.015487"
+read = "abstract"
+verified = "2026-12-02"
+licence = "AOTA; publisher's terms (PMC author manuscript, PMC4690598, abstract only through E-utilities)"
+licence_class = "closed"
+notes = "Abstract. 15 right-handed healthy participants, motion capture, eight ADLs: forearm rotation needed -53/0/13 deg over all tasks (sign convention not in the abstract). R55a: the forearm's task range, not its drift in a curl."
+
+[thepautmathieu1985]
+citation = "Thepaut-Mathieu C, Maton B (1985). The flexor function of the m. pronator teres in man: a quantitative electromyographic study. European Journal of Applied Physiology and Occupational Physiology 54(1):116-121."
+doi = "10.1007/bf00426310"
+read = "abstract"
+verified = "2026-12-02"
+licence = "Springer; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). Surface EMG of pronator teres, biceps and brachioradialis during elbow flexion in a horizontal plane, forearm semi-pronated, at several velocities (n, sex not in the abstract). Onset: biceps first, then pronator teres, then brachioradialis; integrated EMG of each linear in the work done (less exact for PT and BR at low work). PT participates in elbow flexion beside pronation and is not the sole muscle active in slow movement. R55a: pronator teres is active in unresisted-rotation flexion."
+
+[stewart1981]
+citation = "Stewart OJ, Peat M, Yaworski GR (1981). Influence of resistance, speed of movement, and forearm position on recruitment of the elbow flexors. American Journal of Physical Medicine 60(4):165-179."
+url = "https://europepmc.org/article/MED/7270660"
+read = "abstract"
+verified = "2026-12-02"
+licence = "publisher's terms"
+licence_class = "closed"
+notes = "Abstract (Europe PMC; no DOI). EMG of the elbow flexors in dynamic flexion: recruitment of every flexor but pronator teres greater with the forearm supinated; higher resistance and speed raised every muscle's EMG. n, sex and values not in the abstract. R55a: pronator teres recorded during loaded dynamic flexion (full text wanted)."
+
+[vanhoecke1978a]
+citation = "van Hoecke J, Perot C, Goubel F (1978). Contribution of the biceps brachii and pronator teres muscles to the efforts of pronation or supination. I. Statistical work [in French]. European Journal of Applied Physiology and Occupational Physiology 38(2):83-91."
+doi = "10.1007/bf00421525"
+read = "abstract"
+verified = "2026-12-02"
+licence = "Springer; publisher's terms"
+licence_class = "closed"
+notes = "English abstract (Europe PMC). Isometric pronation-supination efforts at several loads and joint positions: pronator teres always active in pronation, its activity a function of the load and of wrist and elbow position; biceps likewise in supination. n and sex not in the abstract."
+
+[vanhoecke1978b]
+citation = "van Hoecke J, Perot C, Goubel F (1978). Contribution of the biceps brachii and pronator teres muscles to the efforts of pronation or supination. II. Dynamic work [in French]. European Journal of Applied Physiology and Occupational Physiology 38(2):93-100."
+doi = "10.1007/bf00421526"
+read = "abstract"
+verified = "2026-12-02"
+licence = "Springer; publisher's terms"
+licence_class = "closed"
+notes = "English abstract (Europe PMC). Pronation, supination and flexion movements, isolated or combined, with varied inertia and elbow position; integrated EMG of biceps and pronator teres against mechanical work: the slope depends on elbow position; the pronators do not selectively inhibit biceps' supinating function. n and sex not in the abstract. R55a: the one lead on combined flexion-rotation movements with both muscles recorded."
+
+[naito1991]
+citation = "Naito A, Shimizu Y, Handa Y, Ichie M, Hoshimiya N (1991). Functional anatomical studies of the elbow movements. I. Electromyographic (EMG) analysis. Okajimas Folia Anatomica Japonica 68(5):283-288."
+doi = "10.2535/ofaj1936.68.5_283"
+read = "abstract"
+verified = "2026-12-02"
+licence = "J-STAGE; terms not checked"
+licence_class = "unknown"
+notes = "Abstract (Europe PMC). Six normal volunteers; EMG of elbow flexors and extensors through elbow flexion-extension: most flexors active in both phases, patterns varying between individuals; biceps always less active with the forearm pronated; triceps nearly inactive except at full extension; anconeus usually active."
+
+[naito1994]
+citation = "Naito A, Yajima M, Fukamachi H, Ushikoshi K, Handa Y, Hoshimiya N, Shimizu Y (1994). Electrophysiological studies of the biceps brachii activities in supination and flexion of the elbow joint. Tohoku Journal of Experimental Medicine 173(2):259-267."
+doi = "10.1620/tjem.173.259"
+read = "abstract"
+verified = "2026-12-02"
+licence = "J-STAGE free access; terms not checked"
+licence_class = "unknown"
+notes = "Abstract (Europe PMC). Electrical stimulation of biceps' short head (7 of 7 volunteers) and long head (6 of 7) produced elbow flexion and forearm supination together (forearm resting pronated, elbow extended); EMG of both heads in 8 volunteers rotating a loaded forearm prone-supine at several elbow angles: activity rose with supination, the elbow-angle pattern varying between individuals. R55a: biceps unopposed turns the forearm as it flexes the elbow."
+
+[naito1995]
+citation = "Naito A, Yajima M, Fukamachi H, Ushikoshi K, Sun YJ, Shimizu Y (1995). Electromyographic (EMG) study of the elbow flexors during supination and pronation of the forearm. Tohoku Journal of Experimental Medicine 175(4):285-288."
+doi = "10.1620/tjem.175.285"
+read = "abstract"
+verified = "2026-12-02"
+licence = "J-STAGE free access; terms not checked"
+licence_class = "unknown"
+notes = "Abstract (Europe PMC). One normal volunteer; slow or quick supination and pronation with the elbow held flexed at several angles, with or without a load: biceps EMG up in supination and down in pronation, brachialis and brachioradialis the reverse (reciprocal flexor activity lets biceps supinate without flexing the elbow)."
+
+[kondi2026]
+citation = "Kondi S, Murugesan T, Postans N, Thumri P, Kantamaneni K, Ansari S, Pickard S (2026). An electromyographic study comparing muscle function during supination and pronation of the forearm. Cureus 18(1):e101255."
+doi = "10.7759/cureus.101255"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=12885837&rettype=xml"
+read = "full"
+verified = "2026-12-02"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (PMC). 4 healthy right-handed adults (3 M, 1 F; 29-39 y, mean 32.5); shoulder and elbow supported (posture in Fig. 1 only); 1 kg hung on a rod 10-35 cm from the forearm axis (0.98-3.43 N m), held 3 s, 3 times; instruction: 'maintain a neutral forearm position' (isometric). Surface EMG of biceps, triceps, pronator teres, pronator quadratus; fine wire in supinator; RMS normalised to each trial's maximum (not %MVC). Resisting pronation at 0.98 N m: supinator 0.455, biceps 0.129, triceps 0.215, PQ 0.315, PT 0.198; at 3.43 N m 0.762, 0.703, 0.785, 0.575, 0.233 (Table 1). Resisting supination at 0.98 N m: PQ 0.313, PT 0.090, biceps 0.284, triceps 0.300, supinator 0.246; at 3.43 N m 0.789, 0.728, 0.527, 0.811, 0.337 (Table 2). No per-sex values. R55a: holding a neutral forearm against about 1 N m co-activates all four rotators."
+
+[lunasin2026]
+citation = "Lunasin RM, Capell W, Kaufman KR, Shin AY (2026). Rethinking muscle testing: dynamic EMG studies of elbow positioning as a differentiator of pronator teres and quadratus functions. Journal of Hand Surgery 51(4):437.e1-437.e8."
+doi = "10.1016/j.jhsa.2025.09.013"
+read = "abstract"
+verified = "2026-12-02"
+licence = "Elsevier; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (Europe PMC). 12 healthy subjects (sex and age not in the abstract); intramuscular EMG of pronator teres and pronator quadratus in pronation at elbow extended, 90 deg and maximal flexion; MVIC, no resistance, high resistance. Both active in every resisted motion; without resistance 7/12 co-activated both (>= 10 % MVIC) at extension and 90 deg, 9/12 at maximal flexion. R55a: unresisted rotation already recruits both pronators in most subjects."
+
+[hebert1991]
+citation = "Hebert LJ, De Serres SJ, Arsenault AB (1991). Cocontraction of the elbow muscles during combined tasks of pronation-flexion and supination-flexion. Electromyography and Clinical Neurophysiology 31(8):483-488."
+url = "https://europepmc.org/article/MED/1797544"
+read = "abstract"
+verified = "2026-12-02"
+licence = "publisher's terms"
+licence_class = "closed"
+notes = "Abstract (Europe PMC; no DOI). 6 normal subjects; surface EMG of biceps, brachioradialis, anconeus and triceps during ramp isometric elbow flexion alone or with 20 % MVC pronation or supination, at 50, 90 and 130 deg: only biceps changed across tasks; extensor co-contraction not modulated."
+
+[coratella2023]
+citation = "Coratella G, Tornatore G, Longo S, Toninelli N, Padovan R, Esposito F, Ce E (2023). Biceps brachii and brachioradialis excitation in biceps curl exercise: different handgrips, different synergy. Sports 11(3):64."
+doi = "10.3390/sports11030064"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=10054060&rettype=xml"
+read = "full"
+verified = "2026-12-02"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in the PMC text (methods, results text, discussion). 10 male competitive bodybuilders (29.8 +/- 3.0 y, 77.9 kg, 1.68 m); standing bilateral cable curl, arms along the trunk, 6 reps at the 8-RM load with the forearm supinated or pronated (bar) or neutral (rope): the handle sets the forearm's rotation. Surface EMG of biceps, brachioradialis, anterior deltoid as nRMS. Ascending phase: biceps supinated > neutral (+12 %) > pronated (+19 % supinated over pronated); brachioradialis supinated > neutral and pronated. No rotator other than biceps recorded; forearm angle not reported."
+
+[basmajian1961pronators]
+citation = "Basmajian JV, Travill A (1961). Electromyography of the pronator muscles in the forearm. The Anatomical Record 139:45-49."
+doi = "10.1002/ar.1091390107"
+read = "registry"
+verified = "2026-12-02"
+licence = "Wiley; publisher's terms"
+licence_class = "closed"
+notes = "Bibliographic record only (no abstract in Europe PMC). The classic needle-EMG study of pronator teres and quadratus; R55a lists its full text (data request); nothing is taken from it."
+
+[travill1961supinators]
+citation = "Travill A, Basmajian JV (1961). Electromyography of the supinators of the forearm. The Anatomical Record 139:557-560."
+doi = "10.1002/ar.1091390413"
+read = "registry"
+verified = "2026-12-02"
+licence = "Wiley; publisher's terms"
+licence_class = "closed"
+notes = "Bibliographic record only (no abstract in Europe PMC). The classic needle-EMG study of supinator and biceps in supination; R55a lists its full text (data request); nothing is taken from it."

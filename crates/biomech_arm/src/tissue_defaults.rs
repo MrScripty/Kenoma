@@ -22,7 +22,18 @@
 //! - `ncg`, `lm=100`: Newton–CG with a Levenberg–Marquardt shift (P11);
 //! - `estop=1e-6`, `balance-cap=0.01`: the balance's stopping rule (P16,
 //!   P17): an energy test near the balance, taken only while no node is
-//!   left with more than 1 % of the smallest active muscle pull.
+//!   left with more than 1 % of the smallest active muscle pull;
+//! - `predict-carry` (round P19, made a default by round SOLVE1,
+//!   `docs/plans/accurate-arm-baseline/reports/solve1-fewer-iterations.md`):
+//!   a step whose first search cannot start (a brick inside out in the
+//!   extrapolated shape, or the bound nodes' move too large) carries its
+//!   bound nodes again from the tangent prediction of their move, which
+//!   moves the free nodes with them, instead of from the start shape with
+//!   the bound nodes moved alone. On the default curl it took 0.71–0.74 of
+//!   the Newton iterations and 0.70–0.76 of the assemblies and
+//!   factorisations (two CPU runs and one GPU run against the default's),
+//!   meeting the curl's claim and its contact, work and energy checks as
+//!   the old default's runs do.
 //!
 //! `volume-tolerance` (the force test per unit of node volume, P17) is an
 //! option, not a default: it took 4.1 times the iterations for a result
@@ -37,7 +48,7 @@
 //! model of that time, `KENOMA_VARIANT=medial-114`).
 
 /// The default items (see the module description).
-pub const DEFAULT_ITEMS: [&str; 12] = [
+pub const DEFAULT_ITEMS: [&str; 13] = [
     "gravity",
     "dynamics=bossak:0.5",
     "start=consistent",
@@ -50,6 +61,7 @@ pub const DEFAULT_ITEMS: [&str; 12] = [
     "lm=100",
     "estop=1e-6",
     "balance-cap=0.01",
+    "predict-carry",
 ];
 
 /// The item that drops every default.
@@ -118,5 +130,7 @@ mod tests {
         assert!(items.contains(&"matrix=prony-qlv".to_string()));
         assert_eq!(resolve(Some("legacy")), Vec::<String>::new());
         assert_eq!(resolve(Some("ncg,legacy,lm=100")), vec!["ncg", "lm=100"]);
+        // Round SOLVE1's default is dropped as any other.
+        assert!(!resolve(Some("-predict-carry")).contains(&"predict-carry".to_string()));
     }
 }

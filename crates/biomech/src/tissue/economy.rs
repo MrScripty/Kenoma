@@ -39,7 +39,34 @@ pub struct EconomyOptions {
     /// search, instead of a quarter of it: half the base's factorisations
     /// fail on that quarter (7,387 of 15,144 in the curl).
     pub hold_shift: bool,
+    /// Round SOLVE1. The searches of a carried move's intermediate shapes
+    /// (the halves, quarters, … of the bound nodes' move that only lead to
+    /// the next search) stop once no free coordinate carries more than this
+    /// force, in newtons, instead of the settings' tolerance; the search at
+    /// the move's end still goes to the settings' tolerance. `None` takes
+    /// every search to the settings' tolerance.
+    pub carry_loose: Option<f64>,
+    /// Round SOLVE1. With [`super::fallback::FallbackOptions::continuation`],
+    /// the line search of a step made with a new factor tries at most this
+    /// many lengths (1, ½, ¼, …); when none is accepted the iteration is
+    /// made again at the same shape, without a new assembly, with the shift
+    /// raised [`RETRY_GROWTH`]-fold, up to [`RETRIES`] times, the last with
+    /// the full line search (a Levenberg–Marquardt shift raised after a
+    /// rejected step, `nocedal-wright-2006` chapter 4, in place of a step
+    /// halved until it does almost nothing). `None` halves as before.
+    pub retry: Option<usize>,
 }
+
+/// The factor [`EconomyOptions::retry`] raises the shift by for each
+/// attempt made again: the short line search found no step down to a
+/// sixteenth of the length, and the length of a step dominated by its shift
+/// falls as the shift rises (a choice).
+pub const RETRY_GROWTH: f64 = 16.0;
+
+/// Attempts [`EconomyOptions::retry`] makes again in one iteration, at
+/// most: the shift up to `RETRY_GROWTH³`, about 4,000 times the one that
+/// factorised.
+pub const RETRIES: usize = 3;
 
 /// The first stiffness, in N/m on every free coordinate, added to the exact
 /// stiffness for [`bound_predictor`]'s solve when the exact one does not
