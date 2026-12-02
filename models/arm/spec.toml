@@ -135,8 +135,16 @@ note = "Own-mesh stage 1's landmarks (the epicondyles, the humeral head's centre
 # Own-mesh stage 8 (reports/ownmesh-stage8.md): the origins of the two-joint arm muscles (the biceps's two
 # heads and the triceps's long head), whose move changes the elbow's strength and its chapters' quotes, are
 # their own stage `arm_origins`, so that `origins` holds the muscles that cross only the shoulder.
+# Own-mesh stage 9 (reports/ownmesh-stage9.md, 2026-12-02): `shaft`, `head` and `origins` are on in the
+# committed model, together (the lead's rule of 2026-12-02: measured inputs that replace the atlas's guesses go
+# into the default even when a downstream check moves; own-mesh stage 4b's precedent). The whole workspace was
+# run on the variant shoulder-only-sites first. The measured checks they move are honest failures, traced in
+# the report: Ackland's teres minor and subscapularis superior take the other sign (the committed sites, 2.7 and
+# 3.8 SD off the deposit, passed only by being misplaced), and pectoralis major's abduction crosses the 20 mm
+# line by about a millimetre. `arm_origins` stays staged until tissue round T23 has merged (it changes the
+# default tissue's biceps).
 [shoulder_sites]
-on = ["capsule"]
+on = ["shaft", "head", "capsule", "origins"]
 margin_deg = 76.0
 margin_source = "zhang2023-humerus"
 note = "The head frame's articular margin: 76 degrees from the articular axis, the head's half arc on CT, 75.9 coronal and 76.0 transverse (zhang2023-humerus, full, 80 humeri of 42 M and 38 F, 46 y; the sexes weighted equally, R54a's arithmetic on its per-sex arcs). The bone's own margin by R54a's rule (83.5 degrees on the atlas humerus, 76.7 on the mean, scattering 10-15 degrees by sector) is reported beside it as a check; R54a advises the measured 76 or the bone's mean, not a sector's. The axis, the sphere and the clock are fitted on each bone the model is built on (crates/arm_builder/src/sites.rs, HeadFrame)."
