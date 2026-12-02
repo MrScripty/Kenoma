@@ -568,7 +568,11 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
     quoted(&sideways, "subscapularis superior: moment arm", "3.109")?;
     quoted(&sideways, "subscapularis middle: moment arm", "−2.978")?;
     quoted(&sideways, "subscapularis inferior: moment arm", "−8.580")?;
-    quoted(&sideways, "latissimus dorsi superior: moment arm", "6.394")?;
+    // Re-pinned in defaults round D1 (2026-12-01; model-own, no measurement
+    // behind it): 6.394 mm before `[shaft_rims]` was turned on. In this pose
+    // the old path was left straight through the humerus beyond its shaft
+    // wrap's upper end; it now passes over the end's rim (own-mesh stage 6).
+    quoted(&sideways, "latissimus dorsi superior: moment arm", "7.724")?;
     quoted(&sideways, "deltoid clavicular: moment arm", "−30.44")?; // re-measured in the cleanup pass of 2026-11-19 (−30.52 before carpus round 2); −10.94 before shoulder round 2 freed the front deltoid from the humeral neck
     quoted(&sideways, "deltoid spinal: moment arm", "−15.26")?;
     // The two that raise it hardest are listed first.
