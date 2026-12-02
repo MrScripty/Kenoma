@@ -1078,17 +1078,22 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // measured insertions; quotes of the model, re-pinned in quotes lane
         // Q2, 2026-11-30): before it 0.24°, 11.40 and 10.53 J, the middle
         // and front deltoid 0.39 and 0.51.
+        // Own-mesh stage 9 (the shoulder's measured sites the default,
+        // `[shoulder_sites]` `shaft`, `head` and `origins`; quotes of the
+        // model, re-pinned, 2026-12-02): before it 11.41 and 10.54 J, the
+        // upper infraspinatus 0.46 and the middle deltoid 0.38.
         strayed: 0.23,
         ended: 0.02,
-        work: 11.41,
+        work: 11.40,
         lost: 0.87,
-        gained: 10.54,
+        gained: 10.53,
         tendons: 0.0,
         activations: [
-            ("infraspinatus_superior", 0.46),
+            ("infraspinatus_superior", 0.57),
             // 0.54 and 0.69 before carpus round 2; 0.38 before joint round
-            // 16; 0.39 before own-mesh stage 4b.
-            ("deltoid_acromial", 0.38),
+            // 16; 0.39 before own-mesh stage 4b; 0.38 before own-mesh
+            // stage 9.
+            ("deltoid_acromial", 0.40),
             // 0.49 before joint round 15; 0.50 before R26b. Hand round H2r
             // (quotes of the model, re-pinned): 0.504 now, 0.51 before it.
             // Hand rounds H2s and H2t (quotes of the model, re-pinned):
@@ -1291,19 +1296,23 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // Elbow round E2 (ECRB's line from the proximal point of its
         // measured footprint; quotes of the model, re-pinned, 2026-11-30):
         // before it 0.03° at the end and 11.06 J gained.
-        strayed: 0.20,
+        // Own-mesh stage 9 (the shoulder's measured sites the default;
+        // quotes of the model, re-pinned, 2026-12-02): before it 0.20°,
+        // 11.92, 11.05 and 0.43 J, the upper infraspinatus 0.44 and the
+        // middle deltoid 0.38.
+        strayed: 0.23,
         ended: 0.02,
-        work: 11.92,
+        work: 11.94,
         lost: 0.87,
-        gained: 11.05,
+        gained: 11.07,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's
         // beak extended). Elbow round E4 (the triceps wrapping the
         // olecranon on the ulna; a quote of the model, re-pinned): 0.44 J
         // before (0.434 now).
-        tendons: 0.43,
+        tendons: 0.46,
         activations: [
-            ("infraspinatus_superior", 0.44),
-            ("deltoid_acromial", 0.38),
+            ("infraspinatus_superior", 0.55),
+            ("deltoid_acromial", 0.40),
             // 0.69 before carpus round 2.
             // 0.49 before joint round 15's weighted fit.
             ("deltoid_clavicular", 0.49),

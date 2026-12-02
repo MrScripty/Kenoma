@@ -425,6 +425,13 @@ shoulder_sites = ["shaft"]
 
 # Own-mesh stage 8: the four stages that cross only the shoulder together, without `arm_origins` (whose move
 # changes the elbow's strength and its chapters' quotes): what flipping them together would give.
+# Own-mesh stage 9 (reports/ownmesh-stage9.md, 2026-12-02): these four stages are on in the committed model, so
+# this variant builds the committed arm.json's muscles (the variant build also writes the staged capsule
+# membrane's block, off); kept so that earlier reports' runs can be repeated by name. Each single-stage variant
+# above names its stage list in full, so since stage 9 shoulder-capsule is the model before stage 9 and
+# shoulder-head, shoulder-origins and shoulder-shaft are each that stage without the other two (and without the
+# capsule stage for all but shoulder-capsule). mean-bones, which starts from spec.toml, now carries the four
+# stages too: it is mean-bones-shoulder without `arm_origins` and the re-fitted head.
 [[variants]]
 name = "shoulder-only-sites"
 note = "Own-mesh stage 8 (staged, not the default): the stages capsule, shaft, head and origins of shoulder-sites together, without arm_origins (the biceps's and the triceps's long head's scapular origins)."
