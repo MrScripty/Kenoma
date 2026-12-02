@@ -114,18 +114,18 @@ with $K$ the stiffness and $r$ the small forces left at the last balance. This i
 | Factorisations | 42,782 | 31,794 | 0.74 |
 | Trial steps of the line search | 63,251 | 49,252 | 0.78 |
 
-On the GPU four runs with it took 12,800–13,900 Newton iterations against 17,400 without it. Since round SOLVE1 it is on by default. The answer it reaches passes the same 10 mN test, and the curl meets its claim and every contact, work and energy check; how far its frames lie from the old default's is set against the default's own spread in the round's report (`reports/solve1-fewer-iterations.md`), as every change of path must be.
+A second pair of CPU runs, each with the solver's shift changed by one part in 10⁵, gave 12,538 against 17,782 iterations (0.71). On the GPU the curl took 12,803 against 17,378. Since round SOLVE1 (`reports/solve1-fewer-iterations.md`) it is on by default.
+
+**Is it the same answer?** Each search still ends at the same 10 mN test, but a new path ends in slightly different balances, so the whole curl is judged against the old default's own spread, as [Two runs, one answer](two-runs.md) explains. All six runs, three each way, meet the claim and every contact check, close the work balance to 0.0001 J and leave the energy ledger's residual within the old runs' range. Frame by frame, the old default's three runs lie up to 0.44° and 0.60 N·m apart. Two of the three new runs lie inside that. The third leaves the others by 0.9–1.2° for a quarter of a second in the settling, then comes back to end within 0.01° of 110°. It is as far from the other new runs as from the old, the sign of a path that took another way through the settling rather than of a shifted answer (**judgement**). Earlier models' defaults have differed from themselves by 0.57–0.83°.
 
 Three more ways were measured beside it and left off. Raising the shift and solving again, instead of halving a poor step fifteen times, cut the trial steps by a quarter but not the iterations. Searching the halfway shapes of a split move only to 1 N, since they only lead to the next search, saved nothing that a single run could tell from the run-to-run scatter of about a tenth. Reusing a factorisation for a step or two (a *chord* step) added 5,200 cheap steps and removed no full ones.
-
-PLACEHOLDER-SPREAD
 
 **The multigrid's own steps** reached the arm's first balance in four times the factorisation's time, and in a different balance, 35 mm away for one body. So the simulator keeps the factorisation's steps, and runs the multigrid beside it only to compare.
 
 ## What the fast methods are good for
 
 - **Previews.** An interactive view of the arm at a frame's budget, labelled as a preview, where a plausible shape now is worth more than the balance later.
-- **Predictors.** A cheap first guess from which Newton's method finishes to the same 10 mN test. The answer is then the simulator's, though the path to it changes. A first guess from the last two steps is what the simulator uses; the tangent prediction tried above cost 1.37 times as much on twelve steps.
+- **Predictors.** A cheap first guess from which Newton's method finishes to the same 10 mN test. The answer is then the simulator's, though the path to it changes. A first guess from the last two steps is what the simulator uses. The tangent prediction from the last balance cost 1.37 times as much on twelve steps, where it was tried at every step; used only for the steps whose first guess fails, it saves a quarter of the whole curl's iterations.
 - **Coarse spaces.** The coarse levels of the [multigrid](multigrid.md) are a reduced model: each aggregate of corners moves only by its six rigid motions. Used inside a solver, a reduced model changes how fast the answer is found, not what it is.
 
 ## Check against published results
@@ -144,7 +144,8 @@ Macklin and colleagues show that both Gauss–Seidel and Jacobi iterations conve
 - Fast at a fixed number of iterations is not accurate. A linearly converging method needs steps without limit as its factor $\rho$ approaches 1, and the stiffer the stiff part, the nearer $\rho$ is to 1.
 - Gauss–Seidel on a soft spring and a stiff one leaves $\tfrac{100}{101}$ of the error a sweep at a ratio of 100; after ten sweeps the pair seems ten times too stiff. Newton's method finds its balance in one step.
 - Projective dynamics and XPBD converge to the answer of changed equations; ADMM to the true one, at a rate not reported for a balance as tight as the arm's; model reduction to the best answer in its subspace.
-- None of the simulator's own speed-ups was faster over the whole curl, although two looked faster over twelve steps: each changes the path, and the path decides the next step's cost.
+- None of the simulator's earlier speed-ups was faster over the whole curl, although two looked faster over twelve steps: each changes the path, and the path decides the next step's cost.
+- Counting where the iterations go found the real cost: a fifth of the curl's steps, where the bones move 2–4 mm, took more than half of them. Carrying the free corners with the bones by the tangent prediction cut the curl's iterations and factorisations by about a quarter, on the CPU and the GPU.
 - The fast methods' honest uses are previews, first guesses for Newton's method, and coarse levels inside a solver.
 
 **Next:** with the methods and their limits in hand, the book turns to the surfaces that bodies meet on, beginning with the triangles they are drawn with: [Even triangles](../interfaces/remeshing.md).

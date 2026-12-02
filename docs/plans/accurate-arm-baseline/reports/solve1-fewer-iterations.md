@@ -1,6 +1,6 @@
 # SOLVE1: fewer Newton iterations for the tissue curl
 
-Lane SOLVE1, 2026-12-01 to 2026-12-02, on branch `worktree-agent-ae338faf4a6431f8e` from `feature/accurate-arm-baseline` at `95611bac` (GPU3 merged). The owner's direction (2026-12-01): "port contact to gpu and cut the itterations". Lane GPU4 ports the contact terms to the GPU; this lane cuts the iterations and factorisations of the tissue's searches, on both back ends, without changing the converged answer's tolerances. This lane owns the Newton search, the direct solve and the line search; it did not touch the contact terms or the device code.
+Lane SOLVE1, 2026-12-01 to 2026-12-02, on branch `worktree-agent-ae338faf4a6431f8e` from `feature/accurate-arm-baseline` at `95611bac` (GPU3 merged), merged at the end with `60529a0a` (GPU4, ST8, own-mesh stage 9 and others). Every curl of sections 1–4 is on `95611bac`'s model; section 4.3 repeats the GPU's pair on the merged base. The owner's direction (2026-12-01): "port contact to gpu and cut the itterations". Lane GPU4 ports the contact terms to the GPU; this lane cuts the iterations and factorisations of the tissue's searches, on both back ends, without changing the converged answer's tolerances. This lane owns the Newton search, the direct solve and the line search; it did not touch the contact terms or the device code.
 
 **Labels.** *Measured* numbers come from this lane's runs (logs, near-balance CSVs and recordings in the worktree's `target/solve1/`, not committed). **(judgement)** marks a reading no single number decides.
 
@@ -10,19 +10,19 @@ Lane SOLVE1, 2026-12-01 to 2026-12-02, on branch `worktree-agent-ae338faf4a6431f
 
 - **Where the iterations go** (the default 2 kg curl on this base, GPU, with `near,switching` records; section 1). 17,378 Newton iterations on the GPU and 19,602 on the CPU (the brief's "about 19,600"), with 2.2 factorisations an iteration.
   - **63 % of the time steps cannot start their first search** (245 of 386): the extrapolated guess turns a brick inside out, four times in five a partly filled surface brick (fill under 0.1). For 173 of them the step then succeeds from its start shape as cheaply as an ordinary step (median 21 against 19 iterations).
-  - **72 steps of the fast part of the curl, whose bones move 2.3–4.2 mm in 5 ms, take 55 % of all iterations** (9,573; median 94–121 each): moving the bound nodes alone shears the bricks beside them inside out again, and the move is searched in halves and quarters from forces up to 10¹¹ N.
+  - **72 steps of the fast part of the curl, whose bones move up to 4.2 mm in 5 ms (median 2.8–3.7 mm), take 55 % of all iterations** (9,573; median 94–121 each): moving the bound nodes alone shears the bricks beside them inside out again, and the move is searched in halves and quarters from forces up to 10¹¹ N.
   - **16 % of the iterations make no progress** (2,803 with a line-search length under 0.01, the force left as it was), and they use 55 % of the line-search trials (33,364 of 60,181; 3.5 trials an iteration over all).
   - Shifts: 57 % of the shifted factorisations fail (20,450 of 36,028), and each of the 2,194 positive-stiffness steps follows four failed ones. Pressure updates: 31 searches, 2 % of the iterations. Contact switched over the step before 35 % of the iterations. Analyses: 1,854 a curl on the GPU's counter (5,155 on the CPU's).
   - **The tolerance:** 37 % of the iterations are below 1 N, 7.4 % below 0.1 N; the energy test stops 394 searches at a median 50 mN. Section 5 proposes a measurement, not a change.
-- **Built and measured one at a time** (section 2; each off by default, the default path unchanged bit for bit: the setup and 12 steps write the base's 28 state files byte for byte on the CPU):
-  - **`predict-carry` (round P19's tangent prediction for the carried moves) made the default.** CPU curl: **14,505 against 19,602 iterations (0.74), assemblies 0.76, factorisations 0.74, line-search trials 0.78, analyses 0.79.** GPU: four runs with it took 12,756–13,942 Newton iterations against the base's 17,378. The large-move steps fall from 72 to 23 and from 9,573 to 1,877 iterations.
+- **Built and measured one at a time** (section 2; with the new items off the old path is unchanged: the CPU's setup and 12 steps write the base's 28 state files byte for byte):
+  - **`predict-carry` (round P19's tangent prediction for the carried moves) made the default.** Two CPU curls each way: **12,538 and 14,505 Newton iterations against 17,782 and 19,602 (0.71 and 0.74), assemblies 0.72 and 0.76, factorisations 0.70 and 0.74, line-search trials 0.68 and 0.78, analyses 0.80 and 0.79.** GPU: 12,803 against 17,378 (0.74; four runs with it took 12,756–13,942). The steps needing halves fall from 72 to 23 and their iterations from 9,573 to 1,877.
   - `lm-retry=H` (new): a poor step is not halved fifteen times; the iteration is made again with the shift raised sixteenfold. Trials −26 %, iterations unchanged (13,106), factorisations +8 %. Off.
   - `carry-loose=F` (new): the intermediate shapes of a carried move searched only to F newtons. No gain distinguishable from the run-to-run scatter (13,942). Off.
   - `reuse=N` (round P3's chord steps), now testing its contraction on the forces the line search already evaluated and assembling, not ending the search, when a chord step finds nothing: 5,220 chord steps added, no assembly or factorisation saved. Off.
   - New counters in the work line: line-search trials rejected because a brick turned inside out, searches that failed at their start, attempts made again.
-- **The answer held** (section 3): PENDING
-- **Speed** (section 4): PENDING
-- **For the owner** (section 5): PENDING
+- **The answer held** (section 3): all six runs of section 3 (two CPU and one GPU each way) meet the claim (end 0.0–0.12° off 110°), every contact check (into bone 0.39–0.40 mm, kept pairs 0.40–0.51 mm, surfaces 0.38–0.40 mm against 1 mm), the work balance (+0.0001 J unaccounted in each) and close the ledger (residual −0.03 to −0.55 J with `predict-carry`, −0.22 to −1.25 J without). Frame by frame, the old default's three runs lie 0.27–0.44° and 0.42–0.60 N·m apart; the new GPU run and the second new CPU run lie 0.27–0.55° and 0.29–0.63 N·m from them, inside that; **the first new CPU run lies 0.90–1.16° and 1.10–1.36 N·m from every other run** (in the settling, 1.0–1.25 s; its end and hold within 0.1°), outside the three-run spread in angle, moment and activation, within it in pull and surface. **(judgement)** One excursion among four runs with the new default, on the curl's known chaotic settling (P20) and below earlier bases' measured spreads (0.57° P20, 0.83° GPU2): adopted, with the excursion reported.
+- **Speed** (section 4; counts first, the CPU contended): CPU curl's steps **5,712 against 8,070 s on average (0.71)**, 4,981–6,442 against 6,797–9,342 s, loads 7–17; GPU **2,776 against 3,440 s (0.81)**, 217 against 198 ms an iteration at load 11 against 8–11. On the merged base (ten bodies, GPU4's contact on the device) the new default took 15,464 iterations and 4,659 s on the GPU; the old default stalled at t = 0.70 s (86 minutes on one step, stopped; section 4.3). The 10× is not reached by this lane's measure alone: about 1.3–1.4× from the iterations.
+- **For the owner** (section 5): one genuine question, whether to measure a looser model-own force tolerance (the 10 mN test controls the answer some 300–900 times more finely than the curl reproduces itself); a finding for the tissue lanes (the partly filled surface bricks behind most failed starts) and one for the GPU lanes (one covering pattern a step from the device contact's candidates).
 
 ## 1. Where the iterations go
 
@@ -111,4 +111,105 @@ The chord test now reads the forces the line search already evaluated at the acc
 - **Adaptive time steps:** P3's `step_control` made the curl 1.17× slower; the base step (5 ms) is the dynamics' and the recording's frame grid.
 - **A superset pattern per step:** needs the contact candidates (GPU4's lane), section 1.2.
 
-PENDING-3
+## 3. Holding the answer
+
+The default curl with `TISSUE_PATH=ledger` only (no records), recordings to `target/solve1/runs/curl-*.kenrun`, one run at a time at 45 W: the old default (the base's binary) and its perturbation `lm=100.001` (the CPU's own spread, as GPU1–GPU3 measured it), the new default (the final binary) and the same perturbation, on the CPU; the old and the new default on the GPU (whose path is deterministic: `gpu-new` repeats `gpu-pc` and `gpu-base-prod` repeats `gpu-base` frame for frame, so `near,switching` changed nothing there either). The committed `elbow-curl.kenrun` is stale on this base (P20, GPU1), so the CPU runs are the reference.
+
+| | CPU old | CPU old, `lm=100.001` | **CPU new** | **CPU new, `lm=100.001`** | GPU old | **GPU new** |
+|---|---|---|---|---|---|---|
+| Claim | MET: peak 110.3°, end 0.08° off | MET: 110.2°, 0.09° | MET: 110.3°, 0.01° | MET: 110.1°, 0.12° | MET: 110.2°, 0.12° | MET: 110.2°, 0.10° |
+| Stray: lead-in; from the move's start | 1.38°; 1.48° | 1.38°; 1.35° | 1.38°; 1.54° | 1.38°; 1.33° | 1.38°; 1.22° | 1.38°; 1.29° |
+| Contact (1 mm each): into bone; kept pairs; surfaces | 0.39; 0.40; 0.39 mm | 0.39; 0.51; 0.38 | 0.40; 0.40; 0.38 | 0.40; 0.40; 0.40 | 0.40; 0.40; 0.40 | 0.40; 0.46; 0.38 |
+| Work: tissue on the skeleton; line muscles; damping; skeleton gained (unaccounted) | 10.385; 0.732; 0.701; 10.416 J (+0.0001) | 10.401; 0.718; 0.701; 10.417 (+0.0001) | 10.346; 0.756; 0.697; 10.405 (+0.0001) | 10.382; 0.737; 0.699; 10.421 (+0.0001) | 10.413; 0.711; 0.702; 10.422 (+0.0001) | 10.419; 0.702; 0.703; 10.418 (+0.0001) |
+| Fibres delivered; passive and contact gained; fibres − (work + stored) | 12.841; 1.908; +0.548 J | 12.901; 1.820; +0.681 | 13.349; 1.774; +1.229 | 13.096; 1.972; +0.742 | 12.990; 1.704; +0.873 | 12.835; 1.463; +0.953 |
+| Ledger: muscles in; bones (bound); elastic; numerical; **residual** | +12.799; −10.699; +1.595; +1.416; **−1.25 J** | +12.859; −10.670; +1.506; +1.128; **−0.68** | +13.316; −10.668; +1.512; +1.583; **−0.31** | +13.059; −10.655; +1.695; +1.267; **−0.55** | +12.953; −10.696; +1.362; +0.754; **−0.22** | +12.800; −10.652; +1.201; +1.104; **−0.03** |
+
+Largest differences over the 35 frames (`target/solve1/pairs.py`, after `tools/research/gpu1/compare_curls.py`):
+
+| Pair | Angle | Joint moment | Pull | Activation |
+|---|---|---|---|---|
+| CPU old against CPU old `lm` (**the CPU's own spread**) | **0.438°** | **0.496 N·m** | **30.3 N** | **0.047** |
+| CPU old against GPU old | 0.369° | 0.423 | 25.0 | 0.054 |
+| CPU old `lm` against GPU old | 0.266° | 0.603 | 24.9 | 0.034 |
+| CPU new `lm` against CPU old; CPU old `lm`; GPU old | 0.550°; 0.271°; 0.299° | 0.571; 0.628; 0.285 | 38.6; 32.1; 25.9 | 0.044; 0.036; 0.057 |
+| GPU new against CPU old; CPU old `lm`; GPU old | 0.443°; 0.268°; 0.142° | 0.569; 0.546; 0.282 | 33.0; 23.2; 16.9 | 0.065; 0.039; 0.029 |
+| **CPU new** against CPU old; CPU old `lm`; GPU old | **0.904°; 1.161°; 0.895°** | **1.102; 1.362; 1.271** | 29.7; 29.3; 31.7 | 0.080; 0.088; 0.098 |
+| CPU new against CPU new `lm`; GPU new | 1.055°; 0.893° | 1.156; 1.416 | 27.7; 36.5 | 0.067; 0.107 |
+
+The surfaces differ by at most 9.8–23.5 mm between any two of them (12.4 mm for the CPU's own pair). Against the CPU old run the end of the hold (mean from 1.5 s) lies at +0.012° and −0.031 N·m for its perturbed run, +0.036° and −0.002 N·m for the GPU old, +0.096° and −0.048 N·m for CPU new, +0.045° and −0.035 N·m for CPU new `lm`, +0.047° and −0.036 N·m for GPU new.
+
+**Where the first new CPU run departs.** Its angle follows the CPU old run within 0.006° to 0.75 s, then lags by up to 0.43° at 1.00 s (pull on brachialis −25 N there) and overshoots to 110.08° at 1.20 s where every other run is at 108.8–109.2°; by 1.5 s it is back within 0.3° and it ends 0.01° from 110°.
+
+**Reading (judgement).**
+- On the brief's four measures the new default holds: every run meets the claim and every contact check, the work balance closes to +0.0001 J in each, and the ledger's residual (−0.03 to −0.55 J) lies inside the old default's (−0.22 to −1.25 J).
+- Frame by frame, three of the four runs with `predict-carry` that took different paths (CPU `lm`, GPU, and the GPU's options in section 2, 0.39–0.47° from the CPU old run) lie inside the old default's three-run spread. The first CPU run is the only one outside it, by about twice in angle and moment, while it is as far from the second CPU run with the same default (1.06°) as from the old runs. That is the shape of a path that took another branch in the settling, which P20 found the default itself does (the long head of biceps and brachialis sharing the load two ways), not of a shift of the whole family. GPU2 measured 0.83° and P20 0.57° between perturbed default runs on earlier bases.
+- **Adopted**, the excursion reported. With three old-default runs the band is not calibrated (P20's item 1 stands): a calibrated band would need 6–8 default runs, about 15 hours of the CPU at today's cost.
+
+## 4. The gains
+
+### 4.1 Counts per curl
+
+| | CPU old | CPU old `lm` | CPU new | CPU new `lm` | New / old (CPU, pairwise) | GPU old | GPU new | New / old (GPU) |
+|---|---|---|---|---|---|---|---|---|
+| Newton iterations | 19,602 | 17,782 | 14,505 | 12,538 | 0.74, 0.71 | 17,378 | 12,803 | 0.74 |
+| Assemblies | 20,657 | 18,800 | 15,654 | 13,626 | 0.76, 0.72 | 18,320 | 13,807 | 0.75 |
+| Factorisations | 42,782 | 38,360 | 31,794 | 26,972 | 0.74, 0.70 | 38,222 | 27,444 | 0.72 |
+| Line-search trials | 63,251 | 60,397 | 49,252 | 40,827 | 0.78, 0.68 | 60,181 | 46,929 | 0.78 |
+| Analyses | 5,155 | 5,080 | 4,067 | 4,039 | 0.79, 0.80 | 1,854 | 1,910 | 1.03 |
+| Searches failed at their start | — | — | 298 | 279 | | — | 258 | |
+
+The first balance and the turning to 20° are cheaper too (CPU 166 + 441 s → 118 + 298 s; GPU 85 + 194 s → 64 + 177 s): the turning's carried moves are the predictor's case.
+
+### 4.2 Wall time per run
+
+| | CPU old | CPU old `lm` | CPU new | CPU new `lm` | GPU old | GPU new |
+|---|---|---|---|---|---|---|
+| Load (start, end) | 17, 13 | 11, 11 | 13, 11 | 7, 11 | 11, 8 | 11, 11 |
+| The curl's 340 steps | 9,342 s | 6,797 s | 6,442 s | 4,981 s | 3,440 s | 2,776 s |
+| Per Newton iteration | 477 ms | 382 ms | 444 ms | 397 ms | 198 ms | 217 ms |
+| Whole run (with the setup) | 9,952 s | 7,163 s | 6,861 s | 5,365 s | 3,632 s | 2,957 s |
+
+- **CPU:** 5,712 against 8,070 s for the curl's steps on average (0.71), 6,113 against 8,558 s for the whole run (0.71); the time per iteration moves with the load (382–477 ms), as GPU3 found, so the counts' 0.71–0.76 is the measure.
+- **GPU:** 2,776 against 3,440 s (0.81), whole run 0.81. The time per iteration rose (217 against 198 ms) at a higher load; the predictor's own assembly and factorisations (about 1,000 of each) are not iterations, and the iterations left are on average the dearer ones (judgement).
+- **Against the 10×:** this lane's measure gives 1.35–1.4× on the CPU (by counts) and 1.2–1.25× on the GPU's clock. GPU4's device contact took an iteration from 240 to 193 ms; the two together are section 4.3.
+
+### 4.3 On the merged base (GPU4's contact on the device)
+
+After merging `60529a0a` the default arm has ten bodies (extensor carpi radialis brevis added; 8,472 nodes, 4,699 cubes, 45 kept pairs, against 6,423, 3,419 and 36) and the forearm's own cross-fibre ratio (ST8), and the GPU evaluates the contact terms (GPU4). The new default on the GPU (`gpu-m-new`, ledger only, load 11–15): claim MET (peak 109.8°, end 0.16° off), contacts 0.40 / 0.69 / 0.69 mm (pass), work +0.0001 J unaccounted, ledger residual −1.05 J; **15,464 Newton iterations, 16,693 assemblies, 34,853 factorisations, 58,048 trials; the curl's steps 4,659 s, 301 ms an iteration; whole run 4,907 s.**
+
+The old default on the same binary (`-predict-carry`, `gpu-m-old`) **stalled at t = 0.70 s**: no step ended for 86 minutes, one host thread busy throughout (the GPU at 15 %, the other threads waiting), and it was stopped (its PID, from `ps`). Up to t = 0.695 s its solves had reported 5,483 iterations against the new default's 4,889 (0.89; on the earlier base the same measure gave 0.93 at that time, the larger saving coming in the fast part after it). Where the thread was is not known (no debugger or profiler is allowed to attach on this machine). **(judgement)** It is most likely the old path's step on the new model rather than this lane's code (the new default passed the same step, and with `-predict-carry` this lane's binary repeated the base's states byte for byte on the earlier base, section 6), but it was not diagnosed and the merged base was not checked byte for byte; it is reported for the GPU and tissue lanes. So there is no like-for-like pair on the merged base, and the ratios of sections 4.1–4.2 are the measure.
+
+**Against the 10× (judgement):** an iteration on the merged model costs 301 ms on the GPU at load 11–15 (GPU4 measured 193 ms on the earlier model at a lower load), and the curl now takes 15,464 of them; the 10× asked needs both fewer iterations and cheaper ones than either lane reached.
+
+## 5. For the owner
+
+- **Question (genuine trade-off): measure a looser force tolerance?** The search stops at 10 mN a coordinate (`SolveSettings::default`, model-own) or by the energy test near the balance. Over the curl 37 % of the iterations start below 1 N and 7.4 % below 0.1 N. P20 measured, over the setup and 12 steps, that the default stops about 1 × 10⁻³° from the converged path, while whole curls that differ only by a 10⁻⁵ change of one solver constant lie 0.27–0.90° apart (section 3; 0.57–0.83° on earlier bases): the tolerance controls the answer some 300–900 times more finely than the curl reproduces itself. A pair of curls at `force-tolerance=0.1` (with `balance-cap` at its floor) would show whether a tenfold looser test stays inside the spread on the four measures; it would save at most the 7 % of iterations below 0.1 N plus part of those between 0.1 and 1 N. Not done (the brief: tolerances are not loosened; this is a proposal).
+- **Finding for the tissue lanes: partly filled surface bricks.** 81 % of the failed starts are at bricks a muscle fills by less than a tenth, whose own volume the energy barely resists; the extrapolated guess tips them inside out. A modelling remedy (a floor on such bricks' volume stiffness, or leaving out the emptiest) is the tissue lanes', not the solver's.
+- **Finding for the GPU lanes: one covering pattern a step.** The CPU analyses the pattern 4,000–5,000 times a curl (about one in four iterations) and the GPU lays out about 1,900; the new contact blocks are not neighbours of the old (GPU3), so a pattern made once a step needs the step's contact candidates, which now live in GPU4's device contact.
+
+## 6. Code
+
+| Change | Where | Default |
+|---|---|---|
+| `predict-carry` in `DEFAULT_ITEMS` | `crates/biomech_arm/src/tissue_defaults.rs` (13 items; `-predict-carry` drops it; the test checks that it can be dropped) | **on** |
+| Counters: trials rejected inside out, searches failed at their start, attempts made again | `crates/biomech/src/tissue/counters.rs`, `newton.rs`; the work line | counting only |
+| `lm-retry=H` (`EconomyOptions::retry`, `RETRY_GROWTH` = 16, `RETRIES` = 3) | `economy.rs`, `newton.rs` (the search's loop counts its iterations itself so that an attempt made again is not one) | off |
+| `carry-loose=F` (`EconomyOptions::carry_loose`) | `economy.rs`, `coupled.rs` `carry` (a `last` flag for the move's final search) | off |
+| `reuse=N`: the chord test on the line search's own forces; a failed chord step assembles and goes on | `newton.rs` (`line_search` returns the accepted shape's evaluation) | off (its path changes only when named) |
+| Items parsed for the measurements | `crates/biomech_arm/tests/common/solver.rs` | |
+
+With `-predict-carry` the final binary writes the base's 28 state files of the setup and 12 steps byte for byte on the CPU (`solver_cost.rs`, `SOLVER_DUMP`). The temporary inversion trace used in section 1.1 was removed before the commit.
+
+## 7. Tests and checks
+
+On the merged branch (`60529a0a` merged), `measure` profile, cargo `-j 2`:
+
+- **Workspace** (`--features biomech/parallel`, no `cuda`): **1,590 passed, 65 failed, 158 ignored.** The 65 are the base's: own-mesh stage 9 recorded 1,588 / 65 / 158 at `9f630820`, and the failing targets are the same measured anatomy and strength checks (`tissue_belly` ×2, `biomech_arm` lib `tissue_fat_pads`, `atlas_arm`, `atlas_forearm`, `atlas_shoulder`, `carpus_round4–6`, `flexor_sharing`, `grasp`, `hand_h2`, `hand_h2_grip`, `joint_round20`, `nerves`, `real_elbow`, `real_elbow_round9`, `real_elbow_round19`, `real_elbow_seating`, `shoulder_capsule`, `shoulder_sites`, `soft_tissue_probe`, `tissue_muscles`, `biomech_labs` `arm_catchup`, `arm_part`, `joints`). None of them reads the default solver items: the new default reaches only the measurement runs that build their path from `tissue_defaults` (`tissue_lift`, `solver_cost`, `volume_moment`, `tissue_soft`, `transverse_shape`), whose non-ignored tests pass. `tissue_defaults`'s own test (dropping `predict-carry`) passes. No test pins an iteration or step count of the curl, so none was re-pinned. The workspace was not run before the merge (the before count is OM9's), nor with `cuda`.
+- **The CPU path unchanged with the new items off:** the setup and 12 steps, the base's binary against the final one with `-predict-carry`: 28 of 28 state files byte for byte (before the merge).
+- **Clippy** (`-D warnings`, `--all-targets`): the workspace without features, clean; `biomech`, `biomech_cuda`, `biomech_arm` with `biomech/parallel,biomech/cuda,biomech_cuda/cuda`, clean. `cargo check -p biomech --target wasm32-unknown-unknown`: clean. rustfmt clean on the changed files.
+- `arm_builder --check` and `--volume --check` pass; `python3 tools/book/sources.py check`: 2,658 sources ok; `./book/build.sh` built (its warnings are the base's: the `mdbook-katex` version, the unclosed `<run>` in the generated `appendix/sources.md`, the search index's size); `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed. No proofs touched.
+- **Not run:** the committed `elbow-curl.kenrun` was not re-recorded (it is stale since Hand H2b, P20; re-recording it moves the tests that read it, which is the lead's step); the workspace with `KENOMA_SOLVER=cuda`.
+
+## Sources
+
+No new source. Cited: `nocedal-wright-2006` (the Levenberg–Marquardt shift as a trust region, chapter 4; the line search, chapter 3), already registered; rounds P3, P16, P19, P20 and GPU1–GPU4's reports.

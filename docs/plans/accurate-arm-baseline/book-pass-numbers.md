@@ -3782,3 +3782,10 @@ For the book lane (not done here):
 - **When `arm_origins` is flipped:** OM8's list stands unchanged (`arm.rs`, `arm_catchup.rs`, `arm_part.rs`, `joints.rs`, the weight curl's worked example; book pass "OM8").
 - **On adoption of the set:** `atlas_arm`'s olecranon-reach check is expected to pass (the mean olecranon 33.7 mm) and Murray's triceps check to fail; the chapters that quote the triceps check as passing should then say so.
 - The glossary could gain *fault pass* if a pass adds it.
+
+## SOLVE1 — fewer Newton iterations (`reports/solve1-fewer-iterations.md`)
+
+- **`solving/fast-methods.md`, new subsection "Carrying the free corners with the bones"** (written in the lane): the curl's 19,600 CPU iterations profiled (63 % of first searches cannot start; four failures in five at partly filled surface bricks; the 72 steps whose bones move 2–4 mm take 55 % of the iterations); the tangent prediction $\delta = -K^{-1}(r + K\Delta)$; CPU 19,602 → 14,505 iterations, 20,657 → 15,654 assemblies, 42,782 → 31,794 factorisations, 63,251 → 49,252 trials; the second pair 17,782 → 12,538; GPU 17,378 → 12,803; the old default's three runs up to 0.44° and 0.60 N·m apart, one new run of three 0.9–1.2° from every other in the settling. Model of `95611bac`, 45 W, the CPU contended. The paragraph on predictors in *What the fast methods are good for* and the summary updated. Re-check if the model or the default path changes.
+- **`solving/two-runs.md`, new subsection "Adopted in round SOLVE1"**, a *leaves out* bullet and the summary's `predict-carry` bullet.
+- **`solving/coupling.md`, *What a step costs*:** the tangent start is the default since SOLVE1 (was "an option, not the default").
+- The page's older table (P3's ways, "17.2 Newton iterations a time step") is round P3's; a later pass could mark it as of its date.
