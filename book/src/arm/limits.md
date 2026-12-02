@@ -154,3 +154,10 @@ The shoulder capsule's factor of 12.10 (in the table of values set to make the m
 - **The consequence.** Against capsule-only shoulders turned by ±1 N·m ([Southgate et al. 2009](../appendix/sources.md#southgate2009)) the lines are too stiff at every abduction tested. Their range with the arm down is 53.9° against 118 ± 22°. At 90° of abduction the posterior lines, scaled by the same factor, hold 1 N·m against inward turning at 66.6° on the outward side of neutral, against −18 ± 24°. Eight of twelve readings fail.
 - **What carries the flag.** Any result of the moving girdle that depends on the capsule's end range. The default arm's girdle is fixed and has no capsule.
 - **The replacement tried.** A capsule membrane with measured thickness and law and no factor (capsule round C1, staged) fails too: it is far too stiff away from the posture it is built in ([The moving shoulder girdle](shoulder-girdle.md)).
+
+## The capsule membrane's ratios rest on abstracts (2 December 2026)
+
+The staged fibre-reinforced capsule (capsule round C2) uses two transverse stiffness ratios, 3.3 and 4.8, read only in abstracts ([Moore et al. 2004](../appendix/sources.md#moore2004), [2005](../appendix/sources.md#moore2005)). **Flagged: abstract-only, and contradicted** by another abstract that found the same tissue isotropic ([Rainis et al. 2009](../appendix/sources.md#rainis2009)).
+- The membrane is off, so no default result depends on them.
+- It fails its independent checks: 5.4 N·m against rotation with the arm at rest, and 8 of 12 of [Southgate et al. 2009](../appendix/sources.md#southgate2009)'s readings.
+- What would settle it is the capsule's measured shear response at small strain ([The moving shoulder girdle](shoulder-girdle.md)).

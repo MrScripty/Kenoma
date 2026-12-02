@@ -3746,3 +3746,25 @@ For the book lane (not done here):
 - **When `arm_origins` is flipped** (model-own quotes; report section 3's table): `arm.rs` the elbow's strength step 16 % (17 %); the weight curl's worked example stops at its start, 7.1 N·m short, so the chapter's example takes a lighter weight or new quotes; `arm_catchup.rs` the bending moment beside the bodies (57.2 N·m pinned); `arm_part.rs` the elbow's bending at the model's size 67.00 (69.80) N·m, biceps long's force 340.1 (355.1) N, biceps short's lever −8.511 (−8.534) mm, the joint-levers chart's label ("46.7 mm, 16.58 N·m"), M1 0.54 (0.57) and the pair 0.53 / 0.86; `joints.rs` the real elbow's flexion levers.
 - With any stage flipped, the held-kilogram windows of `atlas_shoulder.rs` (model-own) take the stage's values (report section 4).
 - **On adoption of the set:** `atlas_arm.rs`'s triceps check becomes an honest failure (the default's pass is a fault pass, report section 5.2); the chapters that quote it as passing say so.
+
+## C2 — capsule round C2 (the shoulder capsule as a staged fibre-reinforced membrane; `reports/capsule-c2.md`)
+
+**Done:**
+- **`arm/shoulder-girdle.md`**: new closing section *The capsule with fibres (2 December 2026)*:
+  - the transverse ratios (3.3, 4.8, abstracts);
+  - Kim's fold-free posture (30°, neutral) and the volume as a check (26.5 against 23.15 ± 3.48 mL);
+  - the results: 3 N·m at 47°, 5.4 N·m at rest, a neutral total of 37° against 118 ± 22, 8 of 12 readings;
+  - the split by part of the law (fibres 0.003 against 3.6 N·m at 30° outward with the arm down).
+- **`arm/limits.md`**: new closing section *The capsule membrane's ratios rest on abstracts (2 December 2026)*: the flag (gap rank 28), Rainis's contrary abstract, the failed checks.
+
+**Still to do (for the book lane):**
+- C1's list stands (the earlier capsule paragraphs of `arm/shoulder-girdle.md` and `arm/limits.md`'s counts predate both rounds).
+- `arm/limits.md`'s list of failing comparisons could add the fibre membrane's two failing checks only if it counts staged models; it does not now (judged: leave it).
+- The glossary could gain *tension field*, *fibre-reinforced* and *transverse ratio* if a pass adds the capsule's membranes to the glossary.
+- Every number quoted is on the committed 72 × 18 mesh; converged values (report section 4) are 5.02 N·m at 54.7° and 4.53 N·m at rest. A chapter that quotes the converged values should say so.
+
+## GPU4 — the contact terms on the GPU (`reports/gpu4-contact-device.md`)
+
+- **`solving/linear-systems.md`, new subsection "Contact on the card"** (written in the lane): the bones' contact, the muscles kept apart and the filler's tethers on the card; 51,600 points read against the bones' grids and 9,300 planes an evaluation, about 60 and 200 pressing, about 900 tethered points; one byte per point back; the bones' and planes' energy, forces and blocks the CPU's to the last digit, the tethers' to the last digit of `tanh`, `exp`, `log1p`; on the curl's first 12 steps an assembly 40–54 ms instead of 70–83, an iteration 148–209 ms instead of 174–272 (10–25 % less); back to the CPU per iteration about 5 MB more (the blocks between bodies), out about 1 MB less. Base `95611bac`, 45 W, CPU contended. Re-check if the machine, the model or the back end changes.
+- `solving/two-runs.md` could add the kept-pair contact check's spread across runs (CPU 0.40–1.30 mm, GPU 0.40–1.23 mm over four bases): a failure of that check on one run is a stalled pressure update, not a property of the back end (report section 1).
+- No other chapter number changed.

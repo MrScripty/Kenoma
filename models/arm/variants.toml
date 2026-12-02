@@ -444,3 +444,12 @@ shoulder_sites = ["shaft", "head", "capsule", "origins"]
 name = "capsule-membrane"
 note = "Capsule round C1 (staged, not the default): the glenohumeral capsule as one Veronda-Westmann membrane between the lines' measured ends, with no sheet factor, in place of the middle glenohumeral, both inferior glenohumeral and the posterior capsule lines (the superior glenohumeral and coracohumeral lines stay). It fails the capsule's measured checks (reports/capsule-c1.md section 3)."
 capsule_membrane = true
+
+# Capsule round C2 (reports/capsule-c2.md): the capsule as a fibre-reinforced membrane, staged in
+# spec.toml (`[girdle.capsule_membrane.fibre]`, on = false; the builder writes it to
+# models/arm/capsule-fibre-membrane.json). This variant makes it act in the assembled arm in place
+# of the same four lines.
+[[variants]]
+name = "capsule-fibre-membrane"
+note = "Capsule round C2 (staged, not the default): the glenohumeral capsule as a fibre-reinforced Veronda-Westmann membrane (the measured law along the bands' axes, that law over moore2004's and moore2005's abstract-only ratios across them), built in kim2025capsule's fold-free posture with the lines' rest lengths, no factor, in place of the middle glenohumeral, both inferior glenohumeral and the posterior capsule lines. It fails the at-rest silence check and 8 of southgate2009's 12 readings (reports/capsule-c2.md)."
+capsule_fibre_membrane = true
