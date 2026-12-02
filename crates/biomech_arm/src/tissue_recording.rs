@@ -289,6 +289,45 @@ fn take_f32s(bytes: &mut &[u8], count: usize) -> Result<Vec<f64>, RecordingError
 }
 
 impl Recording {
+    /// Tissue round 23: this recording with only the coordinates `names`
+    /// (each frame's coordinates, targets and joint forces; in the header's
+    /// order), for a reader whose model moves fewer of them. The bone-strain
+    /// budget is one: its forearm segment is the ulna and the radius as one
+    /// beam, held together, so it reads a run that turned the forearm with
+    /// the elbow alone, the rotation at its reference.
+    pub fn keeping(&self, names: &[&str]) -> Recording {
+        let kept: Vec<usize> = self
+            .header
+            .coordinates
+            .iter()
+            .enumerate()
+            .filter(|(_, name)| names.contains(&name.as_str()))
+            .map(|(index, _)| index)
+            .collect();
+        let pick = |values: &[f64]| -> Vec<f64> {
+            kept.iter().filter_map(|&i| values.get(i).copied()).collect()
+        };
+        let mut header = self.header.clone();
+        header.coordinates = kept
+            .iter()
+            .map(|&i| self.header.coordinates[i].clone())
+            .collect();
+        Recording {
+            version: self.version,
+            header,
+            frames: self
+                .frames
+                .iter()
+                .map(|frame| Frame {
+                    q: pick(&frame.q),
+                    target: pick(&frame.target),
+                    joint_forces: pick(&frame.joint_forces),
+                    ..frame.clone()
+                })
+                .collect(),
+        }
+    }
+
     /// A recording of `frames`, with the header's frame count and position
     /// encoding worked out from them. `header.frames`, `origin` and `step`
     /// are overwritten.

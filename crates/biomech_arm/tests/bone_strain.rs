@@ -654,8 +654,10 @@ fn recorded_curl() -> Result<(Arm, Vec<ArmState>), Box<dyn Error>> {
     let path = workspace().join("models/arm/recordings/elbow-curl.kenrun");
     let recording = Recording::from_bytes(&std::fs::read(path)?)?;
     let load = recording.header.load.as_ref().map_or(2.0, |l| l.mass);
-    let arm = line_model_moving(load, &recording.header.coordinates)?;
-    let states = recording_states(&arm, &recording)?;
+    // The forearm segment is the ulna and the radius as one beam: a run that
+    // turned the forearm (tissue round 23) is read with the elbow alone.
+    let arm = line_model(load)?;
+    let states = recording_states(&arm, &recording.keeping(&["elbow_flexion"]))?;
     Ok((arm, states))
 }
 

@@ -1900,12 +1900,15 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     )?;
     // Bone round 2: the bones' strain range and the hand-position error
     // budget beside every run, in its summary and in the recording's header.
-    let line_arm = line_model_moving(load, &recording.header.coordinates)?;
+    // The bone budget's forearm is the ulna and the radius as one beam, so
+    // it reads the elbow alone (tissue round 23: the forearm's turn, a few
+    // degrees, at its reference there; `Recording::keeping`).
+    let line_arm = line_model(load)?;
     let texts = BoneTexts::read(&Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(".."))?;
     let budget = BoneRange::of_run(
         &line_arm,
         &texts.files(),
-        &recording_states(&line_arm, &recording)?,
+        &recording_states(&line_arm, &recording.keeping(&["elbow_flexion"]))?,
     )?;
     print!("\n{}", budget.report());
     recording.header.bone_error = Some(budget.record());
