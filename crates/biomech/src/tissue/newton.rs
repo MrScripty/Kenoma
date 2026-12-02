@@ -37,7 +37,7 @@ use super::near_balance::{self, NearBalanceOptions, SearchEnd, SearchObserver, S
 use super::semismooth::{self, Semismooth};
 use super::solid::{Curvature, NewtonOptions, NewtonReport, SolidError};
 use super::sparse::{conjugate_gradient, BlockMatrix, Held};
-use super::system::{EigenFilter, KeptStiffness, System};
+use super::system::{EigenFilter, Evaluation, KeptStiffness, System};
 
 /// Diagonal added to the positive stiffness, as a fraction of its largest
 /// diagonal entry: keeps the factorisation defined when the removal of
@@ -562,7 +562,8 @@ fn line_search(
     potential: &dyn Fn(f64, &[Vector3<f64>]) -> f64,
     interpolate: bool,
     cubic: bool,
-) -> Result<Option<Accepted>, SolidError> {
+    halvings: usize,
+) -> Result<Option<(Accepted, Evaluation)>, SolidError> {
     let start = potential(energy, x);
     // The last trial rejected by the potential, for the cubic rule
     // ([`EconomyOptions::cubic`]): its scale and change of the potential.
@@ -573,7 +574,7 @@ fn line_search(
     let noise = 8.0 * f64::EPSILON * size;
     let resolution = POTENTIAL_RESOLUTION * size;
     let mut scale = 1.0;
-    for _ in 0..MAX_HALVINGS {
+    for _ in 0..halvings {
         let trial: Vec<Vector3<f64>> = x.iter().zip(step).map(|(p, d)| p + d * scale).collect();
         counters::count(Counter::LineSearchTrials);
         counters::count(Counter::ForceEvaluations);
@@ -598,7 +599,7 @@ fn line_search(
                     trial_slope.abs() <= SLOPE_REDUCTION * slope.abs()
                 };
                 if by_potential || by_slope {
-                    return Ok(Some((trial, scale)));
+                    return Ok(Some(((trial, scale), candidate)));
                 }
                 scale = if cubic {
                     let next = economy::cubic_scale(scale, value - start, slope, rejected);
@@ -610,7 +611,10 @@ fn line_search(
                     scale * 0.5
                 };
             }
-            Err(SolidError::Deformation { .. }) => scale *= 0.5,
+            Err(SolidError::Deformation { .. }) => {
+                counters::count(Counter::InvertedTrials);
+                scale *= 0.5
+            }
             Err(error) => return Err(error),
         }
     }
@@ -782,7 +786,7 @@ fn predict(
     }
     let extension = system.extension();
     extension.place(&mut step);
-    if let Some((next, _)) = line_search(
+    if let Some(((next, _), _)) = line_search(
         system,
         x,
         &step,
@@ -792,6 +796,7 @@ fn predict(
         potential,
         false,
         false,
+        MAX_HALVINGS,
     )? {
         x.copy_from_slice(&next);
         extension.place(x);
@@ -1189,9 +1194,17 @@ pub fn minimise_with(
     // recorded too (round P19).
     let mut observer = SearchObserver::new(path.near.observe, system);
     counters::count(Counter::Assemblies);
-    let mut state = counters::timed(Counter::AssemblyNanos, || {
+    let mut state = match counters::timed(Counter::AssemblyNanos, || {
         system.evaluate_keeping(x, &mut stiffness, &mut kept)
-    })?;
+    }) {
+        Ok(state) => state,
+        Err(error) => {
+            // Round SOLVE1: a start that cannot be evaluated (a brick inside
+            // out there) is counted.
+            counters::count(Counter::StartFailures);
+            return Err(error);
+        }
+    };
     #[cfg(not(target_arch = "wasm32"))]
     if path.diagnose {
         if let Some(sizes) = super::direct::factor_sizes(&stiffness, held, x) {
@@ -1233,14 +1246,21 @@ pub fn minimise_with(
         .near
         .volume_scaled
         .map(|floor| near_balance::tolerance_shares(&system.lumped_volumes(), floor));
-    for iteration in 0..=options.max_iterations {
+    // Round SOLVE1 ([`EconomyOptions::retry`]): the attempts made again at
+    // the present shape with a larger shift after a short line search found
+    // no step, and the factor the positive stiffness's shift is raised by
+    // in them; both start again with each new iteration.
+    let mut retried = 0;
+    let mut retry_scale = 1.0;
+    let mut iteration = 0;
+    while iteration <= options.max_iterations {
         let (mut residual, largest) = free_residual(&state.gradient, loads, held);
         if iteration == 0 {
             search_start = largest;
         }
         // How far the contact pressures miss their complementarity
         // condition ([`PathOptions::semismooth`]); zero when they are held.
-        let switched = if contact.is_some() {
+        let switched = if contact.is_some() && retried == 0 {
             semismooth::observe(&constraints, x, largest)?
         } else {
             false
@@ -1292,7 +1312,9 @@ pub fn minimise_with(
                 positive_steps,
             });
         }
-        semismooth::count_iteration(largest);
+        if retried == 0 {
+            semismooth::count_iteration(largest);
+        }
         let mut downhill: Vec<Vector3<f64>> = residual.iter().map(|r| -r).collect();
         let positive_before = positive_steps;
         // A step with the factor kept from an earlier iteration
@@ -1498,7 +1520,7 @@ pub fn minimise_with(
                 let continued = continuing.map(|(continuation, size)| {
                     let weights =
                         (continuation.metric == ShiftMetric::LumpedMass).then_some(&masses[..]);
-                    (size, weights)
+                    (size * retry_scale, weights)
                 });
                 // Only the most indefinite bricks clamped, while that
                 // factorises ([`FallbackOptions::partial`]).
@@ -1675,7 +1697,9 @@ pub fn minimise_with(
         let newton_kind = matches!(kind, StepKind::Exact | StepKind::Shifted);
         // The energy test near the balance ([`NearBalanceOptions::energy_stop`]):
         // the step promises less than the energy asked for, and is not taken.
-        if let Some(energy) = path.near.energy_stop {
+        // A retried attempt's step is shortened by its larger shift, so its
+        // promise does not stand for the Newton step's (round SOLVE1).
+        if let (Some(energy), 0) = (path.near.energy_stop, retried) {
             let capped = path.near.force_cap.is_none_or(|cap| largest <= cap);
             if newton_kind && largest < near_balance::NEAR && capped && -0.5 * slope < energy {
                 counters::add(Counter::Iterations, iteration as u64);
@@ -1765,6 +1789,16 @@ pub fn minimise_with(
         } else {
             None
         };
+        // Round SOLVE1 ([`EconomyOptions::retry`]): a step of a new factor
+        // made with the shift that shrinks with the force is tried only to
+        // a short length; if none is accepted the iteration is made again
+        // with a larger shift.
+        let retry = path.economy.retry.filter(|_| {
+            retried < economy::RETRIES && continuing.is_some() && new_factor && solving.is_none()
+        });
+        // The forces at the shape the plain line search accepted, for the
+        // test of [`PathOptions::reuse`] (round SOLVE1: not evaluated again).
+        let mut accepted_forces = None;
         let accepted = match (curved, merit) {
             (Some(accepted), _) | (None, Some(accepted)) => Some(accepted),
             (None, None) => line_search(
@@ -1777,8 +1811,46 @@ pub fn minimise_with(
                 &potential,
                 path.interpolate,
                 path.economy.cubic,
-            )?,
+                retry.unwrap_or(MAX_HALVINGS),
+            )?
+            .map(|(accepted, forces)| {
+                accepted_forces = Some(forces);
+                accepted
+            }),
         };
+        if accepted.is_none() && retry.is_some() {
+            counters::count(Counter::Retries);
+            retried += 1;
+            if fallen_back {
+                retry_scale *= economy::RETRY_GROWTH;
+            } else {
+                // The next attempt starts from this growth times the raise
+                // that factorised (the shifts start from a quarter of the
+                // raise kept, or from the raise itself with `hold_shift`).
+                let quarter = if path.economy.hold_shift {
+                    1.0
+                } else {
+                    SHIFT_GROWTH
+                };
+                continuation_boost *= economy::RETRY_GROWTH * quarter;
+            }
+            continue;
+        }
+        retried = 0;
+        retry_scale = 1.0;
+        if accepted.is_none() && was_reused {
+            // A step of a kept factor that goes nowhere ends the reuse, not
+            // the search: the stiffness is assembled here and the iteration
+            // made with it (round SOLVE1).
+            reuses_left = 0;
+            counters::count(Counter::Assemblies);
+            state = counters::timed(Counter::AssemblyNanos, || {
+                system.evaluate_keeping(x, &mut stiffness, &mut kept)
+            })?;
+            assembled = true;
+            iteration += 1;
+            continue;
+        }
         let Some((next, scale)) = accepted else {
             // No acceptable step: report the current, unconverged state.
             counters::add(Counter::Iterations, iteration as u64);
@@ -1838,15 +1910,25 @@ pub fn minimise_with(
         }
         if reuses_left > 0 {
             // A step with the kept factor follows if this one has brought
-            // the forces down enough ([`PathOptions::reuse`]).
-            counters::count(Counter::ForceEvaluations);
-            let forces = system.evaluate(x, None, Curvature::Exact)?;
+            // the forces down enough ([`PathOptions::reuse`]). Since round
+            // SOLVE1 the forces are those the line search evaluated at the
+            // shape it accepted, not evaluated again (the tied nodes put
+            // back in their places after it may differ from them in the last
+            // digit).
+            let forces = match accepted_forces.take() {
+                Some(forces) => forces,
+                None => {
+                    counters::count(Counter::ForceEvaluations);
+                    system.evaluate(x, None, Curvature::Exact)?
+                }
+            };
             let (_, next_largest) = free_residual(&forces.gradient, loads, held);
             if next_largest <= REUSE_CONTRACTION * largest {
                 reuses_left -= 1;
                 state = forces;
                 assembled = false;
                 reuse_next = true;
+                iteration += 1;
                 continue;
             }
             reuses_left = 0;
@@ -1863,6 +1945,7 @@ pub fn minimise_with(
                 system.evaluate_keeping(x, &mut stiffness, &mut kept)
             })?
         };
+        iteration += 1;
     }
     // The loop always returns from inside; this value is never produced.
     Ok(NewtonReport {

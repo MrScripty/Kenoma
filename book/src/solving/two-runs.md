@@ -100,6 +100,16 @@ To check the first ratio: $7\,206 \div 11\,137 = 0.647$. P19 found the same on a
 
 The rule is never to widen the band until a change fits. The band is set by the default alone, and a candidate is judged against it afterwards.
 
+### Adopted in round SOLVE1
+
+Round SOLVE1 (`reports/solve1-fewer-iterations.md`, 2 December 2026, on a later model with the fascia and the filler) counted where the curl's iterations go: the steps whose moves are carried in halves, a fifth of them, took 55 % of the iterations. It ran `predict-carry` twice on the CPU and once on the GPU, beside three runs of the old default, and judged it on the four measures the owner's brief names, against the old default's own spread:
+
+- **The claim, the contacts, the work balance and the energy ledger:** met by all six runs alike.
+- **Frame by frame:** the old default's three runs lie up to 0.44° and 0.60 N·m apart; two of the three new runs lie inside that. The third leaves every other run by 0.9–1.2° in the settling and comes back to end 0.01° from 110°, as far from the other new runs as from the old (**judgement**: another way through the settling, which the default itself takes, not a shifted answer).
+- **The cost:** 0.71–0.74 of the iterations and 0.70–0.76 of the assemblies and factorisations.
+
+It is now on by default, the excursion reported. The band is still not calibrated: three old-default runs are fewer than the 6–8 P20 asked for.
+
 ## A second worked example: the graphics card
 
 The same question came back when the solver was given a second **back end**, the part of the program that does the arithmetic: the desktop can factorise, build the matrix and press the contacts on an NVIDIA graphics card instead of the CPU ([Solving many equations at once](linear-systems.md)). The card does the same arithmetic in the same 64-bit numbers, but it adds the same terms in another order, so its last digits differ, and the searches then follow another path. Is a curl on the card the same curl?
@@ -128,8 +138,8 @@ Counts have a spread of their own. The default's iterations ranged from 10,267 t
 
 - **A calibrated band.** Four default runs are too few. The fifth was stopped part way through the curl.
 - **Whether tighter stopping removes the spread.** It was measured over twelve steps, not over a whole curl.
-- **A second run of `predict-carry`,** and any whole-curl run of the other options.
-- **Today's model.** The band's numbers are from P20's model of 28 November 2026; the GPU lanes' spreads are of their own bases, 29 November to 1 December. The committed recording was made again later that day, by tissue round 20 on the passive round's model; P20's band has not been re-run on it.
+- **Enough runs of `predict-carry`.** SOLVE1 adopted it on three runs a side, with one new run outside the old runs' spread in the settling; how often it takes that way is not known.
+- **Today's model.** The band's numbers are from P20's model of 28 November 2026; the GPU lanes' spreads are of their own bases, 29 November to 1 December, and SOLVE1's of 1–2 December. The committed recording was made again later that day, by tissue round 20 on the passive round's model; P20's band has not been re-run on it.
 - **Which points of contact switch.** The runs record how many contacts switch in each step, not which, so a fork in the contacts inside a step is not ruled out.
 
 ## Summary
@@ -138,7 +148,7 @@ Counts have a spread of their own. The default's iterations ranged from 10,267 t
 - On the 2 kg curl, a change of 10⁻⁵ or 10⁻⁶ in the solver's shift moved the elbow by up to 0.44–0.57°, 1.1 N·m and 33 N, largest in the overshoot and settling. A ten times smaller change moved it as far: the spread is saturated.
 - The long head of biceps and brachialis can share the same joint moment in more than one way. So P20 judges that one run's muscle pulls cannot be quoted to better than about ±10 N, while the end of the hold's angle and moment agree to ±0.012° and ±0.07 N·m.
 - A reproducibility band judges a run against the default's own envelope, frame by frame, with a margin set by leave-one-out, and against a tight window at the end of the hold. With four runs no margin up to 6 passes, so the band is not yet calibrated.
-- `predict-carry` takes 0.65 of the default's iterations and meets the curl's aim. It is not adopted until a calibrated band and a second run can judge it.
+- `predict-carry` took 0.65 of the default's iterations in P20 and was held back for a calibrated band and a second run. Round SOLVE1 ran it three times beside three old-default runs: 0.71–0.74 of the iterations, every check of the curl met, one run outside the old spread in the settling. It is now the default.
 - Solver cost is compared by counts of work, because the machine's power setting changed during the runs and wall times at different settings do not compare.
 - A curl on the graphics card differs from the CPU's by about as much as two CPU runs differ from each other under a change of 10⁻⁵ in the solver's shift; a contact check that fails on one run, on either back end, is a stalled pressure update, not the back end.
 
