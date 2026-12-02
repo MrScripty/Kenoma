@@ -101,6 +101,10 @@ struct Variant {
     /// ends).
     #[serde(default)]
     shoulder_sites: Vec<String>,
+    /// Own-mesh stage 8: on the mean bones, the humeral head's sphere
+    /// re-fitted on the mean humerus (`[bone_geometry] refit_head`).
+    #[serde(default)]
+    refit_head: bool,
     /// Capsule round C1: the capsule membrane acts in place of the lines it
     /// replaces (`[girdle.capsule_membrane] on` of `spec.toml` turned on).
     #[serde(default)]
@@ -253,6 +257,7 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
                 source: "multis-mean".into(),
                 directory: directory.clone(),
                 note: variant.note.clone(),
+                refit_head: variant.refit_head,
             });
             if let Some(ulna) = spec.ulna.as_mut() {
                 ulna.correct_variance = false;
