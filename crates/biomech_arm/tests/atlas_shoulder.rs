@@ -1776,14 +1776,39 @@ fn subacromial_space_with_the_moving_girdle() -> TestResult {
     Ok(())
 }
 
+/// A printed diagnostic since own-mesh stage 11 (2026-12-02), not a check.
+///
+/// As `shoulder_moment_arms_compared_with_ackland_2008`, with the girdle
+/// moving: Ackland's rig turned the scapula 1 degree for every 2 of the
+/// humerus beyond 30 degrees, as the composite rhythm does (2.1). It is
+/// not like for like with Ackland's measurement (own-mesh stage 10,
+/// section 1, from the paper read in full): Ackland's angles and levers are
+/// glenohumeral, "the gradient of the plot of tendon excursion vs. joint
+/// angle" against the humerus turned on the scapula, with the scapulohumeral
+/// parts' pulleys riding on the scapula so that their lines "remained fixed
+/// relative to the scapula"; this reading takes the lever about the
+/// model's shoulder coordinate, which with the girdle moving turns the
+/// humerus against the trunk, at a humerus-to-trunk angle equal to
+/// Ackland's glenohumeral one. By the owner's rule a target comparing
+/// unlike conditions is replaced by a like-for-like one: the per-comparison
+/// tests of `ackland_parts.rs` (fixed girdle, against Ackland's SDs) and
+/// the fixed-girdle aggregate above. The lists it pinned until stage 11
+/// (`GIRDLE_WRONG_WAY`, `GIRDLE_FAR`) are printed beside the model's for
+/// the record; nothing is asserted. Register finding
+/// `ackland-moving-girdle-comparison-not-like-for-like`.
 #[test]
+#[ignore = "diagnostic, not like for like (own-mesh stage 11): reads the lever about the humerus-to-trunk coordinate with the girdle moving, where Ackland's levers are glenohumeral with the lines fixed to the scapula (fixed girdle); the like-for-like checks are ackland_parts.rs and the fixed-girdle aggregate. Run with --ignored --nocapture"]
 fn girdle_moment_arms_compared_with_ackland_2008() -> TestResult {
-    // As `shoulder_moment_arms_compared_with_ackland_2008`, with the girdle
-    // moving: Ackland's rig turned the scapula 1 degree for every 2 of the
-    // humerus beyond 30 degrees, as the composite rhythm does (2.1).
     let (wrong_way, far) = ackland_comparison(&girdle_arm()?)?;
-    assert_eq!(wrong_way, GIRDLE_WRONG_WAY, "{wrong_way:?}");
-    assert_eq!(far, GIRDLE_FAR, "{far:?}");
+    println!("the other sign, as pinned until own-mesh stage 11: {GIRDLE_WRONG_WAY:?}");
+    println!("more than 20 mm off, as pinned until own-mesh stage 11: {GIRDLE_FAR:?}");
+    println!(
+        "the other sign: {} now, {} pinned; more than 20 mm off: {} now, {} pinned",
+        wrong_way.len(),
+        GIRDLE_WRONG_WAY.len(),
+        far.len(),
+        GIRDLE_FAR.len()
+    );
     Ok(())
 }
 
@@ -2210,6 +2235,10 @@ fn shoulder_fibre_lengths_with_the_moving_girdle() -> TestResult {
     Ok(())
 }
 
+/// Printed only since own-mesh stage 11 (`girdle_moment_arms_compared_with_
+/// ackland_2008` is an ignored diagnostic, not like for like); the list as
+/// it was last pinned, kept as the record.
+///
 /// With the girdle moving, the comparisons with the other sign: four of
 /// thirty-four. The upper infraspinatus at 28 degrees of abduction is
 /// right since shoulder round 3 split it (8.0 mm against 13.4). The others
