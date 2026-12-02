@@ -12,6 +12,7 @@ use std::f64::consts::{PI, TAU};
 use nalgebra::Vector3;
 
 mod head_neck;
+mod rims;
 
 /// Which way round a cylinder the path travels from its first point to its
 /// second, as a rotation about the cylinder's axis by the right-hand rule.
@@ -54,7 +55,11 @@ pub enum Obstacle {
     /// `point`. The path winds round it while it meets and leaves the
     /// surface between the ends. A path that would touch the surface beyond
     /// an end, or that has an end point inside the cylinder's continuation
-    /// beyond an end, is left straight.
+    /// beyond an end, is left straight, unless `rims` is set: then it
+    /// passes over the rim of that end, the shortest path round the solid
+    /// between the ends, whose length changes continuously as the bodies
+    /// move (own-mesh stage 6; left straight, the length jumps where the
+    /// contact crosses an end). `rims` is not used with `held`.
     ///
     /// With `held` (and a fixed sense) the cord is held on the surface on
     /// both sides, as a retinaculum holds a tendon against the bones of the
@@ -73,6 +78,7 @@ pub enum Obstacle {
         least_turn: f64,
         ends: Option<(f64, f64)>,
         held: bool,
+        rims: bool,
     },
     /// An unbounded elliptic cylinder through `point` along the unit vector
     /// `axis`. Its cross-section is the ellipse with semi-axis `radii.0`
@@ -238,7 +244,16 @@ pub fn wrap(
             axis,
             radius,
             sense,
-        } => around_cylinder(p, s, &point, &axis, radius, (sense, 0.0), None, false),
+        } => around_cylinder(
+            p,
+            s,
+            &point,
+            &axis,
+            radius,
+            (sense, 0.0),
+            None,
+            (false, false),
+        ),
         Obstacle::Spool {
             point,
             axis,
@@ -247,7 +262,17 @@ pub fn wrap(
             least_turn,
             ends,
             held,
-        } => around_cylinder(p, s, &point, &axis, radius, (sense, least_turn), ends, held),
+            rims,
+        } => around_cylinder(
+            p,
+            s,
+            &point,
+            &axis,
+            radius,
+            (sense, least_turn),
+            ends,
+            (held, rims && !held),
+        ),
         Obstacle::EllipticCylinder {
             point,
             axis,
@@ -364,9 +389,9 @@ fn around_elliptic_cylinder(
 /// The path round a cylinder through `point` along `axis`, winding in the
 /// sense given with the turn counted from `least_turn`; with `ends` the
 /// cylinder reaches only between those heights along the axis, and a path
-/// that would touch it beyond either end is left straight; with `held` the
-/// path stays on the surface where it would lift off (see
-/// [`Obstacle::Spool`]).
+/// that would touch it beyond either end is left straight, or with `rims`
+/// passes over the end's rim; with `held` the path stays on the surface
+/// where it would lift off (see [`Obstacle::Spool`]).
 #[allow(clippy::too_many_arguments)]
 fn around_cylinder(
     p: &Vector3<f64>,
@@ -376,51 +401,72 @@ fn around_cylinder(
     radius: f64,
     winding: (Sense, f64),
     ends: Option<(f64, f64)>,
-    held: bool,
+    (held, rims): (bool, bool),
 ) -> Result<Option<Wrapped>, WrapError> {
     let (a, b) = (p - point, s - point);
     let (zp, zs) = (a.dot(axis), b.dot(axis));
     let (a_flat, b_flat) = (a - axis * zp, b - axis * zs);
     let (dp, ds) = (a_flat.norm(), b_flat.norm());
     let between_ends = |z: f64| ends.is_none_or(|(low, high)| (low..=high).contains(&z));
-    for (distance, z) in [(dp, zp), (ds, zs)] {
-        if distance <= radius {
-            return if between_ends(z) {
-                Err(WrapError::PointInside)
-            } else {
-                Ok(None)
-            };
+    // The path round the unbounded cylinder, if it touches it, and whether
+    // it touches it only between the ends.
+    let helix = || -> Option<(Wrapped, bool)> {
+        if dp <= radius || ds <= radius {
+            return None;
         }
-    }
-    // (e1, e2, axis) is right-handed, so counter-clockwise in the
-    // (e1, e2) plane is a positive rotation about the axis.
-    let e1 = a_flat / dp;
-    let e2 = axis.cross(&e1);
-    let phi_s = b_flat.dot(&e2).atan2(b_flat.dot(&e1));
-    let Some((direction, first_angle, arc)) = around_circle(dp, ds, phi_s, radius, winding, held)
-    else {
-        return Ok(None);
+        // (e1, e2, axis) is right-handed, so counter-clockwise in the
+        // (e1, e2) plane is a positive rotation about the axis.
+        let e1 = a_flat / dp;
+        let e2 = axis.cross(&e1);
+        let phi_s = b_flat.dot(&e2).atan2(b_flat.dot(&e1));
+        let (direction, first_angle, arc) = around_circle(dp, ds, phi_s, radius, winding, held)?;
+        // Unrolled, the whole path is a straight line, so height changes
+        // in proportion to distance travelled around the axis.
+        let (lead_in, on_surface) = ((dp * dp - radius * radius).sqrt(), radius * arc);
+        let flat_length = lead_in + on_surface + (ds * ds - radius * radius).sqrt();
+        let slope = (zs - zp) / flat_length;
+        let height = |fraction: f64| zp + slope * (lead_in + on_surface * fraction);
+        let within = between_ends(height(0.0)) && between_ends(height(1.0));
+        let at = |fraction: f64| {
+            let angle = first_angle + direction * arc * fraction;
+            point + (e1 * angle.cos() + e2 * angle.sin()) * radius + axis * height(fraction)
+        };
+        let count = samples(arc);
+        Some((
+            Wrapped {
+                first: at(0.0),
+                second: at(1.0),
+                arc_length: on_surface * (1.0 + slope * slope).sqrt(),
+                arc: (0..=count).map(|i| at(i as f64 / count as f64)).collect(),
+            },
+            within,
+        ))
     };
-    // Unrolled, the whole path is a straight line, so height changes
-    // in proportion to distance travelled around the axis.
-    let (lead_in, on_surface) = ((dp * dp - radius * radius).sqrt(), radius * arc);
-    let flat_length = lead_in + on_surface + (ds * ds - radius * radius).sqrt();
-    let slope = (zs - zp) / flat_length;
-    let height = |fraction: f64| zp + slope * (lead_in + on_surface * fraction);
-    if !(between_ends(height(0.0)) && between_ends(height(1.0))) {
-        return Ok(None);
+    // Own-mesh stage 6: with `rims`, where the path round the unbounded
+    // cylinder would touch it beyond an end, or an end point lies inside its
+    // continuation beyond an end, the path passes over that end's rim
+    // (`rims::over_rims`), so its length does not jump where the contact
+    // crosses the end. Without, it is left straight there.
+    let over_rims =
+        || ends.and_then(|reach| rims::over_rims(p, s, point, axis, radius, winding, reach));
+    if (dp <= radius && between_ends(zp)) || (ds <= radius && between_ends(zs)) {
+        return Err(WrapError::PointInside);
     }
-    let at = |fraction: f64| {
-        let angle = first_angle + direction * arc * fraction;
-        point + (e1 * angle.cos() + e2 * angle.sin()) * radius + axis * height(fraction)
-    };
-    let count = samples(arc);
-    Ok(Some(Wrapped {
-        first: at(0.0),
-        second: at(1.0),
-        arc_length: on_surface * (1.0 + slope * slope).sqrt(),
-        arc: (0..=count).map(|i| at(i as f64 / count as f64)).collect(),
-    }))
+    if dp <= radius || ds <= radius {
+        // Inside the cylinder's continuation beyond an end.
+        return Ok(if rims { over_rims() } else { None });
+    }
+    Ok(match helix() {
+        None => None,
+        Some((wrapped, true)) => Some(wrapped),
+        Some((_, false)) => {
+            if rims {
+                over_rims()
+            } else {
+                None
+            }
+        }
+    })
 }
 
 /// Sweeps over the obstacles before [`wrap_sequence`] gives up.
@@ -660,6 +706,7 @@ mod tests {
             least_turn,
             ends: None,
             held: false,
+            rims: false,
         };
         let rod = spool(-1.0);
         let cylinder = Obstacle::Cylinder {
@@ -712,6 +759,7 @@ mod tests {
             least_turn: 0.0,
             ends: Some((from, to)),
             held: false,
+            rims: false,
         };
         let cylinder = Obstacle::Cylinder {
             point: Vector3::zeros(),
@@ -754,6 +802,7 @@ mod tests {
             least_turn: -1.5,
             ends: None,
             held,
+            rims: false,
         };
         let p = Vector3::new(d, 0.0, 0.0);
         let at = |phi: f64| Vector3::new(d * phi.cos(), d * phi.sin(), 0.0);
@@ -796,6 +845,7 @@ mod tests {
             least_turn: 0.0,
             ends: None,
             held: true,
+            rims: false,
         };
         assert_eq!(wrap(&p, &at(reach - 0.2), &shortest), Ok(None));
     }
@@ -927,5 +977,140 @@ mod tests {
             &obstacle,
         );
         assert_eq!(inside, Err(WrapError::PointInside));
+    }
+
+    /// A shaft of radius 10 mm along z, reaching from 50 mm below its
+    /// point to 20 mm above it, with or without `rims`.
+    fn shaft(sense: Sense, rims: bool) -> Obstacle {
+        Obstacle::Spool {
+            point: Vector3::zeros(),
+            axis: Vector3::z(),
+            radius: 0.01,
+            sense,
+            least_turn: 0.0,
+            ends: Some((-0.05, 0.02)),
+            held: false,
+            rims,
+        }
+    }
+
+    #[test]
+    fn past_an_end_the_path_passes_over_the_rim_and_its_length_does_not_jump() {
+        // Own-mesh stage 6. The first point rises from level with the shaft
+        // to 90 mm above its upper end, so the contact of the path round the
+        // unbounded cylinder crosses the end. Left straight there, the
+        // length jumps; over the rim it changes smoothly.
+        let s = Vector3::new(-0.025, 0.004, -0.03);
+        let at = |i: usize| Vector3::new(0.03, 0.002, -0.01 + 2e-5 * i as f64);
+        for sense in [Sense::Shortest, Sense::Positive] {
+            let lengths = |rims: bool| -> Vec<f64> {
+                (0..=6000)
+                    .map(|i| total(&at(i), &s, &shaft(sense, rims)))
+                    .collect()
+            };
+            let largest_step = |found: &[f64]| {
+                found
+                    .windows(2)
+                    .map(|pair| (pair[1] - pair[0]).abs())
+                    .fold(0.0, f64::max)
+            };
+            let (straight, over) = (lengths(false), lengths(true));
+            assert!(
+                largest_step(&straight) > 1e-4,
+                "the old rule should jump here: {}",
+                largest_step(&straight)
+            );
+            // A step of 20 µm moves a smooth length by at most 20 µm.
+            assert!(
+                largest_step(&over) <= 2.0e-5 + 1e-12,
+                "{}",
+                largest_step(&over)
+            );
+            // While the contact lies between the ends the two rules agree.
+            assert!((straight[0] - over[0]).abs() < 1e-15);
+            // Over the rim the path is never shorter than round the
+            // unbounded shaft, nor than the straight line.
+            let unbounded = Obstacle::Cylinder {
+                point: Vector3::zeros(),
+                axis: Vector3::z(),
+                radius: 0.01,
+                sense,
+            };
+            for (i, length) in over.iter().enumerate() {
+                assert!(*length <= total(&at(i), &s, &unbounded) + 1e-12);
+                assert!(*length >= (at(i) - s).norm() - 1e-15);
+            }
+        }
+    }
+
+    #[test]
+    fn the_path_over_a_rim_pulls_its_end_points_as_a_taut_string_does() {
+        // The length's rate of change with either end point is the unit
+        // vector from where the path leaves the obstacle to that point, so
+        // the moment arms read from the pulls are the length's.
+        let obstacle = shaft(Sense::Shortest, true);
+        let cases = [
+            // Above the upper end, round to the side (over the upper rim).
+            (
+                Vector3::new(0.03, 0.002, 0.05),
+                Vector3::new(-0.025, 0.004, -0.03),
+            ),
+            // Inside the shaft's continuation above its end.
+            (
+                Vector3::new(0.004, 0.001, 0.04),
+                Vector3::new(-0.02, -0.012, -0.02),
+            ),
+            // Below the lower end to above the upper (over both rims).
+            (
+                Vector3::new(0.03, 0.002, -0.09),
+                Vector3::new(-0.025, 0.004, 0.06),
+            ),
+        ];
+        for (p, s) in cases {
+            let Ok(Some(found)) = wrap(&p, &s, &obstacle) else {
+                panic!("the path should pass over a rim: {p:?} {s:?}");
+            };
+            let h = 1e-7;
+            for (end, leaves) in [(p, found.first), (s, found.second)] {
+                let pull = (end - leaves).normalize();
+                for k in 0..3 {
+                    let mut step = Vector3::zeros();
+                    step[k] = h;
+                    let (forward, back) = if end == p {
+                        (
+                            total(&(p + step), &s, &obstacle),
+                            total(&(p - step), &s, &obstacle),
+                        )
+                    } else {
+                        (
+                            total(&p, &(s + step), &obstacle),
+                            total(&p, &(s - step), &obstacle),
+                        )
+                    };
+                    let rate = (forward - back) / (2.0 * h);
+                    assert!(
+                        (rate - pull[k]).abs() < 1e-6,
+                        "{p:?} {s:?} {k}: {rate} against {}",
+                        pull[k]
+                    );
+                }
+            }
+            // The rim points lie on the rims, the rest on the surface.
+            for point in [found.first, found.second] {
+                assert!((point.xy().norm() - 0.01).abs() < 1e-12);
+                assert!(point.z <= 0.02 + 1e-12 && point.z >= -0.05 - 1e-12);
+            }
+        }
+    }
+
+    #[test]
+    fn a_straight_line_past_an_end_is_left_alone() {
+        // Both points above the upper end: the line clears the solid.
+        let obstacle = shaft(Sense::Shortest, true);
+        let (p, s) = (
+            Vector3::new(0.03, 0.0, 0.03),
+            Vector3::new(-0.03, 0.001, 0.025),
+        );
+        assert_eq!(wrap(&p, &s, &obstacle), Ok(None));
     }
 }

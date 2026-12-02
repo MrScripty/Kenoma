@@ -17,6 +17,8 @@
    elbow's cartilage material and law.
 
 `--write` writes `models/arm/elbow-olecranon.json` (read by `crates/biomech_arm/src/olecranon_stop.rs`).
+Own-mesh stage 6: `--scan-from DEG` starts the turn at DEG in place of +4 deg (the variant mean-bones on J25's seat,
+where the tip's layer already meets the humerus at +4 deg).
 """
 import json
 import os
@@ -41,7 +43,8 @@ def main():
     print(f"reference flexion {o.reference:.2f} deg, range from {o.range[0]:.1f} deg; tip samples {len(o.TP)}")
     print("flexion (deg) | least bone space, tip from humerus (mm) | humerus normal there")
     rows = []
-    for f in np.arange(4.0, -12.01, -0.5):
+    start = float(sys.argv[sys.argv.index("--scan-from") + 1]) if "--scan-from" in sys.argv else 4.0
+    for f in np.arange(start, -12.01, -0.5):
         Rz, sh = o.turn(f)
         P = (Rz @ o.TP.T).T + sh
         g, j = G.signed_gap(P, o.HP, o.HN)

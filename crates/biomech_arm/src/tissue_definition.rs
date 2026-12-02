@@ -25,8 +25,15 @@ use serde::{Deserialize, Serialize};
 pub const TISSUE_SCHEMA: u32 = 1;
 
 /// The tissue inputs built from the anatomy atlas, as written to
-/// `models/arm/tissue.json` by the `arm_builder` tool.
+/// `models/arm/tissue.json` by the `arm_builder` tool: the elbow's nine
+/// bodies, relaxed together.
 pub const ATLAS_TISSUE_JSON: &str = include_str!("../../../models/arm/tissue.json");
+
+/// The forearm bodies built beside `tissue.json`
+/// (`models/arm/tissue-forearm.json`, lane T stage F0), each pushed out of
+/// the nine committed bodies; those it names
+/// [`StagedBodies::on_by_default`] are part of [`TissueDefinition::atlas`].
+pub const ATLAS_FOREARM_JSON: &str = include_str!("../../../models/arm/tissue-forearm.json");
 
 #[derive(Debug, thiserror::Error)]
 pub enum TissueDefinitionError {
@@ -298,10 +305,12 @@ pub struct PairLawDefinition {
     pub note: String,
 }
 
-/// Lane T, stage F0: bodies built only when asked for (staged, the owner's
-/// rule: a part is staged until it is validated against measurements, then
-/// on by default), and the interface laws of their pairs
-/// (`models/arm/tissue-forearm.json`, written by `arm_builder`).
+/// Lane T, stage F0: the forearm's bodies, built beside `tissue.json`, and
+/// the interface laws of their pairs (`models/arm/tissue-forearm.json`,
+/// written by `arm_builder`). The owner's rule: a part is staged (built
+/// only when a run asks for it) until it is validated against
+/// measurements, then on by default; those on by default are named in
+/// [`StagedBodies::on_by_default`].
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct StagedBodies {
@@ -309,6 +318,12 @@ pub struct StagedBodies {
     pub arm: String,
     pub muscles: Vec<TissueMuscleDefinition>,
     pub interfaces: Vec<PairLawDefinition>,
+    /// The bodies validated and so part of the default tissue arm
+    /// ([`TissueDefinition::atlas`]); the others stay staged. Since tissue
+    /// round 24: extensor carpi radialis brevis (its curl met every check
+    /// in tissue round 22).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub on_by_default: Vec<String>,
 }
 
 impl StagedBodies {
@@ -473,9 +488,9 @@ pub struct TissueDefinition {
     pub ties: Vec<TissueTieDefinition>,
     /// Lane T, stage F0: pairs of bodies with an interface law of their own
     /// ([`PairLawDefinition`]); a pair not listed is kept apart by contact.
-    /// Empty in the committed definition: the elbow's nine bodies keep
-    /// their contact, and the staged forearm bodies bring their own
-    /// ([`StagedBodies`]).
+    /// Empty in `tissue.json`: the elbow's nine bodies keep their contact,
+    /// and the forearm bodies bring their own ([`StagedBodies`]; in the
+    /// default arm since tissue round 24, ECRB's with ECRL).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub interfaces: Vec<PairLawDefinition>,
     /// Soft-tissue round ST1 (report R25a section 3.1): the intermuscular
@@ -552,9 +567,15 @@ impl TissueDefinition {
         Ok(definition)
     }
 
-    /// The tissue inputs built from the anatomy atlas.
+    /// The default tissue arm built from the anatomy atlas: the elbow's
+    /// nine bodies (`tissue.json`) with the forearm bodies on by default
+    /// (`tissue-forearm.json`'s [`StagedBodies::on_by_default`], since
+    /// tissue round 24 extensor carpi radialis brevis) and their pairs'
+    /// interface laws.
     pub fn atlas() -> Result<Self, TissueDefinitionError> {
-        Self::from_json(ATLAS_TISSUE_JSON)
+        let forearm = StagedBodies::from_json(ATLAS_FOREARM_JSON)?;
+        let names: Vec<&str> = forearm.on_by_default.iter().map(String::as_str).collect();
+        Self::from_json(ATLAS_TISSUE_JSON)?.with_staged(&forearm, &names)
     }
 
     pub fn muscle(&self, name: &str) -> Option<&TissueMuscleDefinition> {
@@ -563,7 +584,11 @@ impl TissueDefinition {
 
     /// Lane T, stage F0: this definition with the staged bodies `names`
     /// of `staged` added, and the interface laws of the staged file whose
-    /// two bodies are then both in it. Checked as a whole.
+    /// two bodies are then both in it. Checked as a whole. A body already
+    /// in the definition (one on by default) is replaced by the staged
+    /// file's, in its place, and a pair's law by the staged file's law for
+    /// that pair, so asking again for a default body changes nothing and a
+    /// run that names another staged file measures that file's body.
     pub fn with_staged(
         &self,
         staged: &StagedBodies,
@@ -579,11 +604,21 @@ impl TissueDefinition {
                     owner: "the staged bodies".into(),
                     muscle: (*name).into(),
                 })?;
-            definition.muscles.push(muscle.clone());
+            match definition.muscles.iter_mut().find(|m| m.name == *name) {
+                Some(present) => *present = muscle.clone(),
+                None => definition.muscles.push(muscle.clone()),
+            }
         }
         for law in &staged.interfaces {
             if definition.muscle(&law.first).is_some() && definition.muscle(&law.second).is_some() {
-                definition.interfaces.push(law.clone());
+                let same_pair = |other: &PairLawDefinition| {
+                    (other.first == law.first && other.second == law.second)
+                        || (other.first == law.second && other.second == law.first)
+                };
+                match definition.interfaces.iter_mut().find(|o| same_pair(o)) {
+                    Some(present) => *present = law.clone(),
+                    None => definition.interfaces.push(law.clone()),
+                }
             }
         }
         definition.check()?;

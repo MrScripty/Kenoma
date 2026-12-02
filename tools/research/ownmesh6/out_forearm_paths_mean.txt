@@ -1,0 +1,3 @@
+iom_central_proximal: 30.6 mm along the axis; across 4.8 mm (9.0 deg) -> 11.8 mm (21 deg); length 32.8 mm; ulnar end moved 6.9 mm
+iom_central_distal: 43.5 mm along the axis; across 9.2 mm (11.9 deg) -> 16.7 mm (21 deg); length 46.6 mm; ulnar end moved 7.5 mm
+wrote /media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-a6790dd3dd0f3c58d/models/arm/variants/mean-bones/elbow-forearm-paths.json
