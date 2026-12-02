@@ -3100,6 +3100,7 @@ impl CoupledTissue {
                         &loads[index],
                         self.settings.max_halvings,
                         &mut halvings,
+                        true,
                     )?;
                     reports.push((report, halvings));
                 }
@@ -3132,7 +3133,9 @@ impl CoupledTissue {
     }
 
     /// Moves the bound nodes of group `index` to `targets` and finds the
-    /// equilibrium there, in halves when the whole move fails.
+    /// equilibrium there, in halves when the whole move fails. `last` is
+    /// false for an intermediate shape of a halved move, whose search only
+    /// leads to the next ([`economy::EconomyOptions::carry_loose`]).
     #[allow(clippy::too_many_arguments)]
     fn carry(
         &self,
@@ -3143,8 +3146,15 @@ impl CoupledTissue {
         loads: &[Vector3<f64>],
         halvings_left: usize,
         halvings: &mut usize,
+        last: bool,
     ) -> Result<NewtonReport, CoupledError> {
         let group = &self.groups[index];
+        // Round SOLVE1 ([`EconomyOptions::carry_loose`]): an intermediate
+        // shape's search stops at the loose force.
+        let mut options = self.settings.newton;
+        if let (false, Some(loose)) = (last, self.path.newton.economy.carry_loose) {
+            options.force_tolerance = options.force_tolerance.max(loose);
+        }
         let before = x.clone();
         for (node, target) in targets {
             x[*node] = *target;
@@ -3174,7 +3184,7 @@ impl CoupledTissue {
                 x,
                 &group.held,
                 loads,
-                &self.settings.newton,
+                &options,
                 &self.path.newton,
                 &mut lock(kept),
             ),
@@ -3183,7 +3193,7 @@ impl CoupledTissue {
                 x,
                 &group.held,
                 loads,
-                &self.settings.newton,
+                &options,
                 &self.path.newton,
                 &mut Factorisation::default(),
             ),
@@ -3234,6 +3244,7 @@ impl CoupledTissue {
             loads,
             halvings_left - 1,
             halvings,
+            false,
         )?;
         self.carry(
             index,
@@ -3243,6 +3254,7 @@ impl CoupledTissue {
             loads,
             halvings_left - 1,
             halvings,
+            last,
         )
     }
 
