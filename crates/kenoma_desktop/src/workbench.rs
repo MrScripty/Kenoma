@@ -580,7 +580,14 @@ fn control_widget(ui: &mut egui::Ui, control: &Control, value: f64) -> Option<f6
                 slider = slider.suffix(format!(" {}", control.unit));
             }
             let response = ui.add(slider).labelled_by(label.id);
-            (response.changed() && edited != value).then_some(edited)
+            // The slider snaps a value off its step's grid onto it as it is
+            // drawn and reports that as a change, so a lab whose value lies
+            // between steps (the vein lab's resting pressure, 9.27 mmHg on a
+            // 0.1 mmHg step) would be set, and a restarting lab restarted,
+            // on the first frame with no input. Only a value other than the
+            // one the slider shows is the user's change.
+            let shown = on_the_grid(value, (*min, *max), *step);
+            (response.changed() && edited != value && edited != shown).then_some(edited)
         }
         ControlKind::Choice { options } => {
             let current = (value.round().max(0.0) as usize).min(options.len().saturating_sub(1));
@@ -625,6 +632,21 @@ fn plot_row(ui: &mut egui::Ui, session: &Session, palette: &Palette) {
     });
 }
 
+/// `value` as a slider over `range` with `step` shows it: clamped to the
+/// range and moved to the nearest step from its start, at the step's
+/// decimals (egui's `Slider` with `SliderClamping::Always`, `step_by` and
+/// `max_decimals`, as [`control_widget`] builds it). A step of zero leaves
+/// the value as it is, clamped.
+fn on_the_grid(value: f64, (min, max): (f64, f64), step: f64) -> f64 {
+    let clamped = value.clamp(min.min(max), max.max(min));
+    if step > 0.0 {
+        let snapped = min + ((clamped - min) / step).round() * step;
+        egui::emath::round_to_decimals(snapped, decimals_of(step))
+    } else {
+        clamped
+    }
+}
+
 /// How many decimal places are needed to write `step` exactly, up to six:
 /// 0 for 1 or 5, 1 for 0.5, 2 for 0.25.
 pub fn decimals_of(step: f64) -> usize {
@@ -667,6 +689,40 @@ mod tests {
         assert_eq!(format_readout(12.3456), "12.35");
         assert_eq!(format_readout(123.456), "123.5");
         assert_eq!(format_readout(99_999.0), "99999.0");
+    }
+
+    /// Own-mesh stage 9: the vein lab's resting pressure (9.27 mmHg) lies
+    /// between its slider's 0.1 mmHg steps. Drawn with no input, the slider
+    /// snaps it to 9.3 and reports a change; that is not the user's, so the
+    /// control is not set and the run is not restarted (the whole-window
+    /// screenshot of `vein-tube-law` stood at t = 0 before).
+    #[test]
+    fn a_value_between_steps_drawn_with_no_input_is_not_a_change() {
+        assert_eq!(on_the_grid(9.2667, (-5.0, 60.0), 0.1), 9.3);
+        assert_eq!(on_the_grid(70.0, (-5.0, 60.0), 0.1), 60.0);
+        assert_eq!(on_the_grid(9.2667, (-5.0, 60.0), 0.0), 9.2667);
+        let control = Control {
+            name: "pressure".into(),
+            label: "Transmural pressure".into(),
+            unit: "mmHg".into(),
+            kind: ControlKind::Range {
+                min: -5.0,
+                max: 60.0,
+                step: 0.1,
+            },
+            default: 9.2667,
+            restarts: true,
+        };
+        let context = egui::Context::default();
+        for frame in 0..3 {
+            let input = egui::RawInput {
+                time: Some(f64::from(frame) / 60.0),
+                ..egui::RawInput::default()
+            };
+            let mut changed = None;
+            let _ = context.run_ui(input, |ui| changed = control_widget(ui, &control, 9.2667));
+            assert_eq!(changed, None, "frame {frame}");
+        }
     }
 
     #[test]

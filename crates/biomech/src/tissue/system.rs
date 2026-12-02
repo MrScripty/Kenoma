@@ -30,8 +30,14 @@ use super::sparse::BlockMatrix;
 #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
 #[path = "system_device.rs"]
 mod device;
+/// The contact terms the GPU evaluates, as it evaluates them (lane GPU4).
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+pub use device::DeviceContactParts;
 #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
 pub(super) use device::{evaluations as device_evaluations, work as device_work};
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+#[path = "device_contact.rs"]
+mod device_contact;
 
 /// Something that stores energy as a function of node positions. A term
 /// must be shareable between threads (`Sync`), so that systems can be
@@ -71,6 +77,47 @@ pub trait EnergyTerm: Sync {
     fn viscoelastic(&self) -> Option<&super::prony::Viscoelastic<'_>> {
         None
     }
+
+    /// The term as a contact the CUDA back end can evaluate on the GPU
+    /// (lane GPU4); `None` for every other term, which the host evaluates.
+    fn device_contact(&self) -> Option<DeviceContact<'_>> {
+        None
+    }
+
+    /// The term's kind, for the CUDA back end's profile of the terms it
+    /// leaves on the host (`KENOMA_CUDA_TERM_PROFILE`, lane GPU4).
+    fn kind(&self) -> &'static str {
+        std::any::type_name::<Self>()
+    }
+}
+
+/// A contact term as the CUDA back end evaluates it on the GPU (lane GPU4):
+/// the same energy, forces and stiffness as its own
+/// [`EnergyTerm::accumulate`], from the same data.
+#[derive(Clone, Copy)]
+pub enum DeviceContact<'a> {
+    /// A body's surface points against a rigid obstacle's signed distance,
+    /// read through the smooth interpolant
+    /// ([`super::contact::smooth_interpolant`]), each with its pressure
+    /// (none beyond the list's end).
+    Obstacle {
+        contact: &'a super::contact::ObstacleContact<'a>,
+        multipliers: &'a [f64],
+    },
+    /// A body's points held against the planes of another body's
+    /// triangles ([`super::mesh_contact::MeshContact::frozen`]).
+    Mesh {
+        contact: &'a super::mesh_contact::MeshContact<'a>,
+        planes: &'a [super::mesh_contact::HeldPlane],
+    },
+    /// A tethered interface's points, each pulled towards its anchor on
+    /// the other body by the saturating shear law with `stiffness` and
+    /// `limit` ([`super::interface::InterfaceLaw::Tethered`]).
+    Tether {
+        interface: &'a super::interface::SharedInterface,
+        stiffness: f64,
+        limit: f64,
+    },
 }
 
 /// One body of a [`System`].

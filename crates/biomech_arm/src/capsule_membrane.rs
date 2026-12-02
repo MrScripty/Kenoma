@@ -166,6 +166,51 @@ impl SheetLaw {
     }
 }
 
+/// Capsule round C2: a triangle's collagen reinforcement. The tissue's
+/// measured law is kept along the fibres and divided by `ratio` across them
+/// (`moore2004`, `moore2005`: the tangent modulus along the bands' axis 3.3
+/// and 4.8 times that across it):
+///
+/// ```text
+/// W = W_relaxed(C) / ratio + (1 − 1/ratio) · W_uniaxial(a·C·a)
+/// ```
+///
+/// with `a` the fibres' unit direction in the triangle's reference frame and
+/// `W_uniaxial` the measured law's uniaxial energy, nought below a fibre
+/// stretch of one (fibres carry no compression). Stretched along the fibres
+/// with the sheet free across them, the nominal stress is the measured law's
+/// exactly; stretched across them, it is that over `ratio`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Reinforcement {
+    /// The fibres' unit direction in the reference frame `(along, across)`.
+    pub direction: Vector2<f64>,
+    /// The longitudinal-to-transverse modulus ratio (at least one).
+    pub ratio: f64,
+}
+
+impl Reinforcement {
+    /// The fibre-reinforced energy per unit reference area and its gradient
+    /// in `c`, from the isotropic relaxed energy `isotropic` (with its
+    /// gradient) and the in-plane tensor `c`.
+    fn energy(
+        &self,
+        law: &SheetLaw,
+        c: &Vector3<f64>,
+        isotropic: (f64, Vector3<f64>),
+    ) -> (f64, Vector3<f64>) {
+        let matrix = 1.0 / self.ratio;
+        let a = self.direction;
+        let mu = a[0] * a[0] * c[0] + 2.0 * a[0] * a[1] * c[1] + a[1] * a[1] * c[2];
+        let (w, dw) = law.uniaxial(mu);
+        let fibre = (1.0 - matrix) * law.thickness;
+        let dmu = Vector3::new(a[0] * a[0], 2.0 * a[0] * a[1], a[1] * a[1]);
+        (
+            isotropic.0 * matrix + fibre * w,
+            isotropic.1 * matrix + dmu * (fibre * dw),
+        )
+    }
+}
+
 /// The state of a triangle of the sheet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SheetState {
@@ -183,18 +228,23 @@ pub struct ReferenceTriangle {
     /// Reference area, m².
     pub area: f64,
     pub law: SheetLaw,
+    /// Capsule round C2: the fibre reinforcement, if any.
+    pub reinforcement: Option<Reinforcement>,
 }
 
 impl ReferenceTriangle {
     /// The triangle with corners `corners` in the construction shape,
     /// its reference the construction shape scaled by `scale` along the
-    /// projection of `meridian` onto its plane. `None` if degenerate.
+    /// projection of `meridian` onto its plane, reinforced by `fibre` (a
+    /// direction in the construction shape and the modulus ratio) if given.
+    /// `None` if degenerate.
     pub fn new(
         nodes: [usize; 3],
         corners: [Vector3<f64>; 3],
         meridian: &Vector3<f64>,
         scale: f64,
         law: SheetLaw,
+        fibre: Option<(Vector3<f64>, f64)>,
     ) -> Option<Self> {
         let e1 = corners[1] - corners[0];
         let e2 = corners[2] - corners[0];
@@ -209,11 +259,22 @@ impl ReferenceTriangle {
         if area <= 0.0 || !area.is_finite() {
             return None;
         }
+        // The fibres' direction in the reference frame: the construction
+        // direction's components, the along one scaled as the edges are.
+        let reinforcement = match fibre {
+            Some((direction, ratio)) => Some(Reinforcement {
+                direction: Vector2::new(direction.dot(&along) * scale, direction.dot(&across))
+                    .try_normalize(1e-12)?,
+                ratio: ratio.max(1.0),
+            }),
+            None => None,
+        };
         Some(Self {
             nodes,
             inverse: reference.try_inverse()?,
             area,
             law,
+            reinforcement,
         })
     }
 
@@ -235,6 +296,10 @@ impl ReferenceTriangle {
     pub fn energy(&self, x: &[Vector3<f64>; 3]) -> (f64, SVector<f64, 9>, SheetState) {
         let (c, f) = self.tensor(x);
         let (w, wc, state) = self.law.relaxed(&c);
+        let (w, wc) = match &self.reinforcement {
+            Some(r) => r.energy(&self.law, &c, (w, wc)),
+            None => (w, wc),
+        };
         // A small isotropic stiffness in every state (REGULARISATION of the
         // tissue's small-strain shear modulus, St Venant–Kirchhoff in the
         // Green strain): a wrinkled or slack sheet otherwise has directions
@@ -480,6 +545,9 @@ impl CapsuleMembrane {
                 &Vector3::from(t.meridian),
                 t.meridian_scale,
                 law_of(t),
+                t.fibre
+                    .as_ref()
+                    .map(|f| (Vector3::from(f.direction), f.transverse_ratio)),
             )
             .ok_or_else(|| {
                 ArmError::Girdle(format!("capsule membrane triangle {index} is degenerate"))
@@ -943,8 +1011,17 @@ mod tests {
             Vector3::new(0.004, 0.0, 0.0005),
             Vector3::new(0.001, 0.0035, 0.0),
         ];
-        let triangle = ReferenceTriangle::new([0, 1, 2], corners, &Vector3::x(), 0.97, AB)
+        let triangle = ReferenceTriangle::new([0, 1, 2], corners, &Vector3::x(), 0.97, AB, None)
             .ok_or("degenerate")?;
+        let reinforced = ReferenceTriangle::new(
+            [0, 1, 2],
+            corners,
+            &Vector3::x(),
+            0.97,
+            AB,
+            Some((Vector3::new(1.0, 0.4, 0.1), 4.8)),
+        )
+        .ok_or("degenerate")?;
         // Deformed: stretched, sheared and turned out of its plane; and a
         // wrinkled shape.
         for deformed in [
@@ -959,20 +1036,69 @@ mod tests {
                 Vector3::new(0.001, 0.0028, 0.0),
             ],
         ] {
-            let (_, gradient, _) = triangle.energy(&deformed);
-            let h = 1e-9;
-            for k in 0..9 {
-                let mut plus = deformed;
-                let mut minus = deformed;
-                plus[k / 3][k % 3] += h;
-                minus[k / 3][k % 3] -= h;
-                let numeric = (triangle.energy(&plus).0 - triangle.energy(&minus).0) / (2.0 * h);
-                assert!(
-                    (numeric - gradient[k]).abs() < 1e-6 * gradient.amax().max(1e-3),
-                    "component {k}: analytic {}, numeric {numeric}",
-                    gradient[k]
-                );
+            for t in [&triangle, &reinforced] {
+                let (_, gradient, _) = t.energy(&deformed);
+                let h = 1e-9;
+                for k in 0..9 {
+                    let mut plus = deformed;
+                    let mut minus = deformed;
+                    plus[k / 3][k % 3] += h;
+                    minus[k / 3][k % 3] -= h;
+                    let numeric = (t.energy(&plus).0 - t.energy(&minus).0) / (2.0 * h);
+                    assert!(
+                        (numeric - gradient[k]).abs() < 1e-6 * gradient.amax().max(1e-3),
+                        "component {k}: analytic {}, numeric {numeric}",
+                        gradient[k]
+                    );
+                }
             }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn a_reinforced_strip_carries_the_measured_law_along_its_fibres_and_a_share_across(
+    ) -> Result<(), &'static str> {
+        // A unit right triangle with its fibres along x, stretched by λ
+        // along x and free (wrinkled) across: the measured nominal stress;
+        // stretched along y with x free: that over the ratio.
+        let ratio = 3.3;
+        let corners = [Vector3::zeros(), Vector3::x(), Vector3::y()];
+        let triangle = ReferenceTriangle::new(
+            [0, 1, 2],
+            corners,
+            &Vector3::x(),
+            1.0,
+            AB,
+            Some((Vector3::x(), ratio)),
+        )
+        .ok_or("degenerate")?;
+        for lambda in [1.02_f64, 1.06, 1.10] {
+            let narrow = 0.9 / lambda.sqrt();
+            let energy = |l: f64, across: bool| -> f64 {
+                let (sx, sy) = if across { (narrow, l) } else { (l, narrow) };
+                let x = [
+                    Vector3::zeros(),
+                    Vector3::new(sx, 0.0, 0.0),
+                    Vector3::new(0.0, sy, 0.0),
+                ];
+                triangle.energy(&x).0 / triangle.area
+            };
+            let h = 1e-7;
+            let along = (energy(lambda + h, false) - energy(lambda - h, false)) / (2.0 * h);
+            let across = (energy(lambda + h, true) - energy(lambda - h, true)) / (2.0 * h);
+            // Less the regularisation's share (a thousandth of the shear
+            // modulus): compared within a per cent.
+            let measured = AB.thickness * AB.uniaxial_stress(lambda);
+            assert!(
+                (along - measured).abs() < 0.01 * measured,
+                "λ {lambda}: along {along}, measured {measured}"
+            );
+            assert!(
+                (across - measured / ratio).abs() < 0.01 * measured / ratio + 1e-3 * measured,
+                "λ {lambda}: across {across}, expected {}",
+                measured / ratio
+            );
         }
         Ok(())
     }

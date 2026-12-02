@@ -557,24 +557,33 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
 
     // Step 4: raising the arm sideways from the side.
     let sideways = lab("joint-levers", &[("joint", joint("shoulder_abduction")?)])?.frame();
-    quoted(&sideways, "deltoid acromial: moment arm", "24.13")?;
-    quoted(&sideways, "supraspinatus: moment arm", "19.54")?;
+    // Own-mesh stage 9 (2026-12-02; model-own values, re-pinned): the
+    // shoulder's measured sites (`[shoulder_sites]` stages `shaft`, `head`
+    // and `origins`, from the Delft deposit and the head frame) are the
+    // default. Before them: deltoid acromial 24.13, supraspinatus 19.54,
+    // subscapularis 3.109, −2.978 and −8.580, latissimus dorsi superior
+    // 7.724, deltoid clavicular −30.44 and deltoid spinal −15.26 mm.
+    quoted(&sideways, "deltoid acromial: moment arm", "25.51")?;
+    quoted(&sideways, "supraspinatus: moment arm", "20.68")?;
     // Subscapularis in its three parts since shoulder round 3 (one path,
     // 7.340 mm, before); re-measured in the cleanup pass of 2026-11-19.
     // Re-pinned in the book pass 2026-11-28, on the measured footprint
     // (shoulder round 4) and the head-and-neck wrap (shoulder rounds 6 and
-    // 7): 10.65, 7.719 and 2.339 mm before; only the upper part now raises
-    // the arm, the middle and lower parts bring it down.
-    quoted(&sideways, "subscapularis superior: moment arm", "3.109")?;
-    quoted(&sideways, "subscapularis middle: moment arm", "−2.978")?;
-    quoted(&sideways, "subscapularis inferior: moment arm", "−8.580")?;
+    // 7): 10.65, 7.719 and 2.339 mm before. Since own-mesh stage 9 all
+    // three parts bring the arm down, on the deposit's own part sites
+    // (own-mesh stage 8 section 2).
+    quoted(&sideways, "subscapularis superior: moment arm", "−1.400")?;
+    quoted(&sideways, "subscapularis middle: moment arm", "−2.187")?;
+    quoted(&sideways, "subscapularis inferior: moment arm", "−10.80")?;
     // Re-pinned in defaults round D1 (2026-12-01; model-own, no measurement
     // behind it): 6.394 mm before `[shaft_rims]` was turned on. In this pose
     // the old path was left straight through the humerus beyond its shaft
     // wrap's upper end; it now passes over the end's rim (own-mesh stage 6).
-    quoted(&sideways, "latissimus dorsi superior: moment arm", "7.724")?;
-    quoted(&sideways, "deltoid clavicular: moment arm", "−30.44")?; // re-measured in the cleanup pass of 2026-11-19 (−30.52 before carpus round 2); −10.94 before shoulder round 2 freed the front deltoid from the humeral neck
-    quoted(&sideways, "deltoid spinal: moment arm", "−15.26")?;
+    // Own-mesh stage 9: on the deposit's twisted insertion it brings the arm
+    // down, as the textbook says (7.724 mm before).
+    quoted(&sideways, "latissimus dorsi superior: moment arm", "−17.12")?;
+    quoted(&sideways, "deltoid clavicular: moment arm", "−30.49")?; // −30.44 before own-mesh stage 9; re-measured in the cleanup pass of 2026-11-19 (−30.52 before carpus round 2); −10.94 before shoulder round 2 freed the front deltoid from the humeral neck
+    quoted(&sideways, "deltoid spinal: moment arm", "−13.78")?;
     // The two that raise it hardest are listed first.
     let order: Vec<&str> = sideways
         .readouts
@@ -583,20 +592,27 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
         .collect();
     assert_eq!(&order[..2], ["deltoid acromial", "supraspinatus"]);
     // The muscles the textbook lists as bringing the arm down (Gray 1918,
-    // p. 319), except subscapularis and the two outer latissimus bundles.
+    // p. 319). Until own-mesh stage 9 subscapularis's upper part and the two
+    // outer latissimus bundles were the exceptions (latissimus inferior
+    // raised the arm, on the atlas's untwisted insertion); on the measured
+    // sites every one of them brings it down (model-own signs).
     for path in [
         "pectoralis major clavicular",
         "pectoralis major sternocostal",
         "pectoralis major abdominal",
+        "latissimus dorsi superior",
         "latissimus dorsi middle",
+        "latissimus dorsi inferior",
         "teres major",
+        "subscapularis superior",
+        "subscapularis middle",
+        "subscapularis inferior",
     ] {
         assert!(
             readout(&sideways, &format!("{path}: moment arm"))? < 0.0,
             "{path}"
         );
     }
-    assert!(readout(&sideways, "latissimus dorsi inferior: moment arm")? > 0.0);
 
     // Raising the arm forward and drawing it back, from the side.
     let forward = lab("joint-levers", &[("joint", joint("shoulder_flexion")?)])?.frame();
@@ -614,9 +630,13 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
             "{path}"
         );
     }
+    // Own-mesh stage 9 (model-own signs): on the deposit's twisted
+    // insertion latissimus dorsi inferior draws the arm back too, as the
+    // textbook says; on the atlas's untwisted insertion it raised it.
     for path in [
         "latissimus dorsi superior",
         "latissimus dorsi middle",
+        "latissimus dorsi inferior",
         "teres major",
         "deltoid spinal",
         "triceps long",
@@ -626,7 +646,6 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
             "{path}"
         );
     }
-    assert!(readout(&forward, "latissimus dorsi inferior: moment arm")? > 0.0);
 
     // Step 5: turning the arm inward and outward.
     let turning = lab("joint-levers", &[("joint", joint("shoulder_rotation")?)])?.frame();
@@ -640,6 +659,7 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
         "pectoralis major abdominal",
         "latissimus dorsi superior",
         "latissimus dorsi middle",
+        "latissimus dorsi inferior",
         "teres major",
     ] {
         assert!(
@@ -647,18 +667,23 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
             "{path}"
         );
     }
+    // Own-mesh stage 9 (model-own signs and values, re-pinned, 2026-12-02):
+    // on the deposit's twisted insertion latissimus dorsi inferior turns the
+    // arm inward with the rest of the muscle (outward before); deltoid
+    // spinal on its measured insertion has −41.11 mm (−42.79 before), and
+    // subscapularis superior on its measured origin 22.03 mm, so deltoid
+    // spinal's leverage is now 1.87 times the next (twice or more before).
     for path in [
         "infraspinatus superior",
         "infraspinatus inferior",
         "teres minor",
-        "latissimus dorsi inferior",
     ] {
         assert!(
             readout(&turning, &format!("{path}: moment arm"))? < 0.0,
             "{path}"
         );
     }
-    quoted(&turning, "deltoid spinal: moment arm", "−42.79")?;
+    quoted(&turning, "deltoid spinal: moment arm", "−41.11")?;
     let largest_other = turning
         .readouts
         .iter()
@@ -667,7 +692,7 @@ fn joint_levers_steps_read_as_the_chapter_says() -> TestResult {
         })
         .map(|found| found.value.abs())
         .fold(0.0, f64::max);
-    assert!(42.79 >= 2.0 * largest_other, "{largest_other}");
+    assert_eq!(format!("{:.2}", 41.11 / largest_other), "1.87");
 
     // Step 6: biceps turns the palm up, harder than any other path.
     let palm = lab("joint-levers", &[("joint", joint("forearm_pronation")?)])?.frame();
@@ -1152,16 +1177,19 @@ fn fit_to_person_steps_read_as_the_chapter_says() -> TestResult {
         // round 6).
         // Re-pinned in Q1 (2026-11-29) after passive round M1 (0.54 to 0.87
         // before).
-        ("0.55".to_string(), "0.90".to_string()) // 0.46 to 0.74 fully active (round 4)
+        // Re-pinned in own-mesh stage 9 (2026-12-02; model-own) when the
+        // shoulder's measured sites became the default (0.55 to 0.90 before).
+        ("0.60".to_string(), "0.97".to_string()) // 0.46 to 0.74 fully active (round 4)
     );
-    // ... and pulls it down with 1.10 to 1.27 times his (newly pinned in Q1;
-    // the chapter printed 1.11 to 1.29 from before passive round M1).
+    // ... and pulls it down with 1.17 to 1.35 times his (newly pinned in Q1;
+    // the chapter printed 1.11 to 1.29 from before passive round M1; 1.10 to
+    // 1.27 before own-mesh stage 9's measured shoulder sites).
     let pulling = column("Shoulder: pulling down")?;
     let low = pulling.iter().copied().fold(f64::INFINITY, f64::min);
     let high = pulling.iter().copied().fold(0.0, f64::max);
     assert_eq!(
         (format!("{low:.2}"), format!("{high:.2}")),
-        ("1.10".to_string(), "1.27".to_string())
+        ("1.17".to_string(), "1.35".to_string())
     );
     // In three of six motions the model errs the same way for all five men
     // (four until passive round M1, when straightening was also one; Q1,

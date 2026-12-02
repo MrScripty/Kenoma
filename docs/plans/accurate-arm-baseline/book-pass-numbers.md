@@ -3731,3 +3731,54 @@ For the book lane (not done here):
 - `accuracy/disagreements.md` could list the lines' range failure beside the other shoulder disagreements.
 - The shoulder-girdle lab's step 4 (the capsule at the ends) quotes nothing numeric; if a pass quotes the capsule at 90° of abduction, use the lines' 13.5° range.
 - **If the membrane is ever made the default:** every quote of the capsule's moment, the sheet factor's rows in both chapters and the glossary's capsule entry change.
+
+## OM8 — own-mesh stage 8 (the shoulder's paths under the staged sites, the elbow's quotes, the set's blockers; `reports/ownmesh-stage8.md`)
+
+**Done:**
+- **`arm/anatomy.md`**, *Measured attachment sites, built but not yet the default*: the teres minor sentence corrected (stage 7 said its line cuts through the head; it does not: the straight line clears the head, and every free line between its measured ends raises the arm); a paragraph on the parts' own measured sites (latissimus untwisted in the atlas, twisted in the deposit) and the new stage `arm_origins`.
+- **`arm/bone-shapes.md`**, after stage 6's list: *Stage 8* (the nine donors' olecranon reach, 33.4 mm at 30° against Murray's top of 28.0: the default's triceps pass does not count; the head's own radius on the mean bones; what is still not cleared).
+
+**Still to do:**
+- No default number moved this round (every change is staged), so no check table changes.
+- **When `shaft` is flipped:** `arm/anatomy.md` *Try it by hand* step 4: latissimus dorsi superior, "7.724 mm" (D1) on the positive side, goes to the negative side, as the textbook says: −17.12 mm, read on the base before D1 turned `[shaft_rims]` on, so re-read at the flip (re-pin `arm_part.rs` `joint_levers_steps_read_as_the_chapter_says` with a comment; the sentence "Two muscles are on the positive side ..." loses latissimus). `fit_to_person`: M1 raising sideways 0.56 (0.57 pinned; the steps' pair 0.54 / 0.89 against 0.55 / 0.90), read before D1 likewise.
+- **When `origins` is flipped:** step 4's deltoid acromial 24.13 → **25.51 mm**; `fit_to_person` M1 0.60 (0.57 pinned; the pair 0.58 / 0.95).
+- **When `head` is flipped:** step 4's supraspinatus 19.54 → **19.45 mm**; `fit_to_person` M1 0.59 (0.57 pinned; the pair 0.57 / 0.94).
+- **When `arm_origins` is flipped** (model-own quotes; report section 3's table): `arm.rs` the elbow's strength step 16 % (17 %); the weight curl's worked example stops at its start, 7.1 N·m short, so the chapter's example takes a lighter weight or new quotes; `arm_catchup.rs` the bending moment beside the bodies (57.2 N·m pinned); `arm_part.rs` the elbow's bending at the model's size 67.00 (69.80) N·m, biceps long's force 340.1 (355.1) N, biceps short's lever −8.511 (−8.534) mm, the joint-levers chart's label ("46.7 mm, 16.58 N·m"), M1 0.54 (0.57) and the pair 0.53 / 0.86; `joints.rs` the real elbow's flexion levers.
+- With any stage flipped, the held-kilogram windows of `atlas_shoulder.rs` (model-own) take the stage's values (report section 4).
+- **On adoption of the set:** `atlas_arm.rs`'s triceps check becomes an honest failure (the default's pass is a fault pass, report section 5.2); the chapters that quote it as passing say so.
+
+## C2 — capsule round C2 (the shoulder capsule as a staged fibre-reinforced membrane; `reports/capsule-c2.md`)
+
+**Done:**
+- **`arm/shoulder-girdle.md`**: new closing section *The capsule with fibres (2 December 2026)*:
+  - the transverse ratios (3.3, 4.8, abstracts);
+  - Kim's fold-free posture (30°, neutral) and the volume as a check (26.5 against 23.15 ± 3.48 mL);
+  - the results: 3 N·m at 47°, 5.4 N·m at rest, a neutral total of 37° against 118 ± 22, 8 of 12 readings;
+  - the split by part of the law (fibres 0.003 against 3.6 N·m at 30° outward with the arm down).
+- **`arm/limits.md`**: new closing section *The capsule membrane's ratios rest on abstracts (2 December 2026)*: the flag (gap rank 28), Rainis's contrary abstract, the failed checks.
+
+**Still to do (for the book lane):**
+- C1's list stands (the earlier capsule paragraphs of `arm/shoulder-girdle.md` and `arm/limits.md`'s counts predate both rounds).
+- `arm/limits.md`'s list of failing comparisons could add the fibre membrane's two failing checks only if it counts staged models; it does not now (judged: leave it).
+- The glossary could gain *tension field*, *fibre-reinforced* and *transverse ratio* if a pass adds the capsule's membranes to the glossary.
+- Every number quoted is on the committed 72 × 18 mesh; converged values (report section 4) are 5.02 N·m at 54.7° and 4.53 N·m at rest. A chapter that quotes the converged values should say so.
+
+## GPU4 — the contact terms on the GPU (`reports/gpu4-contact-device.md`)
+
+- **`solving/linear-systems.md`, new subsection "Contact on the card"** (written in the lane): the bones' contact, the muscles kept apart and the filler's tethers on the card; 51,600 points read against the bones' grids and 9,300 planes an evaluation, about 60 and 200 pressing, about 900 tethered points; one byte per point back; the bones' and planes' energy, forces and blocks the CPU's to the last digit, the tethers' to the last digit of `tanh`, `exp`, `log1p`; on the curl's first 12 steps an assembly 40–54 ms instead of 70–83, an iteration 148–209 ms instead of 174–272 (10–25 % less); back to the CPU per iteration about 5 MB more (the blocks between bodies), out about 1 MB less. Base `95611bac`, 45 W, CPU contended. Re-check if the machine, the model or the back end changes.
+- `solving/two-runs.md` could add the kept-pair contact check's spread across runs (CPU 0.40–1.30 mm, GPU 0.40–1.23 mm over four bases): a failure of that check on one run is a stalled pressure update, not a property of the back end (report section 1).
+- No other chapter number changed.
+
+## OM9 — own-mesh stage 9 (the shoulder's measured sites on by default; the olecranon's reach check; `reports/ownmesh-stage9.md`)
+
+**Done:**
+- **`arm/anatomy.md`**: the measured-sites paragraph's heading and its "staged" sentence (now the default; `arm_origins` still staged); a new paragraph *What changed in own-mesh stage 9* (the two measured gains, the three honest Ackland failures and why); *Try it* step 4 (25.51 / 20.68 mm; every textbook adductor on the negative side: subscapularis −1.400 / −2.187 / −10.80, latissimus superior −17.12, deltoid −30.49 / −13.78) and step 5 (latissimus inward; deltoid spinal −41.11 mm, 1.87 × the next); *Check against measurement* (four wrong signs, twelve over 20 mm).
+- **`arm/scaling.md`**: the table's shoulder columns (M1–M5 and the mean, 0.73 / 1.25); step 2 (0.60–0.97, 1.17–1.35); *What the table shows* (twelve of 34).
+- **`muscle/whole-arm-1d.md`**: *Leverage at the shoulder* (four wrong signs, twelve over 20 mm, the values, a paragraph on why); *Try it* step 9 (6.525 / 22.08 / 6.614 / −1.937 mm); *Strength at the shoulder* (0.70 / 1.10; pooled 0.93 / 1.15); Ward's sarcomere ranges; the held kilogram's paragraphs (11.40 / 10.53 J, infraspinatus 0.57, middle deltoid 0.40; stretching 0.23°, 11.94 / 11.07 / 0.46 J); the summary bullet.
+- **`arm/shoulder-girdle.md`** *Strength* and **`arm/limits.md`**'s shoulder bullet: the ratios re-read on the new default (they were older than the model before this round; both given).
+
+**Still to do:**
+- `muscle/whole-arm-1d.md` *Strength at the shoulder*: "The front part of the model's deltoid has 7.6 mm of leverage for raising the arm sideways at that height" was not re-read (the abduction lever at 60°).
+- **When `arm_origins` is flipped:** OM8's list stands unchanged (`arm.rs`, `arm_catchup.rs`, `arm_part.rs`, `joints.rs`, the weight curl's worked example; book pass "OM8").
+- **On adoption of the set:** `atlas_arm`'s olecranon-reach check is expected to pass (the mean olecranon 33.7 mm) and Murray's triceps check to fail; the chapters that quote the triceps check as passing should then say so.
+- The glossary could gain *fault pass* if a pass adds it.

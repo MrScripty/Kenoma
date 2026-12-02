@@ -101,10 +101,18 @@ struct Variant {
     /// ends).
     #[serde(default)]
     shoulder_sites: Vec<String>,
+    /// Own-mesh stage 8: on the mean bones, the humeral head's sphere
+    /// re-fitted on the mean humerus (`[bone_geometry] refit_head`).
+    #[serde(default)]
+    refit_head: bool,
     /// Capsule round C1: the capsule membrane acts in place of the lines it
     /// replaces (`[girdle.capsule_membrane] on` of `spec.toml` turned on).
     #[serde(default)]
     capsule_membrane: bool,
+    /// Capsule round C2: the fibre-reinforced membrane acts in place of the
+    /// lines it replaces (`[girdle.capsule_membrane.fibre] on` turned on).
+    #[serde(default)]
+    capsule_fibre_membrane: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -249,6 +257,7 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
                 source: "multis-mean".into(),
                 directory: directory.clone(),
                 note: variant.note.clone(),
+                refit_head: variant.refit_head,
             });
             if let Some(ulna) = spec.ulna.as_mut() {
                 ulna.correct_variance = false;
@@ -297,6 +306,20 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
                     ))
                 })?;
             membrane.on = true;
+        }
+        if variant.capsule_fibre_membrane {
+            let fibre = spec
+                .girdle
+                .as_mut()
+                .and_then(|g| g.capsule_membrane.as_mut())
+                .and_then(|m| m.fibre.as_mut())
+                .ok_or_else(|| {
+                    BuildError::Spec(format!(
+                        "variant `{}`: spec.toml has no [girdle.capsule_membrane.fibre] to turn on",
+                        variant.name
+                    ))
+                })?;
+            fibre.on = true;
         }
         let carried = variant.bones.is_some() || variant.ulna_shape;
         let reseated = if variant.carpus_seating.is_some() || carried {
