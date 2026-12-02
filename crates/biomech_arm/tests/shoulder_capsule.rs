@@ -94,7 +94,7 @@ struct Capsule<'a> {
 
 impl<'a> Capsule<'a> {
     fn new(arm: &'a Arm, model: Model) -> Result<Self, Box<dyn Error>> {
-        let girdle = arm.definition.girdle.as_ref().ok_or("no girdle")?;
+        arm.definition.girdle.as_ref().ok_or("no girdle")?;
         let (membrane, replaced) = match model {
             Model::Lines => (None, Vec::new()),
             Model::Membrane => {

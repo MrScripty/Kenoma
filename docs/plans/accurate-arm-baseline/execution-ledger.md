@@ -4830,3 +4830,34 @@ Defaults lane (`reports/defaults-d1.md`). Base `9bd13e9c` (tissue round T24 merg
 - **Variants:** `shaft-rims` and `shoulder-capsule` now build the committed `arm.json` (kept, commented); `mean-bones` inherits the capsule stage (factor 17.43; not run through the shoulder tests).
 - **Checks:** `arm_builder --check` and `--volume --check` pass; the `mean-bones` variant builds, `collect_fits.py --check` and `variant_nerves.py --check` pass; clippy (workspace, all targets, `-D warnings`) clean; `sources.py check` 2,651 ok; book built; labcheck 113, 0 failed. Proofs not touched.
 - **Records:** chapters `arm/anatomy.md`, `arm/shoulder-girdle.md`, `arm/limits.md`, `accuracy/disagreements.md`, `arm/bone-shapes.md`; `atlas_shoulder.rs` comment; `gaps.toml` rank 26; `book-pass-numbers.md` "D1"; `data-requests.md` 1.D1; roadmap. No new sources.
+
+## 2026-12-01 — Capsule round C1: the shoulder capsule as a staged membrane; the capsule's measured end-range checks
+
+Capsule lane (`reports/capsule-c1.md`). Base `89a8ec05` (defaults D1), merged with `9f99cd84`. 45 W, shared machine, cargo `-j 2`, `nice -n 10`, one run at a time, measure profile with `biomech/parallel`; no wall times compared. No helper.
+- **Lead's decisions:** keep D1's flip; flag the sheet factor; build the capsule as a membrane.
+- **Research:**
+  - `southgate2009` (new, full postprint): capsule-only ±1 N·m ranges at 0/30/60/90° of abduction, 8 shoulders (5 M of 9, not split by sex). Totals 118 ± 22, 140 ± 31, 134 ± 46, 93 ± 50°.
+  - `guclu2024` (new, full, CC BY): joint volume 23.15 ± 3.48 mL in 21 controls (14 M, 7 F).
+  - `gerber2003` (new, abstract, second-hand values): a lead.
+  - `itoi1993caps` re-read in full: regional thickness 1.6/1.8/1.5/1.0 mm. `voycheck2010`'s abstract coefficients by sex added.
+  - Pooled thickness: superior 1.60, anterior 1.96, inferior 2.02, posterior 1.31 mm. No thickness study splits by sex.
+- **Lines against the new checks** (`shoulder_capsule::the_capsule_lines_rotation_range_against_southgate_2009`, new, **FAILS**):
+  - ±1 N·m totals 53.9 (z −2.9), 61.3 (z −2.5), 43.9 (z −2.0) and 13.5° (z −1.6).
+  - At 90° the internal end is +66.6° on the external side (−18 ± 24, z +3.5). 8 of 12 readings fail.
+- **Built, staged** (`[girdle.capsule_membrane] on = false`; variant `capsule-membrane`; data in `models/arm/capsule-membrane.json`, kept out of `arm.json`):
+  - `biomech_arm::capsule_membrane`: a Veronda–Westmann tension-field membrane, 72 × 18 (2,592 triangles), between the lines' measured ends. Each region has its measured law and pooled thickness, with no factor.
+  - Natural lengths come from the lines' taut postures, every meridian bowed at least 8.25 mm so that the joint holds `guclu2024`'s 23.15 mL in `moore2010`'s posture.
+  - `biomech_arm::scapular_posture` now holds the builder's posture reading; `girdle.glenoid` is written.
+- **Membrane against the checks:**
+  - 3 N·m at **49.1°** (54.7, SD judged 26; z −0.2) — passes with no fit.
+  - Silent at rest — **fails** (26.1 N·m).
+  - Southgate — **fails**: no slack range in neutral; totals 37.1 (z −3.3), 62.1 and 24.5°.
+  - Cause: isotropic shear and twist from a single reference; strains of 100–300 % at rest (diagnostics).
+  - Mesh: 7.35, 5.49, 4.24 N·m at 54.7° on 48/72/108 meridians (first order).
+- **Flags:** `gaps.toml` rank 27 (the factor exceeds its physical basis), `arm/limits.md`.
+- **Workspace, by name:** 1,588 passed, 62 failed, 155 ignored (D1: 1,583 / 59 / 151).
+  - The 59 earlier failures unchanged by name.
+  - +12 tests (4 unit, 4 run, 4 ignored), of which 3 new measured checks fail honestly: the lines' range, the membrane's range and the membrane's silence at rest.
+  - No existing verdict changed: the committed arm is unchanged (`arm.json` gains only `girdle.glenoid`).
+- **Records:** chapters `arm/shoulder-girdle.md`, `arm/limits.md` (sections appended); `register/girdle.toml` (7 entries); `gaps.toml` rank 27; sources `capsule-c1.toml`; `data-requests.md` 1.C1; `book-pass-numbers.md` "C1"; roadmap.
+- **Recommendation:** neither model is fit; the lines stay (flagged), the membrane stays off. It needs a measured anisotropic fibre law and an inflated reference geometry (1.C1).
