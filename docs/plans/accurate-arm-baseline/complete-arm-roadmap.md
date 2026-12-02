@@ -482,3 +482,10 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - The lines (factor 12.10) fail the ranges, 8 of 12 readings: too stiff everywhere but their fitted point, and the posterior lines at 90° of abduction. Flagged in `gaps.toml` rank 27 and `arm/limits.md`.
   - The membrane uses measured law and thickness with no factor, inflated to the measured joint volume. It passes Moore and Drury's 3 N·m point (49.1°), but holds 26 N·m at rest and fails the ranges: too stiff away from its construction posture.
   - Next for the capsule: an anisotropic fibre law from measured fibre directions, and a measured inflated reference shape (data requests 1.C1). Until then the lines stay (flagged) and the membrane stays off.
+- **Capsule round C2, 2026-12-02** (`reports/capsule-c2.md`): the capsule as a fibre-reinforced membrane, staged beside C1's (`[girdle.capsule_membrane.fibre]`, off; variant `capsule-fibre-membrane`; `models/arm/capsule-fibre-membrane.json`).
+  - The measured law along the bands' axes, over `moore2004`'s and `moore2005`'s abstract-only ratios (3.3, 4.8) across them (flagged, gap rank 28; `rainis2009`'s abstract finds the tissue isotropic).
+  - Built in `kim2025capsule`'s fold-free posture (30°, neutral) with the lines' rest lengths; the joint volume becomes a passing check (26.5 against 23.15 ± 3.48 mL).
+  - Moore and Drury's point passes (47.2°). Silence at rest fails (5.40 N·m; 4.53 converged), and 8 of Southgate's 12 readings fail, as for the lines.
+  - The fibres alone are slack through mid-range; the matrix's shear holds the moment.
+  - Mesh: second-order convergence over four meshes; the committed 72 × 18 reads 15–19 % high.
+  - Next for the capsule: the capsule's transverse and shear response at small strain, and an unfolded reference (data requests 1.C2). Until then the lines stay (flagged) and both membranes stay off.

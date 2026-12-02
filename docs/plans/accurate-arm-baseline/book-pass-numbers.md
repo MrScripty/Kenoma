@@ -3731,3 +3731,19 @@ For the book lane (not done here):
 - `accuracy/disagreements.md` could list the lines' range failure beside the other shoulder disagreements.
 - The shoulder-girdle lab's step 4 (the capsule at the ends) quotes nothing numeric; if a pass quotes the capsule at 90° of abduction, use the lines' 13.5° range.
 - **If the membrane is ever made the default:** every quote of the capsule's moment, the sheet factor's rows in both chapters and the glossary's capsule entry change.
+
+## C2 — capsule round C2 (the shoulder capsule as a staged fibre-reinforced membrane; `reports/capsule-c2.md`)
+
+**Done:**
+- **`arm/shoulder-girdle.md`**: new closing section *The capsule with fibres (2 December 2026)*:
+  - the transverse ratios (3.3, 4.8, abstracts);
+  - Kim's fold-free posture (30°, neutral) and the volume as a check (26.5 against 23.15 ± 3.48 mL);
+  - the results: 3 N·m at 47°, 5.4 N·m at rest, a neutral total of 37° against 118 ± 22, 8 of 12 readings;
+  - the split by part of the law (fibres 0.003 against 3.6 N·m at 30° outward with the arm down).
+- **`arm/limits.md`**: new closing section *The capsule membrane's ratios rest on abstracts (2 December 2026)*: the flag (gap rank 28), Rainis's contrary abstract, the failed checks.
+
+**Still to do (for the book lane):**
+- C1's list stands (the earlier capsule paragraphs of `arm/shoulder-girdle.md` and `arm/limits.md`'s counts predate both rounds).
+- `arm/limits.md`'s list of failing comparisons could add the fibre membrane's two failing checks only if it counts staged models; it does not now (judged: leave it).
+- The glossary could gain *tension field*, *fibre-reinforced* and *transverse ratio* if a pass adds the capsule's membranes to the glossary.
+- Every number quoted is on the committed 72 × 18 mesh; converged values (report section 4) are 5.02 N·m at 54.7° and 4.53 N·m at rest. A chapter that quotes the converged values should say so.

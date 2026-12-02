@@ -4871,3 +4871,27 @@ Capsule lane (`reports/capsule-c1.md`). Base `89a8ec05` (defaults D1), merged wi
 - **Task 3, the arm's membranous layer:** new monitor `SharedInterface::health` (the probe block's, moved into the solver) and `CoupledTissue::slide_health`; the sleeve's layer read both ways in the sweep. **ST4's held planes fail from the first balance**: drift 1.93 mm, crossing 1.82 / 2.86 mm; 0.31 / 3.84 mm at 0°. ST7's fix added (`CoupledTissue::add_searched_layer_slide`, `LayerGuard`; held-plane renewal skips such slides) and staged (`TISSUE_SOFT` items `membranous:searched|folds|unguarded`): with the guard the arm's first balance is not found (81 / 71 iterations, residual 10 / 4.5 N); without it the tie holds one way (0.004 mm) and the deep fat crosses 2.87 mm. `folds` stays opt-in. The forearm-rotation measurement written (`measure_the_membranous_layer_through_the_forearms_rotation`), not run; the skin's curl not run. The skin cannot become a default yet.
 - **Checks:** workspace at `90c60fcc`: **1,580 passed, 60 failed, 152 ignored**; the 60 by name are T24's 56 plus its merge's four; no verdict changed (T-F3's plane-strain test still outside only on LA_A's uncounted floor, now LA_A 260.1, LA_P 293.9). Clippy (`biomech`, `biomech_arm`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,651 ok; book built; labcheck 113, 0 failed. After merging `5d0dcff8` the touched tests were re-run (report section 7).
 - **Records:** chapters `arm/skin-and-fat.md` (sections 6, 9, 10, summary), `tissue/fibres.md`; roadmap; book pass; register `code.toml`, `gaps.toml`; `data-requests.md` 1.ST8. No new sources.
+
+## 2026-12-02 — Capsule round C2: the shoulder capsule as a staged fibre-reinforced membrane
+
+Capsule lane (`reports/capsule-c2.md`). Base `4c902527` (C1), merged with `a8c23a6c` (ST8). 45 W, shared machine, cargo `-j 2`, `nice -n 10`, one run at a time, measure profile with `biomech/parallel`; costs by iterations. No helper.
+- **Lead's decision:** build the fibre-reinforced membrane on `moore2004`/`moore2005`'s abstract ratios (3.3, 4.8) under the owner's rule of 2026-12-01; flag them; request the full texts.
+- **Research:**
+  - Fibres along the bands' axes (`dekker2020`'s clocks; Moore's longitudinal samples; `obrien1990`).
+  - Contrary evidence: `rainis2009` (new, abstract) finds the pouch isotropic in two directions, with shear unlike tension; `debski2003` random collagen.
+  - Fold-free posture 30° abduction, neutral rotation (`kim2025capsule`, new, full, 6 M; CC BY-NC-ND, derived values only).
+  - New: `rainis2009`, `rainis2006thesis`, `voycheck2011diss` (abstracts; full texts refused this machine), `kim2025capsule`.
+- **Built, staged** (`[girdle.capsule_membrane.fibre] on = false`; `models/arm/capsule-fibre-membrane.json`; variant `capsule-fibre-membrane`):
+  - `biomech_arm::capsule_membrane::Reinforcement`: `W = W_relaxed/r + (1 − 1/r) W_uniaxial(a·C·a)`; exact along and across the fibres (unit test).
+  - Built in Kim's posture with the lines' posture-independent rest lengths; the cavity 26.5 mL against `guclu2024`'s 23.15 ± 3.48 (z +1.0) is now a check.
+  - `arm.json` and `capsule-membrane.json` byte for byte unchanged. The build report gives each membrane's moment at rest.
+- **Against the checks (72 × 18):**
+  - Moore/Drury 3 N·m at **47.2°** (z −0.3): **passes**.
+  - Silent at rest: **fails**, 5.40 N·m (C1 26.1).
+  - `southgate2009`: **8 of 12 fail** (neutral total 37.4 against 118 ± 22; at 60° and 90° the internal end lies on the external side). Lines 8 of 12; C1 10 of 12.
+  - Sensitivity, built at `moore2010`'s 60°/10°: 8.8 N·m at rest, neutral total 10.9°.
+- **Why:** the fibres alone carry nothing in mid-range (0.003 N·m at 0°/30° external); the matrix's in-plane shear holds the moment (3.51 of 3.59 N·m). That is the transverse and shear law on which Moore and Rainis disagree. Continuation confirms the at-rest balances, for C1's membrane too.
+- **Mesh:** 48 × 12, 72 × 18, 108 × 27, 144 × 36 converge at second order. Limits: 5.02 N·m at 54.7°, 4.53 N·m at rest; 72 × 18 reads 15–19 % high; no verdict changes.
+- **Workspace:** 1,588 passed, 64 failed, 158 ignored. The 2 new failures are the fibre membrane's measured checks (honest); the other 62 are the base's (C1's 3 unchanged in value; the headless window test environmental, failing alone too). Builder `--check`, `--volume --check`, variants, `collect_fits.py --check`, clippy, `sources.py check` (2,658), book build, labcheck (113, 0 failed): pass.
+- **Records:** chapters `arm/shoulder-girdle.md`, `arm/limits.md` (sections appended); `register/girdle.toml` (2 entries); `gaps.toml` rank 28; sources `capsule-c2.toml`; `data-requests.md` 1.C2; `book-pass-numbers.md` "C2"; roadmap.
+- **Recommendation:** not the default; both membranes stay off and the lines stay (flagged). Missing: the capsule's transverse and shear response at small strain, and an unfolded reference (1.C2).

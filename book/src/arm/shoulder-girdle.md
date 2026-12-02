@@ -128,3 +128,26 @@ It meets Moore's point without a fit: 3 N·m at 49° against 52 to 57°. But it 
 A sheet with the same stiffness in every direction resists the twist the capsule goes through between postures. The real capsule is folded where it is slack, and its fibres run in set directions. Neither is in this sheet. So the membrane stays off (`[girdle.capsule_membrane]`), and the lines stay, flagged, until the capsule's fibre directions and its inflated shape are measured.
 
 - **Predict, then check.** Will a sheet built to be just slack at one posture be slack at another? Here it is not: at 30° of abduction it stores 0.04 J, at rest 12 J.
+
+## The capsule with fibres (2 December 2026)
+
+Capsule round C2 gave the membrane fibres, to see whether that is what the isotropic sheet lacked.
+
+**What changed.** The capsule's bands run between their measured attachments on the glenoid and the humerus. Tissue cut along the bands' axes is stiffer than tissue cut across them: 3.3 times in the pouch below the joint and 4.8 times behind it ([Moore et al. 2004, abstract](../appendix/sources.md#moore2004); [Moore et al. 2005, abstract](../appendix/sources.md#moore2005)). The new sheet keeps each region's measured law along the bands and divides it by that ratio across them.
+- It is built where the capsule has fewest folds: 30° of abduction, neutral rotation ([Kim et al. 2025](../appendix/sources.md#kim2025capsule)).
+- Each band's line from the glenoid to the humerus there takes the lines' measured rest length. Nothing is fitted.
+- The joint's volume then comes out at 26.5 mL. The measured volume, 23.15 ± 3.48 mL, is no longer an input: it is a check, and it passes.
+
+**What it does.**
+- It meets Moore's point: 3 N·m at 47°.
+- It holds a fifth of the isotropic sheet's moment with the arm at the side, 5.4 N·m. The lines hold nothing there, and the check asks for less than 0.05.
+- With the arm down it now has a slack range, but one a third as wide as measured: 37° in all against 118 ± 22°.
+- Eight of Southgate's twelve readings still fail, as many as the lines'.
+
+**Why.** Taken apart, the sheet's fibres carry almost nothing in the middle of the range. They are slack at the bands' measured rest lengths, as a capsule should be. What holds the arm at rest is the tissue across the fibres, resisting the shear that twisting the sleeve imposes. How stiff that tissue is in shear is exactly where the measurements disagree:
+- Moore found it a third to a fifth as stiff across the fibres;
+- [Rainis et al. 2009, abstract](../appendix/sources.md#rainis2009) found the pouch the same in both directions, and its shear unlike its tension.
+
+Neither abstract gives what the model needs. So the sheet with fibres stays off as well (`[girdle.capsule_membrane.fibre]`), and the lines stay, flagged.
+
+- **Predict, then check.** If the fibres were the whole capsule, would the arm be silent at rest? Here, yes: the fibres alone hold 0.003 N·m at 30° of outward turning with the arm down. The sheet as built holds 3.6 N·m.

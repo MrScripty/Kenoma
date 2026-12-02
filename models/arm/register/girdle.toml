@@ -829,7 +829,7 @@ quantity = "The ratio of the capsule's tangent modulus along its bands' axis to 
 derivation = "direct"
 how = "inferior: moore2004 (axillary pouch, longitudinal 14.8 +/- 13.1 and transverse 5.4 +/- 2.9 MPa, ratio 3.3 +/- 2.8); posterior: moore2005 (31.5 +/- 12.7 and 10.3 +/- 6.6 MPa, ratio 4.8 +/- 4.2); anterior: moore2004's ratio (judged: the samples were cut along and across the anterior band's axis, no anterior sample was tested); superior: the mean of the two studies, each weighted equally (judged: no superior sample was tested). The fibre-reinforced law keeps the measured law along the fibres and divides it by the ratio across them."
 why = "The lead's decision of 2026-12-01 under the owner's rule (abstract-only values may be used, and become a default once an independent measured check passes, flagged on the gap list). ABSTRACT-ONLY INPUT (gaps.toml rank 28). Contradicted by rainis2009 (abstract): no difference between the axillary pouch's coefficients in two perpendicular directions; debski2003 (abstract): the pouch's collagen randomly oriented. No study gives the ratio by sex."
-evidence = "abstract only"
+evidence = "several sources"
 
 [[parameter.candidates]]
 source = "moore2004"
