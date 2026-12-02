@@ -12,9 +12,13 @@
 //! the body's end, which its tendon line pulls; the origin is where the
 //! surface lies on the bone named, by the rule of `tissue-spec.toml`.
 //!
-//! The bodies are staged: written beside the committed `tissue.json`, not
-//! into it, and built only when a run asks for them (the owner's rule: a
-//! part is staged until it is validated, then on by default). With them go
+//! The bodies are written beside the committed `tissue.json`, not into it,
+//! and built only when a run asks for them (staged), until they are
+//! validated (the owner's rule: a part is staged until it is validated,
+//! then on by default). A body the spec marks `on_by_default` is named in
+//! the file's `on_by_default` and is part of the default tissue arm
+//! (`TissueDefinition::atlas`; since tissue round 24 extensor carpi
+//! radialis brevis). With them go
 //! the laws of the interface table's pairs whose two bodies are then built.
 //! Their surfaces are not relaxed against the nine committed bodies (the
 //! relaxation would move those): since tissue round 21 each is pushed out of
@@ -65,6 +69,10 @@ struct StagedSpec {
     /// bone to the body, in place of binding the body's contact with it.
     #[serde(default)]
     origin_tendon: Option<OriginTendonSpec>,
+    /// Tissue round 24: the body is validated and part of the default
+    /// tissue arm (`StagedBodies::on_by_default`); otherwise staged.
+    #[serde(default)]
+    on_by_default: bool,
     #[serde(default)]
     note: String,
 }
@@ -633,6 +641,15 @@ pub fn build(
             origin_tendon,
         });
         let _ = writeln!(report, "  {pushed_note}");
+        let _ = writeln!(
+            report,
+            "  {}",
+            if staged.on_by_default {
+                "On by default: part of the default tissue arm (validated, tissue round 24)."
+            } else {
+                "Staged: built only when a run asks for it."
+            }
+        );
         if !staged.note.is_empty() {
             let _ = writeln!(report, "  {}", staged.note);
         }
@@ -686,11 +703,18 @@ pub fn build(
             note: pair.note.clone(),
         });
     }
+    let on_by_default = spec
+        .muscles
+        .iter()
+        .filter(|m| m.on_by_default)
+        .map(|m| m.name.clone())
+        .collect();
     let staged = StagedBodies {
         schema: TISSUE_SCHEMA,
         arm: arm.name.clone(),
         muscles,
         interfaces,
+        on_by_default,
     };
     // The staged file must pass the reader's checks with every body added.
     let names: Vec<&str> = staged.muscles.iter().map(|m| m.name.as_str()).collect();

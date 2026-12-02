@@ -97,14 +97,14 @@ licence_class = "closed"
 notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
 
 [itoi1993caps]
-citation = "Itoi E et al. (1993) Tohoku J Exp Med 171:203."
+citation = "Itoi E, Grabowski JJ, Morrey BF, An KN (1993). Capsular properties of the shoulder. Tohoku Journal of Experimental Medicine 171(3):203-210."
 doi = "10.1620/tjem.171.203"
-url = "https://doi.org/10.1620/tjem.171.203"
-read = "abstract"
-verified = "2026-11-18"
-licence = "free scan"
+url = "https://www.jstage.jst.go.jp/article/tjem1920/171/3/171_3_203/_pdf"
+read = "full"
+verified = "2026-12-01"
+licence = "free scan (J-STAGE)"
 licence_class = "unknown"
-notes = "Registered from the Sources table of R18c (consolidated 2026-11-18). Cited in reports/r18c-shoulder-joints.md, sections: 2.3 Capsule and ligaments: anatomy and footprints. Read depth as the reports record it: R18c: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets."
+notes = "Registered from the Sources table of R18c (consolidated 2026-11-18), read there in its abstract. Capsule round C1 (2026-12-01) read it in full (J-STAGE's free scan): 12 fresh-frozen shoulders, 62.8 y, sex not reported; the humeral half of the capsule, strips about 1 cm wide at 12, 3, 6 and 9 o'clock, attached to the humerus, pulled at 0.42 mm/s; thickness by calliper at three sites (the thinnest where the anterior strip held the middle glenohumeral ligament). Thickness superior 1.6 +/- 0.4, anterior 1.8 +/- 0.3, inferior 1.5 +/- 0.3, posterior 1.0 +/- 0.4 mm (posterior thinner, p 0.004); strength 82.4, 130.1, 160.1 and 216.6 kg/cm2; modulus 321.7, 430.4, 428.3 and 683.1 kg/cm2 (superior, anterior, inferior, posterior). Used for the capsule membrane's regional thickness (pooled with ciccone2000 and nourissat2024)."
 
 [amadi2008]
 citation = "Amadi HO et al. (2008) J Anat 212:863."

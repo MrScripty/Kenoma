@@ -939,6 +939,38 @@ All listed, not sent. R54a's requests (1.R54a) stand; these are what the build a
 | medium | The coracoid's tip and the conjoint tendon's centre against AA, TS and AI on CT, by sex | The deposit's three men put the short head 9.5 mm below AA; the atlas coracoid has no bone there (the site lands 9.5 mm from its place, z +4.5); a sexed CT sample would say whether the atlas coracoid or the three men are atypical | OM7 3.3 | literature search |
 | medium | Dekker TJ et al. (2020) (`dekker2020`), full text (kept from 1.R54a) | The clock face's definition behind every staged capsule end; abstract-only values are on the gap list | OM7 2.3 | library; authors |
 
+### 1.T24 From tissue round 24 (ECRB in the default tissue arm; the fibres at the target's speed by default; `tissue-round24.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | DOI | What it would give us | Report | Route |
+|---|---|---|---|---|---|
+| high | New measurement (or a source found by search): surface or fine-wire EMG of ECRB and ECRL, beside biceps, brachialis and brachioradialis, during a hand-held 2 kg curl to about 110° and its hold, forearm free to turn, normalised to MVC, women and men reported apart | | A test of the bodies' activations in the curl's own task: the model's ECRB ends at 0.034 and ECRL at 0.135, the controller's numbers with nothing measured to hold them against | T24 5 | literature search, then an EMG laboratory |
+| high | New measurement: ECRB's and ECRL's humeral footprints in female arms, in `bernholt2020`'s frame (proximal point, centroid, area, against the lateral epicondyle) | | The women's half of the default's ECRB origin, which rests on ten male arms (`bernholt2020`; the female half recorded as missing, not filled) | T24 1 | an anatomy or sports-medicine group |
+| medium | New measurement: the shear between ECRB and ECRL as the wrist and elbow move, by ultrasound speckle tracking, in living adults of both sexes | | Whether the two extensors slide on loose tissue as the model's interface law (`tissue-interfaces.toml` rule 5) assumes; no slide between two muscles of the arm has been measured | T24 1 | a musculoskeletal ultrasound group |
+
+### 1.D1 From defaults round D1 (the shaft rims and the capsule's humeral ends on by default; `defaults-d1.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | New measurement (or a source found by search): the glenohumeral capsule's moment against internal rotation at 90° of abduction, capsule only (muscles removed), in a rig like `moore2010`'s or `drury2011`'s, women and men reported apart | With the measured capsule ends the calibrated sheet factor (12.10) also scales the posterior lines, which now hold 8.3 N·m at 60° of internal rotation against 0.34 N·m before; no check covers it | D1 3.1, 6.3 | literature search; a cadaver lab |
+| medium | Ciccone WJ et al. (2000) (`ciccone2000`), full text; or a CT/MRI study of the capsular sleeve's circumference and thickness at the humeral margin by region, by sex | The derived bound on the sheet factor rests on an abstract's thickness (2.17 mm at the humerus) and the model's own head sphere | D1 3.2 | library; literature search |
+
+### 1.C1 From capsule round C1 (the capsule as a membrane, staged; the end-range checks; `capsule-c1.md`)
+
+All listed, not sent. 1.D1's two rows stand (the internal-rotation moment at 90° of abduction is now partly answered by `southgate2009`'s ranges).
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Southgate DFL et al. (2009) (`southgate2009`): the per-specimen moment–rotation curves (Figure 3's data) with each donor's sex, and the coronal and forward planes | A capsule-only moment–angle curve through the whole range at four abductions, not only its ±1 N·m ends; the sexes could then be weighted equally (5 M of 9, not split) | C1 2 | authors (Imperial College, Bull) |
+| high | New measurement (or a source found by search): the inflated glenohumeral capsule's surface in a stated posture, by CT or MRI, women and men reported apart (as `moore2010` did for one man, not published as data) | The membrane's reference shape: here it is built from the lines' taut postures and one common bow set by a living joint volume, and it is far too stiff away from that posture | C1 3 | a shoulder biomechanics group (Pittsburgh, Utah) |
+| high | Debski RE et al. (2003) (`debski2003`), Gohlke F et al. (1994) (`gohlke1994`), Moore SM et al. (2004, 2005) (`moore2004`, `moore2005`): full texts | The capsule's regional fibre directions and its longitudinal-to-transverse stiffness ratio (3.3 and 4.8 in the abstracts), for an anisotropic membrane whose shear is not the isotropic law's | C1 3.3 | library |
+| medium | Voycheck CA et al. (2010) (`voycheck2010`): full text, read again here | Its averaged-curve fits and sample thicknesses first-hand (R18c's reading is used), and the curves by sex | C1 1 | library |
+| medium | Ciccone WJ et al. (2000) (`ciccone2000`): full text (kept from 1.D1) | The capsule's thickness by six quadrants and along each, with the donors' sex; the membrane pools its three abstract values with `itoi1993caps` and `nourissat2024` | C1 1 | library |
+| medium | A capsule-only passive rotation range at 0° and 90° of abduction in women and men separately (any rig like `southgate2009`'s, `moore2010`'s or `drury2011`'s) | Sexed checks for the capsule's end range; every check now rests on shoulders not split by sex (Moore's and Drury's are men) | C1 2 | literature search |
+
 ### 1.OM8 From own-mesh stage 8 (the shoulder's paths, the elbow's quotes, the set's blockers; `ownmesh-stage8.md`)
 
 All listed, not sent. 1.OM7's requests stand; the teres minor course request (1.OM7, second row) is sharpened by the first row here.

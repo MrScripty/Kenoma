@@ -25,7 +25,9 @@ use biomech_arm::definition::ArmDefinition;
 use biomech_arm::tissue_arm::{
     line_definition, line_peak_force, BodySettings, Contact, SolveSettings, TissueArm,
 };
-use biomech_arm::tissue_definition::{AttachedTo, TissueDefinition};
+use biomech_arm::tissue_definition::{
+    AttachedTo, StagedBodies, TissueDefinition, ATLAS_FOREARM_JSON,
+};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::TestResult;
 use nalgebra::DVector;
@@ -551,27 +553,52 @@ fn the_tissue_definition_belongs_to_the_arm() -> TestResult {
     let tissue = TissueDefinition::atlas()?;
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     assert_eq!(tissue.arm, definition.name);
-    assert_eq!(tissue.muscles.len(), 9);
+    // The elbow's nine bodies of `tissue.json` and, since tissue round 24,
+    // extensor carpi radialis brevis from `tissue-forearm.json`, on by
+    // default (a model count), with its interface law with ECRL.
+    let names: Vec<&str> = tissue.muscles.iter().map(|m| m.name.as_str()).collect();
+    assert_eq!(names.len(), 10, "{names:?}");
+    assert_eq!(names[9], "extensor_carpi_radialis_brevis");
+    assert_eq!(tissue.interfaces.len(), 1);
+    // Asking again for a body on by default changes nothing.
+    let forearm = StagedBodies::from_json(ATLAS_FOREARM_JSON)?;
+    assert_eq!(forearm.on_by_default, ["extensor_carpi_radialis_brevis"]);
+    assert_eq!(
+        tissue.with_staged(&forearm, &["extensor_carpi_radialis_brevis"])?,
+        tissue
+    );
     for muscle in &tissue.muscles {
         let line = definition
             .muscles
             .iter()
             .find(|line| line.name == muscle.name)
             .ok_or_else(|| format!("the arm has no muscle `{}`", muscle.name))?;
-        // The stored volume is the one the surface encloses.
+        // The stored volume is the one the surface encloses; for a forearm
+        // body cut at its musculotendinous junction (stage F0) it is the
+        // whole muscle's, which sets its peak force, and the surface
+        // encloses the belly short of the junction.
         let enclosed = muscle.surface.mesh()?.signed_volume();
-        assert!(
-            (enclosed / muscle.volume - 1.0).abs() < 1e-6,
-            "{}",
-            muscle.name
-        );
+        if muscle.tendon_line.is_some() {
+            assert!(
+                enclosed < muscle.volume && enclosed > 0.9 * muscle.volume,
+                "{}: {enclosed} of {}",
+                muscle.name,
+                muscle.volume
+            );
+        } else {
+            assert!(
+                (enclosed / muscle.volume - 1.0).abs() < 1e-6,
+                "{}",
+                muscle.name
+            );
+        }
         // Peak force of the line muscle from that volume: the specific
         // tension times the physiological cross-section. The tissue's
         // specific tension is the line muscles' (spec.toml specific_tension,
         // 58.7 N/cm² since the cleanup pass of 2026-11-19; 50.8 before).
         let force = line_peak_force(&tissue, muscle, line.optimal_fibre_length);
         assert!(
-            (force - 587_000.0 * enclosed / line.optimal_fibre_length).abs() < 1e-6 * force,
+            (force - 587_000.0 * muscle.volume / line.optimal_fibre_length).abs() < 1e-6 * force,
             "{}",
             muscle.name
         );
@@ -599,9 +626,11 @@ fn the_tissue_definition_belongs_to_the_arm() -> TestResult {
     // radial wrist extensor 25.3; at the atlas sizes, variant `sizes-atlas`,
     // they were 690 cm³). Re-pinned in tissue round 19 (a model value): the
     // forearm share rule gives the long radial wrist extensor its measured
-    // share, 32.9 cm³, and the nine enclose 694.3 cm³.
+    // share, 32.9 cm³, and the nine enclose 694.3 cm³. Tissue round 24 (a
+    // model value): with extensor carpi radialis brevis on by default, its
+    // whole muscle's 19.0 cm³ (the belly's surface 18.35) makes 713.3 cm³.
     let total: f64 = tissue.muscles.iter().map(|muscle| muscle.volume).sum();
-    assert!((total * 1e6 - 694.3).abs() < 1.0, "{} cm³", total * 1e6);
+    assert!((total * 1e6 - 713.3).abs() < 1.0, "{} cm³", total * 1e6);
     // Reading a definition of another schema, or a broken one, is refused.
     let mut other = tissue.clone();
     other.schema += 1;
@@ -617,7 +646,8 @@ fn the_tissue_definition_belongs_to_the_arm() -> TestResult {
 
 #[test]
 fn the_bodies_build_the_same_way_every_time() -> TestResult {
-    // All nine elbow muscles on 8 mm cubes, with the bones and each other
+    // All nine elbow muscles on 8 mm cubes (and, since tissue round 24,
+    // extensor carpi radialis brevis on its own 3 mm), with the bones and each other
     // as obstacles: built twice, identical; each body has the volume its
     // surface encloses to within 5 % (the thin pronator teres, 12 cm³, is
     // 4 % over on cubes this coarse; at 5 mm every body is within 1.4 %),
@@ -640,7 +670,8 @@ fn the_bodies_build_the_same_way_every_time() -> TestResult {
     };
     let (first, second) = (build()?, build()?);
     let seconds = started.elapsed().as_secs_f64() / 2.0;
-    assert_eq!(first.bodies.len(), 9);
+    // The elbow's nine and, since tissue round 24, ECRB (a model count).
+    assert_eq!(first.bodies.len(), 10);
     assert_eq!(first.obstacles, ["humerus", "ulna", "radius"]);
     assert_eq!(first.pairs, second.pairs);
     let (mut nodes, mut tied) = (0, 0);
@@ -656,10 +687,18 @@ fn the_bodies_build_the_same_way_every_time() -> TestResult {
             body.name,
             body.facts.volume_ratio
         );
-        assert!(body.facts.origin_nodes > 0, "{}", body.name);
+        // A forearm body (ECRB, on by default since tissue round 24) is held
+        // at its origin by a tendon of origin, not by bound nodes, and its
+        // insertion is the cap its tendon line pulls.
+        let defined = tissue.muscle(&body.name).ok_or("no definition")?;
+        assert!(
+            body.facts.origin_nodes > 0 || defined.origin_tendon.is_some(),
+            "{}",
+            body.name
+        );
         assert_eq!(
             body.facts.insertion_nodes == 0,
-            body.name == "biceps_short",
+            body.name == "biceps_short" || defined.tendon_line.is_some(),
             "{}",
             body.name
         );
@@ -704,7 +743,8 @@ fn the_bodies_build_the_same_way_every_time() -> TestResult {
     // The short head joins the long head: one group holds every body.
     assert_eq!(first.tissue.group_count(), 1);
     println!(
-        "nine bodies, {nodes} nodes, {} pairs in contact, built in {seconds:.1} s",
+        "{} bodies, {nodes} nodes, {} pairs in contact, built in {seconds:.1} s",
+        first.bodies.len(),
         first.pairs.len()
     );
     Ok(())
@@ -1251,7 +1291,8 @@ fn measure_a_body_whose_tendon_runs_on_as_a_line() -> TestResult {
     Ok(())
 }
 
-/// Lane T, round 20: ECRB's staged body turns the elbow as three cadaver
+/// Lane T, round 20: ECRB's staged body (on by default since tissue round
+/// 24; the name is kept) turns the elbow as three cadaver
 /// arms did. `ettema1998` (Table 2; three embalmed arms, sex and age not
 /// given; each muscle replaced by a string from origin to insertion, the
 /// moment arm the slope of its length against the elbow angle, flexion

@@ -124,13 +124,19 @@ note = "Own-mesh stage 1's landmarks (the epicondyles, the humeral head's centre
 # reports/r54a-shoulder-insertions-capsule.md) as `staged_site`s of the muscles' ends and the capsule's
 # `beyond_margin_mm`, built in the stages listed in `on`: `shaft` (deltoid, pectoralis major, latissimus,
 # teres major and coracobrachialis on the humeral shaft), `head` (the cuff on the head frame), `capsule`
-# (the capsule's humeral ends on the head frame) and `origins` (the scapular and clavicular origins). Off
-# in the committed model; the variants shoulder-sites and mean-bones-shoulder turn them all on. Own-mesh
-# stage 8 (reports/ownmesh-stage8.md): the origins of the two-joint arm muscles (the biceps's two heads and
-# the triceps's long head), whose move changes the elbow's strength and its chapters' quotes, are their own
-# stage `arm_origins`, so that `origins` holds the muscles that cross only the shoulder.
+# (the capsule's humeral ends on the head frame) and `origins` (the scapular and clavicular origins). The
+# variants shoulder-sites and mean-bones-shoulder turn them all on.
+# Defaults round D1 (reports/defaults-d1.md, 2026-12-01): `capsule` is on in the committed model (lead's
+# decision after tissue round T24 merged; it changed no verdict of the workspace in own-mesh stage 7 and
+# again here). The capsule's humeral ends are placed from the head's articular margin by dekker2020's clocks
+# and half momma2018's band widths, so the inferior bands' measured lengths (nourissat2024) are a check, not
+# fitted; the capsule's calibrated sheet factor is set again by the builder (5.02 -> 12.10). `head`,
+# `origins` and `shaft` stay staged: each regresses a measured shoulder check (own-mesh stage 7 section 3.1).
+# Own-mesh stage 8 (reports/ownmesh-stage8.md): the origins of the two-joint arm muscles (the biceps's two
+# heads and the triceps's long head), whose move changes the elbow's strength and its chapters' quotes, are
+# their own stage `arm_origins`, so that `origins` holds the muscles that cross only the shoulder.
 [shoulder_sites]
-on = []
+on = ["capsule"]
 margin_deg = 76.0
 margin_source = "zhang2023-humerus"
 note = "The head frame's articular margin: 76 degrees from the articular axis, the head's half arc on CT, 75.9 coronal and 76.0 transverse (zhang2023-humerus, full, 80 humeri of 42 M and 38 F, 46 y; the sexes weighted equally, R54a's arithmetic on its per-sex arcs). The bone's own margin by R54a's rule (83.5 degrees on the atlas humerus, 76.7 on the mean, scattering 10-15 degrees by sector) is reported beside it as a check; R54a advises the measured 76 or the bone's mean, not a sector's. The axis, the sphere and the clock are fitted on each bone the model is built on (crates/arm_builder/src/sites.rs, HeadFrame)."
@@ -1370,6 +1376,125 @@ kind = "derived"
 source = "voycheck2010"
 note = "Posterior capsule's averaged-curve Veronda-Westmann fit, C1 0.34 MPa, C2 8.5 (voycheck2010, full, 18 specimens), over 2.22 mm (posterior thickness, ciccone2000, abstract) and a chosen 20 mm strip. Clock position (9:30) and taut posture (90 degrees of flexion with 45 degrees of internal rotation, the posterior tightness posture) chosen; no measured taut angle was read."
 
+# Capsule round C1 (reports/capsule-c1.md): the capsule as one membrane
+# between its measured ends, staged. The builder always builds it into
+# arm.json (girdle.capsule_membrane), so that the tests measure it beside
+# the lines; it acts in the assembled arm, in place of the four tissue-law
+# lines whose cross-sections the sheet factor scales, only with `on`. Its
+# stiffness is each region's measured thickness times its measured
+# Veronda-Westmann law: nothing is calibrated. Its ends are the lines'
+# (glenoid rim at dekker2020's clocks; humerus by the head frame), and each
+# meridian's natural length carries the strain the lines' measured taut
+# postures give the lines at its clock in moore2010's strain-free posture
+# (crates/arm_builder/src/capsule_membrane.rs).
+[girdle.capsule_membrane]
+on = false
+replaces = ["middle_glenohumeral", "inferior_glenohumeral_anterior", "inferior_glenohumeral_posterior", "posterior_capsule"]
+around = 72
+along = 18
+# check_mesh = [108, 27] (capsule round C1 ran it: reports/capsule-c1.md, section 3)
+# moore2010 (full): the reference strain configuration of the whole capsule,
+# inflated to 5.2 kPa with every fold gone, at 60 degrees of glenohumeral
+# abduction and 10 degrees of external rotation (internal positive here).
+construction_gh = { abduction = 60.0, rotation = -10.0 }
+# Constructed: about 0.05 mm of penetration under a contact pressure of
+# 0.5 MPa, far less than the sheet's thickness.
+contact_stiffness_pa_per_m = 1.0e10
+# guclu2024 (full, CC BY 4.0): the total glenohumeral joint volume of 21
+# controls without instability (14 M, 7 F, 35.7 y, not split by sex) on 3-D
+# MR arthrography, distended until the plunger rebounded: 23.15 +/- 3.48 mL.
+# Every meridian is bowed out at least as far as gives the joint's cavity
+# that volume in the construction posture (moore2010's reference is the
+# capsule inflated until no fold is left).
+joint_volume_ml = 23.15
+[[girdle.capsule_membrane.provenance]]
+of = "joint_volume_ml"
+kind = "measured"
+source = "guclu2024"
+note = "23.15 +/- 3.48 mL, the total joint volume of 21 controls (14 M, 7 F, 35.7 +/- 12.8 y; not split by sex) on 3-D MR arthrography (guclu2024, full, Table 2), distended with dilute contrast until the plunger rebounded or the patient felt pain. Regional volumes (rotator interval 4.58, anterior 6.61, posterior 7.65, biceps sheath 0.90, axillary recess 3.41 mL) are not used: the common bow spreads the inflation evenly (judged). Measured with the arm at the side, applied in moore2010's posture (judged)."
+[[girdle.capsule_membrane.provenance]]
+of = "membrane"
+kind = "constructed"
+source = "moore2010"
+note = "One sheet, not bands (moore2010, full: a continuous model of the whole capsule matched the measured strains within 5 per cent, a model of the bands alone did not). Triangles between the glenoid's rim and the humeral ring beyond the articular margin, sliding without friction on the head's sphere (moore2010's frictionless contact with the humerus; no contact with the scapula, as moore2010 observed none). Relaxed (tension-field) energy: the sheet wrinkles instead of carrying compression."
+[[girdle.capsule_membrane.provenance]]
+of = "natural lengths"
+kind = "derived"
+source = "nourissat2024"
+note = "Each meridian's natural length is its path over the head in the construction posture (moore2010's strain-free posture) over one plus the strain the capsule lines have there at its clock, interpolated round the clock face between the lines' humeral clocks; the lines' zero-load lengths come from their measured taut postures (nourissat2024, moore2010, izumi2011) and, for the posterior capsule, a chosen posture. A meridian longer than its path is bowed out from the head's centre by a half sine (constructed, as inflation bows the capsule); one shorter is built on its path with its reference shortened along it."
+
+[[girdle.capsule_membrane.regions]]
+name = "superior"
+from_clock = 10.5
+to_clock = 1.5
+c1_mpa = 0.36
+c2 = 4.6
+thickness_mm = 1.60
+[[girdle.capsule_membrane.regions.provenance]]
+of = "law"
+kind = "chosen"
+source = "rainis2012"
+note = "No tensile test of the superior capsule or the rotator interval was read: the anterior band's averaged-curve Veronda-Westmann fit (C1 0.36 MPa, C2 4.6; rainis2012, full: 6 shoulders, 4 M 2 F, 57 +/- 8 y, not split by sex), as the middle glenohumeral line takes it. Region boundaries (10:30 to 1:30, humeral clock) judged."
+[[girdle.capsule_membrane.regions.provenance]]
+of = "thickness"
+kind = "measured"
+source = "itoi1993caps"
+note = "1.6 +/- 0.4 mm, the superior strip at 12 o'clock on the humeral half (itoi1993caps, full: 12 fresh-frozen shoulders, 62.8 y, sex not reported, calliper). ciccone2000's abstract gives no superior value."
+
+[[girdle.capsule_membrane.regions]]
+name = "anterior"
+from_clock = 1.5
+to_clock = 5.0
+c1_mpa = 0.36
+c2 = 4.6
+thickness_mm = 1.96
+[[girdle.capsule_membrane.regions.provenance]]
+of = "law"
+kind = "measured"
+source = "rainis2012"
+note = "The anterior band's averaged-curve Veronda-Westmann fit, C1 0.36 MPa, C2 4.6 (rainis2012, full: each specimen's uniaxial stress-stretch curve averaged, then fitted; per-specimen coefficients 0.71 +/- 0.51 MPa and 3.2 +/- 1.8). The region holds the middle glenohumeral ligament (2:10 to 3:35) and most of the anterior band (4:05 to 5:10; dekker2020, abstract)."
+[[girdle.capsule_membrane.regions.provenance]]
+of = "thickness"
+kind = "measured"
+source = "ciccone2000"
+note = "Pooled by number of shoulders: ciccone2000 (abstract; 8 shoulders, histology 2.5 cm off the glenoid) 2.42 mm anteriorly; itoi1993caps (full; 12, calliper, humeral half) 1.8 +/- 0.3 mm at 3 o'clock; nourissat2024 (full; 12, 8 M 4 F) the anterior band 1.8 mm (1.4-2.0). (2.42 x 8 + 1.8 x 12 + 1.8 x 12) / 32 = 1.96 mm. No study splits by sex."
+
+[[girdle.capsule_membrane.regions]]
+name = "inferior"
+from_clock = 5.0
+to_clock = 7.5
+c1_mpa = 0.16
+c2 = 9.3
+thickness_mm = 2.02
+[[girdle.capsule_membrane.regions.provenance]]
+of = "law"
+kind = "measured"
+source = "voycheck2010"
+note = "The axillary pouch's averaged-curve Veronda-Westmann fit, C1 0.16 MPa, C2 9.3 (voycheck2010, 20 shoulders, 10 F 10 M, 53 +/- 9 y; as R18c read it in full). Per-specimen means by sex (abstract): men 0.28 +/- 0.39 MPa and 8.2 +/- 4.1, women 0.23 +/- 0.12 MPa and 7.7 +/- 3.0; no difference by sex or region."
+[[girdle.capsule_membrane.regions.provenance]]
+of = "thickness"
+kind = "measured"
+source = "ciccone2000"
+note = "Pooled by number of shoulders: ciccone2000 (abstract; 8) 2.80 mm in the inferior pouch; itoi1993caps (full; 12) 1.5 +/- 0.3 mm at 6 o'clock. (2.80 x 8 + 1.5 x 12) / 20 = 2.02 mm. R18c records voycheck2010's samples at 1.95-2.08 mm (not pooled: that value is second-hand here)."
+
+[[girdle.capsule_membrane.regions]]
+name = "posterior"
+from_clock = 7.5
+to_clock = 10.5
+c1_mpa = 0.34
+c2 = 8.5
+thickness_mm = 1.31
+[[girdle.capsule_membrane.regions.provenance]]
+of = "law"
+kind = "measured"
+source = "voycheck2010"
+note = "The posterior capsule's averaged-curve Veronda-Westmann fit, C1 0.34 MPa, C2 8.5 (voycheck2010, 18 shoulders; as R18c read it in full). Per-specimen means by sex (abstract): men 0.49 +/- 0.26 MPa and 7.8 +/- 2.9, women 0.34 +/- 0.20 MPa and 7.2 +/- 3.0. The region holds the posterior band (7:40 to 8:50, dekker2020)."
+[[girdle.capsule_membrane.regions.provenance]]
+of = "thickness"
+kind = "measured"
+source = "ciccone2000"
+note = "Pooled by number of shoulders: ciccone2000 (abstract; 8) 2.22 mm posteriorly; itoi1993caps (full; 12) 1.0 +/- 0.4 mm at 9 o'clock; nourissat2024 (full; 12) the posterior band about 1 mm. (2.22 x 8 + 1.0 x 12 + 1.0 x 12) / 32 = 1.31 mm."
+
 # The girdle's own muscles (shoulder round 2, reports/shoulder-round2.md).
 # Each is a line from the thorax to the clavicle or the scapula, measured on
 # its atlas surface (crates/arm_builder/src/girdle_muscles.rs); they are in
@@ -1569,8 +1694,8 @@ note = "Joint round J28 (staged: off; the variant measured-ulna turns it on; rep
 # Own-mesh stage 6 (staged, off; reports/ownmesh-stage6.md section 2): a path past the end of a bone's shaft
 # wrap passes over the end's rim instead of being left straight.
 [shaft_rims]
-on = false
-note = "Own-mesh stage 6 (staged: off; the variants mean-bones and shaft-rims turn it on). Own-mesh stage 5 found the biceps's path length jumping where its radius shaft wrap ends (examples/path_jumps.rs): by 6.1 and 7.4 mm on this model at 25-27 degrees of flexion in strong pronation (+70, +80 degrees) and by up to 16.8 mm on the mean bones. The cause is the finite cylinder's rule (biomech::wrap, Obstacle::Spool with ends): a path that would touch the surface beyond an end was left straight, so it cut through the shaft as soon as its contact crossed the end. In the arm the shaft does not end there: proximal to the tuberosity (its volumetric centre 34 +/- 2.4 mm below the radial head's articular centre, hilgersom2021, 18 living controls, 16 M 2 F, CT; 22 +/- 3 mm long, mazzocca2007, 178 radii, sex not reported; the insertion starting 23 mm below the head's articular margin, athwal2007, 15 limbs, sex not reported, abstracts) the radius narrows to its neck inside the annular ligament, and the tendon, in its bursa over the tuberosity's front (bhatia2021, 20 limbs, the sac reaching 3-5 cm proximally; tamborrini2020: in pronation it winds round the radius), bends over the tuberosity's proximal margin onto the neck as it winds. So with on = true a path past an end passes over that end's rim (constructed: the shortest path round the solid shaft between its ends, biomech::wrap::rims), whose length is continuous; false keeps the rule of own-mesh stage 4b."
+on = true
+note = "Own-mesh stage 6; on in the committed model since defaults round D1 (reports/defaults-d1.md, 2026-12-01, the lead's decision after tissue round T24 merged; the whole workspace changes only the continuity test, fail to pass, and one model-own chapter quote). Own-mesh stage 5 found the biceps's path length jumping where its radius shaft wrap ends (examples/path_jumps.rs): by 6.1 and 7.4 mm on this model at 25-27 degrees of flexion in strong pronation (+70, +80 degrees) and by up to 16.8 mm on the mean bones. The cause is the finite cylinder's rule (biomech::wrap, Obstacle::Spool with ends): a path that would touch the surface beyond an end was left straight, so it cut through the shaft as soon as its contact crossed the end. In the arm the shaft does not end there: proximal to the tuberosity (its volumetric centre 34 +/- 2.4 mm below the radial head's articular centre, hilgersom2021, 18 living controls, 16 M 2 F, CT; 22 +/- 3 mm long, mazzocca2007, 178 radii, sex not reported; the insertion starting 23 mm below the head's articular margin, athwal2007, 15 limbs, sex not reported, abstracts) the radius narrows to its neck inside the annular ligament, and the tendon, in its bursa over the tuberosity's front (bhatia2021, 20 limbs, the sac reaching 3-5 cm proximally; tamborrini2020: in pronation it winds round the radius), bends over the tuberosity's proximal margin onto the neck as it winds. So with on = true a path past an end passes over that end's rim (constructed: the shortest path round the solid shaft between its ends, biomech::wrap::rims), whose length is continuous; false keeps the rule of own-mesh stage 4b."
 
 # ---------------------------------------------------------------------------
 # Hand stage H2 (R18e section 7.3; R22c, reports/r22c-hand-h2.md; built in the hand H2 round,

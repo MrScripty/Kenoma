@@ -1909,9 +1909,9 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let work = readout(&end, "Work done by the active fibres")?;
     quotes.check("fast: fibre work, J", work, 11.62, 2); // E4 was 11.61; 4b was 11.60; 9.32 before passive round M1 (Q1); R26b was 9.28; R26a was 9.31; was 9.33; 9.68 before the cleanup pass; 9.41 before tissue round 14; 9.39 before the line-model round wrist-hand; // 10.22; 9.30
     let lost = readout(&end, "Energy lost to joint damping")?;
-    quotes.check("fast: damping loss, J", lost, 1.43, 2); // 4b was 1.42; 1.43 before the cleanup pass; 1.42
+    quotes.check("fast: damping loss, J", lost, 1.42, 2); // T24 was 1.43 (the controller reckons the fibres at the target speed by default; model-own, re-pinned); 4b was 1.42; 1.43 before the cleanup pass; 1.42
     let strayed = readout(&end, "Largest distance from the target so far")?;
-    quotes.check("fast: largest distance, °", strayed, 0.50, 2); // E4 was 0.49; 4b was 0.47; 0.28 before passive round M1 (Q1); R26b was 0.27; // was 0.30; 0.75 before the cleanup pass; 0.61 before tissue round 14; 0.16; 0.62
+    quotes.check("fast: largest distance, °", strayed, 0.48, 2); // T24 was 0.50 (the fibres at the target speed: their damping left on the error; model-own, re-pinned); E4 was 0.49; 4b was 0.47; 0.28 before passive round M1 (Q1); R26b was 0.27; // was 0.30; 0.75 before the cleanup pass; 0.61 before tissue round 14; 0.16; 0.62
     let biceps = peak(activation_of(&end, "biceps long")?, 0.0, 1.0);
     quotes.check("fast: biceps long", biceps, 0.58, 2); // E4 was 0.57; 4b was 0.54; 0.50 before passive round M1 (Q1); R26b was 0.49; // was 0.50; 0.77 before the cleanup pass; 0.91 before tissue round 14; 0.71; 0.90
 

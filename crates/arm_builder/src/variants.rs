@@ -105,6 +105,10 @@ struct Variant {
     /// re-fitted on the mean humerus (`[bone_geometry] refit_head`).
     #[serde(default)]
     refit_head: bool,
+    /// Capsule round C1: the capsule membrane acts in place of the lines it
+    /// replaces (`[girdle.capsule_membrane] on` of `spec.toml` turned on).
+    #[serde(default)]
+    capsule_membrane: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -285,6 +289,19 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
                 ))
             })?;
             rims.on = true;
+        }
+        if variant.capsule_membrane {
+            let membrane = spec
+                .girdle
+                .as_mut()
+                .and_then(|g| g.capsule_membrane.as_mut())
+                .ok_or_else(|| {
+                    BuildError::Spec(format!(
+                        "variant `{}`: spec.toml has no [girdle.capsule_membrane] to turn on",
+                        variant.name
+                    ))
+                })?;
+            membrane.on = true;
         }
         let carried = variant.bones.is_some() || variant.ulna_shape;
         let reseated = if variant.carpus_seating.is_some() || carried {

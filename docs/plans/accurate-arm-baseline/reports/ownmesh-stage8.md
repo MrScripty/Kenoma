@@ -1,13 +1,13 @@
 # Own-mesh stage 8: the shoulder's paths under the staged sites, the elbow's quotes, and the set's blockers 2a, 3, 4 and 6
 
-Written on 2026-12-01 by the own-mesh lane, on branch `worktree-agent-a825d5a79774f4a33`, fast-forwarded to `feature/accurate-arm-baseline` at `c8d67ea4` (own-mesh stage 7 merged).
+Written on 2026-12-01 by the own-mesh lane, on branch `worktree-agent-a825d5a79774f4a33`, fast-forwarded to `feature/accurate-arm-baseline` at `c8d67ea4` (own-mesh stage 7 merged). Sections 1–6 were measured on that base. Before the final checks `4c902527` was merged (tissue round T24; defaults round D1, which turned on `[shaft_rims]` and the `capsule` stage; capsule round C1, the staged membrane); section 7 gives the checks on the merge.
 
 **Build and timing.**
 - Own `target/`, `measure` profile only; `nice -n 10`, cargo `-j 2`, `CARGO_INCREMENTAL=0`, 4 test threads.
 - One build, test or run at a time (shared-machine rules of 2026-12-01). Power 45 W under contention, so no wall times are compared.
 - No helper, no sub-agent, no nested worktree.
 
-**This round stages; no default changed.** `arm_builder --check` and `--volume --check` pass: `arm.json`, `tissue.json` and the elbow's files are byte for byte the committed ones. Everything new is behind `[shoulder_sites]`, a variant, or `[bone_geometry] refit_head` (mean bones only). T24 had not been reported merged, so nothing was flipped.
+**This round stages; no default changed.** `arm_builder --check` and `--volume --check` pass: `arm.json`, `tissue.json` and the elbow's files are byte for byte the committed ones. Everything new is behind `[shoulder_sites]`, a variant, or `[bone_geometry] refit_head` (mean bones only). Nothing was flipped by this round (D1, merged at the end, flipped `capsule` and the rims).
 
 **Labels.**
 - **Measured**: a published measurement, with its registry id, or a reading on the MULTIS CT bones.
@@ -34,7 +34,7 @@ Written on 2026-12-01 by the own-mesh lane, on branch `worktree-agent-a825d5a797
 5. **Task 2 (section 3): the biceps's and triceps's long head's origins are their own stage, `arm_origins`.** It holds every elbow quote and the weight curl's stop and changes no measured shoulder verdict; `origins` now changes no elbow quote. All the moved values are model-own; they are listed for re-pinning at the flip, not re-pinned now (the default is unchanged).
 6. **Blocker 3 (5.2):** E4's reach on the nine donors' own olecranons is **33.4 mm at 30°** (sexes equal; men 34.2, women 32.6), above Murray's top of 28.0 for 9 of 9 (8 of 9 calibrated). The atlas's 26.3 lies below every donor: **the default's triceps pass is a fault pass**; the disagreement is the rule's against Murray, not the mean bones'.
 7. **Blocker 2a (5.1):** not cleared. The window measured over flexion too does not remove the jump: the path code counts the turn from the rim point, which a window from the span's points does not see. Blockers 4 and 6 were not worked (5.3, 5.4).
-8. **Stages (section 6):** flip `capsule` (OM7), and **`shaft`, `origins` and `head` together** once T24 has merged. Their remaining measured changes are fault passes removed or comparisons that cross the 20 mm line by about a millimetre. Together they keep pooled strength (1.20) and Holzbaur's windows, and move one chapter quote. Keep `arm_origins` staged.
+8. **Stages (section 6):** `capsule` is on since defaults round D1; flip **`shaft`, `origins` and `head` together** next. Their remaining measured changes are fault passes removed or comparisons that cross the 20 mm line by about a millimetre. Together they keep pooled strength (1.20) and Holzbaur's windows, and move one chapter quote. Keep `arm_origins` staged.
 9. **Workspace (section 4):** default 1,580 / 60 / 151; each stage and every combination run are in section 4.2.
 
 ## 1. The head stage: the cuff over the humeral head
@@ -213,7 +213,7 @@ The four stages that cross only the shoulder were also run together on the atlas
 | Chapter quotes moved | – | one: deltoid acromial's lever at the side, 25.51 against 24.13 mm |
 | Model-own windows moved | – | the two held-kilogram runs |
 
-- **`capsule`: flip** (OM7's evidence; no file it reads changed here).
+- **`capsule`:** flipped by defaults round D1 (merged before this round's final checks; section 7).
 - **`shaft`, `origins` and `head`: flip together.**
   - Each measured change they bring is one of the following:
     - a fault pass removed: teres minor's sign, 1.1; subscapularis superior's sign, whose committed origin lies 3.8 SD from the deposit's, with +2.1 against +35.3 mm;

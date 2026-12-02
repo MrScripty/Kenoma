@@ -3657,6 +3657,65 @@ For the book lane (not done here):
 - **When the `capsule` stage is flipped:** `arm/shoulder-girdle.md`'s factor of 5.02 (three places: *the capsule* paragraph, *Check against measurement*, *Built, but not the default*) becomes 12.10, and the capsule paragraph's ends and lengths change (report section 3.3); `atlas_shoulder.rs`'s capsule comment (5.02) likewise; the shoulder-girdle lab's worked example is unchanged on the atlas (its test passes with the stage on).
 - **When `head`, `origins` or `shaft` are flipped:** the joint-levers and whole-arm labs' quotes (`arm_part.rs` ×3, `arm.rs` worked example), the held-kilogram windows of `atlas_shoulder.rs` and Holzbaur's two model-own windows (report section 3.1).
 
+## From tissue round 24 (ECRB in the default tissue arm; the fibres at the target's speed by default; the curl re-recorded; `reports/tissue-round24.md`)
+
+**Done in this round** (quotes from the re-recorded curl, report section 5, and the re-pinned laboratories, section 4):
+- `arm/whole-arm-3d.md`: ten bodies (ECRB described: cut at its junction, tendon of origin, 3 mm cubes), 10,289
+  corners, 713 cm³; 21 line muscles; the controller's 31 = 21 + 10; the curl's paragraphs (0.09°, 1.20°, 0.40 /
+  0.68 / 0.70 mm, work, 18,166 iterations, 11,149 s, −14.7 N·m, end activations, ECRB 6.0 N against 5.7, ratios
+  1.31 and 0.76 as before, lateral triceps 46.3 N); the default table dated 1 December 2026; the summary.
+- `tissue/muscle-3d.md`: ten bodies (8,472 nodes, 4,699 cubes, 10,289 corners), 45 pairs, the ECRB–ECRL law; the
+  curl's checks; "Re-recorded (1 December 2026)"; the summary bullets.
+- `solving/line-and-tissue.md`: 21 lines; the worked example (58.1 / 6.4 N·m, 9.9 %; 2.3 / 25.9 N·m at 20°); the
+  run's readings from the new recording (the dated readings kept as one sentence); "The first forearm body" (passed,
+  the default); the cap and belly (78.3 mm², 18.35 cm³); what the model leaves out; the summary.
+- `interfaces/interface-laws.md` ("In the arm"), `muscle/moment-arms.md` (staged, then the default),
+  `accuracy/disagreements.md` (46.3 N; −14.7 N·m), `arm/limits.md` (ten bodies; 46.3 N).
+- `muscle/load-sharing.md`: new paragraph **The fibres' speed** in the controller's steps; the fast lift 0.33°; the new
+  recording's activations (0.363, 0.224, 0.475, 0.277; ratios 1.31, 0.76).
+- `muscle/whole-arm-1d.md` (fast lift: 1.42 J, 0.48°), `joints/real-elbow.md` (the curl table: 0.022° / 0.019°,
+  886 / 1,965 steps, with a note).
+- `solving/inertia.md`, the recording's paragraph: 1 December 2026, ten bodies, 21 lines, 0.09°, 1.20°, 18,166
+  iterations, 11,149 s, 0.40 and 0.68 mm.
+- `README.md`, stage 5's row: ten bodies; within 0.7 mm of one another.
+
+**Not yet updated (for the book lane):**
+- `solving/energy-ledger.md` and `accuracy/convergence.md`, wherever they quote the curl's
+  counts or say nine bodies (not searched line by line this round).
+- `tissue/attachment.md` speaks of "the nine bodies' 19 bound areas": true of the audit it reports; ECRB's origin is
+  a tendon of origin, not a bound area, and could be named there.
+- The stress file's size in `arm/whole-arm-3d.md` is the nine bodies' 8.6 MB with an estimate for the tenth; replace
+  it when a stress file of the new recording is written.
+- A figure (optional): the ten bodies at the curl's end, ECRB highlighted.
+
+## D1 — defaults round D1 (`[shaft_rims]` and the capsule stage of `[shoulder_sites]` on by default; `reports/defaults-d1.md`)
+
+**Done:**
+- **`arm/anatomy.md`**, *Try it by hand* step 4: latissimus dorsi superior 6.394 → **7.724 mm** (model-own; `biomech_labs` `arm_part::joint_levers_steps_read_as_the_chapter_says` re-pinned with a comment: its old path ran through the humerus). OM6's item done. The measured-sites paragraph: the capsule's ends are the default, the muscles' sites staged.
+- **`accuracy/disagreements.md`**, *the biceps's path jumps where the radius's shaft ends*: the rule is the default, the test passes, the latissimus quote named. OM6's item done.
+- **`arm/bone-shapes.md`**, stage 6's biceps line: "(the default since defaults round D1, on both bone sets)".
+- **`arm/shoulder-girdle.md`** (OM7's item done): *The capsule* — the ends from the cartilage's edge by `dekker2020`'s clocks and half `momma2018`'s widths, about 0.25 N·m unscaled (was "about 0.55", which was round 2's), the factor **12.10** on the four tissue-law lines and why it is large (`ciccone2000`, `rainis2012`; derived in the report, section 3.2); *Check against measurement* — 12.10 and the IGHL lengths 39.2 / 49.1 mm against 47 (6) / 54 (7) as a check; *Built, but not the default* — the calibration bullet at 12.10, the unlike-for-like ends bullet removed.
+- **`arm/limits.md`**: the calibrations table row and the eight calibrated values (12.10).
+- `atlas_shoulder.rs`'s capsule comment (12.10).
+
+**Still to do:**
+- The shoulder-girdle lab's step 4 (the capsule at the ends) is qualitative and its test passes; if a later pass quotes the capsule's torque at −80°, take it from the new curve (14.8 N·m at the model's −50°, report section 3.1).
+- `arm/limits.md` or `accuracy/disagreements.md` could add the capsule's stiffness under internal rotation at 90° of abduction (−8.26 N·m at 60°, against −0.34 before), which no check covers.
+- **When `head`, `origins` or `shaft` are flipped:** OM7's list stands.
+
+## C1 — capsule round C1 (the shoulder capsule as a staged membrane; the capsule's end-range checks; `reports/capsule-c1.md`)
+
+**Done:**
+- **`arm/shoulder-girdle.md`**: new closing section *The capsule against its measured range (1 December 2026)*. It gives `southgate2009`'s ranges, the lines' failure (53.9° against 118 ± 22 in neutral; 13.5° at 90°; 8 of 12 readings) and the membrane: built, staged, 3 N·m at 49° with no fit, 26 N·m at rest, 37° at 30° against 140 ± 31.
+- **`arm/limits.md`**: new closing section *The shoulder capsule's factor exceeds its basis (1 December 2026)*: the flag, the arithmetic (662 against about 579 mm²), the measured consequence and what carries the flag.
+
+**Still to do (for the book lane):**
+- `arm/shoulder-girdle.md`'s earlier paragraphs (*The capsule*, *Check against measurement*, *Built, but not the default*, *What this model leaves out*: "The capsule as a sheet. It is six lines with a calibrated cross-section.") predate C1. They should point to the new section, and the *Summary* could add the failed range check.
+- `arm/limits.md`: the list of failing comparisons (*Nine groups of comparisons fail*) and its *Summary* should count the capsule's range check (`shoulder_capsule::the_capsule_lines_rotation_range_against_southgate_2009`), and the calibrations table's row could carry "flagged". This round appended the section and left those lines.
+- `accuracy/disagreements.md` could list the lines' range failure beside the other shoulder disagreements.
+- The shoulder-girdle lab's step 4 (the capsule at the ends) quotes nothing numeric; if a pass quotes the capsule at 90° of abduction, use the lines' 13.5° range.
+- **If the membrane is ever made the default:** every quote of the capsule's moment, the sheet factor's rows in both chapters and the glossary's capsule entry change.
+
 ## OM8 — own-mesh stage 8 (the shoulder's paths under the staged sites, the elbow's quotes, the set's blockers; `reports/ownmesh-stage8.md`)
 
 **Done:**
@@ -3665,7 +3724,7 @@ For the book lane (not done here):
 
 **Still to do:**
 - No default number moved this round (every change is staged), so no check table changes.
-- **When `shaft` is flipped:** `arm/anatomy.md` *Try it by hand* step 4: latissimus dorsi superior, "6.394 mm" on the positive side, becomes **−17.12 mm**, on the negative side, as the textbook says (re-pin `arm_part.rs` `joint_levers_steps_read_as_the_chapter_says` with a comment; the sentence "Two muscles are on the positive side ..." loses latissimus). `fit_to_person`: M1 raising sideways 0.56 (0.57 pinned; the steps' pair 0.54 / 0.89 against 0.55 / 0.90). With `[shaft_rims]` on as well, OM6's 7.724 mm is superseded by this value.
+- **When `shaft` is flipped:** `arm/anatomy.md` *Try it by hand* step 4: latissimus dorsi superior, "7.724 mm" (D1) on the positive side, goes to the negative side, as the textbook says: −17.12 mm, read on the base before D1 turned `[shaft_rims]` on, so re-read at the flip (re-pin `arm_part.rs` `joint_levers_steps_read_as_the_chapter_says` with a comment; the sentence "Two muscles are on the positive side ..." loses latissimus). `fit_to_person`: M1 raising sideways 0.56 (0.57 pinned; the steps' pair 0.54 / 0.89 against 0.55 / 0.90), read before D1 likewise.
 - **When `origins` is flipped:** step 4's deltoid acromial 24.13 → **25.51 mm**; `fit_to_person` M1 0.60 (0.57 pinned; the pair 0.58 / 0.95).
 - **When `head` is flipped:** step 4's supraspinatus 19.54 → **19.45 mm**; `fit_to_person` M1 0.59 (0.57 pinned; the pair 0.57 / 0.94).
 - **When `arm_origins` is flipped** (model-own quotes; report section 3's table): `arm.rs` the elbow's strength step 16 % (17 %); the weight curl's worked example stops at its start, 7.1 N·m short, so the chapter's example takes a lighter weight or new quotes; `arm_catchup.rs` the bending moment beside the bodies (57.2 N·m pinned); `arm_part.rs` the elbow's bending at the model's size 67.00 (69.80) N·m, biceps long's force 340.1 (355.1) N, biceps short's lever −8.511 (−8.534) mm, the joint-levers chart's label ("46.7 mm, 16.58 N·m"), M1 0.54 (0.57) and the pair 0.53 / 0.86; `joints.rs` the real elbow's flexion levers.
