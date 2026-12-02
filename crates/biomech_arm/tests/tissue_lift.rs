@@ -1210,6 +1210,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
     let _ = common::solver::solver_work(&work);
     let _ = common::solver::switching(&[], &[]);
     let _ = common::solver::near_balance("setup");
+    let mut membranous: Option<common::soft::Membranous> = None;
     let samples = elbow.follow(&plan, |sample, elbow| {
         if let Some(load) = &elbow.load {
             for (body, entry) in load.bodies.iter().enumerate() {
@@ -1280,6 +1281,28 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                     .entry((a, b))
                     .or_insert_with(|| TetherRecord::first(&tractions));
                 record.add(sample.time, &tractions);
+            }
+            // Soft-tissue round ST9: the skin sleeve's membranous layer, when
+            // the skin is built (`TISSUE_SOFT=skin`), at every frame.
+            if let Some(facts) = &elbow.bodies.soft.skin {
+                if let Ok(h) = common::soft::membranous_health(&elbow.bodies.tissue, facts) {
+                    let worst = membranous.get_or_insert_with(Default::default);
+                    *worst = common::soft::Membranous {
+                        drift: worst.drift.max(h.drift),
+                        unpaired: worst.unpaired.max(h.unpaired),
+                        one: worst.one.max(h.one),
+                        other: worst.other.max(h.other),
+                        one_beyond: worst.one_beyond.max(h.one_beyond),
+                        other_beyond: worst.other_beyond.max(h.other_beyond),
+                        slip: worst.slip.max(h.slip),
+                    };
+                }
+                println!(
+                    "  t {:.3}: q {:.2}°; {}",
+                    sample.time,
+                    sample.q.to_degrees(),
+                    common::soft::membranous_line(&elbow.bodies.tissue, facts)
+                );
             }
             thickness.push((
                 sample.time,
@@ -1363,6 +1386,20 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         Ok(())
     })?;
     let seconds = running.elapsed().as_secs_f64();
+    if let Some(worst) = membranous {
+        println!(
+            "the skin sleeve's membranous layer over the curl (every frame): largest slip {:.2} mm; held planes' \
+             drift {:.3} mm, at most {} unpaired; crossed {:.3} mm (superficial through deep) and {:.3} mm (deep \
+             through superficial); beyond each node's own faceting {:.3} and {:.3} mm",
+            worst.slip * 1e3,
+            worst.drift * 1e3,
+            worst.unpaired,
+            worst.one * 1e3,
+            worst.other * 1e3,
+            worst.one_beyond.max(0.0) * 1e3,
+            worst.other_beyond.max(0.0) * 1e3
+        );
+    }
     for ((a, b), [slip, pressure, shear, gap]) in &interfaces {
         println!(
             "interface {} / {}: largest slip {:.2} mm, pressure {:.0} Pa, shear {:.0} Pa, gap {:.4} mm",

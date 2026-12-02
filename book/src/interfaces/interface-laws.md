@@ -119,6 +119,8 @@ Of the 85 rows, 48 cite a registered source; the other 37 rest on a judgement re
 
 **In the arm.** The elbow's nine bodies keep contact on all 36 of their pairs, and their own definition lists no pair law. The laws come in with the forearm's bodies. So far there is one: extensor carpi radialis brevis, which slides under the body of extensor carpi radialis longus by rule 5 ([Line muscles beside tissue bodies](../solving/line-and-tissue.md)). It was staged until its 2 kg curl met every check, and since 1 December 2026 it is part of the default arm, so that pair's law is the first in use by default.
 
+**Between the two layers of fat.** The bounded shear of loose tissue has a second home: the **membranous layer**, the thin sheet of superficial fascia that splits the fat under the skin into a superficial and a deep layer. In the staged skin and fat the superficial fat moves with the skin and slides on the deep fat through the same law ([Skin, fat and the bursae](../arm/skin-and-fat.md)). Keeping two faceted surfaces together under that slide is its own problem; soft-tissue round ST9 describes it.
+
 ## Check against measurement
 
 No sliding between two muscles of the human arm has been measured: none was found. What has been measured is the sliding of the skin over the elbow, 19 mm in a quarter of full flexion and 79 mm in full flexion in forty adults ([Choi, Lee and Lee 2023](../appendix/sources.md#choi2023)), and the small force between human muscles at rest that bounds the shear. The two strips are a principle, not a measurement.

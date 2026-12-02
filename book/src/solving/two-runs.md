@@ -110,6 +110,22 @@ Round SOLVE1 (`reports/solve1-fewer-iterations.md`, 2 December 2026, on a later 
 
 It is now on by default, the excursion reported. The band is still not calibrated: three old-default runs are fewer than the 6–8 P20 asked for.
 
+## A second worked example: the graphics card
+
+The same question came back when the solver was given a second **back end**, the part of the program that does the arithmetic: the desktop can factorise, build the matrix and press the contacts on an NVIDIA graphics card instead of the CPU ([Solving many equations at once](linear-systems.md)). The card does the same arithmetic in the same 64-bit numbers, but it adds the same terms in another order, so its last digits differ, and the searches then follow another path. Is a curl on the card the same curl?
+
+The P20 band was of an older model and cannot judge today's runs: it rejects the CPU's own run of the present model as well. So each GPU lane measured the CPU's own spread on its own base, like for like, with a second CPU run whose solver shift was changed by 10⁻⁵ (physically nothing), and set the card's run beside it:
+
+| Lane and base | The card against the CPU | The CPU against itself (shift +10⁻⁵) |
+|---|---|---|
+| GPU1, the factorisation on the card | 0.43°, 0.46 N·m, 21.6 N, 0.043 activation | 0.37°, 0.85 N·m, 27.5 N, 0.060 |
+| GPU2, the matrix built on the card | 0.70°, 0.85 N·m, 42.7 N, 0.095 | 0.83°, 0.95 N·m, 37 N, 0.086 |
+| GPU3, the matrix kept on the card | 0.61°, 0.60 N·m, 40.3 N, 0.037 | 0.41°, 0.64 N·m, 45 N, 0.047 |
+
+Each entry is the largest difference over the curl's 35 frames: in the elbow's angle, the joint moment, any muscle's pull and any activation. On every base the card's run differs from the CPU's by differences of the same size as the CPU's runs differ from each other (the angle on GPU3's base a little more, 0.61° against 0.41°), and every run meets the curl's aim. So the card's run is judged the same curl, within the model's own spread; with two CPU runs there is no calibrated band (leave-one-out needs at least three), so that is a judgement, not a test.
+
+**A check that fails on one run.** GPU3 found the curl's contact check, that no kept pair of muscles presses more than 1 mm into the other, failing on the card twice (1.23 mm). GPU4 traced it: the check can only be exceeded where the pressure updates between balances stall, and they stall on whichever path meets a point held between two faces of an edge. Over four bases the CPU failed it in 2 of 7 runs (1.30 and 1.04 mm) and the card in 2 of 7, and the same arithmetic on the card that read 1.23 mm read 0.91 mm with the shift changed by 10⁻⁵. Across runs the check reads 0.40 to 1.30 mm on the CPU and 0.40 to 1.23 mm on the card. A failure of that check on one run is a stalled update, not a property of the back end.
+
 ## Counting work, not seconds
 
 The table above compares counts, not clock times. During P20 the machine's power setting changed: it was raised part way through the runs, so some ran before the change, some after and one across it. The machine was also shared with other work, which slowed some runs more than others. A wall time measured at one setting cannot be compared with one measured at another.
@@ -123,7 +139,7 @@ Counts have a spread of their own. The default's iterations ranged from 10,267 t
 - **A calibrated band.** Four default runs are too few. The fifth was stopped part way through the curl.
 - **Whether tighter stopping removes the spread.** It was measured over twelve steps, not over a whole curl.
 - **Enough runs of `predict-carry`.** SOLVE1 adopted it on three runs a side, with one new run outside the old runs' spread in the settling; how often it takes that way is not known.
-- **Today's model.** The numbers are from P20's model of 28 November 2026. The committed recording was made again later that day, by tissue round 20 on the passive round's model; P20's band has not been re-run on it.
+- **Today's model.** The band's numbers are from P20's model of 28 November 2026; the GPU lanes' spreads are of their own bases, 29 November to 1 December, and SOLVE1's of 1–2 December. The committed recording was made again later that day, by tissue round 20 on the passive round's model; P20's band has not been re-run on it.
 - **Which points of contact switch.** The runs record how many contacts switch in each step, not which, so a fork in the contacts inside a step is not ruled out.
 
 ## Summary
@@ -134,5 +150,6 @@ Counts have a spread of their own. The default's iterations ranged from 10,267 t
 - A reproducibility band judges a run against the default's own envelope, frame by frame, with a margin set by leave-one-out, and against a tight window at the end of the hold. With four runs no margin up to 6 passes, so the band is not yet calibrated.
 - `predict-carry` took 0.65 of the default's iterations in P20 and was held back for a calibrated band and a second run. Round SOLVE1 ran it three times beside three old-default runs: 0.71–0.74 of the iterations, every check of the curl met, one run outside the old spread in the settling. It is now the default.
 - Solver cost is compared by counts of work, because the machine's power setting changed during the runs and wall times at different settings do not compare.
+- A curl on the graphics card differs from the CPU's by about as much as two CPU runs differ from each other under a change of 10⁻⁵ in the solver's shift; a contact check that fails on one run, on either back end, is a stalled pressure update, not the back end.
 
 **Next:** games and films use far cheaper methods than these; what does each of them give when it is run to the end? [Fast methods and what they converge to](fast-methods.md).

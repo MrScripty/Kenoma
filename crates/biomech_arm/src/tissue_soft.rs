@@ -87,7 +87,8 @@ pub struct SoftParts {
 /// How the sleeve's membranous layer pairs the superficial fat's nodes with
 /// the deep fat's surface (soft-tissue round ST8): `membranous:held`,
 /// `membranous:searched`, `membranous:folds` or `membranous:unguarded` in
-/// [`SoftParts::parse`].
+/// [`SoftParts::parse`]; and round ST9's `membranous:settled` and its
+/// sensitivities `membranous:settled-held` and `membranous:settled-guarded`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MembranousPairing {
     /// ST4's: each point held against the plane through its closest point,
@@ -102,6 +103,28 @@ pub enum MembranousPairing {
     /// (`SharedInterface::folds`, opt-in). Without `guard` the deep fat is
     /// not guarded (a sensitivity, `membranous:unguarded`).
     Searched { folds: bool, guard: bool },
+    /// Soft-tissue round ST9 (`membranous:settled` and its sensitivities):
+    /// the two sides bonded node to node through the arm's first balance,
+    /// which only removes the build's overlaps (of the sleeve and the bodies
+    /// with the bones, up to 5 mm: a construction, not a motion), and the
+    /// slide paired where that balance left them ([`release_membranous`]):
+    /// the layer slides from the settled arm, as if the sleeve had been
+    /// built on it. The tie holds the deep fat's nodes on the superficial
+    /// fat's faces: the contact rule that the stiffer side, here the one the
+    /// skin carries, is the master. A node tied on the other side's faces
+    /// cannot pass through them; the faces between the tied nodes are chords
+    /// of the master's faces and pass its nodes only where the master is
+    /// concave, by no more than the master's node stands out of its
+    /// neighbours (the faceting's own error). With `searched` the closest
+    /// point is searched in the energy with the folds' stiffness
+    /// (`membranous:settled`), else held on planes renewed at the start of
+    /// every solve (`membranous:settled-held`, a sensitivity); with `guard`
+    /// the superficial fat's nodes are also kept out of the deep fat's faces
+    /// beyond [`MEMBRANOUS_GUARD`] (`membranous:settled-guarded`, a
+    /// sensitivity). A guard asks the two faceted faces to agree beyond the
+    /// faceting's error, which on the arm's 8 mm faces they cannot without
+    /// bending (ST9).
+    Settled { searched: bool, guard: bool },
 }
 
 impl Default for SoftParts {
@@ -152,6 +175,24 @@ impl SoftParts {
                     parts.membranous = MembranousPairing::Searched {
                         folds: true,
                         guard: false,
+                    }
+                }
+                "membranous:settled-held" => {
+                    parts.membranous = MembranousPairing::Settled {
+                        searched: false,
+                        guard: false,
+                    }
+                }
+                "membranous:settled" => {
+                    parts.membranous = MembranousPairing::Settled {
+                        searched: true,
+                        guard: false,
+                    }
+                }
+                "membranous:settled-guarded" => {
+                    parts.membranous = MembranousPairing::Settled {
+                        searched: true,
+                        guard: true,
                     }
                 }
                 other => {
@@ -443,6 +484,11 @@ pub struct SleeveFacts {
     /// Superficial-fat nodes paired with the deep fat at the membranous
     /// layer.
     pub membranous: usize,
+    /// The membranous layer's slide still to be paired after the first
+    /// balance (`membranous:settled`, soft-tissue round ST9;
+    /// [`release_membranous`]); `None` once paired, or for the other
+    /// pairings.
+    pub release: Option<MembranousSlide>,
     /// Inner nodes held to each body by [`DEEP_FAT_ON_FASCIA`] (index,
     /// count), bonded to it at the crease, bound to bone, and kept out of
     /// the bones.
@@ -472,6 +518,31 @@ pub struct SleeveFacts {
 pub fn olecranon_patch(angle: f64, millimetres: f64) -> bool {
     let off = (angle.rem_euclid(360.0) - 180.0).abs();
     off <= 45.0 && (-15.0..=25.0).contains(&millimetres)
+}
+
+/// The directions a ring square to `axis` measures its angles from:
+/// anterior `u` and `v = axis × u` (lateral on the right arm). Anterior is
+/// the biceps's offset from the shoulder (`front`) taken square to the
+/// humerus (`arm_axis`), then square to the ring's own axis (soft-tissue
+/// round ST9). Taken square to each ring's axis from the offset itself,
+/// which lies mostly along the humerus, the forearm's rings (13° off the
+/// humerus) started 125° round from the upper arm's, and the band joining
+/// them at the elbow was twisted through it: 24 of its triangles inside
+/// out and 64 of its wedges left out, and every angle below the elbow
+/// (the fat's side, the olecranon's patch) read 125° off.
+fn ring_frame(
+    arm_axis: &Vector3<f64>,
+    front: &Vector3<f64>,
+    axis: &Vector3<f64>,
+) -> (Vector3<f64>, Vector3<f64>) {
+    let square = |d: &Vector3<f64>, a: &Vector3<f64>| d - a * a.dot(d);
+    let anterior = square(front, arm_axis)
+        .try_normalize(1e-12)
+        .unwrap_or_else(Vector3::x);
+    let u = square(&anterior, axis)
+        .try_normalize(1e-12)
+        .unwrap_or(anterior);
+    (u, axis.cross(&u))
 }
 
 /// Builds the skin sleeve into `tissue` round `carriers` (the bodies in the
@@ -546,10 +617,20 @@ pub(crate) fn add_skin(
     let mut fat_range = (f64::INFINITY, 0.0_f64);
     let upper_mean = fat.upper_arm_mean();
     for &(segment, distance) in &levels {
-        let axis = if segment == 0 { arm_axis } else { forearm_axis };
+        // The ring at the elbow's centre lies square to the bisector of the
+        // two segments' axes (ST9, judged), so that the rings either side of
+        // it close toward the flexion side by half the elbow's angle each:
+        // square to the humerus, the first forearm ring came within 1.5 mm
+        // of it in front.
+        let axis = if segment == 1 {
+            forearm_axis
+        } else if distance.abs() < 1e-9 {
+            (arm_axis + forearm_axis).normalize()
+        } else {
+            arm_axis
+        };
         let origin = elbow + axis * distance;
-        let u = (front - axis * axis.dot(&front)).normalize();
-        let v = axis.cross(&u);
+        let (u, v) = ring_frame(&arm_axis, &front, &axis);
         let mut slab: Vec<(f64, f64)> = vertices
             .iter()
             .filter(|p| (*p - origin).dot(&axis).abs() <= half)
@@ -778,6 +859,18 @@ pub(crate) fn add_skin(
         .map(|(v, &node)| (node, membranous_areas[v]))
         .collect();
     let lower: Vec<[usize; 3]> = flat.iter().map(|t| t.map(|v| deep_top[v])).collect();
+    let deep_nodes: Vec<(usize, f64)> = deep_top
+        .iter()
+        .enumerate()
+        .filter(|&(v, &node)| !bound[node] && v < count)
+        .map(|(v, &node)| (node, membranous_areas[v]))
+        .collect();
+    // The superficial fat's bottom turned toward the deep fat.
+    let turned: Vec<[usize; 3]> = flat
+        .iter()
+        .map(|t| [t[0], t[2], t[1]].map(|v| superficial_bottom[v]))
+        .collect();
+    let mut release = None;
     let membranous_paired = match pairing {
         MembranousPairing::Held => tissue.add_layer_slide(
             index,
@@ -787,32 +880,44 @@ pub(crate) fn add_skin(
             half,
         )?,
         MembranousPairing::Searched { folds, guard } => {
-            // The guard: the deep fat's top nodes against the superficial
-            // fat's bottom, turned toward them.
-            let guarded: Vec<(usize, f64)> = deep_top
-                .iter()
-                .enumerate()
-                .filter(|&(v, &node)| !bound[node] && v < count)
-                .map(|(v, &node)| (node, membranous_areas[v]))
-                .collect();
-            let turned: Vec<[usize; 3]> = flat
-                .iter()
-                .map(|t| [t[0], t[2], t[1]].map(|v| superficial_bottom[v]))
-                .collect();
-            tissue
-                .add_searched_layer_slide(
-                    index,
-                    &upper,
-                    &lower,
-                    InterfaceLaw::Sliding(MEMBRANOUS_LAYER),
-                    folds,
-                    guard.then_some(LayerGuard {
-                        lower: &guarded,
-                        upper: &turned,
-                        depth: MEMBRANOUS_GUARD,
-                    }),
-                )?
-                .0
+            MembranousSlide {
+                // ST8: the superficial fat's nodes tied on the deep fat's top,
+                // the deep fat's nodes guarded against the superficial fat's
+                // bottom.
+                tied: upper,
+                onto: lower,
+                guarded: deep_nodes,
+                against: turned,
+                searched: true,
+                folds,
+                guard,
+                reach: half,
+            }
+            .add(tissue, index)?
+            .0
+        }
+        MembranousPairing::Settled { searched, guard } => {
+            let slide = MembranousSlide {
+                tied: deep_nodes,
+                onto: turned,
+                guarded: upper,
+                against: lower,
+                searched,
+                folds: searched,
+                guard,
+                reach: half,
+            };
+            // Bonded node to node through the first balance
+            // ([`release_membranous`] pairs the slide after it).
+            let paired = tissue.add_layer_slide(
+                index,
+                &slide.tied,
+                &slide.onto,
+                InterfaceLaw::Bonded,
+                half,
+            )?;
+            release = Some(slide);
+            paired
         }
     };
     // Each free inner node held to the body it lies on: the deep fat bonded
@@ -886,6 +991,7 @@ pub(crate) fn add_skin(
         wedges,
         fat_volume,
         membranous: membranous_paired,
+        release,
         sliding,
         crease,
         bound: bound_count,
@@ -904,6 +1010,41 @@ pub(crate) fn add_skin(
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+
+    /// ST9: the forearm's rings measure their angles from the same anterior
+    /// as the upper arm's, turned only by the elbow's 13°; the biceps's
+    /// offset lies mostly along the humerus, and taken square to the
+    /// forearm's axis directly it pointed 125° round (the twisted band).
+    #[test]
+    fn the_forearms_rings_start_from_the_upper_arms_anterior() {
+        let arm_axis = Vector3::new(0.0, -1.0, 0.0);
+        let tilt = 13.0_f64.to_radians();
+        // Flexed toward the front (+x), and a little valgus (+z).
+        let forearm_axis = Vector3::new(tilt.sin(), -tilt.cos(), 0.05).normalize();
+        // The biceps's centroid: 150 mm down the humerus, 25 mm in front.
+        let front = Vector3::new(0.025, -0.150, 0.0);
+        let (u_arm, v_arm) = ring_frame(&arm_axis, &front, &arm_axis);
+        let (u_forearm, v_forearm) = ring_frame(&arm_axis, &front, &forearm_axis);
+        let between =
+            |a: &Vector3<f64>, b: &Vector3<f64>| a.dot(b).clamp(-1.0, 1.0).acos().to_degrees();
+        let axes = between(&arm_axis, &forearm_axis);
+        assert!(
+            between(&u_arm, &u_forearm) <= axes + 1e-9,
+            "{}",
+            between(&u_arm, &u_forearm)
+        );
+        assert!(
+            between(&v_arm, &v_forearm) <= axes + 1e-9,
+            "{}",
+            between(&v_arm, &v_forearm)
+        );
+        assert!(u_forearm.dot(&forearm_axis).abs() < 1e-12);
+        assert!((u_arm - Vector3::x()).norm() < 1e-12);
+        // The construction before ST9: the offset square to the forearm's
+        // axis alone, far round.
+        let old = (front - forearm_axis * forearm_axis.dot(&front)).normalize();
+        assert!(between(&u_arm, &old) > 60.0, "{}", between(&u_arm, &old));
+    }
 
     #[test]
     fn the_rules_read_the_volumes_table() {
@@ -946,6 +1087,70 @@ mod tests {
         assert!(!olecranon_patch(0.0, 0.0));
         assert!(!olecranon_patch(180.0, 40.0));
     }
+}
+
+/// The sleeve's membranous slide (soft-tissue rounds ST8 and ST9;
+/// [`MembranousPairing`]): the layer body's nodes `tied` (each with its
+/// area) held on its triangles `onto` by S T1, searched in the energy
+/// (`searched`, with the folds' stiffness if `folds`) or on held planes
+/// renewed at the start of every solve within `reach`; and, searched with
+/// `guard`, its nodes `guarded` kept out of its triangles `against` beyond
+/// [`MEMBRANOUS_GUARD`]. Node numbers are the layer body's.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct MembranousSlide {
+    pub tied: Vec<(usize, f64)>,
+    pub onto: Vec<[usize; 3]>,
+    pub guarded: Vec<(usize, f64)>,
+    pub against: Vec<[usize; 3]>,
+    pub searched: bool,
+    pub folds: bool,
+    pub guard: bool,
+    pub reach: f64,
+}
+
+impl MembranousSlide {
+    /// Adds the slide to layer body `body` of `tissue`, paired in the
+    /// present shape; how many nodes were paired each way.
+    fn add(&self, tissue: &mut CoupledTissue, body: usize) -> Result<(usize, usize), CoupledError> {
+        if !self.searched {
+            let paired = tissue.add_layer_slide(
+                body,
+                &self.tied,
+                &self.onto,
+                InterfaceLaw::Sliding(MEMBRANOUS_LAYER),
+                self.reach,
+            )?;
+            return Ok((paired, 0));
+        }
+        tissue.add_searched_layer_slide(
+            body,
+            &self.tied,
+            &self.onto,
+            InterfaceLaw::Sliding(MEMBRANOUS_LAYER),
+            self.folds,
+            self.guard.then_some(LayerGuard {
+                lower: &self.guarded,
+                upper: &self.against,
+                depth: MEMBRANOUS_GUARD,
+            }),
+        )
+    }
+}
+
+/// Soft-tissue round ST9 (`membranous:settled`): replaces the sleeve's
+/// membranous bond of the first balance by its slide and guard
+/// ([`MembranousSlide`]), paired where the balance left the layers, so that
+/// the layer slides from the settled arm. Does nothing for another pairing
+/// or once done; returns how many nodes were paired each way.
+pub fn release_membranous(
+    tissue: &mut CoupledTissue,
+    facts: &mut SleeveFacts,
+) -> Result<Option<(usize, usize)>, CoupledError> {
+    let Some(slide) = facts.release.take() else {
+        return Ok(None);
+    };
+    tissue.remove_layer_slides(facts.body)?;
+    slide.add(tissue, facts.body).map(Some)
 }
 
 /// What the soft-tissue parts built.

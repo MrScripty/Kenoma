@@ -1,0 +1,27 @@
+# band.py on the sleeve as ST8 built it (twisted), then as ST9 builds it
+== built: 34 rings of 32; triangles facing the limb's inside: 24
+   rings 22-23: node to node 8.02 / 8.84 / 9.62 mm (least at 315.0 deg)
+   rings 23-24: node to node 8.04 / 11.61 / 18.87 mm (least at 67.5 deg)
+   rings 24-25: node to node 47.57 / 56.37 / 65.70 mm (least at 0.0 deg)
+   rings 25-26: node to node 8.07 / 9.09 / 10.49 mm (least at 90.0 deg)
+   rings 26-27: node to node 8.00 / 8.41 / 9.25 mm (least at 157.5 deg)
+   axes 12.8 deg apart (from the rings' centres)
+   ring 23: node 0 at -8.1 deg from the elbow ring's node 0
+   ring 24: node 0 at 0.0 deg from the elbow ring's node 0
+   ring 25: node 0 at 126.5 deg from the elbow ring's node 0
+   ring 26: node 0 at 123.9 deg from the elbow ring's node 0
+   ring 30: node 0 at 120.9 deg from the elbow ring's node 0
+   faceting: median 0.56, 95th percentile 7.40, largest 16.28 mm; convex 826 (median 0.86, 95th 8.45), concave 181 (median 0.45, 95th 2.48, largest 7.27)
+== built: 34 rings of 32; triangles facing the limb's inside: 0
+   rings 22-23: node to node 8.02 / 8.84 / 9.62 mm (least at 315.0 deg)
+   rings 23-24: node to node 7.09 / 9.19 / 19.28 mm (least at 45.0 deg)
+   rings 24-25: node to node 4.82 / 9.42 / 15.36 mm (least at 315.0 deg)
+   rings 25-26: node to node 8.03 / 9.03 / 10.13 mm (least at 225.0 deg)
+   rings 26-27: node to node 8.00 / 8.40 / 9.11 mm (least at 292.5 deg)
+   axes 13.0 deg apart (from the rings' centres)
+   ring 23: node 0 at -5.4 deg from the elbow ring's node 0
+   ring 24: node 0 at 0.0 deg from the elbow ring's node 0
+   ring 25: node 0 at -3.8 deg from the elbow ring's node 0
+   ring 26: node 0 at -1.9 deg from the elbow ring's node 0
+   ring 30: node 0 at 7.1 deg from the elbow ring's node 0
+   faceting: median 0.48, 95th percentile 2.72, largest 8.18 mm; convex 793 (median 0.82, 95th 3.09), concave 205 (median 0.44, 95th 2.43, largest 6.91)

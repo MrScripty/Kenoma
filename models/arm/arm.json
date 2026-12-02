@@ -4240,16 +4240,16 @@
       "name": "pectoralis_major_clavicular",
       "peak_force": 109.7650591107,
       "optimal_fibre_length": 0.144,
-      "tendon_slack_length": 0.0149005531,
+      "tendon_slack_length": 0.0148735418,
       "pennation": 0.2967059728,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
         {
           "body": "thorax",
           "at": [
-            0.1321553043,
-            1.32781067,
-            0.0562921203
+            0.1254700234,
+            1.3358530492,
+            0.058592735
           ]
         },
         {
@@ -4279,7 +4279,7 @@
               ],
               "radius": 0.0108180832,
               "sense": "negative",
-              "least_turn": -1.9434554531,
+              "least_turn": -1.9056147481,
               "ends": [
                 -0.2044333973,
                 0.0596958979
@@ -4312,7 +4312,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 98.1 to 207.1 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 99.9 to 205.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4326,22 +4326,174 @@
           "source": "holzbaur2007vol",
           "note": "Volume factor 0.5701: Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
+      ],
+      "parts": [
+        {
+          "share": -0.6666666666666667,
+          "points": [
+            {
+              "body": "humerus",
+              "at": [
+                0.0853807423,
+                1.234931228,
+                0.188235825
+              ]
+            },
+            {
+              "body": "thorax",
+              "at": [
+                0.1254700234,
+                1.3358530492,
+                0.058592735
+              ]
+            }
+          ],
+          "wraps": [
+            {
+              "after_point": 0,
+              "body": "humerus",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.0743552324,
+                    1.2352658816,
+                    0.1886631167
+                  ],
+                  "axis": [
+                    0.0224038174,
+                    0.9814208892,
+                    -0.1905547355
+                  ],
+                  "radius": 0.0108180832,
+                  "sense": "positive",
+                  "least_turn": -1.9056147481,
+                  "ends": [
+                    -0.2044333973,
+                    0.0596958979
+                  ],
+                  "rims": true
+                }
+              }
+            }
+          ],
+          "note": "the path's own line (fan line 2) taken back by all but its share"
+        },
+        {
+          "share": 0.3333333333333333,
+          "points": [
+            {
+              "body": "humerus",
+              "at": [
+                0.0853807423,
+                1.234931228,
+                0.188235825
+              ]
+            },
+            {
+              "body": "thorax",
+              "at": [
+                0.1317740372,
+                1.3318387442,
+                0.0343119195
+              ]
+            }
+          ],
+          "wraps": [
+            {
+              "after_point": 0,
+              "body": "humerus",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.0743552324,
+                    1.2352658816,
+                    0.1886631167
+                  ],
+                  "axis": [
+                    0.0224038174,
+                    0.9814208892,
+                    -0.1905547355
+                  ],
+                  "radius": 0.0108180832,
+                  "sense": "positive",
+                  "least_turn": -1.870048276,
+                  "ends": [
+                    -0.2044333973,
+                    0.0596958979
+                  ],
+                  "rims": true
+                }
+              }
+            }
+          ],
+          "note": "fan line 1, from the insertion back to its origin"
+        },
+        {
+          "share": 0.3333333333333333,
+          "points": [
+            {
+              "body": "humerus",
+              "at": [
+                0.0853807423,
+                1.234931228,
+                0.188235825
+              ]
+            },
+            {
+              "body": "thorax",
+              "at": [
+                0.1150515745,
+                1.3398074524,
+                0.0747601306
+              ]
+            }
+          ],
+          "wraps": [
+            {
+              "after_point": 0,
+              "body": "humerus",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.0743552324,
+                    1.2352658816,
+                    0.1886631167
+                  ],
+                  "axis": [
+                    0.0224038174,
+                    0.9814208892,
+                    -0.1905547355
+                  ],
+                  "radius": 0.0108180832,
+                  "sense": "positive",
+                  "least_turn": -1.8816641006,
+                  "ends": [
+                    -0.2044333973,
+                    0.0596958979
+                  ],
+                  "rims": true
+                }
+              }
+            }
+          ],
+          "note": "fan line 3, from the insertion back to its origin"
+        }
       ]
     },
     {
       "name": "pectoralis_major_sternocostal",
       "peak_force": 962.9760290637,
       "optimal_fibre_length": 0.138,
-      "tendon_slack_length": 0.0885860007,
+      "tendon_slack_length": 0.0927824306,
       "pennation": 0.436332313,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
         {
           "body": "thorax",
           "at": [
-            0.1831450398,
-            1.2536740126,
-            0.0146145148
+            0.1721383951,
+            1.2617424562,
+            0.0015963886
           ]
         },
         {
@@ -4371,7 +4523,7 @@
               ],
               "radius": 0.010745636,
               "sense": "negative",
-              "least_turn": -2.0381449453,
+              "least_turn": -1.9592725117,
               "ends": [
                 -0.203634348,
                 0.0604949472
@@ -4404,7 +4556,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 147.9 to 279.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 157.8 to 277.9 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4418,22 +4570,174 @@
           "source": "holzbaur2007vol",
           "note": "Volume factor 0.5701: Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
         }
+      ],
+      "parts": [
+        {
+          "share": -0.6666666666666667,
+          "points": [
+            {
+              "body": "humerus",
+              "at": [
+                0.0853409252,
+                1.2341656486,
+                0.1884814326
+              ]
+            },
+            {
+              "body": "thorax",
+              "at": [
+                0.1721383951,
+                1.2617424562,
+                0.0015963886
+              ]
+            }
+          ],
+          "wraps": [
+            {
+              "after_point": 0,
+              "body": "humerus",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.0743841004,
+                    1.2344720174,
+                    0.1887711237
+                  ],
+                  "axis": [
+                    0.0224038174,
+                    0.9814208892,
+                    -0.1905547355
+                  ],
+                  "radius": 0.010745636,
+                  "sense": "positive",
+                  "least_turn": -1.9592725117,
+                  "ends": [
+                    -0.203634348,
+                    0.0604949472
+                  ],
+                  "rims": true
+                }
+              }
+            }
+          ],
+          "note": "the path's own line (fan line 2) taken back by all but its share"
+        },
+        {
+          "share": 0.3333333333333333,
+          "points": [
+            {
+              "body": "humerus",
+              "at": [
+                0.0853409252,
+                1.2341656486,
+                0.1884814326
+              ]
+            },
+            {
+              "body": "thorax",
+              "at": [
+                0.1494730903,
+                1.3193134643,
+                0.0076279168
+              ]
+            }
+          ],
+          "wraps": [
+            {
+              "after_point": 0,
+              "body": "humerus",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.0743841004,
+                    1.2344720174,
+                    0.1887711237
+                  ],
+                  "axis": [
+                    0.0224038174,
+                    0.9814208892,
+                    -0.1905547355
+                  ],
+                  "radius": 0.010745636,
+                  "sense": "positive",
+                  "least_turn": -1.8862952255,
+                  "ends": [
+                    -0.203634348,
+                    0.0604949472
+                  ],
+                  "rims": true
+                }
+              }
+            }
+          ],
+          "note": "fan line 1, from the insertion back to its origin"
+        },
+        {
+          "share": 0.3333333333333333,
+          "points": [
+            {
+              "body": "humerus",
+              "at": [
+                0.0853409252,
+                1.2341656486,
+                0.1884814326
+              ]
+            },
+            {
+              "body": "thorax",
+              "at": [
+                0.1867590372,
+                1.2192030365,
+                0.0122696889
+              ]
+            }
+          ],
+          "wraps": [
+            {
+              "after_point": 0,
+              "body": "humerus",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.0743841004,
+                    1.2344720174,
+                    0.1887711237
+                  ],
+                  "axis": [
+                    0.0224038174,
+                    0.9814208892,
+                    -0.1905547355
+                  ],
+                  "radius": 0.010745636,
+                  "sense": "positive",
+                  "least_turn": -2.0316407658,
+                  "ends": [
+                    -0.203634348,
+                    0.0604949472
+                  ],
+                  "rims": true
+                }
+              }
+            }
+          ],
+          "note": "fan line 3, from the insertion back to its origin"
+        }
       ]
     },
     {
       "name": "pectoralis_major_abdominal",
       "peak_force": 60.8783269771,
       "optimal_fibre_length": 0.138,
-      "tendon_slack_length": 0.1349389176,
+      "tendon_slack_length": 0.0746818604,
       "pennation": 0.436332313,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
         {
           "body": "thorax",
           "at": [
-            0.2059709219,
-            1.1163169474,
-            0.0632982035
+            0.1855952978,
+            1.1847949254,
+            0.0808930583
           ]
         },
         {
@@ -4463,7 +4767,7 @@
               ],
               "radius": 0.0105656774,
               "sense": "negative",
-              "least_turn": -1.9240060525,
+              "least_turn": -1.9579575169,
               "ends": [
                 -0.2344879697,
                 0.0296413255
@@ -4496,7 +4800,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 205.8 to 314.2 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 146.8 to 252.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4509,6 +4813,108 @@
           "kind": "derived",
           "source": "holzbaur2007vol",
           "note": "Volume factor 0.5701: Pectoralis major (all three parts, the PEC row): atlas 469.44 cm3; share 0.2512 (10.7 of the set's 42.6 per cent); factor 0.5701. holzbaur2007vol, Table 2, volume fractions (mean of 10 young adults, 5 F and 5 M, 28.6 y, MRI; the default reference subject, as for the elbow set): each muscle of the shoulder set (deltoid, supraspinatus, infraspinatus, teres minor, subscapularis, teres major, pectoralis major, coracobrachialis: the rows of the table that cross only the shoulder and that the atlas draws) given its measured share of the set, the set keeping the atlas man's total of 1065.6 cm3 (shoulder round 3, reports/shoulder-round3.md section 3; the rule of tissue round 14). The atlas share is +4.0 SD from the measured one (the SD of the fraction over the set's sum). Latissimus dorsi, which the atlas does not draw, already takes its measured volume. Fibre lengths are kept, so the cross-section and the peak force follow the volume. Checked by crates/arm_builder/src/size_shares.rs."
+        }
+      ],
+      "parts": [
+        {
+          "share": -0.5,
+          "points": [
+            {
+              "body": "humerus",
+              "at": [
+                0.0867616909,
+                1.264783504,
+                0.1844259663
+              ]
+            },
+            {
+              "body": "thorax",
+              "at": [
+                0.1855952978,
+                1.1847949254,
+                0.0808930583
+              ]
+            }
+          ],
+          "wraps": [
+            {
+              "after_point": 0,
+              "body": "humerus",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.0763379351,
+                    1.264489878,
+                    0.1816881564
+                  ],
+                  "axis": [
+                    0.0224038174,
+                    0.9814208892,
+                    -0.1905547355
+                  ],
+                  "radius": 0.0105656774,
+                  "sense": "positive",
+                  "least_turn": -1.9579575169,
+                  "ends": [
+                    -0.2344879697,
+                    0.0296413255
+                  ],
+                  "rims": true
+                }
+              }
+            }
+          ],
+          "note": "the path's own line (fan line 2) taken back by all but its share"
+        },
+        {
+          "share": 0.5,
+          "points": [
+            {
+              "body": "humerus",
+              "at": [
+                0.0867616909,
+                1.264783504,
+                0.1844259663
+              ]
+            },
+            {
+              "body": "thorax",
+              "at": [
+                0.1963544687,
+                1.1872627436,
+                0.0613992025
+              ]
+            }
+          ],
+          "wraps": [
+            {
+              "after_point": 0,
+              "body": "humerus",
+              "surface": {
+                "cylinder": {
+                  "point": [
+                    0.0763379351,
+                    1.264489878,
+                    0.1816881564
+                  ],
+                  "axis": [
+                    0.0224038174,
+                    0.9814208892,
+                    -0.1905547355
+                  ],
+                  "radius": 0.0105656774,
+                  "sense": "positive",
+                  "least_turn": -1.9241310362,
+                  "ends": [
+                    -0.2344879697,
+                    0.0296413255
+                  ],
+                  "rims": true
+                }
+              }
+            }
+          ],
+          "note": "fan line 1, from the insertion back to its origin"
         }
       ]
     },
@@ -14564,6 +14970,24 @@
         "bone": "clavicle"
       },
       {
+        "muscle": "pectoralis_major_clavicular",
+        "point": 1,
+        "part": 0,
+        "bone": "clavicle"
+      },
+      {
+        "muscle": "pectoralis_major_clavicular",
+        "point": 1,
+        "part": 1,
+        "bone": "clavicle"
+      },
+      {
+        "muscle": "pectoralis_major_clavicular",
+        "point": 1,
+        "part": 2,
+        "bone": "clavicle"
+      },
+      {
         "muscle": "coracobrachialis",
         "point": 0,
         "bone": "scapula"
@@ -14642,18 +15066,18 @@
       },
       {
         "muscle": "pectoralis_major_clavicular",
-        "tendon_slack_length": 0.0094672818,
-        "note": "The fixed-girdle value 14.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-5.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0120544775,
+        "note": "The fixed-girdle value 14.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-2.8 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "pectoralis_major_sternocostal",
-        "tendon_slack_length": 0.0858079675,
-        "note": "The fixed-girdle value 88.6 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-2.8 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0906706893,
+        "note": "The fixed-girdle value 92.8 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-2.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "pectoralis_major_abdominal",
-        "tendon_slack_length": 0.1341849202,
-        "note": "The fixed-girdle value 134.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-0.8 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0726033982,
+        "note": "The fixed-girdle value 74.7 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-2.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "coracobrachialis",

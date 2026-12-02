@@ -1659,6 +1659,7 @@ No chapter number moves: H1 is still the default, and the grasp, grip-strength a
 - **Staged bodies and their neighbours** (tissue chapter, wherever the staged ECRB or the interface laws are described): the atlas drew ECRB 1.23 mm inside ECRL, and the sliding interface between them keeps its rest gap, so the overlap stayed 1.0–1.3 mm at rest and grew to 1.83 mm in round 20's curl. The builder now pushes a staged body out of the committed ones, which keep their shapes (0.00 mm left; at most 1.29 mm moved; volume kept). ECRB's elbow lever is unchanged (+4.2 / +4.9 / +4.7 mm at 60 / 85 / 110°; Ettema's three arms).
 - **ECRB's curl** (replaces round 20's "contact not (1.06 mm; ECRL in ECRB 1.83 mm)"): on the pushed shape and the new curve, motion met (0.26° off, stray 2.05°), ECRL in ECRB 0.76 mm at worst, but the curl fails contact in the triceps (long head 1.92 mm in the lateral head at 0.85 s; medial head 1.13 mm into the humerus); 28,774 iterations against the default's 18,118 on the same base (×1.59). ECRB stays staged.
 - **Glossary** (check first): **rest gap** (of an interface law: the gap it keeps).
+- **Book pass W9 (done, 2 December 2026):** passive-elbow "Only the line muscles" rewritten (the bodies take Persad's curve since T21) and its leaves-out bullet; glossary *rest gap*. The other items were already current (limits, disagreements, inertia, attachment, all re-written by T22/T24).
 
 ## From hand round H2d (`reports/hand-h2d.md`)
 
@@ -2829,6 +2830,7 @@ Written into the book on 2026-11-29. Every number comes from a merged report; no
 - **`accuracy/disagreements.md`** (**done**): the bent-wrist grip's entry rewritten (two tests; causes); the H2m count line. **Check:** the staged thumb's entries still carry H2l's pinch numbers (now 0.57 / 0.85 / 0.71 kg) and `valerio2024`'s 0.43 to 0.70 rad (now 0.44 to 0.78).
 - **`arm/limits.md`** (**done**): group 6's grip sentence (6 % braced at 30°, 13 % held at 45°, against 46 and 44 %). **Check:** the hand row's pinch range (0.5 to 0.7 kg → 0.6 to 0.9 kg).
 - **Glossary** (check first): **collapse motion** (a way a balanced chain can give, along which no muscle lengthens while the load does work: no activation can hold it); **braced and held wrist** (the grip with the wrist's balance left out, as a splint holds it, or held by the muscles alone).
+- **Book pass W9 (done, 2 December 2026):** glossary *collapse motion*, *braced and held wrist*. The three checks: the thumb's summary, the staged thumb's entries and the limits hand row carry H2q/H2w's numbers, current.
 
 ## H2n — hand round H2n (the thenar muscles' fibre lengths; the thumb MCP's sideways axis, levers and restraint; `reports/hand-h2n.md`)
 
@@ -2839,6 +2841,7 @@ Written into the book on 2026-11-29. Every number comes from a merged report; no
 - **`arm/limits.md`** (**done**): the hand row's pinch range (0.6 to 1.1 kg).
 - **`arm/fingers.md`** (checked): no quote of the thenar fibre lengths; nothing to change.
 - **Glossary** (check first): **operating length** (where on its force–length curve a muscle works in a given posture; for the hand's small muscles the model sets it by a chosen rule, the middle of one joint's range).
+- **Book pass W9 (done, 2 December 2026):** *operating length* already in the glossary (muscle.md).
 
 ## H2o — hand round H2o (every small hand muscle on 2.7 µm; the pulp pinch at one study's measured posture; `reports/hand-h2o.md`)
 
@@ -2862,6 +2865,7 @@ Written into the book on 2026-11-29. Every number comes from a merged report; no
   - **sarcomere length** (as normalisation);
   - **three-jaw chuck**;
   - **pulp pinch**.
+- **Book pass W9 (done, 2 December 2026):** glossary *three-jaw chuck*, *pulp pinch*; *sarcomere length* is in the glossary as *sarcomere-length normalisation*. The item-1 check was settled by H2p's note.
 
 ## From neurovascular round 4 (`reports/neurovascular-volume-4.md`)
 
@@ -2884,6 +2888,7 @@ quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy
   brachial and 7 forearm cross-sections at 60°, 3 and 11 at 90°; the lateral brachial vein +3.1 mm from the humerus at
   90° (`salihov2022`, the artery +1.7 mm); the push opens held rooms by up to 17 % (60°) and 72 % (90°); 120° failed to
   converge.
+- **Book pass W9 (done, 2 December 2026):** disagreements' nerves count (Mihata's wrist strain and glide; the elbow's passes) is current, and its summary now says so; glossary *roof station*, *retrocondylar groove*. *Re-base* is not used in any chapter, so not added.
 
 ## H2p — hand round H2p (the three-jaw chuck like for like; H1's interossei on H2's rule; the thumb MCP's sideways range; `reports/hand-h2p.md`)
 
@@ -2927,6 +2932,7 @@ quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy
   - the summary's "up to 404 N".
 - **`joints/passive-elbow.md`** (**to do**, same reason): "407 N at the peak" → 404 N.
 - **Glossary** (check first): **three-jaw chuck** (now built); **model-own pin**.
+- **Book pass W9 (done, 2 December 2026):** real-elbow's and passive-elbow's quotes were re-written by Q2, E2, E4 and T24 since; passive-elbow's "407 N" kept as M1's before/after and the present 438 N added. Glossary *three-jaw chuck*, *model-own pin*.
 
 ## LG1 — elbow ligament round LG1 (the anterior bundle on measured values; `reports/ligaments-lg1.md`)
 
@@ -2940,6 +2946,7 @@ quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy
 - **`muscle/ligaments.md`** (check): its tie of 72.3 N/mm is a published model's value used for teaching; a sentence could say the arm now uses the measured 42.7 N/mm.
 - **`accuracy/evidence.md`** (check): the anterior bundle is a new case of a fault pass made honest (the second-hand stiffness passed the failure check by 3 %; the measured mean fails it).
 - **Glossary** (check first): **derived stiffness** (a structural stiffness from a measured tissue modulus times a section over a length, when the section is not the study's).
+- **Book pass W9 (done, 2 December 2026):** disagreements: a new entry for the anterior bundle's three failing tests and the seated Roth rig; limits item 5 rewritten (LG1's numbers); ligaments.md: the arm's 42.7 N/mm, the 72.3 kept as a teaching value; evidence: the bundle as a fault pass made honest; glossary *derived stiffness*.
 
 ## Own-mesh stage 3 (the mean bones in the arm, staged; `reports/ownmesh-stage3.md`)
 
@@ -2963,6 +2970,7 @@ quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy
   - `arm/limits.md` and `accuracy/disagreements.md`: the staged variant's 22 measured failures belong to the variant, not to the default's count. Add one line saying the mean bones are staged and why they are not adopted.
   - `joints/real-elbow.md` and `arm/carpus.md`: a sentence that their fits are atlas-specific and wait to be fitted again on the mean bones.
   - Glossary (check `glossary/` first): **carrying angle**, **variant** (a staged build of the model), **sex-balanced mean**.
+- **Book pass W9 (done, 2 December 2026):** disagreements "What this page leaves out": the variants' own failures; real-elbow's and carpus's leaves-out: their fits are atlas-specific; glossary *carrying angle*, *variant*; *sexes weighted equally* already there.
 
 ## H2q — hand round H2q (the thumb CMC's measured angles; the squeeze test's share; FPB's insertion; `reports/hand-h2q.md`)
 
@@ -2991,6 +2999,7 @@ quotes, 3/3 pass): `arm/nerves.md`, `arm/vessels.md`, `arm/limits.md`, `accuracy
 - **Still to do (book pass):**
   - Glossary (check `glossary/` first): **joint coordinate system** (Grood and Suntay's three successive turns), **Euler angles**, **gathered posture**.
   - `arm/thumb.md`'s "What holds it in the model" paragraph (H2m) still describes the search ending at the coordinate's stop, 35.5°. A sentence should say that since H2q the stop is the measured angle's end.
+- **Book pass W9 (done, 2 December 2026):** glossary *joint coordinate system*, *Euler angles*, *gathered posture*; thumb.md "What holds it in the model": the stop in the measured angles since H2q (the coordinate's 35.5° was a measured 31°).
 
 ## From lane S1 (one volume law per aggregate, the known-normal-traction readout; `reports/tissue-s1-stress.md`)
 
@@ -3030,6 +3039,7 @@ old rule's." The table itself is unchanged (per-brick numbers).
   lateral triceps 85.7 N against its line's 8.8 N).
 - `tissue/elements.md` ("one volume ratio for each brick") could point on to the aggregate's.
 - Glossary: no new term; **aggregate** (`glossary/accuracy.md`) could add "which keeps one volume rule".
+- **Book pass W9 (done, 2 December 2026):** muscle-3d.md "The bodies against their lines": the per-aggregate pulls (1–6 % less on 8 mm; S1 §4.3's six values) and the half-active cases not re-measured; elements.md points on to the aggregate; glossary *aggregate* extended. The ties' gain (0.61–0.70 → 0.78–1.09) is quoted in no chapter; the 2 kg curl's numbers are T24's now.
 
 ## From tissue round 22 (the volume rebuilt, the relaxation checked, body flags, 5 mm, the balanced forearm; `reports/tissue-round22.md`)
 
@@ -3056,6 +3066,7 @@ old rule's." The table itself is unchanged (per-brick numbers).
 - `muscle/force-length.md` ("which passive curve"): the bodies' cubes beyond l 1.344 are flagged at the curl's end
   (pronator teres 22 % of its volume; every body some).
 - ECRB's curl (report section 6) where `solving/line-and-tissue.md` says ECRB stays staged.
+- **Book pass W9 (done, 2 December 2026):** line-and-tissue's held-joints bullet: the controller balances the forearm's turn since T22; force-length.md: bodies flagged, pronator teres 22 %; the volume labels (APB, retinaculum) are quoted in no chapter; ECRB's curl is T24's.
 
 ## H2r — hand round H2r (the finger flexors' measured wrist levers and operating lengths; H1's PIP and DIP excursion; `reports/hand-h2r.md`)
 
@@ -3091,6 +3102,7 @@ old rule's." The table itself is unchanged (per-brick numbers).
   - Glossary (check `glossary/` first): **cam** (a pulley whose radius changes with the joint's angle), **operating length**.
   - `muscle/retinacula.md`'s "Strength" paragraph still quotes an older 15.7 N·m at 40° (line-model round).
   - `arm/fingers.md`'s summary quotes the staged hand's grip as 344 N; T-G1 now prints 337 N (−0.49 SD; 339 before H2r).
+- **Book pass W9 (done, 2 December 2026):** glossary *cam* and *operating length* already there; retinacula.md's strength paragraph: 19.8 N·m (+2.36 SD) against Delp's mean curve 11.1 (3.66), the 15.7 kept as history, the 6.2 N·m labelled an earlier round's; fingers.md: T-G1 337 N (−0.49 SD) in the check table and the summary.
 
 ## From soft-tissue rounds ST2/ST3 (skin, fat and pads, staged; `reports/soft-tissue-st2-st3.md`)
 
@@ -3117,6 +3129,7 @@ old rule's." The table itself is unchanged (per-brick numbers).
 - Glossary: **tension field** (`glossary/interfaces.md`) could add "the relaxed energy, the least over hidden
   wrinkles"; **layer body**, **wedge (prism)** and **compliance** (the probe's) are new terms of the new chapter.
 - The integrated numbers (T-A5, T-S11, T-B1, passive moment) and the staged curl's, once run, belong in section 9.
+- **Book pass W9 (done, 2 December 2026):** membranes.md points on to the skin's relaxed energy; glossary *relaxed energy*, *layer body*, *wedge (prism)*, *compliance (of a probe)*. The integrated numbers (T-A5 etc.) have not been run, so nothing to add.
 
 ## R46a — research lane R46a (the intrinsic muscles' share of a maximal power grip; `reports/r46a-interossei-grip.md`)
 
@@ -3124,6 +3137,7 @@ No model number changed, so no chapter quote moves. **For the book lane (when `a
 - The lumped interossei are a constant 96.9 N, 27.4 % of the braced neutral grip. The chapter could say what the measurements bound: a wrist-level ulnar block costs 27–38 % of grip, sensory loss included (`kozin1999`, `wachter2018ulnar`, abstracts). The interossei's EMG is low in a maximal cylinder grip (`buchholz2001`). No study measures the share against wrist angle.
 - The constant share is why the bent-wrist grip loses less than the long flexors do (19.4 against 26.7 % at 30°, braced).
 - Glossary candidate: **ulnar nerve block** (what it paralyses and spares at the wrist).
+- **Book pass W9 (done, 2 December 2026):** applied by H2s (its own section).
 
 ## From soft-tissue round ST4 (the probe in 3-D, the turned pre-stretch, two fat layers, the pads from labels; `reports/soft-tissue-st4.md`)
 
@@ -3147,6 +3161,7 @@ No model number changed, so no chapter quote moves. **For the book lane (when `a
 **Not yet updated (for the book lane):** the glossary could add **membranous layer** (the superficial fascia between
 the two fat layers) and **superficial share**; `interfaces/interface-laws.md` could name the membranous layer as a
 second home of S T1.
+- **Book pass W9 (done, 2 December 2026):** glossary *membranous layer*, *superficial share*; interface-laws.md: a paragraph on the membranous layer as the bounded shear's second home.
 
 ## From R49a (the relaxed muscle across its fibres; `reports/r49a-relaxed-muscle-transverse.md`)
 
@@ -3157,6 +3172,7 @@ No quote changed. For the book lane:
 - `arm/skin-and-fat.md` (the probe section): the muscle in the probe block is R25b's isotropic 1 s fit, not the
   solver's anisotropic, rate-dependent muscle; R49a's like-for-like reading (0.35–0.90 kPa against 0.77 needed at the
   front of the upper arm; the triceps and forearm unmeasured across the fibres) when the next probe round reports.
+- **Book pass W9 (done, 2 December 2026):** applied by ST5 (fibres.md) and ST5's skin-and-fat section; nothing left.
 
 ## From R50a (ECRB's elbow lever; `reports/r50a-ecrb-elbow-lever.md`)
 
@@ -3173,6 +3189,7 @@ No quote changed. For the book lane (after the lead decides on R50a's recommenda
   lengthening".
 - The test `three_forearm_extensors_assist_elbow_extension_as_gray_says` cites p. 323; Gray's muscle-by-muscle
   statements for ECU and ED are on p. 456.
+- **Book pass W9 (done, 2 December 2026):** applied by E2; nothing left.
 
 ## H2s — hand round H2s (one interossei lever for both hands; `reports/hand-h2s.md`)
 
@@ -3182,6 +3199,7 @@ Applied in this round: `arm/grasp.md` (the lever, the worked example, the lab st
 - `arm/grasp.md` "A curl held by friction": FDS + FDP and the interossei's range in the 2 kg curl and the wrist's and elbow's tendon totals are H2r's (24–110 N, 11–53 N, 156 and 474 N); the curl test prints the new ones (report section 6).
 - `arm/limits.md`: the grasp row, if it names the interossei's lever or the squeeze test.
 - Glossary candidates: **ulnar nerve block**; **split handle** (a dynamometer handle in two halves, read across the split).
+- **Book pass W9 (done, 2 December 2026):** grasp.md "A curl held by friction": the tendon forces are H2r's and no report prints H2s's, so they are labelled dated (**not re-read**: needs the curl test's print); limits' hand row: the FDP/FDS ratio's measurement named as a fingertip press; glossary *ulnar nerve block*, *split handle*.
 
 ## H2t — hand round H2t (the wrist's swing settled; the squeeze band replaced; Σa² among H2's optima; a two-bar handle; `reports/hand-h2t.md`)
 
@@ -3193,6 +3211,7 @@ Applied in this round: `muscle/whole-arm-1d.md` (why the wrist swung and what se
 - `accuracy/evidence.md`: the squeeze band as an unlike comparison replaced like for like.
 - `arm/fingers.md` "The grip (T-G1)": "a third of the grip is friction" is H2s's reading (337 − 204 N); this round's friction share of the grip, 47 %, counts the tangential forces' part of the reading: say both, defined.
 - Glossary candidates: **two-bar dynamometer**; **activation horizon** (if not there).
+- **Book pass W9 (done, 2 December 2026):** load-sharing's paragraph on the fibres' damping was written by T24 ("The fibres' speed"); limits' hand row: the phalanx loads and the two-bar handle; evidence: the squeeze band replaced like for like; fingers.md T-G1: both friction readings (a third, H2s; 47 %, H2t), defined; glossary *two-bar dynamometer* (*activation horizon* already there).
 
 ## H2u — hand round H2u (the fingers' posture under load; `reports/hand-h2u.md`)
 
@@ -3203,6 +3222,7 @@ Applied in this round: `arm/fingers.md` (the two-bar numbers re-measured, 299 / 
 - `arm/limits.md`: the staged hand's row (the posture option, staged; the held-wrist test).
 - `accuracy/evidence.md`: a search that keeps the largest LP answer checks its balances (the small simplex's failures), as a method note.
 - Glossary candidates: **posture solved under load**; **braced** / **held** wrist (if not there).
+- **Book pass W9 (done, 2 December 2026):** the H2u count bullet was already in disagreements; limits' hand row: the posture option and the held-wrist test; evidence: a new section "When the method itself is wrong" (every LP answer checked); glossary *posture solved under load*, *braced and held wrist*.
 
 ## H2v — hand round H2v (a robust LP for the hand tests; Di Domizio's splinted grip; `reports/hand-h2v.md`)
 
@@ -3212,6 +3232,7 @@ Applied in this round: `arm/fingers.md` (the Kaufmann pull re-measured, 10.3 kgf
 - `arm/limits.md`: the staged hand's row, if it names the held measured posture as without an answer at 45°.
 - `accuracy/evidence.md`: a method note: every strength LP's answer is checked (balances, bounds, a dual certificate), and two disagreeing measured targets are kept as separate tests rather than one band.
 - Glossary candidates: **linear programme (LP)**; **dual certificate**; **splinted** / **braced** (if not there).
+- **Book pass W9 (done, 2 December 2026):** limits' hand row and item 6 (Di Domizio met, 23.9 %); evidence: the LP check and "Two studies that disagree are kept apart"; glossary *dual certificate*, *splinted* (*linear programme* already there).
 
 ## Own-mesh stage 4a (the joint fits re-run on the mean bones; `reports/ownmesh-stage4a.md`)
 
@@ -3233,6 +3254,7 @@ Applied in this round: `arm/fingers.md` (the Kaufmann pull re-measured, 10.3 kgf
     - the carrying angle and Bottlang passing on the mean bones;
     - the joint fit's Doornberg choice.
   - **`joints/forearm-rotation.md`**, a sentence: on the mean bones the axis's distal point refits to 0.15 mm dorsal of the head (atlas 0.65), and Kahmann's T4k then fails (21 %).
+- **Book pass W9 (done, 2 December 2026):** real-elbow (J27 bullet): Bottlang's medial angle, the lateral-side fault pass; disagreements, limits ("The elbow's bones against measured axes") and evidence (a test reading the wrong side of an angle); bone-shapes.md: a stage 4a paragraph (re-fits, the 22 sorted 1 / 1 / 17 / 3, the carrying angle and Bottlang on the mean bones, the joint fit's Doornberg choice); forearm-rotation: the mean bones' distal point 0.15 mm and T4k's 21 %.
 
 ## Own-mesh stage 4b (measured attachment sites in the default and the variant; `reports/ownmesh-stage4b.md`)
 
@@ -3264,6 +3286,7 @@ Applied in this round: `arm/fingers.md` (the Kaufmann pull re-measured, 10.3 kgf
     - ECRB flexes near straight (+4.9 mm).
     - The test's 90° pins are the base's own values.
   - **`arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`**: add the biceps peak (fault pass made honest), wrist extension strength 0.43 (ECRB against `lieber1997acta`), elbow extension 0.81, the relaxed rest 51.2° and ECRL's 25.6 mm.
+- **Book pass W9 (done, 2 December 2026):** the quote tests were re-pinned by Q2; limits, disagreements and evidence carry the failures (Q2, E1–E4); nothing left.
 
 ## Elbow round E1 (the biceps's late peak, the triceps's extension strength, the relaxed rest, ECRL; `reports/elbow-e1.md`)
 
@@ -3279,6 +3302,7 @@ Applied in this round: `arm/fingers.md` (the Kaufmann pull re-measured, 10.3 kgf
   - `muscle/whole-arm-1d.md`, "Five more men": 0.93 and 0.74. The model now gives 0.93 and 0.81.
   - `muscle/whole-arm-1d.md`, "Turning the forearm": the biceps's largest supination lever at elbow 85° is quoted as 11.0 mm. The model now prints 9.4 mm at 40° of pronation; the Murray 1995 check still passes.
   - `arm/limits.md`, `accuracy/disagreements.md`, `accuracy/evidence.md`: with stage 4b's items, add brachialis's late peak (109°, the same cause judged as the biceps's), the triceps's constant lever against `sugisaki2010`'s fall, and the variant's supination levers (+2.8 SD).
+- **Book pass W9 (done, 2 December 2026):** applied by Q2; nothing left.
 
 ## ST5 — soft-tissue round ST5 (the probe with the solver's own muscle; `reports/soft-tissue-st5.md`)
 
@@ -3300,6 +3324,7 @@ For the book lane (not done here):
   measurement".
 - `solving/damping.md`'s Prony section could quote the probe's ramp (1.0–1.1 s) as a use of the series at the
   trials' own rate, and that the elastic stand-in 0.249 reads 1.2–1.3 times more compliant than the run at the rate.
+- **Book pass W9 (done, 2 December 2026):** glossary *cross-fibre shear modulus* (SWE across the fibres explained in fibres.md, *shear-wave elastography* already there); fibres.md "Check against measurement": the transverse SWE check; damping.md: the probe's ramp and the 1.2–1.3 times of the elastic stand-in.
 
 ## Q2 — quotes lane Q2 (stage 4b's and E1's quotes and windows re-pinned; `reports/quotes-q2.md`)
 
@@ -3330,12 +3355,14 @@ For the book lane (not done here):
 - **`joints/passive-elbow.md`**: the surveys (other postures, who pulls, the triceps's fragility table) are passive round M1's; `passive_muscles_survey` and `passive_balance_fragility_survey` (ignored) would re-print them.
 - **Done in elbow round E2 (see E2 below):** **A measured test for ECRB's line against `ettema1998`'s three arms** (its elbow lever now has the opposite sign); the tissue lane's staged body already has one. Owner's question: which of Ettema (strings, embalmed) and Lieber (surgical sarcomeres) the line should follow.
 - **Glossary candidates:** none new.
+- **Book pass W9 (done, 2 December 2026):** T22's line-and-tissue re-recording was done by T24; passive-elbow's surveys are labelled "passive round M1's model, not re-run" (they need `passive_muscles_survey`, not run here).
 
 ## GPU1 — the GPU back end (`reports/gpu1-cuda-solver.md`)
 
 - **`solving/linear-systems.md`, new section "On the CPU or on the GPU"** (written in the lane): quotes the measured arithmetic rates (0.75 against 46 trillion operations a second, 64- and 32-bit) and the agreement of the two devices' steps (about one part in 10¹³). Re-check if the machine or cuDSS changes. The summary bullet names the GPU.
 - `solving/two-runs.md` could add the GPU run as a worked example of a path change judged against the default's spread (section 2.3 of the report: 0.43° and 21.6 N against a 10⁻⁵ change of the shift's 0.37° and 27.5 N).
 - No other chapter number changed.
+- **Book pass W9 (done, 2 December 2026):** two-runs.md: new section "A second worked example: the graphics card" (GPU1's 0.43°, 0.46 N·m, 21.6 N, 0.043 against the CPU's 0.37°, 0.85 N·m, 27.5 N, 0.060).
 
 ## J21 — joint round J21 (the real elbow's curl past its contact law's overlap limit; `reports/joints-j21.md`)
 
@@ -3355,6 +3382,7 @@ For the book lane (not done here):
 - **`joints/contact.md`**: the *Deep overlaps* bullet gains the measured stiffening (`li2021cartilage`) and the chosen quarter.
 
 **Still to do:** none from this round. If the owner chooses a short-time law (report section 5), every number in the contact chapters moves.
+- **Book pass W9 (done, 2 December 2026):** nothing to do.
 
 ## E2 — elbow round E2 (ECRB's line at Bernholt's proximal point; `reports/elbow-e2.md`)
 
@@ -3373,6 +3401,7 @@ Applied in this round, each number with the test that pins or prints it:
 - `joints/passive-elbow.md`'s table column "Own-mesh stage 4b": the moments beyond straight were not re-read on E2's model (their test passes).
 - `arm/limits.md` item 6: the braced grip's "6 % at 30°" was not re-read (the test fails on the base and here).
 - ~~ECU's line against Ettema (R50a section 4.2, test 4) is the next like-for-like check; until then the chapters say Gray has ECU straighten the elbow and say nothing of Ettema's ECU.~~ Done in E3.
+- **Book pass W9 (done, 2 December 2026):** passive-elbow: a note that the stage 4b column's moments were Q2's, not re-read; limits item 6: 23 % braced (H2s), 29 % held, Di Domizio met.
 
 ## E3 — elbow round E3 (every forearm muscle Ettema strung, like for like; `reports/elbow-e3.md`)
 
@@ -3385,6 +3414,7 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 **Still to do (book pass):**
 - `muscle/moment-arms.md`'s *Check against measurement* says the wrapped triceps is "constant once the tendon lies on the cylinder"; when the triceps build change (E3 section 5) lands, that paragraph and the triceps row move.
 - Murray 2002 Fig. 5's medians in `accuracy/disagreements.md` are the helper's eye reading; replace them with a proper digitisation (data request 1.E3) before any test uses them.
+- **Book pass W9 (done, 2 December 2026):** moment-arms' check paragraph now points to E4's section (the teaching cylinder against the arm's surface); Murray Fig. 5 was digitised by E4.
 
 ## E4 — elbow round E4 (the triceps on the olecranon; Murray 2002 Fig. 5 digitised; the supinator's humeral part staged; `reports/elbow-e4.md`)
 
@@ -3400,6 +3430,7 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 **Still to do (book pass):**
 - `muscle/moment-arms.md`'s *Check against measurement* still describes the second laboratory's wrapped triceps (a cylinder on the hinge, a teaching model); a sentence pointing at E4's section would help.
 - `joints/passive-elbow.md`'s other postures and the "who pulls" survey were passive round M1's and were not re-run on E4's model.
+- **Book pass W9 (done, 2 December 2026):** the same moment-arms sentence; passive-elbow's other postures are labelled not re-run (needs the survey).
 
 ## J22 — joint round J22 (R51a's stiffening law built, run and left staged; `reports/joints-j22.md`)
 
@@ -3418,6 +3449,7 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 - **`accuracy/disagreements.md`**, *The real elbow's cartilage in the curl*: J22's 17.9 % on the staged law and T4k's 93.2 % against 57.2 ± 18.2 %.
 
 **Still to do:** none from this round. If the seated radial head's seat is corrected and the law is then adopted, every number of the curl table, the energy table, the lab's worked examples (real elbow, joint balance, opening, levers) and the rig table moves; the re-pins are listed in the report, section 3.4.
+- **Book pass W9 (done, 2 December 2026):** nothing to do.
 
 ## J23 — joint round J23 (the rigs' validity check; the seated radial dish from its measured depth and diameter; the laws compared again; `reports/joints-j23.md`)
 
@@ -3436,6 +3468,7 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 **Still to do:**
 - The bullets above it in *The seated elbow in the cadaver rigs* (Markolf free 75.3 %, Roth released 0.68, Solitro's neutral zone 1.67°, "10 of 12" areas) are joint rounds 17-18's. On the corrected dish they read 75.2 %, 0.47 (past the bound), 1.35° and 12 of 12 (`reports/joints-j23.md` section 2.4); the J23 bullet states the new ones, and the older bullets should be folded into it at the next book pass.
 - `joints/surfaces.md`, *The seated elbow*: it lists three ways the seated surfaces differ and does not mention the dish. Add the 20.6 mm dish (17.7 mm across) there.
+- **Book pass W9 (done, 2 December 2026):** disagreements "The seated elbow in the cadaver rigs": the joint rounds 17–18 bullets folded into the current (J25/J27) readings, J23's kept as history; surfaces.md: the dish (20.6 mm, 17.7 mm across, 3.2°, the 1.16 mm slide).
 
 ## J24 — joint round J24 (the radius through forearm rotation; the forearm axis's proximal point from `oki2019`; `reports/joints-j24.md`)
 
@@ -3451,6 +3484,7 @@ No model file changed, so no quoted model number moved. Applied in this round, e
 - `joints/forearm-rotation.md`, the evidence table: Smithson's mean share 64.1 % (was 69.3 %), 12 of 12 ulnar areas (was "10 of 12"), Roth's released secant 0.51 past the bound (was 0.68), Markolf free 75.1 %, Kahmann 66.7 % past the bound (`real_elbow_round9`, J24).
 - `joints/surfaces.md`, *The seated elbow*: the forearm axis passes 0.4 mm from the head's centre (J24); the dish's axis is 18.9° off the forearm axis, the capitellum's centre 3.82 mm off the head's line, the radius slid 0.82 mm (`elbow-seated-report.md`).
 - `accuracy/disagreements.md`, *The seated elbow in the cadaver rigs*: Geyer's offset against Schamberger, Vieider and Sandman (radius 0.4–1.8 mm behind the capitellum's centre); the model's axis about 2.5 mm in front (J24 section 2.1).
+- **Book pass W9 (done, 2 December 2026):** surfaces.md (superseded by J25's numbers, written); disagreements: Geyer's offset against Schamberger, Vieider and Sandman (positive = radius behind the centre).
 
 
 ## J25 — joint round J25 (the forearm seated where the capitellum's centre was measured against its axis; `reports/joints-j25.md`)
@@ -3504,12 +3538,14 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - rest 51.3° (−2.17 SD), stiffness 0.705 N·m/rad (−1.04 SD) (`real_elbow_round19`);
   - the olecranon's stop first carries at −1.4° (was −3.2°; `real_elbow_round17`).
 - **Any chapter quoting the olecranon stop's fitted meeting angles.** They are now +1.23° (cartilage) and −2.19° (bone), where they were −1.58° and −4.65° (`tools/research/jr17/olecranon_contact.py`).
+- **Book pass W9 (done, 2 December 2026):** surfaces.md "Where the seated forearm sits" (+0.33 / +0.68 mm, 1.16 mm, 3.2°, 0.66 mm, 82.7° and 0.3 mm); forearm-rotation: 1.04 + 1.28 = 2.32 mm (and the summary, leaves-out, glossary *clearance*); passive-elbow: rest 51.3° (−2.17 SD), stiffness 0.705 (−1.04 SD), the stop 1.4° (−0.51 SD, derived), the olecranon's meeting angles +1.23° / −2.19° in the stop table, check table and summary; real-elbow's seated passages and limits' relaxed elbow likewise.
 
 ## GPU2 — the tissue's assembly on the GPU (`reports/gpu2-cuda-assembly.md`)
 
 - **`solving/linear-systems.md`, new subsection "Building the matrix on the card"** (written in the lane): the arm's 3,424 bricks, 64 threads per brick, the fibre laws and contact on the CPU, agreement to a few parts in 10¹⁶; measured on the default curl (base `e319e91a`, 45 W, CPU contended): 3,940 s against 9,902 s, 0.21 against 0.44 s an iteration. Re-check if the machine, the model or the back end changes. The summary bullet says the card can build the matrix.
 - `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.83°, 0.95 N·m, 37 N, 0.086 activation) beside GPU1's older one.
 - No other chapter number changed.
+- **Book pass W9 (done, 2 December 2026):** two-runs.md table: the CPU's own spread 0.83°, 0.95 N·m, 37 N, 0.086, and the card's 0.70°, 0.85 N·m, 42.7 N, 0.095 (GPU2 §2.3).
 
 ## J26 — joint round J26 (the capitellum against the flexion axis; Smithson's share traced; `reports/joints-j26.md`)
 
@@ -3537,6 +3573,7 @@ No model file changed, so no quoted model number moved. Applied in this round, e
   - the ball sits on the flexion axis, as measured (J26: 0.47 mm on the donors, within the method's repeatability);
   - the capitellum is not coaxial with the trochlea's own axis (2.2 mm).
 - **J25's still-to-do items stand**, because the default seat is J25's.
+- **Book pass W9 (done, 2 December 2026):** surfaces.md "The capitellum on the flexion axis" (0.35 / 0.31 mm, 0.47 mm, 2.2 mm off the trochlea's own axis, 82.0 ± 3.9° against 86.1 ± 2.5°).
 
 ## ST8 — soft-tissue round ST8 (the front of the upper arm's section; the probe across the limb; the arm's membranous layer; `reports/soft-tissue-st8.md`)
 
@@ -3553,6 +3590,7 @@ Applied in this round:
 For the book lane (not done here):
 - `arm/limits.md` ("Fat", "Skin"): the sleeve's membranous layer crosses; UA_A's section stiff for a judged reason.
 - `solving/` could add the free probe on a convex limb as a worked example of an unstable frictionless contact.
+- **Book pass W9 (done, 2 December 2026):** limits' Fat row (UA_A's section too stiff for a judged reason; the membranous layer) and Skin row; trust.md: the free probe on a convex limb as a worked example.
 
 ## ST7 — soft-tissue round ST7 (the fat's layers under large slide; MULTIS's probe face; `reports/soft-tissue-st7.md`)
 
@@ -3571,6 +3609,7 @@ For the book lane (not done here):
   out a faceted surface's folds; a one-way tie lets the other face through. And the crossing check read anywhere.
 - `arm/limits.md` ("Fat"): UA_A's section too stiff; LA_A counted.
 - The glossary could add **Gauss–Newton stiffness** if not there.
+- **Book pass W9 (done, 2 December 2026):** trust.md: the three faults and the crossing read everywhere as worked examples; limits' Fat row (UA_A too stiff, LA_A counted); glossary *Gauss–Newton stiffness*. The ST5 and forearm-ratio tables kept as the history the text tells (judged).
 
 ## ST6 — soft-tissue round ST6 (the forearm's cross-fibre ratio staged; the anterior sections; `reports/soft-tissue-st6.md`)
 
@@ -3591,6 +3630,7 @@ For the book lane (not done here):
 - The glossary could add **membranous layer** if not yet there (the chapter uses it), and **abstract-only input**.
 - When the staged curl has run with `matrix-anisotropic:forearm`, the chapter's sentence "becomes the forearm's default
   only after..." needs its outcome.
+- **Book pass W9 (done, 2 December 2026):** trust.md: the layers-crossed check as a fault caught before a reading; glossary *membranous layer*, *abstract-only input*. The staged ratio's outcome was already written (the default since its curl met every check).
 
 ## J27 — joint round J27 (the humerus's axis as Bottlang read it; the carrying angle's source; the membrane's toe; `reports/joints-j27.md`)
 
@@ -3606,6 +3646,7 @@ For the book lane (not done here):
 **Still to do:**
 - **`joints/surfaces.md`** and J26's still-to-do items stand.
 - **A figure** (optional): each donor's b1 and b2' with the atlas and the mean bones, from `tools/research/j27/out_axis_shaft.json`.
+- **Book pass W9 (done, 2 December 2026):** surfaces.md and J26's items written (above). The optional figure was not made.
 
 ## H2w — hand round H2w (the thumb's extrapolated strengths; the curl past its start; `reports/hand-h2w.md`)
 
@@ -3620,6 +3661,7 @@ For the book lane (not done here):
 - **`arm/limits.md`**, the line on the two passive curves (line 77): the strength tests too now say which readings rest on a muscle past 1.34 (the staged thumb's, hand round H2w).
 - **`accuracy/evidence.md`**: a method note: a numerical stop read as physiology (the curl's t = 0) and a solver landing on another branch of its angles (the thumb's deflection) are faults of the method, found by tracing the number back to its first wrong step.
 - **`muscle/force-length.md`**, after the measured-range bullet: the strength tests now flag, as the dynamic tests do, a muscle past l 1.344.
+- **Book pass W9 (done, 2 December 2026):** limits' "Two passive curves": the staged thumb's strength tests flag; evidence: the numerical stop and the branch jump in "When the method itself is wrong"; force-length.md: the strength tests flag; disagreements' staged curl entry and summary (the curl starts, not run to its end).
 
 ## J28 — joint round J28 (a measured ulna, staged; J26's forearm-axis check read signed; `reports/joints-j28.md`)
 
@@ -3632,6 +3674,7 @@ For the book lane (not done here):
 **Still to do:**
 - **The check tables** (`joints/real-elbow.md`, `joints/forearm-rotation.md`) show the default; no row changes this round. If `measured-ulna` is adopted, every rig row and about 30 quoted numbers change (report section 4).
 - **A figure** (optional): the ulna's centreline in the frontal plane, the nine donors, the atlas and `measured-ulna`, from `tools/research/j28/out_ulna_profile.json`.
+- **Book pass W9 (done, 2 December 2026):** nothing to do (figure optional, not made); limits and disagreements now list the forearm-axis check as an honest failure.
 
 ## OM5 — own-mesh stage 5 (the mean-bones set evaluated as the candidate default; `reports/ownmesh-stage5.md`)
 
@@ -3643,6 +3686,7 @@ For the book lane (not done here):
 **Still to do:**
 - No default number moved this round, so no check table changes.
 - On adoption (stage 5's blocker 10): the about 40 quotes and windows of report section 1.3 (`biomech_labs` `arm.rs`, `arm_catchup`, `arm_nerves`, `arm_part`, `arm_vessels`, `joints.rs`, `joints_ct_fit`; `atlas_forearm`, `atlas_shoulder`, `nerves`), including the weight curl's too-fast move (8.1 → 9.3 N·m short on the set) and the held arm's stray (5.32 → 4.45°; wrist flexion 0.96 → 1.84°).
+- **Book pass W9 (done, 2 December 2026):** nothing to do.
 
 ## OM6 — own-mesh stage 6 (blockers 1–6 of the mean-bones set, worked on the variant; `reports/ownmesh-stage6.md`)
 
@@ -3654,6 +3698,7 @@ For the book lane (not done here):
 - No default number moved this round (the rim rule is staged), so no check table changes.
 - **When `[shaft_rims]` is turned on in the default** (after tissue round T24): `accuracy/disagreements.md`'s bullet loses "staged" and "until then the new test fails on the default"; **`arm/anatomy.md`'s *Try it by hand* step 4** (the shoulder at the side, raised sideways): latissimus dorsi superior 6.394 → **7.724 mm**, with `biomech_labs` `arm_part::joint_levers_steps_read_as_the_chapter_says` re-pinned (its old path ran through the humerus there). No other quoted number moves (the workspace with the rule on: only that quote and the continuity test change).
 - On adoption of the set (stage 5's blocker 10): `nerves.rs`'s last line in `the_corrected_landmarks_lie_where_the_measurements_put_them` pins R23a's atlas arithmetic (−13.2 mm; −15.9 on the mean bones' landmarks) and becomes variant-aware or is re-pinned with a comment.
+- **Book pass W9 (done, 2 December 2026):** done by D1.
 
 ## GPU3 — the matrix kept on the GPU, the fibre laws there, condition numbers, mixed precision (`reports/gpu3-device-resident.md`)
 
@@ -3661,6 +3706,7 @@ For the book lane (not done here):
 - The subsection "Building the matrix on the card" still says the fibre laws stay on the CPU; that is GPU2's state, and the next subsection says they moved. A later pass could merge the two.
 - `solving/two-runs.md` could add the CPU's own spread on this base (`lm=100.001`: 0.41°, 0.64 N·m, 45 N, 0.047 activation) beside GPU1's and GPU2's.
 - No other chapter number changed.
+- **Book pass W9 (done, 2 December 2026):** linear-systems: GPU2's subsection says the fibre laws and contact moved to the card since; two-runs.md table: the CPU's own spread 0.41°, 0.64 N·m, 45 N, 0.047 and the card's 0.61°, 0.60 N·m, 40.3 N, 0.037 (GPU3 table).
 
 ## OM7 — own-mesh stage 7 (the shoulder's measured sites and capsule ends, staged; `reports/ownmesh-stage7.md`)
 
@@ -3672,6 +3718,7 @@ For the book lane (not done here):
 - No default number moved this round, so no check table changes.
 - **When the `capsule` stage is flipped:** `arm/shoulder-girdle.md`'s factor of 5.02 (three places: *the capsule* paragraph, *Check against measurement*, *Built, but not the default*) becomes 12.10, and the capsule paragraph's ends and lengths change (report section 3.3); `atlas_shoulder.rs`'s capsule comment (5.02) likewise; the shoulder-girdle lab's worked example is unchanged on the atlas (its test passes with the stage on).
 - **When `head`, `origins` or `shaft` are flipped:** the joint-levers and whole-arm labs' quotes (`arm_part.rs` ×3, `arm.rs` worked example), the held-kilogram windows of `atlas_shoulder.rs` and Holzbaur's two model-own windows (report section 3.1).
+- **Book pass W9 (done, 2 December 2026):** done by D1; the flips listed have not happened.
 
 ## From tissue round 24 (ECRB in the default tissue arm; the fibres at the target's speed by default; the curl re-recorded; `reports/tissue-round24.md`)
 
@@ -3703,6 +3750,7 @@ For the book lane (not done here):
 - The stress file's size in `arm/whole-arm-3d.md` is the nine bodies' 8.6 MB with an estimate for the tenth; replace
   it when a stress file of the new recording is written.
 - A figure (optional): the ten bodies at the curl's end, ECRB highlighted.
+- **Book pass W9 (done, 2 December 2026):** energy-ledger.md and convergence.md checked: neither quotes the present curl's counts nor "nine bodies"; attachment.md's audit names the tenth body's tendon of origin. The stress file's size waits for a new stress file (not done).
 
 ## D1 — defaults round D1 (`[shaft_rims]` and the capsule stage of `[shoulder_sites]` on by default; `reports/defaults-d1.md`)
 
@@ -3718,6 +3766,7 @@ For the book lane (not done here):
 - The shoulder-girdle lab's step 4 (the capsule at the ends) is qualitative and its test passes; if a later pass quotes the capsule's torque at −80°, take it from the new curve (14.8 N·m at the model's −50°, report section 3.1).
 - `arm/limits.md` or `accuracy/disagreements.md` could add the capsule's stiffness under internal rotation at 90° of abduction (−8.26 N·m at 60°, against −0.34 before), which no check covers.
 - **When `head`, `origins` or `shaft` are flipped:** OM7's list stands.
+- **Book pass W9 (done, 2 December 2026):** shoulder-girdle "Check against measurement": 14.8 N·m at 50° outward and −8.26 N·m at 60° inward at 90° of abduction (−0.34 before), no check covering them; disagreements' capsule entry carries the −8.26.
 
 ## C1 — capsule round C1 (the shoulder capsule as a staged membrane; the capsule's end-range checks; `reports/capsule-c1.md`)
 
@@ -3731,6 +3780,7 @@ For the book lane (not done here):
 - `accuracy/disagreements.md` could list the lines' range failure beside the other shoulder disagreements.
 - The shoulder-girdle lab's step 4 (the capsule at the ends) quotes nothing numeric; if a pass quotes the capsule at 90° of abduction, use the lines' 13.5° range.
 - **If the membrane is ever made the default:** every quote of the capsule's moment, the sheet factor's rows in both chapters and the glossary's capsule entry change.
+- **Book pass W9 (done, 2 December 2026):** shoulder-girdle's earlier capsule paragraphs (*The capsule*, *Check*, *Built, but not the default*, *What this model leaves out*, the summary) point to the new section; limits: group 11 (the capsule's range), the count "Eleven groups", the calibrations row flagged, the Shoulder joint row; disagreements: a capsule entry (five tests).
 
 ## OM8 — own-mesh stage 8 (the shoulder's paths under the staged sites, the elbow's quotes, the set's blockers; `reports/ownmesh-stage8.md`)
 
@@ -3746,6 +3796,7 @@ For the book lane (not done here):
 - **When `arm_origins` is flipped** (model-own quotes; report section 3's table): `arm.rs` the elbow's strength step 16 % (17 %); the weight curl's worked example stops at its start, 7.1 N·m short, so the chapter's example takes a lighter weight or new quotes; `arm_catchup.rs` the bending moment beside the bodies (57.2 N·m pinned); `arm_part.rs` the elbow's bending at the model's size 67.00 (69.80) N·m, biceps long's force 340.1 (355.1) N, biceps short's lever −8.511 (−8.534) mm, the joint-levers chart's label ("46.7 mm, 16.58 N·m"), M1 0.54 (0.57) and the pair 0.53 / 0.86; `joints.rs` the real elbow's flexion levers.
 - With any stage flipped, the held-kilogram windows of `atlas_shoulder.rs` (model-own) take the stage's values (report section 4).
 - **On adoption of the set:** `atlas_arm.rs`'s triceps check becomes an honest failure (the default's pass is a fault pass, report section 5.2); the chapters that quote it as passing say so.
+- **Book pass W9 (done, 2 December 2026):** nothing to do until a flip; the triceps' fault pass written into disagreements, limits and evidence (with OM9).
 
 ## C2 — capsule round C2 (the shoulder capsule as a staged fibre-reinforced membrane; `reports/capsule-c2.md`)
 
@@ -3762,12 +3813,14 @@ For the book lane (not done here):
 - `arm/limits.md`'s list of failing comparisons could add the fibre membrane's two failing checks only if it counts staged models; it does not now (judged: leave it).
 - The glossary could gain *tension field*, *fibre-reinforced* and *transverse ratio* if a pass adds the capsule's membranes to the glossary.
 - Every number quoted is on the committed 72 × 18 mesh; converged values (report section 4) are 5.02 N·m at 54.7° and 4.53 N·m at rest. A chapter that quotes the converged values should say so.
+- **Book pass W9 (done, 2 December 2026):** glossary *fibre-reinforced membrane*, *transverse ratio*, *relaxed energy*; shoulder-girdle: the 72 × 18 mesh's numbers and the converged 5.02 N·m at 54.7° and 4.53 N·m at rest.
 
 ## GPU4 — the contact terms on the GPU (`reports/gpu4-contact-device.md`)
 
 - **`solving/linear-systems.md`, new subsection "Contact on the card"** (written in the lane): the bones' contact, the muscles kept apart and the filler's tethers on the card; 51,600 points read against the bones' grids and 9,300 planes an evaluation, about 60 and 200 pressing, about 900 tethered points; one byte per point back; the bones' and planes' energy, forces and blocks the CPU's to the last digit, the tethers' to the last digit of `tanh`, `exp`, `log1p`; on the curl's first 12 steps an assembly 40–54 ms instead of 70–83, an iteration 148–209 ms instead of 174–272 (10–25 % less); back to the CPU per iteration about 5 MB more (the blocks between bodies), out about 1 MB less. Base `95611bac`, 45 W, CPU contended. Re-check if the machine, the model or the back end changes.
 - `solving/two-runs.md` could add the kept-pair contact check's spread across runs (CPU 0.40–1.30 mm, GPU 0.40–1.23 mm over four bases): a failure of that check on one run is a stalled pressure update, not a property of the back end (report section 1).
 - No other chapter number changed.
+- **Book pass W9 (done, 2 December 2026):** two-runs.md: "A check that fails on one run" (CPU 0.40–1.30 mm, card 0.40–1.23 mm; 2 of 7 runs each).
 
 ## OM9 — own-mesh stage 9 (the shoulder's measured sites on by default; the olecranon's reach check; `reports/ownmesh-stage9.md`)
 
@@ -3782,6 +3835,55 @@ For the book lane (not done here):
 - **When `arm_origins` is flipped:** OM8's list stands unchanged (`arm.rs`, `arm_catchup.rs`, `arm_part.rs`, `joints.rs`, the weight curl's worked example; book pass "OM8").
 - **On adoption of the set:** `atlas_arm`'s olecranon-reach check is expected to pass (the mean olecranon 33.7 mm) and Murray's triceps check to fail; the chapters that quote the triceps check as passing should then say so.
 - The glossary could gain *fault pass* if a pass adds it.
+- **Book pass W9 (done, 2 December 2026):** whole-arm-1d: the deltoid's 7.6 mm labelled as read on the atlas's sites, not re-read; glossary *fault pass* (pointing to *pass from a fault*); shoulder-girdle's *Built, but not the default* on OM9/OM10's numbers (five wrong signs moving, four fixed; 0.57 / 1.08; the fibre band's failure); limits group 10; disagreements' shoulder entries.
+
+## OM10 — own-mesh stage 10 (Ackland's comparisons one by one; pectoralis major's trunk origins as fans; `reports/ownmesh-stage10.md`)
+
+**Done:**
+- **`muscle/whole-arm-1d.md`**: *Leverage at the shoulder* (eleven over 20 mm; pectoralis major middle 51 mm; the lower parts and latissimus 39 to 48 mm); two new paragraphs after it, *Each comparison on its own* (Ackland's angles and levers are glenohumeral, the scapulohumeral pulleys rode with the scapula, the trunk muscles' lines were modelled; six printed SDs; 16 of 34 within two) and *What changed in own-mesh stage 10*; *Strength at the shoulder* (1.05; pooled 1.10); the stretching run's stray (0.24°); the summary bullet.
+- **`arm/anatomy.md`**: the measured-sites paragraph (the trunk origins measured since stage 10), a new paragraph *What changed in own-mesh stage 10*, *Check against measurement* (eleven over 20 mm; sixteen within the spreads).
+- **`arm/scaling.md`**: the table's pulling-down column (1.21, 1.26, 1.14, 1.13, 1.30; mean 1.21) and M1's raising sideways (0.62); step 2 (1.13 to 1.30); *What the table shows* (eleven of 34).
+- **`arm/shoulder-girdle.md`** *Strength* and **`arm/limits.md`**'s shoulder bullet: 1.05 fixed, 1.06 and 1.08 moving, 1.10 and 1.15 pooled, Hughes 1.10 (0.61 to 1.52).
+
+**Still to do:**
+- `muscle/whole-arm-1d.md` *Leverage at the shoulder* still says the model's shoulder blade being fixed makes the comparison looser; since this round's reading that is true only of pectoralis major and latissimus dorsi (the new paragraph says so; the old sentence could be cut in a pass).
+- **When `arm_origins` is flipped:** OM8's list stands, but its strength-dependent values (fit-to-person, the held kilogram) sit on the fans now and must be re-read, not copied.
+- The glossary could gain *fan* (a muscle part drawn as several lines sharing its force) and *glenohumeral angle*.
+- **Book pass W9 (done, 2 December 2026):** whole-arm-1d: the fixed-blade sentence rewritten (true only of pectoralis major and latissimus dorsi); glossary *fan*, *glenohumeral angle*; disagreements and evidence: the moving-girdle test unlike, kept and flagged; the 18 single comparisons counted.
+
+## ST9 — soft-tissue round ST9 (the sleeve's twisted elbow band; the guard the faceting cannot meet; the membranous layer settled; `reports/soft-tissue-st9.md`)
+
+**Done:**
+- **`arm/skin-and-fat.md`**: a new closing section, *The sleeve untwisted, and the two fat layers in the arm (2 December 2026)*: the twisted band (125°, 24 triangles inside out, 64 wedges left out, the angles below the elbow; the skin's area 617 cm², was 698); why a guard between two faceted layers cannot hold at the arm's 8 mm (0.45 mm on a smooth ring; about 0.5 mm of slide breaches 50 μm; 491 of 505 crossings within their own faceting); `membranous:settled` (bonded through the first balance, then the deep fat tied on the superficial fat; 0.014 mm one way, 0.89 mm at hollows the other, within 0.1 mm of their depth); the forearm's rotation (1.37 / 0.012 mm, beyond the faceting 0.22; ST4's held planes 2.30 mm); the curl stopped after sixteen steps (3.4 times the iterations; about 21 h projected), no measured check of the skin run on the corrected sleeve, still staged.
+
+**Still to do (for the book lane):**
+- **Section 9** (*In the arm*) still gives the twisted sleeve's numbers: "2,112 triangles of skin (698 cm²) over 4,162 wedges of fat ... (270 cm³)". The fixed sleeve has 2,112 triangles, 616.8 cm², 4,224 wedges, 272.25 cm³ (0.17–8.65 mm). Its paragraph *The two fat layers in the arm* (ST8's first-balance numbers on the twisted sleeve) should point to the new section.
+- **Section 10** and the **Summary**'s last bullets ("In the arm's sleeve they still cross") should say: in the arm the layers stay together to the triangles' own error with `membranous:settled`, which is staged; the skin is still not a default (the curl, and the raw crossing at the 0.1 mm mark).
+- `arm/limits.md` ("Skin", "Fat"): the sleeve's faces are 7–8 mm triangles whose own bulge (0.45 mm on a smooth ring, up to 8 mm at ridges) bounds how well the two fat layers can be kept apart.
+- `solving/` could take the guard as a worked example: two faceted surfaces tied one way and guarded the other are over-constrained once they slide more than `2Rδ/h`; the master side should be the convex, stiffer one.
+- Readings by angle on the forearm's rings before ST9 (ST3/ST4's staged T-S11 lateral region below the elbow, the fat's side there) were read 125° off; no chapter quotes a forearm-ring reading by side, but a pass that finds one should drop it.
+- **Book pass W9 (done, 2 December 2026):** skin-and-fat section 9 (617 cm², 4,224 wedges, 272 cm³; ST8's paragraph pointed on), section 10 and the summary; limits' Skin and Fat rows; trust.md: the guard as a worked example ($2R\delta/h$ with R 35 mm, h 6.9 mm, δ 50 μm). No chapter quotes a forearm-ring reading by side (searched).
+
+## W9 (book pass for every round since W8: H2m–H2w, LG1, NV4, OM3–OM10, S1, T21–T24, ST2–ST9, R46a–R54a, E1–E4, Q2, J21–J28, D1, C1–C2, GPU1–GPU4; `reports/book-w9.md`)
+
+Written into the book on 2 December 2026, from `feature/accurate-arm-baseline` at `c694118b` (ST9 merged; `18d753c8` merged later, no content). Every number comes from a merged report or a committed build report; none was re-measured. *Derived* marks this lane's arithmetic. No chapter-number test reads a number changed here: the chapters with quote tests (`arm/anatomy.md`, `arm/scaling.md`, `arm/nerves.md`, `arm/vessels.md`, `joints/fitting-to-ct.md`) were not edited. Each round's disposition is the "Book pass W9" line at the end of its section above.
+
+**New or changed numbers, with their source** (for a later pass to pin):
+- `accuracy/disagreements.md`: the counts J25 1,555 / 51 / 144, J26 1,557 / 51 / 146, J27 1,560 / 54 / 149, J28 1,566 / 55 / 149, H2w 1,568 / 54 / 149, T22 1,570 / 57 / 150 (56 after a re-pin), ST7 1,571 / 56 / 151, T24 1,582 / 60 / 151, D1 1,583 / 59 / 151, C1 1,588 / 62 / 155, C2 1,588 / 64 / 158, OM9 1,588 / 65 / 158, **OM10 1,605 / 83 / 158**, ST9 1,590 / 65 / 158 (by addition 1,607 / 83 / 158) (each round's report, checks section). The 83 sorted by this lane from `tools/research/st9/out/workspace_failures.txt` and OM10 §5 (derived): 79 against measurement (wrist 10, CT 2, elbow 22, shoulder 28, hand 13, soft tissue 2, nerves 2), 3 tissue self-checks, the curl. The held long head 0.848 against 0.85 (T22 report, checks). LG1: 12.3 %, 150 % of 8.2 %; 1.59 N·m/° against 2.29 ± 0.57 (−1.23 SD) and 2.16 ± 0.88; 8.35–8.60 % at 139–140°; seated Roth secant 2.04 against 1.25–1.42 (LG1 §2.1–2.2). Olecranon reach 26.3 against 33.4 mm (men 34.2, SD 2.0; women 32.6, SD 3.4; range 28.0–36.4), −2.66 SD (OM9 §3; `atlas_arm::the_olecranons_reach_against_the_nine_multis_donors`). Shoulder: biceps short origin +4.5 mm (OM7's table, `shoulder_origins_against_the_delft_deposit_r54a`); Ackland four / eleven fixed, five / twelve moving (OM9 §2 table, OM10 §5); 16 pass and 18 fail, −38.2 against −33.6 mm (OM10 summary); subscapularis superior 0.39 (OM9 §2.2). Capsule: 53.9°, 13.5°, 8 of 12, 26 N·m, 37° at 30°, 5.4 N·m, 37° (C1, C2); −8.26 N·m (D1 §3.1). Rigs (J25/J27, as in `joints/real-elbow.md`'s table): 80.6 %, 65.3 % (61 / 54 %), 1.34 / 0.72, 1.53 / 0.79, 76.6 %, 8 of 12, 71.4 %; Solitro 1.35° on J23's dish (J23 §2.4); Geyer +2.77 / −2.01 and +0.5 / −0.1 mm, the three studies 0.4–1.8 mm behind (J24 §2.1, J25 summary).
+- `arm/limits.md`: the same; item 5's 136° / 140° / 10.0 % (real-elbow's text, LG1); item 6's 23 % braced and 29 % held, Di Domizio 23.1 % against 23.9 % (disagreements' H2s and H2v entries); rest 51.3° (−2.17 SD), 0.705 N·m/rad (J25 summary); curl 26.0 %, 438 N (E4); tissue curl 0.09°, 1.20°, −14.7 N·m (T24); Bottlang 91.5°, 86.7°, 84.0° against 94.6 ± 3.8°; carrying angle −1.9° against 14.2 ± 3.9° (disagreements, J27); forearm axis 82.8° against 93.65 ± 4.73° (J28).
+- `joints/passive-elbow.md`: the stop 1.4° (J25 §3.2 table; −0.51 SD against 3.85 ± 4.85°, derived), bone 2.19°, cartilage +1.23° (J25 §2.1, re-fits table); rest 51.3° (−2.17 SD) and 0.705 N·m/rad (−1.04 SD) (J25; SDs derived from 73 ± 10 and 1.06 ± 0.34); E4's 438 N.
+- `joints/surfaces.md` (from `models/arm/elbow-seated-report.md`): dish 20.6 mm, 2.00 mm deep, 17.71 mm across, 3.2°, 0.66 mm, slide 1.16 mm; capitellum +0.33 / +0.68 mm (−1.61 / +3.27 before), axis 0.40 mm from the head, 82.7°, 0.3 mm; J26 +0.35 / +0.31 mm, 0.47 mm, 2.2 mm, 82.0 ± 3.9°, 86.0 ± 3.2° (J26 summary).
+- `joints/forearm-rotation.md`: 1.04 + 1.28 = 2.32 mm (J25 §2.1 re-fits table; 1.04 derived); the mean bones' distal point 0.15 / 0.0 mm, T4k 21 % (OM4a table and summary).
+- `arm/bone-shapes.md`: stage 4a's 1 / 1 / 17 / 3, 91.5° / 86.9°, 11.8°, 8.5 mm, −4.4 SD, −2.27 ± 1.17 mm, 15 of 17 (OM4a summary).
+- `arm/shoulder-girdle.md`: 0.57 / 1.08, 1.10, 0.75 / 1.15 (its own *Strength* paragraph, OM10); five and four wrong signs, twelve over 20 mm (OM9, OM10); 0.39 (OM9 §2.2); the atlas-site figures 0.55 / 1.03, 1.07, 0.72 / 1.09 (its *Strength* paragraph); 14.8 N·m and −8.26 against −0.34 N·m (D1 §3.1); C2's 5.80 → 5.02 N·m and 5.40 → 4.53 N·m, about 1.3° (C2 §4).
+- `arm/skin-and-fat.md`: 617 cm², 4,224 wedges, 272 cm³ (ST9 §2); the 0.9 mm crossing (ST9's own section).
+- `solving/two-runs.md`: GPU1 0.43° / 0.46 N·m / 21.6 N / 0.043 against 0.37° / 0.85 / 27.5 / 0.060 (GPU1 §2.3); GPU2 0.70° / 0.85 / 42.7 / 0.095 against 0.83° / 0.95 / 37 / 0.086 (GPU2 §2.3 table); GPU3 0.61° / 0.60 / 40.3 / 0.037 against 0.41° / 0.64 / 45 / 0.047 (GPU3's table); GPU4 2 of 7, 1.30 / 1.04 / 1.23 / 0.91 mm, 0.40–1.30 and 0.40–1.23 mm (GPU4 §1).
+- `solving/trust.md`: $s(h-s)/2R$, R 35 mm, h 6.9 mm, 50 μm, about 0.5 mm, and 0.45 mm (ST9 §3).
+- `muscle/retinacula.md`: 19.8 N·m against 11.1 (3.66), +2.36 SD (`arm/carpus.md`'s E2 values).
+- `arm/fingers.md`: T-G1 337 N, −0.49 SD; 337 − 204 N; 47 % (H2r, H2s, H2t).
+- `muscle/ligaments.md`: 42.7 N/mm (LG1). `tissue/muscle-3d.md`: S1 §4.3's 0.968 / 0.711, 1.096 / 0.548, 0.783 / 0.835; T22's 0.848. `muscle/force-length.md`: 22 % (T22), 39 and 48 of 72 (H2w). `solving/damping.md`: 1.0–1.1 s, 1.2–1.3 times (ST5). `tissue/fibres.md`: 3.7 kPa in 2.4–6.5, 1.4 in 1.1–3.4 (ST5; `muscle_transverse_swe.rs`).
+
+**Not done** (needs a run, or a report that does not exist): the 2 kg curl's tendon forces in `arm/grasp.md` after H2s (labelled dated); the deltoid's 7.6 mm after OM9 (labelled); passive-elbow's surveys (labelled M1's); the stress file's size after T24; the optional figures of J27 and J28.
 
 ## SOLVE1 — fewer Newton iterations (`reports/solve1-fewer-iterations.md`)
 

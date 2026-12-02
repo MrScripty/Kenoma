@@ -10,6 +10,8 @@
 
 **Assembly** — building the stiffness matrix and the forces of every brick for one shape; one of the units in which the solver's work is counted.
 
+**Back end** — the part of the program that does the arithmetic of a solve; the simulator has one on the CPU and one on an NVIDIA graphics card.
+
 **Backward Euler** — the stepping rule that advances the state using the rates at the end of the step; each step means solving an equation for the new state.
 
 **Block preconditioner** — a preconditioner for a system with two kinds of unknowns, such as moves and pressures, that treats each kind with its own rough solve.
@@ -59,6 +61,8 @@
 **Frame-quantity** — one recorded quantity, such as the elbow's angle or one muscle's pull, at one recorded instant of a run.
 
 **Free tendon** — the part of a tendon beyond the muscle's belly, from the last fibres to the bone.
+
+**Gauss–Newton stiffness** — the part of a stiffness matrix that keeps only the first derivatives of a contact's geometry; on a faceted surface it leaves out the folds at the triangles' edges.
 
 **Gauss–Seidel** — an iteration that visits the corners in turn and moves each to where the forces on it balance, with its neighbours held where they are at that moment.
 

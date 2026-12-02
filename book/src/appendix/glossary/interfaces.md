@@ -54,6 +54,8 @@
 
 **Fibre family** — a set of parallel fibres in a material, described by one direction and one fibre law.
 
+**Fibre-reinforced membrane** — a sheet whose tissue is stiffer along one family of fibres than across it, as the shoulder capsule's bands are.
+
 **Footprint** — the patch of bone over which a tendon or ligament attaches.
 
 **Gauss points** — the two places on an edge at which a reading is taken, each standing for half the edge, placed so that the two readings add up a straight line, or the product of two straight lines, exactly over the edge; the sample points of the chapter on elements, on a line.
@@ -89,6 +91,8 @@
 **Reach** — the distance d̂ beyond which the barrier does nothing; touching surfaces are held between zero and d̂ apart.
 
 **Reading** — a place on a face where the gap between two surfaces is measured, with the share of the face it stands for.
+
+**Relaxed energy** — the least energy a sheet could have over every pattern of wrinkles too small to see; the skin's energy, so that a compressed direction stores nothing.
 
 **Resultant** — a force or moment that the material on one side of a cut exerts on the other, added up over the whole cut.
 
