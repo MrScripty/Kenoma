@@ -1,0 +1,27 @@
+The committed model (the check; the builder prints 28.8 / 26.3 / 23.2 / 18.6 / 16.7 mm):
+  0 deg 28.8  30 deg 26.3  60 deg 23.3  90 deg 18.8  120 deg 15.5  (trochlea floor 12.1 mm)
+  reference flexion 12.0 deg; the donors' projected reading on it 17.7 deg; insertion 0.13 mm from the ulna's samples
+Calibrated (each donor's flexion less 5.7 deg), sexes weighted equally (mm):
+    0 deg: equal weights 33.5; range 27.9-37.7
+   30 deg: equal weights 32.8; range 27.7-35.6; above Murray's top 8 of 9
+   60 deg: equal weights 25.9; range 23.1-29.3; above Murray's top 6 of 9
+   90 deg: equal weights 18.1; range 17.2-19.1; above Murray's top 0 of 9
+  120 deg: equal weights 16.5; range 14.0-18.2; above Murray's top 0 of 9
+
+Donor, sex, age, flexion in the scan, olecranon beyond the head's top (stage 1), reach + half the tendon:
+  004 F 56 y    13.6 deg  29.4 mm  0: 33.7  30: 35.7  60: 31.0  90: 19.9  120: 15.7
+  005 M 65 y    10.0 deg  28.2 mm  0: 32.7  30: 32.2  60: 25.0  90: 17.9  120: 17.5
+  006 M 55 y    18.8 deg  32.4 mm  0: 34.6  30: 34.7  60: 27.6  90: 20.4  120: 17.9
+  007 F 55 y    22.0 deg  27.2 mm  0: 27.6  30: 28.0  60: 24.3  90: 18.9  120: 14.0
+  008 F 62 y     9.1 deg  31.5 mm  0: 34.3  30: 34.6  60: 28.9  90: 20.8  120: 17.2
+  009 M 44 y    12.5 deg  30.1 mm  0: 35.3  30: 35.5  60: 28.9  90: 20.3  120: 18.2
+  010 F 44 y    15.9 deg  27.9 mm  0: 30.6  30: 31.9  60: 27.8  90: 19.3  120: 14.9
+  011 M 46 y    14.0 deg  30.9 mm  0: 33.0  30: 32.0  60: 25.0  90: 18.4  120: 16.1
+  012 M 39 y    10.0 deg  30.1 mm  0: 37.2  30: 36.4  60: 29.2  90: 19.9  120: 17.8
+
+By sex and with the sexes weighted equally (mean (SD), mm), against Murray's ten arms:
+    0 deg: men 34.6 (1.8, n 5), women 31.5 (3.1, n 4); equal weights 33.0; range 27.6-37.2
+   30 deg: men 34.2 (2.0, n 5), women 32.6 (3.4, n 4); equal weights 33.4; range 28.0-36.4; Murray 17.1-28.0, donors above its top: 9 of 9
+   60 deg: men 27.1 (2.0, n 5), women 28.0 (2.8, n 4); equal weights 27.6; range 24.3-31.0; Murray 18.0-25.6, donors above its top: 6 of 9
+   90 deg: men 19.4 (1.1, n 5), women 19.7 (0.8, n 4); equal weights 19.6; range 17.9-20.8; Murray 15.0-20.5, donors above its top: 1 of 9
+  120 deg: men 17.5 (0.8, n 5), women 15.5 (1.4, n 4); equal weights 16.5; range 14.0-18.2; Murray 10.7-19.0, donors above its top: 0 of 9
