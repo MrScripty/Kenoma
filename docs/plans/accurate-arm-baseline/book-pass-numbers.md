@@ -3782,3 +3782,16 @@ For the book lane (not done here):
 - **When `arm_origins` is flipped:** OM8's list stands unchanged (`arm.rs`, `arm_catchup.rs`, `arm_part.rs`, `joints.rs`, the weight curl's worked example; book pass "OM8").
 - **On adoption of the set:** `atlas_arm`'s olecranon-reach check is expected to pass (the mean olecranon 33.7 mm) and Murray's triceps check to fail; the chapters that quote the triceps check as passing should then say so.
 - The glossary could gain *fault pass* if a pass adds it.
+
+## OM10 — own-mesh stage 10 (Ackland's comparisons one by one; pectoralis major's trunk origins as fans; `reports/ownmesh-stage10.md`)
+
+**Done:**
+- **`muscle/whole-arm-1d.md`**: *Leverage at the shoulder* (eleven over 20 mm; pectoralis major middle 51 mm; the lower parts and latissimus 39 to 48 mm); two new paragraphs after it, *Each comparison on its own* (Ackland's angles and levers are glenohumeral, the scapulohumeral pulleys rode with the scapula, the trunk muscles' lines were modelled; six printed SDs; 16 of 34 within two) and *What changed in own-mesh stage 10*; *Strength at the shoulder* (1.05; pooled 1.10); the stretching run's stray (0.24°); the summary bullet.
+- **`arm/anatomy.md`**: the measured-sites paragraph (the trunk origins measured since stage 10), a new paragraph *What changed in own-mesh stage 10*, *Check against measurement* (eleven over 20 mm; sixteen within the spreads).
+- **`arm/scaling.md`**: the table's pulling-down column (1.21, 1.26, 1.14, 1.13, 1.30; mean 1.21) and M1's raising sideways (0.62); step 2 (1.13 to 1.30); *What the table shows* (eleven of 34).
+- **`arm/shoulder-girdle.md`** *Strength* and **`arm/limits.md`**'s shoulder bullet: 1.05 fixed, 1.06 and 1.08 moving, 1.10 and 1.15 pooled, Hughes 1.10 (0.61 to 1.52).
+
+**Still to do:**
+- `muscle/whole-arm-1d.md` *Leverage at the shoulder* still says the model's shoulder blade being fixed makes the comparison looser; since this round's reading that is true only of pectoralis major and latissimus dorsi (the new paragraph says so; the old sentence could be cut in a pass).
+- **When `arm_origins` is flipped:** OM8's list stands, but its strength-dependent values (fit-to-person, the held kilogram) sit on the fans now and must be re-read, not copied.
+- The glossary could gain *fan* (a muscle part drawn as several lines sharing its force) and *glenohumeral angle*.
