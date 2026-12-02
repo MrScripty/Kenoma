@@ -3782,3 +3782,15 @@ For the book lane (not done here):
 - **When `arm_origins` is flipped:** OM8's list stands unchanged (`arm.rs`, `arm_catchup.rs`, `arm_part.rs`, `joints.rs`, the weight curl's worked example; book pass "OM8").
 - **On adoption of the set:** `atlas_arm`'s olecranon-reach check is expected to pass (the mean olecranon 33.7 mm) and Murray's triceps check to fail; the chapters that quote the triceps check as passing should then say so.
 - The glossary could gain *fault pass* if a pass adds it.
+
+## ST9 — soft-tissue round ST9 (the sleeve's twisted elbow band; the guard the faceting cannot meet; the membranous layer settled; `reports/soft-tissue-st9.md`)
+
+**Done:**
+- **`arm/skin-and-fat.md`**: a new closing section, *The sleeve untwisted, and the two fat layers in the arm (2 December 2026)*: the twisted band (125°, 24 triangles inside out, 64 wedges left out, the angles below the elbow; the skin's area 617 cm², was 698); why a guard between two faceted layers cannot hold at the arm's 8 mm (0.45 mm on a smooth ring; about 0.5 mm of slide breaches 50 μm; 491 of 505 crossings within their own faceting); `membranous:settled` (bonded through the first balance, then the deep fat tied on the superficial fat; 0.014 mm one way, 0.89 mm at hollows the other, within 0.1 mm of their depth); the forearm's rotation (1.37 / 0.012 mm, beyond the faceting 0.22; ST4's held planes 2.30 mm); the curl stopped after five steps (3.3 times the iterations; about 21 h projected), no measured check of the skin run on the corrected sleeve, still staged.
+
+**Still to do (for the book lane):**
+- **Section 9** (*In the arm*) still gives the twisted sleeve's numbers: "2,112 triangles of skin (698 cm²) over 4,162 wedges of fat ... (270 cm³)". The fixed sleeve has 2,112 triangles, 616.8 cm², 4,224 wedges, 272.25 cm³ (0.17–8.65 mm). Its paragraph *The two fat layers in the arm* (ST8's first-balance numbers on the twisted sleeve) should point to the new section.
+- **Section 10** and the **Summary**'s last bullets ("In the arm's sleeve they still cross") should say: in the arm the layers stay together to the triangles' own error with `membranous:settled`, which is staged; the skin is still not a default (the curl, and the raw crossing at the 0.1 mm mark).
+- `arm/limits.md` ("Skin", "Fat"): the sleeve's faces are 7–8 mm triangles whose own bulge (0.45 mm on a smooth ring, up to 8 mm at ridges) bounds how well the two fat layers can be kept apart.
+- `solving/` could take the guard as a worked example: two faceted surfaces tied one way and guarded the other are over-constrained once they slide more than `2Rδ/h`; the master side should be the convex, stiffer one.
+- Readings by angle on the forearm's rings before ST9 (ST3/ST4's staged T-S11 lateral region below the elbow, the fat's side there) were read 125° off; no chapter quotes a forearm-ring reading by side, but a pass that finds one should drop it.

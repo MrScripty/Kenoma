@@ -58,3 +58,14 @@ t 0.015: q 19.90° target 20.00°, moment 0.515 (line 2.230), 2 solves 170 its, 
 t 0.020: q 19.83° target 20.00°, moment 0.894 (line 2.932), 2 solves 159 its, tissue kinetic 1.276e-3 J
 t 0.025: q 19.75° target 20.00°, moment 1.296 (line 3.656), 3 solves 177 its, tissue kinetic 1.190e-3 J
 == stopped by hand (PID 75443) at t 0.025 s of the curl (5 steps after the turn to 20°, 732 iterations, about 3.8 min a step against ST8's 43 s): at this rate the curl's 340 steps would take about 21 h on the shared CPU (2026-12-02T14:22:47Z)
+t 0.030: q 19.65° target 20.00°, moment 1.671 (line 4.387), 3 solves 149 its, tissue kinetic 1.214e-3 J
+t 0.035: q 19.54° target 20.00°, moment 2.061 (line 5.115), 3 solves 304 its, tissue kinetic 1.232e-3 J
+t 0.040: q 19.43° target 20.00°, moment 2.672 (line 5.825), 3 solves 258 its, tissue kinetic 1.295e-3 J
+t 0.045: q 19.31° target 20.00°, moment 3.110 (line 6.498), 2 solves 150 its, tissue kinetic 1.207e-3 J
+  t 0.050: q 19.19°; membranous layer: largest slip 10.90 mm; held planes' drift 0.000 mm, 0 unpaired; crossed 1.367 mm (superficial through deep) and 0.018 mm (deep through superficial); beyond each node's own faceting 0.332 and 0.004 mm — FAULT (read in 0.1 s)
+t 0.050: q 19.19° target 20.00°, moment 3.501 (line 7.118), 2 solves 167 its, tissue kinetic 8.480e-4 J
+t 0.055: q 19.08° target 20.00°, moment 3.913 (line 7.676), 2 solves 184 its, tissue kinetic 8.020e-4 J
+t 0.060: q 18.97° target 20.00°, moment 4.291 (line 8.161), 2 solves 168 its, tissue kinetic 7.066e-4 J
+t 0.065: q 18.87° target 20.00°, moment 4.647 (line 8.566), 2 solves 103 its, tissue kinetic 6.828e-4 J
+t 0.070: q 18.77° target 20.00°, moment 4.910 (line 8.886), 2 solves 143 its, tissue kinetic 5.766e-4 J
+t 0.075: q 18.69° target 20.00°, moment 5.147 (line 9.119), 1 solves 107 its, tissue kinetic 7.780e-4 J
