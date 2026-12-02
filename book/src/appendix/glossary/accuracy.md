@@ -2,7 +2,7 @@
 
 **27-node brick** — a brick with three nodes along each direction (corners, edge middles, face middles and centre), whose weights are products of quadratic weights.
 
-**Aggregate** — a brick wholly inside an embedded body together with the cut bricks at the surface whose outer corners are tied to it.
+**Aggregate** — a brick wholly inside an embedded body together with the cut bricks at the surface whose outer corners are tied to it; since lane S1 each aggregate keeps one volume ratio, so one volume rule.
 
 **Artefact (of a model)** — a result that comes from how the model is built rather than from the anatomy it stands for, such as flexor carpi ulnaris's lever flipping because the pisiform was carried on the wrong bone.
 
