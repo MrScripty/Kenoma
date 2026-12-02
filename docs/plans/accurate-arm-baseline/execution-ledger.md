@@ -4295,7 +4295,7 @@ Branch `worktree-agent-aa21f706f7b087ee3` from `main`, fast-forwarded to `featur
   - clippy (`biomech`, `biomech_arm`, `biomech_labs`, `arm_builder`, all targets, `-D warnings`) clean;
   - `arm_builder --check` and `--volume --check` pass;
   - `sources.py check` 2,630 ok;
-  - `book/build.sh` and labcheck: see the report.
+  - `book/build.sh` and labcheck 113 laboratories, 0 failed.
   - The tissue model is not reached (`tissue.json`, `elbow.json` unchanged).
 - **Records:** `data-requests.md` 1.J24; `book-pass-numbers.md` "J24"; roadmap (elbow cartilage row); `reference/sources/joints-j24.toml` (`oki2019`, `vanloon2025`, `schamberger2024`, `sandman2016`, `vieider2026`); register `seated.radial_play.*`.
 
@@ -4970,3 +4970,18 @@ Branch `worktree-agent-abd8039ade2e6e029`, fast-forwarded to `feature/accurate-a
 - **The staged skin curl:** `TISSUE_SOFT=skin,membranous:settled`, defaults otherwise: first balance 482 s (overlap 5.01 mm with bone, the sleeve's), turned to 20° in 1,876 s (685 without the skin); 1.378 / 0.015 mm at t 0 (0.066 / 0.007 beyond the faceting); then 16 of about 340 steps at 2,586 iterations (768 without the skin), about 3.8 min a step: stopped, about 21 h projected. **Stopping it, another lane's `tissue_lift` process (PID 75443, about 12:53–14:23 UTC) was stopped by mistake** (found by the shared binary name); this run went on beside the round's later checks until stopped by its verified PID. The claim, contacts over the motion and work balance not reached; T-A5, T-S11, T-B1, T-A6 and the passive moment not run on the fixed sleeve. **The skin stays staged.**
 - **Checks:** after merging the base (`731199a3`: own-mesh 8–9, GPU4, C2) the settled first balance and 12° re-run the same to the digit. Workspace (measure): **1,590 passed, 65 failed, 158 ignored** (own-mesh 9: 1,588 / 65 / 158); +2 passes are the round's new tests (`the_forearms_rings_start_from_the_upper_arms_anterior`, `a_layer_bodys_slides_are_removed_and_paired_again`); the 65 failures are the base's kinds (none builds the sleeve). Clippy (`biomech`, `biomech_arm`, all targets, `-D warnings`) clean; `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,658 ok; book built; labcheck 113, 0 failed. Own-mesh stage 10 merged after (`351a8772`, no tissue file): clippy and the two new tests again clean and passing; the workspace not re-run.
 - **Records:** chapter `arm/skin-and-fat.md` (new closing section); roadmap; book pass; `data-requests.md` 1.ST9. No new sources.
+
+## 2026-12-02 — Book lane W9: every round since W8 in the book
+
+Branch `worktree-agent-a96938613838c1dc2` from `feature/accurate-arm-baseline` at `c694118b` (ST9 merged; `18d753c8` merged, no content). Report: `reports/book-w9.md`. No helper. Chapters, glossary and records only; no model value, code or test changed.
+
+- **Scope:** the items every round since W8 left (H2m–H2w, LG1, NV4, OM3–OM10, S1, T21–T24, ST2–ST9, R46a–R54a, E1–E4, Q2, J21–J28, D1, C1–C2, GPU1–GPU4); each section of `book-pass-numbers.md` since W8 ends with a "Book pass W9" line.
+- **Counts:** `disagreements.md` brought to own-mesh stage 10's **1,605 / 83 / 158** (79 against measurement, sorted by region; three tissue self-checks; the curl), with entries for the shoulder's measured sites, the capsule's range, LG1's bundle and the olecranon's reach; `limits.md` to eleven groups.
+- **Joints:** `surfaces.md` (J23's dish, J25's seat, J26's capitellum), `forearm-rotation.md` (2.32 mm; the mean bones' axis), `passive-elbow.md` (J25: stop 1.4°, rest 51.3°, 0.705 N·m/rad; the tissue's curve since T21), `real-elbow.md` (Bottlang's medial angle; atlas-specific fits; stale seated passages).
+- **Other chapters:** `evidence.md` (like-for-like cases, fault passes, "When the method itself is wrong"), `shoulder-girdle.md` (C1/C2 pointers, D1, OM9/OM10 numbers), `skin-and-fat.md` (ST9), `two-runs.md` (the graphics card's runs against the CPU's spread), `trust.md` (faults caught before readings), `bone-shapes.md` (stage 4a), and smaller edits in thirteen more.
+- **Contradicted claims fixed:** eleven, listed in the report, section 2 (the test or report won each time).
+- **Glossary:** 35 new terms; *aggregate* and *clearance* updated.
+- **Not done:** the grasp curl's tendon forces after H2s (labelled dated; no report prints them), the deltoid's 7.6 mm after OM9 (labelled), passive-elbow's surveys (labelled M1's), the stress file's size, J27/J28's optional figures.
+- **Pins:** none moved; no chapter a quote test reads was edited.
+- **Checks:** `sources.py check` 2,658 ok; `./book/build.sh` (own `target/`, `-j 2`, `nice`) built with its usual warnings (mdbook-katex's version, the `<run>` tag in the sources page, the search index's size), no KaTeX error, the new anchors resolve; labcheck 113 laboratories, 0 failed. Workspace tests not run (a writing lane).
+- **Records:** `book-pass-numbers.md` "W9".
