@@ -117,7 +117,7 @@ Of the 85 rows, 48 cite a registered source; the other 37 rest on a judgement re
 
 **Tested.** Two blocks are sheared along a shared face by a slider. Bonded, the interface holds the slider back with 0.0408 N; with loose tissue's shear, 0.0296 N, below its limit of 0.06 N; frictionless, $3 \times 10^{-12}$ N. Each law gives the same answer as the shared surface built alone to within $10^{-9}$. Bonded on its lower half only, the face holds 0.87 as much as bonded over the whole.
 
-**In the arm.** None of this changes the default arm. Its nine bodies keep contact on all 36 of their pairs, and its definition lists no pair law. The laws come into use only when a forearm body is staged. So far one has been: extensor carpi radialis brevis, which slides under the body of extensor carpi radialis longus by rule 5 ([Line muscles beside tissue bodies](../solving/line-and-tissue.md)).
+**In the arm.** The elbow's nine bodies keep contact on all 36 of their pairs, and their own definition lists no pair law. The laws come in with the forearm's bodies. So far there is one: extensor carpi radialis brevis, which slides under the body of extensor carpi radialis longus by rule 5 ([Line muscles beside tissue bodies](../solving/line-and-tissue.md)). It was staged until its 2 kg curl met every check, and since 1 December 2026 it is part of the default arm, so that pair's law is the first in use by default.
 
 ## Check against measurement
 

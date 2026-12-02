@@ -829,7 +829,9 @@ fn export_the_recorded_curl_for_a_web_viewer() -> TestResult {
             "description": header.description,
             "arm": header.arm,
             "lattice_spacing_m": header.lattice_spacing,
-            "muscle_triangles": "models/arm/tissue.json",
+            // Tissue round 24: the default tissue is `tissue.json`'s nine
+            // bodies and the forearm bodies on by default.
+            "muscle_triangles": ["models/arm/tissue.json", "models/arm/tissue-forearm.json"],
         },
         "world": {
             "units": "metres",

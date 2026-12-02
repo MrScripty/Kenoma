@@ -4789,3 +4789,30 @@ Branch `worktree-agent-a4821ae7cb0a86bf1`, fast-forwarded to `feature/accurate-a
   - after merging `95611bac`: default 1,577 / 59 / 151; **`shoulder-capsule` 1,577 / 59 / 151, no verdict changed.**
 - **Checks** (before and after merging `95611bac`, ST7 and GPU3; conflicts in the ledger and book pass, both kept): `arm_builder --check` and `--volume --check` pass; the four variants build; `collect_fits.py --check` passes; clippy (`arm_builder`, `biomech_arm`, all targets) clean; `sources.py check` 2,651 ok; book built; labcheck 113, 0 failed. Proofs not touched. The nested baseline worktree `local/om7/base` was removed unused.
 - **Records:** chapters `arm/anatomy.md` (measured sites, staged), `arm/shoulder-girdle.md` (the capsule's ends); `book-pass-numbers.md` "OM7"; `data-requests.md` 1.OM7; roadmap (own-mesh stage 7). No new registry entries.
+
+## 2026-12-01 — Tissue round 24: ECRB in the default tissue arm; the fibres at the target's speed by default; the curl re-recorded
+
+Lane T (`reports/tissue-round24.md`), a defaults slice. Base `b2de9049` (tissue round 22), merged at the end with
+`da69f46c` (own-mesh stage 5, T2's probes, R54a, ST7) and `c8d67ea4` (GPU3, own-mesh stages 6 and 7). 45 W, shared machine, cargo `-j 2`, one run at a time; costs
+by counts.
+- **Base, by name:** 1,571 passed, 56 failed, 150 ignored (the 56 named in the report, section 6).
+- **ECRB on by default:** `tissue-forearm-spec.toml` `on_by_default = true`; the builder writes `on_by_default` into
+  `tissue-forearm.json` (the body byte for byte T22's); `TissueDefinition::atlas()` = `tissue.json`'s nine + the
+  forearm bodies on by default + their pair law; `with_staged` replaces a body or law already present. Every reader
+  of the default tissue reads `atlas()`. The labelled volume's bodies and the variants stay nine (owner question).
+- **Fibres at the target's speed by default:** `Tracking::critically_damped` sets it;
+  `with_fibres_at_the_joint_speed()` restores the old reckoning. No measured verdict changed; failing measured tests
+  that use the controller print the same values (held poses) or values within their quoted digits.
+- **Re-pinned (model-own, with comments):** body and line counts (10, 21), the default tissue's volume (713.3 cm³),
+  `beside-the-bodies` (58.1 / 6.4 N·m at 110°, 25.9 / 2.3 at 20°), the fast lifts of `weight-curl` (1.42 J, 0.48°)
+  and `reach-task` (0.33°), the real elbow curl's tracking errors and steps (0.022° / 0.019°, 886 / 1,965; the test
+  still fails on the cartilage's 25.96 % overlap, as before), the replay's ten bodies (test renamed).
+- **The default curl re-recorded (CPU), MET with every check:** 0.09° off, peak 110.1°, stray 1.20° (lead-in 1.38°);
+  contact 0.40 / 0.68 / 0.70 mm (ECRL in ECRB at 1.25 s); work +0.0001 J; energy ledger closes (residual −0.317 J = the unbalanced forces' work; a second run with `ledger` wrote the recording byte for byte); 18,166
+  iterations, 1,027 searches, 40,081 factorisations (T22 D: 19,602, 1,055, 42,782); BA/BL 1.31, BR/BL 0.76 (as D);
+  relaxed triceps lateral 46.3 N (line 9.5; D 42.5), long 9.8 (5.7), medial 7.3 (6.1); ECRB 0.034, 6.0 N (line 5.7).
+- **Workspace after** (merged with `da69f46c`): 1,573 passed, 56 failed, 151 ignored; **the same 56 failures by name as the base**. Seven tests failed with the changes and pass after model-own re-pins (listed in the report); one renamed (the replay's); the merge brought two new passes and one ignored. After merging `c8d67ea4` (GPU3, own-mesh 6–7): 1,582 / 60 / 151, the four new failures the merged lanes' new tests (the staged rim rule's continuity test, three staged shoulder-site tests); the 56 print as before.
+- **Checks:** `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,651 ok; clippy (five crates, all targets, `-D warnings`) clean; rustfmt clean on this round's files; book built; labcheck 113, 0 failed (each re-run after the second merge, the same).
+- **Records:** chapters (whole arm 3-D, muscle 3-D, line muscles beside the bodies, inertia, interface laws, moment
+  arms, load sharing, whole arm 1-D, real elbow, disagreements, limits), README's stage 5 row; book pass; roadmap;
+  `data-requests.md` 1.T24. No new sources.

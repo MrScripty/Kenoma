@@ -939,6 +939,16 @@ All listed, not sent. R54a's requests (1.R54a) stand; these are what the build a
 | medium | The coracoid's tip and the conjoint tendon's centre against AA, TS and AI on CT, by sex | The deposit's three men put the short head 9.5 mm below AA; the atlas coracoid has no bone there (the site lands 9.5 mm from its place, z +4.5); a sexed CT sample would say whether the atlas coracoid or the three men are atypical | OM7 3.3 | literature search |
 | medium | Dekker TJ et al. (2020) (`dekker2020`), full text (kept from 1.R54a) | The clock face's definition behind every staged capsule end; abstract-only values are on the gap list | OM7 2.3 | library; authors |
 
+### 1.T24 From tissue round 24 (ECRB in the default tissue arm; the fibres at the target's speed by default; `tissue-round24.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | DOI | What it would give us | Report | Route |
+|---|---|---|---|---|---|
+| high | New measurement (or a source found by search): surface or fine-wire EMG of ECRB and ECRL, beside biceps, brachialis and brachioradialis, during a hand-held 2 kg curl to about 110° and its hold, forearm free to turn, normalised to MVC, women and men reported apart | | A test of the bodies' activations in the curl's own task: the model's ECRB ends at 0.034 and ECRL at 0.135, the controller's numbers with nothing measured to hold them against | T24 5 | literature search, then an EMG laboratory |
+| high | New measurement: ECRB's and ECRL's humeral footprints in female arms, in `bernholt2020`'s frame (proximal point, centroid, area, against the lateral epicondyle) | | The women's half of the default's ECRB origin, which rests on ten male arms (`bernholt2020`; the female half recorded as missing, not filled) | T24 1 | an anatomy or sports-medicine group |
+| medium | New measurement: the shear between ECRB and ECRL as the wrist and elbow move, by ultrasound speckle tracking, in living adults of both sexes | | Whether the two extensors slide on loose tissue as the model's interface law (`tissue-interfaces.toml` rule 5) assumes; no slide between two muscles of the arm has been measured | T24 1 | a musculoskeletal ultrasound group |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

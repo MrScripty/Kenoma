@@ -1596,25 +1596,29 @@ fn the_real_elbow_curls_the_weight_like_the_hinged_arm_and_the_energy_adds_up() 
     // times the weight, 168 N holding (8.6 times), 10.194 J and 18.2 mJ.
     // The overlap, 26.0 %, is still past
     // `DEEPEST`.
+    // Tissue round 24 (the controller reckons the fibres at the target's
+    // speed by default, leaving their damping on the error; the model's own
+    // values, re-pinned, 2026-12-01): before it 0.023° and 0.020°, 881 and
+    // 1980 steps; every other quote unchanged to its digits.
     const GRASPED: [(&str, f64); 24] = [
         (
             "hinged arm: largest departure from the wanted bend, °",
-            0.023,
+            0.022,
         ),
         (
             "real elbow: largest departure from the wanted bend, °",
-            0.020,
+            0.019,
         ),
         ("hinged arm: bend at the end, °", 110.0),
         ("real elbow: bend at the end, °", 110.0),
         ("hinged arm: fibre work, J", 10.854),
         ("real elbow: fibre work, J", 10.908),
-        ("hinged arm: time steps", 881.0),
+        ("hinged arm: time steps", 886.0),
         // Hand H2j: 2,215 until the grasp's knuckle pulleys' turn windows
         // were centred on the tendons' own end points; every other number
         // here is unchanged to its quoted digits, so the 15 fewer adaptive
         // steps are rounding in the wrap's turn (re-pinned).
-        ("real elbow: time steps", 1980.0),
+        ("real elbow: time steps", 1965.0),
         ("largest slide, mm", 1.14),
         ("largest tip or twist, °", 2.4),
         ("deepest overlap, % of the cartilage", 26.0),

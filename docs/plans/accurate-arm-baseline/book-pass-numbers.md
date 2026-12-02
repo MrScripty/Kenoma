@@ -3656,3 +3656,34 @@ For the book lane (not done here):
 - No default number moved this round, so no check table changes.
 - **When the `capsule` stage is flipped:** `arm/shoulder-girdle.md`'s factor of 5.02 (three places: *the capsule* paragraph, *Check against measurement*, *Built, but not the default*) becomes 12.10, and the capsule paragraph's ends and lengths change (report section 3.3); `atlas_shoulder.rs`'s capsule comment (5.02) likewise; the shoulder-girdle lab's worked example is unchanged on the atlas (its test passes with the stage on).
 - **When `head`, `origins` or `shaft` are flipped:** the joint-levers and whole-arm labs' quotes (`arm_part.rs` ×3, `arm.rs` worked example), the held-kilogram windows of `atlas_shoulder.rs` and Holzbaur's two model-own windows (report section 3.1).
+
+## From tissue round 24 (ECRB in the default tissue arm; the fibres at the target's speed by default; the curl re-recorded; `reports/tissue-round24.md`)
+
+**Done in this round** (quotes from the re-recorded curl, report section 5, and the re-pinned laboratories, section 4):
+- `arm/whole-arm-3d.md`: ten bodies (ECRB described: cut at its junction, tendon of origin, 3 mm cubes), 10,289
+  corners, 713 cm³; 21 line muscles; the controller's 31 = 21 + 10; the curl's paragraphs (0.09°, 1.20°, 0.40 /
+  0.68 / 0.70 mm, work, 18,166 iterations, 11,149 s, −14.7 N·m, end activations, ECRB 6.0 N against 5.7, ratios
+  1.31 and 0.76 as before, lateral triceps 46.3 N); the default table dated 1 December 2026; the summary.
+- `tissue/muscle-3d.md`: ten bodies (8,472 nodes, 4,699 cubes, 10,289 corners), 45 pairs, the ECRB–ECRL law; the
+  curl's checks; "Re-recorded (1 December 2026)"; the summary bullets.
+- `solving/line-and-tissue.md`: 21 lines; the worked example (58.1 / 6.4 N·m, 9.9 %; 2.3 / 25.9 N·m at 20°); the
+  run's readings from the new recording (the dated readings kept as one sentence); "The first forearm body" (passed,
+  the default); the cap and belly (78.3 mm², 18.35 cm³); what the model leaves out; the summary.
+- `interfaces/interface-laws.md` ("In the arm"), `muscle/moment-arms.md` (staged, then the default),
+  `accuracy/disagreements.md` (46.3 N; −14.7 N·m), `arm/limits.md` (ten bodies; 46.3 N).
+- `muscle/load-sharing.md`: new paragraph **The fibres' speed** in the controller's steps; the fast lift 0.33°; the new
+  recording's activations (0.363, 0.224, 0.475, 0.277; ratios 1.31, 0.76).
+- `muscle/whole-arm-1d.md` (fast lift: 1.42 J, 0.48°), `joints/real-elbow.md` (the curl table: 0.022° / 0.019°,
+  886 / 1,965 steps, with a note).
+- `solving/inertia.md`, the recording's paragraph: 1 December 2026, ten bodies, 21 lines, 0.09°, 1.20°, 18,166
+  iterations, 11,149 s, 0.40 and 0.68 mm.
+- `README.md`, stage 5's row: ten bodies; within 0.7 mm of one another.
+
+**Not yet updated (for the book lane):**
+- `solving/energy-ledger.md` and `accuracy/convergence.md`, wherever they quote the curl's
+  counts or say nine bodies (not searched line by line this round).
+- `tissue/attachment.md` speaks of "the nine bodies' 19 bound areas": true of the audit it reports; ECRB's origin is
+  a tendon of origin, not a bound area, and could be named there.
+- The stress file's size in `arm/whole-arm-3d.md` is the nine bodies' 8.6 MB with an estimate for the tenth; replace
+  it when a stress file of the new recording is written.
+- A figure (optional): the ten bodies at the curl's end, ECRB highlighted.

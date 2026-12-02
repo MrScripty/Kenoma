@@ -939,7 +939,10 @@ fn reach_lab_gives_the_numbers_its_chapter_quotes() -> TestResult {
     report(lab.as_ref())?;
     let frame = lab.frame();
     let strayed = readout(&frame, "Largest distance from the target so far")?;
-    quotes.check("fast: largest distance, °", strayed, 0.34, 2);
+    // 0.34 before tissue round 24, when the controller came to reckon the
+    // fibres at the target's speed by default (0.327 now; model-own,
+    // re-pinned).
+    quotes.check("fast: largest distance, °", strayed, 0.33, 2);
     // The muscles are never short of what stage 2 asks for.
     let short = readout(&frame, "Largest torque the muscles fell short by")?;
     assert_eq!(short, 0.0, "fast: the muscles fell {short} N·m short");
