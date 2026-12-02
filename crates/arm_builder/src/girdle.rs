@@ -317,6 +317,19 @@ fn clavicle_frame(sc: &Vector3<f64>, ac: &Vector3<f64>, up: &Vector3<f64>) -> Ma
     Matrix3::from_columns(&[x, z.cross(&x), z])
 }
 
+/// Own-mesh stage 10: the jugular notch and the acromioclavicular joint's
+/// centre on the atlas, by the girdle's rules (world, metres): the thorax
+/// frame pectoralis major's measured origins are laid in
+/// (`muscles::fan_origins`).
+pub(crate) fn notch_and_acromioclavicular(
+    atlas: &Atlas,
+    girdle: &GirdleSpec,
+    glenohumeral: Vector3<f64>,
+) -> Result<(Vector3<f64>, Vector3<f64>), BuildError> {
+    let g = AtlasGirdle::measure(atlas, girdle, glenohumeral)?;
+    Ok((g.ij, g.acromioclavicular))
+}
+
 impl AtlasGirdle {
     fn measure(
         atlas: &Atlas,
@@ -808,24 +821,45 @@ pub fn build(
     let reach = girdle.carried_reach_mm * 1e-3;
     let mut carried_note = Vec::new();
     for muscle in &definition.muscles {
-        let Some(origin) = muscle.points.first().filter(|p| p.body == "thorax") else {
-            continue;
-        };
-        let at = Vector3::from(origin.at);
-        let (ds, dc) = (g.scapula.distance(&at), g.clavicle.distance(&at));
-        let bone = if ds.min(dc) > reach {
-            continue;
-        } else if ds <= dc {
-            "scapula"
-        } else {
-            "clavicle"
-        };
-        definition_girdle.carried.push(CarriedPointDefinition {
-            muscle: muscle.name.clone(),
-            point: 0,
-            bone: bone.into(),
-        });
-        carried_note.push(format!("{} ({bone}, {})", muscle.name, mm(ds.min(dc))));
+        // The origin, and (own-mesh stage 10) every point of the muscle's
+        // parts that lies on the trunk: a fan's lines and the share of its
+        // first line taken back (`muscles::fan_parts`).
+        let mut points: Vec<(Option<usize>, usize, &[f64; 3])> = Vec::new();
+        if let Some(origin) = muscle.points.first().filter(|p| p.body == "thorax") {
+            points.push((None, 0, &origin.at));
+        }
+        for (k, part) in muscle.parts.iter().enumerate() {
+            for (i, point) in part.points.iter().enumerate() {
+                if point.body == "thorax" {
+                    points.push((Some(k), i, &point.at));
+                }
+            }
+        }
+        for (part, point, at) in points {
+            let at = Vector3::from(*at);
+            let (ds, dc) = (g.scapula.distance(&at), g.clavicle.distance(&at));
+            let bone = if ds.min(dc) > reach {
+                continue;
+            } else if ds <= dc {
+                "scapula"
+            } else {
+                "clavicle"
+            };
+            definition_girdle.carried.push(CarriedPointDefinition {
+                muscle: muscle.name.clone(),
+                point,
+                part,
+                bone: bone.into(),
+            });
+            carried_note.push(match part {
+                None => format!("{} ({bone}, {})", muscle.name, mm(ds.min(dc))),
+                Some(k) => format!(
+                    "{} part {k} point {point} ({bone}, {})",
+                    muscle.name,
+                    mm(ds.min(dc))
+                ),
+            });
+        }
     }
     notes.push(format!(
         "Origins carried by the girdle (within {} mm of the bone): {}.",

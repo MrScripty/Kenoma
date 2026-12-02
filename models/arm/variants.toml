@@ -436,6 +436,13 @@ shoulder_sites = ["shaft"]
 name = "shoulder-only-sites"
 note = "Own-mesh stage 8 (staged, not the default): the stages capsule, shaft, head and origins of shoulder-sites together, without arm_origins (the biceps's and the triceps's long head's scapular origins)."
 shoulder_sites = ["shaft", "head", "capsule", "origins"]
+# Own-mesh stage 10 (reports/ownmesh-stage10.md): pectoralis major's three parts as fans of lines from their
+# measured origins on the clavicle and the chest (the deposit's elements, `trunk_origins`), with the four stages
+# of the committed model.
+[[variants]]
+name = "shoulder-trunk-origins"
+note = "Own-mesh stage 10 (staged): the committed model's four shoulder stages and trunk_origins: pectoralis major's clavicular, sternocostal and abdominal parts each drawn as three, three and two lines sharing its force, from the Delft deposit's element origins (veeger2024-4tu, 6 right shoulders, 4 M 2 F) in its thorax frame from the jugular notch, to the part's measured insertion."
+shoulder_sites = ["shaft", "head", "capsule", "origins", "trunk_origins"]
 # Capsule round C1 (reports/capsule-c1.md): the capsule as one membrane, staged in spec.toml
 # (`[girdle.capsule_membrane]`, on = false). The committed arm.json already carries the membrane
 # (the tests measure it beside the lines); this variant makes it act in the assembled arm in place

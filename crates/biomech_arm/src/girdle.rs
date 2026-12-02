@@ -626,11 +626,22 @@ pub(crate) fn carry_on_girdle(
         let point = muscles
             .iter_mut()
             .find(|m| m.name == carried.muscle)
-            .and_then(|m| m.points.get_mut(carried.point))
+            .and_then(|m| match carried.part {
+                None => m.points.get_mut(carried.point),
+                Some(part) => m
+                    .parts
+                    .get_mut(part)
+                    .and_then(|p| p.points.get_mut(carried.point)),
+            })
             .ok_or_else(|| {
                 ArmError::Girdle(format!(
-                    "no point {} of `{}`",
-                    carried.point, carried.muscle
+                    "no point {} of `{}`{}",
+                    carried.point,
+                    carried.muscle,
+                    carried
+                        .part
+                        .map(|part| format!(" (part {part})"))
+                        .unwrap_or_default()
                 ))
             })?;
         point.body = carried.bone.clone();
