@@ -101,6 +101,7 @@ use crate::multibody::{Kinematics, Multibody, MultibodyError};
 mod channels;
 mod in_time;
 mod layers;
+pub use layers::LayerGuard;
 mod ledger;
 mod membranes;
 mod pair_laws;
