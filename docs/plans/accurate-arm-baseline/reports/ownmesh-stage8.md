@@ -246,7 +246,7 @@ The four stages that cross only the shoulder were also run together on the atlas
 | Proofs | not touched |
 
 **After merging `4c902527`** (T24, D1, C1; conflicts in `variants.rs`, `variants.toml`, `spec.toml`'s comment, `arm/anatomy.md` and the four plan documents, both sides kept) at `91e70f6b`:
-- `arm_builder --check` and `--volume --check` pass; `shoulder-only-sites`, `shoulder-sites`, `mean-bones` and `mean-bones-shoulder` build; `collect_fits.py --check` passes.
+- `arm_builder --check` and `--volume --check` pass; `shoulder-only-sites`, `shoulder-sites`, `mean-bones` and `mean-bones-shoulder` build; `collect_fits.py --check` passes; the book builds; labcheck 113, 0 failed; `sources.py check` 2,654 ok.
 - **Workspace, default: 1,586 / 62 / 155.** Against this round's default before the merge, every difference is the merged rounds': D1's biceps continuity test passes; C1's tests are new (4 unit tests and one membrane test pass; `the_capsule_lines_rotation_range_against_southgate_2009`, `the_capsule_membrane_is_silent_at_rest_and_in_mid_range` and `…_membrane_rotation_range_against_southgate_2009` fail, C1's own; 4 ignored). D1 itself recorded its base at 1,582 / 60, so the headless window test failed there too.
 - **`shoulder-only-sites` on the merged base** (its shoulder tests and labs): the same as before the merge. Ackland's lists are the same; pooled adduction is 1.20; Holzbaur's windows pass; supraspinatus is at 0.41 and subscapularis superior at 0.39; one quote moves (deltoid acromial 25.51 mm).
 - The single-stage and set runs of section 4 were not repeated on the merge. D1's `capsule` and rims are now in every state, so a stage's counts against the new default will differ by those two (D1: no verdict change on the default).
