@@ -515,7 +515,8 @@
               "ends": [
                 -0.1988116472,
                 0.0284954415
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -641,7 +642,8 @@
               "ends": [
                 -0.1988116472,
                 0.0284954415
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -927,7 +929,8 @@
               "ends": [
                 -0.1267434136,
                 0.103563675
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -1018,7 +1021,8 @@
               "ends": [
                 -0.1356193533,
                 0.0991877353
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -1109,7 +1113,8 @@
               "ends": [
                 -0.043891021,
                 0.2102449431
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -1200,7 +1205,8 @@
               "ends": [
                 -0.1843086282,
                 0.0504984604
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -3212,7 +3218,7 @@
       "name": "deltoid_clavicular",
       "peak_force": 541.3633122376,
       "optimal_fibre_length": 0.098,
-      "tendon_slack_length": 0.0331364565,
+      "tendon_slack_length": 0.0334800562,
       "pennation": 0.3839724354,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -3255,7 +3261,8 @@
               "ends": [
                 -0.1799331929,
                 0.0841961024
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -3283,7 +3290,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 80.3 to 167.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 80.3 to 168.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4141,7 +4148,7 @@
       "name": "teres_major",
       "peak_force": 175.1086297476,
       "optimal_fibre_length": 0.109,
-      "tendon_slack_length": 0.0364694841,
+      "tendon_slack_length": 0.0366053169,
       "pennation": 0.2792526803,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -4184,7 +4191,8 @@
               "ends": [
                 -0.243838813,
                 0.0202904822
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -4212,7 +4220,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 99.2 to 183.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 99.2 to 183.6 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4232,7 +4240,7 @@
       "name": "pectoralis_major_clavicular",
       "peak_force": 109.7650591107,
       "optimal_fibre_length": 0.144,
-      "tendon_slack_length": 0.0105435513,
+      "tendon_slack_length": 0.0106266366,
       "pennation": 0.2967059728,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -4275,7 +4283,8 @@
               "ends": [
                 -0.2110409108,
                 0.0530883844
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -4303,7 +4312,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 95.6 to 200.9 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 95.6 to 201.0 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4323,7 +4332,7 @@
       "name": "pectoralis_major_sternocostal",
       "peak_force": 962.9760290637,
       "optimal_fibre_length": 0.138,
-      "tendon_slack_length": 0.0814897917,
+      "tendon_slack_length": 0.0816316559,
       "pennation": 0.436332313,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -4366,7 +4375,8 @@
               "ends": [
                 -0.2247646394,
                 0.0393646558
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -4394,7 +4404,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 155.1 to 258.0 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 155.1 to 258.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4414,7 +4424,7 @@
       "name": "pectoralis_major_abdominal",
       "peak_force": 60.8783269771,
       "optimal_fibre_length": 0.138,
-      "tendon_slack_length": 0.1338562604,
+      "tendon_slack_length": 0.1340054381,
       "pennation": 0.436332313,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -4457,7 +4467,8 @@
               "ends": [
                 -0.2403556879,
                 0.0237736073
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -4485,7 +4496,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 212.1 to 305.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 212.1 to 306.0 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4652,7 +4663,8 @@
               "ends": [
                 -0.2689688356,
                 -0.0048395404
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -4694,7 +4706,7 @@
       "name": "latissimus_dorsi_middle",
       "peak_force": 232.280496988,
       "optimal_fibre_length": 0.2656,
-      "tendon_slack_length": 0.044282132,
+      "tendon_slack_length": 0.0444213065,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -4761,7 +4773,8 @@
               "ends": [
                 -0.2483917978,
                 0.0157374974
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -4789,7 +4802,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 270.4 to 349.4 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 270.4 to 349.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -4803,7 +4816,7 @@
       "name": "latissimus_dorsi_inferior",
       "peak_force": 199.1812540823,
       "optimal_fibre_length": 0.3062,
-      "tendon_slack_length": 0.0632459751,
+      "tendon_slack_length": 0.0634511474,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.049,
       "points": [
@@ -4862,7 +4875,8 @@
               "ends": [
                 -0.2399948899,
                 0.0241344053
-              ]
+              ],
+              "rims": true
             }
           }
         }
@@ -4890,7 +4904,7 @@
           "of": "tendon_slack_length",
           "kind": "chosen",
           "source": "ward2009",
-          "note": "The path is 322.6 to 416.3 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
+          "note": "The path is 322.6 to 416.7 mm long over the ranges of the joints it crosses; the middle of that range less the fibres at 1 of optimal length. For a muscle with no measurement of its own. LOWER-LIMB EVIDENCE: the one full-text table read of sarcomere lengths across many human muscles in a stated posture gives a mean over 27 lower-limb muscles of 2.70 micrometres (SD 0.38 between muscles; 2.12 to 3.31) in the anatomical position, 1.00 of the 2.7 micrometres the fibre lengths are normalised to (21 formaldehyde-fixed lower limbs of donors of 83 years; registry id ward2009, our arithmetic). That the middle of an arm muscle's range of length over its joints' ranges sits at the length of the anatomical position is this model's assumption. Before, 0.94, this model's reading of an abstract sentence (burkholder2001: muscles cover 94, SD 13, per cent of optimal length), which may describe the width of the operating range rather than its centre (register finding middle-of-range-reading)."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -14573,8 +14587,8 @@
       },
       {
         "muscle": "deltoid_clavicular",
-        "tendon_slack_length": 0.0405413502,
-        "note": "The fixed-girdle value 33.1 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+7.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0407047338,
+        "note": "The fixed-girdle value 33.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+7.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "deltoid_acromial",
@@ -14623,23 +14637,23 @@
       },
       {
         "muscle": "teres_major",
-        "tendon_slack_length": 0.0363535733,
-        "note": "The fixed-girdle value 36.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-0.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0368301481,
+        "note": "The fixed-girdle value 36.6 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+0.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "pectoralis_major_clavicular",
-        "tendon_slack_length": 0.0045214424,
-        "note": "The fixed-girdle value 10.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-6.0 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.0045985147,
+        "note": "The fixed-girdle value 10.6 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-6.0 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "pectoralis_major_sternocostal",
         "tendon_slack_length": 0.0779119832,
-        "note": "The fixed-girdle value 81.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-3.6 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "note": "The fixed-girdle value 81.6 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-3.7 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "pectoralis_major_abdominal",
-        "tendon_slack_length": 0.131658591,
-        "note": "The fixed-girdle value 133.9 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-2.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "tendon_slack_length": 0.1321416015,
+        "note": "The fixed-girdle value 134.0 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (-1.9 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "coracobrachialis",
@@ -14654,12 +14668,12 @@
       {
         "muscle": "latissimus_dorsi_middle",
         "tendon_slack_length": 0.051514776,
-        "note": "The fixed-girdle value 44.3 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+7.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "note": "The fixed-girdle value 44.4 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+7.1 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "latissimus_dorsi_inferior",
         "tendon_slack_length": 0.0676688696,
-        "note": "The fixed-girdle value 63.2 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+4.4 mm), so that the fibres keep the operating length of the calibration (`middle`)."
+        "note": "The fixed-girdle value 63.5 mm changed by the change the moving girdle makes to the middle of its range of length over the shoulder's ranges (+4.2 mm), so that the fibres keep the operating length of the calibration (`middle`)."
       },
       {
         "muscle": "triceps_long",
@@ -14750,9 +14764,9 @@
           0.1369504708
         ],
         "humerus": [
-          0.0932526617,
-          1.3289599053,
-          0.1570274218
+          0.0936603509,
+          1.3289122405,
+          0.1708461532
         ],
         "head_centre": [
           0.0755013737,
@@ -14760,7 +14774,7 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0316,
+        "zero_load_length": 0.0439502849,
         "law": {
           "linear": {
             "stiffness": 17400.0,
@@ -14773,6 +14787,12 @@
             "kind": "derived",
             "source": "boardman1996",
             "note": "Structural stiffness 17.4 N/mm (boardman1996, via R18c section 2.4), with the project's toe strain 0.03. Footprints at 12:30-12:45 on the glenoid and 12:55-1:40 on the humerus (dekker2020, abstract). Zero-load length chosen as its length adducted at 40 degrees of external rotation, where izumi2011 (abstract) found the coracohumeral ligament beside it starting to strain."
+          },
+          {
+            "of": "length in its first taut posture",
+            "kind": "derived",
+            "source": "momma2018",
+            "note": "43.95 mm: the line's length in its first taut posture with its humeral end by the head frame (own-mesh stage 7: 1.30 h, 2.55 mm beyond the head's margin, momma2018's band; clock dekker2020, abstract); the spec's 31.6 mm is now a check, not fitted."
           }
         ]
       },
@@ -14784,9 +14804,9 @@
           0.136351
         ],
         "humerus": [
-          0.0835723231,
-          1.3364604021,
-          0.1585266593
+          0.083690713,
+          1.3345127898,
+          0.1770109984
         ],
         "head_centre": [
           0.0755013737,
@@ -14794,7 +14814,7 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0450590573,
+        "zero_load_length": 0.0606886958,
         "law": {
           "linear": {
             "stiffness": 36700.0,
@@ -14807,6 +14827,12 @@
             "kind": "derived",
             "source": "boardman1996",
             "note": "Structural stiffness 36.7 N/mm (boardman1996, via R18c). From the lateral base of the coracoid (yang2009, abstract) to the humerus at 11:55-12:40 (dekker2020). Zero-load at 40 degrees of external rotation with the arm adducted: izumi2011 (abstract, 9 cadavers) measured strain only adducted and externally rotated, 5.7-7.9 per cent from 40 degrees to the maximum."
+          },
+          {
+            "of": "length in its first taut posture",
+            "kind": "derived",
+            "source": "momma2018",
+            "note": "46.83 mm: the line's length in its first taut posture with its humeral end by the head frame (own-mesh stage 7: 12.30 h, 2.58 mm beyond the head's margin, momma2018's band; clock dekker2020, abstract); the spec's 29.9 mm is now a check, not fitted."
           }
         ]
       },
@@ -14818,9 +14844,9 @@
           0.1369929429
         ],
         "humerus": [
-          0.0945284259,
-          1.3087390091,
-          0.1511993322
+          0.0987497139,
+          1.3146679426,
+          0.1587584013
         ],
         "head_centre": [
           0.0755013737,
@@ -14828,12 +14854,12 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0362641277,
+        "zero_load_length": 0.0336780816,
         "law": {
           "veronda_westmann": {
             "c1": 360000.0,
             "c2": 4.6,
-            "area": 0.00014831409574900798
+            "area": 0.00035723949239296795
           }
         },
         "provenance": [
@@ -14844,10 +14870,16 @@
             "note": "No material test of the middle glenohumeral ligament was read: the anterior band's averaged-curve Veronda-Westmann fit (C1 0.36 MPa, C2 4.6; rainis2012, full, 6 specimens 57 y), over its humeral attachment width 16.4 mm (dekker2020) and the anterior band's thickness 1.8 mm (nourissat2024). Taut posture chosen: 45 degrees of abduction and 60 degrees of external rotation (massimini2012, full: it lengthens most at maximal external rotation). Footprints dekker2020."
           },
           {
+            "of": "length in its first taut posture",
+            "kind": "derived",
+            "source": "momma2018",
+            "note": "39.04 mm: the line's length in its first taut posture with its humeral end by the head frame (own-mesh stage 7: 2.90 h, 3.95 mm beyond the head's margin, momma2018's band; clock dekker2020, abstract)."
+          },
+          {
             "of": "area",
             "kind": "calibrated",
             "source": "moore2010",
-            "note": "The band's cross-section times 5.02, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal). A calibration, not a measurement: kept by the owner's decision of 2026-11-19 until a capsule membrane replaces the lines' sheet factor (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md)."
+            "note": "The band's cross-section times 12.10, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal). A calibration, not a measurement: kept by the owner's decision of 2026-11-19 until a capsule membrane replaces the lines' sheet factor (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md)."
           }
         ]
       },
@@ -14859,9 +14891,9 @@
           0.140746303
         ],
         "humerus": [
-          0.0895289428,
-          1.2968004096,
-          0.1718100472
+          0.0880636023,
+          1.3002204741,
+          0.1501176623
         ],
         "head_centre": [
           0.0755013737,
@@ -14869,12 +14901,12 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0477219313,
+        "zero_load_length": 0.0332404425,
         "law": {
           "veronda_westmann": {
             "c1": 360000.0,
             "c2": 4.6,
-            "area": 0.00012660959393208
+            "area": 0.00030496054228668
           }
         },
         "provenance": [
@@ -14885,10 +14917,16 @@
             "note": "Averaged-curve Veronda-Westmann fit of the anterior band, C1 0.36 MPa, C2 4.6 (rainis2012, full; per-specimen 0.71 +/- 0.51, 3.2 +/- 1.8), over 14 x 1.8 mm (nourissat2024, full: 12 shoulders, 8 M 4 F, 74 y). Taut at 97 +/- 9 degrees of external rotation adducted and 81 +/- 19 abducted (nourissat2024); zero-load is the shorter of the two lengths. R18c's derived linear stiffness for comparison: 12-34 N/mm."
           },
           {
+            "of": "length in its first taut posture",
+            "kind": "derived",
+            "source": "momma2018",
+            "note": "39.19 mm: the line's length in its first taut posture with its humeral end by the head frame (own-mesh stage 7: 4.60 h, 7.00 mm beyond the head's margin, momma2018's band; clock dekker2020, abstract); the spec's 47 mm is now a check, not fitted."
+          },
+          {
             "of": "area",
             "kind": "calibrated",
             "source": "moore2010",
-            "note": "The band's cross-section times 5.02, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal). A calibration, not a measurement: kept by the owner's decision of 2026-11-19 until a capsule membrane replaces the lines' sheet factor (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md)."
+            "note": "The band's cross-section times 12.10, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal). A calibration, not a measurement: kept by the owner's decision of 2026-11-19 until a capsule membrane replaces the lines' sheet factor (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md)."
           }
         ]
       },
@@ -14900,9 +14938,9 @@
           0.1482085105
         ],
         "humerus": [
-          0.0520579673,
-          1.3101423958,
-          0.1658213245
+          0.0526464641,
+          1.3085703508,
+          0.1609024543
         ],
         "head_centre": [
           0.0755013737,
@@ -14910,12 +14948,12 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0482644997,
+        "zero_load_length": 0.037688622,
         "law": {
           "veronda_westmann": {
             "c1": 160000.0,
             "c2": 9.3,
-            "area": 0.0000803870437664
+            "area": 0.00019362574113439998
           }
         },
         "provenance": [
@@ -14926,16 +14964,22 @@
             "note": "No posterior-band fit was read: the axillary pouch's averaged-curve Veronda-Westmann fit, C1 0.16 MPa, C2 9.3 (voycheck2010, full: 20 specimens, 10 F 10 M, 53 +/- 9 y), over the band's 16 x 1.0 mm (nourissat2024). Fully taut (the end of its stretch, judged by eye under hand force) at 64 +/- 9 degrees of internal rotation with the arm adducted and at 87 +/- 10 degrees of abduction in neutral rotation (nourissat2024, full text, read in shoulder round 2; shoulder round 1 read the first as at 90 degrees of abduction and left the second out). The humeral end is placed so that the band is 54 mm long in the first. R18c's derived stiffness: about 12 N/mm."
           },
           {
+            "of": "length in its first taut posture",
+            "kind": "derived",
+            "source": "momma2018",
+            "note": "49.15 mm: the line's length in its first taut posture with its humeral end by the head frame (own-mesh stage 7: 8.25 h, 6.45 mm beyond the head's margin, momma2018's band; clock dekker2020, abstract); the spec's 54 mm is now a check, not fitted."
+          },
+          {
             "of": "zero_load_length",
             "kind": "derived",
             "source": "nourissat2024",
-            "note": "Its shortest length where nourissat2024 found it fully taut, 48.3 mm, over one plus 0.000, the strain at which the anterior band is fully taut at that study's angles when its zero-load length is its length in moore2010's strain-free posture."
+            "note": "Its shortest length where nourissat2024 found it fully taut, 44.4 mm, over one plus 0.179, the strain at which the anterior band is fully taut at that study's angles when its zero-load length is its length in moore2010's strain-free posture."
           },
           {
             "of": "area",
             "kind": "calibrated",
             "source": "moore2010",
-            "note": "The band's cross-section times 5.02, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal). A calibration, not a measurement: kept by the owner's decision of 2026-11-19 until a capsule membrane replaces the lines' sheet factor (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md)."
+            "note": "The band's cross-section times 12.10, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal). A calibration, not a measurement: kept by the owner's decision of 2026-11-19 until a capsule membrane replaces the lines' sheet factor (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md)."
           }
         ]
       },
@@ -14947,9 +14991,9 @@
           0.1453515732
         ],
         "humerus": [
-          0.0537815694,
-          1.3247537784,
-          0.1641446488
+          0.0532608394,
+          1.3215489253,
+          0.1700057919
         ],
         "head_centre": [
           0.0755013737,
@@ -14957,12 +15001,12 @@
           0.164417474
         ],
         "head_radius": 0.0229272454,
-        "zero_load_length": 0.0348095201,
+        "zero_load_length": 0.0409656481,
         "law": {
           "veronda_westmann": {
             "c1": 340000.0,
             "c2": 8.5,
-            "area": 0.00022307404645176
+            "area": 0.00053731143164796
           }
         },
         "provenance": [
@@ -14973,10 +15017,16 @@
             "note": "Posterior capsule's averaged-curve Veronda-Westmann fit, C1 0.34 MPa, C2 8.5 (voycheck2010, full, 18 specimens), over 2.22 mm (posterior thickness, ciccone2000, abstract) and a chosen 20 mm strip. Clock position (9:30) and taut posture (90 degrees of flexion with 45 degrees of internal rotation, the posterior tightness posture) chosen; no measured taut angle was read."
           },
           {
+            "of": "length in its first taut posture",
+            "kind": "derived",
+            "source": "momma2018",
+            "note": "40.97 mm: the line's length in its first taut posture with its humeral end by the head frame (own-mesh stage 7: 9.50 h, 4.20 mm beyond the head's margin, momma2018's band; clock dekker2020, abstract)."
+          },
+          {
             "of": "area",
             "kind": "calibrated",
             "source": "moore2010",
-            "note": "The band's cross-section times 5.02, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal). A calibration, not a measurement: kept by the owner's decision of 2026-11-19 until a capsule membrane replaces the lines' sheet factor (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md)."
+            "note": "The band's cross-section times 12.10, the one factor on every tissue-law line at which the capsule's lines hold 3 N·m against external rotation at 60° of glenohumeral abduction and 54.7° of external rotation (the sheet between and beside the bands carries load too, moore2010): moore2010 (full): 52 degrees of external rotation with 3 N m at 60 degrees of abduction, capsule and coracohumeral ligament only, 22 N of compression; drury2011 (full): 51.8 and 57.3 degrees in two models of two male shoulders, the first Moore's; the mean of the two shoulders, 54.7 degrees (our arithmetic). Their rotation is counted from the robot's start after centring, taken here as the anatomical neutral (the epicondylar axis along the glenoid's normal). A calibration, not a measurement: kept by the owner's decision of 2026-11-19 until a capsule membrane replaces the lines' sheet factor (complete-arm-roadmap.md, shoulder; reports/shoulder-round3.md)."
           }
         ]
       }

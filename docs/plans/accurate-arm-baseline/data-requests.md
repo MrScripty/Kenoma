@@ -949,6 +949,15 @@ All listed, not sent.
 | high | New measurement: ECRB's and ECRL's humeral footprints in female arms, in `bernholt2020`'s frame (proximal point, centroid, area, against the lateral epicondyle) | | The women's half of the default's ECRB origin, which rests on ten male arms (`bernholt2020`; the female half recorded as missing, not filled) | T24 1 | an anatomy or sports-medicine group |
 | medium | New measurement: the shear between ECRB and ECRL as the wrist and elbow move, by ultrasound speckle tracking, in living adults of both sexes | | Whether the two extensors slide on loose tissue as the model's interface law (`tissue-interfaces.toml` rule 5) assumes; no slide between two muscles of the arm has been measured | T24 1 | a musculoskeletal ultrasound group |
 
+### 1.D1 From defaults round D1 (the shaft rims and the capsule's humeral ends on by default; `defaults-d1.md`)
+
+All listed, not sent.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| medium | New measurement (or a source found by search): the glenohumeral capsule's moment against internal rotation at 90° of abduction, capsule only (muscles removed), in a rig like `moore2010`'s or `drury2011`'s, women and men reported apart | With the measured capsule ends the calibrated sheet factor (12.10) also scales the posterior lines, which now hold 8.3 N·m at 60° of internal rotation against 0.34 N·m before; no check covers it | D1 3.1, 6.3 | literature search; a cadaver lab |
+| medium | Ciccone WJ et al. (2000) (`ciccone2000`), full text; or a CT/MRI study of the capsular sleeve's circumference and thickness at the humeral margin by region, by sex | The derived bound on the sheet factor rests on an abstract's thickness (2.17 mm at the humerus) and the model's own head sphere | D1 3.2 | library; literature search |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

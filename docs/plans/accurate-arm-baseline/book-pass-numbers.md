@@ -3687,3 +3687,18 @@ For the book lane (not done here):
 - The stress file's size in `arm/whole-arm-3d.md` is the nine bodies' 8.6 MB with an estimate for the tenth; replace
   it when a stress file of the new recording is written.
 - A figure (optional): the ten bodies at the curl's end, ECRB highlighted.
+
+## D1 — defaults round D1 (`[shaft_rims]` and the capsule stage of `[shoulder_sites]` on by default; `reports/defaults-d1.md`)
+
+**Done:**
+- **`arm/anatomy.md`**, *Try it by hand* step 4: latissimus dorsi superior 6.394 → **7.724 mm** (model-own; `biomech_labs` `arm_part::joint_levers_steps_read_as_the_chapter_says` re-pinned with a comment: its old path ran through the humerus). OM6's item done. The measured-sites paragraph: the capsule's ends are the default, the muscles' sites staged.
+- **`accuracy/disagreements.md`**, *the biceps's path jumps where the radius's shaft ends*: the rule is the default, the test passes, the latissimus quote named. OM6's item done.
+- **`arm/bone-shapes.md`**, stage 6's biceps line: "(the default since defaults round D1, on both bone sets)".
+- **`arm/shoulder-girdle.md`** (OM7's item done): *The capsule* — the ends from the cartilage's edge by `dekker2020`'s clocks and half `momma2018`'s widths, about 0.25 N·m unscaled (was "about 0.55", which was round 2's), the factor **12.10** on the four tissue-law lines and why it is large (`ciccone2000`, `rainis2012`; derived in the report, section 3.2); *Check against measurement* — 12.10 and the IGHL lengths 39.2 / 49.1 mm against 47 (6) / 54 (7) as a check; *Built, but not the default* — the calibration bullet at 12.10, the unlike-for-like ends bullet removed.
+- **`arm/limits.md`**: the calibrations table row and the eight calibrated values (12.10).
+- `atlas_shoulder.rs`'s capsule comment (12.10).
+
+**Still to do:**
+- The shoulder-girdle lab's step 4 (the capsule at the ends) is qualitative and its test passes; if a later pass quotes the capsule's torque at −80°, take it from the new curve (14.8 N·m at the model's −50°, report section 3.1).
+- `arm/limits.md` or `accuracy/disagreements.md` could add the capsule's stiffness under internal rotation at 90° of abduction (−8.26 N·m at 60°, against −0.34 before), which no check covers.
+- **When `head`, `origins` or `shaft` are flipped:** OM7's list stands.

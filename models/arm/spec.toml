@@ -124,10 +124,16 @@ note = "Own-mesh stage 1's landmarks (the epicondyles, the humeral head's centre
 # reports/r54a-shoulder-insertions-capsule.md) as `staged_site`s of the muscles' ends and the capsule's
 # `beyond_margin_mm`, built in the stages listed in `on`: `shaft` (deltoid, pectoralis major, latissimus,
 # teres major and coracobrachialis on the humeral shaft), `head` (the cuff on the head frame), `capsule`
-# (the capsule's humeral ends on the head frame) and `origins` (the scapular and clavicular origins). Off
-# in the committed model; the variants shoulder-sites and mean-bones-shoulder turn them all on.
+# (the capsule's humeral ends on the head frame) and `origins` (the scapular and clavicular origins). The
+# variants shoulder-sites and mean-bones-shoulder turn them all on.
+# Defaults round D1 (reports/defaults-d1.md, 2026-12-01): `capsule` is on in the committed model (lead's
+# decision after tissue round T24 merged; it changed no verdict of the workspace in own-mesh stage 7 and
+# again here). The capsule's humeral ends are placed from the head's articular margin by dekker2020's clocks
+# and half momma2018's band widths, so the inferior bands' measured lengths (nourissat2024) are a check, not
+# fitted; the capsule's calibrated sheet factor is set again by the builder (5.02 -> 12.10). `head`,
+# `origins` and `shaft` stay staged: each regresses a measured shoulder check (own-mesh stage 7 section 3.1).
 [shoulder_sites]
-on = []
+on = ["capsule"]
 margin_deg = 76.0
 margin_source = "zhang2023-humerus"
 note = "The head frame's articular margin: 76 degrees from the articular axis, the head's half arc on CT, 75.9 coronal and 76.0 transverse (zhang2023-humerus, full, 80 humeri of 42 M and 38 F, 46 y; the sexes weighted equally, R54a's arithmetic on its per-sex arcs). The bone's own margin by R54a's rule (83.5 degrees on the atlas humerus, 76.7 on the mean, scattering 10-15 degrees by sector) is reported beside it as a check; R54a advises the measured 76 or the bone's mean, not a sector's. The axis, the sphere and the clock are fitted on each bone the model is built on (crates/arm_builder/src/sites.rs, HeadFrame)."
@@ -1566,8 +1572,8 @@ note = "Joint round J28 (staged: off; the variant measured-ulna turns it on; rep
 # Own-mesh stage 6 (staged, off; reports/ownmesh-stage6.md section 2): a path past the end of a bone's shaft
 # wrap passes over the end's rim instead of being left straight.
 [shaft_rims]
-on = false
-note = "Own-mesh stage 6 (staged: off; the variants mean-bones and shaft-rims turn it on). Own-mesh stage 5 found the biceps's path length jumping where its radius shaft wrap ends (examples/path_jumps.rs): by 6.1 and 7.4 mm on this model at 25-27 degrees of flexion in strong pronation (+70, +80 degrees) and by up to 16.8 mm on the mean bones. The cause is the finite cylinder's rule (biomech::wrap, Obstacle::Spool with ends): a path that would touch the surface beyond an end was left straight, so it cut through the shaft as soon as its contact crossed the end. In the arm the shaft does not end there: proximal to the tuberosity (its volumetric centre 34 +/- 2.4 mm below the radial head's articular centre, hilgersom2021, 18 living controls, 16 M 2 F, CT; 22 +/- 3 mm long, mazzocca2007, 178 radii, sex not reported; the insertion starting 23 mm below the head's articular margin, athwal2007, 15 limbs, sex not reported, abstracts) the radius narrows to its neck inside the annular ligament, and the tendon, in its bursa over the tuberosity's front (bhatia2021, 20 limbs, the sac reaching 3-5 cm proximally; tamborrini2020: in pronation it winds round the radius), bends over the tuberosity's proximal margin onto the neck as it winds. So with on = true a path past an end passes over that end's rim (constructed: the shortest path round the solid shaft between its ends, biomech::wrap::rims), whose length is continuous; false keeps the rule of own-mesh stage 4b."
+on = true
+note = "Own-mesh stage 6; on in the committed model since defaults round D1 (reports/defaults-d1.md, 2026-12-01, the lead's decision after tissue round T24 merged; the whole workspace changes only the continuity test, fail to pass, and one model-own chapter quote). Own-mesh stage 5 found the biceps's path length jumping where its radius shaft wrap ends (examples/path_jumps.rs): by 6.1 and 7.4 mm on this model at 25-27 degrees of flexion in strong pronation (+70, +80 degrees) and by up to 16.8 mm on the mean bones. The cause is the finite cylinder's rule (biomech::wrap, Obstacle::Spool with ends): a path that would touch the surface beyond an end was left straight, so it cut through the shaft as soon as its contact crossed the end. In the arm the shaft does not end there: proximal to the tuberosity (its volumetric centre 34 +/- 2.4 mm below the radial head's articular centre, hilgersom2021, 18 living controls, 16 M 2 F, CT; 22 +/- 3 mm long, mazzocca2007, 178 radii, sex not reported; the insertion starting 23 mm below the head's articular margin, athwal2007, 15 limbs, sex not reported, abstracts) the radius narrows to its neck inside the annular ligament, and the tendon, in its bursa over the tuberosity's front (bhatia2021, 20 limbs, the sac reaching 3-5 cm proximally; tamborrini2020: in pronation it winds round the radius), bends over the tuberosity's proximal margin onto the neck as it winds. So with on = true a path past an end passes over that end's rim (constructed: the shortest path round the solid shaft between its ends, biomech::wrap::rims), whose length is continuous; false keeps the rule of own-mesh stage 4b."
 
 # ---------------------------------------------------------------------------
 # Hand stage H2 (R18e section 7.3; R22c, reports/r22c-hand-h2.md; built in the hand H2 round,
