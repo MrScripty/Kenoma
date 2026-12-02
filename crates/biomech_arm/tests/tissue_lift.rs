@@ -119,7 +119,8 @@ fn peak_memory_megabytes() -> f64 {
         .map_or(0.0, |kilobytes| kilobytes / 1024.0)
 }
 
-/// The tissue elbow with its nine bodies, kept out of the bones; see the top
+/// The tissue elbow with its bodies (the elbow's nine and, since tissue round
+/// 24, extensor carpi radialis brevis), kept out of the bones; see the top
 /// of the file for muscle against muscle.
 fn build(load: f64) -> Result<TissueElbow, Box<dyn Error>> {
     build_as(load, None)
@@ -272,8 +273,8 @@ fn path() -> Result<TissuePath, Box<dyn Error>> {
     common::solver::tissue_path()
 }
 
-/// The line model the tissue elbow is compared with: the nine muscles that
-/// have bodies, on the same skeleton with the same weight.
+/// The line model the tissue elbow is compared with: the muscles that have
+/// bodies (ten since tissue round 24), on the same skeleton with the same weight.
 fn line_model(load: f64) -> Result<Arm, Box<dyn Error>> {
     // With the staged forearm bodies of `TISSUE_FOREARM` (tissue round 20:
     // the bone-strain budget applies each recorded body's pull along its
@@ -353,7 +354,7 @@ fn the_line_model_of_the_nine_muscles_curls_the_weight() -> TestResult {
         last.damping_loss
     );
     println!(
-        "line model of nine muscles: largest tracking error {:.3}°, fibre work {:.3} J, damping \
+        "line model of the muscles with bodies: largest tracking error {:.3}°, fibre work {:.3} J, damping \
          loss {:.4} J, energy gained {gained:.3} J",
         worst.to_degrees(),
         last.fibre_work,
@@ -536,9 +537,11 @@ fn the_balanced_wrist_is_held_still_by_the_muscles_that_cross_it() -> TestResult
 
 #[test]
 fn the_line_muscles_beside_the_bodies_are_the_forearms_muscles_without_bodies() -> TestResult {
-    // Tissue round 15. The muscles that pull on the bones beside the nine
+    // Tissue round 15. The muscles that pull on the bones beside the
     // bodies: every muscle of the forearm and hand without a body, none of
-    // the nine, none of the shoulder's.
+    // the bodies, none of the shoulder's. Since tissue round 24 extensor
+    // carpi radialis brevis is a body by default, so not a line here; 21
+    // lines (a model count).
     let tissue = common::variant::atlas_tissue()?;
     let definition: ArmDefinition = common::variant::arm_definition()?;
     let load = 2.0;
@@ -560,7 +563,6 @@ fn the_line_muscles_beside_the_bodies_are_the_forearms_muscles_without_bodies() 
         "pronator_quadratus",
         "supinator",
         "anconeus",
-        "extensor_carpi_radialis_brevis",
         "extensor_carpi_ulnaris",
         "flexor_carpi_radialis",
         "flexor_carpi_ulnaris",
@@ -576,6 +578,7 @@ fn the_line_muscles_beside_the_bodies_are_the_forearms_muscles_without_bodies() 
             "{wanted} is missing"
         );
     }
+    assert_eq!(names.len(), 21);
     for shoulder in [
         "deltoid_acromial",
         "coracobrachialis",
@@ -1524,7 +1527,7 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         .fold(0.0, f64::max);
     let line_last = line.last().ok_or("no samples")?;
     println!(
-        "line model of the same nine muscles: largest distance from the target {:.3}°, fibre \
+        "line model of the same muscles: largest distance from the target {:.3}°, fibre \
          work {:.3} J, damping loss {:.4} J",
         line_worst.to_degrees(),
         line_last.fibre_work,

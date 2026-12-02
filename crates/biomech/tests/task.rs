@@ -381,8 +381,12 @@ fn fibres_reckoned_at_the_target_speed_leave_their_damping_of_the_error() -> Tes
     // slow the joint. On the target the two reckonings ask for the same.
     let arm = loaded_arm(Tendon::Rigid)?;
     let count = arm.muscles().len();
-    let tracking = Tracking::critically_damped(25.0, 0.02);
-    let kept = tracking.with_fibres_at_the_target_speed();
+    // Since tissue round 24 the default reckons the fibres at the target's
+    // speed; `with_fibres_at_the_joint_speed` gives the earlier reckoning.
+    let kept = Tracking::critically_damped(25.0, 0.02);
+    assert!(kept.fibres_at_the_target_speed);
+    let tracking = kept.with_fibres_at_the_joint_speed();
+    assert_eq!(tracking.with_fibres_at_the_target_speed(), kept);
     let at = DVector::from_element(1, 60.0_f64.to_radians());
     let held = Target::hold(at.clone());
     let still = arm.pack(&at, &DVector::zeros(1), &vec![0.1; count], &[])?;
