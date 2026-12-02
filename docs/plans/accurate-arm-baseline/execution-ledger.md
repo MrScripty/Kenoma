@@ -5025,3 +5025,53 @@ counts.
 - **Records:** chapters (whole arm 3-D, muscle 3-D, remeshing, attachment, load sharing, line muscles beside the
   bodies, inertia, disagreements, glossary), the remeshing laboratory and its test, book pass, roadmap,
   `data-requests.md` 1.T23. No new sources.
+
+## 2026-12-02 — Research lane R55a: forearm rotation during voluntary elbow flexion
+
+- **Report:** `reports/r55a-forearm-rotation-during-flexion.md`; derived table
+  `reports/r55a-forearm-rotation-during-flexion.csv`.
+  - Low-resource lane: no cargo, build or tissue run; no code, constant, test or chapter changed.
+  - Searches through `tools/research/r55a/epmc.py`.
+- **Asked:** the free forearm drifts to +3.16° in the curl under a weak hold (about 2.5 N·m/rad). What do living
+  people do?
+- **Found:**
+  - **No measurement of the forearm's rotation angle through a curl**, with or without a load. The nearest sources
+    are task-driven: `lan2004` (cup kept level) and `gates2016adl` (ADL range −53/0/13°), both abstracts.
+  - **No measurement of the forearm's active rotational stiffness.**
+  - The relaxed stiffness in `formica2012` (7 M / 3 F): toward pronation M 0.285, F 0.135; toward supination M 0.217,
+    F 0.114 N·m/rad. **With the sexes equal: 0.188.**
+  - `drake2014ps` gives 0.756 (second-hand, through `davidson2017tremor` Table 1).
+  - A wrist analogue (second-hand) gives ×1–10 under co-contraction.
+  - **EMG:**
+    - holding a neutral forearm against 0.98 N·m co-activates all four rotators (`kondi2026`, 3 M / 1 F);
+    - pronator teres and quadratus co-activate even unresisted (`lunasin2026`);
+    - pronator teres works in flexion with no rotation demand (`thepautmathieu1985`, `stewart1981`);
+    - biceps flexes and supinates at once (`naito1994`).
+  - **Instructions to subjects**, where printed: "maintain a neutral forearm position" (`kondi2026`); "relax"
+    (`formica2012`).
+- **Recommended: no change to the controller's forearm hold (judgement).**
+  - Nothing measured is a target.
+  - 2.5 N·m/rad is 13 × the relaxed floor, and inside the derived co-contraction band of 0.76–7.6.
+  - If a measurement arrives, set the hold in N·m/rad from it.
+- **Proposed model-side checks, not made:**
+  - a relaxed-forearm stiffness test like for like with `formica2012`;
+  - the rotation's judged damping (0.2 N·m·s/rad) against `davidson2017tremor`'s derived 0.021. Neither value is
+    measured.
+- **Checks:** `sources.py check` 2,677 ok.
+- **Records:**
+  - `reference/sources/r55a.toml` (19 new sources);
+  - `data-requests.md` 1.R55a (listed, never sent);
+  - the roadmap's tissue round 23 bullet.
+
+## 2026-12-02 — Lane SOLVE1: where the curl's iterations go; the tangent prediction of carried moves by default
+
+Report: `reports/solve1-fewer-iterations.md`. Branch from `feature/accurate-arm-baseline` at `95611bac` (GPU3 merged), merged with `60529a0a` (GPU4, ST8, own-mesh stage 9), `134ba18b` (OM10, ST9, W9) and `5a612ca8` (T23) at the end. 45 W throughout; the machine shared (load 3–33; another repository's builds, lane GPU4 on the GPU); cargo `-j 2`, one build, test or run at a time; costs by counts.
+
+- **Profile** (the default curl, `near,switching` records): 19,602 Newton iterations on the CPU, 17,378 on the GPU, 2.2 factorisations each. 63 % of the steps' first searches cannot start (the extrapolated guess turns a brick inside out, 81 % of them partly filled surface bricks, fill under 0.1); the 72 steps whose bones move 2–4 mm in 5 ms are searched in halves and quarters and take **55 % of the iterations**; 16 % of the iterations take a line-search step under 0.01 that changes nothing, using 55 % of the trials; 57 % of the shifted factorisations fail; pressure updates 2 % of the iterations; 37 % of the iterations below 1 N, 7.4 % below 0.1 N.
+- **Made the default: `predict-carry`** (P19's tangent prediction for the carried moves; `tissue_defaults::DEFAULT_ITEMS`, `-predict-carry` drops it). CPU 19,602 → 14,505 and (perturbed, `lm=100.001`) 17,782 → 12,538 iterations (0.74, 0.71); assemblies 0.76, 0.72; factorisations 0.74, 0.70; trials 0.78, 0.68. GPU 17,378 → 12,803 (0.74). The curl's steps: CPU 0.71 of the time on average (5,712 against 8,070 s), GPU 0.81 (2,776 against 3,440 s).
+- **The answer:** all six runs (three a side) meet the claim, every contact check, the work balance (+0.0001 J) and close the ledger (new −0.03 to −0.55 J, old −0.22 to −1.25 J). The old default's runs lie up to 0.44° and 0.60 N·m apart; two of three new runs inside that; the first new CPU run 0.90–1.16° and 1.10–1.36 N·m from every other run in the settling (1.0–1.25 s), ending 0.01° from 110°. **(judgement)** another way through the settling, not a shifted answer; adopted with the excursion reported; the band is still uncalibrated (P20).
+- **Built and left off (measured on the GPU curl):** `lm-retry=H` (a short line search, then the iteration again with the shift ×16: trials −26 %, no fewer iterations), `carry-loose=F` (intermediate carried shapes to F newtons: inside the scatter), `reuse=N` improved (the chord test on the line search's own forces; a failed chord step assembles: 5,220 chord steps added, no assembly saved). New counters: trials rejected inside out, searches failed at their start, attempts made again. With the new items off the CPU's setup and 12 steps write the base's 28 state files byte for byte.
+- **Merged base (ten bodies, GPU4's contact on the device):** the new default on the GPU 15,464 iterations, 4,659 s for the curl's steps, every check met; the old default stalled at t = 0.70 s (86 minutes on one step, one host thread busy; stopped; not diagnosed, reported).
+- **For the owner:** whether to measure a looser force tolerance (the 10 mN test controls the answer 300–900 times more finely than the curl reproduces itself); for the tissue lanes, the partly filled surface bricks behind most failed starts; for the GPU lanes, one covering pattern a step from the device contact's candidates.
+- **Checks** (merged): workspace (feature off) **1,590 passed, 65 failed, 158 ignored** on `60529a0a` (ST9's counts there), **1,609 / 83 / 158** after merging `134ba18b` (OM10's new `ackland_parts` the 18 more failures; the same measured-check targets; none reads the default solver items); CPU setup and 12 steps with `-predict-carry` 28 of 28 state files byte for byte (before the merge); clippy clean with and without `cuda`; WASM check clean; rustfmt clean; `arm_builder --check` and `--volume --check` pass; sources 2,658 ok; book built (the base's warnings); labcheck 113, 0 failed. after merging `5a612ca8` (T23) clippy clean and the defaults' test passing (workspace not run again). `elbow-curl.kenrun`, re-recorded by T23 on the old default, is now of the old path; not re-recorded here (the lead's step).
+- **Records:** roadmap ("Runs alongside", the P19/P20 item); `book-pass-numbers.md` "SOLVE1"; book `solving/fast-methods.md` "Carrying the free corners with the bones", `solving/two-runs.md` "Adopted in round SOLVE1", `solving/coupling.md` *What a step costs*. No new source (`nocedal-wright-2006`).
