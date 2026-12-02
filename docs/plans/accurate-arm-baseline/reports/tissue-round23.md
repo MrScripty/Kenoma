@@ -63,7 +63,10 @@ measured the CUDA back end at 1.6–1.85 times the CPU on this curl, not worth a
 - **Test** `the_free_forearm_turns_in_the_skeleton_and_its_correction_acts_there_alone` (`tissue_lift.rs`): the
   default is `Free`; the skeleton has the elbow and the rotation, elbow first; the line muscles turn it; turned off
   its reference the controller asks for a moment against the turn; and the forearm correction changes the wanted
-  joint forces at the rotation alone (to 10⁻⁶ N·m). <<FREETEST>>
+  joint forces at the rotation alone (to 10⁻⁶ N·m). Passes. It also prints how weakly the controller holds the
+  rotation: turned 0.05 rad and turning at 0.1 rad/s, it asks for **−0.126 N·m** (*measured*), about 2.5 N·m per
+  radian, because its critically damped feedback (errors decaying at 20 s⁻¹) is an acceleration, and the rotation's
+  inertia (hand and weight about the forearm's axis) is small.
 
 ### 1.2 LS1's four tests re-run
 
@@ -202,3 +205,82 @@ half active):
   (κ 1.38, was 1.61; section 2.4): its fibres sit nearer their optimum there than the line's (l 0.911). Relaxed, it
   pulls 1.20 of its line at 60° (13.5 against 11.3 N). Not loosened; reported. Whether the long head has a tendon of
   origin of that length is a measurement this round does not have (data request).
+
+## 5. The default curl re-recorded (decision 4)
+
+`tissue_lift.rs` `measure_the_tissue_elbow_curling_a_two_kilogram_weight`, `TISSUE_PATH=near,ledger` (the energy
+ledger kept; tissue round 24 showed it leaves the path bit for bit), `TISSUE_VERBOSE=1`, `RAYON_NUM_THREADS=8`, on the
+CPU. The default items printed include ST8's `matrix-anisotropic:forearm`. Runs:
+
+- **A** (pre-D1 base, stopped at 0.55 s when D1 merged) and **B** (D1 merged, stopped at 0.65 s when ST8 merged):
+  exploratory; B's steps equal A's to the printed digits as far as both went.
+- **C** on `342cfeb4` (ST8, D1 and C1 merged): ran to the end, **met every check**, and then stopped in the bone
+  budget before writing the recording: `Bone(MembersMoved { by: 0.023 })`. The budget's forearm segment is the ulna
+  and the radius as one beam held together, and the run had turned the forearm. Fixed (`Recording::keeping`: the
+  budget reads the elbow alone, the rotation at its reference; `bone_strain.rs` likewise) and checked by a 40 ms
+  smoke run that went through the budget and wrote its recording to scratch.
+- **D** on `68f41359`, C's model merged with own-mesh stages 8–9, GPU4 and C2 (`arm_builder --check` and
+  `--volume --check` pass there: no tissue file changed): every step equal to C's to the printed digits up to
+  0.705 s, when the process was ended from outside (no panic, no out-of-memory record; another process on the shared
+  machine, by its binary's name, **judgement**).
+- **E (recorded)**, the same binary copied under a name of its own (`t23_elbow_record`). <<E>>
+
+*Measured* (C; D below), against tissue round 24's recording and ST8's re-recording, the committed one when this round
+began:
+
+| | T24 (recorded) | ST8 (recorded; forearm ratio 0.61) | **T23 (C)** |
+|---|---|---|---|
+| forearm's rotation in the skeleton | held | held | **free** |
+| surfaces | atlas triangles | atlas triangles | **remeshed** |
+| claim | MET, 0.09° off, peak 110.1° | MET, 0.10° off, peak 110.1° | **MET, 0.02° off, peak 110.0°** |
+| stray: lead-in; from the move's start | 1.38°; 1.20° | 1.38°; 1.19° | **1.62°; 1.66°** |
+| forearm's rotation: largest off its reference, lead-in; from the move's start; at the end | – | – | **+3.16° (0.12 s); +2.21° (1.15 s); +0.14°** |
+| into bone; between kept pairs; surfaces' overlap (limit 1 mm) | 0.40; 0.68; 0.70 mm | 0.40; 0.69; 0.70 mm | **0.40; 0.70; 0.65 mm** (brachialis in the humerus at 0.30 s; ECRL in ECRB at 1.70 s) |
+| work: tissue on the skeleton; line muscles; damping; skeleton gained (unaccounted) | 10.449; 0.648; 0.699; 10.398 J (+0.0001) | 10.439; 0.659; 0.699; 10.400 J (+0.0001) | **10.403; 0.720; 0.730; 10.393 J (−0.0001)** |
+| energy ledger: muscles in; bones (bound; contact); elastic; numerical loss; **residual** | +13.453; −10.994 (+0.199); +1.495; +0.882; **−0.317 J** | not run | **+13.577; −10.527 (−0.265); +1.887; +0.460; −0.389 J** |
+| iterations; searches | 18,166; 1,027 | 18,904; 1,111 | **24,403; 1,034** |
+| assemblies; factorisations; line-search trials | 19,193; 40,081; 64,570 | 20,015; –; 69,019 | 25,437; 56,266; 92,500 |
+| steps' wall time (45 W, contended) | 11,149 s | 14,636 s | 13,765 s (40.5 s a step); whole run 14,462 s |
+| model-error estimate at 1.70 s: elbow; forearm | −14.7 N·m; – | −15.5 N·m; – | **−19.5 N·m; −0.44 N·m** |
+| end activation: BL, BS, BA, BR, PT, ECRL, ECRB | 0.363, 0.224, 0.475, 0.277, 0.080, 0.135, 0.034 | 0.376, 0.232, 0.492, 0.287, 0.083, 0.137, 0.034 | **0.385, 0.239, 0.572, 0.410, 0.124, 0.175, 0.046** |
+| end ratios BA/BL; BR/BL (*derived*) | 1.31; 0.76 | 1.31; 0.76 | **1.49; 1.07** |
+| end pull: brachialis; BL; BR; PT; ECRL; ECRB | 159.1; 66.9 N; –; –; –; 6.0 | 171.9; 52.9; 44.1; 18.7; 25.5 N; – | **174.6; 73.9; 65.6; 26.9; 28.3; 8.9 N** |
+| relaxed triceps at the end: lateral; long; medial (lines 9.5; 5.7; 6.1 N) | 46.3; 9.8; 7.3 N | 42.3; 9.2; 7.4 N | **21.2; 13.6; 15.9 N** |
+
+- **Every check is met.** The elbow ends 0.02° from 110°; its stray stays under 2° (1.62° in the lead-in, 1.66° from
+  the move's start, larger than T24's and ST8's); every contact stays under 1 mm; the work balances to −0.0001 J of
+  10.4 J; the energy ledger closes (its residual, −0.389 J, is the work of the force each search leaves unbalanced,
+  +0.389 J, to the printed digits).
+- **The forearm turns, and is brought back.** Nothing but the muscles holds it now. In the lead-in, while the
+  activations rise from rest, the grasp's and the flexors' pronating moments turn it to +3.16° at 0.12 s; it swings
+  back through −1.9° and settles into an oscillation of about ±2° over 0.4 s that the move keeps up (+2.21° at 1.15 s)
+  and the hold damps (+0.14° at the end, turning at −0.02 rad/s). The controller holds the rotation weakly (section
+  1.1: about 2.5 N·m/rad), and its activations follow by 15–60 ms. No measurement of a curling subject's forearm
+  turn is used to judge the excursion (data request), so it is reported, not tested.
+- **The shares moved: BA/BL 1.31 → 1.49, BR/BL 0.76 → 1.07** (C against ST8). **Cause (measured): the bodies'
+  moment about the forearm's rotation falls short of their line muscles'** by up to 0.44 N·m from the move's start
+  (the tissue −0.08 against the lines' +0.36 N·m at the end: the bodies pronate less, or supinate more, than their
+  lines). The held skeleton carried that difference before; free, the forearm must be balanced by the muscles, and the
+  controller's estimate about the rotation (−0.44 N·m at the end) asks the line model for more pronation, which it
+  takes from the pronating flexors, brachioradialis (0.287 → 0.410) and pronator teres (0.083 → 0.124), with
+  brachialis (0.492 → 0.572) to balance the elbow. This is the question tissue round 22 left open ("whether the
+  bodies' own forearm moments match their lines' is unmeasured"): they do not. Which bodies fall short, and whether
+  the bodies or the lines are right about the rotation, is not separated here (the curl prints the total; the
+  per-body moment about the rotation is a next step). The ratios are the controller's, not a measured test; LS1's
+  like-for-like tests run the line model (section 1.2) and do not see this.
+- **The elbow's model-error estimate grew** (−15.5 → −19.5 N·m at the end): with the pronators working harder the
+  bodies deliver less of the elbow moment than their lines at the same activations (brachioradialis's body 65.6 N
+  against its line's 75.4 N; brachialis 174.6 against 415.9 N, as before the bodies' largest shortfall).
+- **The relaxed triceps** pull less: the lateral head 21.2 N at the end (its line 9.5 N; T24 46.3, ST8 42.3 N), the
+  long head 13.6 N, the medial 15.9 N. Over the curls of nearly one model the lateral head's end pull has ranged
+  20.6–46.9 N (T22); this one is near the low end. The remeshed shapes and the free forearm both changed; not
+  separated.
+- **Cost by counts: +29 % iterations against ST8** (24,403 against 18,904), +27 % assemblies, +34 % line-search trials,
+  with 1 % fewer searches. Two changes are in it: 15,230 surface vertices against 10,289 (more contact points, ECRB's
+  six-fold) and a second free coordinate whose oscillation the tissue follows. Not separated (judgement: both).
+- **Bodies beyond the passive curve's measured range at the end** (*measured*, T22's flags): pronator teres 31.8 % of
+  its volume (ST8's model: 20.7 % in T24), brachioradialis 7.9 %, ECRL 5.2 %, triceps medial 4.2 %, ECRB 2.9 %,
+  brachialis 1.7 %; pronator teres's passive fibre force 44.4 N, 43.2 N of it on the extrapolated curve.
+- **The line muscles beside the bodies**: elbow moment −0.14 to +0.68 N·m from the move's start; about the rotation
+  −0.14 to +0.51 N·m (supinator to −0.38 N·m), now part of its balance; the held wrist carries at most 0.75 N·m of
+  flexion and 0.39 N·m of deviation.
