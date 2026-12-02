@@ -4893,7 +4893,7 @@ Branch `worktree-agent-a825d5a79774f4a33`, fast-forwarded to `feature/accurate-a
 
 ## 2026-12-02 — Capsule round C2: the shoulder capsule as a staged fibre-reinforced membrane
 
-Capsule lane (`reports/capsule-c2.md`). Base `4c902527` (C1), merged with `a8c23a6c` (ST8). 45 W, shared machine, cargo `-j 2`, `nice -n 10`, one run at a time, measure profile with `biomech/parallel`; costs by iterations. No helper.
+Capsule lane (`reports/capsule-c2.md`). Base `4c902527` (C1), merged with `a8c23a6c` (ST8) and, at the end, `31a6115b` (own-mesh stage 8: builder files only; `--check`, `--volume --check`, clippy and `sources.py check` re-run and pass). 45 W, shared machine, cargo `-j 2`, `nice -n 10`, one run at a time, measure profile with `biomech/parallel`; costs by iterations. No helper.
 - **Lead's decision:** build the fibre-reinforced membrane on `moore2004`/`moore2005`'s abstract ratios (3.3, 4.8) under the owner's rule of 2026-12-01; flag them; request the full texts.
 - **Research:**
   - Fibres along the bands' axes (`dekker2020`'s clocks; Moore's longitudinal samples; `obrien1990`).

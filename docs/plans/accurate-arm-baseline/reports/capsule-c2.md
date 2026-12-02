@@ -295,3 +295,5 @@ The builder's `check_meshes` (fibre membrane, Kim's posture). Moment about the m
 | rustfmt on the changed files | clean (the base's own diffs in `muscles.rs` and `elbow/seating.rs` left alone, as C1 and D1 found) |
 | `./book/build.sh`; `node tools/labcheck/labcheck.mjs` | built (its usual warnings: the `<run>` tag in the sources page, the search index's size, mdbook-katex's version note); 113 laboratories, 0 failed |
 | Proofs | not touched |
+
+**After merging own-mesh stage 8** (`31a6115b`, merged at the end). Stage 8 changed only builder files (`sites.rs`, `muscles.rs`, `atlas.rs`, `mean_bones.rs`, `main.rs`, `variants.rs`), staged sites in `spec.toml`, and two examples; `arm.json` and the runtime crates are unchanged, so no quoted value can move. Re-run after the merge: `arm_builder --check` and `--volume --check` pass (both capsule files unchanged), clippy clean, `sources.py check` 2,658 ok. The workspace was not run again.
