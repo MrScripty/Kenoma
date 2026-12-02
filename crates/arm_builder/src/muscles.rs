@@ -1486,7 +1486,7 @@ pub fn build(
             }
         }
         report.push(format!(
-            "Shoulder sites (own-mesh stage 7, staged): stages on: {}. The head frame's articular \
+            "Shoulder sites (own-mesh stage 7, `[shoulder_sites]`): stages on: {}. The head frame's articular \
              margin {}° ({}). {}",
             if shoulder.on.is_empty() {
                 "none (the committed attachments)".to_string()
