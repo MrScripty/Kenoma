@@ -14,7 +14,7 @@ use common::{
     flag_passive_range, measurements, moment_arm, number, path_length, peak_elbow_moment_arm, pose,
     row, scaled_atlas, strength_as, TestResult,
 };
-use nalgebra::{DVector, Vector3};
+use nalgebra::{DVector, Vector2, Vector3};
 
 /// A model peak moment arm (m), its angle (°), and the measured range of
 /// peak size (m, low and high) and of peak angle (°, first and last).
@@ -275,6 +275,15 @@ fn elbow_moment_arms_compared_with_murray_2002() -> TestResult {
 /// printed: five arms of each sex, so the mean of the ten weights the sexes
 /// equally (two curves' sexes are not told apart, but one is male and one
 /// female).
+///
+/// **This pass is a fault pass and does not count** (the owner's rule of
+/// 2026-11-29; own-mesh stages 8 and 9): it rests on the atlas's olecranon,
+/// 3.9 SD shorter than the MULTIS donors' (own-mesh stage 3). On every one
+/// of the nine donors' own olecranons the same rule gives a lever above the
+/// top of Murray's arms at 30°; the model's olecranon is checked against
+/// the donors in `the_olecranons_reach_against_the_nine_multis_donors`,
+/// which fails. The disagreement then lies between the rule and Murray's
+/// arms, not in the bones (own-mesh stage 8 section 5.2).
 #[test]
 fn the_triceps_lines_turn_the_elbow_as_murrays_ten_arms_do() -> TestResult {
     let arm = Arm::atlas(Tendon::Rigid)?;
@@ -350,6 +359,231 @@ fn the_triceps_lines_turn_the_elbow_as_murrays_ten_arms_do() -> TestResult {
         }
     }
     assert!(failures.is_empty(), "{failures:#?}");
+    Ok(())
+}
+
+/// The olecranon's reach as elbow round E4's rule reads it
+/// (`crates/arm_builder/src/olecranon.rs`, steps 1–3), at `degrees` of
+/// elbow flexion, on the model's own ulna (`models/arm/bones/ulna.obj`,
+/// sampled as the builder samples a bone: the centres of the sixteen small
+/// triangles each facet divides into), in metres: how far the stretch of the
+/// ulna's convex outline the tendon lies on, from the olecranon's tip to the
+/// triceps's insertion, reaches behind the flexion axis square to the
+/// humerus, plus half the tendon's measured thickness (`keener2010`,
+/// 6.8 mm). The back of the trochlea, which the builder also takes where it
+/// lies further, is not read: it matters only in deep flexion (about 12 mm
+/// from the axis on the model and on every donor, against 26–36 mm of
+/// olecranon at 30°; own-mesh stage 8 section 5.2).
+fn olecranon_reach(arm: &Arm, degrees: f64) -> Result<f64, Box<dyn Error>> {
+    const TENDON_WIDTH: f64 = 23.7e-3; // keener2010, as spec.toml
+    const TENDON_THICKNESS: f64 = 6.8e-3; // keener2010, as spec.toml
+    const DIVISIONS: usize = 4; // the builder's samples per facet edge
+    let ulna = arm
+        .definition
+        .bodies
+        .iter()
+        .find(|body| body.name == "ulna")
+        .ok_or("no ulna")?;
+    let joint = ulna
+        .joints
+        .iter()
+        .find(|joint| joint.coordinate == "elbow_flexion")
+        .ok_or("no elbow flexion")?;
+    let mark = |name: &str| -> Result<Vector3<f64>, Box<dyn Error>> {
+        arm.definition
+            .landmarks
+            .iter()
+            .find(|mark| mark.name == name)
+            .map(|mark| Vector3::from(mark.at))
+            .ok_or_else(|| format!("no landmark {name}").into())
+    };
+    let elbow = Vector3::from(ulna.joint_centre);
+    let axis = Vector3::from(joint.axis).normalize();
+    let along = (mark("shoulder_centre")? - mark("elbow_centre")?).normalize();
+    let tip = mark("olecranon")?;
+    let insertion = arm
+        .definition
+        .muscles
+        .iter()
+        .find(|muscle| muscle.name == "triceps_long")
+        .and_then(|muscle| muscle.points.last())
+        .filter(|point| point.body == "ulna")
+        .map(|point| Vector3::from(point.at))
+        .ok_or("no triceps insertion on the ulna")?;
+    // The ulna in the world's axes and metres (atlas x, y, z → −y, z, −x).
+    let mesh = biomech::geometry::obj::parse_obj(biomech_arm::bone_surfaces::ULNA_OBJ)?;
+    let world = |p: Vector3<f64>| Vector3::new(-p.y, p.z, -p.x) * 1e-3;
+    let n = DIVISIONS;
+    let mut samples = Vec::new();
+    for index in 0..mesh.triangles().len() {
+        let [a, b, c] = mesh.triangle(index);
+        for i in 0..n {
+            for k in 0..2 * (n - i) - 1 {
+                let third = if k % 2 == 1 { 2.0 / 3.0 } else { 1.0 / 3.0 };
+                let u = (i as f64 + third) / n as f64;
+                let v = ((k / 2) as f64 + third) / n as f64;
+                samples.push(world(a + (b - a) * u + (c - a) * v));
+            }
+        }
+    }
+    // Step 1: the silhouette within half the tendon's width of the
+    // insertion's level, in the plane across the axis (`u` towards the tip).
+    let flat = |v: Vector3<f64>| v - axis * v.dot(&axis);
+    let u = flat(tip - elbow).normalize();
+    let v = axis.cross(&u);
+    let plane = |p: &Vector3<f64>| Vector2::new((p - elbow).dot(&u), (p - elbow).dot(&v));
+    let level = (insertion - elbow).dot(&axis);
+    let mut points: Vec<Vector2<f64>> = samples
+        .iter()
+        .filter(|p| ((*p - elbow).dot(&axis) - level).abs() <= 0.5 * TENDON_WIDTH)
+        .map(plane)
+        .collect();
+    // Its convex outline, anticlockwise (Andrew's monotone chain).
+    points.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
+    let turn = |o: Vector2<f64>, a: Vector2<f64>, b: Vector2<f64>| {
+        (a - o).x * (b - o).y - (a - o).y * (b - o).x
+    };
+    // The lower chain left to right, then the upper chain back; each keeps
+    // only left turns, and the upper one never pops into the lower.
+    let mut outline: Vec<Vector2<f64>> = Vec::new();
+    for &p in &points {
+        while outline.len() >= 2
+            && turn(outline[outline.len() - 2], outline[outline.len() - 1], p) <= 0.0
+        {
+            outline.pop();
+        }
+        outline.push(p);
+    }
+    let floor = outline.len() + 1;
+    for &p in points.iter().rev().skip(1) {
+        while outline.len() >= floor
+            && turn(outline[outline.len() - 2], outline[outline.len() - 1], p) <= 0.0
+        {
+            outline.pop();
+        }
+        outline.push(p);
+    }
+    outline.pop();
+    let count = outline.len();
+    if count < 3 {
+        return Err("no outline of the olecranon".into());
+    }
+    // Step 2: the outline's stretch from the point nearest the tip, the
+    // short way round, to the insertion.
+    let nearest = |p: Vector2<f64>| -> (usize, f64) {
+        let (mut best, mut edge, mut at) = (f64::INFINITY, 0, 0.0);
+        for i in 0..count {
+            let (a, b) = (outline[i], outline[(i + 1) % count]);
+            let t = ((p - a).dot(&(b - a)) / (b - a).norm_squared()).clamp(0.0, 1.0);
+            let d = (a + (b - a) * t - p).norm();
+            if d < best {
+                (best, edge, at) = (d, i, t);
+            }
+        }
+        (edge, at)
+    };
+    let (tip_edge, tip_t) = nearest(plane(&tip));
+    let (end_edge, _) = nearest(plane(&insertion));
+    let start = outline[tip_edge] + (outline[(tip_edge + 1) % count] - outline[tip_edge]) * tip_t;
+    let forward: Vec<Vector2<f64>> = (1..=((end_edge + count - tip_edge) % count))
+        .map(|k| outline[(tip_edge + k) % count])
+        .collect();
+    let backward: Vec<Vector2<f64>> = (0..((tip_edge + count - end_edge) % count))
+        .map(|k| outline[(tip_edge + count - k) % count])
+        .collect();
+    let end = plane(&insertion);
+    let length = |middle: &[Vector2<f64>]| {
+        let mut all = vec![start];
+        all.extend_from_slice(middle);
+        all.push(end);
+        all.windows(2).map(|w| (w[1] - w[0]).norm()).sum::<f64>()
+    };
+    let middle = if length(&forward) <= length(&backward) {
+        forward
+    } else {
+        backward
+    };
+    // Step 3: its reach square to the humerus, behind the axis, with the
+    // ulna turned from the reference pose to `degrees` of flexion (a
+    // direction fixed to the humerus turns the other way as the ulna sees it).
+    let posterior = axis.cross(&along);
+    let behind = Vector2::new(posterior.dot(&u), posterior.dot(&v)).normalize();
+    let (s, c) = (-(degrees.to_radians() - joint.reference_angle)).sin_cos();
+    let d = Vector2::new(c * behind.x - s * behind.y, s * behind.x + c * behind.y);
+    let reach = std::iter::once(start)
+        .chain(middle)
+        .chain(std::iter::once(end))
+        .map(|p| p.dot(&d))
+        .fold(f64::NEG_INFINITY, f64::max);
+    Ok(reach + 0.5 * TENDON_THICKNESS)
+}
+
+/// Own-mesh stage 9 (reports/ownmesh-stage9.md; the owner's rule that a
+/// fault pass does not count): the olecranon's reach behind the flexion
+/// axis at 30° of flexion, by elbow round E4's rule (the quantity the
+/// triceps's line wraps), against the nine MULTIS donors' own ulnae and
+/// humeri (`multis-simtk`, CT, 5 M 4 F, 39–65 y), read by the same rule in
+/// own-mesh stage 8 (`tools/research/ownmesh8/olecranon_donors.py`,
+/// `out_olecranon_donors.json`; section 5.2): 33.4 mm with the sexes weighted
+/// equally (men 34.2, women 32.6).
+///
+/// Band (R54a's for the deposit's sites, the same kind of check): the mean
+/// of the men's mean and the women's mean, within two between-donor SD
+/// (all nine donors). The donors' flexion in the scan is read from their
+/// diaphyses (constructed); the calibrated reading (5.7° less) gives 32.8
+/// mm and the same verdict on the atlas, and is printed, not tested. The
+/// atlas olecranon is 3.9 SD short (own-mesh stage 3), so the triceps lines
+/// pass Murray's arms (`the_triceps_lines_turn_the_elbow_as_murrays_ten_arms_do`)
+/// only on that short bone: that pass is a fault pass, and this test is
+/// where the model fails, honestly, until the measured bones are adopted.
+#[test]
+fn the_olecranons_reach_against_the_nine_multis_donors() -> TestResult {
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../tools/research/ownmesh8/out_olecranon_donors.json");
+    let read: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&path)?)?;
+    let donors = read["donors"].as_array().ok_or("no donors")?;
+    let mut rows = Vec::new();
+    for donor in donors {
+        let sex = donor["sex"]
+            .as_str()
+            .ok_or("a donor without a sex")?
+            .to_owned();
+        let at = |key: &str| donor[key]["30"].as_f64().ok_or("no reach at 30°");
+        rows.push((sex, at("reach_mm")?, at("reach_calibrated_mm")?));
+    }
+    let mean = |values: &[f64]| values.iter().sum::<f64>() / values.len() as f64;
+    let by_sex = |sex: &str, calibrated: bool| -> Vec<f64> {
+        rows.iter()
+            .filter(|row| row.0 == sex)
+            .map(|row| if calibrated { row.2 } else { row.1 })
+            .collect()
+    };
+    let (men, women) = (by_sex("M", false), by_sex("F", false));
+    assert_eq!((men.len(), women.len()), (5, 4), "the nine donors' sexes");
+    let equal = 0.5 * (mean(&men) + mean(&women));
+    let all: Vec<f64> = rows.iter().map(|row| row.1).collect();
+    let sd =
+        (all.iter().map(|x| (x - mean(&all)).powi(2)).sum::<f64>() / (all.len() - 1) as f64).sqrt();
+    let calibrated = 0.5 * (mean(&by_sex("M", true)) + mean(&by_sex("F", true)));
+    let model = olecranon_reach(&arm, 30.0)? * 1e3;
+    let z = (model - equal) / sd;
+    println!(
+        "olecranon reach at 30° of flexion: model {model:.1} mm; donors {equal:.1} mm with the sexes \
+         weighted equally (men {:.1}, n {}; women {:.1}, n {}; calibrated {calibrated:.1}), SD \
+         {sd:.1} between donors, range {:.1}–{:.1}; z {z:+.2}",
+        mean(&men),
+        men.len(),
+        mean(&women),
+        women.len(),
+        all.iter().copied().fold(f64::INFINITY, f64::min),
+        all.iter().copied().fold(f64::NEG_INFINITY, f64::max),
+    );
+    assert!(
+        z.abs() <= 2.0,
+        "the olecranon reaches {model:.1} mm behind the flexion axis at 30°, {z:+.2} SD from the \
+         nine donors' {equal:.1} mm (sexes weighted equally)"
+    );
     Ok(())
 }
 
