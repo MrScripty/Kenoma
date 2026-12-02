@@ -321,6 +321,10 @@ faceting 0.101 / 0.008; `out/settled_merged.txt`). The elbow's tissue model does
 - **labcheck**: 113 laboratories, 0 failed.
 - Proofs not touched.
 
+Own-mesh stage 10 merged after these checks (`351a8772`); it changes no tissue file (Ackland's comparisons one by one,
+pectoralis major's origins; its workspace 1,605 / 83 / 158). After that merge, clippy and this round's two new tests were
+run again (clean; pass); the full workspace was not run again.
+
 ## 10. Sources and files
 
 No new registry entries; no new source was read this round. Cited, already registered: `neumann2018`, `yamada2024`,
