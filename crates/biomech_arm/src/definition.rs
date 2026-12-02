@@ -110,6 +110,12 @@ pub struct GirdleDefinition {
     /// the lines it names only when `on`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub capsule_membrane: Option<CapsuleMembraneDefinition>,
+    /// The capsule as a fibre-reinforced membrane (capsule round C2), staged
+    /// beside the isotropic one: it never acts from here (a variant puts it
+    /// in `capsule_membrane`, turned on), and the builder writes it to its
+    /// own file rather than `arm.json`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub capsule_fibre_membrane: Option<CapsuleMembraneDefinition>,
     /// The girdle's own muscles (trapezius, serratus anterior, the
     /// rhomboids, levator scapulae, pectoralis minor), from the thorax to
     /// the collar bone or the shoulder blade. They are part of the arm only
@@ -281,6 +287,23 @@ pub struct MembraneTriangleDefinition {
     /// construction posture, and the scale of the reference shape along it.
     pub meridian: [f64; 3],
     pub meridian_scale: f64,
+    /// Capsule round C2: the triangle's collagen reinforcement, if it is
+    /// fibre-reinforced ([`crate::capsule_membrane::Reinforcement`]); none
+    /// for the isotropic sheet of capsule round C1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fibre: Option<MembraneFibreDefinition>,
+}
+
+/// The fibre reinforcement of one membrane triangle (capsule round C2).
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct MembraneFibreDefinition {
+    /// The fibres' direction in the construction posture (projected onto
+    /// the triangle's plane; its sign does not matter).
+    pub direction: [f64; 3],
+    /// The measured ratio of the tissue's tangent modulus along the fibres
+    /// to that across them (at least one).
+    pub transverse_ratio: f64,
 }
 
 /// One girdle bone's orientation against the thorax, as ISB Y–X′–Z″ angles.

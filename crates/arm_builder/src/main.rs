@@ -637,6 +637,12 @@ fn write_arm(
         }
         _ => None,
     };
+    // Capsule round C2: the staged fibre-reinforced membrane likewise, to
+    // `capsule-fibre-membrane.json`.
+    let staged_fibre = committed
+        .girdle
+        .as_mut()
+        .and_then(|girdle| girdle.capsule_fibre_membrane.take());
     let mut json = serde_json::to_string_pretty(&committed).map_err(BuildError::Serialize)?;
     json.push('\n');
     let report = arm_report(root, definition, spec, skeleton, built, arm, atlas)?;
@@ -648,6 +654,15 @@ fn write_arm(
         let mut text = serde_json::to_string(membrane).map_err(BuildError::Serialize)?;
         text.push('\n');
         emit(&arm_directory.join("capsule-membrane.json"), &text, check)?;
+    }
+    if let Some(membrane) = &staged_fibre {
+        let mut text = serde_json::to_string(membrane).map_err(BuildError::Serialize)?;
+        text.push('\n');
+        emit(
+            &arm_directory.join("capsule-fibre-membrane.json"),
+            &text,
+            check,
+        )?;
     }
     emit(&arm_directory.join("build-report.md"), &report, check)?;
     if !check {

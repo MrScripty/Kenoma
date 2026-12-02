@@ -971,6 +971,18 @@ All listed, not sent. 1.D1's two rows stand (the internal-rotation moment at 90�
 | medium | Ciccone WJ et al. (2000) (`ciccone2000`): full text (kept from 1.D1) | The capsule's thickness by six quadrants and along each, with the donors' sex; the membrane pools its three abstract values with `itoi1993caps` and `nourissat2024` | C1 1 | library |
 | medium | A capsule-only passive rotation range at 0° and 90° of abduction in women and men separately (any rig like `southgate2009`'s, `moore2010`'s or `drury2011`'s) | Sexed checks for the capsule's end range; every check now rests on shoulders not split by sex (Moore's and Drury's are men) | C1 2 | literature search |
 
+### 1.C2 From capsule round C2 (the capsule as a fibre-reinforced membrane, staged; `capsule-c2.md`)
+
+All listed, not sent. 1.C1's rows stand; its row for `moore2004`, `moore2005`, `debski2003` and `gohlke1994` is now the first below, sharpened.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Moore SM et al. (2004, 2005) (`moore2004`, `moore2005`): full texts | The abstract-only transverse ratios now in the staged membrane (3.3, 4.8): the samples' preload and strain measure, the toe-region moduli (the membrane works at small strains, the ratios are of linear-region moduli), the donors' sex | C2 1.2 | library |
+| high | Rainis EJ et al. (2009) (`rainis2009`) and Rainis EJ's 2006 MS thesis (`rainis2006thesis`): full texts | The axillary pouch's and posterior capsule's coefficients in two perpendicular tensions and in finite simple shear. The abstracts say the tensile directions do not differ (against Moore's ratios) and that shear and tension do differ: the capsule's in-plane shear response is what holds the membrane at rest (C2 3.2) | C2 1.2, 3.2 | library; the thesis's PDF (core.ac.uk) refused this machine |
+| high | Voycheck CA (2011) PhD dissertation (`voycheck2011diss`): full text | The capsule's collagen orientation by region and the coefficients of the structural (fibre-based) law that predicted the capsule better than a phenomenological one | C2 1.1 | Pitt d-scholarship (in copyright; PDF refused this machine) |
+| high | New measurement (or a source found by search): the capsule's moment, or its regional strain, against rotation at 0 and 30° of abduction from its unloaded neutral, with the strain-free (unfolded, unstretched) reference stated, women and men apart | The capsule's slack metric: how much it can twist before its tissue is stretched. `kim2025capsule`'s strains are counted from a fold-minimised, not a strain-free, state | C2 3 | a shoulder biomechanics group (Pittsburgh, Seoul) |
+| medium | Gohlke F et al. (1994) (`gohlke1994`), Debski RE et al. (2003) (`debski2003`): full texts (kept from 1.C1) | The fibre directions by region as angles (crossing spirals anteriorly and inferiorly, radial and circular posteriorly), for a second family of fibres | C2 1.1 | library |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

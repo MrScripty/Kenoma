@@ -816,3 +816,66 @@ derivation = "numerical"
 how = "About 2 to 3 mm per segment; see the entry for `around`."
 why = "A discretisation."
 evidence = "not applicable"
+
+# Capsule round C2 (reports/capsule-c2.md, 2026-12-02): the capsule as a
+# fibre-reinforced membrane, staged (`[girdle.capsule_membrane.fibre]`,
+# on = false).
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_membrane.regions[*].transverse_ratio"
+value = "superior 4.05, anterior 3.3, inferior 3.3, posterior 4.8"
+unit = "1"
+quantity = "The ratio of the capsule's tangent modulus along its bands' axis to that across it, by region (the fibre-reinforced membrane only)"
+derivation = "direct"
+how = "inferior: moore2004 (axillary pouch, longitudinal 14.8 +/- 13.1 and transverse 5.4 +/- 2.9 MPa, ratio 3.3 +/- 2.8); posterior: moore2005 (31.5 +/- 12.7 and 10.3 +/- 6.6 MPa, ratio 4.8 +/- 4.2); anterior: moore2004's ratio (judged: the samples were cut along and across the anterior band's axis, no anterior sample was tested); superior: the mean of the two studies, each weighted equally (judged: no superior sample was tested). The fibre-reinforced law keeps the measured law along the fibres and divides it by the ratio across them."
+why = "The lead's decision of 2026-12-01 under the owner's rule (abstract-only values may be used, and become a default once an independent measured check passes, flagged on the gap list). ABSTRACT-ONLY INPUT (gaps.toml rank 28). Contradicted by rainis2009 (abstract): no difference between the axillary pouch's coefficients in two perpendicular directions; debski2003 (abstract): the pouch's collagen randomly oriented. No study gives the ratio by sex."
+evidence = "abstract only"
+
+[[parameter.candidates]]
+source = "moore2004"
+value = "3.3 +/- 2.8 (axillary pouch)"
+subjects = "10 cadaveric shoulders, sex not in the abstract"
+method = "punched dog-bone samples along and across the anterior band's axis, loaded to failure; tangent moduli"
+used = true
+note = "abstract only"
+
+[[parameter.candidates]]
+source = "moore2005"
+value = "4.8 +/- 4.2 (posterior capsule)"
+subjects = "11 cadaveric shoulders, sex not in the abstract"
+method = "punched samples along and across the posterior band's axis, loaded to failure; tangent moduli"
+used = true
+note = "abstract only"
+
+[[parameter.candidates]]
+source = "rainis2009"
+value = "isotropic: no difference between two perpendicular directions (axillary pouch)"
+subjects = "not in the abstract"
+method = "two perpendicular tensile and finite simple shear tests, inverse finite elements"
+used = false
+note = "abstract only; contradicts the ratios above"
+
+[[parameter]]
+key = "spec.toml:girdle.capsule_membrane.fibre.construction_gh.*"
+value = "30 deg of glenohumeral abduction in the plane of the scapula, neutral rotation"
+unit = "deg"
+quantity = "The posture the fibre-reinforced capsule membrane is built in"
+derivation = "direct"
+how = "kim2025capsule (full; 6 male shoulders): the posture that 'minimized folds, wrinkles, and redundancy' of the capsule, in which its markers were drawn. Each meridian there carries the strain the lines' measured taut postures give it (all slack there, -18 to -35 per cent), so every meridian takes the lines' posture-independent rest length; the joint's cavity is then 26.5 mL against guclu2024's 23.15 +/- 3.48 (z +1.0), a check rather than an input."
+why = "The fold-free posture measured for the whole capsule. moore2010's inflated posture (60 deg, 10 deg ER; the isotropic membrane's) was run as a sensitivity (reports/capsule-c2.md section 3). Neither posture is chosen against southgate2009, the check."
+evidence = "one source"
+
+[[parameter.candidates]]
+source = "kim2025capsule"
+value = "30 deg abduction in the scapular plane, neutral rotation: fewest folds"
+subjects = "6 male cadaveric shoulders, 42-61 y"
+method = "stereo imaging of 40 ink markers; folds observed"
+used = true
+
+[[parameter.candidates]]
+source = "moore2010"
+value = "60 deg abduction, 10 deg ER, inflated to 5.2 kPa"
+subjects = "1 male cadaveric shoulder, 45 y"
+method = "inflation with markers, CT"
+used = false
+note = "the isotropic membrane's construction posture; run as a sensitivity for the fibre-reinforced one"
