@@ -122,7 +122,10 @@ fn every_lab_renders_as_a_whole_window() {
                 shot.labels_visible, shot.labels_total,
                 "{name} ({theme_name})"
             );
-            assert!(shot.time > 0.0);
+            assert!(
+                shot.time > 0.0,
+                "{name} ({theme_name}) window did not advance"
+            );
             // Light and dark windows are, overall, light and dark.
             let brightness: u64 = shot
                 .rgba

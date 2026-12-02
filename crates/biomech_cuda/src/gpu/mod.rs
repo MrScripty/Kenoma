@@ -2,6 +2,7 @@
 
 mod bricks;
 mod cholesky;
+mod contact;
 mod ffi;
 mod kernels;
 mod mixed;
@@ -17,6 +18,11 @@ pub use bricks::{
     brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FIBRE_PARAMETERS,
 };
 pub use cholesky::{timings, Factor, ShiftBase, SparseCholesky, Timings};
+pub use contact::{
+    CarriedPoint, ContactActivity, ContactPlan, ContactSet, GridShape, MeshTerm, ObstacleTerm,
+    OutsideBlocks, Plane, Tether, TetherTerm,
+};
+pub use contact::contact_timings;
 pub use mixed::counts as mixed_counts;
 pub use resident::{DeviceBlocks, GatherMap, RowPlan, UNFILLED};
 

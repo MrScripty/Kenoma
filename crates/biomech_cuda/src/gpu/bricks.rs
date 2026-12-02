@@ -281,6 +281,8 @@ pub struct Bricks {
     host_energy: Vec<f64>,
     host_gradient: Vec<f64>,
     host_dilatation: Vec<f64>,
+    /// The system's contact terms on the device (lane GPU4).
+    contact: super::contact::ContactState,
 }
 
 impl std::fmt::Debug for Bricks {
@@ -449,6 +451,7 @@ impl Bricks {
             host_energy: vec![0.0; bricks],
             host_gradient: vec![0.0; 24 * bricks],
             host_dilatation: vec![0.0; 24 * bricks],
+            contact: super::contact::ContactState::new(&stream)?,
             stream,
         })
     }
@@ -578,6 +581,10 @@ impl Bricks {
             });
         }
         self.laws_on_device = false;
+        // The contact terms' last activity and blocks were of other
+        // positions.
+        self.contact.fresh = false;
+        self.contact.pending = 0;
         let stream = &self.stream;
         stream.memcpy_htod(x, &mut self.x).map_err(driver)?;
         super::sent::<f64>(x.len());
@@ -1087,6 +1094,7 @@ impl Bricks {
         unsafe { launch.launch(spread(9 * self.reduced_slots)?) }.map_err(driver)?;
         let made = match (target, resident) {
             (Target::Host(out), _) => {
+                self.add_contact_blocks(None)?;
                 stream
                     .memcpy_dtoh(&self.reduced.slice(0..9 * self.reduced_slots), out)
                     .map_err(driver)?;
@@ -1106,6 +1114,7 @@ impl Bricks {
                     finish,
                     &mut buffer.values,
                 )?;
+                self.add_contact_blocks(Some(&mut buffer.values))?;
                 Some(self.keep(buffer))
             }
             (Target::Device { .. }, None) => None,
@@ -1116,6 +1125,96 @@ impl Bricks {
         stream.synchronize().map_err(driver)?;
         record(2, started);
         Ok(made)
+    }
+
+    /// Adds the contact terms' blocks in the pattern that
+    /// [`Self::contact_blocks`] left for this assembly to the reduced
+    /// matrix (`reduced`, or this one's own), after the host's parts.
+    fn add_contact_blocks(
+        &mut self,
+        reduced: Option<&mut CudaSlice<f64>>,
+    ) -> Result<(), CudaError> {
+        let count = self.contact.pending;
+        self.contact.pending = 0;
+        if count == 0 {
+            return Ok(());
+        }
+        if self.contact.pattern_blocks() != self.reduced_slots {
+            return Err(CudaError::InvalidPattern(
+                "the contact terms' blocks are of another pattern".into(),
+            ));
+        }
+        let reduced = match reduced {
+            Some(values) => values,
+            None => &mut self.reduced,
+        };
+        let count_i32 = to_i32("contact blocks", count)?;
+        let mut launch = self.stream.launch_builder(&self.kernels.add_slotted_blocks);
+        launch
+            .arg(&count_i32)
+            .arg(&self.contact.inside_slots.device)
+            .arg(&self.contact.inside_values)
+            .arg(reduced);
+        // SAFETY: one thread per entry of the `count` blocks the contact
+        // terms left: each reads its slot (all ones, skipped, or below the
+        // pattern's blocks, which are `reduced_slots`: both checked in
+        // `contact_blocks` and above) and its 9 values (`inside_slots` and
+        // `inside_values` hold at least `count` and `9 × count`), and adds
+        // to that block of `reduced` (`9 × reduced_slots` long). Each slot
+        // is named once: the host lists each row's columns once, and the
+        // rows are distinct nodes.
+        unsafe { launch.launch(spread(9 * count)?) }.map_err(driver)?;
+        Ok(())
+    }
+
+    /// Gives the system's contact terms (lane GPU4; checked first). The
+    /// tables that did not change since the last are not copied.
+    pub fn set_contacts(&mut self, set: &super::ContactSet<'_>) -> Result<(), CudaError> {
+        self.contact.set(&self.stream, self.node_count, set)
+    }
+
+    /// Whether the last [`Self::set_contacts`] gave any term.
+    pub fn has_contacts(&self) -> bool {
+        !self.contact.is_empty()
+    }
+
+    /// Gives the reduced matrix's pattern the contact terms' blocks are
+    /// placed in: `rows + 1` row starts, each row's columns increasing.
+    pub fn set_contact_pattern(&mut self, start: &[u32], columns: &[u32]) -> Result<(), CudaError> {
+        self.contact.set_pattern(&self.stream, start, columns)
+    }
+
+    /// The contact terms' energies and which items press, at the positions
+    /// last given to [`Self::points`]; `exact` keeps the obstacles'
+    /// curvature in their blocks (the positive stiffness leaves it out).
+    pub fn contact_activity(
+        &mut self,
+        exact: bool,
+    ) -> Result<super::ContactActivity<'_>, CudaError> {
+        self.contact
+            .activity(self.kernels, &self.stream, &self.x, exact)
+    }
+
+    /// The contact terms' force on each of `plan`'s force rows (3 each),
+    /// after [`Self::contact_activity`] at the same positions.
+    pub fn contact_forces(&mut self, plan: &super::ContactPlan) -> Result<&[f64], CudaError> {
+        self.contact.forces(self.kernels, &self.stream, plan)
+    }
+
+    /// The contact terms' blocks over the unknowns for the plan last given
+    /// to [`Self::contact_forces`]: those in the pattern of
+    /// [`Self::set_contact_pattern`] are added by the next assembly, after
+    /// the host's parts; those outside it are returned.
+    pub fn contact_blocks(&mut self) -> Result<super::OutsideBlocks<'_>, CudaError> {
+        self.contact.blocks(self.kernels, &self.stream)
+    }
+
+    /// The contact terms' blocks in the pattern that wait for the next
+    /// assembly ([`Self::contact_blocks`]): their slots in the pattern and
+    /// their values (9 each, column major), copied back for checks against
+    /// the CPU.
+    pub fn contact_pending_blocks(&self) -> Result<(Vec<u32>, Vec<f64>), CudaError> {
+        self.contact.pending_blocks(&self.stream)
     }
 
     /// A buffer for a resident reduced matrix: one of the pool's that no

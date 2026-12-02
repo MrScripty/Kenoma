@@ -572,26 +572,42 @@ impl MeshContact<'_> {
             if pressure <= 0.0 {
                 return None;
             }
-            let point = &self.surface.points[at];
-            let mut nodes: HashMap<usize, Vector3<f64>> = HashMap::new();
-            for (node, weight) in &point.nodes {
-                *nodes.entry(*node).or_insert_with(Vector3::zeros) += normal * *weight;
-            }
-            for (corner, share) in self.other.triangles[triangle].iter().zip(weights) {
-                let carried = &self.other.vertices[*corner as usize];
-                for (node, weight) in carried.nodes.iter().zip(&carried.weights) {
-                    *nodes.entry(*node).or_insert_with(Vector3::zeros) -= normal * (share * weight);
-                }
-            }
-            let mut nodes: Vec<(usize, Vector3<f64>)> = nodes.into_iter().collect();
-            nodes.sort_unstable_by_key(|(node, _)| *node);
             Some(Hit {
                 point: at,
                 pressure,
                 normal,
-                nodes,
+                nodes: self.slopes(at, normal, triangle, weights),
             })
         }
+    }
+
+    /// The gradient of the gap of point `at` of A read against the plane
+    /// through the place `weights` on B's triangle `triangle`, with unit
+    /// direction `normal`: by node, in increasing order of the nodes. Each
+    /// node's slope is summed from zero in the order of A's nodes, then
+    /// B's corners and their nodes. For held planes it depends on the plane
+    /// alone, so the CUDA back end makes it once per system (lane GPU4).
+    pub(super) fn slopes(
+        &self,
+        at: usize,
+        normal: Vector3<f64>,
+        triangle: usize,
+        weights: [f64; 3],
+    ) -> Vec<(usize, Vector3<f64>)> {
+        let point = &self.surface.points[at];
+        let mut nodes: HashMap<usize, Vector3<f64>> = HashMap::new();
+        for (node, weight) in &point.nodes {
+            *nodes.entry(*node).or_insert_with(Vector3::zeros) += normal * *weight;
+        }
+        for (corner, share) in self.other.triangles[triangle].iter().zip(weights) {
+            let carried = &self.other.vertices[*corner as usize];
+            for (node, weight) in carried.nodes.iter().zip(&carried.weights) {
+                *nodes.entry(*node).or_insert_with(Vector3::zeros) -= normal * (share * weight);
+            }
+        }
+        let mut nodes: Vec<(usize, Vector3<f64>)> = nodes.into_iter().collect();
+        nodes.sort_unstable_by_key(|(node, _)| *node);
+        nodes
     }
 
     /// The signed gap of each point of A beyond the offset (negative where
@@ -719,6 +735,14 @@ impl MeshContact<'_> {
 const READINGS_PER_TASK: usize = 32;
 
 impl EnergyTerm for MeshContact<'_> {
+    fn device_contact(&self) -> Option<super::system::DeviceContact<'_>> {
+        self.frozen
+            .map(|planes| super::system::DeviceContact::Mesh {
+                contact: self,
+                planes,
+            })
+    }
+
     fn accumulate(
         &self,
         x: &[Vector3<f64>],
