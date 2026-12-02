@@ -51,9 +51,17 @@ pub(crate) enum Counter {
     /// nanoseconds.
     AssemblyNanos,
     TrialNanos,
+    /// Round SOLVE1: line-search trials rejected because a brick turned
+    /// inside out, and searches whose start shape could not be evaluated
+    /// (a brick inside out there).
+    InvertedTrials,
+    StartFailures,
+    /// Round SOLVE1: attempts made again with a larger shift after a short
+    /// line search found no step ([`super::economy::EconomyOptions::retry`]).
+    Retries,
 }
 
-const COUNTERS: usize = 18;
+const COUNTERS: usize = 21;
 
 static COUNTS: [AtomicU64; COUNTERS] = [const { AtomicU64::new(0) }; COUNTERS];
 
@@ -106,6 +114,9 @@ pub struct Counts {
     pub factorisation_nanos: u64,
     pub assembly_nanos: u64,
     pub trial_nanos: u64,
+    pub inverted_trials: u64,
+    pub start_failures: u64,
+    pub retries: u64,
 }
 
 /// The counts now.
@@ -130,6 +141,9 @@ pub fn snapshot() -> Counts {
         factorisation_nanos: read(Counter::FactorisationNanos),
         assembly_nanos: read(Counter::AssemblyNanos),
         trial_nanos: read(Counter::TrialNanos),
+        inverted_trials: read(Counter::InvertedTrials),
+        start_failures: read(Counter::StartFailures),
+        retries: read(Counter::Retries),
     }
 }
 
@@ -155,6 +169,9 @@ impl Counts {
             factorisation_nanos: self.factorisation_nanos - earlier.factorisation_nanos,
             assembly_nanos: self.assembly_nanos - earlier.assembly_nanos,
             trial_nanos: self.trial_nanos - earlier.trial_nanos,
+            inverted_trials: self.inverted_trials - earlier.inverted_trials,
+            start_failures: self.start_failures - earlier.start_failures,
+            retries: self.retries - earlier.retries,
         }
     }
 }
@@ -165,8 +182,9 @@ impl std::fmt::Display for Counts {
             formatter,
             "searches {}, iterations {}, exact tried {} (failed {}), positive steps {}, shifted \
              tried {} (failed {}, steps {}), reused steps {}, assemblies {}, positive {}, \
-             force-only evaluations {}, line-search trials {}, analyses {}, factorisations {} in \
-             {:.2} s; assemblies {:.2} s, line-search trials {:.2} s",
+             force-only evaluations {}, line-search trials {} (inside out {}), analyses {}, \
+             factorisations {} in {:.2} s; assemblies {:.2} s, line-search trials {:.2} s; \
+             searches failed at their start {}, attempts made again with a larger shift {}",
             self.searches,
             self.iterations,
             self.exact_attempts,
@@ -180,11 +198,14 @@ impl std::fmt::Display for Counts {
             self.positive_assemblies,
             self.force_evaluations,
             self.line_search_trials,
+            self.inverted_trials,
             self.analyses,
             self.factorisations,
             self.factorisation_nanos as f64 * 1e-9,
             self.assembly_nanos as f64 * 1e-9,
             self.trial_nanos as f64 * 1e-9,
+            self.start_failures,
+            self.retries,
         )
     }
 }
