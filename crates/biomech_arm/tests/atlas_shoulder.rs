@@ -2092,9 +2092,11 @@ fn the_capsule_restrains_only_the_ends_of_the_range() -> TestResult {
     // the builder; the atlas arm hangs 38 degrees externally rotated against
     // the glenoid's normal). Shoulder round 2 found 96.9, +30.3 and -12.5;
     // round 3 gave the scapula its steeper posterior tilt. The tissue-law
-    // lines' cross-sections are scaled (5.02 times; 5.34 in round 2, a
-    // calibration kept by the owner's decision of 2026-11-19 until a capsule
-    // membrane replaces it) so that the lines hold 3 N m at 54.7 degrees.
+    // lines' cross-sections are scaled (12.10 times since defaults round D1
+    // put the capsule's humeral ends on the head frame; 5.02 from shoulder
+    // round 3, 5.34 in round 2; a calibration kept by the owner's decision of
+    // 2026-11-19 until a capsule membrane replaces it) so that the lines hold
+    // 3 N m at 54.7 degrees.
     println!("model rotation at 94.1 deg abduction: capsule torque against external rotation (N m), tensions (N)");
     for rotation in (0..=12).map(|k| 40.0 - f64::from(k) * 7.5) {
         let q = pose(
