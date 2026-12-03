@@ -90,3 +90,26 @@ The setup and 12 steps (`solver_cost.rs`, `TISSUE_PATH=near`), GPU, one after th
 | Process CPU time over wall time | 1.22 cores | 1.26 cores |
 
 **Reading.** The host's terms fell from 41 % of the run's wall time to 8 %, and the GPU is busy about two thirds of the time instead of a third. An iteration is a third shorter over the run, and 35 % shorter in the 12 steps (251 against 389 ms). Where an iteration of the steps now goes (whole-run phases spread over the iterations, **judgement**): the contact stage about 40 ms (its plan 20 ms), the device's brick responses 59 ms, factorisations and analyses 46 ms, the host's terms and sums 19 ms, held planes and pressure updates 15 ms.
+
+**The contact plan beside the responses** (`gpu6f`, the final build: the plan made while the device forms the bricks' responses) against `gpu6e` (the plan before them), one after the other at loads 45–133: whole run 557.5 against 536.9 s, first balance 64.3 against 87.7 s, turning 145.8 against 174.8 s, 12 steps 341.8 against 266.3 s, on the same path (28 of 28 GPU state files byte for byte, `tools/research/gpu6/gpu_bits.sh`). The load moved too much between and within the runs for a gain to show; it is kept because it changes no number and lets the host's plan, about 8 ms an evaluation, run while the device works **(judgement)**.
+
+**Against the CPU.** The CPU run of this lane's build (`KENOMA_SOLVER=cpu`, the same phases, section 5) followed at once, but the machine's load rose from about 10 to 58 during its 12 steps, so only its first two phases compare with the GPU run's: **first balance 394 against 132 ms an iteration (3.0×), turning to 20° 522 against 220 ms (2.4×)**; its 12 steps took 1,023 ms an iteration at loads 30–58 (GPU5 measured 587 ms on this model at a lighter load; against that, the GPU's 251 ms is 2.3×). GPU5's back end on this model: 386–409 ms in the 12 steps (1.4–1.5×), GPU4's 1.8× on an earlier, smaller model. **10× is not reached.** A tenfold speed-up needs about 59 ms an iteration of the steps; the device's brick responses alone take about that.
+
+## 5. The answer kept
+
+- **The CPU path, byte for byte:** the setup and 12 steps on the CPU (`SOLVER_DUMP`, `tools/research/gpu6/cpu_bits.sh`), the lane's base binary (`59b44582`, before GPU5's merge) against the final build: **28 of 28 state files byte for byte** (both runs 361, 589 and 1,110 iterations; step 12 at 18.913908°, 4.037928 N·m).
+- **The GPU against the CPU after 12 steps** (the same build): GPU6 18.914010°, 4.033680 N·m, 0.0001° and 0.0042 N·m from the CPU; the base's GPU path 18.913680°, 4.025203 N·m, 0.0002° and 0.0127 N·m from it (GPU5 measured 0.0002° and 0.013 N·m for its base path). The whole curl on the GPU was not run in this lane (section 6).
+- **The contact plan made beside the responses** changes no number: the same kernels on the same stream in the same order; checked by the GPU state files: 28 of 28 byte for byte (section 4).
+
+## 6. What is left
+
+- **The whole curl on the GPU**, judged against the CPU's spread (the claim, the contact checks, the ledger), on this base: not run (a GPU curl takes about an hour; the machine was due offline). Until it is, GPU6's path is checked by its terms' equivalence and the 12 steps.
+- **The device's brick responses** (about 59 ms an iteration of the steps, 14,000 launches in the run) are now the largest single part.
+- **The contact plan** (about 20 ms an iteration): made again whenever any item starts or stops pressing; with the interfaces' always-pressing points among the items, a plan of the always-pressing items kept and only the others' rows merged in would save most of it.
+- **The remaining host terms:** Voigt viscosity and the sheets add their blocks outside each group's pattern on the host; Voigt's blocks lie in the bricks' pattern and could be formed on the device beside the bricks.
+- **Factorisations and analyses** (about 46 ms an iteration): GPU5's covering options (off) cut the analyses; SOLVE2's work cuts the iterations.
+- The laws searched inside the energy (the membranous layer's staged `searched` options) stay on the host: their closest points would need a search on the device.
+
+## Sources
+
+No new source. Registered and used: `cudss-1.0`, `cudarc-0.19`, `nvrtc-13.2`; the reports of GPU1–GPU5 and SOLVE1.
