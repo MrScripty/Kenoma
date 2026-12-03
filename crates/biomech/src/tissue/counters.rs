@@ -61,12 +61,14 @@ pub(crate) enum Counter {
     Retries,
     /// Round SOLVE2: shifted factorisations not made because a bound on
     /// the stiffness's lowest eigenvalue ruled their shifts out, and the
-    /// solves that found the bounds ([`super::shift_ladder`]).
+    /// solves and products with the stiffness that found the bounds
+    /// ([`super::shift_ladder`]).
     ShiftsRuledOut,
     CertificateSolves,
+    CertificateProducts,
 }
 
-const COUNTERS: usize = 23;
+const COUNTERS: usize = 24;
 
 static COUNTS: [AtomicU64; COUNTERS] = [const { AtomicU64::new(0) }; COUNTERS];
 
@@ -124,6 +126,7 @@ pub struct Counts {
     pub retries: u64,
     pub shifts_ruled_out: u64,
     pub certificate_solves: u64,
+    pub certificate_products: u64,
 }
 
 /// The counts now.
@@ -153,6 +156,7 @@ pub fn snapshot() -> Counts {
         retries: read(Counter::Retries),
         shifts_ruled_out: read(Counter::ShiftsRuledOut),
         certificate_solves: read(Counter::CertificateSolves),
+        certificate_products: read(Counter::CertificateProducts),
     }
 }
 
@@ -183,6 +187,7 @@ impl Counts {
             retries: self.retries - earlier.retries,
             shifts_ruled_out: self.shifts_ruled_out - earlier.shifts_ruled_out,
             certificate_solves: self.certificate_solves - earlier.certificate_solves,
+            certificate_products: self.certificate_products - earlier.certificate_products,
         }
     }
 }
@@ -196,7 +201,7 @@ impl std::fmt::Display for Counts {
              force-only evaluations {}, line-search trials {} (inside out {}), analyses {}, \
              factorisations {} in {:.2} s; assemblies {:.2} s, line-search trials {:.2} s; \
              searches failed at their start {}, attempts made again with a larger shift {}; \
-             shifts ruled out without a factorisation {} (certificate solves {})",
+             shifts ruled out without a factorisation {} (bound solves {}, products {})",
             self.searches,
             self.iterations,
             self.exact_attempts,
@@ -220,6 +225,7 @@ impl std::fmt::Display for Counts {
             self.retries,
             self.shifts_ruled_out,
             self.certificate_solves,
+            self.certificate_products,
         )
     }
 }

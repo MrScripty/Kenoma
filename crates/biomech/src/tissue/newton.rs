@@ -1512,16 +1512,21 @@ pub fn minimise_with(
                         .iter()
                         .map(|boost| size * boost)
                         .collect();
+                    let previous = direct.last.take();
                     let found = super::shift_ladder::search(
                         &sizes,
                         mode,
                         held,
                         &downhill,
+                        |x| stiffness.multiply(x),
+                        previous.as_ref(),
                         || stiffness.largest_diagonal(),
                         |shift| {
                             direct.factor_shifted(&stiffness, &mut shifted, base.as_ref(), shift, held)
                         },
                     );
+                    // The factor kept is as before unless a new one is kept.
+                    direct.last = previous;
                     return match found {
                         Some(found) => {
                             continuation_boost = boosts[found.rung];
