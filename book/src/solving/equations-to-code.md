@@ -16,7 +16,7 @@ Every number on this page is quoted from a round's report, named beside it. The 
 
 ## One time step is one minimisation
 
-[Finding the shape that balances](../tissue/equilibrium.md) wrote balance as the lowest point of a potential, $\Pi = E - \sum \mathbf{f}_n \cdot \mathbf{x}_n$. [When tissue's own inertia matters](inertia.md) showed that a time step with mass has the same form, with one more term: a bowl centred where the nodes would coast, as steep as the mass divided by the square of the step. The rules for viscosity, the Prony series and the fibres' speed each add a term built over the step. So the code never integrates a differential equation in the textbook sense. **It turns each time step into one function of the nodes' positions at the end of the step, and finds that function's lowest point.**
+[Finding the shape that balances](../tissue/equilibrium.md) wrote balance as the lowest point of a potential, $\Pi = E - \sum \mathbf{f}_n \cdot \mathbf{x}_n$. [When tissue's own inertia matters](inertia.md) showed that a time step with mass has the same form, with one more term: a bowl centred where the nodes would coast, as steep as the mass divided by the square of the step. The rules for viscosity, the Prony series and the fibres' speed each add a term built over the step. So the code does not advance the tissue's equations of motion term by term, as a textbook rule for a differential equation would. **It turns each time step into one function of the nodes' positions at the end of the step, and finds that function's lowest point.**
 
 This rewriting is **exact**. The stepping rule's equation for the end of the step and the condition "the gradient of the step's potential is zero" are the same equation; that the lowest point of such a potential obeys Newton's law is among the [proved properties](../appendix/proofs.md), for one coordinate on a spring ([Gast et al. 2015](../appendix/sources.md#gast2015-optimization-integrator)).
 
@@ -120,14 +120,14 @@ Both are **path choices**: they change where a search starts, and every search s
 
 What the code does in one time step (`coupled.rs`, and lane GPU4, `reports/gpu4-contact-device.md`, section 1.1):
 
-1. **Hold the contact.** Each muscle point that may touch a neighbour is held against a plane of that neighbour's surface, taken from the shape before the search. Pressures and planes are fixed for the whole search, so the search minimises one smooth function.
+1. **Hold the contact.** A point near a bone reads the bone's smooth distance field. A muscle point that may touch another muscle is held against a plane of that muscle's surface, taken from the shape before the search. Pressures and planes are fixed for the whole search, so the search minimises one smooth function.
 2. **Balance.** One search, to the tolerances above.
 3. **Read the deepest point.** If any point lies deeper than 0.4 mm (0.05 of the 8 mm cube), set each pressure to the one it pushed with, take the planes again, and balance again.
 4. **Stop.** Stop when the deepest point is within 0.4 mm, after 10 updates, or after two updates in a row that bring the deepest point no nearer.
 
 The last rule is there because a point held between two faces of an edge can be pushed back and forth.
 
-This is an **approximation** in two ways. Within a search the other surface is a plane, not the surface itself; and the overlap is allowed up to 0.4 mm. The curl's test fails a run if any kept pair of muscles presses more than 1 mm into the other. Across the six runs of SOLVE1 the deepest such point read 0.40 to 0.51 mm (section 3). In earlier rounds single runs read up to 1.30 mm. Lane GPU4 traced every such run to updates that had stalled, on both back ends (section 1).
+This is an **approximation** in two ways. Within a search a neighbouring muscle's surface is a plane, not the surface itself; and the overlap is allowed up to 0.4 mm. The curl's test fails a run if any kept pair of muscles presses more than 1 mm into the other. Across the six runs of SOLVE1 the deepest such point read 0.40 to 0.51 mm (section 3). In earlier rounds single runs read up to 1.30 mm. Lane GPU4 traced every such run to updates that had stalled, on both back ends (section 1).
 
 Changing the pressures between solves also changes the potential, and that can add energy. On an earlier model the updates added 1.74 J in a fast curl ([Barriers that never let surfaces cross](../interfaces/barriers.md)). The energy ledger books it, and its **residual**, the work of the forces left unbalanced, read −0.03 to −0.55 J in SOLVE1's three new-default runs and −0.22 to −1.25 J in the old (section 3).
 
