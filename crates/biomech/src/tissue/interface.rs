@@ -657,7 +657,7 @@ impl SharedInterface {
         merge(anchor)
     }
 
-    /// A frictionless point's node shares in its gap against its held
+    /// A held point's node shares in its gap against its held
     /// pairing (the point, less its held closest point), merged by node in
     /// increasing order, as [`EnergyTerm::accumulate`] makes them; `None`
     /// where the point is unpaired. For the CUDA back end (lane GPU6).
@@ -972,9 +972,8 @@ impl EnergyTerm for SharedInterface {
             // frictionless contact on held pairings through a fixed plane;
             // neither needs a closest point found on the device. (A bond
             // with no held pairings reads closest points on the host only
-            // to add zero forces through them.) A frictionless contact
-            // searched inside the energy, and the sliding laws, stay on the
-            // host.
+            // to add zero forces through them.) The laws searched inside the
+            // energy stay on the host.
             InterfaceLaw::Bonded => Some(super::system::DeviceContact::Tether {
                 interface: self,
                 stiffness: self.settings.stiffness,
@@ -985,6 +984,20 @@ impl EnergyTerm for SharedInterface {
                     interface: self,
                     stiffness: self.settings.stiffness,
                     limit: 0.0,
+                })
+            }
+            // The sliding laws on held pairings: the tied normal against
+            // the held plane, the shear (`stiffness`, `limit`) through the
+            // anchor.
+            InterfaceLaw::Sliding(tangential) if self.held.is_some() => {
+                let (stiffness, limit) = match tangential {
+                    Tangential::Free => (0.0, 0.0),
+                    Tangential::Saturating { stiffness, limit } => (stiffness, limit),
+                };
+                Some(super::system::DeviceContact::Tether {
+                    interface: self,
+                    stiffness,
+                    limit,
                 })
             }
             _ => None,

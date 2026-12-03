@@ -113,10 +113,11 @@ pub enum DeviceContact<'a> {
     /// A tethered interface's points, each pulled towards its anchor on
     /// the other body by the saturating shear law with `stiffness` and
     /// `limit` ([`super::interface::InterfaceLaw::Tethered`]). Lane GPU6:
-    /// also a bonded interface (`stiffness` the bond's, `limit` zero) and a
-    /// frictionless one on held pairings
-    /// ([`super::interface::InterfaceLaw::Touching`], `stiffness` the
-    /// contact's); the interface's own law says which.
+    /// also a bonded interface, a frictionless one on held pairings
+    /// ([`super::interface::InterfaceLaw::Touching`]) and a sliding one on
+    /// held pairings (`stiffness` and `limit` its shear's, zero when free);
+    /// the interface's own law says which, and its settings give the
+    /// penalty.
     Tether {
         interface: &'a super::interface::SharedInterface,
         stiffness: f64,

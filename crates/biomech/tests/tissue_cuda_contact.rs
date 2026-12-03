@@ -4,8 +4,11 @@
 //! through the smooth interpolant, with pressures), the muscles' (a body's
 //! points held against the planes of another body's triangles), and the
 //! tethers between them (the saturating shear towards an anchor); lane
-//! GPU6 added the bonded interface and the frictionless one on held
-//! pairings (the deep fascia's slides in the arm).
+//! GPU6 added the bonded interface, the frictionless one on held pairings
+//! (the deep fascia's slides in the arm) and the sliding ones on held
+//! pairings (the arm's sliding pair laws). The loose sliding law is held to
+//! the tether's bound: its shear uses the device's `tanh`, and its blocks
+//! add the shear's and the tied normal's parts in the other order.
 //!
 //! With no tied nodes the two contacts' energy, forces and blocks are the
 //! CPU's bit for bit: the device repeats every operation in the Rust's
@@ -32,7 +35,7 @@ use biomech::tissue::contact::{
 };
 use biomech::tissue::extension::Aggregation;
 use biomech::tissue::interface::{
-    InterfaceLaw, InterfacePatch, InterfaceSettings, SharedInterface,
+    InterfaceLaw, InterfacePatch, InterfaceSettings, SharedInterface, Tangential,
 };
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
 use biomech::tissue::mesh_contact::{CarriedMesh, MeshContact, SampleSurface};
@@ -234,6 +237,18 @@ fn compare(tied: bool) -> TestResult {
     let bonded = pair_with(InterfaceLaw::Bonded)?;
     let mut touching = pair_with(InterfaceLaw::Touching)?;
     touching.renew(&reference)?;
+    // And sliding on held pairings, free and with the loose tissue's
+    // saturating shear (the arm's sliding pair laws), a few points left
+    // unpaired (they keep the shear alone).
+    let mut free = pair_with(InterfaceLaw::Sliding(Tangential::Free))?;
+    free.renew(&reference)?;
+    let mut sliding = pair_with(InterfaceLaw::Sliding(Tangential::loose_tissue()))?;
+    sliding.renew(&reference)?;
+    if let Some(held) = sliding.held.as_mut() {
+        for pairing in held.iter_mut().step_by(7) {
+            *pairing = None;
+        }
+    }
 
     for (name, term, exact) in [
         ("obstacle", &obstacle as &dyn EnergyTerm, true),
@@ -241,6 +256,8 @@ fn compare(tied: bool) -> TestResult {
         ("tether", &tether as &dyn EnergyTerm, false),
         ("bonded", &bonded as &dyn EnergyTerm, true),
         ("touching", &touching as &dyn EnergyTerm, true),
+        ("sliding, free", &free as &dyn EnergyTerm, true),
+        ("sliding, loose", &sliding as &dyn EnergyTerm, false),
     ] {
         let mut system = System::new();
         system.add_body(&a_solid, &[], None);

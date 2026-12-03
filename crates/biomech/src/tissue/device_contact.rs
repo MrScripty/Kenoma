@@ -38,7 +38,8 @@ use std::sync::{Arc, OnceLock};
 use nalgebra::Vector3;
 
 use super::super::extension::Extension;
-use super::super::interface::InterfaceLaw;
+use super::super::interface::{InterfaceLaw, Tangential};
+use biomech_cuda::AnchorLaw as Law;
 use super::super::sparse::BlockMatrix;
 use super::{DeviceContact, System};
 
@@ -89,6 +90,9 @@ enum Item {
     Tether {
         term: usize,
         point: usize,
+        /// Whether the item acts through the point's held closest point
+        /// (else through its anchor).
+        held: bool,
     },
 }
 
@@ -416,16 +420,10 @@ impl HostContacts {
                 }
             };
             let term = to_u32(found.tether_terms.len())?;
-            let law = match interface.settings.law {
-                InterfaceLaw::Tethered { .. } => biomech_cuda::AnchorLaw::Saturating,
-                InterfaceLaw::Bonded => biomech_cuda::AnchorLaw::Bonded,
-                InterfaceLaw::Touching => biomech_cuda::AnchorLaw::Touching,
-                InterfaceLaw::Sliding(_) => return Ok(None),
-            };
             found.tether_terms.push(biomech_cuda::TetherTerm {
                 stiffness,
                 limit,
-                law,
+                penalty: interface.settings.stiffness,
             });
             for (point_index, point) in interface.points.iter().enumerate() {
                 if point.anchor.0 >= patch.triangles.len()
@@ -433,53 +431,74 @@ impl HostContacts {
                 {
                     return Ok(None);
                 }
-                // A held contact's point is held to the plane through its
-                // held closest point; an unpaired one stores nothing.
-                let (triangle, weights, normal, rest_gap) = match law {
-                    biomech_cuda::AnchorLaw::Touching => {
-                        let Some(pairing) = interface
-                            .held
-                            .as_ref()
-                            .and_then(|held| held.get(point_index).copied().flatten())
-                        else {
-                            continue;
-                        };
-                        if pairing.triangle >= patch.triangles.len() {
-                            return Ok(None);
-                        }
-                        (
-                            pairing.triangle,
-                            pairing.weights,
-                            [pairing.normal.x, pairing.normal.y, pairing.normal.z],
-                            point.rest_gap,
-                        )
+                let pairing = interface
+                    .held
+                    .as_ref()
+                    .and_then(|held| held.get(point_index).copied().flatten());
+                if pairing.is_some_and(|pairing| pairing.triangle >= patch.triangles.len()) {
+                    return Ok(None);
+                }
+                // The point's items, each with whether it acts through the
+                // held point (else through the anchor).
+                let laws: &[(Law, bool)] = match (interface.settings.law, pairing.is_some()) {
+                    (InterfaceLaw::Tethered { .. }, _) => &[(Law::Saturating, false)],
+                    (InterfaceLaw::Bonded, _) => &[(Law::Bonded, false)],
+                    (InterfaceLaw::Touching, true) => &[(Law::Touching, true)],
+                    (InterfaceLaw::Sliding(Tangential::Free), true) => {
+                        &[(Law::SlidingNormal, true)]
                     }
-                    _ => (point.anchor.0, point.anchor.1, [0.0; 3], 0.0),
+                    (InterfaceLaw::Sliding(Tangential::Saturating { .. }), true) => {
+                        &[(Law::SlidingNormalPart, true), (Law::SlidingShear, false)]
+                    }
+                    // Unpaired: the shear alone, or nothing.
+                    (InterfaceLaw::Sliding(Tangential::Saturating { .. }), false) => {
+                        &[(Law::Saturating, false)]
+                    }
+                    (InterfaceLaw::Touching | InterfaceLaw::Sliding(Tangential::Free), false) => {
+                        &[]
+                    }
                 };
+                if laws.is_empty() {
+                    continue;
+                }
                 let sample = to_u32(found.sample_start.len() - 1)?;
                 for &(node, weight) in &point.nodes {
                     found.sample_nodes.push(to_u32(node)?);
                     found.sample_weights.push(weight);
                 }
                 found.sample_start.push(to_u32(found.sample_nodes.len())?);
-                found.tethers.push(biomech_cuda::Tether {
-                    term,
-                    point: sample,
-                    triangle: triangle_base + to_u32(triangle)?,
-                    weights,
-                    rest_offset: [
-                        point.rest_offset.x,
-                        point.rest_offset.y,
-                        point.rest_offset.z,
-                    ],
-                    area: point.area,
-                    normal,
-                    rest_gap,
-                });
-                found.items.push(Item::Tether {
-                    term: index,
-                    point: point_index,
-                });
+                let (held_triangle, held_weights, normal) = match pairing {
+                    Some(pairing) => (
+                        pairing.triangle,
+                        pairing.weights,
+                        [pairing.normal.x, pairing.normal.y, pairing.normal.z],
+                    ),
+                    None => (point.anchor.0, point.anchor.1, [0.0; 3]),
+                };
+                for &(law, through_held) in laws {
+                    found.tethers.push(biomech_cuda::Tether {
+                        term,
+                        point: sample,
+                        law,
+                        triangle: triangle_base + to_u32(point.anchor.0)?,
+                        weights: point.anchor.1,
+                        rest_offset: [
+                            point.rest_offset.x,
+                            point.rest_offset.y,
+                            point.rest_offset.z,
+                        ],
+                        area: point.area,
+                        held_triangle: triangle_base + to_u32(held_triangle)?,
+                        held_weights,
+                        normal,
+                        rest_gap: point.rest_gap,
+                    });
+                    found.items.push(Item::Tether {
+                        term: index,
+                        point: point_index,
+                        held: through_held,
+                    });
+                }
             }
             found.tether_first.push(to_u32(found.tethers.len())?);
             found.energy_slot[index] =
@@ -561,7 +580,7 @@ impl HostContacts {
                     let reduced = spread_list(&system.extension, &full, true);
                     (full, reduced)
                 }
-                Some(&Item::Tether { term, point }) => {
+                Some(&Item::Tether { term, point, held }) => {
                     let Some(DeviceContact::Tether { interface, .. }) = system
                         .terms
                         .get(term)
@@ -569,12 +588,13 @@ impl HostContacts {
                     else {
                         return Err("a tether went missing".into());
                     };
-                    let shares = match interface.settings.law {
-                        InterfaceLaw::Touching => interface.held_shares(point),
-                        _ => interface
+                    let shares = if held {
+                        interface.held_shares(point)
+                    } else {
+                        interface
                             .points
                             .get(point)
-                            .map(|point| interface.anchor_shares(point)),
+                            .map(|point| interface.anchor_shares(point))
                     };
                     let Some(shares) = shares else {
                         return Err("a tethered point went missing".into());
