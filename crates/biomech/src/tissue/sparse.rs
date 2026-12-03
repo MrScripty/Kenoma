@@ -27,6 +27,85 @@ pub struct BlockMatrix {
     /// copied to the host only when something reads them here.
     #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
     resident: Option<std::sync::Arc<Resident>>,
+    /// Blocks outside the pattern kept on the GPU (lane GPU5,
+    /// [`Outside`]): while set, `extra` holds nothing; they are copied to
+    /// the host only when something reads their values there, and taken
+    /// into `extra` before anything is added outside the pattern.
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    outside: Option<std::sync::Arc<Outside>>,
+    /// The places outside the pattern that the matrix's system may come to
+    /// fill (its contact candidates, lane GPU5), in increasing order: what
+    /// a covering pattern made for this matrix also lays out. No value is
+    /// read from or added to them.
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    cover: Option<std::sync::Arc<Vec<(usize, usize)>>>,
+}
+
+/// A [`BlockMatrix`]'s blocks outside its pattern kept on the GPU (feature
+/// `cuda`, lane GPU5): the contact terms' blocks between bodies as the
+/// device formed them, with their places on the host, in the order of
+/// `(row, column)`; their copy on the host, made the first time the host
+/// reads them; and their places for the device's products, made on the
+/// first.
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+#[derive(Debug)]
+pub(super) struct Outside {
+    keys: std::sync::Arc<Vec<(usize, usize)>>,
+    device: biomech_cuda::DeviceOutside,
+    host: OnceLock<Vec<Matrix3<f64>>>,
+    plan: OnceLock<Option<biomech_cuda::OutsidePlan>>,
+}
+
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+impl Outside {
+    /// The blocks' places, in increasing order.
+    pub(super) fn keys(&self) -> &std::sync::Arc<Vec<(usize, usize)>> {
+        &self.keys
+    }
+
+    /// The blocks on the device.
+    pub(super) fn device(&self) -> &biomech_cuda::DeviceOutside {
+        &self.device
+    }
+
+    /// The blocks on the host, copied from the device the first time
+    /// (counted: [`outside_downloads`]); blocks of NaN, with a warning,
+    /// when the device fails.
+    fn host(&self) -> &[Matrix3<f64>] {
+        self.host.get_or_init(|| {
+            let mut values = vec![0.0; 9 * self.device.count()];
+            if let Err(error) = self.device.download(&mut values) {
+                eprintln!(
+                    "CUDA back end: blocks outside a pattern kept on the GPU could not be read \
+                     back ({error}); they are NaN"
+                );
+                values.fill(f64::NAN);
+            }
+            OUTSIDE_DOWNLOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            values
+                .chunks_exact(9)
+                .map(Matrix3::from_column_slice)
+                .collect()
+        })
+    }
+}
+
+/// Matrices whose blocks outside the pattern were kept on the GPU, and
+/// those whose blocks there the host read back (lane GPU5).
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+static OUTSIDE_KEPT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+static OUTSIDE_DOWNLOADS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// How many matrices kept their blocks outside the pattern on the GPU so
+/// far in this process, and how many of those the host read back (lane
+/// GPU5).
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+pub(super) fn outside_counts() -> (u64, u64) {
+    (
+        OUTSIDE_KEPT.load(std::sync::atomic::Ordering::Relaxed),
+        OUTSIDE_DOWNLOADS.load(std::sync::atomic::Ordering::Relaxed),
+    )
 }
 
 /// A [`BlockMatrix`]'s pattern blocks kept on the GPU by the CUDA back end's
@@ -277,6 +356,10 @@ impl BlockMatrix {
             extra: ExtraBlocks::default(),
             #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
             resident: None,
+            #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+            outside: None,
+            #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+            cover: None,
         }
     }
 
@@ -335,6 +418,8 @@ impl BlockMatrix {
         #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
         {
             self.resident = None;
+            self.outside = None;
+            self.cover = None;
         }
         self.blocks.fill(Matrix3::zeros());
         self.extra.clear();
@@ -342,7 +427,39 @@ impl BlockMatrix {
 
     /// Number of blocks held outside the pattern the matrix was built with.
     pub fn extra_block_count(&self) -> usize {
-        self.extra.len()
+        self.extra.len() + self.outside_keys().len()
+    }
+
+    /// The places of the blocks outside the pattern kept on the GPU (lane
+    /// GPU5), in order; none without the `cuda` feature.
+    fn outside_keys(&self) -> &[(usize, usize)] {
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        if let Some(outside) = &self.outside {
+            return outside.keys.as_slice();
+        }
+        &[]
+    }
+
+    /// The blocks outside the pattern kept on the GPU, in the order of
+    /// [`Self::outside_keys`], copied to the host the first time.
+    fn outside_values(&self) -> &[Matrix3<f64>] {
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        if let Some(outside) = &self.outside {
+            return outside.host();
+        }
+        &[]
+    }
+
+    /// Takes the blocks outside the pattern kept on the GPU into the host's
+    /// list before the host adds to it: each is the sum the host would have
+    /// formed (nothing to do for a matrix that keeps none there).
+    fn take_outside(&mut self) {
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        if let Some(outside) = self.outside.take() {
+            for (key, block) in outside.keys.iter().zip(outside.host()) {
+                self.extra.add(*key, block);
+            }
+        }
     }
 
     /// Number of blocks in the pattern the matrix was built with.
@@ -358,7 +475,11 @@ impl BlockMatrix {
     /// `(row, column)` of each block held outside the pattern, in order,
     /// without collecting them.
     pub fn extra_keys(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
-        self.extra.ordered().map(|(key, _)| *key)
+        // At most one of the two holds blocks ([`Self::take_outside`]).
+        self.outside_keys()
+            .iter()
+            .copied()
+            .chain(self.extra.ordered().map(|(key, _)| *key))
     }
 
     /// Splits the rows into `count` bands of about equal numbers of pattern
@@ -374,7 +495,7 @@ impl BlockMatrix {
         count: usize,
         fill: impl Fn(&mut Band<'_>) + Sync,
     ) -> Option<()> {
-        if self.extra.len() > 0 {
+        if self.extra_block_count() > 0 {
             return None;
         }
         self.materialise();
@@ -464,9 +585,16 @@ impl BlockMatrix {
     /// The blocks held outside the pattern, in order, as
     /// `(row, column, block)`.
     pub(super) fn extra_entries(&self) -> impl Iterator<Item = (usize, usize, &Matrix3<f64>)> {
-        self.extra
-            .ordered()
-            .map(|((row, column), block)| (*row, *column, block))
+        // At most one of the two holds blocks ([`Self::take_outside`]).
+        self.outside_keys()
+            .iter()
+            .zip(self.outside_values())
+            .map(|(&(row, column), block)| (row, column, block))
+            .chain(
+                self.extra
+                    .ordered()
+                    .map(|((row, column), block)| (*row, *column, block)),
+            )
     }
 
     /// The slot of block `(row, column)` in the pattern, if it has one.
@@ -492,6 +620,7 @@ impl BlockMatrix {
                     column < self.node_count(),
                     "node {column} is outside the matrix"
                 );
+                self.take_outside();
                 self.extra.add((row, column), block);
             }
         }
@@ -547,12 +676,15 @@ impl BlockMatrix {
 
     /// The product of the matrix with `x`.
     pub fn multiply(&self, x: &[Vector3<f64>]) -> Vec<Vector3<f64>> {
+        // The product on the GPU, and whether it took in the blocks outside
+        // the pattern kept there.
         #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
         let found = self.multiply_on_device(x);
         #[cfg(not(all(feature = "cuda", not(target_arch = "wasm32"))))]
-        let found: Option<Vec<Vector3<f64>>> = None;
+        let found: Option<(Vec<Vector3<f64>>, bool)> = None;
+        let with_outside = found.as_ref().is_some_and(|(_, with)| *with);
         let mut out = match found {
-            Some(out) => out,
+            Some((out, _)) => out,
             None => {
                 let blocks = self.values();
                 let mut out = vec![Vector3::zeros(); x.len()];
@@ -564,6 +696,11 @@ impl BlockMatrix {
                 out
             }
         };
+        if !with_outside {
+            for (&(row, column), block) in self.outside_keys().iter().zip(self.outside_values()) {
+                out[row] += block * x[column];
+            }
+        }
         for ((row, column), block) in self.extra.ordered() {
             out[*row] += block * x[*column];
         }
@@ -660,9 +797,11 @@ impl BlockMatrix {
     }
 
     /// The product with the pattern's blocks of a matrix kept on the GPU
-    /// whose blocks the host has not read, formed there (the blocks outside
-    /// the pattern are added by the caller).
-    fn multiply_on_device(&self, x: &[Vector3<f64>]) -> Option<Vec<Vector3<f64>>> {
+    /// whose blocks the host has not read, formed there, with the blocks
+    /// outside the pattern kept there too when the host has not read them
+    /// either (the second value says whether it did; the caller adds the
+    /// others).
+    fn multiply_on_device(&self, x: &[Vector3<f64>]) -> Option<(Vec<Vector3<f64>>, bool)> {
         let resident = self.resident.as_ref()?;
         if resident.host.get().is_some() || x.len() != self.node_count() {
             return None;
@@ -684,14 +823,100 @@ impl BlockMatrix {
             })
             .as_ref()?;
         let flat: Vec<f64> = x.iter().flat_map(|v| [v.x, v.y, v.z]).collect();
-        let product = resident.device.multiply(plan, &flat).ok()?;
+        let node_count = self.node_count();
+        let outside = self
+            .outside
+            .as_ref()
+            .filter(|outside| outside.host.get().is_none())
+            .and_then(|outside| {
+                let plan = outside
+                    .plan
+                    .get_or_init(|| biomech_cuda::OutsidePlan::new(&outside.keys, node_count).ok())
+                    .as_ref()?;
+                Some((&outside.device, plan))
+            });
+        let product = resident.device.multiply_with(plan, outside, &flat).ok()?;
         RESIDENT_PRODUCTS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        Some(
+        Some((
             product
                 .chunks_exact(3)
                 .map(|v| Vector3::new(v[0], v[1], v[2]))
                 .collect(),
-        )
+            outside.is_some(),
+        ))
+    }
+
+    /// Keeps `device`, the blocks at `keys` (in increasing order, each
+    /// outside the pattern, one block of `device` each), on the GPU as this
+    /// matrix's blocks outside its pattern (lane GPU5). `false`, and
+    /// nothing changed, when the matrix already holds blocks outside its
+    /// pattern or the blocks do not fit.
+    pub(super) fn keep_outside_on_device(
+        &mut self,
+        keys: std::sync::Arc<Vec<(usize, usize)>>,
+        device: biomech_cuda::DeviceOutside,
+    ) -> bool {
+        let nodes = self.node_count();
+        if self.extra_block_count() > 0
+            || keys.len() != device.count()
+            || keys
+                .windows(2)
+                .any(|pair| matches!(pair, &[a, b] if a >= b))
+            || keys
+                .iter()
+                .any(|&(row, column)| row >= nodes || column >= nodes)
+        {
+            return false;
+        }
+        debug_assert!(keys
+            .iter()
+            .all(|&(row, column)| self.slot(row, column).is_none()));
+        self.outside = Some(std::sync::Arc::new(Outside {
+            keys,
+            device,
+            host: OnceLock::new(),
+            plan: OnceLock::new(),
+        }));
+        OUTSIDE_KEPT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        true
+    }
+
+    /// The blocks outside the pattern kept on the GPU, if they are (lane
+    /// GPU5).
+    pub(super) fn outside(&self) -> Option<&Outside> {
+        self.outside.as_deref()
+    }
+
+    /// Gives the places outside the pattern a covering pattern made for
+    /// this matrix also lays out (lane GPU5; in increasing order).
+    pub(super) fn set_cover(&mut self, cover: std::sync::Arc<Vec<(usize, usize)>>) {
+        self.cover = Some(cover);
+    }
+
+    /// The places of [`Self::set_cover`], if given.
+    pub(super) fn cover(&self) -> Option<&[(usize, usize)]> {
+        self.cover.as_deref().map(Vec::as_slice)
+    }
+
+    /// Takes the blocks outside the pattern the host holds, in order (lane
+    /// GPU5: to be merged with the contact's on the GPU); the host then
+    /// holds none.
+    pub(super) fn take_host_extra(&mut self) -> Vec<((usize, usize), Matrix3<f64>)> {
+        let taken: Vec<((usize, usize), Matrix3<f64>)> = self
+            .extra
+            .ordered()
+            .map(|(key, block)| (*key, *block))
+            .collect();
+        self.extra.clear();
+        taken
+    }
+
+    /// The blocks outside the pattern the host holds (those kept on the
+    /// GPU left out), in order, as `(row, column, block)`.
+    pub(super) fn host_extra_entries(&self) -> impl Iterator<Item = (usize, usize, &Matrix3<f64>)> {
+        self.extra
+            .ordered()
+            .map(|((row, column), block)| (*row, *column, block))
     }
 }
 
@@ -819,6 +1044,36 @@ pub fn conjugate_gradient(
         }
     }
     (x, report)
+}
+
+/// The union of two lists of places, each increasing, in increasing order.
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+pub(super) fn sorted_union(a: &[(usize, usize)], b: &[(usize, usize)]) -> Vec<(usize, usize)> {
+    let mut union = Vec::with_capacity(a.len() + b.len());
+    let (mut i, mut j) = (0, 0);
+    while i < a.len() || j < b.len() {
+        match (a.get(i), b.get(j)) {
+            (Some(&x), Some(&y)) if x == y => {
+                union.push(x);
+                i += 1;
+                j += 1;
+            }
+            (Some(&x), Some(&y)) if x < y => {
+                union.push(x);
+                i += 1;
+            }
+            (Some(_), Some(&y)) | (None, Some(&y)) => {
+                union.push(y);
+                j += 1;
+            }
+            (Some(&x), None) => {
+                union.push(x);
+                i += 1;
+            }
+            (None, None) => break,
+        }
+    }
+    union
 }
 
 #[cfg(test)]

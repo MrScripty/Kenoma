@@ -33,7 +33,7 @@
 //! `KENOMA_CUDA_CONTACT=off` keeps them on the host, as lane GPU3 did.
 
 use std::collections::BTreeMap;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use nalgebra::Vector3;
 
@@ -51,6 +51,10 @@ pub(super) fn contact_wanted() -> bool {
         !std::env::var(CONTACT_VARIABLE).is_ok_and(|value| value.trim().eq_ignore_ascii_case("off"))
     })
 }
+
+/// A plan with the places of its blocks outside the pattern, shared (lane
+/// GPU5 knows a set of places again by that).
+pub(super) type KeyedPlan = (biomech_cuda::ContactPlan, Arc<Vec<(usize, usize)>>);
 
 /// A node list with a coefficient (3 numbers) for each node.
 type List = Vec<(usize, [f64; 3])>;
@@ -105,7 +109,7 @@ pub(super) struct HostContacts {
     /// numbering, and over the unknowns.
     lists: Vec<Option<(List, List)>>,
     /// The last plan made, with the keys of its blocks outside the pattern.
-    last: Option<(biomech_cuda::ContactPlan, Vec<(usize, usize)>)>,
+    last: Option<KeyedPlan>,
 }
 
 fn to_u32(value: usize) -> Result<u32, String> {
@@ -541,14 +545,15 @@ impl HostContacts {
     /// block row's columns, their slots in the pattern, and the keys of
     /// the blocks outside it (returned, in the order of the plan's
     /// [`biomech_cuda::ContactPlan::outside`]). A plan of the same pressing
-    /// items as the last is the last one again.
+    /// items as the last is the last one again (with the same keys, shared:
+    /// lane GPU5 knows them again by that).
     pub(super) fn plan(
         &mut self,
         system: &System<'_>,
         obstacle_active: &[u8],
         plane_active: &[u8],
         pattern: Option<&BlockMatrix>,
-    ) -> Result<(biomech_cuda::ContactPlan, Vec<(usize, usize)>), String> {
+    ) -> Result<KeyedPlan, String> {
         let tethers = vec![1_u8; self.tethers.len()];
         let items: Vec<u32> = obstacle_active
             .iter()
@@ -560,17 +565,43 @@ impl HostContacts {
             .collect::<Result<_, _>>()?;
         if let Some((plan, keys)) = &self.last {
             if plan.items == items && (pattern.is_none() || !plan.block_column_start.is_empty()) {
-                return Ok((plan.clone(), keys.clone()));
+                return Ok((plan.clone(), Arc::clone(keys)));
             }
         }
         let (mut plan, keys) = self.plan_of(system, &items)?;
         if let Some(pattern) = pattern {
-            let keys = columns_of(&mut plan, pattern)?;
-            self.last = Some((plan.clone(), keys.clone()));
+            let keys = Arc::new(columns_of(&mut plan, pattern)?);
+            self.last = Some((plan.clone(), Arc::clone(&keys)));
             return Ok((plan, keys));
         }
-        self.last = Some((plan.clone(), keys.clone()));
+        let keys = Arc::new(keys);
+        self.last = Some((plan.clone(), Arc::clone(&keys)));
         Ok((plan, keys))
+    }
+
+    /// The places of the blocks outside `pattern` (in increasing order)
+    /// that the obstacle items `obstacle_near` and planes `plane_near`
+    /// flag, with every tethered point, would make were they all to press
+    /// (lane GPU5): the candidates of a covering pattern
+    /// ([`biomech_cuda::Bricks::contact_near`]).
+    pub(super) fn candidate_keys(
+        &mut self,
+        system: &System<'_>,
+        obstacle_near: &[u8],
+        plane_near: &[u8],
+        pattern: &BlockMatrix,
+    ) -> Result<Vec<(usize, usize)>, String> {
+        let tethers = vec![1_u8; self.tethers.len()];
+        let items: Vec<u32> = obstacle_near
+            .iter()
+            .chain(&tethers)
+            .chain(plane_near)
+            .enumerate()
+            .filter(|(_, &flag)| flag != 0)
+            .map(|(item, _)| to_u32(item))
+            .collect::<Result<_, _>>()?;
+        let (mut plan, _) = self.plan_of(system, &items)?;
+        columns_of(&mut plan, pattern)
     }
 
     /// The plan of the pressing items `items` (without the columns).
