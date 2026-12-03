@@ -708,3 +708,31 @@ read = "abstract"
 verified = "2026-11-16"
 licence_class = "unknown"
 notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract says that combining 32-bit and 64-bit arithmetic can significantly enhance the performance of sparse multifrontal and supernodal direct methods and Krylov methods while keeping 64-bit accuracy. No speed-up factor was read."
+
+# ---------------------------------------------------------------- Round SOLVE2: bounds on the lowest eigenvalue
+
+[knyazev-2001]
+authors = "Knyazev A. V."
+title = "Toward the Optimal Preconditioned Eigensolver: Locally Optimal Block Preconditioned Conjugate Gradient Method"
+year = 2001
+venue = "SIAM Journal on Scientific Computing 23(2):517-541"
+doi = "10.1137/S1064827500366124"
+url = "https://api.openalex.org/works/https://doi.org/10.1137/S1064827500366124"
+access = "paywalled"
+read = "abstract"
+verified = "2026-12-03"
+licence_class = "unknown"
+notes = "Bibliographic details from the Crossref record; abstract from the OpenAlex record. The abstract describes LOBPCG for symmetric eigenvalue problems, a local optimisation of a three-term recurrence (the iterate, the preconditioned residual and the last direction), and finds it practically as efficient as the ideal preconditioned conjugate gradient method with the same preconditioner. Round SOLVE2 uses its one-vector form, preconditioned by the last iteration's factor, to approach the stiffness's lowest mode; no figure is taken from it."
+
+[golub-van-loan-2013]
+authors = "Golub G. H., Van Loan C. F."
+title = "Matrix Computations, 4th edition"
+year = 2013
+venue = "Johns Hopkins University Press, Baltimore (ISBN 978-1-4214-0794-4)"
+doi = ""
+url = "https://jhupbooks.press.jhu.edu/title/matrix-computations"
+access = "paywalled"
+read = "registry"
+verified = "2026-12-03"
+licence_class = "unknown"
+notes = "Bibliographic record only; not read for this round. Named for the textbook fact round SOLVE2 relies on: for a symmetric matrix the Rayleigh quotient of any non-zero vector lies between the smallest and largest eigenvalues (the Courant-Fischer minimax characterisation, chapter 8), so it is an upper bound on the lowest eigenvalue."

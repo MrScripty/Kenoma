@@ -184,9 +184,10 @@ fn combine(weights: &[f64], vectors: &[&[Vector3<f64>]], length: usize) -> Vec<V
 
 /// An upper bound on the lowest eigenvalue of the stiffness on the free
 /// coordinates, N/m: the Rayleigh quotient of the last of a few LOBPCG
-/// steps from `mode`'s vector (or a fixed pseudo-random one), each
-/// quotient computed afresh from its vector so that it is one. `mode`
-/// keeps the last vector. `None` when no quotient can be formed.
+/// steps from `mode`'s vector (or a fixed pseudo-random one): the lowest
+/// quotient met, each from its vector and that vector's product (one
+/// product with the stiffness and one solve a step). `mode` keeps the
+/// vector. `None` when no quotient can be formed.
 fn lowest_bound<P: Solves>(
     mode: &mut LowestMode,
     held: &[Held],
@@ -247,25 +248,47 @@ fn lowest_bound<P: Solves>(
             None => residual,
         };
         mask(&mut w, held);
-        // The basis [x, w, p], orthonormal, with its products.
+        // The basis [x, w, p], orthonormal, with its products: `w`'s made
+        // once it is orthogonalised (the step's one product), `p`'s carried
+        // linearly from the last step's.
         let mut basis = vec![(x.clone(), kx.clone())];
-        let mut candidates = vec![w];
-        if let Some((p, _)) = &previous {
-            candidates.push(p.clone());
+        let mut candidates = vec![(w, None)];
+        if let Some((p, kp)) = previous.take() {
+            candidates.push((p, Some(kp)));
         }
-        for mut candidate in candidates {
+        for (mut candidate, mut carried) in candidates {
             for _ in 0..2 {
-                for (vector, _) in &basis {
+                for (vector, product) in &basis {
                     let c = dot(&candidate, vector);
                     for (value, v) in candidate.iter_mut().zip(vector) {
                         *value -= v * c;
                     }
+                    if let Some(carried) = carried.as_mut() {
+                        for (value, k) in carried.iter_mut().zip(product) {
+                            *value -= k * c;
+                        }
+                    }
                 }
             }
-            if let Some(unit) = normalised(candidate) {
-                let k = product(&unit, &mut multiply);
-                basis.push((unit, k));
+            let norm = dot(&candidate, &candidate).sqrt();
+            // A direction already in the basis (to rounding) is left out.
+            if !(norm.is_finite() && norm > 1e-8) {
+                continue;
             }
+            for value in &mut candidate {
+                *value /= norm;
+            }
+            let k = match carried {
+                Some(mut carried) => {
+                    for value in &mut carried {
+                        *value /= norm;
+                    }
+                    mask(&mut carried, held);
+                    carried
+                }
+                None => product(&candidate, &mut multiply),
+            };
+            basis.push((candidate, k));
         }
         if basis.len() < 2 {
             break;
@@ -287,13 +310,17 @@ fn lowest_bound<P: Solves>(
         tail[0] = 0.0;
         let direction = combine(&tail, &vectors, length);
         let direction_k = combine(&tail, &products, length);
-        let Some(next) = normalised(combine(&y, &vectors, length)) else {
+        let next = combine(&y, &vectors, length);
+        let next_k = combine(&y, &products, length);
+        let scale = dot(&next, &next).sqrt();
+        if !(scale.is_finite() && scale > 0.0) {
             break;
-        };
-        x = next;
-        // The quotient afresh from the new vector: an upper bound whatever
-        // the rounding of the small problem.
-        kx = product(&x, &mut multiply);
+        }
+        x = next.into_iter().map(|v| v / scale).collect();
+        kx = next_k.into_iter().map(|v| v / scale).collect();
+        // The quotient of the new vector from its product carried linearly:
+        // it differs from a fresh product's by rounding of order
+        // `u ‖K‖`, far inside the margin a rung is ruled out by.
         let quotient = dot(&x, &kx);
         if !quotient.is_finite() {
             break;
