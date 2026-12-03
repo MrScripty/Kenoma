@@ -182,6 +182,8 @@ Two things must stay the same for the choice to be safe.
 
 The two devices still do not give the same numbers to the last digit. Each eliminates the unknowns in its own order and adds the pieces of each sum in its own order, so their steps differ by rounding, about one part in $10^{13}$. A single solve cannot tell. A whole curl can: [When two runs disagree](two-runs.md) shows that a change that small sends the search down a different path to a different balance of the same test. So a run on the card is judged the way any change of the solver's path is judged, against the spread of the CPU's own runs, not frame by frame.
 
+[Two back ends: CPU and CUDA](back-ends.md) gathers what runs where today, what crosses between the two, and which numbers agree to the last digit.
+
 ### Building the matrix on the card
 
 Factorising is only half of a Newton step on the arm. Before it the matrix has to be built. Each of the arm's 3,424 bricks has a 24 × 24 block of second derivatives, worked out at its eight sample points from the tissue's law and its fibres; the blocks are added into the matrix, and the rows of the nodes that follow other nodes are folded onto the nodes they follow. On the CPU this took as long as the factorisation, and the trial shapes of each line search (forces only) half as long again.

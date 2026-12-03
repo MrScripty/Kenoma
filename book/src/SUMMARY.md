@@ -84,6 +84,9 @@
 - [How the simulator is checked](solving/trust.md)
 - [When two runs disagree](solving/two-runs.md)
 - [Fast methods and what they converge to](solving/fast-methods.md)
+- [From the equations to the code](solving/equations-to-code.md)
+- [Making the solver efficient](solving/efficiency.md)
+- [Two back ends: CPU and CUDA](solving/back-ends.md)
 
 # Surfaces, sheets and tendons
 
