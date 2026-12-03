@@ -249,6 +249,19 @@ impl DeviceBlocks {
     /// (`biomech`'s `BlockMatrix::multiply`, the blocks inside the pattern
     /// only), bit for bit.
     pub fn multiply(&self, plan: &RowPlan, x: &[f64]) -> Result<Vec<f64>, CudaError> {
+        self.multiply_with(plan, None, x)
+    }
+
+    /// [`Self::multiply`] with the blocks outside the pattern kept on the
+    /// device added after each row's pattern sum, each block's product in
+    /// the order of their places (lane GPU5): the host's
+    /// `BlockMatrix::multiply` with its extra blocks, bit for bit.
+    pub fn multiply_with(
+        &self,
+        plan: &RowPlan,
+        outside: Option<(&super::DeviceOutside, &super::OutsidePlan)>,
+        x: &[f64],
+    ) -> Result<Vec<f64>, CudaError> {
         if plan.blocks != self.buffer.blocks {
             return Err(CudaError::WrongLength {
                 what: "product plan",
@@ -288,6 +301,9 @@ impl DeviceBlocks {
         // checked above) and `x` (`3 × rows` long), and writes its own
         // entry of `y`.
         unsafe { launch.launch(spread(3 * plan.rows)?) }.map_err(driver)?;
+        if let Some((kept, kept_plan)) = outside {
+            super::outside::add_product(kernels, stream, kept, kept_plan, &on_device, &mut y)?;
+        }
         let mut out = vec![0.0; x.len()];
         stream.memcpy_dtoh(&y, &mut out).map_err(driver)?;
         stream.synchronize().map_err(driver)?;
@@ -434,17 +450,45 @@ impl std::fmt::Debug for GatherMap {
     }
 }
 
+/// What a factorisation of a matrix kept on the device reads (lanes GPU3
+/// and GPU5): its pattern's blocks through a map, the values of its blocks
+/// outside the fixed pattern that the host holds, and those kept on the
+/// device with their places in the factorisation's values.
+#[derive(Clone, Copy, Debug)]
+pub struct Gather<'a> {
+    pub map: &'a GatherMap,
+    pub blocks: &'a DeviceBlocks,
+    /// `values[k]` goes to `places[k]` (each place once).
+    pub places: &'a [u32],
+    pub values: &'a [f64],
+    pub outside: Option<(&'a super::DeviceOutside, &'a super::OutsidePlaces)>,
+}
+
 /// Fills `out` (the pattern's `map.entries` values) on `stream`: each value
-/// from `blocks` through `map`, then `values[k]` at `places[k]`.
+/// from the blocks through the map, then the host's values at their
+/// places, then the blocks kept outside the pattern at theirs.
 pub(super) fn gather(
     kernels: &Kernels,
     stream: &Arc<CudaStream>,
-    map: &GatherMap,
-    blocks: &DeviceBlocks,
-    places: &[u32],
-    values: &[f64],
+    gather: Gather<'_>,
     out: &mut CudaSlice<f64>,
 ) -> Result<(), CudaError> {
+    let Gather {
+        map,
+        blocks,
+        places,
+        values,
+        outside,
+    } = gather;
+    if let Some((_, kept_places)) = outside {
+        if kept_places.entries != map.entries {
+            return Err(CudaError::WrongLength {
+                what: "outside places' pattern",
+                expected: map.entries,
+                found: kept_places.entries,
+            });
+        }
+    }
     if out.len() < map.entries {
         return Err(CudaError::WrongLength {
             what: "gathered values",
@@ -501,6 +545,9 @@ pub(super) fn gather(
         // gives every stored entry one place), and the kernel is ordered
         // after the gather on the same stream.
         unsafe { launch.launch(spread(places.len())?) }.map_err(driver)?;
+    }
+    if let Some((kept, kept_places)) = outside {
+        super::outside::scatter(kernels, stream, kept, kept_places, out)?;
     }
     Ok(())
 }

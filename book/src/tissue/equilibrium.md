@@ -180,6 +180,7 @@ This is the block of the chapter on [volume](volume.md), with its 135 coordinate
 ## What this model leaves out
 
 - **Solving for the step.** The equations $K\,\mathbf{d} = -\mathbf{g}$ were taken as solved. [Solving many equations at once](../solving/linear-systems.md) shows how, and why tissue that keeps its volume makes them hard.
+- **The arm's search as coded.** Its shifts, tolerances and starting guesses, and which of them could change the answer, are in [From the equations to the code](../solving/equations-to-code.md).
 - **Time.** The tissue here has no mass and moves through no time; each shape is a balance. [Stiff equations and implicit steps](../solving/stiff-steps.md) takes up tissue that moves, and [When tissue's own inertia matters](../solving/inertia.md) gives it the mass the simulator's arm has.
 - **More than one valley.** A landscape can have several. Active fibres beyond their optimal length make one that does, as the chapter on [fibres](fibres.md) noted, and the search then ends in whichever valley its starting shape leads down to. [Steps near a saddle](../solving/saddles.md) shows how the path of a search decides the balance it reaches.
 - **Bodies that touch.** A neighbour in the way is a wall across the landscape, and no energy of the kind used here describes it. [Tissues that touch](contact.md) adds it.
