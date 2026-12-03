@@ -77,9 +77,7 @@
 
 use nalgebra::{Matrix3, SMatrix, Vector3};
 
-use super::material::{
-    isochoric_response_with, FibreLaw, FibreResponse, MaterialError, Stiffness,
-};
+use super::material::{isochoric_response_with, FibreLaw, FibreResponse, MaterialError, Stiffness};
 use super::solid::{Curvature, Solid, SolidError};
 use super::sparse::BlockMatrix;
 use super::system::EnergyTerm;

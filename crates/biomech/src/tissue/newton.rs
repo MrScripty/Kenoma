@@ -1522,7 +1522,13 @@ pub fn minimise_with(
                         previous.as_ref(),
                         || stiffness.largest_diagonal(),
                         |shift| {
-                            direct.factor_shifted(&stiffness, &mut shifted, base.as_ref(), shift, held)
+                            direct.factor_shifted(
+                                &stiffness,
+                                &mut shifted,
+                                base.as_ref(),
+                                shift,
+                                held,
+                            )
                         },
                     );
                     // The factor kept is as before unless a new one is kept.

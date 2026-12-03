@@ -60,6 +60,9 @@ const RELATIVE_MARGIN: f64 = 1e-3;
 /// factorisation would also have rejected.
 const ABSOLUTE_MARGIN: f64 = 1e-10;
 
+/// A vector on every node.
+type Nodes = Vec<Vector3<f64>>;
+
 /// A factorised matrix that solves.
 pub(super) trait Solves {
     /// `A⁻¹ b` on the free coordinates, zero on the held; `None` when the
@@ -191,7 +194,7 @@ fn combine(weights: &[f64], vectors: &[&[Vector3<f64>]], length: usize) -> Vec<V
 fn lowest_bound<P: Solves>(
     mode: &mut LowestMode,
     held: &[Held],
-    mut multiply: impl FnMut(&[Vector3<f64>]) -> Vec<Vector3<f64>>,
+    mut multiply: impl FnMut(&[Vector3<f64>]) -> Nodes,
     preconditioner: Option<&P>,
 ) -> Option<f64> {
     let length = held.len();
@@ -219,23 +222,22 @@ fn lowest_bound<P: Solves>(
             normalised(vector)?
         }
     };
-    let product = |x: &[Vector3<f64>], multiply: &mut dyn FnMut(&[Vector3<f64>]) -> Vec<Vector3<f64>>| {
+    let mut product = |x: &[Vector3<f64>]| {
         counters::count(Counter::CertificateProducts);
         let mut kx = multiply(x);
         mask(&mut kx, held);
         kx
     };
-    let mut kx = product(&x, &mut multiply);
+    let mut kx = product(&x);
     let mut rho = dot(&x, &kx);
     if !rho.is_finite() {
         return None;
     }
     let mut best = (rho, x.clone());
     // The last step's direction and its product with the stiffness.
-    let mut previous: Option<(Vec<Vector3<f64>>, Vec<Vector3<f64>>)> = None;
+    let mut previous: Option<(Nodes, Nodes)> = None;
     for _ in 0..STEPS {
-        let mut residual: Vec<Vector3<f64>> =
-            kx.iter().zip(&x).map(|(k, x)| k - x * rho).collect();
+        let mut residual: Vec<Vector3<f64>> = kx.iter().zip(&x).map(|(k, x)| k - x * rho).collect();
         mask(&mut residual, held);
         let mut w = match preconditioner {
             Some(factor) => {
@@ -286,7 +288,7 @@ fn lowest_bound<P: Solves>(
                     mask(&mut carried, held);
                     carried
                 }
-                None => product(&candidate, &mut multiply),
+                None => product(&candidate),
             };
             basis.push((candidate, k));
         }
@@ -487,6 +489,9 @@ mod tests {
             bounds.push(bound);
         }
         let last = bounds.last().copied().unwrap_or(f64::INFINITY);
-        assert!((last - lowest).abs() < 1e-3 * lowest.abs(), "{bounds:?} {lowest}");
+        assert!(
+            (last - lowest).abs() < 1e-3 * lowest.abs(),
+            "{bounds:?} {lowest}"
+        );
     }
 }

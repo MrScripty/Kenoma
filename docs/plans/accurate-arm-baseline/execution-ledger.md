@@ -5134,3 +5134,14 @@ Report: `reports/book-w10.md`. Branch from `feature/accurate-arm-baseline` at `5
 - **Quoted before merge:** GPU5's report (`worktree-agent-a7328b7053543f6a4`, `9adebddb`); merge GPU5 before or with W10. The brief's "one host thread at 100 %" was not written; GPU5's measured 43 % and 24 % were.
 - **Checks:** `sources.py check` 2,677 ok; `mdbook build book` built (the base's warnings); every link and anchor in the new and touched pages resolves; `./book/build.sh` built (`-j 2`); labcheck 113 laboratories, 0 failed.
 - **Records:** `book-pass-numbers.md` "W10" (every number with its source).
+
+## 2026-12-03 — Lane SOLVE2: shifts that cannot factorise skipped; trials without the material stiffness; the CPU's evaluation profile
+
+Report: `reports/solve2-factorisations-and-iterations.md`. Branch from `feature/accurate-arm-baseline` at `59b44582`, merged with `309fad07` (GPU5, W10). Owns the Newton code, line search and shifts; `SharedInterface`, the GPU host path and `direct/gpu.rs` not touched.
+- **`shift-certify` (new, off):** before factorising, a Rayleigh-quotient upper bound on the stiffness's lowest eigenvalue (a few one-vector LOBPCG steps from the last iteration's mode, preconditioned by the last factor) rules out the shift rungs that cannot factorise; the rest are tried in order, so the rung and the step are the plain search's. Setup and 12 steps: **CPU 28/28 and GPU 28/28 state files byte for byte**; factorisations CPU 3,474 against 4,562 (0.76), GPU 3,392 against 4,537 (0.75); failed ones about half; iterations and every other count unchanged. Cost 3.2 solves and 4.3 products an iteration; GPU device factorisation time 46.7 against 66.3 s. Off by default (changes no bit; the time saved is a few per cent of an iteration).
+- **First form replaced:** predicting the rung from the last iteration and certifying from a factor by Lanczos made more factorisations (764 against 732 on the first balance); the rungs taken are close to independent between iterations (trace of 353 iterations).
+- **Trials without the stiffness:** `isochoric_response_with` forms the 9 × 9 material stiffness only when wanted (bricks, Prony matrix, wedges); energies and forces bit for bit (new test; the 28 states).
+- **Profile** (`KENOMA_TERM_PROFILE=1`, new): on the CPU's first balance the sliding interfaces take 41 % of the evaluation time (4.65 ms each with the stiffness, 0.23 ms without), the bricks 18 %, the Prony matrix 12 %. A finding for GPU6.
+- **Not done:** task 3 (large-move steps, failed starts at partly filled bricks), task 4 (contraction, specialised laws), whole curls with `shift-certify`.
+- **Checks:** see the report's section 6.
+- **Records:** book `solving/equations-to-code.md` (shifts), `solving/efficiency.md` (new section, speed-history row); `book-pass-numbers.md` "SOLVE2"; roadmap ("Runs alongside"). Sources `knyazev-2001`, `golub-van-loan-2013` (new).

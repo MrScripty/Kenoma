@@ -351,9 +351,8 @@ pub fn take_steps() -> Vec<StepRecord> {
 /// result.
 pub(crate) fn profiling_terms() -> bool {
     static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *WANTED.get_or_init(|| {
-        std::env::var("KENOMA_TERM_PROFILE").is_ok_and(|value| value.trim() == "1")
-    })
+    *WANTED
+        .get_or_init(|| std::env::var("KENOMA_TERM_PROFILE").is_ok_and(|value| value.trim() == "1"))
 }
 
 /// Each part's evaluations: its kind, whether with the stiffness, how many
@@ -394,7 +393,11 @@ pub fn term_profile() -> Vec<String> {
         .map(|(kind, with, count, nanos)| {
             format!(
                 "evaluation part {kind} ({}): {count} in {:.2} s, {:.2} ms each, {:.1} %",
-                if *with { "with stiffness" } else { "forces only" },
+                if *with {
+                    "with stiffness"
+                } else {
+                    "forces only"
+                },
                 *nanos as f64 * 1e-9,
                 *nanos as f64 * 1e-6 / (*count).max(1) as f64,
                 100.0 * *nanos as f64 / total.max(1) as f64,

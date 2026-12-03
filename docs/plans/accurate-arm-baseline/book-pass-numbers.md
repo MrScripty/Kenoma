@@ -4008,3 +4008,10 @@ Three new chapters in the Solving part: `solving/equations-to-code.md`, `solving
 - Utilisation 7–26 %, the lead's 1–3 %, 33 minutes, 14 and 8 minutes, 1.3–1.7: GPU5 5.3. 130–165 of 365–410 ms; 25.5 of 26.3 s: GPU5 summary and 5.2. About 60 ms; brick kernels 70–80 ms: GPU5 5.4.
 
 **Not yet pinned:** none of these numbers has a chapter-number test. The efficiency chapter's speed history is dated by round and should be extended, not overwritten, by later GPU and SOLVE rounds.
+
+## SOLVE2 — skipped shifts, trials without the stiffness (`reports/solve2-factorisations-and-iterations.md`)
+
+- **`solving/equations-to-code.md`, "Skipping shifts that cannot work"** (in "Shifts that keep the matrix bowl-shaped"): 28 state files byte for byte; 0.76 of the factorisations and half the failed ones — report section 1.3 (CPU 3,474 / 4,562; failed 1,163 / 2,251; GPU 3,392 / 4,537).
+- **`solving/efficiency.md`, "Skipping work that cannot change the answer"**: 2,251 of 4,562 failed; 3,474 against 4,562 (0.76); 1,163 against 2,251; 0.69 in the 12 steps (1,685 / 2,428); three solves and four products an iteration (3.2 and 4.3); the 12 steps' factorisation time 71–63 s against 89 s (`new3` 71.5, `new2` 63.4, base 88.9) — section 1.3. The profile's 41 %, 4.65 / 0.23 ms, 18 %, 12 % — section 3. The speed-history row "3 Dec, SOLVE2".
+
+**Not yet pinned:** no chapter-number test; the 28-state byte comparison is a measurement run (`solver_cost.rs`, `SOLVER_DUMP`), the bit-for-bit material test is `material.rs` `the_response_without_stiffness_is_the_same_bit_for_bit`.

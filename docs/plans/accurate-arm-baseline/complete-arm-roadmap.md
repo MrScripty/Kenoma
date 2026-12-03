@@ -559,3 +559,12 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       card is busy 7–26 % of a curl. Next: `SharedInterface` and the host's serial work on the device.
     - Not run, for a later round: the `force-tolerance=0.1` pair and the CPU's spread on this base (the owner's
       tolerance question), and the whole-curl check that would switch the options on.
+
+- Fewer failed factorisations (lane SOLVE2, `reports/solve2-factorisations-and-iterations.md`):
+    - `shift-certify` (off): a Rayleigh-quotient bound on the lowest eigenvalue skips shift rungs that cannot
+      factorise; the same rung and step, 28/28 states byte for byte on CPU and GPU; 0.75–0.76 of the
+      factorisations, about half the failed ones; a few per cent of an iteration's time. The lead may switch it on.
+    - Trials no longer form the material stiffness (bit for bit). `KENOMA_TERM_PROFILE=1` profiles the CPU's
+      evaluation: the sliding interfaces 41 %, their stiffness twenty times their forces' cost (GPU6's).
+    - Next: tasks 3 and 4 of the brief (large-move steps and failed starts at partly filled bricks; contraction and
+      specialised laws), an energy-only trial, and the interfaces' stiffness.
