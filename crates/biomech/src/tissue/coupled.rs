@@ -81,6 +81,7 @@ use super::dynamics::{
     BodyMass, GroupMass, Inertia, MassError, NodeMotion, Prediction, TissueDynamics, Weight,
 };
 use super::economy;
+use super::host_phases::{self, Phase};
 use super::interface::{InterfaceTraction, SharedInterface, SharedInterfaces};
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::mesh_contact::{CarriedMesh, HeldPlane, MeshContact, SampleSurface};
@@ -91,7 +92,6 @@ use super::solid::{Curvature, FibreHistory, NewtonOptions, NewtonReport, Solid, 
 use super::sparse::Held;
 use super::surface_contact::{CarriedSurface, SurfaceContact};
 use super::system::System;
-use super::host_phases::{self, Phase};
 use super::tie::{Tie, TiedPoint};
 use super::viscosity::{
     advance_rates, DampingOptions, RateRule, StrainMotion, ViscousBody, ViscousStep, Voigt,
@@ -3100,25 +3100,27 @@ impl CoupledTissue {
         }
         #[cfg(not(target_arch = "wasm32"))]
         host_phases::add(Phase::Setup, setup_started);
-        let first: Vec<Result<NewtonReport, SolidError>> = host_phases::timed(Phase::Searches, || {
-            let mut problems: Vec<Problem<'_>> = systems
-                .iter()
-                .zip(shapes.iter_mut())
-                .zip(&self.groups)
-                .zip(&loads)
-                .map(|(((system, x), group), loads)| Problem {
-                    system,
-                    x,
-                    held: &group.held,
-                    loads,
-                    options: self.settings.newton,
-                })
-                .collect();
-            let mut guards: Vec<MutexGuard<'_, Factorisation>> =
-                self.factorisations.iter().map(lock).collect();
-            let mut kept: Vec<&mut Factorisation> = guards.iter_mut().map(|g| &mut **g).collect();
-            minimise_each_reusing(&mut problems, &mut kept, &self.path.newton)
-        });
+        let first: Vec<Result<NewtonReport, SolidError>> =
+            host_phases::timed(Phase::Searches, || {
+                let mut problems: Vec<Problem<'_>> = systems
+                    .iter()
+                    .zip(shapes.iter_mut())
+                    .zip(&self.groups)
+                    .zip(&loads)
+                    .map(|(((system, x), group), loads)| Problem {
+                        system,
+                        x,
+                        held: &group.held,
+                        loads,
+                        options: self.settings.newton,
+                    })
+                    .collect();
+                let mut guards: Vec<MutexGuard<'_, Factorisation>> =
+                    self.factorisations.iter().map(lock).collect();
+                let mut kept: Vec<&mut Factorisation> =
+                    guards.iter_mut().map(|g| &mut **g).collect();
+                minimise_each_reusing(&mut problems, &mut kept, &self.path.newton)
+            });
         let mut reports = Vec::with_capacity(first.len());
         for (index, attempt) in first.into_iter().enumerate() {
             match attempt {

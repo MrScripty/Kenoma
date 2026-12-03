@@ -12,8 +12,13 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
 /// A phase of the host's work. Phases may nest (a search holds its
-/// evaluations), so they are not summed.
+/// evaluations), so they are not summed. The device's phases are timed only
+/// by the CUDA back end.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(
+    not(all(feature = "cuda", not(target_arch = "wasm32"))),
+    allow(dead_code)
+)]
 pub(crate) enum Phase {
     /// The held planes and multipliers taken at the start of a solve
     /// (`CoupledTissue::take_planes`, or the lagged update).
@@ -104,13 +109,15 @@ pub fn describe(now: &[(u64, f64); PHASES], earlier: &[(u64, f64); PHASES]) -> S
     let parts: Vec<String> = NAMES
         .iter()
         .zip(now.iter().zip(earlier))
-        .map(|(name, ((count, seconds), (count_before, seconds_before)))| {
-            format!(
-                "{name} {} in {:.2} s",
-                count - count_before,
-                seconds - seconds_before
-            )
-        })
+        .map(
+            |(name, ((count, seconds), (count_before, seconds_before)))| {
+                format!(
+                    "{name} {} in {:.2} s",
+                    count - count_before,
+                    seconds - seconds_before
+                )
+            },
+        )
         .collect();
     format!("host phases: {}", parts.join(", "))
 }

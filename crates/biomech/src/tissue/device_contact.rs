@@ -39,9 +39,9 @@ use nalgebra::Vector3;
 
 use super::super::extension::Extension;
 use super::super::interface::{InterfaceLaw, Tangential};
-use biomech_cuda::AnchorLaw as Law;
 use super::super::sparse::BlockMatrix;
 use super::{DeviceContact, System};
+use biomech_cuda::AnchorLaw as Law;
 
 /// `KENOMA_CUDA_CONTACT=off` keeps the contact terms on the host.
 pub(super) const CONTACT_VARIABLE: &str = "KENOMA_CUDA_CONTACT";
@@ -858,4 +858,3 @@ fn spread_list(extension: &Extension, list: &List, vector: bool) -> List {
     }
     sums.into_iter().collect()
 }
-

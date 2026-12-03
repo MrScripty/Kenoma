@@ -661,6 +661,7 @@ impl SharedInterface {
     /// pairing (the point, less its held closest point), merged by node in
     /// increasing order, as [`EnergyTerm::accumulate`] makes them; `None`
     /// where the point is unpaired. For the CUDA back end (lane GPU6).
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
     pub(super) fn held_shares(&self, index: usize) -> Option<Vec<(usize, f64)>> {
         let point = self.points.get(index)?;
         let pairing = self.held.as_ref()?.get(index).copied().flatten()?;
