@@ -134,6 +134,77 @@ fn resident_wanted() -> bool {
     })
 }
 
+/// Whether the contact terms' blocks outside the reduced pattern (the
+/// contact between bodies) stay on the GPU where they are formed, for the
+/// factorisations and products there (lane GPU5): `KENOMA_CUDA_OUTSIDE=host`
+/// copies them back to the host's extra blocks, as lane GPU4 did (for
+/// comparisons; the same matrix bit for bit).
+pub(super) const OUTSIDE_VARIABLE: &str = "KENOMA_CUDA_OUTSIDE";
+
+fn outside_kept_wanted() -> bool {
+    static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WANTED.get_or_init(|| {
+        std::env::var(OUTSIDE_VARIABLE).map_or(true, |value| {
+            !matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "host" | "off" | "0" | "no"
+            )
+        })
+    })
+}
+
+/// How much nearer than pressing a contact item may be to count among a
+/// system's candidates, whose blocks the covering patterns of its matrices
+/// lay out before they are filled (lane GPU5): `KENOMA_CUDA_COVER` in
+/// metres (`on` for [`DEFAULT_COVER_MARGIN`]). Off unless set: the covering
+/// patterns of GPU1–GPU4, made from the blocks a matrix has. With it the
+/// run takes another path to the same balances (the factor rounds
+/// differently); measured on the curl's setup and 12 steps only (lane
+/// GPU5's report), a whole curl against the CPU's spread is still to be
+/// run. `None` when off.
+pub(super) const COVER_VARIABLE: &str = "KENOMA_CUDA_COVER";
+
+/// The margin `KENOMA_CUDA_COVER=on` takes, metres (lane GPU5's
+/// measurement: half the analyses for 6 % more factor entries).
+pub(super) const DEFAULT_COVER_MARGIN: f64 = 1.0e-3;
+
+fn cover_margin() -> Option<f64> {
+    static MARGIN: std::sync::OnceLock<Option<f64>> = std::sync::OnceLock::new();
+    *MARGIN.get_or_init(|| match std::env::var(COVER_VARIABLE) {
+        Err(_) => None,
+        Ok(value) => {
+            let value = value.trim().to_ascii_lowercase();
+            if matches!(value.as_str(), "off" | "no" | "0") {
+                None
+            } else if matches!(value.as_str(), "on" | "yes") {
+                Some(DEFAULT_COVER_MARGIN)
+            } else {
+                match value.parse::<f64>() {
+                    Ok(margin) if margin.is_finite() && margin >= 0.0 => Some(margin),
+                    _ => {
+                        eprintln!(
+                            "{COVER_VARIABLE}={value} is not a margin in metres or `off`; \
+                             the default {DEFAULT_COVER_MARGIN} m is used"
+                        );
+                        Some(DEFAULT_COVER_MARGIN)
+                    }
+                }
+            }
+        }
+    })
+}
+
+/// Systems whose covering places were made, and their candidates' blocks
+/// (lane GPU5).
+static COVER_MADE: AtomicU64 = AtomicU64::new(0);
+static COVER_CANDIDATES: AtomicU64 = AtomicU64::new(0);
+
+/// Assemblies whose contact blocks outside the pattern stayed on the GPU,
+/// and the host's terms' blocks left outside the reduced pattern after
+/// their spreading (lane GPU5).
+static OUTSIDE_ON_DEVICE: AtomicU64 = AtomicU64::new(0);
+static SPREAD_EXTRA: AtomicU64 = AtomicU64::new(0);
+
 fn assembly_min_unknowns() -> usize {
     static MINIMUM: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
     let own = *MINIMUM.get_or_init(|| {
@@ -148,9 +219,9 @@ fn assembly_min_unknowns() -> usize {
 static HOST_NANOS: AtomicU64 = AtomicU64::new(0);
 /// Parts of an evaluation's host time (lane GPU4): the contact terms'
 /// first stages (the device's work and waits included), the host's terms,
-/// sorting their blocks, spreading those outside the pattern, and the
-/// contact terms' blocks.
-static PART_NANOS: [AtomicU64; 5] = [const { AtomicU64::new(0) }; 5];
+/// sorting their blocks, spreading those outside the pattern, the contact
+/// terms' blocks, and the candidates of covering patterns (lane GPU5).
+static PART_NANOS: [AtomicU64; 6] = [const { AtomicU64::new(0) }; 6];
 
 fn add_part(part: usize, started: Instant) {
     if let Some(counter) = PART_NANOS.get(part) {
@@ -210,9 +281,24 @@ pub(in super::super) fn work() -> String {
         read(&PART_NANOS[4]) as f64 * 1e-9,
     );
     let [kernel, copy] = biomech_cuda::contact_timings();
+    let (kept, read_back) = super::super::sparse::outside_counts();
     let line = format!(
-        "{line}; contact blocks' kernel {} in {:.2} s, copies {} in {:.2} s",
-        kernel.0, kernel.1, copy.0, copy.1
+        "{line}; contact blocks' kernel {} in {:.2} s, copies {} in {:.2} s; host terms' blocks \
+         outside the reduced pattern {}; assemblies with the blocks outside the pattern kept on \
+         the device {} (matrices keeping them {}, read back {}); covering places made {} ({} \
+         candidate blocks, margin {:?} m) in {:.2} s",
+        kernel.0,
+        kernel.1,
+        copy.0,
+        copy.1,
+        read(&SPREAD_EXTRA),
+        read(&OUTSIDE_ON_DEVICE),
+        kept,
+        read_back,
+        read(&COVER_MADE),
+        read(&COVER_CANDIDATES),
+        cover_margin(),
+        read(&PART_NANOS[5]) as f64 * 1e-9,
     );
     if terms.is_empty() {
         line
@@ -335,6 +421,68 @@ pub(super) struct DeviceSystem {
     /// reduced pattern their blocks are placed in (row starts, columns).
     contacts: Option<super::device_contact::HostContacts>,
     contact_pattern: Option<(Vec<u32>, Vec<u32>)>,
+    /// The last merge of the host's blocks outside the reduced pattern
+    /// with the contact's (lane GPU5): made again only when either set of
+    /// places changes.
+    merge: Option<OutsideMerged>,
+    /// The places outside the reduced pattern this system's matrices may
+    /// come to fill (lane GPU5): its first stiffness's contact candidates
+    /// ([`cover_margin`]) and the places that stiffness filled.
+    cover: Option<Arc<Vec<(usize, usize)>>>,
+}
+
+/// The places of the host's blocks outside the reduced pattern and of the
+/// contact's, and their merge ([`merge_outside`]).
+struct OutsideMerged {
+    host: Vec<(usize, usize)>,
+    contact: Arc<Vec<(usize, usize)>>,
+    union: Arc<Vec<(usize, usize)>>,
+    from_host: Vec<i32>,
+    from_device: Vec<i32>,
+}
+
+/// The union of `host` and `contact` (each in increasing order, each place
+/// once), and for each place its index in each list (−1 where absent).
+fn merge_outside(
+    host: Vec<(usize, usize)>,
+    contact: &Arc<Vec<(usize, usize)>>,
+) -> Result<OutsideMerged, String> {
+    let index = |k: usize| i32::try_from(k).map_err(|_| "too many blocks outside the pattern");
+    let mut union = Vec::with_capacity(host.len() + contact.len());
+    let (mut from_host, mut from_device) = (Vec::new(), Vec::new());
+    let (mut h, mut d) = (0, 0);
+    loop {
+        let next = match (host.get(h), contact.get(d)) {
+            (None, None) => break,
+            (Some(&a), None) => (a, Some(h), None),
+            (None, Some(&b)) => (b, None, Some(d)),
+            (Some(&a), Some(&b)) if a < b => (a, Some(h), None),
+            (Some(&a), Some(&b)) if b < a => (b, None, Some(d)),
+            (Some(&a), Some(_)) => (a, Some(h), Some(d)),
+        };
+        union.push(next.0);
+        from_host.push(match next.1 {
+            Some(k) => {
+                h += 1;
+                index(k)?
+            }
+            None => -1,
+        });
+        from_device.push(match next.2 {
+            Some(k) => {
+                d += 1;
+                index(k)?
+            }
+            None => -1,
+        });
+    }
+    Ok(OutsideMerged {
+        host,
+        contact: Arc::clone(contact),
+        union: Arc::new(union),
+        from_host,
+        from_device,
+    })
 }
 
 /// The system's Prony laws' term ([`Viscoelastic`]) on the GPU: its index
@@ -476,6 +624,8 @@ impl DeviceSystem {
             coefficients: vec![0.0; 2 * count],
             contacts: super::device_contact::HostContacts::new(system)?,
             contact_pattern: None,
+            merge: None,
+            cover: None,
         })
     }
 }
@@ -808,11 +958,17 @@ impl DeviceSystem {
         // Lane GPU4: the contact terms on the device. Their energies, the
         // plan of the items that press, and the forces those give.
         let contact_started = Instant::now();
+        // Lane GPU5: the contact candidates of the system's first stiffness,
+        // for the covering patterns of its matrices.
+        let mut candidates: Option<Vec<(usize, usize)>> = None;
         let contact = match self.contacts.as_mut() {
             Some(contacts) => {
                 if mesh.contact_owner != self.owner {
                     mesh.bricks
                         .set_contacts(&contacts.set())
+                        .map_err(|error| error.to_string())?;
+                    mesh.bricks
+                        .set_contact_margin(cover_margin().unwrap_or(0.0))
                         .map_err(|error| error.to_string())?;
                     mesh.contact_owner = self.owner;
                 }
@@ -832,6 +988,24 @@ impl DeviceSystem {
                     .contact_forces(&plan)
                     .map_err(|error| error.to_string())?
                     .to_vec();
+                if let (Some(_), Some(pattern), true) = (
+                    cover_margin(),
+                    stiffness.as_deref(),
+                    self.cover.is_none() && resident_wanted(),
+                ) {
+                    let started = Instant::now();
+                    let near = mesh
+                        .bricks
+                        .contact_near()
+                        .map_err(|error| error.to_string())?;
+                    candidates = Some(contacts.candidate_keys(
+                        system,
+                        near.obstacle,
+                        near.plane,
+                        pattern,
+                    )?);
+                    add_part(5, started);
+                }
                 CONTACT_EVALUATIONS.fetch_add(1, Ordering::Relaxed);
                 CONTACT_PRESSING.fetch_add(plan.items.len() as u64, Ordering::Relaxed);
                 Some((energies, plan, forces, outside_keys))
@@ -1082,38 +1256,19 @@ impl DeviceSystem {
             }
             // Lane GPU4: the contact terms' blocks over the unknowns; those
             // in the pattern wait on the device for the assembly, those
-            // outside it come back to join the host's.
-            let contact_blocks_started = Instant::now();
-            let mut contact_outside: Vec<(usize, usize, nalgebra::Matrix3<f64>)> = Vec::new();
-            if let Some((_, _, _, keys)) = &contact {
-                if mesh.contact_pattern_owner != self.owner {
-                    if self.contact_pattern.is_none() {
-                        self.contact_pattern = Some(row_pattern(out)?);
-                    }
-                    if let Some((start, columns)) = &self.contact_pattern {
-                        mesh.bricks
-                            .set_contact_pattern(start, columns)
-                            .map_err(|error| error.to_string())?;
-                    }
-                    mesh.contact_pattern_owner = self.owner;
+            // outside it join the host's (below).
+            if contact.is_some() && mesh.contact_pattern_owner != self.owner {
+                if self.contact_pattern.is_none() {
+                    self.contact_pattern = Some(row_pattern(out)?);
                 }
-                let blocks = mesh
-                    .bricks
-                    .contact_blocks()
-                    .map_err(|error| error.to_string())?;
-                if blocks.values.len() != 9 * keys.len() {
-                    return Err("the contact blocks are short".into());
+                if let Some((start, columns)) = &self.contact_pattern {
+                    mesh.bricks
+                        .set_contact_pattern(start, columns)
+                        .map_err(|error| error.to_string())?;
                 }
-                for (&(row, column), values) in keys.iter().zip(blocks.values.chunks_exact(9)) {
-                    contact_outside.push((
-                        row,
-                        column,
-                        nalgebra::Matrix3::from_column_slice(values),
-                    ));
-                }
-                CONTACT_OUTSIDE.fetch_add(contact_outside.len() as u64, Ordering::Relaxed);
+                mesh.contact_pattern_owner = self.owner;
             }
-            add_part(4, contact_blocks_started);
+            let contact_keys = contact.as_ref().map(|(_, _, _, keys)| keys);
             if resident_wanted() {
                 // Lane GPU3: the reduced matrix stays on the GPU. The
                 // spread blocks that fall outside its pattern are kept here,
@@ -1125,10 +1280,65 @@ impl DeviceSystem {
                 let order = SpreadOrder::new(&system.extension, &outside, out.node_count());
                 let touched = spread_outside_only(&system.extension, &outside, &order, out);
                 SPREAD_TOUCHED.fetch_add(touched.len() as u64, Ordering::Relaxed);
-                for (row, column, block) in &contact_outside {
-                    out.add(*row, *column, block);
-                }
+                SPREAD_EXTRA.fetch_add(out.extra_block_count() as u64, Ordering::Relaxed);
                 add_part(3, spread_started);
+                // The contact's blocks outside the pattern: kept on the GPU
+                // with the host's terms' there added to them (lane GPU5),
+                // else copied back and added after the host's, as GPU4 did.
+                let contact_blocks_started = Instant::now();
+                if let Some(keys) = contact_keys {
+                    if outside_kept_wanted() && (!keys.is_empty() || out.extra_block_count() > 0) {
+                        let host = out.take_host_extra();
+                        let host_keys: Vec<(usize, usize)> =
+                            host.iter().map(|(key, _)| *key).collect();
+                        let known = self.merge.as_ref().is_some_and(|merged| {
+                            (Arc::ptr_eq(&merged.contact, keys) || merged.contact == *keys)
+                                && merged.host == host_keys
+                        });
+                        if !known {
+                            self.merge = Some(merge_outside(host_keys, keys)?);
+                        }
+                        let Some(merged) = self.merge.as_ref() else {
+                            return Err("no merge of the blocks outside the pattern".into());
+                        };
+                        let values: Vec<f64> = host
+                            .iter()
+                            .flat_map(|(_, block)| block.as_slice().iter().copied())
+                            .collect();
+                        let kept = mesh
+                            .bricks
+                            .contact_blocks_kept(biomech_cuda::OutsideMerge {
+                                from_host: &merged.from_host,
+                                from_device: &merged.from_device,
+                                host: &values,
+                            })
+                            .map_err(|error| error.to_string())?;
+                        if !out.keep_outside_on_device(Arc::clone(&merged.union), kept) {
+                            return Err("the blocks outside the pattern do not fit".into());
+                        }
+                        OUTSIDE_ON_DEVICE.fetch_add(1, Ordering::Relaxed);
+                    } else {
+                        for (row, column, block) in contact_outside_blocks(&mut mesh.bricks, keys)?
+                        {
+                            out.add(row, column, &block);
+                        }
+                    }
+                    CONTACT_OUTSIDE.fetch_add(keys.len() as u64, Ordering::Relaxed);
+                }
+                add_part(4, contact_blocks_started);
+                // Lane GPU5: the system's covering places, its first
+                // stiffness's candidates with the places it fills; every
+                // matrix it assembles carries them for the analysis.
+                if let Some(candidates) = candidates.take() {
+                    let filled = out.extra_blocks();
+                    let cover = super::super::sparse::sorted_union(&candidates, &filled);
+                    COVER_CANDIDATES.fetch_add(candidates.len() as u64, Ordering::Relaxed);
+                    COVER_MADE.fetch_add(1, Ordering::Relaxed);
+                    self.cover = Some(Arc::new(cover));
+                }
+                if let Some(cover) = &self.cover {
+                    out.set_cover(Arc::clone(cover));
+                }
                 if self
                     .scratch
                     .as_ref()
@@ -1174,6 +1384,15 @@ impl DeviceSystem {
                 HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
                 return Ok(Ok(Evaluation { energy, gradient }));
             }
+            let contact_blocks_started = Instant::now();
+            let contact_outside = match contact_keys {
+                Some(keys) => {
+                    CONTACT_OUTSIDE.fetch_add(keys.len() as u64, Ordering::Relaxed);
+                    contact_outside_blocks(&mut mesh.bricks, keys)?
+                }
+                None => Vec::new(),
+            };
+            add_part(4, contact_blocks_started);
             HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
             ASSEMBLIES.fetch_add(1, Ordering::Relaxed);
             mesh.bricks
@@ -1210,6 +1429,24 @@ impl DeviceSystem {
         }
         Ok(Ok(Evaluation { energy, gradient }))
     }
+}
+
+/// The contact terms' blocks for the plan last given (lane GPU4): those in
+/// the pattern left on the device for the next assembly, those outside it
+/// (at `keys`) copied back.
+fn contact_outside_blocks(
+    bricks: &mut biomech_cuda::Bricks,
+    keys: &[(usize, usize)],
+) -> Result<Vec<(usize, usize, nalgebra::Matrix3<f64>)>, String> {
+    let blocks = bricks.contact_blocks().map_err(|error| error.to_string())?;
+    if blocks.values.len() != 9 * keys.len() {
+        return Err("the contact blocks are short".into());
+    }
+    Ok(keys
+        .iter()
+        .zip(blocks.values.chunks_exact(9))
+        .map(|(&(row, column), values)| (row, column, nalgebra::Matrix3::from_column_slice(values)))
+        .collect())
 }
 
 /// What the device makes of a system's contact terms at one shape (lane

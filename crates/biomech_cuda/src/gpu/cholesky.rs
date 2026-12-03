@@ -21,7 +21,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
 
 use super::ffi::{self, Config, ConfigParam, Data, DataParam, Handle, Matrix, Values};
-use super::resident::{DeviceBlocks, GatherMap};
+use super::resident::{Gather, GatherMap};
 use super::Device;
 use crate::{CudaError, LowerPattern, Precision};
 
@@ -420,48 +420,46 @@ impl SparseCholesky {
     }
 
     /// [`Self::factorise`] of a matrix kept on the device (lane GPU3): its
-    /// values gathered there from `blocks` through `map`, then `values[k]`
-    /// put at `places[k]` (the blocks outside the fixed pattern, from the
-    /// host; each place once). No copy of the whole matrix.
-    pub fn factorise_blocks(
-        &self,
-        map: &GatherMap,
-        blocks: &DeviceBlocks,
-        places: &[u32],
-        values: &[f64],
-    ) -> Result<Option<Factor>, CudaError> {
-        if map.entries != self.entries {
+    /// values gathered there from its blocks through the map, then the
+    /// host's values of its blocks outside the fixed pattern put at their
+    /// places, then those kept on the device at theirs (lane GPU5). No copy
+    /// of the whole matrix.
+    pub fn factorise_blocks(&self, gather: Gather<'_>) -> Result<Option<Factor>, CudaError> {
+        if gather.map.entries != self.entries {
             return Err(CudaError::WrongLength {
                 what: "gather map",
                 expected: self.entries,
-                found: map.entries,
+                found: gather.map.entries,
             });
         }
-        self.factorise_from(Fill::Blocks {
-            map,
-            blocks,
-            places,
-            values,
-        })
+        self.factorise_from(Fill::Blocks(gather))
+    }
+
+    /// The places in this pattern's values of the `9 ×` blocks' values of
+    /// a [`super::DeviceOutside`] (each below the entries or
+    /// [`super::resident::UNFILLED`], none named twice), copied to the
+    /// device once for every factorisation of matrices with those blocks
+    /// (lane GPU5).
+    pub fn outside_places(&self, places: &[u32]) -> Result<super::OutsidePlaces, CudaError> {
+        self.device.context().bind_to_thread().map_err(driver)?;
+        let inner = lock(&self.inner);
+        let stream = inner.handle.stream().clone();
+        super::OutsidePlaces::new(&stream, places, self.entries)
     }
 
     /// [`Self::shift_base`] of a matrix kept on the device, gathered as
     /// [`Self::factorise_blocks`] gathers it.
-    #[allow(clippy::too_many_arguments)]
     pub fn shift_base_blocks(
         &self,
-        map: &GatherMap,
-        blocks: &DeviceBlocks,
-        places: &[u32],
-        values: &[f64],
+        gather: Gather<'_>,
         positions: &[u32],
         weights: &[f64],
     ) -> Result<ShiftBase, CudaError> {
-        if map.entries != self.entries {
+        if gather.map.entries != self.entries {
             return Err(CudaError::WrongLength {
                 what: "gather map",
                 expected: self.entries,
-                found: map.entries,
+                found: gather.map.entries,
             });
         }
         self.check_shift(positions, weights)?;
@@ -475,10 +473,7 @@ impl SparseCholesky {
         super::resident::gather(
             super::kernels::kernels(self.device)?,
             &stream,
-            map,
-            blocks,
-            places,
-            values,
+            gather,
             &mut gathered,
         )?;
         let base = self.base_from(&stream, gathered, positions, weights)?;
@@ -583,19 +578,11 @@ impl SparseCholesky {
                 stream.memcpy_htod(values, target).map_err(driver)?;
                 super::sent::<f64>(values.len());
             }
-            Fill::Blocks {
-                map,
-                blocks,
-                places,
-                values,
-            } => {
+            Fill::Blocks(gather) => {
                 super::resident::gather(
                     super::kernels::kernels(self.device)?,
                     &stream,
-                    map,
-                    blocks,
-                    places,
-                    values,
+                    gather,
                     target,
                 )?;
             }
@@ -674,13 +661,8 @@ enum Fill<'a> {
     Host(&'a [f64]),
     Shifted(&'a ShiftBase, f64),
     /// Gathered on the device from a resident matrix, with the values
-    /// outside its fixed pattern from the host.
-    Blocks {
-        map: &'a GatherMap,
-        blocks: &'a DeviceBlocks,
-        places: &'a [u32],
-        values: &'a [f64],
-    },
+    /// outside its fixed pattern from the host or kept on the device.
+    Blocks(Gather<'a>),
     /// Copied from values on the device (another slot's, lane GPU3), at
     /// least the pattern's entries long, written before this is called.
     Device(&'a cudarc::driver::CudaSlice<f64>),

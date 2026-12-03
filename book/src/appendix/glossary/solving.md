@@ -8,11 +8,15 @@
 
 **Amplitude kept per period** — the ratio of one peak of a damped vibration to the peak one period later; $e^{-\delta}$ for logarithmic decrement $\delta$.
 
+**Analysis (of a sparse matrix)** — the first part of a sparse factorisation: choosing the order in which unknowns are eliminated and working out where every entry of the factor will lie. It depends only on the matrix's pattern, so it can be reused for every matrix of the same pattern.
+
 **Assembly** — building the stiffness matrix and the forces of every brick for one shape; one of the units in which the solver's work is counted.
 
 **Back end** — the part of the program that does the arithmetic of a solve; the simulator has one on the CPU and one on an NVIDIA graphics card.
 
 **Backward Euler** — the stepping rule that advances the state using the rates at the end of the step; each step means solving an equation for the new state.
+
+**Bit for bit** — said of two computations whose results agree in every binary digit, not merely to rounding.
 
 **Block preconditioner** — a preconditioner for a system with two kinds of unknowns, such as moves and pressures, that treats each kind with its own rough solve.
 
@@ -24,11 +28,17 @@
 
 **Cholesky factorisation** — elimination for a symmetric positive definite matrix, kept for reuse. It breaks down exactly when the matrix is not positive definite.
 
+**Chord step** — a Newton step that reuses the last factorisation of the stiffness with new forces instead of factorising again; cheaper, but it gains fewer digits.
+
 **Condition number** — for a symmetric positive definite matrix, the ratio of the greatest curvature of its bowl to the least. The larger it is, the more steps an iterative solver needs.
 
 **Conjugate** — said of two directions when a move along one leaves the slope of the bowl along the other unchanged.
 
 **Conjugate gradients** — an iterative method for linear equations with a symmetric positive definite matrix, in which each step goes along the residual corrected by a share of the previous direction, so that the directions are conjugate.
+
+**Covering pattern** — on the CUDA back end, a sparse pattern laid out to include the blocks of earlier matrices as well as the present one's, so that one analysis serves every later matrix it covers, the missing entries stored as zeros.
+
+**CUDA** — NVIDIA's platform for running general computations on its graphics cards; the simulator's second back end uses it.
 
 **Curvature along a direction** — for a stiffness matrix $K$ and a move $\mathbf{d}$, the number $\mathbf{d}\cdot K\mathbf{d} \div \mathbf{d}\cdot\mathbf{d}$: how fast the slope of the energy changes for each metre moved that way, in newtons per metre.
 
@@ -37,6 +47,8 @@
 **Damping ratio** — the damping of one mode of vibration as a fraction of the least damping that would stop it vibrating; $\zeta = \delta/\sqrt{4\pi^2 + \delta^2}$ for logarithmic decrement $\delta$.
 
 **Dashpot** — a damper whose force is in proportion to how fast it is stretched; drawn beside a spring, it pictures the Kelvin–Voigt law.
+
+**Device** — in graphics programming, the graphics card with its own memory, as against the host.
 
 **Dissipation potential** — a term added to a step's incremental potential whose derivative is the viscous force at the step's rate; it keeps a step with damping one minimisation.
 
@@ -52,6 +64,8 @@
 
 **Error (of a guess)** — the guess at the solution of a set of equations less the true solution. An iterative method sees only the residual, but the error decides how fast it finishes.
 
+**Exact rewriting** — a change in how the solver computes something that gives the same answer to the rounding of the arithmetic, such as the reduction to free nodes or a different elimination order.
+
 **Factorisation** — an elimination carried out once and kept, so that the same matrix can be solved with again for little further work.
 
 **Fill-in** — entries of a sparse matrix that were zero and become non-zero during elimination.
@@ -62,6 +76,8 @@
 
 **Free tendon** — the part of a tendon beyond the muscle's belly, from the last fibres to the bone.
 
+**Fused multiply-add** — one machine operation that forms a product and adds it to a sum with a single rounding instead of two; the simulator's kernels are compiled without it so that they round as the CPU does.
+
 **Gauss–Newton stiffness** — the part of a stiffness matrix that keeps only the first derivatives of a contact's geometry; on a faceted surface it leaves out the folds at the triangles' edges.
 
 **Gauss–Seidel** — an iteration that visits the corners in turn and moves each to where the forces on it balance, with its neighbours held where they are at that moment.
@@ -70,6 +86,8 @@
 
 **Green strain** — $\tfrac12(F^\mathsf{T}F - I)$ for deformation gradient $F$: a measure of stretch in every direction that is zero in the reference shape and unchanged by a rigid rotation.
 
+**Host** — in graphics programming, the computer's processor and main memory, as against the device.
+
 **Incremental potential** — the quantity whose least value is one time step's answer when the tissue has mass: stored energy, less the loads' work, plus $\tfrac12 c\,(x - \hat x)^\mathsf{T} M (x - \hat x)$.
 
 **Inexact Newton** — Newton's method with each step's linear equations solved only until their residual is a chosen fraction of the unbalanced force.
@@ -77,6 +95,8 @@
 **Jacobian** — the table whose entry in row *i* and column *j* is the rate at which the rate of change of state *i* changes when state *j* is nudged.
 
 **Kelvin–Voigt law** — a viscous stress acting side by side with the elastic one, like a spring and a dashpot in parallel; in the simulator $\sigma_v = 2\eta\operatorname{dev}(d)$ on the shape-changing part of the deformation.
+
+**Kernel (on a graphics card)** — a small program that the card runs on many threads at once, each thread on its own share of the data.
 
 **Leave-one-out** — checking a rule built from a set of runs, or of measurements, against each member in turn, with that member left out of the set it is checked against.
 
@@ -100,6 +120,8 @@
 
 **MINRES** — an iterative method for symmetric linear equations that need not be positive definite, such as a saddle-point system.
 
+**Mixed precision** — doing part of a computation in fewer digits, such as a 32-bit factor, and the rest in more, such as 64-bit residuals, with refinement to recover the lost digits.
+
 **Model reduction** — letting a body move only in a few tens or hundreds of chosen shapes and solving for how much of each. Run to the end, it gives the best answer among those shapes.
 
 **Multigrid** — an iterative method that smooths the error on the body's own bricks and sends what is left to ever coarser levels, where it looks rough again and can be smoothed in turn.
@@ -111,6 +133,10 @@
 **Nested dissection** — an order of elimination that cuts a mesh in half by a separator, numbers the separator last, and does the same inside each half.
 
 **Newmark family** — the family of stepping rules for bodies with mass that goes back to Newmark in 1959; the trapezoidal rule and the Bossak rule belong to it.
+
+**Path choice** — a part of the solver that changes the route a search takes to a balance (its matrix, its step lengths, its starting guess) but not the test the balance must pass.
+
+**Pattern (of a sparse matrix)** — which entries of the matrix are not zero; contact changes it when a point starts pressing on another body.
 
 **Perturbation (of a run)** — a change to a run so small that it should make no physical difference, used to measure how much the run's result depends on chance in its path.
 
@@ -132,9 +158,13 @@
 
 **Rayleigh damping** — damping in proportion to a body's mass and stiffness matrices; its mass part brakes rigid motion, so the simulator does not use it.
 
+**Refinement (iterative)** — improving a solution by solving again for the part of the right-hand side it misses, measured with the accurate matrix; with a 32-bit factor it is guaranteed to converge only while the condition number is below about 10⁸.
+
 **Repaired stiffness** — the stiffness matrix built from bricks whose downward curvatures have each been set to zero; it is always positive semi-definite, so a step made with it points downhill.
 
 **Reproducibility band** — the range, frame by frame, within which runs of the default fall when nothing physical has changed, widened by a margin; a change is judged against it.
+
+**Resident (data)** — kept in the graphics card's memory between uses instead of being copied back to the host and sent again.
 
 **Residual (of linear equations)** — what is left of the right-hand side of a set of linear equations after a guess has been put into them. It is zero at the solution and points downhill on the bowl.
 
@@ -162,9 +192,13 @@
 
 **Steepest descent** — an iterative method for linear equations that moves from each guess along the residual to the lowest point of the bowl on that line.
 
+**Sufficient decrease** — the line search's test that a shortened step must lower the potential by at least a set share (10⁻⁴ in the simulator) of what the slope promised for that length.
+
 **Sweep** — one visit of Gauss–Seidel, or of a smoother, to every corner.
 
 **Symmetric matrix** — a matrix whose entry in row *i*, column *j* equals its entry in row *j*, column *i*.
+
+**Tangent prediction** — a first guess for a search, made by moving the free nodes as far as, to first order, the move of the bound nodes asks them to; the default start of the simulator's carried moves since round SOLVE1.
 
 **Tendon line** — in the tissue arm, a tendon that goes on as a line from the cut end of a muscle body, along the line muscle's path to the insertion, pulled by one stored energy of its length.
 
@@ -177,6 +211,10 @@
 **TR-BDF2** — the simulator's implicit stepping rule: a trapezoidal stage part of the way through the step and then a stage to its end, both solved with one matrix. It is second order, never makes a decaying quantity grow, and removes infinitely fast parts completely.
 
 **Trust region** — a limit on the length of a Newton step within which the fitted quadratic is trusted; the best step inside it follows downward curvature to its edge.
+
+**Unit in the last place** — the size of one step in the last binary digit of a number; two good routines for the same function, such as the exponential on the CPU and on the card, may differ by one.
+
+**Utilisation (of a graphics card)** — the share of time during which the card's processors are running a program's kernels.
 
 **Validation** — determining how far a model's equations are an accurate picture of the real world, for the use the model is meant for.
 

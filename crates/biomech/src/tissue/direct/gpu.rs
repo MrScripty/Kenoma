@@ -38,7 +38,7 @@ use faer::sparse::{SparseColMat, Triplet};
 use faer::Side;
 
 use super::super::counters::{self, Counter};
-use super::super::sparse::BlockMatrix;
+use super::super::sparse::{BlockMatrix, Held};
 
 /// A lent order is kept while the factor it gives has at most this many
 /// times the entries it had where the order was chosen.
@@ -74,6 +74,105 @@ static OUTSIDE_VALUES: AtomicU64 = AtomicU64::new(0);
 static NEW_ROWS: AtomicU64 = AtomicU64::new(0);
 static LAID_EXTRA: AtomicU64 = AtomicU64::new(0);
 static GATHER_NANOS: AtomicU64 = AtomicU64::new(0);
+/// Places of blocks outside the fixed pattern kept on the GPU, made and
+/// copied up; layouts made with a matrix's candidates (`cover`), and the
+/// blocks outside the fixed pattern they had with them (lane GPU5).
+static KEPT_PLACES: AtomicU64 = AtomicU64::new(0);
+static COVERED: AtomicU64 = AtomicU64::new(0);
+static COVER_EXTRA: AtomicU64 = AtomicU64::new(0);
+/// The factor entries of the patterns analysed, summed (lane GPU5).
+static FACTOR_ENTRIES: AtomicU64 = AtomicU64::new(0);
+
+/// Whether solvers share their covering patterns (lane GPU5):
+/// `KENOMA_CUDA_SHARE=on`. Off unless set: every solver analyses its own,
+/// lent only the last of its own search, as lanes GPU1–GPU4 did. With it
+/// the run takes another path to the same balances (the factor rounds
+/// differently); measured on the curl's setup and 12 steps only (lane
+/// GPU5's report), a whole curl against the CPU's spread is still to be
+/// run.
+pub(in super::super) const SHARE_VARIABLE: &str = "KENOMA_CUDA_SHARE";
+
+fn sharing_wanted() -> bool {
+    static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WANTED.get_or_init(|| {
+        std::env::var(SHARE_VARIABLE).is_ok_and(|value| {
+            matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "on" | "1" | "yes"
+            )
+        })
+    })
+}
+
+/// The patterns shared between solvers, at most this many (lane GPU5): a
+/// search's groups each keep theirs, the bound nodes' predictor finds its
+/// group's there.
+const SHARED_PATTERNS: usize = 4;
+
+/// The last patterns analysed, each with the held coordinates it was made
+/// for, the newest last (lane GPU5).
+type Shared = Vec<(Vec<Held>, Arc<Pattern>)>;
+
+static SHARED: std::sync::Mutex<Shared> = std::sync::Mutex::new(Vec::new());
+
+/// Analyses another solver's pattern served instead (lane GPU5).
+static SHARED_HITS: AtomicU64 = AtomicU64::new(0);
+
+fn shared_list() -> std::sync::MutexGuard<'static, Shared> {
+    SHARED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// A shared pattern made for `held` that covers `matrix`, if one is kept
+/// (lane GPU5): the newest that does.
+pub(super) fn shared(matrix: &BlockMatrix, held: &[Held]) -> Option<Arc<Pattern>> {
+    if !sharing_wanted() {
+        return None;
+    }
+    let found = shared_list()
+        .iter()
+        .rev()
+        .find(|(made_for, pattern)| made_for.as_slice() == held && pattern.covers(matrix))
+        .map(|(_, pattern)| Arc::clone(pattern));
+    if found.is_some() {
+        SHARED_HITS.fetch_add(1, Ordering::Relaxed);
+    }
+    found
+}
+
+/// A shared pattern made for `held` with `matrix`'s fixed pattern, to lend
+/// its blocks and order to a new one (lane GPU5).
+pub(super) fn lender(matrix: &BlockMatrix, held: &[Held]) -> Option<Arc<Pattern>> {
+    if !sharing_wanted() {
+        return None;
+    }
+    shared_list()
+        .iter()
+        .rev()
+        .find(|(made_for, pattern)| {
+            made_for.as_slice() == held
+                && pattern.layout.node_count == matrix.node_count()
+                && pattern.layout.fixed.matches(matrix)
+        })
+        .map(|(_, pattern)| Arc::clone(pattern))
+}
+
+/// Keeps `pattern`, made for `held`, for other solvers (lane GPU5), in
+/// place of one made for the same held coordinates and fixed pattern.
+pub(super) fn remember(held: &[Held], pattern: &Arc<Pattern>) {
+    if !sharing_wanted() {
+        return;
+    }
+    let mut list = shared_list();
+    list.retain(|(made_for, kept)| {
+        !(made_for.as_slice() == held && kept.layout.fixed == pattern.layout.fixed)
+    });
+    list.push((held.to_vec(), Arc::clone(pattern)));
+    if list.len() > SHARED_PATTERNS {
+        list.remove(0);
+    }
+}
 
 /// The GPU back end's work so far in this process: the host's layouts and
 /// gathers, and the device's analyses, factorisations and solves (each
@@ -84,7 +183,7 @@ pub(in super::super) fn work() -> String {
     let mixed = biomech_cuda::mixed_counts();
     format!(
         "layouts {} in {:.2} s (none lent {}, union kept {}, dropped {}; outside blocks {} own, \
-         {} laid out; new to the lent pattern {} in {} rows), gathers {} in {:.2} s ({} values outside the fixed pattern copied up); on the device: analyses {} in {:.2} s, \
+         {} laid out; new to the lent pattern {} in {} rows; made with the matrix's candidates {}, with {} outside blocks; factor entries {}; another solver's served {}), gathers {} in {:.2} s ({} values outside the fixed pattern copied up, places of kept ones made {}); on the device: analyses {} in {:.2} s, \
          factorisations {} in {:.2} s, solves {} in {:.2} s; single-precision solves refined {} \
          (steps {}, fallen back on double {}, of them not positive definite {}; products {:.2} s, \
          fallbacks' factors {:.2} s, listings {:.2} s)",
@@ -97,9 +196,14 @@ pub(in super::super) fn work() -> String {
         read(&LAID_EXTRA),
         read(&NEW_BLOCKS),
         read(&NEW_ROWS),
+        read(&COVERED),
+        read(&COVER_EXTRA),
+        read(&FACTOR_ENTRIES),
+        read(&SHARED_HITS),
         read(&GATHERS),
         read(&GATHER_NANOS) as f64 * 1e-9,
         read(&OUTSIDE_VALUES),
+        read(&KEPT_PLACES),
         device.analyses,
         device.analysis_nanos as f64 * 1e-9,
         device.factorisations,
@@ -250,17 +354,21 @@ impl Layout {
     }
 
     /// The values of a matrix kept on the GPU that its blocks there do not
-    /// give: the places and values of its blocks outside the fixed pattern
-    /// (lane GPU3), each place once, in the order the host's gather puts
-    /// them; `None` when it does not fit.
+    /// give: the places and values of the blocks outside the fixed pattern
+    /// the host holds (lane GPU3; those kept on the GPU, lane GPU5, are
+    /// placed by [`Self::kept_places`]), each place once, in the order the
+    /// host's gather puts them; `None` when it does not fit.
     fn outside_values(&self, matrix: &BlockMatrix) -> Option<(Vec<u32>, Vec<f64>)> {
         if self.node_count != matrix.node_count() || !self.fixed.matches(matrix) {
             return None;
         }
         let mut places = Vec::new();
         let mut values = Vec::new();
-        let blocks = matrix.extra_entries().map(|(_, _, block)| block);
-        for (place, block) in self.places(matrix.extra_keys()).zip(blocks) {
+        let keys = matrix
+            .host_extra_entries()
+            .map(|(row, column, _)| (row, column));
+        let blocks = matrix.host_extra_entries().map(|(_, _, block)| block);
+        for (place, block) in self.places(keys).zip(blocks) {
             for (place, value) in place?.iter().zip(block.as_slice()) {
                 if *place != NONE {
                     places.push(*place);
@@ -269,6 +377,18 @@ impl Layout {
             }
         }
         Some((places, values))
+    }
+
+    /// The places of the nine entries of each block at `keys` (in
+    /// increasing order, outside the fixed pattern) in this layout's
+    /// values, [`NONE`] for an entry it does not store, in the order of
+    /// the blocks (lane GPU5); `None` when it lacks a block.
+    fn kept_places(&self, keys: &[(usize, usize)]) -> Option<Vec<u32>> {
+        let mut places = Vec::with_capacity(9 * keys.len());
+        for place in self.places(keys.iter().copied()) {
+            places.extend_from_slice(place?);
+        }
+        Some(places)
     }
 
     /// Whether `matrix` fits this layout: the same fixed pattern, and no
@@ -333,6 +453,44 @@ pub(super) struct Pattern {
     /// GPU3): made the first time one is factorised; `None` when the GPU
     /// could not keep it.
     map: std::sync::OnceLock<Option<biomech_cuda::GatherMap>>,
+    /// The places of the last set of blocks outside the fixed pattern kept
+    /// on the GPU (lane GPU5), on the device, with their keys: a search's
+    /// matrices share a set until the contact changes.
+    kept_places: std::sync::Mutex<Option<KeptPlaces>>,
+}
+
+/// A set of blocks outside the fixed pattern and their places in a
+/// pattern's values, on the device (lane GPU5).
+type KeptPlaces = (Arc<Vec<(usize, usize)>>, Arc<biomech_cuda::OutsidePlaces>);
+
+/// What a factorisation of a matrix kept on the GPU reads there (lanes
+/// GPU3 and GPU5): the layout's map, the matrix's blocks, the places and
+/// values of the blocks outside the fixed pattern the host holds, and
+/// those kept on the GPU with their places.
+struct OnDevice<'a> {
+    map: &'a biomech_cuda::GatherMap,
+    blocks: &'a biomech_cuda::DeviceBlocks,
+    places: Vec<u32>,
+    values: Vec<f64>,
+    outside: Option<(
+        &'a biomech_cuda::DeviceOutside,
+        Arc<biomech_cuda::OutsidePlaces>,
+    )>,
+}
+
+impl OnDevice<'_> {
+    fn gather(&self) -> biomech_cuda::Gather<'_> {
+        biomech_cuda::Gather {
+            map: self.map,
+            blocks: self.blocks,
+            places: &self.places,
+            values: &self.values,
+            outside: self
+                .outside
+                .as_ref()
+                .map(|(blocks, places)| (*blocks, &**places)),
+        }
+    }
 }
 
 /// What a factorisation found.
@@ -369,6 +527,14 @@ impl Pattern {
         };
         let mut extra = matrix.extra_blocks();
         OWN_EXTRA.fetch_add(extra.len() as u64, Ordering::Relaxed);
+        // Lane GPU5: the places the matrix's system may come to fill (its
+        // contact candidates) laid out too, so that the pattern serves the
+        // step's later matrices.
+        if let Some(cover) = matrix.cover() {
+            extra = super::super::sparse::sorted_union(&extra, cover);
+            COVERED.fetch_add(1, Ordering::Relaxed);
+            COVER_EXTRA.fetch_add(extra.len() as u64, Ordering::Relaxed);
+        }
         if let Some(lent) = lent.filter(|lent| {
             lent.layout.node_count == matrix.node_count() && lent.layout.fixed.matches(matrix)
         }) {
@@ -446,12 +612,20 @@ impl Pattern {
                 ))
             })();
         match outcome {
-            Ok((solver, order)) => Some(Self {
-                layout,
-                solver,
-                order,
-                map: std::sync::OnceLock::new(),
-            }),
+            Ok((solver, order)) => {
+                // Lane GPU5: the factor's size, for the cost of covering
+                // more blocks.
+                if let Ok(entries) = solver.factor_entries() {
+                    FACTOR_ENTRIES.fetch_add(entries.max(0) as u64, Ordering::Relaxed);
+                }
+                Some(Self {
+                    layout,
+                    solver,
+                    order,
+                    map: std::sync::OnceLock::new(),
+                    kept_places: std::sync::Mutex::new(None),
+                })
+            }
             Err(error) => {
                 warn(&error.to_string());
                 None
@@ -481,26 +655,62 @@ impl Pattern {
     }
 
     /// For a matrix whose blocks are kept on the GPU (lane GPU3): the map,
-    /// its blocks there, and the places and values of its blocks outside
-    /// the fixed pattern. `None` when it is not kept there, or when it does
+    /// its blocks there, the places and values of the blocks outside the
+    /// fixed pattern the host holds, and those kept on the GPU (lane GPU5)
+    /// with their places. `None` when it is not kept there, or when it does
     /// not fit (the host's gather then reads it, or reports it).
-    fn on_device<'m>(
-        &self,
-        matrix: &'m BlockMatrix,
-    ) -> Option<(
-        &biomech_cuda::GatherMap,
-        &'m biomech_cuda::DeviceBlocks,
-        Vec<u32>,
-        Vec<f64>,
-    )> {
+    fn on_device<'m>(&'m self, matrix: &'m BlockMatrix) -> Option<OnDevice<'m>> {
         let blocks = matrix.resident()?.device();
         let map = self.gather_map()?;
         let gathering = Instant::now();
         let (places, values) = self.layout.outside_values(matrix)?;
+        let outside = match matrix.outside() {
+            Some(outside) => Some((outside.device(), self.kept_places_of(outside.keys())?)),
+            None => None,
+        };
         OUTSIDE_VALUES.fetch_add(places.len() as u64, Ordering::Relaxed);
         GATHERS.fetch_add(1, Ordering::Relaxed);
         GATHER_NANOS.fetch_add(gathering.elapsed().as_nanos() as u64, Ordering::Relaxed);
-        Some((map, blocks, places, values))
+        Some(OnDevice {
+            map,
+            blocks,
+            places,
+            values,
+            outside,
+        })
+    }
+
+    /// The places on the device of the blocks at `keys` kept on the GPU
+    /// (lane GPU5): the last ones made when they are of the same blocks,
+    /// else made and copied up. `None` (with a warning when the GPU
+    /// failed) when the layout lacks a block or they cannot be kept.
+    fn kept_places_of(
+        &self,
+        keys: &Arc<Vec<(usize, usize)>>,
+    ) -> Option<Arc<biomech_cuda::OutsidePlaces>> {
+        let mut kept = self
+            .kept_places
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some((known, places)) = kept.as_ref() {
+            if Arc::ptr_eq(known, keys) || known == keys {
+                return Some(Arc::clone(places));
+            }
+        }
+        let places = self.layout.kept_places(keys)?;
+        let made = match self.solver.outside_places(&places) {
+            Ok(made) => Arc::new(made),
+            Err(error) => {
+                warn(&format!(
+                    "the places of blocks outside the pattern could not be kept on the GPU \
+                     ({error})"
+                ));
+                return None;
+            }
+        };
+        KEPT_PLACES.fetch_add(1, Ordering::Relaxed);
+        *kept = Some((Arc::clone(keys), Arc::clone(&made)));
+        Some(made)
     }
 
     /// Factorises `matrix`, whose pattern this one covers, for the free
@@ -513,8 +723,8 @@ impl Pattern {
     ) -> Outcome {
         counters::count(Counter::Factorisations);
         let started = Instant::now();
-        if let Some((map, blocks, places, values)) = self.on_device(matrix) {
-            let outcome = match self.solver.factorise_blocks(map, blocks, &places, &values) {
+        if let Some(on_device) = self.on_device(matrix) {
+            let outcome = match self.solver.factorise_blocks(on_device.gather()) {
                 Ok(Some(factor)) => Outcome::Factor(factor),
                 Ok(None) => Outcome::NotPositiveDefinite,
                 Err(error) => {
@@ -568,10 +778,10 @@ impl Pattern {
         weights: Option<&[f64]>,
     ) -> Option<biomech_cuda::ShiftBase> {
         let (positions, amounts) = self.shift_positions(index, weights)?;
-        if let Some((map, blocks, places, values)) = self.on_device(matrix) {
+        if let Some(on_device) = self.on_device(matrix) {
             return match self
                 .solver
-                .shift_base_blocks(map, blocks, &places, &values, &positions, &amounts)
+                .shift_base_blocks(on_device.gather(), &positions, &amounts)
             {
                 Ok(base) => Some(base),
                 Err(error) => {

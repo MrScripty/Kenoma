@@ -538,6 +538,27 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - Proposed model-side checks: a relaxed-forearm stiffness test like for like with `formica2012`; the rotation's
       judged 0.2 N·m·s/rad damping against a derived 0.021.
     - Data requests 1.R55a.
+- **Tissue round 25, 2026-12-03** (`reports/tissue-round25.md`), diagnostic, no default changed: each body's
+  moment about the forearm's rotation against its line and `ettema1998`. **The curl's forearm error (−0.41 N·m) is
+  brachioradialis's** at the curl's 78° of supination (body +6.7 against line +10.2 mm of lever; unmeasured there);
+  with it taken out the controller's shares return to BA/BL 1.30, BR/BL 0.75 (with it 1.48, 1.06). At Ettema's ±30°
+  the bodies of BL, BS, BR and PT are as near the three arms as their lines; ECRL's body supinates against the
+  measured sign. New: `BodyLoad::link_forces`, `tissue_lift::measure_the_forearm_moment_body_by_body`.
+  - **Next:** BR's rotation lever in full supination (`bremer2006`, data request 1.T25) decides whether the BR line's
+    wrap or the BR body is corrected (F1); then an ignored measured test of the bodies' levers (F5); ECRL's sign
+    (F3); the bodies' elbow shortfall (7.7 of the lines' 26.1 N·m at the curl's end), which also raises BA/BL.
+
+- Blocks between bodies on the GPU, covering patterns from the contact candidates (lane GPU5,
+  `reports/gpu5-blocks-and-tolerance.md`):
+    - The contact's blocks outside the reduced pattern stay on the card, merged there with the host's; the base GPU
+      path's 28 states byte for byte; under 1 % of an iteration saved.
+    - Candidates within 1 mm and patterns shared between solvers: about two layouts a time step instead of ten.
+      They are options, off by default, until a whole GPU curl is judged against the CPU's spread.
+    - The t ≈ 0.70 s stall was the machine asleep.
+    - **10× not reached:** the host's own terms take a third of a GPU iteration, `SharedInterface` foremost, and the
+      card is busy 7–26 % of a curl. Next: `SharedInterface` and the host's serial work on the device.
+    - Not run, for a later round: the `force-tolerance=0.1` pair and the CPU's spread on this base (the owner's
+      tolerance question), and the whole-curl check that would switch the options on.
 
 - **Own-mesh stage 11, the two-joint muscles' measured scapular origins by default, 2026-12-03** (`reports/ownmesh-stage11.md`).
   - `arm_origins` on: the biceps's two heads and the long head of triceps at the deposit's centroids (biceps from three men, no women). No measured verdict changed; the biceps short head's origin is still 4.5 SD high (the atlas coracoid). 14 model-own quote tests re-pinned with the chapters; the elbow bends 5 % less hard at the men's size (the long head's fibres shorter at the side), the shoulder pulls down a little harder (the long triceps's lever).

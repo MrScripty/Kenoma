@@ -3921,6 +3921,94 @@ Written into the book on 2 December 2026, from `feature/accurate-arm-baseline` a
 - **`solving/coupling.md`, *What a step costs*:** the tangent start is the default since SOLVE1 (was "an option, not the default").
 - The page's older table (P3's ways, "17.2 Newton iterations a time step") is round P3's; a later pass could mark it as of its date.
 
+## From tissue round 25 (the forearm's moment body by body; `reports/tissue-round25.md`)
+
+**Done in this round** (quotes from the report, sections 2–4):
+- `muscle/load-sharing.md`, *What the model does now*: brachioradialis's −0.44 of −0.41 N·m (0.42 against 0.86
+  N·m); ECRL −0.15, PT −0.06, biceps +0.27; the shares 1.48 / 1.06 and, with BR's error out, 1.30 / 0.75; the
+  levers 6.7 against 10.2 mm at 78°; 2.9 against 5.9 mm and the strings' mean 2.1 mm at 30° of supination.
+- `tissue/muscle-3d.md`, *Check against measurement*: the bodies within 2.5 mm of Ettema at ±30°; ECRL 3–4 mm the
+  wrong way against about 1.6; BR 6.7 against 10.2 mm at 78°.
+- `accuracy/disagreements.md`: the closing paragraph's forearm sentence (BR, 6.7 against 10.2 mm).
+
+**Not yet updated (for the book lane):**
+- `arm/whole-arm-3d.md`'s *The forearm held by its muscles* bullet says the bodies pronate 0.44 N·m less; it could
+  name brachioradialis and link the load-sharing paragraph.
+- `arm/limits.md` and the glossary have no entry for a body's lever (moment per newton of pull); one may help.
+
+## GPU5 — the blocks between bodies on the device (`reports/gpu5-blocks-and-tolerance.md`)
+
+- **`solving/linear-systems.md`, new subsection "The blocks between bodies, and one pattern a step"** (written in the lane): about 80,000 blocks between bodies an assembly kept on the card (the curl's first 12 steps the same to the last digit; about 4 MB back and 3 MB out an iteration saved, under 1 % of its time); about ten analyses a time step cut to about two by the candidates and sharing options (off by default until a whole curl is judged), analyses and factorisations a quarter shorter; the CPU's own terms 130–160 ms of a 365–410 ms GPU iteration, the card busy 7–26 % of a curl. Model of `75b7220c`, 45 W, the machine contended. Re-check if the model or the default path changes, and when the options are switched on.
+
+## W10 — the solver chapters (`reports/book-w10.md`)
+
+Three new chapters in the Solving part: `solving/equations-to-code.md`, `solving/efficiency.md`, `solving/back-ends.md`. No number was measured by this lane; each is quoted from the report or code named. GPU5's report (`reports/gpu5-blocks-and-tolerance.md`) was on its own branch (`worktree-agent-a7328b7053543f6a4`, commit `9adebddb`) when W10 was written; its numbers below hold once it is merged.
+
+**`solving/equations-to-code.md`**
+- Bossak ρ∞ = 0.5 at 5 ms: `tissue_defaults.rs` (`dynamics=bossak:0.5`); `solving/inertia.md`.
+- Numerical loss 0.75–1.58 J against 12.8–13.3 J muscles in, six curls: SOLVE1 section 3 table (ledger rows).
+- Work balance closed to 0.0001 J: SOLVE1 section 3; GPU1 2.3; GPU2 2.3; GPU3 4.3; GPU4 4.
+- Three identical CPU runs of the setup and 12 steps: GPU1, "Machine" paragraph (595, 617, 680 s, bit-identical).
+- Prony transversely isotropic stiffness by central differences, step 10⁻⁶: GPU2 1.1 and 2.1.
+- 11,844 unknowns; residuals 1.6–6.7 × 10⁻¹³; cuDSS against faer 1.0–3.1 × 10⁻¹³: GPU1 2.2.
+- `lm=100`, σ = 100 N/m × |r|/|r₀|, four tries ×4 from a quarter of the last raise, repaired stiffness, 40 CG iterations: `tissue_defaults.rs`, `newton.rs`, `fallback.rs` (`CONTINUATION_TRIES` 4, `CG_ITERATIONS` 40, `SHIFT_GROWTH` 4); SOLVE1 1.2.
+- 36 of 38 balances minima, two flat within 0.1 N/m: `tissue/equilibrium.md` (an earlier round, as quoted there).
+- 57 % of shifted factorisations failed; 2.2 factorisations an iteration: SOLVE1 1.2 and summary.
+- Line search: 40 halvings, 10⁻⁴ sufficient decrease, 10⁻¹² potential resolution, slope halved: `newton.rs` (`MAX_HALVINGS`, `SUFFICIENT_DECREASE`, `POTENTIAL_RESOLUTION`, `SLOPE_REDUCTION`).
+- 16 % of iterations with a step under 0.01, using 55 % of trials: SOLVE1 1.2.
+- 10 mN; 1 N; 10⁻⁶ J; 1 % of the weakest active pull, 0.14–0.5 N: SOLVE1 1.3; `solving/saddles.md`.
+- 1 × 10⁻³° after 12 steps: P20 via SOLVE1 1.3. Energy test within 0.0001° and 0.004 N·m: `solving/saddles.md`.
+- 394 searches, median 50 mN, 90th percentile 134 mN, largest 221 mN: SOLVE1 1.3.
+- Curls 0.27–0.90° apart; 300–900 times finer: SOLVE1 sections 3 and 5.
+- Tangent prediction's σ of 1, 4, 16 … N/m: SOLVE1 2.1.
+- Contact: 0.4 mm (0.05 × 8 mm), 10 updates, two stalled updates: GPU4 1.1; `contact.rs` `DEFAULT_PENETRATION_FRACTION`, `coupled.rs` `STALLED_UPDATES`. The 1 mm test: GPU4 1.1.
+- Kept pairs 0.40–0.51 mm over SOLVE1's six runs: SOLVE1 section 3 table. Up to 1.30 mm in earlier rounds: GPU4 1.3.
+- 1.74 J added by the updates on an earlier model: `interfaces/barriers.md`.
+- Ledger residual −0.03 to −0.55 J (new default), −0.22 to −1.25 J (old): SOLVE1 section 3.
+
+**`solving/efficiency.md`**
+- 45 W since 28 November 2026: the owner's setting (every report's "Machine").
+- Profile counts (19,602 / 17,378 iterations; 20,657 / 18,320 assemblies; 42,782 (2.18) / 38,222 (2.20) factorisations; 63,251 (3.2) / 60,181 (3.5) trials; 5,155 / 1,854 analyses): SOLVE1 section 1 table.
+- 72 steps, 2–4 mm in 5 ms, 9,573 iterations, 55 %: SOLVE1 1.1. 57 % failed; 16 % / 55 %: SOLVE1 1.2.
+- 27 blocks a row: `solving/linear-systems.md`. About 990,000 stored entries for 11,844 unknowns: GPU1 2.2. 140 million: derived, 11,844².
+- Nested dissection 2.1–3.8× the entries, 5.8× slower: `solving/linear-systems.md` (round P3).
+- 80 ms to choose an order, 4 ms to analyse in a given one; covering patterns halved the analyses 173 → 83; lent order within 1.2× the entries: GPU1 1.3.
+- CPU analyses 5,155, about one in four iterations: SOLVE1 1.2.
+- GPU5 options: layouts 318 → 103, device analyses 524 → 189, linear algebra 49.8 → 38.2 ms an iteration; candidates within 1 mm: GPU5 2.3.
+- 12.6 MB back, 9 MB up: GPU2 section 5. Back 21.1 → 6.6 MB, up 20.8 → 18.9 MB; per iteration 150/181/220 → 151/179/216 ms: GPU3 summary and section 2. GPU5 back 18.7 → 14.6 MB, about 3.5 ms, under 1 %: GPU5 1.4.
+- 28 state files byte for byte: GPU3 4.2; GPU5 1.3.
+- Tangent prediction: 19,602 → 14,505 (0.74), 17,782 → 12,538 (0.71), GPU 17,378 → 12,803 (0.74); halves 72 → 23: SOLVE1 2.1 and 4.1.
+- Energy test saved a third over 12 steps: `solving/saddles.md`.
+- `RAYON_NUM_THREADS=8`: every GPU and SOLVE report's "Machine".
+- Scatter about ±10 %: SOLVE1 2.1.
+- Mixed precision: 1.68× (9.6 against 16.1 ms), 5.2 steps a solve, 13 % fell back, 10.2 against 1.2 ms a solve, 578 against 297 s: GPU3 section 5.
+- Chord steps: 5,220 added; 13,704 against 13,807 assemblies: SOLVE1 2.2 table and 2.4.
+- `lm-retry`: trials −26 %, 13,106 against 12,803 iterations, factorisations +8 %, about 1 % net: SOLVE1 2.2.
+- `carry-loose=1`: 13,942 iterations: SOLVE1 2.3.
+- A 32-bit cuDSS factor on saved matrices 1.3×: GPU1 1.3.
+- P3's 0.74 / 1.17× slower and 22 % / 13 % / 1.17× slower: `solving/fast-methods.md` (round P3's table).
+- Superset patterns 254 against 245, 30 % more blocks: GPU3 summary; SOLVE1 1.2.
+- Multigrid four times the factorisation's time: `solving/fast-methods.md`.
+- 6 × 10⁻⁸ and 10⁸: `carson-higham-2018` Table 9.1, via GPU3 section 3. Condition numbers 1.0 × 10⁴ – 2.4 × 10⁹, median 6.6 × 10⁶, 27 matrices: GPU3 section 3. 16-bit about 10⁻³: GPU3 section 3.
+- GPU5 phase table (587; 386–409; 213; 160–187; 36.5; 16.4–17.4; 81 (2.19 of 37); 37–40 (2.19 of about 18); 132–164; 77–80 ms): GPU5 5.1. 25.5 of 26.3 s, 97 %: GPU5 5.2.
+- Speed history: GPU1 460 against 260 ms (1.8×), 8,929 against 8,616 s (1.04×): GPU1 summary, 1.2, 3.1. GPU2 440 against 212 ms (2.1×), 9,902 against 3,940 s (2.5×): GPU2 3.1. GPU3 385 against 208 ms (1.85×), 6,851 against 4,195 s (1.6×): GPU3 section 6. GPU4 351 against 193 ms (1.8×), 7,529 against 4,087 s: GPU4 section 4. SOLVE1 8,070 → 5,712 s (0.71), 3,440 → 2,776 s (0.81): SOLVE1 4.2. GPU5 587 against 386–409 ms (1.4–1.5×): GPU5 5.4. "1.4–2.1×": the range of these rows (derived). About 60 ms for 10×: GPU5 5.4.
+
+**`solving/back-ends.md`**
+- Machine: GPU1 "Machine" (Core Ultra 9 275HX, 24 threads; RTX 5090 Laptop GPU, 24 GB).
+- Thresholds 4,000 and 8,000 free coordinates: GPU1 1.1; GPU2 section 4.
+- About 0.2 MB a solve: GPU2 section 5. 24.3 MB up, 14.6 MB back: GPU5 1.4. 21.1 → 6.6 MB: GPU3 summary.
+- 28 of 28 state files: GPU1 2.1, GPU2 2.2, GPU3 4.2, GPU4 section 5, GPU5 section 6.
+- Agreement table: tethers 1.0 × 10⁻¹⁶ / 1.6 × 10⁻¹⁶ (GPU4 2.3); fibre laws 6.9 × 10⁻¹⁶ / 3.6 × 10⁻¹⁶ (GPU3 4.1); bricks 8.3 × 10⁻¹⁷ / 1.3 × 10⁻¹⁴ and the central differences' 10⁶ (GPU2 2.1); spread blocks 10⁻¹⁴ (GPU4 2.3); one solve 1.0–3.1 × 10⁻¹³ (GPU1 2.2). Asserted bounds 10⁻¹¹ and 10⁻¹⁰ (GPU2 2.1), 10⁻¹³ and 10⁻¹² (GPU4 2.3).
+- Spread table: GPU1 2.3; GPU2 2.3; GPU3 4.3; GPU4 section 4; SOLVE1 section 3 ("CPU new against CPU new `lm`; GPU new": 1.055° / 0.893°, 1.156 / 1.416 N·m, 27.7 / 36.5 N, 0.067 / 0.107). GPU new against the old runs 0.14–0.44° (0.443°, 0.268°, 0.142°): SOLVE1 section 3.
+- Kept-pair readings 1.23, 1.30, 1.04 and 0.91 mm; 2 of 7 each: GPU4 1.3.
+- Forced failures: 2 × 10⁻¹¹ N, near 10⁻⁸ N (GPU1 section 4); condition numbers 4 × 10³ – 7.6 × 10⁴ and 4.0 × 10⁷ – 2.8 × 10¹⁰ (GPU3 section 3); 1,770 nodes, 10⁻¹⁰ N, 10⁹ Pa/m, 5.8 × 10⁻⁹ N (GPU2 section 4). Nine orders of magnitude: GPU1 section 4.
+- 0.8 GB install: GPU1 1.1. 0.75 against 46 TFLOP/s, a sixty-first: GPU1 1.3.
+- 86 minutes and the suspend judgement: GPU5 section 4. Tissue round 25's GPU run over a night's suspend; 2.5 GB of device memory: `reports/tissue-round25.md`.
+- Wall times move by a quarter with load: GPU3 section 6.
+- Utilisation 7–26 %, the lead's 1–3 %, 33 minutes, 14 and 8 minutes, 1.3–1.7: GPU5 5.3. 130–165 of 365–410 ms; 25.5 of 26.3 s: GPU5 summary and 5.2. About 60 ms; brick kernels 70–80 ms: GPU5 5.4.
+
+**Not yet pinned:** none of these numbers has a chapter-number test. The efficiency chapter's speed history is dated by round and should be extended, not overwritten, by later GPU and SOLVE rounds.
+
 ## OM11 — own-mesh stage 11 (the biceps's and the long triceps's measured scapular origins by default; the moving-girdle Ackland comparison made a diagnostic; `reports/ownmesh-stage11.md`)
 
 **Done:**

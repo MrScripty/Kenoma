@@ -5076,6 +5076,65 @@ Report: `reports/solve1-fewer-iterations.md`. Branch from `feature/accurate-arm-
 - **Checks** (merged): workspace (feature off) **1,590 passed, 65 failed, 158 ignored** on `60529a0a` (ST9's counts there), **1,609 / 83 / 158** after merging `134ba18b` (OM10's new `ackland_parts` the 18 more failures; the same measured-check targets; none reads the default solver items); CPU setup and 12 steps with `-predict-carry` 28 of 28 state files byte for byte (before the merge); clippy clean with and without `cuda`; WASM check clean; rustfmt clean; `arm_builder --check` and `--volume --check` pass; sources 2,658 ok; book built (the base's warnings); labcheck 113, 0 failed. after merging `5a612ca8` (T23) clippy clean and the defaults' test passing (workspace not run again). `elbow-curl.kenrun`, re-recorded by T23 on the old default, is now of the old path; not re-recorded here (the lead's step).
 - **Records:** roadmap ("Runs alongside", the P19/P20 item); `book-pass-numbers.md` "SOLVE1"; book `solving/fast-methods.md` "Carrying the free corners with the bones", `solving/two-runs.md` "Adopted in round SOLVE1", `solving/coupling.md` *What a step costs*. No new source (`nocedal-wright-2006`).
 
+## 2026-12-03 — Tissue round 25 (lane T): the forearm's moment body by body, against the lines and `ettema1998` (diagnostic)
+
+Lane T (`reports/tissue-round25.md`). Base `5a612ca8`, merged with `a630a095` (SOLVE1's `predict-carry` default,
+R55a) before the runs that count; own-mesh stage 11 not yet merged, so every number is for that default. 45 W,
+shared machine, CUDA back end for the runs (GPU shared with GPU5's runs; the machine suspended overnight mid-run);
+cargo `-j 2`; one build or run at a time; costs by counts. **Nothing in the default changed.**
+- **Built:** `BodyLoad::link_forces` (each body's own spatial forces on the links; the bodies' shares sum to the
+  tissue's joint forces, checked to 10⁻⁹), and the ignored measurement
+  `tissue_lift::measure_the_forearm_moment_body_by_body` (the recorded curl's end balanced by hand, body by body
+  against the lines, the controller's shares with each body's forearm error taken out; each body's lever about the
+  rotation at 85° and −78°, −30°, 0°, +30° against `ettema1998` and `haugstvedt2001`; why each body's lever
+  differs).
+- **The curl's end (110°, 78° of supination):** brachioradialis's body pronates +0.42 N·m against its line's
+  +0.86: **−0.44 N·m, the whole forearm error (−0.41)**; ECRL −0.15, PT −0.06; the two biceps heads +0.27 (the short
+  head pulls through the long head). Elbow: the bodies 7.7 against the lines' 26.1 N·m (the known shortfall).
+- **The shares:** the controller in that state with the balance's corrections gives BA/BL 1.48, BR/BL 1.06 (T23's
+  recording 1.49, 1.07); **with BR's forearm error taken out 1.30, 0.75** (ST8's held forearm 1.31, 0.76); with no
+  correction 1.23, 0.68. LS1's measured direction (`naito1998` supine: ≤ 1.20, ≤ 0.58) is lower than all three; the
+  rest is brachialis's capacity and the bodies' elbow shortfall.
+- **Levers against Ettema (85°):** BL, BS, BR and PT bodies inside or within 2.5 mm of the three arms at ±30° and
+  mid-prone, as their lines (BR body inside at all three but 0.2 mm; PT body 1.4–2.5 mm low, line 0.5–1.4 mm low).
+  ECRL's body supinates (−3.2 mm at 30° of supination) where its line (+2.5) and Ettema's two arms (+1.6) pronate.
+  At 78° of supination BR body +6.7 against line +10.2 mm: **unmeasured** there.
+- **Why (a second run, each end's resultant pull against a straight string between them):** BR's body pulls the
+  radius 10–13° off the string, along its 15 mm bound insertion patch (a string would give +13.9 mm at −78°, the
+  line +10.2, the body +6.7): its internal path at the insertion, not its ends. ECRL's body runs straight between
+  its ends (2–4°) and lacks the line's held wrap at the wrist (the retinaculum). PT and BL wrap the radius (145–152°
+  and 51–54° off a string). The levers repeat within 0.5 mm between runs with 1° and 2° turns.
+- **Fixes:** none built (no measured correction exists for what was found). Proposed: F1 BR's lever in full
+  supination (`bremer2006` full text) decides line or body; F3 ECRL's sign; F5 an ignored measured lever test once
+  F1 is decided. Controller's forearm stiffness untouched (R55a).
+- **Records:** chapters `muscle/load-sharing.md`, `tissue/muscle-3d.md`, `accuracy/disagreements.md`; book pass;
+  roadmap; `data-requests.md` 1.T25. No new sources.
+- **Checks:** workspace 1,610 passed, 83 failed, 159 ignored (T23's 1,610 / 83 / 158; +1 ignored, the new
+  measurement); `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,677 ok; clippy clean
+  (`biomech`, `biomech_arm`, `arm_builder`, `biomech_labs`, `kenoma_desktop`); book built; labcheck 113, 0 failed.
+  Not run: the levers at 60° and 110°; the why columns at 0° and +30°; the curl's end on own-mesh stage 11.
+
+## 2026-12-03 — Lane GPU5: the blocks between bodies on the device; covering patterns from the contact candidates (options); the stall was sleep
+
+Report: `reports/gpu5-blocks-and-tolerance.md`. Branch from `feature/accurate-arm-baseline` at `75b7220c` (SOLVE1, R55a). 45 W; the machine shared (load 8–48) and suspended 2026-12-02 15:56 to 2026-12-03 10:51; cargo `-j 2`, one build, test or run at a time, each capped; costs by counts and per-phase times. Handed back early at the owner's change of plan (the machine going offline).
+
+- **Built, on by default (GPU only):** the contact's blocks outside the reduced pattern stay on the device, merged there with the host terms' outside blocks (25 thousand an assembly) in the host's order of addition; the factorisation's gather and the product with a vector read them there (`biomech_cuda::DeviceOutside`, `OutsidePlan`, `OutsidePlaces`, `OutsideMerge`, `Gather`; `kernels/outside.cu`; `BlockMatrix`'s `Outside`). `KENOMA_CUDA_OUTSIDE=host` restores GPU4's path. The setup and 12 steps write the base GPU path's 28 state files byte for byte; `tests/tissue_cuda_outside.rs` (new) checks products, shifted products and the factor's solution against the host's bit for bit. Per iteration back 18.7 → 14.6 MB, up 24.9 → 24.3 MB, no gather value copied up (328 thousand before); under 1 % of an iteration.
+- **Built, off by default:** covering patterns laid out with the device contact's candidates within 1 mm (`KENOMA_CUDA_COVER=on`) and shared between solvers of the same held coordinates, the bound nodes' predictor included (`KENOMA_CUDA_SHARE=on`). Together on the setup and 12 steps: 103 layouts instead of 318, 189 device analyses instead of 524, 2.1 layouts a time step in the 12 steps instead of 10.5; analyses and factorisations 38 instead of 50 ms an iteration (factor entries +3 %). A different path (12 steps: 0.0012° and 0.018 N·m from the CPU, the base GPU path 0.0002° and 0.013 N·m); off until a whole curl is judged against the CPU's spread (the lead's ruling).
+- **The stall at t ≈ 0.70 s:** sleep, not a fault (journal suspends 2026-12-02 10:22–10:47 and 15:56 → 2026-12-03 10:51). OM11's 19-hour stall and this lane's apparently hung run lie in the second; SOLVE1's 86-minute GPU stall plausibly in the first (not proven; open). No budget added (a wall cap would trip on a suspend).
+- **Not run (for a later round):** the CPU default and perturbed curls and the `force-tolerance=0.1` pair on CPU and GPU, with the checks that read the recording; their commands are in the report. The default tolerance is unchanged.
+- **Speed (12 steps, per Newton iteration):** CPU 587 ms; GPU 386–409 ms (this lane's default, 1.4–1.5×), 365 ms with both options (1.6×). The host's own terms take 130–165 ms of a GPU iteration, `SharedInterface` 97 % of their thread time; the device's work about 90 ms; factorisations 33–40 ms. During a curl the process used the GPU's multiprocessors 7–26 % of the time (`nvidia-smi pmon`), one host thread busy about half the wall time. **10× not reached; the next target is `SharedInterface` and the host's serial work.** The partial GPU curl (both options) reached t = 0.465 s (3,446 iterations) with every contact reading within its limit before it was stopped.
+- **Checks:** see the report's section 6.
+- **Records:** book `solving/linear-systems.md` "The blocks between bodies, and one pattern a step"; `book-pass-numbers.md` "GPU5"; roadmap ("Runs alongside"). No new source.
+
+## 2026-12-03 — Book lane W10: the solver chapters (from the equations to the code; efficiency; CPU and CUDA)
+
+Report: `reports/book-w10.md`. Branch from `feature/accurate-arm-baseline` at `59b44582` (T25). Writing only; no model code, test or proof touched; no helper.
+- **New chapters** (Solving part, after *Fast methods*): `solving/equations-to-code.md` (each part of the solver as exact rewriting, path choice or approximation, with tolerances and checks: one minimisation a step, assembly, $E^\mathsf{T} K E$, sparse Cholesky to 10⁻¹³, the `lm=100` shift and fallbacks, the line search, the 10 mN / 10⁻⁶ J tests bounded by P20's 10⁻³° and the curl's 0.27–0.90° spread, extrapolation and `predict-carry`, the augmented-Lagrangian updates at 0.4 mm tested at 1 mm); `solving/efficiency.md` (SOLVE1's profile; sparsity, reuse, resident data, prediction, ordered threads; tried and not helped: mixed precision about 2× slower with κ to 2.4 × 10⁹, chord steps, `lm-retry`, `carry-loose`, P3's and GPU3's ideas; GPU5's phase table; a dated speed history GPU1–GPU5 and SOLVE1: 1.4–2.1× per iteration, 10× not reached); `solving/back-ends.md` (the two seams; what runs where; one iteration's data flow; determinism; the bit-level and round-off table and why, the card's `tanh`/`exp`/`log1p`; whole runs against the CPU's spread; small ill-conditioned systems; the `cuda` feature, installer, `KENOMA_SOLVER` and GUI; suspend, memory, the host; utilisation 7–26 % (the lead's 1–3 %), the sliding interfaces a third of an iteration, the reports' plan).
+- **Pointers:** `fast-methods.md` *Next*; one sentence each in `linear-systems.md` and `two-runs.md`; one bullet in `tissue/equilibrium.md`. Glossary: 19 solving terms.
+- **Quoted before merge:** GPU5's report (`worktree-agent-a7328b7053543f6a4`, `9adebddb`); merge GPU5 before or with W10. The brief's "one host thread at 100 %" was not written; GPU5's measured 43 % and 24 % were.
+- **Checks:** `sources.py check` 2,677 ok; `mdbook build book` built (the base's warnings); every link and anchor in the new and touched pages resolves; `./book/build.sh` built (`-j 2`); labcheck 113 laboratories, 0 failed.
+- **Records:** `book-pass-numbers.md` "W10" (every number with its source).
+
 ## 2026-12-03 — Own-mesh stage 11: the biceps's and the long triceps's measured scapular origins by default; the moving-girdle Ackland comparison made a diagnostic
 
 Branch `worktree-agent-a5d6f81bb98a728bd`, fast-forwarded to `feature/accurate-arm-baseline` at `5a612ca8` (T23 merged); merged with `75b7220c` (PR #46, R55a, SOLVE1) and `a630a095` (PR #47). Report: `reports/ownmesh-stage11.md`. No helper, no sub-agent. Own `target/`, `measure` profile, `-j 2`, 4 test threads, one build or run at a time, 45 W under contention; costs by counts.

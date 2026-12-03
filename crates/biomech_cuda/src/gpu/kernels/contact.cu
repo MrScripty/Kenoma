@@ -109,9 +109,11 @@ __device__ int gpu4_smooth(
 // what the term's energy loses there), 1 inside (`energy[i]` is what it
 // gains); `active[i]` whether it presses; `pull` its force before the
 // corner weights, `core` its block before them (the Gauss–Newton part, less
-// the distance's curvature times its pressure when `exact`).
+// the distance's curvature times its pressure when `exact`); `near[i]`
+// whether it would press were its gap `margin` smaller (lane GPU5: the
+// candidates a covering pattern is made for).
 extern "C" __global__ void obstacle_items(
-    int count, int exact,
+    int count, int exact, double margin,
     const unsigned int* item_term, const unsigned int* item_point,
     const double* multipliers,
     const unsigned int* point_nodes, const double* point_weights, const double* point_areas,
@@ -119,10 +121,12 @@ extern "C" __global__ void obstacle_items(
     const double* grid_real, const unsigned int* grid_dims,
     const unsigned long long* grid_first, const double* grid_values,
     const double* x,
-    int* kind, unsigned char* active, double* energy, double* pull, double* core
+    int* kind, unsigned char* active, double* energy, double* pull, double* core,
+    unsigned char* near
 ) {
     int item = blockIdx.x * blockDim.x + threadIdx.x;
     if (item >= count) return;
+    near[item] = 0;
     unsigned int term = item_term[item], point = item_point[item];
     const double* real = term_real + 14 * term;  // rotation (9), translation (3), k, offset
     double position[3] = {0.0, 0.0, 0.0};
@@ -159,6 +163,7 @@ extern "C" __global__ void obstacle_items(
     gpu4_mat_mat(rh, rt, bend);
     double gap = value + real[13];
     double pressure = m - k * gap;
+    near[item] = m - k * (gap - margin) > 0.0 ? 1 : 0;
     pressure = pressure > 0.0 ? pressure : 0.0;
     kind[item] = 1;
     energy[item] = 0.5 * area * (pressure * pressure - m * m) / k;
@@ -195,9 +200,10 @@ extern "C" __global__ void obstacle_energies(
 
 // One held plane (`MeshContact::readings` with held planes, then `hit`):
 // its point's gap beyond the offset against the plane, its pressure, and
-// what it adds to the term's energy when it presses.
+// what it adds to the term's energy when it presses; `near[i]` whether it
+// would press were its gap `margin` smaller (lane GPU5).
 extern "C" __global__ void plane_items(
-    int count,
+    int count, double margin,
     const unsigned int* plane_term, const unsigned int* plane_point,
     const unsigned int* plane_triangle, const double* plane_real,
     const double* multipliers, const double* term_real,
@@ -206,7 +212,7 @@ extern "C" __global__ void plane_items(
     const unsigned int* vertex_nodes, const double* vertex_weights,
     const unsigned int* triangles,
     const double* x,
-    unsigned char* active, double* energy, double* pressure_out
+    unsigned char* active, double* energy, double* pressure_out, unsigned char* near
 ) {
     int item = blockIdx.x * blockDim.x + threadIdx.x;
     if (item >= count) return;
@@ -237,6 +243,7 @@ extern "C" __global__ void plane_items(
     gap = gap + term[1];
     double k = term[0];
     double pressure = multipliers[item] - k * gap;
+    near[item] = multipliers[item] - k * (gap - margin) > 0.0 ? 1 : 0;
     pressure = pressure > 0.0 ? pressure : 0.0;
     pressure_out[item] = pressure;
     if (pressure <= 0.0) {

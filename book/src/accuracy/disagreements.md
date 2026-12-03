@@ -405,7 +405,7 @@ The two tests of this kind that failed on I1's count passed later; one fails aga
 
 ## Disagreements recorded in their chapters
 
-Other disagreements are printed, not asserted as tests. The tissue arm's controller reckons the model's error at −19.5 N·m late in the curl, and about the forearm's rotation, free since tissue round 23, at −0.44 N·m: the bodies pronate less than their lines, and the controller makes it up with brachioradialis and pronator teres. The shoulder has moment arms of the wrong sign. The elbow opens too far with its front bundle cut. These and others are listed in [What the model leaves out](../arm/limits.md), with the chapters that measure them.
+Other disagreements are printed, not asserted as tests. The tissue arm's controller reckons the model's error at −19.5 N·m late in the curl, and about the forearm's rotation, free since tissue round 23, at −0.44 N·m: the bodies pronate less than their lines, and the controller makes it up with brachioradialis and pronator teres. Tissue round 25 traced it to brachioradialis, with the forearm turned 78° palm up. There its body has 6.7 mm of lever about the turn and its line 10.2 mm. No measurement reaches that far round, and within Ettema's ±30° the body is as near the measured arms as the line. The shoulder has moment arms of the wrong sign. The elbow opens too far with its front bundle cut. These and others are listed in [What the model leaves out](../arm/limits.md), with the chapters that measure them.
 
 ## What this page leaves out
 
