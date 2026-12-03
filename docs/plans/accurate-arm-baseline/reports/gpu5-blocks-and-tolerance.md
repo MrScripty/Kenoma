@@ -26,7 +26,7 @@ Lane GPU5, 2026-12-02 to 2026-12-03, on branch `worktree-agent-a7328b7053543f6a4
 - **Task 5, against 10×:**
   - **Measured per Newton iteration of the 12 steps:** 386–409 ms on the GPU (365 ms with both options) against 587 ms on the CPU, 1.4–1.6×. On the curl, SOLVE1 and GPU4 measured 1.5–1.8×.
   - **Where the time goes:** in a GPU iteration the host's own terms take 130–165 ms, above all `SharedInterface`, the sliding interfaces at 97 % of the terms' thread time in the first balance. The device's brick responses take 70–80 ms, the factorisations 33–40 ms.
-  - **Utilisation:** during the default curl the process kept the GPU's multiprocessors busy 7–26 % of the time (`nvidia-smi pmon`), with the main host thread at about 43 % of wall time and one worker at 24 %.
+  - **Utilisation:** during the partial GPU curl (both options on, section 5.3) the process kept the GPU's multiprocessors busy 7–26 % of the time (`nvidia-smi pmon`), with the main host thread at about 43 % of wall time and one worker at 24 %.
   - **Verdict:** the 10× is not reached, and nothing on the device can reach it while the host's serial terms take a third of each iteration. **The next target is `SharedInterface` and the rest of the host's serial work.**
 
 ## 1. The blocks between bodies on the device (task 1)
@@ -176,7 +176,14 @@ Nothing in this lane's brief moved more than a few per cent of an iteration.
 
 ## 6. Tests and checks
 
-PLACEHOLDER-CHECKS
+Final code (merged with `feature/accurate-arm-baseline` at `a630a095`, which changed no file), the `measure` profile, cargo `-j 2`; the checks the lead named for the early hand-back.
+
+- **CPU path byte for byte:** the setup and 12 steps on the CPU (`solver_cost.rs`, `SOLVER_DUMP`, `KENOMA_SOLVER=cpu`, the binary built with `cuda`), the base's binary against the final one: **28 of 28 state files byte for byte** (also with the binary of `85cf2f8d`).
+- **GPU path with this lane's default:** the setup and 12 steps write the base GPU path's 28 state files byte for byte (the binaries of `88bbbd61` and `85cf2f8d` with the candidates off, the final default).
+- **CUDA tests** (with the device): `biomech_cuda` (`--features cuda`: 1 + 6 passed); `biomech` `tests/tissue_cuda_bricks.rs` 5, `tests/tissue_cuda_contact.rs` 2, `tests/tissue_cuda_outside.rs` 1 (new), and the `direct::` and `sparse::` unit tests 10, all passed.
+- **Clippy** (`-D warnings`, `--all-targets`): the workspace without features, clean; `biomech`, `biomech_cuda`, `biomech_arm` with `biomech/parallel,biomech/cuda,biomech_cuda/cuda`, clean. `cargo check -p biomech --target wasm32-unknown-unknown`: clean. rustfmt on the lane's files.
+- `python3 tools/book/sources.py check`: 2,677 sources ok. `arm_builder --check` passes; `./book/build.sh` built (its warning the base's: the search index's size).
+- **Not run:** the workspace tests, with or without `cuda` (no time before the hand-back; no measured test reads this lane's code on the CPU path, which is byte for byte unchanged); `labcheck` (no laboratory touched); the five curls of section 3; the whole GPU curl (stopped at t = 0.465 s, section 5.3).
 
 ## 7. For the owner
 
