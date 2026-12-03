@@ -407,12 +407,21 @@ __device__ void gpu4_saturating(double slip, double stiffness, double limit,
     *curvature = stiffness * (1.0 - t * t);
 }
 
-// One tethered point (`SharedInterface::respond` and `accumulate` with the
-// tethered law): its offset from its anchor less the rest offset, its
-// energy, its slope (written as the pull of point-like item `first + i`)
-// and its block before the node shares (as that item's core). The block is
-// the law's exact second derivative whatever the curvature asked (`exact`
-// unused: it is positive semi-definite).
+// One tethered point (`SharedInterface::respond` and `accumulate`): its
+// energy, its slope (written as the pull of point-like item `first + i`),
+// its block before the node shares (as that item's core) and whether it
+// pulls. The term's law (its third number):
+// - 0, the saturating shear (lane GPU4): the offset from the anchor less
+//   the rest offset; the block is the law's exact second derivative
+//   whatever the curvature asked (`exact` unused: it is positive
+//   semi-definite); every point pulls.
+// - 1, the bond (lane GPU6): `½ k A |r|²` of the same offset, block `k A I`;
+//   every point pulls.
+// - 2, the held frictionless contact (lane GPU6): the gap along the held
+//   normal from the held closest point (the item's triangle and place),
+//   `½ k A min(0, g − g₀)²`, slope `n k A (g − g₀)` and block `n nᵀ k A`
+//   while `g < g₀`; otherwise the point is idle.
+// Each repeats the Rust's operations in their order.
 extern "C" __global__ void tether_items(
     int count, unsigned int first, int exact,
     const unsigned int* tether_term, const unsigned int* tether_point,
@@ -423,13 +432,14 @@ extern "C" __global__ void tether_items(
     const unsigned int* vertex_nodes, const double* vertex_weights,
     const unsigned int* triangles,
     const double* x,
-    double* energy, double* pull, double* core
+    double* energy, unsigned char* active, double* pull, double* core
 ) {
     int item = blockIdx.x * blockDim.x + threadIdx.x;
     if (item >= count) return;
     (void)exact;
-    const double* real = tether_real + 7 * item;  // weights (3), rest offset (3), area
-    const double* term = term_real + 2 * tether_term[item];  // stiffness, limit
+    // weights (3), rest offset (3), area, normal (3), rest gap
+    const double* real = tether_real + 11 * item;
+    const double* term = term_real + 3 * tether_term[item];  // stiffness, limit, law
     unsigned int point = tether_point[item];
     double at[3] = {0.0, 0.0, 0.0};
     for (unsigned int p = sample_start[point]; p < sample_start[point + 1]; ++p) {
@@ -450,14 +460,46 @@ extern "C" __global__ void tether_items(
         double share = real[c];
         for (int i = 0; i < 3; ++i) anchor[i] = anchor[i] + corner[i] * share;
     }
+    double area = real[6];
+    unsigned int place = first + (unsigned int)item;
+    double law = term[2];
+    if (law == 2.0) {
+        // The held contact: `anchor` is the held closest point.
+        const double* normal = real + 7;
+        double d[3];
+        for (int i = 0; i < 3; ++i) d[i] = at[i] - anchor[i];
+        double gap = (normal[0] * d[0] + normal[1] * d[1]) + normal[2] * d[2];
+        double stretch = gap - real[10];
+        double pressed = stretch < 0.0 ? stretch : 0.0;
+        double k = term[0];
+        energy[item] = 0.5 * k * area * pressed * pressed;
+        double scale = k * area * pressed;
+        for (int i = 0; i < 3; ++i) pull[3 * place + i] = normal[i] * scale;
+        double ka = k * area;
+        for (int j = 0; j < 3; ++j)
+            for (int i = 0; i < 3; ++i)
+                core[9 * place + i + 3 * j] = (normal[i] * normal[j]) * ka;
+        active[item] = stretch < 0.0 ? 1 : 0;
+        return;
+    }
     double offset[3];
     for (int i = 0; i < 3; ++i) offset[i] = at[i] - anchor[i] - real[3 + i];
+    active[item] = 1;
+    if (law == 1.0) {
+        double k = term[0];
+        double squared = (offset[0] * offset[0] + offset[1] * offset[1]) + offset[2] * offset[2];
+        energy[item] = 0.5 * k * area * squared;
+        double ka = k * area;
+        for (int i = 0; i < 3; ++i) pull[3 * place + i] = offset[i] * ka;
+        for (int j = 0; j < 3; ++j)
+            for (int i = 0; i < 3; ++i)
+                core[9 * place + i + 3 * j] = (i == j ? 1.0 : 0.0) * ka;
+        return;
+    }
     double slip = sqrt(offset[0] * offset[0] + offset[1] * offset[1] + offset[2] * offset[2]);
     double law_energy, curvature, slope_over_slip;
     gpu4_saturating(slip, term[0], term[1], &law_energy, &curvature, &slope_over_slip);
-    double area = real[6];
     energy[item] = area * law_energy;
-    unsigned int place = first + (unsigned int)item;
     double scale = area * slope_over_slip;
     for (int i = 0; i < 3; ++i) pull[3 * place + i] = offset[i] * scale;
     double block[9];

@@ -657,6 +657,19 @@ impl SharedInterface {
         merge(anchor)
     }
 
+    /// A frictionless point's node shares in its gap against its held
+    /// pairing (the point, less its held closest point), merged by node in
+    /// increasing order, as [`EnergyTerm::accumulate`] makes them; `None`
+    /// where the point is unpaired. For the CUDA back end (lane GPU6).
+    pub(super) fn held_shares(&self, index: usize) -> Option<Vec<(usize, f64)>> {
+        let point = self.points.get(index)?;
+        let pairing = self.held.as_ref()?.get(index).copied().flatten()?;
+        let mut normal = point.nodes.clone();
+        self.patch
+            .add_shares(pairing.triangle, pairing.weights, -1.0, &mut normal);
+        Some(merge(normal))
+    }
+
     /// The triangle of B's side each point is paired with in shape `x`
     /// (`None` where unpaired): a measurement counts the re-pairings as the
     /// changes of this list.
@@ -953,6 +966,25 @@ impl EnergyTerm for SharedInterface {
                     interface: self,
                     stiffness,
                     limit,
+                })
+            }
+            // Lane GPU6: the bond acts through the anchor alone, and the
+            // frictionless contact on held pairings through a fixed plane;
+            // neither needs a closest point found on the device. (A bond
+            // with no held pairings reads closest points on the host only
+            // to add zero forces through them.) A frictionless contact
+            // searched inside the energy, and the sliding laws, stay on the
+            // host.
+            InterfaceLaw::Bonded => Some(super::system::DeviceContact::Tether {
+                interface: self,
+                stiffness: self.settings.stiffness,
+                limit: 0.0,
+            }),
+            InterfaceLaw::Touching if self.held.is_some() => {
+                Some(super::system::DeviceContact::Tether {
+                    interface: self,
+                    stiffness: self.settings.stiffness,
+                    limit: 0.0,
                 })
             }
             _ => None,

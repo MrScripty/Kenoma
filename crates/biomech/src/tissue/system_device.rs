@@ -829,6 +829,7 @@ impl DeviceSystem {
                 let (plan, outside_keys) = contacts.plan(
                     system,
                     activity.obstacle_active,
+                    activity.tether_active,
                     activity.plane_active,
                     stiffness.as_deref(),
                 )?;
@@ -1276,6 +1277,7 @@ impl System<'_> {
         let (plan, keys) = contacts.plan(
             self,
             activity.obstacle_active,
+            activity.tether_active,
             activity.plane_active,
             Some(&pattern),
         )?;

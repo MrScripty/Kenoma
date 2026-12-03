@@ -45,7 +45,7 @@ pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FI
 /// feature).
 #[cfg(feature = "cuda")]
 pub use gpu::{
-    CarriedPoint, ContactActivity, ContactPlan, ContactSet, GridShape, MeshTerm, ObstacleTerm,
+    AnchorLaw, CarriedPoint, ContactActivity, ContactPlan, ContactSet, GridShape, MeshTerm, ObstacleTerm,
     OutsideBlocks, Plane, Tether, TetherTerm,
 };
 #[cfg(feature = "cuda")]

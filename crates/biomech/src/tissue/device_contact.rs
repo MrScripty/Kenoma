@@ -38,6 +38,7 @@ use std::sync::OnceLock;
 use nalgebra::Vector3;
 
 use super::super::extension::Extension;
+use super::super::interface::InterfaceLaw;
 use super::super::sparse::BlockMatrix;
 use super::{DeviceContact, System};
 
@@ -392,15 +393,46 @@ impl HostContacts {
                 }
             };
             let term = to_u32(found.tether_terms.len())?;
-            found
-                .tether_terms
-                .push(biomech_cuda::TetherTerm { stiffness, limit });
+            let law = match interface.settings.law {
+                InterfaceLaw::Tethered { .. } => biomech_cuda::AnchorLaw::Saturating,
+                InterfaceLaw::Bonded => biomech_cuda::AnchorLaw::Bonded,
+                InterfaceLaw::Touching => biomech_cuda::AnchorLaw::Touching,
+                InterfaceLaw::Sliding(_) => return Ok(None),
+            };
+            found.tether_terms.push(biomech_cuda::TetherTerm {
+                stiffness,
+                limit,
+                law,
+            });
             for (point_index, point) in interface.points.iter().enumerate() {
                 if point.anchor.0 >= patch.triangles.len()
                     || point.nodes.iter().any(|&(node, _)| node >= node_count)
                 {
                     return Ok(None);
                 }
+                // A held contact's point is held to the plane through its
+                // held closest point; an unpaired one stores nothing.
+                let (triangle, weights, normal, rest_gap) = match law {
+                    biomech_cuda::AnchorLaw::Touching => {
+                        let Some(pairing) = interface
+                            .held
+                            .as_ref()
+                            .and_then(|held| held.get(point_index).copied().flatten())
+                        else {
+                            continue;
+                        };
+                        if pairing.triangle >= patch.triangles.len() {
+                            return Ok(None);
+                        }
+                        (
+                            pairing.triangle,
+                            pairing.weights,
+                            [pairing.normal.x, pairing.normal.y, pairing.normal.z],
+                            point.rest_gap,
+                        )
+                    }
+                    _ => (point.anchor.0, point.anchor.1, [0.0; 3], 0.0),
+                };
                 let sample = to_u32(found.sample_start.len() - 1)?;
                 for &(node, weight) in &point.nodes {
                     found.sample_nodes.push(to_u32(node)?);
@@ -410,14 +442,16 @@ impl HostContacts {
                 found.tethers.push(biomech_cuda::Tether {
                     term,
                     point: sample,
-                    triangle: triangle_base + to_u32(point.anchor.0)?,
-                    weights: point.anchor.1,
+                    triangle: triangle_base + to_u32(triangle)?,
+                    weights,
                     rest_offset: [
                         point.rest_offset.x,
                         point.rest_offset.y,
                         point.rest_offset.z,
                     ],
                     area: point.area,
+                    normal,
+                    rest_gap,
                 });
                 found.items.push(Item::Tether {
                     term: index,
@@ -512,11 +546,17 @@ impl HostContacts {
                     else {
                         return Err("a tether went missing".into());
                     };
-                    let Some(point) = interface.points.get(point) else {
+                    let shares = match interface.settings.law {
+                        InterfaceLaw::Touching => interface.held_shares(point),
+                        _ => interface
+                            .points
+                            .get(point)
+                            .map(|point| interface.anchor_shares(point)),
+                    };
+                    let Some(shares) = shares else {
                         return Err("a tethered point went missing".into());
                     };
-                    let full: List = interface
-                        .anchor_shares(point)
+                    let full: List = shares
                         .into_iter()
                         .map(|(node, share)| (node, [share, 0.0, 0.0]))
                         .collect();
@@ -546,13 +586,16 @@ impl HostContacts {
         &mut self,
         system: &System<'_>,
         obstacle_active: &[u8],
+        tether_active: &[u8],
         plane_active: &[u8],
         pattern: Option<&BlockMatrix>,
     ) -> Result<(biomech_cuda::ContactPlan, Vec<(usize, usize)>), String> {
-        let tethers = vec![1_u8; self.tethers.len()];
+        if tether_active.len() != self.tethers.len() {
+            return Err("the tethers' flags have another length".into());
+        }
         let items: Vec<u32> = obstacle_active
             .iter()
-            .chain(&tethers)
+            .chain(tether_active)
             .chain(plane_active)
             .enumerate()
             .filter(|(_, &flag)| flag != 0)

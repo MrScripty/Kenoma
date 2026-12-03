@@ -19,7 +19,7 @@ pub use bricks::{
 };
 pub use cholesky::{timings, Factor, ShiftBase, SparseCholesky, Timings};
 pub use contact::{
-    CarriedPoint, ContactActivity, ContactPlan, ContactSet, GridShape, MeshTerm, ObstacleTerm,
+    AnchorLaw, CarriedPoint, ContactActivity, ContactPlan, ContactSet, GridShape, MeshTerm, ObstacleTerm,
     OutsideBlocks, Plane, Tether, TetherTerm,
 };
 pub use contact::contact_timings;
