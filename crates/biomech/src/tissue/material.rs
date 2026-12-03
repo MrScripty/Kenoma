@@ -362,6 +362,37 @@ mod tests {
         }
     }
 
+    /// Round SOLVE2: leaving the stiffness out changes nothing else, to the
+    /// last bit, so that a line search's trials give the energies the
+    /// stiffness's evaluation would.
+    #[test]
+    fn the_response_without_stiffness_is_the_same_bit_for_bit() {
+        let law = TestFibre {
+            modulus: 4.0e4,
+            active_stress: 2.5e5,
+        };
+        let direction = Vector3::new(0.36, 0.48, 0.8);
+        for with_fibre in [false, true] {
+            let fibre: Option<(&Vector3<f64>, &dyn FibreLaw, f64)> =
+                with_fibre.then_some((&direction, &law, 0.7));
+            let f = sample_gradient();
+            let (Ok(full), Ok(part)) = (
+                isochoric_response_with(&f, 3.0e3, fibre, true),
+                isochoric_response_with(&f, 3.0e3, fibre, false),
+            ) else {
+                panic!("the gradient is invertible");
+            };
+            assert_eq!(full.energy.to_bits(), part.energy.to_bits());
+            for (a, b) in full.stress.iter().zip(part.stress.iter()) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+            assert_eq!(full.volume_ratio.to_bits(), part.volume_ratio.to_bits());
+            assert_eq!(full.fibre_stretch.to_bits(), part.fibre_stretch.to_bits());
+            assert_eq!(part.stiffness, Stiffness::zeros());
+            assert!(full.stiffness.norm() > 0.0);
+        }
+    }
+
     #[test]
     fn energy_ignores_rigid_rotation_and_pure_volume_change() {
         let f = sample_gradient();
