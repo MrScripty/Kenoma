@@ -182,6 +182,8 @@ Two things must stay the same for the choice to be safe.
 
 The two devices still do not give the same numbers to the last digit. Each eliminates the unknowns in its own order and adds the pieces of each sum in its own order, so their steps differ by rounding, about one part in $10^{13}$. A single solve cannot tell. A whole curl can: [When two runs disagree](two-runs.md) shows that a change that small sends the search down a different path to a different balance of the same test. So a run on the card is judged the way any change of the solver's path is judged, against the spread of the CPU's own runs, not frame by frame.
 
+[Two back ends: CPU and CUDA](back-ends.md) gathers what runs where today, what crosses between the two, and which numbers agree to the last digit.
+
 ### Building the matrix on the card
 
 Factorising is only half of a Newton step on the arm. Before it the matrix has to be built. Each of the arm's 3,424 bricks has a 24 × 24 block of second derivatives, worked out at its eight sample points from the tissue's law and its fibres; the blocks are added into the matrix, and the rows of the nodes that follow other nodes are folded onto the nodes they follow. On the CPU this took as long as the factorisation, and the trial shapes of each line search (forces only) half as long again.
@@ -211,6 +213,19 @@ Measured on the curl's first 12 steps (the same machine, under the same load fro
 A factor in 32-bit numbers is cheaper to compute, and the search does not need its steps to the last digit: Newton's method corrects an inexact step at the next iteration, as long as the forces it is driven by are exact. So the matrix and the forces can stay in 64 bits while the factor alone is made in 32, each solve then being **refined**: the 64-bit matrix measures how far the 32-bit answer misses, and the 32-bit factor corrects the miss. Each correction gains digits only while the matrix's **condition number**, the ratio of its largest to its smallest stretch, times the 32-bit rounding error, $6 \times 10^{-8}$, is below one: refinement of this kind is guaranteed to converge for condition numbers up to about $10^8$ ([Carson and Higham 2018, Table 9.1](../appendix/sources.md#carson-higham-2018)).
 
 Estimated on the curl's own matrices (Lanczos's method, 27 matrices of the setup and first steps), the condition numbers run from $10^4$ to $2 \times 10^9$, about $10^7$ in the middle; scaled so that every diagonal entry is one, from $10^4$ to $5 \times 10^6$. So the refinement works, but slowly: 5 to 6 corrections a solve on average, and one solve in eight or so does not settle in ten and is done again with a 64-bit factor. Measured on the card, the 32-bit factorisation was 1.7 times quicker, but the solves became nine times slower, and the curl's first steps took longer, not shorter. The 64-bit factor stays the default; the mixed one is an option to measure with, not a speed-up.
+
+### The blocks between bodies, and one pattern a step
+
+Two things still went back and forth after contact moved to the card (lane GPU5). The first was the blocks that join two bodies. Where two muscles press on each other, the matrix gains a block between a node of one and a node of the other. Such a block lies outside the pattern the matrix was built with, and there were about 80,000 of them an assembly on the curl, some from the contact on the card, some from the CPU's remaining terms. They came back to the CPU, and every factorisation sent them out again. Now the CPU's few go out once and are added to the contact's on the card, in the order the CPU would have added them. The factorisation and the product with a vector read them there. The matrix is again the same to the last digit: the curl's first 12 steps give the same states as before, file for file. What this saved was small, about 4 MB back and 3 MB out each Newton iteration and under one per cent of its time, because the copies were never the slow part.
+
+The second was the **symbolic analysis**: working out where a factor's entries fall, for each new arrangement of blocks. Contact presses new points every few iterations, and each new block between bodies meant a new arrangement, about ten analyses a time step. Two options cut that to about two on the curl's first 12 steps:
+
+- **Candidates.** The card already measures every contact point's gap. It can also flag the points within 1 mm of pressing, so that the pattern made for a step includes the blocks those points would add, and most of the step's later matrices fit it.
+- **Sharing.** A pattern can be kept for the next search of the same bodies, and for the prediction of the bound nodes' move, which otherwise analyses afresh each time.
+
+The patterns are a few per cent larger, so each factorisation does a little more work. The analyses and factorisations together took about a quarter less time an iteration, about 3 % of the whole. The factor also rounds differently, so the run takes another path to the same balances ([When two runs disagree](two-runs.md)). Until a whole curl has been compared with the CPU's own spread, both stay options, off by default.
+
+On the card, an iteration of the curl is now bounded by the CPU's own share, not the card's. Over the first 12 steps the CPU still spent about 130–160 ms of each 365–410 ms iteration on the terms it evaluates itself, above all the sliding interfaces between muscles. During a curl the card was busy only 7–26 % of the time, while one CPU thread was busy for about half of it. The ten-times speed-up the owner asked for needs those terms on the card first.
 
 ## Try it: two ways down a bowl
 

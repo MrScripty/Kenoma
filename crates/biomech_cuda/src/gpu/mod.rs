@@ -7,6 +7,7 @@ mod ffi;
 mod kernels;
 mod mixed;
 mod nvrtc;
+mod outside;
 mod resident;
 
 use std::path::{Path, PathBuf};
@@ -18,13 +19,14 @@ pub use bricks::{
     brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FIBRE_PARAMETERS,
 };
 pub use cholesky::{timings, Factor, ShiftBase, SparseCholesky, Timings};
-pub use contact::{
-    AnchorLaw, CarriedPoint, ContactActivity, ContactPlan, ContactSet, GridShape, MeshTerm, ObstacleTerm,
-    OutsideBlocks, Plane, Tether, TetherTerm,
-};
 pub use contact::contact_timings;
+pub use contact::{
+    AnchorLaw, CarriedPoint, ContactActivity, ContactNear, ContactPlan, ContactSet, GridShape, MeshTerm,
+    ObstacleTerm, OutsideBlocks, OutsideMerge, Plane, Tether, TetherTerm,
+};
 pub use mixed::counts as mixed_counts;
-pub use resident::{DeviceBlocks, GatherMap, RowPlan, UNFILLED};
+pub use outside::{DeviceOutside, OutsidePlaces, OutsidePlan};
+pub use resident::{DeviceBlocks, Gather, GatherMap, RowPlan, UNFILLED};
 
 use crate::CudaError;
 
