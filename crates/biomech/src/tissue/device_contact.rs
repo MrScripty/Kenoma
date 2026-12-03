@@ -52,6 +52,10 @@ pub(super) fn contact_wanted() -> bool {
     })
 }
 
+/// A plan with the places of its blocks outside the pattern, shared (lane
+/// GPU5 knows a set of places again by that).
+pub(super) type KeyedPlan = (biomech_cuda::ContactPlan, Arc<Vec<(usize, usize)>>);
+
 /// A node list with a coefficient (3 numbers) for each node.
 type List = Vec<(usize, [f64; 3])>;
 
@@ -105,7 +109,7 @@ pub(super) struct HostContacts {
     /// numbering, and over the unknowns.
     lists: Vec<Option<(List, List)>>,
     /// The last plan made, with the keys of its blocks outside the pattern.
-    last: Option<(biomech_cuda::ContactPlan, Arc<Vec<(usize, usize)>>)>,
+    last: Option<KeyedPlan>,
 }
 
 fn to_u32(value: usize) -> Result<u32, String> {
@@ -549,7 +553,7 @@ impl HostContacts {
         obstacle_active: &[u8],
         plane_active: &[u8],
         pattern: Option<&BlockMatrix>,
-    ) -> Result<(biomech_cuda::ContactPlan, Arc<Vec<(usize, usize)>>), String> {
+    ) -> Result<KeyedPlan, String> {
         let tethers = vec![1_u8; self.tethers.len()];
         let items: Vec<u32> = obstacle_active
             .iter()

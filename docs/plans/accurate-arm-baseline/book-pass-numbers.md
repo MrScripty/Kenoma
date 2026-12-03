@@ -3920,3 +3920,7 @@ Written into the book on 2 December 2026, from `feature/accurate-arm-baseline` a
 - **`solving/two-runs.md`, new subsection "Adopted in round SOLVE1"**, a *leaves out* bullet and the summary's `predict-carry` bullet.
 - **`solving/coupling.md`, *What a step costs*:** the tangent start is the default since SOLVE1 (was "an option, not the default").
 - The page's older table (P3's ways, "17.2 Newton iterations a time step") is round P3's; a later pass could mark it as of its date.
+
+## GPU5 — the blocks between bodies on the device (`reports/gpu5-blocks-and-tolerance.md`)
+
+- **`solving/linear-systems.md`, new subsection "The blocks between bodies, and one pattern a step"** (written in the lane): about 80,000 blocks between bodies an assembly kept on the card (the curl's first 12 steps the same to the last digit; about 4 MB back and 3 MB out an iteration saved, under 1 % of its time); about ten analyses a time step cut to about two by the candidates and sharing options (off by default until a whole curl is judged), analyses and factorisations a quarter shorter; the CPU's own terms 130–160 ms of a 365–410 ms GPU iteration, the card busy 7–26 % of a curl. Model of `75b7220c`, 45 W, the machine contended. Re-check if the model or the default path changes, and when the options are switched on.

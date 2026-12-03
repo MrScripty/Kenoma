@@ -153,7 +153,10 @@ impl OutsidePlan {
     pub fn new(keys: &[(usize, usize)], nodes: usize) -> Result<Self, CudaError> {
         let invalid =
             |reason: &str| Err(CudaError::InvalidPattern(format!("outside plan: {reason}")));
-        if keys.windows(2).any(|pair| pair[0] >= pair[1]) {
+        if keys
+            .windows(2)
+            .any(|pair| matches!(pair, &[a, b] if a >= b))
+        {
             return invalid("the places do not increase");
         }
         if keys
@@ -279,7 +282,7 @@ impl OutsidePlaces {
         places: &[u32],
         entries: usize,
     ) -> Result<Self, CudaError> {
-        if places.len() % 9 != 0 {
+        if !places.len().is_multiple_of(9) {
             return Err(CudaError::WrongLength {
                 what: "outside places",
                 expected: 9 * (places.len() / 9 + 1),

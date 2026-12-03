@@ -859,7 +859,9 @@ impl BlockMatrix {
         let nodes = self.node_count();
         if self.extra_block_count() > 0
             || keys.len() != device.count()
-            || keys.windows(2).any(|pair| pair[0] >= pair[1])
+            || keys
+                .windows(2)
+                .any(|pair| matches!(pair, &[a, b] if a >= b))
             || keys
                 .iter()
                 .any(|&(row, column)| row >= nodes || column >= nodes)
@@ -1045,6 +1047,7 @@ pub fn conjugate_gradient(
 }
 
 /// The union of two lists of places, each increasing, in increasing order.
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
 pub(super) fn sorted_union(a: &[(usize, usize)], b: &[(usize, usize)]) -> Vec<(usize, usize)> {
     let mut union = Vec::with_capacity(a.len() + b.len());
     let (mut i, mut j) = (0, 0);

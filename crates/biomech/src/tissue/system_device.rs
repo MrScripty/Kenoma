@@ -156,22 +156,28 @@ fn outside_kept_wanted() -> bool {
 /// How much nearer than pressing a contact item may be to count among a
 /// system's candidates, whose blocks the covering patterns of its matrices
 /// lay out before they are filled (lane GPU5): `KENOMA_CUDA_COVER` in
-/// metres, or `off` (the covering patterns of GPU1–GPU4, made from the
-/// blocks a matrix has). `None` when off.
+/// metres (`on` for [`DEFAULT_COVER_MARGIN`]). Off unless set: the covering
+/// patterns of GPU1–GPU4, made from the blocks a matrix has. With it the
+/// run takes another path to the same balances (the factor rounds
+/// differently); measured on the curl's setup and 12 steps only (lane
+/// GPU5's report), a whole curl against the CPU's spread is still to be
+/// run. `None` when off.
 pub(super) const COVER_VARIABLE: &str = "KENOMA_CUDA_COVER";
 
-/// Default of [`COVER_VARIABLE`], metres (see the module's measurement in
-/// `docs/plans/accurate-arm-baseline/reports/gpu5-blocks-and-tolerance.md`).
+/// The margin `KENOMA_CUDA_COVER=on` takes, metres (lane GPU5's
+/// measurement: half the analyses for 6 % more factor entries).
 pub(super) const DEFAULT_COVER_MARGIN: f64 = 1.0e-3;
 
 fn cover_margin() -> Option<f64> {
     static MARGIN: std::sync::OnceLock<Option<f64>> = std::sync::OnceLock::new();
     *MARGIN.get_or_init(|| match std::env::var(COVER_VARIABLE) {
-        Err(_) => Some(DEFAULT_COVER_MARGIN),
+        Err(_) => None,
         Ok(value) => {
             let value = value.trim().to_ascii_lowercase();
-            if matches!(value.as_str(), "off" | "no") {
+            if matches!(value.as_str(), "off" | "no" | "0") {
                 None
+            } else if matches!(value.as_str(), "on" | "yes") {
+                Some(DEFAULT_COVER_MARGIN)
             } else {
                 match value.parse::<f64>() {
                     Ok(margin) if margin.is_finite() && margin >= 0.0 => Some(margin),
