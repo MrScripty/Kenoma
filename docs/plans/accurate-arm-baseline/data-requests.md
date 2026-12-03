@@ -1063,6 +1063,18 @@ Listed, never sent. No study measures the forearm's rotation through a curl, and
 | low | Basmajian JV, Travill A (1961), Anat Rec 139:45 and Travill A, Basmajian JV (1961), Anat Rec 139:557, full texts (`basmajian1961pronators`, `travill1961supinators`) | The classic needle-EMG account of when PQ, PT, supinator and biceps act, including in elbow flexion | R55a 3.3 | library |
 | low | van Hoecke J et al. (1978), Eur J Appl Physiol 38:83 and 38:93 (`vanhoecke1978a`, `vanhoecke1978b`), full texts | Biceps and PT EMG in combined flexion and rotation, isometric and dynamic, with load | R55a 3.3 | library |
 
+### 1.T25 From tissue round 25 (the forearm's moment body by body; `tissue-round25.md`)
+
+Listed, never sent. The curl's forearm error is brachioradialis's at 78° of supination, beyond every measured forearm lever of that muscle. The first row decides fix F1.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Bremer AK, Sennwald GR, Favre P, Jacob HAC (2006), Clin Biomech 21:683, doi 10.1016/j.clinbiomech.2006.03.002, full text (`bremer2006`, abstract only so far) | Brachioradialis's (and biceps's, PT's, supinator's) rotation lever over the whole range at three elbow angles: whether the BR line's +10.2 mm or the BR body's +6.7 mm is right at the curl's 78° of supination, which sets the curl's BR/BL between 0.75 and 1.06 | T25 3.1, 5 (F1) | library; authors |
+| high | New measurement (or a source found by search): brachioradialis's pronation–supination moment arm by tendon excursion beyond 30° of supination to full supination, elbow 60–110°, women and men reported apart | The same as the row above, if Bremer's specimens or sexes are not reported | T25 5 (F1) | literature search; cadaver lab |
+| medium | New measurement: extensor carpi radialis longus's pronation–supination moment arm (tendon excursion) over ±60°, by sex | ECRL's body supinates (−3 to −4 mm) where its line and `ettema1998`'s two significant arms pronate (+1.6 mm), "small and inconsistent" in Ettema; a measured sign and size would make it a test (F3) | T25 2, 5 (F3) | literature search |
+| medium | New measurement: the course of the brachioradialis tendon along the radius in full supination and in neutral (MRI or CT, the forearm turned), by sex | Where the tendon leaves the radius and how far it lies from the rotation axis in supination: the geometry behind the line's and the body's levers there | T25 3.2 | imaging lab |
+| low | Haugstvedt JR, Berger RA, Berglund LJ (2001), Acta Orthop Scand 72:629 (`haugstvedt2001`): the per-specimen values behind Fig. 3, with each specimen's sex | The figure is the mean of eight arms (five men); per specimen and by sex it would let the supinated levers of biceps and PT be compared with the sexes weighted equally | T25 2 | authors |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.

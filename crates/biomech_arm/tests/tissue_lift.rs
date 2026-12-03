@@ -3000,6 +3000,14 @@ struct BodyShare {
     /// Its line muscle: tension (N) and moment arms `[elbow, forearm]` (m).
     line_tension: f64,
     line_arms: [f64; 2],
+    /// Why the levers differ, for a body bound at both ends with no tendon
+    /// running on: the levers `[elbow, forearm]` (m) of a unit force along
+    /// the pull on its insertion's link, where that pull acts (`own`), and
+    /// along a straight string from there to where the pull on its origin
+    /// acts (`string`); and the angle between the two directions, degrees.
+    own_arms: Option<[f64; 2]>,
+    string_arms: Option<[f64; 2]>,
+    bend: f64,
 }
 
 impl BodyShare {
@@ -3085,6 +3093,38 @@ fn body_shares(
         };
         let report = &evaluation.muscles[info.line.index];
         let pair = |v: &DVector<f64>| [v[e], v[f]];
+        // Where the pull on `link` acts: its line of action passes nearest
+        // the link's origin `o` at `o + F × M / |F|²` (M about `o`).
+        let acting = |link: usize| -> Result<Option<(Vector3<f64>, Vector3<f64>)>, Box<dyn Error>> {
+            let Some(entry) = found.attachments.iter().find(|entry| entry.link == link) else {
+                return Ok(None);
+            };
+            let size = entry.force.norm_squared();
+            if size < 1e-12 {
+                return Ok(None);
+            }
+            let point = kinematics.origin(link)? + entry.force.cross(&entry.moment) / size;
+            Ok(Some((entry.force, point)))
+        };
+        // The levers of a unit force along `direction` through `at` on `link`.
+        let unit_arms = |link: usize, at: &Vector3<f64>, direction: &Vector3<f64>| {
+            let mut forces = vec![Vector6::zeros(); links];
+            let moment = (at - kinematics.origin(link)?).cross(direction);
+            forces[link] = spatial(link, direction, &moment)?;
+            Ok::<_, Box<dyn Error>>(pair(&skeleton.generalized_force(&q, &forces)?))
+        };
+        let (mut own_arms, mut string_arms, mut bend) = (None, None, f64::NAN);
+        if let (Some(from), Some(to), true) =
+            (info.origin_link, info.insertion_link, found.tendons.is_empty())
+        {
+            if let (Some((pull_in, at_in)), Some((_, at_out))) = (acting(to)?, acting(from)?) {
+                let own = pull_in.normalize();
+                let string = (at_out - at_in).normalize();
+                own_arms = Some(unit_arms(to, &at_in, &own)?);
+                string_arms = Some(unit_arms(to, &at_in, &string)?);
+                bend = own.dot(&string).clamp(-1.0, 1.0).acos().to_degrees();
+            }
+        }
         let (attached, contact, total) = (pair(&attached), pair(&contact), pair(&total));
         sum[0] += total[0];
         sum[1] += total[1];
@@ -3098,6 +3138,9 @@ fn body_shares(
             pull,
             line_tension: report.state.tendon_force,
             line_arms: [report.moment_arms[e], report.moment_arms[f]],
+            own_arms,
+            string_arms,
+            bend,
         });
     }
     let tissue = [load.joint_forces[e], load.joint_forces[f]];
@@ -3169,17 +3212,21 @@ fn balance_at(elbow: &mut TissueElbow, activations: &[f64], f: usize) -> Result<
 ///    embalmed arms, sex and age not reported; strings; the forearm at 30°
 ///    of pronation, mid-prone and 30° of supination, the elbow over its
 ///    mid-range; pronation positive): at each elbow angle of `T25_ELBOWS`
-///    (degrees; 60, 85 and 110, as elbow round E3's line tests) and each
-///    forearm angle of `T25_PRONATIONS` (degrees of pronation; −30, 0, 30),
-///    each body of `T25_BODIES` (the flexors and the radial wrist
-///    extensors) alone is brought from rest to `T25_ACTIVATION` (0.3); its
-///    lever about the rotation is the change of its moment over the change
-///    of its pull, beside its line's moment arm and Ettema's three arms.
+///    (degrees; 85, the middle of elbow round E3's 60, 85 and 110) and each
+///    forearm angle of `T25_PRONATIONS` (degrees of pronation; −78, the
+///    curl's, and Ettema's −30, 0, 30), each body of `T25_BODIES` (the
+///    flexors and the radial wrist extensors) alone is brought from rest to
+///    `T25_ACTIVATION` (0.3); its lever about the rotation is the change of
+///    its moment over the change of its pull, beside its line's moment arm,
+///    Ettema's three arms and, for biceps and pronator teres,
+///    `haugstvedt2001`'s figure. Each row also says why the lever differs
+///    ([`print_why`]).
 ///
 /// `T25_PARTS=curl,levers` chooses the parts. Prints; asserts only that
-/// the bodies' shares sum to the tissue's joint forces.
+/// the bodies' shares sum to the tissue's joint forces. Tissue round 25 ran
+/// it on the GPU: about two hours.
 #[test]
-#[ignore = "a measurement of an hour or more"]
+#[ignore = "a measurement of about two hours"]
 fn measure_the_forearm_moment_body_by_body() -> TestResult {
     let started = Instant::now();
     let mut elbow = build(2.0)?;
@@ -3214,6 +3261,34 @@ fn measure_the_forearm_moment_body_by_body() -> TestResult {
         started.elapsed().as_secs_f64()
     );
     Ok(())
+}
+
+/// Prints why each body's levers differ from its line's: the levers of its
+/// insertion's own pull, of a straight string between where its two ends'
+/// pulls act, and of its line, with the angle between the first two
+/// ([`BodyShare::own_arms`]).
+fn print_why(names: &[String], shares: &[BodyShare]) {
+    println!(
+        "\n| body | the insertion's own pull: elbow, forearm mm | a string between the ends' \
+         pulls mm | the line's arms mm | angle between pull and string ° |"
+    );
+    println!("|---|---|---|---|---|");
+    let show = |arms: Option<[f64; 2]>| {
+        arms.map_or_else(
+            || "–".to_string(),
+            |[a, b]| format!("{:+.1}, {:+.1}", a * 1e3, b * 1e3),
+        )
+    };
+    for (name, share) in names.iter().zip(shares) {
+        println!(
+            "| {name} | {} | {} | {:+.1}, {:+.1} | {:.1} |",
+            show(share.own_arms),
+            show(share.string_arms),
+            share.line_arms[0] * 1e3,
+            share.line_arms[1] * 1e3,
+            share.bend
+        );
+    }
 }
 
 /// Part 1 of [`measure_the_forearm_moment_body_by_body`].
@@ -3293,6 +3368,7 @@ fn forearm_moment_at_the_curls_end(elbow: &mut TissueElbow, (e, f): (usize, usiz
         lines[1],
         tissue[1] - lines[1]
     );
+    print_why(&body_names, &shares);
 
     // The controller in this state: its wanted activations with the
     // corrections the static balance gives (the curl's estimates are these
@@ -3519,9 +3595,10 @@ fn forearm_levers_against_ettema(
     println!(
         "| elbow ° | pronation ° | body | Δpull N | Δ body's moment about the forearm N·m \
          (attached, contact, tendon) | body's lever mm | whole tissue's lever mm | line's arm \
-         mm | body's elbow lever, line's mm | measured arms mm |"
+         mm | body's elbow lever, line's mm | measured arms mm | the insertion's own pull, a \
+         string between the ends' pulls (forearm) mm; their angle |"
     );
-    println!("|---|---|---|---|---|---|---|---|---|---|");
+    println!("|---|---|---|---|---|---|---|---|---|---|---|");
     // (body, pronation) → the levers found at each elbow angle: the body's,
     // the whole tissue's, the line's.
     let mut found: std::collections::BTreeMap<(String, i64), Vec<[f64; 3]>> =
@@ -3539,14 +3616,14 @@ fn forearm_levers_against_ettema(
             let (at_rest, tissue_at_rest) = body_shares(elbow, (e, f))?;
             println!(
                 "| {flexion:.0} | {pronation:+.0} | (at rest: the tissue's moment about the \
-                 forearm {:+.4} N·m, the last solve {moved:+.5}) | | | | | | | |",
+                 forearm {:+.4} N·m, the last solve {moved:+.5}) | | | | | | | | |",
                 tissue_at_rest[1]
             );
             let shape = elbow.bodies.tissue.shape();
             let load = elbow.load.clone();
             for name in &chosen {
                 let Some(index) = elbow.bodies.body(name) else {
-                    println!("| | | {name}: no such body | | | | | | | |");
+                    println!("| | | {name}: no such body | | | | | | | | |");
                     continue;
                 };
                 let mut activations = rest.to_vec();
@@ -3563,7 +3640,8 @@ fn forearm_levers_against_ettema(
                 let measured = measured_forearm_arms(name, ettema(name), pronation)?;
                 println!(
                     "| {flexion:.0} | {pronation:+.0} | {name} | {pull:.1} | {own:+.4} ({:+.4}, \
-                     {:+.4}, {:+.4}) | {:+.2} | {:+.2} | {:+.2} | {:+.2}, {:+.2} | {} |",
+                     {:+.4}, {:+.4}) | {:+.2} | {:+.2} | {:+.2} | {:+.2}, {:+.2} | {} | {}, {}; \
+                     {:.0}° |",
                     d(now.attached, then.attached),
                     d(now.contact, then.contact),
                     d(now.tendon, then.tendon),
@@ -3572,7 +3650,12 @@ fn forearm_levers_against_ettema(
                     line * 1e3,
                     (now.total(0) - then.total(0)) / pull * 1e3,
                     now.line_arms[0] * 1e3,
-                    measured
+                    measured,
+                    now.own_arms
+                        .map_or_else(|| "–".to_string(), |arms| format!("{:+.1}", arms[1] * 1e3)),
+                    now.string_arms
+                        .map_or_else(|| "–".to_string(), |arms| format!("{:+.1}", arms[1] * 1e3)),
+                    now.bend
                 );
                 found
                     .entry((name.clone(), pronation.round() as i64))

@@ -3920,3 +3920,18 @@ Written into the book on 2 December 2026, from `feature/accurate-arm-baseline` a
 - **`solving/two-runs.md`, new subsection "Adopted in round SOLVE1"**, a *leaves out* bullet and the summary's `predict-carry` bullet.
 - **`solving/coupling.md`, *What a step costs*:** the tangent start is the default since SOLVE1 (was "an option, not the default").
 - The page's older table (P3's ways, "17.2 Newton iterations a time step") is round P3's; a later pass could mark it as of its date.
+
+## From tissue round 25 (the forearm's moment body by body; `reports/tissue-round25.md`)
+
+**Done in this round** (quotes from the report, sections 2–4):
+- `muscle/load-sharing.md`, *What the model does now*: brachioradialis's −0.44 of −0.41 N·m (0.42 against 0.86
+  N·m); ECRL −0.15, PT −0.06, biceps +0.27; the shares 1.48 / 1.06 and, with BR's error out, 1.30 / 0.75; the
+  levers 6.7 against 10.2 mm at 78°; 2.9 against 5.9 mm and the strings' mean 2.1 mm at 30° of supination.
+- `tissue/muscle-3d.md`, *Check against measurement*: the bodies within 2.5 mm of Ettema at ±30°; ECRL 3–4 mm the
+  wrong way against about 1.6; BR 6.7 against 10.2 mm at 78°.
+- `accuracy/disagreements.md`: the closing paragraph's forearm sentence (BR, 6.7 against 10.2 mm).
+
+**Not yet updated (for the book lane):**
+- `arm/whole-arm-3d.md`'s *The forearm held by its muscles* bullet says the bodies pronate 0.44 N·m less; it could
+  name brachioradialis and link the load-sharing paragraph.
+- `arm/limits.md` and the glossary have no entry for a body's lever (moment per newton of pull); one may help.
