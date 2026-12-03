@@ -83,20 +83,18 @@ static COVER_EXTRA: AtomicU64 = AtomicU64::new(0);
 /// The factor entries of the patterns analysed, summed (lane GPU5).
 static FACTOR_ENTRIES: AtomicU64 = AtomicU64::new(0);
 
-/// Whether solvers share their covering patterns (lane GPU5):
-/// `KENOMA_CUDA_SHARE=on`; off by default, every solver analysing its
-/// own, lent only the last of its own search, as lanes GPU1–GPU4 did (a
-/// run with it on and the candidates off hung at its first balance; not
-/// yet diagnosed).
+/// Whether solvers share their covering patterns (lane GPU5): on by
+/// default; `KENOMA_CUDA_SHARE=off` makes every solver analyse its own,
+/// lent only the last of its own search, as lanes GPU1–GPU4 did.
 pub(in super::super) const SHARE_VARIABLE: &str = "KENOMA_CUDA_SHARE";
 
 fn sharing_wanted() -> bool {
     static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *WANTED.get_or_init(|| {
-        std::env::var(SHARE_VARIABLE).is_ok_and(|value| {
-            matches!(
+        std::env::var(SHARE_VARIABLE).map_or(true, |value| {
+            !matches!(
                 value.trim().to_ascii_lowercase().as_str(),
-                "on" | "1" | "yes"
+                "off" | "0" | "no"
             )
         })
     })
