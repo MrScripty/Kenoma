@@ -57,6 +57,19 @@ pub(super) fn contact_wanted() -> bool {
 /// GPU5 knows a set of places again by that).
 pub(super) type KeyedPlan = (biomech_cuda::ContactPlan, Arc<Vec<(usize, usize)>>);
 
+/// `KENOMA_CUDA_SLIDES=off` keeps the bonded and held frictionless
+/// interfaces (the deep fascia's slides) on the host, as before lane GPU6;
+/// the tethers stay on the device with the other contact terms.
+pub(super) const SLIDES_VARIABLE: &str = "KENOMA_CUDA_SLIDES";
+
+/// Whether the bonded and held frictionless interfaces go to the device.
+fn slides_wanted() -> bool {
+    static WANTED: OnceLock<bool> = OnceLock::new();
+    *WANTED.get_or_init(|| {
+        !std::env::var(SLIDES_VARIABLE).is_ok_and(|value| value.trim().eq_ignore_ascii_case("off"))
+    })
+}
+
 /// A node list with a coefficient (3 numbers) for each node.
 type List = Vec<(usize, [f64; 3])>;
 
@@ -247,7 +260,13 @@ impl HostContacts {
                         .push(to_u32(found.obstacle_points.len())?);
                 }
                 Some(DeviceContact::Mesh { .. }) => mesh_list.push(index),
-                Some(DeviceContact::Tether { .. }) => tether_list.push(index),
+                Some(DeviceContact::Tether { interface, .. }) => {
+                    if slides_wanted()
+                        || matches!(interface.settings.law, InterfaceLaw::Tethered { .. })
+                    {
+                        tether_list.push(index);
+                    }
+                }
                 None => {}
             }
         }

@@ -991,6 +991,19 @@ impl EnergyTerm for SharedInterface {
         }
     }
 
+    /// By law and pairing, for the CUDA back end's profile of the host's
+    /// terms (lane GPU6).
+    fn kind(&self) -> &'static str {
+        match (self.settings.law, self.held.is_some()) {
+            (InterfaceLaw::Bonded, _) => "SharedInterface (bonded)",
+            (InterfaceLaw::Tethered { .. }, _) => "SharedInterface (tethered)",
+            (InterfaceLaw::Touching, true) => "SharedInterface (touching, held)",
+            (InterfaceLaw::Touching, false) => "SharedInterface (touching, searched)",
+            (InterfaceLaw::Sliding(_), true) => "SharedInterface (sliding, held)",
+            (InterfaceLaw::Sliding(_), false) => "SharedInterface (sliding, searched)",
+        }
+    }
+
     fn couplings(&self) -> Vec<[usize; 8]> {
         let mut groups = Vec::new();
         for nodes in self.coupled_nodes() {
