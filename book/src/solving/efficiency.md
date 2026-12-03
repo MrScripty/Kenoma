@@ -1,0 +1,158 @@
+# Making the solver efficient
+
+**The question.** The 2 kg curl of the whole arm takes tens of thousands of Newton iterations, and each one assembles a matrix of about twelve thousand unknowns and factorises it at least once. What makes that affordable, why does none of it change the answer, and which ideas that should have helped did not?
+
+[From the equations to the code](equations-to-code.md) sorted the solver into exact rewritings, path choices and approximations. Every speed-up on this page belongs to the first two kinds. It may change how a balance is reached; it may not change the test a balance must pass. A speed-up that changes the path is then judged as [When two runs disagree](two-runs.md) describes, against the default's own spread.
+
+By the end you will be able to say:
+
+- what sparsity, reuse, keeping data on the graphics card and predicting the next shape each save;
+- why each leaves the answer alone;
+- what was tried and measured to be no faster, with the numbers;
+- where an iteration's time goes now, and how fast the solver is, honestly, as of 3 December 2026.
+
+**How cost is counted.** The machine was shared with other work throughout, at a CPU power limit of 45 W since 28 November 2026. Wall times taken under different loads do not compare, so cost is first counted in units of work. An **iteration** is one Newton step. An **assembly** builds the stiffness and forces. A **factorisation** prepares the matrix to be solved. A **line-search trial** tries one length of step. An **analysis** works out the shape of a factor before any number is put in it. Times are quoted with the round that measured them, and compared only between runs made one after the other.
+
+## Where a curl's work goes
+
+Lane SOLVE1 counted the default curl's work on 1–2 December 2026, before its own change (`reports/solve1-fewer-iterations.md`, section 1):
+
+| The 2 kg curl, old default | CPU | GPU |
+|---|---|---|
+| Newton iterations | 19,602 | 17,378 |
+| Assemblies | 20,657 | 18,320 |
+| Factorisations (per iteration) | 42,782 (2.18) | 38,222 (2.20) |
+| Line-search trials (per iteration) | 63,251 (3.2) | 60,181 (3.5) |
+| Analyses | 5,155 | 1,854 |
+
+Three findings from that profile set the plan for everything below.
+
+- **A fifth of the steps took more than half the work.** The 72 steps of the fast part of the curl, where the bones move 2 to 4 mm in 5 ms, took 9,573 iterations, 55 % of the curl's.
+- **Many factorisations are tries that fail.** 57 % of the shifted factorisations failed and were made again with a larger shift.
+- **Many trials buy nothing.** 16 % of the iterations accepted a step under 0.01 of its full length and left the force where it was; they used 55 % of the trials.
+
+## Sparsity: only the neighbours
+
+The force on a corner depends only on the bricks that touch it, so each row of the stiffness has at most 27 blocks of 3 × 3 numbers: itself and 26 neighbours ([Solving many equations at once](linear-systems.md)). The code stores the matrix as those blocks and nothing else. On the curl's first balance that is about 990,000 stored numbers for 11,844 unknowns, where a full matrix would have 140 million entries (**derived**: 11,844², from lane GPU1, `reports/gpu1-cuda-solver.md`, section 2.2).
+
+Elimination fills in, and the order decides how much. The CPU uses faer's default, approximate minimum degree ([faer 0.24](../appendix/sources.md#faer-0.24)). An order by cutting planes, nested dissection, was measured on the arm and made factors with 2.1 to 3.8 times as many entries, 5.8 times slower to factorise, because a plane across the arm cuts every body lying side by side ([Solving many equations at once](linear-systems.md#fill-in-in-three-dimensions)).
+
+**Why the answer is unchanged.** Storing only the entries that are not zero, and eliminating in any order, gives the same solution to rounding: a residual of about 10⁻¹³ of the right-hand side (GPU1, section 2.2).
+
+## Reuse: do the expensive part once
+
+A sparse factorisation has two parts. The **analysis** chooses the order and works out where every entry of the factor will lie; it depends only on which entries are not zero, the **pattern**. The numeric factorisation then fills in the numbers. On the graphics card, choosing an order for the curl's matrix took about 80 ms, and analysing in an order already chosen about 4 ms (GPU1, section 1.3). Several kinds of reuse follow.
+
+- **One analysis per pattern.** While the pattern is unchanged, every factorisation reuses its analysis. Contact changes the pattern: when a muscle point starts to press on another body, new blocks join two bodies. On the curl the CPU analysed afresh 5,155 times, about once in four iterations (SOLVE1, section 1.2).
+- **Covering patterns (GPU).** A new pattern is laid out to include the blocks the last one had as well as its own. It then serves every later matrix it covers, the missing entries stored as explicit zeros. On the curl's first balance this halved the analyses, 173 to 83 (GPU1, section 1.3).
+- **Lent orders (GPU).** A new pattern borrows the last one's elimination order while the factor it gives stays within 1.2 times the entries it had where the order was chosen (GPU1, section 1.3).
+- **One shifted matrix kept per iteration (GPU).** Each try of the shift used to copy the whole stiffness and send it to the card; now the unshifted matrix is kept there once per iteration and each try adds its own shift there. The shifted values are the host's to the last digit (lane GPU2, `reports/gpu2-cuda-assembly.md`, section 1.3).
+
+**One pattern a time step (GPU, built, off).** Lane GPU5 (`reports/gpu5-blocks-and-tolerance.md`, section 2) built two options. One lays out, ahead of time, the blocks of every contact point within 1 mm of pressing. The other lets the searches of a step share one pattern. Together, on the curl's setup and first 12 steps, they took the layouts from 318 to 103 and the analyses on the card from 524 to 189. The linear algebra's time per iteration fell from 49.8 to 38.2 ms. They stay off until a whole curl has been compared with the CPU's spread, because a pattern with more explicit zeros changes the factor's rounding and so the path.
+
+**Why the answer is unchanged.** An analysis decides where numbers go, not what they are. An explicit zero adds nothing. A borrowed order is another order, which changes rounding only.
+
+## Keeping the data on the card
+
+On the CUDA back end the matrix is built on the graphics card ([Two back ends: CPU and CUDA](back-ends.md)). At first it then travelled: about 12.6 MB back to the CPU after each assembly, and about 9 MB out again for each factorisation (GPU2, section 5). Lane GPU3 kept it on the card (`reports/gpu3-device-resident.md`, sections 1–2): the factorisation picks its entries out of the card's copy, and the search's own uses of the matrix run there too (its product with a vector, its largest diagonal entry, its shifts).
+
+| Per Newton iteration, the curl's setup and 12 steps | Before | After |
+|---|---|---|
+| Copied back to the CPU (GPU3) | 21.1 MB | 6.6 MB |
+| Copied to the card (GPU3) | 20.8 MB | 18.9 MB |
+| Copied back, blocks between bodies kept on the card (GPU5, a later model) | 18.7 MB | 14.6 MB |
+
+**What it saved in time: almost nothing.** GPU3's time per iteration moved from 150, 181 and 220 ms to 151, 179 and 216 ms on the three phases of the run (section 2). GPU5's took the host's work on the blocks down by about 3.5 ms, under 1 % of an iteration (section 1.4). The bus moves 20 MB in a few milliseconds, so the copies were never the cost (**judgement**, GPU3 and GPU5).
+
+**Why the answer is unchanged.** Each operation on the card was written to add the same numbers in the same order as the CPU. The curl's first 12 steps wrote the same 28 state files, to the last digit, with and without each change (GPU3, section 4.2; GPU5, section 1.3).
+
+## Predicting the next shape
+
+A search costs less the closer it starts to its answer.
+
+- **Extrapolation.** Each step starts with every free node moved on as in the step before ([Tissue and skeleton together](coupling.md#what-a-step-costs)).
+- **The tangent prediction for carried moves** (default since SOLVE1). Where that start fails, the bones' move is carried in with the free nodes moved by the tangent of the stiffness ([Fast methods and what they converge to](fast-methods.md#carrying-the-free-corners-with-the-bones)).
+
+  | The 2 kg curl | Old default | With the tangent prediction | Ratio |
+  |---|---|---|---|
+  | CPU, iterations (two pairs of runs) | 19,602; 17,782 | 14,505; 12,538 | 0.74; 0.71 |
+  | GPU, iterations | 17,378 | 12,803 | 0.74 |
+  | Steps that needed halves | 72 | 23 | |
+
+- **The energy test near a balance.** Stopping once a step promises less than 10⁻⁶ J, below 1 N, saved a third of the Newton steps of the curl's first 12 time steps, for answers within 0.0001° and 0.004 N·m of the force test's ([Steps near a saddle](saddles.md#what-the-arms-searches-do)). This one is an approximation, and [From the equations to the code](equations-to-code.md#when-a-search-stops-the-tolerances) gives its bound.
+
+**Why the answer is unchanged.** A prediction changes where a search starts. Every search still ends at the same test. Because the arm can balance in more than one shape, a new start can end in another balance of the same test, so SOLVE1 judged the tangent prediction on six whole curls before making it the default (SOLVE1, section 3).
+
+## Many threads, one order
+
+The CPU back end assembles bricks on eight threads (the runs used `RAYON_NUM_THREADS=8`), and the contact terms in groups side by side. Each thread forms its own part, and the parts are added in a fixed order. So the result does not depend on which thread finished first: three CPU runs of the curl's setup and first 12 steps were identical to the last digit (GPU1, introduction).
+
+## What was tried and did not help
+
+Each of these was built, measured and left off. A speed-up is adopted only when it beats the run-to-run scatter of the counts, about ±10 % between curls that differ by nothing physical (SOLVE1, section 2.1).
+
+| Idea | What was measured | Round |
+|---|---|---|
+| **32-bit factor, refined in 64 bits** (mixed precision) | The 32-bit factorisation was 1.68 times faster (9.6 against 16.1 ms), but each solve needed 5.2 refinement steps on average and 13 % fell back to a 64-bit factor, so solves took 10.2 ms against 1.2. The setup and 12 steps took 578 s against 297 s: **about twice as slow.** | GPU3, section 5 |
+| **Reusing a factor for a step or two** (chord steps) | 5,220 chord steps were added to the curl, and no assembly or factorisation was saved (13,704 assemblies against 13,807). | SOLVE1, section 2.4 |
+| **Raising the shift sixteenfold instead of halving a poor step** (`lm-retry`) | Line-search trials fell by 26 %, but the curl took 13,106 iterations against 12,803 and 8 % more factorisations: about 1 % net, inside the scatter. | SOLVE1, section 2.2 |
+| **Searching the halfway shapes of a carried move only to 1 N** (`carry-loose`) | 13,942 iterations against 12,803: inside the scatter. | SOLVE1, section 2.3 |
+| A 32-bit factor on the card, on saved matrices | 1.3 times faster, with refinement still to pay. | GPU1, section 1.3 |
+| Remembering the last shift that worked | 0.74 of the modelled time over 12 steps; 1.17 times *slower* over the whole curl. | round P3, in [Fast methods](fast-methods.md#the-simulators-own-speed-ups) |
+| Letting time steps grow where the motion is slow | 22 % fewer steps, 13 % more Newton steps; 1.17 times slower. | round P3, same table |
+| A pattern that anticipates new contact blocks' neighbours | No fewer patterns (254 against 245), 30 % more blocks laid out. | GPU3, section 1.3 |
+| Multigrid steps instead of the factorisation | Four times the factorisation's time on the first balance, ending in another balance. | [Fast methods](fast-methods.md#carrying-the-free-corners-with-the-bones) |
+
+**Why 32 bits did not pay.** A refined solve gains digits only while the matrix's **condition number** times the 32-bit rounding error, 6 × 10⁻⁸, is below one; refinement of this kind is guaranteed to converge only up to a condition number of about 10⁸ ([Carson and Higham 2018, Table 9.1](../appendix/sources.md#carson-higham-2018)). Estimated on 27 of the curl's own matrices, the condition numbers ran from 1.0 × 10⁴ to 2.4 × 10⁹, with a median of 6.6 × 10⁶ (GPU3, section 3). Half the matrices sit near the limit and the worst far beyond it. A 16-bit format, with a rounding error of about 10⁻³, cannot serve at all.
+
+**Why chord steps did not pay.** A chord step reuses the last factor with new forces. After a step that has halved the force, such a step seldom halves it again on these matrices, so the full Newton step is still needed and the chord step is added, not substituted (**judgement**, SOLVE1, section 2.4).
+
+## Where the time goes now
+
+Lane GPU5 measured an iteration's parts on the curl's setup and first 12 steps on 2–3 December 2026, on the model with ten tissue bodies (section 5.1):
+
+| Per Newton iteration of the 12 steps | CPU | CUDA back end |
+|---|---|---|
+| Whole iteration | 587 ms | 386–409 ms |
+| Assembly, each | 213 ms | 160–187 ms |
+| Line-search trial, each | 36.5 ms | 16.4–17.4 ms |
+| Factorisations | 81 ms (2.19 of 37 ms) | 37–40 ms (2.19 of about 18 ms) |
+| The CPU's own terms on the CUDA path, above all the sliding interfaces | | 132–164 ms |
+| The card's brick and Prony responses | | 77–80 ms |
+
+On the CUDA back end the largest part is not on the card at all. The interfaces between muscles that slide or are bonded, whose closest points are found at every evaluation, took 25.5 s of the 26.3 s of the CPU's terms on the first balance, about 97 % (GPU5, section 5.2). That is a third of a GPU iteration, more than everything on the card together. [Two back ends: CPU and CUDA](back-ends.md) follows it further.
+
+## The speed so far
+
+Every figure below was measured at 45 W on a shared machine, each CPU and GPU pair one after the other. Ratios of time per iteration are the fairer comparison, because two runs of the same curl take different paths and so different numbers of iterations.
+
+| Date, round | What changed | Time per iteration, CPU against CUDA | Whole curl or run, CPU against CUDA |
+|---|---|---|---|
+| 30 Nov, GPU1 | Factorisation on the card | 460 against 260 ms, one balance (1.8×) | curl's steps 8,929 against 8,616 s (1.04×) |
+| 30 Nov–1 Dec, GPU2 | Bricks and assembly on the card | 440 against 212 ms (2.1×) | 9,902 against 3,940 s (2.5×) |
+| 1 Dec, GPU3 | Matrix kept on the card; fibre laws there | 385 against 208 ms (1.85×) | 6,851 against 4,195 s (1.6×) |
+| 1 Dec, GPU4 | Contact on the card | 351 against 193 ms (1.8×) | 7,529 against 4,087 s |
+| 2 Dec, SOLVE1 | Tangent prediction: 0.71–0.74 of the iterations on both back ends | | CPU steps 8,070 → 5,712 s on average (0.71); GPU 3,440 → 2,776 s (0.81) |
+| 3 Dec, GPU5 | Blocks between bodies kept on the card; ten bodies | 587 against 386–409 ms, 12 steps (1.4–1.5×) | |
+
+So, honestly: **the CUDA back end is about 1.4 to 2.1 times as fast as the CPU per Newton iteration, and the tangent prediction cuts the iterations of both by about a quarter.** The ten times the owner asked for has not been reached. GPU5's arithmetic says why: ten times needs an iteration of about 60 ms, and the CPU's remaining terms alone take twice that (section 5.4).
+
+The model grew between rounds (a tenth body, a fascia, a filler, the forearm freed), and each base's CPU run was made at its own load. So the rows are a history of the solver on a changing arm, not one curve.
+
+## What this page leaves out
+
+- **A quiet machine.** Every wall time here was taken while other work ran. Counts compare across rounds; seconds compare only within a row.
+- **The looser force tolerance.** Proposed by SOLVE1 and listed by GPU5 with its five curls, it has not been measured (GPU5, section 3).
+- **The covering options' whole curl.** GPU5's one-pattern-a-step options are off until a whole GPU curl has been judged against the CPU's spread.
+- **Several runs at once on one card.** Independent runs could share the card, each with its own threads (GPU2, section 5, item 6); not built.
+
+## Summary
+
+- Every speed-up is an exact rewriting or a path choice: it may change how a balance is reached, never the test it must pass.
+- Sparsity keeps about a million of 140 million possible numbers; the elimination order keeps fill-in low; reusing analyses, orders and shifted matrices avoids repeating the expensive part.
+- Keeping the matrix and the blocks between bodies on the card cut what is copied back from 21 to under 7 MB an iteration, and saved almost no time: the copies were never the cost.
+- The tangent prediction for carried moves cut the curl's iterations, assemblies and factorisations by about a quarter on both back ends.
+- 32-bit factors refined in 64 bits made the run about twice as slow, because the curl's matrices have condition numbers up to 2.4 × 10⁹. Chord steps, a larger-shift retry and loose intermediate searches saved nothing the scatter could not explain.
+- As of 3 December 2026 the CUDA back end is 1.4–2.1 times as fast per iteration. The largest part of a GPU iteration is now the CPU's sliding interfaces, a third of it.
+
+**Next:** what runs on the CPU and what on the card, how the data moves between them, and how a run on the card is judged: [Two back ends: CPU and CUDA](back-ends.md).
