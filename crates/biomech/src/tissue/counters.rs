@@ -338,3 +338,61 @@ pub fn take_steps() -> Vec<StepRecord> {
         .map(|mut list| std::mem::take(&mut *list))
         .unwrap_or_default()
 }
+
+/// Round SOLVE2: `KENOMA_TERM_PROFILE=1` times each part of the CPU's
+/// evaluations (the bricks, and each kind of term), with and without the
+/// stiffness, for [`term_profile`]. Off by default; timing changes no
+/// result.
+pub(crate) fn profiling_terms() -> bool {
+    static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WANTED.get_or_init(|| {
+        std::env::var("KENOMA_TERM_PROFILE").is_ok_and(|value| value.trim() == "1")
+    })
+}
+
+/// Each part's evaluations: its kind, whether with the stiffness, how many
+/// and their nanoseconds.
+type TermTimes = Vec<(&'static str, bool, u64, u64)>;
+
+static TERM_TIMES: Mutex<TermTimes> = Mutex::new(Vec::new());
+
+/// Adds one evaluation of `kind` taking `nanos` ([`profiling_terms`]).
+pub(crate) fn add_term_time(kind: &'static str, with_stiffness: bool, nanos: u64) {
+    let Ok(mut times) = TERM_TIMES.lock() else {
+        return;
+    };
+    match times
+        .iter_mut()
+        .find(|(k, with, _, _)| *k == kind && *with == with_stiffness)
+    {
+        Some(entry) => {
+            entry.2 += 1;
+            entry.3 += nanos;
+        }
+        None => times.push((kind, with_stiffness, 1, nanos)),
+    }
+}
+
+/// The profile since the last call (`KENOMA_TERM_PROFILE`), one line a
+/// part with its share of the time, the largest first; empty when not
+/// asked.
+pub fn term_profile() -> Vec<String> {
+    let Ok(mut times) = TERM_TIMES.lock() else {
+        return Vec::new();
+    };
+    let mut taken = std::mem::take(&mut *times);
+    taken.sort_by(|a, b| b.3.cmp(&a.3));
+    let total: u64 = taken.iter().map(|entry| entry.3).sum();
+    taken
+        .iter()
+        .map(|(kind, with, count, nanos)| {
+            format!(
+                "evaluation part {kind} ({}): {count} in {:.2} s, {:.2} ms each, {:.1} %",
+                if *with { "with stiffness" } else { "forces only" },
+                *nanos as f64 * 1e-9,
+                *nanos as f64 * 1e-6 / (*count).max(1) as f64,
+                100.0 * *nanos as f64 / total.max(1) as f64,
+            )
+        })
+        .collect()
+}
