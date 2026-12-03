@@ -126,6 +126,8 @@ Each entry is the largest difference over the curl's 35 frames: in the elbow's a
 
 **A check that fails on one run.** GPU3 found the curl's contact check, that no kept pair of muscles presses more than 1 mm into the other, failing on the card twice (1.23 mm). GPU4 traced it: the check can only be exceeded where the pressure updates between balances stall, and they stall on whichever path meets a point held between two faces of an edge. Over four bases the CPU failed it in 2 of 7 runs (1.30 and 1.04 mm) and the card in 2 of 7, and the same arithmetic on the card that read 1.23 mm read 0.91 mm with the shift changed by 10⁻⁵. Across runs the check reads 0.40 to 1.30 mm on the CPU and 0.40 to 1.23 mm on the card. A failure of that check on one run is a stalled update, not a property of the back end.
 
+The bit-level tests behind "the same arithmetic" are listed in [Two back ends: CPU and CUDA](back-ends.md#the-two-back-ends-against-each-other).
+
 ## Counting work, not seconds
 
 The table above compares counts, not clock times. During P20 the machine's power setting changed: it was raised part way through the runs, so some ran before the change, some after and one across it. The machine was also shared with other work, which slowed some runs more than others. A wall time measured at one setting cannot be compared with one measured at another.

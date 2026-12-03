@@ -148,4 +148,4 @@ Macklin and colleagues show that both Gauss–Seidel and Jacobi iterations conve
 - Counting where the iterations go found the real cost: a fifth of the curl's steps, where the bones move 2–4 mm, took more than half of them. Carrying the free corners with the bones by the tangent prediction cut the curl's iterations and factorisations by about a quarter, on the CPU and the GPU.
 - The fast methods' honest uses are previews, first guesses for Newton's method, and coarse levels inside a solver.
 
-**Next:** with the methods and their limits in hand, the book turns to the surfaces that bodies meet on, beginning with the triangles they are drawn with: [Even triangles](../interfaces/remeshing.md).
+**Next:** what the simulator's own solver computes, step by step, and why it is the answer the equations ask for: [From the equations to the code](equations-to-code.md).
