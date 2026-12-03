@@ -85,7 +85,7 @@ A search costs less the closer it starts to its answer.
 
 ## Many threads, one order
 
-The CPU back end assembles bricks on eight threads (the runs used `RAYON_NUM_THREADS=8`), and the contact terms in groups side by side. Each thread forms its own part, and the parts are added in a fixed order. So the result does not depend on which thread finished first: three CPU runs of the curl's setup and first 12 steps were identical to the last digit (GPU1, introduction).
+The CPU back end assembles bricks on eight threads (the runs used `RAYON_NUM_THREADS=8`); in GPU1's measurement the contact between bodies still ran on one thread (section 1.2). On the CUDA back end the CPU's remaining terms run in groups side by side (GPU2, section 1.1). Each thread forms its own part, and the parts are added in a fixed order. So the result does not depend on which thread finished first: three CPU runs of the curl's setup and first 12 steps were identical to the last digit (GPU1, introduction).
 
 ## What was tried and did not help
 
