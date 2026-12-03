@@ -1082,23 +1082,31 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // `[shoulder_sites]` `shaft`, `head` and `origins`; quotes of the
         // model, re-pinned, 2026-12-02): before it 11.41 and 10.54 J, the
         // upper infraspinatus 0.46 and the middle deltoid 0.38.
-        strayed: 0.23,
+        // Own-mesh stage 11 (the biceps's and the long triceps's measured
+        // scapular origins, `arm_origins`; quotes of the model, re-pinned,
+        // 2026-12-02): before it 0.23°, 11.40 and 10.53 J, the upper
+        // infraspinatus 0.57, the middle deltoid 0.40 and the front deltoid
+        // 0.49. The biceps heads raise the arm forward less (flexion levers
+        // 1.0 and 23.9 mm at 0°, were 4.2 and 24.4), so the deltoid does
+        // more.
+        strayed: 0.24,
         ended: 0.02,
-        work: 11.40,
+        work: 11.53,
         lost: 0.87,
-        gained: 10.53,
+        gained: 10.66,
         tendons: 0.0,
         activations: [
-            ("infraspinatus_superior", 0.57),
+            ("infraspinatus_superior", 0.59),
             // 0.54 and 0.69 before carpus round 2; 0.38 before joint round
             // 16; 0.39 before own-mesh stage 4b; 0.38 before own-mesh
-            // stage 9.
-            ("deltoid_acromial", 0.40),
+            // stage 9; 0.40 before own-mesh stage 11.
+            ("deltoid_acromial", 0.42),
             // 0.49 before joint round 15; 0.50 before R26b. Hand round H2r
             // (quotes of the model, re-pinned): 0.504 now, 0.51 before it.
             // Hand rounds H2s and H2t (quotes of the model, re-pinned):
-            // 0.511, 0.504 before them. 0.51 before own-mesh stage 4b.
-            ("deltoid_clavicular", 0.49),
+            // 0.511, 0.504 before them. 0.51 before own-mesh stage 4b; 0.49
+            // before own-mesh stage 11 (0.509 now).
+            ("deltoid_clavicular", 0.51),
         ],
     };
     let welded = Quoted {
@@ -1303,22 +1311,27 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // Own-mesh stage 10 (pectoralis major's parts as fans of lines from
         // the deposit's trunk origins, `trunk_origins`; a quote of the
         // model, re-pinned, 2026-12-02): 0.2404° now, 0.23 before it.
-        strayed: 0.24,
+        // Own-mesh stage 11 (the biceps's and the long triceps's measured
+        // scapular origins, `arm_origins`; quotes of the model, re-pinned,
+        // 2026-12-02): before it 0.24°, 11.94 and 11.07 J, tendons 0.46 J,
+        // the upper infraspinatus 0.55, the middle deltoid 0.40 and the
+        // front deltoid 0.49 (0.2266° now).
+        strayed: 0.23,
         ended: 0.02,
-        work: 11.94,
+        work: 12.05,
         lost: 0.87,
-        gained: 11.07,
+        gained: 11.19,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's
         // beak extended). Elbow round E4 (the triceps wrapping the
         // olecranon on the ulna; a quote of the model, re-pinned): 0.44 J
-        // before (0.434 now).
-        tendons: 0.46,
+        // before (0.434 now). 0.46 before own-mesh stage 11 (0.482 now).
+        tendons: 0.48,
         activations: [
-            ("infraspinatus_superior", 0.55),
-            ("deltoid_acromial", 0.40),
+            ("infraspinatus_superior", 0.57),
+            ("deltoid_acromial", 0.41),
             // 0.69 before carpus round 2.
             // 0.49 before joint round 15's weighted fit.
-            ("deltoid_clavicular", 0.49),
+            ("deltoid_clavicular", 0.51),
         ],
     };
     let welded = Quoted {
@@ -1456,6 +1469,12 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // off and wrist deviation strays 5.32°; until then 1.96° and 5.10°. The
     // window on the end becomes 0.46–1.46°; its floor stays above the 0.03°
     // the stretched reckoning reaches.
+    // Own-mesh stage 11 (the biceps's and the long triceps's measured
+    // scapular origins, `arm_origins`; re-pinned, 2026-12-02): wrist flexion
+    // ends 0.36° off and wrist deviation strays 3.27°; until then 0.83° and
+    // 5.41°. The window on the end narrows to 0.11–0.61° so that its floor
+    // stays well above the 0.03° the stretched reckoning reaches; the
+    // window on the stray keeps its width (2.77–3.77°).
     let run = match whole_arm(Tendon::Stretchy, false) {
         Ok(run) => run,
         Err(error) => return Err(format!("the run stopped: {error}").into()),
@@ -1467,8 +1486,8 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     );
     // The reckoning's error is still plain: with the tendons reckoned as
     // stretched the same run settles within 0.03° (the test above).
-    assert!((0.46..=1.46).contains(&ended), "ended {ended:.2}°");
-    assert!((4.60..=5.60).contains(&strayed), "strayed {strayed:.2}°");
+    assert!((0.11..=0.61).contains(&ended), "ended {ended:.2}°");
+    assert!((2.77..=3.77).contains(&strayed), "strayed {strayed:.2}°");
     Ok(())
 }
 
@@ -1776,14 +1795,39 @@ fn subacromial_space_with_the_moving_girdle() -> TestResult {
     Ok(())
 }
 
+/// A printed diagnostic since own-mesh stage 11 (2026-12-02), not a check.
+///
+/// As `shoulder_moment_arms_compared_with_ackland_2008`, with the girdle
+/// moving: Ackland's rig turned the scapula 1 degree for every 2 of the
+/// humerus beyond 30 degrees, as the composite rhythm does (2.1). It is
+/// not like for like with Ackland's measurement (own-mesh stage 10,
+/// section 1, from the paper read in full): Ackland's angles and levers are
+/// glenohumeral, "the gradient of the plot of tendon excursion vs. joint
+/// angle" against the humerus turned on the scapula, with the scapulohumeral
+/// parts' pulleys riding on the scapula so that their lines "remained fixed
+/// relative to the scapula"; this reading takes the lever about the
+/// model's shoulder coordinate, which with the girdle moving turns the
+/// humerus against the trunk, at a humerus-to-trunk angle equal to
+/// Ackland's glenohumeral one. By the owner's rule a target comparing
+/// unlike conditions is replaced by a like-for-like one: the per-comparison
+/// tests of `ackland_parts.rs` (fixed girdle, against Ackland's SDs) and
+/// the fixed-girdle aggregate above. The lists it pinned until stage 11
+/// (`GIRDLE_WRONG_WAY`, `GIRDLE_FAR`) are printed beside the model's for
+/// the record; nothing is asserted. Register finding
+/// `ackland-moving-girdle-comparison-not-like-for-like`.
 #[test]
+#[ignore = "diagnostic, not like for like (own-mesh stage 11): reads the lever about the humerus-to-trunk coordinate with the girdle moving, where Ackland's levers are glenohumeral with the lines fixed to the scapula (fixed girdle); the like-for-like checks are ackland_parts.rs and the fixed-girdle aggregate. Run with --ignored --nocapture"]
 fn girdle_moment_arms_compared_with_ackland_2008() -> TestResult {
-    // As `shoulder_moment_arms_compared_with_ackland_2008`, with the girdle
-    // moving: Ackland's rig turned the scapula 1 degree for every 2 of the
-    // humerus beyond 30 degrees, as the composite rhythm does (2.1).
     let (wrong_way, far) = ackland_comparison(&girdle_arm()?)?;
-    assert_eq!(wrong_way, GIRDLE_WRONG_WAY, "{wrong_way:?}");
-    assert_eq!(far, GIRDLE_FAR, "{far:?}");
+    println!("the other sign, as pinned until own-mesh stage 11: {GIRDLE_WRONG_WAY:?}");
+    println!("more than 20 mm off, as pinned until own-mesh stage 11: {GIRDLE_FAR:?}");
+    println!(
+        "the other sign: {} now, {} pinned; more than 20 mm off: {} now, {} pinned",
+        wrong_way.len(),
+        GIRDLE_WRONG_WAY.len(),
+        far.len(),
+        GIRDLE_FAR.len()
+    );
     Ok(())
 }
 
@@ -2210,6 +2254,10 @@ fn shoulder_fibre_lengths_with_the_moving_girdle() -> TestResult {
     Ok(())
 }
 
+/// Printed only since own-mesh stage 11 (`girdle_moment_arms_compared_with_
+/// ackland_2008` is an ignored diagnostic, not like for like); the list as
+/// it was last pinned, kept as the record.
+///
 /// With the girdle moving, the comparisons with the other sign: four of
 /// thirty-four. The upper infraspinatus at 28 degrees of abduction is
 /// right since shoulder round 3 split it (8.0 mm against 13.4). The others

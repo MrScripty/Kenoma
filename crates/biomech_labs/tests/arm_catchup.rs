@@ -720,7 +720,10 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         // 57.2 before tissue round 24 (2026-12-01): extensor carpi radialis
         // brevis is a body by default, so its bending moment moves from the
         // lines to the bodies (58.11 now; model-own, re-pinned).
-        58.1,
+        // 58.1 before own-mesh stage 11 (2026-12-02): the biceps's measured
+        // scapular origins (`arm_origins`) leave the long head's fibres
+        // shorter at 110° (54.67 now; model-own, re-pinned).
+        54.7,
         0.1
     ));
     assert!(quoted(
@@ -791,7 +794,11 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
             &frame,
             "The muscles with bodies, fully active: bending moment"
         )?,
-        25.9,
+        // 25.9 before own-mesh stage 11 (2026-12-02): with the biceps's
+        // measured scapular origins (`arm_origins`) the long head's fibres
+        // are shorter, nearer their optimum near the straight elbow (26.35
+        // now; model-own, re-pinned).
+        26.4,
         0.1
     ));
     Ok(())

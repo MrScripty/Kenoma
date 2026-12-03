@@ -150,8 +150,13 @@ note = "Own-mesh stage 1's landmarks (the epicondyles, the humeral head's centre
 # guess (the lead's rule of 2026-12-02). Run on the variant shoulder-trunk-origins first (its shoulder tests and
 # labs): one measured comparison gains (Ackland's lower pectoralis major in abduction, within 2 SD), none is lost;
 # the moved model-own values are re-pinned with comments.
+# Own-mesh stage 11 (reports/ownmesh-stage11.md, 2026-12-02): `arm_origins` is on in the committed model: the
+# origins of the biceps's two heads and the triceps's long head on the scapula at the Delft deposit's centroids
+# (veeger2024-4tu; the biceps heads 3 men, no women; the triceps long head 5 men, 2 women), in place of the atlas
+# surface's contact centres: a measured input that replaces an atlas guess (the lead's rule of 2026-12-02), flipped
+# after tissue round T23 merged. The tissue files are rebuilt with it; the default curl is re-recorded.
 [shoulder_sites]
-on = ["shaft", "head", "capsule", "origins", "trunk_origins"]
+on = ["shaft", "head", "capsule", "origins", "arm_origins", "trunk_origins"]
 margin_deg = 76.0
 margin_source = "zhang2023-humerus"
 note = "The head frame's articular margin: 76 degrees from the articular axis, the head's half arc on CT, 75.9 coronal and 76.0 transverse (zhang2023-humerus, full, 80 humeri of 42 M and 38 F, 46 y; the sexes weighted equally, R54a's arithmetic on its per-sex arcs). The bone's own margin by R54a's rule (83.5 degrees on the atlas humerus, 76.7 on the mean, scattering 10-15 degrees by sector) is reported beside it as a check; R54a advises the measured 76 or the bone's mean, not a sector's. The axis, the sphere and the clock are fitted on each bone the model is built on (crates/arm_builder/src/sites.rs, HeadFrame)."

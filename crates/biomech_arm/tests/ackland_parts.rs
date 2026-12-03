@@ -27,7 +27,9 @@
 //! takes the leverage about the shoulder coordinate, which with the girdle
 //! moving measures the humerus against the trunk (`biomech_arm::girdle`),
 //! at a humerus-to-trunk angle equal to Ackland's glenohumeral one: not
-//! like for like (own-mesh stage 10's report, section 1).
+//! like for like (own-mesh stage 10's report, section 1). Since own-mesh
+//! stage 11 it is an ignored diagnostic that prints its lists, for that
+//! reason; the fixed-girdle aggregate and the tests here are the checks.
 //!
 //! Pectoralis major and latissimus dorsi arise on the trunk, and their
 //! lines were not their specimens' own: "Lines-of-action were determined
