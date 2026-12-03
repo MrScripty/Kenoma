@@ -332,6 +332,13 @@ pub struct BodyLoad {
     /// Lane T, stage F0: each tendon that runs on from this body as a line
     /// ([`CoupledTissue::add_tendon_line`]), in the order added.
     pub tendons: Vec<super::tendon_line::TendonState>,
+    /// Tissue round 25: the total spatial force this body applies to each
+    /// link, in link coordinates: through its attachments, its contact with
+    /// the obstacles and the tendons that run on from it as lines. Summed
+    /// over the bodies it is [`TissueLoad::link_forces`]; through
+    /// [`Multibody::generalized_force`] it is the body's own share of
+    /// [`TissueLoad::joint_forces`], about every coordinate.
+    pub link_forces: Vec<Vector6<f64>>,
     /// The search that found the shape (shared by the bodies solved with it).
     pub solve: NewtonReport,
     /// How many times the motion of the bound nodes was halved.
@@ -3304,12 +3311,14 @@ impl CoupledTissue {
                 // force holding it; the tissue pulls on the link with the
                 // opposite force.
                 let mut attachments: Vec<AttachmentLoad> = Vec::new();
+                let mut own = vec![Vector6::zeros(); links];
                 for attachment in &self.bodies[body].attachments {
                     let node = offset + attachment.node;
                     let force = -state.gradient[node];
                     let at = group.x[node];
-                    link_forces[attachment.link] +=
-                        kinematics.force_on_link(attachment.link, &force, &at)?;
+                    let spatial = kinematics.force_on_link(attachment.link, &force, &at)?;
+                    link_forces[attachment.link] += spatial;
+                    own[attachment.link] += spatial;
                     let arm = at - kinematics.origin(attachment.link)?;
                     let entry = match attachments
                         .iter_mut()
@@ -3348,6 +3357,7 @@ impl CoupledTissue {
                         Vector6::new(moment.x, moment.y, moment.z, force.x, force.y, force.z);
                     link_forces[link] += spatial;
                     contact_forces[link] += spatial;
+                    own[link] += spatial;
                     deepest_in_obstacle = deepest_in_obstacle.max(found.deepest);
                     obstacles.push(ObstacleReaction {
                         obstacle: *obstacle,
@@ -3397,8 +3407,11 @@ impl CoupledTissue {
                         &state,
                         kinematics,
                     )?;
-                    for (total, force) in link_forces.iter_mut().zip(forces) {
+                    for ((total, body_total), force) in
+                        link_forces.iter_mut().zip(own.iter_mut()).zip(forces)
+                    {
                         *total += force;
+                        *body_total += force;
                     }
                     tendons.push(state);
                 }
@@ -3408,6 +3421,7 @@ impl CoupledTissue {
                     bodies: others,
                     ties,
                     tendons,
+                    link_forces: own,
                     solve,
                     halvings,
                 });

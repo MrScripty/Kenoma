@@ -538,3 +538,12 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - Proposed model-side checks: a relaxed-forearm stiffness test like for like with `formica2012`; the rotation's
       judged 0.2 N·m·s/rad damping against a derived 0.021.
     - Data requests 1.R55a.
+- **Tissue round 25, 2026-12-03** (`reports/tissue-round25.md`), diagnostic, no default changed: each body's
+  moment about the forearm's rotation against its line and `ettema1998`. **The curl's forearm error (−0.41 N·m) is
+  brachioradialis's** at the curl's 78° of supination (body +6.7 against line +10.2 mm of lever; unmeasured there);
+  with it taken out the controller's shares return to BA/BL 1.30, BR/BL 0.75 (with it 1.48, 1.06). At Ettema's ±30°
+  the bodies of BL, BS, BR and PT are as near the three arms as their lines; ECRL's body supinates against the
+  measured sign. New: `BodyLoad::link_forces`, `tissue_lift::measure_the_forearm_moment_body_by_body`.
+  - **Next:** BR's rotation lever in full supination (`bremer2006`, data request 1.T25) decides whether the BR line's
+    wrap or the BR body is corrected (F1); then an ignored measured test of the bodies' levers (F5); ECRL's sign
+    (F3); the bodies' elbow shortfall (7.7 of the lines' 26.1 N·m at the curl's end), which also raises BA/BL.

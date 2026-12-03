@@ -5075,3 +5075,41 @@ Report: `reports/solve1-fewer-iterations.md`. Branch from `feature/accurate-arm-
 - **For the owner:** whether to measure a looser force tolerance (the 10 mN test controls the answer 300–900 times more finely than the curl reproduces itself); for the tissue lanes, the partly filled surface bricks behind most failed starts; for the GPU lanes, one covering pattern a step from the device contact's candidates.
 - **Checks** (merged): workspace (feature off) **1,590 passed, 65 failed, 158 ignored** on `60529a0a` (ST9's counts there), **1,609 / 83 / 158** after merging `134ba18b` (OM10's new `ackland_parts` the 18 more failures; the same measured-check targets; none reads the default solver items); CPU setup and 12 steps with `-predict-carry` 28 of 28 state files byte for byte (before the merge); clippy clean with and without `cuda`; WASM check clean; rustfmt clean; `arm_builder --check` and `--volume --check` pass; sources 2,658 ok; book built (the base's warnings); labcheck 113, 0 failed. after merging `5a612ca8` (T23) clippy clean and the defaults' test passing (workspace not run again). `elbow-curl.kenrun`, re-recorded by T23 on the old default, is now of the old path; not re-recorded here (the lead's step).
 - **Records:** roadmap ("Runs alongside", the P19/P20 item); `book-pass-numbers.md` "SOLVE1"; book `solving/fast-methods.md` "Carrying the free corners with the bones", `solving/two-runs.md` "Adopted in round SOLVE1", `solving/coupling.md` *What a step costs*. No new source (`nocedal-wright-2006`).
+
+## 2026-12-03 — Tissue round 25 (lane T): the forearm's moment body by body, against the lines and `ettema1998` (diagnostic)
+
+Lane T (`reports/tissue-round25.md`). Base `5a612ca8`, merged with `a630a095` (SOLVE1's `predict-carry` default,
+R55a) before the runs that count; own-mesh stage 11 not yet merged, so every number is for that default. 45 W,
+shared machine, CUDA back end for the runs (GPU shared with GPU5's runs; the machine suspended overnight mid-run);
+cargo `-j 2`; one build or run at a time; costs by counts. **Nothing in the default changed.**
+- **Built:** `BodyLoad::link_forces` (each body's own spatial forces on the links; the bodies' shares sum to the
+  tissue's joint forces, checked to 10⁻⁹), and the ignored measurement
+  `tissue_lift::measure_the_forearm_moment_body_by_body` (the recorded curl's end balanced by hand, body by body
+  against the lines, the controller's shares with each body's forearm error taken out; each body's lever about the
+  rotation at 85° and −78°, −30°, 0°, +30° against `ettema1998` and `haugstvedt2001`; why each body's lever
+  differs).
+- **The curl's end (110°, 78° of supination):** brachioradialis's body pronates +0.42 N·m against its line's
+  +0.86: **−0.44 N·m, the whole forearm error (−0.41)**; ECRL −0.15, PT −0.06; the two biceps heads +0.27 (the short
+  head pulls through the long head). Elbow: the bodies 7.7 against the lines' 26.1 N·m (the known shortfall).
+- **The shares:** the controller in that state with the balance's corrections gives BA/BL 1.48, BR/BL 1.06 (T23's
+  recording 1.49, 1.07); **with BR's forearm error taken out 1.30, 0.75** (ST8's held forearm 1.31, 0.76); with no
+  correction 1.23, 0.68. LS1's measured direction (`naito1998` supine: ≤ 1.20, ≤ 0.58) is lower than all three; the
+  rest is brachialis's capacity and the bodies' elbow shortfall.
+- **Levers against Ettema (85°):** BL, BS, BR and PT bodies inside or within 2.5 mm of the three arms at ±30° and
+  mid-prone, as their lines (BR body inside at all three but 0.2 mm; PT body 1.4–2.5 mm low, line 0.5–1.4 mm low).
+  ECRL's body supinates (−3.2 mm at 30° of supination) where its line (+2.5) and Ettema's two arms (+1.6) pronate.
+  At 78° of supination BR body +6.7 against line +10.2 mm: **unmeasured** there.
+- **Why (a second run, each end's resultant pull against a straight string between them):** BR's body pulls the
+  radius 10–13° off the string, along its 15 mm bound insertion patch (a string would give +13.9 mm at −78°, the
+  line +10.2, the body +6.7): its internal path at the insertion, not its ends. ECRL's body runs straight between
+  its ends (2–4°) and lacks the line's held wrap at the wrist (the retinaculum). PT and BL wrap the radius (145–152°
+  and 51–54° off a string). The levers repeat within 0.5 mm between runs with 1° and 2° turns.
+- **Fixes:** none built (no measured correction exists for what was found). Proposed: F1 BR's lever in full
+  supination (`bremer2006` full text) decides line or body; F3 ECRL's sign; F5 an ignored measured lever test once
+  F1 is decided. Controller's forearm stiffness untouched (R55a).
+- **Records:** chapters `muscle/load-sharing.md`, `tissue/muscle-3d.md`, `accuracy/disagreements.md`; book pass;
+  roadmap; `data-requests.md` 1.T25. No new sources.
+- **Checks:** workspace 1,610 passed, 83 failed, 159 ignored (T23's 1,610 / 83 / 158; +1 ignored, the new
+  measurement); `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,677 ok; clippy clean
+  (`biomech`, `biomech_arm`, `arm_builder`, `biomech_labs`, `kenoma_desktop`); book built; labcheck 113, 0 failed.
+  Not run: the levers at 60° and 110°; the why columns at 0° and +30°; the curl's end on own-mesh stage 11.
