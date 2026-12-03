@@ -1,0 +1,157 @@
+# Two back ends: CPU and CUDA
+
+**The question.** The desktop simulator can solve the arm's tissue on the computer's processor or, where an NVIDIA graphics card is present, partly on the card. What runs where, what travels between them, how alike are the two answers, and how is a run on the card judged when the two can never agree to the last digit?
+
+A **back end** is the part of the program that does a solve's arithmetic ([Solving many equations at once](linear-systems.md#on-the-cpu-or-on-the-gpu)). The simulator has two. The **CPU back end** is the reference: every result in this book was first made with it. The **CUDA back end** runs much of the same arithmetic on the card, through NVIDIA's CUDA platform. In the language of graphics programming the card is the **device** and the processor with its memory is the **host**; a small program the card runs on thousands of threads at once is a **kernel**.
+
+By the end you will be able to say which parts of a Newton iteration run on each, what crosses between them each iteration, which numbers the card reproduces to the last digit and which only to rounding (and why), how a whole run on the card is judged, how to switch the card on, and why it is not yet ten times faster.
+
+The measurements are from lanes GPU1 to GPU5, 30 November to 3 December 2026 (`reports/gpu1-cuda-solver.md` to `reports/gpu5-blocks-and-tolerance.md`). They were made on an Intel Core Ultra 9 275HX with 24 threads at 45 W, shared with other work, and an NVIDIA GeForce RTX 5090 Laptop GPU with 24 GB (GPU1, introduction).
+
+## One seam, two places
+
+The two back ends share everything above two functions. The Newton search, the line search, the stopping tests, the contact updates, the skeleton and the controller are one piece of code, and they see the same matrix type and the same evaluation whichever back end produced them.
+
+- **The factorisation** (`direct.rs`, `DirectSolver`): faer on the CPU ([faer 0.24](../appendix/sources.md#faer-0.24)), cuDSS on the card ([cuDSS 1.0](../appendix/sources.md#cudss-1.0)). Both are sparse Cholesky in 64-bit numbers, and both report a matrix that is not positive definite, which the search's shifts depend on.
+- **The evaluation** (`system.rs`, `System::evaluate_with`): the energy, the forces and the stiffness of a system of bodies. With the CUDA back end selected it goes to `system_device.rs`; below that seam the CPU code is untouched.
+
+Small systems stay on the CPU, where the card's fixed cost per call would exceed the whole job. A system is factorised on the card from 4,000 free coordinates and assembled there from 8,000 (`KENOMA_CUDA_MIN_UNKNOWNS` and `KENOMA_CUDA_ASSEMBLY_MIN_UNKNOWNS`; both thresholds are **judged**, GPU1 and GPU2). The arm's tissue is above both; the laboratories' and the unit tests' small systems stay on the CPU in either case (GPU1, section 4).
+
+## What runs where
+
+As of round GPU5, with the CUDA back end selected, for the arm's tissue:
+
+| Work | CPU back end | CUDA back end |
+|---|---|---|
+| Each sample point's deformation and fibre stretch | CPU, 8 threads | card |
+| The arm's fibre laws (muscle bellies, tendons) | CPU | card (GPU3); other fibre laws on the CPU |
+| Volume laws, one per brick or aggregate | CPU | CPU, from the card's volume ratios |
+| Each brick's energy, forces and 24 × 24 stiffness; the Prony laws | CPU | card (GPU2) |
+| Contact with the bones; muscles held apart against planes; the filler's tethers | CPU | card, with a short list of pressing points made on the CPU (GPU4) |
+| Sliding and bonded interfaces, Voigt viscosity, sheets, ties, weight, inertia | CPU | CPU |
+| Assembly and the reduction $E^\mathsf{T} K E$ | CPU | card (GPU2) |
+| The matrix between uses; its shifts; its product with a vector | CPU | kept on the card (GPU3); blocks between bodies too (GPU5) |
+| Analysis of each new pattern | CPU | layout on the CPU, analysis on the card |
+| Factorisation and solve | faer | cuDSS |
+| The search's logic, line-search decisions, contact updates, skeleton, controller | CPU | CPU |
+
+## One Newton iteration on the card
+
+What happens, in order, and what crosses the bus between host and device:
+
+1. **Positions up.** The new shape goes to the card.
+2. **Sample points.** A kernel works out each sample point's deformation, its volume ratio and its fibre stretch. The fibre laws are evaluated there too. The volume ratios come back, because the volume laws are still on the CPU.
+3. **Bricks.** A kernel gives each brick 64 threads, one for each pair of its eight corners, and forms its energy, forces and stiffness. Each corner's force is summed on the card; only one force per corner comes back.
+4. **Contact.** Kernels find each contact point's gap, pressure and energy, and send back one byte per point: does it press? The CPU lists the few hundred pressing points with the nodes each reaches, and the card sums their forces and blocks (GPU4).
+5. **The CPU's terms.** Meanwhile the CPU evaluates the terms still on it, above all the sliding interfaces, and sends their blocks up.
+6. **Assembly and reduction.** Kernels add every block into the matrix and fold the tied nodes onto the nodes they follow. The matrix stays on the card.
+7. **Shift and factorise.** The unshifted matrix is kept once; each try adds its shift there and cuDSS factorises. Only "did it factorise?" comes back.
+8. **Solve.** The right-hand side goes up and the step comes back, about 0.2 MB (GPU2, section 5).
+9. **Line search.** Each trial repeats steps 1 to 5 for forces only. The energies and forces come back so that the CPU can accept or reject the length.
+
+Measured with the back end's byte counters on the curl's setup and first 12 steps, an iteration moved about 24.3 MB up and 14.6 MB back on GPU5's model (section 1.4). What still comes back is what the CPU still computes from: the volume ratios and fibre stretches for its volume laws and Prony fibre branches, at every trial. Keeping the matrix on the card cut what came back from 21.1 to 6.6 MB an iteration (GPU3); contact on the card then sent the blocks between bodies back again, and GPU5 kept those on the card too. Neither change moved the time per iteration by more than about 1 % ([Making the solver efficient](efficiency.md#keeping-the-data-on-the-card)): the bus is not the bottleneck.
+
+## Determinism: the same run twice
+
+Each back end repeats itself exactly. Run twice on the same machine, the same back end writes the same files to the last digit.
+
+- **On the CPU**, threads each form their own part and the parts are added in a fixed order. Three CPU runs of the curl's setup and first 12 steps were identical (GPU1, introduction).
+- **On the card**, nothing is added with atomic operations, whose order depends on which thread arrives first. Every sum is a gather, one thread per entry, adding its parts in a fixed order, and cuDSS runs in its deterministic mode (GPU1, section 1.3; GPU2, section 1.2). Builds of the GPU path that differed only by an exact rearrangement wrote the same 28 state files of the curl's first 12 steps (GPU2, section 2.2).
+
+**The CPU path is unchanged by the CUDA code.** Every GPU lane built the simulator with and without the `cuda` feature, and with it but the CPU selected, and compared the curl's setup and first 12 steps with the base's own binary: 28 of 28 state files the same to the last byte (GPU1, section 2.1; GPU2, section 2.2; GPU3, section 4.2; GPU4, section 5; GPU5, section 6).
+
+## The two back ends against each other
+
+The card was written to repeat the CPU's arithmetic: every sum in the CPU's order where the design allows, in 64-bit numbers, and compiled without **fused multiply-adds**, which would round a product and a sum once instead of twice (`--fmad=false`; [NVRTC 13.2](../appendix/sources.md#nvrtc-13.2)). Each piece was then compared with its CPU form, in tests that need the card and pass, saying why, on a machine without one.
+
+| Piece | Agreement with the CPU | Why not exact, where it is not | Round, test |
+|---|---|---|---|
+| Shifting the matrix on the card | to the last digit | | GPU2, `a_shift_on_the_device_is_the_shift_on_the_host` |
+| The matrix kept on the card: products, largest diagonal, shifts | to the last digit | | GPU3, `resident_operations` |
+| Blocks between bodies kept on the card | to the last digit | | GPU5, `tissue_cuda_outside` |
+| Contact with the bones; muscles against planes | to the last digit: energy, every force, every block | | GPU4, `tissue_cuda_contact` |
+| The filler's tethers | forces within 1.0 × 10⁻¹⁶ of the largest, blocks within 1.6 × 10⁻¹⁶ | the card's `tanh`, `exp` and `log1p` | GPU4 |
+| The arm's fibre laws | energy equal; forces within 6.9 × 10⁻¹⁶, stiffness within 3.6 × 10⁻¹⁶ of the largest | the card's `exp`, `sinh`, `log1p`, `hypot` | GPU3, `the_gpu_evaluates_the_belly_and_tendon_laws_as_the_cpu_does` |
+| One evaluation of a muscle bar's bricks | energy equal; forces within 8.3 × 10⁻¹⁷, stiffness within 1.3 × 10⁻¹⁴ of the largest | the card's own fixed order of sums; the Prony stiffness's central differences multiply a rounding difference about 10⁶-fold | GPU2, `tissue_cuda_bricks` |
+| Contact blocks spread over the free nodes | within 10⁻¹⁴, relative | each point's block is spread on its own, where the CPU spreads their sum | GPU4 |
+| One linear solve, cuDSS against faer | 1.0 to 3.1 × 10⁻¹³, relative | each library eliminates in its own order | GPU1, section 2.2 |
+
+The functions `tanh`, `exp`, `log1p` and their kin are worked out on the card by NVIDIA's own routines and on the CPU by the system's maths library. Each is accurate, but they may differ in the last binary digit, one **unit in the last place** (GPU3, section 1.2; GPU4, section 2.3). Every other operation of these kernels repeats the Rust's, in its order. So the laws that call such functions agree to that digit, and the rest to the digit.
+
+Where agreement is not exact, the tests assert a bound well above what was found and well below anything that matters: 10⁻¹¹ of the largest entry for the bricks (10⁻¹⁰ with the Prony laws), 10⁻¹³ for the tethers, 10⁻¹² for the spread blocks.
+
+## Judging a whole run
+
+A difference of 10⁻¹⁶ in one evaluation does not stay that small over a curl. The searches stop at slightly different shapes, the paths part, and by the settling the two runs differ by tenths of a degree, exactly as two CPU runs do when one solver constant is changed by one part in 10⁵ ([When two runs disagree](two-runs.md)). So a run on the card is not judged frame by frame against the CPU's. It is judged against the CPU's own spread, measured on the same base: a second CPU run with the shift changed from 100 to 100.001 N/m, which is physically nothing.
+
+Largest differences over the curl's 35 frames (elbow angle; joint moment; any muscle's pull; any activation):
+
+| Round, base | The card against the CPU | The CPU against itself |
+|---|---|---|
+| GPU1, factorisation on the card | 0.43°; 0.46 N·m; 21.6 N; 0.043 | 0.37°; 0.85 N·m; 27.5 N; 0.060 |
+| GPU2, assembly on the card | 0.70°; 0.85 N·m; 42.7 N; 0.095 | 0.83°; 0.95 N·m; 36.9 N; 0.086 |
+| GPU3, matrix kept on the card | 0.61°; 0.60 N·m; 40.3 N; 0.037 | 0.41°; 0.64 N·m; 45.2 N; 0.047 |
+| GPU4, contact on the card | 0.27°; 0.43 N·m; 30.6 N; 0.035 | 0.44°; 0.50 N·m; 30.3 N; 0.047 |
+| SOLVE1, the new default | 0.89°; 1.42 N·m; 36.5 N; 0.107 | 1.06°; 1.16 N·m; 27.7 N; 0.067 |
+
+On every base the card's run differs from the CPU's by about as much as the CPU's two runs differ from each other: sometimes a little more on one measure, sometimes less. In SOLVE1's row both numbers are against the one new CPU run that left the others for a quarter of a second in the settling; against the old default's runs the card's new run lay 0.14 to 0.44° away (SOLVE1, section 3). Every card run met the curl's claim, closed its work balance to 0.0001 J and closed its energy ledger within the CPU runs' range. With two CPU runs a side the band is not calibrated, so "within the spread" is a **judgement**, not a pass.
+
+**A contact check that failed on the card.** GPU3's two card runs pressed one kept pair of muscles 1.23 mm into each other, over the 1 mm limit, where both its CPU runs passed. GPU4 traced it (section 1): that check can be exceeded only when the contact pressure updates stall, and they stall on whichever path meets a point held between two faces of an edge. Over four bases the CPU failed it in 2 of 7 runs (1.30 and 1.04 mm) and the card in 2 of 7, and the same card arithmetic read 0.91 mm with the shift changed by 10⁻⁵. Nothing was loosened.
+
+## Small and ill-conditioned systems
+
+Forced onto the card below its thresholds (`KENOMA_CUDA_MIN_UNKNOWNS=0`), the workspace's tests gave three more failures than on the CPU (GPU1, section 4):
+
+- **A tiny ringing block** must reach 2 × 10⁻¹¹ N and stalled near 10⁻⁸ N. Its matrices are not ill-conditioned (condition numbers 4 × 10³ to 7.6 × 10⁴; GPU3, section 3). The tolerance is an absolute force at the level of its forces' own rounding.
+- **A strip thinner than its cubes** is genuinely ill-conditioned: condition numbers 4.0 × 10⁷ to 2.8 × 10¹⁰ (GPU3, section 3).
+- **One test pins the CPU's own count** of Newton steps, a property of one back end's path.
+
+A fourth, a 1,770-node interface asked for forces of 10⁻¹⁰ N under a penalty of 10⁹ Pa/m, stalled at 5.8 × 10⁻⁹ N with the card's assembly; the assembly's own threshold keeps it on the CPU (GPU2, section 4). None of these tests was loosened. The arm's tolerance, 10 mN, is nine orders of magnitude looser, and its matrices are larger and better conditioned (**judgement**, GPU1).
+
+## Switching it on
+
+- **Building.** The CUDA back end is behind the feature `cuda` of the crates `biomech` and `kenoma_desktop`, off by default. Without it the crate `biomech_cuda` is a stub whose every function reports that it was not built, and the workspace, the continuous-integration build and the WebAssembly build of the laboratories compile exactly as before. The build needs no CUDA toolkit: the libraries are loaded when the program runs ([cudarc 0.19](../appendix/sources.md#cudarc-0.19)).
+- **Installing the libraries.** `tools/cuda/install.sh` fetches the pinned CUDA 13.2 libraries (the runtime, cuBLAS, NVRTC and cuDSS) from NVIDIA's own Python packages, checks each against its recorded checksum, and puts them in the checkout's git-ignored `.tools/`, about 0.8 GB, without administrator rights (GPU1, section 1.1). They are NVIDIA's proprietary libraries. They are never copied into the repository, which stays under its own open licence.
+- **Choosing it.** `KENOMA_SOLVER=cuda` chooses the card for a run without a window; `cpu` is the default. The desktop application's header has a **Solver** choice beside the theme: "CPU (faer)" or "GPU (CUDA, cuDSS)". Where the card or the libraries are missing the GPU entry is greyed out, with the reason shown on hover. Asking for CUDA where it cannot run prints the reason once and stays on the CPU (GPU1, sections 1.1 and 4).
+- **The kernels.** The card's own kernels are compiled once per run by NVRTC 13.2 into machine code for this card's generation (compute capability 12.0), in 64-bit numbers (GPU2, section 1.2).
+- **Switches for comparison.** Each later round left a switch that restores the path before it: `KENOMA_CUDA_ASSEMBLY=off`, `KENOMA_CUDA_RESIDENT=off`, `KENOMA_CUDA_FIBRES=off`, `KENOMA_CUDA_CONTACT=off`, `KENOMA_CUDA_OUTSIDE=host`. `KENOMA_CUDA_PRECISION=mixed` gives the 32-bit factor that [Making the solver efficient](efficiency.md#what-was-tried-and-did-not-help) found slower.
+
+**Why 64 bits on a games card.** The card does 64-bit arithmetic at a sixty-first of its 32-bit rate: 0.75 against 46 trillion operations a second, measured (GPU1, section 1.3). It still factorises in 64 bits, because a 32-bit factor would decide the shift's "is it positive definite?" on 32-bit pivots, and because the curl's matrices are too badly conditioned for 32 bits to pay (GPU3, section 5).
+
+## Practical limits
+
+- **Suspending the computer.** A CUDA context, the card's record of a program's memory and kernels, is not expected to survive the computer being put to sleep reliably; the program may resume with its device lost or stalled. Lane GPU5 judged this the likely reason a GPU run seemed to hang for 86 minutes on 2 December, without proving it (section 4). Another GPU run of tissue round 25 did finish across a night's suspend (`reports/tissue-round25.md`, checks). So the advice is GPU5's: restart a long GPU run after a suspend, rather than trust it.
+- **Memory.** A curl on the card used about 2.5 GB of the card's memory (tissue round 25).
+- **The host still matters.** Every iteration on the card needs the CPU for its remaining terms and decisions. On a busy machine that share grows, and wall times on the card moved by a quarter with the machine's load, more than anything one round changed (GPU3, section 6).
+
+## The bottleneck now
+
+The card is mostly waiting. While a default curl with GPU5's two covering options ran on the card on 2–3 December, NVIDIA's monitor showed the program keeping the card's processors busy 7 to 26 % of the time, and the lead saw 1 to 3 % at another moment. Over 33 minutes, the program's main CPU thread used 14 minutes of processor time and one worker thread 8; the others 1.3 to 1.7 each (GPU5, section 5.3). **The card waits for the CPU.**
+
+What the CPU is doing is above all the sliding and bonded interfaces between muscles, whose closest points are found at every evaluation. They took 25.5 s of the 26.3 s of the CPU's terms on the first balance, and the CPU's terms take 130 to 165 ms of a 365 to 410 ms iteration on the card: about a third of it, more than everything on the card together (GPU5, section 5.2). A ten-times speed-up would need an iteration of about 60 ms, half of what those terms alone now take.
+
+The plan the reports leave, in order (GPU5, section 5.4; GPU4, section 6; GPU2, section 5):
+
+1. **The sliding interfaces on the card**: their laws and their closest points. The tethered law is already there.
+2. **The CPU's other serial work**: the list of pressing contact points, the spreading and sorting of the CPU's blocks, the volume laws and Prony fibre branches still on the CPU, and the copies they need at every trial.
+3. **Then fewer iterations and cheaper bricks**: the brick kernels take 70 to 80 ms an iteration.
+4. **The checks a speed-up waits for**: a whole GPU curl with GPU5's covering options, the looser force tolerance's five curls, and a calibrated band of 6 to 8 default runs.
+
+Rounds GPU6 and SOLVE2 were at work on this when this page was written.
+
+## What this page leaves out
+
+- **Other cards.** Every number here is from one laptop card of one generation. Nothing was written for that generation's special instructions: the work is 64-bit, and each brick's share is limited by the time its many small steps take, not by the arithmetic (**judgement**, GPU2, section 1.2).
+- **The browser.** The book's laboratories run on the CPU in WebAssembly, by conjugate gradients, and have no CUDA back end.
+- **A profile of the card.** The profiler installed on this machine could not read its own traces, so the times here are from the back end's own counters and timers (GPU2, section 5).
+
+## Summary
+
+- The two back ends share the search, the tests and the physics' code above two seams: the factorisation (faer or cuDSS) and the evaluation of a system. Small systems stay on the CPU.
+- On the card run the bricks, the arm's fibre laws, the Prony laws, the contact with bones and between muscles, the assembly, the reduction, the shifts, the factorisation and the matrix between uses. On the CPU stay the volume laws, the sliding interfaces and the other terms, and every decision of the search.
+- Each back end repeats itself to the last digit. The CPU path is unchanged, byte for byte, by the CUDA code.
+- The card's pieces equal the CPU's to the last digit, except where the card's `tanh`, `exp`, `log1p` and kin differ by one unit in the last place, where its order of sums differs, and in the factorisation (10⁻¹³). A whole run then takes another path and is judged against the CPU's own spread, which on every base it matched.
+- The back end is off by default, behind the `cuda` feature, chosen by `KENOMA_SOLVER` or the Solver choice in the desktop's header; NVIDIA's libraries are installed apart and never committed. Restart a long GPU run after a suspend.
+- As of 3 December 2026 the card is busy 7–26 % of the time: it waits for the CPU's sliding interfaces, a third of each iteration. Moving them is the next step.
+
+**Next:** the book turns to the surfaces that bodies meet on, beginning with the triangles they are drawn with: [Even triangles](../interfaces/remeshing.md).
