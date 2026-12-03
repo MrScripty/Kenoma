@@ -77,7 +77,9 @@
 
 use nalgebra::{Matrix3, SMatrix, Vector3};
 
-use super::material::{isochoric_response, FibreLaw, FibreResponse, MaterialError, Stiffness};
+use super::material::{
+    isochoric_response_with, FibreLaw, FibreResponse, MaterialError, Stiffness,
+};
 use super::solid::{Curvature, Solid, SolidError};
 use super::sparse::BlockMatrix;
 use super::system::EnergyTerm;
@@ -212,7 +214,7 @@ pub fn matrix_response(
     with_stiffness: bool,
 ) -> Result<(f64, Matrix3<f64>, Option<Stiffness>), MaterialError> {
     let r = shape.transverse_ratio;
-    let iso = isochoric_response(f, scale * r, None)?;
+    let iso = isochoric_response_with(f, scale * r, None, with_stiffness)?;
     let mut energy = iso.energy;
     let mut stress = iso.stress;
     let mut stiffness = with_stiffness.then_some(iso.stiffness);
@@ -999,8 +1001,9 @@ impl ViscoelasticBody<'_> {
                     scale: self.step.fibre_scale,
                     linear: self.step.fibre_linear.get(p).copied().unwrap_or(0.0),
                 };
-                let response = isochoric_response(&f, 0.0, Some((&element.fibre, &scaled, 0.0)))
-                    .map_err(wrap(index))?;
+                let response =
+                    isochoric_response_with(&f, 0.0, Some((&element.fibre, &scaled, 0.0)), with)
+                        .map_err(wrap(index))?;
                 out.energy += volumes[g] * response.energy;
                 add_point(
                     &mut out,

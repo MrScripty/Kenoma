@@ -59,9 +59,14 @@ pub(crate) enum Counter {
     /// Round SOLVE1: attempts made again with a larger shift after a short
     /// line search found no step ([`super::economy::EconomyOptions::retry`]).
     Retries,
+    /// Round SOLVE2: shifted factorisations not made because a bound on
+    /// the stiffness's lowest eigenvalue ruled their shifts out, and the
+    /// solves that found the bounds ([`super::shift_ladder`]).
+    ShiftsRuledOut,
+    CertificateSolves,
 }
 
-const COUNTERS: usize = 21;
+const COUNTERS: usize = 23;
 
 static COUNTS: [AtomicU64; COUNTERS] = [const { AtomicU64::new(0) }; COUNTERS];
 
@@ -117,6 +122,8 @@ pub struct Counts {
     pub inverted_trials: u64,
     pub start_failures: u64,
     pub retries: u64,
+    pub shifts_ruled_out: u64,
+    pub certificate_solves: u64,
 }
 
 /// The counts now.
@@ -144,6 +151,8 @@ pub fn snapshot() -> Counts {
         inverted_trials: read(Counter::InvertedTrials),
         start_failures: read(Counter::StartFailures),
         retries: read(Counter::Retries),
+        shifts_ruled_out: read(Counter::ShiftsRuledOut),
+        certificate_solves: read(Counter::CertificateSolves),
     }
 }
 
@@ -172,6 +181,8 @@ impl Counts {
             inverted_trials: self.inverted_trials - earlier.inverted_trials,
             start_failures: self.start_failures - earlier.start_failures,
             retries: self.retries - earlier.retries,
+            shifts_ruled_out: self.shifts_ruled_out - earlier.shifts_ruled_out,
+            certificate_solves: self.certificate_solves - earlier.certificate_solves,
         }
     }
 }
@@ -184,7 +195,8 @@ impl std::fmt::Display for Counts {
              tried {} (failed {}, steps {}), reused steps {}, assemblies {}, positive {}, \
              force-only evaluations {}, line-search trials {} (inside out {}), analyses {}, \
              factorisations {} in {:.2} s; assemblies {:.2} s, line-search trials {:.2} s; \
-             searches failed at their start {}, attempts made again with a larger shift {}",
+             searches failed at their start {}, attempts made again with a larger shift {}; \
+             shifts ruled out without a factorisation {} (certificate solves {})",
             self.searches,
             self.iterations,
             self.exact_attempts,
@@ -206,6 +218,8 @@ impl std::fmt::Display for Counts {
             self.trial_nanos as f64 * 1e-9,
             self.start_failures,
             self.retries,
+            self.shifts_ruled_out,
+            self.certificate_solves,
         )
     }
 }

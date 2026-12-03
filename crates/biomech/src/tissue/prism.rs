@@ -23,7 +23,7 @@
 
 use nalgebra::{Matrix3, SMatrix, SVector, Vector3};
 
-use super::material::{isochoric_response, MaterialError};
+use super::material::{isochoric_response_with, MaterialError};
 use super::solid::{Curvature, SolidError};
 use super::sparse::BlockMatrix;
 use super::system::EnergyTerm;
@@ -157,7 +157,7 @@ impl Wedge {
             for (corner, grad) in x.iter().zip(grads) {
                 f += corner * grad.transpose();
             }
-            let point = isochoric_response(&f, shear, None)?;
+            let point = isochoric_response_with(&f, shear, None, with_hessian)?;
             let j = point.volume_ratio;
             let h = f
                 .try_inverse()
