@@ -79,6 +79,8 @@ This is a **path choice**. The shift changes the matrix the step is solved with,
 
 The price is paid in work. On the 2 kg curl, 57 % of the shifted factorisations failed and were tried again, about 2.2 factorisations an iteration (SOLVE1, section 1.2).
 
+**Skipping shifts that cannot work** (SOLVE2, an option named `shift-certify`, off by default). A shifted matrix $K + \sigma I$ factorises exactly when $\sigma$ is larger than minus the lowest eigenvalue of $K$, so which try succeeds is decided by that one number. Any vector $x$ gives an upper bound on it, the **Rayleigh quotient** $x^\mathsf{T} K x / x^\mathsf{T} x$ ([Golub and Van Loan 2013](../appendix/sources.md#golub-van-loan-2013)). Before factorising, the search improves the last iteration's estimate of the lowest mode with a few cheap steps (each one product with $K$ and one solve with the last factor; [Knyazev 2001](../appendix/sources.md#knyazev-2001)) and skips every shift the bound proves too small, with a margin far above rounding. The shift taken is the same, so the step is the same to the last bit: the setup and 12 steps of the curl wrote the same 28 state files, byte for byte, with 0.76 of the factorisations and half the failed ones (SOLVE2, section 1.3). This is an **exact rewriting**.
+
 ## The line search
 
 A Newton step can still overshoot. The code tries the full step, then halves it, up to 40 times, and accepts the first length at which two things hold. The potential must have fallen by at least 10⁻⁴ of what the slope promised for that length, the **sufficient-decrease** test ([Boyd and Vandenberghe 2004, section 9.2](../appendix/sources.md#boyd-vandenberghe-2004)). And no brick may be turned inside out.
