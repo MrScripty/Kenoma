@@ -33,3 +33,60 @@ The host's terms (thread time, `KENOMA_CUDA_TERM_PROFILE`): **`SharedInterface` 
 **Utilisation** (645 samples over the run): the GPU busy (`utilization.gpu`) 30 % on average; the process used 814 CPU-seconds in 668 s of wall time, **1.2 cores on average**, with 2.5 threads running at a sample on average.
 
 **Which interfaces.** The nine `SharedInterface` terms an evaluation are not the filler's tethers (those run on the device since GPU4) but **the deep fascia's slides** (`tissue_fascia.rs`, `CoupledTissue::add_slide`): its nodes held without friction against each muscle they lie on (`InterfaceLaw::Touching`, on held pairings renewed at the start of each solve) and bonded where the fascia is attached (`InterfaceLaw::Bonded`). A bonded slide has no held pairings, so on the host each of its evaluations builds the muscle's surface tree and winding tree and finds every point's closest point, only to add zero forces through it: the bond acts through the anchor alone. (GPU5's report and the book's `back-ends.md` call them "the sliding and bonded interfaces between muscles"; they are the fascia's.)
+
+**After the fascia moved (an intermediate build, `gpu6a`).** With the bonded and held frictionless slides on the device, one `SharedInterface` an evaluation was left on the host, and it took as long as the nine had (25 ms an evaluation, 195 s over the run): a pair law held by **a sliding interface on held pairings** (`InterfaceLaw::Sliding` with the loose tissue's saturating shear; `KENOMA_CUDA_TERM_PROFILE` now names each interface's law and pairing). The eight fascia slides had cost under a second together. So the third of an iteration was one term, which is why eight threads did not share it.
+
+## 2. `SharedInterface` on the device (task 2)
+
+Every law on held pairings now runs on the device, as items of GPU4's tether terms (`kernels/contact.cu` `tether_items`, `biomech_cuda` `AnchorLaw`, `device_contact.rs`):
+
+| Law (`InterfaceLaw`) | Items a point | Acts through | Presses |
+|---|---|---|---|
+| Tethered (GPU4) | the saturating shear | the anchor | always |
+| **Bonded** | `½ k A |r|²`, block `k A I` | the anchor | always |
+| **Touching, held** | `½ k A min(0, g − g₀)²`, block `n nᵀ k A` | the held closest point | while `g < g₀` (a byte a point comes back) |
+| **Sliding, free, held** | the tied normal `½ k A (g − g₀)²` | the held closest point | always |
+| **Sliding, saturating, held** | the tied normal's force and block; then the shear, with the point's whole energy and the anchor's slope formed as the CPU forms it (`(n k A (g − g₀) + r A φ′/s) − n k A (g − g₀)`) | held point; anchor | always |
+| Sliding, unpaired point | the shear alone | the anchor | always |
+
+Each item's gap is read against its held plane, so no closest point is searched on the device. The laws whose closest point is searched inside the energy (`held` `None`: the membranous layer's `searched` options, staged and off) stay on the host. `EnergyTerm::kind` of `SharedInterface` now names the law and pairing for the term profile. `KENOMA_CUDA_SLIDES=off` keeps every law but the tether on the host (the base's path). The CPU path is untouched: `SharedInterface::held_shares` (new) and the `kind` names are read only by the CUDA back end and the profile.
+
+**Equivalence, term by term** (`tests/tissue_cuda_contact.rs`, extended: B's points against A's surface paired at rest, held at rest, the nodes shaken by 0.2 mm; the exact and the positive curvature; untied, and with A's outer nodes tied):
+
+| Term | Energy | Forces | Blocks |
+|---|---|---|---|
+| Bonded | bit for bit | bit for bit | bit for bit (6,188 blocks) |
+| Touching, held | bit for bit | bit for bit | bit for bit (4,985 blocks) |
+| Sliding, free, held | bit for bit | bit for bit | bit for bit (6,188 blocks) |
+| Sliding, loose, held, every seventh point unpaired | bit for bit in this case | within 6.9 × 10⁻¹⁹ of the largest | within 1.4 × 10⁻¹⁶ of the largest |
+| Tied (all four) | as above | as above | `uᵀ K u` of the CPU's full matrix and the device's spread one within 10⁻¹⁴ relative (asserted 10⁻¹²) |
+
+The loose sliding law is held to the tether's bound (10⁻¹³ of the largest): its shear uses the device's `tanh`, `exp` and `log1p`, and its two items add the tied normal's block before the shear's where the CPU adds the shear's first.
+
+## 3. The other host-serial work (task 3)
+
+- **The contact plan** (`HostContacts::plan`) is now the largest host item. With every interface point on the device an evaluation plans about 6,900 items (813 before), and the plan is made again whenever any item starts or stops pressing. Timed (`contact plans` in the phases line) on the first balance: 11.0 ms an evaluation. The plan's rows are now laid out by a counting sort, which keeps their order (the stable sort's): 8.2 ms (the row layout 5.5 ms before, 3.3 after). Measured, no gain: the pattern's slot lookups moved into the per-row parallel pass (reverted).
+- **Not done:** the per-step planning (held planes 10.6–12.7 s, pressure updates 16–19 s over the run: 3–4 % of it) and the Newton bookkeeping are small beside the evaluation. The remaining host terms (Voigt viscosity 19–44 s, the sheets 6–7 s) are evaluated in groups on eight threads, but their blocks go into each group's matrix outside its pattern (`BlockMatrix` extra blocks), which is serial in each group **(judgement, from the term profile's 40 million new blocks for Voigt)**. No host and device work was overlapped: each device stage the host waits on is followed by work that reads its result.
+
+## 4. The result (task 4)
+
+The setup and 12 steps (`solver_cost.rs`, `TISSUE_PATH=near`), GPU, one after the other on the same machine at loads 5–14 (45 W). `base-gpu`: the lane's base `59b44582` (GPU4, SOLVE1, T25). `gpu6e`: this lane's final build, merged with GPU5 (the blocks between bodies on the device, on by default) and W10. The two runs take different paths, as any change in the order of sums does, so per-iteration figures are the comparison.
+
+| | Base (`59b44582`) | **GPU6** |
+|---|---|---|
+| Newton iterations: first balance, turning, 12 steps | 337, 487, 1,199 | 347, 508, 955 |
+| Whole run | 669.7 s | **398.6 s** |
+| Per iteration: first balance, turning, steps | 200, 274, 389 ms | **132, 220, 251 ms** |
+| Per iteration over the run | 331 ms | **220 ms (0.66)** |
+| Evaluations on the device (whole run) | 494.6 s, 10,515 | 251.9 s, 8,669 |
+| The host's work after the bricks' responses (host terms, sums) | 275.6 s | 33.7 s |
+| The host's work before them (contact stage and its plan, laws) | 37.1 s | 83.8 s (plans 38.8 s) |
+| Host terms' thread time: `SharedInterface`; Voigt; sheets | 234.4; 44.4; 7.2 s | **0**; 18.9; 5.5 s |
+| Brick and Prony responses on the device | 104.4 s | 106.3 s |
+| Factorisations on the device; analyses | 61.9 s; 18.1 s | 64.2 s; 19.1 s |
+| Contact items pressing per evaluation | 813 | 6,887 |
+| Copied up; back (whole run) | 47.4; 33.2 GB | 50.0; 18.5 GB |
+| **GPU busy (`utilization.gpu`, mean of 1 s samples)** | **30 %** | **66 %** |
+| Process CPU time over wall time | 1.22 cores | 1.26 cores |
+
+**Reading.** The host's terms fell from 41 % of the run's wall time to 8 %, and the GPU is busy about two thirds of the time instead of a third. An iteration is a third shorter over the run, and 35 % shorter in the 12 steps (251 against 389 ms). Where an iteration of the steps now goes (whole-run phases spread over the iterations, **judgement**): the contact stage about 40 ms (its plan 20 ms), the device's brick responses 59 ms, factorisations and analyses 46 ms, the host's terms and sums 19 ms, held planes and pressure updates 15 ms.
