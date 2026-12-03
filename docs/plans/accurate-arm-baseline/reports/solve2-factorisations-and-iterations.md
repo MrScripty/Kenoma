@@ -1,0 +1,115 @@
+# SOLVE2: fewer failed factorisations, cheaper trials, and where an assembly's time goes
+
+Lane SOLVE2, 2026-12-03, on branch `worktree-agent-a62a56034acef2e86` from `feature/accurate-arm-baseline` at `59b44582` (tissue round 25), merged with `309fad07` (GPU5 and book W10) during the lane. This lane owns the Newton code, the line search and the factorisation's positive-definiteness shifts; it did not touch `SharedInterface`, the GPU host path or `direct/gpu.rs`.
+
+**Labels.** *Measured* numbers come from this lane's runs (logs and state files in the worktree's `target/solve2/`, not committed). **(judgement)** marks a reading no single number decides.
+
+**Machine.** Intel Core Ultra 9 275HX (24 threads) at the owner's **45 W** CPU limit; NVIDIA GeForce RTX 5090 Laptop GPU. Every run: `RAYON_NUM_THREADS=8`, `nice -n 10`, the `measure` profile with `biomech/parallel,biomech/cuda`, cargo `-j 2`, one build, test or run at a time. The machine was shared with another repository's builds and with lane GPU6 (load average 6–34 on 24 threads during the runs), so costs are compared by counts; wall times are quoted with that warning only.
+
+The measurement throughout is `solver_cost.rs` `measure_the_curl_setup_and_its_first_steps` (the default curl's first balance, the turn to 20° and its first 12 steps of 5 ms) on the CPU, with `SOLVER_DUMP` writing the 28 state files of the setup and steps, compared byte for byte.
+
+## Summary
+
+- **Task 1, failed factorisations: a certified shift ladder (`shift-certify`), the same rung bit for bit.** The Levenberg–Marquardt search tries `K + σᵢI` for four rungs and takes the first that factorises, so the rung is fixed by the stiffness's lowest eigenvalue. Before factorising, the new search bounds that eigenvalue from above by the Rayleigh quotient of an approximate lowest mode (a few preconditioned LOBPCG steps from the last iteration's mode, the last iteration's factor as preconditioner) and skips every rung the bound proves cannot factorise. The rung taken is the plain search's, so the step is identical: **the setup and 12 steps write the base's 28 state files byte for byte.** Over the setup and 12 steps (CPU): **factorisations 3,455 against 4,562 (0.76), failed factorisations 1,144 against 2,251 (0.51)**; in the 12 curl steps alone 1,675 against 2,428 (0.69), failed 480 against 1,233 (0.39). Iterations, assemblies and line-search trials are unchanged, as they must be. The bound costs about 3 solves and 4 products with the stiffness an iteration.
+- **A first form that did not pay** (section 1.2): predicting the rung from the last iteration and ruling out rungs below a factorised one by Lanczos steps on its inverse made more factorisations than it saved (764 against 732 on the first balance), because the rung taken barely depends on the last iteration's (a trace of 353 iterations: the transitions between rungs are close to random). Replaced, not kept.
+- **Task 2, trials without the stiffness.** Each line-search trial evaluated every Gauss point's 9 × 9 material stiffness and threw it away. The material laws now form it only when the stiffness is wanted (`isochoric_response_with`; the brick, the Prony matrix and the wedge); energy and forces are the same bit for bit (a new test, and the 28 state files).
+- **Where an assembly's time goes** (new `KENOMA_TERM_PROFILE=1`, the CPU's first balance): **the 20 sliding interfaces (`SharedInterface`) take 41 % of the evaluation time, 4.65 ms each with the stiffness against 0.23 ms without**; the bricks 18 % (40 ms an assembly), the Prony matrix 12 % (28 ms). The interfaces are lane GPU6's (section 3, a finding for that lane).
+- **Not done** (section 4): task 3 (the large-move steps and the failed starts at partly filled bricks) and task 4 (expression contraction and specialised material laws) — the machine's outage came first.
+
+## 1. Failed factorisations (task 1)
+
+### 1.1 The rung is fixed by the lowest eigenvalue
+
+With `lm=100` each iteration factorises `K + σᵢI` for the rungs `σᵢ = 100 N/m × (|r|/|r₀|) × b × 4ⁱ`, `i = 0…3`, `b` a quarter of the last raise that worked (at least 1), and takes the first that factorises; when none does it falls back to the repaired stiffness. `K + σI` is positive definite exactly when `σ > −λ_min(K)` (on the free coordinates), so the rung is the smallest `σᵢ` above `−λ_min(K)`.
+
+Base counts (CPU, setup and 12 steps):
+
+| Phase | Iterations | Shifted tries (failed) | Positive steps | Factorisations |
+|---|---|---|---|---|
+| First balance | 361 | 724 (371) | 8 | 732 |
+| Turn to 20° | 589 | 1,200 (647) | 53 | 1,402 |
+| 12 steps | 1,110 | 2,267 (1,233) | 82 | 2,428 |
+
+A trace of the first balance (a temporary print, removed) gave the rung taken in the 353 iterations that found one: rung 0 in 127, rung 1 in 131, rung 2 in 77, rung 3 in 18 (and 8 positive steps after four failures). Consecutive iterations' rungs are close to independent (for example after rung 0 the next was 0, 1, 2, 3 in 36, 43, 39 and 9 iterations): the force ratio that scales the shift and the lowest eigenvalue both move by factors of several between iterations.
+
+### 1.2 First form: predict and certify from above (replaced)
+
+The first form predicted the rung from the last iteration's bound, factorised there, and ruled out the rung below by Lanczos steps on the factor's inverse (the largest Ritz value `θ` of `A⁻¹` bounds `λ_min(K) ≤ 1/θ − σⱼ`). With rungs uncorrelated from one iteration to the next the predictions overshot as often as not; each overshoot cost a factorisation that a lower rung then superseded. First balance: 756 tries, 242 failed, 161 successes superseded, **764 factorisations against 732**, 1,602 solves for the bounds. The state files were the base's (the first balance's two, byte for byte), but the form was replaced.
+
+### 1.3 The form kept: rule out from below before factorising
+
+`shift_ladder.rs`. For any vector `x` on the free coordinates the Rayleigh quotient `ρ(x) = xᵀKx/xᵀx` is at least `λ_min(K)` (`golub-van-loan-2013`, the Courant–Fischer characterisation). So any rung with `σᵢ ≤ −ρ(x)` cannot factorise, whatever `x` is; a good `x` rules out more. Each iteration:
+
+1. starts from the last iteration's approximate lowest mode (kept across iterations and searches; the first time a fixed pseudo-random vector);
+2. takes up to four steps of LOBPCG with one vector (`knyazev-2001`): the residual `Kx − ρx` preconditioned by the last iteration's factor (a factor of a nearby shifted stiffness, kept by the search already), Rayleigh–Ritz on the iterate, that direction and the last step's; one product with `K` and one solve a step; stops when `ρ` moves by under 1 %;
+3. skips every rung with `σᵢ + ρ ≤ −(10⁻³σᵢ + 10⁻¹⁰ max diag K)` — the margin well above the rounding a Cholesky factorisation's decision is subject to (about `n u ‖K‖`, 3 × 10⁻¹² of the largest diagonal for 25,000 unknowns), so that a rung skipped is one the factorisation would also have rejected;
+4. tries the remaining rungs in order, as before.
+
+The rung taken is therefore the plain search's, and with it the factor and the step: nothing downstream can tell the two apart. An iteration whose bound rules out all four rungs goes to the repaired stiffness without a factorisation, as the plain search does after four failed ones.
+
+**The answer, held bit for bit.** With `shift-certify` the setup and 12 steps write **28 of 28 state files byte for byte** as the base's binary (runs `new2`, `new3`; the base binary built from `59b44582`, the new from this branch with GPU5 merged, whose CPU path GPU5 recorded as byte for byte unchanged).
+
+**Counts** (CPU, `new2`: the first version of the bound, three products a step; `new3`: one product a step):
+
+| Phase | Base: factorisations (failed) | `new2`: factorisations (failed), ruled out | `new3`: factorisations (failed), ruled out | Bound's solves, products (`new3`) |
+|---|---|---|---|---|
+| First balance | 732 (371) | 617 (256), 115 | 626 (265), 106 | 1,228, 1,594 |
+| Turn to 20° | 1,402 (647) | 1,163 (408), 239 | NEW3_TURN | NEW3_TURN_COST |
+| 12 steps | 2,428 (1,233) | 1,675 (480), 753 | NEW3_STEPS | NEW3_STEPS_COST |
+| **All** | **4,562 (2,251)** | **3,455 (1,144)** | NEW3_ALL | |
+
+Iterations (2,060), assemblies, positive steps and line-search trials are the base's in every phase.
+
+**Cost of the bound** (judgement from the counters): a CPU factorisation of this model takes 33–38 ms of factorisation time (base: 162 s for 4,562), a solve with a kept factor a few milliseconds, a product with the block matrix about 2–3 ms (one thread). The bound's 3 solves and 4 products an iteration cost roughly what one factorisation does; the curl's steps save 0.68 factorisations an iteration (753 / 1,110 plus fewer failures), the first balance 0.3. On the CPU the saving is therefore real but modest: **the 12 steps' factorisation time fell from 88.9 to 63.4 s (`new2`)**, and the 12 steps took 587 s against 702 s at a higher load (not comparable, but in the same direction). On the GPU, where a factorisation is 17–20 ms and a solve 1.2 ms (GPU3), the ratio is more favourable. GPU_RESULT
+
+## 2. Trials without the material stiffness (task 2)
+
+SOLVE1 found that 16 % of the iterations make no progress and use 55 % of the trials, each a full evaluation of energy and forces. Reading the evaluation: `isochoric_response` formed each Gauss point's 9 × 9 stiffness `∂P/∂F` (the two invariants' Hessians, an outer product and a fourfold loop each) even when the brick was asked for its energy and forces only, and the caller discarded it. It now takes `with_stiffness` (`isochoric_response_with`); the bricks (`element.rs`), the Prony matrix's branches (`prony.rs`, which already skipped its own anisotropic part) and the wedges (`prism.rs`) pass their own flag. The energy, stress, volume ratio and fibre stretch are computed by the same expressions in the same order: `the_response_without_stiffness_is_the_same_bit_for_bit` checks them bit for bit, and the 28 state files above were written with this change in.
+
+On the first balance's profile a trial's bricks take 12.8 ms (forces only) against 39.8 ms for an assembly's (with the stiffness); the Prony matrix 5.5 against 27.9 ms. The base binary has no profile, so the saving of this change alone was not isolated; at the loads of these runs the line-search trials' time (14–26 s on the first balance) moved with the load more than with the change **(judgement: a modest saving on the trials only; it does nothing on the GPU, whose brick kernels already skip the stiffness)**.
+
+Not done: sharing intermediates between a trial's forces and the next assembly (the accepted trial's energy and forces are computed again by the assembly), and an energy-only trial (most trials are rejected on the energy alone; the forces are needed only for the slope test near a balance). Both change no answer and are the natural next step; the profile below says the assembly, not the trial, is where most time goes on the CPU.
+
+## 3. Where an evaluation's time goes (a finding for lane GPU6)
+
+`KENOMA_TERM_PROFILE=1` (new; off by default; timing only) times each part of the CPU's evaluations. The first balance (363 assemblies, 478 full trials):
+
+| Part | With the stiffness | Forces only | Share of the evaluation time |
+|---|---|---|---|
+| Sliding interfaces (`SharedInterface`, 20 a system) | 4.65 ms each, 93 ms an assembly | 0.23 ms each | **40.9 %** + 2.7 % |
+| Bricks | 39.8 ms | 12.8 ms | 17.5 % + 7.4 % |
+| Prony matrix (`Viscoelastic`) | 27.9 ms | 5.5 ms | 12.3 % + 3.2 % |
+| Mesh contact (88 a system) | 0.13 ms each | 0.08 ms each | 4.9 % + 4.1 % |
+| Obstacle contact (`Augmented`, 30 a system) | 0.17 ms each | 0.17 ms each | 2.3 % + 3.0 % |
+| Clearing the matrix | 2.1 ms | — | 0.9 % |
+| Others (sheets, ties, tendon lines, weight) | | | under 1 % |
+
+**The sliding interfaces' stiffness is twenty times their forces' cost and two fifths of the CPU's evaluation time.** They are GPU6's (the brief: GPU6 owns `SharedInterface`); W10 and GPU5 measured them as about a third of a GPU iteration too. This is the largest single item an assembly holds, ahead of the bricks themselves.
+
+## 4. Not done
+
+- **Task 3** (the 72 large-move steps that take 55 % of the iterations; the failed starts at partly filled surface bricks): not attempted. A proposal for the next round: when the extrapolated start inverts a brick, shorten the extrapolation (the start `x₀ + α(x_extrap − x₀)`, `α` halved until no brick is inside out, a check of microseconds a brick) instead of discarding it; it changes the path, not the balance test, so it needs the curl's spread checks.
+- **Task 4** (expression contraction, compile-time specialised laws): not attempted. The profile says the bricks are 25 % of the CPU's evaluation time and the interfaces 44 %.
+- The GPU's whole curl and the CPU's whole curl with `shift-certify` were not run; it is off by default (`shift-certify` names it). **(judgement)** Because it takes the same rung and the same step bit for bit, the curl's checks cannot change; making it the default needs only the cost on the GPU confirmed.
+
+## 5. Code
+
+| Change | Where | Default |
+|---|---|---|
+| The certified shift ladder (`EconomyOptions::certify_shift`, item `shift-certify`) | `crates/biomech/src/tissue/shift_ladder.rs` (new), `newton.rs` (the continuation's tries; `Direct::factor_shifted`, `Direct::keep`; the lowest mode kept in `Factorisation`), `economy.rs`, `tests/common/solver.rs` | off |
+| The material stiffness formed only when wanted | `material.rs` (`isochoric_response_with`, `isochoric_value`, `isochoric_hessian`), `element.rs`, `prony.rs`, `prism.rs` | always (same bits) |
+| Counters: rungs ruled out, the bound's solves and products | `counters.rs`; the work line | counting only |
+| The evaluation profile (`KENOMA_TERM_PROFILE=1`) | `counters.rs`, `system.rs` (`gather`), printed by `solver_cost.rs` | off |
+| Tests | `shift_ladder.rs` (the ladder takes the plain search's rung with fewer tries on drifting matrices with held coordinates; the bound never falls below the lowest eigenvalue and comes within 10⁻³), `material.rs` (bit for bit without the stiffness) | |
+
+## 6. Tests and checks
+
+CHECKS
+
+## Sources
+
+| Id | What it supports |
+|---|---|
+| `knyazev-2001` (new; abstract) | LOBPCG, the one-vector form used for the lowest mode |
+| `golub-van-loan-2013` (new; registry only) | the Rayleigh quotient bounds the lowest eigenvalue from above (Courant–Fischer) |
+| `nocedal-wright-2006` (registered) | the Levenberg–Marquardt shift as a trust region |
