@@ -1209,6 +1209,31 @@ impl Bricks {
         self.contact.blocks(self.kernels, &self.stream)
     }
 
+    /// Sets how much nearer than pressing an obstacle point or a plane may
+    /// be to count as a candidate ([`Self::contact_near`], lane GPU5;
+    /// metres, zero until set).
+    pub fn set_contact_margin(&mut self, margin: f64) -> Result<(), CudaError> {
+        self.contact.set_margin(margin)
+    }
+
+    /// Which obstacle items and planes the last
+    /// [`Self::contact_activity`] found would press were their gaps the
+    /// margin smaller (lane GPU5): the candidates a covering pattern is
+    /// made for.
+    pub fn contact_near(&mut self) -> Result<super::ContactNear<'_>, CudaError> {
+        self.contact.near(&self.stream)
+    }
+
+    /// [`Self::contact_blocks`] with the blocks outside the pattern kept on
+    /// the device (lane GPU5), merged with the host's as `merge` says
+    /// ([`super::OutsideMerge`]).
+    pub fn contact_blocks_kept(
+        &mut self,
+        merge: super::OutsideMerge<'_>,
+    ) -> Result<super::DeviceOutside, CudaError> {
+        self.contact.blocks_kept(self.kernels, &self.stream, merge)
+    }
+
     /// The contact terms' blocks in the pattern that wait for the next
     /// assembly ([`Self::contact_blocks`]): their slots in the pattern and
     /// their values (9 each, column major), copied back for checks against

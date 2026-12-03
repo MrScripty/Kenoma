@@ -37,19 +37,12 @@ pub use error::CudaError;
 
 #[cfg(feature = "cuda")]
 mod gpu;
+#[cfg(feature = "cuda")]
+pub use gpu::contact_timings;
 /// The brick element evaluated, assembled and reduced on the GPU (only with
 /// the `cuda` feature: its callers are themselves behind it).
 #[cfg(feature = "cuda")]
 pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FIBRE_PARAMETERS};
-/// The tissue's contact terms on the GPU (lane GPU4; only with the `cuda`
-/// feature).
-#[cfg(feature = "cuda")]
-pub use gpu::{
-    CarriedPoint, ContactActivity, ContactPlan, ContactSet, GridShape, MeshTerm, ObstacleTerm,
-    OutsideBlocks, Plane, Tether, TetherTerm,
-};
-#[cfg(feature = "cuda")]
-pub use gpu::contact_timings;
 #[cfg(feature = "cuda")]
 pub use gpu::{
     device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,
@@ -57,7 +50,18 @@ pub use gpu::{
 /// A matrix kept on the device between its assembly and its factorisations
 /// (lane GPU3; only with the `cuda` feature).
 #[cfg(feature = "cuda")]
-pub use gpu::{mixed_counts, DeviceBlocks, GatherMap, RowPlan, UNFILLED};
+pub use gpu::{mixed_counts, DeviceBlocks, Gather, GatherMap, RowPlan, UNFILLED};
+/// The tissue's contact terms on the GPU (lane GPU4; only with the `cuda`
+/// feature).
+#[cfg(feature = "cuda")]
+pub use gpu::{
+    CarriedPoint, ContactActivity, ContactNear, ContactPlan, ContactSet, GridShape, MeshTerm,
+    ObstacleTerm, OutsideBlocks, OutsideMerge, Plane, Tether, TetherTerm,
+};
+/// The blocks outside a resident matrix's pattern kept on the device (lane
+/// GPU5; only with the `cuda` feature).
+#[cfg(feature = "cuda")]
+pub use gpu::{DeviceOutside, OutsidePlaces, OutsidePlan};
 
 #[cfg(not(feature = "cuda"))]
 mod stub;

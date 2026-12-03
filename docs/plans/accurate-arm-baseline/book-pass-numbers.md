@@ -3935,3 +3935,7 @@ Written into the book on 2 December 2026, from `feature/accurate-arm-baseline` a
 - `arm/whole-arm-3d.md`'s *The forearm held by its muscles* bullet says the bodies pronate 0.44 N·m less; it could
   name brachioradialis and link the load-sharing paragraph.
 - `arm/limits.md` and the glossary have no entry for a body's lever (moment per newton of pull); one may help.
+
+## GPU5 — the blocks between bodies on the device (`reports/gpu5-blocks-and-tolerance.md`)
+
+- **`solving/linear-systems.md`, new subsection "The blocks between bodies, and one pattern a step"** (written in the lane): about 80,000 blocks between bodies an assembly kept on the card (the curl's first 12 steps the same to the last digit; about 4 MB back and 3 MB out an iteration saved, under 1 % of its time); about ten analyses a time step cut to about two by the candidates and sharing options (off by default until a whole curl is judged), analyses and factorisations a quarter shorter; the CPU's own terms 130–160 ms of a 365–410 ms GPU iteration, the card busy 7–26 % of a curl. Model of `75b7220c`, 45 W, the machine contended. Re-check if the model or the default path changes, and when the options are switched on.

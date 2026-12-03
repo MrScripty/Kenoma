@@ -241,6 +241,26 @@ pub struct OutsideBlocks<'a> {
     pub values: &'a [f64],
 }
 
+/// Which obstacle items and planes would press were their gaps a margin
+/// smaller ([`super::Bricks::contact_near`], lane GPU5): 1 each that would.
+#[derive(Debug)]
+pub struct ContactNear<'a> {
+    pub obstacle: &'a [u8],
+    pub plane: &'a [u8],
+}
+
+/// How [`super::Bricks::contact_blocks_kept`] merges the host's blocks
+/// outside the pattern with the contact's (lane GPU5): block `k` of the
+/// result is the host's block `from_host[k]` (9 values each in `host`, the
+/// host's sums) with the contact's block `from_device[k]` (in the order of
+/// [`ContactPlan::outside`]) added to it; a negative index names no part.
+#[derive(Clone, Copy, Debug)]
+pub struct OutsideMerge<'a> {
+    pub from_host: &'a [i32],
+    pub from_device: &'a [i32],
+    pub host: &'a [f64],
+}
+
 /// Seconds (as nanoseconds) and counts of the blocks stage's two halves:
 /// the blocks' kernel, and the gather and copy of those outside the
 /// pattern (lane GPU4's measurements).
@@ -374,6 +394,13 @@ pub(crate) struct ContactState {
     host_energies: Vec<f64>,
     host_obstacle_active: Vec<u8>,
     host_plane_active: Vec<u8>,
+    /// Whether each obstacle item and plane would press were its gap
+    /// `margin` smaller (lane GPU5), on the device and as last read.
+    margin: f64,
+    obstacle_near: CudaSlice<u8>,
+    plane_near: CudaSlice<u8>,
+    host_obstacle_near: Vec<u8>,
+    host_plane_near: Vec<u8>,
     /// Whether the last activity's positions and curvature are still the
     /// bricks' (cleared by every [`super::Bricks::points`]).
     pub(crate) fresh: bool,
@@ -404,6 +431,10 @@ pub(crate) struct ContactState {
     pub(crate) inside_slots: Mirror<u32>,
     pub(crate) inside_values: CudaSlice<f64>,
     outside_index: Mirror<u32>,
+    /// The last merge of the host's blocks outside the pattern with the
+    /// contact's (lane GPU5, [`Self::blocks_kept`]).
+    merge_from_host: Mirror<i32>,
+    merge_from_device: Mirror<i32>,
     outside_values: CudaSlice<f64>,
     host_outside_values: Vec<f64>,
     /// Blocks in the pattern waiting for the next assembly (0 when none).
@@ -467,6 +498,11 @@ impl ContactState {
             host_energies: Vec::new(),
             host_obstacle_active: Vec::new(),
             host_plane_active: Vec::new(),
+            margin: 0.0,
+            obstacle_near: bytes()?,
+            plane_near: bytes()?,
+            host_obstacle_near: Vec::new(),
+            host_plane_near: Vec::new(),
             fresh: false,
             plan: None,
             plan_items: Mirror::new(stream)?,
@@ -491,6 +527,8 @@ impl ContactState {
             inside_slots: Mirror::new(stream)?,
             inside_values: f64s()?,
             outside_index: Mirror::new(stream)?,
+            merge_from_host: Mirror::new(stream)?,
+            merge_from_device: Mirror::new(stream)?,
             outside_values: f64s()?,
             host_outside_values: Vec::new(),
             pending: 0,
@@ -640,6 +678,8 @@ impl ContactState {
         let pointlike = obstacles + self.tether_count;
         room(stream, &mut self.kind, obstacles)?;
         room(stream, &mut self.obstacle_active, obstacles)?;
+        room(stream, &mut self.obstacle_near, obstacles)?;
+        room(stream, &mut self.plane_near, planes)?;
         room(stream, &mut self.obstacle_energy, obstacles)?;
         room(stream, &mut self.pull, 3 * pointlike)?;
         room(stream, &mut self.core, 9 * pointlike)?;
@@ -652,6 +692,8 @@ impl ContactState {
         self.host_energies = vec![0.0; terms];
         self.host_obstacle_active = vec![0; obstacles];
         self.host_plane_active = vec![0; planes];
+        self.host_obstacle_near = vec![0; obstacles];
+        self.host_plane_near = vec![0; planes];
         self.plan = None;
         self.fresh = false;
         self.pending = 0;
@@ -712,6 +754,7 @@ impl ContactState {
             launch
                 .arg(&count)
                 .arg(&exact)
+                .arg(&self.margin)
                 .arg(&self.obstacle_item_term.device)
                 .arg(&self.obstacle_item_point.device)
                 .arg(&self.obstacle_multipliers.device)
@@ -729,7 +772,8 @@ impl ContactState {
                 .arg(&mut self.obstacle_active)
                 .arg(&mut self.obstacle_energy)
                 .arg(&mut self.pull)
-                .arg(&mut self.core);
+                .arg(&mut self.core)
+                .arg(&mut self.obstacle_near);
             // SAFETY: one thread per obstacle item below `count`; it reads
             // its term and point (checked below the terms and points in
             // `set`), its multiplier (one per item), its point's 8 nodes,
@@ -741,7 +785,7 @@ impl ContactState {
             // `grid_values` in `set`), and the positions of its nodes
             // (each below the node count, checked in `set`; `x` holds 3 per
             // node); it writes its own entry of each output, allocated with
-            // 1, 1, 1, 3 and 9 per item in `set`.
+            // 1, 1, 1, 3, 9 and 1 per item in `set`.
             unsafe { launch.launch(spread(self.obstacle_count)?) }.map_err(driver)?;
             let terms = to_i32("obstacle terms", self.obstacle_terms)?;
             let mut launch = stream.launch_builder(&kernels.obstacle_energies);
@@ -762,6 +806,7 @@ impl ContactState {
             let mut launch = stream.launch_builder(&kernels.plane_items);
             launch
                 .arg(&count)
+                .arg(&self.margin)
                 .arg(&self.plane_term.device)
                 .arg(&self.plane_point.device)
                 .arg(&self.plane_triangle.device)
@@ -777,7 +822,8 @@ impl ContactState {
                 .arg(x)
                 .arg(&mut self.plane_active)
                 .arg(&mut self.plane_energy)
-                .arg(&mut self.pressure);
+                .arg(&mut self.pressure)
+                .arg(&mut self.plane_near);
             // SAFETY: one thread per plane below `count`; it reads its term,
             // point and triangle (each checked below the mesh terms, sample
             // points and triangles in `set`), its 7 numbers and multiplier,
@@ -907,6 +953,48 @@ impl ContactState {
             energies: &self.host_energies,
             obstacle_active: &self.host_obstacle_active,
             plane_active: &self.host_plane_active,
+        })
+    }
+
+    /// Sets the margin of [`Self::near`] for the activities that follow
+    /// (lane GPU5; zero until set).
+    pub(crate) fn set_margin(&mut self, margin: f64) -> Result<(), CudaError> {
+        if !(margin.is_finite() && margin >= 0.0) {
+            return invalid("the candidates' margin is not a length");
+        }
+        self.margin = margin;
+        Ok(())
+    }
+
+    /// Which obstacle items and planes the last [`Self::activity`] found
+    /// would press were their gaps the margin smaller (lane GPU5), copied
+    /// back.
+    pub(crate) fn near(&mut self, stream: &Arc<CudaStream>) -> Result<ContactNear<'_>, CudaError> {
+        if !self.fresh {
+            return invalid("candidates asked for without the activity at these positions");
+        }
+        if self.obstacle_count > 0 {
+            stream
+                .memcpy_dtoh(
+                    &self.obstacle_near.slice(0..self.obstacle_count),
+                    &mut self.host_obstacle_near,
+                )
+                .map_err(driver)?;
+            super::fetched::<u8>(self.obstacle_count);
+        }
+        if self.plane_count > 0 {
+            stream
+                .memcpy_dtoh(
+                    &self.plane_near.slice(0..self.plane_count),
+                    &mut self.host_plane_near,
+                )
+                .map_err(driver)?;
+            super::fetched::<u8>(self.plane_count);
+        }
+        stream.synchronize().map_err(driver)?;
+        Ok(ContactNear {
+            obstacle: &self.host_obstacle_near,
+            plane: &self.host_plane_near,
         })
     }
 
@@ -1095,6 +1183,120 @@ impl ContactState {
         kernels: &Kernels,
         stream: &Arc<CudaStream>,
     ) -> Result<OutsideBlocks<'_>, CudaError> {
+        self.host_outside_values.clear();
+        let outside = self.block_values(kernels, stream)?;
+        let started = std::time::Instant::now();
+        if outside > 0 {
+            room(stream, &mut self.outside_values, 9 * outside)?;
+            let count = to_i32("contact blocks outside the pattern", outside)?;
+            let mut launch = stream.launch_builder(&kernels.gather_blocks);
+            launch
+                .arg(&count)
+                .arg(&self.outside_index.device)
+                .arg(&self.inside_values)
+                .arg(&mut self.outside_values);
+            // SAFETY: one thread per entry of the `outside` blocks: each
+            // reads its place (below the columns, checked in `plan`) and
+            // that block of `inside_values` (9 per column), and writes its
+            // own 9 entries of `outside_values` (allocated above).
+            unsafe { launch.launch(spread(9 * outside)?) }.map_err(driver)?;
+            self.host_outside_values.resize(9 * outside, 0.0);
+            stream
+                .memcpy_dtoh(
+                    &self.outside_values.slice(0..9 * outside),
+                    &mut self.host_outside_values,
+                )
+                .map_err(driver)?;
+            super::fetched::<f64>(9 * outside);
+        }
+        stream.synchronize().map_err(driver)?;
+        record(1, started);
+        Ok(OutsideBlocks {
+            values: &self.host_outside_values,
+        })
+    }
+
+    /// [`Self::blocks`] with the blocks outside the pattern left on the
+    /// device (lane GPU5), merged with the host's: block `k` of the result
+    /// is the host's block `merge.from_host[k]` (its `9` values in
+    /// `merge.host`), then the contact's block `merge.from_device[k]` (in
+    /// the order of the plan's [`ContactPlan::outside`]) added to it, as
+    /// the host's map of extra blocks would sum them (a negative index: no
+    /// part). In a buffer of their own, finished before this returns and
+    /// never written again.
+    pub(crate) fn blocks_kept(
+        &mut self,
+        kernels: &Kernels,
+        stream: &Arc<CudaStream>,
+        merge: OutsideMerge<'_>,
+    ) -> Result<super::outside::DeviceOutside, CudaError> {
+        let outside = self.block_values(kernels, stream)?;
+        let started = std::time::Instant::now();
+        let count = merge.from_host.len();
+        let hosts = merge.host.len() / 9;
+        if merge.from_device.len() != count || merge.host.len() != 9 * hosts {
+            return invalid("the merge's lists have other lengths");
+        }
+        if merge
+            .from_host
+            .iter()
+            .any(|&h| usize::try_from(h).is_ok_and(|h| h >= hosts))
+            || merge
+                .from_device
+                .iter()
+                .any(|&d| usize::try_from(d).is_ok_and(|d| d >= outside))
+        {
+            return invalid("the merge names a block beyond its lists");
+        }
+        let mut values = stream
+            .alloc_zeros::<f64>((9 * count).max(1))
+            .map_err(driver)?;
+        if count > 0 {
+            self.merge_from_host.set(stream, merge.from_host)?;
+            self.merge_from_device.set(stream, merge.from_device)?;
+            let host = if merge.host.is_empty() {
+                stream.alloc_zeros::<f64>(1).map_err(driver)?
+            } else {
+                let host = stream.clone_htod(merge.host).map_err(driver)?;
+                super::sent::<f64>(merge.host.len());
+                host
+            };
+            let count_i32 = to_i32("blocks outside the pattern", count)?;
+            let mut launch = stream.launch_builder(&kernels.merge_outside);
+            launch
+                .arg(&count_i32)
+                .arg(&self.merge_from_host.device)
+                .arg(&self.merge_from_device.device)
+                .arg(&host)
+                .arg(&self.outside_index.device)
+                .arg(&self.inside_values)
+                .arg(&mut values);
+            // SAFETY: one thread per entry of the `count` blocks: block k
+            // reads its two indices (both lists `count` long, copied above),
+            // the host's block `from_host[k]` when not negative (below the
+            // host's blocks, 9 values each: checked above), and the contact's
+            // block `from_device[k]` when not negative (below the plan's
+            // blocks outside the pattern, checked above), whose place in
+            // `outside_index` is below the columns (checked in `plan`) and
+            // whose 9 values lie in `inside_values` (9 per column); it writes
+            // its own 9 entries of `values` (`9 × count`, allocated above).
+            unsafe { launch.launch(spread(9 * count)?) }.map_err(driver)?;
+        }
+        // The buffer is written only here (`outside`'s module invariants).
+        stream.synchronize().map_err(driver)?;
+        record(1, started);
+        super::outside::DeviceOutside::new(values, count, Arc::clone(stream))
+    }
+
+    /// The contact blocks' kernel for the plan last given to
+    /// [`Self::forces`]: every block into `inside_values`, those in the
+    /// pattern left for the next assembly ([`Self::pending`]); the number
+    /// of blocks outside the pattern.
+    fn block_values(
+        &mut self,
+        kernels: &Kernels,
+        stream: &Arc<CudaStream>,
+    ) -> Result<usize, CudaError> {
         self.pending = 0;
         let Some((rows, total, outside)) = self.plan.as_ref().map(|plan| {
             (
@@ -1122,11 +1324,8 @@ impl ContactState {
         }) {
             return invalid("the plan's blocks do not fit the pattern");
         }
-        self.host_outside_values.clear();
         if rows == 0 || total == 0 {
-            return Ok(OutsideBlocks {
-                values: &self.host_outside_values,
-            });
+            return Ok(0);
         }
         let started = std::time::Instant::now();
         room(stream, &mut self.inside_values, 9 * total)?;
@@ -1165,36 +1364,8 @@ impl ContactState {
         unsafe { launch.launch(spread(total)?) }.map_err(driver)?;
         stream.synchronize().map_err(driver)?;
         record(0, started);
-        let started = std::time::Instant::now();
-        if outside > 0 {
-            room(stream, &mut self.outside_values, 9 * outside)?;
-            let count = to_i32("contact blocks outside the pattern", outside)?;
-            let mut launch = stream.launch_builder(&kernels.gather_blocks);
-            launch
-                .arg(&count)
-                .arg(&self.outside_index.device)
-                .arg(&self.inside_values)
-                .arg(&mut self.outside_values);
-            // SAFETY: one thread per entry of the `outside` blocks: each
-            // reads its place (below the columns, checked in `plan`) and
-            // that block of `inside_values` (9 per column), and writes its
-            // own 9 entries of `outside_values` (allocated above).
-            unsafe { launch.launch(spread(9 * outside)?) }.map_err(driver)?;
-            self.host_outside_values.resize(9 * outside, 0.0);
-            stream
-                .memcpy_dtoh(
-                    &self.outside_values.slice(0..9 * outside),
-                    &mut self.host_outside_values,
-                )
-                .map_err(driver)?;
-            super::fetched::<f64>(9 * outside);
-        }
-        stream.synchronize().map_err(driver)?;
-        record(1, started);
         self.pending = total;
-        Ok(OutsideBlocks {
-            values: &self.host_outside_values,
-        })
+        Ok(outside)
     }
 
     /// The blocks in the pattern waiting for the next assembly: their

@@ -94,7 +94,7 @@ pub struct DirectSolver {
     /// at the analysis ([`super::backend`]); `symbolic` and `structure` are
     /// then not made.
     #[cfg(feature = "cuda")]
-    gpu: Option<gpu::Pattern>,
+    gpu: Option<Arc<gpu::Pattern>>,
 }
 
 impl DirectSolver {
@@ -131,7 +131,6 @@ impl DirectSolver {
     ) -> Option<Self> {
         #[cfg(not(feature = "cuda"))]
         let _ = previous;
-        counters::count(Counter::Analyses);
         let mut index = vec![[usize::MAX; 3]; held.len()];
         let mut count = 0;
         for (node, flags) in held.iter().enumerate() {
@@ -155,15 +154,36 @@ impl DirectSolver {
             gpu: None,
         };
         #[cfg(feature = "cuda")]
-        if count > 0
+        let on_gpu = count > 0
             && super::backend::selected() == super::backend::SolverBackend::Cuda
-            && count >= super::backend::cuda_min_unknowns()
-        {
-            let dissect = ordering == Ordering::NestedDissection && positions.len() == held.len();
+            && count >= super::backend::cuda_min_unknowns();
+        #[cfg(feature = "cuda")]
+        let dissect = ordering == Ordering::NestedDissection && positions.len() == held.len();
+        // Lane GPU5: a pattern made for these held coordinates by another
+        // solver (another search of the step, or the bound nodes'
+        // predictor) serves when it covers the matrix: no analysis.
+        #[cfg(feature = "cuda")]
+        if on_gpu && !dissect {
+            if let Some(shared) = gpu::shared(matrix, held) {
+                solver.gpu = Some(shared);
+                return Some(solver);
+            }
+        }
+        counters::count(Counter::Analyses);
+        #[cfg(feature = "cuda")]
+        if on_gpu {
             let given = dissect.then(|| solver.dissection(matrix, positions));
-            let lent = previous.and_then(|previous| previous.gpu.as_ref());
-            solver.gpu = gpu::Pattern::analyse(matrix, &solver.index, count, given, lent);
-            if solver.gpu.is_some() {
+            let lender = match previous.and_then(|previous| previous.gpu.as_ref()) {
+                Some(lent) => Some(Arc::clone(lent)),
+                None => gpu::lender(matrix, held),
+            };
+            solver.gpu =
+                gpu::Pattern::analyse(matrix, &solver.index, count, given, lender.as_deref())
+                    .map(Arc::new);
+            if let Some(pattern) = &solver.gpu {
+                if !dissect {
+                    gpu::remember(held, pattern);
+                }
                 return Some(solver);
             }
         }

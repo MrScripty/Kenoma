@@ -33,6 +33,9 @@ const RESIDENT: &str = include_str!("kernels/resident.cu");
 const FIBRE: &str = include_str!("kernels/fibre.cu");
 /// The contact terms (lane GPU4).
 const CONTACT: &str = include_str!("kernels/contact.cu");
+/// The blocks outside a resident matrix's pattern kept on the device
+/// (lane GPU5).
+const OUTSIDE: &str = include_str!("kernels/outside.cu");
 
 /// The compiled kernels.
 pub(crate) struct Kernels {
@@ -65,6 +68,9 @@ pub(crate) struct Kernels {
     pub(crate) tether_items: CudaFunction,
     pub(crate) tether_energies: CudaFunction,
     pub(crate) add_slotted_blocks: CudaFunction,
+    pub(crate) merge_outside: CudaFunction,
+    pub(crate) scatter_outside: CudaFunction,
+    pub(crate) outside_product: CudaFunction,
 }
 
 /// The kernels for `device`, compiled on the first call; the same answer
@@ -80,7 +86,7 @@ pub(crate) fn kernels(device: &'static Device) -> Result<&'static Kernels, CudaE
 fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
     let code = super::nvrtc::compile(
         device.library_directory(),
-        &format!("{BRICKS}\n{PRONY}\n{RESIDENT}\n{FIBRE}\n{CONTACT}"),
+        &format!("{BRICKS}\n{PRONY}\n{RESIDENT}\n{FIBRE}\n{CONTACT}\n{OUTSIDE}"),
         "bricks.cu",
         device.capability(),
         &["--fmad=false"],
@@ -124,6 +130,9 @@ fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
         tether_items: function("tether_items")?,
         tether_energies: function("tether_energies")?,
         add_slotted_blocks: function("add_slotted_blocks")?,
+        merge_outside: function("merge_outside")?,
+        scatter_outside: function("scatter_outside")?,
+        outside_product: function("outside_product")?,
         _module: module,
     })
 }

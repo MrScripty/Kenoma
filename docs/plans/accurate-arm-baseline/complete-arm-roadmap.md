@@ -547,3 +547,15 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - **Next:** BR's rotation lever in full supination (`bremer2006`, data request 1.T25) decides whether the BR line's
     wrap or the BR body is corrected (F1); then an ignored measured test of the bodies' levers (F5); ECRL's sign
     (F3); the bodies' elbow shortfall (7.7 of the lines' 26.1 N·m at the curl's end), which also raises BA/BL.
+
+- Blocks between bodies on the GPU, covering patterns from the contact candidates (lane GPU5,
+  `reports/gpu5-blocks-and-tolerance.md`):
+    - The contact's blocks outside the reduced pattern stay on the card, merged there with the host's; the base GPU
+      path's 28 states byte for byte; under 1 % of an iteration saved.
+    - Candidates within 1 mm and patterns shared between solvers: about two layouts a time step instead of ten.
+      They are options, off by default, until a whole GPU curl is judged against the CPU's spread.
+    - The t ≈ 0.70 s stall was the machine asleep.
+    - **10× not reached:** the host's own terms take a third of a GPU iteration, `SharedInterface` foremost, and the
+      card is busy 7–26 % of a curl. Next: `SharedInterface` and the host's serial work on the device.
+    - Not run, for a later round: the `force-tolerance=0.1` pair and the CPU's spread on this base (the owner's
+      tolerance question), and the whole-curl check that would switch the options on.
