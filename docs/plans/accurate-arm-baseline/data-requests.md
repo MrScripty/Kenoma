@@ -1075,6 +1075,17 @@ Listed, never sent. The curl's forearm error is brachioradialis's at 78° of sup
 | medium | New measurement: the course of the brachioradialis tendon along the radius in full supination and in neutral (MRI or CT, the forearm turned), by sex | Where the tendon leaves the radius and how far it lies from the rotation axis in supination: the geometry behind the line's and the body's levers there | T25 3.2 | imaging lab |
 | low | Haugstvedt JR, Berger RA, Berglund LJ (2001), Acta Orthop Scand 72:629 (`haugstvedt2001`): the per-specimen values behind Fig. 3, with each specimen's sex | The figure is the mean of eight arms (five men); per specimen and by sex it would let the supinated levers of biceps and PT be compared with the sexes weighted equally | T25 2 | authors |
 
+### 1.OM11 From own-mesh stage 11 (the biceps's and the long triceps's measured scapular origins by default; the moving-girdle Ackland comparison made a diagnostic; `ownmesh-stage11.md`)
+
+Listed, never sent. 1.OM7's, 1.OM8's and 1.OM10's rows stand (the coracoid's shape; the origins as areas; Ackland's per-specimen values).
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Literature search: the origins of the biceps's two heads (supraglenoid tubercle, coracoid tip) digitised in women's shoulders, in a frame from the scapula's bony landmarks (AA, TS, AI), with each subject's sex | The default biceps origins rest on three men and no women (`veeger2024-4tu`); the female half of the sexes-equal average is missing (recorded, not filled) | OM11 1 | search |
+| high | New measurement or a source found by search: the long head of biceps's sarcomere or fascicle length at several shoulder postures (arm at the side and raised 85° sideways) with the elbow fixed, in the same subjects, by sex | The tendon is set at `adkins2021pnas`'s 1.307 with the shoulder abducted 85°; with the measured origin the fibres at the side sit at 0.91 of optimal at 90° of elbow flexion (0.97 before). Whether living fibres at the side are that short decides the elbow's strength at the men's size (67.1 N·m, 0.54 SD above Frey-Law's men; 70.6 before) | OM11 2 | search, then an imaging lab |
+| medium | Literature search: the long head of triceps's shoulder moment arms (adduction and extension) measured in cadavers or by imaging, with sex | Its measured origin gives it −28.1 mm of adduction leverage at 0° (−21.2 before) and raises the model's pulling-down strength to 1.08 of Holzbaur's men (1.05) and 1.18 pooled about the glenohumeral joint (1.15); no lever of this muscle at the shoulder is registered | OM11 2 | search |
+| medium | New measurement: shoulder muscles' moment arms against the humerus-to-trunk angle in shoulders whose girdle moves by its own rhythm (in vivo imaging or a rig that reproduces the rhythm), by sex | A like-for-like check of the moving girdle's levers, which `ackland2008` cannot give (its levers are glenohumeral with the lines fixed to the scapula); the moving-girdle comparison is a printed diagnostic until then | OM11 3 | search, then a shoulder biomechanics group |
+
 ## 2. Open items our tools were blocked from
 
 These are free to read, but the host refused automated fetches (HAL bot protection, PMC browser check, HTTP 403/500/503, rate limits). Open them in a browser and save to the local downloads folder (R14j suggests `Downloads/medical kenoma`). Where a PDF is a scan, it needs a person or OCR.
