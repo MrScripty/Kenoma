@@ -40,7 +40,7 @@ one was superseded by the merge of SOLVE1's path, the other ran with no progress
 | 4. The forearm's stiffness | Not touched (R55a: no measurement of the active stiffness, or of a curling subject's forearm turn). |
 | 5. Fixes | **None built**: no measured correction exists for what was found. Proposed, labelled, in section 5. The deciding measurement is BR's forearm lever in full supination (data request 1.T25). |
 | Code | `BodyLoad::link_forces` (each body's own spatial forces on the links, summed to `TissueLoad::link_forces`: diagnostic, no solve changes). New ignored measurement `tissue_lift::measure_the_forearm_moment_body_by_body`. |
-| Checks | Section 7. |
+| Checks | Workspace 1,610 / 83 / 159 (T23's 1,610 / 83 / 158; the one change is the new ignored measurement); both builder checks, `sources.py check`, clippy, the book and labcheck (113, 0 failed) pass. Section 7. |
 
 ## 1. What was built (no default changed)
 
@@ -282,9 +282,34 @@ Listed in `data-requests.md` 1.T25, not sent:
 
 ## 7. Checks
 
-SECTION_CHECKS
+- **Workspace** (`cargo test --profile measure --features biomech/parallel --workspace --no-fail-fast --
+  --test-threads=4`, `-j 2`, on `7adf01f0` with the rustfmt and clippy fixes): **1,610 passed, 83 failed, 159
+  ignored**. T23's final run on `134ba18b` gave 1,610 / 83 / 158; SOLVE1's on the same models gave 1,609 / 83 / 158.
+  - **This round's one verdict change:** the new ignored measurement `measure_the_forearm_moment_body_by_body`
+    (+1 ignored). `BodyLoad::link_forces` changes no solve; T23's free-forearm test passes.
+  - **The 83 failures, by binary:** ackland_parts 18, atlas_forearm 10, hand_h2_grip 9, shoulder_capsule 5,
+    atlas_arm 5, flexor_sharing 4 (LS1's), atlas_shoulder 4, real_elbow_seating 3, tissue_belly 2, real_elbow 2,
+    nerves 2, joints 2, joint_round20 2, grasp 2, carpus_round6 2, and one each in tissue_muscles (the held long
+    head), soft_tissue_probe, shoulder_sites, real_elbow_round9 and one unit test. These are the binaries of T23's
+    and SOLVE1's lists. They were not compared name by name with a run on `a630a095` (none was made: the machine's
+    time went to the measurements). None reads `BodyLoad`'s new field.
+- **`arm_builder --check` and `--volume --check`**: pass (no tissue file changed).
+- **`sources.py check`**: 2,677 sources ok.
+- **clippy** (`biomech`, `biomech_arm`, `arm_builder`, `biomech_labs`, `kenoma_desktop`, all targets,
+  `-D warnings`): clean, after one fix (a `type` for the pull-and-point pair). rustfmt clean on this round's
+  lines.
+- **Book build and labcheck**: the book built; labcheck 113 laboratories, 0 failed.
+- **Proofs**: not touched.
+- **Runs** (45 W, contended, GPU shared with GPU5; counts first):
+  - the measurement on the GPU: 340 solves, 16,711 Newton iterations, 6,845 s of run time over a night's suspend;
+  - the why run: 99 solves, 3,391 iterations, 2,238 s;
+  - two earlier CPU attempts stopped by their recorded PIDs, unused.
+- **Not run:**
+  - the levers at 60° and 110° of elbow flexion (one elbow angle, 85°, stands for Ettema's fit; section 1);
+  - the why columns at mid-prone and 30° of pronation (the second run took −78° and −30° only);
+  - the curl's end on own-mesh stage 11's default (not merged when the round ended).
 
 ## Sources
 
-Registry ids used: `ettema1998`, `haugstvedt2001`, `schmidt2019`, `bremer2006` (abstract), `naito1998`,
-`murray2002`, `koh2006`, `bernholt2020`, `gray1918`, `formica2012` (through R55a). New sources: none.
+Registry ids used: `ettema1998`, `haugstvedt2001`, `schmidt2019`, `bremer2006` (abstract), `naito1998` (through
+LS1), `koh2006` (the BR insertion's chosen footprint). New sources: none.

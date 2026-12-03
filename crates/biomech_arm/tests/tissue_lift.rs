@@ -3020,6 +3020,9 @@ impl BodyShare {
     }
 }
 
+/// A pull (N, world) and a point on its line of action (m, world).
+type PullAt = (Vector3<f64>, Vector3<f64>);
+
 /// Every body's [`BodyShare`] now, and the tissue's joint forces, with the
 /// elbow's coordinate `e` and the forearm's `f` in the skeleton. Checks that
 /// the bodies' shares sum to the tissue's joint forces.
@@ -3095,7 +3098,7 @@ fn body_shares(
         let pair = |v: &DVector<f64>| [v[e], v[f]];
         // Where the pull on `link` acts: its line of action passes nearest
         // the link's origin `o` at `o + F × M / |F|²` (M about `o`).
-        let acting = |link: usize| -> Result<Option<(Vector3<f64>, Vector3<f64>)>, Box<dyn Error>> {
+        let acting = |link: usize| -> Result<Option<PullAt>, Box<dyn Error>> {
             let Some(entry) = found.attachments.iter().find(|entry| entry.link == link) else {
                 return Ok(None);
             };
@@ -3114,9 +3117,11 @@ fn body_shares(
             Ok::<_, Box<dyn Error>>(pair(&skeleton.generalized_force(&q, &forces)?))
         };
         let (mut own_arms, mut string_arms, mut bend) = (None, None, f64::NAN);
-        if let (Some(from), Some(to), true) =
-            (info.origin_link, info.insertion_link, found.tendons.is_empty())
-        {
+        if let (Some(from), Some(to), true) = (
+            info.origin_link,
+            info.insertion_link,
+            found.tendons.is_empty(),
+        ) {
             if let (Some((pull_in, at_in)), Some((_, at_out))) = (acting(to)?, acting(from)?) {
                 let own = pull_in.normalize();
                 let string = (at_out - at_in).normalize();
@@ -3160,7 +3165,9 @@ fn body_shares(
 /// settings' turn) at a time.
 fn turn_to(elbow: &mut TissueElbow, angle: f64, rotation: f64) -> TestResult {
     let (from_angle, from_rotation) = (elbow.q, elbow.forearm.ok_or("no forearm")?[0]);
-    let parts = ((angle - from_angle).abs().max((rotation - from_rotation).abs())
+    let parts = ((angle - from_angle)
+        .abs()
+        .max((rotation - from_rotation).abs())
         / elbow.settings.turn_step)
         .ceil()
         .max(1.0) as usize;
@@ -3169,7 +3176,11 @@ fn turn_to(elbow: &mut TissueElbow, angle: f64, rotation: f64) -> TestResult {
     for part in 1..=parts {
         let share = part as f64 / parts as f64;
         elbow.forearm = Some([from_rotation + (rotation - from_rotation) * share, 0.0]);
-        elbow.place(from_angle + (angle - from_angle) * share, &activations, 0.01)?;
+        elbow.place(
+            from_angle + (angle - from_angle) * share,
+            &activations,
+            0.01,
+        )?;
     }
     println!(
         "  turned to {:.1}°, {:+.1}° in {parts} solves, {:.0} s ({} solves, {} iterations so far)",
@@ -3187,7 +3198,11 @@ fn turn_to(elbow: &mut TissueElbow, angle: f64, rotation: f64) -> TestResult {
 /// activations, not a step on the way. Returns how far the tissue's moment
 /// about the forearm's rotation (coordinate `f`) moved over the last solve,
 /// in N·m.
-fn balance_at(elbow: &mut TissueElbow, activations: &[f64], f: usize) -> Result<f64, Box<dyn Error>> {
+fn balance_at(
+    elbow: &mut TissueElbow,
+    activations: &[f64],
+    f: usize,
+) -> Result<f64, Box<dyn Error>> {
     elbow.bring(elbow.q, activations, 0.01)?;
     elbow.place(elbow.q, activations, 0.01)?;
     let before = elbow.load.as_ref().ok_or("no balance")?.joint_forces[f];
@@ -3314,7 +3329,10 @@ fn forearm_moment_at_the_curls_end(elbow: &mut TissueElbow, (e, f): (usize, usiz
         .iter()
         .map(|b| b.name.as_str())
         .collect();
-    assert_eq!(recorded, body_names, "the recording's bodies are not the model's");
+    assert_eq!(
+        recorded, body_names,
+        "the recording's bodies are not the model's"
+    );
     println!(
         "\n## The recorded curl's end, balanced by hand\n\nrecording at {:.3} s: elbow {:.2}°, \
          forearm {:+.2}°; the tissue's recorded moments: elbow {:+.4} N·m, forearm {:+.4} N·m",
@@ -3691,7 +3709,12 @@ fn forearm_levers_against_ettema(
                 .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| {
                     (lo.min(*v), hi.max(*v))
                 });
-            format!("{:+.1} to {:+.1} (n {})", lo * 1e3, hi * 1e3, measured.len())
+            format!(
+                "{:+.1} to {:+.1} (n {})",
+                lo * 1e3,
+                hi * 1e3,
+                measured.len()
+            )
         };
         println!(
             "| {name} | {pronation:+} | {:+.2} ({:+.2} to {:+.2}) | {:+.2} | {:+.2} | {range} |",

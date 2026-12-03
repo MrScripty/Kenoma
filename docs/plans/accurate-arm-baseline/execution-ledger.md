@@ -5109,3 +5109,7 @@ cargo `-j 2`; one build or run at a time; costs by counts. **Nothing in the defa
   F1 is decided. Controller's forearm stiffness untouched (R55a).
 - **Records:** chapters `muscle/load-sharing.md`, `tissue/muscle-3d.md`, `accuracy/disagreements.md`; book pass;
   roadmap; `data-requests.md` 1.T25. No new sources.
+- **Checks:** workspace 1,610 passed, 83 failed, 159 ignored (T23's 1,610 / 83 / 158; +1 ignored, the new
+  measurement); `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,677 ok; clippy clean
+  (`biomech`, `biomech_arm`, `arm_builder`, `biomech_labs`, `kenoma_desktop`); book built; labcheck 113, 0 failed.
+  Not run: the levers at 60° and 110°; the why columns at 0° and +30°; the curl's end on own-mesh stage 11.
