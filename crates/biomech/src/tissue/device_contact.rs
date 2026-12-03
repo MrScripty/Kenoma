@@ -718,37 +718,43 @@ impl HostContacts {
             }
             plan.blocks_start.push(to_u32(plan.blocks_nodes.len())?);
         }
-        // Rows in increasing order, each row's items in their order. The
+        // Rows in increasing order, each row's items in their order: the
         // entries were made in the order of the items and of each item's
-        // slots, and no two share an item and a slot, so sorting them by
-        // the whole triple is the stable sort by row (lane GPU6: side by
-        // side with the `parallel` feature, the same order either way).
+        // slots, and a counting sort by row keeps that order (lane GPU6; a
+        // stable sort did the same in O(n log n)).
         let rows = |entries: &mut Vec<(u32, u32, u32)>,
                     nodes: &mut Vec<u32>,
                     start: &mut Vec<u32>,
                     items: &mut Vec<u32>,
                     slots: &mut Vec<u32>|
          -> Result<(), String> {
-            #[cfg(feature = "parallel")]
-            {
-                use rayon::slice::ParallelSliceMut;
-                entries.par_sort_unstable();
+            let count = entries
+                .iter()
+                .map(|&(row, _, _)| row as usize + 1)
+                .max()
+                .unwrap_or(0);
+            let mut first = vec![0_usize; count + 1];
+            for &(row, _, _) in entries.iter() {
+                first[row as usize + 1] += 1;
             }
-            #[cfg(not(feature = "parallel"))]
-            entries.sort_unstable();
+            for row in 0..count {
+                first[row + 1] += first[row];
+            }
+            items.resize(entries.len(), 0);
+            slots.resize(entries.len(), 0);
+            let mut next = first.clone();
+            for &(row, item, slot) in entries.iter() {
+                let place = next[row as usize];
+                items[place] = item;
+                slots[place] = slot;
+                next[row as usize] += 1;
+            }
             start.push(0);
-            for (index, &(row, item, slot)) in entries.iter().enumerate() {
-                if nodes.last() != Some(&row) {
-                    if index > 0 {
-                        start.push(to_u32(index)?);
-                    }
-                    nodes.push(row);
+            for row in 0..count {
+                if first[row + 1] > first[row] {
+                    nodes.push(to_u32(row)?);
+                    start.push(to_u32(first[row + 1])?);
                 }
-                items.push(item);
-                slots.push(slot);
-            }
-            if !entries.is_empty() {
-                start.push(to_u32(entries.len())?);
             }
             Ok(())
         };
@@ -852,3 +858,4 @@ fn spread_list(extension: &Extension, list: &List, vector: bool) -> List {
     }
     sums.into_iter().collect()
 }
+
