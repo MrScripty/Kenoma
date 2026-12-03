@@ -982,13 +982,19 @@ impl DeviceSystem {
                     .contact_activity(!positive)
                     .map_err(|error| error.to_string())?;
                 let energies = activity.energies.to_vec();
-                let (plan, outside_keys) = contacts.plan(
+                let plan_started = Instant::now();
+                let planned = contacts.plan(
                     system,
                     activity.obstacle_active,
                     activity.tether_active,
                     activity.plane_active,
                     stiffness.as_deref(),
-                )?;
+                );
+                super::super::host_phases::add(
+                    super::super::host_phases::Phase::ContactPlan,
+                    plan_started,
+                );
+                let (plan, outside_keys) = planned?;
                 let forces = mesh
                     .bricks
                     .contact_forces(&plan)

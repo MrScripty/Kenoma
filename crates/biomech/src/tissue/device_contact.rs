@@ -718,15 +718,24 @@ impl HostContacts {
             }
             plan.blocks_start.push(to_u32(plan.blocks_nodes.len())?);
         }
-        // Rows in increasing order, each row's items in their order (a
-        // stable sort).
+        // Rows in increasing order, each row's items in their order. The
+        // entries were made in the order of the items and of each item's
+        // slots, and no two share an item and a slot, so sorting them by
+        // the whole triple is the stable sort by row (lane GPU6: side by
+        // side with the `parallel` feature, the same order either way).
         let rows = |entries: &mut Vec<(u32, u32, u32)>,
                     nodes: &mut Vec<u32>,
                     start: &mut Vec<u32>,
                     items: &mut Vec<u32>,
                     slots: &mut Vec<u32>|
          -> Result<(), String> {
-            entries.sort_by_key(|&(row, _, _)| row);
+            #[cfg(feature = "parallel")]
+            {
+                use rayon::slice::ParallelSliceMut;
+                entries.par_sort_unstable();
+            }
+            #[cfg(not(feature = "parallel"))]
+            entries.sort_unstable();
             start.push(0);
             for (index, &(row, item, slot)) in entries.iter().enumerate() {
                 if nodes.last() != Some(&row) {

@@ -41,9 +41,12 @@ pub(crate) enum Phase {
     /// Inside it, after the responses: the bricks' energies and the
     /// aggregates' vectors summed, the terms' energies and forces added.
     DeviceSums,
+    /// Inside the device's preparation, the host's plan of the pressing
+    /// contact items (`HostContacts::plan`).
+    ContactPlan,
 }
 
-const PHASES: usize = 8;
+const PHASES: usize = 9;
 
 const NAMES: [&str; PHASES] = [
     "planes",
@@ -54,6 +57,7 @@ const NAMES: [&str; PHASES] = [
     "device evaluations",
     "device prepare",
     "device sums",
+    "contact plans",
 ];
 
 static NANOS: [AtomicU64; PHASES] = [const { AtomicU64::new(0) }; PHASES];
