@@ -4008,3 +4008,14 @@ Three new chapters in the Solving part: `solving/equations-to-code.md`, `solving
 - Utilisation 7–26 %, the lead's 1–3 %, 33 minutes, 14 and 8 minutes, 1.3–1.7: GPU5 5.3. 130–165 of 365–410 ms; 25.5 of 26.3 s: GPU5 summary and 5.2. About 60 ms; brick kernels 70–80 ms: GPU5 5.4.
 
 **Not yet pinned:** none of these numbers has a chapter-number test. The efficiency chapter's speed history is dated by round and should be extended, not overwritten, by later GPU and SOLVE rounds.
+
+## GPU6 — the host's serial work; the interfaces on held pairings on the device (`reports/gpu6-host-bottleneck.md`)
+
+Quoted in `solving/back-ends.md` ("What runs where", "One Newton iteration on the card", "After round GPU6", Summary) and `solving/efficiency.md` ("Where the time goes now", "The speed so far", Summary):
+- The third of an iteration was one sliding interface on held pairings, 25 ms an evaluation; the fascia's eight slides under a second over the run: GPU6 section 1.
+- Bit for bit, or a few parts in 10¹⁶ for the loose shear: GPU6 section 2.
+- 331 → 220 ms an iteration over the run; 389 → 251 ms in the 12 steps; the CPU's terms 41 % → 8 %; card busy 30 % → 66 %; setup and 12 steps 670 → 399 s: GPU6 section 4.
+- About 6,900 pressing items an evaluation; the list about 8 ms an evaluation: GPU6 sections 3 and 4.
+- 587 ms (GPU5's CPU run) against 251 ms, 2.3×; about 59 ms for ten times: GPU6 section 4.
+
+**Not yet pinned:** none of these numbers has a chapter-number test.
