@@ -120,7 +120,7 @@ Lane GPU5 measured an iteration's parts on the curl's setup and first 12 steps o
 | The CPU's own terms on the CUDA path, above all the sliding interfaces | | 132–164 ms |
 | The card's brick and Prony responses | | 77–80 ms |
 
-On the CUDA back end the largest part is not on the card at all. The interfaces between muscles that slide or are bonded, whose closest points are found at every evaluation, took 25.5 s of the 26.3 s of the CPU's terms on the first balance, about 97 % (GPU5, section 5.2). That is a third of a GPU iteration, more than everything on the card together. [Two back ends: CPU and CUDA](back-ends.md) follows it further.
+On the CUDA back end the largest part was not on the card at all. The interfaces between muscles took 25.5 s of the 26.3 s of the CPU's terms on the first balance, about 97 % (GPU5, section 5.2): a third of a GPU iteration, more than everything on the card together. Round GPU6 found that third was a single sliding interface on held pairings, whose time eight threads could not share, and moved every interface law on held pairings to the card (GPU6, sections 1 and 2). On the same setup and 12 steps an iteration of the steps then took 251 ms against 389 ms just before, and the CPU's terms 8 % of the run instead of 41 % (GPU6, section 4). [Two back ends: CPU and CUDA](back-ends.md) follows it further.
 
 ## The speed so far
 
@@ -134,8 +134,9 @@ Every figure below was measured at 45 W on a shared machine, each CPU and GPU pa
 | 1 Dec, GPU4 | Contact on the card | 351 against 193 ms (1.8×) | 7,529 against 4,087 s |
 | 2 Dec, SOLVE1 | Tangent prediction: 0.71–0.74 of the iterations on both back ends | | CPU steps 8,070 → 5,712 s on average (0.71); GPU 3,440 → 2,776 s (0.81) |
 | 3 Dec, GPU5 | Blocks between bodies kept on the card; ten bodies | 587 against 386–409 ms, 12 steps (1.4–1.5×) | |
+| 3 Dec, GPU6 | The interfaces on held pairings on the card | 587 (GPU5's CPU run) against 251 ms, 12 steps (2.3×) | setup and 12 steps, GPU: 670 → 399 s |
 
-So, honestly: **the CUDA back end is about 1.4 to 2.1 times as fast as the CPU per Newton iteration, and the tangent prediction cuts the iterations of both by about a quarter.** The ten times the owner asked for has not been reached. GPU5's arithmetic says why: ten times needs an iteration of about 60 ms, and the CPU's remaining terms alone take twice that (section 5.4).
+So, honestly: **the CUDA back end is about 1.4 to 2.3 times as fast as the CPU per Newton iteration, and the tangent prediction cuts the iterations of both by about a quarter.** The ten times the owner asked for has not been reached. GPU5's arithmetic says why: ten times needs an iteration of about 60 ms. After GPU6 the CPU's terms no longer stand in the way; the card's own brick responses, its factorisations and the CPU's list of pressing contact points each take about that long (GPU6, section 4).
 
 The model grew between rounds (a tenth body, a fascia, a filler, the forearm freed), and each base's CPU run was made at its own load. So the rows are a history of the solver on a changing arm, not one curve.
 
@@ -153,6 +154,6 @@ The model grew between rounds (a tenth body, a fascia, a filler, the forearm fre
 - Keeping the matrix and the blocks between bodies on the card cut what is copied back from 21 to under 7 MB an iteration, and saved almost no time: the copies were never the cost.
 - The tangent prediction for carried moves cut the curl's iterations, assemblies and factorisations by about a quarter on both back ends.
 - 32-bit factors refined in 64 bits made the run about twice as slow, because the curl's matrices have condition numbers up to 2.4 × 10⁹. Chord steps, a larger-shift retry and loose intermediate searches saved nothing the scatter could not explain.
-- As of 3 December 2026 the CUDA back end is 1.4–2.1 times as fast per iteration. The largest part of a GPU iteration is now the CPU's sliding interfaces, a third of it.
+- As of 3 December 2026 the CUDA back end is 1.4–2.3 times as fast per iteration. The CPU's sliding interfaces, a third of a GPU iteration after GPU5, are on the card since GPU6; the card is busy about two thirds of the time.
 
 **Next:** what runs on the CPU and what on the card, how the data moves between them, and how a run on the card is judged: [Two back ends: CPU and CUDA](back-ends.md).
