@@ -408,7 +408,11 @@ impl System<'_> {
         let mut device = device
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        match device.evaluate(self, x, stiffness, curvature) {
+        let evaluated = super::super::host_phases::timed(
+            super::super::host_phases::Phase::DeviceEvaluation,
+            || device.evaluate(self, x, stiffness, curvature),
+        );
+        match evaluated {
             Ok(result) => {
                 EVALUATIONS.fetch_add(1, Ordering::Relaxed);
                 if let Some(kept) = keep {
@@ -733,6 +737,7 @@ impl DeviceSystem {
         stiffness: Option<&mut BlockMatrix>,
         curvature: super::Curvature,
     ) -> Result<Result<Evaluation, SolidError>, String> {
+        let prepare_started = Instant::now();
         let positive = stiffness.is_some() && curvature == super::Curvature::Positive;
         let with_stiffness = stiffness.is_some();
         let shared = Arc::clone(&self.mesh);
@@ -909,6 +914,10 @@ impl DeviceSystem {
             self.coefficients[2 * index + 1] = beta;
         }
         HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        super::super::host_phases::add(
+            super::super::host_phases::Phase::DevicePrepare,
+            prepare_started,
+        );
 
         // The bricks' forces summed into the nodes' on the device (lane
         // GPU3; the host's sums, bit for bit); each brick's volume
@@ -959,6 +968,7 @@ impl DeviceSystem {
             None => None,
         };
         let host = Instant::now();
+        let sums_started = host;
         // The bricks' energies and forces, body by body in the order of the
         // bricks, as `add_brick_responses` adds them.
         let mut energy = 0.0;
@@ -1059,6 +1069,7 @@ impl DeviceSystem {
                 *place += Vector3::new(force[0], force[1], force[2]);
             }
         }
+        super::super::host_phases::add(super::super::host_phases::Phase::DeviceSums, sums_started);
         if let Some(out) = stiffness {
             let full = system.full_pattern_ref();
             // The aggregates' one curvature each, clamped at zero for the

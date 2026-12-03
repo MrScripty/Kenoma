@@ -221,9 +221,10 @@ pub fn cuda_work() -> Option<String> {
     #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
     {
         Some(format!(
-            "{}; {}",
+            "{}; {}\n{}",
             super::direct::gpu_work(),
-            super::system::device_work()
+            super::system::device_work(),
+            super::host_phases::describe_total()
         ))
     }
     #[cfg(not(all(feature = "cuda", not(target_arch = "wasm32"))))]
