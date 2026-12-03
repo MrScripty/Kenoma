@@ -40,7 +40,7 @@ Three new chapters at the end of the Solving part, after *Fast methods and what 
 - `python3 tools/book/sources.py check`: **2,677 sources ok**.
 - `python3 tools/book/sources.py render` and `mdbook build book`: built, with the base's warnings only (mdbook-katex's version note, the unclosed `<run>` in the generated `appendix/sources.md`, the search index's size).
 - The three new pages have no KaTeX errors. Every internal link and anchor in them, and in the four pages with new pointers, resolves in the built HTML (a script over the rendered `href`s).
-- The full `./book/build.sh` (WebAssembly) and `node tools/labcheck/labcheck.mjs`: see the execution-ledger entry. No laboratory was added or changed.
+- The full `./book/build.sh` (WebAssembly; cargo `-j 2`, `nice -n 10`, capped): built, with the same three warnings. `node tools/labcheck/labcheck.mjs`: **113 laboratories, 0 failed**. No laboratory was added or changed.
 - No model code, test or proof was touched.
 
 ## 4. Proposed laboratory (not built)
