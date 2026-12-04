@@ -128,18 +128,31 @@ pub struct PointResponse {
     pub fibre_stretch: f64,
 }
 
-/// Gradient and Hessian with respect to `F` of `φ = J^(-2/3) I`, where `I` is
-/// an invariant with gradient `grad` and Hessian `hess`.
-fn isochoric(
+/// `φ = J^(-2/3) I` and its gradient with respect to `F`, where `I` is an
+/// invariant with value `value` and gradient `grad`.
+fn isochoric_value(
     value: f64,
     grad: &Matrix3<f64>,
+    scale: f64,
+    inverse_transpose: &Matrix3<f64>,
+) -> (f64, Matrix3<f64>) {
+    let phi = scale * value;
+    let grad_phi = grad * scale - inverse_transpose * (2.0 / 3.0 * phi);
+    (phi, grad_phi)
+}
+
+/// The Hessian with respect to `F` of `φ = J^(-2/3) I`
+/// ([`isochoric_value`]'s `phi` and `grad_phi`), where `I` has gradient
+/// `grad` and Hessian `hess`.
+fn isochoric_hessian(
+    phi: f64,
+    grad: &Matrix3<f64>,
+    grad_phi: &Matrix3<f64>,
     hess: &Stiffness,
     scale: f64,
     inverse_transpose: &Matrix3<f64>,
-) -> (f64, Matrix3<f64>, Stiffness) {
+) -> Stiffness {
     let h = inverse_transpose;
-    let phi = scale * value;
-    let grad_phi = grad * scale - h * (2.0 / 3.0 * phi);
     let mut hess_phi = hess * scale;
     for i in 0..3 {
         for j in 0..3 {
@@ -153,7 +166,7 @@ fn isochoric(
             }
         }
     }
-    (phi, grad_phi, hess_phi)
+    hess_phi
 }
 
 fn outer(a: &Matrix3<f64>, b: &Matrix3<f64>) -> Stiffness {
@@ -178,44 +191,67 @@ pub fn isochoric_response(
     shear_modulus: f64,
     fibre: Option<(&Vector3<f64>, &dyn FibreLaw, f64)>,
 ) -> Result<PointResponse, MaterialError> {
+    isochoric_response_with(f, shear_modulus, fibre, true)
+}
+
+/// [`isochoric_response`], with the stiffness formed only when
+/// `with_stiffness` (otherwise it is returned as zero). The energy, stress,
+/// volume ratio and fibre stretch are the same, bit for bit, either way:
+/// round SOLVE2 measured the 9 × 9 stiffness as most of a point's cost, and
+/// a line search's trials need only the energy and the stress.
+pub fn isochoric_response_with(
+    f: &Matrix3<f64>,
+    shear_modulus: f64,
+    fibre: Option<(&Vector3<f64>, &dyn FibreLaw, f64)>,
+    with_stiffness: bool,
+) -> Result<PointResponse, MaterialError> {
     let (j, inverse) = invertible(f)?;
     let h = inverse.transpose();
     let scale = j.powf(-2.0 / 3.0);
 
     // First invariant: I₁ = F:F, ∂I₁/∂F = 2F, ∂²I₁/∂F² = 2·identity.
-    let (i1_bar, grad1, hess1) = isochoric(
-        f.norm_squared(),
-        &(f * 2.0),
-        &(Stiffness::identity() * 2.0),
-        scale,
-        &h,
-    );
+    let grad_i1 = f * 2.0;
+    let (i1_bar, grad1) = isochoric_value(f.norm_squared(), &grad_i1, scale, &h);
     let mut energy = 0.5 * shear_modulus * (i1_bar - 3.0);
     let mut stress = grad1 * (0.5 * shear_modulus);
-    let mut stiffness = hess1 * (0.5 * shear_modulus);
+    let mut stiffness = if with_stiffness {
+        isochoric_hessian(
+            i1_bar,
+            &grad_i1,
+            &grad1,
+            &(Stiffness::identity() * 2.0),
+            scale,
+            &h,
+        ) * (0.5 * shear_modulus)
+    } else {
+        Stiffness::zeros()
+    };
     let mut fibre_stretch = 1.0;
 
     if let Some((direction, law, activation)) = fibre {
         // Fourth invariant: I₄ = |F a₀|², ∂I₄/∂F = 2 (F a₀) a₀ᵀ.
         let fa = f * direction;
         let grad_i4 = fa * direction.transpose() * 2.0;
-        let mut hess_i4 = Stiffness::zeros();
-        for i in 0..3 {
-            for j2 in 0..3 {
-                for l in 0..3 {
-                    hess_i4[(3 * i + j2, 3 * i + l)] = 2.0 * direction[j2] * direction[l];
-                }
-            }
-        }
-        let (i4_bar, grad4, hess4) = isochoric(fa.norm_squared(), &grad_i4, &hess_i4, scale, &h);
+        let (i4_bar, grad4) = isochoric_value(fa.norm_squared(), &grad_i4, scale, &h);
         let stretch = i4_bar.sqrt();
         let response = law.response(stretch, activation);
         // w as a function of Ī₄: g' = w'/(2λ̄), g'' = (w''λ̄ − w')/(4λ̄³).
         let g1 = response.stress / (2.0 * stretch);
-        let g2 = (response.stiffness * stretch - response.stress) / (4.0 * stretch.powi(3));
         energy += response.energy;
         stress += grad4 * g1;
-        stiffness += hess4 * g1 + outer(&grad4, &grad4) * g2;
+        if with_stiffness {
+            let mut hess_i4 = Stiffness::zeros();
+            for i in 0..3 {
+                for j2 in 0..3 {
+                    for l in 0..3 {
+                        hess_i4[(3 * i + j2, 3 * i + l)] = 2.0 * direction[j2] * direction[l];
+                    }
+                }
+            }
+            let hess4 = isochoric_hessian(i4_bar, &grad_i4, &grad4, &hess_i4, scale, &h);
+            let g2 = (response.stiffness * stretch - response.stress) / (4.0 * stretch.powi(3));
+            stiffness += hess4 * g1 + outer(&grad4, &grad4) * g2;
+        }
         fibre_stretch = stretch;
     }
     Ok(PointResponse {
@@ -323,6 +359,37 @@ mod tests {
                 }
             }
             assert!((exact - exact.transpose()).norm() < 1e-9 * exact.norm());
+        }
+    }
+
+    /// Round SOLVE2: leaving the stiffness out changes nothing else, to the
+    /// last bit, so that a line search's trials give the energies the
+    /// stiffness's evaluation would.
+    #[test]
+    fn the_response_without_stiffness_is_the_same_bit_for_bit() {
+        let law = TestFibre {
+            modulus: 4.0e4,
+            active_stress: 2.5e5,
+        };
+        let direction = Vector3::new(0.36, 0.48, 0.8);
+        for with_fibre in [false, true] {
+            let fibre: Option<(&Vector3<f64>, &dyn FibreLaw, f64)> =
+                with_fibre.then_some((&direction, &law, 0.7));
+            let f = sample_gradient();
+            let (Ok(full), Ok(part)) = (
+                isochoric_response_with(&f, 3.0e3, fibre, true),
+                isochoric_response_with(&f, 3.0e3, fibre, false),
+            ) else {
+                panic!("the gradient is invertible");
+            };
+            assert_eq!(full.energy.to_bits(), part.energy.to_bits());
+            for (a, b) in full.stress.iter().zip(part.stress.iter()) {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+            assert_eq!(full.volume_ratio.to_bits(), part.volume_ratio.to_bits());
+            assert_eq!(full.fibre_stretch.to_bits(), part.fibre_stretch.to_bits());
+            assert_eq!(part.stiffness, Stiffness::zeros());
+            assert!(full.stiffness.norm() > 0.0);
         }
     }
 

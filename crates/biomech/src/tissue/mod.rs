@@ -48,6 +48,8 @@ pub mod rate;
 pub mod regions;
 pub mod rod;
 pub mod semismooth;
+#[cfg(not(target_arch = "wasm32"))]
+mod shift_ladder;
 pub mod skin;
 pub mod solid;
 pub mod sparse;
