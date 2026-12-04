@@ -1499,7 +1499,11 @@ fn flexion_moment_arms_on_the_real_elbow_are_those_the_chapter_gives() -> TestRe
             // 23 mm until own-mesh stage 4b put extensor digitorum and
             // extensor digiti minimi on `bernholt2020`'s footprint, 23.5 mm
             // along (quotes lane Q2, 2026-11-30).
-            assert!(along.abs() < 0.024, "{name}: {along} m along the axis");
+            // 24 mm until own-mesh stage 11 (2026-12-02) put the biceps short
+            // head's origin at its measured site on the coracoid
+            // (`arm_origins`), 25.2 mm along (model-own; still short of the
+            // five's 28 mm).
+            assert!(along.abs() < 0.026, "{name}: {along} m along the axis");
         }
     }
     Ok(())

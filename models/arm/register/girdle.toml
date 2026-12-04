@@ -879,3 +879,18 @@ subjects = "1 male cadaveric shoulder, 45 y"
 method = "inflation with markers, CT"
 used = false
 note = "the isotropic membrane's construction posture; run as a sensitivity for the fibre-reinforced one"
+
+# Own-mesh stage 11 (reports/ownmesh-stage11.md, 2026-12-02): the moving-girdle Ackland aggregate made a
+# printed diagnostic, because it compares unlike conditions.
+
+[[finding]]
+id = "ackland-moving-girdle-comparison-not-like-for-like"
+parameters = ["spec.toml:girdle.rhythm.*"]
+kind = "conflict"
+text = "NOT LIKE FOR LIKE, MADE A DIAGNOSTIC (own-mesh stage 11). atlas_shoulder::girdle_moment_arms_compared_with_ackland_2008 compared ackland2008's Table 1 with the model's lever about its shoulder coordinate with the girdle moved by this rhythm, at a humerus-to-trunk angle equal to Ackland's angle. Ackland's levers are glenohumeral: 'the gradient of the plot of tendon excursion vs. joint angle' against 'glenohumeral joint angles' from pins in the humerus and the scapula, with the scapulohumeral parts' pulleys 'fixed to the rotary frame' with the scapula so that their lines 'remained fixed relative to the scapula during rotation' (read in full, PMC2644775; own-mesh stage 10 section 1). With the girdle moving, the model's coordinate turns the humerus against the trunk, so the test read another angle and another lever than the measured ones. By the owner's rule (a target that compares unlike conditions is replaced by a like-for-like one) it is now ignored and prints its lists; the like-for-like checks are ackland_parts.rs (the 34 comparisons on the fixed girdle against Ackland's printed SDs) and the fixed-girdle aggregate shoulder_moment_arms_compared_with_ackland_2008, both unchanged. A reading with the girdle moved to the same glenohumeral turn and the lever taken with the girdle held was tried by own-mesh stage 10 and rejected: the model's rhythm tilts and protracts the scapula where Ackland's rig only pivoted it, so that reading moves scapulohumeral levers that cannot depend on the girdle."
+[finding.proposal]
+status = "applied, 2026-12-02: own-mesh stage 11 made the test an ignored diagnostic with this reason in its ignore message; no model value changed."
+value = "No model value. The moving-girdle comparison stays printed for the record; a measured check of the moving girdle's levers would need levers measured against the humerus-to-trunk angle in moving shoulders, which Ackland's rig does not give."
+basis = "ackland2008's own method (glenohumeral angles; scapulohumeral lines fixed to the scapula) against the model's coordinate with the girdle moving (biomech_arm::girdle)."
+population = "ackland2008: 8 fresh-frozen shoulders, 4 M 4 F, 81-98 y, tendon excursion in a rig."
+changes = "atlas_shoulder::girdle_moment_arms_compared_with_ackland_2008 (failing since own-mesh stage 9; ignored since stage 11, printed only). No other test."

@@ -441,6 +441,10 @@ shoulder_sites = ["shaft", "head", "capsule", "origins"]
 # of the committed model before stage 10. Since stage 10 (2026-12-02) `trunk_origins` is on in the committed
 # model, so this variant builds the committed arm.json's muscles, and shoulder-only-sites is the model before
 # stage 10; mean-bones, which starts from spec.toml, carries the five stages.
+# Own-mesh stage 11 (reports/ownmesh-stage11.md, 2026-12-02): `arm_origins` is on in the committed model too, so
+# shoulder-trunk-origins is the model before stage 11 (the committed model without the biceps's and the triceps
+# long head's measured origins), shoulder-arm-origins is that stage alone without the others, and mean-bones,
+# which starts from spec.toml, carries all six stages: it is mean-bones-shoulder without the re-fitted head.
 [[variants]]
 name = "shoulder-trunk-origins"
 note = "Own-mesh stage 10 (staged): the committed model's four shoulder stages and trunk_origins: pectoralis major's clavicular, sternocostal and abdominal parts each drawn as three, three and two lines sharing its force, from the Delft deposit's element origins (veeger2024-4tu, 6 right shoulders, 4 M 2 F) in its thorax frame from the jugular notch, to the part's measured insertion."
