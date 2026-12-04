@@ -23,6 +23,7 @@ pub mod extension;
 pub mod fallback;
 pub mod fibre;
 pub mod fibre_field;
+pub mod host_phases;
 pub mod indefinite;
 pub mod interface;
 pub mod internal_tendon;

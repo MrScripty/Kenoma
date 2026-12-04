@@ -130,24 +130,77 @@ pub struct Plane {
     pub multiplier: f64,
 }
 
-/// One tether term: the saturating shear law's stiffness and limit.
+/// What one item of a term of points held to places on another body's
+/// triangles does (`SharedInterface`'s laws; lane GPU6 added every law but
+/// GPU4's tether). "The anchor" is the item's `triangle` and `weights`;
+/// "the held point" its `held_triangle` and `held_weights`, with `normal`
+/// and `rest_gap`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum AnchorLaw {
+    /// The saturating shear `A φ(|r|)` of the offset `r` from the anchor
+    /// (`InterfaceLaw::Tethered`, or a sliding point left unpaired); it
+    /// always pulls.
+    #[default]
+    Saturating,
+    /// `½ k A |r|²` (`InterfaceLaw::Bonded`); it always pulls.
+    Bonded,
+    /// `½ k A min(0, g − g₀)²`, `g` the gap along the held normal from the
+    /// held point (`InterfaceLaw::Touching` on held pairings); it presses
+    /// only while `g < g₀`.
+    Touching,
+    /// The tied normal `½ k A (g − g₀)²` of a frictionless sliding point
+    /// (`InterfaceLaw::Sliding(Tangential::Free)` on held pairings), with
+    /// its energy; it always pulls.
+    SlidingNormal,
+    /// The tied normal's force and block alone of a sliding point with the
+    /// saturating shear (its energy is the next item's).
+    SlidingNormalPart,
+    /// That point's shear through its anchor, with the point's whole
+    /// energy, `½ k A (g − g₀)² + A φ(|r|)`, and the anchor's slope as the
+    /// CPU forms it (the whole slope less the normal part).
+    SlidingShear,
+}
+
+impl AnchorLaw {
+    fn code(self) -> f64 {
+        match self {
+            Self::Saturating => 0.0,
+            Self::Bonded => 1.0,
+            Self::Touching => 2.0,
+            Self::SlidingNormal => 3.0,
+            Self::SlidingNormalPart => 4.0,
+            Self::SlidingShear => 5.0,
+        }
+    }
+}
+
+/// One tether term: the saturating shear law's stiffness and limit, and
+/// the penalty `k` of a bond, contact or tied normal.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TetherTerm {
     pub stiffness: f64,
     pub limit: f64,
+    pub penalty: f64,
 }
 
-/// One tethered point: its term, its point (in the samples), its anchor's
-/// triangle (in the triangles) and place on it, its offset from the anchor
-/// at rest, and its area.
+/// One item of a tether term: its term, its point (in the samples), its
+/// law, its anchor's triangle (in the triangles) and place on it, its
+/// offset from the anchor at rest and its area; for the laws that read a
+/// gap, its held closest point's triangle and place, the held normal and
+/// the gap at rest (unused otherwise).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Tether {
     pub term: u32,
     pub point: u32,
+    pub law: AnchorLaw,
     pub triangle: u32,
     pub weights: [f64; 3],
     pub rest_offset: [f64; 3],
     pub area: f64,
+    pub held_triangle: u32,
+    pub held_weights: [f64; 3],
+    pub normal: [f64; 3],
+    pub rest_gap: f64,
 }
 
 /// A system's contact terms as the device evaluates them.
@@ -231,6 +284,10 @@ pub struct ContactActivity<'a> {
     pub energies: &'a [f64],
     pub obstacle_active: &'a [u8],
     pub plane_active: &'a [u8],
+    /// Which tethered points pull (1 each when one does): all of a
+    /// saturating or bonded term's, a held contact's while pressed (lane
+    /// GPU6).
+    pub tether_active: &'a [u8],
 }
 
 /// The blocks [`super::Bricks::contact_blocks`] returns: those outside the
@@ -375,6 +432,9 @@ pub(crate) struct ContactState {
     obstacle_count: usize,
     tether_count: usize,
     tether_terms: usize,
+    /// Whether any tether term is a held contact ([`AnchorLaw::Touching`]),
+    /// whose points' flags come back.
+    tether_touching: bool,
     plane_count: usize,
     obstacle_terms: usize,
     mesh_terms: usize,
@@ -390,10 +450,12 @@ pub(crate) struct ContactState {
     plane_energy: CudaSlice<f64>,
     pressure: CudaSlice<f64>,
     tether_energy: CudaSlice<f64>,
+    tether_active: CudaSlice<u8>,
     energies: CudaSlice<f64>,
     host_energies: Vec<f64>,
     host_obstacle_active: Vec<u8>,
     host_plane_active: Vec<u8>,
+    host_tether_active: Vec<u8>,
     /// Whether each obstacle item and plane would press were its gap
     /// `margin` smaller (lane GPU5), on the device and as last read.
     margin: f64,
@@ -481,6 +543,7 @@ impl ContactState {
             obstacle_count: 0,
             tether_count: 0,
             tether_terms: 0,
+            tether_touching: false,
             plane_count: 0,
             obstacle_terms: 0,
             mesh_terms: 0,
@@ -494,10 +557,12 @@ impl ContactState {
             plane_energy: f64s()?,
             pressure: f64s()?,
             tether_energy: f64s()?,
+            tether_active: bytes()?,
             energies: f64s()?,
             host_energies: Vec::new(),
             host_obstacle_active: Vec::new(),
             host_plane_active: Vec::new(),
+            host_tether_active: Vec::new(),
             margin: 0.0,
             obstacle_near: bytes()?,
             plane_near: bytes()?,
@@ -640,13 +705,17 @@ impl ContactState {
         let real: Vec<f64> = set
             .tether_terms
             .iter()
-            .flat_map(|term| [term.stiffness, term.limit])
+            .flat_map(|term| [term.stiffness, term.limit, term.penalty])
             .collect();
         self.tether_term_real.set(stream, &real)?;
         self.tether_first.set(stream, set.tether_first)?;
         let terms: Vec<u32> = set.tethers.iter().map(|tether| tether.term).collect();
         let points: Vec<u32> = set.tethers.iter().map(|tether| tether.point).collect();
-        let triangles: Vec<u32> = set.tethers.iter().map(|tether| tether.triangle).collect();
+        let triangles: Vec<u32> = set
+            .tethers
+            .iter()
+            .flat_map(|tether| [tether.triangle, tether.held_triangle])
+            .collect();
         let real: Vec<f64> = set
             .tethers
             .iter()
@@ -659,6 +728,14 @@ impl ContactState {
                     tether.rest_offset[1],
                     tether.rest_offset[2],
                     tether.area,
+                    tether.normal[0],
+                    tether.normal[1],
+                    tether.normal[2],
+                    tether.rest_gap,
+                    tether.held_weights[0],
+                    tether.held_weights[1],
+                    tether.held_weights[2],
+                    tether.law.code(),
                 ]
             })
             .collect();
@@ -668,6 +745,10 @@ impl ContactState {
         self.tether_real.set(stream, &real)?;
         self.tether_count = set.tethers.len();
         self.tether_terms = set.tether_terms.len();
+        self.tether_touching = set
+            .tethers
+            .iter()
+            .any(|tether| tether.law == AnchorLaw::Touching);
         self.obstacle_count = set.obstacle_points.len();
         self.plane_count = set.planes.len();
         self.obstacle_terms = set.obstacle_terms.len();
@@ -684,6 +765,8 @@ impl ContactState {
         room(stream, &mut self.pull, 3 * pointlike)?;
         room(stream, &mut self.core, 9 * pointlike)?;
         room(stream, &mut self.tether_energy, self.tether_count)?;
+        room(stream, &mut self.tether_active, self.tether_count)?;
+        self.host_tether_active = vec![1; self.tether_count];
         room(stream, &mut self.plane_active, planes)?;
         room(stream, &mut self.plane_energy, planes)?;
         room(stream, &mut self.pressure, planes)?;
@@ -885,17 +968,20 @@ impl ContactState {
                 .arg(&self.triangles.device)
                 .arg(x)
                 .arg(&mut self.tether_energy)
+                .arg(&mut self.tether_active)
                 .arg(&mut self.pull)
                 .arg(&mut self.core);
             // SAFETY: one thread per tethered point below `count`; it reads
             // its term, point and triangle (each checked below the tether
-            // terms, sample points and triangles in `set`), its 7 numbers,
-            // its term's 2, its point's nodes and weights (the compressed
-            // rows checked in `set`), its triangle's 3 vertices (checked
-            // below the vertices) and their 8 nodes and weights, and the
-            // positions of every node named (each checked below the node
-            // count); it writes its own energy (one per point) and its own
-            // pull and core at `first + point` (`pull` and `core` hold 3
+            // terms, sample points and triangles in `set`), its 15 numbers,
+            // its 2 triangles, its term's 3, its point's nodes and weights
+            // (the compressed
+            // rows checked in `set`), its triangles' 3 vertices each
+            // (checked below the vertices) and their 8 nodes and weights, and
+            // the positions of every node named (each checked below the node
+            // count); it writes its own energy and flag (one each per point,
+            // allocated in `set`) and its own pull and core at
+            // `first + point` (`pull` and `core` hold 3
             // and 9 per obstacle item and tethered point, allocated in
             // `set`).
             unsafe { launch.launch(spread(self.tether_count)?) }.map_err(driver)?;
@@ -938,6 +1024,17 @@ impl ContactState {
                 .map_err(driver)?;
             super::fetched::<u8>(self.obstacle_count);
         }
+        // Only a held contact's points can be idle; the others' flags stay
+        // the ones `set` wrote.
+        if self.tether_touching {
+            stream
+                .memcpy_dtoh(
+                    &self.tether_active.slice(0..self.tether_count),
+                    &mut self.host_tether_active,
+                )
+                .map_err(driver)?;
+            super::fetched::<u8>(self.tether_count);
+        }
         if self.plane_count > 0 {
             stream
                 .memcpy_dtoh(
@@ -953,6 +1050,7 @@ impl ContactState {
             energies: &self.host_energies,
             obstacle_active: &self.host_obstacle_active,
             plane_active: &self.host_plane_active,
+            tether_active: &self.host_tether_active,
         })
     }
 
@@ -1507,6 +1605,7 @@ fn check_set(node_count: usize, set: &ContactSet<'_>) -> Result<(), CudaError> {
         if !term_ok
             || tether.point as usize >= samples
             || tether.triangle as usize >= set.triangles.len()
+            || tether.held_triangle as usize >= set.triangles.len()
         {
             return invalid("a tethered point's term, point or triangle is missing");
         }

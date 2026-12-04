@@ -55,7 +55,7 @@ pub use gpu::{mixed_counts, DeviceBlocks, Gather, GatherMap, RowPlan, UNFILLED};
 /// feature).
 #[cfg(feature = "cuda")]
 pub use gpu::{
-    CarriedPoint, ContactActivity, ContactNear, ContactPlan, ContactSet, GridShape, MeshTerm,
+    AnchorLaw, CarriedPoint, ContactActivity, ContactNear, ContactPlan, ContactSet, GridShape, MeshTerm,
     ObstacleTerm, OutsideBlocks, OutsideMerge, Plane, Tether, TetherTerm,
 };
 /// The blocks outside a resident matrix's pattern kept on the device (lane
