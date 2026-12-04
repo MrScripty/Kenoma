@@ -4009,6 +4009,20 @@ Three new chapters in the Solving part: `solving/equations-to-code.md`, `solving
 
 **Not yet pinned:** none of these numbers has a chapter-number test. The efficiency chapter's speed history is dated by round and should be extended, not overwritten, by later GPU and SOLVE rounds.
 
+## OM11 — own-mesh stage 11 (the biceps's and the long triceps's measured scapular origins by default; the moving-girdle Ackland comparison made a diagnostic; `reports/ownmesh-stage11.md`)
+
+**Done:**
+- **`arm/anatomy.md`**: the measured-sites paragraph and *What changed in own-mesh stage 9* (the two-joint origins no longer staged); a new paragraph *What changed in own-mesh stage 11* (6.9 and 2.1 mm lower, z +4.5, 0.91 of optimal, 67.1 against 70.6 N·m, 1.08 and 1.12); the joint-levers worked example (340.1 N, 15.88 N·m; −19.80 mm, −11.32 N·m), step 1 (79.50, −36.05 N·m) and step 6 (−8.511 mm).
+- **`arm/scaling.md`**: the worked example's table (67.00, 75.14, 74.99, 0.959; 35.21, 39.49, 39.47, 0.634) and its paragraph; steps 1–4 and 6 (74.99, 0.959; 0.57–0.93 and 1.22–1.40; 76.14, 1.015; 2.51; 1.279, 1.049, 1.084, 0.959); the table (every man's raising, pulling down and bending; the women's bending); *What the table shows* (M1 and M4 stronger by 4 and 7 %); 1.5 % for M4 over M1; Holzbaur's men as driven 0.90 / 0.70.
+- **`muscle/whole-arm-1d.md`**: the worked example (314.14, 208.36, 105.78 mm, 0.912, 0.9483, 340.14 N, 15.88 N·m) and its paragraph; *Try it* 1, 2, 4, 5, 6; elbow strength steps 1–5; the Frey-Law tables and paragraphs; the weight curl's steps 2–7 and the stage-4b note; the shoulder's strength (0.69 / 1.08; pooled 0.91 / 1.12); the held kilogram (11.53 / 10.66 J, 0.59, 0.51, 0.42; strays 0.24° and 0.23°; 12.05 / 11.19 / 0.48 J; the slack reckoning 3.27° and 0.36°).
+- **`arm/shoulder-girdle.md`** *Strength* and *Built, but not the default* (0.72 / 1.09, 0.55 / 1.12, Hughes 1.09 from 0.61 to 1.54, pooled 0.72 / 1.18; the moving-girdle Ackland comparison printed, not tested); **`arm/limits.md`** group 10; **`accuracy/disagreements.md`** Ackland's entry; **`solving/line-and-tissue.md`** (54.7 N·m, 10.5 %; 26.4 N·m at 20°).
+
+**Still to do (for the book lane):**
+- The curl's chapters (`arm/whole-arm-3d.md`, `tissue/muscle-3d.md`, `muscle/load-sharing.md`, `solving/line-and-tissue.md`'s recording paragraph, `solving/inertia.md`) still quote T23's recording, which is of the model before this flip and the solver before `predict-carry`: right as T23's numbers, dated, until the curl is re-recorded.
+- `muscle/whole-arm-1d.md` *The shape against measured angles* quotes Pinter's z-scores of elbow round E2; on this model bending is furthest at +2.77 SD (81°) and straightening at +3.46 SD (20°); both tests still fail.
+- `solving/trust.md` quotes the flexors' Frey-Law values of an older model (48.1, 66.3, 32.2 N·m); on this model 40.5, 61.2 and 23.6 N·m like for like.
+- `accuracy/disagreements.md`'s counts: the moving-girdle test is ignored since this round (one failure fewer at the shoulder, one ignored more).
+
 ## GPU6 — the host's serial work; the interfaces on held pairings on the device (`reports/gpu6-host-bottleneck.md`)
 
 Quoted in `solving/back-ends.md` ("What runs where", "One Newton iteration on the card", "After round GPU6", Summary) and `solving/efficiency.md` ("Where the time goes now", "The speed so far", Summary):
