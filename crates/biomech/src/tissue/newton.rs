@@ -228,6 +228,42 @@ impl Direct {
         Some(step)
     }
 
+    /// The factor of `stiffness` with its diagonal shifted by `size` on
+    /// every free coordinate (round SOLVE2's ladder,
+    /// [`super::shift_ladder`]): on the GPU from `base` when there is one,
+    /// otherwise formed in `shifted`. `None` when it is not positive
+    /// definite. The factor kept is left as it is ([`Self::keep`]).
+    fn factor_shifted(
+        &mut self,
+        stiffness: &BlockMatrix,
+        shifted: &mut BlockMatrix,
+        base: Option<&super::direct::ShiftBase>,
+        size: f64,
+        held: &[Held],
+    ) -> Option<super::direct::Factor> {
+        if let Some(base) = base {
+            if let Some(outcome) = self
+                .solver
+                .as_ref()
+                .and_then(|solver| solver.factorise_shifted(base, size))
+            {
+                return outcome;
+            }
+        }
+        shifted.clone_from(stiffness);
+        add_shift(shifted, size, None, held);
+        self.analyse(shifted, held);
+        self.solver.as_ref()?.factorise(shifted)
+    }
+
+    /// Keeps `factor`, a step's, when asked to keep the last
+    /// ([`Self::keep_last`]).
+    fn keep(&mut self, factor: super::direct::Factor) {
+        if self.keep_last {
+            self.last = Some(factor);
+        }
+    }
+
     /// Whether to keep the last factor for a predictor step.
     fn keep_last(&mut self, keep: bool) {
         self.keep_last = keep;
@@ -897,6 +933,10 @@ pub fn minimise_each_reusing(
 #[derive(Default)]
 pub struct Factorisation {
     direct: Direct,
+    /// What the searches learnt of the stiffness's lowest eigenvalue
+    /// ([`EconomyOptions::certify_shift`]).
+    #[cfg(not(target_arch = "wasm32"))]
+    mode: super::shift_ladder::LowestMode,
 }
 
 impl std::fmt::Debug for Factorisation {
@@ -1155,6 +1195,8 @@ pub fn minimise_with(
         Vec::new()
     };
     let direct = &mut factorisation.direct;
+    #[cfg(not(target_arch = "wasm32"))]
+    let mode = &mut factorisation.mode;
     direct.order_by(path.nested_dissection, x);
     // The contact terms whose pressures the search solves for
     // ([`PathOptions::semismooth`]); none unless asked.
@@ -1456,6 +1498,53 @@ pub fn minimise_with(
                 // it there for each try (lane GPU2): the same shifted
                 // matrix, without a copy per try.
                 let base = direct.shift_base(&stiffness, held, weights);
+                // Round SOLVE2 ([`EconomyOptions::certify_shift`]): the same
+                // rung, found with fewer failed factorisations.
+                #[cfg(not(target_arch = "wasm32"))]
+                if path.economy.certify_shift && weights.is_none() {
+                    let mut boosts = Vec::with_capacity(fallback::CONTINUATION_TRIES + 1);
+                    let mut raise = boost;
+                    for _ in 0..=fallback::CONTINUATION_TRIES {
+                        boosts.push(raise);
+                        raise *= SHIFT_GROWTH;
+                    }
+                    let sizes: Vec<f64> = boosts[..fallback::CONTINUATION_TRIES]
+                        .iter()
+                        .map(|boost| size * boost)
+                        .collect();
+                    let previous = direct.last.take();
+                    let found = super::shift_ladder::search(
+                        &sizes,
+                        mode,
+                        held,
+                        &downhill,
+                        |x| stiffness.multiply(x),
+                        previous.as_ref(),
+                        || stiffness.largest_diagonal(),
+                        |shift| {
+                            direct.factor_shifted(
+                                &stiffness,
+                                &mut shifted,
+                                base.as_ref(),
+                                shift,
+                                held,
+                            )
+                        },
+                    );
+                    // The factor kept is as before unless a new one is kept.
+                    direct.last = previous;
+                    return match found {
+                        Some(found) => {
+                            continuation_boost = boosts[found.rung];
+                            direct.keep(found.factor);
+                            Some(found.step)
+                        }
+                        None => {
+                            continuation_boost = boosts[fallback::CONTINUATION_TRIES];
+                            None
+                        }
+                    };
+                }
                 for _ in 0..fallback::CONTINUATION_TRIES {
                     counters::count(Counter::ShiftedAttempts);
                     let on_device = base

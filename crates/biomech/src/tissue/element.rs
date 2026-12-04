@@ -14,7 +14,7 @@
 
 use nalgebra::{Matrix3, SMatrix, SVector, Vector3};
 
-use super::material::{invertible, isochoric_response, FibreLaw, MaterialError, OverStep};
+use super::material::{invertible, isochoric_response_with, FibreLaw, MaterialError, OverStep};
 
 /// Corner `n` sits at local coordinates `(±1, ±1, ±1)` with signs taken from
 /// the bits of `n`: bit 0 for x, bit 1 for y, bit 2 for z.
@@ -327,7 +327,7 @@ impl Brick {
                 };
                 (direction, law, *activation)
             });
-            let point = isochoric_response(&f, material.shear_modulus, fibre)?;
+            let point = isochoric_response_with(&f, material.shear_modulus, fibre, with_hessian)?;
             let j = point.volume_ratio;
             // F is invertible because J > 0 was checked by `isochoric_response`.
             let h = f

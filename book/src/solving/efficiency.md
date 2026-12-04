@@ -134,10 +134,20 @@ Every figure below was measured at 45 W on a shared machine, each CPU and GPU pa
 | 1 Dec, GPU4 | Contact on the card | 351 against 193 ms (1.8×) | 7,529 against 4,087 s |
 | 2 Dec, SOLVE1 | Tangent prediction: 0.71–0.74 of the iterations on both back ends | | CPU steps 8,070 → 5,712 s on average (0.71); GPU 3,440 → 2,776 s (0.81) |
 | 3 Dec, GPU5 | Blocks between bodies kept on the card; ten bodies | 587 against 386–409 ms, 12 steps (1.4–1.5×) | |
+| 3 Dec, SOLVE2 | Shifts that cannot factorise skipped (`shift-certify`, off); trials without the material stiffness | 0.76 of the factorisations on the CPU, the same iterations | |
 
 So, honestly: **the CUDA back end is about 1.4 to 2.1 times as fast as the CPU per Newton iteration, and the tangent prediction cuts the iterations of both by about a quarter.** The ten times the owner asked for has not been reached. GPU5's arithmetic says why: ten times needs an iteration of about 60 ms, and the CPU's remaining terms alone take twice that (section 5.4).
 
 The model grew between rounds (a tenth body, a fascia, a filler, the forearm freed), and each base's CPU run was made at its own load. So the rows are a history of the solver on a changing arm, not one curve.
+
+## Skipping work that cannot change the answer
+
+Round SOLVE2 (3 December 2026) took out two kinds of wasted work without changing a single bit of the result. Both were checked the same way: the curl's setup and first 12 steps on the CPU wrote the same 28 state files, byte for byte, as before.
+
+- **Shifts that cannot factorise.** Half the shifted factorisations failed (2,251 of 4,562 over the setup and 12 steps). Which shift works is decided by the stiffness's lowest eigenvalue, and a cheap upper bound on it (a Rayleigh quotient, improved by a few preconditioned steps from the last iteration's estimate) proves most of the failing shifts too small before they are tried. The option `shift-certify` made 3,474 factorisations against 4,562 (0.76) and 1,163 failed ones against 2,251; in the 12 steps of the curl 0.69 of the factorisations. The bound costs about three solves and four matrix products an iteration, so on the CPU the time saved is smaller than the count (the 12 steps' factorisation time 71–63 s against 89 s). It is off until it has been timed on the card.
+- **Stiffnesses nobody reads.** A line-search trial needs only the energy and the forces, yet every material point still formed its 9 × 9 stiffness and threw it away. The material laws now form it only when asked; the card's kernels already did.
+
+A profile of the CPU's evaluations (`KENOMA_TERM_PROFILE=1`) shows where an assembly's time goes on the first balance: the twenty sliding interfaces between muscles 41 % (4.65 ms each with their stiffness, 0.23 ms without), the bricks 18 %, the Prony matrix 12 %, everything else together under a third. The interfaces are the next target on the CPU as on the card (SOLVE2, section 3).
 
 ## What this page leaves out
 

@@ -582,9 +582,25 @@ impl<'a> System<'a> {
         curvature: Curvature,
         mut keep: Option<&mut [KeptBricks]>,
     ) -> Result<Evaluation, SolidError> {
+        // Round SOLVE2's profile of the parts (`KENOMA_TERM_PROFILE`).
+        let profiling = super::counters::profiling_terms();
+        let with_stiffness = stiffness.is_some() || keep.is_some();
+        let mut part_started = profiling.then(std::time::Instant::now);
+        let lap = |kind: &'static str, started: &mut Option<std::time::Instant>| {
+            if let Some(time) = started.as_mut() {
+                let now = std::time::Instant::now();
+                super::counters::add_term_time(
+                    kind,
+                    with_stiffness,
+                    now.duration_since(*time).as_nanos() as u64,
+                );
+                *time = now;
+            }
+        };
         if let Some(matrix) = stiffness.as_deref_mut() {
             matrix.clear();
         }
+        lap("clearing the matrix", &mut part_started);
         let mut energy = 0.0;
         let mut gradient = vec![Vector3::zeros(); x.len()];
         #[cfg(feature = "parallel")]
@@ -632,8 +648,10 @@ impl<'a> System<'a> {
                 )?
                 .energy;
         }
+        lap("bricks", &mut part_started);
         for term in &self.terms {
             energy += term.accumulate(x, &mut gradient, stiffness.as_deref_mut(), curvature)?;
+            lap(term.kind(), &mut part_started);
         }
         Ok(Evaluation { energy, gradient })
     }

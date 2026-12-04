@@ -59,9 +59,16 @@ pub(crate) enum Counter {
     /// Round SOLVE1: attempts made again with a larger shift after a short
     /// line search found no step ([`super::economy::EconomyOptions::retry`]).
     Retries,
+    /// Round SOLVE2: shifted factorisations not made because a bound on
+    /// the stiffness's lowest eigenvalue ruled their shifts out, and the
+    /// solves and products with the stiffness that found the bounds
+    /// ([`super::shift_ladder`]).
+    ShiftsRuledOut,
+    CertificateSolves,
+    CertificateProducts,
 }
 
-const COUNTERS: usize = 21;
+const COUNTERS: usize = 24;
 
 static COUNTS: [AtomicU64; COUNTERS] = [const { AtomicU64::new(0) }; COUNTERS];
 
@@ -117,6 +124,9 @@ pub struct Counts {
     pub inverted_trials: u64,
     pub start_failures: u64,
     pub retries: u64,
+    pub shifts_ruled_out: u64,
+    pub certificate_solves: u64,
+    pub certificate_products: u64,
 }
 
 /// The counts now.
@@ -144,6 +154,9 @@ pub fn snapshot() -> Counts {
         inverted_trials: read(Counter::InvertedTrials),
         start_failures: read(Counter::StartFailures),
         retries: read(Counter::Retries),
+        shifts_ruled_out: read(Counter::ShiftsRuledOut),
+        certificate_solves: read(Counter::CertificateSolves),
+        certificate_products: read(Counter::CertificateProducts),
     }
 }
 
@@ -172,6 +185,9 @@ impl Counts {
             inverted_trials: self.inverted_trials - earlier.inverted_trials,
             start_failures: self.start_failures - earlier.start_failures,
             retries: self.retries - earlier.retries,
+            shifts_ruled_out: self.shifts_ruled_out - earlier.shifts_ruled_out,
+            certificate_solves: self.certificate_solves - earlier.certificate_solves,
+            certificate_products: self.certificate_products - earlier.certificate_products,
         }
     }
 }
@@ -184,7 +200,8 @@ impl std::fmt::Display for Counts {
              tried {} (failed {}, steps {}), reused steps {}, assemblies {}, positive {}, \
              force-only evaluations {}, line-search trials {} (inside out {}), analyses {}, \
              factorisations {} in {:.2} s; assemblies {:.2} s, line-search trials {:.2} s; \
-             searches failed at their start {}, attempts made again with a larger shift {}",
+             searches failed at their start {}, attempts made again with a larger shift {}; \
+             shifts ruled out without a factorisation {} (bound solves {}, products {})",
             self.searches,
             self.iterations,
             self.exact_attempts,
@@ -206,6 +223,9 @@ impl std::fmt::Display for Counts {
             self.trial_nanos as f64 * 1e-9,
             self.start_failures,
             self.retries,
+            self.shifts_ruled_out,
+            self.certificate_solves,
+            self.certificate_products,
         )
     }
 }
@@ -323,4 +343,65 @@ pub fn take_steps() -> Vec<StepRecord> {
         .lock()
         .map(|mut list| std::mem::take(&mut *list))
         .unwrap_or_default()
+}
+
+/// Round SOLVE2: `KENOMA_TERM_PROFILE=1` times each part of the CPU's
+/// evaluations (the bricks, and each kind of term), with and without the
+/// stiffness, for [`term_profile`]. Off by default; timing changes no
+/// result.
+pub(crate) fn profiling_terms() -> bool {
+    static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WANTED
+        .get_or_init(|| std::env::var("KENOMA_TERM_PROFILE").is_ok_and(|value| value.trim() == "1"))
+}
+
+/// Each part's evaluations: its kind, whether with the stiffness, how many
+/// and their nanoseconds.
+type TermTimes = Vec<(&'static str, bool, u64, u64)>;
+
+static TERM_TIMES: Mutex<TermTimes> = Mutex::new(Vec::new());
+
+/// Adds one evaluation of `kind` taking `nanos` ([`profiling_terms`]).
+pub(crate) fn add_term_time(kind: &'static str, with_stiffness: bool, nanos: u64) {
+    let Ok(mut times) = TERM_TIMES.lock() else {
+        return;
+    };
+    match times
+        .iter_mut()
+        .find(|(k, with, _, _)| *k == kind && *with == with_stiffness)
+    {
+        Some(entry) => {
+            entry.2 += 1;
+            entry.3 += nanos;
+        }
+        None => times.push((kind, with_stiffness, 1, nanos)),
+    }
+}
+
+/// The profile since the last call (`KENOMA_TERM_PROFILE`), one line a
+/// part with its share of the time, the largest first; empty when not
+/// asked.
+pub fn term_profile() -> Vec<String> {
+    let Ok(mut times) = TERM_TIMES.lock() else {
+        return Vec::new();
+    };
+    let mut taken = std::mem::take(&mut *times);
+    taken.sort_by(|a, b| b.3.cmp(&a.3));
+    let total: u64 = taken.iter().map(|entry| entry.3).sum();
+    taken
+        .iter()
+        .map(|(kind, with, count, nanos)| {
+            format!(
+                "evaluation part {kind} ({}): {count} in {:.2} s, {:.2} ms each, {:.1} %",
+                if *with {
+                    "with stiffness"
+                } else {
+                    "forces only"
+                },
+                *nanos as f64 * 1e-9,
+                *nanos as f64 * 1e-6 / (*count).max(1) as f64,
+                100.0 * *nanos as f64 / total.max(1) as f64,
+            )
+        })
+        .collect()
 }

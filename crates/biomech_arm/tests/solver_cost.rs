@@ -124,6 +124,10 @@ fn report_work(earlier: &Counts, phase: &str) -> Counts {
     for line in common::solver::diagnosis() {
         println!("{line}");
     }
+    // Round SOLVE2: the CPU's evaluations by part (`KENOMA_TERM_PROFILE`).
+    for line in biomech::tissue::counters::term_profile() {
+        println!("{line}");
+    }
     now
 }
 
