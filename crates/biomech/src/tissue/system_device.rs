@@ -300,6 +300,22 @@ pub(in super::super) fn work() -> String {
         cover_margin(),
         read(&PART_NANOS[5]) as f64 * 1e-9,
     );
+    let (made, merged, checked) = super::device_contact::plan_counts();
+    let line = format!(
+        "{line}; contact plans made afresh {made}, merged from the last {merged} (checked {checked})"
+    );
+    // Lane GPU7: each kernel's own time on the device, when
+    // `KENOMA_CUDA_KERNEL_PROFILE=1`.
+    let kernels = biomech_cuda::kernel_timings();
+    let line = if kernels.is_empty() {
+        line
+    } else {
+        let list: Vec<String> = kernels
+            .iter()
+            .map(|(name, count, seconds)| format!("{name} {count} in {seconds:.2} s"))
+            .collect();
+        format!("{line}\ndevice kernels (own time): {}", list.join(", "))
+    };
     if terms.is_empty() {
         line
     } else {
@@ -1071,9 +1087,39 @@ impl DeviceSystem {
         // The bricks' forces summed into the nodes' on the device (lane
         // GPU3; the host's sums, bit for bit); each brick's volume
         // derivative only for the aggregates' vectors of the stiffness.
+        // Lane GPU7: the Prony term's scaled fibre laws on the host before
+        // the bricks are launched, so that the Prony laws follow the bricks
+        // (and, for the positive stiffness, the bricks' positive part) on
+        // the device's stream while the host makes the contact plan, as
+        // they followed them after it before.
+        if let Some(plan) = &self.prony {
+            let host = Instant::now();
+            let Some(term) = system
+                .terms
+                .get(plan.term)
+                .and_then(|term| term.viscoelastic())
+            else {
+                return Err("the Prony term went missing".into());
+            };
+            prony_fibre_responses(term, plan, &stretch, &mut self.prony_fibre);
+            HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        }
         mesh.bricks
             .launch_respond_summed(fibre_law, &self.coefficients, with_stiffness)
             .map_err(|error| error.to_string())?;
+        // The positive stiffness: each brick's negative curvature removed
+        // (`Solid::respond` and `Solid::add_responses` with
+        // `Curvature::Positive`).
+        if positive {
+            mesh.bricks.positive().map_err(|error| error.to_string())?;
+        }
+        // The Prony laws' bricks, after the bricks' own (they add to their
+        // blocks).
+        if self.prony.is_some() {
+            mesh.bricks
+                .launch_prony(&self.prony_fibre, with_stiffness, positive)
+                .map_err(|error| error.to_string())?;
+        }
         // Lane GPU6: the contact plan on the host while the device forms
         // the bricks' responses (the stream orders the contact forces after
         // them; nothing here reads the responses).
@@ -1133,32 +1179,13 @@ impl DeviceSystem {
         if node_forces.len() != 3 * x.len() {
             return Err("the device's node forces have another length".into());
         }
-        // The positive stiffness: each brick's negative curvature removed
-        // (`Solid::respond` and `Solid::add_responses` with
-        // `Curvature::Positive`).
-        if positive {
-            mesh.bricks.positive().map_err(|error| error.to_string())?;
-        }
-        // The Prony laws' bricks, after the bricks' own (they add to their
-        // blocks).
+        // The Prony laws' energies and forces, launched above.
         let prony = match &self.prony {
-            Some(plan) => {
-                let host = Instant::now();
-                let Some(term) = system
-                    .terms
-                    .get(plan.term)
-                    .and_then(|term| term.viscoelastic())
-                else {
-                    return Err("the Prony term went missing".into());
-                };
-                prony_fibre_responses(term, plan, &stretch, &mut self.prony_fibre);
-                HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
-                let out = if positive {
-                    mesh.bricks.prony_positive(&self.prony_fibre)
-                } else {
-                    mesh.bricks.prony(&self.prony_fibre, with_stiffness)
-                }
-                .map_err(|error| error.to_string())?;
+            Some(_) => {
+                let out = mesh
+                    .bricks
+                    .fetch_prony()
+                    .map_err(|error| error.to_string())?;
                 Some((out.energy.to_vec(), out.gradient.to_vec()))
             }
             None => None,

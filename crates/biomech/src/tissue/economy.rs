@@ -56,12 +56,13 @@ pub struct EconomyOptions {
     /// halved until it does almost nothing). `None` halves as before.
     pub retry: Option<usize>,
     /// Round SOLVE2. With [`super::fallback::FallbackOptions::continuation`],
-    /// search the shift's rungs from the one a bound on the stiffness's
-    /// lowest eigenvalue predicts, and rule out the rungs below a rung that
-    /// factorised by a Lanczos bound from its factor, instead of trying
-    /// every rung from the lowest ([`super::shift_ladder`]). The same rung
-    /// is taken, so the same step; fewer factorisations fail. Native builds
-    /// only (the browser build has no factor).
+    /// skip, before factorising, every rung of the shift that a Rayleigh
+    /// quotient of an approximate lowest mode proves cannot factorise (an
+    /// upper bound on the stiffness's lowest eigenvalue,
+    /// [`super::shift_ladder`]), and try the rest from the lowest as before.
+    /// The same rung is taken, so the same step bit for bit; fewer
+    /// factorisations fail. Native builds only (the browser build has no
+    /// factor). Off here; the arm's default list names it since round GPU7.
     pub certify_shift: bool,
 }
 

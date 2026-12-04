@@ -39,10 +39,18 @@ pub use error::CudaError;
 mod gpu;
 #[cfg(feature = "cuda")]
 pub use gpu::contact_timings;
+/// The device's own time in each kernel (lane GPU7), when
+/// `KENOMA_CUDA_KERNEL_PROFILE=1`; only with the `cuda` feature.
+#[cfg(feature = "cuda")]
+pub use gpu::kernel_timings;
 /// The brick element evaluated, assembled and reduced on the GPU (only with
 /// the `cuda` feature: its callers are themselves behind it).
 #[cfg(feature = "cuda")]
 pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FIBRE_PARAMETERS};
+/// Which kernel forms the bricks' responses (lane GPU7; only with the
+/// `cuda` feature).
+#[cfg(feature = "cuda")]
+pub use gpu::{brick_form, set_brick_form, BrickForm, BRICK_FORM_VARIABLE};
 #[cfg(feature = "cuda")]
 pub use gpu::{
     device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,

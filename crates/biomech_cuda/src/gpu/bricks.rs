@@ -78,6 +78,62 @@ pub const FIBRE_PARAMETERS: usize = 12;
 /// Threads per block of the kernels that take one thread per value.
 const THREADS: u32 = 256;
 
+/// Which kernel forms the bricks' responses (lane GPU7).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BrickForm {
+    /// `brick_response` (lane GPU2): one thread forms each Gauss point's
+    /// response, and each of the 64 threads its own contraction.
+    Reference,
+    /// `brick_response_shared` (the default): the same values bit for bit,
+    /// the points' responses made side by side and the contractions shared
+    /// by the threads of a row.
+    Shared,
+    /// `brick_response_single`: as `Shared`, with the stiffness alone (its
+    /// entries, contraction and sums over the points) in 32 bits; the
+    /// energy, forces and volume derivative are `Shared`'s. A measured
+    /// option, off by default.
+    Single,
+}
+
+/// The variable that chooses the form: `reference`, `single`, or the
+/// default (`shared`).
+pub const BRICK_FORM_VARIABLE: &str = "KENOMA_CUDA_BRICKS";
+
+thread_local! {
+    /// A form set on this thread by [`set_brick_form`] (0: none, else the
+    /// form's number + 1).
+    static FORM_SET: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
+}
+
+/// The form [`Bricks`] use on this thread: one set by [`set_brick_form`],
+/// else the one [`BRICK_FORM_VARIABLE`] names, else [`BrickForm::Shared`].
+pub fn brick_form() -> BrickForm {
+    match FORM_SET.with(std::cell::Cell::get) {
+        1 => return BrickForm::Reference,
+        2 => return BrickForm::Shared,
+        3 => return BrickForm::Single,
+        _ => {}
+    }
+    static NAMED: std::sync::OnceLock<BrickForm> = std::sync::OnceLock::new();
+    *NAMED.get_or_init(|| match std::env::var(BRICK_FORM_VARIABLE).as_deref().map(str::trim) {
+        Ok("reference") => BrickForm::Reference,
+        Ok("single") => BrickForm::Single,
+        _ => BrickForm::Shared,
+    })
+}
+
+/// Sets the form for evaluations launched from this thread (`None`: back
+/// to the variable's), for comparisons of the forms in one process.
+pub fn set_brick_form(form: Option<BrickForm>) {
+    let number = match form {
+        None => 0,
+        Some(BrickForm::Reference) => 1,
+        Some(BrickForm::Shared) => 2,
+        Some(BrickForm::Single) => 3,
+    };
+    FORM_SET.with(|set| set.set(number));
+}
+
 fn spread(count: usize) -> Result<LaunchConfig, CudaError> {
     let count = to_u32("threads", count)?;
     Ok(LaunchConfig {
@@ -274,6 +330,9 @@ pub struct Bricks {
     /// When the responses [`Self::fetch_respond_summed`] waits for were
     /// launched (lane GPU6).
     response_started: Option<Instant>,
+    /// When the Prony laws [`Self::fetch_prony`] waits for were launched
+    /// (lane GPU7).
+    prony_started: Option<Instant>,
     /// Buffers of resident reduced matrices ([`Self::assemble_resident`]):
     /// one is reused when no [`DeviceBlocks`] holds it any longer.
     pool: Vec<Arc<super::resident::BlockBuffer>>,
@@ -448,6 +507,7 @@ impl Bricks {
             node_forces: zeros(3 * mesh.node_count)?,
             host_node_forces: vec![0.0; 3 * mesh.node_count],
             response_started: None,
+            prony_started: None,
             pool: Vec::new(),
             host_jacobian: vec![0.0; points],
             host_stretch: vec![0.0; points],
@@ -594,6 +654,7 @@ impl Bricks {
         super::sent::<f64>(x.len());
         stream.memset_zeros(&mut self.inverted).map_err(driver)?;
         let count_i32 = to_i32("points", count)?;
+        let mark = super::clock::start(&stream);
         let mut launch = stream.launch_builder(&self.kernels.brick_points);
         launch
             .arg(&count_i32)
@@ -612,6 +673,7 @@ impl Bricks {
         // per brick), for points below `count` = 8 × bricks only; every
         // buffer was allocated with at least those lengths in `new`.
         unsafe { launch.launch(spread(count)?) }.map_err(driver)?;
+        super::clock::stop(&stream, "brick_points", mark);
         stream
             .memcpy_dtoh(&self.jacobian, &mut self.host_jacobian)
             .map_err(driver)?;
@@ -717,6 +779,7 @@ impl Bricks {
         self.launch_response(fibre_law, coefficients, with_stiffness)?;
         let stream = &self.stream;
         let nodes = to_i32("nodes", self.node_count)?;
+        let mark = super::clock::start(&stream);
         let mut launch = stream.launch_builder(&self.kernels.node_forces);
         launch
             .arg(&nodes)
@@ -736,6 +799,7 @@ impl Bricks {
         // `coefficients` (2 per brick) and `b` of `fill`, and writes its own
         // entry of `node_forces` (`3 × node_count` long).
         unsafe { launch.launch(spread(3 * self.node_count)?) }.map_err(driver)?;
+        super::clock::stop(&stream, "node_forces", mark);
         Ok(())
     }
 
@@ -811,7 +875,13 @@ impl Bricks {
         super::sent::<f64>(coefficients.len());
         let bricks = to_i32("bricks", self.bricks)?;
         let with = i32::from(with_stiffness);
-        let mut launch = stream.launch_builder(&self.kernels.brick_response);
+        let (kernel, name) = match brick_form() {
+            BrickForm::Reference => (&self.kernels.brick_response, "brick_response"),
+            BrickForm::Shared => (&self.kernels.brick_response_shared, "brick_response_shared"),
+            BrickForm::Single => (&self.kernels.brick_response_single, "brick_response_single"),
+        };
+        let mark = super::clock::start(&stream);
+        let mut launch = stream.launch_builder(kernel);
         launch
             .arg(&bricks)
             .arg(&with)
@@ -835,7 +905,9 @@ impl Bricks {
             block_dim: (64, 1, 1),
             shared_mem_bytes: 0,
         };
-        // SAFETY: `brick_response` runs one block of 64 threads per brick
+        // SAFETY: each form of `brick_response` (`bricks.cu`: the
+        // reference, shared and single forms take the same arguments and
+        // index them alike) runs one block of 64 threads per brick
         // below `bricks`; for brick b it reads entries 8b.., 192b.., 3b..,
         // b, 24b.. and 2b.. of the mesh's buffers and the inputs (allocated
         // per brick in `new`, the inputs' lengths checked above) and `x` at
@@ -843,6 +915,7 @@ impl Bricks {
         // of `energy`, 24b.. of `gradient` and `dilatation` and, with the
         // stiffness, 576b.. of `blocks`: all within their allocations.
         unsafe { launch.launch(config) }.map_err(driver)?;
+        super::clock::stop(&stream, name, mark);
         Ok(())
     }
 
@@ -918,6 +991,7 @@ impl Bricks {
             ));
         }
         let points = to_i32("points", 8 * self.bricks)?;
+        let mark = super::clock::start(&stream);
         let mut launch = stream.launch_builder(&self.kernels.fibre_laws);
         launch
             .arg(&points)
@@ -935,6 +1009,7 @@ impl Bricks {
         // bricks`, allocated so) and writes `fibre_law[3 p ..]` (`24 ×
         // bricks`).
         unsafe { launch.launch(spread(8 * self.bricks)?) }.map_err(driver)?;
+        super::clock::stop(&stream, "fibre_laws", mark);
         self.laws_on_device = true;
         Ok(())
     }
@@ -1062,6 +1137,7 @@ impl Bricks {
         let with_pairs = i32::from(pairs);
         let no_extra = 0_i32;
         let count = to_i32("blocks", self.full_slots)?;
+        let mark = super::clock::start(&stream);
         let mut launch = stream.launch_builder(&self.kernels.assemble_blocks);
         launch
             .arg(&count)
@@ -1087,8 +1163,10 @@ impl Bricks {
         // lengths given checked above); and writes its 9 entries of `full`
         // (9 per block). `extra` is not read (its flag is 0).
         unsafe { launch.launch(spread(9 * self.full_slots)?) }.map_err(driver)?;
+        super::clock::stop(&stream, "assemble_blocks", mark);
         if !slots.is_empty() {
             let count = to_i32("added blocks", slots.len())?;
+            let mark = super::clock::start(&stream);
             let mut launch = stream.launch_builder(&self.kernels.add_blocks);
             launch
                 .arg(&count)
@@ -1101,12 +1179,14 @@ impl Bricks {
             // to that block of `full` (9 per slot); each slot is named once
             // (checked above), so no two threads write one entry.
             unsafe { launch.launch(spread(9 * slots.len())?) }.map_err(driver)?;
+            super::clock::stop(&stream, "add_blocks", mark);
         }
         let slots = to_i32("reduced blocks", self.reduced_slots)?;
         let reduced = match resident.as_mut() {
             Some(buffer) => &mut buffer.values,
             None => &mut self.reduced,
         };
+        let mark = super::clock::start(&stream);
         let mut launch = stream.launch_builder(&self.kernels.reduce_blocks);
         launch
             .arg(&slots)
@@ -1122,6 +1202,7 @@ impl Bricks {
         // pool buffer, each at least `9 × reduced_slots` long: `set_plan`
         // and `free_buffer`).
         unsafe { launch.launch(spread(9 * self.reduced_slots)?) }.map_err(driver)?;
+        super::clock::stop(&stream, "reduce_blocks", mark);
         let made = match (target, resident) {
             (Target::Host(out), _) => {
                 self.add_contact_blocks(None)?;
@@ -1179,6 +1260,7 @@ impl Bricks {
             None => &mut self.reduced,
         };
         let count_i32 = to_i32("contact blocks", count)?;
+        let mark = super::clock::start(&self.stream);
         let mut launch = self.stream.launch_builder(&self.kernels.add_slotted_blocks);
         launch
             .arg(&count_i32)
@@ -1194,6 +1276,7 @@ impl Bricks {
         // is named once: the host lists each row's columns once, and the
         // rows are distinct nodes.
         unsafe { launch.launch(spread(9 * count)?) }.map_err(driver)?;
+        super::clock::stop(&self.stream, "add_slotted_blocks", mark);
         Ok(())
     }
 
@@ -1389,16 +1472,26 @@ impl Bricks {
         with_stiffness: bool,
         positive: bool,
     ) -> Result<Responses<'_>, CudaError> {
-        let started = Instant::now();
+        self.launch_prony(fibre_law, with_stiffness, positive)?;
+        self.fetch_prony()
+    }
+
+    /// The first half of [`Self::prony`] (with `positive`, of
+    /// [`Self::prony_positive`]), lane GPU7: the fibre values copied up and
+    /// the Prony laws' kernels launched after whatever the stream holds
+    /// (the bricks' responses, and their positive part), not waited for,
+    /// so that the host can work beside them. Its results are
+    /// [`Self::fetch_prony`]'s.
+    pub fn launch_prony(
+        &mut self,
+        fibre_law: &[f64],
+        with_stiffness: bool,
+        positive: bool,
+    ) -> Result<(), CudaError> {
+        self.prony_started = Some(Instant::now());
         check("Prony fibre values", 24 * self.bricks, fibre_law.len())?;
         if !self.prony || self.bricks == 0 {
-            self.host_prony_energy.fill(0.0);
-            self.host_prony_gradient.fill(0.0);
-            return Ok(Responses {
-                energy: &self.host_prony_energy,
-                gradient: &self.host_prony_gradient,
-                dilatation: &[],
-            });
+            return Ok(());
         }
         let stream = &self.stream;
         stream
@@ -1421,7 +1514,13 @@ impl Bricks {
         } else {
             &mut self.blocks
         };
-        let mut launch = stream.launch_builder(&self.kernels.prony_response);
+        let (kernel, name) = match brick_form() {
+            BrickForm::Reference => (&self.kernels.prony_response, "prony_response"),
+            BrickForm::Shared => (&self.kernels.prony_response_shared, "prony_response_shared"),
+            BrickForm::Single => (&self.kernels.prony_response_single, "prony_response_single"),
+        };
+        let mark = super::clock::start(&stream);
+        let mut launch = stream.launch_builder(kernel);
         launch
             .arg(&bricks)
             .arg(&with)
@@ -1443,8 +1542,10 @@ impl Bricks {
             block_dim: (64, 1, 1),
             shared_mem_bytes: 0,
         };
-        // SAFETY: one block of 64 threads per brick below `bricks`; brick b
-        // reads entries b, 3b.., 4b.., 8b.., 24b.., 72b.. and 192b.. of
+        // SAFETY: each form of `prony_response` (`prony.cu`: the
+        // reference, shared and single forms take the same arguments and
+        // index them alike) runs one block of 64 threads per brick below
+        // `bricks`; brick b reads entries b, 3b.., 4b.., 8b.., 24b.., 72b.. and 192b.. of
         // buffers allocated per brick with those strides (`new` and
         // `set_prony`, lengths checked there; `prony_fibre` checked above),
         // `x` at its corners (checked in `new`), and writes entry b of
@@ -1452,10 +1553,12 @@ impl Bricks {
         // `blocks` (or of `scratch`, at least 576 per brick, allocated
         // above), each entry by one thread.
         unsafe { launch.launch(config) }.map_err(driver)?;
+        super::clock::stop(&stream, name, mark);
         if positive {
             launch_positive(self.kernels, stream, self.bricks, true, &mut self.scratch)?;
             let count = 576 * self.bricks;
             let count_i32 = to_i32("block entries", count)?;
+            let mark = super::clock::start(&stream);
             let mut launch = stream.launch_builder(&self.kernels.add_values);
             launch
                 .arg(&count_i32)
@@ -1466,7 +1569,26 @@ impl Bricks {
             // (checked above); each entry read from `scratch` and added to
             // `blocks` by one thread.
             unsafe { launch.launch(spread(count)?) }.map_err(driver)?;
+            super::clock::stop(&stream, "add_values", mark);
         }
+        Ok(())
+    }
+
+    /// The second half of [`Self::prony`]: the Prony laws' energies and
+    /// forces launched by [`Self::launch_prony`] copied back (zero when the
+    /// bricks have no Prony laws).
+    pub fn fetch_prony(&mut self) -> Result<Responses<'_>, CudaError> {
+        let started = self.prony_started.take().unwrap_or_else(Instant::now);
+        if !self.prony || self.bricks == 0 {
+            self.host_prony_energy.fill(0.0);
+            self.host_prony_gradient.fill(0.0);
+            return Ok(Responses {
+                energy: &self.host_prony_energy,
+                gradient: &self.host_prony_gradient,
+                dilatation: &[],
+            });
+        }
+        let stream = &self.stream;
         stream
             .memcpy_dtoh(&self.prony_energy, &mut self.host_prony_energy)
             .map_err(driver)?;
@@ -1502,18 +1624,35 @@ fn launch_positive(
     }
     let count = to_i32("bricks", bricks)?;
     let flag = i32::from(symmetrise);
-    let mut launch = stream.launch_builder(&kernels.positive_part);
-    launch.arg(&count).arg(&flag).arg(blocks);
-    let threads = 64_u32;
-    let config = LaunchConfig {
-        grid_dim: (to_u32("bricks", bricks)?.div_ceil(threads).max(1), 1, 1),
-        block_dim: (threads, 1, 1),
-        shared_mem_bytes: 0,
+    // Lane GPU7: the shared form (one block of 32 threads per brick) but
+    // with the reference form of the bricks' kernels.
+    let reference = brick_form() == BrickForm::Reference;
+    let (kernel, name, config) = if reference {
+        let threads = 64_u32;
+        let config = LaunchConfig {
+            grid_dim: (to_u32("bricks", bricks)?.div_ceil(threads).max(1), 1, 1),
+            block_dim: (threads, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        (&kernels.positive_part, "positive_part", config)
+    } else {
+        let config = LaunchConfig {
+            grid_dim: (to_u32("bricks", bricks)?, 1, 1),
+            block_dim: (32, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        (&kernels.positive_part_shared, "positive_part_shared", config)
     };
-    // SAFETY: one thread per brick below `bricks`; it reads and writes the
-    // 576 entries of its own blocks, `576 b ..576 (b + 1)`, within `blocks`
-    // (at least 576 × bricks long, checked above); no two threads share an
-    // entry.
+    let mark = super::clock::start(&stream);
+    let mut launch = stream.launch_builder(kernel);
+    launch.arg(&count).arg(&flag).arg(blocks);
+    // SAFETY: `positive_part` runs one thread per brick below `bricks`,
+    // `positive_part_shared` one block of 32 threads per brick below
+    // `bricks`; either reads and writes only the 576 entries of the brick's
+    // own blocks, `576 b ..576 (b + 1)`, within `blocks` (at least 576 ×
+    // bricks long, checked above): no entry is shared between bricks, and
+    // within a block each entry is written by one thread between barriers.
     unsafe { launch.launch(config) }.map_err(driver)?;
+    super::clock::stop(&stream, name, mark);
     Ok(())
 }

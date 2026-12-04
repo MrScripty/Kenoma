@@ -421,8 +421,69 @@ fn compare_with(rate: bool, terms: Terms, belly: bool) -> TestResult {
         .iter()
         .zip(&gpu.gradient)
         .all(|(a, b)| a == b));
+    kernel_forms(&system, &x)?;
     resident_operations(&system, &x, &aggregation)
 }
+
+/// Lane GPU7: the bricks' and Prony laws' kernels in their three forms
+/// (`biomech_cuda::BrickForm`). The shared form, the default, gives the
+/// reference form's energy, forces and exact stiffness bit for bit, and
+/// its positive stiffness (Jacobi rotations in a parallel order) to
+/// rounding; the single form gives the same energy and forces bit for bit
+/// and its stiffness to single precision.
+fn kernel_forms(system: &System<'_>, x: &[Vector3<f64>]) -> TestResult {
+    use biomech_cuda::{set_brick_form, BrickForm};
+    let mut made = Vec::new();
+    for form in [BrickForm::Reference, BrickForm::Shared, BrickForm::Single] {
+        set_brick_form(Some(form));
+        let exact = evaluate(SolverBackend::Cuda, system, x, Curvature::Exact);
+        let positive = evaluate(SolverBackend::Cuda, system, x, Curvature::Positive);
+        set_brick_form(None);
+        made.push((exact?, positive?));
+    }
+    let bits = |matrix: &BlockMatrix| -> Vec<u64> {
+        matrix
+            .blocks()
+            .flat_map(|(_, _, block)| block.iter().map(|value| value.to_bits()).collect::<Vec<_>>())
+            .collect()
+    };
+    let same_forces = |a: &Evaluation, b: &Evaluation| {
+        a.energy.to_bits() == b.energy.to_bits()
+            && a.gradient.iter().zip(&b.gradient).all(|(p, q)| {
+                p.iter().zip(q.iter()).all(|(u, v)| u.to_bits() == v.to_bits())
+            })
+    };
+    let [(reference, reference_positive), (shared, shared_positive), (single, single_positive)] =
+        &made[..]
+    else {
+        return Err("three forms".into());
+    };
+    assert!(same_forces(&reference.0, &shared.0), "the shared form's forces differ");
+    assert_eq!(bits(&reference.1), bits(&shared.1), "the shared form's stiffness differs");
+    assert!(same_forces(&reference_positive.0, &shared_positive.0));
+    // The positive part's Jacobi rotations in another (parallel) order:
+    // the same matrix to rounding.
+    let rotated = relative_matrices(&reference_positive.1, &shared_positive.1)?;
+    assert!(rotated < CLAMPED, "the shared form's positive stiffness differs by {rotated:e}");
+    assert!(same_forces(&reference.0, &single.0), "the single form's forces differ");
+    let exact = relative_matrices(&reference.1, &single.1)?;
+    let positive = relative_matrices(&reference_positive.1, &single_positive.1)?;
+    println!(
+        "kernel forms: shared bit for bit (positive stiffness within {rotated:.2e}); single: \
+         forces bit for bit, stiffness within {exact:.2e} (positive {positive:.2e}) of the largest \
+         entry"
+    );
+    // Single precision's rounding (6 × 10⁻⁸) over sums of a few dozen
+    // terms, relative to the largest entry.
+    assert!(exact < SINGLE && positive < SINGLE, "single: {exact:e}, {positive:e}");
+    Ok(())
+}
+
+/// The bound for the single form's stiffness against the reference's:
+/// sums of a few dozen products rounded to 32 bits (unit 6 × 10⁻⁸), and
+/// the Prony stiffness's central differences, which are 64-bit before
+/// their rounding.
+const SINGLE: f64 = 1e-5;
 
 /// Lane GPU3: a stiffness kept on the GPU, and what the search does with
 /// it there (its product with a vector, its largest diagonal entry, shifts

@@ -233,6 +233,7 @@ pub(super) fn add_product(
         return Ok(());
     }
     let rows = to_i32("rows with blocks outside the pattern", plan.rows)?;
+    let mark = super::clock::start(&stream);
     let mut launch = stream.launch_builder(&kernels.outside_product);
     launch
         .arg(&rows)
@@ -252,6 +253,7 @@ pub(super) fn add_product(
     // The outside's values are not written while it lives (module
     // invariants).
     unsafe { launch.launch(spread(3 * plan.rows)?) }.map_err(driver)?;
+    super::clock::stop(&stream, "outside_product", mark);
     Ok(())
 }
 
@@ -350,6 +352,7 @@ pub(super) fn scatter(
         return Ok(());
     }
     let count = to_i32("outside values", 9 * outside.count)?;
+    let mark = super::clock::start(&stream);
     let mut launch = stream.launch_builder(&kernels.scatter_outside);
     launch
         .arg(&count)
@@ -364,5 +367,6 @@ pub(super) fn scatter(
     // that long, checked above) and named once, so no two threads write
     // one entry. The outside's values are not written while it lives.
     unsafe { launch.launch(spread(9 * outside.count)?) }.map_err(driver)?;
+    super::clock::stop(&stream, "scatter_outside", mark);
     Ok(())
 }

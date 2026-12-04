@@ -33,6 +33,7 @@
 //! `KENOMA_CUDA_CONTACT=off` keeps them on the host, as lane GPU3 did.
 
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use nalgebra::Vector3;
@@ -69,6 +70,43 @@ fn slides_wanted() -> bool {
     *WANTED.get_or_init(|| {
         !std::env::var(SLIDES_VARIABLE).is_ok_and(|value| value.trim().eq_ignore_ascii_case("off"))
     })
+}
+
+/// `KENOMA_CUDA_PLAN` (lane GPU7): `full` makes every contact plan
+/// afresh, as before; `check` merges them and checks each against one made
+/// afresh (an error if they differ); otherwise they are merged.
+pub(super) const PLAN_VARIABLE: &str = "KENOMA_CUDA_PLAN";
+
+/// How a contact plan of other pressing items than the last is made.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PlanWay {
+    Merged,
+    Full,
+    Check,
+}
+
+fn plan_way() -> PlanWay {
+    static WAY: OnceLock<PlanWay> = OnceLock::new();
+    *WAY.get_or_init(|| match std::env::var(PLAN_VARIABLE).as_deref().map(str::trim) {
+        Ok("full") => PlanWay::Full,
+        Ok("check") => PlanWay::Check,
+        _ => PlanWay::Merged,
+    })
+}
+
+/// Contact plans made afresh, merged from an earlier one, and merged ones
+/// checked against one made afresh (lane GPU7).
+static PLANS_MADE: AtomicU64 = AtomicU64::new(0);
+static PLANS_MERGED: AtomicU64 = AtomicU64::new(0);
+static PLANS_CHECKED: AtomicU64 = AtomicU64::new(0);
+
+/// `(made afresh, merged, checked)` so far in this process.
+pub(super) fn plan_counts() -> (u64, u64, u64) {
+    (
+        PLANS_MADE.load(Ordering::Relaxed),
+        PLANS_MERGED.load(Ordering::Relaxed),
+        PLANS_CHECKED.load(Ordering::Relaxed),
+    )
 }
 
 /// A node list with a coefficient (3 numbers) for each node.
@@ -128,6 +166,8 @@ pub(super) struct HostContacts {
     lists: Vec<Option<(List, List)>>,
     /// The last plan made, with the keys of its blocks outside the pattern.
     last: Option<KeyedPlan>,
+    /// The last plan made with its columns, for a stiffness (lane GPU7).
+    last_columns: Option<KeyedPlan>,
 }
 
 fn to_u32(value: usize) -> Result<u32, String> {
@@ -164,6 +204,7 @@ impl HostContacts {
             items: Vec::new(),
             lists: Vec::new(),
             last: None,
+            last_columns: None,
         };
         // Grids, surfaces and carried meshes shared by several terms are
         // given once (by address: they are the tissue's own, alive while
@@ -645,18 +686,59 @@ impl HostContacts {
             .filter(|(_, &flag)| flag != 0)
             .map(|(item, _)| to_u32(item))
             .collect::<Result<_, _>>()?;
-        if let Some((plan, keys)) = &self.last {
-            if plan.items == items && (pattern.is_none() || !plan.block_column_start.is_empty()) {
+        // The last plan of the same pressing items again; for a stiffness,
+        // the last plan made with its columns.
+        let same = if pattern.is_some() {
+            &self.last_columns
+        } else {
+            &self.last
+        };
+        if let Some((plan, keys)) = same {
+            if plan.items == items {
                 return Ok((plan.clone(), Arc::clone(keys)));
             }
         }
-        let (mut plan, keys) = self.plan_of(system, &items)?;
-        if let Some(pattern) = pattern {
-            let keys = Arc::new(columns_of(&mut plan, pattern)?);
-            self.last = Some((plan.clone(), Arc::clone(&keys)));
-            return Ok((plan, keys));
+        // Lane GPU7: such a plan kept, and only the items that started or
+        // stopped pressing merged in: the same plan as one made afresh
+        // (checked with `KENOMA_CUDA_PLAN=check`; `full` makes every plan
+        // afresh).
+        let way = plan_way();
+        let base = if pattern.is_some() {
+            self.last_columns.take()
+        } else {
+            self.last.take()
+        };
+        let made = match (&base, way) {
+            (Some((before, _)), PlanWay::Merged | PlanWay::Check) => {
+                let (plan, keys) = self.merged(system, before, &items, pattern)?;
+                if way == PlanWay::Check {
+                    let (mut fresh, fresh_keys) = self.plan_of(system, &items)?;
+                    let fresh_keys = match pattern {
+                        Some(pattern) => columns_of(&mut fresh, pattern)?,
+                        None => fresh_keys,
+                    };
+                    if fresh != plan || fresh_keys != keys {
+                        return Err("the merged contact plan differs from one made afresh".into());
+                    }
+                    PLANS_CHECKED.fetch_add(1, Ordering::Relaxed);
+                }
+                PLANS_MERGED.fetch_add(1, Ordering::Relaxed);
+                (plan, keys)
+            }
+            _ => {
+                PLANS_MADE.fetch_add(1, Ordering::Relaxed);
+                let (mut plan, keys) = self.plan_of(system, &items)?;
+                let keys = match pattern {
+                    Some(pattern) => columns_of(&mut plan, pattern)?,
+                    None => keys,
+                };
+                (plan, keys)
+            }
+        };
+        let (plan, keys) = (made.0, Arc::new(made.1));
+        if pattern.is_some() {
+            self.last_columns = Some((plan.clone(), Arc::clone(&keys)));
         }
-        let keys = Arc::new(keys);
         self.last = Some((plan.clone(), Arc::clone(&keys)));
         Ok((plan, keys))
     }
@@ -774,6 +856,323 @@ impl HostContacts {
         )?;
         Ok((plan, Vec::new()))
     }
+}
+
+impl HostContacts {
+    /// Lane GPU7: the plan of the pressing items `items` made from
+    /// `before`, a plan of other pressing items (each list increasing): the
+    /// plan [`Self::plan_of`] and, with `pattern`, [`columns_of`] would
+    /// make, without building it afresh. Every row that no item starting
+    /// or stopping to press reaches keeps its entries (their items
+    /// renumbered) and, with `pattern` and `before`'s columns, its columns
+    /// and slots; only the rows such items reach are made again. Without
+    /// `pattern` the plan has no columns.
+    fn merged(
+        &mut self,
+        system: &System<'_>,
+        before: &biomech_cuda::ContactPlan,
+        items: &[u32],
+        pattern: Option<&BlockMatrix>,
+    ) -> Result<(biomech_cuda::ContactPlan, Vec<(usize, usize)>), String> {
+        // Each old item's new place (`u32::MAX`: it stopped pressing), and
+        // the new items that started.
+        let mut renumber = vec![u32::MAX; before.items.len()];
+        let mut from_before = vec![u32::MAX; items.len()];
+        let mut started: Vec<usize> = Vec::new();
+        let mut stopped: Vec<usize> = Vec::new();
+        let (mut old, mut new) = (0, 0);
+        loop {
+            match (before.items.get(old), items.get(new)) {
+                (Some(a), Some(b)) if a == b => {
+                    renumber[old] = to_u32(new)?;
+                    from_before[new] = to_u32(old)?;
+                    old += 1;
+                    new += 1;
+                }
+                (Some(a), Some(b)) if a < b => {
+                    stopped.push(old);
+                    old += 1;
+                }
+                (Some(_), None) => {
+                    stopped.push(old);
+                    old += 1;
+                }
+                (_, Some(_)) => {
+                    started.push(new);
+                    new += 1;
+                }
+                (None, None) => break,
+            }
+        }
+        // The items' node lists: the kept items' copied, the others' made.
+        let mut plan = biomech_cuda::ContactPlan {
+            items: items.to_vec(),
+            forces_start: vec![0],
+            blocks_start: vec![0],
+            ..Default::default()
+        };
+        let range = |start: &[u32], j: usize| -> Result<std::ops::Range<usize>, String> {
+            match (start.get(j), start.get(j + 1)) {
+                (Some(&from), Some(&to)) if from <= to => Ok(from as usize..to as usize),
+                _ => Err("a contact plan's item lists are out of range".into()),
+            }
+        };
+        for (j, &item) in items.iter().enumerate() {
+            match from_before.get(j).copied().filter(|&old| old != u32::MAX) {
+                Some(old) => {
+                    let forces = range(&before.forces_start, old as usize)?;
+                    plan.forces_nodes
+                        .extend_from_slice(&before.forces_nodes[forces.clone()]);
+                    plan.forces_coef
+                        .extend_from_slice(&before.forces_coef[3 * forces.start..3 * forces.end]);
+                    let blocks = range(&before.blocks_start, old as usize)?;
+                    plan.blocks_nodes
+                        .extend_from_slice(&before.blocks_nodes[blocks.clone()]);
+                    plan.blocks_coef
+                        .extend_from_slice(&before.blocks_coef[3 * blocks.start..3 * blocks.end]);
+                }
+                None => {
+                    let (full, reduced) = self.lists(system, item as usize)?;
+                    for (node, coef) in full {
+                        plan.forces_nodes.push(to_u32(*node)?);
+                        plan.forces_coef.extend_from_slice(coef);
+                    }
+                    for (node, coef) in reduced {
+                        plan.blocks_nodes.push(to_u32(*node)?);
+                        plan.blocks_coef.extend_from_slice(coef);
+                    }
+                }
+            }
+            plan.forces_start.push(to_u32(plan.forces_nodes.len())?);
+            plan.blocks_start.push(to_u32(plan.blocks_nodes.len())?);
+        }
+        // The rows the changed items reach, and the started items' entries
+        // by row (row, new item, slot), in the order a plan made afresh
+        // lists them.
+        let changed_rows = |old_start: &[u32],
+                            old_nodes: &[u32],
+                            new_start: &[u32],
+                            new_nodes: &[u32]|
+         -> Result<(Vec<u32>, Vec<(u32, u32, u32)>), String> {
+            let mut rows = Vec::new();
+            for &old in &stopped {
+                rows.extend_from_slice(&old_nodes[range(old_start, old)?]);
+            }
+            let mut entries = Vec::new();
+            for &new in &started {
+                let span = range(new_start, new)?;
+                for (slot, &node) in new_nodes[span].iter().enumerate() {
+                    rows.push(node);
+                    entries.push((node, to_u32(new)?, to_u32(slot)?));
+                }
+            }
+            rows.sort_unstable();
+            rows.dedup();
+            // Stable: within a row the items, and each item's slots, keep
+            // their order.
+            entries.sort_by_key(|&(row, _, _)| row);
+            Ok((rows, entries))
+        };
+        let (force_changed, force_started) = changed_rows(
+            &before.forces_start,
+            &before.forces_nodes,
+            &plan.forces_start,
+            &plan.forces_nodes,
+        )?;
+        let (block_changed, block_started) = changed_rows(
+            &before.blocks_start,
+            &before.blocks_nodes,
+            &plan.blocks_start,
+            &plan.blocks_nodes,
+        )?;
+        let forces = merge_rows(
+            &before.force_rows,
+            &before.force_row_start,
+            &before.force_items,
+            &before.force_slots,
+            &renumber,
+            &force_changed,
+            &force_started,
+        )?;
+        plan.force_rows = forces.rows;
+        plan.force_row_start = forces.start;
+        plan.force_items = forces.items;
+        plan.force_slots = forces.slots;
+        let blocks = merge_rows(
+            &before.block_rows,
+            &before.block_row_start,
+            &before.block_items,
+            &before.block_slots,
+            &renumber,
+            &block_changed,
+            &block_started,
+        )?;
+        plan.block_rows = blocks.rows;
+        plan.block_row_start = blocks.start;
+        plan.block_items = blocks.items;
+        plan.block_slots = blocks.slots;
+        let Some(pattern) = pattern else {
+            return Ok((plan, Vec::new()));
+        };
+        if before.block_column_start.len() != before.block_rows.len() + 1 {
+            let keys = columns_of(&mut plan, pattern)?;
+            return Ok((plan, keys));
+        }
+        // Each row's columns: an unchanged row's from `before`, the others'
+        // made as `columns_of` makes them.
+        let mut keys = Vec::new();
+        plan.block_column_start = vec![0];
+        for (index, &row) in plan.block_rows.iter().enumerate() {
+            let kept = match blocks.kept.get(index).copied().flatten() {
+                Some(old) => Some(range(&before.block_column_start, old)?),
+                None => None,
+            };
+            match kept {
+                Some(span) => {
+                    plan.block_columns
+                        .extend_from_slice(&before.block_columns[span.clone()]);
+                    plan.block_column_slots
+                        .extend_from_slice(&before.block_column_slots[span]);
+                }
+                None => {
+                    let span = range(&plan.block_row_start, index)?;
+                    let mut columns: Vec<u32> = Vec::new();
+                    for &item in &plan.block_items[span] {
+                        columns.extend_from_slice(
+                            &plan.blocks_nodes[range(&plan.blocks_start, item as usize)?],
+                        );
+                    }
+                    columns.sort_unstable();
+                    columns.dedup();
+                    for column in columns {
+                        let slot = match pattern.slot(row as usize, column as usize) {
+                            Some(slot) => to_u32(slot)?,
+                            None => u32::MAX,
+                        };
+                        plan.block_columns.push(column);
+                        plan.block_column_slots.push(slot);
+                    }
+                }
+            }
+            plan.block_column_start
+                .push(to_u32(plan.block_columns.len())?);
+        }
+        // The blocks outside the pattern, in order.
+        for (index, &row) in plan.block_rows.iter().enumerate() {
+            for place in range(&plan.block_column_start, index)? {
+                if plan.block_column_slots.get(place) == Some(&u32::MAX) {
+                    plan.outside.push(to_u32(place)?);
+                    let column = plan.block_columns.get(place).copied().unwrap_or(u32::MAX);
+                    keys.push((row as usize, column as usize));
+                }
+            }
+        }
+        Ok((plan, keys))
+    }
+}
+
+/// Rows of a plan made by [`merge_rows`]: as the plan's, with each new
+/// row's row in the plan it was merged from when its entries are that
+/// row's renumbered.
+struct MergedRows {
+    rows: Vec<u32>,
+    start: Vec<u32>,
+    items: Vec<u32>,
+    slots: Vec<u32>,
+    kept: Vec<Option<usize>>,
+}
+
+/// The rows (`rows`, `start`, `items`, `slots` as a plan holds them) after
+/// the items are renumbered by `renumber` (`u32::MAX`: dropped) and the
+/// entries `started` (row, item, slot; by row, then in order) added: the
+/// rows `changed` (increasing) made again, every other row's entries
+/// renumbered. Rows left empty are dropped.
+fn merge_rows(
+    rows: &[u32],
+    start: &[u32],
+    items: &[u32],
+    slots: &[u32],
+    renumber: &[u32],
+    changed: &[u32],
+    started: &[(u32, u32, u32)],
+) -> Result<MergedRows, String> {
+    let mut out = MergedRows {
+        rows: Vec::with_capacity(rows.len()),
+        start: vec![0],
+        items: Vec::with_capacity(items.len()),
+        slots: Vec::with_capacity(slots.len()),
+        kept: Vec::with_capacity(rows.len()),
+    };
+    let entries = |index: usize| -> Result<std::ops::Range<usize>, String> {
+        match (start.get(index), start.get(index + 1)) {
+            (Some(&from), Some(&to)) if from <= to && to as usize <= items.len() => {
+                Ok(from as usize..to as usize)
+            }
+            _ => Err("a contact plan's rows are out of range".into()),
+        }
+    };
+    let renumbered = |item: u32| renumber.get(item as usize).copied().unwrap_or(u32::MAX);
+    let (mut old, mut next) = (0, 0);
+    loop {
+        // The next row: the smaller of the old plan's next row and the
+        // started entries' next row.
+        let row = match (rows.get(old), started.get(next)) {
+            (Some(&a), Some(&(b, _, _))) => a.min(b),
+            (Some(&a), None) => a,
+            (None, Some(&(b, _, _))) => b,
+            (None, None) => break,
+        };
+        let from_old = rows.get(old) == Some(&row);
+        let before = out.items.len();
+        if changed.binary_search(&row).is_ok() {
+            // The old entries kept and the started ones, by item.
+            let mut merged: Vec<(u32, u32)> = Vec::new();
+            if from_old {
+                for place in entries(old)? {
+                    let item = renumbered(items[place]);
+                    if item != u32::MAX {
+                        merged.push((item, slots[place]));
+                    }
+                }
+            }
+            while let Some(&(at, item, slot)) = started.get(next) {
+                if at != row {
+                    break;
+                }
+                merged.push((item, slot));
+                next += 1;
+            }
+            merged.sort_by_key(|&(item, _)| item);
+            for (item, slot) in merged {
+                out.items.push(item);
+                out.slots.push(slot);
+            }
+            if out.items.len() > before {
+                out.kept.push(None);
+            }
+        } else {
+            if !from_old {
+                return Err("a started item reaches a row not marked changed".into());
+            }
+            for place in entries(old)? {
+                let item = renumbered(items[place]);
+                if item == u32::MAX {
+                    return Err("a stopped item reaches a row not marked changed".into());
+                }
+                out.items.push(item);
+                out.slots.push(slots[place]);
+            }
+            out.kept.push(Some(old));
+        }
+        if from_old {
+            old += 1;
+        }
+        if out.items.len() > before {
+            out.rows.push(row);
+            out.start.push(to_u32(out.items.len())?);
+        }
+    }
+    Ok(out)
 }
 
 /// Each of `plan`'s block rows' columns (every column its items reach,
