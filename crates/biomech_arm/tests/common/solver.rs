@@ -104,6 +104,10 @@ use biomech_arm::veins::Veins;
 ///   the tolerance), `lm-retry=H` (with `lm=`, a new factor's step is tried
 ///   at H lengths at most, then the iteration made again with a larger
 ///   shift).
+/// - round SOLVE2: `shift-certify` (with `lm=`, the shift's rungs searched
+///   from a predicted one, rungs below a factorised one ruled out by a
+///   Lanczos bound on the lowest eigenvalue: the same rung, fewer failed
+///   factorisations).
 /// - round P20: `force-tolerance=F` (the searches' force tolerance, F
 ///   newtons, instead of `SolveSettings::default`'s 10 mN; also the floor
 ///   of `balance-cap`; read by [`force_tolerance`]).
@@ -192,6 +196,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             None if item == "predict-carry" => path.newton.economy.predict_carry = true,
             None if item == "predict-start" => path.newton.economy.predict_start = true,
             None if item == "hold-shift" => path.newton.economy.hold_shift = true,
+            None if item == "shift-certify" => path.newton.economy.certify_shift = true,
             Some(("lm-retry", halvings)) => path.newton.economy.retry = Some(halvings.parse()?),
             Some(("carry-loose", force)) => path.newton.economy.carry_loose = Some(force.parse()?),
             None if item == "ncg" => path.newton.fallback.newton_cg = true,

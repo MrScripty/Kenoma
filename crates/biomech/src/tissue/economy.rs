@@ -55,6 +55,14 @@ pub struct EconomyOptions {
     /// rejected step, `nocedal-wright-2006` chapter 4, in place of a step
     /// halved until it does almost nothing). `None` halves as before.
     pub retry: Option<usize>,
+    /// Round SOLVE2. With [`super::fallback::FallbackOptions::continuation`],
+    /// search the shift's rungs from the one a bound on the stiffness's
+    /// lowest eigenvalue predicts, and rule out the rungs below a rung that
+    /// factorised by a Lanczos bound from its factor, instead of trying
+    /// every rung from the lowest ([`super::shift_ladder`]). The same rung
+    /// is taken, so the same step; fewer factorisations fail. Native builds
+    /// only (the browser build has no factor).
+    pub certify_shift: bool,
 }
 
 /// The factor [`EconomyOptions::retry`] raises the shift by for each

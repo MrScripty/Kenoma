@@ -567,6 +567,15 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
   - **Not done:** the default curl's re-record. Run 1 paused while the machine slept; run 3 passed t = 0.705 s and was stopped at 0.805 s to commit before the machine went offline. `elbow-curl.kenrun` is still T23's.
   - **Next:** the curl re-recorded on this default with `predict-carry` (about 4–6 h on the CPU, with a watchdog on the run's step log); women's biceps origins and the long head's fibre length by shoulder posture (1.OM11); OM6's blockers 2a, 4 and 6 on the set.
 
+- Fewer failed factorisations (lane SOLVE2, `reports/solve2-factorisations-and-iterations.md`):
+    - `shift-certify` (off): a Rayleigh-quotient bound on the lowest eigenvalue skips shift rungs that cannot
+      factorise; the same rung and step, 28/28 states byte for byte on CPU and GPU; 0.75–0.76 of the
+      factorisations, about half the failed ones; a few per cent of an iteration's time. The lead may switch it on.
+    - Trials no longer form the material stiffness (bit for bit). `KENOMA_TERM_PROFILE=1` profiles the CPU's
+      evaluation: the sliding interfaces 41 %, their stiffness twenty times their forces' cost (GPU6's).
+    - Next: tasks 3 and 4 of the brief (large-move steps and failed starts at partly filled bricks; contraction and
+      specialised laws), an energy-only trial, and the interfaces' stiffness.
+
 - The host's serial work in a GPU iteration (lane GPU6, `reports/gpu6-host-bottleneck.md`):
     - Profiled phase by phase (`host phases`, the card's utilisation): the CPU's terms' third of an iteration was
       one sliding pair-law interface on held pairings.

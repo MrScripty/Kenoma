@@ -4023,6 +4023,13 @@ Three new chapters in the Solving part: `solving/equations-to-code.md`, `solving
 - `solving/trust.md` quotes the flexors' Frey-Law values of an older model (48.1, 66.3, 32.2 N·m); on this model 40.5, 61.2 and 23.6 N·m like for like.
 - `accuracy/disagreements.md`'s counts: the moving-girdle test is ignored since this round (one failure fewer at the shoulder, one ignored more).
 
+## SOLVE2 — skipped shifts, trials without the stiffness (`reports/solve2-factorisations-and-iterations.md`)
+
+- **`solving/equations-to-code.md`, "Skipping shifts that cannot work"** (in "Shifts that keep the matrix bowl-shaped"): 28 state files byte for byte; 0.76 of the factorisations and half the failed ones — report section 1.3 (CPU 3,474 / 4,562; failed 1,163 / 2,251; GPU 3,392 / 4,537).
+- **`solving/efficiency.md`, "Skipping work that cannot change the answer"**: 2,251 of 4,562 failed; 3,474 against 4,562 (0.76); 1,163 against 2,251; 0.69 in the 12 steps (1,685 / 2,428); three solves and four products an iteration (3.2 and 4.3); the 12 steps' factorisation time 71–63 s against 89 s (`new3` 71.5, `new2` 63.4, base 88.9) — section 1.3. The profile's 41 %, 4.65 / 0.23 ms, 18 %, 12 % — section 3. The speed-history row "3 Dec, SOLVE2".
+
+**Not yet pinned:** no chapter-number test; the 28-state byte comparison is a measurement run (`solver_cost.rs`, `SOLVER_DUMP`), the bit-for-bit material test is `material.rs` `the_response_without_stiffness_is_the_same_bit_for_bit`.
+
 ## GPU6 — the host's serial work; the interfaces on held pairings on the device (`reports/gpu6-host-bottleneck.md`)
 
 Quoted in `solving/back-ends.md` ("What runs where", "One Newton iteration on the card", "After round GPU6", Summary) and `solving/efficiency.md` ("Where the time goes now", "The speed so far", Summary):
