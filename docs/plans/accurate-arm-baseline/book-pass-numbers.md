@@ -4038,5 +4038,6 @@ Quoted in `solving/back-ends.md` ("What runs where", "One Newton iteration on th
 - 331 → 220 ms an iteration over the run; 389 → 251 ms in the 12 steps; the CPU's terms 41 % → 8 %; card busy 30 % → 66 %; setup and 12 steps 670 → 399 s: GPU6 section 4.
 - About 6,900 pressing items an evaluation; the list about 8 ms an evaluation: GPU6 sections 3 and 4.
 - 587 ms (GPU5's CPU run) against 251 ms, 2.3×; about 59 ms for ten times: GPU6 section 4.
+- 296 against 237 ms, a fifth; card busy 36 % against 51 %, `KENOMA_CUDA_SLIDES=off` on the later base: GPU6 section 4.1.
 
 **Not yet pinned:** none of these numbers has a chapter-number test.

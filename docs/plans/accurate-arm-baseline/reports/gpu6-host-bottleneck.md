@@ -11,7 +11,7 @@ Lane GPU6, 2026-12-03, on branch `worktree-agent-ac0126148a97e7ce3` from `featur
 - **Task 1, the profile:** new `host_phases` timers (printed after the GPU work line) and a once-a-second monitor of the GPU's utilisation and the process's threads. On the base, the setup and 12 steps took 331 ms an iteration; the host's terms were 41 % of the wall time, the GPU busy 30 %, and the process used 1.2 cores. The third of an iteration GPU5 found in `SharedInterface` was **one term**: a sliding pair-law interface on held pairings, 25 ms an evaluation, which eight threads could not share. The deep fascia's eight bonded and frictionless slides beside it cost under a second over the run.
 - **Task 2, built:** every `SharedInterface` law on held pairings on the device (bonded, frictionless, sliding free and with the loose tissue's shear), as items of GPU4's tether terms. Bit for bit against each term's CPU form, but the loose sliding law (a few parts in 10¹⁶: the device's `tanh` and the order of its two items' blocks). `KENOMA_CUDA_SLIDES=off` keeps them on the host. The laws searched inside the energy (staged options only) stay on the host.
 - **Task 3:** the contact plan, now the host's largest item, laid out by a counting sort (8.2 against 11.0 ms an evaluation) and made while the device forms the bricks' responses (no gain measurable under the load at the time; no number changed). Per-step planning and bookkeeping are 3–4 % of the run and were left.
-- **Task 4, measured:** setup and 12 steps, **220 against 331 ms an iteration (0.66), 251 against 389 ms in the 12 steps**; host terms 8 % of the run; **GPU busy 66 % against 30 %**. Against the CPU: 3.0× on the first balance and 2.4× on the turning (same load), 2.3× against GPU5's CPU figure in the steps. **10× not reached:** the device's brick responses, its factorisations and the contact plan each take about the 59 ms a tenfold speed-up would allow.
+- **Task 4, measured:** setup and 12 steps, **220 against 331 ms an iteration (0.66), 251 against 389 ms in the 12 steps** against the lane's base; on the merged base with only the interfaces' placement changed, **237 against 296 ms (0.80)**; host terms 8 % of the run; **GPU busy 66 % against 30 %**. Against the CPU: 3.0× on the first balance and 2.4× on the turning (same load), 2.3× against GPU5's CPU figure in the steps. **10× not reached:** the device's brick responses, its factorisations and the contact plan each take about the 59 ms a tenfold speed-up would allow.
 - **The answer kept:** the CPU path 28 of 28 state files byte for byte; the GPU path with and without the last change 28 of 28; after 12 steps the GPU lies 0.0001° and 0.004 N·m from the CPU (the base's GPU path 0.0002° and 0.013 N·m). The whole GPU curl was not run.
 
 ## 1. The profile (task 1)
@@ -103,6 +103,22 @@ The setup and 12 steps (`solver_cost.rs`, `TISSUE_PATH=near`), GPU, one after th
 
 **Against the CPU.** The CPU run of this lane's build (`KENOMA_SOLVER=cpu`, the same phases, section 5) followed at once, but the machine's load rose from about 10 to 58 during its 12 steps, so only its first two phases compare with the GPU run's: **first balance 394 against 132 ms an iteration (3.0×), turning to 20° 522 against 220 ms (2.4×)**; its 12 steps took 1,023 ms an iteration at loads 30–58 (GPU5 measured 587 ms on this model at a lighter load; against that, the GPU's 251 ms is 2.3×). GPU5's back end on this model: 386–409 ms in the 12 steps (1.4–1.5×), GPU4's 1.8× on an earlier, smaller model. **10× is not reached.** A tenfold speed-up needs about 59 ms an iteration of the steps; the device's brick responses alone take about that.
 
+### 4.1 On the merged base, the same build each way
+
+After merging own-mesh stage 11 (the measured arm origins by default) and SOLVE2, the final build (`c6b471af`) ran the setup and 12 steps twice, one after the other at loads 10–20: as built, and with `KENOMA_CUDA_SLIDES=off` (the interfaces on the host, everything else this lane's). On this model the fascia has no bonded slides; eight held frictionless slides and the one sliding pair law remain.
+
+| | `KENOMA_CUDA_SLIDES=off` | **GPU6 (default)** |
+|---|---|---|
+| Newton iterations: first balance, turning, 12 steps | 354, 420, 1,460 | 355, 669, 862 |
+| Whole run | 661.6 s | 446.2 s |
+| Per iteration over the run | 296 ms | **237 ms (0.80)** |
+| Per iteration in the 12 steps | 290 ms | **232 ms (0.80)** |
+| Host terms' thread time: interfaces (sliding held; touching held); Voigt | 238.8; 10.7; 33.9 s | 0; 0; 37.4 s |
+| GPU busy (mean of 1 s samples) | 36 % | 51 % |
+| Step 12 | 18.906607°, 4.036716 N·m | 18.908115°, 4.026036 N·m |
+
+**Reading.** With everything else equal, moving the interfaces takes a fifth off an iteration on this base (the sliding pair law's 25 ms an evaluation, about 2.5 evaluations an iteration, less the plan's added items). The larger fall against the lane's base (section 4, 0.66) also holds GPU5's blocks between bodies and this lane's plan changes. The two runs take different paths (the turning 420 against 669 iterations, the steps 1,460 against 862); the 12 steps' end lies 0.0015° and 0.011 N·m apart.
+
 ## 5. The answer kept
 
 - **The CPU path, byte for byte:** the setup and 12 steps on the CPU (`SOLVER_DUMP`, `tools/research/gpu6/cpu_bits.sh`), the lane's base binary (`59b44582`, before GPU5's merge) against the final build: **28 of 28 state files byte for byte** (both runs 361, 589 and 1,110 iterations; step 12 at 18.913908°, 4.037928 N·m).
@@ -121,3 +137,13 @@ The setup and 12 steps (`solver_cost.rs`, `TISSUE_PATH=near`), GPU, one after th
 ## Sources
 
 No new source. Registered and used: `cudss-1.0`, `cudarc-0.19`, `nvrtc-13.2`; the reports of GPU1–GPU5 and SOLVE1.
+
+## 7. Tests and checks
+
+- **Workspace, no `cuda` feature** (`measure`, `biomech/parallel`; tree before own-mesh stage 11 and SOLVE2): **1,610 passed, 83 failed, 159 ignored**, tissue round 25's count exactly (1,610 / 83 / 159): measured comparisons and chapter-number tests on the CPU path, which this lane leaves byte for byte unchanged (section 5).
+- **Workspace with `cuda`, `KENOMA_SOLVER=cuda`** (after merging own-mesh stage 11): **1,620 passed, 82 failed, 160 ignored**. The 82 are the feature-off run's 83 by name less `girdle_moment_arms_compared_with_ackland_2008`, which stage 11 made an ignored diagnostic (stage 11's own count 1,608 / 82 / 159; the 12 more passes are the tests built only with the feature, `tissue_cuda_contact.rs`'s two among them).
+- **The lane's tests:** `tests/tissue_cuda_contact.rs` (2, with the bonded, held frictionless and sliding laws), on the GPU, again after merging SOLVE2.
+- **Byte for byte:** the CPU path 28 of 28 state files (section 5); the GPU path with and without the plan's overlap 28 of 28.
+- **Clippy** (`-D warnings`, `--all-targets`): the workspace without the feature, and `biomech`, `biomech_cuda`, `biomech_arm` with `biomech/cuda`, `biomech_cuda/cuda`, `biomech/parallel`: clean, before and after merging SOLVE2. `cargo check -p biomech --target wasm32-unknown-unknown`: clean. rustfmt on this lane's files.
+- `arm_builder --check` passes; `python3 tools/book/sources.py check`: 2,677 sources ok; `./book/build.sh` built (the base's warnings: mdbook-katex's version note, an unclosed `<run>` in `appendix/sources.md`, the search index's size); `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed. No proofs touched.
+- **Not run:** the workspace after merging SOLVE2 (clippy both ways, the WASM check and the contact tests were); the whole curl on the GPU.

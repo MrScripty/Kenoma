@@ -582,7 +582,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - Every interface law on held pairings on the card (bond, frictionless, sliding free and loose), each equal to
       its CPU form to the last digit or a few parts in 10¹⁶; `KENOMA_CUDA_SLIDES=off` restores the host path.
     - Setup and 12 steps: 251 against 389 ms an iteration of the steps, the card busy 66 % against 30 %;
-      2.3× GPU5's CPU figure. **10× not reached.**
+      2.3× GPU5's CPU figure; on the merged base, the interfaces alone 237 against 296 ms. **10× not reached.**
     - Next: the card's brick responses (about 59 ms an iteration), the contact plan (about 20 ms, now made while
       the card works), the Voigt viscosity's blocks on the host, fewer factorisations; the whole GPU curl against
       the CPU's spread on this base.

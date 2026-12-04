@@ -153,7 +153,7 @@ On the curl's setup and 12 steps, one after the other with the round's base (GPU
 | The CPU's terms' share of the run | 41 % | 8 % |
 | Card busy (mean of 1 s samples) | 30 % | 66 % |
 
-The CPU's largest part is now the list of pressing contact points, about 8 ms an evaluation, made while the card works. The card's brick responses, its factorisations and that list now take about the same time each; a ten-times speed-up needs an iteration of about 59 ms, which the brick responses alone exceed.
+On a later base (the measured arm origins, SOLVE2), the same build with the interfaces kept on the CPU (`KENOMA_CUDA_SLIDES=off`) took 296 ms an iteration against 237 ms with them on the card: a fifth less with everything else equal, the card busy 51 % against 36 % (GPU6, section 4.1). The CPU's largest part is now the list of pressing contact points, about 8 ms an evaluation, made while the card works. The card's brick responses, its factorisations and that list now take about the same time each; a ten-times speed-up needs an iteration of about 59 ms, which the brick responses alone exceed.
 
 ## What this page leaves out
 
