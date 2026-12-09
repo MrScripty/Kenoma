@@ -444,13 +444,20 @@ fn kernel_forms(system: &System<'_>, x: &[Vector3<f64>]) -> TestResult {
     let bits = |matrix: &BlockMatrix| -> Vec<u64> {
         matrix
             .blocks()
-            .flat_map(|(_, _, block)| block.iter().map(|value| value.to_bits()).collect::<Vec<_>>())
+            .flat_map(|(_, _, block)| {
+                block
+                    .iter()
+                    .map(|value| value.to_bits())
+                    .collect::<Vec<_>>()
+            })
             .collect()
     };
     let same_forces = |a: &Evaluation, b: &Evaluation| {
         a.energy.to_bits() == b.energy.to_bits()
             && a.gradient.iter().zip(&b.gradient).all(|(p, q)| {
-                p.iter().zip(q.iter()).all(|(u, v)| u.to_bits() == v.to_bits())
+                p.iter()
+                    .zip(q.iter())
+                    .all(|(u, v)| u.to_bits() == v.to_bits())
             })
     };
     let [(reference, reference_positive), (shared, shared_positive), (single, single_positive)] =
@@ -458,14 +465,27 @@ fn kernel_forms(system: &System<'_>, x: &[Vector3<f64>]) -> TestResult {
     else {
         return Err("three forms".into());
     };
-    assert!(same_forces(&reference.0, &shared.0), "the shared form's forces differ");
-    assert_eq!(bits(&reference.1), bits(&shared.1), "the shared form's stiffness differs");
+    assert!(
+        same_forces(&reference.0, &shared.0),
+        "the shared form's forces differ"
+    );
+    assert_eq!(
+        bits(&reference.1),
+        bits(&shared.1),
+        "the shared form's stiffness differs"
+    );
     assert!(same_forces(&reference_positive.0, &shared_positive.0));
     // The positive part's Jacobi rotations in another (parallel) order:
     // the same matrix to rounding.
     let rotated = relative_matrices(&reference_positive.1, &shared_positive.1)?;
-    assert!(rotated < CLAMPED, "the shared form's positive stiffness differs by {rotated:e}");
-    assert!(same_forces(&reference.0, &single.0), "the single form's forces differ");
+    assert!(
+        rotated < CLAMPED,
+        "the shared form's positive stiffness differs by {rotated:e}"
+    );
+    assert!(
+        same_forces(&reference.0, &single.0),
+        "the single form's forces differ"
+    );
     let exact = relative_matrices(&reference.1, &single.1)?;
     let positive = relative_matrices(&reference_positive.1, &single_positive.1)?;
     println!(
@@ -475,7 +495,10 @@ fn kernel_forms(system: &System<'_>, x: &[Vector3<f64>]) -> TestResult {
     );
     // Single precision's rounding (6 × 10⁻⁸) over sums of a few dozen
     // terms, relative to the largest entry.
-    assert!(exact < SINGLE && positive < SINGLE, "single: {exact:e}, {positive:e}");
+    assert!(
+        exact < SINGLE && positive < SINGLE,
+        "single: {exact:e}, {positive:e}"
+    );
     Ok(())
 }
 

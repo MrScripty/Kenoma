@@ -1249,7 +1249,9 @@ impl DeviceSystem {
                     let mut scratch = vec![Vector3::zeros(); x.len()];
                     return match term.accumulate(x, &mut scratch, None, curvature) {
                         Err(error) => Ok(Err(error)),
-                        Ok(_) => Err("the device found an inverted start shape the CPU does not".into()),
+                        Ok(_) => {
+                            Err("the device found an inverted start shape the CPU does not".into())
+                        }
                     };
                 }
                 VOIGT_EVALUATIONS.fetch_add(1, Ordering::Relaxed);
@@ -2509,7 +2511,9 @@ fn voigt_plan(system: &System<'_>) -> Result<Option<(VoigtPlan, VoigtLaws)>, Str
     let [(index, term)] = found.as_slice() else {
         return Ok(None);
     };
-    if term.start.len() != system.node_count() || !(term.time_step.is_finite() && term.time_step > 0.0) {
+    if term.start.len() != system.node_count()
+        || !(term.time_step.is_finite() && term.time_step > 0.0)
+    {
         return Ok(None);
     }
     let count: usize = system
@@ -2542,7 +2546,9 @@ fn voigt_plan(system: &System<'_>) -> Result<Option<(VoigtPlan, VoigtLaws)>, Str
         };
         let elements = part.solid.elements();
         if part.viscosities.len() != elements.len()
-            || part.rates.is_some_and(|rates| rates.len() != elements.len())
+            || part
+                .rates
+                .is_some_and(|rates| rates.len() != elements.len())
         {
             return Ok(None);
         }

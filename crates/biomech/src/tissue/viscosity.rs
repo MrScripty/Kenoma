@@ -539,7 +539,11 @@ impl Voigt<'_> {
     /// (lane GPU7: what the CUDA back end's kernel takes of the rate rule),
     /// as [`brick_response`] forms them: the potential's `Z = ΔE + b/k` and
     /// its factor `η V Jₙ k`.
-    pub(crate) fn point_rates(&self, body: &ViscousBody<'_>, index: usize) -> [(f64, Matrix3<f64>); 8] {
+    pub(crate) fn point_rates(
+        &self,
+        body: &ViscousBody<'_>,
+        index: usize,
+    ) -> [(f64, Matrix3<f64>); 8] {
         let rates = body.rates.and_then(|list| list.get(index));
         std::array::from_fn(|g| {
             let (k, b) = self

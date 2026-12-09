@@ -183,7 +183,7 @@ impl DeviceBlocks {
             let added = stream.clone_htod(amounts).map_err(driver)?;
             super::sent::<u32>(slots.len());
             super::sent::<f64>(amounts.len());
-            let mark = super::clock::start(&stream);
+            let mark = super::clock::start(stream);
             let mut launch = stream.launch_builder(&kernels.add_identity);
             launch
                 .arg(&count)
@@ -196,7 +196,7 @@ impl DeviceBlocks {
             // `values` (`9 × blocks` long); each slot is named once, so no
             // two threads write one entry.
             unsafe { launch.launch(spread(9 * slots.len())?) }.map_err(driver)?;
-            super::clock::stop(&stream, "add_identity", mark);
+            super::clock::stop(stream, "add_identity", mark);
         }
         // The new buffer is written only here; it is finished before it is
         // handed out (module invariants).
@@ -228,7 +228,7 @@ impl DeviceBlocks {
         let on_device = stream.clone_htod(&source).map_err(driver)?;
         super::sent::<u32>(source.len());
         let mut gathered = stream.alloc_zeros::<f64>(source.len()).map_err(driver)?;
-        let mark = super::clock::start(&stream);
+        let mark = super::clock::start(stream);
         let mut launch = stream.launch_builder(&kernels.gather_values);
         launch
             .arg(&entries)
@@ -240,7 +240,7 @@ impl DeviceBlocks {
         // (checked above), so below their `9 × blocks` values, and writes
         // its own value of `gathered` (`entries` long).
         unsafe { launch.launch(spread(source.len())?) }.map_err(driver)?;
-        super::clock::stop(&stream, "gather_values", mark);
+        super::clock::stop(stream, "gather_values", mark);
         let mut out = vec![0.0; source.len()];
         stream.memcpy_dtoh(&gathered, &mut out).map_err(driver)?;
         stream.synchronize().map_err(driver)?;
@@ -290,7 +290,7 @@ impl DeviceBlocks {
         super::sent::<f64>(x.len());
         let mut y = stream.alloc_zeros::<f64>(x.len()).map_err(driver)?;
         let rows = to_i32("rows", plan.rows)?;
-        let mark = super::clock::start(&stream);
+        let mark = super::clock::start(stream);
         let mut launch = stream.launch_builder(&kernels.block_product);
         launch
             .arg(&rows)
@@ -306,7 +306,7 @@ impl DeviceBlocks {
         // checked above) and `x` (`3 × rows` long), and writes its own
         // entry of `y`.
         unsafe { launch.launch(spread(3 * plan.rows)?) }.map_err(driver)?;
-        super::clock::stop(&stream, "block_product", mark);
+        super::clock::stop(stream, "block_product", mark);
         if let Some((kept, kept_plan)) = outside {
             super::outside::add_product(kernels, stream, kept, kept_plan, &on_device, &mut y)?;
         }
@@ -408,7 +408,7 @@ pub(super) fn touch_up(
     let on_device = stream.clone_htod(slots).map_err(driver)?;
     super::sent::<u32>(slots.len());
     let mut gathered = stream.alloc_zeros::<f64>(9 * slots.len()).map_err(driver)?;
-    let mark = super::clock::start(&stream);
+    let mark = super::clock::start(stream);
     let mut launch = stream.launch_builder(&kernels.gather_blocks);
     launch
         .arg(&count)
@@ -420,7 +420,7 @@ pub(super) fn touch_up(
     // values of `out`, and writes its own 9 values of `gathered` (`9 ×
     // count` long).
     unsafe { launch.launch(spread(9 * slots.len())?) }.map_err(driver)?;
-    super::clock::stop(&stream, "gather_blocks", mark);
+    super::clock::stop(stream, "gather_blocks", mark);
     let mut host = vec![0.0; 9 * slots.len()];
     stream.memcpy_dtoh(&gathered, &mut host).map_err(driver)?;
     stream.synchronize().map_err(driver)?;
@@ -428,7 +428,7 @@ pub(super) fn touch_up(
     finish(&mut host);
     stream.memcpy_htod(&host, &mut gathered).map_err(driver)?;
     super::sent::<f64>(host.len());
-    let mark = super::clock::start(&stream);
+    let mark = super::clock::start(stream);
     let mut launch = stream.launch_builder(&kernels.scatter_blocks);
     launch.arg(&count).arg(&on_device).arg(&gathered).arg(out);
     // SAFETY: one thread per entry of the `count` blocks; block k reads its
@@ -436,7 +436,7 @@ pub(super) fn touch_up(
     // range: checked above); each slot is named once, so no two threads
     // write one entry.
     unsafe { launch.launch(spread(9 * slots.len())?) }.map_err(driver)?;
-    super::clock::stop(&stream, "scatter_blocks", mark);
+    super::clock::stop(stream, "scatter_blocks", mark);
     Ok(())
 }
 
@@ -525,7 +525,7 @@ pub(super) fn gather(
     }
     if map.entries > 0 {
         let entries = to_i32("entries", map.entries)?;
-        let mark = super::clock::start(&stream);
+        let mark = super::clock::start(stream);
         let mut launch = stream.launch_builder(&kernels.gather_values);
         launch
             .arg(&entries)
@@ -540,7 +540,7 @@ pub(super) fn gather(
         // checked above). The blocks are not written while a
         // `DeviceBlocks` holds them (module invariants).
         unsafe { launch.launch(spread(map.entries)?) }.map_err(driver)?;
-        super::clock::stop(&stream, "gather_values", mark);
+        super::clock::stop(stream, "gather_values", mark);
     }
     if !places.is_empty() {
         let count = to_i32("scattered values", places.len())?;
@@ -548,7 +548,7 @@ pub(super) fn gather(
         let values = stream.clone_htod(values).map_err(driver)?;
         super::sent::<u32>(places.len());
         super::sent::<f64>(values.len());
-        let mark = super::clock::start(&stream);
+        let mark = super::clock::start(stream);
         let mut launch = stream.launch_builder(&kernels.scatter_values);
         launch.arg(&count).arg(&places).arg(&values).arg(&mut *out);
         // SAFETY: one thread per value below `count`; it reads `places[k]`
@@ -558,7 +558,7 @@ pub(super) fn gather(
         // gives every stored entry one place), and the kernel is ordered
         // after the gather on the same stream.
         unsafe { launch.launch(spread(places.len())?) }.map_err(driver)?;
-        super::clock::stop(&stream, "scatter_values", mark);
+        super::clock::stop(stream, "scatter_values", mark);
     }
     if let Some((kept, kept_places)) = outside {
         super::outside::scatter(kernels, stream, kept, kept_places, out)?;

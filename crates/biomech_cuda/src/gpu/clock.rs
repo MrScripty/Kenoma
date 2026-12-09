@@ -39,7 +39,11 @@ pub(crate) fn start(stream: &CudaStream) -> Mark {
     if !enabled() {
         return Mark(None);
     }
-    Mark(stream.record_event(Some(sys::CUevent_flags::CU_EVENT_DEFAULT)).ok())
+    Mark(
+        stream
+            .record_event(Some(sys::CUevent_flags::CU_EVENT_DEFAULT))
+            .ok(),
+    )
 }
 
 /// Records the end of the kernel `name` started at `mark` on `stream`.
@@ -50,7 +54,9 @@ pub(crate) fn stop(stream: &CudaStream, name: &'static str, mark: Mark) {
     let Ok(end) = stream.record_event(Some(sys::CUevent_flags::CU_EVENT_DEFAULT)) else {
         return;
     };
-    let mut pending = PENDING.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut pending = PENDING
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     pending.push((name, begin, end));
     if pending.len() >= BATCH {
         settle(&mut pending);
@@ -59,7 +65,9 @@ pub(crate) fn stop(stream: &CudaStream, name: &'static str, mark: Mark) {
 
 /// Reads every pending pair (waiting for those the device has not passed).
 fn settle(pending: &mut Pending) {
-    let mut totals = TOTALS.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut totals = TOTALS
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     for (name, begin, end) in pending.drain(..) {
         let Ok(milliseconds) = begin.elapsed_ms(&end) else {
             continue;
@@ -80,10 +88,14 @@ pub fn kernel_timings() -> Vec<(&'static str, u64, f64)> {
     if !enabled() {
         return Vec::new();
     }
-    let mut pending = PENDING.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut pending = PENDING
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     settle(&mut pending);
     drop(pending);
-    let totals = TOTALS.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let totals = TOTALS
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     let mut list: Vec<_> = totals
         .iter()
         .map(|&(name, count, milliseconds)| (name, count, milliseconds * 1e-3))

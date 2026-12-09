@@ -88,11 +88,13 @@ enum PlanWay {
 
 fn plan_way() -> PlanWay {
     static WAY: OnceLock<PlanWay> = OnceLock::new();
-    *WAY.get_or_init(|| match std::env::var(PLAN_VARIABLE).as_deref().map(str::trim) {
-        Ok("full") => PlanWay::Full,
-        Ok("check") => PlanWay::Check,
-        _ => PlanWay::Merged,
-    })
+    *WAY.get_or_init(
+        || match std::env::var(PLAN_VARIABLE).as_deref().map(str::trim) {
+            Ok("full") => PlanWay::Full,
+            Ok("check") => PlanWay::Check,
+            _ => PlanWay::Merged,
+        },
+    )
 }
 
 /// Contact plans made afresh, merged from an earlier one, and merged ones
@@ -918,10 +920,16 @@ impl HostContacts {
         // The items' node lists: the kept items' copied, the others' made.
         let mut plan = biomech_cuda::ContactPlan {
             items: items.to_vec(),
-            forces_start: vec![0],
-            blocks_start: vec![0],
+            forces_start: Vec::with_capacity(items.len() + 1),
+            forces_nodes: Vec::with_capacity(before.forces_nodes.len()),
+            forces_coef: Vec::with_capacity(before.forces_coef.len()),
+            blocks_start: Vec::with_capacity(items.len() + 1),
+            blocks_nodes: Vec::with_capacity(before.blocks_nodes.len()),
+            blocks_coef: Vec::with_capacity(before.blocks_coef.len()),
             ..Default::default()
         };
+        plan.forces_start.push(0);
+        plan.blocks_start.push(0);
         let range = |start: &[u32], j: usize| -> Result<std::ops::Range<usize>, String> {
             match (start.get(j), start.get(j + 1)) {
                 (Some(&from), Some(&to)) if from <= to => Ok(from as usize..to as usize),
@@ -964,7 +972,7 @@ impl HostContacts {
                             old_nodes: &[u32],
                             new_start: &[u32],
                             new_nodes: &[u32]|
-         -> Result<(Vec<u32>, Vec<(u32, u32, u32)>), String> {
+         -> Result<ChangedRows, String> {
             let mut rows = Vec::new();
             for &old in &stopped {
                 rows.extend_from_slice(&old_nodes[range(old_start, old)?]);
@@ -1031,8 +1039,12 @@ impl HostContacts {
         }
         // Each row's columns: an unchanged row's from `before`, the others'
         // made as `columns_of` makes them.
-        let mut keys = Vec::new();
-        plan.block_column_start = vec![0];
+        let mut keys = Vec::with_capacity(before.outside.len());
+        plan.block_column_start = Vec::with_capacity(plan.block_rows.len() + 1);
+        plan.block_column_start.push(0);
+        plan.block_columns = Vec::with_capacity(before.block_columns.len());
+        plan.block_column_slots = Vec::with_capacity(before.block_column_slots.len());
+        plan.outside = Vec::with_capacity(before.outside.len());
         for (index, &row) in plan.block_rows.iter().enumerate() {
             let kept = match blocks.kept.get(index).copied().flatten() {
                 Some(old) => Some(range(&before.block_column_start, old)?),
@@ -1081,6 +1093,10 @@ impl HostContacts {
         Ok((plan, keys))
     }
 }
+
+/// The rows that items starting or stopping to press reach (increasing),
+/// and the started items' entries as (row, item, slot), by row.
+type ChangedRows = (Vec<u32>, Vec<(u32, u32, u32)>);
 
 /// Rows of a plan made by [`merge_rows`]: as the plan's, with each new
 /// row's row in the plan it was merged from when its entries are that

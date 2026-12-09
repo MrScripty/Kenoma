@@ -6,7 +6,7 @@ A **back end** is the part of the program that does a solve's arithmetic ([Solvi
 
 By the end you will be able to say which parts of a Newton iteration run on each, what crosses between them each iteration, which numbers the card reproduces to the last digit and which only to rounding (and why), how a whole run on the card is judged, how to switch the card on, and why it is not yet ten times faster.
 
-The measurements are from lanes GPU1 to GPU5, 30 November to 3 December 2026 (`reports/gpu1-cuda-solver.md` to `reports/gpu5-blocks-and-tolerance.md`). They were made on an Intel Core Ultra 9 275HX with 24 threads at 45 W, shared with other work, and an NVIDIA GeForce RTX 5090 Laptop GPU with 24 GB (GPU1, introduction).
+The measurements are from lanes GPU1 to GPU7, 30 November to 9 December 2026 (`reports/gpu1-cuda-solver.md` to `reports/gpu7-brick-kernels.md`). They were made on an Intel Core Ultra 9 275HX with 24 threads at 45 W, shared with other work, and an NVIDIA GeForce RTX 5090 Laptop GPU with 24 GB (GPU1, introduction).
 
 ## One seam, two places
 
@@ -19,17 +19,18 @@ Small systems stay on the CPU, where the card's fixed cost per call would exceed
 
 ## What runs where
 
-As of round GPU6, with the CUDA back end selected, for the arm's tissue:
+As of round GPU7, with the CUDA back end selected, for the arm's tissue:
 
 | Work | CPU back end | CUDA back end |
 |---|---|---|
 | Each sample point's deformation and fibre stretch | CPU, 8 threads | card |
 | The arm's fibre laws (muscle bellies, tendons) | CPU | card (GPU3); other fibre laws on the CPU |
 | Volume laws, one per brick or aggregate | CPU | CPU, from the card's volume ratios |
-| Each brick's energy, forces and 24 × 24 stiffness; the Prony laws | CPU | card (GPU2) |
+| Each brick's energy, forces and 24 × 24 stiffness; the Prony laws | CPU | card (GPU2; work shared among a brick's threads since GPU7) |
+| The Kelvin–Voigt viscosity of the tendon matrix in a time step | CPU | card (GPU7) |
 | Contact with the bones; muscles held apart against planes; the filler's tethers | CPU | card, with a short list of pressing points made on the CPU (GPU4) |
 | Interfaces on held pairings: the deep fascia's bonded and frictionless slides, the sliding pair laws | CPU | card (GPU6) |
-| Interfaces whose closest point is searched in every evaluation (staged options only), Voigt viscosity, sheets, ties, weight, inertia | CPU | CPU |
+| Interfaces whose closest point is searched in every evaluation (staged options only), sheets, ties, weight, inertia | CPU | CPU |
 | Assembly and the reduction $E^\mathsf{T} K E$ | CPU | card (GPU2) |
 | The matrix between uses; its shifts; its product with a vector | CPU | kept on the card (GPU3); blocks between bodies too (GPU5) |
 | Analysis of each new pattern | CPU | layout on the CPU, analysis on the card |
@@ -44,7 +45,7 @@ What happens, in order, and what crosses the bus between host and device:
 2. **Sample points.** A kernel works out each sample point's deformation, its volume ratio and its fibre stretch. The fibre laws are evaluated there too. The volume ratios come back, because the volume laws are still on the CPU.
 3. **Bricks.** A kernel gives each brick 64 threads, one for each pair of its eight corners, and forms its energy, forces and stiffness. Each corner's force is summed on the card; only one force per corner comes back.
 4. **Contact.** Kernels find each contact point's gap, pressure and energy, and send back one byte per point: does it press? The CPU lists the pressing points with the nodes each reaches, and the card sums their forces and blocks (GPU4). Since GPU6 the interfaces' points are among them, about 6,900 an evaluation, and the CPU makes the list while the card forms the bricks' responses.
-5. **The CPU's terms.** Then the CPU evaluates the terms still on it, now chiefly the Voigt viscosity and the sheets, and sends their blocks up.
+5. **The CPU's terms.** Then the CPU evaluates the terms still on it, now chiefly the sheets, and sends their blocks up. (The Voigt viscosity joined the bricks on the card in GPU7.)
 6. **Assembly and reduction.** Kernels add every block into the matrix and fold the tied nodes onto the nodes they follow. The matrix stays on the card.
 7. **Shift and factorise.** The unshifted matrix is kept once; each try adds its shift there and cuDSS factorises. Only "did it factorise?" comes back.
 8. **Solve.** The right-hand side goes up and the step comes back, about 0.2 MB (GPU2, section 5).
