@@ -78,6 +78,14 @@ pub trait EnergyTerm: Sync {
         None
     }
 
+    /// The term as the Kelvin–Voigt viscosity of a step
+    /// ([`super::viscosity::Voigt`]), whose bricks the CUDA back end
+    /// evaluates on the GPU beside the bodies' own (lane GPU7); `None` for
+    /// every other term.
+    fn voigt(&self) -> Option<&super::viscosity::Voigt<'_>> {
+        None
+    }
+
     /// The term as a contact the CUDA back end can evaluate on the GPU
     /// (lane GPU4); `None` for every other term, which the host evaluates.
     fn device_contact(&self) -> Option<DeviceContact<'_>> {

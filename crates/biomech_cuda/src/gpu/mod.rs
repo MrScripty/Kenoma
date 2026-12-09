@@ -18,7 +18,7 @@ use cudarc::driver::CudaContext;
 
 pub use bricks::{
     brick_form, brick_timings, set_brick_form, BlockPlan, BrickForm, BrickMesh, Bricks, Points,
-    Responses, BRICK_FORM_VARIABLE, FIBRE_PARAMETERS,
+    Responses, Viscous, BRICK_FORM_VARIABLE, FIBRE_PARAMETERS,
 };
 pub use clock::kernel_timings;
 pub use cholesky::{timings, Factor, ShiftBase, SparseCholesky, Timings};

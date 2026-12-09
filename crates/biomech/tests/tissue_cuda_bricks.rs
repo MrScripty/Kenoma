@@ -563,6 +563,118 @@ fn the_gpu_evaluates_the_bricks_as_the_cpu_does() -> TestResult {
     compare(false, Terms::Springs)
 }
 
+/// Lane GPU7: the Kelvin–Voigt viscosity of a step on the GPU against the
+/// CPU's term: energy, forces and stiffness to rounding, with the backward
+/// rate and with the Newmark rule from carried strain rates, with and
+/// without the geometric part, exact and positive.
+#[test]
+fn the_gpu_evaluates_the_viscosity_as_the_cpu_does() -> TestResult {
+    use biomech::tissue::viscosity::{PointRate, RateRule, ViscousBody, Voigt};
+    if backend::check(SolverBackend::Cuda).is_err() {
+        eprintln!("no CUDA device: nothing to compare");
+        return Ok(());
+    }
+    let (lattice, aggregation) = bar()?;
+    let solid = solid(&lattice, &aggregation, false)?;
+    let activations = [0.4];
+    let start = bent(&lattice, &aggregation, 0.8);
+    let x = bent(&lattice, &aggregation, 1.0);
+    let count = solid.elements().len();
+    // Some bricks undamped, the rest at a few viscosities.
+    let viscosities: Vec<f64> = (0..count)
+        .map(|element| match element % 4 {
+            0 => 0.0,
+            1 => 5.0,
+            _ => 20.0,
+        })
+        .collect();
+    let rates: Vec<[PointRate; 8]> = (0..count)
+        .map(|element| {
+            std::array::from_fn(|g| {
+                let scale = 0.01 * ((element + g) % 7) as f64;
+                PointRate {
+                    rate: Matrix3::new(1.0, 0.2, 0.1, 0.2, -0.5, 0.05, 0.1, 0.05, 0.3) * scale,
+                    acceleration: Matrix3::new(0.3, 0.0, 0.1, 0.0, 0.2, 0.0, 0.1, 0.0, -0.4)
+                        * (10.0 * scale),
+                }
+            })
+        })
+        .collect();
+    let mut worst: f64 = 0.0;
+    for (rule, with_rates) in [
+        (RateRule::Backward, false),
+        (
+            RateRule::Newmark {
+                beta: 0.444_444_444_444_444_4,
+                gamma: 0.833_333_333_333_333_3,
+            },
+            true,
+        ),
+    ] {
+        for geometric in [true, false] {
+            let voigt = Voigt {
+                bodies: vec![ViscousBody {
+                    solid: &solid,
+                    offset: 0,
+                    viscosities: &viscosities,
+                    rates: with_rates.then_some(rates.as_slice()),
+                }],
+                start: &start,
+                time_step: 0.005,
+                rule,
+                geometric,
+            };
+            let mut system = System::new();
+            system.add_body(&solid, &activations, None);
+            system.add_term(&voigt);
+            for curvature in [Curvature::Exact, Curvature::Positive] {
+                let (cpu, cpu_matrix) = evaluate(SolverBackend::Cpu, &system, &x, curvature)?;
+                let before = viscous_on_device();
+                let (gpu, gpu_matrix) = evaluate(SolverBackend::Cuda, &system, &x, curvature)?;
+                assert!(
+                    viscous_on_device() > before,
+                    "the viscosity was not evaluated on the GPU"
+                );
+                let energy = (cpu.energy - gpu.energy).abs() / cpu.energy.abs();
+                let forces = relative_vectors(&cpu.gradient, &gpu.gradient);
+                let stiffness = relative_matrices(&cpu_matrix, &gpu_matrix)?;
+                println!(
+                    "viscosity ({rule:?}, geometric {geometric}, {curvature:?}): relative \
+                     differences energy {energy:.2e}, forces {forces:.2e}, stiffness {stiffness:.2e}"
+                );
+                assert!(energy < ROUNDING, "energy differs by {energy:e}");
+                assert!(forces < ROUNDING, "forces differ by {forces:e}");
+                // The positive stiffness clamps each brick's own part; the
+                // viscosity's is added after, positive semi-definite.
+                let bound = if curvature == Curvature::Exact {
+                    ROUNDING
+                } else {
+                    CLAMPED
+                };
+                assert!(stiffness < bound, "stiffness differs by {stiffness:e}");
+                worst = worst.max(forces).max(stiffness);
+            }
+        }
+    }
+    println!("viscosity: largest relative difference {worst:.2e}");
+    Ok(())
+}
+
+/// The device's count of evaluations with the viscosity there, read from
+/// the back end's work line.
+fn viscous_on_device() -> u64 {
+    backend::cuda_work()
+        .and_then(|work| {
+            let (_, after) = work.split_once("viscosity on the device: evaluations ")?;
+            after
+                .split(|c: char| !c.is_ascii_digit())
+                .next()?
+                .parse()
+                .ok()
+        })
+        .unwrap_or(0)
+}
+
 #[test]
 fn the_gpu_evaluates_the_prony_laws_as_the_cpu_does() -> TestResult {
     compare(true, Terms::Prony(BranchStrain::Green))?;

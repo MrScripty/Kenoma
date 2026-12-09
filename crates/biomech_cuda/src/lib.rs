@@ -50,7 +50,7 @@ pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FI
 /// Which kernel forms the bricks' responses (lane GPU7; only with the
 /// `cuda` feature).
 #[cfg(feature = "cuda")]
-pub use gpu::{brick_form, set_brick_form, BrickForm, BRICK_FORM_VARIABLE};
+pub use gpu::{brick_form, set_brick_form, BrickForm, Viscous, BRICK_FORM_VARIABLE};
 #[cfg(feature = "cuda")]
 pub use gpu::{
     device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,

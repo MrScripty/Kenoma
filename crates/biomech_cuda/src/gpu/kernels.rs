@@ -36,6 +36,9 @@ const CONTACT: &str = include_str!("kernels/contact.cu");
 /// The blocks outside a resident matrix's pattern kept on the device
 /// (lane GPU5).
 const OUTSIDE: &str = include_str!("kernels/outside.cu");
+/// The Kelvin–Voigt viscosity of a step on the bricks (lane GPU7; after
+/// [`BRICKS`], whose functions it uses).
+const VOIGT: &str = include_str!("kernels/voigt.cu");
 
 /// The compiled kernels.
 pub(crate) struct Kernels {
@@ -76,6 +79,7 @@ pub(crate) struct Kernels {
     pub(crate) merge_outside: CudaFunction,
     pub(crate) scatter_outside: CudaFunction,
     pub(crate) outside_product: CudaFunction,
+    pub(crate) voigt_response: CudaFunction,
 }
 
 /// The kernels for `device`, compiled on the first call; the same answer
@@ -91,7 +95,7 @@ pub(crate) fn kernels(device: &'static Device) -> Result<&'static Kernels, CudaE
 fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
     let code = super::nvrtc::compile(
         device.library_directory(),
-        &format!("{BRICKS}\n{PRONY}\n{RESIDENT}\n{FIBRE}\n{CONTACT}\n{OUTSIDE}"),
+        &format!("{BRICKS}\n{PRONY}\n{RESIDENT}\n{FIBRE}\n{CONTACT}\n{OUTSIDE}\n{VOIGT}"),
         "bricks.cu",
         device.capability(),
         &["--fmad=false"],
@@ -143,6 +147,7 @@ fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
         merge_outside: function("merge_outside")?,
         scatter_outside: function("scatter_outside")?,
         outside_product: function("outside_product")?,
+        voigt_response: function("voigt_response")?,
         _module: module,
     })
 }

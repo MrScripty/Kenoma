@@ -345,6 +345,36 @@ pub struct Bricks {
     host_dilatation: Vec<f64>,
     /// The system's contact terms on the device (lane GPU4).
     contact: super::contact::ContactState,
+    /// The viscosity of a step on the bricks (lane GPU7).
+    voigt: VoigtState,
+}
+
+/// The Kelvin–Voigt viscosity of one step on the device ([`Bricks::set_voigt`]).
+struct VoigtState {
+    set: bool,
+    geometric: bool,
+    viscosity: CudaSlice<f64>,
+    volume: CudaSlice<f64>,
+    rate: CudaSlice<f64>,
+    shift: CudaSlice<f64>,
+    start: CudaSlice<f64>,
+    energy: CudaSlice<f64>,
+    gradient: CudaSlice<f64>,
+    bad: CudaSlice<f64>,
+    host_energy: Vec<f64>,
+    host_gradient: Vec<f64>,
+    host_bad: Vec<f64>,
+    started: Option<Instant>,
+}
+
+/// What [`Bricks::fetch_voigt`] found: each brick's viscous energy and its
+/// forces (`24` per brick), and the first brick with an inverted start
+/// shape at a point, if any (the CPU's term reports it).
+#[derive(Debug)]
+pub struct Viscous<'a> {
+    pub energy: &'a [f64],
+    pub gradient: &'a [f64],
+    pub first_inverted: Option<usize>,
 }
 
 impl std::fmt::Debug for Bricks {
@@ -516,6 +546,22 @@ impl Bricks {
             host_gradient: vec![0.0; 24 * bricks],
             host_dilatation: vec![0.0; 24 * bricks],
             contact: super::contact::ContactState::new(&stream)?,
+            voigt: VoigtState {
+                set: false,
+                geometric: false,
+                viscosity: zeros(1)?,
+                volume: zeros(1)?,
+                rate: zeros(1)?,
+                shift: zeros(1)?,
+                start: zeros(1)?,
+                energy: zeros(bricks)?,
+                gradient: zeros(24 * bricks)?,
+                bad: zeros(bricks)?,
+                host_energy: vec![0.0; bricks],
+                host_gradient: vec![0.0; 24 * bricks],
+                host_bad: vec![0.0; bricks],
+                started: None,
+            },
             stream,
         })
     }
@@ -1437,6 +1483,133 @@ impl Bricks {
         self.history = stream.clone_htod(history).map_err(driver)?;
         self.prony_fibre = stream.alloc_zeros::<f64>(24 * bricks).map_err(driver)?;
         Ok(())
+    }
+
+    /// Gives the bricks the Kelvin–Voigt viscosity of one step (lane
+    /// GPU7): per brick its viscosity η in Pa·s (0: not damped), per Gauss
+    /// point its reference volume, the rate rule's `k` and `b / k` (9 each,
+    /// row-major), the step's start positions (3 per node), and whether the
+    /// exact stiffness has the geometric part. All zero viscosities clear
+    /// it. Kept until set again.
+    pub fn set_voigt(
+        &mut self,
+        viscosity: &[f64],
+        volumes: &[f64],
+        rates: &[f64],
+        shifts: &[f64],
+        start: &[f64],
+        geometric: bool,
+    ) -> Result<(), CudaError> {
+        let bricks = self.bricks;
+        check("viscosities", bricks, viscosity.len())?;
+        check("viscous point volumes", 8 * bricks, volumes.len())?;
+        check("viscous rates", 8 * bricks, rates.len())?;
+        check("viscous shifts", 72 * bricks, shifts.len())?;
+        check("start positions", 3 * self.node_count, start.len())?;
+        self.voigt.set = viscosity.iter().any(|&eta| eta != 0.0);
+        self.voigt.geometric = geometric;
+        if !self.voigt.set || bricks == 0 {
+            return Ok(());
+        }
+        let stream = &self.stream;
+        self.voigt.viscosity = stream.clone_htod(viscosity).map_err(driver)?;
+        self.voigt.volume = stream.clone_htod(volumes).map_err(driver)?;
+        self.voigt.rate = stream.clone_htod(rates).map_err(driver)?;
+        self.voigt.shift = stream.clone_htod(shifts).map_err(driver)?;
+        self.voigt.start = stream.clone_htod(start).map_err(driver)?;
+        super::sent::<f64>(bricks * 89 + start.len());
+        Ok(())
+    }
+
+    /// Whether a viscosity was given ([`Self::set_voigt`]).
+    pub fn has_voigt(&self) -> bool {
+        self.voigt.set
+    }
+
+    /// Launches the viscosity's response at the positions of the last
+    /// [`Self::respond`] (lane GPU7), after whatever the stream holds: each
+    /// brick's viscous energy and forces and, with `with_stiffness`, its
+    /// stiffness added to the brick's blocks (with the geometric part when
+    /// `exact` and the viscosity asked for it). Its results are
+    /// [`Self::fetch_voigt`]'s.
+    pub fn launch_voigt(&mut self, with_stiffness: bool, exact: bool) -> Result<(), CudaError> {
+        self.voigt.started = Some(Instant::now());
+        if !self.voigt.set || self.bricks == 0 {
+            return Ok(());
+        }
+        let stream = &self.stream;
+        stream.memset_zeros(&mut self.voigt.bad).map_err(driver)?;
+        let bricks = to_i32("bricks", self.bricks)?;
+        let with = i32::from(with_stiffness);
+        let geometric = i32::from(exact && self.voigt.geometric);
+        let mark = super::clock::start(&stream);
+        let mut launch = stream.launch_builder(&self.kernels.voigt_response);
+        launch
+            .arg(&bricks)
+            .arg(&with)
+            .arg(&geometric)
+            .arg(&self.nodes)
+            .arg(&self.gradients)
+            .arg(&self.x)
+            .arg(&self.voigt.start)
+            .arg(&self.voigt.viscosity)
+            .arg(&self.voigt.volume)
+            .arg(&self.voigt.rate)
+            .arg(&self.voigt.shift)
+            .arg(&mut self.voigt.energy)
+            .arg(&mut self.voigt.gradient)
+            .arg(&mut self.blocks)
+            .arg(&mut self.voigt.bad);
+        let config = LaunchConfig {
+            grid_dim: (to_u32("bricks", self.bricks)?, 1, 1),
+            block_dim: (64, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        // SAFETY: one block of 64 threads per brick below `bricks`; brick b
+        // reads entries b, 8b.., 72b.. and 192b.. of buffers allocated per
+        // brick with those strides (`new`, and `set_voigt`, which checked
+        // their lengths), `x` and `start` at its corners' nodes (nodes
+        // checked below `node_count` in `new`; both 3 per node), and writes
+        // entry b of `energy` and `bad`, 24b.. of `gradient` and adds to
+        // 576b.. of `blocks` (all allocated per brick in `new`), each entry
+        // by one thread (`bad` by any of the brick's threads, the same
+        // value).
+        unsafe { launch.launch(config) }.map_err(driver)?;
+        super::clock::stop(&stream, "voigt_response", mark);
+        Ok(())
+    }
+
+    /// The viscosity's response launched by [`Self::launch_voigt`], copied
+    /// back (zero when no viscosity was given).
+    pub fn fetch_voigt(&mut self) -> Result<Viscous<'_>, CudaError> {
+        let started = self.voigt.started.take().unwrap_or_else(Instant::now);
+        if !self.voigt.set || self.bricks == 0 {
+            self.voigt.host_energy.fill(0.0);
+            self.voigt.host_gradient.fill(0.0);
+            return Ok(Viscous {
+                energy: &self.voigt.host_energy,
+                gradient: &self.voigt.host_gradient,
+                first_inverted: None,
+            });
+        }
+        let stream = &self.stream;
+        stream
+            .memcpy_dtoh(&self.voigt.energy, &mut self.voigt.host_energy)
+            .map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.voigt.gradient, &mut self.voigt.host_gradient)
+            .map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.voigt.bad, &mut self.voigt.host_bad)
+            .map_err(driver)?;
+        super::fetched::<f64>(26 * self.bricks);
+        stream.synchronize().map_err(driver)?;
+        record(1, started);
+        Ok(Viscous {
+            energy: &self.voigt.host_energy,
+            gradient: &self.voigt.host_gradient,
+            first_inverted: self.voigt.host_bad.iter().position(|&bad| bad != 0.0),
+        })
     }
 
     /// Whether Prony laws were given ([`Self::set_prony`]).

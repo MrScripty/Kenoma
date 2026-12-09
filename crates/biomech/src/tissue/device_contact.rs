@@ -57,7 +57,8 @@ pub(super) fn contact_wanted() -> bool {
 
 /// A plan with the places of its blocks outside the pattern, shared (lane
 /// GPU5 knows a set of places again by that).
-pub(super) type KeyedPlan = (biomech_cuda::ContactPlan, Arc<Vec<(usize, usize)>>);
+/// The plan is shared too (lane GPU7): a plan used again is not copied.
+pub(super) type KeyedPlan = (Arc<biomech_cuda::ContactPlan>, Arc<Vec<(usize, usize)>>);
 
 /// `KENOMA_CUDA_SLIDES=off` keeps the bonded and held frictionless
 /// interfaces (the deep fascia's slides) on the host, as before lane GPU6;
@@ -99,13 +100,19 @@ fn plan_way() -> PlanWay {
 static PLANS_MADE: AtomicU64 = AtomicU64::new(0);
 static PLANS_MERGED: AtomicU64 = AtomicU64::new(0);
 static PLANS_CHECKED: AtomicU64 = AtomicU64::new(0);
+/// The host's time making plans: used again, merged (with its check),
+/// made afresh.
+static PLAN_NANOS: [AtomicU64; 3] = [const { AtomicU64::new(0) }; 3];
 
-/// `(made afresh, merged, checked)` so far in this process.
-pub(super) fn plan_counts() -> (u64, u64, u64) {
+/// `(made afresh, merged, checked)` so far in this process, and the
+/// seconds spent on plans used again, merged and made afresh.
+pub(super) fn plan_counts() -> (u64, u64, u64, [f64; 3]) {
+    let seconds = |index: usize| PLAN_NANOS[index].load(Ordering::Relaxed) as f64 * 1e-9;
     (
         PLANS_MADE.load(Ordering::Relaxed),
         PLANS_MERGED.load(Ordering::Relaxed),
         PLANS_CHECKED.load(Ordering::Relaxed),
+        [seconds(0), seconds(1), seconds(2)],
     )
 }
 
@@ -693,9 +700,11 @@ impl HostContacts {
         } else {
             &self.last
         };
+        let started = std::time::Instant::now();
         if let Some((plan, keys)) = same {
             if plan.items == items {
-                return Ok((plan.clone(), Arc::clone(keys)));
+                PLAN_NANOS[0].fetch_add(started.elapsed().as_nanos() as u64, Ordering::Relaxed);
+                return Ok((Arc::clone(plan), Arc::clone(keys)));
             }
         }
         // Lane GPU7: such a plan kept, and only the items that started or
@@ -723,6 +732,7 @@ impl HostContacts {
                     PLANS_CHECKED.fetch_add(1, Ordering::Relaxed);
                 }
                 PLANS_MERGED.fetch_add(1, Ordering::Relaxed);
+                PLAN_NANOS[1].fetch_add(started.elapsed().as_nanos() as u64, Ordering::Relaxed);
                 (plan, keys)
             }
             _ => {
@@ -732,14 +742,15 @@ impl HostContacts {
                     Some(pattern) => columns_of(&mut plan, pattern)?,
                     None => keys,
                 };
+                PLAN_NANOS[2].fetch_add(started.elapsed().as_nanos() as u64, Ordering::Relaxed);
                 (plan, keys)
             }
         };
-        let (plan, keys) = (made.0, Arc::new(made.1));
+        let (plan, keys) = (Arc::new(made.0), Arc::new(made.1));
         if pattern.is_some() {
-            self.last_columns = Some((plan.clone(), Arc::clone(&keys)));
+            self.last_columns = Some((Arc::clone(&plan), Arc::clone(&keys)));
         }
-        self.last = Some((plan.clone(), Arc::clone(&keys)));
+        self.last = Some((Arc::clone(&plan), Arc::clone(&keys)));
         Ok((plan, keys))
     }
 
