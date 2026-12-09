@@ -586,3 +586,14 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - Next: the card's brick responses (about 59 ms an iteration), the contact plan (about 20 ms, now made while
       the card works), the Voigt viscosity's blocks on the host, fewer factorisations; the whole GPU curl against
       the CPU's spread on this base.
+
+- The brick kernels and the rest of the device's evaluation (lane GPU7, `reports/gpu7-brick-kernels.md`):
+    - `shift-certify` is a default item (the lead's decision; the same bits on both back ends).
+    - The card's own time per kernel (`KENOMA_CUDA_KERNEL_PROFILE=1`): the Prony laws, not the bricks, were its
+      largest part, and the positive part 67 ms a call.
+    - The brick and Prony kernels share a brick's work among its threads (bit for bit), the positive part runs a
+      block a brick with Jacobi in the parallel ordering (to rounding), the Prony laws are launched before the
+      contact plan: 4.4×, 2.9× and 2.9× a launch; 207 → 164 ms an iteration of the setup and 12 steps.
+    - The tendons' Voigt viscosity on the card (to 2 × 10⁻¹⁶); the contact plan merged from the last (checked
+      equal); a 32-bit stiffness measured and left off (+4 % iterations, no gain).
+PENDING-ROADMAP-CURL
