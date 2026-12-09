@@ -38,8 +38,10 @@ use std::sync::{Arc, OnceLock};
 use nalgebra::Vector3;
 
 use super::super::extension::Extension;
+use super::super::interface::{InterfaceLaw, Tangential};
 use super::super::sparse::BlockMatrix;
 use super::{DeviceContact, System};
+use biomech_cuda::AnchorLaw as Law;
 
 /// `KENOMA_CUDA_CONTACT=off` keeps the contact terms on the host.
 pub(super) const CONTACT_VARIABLE: &str = "KENOMA_CUDA_CONTACT";
@@ -55,6 +57,19 @@ pub(super) fn contact_wanted() -> bool {
 /// A plan with the places of its blocks outside the pattern, shared (lane
 /// GPU5 knows a set of places again by that).
 pub(super) type KeyedPlan = (biomech_cuda::ContactPlan, Arc<Vec<(usize, usize)>>);
+
+/// `KENOMA_CUDA_SLIDES=off` keeps the bonded and held frictionless
+/// interfaces (the deep fascia's slides) on the host, as before lane GPU6;
+/// the tethers stay on the device with the other contact terms.
+pub(super) const SLIDES_VARIABLE: &str = "KENOMA_CUDA_SLIDES";
+
+/// Whether the bonded and held frictionless interfaces go to the device.
+fn slides_wanted() -> bool {
+    static WANTED: OnceLock<bool> = OnceLock::new();
+    *WANTED.get_or_init(|| {
+        !std::env::var(SLIDES_VARIABLE).is_ok_and(|value| value.trim().eq_ignore_ascii_case("off"))
+    })
+}
 
 /// A node list with a coefficient (3 numbers) for each node.
 type List = Vec<(usize, [f64; 3])>;
@@ -75,6 +90,9 @@ enum Item {
     Tether {
         term: usize,
         point: usize,
+        /// Whether the item acts through the point's held closest point
+        /// (else through its anchor).
+        held: bool,
     },
 }
 
@@ -246,7 +264,13 @@ impl HostContacts {
                         .push(to_u32(found.obstacle_points.len())?);
                 }
                 Some(DeviceContact::Mesh { .. }) => mesh_list.push(index),
-                Some(DeviceContact::Tether { .. }) => tether_list.push(index),
+                Some(DeviceContact::Tether { interface, .. }) => {
+                    if slides_wanted()
+                        || matches!(interface.settings.law, InterfaceLaw::Tethered { .. })
+                    {
+                        tether_list.push(index);
+                    }
+                }
                 None => {}
             }
         }
@@ -396,14 +420,46 @@ impl HostContacts {
                 }
             };
             let term = to_u32(found.tether_terms.len())?;
-            found
-                .tether_terms
-                .push(biomech_cuda::TetherTerm { stiffness, limit });
+            found.tether_terms.push(biomech_cuda::TetherTerm {
+                stiffness,
+                limit,
+                penalty: interface.settings.stiffness,
+            });
             for (point_index, point) in interface.points.iter().enumerate() {
                 if point.anchor.0 >= patch.triangles.len()
                     || point.nodes.iter().any(|&(node, _)| node >= node_count)
                 {
                     return Ok(None);
+                }
+                let pairing = interface
+                    .held
+                    .as_ref()
+                    .and_then(|held| held.get(point_index).copied().flatten());
+                if pairing.is_some_and(|pairing| pairing.triangle >= patch.triangles.len()) {
+                    return Ok(None);
+                }
+                // The point's items, each with whether it acts through the
+                // held point (else through the anchor).
+                let laws: &[(Law, bool)] = match (interface.settings.law, pairing.is_some()) {
+                    (InterfaceLaw::Tethered { .. }, _) => &[(Law::Saturating, false)],
+                    (InterfaceLaw::Bonded, _) => &[(Law::Bonded, false)],
+                    (InterfaceLaw::Touching, true) => &[(Law::Touching, true)],
+                    (InterfaceLaw::Sliding(Tangential::Free), true) => {
+                        &[(Law::SlidingNormal, true)]
+                    }
+                    (InterfaceLaw::Sliding(Tangential::Saturating { .. }), true) => {
+                        &[(Law::SlidingNormalPart, true), (Law::SlidingShear, false)]
+                    }
+                    // Unpaired: the shear alone, or nothing.
+                    (InterfaceLaw::Sliding(Tangential::Saturating { .. }), false) => {
+                        &[(Law::Saturating, false)]
+                    }
+                    (InterfaceLaw::Touching | InterfaceLaw::Sliding(Tangential::Free), false) => {
+                        &[]
+                    }
+                };
+                if laws.is_empty() {
+                    continue;
                 }
                 let sample = to_u32(found.sample_start.len() - 1)?;
                 for &(node, weight) in &point.nodes {
@@ -411,22 +467,38 @@ impl HostContacts {
                     found.sample_weights.push(weight);
                 }
                 found.sample_start.push(to_u32(found.sample_nodes.len())?);
-                found.tethers.push(biomech_cuda::Tether {
-                    term,
-                    point: sample,
-                    triangle: triangle_base + to_u32(point.anchor.0)?,
-                    weights: point.anchor.1,
-                    rest_offset: [
-                        point.rest_offset.x,
-                        point.rest_offset.y,
-                        point.rest_offset.z,
-                    ],
-                    area: point.area,
-                });
-                found.items.push(Item::Tether {
-                    term: index,
-                    point: point_index,
-                });
+                let (held_triangle, held_weights, normal) = match pairing {
+                    Some(pairing) => (
+                        pairing.triangle,
+                        pairing.weights,
+                        [pairing.normal.x, pairing.normal.y, pairing.normal.z],
+                    ),
+                    None => (point.anchor.0, point.anchor.1, [0.0; 3]),
+                };
+                for &(law, through_held) in laws {
+                    found.tethers.push(biomech_cuda::Tether {
+                        term,
+                        point: sample,
+                        law,
+                        triangle: triangle_base + to_u32(point.anchor.0)?,
+                        weights: point.anchor.1,
+                        rest_offset: [
+                            point.rest_offset.x,
+                            point.rest_offset.y,
+                            point.rest_offset.z,
+                        ],
+                        area: point.area,
+                        held_triangle: triangle_base + to_u32(held_triangle)?,
+                        held_weights,
+                        normal,
+                        rest_gap: point.rest_gap,
+                    });
+                    found.items.push(Item::Tether {
+                        term: index,
+                        point: point_index,
+                        held: through_held,
+                    });
+                }
             }
             found.tether_first.push(to_u32(found.tethers.len())?);
             found.energy_slot[index] =
@@ -508,7 +580,7 @@ impl HostContacts {
                     let reduced = spread_list(&system.extension, &full, true);
                     (full, reduced)
                 }
-                Some(&Item::Tether { term, point }) => {
+                Some(&Item::Tether { term, point, held }) => {
                     let Some(DeviceContact::Tether { interface, .. }) = system
                         .terms
                         .get(term)
@@ -516,11 +588,18 @@ impl HostContacts {
                     else {
                         return Err("a tether went missing".into());
                     };
-                    let Some(point) = interface.points.get(point) else {
+                    let shares = if held {
+                        interface.held_shares(point)
+                    } else {
+                        interface
+                            .points
+                            .get(point)
+                            .map(|point| interface.anchor_shares(point))
+                    };
+                    let Some(shares) = shares else {
                         return Err("a tethered point went missing".into());
                     };
-                    let full: List = interface
-                        .anchor_shares(point)
+                    let full: List = shares
                         .into_iter()
                         .map(|(node, share)| (node, [share, 0.0, 0.0]))
                         .collect();
@@ -551,13 +630,16 @@ impl HostContacts {
         &mut self,
         system: &System<'_>,
         obstacle_active: &[u8],
+        tether_active: &[u8],
         plane_active: &[u8],
         pattern: Option<&BlockMatrix>,
     ) -> Result<KeyedPlan, String> {
-        let tethers = vec![1_u8; self.tethers.len()];
+        if tether_active.len() != self.tethers.len() {
+            return Err("the tethers' flags have another length".into());
+        }
         let items: Vec<u32> = obstacle_active
             .iter()
-            .chain(&tethers)
+            .chain(tether_active)
             .chain(plane_active)
             .enumerate()
             .filter(|(_, &flag)| flag != 0)
@@ -581,7 +663,8 @@ impl HostContacts {
 
     /// The places of the blocks outside `pattern` (in increasing order)
     /// that the obstacle items `obstacle_near` and planes `plane_near`
-    /// flag, with every tethered point, would make were they all to press
+    /// flag, with every tethered point (a held contact's too, pressing or
+    /// not: lane GPU6), would make were they all to press
     /// (lane GPU5): the candidates of a covering pattern
     /// ([`biomech_cuda::Bricks::contact_near`]).
     pub(super) fn candidate_keys(
@@ -635,28 +718,43 @@ impl HostContacts {
             }
             plan.blocks_start.push(to_u32(plan.blocks_nodes.len())?);
         }
-        // Rows in increasing order, each row's items in their order (a
-        // stable sort).
+        // Rows in increasing order, each row's items in their order: the
+        // entries were made in the order of the items and of each item's
+        // slots, and a counting sort by row keeps that order (lane GPU6; a
+        // stable sort did the same in O(n log n)).
         let rows = |entries: &mut Vec<(u32, u32, u32)>,
                     nodes: &mut Vec<u32>,
                     start: &mut Vec<u32>,
                     items: &mut Vec<u32>,
                     slots: &mut Vec<u32>|
          -> Result<(), String> {
-            entries.sort_by_key(|&(row, _, _)| row);
-            start.push(0);
-            for (index, &(row, item, slot)) in entries.iter().enumerate() {
-                if nodes.last() != Some(&row) {
-                    if index > 0 {
-                        start.push(to_u32(index)?);
-                    }
-                    nodes.push(row);
-                }
-                items.push(item);
-                slots.push(slot);
+            let count = entries
+                .iter()
+                .map(|&(row, _, _)| row as usize + 1)
+                .max()
+                .unwrap_or(0);
+            let mut first = vec![0_usize; count + 1];
+            for &(row, _, _) in entries.iter() {
+                first[row as usize + 1] += 1;
             }
-            if !entries.is_empty() {
-                start.push(to_u32(entries.len())?);
+            for row in 0..count {
+                first[row + 1] += first[row];
+            }
+            items.resize(entries.len(), 0);
+            slots.resize(entries.len(), 0);
+            let mut next = first.clone();
+            for &(row, item, slot) in entries.iter() {
+                let place = next[row as usize];
+                items[place] = item;
+                slots[place] = slot;
+                next[row as usize] += 1;
+            }
+            start.push(0);
+            for row in 0..count {
+                if first[row + 1] > first[row] {
+                    nodes.push(to_u32(row)?);
+                    start.push(to_u32(first[row + 1])?);
+                }
             }
             Ok(())
         };

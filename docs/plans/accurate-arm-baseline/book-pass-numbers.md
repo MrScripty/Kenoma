@@ -4029,3 +4029,15 @@ Three new chapters in the Solving part: `solving/equations-to-code.md`, `solving
 - **`solving/efficiency.md`, "Skipping work that cannot change the answer"**: 2,251 of 4,562 failed; 3,474 against 4,562 (0.76); 1,163 against 2,251; 0.69 in the 12 steps (1,685 / 2,428); three solves and four products an iteration (3.2 and 4.3); the 12 steps' factorisation time 71–63 s against 89 s (`new3` 71.5, `new2` 63.4, base 88.9) — section 1.3. The profile's 41 %, 4.65 / 0.23 ms, 18 %, 12 % — section 3. The speed-history row "3 Dec, SOLVE2".
 
 **Not yet pinned:** no chapter-number test; the 28-state byte comparison is a measurement run (`solver_cost.rs`, `SOLVER_DUMP`), the bit-for-bit material test is `material.rs` `the_response_without_stiffness_is_the_same_bit_for_bit`.
+
+## GPU6 — the host's serial work; the interfaces on held pairings on the device (`reports/gpu6-host-bottleneck.md`)
+
+Quoted in `solving/back-ends.md` ("What runs where", "One Newton iteration on the card", "After round GPU6", Summary) and `solving/efficiency.md` ("Where the time goes now", "The speed so far", Summary):
+- The third of an iteration was one sliding interface on held pairings, 25 ms an evaluation; the fascia's eight slides under a second over the run: GPU6 section 1.
+- Bit for bit, or a few parts in 10¹⁶ for the loose shear: GPU6 section 2.
+- 331 → 220 ms an iteration over the run; 389 → 251 ms in the 12 steps; the CPU's terms 41 % → 8 %; card busy 30 % → 66 %; setup and 12 steps 670 → 399 s: GPU6 section 4.
+- About 6,900 pressing items an evaluation; the list about 8 ms an evaluation: GPU6 sections 3 and 4.
+- 587 ms (GPU5's CPU run) against 251 ms, 2.3×; about 59 ms for ten times: GPU6 section 4.
+- 296 against 237 ms, a fifth; card busy 36 % against 51 %, `KENOMA_CUDA_SLIDES=off` on the later base: GPU6 section 4.1.
+
+**Not yet pinned:** none of these numbers has a chapter-number test.

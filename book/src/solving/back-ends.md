@@ -19,7 +19,7 @@ Small systems stay on the CPU, where the card's fixed cost per call would exceed
 
 ## What runs where
 
-As of round GPU5, with the CUDA back end selected, for the arm's tissue:
+As of round GPU6, with the CUDA back end selected, for the arm's tissue:
 
 | Work | CPU back end | CUDA back end |
 |---|---|---|
@@ -28,7 +28,8 @@ As of round GPU5, with the CUDA back end selected, for the arm's tissue:
 | Volume laws, one per brick or aggregate | CPU | CPU, from the card's volume ratios |
 | Each brick's energy, forces and 24 × 24 stiffness; the Prony laws | CPU | card (GPU2) |
 | Contact with the bones; muscles held apart against planes; the filler's tethers | CPU | card, with a short list of pressing points made on the CPU (GPU4) |
-| Sliding and bonded interfaces, Voigt viscosity, sheets, ties, weight, inertia | CPU | CPU |
+| Interfaces on held pairings: the deep fascia's bonded and frictionless slides, the sliding pair laws | CPU | card (GPU6) |
+| Interfaces whose closest point is searched in every evaluation (staged options only), Voigt viscosity, sheets, ties, weight, inertia | CPU | CPU |
 | Assembly and the reduction $E^\mathsf{T} K E$ | CPU | card (GPU2) |
 | The matrix between uses; its shifts; its product with a vector | CPU | kept on the card (GPU3); blocks between bodies too (GPU5) |
 | Analysis of each new pattern | CPU | layout on the CPU, analysis on the card |
@@ -42,8 +43,8 @@ What happens, in order, and what crosses the bus between host and device:
 1. **Positions up.** The new shape goes to the card.
 2. **Sample points.** A kernel works out each sample point's deformation, its volume ratio and its fibre stretch. The fibre laws are evaluated there too. The volume ratios come back, because the volume laws are still on the CPU.
 3. **Bricks.** A kernel gives each brick 64 threads, one for each pair of its eight corners, and forms its energy, forces and stiffness. Each corner's force is summed on the card; only one force per corner comes back.
-4. **Contact.** Kernels find each contact point's gap, pressure and energy, and send back one byte per point: does it press? The CPU lists the few hundred pressing points with the nodes each reaches, and the card sums their forces and blocks (GPU4).
-5. **The CPU's terms.** Meanwhile the CPU evaluates the terms still on it, above all the sliding interfaces, and sends their blocks up.
+4. **Contact.** Kernels find each contact point's gap, pressure and energy, and send back one byte per point: does it press? The CPU lists the pressing points with the nodes each reaches, and the card sums their forces and blocks (GPU4). Since GPU6 the interfaces' points are among them, about 6,900 an evaluation, and the CPU makes the list while the card forms the bricks' responses.
+5. **The CPU's terms.** Then the CPU evaluates the terms still on it, now chiefly the Voigt viscosity and the sheets, and sends their blocks up.
 6. **Assembly and reduction.** Kernels add every block into the matrix and fold the tied nodes onto the nodes they follow. The matrix stays on the card.
 7. **Shift and factorise.** The unshifted matrix is kept once; each try adds its shift there and cuDSS factorises. Only "did it factorise?" comes back.
 8. **Solve.** The right-hand side goes up and the step comes back, about 0.2 MB (GPU2, section 5).
@@ -139,6 +140,21 @@ The plan the reports leave, in order (GPU5, section 5.4; GPU4, section 6; GPU2, 
 
 Rounds GPU6 and SOLVE2 were at work on this when this page was written.
 
+### After round GPU6
+
+Round GPU6 profiled the CPU's side of a GPU iteration phase by phase (`host phases` in the work line, and the card's utilisation sampled once a second) and found the third of an iteration was **one term**: a pair of muscles held by a sliding interface on held pairings, 25 ms an evaluation, which eight threads could not share. The deep fascia's eight slides beside it cost under a second over the whole run (GPU6, section 1). Every interface law on held pairings now runs on the card, each equal to its CPU form to the last digit, or, for the loose tissue's shear, to a few parts in 10¹⁶ (section 2).
+
+On the curl's setup and 12 steps, one after the other with the round's base (GPU6, section 4):
+
+| | Before (GPU4, SOLVE1) | After GPU6 |
+|---|---|---|
+| Time per iteration over the run | 331 ms | 220 ms |
+| Per iteration in the 12 steps | 389 ms | 251 ms |
+| The CPU's terms' share of the run | 41 % | 8 % |
+| Card busy (mean of 1 s samples) | 30 % | 66 % |
+
+On a later base (the measured arm origins, SOLVE2), the same build with the interfaces kept on the CPU (`KENOMA_CUDA_SLIDES=off`) took 296 ms an iteration against 237 ms with them on the card: a fifth less with everything else equal, the card busy 51 % against 36 % (GPU6, section 4.1). The CPU's largest part is now the list of pressing contact points, about 8 ms an evaluation, made while the card works. The card's brick responses, its factorisations and that list now take about the same time each; a ten-times speed-up needs an iteration of about 59 ms, which the brick responses alone exceed.
+
 ## What this page leaves out
 
 - **Other cards.** Every number here is from one laptop card of one generation. Nothing was written for that generation's special instructions: the work is 64-bit, and each brick's share is limited by the time its many small steps take, not by the arithmetic (**judgement**, GPU2, section 1.2).
@@ -152,6 +168,6 @@ Rounds GPU6 and SOLVE2 were at work on this when this page was written.
 - Each back end repeats itself to the last digit. The CPU path is unchanged, byte for byte, by the CUDA code.
 - The card's pieces equal the CPU's to the last digit, except where the card's `tanh`, `exp`, `log1p` and kin differ by one unit in the last place, where its order of sums differs, and in the factorisation (10⁻¹³). A whole run then takes another path and is judged against the CPU's own spread, which on every base it matched.
 - The back end is off by default, behind the `cuda` feature, chosen by `KENOMA_SOLVER` or the Solver choice in the desktop's header; NVIDIA's libraries are installed apart and never committed. Restart a long GPU run after a suspend.
-- As of 3 December 2026 the card is busy 7–26 % of the time: it waits for the CPU's sliding interfaces, a third of each iteration. Moving them is the next step.
+- As of round GPU5 the card was busy 7–26 % of the time, waiting for the CPU's sliding interfaces, a third of each iteration. Round GPU6 moved every interface on held pairings to the card: the card is busy about two thirds of the time and an iteration takes a third less. Ten times is still not reached.
 
 **Next:** the book turns to the surfaces that bodies meet on, beginning with the triangles they are drawn with: [Even triangles](../interfaces/remeshing.md).

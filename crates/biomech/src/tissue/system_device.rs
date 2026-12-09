@@ -556,7 +556,11 @@ impl System<'_> {
         let mut device = device
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        match device.evaluate(self, x, stiffness, curvature) {
+        let evaluated = super::super::host_phases::timed(
+            super::super::host_phases::Phase::DeviceEvaluation,
+            || device.evaluate(self, x, stiffness, curvature),
+        );
+        match evaluated {
             Ok(result) => {
                 EVALUATIONS.fetch_add(1, Ordering::Relaxed);
                 if let Some(kept) = keep {
@@ -883,6 +887,7 @@ impl DeviceSystem {
         stiffness: Option<&mut BlockMatrix>,
         curvature: super::Curvature,
     ) -> Result<Result<Evaluation, SolidError>, String> {
+        let prepare_started = Instant::now();
         let positive = stiffness.is_some() && curvature == super::Curvature::Positive;
         let with_stiffness = stiffness.is_some();
         let shared = Arc::clone(&self.mesh);
@@ -961,7 +966,9 @@ impl DeviceSystem {
         // Lane GPU5: the contact candidates of the system's first stiffness,
         // for the covering patterns of its matrices.
         let mut candidates: Option<Vec<(usize, usize)>> = None;
-        let contact = match self.contacts.as_mut() {
+        // Lane GPU6: which items press, read before the bricks' responses
+        // are launched; the plan is made while the device works on them.
+        let activity = match self.contacts.as_mut() {
             Some(contacts) => {
                 if mesh.contact_owner != self.owner {
                     mesh.bricks
@@ -976,39 +983,12 @@ impl DeviceSystem {
                     .bricks
                     .contact_activity(!positive)
                     .map_err(|error| error.to_string())?;
-                let energies = activity.energies.to_vec();
-                let (plan, outside_keys) = contacts.plan(
-                    system,
-                    activity.obstacle_active,
-                    activity.plane_active,
-                    stiffness.as_deref(),
-                )?;
-                let forces = mesh
-                    .bricks
-                    .contact_forces(&plan)
-                    .map_err(|error| error.to_string())?
-                    .to_vec();
-                if let (Some(_), Some(pattern), true) = (
-                    cover_margin(),
-                    stiffness.as_deref(),
-                    self.cover.is_none() && resident_wanted(),
-                ) {
-                    let started = Instant::now();
-                    let near = mesh
-                        .bricks
-                        .contact_near()
-                        .map_err(|error| error.to_string())?;
-                    candidates = Some(contacts.candidate_keys(
-                        system,
-                        near.obstacle,
-                        near.plane,
-                        pattern,
-                    )?);
-                    add_part(5, started);
-                }
-                CONTACT_EVALUATIONS.fetch_add(1, Ordering::Relaxed);
-                CONTACT_PRESSING.fetch_add(plan.items.len() as u64, Ordering::Relaxed);
-                Some((energies, plan, forces, outside_keys))
+                Some((
+                    activity.energies.to_vec(),
+                    activity.obstacle_active.to_vec(),
+                    activity.tether_active.to_vec(),
+                    activity.plane_active.to_vec(),
+                ))
             }
             None => None,
         };
@@ -1083,18 +1063,69 @@ impl DeviceSystem {
             self.coefficients[2 * index + 1] = beta;
         }
         HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        super::super::host_phases::add(
+            super::super::host_phases::Phase::DevicePrepare,
+            prepare_started,
+        );
 
         // The bricks' forces summed into the nodes' on the device (lane
         // GPU3; the host's sums, bit for bit); each brick's volume
         // derivative only for the aggregates' vectors of the stiffness.
+        mesh.bricks
+            .launch_respond_summed(fibre_law, &self.coefficients, with_stiffness)
+            .map_err(|error| error.to_string())?;
+        // Lane GPU6: the contact plan on the host while the device forms
+        // the bricks' responses (the stream orders the contact forces after
+        // them; nothing here reads the responses).
+        let contact_started = Instant::now();
+        let contact = match (self.contacts.as_mut(), activity) {
+            (Some(contacts), Some((energies, obstacle_active, tether_active, plane_active))) => {
+                let plan_started = Instant::now();
+                let planned = contacts.plan(
+                    system,
+                    &obstacle_active,
+                    &tether_active,
+                    &plane_active,
+                    stiffness.as_deref(),
+                );
+                super::super::host_phases::add(
+                    super::super::host_phases::Phase::ContactPlan,
+                    plan_started,
+                );
+                let (plan, outside_keys) = planned?;
+                let forces = mesh
+                    .bricks
+                    .contact_forces(&plan)
+                    .map_err(|error| error.to_string())?
+                    .to_vec();
+                if let (Some(_), Some(pattern), true) = (
+                    cover_margin(),
+                    stiffness.as_deref(),
+                    self.cover.is_none() && resident_wanted(),
+                ) {
+                    let started = Instant::now();
+                    let near = mesh
+                        .bricks
+                        .contact_near()
+                        .map_err(|error| error.to_string())?;
+                    candidates = Some(contacts.candidate_keys(
+                        system,
+                        near.obstacle,
+                        near.plane,
+                        pattern,
+                    )?);
+                    add_part(5, started);
+                }
+                CONTACT_EVALUATIONS.fetch_add(1, Ordering::Relaxed);
+                CONTACT_PRESSING.fetch_add(plan.items.len() as u64, Ordering::Relaxed);
+                Some((energies, plan, forces, outside_keys))
+            }
+            _ => None,
+        };
+        add_part(0, contact_started);
         let responses = mesh
             .bricks
-            .respond_summed(
-                fibre_law,
-                &self.coefficients,
-                with_stiffness,
-                with_stiffness && !mesh.aggregates.is_empty(),
-            )
+            .fetch_respond_summed(with_stiffness && !mesh.aggregates.is_empty())
             .map_err(|error| error.to_string())?;
         let brick_energy = responses.energy.to_vec();
         let node_forces = responses.gradient.to_vec();
@@ -1133,6 +1164,7 @@ impl DeviceSystem {
             None => None,
         };
         let host = Instant::now();
+        let sums_started = host;
         // The bricks' energies and forces, body by body in the order of the
         // bricks, as `add_brick_responses` adds them.
         let mut energy = 0.0;
@@ -1233,6 +1265,7 @@ impl DeviceSystem {
                 *place += Vector3::new(force[0], force[1], force[2]);
             }
         }
+        super::super::host_phases::add(super::super::host_phases::Phase::DeviceSums, sums_started);
         if let Some(out) = stiffness {
             let full = system.full_pattern_ref();
             // The aggregates' one curvature each, clamped at zero for the
@@ -1502,6 +1535,7 @@ impl System<'_> {
         let (plan, keys) = contacts.plan(
             self,
             activity.obstacle_active,
+            activity.tether_active,
             activity.plane_active,
             Some(&pattern),
         )?;

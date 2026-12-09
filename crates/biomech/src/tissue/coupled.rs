@@ -81,6 +81,7 @@ use super::dynamics::{
     BodyMass, GroupMass, Inertia, MassError, NodeMotion, Prediction, TissueDynamics, Weight,
 };
 use super::economy;
+use super::host_phases::{self, Phase};
 use super::interface::{InterfaceTraction, SharedInterface, SharedInterfaces};
 use super::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
 use super::mesh_contact::{CarriedMesh, HeldPlane, MeshContact, SampleSurface};
@@ -2438,13 +2439,16 @@ impl CoupledTissue {
         // Lagged ([`TissuePath::contact_in_time`]): the contact state is
         // updated once, where the last step ended, and held through the
         // step's one solve.
-        match lagged {
-            Some(last) => self.lagged_update(last, starts)?,
-            None => self.take_planes(kinematics, activations, histories, starts)?,
-        }
-        let (moved, stale) = self.hold_interfaces(starts)?;
-        self.hold_slides(starts)?;
-        self.hold_pair_laws(starts)?;
+        host_phases::timed(Phase::Planes, || match lagged {
+            Some(last) => self.lagged_update(last, starts),
+            None => self.take_planes(kinematics, activations, histories, starts),
+        })?;
+        let (moved, stale) = host_phases::timed(Phase::Holds, || {
+            let held = self.hold_interfaces(starts)?;
+            self.hold_slides(starts)?;
+            self.hold_pair_laws(starts)?;
+            Ok::<_, CoupledError>(held)
+        })?;
         if let (Some(trace), true) = (self.trace, self.shared.iter().any(Option::is_some)) {
             trace(&format!(
                 "interfaces at the start: {moved} points paired on another triangle, {stale} with another gap"
@@ -2501,6 +2505,8 @@ impl CoupledTissue {
         let (mut least, mut stalled) = (f64::INFINITY, 0);
         for update in 0..self.augmentation.max_updates {
             near_balance::set_origin(SearchOrigin::PressureUpdate((update + 1).min(255) as u8));
+            #[cfg(not(target_arch = "wasm32"))]
+            let update_started = std::time::Instant::now();
             // Each point's new pressure in the shapes found, the deepest
             // penetration, and the energy there before the update.
             let mut updates = Vec::new();
@@ -2611,6 +2617,8 @@ impl CoupledTissue {
                 }
             }
             self.report(&[], Some((deepest, deepest_at)));
+            #[cfg(not(target_arch = "wasm32"))]
+            host_phases::add(Phase::PressureUpdates, update_started);
             if deepest <= self.augmentation.tolerance || (solved && !self.pair_planes) {
                 break;
             }
@@ -2642,12 +2650,15 @@ impl CoupledTissue {
             for (pair, planes) in plane_updates {
                 self.pair_frozen[pair] = planes;
             }
-            let mut after = 0.0;
-            for (group, shape) in self.groups.iter().zip(&shapes) {
-                let terms = self.terms(group, kinematics)?;
-                let system = self.system(group, &terms, activations, histories);
-                after += system.evaluate(shape, None, Curvature::Exact)?.energy;
-            }
+            let after = host_phases::timed(Phase::PressureUpdates, || {
+                let mut after = 0.0;
+                for (group, shape) in self.groups.iter().zip(&shapes) {
+                    let terms = self.terms(group, kinematics)?;
+                    let system = self.system(group, &terms, activations, histories);
+                    after += system.evaluate(shape, None, Curvature::Exact)?.energy;
+                }
+                Ok::<f64, CoupledError>(after)
+            })?;
             self.augmentation_energy += after - before;
             let (next, next_reports, pressures) =
                 self.solve_groups(kinematics, activations, histories, &shapes, false)?;
@@ -3002,6 +3013,8 @@ impl CoupledTissue {
         starts: &[Vec<Vector3<f64>>],
         extrapolate: bool,
     ) -> Result<Solved, CoupledError> {
+        #[cfg(not(target_arch = "wasm32"))]
+        let setup_started = std::time::Instant::now();
         let terms: Vec<GroupTerms<'_>> = self
             .groups
             .iter()
@@ -3085,25 +3098,29 @@ impl CoupledTissue {
         if self.path.newton.near.observe {
             near_balance::set_bound_move(largest_move(starts, &targets));
         }
-        let first: Vec<Result<NewtonReport, SolidError>> = {
-            let mut problems: Vec<Problem<'_>> = systems
-                .iter()
-                .zip(shapes.iter_mut())
-                .zip(&self.groups)
-                .zip(&loads)
-                .map(|(((system, x), group), loads)| Problem {
-                    system,
-                    x,
-                    held: &group.held,
-                    loads,
-                    options: self.settings.newton,
-                })
-                .collect();
-            let mut guards: Vec<MutexGuard<'_, Factorisation>> =
-                self.factorisations.iter().map(lock).collect();
-            let mut kept: Vec<&mut Factorisation> = guards.iter_mut().map(|g| &mut **g).collect();
-            minimise_each_reusing(&mut problems, &mut kept, &self.path.newton)
-        };
+        #[cfg(not(target_arch = "wasm32"))]
+        host_phases::add(Phase::Setup, setup_started);
+        let first: Vec<Result<NewtonReport, SolidError>> =
+            host_phases::timed(Phase::Searches, || {
+                let mut problems: Vec<Problem<'_>> = systems
+                    .iter()
+                    .zip(shapes.iter_mut())
+                    .zip(&self.groups)
+                    .zip(&loads)
+                    .map(|(((system, x), group), loads)| Problem {
+                        system,
+                        x,
+                        held: &group.held,
+                        loads,
+                        options: self.settings.newton,
+                    })
+                    .collect();
+                let mut guards: Vec<MutexGuard<'_, Factorisation>> =
+                    self.factorisations.iter().map(lock).collect();
+                let mut kept: Vec<&mut Factorisation> =
+                    guards.iter_mut().map(|g| &mut **g).collect();
+                minimise_each_reusing(&mut problems, &mut kept, &self.path.newton)
+            });
         let mut reports = Vec::with_capacity(first.len());
         for (index, attempt) in first.into_iter().enumerate() {
             match attempt {
@@ -3117,16 +3134,18 @@ impl CoupledTissue {
                         stores.reset(&terms[index]);
                     }
                     let mut halvings = 0;
-                    let report = self.carry(
-                        index,
-                        &systems[index],
-                        &mut shapes[index],
-                        &targets[index],
-                        &loads[index],
-                        self.settings.max_halvings,
-                        &mut halvings,
-                        true,
-                    )?;
+                    let report = host_phases::timed(Phase::Searches, || {
+                        self.carry(
+                            index,
+                            &systems[index],
+                            &mut shapes[index],
+                            &targets[index],
+                            &loads[index],
+                            self.settings.max_halvings,
+                            &mut halvings,
+                            true,
+                        )
+                    })?;
                     reports.push((report, halvings));
                 }
                 Err(error) => return Err(error.into()),
