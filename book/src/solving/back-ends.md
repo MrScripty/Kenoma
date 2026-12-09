@@ -172,7 +172,16 @@ On the setup and 12 steps, one after the other on 4 December, the kernels' chang
 
 **A 32-bit stiffness, measured.** Forming only the bricks' stiffness in 32 bits, with the forces and energy still in 64 so that every balance passes the same test, halved the bricks' kernel but not the Prony laws', and the less exact matrix took 4 % more iterations. It is an option, off (`KENOMA_CUDA_BRICKS=single`; GPU7, section 4).
 
-PENDING-BACKENDS-CURL
+**The whole curl, judged.** On 9 December the default curl ran on both back ends with this round's code (GPU7, section 1). Both met the claim (the elbow at 110°, 0.01° and 0.05° off at the end) and every contact check, and their work balances closed to 0.0002 J. The card's curl lay as far from the CPU's as the CPU's own perturbed run had lain from its default: 0.44° and 0.50 N·m at most, muscle pulls within 37 N, activations within 0.05. Only the largest surface difference, 28 mm, was above any measured between two CPU runs (24 mm). The two back ends took nearly the same work: 14,113 Newton iterations on the card and 14,984 on the CPU.
+
+| 9 December 2026 | CPU | CUDA | Ratio |
+|---|---|---|---|
+| The curl's 340 steps | 9,711 s | 2,257 s | **4.3×** |
+| Per Newton iteration | 648 ms | 160 ms | 4.05× |
+
+The CPU ran at a load of 6–19 from another project's builds and the card's run at 3–12, so the CPU's figure is if anything high. Of the card's run, its kernels took about a quarter, cuDSS's analyses, factorisations and solves a quarter, and the CPU's phases between them (the planes held, the pressures updated, the contact list and the sums) about a quarter more; the card was busy 52 % of the time (GPU7, section 8).
+
+GPU5's options that lay out a step's pattern over every block that may start pressing (`KENOMA_CUDA_COVER`, `KENOMA_CUDA_SHARE`) were run on the whole curl as well. They cut the layouts and analyses to about a quarter, a saving of about 6 % of the run, smaller than the difference between two runs' paths, and the hold ended 0.19° below the CPU's, more than any two CPU runs had differed there. They stay off (GPU7, section 7).
 
 ## What this page leaves out
 
@@ -183,10 +192,11 @@ PENDING-BACKENDS-CURL
 ## Summary
 
 - The two back ends share the search, the tests and the physics' code above two seams: the factorisation (faer or cuDSS) and the evaluation of a system. Small systems stay on the CPU.
-- On the card run the bricks, the arm's fibre laws, the Prony laws, the contact with bones and between muscles, the assembly, the reduction, the shifts, the factorisation and the matrix between uses. On the CPU stay the volume laws, the sliding interfaces and the other terms, and every decision of the search.
+- On the card run the bricks, the arm's fibre laws, the Prony laws, the contact with bones and between muscles, the assembly, the reduction, the shifts, the factorisation and the matrix between uses. Since GPU7 the tendons' Kelvin–Voigt viscosity runs there too. On the CPU stay the volume laws, the sliding interfaces on pairings not held, the other terms, and every decision of the search.
 - Each back end repeats itself to the last digit. The CPU path is unchanged, byte for byte, by the CUDA code.
 - The card's pieces equal the CPU's to the last digit, except where the card's `tanh`, `exp`, `log1p` and kin differ by one unit in the last place, where its order of sums differs, and in the factorisation (10⁻¹³). A whole run then takes another path and is judged against the CPU's own spread, which on every base it matched.
 - The back end is off by default, behind the `cuda` feature, chosen by `KENOMA_SOLVER` or the Solver choice in the desktop's header; NVIDIA's libraries are installed apart and never committed. Restart a long GPU run after a suspend.
 - As of round GPU5 the card was busy 7–26 % of the time, waiting for the CPU's sliding interfaces, a third of each iteration. Round GPU6 moved every interface on held pairings to the card: the card is busy about two thirds of the time and an iteration takes a third less. Ten times is still not reached.
+- As of 9 December 2026 (round GPU7) the whole curl runs 4.3 times as fast on the card as on the CPU, with the same claim, the same contact checks and a path within the CPU's own spread but for its largest surface difference. The card's kernels, cuDSS and the CPU's phases between them each take about a quarter of the run, so the next gain needs all three.
 
 **Next:** the book turns to the surfaces that bodies meet on, beginning with the triangles they are drawn with: [Even triangles](../interfaces/remeshing.md).

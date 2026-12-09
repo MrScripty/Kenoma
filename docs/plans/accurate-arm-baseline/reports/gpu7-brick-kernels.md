@@ -6,7 +6,52 @@ Lane GPU7, 2026-12-04 to 2026-12-09, on branch `worktree-agent-ab6f64094785cea78
 
 **Machine.** Intel Core Ultra 9 275HX (24 threads) at the owner's **45 W** CPU limit; NVIDIA GeForce RTX 5090 Laptop GPU (compute capability 12.0, 24 GB), CUDA 13.2 libraries from the main checkout's `.tools/cuda-13.2`. Every run: `RAYON_NUM_THREADS=8`, `nice -n 10`, the `measure` profile, cargo `-j 2`, one build, test or run at a time (the CPU curl stopped with `SIGSTOP` by its recorded PID while a build or a short GPU run went, and continued after; `target/gpu7/curl-cpu.pauses`), each capped by `timeout`. The machine was shared with another repository's builds: load 6–14 on 24 threads on 4 December, **25–57 on 9 December**. The lane was paused by a usage limit from 4 to 9 December and the machine rebooted meanwhile (uptime from 5 December), which ended the first CPU curl after a few minutes of running; it was started again. Costs are compared by counts, the device's own kernel times (new clocks, section 2) and per-phase times; wall times only between runs made one after the other, with their loads.
 
-PENDING-SUMMARY
+**Summary.**
+
+- **The whole default curl** (section 1), 9 December, final code, `shift-certify` now a default item. Both back ends meet the claim (end 0.01° and 0.05° off 110°) and every contact check, and close the work balance to 0.0002 J. The GPU curl lies 0.438°, 0.497 N·m, 36.8 N and 0.051 from the CPU's. That equals the CPU's own perturbed pair in angle and moment, and lies inside SOLVE1's CPU pairs in pull and activation. Only its largest surface difference, 28.1 mm, is above any CPU pair (23.5 mm). There was no perturbed CPU run on this base. `elbow-curl.kenrun` is re-recorded from the CPU curl.
+- **Speed** (section 8): the curl's steps took **2,257 s on the GPU against 9,711 s on the CPU (4.3×)**, 160 against 648 ms an iteration. **Ten times is not reached.** The card's kernels, cuDSS and the host's phases between them each take about a quarter of the GPU run.
+- **Brick kernels** (sections 2–3): CUDA-event clocks on every kernel (`KENOMA_CUDA_KERNEL_PROFILE=1`). The brick and Prony kernels now share a brick's work among its threads, with the **same bits** (test `kernel_forms`). The positive part runs a block a brick with parallel-order Jacobi rotations (the same matrix to rounding). Per launch: 4.4×, 2.9× and 2.9×. The card's kernels went from 72 to 40 ms an iteration on the setup and 12 steps.
+- **32-bit stiffness** (section 4): it halves the bricks' kernel, leaves the Prony laws unchanged and costs 4 % more iterations. **Leave it off** (`KENOMA_CUDA_BRICKS=single`).
+- **Contact plan** (section 5): it is kept, and only the rows that the changed items reach are merged in. 2,996 merged plans were checked equal to plans made afresh; a merged plan takes 6.3 ms, against 41 ms for one made afresh.
+- **Voigt viscosity on the device** (section 6): it agrees with the CPU to 2 × 10⁻¹⁶ (new test). The host's terms and sums fall from 11.3 to 5.65 ms an evaluation.
+- **Covering options** (section 7): about 6 % of the run saved, less than the paths' scatter, and the hold ended 0.19° below the CPU's. **Leave them off.**
+
+## 1. The whole default curl on both back ends, with `shift-certify` the default (task 1)
+
+**Made the default.** `shift-certify` (SOLVE2: shifts that its Rayleigh-quotient bound proves too small are not tried) is now in the arm's default solver items (`biomech_arm/src/tissue_defaults.rs`, `DEFAULT_ITEMS`, with a test that it is resolved by default and dropped by `-shift-certify`). On the card it changed no bit of the setup and 12 steps (section 2's base against GPU6's figures); on the CPU it was already measured by SOLVE2 (0.76 of the factorisations, the same answer).
+
+**Runs.** Both on the final code (`d65a3ea3`, the default curl `tissue_lift.rs measure_the_tissue_elbow_curling_a_two_kilogram_weight`, `TISSUE_PATH=near,ledger`), each capped by `timeout`:
+
+- the CPU curl, 9 December 11:13–14:53, load 6–19 (another repository's builds). It was stopped by its recorded PID three times during its first balance while this lane built and ran short GPU measurements (2,854 s in all, `curl-cpu.pauses`), never during the curl's steps;
+- the GPU curl, 14:53–15:32, load 3–12. On the owner's instruction it was started without waiting for the CPU curl, which then had 2 of its 340 steps left (about 2 minutes of overlap; its timings are otherwise clean);
+- the GPU curl with GPU5's covering options, after it (section 7).
+
+| | T23's recording (CPU, 2 Dec) | **CPU, GPU7** | **GPU, GPU7** |
+|---|---|---|---|
+| Claim | MET: peak 110.0°, end 0.02° off | **MET**: peak 110.0°, end 0.01° off | **MET**: peak 110.0°, end 0.05° off |
+| Stray: lead-in; from the move's start | 1.62°; 1.66° | 1.63°; 1.71° | 1.63°; 1.48° |
+| Contact (1 mm each): into bone; kept pairs; surfaces | 0.40; 0.70; 0.65 mm | 0.40; 0.75; 0.82 mm | 0.40; 0.73; 0.81 mm |
+| Work on the skeleton, unaccounted | −0.0001 J | −0.0002 J | −0.0002 J |
+| Ledger residual | −0.389 J | −0.461 J | −0.607 J |
+| Fibres delivered; fibres − (work + stored) | | 14.097; +1.245 J | 13.958; +1.350 J |
+| Curl's iterations; factorisations | 24,403; | **14,984; 24,677** | **14,113; 24,055** |
+| Curl's steps; whole run | 13,765 s; | 9,711 s; 13,244 s (10,390 s without the pauses) | **2,257 s; 2,367 s** |
+
+**Against the CPU's spread.** Largest differences over the 35 recorded frames (`tools/research/gpu1/compare_curls.py`, `tools/research/p20/curl_band.py diff`):
+
+| Pair | Angle | Joint moment | Pull | Activation | Surface | End of the hold (mean from 1.5 s) |
+|---|---|---|---|---|---|---|
+| **GPU against CPU** (this lane) | **0.438°** | **0.497 N·m** | **36.8 N** | **0.051** | 28.1 mm | +0.035°, +0.032 N·m |
+| CPU (this lane) against T23's recording | 0.238° | 0.374 N·m | 44.9 N | 0.070 | 20.1 mm | +0.050°, −0.008 N·m |
+| GPU against T23's recording | 0.397° | 0.568 N·m | 26.7 N | 0.059 | 29.0 mm | |
+| The CPU's own spread, a perturbed shift against the default (GPU4, SOLVE1) | 0.438° | 0.496 N·m | 30.3 N | 0.047 | 12.4 mm | +0.012°, −0.031 N·m |
+| The CPU against itself, other pairs of SOLVE1's runs | up to 1.16° | up to 1.36 N·m | up to 38.6 N | up to 0.107 | 9.8–23.5 mm | up to +0.096°, −0.048 N·m |
+
+**Reading (judgement).** The GPU curl is as far from this lane's CPU curl as the CPU's perturbed run was from its default in angle and moment (equal to the third digit), a little beyond it in pull (36.8 against 30.3 N, inside SOLVE1's CPU pairs, up to 38.6 N) and activation (0.051 against 0.047, inside 0.107); the largest surface difference, 28.1 mm, is above any CPU pair measured before (23.5 mm), and the CPU's own run lies 20.1 mm from T23's. Both pass every check with the same margins; the work balance closes to 0.0002 J on both; the ledger's residual lies within the CPU's own range (−0.03 to −1.25 J, SOLVE1). There was no perturbed CPU run on this base (one would have cost another three hours of the machine); the spread is the earlier rounds'. **The GPU curl holds the claim and the checks as the CPU's does, within the CPU's measured run-to-run spread except the one surface figure.**
+
+**Counts.** The two back ends now take nearly the same path's work: 14,113 against 14,984 iterations, 24,055 against 24,677 factorisations. T23's curl took 24,403 iterations; the tangent prediction (SOLVE1), the skipped shifts (SOLVE2, now the default) and SOLVE2's trials without the stiffness bring the CPU's to 0.61 of that, and its steps' time to 0.71 (9,711 against 13,765 s, at a heavier load).
+
+**Re-recorded.** `models/arm/recordings/elbow-curl.kenrun` is now the CPU curl's recording (35 frames, 3,212,313 bytes); the tests that read it are in section 9.
 
 ## 2. Where the device's time goes: clocks on every kernel
 
@@ -133,4 +178,58 @@ The tendon matrix's Kelvin–Voigt viscosity in a time step (`viscosity::Voigt`,
 
 **Measured**, setup and 12 steps on 9 December, the same binary with `KENOMA_CUDA_VOIGT=off` and on, one after the other (loads 30–57 and 23–34): the host's terms and sums **11.3 → 5.65 ms an evaluation** (90.2 s over 7,976 evaluations against 35.7 s over 6,313); the Voigt kernel 1.04 s over 5,551 launches (0.19 ms each) where the host's thread time was 55.5 s at that load. With `off`, the run is `prof-k2`'s bit for bit (step 12 at 18.909958°, 4.028519 N·m): nothing else moved. With it on the path moves by rounding (18.907173°, 4.032849 N·m; 1,572 iterations against 1,766).
 
-PENDING-CURL
+## 7. GPU5's covering options on the whole curl (task 6)
+
+GPU5 built two options, off (GPU5, section 2): `KENOMA_CUDA_COVER=on` has the device contact flag the items within 1 mm of pressing and lays their blocks into the pattern, so an item that starts pressing needs no new layout or analysis; `KENOMA_CUDA_SHARE=on` lets a pattern made for the same held coordinates serve every solver, the predictor's included. The GPU curl was run again with both on, straight after the default one (16:13 end; load 5–7 rising to 20–23 in its last ten minutes, another repository's build).
+
+| | GPU, default | **GPU, covering on** |
+|---|---|---|
+| Claim | MET: peak 110.0°, end 0.05° off | **MET**: peak 109.9°, end 0.10° off, still turning at 0.020 rad/s |
+| Stray: lead-in; from the move's start | 1.63°; 1.48° | 1.64°; 1.62° |
+| Contact: into bone; kept pairs; surfaces | 0.40; 0.73; 0.81 mm | 0.40; 0.73; 0.85 mm |
+| Work unaccounted; ledger residual | −0.0002; −0.607 J | −0.0002; −0.421 J |
+| Iterations; factorisations; failed shifts | 14,113; 24,055; 7,858 | 14,590; 24,193; 7,919 |
+| Line-search trials | 46,499 | 59,289 |
+| Layouts; analyses on the device | 2,372 in 82.7 s; 3,850 in 134.6 s | **555 in 26.3 s; 1,087 in 42.4 s** (covers made 427 in 13.6 s) |
+| Factorisations' device time | 384.0 s | 356.0 s |
+| All kernels | 566 s | 618 s |
+| Curl's steps; whole run | 2,257 s; 2,367 s | 2,361 s; 2,469 s |
+| Card busy (mean of 1 s samples) | 52 % | 46 % |
+
+Largest differences over the frames, against the CPU curl: **0.464°, 0.327 N·m, 31.6 N, 0.053, surface 31.6 mm; end of the hold −0.190°, −0.046 N·m** (the default GPU curl: +0.035°, +0.032 N·m). Against the default GPU curl: 0.662°, 0.629 N·m, 53.1 N, 0.073; against T23's recording 0.615°, 0.333 N·m, 58.5 N, 0.103.
+
+**Reading (judgement).** The covering does what it was built for: 0.23 of the layouts and 0.28 of the analyses, about 150 s of work saved over the run (6 %). This run's path then took 28 % more line-search trials, which cost more than that; one run each cannot say whether that is the covering or the path's scatter. Its transient is inside the CPU's measured pairs (angle, moment, pull and activation), but the hold ends 0.19° below the CPU's, beyond the end departures measured between CPU runs (up to 0.096°, SOLVE1), and the largest surface difference, 31.6 mm, is the largest yet. **Recommendation: leave both off.** The saving is smaller than one run's scatter, and the end of the hold is the one figure that moved beyond the CPU's own range. A decision to turn them on would want several runs each way.
+
+## 8. The speed, against the CPU and the owner's ten times
+
+**The whole curl** (section 1; the CPU at load 6–19, the GPU at 3–12, so the CPU's seconds are if anything high):
+
+| | CPU | GPU | Ratio |
+|---|---|---|---|
+| The curl's 340 steps | 9,711 s | 2,257 s | **4.3×** |
+| Per iteration of the steps | 648 ms (14,984) | 160 ms (14,113) | **4.05×** |
+| First balance | about 240 s (3,094 s less the 2,854 s stopped) | 37 s | about 6.5× |
+| Whole run | 10,390 s (without the pauses) | 2,367 s | 4.4× |
+
+GPU6 measured the CPU's iteration at 587 ms on the 12 steps (GPU5's run) against 251 ms on the card (2.3×); on this lane's setup and 12 steps the card's iteration went from 207–219 ms (the base, load 6–14) to 164–177 ms (`prof-k2`, the brick kernels) and its kernels from 72 to 35–40 ms an iteration (`k2`, `k5`).
+
+**Where the GPU curl's time goes** (whole run, 2,367 s; device clocks and host phases, `curl-gpu.log`):
+
+| Part | Time | Share of the run |
+|---|---|---|
+| All kernels on the card (26; the device's own time) | 566 s | 24 % |
+| — the brick family: fibre laws, Prony laws, positive part, brick responses and points, Voigt | 337 s | 14 % |
+| — contact: blocks, forces, obstacles, tethers, planes, reductions | 210 s | 9 % |
+| cuDSS: analyses 3,850; factorisations 25,591; solves 61,464 | 135; 384; 61 s | 25 % |
+| Host: held planes; pressure updates | 109; 166 s | 12 % |
+| Host: the work before the responses; the terms and sums; contact plans | 147; 96; 104 s | 15 % |
+| Mean utilisation of the card (1 s samples) | 52 % | |
+
+**Ten times: not reached (judgement on the measured parts).** The card is about four times the CPU over the whole curl, up from 2.3× per iteration in GPU6's 12 steps. Ten times would need an iteration of about 65 ms; the factorisations alone take about 26 ms an iteration (384 s over 14,113 iterations and the setup's), the kernels about 38 ms, and the host's phases that stand between them about 40 ms. None of the three is now dominant, so the next factor needs all three: fewer or cheaper factorisations (the shift ladder's failed tries are 7,858 of 20,651, 38 %); the contact plan kept on the device (section 5); and the host's planes and pressure updates, 12 % of the run, moved or overlapped.
+
+PENDING-CHECKS
+
+## 10. Sources
+
+- `golub-van-loan-2013` (registry `reference/sources/solver-performance.toml`): the parallel (round-robin) ordering of Jacobi's method for the symmetric eigenproblem, used by `positive_part_shared` (section 3.3); its notes now name GPU7's use.
+- The material laws, contact and viscosity on the card are the CPU's, cited where the CPU path is (`book/src/solving/back-ends.md`); this lane added no model value and no source.

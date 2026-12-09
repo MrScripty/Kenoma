@@ -4052,4 +4052,7 @@ Quoted in `solving/back-ends.md` ("What runs where", "One Newton iteration on th
 - 2,996 merged plans checked equal; 6.3 against 41 ms: GPU7 section 5.
 - The viscosity to 2 × 10⁻¹⁶; the CPU's terms and sums 11.3 → 5.7 ms an evaluation: GPU7 section 6.
 - `shift-certify` on the card: the same angle and moment to every printed digit: GPU7 section 2.
-PENDING-BOOKPASS-CURL
+- The whole curl on both back ends, 9 December: CPU 14,984 iterations, 9,711 s; GPU 14,113, 2,257 s (4.3×; 160 against 648 ms an iteration, 4.05×); GPU against CPU 0.438°, 0.497 N·m, 36.8 N, 0.051; the claim and every contact check met on both: GPU7 sections 1 and 8.
+- Where the GPU curl's time goes: kernels 24 %, cuDSS 25 %, the host's planes and pressure updates 12 %, its preparation, sums and plans 15 %; card busy 52 %: GPU7 section 8.
+- The covering options: 0.23 of the layouts, 0.28 of the analyses, the hold 0.19° below the CPU's; left off: GPU7 section 7.
+- The committed recording is now the GPU7 CPU curl's (it replaces T23's); the tests that read it were run again: GPU7 section 9.

@@ -596,4 +596,11 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       contact plan: 4.4×, 2.9× and 2.9× a launch; 207 → 164 ms an iteration of the setup and 12 steps.
     - The tendons' Voigt viscosity on the card (to 2 × 10⁻¹⁶); the contact plan merged from the last (checked
       equal); a 32-bit stiffness measured and left off (+4 % iterations, no gain).
-PENDING-ROADMAP-CURL
+    - The whole default curl judged on this base: both back ends meet the claim and the contact checks; the GPU
+      curl lies within the CPU's measured spread except its largest surface difference (28.1 against 23.5 mm);
+      the curl re-recorded from the CPU run. The card is 4.3× the CPU over the curl's steps; ten times is not
+      reached (kernels, cuDSS and the host's phases each about a quarter of the run).
+    - GPU5's covering options judged on the whole curl: left off (a 6 % saving, smaller than the scatter; the hold
+      ended 0.19° from the CPU's).
+    - Next for the card: the contact plan kept on the device, the host's planes and pressure updates, fewer failed
+      shifts (38 % of those tried).

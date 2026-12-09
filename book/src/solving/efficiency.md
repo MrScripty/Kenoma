@@ -137,8 +137,9 @@ Every figure below was measured at 45 W on a shared machine, each CPU and GPU pa
 | 3 Dec, GPU5 | Blocks between bodies kept on the card; ten bodies | 587 against 386–409 ms, 12 steps (1.4–1.5×) | |
 | 3 Dec, SOLVE2 | Shifts that cannot factorise skipped (`shift-certify`, off); trials without the material stiffness | 0.76 of the factorisations on the CPU, the same iterations | |
 | 3 Dec, GPU6 | The interfaces on held pairings on the card | 587 (GPU5's CPU run) against 251 ms, 12 steps (2.3×) | setup and 12 steps, GPU: 670 → 399 s |
+| 9 Dec, GPU7 | Brick kernels sharing a brick's work; the viscosity on the card; the contact list merged; `shift-certify` on | 648 against 160 ms, the whole curl (4.05×) | curl's steps 9,711 against 2,257 s (**4.3×**) |
 
-So, honestly: **the CUDA back end is about 1.4 to 2.3 times as fast as the CPU per Newton iteration, and the tangent prediction cuts the iterations of both by about a quarter.** The ten times the owner asked for has not been reached. GPU5's arithmetic says why: ten times needs an iteration of about 60 ms. After GPU6 the CPU's terms no longer stand in the way; the card's own brick responses, its factorisations and the CPU's list of pressing contact points each take about that long (GPU6, section 4).
+So, honestly: **as of 9 December 2026 the CUDA back end runs the whole default curl 4.3 times as fast as the CPU, and the tangent prediction and the skipped shifts brought the CPU's own curl from 24,403 to 14,984 iterations.** The ten times the owner asked for has not been reached. Ten times needs an iteration of about 65 ms; on the card the kernels take about 38 ms an iteration, the factorisations about 26 and the CPU's phases between them about 40 (GPU7, section 8). No one of them now dominates, so the next factor needs all three.
 
 The model grew between rounds (a tenth body, a fascia, a filler, the forearm freed), and each base's CPU run was made at its own load. So the rows are a history of the solver on a changing arm, not one curve.
 
@@ -155,7 +156,7 @@ A profile of the CPU's evaluations (`KENOMA_TERM_PROFILE=1`) shows where an asse
 
 - **A quiet machine.** Every wall time here was taken while other work ran. Counts compare across rounds; seconds compare only within a row.
 - **The looser force tolerance.** Proposed by SOLVE1 and listed by GPU5 with its five curls, it has not been measured (GPU5, section 3).
-- **The covering options' whole curl.** GPU5's one-pattern-a-step options are off until a whole GPU curl has been judged against the CPU's spread.
+- **The covering options, settled.** GPU5's one-pattern-a-step options were run on one whole curl in GPU7 (section 7): they saved about 6 % of the run, less than two runs' paths differ by, and the hold ended further from the CPU's than any two CPU runs had. They stay off; several runs each way would be needed to say more.
 - **Several runs at once on one card.** Independent runs could share the card, each with its own threads (GPU2, section 5, item 6); not built.
 
 ## Summary
@@ -166,5 +167,6 @@ A profile of the CPU's evaluations (`KENOMA_TERM_PROFILE=1`) shows where an asse
 - The tangent prediction for carried moves cut the curl's iterations, assemblies and factorisations by about a quarter on both back ends.
 - 32-bit factors refined in 64 bits made the run about twice as slow, because the curl's matrices have condition numbers up to 2.4 × 10⁹. Chord steps, a larger-shift retry and loose intermediate searches saved nothing the scatter could not explain.
 - As of 3 December 2026 the CUDA back end is 1.4–2.3 times as fast per iteration. The CPU's sliding interfaces, a third of a GPU iteration after GPU5, are on the card since GPU6; the card is busy about two thirds of the time.
+- As of 9 December 2026 the whole default curl runs 4.3 times as fast on the card (2,257 against 9,711 s for its steps), with the same claim and contact checks. Forming the stiffness in 32 bits and the covering options were measured and left off.
 
 **Next:** what runs on the CPU and what on the card, how the data moves between them, and how a run on the card is judged: [Two back ends: CPU and CUDA](back-ends.md).
