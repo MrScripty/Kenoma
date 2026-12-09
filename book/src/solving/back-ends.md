@@ -156,11 +156,29 @@ On the curl's setup and 12 steps, one after the other with the round's base (GPU
 
 On a later base (the measured arm origins, SOLVE2), the same build with the interfaces kept on the CPU (`KENOMA_CUDA_SLIDES=off`) took 296 ms an iteration against 237 ms with them on the card: a fifth less with everything else equal, the card busy 51 % against 36 % (GPU6, section 4.1). The CPU's largest part is now the list of pressing contact points, about 8 ms an evaluation, made while the card works. The card's brick responses, its factorisations and that list now take about the same time each; a ten-times speed-up needs an iteration of about 59 ms, which the brick responses alone exceed.
 
+### After round GPU7
+
+Round GPU7 (4–9 December 2026) put a clock on every kernel: with `KENOMA_CUDA_KERNEL_PROFILE=1` the back end records a CUDA **event**, a timestamp the card writes when its work reaches it, before and after each launch, and prints each kernel's own time on the card. GPU6's "brick responses" had been timed on the CPU, from launch to copy back, with the CPU's contact list made in between. On the card alone, over the curl's setup and first 12 steps, the brick family took 55 ms an iteration: the Prony laws 5.8 ms a launch, the bricks 3.1 ms, and the positive part, a fallback used 171 times, 67 ms each time (GPU7, section 2).
+
+Three kernels were rewritten so that a brick's 64 threads share its work (GPU7, section 3):
+
+- **The bricks.** One thread had formed each sample point's stress while 63 waited, and each of the 64 threads had repeated a contraction that eight of them need. Now the eight points are formed at once and each contraction is made once and shared. Every number is formed by the same expression in the same order, only by another thread, so the result is the old kernel's **to the last bit**.
+- **The Prony laws.** Every sample point's matrix and fibre responses, and the 144 finite differences and unit stresses of the matrix's stiffness, are now formed side by side; again the same bits.
+- **The positive part.** Each brick's 24 × 24 matrix now sits in the card's fast shared memory with 32 threads on it, and a brick that needs its negative curvature removed is rotated twelve pairs at a time (the parallel ordering of Jacobi's method, [Golub and Van Loan 2013](../appendix/sources.md#golub-van-loan-2013)) instead of one pair at a time. The same matrix to rounding, not to the bit.
+
+Each launch now takes 1.3 ms for the Prony laws (4.4 times faster), 1.0 ms for the bricks (2.9 times) and 23 ms for the positive part (2.9 times). The Prony laws are also launched before the CPU makes its contact list, so the card works while the CPU does. The Kelvin–Voigt viscosity of the tendons moved to the card beside them, agreeing with the CPU's to 2 × 10⁻¹⁶ of the largest entry; the CPU's terms and sums fell from 11.3 to 5.7 ms an evaluation (GPU7, section 6). And the contact list is now kept and only the rows that items starting or stopping to press reach are made again, checked field for field against a list made afresh in 2,996 cases (GPU7, section 5).
+
+On the setup and 12 steps, one after the other on 4 December, the kernels' changes took an iteration from 207 to 164 ms (219 to 177 ms in the 12 steps), the card's own work from 72 to 40 ms an iteration (GPU7, section 3.6).
+
+**A 32-bit stiffness, measured.** Forming only the bricks' stiffness in 32 bits, with the forces and energy still in 64 so that every balance passes the same test, halved the bricks' kernel but not the Prony laws', and the less exact matrix took 4 % more iterations. It is an option, off (`KENOMA_CUDA_BRICKS=single`; GPU7, section 4).
+
+PENDING-BACKENDS-CURL
+
 ## What this page leaves out
 
 - **Other cards.** Every number here is from one laptop card of one generation. Nothing was written for that generation's special instructions: the work is 64-bit, and each brick's share is limited by the time its many small steps take, not by the arithmetic (**judgement**, GPU2, section 1.2).
 - **The browser.** The book's laboratories run on the CPU in WebAssembly, by conjugate gradients, and have no CUDA back end.
-- **A profile of the card.** The profiler installed on this machine could not read its own traces, so the times here are from the back end's own counters and timers (GPU2, section 5).
+- **A profiler's view of the card.** The profiler installed on this machine could not read its own traces (GPU2, section 5), and is older than this card. The times here are the back end's own counters and timers and, since GPU7, CUDA events around each kernel; how full each multiprocessor is, and where a kernel waits, have not been measured.
 
 ## Summary
 
