@@ -271,6 +271,9 @@ pub struct Bricks {
     incidence: CudaSlice<u32>,
     node_forces: CudaSlice<f64>,
     host_node_forces: Vec<f64>,
+    /// When the responses [`Self::fetch_respond_summed`] waits for were
+    /// launched (lane GPU6).
+    response_started: Option<Instant>,
     /// Buffers of resident reduced matrices ([`Self::assemble_resident`]):
     /// one is reused when no [`DeviceBlocks`] holds it any longer.
     pool: Vec<Arc<super::resident::BlockBuffer>>,
@@ -444,6 +447,7 @@ impl Bricks {
             incidence: up_u32(&incidence)?,
             node_forces: zeros(3 * mesh.node_count)?,
             host_node_forces: vec![0.0; 3 * mesh.node_count],
+            response_started: None,
             pool: Vec::new(),
             host_jacobian: vec![0.0; points],
             host_stretch: vec![0.0; points],
@@ -690,16 +694,25 @@ impl Bricks {
         with_stiffness: bool,
         dilatation: bool,
     ) -> Result<Responses<'_>, CudaError> {
-        let started = Instant::now();
+        self.launch_respond_summed(fibre_law, coefficients, with_stiffness)?;
+        self.fetch_respond_summed(dilatation)
+    }
+
+    /// The first half of [`Self::respond_summed`] (lane GPU6): the values
+    /// copied up and every brick's response and the nodes' sums launched,
+    /// not waited for, so that the host can work beside them. Its results
+    /// are [`Self::fetch_respond_summed`]'s.
+    pub fn launch_respond_summed(
+        &mut self,
+        fibre_law: Option<&[f64]>,
+        coefficients: &[f64],
+        with_stiffness: bool,
+    ) -> Result<(), CudaError> {
+        self.response_started = Some(Instant::now());
         if self.bricks == 0 {
             check("fibre law values", 0, fibre_law.map_or(0, <[f64]>::len))?;
             check("volume law coefficients", 0, coefficients.len())?;
-            self.host_node_forces.fill(0.0);
-            return Ok(Responses {
-                energy: &[],
-                gradient: &self.host_node_forces,
-                dilatation: &[],
-            });
+            return Ok(());
         }
         self.launch_response(fibre_law, coefficients, with_stiffness)?;
         let stream = &self.stream;
@@ -723,6 +736,23 @@ impl Bricks {
         // `coefficients` (2 per brick) and `b` of `fill`, and writes its own
         // entry of `node_forces` (`3 × node_count` long).
         unsafe { launch.launch(spread(3 * self.node_count)?) }.map_err(driver)?;
+        Ok(())
+    }
+
+    /// The second half of [`Self::respond_summed`]: the responses launched
+    /// by [`Self::launch_respond_summed`] copied back (each brick's volume
+    /// derivative only with `dilatation`).
+    pub fn fetch_respond_summed(&mut self, dilatation: bool) -> Result<Responses<'_>, CudaError> {
+        let started = self.response_started.take().unwrap_or_else(Instant::now);
+        if self.bricks == 0 {
+            self.host_node_forces.fill(0.0);
+            return Ok(Responses {
+                energy: &[],
+                gradient: &self.host_node_forces,
+                dilatation: &[],
+            });
+        }
+        let stream = &self.stream;
         stream
             .memcpy_dtoh(&self.energy, &mut self.host_energy)
             .map_err(driver)?;

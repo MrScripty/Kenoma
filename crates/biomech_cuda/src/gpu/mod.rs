@@ -21,7 +21,7 @@ pub use bricks::{
 pub use cholesky::{timings, Factor, ShiftBase, SparseCholesky, Timings};
 pub use contact::contact_timings;
 pub use contact::{
-    CarriedPoint, ContactActivity, ContactNear, ContactPlan, ContactSet, GridShape, MeshTerm,
+    AnchorLaw, CarriedPoint, ContactActivity, ContactNear, ContactPlan, ContactSet, GridShape, MeshTerm,
     ObstacleTerm, OutsideBlocks, OutsideMerge, Plane, Tether, TetherTerm,
 };
 pub use mixed::counts as mixed_counts;
