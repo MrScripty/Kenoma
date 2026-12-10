@@ -8,7 +8,7 @@ Lane GPU7, 2026-12-04 to 2026-12-09, on branch `worktree-agent-ab6f64094785cea78
 
 **Summary.**
 
-- **The whole default curl** (section 1), 9 December, final code, `shift-certify` now a default item. Both back ends meet the claim (end 0.01° and 0.05° off 110°) and every contact check, and close the work balance to 0.0002 J. The GPU curl lies 0.438°, 0.497 N·m, 36.8 N and 0.051 from the CPU's. That equals the CPU's own perturbed pair in angle and moment, and lies inside SOLVE1's CPU pairs in pull and activation. Only its largest surface difference, 28.1 mm, is above any CPU pair (23.5 mm). There was no perturbed CPU run on this base. `elbow-curl.kenrun` is re-recorded from the CPU curl.
+- **The whole default curl** (section 1), 9 December, final code, `shift-certify` now a default item. Both back ends meet the claim (end 0.01° and 0.05° off 110°) and every contact check, and close the work balance to 0.0002 J. The GPU curl lies 0.438°, 0.497 N·m, 36.8 N and 0.051 from the CPU's. That equals the CPU's own perturbed pair in angle and moment, and lies inside SOLVE1's CPU pairs in pull and activation. Only its largest surface difference, 28.1 mm, is above any CPU pair (23.5 mm). That is the loosely held short head of biceps during the move, back within 7 mm by the hold: path scatter, not a GPU defect, and it blocks nothing (judgement, section 1.1). There was no perturbed CPU run on this base. `elbow-curl.kenrun` is re-recorded from the CPU curl.
 - **Speed** (section 8): the curl's steps took **2,257 s on the GPU against 9,711 s on the CPU (4.3×)**, 160 against 648 ms an iteration. **Ten times is not reached.** The card's kernels, cuDSS and the host's phases between them each take about a quarter of the GPU run.
 - **Brick kernels** (sections 2–3): CUDA-event clocks on every kernel (`KENOMA_CUDA_KERNEL_PROFILE=1`). The brick and Prony kernels now share a brick's work among its threads, with the **same bits** (test `kernel_forms`). The positive part runs a block a brick with parallel-order Jacobi rotations (the same matrix to rounding). Per launch: 4.4×, 2.9× and 2.9×. The card's kernels went from 72 to 40 ms an iteration on the setup and 12 steps.
 - **32-bit stiffness** (section 4): it halves the bricks' kernel, leaves the Prony laws unchanged and costs 4 % more iterations. **Leave it off** (`KENOMA_CUDA_BRICKS=single`).
@@ -47,9 +47,39 @@ Lane GPU7, 2026-12-04 to 2026-12-09, on branch `worktree-agent-ab6f64094785cea78
 | The CPU's own spread, a perturbed shift against the default (GPU4, SOLVE1) | 0.438° | 0.496 N·m | 30.3 N | 0.047 | 12.4 mm | +0.012°, −0.031 N·m |
 | The CPU against itself, other pairs of SOLVE1's runs | up to 1.16° | up to 1.36 N·m | up to 38.6 N | up to 0.107 | 9.8–23.5 mm | up to +0.096°, −0.048 N·m |
 
-**Reading (judgement).** The GPU curl is as far from this lane's CPU curl as the CPU's perturbed run was from its default in angle and moment (equal to the third digit), a little beyond it in pull (36.8 against 30.3 N, inside SOLVE1's CPU pairs, up to 38.6 N) and activation (0.051 against 0.047, inside 0.107); the largest surface difference, 28.1 mm, is above any CPU pair measured before (23.5 mm), and the CPU's own run lies 20.1 mm from T23's. Both pass every check with the same margins; the work balance closes to 0.0002 J on both; the ledger's residual lies within the CPU's own range (−0.03 to −1.25 J, SOLVE1). There was no perturbed CPU run on this base (one would have cost another three hours of the machine); the spread is the earlier rounds'. **The GPU curl holds the claim and the checks as the CPU's does, within the CPU's measured run-to-run spread except the one surface figure.**
+**Reading (judgement).** The GPU curl is as far from this lane's CPU curl as the CPU's perturbed run was from its default in angle and moment (equal to the third digit), a little beyond it in pull (36.8 against 30.3 N, inside SOLVE1's CPU pairs, up to 38.6 N) and activation (0.051 against 0.047, inside 0.107); the largest surface difference, 28.1 mm, is above any CPU pair measured before (23.5 mm), and the CPU's own run lies 20.1 mm from T23's. Both pass every check with the same margins; the work balance closes to 0.0002 J on both; the ledger's residual lies within the CPU's own range (−0.03 to −1.25 J, SOLVE1). There was no perturbed CPU run on this base (one would have cost another three hours of the machine); the spread is the earlier rounds'. **The GPU curl holds the claim and the checks as the CPU's does, within the CPU's measured run-to-run spread except the one surface figure** (1.1, next).
 
-**Counts.** The two back ends now take nearly the same path's work: 14,113 against 14,984 iterations, 24,055 against 24,677 factorisations. T23's curl took 24,403 iterations; the tangent prediction (SOLVE1), the skipped shifts (SOLVE2, now the default) and SOLVE2's trials without the stiffness bring the CPU's to 0.61 of that, and its steps' time to 0.71 (9,711 against 13,765 s, at a heavier load).
+### 1.1 The one exception: where the surfaces differ by 28 mm
+
+The largest distance between the same surface vertex of two recordings was located body by body and frame by frame (`target/gpu7/surface_where.py`, `body_trace.py`, from the `.kenrun` files; no new run). Largest per body, with the share of the body's vertices beyond 10 mm in that frame:
+
+| Pair | First body | Second | Third |
+|---|---|---|---|
+| GPU against CPU | **short head of biceps 28.1 mm** (t 0.85 s; 385 of 1,192 vertices beyond 10 mm, median 7.0 mm) | brachioradialis 16.8 mm (0.55 s) | long head of biceps 9.4 mm |
+| CPU against T23's recording (CPU; since T23 the biceps heads' and triceps long head's measured origins, and an older solver path) | ECRB 20.1 mm (0.90 s; 526 of 3,464, median 4.0) | brachioradialis 17.3 mm (0.50 s) | short head of biceps 13.1 mm (0.80 s, the same vertex region) |
+| GPU with covering against CPU | brachioradialis 31.6 mm (0.70 s; 861 of 1,359, median 14.5) | triceps medial 14.3 mm | short head of biceps 13.1 mm |
+
+The short head of biceps, largest and median distance per frame:
+
+| t (s) | 0.60 | 0.70 | 0.80 | **0.85** | 0.90 | 1.00 | 1.10 | 1.20 | 1.25 | 1.35 | end (1.70) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CPU against T23 | 7.0 / 2.0 | 6.0 / 2.0 | 13.1 / 4.5 | 10.8 / 2.8 | 10.7 / 2.8 | 7.6 / 1.9 | 7.4 / 1.5 | 8.5 / 1.7 | 8.4 / 1.8 | 8.9 / 1.7 | under 7.2 |
+| GPU against CPU | 2.9 / 0.5 | 8.2 / 2.1 | 16.3 / 4.0 | **28.1 / 7.0** | 20.4 / 6.9 | 17.2 / 4.4 | 18.7 / 4.2 | 17.5 / 3.1 | 5.5 / 1.1 | 6.5 / 1.2 | under 7.2 |
+| GPU with covering against CPU | 6.1 / 2.0 | 7.3 / 2.3 | 13.1 / 4.1 | 4.4 / 1.8 | 5.1 / 1.8 | 2.7 / 0.9 | 3.0 / 0.8 | 3.5 / 1.0 | 3.4 / 0.9 | 3.4 / 1.0 | |
+
+**What it is.** It is not one vertex. During the fast part of the move (0.70–1.20 s, 64–108°; the elbow angles within 0.44° of each other, which moves the belly by under 2 mm) the whole short head of biceps lies up to 28 mm from the CPU's: a third of its surface more than 10 mm away, mostly its belly in the upper arm (y ≈ 1,170–1,190 mm). In the hold, from 1.25 s, it is back within a few millimetres, as are all ten bodies (under 7.2 mm at the end). This body is held more loosely than any other: one tethered point on the long head (0.1 cm²), none on brachialis, and otherwise only the sleeve of fascia. All three runs end with the same shortening (52.2–52.8 mm), the same tether slip (8.7–9.5 mm) and the same sleeve slip (68.4–69.5 mm). The CPU's run against T23's (a CPU run of the model before the measured shoulder origins, so not a pure CPU pair) shows the same kind of difference, on other loosely held bodies: ECRB and brachioradialis by 17–20 mm, with whole regions moved. The same vertex region of the short head of biceps differs by 13 mm there too. The second GPU run (covering on: the same kernels, another path) keeps the short head within 13 mm of the CPU's and moves brachioradialis 32 mm instead.
+
+**Judgement.** This is **path scatter in loosely held bodies, not a defect of the GPU back end.** The evidence:
+
+- every piece of the GPU's evaluation is tested against the CPU's to round-off (sections 3.5 and 6, GPU1–GPU6);
+- another GPU run of the same code does not repeat it;
+- the CPU's run against T23's moves other bodies by the same order, and SOLVE1's pure CPU pairs differed by up to 23.5 mm;
+- the difference is transient and closes in the hold;
+- every check and balance is the same.
+
+It sets the GPU apart from the CPU only on a measure of which a handful of CPU pairs have been taken (9.8–23.5 mm, SOLVE1; 20.1 mm here). Those pairs say the bound is not yet known; P20's band does not include surfaces. **It blocks nothing.** No test or claim reads the surfaces' transient. The committed recording is the CPU's, and the curl's checks (penetration, overlap, work, ledger) pass on the GPU run. One GPU curl with a perturbed shift (about 40 minutes) would add a GPU pair. It would not settle the CPU's surface spread, which needs several CPU curls (about 3 hours each). Not run.
+
+**Counts.** The two back ends now take nearly the same path's work: 14,113 against 14,984 iterations, 24,055 against 24,677 factorisations. T23's curl took 24,403 iterations; the tangent prediction (SOLVE1), the skipped shifts (SOLVE2, now the default) and SOLVE2's trials without the stiffness bring the CPU's to 0.61 of that (the model also changed since T23: the biceps heads' and triceps long head's measured origins, `5ccc78d7`, and pectoralis major's fans, `e16673d5`), and its steps' time to 0.71 (9,711 against 13,765 s, at a heavier load).
 
 **Re-recorded.** `models/arm/recordings/elbow-curl.kenrun` is now the CPU curl's recording (35 frames, 3,212,313 bytes); the tests that read it are in section 9.
 
@@ -227,16 +257,17 @@ GPU6 measured the CPU's iteration at 587 ms on the 12 steps (GPU5's run) against
 
 **Ten times: not reached (judgement on the measured parts).** The card is about four times the CPU over the whole curl, up from 2.3× per iteration in GPU6's 12 steps. Ten times would need an iteration of about 65 ms; the factorisations alone take about 26 ms an iteration (384 s over 14,113 iterations and the setup's), the kernels about 38 ms, and the host's phases that stand between them about 40 ms. None of the three is now dominant, so the next factor needs all three: fewer or cheaper factorisations (the shift ladder's failed tries are 7,858 of 20,651, 38 %); the contact plan kept on the device (section 5); and the host's planes and pressure updates, 12 % of the run, moved or overlapped.
 
-PENDING-CHECKS
+## 9. Tests and checks
+
+- **Workspace, no `cuda` feature** (`measure`, `biomech/parallel`, after the curl was re-recorded): **1,613 passed, 82 failed, 160 ignored**.
+- **Workspace with `cuda`, `KENOMA_SOLVER=cuda`**: **1,624 passed, 82 failed, 160 ignored**. The 82 failures are the same tests by name in both runs (`target/gpu7/ws-off.failed`, `ws-cuda.failed`). They are the base's measured comparisons and chapter-number tests: GPU6 counted 82 with the feature after own-mesh stage 11. Among the tests that read the committed curl, those failing are the Naito and Grinspan ratio comparisons of the line model (`flexor_sharing`) and Mihata's ulnar comparisons (`nerves`, motions set on bones). Neither reads the recording. Every test that does read it passes: `passive_range`, `bone_strain`, `nerves`' committed motions and tissue bed, `curl_export`, `tissue_muscles`' recording check, `kenoma_desktop` `replay`. No window needed re-pinning, and no test was changed.
+- **The lane's own tests** (feature on, on the card): `tissue_cuda_bricks.rs` 6 (with `kernel_forms` and the viscosity), `tissue_cuda_contact.rs` 2, `tissue_cuda_outside.rs` 1.
+- **Byte for byte:** the setup and 12 steps with the merged plans' check, 28 of 28 state files (section 5); with `KENOMA_CUDA_VOIGT=off`, `prof-k2`'s path (section 6).
+- **Clippy** (`-D warnings`, `--all-targets`): the workspace without features is clean once `Voigt::point_rates`, used only by the CUDA back end, was put behind `cfg(feature = "cuda")` (it failed as dead code before). `biomech`, `biomech_cuda`, `biomech_arm` and `kenoma_desktop` with `biomech/cuda`, `biomech/parallel` and `kenoma_desktop/cuda` are clean too.
+- **Other checks:** `cargo check -p biomech --target wasm32-unknown-unknown` is clean. `arm_builder --check` and `--volume --check` pass. `python3 tools/book/sources.py check` reports 2,679 sources ok. `./book/build.sh` built, with the base's three warnings: mdbook-katex's version note, an unclosed `<run>` in `appendix/sources.md`, and the search index's size. `node tools/labcheck/labcheck.mjs` checked 113 laboratories, 0 failed. The chapter quote test of `arm/nerves.md` (`biomech_labs` `arm_nerves`) passes after that chapter's edit. No proofs touched.
+- **Not run:** a perturbed CPU curl on this base (section 1).
 
 ## 10. Sources
 
 - `golub-van-loan-2013` (registry `reference/sources/solver-performance.toml`): the parallel (round-robin) ordering of Jacobi's method for the symmetric eigenproblem, used by `positive_part_shared` (section 3.3); its notes now name GPU7's use.
 - The material laws, contact and viscosity on the card are the CPU's, cited where the CPU path is (`book/src/solving/back-ends.md`); this lane added no model value and no source.
-
-**Resume here (2026-12-09, stopped for the machine going offline).**
-1. Verified: workspace tests without `cuda` 1,613 passed / 82 failed / 160 ignored; with `cuda` and `KENOMA_SOLVER=cuda` 1,624 / 82 / 160, the same 82 failures by name (`target/gpu7/ws-*.failed`); the tests that read the re-recorded curl pass.
-2. Verified: clippy clean both ways after `Voigt::point_rates` was gated on `cuda` (it was dead code without it); the WASM check, `arm_builder --check` and `--volume --check`, and `sources.py check` (2,679 ok) all pass; the book built.
-3. Left: read the book's warnings (`target/gpu7/book.log`) and run `node tools/labcheck/labcheck.mjs`, which was stopped before it finished.
-4. Left: replace `PENDING-CHECKS` (section 9) and the ledger's `PENDING-LEDGER-CHECKS` with the checks above; polish the report.
-5. Left: merge the feature branch if it moved, make the final signed commit and hand back.
