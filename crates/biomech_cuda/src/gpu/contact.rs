@@ -353,7 +353,37 @@ pub(crate) struct Mirror<T: DeviceRepr> {
     pub(crate) device: CudaSlice<T>,
 }
 
-impl<T: DeviceRepr + ValidAsZeroBits + Clone + PartialEq> Mirror<T> {
+/// Equal to the last bit (lane GPU8): what a [`Mirror`] need not copy
+/// again.
+pub(crate) trait Bits: Copy {
+    fn same(self, other: Self) -> bool;
+}
+
+impl Bits for f64 {
+    fn same(self, other: Self) -> bool {
+        self.to_bits() == other.to_bits()
+    }
+}
+
+impl Bits for u32 {
+    fn same(self, other: Self) -> bool {
+        self == other
+    }
+}
+
+impl Bits for u64 {
+    fn same(self, other: Self) -> bool {
+        self == other
+    }
+}
+
+impl Bits for i32 {
+    fn same(self, other: Self) -> bool {
+        self == other
+    }
+}
+
+impl<T: DeviceRepr + ValidAsZeroBits + Clone + PartialEq + Bits> Mirror<T> {
     fn new(stream: &Arc<CudaStream>) -> Result<Self, CudaError> {
         Ok(Self {
             host: Vec::new(),
@@ -362,22 +392,64 @@ impl<T: DeviceRepr + ValidAsZeroBits + Clone + PartialEq> Mirror<T> {
     }
 
     /// Copies `values` when they differ from the last; whether they did.
+    /// Since lane GPU8 only the span between the first and the last value
+    /// that differ from the last (to the bit) is copied, the buffer being
+    /// long enough: the device then holds `values` exactly, as when the
+    /// whole list was copied (a contact plan merged from the last changes
+    /// a few of its rows, and its longest lists were most of the copies up).
     #[track_caller]
     fn set(&mut self, stream: &Arc<CudaStream>, values: &[T]) -> Result<bool, CudaError> {
         if self.host.as_slice() == values {
             return Ok(false);
         }
-        if self.device.len() < values.len() {
+        let (first, end) = if self.device.len() < values.len() {
             self.device = stream.alloc_zeros::<T>(values.len()).map_err(driver)?;
-        }
-        if !values.is_empty() {
+            (0, values.len())
+        } else {
+            let first = self
+                .host
+                .iter()
+                .zip(values)
+                .position(|(&old, &new)| !old.same(new))
+                .unwrap_or_else(|| self.host.len().min(values.len()));
+            let end = if self.host.len() == values.len() {
+                let after = self
+                    .host
+                    .iter()
+                    .rev()
+                    .zip(values.iter().rev())
+                    .take(values.len() - first)
+                    .position(|(&old, &new)| !old.same(new))
+                    .unwrap_or(values.len() - first);
+                values.len() - after
+            } else {
+                values.len()
+            };
+            (first, end)
+        };
+        if first < end {
+            let span = values
+                .get(first..end)
+                .ok_or_else(|| CudaError::WrongLength {
+                    what: "a mirror's span",
+                    expected: values.len(),
+                    found: end,
+                })?;
             stream
-                .memcpy_htod(values, &mut self.device)
+                .memcpy_htod(span, &mut self.device.slice_mut(first..end))
                 .map_err(driver)?;
-            super::sent::<T>(values.len());
+            super::sent::<T>(end - first);
         }
-        self.host.clear();
-        self.host.extend_from_slice(values);
+        if self.host.len() == values.len() {
+            if let (Some(host), Some(span)) =
+                (self.host.get_mut(first..end), values.get(first..end))
+            {
+                host.copy_from_slice(span);
+            }
+        } else {
+            self.host.clear();
+            self.host.extend_from_slice(values);
+        }
         Ok(true)
     }
 }
@@ -1644,4 +1716,69 @@ fn check_set(node_count: usize, set: &ContactSet<'_>) -> Result<(), CudaError> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+#[allow(clippy::indexing_slicing)] // a test's own lists, of known lengths
+mod tests {
+    use super::Mirror;
+    use crate::CudaError;
+
+    /// Lane GPU8: a mirror given a list that differs from its last copies
+    /// only the span that differs, and the device then holds the new list
+    /// exactly, to the bit (a zero's sign too), as a whole copy would leave
+    /// it; shorter and longer lists, and a list grown past the buffer, too.
+    #[test]
+    fn a_mirror_copies_only_what_changed_and_holds_the_list() -> Result<(), CudaError> {
+        let device = match crate::device() {
+            Ok(device) => device,
+            Err(error) => {
+                eprintln!("skipped: {error}");
+                return Ok(());
+            }
+        };
+        let stream = device.context().default_stream();
+        let mut mirror = Mirror::<f64>::new(&stream)?;
+        let held = |mirror: &Mirror<f64>, length: usize| -> Result<Vec<f64>, CudaError> {
+            let all = stream
+                .clone_dtoh(&mirror.device)
+                .map_err(|error| CudaError::Driver(error.to_string()))?;
+            Ok(all.get(..length).map(<[f64]>::to_vec).unwrap_or_default())
+        };
+        let bits = |a: &[f64], b: &[f64]| {
+            a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits())
+        };
+        let first: Vec<f64> = (0..1000).map(|i| f64::from(i) * 0.5).collect();
+        assert!(mirror.set(&stream, &first)?);
+        assert!(bits(&held(&mirror, 1000)?, &first));
+        assert!(
+            !mirror.set(&stream, &first)?,
+            "an unchanged list was copied"
+        );
+        // A change in the middle, and a zero turned negative near the end.
+        let mut second = first.clone();
+        second[400] = -1.0;
+        second[401] = 7.0;
+        second[0] = -0.0;
+        let before = crate::transfer_bytes().0;
+        assert!(mirror.set(&stream, &second)?);
+        let sent = crate::transfer_bytes().0 - before;
+        assert!(bits(&held(&mirror, 1000)?, &second));
+        assert_eq!(sent, 8 * 402, "copied {sent} bytes");
+        let mut third = second.clone();
+        third[500] = 3.0;
+        third[700] = 4.0;
+        let before = crate::transfer_bytes().0;
+        assert!(mirror.set(&stream, &third)?);
+        assert_eq!(crate::transfer_bytes().0 - before, 8 * 201);
+        assert!(bits(&held(&mirror, 1000)?, &third));
+        // Shorter, then longer than the buffer.
+        let fourth: Vec<f64> = third.iter().take(600).map(|x| x + 1.0).collect();
+        assert!(mirror.set(&stream, &fourth)?);
+        assert!(bits(&held(&mirror, 600)?, &fourth));
+        let fifth: Vec<f64> = (0..1500).map(|i| f64::from(i) * 0.25).collect();
+        assert!(mirror.set(&stream, &fifth)?);
+        assert!(bits(&held(&mirror, 1500)?, &fifth));
+        Ok(())
+    }
 }
