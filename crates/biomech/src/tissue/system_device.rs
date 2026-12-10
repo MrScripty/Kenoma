@@ -228,8 +228,9 @@ static VOIGT_EVALUATIONS: AtomicU64 = AtomicU64::new(0);
 /// the fibre laws' inputs and launch, the volume laws on the host, the
 /// Prony term's scaled fibre laws on the host, the wait for the
 /// responses after the contact stage, and inside the first part the
-/// points' kernel with its copies.
-static PART_NANOS: [AtomicU64; 12] = [const { AtomicU64::new(0) }; 12];
+/// points' kernel with its copies; and in a system's plan of its matrix,
+/// the full pattern, the reduction's parts, and the device's plan sent.
+static PART_NANOS: [AtomicU64; 15] = [const { AtomicU64::new(0) }; 15];
 
 fn add_part(part: usize, started: Instant) {
     if let Some(counter) = PART_NANOS.get(part) {
@@ -318,6 +319,13 @@ pub(in super::super) fn work() -> String {
         read(&PART_NANOS[8]) as f64 * 1e-9,
         read(&PART_NANOS[9]) as f64 * 1e-9,
         read(&PART_NANOS[10]) as f64 * 1e-9,
+    );
+    let line = format!(
+        "{line}; systems' matrix plans (lane GPU8): full patterns {:.2} s, reductions {:.2} s, \
+         the device's plan {:.2} s",
+        read(&PART_NANOS[12]) as f64 * 1e-9,
+        read(&PART_NANOS[13]) as f64 * 1e-9,
+        read(&PART_NANOS[14]) as f64 * 1e-9,
     );
     let (made, merged, checked, [again, merging, afresh]) = super::device_contact::plan_counts();
     let line = format!(
@@ -826,7 +834,10 @@ impl DeviceSystem {
         if mesh.plan_owner == self.owner {
             return Ok(());
         }
+        let pattern_started = Instant::now();
         let full = system.full_pattern_ref();
+        add_part(12, pattern_started);
+        let reduction_started = Instant::now();
         let (reduce_start, reduce_sources, reduce_weights) = if system.extension.is_empty() {
             // No tied nodes: the reduced matrix is the full one, each block
             // its own single part.
@@ -840,6 +851,8 @@ impl DeviceSystem {
         } else {
             reduction_parts(full, system.reduced_pattern(), &system.extension)?
         };
+        add_part(13, reduction_started);
+        let rest_started = Instant::now();
         // Which brick blocks make each block of the full matrix, in the
         // order of the bodies and their bricks.
         let slots = full.pattern_block_count();
@@ -925,6 +938,7 @@ impl DeviceSystem {
             system.reduced_pattern().pattern()
         });
         mesh.plan_owner = self.owner;
+        add_part(14, rest_started);
         // The CPU's reduction is the same: give it to the system, so that a
         // positive stiffness formed on the CPU (the search's fallback) need
         // not work it out again (a quarter of a second on the curl).
