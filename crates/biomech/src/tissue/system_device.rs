@@ -222,8 +222,14 @@ static VOIGT_EVALUATIONS: AtomicU64 = AtomicU64::new(0);
 /// Parts of an evaluation's host time (lane GPU4): the contact terms'
 /// first stages (the device's work and waits included), the host's terms,
 /// sorting their blocks, spreading those outside the pattern, the contact
-/// terms' blocks, and the candidates of covering patterns (lane GPU5).
-static PART_NANOS: [AtomicU64; 6] = [const { AtomicU64::new(0) }; 6];
+/// terms' blocks, and the candidates of covering patterns (lane GPU5);
+/// lane GPU8: the evaluation's start to the points' stretches back on the
+/// host (positions sent, the plans' set-ups, the points' kernel and copy),
+/// the fibre laws' inputs and launch, the volume laws on the host, the
+/// Prony term's scaled fibre laws on the host, the wait for the
+/// responses after the contact stage, and inside the first part the
+/// points' kernel with its copies.
+static PART_NANOS: [AtomicU64; 12] = [const { AtomicU64::new(0) }; 12];
 
 fn add_part(part: usize, started: Instant) {
     if let Some(counter) = PART_NANOS.get(part) {
@@ -301,6 +307,17 @@ pub(in super::super) fn work() -> String {
         read(&COVER_CANDIDATES),
         cover_margin(),
         read(&PART_NANOS[5]) as f64 * 1e-9,
+    );
+    let line = format!(
+        "{line}; evaluation parts (lane GPU8): to the points' stretches {:.2} s (the points' \
+         kernel and copies {:.2} s), fibre laws {:.2} s, volume laws {:.2} s, the Prony term's scaled laws {:.2} s, waiting for the \
+         responses {:.2} s",
+        read(&PART_NANOS[6]) as f64 * 1e-9,
+        read(&PART_NANOS[11]) as f64 * 1e-9,
+        read(&PART_NANOS[7]) as f64 * 1e-9,
+        read(&PART_NANOS[8]) as f64 * 1e-9,
+        read(&PART_NANOS[9]) as f64 * 1e-9,
+        read(&PART_NANOS[10]) as f64 * 1e-9,
     );
     let (made, merged, checked, [again, merging, afresh]) = super::device_contact::plan_counts();
     let line = format!(
@@ -1007,10 +1024,13 @@ impl DeviceSystem {
                 }
             }
         }
+        let points_started = Instant::now();
         let points = mesh
             .bricks
             .points(&positions)
             .map_err(|error| error.to_string())?;
+        add_part(11, points_started);
+        add_part(6, prepare_started);
         let host = Instant::now();
         if let Some(first) = points.first_inverted {
             let brick = mesh
@@ -1064,6 +1084,7 @@ impl DeviceSystem {
             None => None,
         };
         add_part(0, contact_started);
+        let laws_started = Instant::now();
         let fibre_law = if mesh.laws_on_device {
             let (activation, steps, previous) = law_inputs(system, &mesh.refs);
             mesh.bricks
@@ -1075,6 +1096,8 @@ impl DeviceSystem {
             fibre_responses(system, &mesh.refs, &stretch, &mut self.fibre_law);
             Some(&self.fibre_law[..])
         };
+        add_part(7, laws_started);
+        let volumes_started = Instant::now();
         let theta: Vec<f64> = mesh
             .weights
             .iter()
@@ -1134,6 +1157,7 @@ impl DeviceSystem {
             self.coefficients[2 * index + 1] = beta;
         }
         HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        add_part(8, volumes_started);
         super::super::host_phases::add(
             super::super::host_phases::Phase::DevicePrepare,
             prepare_started,
@@ -1158,6 +1182,7 @@ impl DeviceSystem {
             };
             prony_fibre_responses(term, plan, &stretch, &mut self.prony_fibre);
             HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+            add_part(9, host);
         }
         mesh.bricks
             .launch_respond_summed(fibre_law, &self.coefficients, with_stiffness)
@@ -1231,6 +1256,7 @@ impl DeviceSystem {
             _ => None,
         };
         add_part(0, contact_started);
+        let fetch_started = Instant::now();
         let responses = mesh
             .bricks
             .fetch_respond_summed(with_stiffness && !mesh.aggregates.is_empty())
@@ -1277,6 +1303,7 @@ impl DeviceSystem {
             }
             None => None,
         };
+        add_part(10, fetch_started);
         let host = Instant::now();
         let sums_started = host;
         // The bricks' energies and forces, body by body in the order of the
