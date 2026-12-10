@@ -39,6 +39,14 @@ pub use error::CudaError;
 mod gpu;
 #[cfg(feature = "cuda")]
 pub use gpu::contact_timings;
+/// The device's own time in each kernel (lane GPU7), when
+/// `KENOMA_CUDA_KERNEL_PROFILE=1`; only with the `cuda` feature.
+#[cfg(feature = "cuda")]
+pub use gpu::kernel_timings;
+/// Which kernel forms the bricks' responses (lane GPU7; only with the
+/// `cuda` feature).
+#[cfg(feature = "cuda")]
+pub use gpu::{brick_form, set_brick_form, BrickForm, Viscous, BRICK_FORM_VARIABLE};
 /// The brick element evaluated, assembled and reduced on the GPU (only with
 /// the `cuda` feature: its callers are themselves behind it).
 #[cfg(feature = "cuda")]
@@ -55,8 +63,8 @@ pub use gpu::{mixed_counts, DeviceBlocks, Gather, GatherMap, RowPlan, UNFILLED};
 /// feature).
 #[cfg(feature = "cuda")]
 pub use gpu::{
-    AnchorLaw, CarriedPoint, ContactActivity, ContactNear, ContactPlan, ContactSet, GridShape, MeshTerm,
-    ObstacleTerm, OutsideBlocks, OutsideMerge, Plane, Tether, TetherTerm,
+    AnchorLaw, CarriedPoint, ContactActivity, ContactNear, ContactPlan, ContactSet, GridShape,
+    MeshTerm, ObstacleTerm, OutsideBlocks, OutsideMerge, Plane, Tether, TetherTerm,
 };
 /// The blocks outside a resident matrix's pattern kept on the device (lane
 /// GPU5; only with the `cuda` feature).

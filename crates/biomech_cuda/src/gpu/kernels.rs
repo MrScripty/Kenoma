@@ -36,18 +36,26 @@ const CONTACT: &str = include_str!("kernels/contact.cu");
 /// The blocks outside a resident matrix's pattern kept on the device
 /// (lane GPU5).
 const OUTSIDE: &str = include_str!("kernels/outside.cu");
+/// The Kelvin–Voigt viscosity of a step on the bricks (lane GPU7; after
+/// [`BRICKS`], whose functions it uses).
+const VOIGT: &str = include_str!("kernels/voigt.cu");
 
 /// The compiled kernels.
 pub(crate) struct Kernels {
     _module: Arc<CudaModule>,
     pub(crate) brick_points: CudaFunction,
     pub(crate) brick_response: CudaFunction,
+    pub(crate) brick_response_shared: CudaFunction,
+    pub(crate) brick_response_single: CudaFunction,
     pub(crate) assemble_blocks: CudaFunction,
     pub(crate) reduce_blocks: CudaFunction,
     pub(crate) prony_response: CudaFunction,
+    pub(crate) prony_response_shared: CudaFunction,
+    pub(crate) prony_response_single: CudaFunction,
     pub(crate) add_blocks: CudaFunction,
     pub(crate) shift_diagonal: CudaFunction,
     pub(crate) positive_part: CudaFunction,
+    pub(crate) positive_part_shared: CudaFunction,
     pub(crate) add_values: CudaFunction,
     pub(crate) gather_blocks: CudaFunction,
     pub(crate) node_forces: CudaFunction,
@@ -71,6 +79,7 @@ pub(crate) struct Kernels {
     pub(crate) merge_outside: CudaFunction,
     pub(crate) scatter_outside: CudaFunction,
     pub(crate) outside_product: CudaFunction,
+    pub(crate) voigt_response: CudaFunction,
 }
 
 /// The kernels for `device`, compiled on the first call; the same answer
@@ -86,7 +95,7 @@ pub(crate) fn kernels(device: &'static Device) -> Result<&'static Kernels, CudaE
 fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
     let code = super::nvrtc::compile(
         device.library_directory(),
-        &format!("{BRICKS}\n{PRONY}\n{RESIDENT}\n{FIBRE}\n{CONTACT}\n{OUTSIDE}"),
+        &format!("{BRICKS}\n{PRONY}\n{RESIDENT}\n{FIBRE}\n{CONTACT}\n{OUTSIDE}\n{VOIGT}"),
         "bricks.cu",
         device.capability(),
         &["--fmad=false"],
@@ -104,12 +113,17 @@ fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
     Ok(Kernels {
         brick_points: function("brick_points")?,
         brick_response: function("brick_response")?,
+        brick_response_shared: function("brick_response_shared")?,
+        brick_response_single: function("brick_response_single")?,
         assemble_blocks: function("assemble_blocks")?,
         reduce_blocks: function("reduce_blocks")?,
         prony_response: function("prony_response")?,
+        prony_response_shared: function("prony_response_shared")?,
+        prony_response_single: function("prony_response_single")?,
         add_blocks: function("add_blocks")?,
         shift_diagonal: function("shift_diagonal")?,
         positive_part: function("positive_part")?,
+        positive_part_shared: function("positive_part_shared")?,
         add_values: function("add_values")?,
         gather_blocks: function("gather_blocks")?,
         node_forces: function("node_forces")?,
@@ -133,6 +147,7 @@ fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
         merge_outside: function("merge_outside")?,
         scatter_outside: function("scatter_outside")?,
         outside_product: function("outside_product")?,
+        voigt_response: function("voigt_response")?,
         _module: module,
     })
 }

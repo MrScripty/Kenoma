@@ -528,6 +528,31 @@ impl EnergyTerm for Voigt<'_> {
             })
             .collect()
     }
+
+    fn voigt(&self) -> Option<&Voigt<'_>> {
+        Some(self)
+    }
+}
+
+#[cfg(feature = "cuda")]
+impl Voigt<'_> {
+    /// `k` and `b / k` of each Gauss point of brick `index` of body `body`
+    /// (lane GPU7: what the CUDA back end's kernel takes of the rate rule),
+    /// as [`brick_response`] forms them: the potential's `Z = ΔE + b/k` and
+    /// its factor `η V Jₙ k`.
+    pub(crate) fn point_rates(
+        &self,
+        body: &ViscousBody<'_>,
+        index: usize,
+    ) -> [(f64, Matrix3<f64>); 8] {
+        let rates = body.rates.and_then(|list| list.get(index));
+        std::array::from_fn(|g| {
+            let (k, b) = self
+                .rule
+                .affine(self.time_step, rates.and_then(|list| list.get(g)));
+            (k, b / k)
+        })
+    }
 }
 
 #[cfg(test)]

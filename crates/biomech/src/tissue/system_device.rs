@@ -217,6 +217,8 @@ fn assembly_min_unknowns() -> usize {
 }
 
 static HOST_NANOS: AtomicU64 = AtomicU64::new(0);
+/// Evaluations whose viscosity was evaluated on the device (lane GPU7).
+static VOIGT_EVALUATIONS: AtomicU64 = AtomicU64::new(0);
 /// Parts of an evaluation's host time (lane GPU4): the contact terms'
 /// first stages (the device's work and waits included), the host's terms,
 /// sorting their blocks, spreading those outside the pattern, the contact
@@ -300,6 +302,25 @@ pub(in super::super) fn work() -> String {
         cover_margin(),
         read(&PART_NANOS[5]) as f64 * 1e-9,
     );
+    let (made, merged, checked, [again, merging, afresh]) = super::device_contact::plan_counts();
+    let line = format!(
+        "{line}; contact plans made afresh {made} in {afresh:.2} s, merged from the last {merged} \
+         in {merging:.2} s (checked {checked}), used again in {again:.2} s; viscosity on the \
+         device: evaluations {}",
+        read(&VOIGT_EVALUATIONS)
+    );
+    // Lane GPU7: each kernel's own time on the device, when
+    // `KENOMA_CUDA_KERNEL_PROFILE=1`.
+    let kernels = biomech_cuda::kernel_timings();
+    let line = if kernels.is_empty() {
+        line
+    } else {
+        let list: Vec<String> = kernels
+            .iter()
+            .map(|(name, count, seconds)| format!("{name} {count} in {seconds:.2} s"))
+            .collect();
+        format!("{line}\ndevice kernels (own time): {}", list.join(", "))
+    };
     if terms.is_empty() {
         line
     } else {
@@ -365,6 +386,8 @@ struct Mesh {
     laws_on_device: bool,
     plan_owner: u64,
     prony_owner: u64,
+    /// The system whose viscosity the device holds (lane GPU7).
+    voigt_owner: u64,
     /// The systems whose contact terms and reduced pattern the device's
     /// contact state holds (lane GPU4).
     contact_owner: u64,
@@ -409,6 +432,9 @@ pub(super) struct DeviceSystem {
     pattern: Option<Pattern>,
     /// The Prony laws' term evaluated on the GPU, if the system has one.
     prony: Option<PronyPlan>,
+    /// The Kelvin–Voigt viscosity's term evaluated on the GPU, if the
+    /// system has one (lane GPU7).
+    voigt: Option<VoigtPlan>,
     /// Working memory.
     fibre_law: Vec<f64>,
     prony_fibre: Vec<f64>,
@@ -616,11 +642,13 @@ impl DeviceSystem {
             .refs
             .len();
         let prony = prony_plan(system)?.map(|(plan, _)| plan);
+        let voigt = voigt_plan(system)?.map(|(plan, _)| plan);
         Ok(Self {
             owner: next_owner(),
             mesh,
             pattern: None,
             prony,
+            voigt,
             reduced: Vec::new(),
             scratch: None,
             fibre_law: vec![0.0; 24 * count],
@@ -747,6 +775,7 @@ impl Mesh {
             vector_count,
             plan_owner: 0,
             prony_owner: 0,
+            voigt_owner: 0,
             contact_owner: 0,
             contact_pattern_owner: 0,
             laws_on_device,
@@ -911,6 +940,30 @@ impl DeviceSystem {
             }
             mesh.prony_owner = self.owner;
         }
+        if mesh.voigt_owner != self.owner {
+            let count = mesh.bricks.brick_count();
+            let nodes = 3 * x.len();
+            match voigt_plan(system)? {
+                Some((_, laws)) => mesh.bricks.set_voigt(
+                    &laws.viscosity,
+                    &laws.volumes,
+                    &laws.rates,
+                    &laws.shifts,
+                    &laws.start,
+                    laws.geometric,
+                ),
+                None => mesh.bricks.set_voigt(
+                    &vec![0.0; count],
+                    &vec![0.0; 8 * count],
+                    &vec![0.0; 8 * count],
+                    &vec![0.0; 72 * count],
+                    &vec![0.0; nodes],
+                    false,
+                ),
+            }
+            .map_err(|error| error.to_string())?;
+            mesh.voigt_owner = self.owner;
+        }
         if with_stiffness {
             let started = Instant::now();
             self.ensure_plan(system, mesh)?;
@@ -1071,9 +1124,46 @@ impl DeviceSystem {
         // The bricks' forces summed into the nodes' on the device (lane
         // GPU3; the host's sums, bit for bit); each brick's volume
         // derivative only for the aggregates' vectors of the stiffness.
+        // Lane GPU7: the Prony term's scaled fibre laws on the host before
+        // the bricks are launched, so that the Prony laws follow the bricks
+        // (and, for the positive stiffness, the bricks' positive part) on
+        // the device's stream while the host makes the contact plan, as
+        // they followed them after it before.
+        if let Some(plan) = &self.prony {
+            let host = Instant::now();
+            let Some(term) = system
+                .terms
+                .get(plan.term)
+                .and_then(|term| term.viscoelastic())
+            else {
+                return Err("the Prony term went missing".into());
+            };
+            prony_fibre_responses(term, plan, &stretch, &mut self.prony_fibre);
+            HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        }
         mesh.bricks
             .launch_respond_summed(fibre_law, &self.coefficients, with_stiffness)
             .map_err(|error| error.to_string())?;
+        // The positive stiffness: each brick's negative curvature removed
+        // (`Solid::respond` and `Solid::add_responses` with
+        // `Curvature::Positive`).
+        if positive {
+            mesh.bricks.positive().map_err(|error| error.to_string())?;
+        }
+        // The Prony laws' bricks, after the bricks' own (they add to their
+        // blocks).
+        if self.prony.is_some() {
+            mesh.bricks
+                .launch_prony(&self.prony_fibre, with_stiffness, positive)
+                .map_err(|error| error.to_string())?;
+        }
+        // Lane GPU7: the viscosity's bricks, after the Prony laws' (they add
+        // to the same blocks).
+        if self.voigt.is_some() {
+            mesh.bricks
+                .launch_voigt(with_stiffness, curvature == super::Curvature::Exact)
+                .map_err(|error| error.to_string())?;
+        }
         // Lane GPU6: the contact plan on the host while the device forms
         // the bricks' responses (the stream orders the contact forces after
         // them; nothing here reads the responses).
@@ -1133,32 +1223,38 @@ impl DeviceSystem {
         if node_forces.len() != 3 * x.len() {
             return Err("the device's node forces have another length".into());
         }
-        // The positive stiffness: each brick's negative curvature removed
-        // (`Solid::respond` and `Solid::add_responses` with
-        // `Curvature::Positive`).
-        if positive {
-            mesh.bricks.positive().map_err(|error| error.to_string())?;
-        }
-        // The Prony laws' bricks, after the bricks' own (they add to their
-        // blocks).
+        // The Prony laws' energies and forces, launched above.
         let prony = match &self.prony {
+            Some(_) => {
+                let out = mesh
+                    .bricks
+                    .fetch_prony()
+                    .map_err(|error| error.to_string())?;
+                Some((out.energy.to_vec(), out.gradient.to_vec()))
+            }
+            None => None,
+        };
+        // The viscosity's energies and forces; a brick whose start shape is
+        // inverted at a point is reported as the CPU's term reports it.
+        let voigt = match &self.voigt {
             Some(plan) => {
-                let host = Instant::now();
-                let Some(term) = system
-                    .terms
-                    .get(plan.term)
-                    .and_then(|term| term.viscoelastic())
-                else {
-                    return Err("the Prony term went missing".into());
-                };
-                prony_fibre_responses(term, plan, &stretch, &mut self.prony_fibre);
-                HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
-                let out = if positive {
-                    mesh.bricks.prony_positive(&self.prony_fibre)
-                } else {
-                    mesh.bricks.prony(&self.prony_fibre, with_stiffness)
+                let out = mesh
+                    .bricks
+                    .fetch_voigt()
+                    .map_err(|error| error.to_string())?;
+                if out.first_inverted.is_some() {
+                    let Some(term) = system.terms.get(plan.term) else {
+                        return Err("the viscous term went missing".into());
+                    };
+                    let mut scratch = vec![Vector3::zeros(); x.len()];
+                    return match term.accumulate(x, &mut scratch, None, curvature) {
+                        Err(error) => Ok(Err(error)),
+                        Ok(_) => {
+                            Err("the device found an inverted start shape the CPU does not".into())
+                        }
+                    };
                 }
-                .map_err(|error| error.to_string())?;
+                VOIGT_EVALUATIONS.fetch_add(1, Ordering::Relaxed);
                 Some((out.energy.to_vec(), out.gradient.to_vec()))
             }
             None => None,
@@ -1215,9 +1311,11 @@ impl DeviceSystem {
         // The other terms, as on the CPU, in groups side by side; the
         // Prony term's sums from the GPU in its place among them.
         let prony_term = self.prony.as_ref().map(|plan| plan.term);
+        let voigt_term = self.voigt.as_ref().map(|plan| plan.term);
         let on_device: Vec<bool> = (0..system.terms.len())
             .map(|index| {
                 Some(index) == prony_term
+                    || Some(index) == voigt_term
                     || self
                         .contacts
                         .as_ref()
@@ -1239,6 +1337,15 @@ impl DeviceSystem {
                         return Err("the Prony term went missing".into());
                     };
                     energy += prony_sums(term, plan, prony_energy, prony_gradient, &mut gradient);
+                }
+                continue;
+            }
+            if Some(index) == voigt_term {
+                if let (Some(plan), Some((voigt_energy, voigt_gradient))) = (&self.voigt, &voigt) {
+                    let Some(term) = system.terms.get(index).and_then(|term| term.voigt()) else {
+                        return Err("the viscous term went missing".into());
+                    };
+                    energy += voigt_sums(term, plan, voigt_energy, voigt_gradient, &mut gradient);
                 }
                 continue;
             }
@@ -2357,6 +2464,150 @@ fn prony_fibre_responses(
             }
         }
     }
+}
+
+/// The system's Kelvin–Voigt viscosity term on the device (lane GPU7): its
+/// index among the system's terms, and each of its bodies' system index
+/// and first brick.
+struct VoigtPlan {
+    term: usize,
+    bodies: Vec<(usize, usize)>,
+}
+
+/// The viscosity's data for [`biomech_cuda::Bricks::set_voigt`], over
+/// every brick of the system.
+struct VoigtLaws {
+    viscosity: Vec<f64>,
+    volumes: Vec<f64>,
+    rates: Vec<f64>,
+    shifts: Vec<f64>,
+    start: Vec<f64>,
+    geometric: bool,
+}
+
+/// `KENOMA_CUDA_VOIGT=off` keeps the viscosity on the host (lane GPU7).
+pub(super) const VOIGT_VARIABLE: &str = "KENOMA_CUDA_VOIGT";
+
+fn voigt_wanted() -> bool {
+    static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WANTED.get_or_init(|| {
+        !std::env::var(VOIGT_VARIABLE).is_ok_and(|value| value.trim().eq_ignore_ascii_case("off"))
+    })
+}
+
+/// The system's one viscosity term as the device takes it, or `None` (no
+/// such term, more than one, `KENOMA_CUDA_VOIGT=off`, or data the CPU's
+/// term would report as wrong, which it then reports).
+fn voigt_plan(system: &System<'_>) -> Result<Option<(VoigtPlan, VoigtLaws)>, String> {
+    if !voigt_wanted() {
+        return Ok(None);
+    }
+    let found: Vec<(usize, &super::super::viscosity::Voigt<'_>)> = system
+        .terms
+        .iter()
+        .enumerate()
+        .filter_map(|(index, term)| term.voigt().map(|term| (index, term)))
+        .collect();
+    let [(index, term)] = found.as_slice() else {
+        return Ok(None);
+    };
+    if term.start.len() != system.node_count()
+        || !(term.time_step.is_finite() && term.time_step > 0.0)
+    {
+        return Ok(None);
+    }
+    let count: usize = system
+        .bodies
+        .iter()
+        .map(|body| body.solid.elements().len())
+        .sum();
+    let mut laws = VoigtLaws {
+        viscosity: vec![0.0; count],
+        volumes: vec![0.0; 8 * count],
+        rates: vec![0.0; 8 * count],
+        shifts: vec![0.0; 72 * count],
+        start: term.start.iter().flat_map(|p| [p.x, p.y, p.z]).collect(),
+        geometric: term.geometric,
+    };
+    let mut firsts = Vec::with_capacity(system.bodies.len());
+    let mut first = 0;
+    for body in &system.bodies {
+        firsts.push(first);
+        first += body.solid.elements().len();
+    }
+    let mut bodies = Vec::new();
+    for part in &term.bodies {
+        let Some(body) = system
+            .bodies
+            .iter()
+            .position(|body| body.offset == part.offset && std::ptr::eq(body.solid, part.solid))
+        else {
+            return Ok(None);
+        };
+        let elements = part.solid.elements();
+        if part.viscosities.len() != elements.len()
+            || part
+                .rates
+                .is_some_and(|rates| rates.len() != elements.len())
+        {
+            return Ok(None);
+        }
+        let start = firsts[body];
+        bodies.push((body, start));
+        for index in 0..elements.len() {
+            let viscosity = part.viscosities[index];
+            if viscosity == 0.0 {
+                continue;
+            }
+            let at = start + index;
+            laws.viscosity[at] = viscosity;
+            laws.volumes[8 * at..8 * at + 8].copy_from_slice(&part.solid.point_volumes(index));
+            for (g, (k, shift)) in term.point_rates(part, index).into_iter().enumerate() {
+                let p = 8 * at + g;
+                laws.rates[p] = k;
+                for row in 0..3 {
+                    for column in 0..3 {
+                        laws.shifts[9 * p + 3 * row + column] = shift[(row, column)];
+                    }
+                }
+            }
+        }
+    }
+    Ok(Some((
+        VoigtPlan {
+            term: *index,
+            bodies,
+        },
+        laws,
+    )))
+}
+
+/// Adds the viscosity's forces to `gradient` from each brick's (as the
+/// CPU's term adds them: body by body, brick by brick) and returns its
+/// energy.
+fn voigt_sums(
+    term: &super::super::viscosity::Voigt<'_>,
+    plan: &VoigtPlan,
+    energies: &[f64],
+    forces: &[f64],
+    gradient: &mut [Vector3<f64>],
+) -> f64 {
+    let mut energy = 0.0;
+    for (part, &(_, start)) in term.bodies.iter().zip(&plan.bodies) {
+        for (index, element) in part.solid.elements().iter().enumerate() {
+            if part.viscosities[index] == 0.0 {
+                continue;
+            }
+            let at = start + index;
+            energy += energies[at];
+            for (a, &node) in element.nodes.iter().enumerate() {
+                let place = 24 * at + 3 * a;
+                gradient[node + part.offset] +=
+                    Vector3::new(forces[place], forces[place + 1], forces[place + 2]);
+            }
+        }
+    }
+    energy
 }
 
 /// Adds the Prony term's forces to `gradient` from each brick's (as the

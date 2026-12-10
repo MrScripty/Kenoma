@@ -833,6 +833,7 @@ impl ContactState {
         if self.obstacle_count > 0 {
             let count = to_i32("obstacle items", self.obstacle_count)?;
             let exact = i32::from(exact);
+            let mark = super::clock::start(stream);
             let mut launch = stream.launch_builder(&kernels.obstacle_items);
             launch
                 .arg(&count)
@@ -870,7 +871,9 @@ impl ContactState {
             // node); it writes its own entry of each output, allocated with
             // 1, 1, 1, 3, 9 and 1 per item in `set`.
             unsafe { launch.launch(spread(self.obstacle_count)?) }.map_err(driver)?;
+            super::clock::stop(stream, "obstacle_items", mark);
             let terms = to_i32("obstacle terms", self.obstacle_terms)?;
+            let mark = super::clock::start(stream);
             let mut launch = stream.launch_builder(&kernels.obstacle_energies);
             launch
                 .arg(&terms)
@@ -883,9 +886,11 @@ impl ContactState {
             // `set`) and their kinds and energies (one per item), and writes
             // its own energy (`energies` holds one per term).
             unsafe { launch.launch(spread(self.obstacle_terms)?) }.map_err(driver)?;
+            super::clock::stop(stream, "obstacle_energies", mark);
         }
         if self.plane_count > 0 {
             let count = to_i32("planes", self.plane_count)?;
+            let mark = super::clock::start(stream);
             let mut launch = stream.launch_builder(&kernels.plane_items);
             launch
                 .arg(&count)
@@ -917,8 +922,10 @@ impl ContactState {
             // node count); it writes its own entry of each output (one per
             // plane, allocated in `set`).
             unsafe { launch.launch(spread(self.plane_count)?) }.map_err(driver)?;
+            super::clock::stop(stream, "plane_items", mark);
             let terms = to_i32("mesh terms", self.mesh_terms)?;
             let mut energies = self.energies.slice_mut(self.obstacle_terms..);
+            let mark = super::clock::start(stream);
             let mut launch = stream.launch_builder(&kernels.plane_energies);
             launch
                 .arg(&terms)
@@ -933,6 +940,7 @@ impl ContactState {
             // writes its own energy in the part of `energies` after the
             // obstacle terms' (one per mesh term).
             unsafe { launch.launch(spread(self.mesh_terms)?) }.map_err(driver)?;
+            super::clock::stop(stream, "plane_energies", mark);
         } else if self.mesh_terms > 0 {
             // Mesh terms without planes: their constants alone.
             let constants: Vec<f64> = self
@@ -950,6 +958,7 @@ impl ContactState {
             let count = to_i32("tethered points", self.tether_count)?;
             let first = to_u32("obstacle items", self.obstacle_count)?;
             let exact_flag = i32::from(exact);
+            let mark = super::clock::start(stream);
             let mut launch = stream.launch_builder(&kernels.tether_items);
             launch
                 .arg(&count)
@@ -985,10 +994,12 @@ impl ContactState {
             // and 9 per obstacle item and tethered point, allocated in
             // `set`).
             unsafe { launch.launch(spread(self.tether_count)?) }.map_err(driver)?;
+            super::clock::stop(stream, "tether_items", mark);
             let terms = to_i32("tether terms", self.tether_terms)?;
             let mut energies = self
                 .energies
                 .slice_mut(self.obstacle_terms + self.mesh_terms..);
+            let mark = super::clock::start(stream);
             let mut launch = stream.launch_builder(&kernels.tether_energies);
             launch
                 .arg(&terms)
@@ -1001,6 +1012,7 @@ impl ContactState {
             // energy in the part of `energies` after the obstacle and mesh
             // terms' (one per tether term).
             unsafe { launch.launch(spread(self.tether_terms)?) }.map_err(driver)?;
+            super::clock::stop(stream, "tether_energies", mark);
         } else if self.tether_terms > 0 {
             let zeros = vec![0.0; self.tether_terms];
             let mut energies = self
@@ -1243,6 +1255,7 @@ impl ContactState {
         room(stream, &mut self.forces, 3 * rows)?;
         let count = to_i32("force rows", rows)?;
         let obstacle_count = to_u32("point-like items", self.obstacle_count + self.tether_count)?;
+        let mark = super::clock::start(stream);
         let mut launch = stream.launch_builder(&kernels.contact_forces);
         launch
             .arg(&count)
@@ -1265,6 +1278,7 @@ impl ContactState {
         // pull (3 per obstacle item) or pressure and area (per plane), and
         // writes its own 3 values of `forces` (3 per row, allocated above).
         unsafe { launch.launch(spread(rows)?) }.map_err(driver)?;
+        super::clock::stop(stream, "contact_forces", mark);
         stream
             .memcpy_dtoh(&self.forces.slice(0..3 * rows), &mut self.host_forces)
             .map_err(driver)?;
@@ -1287,6 +1301,7 @@ impl ContactState {
         if outside > 0 {
             room(stream, &mut self.outside_values, 9 * outside)?;
             let count = to_i32("contact blocks outside the pattern", outside)?;
+            let mark = super::clock::start(stream);
             let mut launch = stream.launch_builder(&kernels.gather_blocks);
             launch
                 .arg(&count)
@@ -1298,6 +1313,7 @@ impl ContactState {
             // that block of `inside_values` (9 per column), and writes its
             // own 9 entries of `outside_values` (allocated above).
             unsafe { launch.launch(spread(9 * outside)?) }.map_err(driver)?;
+            super::clock::stop(stream, "gather_blocks", mark);
             self.host_outside_values.resize(9 * outside, 0.0);
             stream
                 .memcpy_dtoh(
@@ -1360,6 +1376,7 @@ impl ContactState {
                 host
             };
             let count_i32 = to_i32("blocks outside the pattern", count)?;
+            let mark = super::clock::start(stream);
             let mut launch = stream.launch_builder(&kernels.merge_outside);
             launch
                 .arg(&count_i32)
@@ -1379,6 +1396,7 @@ impl ContactState {
             // whose 9 values lie in `inside_values` (9 per column); it writes
             // its own 9 entries of `values` (`9 × count`, allocated above).
             unsafe { launch.launch(spread(9 * count)?) }.map_err(driver)?;
+            super::clock::stop(stream, "merge_outside", mark);
         }
         // The buffer is written only here (`outside`'s module invariants).
         stream.synchronize().map_err(driver)?;
@@ -1430,6 +1448,7 @@ impl ContactState {
         let count = to_i32("contact blocks", total)?;
         let rows_i32 = to_i32("block rows", rows)?;
         let obstacle_count = to_u32("point-like items", self.obstacle_count + self.tether_count)?;
+        let mark = super::clock::start(stream);
         let mut launch = stream.launch_builder(&kernels.contact_blocks);
         launch
             .arg(&count)
@@ -1460,6 +1479,7 @@ impl ContactState {
         // item) or their planes' term, area and penalty; it writes only its
         // own block of `inside_values` (9 per column, allocated above).
         unsafe { launch.launch(spread(total)?) }.map_err(driver)?;
+        super::clock::stop(stream, "contact_blocks", mark);
         stream.synchronize().map_err(driver)?;
         record(0, started);
         self.pending = total;
