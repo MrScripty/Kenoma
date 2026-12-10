@@ -362,6 +362,7 @@ impl<T: DeviceRepr + ValidAsZeroBits + Clone + PartialEq> Mirror<T> {
     }
 
     /// Copies `values` when they differ from the last; whether they did.
+    #[track_caller]
     fn set(&mut self, stream: &Arc<CudaStream>, values: &[T]) -> Result<bool, CudaError> {
         if self.host.as_slice() == values {
             return Ok(false);

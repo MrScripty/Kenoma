@@ -321,6 +321,24 @@ pub(in super::super) fn work() -> String {
             .collect();
         format!("{line}\ndevice kernels (own time): {}", list.join(", "))
     };
+    // Lane GPU8: the counted copies by their place in the source, when
+    // `KENOMA_CUDA_COPY_PROFILE=1`.
+    let sites = biomech_cuda::copy_sites();
+    let line = if sites.is_empty() {
+        line
+    } else {
+        let list: Vec<String> = sites
+            .iter()
+            .map(|(place, up, copies, bytes)| {
+                let way = if *up { "up" } else { "back" };
+                format!(
+                    "{place} {way} {copies} copies {:.1} MB",
+                    *bytes as f64 * 1e-6
+                )
+            })
+            .collect();
+        format!("{line}\ncopies by place: {}", list.join(", "))
+    };
     if terms.is_empty() {
         line
     } else {

@@ -53,7 +53,7 @@ pub use gpu::{brick_form, set_brick_form, BrickForm, Viscous, BRICK_FORM_VARIABL
 pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FIBRE_PARAMETERS};
 #[cfg(feature = "cuda")]
 pub use gpu::{
-    device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,
+    copy_sites, device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,
 };
 /// A matrix kept on the device between its assembly and its factorisations
 /// (lane GPU3; only with the `cuda` feature).
@@ -75,8 +75,8 @@ pub use gpu::{DeviceOutside, OutsidePlaces, OutsidePlan};
 mod stub;
 #[cfg(not(feature = "cuda"))]
 pub use stub::{
-    device, mixed_counts, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky,
-    Timings,
+    copy_sites, device, mixed_counts, timings, transfer_bytes, Device, Factor, ShiftBase,
+    SparseCholesky, Timings,
 };
 
 /// What the mixed-precision refinement did so far in this process (lane

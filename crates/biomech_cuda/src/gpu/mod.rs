@@ -70,19 +70,80 @@ pub(crate) fn compressed_rows<T: Copy + Default>(
 }
 
 /// Counts `count` values of `T` copied to the device.
+#[track_caller]
 pub(crate) fn sent<T>(count: usize) {
-    BYTES_UP.fetch_add(
-        (count * std::mem::size_of::<T>()) as u64,
-        std::sync::atomic::Ordering::Relaxed,
-    );
+    let bytes = (count * std::mem::size_of::<T>()) as u64;
+    BYTES_UP.fetch_add(bytes, std::sync::atomic::Ordering::Relaxed);
+    copy_sites::record(std::panic::Location::caller(), true, bytes);
 }
 
 /// Counts `count` values of `T` copied back to the host.
+#[track_caller]
 pub(crate) fn fetched<T>(count: usize) {
-    BYTES_DOWN.fetch_add(
-        (count * std::mem::size_of::<T>()) as u64,
-        std::sync::atomic::Ordering::Relaxed,
-    );
+    let bytes = (count * std::mem::size_of::<T>()) as u64;
+    BYTES_DOWN.fetch_add(bytes, std::sync::atomic::Ordering::Relaxed);
+    copy_sites::record(std::panic::Location::caller(), false, bytes);
+}
+
+/// Lane GPU8: the copies counted by [`sent`] and [`fetched`], by the place
+/// in the source that makes them, when `KENOMA_CUDA_COPY_PROFILE=1`
+/// ([`copy_sites`]). Counting changes no result.
+mod copy_sites {
+    use std::collections::BTreeMap;
+    use std::panic::Location;
+    use std::sync::{Mutex, OnceLock};
+
+    /// (file, line, to the device) → (copies, bytes).
+    type Sites = BTreeMap<(&'static str, u32, bool), (u64, u64)>;
+
+    fn sites() -> Option<&'static Mutex<Sites>> {
+        static SITES: OnceLock<Option<Mutex<Sites>>> = OnceLock::new();
+        SITES
+            .get_or_init(|| {
+                let wanted = std::env::var("KENOMA_CUDA_COPY_PROFILE")
+                    .is_ok_and(|value| matches!(value.trim(), "1" | "on" | "yes"));
+                wanted.then(|| Mutex::new(BTreeMap::new()))
+            })
+            .as_ref()
+    }
+
+    pub(super) fn record(place: &'static Location<'static>, up: bool, bytes: u64) {
+        let Some(sites) = sites() else {
+            return;
+        };
+        if let Ok(mut sites) = sites.lock() {
+            let entry = sites
+                .entry((place.file(), place.line(), up))
+                .or_insert((0, 0));
+            entry.0 += 1;
+            entry.1 += bytes;
+        }
+    }
+
+    pub(super) fn list() -> Vec<(String, bool, u64, u64)> {
+        let Some(sites) = sites() else {
+            return Vec::new();
+        };
+        let Ok(sites) = sites.lock() else {
+            return Vec::new();
+        };
+        let mut list: Vec<(String, bool, u64, u64)> = sites
+            .iter()
+            .map(|(&(file, line, up), &(copies, bytes))| {
+                let file = file.rsplit('/').next().unwrap_or(file);
+                (format!("{file}:{line}"), up, copies, bytes)
+            })
+            .collect();
+        list.sort_by(|a, b| b.3.cmp(&a.3));
+        list
+    }
+}
+
+/// The counted copies by their place in the source: (place, to the device,
+/// copies, bytes), the most bytes first; empty unless
+/// `KENOMA_CUDA_COPY_PROFILE=1` (lane GPU8).
+pub fn copy_sites() -> Vec<(String, bool, u64, u64)> {
+    copy_sites::list()
 }
 
 /// Bytes the back end has copied so far in this process: to the device,

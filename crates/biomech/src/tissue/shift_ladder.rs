@@ -106,15 +106,19 @@ pub(super) fn search<F: Solves, P: Solves>(
     mode: &mut LowestMode,
     held: &[Held],
     rhs: &[Vector3<f64>],
-    multiply: impl FnMut(&[Vector3<f64>]) -> Vec<Vector3<f64>>,
+    mut multiply: impl FnMut(&[Vector3<f64>]) -> Vec<Vector3<f64>>,
     preconditioner: Option<&P>,
     mut largest_diagonal: impl FnMut() -> f64,
     mut attempt: impl FnMut(f64) -> Option<F>,
 ) -> Option<Found<F>> {
-    let bound = lowest_bound(mode, held, multiply, preconditioner);
+    // Lane GPU8's diagnostic trace (`KENOMA_SHIFT_TRACE`): the mode before
+    // this search's steps, for the trace's own longer estimates.
+    let traced = trace::wanted().then(|| mode.clone());
+    let (bound, steps) = lowest_bound(mode, held, &mut multiply, preconditioner, STEPS, true);
+    let mut diagonal = None;
     let first = match bound {
         Some(bound) if bound < 0.0 => {
-            let diagonal = largest_diagonal();
+            let diagonal = *diagonal.get_or_insert_with(&mut largest_diagonal);
             sizes
                 .iter()
                 .take_while(|&&size| {
@@ -125,6 +129,8 @@ pub(super) fn search<F: Solves, P: Solves>(
         _ => 0,
     };
     counters::add(Counter::ShiftsRuledOut, first as u64);
+    let mut found = None;
+    let mut failed = 0;
     for (rung, &size) in sizes.iter().enumerate().skip(first) {
         counters::count(Counter::ShiftedAttempts);
         let tried = attempt(size).and_then(|factor| {
@@ -134,12 +140,87 @@ pub(super) fn search<F: Solves, P: Solves>(
         match tried {
             Some((factor, step)) => {
                 counters::count(Counter::ShiftedSteps);
-                return Some(Found { rung, step, factor });
+                found = Some(Found { rung, step, factor });
+                break;
             }
-            None => counters::count(Counter::ShiftedFailures),
+            None => {
+                counters::count(Counter::ShiftedFailures);
+                failed += 1;
+            }
         }
     }
-    None
+    if let Some(mut start) = traced {
+        // Longer estimates, from the same start and from the fixed
+        // pseudo-random one, for the trace only.
+        let (longer, _) = lowest_bound(
+            &mut start,
+            held,
+            &mut multiply,
+            preconditioner,
+            TRACE_STEPS,
+            false,
+        );
+        let mut fresh = LowestMode::default();
+        let (random, _) = lowest_bound(
+            &mut fresh,
+            held,
+            &mut multiply,
+            preconditioner,
+            TRACE_STEPS,
+            false,
+        );
+        let show = |value: Option<f64>| value.map_or("none".to_owned(), |v| format!("{v:.6e}"));
+        trace::line(&format!(
+            "ladder first_rung {:.6e} bound {} steps {steps} diagonal {} ruled {first} \
+             failed {failed} rung {} longer {} random {}",
+            sizes.first().copied().unwrap_or(0.0),
+            show(bound),
+            show(diagonal),
+            found
+                .as_ref()
+                .map_or("none".to_owned(), |found: &Found<F>| found.rung.to_string()),
+            show(longer),
+            show(random),
+        ));
+    }
+    found
+}
+
+/// LOBPCG steps of the trace's longer estimates.
+const TRACE_STEPS: usize = 40;
+
+/// Lane GPU8's trace of each ladder search, written to the file
+/// `KENOMA_SHIFT_TRACE` names. A diagnostic: its longer estimates add
+/// products and solves (counted with the bound's), so a traced run's counts
+/// are not the plain run's, though its path is.
+mod trace {
+    use std::io::Write;
+    use std::sync::{Mutex, OnceLock};
+
+    fn file() -> &'static Option<Mutex<std::fs::File>> {
+        static FILE: OnceLock<Option<Mutex<std::fs::File>>> = OnceLock::new();
+        FILE.get_or_init(|| {
+            let path = std::env::var_os("KENOMA_SHIFT_TRACE")?;
+            std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(path)
+                .ok()
+                .map(Mutex::new)
+        })
+    }
+
+    pub(super) fn wanted() -> bool {
+        file().is_some()
+    }
+
+    pub(super) fn line(text: &str) {
+        if let Some(file) = file() {
+            if let Ok(mut file) = file.lock() {
+                let _ = writeln!(file, "{text}");
+            }
+        }
+    }
 }
 
 /// Sum of products over every coordinate (the held ones are zero).
@@ -190,12 +271,39 @@ fn combine(weights: &[f64], vectors: &[&[Vector3<f64>]], length: usize) -> Vec<V
 /// steps from `mode`'s vector (or a fixed pseudo-random one): the lowest
 /// quotient met, each from its vector and that vector's product (one
 /// product with the stiffness and one solve a step). `mode` keeps the
-/// vector. `None` when no quotient can be formed.
+/// vector. `None` when no quotient can be formed. At most `most_steps`
+/// steps, fewer when `settle` and the quotient settles; with the steps
+/// taken.
 fn lowest_bound<P: Solves>(
     mode: &mut LowestMode,
     held: &[Held],
-    mut multiply: impl FnMut(&[Vector3<f64>]) -> Nodes,
+    multiply: &mut impl FnMut(&[Vector3<f64>]) -> Nodes,
     preconditioner: Option<&P>,
+    most_steps: usize,
+    settle: bool,
+) -> (Option<f64>, usize) {
+    let mut taken = 0;
+    let bound = lowest_bound_steps(
+        mode,
+        held,
+        multiply,
+        preconditioner,
+        most_steps,
+        settle,
+        &mut taken,
+    );
+    (bound, taken)
+}
+
+/// [`lowest_bound`]'s work, counting its steps in `taken`.
+fn lowest_bound_steps<P: Solves>(
+    mode: &mut LowestMode,
+    held: &[Held],
+    multiply: &mut impl FnMut(&[Vector3<f64>]) -> Nodes,
+    preconditioner: Option<&P>,
+    most_steps: usize,
+    settle: bool,
+    taken: &mut usize,
 ) -> Option<f64> {
     let length = held.len();
     let mut start = if mode.vector.len() == length {
@@ -236,7 +344,8 @@ fn lowest_bound<P: Solves>(
     let mut best = (rho, x.clone());
     // The last step's direction and its product with the stiffness.
     let mut previous: Option<(Nodes, Nodes)> = None;
-    for _ in 0..STEPS {
+    for _ in 0..most_steps {
+        *taken += 1;
         let mut residual: Vec<Vector3<f64>> = kx.iter().zip(&x).map(|(k, x)| k - x * rho).collect();
         mask(&mut residual, held);
         let mut w = match preconditioner {
@@ -333,7 +442,7 @@ fn lowest_bound<P: Solves>(
             best = (rho, x.clone());
         }
         previous = Some((direction, direction_k));
-        if change <= SETTLED * rho.abs() {
+        if settle && change <= SETTLED * rho.abs() {
             break;
         }
     }
@@ -481,7 +590,15 @@ mod tests {
         let mut mode = LowestMode::default();
         let mut bounds = Vec::new();
         for _ in 0..6 {
-            let Some(bound) = lowest_bound(&mut mode, &held, |x| k.multiply(x), Some(&shifted))
+            let Some(bound) = lowest_bound(
+                &mut mode,
+                &held,
+                &mut |x: &[Vector3<f64>]| k.multiply(x),
+                Some(&shifted),
+                STEPS,
+                true,
+            )
+            .0
             else {
                 panic!("the bound is found");
             };

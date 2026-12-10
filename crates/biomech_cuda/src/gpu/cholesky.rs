@@ -35,6 +35,8 @@ static FACTORISATIONS: AtomicU64 = AtomicU64::new(0);
 static SOLVES: AtomicU64 = AtomicU64::new(0);
 static BASES: AtomicU64 = AtomicU64::new(0);
 static BASE_NANOS: AtomicU64 = AtomicU64::new(0);
+static FAILED: AtomicU64 = AtomicU64::new(0);
+static FAILED_NANOS: AtomicU64 = AtomicU64::new(0);
 
 /// The work done by the GPU solver so far in this process: counts and the
 /// wall time of each phase, including the copies to and from the device.
@@ -50,6 +52,10 @@ pub struct Timings {
     /// time their copies took.
     pub shift_bases: u64,
     pub shift_base_nanos: u64,
+    /// Factorisations that found a pivot not positive, and their time
+    /// (lane GPU8; part of the counts and times above).
+    pub failed_factorisations: u64,
+    pub failed_factorisation_nanos: u64,
 }
 
 /// The GPU solver's work so far in this process.
@@ -64,6 +70,8 @@ pub fn timings() -> Timings {
         solve_nanos: read(&SOLVE_NANOS),
         shift_bases: read(&BASES),
         shift_base_nanos: read(&BASE_NANOS),
+        failed_factorisations: read(&FAILED),
+        failed_factorisation_nanos: read(&FAILED_NANOS),
     }
 }
 
@@ -637,6 +645,8 @@ impl SparseCholesky {
         FACTORISATIONS.fetch_add(1, Ordering::Relaxed);
         add_time(&FACTOR_NANOS, started);
         if info != 0 {
+            FAILED.fetch_add(1, Ordering::Relaxed);
+            add_time(&FAILED_NANOS, started);
             return Ok(None);
         }
         Ok(Some(Factor {

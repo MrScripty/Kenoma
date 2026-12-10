@@ -49,9 +49,16 @@ pub(crate) enum Phase {
     /// Inside the device's preparation, the host's plan of the pressing
     /// contact items (`HostContacts::plan`).
     ContactPlan,
+    /// Inside the held planes and the pressure updates (lane GPU8): the
+    /// groups' contact terms and systems built.
+    UpdateTerms,
+    /// Inside them: the groups' energies evaluated before and after.
+    UpdateEnergies,
+    /// Inside them: the contact terms' gaps read and their planes frozen.
+    UpdateGaps,
 }
 
-const PHASES: usize = 9;
+const PHASES: usize = 12;
 
 const NAMES: [&str; PHASES] = [
     "planes",
@@ -63,6 +70,9 @@ const NAMES: [&str; PHASES] = [
     "device prepare",
     "device sums",
     "contact plans",
+    "update terms",
+    "update energies",
+    "update gaps",
 ];
 
 static NANOS: [AtomicU64; PHASES] = [const { AtomicU64::new(0) }; PHASES];

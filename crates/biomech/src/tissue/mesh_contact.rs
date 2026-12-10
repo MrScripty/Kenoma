@@ -526,19 +526,35 @@ impl MeshContact<'_> {
         let Some(placed) = self.other.place(x) else {
             return Ok(Vec::new());
         };
-        Ok(self
+        let read = |(index, point): (usize, &SamplePoint)| {
+            self.signed(&placed, &point.position(x))
+                .map(|(value, normal, triangle, weights)| {
+                    (index, index, value + offset, normal, triangle, weights)
+                })
+        };
+        // Lane GPU8: each point's closest place on B is found apart from
+        // the others (on several threads with the `parallel` feature), and
+        // the readings kept in the points' order: the same list either way.
+        #[cfg(feature = "parallel")]
+        let readings = {
+            use rayon::prelude::*;
+            self.surface
+                .points
+                .par_iter()
+                .enumerate()
+                .with_min_len(READINGS_PER_TASK)
+                .filter_map(read)
+                .collect()
+        };
+        #[cfg(not(feature = "parallel"))]
+        let readings = self
             .surface
             .points
             .iter()
             .enumerate()
-            .filter_map(|(index, point)| {
-                self.signed(&placed, &point.position(x)).map(
-                    |(value, normal, triangle, weights)| {
-                        (index, index, value + offset, normal, triangle, weights)
-                    },
-                )
-            })
-            .collect())
+            .filter_map(read)
+            .collect();
+        Ok(readings)
     }
 
     fn hits(&self, x: &[Vector3<f64>], offset: f64) -> Result<Vec<Hit>, SolidError> {
@@ -655,6 +671,33 @@ impl MeshContact<'_> {
         x: &[Vector3<f64>],
         pressures: &[f64],
     ) -> Result<(Vec<HeldPlane>, Vec<f64>), SolidError> {
+        let readings = self.readings(x, 0.0, false)?;
+        Ok(self.freeze_read(&readings, pressures))
+    }
+
+    /// [`Self::gaps`] in shape `x`, with the readings of B's surface it was
+    /// read from, for [`Self::freeze_read`] in the same shape (lane GPU8: a
+    /// pressure update reads the surface once for both).
+    pub fn gaps_read(
+        &self,
+        x: &[Vector3<f64>],
+    ) -> Result<(Vec<Option<f64>>, Vec<Reading>), SolidError> {
+        let readings = self.readings(x, self.settings.offset, false)?;
+        let mut gaps = vec![None; self.surface.points.len()];
+        for (_, point, gap, ..) in &readings {
+            gaps[*point] = Some(*gap);
+        }
+        Ok((gaps, readings))
+    }
+
+    /// [`Self::freeze`] from readings of B's surface in the shape (their
+    /// gaps are not read, so any offset serves): the same planes and
+    /// pressures.
+    pub fn freeze_read(
+        &self,
+        readings: &[Reading],
+        pressures: &[f64],
+    ) -> (Vec<HeldPlane>, Vec<f64>) {
         let mut present: Vec<Vec<(FrozenPlane, f64)>> = vec![Vec::new(); self.surface.points.len()];
         if let Some(frozen) = self.frozen {
             for (held, pressure) in frozen.iter().zip(pressures) {
@@ -664,7 +707,7 @@ impl MeshContact<'_> {
             }
         }
         let (mut planes, mut carried) = (Vec::new(), Vec::new());
-        for (_, point, _, normal, triangle, weights) in self.readings(x, 0.0, false)? {
+        for &(_, point, _, normal, triangle, weights) in readings {
             let list = &present[point];
             let same = list
                 .iter()
@@ -691,7 +734,7 @@ impl MeshContact<'_> {
                 carried.push(*pressure);
             }
         }
-        Ok((planes, carried))
+        (planes, carried)
     }
 
     /// The penalty stiffness, in pascals per metre.

@@ -91,7 +91,7 @@ use super::semismooth::{ContactLabel, LiveMesh, LiveObstacle, Multipliers, Obser
 use super::solid::{Curvature, FibreHistory, NewtonOptions, NewtonReport, Solid, SolidError};
 use super::sparse::Held;
 use super::surface_contact::{CarriedSurface, SurfaceContact};
-use super::system::System;
+use super::system::{EnergyTerm, System};
 use super::tie::{Tie, TiedPoint};
 use super::viscosity::{
     advance_rates, DampingOptions, RateRule, StrainMotion, ViscousBody, ViscousStep, Voigt,
@@ -733,6 +733,51 @@ fn largest_move(starts: &[Vec<Vector3<f64>>], targets: &[Vec<(usize, Vector3<f64
 /// matrix it was made for, so the poisoning is ignored.
 fn lock(kept: &Mutex<Factorisation>) -> MutexGuard<'_, Factorisation> {
     kept.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Lane GPU8: whether a pressure update or new held planes measure the
+/// energy they change on the contact terms alone, the only terms they
+/// change, rather than on the whole system. The difference is the same but
+/// for rounding (the whole system's energy, about 10 J on the curl, cancels
+/// to about 10⁻¹⁵ J in the subtraction; the contact terms' own is more
+/// exact). On the CUDA back end it is the default: the whole system's
+/// energy there needs a new device system for each evaluation, about
+/// 86 ms each. `KENOMA_UPDATE_ENERGY=whole` keeps the whole system's; the
+/// CPU back end always does, so that its path and ledger stay those
+/// recorded.
+pub(crate) const UPDATE_ENERGY_VARIABLE: &str = "KENOMA_UPDATE_ENERGY";
+
+/// `work` done on each of `items` apart from the others (on several threads
+/// with the `parallel` feature), the results in the items' order (lane
+/// GPU8: the contact pairs' surfaces read in the pressure updates and for
+/// new held planes).
+fn each_apart<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync + Send) -> Vec<R> {
+    #[cfg(feature = "parallel")]
+    {
+        use rayon::prelude::*;
+        items.par_iter().map(work).collect()
+    }
+    #[cfg(not(feature = "parallel"))]
+    {
+        items.iter().map(work).collect()
+    }
+}
+
+fn update_energy_of_contact_alone() -> bool {
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    {
+        static ALONE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        super::backend::selected() == super::backend::SolverBackend::Cuda
+            && *ALONE.get_or_init(|| {
+                std::env::var(UPDATE_ENERGY_VARIABLE).map_or(true, |value| {
+                    !matches!(value.trim().to_ascii_lowercase().as_str(), "whole" | "full")
+                })
+            })
+    }
+    #[cfg(not(all(feature = "cuda", not(target_arch = "wasm32"))))]
+    {
+        false
+    }
 }
 
 /// The contact terms of one group, built for one pose.
@@ -1880,6 +1925,34 @@ impl CoupledTissue {
         })
     }
 
+    /// The stored energy of `group` in `shape` as a pressure update or new
+    /// held planes measure it ([`Self::augmentation_energy`] adds the change
+    /// they make): the whole system's, or on the CUDA back end
+    /// ([`update_energy_of_contact_alone`]) its contact terms' alone, the
+    /// only terms the update changes.
+    fn update_energy(
+        &self,
+        group: &Group,
+        terms: &GroupTerms<'_>,
+        activations: &[Vec<f64>],
+        histories: Option<&[FibreHistory]>,
+        shape: &[Vector3<f64>],
+    ) -> Result<f64, CoupledError> {
+        if update_energy_of_contact_alone() {
+            let mut gradient = vec![Vector3::zeros(); shape.len()];
+            let mut energy = 0.0;
+            for (_, _, term) in &terms.obstacle {
+                energy += term.accumulate(shape, &mut gradient, None, Curvature::Exact)?;
+            }
+            for (_, _, term) in &terms.body {
+                energy += term.accumulate(shape, &mut gradient, None, Curvature::Exact)?;
+            }
+            return Ok(energy);
+        }
+        let system = self.system(group, terms, activations, histories);
+        Ok(system.evaluate(shape, None, Curvature::Exact)?.energy)
+    }
+
     /// The system of `group`: its bodies, each over its own fibre history
     /// when a time step is being taken, and its contact terms.
     fn system<'a>(
@@ -2528,11 +2601,13 @@ impl CoupledTissue {
             };
             let mut before = 0.0;
             for (group, shape) in self.groups.iter().zip(&shapes) {
-                let terms = self.terms(group, kinematics)?;
-                let system = self.system(group, &terms, activations, histories);
-                before += system.evaluate(shape, None, Curvature::Exact)?.energy;
+                let terms =
+                    host_phases::timed(Phase::UpdateTerms, || self.terms(group, kinematics))?;
+                before += host_phases::timed(Phase::UpdateEnergies, || {
+                    self.update_energy(group, &terms, activations, histories, shape)
+                })?;
                 for (body, obstacle, term) in &terms.obstacle {
-                    let gaps = term.gaps(shape);
+                    let gaps = host_phases::timed(Phase::UpdateGaps, || term.gaps(shape));
                     let k = term.stiffness();
                     let new: Vec<f64> = gaps
                         .iter()
@@ -2564,7 +2639,24 @@ impl CoupledTissue {
                 }
                 // Paired bodies kept apart against each other's triangles
                 // carry pressures in the same way.
-                for (a, b, term) in &terms.body {
+                // Lane GPU8: each pair's surface read apart from the others
+                // (on several threads with the `parallel` feature), once for
+                // the gaps and the planes frozen below; the same values.
+                let pairs = &self.directed_pairs;
+                let read = host_phases::timed(Phase::UpdateGaps, || {
+                    each_apart(&terms.body, |(a, b, term)| {
+                        let PairTerm::Mesh(term) = term else {
+                            return None;
+                        };
+                        if !pairs.contains(&(*a, *b)) {
+                            return None;
+                        }
+                        Some(term.gaps_read(shape).and_then(|(gaps, readings)| {
+                            Ok((gaps, readings, term.held_gaps(shape)?))
+                        }))
+                    })
+                });
+                for ((a, b, term), read) in terms.body.iter().zip(read) {
                     let PairTerm::Mesh(term) = term else {
                         continue;
                     };
@@ -2575,11 +2667,13 @@ impl CoupledTissue {
                     else {
                         continue;
                     };
+                    let Some(read) = read else {
+                        continue;
+                    };
                     // Each point's new pressure is the one it pushed with in
                     // the balance found, against the plane it was held by;
                     // how deep it lies is read against the triangles.
-                    let gaps = term.gaps(shape)?;
-                    let held = term.held_gaps(shape)?;
+                    let (gaps, readings, held) = read?;
                     let k = term.stiffness();
                     let new: Vec<f64> = held
                         .iter()
@@ -2608,7 +2702,9 @@ impl CoupledTissue {
                         }
                     }
                     if self.pair_planes {
-                        let (planes, carried) = term.freeze(shape, &new)?;
+                        let (planes, carried) = host_phases::timed(Phase::UpdateGaps, || {
+                            term.freeze_read(&readings, &new)
+                        });
                         plane_updates.push((pair, planes));
                         pair_updates.push((pair, carried));
                     } else {
@@ -2653,9 +2749,11 @@ impl CoupledTissue {
             let after = host_phases::timed(Phase::PressureUpdates, || {
                 let mut after = 0.0;
                 for (group, shape) in self.groups.iter().zip(&shapes) {
-                    let terms = self.terms(group, kinematics)?;
-                    let system = self.system(group, &terms, activations, histories);
-                    after += system.evaluate(shape, None, Curvature::Exact)?.energy;
+                    let terms =
+                        host_phases::timed(Phase::UpdateTerms, || self.terms(group, kinematics))?;
+                    after += host_phases::timed(Phase::UpdateEnergies, || {
+                        self.update_energy(group, &terms, activations, histories, shape)
+                    })?;
                 }
                 Ok::<f64, CoupledError>(after)
             })?;
@@ -2726,20 +2824,24 @@ impl CoupledTissue {
         let mut before = 0.0;
         let mut planes = Vec::new();
         for (group, shape) in self.groups.iter().zip(shapes) {
-            let terms = self.terms(group, kinematics)?;
-            let system = self.system(group, &terms, activations, histories);
-            before += system.evaluate(shape, None, Curvature::Exact)?.energy;
-            for (a, b, term) in &terms.body {
-                let PairTerm::Mesh(term) = term else {
-                    continue;
-                };
-                if let Some(pair) = self
-                    .directed_pairs
-                    .iter()
-                    .position(|pair| pair == &(*a, *b))
-                {
-                    planes.push((pair, term.freeze(shape, term.multipliers)?));
-                }
+            let terms = host_phases::timed(Phase::UpdateTerms, || self.terms(group, kinematics))?;
+            before += host_phases::timed(Phase::UpdateEnergies, || {
+                self.update_energy(group, &terms, activations, histories, shape)
+            })?;
+            // Lane GPU8: each pair's planes made apart from the others (on
+            // several threads with the `parallel` feature), kept in order.
+            let pairs = &self.directed_pairs;
+            let frozen = host_phases::timed(Phase::UpdateGaps, || {
+                each_apart(&terms.body, |(a, b, term)| {
+                    let PairTerm::Mesh(term) = term else {
+                        return None;
+                    };
+                    let pair = pairs.iter().position(|pair| pair == &(*a, *b))?;
+                    Some((pair, term.freeze(shape, term.multipliers)))
+                })
+            });
+            for (pair, made) in frozen.into_iter().flatten() {
+                planes.push((pair, made?));
             }
         }
         for (pair, (list, carried)) in planes {
@@ -2748,9 +2850,10 @@ impl CoupledTissue {
         }
         let mut after = 0.0;
         for (group, shape) in self.groups.iter().zip(shapes) {
-            let terms = self.terms(group, kinematics)?;
-            let system = self.system(group, &terms, activations, histories);
-            after += system.evaluate(shape, None, Curvature::Exact)?.energy;
+            let terms = host_phases::timed(Phase::UpdateTerms, || self.terms(group, kinematics))?;
+            after += host_phases::timed(Phase::UpdateEnergies, || {
+                self.update_energy(group, &terms, activations, histories, shape)
+            })?;
         }
         self.augmentation_energy += after - before;
         Ok(())

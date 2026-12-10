@@ -751,13 +751,25 @@ impl Augmented<'_, Smooth<ObstacleContact<'_>>> {
     /// where it penetrates), with the smooth distance; `None` for a point
     /// outside the obstacle's grid.
     pub fn gaps(&self, x: &[Vector3<f64>]) -> Vec<Option<f64>> {
-        self.contact
-            .0
-            .surface
-            .points
-            .iter()
-            .map(|point| self.contact.0.gap(point, x, true).map(|(gap, _, _)| gap))
-            .collect()
+        let gap = |point: &ContactPoint| self.contact.0.gap(point, x, true).map(|(gap, _, _)| gap);
+        // Lane GPU8: each point apart (on several threads with the
+        // `parallel` feature), in the points' order: the same list.
+        #[cfg(feature = "parallel")]
+        {
+            use rayon::prelude::*;
+            self.contact
+                .0
+                .surface
+                .points
+                .par_iter()
+                .with_min_len(POINTS_PER_TASK)
+                .map(gap)
+                .collect()
+        }
+        #[cfg(not(feature = "parallel"))]
+        {
+            self.contact.0.surface.points.iter().map(gap).collect()
+        }
     }
 
     /// The penalty stiffness, in pascals per metre.
