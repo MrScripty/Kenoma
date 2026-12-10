@@ -2,6 +2,7 @@
 
 mod bricks;
 mod cholesky;
+mod clock;
 mod contact;
 mod ffi;
 mod kernels;
@@ -16,13 +17,15 @@ use std::sync::{Arc, OnceLock};
 use cudarc::driver::CudaContext;
 
 pub use bricks::{
-    brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FIBRE_PARAMETERS,
+    brick_form, brick_timings, set_brick_form, BlockPlan, BrickForm, BrickMesh, Bricks, Points,
+    Responses, Viscous, BRICK_FORM_VARIABLE, FIBRE_PARAMETERS,
 };
 pub use cholesky::{timings, Factor, ShiftBase, SparseCholesky, Timings};
+pub use clock::kernel_timings;
 pub use contact::contact_timings;
 pub use contact::{
-    AnchorLaw, CarriedPoint, ContactActivity, ContactNear, ContactPlan, ContactSet, GridShape, MeshTerm,
-    ObstacleTerm, OutsideBlocks, OutsideMerge, Plane, Tether, TetherTerm,
+    AnchorLaw, CarriedPoint, ContactActivity, ContactNear, ContactPlan, ContactSet, GridShape,
+    MeshTerm, ObstacleTerm, OutsideBlocks, OutsideMerge, Plane, Tether, TetherTerm,
 };
 pub use mixed::counts as mixed_counts;
 pub use outside::{DeviceOutside, OutsidePlaces, OutsidePlan};

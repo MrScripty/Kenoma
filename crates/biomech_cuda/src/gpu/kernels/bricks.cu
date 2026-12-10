@@ -331,6 +331,203 @@ extern "C" __global__ void brick_response(
     }
 }
 
+// Entry (m, n) of A = ∂P/∂F as `stiffness_entry` forms it, in single
+// precision from the point's double values (lane GPU7's measured option:
+// the stiffness alone in 32 bits; the energy and forces stay in 64).
+__device__ float stiffness_entry_single(const Point& q, int m, int n) {
+    int i = m / 3, j = m % 3, k = n / 3, l = n % 3;
+    float scale = (float)q.scale;
+    float hkl = (float)q.h[3 * k + l], hij = (float)q.h[3 * i + j];
+    float hil = (float)q.h[3 * i + l], hkj = (float)q.h[3 * k + j];
+    float hess1 = (m == n ? 2.0f : 0.0f) * scale;
+    hess1 = hess1 + ((-2.0f / 3.0f * scale * hkl * (float)q.g1[3 * i + j]
+                      - 2.0f / 3.0f * (float)q.gp1[3 * k + l] * hij)
+                     + 2.0f / 3.0f * (float)q.phi1 * hil * hkj);
+    float value = hess1 * (float)q.half_shear;
+    if (q.fibred) {
+        float hess4 = (i == k ? 2.0f * (float)q.a[j] * (float)q.a[l] : 0.0f) * scale;
+        hess4 = hess4 + ((-2.0f / 3.0f * scale * hkl * (float)q.g4[3 * i + j]
+                          - 2.0f / 3.0f * (float)q.gp4[3 * k + l] * hij)
+                         + 2.0f / 3.0f * (float)q.phi4 * hil * hkj);
+        value = value + (hess4 * (float)q.c1
+                         + (float)q.gp4[3 * i + j] * (float)q.gp4[3 * k + l] * (float)q.c2);
+    }
+    return value;
+}
+
+// Lane GPU7: `brick_response` with the same arithmetic shared between the
+// brick's threads instead of repeated or made by one thread alone, so that
+// every value is the one `brick_response` forms, bit for bit:
+//
+// - the eight Gauss points' responses (`respond_at`) by eight threads at
+//   once, where `brick_response` makes them one after another in thread 0;
+// - each point's 81 entries of ∂P/∂F for all eight points in one pass;
+// - the contraction of ∂P/∂F with corner a's gradient, the same 27 sums
+//   for the eight threads of row a, made once (`ag`) and read by the eight,
+//   where `brick_response` makes them in each of the 64 threads.
+//
+// Each sum keeps its order (the points in turn, then the corners), so the
+// energy, forces, volume derivative and blocks are `brick_response`'s.
+// With `Real` float (`brick_response_single`) the stiffness's entries, its
+// contraction and its sums over the points are made in 32 bits; the energy,
+// the forces and the volume derivative are the same 64-bit values.
+template <typename Real>
+__device__ void brick_response_body(
+    int bricks,
+    int with_stiffness,
+    const unsigned int* nodes,
+    const double* grads,
+    const double* weights,
+    const double* volume,
+    const double* shear,
+    const double* fibre,
+    const int* fibred,
+    const double* fill,
+    const double* x,
+    const double* fibre_law,
+    const double* coefficients,
+    double* energy,
+    double* gradient,
+    double* dilatation,
+    double* blocks
+) {
+    int b = blockIdx.x;
+    if (b >= bricks) return;
+    int t = threadIdx.x;
+    int a = t / 8, c = t % 8;
+    __shared__ double corners[24];
+    __shared__ double g[8][24];
+    __shared__ Point q[8];
+    __shared__ double pushed[8][24];
+    __shared__ Real A[8][81];
+    __shared__ Real ag[2][8][27];
+    __shared__ double dtheta[24];
+    if (t < 8) {
+        unsigned int n = nodes[8 * b + t];
+        corners[3 * t + 0] = x[3 * n + 0];
+        corners[3 * t + 1] = x[3 * n + 1];
+        corners[3 * t + 2] = x[3 * n + 2];
+    }
+    for (int e = t; e < 192; e += 64) g[e / 24][e % 24] = grads[192 * b + e];
+    __syncthreads();
+    // Point t's response.
+    if (t < 8) {
+        double f[9];
+        deformation_gradient(corners, g[t], f);
+        respond_at(q[t], f, shear[b], fibre + 3 * b, fibred[b], fibre_law + 3 * (8 * b + t));
+    }
+    __syncthreads();
+    double V = volume[b];
+    // Corner t's forces and dθ over the points in turn; the brick's energy.
+    if (t < 8) {
+        double force[3] = {0.0, 0.0, 0.0};
+        double dth[3] = {0.0, 0.0, 0.0};
+        for (int gp = 0; gp < 8; ++gp) {
+            double w = weights[8 * b + gp];
+            const Point& p = q[gp];
+            const double* ga = &g[gp][3 * t];
+            for (int i = 0; i < 3; ++i) {
+                pushed[gp][3 * t + i] = p.h[3 * i + 0] * ga[0] + p.h[3 * i + 1] * ga[1]
+                    + p.h[3 * i + 2] * ga[2];
+                double s = p.stress[3 * i + 0] * ga[0] + p.stress[3 * i + 1] * ga[1]
+                    + p.stress[3 * i + 2] * ga[2];
+                force[i] = force[i] + w * s;
+            }
+            for (int i = 0; i < 3; ++i)
+                dth[i] = dth[i] + w * (pushed[gp][3 * t + i] * p.j) / V;
+        }
+        for (int i = 0; i < 3; ++i) {
+            gradient[24 * b + 3 * t + i] = force[i];
+            dilatation[24 * b + 3 * t + i] = dth[i];
+            dtheta[3 * t + i] = dth[i];
+        }
+        if (t == 0) {
+            double point_energy = 0.0;
+            for (int gp = 0; gp < 8; ++gp)
+                point_energy = point_energy + weights[8 * b + gp] * q[gp].energy;
+            energy[b] = point_energy;
+        }
+    }
+    if (!with_stiffness) return;
+    for (int e = t; e < 648; e += 64) {
+        int gp = e / 81, r = e % 81;
+        if (sizeof(Real) == sizeof(double))
+            A[gp][r] = (Real)stiffness_entry(q[gp], r / 9, r % 9);
+        else
+            A[gp][r] = (Real)stiffness_entry_single(q[gp], r / 9, r % 9);
+    }
+    Real hess[9];
+    Real dhess[9];
+    for (int e = 0; e < 9; ++e) {
+        hess[e] = (Real)0.0;
+        dhess[e] = (Real)0.0;
+    }
+    for (int gp = 0; gp < 8; ++gp) {
+        __syncthreads();
+        Real (*row)[27] = ag[gp & 1];
+        const Real* Ap = A[gp];
+        for (int e = t; e < 216; e += 64) {
+            int corner = e / 27, r = e % 27, i = r / 9, col = r % 9;
+            const double* gg = &g[gp][3 * corner];
+            row[corner][r] = (Ap[9 * (3 * i + 0) + col] * (Real)gg[0]
+                              + Ap[9 * (3 * i + 1) + col] * (Real)gg[1])
+                + Ap[9 * (3 * i + 2) + col] * (Real)gg[2];
+        }
+        __syncthreads();
+        Real w = (Real)weights[8 * b + gp];
+        const double* gc = &g[gp][3 * c];
+        Real j = (Real)q[gp].j;
+        Real Vr = (Real)V;
+        for (int i = 0; i < 3; ++i) {
+            for (int k = 0; k < 3; ++k) {
+                Real s = (row[a][9 * i + 3 * k + 0] * (Real)gc[0]
+                          + row[a][9 * i + 3 * k + 1] * (Real)gc[1])
+                    + row[a][9 * i + 3 * k + 2] * (Real)gc[2];
+                Real geometric = j
+                    * ((Real)pushed[gp][3 * a + i] * (Real)pushed[gp][3 * c + k]
+                       - (Real)pushed[gp][3 * c + i] * (Real)pushed[gp][3 * a + k]);
+                hess[i + 3 * k] = hess[i + 3 * k] + w * s;
+                dhess[i + 3 * k] = dhess[i + 3 * k] + w * geometric / Vr;
+            }
+        }
+    }
+    double alpha = coefficients[2 * b + 0];
+    double beta = coefficients[2 * b + 1];
+    double weight = fill[b];
+    double* out = blocks + 9 * (64 * b + 8 * a + c);
+    for (int i = 0; i < 3; ++i) {
+        for (int k = 0; k < 3; ++k) {
+            double volume_part = dtheta[3 * a + i] * dtheta[3 * c + k] * alpha
+                + (double)dhess[i + 3 * k] * beta;
+            out[i + 3 * k] = ((double)hess[i + 3 * k] + volume_part) * weight;
+        }
+    }
+}
+
+extern "C" __global__ void brick_response_shared(
+    int bricks, int with_stiffness, const unsigned int* nodes, const double* grads,
+    const double* weights, const double* volume, const double* shear, const double* fibre,
+    const int* fibred, const double* fill, const double* x, const double* fibre_law,
+    const double* coefficients, double* energy, double* gradient, double* dilatation,
+    double* blocks
+) {
+    brick_response_body<double>(bricks, with_stiffness, nodes, grads, weights, volume, shear,
+                                fibre, fibred, fill, x, fibre_law, coefficients, energy,
+                                gradient, dilatation, blocks);
+}
+
+extern "C" __global__ void brick_response_single(
+    int bricks, int with_stiffness, const unsigned int* nodes, const double* grads,
+    const double* weights, const double* volume, const double* shear, const double* fibre,
+    const int* fibred, const double* fill, const double* x, const double* fibre_law,
+    const double* coefficients, double* energy, double* gradient, double* dilatation,
+    double* blocks
+) {
+    brick_response_body<float>(bricks, with_stiffness, nodes, grads, weights, volume, shear,
+                               fibre, fibred, fill, x, fibre_law, coefficients, energy,
+                               gradient, dilatation, blocks);
+}
+
 // Each block of a block sparse matrix as the sum of its parts:
 // out[9 s + e] = Σ_{p in start[s] .. start[s + 1]} blocks[9 part[p] + e]
 //              + Σ_{p in pair_start[s] ..} g[3 left[p] + e % 3]

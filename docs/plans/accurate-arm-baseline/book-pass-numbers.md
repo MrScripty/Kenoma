@@ -4041,3 +4041,18 @@ Quoted in `solving/back-ends.md` ("What runs where", "One Newton iteration on th
 - 296 against 237 ms, a fifth; card busy 36 % against 51 %, `KENOMA_CUDA_SLIDES=off` on the later base: GPU6 section 4.1.
 
 **Not yet pinned:** none of these numbers has a chapter-number test.
+
+## GPU7 — the brick kernels shared out; the viscosity and the contact plan's changes on the device; `shift-certify` the default (`reports/gpu7-brick-kernels.md`)
+
+Quoted in `solving/back-ends.md` ("What runs where", "One Newton iteration on the card", "After round GPU7", "What this page leaves out"), `solving/efficiency.md` ("What was tried and did not help", "Skipping work that cannot change the answer", "The speed so far", Summary) and `solving/equations-to-code.md` (shifts):
+- The brick family 55 ms an iteration on the device; Prony laws 5.8 ms a launch, bricks 3.1 ms, positive part 67 ms; 171 positive stiffnesses: GPU7 section 2.
+- 1.3 ms (4.4×), 1.0 ms (2.9×), 23 ms (2.9×) a launch; 207 → 164 ms an iteration, 219 → 177 ms in the 12 steps; the device's work 72 → 40 ms an iteration: GPU7 section 3.6.
+- The bit-for-bit claims (bricks and Prony laws) and the positive part to rounding (8.7 × 10⁻¹⁶–4.3 × 10⁻¹⁵): GPU7 section 3.5.
+- 32-bit stiffness: 0.70 against 1.18 ms, 1.48 against 1.45 ms, 1,838 against 1,766 iterations (+4 %): GPU7 section 4.
+- 2,996 merged plans checked equal; 6.3 against 41 ms: GPU7 section 5.
+- The viscosity to 2 × 10⁻¹⁶; the CPU's terms and sums 11.3 → 5.7 ms an evaluation: GPU7 section 6.
+- `shift-certify` on the card: the same angle and moment to every printed digit: GPU7 section 2.
+- The whole curl on both back ends, 9 December: CPU 14,984 iterations, 9,711 s; GPU 14,113, 2,257 s (4.3×; 160 against 648 ms an iteration, 4.05×); GPU against CPU 0.438°, 0.497 N·m, 36.8 N, 0.051; the claim and every contact check met on both: GPU7 sections 1 and 8.
+- Where the GPU curl's time goes: kernels 24 %, cuDSS 25 %, the host's planes and pressure updates 12 %, its preparation, sums and plans 15 %; card busy 52 %: GPU7 section 8.
+- The covering options: 0.23 of the layouts, 0.28 of the analyses, the hold 0.19° below the CPU's; left off: GPU7 section 7.
+- The committed recording is now the GPU7 CPU curl's (it replaces T23's); the tests that read it were run again: GPU7 section 9.

@@ -34,6 +34,16 @@
 //!   factorisations (two CPU runs and one GPU run against the default's),
 //!   meeting the curl's claim and its contact, work and energy checks as
 //!   the old default's runs do.
+//! - `shift-certify` (round SOLVE2, made a default by round GPU7 at the
+//!   lead's decision,
+//!   `docs/plans/accurate-arm-baseline/reports/gpu7-brick-kernels.md`):
+//!   before factorising the Levenberg–Marquardt shifts `K + σᵢI`, a
+//!   Rayleigh-quotient bound on the stiffness's lowest eigenvalue skips the
+//!   rungs that cannot factorise. The rung taken is the plain search's, so
+//!   the step is the same bit for bit (SOLVE2: the setup and 12 steps write
+//!   the same 28 state files on the CPU and on the GPU) with about a
+//!   quarter fewer factorisations. Native builds only; the browser build
+//!   has no factor and ignores it.
 //!
 //! `volume-tolerance` (the force test per unit of node volume, P17) is an
 //! option, not a default: it took 4.1 times the iterations for a result
@@ -48,7 +58,7 @@
 //! model of that time, `KENOMA_VARIANT=medial-114`).
 
 /// The default items (see the module description).
-pub const DEFAULT_ITEMS: [&str; 13] = [
+pub const DEFAULT_ITEMS: [&str; 14] = [
     "gravity",
     "dynamics=bossak:0.5",
     "start=consistent",
@@ -62,6 +72,7 @@ pub const DEFAULT_ITEMS: [&str; 13] = [
     "estop=1e-6",
     "balance-cap=0.01",
     "predict-carry",
+    "shift-certify",
 ];
 
 /// The item that drops every default.
@@ -132,5 +143,8 @@ mod tests {
         assert_eq!(resolve(Some("ncg,legacy,lm=100")), vec!["ncg", "lm=100"]);
         // Round SOLVE1's default is dropped as any other.
         assert!(!resolve(Some("-predict-carry")).contains(&"predict-carry".to_string()));
+        // Round GPU7's default (SOLVE2's certified ladder) likewise.
+        assert!(resolve(None).contains(&"shift-certify".to_string()));
+        assert!(!resolve(Some("-shift-certify")).contains(&"shift-certify".to_string()));
     }
 }
