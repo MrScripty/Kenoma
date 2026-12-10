@@ -233,3 +233,10 @@ PENDING-CHECKS
 
 - `golub-van-loan-2013` (registry `reference/sources/solver-performance.toml`): the parallel (round-robin) ordering of Jacobi's method for the symmetric eigenproblem, used by `positive_part_shared` (section 3.3); its notes now name GPU7's use.
 - The material laws, contact and viscosity on the card are the CPU's, cited where the CPU path is (`book/src/solving/back-ends.md`); this lane added no model value and no source.
+
+**Resume here (2026-12-09, stopped for the machine going offline).**
+1. Verified: workspace tests without `cuda` 1,613 passed / 82 failed / 160 ignored; with `cuda` and `KENOMA_SOLVER=cuda` 1,624 / 82 / 160, the same 82 failures by name (`target/gpu7/ws-*.failed`); the tests that read the re-recorded curl pass.
+2. Verified: clippy clean both ways after `Voigt::point_rates` was gated on `cuda` (it was dead code without it); the WASM check, `arm_builder --check` and `--volume --check`, and `sources.py check` (2,679 ok) all pass; the book built.
+3. Left: read the book's warnings (`target/gpu7/book.log`) and run `node tools/labcheck/labcheck.mjs`, which was stopped before it finished.
+4. Left: replace `PENDING-CHECKS` (section 9) and the ledger's `PENDING-LEDGER-CHECKS` with the checks above; polish the report.
+5. Left: merge the feature branch if it moved, make the final signed commit and hand back.

@@ -534,6 +534,7 @@ impl EnergyTerm for Voigt<'_> {
     }
 }
 
+#[cfg(feature = "cuda")]
 impl Voigt<'_> {
     /// `k` and `b / k` of each Gauss point of brick `index` of body `body`
     /// (lane GPU7: what the CUDA back end's kernel takes of the rate rule),
