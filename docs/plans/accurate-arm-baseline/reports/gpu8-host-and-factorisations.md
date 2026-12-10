@@ -145,6 +145,23 @@ Against the CPU's recording (`tools/research/gpu1/compare_curls.py`, `tools/rese
 
 The device's own clocks (kernels 24 % longer, cuDSS 33 %) show the card itself was slower during this run, not only the host. The utilisation monitor reads the whole card's use, and another program may have used it. **(judgement)** Scaled by the untouched parts, the planes and updates' 174 s saving is worth about 7 % of the curl; it could not be shown on the wall clock at this load. A repeat at GPU7's load would settle it; not run.
 
+## Resume here (stopped 2026-12-10 about 15:45 on the owner's instruction)
+
+- **Done:**
+  - Profile; ladder study (defaults unchanged); planes and updates cut; mirror spans with their test.
+  - CUDA tests `tissue_cuda_bricks` 6, `tissue_cuda_contact` 2 and `tissue_cuda_outside` 1 passed.
+  - CPU setup and 12 steps byte for byte (28/28) against GPU7's binary.
+  - GPU A/B pairs.
+  - **The whole GPU curl finished** (exit 0): MET, GPU7's path to every digit, 2,972 s at load 13–22. Its log, recording and ledger are in `target/gpu8/curl-gpu.*`.
+  - Book, ledger, book-pass and roadmap drafted. The latest feature branch (`78144782`) is merged.
+- **Stopped:** the workspace test run without `cuda` (`target/gpu8/ws.sh`), during its build, by its recorded PIDs (`target/gpu8/ws.stopped`). No test results came from it.
+- **Left:**
+  1. The workspace tests both ways (rerun `target/gpu8/ws.sh`; compare the 82 failures by name).
+  2. Clippy both ways; the WASM check; `arm_builder --check` and `--volume --check`; `python3 tools/book/sources.py check`; the book build; labcheck.
+  3. Fill section 7 and the ledger's `PENDING-LEDGER-CHECKS`.
+  4. Merge the latest feature branch again; the `docs(gpu8)` commit; hand back.
+  5. Optional: one more A/B pair at a quiet load.
+
 ## 7. Tests and checks
 
 PENDING-CHECKS
