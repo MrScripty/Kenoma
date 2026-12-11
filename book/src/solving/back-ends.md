@@ -6,7 +6,7 @@ A **back end** is the part of the program that does a solve's arithmetic ([Solvi
 
 By the end you will be able to say which parts of a Newton iteration run on each, what crosses between them each iteration, which numbers the card reproduces to the last digit and which only to rounding (and why), how a whole run on the card is judged, how to switch the card on, and why it is not yet ten times faster.
 
-The measurements are from lanes GPU1 to GPU7, 30 November to 9 December 2026 (`reports/gpu1-cuda-solver.md` to `reports/gpu7-brick-kernels.md`). They were made on an Intel Core Ultra 9 275HX with 24 threads at 45 W, shared with other work, and an NVIDIA GeForce RTX 5090 Laptop GPU with 24 GB (GPU1, introduction).
+The measurements are from lanes GPU1 to GPU8, 30 November to 10 December 2026 (`reports/gpu1-cuda-solver.md` to `reports/gpu8-host-and-factorisations.md`). They were made on an Intel Core Ultra 9 275HX with 24 threads at 45 W, shared with other work, and an NVIDIA GeForce RTX 5090 Laptop GPU with 24 GB (GPU1, introduction).
 
 ## One seam, two places
 
@@ -183,6 +183,18 @@ The CPU ran at a load of 6–19 from another project's builds and the card's run
 
 GPU5's options that lay out a step's pattern over every block that may start pressing (`KENOMA_CUDA_COVER`, `KENOMA_CUDA_SHARE`) were run on the whole curl as well. They cut the layouts and analyses to about a quarter, a saving of about 6 % of the run, smaller than the difference between two runs' paths, and the hold ended 0.19° below the CPU's, more than any two CPU runs had differed there. They stay off (GPU7, section 7).
 
+### After round GPU8
+
+Round GPU8 (10 December 2026) measured before it changed anything (GPU8, section 1). Two new profiles name what each copy between the CPU and the card carries (`KENOMA_CUDA_COPY_PROFILE=1`, by source line) and time the factorisations that fail apart from those that succeed. Over the setup and 12 steps the run copied 46.9 GB up and 24.1 GB back; half the bytes up were the contact list's own lists, sent whole each time though only a few rows had changed.
+
+**The failed factorisations cost as much as the good ones.** cuDSS, NVIDIA's sparse solver, finds that a matrix is not positive definite only at the end of its factorisation, so a failed try took 15.7 ms against 16.8 ms for one that succeeds: 17 of the 45 s of factorisation. A trace of every shift ladder showed the cheap bound that rules out hopeless shifts (above, and [Making the solver efficient](efficiency.md#skipping-work-that-cannot-change-the-answer)) had not settled in three ladders of four. Forty of its steps would have ruled out three quarters of the failed tries. But one step costs about 1.7 ms on the card, a tenth of a failed try, and every longer bound measured cost more in solves than it saved in factorisations, with the answer unchanged to the bit. The bound stays as it was (GPU8, section 2).
+
+**The planes and pressure updates.** Their energy before and after each update, which only the ledger reads, had been found by evaluating the whole system. On the card it is now the contact terms' energy alone, the only part that changes. The gaps they read are now computed on the CPU's threads, each in its own place. Over the setup and 12 steps they fell from 28 to 5 s, the path the same to the bit; only the ledger's augmentation energy moved, in its fifteenth digit (GPU8, section 3). Without the `cuda` feature nothing changed: the CPU's 12 steps wrote the same 28 files, byte for byte.
+
+**Only what changed is copied.** The contact list's lists on the card are now updated only between the first and the last value that differ, so the card holds exactly what a whole copy would have left. The copies up fell from 45.6 to 38.0 GB (GPU8, section 4). Keeping a system's matrix plan for the next was tried too. Only 3 of 70 systems could have used it, and checking cost more than it saved, so it was dropped.
+
+**The whole curl again.** The card's curl on this code took the same path as GPU7's to every printed digit: 14,113 iterations, the same work balance, ledger and differences from the CPU's recording. It met the claim and every check. Its planes and pressure updates took 52 and 49 s against 109 and 166 s. But the machine was busier (load 13–22 against 3–12), and every part this round did not touch slowed with it: the kernels by a quarter, cuDSS by a third. The curl's steps took 2,972 s against 2,257 s, so the gain did not show on the wall clock (GPU8, section 6). On 11 December the two codes were run in turn, three times each, on the setup and 12 steps, because a quiet machine could not be had. The median pair took 0.94 of the time before, the card's own work the same on both sides; that is the round's gain (GPU8, section 5.1).
+
 ## What this page leaves out
 
 - **Other cards.** Every number here is from one laptop card of one generation. Nothing was written for that generation's special instructions: the work is 64-bit, and each brick's share is limited by the time its many small steps take, not by the arithmetic (**judgement**, GPU2, section 1.2).
@@ -198,5 +210,6 @@ GPU5's options that lay out a step's pattern over every block that may start pre
 - The back end is off by default, behind the `cuda` feature, chosen by `KENOMA_SOLVER` or the Solver choice in the desktop's header; NVIDIA's libraries are installed apart and never committed. Restart a long GPU run after a suspend.
 - As of round GPU5 the card was busy 7–26 % of the time, waiting for the CPU's sliding interfaces, a third of each iteration. Round GPU6 moved every interface on held pairings to the card: the card is busy about two thirds of the time and an iteration takes a third less. Ten times is still not reached.
 - As of 9 December 2026 (round GPU7) the whole curl runs 4.3 times as fast on the card as on the CPU, with the same claim, the same contact checks and a path within the CPU's own spread but for its largest surface difference. The card's kernels, cuDSS and the CPU's phases between them each take about a quarter of the run, so the next gain needs all three.
+- Round GPU8 (10 December) cut the CPU's planes and pressure updates to between a fifth and a third, and sends only the changed parts of the contact list. The path is unchanged to the bit on both back ends. A failed factorisation on the card costs as much as one that succeeds, and a stronger bound to skip it cost more than it saved. In interleaved pairs on the setup and 12 steps the median run took 0.94 of the time before.
 
 **Next:** the book turns to the surfaces that bodies meet on, beginning with the triangles they are drawn with: [Even triangles](../interfaces/remeshing.md).

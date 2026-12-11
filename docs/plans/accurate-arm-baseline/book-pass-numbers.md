@@ -4056,3 +4056,13 @@ Quoted in `solving/back-ends.md` ("What runs where", "One Newton iteration on th
 - Where the GPU curl's time goes: kernels 24 %, cuDSS 25 %, the host's planes and pressure updates 12 %, its preparation, sums and plans 15 %; card busy 52 %: GPU7 section 8.
 - The covering options: 0.23 of the layouts, 0.28 of the analyses, the hold 0.19° below the CPU's; left off: GPU7 section 7.
 - The committed recording is now the GPU7 CPU curl's (it replaces T23's); the tests that read it were run again: GPU7 section 9.
+
+## GPU8 — the failed factorisations measured; the planes and pressure updates cut; only changed spans copied (`reports/gpu8-host-and-factorisations.md`)
+
+Quoted in `solving/back-ends.md` ("After round GPU8", Summary) and `solving/efficiency.md` ("What was tried and did not help", "The speed so far", Summary):
+- 46.9 GB up and 24.1 GB back over the setup and 12 steps; half the bytes up the contact list's lists: GPU8 section 1.
+- A failed factorisation 15.7 against 16.8 ms; 17 of 45 s; the bound unsettled in three ladders of four; 40 steps would rule out 733 of 946; a step about 1.7 ms; 70–185 fewer failures saved 0.8–3.1 s and cost 2.0–7.1 s: GPU8 section 2.
+- The planes and pressure updates 28 → 5 s (setup and 12 steps); the augmentation energy in its fifteenth digit; the CPU's 28 files byte for byte: GPU8 sections 3 and 7.
+- Copies up 45.6 → 38.0 GB; the matrix plan kept for 3 of 70 systems: GPU8 section 4.
+- Three interleaved pairs, median 0.94 of the time before (0.939 whole run, 0.953 the 12 steps): GPU8 section 5.1.
+- The whole curl: GPU7's path to every printed digit; 2,972 against 2,257 s at load 13–22 against 3–12; planes and updates 109 and 166 → 52 and 49 s; kernels and cuDSS a quarter and a third slower; 211 against 160 ms an iteration; 275 → 101 s: GPU8 section 6.

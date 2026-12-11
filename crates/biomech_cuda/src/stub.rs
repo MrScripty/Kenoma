@@ -118,6 +118,10 @@ pub struct Timings {
     pub solve_nanos: u64,
     pub shift_bases: u64,
     pub shift_base_nanos: u64,
+    /// Factorisations that found a pivot not positive, and their time
+    /// (lane GPU8; part of the counts and times above).
+    pub failed_factorisations: u64,
+    pub failed_factorisation_nanos: u64,
 }
 
 /// Always zero without the `cuda` feature.
@@ -133,4 +137,9 @@ pub fn mixed_counts() -> crate::MixedCounts {
 /// Nothing is copied without the `cuda` feature.
 pub fn transfer_bytes() -> (u64, u64) {
     (0, 0)
+}
+
+/// Always empty without the `cuda` feature.
+pub fn copy_sites() -> Vec<(String, bool, u64, u64)> {
+    Vec::new()
 }
