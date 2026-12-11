@@ -613,8 +613,8 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       28 → 5 s on the setup and 12 steps, 275 → 101 s on the curl, path unchanged to the bit; CPU byte for byte.
     - The contact mirrors copy only the changed span (45.6 → 38.0 GB up on the setup and 12 steps; 46.9 before
       the update energies changed).
-    - The whole curl reproduced GPU7's GPU path exactly. At a heavier load it was slower on the wall clock
-      (2,972 against 2,257 s), so the gain is shown only by the phases' clocks.
+    - The whole curl reproduced GPU7's GPU path exactly (10 December, at a heavier load: 2,972 against 2,257 s).
+      Three interleaved pairs of the setup and 12 steps: median 0.94 of the time before.
     - Next for the card: the Prony and viscosity node sums on the card in the host's order (11 GB back), the
       Prony scaling there (5.5 GB up), each system's full pattern from a kept bodies' pattern (about 6 s of 12
-      steps), a cheaper shift bound (its steps' round trips), and a repeat curl at a quiet load.
+      steps), a cheaper shift bound (its steps' round trips).

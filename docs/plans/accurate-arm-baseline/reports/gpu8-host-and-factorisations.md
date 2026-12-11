@@ -1,6 +1,6 @@
 # GPU8: the failed factorisations measured, the host's phases cut, the matrix plan kept and only changed spans copied
 
-Lane GPU8, 2026-12-10, on branch `worktree-agent-a84169cc978645417` from `feature/accurate-arm-baseline` at `bb85cbbb` (GPU7 merged). The owner's goal: a CUDA solver about ten times the CPU's speed, with the same results or better. The brief, in order of payoff, measure first: cut the wasted shifted factorisations (38 % of the shift ladder's tries failed in GPU7's curl) without changing results; move the host's phases between the device's work onto the device or overlap them, the held planes and pressure updates first; keep the contact plan on the device; anything larger the profile shows. Every change byte-identical or behind a switch, off.
+Lane GPU8, 2026-12-10 to 11, on branch `worktree-agent-a84169cc978645417` from `feature/accurate-arm-baseline` at `bb85cbbb` (GPU7 merged). The owner's goal: a CUDA solver about ten times the CPU's speed, with the same results or better. The brief, in order of payoff, measure first: cut the wasted shifted factorisations (38 % of the shift ladder's tries failed in GPU7's curl) without changing results; move the host's phases between the device's work onto the device or overlap them, the held planes and pressure updates first; keep the contact plan on the device; anything larger the profile shows. Every change byte-identical or behind a switch, off.
 
 **Labels.** *Measured* numbers come from this lane's runs (logs, state dumps and monitors in the worktree's `target/gpu8/`, not committed; the scripts in `tools/research/gpu8/`). **(judgement)** marks a reading no single number decides.
 
@@ -12,7 +12,7 @@ Lane GPU8, 2026-12-10, on branch `worktree-agent-a84169cc978645417` from `featur
 - **Failed factorisations (task 1): measured, not cut** (section 2). A trace showed the shift bound unsettled in three ladders of four; forty steps would rule out 733 of the 946 failed tries. But a step costs about 1.7 ms on the card, and every longer bound measured (more steps before the ladder or after a failed rung) cost 2.0–7.1 s in solves to save 0.8–3.1 s, the answer the same to the bit. Defaults unchanged; the knobs stay for measurement.
 - **Planes and pressure updates (task 2)** (section 3). On the card their energies come from the contact terms alone, which only the ledger reads, and the gaps are read in parallel. They fell **28 → 5 s** on the setup and 12 steps and **275 → 101 s** on the whole curl. The path is the same to the bit; the ledger's augmentation energy moved in its fifteenth digit. **The CPU path is byte for byte unchanged** (28/28 files against GPU7's binary).
 - **The contact state's copies (task 3)** (section 4). Only the span that differs is now copied; the device holds the same bits (new test). Copies up fell 45.6 → 38.0 GB. Keeping a system's matrix plan for the next was built, measured (3 of 70 systems could use it, costing more than it saved) and dropped.
-- **Speed** (sections 5, 6). By the phases' own clocks the round saves about 9 % of the setup and 12 steps and about 7 % of the curl. The wall clock did not resolve it above the load's scatter (2.7 s in a pair at load 9–11, 25 s at 4–7). The whole curl, at load 13–22, took 2,972 s against GPU7's 2,257 s at 3–12, with the card's own kernels and cuDSS a quarter and a third slower. **The owner's ten times is not reached; no speed-up of the whole curl is shown.**
+- **Speed** (sections 5, 6). In three interleaved before/after pairs on the setup and 12 steps (11 December, load 6–16, the card shared in two), the median paired ratio was **0.94 for the whole run and 0.95 for the 12 steps**. The phases' own clocks agree: the planes and updates fell by 22 s, about 8 % of a run, and the device's times were unchanged. The whole-curl figures are 10 December's, from one run at load 13–22: 2,972 s against GPU7's 2,257 s at 3–12, with the card's kernels and cuDSS a quarter and a third slower. On the owner's instruction no whole curl was run again, so **the speed verdict rests on the sampled pairs. Ten times is not reached.**
 - **Accuracy** (section 6). The whole GPU curl took GPU7's GPU path to every printed digit (14,113 iterations; against the CPU 0.438°, 0.497 N·m, 36.8 N, 0.051, 28.1 mm). GPU7's verdict stands: within the CPU's spread except the transient surface difference.
 
 ## 1. The profile first: where the setup and 12 steps went, and what crossed the bus
@@ -111,11 +111,34 @@ The first pair ran while another project's build took the machine to a load of 3
 
 **Transfers** (whole run): before, **88,889 copies up, 46.9 GB; 82,437 back, 24.1 GB**; after, **86,962 up, 38.0 GB; 81,393 back, 23.8 GB** (the 105 whole evaluations of the update energies no longer made, and the contact plan's spans).
 
-**Reading (judgement).** The held planes and pressure updates fell from 28–29 s (53 s at the load of 37) to 5–7 s in all three comparisons, the other parts within their run-to-run scatter. On the wall clock that showed as 25 s of the whole run between `p0` and `p4` (load 4–7) but as 2.7 s in the second pair (load 9–11), whose searches took 14 s longer after than before with no part of theirs changed: at these loads a run's seconds scatter by about as much as the saving. **The gain is about 10 % of the setup and 12 steps by the phases' own clocks; the wall clock has not resolved it above the load's scatter.** The failed factorisations are unchanged (section 2).
+**Reading of 10 December (judgement).** The held planes and pressure updates fell from 28–29 s (53 s at the load of 37) to 5–7 s in all three comparisons, the other parts within their run-to-run scatter. On the wall clock that showed as 25 s of the whole run between `p0` and `p4` (load 4–7) but as 2.7 s in the second pair (load 9–11), whose searches took 14 s longer after than before with no part of theirs changed. A single pair could not resolve it.
+
+### 5.1 Interleaved pairs (11 December)
+
+Since a quiet machine could not be had (another repository's builds, load 6–16), the two binaries were run interleaved, before then after, three pairs, one after the other (`tools/research/gpu8/interleaved.sh`, `paired.py`; 12:08–12:35). Each run's load and the card's other users (`nvidia-smi --query-compute-apps`) were recorded. From the second pair on, another program (`voxel_sphere_wake`, three processes, about 0.5 GB each) shared the card. Every after run wrote `p2`'s 28 state files byte for byte; every before run wrote `ab-before2`'s; the two sides differ only in the augmentation energy's last digits. Step 12 at 18.907173°, 4.032849 N·m in all six.
+
+| Pair | Load before (start, end) | Load after | The 12 steps, before; after | Ratio | Whole run, before; after | Ratio |
+|---|---|---|---|---|---|---|
+| 1 | 8.5, 6.8 | 6.8, 16.2 | 127.1; 129.1 s | 1.016 | 258.0; 254.0 s | 0.984 |
+| 2 (card shared) | 16.2, 12.7 | 12.7, 8.0 | 180.1; 127.5 s | 0.708 | 313.4; 261.9 s | 0.836 |
+| 3 (card shared) | 8.0, 5.9 | 5.9, 11.3 | 139.5; 132.9 s | 0.953 | 260.2; 244.4 s | 0.939 |
+| **Median ratio** | | | | **0.953** | | **0.939** |
+
+The medians over the six runs of the parts the load moves least:
+
+| Part (whole run, median of three) | Before | After |
+|---|---|---|
+| All kernels on the card (device time) | 61.2 s | 61.1 s |
+| cuDSS analyses; factorisations (of them failed); solves | 20.9; 43.4 (16.8); 7.7 s | 21.8; 43.3 (16.8); 7.7 s |
+| Host: held planes; pressure updates | **11.3; 18.3 s** | **3.6; 3.9 s** |
+| Host: the work before the responses; the terms and sums; contact plans | 16.4; 14.5; 14.1 s | 15.7; 13.2; 13.4 s |
+| The whole run; the 12 steps | 260.2; 139.5 s | 254.0; 129.1 s |
+
+**Verdict (measured; judgement on its size).** The device's own times are the same on both sides to within 2 %, as they should be on an unchanged path. The planes and pressure updates fell by 22 s, 8–9 % of a run. The median paired ratio, **0.94 for the whole run and 0.95 for the 12 steps**, agrees with that. The scatter is large: pair 1 showed 2 % slower in the 12 steps with the after run's load rising to 16, and pair 2's before run sat at load 16. **The round's gain is about 5–8 % of the setup and 12 steps, consistent across the phases' clocks and the median of the pairs; no other part changed.** The failed factorisations are unchanged (section 2).
 
 ## 6. The whole curl
 
-One whole default curl on the card with this lane's final code (`tissue_lift.rs measure_the_tissue_elbow_curling_a_two_kilogram_weight`, `TISSUE_PATH=near,ledger`, `tools/research/gpu8/curl.sh`; 10 December 14:18–15:10, cap 1 h, **load 13–22**, another project's builds and runs alongside). The CPU path is byte for byte unchanged (section 7), so the CPU curl was not run again and `elbow-curl.kenrun` was not re-recorded; the comparison is against that recording, GPU7's CPU curl.
+**These are 10 December's figures, from one run at load 13–22; on the owner's instruction (11 December) no whole curl was run again, and the speed verdict rests on section 5.1's sampled pairs.** One whole default curl on the card with this lane's final code (`tissue_lift.rs measure_the_tissue_elbow_curling_a_two_kilogram_weight`, `TISSUE_PATH=near,ledger`, `tools/research/gpu8/curl.sh`; 10 December 14:18–15:10, cap 1 h, **load 13–22**, another project's builds and runs alongside). The CPU path is byte for byte unchanged (section 7), so the CPU curl was not run again and `elbow-curl.kenrun` was not re-recorded; the comparison is against that recording, GPU7's CPU curl.
 
 | | CPU, GPU7 (the committed recording) | GPU, GPU7 | **GPU, GPU8** |
 |---|---|---|---|
@@ -145,26 +168,25 @@ Against the CPU's recording (`tools/research/gpu1/compare_curls.py`, `tools/rese
 
 The device's own clocks (kernels 24 % longer, cuDSS 33 %) show the card itself was slower during this run, not only the host. The utilisation monitor reads the whole card's use, and another program may have used it. **(judgement)** Scaled by the untouched parts, the planes and updates' 174 s saving is worth about 7 % of the curl; it could not be shown on the wall clock at this load. A repeat at GPU7's load would settle it; not run.
 
-## Resume here (stopped 2026-12-10 about 15:45 on the owner's instruction)
-
-- **Done:**
-  - Profile; ladder study (defaults unchanged); planes and updates cut; mirror spans with their test.
-  - CUDA tests `tissue_cuda_bricks` 6, `tissue_cuda_contact` 2 and `tissue_cuda_outside` 1 passed.
-  - CPU setup and 12 steps byte for byte (28/28) against GPU7's binary.
-  - GPU A/B pairs.
-  - **The whole GPU curl finished** (exit 0): MET, GPU7's path to every digit, 2,972 s at load 13–22. Its log, recording and ledger are in `target/gpu8/curl-gpu.*`.
-  - Book, ledger, book-pass and roadmap drafted. The latest feature branch (`78144782`) is merged.
-- **Stopped:** the workspace test run without `cuda` (`target/gpu8/ws.sh`), during its build, by its recorded PIDs (`target/gpu8/ws.stopped`). No test results came from it.
-- **Left:**
-  1. The workspace tests both ways (rerun `target/gpu8/ws.sh`; compare the 82 failures by name).
-  2. Clippy both ways; the WASM check; `arm_builder --check` and `--volume --check`; `python3 tools/book/sources.py check`; the book build; labcheck.
-  3. Fill section 7 and the ledger's `PENDING-LEDGER-CHECKS`.
-  4. Merge the latest feature branch again; the `docs(gpu8)` commit; hand back.
-  5. Optional: one more A/B pair at a quiet load.
-
 ## 7. Tests and checks
 
-PENDING-CHECKS
+11 December, on this lane's code with the feature branch at `78144782` merged (the same tree as `bb85cbbb`):
+
+- **Workspace, no `cuda` feature** (`measure`, `biomech/parallel`; load 14–21): **1,613 passed, 82 failed, 160 ignored**, GPU7's counts.
+- **Workspace with `cuda`, `KENOMA_SOLVER=cuda`** (`biomech/parallel,biomech/cuda,kenoma_desktop/cuda`; load 9–17): **1,625 passed, 82 failed, 160 ignored**. That is GPU7's 1,624 and the new mirror test. The 82 failures are the same tests by name in both runs (`target/gpu8/ws-off.failed`, `ws-cuda.failed`): the base's measured comparisons and chapter-number tests, as GPU7 listed. No test was changed and no window re-pinned.
+- **The lane's own tests on the card:** `tissue_cuda_bricks.rs` 6, `tissue_cuda_contact.rs` 2, `tissue_cuda_outside.rs` 1, and the new `a_mirror_copies_only_what_changed_and_holds_the_list` (`biomech_cuda`, unit), all passing. Without a device the new test says so and passes, as the others do; CI runs no simulator test.
+- **Byte for byte:**
+  - the CPU's setup and 12 steps against GPU7's binary, 28 of 28 files (section 3);
+  - every GPU run of this lane's later builds against `p2`, 28 of 28, 16 runs, the final code's five among them (sections 2, 4, 5);
+  - every before run against the others.
+- **Clippy** (`-D warnings`, `--all-targets`): the first run found two lints in this lane's code, both now fixed. `KENOMA_UPDATE_ENERGY`'s constant was dead without `cuda`; it is now behind the feature. `ok_or_else` became `ok_or` in the mirror. After the fixes the workspace without features is clean, and so are `biomech`, `biomech_cuda`, `biomech_arm` and `kenoma_desktop` with `biomech/cuda,biomech/parallel,kenoma_desktop/cuda`. Neither fix changes what runs (the mirror test passes again); the workspace tests ran before them.
+- **Other checks:**
+  - `cargo check -p biomech --target wasm32-unknown-unknown` is clean.
+  - `arm_builder --check` and `--volume --check` pass.
+  - `python3 tools/book/sources.py check`: 2,679 sources ok.
+  - `./book/build.sh` built with the main checkout's `.tools/cargo/bin` on `PATH`. The worktree's default `wasm-bindgen` 0.2.108 does not match the lock's 0.2.129, so the first try stopped there. It gave the base's three warnings.
+  - `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
+- **Not run, on the owner's instruction:** a second whole curl on either back end. The CPU curl was not needed: the CPU path is unchanged.
 
 ## 8. Sources
 

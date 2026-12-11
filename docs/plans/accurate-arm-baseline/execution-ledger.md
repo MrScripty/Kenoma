@@ -5197,6 +5197,13 @@ Report: `reports/gpu8-host-and-factorisations.md`. Branch from `feature/accurate
 - **Contact mirrors (task 3):** `Mirror::set` copies only the span that differs to the bit (new test). The plan's lists 14.0 → 8.0 GB, all copies up 45.6 → 38.0 GB; 28/28 byte for byte. The plan's making stays on the host (3–4 ms, overlapped).
 - **Measured, dropped:** keeping a system's matrix plan for the next with the same couplings (3 of 70 systems matched; it cost 3.1 s to save 0.4 s).
 - **Paired A/B (setup and 12 steps):** the planes and updates 28.7 → 7.1 s; whole run 251.1 → 248.4 s at load 9–11 (243.5 → 218.4 s at 4–7 earlier). Not resolved on the wall clock above the load's scatter.
-- **Whole GPU curl** (load 13–22): MET, contacts 0.40 / 0.73 / 0.81 mm, work −0.0002 J, ledger −0.607 J, 14,113 iterations: GPU7's GPU path to every printed digit. Against the CPU recording 0.438°, 0.497 N·m, 36.8 N, 0.051, 28.1 mm, as GPU7. Steps 2,972 s against GPU7's 2,257 s (load 3–12); kernels +24 %, cuDSS +33 %, planes and updates 275 → 101 s. No wall-clock gain shown. CPU curl not re-run and `elbow-curl.kenrun` not re-recorded: the CPU path is unchanged.
+- **Interleaved pairs (11 December, load 6–16, the card shared by another program in pairs 2–3):** three before/after pairs of the setup and 12 steps; median paired ratio 0.939 (whole run), 0.953 (12 steps); device times equal within 2 %, planes 11.3 → 3.6 s and updates 18.3 → 3.9 s (medians). The speed verdict rests on these (owner: no whole curl this round).
+- **Whole GPU curl** (10 December, load 13–22; not repeated): MET, contacts 0.40 / 0.73 / 0.81 mm, work −0.0002 J, ledger −0.607 J, 14,113 iterations: GPU7's GPU path to every printed digit. Against the CPU recording 0.438°, 0.497 N·m, 36.8 N, 0.051, 28.1 mm, as GPU7. Steps 2,972 s against GPU7's 2,257 s (load 3–12); kernels +24 %, cuDSS +33 %, planes and updates 275 → 101 s. No wall-clock gain shown. CPU curl not re-run and `elbow-curl.kenrun` not re-recorded: the CPU path is unchanged.
 - **Switches:** `KENOMA_UPDATE_ENERGY` (contact-only on `cuda`, default; `whole`); `KENOMA_SHIFT_STEPS`, `KENOMA_SHIFT_SETTLE`, `KENOMA_SHIFT_AFTER_FAILURE` (measurement, defaults as SOLVE2); `KENOMA_CUDA_COPY_PROFILE`, `KENOMA_SHIFT_TRACE` (diagnostics, off).
-PENDING-LEDGER-CHECKS
+- **Checks (11 December):**
+  - Workspace without `cuda`: 1,613 / 82 / 160. With `cuda` and `KENOMA_SOLVER=cuda`: 1,625 / 82 / 160 (GPU7's and the new mirror test), the same 82 by name.
+  - The lane's CUDA tests pass.
+  - Clippy is clean both ways after two lints in the lane's code were fixed (the update-energy constant gated on `cuda`; `ok_or`).
+  - The WASM check, `arm_builder --check` and `--volume --check` pass; `sources.py check` reports 2,679 ok.
+  - The book built with the main checkout's `.tools/cargo/bin` on `PATH`; labcheck checked 113, 0 failed.
+- **Records:** book `solving/back-ends.md` ("After round GPU8", Summary), `solving/efficiency.md` (the tried table, the speed history, Summary); `book-pass-numbers.md` "GPU8"; roadmap. No new source.

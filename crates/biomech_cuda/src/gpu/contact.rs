@@ -428,13 +428,11 @@ impl<T: DeviceRepr + ValidAsZeroBits + Clone + PartialEq + Bits> Mirror<T> {
             (first, end)
         };
         if first < end {
-            let span = values
-                .get(first..end)
-                .ok_or_else(|| CudaError::WrongLength {
-                    what: "a mirror's span",
-                    expected: values.len(),
-                    found: end,
-                })?;
+            let span = values.get(first..end).ok_or(CudaError::WrongLength {
+                what: "a mirror's span",
+                expected: values.len(),
+                found: end,
+            })?;
             stream
                 .memcpy_htod(span, &mut self.device.slice_mut(first..end))
                 .map_err(driver)?;

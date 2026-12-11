@@ -745,6 +745,7 @@ fn lock(kept: &Mutex<Factorisation>) -> MutexGuard<'_, Factorisation> {
 /// 86 ms each. `KENOMA_UPDATE_ENERGY=whole` keeps the whole system's; the
 /// CPU back end always does, so that its path and ledger stay those
 /// recorded.
+#[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
 pub(crate) const UPDATE_ENERGY_VARIABLE: &str = "KENOMA_UPDATE_ENERGY";
 
 /// `work` done on each of `items` apart from the others (on several threads
