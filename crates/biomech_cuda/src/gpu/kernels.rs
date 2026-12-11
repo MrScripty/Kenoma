@@ -80,6 +80,9 @@ pub(crate) struct Kernels {
     pub(crate) scatter_outside: CudaFunction,
     pub(crate) outside_product: CudaFunction,
     pub(crate) voigt_response: CudaFunction,
+    pub(crate) term_node_sums: CudaFunction,
+    pub(crate) aggregate_vectors: CudaFunction,
+    pub(crate) prony_fibre_laws: CudaFunction,
 }
 
 /// The kernels for `device`, compiled on the first call; the same answer
@@ -148,6 +151,9 @@ fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
         scatter_outside: function("scatter_outside")?,
         outside_product: function("outside_product")?,
         voigt_response: function("voigt_response")?,
+        term_node_sums: function("term_node_sums")?,
+        aggregate_vectors: function("aggregate_vectors")?,
+        prony_fibre_laws: function("prony_fibre_laws")?,
         _module: module,
     })
 }

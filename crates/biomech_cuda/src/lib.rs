@@ -50,7 +50,9 @@ pub use gpu::{brick_form, set_brick_form, BrickForm, Viscous, BRICK_FORM_VARIABL
 /// The brick element evaluated, assembled and reduced on the GPU (only with
 /// the `cuda` feature: its callers are themselves behind it).
 #[cfg(feature = "cuda")]
-pub use gpu::{brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, FIBRE_PARAMETERS};
+pub use gpu::{
+    brick_timings, BlockPlan, BrickMesh, Bricks, Points, Responses, SummedTerm, FIBRE_PARAMETERS,
+};
 #[cfg(feature = "cuda")]
 pub use gpu::{
     copy_sites, device, timings, transfer_bytes, Device, Factor, ShiftBase, SparseCholesky, Timings,

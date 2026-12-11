@@ -350,6 +350,92 @@ pub fn select_precision(precision: GpuPrecision) {
     PRECISION.store(precision_code(precision), Ordering::Relaxed);
 }
 
+/// Lane GPU9: which of the CUDA back end's transfer-saving paths an
+/// evaluation on the device takes. Each keeps on the device what would
+/// otherwise be copied back or up.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct DevicePaths {
+    /// The Prony laws' and the viscosity's forces added to the nodes on the
+    /// device, in the host's order (each brick's 24 forces no longer
+    /// copied back): the host's sums bit for bit. `KENOMA_CUDA_NODE_SUMS=host`
+    /// turns it off; on by default.
+    pub node_sums: bool,
+    /// The aggregates' node vectors made on the device from each brick's
+    /// volume derivative (neither copied): the host's sums bit for bit.
+    /// `KENOMA_CUDA_VECTORS=host` turns it off; on by default.
+    pub vectors: bool,
+    /// The Prony term's scaled fibre laws evaluated on the device (not
+    /// copied up, and the fibre stretches not copied back): the device's
+    /// `exp` may differ from the host's by an ulp, so the path is not the
+    /// host's to the bit. `KENOMA_CUDA_PRONY_FIBRES=device` turns it on;
+    /// off by default.
+    pub prony_fibres: bool,
+}
+
+/// The variables [`device_paths`] reads.
+pub const NODE_SUMS_VARIABLE: &str = "KENOMA_CUDA_NODE_SUMS";
+/// See [`DevicePaths::vectors`].
+pub const VECTORS_VARIABLE: &str = "KENOMA_CUDA_VECTORS";
+/// See [`DevicePaths::prony_fibres`].
+pub const PRONY_FIBRES_VARIABLE: &str = "KENOMA_CUDA_PRONY_FIBRES";
+
+impl DevicePaths {
+    /// The paths the variables ask for (each its default when unset).
+    pub fn from_environment() -> Self {
+        let read = |name: &str| {
+            std::env::var(name)
+                .map(|value| value.trim().to_ascii_lowercase())
+                .unwrap_or_default()
+        };
+        let host = |name: &str| matches!(read(name).as_str(), "host" | "off" | "0" | "no");
+        Self {
+            node_sums: !host(NODE_SUMS_VARIABLE),
+            vectors: !host(VECTORS_VARIABLE),
+            prony_fibres: matches!(
+                read(PRONY_FIBRES_VARIABLE).as_str(),
+                "device" | "on" | "1" | "yes"
+            ),
+        }
+    }
+
+    fn code(self) -> u8 {
+        8 | u8::from(self.node_sums)
+            | (u8::from(self.vectors) << 1)
+            | (u8::from(self.prony_fibres) << 2)
+    }
+
+    fn from_code(code: u8) -> Self {
+        Self {
+            node_sums: code & 1 != 0,
+            vectors: code & 2 != 0,
+            prony_fibres: code & 4 != 0,
+        }
+    }
+}
+
+static PATHS: AtomicU8 = AtomicU8::new(UNSET);
+
+/// The device paths in use: as [`select_device_paths`] set them, else as
+/// the variables say ([`DevicePaths::from_environment`]).
+pub fn device_paths() -> DevicePaths {
+    match PATHS.load(Ordering::Relaxed) {
+        UNSET => {
+            let chosen = DevicePaths::from_environment();
+            let _ =
+                PATHS.compare_exchange(UNSET, chosen.code(), Ordering::Relaxed, Ordering::Relaxed);
+            chosen
+        }
+        code => DevicePaths::from_code(code),
+    }
+}
+
+/// Sets the device paths for every evaluation from now on (`None`: as the
+/// variables say). For comparing the paths in one process.
+pub fn select_device_paths(paths: Option<DevicePaths>) {
+    let code = paths.unwrap_or_else(DevicePaths::from_environment).code();
+    PATHS.store(code, Ordering::Relaxed);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
