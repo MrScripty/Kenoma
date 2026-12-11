@@ -604,3 +604,17 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       ended 0.19° from the CPU's).
     - Next for the card: the contact plan kept on the device, the host's planes and pressure updates, fewer failed
       shifts (38 % of those tried).
+
+- The host's phases and the failed factorisations (lane GPU8, `reports/gpu8-host-and-factorisations.md`):
+    - Copies profiled by source line; failed factorisations timed apart (they cost as much as good ones on cuDSS).
+    - A stronger shift bound measured (more steps, before or after a failed rung): each version cost more than it
+      saved; defaults unchanged.
+    - The planes' and pressure updates' energies from the contact terms alone on the card, the gaps in parallel:
+      28 → 5 s on the setup and 12 steps, 275 → 101 s on the curl, path unchanged to the bit; CPU byte for byte.
+    - The contact mirrors copy only the changed span (45.6 → 38.0 GB up on the setup and 12 steps; 46.9 before
+      the update energies changed).
+    - The whole curl reproduced GPU7's GPU path exactly (10 December, at a heavier load: 2,972 against 2,257 s).
+      Three interleaved pairs of the setup and 12 steps: median 0.94 of the time before.
+    - Next for the card: the Prony and viscosity node sums on the card in the host's order (11 GB back), the
+      Prony scaling there (5.5 GB up), each system's full pattern from a kept bodies' pattern (about 6 s of 12
+      steps), a cheaper shift bound (its steps' round trips).

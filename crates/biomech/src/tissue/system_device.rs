@@ -222,8 +222,15 @@ static VOIGT_EVALUATIONS: AtomicU64 = AtomicU64::new(0);
 /// Parts of an evaluation's host time (lane GPU4): the contact terms'
 /// first stages (the device's work and waits included), the host's terms,
 /// sorting their blocks, spreading those outside the pattern, the contact
-/// terms' blocks, and the candidates of covering patterns (lane GPU5).
-static PART_NANOS: [AtomicU64; 6] = [const { AtomicU64::new(0) }; 6];
+/// terms' blocks, and the candidates of covering patterns (lane GPU5);
+/// lane GPU8: the evaluation's start to the points' stretches back on the
+/// host (positions sent, the plans' set-ups, the points' kernel and copy),
+/// the fibre laws' inputs and launch, the volume laws on the host, the
+/// Prony term's scaled fibre laws on the host, the wait for the
+/// responses after the contact stage, and inside the first part the
+/// points' kernel with its copies; and in a system's plan of its matrix,
+/// the full pattern, the reduction's parts, and the device's plan sent.
+static PART_NANOS: [AtomicU64; 15] = [const { AtomicU64::new(0) }; 15];
 
 fn add_part(part: usize, started: Instant) {
     if let Some(counter) = PART_NANOS.get(part) {
@@ -302,6 +309,24 @@ pub(in super::super) fn work() -> String {
         cover_margin(),
         read(&PART_NANOS[5]) as f64 * 1e-9,
     );
+    let line = format!(
+        "{line}; evaluation parts (lane GPU8): to the points' stretches {:.2} s (the points' \
+         kernel and copies {:.2} s), fibre laws {:.2} s, volume laws {:.2} s, the Prony term's scaled laws {:.2} s, waiting for the \
+         responses {:.2} s",
+        read(&PART_NANOS[6]) as f64 * 1e-9,
+        read(&PART_NANOS[11]) as f64 * 1e-9,
+        read(&PART_NANOS[7]) as f64 * 1e-9,
+        read(&PART_NANOS[8]) as f64 * 1e-9,
+        read(&PART_NANOS[9]) as f64 * 1e-9,
+        read(&PART_NANOS[10]) as f64 * 1e-9,
+    );
+    let line = format!(
+        "{line}; systems' matrix plans (lane GPU8): full patterns {:.2} s, reductions {:.2} s, \
+         the device's plan {:.2} s",
+        read(&PART_NANOS[12]) as f64 * 1e-9,
+        read(&PART_NANOS[13]) as f64 * 1e-9,
+        read(&PART_NANOS[14]) as f64 * 1e-9,
+    );
     let (made, merged, checked, [again, merging, afresh]) = super::device_contact::plan_counts();
     let line = format!(
         "{line}; contact plans made afresh {made} in {afresh:.2} s, merged from the last {merged} \
@@ -320,6 +345,24 @@ pub(in super::super) fn work() -> String {
             .map(|(name, count, seconds)| format!("{name} {count} in {seconds:.2} s"))
             .collect();
         format!("{line}\ndevice kernels (own time): {}", list.join(", "))
+    };
+    // Lane GPU8: the counted copies by their place in the source, when
+    // `KENOMA_CUDA_COPY_PROFILE=1`.
+    let sites = biomech_cuda::copy_sites();
+    let line = if sites.is_empty() {
+        line
+    } else {
+        let list: Vec<String> = sites
+            .iter()
+            .map(|(place, up, copies, bytes)| {
+                let way = if *up { "up" } else { "back" };
+                format!(
+                    "{place} {way} {copies} copies {:.1} MB",
+                    *bytes as f64 * 1e-6
+                )
+            })
+            .collect();
+        format!("{line}\ncopies by place: {}", list.join(", "))
     };
     if terms.is_empty() {
         line
@@ -791,7 +834,10 @@ impl DeviceSystem {
         if mesh.plan_owner == self.owner {
             return Ok(());
         }
+        let pattern_started = Instant::now();
         let full = system.full_pattern_ref();
+        add_part(12, pattern_started);
+        let reduction_started = Instant::now();
         let (reduce_start, reduce_sources, reduce_weights) = if system.extension.is_empty() {
             // No tied nodes: the reduced matrix is the full one, each block
             // its own single part.
@@ -805,6 +851,8 @@ impl DeviceSystem {
         } else {
             reduction_parts(full, system.reduced_pattern(), &system.extension)?
         };
+        add_part(13, reduction_started);
+        let rest_started = Instant::now();
         // Which brick blocks make each block of the full matrix, in the
         // order of the bodies and their bricks.
         let slots = full.pattern_block_count();
@@ -890,6 +938,7 @@ impl DeviceSystem {
             system.reduced_pattern().pattern()
         });
         mesh.plan_owner = self.owner;
+        add_part(14, rest_started);
         // The CPU's reduction is the same: give it to the system, so that a
         // positive stiffness formed on the CPU (the search's fallback) need
         // not work it out again (a quarter of a second on the curl).
@@ -989,10 +1038,13 @@ impl DeviceSystem {
                 }
             }
         }
+        let points_started = Instant::now();
         let points = mesh
             .bricks
             .points(&positions)
             .map_err(|error| error.to_string())?;
+        add_part(11, points_started);
+        add_part(6, prepare_started);
         let host = Instant::now();
         if let Some(first) = points.first_inverted {
             let brick = mesh
@@ -1046,6 +1098,7 @@ impl DeviceSystem {
             None => None,
         };
         add_part(0, contact_started);
+        let laws_started = Instant::now();
         let fibre_law = if mesh.laws_on_device {
             let (activation, steps, previous) = law_inputs(system, &mesh.refs);
             mesh.bricks
@@ -1057,6 +1110,8 @@ impl DeviceSystem {
             fibre_responses(system, &mesh.refs, &stretch, &mut self.fibre_law);
             Some(&self.fibre_law[..])
         };
+        add_part(7, laws_started);
+        let volumes_started = Instant::now();
         let theta: Vec<f64> = mesh
             .weights
             .iter()
@@ -1116,6 +1171,7 @@ impl DeviceSystem {
             self.coefficients[2 * index + 1] = beta;
         }
         HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        add_part(8, volumes_started);
         super::super::host_phases::add(
             super::super::host_phases::Phase::DevicePrepare,
             prepare_started,
@@ -1140,6 +1196,7 @@ impl DeviceSystem {
             };
             prony_fibre_responses(term, plan, &stretch, &mut self.prony_fibre);
             HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
+            add_part(9, host);
         }
         mesh.bricks
             .launch_respond_summed(fibre_law, &self.coefficients, with_stiffness)
@@ -1213,6 +1270,7 @@ impl DeviceSystem {
             _ => None,
         };
         add_part(0, contact_started);
+        let fetch_started = Instant::now();
         let responses = mesh
             .bricks
             .fetch_respond_summed(with_stiffness && !mesh.aggregates.is_empty())
@@ -1259,6 +1317,7 @@ impl DeviceSystem {
             }
             None => None,
         };
+        add_part(10, fetch_started);
         let host = Instant::now();
         let sums_started = host;
         // The bricks' energies and forces, body by body in the order of the

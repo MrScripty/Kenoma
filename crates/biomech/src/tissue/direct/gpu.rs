@@ -184,7 +184,7 @@ pub(in super::super) fn work() -> String {
     format!(
         "layouts {} in {:.2} s (none lent {}, union kept {}, dropped {}; outside blocks {} own, \
          {} laid out; new to the lent pattern {} in {} rows; made with the matrix's candidates {}, with {} outside blocks; factor entries {}; another solver's served {}), gathers {} in {:.2} s ({} values outside the fixed pattern copied up, places of kept ones made {}); on the device: analyses {} in {:.2} s, \
-         factorisations {} in {:.2} s, solves {} in {:.2} s; single-precision solves refined {} \
+         factorisations {} in {:.2} s (not positive definite {} in {:.2} s), solves {} in {:.2} s; single-precision solves refined {} \
          (steps {}, fallen back on double {}, of them not positive definite {}; products {:.2} s, \
          fallbacks' factors {:.2} s, listings {:.2} s)",
         read(&LAYOUTS),
@@ -208,6 +208,8 @@ pub(in super::super) fn work() -> String {
         device.analysis_nanos as f64 * 1e-9,
         device.factorisations,
         device.factorisation_nanos as f64 * 1e-9,
+        device.failed_factorisations,
+        device.failed_factorisation_nanos as f64 * 1e-9,
         device.solves,
         device.solve_nanos as f64 * 1e-9,
         mixed.refined,
