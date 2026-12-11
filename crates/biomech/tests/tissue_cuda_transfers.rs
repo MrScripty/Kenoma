@@ -96,8 +96,12 @@ fn bar() -> Result<(Lattice, Aggregation), Box<dyn Error>> {
 
 /// The bar's solid with the arm's laws (GPU3): a belly's fibres on half
 /// its cubes, tendon fibres on the rest, a volume law per aggregate and
-/// uneven Gauss-point shares.
-fn solid(lattice: &Lattice, aggregation: &Aggregation) -> Result<Solid, Box<dyn Error>> {
+/// uneven Gauss-point shares; its outer nodes tied when `tied`.
+fn solid(
+    lattice: &Lattice,
+    aggregation: &Aggregation,
+    tied: bool,
+) -> Result<Solid, Box<dyn Error>> {
     type Law = Box<dyn biomech::tissue::material::FibreLaw + Send + Sync>;
     let belly: Law = Box::new(
         BellyArchitecture {
@@ -135,10 +139,13 @@ fn solid(lattice: &Lattice, aggregation: &Aggregation) -> Result<Solid, Box<dyn 
         fibre: direction,
         activation_group: 0,
     };
-    let solid = lattice
-        .solid(materials, tissue)?
-        .with_extension(aggregation.extension.clone())?
-        .with_aggregates(&aggregation.roots)?;
+    let solid = lattice.solid(materials, tissue)?;
+    let solid = if tied {
+        solid.with_extension(aggregation.extension.clone())?
+    } else {
+        solid
+    };
+    let solid = solid.with_aggregates(&aggregation.roots)?;
     let count = solid.elements().len();
     let shares = (0..count)
         .map(|element| {
@@ -260,16 +267,19 @@ const COPIED: DevicePaths = DevicePaths {
     node_sums: false,
     vectors: false,
     prony_fibres: false,
+    volume_ratios: false,
 };
 const KEPT: DevicePaths = DevicePaths {
     node_sums: true,
     vectors: true,
     prony_fibres: false,
+    volume_ratios: true,
 };
 const SCALED: DevicePaths = DevicePaths {
     node_sums: true,
     vectors: true,
     prony_fibres: true,
+    volume_ratios: true,
 };
 
 #[test]
@@ -279,7 +289,7 @@ fn the_device_paths_give_the_copied_paths_bits_and_the_cpus_results() -> TestRes
         return Ok(());
     }
     let (lattice, aggregation) = bar()?;
-    let solid = solid(&lattice, &aggregation)?;
+    let solid = solid(&lattice, &aggregation, true)?;
     let activations = [0.4];
     let start = bent(&lattice, &aggregation, 0.5);
     let previous = bent(&lattice, &aggregation, 0.8);
@@ -467,5 +477,76 @@ fn the_device_paths_give_the_copied_paths_bits_and_the_cpus_results() -> TestRes
             );
         }
     }
+    Ok(())
+}
+
+/// A term that declares couplings between far nodes (as the sheets and
+/// tendon lines do) and adds nothing.
+struct Couplings(Vec<[usize; 8]>);
+
+impl EnergyTerm for Couplings {
+    fn accumulate(
+        &self,
+        _x: &[Vector3<f64>],
+        _gradient: &mut [Vector3<f64>],
+        _stiffness: Option<&mut BlockMatrix>,
+        _curvature: Curvature,
+    ) -> Result<f64, SolidError> {
+        Ok(0.0)
+    }
+
+    fn couplings(&self) -> Vec<[usize; 8]> {
+        self.0.clone()
+    }
+}
+
+/// Lane GPU9: on the CUDA back end a system's patterns are its bodies'
+/// kept patterns with its terms' couplings added; they are the patterns
+/// made from every group at once, slot for slot, over every node (no tied
+/// nodes) and over the unknowns (tied nodes), for later systems of the same
+/// bodies too.
+#[test]
+fn a_kept_pattern_of_the_bodies_gives_each_systems_pattern() -> TestResult {
+    let (lattice, aggregation) = bar()?;
+    for tied in [false, true] {
+        let solid = solid(&lattice, &aggregation, tied)?;
+        let activations = [0.4];
+        let count = solid.node_count();
+        let couplings = Couplings(vec![
+            std::array::from_fn(|k| (k * 997) % count),
+            std::array::from_fn(|k| (count - 1 - k * 13) % count),
+        ]);
+        let pattern = |backend: SolverBackend, with_terms: bool| {
+            let mut system = System::new();
+            system.add_body(&solid, &activations, None);
+            if with_terms {
+                system.add_term(&couplings);
+            }
+            let matrix = backend::on_this_thread(backend, || system.stiffness_pattern());
+            matrix
+                .blocks()
+                .map(|(row, column, _)| (row, column))
+                .collect::<Vec<_>>()
+        };
+        for with_terms in [true, false, true] {
+            let made = pattern(SolverBackend::Cpu, with_terms);
+            let kept = pattern(SolverBackend::Cuda, with_terms);
+            assert!(
+                made == kept,
+                "tied {tied}, terms {with_terms}: {} blocks made, {} from the kept pattern",
+                made.len(),
+                kept.len()
+            );
+        }
+    }
+    let work = backend::cuda_work().unwrap_or_default();
+    let counts = work
+        .split_once("bodies' patterns")
+        .map_or("", |(_, rest)| rest.split(';').next().unwrap_or(""));
+    println!("bodies' patterns{counts}");
+    assert!(
+        counts.contains("used again") && !counts.contains("used again 0"),
+        "the kept patterns were not used: {counts}"
+    );
     Ok(())
 }

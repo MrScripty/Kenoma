@@ -83,6 +83,7 @@ pub(crate) struct Kernels {
     pub(crate) term_node_sums: CudaFunction,
     pub(crate) aggregate_vectors: CudaFunction,
     pub(crate) prony_fibre_laws: CudaFunction,
+    pub(crate) brick_theta: CudaFunction,
 }
 
 /// The kernels for `device`, compiled on the first call; the same answer
@@ -154,6 +155,7 @@ fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
         term_node_sums: function("term_node_sums")?,
         aggregate_vectors: function("aggregate_vectors")?,
         prony_fibre_laws: function("prony_fibre_laws")?,
+        brick_theta: function("brick_theta")?,
         _module: module,
     })
 }

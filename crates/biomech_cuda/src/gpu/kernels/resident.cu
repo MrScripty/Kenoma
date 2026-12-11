@@ -52,6 +52,22 @@ extern "C" __global__ void term_node_sums(
     out[id] = sum;
 }
 
+// Lane GPU9: each brick's volume ratio `θ = Σ_g w_g J_g / V`, the Gauss
+// points' products summed in order from zero, as the host forms it. One
+// thread per brick.
+extern "C" __global__ void brick_theta(
+    int bricks, const double* weights, const double* volumes, const double* jacobian,
+    double* out
+) {
+    int b = blockIdx.x * blockDim.x + threadIdx.x;
+    if (b >= bricks) return;
+    double current = 0.0;
+    for (int g = 0; g < 8; ++g) {
+        current = current + weights[8 * b + g] * jacobian[8 * b + g];
+    }
+    out[b] = current / volumes[b];
+}
+
 // Lane GPU9: the aggregates' node vectors, `out[3 v + i] = Σ dilatation[24 b
 // + 3 a + i] · factor` over the vector's parts (`incidence[p] = 8 b + a`,
 // `start[v] .. start[v + 1]`) in the host's order, from zero: the host's

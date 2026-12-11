@@ -204,8 +204,13 @@ pub struct BlockPlan<'a> {
 /// What [`Bricks::points`] found.
 #[derive(Debug)]
 pub struct Points<'a> {
-    /// Volume ratio `J` at each Gauss point, `[8 b + g]`.
+    /// Volume ratio `J` at each Gauss point, `[8 b + g]` (lane GPU9: empty
+    /// when only the bricks' volume ratios were asked for and no point is
+    /// inverted).
     pub jacobian: &'a [f64],
+    /// Lane GPU9: each brick's volume ratio `θ = Σ_g w_g J_g / V`, when
+    /// asked for ([`Bricks::points_with`]); else empty.
+    pub theta: &'a [f64],
     /// Isochoric fibre stretch at each Gauss point (1 without fibres).
     pub stretch: &'a [f64],
     /// The first brick with a point that is inverted (`J` not positive or
@@ -281,6 +286,9 @@ pub struct Bricks {
     // Each evaluation's values.
     x: CudaSlice<f64>,
     jacobian: CudaSlice<f64>,
+    /// Each brick's volume ratio (lane GPU9, [`Self::points_with`]).
+    theta: CudaSlice<f64>,
+    host_theta: Vec<f64>,
     stretch: CudaSlice<f64>,
     inverted: CudaSlice<i32>,
     fibre_law: CudaSlice<f64>,
@@ -571,6 +579,8 @@ impl Bricks {
             reduce_weights: up_f64(&[])?,
             x: zeros(3 * mesh.node_count)?,
             jacobian: zeros(points)?,
+            theta: zeros(bricks)?,
+            host_theta: vec![0.0; bricks],
             stretch: zeros(points)?,
             inverted: stream.alloc_zeros::<i32>(bricks.max(1)).map_err(driver)?,
             fibre_law: zeros(3 * points)?,
@@ -774,20 +784,30 @@ impl Bricks {
     /// The volume ratio and isochoric fibre stretch at every Gauss point
     /// with the nodes at `x` (`3 × node_count` coordinates).
     pub fn points(&mut self, x: &[f64]) -> Result<Points<'_>, CudaError> {
-        self.points_with(x, true)
+        self.points_with(x, true, false)
     }
 
-    /// [`Self::points`], the fibre stretches copied back only with
-    /// `stretch` (lane GPU9: none is needed on the host when the fibre
-    /// laws and the Prony term's scaled laws are evaluated on the device;
-    /// `stretch` is then empty).
-    pub fn points_with(&mut self, x: &[f64], stretch: bool) -> Result<Points<'_>, CudaError> {
+    /// [`Self::points`] (lane GPU9), the fibre stretches copied back only
+    /// with `stretch` (none is needed on the host when the fibre laws and
+    /// the Prony term's scaled laws are evaluated on the device; `stretch`
+    /// is then empty), and with `theta` each brick's volume ratio formed on
+    /// the device (the Gauss points' `w_g J_g` summed in order from zero,
+    /// over the brick's volume, as the host forms it) and copied back in
+    /// place of the points' `J` (which are copied only when a point is
+    /// inverted).
+    pub fn points_with(
+        &mut self,
+        x: &[f64],
+        stretch: bool,
+        theta: bool,
+    ) -> Result<Points<'_>, CudaError> {
         let started = Instant::now();
         check("positions", 3 * self.node_count, x.len())?;
         let count = 8 * self.bricks;
         if count == 0 {
             return Ok(Points {
                 jacobian: &[],
+                theta: &[],
                 stretch: &[],
                 first_inverted: None,
             });
@@ -823,9 +843,32 @@ impl Bricks {
         // buffer was allocated with at least those lengths in `new`.
         unsafe { launch.launch(spread(count)?) }.map_err(driver)?;
         super::clock::stop(stream, "brick_points", mark);
-        stream
-            .memcpy_dtoh(&self.jacobian, &mut self.host_jacobian)
-            .map_err(driver)?;
+        if theta {
+            let bricks = to_i32("bricks", self.bricks)?;
+            let mark = super::clock::start(stream);
+            let mut launch = stream.launch_builder(&self.kernels.brick_theta);
+            launch
+                .arg(&bricks)
+                .arg(&self.weights)
+                .arg(&self.volumes)
+                .arg(&self.jacobian)
+                .arg(&mut self.theta);
+            // SAFETY: one thread per brick below `bricks`; brick b reads
+            // entries 8b..8b+8 of `weights` and `jacobian` (8 per brick) and
+            // entry b of `volumes` (allocated so in `new`), and writes entry
+            // b of `theta` (`bricks` long, `new`).
+            unsafe { launch.launch(spread(self.bricks)?) }.map_err(driver)?;
+            super::clock::stop(stream, "brick_theta", mark);
+            stream
+                .memcpy_dtoh(&self.theta, &mut self.host_theta)
+                .map_err(driver)?;
+            super::fetched::<f64>(self.bricks);
+        } else {
+            stream
+                .memcpy_dtoh(&self.jacobian, &mut self.host_jacobian)
+                .map_err(driver)?;
+            super::fetched::<f64>(count);
+        }
         if stretch {
             stream
                 .memcpy_dtoh(&self.stretch, &mut self.host_stretch)
@@ -835,14 +878,24 @@ impl Bricks {
         stream
             .memcpy_dtoh(&self.inverted, &mut self.host_inverted)
             .map_err(driver)?;
-        super::fetched::<f64>(count);
         super::fetched::<i32>(self.bricks);
         stream.synchronize().map_err(driver)?;
+        let first_inverted = self.host_inverted.iter().position(|&flag| flag != 0);
+        // The points' `J` for the report of an inverted brick.
+        let jacobian = !theta || first_inverted.is_some();
+        if theta && jacobian {
+            stream
+                .memcpy_dtoh(&self.jacobian, &mut self.host_jacobian)
+                .map_err(driver)?;
+            super::fetched::<f64>(count);
+            stream.synchronize().map_err(driver)?;
+        }
         record(0, started);
         Ok(Points {
-            jacobian: &self.host_jacobian,
+            jacobian: if jacobian { &self.host_jacobian } else { &[] },
+            theta: if theta { &self.host_theta } else { &[] },
             stretch: if stretch { &self.host_stretch } else { &[] },
-            first_inverted: self.host_inverted.iter().position(|&flag| flag != 0),
+            first_inverted,
         })
     }
 

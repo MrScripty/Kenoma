@@ -278,6 +278,12 @@ impl<'a> System<'a> {
     /// The pattern of the unknowns, when nodes are tied.
     fn reduced_pattern(&self) -> &BlockMatrix {
         self.reduced.get_or_init(|| {
+            // Lane GPU9: on the CUDA back end, from a kept pattern of the
+            // bodies with the terms' couplings added (the same pattern).
+            #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+            if let Some(pattern) = device::kept_reduced_pattern(self) {
+                return pattern;
+            }
             let groups = self.groups();
             let mapped: Vec<Vec<usize>> = self
                 .extension
@@ -299,6 +305,14 @@ impl<'a> System<'a> {
     /// aggregate's that shares a volume law ([`Solid::with_aggregates`]),
     /// and the terms' declared couplings.
     fn groups(&self) -> Vec<Vec<usize>> {
+        let mut groups = self.body_groups();
+        groups.extend(self.term_groups());
+        groups
+    }
+
+    /// The bodies' groups of [`Self::groups`]: every brick's and every
+    /// aggregate's.
+    fn body_groups(&self) -> Vec<Vec<usize>> {
         let mut groups: Vec<Vec<usize>> = Vec::new();
         for body in &self.bodies {
             groups.extend(body.solid.elements().iter().map(|element| {
@@ -315,6 +329,12 @@ impl<'a> System<'a> {
                     .map(|nodes| nodes.iter().map(|node| node + body.offset).collect()),
             );
         }
+        groups
+    }
+
+    /// The terms' declared couplings of [`Self::groups`].
+    fn term_groups(&self) -> Vec<Vec<usize>> {
+        let mut groups: Vec<Vec<usize>> = Vec::new();
         for term in &self.terms {
             groups.extend(term.couplings().into_iter().map(|group| group.to_vec()));
         }
@@ -327,8 +347,15 @@ impl<'a> System<'a> {
     }
 
     fn full_pattern_ref(&self) -> &BlockMatrix {
-        self.full
-            .get_or_init(|| BlockMatrix::for_elements(self.node_count, &self.groups()))
+        self.full.get_or_init(|| {
+            // Lane GPU9: on the CUDA back end, from a kept pattern of the
+            // bodies with the terms' couplings added (the same pattern).
+            #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+            if let Some(pattern) = device::kept_full_pattern(self) {
+                return pattern;
+            }
+            BlockMatrix::for_elements(self.node_count, &self.groups())
+        })
     }
 
     /// The system's energy and gradient in shape `x`. When `stiffness` is

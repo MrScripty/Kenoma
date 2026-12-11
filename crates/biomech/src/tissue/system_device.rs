@@ -338,12 +338,14 @@ pub(in super::super) fn work() -> String {
         "{line}; contact plans made afresh {made} in {afresh:.2} s, merged from the last {merged} \
          in {merging:.2} s (checked {checked}), used again in {again:.2} s; viscosity on the \
          device: evaluations {}; kept on the device (lane GPU9): node sums {} ({} terms), \
-         aggregate vectors {}, Prony scaled laws {}",
+         aggregate vectors {}, Prony scaled laws {}; bodies' patterns made {}, used again {}",
         read(&VOIGT_EVALUATIONS),
         read(&NODE_SUMS),
         read(&NODE_SUM_TERMS),
         read(&DEVICE_VECTORS),
         read(&DEVICE_PRONY_FIBRES),
+        read(&KEPT_PATTERNS_MADE),
+        read(&KEPT_PATTERNS_USED),
     );
     // Lane GPU7: each kernel's own time on the device, when
     // `KENOMA_CUDA_KERNEL_PROFILE=1`.
@@ -468,6 +470,105 @@ const KEPT_MESHES: usize = 4;
 fn meshes() -> &'static KeptMeshes {
     static MESHES: std::sync::OnceLock<KeptMeshes> = std::sync::OnceLock::new();
     MESHES.get_or_init(|| Mutex::new(Vec::new()))
+}
+
+/// Lane GPU9: the patterns of a set of bodies alone (their bricks' and
+/// aggregates' groups), over every node and, made when first asked for,
+/// over the unknowns; each system of those bodies adds its terms'
+/// couplings to them ([`BlockMatrix::with_groups`]) instead of making its
+/// patterns from every group.
+struct BodyPatterns {
+    full: BlockMatrix,
+    reduced: std::sync::OnceLock<BlockMatrix>,
+}
+
+/// The bodies' patterns kept, each with its key (a [`MeshKey`]).
+type KeptPatterns = Mutex<Vec<(MeshKey, Arc<BodyPatterns>)>>;
+
+/// `KENOMA_CUDA_KEPT_PATTERN=off` makes every system's patterns from all
+/// its groups, as before lane GPU9.
+pub(super) const KEPT_PATTERN_VARIABLE: &str = "KENOMA_CUDA_KEPT_PATTERN";
+
+fn kept_pattern_wanted() -> bool {
+    static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WANTED.get_or_init(|| {
+        !std::env::var(KEPT_PATTERN_VARIABLE).is_ok_and(|value| {
+            matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "off" | "0" | "no"
+            )
+        })
+    })
+}
+
+static KEPT_PATTERNS_MADE: AtomicU64 = AtomicU64::new(0);
+static KEPT_PATTERNS_USED: AtomicU64 = AtomicU64::new(0);
+
+/// The kept patterns of `system`'s bodies, made when not kept; `None` when
+/// the CUDA back end is not selected or the kept patterns are not wanted.
+fn body_patterns(system: &System<'_>) -> Option<Arc<BodyPatterns>> {
+    if super::super::backend::selected() != super::super::backend::SolverBackend::Cuda
+        || !kept_pattern_wanted()
+    {
+        return None;
+    }
+    static KEPT: std::sync::OnceLock<KeptPatterns> = std::sync::OnceLock::new();
+    let key: MeshKey = (
+        system.node_count,
+        system
+            .bodies
+            .iter()
+            .map(|body| (body.solid.identity(), body.offset))
+            .collect(),
+    );
+    let mut kept = KEPT
+        .get_or_init(|| Mutex::new(Vec::new()))
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(place) = kept.iter().position(|(other, _)| *other == key) {
+        let entry = kept.remove(place);
+        let patterns = Arc::clone(&entry.1);
+        kept.push(entry);
+        KEPT_PATTERNS_USED.fetch_add(1, Ordering::Relaxed);
+        return Some(patterns);
+    }
+    let patterns = Arc::new(BodyPatterns {
+        full: BlockMatrix::for_elements(system.node_count, &system.body_groups()),
+        reduced: std::sync::OnceLock::new(),
+    });
+    kept.push((key, Arc::clone(&patterns)));
+    if kept.len() > KEPT_MESHES {
+        kept.remove(0);
+    }
+    KEPT_PATTERNS_MADE.fetch_add(1, Ordering::Relaxed);
+    Some(patterns)
+}
+
+/// Lane GPU9: `system`'s pattern over every node from its bodies' kept
+/// one with its terms' couplings added: [`System::full_pattern_ref`]'s
+/// pattern, slot for slot.
+pub(super) fn kept_full_pattern(system: &System<'_>) -> Option<BlockMatrix> {
+    let patterns = body_patterns(system)?;
+    Some(patterns.full.with_groups(&system.term_groups()))
+}
+
+/// Lane GPU9: `system`'s pattern over the unknowns from its bodies' kept
+/// one with its terms' couplings, mapped to the unknowns, added.
+pub(super) fn kept_reduced_pattern(system: &System<'_>) -> Option<BlockMatrix> {
+    let patterns = body_patterns(system)?;
+    let extension = &system.extension;
+    let bodies = patterns.reduced.get_or_init(|| {
+        let groups = system.body_groups();
+        let mapped: Vec<Vec<usize>> = extension
+            .map_groups(groups.iter().map(|group| &group[..]))
+            .collect();
+        BlockMatrix::for_elements(system.node_count, &mapped)
+    });
+    let terms = system.term_groups();
+    let mapped: Vec<Vec<usize>> = extension
+        .map_groups(terms.iter().map(|group| &group[..]))
+        .collect();
+    Some(bodies.with_groups(&mapped))
 }
 
 /// A number for each [`DeviceSystem`], naming the owner of a mesh's plan.
@@ -1102,7 +1203,7 @@ impl DeviceSystem {
         let points_started = Instant::now();
         let points = mesh
             .bricks
-            .points_with(&positions, stretch_wanted)
+            .points_with(&positions, stretch_wanted, paths.volume_ratios)
             .map_err(|error| error.to_string())?;
         add_part(11, points_started);
         add_part(6, prepare_started);
@@ -1125,6 +1226,7 @@ impl DeviceSystem {
         // The fibre laws at every Gauss point, and each brick's mean volume
         // ratio.
         let jacobian = points.jacobian.to_vec();
+        let device_theta = points.theta.to_vec();
         let stretch = points.stretch.to_vec();
         // Lane GPU4: the contact terms on the device. Their energies, the
         // plan of the items that press, and the forces those give.
@@ -1173,19 +1275,26 @@ impl DeviceSystem {
         };
         add_part(7, laws_started);
         let volumes_started = Instant::now();
-        let theta: Vec<f64> = mesh
-            .weights
-            .iter()
-            .zip(&mesh.volumes)
-            .zip(jacobian.chunks_exact(8))
-            .map(|((weights, volume), j)| {
-                let mut current = 0.0;
-                for (weight, j) in weights.iter().zip(j) {
-                    current += weight * j;
-                }
-                current / volume
-            })
-            .collect();
+        // Lane GPU9: formed on the device in the same order when asked for.
+        let theta: Vec<f64> = if paths.volume_ratios {
+            if device_theta.len() != mesh.refs.len() {
+                return Err("the device's volume ratios have another length".into());
+            }
+            device_theta
+        } else {
+            mesh.weights
+                .iter()
+                .zip(&mesh.volumes)
+                .zip(jacobian.chunks_exact(8))
+                .map(|((weights, volume), j)| {
+                    let mut current = 0.0;
+                    for (weight, j) in weights.iter().zip(j) {
+                        current += weight * j;
+                    }
+                    current / volume
+                })
+                .collect()
+        };
         // Each aggregate's pressure and curvature, as `add_responses` forms
         // them.
         let mut shares = vec![0.0; mesh.refs.len()];

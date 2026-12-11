@@ -370,6 +370,10 @@ pub struct DevicePaths {
     /// host's to the bit. `KENOMA_CUDA_PRONY_FIBRES=device` turns it on;
     /// off by default.
     pub prony_fibres: bool,
+    /// Each brick's volume ratio formed on the device (its Gauss points'
+    /// volume ratios no longer copied back): the host's sums bit for bit.
+    /// `KENOMA_CUDA_VOLUME_RATIOS=host` turns it off; on by default.
+    pub volume_ratios: bool,
 }
 
 /// The variables [`device_paths`] reads.
@@ -378,6 +382,8 @@ pub const NODE_SUMS_VARIABLE: &str = "KENOMA_CUDA_NODE_SUMS";
 pub const VECTORS_VARIABLE: &str = "KENOMA_CUDA_VECTORS";
 /// See [`DevicePaths::prony_fibres`].
 pub const PRONY_FIBRES_VARIABLE: &str = "KENOMA_CUDA_PRONY_FIBRES";
+/// See [`DevicePaths::volume_ratios`].
+pub const VOLUME_RATIOS_VARIABLE: &str = "KENOMA_CUDA_VOLUME_RATIOS";
 
 impl DevicePaths {
     /// The paths the variables ask for (each its default when unset).
@@ -395,13 +401,15 @@ impl DevicePaths {
                 read(PRONY_FIBRES_VARIABLE).as_str(),
                 "device" | "on" | "1" | "yes"
             ),
+            volume_ratios: !host(VOLUME_RATIOS_VARIABLE),
         }
     }
 
     fn code(self) -> u8 {
-        8 | u8::from(self.node_sums)
+        0x80 | u8::from(self.node_sums)
             | (u8::from(self.vectors) << 1)
             | (u8::from(self.prony_fibres) << 2)
+            | (u8::from(self.volume_ratios) << 3)
     }
 
     fn from_code(code: u8) -> Self {
@@ -409,6 +417,7 @@ impl DevicePaths {
             node_sums: code & 1 != 0,
             vectors: code & 2 != 0,
             prony_fibres: code & 4 != 0,
+            volume_ratios: code & 8 != 0,
         }
     }
 }
