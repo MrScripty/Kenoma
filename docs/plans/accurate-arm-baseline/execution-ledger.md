@@ -5207,3 +5207,18 @@ Report: `reports/gpu8-host-and-factorisations.md`. Branch from `feature/accurate
   - The WASM check, `arm_builder --check` and `--volume --check` pass; `sources.py check` reports 2,679 ok.
   - The book built with the main checkout's `.tools/cargo/bin` on `PATH`; labcheck checked 113, 0 failed.
 - **Records:** book `solving/back-ends.md` ("After round GPU8", Summary), `solving/efficiency.md` (the tried table, the speed history, Summary); `book-pass-numbers.md` "GPU8"; roadmap. No new source.
+
+## 2026-12-12 — Lane GPU9: the Prony and viscosity node sums, the volume ratios and vectors on the card; the bodies' pattern kept; the copies back halved
+
+Report: `reports/gpu9-transfers.md`. Branch from `feature/accurate-arm-baseline` at `1b19647d` (GPU8). 45 W; machine shared (load 1.5–29; another repository's programs on the card in some runs); cargo `-j 2`, one build, test or run at a time, each capped. No whole curl (owner): speed from interleaved pairs of the setup and 12 steps.
+
+- **Node sums (task 1):** `term_node_sums` adds the Prony laws' and viscosity's brick forces per node on the card, from the host's running force, in the host's order (both terms in one trip when no host term group lies between them: 5,451 of 6,207). Bit for bit; `KENOMA_CUDA_NODE_SUMS=host` for the old copies.
+- **Also bit for bit:** the aggregates' vectors (`aggregate_vectors`, `KENOMA_CUDA_VECTORS=host`), each brick's volume ratio (`brick_theta`; the points' J back only when one is inverted; `KENOMA_CUDA_VOLUME_RATIOS=host`), the fibre laws' inputs sent only when changed (2.08 → 0.01 GB).
+- **Patterns (task 3):** on `cuda` each system's full and reduced patterns are its bodies' kept patterns (by mesh key) with the terms' couplings merged in, those repeating a body's brick skipped (7.7 M of 8.4 M). Slot for slot the same (new test). Full patterns 2.4 → 0.5 s on the setup and 12 steps. `KENOMA_CUDA_KEPT_PATTERN=off`.
+- **Prony scaling (task 2), off:** `prony_fibre_laws` (`KENOMA_CUDA_PRONY_FIBRES=device`). Against the copied paths and the CPU to rounding (new test: forces 9 × 10⁻¹⁶, stiffness ≤ 1.0 × 10⁻¹⁴). One run: 1,618 against 1,572 iterations; step 12 18.906672°, 4.038395 N·m against 18.907173°, 4.032849 (the CPU 18.907528°, 4.040213); 32.5 GB up and 10.0 back. Left off.
+- **Copies (setup and 12 steps):** 86,962 copies up, 38.0 GB → 81,846, 36.8 GB; 81,393 back, 23.8 GB → 93,759, 11.6 GB. Every GPU run of the lane's code 28/28 byte for byte against GPU8's `il-a3`; the CPU (no `cuda`) 28/28 against GPU8's CPU run.
+- **Interleaved pairs (12 December):** four pairs against GPU8's binary, median ratio 0.915 (whole run), 0.947 (12 steps); the clean pair (load 3–4) 205.8 → 194.9 s, device times equal. Three earlier pairs without the coupling skip: medians 0.995, 0.986 (no gain beyond the scatter). A first set ran into the overnight suspend (exit 124) and was discarded.
+- **Not done:** the shift bound on the card (not clearly cheap); the contact plan's lists (8 GB up).
+- **Switches:** `KENOMA_CUDA_NODE_SUMS`, `KENOMA_CUDA_VECTORS`, `KENOMA_CUDA_VOLUME_RATIOS` (on; `host`), `KENOMA_CUDA_KEPT_PATTERN` (on; `off`), `KENOMA_CUDA_PRONY_FIBRES` (off; `device`).
+PENDING-LEDGER-CHECKS
+- **Records:** book `solving/back-ends.md` ("One Newton iteration on the card", "Switching it on", "After round GPU9", Summary), `solving/efficiency.md` (the tried table, "Keeping the data on the card", the speed history, Summary); `book-pass-numbers.md` "GPU9"; roadmap. No new source.

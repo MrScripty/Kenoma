@@ -8,6 +8,9 @@
 //!   brick's results are copied to the host and summed there.
 //! - The Prony term's scaled fibre laws evaluated on the device: the CPU's
 //!   results to rounding (the device's `exp` may differ by an ulp).
+//! - Each system's patterns made from a kept pattern of its bodies: the
+//!   patterns made from every group, slot for slot (host code only; no
+//!   device needed).
 //!
 //! The system is GPU2's bar (about 10,000 unknowns, its outer nodes tied,
 //! a volume law per aggregate), with a belly's fibres over a time step and
