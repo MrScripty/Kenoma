@@ -338,7 +338,9 @@ pub(in super::super) fn work() -> String {
         "{line}; contact plans made afresh {made} in {afresh:.2} s, merged from the last {merged} \
          in {merging:.2} s (checked {checked}), used again in {again:.2} s; viscosity on the \
          device: evaluations {}; kept on the device (lane GPU9): node sums {} ({} terms), \
-         aggregate vectors {}, Prony scaled laws {}; bodies' patterns made {}, used again {}",
+         aggregate vectors {}, Prony scaled laws {}; bodies' patterns made {}, used again {} \
+         (terms' couplings listed in {:.2} s, {} added and {} a body's brick again, merged in \
+         {:.2} s)",
         read(&VOIGT_EVALUATIONS),
         read(&NODE_SUMS),
         read(&NODE_SUM_TERMS),
@@ -346,6 +348,10 @@ pub(in super::super) fn work() -> String {
         read(&DEVICE_PRONY_FIBRES),
         read(&KEPT_PATTERNS_MADE),
         read(&KEPT_PATTERNS_USED),
+        read(&COUPLINGS_LISTED) as f64 * 1e-9,
+        read(&COUPLINGS_ADDED),
+        read(&COUPLINGS_SKIPPED),
+        read(&COUPLINGS_MERGED) as f64 * 1e-9,
     );
     // Lane GPU7: each kernel's own time on the device, when
     // `KENOMA_CUDA_KERNEL_PROFILE=1`.
@@ -480,6 +486,10 @@ fn meshes() -> &'static KeptMeshes {
 struct BodyPatterns {
     full: BlockMatrix,
     reduced: std::sync::OnceLock<BlockMatrix>,
+    /// The bodies' bricks' node lists (with the bodies' offsets): a term's
+    /// coupling equal to one (the Prony and viscosity terms declare every
+    /// brick again) adds nothing to the kept patterns and is skipped.
+    bricks: std::collections::HashSet<[usize; 8]>,
 }
 
 /// The bodies' patterns kept, each with its key (a [`MeshKey`]).
@@ -503,6 +513,36 @@ fn kept_pattern_wanted() -> bool {
 
 static KEPT_PATTERNS_MADE: AtomicU64 = AtomicU64::new(0);
 static KEPT_PATTERNS_USED: AtomicU64 = AtomicU64::new(0);
+/// Nanoseconds listing the terms' couplings, and merging them into the
+/// kept patterns; couplings kept and skipped (a body's brick again).
+static COUPLINGS_LISTED: AtomicU64 = AtomicU64::new(0);
+static COUPLINGS_MERGED: AtomicU64 = AtomicU64::new(0);
+static COUPLINGS_ADDED: AtomicU64 = AtomicU64::new(0);
+static COUPLINGS_SKIPPED: AtomicU64 = AtomicU64::new(0);
+
+fn nanos_since(started: Instant) -> u64 {
+    u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX)
+}
+
+/// `system`'s terms' couplings that are not one of its bodies' bricks.
+fn new_couplings(system: &System<'_>, patterns: &BodyPatterns) -> Vec<[usize; 8]> {
+    let started = Instant::now();
+    let mut kept = Vec::new();
+    let mut skipped = 0_u64;
+    for term in &system.terms {
+        for group in term.couplings() {
+            if patterns.bricks.contains(&group) {
+                skipped += 1;
+            } else {
+                kept.push(group);
+            }
+        }
+    }
+    COUPLINGS_ADDED.fetch_add(kept.len() as u64, Ordering::Relaxed);
+    COUPLINGS_SKIPPED.fetch_add(skipped, Ordering::Relaxed);
+    COUPLINGS_LISTED.fetch_add(nanos_since(started), Ordering::Relaxed);
+    kept
+}
 
 /// The kept patterns of `system`'s bodies, made when not kept; `None` when
 /// the CUDA back end is not selected or the kept patterns are not wanted.
@@ -532,9 +572,20 @@ fn body_patterns(system: &System<'_>) -> Option<Arc<BodyPatterns>> {
         KEPT_PATTERNS_USED.fetch_add(1, Ordering::Relaxed);
         return Some(patterns);
     }
+    let bricks = system
+        .bodies
+        .iter()
+        .flat_map(|body| {
+            body.solid
+                .elements()
+                .iter()
+                .map(move |element| element.nodes.map(|node| node + body.offset))
+        })
+        .collect();
     let patterns = Arc::new(BodyPatterns {
         full: BlockMatrix::for_elements(system.node_count, &system.body_groups()),
         reduced: std::sync::OnceLock::new(),
+        bricks,
     });
     kept.push((key, Arc::clone(&patterns)));
     if kept.len() > KEPT_MESHES {
@@ -549,7 +600,11 @@ fn body_patterns(system: &System<'_>) -> Option<Arc<BodyPatterns>> {
 /// pattern, slot for slot.
 pub(super) fn kept_full_pattern(system: &System<'_>) -> Option<BlockMatrix> {
     let patterns = body_patterns(system)?;
-    Some(patterns.full.with_groups(&system.term_groups()))
+    let couplings = new_couplings(system, &patterns);
+    let started = Instant::now();
+    let pattern = patterns.full.with_groups(&couplings);
+    COUPLINGS_MERGED.fetch_add(nanos_since(started), Ordering::Relaxed);
+    Some(pattern)
 }
 
 /// Lane GPU9: `system`'s pattern over the unknowns from its bodies' kept
@@ -564,11 +619,14 @@ pub(super) fn kept_reduced_pattern(system: &System<'_>) -> Option<BlockMatrix> {
             .collect();
         BlockMatrix::for_elements(system.node_count, &mapped)
     });
-    let terms = system.term_groups();
+    let couplings = new_couplings(system, &patterns);
+    let started = Instant::now();
     let mapped: Vec<Vec<usize>> = extension
-        .map_groups(terms.iter().map(|group| &group[..]))
+        .map_groups(couplings.iter().map(|group| &group[..]))
         .collect();
-    Some(bodies.with_groups(&mapped))
+    let pattern = bodies.with_groups(&mapped);
+    COUPLINGS_MERGED.fetch_add(nanos_since(started), Ordering::Relaxed);
+    Some(pattern)
 }
 
 /// A number for each [`DeviceSystem`], naming the owner of a mesh's plan.

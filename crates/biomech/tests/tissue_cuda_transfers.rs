@@ -515,6 +515,10 @@ fn a_kept_pattern_of_the_bodies_gives_each_systems_pattern() -> TestResult {
         let couplings = Couplings(vec![
             std::array::from_fn(|k| (k * 997) % count),
             std::array::from_fn(|k| (count - 1 - k * 13) % count),
+            // A brick again, as the Prony and viscosity terms declare them:
+            // skipped by the kept pattern, adding nothing.
+            solid.elements()[0].nodes,
+            solid.elements()[solid.elements().len() / 2].nodes,
         ]);
         let pattern = |backend: SolverBackend, with_terms: bool| {
             let mut system = System::new();
@@ -545,8 +549,10 @@ fn a_kept_pattern_of_the_bodies_gives_each_systems_pattern() -> TestResult {
         .map_or("", |(_, rest)| rest.split(';').next().unwrap_or(""));
     println!("bodies' patterns{counts}");
     assert!(
-        counts.contains("used again") && !counts.contains("used again 0"),
-        "the kept patterns were not used: {counts}"
+        counts.contains("used again")
+            && !counts.contains("used again 0")
+            && !counts.contains(" 0 a body's brick again"),
+        "the kept patterns were not used, or no brick declared again skipped: {counts}"
     );
     Ok(())
 }
