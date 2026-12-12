@@ -363,6 +363,77 @@ impl BlockMatrix {
         }
     }
 
+    /// Lane GPU9: the zero matrix [`Self::for_elements`] makes from this
+    /// pattern's groups and `groups` together: each row's columns are the
+    /// union, in increasing order, of this pattern's row and the nodes
+    /// `groups` couple to it. The same pattern, to the slot, as making it
+    /// from every group at once, for the cost of the new groups and a copy.
+    #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+    pub(super) fn with_groups<E: AsRef<[usize]>>(&self, groups: &[E]) -> Self {
+        let node_count = self.node_count();
+        let mut neighbours: Vec<Vec<usize>> = vec![Vec::new(); node_count];
+        for group in groups {
+            let group = group.as_ref();
+            for &a in group {
+                for &b in group {
+                    neighbours[a].push(b);
+                }
+            }
+        }
+        let mut row_start = Vec::with_capacity(node_count + 1);
+        let mut columns = Vec::with_capacity(self.columns.len());
+        row_start.push(0);
+        for (node, list) in neighbours.iter_mut().enumerate() {
+            let kept = &self.columns[self.row_start[node]..self.row_start[node + 1]];
+            if list.is_empty() {
+                columns.extend_from_slice(kept);
+            } else {
+                // Both increasing, each node once: merged, each once.
+                list.sort_unstable();
+                list.dedup();
+                let (mut i, mut j) = (0, 0);
+                while i < kept.len() || j < list.len() {
+                    let next = match (kept.get(i), list.get(j)) {
+                        (Some(&a), Some(&b)) if a < b => {
+                            i += 1;
+                            a
+                        }
+                        (Some(&a), Some(&b)) if b < a => {
+                            j += 1;
+                            b
+                        }
+                        (Some(&a), Some(_)) => {
+                            i += 1;
+                            j += 1;
+                            a
+                        }
+                        (Some(&a), None) => {
+                            i += 1;
+                            a
+                        }
+                        (None, Some(&b)) => {
+                            j += 1;
+                            b
+                        }
+                        (None, None) => break,
+                    };
+                    columns.push(next);
+                }
+            }
+            row_start.push(columns.len());
+        }
+        let blocks = vec![Matrix3::zeros(); columns.len()];
+        Self {
+            row_start,
+            columns,
+            blocks,
+            extra: ExtraBlocks::default(),
+            resident: None,
+            outside: None,
+            cover: None,
+        }
+    }
+
     /// The pattern's blocks: the host's, or those kept on the GPU, copied
     /// back the first time they are read.
     fn values(&self) -> &[Matrix3<f64>] {

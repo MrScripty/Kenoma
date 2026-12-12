@@ -4066,3 +4066,10 @@ Quoted in `solving/back-ends.md` ("After round GPU8", Summary) and `solving/effi
 - Copies up 45.6 → 38.0 GB; the matrix plan kept for 3 of 70 systems: GPU8 section 4.
 - Three interleaved pairs, median 0.94 of the time before (0.939 whole run, 0.953 the 12 steps): GPU8 section 5.1.
 - The whole curl: GPU7's path to every printed digit; 2,972 against 2,257 s at load 13–22 against 3–12; planes and updates 109 and 166 → 52 and 49 s; kernels and cuDSS a quarter and a third slower; 211 against 160 ms an iteration; 275 → 101 s: GPU8 section 6.
+
+## GPU9 — the Prony and viscosity node sums, the volume ratios and vectors on the card; the bodies' pattern kept (`reports/gpu9-transfers.md`)
+
+Quoted in `solving/back-ends.md` ("One Newton iteration on the card", "Switching it on", "After round GPU9", Summary) and `solving/efficiency.md` ("What was tried and did not help", "Keeping the data on the card", "The speed so far", Summary):
+- Copies over the setup and 12 steps 38.0 → 36.8 GB up and 23.8 → 11.6 GB back; 15.1 → 7.4 MB back an iteration (1,572 iterations); GPU8's 28 files byte for byte: GPU9 sections 1 and 2.
+- Four interleaved pairs, median 0.915 (whole run) and 0.947 (12 steps); the clean pair 205.8 → 194.9 s, 131 → 124 ms an iteration; full patterns 2.4 → 0.5 s; about 5 s of waiting and stretches; without the coupling skip medians 0.99 and 1.00: GPU9 section 3.
+- The Prony scaled laws on the card, off: 5.5 GB up and 2.1 GB back removed; 1,618 against 1,572 iterations; step 12 0.0005° and 0.0055 N·m from the default (the CPU 0.0004° and 0.0074 N·m); 16.6 against 16.8 mm: GPU9 section 4.

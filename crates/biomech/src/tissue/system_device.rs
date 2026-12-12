@@ -219,6 +219,12 @@ fn assembly_min_unknowns() -> usize {
 static HOST_NANOS: AtomicU64 = AtomicU64::new(0);
 /// Evaluations whose viscosity was evaluated on the device (lane GPU7).
 static VOIGT_EVALUATIONS: AtomicU64 = AtomicU64::new(0);
+/// Lane GPU9: node sums made on the device (round trips, terms summed),
+/// aggregate vectors made there, Prony scaled laws evaluated there.
+static NODE_SUMS: AtomicU64 = AtomicU64::new(0);
+static NODE_SUM_TERMS: AtomicU64 = AtomicU64::new(0);
+static DEVICE_VECTORS: AtomicU64 = AtomicU64::new(0);
+static DEVICE_PRONY_FIBRES: AtomicU64 = AtomicU64::new(0);
 /// Parts of an evaluation's host time (lane GPU4): the contact terms'
 /// first stages (the device's work and waits included), the host's terms,
 /// sorting their blocks, spreading those outside the pattern, the contact
@@ -331,8 +337,21 @@ pub(in super::super) fn work() -> String {
     let line = format!(
         "{line}; contact plans made afresh {made} in {afresh:.2} s, merged from the last {merged} \
          in {merging:.2} s (checked {checked}), used again in {again:.2} s; viscosity on the \
-         device: evaluations {}",
-        read(&VOIGT_EVALUATIONS)
+         device: evaluations {}; kept on the device (lane GPU9): node sums {} ({} terms), \
+         aggregate vectors {}, Prony scaled laws {}; bodies' patterns made {}, used again {} \
+         (terms' couplings listed in {:.2} s, {} added and {} a body's brick again, merged in \
+         {:.2} s)",
+        read(&VOIGT_EVALUATIONS),
+        read(&NODE_SUMS),
+        read(&NODE_SUM_TERMS),
+        read(&DEVICE_VECTORS),
+        read(&DEVICE_PRONY_FIBRES),
+        read(&KEPT_PATTERNS_MADE),
+        read(&KEPT_PATTERNS_USED),
+        read(&COUPLINGS_LISTED) as f64 * 1e-9,
+        read(&COUPLINGS_ADDED),
+        read(&COUPLINGS_SKIPPED),
+        read(&COUPLINGS_MERGED) as f64 * 1e-9,
     );
     // Lane GPU7: each kernel's own time on the device, when
     // `KENOMA_CUDA_KERNEL_PROFILE=1`.
@@ -457,6 +476,157 @@ const KEPT_MESHES: usize = 4;
 fn meshes() -> &'static KeptMeshes {
     static MESHES: std::sync::OnceLock<KeptMeshes> = std::sync::OnceLock::new();
     MESHES.get_or_init(|| Mutex::new(Vec::new()))
+}
+
+/// Lane GPU9: the patterns of a set of bodies alone (their bricks' and
+/// aggregates' groups), over every node and, made when first asked for,
+/// over the unknowns; each system of those bodies adds its terms'
+/// couplings to them ([`BlockMatrix::with_groups`]) instead of making its
+/// patterns from every group.
+struct BodyPatterns {
+    full: BlockMatrix,
+    reduced: std::sync::OnceLock<BlockMatrix>,
+    /// The bodies' bricks' node lists (with the bodies' offsets): a term's
+    /// coupling equal to one (the Prony and viscosity terms declare every
+    /// brick again) adds nothing to the kept patterns and is skipped.
+    bricks: std::collections::HashSet<[usize; 8]>,
+}
+
+/// The bodies' patterns kept, each with its key (a [`MeshKey`]).
+type KeptPatterns = Mutex<Vec<(MeshKey, Arc<BodyPatterns>)>>;
+
+/// `KENOMA_CUDA_KEPT_PATTERN=off` makes every system's patterns from all
+/// its groups, as before lane GPU9.
+pub(super) const KEPT_PATTERN_VARIABLE: &str = "KENOMA_CUDA_KEPT_PATTERN";
+
+fn kept_pattern_wanted() -> bool {
+    static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WANTED.get_or_init(|| {
+        !std::env::var(KEPT_PATTERN_VARIABLE).is_ok_and(|value| {
+            matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "off" | "0" | "no"
+            )
+        })
+    })
+}
+
+static KEPT_PATTERNS_MADE: AtomicU64 = AtomicU64::new(0);
+static KEPT_PATTERNS_USED: AtomicU64 = AtomicU64::new(0);
+/// Nanoseconds listing the terms' couplings, and merging them into the
+/// kept patterns; couplings kept and skipped (a body's brick again).
+static COUPLINGS_LISTED: AtomicU64 = AtomicU64::new(0);
+static COUPLINGS_MERGED: AtomicU64 = AtomicU64::new(0);
+static COUPLINGS_ADDED: AtomicU64 = AtomicU64::new(0);
+static COUPLINGS_SKIPPED: AtomicU64 = AtomicU64::new(0);
+
+fn nanos_since(started: Instant) -> u64 {
+    u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX)
+}
+
+/// `system`'s terms' couplings that are not one of its bodies' bricks.
+fn new_couplings(system: &System<'_>, patterns: &BodyPatterns) -> Vec<[usize; 8]> {
+    let started = Instant::now();
+    let mut kept = Vec::new();
+    let mut skipped = 0_u64;
+    for term in &system.terms {
+        for group in term.couplings() {
+            if patterns.bricks.contains(&group) {
+                skipped += 1;
+            } else {
+                kept.push(group);
+            }
+        }
+    }
+    COUPLINGS_ADDED.fetch_add(kept.len() as u64, Ordering::Relaxed);
+    COUPLINGS_SKIPPED.fetch_add(skipped, Ordering::Relaxed);
+    COUPLINGS_LISTED.fetch_add(nanos_since(started), Ordering::Relaxed);
+    kept
+}
+
+/// The kept patterns of `system`'s bodies, made when not kept; `None` when
+/// the CUDA back end is not selected or the kept patterns are not wanted.
+fn body_patterns(system: &System<'_>) -> Option<Arc<BodyPatterns>> {
+    if super::super::backend::selected() != super::super::backend::SolverBackend::Cuda
+        || !kept_pattern_wanted()
+    {
+        return None;
+    }
+    static KEPT: std::sync::OnceLock<KeptPatterns> = std::sync::OnceLock::new();
+    let key: MeshKey = (
+        system.node_count,
+        system
+            .bodies
+            .iter()
+            .map(|body| (body.solid.identity(), body.offset))
+            .collect(),
+    );
+    let mut kept = KEPT
+        .get_or_init(|| Mutex::new(Vec::new()))
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(place) = kept.iter().position(|(other, _)| *other == key) {
+        let entry = kept.remove(place);
+        let patterns = Arc::clone(&entry.1);
+        kept.push(entry);
+        KEPT_PATTERNS_USED.fetch_add(1, Ordering::Relaxed);
+        return Some(patterns);
+    }
+    let bricks = system
+        .bodies
+        .iter()
+        .flat_map(|body| {
+            body.solid
+                .elements()
+                .iter()
+                .map(move |element| element.nodes.map(|node| node + body.offset))
+        })
+        .collect();
+    let patterns = Arc::new(BodyPatterns {
+        full: BlockMatrix::for_elements(system.node_count, &system.body_groups()),
+        reduced: std::sync::OnceLock::new(),
+        bricks,
+    });
+    kept.push((key, Arc::clone(&patterns)));
+    if kept.len() > KEPT_MESHES {
+        kept.remove(0);
+    }
+    KEPT_PATTERNS_MADE.fetch_add(1, Ordering::Relaxed);
+    Some(patterns)
+}
+
+/// Lane GPU9: `system`'s pattern over every node from its bodies' kept
+/// one with its terms' couplings added: [`System::full_pattern_ref`]'s
+/// pattern, slot for slot.
+pub(super) fn kept_full_pattern(system: &System<'_>) -> Option<BlockMatrix> {
+    let patterns = body_patterns(system)?;
+    let couplings = new_couplings(system, &patterns);
+    let started = Instant::now();
+    let pattern = patterns.full.with_groups(&couplings);
+    COUPLINGS_MERGED.fetch_add(nanos_since(started), Ordering::Relaxed);
+    Some(pattern)
+}
+
+/// Lane GPU9: `system`'s pattern over the unknowns from its bodies' kept
+/// one with its terms' couplings, mapped to the unknowns, added.
+pub(super) fn kept_reduced_pattern(system: &System<'_>) -> Option<BlockMatrix> {
+    let patterns = body_patterns(system)?;
+    let extension = &system.extension;
+    let bodies = patterns.reduced.get_or_init(|| {
+        let groups = system.body_groups();
+        let mapped: Vec<Vec<usize>> = extension
+            .map_groups(groups.iter().map(|group| &group[..]))
+            .collect();
+        BlockMatrix::for_elements(system.node_count, &mapped)
+    });
+    let couplings = new_couplings(system, &patterns);
+    let started = Instant::now();
+    let mapped: Vec<Vec<usize>> = extension
+        .map_groups(couplings.iter().map(|group| &group[..]))
+        .collect();
+    let pattern = bodies.with_groups(&mapped);
+    COUPLINGS_MERGED.fetch_add(nanos_since(started), Ordering::Relaxed);
+    Some(pattern)
 }
 
 /// A number for each [`DeviceSystem`], naming the owner of a mesh's plan.
@@ -798,6 +968,28 @@ impl Mesh {
         };
         let mut bricks =
             biomech_cuda::Bricks::new(device, &mesh).map_err(|error| error.to_string())?;
+        // Lane GPU9: each aggregate vector's parts in the order the host
+        // adds them (`DeviceSystem::evaluate`): aggregate by aggregate,
+        // member by member, corner by corner, each with its factor.
+        let mut parts = Vec::new();
+        for aggregate in &aggregates {
+            let body = &system.bodies[aggregate.body];
+            for &member in &aggregate.members {
+                let element = refs[member].element;
+                let factor = body.solid.weight(element) * volumes[member];
+                let nodes = &body.solid.elements()[element].nodes;
+                for (a, node) in nodes.iter().enumerate() {
+                    if let Ok(slot) = aggregate.nodes.binary_search(node) {
+                        let corner =
+                            u32::try_from(8 * member + a).map_err(|_| "too many corners")?;
+                        parts.push((aggregate.first_vector + slot, (corner, factor)));
+                    }
+                }
+            }
+        }
+        bricks
+            .set_vector_sums(vector_count, &parts)
+            .map_err(|error| error.to_string())?;
         // Lane GPU3: the fibre laws on the device when it knows every one.
         let laws_on_device = match device_laws(system, &refs) {
             Some((kinds, parameters)) => {
@@ -975,24 +1167,44 @@ impl DeviceSystem {
         let mesh: &mut Mesh = &mut guard;
         if mesh.prony_owner != self.owner {
             match prony_plan(system)? {
-                Some((_, laws)) => mesh
-                    .bricks
-                    .set_prony(
-                        &laws.flags,
-                        &laws.values,
-                        &laws.units,
-                        &laws.volumes,
-                        &laws.history,
-                    )
-                    .map_err(|error| error.to_string())?,
-                None => clear_prony(&mut mesh.bricks).map_err(|error| error.to_string())?,
+                Some((_, laws)) => {
+                    mesh.bricks
+                        .set_prony(
+                            &laws.flags,
+                            &laws.values,
+                            &laws.units,
+                            &laws.volumes,
+                            &laws.history,
+                        )
+                        .map_err(|error| error.to_string())?;
+                    // Lane GPU9: its forces' order at each node, and its
+                    // fibre branches for the scaled laws on the device.
+                    mesh.bricks
+                        .set_term_sums(biomech_cuda::SummedTerm::Prony, &laws.sums)
+                        .map_err(|error| error.to_string())?;
+                    mesh.bricks
+                        .set_prony_branches(&laws.branched, &laws.scale, &laws.linear)
+                        .map_err(|error| error.to_string())?;
+                }
+                None => {
+                    clear_prony(&mut mesh.bricks).map_err(|error| error.to_string())?;
+                    mesh.bricks
+                        .set_term_sums(biomech_cuda::SummedTerm::Prony, &[])
+                        .map_err(|error| error.to_string())?;
+                }
             }
             mesh.prony_owner = self.owner;
         }
         if mesh.voigt_owner != self.owner {
             let count = mesh.bricks.brick_count();
             let nodes = 3 * x.len();
-            match voigt_plan(system)? {
+            let plan = voigt_plan(system)?;
+            // Lane GPU9: the viscosity's forces' order at each node.
+            let sums = plan.as_ref().map_or(&[][..], |(_, laws)| &laws.sums[..]);
+            mesh.bricks
+                .set_term_sums(biomech_cuda::SummedTerm::Viscosity, sums)
+                .map_err(|error| error.to_string())?;
+            match plan {
                 Some((_, laws)) => mesh.bricks.set_voigt(
                     &laws.viscosity,
                     &laws.volumes,
@@ -1038,10 +1250,18 @@ impl DeviceSystem {
                 }
             }
         }
+        // Lane GPU9: the round's paths; the Prony term's scaled fibre laws
+        // on the device need the fibre laws there.
+        let paths = super::super::backend::device_paths();
+        let prony_fibres_on_device =
+            self.prony.is_some() && paths.prony_fibres && mesh.laws_on_device;
+        let stretch_wanted =
+            !mesh.laws_on_device || (self.prony.is_some() && !prony_fibres_on_device);
+        let vectors_on_device = paths.vectors && with_stiffness && !mesh.aggregates.is_empty();
         let points_started = Instant::now();
         let points = mesh
             .bricks
-            .points(&positions)
+            .points_with(&positions, stretch_wanted, paths.volume_ratios)
             .map_err(|error| error.to_string())?;
         add_part(11, points_started);
         add_part(6, prepare_started);
@@ -1064,6 +1284,7 @@ impl DeviceSystem {
         // The fibre laws at every Gauss point, and each brick's mean volume
         // ratio.
         let jacobian = points.jacobian.to_vec();
+        let device_theta = points.theta.to_vec();
         let stretch = points.stretch.to_vec();
         // Lane GPU4: the contact terms on the device. Their energies, the
         // plan of the items that press, and the forces those give.
@@ -1112,19 +1333,26 @@ impl DeviceSystem {
         };
         add_part(7, laws_started);
         let volumes_started = Instant::now();
-        let theta: Vec<f64> = mesh
-            .weights
-            .iter()
-            .zip(&mesh.volumes)
-            .zip(jacobian.chunks_exact(8))
-            .map(|((weights, volume), j)| {
-                let mut current = 0.0;
-                for (weight, j) in weights.iter().zip(j) {
-                    current += weight * j;
-                }
-                current / volume
-            })
-            .collect();
+        // Lane GPU9: formed on the device in the same order when asked for.
+        let theta: Vec<f64> = if paths.volume_ratios {
+            if device_theta.len() != mesh.refs.len() {
+                return Err("the device's volume ratios have another length".into());
+            }
+            device_theta
+        } else {
+            mesh.weights
+                .iter()
+                .zip(&mesh.volumes)
+                .zip(jacobian.chunks_exact(8))
+                .map(|((weights, volume), j)| {
+                    let mut current = 0.0;
+                    for (weight, j) in weights.iter().zip(j) {
+                        current += weight * j;
+                    }
+                    current / volume
+                })
+                .collect()
+        };
         // Each aggregate's pressure and curvature, as `add_responses` forms
         // them.
         let mut shares = vec![0.0; mesh.refs.len()];
@@ -1185,7 +1413,7 @@ impl DeviceSystem {
         // (and, for the positive stiffness, the bricks' positive part) on
         // the device's stream while the host makes the contact plan, as
         // they followed them after it before.
-        if let Some(plan) = &self.prony {
+        if let (Some(plan), false) = (&self.prony, prony_fibres_on_device) {
             let host = Instant::now();
             let Some(term) = system
                 .terms
@@ -1201,6 +1429,14 @@ impl DeviceSystem {
         mesh.bricks
             .launch_respond_summed(fibre_law, &self.coefficients, with_stiffness)
             .map_err(|error| error.to_string())?;
+        // Lane GPU9: the aggregates' vectors from the volume derivatives,
+        // on the device, for the assembly.
+        if vectors_on_device {
+            mesh.bricks
+                .launch_vectors()
+                .map_err(|error| error.to_string())?;
+            DEVICE_VECTORS.fetch_add(1, Ordering::Relaxed);
+        }
         // The positive stiffness: each brick's negative curvature removed
         // (`Solid::respond` and `Solid::add_responses` with
         // `Curvature::Positive`).
@@ -1210,9 +1446,16 @@ impl DeviceSystem {
         // The Prony laws' bricks, after the bricks' own (they add to their
         // blocks).
         if self.prony.is_some() {
-            mesh.bricks
-                .launch_prony(&self.prony_fibre, with_stiffness, positive)
-                .map_err(|error| error.to_string())?;
+            if prony_fibres_on_device {
+                mesh.bricks
+                    .launch_prony_device_fibres(with_stiffness, positive)
+                    .map_err(|error| error.to_string())?;
+                DEVICE_PRONY_FIBRES.fetch_add(1, Ordering::Relaxed);
+            } else {
+                mesh.bricks
+                    .launch_prony(&self.prony_fibre, with_stiffness, positive)
+                    .map_err(|error| error.to_string())?;
+            }
         }
         // Lane GPU7: the viscosity's bricks, after the Prony laws' (they add
         // to the same blocks).
@@ -1273,7 +1516,9 @@ impl DeviceSystem {
         let fetch_started = Instant::now();
         let responses = mesh
             .bricks
-            .fetch_respond_summed(with_stiffness && !mesh.aggregates.is_empty())
+            .fetch_respond_summed(
+                with_stiffness && !mesh.aggregates.is_empty() && !vectors_on_device,
+            )
             .map_err(|error| error.to_string())?;
         let brick_energy = responses.energy.to_vec();
         let node_forces = responses.gradient.to_vec();
@@ -1281,8 +1526,21 @@ impl DeviceSystem {
         if node_forces.len() != 3 * x.len() {
             return Err("the device's node forces have another length".into());
         }
+        // Lane GPU9: a term's forces are added to the nodes on the device
+        // when it has bricks there (without, the host adds nothing).
+        let prony_summed = paths.node_sums && self.prony.is_some() && mesh.bricks.has_prony();
+        let voigt_summed = paths.node_sums && self.voigt.is_some() && mesh.bricks.has_voigt();
         // The Prony laws' energies and forces, launched above.
+        // Lane GPU9: with the node sums on the device only the energies
+        // come back; the forces are added there (below).
         let prony = match &self.prony {
+            Some(_) if prony_summed => {
+                let energy = mesh
+                    .bricks
+                    .fetch_prony_energy()
+                    .map_err(|error| error.to_string())?;
+                Some((energy.to_vec(), Vec::new()))
+            }
             Some(_) => {
                 let out = mesh
                     .bricks
@@ -1296,10 +1554,12 @@ impl DeviceSystem {
         // inverted at a point is reported as the CPU's term reports it.
         let voigt = match &self.voigt {
             Some(plan) => {
-                let out = mesh
-                    .bricks
-                    .fetch_voigt()
-                    .map_err(|error| error.to_string())?;
+                let out = if voigt_summed {
+                    mesh.bricks.fetch_voigt_energy()
+                } else {
+                    mesh.bricks.fetch_voigt()
+                }
+                .map_err(|error| error.to_string())?;
                 if out.first_inverted.is_some() {
                     let Some(term) = system.terms.get(plan.term) else {
                         return Err("the viscous term went missing".into());
@@ -1346,7 +1606,7 @@ impl DeviceSystem {
                     break;
                 }
                 body_energy += states[next_aggregate].0;
-                if with_stiffness {
+                if with_stiffness && !vectors_on_device {
                     for &member in &aggregate.members {
                         let element = mesh.refs[member].element;
                         let factor = body.solid.weight(element) * mesh.volumes[member];
@@ -1387,15 +1647,54 @@ impl DeviceSystem {
             Err(error) => return Ok(Err(error)),
         };
         add_part(1, terms_started);
+        // Lane GPU9: the terms whose forces the device adds to the nodes,
+        // in the order of the terms; each round trip takes the running sum
+        // up and adds one term's forces, or two when no group of the
+        // host's terms is added between them.
+        let mut summed: Vec<(usize, biomech_cuda::SummedTerm)> = Vec::new();
+        if let (Some(index), true, Some(_)) = (voigt_term, voigt_summed, &voigt) {
+            summed.push((index, biomech_cuda::SummedTerm::Viscosity));
+        }
+        if let (Some(index), true, Some(_)) = (prony_term, prony_summed, &prony) {
+            summed.push((index, biomech_cuda::SummedTerm::Prony));
+        }
+        summed.sort_unstable_by_key(|&(index, _)| index);
+        let mut next_summed = 0;
         let mut group = 0;
         for (index, term_energy) in terms.energies.iter().enumerate() {
+            if summed
+                .get(next_summed)
+                .is_some_and(|&(first, _)| first == index)
+            {
+                let mut kinds = vec![summed[next_summed].1];
+                if let Some(&(second, kind)) = summed.get(next_summed + 1) {
+                    let between = terms.group_starts[group..]
+                        .iter()
+                        .any(|&start| index < start && start < second);
+                    if !between {
+                        kinds.push(kind);
+                    }
+                }
+                next_summed += kinds.len();
+                let running: Vec<f64> = gradient.iter().flat_map(|f| [f.x, f.y, f.z]).collect();
+                let sums = mesh
+                    .bricks
+                    .term_node_sums(&running, &kinds)
+                    .map_err(|error| error.to_string())?;
+                for (place, force) in gradient.iter_mut().zip(sums.chunks_exact(3)) {
+                    *place = Vector3::new(force[0], force[1], force[2]);
+                }
+                NODE_SUMS.fetch_add(1, Ordering::Relaxed);
+                NODE_SUM_TERMS.fetch_add(kinds.len() as u64, Ordering::Relaxed);
+            }
             if Some(index) == prony_term {
                 if let (Some(plan), Some((prony_energy, prony_gradient))) = (&self.prony, &prony) {
                     let Some(term) = system.terms.get(index).and_then(|term| term.viscoelastic())
                     else {
                         return Err("the Prony term went missing".into());
                     };
-                    energy += prony_sums(term, plan, prony_energy, prony_gradient, &mut gradient);
+                    let forces = (!prony_summed).then_some(&prony_gradient[..]);
+                    energy += prony_sums(term, plan, prony_energy, forces, &mut gradient);
                 }
                 continue;
             }
@@ -1404,7 +1703,8 @@ impl DeviceSystem {
                     let Some(term) = system.terms.get(index).and_then(|term| term.voigt()) else {
                         return Err("the viscous term went missing".into());
                     };
-                    energy += voigt_sums(term, plan, voigt_energy, voigt_gradient, &mut gradient);
+                    let forces = (!voigt_summed).then_some(&voigt_gradient[..]);
+                    energy += voigt_sums(term, plan, voigt_energy, forces, &mut gradient);
                 }
                 continue;
             }
@@ -1573,7 +1873,14 @@ impl DeviceSystem {
                 };
                 let kept = mesh
                     .bricks
-                    .assemble_resident(&curvature, &vectors, &slots, &values, &touched, &mut finish)
+                    .assemble_resident(
+                        &curvature,
+                        if vectors_on_device { &[] } else { &vectors },
+                        &slots,
+                        &values,
+                        &touched,
+                        &mut finish,
+                    )
                     .map_err(|error| error.to_string())?;
                 let host = Instant::now();
                 if !out.keep_on_device(kept) {
@@ -1595,7 +1902,13 @@ impl DeviceSystem {
             HOST_NANOS.fetch_add(host.elapsed().as_nanos() as u64, Ordering::Relaxed);
             ASSEMBLIES.fetch_add(1, Ordering::Relaxed);
             mesh.bricks
-                .assemble(&curvature, &vectors, &slots, &values, &mut self.reduced)
+                .assemble(
+                    &curvature,
+                    if vectors_on_device { &[] } else { &vectors },
+                    &slots,
+                    &values,
+                    &mut self.reduced,
+                )
                 .map_err(|error| error.to_string())?;
             let host = Instant::now();
             out.clear();
@@ -2365,6 +2678,14 @@ struct PronyLaws {
     units: Vec<f64>,
     volumes: Vec<f64>,
     history: Vec<f64>,
+    /// Lane GPU9: `(node, 8 b + a)` in the order [`prony_sums`] adds the
+    /// bricks' forces; per brick whether it has fibre branches and the
+    /// step's scale, per point the linear term ([`prony_fibre_responses`]'s
+    /// numbers).
+    sums: Vec<(usize, u32)>,
+    branched: Vec<i32>,
+    scale: Vec<f64>,
+    linear: Vec<f64>,
 }
 
 /// Every brick without Prony laws (a system without the term).
@@ -2399,6 +2720,10 @@ fn prony_plan(system: &System<'_>) -> Result<Option<(PronyPlan, PronyLaws)>, Str
     let mut units = vec![0.0; 3 * count];
     let mut point_volumes = vec![0.0; 8 * count];
     let mut history = vec![0.0; 72 * count];
+    let mut sums = Vec::with_capacity(8 * count);
+    let mut branched = vec![0_i32; count];
+    let mut scale = vec![0.0; count];
+    let mut linear = vec![0.0; 8 * count];
     let mut bodies = Vec::new();
     // The system's index of each body's first brick.
     let mut firsts = Vec::with_capacity(system.bodies.len());
@@ -2421,7 +2746,8 @@ fn prony_plan(system: &System<'_>) -> Result<Option<(PronyPlan, PronyLaws)>, Str
             // The CPU's term reports this; it is evaluated there.
             return Ok(None);
         }
-        let (matrix_scale, branch_scale, matrix_history, _, _) = part.step.parts();
+        let (matrix_scale, branch_scale, matrix_history, fibre_scale, fibre_linear) =
+            part.step.parts();
         let start = firsts[body];
         bodies.push((body, start));
         for (index, element) in elements.iter().enumerate() {
@@ -2431,7 +2757,18 @@ fn prony_plan(system: &System<'_>) -> Result<Option<(PronyPlan, PronyLaws)>, Str
                 continue;
             }
             let at = start + index;
+            for (a, &node) in element.nodes.iter().enumerate() {
+                let corner = u32::try_from(8 * at + a).map_err(|_| "too many corners")?;
+                sums.push((node + part.offset, corner));
+            }
             let (_, material) = solid.brick_and_material(index);
+            if part.law.fibre.is_some() && modulus > 0.0 && material.fibre_law.is_some() {
+                branched[at] = 1;
+                scale[at] = fibre_scale;
+                for g in 0..8 {
+                    linear[8 * at + g] = fibre_linear.get(8 * index + g).copied().unwrap_or(0.0);
+                }
+            }
             let mut flag = 0;
             if let (Some(law), true) = (&part.law.matrix, reference > 0.0) {
                 flag |= 1;
@@ -2483,6 +2820,10 @@ fn prony_plan(system: &System<'_>) -> Result<Option<(PronyPlan, PronyLaws)>, Str
             units,
             volumes: point_volumes,
             history,
+            sums,
+            branched,
+            scale,
+            linear,
         },
     )))
 }
@@ -2542,6 +2883,9 @@ struct VoigtLaws {
     shifts: Vec<f64>,
     start: Vec<f64>,
     geometric: bool,
+    /// Lane GPU9: `(node, 8 b + a)` in the order [`voigt_sums`] adds the
+    /// bricks' forces.
+    sums: Vec<(usize, u32)>,
 }
 
 /// `KENOMA_CUDA_VOIGT=off` keeps the viscosity on the host (lane GPU7).
@@ -2587,6 +2931,7 @@ fn voigt_plan(system: &System<'_>) -> Result<Option<(VoigtPlan, VoigtLaws)>, Str
         shifts: vec![0.0; 72 * count],
         start: term.start.iter().flat_map(|p| [p.x, p.y, p.z]).collect(),
         geometric: term.geometric,
+        sums: Vec::new(),
     };
     let mut firsts = Vec::with_capacity(system.bodies.len());
     let mut first = 0;
@@ -2613,12 +2958,16 @@ fn voigt_plan(system: &System<'_>) -> Result<Option<(VoigtPlan, VoigtLaws)>, Str
         }
         let start = firsts[body];
         bodies.push((body, start));
-        for index in 0..elements.len() {
+        for (index, element) in elements.iter().enumerate() {
             let viscosity = part.viscosities[index];
             if viscosity == 0.0 {
                 continue;
             }
             let at = start + index;
+            for (a, &node) in element.nodes.iter().enumerate() {
+                let corner = u32::try_from(8 * at + a).map_err(|_| "too many corners")?;
+                laws.sums.push((node + part.offset, corner));
+            }
             laws.viscosity[at] = viscosity;
             laws.volumes[8 * at..8 * at + 8].copy_from_slice(&part.solid.point_volumes(index));
             for (g, (k, shift)) in term.point_rates(part, index).into_iter().enumerate() {
@@ -2648,7 +2997,7 @@ fn voigt_sums(
     term: &super::super::viscosity::Voigt<'_>,
     plan: &VoigtPlan,
     energies: &[f64],
-    forces: &[f64],
+    forces: Option<&[f64]>,
     gradient: &mut [Vector3<f64>],
 ) -> f64 {
     let mut energy = 0.0;
@@ -2659,6 +3008,10 @@ fn voigt_sums(
             }
             let at = start + index;
             energy += energies[at];
+            // Lane GPU9: without forces they were added on the device.
+            let Some(forces) = forces else {
+                continue;
+            };
             for (a, &node) in element.nodes.iter().enumerate() {
                 let place = 24 * at + 3 * a;
                 gradient[node + part.offset] +=
@@ -2676,7 +3029,7 @@ fn prony_sums(
     term: &Viscoelastic<'_>,
     plan: &PronyPlan,
     energies: &[f64],
-    forces: &[f64],
+    forces: Option<&[f64]>,
     gradient: &mut [Vector3<f64>],
 ) -> f64 {
     let mut energy = 0.0;
@@ -2687,6 +3040,10 @@ fn prony_sums(
             }
             let at = start + index;
             energy += energies[at];
+            // Lane GPU9: without forces they were added on the device.
+            let Some(forces) = forces else {
+                continue;
+            };
             for (a, &node) in element.nodes.iter().enumerate() {
                 let place = 24 * at + 3 * a;
                 gradient[node + part.offset] +=

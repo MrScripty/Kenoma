@@ -617,4 +617,15 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       Three interleaved pairs of the setup and 12 steps: median 0.94 of the time before.
     - Next for the card: the Prony and viscosity node sums on the card in the host's order (11 GB back), the
       Prony scaling there (5.5 GB up), each system's full pattern from a kept bodies' pattern (about 6 s of 12
-      steps), a cheaper shift bound (its steps' round trips).
+      steps), a cheaper shift bound (its steps' round trips). Done or tried in GPU9, below.
+- Fewer copies between the CPU and the card (lane GPU9, `reports/gpu9-transfers.md`):
+    - The Prony and viscosity forces summed per node on the card in the host's order; the volume ratios and
+      the aggregates' vectors formed there; the fibre laws' inputs sent only when changed; each system's
+      patterns from a kept pattern of the bodies, repeated bricks skipped. All bit for bit; CPU byte for byte.
+    - Copies over the setup and 12 steps 38.0 → 36.8 GB up, 23.8 → 11.6 GB back. Four interleaved pairs:
+      median 0.92 of the time before (0.95 the 12 steps); halving the copies alone showed no gain.
+    - The Prony scaled laws on the card built and left off (`KENOMA_CUDA_PRONY_FIBRES=device`): last-place
+      differences change the path (+2.9 % iterations on one run).
+    - Next for the card: the systems' reductions and device plans (about 4 s of the run, made afresh for each
+      system), the shift bound on the card (8,721 round trips), the contact plan's lists (8 GB up), and the
+      Prony scaled laws judged in pairs at a quiet load.

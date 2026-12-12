@@ -204,8 +204,13 @@ pub struct BlockPlan<'a> {
 /// What [`Bricks::points`] found.
 #[derive(Debug)]
 pub struct Points<'a> {
-    /// Volume ratio `J` at each Gauss point, `[8 b + g]`.
+    /// Volume ratio `J` at each Gauss point, `[8 b + g]` (lane GPU9: empty
+    /// when only the bricks' volume ratios were asked for and no point is
+    /// inverted).
     pub jacobian: &'a [f64],
+    /// Lane GPU9: each brick's volume ratio `θ = Σ_g w_g J_g / V`, when
+    /// asked for ([`Bricks::points_with`]); else empty.
+    pub theta: &'a [f64],
     /// Isochoric fibre stretch at each Gauss point (1 without fibres).
     pub stretch: &'a [f64],
     /// The first brick with a point that is inverted (`J` not positive or
@@ -281,6 +286,9 @@ pub struct Bricks {
     // Each evaluation's values.
     x: CudaSlice<f64>,
     jacobian: CudaSlice<f64>,
+    /// Each brick's volume ratio (lane GPU9, [`Self::points_with`]).
+    theta: CudaSlice<f64>,
+    host_theta: Vec<f64>,
     stretch: CudaSlice<f64>,
     inverted: CudaSlice<i32>,
     fibre_law: CudaSlice<f64>,
@@ -320,6 +328,11 @@ pub struct Bricks {
     law_activation: CudaSlice<f64>,
     law_step: CudaSlice<f64>,
     law_previous: CudaSlice<f64>,
+    /// The fibre laws' inputs last copied up (lane GPU9): copied again
+    /// only when they differ to the bit.
+    sent_activation: Vec<f64>,
+    sent_step: Vec<f64>,
+    sent_previous: Vec<f64>,
     laws_set: bool,
     laws_on_device: bool,
     /// Each node's corners, `8 b + a` in the order of the bricks and their
@@ -349,6 +362,73 @@ pub struct Bricks {
     contact: super::contact::ContactState,
     /// The viscosity of a step on the bricks (lane GPU7).
     voigt: VoigtState,
+    /// Lane GPU9: the work kept on the device so that its results need not
+    /// cross ([`Bricks::set_term_sums`], [`Bricks::set_vector_sums`],
+    /// [`Bricks::set_prony_branches`]).
+    kept: KeptSums,
+}
+
+/// Lane GPU9: what the device sums in the host's order, and the Prony
+/// term's fibre branches it scales.
+struct KeptSums {
+    /// Each summed term's corners `8 b + a` by node, in the order the host
+    /// adds them (starts, corners).
+    viscosity: Option<(CudaSlice<u32>, CudaSlice<u32>)>,
+    prony: Option<(CudaSlice<u32>, CudaSlice<u32>)>,
+    /// The host's running sum copied up, and the sums.
+    running: CudaSlice<f64>,
+    summed: CudaSlice<f64>,
+    host_summed: Vec<f64>,
+    /// The aggregates' vectors: how many, each one's parts (starts,
+    /// corners, factors), and whether `vectors` holds those of the last
+    /// responses with the stiffness.
+    vectors: usize,
+    vector_start: CudaSlice<u32>,
+    vector_incidence: CudaSlice<u32>,
+    vector_factors: CudaSlice<f64>,
+    vector_plan: bool,
+    vectors_ready: bool,
+    /// The Prony term's fibre branches: per brick whether it has them and
+    /// the step's scale, per point the linear term.
+    branched: CudaSlice<i32>,
+    branch_scale: CudaSlice<f64>,
+    branch_linear: CudaSlice<f64>,
+    branches: bool,
+}
+
+/// A term whose forces the device adds to the host's running sum in the
+/// host's order ([`Bricks::term_node_sums`], lane GPU9).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SummedTerm {
+    /// The Kelvin–Voigt viscosity ([`Bricks::launch_voigt`]).
+    Viscosity,
+    /// The Prony laws ([`Bricks::launch_prony`]).
+    Prony,
+}
+
+/// Lane GPU9: copies `values` to `device` unless they are, to the bit, the
+/// values copied last (`host`, then made `values`); whether they were
+/// copied.
+#[track_caller]
+fn copy_changed(
+    stream: &Arc<CudaStream>,
+    host: &mut Vec<f64>,
+    values: &[f64],
+    device: &mut CudaSlice<f64>,
+) -> Result<bool, CudaError> {
+    if host.len() == values.len()
+        && host
+            .iter()
+            .zip(values)
+            .all(|(old, new)| old.to_bits() == new.to_bits())
+    {
+        return Ok(false);
+    }
+    stream.memcpy_htod(values, device).map_err(driver)?;
+    super::sent::<f64>(values.len());
+    host.clear();
+    host.extend_from_slice(values);
+    Ok(true)
 }
 
 /// The Kelvin–Voigt viscosity of one step on the device ([`Bricks::set_voigt`]).
@@ -499,6 +579,8 @@ impl Bricks {
             reduce_weights: up_f64(&[])?,
             x: zeros(3 * mesh.node_count)?,
             jacobian: zeros(points)?,
+            theta: zeros(bricks)?,
+            host_theta: vec![0.0; bricks],
             stretch: zeros(points)?,
             inverted: stream.alloc_zeros::<i32>(bricks.max(1)).map_err(driver)?,
             fibre_law: zeros(3 * points)?,
@@ -532,6 +614,9 @@ impl Bricks {
             law_activation: zeros(1)?,
             law_step: zeros(1)?,
             law_previous: zeros(1)?,
+            sent_activation: Vec::new(),
+            sent_step: Vec::new(),
+            sent_previous: Vec::new(),
             laws_set: false,
             laws_on_device: false,
             node_start: up_u32(&node_start)?,
@@ -563,6 +648,23 @@ impl Bricks {
                 host_gradient: vec![0.0; 24 * bricks],
                 host_bad: vec![0.0; bricks],
                 started: None,
+            },
+            kept: KeptSums {
+                viscosity: None,
+                prony: None,
+                running: zeros(3 * mesh.node_count)?,
+                summed: zeros(3 * mesh.node_count)?,
+                host_summed: vec![0.0; 3 * mesh.node_count],
+                vectors: 0,
+                vector_start: up_u32(&[0])?,
+                vector_incidence: up_u32(&[])?,
+                vector_factors: up_f64(&[])?,
+                vector_plan: false,
+                vectors_ready: false,
+                branched: stream.alloc_zeros::<i32>(bricks.max(1)).map_err(driver)?,
+                branch_scale: zeros(bricks)?,
+                branch_linear: zeros(points)?,
+                branches: false,
             },
             stream,
         })
@@ -682,17 +784,36 @@ impl Bricks {
     /// The volume ratio and isochoric fibre stretch at every Gauss point
     /// with the nodes at `x` (`3 × node_count` coordinates).
     pub fn points(&mut self, x: &[f64]) -> Result<Points<'_>, CudaError> {
+        self.points_with(x, true, false)
+    }
+
+    /// [`Self::points`] (lane GPU9), the fibre stretches copied back only
+    /// with `stretch` (none is needed on the host when the fibre laws and
+    /// the Prony term's scaled laws are evaluated on the device; `stretch`
+    /// is then empty), and with `theta` each brick's volume ratio formed on
+    /// the device (the Gauss points' `w_g J_g` summed in order from zero,
+    /// over the brick's volume, as the host forms it) and copied back in
+    /// place of the points' `J` (which are copied only when a point is
+    /// inverted).
+    pub fn points_with(
+        &mut self,
+        x: &[f64],
+        stretch: bool,
+        theta: bool,
+    ) -> Result<Points<'_>, CudaError> {
         let started = Instant::now();
         check("positions", 3 * self.node_count, x.len())?;
         let count = 8 * self.bricks;
         if count == 0 {
             return Ok(Points {
                 jacobian: &[],
+                theta: &[],
                 stretch: &[],
                 first_inverted: None,
             });
         }
         self.laws_on_device = false;
+        self.kept.vectors_ready = false;
         // The contact terms' last activity and blocks were of other
         // positions.
         self.contact.fresh = false;
@@ -722,23 +843,59 @@ impl Bricks {
         // buffer was allocated with at least those lengths in `new`.
         unsafe { launch.launch(spread(count)?) }.map_err(driver)?;
         super::clock::stop(stream, "brick_points", mark);
-        stream
-            .memcpy_dtoh(&self.jacobian, &mut self.host_jacobian)
-            .map_err(driver)?;
-        stream
-            .memcpy_dtoh(&self.stretch, &mut self.host_stretch)
-            .map_err(driver)?;
+        if theta {
+            let bricks = to_i32("bricks", self.bricks)?;
+            let mark = super::clock::start(stream);
+            let mut launch = stream.launch_builder(&self.kernels.brick_theta);
+            launch
+                .arg(&bricks)
+                .arg(&self.weights)
+                .arg(&self.volumes)
+                .arg(&self.jacobian)
+                .arg(&mut self.theta);
+            // SAFETY: one thread per brick below `bricks`; brick b reads
+            // entries 8b..8b+8 of `weights` and `jacobian` (8 per brick) and
+            // entry b of `volumes` (allocated so in `new`), and writes entry
+            // b of `theta` (`bricks` long, `new`).
+            unsafe { launch.launch(spread(self.bricks)?) }.map_err(driver)?;
+            super::clock::stop(stream, "brick_theta", mark);
+            stream
+                .memcpy_dtoh(&self.theta, &mut self.host_theta)
+                .map_err(driver)?;
+            super::fetched::<f64>(self.bricks);
+        } else {
+            stream
+                .memcpy_dtoh(&self.jacobian, &mut self.host_jacobian)
+                .map_err(driver)?;
+            super::fetched::<f64>(count);
+        }
+        if stretch {
+            stream
+                .memcpy_dtoh(&self.stretch, &mut self.host_stretch)
+                .map_err(driver)?;
+            super::fetched::<f64>(count);
+        }
         stream
             .memcpy_dtoh(&self.inverted, &mut self.host_inverted)
             .map_err(driver)?;
-        super::fetched::<f64>(2 * count);
         super::fetched::<i32>(self.bricks);
         stream.synchronize().map_err(driver)?;
+        let first_inverted = self.host_inverted.iter().position(|&flag| flag != 0);
+        // The points' `J` for the report of an inverted brick.
+        let jacobian = !theta || first_inverted.is_some();
+        if theta && jacobian {
+            stream
+                .memcpy_dtoh(&self.jacobian, &mut self.host_jacobian)
+                .map_err(driver)?;
+            super::fetched::<f64>(count);
+            stream.synchronize().map_err(driver)?;
+        }
         record(0, started);
         Ok(Points {
-            jacobian: &self.host_jacobian,
-            stretch: &self.host_stretch,
-            first_inverted: self.host_inverted.iter().position(|&flag| flag != 0),
+            jacobian: if jacobian { &self.host_jacobian } else { &[] },
+            theta: if theta { &self.host_theta } else { &[] },
+            stretch: if stretch { &self.host_stretch } else { &[] },
+            first_inverted,
         })
     }
 
@@ -905,6 +1062,7 @@ impl Bricks {
             2 * self.bricks,
             coefficients.len(),
         )?;
+        self.kept.vectors_ready = false;
         let stream = &self.stream;
         if let Some(fibre_law) = fibre_law {
             check("fibre law values", 24 * self.bricks, fibre_law.len())?;
@@ -990,6 +1148,9 @@ impl Bricks {
         self.law_activation = stream.alloc_zeros::<f64>(self.bricks).map_err(driver)?;
         self.law_step = stream.alloc_zeros::<f64>(self.bricks).map_err(driver)?;
         self.law_previous = stream.alloc_zeros::<f64>(8 * self.bricks).map_err(driver)?;
+        self.sent_activation.clear();
+        self.sent_step.clear();
+        self.sent_previous.clear();
         super::sent::<i32>(kinds.len());
         super::sent::<f64>(parameters.len());
         self.laws_set = true;
@@ -1021,18 +1182,23 @@ impl Bricks {
             return Ok(());
         }
         let stream = &self.stream;
-        stream
-            .memcpy_htod(activation, &mut self.law_activation)
-            .map_err(driver)?;
-        stream
-            .memcpy_htod(time_step, &mut self.law_step)
-            .map_err(driver)?;
-        super::sent::<f64>(activation.len() + time_step.len());
+        // Lane GPU9: the activations, steps and stretches at the step's
+        // start change between steps, not between the evaluations of one
+        // step: copied only when they differ.
+        copy_changed(
+            stream,
+            &mut self.sent_activation,
+            activation,
+            &mut self.law_activation,
+        )?;
+        copy_changed(stream, &mut self.sent_step, time_step, &mut self.law_step)?;
         if !previous.is_empty() {
-            stream
-                .memcpy_htod(previous, &mut self.law_previous)
-                .map_err(driver)?;
-            super::sent::<f64>(previous.len());
+            copy_changed(
+                stream,
+                &mut self.sent_previous,
+                previous,
+                &mut self.law_previous,
+            )?;
         } else if time_step.iter().any(|&step| step != 0.0) {
             return Err(CudaError::InvalidPattern(
                 "a step without the stretches it began with".into(),
@@ -1139,7 +1305,17 @@ impl Bricks {
         let pairs = self.pairs && !curvature.is_empty();
         if pairs {
             check("aggregate curvatures", self.pair_groups, curvature.len())?;
-            check("aggregate vectors", 3 * self.pair_vectors, vectors.len())?;
+            // Lane GPU9: no vectors given, those made on the device
+            // ([`Self::launch_vectors`]) for these responses.
+            if vectors.is_empty() {
+                if !self.kept.vectors_ready || self.kept.vectors != self.pair_vectors {
+                    return Err(CudaError::InvalidPattern(
+                        "no aggregate vectors on the device for these responses".into(),
+                    ));
+                }
+            } else {
+                check("aggregate vectors", 3 * self.pair_vectors, vectors.len())?;
+            }
         }
         // The reduced matrix's buffer: the host's copy is made from
         // `self.reduced`; a resident matrix gets a buffer of the pool that
@@ -1673,6 +1849,17 @@ impl Bricks {
             .memcpy_htod(fibre_law, &mut self.prony_fibre)
             .map_err(driver)?;
         super::sent::<f64>(fibre_law.len());
+        self.launch_prony_kernels(with_stiffness, positive)
+    }
+
+    /// The Prony laws' kernels of [`Self::launch_prony`], on the scaled
+    /// fibre laws `prony_fibre` holds.
+    fn launch_prony_kernels(
+        &mut self,
+        with_stiffness: bool,
+        positive: bool,
+    ) -> Result<(), CudaError> {
+        let stream = &self.stream;
         let bricks = to_i32("bricks", self.bricks)?;
         let with = i32::from(with_stiffness);
         if positive {
@@ -1778,6 +1965,347 @@ impl Bricks {
             gradient: &self.host_prony_gradient,
             dilatation: &[],
         })
+    }
+
+    /// Lane GPU9: the energies alone of the Prony laws launched by
+    /// [`Self::launch_prony`] (zero when the bricks have none); their
+    /// forces stay on the device for [`Self::term_node_sums`].
+    pub fn fetch_prony_energy(&mut self) -> Result<&[f64], CudaError> {
+        let started = self.prony_started.take().unwrap_or_else(Instant::now);
+        if !self.prony || self.bricks == 0 {
+            self.host_prony_energy.fill(0.0);
+            return Ok(&self.host_prony_energy);
+        }
+        let stream = &self.stream;
+        stream
+            .memcpy_dtoh(&self.prony_energy, &mut self.host_prony_energy)
+            .map_err(driver)?;
+        super::fetched::<f64>(self.bricks);
+        stream.synchronize().map_err(driver)?;
+        record(1, started);
+        Ok(&self.host_prony_energy)
+    }
+
+    /// Lane GPU9: [`Self::fetch_voigt`] without the forces, which stay on
+    /// the device for [`Self::term_node_sums`] (`gradient` is empty).
+    pub fn fetch_voigt_energy(&mut self) -> Result<Viscous<'_>, CudaError> {
+        let started = self.voigt.started.take().unwrap_or_else(Instant::now);
+        if !self.voigt.set || self.bricks == 0 {
+            self.voigt.host_energy.fill(0.0);
+            return Ok(Viscous {
+                energy: &self.voigt.host_energy,
+                gradient: &[],
+                first_inverted: None,
+            });
+        }
+        let stream = &self.stream;
+        stream
+            .memcpy_dtoh(&self.voigt.energy, &mut self.voigt.host_energy)
+            .map_err(driver)?;
+        stream
+            .memcpy_dtoh(&self.voigt.bad, &mut self.voigt.host_bad)
+            .map_err(driver)?;
+        super::fetched::<f64>(2 * self.bricks);
+        stream.synchronize().map_err(driver)?;
+        record(1, started);
+        Ok(Viscous {
+            energy: &self.voigt.host_energy,
+            gradient: &[],
+            first_inverted: self.voigt.host_bad.iter().position(|&bad| bad != 0.0),
+        })
+    }
+
+    /// Lane GPU9: which corners of `term`'s bricks add to each node, in the
+    /// order the host adds them: `items` are `(node, 8 b + a)`, in that
+    /// order. Kept until set again; an empty list clears it.
+    pub fn set_term_sums(
+        &mut self,
+        term: SummedTerm,
+        items: &[(usize, u32)],
+    ) -> Result<(), CudaError> {
+        if items
+            .iter()
+            .any(|&(_, corner)| corner as usize >= 8 * self.bricks)
+        {
+            return Err(CudaError::InvalidPattern(
+                "a summed corner is not a brick's".into(),
+            ));
+        }
+        let (start, corners) = super::compressed_rows(self.node_count, items).ok_or_else(|| {
+            CudaError::InvalidPattern("a summed corner's node is out of range".into())
+        })?;
+        let kept = if items.is_empty() {
+            None
+        } else {
+            let stream = &self.stream;
+            let start = stream.clone_htod(&start).map_err(driver)?;
+            let corners = stream.clone_htod(&corners).map_err(driver)?;
+            super::sent::<u32>(self.node_count + 1 + items.len());
+            Some((start, corners))
+        };
+        match term {
+            SummedTerm::Viscosity => self.kept.viscosity = kept,
+            SummedTerm::Prony => self.kept.prony = kept,
+        }
+        Ok(())
+    }
+
+    /// Lane GPU9: `running` (3 per node, the host's forces so far) with the
+    /// forces of `terms` (one or two, in the order given; each launched
+    /// since the last positions and given its corners by
+    /// [`Self::set_term_sums`]) added node by node in the host's order, as
+    /// the host would add them: its sums bit for bit. Only the nodes' sums
+    /// cross, not each brick's 24 forces.
+    pub fn term_node_sums(
+        &mut self,
+        running: &[f64],
+        terms: &[SummedTerm],
+    ) -> Result<&[f64], CudaError> {
+        check("running forces", 3 * self.node_count, running.len())?;
+        if terms.is_empty() || terms.len() > 2 {
+            return Err(CudaError::InvalidPattern("one or two summed terms".into()));
+        }
+        for &term in terms {
+            let ready = match term {
+                SummedTerm::Viscosity => self.voigt.set && self.kept.viscosity.is_some(),
+                SummedTerm::Prony => self.prony && self.kept.prony.is_some(),
+            };
+            if !ready {
+                return Err(CudaError::InvalidPattern(format!(
+                    "{term:?} has no forces or corners on the device"
+                )));
+            }
+        }
+        if self.node_count == 0 {
+            return Ok(&self.kept.host_summed);
+        }
+        let stream = &self.stream;
+        stream
+            .memcpy_htod(running, &mut self.kept.running)
+            .map_err(driver)?;
+        super::sent::<f64>(running.len());
+        let parts =
+            |term: SummedTerm| -> Option<(&CudaSlice<u32>, &CudaSlice<u32>, &CudaSlice<f64>)> {
+                match term {
+                    SummedTerm::Viscosity => self
+                        .kept
+                        .viscosity
+                        .as_ref()
+                        .map(|(start, corners)| (start, corners, &self.voigt.gradient)),
+                    SummedTerm::Prony => self
+                        .kept
+                        .prony
+                        .as_ref()
+                        .map(|(start, corners)| (start, corners, &self.prony_gradient)),
+                }
+            };
+        let first = terms
+            .first()
+            .and_then(|&term| parts(term))
+            .ok_or_else(|| CudaError::InvalidPattern("no first summed term".into()))?;
+        let second = match terms.get(1) {
+            Some(&term) => Some(
+                parts(term)
+                    .ok_or_else(|| CudaError::InvalidPattern("no second summed term".into()))?,
+            ),
+            None => None,
+        };
+        let two = i32::from(second.is_some());
+        let second = second.unwrap_or(first);
+        let nodes = to_i32("nodes", self.node_count)?;
+        let mark = super::clock::start(stream);
+        let mut launch = stream.launch_builder(&self.kernels.term_node_sums);
+        launch
+            .arg(&nodes)
+            .arg(&self.kept.running)
+            .arg(first.0)
+            .arg(first.1)
+            .arg(first.2)
+            .arg(&two)
+            .arg(second.0)
+            .arg(second.1)
+            .arg(second.2)
+            .arg(&mut self.kept.summed);
+        // SAFETY: one thread per node and axis below `3 × node_count`; node
+        // n reads `running` (copied above, its length checked) and its
+        // starts `n` and `n + 1` of each term's (`node_count + 1` of them,
+        // not decreasing, the last the corners' count: `compressed_rows` in
+        // `set_term_sums`), the corners between them (each below `8 ×
+        // bricks`, checked there) and so entries `24 b + 3 a + i` of the
+        // term's forces (24 per brick, allocated in `new`), and writes its
+        // own entry of `summed` (`3 × node_count`).
+        unsafe { launch.launch(spread(3 * self.node_count)?) }.map_err(driver)?;
+        super::clock::stop(stream, "term_node_sums", mark);
+        stream
+            .memcpy_dtoh(&self.kept.summed, &mut self.kept.host_summed)
+            .map_err(driver)?;
+        super::fetched::<f64>(3 * self.node_count);
+        stream.synchronize().map_err(driver)?;
+        Ok(&self.kept.host_summed)
+    }
+
+    /// Lane GPU9: the aggregates' node vectors made on the device from each
+    /// brick's volume derivative: vector `v` (3 numbers) is the sum, from
+    /// zero and in the order given, of its parts' `dilatation[8 b + a] ·
+    /// factor`; `items` are `(v, (8 b + a, factor))` in the host's order,
+    /// for `vectors` vectors. An assembly given no vectors then uses
+    /// these. Kept until set again.
+    pub fn set_vector_sums(
+        &mut self,
+        vectors: usize,
+        items: &[(usize, (u32, f64))],
+    ) -> Result<(), CudaError> {
+        if items
+            .iter()
+            .any(|&(_, (corner, _))| corner as usize >= 8 * self.bricks)
+        {
+            return Err(CudaError::InvalidPattern(
+                "a vector's corner is not a brick's".into(),
+            ));
+        }
+        let (start, parts) = super::compressed_rows(vectors, items)
+            .ok_or_else(|| CudaError::InvalidPattern("a part's vector is out of range".into()))?;
+        let corners: Vec<u32> = parts.iter().map(|&(corner, _)| corner).collect();
+        let factors: Vec<f64> = parts.iter().map(|&(_, factor)| factor).collect();
+        let stream = &self.stream;
+        self.kept.vector_start = stream.clone_htod(&start).map_err(driver)?;
+        self.kept.vector_incidence = if corners.is_empty() {
+            stream.alloc_zeros::<u32>(1).map_err(driver)?
+        } else {
+            stream.clone_htod(&corners).map_err(driver)?
+        };
+        self.kept.vector_factors = if factors.is_empty() {
+            stream.alloc_zeros::<f64>(1).map_err(driver)?
+        } else {
+            stream.clone_htod(&factors).map_err(driver)?
+        };
+        super::sent::<u32>(start.len() + corners.len());
+        super::sent::<f64>(factors.len());
+        self.kept.vectors = vectors;
+        self.kept.vector_plan = true;
+        self.kept.vectors_ready = false;
+        Ok(())
+    }
+
+    /// Lane GPU9: forms the aggregates' vectors ([`Self::set_vector_sums`])
+    /// from the volume derivatives of the responses last launched with the
+    /// stiffness, for the next assembly given no vectors.
+    pub fn launch_vectors(&mut self) -> Result<(), CudaError> {
+        if !self.kept.vector_plan {
+            return Err(CudaError::InvalidPattern("no plan of the vectors".into()));
+        }
+        self.kept.vectors_ready = false;
+        let count = 3 * self.kept.vectors;
+        if count == 0 {
+            self.kept.vectors_ready = true;
+            return Ok(());
+        }
+        let stream = &self.stream;
+        if self.vectors.len() < count {
+            self.vectors = stream.alloc_zeros::<f64>(count).map_err(driver)?;
+        }
+        let vectors = to_i32("vectors", self.kept.vectors)?;
+        let mark = super::clock::start(stream);
+        let mut launch = stream.launch_builder(&self.kernels.aggregate_vectors);
+        launch
+            .arg(&vectors)
+            .arg(&self.kept.vector_start)
+            .arg(&self.kept.vector_incidence)
+            .arg(&self.kept.vector_factors)
+            .arg(&self.dilatation)
+            .arg(&mut self.vectors);
+        // SAFETY: one thread per vector and axis below `3 × vectors`;
+        // vector v reads its starts `v`, `v + 1` (`vectors + 1` of them, not
+        // decreasing, the last the parts' count: `compressed_rows` in
+        // `set_vector_sums`), its parts' corners (each below `8 × bricks`,
+        // checked there) and factors, and so entries `24 b + 3 a + i` of
+        // `dilatation` (24 per brick), and writes its own entry of
+        // `vectors` (at least `3 × vectors` long, made so above).
+        unsafe { launch.launch(spread(count)?) }.map_err(driver)?;
+        super::clock::stop(stream, "aggregate_vectors", mark);
+        self.kept.vectors_ready = true;
+        Ok(())
+    }
+
+    /// Lane GPU9: the Prony term's fibre branches for
+    /// [`Self::launch_prony_device_fibres`]: per brick whether it has them
+    /// and the step's scale, per Gauss point the linear term (`8 ×
+    /// bricks`). Needs the fibre laws ([`Self::set_fibre_laws`]). Kept
+    /// until set again.
+    pub fn set_prony_branches(
+        &mut self,
+        branched: &[i32],
+        scale: &[f64],
+        linear: &[f64],
+    ) -> Result<(), CudaError> {
+        check("branched bricks", self.bricks, branched.len())?;
+        check("branch scales", self.bricks, scale.len())?;
+        check("branch linear terms", 8 * self.bricks, linear.len())?;
+        self.kept.branches = false;
+        if self.bricks == 0 {
+            return Ok(());
+        }
+        let stream = &self.stream;
+        stream
+            .memcpy_htod(branched, &mut self.kept.branched)
+            .map_err(driver)?;
+        stream
+            .memcpy_htod(scale, &mut self.kept.branch_scale)
+            .map_err(driver)?;
+        stream
+            .memcpy_htod(linear, &mut self.kept.branch_linear)
+            .map_err(driver)?;
+        super::sent::<i32>(branched.len());
+        super::sent::<f64>(scale.len() + linear.len());
+        self.kept.branches = true;
+        Ok(())
+    }
+
+    /// Lane GPU9: [`Self::launch_prony`] with the Prony term's scaled fibre
+    /// laws evaluated on the device at the last [`Self::points`]' stretches
+    /// ([`Self::set_prony_branches`]) instead of copied up. The device's
+    /// transcendental functions may differ from the host's by an ulp.
+    pub fn launch_prony_device_fibres(
+        &mut self,
+        with_stiffness: bool,
+        positive: bool,
+    ) -> Result<(), CudaError> {
+        self.prony_started = Some(Instant::now());
+        if !self.laws_set || !self.kept.branches {
+            return Err(CudaError::InvalidPattern(
+                "no fibre laws or branches on the device".into(),
+            ));
+        }
+        if !self.prony || self.bricks == 0 {
+            return Ok(());
+        }
+        let stream = &self.stream;
+        if self.prony_fibre.len() < 24 * self.bricks {
+            self.prony_fibre = stream
+                .alloc_zeros::<f64>(24 * self.bricks)
+                .map_err(driver)?;
+        }
+        let points = to_i32("points", 8 * self.bricks)?;
+        let mark = super::clock::start(stream);
+        let mut launch = stream.launch_builder(&self.kernels.prony_fibre_laws);
+        launch
+            .arg(&points)
+            .arg(&self.fibre_kinds)
+            .arg(&self.fibre_parameters)
+            .arg(&self.kept.branched)
+            .arg(&self.kept.branch_scale)
+            .arg(&self.kept.branch_linear)
+            .arg(&self.stretch)
+            .arg(&mut self.prony_fibre);
+        // SAFETY: one thread per Gauss point below `8 × bricks`; point p of
+        // brick b = p / 8 reads `kinds[b]`, `branched[b]`, `scale[b]`
+        // (`bricks` long), `parameters[12 b ..]` (`12 × bricks`, checked
+        // in `set_fibre_laws`), `linear[p]` and `stretch[p]` (`8 × bricks`)
+        // and writes `prony_fibre[3 p ..]` (at least `24 × bricks`, made so
+        // above).
+        unsafe { launch.launch(spread(8 * self.bricks)?) }.map_err(driver)?;
+        super::clock::stop(stream, "prony_fibre_laws", mark);
+        self.launch_prony_kernels(with_stiffness, positive)
     }
 }
 

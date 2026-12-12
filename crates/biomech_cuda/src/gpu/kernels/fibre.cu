@@ -267,3 +267,57 @@ extern "C" __global__ void fibre_laws(
         o[2] = 0.0;
     }
 }
+
+// Lane GPU9: the Prony term's scaled fibre law at each Gauss point
+// (`biomech::tissue::prony::Scaled`, as `ViscoelasticBody::brick` gives it):
+// the brick's own law held still at activation 0, then `scale · energy +
+// linear · λ`, `scale · stress + linear`, `scale · stiffness`; zero where
+// `branched[b]` is 0. With no activation the belly's active work is not
+// formed (the host forms `0 · work` and adds it; the two can differ only in
+// the sign of a zero). The device's `exp` may differ from the host's by an
+// ulp, so this is not the host's arithmetic to the bit. One thread per
+// point.
+extern "C" __global__ void prony_fibre_laws(
+    int points, const int* kinds, const double* parameters, const int* branched,
+    const double* scale, const double* linear, const double* stretch, double* out
+) {
+    int p = blockIdx.x * blockDim.x + threadIdx.x;
+    if (p >= points) return;
+    int b = p / 8;
+    double* o = out + 3 * p;
+    if (!branched[b]) {
+        o[0] = 0.0;
+        o[1] = 0.0;
+        o[2] = 0.0;
+        return;
+    }
+    const double* q = parameters + FIBRE_PARAMETERS * b;
+    double lambda = stretch[p];
+    double r[3] = {0.0, 0.0, 0.0};
+    if (kinds[b] == FIBRE_BELLY) {
+        Passive curve = passive_constants(q[4], q[5]);
+        Geometry at = belly_geometry(q, lambda);
+        double length = at.length;
+        double active, active_slope, passive, passive_slope;
+        active_force_length(length, &active, &active_slope);
+        passive_value(curve, length, &passive, &passive_slope);
+        double reference = belly_geometry(q, 1.0).length;
+        double work = passive_energy(curve, length) - passive_energy(curve, reference);
+        belly_respond(q, at, 0.0 * active + passive, 0.0 * active_slope + passive_slope, work, r);
+    } else if (kinds[b] == FIBRE_TENDON) {
+        double l = lambda * q[2];
+        if (!(l <= 1.0)) {
+            double k = tendon_stiffness(q[1]);
+            double exponential = TENDON_CURVE[0] * exp(k * (l - TENDON_CURVE[1]));
+            r[1] = q[0] * (exponential - TENDON_CURVE[2]);
+            r[2] = q[0] * (k * exponential) * q[2];
+        }
+        double above = tendon_energy(fmax(lambda * q[2], 1.0), q[1]);
+        double at_reference = tendon_energy(fmax(q[2], 1.0), q[1]);
+        r[0] = q[0] * (above - at_reference) / q[2];
+    }
+    double s = scale[b], c = linear[p];
+    o[0] = s * r[0] + c * lambda;
+    o[1] = s * r[1] + c;
+    o[2] = s * r[2];
+}
