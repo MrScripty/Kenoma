@@ -165,6 +165,15 @@ pub struct System<'a> {
     device: OnceLock<Option<std::sync::Mutex<device::DeviceSystem>>>,
 }
 
+/// One part of a system evaluated alone ([`System::parts_at`]).
+pub(super) struct PartValue {
+    pub name: String,
+    pub energy: f64,
+    pub gradient: Vec<Vector3<f64>>,
+    /// The part's exact stiffness times the direction asked for.
+    pub product: Option<Vec<Vector3<f64>>>,
+}
+
 /// A system's energy and its derivative in one shape.
 #[derive(Clone, Debug)]
 pub struct Evaluation {
@@ -520,6 +529,371 @@ impl<'a> System<'a> {
             .iter()
             .map(|body| (body.solid, body.activations, body.history, body.offset))
             .collect()
+    }
+
+    /// Round SOLVE3's consistency diagnostic
+    /// ([`super::consistency`]): each part of the system (each body's
+    /// bricks, then each term, in the order [`Self::evaluate`] adds them)
+    /// evaluated alone at `x` on the CPU, over every node (tied nodes
+    /// included, their forces not carried): its name, energy and gradient,
+    /// and with `direction` its exact stiffness times `direction`.
+    pub(super) fn parts_at(
+        &self,
+        x: &[Vector3<f64>],
+        direction: Option<&[Vector3<f64>]>,
+    ) -> Result<Vec<PartValue>, SolidError> {
+        let mut parts = Vec::with_capacity(self.bodies.len() + self.terms.len());
+        let mut matrix = direction.map(|_| self.full_pattern());
+        let product = |matrix: &Option<BlockMatrix>| {
+            matrix
+                .as_ref()
+                .zip(direction)
+                .map(|(matrix, direction)| matrix.multiply(direction))
+        };
+        for (index, body) in self.bodies.iter().enumerate() {
+            let nodes = body.offset..body.offset + body.solid.node_count();
+            let mut gradient = vec![Vector3::zeros(); x.len()];
+            if let Some(matrix) = matrix.as_mut() {
+                matrix.clear();
+            }
+            let energy = body
+                .solid
+                .accumulate(
+                    &x[nodes.clone()],
+                    body.activations,
+                    body.history,
+                    &mut gradient[nodes],
+                    matrix.as_mut().map(|matrix| (matrix, body.offset)),
+                    Curvature::Exact,
+                    None,
+                )?
+                .energy;
+            parts.push(PartValue {
+                name: format!("body {index}"),
+                energy,
+                gradient,
+                product: product(&matrix),
+            });
+        }
+        for term in &self.terms {
+            let mut gradient = vec![Vector3::zeros(); x.len()];
+            if let Some(matrix) = matrix.as_mut() {
+                matrix.clear();
+            }
+            let energy = term.accumulate(x, &mut gradient, matrix.as_mut(), Curvature::Exact)?;
+            let name = term.kind();
+            parts.push(PartValue {
+                name: name.rsplit("::").next().unwrap_or(name).to_string(),
+                energy,
+                gradient,
+                product: product(&matrix),
+            });
+        }
+        Ok(parts)
+    }
+
+    /// Each body as [`super::relax`] needs it: its first node in the
+    /// system's numbering, its solid, its activations and its fibres' state
+    /// at the step's start.
+    pub(super) fn body_views(
+        &self,
+    ) -> impl Iterator<Item = (usize, &'a Solid, &'a [f64], Option<&'a FibreHistory>)> + '_ {
+        self.bodies
+            .iter()
+            .map(|body| (body.offset, body.solid, body.activations, body.history))
+    }
+
+    /// Round SOLVE3's consistency diagnostic: for system node `node`, each
+    /// brick of its body that holds it, as a line: the brick, its fill and
+    /// weight, its mean and smallest volume ratio and fibre stretch at `x`,
+    /// and its energy's slope along `direction` (placed) against the central
+    /// difference over `±epsilon`.
+    pub(super) fn bricks_at_node(
+        &self,
+        node: usize,
+        x: &[Vector3<f64>],
+        direction: &[Vector3<f64>],
+        epsilon: f64,
+    ) -> Vec<String> {
+        let mut lines = Vec::new();
+        let Some((index, body)) = self.bodies.iter().enumerate().rev().find(|(_, body)| {
+            body.offset <= node && node < body.offset + body.solid.node_count()
+        }) else {
+            return lines;
+        };
+        let nodes = body.offset..body.offset + body.solid.node_count();
+        let local = node - body.offset;
+        let shifted = |sign: f64| -> Vec<Vector3<f64>> {
+            x[nodes.clone()]
+                .iter()
+                .zip(&direction[nodes.clone()])
+                .map(|(p, d)| p + d * (sign * epsilon))
+                .collect()
+        };
+        let (here, plus, minus) = (x[nodes.clone()].to_vec(), shifted(1.0), shifted(-1.0));
+        for (brick, element) in body.solid.elements().iter().enumerate() {
+            if !element.nodes.contains(&local) {
+                continue;
+            }
+            let respond = |shape: &[Vector3<f64>]| {
+                body.solid.respond(
+                    brick,
+                    shape,
+                    body.activations,
+                    body.history,
+                    false,
+                    Curvature::Exact,
+                )
+            };
+            let line = match (respond(&here), respond(&plus), respond(&minus)) {
+                (Ok(at), Ok(up), Ok(down)) => {
+                    let slope: f64 = element
+                        .nodes
+                        .iter()
+                        .enumerate()
+                        .map(|(corner, &n)| {
+                            Vector3::new(
+                                at.gradient[3 * corner],
+                                at.gradient[3 * corner + 1],
+                                at.gradient[3 * corner + 2],
+                            )
+                            .dot(&direction[body.offset + n])
+                        })
+                        .sum();
+                    format!(
+                        "body {index} node {local} brick {brick} fill {:e} weight {:e} theta {:e} \
+                         min point theta {:e} fibre {:e} energy {:e} slope {:e} fd {:e}",
+                        element.fill,
+                        body.solid.weight(brick),
+                        at.volume_ratio,
+                        at.min_point_volume_ratio,
+                        at.fibre_stretch,
+                        at.energy,
+                        slope,
+                        (up.energy - down.energy) / (2.0 * epsilon)
+                    )
+                }
+                _ => format!("body {index} node {local} brick {brick}: not evaluable"),
+            };
+            lines.push(line);
+        }
+        lines
+    }
+
+    /// Round SOLVE3's consistency diagnostic: the bricks of body `index`
+    /// whose energy rises most beyond their own quadratic model (slope and
+    /// exact curvature at `x`) between `x` and `y`, `count` of them, as
+    /// lines: brick, excess, change, model, fill, weight, mean and smallest
+    /// volume ratio, and each Gauss point's fibre stretch at the step's
+    /// start, at `x` and at `y`. Shared bricks are without their
+    /// aggregate's volume law; the body's total excess less theirs is the
+    /// aggregates'.
+    pub(super) fn brick_excess(
+        &self,
+        index: usize,
+        x: &[Vector3<f64>],
+        y: &[Vector3<f64>],
+        count: usize,
+    ) -> Vec<String> {
+        let Some(body) = self.bodies.get(index) else {
+            return Vec::new();
+        };
+        let nodes = body.offset..body.offset + body.solid.node_count();
+        let (here, there) = (&x[nodes.clone()], &y[nodes.clone()]);
+        let step: Vec<Vector3<f64>> = there.iter().zip(here).map(|(b, a)| b - a).collect();
+        let mut rows = Vec::new();
+        let mut total = 0.0;
+        for (brick, element) in body.solid.elements().iter().enumerate() {
+            let respond = |shape: &[Vector3<f64>], hessian: bool| {
+                body.solid.respond(
+                    brick,
+                    shape,
+                    body.activations,
+                    body.history,
+                    hessian,
+                    Curvature::Exact,
+                )
+            };
+            let (Ok(at), Ok(end)) = (respond(here, true), respond(there, false)) else {
+                rows.push((f64::INFINITY, format!("brick {brick}: not evaluable")));
+                continue;
+            };
+            let mut d = nalgebra::SVector::<f64, 24>::zeros();
+            for (corner, &n) in element.nodes.iter().enumerate() {
+                for axis in 0..3 {
+                    d[3 * corner + axis] = step[n][axis];
+                }
+            }
+            let model = at.gradient.dot(&d) + 0.5 * d.dot(&(at.hessian * d));
+            let change = end.energy - at.energy;
+            let excess = change - model;
+            total += excess;
+            let previous = body
+                .history
+                .map(|history| history.stretches()[brick])
+                .unwrap_or([f64::NAN; 8]);
+            rows.push((
+                excess,
+                format!(
+                    "brick {brick} excess {excess:e} change {change:e} model {model:e} fill {:e} \
+                     weight {:e} theta {:e} min point theta {:e} start {:?} here {:?} there {:?}",
+                    element.fill,
+                    body.solid.weight(brick),
+                    at.volume_ratio,
+                    at.min_point_volume_ratio,
+                    previous.map(|s| (s * 1e4).round() / 1e4),
+                    at.point_fibre_stretch.map(|s| (s * 1e4).round() / 1e4),
+                    end.point_fibre_stretch.map(|s| (s * 1e4).round() / 1e4),
+                ),
+            ));
+        }
+        rows.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let worst = rows.first().and_then(|(_, line)| {
+            line.strip_prefix("brick ")?
+                .split(' ')
+                .next()?
+                .parse::<usize>()
+                .ok()
+        });
+        let mut lines = vec![format!("body {index} bricks' total excess {total:e}")];
+        lines.extend(rows.into_iter().take(count).map(|(_, line)| line));
+        if let Some(brick) = worst {
+            lines.extend(self.brick_report(index, brick, here, there));
+        }
+        lines
+    }
+
+    /// Round SOLVE3's diagnostic: for each body, how many of its nodes are
+    /// held only by bricks filled less than each of a few fractions (and
+    /// how many of those are tied), and for each system node in `nodes`, the
+    /// fills of the bricks that hold it.
+    pub(super) fn node_census(&self, nodes: &[usize]) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, body) in self.bodies.iter().enumerate() {
+            let solid = body.solid;
+            let mut fullest = vec![0.0f64; solid.node_count()];
+            let mut count = vec![0usize; solid.node_count()];
+            for element in solid.elements() {
+                for &node in &element.nodes {
+                    fullest[node] = fullest[node].max(element.fill);
+                    count[node] += 1;
+                }
+            }
+            let tied = |node: usize| solid.extension().is_some_and(|e| e.is_tied(node));
+            let mut text = format!("census body {index}: nodes {}", solid.node_count());
+            for limit in [0.001, 0.02, 0.1, 0.3] {
+                let below: Vec<usize> = (0..solid.node_count())
+                    .filter(|&node| fullest[node] < limit)
+                    .collect();
+                let free = below.iter().filter(|&&node| !tied(node)).count();
+                text.push_str(&format!(
+                    "; fullest brick below {limit}: {} ({free} free)",
+                    below.len()
+                ));
+            }
+            lines.push(text);
+            for &node in nodes {
+                if node >= body.offset && node < body.offset + solid.node_count() {
+                    let local = node - body.offset;
+                    let fills: Vec<f64> = solid
+                        .elements()
+                        .iter()
+                        .filter(|element| element.nodes.contains(&local))
+                        .map(|element| (element.fill * 1e5).round() / 1e5)
+                        .collect();
+                    lines.push(format!(
+                        "census node {node} (body {index} node {local}, tied {}): bricks' fills {fills:?}",
+                        tied(local)
+                    ));
+                }
+            }
+        }
+        lines
+    }
+
+    /// Round SOLVE3's diagnostic: brick `brick` of body `index` part by
+    /// part (ground substance, fibres, volume) at the body's shapes `here`
+    /// and `there`, with its reference corners, point volumes and shares,
+    /// whether it shares an aggregate's volume law, and which corners are
+    /// tied.
+    fn brick_report(
+        &self,
+        index: usize,
+        brick: usize,
+        here: &[Vector3<f64>],
+        there: &[Vector3<f64>],
+    ) -> Vec<String> {
+        use super::element::{ElementMaterial, FibreStep};
+        let body = &self.bodies[index];
+        let solid = body.solid;
+        let element = &solid.elements()[brick];
+        let (geometry, material) = solid.brick_and_material(brick);
+        let activation = body
+            .activations
+            .get(element.activation_group)
+            .copied()
+            .unwrap_or(0.0);
+        let previous = body.history.map(|history| history.stretches()[brick]);
+        let step = previous.as_ref().zip(body.history).map(|(stretches, history)| FibreStep {
+            previous_stretch: stretches,
+            time_step: history.time_step(),
+        });
+        let shares = solid.point_shares(brick);
+        let part = |shape: &[Vector3<f64>], shear: f64, bulk: f64, fibre: bool| {
+            let corners = element.nodes.map(|node| shape[node]);
+            let properties = ElementMaterial {
+                shear_modulus: shear,
+                bulk_modulus: bulk,
+                fibre: match (&material.fibre_law, fibre) {
+                    (Some(law), true) => Some((
+                        element.fibre,
+                        law.as_ref() as &dyn super::material::FibreLaw,
+                        activation,
+                    )),
+                    _ => None,
+                },
+            };
+            geometry
+                .evaluate_part(&corners, &properties, step.as_ref(), shares, false)
+                .map_or(f64::NAN, |response| response.energy)
+        };
+        let mut lines = vec![format!(
+            "report body {index} brick {brick}: fill {:e} weight {:e} shear {:e} bulk {:e} \
+             fibre law {} activation {activation:e} shared {} point volumes {:?} shares {:?} \
+             tied corners {:?} nodes {:?}",
+            element.fill,
+            solid.weight(brick),
+            material.shear_modulus,
+            material.bulk_modulus,
+            material.fibre_law.is_some(),
+            solid.volume_group_of(brick).is_some(),
+            geometry.point_volumes(),
+            shares,
+            element
+                .nodes
+                .map(|node| solid.extension().is_some_and(|e| e.is_tied(node))),
+            element.nodes,
+        )];
+        lines.push(format!(
+            "report reference corners {:?}",
+            element.nodes.map(|node| solid.reference()[node])
+        ));
+        lines.push(format!(
+            "report corners here {:?}",
+            element.nodes.map(|node| here[node])
+        ));
+        for (name, shear, bulk, fibre) in [
+            ("shear", material.shear_modulus, 0.0, false),
+            ("fibre", 0.0, 0.0, true),
+            ("volume", 0.0, material.bulk_modulus, false),
+        ] {
+            let (a, b) = (part(here, shear, bulk, fibre), part(there, shear, bulk, fibre));
+            lines.push(format!(
+                "report part {name}: here {a:e} there {b:e} change {:e}",
+                b - a
+            ));
+        }
+        lines
     }
 
     /// Whether `kept` holds every body's bricks' stiffnesses (the CUDA back

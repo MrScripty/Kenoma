@@ -599,6 +599,7 @@ fn line_search(
     interpolate: bool,
     cubic: bool,
     halvings: usize,
+    relaxation: Option<&super::relax::Relaxation>,
 ) -> Result<Option<(Accepted, Evaluation)>, SolidError> {
     let start = potential(energy, x);
     // The last trial rejected by the potential, for the cubic rule
@@ -614,6 +615,33 @@ fn line_search(
         let trial: Vec<Vector3<f64>> = x.iter().zip(step).map(|(p, d)| p + d * scale).collect();
         counters::count(Counter::LineSearchTrials);
         counters::count(Counter::ForceEvaluations);
+        // Round SOLVE3 ([`EconomyOptions::relax`]): the nodes only nearly
+        // empty bricks hold are first put where their bricks balance them,
+        // no further from the step's shape than the step moved them; if
+        // that shape is not accepted, the step's own is tried at the same
+        // length before the step is shortened.
+        let relaxed = relaxation.and_then(|relaxation| {
+            let mut moved = trial.clone();
+            relaxation.relax(system, &mut moved, loads, step, scale);
+            let evaluated = counters::timed(Counter::TrialNanos, || {
+                system.evaluate(&moved, None, Curvature::Exact)
+            });
+            match evaluated {
+                Ok(candidate) => {
+                    let value = potential(candidate.energy, &moved);
+                    (value <= start + SUFFICIENT_DECREASE * scale * slope + noise)
+                        .then_some((moved, candidate))
+                }
+                Err(_) => None,
+            }
+        });
+        if let Some((moved, candidate)) = relaxed {
+            super::relax::count_accepted();
+            return Ok(Some(((moved, scale), candidate)));
+        }
+        if relaxation.is_some() {
+            counters::count(Counter::ForceEvaluations);
+        }
         let evaluated = counters::timed(Counter::TrialNanos, || {
             system.evaluate(&trial, None, Curvature::Exact)
         });
@@ -833,6 +861,7 @@ fn predict(
         false,
         false,
         MAX_HALVINGS,
+        None,
     )? {
         x.copy_from_slice(&next);
         extension.place(x);
@@ -1166,6 +1195,13 @@ pub fn minimise_with(
                 .map(|(p, load)| p.dot(load))
                 .sum::<f64>()
     };
+    // Round SOLVE3 ([`EconomyOptions::relax`]): the nodes eliminated at
+    // every shape the line search tries.
+    let relaxation = path
+        .economy
+        .relax
+        .map(|fill| super::relax::Relaxation::new(system, held, fill))
+        .filter(|relaxation| relaxation.node_count() > 0);
     let mut stiffness = system.stiffness_pattern();
     let mut positive_stiffness = system.stiffness_pattern();
     counters::count(Counter::Searches);
@@ -1809,9 +1845,22 @@ pub fn minimise_with(
                 });
             }
         }
+        // Round SOLVE3's diagnostic (`KENOMA_CONSISTENCY`): the step before
+        // its tied nodes are placed, for the check below.
+        let unplaced = (assembled && !was_reused && super::consistency::wanted())
+            .then(|| step.clone());
         // The tied nodes move as the nodes they follow. The slope is
         // unchanged: the residual is zero on them.
         extension.place(&mut step);
+        if let Some(unplaced) = unplaced {
+            let label = format!(
+                "{},{iteration},{kind:?},{largest:e}",
+                counters::snapshot().searches
+            );
+            super::consistency::check(
+                system, x, &step, &unplaced, &stiffness, loads, held, &label,
+            );
+        }
         let curved = match curve.as_mut() {
             Some((direction, curvature)) => {
                 extension.place(direction);
@@ -1901,6 +1950,7 @@ pub fn minimise_with(
                 path.interpolate,
                 path.economy.cubic,
                 retry.unwrap_or(MAX_HALVINGS),
+                relaxation.as_ref(),
             )?
             .map(|(accepted, forces)| {
                 accepted_forces = Some(forces);
