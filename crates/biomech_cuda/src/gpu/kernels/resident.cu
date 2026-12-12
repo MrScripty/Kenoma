@@ -25,6 +25,68 @@ extern "C" __global__ void node_forces(
     out[id] = sum;
 }
 
+// Lane GPU9: each node's force so far on the host (`running`) with up to
+// two terms' brick forces added to it (`first_*`, then, when `two`,
+// `second_*`; 24 per brick), each node's corners `8 b + a` in the order the
+// host adds them (`start[n] .. start[n + 1]`): the host's running sum, one
+// addition after another, bit for bit. One thread per node and axis.
+extern "C" __global__ void term_node_sums(
+    int nodes, const double* running,
+    const unsigned int* first_start, const unsigned int* first_incidence,
+    const double* first_gradient, int two,
+    const unsigned int* second_start, const unsigned int* second_incidence,
+    const double* second_gradient, double* out
+) {
+    int id = blockIdx.x * blockDim.x + threadIdx.x;
+    if (id >= 3 * nodes) return;
+    int n = id / 3, i = id % 3;
+    double sum = running[id];
+    for (unsigned int p = first_start[n]; p < first_start[n + 1]; ++p) {
+        sum = sum + first_gradient[3 * first_incidence[p] + i];
+    }
+    if (two) {
+        for (unsigned int p = second_start[n]; p < second_start[n + 1]; ++p) {
+            sum = sum + second_gradient[3 * second_incidence[p] + i];
+        }
+    }
+    out[id] = sum;
+}
+
+// Lane GPU9: each brick's volume ratio `θ = Σ_g w_g J_g / V`, the Gauss
+// points' products summed in order from zero, as the host forms it. One
+// thread per brick.
+extern "C" __global__ void brick_theta(
+    int bricks, const double* weights, const double* volumes, const double* jacobian,
+    double* out
+) {
+    int b = blockIdx.x * blockDim.x + threadIdx.x;
+    if (b >= bricks) return;
+    double current = 0.0;
+    for (int g = 0; g < 8; ++g) {
+        current = current + weights[8 * b + g] * jacobian[8 * b + g];
+    }
+    out[b] = current / volumes[b];
+}
+
+// Lane GPU9: the aggregates' node vectors, `out[3 v + i] = Σ dilatation[24 b
+// + 3 a + i] · factor` over the vector's parts (`incidence[p] = 8 b + a`,
+// `start[v] .. start[v + 1]`) in the host's order, from zero: the host's
+// sums, one product and addition after another. One thread per vector and
+// axis.
+extern "C" __global__ void aggregate_vectors(
+    int vectors, const unsigned int* start, const unsigned int* incidence,
+    const double* factors, const double* dilatation, double* out
+) {
+    int id = blockIdx.x * blockDim.x + threadIdx.x;
+    if (id >= 3 * vectors) return;
+    int v = id / 3, i = id % 3;
+    double sum = 0.0;
+    for (unsigned int p = start[v]; p < start[v + 1]; ++p) {
+        sum = sum + dilatation[3 * incidence[p] + i] * factors[p];
+    }
+    out[id] = sum;
+}
+
 // `out[9 k + e] = blocks[9 slots[k] + e]`: some blocks copied out.
 extern "C" __global__ void gather_blocks(
     int count, const unsigned int* slots, const double* blocks, double* out
