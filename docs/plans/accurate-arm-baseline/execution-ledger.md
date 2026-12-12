@@ -5220,5 +5220,9 @@ Report: `reports/gpu9-transfers.md`. Branch from `feature/accurate-arm-baseline`
 - **Interleaved pairs (12 December):** four pairs against GPU8's binary, median ratio 0.915 (whole run), 0.947 (12 steps); the clean pair (load 3–4) 205.8 → 194.9 s, device times equal. Three earlier pairs without the coupling skip: medians 0.995, 0.986 (no gain beyond the scatter). A first set ran into the overnight suspend (exit 124) and was discarded.
 - **Not done:** the shift bound on the card (not clearly cheap); the contact plan's lists (8 GB up).
 - **Switches:** `KENOMA_CUDA_NODE_SUMS`, `KENOMA_CUDA_VECTORS`, `KENOMA_CUDA_VOLUME_RATIOS` (on; `host`), `KENOMA_CUDA_KEPT_PATTERN` (on; `off`), `KENOMA_CUDA_PRONY_FIBRES` (off; `device`).
-PENDING-LEDGER-CHECKS
+- **Checks (12 December):**
+  - Workspace without `cuda`: 1,613 / 82 / 160. With `cuda` and `KENOMA_SOLVER=cuda`: 1,627 / 82 / 160 (GPU8's and the two new tests), the same 82 by name.
+  - The lane's CUDA tests pass. Clippy is clean both ways.
+  - The WASM check, `arm_builder --check` and `--volume --check` pass; `sources.py check` reports 2,679 ok.
+  - The book built (the base's three warnings); labcheck checked 113, 0 failed.
 - **Records:** book `solving/back-ends.md` ("One Newton iteration on the card", "Switching it on", "After round GPU9", Summary), `solving/efficiency.md` (the tried table, "Keeping the data on the card", the speed history, Summary); `book-pass-numbers.md` "GPU9"; roadmap. No new source.

@@ -1,6 +1,6 @@
 # GPU9: fewer copies between the CPU and the card
 
-Lane GPU9 ran on 11 December 2026, on branch `worktree-agent-a436e1d01d7df4efa` from `feature/accurate-arm-baseline` at `1b19647d` (GPU8 merged).
+Lane GPU9 ran on 11–12 December 2026, on branch `worktree-agent-a436e1d01d7df4efa` from `feature/accurate-arm-baseline` at `1b19647d` (GPU8 merged).
 
 **The goal.** The owner wants a CUDA solver about ten times the CPU's speed, with the same results or better. The standing direction is to use the card to get past the CPU's limits and to copy less between the CPU and the card. The brief, in order:
 
@@ -179,7 +179,26 @@ It removed the 5.5 GB of scaled laws up and the 2.1 GB of stretches back. But it
 
 ## 6. Tests and checks
 
-PENDING-CHECKS
+12 December, on this lane's final code (`08576187`, the docs after it):
+
+- **Workspace, no `cuda` feature** (`measure`, `biomech/parallel`; 08:57–09:50, load 5–9): **1,613 passed, 82 failed, 160 ignored**, GPU8's counts.
+- **Workspace with `cuda`, `KENOMA_SOLVER=cuda`** (`biomech/parallel,biomech/cuda,kenoma_desktop/cuda`; 09:50–10:39, load 5–22): **1,627 passed, 82 failed, 160 ignored**. That is GPU8's 1,625 and this lane's two new tests.
+  - The 82 failures are the same tests by name in both runs (`target/gpu9/ws-off.failed`, `ws-cuda.failed`), and their number is GPU8's. GPU8's own lists went with its worktree, so the names were not compared with them.
+  - No test was changed and no window re-pinned.
+- **The lane's own tests on the card:** `tissue_cuda_transfers.rs` (2, new), `tissue_cuda_bricks.rs` (6), `tissue_cuda_contact.rs` (2), `tissue_cuda_outside.rs` (1) and the `biomech_cuda` crate's tests (8), all passing.
+  - The new file is compiled only with `cuda`. Its device test says so and passes without a card; its pattern test needs none.
+  - CI runs no simulator test.
+- **Byte for byte:**
+  - every GPU run of the lane's code against GPU8's `il-a3`, 28 of 28: `a1`–`a4`, the seven after runs and the seven before runs of the pairs;
+  - **the CPU's setup and 12 steps, built without `cuda`, against GPU8's CPU run, 28 of 28** (08:43–08:57, load 7–10; step 12 at 18.907528°, 4.040213 N·m, 428.1 s for the 12 steps).
+- **Clippy** (`-D warnings`, `--all-targets`) is clean both ways: the workspace without features, and `biomech`, `biomech_cuda`, `biomech_arm` and `kenoma_desktop` with `biomech/cuda,biomech/parallel,kenoma_desktop/cuda`.
+- **Other checks:**
+  - `cargo check -p biomech --target wasm32-unknown-unknown` is clean.
+  - `arm_builder --check` and `--volume --check` pass.
+  - `python3 tools/book/sources.py check`: 2,679 sources ok.
+  - `./book/build.sh`, with the main checkout's `.tools/cargo/bin` on `PATH`, gave the base's three warnings.
+  - `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
+- **Not run, on the owner's instruction:** a whole curl on either back end. The default path is GPU8's to the bit on the card and byte for byte on the CPU, so GPU7's and GPU8's whole-curl judgements stand for it.
 
 ## 7. Sources
 
