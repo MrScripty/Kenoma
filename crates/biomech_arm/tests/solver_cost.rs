@@ -178,6 +178,12 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             aggregate_volume: common::aggregate_volume(
                 BodySettings::with_spacing(spacing).aggregate_volume,
             )?,
+            // Lane SOLVE3: `TISSUE_TENDON_CAP=PASCALS`, the internal
+            // tendons' largest reference stress (a model change; off).
+            internal_tendon_stress_cap: std::env::var("TISSUE_TENDON_CAP")
+                .ok()
+                .map(|text| text.parse::<f64>())
+                .transpose()?,
             ..BodySettings::with_spacing(spacing)
         },
         // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).

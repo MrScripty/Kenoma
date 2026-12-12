@@ -4073,3 +4073,12 @@ Quoted in `solving/back-ends.md` ("One Newton iteration on the card", "Switching
 - Copies over the setup and 12 steps 38.0 → 36.8 GB up and 23.8 → 11.6 GB back; 15.1 → 7.4 MB back an iteration (1,572 iterations); GPU8's 28 files byte for byte: GPU9 sections 1 and 2.
 - Four interleaved pairs, median 0.915 (whole run) and 0.947 (12 steps); the clean pair 205.8 → 194.9 s, 131 → 124 ms an iteration; full patterns 2.4 → 0.5 s; about 5 s of waiting and stretches; without the coupling skip medians 0.99 and 1.00: GPU9 section 3.
 - The Prony scaled laws on the card, off: 5.5 GB up and 2.1 GB back removed; 1,618 against 1,572 iterations; step 12 0.0005° and 0.0055 N·m from the default (the CPU 0.0004° and 0.0074 N·m); 16.6 against 16.8 mm: GPU9 section 4.
+
+## SOLVE3 — why the searches creep; nonlinear elimination and the internal tendon's stress cap, off (`reports/solve3-factorisations-and-iterations.md`)
+
+Quoted in `solving/efficiency.md` ("What was tried and did not help", "Why the searches creep", Summary) and `interfaces/tendon-volumes.md` (the internal tendon's law):
+- 545 of 889 iterations of the CPU's 12 steps moved no node more than 0.1 mm; 228 accepted less than 1/128 of their step and used 3,021 of 4,581 trials (two thirds); failed factorisations at most about 4 % (CPU) and 7 % (card) of the time: SOLVE3 sections 2 and 5.
+- Derivatives right to a median 3 × 10⁻⁸; at 1 µm 105 of 600 checks off by more than 1 %, 86 of them the brachialis; brick 441 filled 1.6 × 10⁻⁵ (weight 0.02) at 3.15 × 10¹¹ Pa (315 GPa), every other tendon brick at most 96 MPa (the brachialis's next 853 MPa): SOLVE3 section 3.
+- Nonlinear elimination: the first balance failed (33 iterations, 1,735 N); with a move limit and fallback, slower than the default's 356 iterations. Taut band 0.5 %: 435 against 356 and 428 against 553 iterations; step 2 stalled: SOLVE3 section 4.
+- The stress cap at 10⁸ Pa (off): the card's 12 steps 767 → 481 iterations (0.627), 3,453 → 1,099 trials, median time 0.716 (0.818 whole run); the CPU's 889 → 439 (0.494), 4,581 → 945 trials, median time 0.332 (0.549 in the quietest pair); step 12 0.0008° and 0.0121 N·m (card), 0.0012° and 0.0009 N·m (CPU) from the default, against the back ends' 0.0004° and 0.0074 N·m: SOLVE3 section 4.3.
+- Tendon failure stress 51.6–74.0 MPa in five forearm tendons (`loren1995`, p. 796), quoted for the owner's question only: SOLVE3 section 6.

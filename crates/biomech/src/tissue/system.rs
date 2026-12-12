@@ -792,6 +792,34 @@ impl<'a> System<'a> {
                 ));
             }
             lines.push(text);
+            // The internal tendon's bricks: their reference stresses.
+            let mut tendons: Vec<(f64, f64, usize)> = solid
+                .elements()
+                .iter()
+                .enumerate()
+                .filter_map(|(brick, element)| {
+                    let (_, material) = solid.brick_and_material(brick);
+                    match material.fibre_law.as_ref()?.device_law()? {
+                        super::material::DeviceFibreLaw::Tendon([stress, _, _]) => {
+                            Some((stress, element.fill, brick))
+                        }
+                        super::material::DeviceFibreLaw::Belly(_) => None,
+                    }
+                })
+                .collect();
+            if !tendons.is_empty() {
+                tendons.sort_by(|a, b| a.0.total_cmp(&b.0));
+                let median = tendons[tendons.len() / 2].0;
+                let above = |limit: f64| tendons.iter().filter(|t| t.0 > limit).count();
+                lines.push(format!(
+                    "census body {index} tendon bricks {}: reference stress median {median:e} Pa, \
+                     above 1 GPa {}, above 10 GPa {}; largest five (stress, fill, brick) {:?}",
+                    tendons.len(),
+                    above(1e9),
+                    above(1e10),
+                    tendons.iter().rev().take(5).collect::<Vec<_>>()
+                ));
+            }
             for &node in nodes {
                 if node >= body.offset && node < body.offset + solid.node_count() {
                     let local = node - body.offset;
@@ -859,13 +887,13 @@ impl<'a> System<'a> {
         };
         let mut lines = vec![format!(
             "report body {index} brick {brick}: fill {:e} weight {:e} shear {:e} bulk {:e} \
-             fibre law {} activation {activation:e} shared {} point volumes {:?} shares {:?} \
+             fibre law {:?} activation {activation:e} shared {} point volumes {:?} shares {:?} \
              tied corners {:?} nodes {:?}",
             element.fill,
             solid.weight(brick),
             material.shear_modulus,
             material.bulk_modulus,
-            material.fibre_law.is_some(),
+            material.fibre_law.as_ref().map(|law| law.device_law()),
             solid.volume_group_of(brick).is_some(),
             geometry.point_volumes(),
             shares,

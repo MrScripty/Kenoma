@@ -736,3 +736,44 @@ read = "registry"
 verified = "2026-12-03"
 licence_class = "unknown"
 notes = "Bibliographic record only; not read for this round. Named for the textbook fact round SOLVE2 relies on: for a symmetric matrix the Rayleigh quotient of any non-zero vector lies between the smallest and largest eigenvalues (the Courant-Fischer minimax characterisation, chapter 8), so it is an upper bound on the lowest eigenvalue. Round GPU7 also names it, again not read, for the textbook parallel ordering of the Jacobi eigenvalue method (chapter 8, Jacobi methods): rotations of disjoint pairs of rows and columns made at once, every pair once a sweep in a round-robin schedule, which converges as the cyclic ordering does; the CUDA back end's positive part of a brick's stiffness uses it."
+
+# ---------------------------------------------------------------- Round SOLVE3: nonlinear elimination and derivative checks
+
+[lanzkron-rose-wilkes-1996]
+authors = "Lanzkron P. J., Rose D. J., Wilkes J. T."
+title = "An Analysis of Approximate Nonlinear Elimination"
+year = 1996
+venue = "SIAM Journal on Scientific Computing 17(2):538-559"
+doi = "10.1137/S106482759325154X"
+url = "https://doi.org/10.1137/S106482759325154X"
+access = "paywalled"
+read = "abstract"
+verified = "2026-12-12"
+licence_class = "unknown"
+notes = "Bibliographic details and abstract from the Crossref record. The abstract presents nonlinear elimination for systems of nonlinear equations where an approximate Newton method converges slowly at first: the equations and variables deemed to cause the trouble are eliminated by solving them inside the evaluation, and the method reduces to an approximate Newton method near the root. Round SOLVE3 names it for the idea behind `relax=F` (the nodes held only by nearly empty bricks solved for at every trial shape); no figure is taken from it."
+
+[cai-li-2011]
+authors = "Cai X.-C., Li X."
+title = "Inexact Newton Methods with Restricted Additive Schwarz Based Nonlinear Elimination for Problems with High Local Nonlinearity"
+year = 2011
+venue = "SIAM Journal on Scientific Computing 33(2):746-762"
+doi = "10.1137/080736272"
+url = "https://doi.org/10.1137/080736272"
+access = "paywalled"
+read = "abstract"
+verified = "2026-12-12"
+licence_class = "unknown"
+notes = "Bibliographic details and abstract from the Crossref record. The abstract: when some equations are much more nonlinear than the rest, inexact Newton converges much more slowly, the slow convergence being determined by the small number of equations with the highest nonlinearities; subspace nonlinear solves remove the local high nonlinearities and restore fast convergence; the elimination step need not be called at every outer Newton iteration. Round SOLVE3 names it for `relax=F`, which applies the elimination at every trial shape of the line search, and for the reading of section 3 of its report (a few bricks hold most of a rejected step's excess); no figure is taken from it."
+
+[dennis-schnabel-1996]
+authors = "Dennis J. E., Schnabel R. B."
+title = "Numerical Methods for Unconstrained Optimization and Nonlinear Equations"
+year = 1996
+venue = "SIAM, Classics in Applied Mathematics 16 (reprint of the 1983 Prentice-Hall edition)"
+doi = "10.1137/1.9781611971200"
+url = "https://doi.org/10.1137/1.9781611971200"
+access = "paywalled"
+read = "registry"
+verified = "2026-12-12"
+licence_class = "unknown"
+notes = "Bibliographic record only (Crossref); not read for this round. Named for the textbook practice round SOLVE3's diagnostic follows: checking analytic gradients and Hessians against finite differences of the function along chosen directions, at more than one step length so that rounding (which grows as the step falls) is told apart from a wrong derivative or a kink (which does not shrink)."
