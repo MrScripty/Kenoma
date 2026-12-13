@@ -629,3 +629,14 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - Next for the card: the systems' reductions and device plans (about 4 s of the run, made afresh for each
       system), the shift bound on the card (8,721 round trips), the contact plan's lists (8 GB up), and the
       Prony scaled laws judged in pairs at a quiet load.
+- Why the searches creep (lane SOLVE3, `reports/solve3-factorisations-and-iterations.md`):
+    - A consistency diagnostic (`KENOMA_CONSISTENCY`, off): the derivatives are right; the creeping comes from a
+      few nearly empty surface bricks, above all one internal-tendon brick of the brachialis at 315 GPa (its
+      station's cross-section a sliver). Failed factorisations bound at a few per cent; not built.
+    - Nonlinear elimination of nearly empty bricks' nodes (`relax=F`) and a taut tendon band below slack:
+      measured, both worse; left off (the first with two tests, the second not committed).
+    - The internal tendon's stress cap (`BodySettings::internal_tendon_stress_cap`, off, a model change): at
+      10⁸ Pa the card's 12 steps take 0.63 of the iterations and 0.72 of the time, the CPU's 0.49 of the iterations; step 12 within
+      about 0.001°, outside the back ends' spread in one number each.
+    - **Owner's question:** a floor on the internal tendon's cross-section (or a sourced stress cap), with the
+      curl re-recorded in a tissue round. Next for the solver after that: the creeping that remains.

@@ -11,6 +11,7 @@ pub mod backend;
 pub mod belly;
 pub mod contact;
 pub mod counters;
+mod consistency;
 pub mod coupled;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod direct;
@@ -47,6 +48,7 @@ pub mod prism;
 pub mod prony;
 pub mod rate;
 pub mod regions;
+pub mod relax;
 pub mod rod;
 pub mod semismooth;
 #[cfg(not(target_arch = "wasm32"))]

@@ -20,7 +20,8 @@
 //! `SOLVER_STOP=first` stops after the first balance, and `TISSUE_PATH` the path-changing ways, as in `tissue_lift.rs`;
 //! with `multigrid` or `multigrid-shadow` among them a summary of the
 //! multigrid's solves is printed at the end.
-//! `compare_two_recordings` compares two curl recordings
+//! `SOLVER_SAMPLE=move:DEGREES:SECONDS` measures large moves instead of the
+//! turn and the steps (round SOLVE3). `compare_two_recordings` compares two curl recordings
 //! (`SOLVER_RECORDINGS=a.kenrun,b.kenrun`).
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
@@ -48,6 +49,10 @@ use biomech_arm::tissue_recording::Recording;
 use biomech_arm::ATLAS_ARM_JSON;
 use common::TestResult;
 use nalgebra::DVector;
+
+/// The committed curl, for the activations of round SOLVE3's move sample
+/// (`SOLVER_SAMPLE`).
+const RECORDED_CURL: &[u8] = include_bytes!("../../../models/arm/recordings/elbow-curl.kenrun");
 
 /// Writes `text` as phase `name` of this run, when `SOLVER_DUMP` is set.
 fn dump(name: &str, text: &str) -> Result<(), Box<dyn Error>> {
@@ -128,6 +133,10 @@ fn report_work(earlier: &Counts, phase: &str) -> Counts {
     for line in biomech::tissue::counters::term_profile() {
         println!("{line}");
     }
+    // Round SOLVE3: the nonlinear elimination's work (`relax=F`).
+    if let Some(line) = biomech::tissue::relax::summary() {
+        println!("{line}");
+    }
     now
 }
 
@@ -169,6 +178,12 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             aggregate_volume: common::aggregate_volume(
                 BodySettings::with_spacing(spacing).aggregate_volume,
             )?,
+            // Lane SOLVE3: `TISSUE_TENDON_CAP=PASCALS`, the internal
+            // tendons' largest reference stress (a model change; off).
+            internal_tendon_stress_cap: std::env::var("TISSUE_TENDON_CAP")
+                .ok()
+                .map(|text| text.parse::<f64>())
+                .transpose()?,
             ..BodySettings::with_spacing(spacing)
         },
         // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).
@@ -224,6 +239,46 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     dump_elbow("settled", &elbow)?;
     if std::env::var("SOLVER_STOP").is_ok_and(|phase| phase == "first") {
         print_multigrid_log();
+        return Ok(());
+    }
+
+    // Round SOLVE3: `SOLVER_SAMPLE=move:DEGREES:SECONDS` measures large
+    // moves instead of the turn and the curl's first steps: from the first
+    // balance the elbow is brought to DEGREES (one solve a degree, the
+    // settings' turn step) while the bodies' activations go to the
+    // committed curl's at SECONDS (its fast part, 0.70–1.20 s, where its
+    // iterations peak), each solve of the curl's 5 ms; then the run stops.
+    if let Some(sample) = std::env::var("SOLVER_SAMPLE")
+        .ok()
+        .and_then(|text| text.strip_prefix("move:").map(str::to_owned))
+    {
+        let (degrees, seconds) = sample
+            .split_once(':')
+            .ok_or("SOLVER_SAMPLE=move:DEGREES:SECONDS")?;
+        let (degrees, seconds): (f64, f64) = (degrees.parse()?, seconds.parse()?);
+        let recording = Recording::from_bytes(RECORDED_CURL)?;
+        let frame = recording
+            .frames
+            .iter()
+            .min_by(|a, b| (a.time - seconds).abs().total_cmp(&(b.time - seconds).abs()))
+            .ok_or("the recording has no frames")?;
+        println!(
+            "move sample: from {:.3}° to {degrees}°, activations of the curl at {:.3} s: {:?}",
+            elbow.q.to_degrees(),
+            frame.time,
+            frame.activations
+        );
+        let phase = Instant::now();
+        elbow.bring(degrees.to_radians(), &frame.activations, 0.005)?;
+        println!(
+            "moved to {degrees}° in {:.1} s ({} solves); the whole run {:.1} s",
+            phase.elapsed().as_secs_f64(),
+            elbow.solves,
+            started.elapsed().as_secs_f64()
+        );
+        report_work(&work, "move");
+        print_switching(&elbow);
+        dump_elbow("moved", &elbow)?;
         return Ok(());
     }
 
