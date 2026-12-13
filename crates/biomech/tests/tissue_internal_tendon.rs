@@ -266,3 +266,86 @@ fn the_internal_tendon_lies_within_its_reach_and_band_and_the_fibres_end_on_it()
     );
     Ok(())
 }
+
+#[test]
+fn the_fibres_insert_along_the_aponeurosis_and_all_reach_a_tendon() -> TestResult {
+    // Tissue round T26. The slab as a pennate muscle: the origin on the
+    // proximal half of its deep face, an aponeurosis on its far face over
+    // the distal 60 mm, the insertion at its distal end. Each cube's share
+    // of its station's cross-section (`FibreField::crossing_shares`) sums to
+    // one; carried along the fibre field's flux
+    // (`FibreField::carried_to_ends`), all of it reaches the insertion's set
+    // and none is lost; and it lands along the aponeurosis, not at one
+    // place: a part on its proximal half and a part on its distal half, so
+    // the force the aponeurosis carries builds along it from its tip
+    // (herzog2019-series, scott-loeb-1995). The origin lies under the
+    // proximal half only, so most fibres reach the aponeurosis's proximal
+    // half (0.88 of the force, and 0.09 its distal half, when written).
+    let slab = slab()?;
+    let line = FibreField::solve(
+        &slab.lattice,
+        &slab.origin,
+        &slab.insertion,
+        DEFAULT_MIN_FILL,
+    )?;
+    let stations = line.stations(&slab.lattice, 24)?;
+    let regions = Regions::from_area(&slab.lattice, &line, &stations, 0.01)?;
+    let start = internal_tendon::origin_set(&slab.lattice, &regions, &slab.origin);
+    let deep: Vec<Vector3<f64>> = (0..25)
+        .map(|i| Vector3::new(f64::from(i) * 0.005, -0.01, 0.5 * WIDTH))
+        .collect();
+    let reach = 0.06;
+    let face = internal_tendon::cells(
+        &slab.lattice,
+        &line,
+        &stations,
+        &regions,
+        reach,
+        &Band::AwayFrom {
+            points: deep,
+            half_angle: std::f64::consts::FRAC_PI_4,
+            depth: 0.5 * SPACING,
+        },
+        &start,
+    )?;
+    let (_, field) = internal_tendon::fibre_field(
+        &slab.lattice,
+        &regions,
+        &face,
+        (&slab.origin, &slab.insertion),
+        DEFAULT_MIN_FILL,
+        None,
+    )?;
+    let fibre_stations = field.stations(&slab.lattice, 24)?;
+    let shares = field.crossing_shares(&slab.lattice, &fibre_stations);
+    assert!((shares.iter().sum::<f64>() - 1.0).abs() < 1e-12);
+    assert!(shares.iter().all(|&share| share >= 0.0));
+    let carried = field.carried_to_ends(&slab.lattice, DEFAULT_MIN_FILL, &shares);
+    let arrived: f64 = carried.arrived.iter().sum();
+    assert!(carried.lost.abs() < 1e-12, "lost {}", carried.lost);
+    assert!((arrived - 1.0).abs() < 1e-9, "arrived {arrived}");
+    for (node, &amount) in carried.arrived.iter().enumerate() {
+        assert!(amount == 0.0 || field.potential()[node] >= 1.0);
+    }
+    let mut on_face = vec![false; slab.lattice.nodes().len()];
+    for &cell in &face {
+        for &node in &slab.lattice.cells()[cell].nodes {
+            on_face[node] = true;
+        }
+    }
+    let tip = LENGTH - reach;
+    let (mut proximal, mut distal) = (0.0, 0.0);
+    for (node, &amount) in carried.arrived.iter().enumerate() {
+        let x = slab.lattice.nodes()[node].x;
+        if on_face[node] && x < LENGTH - 1e-9 {
+            if x < tip + 0.5 * reach {
+                proximal += amount;
+            } else {
+                distal += amount;
+            }
+        }
+    }
+    println!("on the aponeurosis: proximal half {proximal:.3}, distal half {distal:.3}");
+    assert!(proximal > 0.5 && distal > 0.05, "{proximal} {distal}");
+    Ok(())
+}

@@ -20,12 +20,36 @@ The triceps' tendon, which grows from a sheet 15 cm long into a broad insertion 
 
 ## The tendons inside the tissue arm's muscles
 
-The tissue arm already gives four of its muscles an internal tendon, made of the same 8 mm cubes as the rest of the body. Its cubes are chosen in two steps.
+The tissue arm already gives five of its muscles an internal tendon (both heads of the biceps, the brachialis, brachioradialis and the long radial extensor of the wrist), made of the same 8 mm cubes as the rest of the body. Its cubes are chosen in two steps.
 
 1. **Which cubes.** The cubes of the belly whose centres lie within a measured distance of the insertion, measured along the body, and that lie in a chosen part of each cross-section. For the long head of the biceps that distance is 126.7 mm, the free and internal tendons together ([Walton et al. 2015](../appendix/sources.md#walton2015)), and the part is a band 12.0 mm wide through the middle of each cross-section, the measured width of the internal tendon; that it runs through the middle is a choice. For brachioradialis and the long radial extensor of the wrist the band follows measured tendon sizes ([Blaker et al. 2026](../appendix/sources.md#blaker2026)). For the brachialis the part is the outer layer of the belly on the side away from the humerus, 1.5 cubes deep: the layer [Bending a sheet](thin-bending.md) found far too stiff to bend. No cube that touches the origin is chosen, so every fibre has room between the two.
 2. **Where the fibres go.** The fibre field of [A muscle from its surface](../tissue/bodies-from-surfaces.md) is solved again, with the value 0 on the origin and 1 on the insertion and on every node of the internal tendon. Its field lines now run from where the belly begins to the first tendon they meet: each fibre leaves the origin and ends on the internal tendon, shorter than the belly and at an angle to it, as in a pennate muscle.
 
-The internal tendon's cubes are given the tendon law of the one-dimensional model along the muscle, its stress scaled by the muscle's peak force over the internal tendon's cross-section in each station along the body. Where a station holds only a sliver of a cube, that cross-section is nearly zero: one cube of the brachialis gets a reference stress of 315 GPa, where every other tendon cube of the arm has at most 96 MPa, and the solver pays for it in iterations ([Making the solver efficient](../solving/efficiency.md#why-the-searches-creep)). Bounding it is a change to the model, not yet made. Checked against ultrasound of 8 people, the brachialis built this way has its fibres at 9.2° to its tendon when relaxed with the elbow nearly straight and 9.5° at a right angle, against a measured 9.0 ± 2.0° at any angle ([Herbert & Gandevia 1995](../appendix/sources.md#herbert1995)): within the spread. Fully active at a right angle it reaches 11.1° against 24.7 ± 2.4°. Internal tendons were also tried in the three heads of the triceps, as the two thin sheets inside that muscle ([Gray 1918, pp. 444–445](../appendix/sources.md#gray1918)), and left out: their atlas bodies are thin and broad, so the fibres from the bone reached the sheets in a few centimetres, and the relaxed heads pulled hundreds of newtons where their one-dimensional muscles pull tens.
+The internal tendon's cubes are given the tendon law of the one-dimensional model along the muscle, its stress scaled by the force the tendon carries in each **station** (a slice of the body square to its length; the body has 60) over the tendon's cross-section there.
+
+**How much force the tendon carries along its length.** In a **pennate** muscle, one whose fibres run at an angle onto a tendon sheet (an **aponeurosis**), the fibres end on the sheet one after another. Near its free tip few fibres have ended on it, so it carries little; where it leaves the belly every fibre has ended, so it carries the muscle's whole force. Herzog's review puts it so: an aponeurosis "will always have a force that varies along its length", greatest towards its tendon ([Herzog 2019](../appendix/sources.md#herzog2019-series)). Its thickness follows the same gradient. It is thinnest at the free end and thickest where it joins its tendon in the cat's soleus ([Scott & Loeb 1995](../appendix/sources.md#scott-loeb-1995), abstract), and the human soleus's sheet runs from 366 µm at its free end to 763 µm at the Achilles tendon in one cadaver ([Oda et al. 2015](../appendix/sources.md#oda2015-aponeurosis)). The tissue arm finds the force from its own fibres (tissue round T26):
+
+1. Each muscle cube carries a share of the force: its share of its station's cross-section of the fibres.
+2. That share is carried along the fibre field to the place where its fibres end, on the internal tendon or on the tendon of insertion.
+3. The tendon in a station carries every fibre that has ended nearer the origin, averaged over the station's thickness.
+
+Every fibre ends somewhere: none of the force is lost in any of the five muscles. On the brachialis's internal tendon the force rises from 0.38 of the peak force in its first station to 0.84 in its last.
+
+**Over what cross-section.** The tendon's whole cross-section in the station is used: the internal tendon and the tendon of insertion together where they meet, measured over the station's thickness. Each cube is cut into 64 small cubes, each counted in the station it lies in, so a cube that reaches across two stations counts in both. Until round T26 the stress was the muscle's whole peak force over only those internal-tendon cubes whose centres fall in the station. Where such a station held only a sliver of a cube, that cross-section was nearly zero, and one cube of the brachialis got a reference stress of 315 GPa. The old rule is kept as a setting (`InternalTendonForce::Whole`).
+
+| Internal tendon, largest reference stress | Before (whole force) | After (force of the fibres that have ended) |
+|---|---|---|
+| Long head of biceps | 85.2 MPa | 5.8 MPa |
+| Short head of biceps | 16.6 MPa | 3.8 MPa |
+| Brachialis | 315,080 MPa | 8.5 MPa |
+| Brachioradialis | 49.5 MPa | 10.9 MPa |
+| Long radial extensor of the wrist | 11.6 MPa | 5.2 MPa |
+
+The tendons of five human wrist muscles carry 2.3–4.1 MPa at their muscles' peak force and fail at 51.6–74 MPa ([Loren & Lieber 1995](../appendix/sources.md#loren1995)). The new stresses lie within a factor of three of the first, and every one is well below the second. The solver no longer pays for the sliver: in the curl's setup and first 12 steps the card's Newton iterations fell from 767 to 499 and its line-search trials from 3,453 to 1,050 ([Making the solver efficient](../solving/efficiency.md#why-the-searches-creep)). No floor on the cross-section and no cap on the stress is used.
+
+**Fibre angles.** Checked against ultrasound of 8 people, the brachialis built this way has its fibres at 7.4° to its tendon when relaxed with the elbow nearly straight and 7.8° at a right angle, against a measured 9.0 ± 2.0° at any angle ([Herbert & Gandevia 1995](../appendix/sources.md#herbert1995)): within the spread. Fully active at a right angle it reaches 9.5° against 24.7 ± 2.4°, far too little. Both rules give these angles to within 0.1°. They were 9.2°, 9.5° and 11.1° when the internal tendons were first built (tissue round 10); the arm has changed since.
+
+Internal tendons were also tried in the three heads of the triceps, as the two thin sheets inside that muscle ([Gray 1918, pp. 444–445](../appendix/sources.md#gray1918)), and left out: their atlas bodies are thin and broad, so the fibres from the bone reached the sheets in a few centimetres, and the relaxed heads pulled hundreds of newtons where their one-dimensional muscles pull tens.
 
 These internal tendons are bodies of a sort, but they are made of the lattice's cubes. A tendon 12 mm wide is about one and a half cubes across, and one 3 mm thick is less than one. They change where the fibres end; they do not resolve the stress inside the tendon. The tissue arm has no free distal tendon of the biceps as a body of its own.
 
@@ -78,6 +102,7 @@ The supination and flexion results the distal biceps tendon would be judged by a
 ## What this model leaves out
 
 - **The tendon body itself.** Not built. The tissue arm's tendons are its internal tendons of lattice cubes and the tendon regions at each body's ends.
+- **The internal tendon's measured thickness.** No measurement of how the cross-section of a human biceps or brachialis internal tendon changes along its length was found (round T26). The tendon's force is derived from the model's fibres, and its cross-section is the lattice's. Where the sheet is thinner than a cube the stress is an average over the cube, not the stress in the sheet.
 - **The graded enthesis.** A tendon bonded over its footprint is still a sharp join between tendon and bone.
 - **What lies between the fascicles.** No friction or shear stiffness between a human tendon's subtendons has been measured; two bounding runs stand in for it.
 - **Tendons that rub.** The bursa beside the distal biceps tendon and the fibrocartilage where tendons wrap bone are not modelled.
@@ -85,7 +110,8 @@ The supination and flexion results the distal biceps tendon would be judged by a
 ## Summary
 
 - A tendon must be a body where its stress, its pressure on bone, its attachment over an area, its growth from a sheet or the sliding of its bundles matters: for the arm, the distal biceps and triceps tendons and the common origins of the forearm.
-- The tissue arm gives four muscles internal tendons of lattice cubes: they set where the fibres end, and with them the brachialis's relaxed fibre angle matches the measured 9°, but they do not resolve the tendon's stress.
+- The tissue arm gives five muscles internal tendons of lattice cubes: they set where the fibres end, and with them the brachialis's relaxed fibre angle lies within the measured 9.0 ± 2.0°, but they do not resolve the stress inside the tendon.
+- Each station of an internal tendon carries the force of the fibres that have ended on it nearer the origin, over the tendon's whole cross-section there (round T26): its stresses are 2–11 MPa, where the whole force over a sliver of a cube once gave 315 GPa.
 - A tendon body is tied to its muscle over the internal tendon, bonded to bone over its footprint, and may be split into subtendons that slide; unmeasured sliding is bracketed by a tied and a free run.
 - The free distal biceps tendon as a body of 768 bricks has about 3,500 unknowns, 17 times a rod's; the rod's resultants remain the check on it.
 
