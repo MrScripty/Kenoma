@@ -22,8 +22,9 @@
 //! multigrid's solves is printed at the end.
 //! `SOLVER_SAMPLE=move:DEGREES:SECONDS` measures large moves instead of the
 //! turn and the steps (round SOLVE3); with it, `SOLVER_SAMPLE_RECORDING`
-//! takes the activations from another recording and `SOLVER_SAMPLE_SCALES`
-//! balances again with them scaled (round T27). `compare_two_recordings` compares two curl recordings
+//! takes the activations from another recording, `SOLVER_SAMPLE_SCALES`
+//! balances again with them scaled, and `SOLVER_SAMPLE_SETTLE=N:DT` holds
+//! each balance still for N solves of DT seconds first (round T27). `compare_two_recordings` compares two curl recordings
 //! (`SOLVER_RECORDINGS=a.kenrun,b.kenrun`).
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
@@ -305,7 +306,33 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
                 elbow.q.to_degrees()
             );
         };
-        print_moment("x1", &elbow, &frame.activations);
+        // `SOLVER_SAMPLE_SETTLE=N:DT` holds each balance still for N more
+        // solves of DT seconds first, so that the fibres' shortening and the
+        // tissue's viscous branches die away (a hold, not the end of a
+        // move); the moment after each is printed.
+        let settle: Option<(usize, f64)> = match std::env::var("SOLVER_SAMPLE_SETTLE") {
+            Ok(text) => {
+                let (n, dt) = text
+                    .split_once(':')
+                    .ok_or("SOLVER_SAMPLE_SETTLE=SOLVES:SECONDS")?;
+                Some((n.parse()?, dt.parse()?))
+            }
+            Err(_) => None,
+        };
+        let hold = |label: &str, elbow: &mut TissueElbow, activations: &[f64]| -> TestResult {
+            if let Some((solves, step)) = settle {
+                let (moment, _) = elbow.moment_and_pulls_now();
+                println!("unsettled {label}: bodies' moment {moment:.4} N·m");
+                for solve in 1..=solves {
+                    elbow.bring(degrees.to_radians(), activations, step)?;
+                    let (moment, _) = elbow.moment_and_pulls_now();
+                    println!("settling {label} {solve}/{solves}: bodies' moment {moment:.4} N·m");
+                }
+            }
+            print_moment(label, elbow, activations);
+            Ok(())
+        };
+        hold("x1", &mut elbow, &frame.activations)?;
         let scales: Vec<f64> = match std::env::var("SOLVER_SAMPLE_SCALES") {
             Ok(text) => text
                 .split(',')
@@ -317,7 +344,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         for scale in scales {
             let scaled: Vec<f64> = frame.activations.iter().map(|a| a * scale).collect();
             elbow.bring(degrees.to_radians(), &scaled, 0.005)?;
-            print_moment(&format!("x{scale}"), &elbow, &scaled);
+            hold(&format!("x{scale}"), &mut elbow, &scaled)?;
             work = report_work(&work, &format!("scale {scale}"));
         }
         return Ok(());
