@@ -997,6 +997,14 @@ pub fn line_facts_with_force(
 }
 
 impl MuscleBody {
+    /// Tissue round T27: the device form of cube `cube`'s fibre law
+    /// (which law, with its numbers), or `None` for a cube without fibres
+    /// or out of range.
+    pub fn device_law_of(&self, cube: usize) -> Option<biomech::tissue::material::DeviceFibreLaw> {
+        let material = self.materials.get(*self.material_of_cube.get(cube)?)?;
+        material.fibre_law.as_ref()?.device_law()
+    }
+
     /// Builds the body of `muscle` for the assembled `arm`; see the module
     /// description for the steps.
     pub fn build(
@@ -3813,5 +3821,25 @@ mod tests {
             InternalTendonForce::Inserted
         );
         assert_eq!(settings.min_fill, DEFAULT_MIN_FILL);
+    }
+
+    #[test]
+    fn the_tendon_tissue_law_carries_the_measured_stress_at_its_measured_strain() {
+        // Tissue round T27: the committed definition's tendon law against
+        // the measurements it was fitted to (loren1995, Table 1, five
+        // human wrist tendons; tools/research/t27/fit_toe.py): at the mean
+        // strain at the muscles' peak force, 2.456 %, the mean stress there,
+        // 3.264 MPa, within 10 %, with a slope inside the tendons' measured
+        // 438-726 MPa; a linear modulus inside their 541-1021 MPa; and the
+        // stiffness the same however much force a station carries.
+        let tissue = TissueDefinition::atlas().expect("the committed tissue definition");
+        let law = TendonTissue::from_constants(&tissue.constants)
+            .expect("the definition states the tendon law")
+            .law(1.0);
+        let (stress, slope) = law.stress_at_strain(0.02456);
+        assert!((stress / 3.264e6 - 1.0).abs() < 0.1, "stress {stress}");
+        assert!((438e6..=726e6).contains(&slope), "slope {slope}");
+        assert!((541e6..=1021e6).contains(&law.modulus));
+        assert_eq!(law.stress_at_strain(0.06).1, law.modulus);
     }
 }

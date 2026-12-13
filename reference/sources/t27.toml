@@ -1,0 +1,143 @@
+# Tissue round T27 (2026-12-13): a measured material law for the model's tendon tissue (internal
+# tendons, aponeuroses and external tendons of the elbow muscles): a toe region, then a linear modulus.
+# Read by the round's research helper; read depths as recorded. The numbers taken are in
+# reference/measurements/d_t27_tendon_stress_strain.csv, which also holds the useful numbers of the
+# sources already registered: loren1995, ward2006, mcgough1996, smart2018a, smart2018b, smart2021,
+# calkins2026, maganaris1999, maganaris2002, magnusson2001, magnusson2003, wren2001, johnson1994,
+# shan2019, thelen2003. Format: see reference/sources/README.md.
+#
+# The four University of British Columbia (Okanagan) theses below come from the laboratory that
+# published smart2018a, smart2018b and smart2021 (J. M. Jakobi), with the same set-up: distal biceps
+# brachii tendon in vivo, elbow 110 deg, isometric elbow flexion, the distal muscle-tendon junction
+# tracked by B-mode ultrasound, strain = junction displacement over the resting tendon length (insertion
+# to junction, spline trace at rest). Tendon force in all of them is the whole elbow-flexion moment
+# divided by the biceps moment arm, so the biceps is credited with the moment of every elbow flexor:
+# stress, and any modulus from it, is an upper bound (by the share of brachialis and brachioradialis).
+# The theses are deposited by their authors in UBC's repository (cIRcle) under CC BY-NC-ND; numbers are
+# recorded with citation, no text is copied.
+
+[smart2017-thesis]
+citation = "Smart RR (2017). Influence of biceps brachii tendon mechanics on position-dependent elbow flexor force steadiness. MSc thesis, The University of British Columbia (Okanagan). hdl:2429/61465."
+url = "https://circle.library.ubc.ca/rest/bitstreams/266695/retrieve"
+read = "full"
+verified = "2026-12-13"
+licence = "CC BY-NC-ND 4.0 (author-deposited thesis, UBC cIRcle)"
+licence_class = "non-commercial"
+notes = "T27 helper, read in full (PDF, 74 pp). The data set behind smart2018b (same design and n; the thesis abstract matches the paper's). Eleven males, 23 +/- 3 y, 175.6 +/- 8.2 cm, 72.9 +/- 7.5 kg, right-hand dominant, not strength-trained; in vivo B-mode ultrasound (GE LOGIQ E9, ML6-15) of the distal biceps muscle-tendon junction; elbow 110 deg; isometric tracking tasks at 5, 10, 25, 50, 75 % MVC (3 s ramp, 10 s hold), supinated, neutral and pronated forearm; two trials averaged; no correction for joint rotation stated. Table 4.1 (p. 37): resting tendon length 76.4 +/- 6.8 (supinated), 72.3 +/- 6.6 (neutral), 64.2 +/- 7.9 mm (pronated); tendon CSA 23.3-24.2 mm2; stiffness (slope of force-elongation, 25-75 % MVC) 347.8 +/- 170.7, 264.2 +/- 141.2, 190.1 +/- 115.4 N/mm. Fig. 4.1 (p. 39, mean +/- SE bars): strain and stress by force level and orientation, read from the figure by us into the T27 CSV (neutral: about 7.5 % at 16 MPa, 12.5 % at 51.5 MPa). Stress uses the CSA measured during contraction. Text table and figure values only; no modulus printed."
+
+[arefin2015-thesis]
+citation = "Arefin S (2015). Effect of tendon mechanical properties on force steadiness in young and old adults. MSc thesis, The University of British Columbia (Okanagan). hdl:2429/54270."
+url = "https://circle.library.ubc.ca/rest/bitstreams/227759/retrieve"
+read = "full"
+verified = "2026-12-13"
+licence = "CC BY-NC-ND 2.5 Canada (author-deposited thesis, UBC cIRcle)"
+licence_class = "non-commercial"
+notes = "T27 helper, read in full (PDF, 90 pp). Same laboratory and protocol as smart2018a (young versus old males); the cohort sizes differ (10 + 10 here, 9 + 9 in the paper), so overlap is likely but not confirmed. Ten young males (22.4 +/- 3.7 y, 166.9 +/- 11.8 cm, 74.3 +/- 13.2 kg) and ten old males (77.3 +/- 5.3 y, 168.9 +/- 14.1 cm, 84.6 +/- 13.5 kg), recreationally active; distal biceps in vivo, elbow 110 deg, neutral forearm, steady isometric flexion at 2.5, 5, 10, 20, 40, 60 % MVC. Table 4.1 (p. 35): resting tendon length 83.7 +/- 7.9 (young), 86.4 +/- 4.7 mm (old); resting tendon CSA 23.9 +/- 4.9, 25.0 +/- 4.2 mm2. Appendix A (p. 61, mean +/- SD by force level): strain, stress, 'Young's modulus' and stiffness; YM there is stress (MPa) over strain (%) printed as N/mm2, so a secant modulus x 100 (2.46 printed at 60 % MVC = about 246 MPa secant, our reading of the units). Young at 60 % MVC: strain 11.12 +/- 5.82 %, stress 19.86 +/- 5.56 MPa; old: 12.62 +/- 7.01 %, 15.69 +/- 3.94 MPa. Stress uses the CSA measured during contraction. Age effects on stress, stiffness and YM trended (p about 0.07) without reaching significance."
+
+[lizu2015-thesis]
+citation = "Lizu A (2015). Effect of the biceps brachii tendon on elbow flexor force steadiness in men and women. MSc thesis, The University of British Columbia (Okanagan). hdl:2429/55635."
+url = "https://circle.library.ubc.ca/rest/bitstreams/238460/retrieve"
+read = "full"
+verified = "2026-12-13"
+licence = "CC BY-NC-ND 2.5 Canada (author-deposited thesis, UBC cIRcle)"
+licence_class = "non-commercial"
+notes = "T27 helper, read in full (PDF, 88 pp). Ten men and ten women, recreationally active; the men are the young males of arefin2015-thesis (same age, lever arm and resting tendon length to the decimal). Women 21.78 +/- 3.07 y, 1.68 m, 63.22 kg; men 22.40 +/- 3.71 y. Protocol as arefin2015-thesis (2.5-60 % MVC, neutral forearm, elbow 110 deg). Table 4.0 (p. 33): resting tendon length men 83.36 +/- 7.90, women 76.36 +/- 8.29 mm (no significant difference); MVC 265.74 +/- 52.67 and 163.74 +/- 32.06 N. Results: strain higher in women (sex main effect p = 0.05), stiffness higher in men (p = 0.03), stress and Young's modulus did not differ by sex (p = 0.67, 0.64). Figures 4.3-4.7 (mean +/- SE) read by us into the T27 CSV: women's strain by force level (about 5.0 % at 2.5 % MVC, 9.9 % at 20 %, 12.7 % at 60 %), pooled stress (about 19.8 MPa at 60 % MVC) and pooled secant 'Young's modulus' (stress / strain-in-%, about 2.6 at 60 % MVC = about 260 MPa)."
+
+[smart2022-thesis]
+citation = "Smart RR (2022). Contribution of muscle-tendon mechanics to force control. PhD dissertation, The University of British Columbia (Okanagan). hdl:2429/83642."
+url = "https://circle.library.ubc.ca/rest/bitstreams/434122/retrieve"
+read = "full"
+verified = "2026-12-13"
+licence = "CC BY-NC-ND 4.0 (author-deposited dissertation, UBC cIRcle)"
+licence_class = "non-commercial"
+notes = "T27 helper: chapters 2 and 3 read (text and Fig. 3.2). Chapter 2 is smart2021 (9 young males and 9 old males from smart2018a's data set, 8 young females unpublished); like the paper it gives no resting tendon length for that cohort. Chapter 3 (sex comparison, not otherwise read as published): 14 males (23 +/- 2 y, 176.2 cm, 74.3 kg) and 14 females (25 +/- 4 y, 163.7 cm, 59.2 kg), right-hand dominant, not strength-trained; neutral forearm, elbow 110 deg, isometric tracking at 5, 10, 25, 50, 75 % MVC. Table 3.1: tendon length males 71.6 +/- 7.2, females 65.3 +/- 6.8 mm; tendon CSA 22.9 +/- 2.5, 16.9 +/- 2.3 mm2. Text: strain did not differ by sex (p = 0.95); stiffness (25-75 % MVC slope) 254.4 +/- 128.0 and 193.9 +/- 190.6 N/mm (p = 0.07). Fig. 3.2 (mean +/- SD with individual points) read by us: males about 7.6 % at 17 MPa and 12.2 % at 54.5 MPa; females about 7.6 % at 15 MPa and 11.0 % at 46.8 MPa (75 % MVC). Stress uses the CSA during contraction."
+
+[svensson2012]
+citation = "Svensson RB, Hansen P, Hassenkam T, Haraldsson BT, Aagaard P, Kovanen V, Krogsgaard M, Kjaer M, Magnusson SP (2012). Mechanical properties of human patellar tendon at the hierarchical levels of tendon and fibril. Journal of Applied Physiology 112(3):419-426."
+doi = "10.1152/japplphysiol.01172.2011"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=22114175&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-12-13"
+licence = "American Physiological Society copyright"
+licence_class = "closed"
+notes = "T27 helper, abstract only (publisher page refused the fetch; no open copy found by OpenAlex). Human patellar tendon in vivo by ultrasonography, n = 5 (sex and age not in the abstract). Whole tendon: Young's modulus 2.0 +/- 0.5 GPa; 'the toe region reached 3.3 +/- 1.9% strain'. Isolated fibrils (atomic force microscopy, dry CSA): 2.8 +/- 0.3 GPa, toe to 0.86 +/- 0.08 % strain. The only primary human whole-tendon toe-end strain found with a number; abstract-only."
+
+[haraldsson2005]
+citation = "Haraldsson BT, Aagaard P, Krogsgaard M, Alkjaer T, Kjaer M, Magnusson SP (2005). Region-specific mechanical properties of the human patella tendon. Journal of Applied Physiology 98(3):1006-1012."
+doi = "10.1152/japplphysiol.00482.2004"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=15448120&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-12-13"
+licence = "American Physiological Society copyright"
+licence_class = "closed"
+notes = "T27 helper, abstract only. Fascicles from the anterior and posterior patellar tendon of six healthy young men (29.0 +/- 4.6 y), tested in a rig, elongation by stereo-microscope camera, five preconditioning cycles. Tangent modulus anterior 1231 +/- 188 MPa, posterior 583 +/- 122 MPa; yield strain 6.8 +/- 1.0 and 8.7 +/- 1.4 %; peak stress 76.0 and 38.5 MPa. Context for fascicle-level modulus; no toe value in the abstract."
+
+[herbert2016]
+citation = "Herbert A, Brown C, Rooney P, Kearney J, Ingham E, Fisher J (2016). Bi-linear mechanical property determination of acellular human patellar tendon grafts for use in anterior cruciate ligament replacement. Journal of Biomechanics 49(9):1607-1612."
+doi = "10.1016/j.jbiomech.2016.03.041"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5756535/"
+read = "full"
+verified = "2026-12-13"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "T27 helper, read in full (Europe PMC XML). Sixteen patella-tendon-tibia units from eight donors (six male, two female; mean 56.25 y, 45-69), central third, frozen at -40 C; eight native, eight contralateral decellularised. Instron 3365; 12 preconditioning cycles 0-50 N at 0.01 /s, then extension to failure at 0.01 /s; strain from crosshead over the original tendon length (a video extensometer failed on wet tissue), so strains include grip and bone-block compliance and are overestimates. Bilinear fit sigma = E0 eps below eps*, E1 eps + c above. Table 1, native, per specimen with sex: mean E0 54.0 +/- 12.7 MPa, E1 384 +/- 84 MPa, transition strain 0.07 +/- 0.02, transition stress 3.8 +/- 0.8 MPa; decellularised did not differ. By sex (our arithmetic on Table 1, native): males n = 6, E1 401 MPa, eps* 0.078, sigma* 4.1 MPa; females n = 2, E1 335 MPa, eps* 0.06, sigma* 2.9 MPa. The only toe-to-linear transition stress and strain pair found in a human tendon; its strains are crosshead-based."
+
+[abramowitch2010]
+citation = "Abramowitch SD, Zhang X, Curran M, Kilger R (2010). A comparison of the quasi-static mechanical and non-linear viscoelastic properties of the human semitendinosus and gracilis tendons. Clinical Biomechanics 25(4):325-331."
+doi = "10.1016/j.clinbiomech.2009.12.007"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC2847897/"
+read = "full"
+verified = "2026-12-13"
+licence = "Elsevier copyright; NIH author manuscript in PMC"
+licence_class = "closed"
+notes = "T27 helper, read in full on PMC through WebFetch (model-mediated; the Europe PMC XML returned an error). Ten fresh-frozen cadaveric knees (-20 C, 4-6 months), donors 56 +/- 8 y, sex not given; one semitendinosus and one gracilis each, tested at 33 C; optical strain from two reflective markers about 20 mm apart; 2 N preload, 10 preconditioning cycles to 1.5 mm; failure at 10 mm/min (surface strain rate 0.24 +/- 0.06 %/s). Tangent modulus = linear fit between 3 % and 6 % strain. Table 3 (mean (SD), n = 10): semitendinosus proximal 446.5 (315.7), distal 484.5 (124.8) MPa; gracilis proximal 467.5 (210.5), distal 625.5 (148.0) MPa; ultimate stress 34.7-63.0 MPa, ultimate strain 11.3-14.1 %. The 1.5 mm stress-relaxation elongation (2.2 +/- 0.6 % strain) is stated to lie within the toe region; no toe-end value is printed."
+
+[hohmann2019]
+citation = "Hohmann E, Keough N, Glatt V, Tetsworth K, Putz R, Imhoff A (2019). The mechanical properties of fresh versus fresh/frozen and preserved (Thiel and Formalin) long head of biceps tendons: A cadaveric investigation. Annals of Anatomy 221:186-191."
+doi = "10.1016/j.aanat.2018.05.002"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=29879483&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-12-13"
+licence = "Elsevier copyright"
+licence_class = "closed"
+notes = "T27 helper, abstract only (University of Pretoria repository record found, full text not fetched). Long head of biceps tendons: fresh n = 7, fresh-frozen n = 8, formalin n = 15, Thiel n = 6; universal testing machine; sex, age and strain method not in the abstract. 'Modulus of elasticity/stiffness' fresh 25.6, fresh-frozen 55.3, Thiel 82.5, formalin 510.6 MPa; failure stress 12, 40.1, 50.3, 52 MPa. The moduli are an order below every optically strained tendon test, which suggests grip-to-grip strain; kept as evidence that embalming stiffens tendon (and so that shan2019's embalmed aponeurosis values are not fresh values), not as a modulus."
+
+[carlson1993]
+citation = "Carlson GD, Botte MJ, Josephs MS, Newton PO, Davis JL, Woo SL (1993). Morphologic and biomechanical comparison of tendons used as free grafts. Journal of Hand Surgery (American) 18(1):76-82."
+doi = "10.1016/0363-5023(93)90249-3"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=8423323&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-12-13"
+licence = "Elsevier copyright"
+licence_class = "closed"
+notes = "T27 helper, abstract only (PubMed text; the laboratory's abstract page garbles the range). Cadaver palmaris longus (n = 10), plantaris (n = 11), extensor digitorum longus (n = 10) and index flexor digitorum profundus (n = 11); laser-micrometer CSA, tensile testing; preparation, sex and age not in the abstract. 'The modulus of elasticity ranged from 1161.6 to 1673.0 MPa, with no significant difference between tendons tested.' CSA palmaris longus 3.1, FDP 10.6 mm2; stiffness palmaris longus 42.0 N/mm. The only in vitro upper-limb tendon modulus found above 1 GPa."
+
+[lewis1997]
+citation = "Lewis G, Shaw KM (1997). Tensile properties of human tendo Achillis: effect of donor age and strain rate. Journal of Foot and Ankle Surgery 36(6):435-445."
+doi = "10.1016/s1067-2516(97)80096-8"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9429999&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-12-13"
+licence = "Elsevier copyright"
+licence_class = "closed"
+notes = "T27 helper, abstract only. Achilles tendons from 16 embalmed cadavers, donors 36-100 y (sex not in the abstract). Tangent modulus = slope of the linear zone of the post-toe region: 375 +/- 102 MPa at 10 %/s; ultimate stress 59 +/- 18 MPa, ultimate strain 22 +/- 7 %. Embalmed, so context only."
+
+[hansen2006]
+citation = "Hansen P, Bojsen-Moller J, Aagaard P, Kjaer M, Magnusson SP (2006). Mechanical properties of the human patellar tendon, in vivo. Clinical Biomechanics 21(1):54-58."
+doi = "10.1016/j.clinbiomech.2005.07.008"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16183183&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-12-13"
+licence = "Elsevier copyright"
+licence_class = "closed"
+notes = "T27 helper, abstract only (n, sex and age not in the abstract). In vivo patellar tendon, ultrasonography of tibia and patella during maximal 10 s ramp isometric knee extension; tibial displacement was 45 % of the tibia-patella displacement, so it was corrected for. Strain 6.9 (SEM 0.6) %, elastic modulus 1.09 (SEM 0.12) GPa at maximal force; stiffness 4334 N/mm. Context: an in vivo modulus measured with the joint-motion correction the elbow studies lack."
+
+[muramatsu2001]
+citation = "Muramatsu T, Muraoka T, Takeshita D, Kawakami Y, Hirano Y, Fukunaga T (2001). Mechanical properties of tendon and aponeurosis of human gastrocnemius muscle in vivo. Journal of Applied Physiology 90(5):1671-1678."
+doi = "10.1152/jappl.2001.90.5.1671"
+url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11299254&rettype=abstract&retmode=text"
+read = "abstract"
+verified = "2026-12-13"
+licence = "American Physiological Society copyright"
+licence_class = "closed"
+notes = "T27 helper, abstract only. Seven males, medial gastrocnemius, isometric plantar flexion, ultrasonography of tendinous movement. Maximal strain of the Achilles tendon 5.1 +/- 1.1 % and of the aponeurosis 5.9 +/- 1.6 %, not significantly different, and not different between proximal and distal aponeurosis. Supports giving aponeurosis the tendon's law in vivo (in contrast to magnusson2003's 1.4 % aponeurosis strain)."

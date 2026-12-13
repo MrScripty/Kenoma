@@ -640,12 +640,33 @@
       "unit": "Pa",
       "value": 100000000.0
     },
+    "tendon_modulus": {
+      "kind": "measured",
+      "note": "Linear-region tangent modulus of human tendon: the mean of Loren & Lieber 1995's five fresh-frozen wrist tendons (ECRB 905, ECRL 604, ECU 1021, FCR 858, FCU 541 MPa; 5 cadaveric arms, donors' sex and age not reported, so the sexes cannot be weighted; optical strain over a 10 mm gauge, failure test at about 0.5 %/s after 10 cycles to 3 %; read in full). Upper-limb tendon, like for like with the elbow muscles' tendons; no in vitro test of a human elbow flexor tendon was found (T27 helper). Checks, not inputs: the in vivo distal biceps's incremental modulus at high force, about 810 MPa in men and 935 in women (smart2022-thesis, read from a figure; tendon force taken as the whole flexion moment over the biceps's arm, so an upper bound), and the Achilles's 816-822 MPa (wren2001, abstract). Used alike for tendon and aponeurosis: the only human aponeurosis moduli (164-323 MPa along, shan2019) are from embalmed tissue of donors 82 years old, and in vivo the aponeurosis strains as the tendon does (muramatsu2001, abstract).",
+      "source": "loren1995",
+      "unit": "Pa",
+      "value": 785600000.0
+    },
     "tendon_shear_modulus": {
       "kind": "assumed",
       "note": "Shear modulus the source uses for aponeurosis and fascia (Table 2). The source states that its shear moduli were chosen within a physiological range, not measured.",
       "source": "blemker2005",
       "unit": "Pa",
       "value": 50000.0
+    },
+    "tendon_toe_shape": {
+      "kind": "derived",
+      "note": "DERIVED with tendon_toe_strain (the same fit, mean of the five tendons, SD 0.835): the toe's slope rises by e^4.511 from slack length to the toe's end, so the slope just above slack is 8.6 MPa and the stress at the mean P0 stress, 3.26 MPa, is reached at 2.43 % strain (measured mean 2.46 %).",
+      "source": "loren1995",
+      "unit": "1",
+      "value": 4.511
+    },
+    "tendon_toe_strain": {
+      "kind": "derived",
+      "note": "DERIVED: the strain at which tendon's toe region ends, the mean over Loren & Lieber 1995's five wrist tendons (SD 0.0074) of the toe end that puts the law through each tendon's measured stress, strain and tangent modulus at its muscle's peak force P0 (Table 1: 2.30-4.06 MPa at 1.78-3.68 %, 438-726 MPa; the source says all of P0 lies in the toe), with its own linear modulus (tools/research/t27/fit_toe.py). The fitted laws give the strains at 25 % and 50 % of P0 read from the source's Fig. 1 to within 0.34 % strain. Stress at the toe's end 4.5 MPa (herbert2016: transition at 3.8 +/- 0.8 MPa); toe ends measured elsewhere about 3 % (svensson2012, abstract; shan2019).",
+      "source": "loren1995",
+      "unit": "1",
+      "value": 0.02617
     }
   },
   "contact_reach": 0.002,

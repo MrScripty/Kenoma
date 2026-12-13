@@ -911,6 +911,102 @@ why = "Sets its force-length range and its peak force (volume over this length).
 evidence = "analogue only"
 
 [[parameter]]
+key = "tissue-spec.toml:constants.tendon_modulus.value"
+value = 785.6e6
+unit = "Pa"
+quantity = "Linear-region tangent modulus of tendon and aponeurosis along the fibres (the measured tendon law, tissue round T27)"
+derivation = "pooled"
+how = "Mean of loren1995's five wrist tendons' linear-region tangent moduli (ECRB 905, ECRL 604, ECU 1021, FCR 858, FCU 541 MPa; each tendon counted once; donors' sex not reported, so no sex weighting is possible); reports/t27-tendon-modulus.md section 2."
+why = "Sets a tendon cube's stiffness beyond the toe, a property of the tissue, whatever force its station carries; read only with BodySettings::tendon_law measured or measured-internal."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "loren1995"
+cohort = "loren1995-t27"
+value = "linear-region tangent modulus 541-1021 MPa, mean 785.6 (SD 204.8)"
+subjects = "5 cadaveric arms, sex and age not reported"
+method = "in vitro tensile test, optical strain"
+used = true
+[[parameter.candidates]]
+source = "smart2022-thesis"
+cohort = "smart2022-thesis"
+value = "distal biceps incremental modulus at 25-75 % MVC about 810 MPa (men), 935 MPa (women), read from a figure"
+subjects = "14 M, 14 F, young"
+method = "in vivo ultrasound; tendon force the whole flexion moment over the biceps's arm (an upper bound)"
+[[parameter.candidates]]
+source = "calkins2026"
+cohort = "calkins2026-t27"
+value = "distal biceps stiffness 20-100 % MVC over length and area: about 405-686 MPa (our arithmetic)"
+subjects = "8 F, 23.9 y"
+method = "in vivo ultrasound"
+[[parameter.candidates]]
+source = "carlson1993"
+cohort = "carlson1993"
+value = "1162-1673 MPa"
+subjects = "see the cohort record"
+method = "in vitro tensile test"
+note = "abstract only"
+[[parameter.candidates]]
+source = "mcgough1996"
+cohort = "mcgough1996-t27"
+value = "long head of biceps 421 +/- 212 MPa between 3 and 6 % strain"
+subjects = "7 fresh-frozen tendons"
+method = "in vitro tensile test"
+note = "abstract only"
+[[parameter.candidates]]
+source = "shan2019"
+cohort = "shan2019-t27"
+value = "triceps surae aponeuroses along the fibres 164-323 MPa (mean 227)"
+subjects = "13 embalmed donors, 6 M 7 F, 82.2 y"
+method = "in vitro tensile test of embalmed tissue"
+
+[[parameter]]
+key = "tissue-spec.toml:constants.tendon_toe_strain.value"
+value = 0.02617
+unit = "1"
+quantity = "Strain at which tendon's toe region ends (the measured tendon law, tissue round T27)"
+derivation = "pooled"
+how = "For each of loren1995's five wrist tendons, the toe end and shape that put the law (exponential toe, then the tendon's own linear modulus, with one slope where they meet) through its measured stress, strain and tangent modulus at P0 (all of P0 in the toe, as the source says); the mean of the five (SD 0.0074; tools/research/t27/fit_toe.py). The fitted laws give the strains at 25 % and 50 % of P0 read from the source's Fig. 1 to within 0.34 % strain."
+why = "Sets how far tendon stretches under the small stresses (1-10 MPa) it carries at physiological loads."
+evidence = "several sources"
+[[parameter.candidates]]
+source = "loren1995"
+cohort = "loren1995-t27"
+value = "fitted toe ends 1.96-3.83 %, mean 2.617 %"
+subjects = "5 cadaveric arms, sex and age not reported"
+method = "in vitro tensile test, optical strain"
+used = true
+[[parameter.candidates]]
+source = "herbert2016"
+cohort = "herbert2016"
+value = "toe-to-linear transition at 7 +/- 2 % strain (crosshead strain, overstated) and 3.8 +/- 0.8 MPa"
+subjects = "see the cohort record (6 M, 2 F)"
+method = "in vitro tensile test"
+[[parameter.candidates]]
+source = "svensson2012"
+cohort = "svensson2012"
+value = "patellar tendon toe to 3.3 +/- 1.9 %"
+subjects = "n = 5"
+method = "in vivo ultrasound"
+note = "abstract only"
+
+[[parameter]]
+key = "tissue-spec.toml:constants.tendon_toe_shape.value"
+value = 4.511
+unit = "1"
+quantity = "Shape of tendon's toe region: its slope rises by e to this power from slack length to the toe's end (the measured tendon law, tissue round T27)"
+derivation = "pooled"
+how = "The same fit as the toe strain, mean of the five tendons (SD 0.835)."
+why = "With the toe strain, sets the toe's curvature: the law carries the five tendons' mean stress at P0 (3.26 MPa) at 2.43 % strain against a measured mean of 2.46 %."
+evidence = "one source"
+[[parameter.candidates]]
+source = "loren1995"
+cohort = "loren1995-t27"
+value = "fitted shapes 3.58-5.36, mean 4.511"
+subjects = "5 cadaveric arms, sex and age not reported"
+method = "in vitro tensile test, optical strain"
+used = true
+
+[[parameter]]
 key = "tissue-spec.toml:constants.matrix_transverse_ratio.value"
 value = 0.2696
 unit = "1"
