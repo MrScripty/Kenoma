@@ -1,7 +1,8 @@
 // The arm's fibre laws at every Gauss point, on the device (lane GPU3):
 // `biomech::tissue::belly::BellyFibre` (the belly's fibres, held still or
 // over a time step with the force–velocity law) and
-// `biomech::tissue::fibre::TendonFibre`, written as the Rust is, operation
+// `biomech::tissue::fibre::TendonFibre` and (tissue round T27)
+// `biomech::tissue::fibre::ToeLinearTendon`, written as the Rust is, operation
 // for operation and in its order (`--fmad=false`), from De Groote et al.'s
 // curves (`biomech::muscle::curves`). The transcendental functions are the
 // device's (`exp`, `log`, `sinh`, `sqrt`, `hypot`, `log1p`), which may
@@ -10,6 +11,7 @@
 #define FIBRE_NONE 0
 #define FIBRE_BELLY 1
 #define FIBRE_TENDON 2
+#define FIBRE_TOE_LINEAR 3
 #define FIBRE_PARAMETERS 12
 
 __device__ const double ACTIVE_CURVE[3][4] = {
@@ -206,6 +208,49 @@ __device__ double tendon_energy(double l, double strain_at_one) {
     return c1 / k * (exp(k * (l - c2)) - exp(k * (1.0 - c2))) - c3 * (l - 1.0);
 }
 
+// `ToeLinearTendon`, parameters `[modulus, toe_strain, toe_shape,
+// reference_norm_length]`: `toe_scale`, `stress_at_strain`,
+// `energy_at_strain` and `response`, in the Rust's order.
+__device__ double toe_scale(const double* q) {
+    return q[0] * q[1] * exp(-q[2]) / q[2];
+}
+
+__device__ void toe_linear_stress(const double* q, double strain, double* stress, double* slope) {
+    double e = q[0], t = q[1], k = q[2];
+    if (strain <= 0.0) {
+        *stress = 0.0;
+        *slope = 0.0;
+    } else if (strain <= t) {
+        double a = toe_scale(q);
+        double rate = k / t;
+        *stress = a * expm1(rate * strain);
+        *slope = a * rate * exp(rate * strain);
+    } else {
+        double at_toe = toe_scale(q) * expm1(k);
+        *stress = at_toe + e * (strain - t);
+        *slope = e;
+    }
+}
+
+__device__ double toe_linear_energy(const double* q, double strain) {
+    double e = q[0], t = q[1], k = q[2];
+    if (strain <= 0.0) return 0.0;
+    double a = toe_scale(q);
+    if (strain <= t) return a * (t / k * expm1(k / t * strain) - strain);
+    double excess = strain - t;
+    double toe = a * (t / k * expm1(k / t * t) - t);
+    return toe + a * expm1(k) * excess + 0.5 * e * excess * excess;
+}
+
+__device__ void toe_linear_respond(const double* q, double lambda, double* out) {
+    double rho = q[3];
+    double stress, slope;
+    toe_linear_stress(q, lambda * rho - 1.0, &stress, &slope);
+    out[0] = (toe_linear_energy(q, lambda * rho - 1.0) - toe_linear_energy(q, rho - 1.0)) / rho;
+    out[1] = stress;
+    out[2] = slope * rho;
+}
+
 // Each point's fibre law: `out[3 p ..]` its energy, stress and stiffness
 // (per unit reference volume) at the point's isochoric fibre stretch, held
 // still where `time_step[b]` is zero, else over the step from
@@ -261,6 +306,8 @@ extern "C" __global__ void fibre_laws(
         o[0] = q[0] * (above - at_reference) / q[2];
         o[1] = stress;
         o[2] = stiffness;
+    } else if (kinds[b] == FIBRE_TOE_LINEAR) {
+        toe_linear_respond(q, lambda, o);
     } else {
         o[0] = 0.0;
         o[1] = 0.0;
@@ -315,6 +362,8 @@ extern "C" __global__ void prony_fibre_laws(
         double above = tendon_energy(fmax(lambda * q[2], 1.0), q[1]);
         double at_reference = tendon_energy(fmax(q[2], 1.0), q[1]);
         r[0] = q[0] * (above - at_reference) / q[2];
+    } else if (kinds[b] == FIBRE_TOE_LINEAR) {
+        toe_linear_respond(q, lambda, r);
     }
     double s = scale[b], c = linear[p];
     o[0] = s * r[0] + c * lambda;

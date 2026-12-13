@@ -787,6 +787,12 @@ struct ConstantsSpec {
     tendon_bulk_modulus: ConstantSpec,
     #[serde(default)]
     matrix_transverse_ratio: Option<ConstantSpec>,
+    #[serde(default)]
+    tendon_modulus: Option<ConstantSpec>,
+    #[serde(default)]
+    tendon_toe_strain: Option<ConstantSpec>,
+    #[serde(default)]
+    tendon_toe_shape: Option<ConstantSpec>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -2346,6 +2352,18 @@ fn build_from(
         tendon_bulk_modulus: constants.tendon_bulk_modulus.constant(),
         matrix_transverse_ratio: constants
             .matrix_transverse_ratio
+            .as_ref()
+            .map(ConstantSpec::constant),
+        tendon_modulus: constants
+            .tendon_modulus
+            .as_ref()
+            .map(ConstantSpec::constant),
+        tendon_toe_strain: constants
+            .tendon_toe_strain
+            .as_ref()
+            .map(ConstantSpec::constant),
+        tendon_toe_shape: constants
+            .tendon_toe_shape
             .as_ref()
             .map(ConstantSpec::constant),
     };

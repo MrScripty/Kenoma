@@ -169,6 +169,11 @@ fn body_settings(spacing: f64) -> BodySettings {
             Ok(force) => force,
             Err(error) => panic!("{error}"),
         };
+    // Tissue round T27: `TISSUE_TENDON_LAW=force|measured|measured-internal`.
+    settings.tendon_law = match common::tendon_law(settings.tendon_law) {
+        Ok(law) => law,
+        Err(error) => panic!("{error}"),
+    };
     settings
 }
 

@@ -76,6 +76,9 @@ pub enum DeviceFibreLaw {
     /// [`super::fibre::TendonFibre`]: `[reference_stress,
     /// strain_at_reference_stress, reference_norm_length]`.
     Tendon([f64; 3]),
+    /// [`super::fibre::ToeLinearTendon`] (tissue round T27): `[modulus,
+    /// toe_strain, toe_shape, reference_norm_length]`.
+    ToeLinearTendon([f64; 4]),
 }
 
 /// A fibre law during one time step that began at a known stretch: the law

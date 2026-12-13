@@ -21,7 +21,9 @@
 //! with `multigrid` or `multigrid-shadow` among them a summary of the
 //! multigrid's solves is printed at the end.
 //! `SOLVER_SAMPLE=move:DEGREES:SECONDS` measures large moves instead of the
-//! turn and the steps (round SOLVE3). `compare_two_recordings` compares two curl recordings
+//! turn and the steps (round SOLVE3); with it, `SOLVER_SAMPLE_RECORDING`
+//! takes the activations from another recording and `SOLVER_SAMPLE_SCALES`
+//! balances again with them scaled (round T27). `compare_two_recordings` compares two curl recordings
 //! (`SOLVER_RECORDINGS=a.kenrun,b.kenrun`).
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
@@ -182,6 +184,9 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             internal_tendon_force: common::internal_tendon_force(
                 BodySettings::with_spacing(spacing).internal_tendon_force,
             )?,
+            // Tissue round T27:
+            // `TISSUE_TENDON_LAW=force|measured|measured-internal`.
+            tendon_law: common::tendon_law(BodySettings::with_spacing(spacing).tendon_law)?,
             // Tissue round T26 (task B): `TISSUE_MIN_FILL=F`.
             min_fill: common::min_fill(BodySettings::with_spacing(spacing).min_fill)?,
             ..BodySettings::with_spacing(spacing)
@@ -256,7 +261,12 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             .split_once(':')
             .ok_or("SOLVER_SAMPLE=move:DEGREES:SECONDS")?;
         let (degrees, seconds): (f64, f64) = (degrees.parse()?, seconds.parse()?);
-        let recording = Recording::from_bytes(RECORDED_CURL)?;
+        // Tissue round T27: `SOLVER_SAMPLE_RECORDING=FILE` takes the
+        // activations from another curl recording than the committed one.
+        let recording = match std::env::var("SOLVER_SAMPLE_RECORDING") {
+            Ok(file) => Recording::from_bytes(&std::fs::read(file)?)?,
+            Err(_) => Recording::from_bytes(RECORDED_CURL)?,
+        };
         let frame = recording
             .frames
             .iter()
@@ -280,9 +290,35 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             elbow.solves,
             started.elapsed().as_secs_f64()
         );
-        report_work(&work, "move");
+        let work = report_work(&work, "move");
         print_switching(&elbow);
         dump_elbow("moved", &elbow)?;
+        // Tissue round T27: the bodies' moment and pulls there, and with
+        // `SOLVER_SAMPLE_SCALES=S1,S2,…` again at the same angle with every
+        // activation scaled by each factor in turn (the moment against
+        // activation, from which the activation a moment needs is read).
+        let print_moment = |label: &str, elbow: &TissueElbow, activations: &[f64]| {
+            let (moment, pulls) = elbow.moment_and_pulls_now();
+            println!(
+                "sample {label}: elbow {:.4}°, bodies' moment {moment:.4} N·m, activations                  {activations:.4?}, pulls {pulls:.2?} N",
+                elbow.q.to_degrees()
+            );
+        };
+        print_moment("x1", &elbow, &frame.activations);
+        let scales: Vec<f64> = match std::env::var("SOLVER_SAMPLE_SCALES") {
+            Ok(text) => text
+                .split(',')
+                .map(|s| s.trim().parse::<f64>())
+                .collect::<Result<_, _>>()?,
+            Err(_) => Vec::new(),
+        };
+        let mut work = work;
+        for scale in scales {
+            let scaled: Vec<f64> = frame.activations.iter().map(|a| a * scale).collect();
+            elbow.bring(degrees.to_radians(), &scaled, 0.005)?;
+            print_moment(&format!("x{scale}"), &elbow, &scaled);
+            work = report_work(&work, &format!("scale {scale}"));
+        }
         return Ok(());
     }
 

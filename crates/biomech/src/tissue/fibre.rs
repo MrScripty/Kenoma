@@ -194,6 +194,107 @@ impl FibreLaw for TendonFibre {
     }
 }
 
+/// Tendon tissue by its own stress–strain law (tissue round T27): an
+/// exponential toe region up to the strain `toe_strain`, then a straight
+/// line of slope `modulus`, the two meeting with the same slope. Unlike
+/// [`TendonFibre`], whose stiffness is a force over an area and so changes
+/// with the load a station carries, every parameter here is a property of
+/// the tissue, measured on tendon in tension.
+///
+/// With strain `ε` from slack length, `εₜ` the toe strain, `k` the toe's
+/// shape and `E` the modulus, the nominal stress is
+///
+/// ```text
+/// σ(ε) = 0                              ε ≤ 0
+///        A (exp(k ε / εₜ) − 1)          0 < ε ≤ εₜ,   A = E εₜ e^(−k) / k
+///        σₜ + E (ε − εₜ)                ε > εₜ,       σₜ = E εₜ (1 − e^(−k)) / k
+/// ```
+///
+/// and its slope `E exp(k (ε/εₜ − 1))` in the toe, `E` beyond: continuous at
+/// `εₜ`, with `E e^(−k)` just above slack (the toe's collagen crimp
+/// straightening). The energy is the exact integral of the stress.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ToeLinearTendon {
+    /// Slope of the linear region, `E`, in pascals.
+    pub modulus: f64,
+    /// Strain at which the toe region ends and the linear region begins.
+    pub toe_strain: f64,
+    /// Shape of the toe, `k` (dimensionless, positive): the toe's slope
+    /// rises by `e^k` from slack length to `toe_strain`.
+    pub toe_shape: f64,
+    /// Tendon length in the tissue's reference shape divided by its slack length.
+    pub reference_norm_length: f64,
+}
+
+impl ToeLinearTendon {
+    /// `A`, the toe's scale (see the type's description).
+    fn toe_scale(&self) -> f64 {
+        self.modulus * self.toe_strain * (-self.toe_shape).exp() / self.toe_shape
+    }
+
+    /// Stress and its slope with respect to strain at strain `strain` from
+    /// slack length.
+    pub fn stress_at_strain(&self, strain: f64) -> (f64, f64) {
+        let (e, t, k) = (self.modulus, self.toe_strain, self.toe_shape);
+        if strain <= 0.0 {
+            (0.0, 0.0)
+        } else if strain <= t {
+            let a = self.toe_scale();
+            let rate = k / t;
+            (
+                a * (rate * strain).exp_m1(),
+                a * rate * (rate * strain).exp(),
+            )
+        } else {
+            let at_toe = self.toe_scale() * k.exp_m1();
+            (at_toe + e * (strain - t), e)
+        }
+    }
+
+    /// Energy per unit slack volume stored from slack length to strain
+    /// `strain`: the integral of [`Self::stress_at_strain`].
+    pub fn energy_at_strain(&self, strain: f64) -> f64 {
+        let (e, t, k) = (self.modulus, self.toe_strain, self.toe_shape);
+        if strain <= 0.0 {
+            return 0.0;
+        }
+        let a = self.toe_scale();
+        let toe = |s: f64| a * (t / k * (k / t * s).exp_m1() - s);
+        if strain <= t {
+            toe(strain)
+        } else {
+            let excess = strain - t;
+            toe(t) + a * k.exp_m1() * excess + 0.5 * e * excess * excess
+        }
+    }
+}
+
+impl FibreLaw for ToeLinearTendon {
+    fn response(&self, stretch: f64, _activation: f64) -> FibreResponse {
+        // As for `TendonFibre`: the stress is a function of the length from
+        // slack, `l = λ ρ`, and the energy per unit reference volume the
+        // integral from the reference shape, divided by `ρ`.
+        let rho = self.reference_norm_length;
+        let (stress, slope) = self.stress_at_strain(stretch * rho - 1.0);
+        let energy =
+            (self.energy_at_strain(stretch * rho - 1.0) - self.energy_at_strain(rho - 1.0)) / rho;
+        FibreResponse {
+            energy,
+            stress,
+            stiffness: slope * rho,
+        }
+    }
+
+    fn device_law(&self) -> Option<DeviceFibreLaw> {
+        Some(DeviceFibreLaw::ToeLinearTendon([
+            self.modulus,
+            self.toe_strain,
+            self.toe_shape,
+            self.reference_norm_length,
+        ]))
+    }
+}
+
 /// Straight fibres with a constant modulus that carry tension only:
 /// nominal stress `E (λ − 1)` when stretched, nothing when shortened. It
 /// has no toe region and no activation; it stands for the straightened
@@ -399,5 +500,86 @@ mod tests {
             reference_norm_length: 0.98,
         };
         assert_eq!(slack.response(1.01, 0.0).energy, 0.0);
+    }
+
+    fn toe_linear(reference: f64) -> ToeLinearTendon {
+        ToeLinearTendon {
+            modulus: 8.0e8,
+            toe_strain: 0.026,
+            toe_shape: 4.7,
+            reference_norm_length: reference,
+        }
+    }
+
+    #[test]
+    fn the_toe_meets_the_linear_region_with_the_same_stress_and_slope() {
+        let law = toe_linear(1.0);
+        let t = law.toe_strain;
+        let (below, below_slope) = law.stress_at_strain(t * (1.0 - 1e-12));
+        let (above, above_slope) = law.stress_at_strain(t * (1.0 + 1e-12));
+        assert!(
+            (below - above).abs() < 1e-6 * above,
+            "{below} against {above}"
+        );
+        assert!((below_slope / law.modulus - 1.0).abs() < 1e-9);
+        assert!((above_slope / law.modulus - 1.0).abs() < 1e-15);
+        // Just above slack the slope is E e^(−k), and nothing below.
+        let (_, at_slack) = law.stress_at_strain(1e-15);
+        assert!((at_slack / (law.modulus * (-law.toe_shape).exp()) - 1.0).abs() < 1e-9);
+        assert_eq!(law.stress_at_strain(-1e-3), (0.0, 0.0));
+        // Beyond the toe the stress rises by E per unit strain.
+        let (at_5, _) = law.stress_at_strain(0.05);
+        let (at_6, _) = law.stress_at_strain(0.06);
+        assert!(((at_6 - at_5) / (0.01 * law.modulus) - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn toe_linear_energy_stress_and_stiffness_agree_on_both_sides_of_slack() {
+        // The derivative of the energy (five-point difference) against the
+        // stress, and of the stress against the stiffness, from 3 % below
+        // slack length to 10 % above, through the toe and the linear
+        // region, for reference shapes below, at and above slack; the
+        // energy is exactly zero wherever the tendon has been slack.
+        for reference in [0.98, 1.0, 1.02] {
+            let law = toe_linear(reference);
+            let mut length = 0.97;
+            while length <= 1.10 {
+                let off_kinks =
+                    (length - 1.0_f64).abs() > 1e-3 && (length - 1.0 - law.toe_strain).abs() > 1e-3;
+                if off_kinks {
+                    let stretch = length / reference;
+                    let at = law.response(stretch, 0.0);
+                    let numeric = slope(|s| law.response(s, 0.0).energy, stretch, 1e-4);
+                    assert!(
+                        (numeric - at.stress).abs() < 1e-9 * law.modulus,
+                        "reference {reference}, length {length}: {numeric} against {}",
+                        at.stress
+                    );
+                    let numeric = slope(|s| law.response(s, 0.0).stress, stretch, 1e-4);
+                    assert!(
+                        (numeric - at.stiffness).abs() < 1e-7 * law.modulus,
+                        "reference {reference}, length {length}: {numeric} against {}",
+                        at.stiffness
+                    );
+                }
+                length += 0.002;
+            }
+        }
+        assert_eq!(toe_linear(0.98).response(1.01, 0.0).energy, 0.0);
+    }
+
+    #[test]
+    fn toe_linear_stiffness_does_not_depend_on_any_force() {
+        // The law's parameters are the tissue's: two tendons of the same
+        // tissue, whatever they carry, have the same stress at the same
+        // strain, and the device form carries the same four numbers.
+        let law = toe_linear(1.0);
+        let device = law.device_law();
+        assert_eq!(
+            device,
+            Some(DeviceFibreLaw::ToeLinearTendon([8.0e8, 0.026, 4.7, 1.0]))
+        );
+        let at = law.response(1.03, 0.0);
+        assert!((at.stiffness / law.modulus - 1.0).abs() < 1e-15);
     }
 }

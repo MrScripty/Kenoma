@@ -803,10 +803,36 @@ impl<'a> System<'a> {
                         super::material::DeviceFibreLaw::Tendon([stress, _, _]) => {
                             Some((stress, element.fill, brick))
                         }
-                        super::material::DeviceFibreLaw::Belly(_) => None,
+                        super::material::DeviceFibreLaw::Belly(_)
+                        | super::material::DeviceFibreLaw::ToeLinearTendon(_) => None,
                     }
                 })
                 .collect();
+            // Tissue round T27: bricks with the tendon tissue's own law,
+            // whose stiffness is its modulus whatever the station carries.
+            let mut moduli: Vec<f64> = solid
+                .elements()
+                .iter()
+                .enumerate()
+                .filter_map(|(brick, _)| {
+                    let (_, material) = solid.brick_and_material(brick);
+                    match material.fibre_law.as_ref()?.device_law()? {
+                        super::material::DeviceFibreLaw::ToeLinearTendon([modulus, ..]) => {
+                            Some(modulus)
+                        }
+                        _ => None,
+                    }
+                })
+                .collect();
+            if !moduli.is_empty() {
+                moduli.sort_by(f64::total_cmp);
+                lines.push(format!(
+                    "census body {index} toe-linear tendon bricks {}: modulus {:e} to {:e} Pa",
+                    moduli.len(),
+                    moduli[0],
+                    moduli[moduli.len() - 1]
+                ));
+            }
             if !tendons.is_empty() {
                 tendons.sort_by(|a, b| a.0.total_cmp(&b.0));
                 let median = tendons[tendons.len() / 2].0;
