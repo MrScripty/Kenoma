@@ -158,6 +158,16 @@ pub struct FibreField {
     conduction: Option<(Vec<Vector3<f64>>, f64)>,
 }
 
+/// What [`FibreField::carried_to_ends`] brings to the insertion's set.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CarriedToEnds {
+    /// The amount that reaches each node of the lattice (zero but at the
+    /// nodes where the potential is 1).
+    pub arrived: Vec<f64>,
+    /// The amount held at nodes from which the flux leads nowhere higher.
+    pub lost: f64,
+}
+
 /// `∫ ∇N_a · ∇N_b` over the unit cube for its eight trilinear shape
 /// functions, by the two-point Gauss rule (exact for these integrands).
 fn unit_laplacian() -> [[f64; 8]; 8] {
@@ -463,6 +473,162 @@ impl FibreField {
             }
         }
         Some((value, slope))
+    }
+
+    /// Each cube's share of the cross-section of the station that holds its
+    /// centre: the gradient's component along the flux times the tissue the
+    /// cube holds (the measure of [`Self::stations`], taken at the cube's
+    /// centre), over the sum of those of the station's cubes, divided by
+    /// the number of stations that hold any. The shares sum to one. Where
+    /// every station carries the same force, as the belly law makes it
+    /// ([`super::belly`]), a cube's share is the part of that force its
+    /// fibres carry, averaged over the stations.
+    pub fn crossing_shares(&self, lattice: &Lattice, stations: &Stations) -> Vec<f64> {
+        let h = lattice.spacing();
+        let cube = h.powi(3);
+        let weights: Vec<(usize, f64)> = (0..lattice.cells().len())
+            .map(|cell| {
+                let gradient = self.gradients[cell];
+                let normal = match self.conduction {
+                    Some(_) => self
+                        .flux(cell, &gradient)
+                        .try_normalize(0.0)
+                        .map_or(0.0, |unit| gradient.dot(&unit)),
+                    None => gradient.norm(),
+                };
+                let station = stations.station_of(self.potential_at_centre(lattice, cell));
+                (station, lattice.cells()[cell].fill * cube * normal.max(0.0))
+            })
+            .collect();
+        let mut sums = vec![0.0; stations.count()];
+        for &(station, weight) in &weights {
+            sums[station] += weight;
+        }
+        let held = sums.iter().filter(|&&sum| sum > 0.0).count().max(1) as f64;
+        weights
+            .iter()
+            .map(|&(station, weight)| {
+                if sums[station] > 0.0 {
+                    weight / sums[station] / held
+                } else {
+                    0.0
+                }
+            })
+            .collect()
+    }
+
+    /// Carries an amount from each cube (`amounts`, one for each cube of
+    /// `lattice`) along the field's flux to the nodes where the potential is
+    /// 1 (the insertion's set), and returns what reaches each node, with
+    /// what found no way on. A cube's amount is shared equally among those of
+    /// its corners from which the insertion's set can be reached. Each node,
+    /// taken in order of rising potential, passes what it holds to the
+    /// nodes it shares a cube with whose potential is higher and from which
+    /// the insertion's set can be reached, in proportion to the flux the
+    /// solved field sends to each: the coupling of the two in the
+    /// discretised equation (each cube weighted by its filled fraction, no
+    /// less than `min_fill`, as the field was solved) times the rise of the
+    /// potential between them; where every such coupling is negative (with
+    /// conduction along a direction the discretised equation need not keep
+    /// its off-diagonal terms of one sign), in proportion to the rise alone.
+    /// A node at 1 keeps what reaches it. This is the field's flux followed
+    /// node to node, as surface water is routed over a grid of heights; the
+    /// corners outside the body of a cut cube can be higher than all their
+    /// neighbours (the potential overshoots there) and would hold what
+    /// reached them, so they are passed by. With the field of
+    /// [`super::internal_tendon`], where the fibres through each cube end.
+    pub fn carried_to_ends(
+        &self,
+        lattice: &Lattice,
+        min_fill: f64,
+        amounts: &[f64],
+    ) -> CarriedToEnds {
+        let count = lattice.nodes().len();
+        let h = lattice.spacing();
+        let isotropic = unit_laplacian();
+        let mut links: Vec<Vec<(usize, f64)>> = vec![Vec::new(); count];
+        for (index, cell) in lattice.cells().iter().enumerate() {
+            let weight = cell.fill.max(min_fill) * h;
+            let unit = match &self.conduction {
+                Some((along, ratio)) => unit_conduction(&along[index], *ratio),
+                None => isotropic,
+            };
+            for (a, &from) in cell.nodes.iter().enumerate() {
+                for (b, &to) in cell.nodes.iter().enumerate() {
+                    if a != b {
+                        links[from].push((to, -weight * unit[a][b]));
+                    }
+                }
+            }
+        }
+        for list in &mut links {
+            list.sort_by_key(|&(to, _)| to);
+            let mut merged: Vec<(usize, f64)> = Vec::with_capacity(list.len());
+            for &(to, coupling) in list.iter() {
+                match merged.last_mut() {
+                    Some(last) if last.0 == to => last.1 += coupling,
+                    _ => merged.push((to, coupling)),
+                }
+            }
+            *list = merged;
+        }
+        let potential = &self.potential;
+        let mut order: Vec<usize> = (0..count).collect();
+        order.sort_by(|&a, &b| potential[a].total_cmp(&potential[b]).then(a.cmp(&b)));
+        // From which nodes the insertion's set can be reached by rising.
+        let mut reaches = vec![false; count];
+        for &node in order.iter().rev() {
+            let u = potential[node];
+            reaches[node] = u >= 1.0
+                || links[node]
+                    .iter()
+                    .any(|&(to, _)| potential[to] > u && reaches[to]);
+        }
+        let mut held = vec![0.0; count];
+        let mut lost = 0.0;
+        for (cell, &amount) in lattice.cells().iter().zip(amounts) {
+            let open = cell.nodes.iter().filter(|&&node| reaches[node]).count();
+            if open == 0 {
+                lost += amount;
+                continue;
+            }
+            for &node in cell.nodes.iter().filter(|&&node| reaches[node]) {
+                held[node] += amount / open as f64;
+            }
+        }
+        let mut arrived = vec![0.0; count];
+        for &node in &order {
+            let here = held[node];
+            if here == 0.0 {
+                continue;
+            }
+            let u = potential[node];
+            if u >= 1.0 {
+                arrived[node] += here;
+                continue;
+            }
+            let onward = || {
+                links[node]
+                    .iter()
+                    .filter(|&&(to, _)| potential[to] > u && reaches[to])
+            };
+            let mut flows: Vec<(usize, f64)> = onward()
+                .map(|&(to, coupling)| (to, coupling * (potential[to] - u)))
+                .filter(|&(_, flow)| flow > 0.0)
+                .collect();
+            if flows.is_empty() {
+                flows = onward().map(|&(to, _)| (to, potential[to] - u)).collect();
+            }
+            let total: f64 = flows.iter().map(|&(_, flow)| flow).sum();
+            if total > 0.0 {
+                for (to, flow) in flows {
+                    held[to] += here * flow / total;
+                }
+            } else {
+                lost += here;
+            }
+        }
+        CarriedToEnds { arrived, lost }
     }
 
     /// For each cube, the length of the field line through its centre

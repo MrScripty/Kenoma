@@ -184,6 +184,10 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
                 .ok()
                 .map(|text| text.parse::<f64>())
                 .transpose()?,
+            // Tissue round T26: `TISSUE_TENDON_FORCE=whole|inserted`.
+            internal_tendon_force: common::internal_tendon_force(
+                BodySettings::with_spacing(spacing).internal_tendon_force,
+            )?,
             ..BodySettings::with_spacing(spacing)
         },
         // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).
@@ -260,7 +264,11 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         let frame = recording
             .frames
             .iter()
-            .min_by(|a, b| (a.time - seconds).abs().total_cmp(&(b.time - seconds).abs()))
+            .min_by(|a, b| {
+                (a.time - seconds)
+                    .abs()
+                    .total_cmp(&(b.time - seconds).abs())
+            })
             .ok_or("the recording has no frames")?;
         println!(
             "move sample: from {:.3}° to {degrees}°, activations of the curl at {:.3} s: {:?}",
