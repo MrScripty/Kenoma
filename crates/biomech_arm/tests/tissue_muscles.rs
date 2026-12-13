@@ -4268,7 +4268,9 @@ fn measure_fibre_directions_against_the_line_paths() -> TestResult {
 /// cross-section, the share of the peak force the tendon carries there
 /// (`FibreArrangement::internal_force`), and the reference stress with the
 /// whole peak force and with that share. Prints only; the assertions are
-/// that the share never falls along the muscle and lies in 0 to 1.
+/// that the share never falls along the muscle and lies in 0 to 1, and is
+/// above nothing in every station that holds internal tendon (a tendon law
+/// with no force would have no stiffness).
 #[test]
 #[ignore = "a measurement that takes seconds"]
 fn measure_the_internal_tendons_force_by_station() -> TestResult {
@@ -4334,6 +4336,7 @@ fn measure_the_internal_tendons_force_by_station() -> TestResult {
             if cells.is_empty() {
                 continue;
             }
+            assert!(share > 0.0, "no force at station {station}");
             let tissue_held: f64 = cells.iter().map(|&c| body.lattice.cells()[c].fill).sum();
             let least = cells
                 .iter()
@@ -4360,8 +4363,9 @@ fn measure_the_internal_tendons_force_by_station() -> TestResult {
 /// default tissue on cubes of `TISSUE_SPACING` (8 mm): how many cubes are
 /// whole and cut, how the cut cubes' filled fractions spread, how many lie
 /// below the solid's smallest weight (`DEFAULT_MIN_FILL`, 0.02) and the
-/// tissue that weight adds to them, and the cubes of each region below it.
-/// Prints only.
+/// tissue that weight adds to them, and the cubes of each region below it;
+/// then how far the aggregation of the cut cubes reaches and how little the
+/// nodes left as unknowns are held ([`support_row`]). Prints only.
 #[test]
 #[ignore = "a measurement that takes seconds"]
 fn measure_the_partly_filled_cubes() -> TestResult {
@@ -4390,8 +4394,16 @@ fn measure_the_partly_filled_cubes() -> TestResult {
     );
     let mut all = vec![0usize; edges.len()];
     let (mut cubes, mut whole, mut held, mut added) = (0usize, 0usize, 0.0, 0.0);
+    let mut support_rows = Vec::new();
     for muscle in &tissue.muscles {
         let body = MuscleBody::build(&arm, &tissue, muscle, &body_settings(spacing))?;
+        let bound: Vec<usize> = body.attachments.iter().map(|a| a.node).collect();
+        support_rows.push(support_row(
+            &muscle.name,
+            &body.lattice,
+            &bound,
+            DEFAULT_MIN_FILL,
+        )?);
         let fills: Vec<f64> = body.lattice.cells().iter().map(|c| c.fill).collect();
         let mut bins = vec![0usize; edges.len()];
         for &fill in &fills {
@@ -4400,7 +4412,7 @@ fn measure_the_partly_filled_cubes() -> TestResult {
             }
         }
         let full = fills.iter().filter(|&&f| f >= 1.0 - 1e-9).count();
-        let volume = spacing.powi(3);
+        let volume = body.lattice.spacing().powi(3);
         let tissue_held: f64 = fills.iter().sum::<f64>() * volume;
         let weight_added: f64 = fills
             .iter()
@@ -4451,7 +4463,77 @@ fn measure_the_partly_filled_cubes() -> TestResult {
         held * 1e6,
         added * 1e6
     );
+    println!(
+        "\n| body | interior cubes | unreached cubes | unreached below 0.02 | tied nodes | free \
+         outer nodes | free nodes with support < 0.01 | < 0.0025 | least support (floored) | \
+         least support (unfloored) | free nodes the floor raises 2× or more |\n\
+         |---|---|---|---|---|---|---|---|---|---|---|"
+    );
+    for row in &support_rows {
+        println!("{row}");
+    }
     Ok(())
+}
+
+/// One row of [`measure_the_partly_filled_cubes`]' second table: how far
+/// the aggregation of the cut cubes ([`Aggregation`], as the arm builds it:
+/// the attachment nodes independent) reaches, and the *support* of each
+/// node that is still an unknown (neither tied nor bound): the weights
+/// of the cubes that hold it over eight, so one for a node inside whole
+/// cubes. A node's share of the stiffness's diagonal scales with its
+/// support, so the least support bounds how small the matrix's smallest
+/// eigenvalues get relative to the rest (de Prenter et al. 2017,
+/// `de-prenter-2017`).
+fn support_row(
+    name: &str,
+    lattice: &biomech::tissue::lattice::Lattice,
+    bound: &[usize],
+    min_fill: f64,
+) -> Result<String, Box<dyn Error>> {
+    use biomech::tissue::extension::Aggregation;
+    let aggregation = Aggregation::of(lattice, bound)?;
+    let cells = lattice.cells();
+    let unreached_low = cells
+        .iter()
+        .zip(&aggregation.roots)
+        .filter(|(cell, root)| root.is_none() && cell.fill < min_fill)
+        .count();
+    let mut floored = vec![0.0; lattice.nodes().len()];
+    let mut raw = vec![0.0; lattice.nodes().len()];
+    for cell in cells {
+        for &node in &cell.nodes {
+            floored[node] += cell.fill.max(min_fill) / 8.0;
+            raw[node] += cell.fill / 8.0;
+        }
+    }
+    let mut fixed = vec![false; floored.len()];
+    for tied in aggregation.extension.tied() {
+        fixed[tied.node] = true;
+    }
+    for &node in bound {
+        fixed[node] = true;
+    }
+    let free: Vec<usize> = (0..floored.len())
+        .filter(|&node| !fixed[node] && floored[node] > 0.0)
+        .collect();
+    let below = |limit: f64| free.iter().filter(|&&n| floored[n] < limit).count();
+    let least = |values: &[f64]| {
+        free.iter()
+            .map(|&n| values[n])
+            .fold(f64::INFINITY, f64::min)
+    };
+    let raised = free.iter().filter(|&&n| floored[n] >= 2.0 * raw[n]).count();
+    Ok(format!(
+        "| {name} | {} | {} | {unreached_low} | {} | {} | {} | {} | {:.2e} | {:.2e} | {raised} |",
+        aggregation.interior_count(),
+        aggregation.unreached_count(),
+        aggregation.extension.tied().len(),
+        aggregation.free_outer.len(),
+        below(0.01),
+        below(0.0025),
+        least(&floored),
+        least(&raw),
+    ))
 }
 
 /// Pennation and shape under contraction, against the measurements of

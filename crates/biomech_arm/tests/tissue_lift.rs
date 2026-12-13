@@ -174,6 +174,7 @@ fn build_as(load: f64, filler: Option<bool>) -> Result<TissueElbow, Box<dyn Erro
             // Tissue round T26: `TISSUE_TENDON_FORCE=whole|inserted`.
             settings.internal_tendon_force =
                 common::internal_tendon_force(settings.internal_tendon_force)?;
+            settings.min_fill = common::min_fill(settings.min_fill)?;
             // Soft-tissue rounds ST2/ST3: `TISSUE_SOFT=skin|pads|all|none`.
             settings.soft = common::soft(settings.soft)?;
             settings

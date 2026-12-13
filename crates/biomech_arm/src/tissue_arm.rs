@@ -360,7 +360,15 @@ pub struct BodySettings {
     pub internal_tendon_stress_cap: Option<f64>,
     /// Tissue round T26: the force an internal tendon's cubes in each
     /// station are scaled to ([`InternalTendonForce`]).
+    /// [`InternalTendonForce::Inserted`] in [`Self::with_spacing`] since that
+    /// round (`docs/plans/accurate-arm-baseline/reports/t26-tendon-force-and-cut-cubes.md`).
     pub internal_tendon_force: InternalTendonForce,
+    /// Tissue round T26 (task B, a prototype): the smallest weight a body's
+    /// cube is given however little tissue it holds, the finite cell
+    /// method's α ([`biomech::tissue::solid::Solid::with_min_fill`]).
+    /// [`DEFAULT_MIN_FILL`] (0.02) in [`Self::with_spacing`], as before the
+    /// round; other values were measured and not adopted.
+    pub min_fill: f64,
 }
 
 /// The force an internal tendon carries in each station along the muscle,
@@ -373,7 +381,7 @@ pub enum InternalTendonForce {
     /// as if every fibre had inserted by the tendon's tip.
     Whole,
     /// The part of the peak force carried by the fibres that have ended on
-    /// the tendon nearer the origin than the middle of the station
+    /// the tendon nearer the origin, on average over the station's slab
     /// ([`FibreArrangement::internal_force`]), over the tendon's whole
     /// cross-section there ([`FibreArrangement::tendon_area`]): in a pennate
     /// muscle the fibres insert along the tendon one after another, so its
@@ -430,7 +438,8 @@ impl BodySettings {
             filler: true,
             soft: crate::tissue_soft::DEFAULT_SOFT,
             internal_tendon_stress_cap: None,
-            internal_tendon_force: InternalTendonForce::Whole,
+            internal_tendon_force: InternalTendonForce::Inserted,
+            min_fill: DEFAULT_MIN_FILL,
         }
     }
 
@@ -630,9 +639,9 @@ pub struct FibreArrangement {
     /// they are one tendon).
     pub tendon_area: Vec<f64>,
     /// Tissue round T26: the share of the muscle's force its tendon carries
-    /// at the middle of each station of the field from origin to insertion:
-    /// that of the fibres that end, on the internal tendon or the tendon of
-    /// insertion, nearer the origin than that point. Each muscle cube's
+    /// in each station of the field from origin to insertion, on average
+    /// over the station's slab: that of the fibres that end, on the internal
+    /// tendon or the tendon of insertion, nearer the origin. Each muscle cube's
     /// fibres carry its share of its station's cross-section of the fibre
     /// field ([`FibreField::crossing_shares`]) and end where the field's
     /// flux carries that share ([`FibreField::carried_to_ends`]).
@@ -1875,8 +1884,8 @@ impl MuscleBody {
         area
     }
 
-    /// The share of the muscle's force its tendon carries at the middle of
-    /// each of `stations` (of `field`, from origin to insertion), and where
+    /// The share of the muscle's force its tendon carries, on average over
+    /// the slab of each of `stations` (of `field`, from origin to insertion), and where
     /// the fibres of `fibre_field` end ([`FibreArrangement::internal_force`]).
     /// Each muscle cube's share of the force
     /// ([`FibreField::crossing_shares`]) is carried along the fibre field's
@@ -1918,13 +1927,17 @@ impl MuscleBody {
             }
             ends.push((along[node], amount));
         }
-        let count = stations.count();
-        let force = (0..count)
+        // The tendon's force rises across a station's slab as fibres end in
+        // it; the slab's cubes take one stress, so they take the force's
+        // mean over the slab: a fibre that ends before the slab counts
+        // whole, one that ends within it by the part of the slab beyond it.
+        let count = stations.count() as f64;
+        let force = (0..stations.count())
             .map(|station| {
-                let middle = (station as f64 + 0.5) / count as f64;
-                ends.iter()
-                    .filter(|(at, _)| *at < middle)
-                    .fold(0.0, |sum, (_, amount)| sum + amount)
+                let far = (station as f64 + 1.0) / count;
+                ends.iter().fold(0.0, |sum, (at, amount)| {
+                    sum + amount * ((far - at) * count).clamp(0.0, 1.0)
+                })
             })
             .collect();
         (force, fibre_ends)
@@ -2676,7 +2689,9 @@ impl TissueArm {
                     // Each cube's energy over the tissue it holds (step 7 of
                     // the module description).
                     let shares = body.lattice.material_shares(&body.mesh)?;
-                    Ok(solid.with_point_shares(shares)?)
+                    Ok(solid
+                        .with_point_shares(shares)?
+                        .with_min_fill(settings.min_fill)?)
                 })
                 .map_err(|source| TissueArmError::Lattice {
                     muscle: body.name.clone(),
@@ -3721,5 +3736,18 @@ mod tests {
             BodySettings::with_spacing(0.008).internal_tendon_stress_cap,
             None
         );
+    }
+
+    #[test]
+    fn the_internal_tendons_carry_the_fibres_that_have_ended_by_default() {
+        // Tissue round T26: the force of the fibres that have ended, over
+        // the tendon's whole cross-section, is the default; the smallest
+        // weight stays the solid's.
+        let settings = BodySettings::with_spacing(0.008);
+        assert_eq!(
+            settings.internal_tendon_force,
+            InternalTendonForce::Inserted
+        );
+        assert_eq!(settings.min_fill, DEFAULT_MIN_FILL);
     }
 }

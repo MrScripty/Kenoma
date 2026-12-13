@@ -124,6 +124,16 @@ pub fn internal_tendon_force(
     }
 }
 
+/// Tissue round T26 (task B): `TISSUE_MIN_FILL=F`, the smallest weight a
+/// body's cube is given (`BodySettings::min_fill`, the finite cell method's
+/// α); unset, `default`.
+pub fn min_fill(default: f64) -> Result<f64, Box<dyn Error>> {
+    match std::env::var("TISSUE_MIN_FILL") {
+        Ok(text) => Ok(text.trim().parse()?),
+        Err(_) => Ok(default),
+    }
+}
+
 /// Splits one line of comma-separated values, honouring double quotes.
 fn fields(line: &str) -> Vec<String> {
     let mut out = vec![String::new()];

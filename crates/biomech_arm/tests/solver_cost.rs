@@ -188,6 +188,8 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             internal_tendon_force: common::internal_tendon_force(
                 BodySettings::with_spacing(spacing).internal_tendon_force,
             )?,
+            // Tissue round T26 (task B): `TISSUE_MIN_FILL=F`.
+            min_fill: common::min_fill(BodySettings::with_spacing(spacing).min_fill)?,
             ..BodySettings::with_spacing(spacing)
         },
         // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).
