@@ -300,7 +300,8 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         let print_moment = |label: &str, elbow: &TissueElbow, activations: &[f64]| {
             let (moment, pulls) = elbow.moment_and_pulls_now();
             println!(
-                "sample {label}: elbow {:.4}°, bodies' moment {moment:.4} N·m, activations                  {activations:.4?}, pulls {pulls:.2?} N",
+                "sample {label}: elbow {:.4}°, bodies' moment {moment:.4} N·m, activations \
+                 {activations:.4?}, pulls {pulls:.2?} N",
                 elbow.q.to_degrees()
             );
         };
