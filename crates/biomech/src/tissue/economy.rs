@@ -64,6 +64,12 @@ pub struct EconomyOptions {
     /// factorisations fail. Native builds only (the browser build has no
     /// factor). Off here; the arm's default list names it since round GPU7.
     pub certify_shift: bool,
+    /// Round SOLVE3. Nonlinear elimination ([`super::relax`]): at every
+    /// shape the line search tries, the free nodes held only by bricks
+    /// filled less than this fraction (and with their own volume laws) are
+    /// first moved to where their own bricks balance them. `None` leaves
+    /// them where the step puts them.
+    pub relax: Option<f64>,
 }
 
 /// The factor [`EconomyOptions::retry`] raises the shift by for each

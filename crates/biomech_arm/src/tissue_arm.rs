@@ -348,6 +348,25 @@ pub struct BodySettings {
     /// only when every body of the definition is. Staged:
     /// [`crate::tissue_soft::DEFAULT_SOFT`] (none) in [`Self::with_spacing`].
     pub soft: crate::tissue_soft::SoftParts,
+    /// Lane SOLVE3: the largest reference stress, in pascals, an internal
+    /// tendon's cube is given. Each takes the line muscle's peak force over
+    /// the internal tendon's cross-section in its station
+    /// ([`internal_tendon_stress`]); a station whose internal tendon is a
+    /// sliver of one cube has a cross-section near zero, and brachialis's
+    /// worst has 3.15 × 10¹¹ Pa, which the solver pays for in iterations
+    /// (`docs/plans/accurate-arm-baseline/reports/solve3-factorisations-and-iterations.md`).
+    /// `None` (the default in [`Self::with_spacing`]) leaves every station's
+    /// stress as it is; a model change, for the owner to adopt.
+    pub internal_tendon_stress_cap: Option<f64>,
+}
+
+/// The reference stress of an internal tendon's cubes in a station: the
+/// line muscle's peak `force` over the internal tendon's cross-section
+/// `area` there, no more than `cap` when one is given
+/// ([`BodySettings::internal_tendon_stress_cap`]).
+pub fn internal_tendon_stress(force: f64, area: f64, cap: Option<f64>) -> f64 {
+    let stress = force / area;
+    cap.map_or(stress, |cap| stress.min(cap))
 }
 
 /// How far from an enthesis's footprint, in cube edges, its tendon's cube
@@ -388,6 +407,7 @@ impl BodySettings {
             own_cube_edges: true,
             filler: true,
             soft: crate::tissue_soft::DEFAULT_SOFT,
+            internal_tendon_stress_cap: None,
         }
     }
 
@@ -1178,6 +1198,7 @@ impl MuscleBody {
                 settings.own_fibre_lengths,
                 aponeurosis,
                 settings.spacing,
+                settings.internal_tendon_stress_cap,
             ),
         )
         .map_err(|source| TissueArmError::Belly {
@@ -1452,11 +1473,12 @@ impl MuscleBody {
         regions: &Regions,
         station_of_cube: &[usize],
         belly_lengths: &[f64],
-        (fibres, own_lengths, aponeurosis, spacing): (
+        (fibres, own_lengths, aponeurosis, spacing, stress_cap): (
             Option<&FibreArrangement>,
             bool,
             Option<&AponeurosisDefinition>,
             f64,
+            Option<f64>,
         ),
     ) -> Result<(Vec<Material>, Vec<usize>, Vec<Option<BellyFibre>>), BellyError> {
         let parameters = &line.parameters;
@@ -1527,18 +1549,18 @@ impl MuscleBody {
                 });
             }
         }
-        let tendon = |area: f64, strain: f64| Material {
+        let tendon = |area: f64, strain: f64, cap: Option<f64>| Material {
             shear_modulus: constants.tendon_shear_modulus.value,
             bulk_modulus: constants.tendon_bulk_modulus.value,
             fibre_law: Some(Box::new(TendonFibre {
-                reference_stress: parameters.max_isometric_force / area,
+                reference_stress: internal_tendon_stress(parameters.max_isometric_force, area, cap),
                 strain_at_reference_stress: strain,
                 reference_norm_length: line.norm_tendon_length,
             })),
         };
         let first_tendon = materials.len();
         for station in 0..count {
-            materials.push(tendon(area(station), tendon_strain));
+            materials.push(tendon(area(station), tendon_strain, None));
         }
         let first_internal = materials.len();
         if let Some(fibres) = fibres {
@@ -1546,6 +1568,7 @@ impl MuscleBody {
                 let mut material = tendon(
                     nearest(&fibres.internal_area, station),
                     parameters.tendon_strain_at_one_norm_force,
+                    stress_cap,
                 );
                 // A thin aponeurosis (tissue round 11): one layer keeps the
                 // tendon curve along the muscle and spreads the sheet's
@@ -3485,4 +3508,25 @@ pub fn body_report(
         );
     }
     Ok(text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_internal_tendons_stress_is_capped_only_when_asked() {
+        // Lane SOLVE3: brachialis's sliver station (force over a
+        // cross-section near zero) and an ordinary one.
+        let force = 1000.0;
+        let ordinary = force / 1e-4;
+        assert_eq!(internal_tendon_stress(force, 1e-4, None), ordinary);
+        assert_eq!(internal_tendon_stress(force, 3e-9, None), force / 3e-9);
+        assert_eq!(internal_tendon_stress(force, 3e-9, Some(1e8)), 1e8);
+        assert_eq!(internal_tendon_stress(force, 1e-4, Some(1e8)), ordinary);
+        assert_eq!(
+            BodySettings::with_spacing(0.008).internal_tendon_stress_cap,
+            None
+        );
+    }
 }

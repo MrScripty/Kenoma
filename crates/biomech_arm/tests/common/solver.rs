@@ -108,6 +108,9 @@ use biomech_arm::veins::Veins;
 ///   from a predicted one, rungs below a factorised one ruled out by a
 ///   Lanczos bound on the lowest eigenvalue: the same rung, fewer failed
 ///   factorisations).
+/// - round SOLVE3: `relax=F` (nonlinear elimination: at every shape the
+///   line search tries, the free nodes held only by bricks filled less than
+///   F are first put where their own bricks balance them).
 /// - round P20: `force-tolerance=F` (the searches' force tolerance, F
 ///   newtons, instead of `SolveSettings::default`'s 10 mN; also the floor
 ///   of `balance-cap`; read by [`force_tolerance`]).
@@ -199,6 +202,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             None if item == "shift-certify" => path.newton.economy.certify_shift = true,
             Some(("lm-retry", halvings)) => path.newton.economy.retry = Some(halvings.parse()?),
             Some(("carry-loose", force)) => path.newton.economy.carry_loose = Some(force.parse()?),
+            Some(("relax", fill)) => path.newton.economy.relax = Some(fill.parse()?),
             None if item == "ncg" => path.newton.fallback.newton_cg = true,
             None if item == "trust" => path.newton.fallback.trust = true,
             None if item == "negcurv" => path.newton.fallback.negative_curvature = true,
