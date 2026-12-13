@@ -107,6 +107,33 @@ pub fn aggregate_volume(default: bool) -> Result<bool, Box<dyn Error>> {
     }
 }
 
+/// Tissue round T26: `TISSUE_TENDON_FORCE=whole|inserted`, the force an
+/// internal tendon's cubes are scaled to in each station
+/// (`BodySettings::internal_tendon_force`); unset, `default`.
+pub fn internal_tendon_force(
+    default: biomech_arm::tissue_arm::InternalTendonForce,
+) -> Result<biomech_arm::tissue_arm::InternalTendonForce, Box<dyn Error>> {
+    use biomech_arm::tissue_arm::InternalTendonForce;
+    match std::env::var("TISSUE_TENDON_FORCE").as_deref() {
+        Ok("whole") => Ok(InternalTendonForce::Whole),
+        Ok("inserted") => Ok(InternalTendonForce::Inserted),
+        Ok(text) => {
+            Err(format!("TISSUE_TENDON_FORCE: `{text}` is neither whole nor inserted").into())
+        }
+        Err(_) => Ok(default),
+    }
+}
+
+/// Tissue round T26 (task B): `TISSUE_MIN_FILL=F`, the smallest weight a
+/// body's cube is given (`BodySettings::min_fill`, the finite cell method's
+/// α); unset, `default`.
+pub fn min_fill(default: f64) -> Result<f64, Box<dyn Error>> {
+    match std::env::var("TISSUE_MIN_FILL") {
+        Ok(text) => Ok(text.trim().parse()?),
+        Err(_) => Ok(default),
+    }
+}
+
 /// Splits one line of comma-separated values, honouring double quotes.
 fn fields(line: &str) -> Vec<String> {
     let mut out = vec![String::new()];

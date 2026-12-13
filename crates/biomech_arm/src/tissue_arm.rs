@@ -348,25 +348,38 @@ pub struct BodySettings {
     /// only when every body of the definition is. Staged:
     /// [`crate::tissue_soft::DEFAULT_SOFT`] (none) in [`Self::with_spacing`].
     pub soft: crate::tissue_soft::SoftParts,
-    /// Lane SOLVE3: the largest reference stress, in pascals, an internal
-    /// tendon's cube is given. Each takes the line muscle's peak force over
-    /// the internal tendon's cross-section in its station
-    /// ([`internal_tendon_stress`]); a station whose internal tendon is a
-    /// sliver of one cube has a cross-section near zero, and brachialis's
-    /// worst has 3.15 × 10¹¹ Pa, which the solver pays for in iterations
-    /// (`docs/plans/accurate-arm-baseline/reports/solve3-factorisations-and-iterations.md`).
-    /// `None` (the default in [`Self::with_spacing`]) leaves every station's
-    /// stress as it is; a model change, for the owner to adopt.
-    pub internal_tendon_stress_cap: Option<f64>,
+    /// Tissue round T26: the force an internal tendon's cubes in each
+    /// station are scaled to ([`InternalTendonForce`]).
+    /// [`InternalTendonForce::Inserted`] in [`Self::with_spacing`] since that
+    /// round (`docs/plans/accurate-arm-baseline/reports/t26-tendon-force-and-cut-cubes.md`).
+    pub internal_tendon_force: InternalTendonForce,
+    /// Tissue round T26 (task B, a prototype): the smallest weight a body's
+    /// cube is given however little tissue it holds, the finite cell
+    /// method's α ([`biomech::tissue::solid::Solid::with_min_fill`]).
+    /// [`DEFAULT_MIN_FILL`] (0.02) in [`Self::with_spacing`], as before the
+    /// round; other values were measured and not adopted.
+    pub min_fill: f64,
 }
 
-/// The reference stress of an internal tendon's cubes in a station: the
-/// line muscle's peak `force` over the internal tendon's cross-section
-/// `area` there, no more than `cap` when one is given
-/// ([`BodySettings::internal_tendon_stress_cap`]).
-pub fn internal_tendon_stress(force: f64, area: f64, cap: Option<f64>) -> f64 {
-    let stress = force / area;
-    cap.map_or(stress, |cap| stress.min(cap))
+/// The force an internal tendon carries in each station along the muscle,
+/// which over the tendon's cross-section there is its cubes' reference
+/// stress. (Lane SOLVE3's cap on that stress was removed in tissue round
+/// T26: the owner regards a cap as a patch, and with
+/// [`InternalTendonForce::Inserted`] it bound nowhere.)
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum InternalTendonForce {
+    /// The line muscle's whole peak force in every station, over the
+    /// internal tendon's own cross-section there (before tissue round T26):
+    /// as if every fibre had inserted by the tendon's tip.
+    Whole,
+    /// The part of the peak force carried by the fibres that have ended on
+    /// the tendon nearer the origin, on average over the station's slab
+    /// ([`FibreArrangement::internal_force`]), over the tendon's whole
+    /// cross-section there ([`FibreArrangement::tendon_area`]): in a pennate
+    /// muscle the fibres insert along the tendon one after another, so its
+    /// force builds from nothing at its tip towards the whole where it
+    /// leaves the belly.
+    Inserted,
 }
 
 /// How far from an enthesis's footprint, in cube edges, its tendon's cube
@@ -407,7 +420,8 @@ impl BodySettings {
             own_cube_edges: true,
             filler: true,
             soft: crate::tissue_soft::DEFAULT_SOFT,
-            internal_tendon_stress_cap: None,
+            internal_tendon_force: InternalTendonForce::Inserted,
+            min_fill: DEFAULT_MIN_FILL,
         }
     }
 
@@ -600,11 +614,44 @@ pub struct FibreArrangement {
     pub stations: Stations,
     pub station_of_cube: Vec<usize>,
     pub internal_area: Vec<f64>,
+    /// Tissue round T26: the tendon's whole cross-section in each station
+    /// of the field from origin to insertion: the tissue of the internal
+    /// tendon and of the tendon of insertion within the station's slab,
+    /// each cube counted in every station it reaches (where the two join,
+    /// they are one tendon).
+    pub tendon_area: Vec<f64>,
+    /// Tissue round T26: the share of the muscle's force its tendon carries
+    /// in each station of the field from origin to insertion, on average
+    /// over the station's slab: that of the fibres that end, on the internal
+    /// tendon or the tendon of insertion, nearer the origin. Each muscle cube's
+    /// fibres carry its share of its station's cross-section of the fibre
+    /// field ([`FibreField::crossing_shares`]) and end where the field's
+    /// flux carries that share ([`FibreField::carried_to_ends`]).
+    pub internal_force: Vec<f64>,
+    /// Where the fibres end, as shares of the muscle's force.
+    pub fibre_ends: FibreEnds,
     /// How many times more the field conducts along the muscle than across
     /// it: the ratio at which the median fibre path through the belly is as
     /// long as the line muscle's fibres in the atlas pose (step 4).
     pub conduction_ratio: f64,
 }
+
+/// Where a muscle's fibres end, as shares of its force
+/// ([`FibreArrangement::fibre_ends`]): on the internal tendon, on the rest
+/// of the insertion's set (the tendon of insertion and the bound or tied
+/// nodes), and not found (a path that stopped short).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct FibreEnds {
+    pub internal_tendon: f64,
+    pub elsewhere: f64,
+    pub not_found: f64,
+}
+
+/// Small cubes along each edge of a lattice cube when the tendon's
+/// cross-section is sorted into stations ([`FibreArrangement::tendon_area`]):
+/// four, so that a cube of 8 mm is sorted in steps of 2 mm, finer than the
+/// stations (about 4 mm along the muscles with internal tendons).
+const TENDON_AREA_SAMPLES: usize = 4;
 
 /// The largest conduction ratio tried when a body's fibre field is fitted
 /// to its measured fibre length ([`FibreArrangement::conduction_ratio`]):
@@ -1198,7 +1245,7 @@ impl MuscleBody {
                 settings.own_fibre_lengths,
                 aponeurosis,
                 settings.spacing,
-                settings.internal_tendon_stress_cap,
+                settings.internal_tendon_force,
             ),
         )
         .map_err(|source| TissueArmError::Belly {
@@ -1473,12 +1520,12 @@ impl MuscleBody {
         regions: &Regions,
         station_of_cube: &[usize],
         belly_lengths: &[f64],
-        (fibres, own_lengths, aponeurosis, spacing, stress_cap): (
+        (fibres, own_lengths, aponeurosis, spacing, tendon_force): (
             Option<&FibreArrangement>,
             bool,
             Option<&AponeurosisDefinition>,
             f64,
-            Option<f64>,
+            InternalTendonForce,
         ),
     ) -> Result<(Vec<Material>, Vec<usize>, Vec<Option<BellyFibre>>), BellyError> {
         let parameters = &line.parameters;
@@ -1549,27 +1596,37 @@ impl MuscleBody {
                 });
             }
         }
-        let tendon = |area: f64, strain: f64, cap: Option<f64>| Material {
+        let tendon = |force: f64, area: f64, strain: f64| Material {
             shear_modulus: constants.tendon_shear_modulus.value,
             bulk_modulus: constants.tendon_bulk_modulus.value,
             fibre_law: Some(Box::new(TendonFibre {
-                reference_stress: internal_tendon_stress(parameters.max_isometric_force, area, cap),
+                reference_stress: force / area,
                 strain_at_reference_stress: strain,
                 reference_norm_length: line.norm_tendon_length,
             })),
         };
         let first_tendon = materials.len();
         for station in 0..count {
-            materials.push(tendon(area(station), tendon_strain, None));
+            materials.push(tendon(
+                parameters.max_isometric_force,
+                area(station),
+                tendon_strain,
+            ));
         }
         let first_internal = materials.len();
         if let Some(fibres) = fibres {
             for station in 0..count {
-                let mut material = tendon(
-                    nearest(&fibres.internal_area, station),
-                    parameters.tendon_strain_at_one_norm_force,
-                    stress_cap,
-                );
+                let (force, area) = match tendon_force {
+                    InternalTendonForce::Whole => (
+                        parameters.max_isometric_force,
+                        nearest(&fibres.internal_area, station),
+                    ),
+                    InternalTendonForce::Inserted => (
+                        parameters.max_isometric_force * fibres.internal_force[station],
+                        nearest(&fibres.tendon_area, station),
+                    ),
+                };
+                let mut material = tendon(force, area, parameters.tendon_strain_at_one_norm_force);
                 // A thin aponeurosis (tissue round 11): one layer keeps the
                 // tendon curve along the muscle and spreads the sheet's
                 // stiffness across, E t, over the cube (a ground substance
@@ -1711,7 +1768,8 @@ impl MuscleBody {
             .map(|cell| fibre_stations.station_of(fibre_field.potential_at_centre(lattice, cell)))
             .collect();
         // The internal tendon's cross-section in each station along the
-        // muscle: the tissue its cubes there hold over the station's length.
+        // muscle: the tissue its cubes there hold over the station's length
+        // (each cube counted in the station of its centre).
         let mut internal_area = vec![0.0; stations.count()];
         let cube = lattice.spacing().powi(3);
         for &cell in &cells {
@@ -1725,6 +1783,13 @@ impl MuscleBody {
                 0.0
             };
         }
+        let tendon_area = Self::tendon_area(lattice, field, stations, &regions);
+        let (internal_force, fibre_ends) = Self::inserted_force(
+            lattice,
+            (field, stations),
+            &cells,
+            (&fibre_field, &fibre_stations),
+        );
         Ok((
             regions,
             FibreArrangement {
@@ -1732,9 +1797,124 @@ impl MuscleBody {
                 stations: fibre_stations,
                 station_of_cube,
                 internal_area,
+                tendon_area,
+                internal_force,
+                fibre_ends,
                 conduction_ratio: ratio,
             },
         ))
+    }
+
+    /// The tendon's whole cross-section in each of `stations` (of `field`,
+    /// from origin to insertion): the tissue of the cubes of the internal
+    /// tendon and of the tendon of insertion that lies in the station's slab
+    /// of the potential, over the station's length. Each cube is cut into
+    /// [`TENDON_AREA_SAMPLES`]³ small cubes, each in the station of the
+    /// potential at its centre, so that a cube longer than a station counts
+    /// in every station it reaches, as the stations' own cross-sections
+    /// count the body ([`FibreField::stations`]); a station is then never
+    /// left with only the sliver of a cube whose centre happens to fall in
+    /// it while whole cubes of the same tendon reach across it. Where the
+    /// internal tendon joins the tendon of insertion, the two are one tendon.
+    fn tendon_area(
+        lattice: &Lattice,
+        field: &FibreField,
+        stations: &Stations,
+        regions: &Regions,
+    ) -> Vec<f64> {
+        let mut area = vec![0.0; stations.count()];
+        let samples = TENDON_AREA_SAMPLES;
+        let part = lattice.spacing().powi(3) / (samples * samples * samples) as f64;
+        let potential = field.potential();
+        for (cell, region) in regions.cells.iter().enumerate() {
+            if !matches!(region, Region::InternalTendon | Region::InsertionTendon) {
+                continue;
+            }
+            let nodes = lattice.cells()[cell].nodes;
+            let tissue = lattice.cells()[cell].fill * part;
+            let at = |index: usize| (index as f64 + 0.5) / samples as f64;
+            for sample in 0..samples * samples * samples {
+                let local = Vector3::new(
+                    at(sample % samples),
+                    at((sample / samples) % samples),
+                    at(sample / (samples * samples)),
+                );
+                let weights = biomech::tissue::lattice::trilinear_weights(&local);
+                let value: f64 = nodes
+                    .iter()
+                    .zip(weights)
+                    .map(|(&node, weight)| weight * potential[node])
+                    .sum();
+                area[stations.station_of(value)] += tissue;
+            }
+        }
+        for (area, thickness) in area.iter_mut().zip(&stations.thickness) {
+            *area = if *thickness > 0.0 {
+                *area / thickness
+            } else {
+                0.0
+            };
+        }
+        area
+    }
+
+    /// The share of the muscle's force its tendon carries, on average over
+    /// the slab of each of `stations` (of `field`, from origin to insertion), and where
+    /// the fibres of `fibre_field` end ([`FibreArrangement::internal_force`]).
+    /// Each muscle cube's share of the force
+    /// ([`FibreField::crossing_shares`]) is carried along the fibre field's
+    /// flux to the nodes of the insertion's set
+    /// ([`FibreField::carried_to_ends`]), and ends there, at the place along
+    /// the muscle that `field`'s potential gives the node. The tendon at a
+    /// station carries the force of every fibre that has ended nearer the
+    /// origin: on the internal tendon of cubes `tendon`, which runs on from
+    /// the insertion (it is chosen within a reach of the insertion's end),
+    /// or on the tendon of insertion.
+    fn inserted_force(
+        lattice: &Lattice,
+        (field, stations): (&FibreField, &Stations),
+        tendon: &[usize],
+        (fibre_field, fibre_stations): (&FibreField, &Stations),
+    ) -> (Vec<f64>, FibreEnds) {
+        let mut on_tendon = vec![false; lattice.nodes().len()];
+        for &cell in tendon {
+            for &node in &lattice.cells()[cell].nodes {
+                on_tendon[node] = true;
+            }
+        }
+        let shares = fibre_field.crossing_shares(lattice, fibre_stations);
+        let carried = fibre_field.carried_to_ends(lattice, DEFAULT_MIN_FILL, &shares);
+        let along = field.potential();
+        let mut fibre_ends = FibreEnds {
+            not_found: carried.lost,
+            ..FibreEnds::default()
+        };
+        let mut ends: Vec<(f64, f64)> = Vec::new();
+        for (node, &amount) in carried.arrived.iter().enumerate() {
+            if amount <= 0.0 {
+                continue;
+            }
+            if on_tendon[node] {
+                fibre_ends.internal_tendon += amount;
+            } else {
+                fibre_ends.elsewhere += amount;
+            }
+            ends.push((along[node], amount));
+        }
+        // The tendon's force rises across a station's slab as fibres end in
+        // it; the slab's cubes take one stress, so they take the force's
+        // mean over the slab: a fibre that ends before the slab counts
+        // whole, one that ends within it by the part of the slab beyond it.
+        let count = stations.count() as f64;
+        let force = (0..stations.count())
+            .map(|station| {
+                let far = (station as f64 + 1.0) / count;
+                ends.iter().fold(0.0, |sum, (at, amount)| {
+                    sum + amount * ((far - at) * count).clamp(0.0, 1.0)
+                })
+            })
+            .collect();
+        (force, fibre_ends)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -2483,7 +2663,9 @@ impl TissueArm {
                     // Each cube's energy over the tissue it holds (step 7 of
                     // the module description).
                     let shares = body.lattice.material_shares(&body.mesh)?;
-                    Ok(solid.with_point_shares(shares)?)
+                    Ok(solid
+                        .with_point_shares(shares)?
+                        .with_min_fill(settings.min_fill)?)
                 })
                 .map_err(|source| TissueArmError::Lattice {
                     muscle: body.name.clone(),
@@ -3515,18 +3697,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_internal_tendons_stress_is_capped_only_when_asked() {
-        // Lane SOLVE3: brachialis's sliver station (force over a
-        // cross-section near zero) and an ordinary one.
-        let force = 1000.0;
-        let ordinary = force / 1e-4;
-        assert_eq!(internal_tendon_stress(force, 1e-4, None), ordinary);
-        assert_eq!(internal_tendon_stress(force, 3e-9, None), force / 3e-9);
-        assert_eq!(internal_tendon_stress(force, 3e-9, Some(1e8)), 1e8);
-        assert_eq!(internal_tendon_stress(force, 1e-4, Some(1e8)), ordinary);
+    fn the_internal_tendons_carry_the_fibres_that_have_ended_by_default() {
+        // Tissue round T26: the force of the fibres that have ended, over
+        // the tendon's whole cross-section, is the default; the smallest
+        // weight stays the solid's.
+        let settings = BodySettings::with_spacing(0.008);
         assert_eq!(
-            BodySettings::with_spacing(0.008).internal_tendon_stress_cap,
-            None
+            settings.internal_tendon_force,
+            InternalTendonForce::Inserted
         );
+        assert_eq!(settings.min_fill, DEFAULT_MIN_FILL);
     }
 }

@@ -1,0 +1,109 @@
+# Tissue round T26 (2026-12-12): the force an internal tendon carries along its length, and the
+# partly filled cubes (docs/plans/accurate-arm-baseline/reports/t26-tendon-force-and-cut-cubes.md).
+# Read by the round's one research helper; quotes and read depths as it recorded them. No number in
+# the model is taken from these sources: the internal tendon's force by station is derived from the
+# model's own fibre field, and they support the reading that it builds along the tendon.
+# Already registered and used here: shan2019, hulm2024, magnusson2001, magnusson2003, loren1995,
+# maganaris1999, johnson1994, azizi2009biax, zajac1989, herbert1995, burman2010-ghost,
+# burman2015-cutfem, parvizian2007, schillinger2015, schillinger2012-fcm-large,
+# badia2018-aggregated-unfitted. Format: see reference/sources/README.md.
+
+[herzog2019-series]
+citation = "Herzog W (2019). The problem with skeletal muscle series elasticity. BMC Biomedical Engineering 1:28."
+doi = "10.1186/s42490-019-0031-y"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC7422574/"
+read = "full"
+verified = "2026-12-12"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "T26 helper, read in full (PMC). A theoretical review, no subjects. Taken as the reading this round's derivation follows: aponeuroses 'are never mechanically in series with the free tendon ... and in contrast to the free tendon, will always have a force that varies along its length'; Fig. 7 caption: 'forces in the aponeuroses greatest towards their tendinous insertions and decreasing along the aponeurosis towards the interior of the muscle'; aponeurosis forces 'tend to be greater at the attached compared to the free end', 'consistent with the observed thinning of aponeuroses from the attached to the free end'. Also: 'Pressure and shear forces need to be considered when calculating the forces transmitted by aponeuroses' (Figs. 8-9, from epstein2006-series: the aponeurosis force is always smaller than the tendon's). No stress values."
+
+[epstein2006-series]
+citation = "Epstein M, Wong M, Herzog W (2006). Should tendon and aponeurosis be considered in series? Journal of Biomechanics 39(11):2020-2025."
+doi = "10.1016/j.jbiomech.2005.06.011"
+url = "https://pubmed.ncbi.nlm.nih.gov/16085074/"
+read = "abstract"
+verified = "2026-12-12"
+licence = "Elsevier copyright"
+licence_class = "closed"
+notes = "T26 helper: abstract, and its figures as reprinted in herzog2019-series. Theoretical, no subjects: 'tendon and aponeurosis are not in series in a muscle fibre-aponeurosis-tendon complex'; 'incompressibility necessitates the introduction of extra forces'. Supports a force in the aponeurosis that varies along it; nothing numerical taken."
+
+[scott-loeb-1995]
+citation = "Scott SH, Loeb GE (1995). Mechanical properties of aponeurosis and tendon of the cat soleus muscle during whole-muscle isometric contractions. Journal of Morphology 224(1):73-86."
+doi = "10.1002/jmor.1052240109"
+url = "https://pubmed.ncbi.nlm.nih.gov/7723049/"
+read = "abstract"
+verified = "2026-12-12"
+licence = "Wiley copyright"
+licence_class = "closed"
+notes = "T26 helper, abstract only (cat soleus; n, sex and age not read; piezoelectric crystals in isometric contractions). 'There was a gradient in the thickness of the aponeurosis along its length: its thickness was minimal at the proximal end and maximal at the distal end, where it converged to form the external tendon. This gradient in thickness appeared to match the gradient in tension transmitted along this structure.' Aponeurosis stiffness similar to tendon's (about 8 F0/Lc at 0.1 F0, 30 F0/Lc above 0.4 F0). The most direct support found for the force building along the aponeurosis; abstract-only, so a lead for the reading, not a model input."
+
+[oda2015-aponeurosis]
+citation = "Oda T, Hisano T, Hay DC, Kinugasa R, Yamamura N, Komatsu T, Yokota H, Takagi S (2015). Anatomical geometry and thickness of aponeuroses in human cadaver triceps surae muscles. Advanced Biomedical Engineering 4:12-15."
+doi = "10.14326/abe.4.12"
+url = "https://www.jstage.jst.go.jp/article/abe/4/0/4_12/_article"
+read = "full"
+verified = "2026-12-12"
+licence = "J-STAGE free access"
+licence_class = "unknown"
+notes = "T26 helper, read in full (J-STAGE PDF; record checked on Crossref). One leg of an elderly male cadaver (n = 1, male, age not given); microscope thickness of 10 x 10 mm slices. Table 1: the posterior soleus aponeurosis (into the Achilles tendon) proximal 366 +/- 127, middle 584 +/- 91, distal 763 +/- 79 um; the anterior one, attached to bone proximally, 653, 386 and 277 um: thickest at the end where it is attached in both. 'The superficial aponeurosis gradually became thinner from the bony origin to the transition into muscle.'"
+
+[zuurbier1994]
+citation = "Zuurbier CJ, Everard AJ, van der Wees P, Huijing PA (1994). Length-force characteristics of the aponeurosis in the passive and active muscle condition and in the isolated condition. Journal of Biomechanics 27(4):445-453."
+doi = "10.1016/0021-9290(94)90020-5"
+url = "https://pubmed.ncbi.nlm.nih.gov/8188725/"
+read = "abstract"
+verified = "2026-12-12"
+licence = "Elsevier copyright"
+licence_class = "closed"
+notes = "T26 helper, abstract only. Rat medial gastrocnemius (n = 13, and 6 isolated; sex not read). The aponeurosis's extension was uneven along it (proximal quarter 9.8 %, middle half 3-5 %, distal quarter 52.3 %), which the authors say 'may be explained in terms of a heterogeneous force distribution within the muscle'. A lead; nothing taken."
+
+[wren2001]
+citation = "Wren TAL, Yerby SA, Beaupré GS, Carter DR (2001). Mechanical properties of the human achilles tendon. Clinical Biomechanics 16(3):245-251."
+doi = "10.1016/s0268-0033(00)00089-9"
+url = "https://pubmed.ncbi.nlm.nih.gov/11240060/"
+read = "abstract"
+verified = "2026-12-12"
+licence = "Elsevier copyright"
+licence_class = "closed"
+notes = "T26 helper, abstract only (n, sex and age not read). Human Achilles tendon failure stress 71 +/- 17 MPa at 1 %/s and 86 +/- 24 MPa at 10 %/s; modulus 816 +/- 218 and 822 +/- 211 MPa. Set beside loren1995's 51.6-74.0 MPa as the order of stress tendon can carry; not a model input."
+
+[de-prenter-2017]
+citation = "de Prenter F, Verhoosel CV, van Zwieten GJ, van Brummelen EH (2017). Condition number analysis and preconditioning of the finite cell method. Computer Methods in Applied Mechanics and Engineering 316:297-327."
+doi = "10.1016/j.cma.2016.07.006"
+url = "https://arxiv.org/abs/1601.05129"
+read = "full"
+verified = "2026-12-12"
+licence = "arXiv preprint (arXiv:1601.05129v2); the journal version is not open"
+licence_class = "unknown"
+notes = "T26 helper, read in full (arXiv v2). Eq. 3.30: the condition number grows at least as the smallest volume fraction to the power -(2p+1-2/d), -7/3 for trilinear cells in 3-D; the cause is basis functions small on, or nearly dependent through, cells with small volume fractions. Remedies surveyed (section 1): a fictitious-domain stiffness, removing or merging basis functions, ghost penalty, diagonal scaling; theirs, SIPIC (diagonal scaling and local Gram-Schmidt, threshold 0.9). Used in T26 to say what the 0.02 smallest weight bounds; nothing taken into the model."
+
+[garhuom2022]
+citation = "Garhuom W, Usman K, Düster A (2022). An eigenvalue stabilization technique to increase the robustness of the finite cell method for finite strain problems. Computational Mechanics 69(5):1225-1240."
+doi = "10.1007/s00466-022-02140-7"
+url = "https://doi.org/10.1007/s00466-022-02140-7"
+read = "full"
+verified = "2026-12-12"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "T26 helper, read in full. In finite-strain finite cell analysis, badly broken cells 'deform significantly ... which leads to convergence problems' of Newton's method. The alpha method (alpha = 10^-q, q = 5-9 used; q = 0-1 stiffens the structure badly, q = 3-5 accurate but fails early). Remedy: each cut cell's stiffness eigen-decomposed and its small non-rigid modes stiffened by epsilon (1e-4) in the matrix and the residual alike. Used in T26 to rank remedies for the cut cubes; nothing taken."
+
+[schillinger2013-fcm-review]
+citation = "Schillinger D, Cai Q, Mundani R-P, Rank E (2013). A review of the finite cell method for nonlinear structural analysis of complex CAD and image-based geometric models. In: Advanced Computing, Lecture Notes in Computational Science and Engineering 93:1-23. Springer."
+doi = "10.1007/978-3-642-38762-3_1"
+url = "https://arxiv.org/abs/1807.01285"
+read = "full"
+verified = "2026-12-12"
+licence = "arXiv preprint (arXiv:1807.01285)"
+licence_class = "unknown"
+notes = "T26 helper, read in full (arXiv; record checked on Crossref). 'alpha must be chosen as small as possible, but large enough to prevent extreme ill-conditioning ... Typical values of alpha range between 10^-4 and 10^-15' (citing parvizian2007); in finite strain 'for alpha smaller than 10^-5, the determinant of the deformation gradient falls below zero at some integration point', a 'conflict of interest between stable analysis ... and a reduction of the contribution' of the fictitious domain. Used in T26 to place the lattice's 0.02 smallest weight among the finite cell method's choices."
+
+[burman2025-acta]
+citation = "Burman E, Hansbo P, Larson MG, Zahedi S (2025). Cut finite element methods. Acta Numerica 34:1-121."
+doi = "10.1017/S0962492925000017"
+url = "https://doi.org/10.1017/S0962492925000017"
+read = "full"
+verified = "2026-12-12"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "T26 helper: the introduction and sections 2.2 and 2.5 read (record checked on Crossref). Unfitted meshes 'can lead to severely ill-conditioned linear systems'; on the finite cell method's alpha, 'the choice of this parameter is a trade-off between accuracy and the condition number that can be tolerated'; weighting cut elements by their filled fraction without stabilisation leaves the conditioning 'sensitive to the position of the interface'. Example parameters: ghost penalty 0.1 for linear elements. Used in T26 to rank remedies; nothing taken."

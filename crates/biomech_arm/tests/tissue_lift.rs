@@ -171,6 +171,10 @@ fn build_as(load: f64, filler: Option<bool>) -> Result<TissueElbow, Box<dyn Erro
             };
             // Lane S1: `TISSUE_VOLUME=aggregate|cube`.
             settings.aggregate_volume = common::aggregate_volume(settings.aggregate_volume)?;
+            // Tissue round T26: `TISSUE_TENDON_FORCE=whole|inserted`.
+            settings.internal_tendon_force =
+                common::internal_tendon_force(settings.internal_tendon_force)?;
+            settings.min_fill = common::min_fill(settings.min_fill)?;
             // Soft-tissue rounds ST2/ST3: `TISSUE_SOFT=skin|pads|all|none`.
             settings.soft = common::soft(settings.soft)?;
             settings
