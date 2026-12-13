@@ -5241,3 +5241,37 @@ Report: `reports/solve3-factorisations-and-iterations.md`. Branch from `feature/
 - **Defaults unchanged.** CPU B runs 28/28 byte for byte against the diagnostic run that matched GPU9's CPU dump; card B runs repeat byte for byte and print GPU9's counts and step 12 to every digit (GPU9's dumps were deleted with its worktree).
 - **Checks (12 December):** workspace without `cuda` 1,616 / 82 / 160, with `cuda` and `KENOMA_SOLVER=cuda` 1,630 / 82 / 160 (GPU9's and the three new tests), the same 82 by name; clippy clean both ways (one diagnostic-only rewrite after the tests); WASM check, `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,682 ok; the book built (the base's three warnings); labcheck 113, 0 failed.
 - **Records:** book `solving/efficiency.md` (the tried table, "Why the searches creep", Summary), `interfaces/tendon-volumes.md` (the sliver station); `book-pass-numbers.md` "SOLVE3"; roadmap. Sources `lanzkron-rose-wilkes-1996`, `cai-li-2011`, `dennis-schnabel-1996` (`solver-performance.toml`).
+
+## 2026-12-12/13 — Tissue round T26: the internal tendon's force by station from the fibres that have ended (the default); the partly filled cubes measured; the curl re-recorded
+
+Report: `reports/t26-tendon-force-and-cut-cubes.md`. Branch from `feature/accurate-arm-baseline` at `45c78553` (SOLVE3). 45 W; the machine was shared (load 7–48; another repository's programs on the card in some runs); cargo `-j 2`, `nice -n 10`, each run capped.
+
+- **The lead's reading.** The formula is confirmed: the muscle's whole peak force over the internal tendon's own cube-centre cross-section.
+  - The slivers are not at the tip. They sit where the internal tendon meets the tendon of insertion (brachialis station 10, 315 GPa) and mid-tendon (station 9, 853 MPa).
+  - The force alone leaves 264 GPa: the cross-section also undercounted.
+- **The derivation** (`InternalTendonForce::Inserted`, `TISSUE_TENDON_FORCE`; **the default**). Each station carries the fibres' shares that have ended nearer the origin, traced through the fibre field's flux (`fibre_field.rs` `crossing_shares`, `carried_to_ends`; none lost).
+  - The force is averaged over the station's slab, and taken over the whole tendon tissue in the slab (4³ sub-samples a cube).
+  - Five muscles. Largest stresses 85.2 → 5.8, 16.6 → 3.8, 315,080 → 8.5, 49.5 → 10.9, 11.6 → 5.2 MPa (Loren 1995: 2.3–4.1 at P0, failure 51.6–74).
+  - Two tests (one unit, one slab) and two ignored measurements.
+- **Solver, 12 steps, three interleaved pairs each.**
+  - Card: 767 → 499 iterations, 3,453 → 1,050 trials, 1,199 → 885 factorisations, median time 0.685.
+  - CPU: 889 → 427, 4,581 → 1,012, 1,427 → 760, median time 0.364 at a scattered load.
+  - Counts and the 28/28 dumps repeat within each side.
+  - Diagnostic: 37 of 411 flagged (was 105 of 600), the brachialis in none.
+- **Accuracy.** Brachialis fibre angles are 7.4°, 7.8° and 9.5° under both rules (`herbert1995`). Bodies alone at activation 0.8 pull the same under both rules (0.7 %); the brachialis takes 27.7 → 12.8 iterations a step.
+- **Partly filled cubes.** 681 of 4,641 are below 0.02 (0.49 % volume added). Aggregation leaves 1,694 cubes unreached (525 below 0.02). The floor sets every body's least support.
+  - `BodySettings::min_fill` (`TISSUE_MIN_FILL`, 0.02, off): 0.005 and 0.01 cost 2.3 and 1.3 times the iterations; 0.05 and 0.1 save none and move step 12.
+  - κ medians 5.45e6, 1.59e6, 1.04e6 at 0.005, 0.02, 0.05.
+  - Not adopted; the ghost penalty is proposed as a lane.
+- **The curl re-recorded** (CPU, 20:47–23:23, pid 1949145).
+  - MET, end 0.02° off; stray 3.34° (GPU7 1.71°); contact 0.40, 0.77, 0.93 mm.
+  - Work unaccounted −0.0002 J; ledger residual −0.504 J.
+  - 10,436 iterations, 18,161 factorisations (GPU7 14,984, 24,677); steps 8,803 s.
+  - The same as GPU7's to 0.1° up to 0.75 s. Then it holds with about a third more activation for the same moment (up to 0.227, 155 N), beyond the CPU's spread. Read as the path (judgement); a second old-rule curl was not run.
+- **SOLVE3's cap kept**: reachable and tested; it binds nowhere now.
+- **Checks (13 December):** workspace without `cuda` 1,618 / 82 / 162, with `cuda` and `KENOMA_SOLVER=cuda` 1,632 / 82 / 162 (SOLVE3's and the four new tests, two of them ignored), the same 82 by name both ways; the recording's readers pass; clippy clean both ways; WASM check, `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,692 ok; the book built (the base's three warnings); labcheck 113, 0 failed.
+- **Records:**
+  - Book: `interfaces/tendon-volumes.md`, `solving/efficiency.md`, `arm/whole-arm-3d.md`, `solving/inertia.md`, `tissue/muscle-3d.md`, `muscle/load-sharing.md`, `arm/nerves.md`.
+  - Plans: `book-pass-numbers.md` "T26"; roadmap.
+  - The recording `models/arm/recordings/elbow-curl.kenrun`.
+  - Sources (`reference/sources/t26.toml`): `herzog2019-series`, `epstein2006-series`, `scott-loeb-1995`, `oda2015-aponeurosis`, `zuurbier1994`, `wren2001`, `de-prenter-2017`, `garhuom2022`, `schillinger2013-fcm-review`, `burman2025-acta`.

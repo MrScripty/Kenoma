@@ -640,3 +640,22 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       about 0.001°, outside the back ends' spread in one number each.
     - **Owner's question:** a floor on the internal tendon's cross-section (or a sourced stress cap), with the
       curl re-recorded in a tissue round. Next for the solver after that: the creeping that remains.
+- The internal tendon's force by station, and the partly filled cubes (tissue round T26,
+  `reports/t26-tendon-force-and-cut-cubes.md`; the owner chose neither floor nor cap):
+    - Each internal-tendon station now carries the force of the fibres that have ended on it nearer the origin
+      (traced through the model's own fibre field; none lost), over the tendon's whole cross-section in the
+      station's slab (`InternalTendonForce::Inserted`, the default). Largest internal-tendon stress 10.9 MPa
+      (was 315 GPa); measured 2.3–4.1 MPa at peak force, failure 51.6–74 MPa (`loren1995`).
+    - The 12 steps: CPU 889 → 427 iterations, card 767 → 499; the brachialis is no longer flagged by the
+      diagnostic. Brachialis fibre angles unchanged (7.4°, 7.8°, 9.5° with either rule); a body alone pulls the
+      same under both rules (0.7 %).
+    - The curl recorded again on the CPU: MET, 10,436 iterations (GPU7 14,984). The same as GPU7's to 0.1° up to
+      0.75 s; then a larger lag (3.34° against 1.71°) and a hold with about a third more flexor activation for the
+      same moment, beyond the CPU's spread (read as path, not tendons; a second curl with the old rule would
+      settle it).
+    - The partly filled cubes: 681 of 4,641 below the 0.02 weight (0.49 % tissue added); aggregation reaches
+      64 % of the cubes. The floor as a setting (`BodySettings::min_fill`): lower costs iterations, higher
+      saves none and moves the answer; left at 0.02.
+    - Next: the ghost penalty on cut cubes' faces (both back ends; a lane of its own); the ECRL's tendon of
+      insertion (95.8 MPa, the atlas body thinner than the measured tendon); the sliding interfaces, now the
+      most frequent cause of the diagnostic's flags.
