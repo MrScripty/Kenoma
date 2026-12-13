@@ -196,7 +196,23 @@ The internal tendon's cross-section per station has no floor; the brachialis has
 
 ## 7. Tests and checks
 
-CHECKS_BLOCK
+12 December, on this lane's code (`3d52dae7`, then the clippy fix below):
+
+- **Workspace, no `cuda` feature** (`measure`, `biomech/parallel`, `--no-fail-fast`; 16:12–17:04): **1,616 passed, 82 failed, 160 ignored**. That is GPU9's 1,613 and this lane's three new tests (two in `relax.rs`, one in `tissue_arm.rs`).
+- **Workspace with `cuda`, `KENOMA_SOLVER=cuda`** (`biomech/parallel,biomech/cuda,kenoma_desktop/cuda`; 17:04–17:40): **1,630 passed, 82 failed, 160 ignored**, GPU9's 1,627 and the same three.
+  - The 82 failures are the same tests by name in both runs (`target/solve3/ws-off.failed`, `ws-cuda.failed`), and their number is GPU9's. GPU9's lists went with its worktree.
+  - No test was changed and no window re-pinned. CI runs no simulator test.
+- **Byte for byte, switches off:**
+  - the CPU's setup and 12 steps (`pair-cpu-1B`–`3B`) against `diag1`, 28 of 28 each; `diag1` had matched GPU9's CPU run, 28 of 28, before that run's files were deleted with GPU9's worktree;
+  - the card's (`pair-cuda-1B`–`3B`): each run the same as the others, 28 of 28, with GPU9's counts (767 iterations, 3,453 trials, 1,199 factorisations, 1,095 / 378 shifted) and its step 12 (18.907173°, 4.032849 N·m) to every printed digit. GPU9's own card files are gone, so they were not compared byte for byte.
+- **Clippy** (`-D warnings`, `--all-targets`) is clean both ways: the workspace without features, and `biomech`, `biomech_cuda`, `biomech_arm` and `kenoma_desktop` with `biomech/cuda,biomech/parallel,kenoma_desktop/cuda`. It needed one change after the tests, in the diagnostic (`consistency.rs`: `!(largest > 0.0)` written as `largest.is_nan() || largest <= 0.0`, the same test), which runs only with `KENOMA_CONSISTENCY`.
+- **Other checks:**
+  - `cargo check -p biomech --target wasm32-unknown-unknown` is clean.
+  - `arm_builder --check` and `--volume --check` pass.
+  - `python3 tools/book/sources.py check`: 2,682 sources ok.
+  - `./book/build.sh`, with the main checkout's `.tools/cargo/bin` on `PATH`, gave the base's three warnings.
+  - `node tools/labcheck/labcheck.mjs`: 113 laboratories, 0 failed.
+- **Not run:** a whole curl on either back end (the brief); the capped arm's curl, which would be a re-recording (section 6).
 
 ## 8. Switches and diagnostics
 

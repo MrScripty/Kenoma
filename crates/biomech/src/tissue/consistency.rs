@@ -149,7 +149,7 @@ pub(super) fn check(
         .iter()
         .map(|d| d.amax())
         .fold(0.0_f64, f64::max);
-    if !(largest > 0.0) {
+    if largest.is_nan() || largest <= 0.0 {
         return;
     }
     let Ok(here) = system.evaluate(x, None, super::solid::Curvature::Exact) else {
