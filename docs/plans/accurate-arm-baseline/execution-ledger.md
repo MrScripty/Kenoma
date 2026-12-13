@@ -5267,8 +5267,16 @@ Report: `reports/t26-tendon-force-and-cut-cubes.md`. Branch from `feature/accura
   - MET, end 0.02° off; stray 3.34° (GPU7 1.71°); contact 0.40, 0.77, 0.93 mm.
   - Work unaccounted −0.0002 J; ledger residual −0.504 J.
   - 10,436 iterations, 18,161 factorisations (GPU7 14,984, 24,677); steps 8,803 s.
-  - The same as GPU7's to 0.1° up to 0.75 s. Then it holds with about a third more activation for the same moment (up to 0.227, 155 N), beyond the CPU's spread. Read as the path (judgement); a second old-rule curl was not run.
-- **SOLVE3's cap kept**: reachable and tested; it binds nowhere now.
+  - It holds with about a third more activation for the same moment (up to 0.227, 155 N).
+- **The control curl with the old rule** (13 December, 01:07–05:03, pid 2243205; the owner asked for it after the first hand-back; `TISSUE_TENDON_FORCE=whole`, same binary, written to `target/t26/` only).
+  - Its recording is byte for byte GPU7's, with every printed figure the same (14,984 iterations, 24,677 factorisations). So the CPU curl repeats exactly, and **the higher hold activation is the tendon rule's**, not a run-to-run split.
+  - The rules part from 0.84 s: the new bodies give 0.2–0.7 N·m less for the same activation as the move slows; the lag winds up the controller.
+  - Judgement: the internal tendons are more compliant where few fibres have ended, since the tendon law's stiffness scales with the station's force; not isolated.
+  - Against Naito 1998 (7.2 N·m, 90°, palm up): brachialis 0.36 ± 0.14 and brachioradialis 0.15 ± 0.11, against the old rule's 0.63 and 0.43 and the new rule's 0.83 and 0.54.
+  - The 5 h cap was replaced at 03:40 by a 12 h PID watchdog when the run's pace under another repository's load projected past it; the run ended in 14,154 s, inside the original cap.
+  - The default is unchanged; the question is with the owner.
+- **SOLVE3's cap removed** (the owner's choice after the first hand-back): `internal_tendon_stress_cap`, its `TISSUE_TENDON_CAP` hook and its test; it bound nowhere with the new force. The consistency diagnostic stays.
+- **After the cap's removal:** clippy `-D warnings` clean both ways; `biomech_arm` tests 311 / 76 / 131, the 76 all among the workspace's 82.
 - **Checks (13 December):** workspace without `cuda` 1,618 / 82 / 162, with `cuda` and `KENOMA_SOLVER=cuda` 1,632 / 82 / 162 (SOLVE3's and the four new tests, two of them ignored), the same 82 by name both ways; the recording's readers pass; clippy clean both ways; WASM check, `arm_builder --check` and `--volume --check` pass; `sources.py check` 2,692 ok; the book built (the base's three warnings); labcheck 113, 0 failed.
 - **Records:**
   - Book: `interfaces/tendon-volumes.md`, `solving/efficiency.md`, `arm/whole-arm-3d.md`, `solving/inertia.md`, `tissue/muscle-3d.md`, `muscle/load-sharing.md`, `arm/nerves.md`.

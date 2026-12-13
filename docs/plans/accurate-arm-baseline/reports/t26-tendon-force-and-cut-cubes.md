@@ -34,8 +34,8 @@ Tissue round T26 ran on 12–13 December 2026, on branch `worktree-agent-a6c62d3
 - **The partly filled cubes** (measured, section 7). 681 of 4,641 cubes are below the 0.02 floor, adding 0.49 % of the volume. Aggregation cannot reach 36 % of the cubes. The floor sets the least support of every free node. The rejected steps' excess sits mostly in such cubes.
   - The finite cell method's α as a setting: 0.005 and 0.01 cost 2.3 and 1.3 times the iterations, and 0.05 and 0.1 save none but move the answer. **Not adopted**; 0.02 stays.
   - The ghost penalty is the one untried remedy, proposed as its own lane.
-- **The curl, re-recorded on the CPU** (section 8). MET; 10,436 iterations against GPU7's 14,984. It matches GPU7's recording to 0.1° up to 0.75 s, then lags more as the move slows (stray 3.34° against 1.71°). It holds with about a third more activation for the same moment. That is beyond the CPU's measured spread in activation and pull. Section 8 reads it as the hold keeping the activation of a later lag (judgement). A second curl with the old rule would settle it.
-- **SOLVE3's cap is kept**: it is still reachable and tested, so not dead code. It binds nowhere now.
+- **The curl, re-recorded on the CPU** (section 8). MET; 10,436 iterations against GPU7's 14,984. It holds with about a third more flexor activation for the same moment. **The control curl with the old rule (section 8.1) reproduces GPU7's recording byte for byte, so that difference is caused by the tendon rule, not by a run-to-run split.** The rules' curls agree until 0.84 s; then the new rule's bodies give 0.2–0.7 N·m less for the same activation while the move slows, the arm lags more (3.34° against 1.71°), and the controller raises every flexor. Judgement: the cause is the more compliant internal tendons where few fibres have ended, since the model's tendon stiffness scales with its station's force. Against Naito 1998, both rules hold with too much brachialis and brachioradialis activation, the new rule more so. The default is unchanged pending the owner.
+- **SOLVE3's cap is removed** (on the owner's word, after the first hand-back): the setting, its `TISSUE_TENDON_CAP` hook in `solver_cost.rs` and its unit test. It bound nowhere with the new force. The consistency diagnostic stays.
 
 ## 1. The lead's reading (measured)
 
@@ -221,7 +221,7 @@ B = the old rule (`TISSUE_TENDON_FORCE=whole`), A = the new (`inserted`), the sa
   - the line model's Naito and Grinspan tests in `flexor_sharing.rs`.
 
   No measured test was loosened. One model-own value was re-pinned, with a comment: the slab test's distal share, 0.1 → 0.05.
-- **The curl** (section 8): MET with every contact check, and a larger stray (3.34° against 1.71°). The hold takes about a third more activation for the same moment, beyond the CPU's measured spread. A body alone pulls the same under both rules, to 0.7 %.
+- **The curl** (section 8): MET with every contact check, and a larger stray (3.34° against 1.71°). The hold takes about a third more activation for the same moment. The old-rule control curl, identical to GPU7's recording, shows the tendon rule causes this (section 8.1). A body alone, held still, pulls the same under both rules, to 0.7 %.
 
 ## 7. Task B: the partly filled cubes (measured)
 
@@ -383,13 +383,95 @@ The bodies at the end (`tools/research/t26/curl_end.py`; activation, pull):
 
 A body alone pulls and turns the elbow the same under both rules, to 0.7 %. Here too, the new rule cuts the brachialis's iterations a step by 2.2 times.
 
-**Reading (judgement).**
-- **Where the curls part.** The two curls are the same to 0.1° and 0.3 N·m up to 0.75 s. They part between 0.75 and 1.0 s, as the move slows towards 110°. The new curl falls up to 3.3° behind its path, where GPU7's fell 1.7° behind, and then catches up. Both end within 0.02° of 110°.
-- **What differs.** The tissue's joint moment differs by at most 0.51 N·m all the way, inside the CPU's own spread. The activation the controller asks for differs by up to 0.23, more than twice SOLVE1's largest spread (0.107).
-- **Why the hold can differ (judgement).** Near 110° the bodies' moment hardly grows with activation: the brachialis alone gives 0.43 of its line's moment there. The line model's estimate, by contrast, grows steeply. So when the arm lags, the controller's estimate of the shortfall winds up further, and the hold keeps whatever activation the lag left. Many activations give nearly the same moment in the hold.
-- **The rule's own effect.** The rule does not change a body's pull or moment for its activation (the table above). The surface differences are in brachioradialis and the short head of biceps at 0.75–0.80 s, where the paths part, not in the tendons.
-- **So (judgement):** **the curl's checks hold, with the same margins except the stray; the activations in the hold differ by more than the CPU's measured spread.**
-- **Open.** It is not settled whether this is the rule acting through the path, or a run-to-run split of the same size. Telling them apart needs a second curl with the old rule on this base, about 2.6 hours of the CPU, which this round did not run. It is put to the owner in section 11.
+**First reading (judgement, superseded by section 8.1).** Before the control curl, this round read the higher hold as the path, not the tendons. The reasons:
+- the curls were the same to 0.1° up to 0.75 s;
+- the tissue's joint moment differed by at most 0.51 N·m throughout;
+- a body alone pulls the same under both rules;
+- near 110° the bodies' moment hardly grows with activation, so a lag winds up the controller's estimate of the shortfall.
+
+The control curl below shows that reading was wrong about the cause.
+
+### 8.1 The control curl with the old rule (measured; asked for by the owner after the first hand-back)
+
+**The run.**
+- **What ran.** One whole CPU curl on this round's final code, with `TISSUE_TENDON_FORCE=whole`. It used the same binary, settings and environment as the re-recording (`tools/research/t26/curl.sh … curl-whole`) and wrote `target/t26/curl-whole.{log,kenrun,ledger}`, not to `models/`.
+- **When.** Pid 2243205, 01:07–05:03 on 13 December. The load average was about 14–25 at the samples taken, from another repository's builds and its RPC server.
+- **The cap.** The run started with a 5 h `timeout`. At 03:40 it was taking 3 minutes a step, and its pace projected past the cap. So I stopped that `timeout` process by its recorded PID (2243203) and put on a 12 h watchdog (`target/t26/scripts/watchdog.sh`, pid 2726988), which could only TERM the run's own PID. The load then eased. The run ended after 14,154 s (3.9 h), inside the original cap, and the watchdog logged that.
+
+**Result: byte for byte GPU7's recording.** `target/t26/curl-whole.kenrun` is identical to the previous committed recording (GPU7's, 9 December; `cmp` finds no difference). Its printout repeats GPU7's figures to every digit:
+- MET, end 0.01° off; stray 1.63° in the lead-in and 1.71° after the move starts;
+- contact 0.40, 0.75 and 0.82 mm;
+- 14,984 iterations and 24,677 factorisations;
+- work 10.393 J and 0.736 J, with 0.0002 J unaccounted.
+
+Two things follow:
+- **The CPU curl repeats exactly on the same model.** There is no run-to-run split to explain. The "CPU's own spread" of the earlier tables came from runs with a perturbed setting (GPU4, SOLVE1), not from repeating the same run.
+- **Every difference between the re-recording and GPU7's comes from the tendon rule.** The base has no other model change since GPU7.
+
+**The three curls, pair by pair** (`compare_curls.py`, `curl_band.py diff`, `tools/research/t26/parting.py`, `step_lines.py`):
+
+| Pair | Angle | Joint moment | Pull | Activation | Surface | First beyond the CPU's perturbed spread |
+|---|---|---|---|---|---|---|
+| Old rule (control) against GPU7's recording | 0 | 0 | 0 | 0 | 0 | never (identical) |
+| New rule against the old-rule control | 1.629° | 0.512 N·m | 155.3 N (brachialis) | 0.227 (brachialis) | 29.7 mm (brachioradialis, 0.75 s) | angle, pull and activation at 0.95 s; moment at 1.10 s |
+| New rule against GPU7's recording | the same as the line above | | | | | |
+
+**Where they part, step by step** (the runs' own step lines; old rule against new):
+
+| t | Target | Elbow: old, new | Tissue moment: old, new (N·m) | Line muscles in the tissue's state: old, new (N·m) |
+|---|---|---|---|---|
+| 0.80 s | 81.43° | 80.44°, 80.46° | 6.886, 6.948 | 16.25, 16.42 |
+| 0.85 s | 88.83° | 87.59°, 87.55° | 6.686, 6.468 | 17.22, 17.50 |
+| 0.89 s | 94.11° | 92.84°, 92.69° | 6.155, 5.468 | 17.41, 18.50 |
+| 0.93 s | 98.68° | 97.46°, 97.03° | 5.491, 4.879 | 17.77, 20.64 |
+| 1.00 s | 104.79° | 103.46°, 102.36° | 4.859, 4.632 | 20.24, 26.97 |
+| 1.05 s | 107.60° | 106.05°, 104.50° | 5.141, 5.407 | 22.62, 32.10 |
+| 1.70 s | 110.00° | 110.01°, 109.98° | 6.668, 6.594 | 27.1, 35.6 |
+
+- **Up to about 0.84 s** the two rules' curls agree to 0.1° and a few tenths of a newton-metre: the elbow at 80° gets 6.89 against 6.95 N·m.
+- **From 0.84 s**, as the elbow passes 87° and the move begins to slow, the new rule's bodies give less moment for the same activation, by 0.2 to 0.7 N·m. At 0.85 s the brachialis is at 0.598 against 0.591 and pulls 189.8 against 193.2 N, while the joint gets 6.47 against 6.69 N·m.
+- **Then the controller responds.** The arm lags further (up to 3.34° against 1.71°), and the controller raises every flexor: by 0.95 s the brachialis is at 0.650 against 0.553, by 1.10 s 0.227 apart.
+- **In the hold** the joint gets the same moment (6.59 against 6.67 N·m) with the higher activations. The controller's estimate of the bodies' shortfall stays at −29.3 against −20.6 N·m.
+
+**Verdict (measured).** The tendon rule causes the higher hold activation; it is not a run-to-run split. The bodies under the new rule turn less of their activation into elbow moment in the late, decelerating part of the move and in the hold that follows.
+
+**What in the model explains it (judgement, partly measured).**
+- **The tendon law ties stiffness to force.** The internal tendon's stiffness is proportional to its reference stress: `TendonFibre` scales both stress and stiffness by `reference_stress`. Every station therefore reaches the same strain, the line tendon's strain at peak force, when it carries its force at peak.
+- **So the new rule makes much of each internal tendon more compliant.**
+  - In the brachialis, where its internal tendon begins, station 6 goes from 21.2 to 6.4 MPa (3.3 times as compliant) and station 7 from 8.8 to 5.4 MPa. Its slivers (853 MPa and 315 GPa) are gone, but they held almost no tissue.
+  - The long head of biceps goes from 13.8 to 5.8 MPa at its first station, and brachioradialis from 49.5 to 10.9 MPa.
+  - The brachialis's internal tendon now carries 0.38 of the peak force at its first station, rising to 0.84 where it meets the tendon of insertion; the old rule put the whole force on every station. Where few fibres have ended, it now carries little and stretches easily.
+- **The isolated bodies do not show it.** Each body alone, quasi-statically at 90° and 110° with activation 0.8, pulls the same under both rules. So the static force-for-activation is unchanged.
+- **The difference appears only in the moving, whole arm, from 0.84 s.** Candidates, none measured:
+  - the internal tendons' added stretch lets fibres shorten faster (the force–velocity relation) and further on the ascending limb as the elbow nears 110°;
+  - the tendons' Prony (viscoelastic) branches scale with the same reference stress, so they resist less;
+  - the bodies, pressed together in the fascia sleeve, take a different shape.
+- **The hold keeps what the controller wound up.** Near 110° a body's moment hardly grows with activation, so many activations give nearly the same moment.
+- A body driven alone along the curl's own path and activations under both rules would separate these causes; this round did not run it.
+
+**Which is more physiological (judgement, with sources).**
+- **The tendon's force: the new rule.** Every source read this round says an aponeurosis carries a force that grows along it as fibres insert:
+  - "in contrast to the free tendon, will always have a force that varies along its length" (`herzog2019-series`, full text);
+  - `epstein2006-series`, abstract;
+  - the rat medial gastrocnemius aponeurosis extends unevenly, 9.8 % proximally, 3–5 % in the middle and 52.3 % distally, "explained in terms of a heterogeneous force distribution" (`zuurbier1994`, abstract);
+  - the human soleus aponeurosis is thin proximally and thick distally (`oda2015-aponeurosis`, one male cadaver).
+
+  The new stresses, 1.9–10.9 MPa, are of the order measured in tendon at peak force, 2.3–4.1 MPa (`loren1995`); the old rule's were up to 315 GPa.
+- **The tendon's stiffness: neither rule is measured.** A real tendon's stiffness is its material's modulus times its area, whatever force it carries. Achilles tendon's modulus is 816–822 MPa (`wren2001`, abstract). The model instead makes every station reach the same strain at its own force, under both rules. No measurement of the strain along a human elbow flexor's internal tendon was found.
+- **The hold's activation: neither curl.** The like-for-like measurement is Naito et al. 1998 (`naito1998`, full text): fine-wire and surface EMG as a share of each muscle's maximum, in 9 subjects (6 men and 3 women, so not sex-balanced). They held 7.2 N·m at 90° with the palm up and the shoulder flexed. Measured, against the curl's ends at 110°, which need about 6.6–7.0 N·m:
+
+  | Activation | Biceps long | Biceps short | Brachialis | Brachioradialis |
+  |---|---|---|---|---|
+  | Measured, mean ± SD | 0.48 ± 0.22 | 0.27 ± 0.14 | 0.36 ± 0.14 | 0.15 ± 0.11 |
+  | Old rule (GPU7's recording) | 0.402 (z −0.4) | 0.250 (−0.1) | 0.630 (+1.9) | 0.426 (+2.5) |
+  | New rule | 0.541 (+0.3) | 0.335 (+0.5) | 0.831 (+3.4) | 0.542 (+3.6) |
+  | Line model's own curl | 0.107 | 0.069 | 0.167 | 0.119 |
+
+  - Both tissue curls have the brachialis and brachioradialis far above Naito's mean; the old rule is nearer.
+  - The biceps heads are within a standard deviation either way.
+  - The task differs (110° against 90°, a weight in the hand against a cord at the wrist, the shoulder in the atlas pose against flexed and supported), so this is a comparison of size, not a test.
+  - The tissue curls' high activations are the bodies' long-standing shortfall against their lines (`muscle-3d.md`; −20.6 N·m before this round). The new rule widens it to −29.3 N·m.
+- **So:** the new rule is better founded for the force along the tendon and for the tendon's stress, and worse in the hold's activation against the one like-for-like measurement. It also widens the bodies' known shortfall. The default stays the new rule; it is not changed on this result without the owner's word.
 
 ## 9. Notes and open points
 
@@ -415,12 +497,16 @@ All on 12–13 December, after the recording was installed. Each test run used t
 - **The book and its laboratories.**
   - `./book/build.sh` built, with the base's three warnings (the KaTeX version, `<run>` in the sources appendix, the search index's size).
   - `node tools/labcheck/labcheck.mjs`: 113 laboratories checked, 0 failed.
+- **After the cap's removal (13 December).**
+  - Clippy `-D warnings` is clean both ways (`target/t26/nocap/`).
+  - `biomech_arm` (`measure`, `biomech/parallel`): 311 passed, 76 failed, 131 ignored. The 76 are all among the workspace's 82; the other six are in `biomech` and `biomech_labs`. The removed cap test is the only test gone.
+  - The book rebuilt with its three warnings; `sources.py check`: 2,692 ok; labcheck: 113 checked, 0 failed.
 - **Disk.** The free disk fell from 63–69 GB to 38 GB over the round, still above the 15 GB line.
 
 ## 11. For the owner
 
-- **The hold's activations (a question).** The re-recorded curl holds 110° with about a third more activation in every flexor than GPU7's recording did, for the same joint moment. A body alone pulls the same under both rules, and the curls match until 0.75 s. So this round reads it as the path, not the tendons. A second whole CPU curl with `TISSUE_TENDON_FORCE=whole` on this base (about 2.6 hours) would tell the rule's effect from a run-to-run split. Is that worth the machine's time before the next round builds on this recording?
-- **SOLVE3's cap (a question).** `internal_tendon_stress_cap` is kept because it is reachable and tested. With the new force it binds nowhere at 10⁸ Pa. You called a cap a patch; should it be removed in a later tidy-up, or kept as a guard?
+- **The hold's activations (answered by measurement, section 8.1).** The control curl with the old rule is byte for byte GPU7's recording, so the higher hold activation comes from the tendon rule. The new rule is better founded for the force along the tendon (`herzog2019-series`, `zuurbier1994`) and its stress (`loren1995`), but its hold is further from Naito 1998's activations (brachialis 0.83 against 0.36 ± 0.14 measured at 90°; the old rule 0.63). **A question for the owner:** keep the new rule as the default, the round's recommendation, and take the bodies' widened shortfall to the round on the bodies' moment? Or wait for a tendon stiffness founded on a measured modulus and cross-section, which neither rule has? The default was not changed on this result.
+- **SOLVE3's cap (answered).** The owner chose removal; it is gone (section 12).
 - **Recommended next (no question):**
   - a lane for the ghost penalty on cut-cube faces, the one untried remedy for the nearly empty cubes (section 7.4);
   - a geometry round for the ECRL's thin tendon of insertion, now the arm's most stressed tendon brick, at 95.8 MPa (section 9).
@@ -431,7 +517,7 @@ All on 12–13 December, after the recording was installed. Each test run used t
 |---|---|---|
 | `internal_tendon_force` (`InternalTendonForce::Whole` the old rule, `Inserted` the new; `TISSUE_TENDON_FORCE=whole\|inserted` in `solver_cost.rs`, `tissue_lift.rs`, `tissue_muscles.rs`) | `tissue_arm.rs` `BodySettings` | **`Inserted`** (changed this round) |
 | `min_fill` (the smallest cube weight of the muscle bodies, the finite cell method's α; `TISSUE_MIN_FILL`) | `tissue_arm.rs` `BodySettings` | 0.02 (`DEFAULT_MIN_FILL`), unchanged |
-| `internal_tendon_stress_cap` (SOLVE3's cap; `TISSUE_TENDON_CAP`) | `tissue_arm.rs` | `None`. **Kept**: still reachable through its setting and tested, so not dead code. With the new force it would bind nowhere at SOLVE3's 10⁸ Pa (the largest internal-tendon stress is 10.9 MPa). |
+| `internal_tendon_stress_cap` (SOLVE3's cap; `TISSUE_TENDON_CAP`) | was `tissue_arm.rs` | **Removed** this round, with its hook and test: the owner regards a cap as a patch, and with the new force it bound nowhere at SOLVE3's 10⁸ Pa (the largest internal-tendon stress is 10.9 MPa). `tools/research/solve3/pairs.sh` still sets the variable, which is now ignored. |
 | `measure_the_internal_tendons_force_by_station`, `measure_the_partly_filled_cubes` (ignored measurements) | `tissue_muscles.rs` | — |
 
 ## 13. Sources
