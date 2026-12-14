@@ -677,4 +677,23 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       (T26 0.831, Naito 0.36 ± 0.14, the static 90° hold 0.396). Within the CPU's spread of GPU7's curl in
       angle, moment and activation.
     - Next: a body driven alone along the curl's path and activations, to find why the moving arm still
-      needs 1.5 times the static hold's activation.
+      needs 1.5 times the static hold's activation (done in T28, below).
+- Why the curl holds with high flexor activation, and the energy term (tissue round T28,
+  `reports/t28-motion-hold-and-energy.md`):
+    - Like for like, the motion and controller are not the cause: held still at 110° with the curl's hold
+      activations the bodies give 6.35 N·m (the curl 6.64) and fall 19.33 N·m short of their lines (the
+      controller's estimate 19.0); replayed on the recorded path with no controller, they give the curl's
+      moment within 0.3 N·m. No co-activation (triceps at 0.01).
+    - The bodies are weak at 110°: at the same activations their moment there is 0.55 of 90°'s (lines 0.92,
+      measured 0.935, `freylaw2012`, men); for 7.2 N·m brachialis needs 0.36 at 90° but 0.63 at 110°
+      (measured people about the same at both, R55). Brachialis is half the shortfall: among its neighbours
+      its lever falls to 11.2 mm and, relaxed, it pushes the elbow open by 1.66 N·m; alone at 110° it keeps
+      24.8 mm (measured 26 ± 3) and pushes nothing. Biceps's own lever is short alone too (29–36 mm, about
+      47 measured).
+    - The +2.13 J: the measured tendon law, like for like, moves the term by −0.37 to +0.09 J (the contact's
+      lines); replayed on its own path the tissue gives +0.65 J, its fibres and ledger agreeing to 0.03 J, so
+      about 1.5 J arises only in the curl's loop and is not explained (judgement: balances the ledger leaves
+      out; F1's re-recording can decide it).
+    - No fix made and no default changed: the cause is how the bodies at the front of the elbow meet past
+      90° (the pairs' contact, the filler's laws, or brachialis's two heads, R13a), each a change that needs
+      the curl re-recorded on top of F1. The lead's decision.

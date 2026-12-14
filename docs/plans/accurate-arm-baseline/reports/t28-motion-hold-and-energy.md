@@ -15,8 +15,8 @@ Tissue round T28 ran on 14 December 2026, on branch `worktree-agent-af323c2503af
   - **Brachialis makes 59 % of the fall** (−3.03 of −5.15 N·m), biceps 30 %. Its body gives 0.40 of its line's moment at 90° and 0.18 at 110°. Its lever (moment over pull) falls from 20.8 to 11.2 mm, against its line's 26.8 and 28.2 mm and the measured 26 ± 3 mm at its peak (`murray2000`) and at least 13.6 mm for every part of it to 120° (`ettema1998`).
   - **Nearly relaxed, it pushes the elbow open.** At an activation of 0.03 the brachialis body presses on its attachments with 105.6 N at 110° (its line pulls 21.5 N; 15.8 N and −0.004 N·m at 90°) and gives −1.66 N·m, extending. Its fibres are not stretched (mean normalised length 0.856 against its line's 0.812), and the tendon laws carry no compression, so the push is the belly's squeezed ground substance. All the relaxed bodies give −2.08 N·m at 110°, outside the −0.9 to 0.9 N·m the measured relaxed elbow allows there (`wiegner1986`, `ellis2023`, inferred).
 - **Against R55's measured activations** (section 2). Near 110° measured brachialis lies at 0.26–0.34 moving and 0.32–0.36 holding (R55's table: `date2024`, men only; `naito1998`). The curl's 0.592 is what its bodies need at 110°; it is the bodies that are too weak there, by about 1.6 times **(derived)**.
-- **The +2.13 J** (section 4). PENDING
-- **The fix: not made** (section 5). PENDING
+- **The +2.13 J, partly explained** (section 4, measured). Line for line, the term is what the account leaves out by design: the Prony laws (0.88 J over the curl's path replayed), the contact's numerical loss, the residual and the contact updates, plus the difference between the account's and the ledger's reckoning of the fibres' work. Like for like, on one move and on the curl's own path replayed under both laws, the measured tendon law changes the term by −0.37 to +0.09 J, through the contact's lines; it does not make the +1.22 J rise. Replayed on its own path, T27's tissue gives a term of +0.65 J, and its fibre work matches the ledger's to 0.03 J; the curl itself gave +2.13 J, with the fibre work 1.13 J above the ledger's. So about 1.5 J arises only in the curl's loop, and is **not explained**. The likeliest place **(judgement)** is balances that the account counts and the ledger leaves out; T27's log is gone, and F1's re-recording would decide it.
+- **The fix: not made** (section 5). The cause lies in how the bodies at the front of the elbow meet past 90°. Any change there moves every curl number and needs the curl recorded again, now on top of F1. No default was changed. Among the six flexors alone, the brachialis–brachioradialis pair (43.9 N) is what squeezes brachialis; biceps is not.
 - **Checks** (section 6). PENDING
 
 ## 1. Like for like: the hold at 110°, held still
@@ -100,7 +100,19 @@ Each body's own elbow moment (its attachments and its contact with the bones; me
 | biceps long head: moment; pull; lever | +0.170; 5.3 N; 31.9 mm | +4.480; 125.6 N; 35.7 mm | +0.071; 3.1 N; 22.6 mm | +2.590; 88.8 N; 29.2 mm | (with the short head) +2.046 |
 | its line's lever | brachialis 26.8 mm, biceps 48.6 mm | | brachialis 28.2 mm, biceps 47.0 mm | | |
 
-- **Brachialis alone keeps its lever at 110° (24.8 mm, inside the measured 26 ± 3 mm), keeps 0.80 of its 90° moment, and relaxed it pulls 5.6 N with no push.** Together with the other bodies at 110° it gives 2.16 N·m instead of 5.18, and relaxed it pushes with 105.6 N (−1.66 N·m) instead of pulling 5.6 N (+0.10 N·m). At 90° together it gives 5.19 against 6.46 alone. **So the brachialis's loss at 110° is made by its neighbours**: squeezed between them and the bones as the elbow closes, it presses on its own attachments. Which neighbour, through the pairs' contact or the intermuscular filler's laws, is the next measurement (section 5).
+- **Brachialis alone keeps its lever at 110° (24.8 mm, inside the measured 26 ± 3 mm), keeps 0.80 of its 90° moment, and relaxed it pulls 5.6 N with no push.** Together with the other bodies at 110° it gives 2.16 N·m instead of 5.18, and relaxed it pushes with 105.6 N (−1.66 N·m) instead of pulling 5.6 N (+0.10 N·m). At 90° together it gives 5.19 against 6.46 alone. **So the brachialis's loss at 110° is made by its neighbours**: squeezed between them and the bones as the elbow closes, it presses on its own attachments. Which neighbour is measured next.
+
+**Which neighbour** (measured; tissue round 18's `measure_the_flexors_together_at_the_front_of_the_elbow`, CPU, 8 mm cubes, the six flexors in front of the elbow without triceps, ECRB or the weight, turned at rest to 110° and raised to the curl's 1.70 s activations; `tools/research/t28/together.sh`, logs `target/t28/t110*.log`):
+
+| Six flexors at 110° | brachialis: moment; pull; lever | biceps long: moment; lever | brachioradialis: moment; lever | all six | the largest pair force |
+|---|---|---|---|---|---|
+| Every neighbouring pair kept apart (the default) | +3.73 N·m; 174.6 N; 21.3 mm | +1.94; 27.7 mm | +3.06; 44.3 mm | +8.34 | brachialis on brachioradialis 43.9 N, 0.31 mm deep |
+| The same, biceps free of brachialis | +3.73; 174.6 N; 21.3 mm | +1.94; 27.7 mm | +3.06; 44.3 mm | +8.34 | (the same) |
+| No pairs kept apart | **+5.15; 207.7 N; 24.8 mm** | +1.98; 28.9 mm | +3.72; 53.2 mm | +9.54 | — |
+
+- **Biceps does not squeeze brachialis at 110°**: the two press on each other with 4.5 N, and leaving them free of each other changes nothing to 0.01 N·m.
+- **Brachialis and brachioradialis do**: they press on each other with 43.9 N, and without the pairs brachialis is back to its alone value (5.15 against 5.18 N·m, 24.8 mm) and brachioradialis gains 0.66 N·m.
+- **The full arm loses more** (brachialis 2.16 N·m against the six flexors' 3.73). What the six-flexor measurement leaves out (the three heads of triceps, ECRB, the weight and the forearm's turn) makes the other 1.6 N·m and the relaxed push; that was not separated here, because leaving the pairs out of the whole arm's sample fails to build (`UnknownBody { body: 2, count: 11 }`, `TISSUE_PAIRS=0` in `solver_cost.rs`; the switch was removed again).
 - **Biceps's lever is short even alone**: 35.7 mm at 90° and 29.2 mm at 110°, where its line has 48.6 and 47.0 mm and cadavers about 47 mm at the peak (`murray2000`). That is the body's own path at the elbow, and it costs biceps about a third of its line's moment at any angle; it is smaller than brachialis's loss and changes less with angle.
 
 ## 4. The energy term, +0.91 → +2.13 J
@@ -144,24 +156,38 @@ On the same move, the measured law ends with 0.29 J less energy in contact and l
 
 | J | 0.85–1.70 s, force law | 0.85–1.70 s, measured law | measured − force | 0–0.85 s, force law | 0–0.85 s, measured law | measured − force |
 |---|---|---|---|---|---|---|
-| fibres (the account) | 3.409 | 3.406 | −0.003 | PENDING | | |
-| W_muscle (the ledger) | 3.468 | 3.580 | +0.113 | | | |
-| fibres − W_muscle | −0.059 | −0.174 | −0.115 | | | |
-| bones' work on the tissue: bound; contact | −2.332; −0.027 | −2.440; +0.041 | −0.108; +0.068 | | | |
-| contact updates | 0.107 | 0.135 | +0.028 | | | |
-| ΔU; ΔC; ΔG | 0.775; −0.044; 0.032 | 0.797; −0.054; 0.030 | +0.022; −0.010; −0.002 | | | |
-| D_viscous | 0.003 | 0.002 | | | | |
-| D_numerical (of which contact) | 0.243 (0.242) | 0.379 (0.372) | +0.136 | | | |
-| Prony: stored; dissipated | 0.041; 0.253 | 0.027; 0.243 | −0.014; −0.010 | | | |
-| residual | −0.086 | −0.108 | −0.022 | | | |
-| stored (the account) | 0.876 | 0.959 | +0.083 | | | |
-| **the term** | **+0.174** | **+0.048** | **−0.126** | | | |
+| fibres (the account) | 3.409 | 3.406 | −0.003 | 11.020 | 10.879 | −0.141 |
+| W_muscle (the ledger) | 3.468 | 3.580 | +0.113 | 10.497 | 10.675 | +0.178 |
+| fibres − W_muscle | −0.059 | −0.174 | −0.115 | +0.523 | +0.204 | −0.319 |
+| bones' work on the tissue: bound; contact | −2.332; −0.027 | −2.440; +0.041 | −0.108; +0.068 | −8.149; −0.311 | −8.521; +0.011 | −0.372; +0.322 |
+| contact updates | 0.107 | 0.135 | +0.028 | 0.248 | 0.262 | +0.014 |
+| ΔU; ΔC; ΔG | 0.775; −0.044; 0.032 | 0.797; −0.054; 0.030 | +0.022; −0.010; −0.002 | 1.495; 0.091; 0.097 | 1.561; 0.065; 0.094 | +0.066; −0.026; −0.003 |
+| D_viscous | 0.003 | 0.002 | | 0.017 | 0.017 | |
+| D_numerical (of which contact) | 0.243 (0.242) | 0.379 (0.372) | +0.136 | 0.222 (0.220) | 0.400 (0.395) | +0.178 |
+| Prony: stored; dissipated | 0.041; 0.253 | 0.027; 0.243 | −0.014; −0.010 | 0.293; 0.313 | 0.292; 0.317 | 0; +0.004 |
+| residual | −0.086 | −0.108 | −0.022 | −0.242 | −0.320 | −0.078 |
+| stored (the account) | 0.876 | 0.959 | +0.083 | 1.716 | 1.771 | +0.055 |
+| **the term** | **+0.174** | **+0.048** | **−0.126** | **+0.844** | **+0.598** | **−0.246** |
 
-PENDING-EARLY
+The replay from 0 s follows the curl's moment within 0.3 N·m at every frame (0.21 N·m at 0.85 s). Each stretch starts from a balance at rest at its first pose (the 0.85 s replay's history is not the curl's), so adding the two stretches is an approximation.
 
-## 5. The fix
+**What this says about +0.91 → +2.13 J.**
+- **The tendon law, like for like, lowers the term.** Over the curl's own path the measured law gives +0.646 J (0.598 + 0.048) and the force law +1.018 J (0.844 + 0.174): 0.37 J less. On the plain move it gives 0.09 J more. Either way the law moves the term by tenths of a joule, not by +1.22 J. The parts that move with it are the contact's: the measured law loses 0.14–0.43 J more in the contact's numerical line, while the Prony laws and the viscous term change by 0.02 J or less.
+- **On the curl's path the account and the ledger agree.** The account's fibre work and the ledger's muscle work differ by +0.03 J over the two replayed stretches under the measured law (+0.204 − 0.174), and by +0.46 J under the force law. In T27's curl they differ by 1.13 J (14.816 against 13.69 J), and in T26's by 0.31 J (15.066 against 14.76 J).
+- **So most of T27's +2.13 J arises only in the curl itself, with its skeleton dynamics and controller in the loop.** The tissue on the same path gives +0.65 J; the curl gives +2.13 J. The 1.5 J between them is not in the tissue's mechanics under either law, and the 1.1 J by which the curl's account of fibre work exceeds its ledger is most of it.
+- **(judgement) The likeliest place is the balances the ledger leaves out.** The ledger's printed totals keep only the balances that are time steps (`write_ledger`, "balances without one, left out"), while the account adds the fibres' work of every balance. A curl that balances again without a step would put fibre work into the account and not into the ledger. The replays have no such balances, and in them the two agree. T27's curl log, which printed how many balances it left out, no longer exists (`target/t27` is gone), so this is not checked here. Lane F1's re-recording will print the same lines; its count of balances left out, beside the account, would decide it.
+- **Not explained, then:** about 1.5 J of T27's term. The part the tendon law makes is explained: between −0.37 and +0.09 J, through the contact's lines.
 
-PENDING-FIX
+## 5. The fix: not made; for the lead
+
+**No fix was made, and no default changed.** The brief asks for the cause to be fixed in the derivation, behind a switch, and for a stop before anything that needs the curl recorded again.
+
+- **Where the cause is.** It is not the controller, the motion, the tendon law or the fibres' law. It is how the bodies at the front of the elbow meet as it closes past 90°: brachialis alone holds its lever and pull at 110°, and among its neighbours it loses 3.0 N·m and pushes the elbow open when relaxed. A second, smaller cause is biceps's own short lever (29–36 mm against about 47 mm).
+- **Why not here.** Each change that could remove it moves every body at the front of the elbow and so every curl number: how the pairs are kept apart, the intermuscular filler's laws (soft-tissue round ST1), or the brachialis's own shape (R13a's two heads, a superficial head on a round tendon and a deep head on the coronoid, `holzbaur2005`; tissue round 18 named it the fix for the same loss on the volume's surfaces). None can be judged by the sampled steps alone, and making any of them the default needs the curl recorded again. F1 is now recording it again for the exact fill fractions, so any such fix belongs on top of F1's merged state.
+- **What would decide it** (measured, a few minutes each): `tools/research/t28/together.sh` runs tissue round 18's measurement of the six flexors together at 110° at the curl's activations, with every pair kept apart, with biceps free of brachialis, and with no pairs (section 3). It found the brachialis–brachioradialis pair, not biceps, squeezing brachialis among the six; what squeezes it further in the whole arm is not yet separated. The next measurement is the whole arm with single pairs dropped, which needs `solver_cost.rs` to build the arm with `MuscleContact::Between` (the six-flexor test's way), not `None`.
+- **The measured targets to hold a fix to:** brachialis's lever 26 ± 3 mm at its peak and at least 13.6 mm for every part to 120° (`murray2000`, `ettema1998`); the relaxed elbow within about ±0.9 N·m at 90° and 110° (`wiegner1986`, `ellis2023`, inferred); and the 110°/90° strength ratio 0.935 (`freylaw2012`, men). Then, as activations: brachialis 0.36 ± 0.14 at 90° held (`naito1998`) and 0.26–0.34 moving near 110° (`date2024`, men).
+
+**R55's data arrived** (`reports/r55-flexor-activation.md`, merged at `36afbac1`) and are used above.
 
 ## 6. Checks
 
