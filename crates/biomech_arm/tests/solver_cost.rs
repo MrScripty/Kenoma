@@ -24,7 +24,13 @@
 //! turn and the steps (round SOLVE3); with it, `SOLVER_SAMPLE_RECORDING`
 //! takes the activations from another recording, `SOLVER_SAMPLE_SCALES`
 //! balances again with them scaled, and `SOLVER_SAMPLE_SETTLE=N:DT` holds
-//! each balance still for N solves of DT seconds first (round T27). `compare_two_recordings` compares two curl recordings
+//! each balance still for N solves of DT seconds first (round T27). Round
+//! T28 adds `SOLVER_SAMPLE_ACTIVATIONS` (activations given in place of the
+//! curl's), `SOLVER_SAMPLE_PROBE=D` (each body's activation raised by D in
+//! turn), the line model's moment beside the bodies' at every balance, the
+//! account of work and the ledger at the end, and
+//! `SOLVER_SAMPLE=replay:FROM:TO`, which drives the bodies along a stretch
+//! of the recording's own pose and activations. `compare_two_recordings` compares two curl recordings
 //! (`SOLVER_RECORDINGS=a.kenrun,b.kenrun`).
 
 #![allow(clippy::indexing_slicing)] // see the crate root for the reason
@@ -248,6 +254,10 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         return Ok(());
     }
 
+    // Tissue round T28: the stored energy after the first balance, for the
+    // samples' account of work.
+    let stored_before = elbow.stored_energy()?;
+
     // Round SOLVE3: `SOLVER_SAMPLE=move:DEGREES:SECONDS` measures large
     // moves instead of the turn and the curl's first steps: from the first
     // balance the elbow is brought to DEGREES (one solve a degree, the
@@ -298,27 +308,47 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         // `SOLVER_SAMPLE_SCALES=S1,S2,…` again at the same angle with every
         // activation scaled by each factor in turn (the moment against
         // activation, from which the activation a moment needs is read).
-        let print_moment = |label: &str, elbow: &TissueElbow, activations: &[f64]| {
+        let print_moment = |label: &str, elbow: &TissueElbow, activations: &[f64]| -> TestResult {
             let (moment, pulls) = elbow.moment_and_pulls_now();
             println!(
                 "sample {label}: elbow {:.4}°, bodies' moment {moment:.4} N·m, activations \
                  {activations:.4?}, pulls {pulls:.2?} N",
                 elbow.q.to_degrees()
             );
+            // Tissue round T28: the controller's line model in the same
+            // state at the same activations, and the difference the
+            // controller's estimate of the model's error follows.
+            let (line_moment, line_pulls) = elbow.line_moment_and_pulls_now()?;
+            // The part of the bodies' moment that their contact with the
+            // bones gives (the rest is their attachments' and ties').
+            let contact = elbow
+                .load
+                .as_ref()
+                .map_or(0.0, |load| load.contact_joint_forces[elbow.elbow_coordinate()]);
+            println!(
+                "line {label}: line muscles' moment {line_moment:.4} N·m (bodies less lines \
+                 {:.4} N·m), line pulls {line_pulls:.2?} N; the bodies' contact with bone \
+                 {contact:.4} N·m of theirs",
+                moment - line_moment
+            );
+            // Each body's fibres: mean normalised length, mean active share
+            // at full activation, and its line muscle's normalised length.
+            let fibres: Vec<String> = elbow
+                .fibre_lengths_now()?
+                .iter()
+                .map(|[length, capacity, line, arm]| {
+                    format!("{length:.3}/{capacity:.3}/{line:.3}/{:.1}mm", arm * 1e3)
+                })
+                .collect();
+            println!("fibres {label}: {}", fibres.join(" "));
+            println!("moments {label}: {:.4?} N·m", elbow.body_moments_now()?);
+            Ok(())
         };
         // `SOLVER_SAMPLE_SETTLE=N:DT` holds each balance still for N more
         // solves of DT seconds first, so that the fibres' shortening and the
         // tissue's viscous branches die away (a hold, not the end of a
         // move); the moment after each is printed.
-        let settle: Option<(usize, f64)> = match std::env::var("SOLVER_SAMPLE_SETTLE") {
-            Ok(text) => {
-                let (n, dt) = text
-                    .split_once(':')
-                    .ok_or("SOLVER_SAMPLE_SETTLE=SOLVES:SECONDS")?;
-                Some((n.parse()?, dt.parse()?))
-            }
-            Err(_) => None,
-        };
+        let settle = sample_settle()?;
         let hold = |label: &str, elbow: &mut TissueElbow, activations: &[f64]| -> TestResult {
             if let Some((solves, step)) = settle {
                 let (moment, _) = elbow.moment_and_pulls_now();
@@ -329,10 +359,49 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
                     println!("settling {label} {solve}/{solves}: bodies' moment {moment:.4} N·m");
                 }
             }
-            print_moment(label, elbow, activations);
-            Ok(())
+            print_moment(label, elbow, activations)
         };
-        hold("x1", &mut elbow, &frame.activations)?;
+        // Tissue round T28: `SOLVER_SAMPLE_ACTIVATIONS=A1,A2,…` (one per
+        // body) holds these activations in place of the curl's.
+        let base: Vec<f64> = match std::env::var("SOLVER_SAMPLE_ACTIVATIONS") {
+            Ok(text) => {
+                let given: Vec<f64> = text
+                    .split(',')
+                    .map(|s| s.trim().parse::<f64>())
+                    .collect::<Result<_, _>>()?;
+                if given.len() != frame.activations.len() {
+                    return Err(format!(
+                        "SOLVER_SAMPLE_ACTIVATIONS: {} activations for {} bodies",
+                        given.len(),
+                        frame.activations.len()
+                    )
+                    .into());
+                }
+                elbow.bring(degrees.to_radians(), &given, 0.005)?;
+                given
+            }
+            Err(_) => frame.activations.clone(),
+        };
+        hold("x1", &mut elbow, &base)?;
+        // Tissue round T28: `SOLVER_SAMPLE_PROBE=D` raises each body's
+        // activation by D in turn from the held one, holds it as above, and
+        // prints the moment: each body's share of the moment per unit of
+        // activation, beside its line muscle's.
+        if let Some(delta) = std::env::var("SOLVER_SAMPLE_PROBE")
+            .ok()
+            .map(|text| text.parse::<f64>())
+            .transpose()?
+        {
+            let names: Vec<String> = elbow.bodies.bodies.iter().map(|b| b.name.clone()).collect();
+            for (index, name) in names.iter().enumerate() {
+                let mut probed = base.clone();
+                probed[index] = (probed[index] + delta).min(1.0);
+                elbow.bring(degrees.to_radians(), &probed, 0.005)?;
+                hold(&format!("probe {name}"), &mut elbow, &probed)?;
+            }
+            elbow.bring(degrees.to_radians(), &base, 0.005)?;
+            hold("x1 again", &mut elbow, &base)?;
+        }
         let scales: Vec<f64> = match std::env::var("SOLVER_SAMPLE_SCALES") {
             Ok(text) => text
                 .split(',')
@@ -342,11 +411,40 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         };
         let mut work = work;
         for scale in scales {
-            let scaled: Vec<f64> = frame.activations.iter().map(|a| a * scale).collect();
+            let scaled: Vec<f64> = base.iter().map(|a| (a * scale).min(1.0)).collect();
             elbow.bring(degrees.to_radians(), &scaled, 0.005)?;
             hold(&format!("x{scale}"), &mut elbow, &scaled)?;
             work = report_work(&work, &format!("scale {scale}"));
         }
+        print_energy(&elbow, stored_before)?;
+        return Ok(());
+    }
+
+    // Tissue round T28: `SOLVER_SAMPLE=replay:FROM:TO` drives the bodies
+    // along a stretch of the recording's own path: from the first balance
+    // the elbow and the forearm are brought to the recording's pose at FROM
+    // with its activations there (as the move sample), then placed at its
+    // pose and activations every 5 ms from FROM to TO, each linearly
+    // between the recording's frames, one solve of 5 ms each. No controller
+    // and no skeleton dynamics: the tissue alone, with the curl's history
+    // over the stretch. The bodies' moment is printed beside the
+    // recording's at every frame; `SOLVER_SAMPLE_SETTLE=N:DT` then holds
+    // the last pose still for N more solves of DT seconds, the moment after
+    // each printed.
+    if let Some(sample) = std::env::var("SOLVER_SAMPLE")
+        .ok()
+        .and_then(|text| text.strip_prefix("replay:").map(str::to_owned))
+    {
+        let (from, to) = sample
+            .split_once(':')
+            .ok_or("SOLVER_SAMPLE=replay:FROM:TO")?;
+        let (from, to): (f64, f64) = (from.parse()?, to.parse()?);
+        let recording = match std::env::var("SOLVER_SAMPLE_RECORDING") {
+            Ok(file) => Recording::from_bytes(&std::fs::read(file)?)?,
+            Err(_) => Recording::from_bytes(RECORDED_CURL)?,
+        };
+        let stored_before = replay(&mut elbow, &recording, from, to, work)?;
+        print_energy(&elbow, stored_before)?;
         return Ok(());
     }
 
@@ -408,6 +506,140 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     print_interfaces(&elbow)?;
     print_multigrid_log();
     // The energy ledger, when `TISSUE_PATH` names `ledger`.
+    common::solver::write_ledger(&elbow.bodies.tissue)?;
+    Ok(())
+}
+
+/// `SOLVER_SAMPLE_SETTLE=N:DT`, as `N` and `DT`, or `None` when unset.
+fn sample_settle() -> Result<Option<(usize, f64)>, Box<dyn Error>> {
+    match std::env::var("SOLVER_SAMPLE_SETTLE") {
+        Ok(text) => {
+            let (n, dt) = text
+                .split_once(':')
+                .ok_or("SOLVER_SAMPLE_SETTLE=SOLVES:SECONDS")?;
+            Ok(Some((n.parse()?, dt.parse()?)))
+        }
+        Err(_) => Ok(None),
+    }
+}
+
+/// The recording's pose (elbow, and forearm's rotation when it has one) and
+/// activations at `time`, linearly between its frames.
+fn recorded_at(recording: &Recording, time: f64) -> Result<(Vec<f64>, Vec<f64>), Box<dyn Error>> {
+    let frames = &recording.frames;
+    let after = frames
+        .iter()
+        .position(|frame| frame.time >= time - 1e-9)
+        .ok_or("the recording ends before the time asked for")?;
+    let b = &frames[after];
+    let Some(a) = after.checked_sub(1).map(|i| &frames[i]) else {
+        return Ok((b.q.clone(), b.activations.clone()));
+    };
+    let share = ((time - a.time) / (b.time - a.time)).clamp(0.0, 1.0);
+    let blend = |x: &[f64], y: &[f64]| -> Vec<f64> {
+        x.iter().zip(y).map(|(u, v)| u + (v - u) * share).collect()
+    };
+    Ok((blend(&a.q, &b.q), blend(&a.activations, &b.activations)))
+}
+
+/// Tissue round T28's replay (`SOLVER_SAMPLE=replay:FROM:TO`, see the
+/// test): the bodies driven along the recording's pose and activations.
+fn replay(
+    elbow: &mut TissueElbow,
+    recording: &Recording,
+    from: f64,
+    to: f64,
+    work: Counts,
+) -> Result<f64, Box<dyn std::error::Error>> {
+    const STEP: f64 = 0.005;
+    let names = elbow.coordinate_names();
+    let column = |name: &str| recording.header.coordinates.iter().position(|c| c == name);
+    let elbow_column = column(&names[elbow.elbow_coordinate()]).ok_or("no elbow in the recording")?;
+    let forearm_column = column("forearm_pronation");
+    let set_forearm = |elbow: &mut TissueElbow, pose: &[f64]| {
+        if let (Some(column), Some(state)) = (forearm_column, elbow.forearm.as_mut()) {
+            *state = [pose[column], 0.0];
+        }
+    };
+    let (pose, activations) = recorded_at(recording, from)?;
+    set_forearm(elbow, &pose);
+    let phase = Instant::now();
+    elbow.bring(pose[elbow_column], &activations, STEP)?;
+    println!(
+        "replay: brought to the recording's pose at {from:.3} s ({:.3}°) in {:.1} s ({} solves)",
+        pose[elbow_column].to_degrees(),
+        phase.elapsed().as_secs_f64(),
+        elbow.solves
+    );
+    let work = report_work(&work, "replay-bring");
+    // The account and the ledger from here: the replayed stretch alone.
+    elbow.account = Default::default();
+    if let Some(ledger) = elbow.bodies.tissue.ledger.as_mut() {
+        ledger.clear();
+    }
+    let stored_before = elbow.stored_energy()?;
+    let steps = ((to - from) / STEP).round() as usize;
+    let phase = Instant::now();
+    for step in 1..=steps {
+        let time = from + step as f64 * STEP;
+        let (pose, activations) = recorded_at(recording, time)?;
+        set_forearm(elbow, &pose);
+        elbow.place(pose[elbow_column], &activations, STEP)?;
+        // At the recording's frames, the bodies' moment beside the curl's.
+        if let Some(frame) = recording
+            .frames
+            .iter()
+            .find(|frame| (frame.time - time).abs() < 0.5 * STEP)
+        {
+            let (moment, pulls) = elbow.moment_and_pulls_now();
+            let (line_moment, _) = elbow.line_moment_and_pulls_now()?;
+            let contact = elbow
+                .load
+                .as_ref()
+                .map_or(0.0, |load| load.contact_joint_forces[elbow.elbow_coordinate()]);
+            println!(
+                "replay {time:.3} s: elbow {:.4}°, bodies' moment {moment:.4} N·m (the curl's \
+                 {:.4}; contact with bone {contact:.4}), lines {line_moment:.4} N·m, pulls \
+                 {pulls:.2?} N (the curl's {:.2?})",
+                elbow.q.to_degrees(),
+                frame.joint_forces[elbow_column],
+                frame.pulls
+            );
+        }
+    }
+    println!(
+        "replayed {from:.3}–{to:.3} s in {:.1} s ({steps} solves)",
+        phase.elapsed().as_secs_f64()
+    );
+    let work = report_work(&work, "replay");
+    if let Some((solves, dt)) = sample_settle()? {
+        let (pose, activations) = recorded_at(recording, to)?;
+        for solve in 1..=solves {
+            elbow.place(pose[elbow_column], &activations, dt)?;
+            let (moment, pulls) = elbow.moment_and_pulls_now();
+            println!(
+                "replay held {solve}/{solves} ({:.3} s after): bodies' moment {moment:.4} N·m, \
+                 pulls {pulls:.2?} N",
+                solve as f64 * dt
+            );
+        }
+        report_work(&work, "replay-hold");
+    }
+    Ok(stored_before)
+}
+
+/// Tissue round T28: the samples' account of work since the first balance
+/// (the fibres' work and the stored energy's gain, as the curl prints
+/// them; placed by hand, the skeleton's share is the bones' work in the
+/// ledger), and the tissue's energy ledger when `TISSUE_PATH` names
+/// `ledger`.
+fn print_energy(elbow: &TissueElbow, stored_before: f64) -> TestResult {
+    let stored = elbow.stored_energy()? - stored_before;
+    println!(
+        "sample account: the active fibres delivered {:.4} J; the passive structures and \
+         contacts gained {stored:.4} J; the bodies did {:.4} J on the skeleton",
+        elbow.account.fibres, elbow.account.on_skeleton
+    );
     common::solver::write_ledger(&elbow.bodies.tissue)?;
     Ok(())
 }

@@ -4176,3 +4176,13 @@ Quoted in `solving/back-ends.md` ("Checking the card's work", the switch table, 
 Not quoted in the book (report only): the exact fills (V1 section 3), pending the owner's decision on K3.
 
 **Not yet pinned:** no chapter-number test pins any of these.
+
+## T28 — why the curl holds with high flexor activation; the energy term (`reports/t28-motion-hold-and-energy.md`)
+
+Quoted in `arm/whole-arm-3d.md` ("What it shows": the bodies pull less, the like-for-like bullet and its sub-bullet), `tissue/muscle-3d.md` ("Check against measurement"), `muscle/load-sharing.md` (the tissue curl's activations, the T28 bullet). W11's quote fixes made in the same chapters (`reports/book-w11.md`).
+- Held still at 110°, the curl's activations at 1.70 s, settled 12 × 50 ms: bodies 6.348 N·m, lines 25.680, shortfall −19.332 (unsettled 2.31); ×0.05 −2.078 / 1.180; ×0.6 3.392 / 15.364; ×0.8 5.099 / 20.522; ×1.15 8.229 / 29.549; the curl's hold 6.64 N·m and estimate −19.0: T28 section 1.
+- Replayed 0.85–1.70 s: 6.211 / 5.905 (0.90 s), 5.120 / 4.954 (1.00 s), 6.626 / 6.565 (1.20 s), 6.652 / 6.641 N·m (1.70 s); brachialis 171.9 against 165.9 N: T28 section 1.
+- 90° against 110°, same activations: bodies 11.495 / 6.348 (0.552), lines 27.909 / 25.680 (0.920), `freylaw2012` 60.3 ± 12.6 / 56.4 ± 14.0 (0.935, men); scale for 7.2 N·m 0.615 / 1.068; brachialis 0.364 / 0.632: T28 section 2.
+- By body at 110° (body / line, N·m): biceps 2.046 / 6.461, brachialis 2.159 / 12.146, brachioradialis 3.317 / 5.942; at 90° 3.598 / 8.242, 5.193 / 13.084, 3.736 / 5.508; brachialis lever 20.8 and 11.2 mm (lines 26.8, 28.2); relaxed brachialis at 110° 105.6 N, −1.659 N·m (90°: 15.8 N, −0.004); all relaxed −2.078 and +0.090: T28 section 3.
+- Alone, 8 mm: brachialis 110° active 5.182 N·m, 208.9 N, 24.8 mm; relaxed +0.097, 5.6 N; 90° 6.460, 269.4 N, 24.0 mm; biceps long 110° 2.590, 88.8 N, 29.2 mm; 90° 4.480, 125.6 N, 35.7 mm: T28 section 3.
+- Energy, move to 110° (force / measured law): term +0.677 / +0.764 J; contact numerical 0.306 / 0.727; ΔC 0.302 / 0.012. Replays (force / measured): 0–0.85 s +0.844 / +0.598 J, 0.85–1.70 s +0.174 / +0.048 J; fibres − ledger muscles +0.523 / +0.204 and −0.059 / −0.174 J: T28 section 4.
