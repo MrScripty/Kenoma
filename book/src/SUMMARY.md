@@ -31,6 +31,7 @@
 - [How a fibre makes force: length](muscle/force-length.md)
 - [How a fibre makes force: speed](muscle/force-velocity.md)
 - [Switching a muscle on and off](muscle/activation.md)
+- [Measured activation: how hard the elbow flexors work](muscle/measured-activation.md)
 - [The fibre as a force generator](muscle/hill-model.md)
 - [Fibres at an angle](muscle/pennation.md)
 - [Stage 1: a muscle straight onto bone](muscle/muscle-on-bone.md)
