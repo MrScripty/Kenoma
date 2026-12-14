@@ -1,0 +1,7 @@
+# Compute Sanitizer for the V1 check (`sanitize.sh`), pinned to the CUDA 13.2
+# release the back end's libraries come from (`tools/cuda/requirements-13.2.txt`;
+# the local driver, 595.84, supports CUDA 13.2) and to NVIDIA's wheel on PyPI.
+# `uv pip` refuses a wheel whose SHA-256 digest differs (`--require-hashes`).
+# Licence: NVIDIA proprietary (CUDA Toolkit EULA); a development tool run
+# offline, installed outside git, never copied into it.
+nvidia-cuda-sanitizer-api==13.2.87 --hash=sha256:bf5a3a9264b8f4bb329893e285350af6a9570a773027df65decba17ac8fa9bab
