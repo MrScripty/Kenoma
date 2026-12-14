@@ -5283,3 +5283,36 @@ Report: `reports/t26-tendon-force-and-cut-cubes.md`. Branch from `feature/accura
   - Plans: `book-pass-numbers.md` "T26"; roadmap.
   - The recording `models/arm/recordings/elbow-curl.kenrun`.
   - Sources (`reference/sources/t26.toml`): `herzog2019-series`, `epstein2006-series`, `scott-loeb-1995`, `oda2015-aponeurosis`, `zuurbier1994`, `wren2001`, `de-prenter-2017`, `garhuom2022`, `schillinger2013-fcm-review`, `burman2025-acta`.
+
+## 2026-12-13 — Tissue round T27: the tendon tissue's own stiffness from measurement (built on both back ends, off); the held 90° pose measured
+
+Report: `reports/t27-tendon-modulus.md`. Branch from `feature/accurate-arm-baseline` at `2cbc6684` (T26), with `1cb683ae` merged (the same tree). 45 W; the machine was shared (load 3–64; another repository's programs on the card in some runs); cargo `-j 2`, `nice -n 10`, each run capped. No whole curl was run.
+
+- **Research** (one helper). No in vitro human elbow flexor tendon and no fresh human aponeurosis exist.
+  - The like-for-like tissue is `loren1995`'s five wrist tendons: linear modulus 541–1021 MPa (mean 785.6), with peak force inside the toe.
+  - The in vivo distal biceps is 811 MPa (men) and 935 MPa (women), upper bounds (`smart2022-thesis`). No sex difference has been found. One law serves tendon and aponeurosis (`muramatsu2001`; `shan2019` was embalmed).
+  - 175 rows in `d_t27_tendon_stress_strain.csv`; cohorts in `subjects/t27.toml`.
+- **The law** (`ToeLinearTendon`, `DeviceFibreLaw::ToeLinearTendon`, CUDA kind 3 `FIBRE_TOE_LINEAR`): an exponential toe, then a straight line of slope E; no force or area in it.
+  - E is 785.6 MPa (measured). The toe ends at 2.617 % with shape 4.511 (derived, `tools/research/t27/fit_toe.py`). The tissue spec and register carry the three constants.
+  - `BodySettings::tendon_law` (`TendonTissueLaw::{Force, Measured, MeasuredInternal}`, `TISSUE_TENDON_LAW`): `Force` stays the default.
+  - The Prony branches follow it, being scaled copies of the brick's law. The per-station force stays for the stress against `loren1995` and for the old law.
+  - Tests: three in `fibre.rs`, one in `tissue_arm.rs`, one in `tissue_muscles.rs`, and the card against the CPU in `tissue_cuda_bricks.rs` (relative differences ≤ 2.8 × 10⁻¹⁶). All pass.
+- **Samples** (the card; `SOLVER_SAMPLE_RECORDING`, `SOLVER_SAMPLE_SCALES` and `SOLVER_SAMPLE_SETTLE` added to the move sample).
+  - Held still at 90°, the brachialis activation for Naito's 7.2 N·m is 0.388 (old rule), 0.387 (default), 0.396 (measured law) and 0.388 (measured, internal only), against 0.36 ± 0.14 measured. So the curls' hold activations are not the bodies' static strength.
+  - In the parting stretch the measured law changes the bodies' moment by −2.8 % at 88° and +3.8 % at 103°.
+  - Two first tries failed and are recorded: the 1.7 s activations applied from 12° did not converge, and unsettled holds misled.
+- **Cost.** Three interleaved pairs on each back end; every count and step 12's state repeat within each side.
+  - The 12 steps take 1.052 of the iterations, and 0.955 (card) and 0.982 (CPU) of the factorisations.
+  - The turn to 20° takes 0.65–0.69 of the iterations; the moves take 0.76–0.88.
+  - Diagnostic: 28 of 363 checks flagged (T26 37 of 411); ECRL brick 235 is no longer among the top bricks.
+- **Measured tests, both laws.** All pass under both, with no regression: Ettema's ECRB levers are the same, Murray's triceps moves ≤ 0.3 mm, and Herbert's fibre angles move ≤ 0.1°. Bodies alone: brachialis −2 to −6 %, biceps long +15 to +18 % (nearer its line).
+- **Not the default.** It is better founded and regresses no measured test, but it changes the curl. **Lead's question:** re-record the curl with it?
+- **Checks (13–14 December):**
+  - Workspace tests: without `cuda` 1,622 / 82 / 162; with `cuda` and `KENOMA_SOLVER=cuda` 1,637 / 82 / 162. The 82 failures are the same by name both ways and all are the base's; the six new tests pass.
+  - Clippy is clean both ways.
+  - `arm_builder --check` and `--volume --check` pass; `sources.py check` reports 2,705 ok.
+  - The book built (the base's three warnings); labcheck: 113 checked, 0 failed.
+- **Records:**
+  - Book: `interfaces/tendon-volumes.md`, `solving/efficiency.md`, `arm/whole-arm-3d.md`, `tissue/muscle-3d.md`, `muscle/load-sharing.md`.
+  - Plans: `book-pass-numbers.md` "T27"; roadmap.
+  - Sources (`reference/sources/t27.toml`): `smart2017-thesis`, `arefin2015-thesis`, `lizu2015-thesis`, `smart2022-thesis`, `svensson2012`, `haraldsson2005`, `herbert2016`, `abramowitch2010`, `hohmann2019`, `carlson1993`, `lewis1997`, `hansen2006`, `muramatsu2001`.

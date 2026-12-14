@@ -10,7 +10,27 @@ Tissue round T27 ran on 13 December 2026, on branch `worktree-agent-aa96080941c4
 
 ## Summary
 
-SUMMARY
+- **The research** (section 1).
+  - No human elbow flexor tendon has been tested in vitro, and no fresh human aponeurosis.
+  - The like-for-like tissue is five fresh human wrist tendons tested at their own muscles' peak force (`loren1995`): linear modulus 541–1021 MPa, and peak force lies in the toe.
+  - The in vivo distal biceps's modulus is 811 MPa in men and 935 MPa in women (`smart2022-thesis`).
+  - No sex difference in modulus has been found.
+  - 13 sources registered; 175 data rows with n, sex, age and method.
+- **The law** (section 2). `ToeLinearTendon`: an exponential toe, then a straight line of slope E.
+  - E is 785.6 MPa, measured. The toe ends at 2.617 % strain with shape 4.511, derived: it passes through each tendon's measured stress, strain and slope at peak force.
+  - No force and no area enter it, so every tendon cube has the tissue's stiffness.
+  - It runs on both back ends; the card's form matches the CPU's to 3 × 10⁻¹⁶, Prony branches included.
+  - The switch is `BodySettings::tendon_law` / `TISSUE_TENDON_LAW=force|measured|measured-internal`; `force`, the law before, stays the default.
+  - T26's force by station is kept for the stress against `loren1995` and for the old law.
+- **Accuracy without a whole curl** (section 3, measured).
+  - **Held still at 90°**, every law gives Naito's 7.2 N·m at a brachialis activation of 0.39–0.40, against the measured 0.36 ± 0.14 (`naito1998`). The curls' high hold activations (0.63 and 0.83) are not the bodies' static strength.
+  - **In the stretch where T26's curls part**, the measured law moves the bodies' moment by −2.8 % at 88° and +3.8 % at 103°.
+- **Cost** (section 4, measured, counts).
+  - The 12 steps take 1.05 of the iterations and 0.96–0.98 of the factorisations on both back ends. The turn to 20° takes 0.65–0.69, and the large moves 0.76–0.88.
+  - The consistency diagnostic flags 28 of 363 checks (9.0 % → 7.7 %), and ECRL's brick 235 is no longer singled out.
+- **Tests** (section 5). No measured test regresses like for like: ECRB's lever (Ettema), the triceps's lever (Murray), the brachialis's fibre angles (Herbert). Bodies alone change by 2–18 % against their lines; the long head of biceps comes nearer its line.
+- **Not made the default.** It is better founded and regresses nothing measured, but it changes the curl. Re-recording the curl is the lead's call (section 6).
+- **Checks** (section 8). The workspace's tests fail as before: 82 failures, the same by name on both back ends, with every new test passing. Clippy is clean, the builders' checks pass, and the book and its laboratories build.
 
 ## 1. What the research says
 
@@ -53,7 +73,7 @@ What follows from it:
 
 The toe's slope E e^{k(ε/ε_t − 1)} meets E at ε_t, so stress and slope are continuous; the stored energy is the exact integral. The strain is ε = λρ − 1, where λ is the brick's stretch along its fibres and ρ the line tendon's normalised length at the built pose, as the old law used it. It has no force and no area in it: **its stiffness is the tissue's**.
 
-**The values** (`models/arm/tissue-spec.toml`, `register/tissue.toml`; `tools/research/t27/fit_toe.py`, output in section 1's sources):
+**The values** (`models/arm/tissue-spec.toml`, `register/tissue.toml`; `tools/research/t27/fit_toe.py`, which reads the rows of `d_t27_tendon_stress_strain.csv`):
 
 - `tendon_modulus` 785.6 MPa: measured, the mean of `loren1995`'s five linear moduli.
 - `tendon_toe_strain` 2.617 % and `tendon_toe_shape` 4.511: derived. For each tendon, ε_t and k are the two numbers that put the law through its measured stress and strain at P0 with its measured tangent modulus there; the defaults are the five tendons' means. The fitted laws give the strains at 25 % and 50 % of P0 read from the source's Fig. 1 within 0.34 % strain.
@@ -255,4 +275,22 @@ B = the default (`TISSUE_TENDON_LAW=force`), A = the measured law, the same bina
 - **The curls' hold activation** is a moving-arm effect, measured here only indirectly. A body driven alone along the curl's path and activations, under each law, would isolate it (T26 section 8.1's proposal).
 - **ECRL's brick 235** is no longer singled out by the diagnostic under the measured law. Its geometry, a body thinner than the measured tendon, is unchanged.
 
-MEASUREMENTS
+## 8. Checks
+
+All on 13–14 December, after `1cb683ae` was merged (the same tree as the base). Each run used the `measure` profile and cargo `-j 2`.
+
+- **Workspace, no `cuda` feature** (`biomech/parallel`, `--no-fail-fast`, `--test-threads=4`): **1,622 passed, 82 failed, 162 ignored** (`target/t27/ws-off.log`, failures by name in `ws-off.log.failed`).
+  - T26 had 1,618 / 82 / 162 before its cap test was removed. This round adds five tests, and all pass: three in `fibre.rs`, one in `tissue_arm.rs`, one in `tissue_muscles.rs`.
+  - The 82 failures are the base's. None reads the tendon law, whose default is unchanged. In `tissue_muscles` the one failure is the long-standing `a_muscle_held_at_both_ends…`; in the `biomech_arm` lib it is `tissue_fat_pads…the_nine_donors_volume…`.
+- **Workspace with `cuda`** (`biomech/parallel,biomech/cuda,kenoma_desktop/cuda`, `KENOMA_SOLVER=cuda`, the main checkout's CUDA 13.2): **1,637 passed, 82 failed, 162 ignored**.
+  - The failures are the same 82 by name.
+  - The new GPU comparison test passes.
+  - Other users of the card at the start and end: another repository's `voxel_live` and a 33 MiB Python process (`ws-cuda.gpu`).
+- **Clippy `-D warnings`**, all targets: the workspace without features, and `biomech`, `biomech_cuda`, `biomech_arm`, `kenoma_desktop` with the cuda features. Both clean, after the new unit test was changed from `expect` to `?`.
+- **Builds and data.**
+  - `arm_builder --check` and `--volume --check` pass, with the three constants in both definitions.
+  - `python3 tools/book/sources.py check`: 2,705 sources ok.
+- **The book and its laboratories.**
+  - `./book/build.sh` built with the base's three warnings, using the main checkout's `.tools/cargo/bin` for `wasm-bindgen`.
+  - `node tools/labcheck/labcheck.mjs`: 113 laboratories checked, 0 failed.
+- **Disk.** Free space fell from about 95 GB to 29 GB during the round, mostly from another repository's work. The round's scratch was cleared: its state dumps, and the `dev` profile left by clippy. `target/measure` (36 GB) is kept for a curl if the lead wants one.

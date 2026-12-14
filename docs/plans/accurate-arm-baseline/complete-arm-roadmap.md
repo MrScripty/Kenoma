@@ -661,3 +661,15 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - Next: the ghost penalty on cut cubes' faces (both back ends; a lane of its own); the ECRL's tendon of
       insertion (95.8 MPa, the atlas body thinner than the measured tendon); the sliding interfaces, now the
       most frequent cause of the diagnostic's flags.
+- The tendon tissue's own stiffness, from measurement (tissue round T27, `reports/t27-tendon-modulus.md`):
+    - `ToeLinearTendon`, a toe then a line of slope E = 785.6 MPa (toe end 2.617 %, shape 4.511), from five
+      fresh human wrist tendons at their muscles' peak force (`loren1995`); no force or area in it. Both back
+      ends, the card bit-close to the CPU; behind `BodySettings::tendon_law` (`TISSUE_TENDON_LAW`), off.
+    - Held still at 90°, every law gives Naito's 7.2 N·m at brachialis 0.39–0.40 (measured 0.36 ± 0.14): the
+      curls' high hold activations are not the bodies' static strength. In the parting stretch the measured law
+      moves the bodies' moment by −2.8 % (88°) and +3.8 % (103°).
+    - The 12 steps cost about the same (1.05 of the iterations, 0.96–0.98 of the factorisations), the turn and
+      large moves 0.65–0.88; the diagnostic flags 7.7 % (was 9.0 %), and ECRL's brick 235 is no longer singled
+      out. No measured single-muscle test regresses.
+    - **Lead's question:** re-record the curl with the measured law as the default? Next either way: a body
+      driven alone along the curl's path and activations, to find why the moving arm needs the higher hold.
