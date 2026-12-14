@@ -217,6 +217,10 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             // Tissue round T29: `TISSUE_FASCIA=sleeve,septa,forearm,lacertus,
             // all,none` (tissue round 18's parts).
             fascia: common::fascia(BodySettings::with_spacing(spacing).fascia)?,
+            // Tissue round T29: `TISSUE_ORIGIN_REACH=on|off`.
+            bind_reach_origins: common::bind_reach_origins(
+                BodySettings::with_spacing(spacing).bind_reach_origins,
+            )?,
             ..BodySettings::with_spacing(spacing)
         },
         // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).
@@ -249,6 +253,21 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     elbow.give_tissue_damping(&common::solver::tissue_damping()?)?;
     elbow.balance_cap = common::solver::balance_cap()?;
     println!("built in {:.1} s", started.elapsed().as_secs_f64());
+    // Tissue round T29: the nodes each body has bound, by link.
+    for (index, info) in elbow.bodies.bodies.iter().enumerate() {
+        if let Some(body) = elbow.bodies.tissue.body(index) {
+            let mut by_link = std::collections::BTreeMap::<usize, usize>::new();
+            for attachment in &body.attachments {
+                *by_link.entry(attachment.link).or_default() += 1;
+            }
+            println!(
+                "bound {}: {} of {} nodes, by link {by_link:?}",
+                info.name,
+                body.attachments.len(),
+                body.solid.node_count()
+            );
+        }
+    }
     let work = counters::snapshot();
 
     // The first balance from the shapes as built (issue I46: the builder

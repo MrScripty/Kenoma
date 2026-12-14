@@ -57,6 +57,20 @@ pub fn bind_reach(default: Option<f64>) -> (Option<f64>, bool) {
     }
 }
 
+/// Tissue round T29's toggle `TISSUE_ORIGIN_REACH`
+/// (`BodySettings::bind_reach_origins`): `on` holds every origin on bone
+/// only at the corners within the bind reach of its footprint's surface,
+/// `off` through every corner of the cubes chosen (the rule before).
+/// Unset, `default` stands.
+pub fn bind_reach_origins(default: bool) -> Result<bool, Box<dyn Error>> {
+    match std::env::var("TISSUE_ORIGIN_REACH").as_deref() {
+        Ok("on") => Ok(true),
+        Ok("off") => Ok(false),
+        Ok(text) => Err(format!("TISSUE_ORIGIN_REACH: `{text}` is neither on nor off").into()),
+        Err(_) => Ok(default),
+    }
+}
+
 /// Tissue round 18's toggle `TISSUE_FASCIA` (`BodySettings::fascia`): the
 /// parts of the fascia built as membranes, `sleeve`, `septa`, `forearm`,
 /// `lacertus`, `all` or `none` (`biomech_arm::tissue_fascia::FasciaParts`).

@@ -328,6 +328,13 @@ pub struct BodySettings {
     /// With [`Self::bind_reach`], whether it applies to every insertion on
     /// bone, marked or not (a measurement's choice; off by default).
     pub bind_reach_everywhere: bool,
+    /// Tissue round T29: with [`Self::bind_reach`], whether it applies to
+    /// every origin on bone too, fleshy or tendinous, so that the bone
+    /// holds a muscle at the surface where it arises rather than through
+    /// the whole of each cube that holds a piece of it, as tissue round 17
+    /// did for brachialis's insertion. Off in [`Self::with_spacing`] (the
+    /// rule before); `TISSUE_ORIGIN_REACH=on` in the measurements.
+    pub bind_reach_origins: bool,
     /// Tissue round 18: the deep fascia, the septa and the bicipital
     /// aponeurosis as membranes on nodes of their own
     /// ([`crate::tissue_fascia`]), built only when every body of the
@@ -507,6 +514,7 @@ impl BodySettings {
             bind_by_area: None,
             bind_reach: Some(ENTHESIS_REACH),
             bind_reach_everywhere: false,
+            bind_reach_origins: false,
             fascia: crate::tissue_fascia::DEFAULT_PARTS,
             own_cube_edges: true,
             filler: true,
@@ -1094,8 +1102,10 @@ impl MuscleBody {
             }
         };
         // The reach applies to an insertion's tendon held at its enthesis
-        // (tissue round 17); a fleshy origin is held over its whole area.
-        let origin = bind(&muscle.origin, false);
+        // (tissue round 17); a fleshy origin is held over its whole area,
+        // through every corner of the cubes chosen, unless the settings
+        // hold origins at their surface too (tissue round T29).
+        let origin = bind(&muscle.origin, settings.bind_reach_origins);
         let insertion = bind(
             &muscle.insertion,
             muscle.insertion.enthesis || settings.bind_reach_everywhere,

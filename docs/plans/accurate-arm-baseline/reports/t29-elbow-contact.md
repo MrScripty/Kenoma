@@ -39,3 +39,57 @@ What presses on brachialis at 110° (measured, newtons on its nodes):
 
 - **Pronator teres is what presses on brachialis**: 173.5 N while it pulls its own insertion with only 30.1 N, and nearly relaxed 110.6 N, which is the relaxed push T28 found (brachialis's ulnar binding takes 102.8 N; T28's 105.6 N). Pronator teres passes the force to its own binding on the humerus (188.9 N there, −3.05 N·m), so it acts as a strut held at its bound origin, not as a cord (a cord wrapped over brachialis with 30 N of tension could press with at most twice that).
 - Brachioradialis presses less (59.3 + 21.4 N) and biceps 25.1 N; the fascia's sleeve 4.7 N and the filler's tethers under 0.5 N.
+
+### 1.3 One contact left out at a time (measured, 110°, settled, the curl's hold activations)
+
+Each job builds the whole arm without the named contact (and its law) from the start and moves it to 110° as base110 (jobs `jobs-drops.txt`). Bodies' moments in N·m; levers are moment over pull (derived).
+
+| Left out | All bodies | brachialis: moment; pull; lever | biceps (both heads) | brachioradialis | pronator teres | triceps (3 heads) | What presses on brachialis then |
+|---|---|---|---|---|---|---|---|
+| nothing (base110) | **6.348** | 2.159; 192.0 N; **11.2 mm** | 2.046 | 3.317 | +0.027 | −0.761 | PT 173.5 N, BR 59.3 + 21.4 N, biceps 25.1 N |
+| pronator teres–brachialis | 7.405 (+1.06) | **4.662; 188.0 N; 24.8 mm** | 2.249 | 3.239 | **−1.289** | −1.043 | BR 56.4 + 23.1 N, biceps 26.4 N; PT presses the ulna with 49.7 N |
+| brachioradialis–brachialis | 7.819 (+1.47) | 3.000; 186.2 N; 16.1 mm | 2.188 | 3.983 | −0.213 | −0.752 | PT 126.1 N |
+| biceps (both heads)–brachialis | 6.596 (+0.25) | 2.251; 191.6 N; 11.7 mm | 2.223 | 3.312 | +0.038 | −0.795 | PT 170.3 N, BR 51.8 N |
+
+- **Left free of pronator teres, brachialis gets its lever back**: 24.8 mm, its value alone (T28: 24.8 mm) and inside the measured 26 ± 3 mm (`murray2000`). But pronator teres then sinks into it and behind the elbow's axis (−1.29 N·m, against its line's +0.50 N·m; issue I38's wrong sign), pressing on the ulna, so the arm gains only 1.06 N·m. Leaving the contact out is a diagnosis, not a fix: pronator teres does lie on brachialis in the cubital fossa (`gray1918`).
+- Nearly relaxed without that contact the hold did not balance (`NotConverged`, 0.68 N left after 400 iterations); that job's relaxed figures are missing.
+- **Brachioradialis** takes less: without its contact brachialis gives 3.00 N·m (16.1 mm), brachioradialis gains 0.67 N·m, and pronator teres still presses with 126 N. Nearly relaxed the arm still gives −1.77 N·m (base −2.08) with pronator teres pressing brachialis with 108.2 N.
+- **Biceps's contact with brachialis takes almost nothing** (+0.25 N·m in all; biceps itself +0.18). So biceps's short lever is not brachialis pressing on it (section 2).
+
+### 1.4 Why pronator teres is a strut: its origin is bound through whole cubes (measured, derived)
+
+- **The bound origin.** Pronator teres's humeral origin (the builder's rule: the area within the contact reach of the humerus, less what lies nearer the insertion than the line's fibre length) is 64 vertices, 418 mm², from 7 mm below to 25 mm above the elbow's centre (median 11.4 mm above; `tools/research/t29/pronator_origin.py`). Of pronator teres's vertices, 33 lie within 3 mm of brachialis as built, several of them bound, 5 to 17 mm up.
+- **How an origin is bound.** An insertion marked as held at its enthesis (brachialis's, tissue round 17) binds only the cube corners within half a cube edge of its footprint. Every origin binds **all eight corners of every cube** that holds one of its vertices (`tissue_arm.rs`: "a fleshy origin is held over its whole area"). On 8 mm cubes that holds the body rigidly up to a cube and more below its surface. Counted at build (measured, the `bound` lines of `solver_cost.rs`):
+
+| Body | Bound at its origin, whole cubes (the default) | At the footprint's surface (half an edge; `TISSUE_ORIGIN_REACH=on`) | Body's nodes |
+|---|---|---|---|
+| pronator teres | 39 | 11 | 378 |
+| brachialis | 200 | 56 | 1000 |
+| brachioradialis | 38 | 10 | 690 |
+| ECRL | 50 | 11 | 523 |
+| triceps, medial head | 186 | 33 | 594 |
+| triceps, lateral head | 110 | 33 | 871 |
+| triceps, long head (scapula) | 45 | 8 | 923 |
+| biceps, long head (scapula) | 8 | 2 | 749 |
+| biceps, short head (scapula) | 16 | 1 | 589 |
+
+- A tenth of pronator teres (39 of 378 nodes, about its proximal third, in a body about 20 mm thick) moves with the humerus. As the elbow closes and brachialis thickens, the rigid part cannot give, so it props brachialis with 173.5 N; its pull on the radius (30 N) does not set that force. Tissue round 17 found the same fault at brachialis's insertion: binding whole cubes cost brachialis 18 % of its moment at 90° (9.8 against 12.0 N·m) and depended on the cube size, where binding at the footprint's surface gave the same moment on 8, 6 and 5 mm cubes.
+- **(judgement)** The cause is the binding rule for origins, not the contact law: the contact keeps the bodies apart with no overlap (0.00 mm deepest), and pronator teres does lie on brachialis in a real arm (`gray1918`), so leaving out their contact is no fix.
+
+## 2. Biceps's own short lever (measured, derived)
+
+The long head of biceps alone (`measure_how_a_body_turns_the_elbow`, `TISSUE_MUSCLES=biceps_long`, activation 0.5916, CPU; logs `turn-biceps*.log`), its TURN report's station levers:
+
+| Long head alone, activation 0.592 | 90°: pull; moment; lever | 110°: pull; moment; lever | Bound insertion nodes (centre from the axis) |
+|---|---|---|---|
+| 8 mm cubes, insertion bound through whole cubes (the default) | 125.7 N; 4.48 N·m; **35.7 mm** | 88.9 N; 2.59 N·m; **29.2 mm** | 16 (45.9 mm) |
+| 6 mm cubes, whole cubes | 146.8 N; 5.05 N·m; 34.4 mm | 116.0 N; 3.18 N·m; 27.4 mm | 24 (46.5 mm) |
+| 8 mm cubes, insertion bound at its surface (`TISSUE_BIND_REACH=all:0.5`) | 86.9 N; 3.77 N·m; **43.3 mm** | 46.6 N; 1.77 N·m; **38.0 mm** | 3 (47.5 mm) |
+| 6 mm cubes, at its surface | 133.5 N; 5.52 N·m; 41.4 mm | 91.2 N; 3.36 N·m; 36.8 mm | 6 (47.1 mm) |
+| its line muscle | | | lever 48.6 mm (90°), 47.0 mm (110°) |
+| `murray2000` (Table 2, ten arms) | | | peak 47 ± 4 mm; mean over 20–120° 37 ± 3 mm |
+
+- **Not the geometry of the insertion.** The body's insertion lies where the line's does: its bound vertices' centre is 46.9 mm from the axis against the line's 48.8 mm (`insertion.py`), and the bound nodes' centre 45.9 mm.
+- **Not the tendon's path above the elbow.** No forearm bone takes any moment (contact +0.000 N·m), and the tension's lever is the same at every station of the insertion tendon (35.7 mm from station 47 to 56). Brachialis's contact with it takes almost nothing (section 1.3).
+- **It is where the tension enters the bound block.** At 90° the tension crosses station 56, 33 mm from the axis, square to the radius, and enters the proximal side of the 16 bound nodes; their centre is 46 mm out but the line of the pull is 35.7 mm out. Bound at the footprint's surface (3 nodes), the lever is 43.3 mm at 90° and 38.0 mm at 110°, and 41.4 and 36.8 mm on 6 mm cubes: within 2 mm across cube sizes and within `murray2000`'s peak ± 1 SD at 90° (43–51 mm). Whole cubes give 34–36 mm on either size.
+- **But the pull at the surface rule is not converged on 8 mm cubes**: 86.9 N against 133.5 N on 6 mm (whole cubes: 125.7 and 146.8 N). Three nodes hold a tendon of 1.1 cm²; the tendon stretches next to them and the fibres shorten (median normalised length 0.65 against 0.72). So the surface rule fixes the lever and not the pull on 8 mm cubes **(judgement)**; it is a finding for the biceps insertion, not a fix made here.

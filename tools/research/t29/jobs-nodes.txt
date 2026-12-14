@@ -1,5 +1,0 @@
-# Tissue round T29, batch 3: base110 again with the nodes the pronator
-# teres-brachialis contact pushes (SOLVER_SAMPLE_NODES; bodies 4 and 2),
-# bound or free, where.
-# LABEL SAMPLE SETTLE SCALES LAW [EXTRA]
-nodes110 move:110:1.70 12:0.05 0.05 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1 SOLVER_SAMPLE_NODES=body_4_against_body_2,body_2_against_body_4
