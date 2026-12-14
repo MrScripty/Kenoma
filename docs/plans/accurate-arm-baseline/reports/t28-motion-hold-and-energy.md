@@ -1,0 +1,96 @@
+# T28: why the curl holds with high flexor activation, and where the energy term went
+
+Tissue round T28 ran on 14 December 2026, on branch `worktree-agent-af323c2503af2bfd8` from `feature/accurate-arm-baseline` at `e97ff839` (W11 and XR1 merged).
+
+**The question.** The default curl (T27) holds 2 kg at 110° with brachialis at activation 0.592 and brachioradialis at 0.416. Held still at 90° under Naito's 7.2 N·m, the same bodies need brachialis at 0.396 (T27 section 3.2); Naito et al. measured 0.36 ± 0.14 (`naito1998`). T27 read the difference as coming "from the moving arm and its controller". The controller's estimate of the bodies' shortfall against their line stand-ins is −19.0 N·m at the end. And the account's term fibres − (work + stored) rose from +0.91 J (T26) to +2.13 J (T27), unexplained. The brief: compare like for like, find the cause by sampled steps (no whole curls), explain the +2.13 J from the ledger's parts, fix the cause in the derivation behind a switch, and measure against Naito and R55.
+
+**Labels.** *Measured* numbers come from this round's runs; logs are in the worktree's `target/t28/` (not committed); the scripts and job lists are in `tools/research/t28/`. *Derived* numbers are computed from measured ones by a stated rule. **(judgement)** marks a reading no single number decides. Measured values from the literature carry their registry ids.
+
+**Machine.** Intel Core Ultra 9 275HX at the owner's **45 W** limit; NVIDIA GeForce RTX 5090 Laptop GPU. Every sample ran on the card (`KENOMA_SOLVER=cuda`), `RAYON_NUM_THREADS=8`, `nice -n 10`, the `measure` profile, each capped by `timeout`; cargo `-j 2` under the build lock. The machine was shared (load 4–5; lane V1's sanitizer runs on the card in some of the time), so wall times are not compared; counts are.
+
+## Summary
+
+- **Like for like, the motion is not the cause** (section 1, measured). Held still at 110° under the curl's own hold activations (1.70 s), the bodies give 6.348 N·m after settling, and the line model in the same state 25.680 N·m: a shortfall of −19.33 N·m. The curl's hold gives 6.64 N·m and its controller estimates −19.0 N·m. So the curl's activations are what the still bodies need at 110°. The controller's feedforward and shortfall correction do their job, the triceps are at their floor (0.01, no co-activation), the viscous and Prony losses do not lower the held moment, and the hold is settled.
+- **The cause is the bodies' moment at 110°** (sections 2–3, measured). From 90° to 110° at the same activations the bodies' moment falls to 0.552 of its value (11.495 → 6.348 N·m); the lines' falls to 0.920, and the measured maximal flexion moment of men to 0.935 (`freylaw2012`). For Naito's 7.2 N·m the bodies need brachialis at 0.364 at 90° but 0.632 at 110°.
+  - **Brachialis makes 59 % of the fall** (−3.03 of −5.15 N·m), biceps 30 %. Its body gives 0.40 of its line's moment at 90° and 0.18 at 110°. Its lever (moment over pull) falls from 20.8 to 11.2 mm, against its line's 26.8 and 28.2 mm and the measured 26 ± 3 mm at its peak (`murray2000`) and at least 13.6 mm for every part of it to 120° (`ettema1998`).
+  - **Nearly relaxed, it pushes the elbow open.** At an activation of 0.03 the brachialis body presses on its attachments with 105.6 N at 110° (its line pulls 21.5 N; 15.8 N and −0.004 N·m at 90°) and gives −1.66 N·m, extending. Its fibres are not stretched (mean normalised length 0.856 against its line's 0.812), and the tendon laws carry no compression, so the push is the belly's squeezed ground substance. All the relaxed bodies give −2.08 N·m at 110°, outside the −0.9 to 0.9 N·m the measured relaxed elbow allows there (`wiegner1986`, `ellis2023`, inferred).
+- **Against R55's measured activations** (section 2). Near 110° measured brachialis lies at 0.26–0.34 moving and 0.32–0.36 holding (R55's table: `date2024`, men only; `naito1998`). The curl's 0.592 is what its bodies need at 110°; it is the bodies that are too weak there, by about 1.6 times **(derived)**.
+- **The +2.13 J** (section 4). PENDING
+- **The fix: not made** (section 5). PENDING
+- **Checks** (section 6). PENDING
+
+## 1. Like for like: the hold at 110°, held still
+
+`SOLVER_SAMPLE=move:110:1.70` (`crates/biomech_arm/tests/solver_cost.rs`) builds the arm as the curl does, balances it at 12°, moves the elbow to 110° in steps of 1° (98 solves) with the curl's activations at 1.70 s, then holds it still for 12 more solves of 50 ms (`SOLVER_SAMPLE_SETTLE=12:0.05`), then repeats the settled hold with every activation scaled (`SOLVER_SAMPLE_SCALES`). At each balance it now prints the line model's moment and pulls in the same state, each body's own share of the elbow moment (`TissueElbow::body_moments_now`, through `BodyLoad::link_forces`), the bodies' contact with bone, and each body's fibre length and active capacity beside its line's, with its line's lever (`TissueElbow::fibre_lengths_now`). Every reading is on the card, under the default `TISSUE_PATH` with `near,ledger`. Two runs of the same job (`h110`, `b110`) repeat every printed number.
+
+| At 110° (measured) | Bodies' moment | Lines' moment | Bodies less lines | Brachialis activation, pull (line's) |
+|---|---|---|---|---|
+| The curl's hold, 1.70 s (T27's recording) | 6.64 | | −19.0 (the controller's estimate) | 0.592, 165.9 N |
+| Still, unsettled | 2.31 | | | 0.592 |
+| **Still, settled** (12 × 50 ms; the last solves move it by under 0.05 N·m) | **6.348** | **25.680** | **−19.332** | 0.592, 192.0 N (430.7 N) |
+| Scaled ×0.05 (nearly relaxed) | −2.078 | 1.180 | −3.258 | 0.030, 105.6 N (21.5 N) |
+| ×0.6 | 3.392 | 15.364 | −11.972 | 0.355, 120.9 N (258.4 N) |
+| ×0.8 | 5.099 | 20.522 | −15.423 | 0.473, 147.4 N (344.6 N) |
+| ×1.15 | 8.229 | 29.549 | −21.320 | 0.680, 195.6 N (495.3 N) |
+
+So, for the candidates the brief named:
+- **The controller's feedforward and shortfall correction:** not the cause. The still bodies at 110° need the curl's activations to give the curl's moment, and fall short of their lines by what the controller estimated (−19.33 against −19.0 N·m).
+- **Antagonist co-activation:** none. The three heads of triceps are at the floor, 0.010, throughout the hold. R55 reads the lateral head at 0.07–0.10 near 110° in a measured curl (`date2024`), so the model has less co-activation than people, not more.
+- **Viscous and Prony losses:** they do not lower the held moment. Held still, with no motion for them to resist, the settled bodies give what the moving curl gives (6.35 against 6.64 N·m).
+- **An unsettled hold:** unsettled, the bodies give only 2.31 N·m (T27 recorded the same trap at 90°); settled, 6.35. The curl's hold, 0.70 s after the move, gives a little more than the settled still bodies.
+- **The bodies' moment shortfall:** the cause (sections 2 and 3).
+
+## 2. The same activations at 90° and 110°
+
+| Same activations (the curl's at 1.70 s), settled | 90° | 110° | 110° / 90° |
+|---|---|---|---|
+| Bodies' moment (measured) | 11.495 | 6.348 | **0.552** |
+| Lines' moment (measured) | 27.909 | 25.680 | 0.920 |
+| Men's maximal isometric flexion, palm up (`freylaw2012`, 30 men; mean ± SD) | 60.3 ± 12.6 | 56.4 ± 14.0 | 0.935 |
+| Bodies, nearly relaxed (×0.05; measured) | +0.090 | −2.078 | |
+| Bodies' moment per unit of scale, ×0.6 → ×1 (derived) | 11.18 | 7.39 | 0.66 |
+| Scale for Naito's 7.2 N·m (derived, linear between the bracketing scales) | 0.615 | 1.068 | 1.74 |
+| Brachialis activation for 7.2 N·m (derived) | 0.364 | 0.632 | |
+
+`freylaw2012` prints women's isometric flexion only at 65°, so the angle ratio is the men's; it cannot be weighted by sex. The line model's own fall with angle (0.920) is within 1.5 % of the measured (0.935).
+
+**Against R55** (`reports/r55-flexor-activation.md`, section 1).
+- Holding at 90° with the palm up at 7.2 N·m, Naito's subjects used brachialis 0.36 ± 0.14 (`naito1998`; 6 men and 3 women, pooled by n). The bodies need 0.364 (from the 1.70 s mix; T27's 0.396 was from the 0.85 s mix).
+- Moving, palm up, loaded, at 60°/s, brachialis reads 0.256 ± 0.076 over 84–112° and 0.344 ± 0.115 over 112–140° (`date2024`; 20 men, so not weighted by sex; its load's moment is unclear and probably small, R55's judgement).
+- EMG against force follows one curve at every angle once force is taken as a share of that angle's maximum (`doheny2008`, abstract, via R55). With `freylaw2012`'s ratio, holding 7.2 N·m at 110° should then take about 1/0.935 = 1.07 times the 90° activation **(derived)**, about 0.39 for brachialis from Naito's 0.36. The bodies take 1.74 times. **So the bodies at 110° are about 1.6 times too weak (1.74 / 1.07, derived)**, and the curl's high hold activation is their weakness there, not the motion.
+- R55 also notes that measured movement shifts load toward biceps, where the model's curl raises brachialis. In this model the shares about the elbow are set by the line controller (least squared activation over the line muscles), so the bodies cannot change them; it is not tested here.
+
+## 3. Which bodies lose the moment
+
+Each body's own elbow moment (its attachments and its contact with the bones; measured), beside its line muscle's pull times its line's lever in the same state (**derived** from the printed line pulls and levers; they add up to the printed totals within 0.02 N·m). Both heads of biceps are reported together: the short head is tied to the long head's tendon, so its force reaches the radius through the long head's body.
+
+| Body | 90°: body | line | ratio | 110°: body | line | ratio | 110°: body less line | Nearly relaxed, 90° | Nearly relaxed, 110° |
+|---|---|---|---|---|---|---|---|---|---|
+| biceps (both heads) | 3.598 | 8.242 | 0.44 | 2.046 | 6.461 | 0.32 | −4.41 | +0.164 | +0.036 |
+| **brachialis** | **5.193** | 13.084 | 0.40 | **2.159** | 12.146 | **0.18** | **−9.99** | −0.004 | **−1.659** |
+| brachioradialis | 3.736 | 5.508 | 0.68 | 3.317 | 5.942 | 0.56 | −2.63 | +0.152 | +0.118 |
+| pronator teres | 0.113 | 0.494 | | 0.027 | 0.500 | | −0.47 | −0.004 | −0.109 |
+| ECRL | −0.293 | 0.908 | | −0.288 | 0.953 | | −1.24 | −0.071 | −0.083 |
+| triceps (three heads) | −0.723 | −0.369 | | −0.761 | −0.371 | | −0.39 | −0.158 | −0.382 |
+| ECRB | −0.128 | 0.036 | | −0.152 | 0.035 | | −0.19 | +0.011 | +0.002 |
+| **all** | **11.495** | 27.909 | 0.41 | **6.348** | 25.680 | 0.25 | **−19.33** | +0.090 | −2.078 |
+
+- **Brachialis is half the shortfall at 110° (−9.99 of −19.33 N·m) and 59 % of the fall from 90° (−3.03 of −5.15).** Biceps is 30 % of the fall, brachioradialis 8 %.
+- **Its lever collapses.** Its moment over its pull (the size of the force on its attachments) is 20.8 mm at 90° and 11.2 mm at 110°, where its line has 26.8 and 28.2 mm and the measured peak is 26 ± 3 mm at 76–102° (`murray2000`, `murray2002`; every part of the muscle keeps at least 13.6 mm to 120°, `ettema1998`). Its pull is 0.51 and 0.45 of its line's.
+- **Its fibres are not the cause.** At 110° and the curl's activation its fibres are at a mean normalised length of 0.794 and an active capacity (cos α · f_L, a share of peak stress) of 0.568; its line's fibres are at 0.812. At 90°, 0.824 and 0.597 against its line's 0.923. The body's capacity changes little between the two angles.
+- **Relaxed, it pushes.** At 110° the nearly relaxed body presses on its attachments with 105.6 N and extends the elbow by 1.66 N·m; at 90° it pulls 15.8 N and gives nothing. Its fibres are not stretched (0.856 against the line's 0.812), and no tendon law carries compression (`ToeLinearTendon` and `TendonFibre` are zero below slack). The push is its ground substance, squeezed as the elbow closes. The bodies' contact with the bones gives only −0.08 N·m of the −2.08.
+- **Its active gain falls too.** From nearly relaxed to the curl's activation its moment rises by 5.20 N·m at 90° and 3.82 N·m at 110° (derived).
+
+PENDING-PAIRS
+
+## 4. The energy term, +0.91 → +2.13 J
+
+PENDING-ENERGY
+
+## 5. The fix
+
+PENDING-FIX
+
+## 6. Checks
+
+PENDING-CHECKS

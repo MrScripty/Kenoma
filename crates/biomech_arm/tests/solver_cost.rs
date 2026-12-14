@@ -177,7 +177,12 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         &tissue,
         &Contact {
             bones: true,
-            muscles: MuscleContact::Near,
+            // Tissue round T28: `TISSUE_PAIRS=0` leaves the muscles free of
+            // each other, as in `tissue_lift.rs` (a diagnostic).
+            muscles: match std::env::var("TISSUE_PAIRS").as_deref() {
+                Ok("0") => MuscleContact::None,
+                _ => MuscleContact::Near,
+            },
         },
         // Tissue round 20: `TISSUE_FILLER=on|off`, as in `tissue_lift.rs`
         // (soft-tissue round ST1's filler, on by default).
