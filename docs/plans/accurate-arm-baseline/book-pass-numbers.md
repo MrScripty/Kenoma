@@ -4166,6 +4166,17 @@ No number was measured by this lane. Each new quote below is from the report sec
 
 **Not yet pinned:** no chapter-number test pins any of these.
 
+## V1 — the card checked by the CPU at every accepted shape; Compute Sanitizer prepared, not run; the cut cubes' exact fills (`reports/v1-gpu-verification.md`)
+
+Quoted in `solving/back-ends.md` ("Checking the card's work", the switch table, Summary).
+- 43 accepted shapes on the setup and 12 steps, all passing: 18 balanced (largest 9.31 mN against 10 mN), 25 energy stops (largest 0.598 N against 1 N); CPU against card at most 8.1 × 10⁻¹⁵ N; 1.6 s of the CPU in a 191.5 s run; the 28 state files byte for byte the audit-off run's: V1 section 2.2.
+- 448 accepted shapes in the two stretch samples (87° at 0.85 s, 108° at 1.10 s), all passing, CPU against card within 1.6 × 10⁻¹³ N: V1 section 2.3.
+- The sanitizer: the system's 2022.4.1 cannot start; CUDA 13.2's would not start from the checkout's path; not yet run: V1 section 1.2.
+
+Not quoted in the book (report only): the exact fills (V1 section 3), pending the owner's decision on K3.
+
+**Not yet pinned:** no chapter-number test pins any of these.
+
 ## T28 — why the curl holds with high flexor activation; the energy term (`reports/t28-motion-hold-and-energy.md`)
 
 Quoted in `arm/whole-arm-3d.md` ("What it shows": the bodies pull less, the like-for-like bullet and its sub-bullet), `tissue/muscle-3d.md` ("Check against measurement"), `muscle/load-sharing.md` (the tissue curl's activations, the T28 bullet). W11's quote fixes made in the same chapters (`reports/book-w11.md`).

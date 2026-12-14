@@ -1370,6 +1370,21 @@ pub fn minimise_with(
                 SearchEnd::IterationLimit
             };
             observer.finish(iteration, x, largest, end, options.force_tolerance);
+            // Lane V1 (`KENOMA_CUDA_AUDIT=1`): a balance the card accepted
+            // is tested again on the CPU's evaluation of the same shape.
+            if balanced {
+                super::audit::accepted(
+                    system,
+                    x,
+                    loads,
+                    held,
+                    shares.as_deref(),
+                    super::audit::AcceptedEnd::Balanced {
+                        tolerance: options.force_tolerance,
+                    },
+                    largest,
+                );
+            }
             if path.diagnose && assembled && largest <= options.force_tolerance {
                 probe(
                     ProbeKind::Balance,
@@ -1834,6 +1849,22 @@ pub fn minimise_with(
                     largest,
                     SearchEnd::EnergyStop,
                     options.force_tolerance,
+                );
+                // Lane V1 (`KENOMA_CUDA_AUDIT=1`): the force part of the
+                // stop tested again on the CPU's evaluation.
+                super::audit::accepted(
+                    system,
+                    x,
+                    loads,
+                    held,
+                    None,
+                    super::audit::AcceptedEnd::EnergyStop {
+                        bound: path
+                            .near
+                            .force_cap
+                            .map_or(near_balance::NEAR, |cap| cap.min(near_balance::NEAR)),
+                    },
+                    largest,
                 );
                 return Ok(NewtonReport {
                     converged: true,
