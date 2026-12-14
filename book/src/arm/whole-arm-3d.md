@@ -80,7 +80,7 @@ The arm's standard experiment raises 2 kg, held in its closed fingers, from 20°
 
 **What it shows.**
 
-- **The bodies pull less than their stand-ins.** The controller estimates how far the bodies fall short of their line stand-ins in the same state. That estimate reaches −19.0 N·m in the hold (−29.3 N·m in T26's recording, −20.6 N·m in GPU7's), and the controller makes up the difference by its correction. So the arm follows its path with more activation than the line model asks for.
+- **The bodies pull less than their stand-ins.** The controller estimates how far the bodies fall short of their line stand-ins in the same state. At the end of the curl that estimate is −19.0 N·m (−29.1 N·m in T26's recording, −20.6 N·m in GPU7's), and the controller makes up the difference by its correction. So the arm follows its path with more activation than the line model asks for.
     - At the end brachialis is at an activation of 0.592 and pulls 165.9 N (0.831 and 363.6 N in T26's recording, 0.630 and 214.3 N in GPU7's).
     - The two heads of biceps are at 0.369 and 0.230, brachioradialis at 0.416, pronator teres at 0.124, and extensor carpi radialis longus at 0.175.
     - Extensor carpi radialis brevis is at 0.045 and pulls 9.4 N, about as its line would in the same state (7.5 N).
