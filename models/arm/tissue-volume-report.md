@@ -57,15 +57,15 @@ Built as `biomech_arm::tissue_arm` describes. The line muscle's peak force is th
 
 | muscle | nodes | cubes | lattice volume ÷ atlas volume | bound nodes (origin, insertion) | line: peak force | line: norm. fibre length in the atlas pose | line: fibre span | line: tendon slack | body: length along fibres | body: origin tendon | body: belly | body: insertion tendon | area fraction | κ: belly ÷ optimal fibre length | body: tendon strain at peak force | line: volume ÷ optimal fibre length | body: mean belly area | body: smallest belly area | body: largest area | muscle volume ÷ atlas volume | mean fibre angle to the muscle's line | body: fibre paths through the belly, 10th, 50th, 90th percentile by volume |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| biceps_long | 1981 | 1168 | 1.0058 | 8, 35 | 341.5 | 1.273 | 147.7 | 208.4 | 393.3 | 137.4 | 184.4 | 71.5 | 0.250 | 1.590 | 0.1105 | 5.82 | 3.05 | 1.61 | 4.61 | 0.834 | 4.6° | 127.6, 147.7, 186.2 |
-| biceps_short | 1719 | 1049 | 1.0039 | 16, 0 | 279.1 | 1.183 | 156.2 | 178.1 | 259.1 | 87.2 | 154.5 | 17.3 | 0.250 | 1.170 | 0.1884 | 4.75 | 3.38 | 1.66 | 5.16 | 0.831 | 3.4° | 108.8, 131.7, 161.7 |
-| brachialis | 3082 | 2031 | 1.0020 | 504, 31 | 900.6 | 1.223 | 104.3 | 19.8 | 179.8 | 0.0 | 139.3 | 40.5 | 0.250 | 1.620 | 0.0240 | 15.34 | 9.04 | 2.81 | 12.43 | 0.954 | 37.8° | 73.2, 110.0, 139.4 |
-| brachioradialis | 1974 | 1136 | 1.0063 | 78, 40 | 205.0 | 1.411 | 244.1 | 75.1 | 309.4 | 0.0 | 205.2 | 104.2 | 0.250 | 1.186 | 0.0293 | 3.49 | 2.66 | 1.17 | 4.72 | 0.903 | 8.6° | 172.7, 200.6, 245.8 |
-| pronator_teres | 1015 | 568 | 1.0075 | 93, 38 | 267.6 | 1.333 | 79.3 | 77.0 | 129.5 | 0.0 | 124.7 | 4.8 | 0.250 | 2.078 | 0.6440 | 4.56 | 2.18 | 0.86 | 2.99 | 0.994 | 14.9° | 110.6, 117.3, 124.7 |
-| extensor_carpi_radialis_longus | 1394 | 749 | 1.0129 | 108, 18 | 219.0 | 1.241 | 110.8 | 190.3 | 299.5 | 0.0 | 160.2 | 139.3 | 0.250 | 1.794 | 0.0410 | 3.73 | 1.71 | 0.76 | 2.79 | 0.823 | 13.8° | 71.3, 110.8, 132.2 |
-| triceps_long | 2760 | 1842 | 1.0023 | 83, 40 | 588.8 | 0.829 | 107.5 | 143.4 | 281.3 | 0.0 | 221.6 | 59.7 | 0.250 | 1.654 | 0.1976 | 10.03 | 5.95 | 2.20 | 8.50 | 0.981 | 4.4° | 202.8, 212.3, 220.3 |
-| triceps_lateral | 2494 | 1710 | 1.0021 | 303, 0 | 843.6 | 0.795 | 70.1 | 93.7 | 156.1 | 0.0 | 115.4 | 40.8 | 0.250 | 1.282 | 0.1891 | 14.37 | 10.61 | 4.21 | 15.88 | 0.946 | 28.9° | 77.3, 110.7, 150.1 |
-| triceps_medial | 1674 | 1050 | 1.0027 | 403, 101 | 451.6 | 0.797 | 66.5 | 21.5 | 107.6 | 0.0 | 107.6 | 0.0 | 0.250 | 1.266 | 0.0820 | 7.69 | 6.09 | 3.25 | 8.70 | 1.003 | 36.6° | 66.7, 100.1, 133.4 |
+| biceps_long | 1950 | 1147 | 1.0000 | 8, 35 | 341.5 | 1.273 | 147.7 | 208.4 | 393.9 | 139.6 | 181.3 | 72.9 | 0.250 | 1.563 | 0.1086 | 5.82 | 3.09 | 1.37 | 4.81 | 0.829 | 4.4° | 126.6, 147.7, 185.1 |
+| biceps_short | 1664 | 1009 | 1.0000 | 16, 0 | 279.1 | 1.183 | 156.2 | 178.1 | 258.9 | 86.6 | 155.0 | 17.3 | 0.250 | 1.174 | 0.1896 | 4.75 | 3.36 | 1.69 | 5.10 | 0.831 | 3.4° | 108.7, 132.2, 167.5 |
+| brachialis | 3045 | 2006 | 1.0000 | 504, 31 | 900.6 | 1.223 | 104.3 | 19.8 | 178.5 | 0.0 | 141.0 | 37.5 | 0.250 | 1.640 | 0.0259 | 15.34 | 8.94 | 2.78 | 12.41 | 0.955 | 37.8° | 71.0, 110.3, 139.8 |
+| brachioradialis | 1916 | 1095 | 1.0000 | 78, 40 | 205.0 | 1.411 | 244.1 | 75.1 | 309.1 | 0.0 | 204.7 | 104.5 | 0.250 | 1.183 | 0.0292 | 3.49 | 2.65 | 1.16 | 4.76 | 0.899 | 7.5° | 172.1, 201.1, 247.5 |
+| pronator_teres | 985 | 548 | 1.0000 | 93, 38 | 267.6 | 1.333 | 79.3 | 77.0 | 129.0 | 0.0 | 124.1 | 4.9 | 0.250 | 2.069 | 0.6310 | 4.56 | 2.17 | 0.82 | 2.99 | 0.986 | 14.4° | 110.5, 117.1, 124.3 |
+| extensor_carpi_radialis_longus | 1322 | 704 | 1.0000 | 108, 18 | 219.0 | 1.241 | 110.8 | 190.3 | 299.0 | 0.0 | 158.3 | 140.8 | 0.250 | 1.772 | 0.0406 | 3.73 | 1.71 | 0.88 | 2.71 | 0.815 | 13.0° | 70.8, 110.9, 131.9 |
+| triceps_long | 2719 | 1812 | 1.0000 | 83, 40 | 588.8 | 0.829 | 107.5 | 143.4 | 288.2 | 0.0 | 223.1 | 65.1 | 0.250 | 1.665 | 0.1814 | 10.03 | 5.89 | 2.19 | 8.69 | 0.978 | 4.6° | 202.4, 211.8, 220.4 |
+| triceps_lateral | 2477 | 1699 | 1.0000 | 303, 0 | 843.6 | 0.795 | 70.1 | 93.7 | 156.0 | 0.0 | 115.4 | 40.7 | 0.250 | 1.282 | 0.1896 | 14.37 | 10.59 | 4.18 | 15.85 | 0.944 | 28.9° | 77.2, 110.7, 150.1 |
+| triceps_medial | 1659 | 1039 | 1.0000 | 403, 101 | 451.6 | 0.797 | 66.5 | 21.5 | 107.4 | 0.0 | 107.4 | 0.0 | 0.250 | 1.263 | 0.0820 | 7.69 | 6.09 | 3.22 | 8.69 | 1.000 | 36.5° | 66.5, 98.9, 133.2 |
 
 The belly is where the body is at least a quarter as thick as at its thickest; its fibres carry the line muscle's peak force over each station's cross-section, so every station is as strong as the line muscle, and their normalised length changes by κ per unit of stretch, so that the change of length of each fibre path through the belly is the line muscle's fibres' (`biomech::tissue::belly`). The table's κ is the belly's length along its stations over the optimal fibre length; each muscle cube's own κ is the length of the fibre path through it over the optimal fibre length, and the last column gives the spread of those lengths. The tendons are the rest of the body's length; their strain at the peak force is the line model's 0.049 times the line muscle's tendon length in the atlas pose over the body's tendon length, so that together they lengthen under any force as the line muscle's tendon does. A line muscle whose path runs from the centre of a broad origin can have almost no tendon (the medial head of triceps: 3.8 mm) while its body has a thin end of tendon region: that region is then nearly inextensible, as the line muscle's tendon is. The measured forces are in `crates/biomech_arm/tests/tissue_muscles.rs`.
 
@@ -75,8 +75,8 @@ The muscles whose `internal_tendon` `tissue-spec.toml` describes (tissue round 1
 
 | muscle | where it lies | reach from the insertion | cubes of the internal tendon | cubes of muscle | the tissue they hold | conduction along ÷ across | fibre paths, 10th, 50th, 90th percentile by volume | path ÷ normalised fibre length, the same | line muscle's optimal fibre length (measured) | mean fibre angle to the muscle's line | source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| biceps_long | core, 12.0 mm | 126.7 | 44 | 871 | 5.04 | 476.8 | 127.6, 147.7, 186.2 | 100.2, 116.0, 146.2 | 116.0 | 4.6° | `walton2015` |
-| biceps_short | core, 12.0 mm | 63.8 | 41 | 817 | 4.75 | 1000.0 | 108.8, 131.7, 161.7 | 92.0, 111.3, 136.7 | 132.0 | 3.4° | `walton2015` |
-| brachialis | away from the humerus | 75.0 | 41 | 1859 | 1.25 | 1.0 | 73.2, 110.0, 139.4 | 59.8, 89.9, 114.0 | 86.0 | 37.8° | `herbert1995` |
-| brachioradialis | core, 6.7 mm | 127.5 | 5 | 951 | 0.49 | 1000.0 | 172.7, 200.6, 245.8 | 122.4, 142.2, 174.2 | 173.0 | 8.6° | `blaker2026` |
-| extensor_carpi_radialis_longus | core, 6.1 mm | 220.6 | 22 | 564 | 2.62 | 188.6 | 71.3, 110.8, 132.2 | 57.4, 89.3, 106.5 | 89.3 | 13.8° | `blaker2026` |
+| biceps_long | core, 12.0 mm | 126.7 | 46 | 860 | 5.22 | 478.8 | 126.6, 147.7, 185.1 | 99.4, 116.0, 145.4 | 116.0 | 4.4° | `walton2015` |
+| biceps_short | core, 12.0 mm | 63.8 | 40 | 792 | 4.66 | 1000.0 | 108.7, 132.2, 167.5 | 91.9, 111.7, 141.6 | 132.0 | 3.4° | `walton2015` |
+| brachialis | away from the humerus | 75.0 | 40 | 1845 | 1.23 | 1.0 | 71.0, 110.3, 139.8 | 58.1, 90.2, 114.3 | 86.0 | 37.8° | `herbert1995` |
+| brachioradialis | core, 6.7 mm | 127.5 | 5 | 929 | 0.48 | 1000.0 | 172.1, 201.1, 247.5 | 122.0, 142.5, 175.4 | 173.0 | 7.5° | `blaker2026` |
+| extensor_carpi_radialis_longus | core, 6.1 mm | 220.6 | 21 | 549 | 2.46 | 193.9 | 70.8, 110.9, 131.9 | 57.1, 89.3, 106.3 | 89.3 | 13.0° | `blaker2026` |
