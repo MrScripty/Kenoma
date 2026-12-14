@@ -207,7 +207,7 @@ use biomech::tissue::fibre_field::{FibreField, FibreFieldError, Stations};
 use biomech::tissue::interface::{InterfaceLaw, Tangential};
 use biomech::tissue::internal_tendon::{self, Band, InternalTendonError};
 use biomech::tissue::lattice::{
-    CellTissue, EmbeddedSurface, Lattice, LatticeError, LatticeSettings,
+    CellTissue, CubeFill, EmbeddedSurface, Lattice, LatticeError, LatticeSettings,
 };
 use biomech::tissue::overlap::{DeformedSurface, SurfaceOverlap};
 use biomech::tissue::regions::{Region, RegionError, Regions, DEFAULT_TENDON_AREA_FRACTION};
@@ -371,6 +371,17 @@ pub struct BodySettings {
     /// [`DEFAULT_MIN_FILL`] (0.02) in [`Self::with_spacing`], as before the
     /// round; other values were measured and not adopted.
     pub min_fill: f64,
+    /// Lane F1: how each body's cubes' filled fractions and their eighths'
+    /// (the Gauss-point shares, [`Lattice::material_shares`]) are found.
+    /// [`CubeFill::Sampled`] (the 3³-sample fills) in [`Self::with_spacing`]:
+    /// they put the bodies 0.79 % too large (`v1-gpu-verification.md`,
+    /// section 3), and [`CubeFill::Exact`] removes that, but with exact fills
+    /// the triceps' three heads do not balance when held at 120° in Murray's
+    /// measured test (the long head pressed into the medial head; lane F1,
+    /// `docs/plans/accurate-arm-baseline/reports/f1-exact-fills.md`), so the
+    /// exact fills wait on the heads' contact. `TISSUE_FILL=exact` selects
+    /// them in the arm's tests.
+    pub fill: CubeFill,
 }
 
 /// The force an internal tendon carries in each station along the muscle,
@@ -503,6 +514,7 @@ impl BodySettings {
             internal_tendon_force: InternalTendonForce::Inserted,
             tendon_law: TendonTissueLaw::Measured,
             min_fill: DEFAULT_MIN_FILL,
+            fill: CubeFill::Sampled,
         }
     }
 
@@ -1041,9 +1053,14 @@ impl MuscleBody {
             muscle: name.clone(),
             source,
         };
-        let lattice =
-            Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(settings.spacing))
-                .map_err(lattice_error)?;
+        let lattice = Lattice::from_surface(
+            &mesh,
+            &LatticeSettings {
+                fill: settings.fill,
+                ..LatticeSettings::with_spacing(settings.spacing)
+            },
+        )
+        .map_err(lattice_error)?;
         let surface = lattice.embed_surface(&mesh).map_err(lattice_error)?;
 
         // The origin as the definition gives it: the builder has already
@@ -3830,6 +3847,9 @@ mod tests {
             InternalTendonForce::Inserted
         );
         assert_eq!(settings.min_fill, DEFAULT_MIN_FILL);
+        // Lane F1: the sampled fills stay the default until the triceps'
+        // heads balance at 120° with the exact ones.
+        assert_eq!(settings.fill, CubeFill::Sampled);
     }
 
     #[test]

@@ -153,6 +153,21 @@ pub fn min_fill(default: f64) -> Result<f64, Box<dyn Error>> {
     }
 }
 
+/// Lane F1: `TISSUE_FILL=exact|sampled`, how the bodies' cubes' filled
+/// fractions and their eighths' are found (`BodySettings::fill`); unset,
+/// `default`.
+pub fn fill(
+    default: biomech::tissue::lattice::CubeFill,
+) -> Result<biomech::tissue::lattice::CubeFill, Box<dyn Error>> {
+    use biomech::tissue::lattice::CubeFill;
+    match std::env::var("TISSUE_FILL").as_deref() {
+        Ok("exact") => Ok(CubeFill::Exact),
+        Ok("sampled") => Ok(CubeFill::Sampled),
+        Ok(text) => Err(format!("TISSUE_FILL: `{text}` is neither exact nor sampled").into()),
+        Err(_) => Ok(default),
+    }
+}
+
 /// Splits one line of comma-separated values, honouring double quotes.
 fn fields(line: &str) -> Vec<String> {
     let mut out = vec![String::new()];

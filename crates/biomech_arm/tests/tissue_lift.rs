@@ -178,6 +178,8 @@ fn build_as(load: f64, filler: Option<bool>) -> Result<TissueElbow, Box<dyn Erro
             // `TISSUE_TENDON_LAW=force|measured|measured-internal`.
             settings.tendon_law = common::tendon_law(settings.tendon_law)?;
             settings.min_fill = common::min_fill(settings.min_fill)?;
+            // Lane F1: `TISSUE_FILL=exact|sampled`.
+            settings.fill = common::fill(settings.fill)?;
             // Soft-tissue rounds ST2/ST3: `TISSUE_SOFT=skin|pads|all|none`.
             settings.soft = common::soft(settings.soft)?;
             settings

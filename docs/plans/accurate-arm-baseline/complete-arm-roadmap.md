@@ -655,7 +655,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       same moment. The old-rule control curl repeats GPU7's recording byte for byte, so this is the rule's effect
       (likely the more compliant internal tendons). Both rules hold brachialis and brachioradialis well above
       Naito 1998's activations, the new one more. Owner's question: keep the new rule as the default?
-    - The partly filled cubes: 681 of 4,641 below the 0.02 weight (0.49 % tissue added); aggregation reaches
+    - The partly filled cubes: 681 of 4,641 below the 0.02 weight (4.24 cm³, 0.59 % tissue added; T26 quoted 0.49 % of a miscounted 1,045.8 cm³, see F1); aggregation reaches
       64 % of the cubes. The floor as a setting (`BodySettings::min_fill`): lower costs iterations, higher
       saves none and moves the answer; left at 0.02.
     - Next: the ghost penalty on cut cubes' faces (both back ends; a lane of its own); the ECRL's tendon of
@@ -692,6 +692,13 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       are 0.79 % too large in all, 0.26–2.10 % by body (ECRL worst); 43 cubes cross the 0.02 floor downwards,
       2 upwards; of the 113 below 10⁻⁴, 27 are empty. **Proposal (not adopted):** the exact fills and eighths
       in the model, after the confirming 12-step pair on each back end; the owner decides.
+    - **F1 (exact fills built, behind `TISSUE_FILL=exact`; the default held at sampled):** 4,614 cubes,
+      712.46 cm³, 695 below the floor (4.37 cm³, 0.61 %). Counts exact/sampled: CPU iterations 0.871, trials
+      0.746, factorisations 1.004; card 0.838, 0.652, 1.014. Ettema, pennation and the single-body pulls pass;
+      **Murray fails**: at 120° the long head presses 4–8 mm into the medial head behind the elbow and the hold
+      stalls (sampled ≤ 1 mm). The fills there differ by under 7 %; judged a contact fault of the three heads.
+      **Next:** make the triceps heads' contact behind the elbow hold at 120° (with or near T29's contact work),
+      then exact fills as the default and the curl (`reports/f1-exact-fills.md` §8).
     - **K4,** A B B A timing cohorts with an adverse count (`tools/research/timing/`), validated on A/A. Not
       started.
     - **K5,** step-doubling error estimates at four sampled steps of the default. Not started.

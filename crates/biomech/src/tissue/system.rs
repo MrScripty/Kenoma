@@ -148,6 +148,9 @@ pub struct System<'a> {
     node_count: usize,
     bodies: Vec<Body<'a>>,
     terms: Vec<&'a dyn EnergyTerm>,
+    /// Names of the terms for [`Self::node_force_parts`], when the maker
+    /// gave them ([`Self::name_last_term`]); empty otherwise.
+    term_names: Vec<String>,
     /// The tied nodes of every body, in the system's numbering.
     extension: Extension,
     /// The zero matrices of [`Self::full_pattern`] and
@@ -218,6 +221,40 @@ impl<'a> System<'a> {
     pub fn add_term(&mut self, term: &'a dyn EnergyTerm) {
         self.forget_patterns();
         self.terms.push(term);
+    }
+
+    /// Names the term added last, for [`Self::node_force_parts`]. A
+    /// diagnostic: a system whose terms are not named works the same.
+    pub fn name_last_term(&mut self, name: impl Into<String>) {
+        self.term_names
+            .resize(self.terms.len().saturating_sub(1), String::new());
+        self.term_names.push(name.into());
+    }
+
+    /// A diagnostic: the force on node `node` (in the system's numbering)
+    /// in shape `x`, split into the bodies' material and each term, in the
+    /// order the terms were added, with each term's name
+    /// ([`Self::name_last_term`]; empty when not named). Each part is minus
+    /// that part's derivative of the energy; the material's part is the
+    /// rest of the system's (and so includes what the tied nodes carry).
+    pub fn node_force_parts(
+        &self,
+        x: &[Vector3<f64>],
+        node: usize,
+    ) -> Result<Vec<(String, Vector3<f64>)>, SolidError> {
+        let total = -self.evaluate(x, None, Curvature::Exact)?.gradient[node];
+        let mut parts = Vec::with_capacity(self.terms.len() + 1);
+        let mut terms_sum = Vector3::zeros();
+        for (index, term) in self.terms.iter().enumerate() {
+            let mut gradient = vec![Vector3::zeros(); x.len()];
+            term.accumulate(x, &mut gradient, None, Curvature::Exact)?;
+            let force = -gradient[node];
+            terms_sum += force;
+            let name = self.term_names.get(index).cloned().unwrap_or_default();
+            parts.push((name, force));
+        }
+        parts.insert(0, ("material".to_owned(), total - terms_sum));
+        Ok(parts)
     }
 
     fn forget_patterns(&mut self) {

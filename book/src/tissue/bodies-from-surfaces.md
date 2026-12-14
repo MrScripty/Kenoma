@@ -93,6 +93,15 @@ In words: a brick less than one fiftieth full is treated as one fiftieth full. T
 
 What the rule buys was measured on a round bar of radius 13 mm on bricks of 5 mm whose cut bricks were deliberately made a billion times emptier than they are. With the rule, the stiffest and the weakest corner of the bar differed by a factor of at most 400, the search for the balanced shape took at most one step more than with honest bricks, and the bar still pulled with its stress times its weighted cross-section. Without the rule the factor was more than a million, and a search that stopped at an unbalanced force of a tenth of a millinewton left the weak corners more than 10 µm from where they belonged, where the rule's search placed them within 0.1 nm.
 
+## The arm's bodies: exact fractions
+
+This page's laboratory and tables use the 27 samples, and so, for now, do the arm's ten muscle bodies. Lane F1 (14 December 2026) built the exact way for them. Each brick's filled fraction is found by cutting the muscle's triangles along the faces of the bricks and adding up, with the divergence theorem, how much of each brick lies inside them ([Müller, Kummer & Oberlack 2013](../appendix/sources.md#muller-kummer-oberlack-2013) use the same idea). No sampling is involved, so the only error is rounding. The same is done for the eight parts of each brick that [the weight of the tissue](weight.md) shares out.
+
+- **Why it matters.** Lane V1 compared the two on the arm's 4,641 bricks. The 27 samples put the bodies 0.79 % above the exact volume: 718.09 cm³ against 712.46 cm³. Every body was too large, from 0.26 % (extensor carpi radialis brevis, on 3 mm bricks) to 2.10 % (extensor carpi radialis longus). The muscles are mostly rounded, and on a rounded surface the flat plane through the nearest point counts a sliver too much, as the paragraph above says. Thin muscles curve most sharply, so they are the most overstated.
+- **What would change.** The bodies would hold exactly the volume their surfaces enclose. Of the bricks the samples keep, 28 hold no tissue at all and would be left out, leaving 4,614 bricks; one brick the samples miss holds tissue and would be kept. The minimum weight above stays: with exact fractions 695 bricks fall below it and it adds 4.37 cm³ (0.61 % of the tissue), against 681 bricks and 4.24 cm³ with the samples.
+- **Why not yet.** With exact fractions the three heads of triceps do not come to rest when held at 120° in the test against Murray's measured levers: the long head presses up to 8 mm into the medial head behind the elbow, where with the samples it stays within 1 mm, and the search stops with 25 N unbalanced. The bricks there, and where the pressing points sit in them, differ between the two ways by a few percent at most, so the likely fault is in how the heads are kept apart, not in the fractions (**judgement**; F1, section 8). That must be put right first.
+- **The switch.** `TISSUE_FILL=exact` selects the exact fractions in the arm's tests.
+
 ## Carrying the smooth surface along
 
 The bricks are the body the solver works on, but the staircase is not the muscle's skin. The true surface is kept, and it rides on the lattice.
@@ -258,7 +267,7 @@ The comparison is a loose one. The atlas is one man's anatomy, tidied by hand, a
 
 - A body is laid over a lattice of equal bricks; a brick is kept if any of the body is inside it. Whether a point is inside is decided by the winding number of the surface about it.
 - Counted whole, the kept bricks make a staircase with far too much volume and stiffness: 92 % too much volume for a ball four bricks across.
-- Each brick is weighted by its filled fraction, the share of it inside the surface, and never by less than 0.02. The same ball is then 0.7 % out, and the error falls fourfold when the spacing is halved.
+- Each brick is weighted by its filled fraction, the share of it inside the surface, and never by less than 0.02. The same ball is then 0.7 % out, and the error falls fourfold when the spacing is halved. Cutting the surface along the bricks finds the fraction exactly; the samples make the arm's muscles 0.79 % too large, but the exact fractions wait until the triceps' heads, held at 120°, come to rest with them.
 - The smooth surface is embedded: each of its points is carried by the eight corners of the brick it lies in. Two pieces of tissue in one brick are glued together, unless the brick is given one copy, with its own corners, for each piece.
 - Fibres run along the gradient of a potential that is 0 at the origin, 1 at the insertion and smooth between. Slices of equal steps of the potential give the cross-section along the muscle, and the body is tendon from each end for as long as its cross-section is below a quarter of the largest.
 

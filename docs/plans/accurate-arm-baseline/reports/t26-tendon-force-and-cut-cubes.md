@@ -240,6 +240,7 @@ B = the old rule (`TISSUE_TENDON_FORCE=whole`), A = the new (`inserted`), the sa
 
 - **By region**, the cubes below 0.02 are muscle 532, tendon 147 and internal tendon 2 (both in the brachialis).
 - **Tissue added.** The floor gives them 5.11 cm³ that is not there, **0.49 %** of the bodies' 1,045.8 cm³.
+  - **Correction (lane F1, 14 December 2026; `reports/f1-exact-fills.md`, section 2.3).** These two figures are wrong. The census that printed them multiplied ECRB's fills by an 8 mm cube's volume, and ECRB's cubes are 3 mm (fixed in this round's own commit `72e7731e`, after the log was made). The right figures were **4.24 cm³ of 718.1 cm³, 0.59 %**. The counts above are unaffected. Since F1 the fills are exact: 695 cubes below 0.02, 4.37 cm³ added, 0.61 % of 712.5 cm³.
 - **(judgement)** The solid's documentation estimates the added volume for a surface that cuts the lattice at random, with filled fractions spread evenly. That would put 2 % of the cut cubes below 0.02; here eight times as many are. The atlas surfaces clip cube corners more often than a random cut would, so the floor adds more than estimated, though still well under 1 %.
 
 ### 7.2 What holds the nodes, and conditioning

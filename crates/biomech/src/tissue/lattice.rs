@@ -19,8 +19,17 @@
 //! every overlapping cube as full, which makes the body one staircase layer
 //! too thick; with the fractions the lattice has the volume of the surface.
 //!
-//! The fraction comes from inside tests at a regular array of sample points
-//! in the cube, each standing for its own small cube. A sample far from the
+//! The fraction is found one of two ways ([`CubeFill`]). **Exactly**
+//! ([`CubeFill::Exact`]): the surface is clipped against the cubes and each
+//! cube's volume inside it found by the divergence theorem
+//! ([`super::exact_fill`]); no sampling is involved, and a cube with no
+//! tissue in it is left out of the lattice. Lane F1 built it for the arm's
+//! bodies; it is not yet their default
+//! (`docs/plans/accurate-arm-baseline/reports/f1-exact-fills.md`).
+//! **By samples** ([`CubeFill::Sampled`], what [`LatticeSettings::with_spacing`]
+//! gives, and what the arm's bodies use): from inside tests at a
+//! regular array of sample points in the cube, each standing for its own
+//! small cube. A sample far from the
 //! surface counts as wholly inside or outside, as the generalized winding
 //! number ([`crate::geometry::winding`]) says. A sample whose small cube the
 //! surface may pass through counts for the part of that cube on the inner
@@ -37,6 +46,7 @@
 
 use nalgebra::Vector3;
 
+use super::exact_fill::grid_moments;
 use super::solid::{Element, Material, Solid, SolidError};
 use crate::geometry::bvh::BvhError;
 use crate::geometry::mesh::TriangleMesh;
@@ -53,30 +63,66 @@ pub const DEFAULT_SAMPLES_PER_AXIS: usize = 3;
 pub const MAX_GRID_CELLS: usize = 1 << 24;
 
 /// Filled fraction recorded for a cube that holds a vertex of the surface
-/// but none of whose sample points is inside: less than the samples can
-/// resolve. The cube is kept so the vertex can be embedded; the solver
-/// weights it by its minimum weight.
+/// but none of whose sample points is inside (less than the samples can
+/// resolve), or, with exact fills, no tissue at all, when no fuller cube
+/// shares the vertex. The cube is kept so the vertex can be embedded; the
+/// solver weights it by its minimum weight.
 pub const UNRESOLVED_FILL: f64 = 1e-9;
+
+/// Lane F1: an exact fill at or below this is an empty cube (its volume is
+/// rounding: `exact_fill`'s sums agree with whole volumes to about 10⁻¹⁵
+/// of a cube), and one at or above `1 −` this a whole cube.
+pub const EXACT_FILL_ROUNDING: f64 = 1e-12;
 
 /// A surface point this close to a face of its cube, as a fraction of the
 /// spacing, may be embedded in the cube on the other side of that face.
 const FACE_TOLERANCE: f64 = 1e-9;
+
+/// How a cube's filled fraction, and its eighths' for
+/// [`Lattice::material_shares`], are found.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CubeFill {
+    /// By clipping the surface against the cubes
+    /// ([`super::exact_fill::grid_moments`]): exact up to rounding for the
+    /// triangulated surface. Cubes with no tissue
+    /// ([`EXACT_FILL_ROUNDING`]) are left out unless a vertex of the
+    /// surface can be held by no other cube.
+    Exact,
+    /// From [`LatticeSettings::samples_per_axis`]³ sample points per cube
+    /// (2³ per eighth), each counting the part of its small cube on the
+    /// inner side of the plane through the closest point of the surface.
+    /// Lane V1 measured it 0.26–2.10 % high on the arm's bodies.
+    Sampled,
+}
 
 /// How to lay a lattice over a surface.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LatticeSettings {
     /// Edge length of the cubes, in metres.
     pub spacing: f64,
-    /// See [`DEFAULT_SAMPLES_PER_AXIS`].
+    /// See [`DEFAULT_SAMPLES_PER_AXIS`]; used by [`CubeFill::Sampled`] only.
     pub samples_per_axis: usize,
+    /// How the cubes' filled fractions are found.
+    pub fill: CubeFill,
 }
 
 impl LatticeSettings {
-    /// Cubes of edge `spacing` with the default sampling.
+    /// Cubes of edge `spacing` with the default sampling
+    /// ([`CubeFill::Sampled`]), as the laboratories' recorded tables were
+    /// made.
     pub fn with_spacing(spacing: f64) -> Self {
         Self {
             spacing,
             samples_per_axis: DEFAULT_SAMPLES_PER_AXIS,
+            fill: CubeFill::Sampled,
+        }
+    }
+
+    /// Cubes of edge `spacing` with exact fills ([`CubeFill::Exact`]).
+    pub fn exact(spacing: f64) -> Self {
+        Self {
+            fill: CubeFill::Exact,
+            ..Self::with_spacing(spacing)
         }
     }
 }
@@ -261,6 +307,9 @@ pub struct Lattice {
     nodes: Vec<Vector3<f64>>,
     /// Index in `cells` of each cube of the bounding grid, or `u32::MAX`.
     cell_of_grid: Vec<u32>,
+    /// How the fills were found; [`Lattice::material_shares`] finds the
+    /// eighths' the same way.
+    fill: CubeFill,
 }
 
 /// Number of cubes along one axis that cover `length` at `spacing`.
@@ -272,8 +321,11 @@ fn cubes_along(length: f64, spacing: f64) -> usize {
 
 impl Lattice {
     /// Lays a lattice over the closed, outward-oriented surface `mesh`. The
-    /// lattice has every cube with a sample point inside the surface, and
-    /// every cube that holds a vertex of the surface.
+    /// lattice has every cube with tissue in it (with
+    /// [`CubeFill::Sampled`], every cube with a sample point inside the
+    /// surface), and every cube that holds a vertex of the surface no
+    /// fuller cube can hold (a vertex on a face shared by two cubes goes to
+    /// the fuller one).
     pub fn from_surface(
         mesh: &TriangleMesh,
         settings: &LatticeSettings,
@@ -307,47 +359,14 @@ impl Lattice {
         let origin = bounds.min;
 
         // Filled fraction of every cube of the bounding grid.
-        let tree = WindingTree::new(mesh)?;
-        let samples = settings.samples_per_axis;
-        let half_diagonal = 0.5 * 3.0_f64.sqrt() * h;
-        // Edge of the small cube each sample point stands for.
-        let small = h / samples as f64;
-        let mut fills = vec![0.0; grid_cells];
-        for k in 0..nz {
-            for j in 0..ny {
-                for i in 0..nx {
-                    let corner = origin + Vector3::new(i as f64, j as f64, k as f64) * h;
-                    let centre = corner + Vector3::repeat(0.5 * h);
-                    // A cube whose centre is further from the surface than
-                    // its own half-diagonal is wholly on one side of it.
-                    let near = tree
-                        .bvh()
-                        .closest_point_within(&centre, half_diagonal * (1.0 + 1e-9))
-                        .is_some();
-                    fills[i + nx * (j + ny * k)] = if near {
-                        let mut inside = 0.0;
-                        for c in 0..samples {
-                            for b in 0..samples {
-                                for a in 0..samples {
-                                    let offset = Vector3::new(
-                                        (a as f64 + 0.5) / samples as f64,
-                                        (b as f64 + 0.5) / samples as f64,
-                                        (c as f64 + 0.5) / samples as f64,
-                                    ) * h;
-                                    inside +=
-                                        sample_fraction(mesh, &tree, &(corner + offset), small);
-                                }
-                            }
-                        }
-                        inside / (samples * samples * samples) as f64
-                    } else if tree.inside(&centre) {
-                        1.0
-                    } else {
-                        0.0
-                    };
-                }
-            }
-        }
+        let mut fills = match settings.fill {
+            CubeFill::Exact => grid_moments(mesh, &origin, h, cells_per_axis)
+                .iter()
+                .map(|cube| exact_fill(cube.fill(h)))
+                .collect(),
+            CubeFill::Sampled => sampled_fills(mesh, &origin, h, cells_per_axis, settings)?,
+        };
+        debug_assert_eq!(fills.len(), grid_cells);
         // Every vertex of the surface needs a cube to be embedded in.
         for vertex in mesh.vertices() {
             let (grid, _) = locate(&origin, h, &cells_per_axis, &fills, vertex);
@@ -403,7 +422,13 @@ impl Lattice {
             cells,
             nodes,
             cell_of_grid,
+            fill: settings.fill,
         })
+    }
+
+    /// How the cubes' fills were found.
+    pub fn fill_method(&self) -> CubeFill {
+        self.fill
     }
 
     /// Corner of the bounding grid with the smallest coordinates.
@@ -452,9 +477,10 @@ impl Lattice {
     /// For each cube, the share of its tissue that lies in each of its eight
     /// eighths (the eighth at corner `g` first by the corners' order), over
     /// an even share: all ones for a full cube; for a cube the surface cuts,
-    /// each eighth's filled fraction, measured as [`Self::from_surface`]
-    /// measures a cube's (2 × 2 × 2 sample points to each eighth), over the
-    /// mean of the eight. An eighth that holds less than
+    /// each eighth's filled fraction, found as [`Self::from_surface`] found
+    /// the cube's (exactly, on the grid of half the spacing, with
+    /// [`CubeFill::Exact`]; from 2 × 2 × 2 sample points to each eighth with
+    /// [`CubeFill::Sampled`]), over the mean of the eight. An eighth that holds less than
     /// [`super::solid::DEFAULT_MIN_FILL`] of the mean is given that much, for
     /// the reason [`super::solid::DEFAULT_MIN_FILL`] gives, and the shares are
     /// scaled back to a mean of one. `mesh` must be the surface the lattice
@@ -466,9 +492,46 @@ impl Lattice {
     /// corners outside the body then carry fibres that nothing holds at
     /// their outer ends.
     pub fn material_shares(&self, mesh: &TriangleMesh) -> Result<Vec<[f64; 8]>, LatticeError> {
-        let tree = WindingTree::new(mesh)?;
         let h = self.spacing;
         let floor = super::solid::DEFAULT_MIN_FILL;
+        let shares_of = |eighths: [f64; 8]| {
+            let mean = eighths.iter().sum::<f64>() / 8.0;
+            if mean <= 0.0 {
+                return [1.0; 8];
+            }
+            let floored = eighths.map(|eighth| (eighth / mean).max(floor));
+            let scale = 8.0 / floored.iter().sum::<f64>();
+            floored.map(|share| share * scale)
+        };
+        if self.fill == CubeFill::Exact {
+            // The eighths are the cubes of the grid of half the spacing.
+            let [nx, ny, _] = self.cells_per_axis;
+            let halves = grid_moments(
+                mesh,
+                &self.origin,
+                0.5 * h,
+                self.cells_per_axis.map(|n| 2 * n),
+            );
+            return Ok(self
+                .cells
+                .iter()
+                .map(|cell| {
+                    if cell.fill >= 1.0 - EXACT_FILL_ROUNDING {
+                        return [1.0; 8];
+                    }
+                    let [i, j, k] = cell.index;
+                    shares_of(std::array::from_fn(|g| {
+                        let (a, b, c) = (
+                            2 * i + (g & 1),
+                            2 * j + ((g >> 1) & 1),
+                            2 * k + ((g >> 2) & 1),
+                        );
+                        exact_fill(halves[a + 2 * nx * (b + 2 * ny * c)].fill(0.5 * h))
+                    }))
+                })
+                .collect());
+        }
+        let tree = WindingTree::new(mesh)?;
         Ok((0..self.cells.len())
             .map(|cell| {
                 if self.cells[cell].fill >= 1.0 - 1e-12 {
@@ -487,13 +550,7 @@ impl Lattice {
                     }
                     inside / 8.0
                 });
-                let mean = eighths.iter().sum::<f64>() / 8.0;
-                if mean <= 0.0 {
-                    return [1.0; 8];
-                }
-                let floored = eighths.map(|eighth| (eighth / mean).max(floor));
-                let scale = 8.0 / floored.iter().sum::<f64>();
-                floored.map(|share| share * scale)
+                shares_of(eighths)
             })
             .collect())
     }
@@ -609,6 +666,72 @@ impl Lattice {
             .collect();
         Ok(Solid::new(self.nodes.clone(), elements, materials)?)
     }
+}
+
+/// An exact filled fraction ([`super::exact_fill::CubeMoments::fill`]) with
+/// its rounding removed: 0 for an empty cube, 1 for a whole one, and within
+/// `[0, 1]` otherwise.
+fn exact_fill(fill: f64) -> f64 {
+    if fill <= EXACT_FILL_ROUNDING {
+        0.0
+    } else if fill >= 1.0 - EXACT_FILL_ROUNDING {
+        1.0
+    } else {
+        fill
+    }
+}
+
+/// The filled fraction of every cube of the bounding grid from sample
+/// points ([`CubeFill::Sampled`]); see the module description.
+fn sampled_fills(
+    mesh: &TriangleMesh,
+    origin: &Vector3<f64>,
+    h: f64,
+    cells_per_axis: [usize; 3],
+    settings: &LatticeSettings,
+) -> Result<Vec<f64>, LatticeError> {
+    let tree = WindingTree::new(mesh)?;
+    let samples = settings.samples_per_axis;
+    let half_diagonal = 0.5 * 3.0_f64.sqrt() * h;
+    // Edge of the small cube each sample point stands for.
+    let small = h / samples as f64;
+    let [nx, ny, nz] = cells_per_axis;
+    let mut fills = vec![0.0; nx * ny * nz];
+    for k in 0..nz {
+        for j in 0..ny {
+            for i in 0..nx {
+                let corner = origin + Vector3::new(i as f64, j as f64, k as f64) * h;
+                let centre = corner + Vector3::repeat(0.5 * h);
+                // A cube whose centre is further from the surface than
+                // its own half-diagonal is wholly on one side of it.
+                let near = tree
+                    .bvh()
+                    .closest_point_within(&centre, half_diagonal * (1.0 + 1e-9))
+                    .is_some();
+                fills[i + nx * (j + ny * k)] = if near {
+                    let mut inside = 0.0;
+                    for c in 0..samples {
+                        for b in 0..samples {
+                            for a in 0..samples {
+                                let offset = Vector3::new(
+                                    (a as f64 + 0.5) / samples as f64,
+                                    (b as f64 + 0.5) / samples as f64,
+                                    (c as f64 + 0.5) / samples as f64,
+                                ) * h;
+                                inside += sample_fraction(mesh, &tree, &(corner + offset), small);
+                            }
+                        }
+                    }
+                    inside / (samples * samples * samples) as f64
+                } else if tree.inside(&centre) {
+                    1.0
+                } else {
+                    0.0
+                };
+            }
+        }
+    }
+    Ok(fills)
 }
 
 /// The fraction inside the surface of the cube of edge `edge` centred on
@@ -797,6 +920,68 @@ mod tests {
         // of volume 0.3³/6.
         let corner = cube_fraction(&Vector3::new(1.0, 1.0, 1.0), -1.2);
         assert!((corner - 0.3_f64.powi(3) / 6.0).abs() < 1e-15);
+    }
+
+    /// The corner tetrahedron `x, y, z ≥ 0`, `x + y + z ≤ size`, outward.
+    fn corner_tetrahedron(size: f64) -> Result<TriangleMesh, Box<dyn std::error::Error>> {
+        let vertices = vec![
+            Vector3::zeros(),
+            Vector3::new(size, 0.0, 0.0),
+            Vector3::new(0.0, size, 0.0),
+            Vector3::new(0.0, 0.0, size),
+        ];
+        Ok(TriangleMesh::new(
+            vertices,
+            vec![[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]],
+        )?)
+    }
+
+    #[test]
+    fn exact_fills_hold_the_surfaces_volume_and_leave_empty_cubes_out(
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        // Lane F1. On a 2 × 2 × 2 grid the tetrahedron meets four cubes;
+        // the other four touch it only at a point or along an edge, hold no
+        // tissue, and must not be in the lattice. The vertices on the far
+        // faces of the grid go to the cubes that hold tissue.
+        let size = 0.02;
+        let mesh = corner_tetrahedron(size)?;
+        let exact = Lattice::from_surface(&mesh, &LatticeSettings::exact(0.5 * size))?;
+        assert_eq!(exact.fill_method(), CubeFill::Exact);
+        let mut kept: Vec<[usize; 3]> = exact.cells().iter().map(|cell| cell.index).collect();
+        kept.sort_unstable();
+        assert_eq!(kept, vec![[0, 0, 0], [0, 0, 1], [0, 1, 0], [1, 0, 0]]);
+        let volume = size.powi(3) / 6.0;
+        assert!((exact.filled_volume() / volume - 1.0).abs() < 1e-12);
+        // Each corner cube beyond the first holds the corner tetrahedron of
+        // its own edge: a sixth of the cube.
+        for cell in exact.cells() {
+            if cell.index != [0, 0, 0] {
+                assert!((cell.fill - 1.0 / 6.0).abs() < 1e-14, "{cell:?}");
+            }
+        }
+        exact.embed_surface(&mesh)?;
+        Ok(())
+    }
+
+    #[test]
+    fn exact_eighths_give_each_cut_cubes_tissue_its_place() -> Result<(), Box<dyn std::error::Error>>
+    {
+        // Lane F1: the eighths are found exactly too, on the grid of half
+        // the spacing. The shares average to one in every cube.
+        let size = 0.02;
+        let mesh = corner_tetrahedron(size)?;
+        let lattice = Lattice::from_surface(&mesh, &LatticeSettings::exact(0.013))?;
+        let shares = lattice.material_shares(&mesh)?;
+        for (cell, share) in lattice.cells().iter().zip(&shares) {
+            let mean = share.iter().sum::<f64>() / 8.0;
+            assert!((mean - 1.0).abs() < 1e-12, "{cell:?}: {share:?}");
+        }
+        // The cube at the origin is cut by the slanted face: its eighth at
+        // the origin is whole, so its share is the largest.
+        let first = lattice.cell_at([0, 0, 0]).ok_or("no first cube")?;
+        let largest = shares[first].iter().copied().fold(f64::MIN, f64::max);
+        assert_eq!(shares[first][0], largest);
+        Ok(())
     }
 
     #[test]

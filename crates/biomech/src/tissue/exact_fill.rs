@@ -1,8 +1,8 @@
 //! Exact filled fractions and first moments of a lattice's cubes, by
 //! clipping the closed surface against the cubes (lane V1, XR1's proposal
-//! K3). A census only: the model's fills are still the sampled ones of
-//! [`super::lattice::Lattice::from_surface`]; this measures how far they are
-//! from the exact ones.
+//! K3). [`super::lattice::Lattice::from_surface`] takes its fills, and
+//! [`super::lattice::Lattice::material_shares`] its eighths', from here with
+//! [`super::lattice::CubeFill::Exact`] (lane F1; not yet the arm's default).
 //!
 //! **The method.** For a closed, outward-oriented surface `S` and a column
 //! of cubes along x over the square `Q` of the y–z plane, let `P(X)` be the
