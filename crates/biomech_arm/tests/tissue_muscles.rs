@@ -174,6 +174,11 @@ fn body_settings(spacing: f64) -> BodySettings {
         Ok(law) => law,
         Err(error) => panic!("{error}"),
     };
+    // Lane F1: `TISSUE_FILL=exact|sampled`.
+    settings.fill = match common::fill(settings.fill) {
+        Ok(fill) => fill,
+        Err(error) => panic!("{error}"),
+    };
     settings
 }
 

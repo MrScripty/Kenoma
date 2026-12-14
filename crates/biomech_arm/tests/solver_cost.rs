@@ -190,6 +190,8 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             tendon_law: common::tendon_law(BodySettings::with_spacing(spacing).tendon_law)?,
             // Tissue round T26 (task B): `TISSUE_MIN_FILL=F`.
             min_fill: common::min_fill(BodySettings::with_spacing(spacing).min_fill)?,
+            // Lane F1: `TISSUE_FILL=exact|sampled`.
+            fill: common::fill(BodySettings::with_spacing(spacing).fill)?,
             ..BodySettings::with_spacing(spacing)
         },
         // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).

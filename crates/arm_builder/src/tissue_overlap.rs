@@ -352,12 +352,15 @@ pub fn relax(
     // substance pushing the atlas's overlap out), and every body and run
     // starts from its output; relaxing with one law per aggregate (the
     // bodies' law since S1) would rebuild every committed body, a change
-    // left to a tissue round (`reports/tissue-s1-stress.md`).
+    // left to a tissue round (`reports/tissue-s1-stress.md`). Lane F1 left
+    // it on the sampled fills it was run with, for the same reason
+    // (`reports/f1-exact-fills.md`).
     let settings = BodySettings {
         fibres: false,
         internal_tendons: false,
         fascia: biomech_arm::tissue_fascia::FasciaParts::default(),
         aggregate_volume: false,
+        fill: biomech::tissue::lattice::CubeFill::Sampled,
         ..BodySettings::with_spacing(RELAX_SPACING)
     };
     let solve = SolveSettings {

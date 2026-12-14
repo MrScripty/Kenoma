@@ -207,7 +207,7 @@ use biomech::tissue::fibre_field::{FibreField, FibreFieldError, Stations};
 use biomech::tissue::interface::{InterfaceLaw, Tangential};
 use biomech::tissue::internal_tendon::{self, Band, InternalTendonError};
 use biomech::tissue::lattice::{
-    CellTissue, EmbeddedSurface, Lattice, LatticeError, LatticeSettings,
+    CellTissue, CubeFill, EmbeddedSurface, Lattice, LatticeError, LatticeSettings,
 };
 use biomech::tissue::overlap::{DeformedSurface, SurfaceOverlap};
 use biomech::tissue::regions::{Region, RegionError, Regions, DEFAULT_TENDON_AREA_FRACTION};
@@ -371,6 +371,14 @@ pub struct BodySettings {
     /// [`DEFAULT_MIN_FILL`] (0.02) in [`Self::with_spacing`], as before the
     /// round; other values were measured and not adopted.
     pub min_fill: f64,
+    /// Lane F1: how each body's cubes' filled fractions and their eighths'
+    /// (the Gauss-point shares, [`Lattice::material_shares`]) are found.
+    /// [`CubeFill::Exact`] in [`Self::with_spacing`] since that lane, on the
+    /// owner's decision (`docs/plans/accurate-arm-baseline/reports/f1-exact-fills.md`):
+    /// the 3³-sample fills before it put the bodies 0.79 % too large
+    /// (`v1-gpu-verification.md`, section 3). [`CubeFill::Sampled`] is the
+    /// rule before it.
+    pub fill: CubeFill,
 }
 
 /// The force an internal tendon carries in each station along the muscle,
@@ -503,6 +511,7 @@ impl BodySettings {
             internal_tendon_force: InternalTendonForce::Inserted,
             tendon_law: TendonTissueLaw::Measured,
             min_fill: DEFAULT_MIN_FILL,
+            fill: CubeFill::Exact,
         }
     }
 
@@ -1041,9 +1050,14 @@ impl MuscleBody {
             muscle: name.clone(),
             source,
         };
-        let lattice =
-            Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(settings.spacing))
-                .map_err(lattice_error)?;
+        let lattice = Lattice::from_surface(
+            &mesh,
+            &LatticeSettings {
+                fill: settings.fill,
+                ..LatticeSettings::with_spacing(settings.spacing)
+            },
+        )
+        .map_err(lattice_error)?;
         let surface = lattice.embed_surface(&mesh).map_err(lattice_error)?;
 
         // The origin as the definition gives it: the builder has already
@@ -3830,6 +3844,8 @@ mod tests {
             InternalTendonForce::Inserted
         );
         assert_eq!(settings.min_fill, DEFAULT_MIN_FILL);
+        // Lane F1: the cubes' fills and their eighths' exact by default.
+        assert_eq!(settings.fill, CubeFill::Exact);
     }
 
     #[test]
