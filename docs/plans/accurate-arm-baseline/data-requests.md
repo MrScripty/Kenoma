@@ -1075,6 +1075,23 @@ Listed, never sent. The curl's forearm error is brachioradialis's at 78° of sup
 | medium | New measurement: the course of the brachioradialis tendon along the radius in full supination and in neutral (MRI or CT, the forearm turned), by sex | Where the tendon leaves the radius and how far it lies from the rotation axis in supination: the geometry behind the line's and the body's levers there | T25 3.2 | imaging lab |
 | low | Haugstvedt JR, Berger RA, Berglund LJ (2001), Acta Orthop Scand 72:629 (`haugstvedt2001`): the per-specimen values behind Fig. 3, with each specimen's sex | The figure is the mean of eight arms (five men); per specimen and by sex it would let the supinated levers of biceps and PT be compared with the sexes weighted equally | T25 2 | authors |
 
+### 1.R55 From research lane R55 (measured elbow-flexor activation in movement and holds; electromechanical delay; the ECRL tendon; `r55-flexor-activation.md`)
+
+Listed, never sent. 1.R35a's row for `praagman2010` stands; it is repeated here because it is the one study with fine-wire flexor EMG at 110°.
+
+| Pri | Citation or study | What it would give us | Report | Route |
+|---|---|---|---|---|
+| high | Praagman M et al. (2010), J Electromyogr Kinesiol 20:912, doi 10.1016/j.jelekin.2010.04.003 (`praagman2010`), full text | Per-muscle %MVC of both biceps heads, brachialis and brachioradialis held at 50–110°: the like-for-like hold at the curl's 110° (TU Delft file 'not found'; VU and Aberdeen portals refuse automated fetches) | R55 2 | library or a normal browser |
+| high | New measurement: fine-wire EMG of biceps, brachialis and brachioradialis, with surface triceps, through a fast (about 170°/s) supinated dumbbell curl with the upper arm by the side and the hold after it, %MVC, women and men | The curl's own task; every dynamic study found is slower, heavier or on a dynamometer | R55 1 | researchers |
+| medium | Date S et al. (2024), J Mech Med Biol 24:2350105, doi 10.1142/S0219519423501051 (`date2024`): the authors' long-head triceps rows at 84–140° (missing from the accepted manuscript's Table 3) and the added load's moment in N·m | The moment behind the dynamic brachialis values, to compare them like for like with the curl | R55 1 | the authors (Hiroshima University) |
+| medium | Doheny EP et al. (2008), J Electromyogr Kinesiol 18:760, doi 10.1016/j.jelekin.2007.03.006 (`doheny2008`), full text | EMG–force slopes of biceps, brachioradialis and triceps at eight elbow angles | R55 2 | library |
+| medium | Tax AA et al. (1990), Exp Brain Res 81:567, doi 10.1007/BF02423505 (`tax1990`), and van Bolhuis BM, Gielen CC (1997), J Biomech 30:803 (`vanbolhuis1997`), full texts | Per-muscle shares of the flexion moment in movement against hold, the direction T28's controller needs | R55 3 | library |
+| medium | Boland MR, Spigelman T, Uhl TL (2008), J Hand Surg Am 33:1853, doi 10.1016/j.jhsa.2008.07.019 (`boland2008`), full text | Fine-wire brachioradialis %MVIC per load (0–67 N) and forearm posture, concentric and eccentric | R55 5 | library |
+| low | Nakazawa K et al. (1993), Eur J Appl Physiol 66:214, doi 10.1007/BF00235096 (`nakazawa1993`), full text | BR/BB EMG ratios in concentric, eccentric and held actions by angle | R55 3 | library |
+| low | Cavanagh PR, Komi PV (1979), doi 10.1007/BF00431022; Norman RW, Komi PV (1979), doi 10.1111/j.1748-1716.1979.tb06394.x; Sasaki K et al. (2011), doi 10.1249/MSS.0b013e318209312c (`cavanagh1979`, `norman1979`, `sasaki2011`), full texts | SDs and per-angle parts of the elbow flexors' electromechanical delay | R55 4 | library |
+| low | Coggshall JC, Bekey GA (1970), Med Biol Eng 8:265, doi 10.1007/BF02477243; Gottlieb GL, Agarwal GC (1971), J Appl Physiol 30:345, doi 10.1152/jappl.1971.30.3.345 | Measured EMG-to-force dynamics (time constants), if they are of an elbow flexor | R55 4 | library |
+| low | Christiaanse E et al. (2014), J Ultrasound Med 33:2099, doi 10.7863/ultra.33.12.2099 (`christiaanse2014`), full text | Wrist-level thickness of the ECRL and ECRB tendons by sex (the abstract gives only stacked pairs) | R55 5 | library |
+
 ### 1.OM11 From own-mesh stage 11 (the biceps's and the long triceps's measured scapular origins by default; the moving-girdle Ackland comparison made a diagnostic; `ownmesh-stage11.md`)
 
 Listed, never sent. 1.OM7's, 1.OM8's and 1.OM10's rows stand (the coracoid's shape; the origins as areas; Ackland's per-specimen values).

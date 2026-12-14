@@ -558,7 +558,7 @@ pub fn write_ledger(tissue: &CoupledTissue) -> Result<(), Box<dyn Error>> {
          (contact) {:+.5}, contact updates {:+.5} (in the solves' own record {:+.5}); changes — \
          kinetic {:+.5}, elastic {:+.5}, contact {:+.5}, gravitational {:+.5}; lost — viscous \
          {:.5}, numerical {:+.5} (inertia {:+.5}, elastic {:+.5}, contact {:+.5}); residual \
-         {:+.2e} (unbalanced forces {:+.2e})",
+         {:+.2e} (unbalanced forces {:+.2e}); Prony laws — stored {:+.5}, dissipated {:.5}",
         steps.len(),
         ledger.len() - steps.len(),
         total.muscle_work,
@@ -576,7 +576,9 @@ pub fn write_ledger(tissue: &CoupledTissue) -> Result<(), Box<dyn Error>> {
         total.numerical_elastic,
         total.numerical_contact,
         total.residual,
-        total.newton
+        total.newton,
+        total.d_prony_stored,
+        total.prony
     );
     if let Ok(path) = std::env::var("TISSUE_LEDGER_OUT") {
         let mut text = format!("{LEDGER_CSV_HEADER}\n");

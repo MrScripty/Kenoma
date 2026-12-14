@@ -96,13 +96,62 @@ pub(crate) fn kernels(device: &'static Device) -> Result<&'static Kernels, CudaE
         .map_err(Clone::clone)
 }
 
+/// The variable that compiles the kernels with line information
+/// (`KENOMA_CUDA_LINEINFO=1`, lane V1), so that Compute Sanitizer
+/// (`tools/research/v1/sanitize.sh`) names each finding's source file and
+/// line. Off by default; the default build's source and options are
+/// unchanged by its existence.
+pub const LINE_INFO_VARIABLE: &str = "KENOMA_CUDA_LINEINFO";
+
+/// The kernels' sources in the order they are compiled, each with the file
+/// name it has in `src/gpu/kernels/`.
+const SOURCES: [(&str, &str); 7] = [
+    ("bricks.cu", BRICKS),
+    ("prony.cu", PRONY),
+    ("resident.cu", RESIDENT),
+    ("fibre.cu", FIBRE),
+    ("contact.cu", CONTACT),
+    ("outside.cu", OUTSIDE),
+    ("voigt.cu", VOIGT),
+];
+
+fn line_info_wanted() -> bool {
+    std::env::var(LINE_INFO_VARIABLE).is_ok_and(|value| matches!(value.trim(), "1" | "on" | "yes"))
+}
+
+/// The one program NVRTC compiles. With `line_info`, each source is
+/// preceded by a `#line 1 "<file>"` directive, so that the line
+/// information names the file and line in `src/gpu/kernels/` rather than
+/// the line of the joined program; the directives change no code.
+fn program(line_info: bool) -> String {
+    let mut text = String::new();
+    for (index, (name, source)) in SOURCES.iter().enumerate() {
+        if line_info {
+            text.push_str(&format!("#line 1 \"{name}\"\n"));
+        } else if index > 0 {
+            text.push('\n');
+        }
+        text.push_str(source);
+        if line_info {
+            text.push('\n');
+        }
+    }
+    text
+}
+
 fn compile(device: &'static Device) -> Result<Kernels, CudaError> {
+    let line_info = line_info_wanted();
+    let options: &[&str] = if line_info {
+        &["--fmad=false", "--generate-line-info"]
+    } else {
+        &["--fmad=false"]
+    };
     let code = super::nvrtc::compile(
         device.library_directory(),
-        &format!("{BRICKS}\n{PRONY}\n{RESIDENT}\n{FIBRE}\n{CONTACT}\n{OUTSIDE}\n{VOIGT}"),
+        &program(line_info),
         "bricks.cu",
         device.capability(),
-        &["--fmad=false"],
+        options,
     )?;
     let ptx = Ptx::from_binary(code);
     let context = device.context();
@@ -215,4 +264,99 @@ pub(crate) fn shift_diagonal(
     }
     .map_err(driver)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The default program is the joined sources exactly as before lane V1,
+    /// so the default kernels are compiled from the same text.
+    #[test]
+    fn the_default_program_is_the_joined_sources() {
+        assert_eq!(
+            program(false),
+            format!("{BRICKS}\n{PRONY}\n{RESIDENT}\n{FIBRE}\n{CONTACT}\n{OUTSIDE}\n{VOIGT}")
+        );
+    }
+
+    /// With line information each source starts at its own line 1.
+    #[test]
+    fn the_line_information_names_each_file() {
+        let text = program(true);
+        for (name, source) in SOURCES {
+            let start = format!("#line 1 \"{name}\"\n{source}");
+            assert!(text.contains(&start), "{name} is not marked");
+        }
+    }
+
+    /// A kernel with two deliberate faults: the last thread reads one
+    /// element past the end of its input (a fault for memcheck), and every
+    /// thread writes one shared slot that thread 0 then reads with no
+    /// barrier between (a hazard for racecheck). It is compiled and loaded
+    /// exactly as the back end's kernels are (NVRTC 13.2 to a cubin,
+    /// [`super::super::nvrtc::compile`], then the driver's module load).
+    const FAULTY: &str = r#"
+extern "C" __global__ void faulty(const double* in, int count, double* out) {
+    __shared__ double slot;
+    int i = threadIdx.x;
+    double past = in[i + 1];
+    slot = past;
+    if (i == 0) out[0] = slot;
+}
+"#;
+
+    /// Lane V1's positive control for Compute Sanitizer
+    /// (`tools/research/v1/sanitize.sh`): run under memcheck it must report
+    /// the read past the end, and under racecheck the shared-memory hazard,
+    /// which shows that the sanitizer instruments kernels compiled by NVRTC
+    /// at run time. Without the sanitizer the faults are silent (the read
+    /// lands in the allocation's padding) and the test only runs the
+    /// kernel. Ignored: run it by name.
+    #[test]
+    #[ignore = "a positive control for Compute Sanitizer; run by tools/research/v1/sanitize.sh"]
+    #[allow(unsafe_code, clippy::indexing_slicing)]
+    fn sanitizer_control() -> Result<(), Box<dyn std::error::Error>> {
+        use cudarc::driver::{LaunchConfig, PushKernelArg};
+        let device = match super::super::device() {
+            Ok(device) => device,
+            Err(reason) => {
+                println!("no CUDA device: {reason}");
+                return Ok(());
+            }
+        };
+        let code = super::super::nvrtc::compile(
+            device.library_directory(),
+            FAULTY,
+            "faulty.cu",
+            device.capability(),
+            &["--fmad=false", "--generate-line-info"],
+        )?;
+        let context = device.context();
+        let module = context.load_module(Ptx::from_binary(code))?;
+        let function = module.load_function("faulty")?;
+        let stream = context.default_stream();
+        let threads = 32_usize;
+        let input = stream.clone_htod(&vec![1.0_f64; threads])?;
+        let mut output = stream.alloc_zeros::<f64>(1)?;
+        let count = i32::try_from(threads)?;
+        let mut launch = stream.launch_builder(&function);
+        launch.arg(&input).arg(&count).arg(&mut output);
+        // SAFETY: deliberately not safe: thread 31 reads `in[32]`, one past
+        // the 32 doubles allocated (inside the driver's allocation
+        // granularity, so no fault without the sanitizer), to show that
+        // the sanitizer finds such a read. `out` has the one element
+        // written.
+        unsafe {
+            launch.launch(LaunchConfig {
+                grid_dim: (1, 1, 1),
+                block_dim: (threads as u32, 1, 1),
+                shared_mem_bytes: 0,
+            })
+        }?;
+        stream.synchronize()?;
+        let result = stream.clone_dtoh(&output)?;
+        println!("control ran: out[0] = {:?}", result.first());
+        Ok(())
+    }
 }

@@ -677,4 +677,41 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       (T26 0.831, Naito 0.36 ± 0.14, the static 90° hold 0.396). Within the CPU's spread of GPU7's curl in
       angle, moment and activation.
     - Next: a body driven alone along the curl's path and activations, to find why the moving arm still
-      needs 1.5 times the static hold's activation.
+      needs 1.5 times the static hold's activation (done in T28, below).
+- What Kenoma's solver can take from Rheon's (lane XR1, `reports/xr1-rheon-cross-study.md`): its six proposals,
+  and lane V1 on the first three (`reports/v1-gpu-verification.md`):
+    - **K1, Compute Sanitizer on the CUDA kernels.** V1 built the check (`KENOMA_CUDA_LINEINFO=1`, a faulty
+      control kernel compiled the back end's way, `tools/research/v1/sanitize.sh`) but could not run it: the
+      system's sanitizer predates the card, and CUDA 13.2's would not start from the checkout's path (a space);
+      running it from elsewhere was refused by the session's permissions. Next: run the script, control first.
+    - **K2, the CPU's audit of the card's accepted shapes** (`KENOMA_CUDA_AUDIT=1`, off): built. Setup and 12
+      steps: 43 of 43 pass (18 balanced, at most 9.31 mN; 25 energy stops, at most 0.598 N); CPU against card at
+      most 8 × 10⁻¹⁵ N; path byte for byte unchanged; under 1 % of the run. The 0.84–1.10 s stretch by two
+      move samples (87° at 0.85 s, 108° at 1.10 s): 448 of 448 pass, CPU against card at most 1.6 × 10⁻¹³ N.
+    - **K3, exact clipped fills** (`biomech::tissue::exact_fill`, census `exact_fills.rs`): the sampled fills
+      are 0.79 % too large in all, 0.26–2.10 % by body (ECRL worst); 43 cubes cross the 0.02 floor downwards,
+      2 upwards; of the 113 below 10⁻⁴, 27 are empty. **Proposal (not adopted):** the exact fills and eighths
+      in the model, after the confirming 12-step pair on each back end; the owner decides.
+    - **K4,** A B B A timing cohorts with an adverse count (`tools/research/timing/`), validated on A/A. Not
+      started.
+    - **K5,** step-doubling error estimates at four sampled steps of the default. Not started.
+    - **K6,** the multigrid as a tight PCG preconditioner, only with a refinement lane. Not started.
+- Why the curl holds with high flexor activation, and the energy term (tissue round T28,
+  `reports/t28-motion-hold-and-energy.md`):
+    - Like for like, the motion and controller are not the cause: held still at 110° with the curl's hold
+      activations the bodies give 6.35 N·m (the curl 6.64) and fall 19.33 N·m short of their lines (the
+      controller's estimate 19.0); replayed on the recorded path with no controller, they give the curl's
+      moment within 0.3 N·m. No co-activation (triceps at 0.01).
+    - The bodies are weak at 110°: at the same activations their moment there is 0.55 of 90°'s (lines 0.92,
+      measured 0.935, `freylaw2012`, men); for 7.2 N·m brachialis needs 0.36 at 90° but 0.63 at 110°
+      (measured people about the same at both, R55). Brachialis is half the shortfall: among its neighbours
+      its lever falls to 11.2 mm and, relaxed, it pushes the elbow open by 1.66 N·m; alone at 110° it keeps
+      24.8 mm (measured 26 ± 3) and pushes nothing. Biceps's own lever is short alone too (29–36 mm, about
+      47 measured).
+    - The +2.13 J: the measured tendon law, like for like, moves the term by −0.37 to +0.09 J (the contact's
+      lines); replayed on its own path the tissue gives +0.65 J, its fibres and ledger agreeing to 0.03 J, so
+      about 1.5 J arises only in the curl's loop and is not explained (judgement: balances the ledger leaves
+      out; F1's re-recording can decide it).
+    - No fix made and no default changed: the cause is how the bodies at the front of the elbow meet past
+      90° (the pairs' contact, the filler's laws, or brachialis's two heads, R13a), each a change that needs
+      the curl re-recorded on top of F1. The lead's decision.
