@@ -998,6 +998,38 @@ impl<'a> System<'a> {
         Ok(())
     }
 
+    /// The energy and its derivative over the unknowns in shape `x`,
+    /// always by the CPU's code, whichever back end is selected: what
+    /// [`Self::evaluate`] gives without a stiffness on the CPU back end.
+    /// Lane V1's audit of the CUDA back end ([`super::audit`]) evaluates a
+    /// balance the card accepted with it.
+    pub(crate) fn evaluate_on_cpu(&self, x: &[Vector3<f64>]) -> Result<Evaluation, SolidError> {
+        if x.len() != self.node_count {
+            return Err(SolidError::WrongLength {
+                expected: self.node_count,
+                found: x.len(),
+            });
+        }
+        let mut evaluation = self.gather(x, None, Curvature::Exact, None)?;
+        if !self.extension.is_empty() {
+            self.extension.carry(&mut evaluation.gradient);
+        }
+        Ok(evaluation)
+    }
+
+    /// Whether the searches' evaluations of this system are made on the
+    /// GPU (the CUDA back end selected and the system large enough).
+    pub(crate) fn evaluated_on_device(&self) -> bool {
+        #[cfg(all(feature = "cuda", not(target_arch = "wasm32")))]
+        {
+            self.device_wanted(true, true)
+        }
+        #[cfg(not(all(feature = "cuda", not(target_arch = "wasm32"))))]
+        {
+            false
+        }
+    }
+
     fn evaluate_with(
         &self,
         x: &[Vector3<f64>],

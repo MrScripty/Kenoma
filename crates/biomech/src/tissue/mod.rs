@@ -7,6 +7,7 @@
 //! differ only in the parameters and fibre law they supply.
 
 pub mod attached;
+pub mod audit;
 pub mod backend;
 pub mod belly;
 pub mod contact;
@@ -20,6 +21,7 @@ pub mod dynamics;
 pub mod economy;
 pub mod element;
 pub mod embedded_sheet;
+pub mod exact_fill;
 pub mod extension;
 pub mod fallback;
 pub mod fibre;
