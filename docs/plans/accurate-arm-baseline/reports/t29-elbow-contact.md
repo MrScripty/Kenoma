@@ -139,3 +139,19 @@ The long head of biceps alone (`measure_how_a_body_turns_the_elbow`, `TISSUE_MUS
 
 - **The front of the elbow is fixed at its cause.** Pronator teres no longer props brachialis (24 N against 174 N; nearly relaxed 3 N against 111 N). Brachialis's lever is back to 23.9 mm, inside `murray2000`'s 26 ± 3 mm, and nearly relaxed the arm no longer pushes itself open (−0.25 N·m against −2.08).
 - **But brachialis pulls less** (124.8 against 192.0 N at the same activation), as it does alone (section 1.4): its fibres sit shorter (mean 0.668 against its line's 0.812). The arm gains 1.22 N·m, not the 2.5 N·m the lever alone would give.
+
+### 3.2 At 90°, and the targets (measured; jobs `fl90`, `fl110s`)
+
+| Same activations (the curl's at 1.70 s), settled | Base 90° | Base 110° | Fleshy 90° | Fleshy 110° | Target |
+|---|---|---|---|---|---|
+| All bodies, ×1 | 11.495 | 6.348 | **11.677** | **7.567** | |
+| 110° / 90° | | 0.552 | | **0.648** | 0.935 (`freylaw2012`, men); the lines 0.920 |
+| Nearly relaxed (×0.05) | +0.090 | −2.078 | **+0.326** | **−0.252** | within ±0.9 N·m |
+| Brachialis: moment; pull; lever | 5.193; —; 20.8 mm | 2.159; 192.0 N; 11.2 mm | 4.826; 197.4 N; **24.4 mm** | 2.984; 124.8 N; **23.9 mm** | 26 ± 3 mm at its peak, ≥ 13.6 mm to 120° (`murray2000`, `murray2002`) |
+| Biceps (both heads) | 3.598 | 2.046 | 3.571 | 1.994 | |
+| Brachioradialis | 3.736 | 3.317 | 3.973 | 3.567 | |
+| Pronator teres on brachialis | | 173.5 N | 8.5 N | 24.2 N | |
+| Brachialis activation to hold 7.2 N·m (derived, linear between ×0.05 and ×0.6) | 0.364 | 0.632 | **0.352** | (fl110s) | 0.36 ± 0.14 held at 90° (`naito1998`) |
+
+- **Met:** brachialis's lever (24.4 and 23.9 mm, against 26 ± 3), the nearly relaxed elbow (+0.33 and −0.25 N·m, within ±0.9), and Naito's hold at 90° (brachialis 0.352 against 0.36 ± 0.14).
+- **Not met: the 110°/90° ratio**, 0.648 against 0.935 (base 0.552). From 90° to 110° biceps still loses 44 % (3.57 → 1.99; its own lever, section 2) and brachialis 38 % (its pull falls from 197 to 125 N while its lever holds).
