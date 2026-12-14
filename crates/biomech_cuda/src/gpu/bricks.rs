@@ -1126,7 +1126,9 @@ impl Bricks {
     }
 
     /// Gives each brick's fibre law as the device evaluates it (lane GPU3):
-    /// `kinds[b]` 0 (no fibres), 1 (a belly's fibres) or 2 (tendon), and
+    /// `kinds[b]` 0 (no fibres), 1 (a belly's fibres), 2 (tendon by its
+    /// muscle's force) or 3 (tendon tissue's own toe–linear law, tissue
+    /// round T27), and
     /// [`FIBRE_PARAMETERS`] numbers each in `parameters` (the layout
     /// `kernels/fibre.cu` reads). Kept until set again.
     pub fn set_fibre_laws(&mut self, kinds: &[i32], parameters: &[f64]) -> Result<(), CudaError> {
@@ -1136,7 +1138,7 @@ impl Bricks {
             FIBRE_PARAMETERS * self.bricks,
             parameters.len(),
         )?;
-        if kinds.iter().any(|&kind| !(0..=2).contains(&kind)) {
+        if kinds.iter().any(|&kind| !(0..=3).contains(&kind)) {
             return Err(CudaError::InvalidPattern("an unknown fibre law".into()));
         }
         if self.bricks == 0 {

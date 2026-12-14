@@ -113,7 +113,13 @@
 //!    deeper into the paired muscles (2.00° and 0.48 mm against 1.82° and
 //!    0.39 mm; the round's report), so it is off.
 //!    [`BodySettings::internal_tendons`] turns the internal tendons off.
-//! 6. **Tendon law.** Tendon cubes carry the line model's tendon curve,
+//! 6. **Tendon law.** Since tissue round T27 every tendon cube carries the
+//!    tendon tissue's own measured law ([`TendonTissueLaw::Measured`],
+//!    [`ToeLinearTendon`]: a toe, then a line of slope 785.6 MPa from
+//!    `loren1995`), strained from the line tendon's length in the atlas
+//!    pose, so its stiffness is the tissue's whatever force it carries.
+//!    Before it ([`TendonTissueLaw::Force`], `TISSUE_TENDON_LAW=force`),
+//!    tendon cubes carried the line model's tendon curve,
 //!    stretched in the atlas pose as the line muscle's tendon is in that
 //!    balance, with the stress at its reference strain equal to the line
 //!    muscle's peak force over the station's cross-section, and the
@@ -196,7 +202,7 @@ use biomech::tissue::coupled::{
 };
 use biomech::tissue::embedded_sheet::{self, EmbeddedSheet, EmbeddedSheetLaw, SheetTriangle};
 use biomech::tissue::extension::Aggregation;
-use biomech::tissue::fibre::TendonFibre;
+use biomech::tissue::fibre::{TendonFibre, ToeLinearTendon};
 use biomech::tissue::fibre_field::{FibreField, FibreFieldError, Stations};
 use biomech::tissue::interface::{InterfaceLaw, Tangential};
 use biomech::tissue::internal_tendon::{self, Band, InternalTendonError};
@@ -353,6 +359,12 @@ pub struct BodySettings {
     /// [`InternalTendonForce::Inserted`] in [`Self::with_spacing`] since that
     /// round (`docs/plans/accurate-arm-baseline/reports/t26-tendon-force-and-cut-cubes.md`).
     pub internal_tendon_force: InternalTendonForce,
+    /// Tissue round T27: the law of the tendon cubes' fibres
+    /// ([`TendonTissueLaw`]). [`TendonTissueLaw::Measured`] in
+    /// [`Self::with_spacing`] since that round, on the owner's decision
+    /// (`docs/plans/accurate-arm-baseline/reports/t27-tendon-modulus.md`);
+    /// [`TendonTissueLaw::Force`] is the law before it.
+    pub tendon_law: TendonTissueLaw,
     /// Tissue round T26 (task B, a prototype): the smallest weight a body's
     /// cube is given however little tissue it holds, the finite cell
     /// method's α ([`biomech::tissue::solid::Solid::with_min_fill`]).
@@ -380,6 +392,74 @@ pub enum InternalTendonForce {
     /// force builds from nothing at its tip towards the whole where it
     /// leaves the belly.
     Inserted,
+}
+
+/// The law of a body's tendon cubes along their fibres (tissue round T27,
+/// `docs/plans/accurate-arm-baseline/reports/t27-tendon-modulus.md`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TendonTissueLaw {
+    /// The line model's tendon curve with its stress at the reference
+    /// strain a force over an area (before tissue round T27; step 6 of the
+    /// module description): each station's stiffness is its force over its
+    /// cross-section, so a station carrying little stretches easily.
+    Force,
+    /// The tendon tissue's own measured stress–strain law
+    /// ([`ToeLinearTendon`], [`TendonTissue`]) on every tendon cube,
+    /// internal, origin and insertion: its stiffness is the tissue's and
+    /// does not depend on the force a station carries or on its
+    /// cross-section.
+    Measured,
+    /// [`Self::Measured`] on the internal tendons only, the tendons of
+    /// origin and insertion keeping [`Self::Force`]: a comparison, to
+    /// separate the two.
+    MeasuredInternal,
+}
+
+impl TendonTissueLaw {
+    /// Whether the internal tendons and the tendons of origin and
+    /// insertion take the tissue's own law.
+    fn measured(self) -> (bool, bool) {
+        match self {
+            Self::Force => (false, false),
+            Self::Measured => (true, true),
+            Self::MeasuredInternal => (true, false),
+        }
+    }
+}
+
+/// The tendon tissue's own stress–strain law (tissue round T27): the
+/// constants of [`ToeLinearTendon`], from the tissue definition's
+/// `tendon_modulus`, `tendon_toe_strain` and `tendon_toe_shape`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TendonTissue {
+    /// The linear region's modulus, in pascals.
+    pub modulus: f64,
+    /// The strain at which the toe region ends.
+    pub toe_strain: f64,
+    /// The toe's shape (its slope rises by `e^shape` over it).
+    pub toe_shape: f64,
+}
+
+impl TendonTissue {
+    /// The law from the definition's constants; `None` when it states none.
+    pub fn from_constants(constants: &crate::tissue_definition::TissueConstants) -> Option<Self> {
+        Some(Self {
+            modulus: constants.tendon_modulus.as_ref()?.value,
+            toe_strain: constants.tendon_toe_strain.as_ref()?.value,
+            toe_shape: constants.tendon_toe_shape.as_ref()?.value,
+        })
+    }
+
+    /// The fibre law of a tendon cube whose reference shape is
+    /// `reference_norm_length` of its slack length.
+    pub fn law(&self, reference_norm_length: f64) -> ToeLinearTendon {
+        ToeLinearTendon {
+            modulus: self.modulus,
+            toe_strain: self.toe_strain,
+            toe_shape: self.toe_shape,
+            reference_norm_length,
+        }
+    }
 }
 
 /// How far from an enthesis's footprint, in cube edges, its tendon's cube
@@ -421,6 +501,7 @@ impl BodySettings {
             filler: true,
             soft: crate::tissue_soft::DEFAULT_SOFT,
             internal_tendon_force: InternalTendonForce::Inserted,
+            tendon_law: TendonTissueLaw::Measured,
             min_fill: DEFAULT_MIN_FILL,
         }
     }
@@ -503,6 +584,11 @@ pub enum TissueArmError {
     JoinsAbsentBody { muscle: String, other: String },
     #[error("muscle `{muscle}`: its belly's fibres: {source}")]
     Belly { muscle: String, source: BellyError },
+    #[error(
+        "the tendon law {law:?} needs the tissue definition's tendon_modulus, \
+         tendon_toe_strain and tendon_toe_shape, which it does not state"
+    )]
+    NoTendonTissue { law: TendonTissueLaw },
     #[error("muscle `{muscle}`: its internal tendon: {source}")]
     InternalTendon {
         muscle: String,
@@ -920,6 +1006,14 @@ pub fn line_facts_with_force(
 }
 
 impl MuscleBody {
+    /// Tissue round T27: the device form of cube `cube`'s fibre law
+    /// (which law, with its numbers), or `None` for a cube without fibres
+    /// or out of range.
+    pub fn device_law_of(&self, cube: usize) -> Option<biomech::tissue::material::DeviceFibreLaw> {
+        let material = self.materials.get(*self.material_of_cube.get(cube)?)?;
+        material.fibre_law.as_ref()?.device_law()
+    }
+
     /// Builds the body of `muscle` for the assembled `arm`; see the module
     /// description for the steps.
     pub fn build(
@@ -1233,6 +1327,16 @@ impl MuscleBody {
                 facts.internal_tendon_volume += cell.fill * cube;
             }
         }
+        let tendon_tissue = {
+            let (internal, external) = settings.tendon_law.measured();
+            let law = TendonTissue::from_constants(&tissue.constants);
+            if (internal || external) && law.is_none() {
+                return Err(TissueArmError::NoTendonTissue {
+                    law: settings.tendon_law,
+                });
+            }
+            (law, internal, external)
+        };
         let (mut materials, material_of_cube, mut laws) = Self::materials(
             &body_line,
             &tissue.constants,
@@ -1246,6 +1350,7 @@ impl MuscleBody {
                 aponeurosis,
                 settings.spacing,
                 settings.internal_tendon_force,
+                tendon_tissue,
             ),
         )
         .map_err(|source| TissueArmError::Belly {
@@ -1520,12 +1625,13 @@ impl MuscleBody {
         regions: &Regions,
         station_of_cube: &[usize],
         belly_lengths: &[f64],
-        (fibres, own_lengths, aponeurosis, spacing, tendon_force): (
+        (fibres, own_lengths, aponeurosis, spacing, tendon_force, tendon_tissue): (
             Option<&FibreArrangement>,
             bool,
             Option<&AponeurosisDefinition>,
             f64,
             InternalTendonForce,
+            (Option<TendonTissue>, bool, bool),
         ),
     ) -> Result<(Vec<Material>, Vec<usize>, Vec<Option<BellyFibre>>), BellyError> {
         let parameters = &line.parameters;
@@ -1596,14 +1702,25 @@ impl MuscleBody {
                 });
             }
         }
-        let tendon = |force: f64, area: f64, strain: f64| Material {
+        // Tissue round T27: with the tissue's own law (`tendon_tissue`:
+        // the law, and whether the internal tendons and the tendons of
+        // origin and insertion take it) a tendon cube's stiffness is the
+        // tissue's, whatever force and cross-section its station has. Its
+        // reference shape stays the line muscle's tendon stretch in the
+        // atlas-pose balance, as before.
+        let (tissue_law, internal_measured, external_measured) = tendon_tissue;
+        let tendon = |force: f64, area: f64, strain: f64, measured: bool| Material {
             shear_modulus: constants.tendon_shear_modulus.value,
             bulk_modulus: constants.tendon_bulk_modulus.value,
-            fibre_law: Some(Box::new(TendonFibre {
-                reference_stress: force / area,
-                strain_at_reference_stress: strain,
-                reference_norm_length: line.norm_tendon_length,
-            })),
+            fibre_law: Some(match tissue_law.filter(|_| measured) {
+                Some(tissue) => Box::new(tissue.law(line.norm_tendon_length))
+                    as Box<dyn biomech::tissue::material::FibreLaw + Send + Sync>,
+                None => Box::new(TendonFibre {
+                    reference_stress: force / area,
+                    strain_at_reference_stress: strain,
+                    reference_norm_length: line.norm_tendon_length,
+                }),
+            }),
         };
         let first_tendon = materials.len();
         for station in 0..count {
@@ -1611,6 +1728,7 @@ impl MuscleBody {
                 parameters.max_isometric_force,
                 area(station),
                 tendon_strain,
+                external_measured,
             ));
         }
         let first_internal = materials.len();
@@ -1626,7 +1744,12 @@ impl MuscleBody {
                         nearest(&fibres.tendon_area, station),
                     ),
                 };
-                let mut material = tendon(force, area, parameters.tendon_strain_at_one_norm_force);
+                let mut material = tendon(
+                    force,
+                    area,
+                    parameters.tendon_strain_at_one_norm_force,
+                    internal_measured,
+                );
                 // A thin aponeurosis (tissue round 11): one layer keeps the
                 // tendon curve along the muscle and spreads the sheet's
                 // stiffness across, E t, over the cube (a ground substance
@@ -3707,5 +3830,27 @@ mod tests {
             InternalTendonForce::Inserted
         );
         assert_eq!(settings.min_fill, DEFAULT_MIN_FILL);
+    }
+
+    #[test]
+    fn the_tendon_tissue_law_carries_the_measured_stress_at_its_measured_strain(
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        // Tissue round T27: the committed definition's tendon law against
+        // the measurements it was fitted to (loren1995, Table 1, five
+        // human wrist tendons; tools/research/t27/fit_toe.py): at the mean
+        // strain at the muscles' peak force, 2.456 %, the mean stress there,
+        // 3.264 MPa, within 10 %, with a slope inside the tendons' measured
+        // 438-726 MPa; a linear modulus inside their 541-1021 MPa; and the
+        // stiffness the same however much force a station carries.
+        let tissue = TissueDefinition::atlas()?;
+        let law = TendonTissue::from_constants(&tissue.constants)
+            .ok_or("the definition states no tendon law")?
+            .law(1.0);
+        let (stress, slope) = law.stress_at_strain(0.02456);
+        assert!((stress / 3.264e6 - 1.0).abs() < 0.1, "stress {stress}");
+        assert!((438e6..=726e6).contains(&slope), "slope {slope}");
+        assert!((541e6..=1021e6).contains(&law.modulus));
+        assert_eq!(law.stress_at_strain(0.06).1, law.modulus);
+        Ok(())
     }
 }
