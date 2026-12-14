@@ -32,6 +32,7 @@ Everything in this book runs from one repository. The simulator is a set of Rust
 - **Python 3.11 or later** for the source registry and the mesh scripts. Only the standard library is used.
 - **Node 22 or later and a Chromium binary** to check the laboratories in a real browser. Set `CHROME`, or install one with `npx playwright install chromium-headless-shell`.
 - For the desktop application, a graphics adapter that wgpu supports (Vulkan, Metal or DirectX 12).
+- For the optional CUDA back end of the tissue solver, an NVIDIA graphics card and NVIDIA's libraries, which `tools/cuda/install.sh` fetches into `.tools/` (about 0.8 GB, never committed). Without the `cuda` feature nothing of it is built ([Two back ends: CPU and CUDA](../solving/back-ends.md#switching-it-on)).
 - For the proofs, nothing beforehand: `proofs/install_toolchain.sh` downloads Lean 4 and mathlib into `.tools/lean`.
 
 ## Tasks
@@ -45,6 +46,7 @@ Everything in this book runs from one repository. The simulator is a set of Rust
 | Load and exercise every laboratory in headless Chromium | `node tools/labcheck/labcheck.mjs` |
 | Check that every cited source is registered | `python3 tools/book/sources.py check` |
 | Open the desktop application | `cargo run --release -p kenoma_desktop` |
+| Open it with the CUDA back end offered in its Solver choice | `cargo run --release -p kenoma_desktop --features cuda` |
 | List the laboratories | `cargo run -p kenoma_desktop -- --list-labs` |
 | Render one laboratory to a picture without a window | `cargo run -p kenoma_desktop -- --screenshot <lab> --out <file.png>` |
 | Replay a recorded tissue run | `cargo run --release -p kenoma_desktop -- --replay models/arm/recordings/elbow-curl.kenrun` |
