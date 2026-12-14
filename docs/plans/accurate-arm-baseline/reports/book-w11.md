@@ -35,7 +35,7 @@ Written on 14 December 2026 by book lane W11, from `feature/accurate-arm-baselin
 ## 3. Checks
 
 - The helper's number check found no wrong number in the T26/T27/GPU figures; it found ten imprecise or superseded quotes, all corrected: mixed bases for bytes (GPU5's 12 steps against GPU9's whole run), "shifted" for all factorisations, "every other tendon brick" (one at 853 MPa), "sliding" for "sliding or touching", the 64 % base, a section citation (GPU3 summary), the fully active angle under the default, the surface claim (above SOLVE1's CPU pairs, not GPU1's 30.1 mm), and two OM11-stale lines of `whole-arm-1d.md`. One inherited imprecision is left: `equations-to-code.md`'s "0.27 to 0.90° apart" is SOLVE1 section 5's own wording and includes pairs that also differ by back end.
-- `python3 tools/book/sources.py check`: 2,705 sources ok.
+- `python3 tools/book/sources.py check`: 2,705 sources ok; 2,711 after merging the feature branch with XR1 (no conflicts).
 - `./book/build.sh` under `flock /tmp/kenoma-build.lock` (cargo `-j 2`, `nice`): built with the base's three warnings only (the mdbook-katex version, `<run>` in `appendix/sources.md`, the search index's size).
 - `node tools/labcheck/labcheck.mjs` (under the lock): 113 laboratories checked, 0 failed.
 - After the helper's corrections (text only), `mdbook build book` under the lock: the same three warnings.
