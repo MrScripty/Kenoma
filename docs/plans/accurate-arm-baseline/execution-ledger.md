@@ -5365,4 +5365,5 @@ Report: `reports/f1-exact-fills.md`. Branch from `feature/accurate-arm-baseline`
 - **Pairs (3 each, deterministic):** CPU iterations 0.871, trials 0.746, factorisations 1.004; card 0.838, 0.652, 1.014. Step 12 moves by −0.08 N·m (CPU) and −0.10 N·m (card). Times inconclusive under the load.
 - **Measured tests:** Ettema, pennation, beside: pass. **Murray: fails** (the hold at 120° leaves 25.4 N after 400 iterations); the sampled control passes; 120° alone balances at 13.8 mm (inside Fig. 5's 10.7–19.0 mm).
 - **Not done (waiting for the lead):** the curl, its comparison and the curl's book numbers.
+- **Checks:** workspace (measure, no `cuda`) 1,626 / 82 / 164, the base's 26 binaries (the one in `tissue_muscles` fails the same with sampled fills); clippy clean both ways; the builder's two tissue reports regenerated (volume ratio 1.0000); after that both checks pass. sources 2,733 ok; book the base's three warnings; labcheck 113, 0 failed.
 - **Records:** book `tissue/bodies-from-surfaces.md`, `solving/efficiency.md`, `interfaces/tendon-volumes.md`; T26's report §7.1; `book-pass-numbers.md` "F1"; roadmap.

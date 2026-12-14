@@ -180,3 +180,10 @@ The one approved CPU curl was **not** started, because §4's measured test fails
 
 1. **Decide** whether the default goes ahead with Murray failing. The options are: (a) find the stalled cube on the 90° → 120° path first (one exact Murray run with the solver's residual dump, ~40 min); (b) keep sampled as the default for now and ship exact fills behind `TISSUE_FILL=exact`. As committed, the branch makes exact the default.
 2. The curl, its comparison with T27 and the book's curl numbers wait on (1).
+
+## 7. Checks (14 December, after merging `feature/accurate-arm-baseline` at `a9434397`, T28)
+
+- **Workspace tests** (measure profile, no `cuda`, `--no-fail-fast`): **1,626 passed, 82 failed, 164 ignored**, in the same 26 binaries as V1's 82. In the binaries this lane touched: `tissue_muscles`' one failure, `a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone` (body over line 1.2506 at 60°), fails the same way with `TISSUE_FILL=sampled` (1.2500), so it is the base's; `biomech_arm --lib`'s failure is `tissue_fat_pads` (base). The new lattice and tissue-arm unit tests pass. Not run with `cuda` (the card pairs ran through `solver_cost` with `cuda`).
+- **Clippy** clean with and without `cuda`.
+- **`arm_builder --check` and `--volume --check`** failed first: `models/arm/tissue-report.md` and `tissue-volume-report.md` print the bodies built with the default fills. Regenerated and committed (the lattice-over-atlas volume ratio is now 1.0000 for every body; sampled 1.0016–1.0083); after that both checks pass.
+- `sources.py check` 2,733 ok; `./book/build.sh` under the lock, the base's three warnings; labcheck 113, 0 failed.
