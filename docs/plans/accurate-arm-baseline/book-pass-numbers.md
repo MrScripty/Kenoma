@@ -4118,3 +4118,50 @@ Quoted in `interfaces/tendon-volumes.md` ("How stiff the tendon is", "What this 
 - Against T26 by step: within 0.21° until 0.85 s; 1.273° at 1.00 s, 1.865° at 1.10 s, 0.047° at 1.70 s; pull up to 201.1 N, activation up to 0.257 (brachialis); surface up to 33.0 mm (brachioradialis, 0.50 s). Against GPU7: 0.296°, 0.368 N·m, 49.9 N, 0.043, 25.4 mm (spread 0.438°, 0.496 N·m, 30.3 N, 0.047, 12.4 mm): T27 section 9.
 - Nerves on the new recording: median ground −11.94 to +1.37 mm; radial on triceps up to +8.06 mm; slide at the septum −8.835 against −8.791 mm: `nerves.rs the_bed_moves_with_the_tissue_on_the_recorded_curl`.
 - Bone post-processor's budget printed by the curl: humerus 609 µε, forearm 947 µε (ulna, 0.35 s), hand 6.58 mm peak (4.34–11.21), 3.75 mm at the end: `target/t27/curl-cpu.log`.
+
+## W11 — book pass for OM11, SOLVE2, GPU6–GPU9, SOLVE3, T26 and T27 (`reports/book-w11.md`)
+
+No number was measured by this lane. Each new quote below is from the report section or code named; quotes moved or reworded without a new number are not listed again (their rounds' sections above still apply).
+
+**`solving/efficiency.md`** (restructured: *What is on today*; the SOLVE2 section moved before *What was tried*; *Why the searches creep* told in order SOLVE3 → T26 → T27; *Where the time goes now* three dated measurements; the honest summary dated 13 December):
+- 8,401 and 24,403 iterations (intro): T27 section 9; GPU7 section 1 table (T23's recording).
+- *What is on today*: the items `predict-carry`, `estop=1e-6`, `balance-cap=0.01`, `shift-certify` and the minus-sign rule: `tissue_defaults.rs` (`DEFAULT_ITEMS`, `resolve`); P16/P17 for the energy test from its doc comment. Model settings and switches: T26 section 12 (`TISSUE_TENDON_FORCE`, `TISSUE_MIN_FILL`, 0.02), T27 section 2 (`TISSUE_TENDON_LAW=force|measured|measured-internal`). The built-and-off list: SOLVE1 2.2–2.3, SOLVE3 4.1, GPU3 5, GPU5 2 / GPU7 7, GPU7 4, GPU8 2, GPU9 4. Diagnostics: SOLVE2 3, SOLVE3 3, GPU7 2, GPU8 1.
+- The bodies' kept pattern, slot for slot: GPU9 section 1 item 6. 28 files: GPU9 section 2.
+- Covering options on a whole curl, about 6 %, the hold 0.19° below the CPU's: GPU7 section 7.
+- Up to 3.3 times as compliant (brachialis): T26 section 8.1. 69 of 147 rejected steps' top bricks below 0.02: T27 section 4.1.
+- *Where the time goes now*: GPU7 section 8 table (2,367 s; kernels 566 s, 24 %; cuDSS 135, 384, 61 s, 25 %; planes 109 s and updates 166 s, 12 %; 147, 96, 104 s, 15 %; card busy 52 %; about 38, 26 and 40 ms an iteration). GPU8 section 6 (275 → 101 s). GPU9 section 3, pair 2 (1,572 iterations, 194.9 s, 124 ms; kernels 58.1 s; cuDSS 16.1 + 40.5 + 6.8 = 63.4 s, a derived sum; failed factorisations 15.7 s; busy 65 %).
+- Summary "about half the CPU's iterations and two thirds of the card's of SOLVE3's base": derived, 449/889 = 0.51 and 525/767 = 0.68 (SOLVE3 4.3; T27 section 4).
+
+**`solving/back-ends.md`** ("What runs where" dated 13 December; a full switch table in "Switching it on"; "The bottleneck, round by round" with a current standing and the GPU5 plan's outcomes; "After rounds SOLVE3, T26 and T27"):
+- 7.4 MB back an iteration: GPU9 section 2. One volume ratio a brick: GPU9 section 1 item 3.
+- Agreement rows: interfaces on held pairings (GPU6 section 2); viscosity 2 × 10⁻¹⁶ (GPU7 section 6); node sums, ratios and vectors bit for bit (GPU9 section 1, `tissue_cuda_transfers`); the measured tendon law 2.8 × 10⁻¹⁶ (T27 section 2, `the_gpu_evaluates_the_toe_linear_tendon_law_as_the_cpu_does`).
+- GPU7's spread row 0.438°, 0.497 N·m, 36.8 N, 0.051 against 0.438°, 0.496 N·m, 30.3 N, 0.047; work balance 0.0002 J: GPU7 section 1.
+- Switch table: `system_device.rs` (`VOIGT_VARIABLE`, `OUTSIDE_VARIABLE`, `COVER_VARIABLE`, `KENOMA_CUDA_TERM_PROFILE`), `device_contact.rs` (`SLIDES_VARIABLE`, `PLAN_VARIABLE`), `backend.rs` (`PRECISION_VARIABLE`, `PRONY_FIBRES_VARIABLE`, `VECTORS_VARIABLE`, `VOLUME_RATIOS_VARIABLE`), `direct/gpu.rs` (`SHARE_VARIABLE`), `biomech_cuda/src/gpu/bricks.rs` (`BRICK_FORM_VARIABLE`: `reference`, `single`, default `shared`); thresholds 4,000 and 8,000 (GPU1 1.1, GPU2 4); `KENOMA_CUDA_TERM_PROFILE` new in GPU4.
+- Standing: 4.3× (GPU7 section 8); 124 ms, 65 % (GPU9 section 3); 767 → 525 iterations (SOLVE3 4.3; T27 section 4); 72 → 40 ms (GPU7 3.6).
+- SOLVE3/T26/T27 table: 889 / 767 (SOLVE3 4.3), 427 / 499 (T26 5.2), 449 / 525 (T27 section 4); step 12 about 0.001° (T26 5.2) and 0.016° (T27 section 4).
+
+**`solving/equations-to-code.md`:** work balance 0.0002 J since GPU7 (GPU7 section 1; T26 section 8; T27 section 9). New table rows for `shift-certify` (SOLVE2 1.3; GPU7 section 2) and trials without the stiffness (`material.rs` `the_response_without_stiffness_is_the_same_bit_for_bit`).
+
+**`interfaces/tendon-volumes.md`:** 3 to 4.5 times as compliant (T27's goal; T26 8.1); −2.8 % at 88° and +3.8 % at 103° (T27 3.1); the donors' sex not reported and no sex difference found (T27 section 1); the shortfall at the end −29.1 → −19.0 N·m (T26 section 8 table; T27 section 9 table).
+
+**`tissue/fibres.md`:** 785.6 MPa (T27 section 2); a pointer only.
+
+**`solving/line-and-tissue.md`** ("Check against the run"): end 0.03°, stray 1.53°; fibres 14.816 J, tissue 10.392 J, lines 0.730 J, damping 0.728 J, skeleton 10.394 J, 0.0001 J: T27 section 9. The other readings stay tissue round 24's, labelled so. "Their own joints": the forearm free since tissue round 23.
+
+**`solving/linear-systems.md`, `solving/two-runs.md`:** GPU7's 6 % and 0.19° (GPU7 section 7); 4.3× (GPU7 section 8); GPU7's spread row (GPU7 section 1); T26's control curl byte for byte (T26 8.1).
+
+**`solving/trust.md`:** 40.5 N·m at 40° and 61.2 N·m at 65°, derived from OM11's printed SD scores −1.51 and −0.14 with Frey-Law's 62.9 ± 14.8 and 63.0 ± 12.9; 23.6 N·m and −2.43 SD at 15°: OM11 section 1 (`arm.rs` `elbow_strength_steps_read_as_the_chapter_says`; the Frey-Law row of 1.3).
+
+**`muscle/whole-arm-1d.md`:** +2.77 SD at 81°, +3.46 SD at 20°: OM11 section 1.3.
+
+**`accuracy/disagreements.md`:** 1,608 / 82 / 159 (OM11 section 3); 1,616 / 82 / 160 (SOLVE3, as quoted in T26 section 10); 1,618 / 82 / 162 (T26 section 10); 1,622 / 82 / 162 (T27 section 8); 78 against measurement, derived by subtraction from stage 10's 79; −2.43 SD (OM11 1.3); lateral triceps 19.3 N against 9.5 N, fibres 6.6 and 5.7 N (T27 section 9, via T27's list above); 20.6 N in T26's (T26 section 8 table); −19.0 and −0.53 N·m (T27 section 9).
+
+**`arm/limits.md`:** 19.3 N against 9.5 N; 0.03°, 1.53°; −19.0, −29.1 and −20.6 N·m at the end (T27 section 9 table); brachialis 0.59 against 0.36 ± 0.14 (T27 section 9).
+
+**`appendix/build.md`:** about 0.8 GB (GPU1 1.1); `kenoma_desktop`'s `cuda` feature (`crates/kenoma_desktop/Cargo.toml`).
+
+**Glossary** (`appendix/glossary/solving.md`, `interfaces.md`): consistency check, event (on a graphics card), ghost penalty, interleaved pairs, item (of the solver), nonlinear elimination, Rayleigh quotient; reference stress (of a tendon law), station, toe-linear law.
+
+**OM11's "still to do" items:** done here for `solving/trust.md`, `muscle/whole-arm-1d.md`, `accuracy/disagreements.md` and `solving/line-and-tissue.md`; the curl's chapters owned by T28 (`arm/whole-arm-3d.md`, `tissue/muscle-3d.md`, `muscle/load-sharing.md`, `solving/inertia.md`) already quote T27's recording.
+
+**Not yet pinned:** no chapter-number test pins any of these.
