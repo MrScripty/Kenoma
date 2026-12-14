@@ -803,6 +803,16 @@ impl TissueElbow {
         Ok((point, axis))
     }
 
+    /// Tissue round T29: the contact pressures body `a`'s points carry
+    /// against body `b` and the area each stands for
+    /// ([`biomech::tissue::coupled::CoupledTissue::pair_pressures`]).
+    pub fn pair_pressures_now(&self, a: usize, b: usize) -> Result<Vec<(f64, f64)>, ElbowError> {
+        Ok(self
+            .bodies
+            .tissue
+            .pair_pressures(self.skeleton(), &self.pose(), a, b)?)
+    }
+
     /// Tissue round T29: each node force of the terms whose names contain
     /// `wanted` ([`biomech::tissue::coupled::CoupledTissue::term_node_forces`]),
     /// at the present activations with the fibres held still.

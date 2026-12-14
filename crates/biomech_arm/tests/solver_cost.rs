@@ -596,14 +596,15 @@ fn print_term_moments(label: &str, elbow: &TissueElbow) -> TestResult {
             }
         }
     }
-    // `SOLVER_SAMPLE_NODES=body 4 against body 2` (a term's name as the
-    // tissue gives it, by body numbers): each node that term pushes with
-    // over half a newton, where it is (in the world, and its distance from
-    // the elbow's axis) and whether it is bound.
+    // `SOLVER_SAMPLE_NODES=body_4_against_body_2,…` (terms' names as the
+    // tissue gives them, by body numbers, `_` for a space): each node that
+    // term pushes with over half a newton, where it is (in the world, and
+    // its distance from the elbow's axis) and whether it is bound.
     if let Ok(wanted) = std::env::var("SOLVER_SAMPLE_NODES") {
         let (point, axis) = elbow.elbow_axis_now()?;
         for wanted in wanted.split(',') {
-            for found in elbow.term_node_forces_now(wanted.trim())? {
+            let wanted = wanted.trim().replace('_', " ");
+            for found in elbow.term_node_forces_now(&wanted)? {
                 if found.force.norm() < 0.5 {
                     continue;
                 }
@@ -635,13 +636,24 @@ fn print_term_moments(label: &str, elbow: &TissueElbow) -> TestResult {
         for (index, body) in load.bodies.iter().enumerate() {
             for reaction in &body.bodies {
                 if reaction.force.norm() >= 0.5 || reaction.deepest > 0.0 {
+                    // The pressures its points carry: the largest, and the
+                    // force they add up to over the areas they stand for.
+                    let pressures = elbow.pair_pressures_now(index, reaction.other)?;
+                    let largest = pressures.iter().map(|p| p.0).fold(0.0, f64::max);
+                    let area: f64 = pressures.iter().map(|p| p.1).sum();
+                    let carried: f64 = pressures.iter().map(|p| p.0 * p.1).sum();
                     println!(
-                        "pair {label} {} on {} | {:.2} N | deepest {:.2} mm | {} points",
+                        "pair {label} {} on {} | {:.2} N | deepest {:.2} mm | {} points | {} \
+                         pressed: largest {:.3} MPa, {:.1} mm² carrying {:.1} N",
                         name_of(index),
                         name_of(reaction.other),
                         reaction.force.norm(),
                         reaction.deepest * 1e3,
-                        reaction.touching
+                        reaction.touching,
+                        pressures.len(),
+                        largest * 1e-6,
+                        area * 1e6,
+                        carried
                     );
                 }
             }

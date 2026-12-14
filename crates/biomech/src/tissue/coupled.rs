@@ -1755,6 +1755,43 @@ impl CoupledTissue {
         self.term_moments_inner(skeleton, q, activations, point, axis)
     }
 
+    /// A diagnostic (tissue round T29): the contact pressures (the
+    /// augmented Lagrangian's multipliers, pascals) that body `a`'s points
+    /// carry against body `b`'s triangles, with the reference area each
+    /// point stands for (square metres), for every held plane or point that
+    /// carries one; empty for a pair not kept apart against triangles.
+    pub fn pair_pressures(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        a: usize,
+        b: usize,
+    ) -> Result<Vec<(f64, f64)>, CoupledError> {
+        let kinematics = skeleton.kinematics(q)?;
+        let mut found = Vec::new();
+        for group in &self.groups {
+            let terms = self.terms(group, &kinematics)?;
+            for (first, second, term) in &terms.body {
+                let (PairTerm::Mesh(term), true) = (term, (*first, *second) == (a, b)) else {
+                    continue;
+                };
+                for (index, &pressure) in term.multipliers.iter().enumerate() {
+                    if pressure <= 0.0 {
+                        continue;
+                    }
+                    let point = term.frozen.map_or(Some(index), |held| {
+                        held.get(index).map(|plane| plane.point)
+                    });
+                    let area = point
+                        .and_then(|point| term.surface.points.get(point))
+                        .map_or(f64::NAN, |point| point.area);
+                    found.push((pressure, area));
+                }
+            }
+        }
+        Ok(found)
+    }
+
     /// A diagnostic (tissue round T29): the force each term whose name
     /// contains `wanted` ([`Self::term_moments`]'s names) applies to each
     /// node it reaches, in the current shape with the skeleton in pose `q`
