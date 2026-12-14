@@ -17,7 +17,7 @@ Tissue round T28 ran on 14 December 2026, on branch `worktree-agent-af323c2503af
 - **Against R55's measured activations** (section 2). Near 110° measured brachialis lies at 0.26–0.34 moving and 0.32–0.36 holding (R55's table: `date2024`, men only; `naito1998`). The curl's 0.592 is what its bodies need at 110°; it is the bodies that are too weak there, by about 1.6 times **(derived)**.
 - **The +2.13 J, partly explained** (section 4, measured). Line for line, the term is what the account leaves out by design: the Prony laws (0.88 J over the curl's path replayed), the contact's numerical loss, the residual and the contact updates, plus the difference between the account's and the ledger's reckoning of the fibres' work. Like for like, on one move and on the curl's own path replayed under both laws, the measured tendon law changes the term by −0.37 to +0.09 J, through the contact's lines; it does not make the +1.22 J rise. Replayed on its own path, T27's tissue gives a term of +0.65 J, and its fibre work matches the ledger's to 0.03 J; the curl itself gave +2.13 J, with the fibre work 1.13 J above the ledger's. So about 1.5 J arises only in the curl's loop, and is **not explained**. The likeliest place **(judgement)** is balances that the account counts and the ledger leaves out; T27's log is gone, and F1's re-recording would decide it.
 - **The fix: not made** (section 5). The cause lies in how the bodies at the front of the elbow meet past 90°. Any change there moves every curl number and needs the curl recorded again, now on top of F1. No default was changed. Among the six flexors alone, the brachialis–brachioradialis pair (43.9 N) is what squeezes brachialis; biceps is not.
-- **Checks** (section 6). PENDING
+- **Checks** (section 6). The workspace's tests fail as in the base (1,624 / 82 / 163, the same 26 binaries); clippy is clean; the builder's check, the sources, the book and its 113 laboratories pass.
 
 ## 1. Like for like: the hold at 110°, held still
 
@@ -191,4 +191,18 @@ The replay from 0 s follows the curl's moment within 0.3 N·m at every frame (0.
 
 ## 6. Checks
 
-PENDING-CHECKS
+**What was built** (diagnostics only; no result of any run changes, no default changes):
+- `crates/biomech_arm/src/tissue_elbow.rs`: `line_moment_and_pulls_now`, `body_moments_now` (each body's elbow moment through `BodyLoad::link_forces` and the skeleton's generalised force), `fibre_lengths_now` (per body: mean normalised fibre length and active capacity over its muscle cubes, its line's fibre length and lever).
+- `crates/biomech_arm/tests/solver_cost.rs` (ignored measurements): the prints above at every balance; `SOLVER_SAMPLE=replay:FROM:TO` with its own account and ledger; `SOLVER_SAMPLE_ACTIVATIONS`, `SOLVER_SAMPLE_PROBE`; the account of work at the end of each sample. `tests/common/solver.rs`: the ledger's print gains the Prony laws' lines.
+- `tools/research/t28/`: `run_cost.sh`, `samples.sh` and its job lists, `samples_table.py`, `together.sh`.
+
+**Checks** (on `ff3f9115` and after, with R55 and V1 merged; 45 W, shared with F1):
+- Workspace tests, `measure` profile, no `cuda`, `--no-fail-fast`: **1,624 passed, 82 failed, 163 ignored**, the same counts as V1's base, in the same 26 test binaries (`target/t28/workspace-tests.log`). None of the failing binaries reads what this round changed: the new functions are read only by the ignored `solver_cost.rs` measurements.
+- Clippy, `measure` profile, the whole workspace with all targets, `-D warnings`: clean.
+- `arm_builder --check`: passes (exit 0). No `--volume --check`: nothing in the builder or the volume changed.
+- `python3 tools/book/sources.py check`: 2,733 sources ok.
+- `./book/build.sh` (the main checkout's `.tools`): built, with the base's three warnings.
+- `node tools/labcheck/labcheck.mjs`: 113 laboratories checked, 0 failed.
+- No proofs were touched.
+
+**Failures and dead ends, recorded:** `TISSUE_PAIRS=0` in the whole arm's sample fails to build the arm (`UnknownBody { body: 2, count: 11 }`) and was removed again; the account's own skeleton work is not kept when a sample places the elbow by hand, so section 4 takes it from the ledger.
