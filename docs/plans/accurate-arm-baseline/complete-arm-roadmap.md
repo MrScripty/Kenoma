@@ -722,3 +722,20 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - No fix made and no default changed: the cause is how the bodies at the front of the elbow meet past
       90° (the pairs' contact, the filler's laws, or brachialis's two heads, R13a), each a change that needs
       the curl re-recorded on top of F1. The lead's decision.
+- What presses on the bodies as the elbow closes, front and back (tissue round T29,
+  `reports/t29-elbow-contact.md`):
+    - Term by term at 110° with the curl's hold activations: pronator teres props brachialis with 174 N
+      (relaxed 111 N, the relaxed push) while pulling 30 N; leaving out that contact gives brachialis its
+      lever back (24.8 mm). The fascia, the filler and biceps take little.
+    - The cause: every origin was bound through all corners of every 8 mm cube holding a piece of it, a rigid
+      block a cube deep (pronator teres 39 nodes, the medial head of triceps 186). Built behind a switch, off
+      by default: `TISSUE_ORIGIN_REACH=fleshy` holds the six fleshy origins (`gray1918`) at their
+      footprint's surface by tissue round 17's rule; tendons of origin as before (`all` fails: biceps's short
+      head hangs from one node).
+    - With it, held still: brachialis's lever 24.4 / 23.9 mm at 90° / 110° (26 ± 3); relaxed +0.33 / −0.25
+      N·m (±0.9); Naito's 90° hold at brachialis 0.352 (0.36 ± 0.14); Murray passes with sampled **and
+      exact** fills (F1's stall at 120° gone). Not met: 110°/90° 0.648 (0.935); 7.2 N·m at 110° takes
+      brachialis 0.562. Brachialis held at its surface pulls a third less at 110°, and biceps's own lever is
+      short (its tension enters the near side of its insertion's bound block).
+    - **Next (the owner's decision):** the switch, then exact fills, as the default with the curl
+      re-recorded once on top of both; then biceps's insertion and brachialis's fall from 90° to 110°.

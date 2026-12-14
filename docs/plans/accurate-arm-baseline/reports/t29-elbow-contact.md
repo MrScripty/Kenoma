@@ -1,6 +1,6 @@
 # T29: what presses on the bodies as the elbow closes (front and back)
 
-Tissue round T29 ran on 14 December 2026, on branch `worktree-agent-a0d6bf6efa6890dfb` from `feature/accurate-arm-baseline` at `d7f4680c` (T28 and F1 merged).
+Tissue round T29 ran on 14 December 2026, on branch `worktree-agent-a0d6bf6efa6890dfb` from `feature/accurate-arm-baseline` at `e45e3878` (T28 and F1 merged).
 
 **Labels.** *Measured* numbers come from this round's runs; logs are in the worktree's `target/t29/` (not committed); scripts and job lists are in `tools/research/t29/`. *Derived* numbers are computed from measured ones by a stated rule. **(judgement)** marks a reading no single number decides.
 
@@ -167,9 +167,11 @@ The long head of biceps alone (`measure_how_a_body_turns_the_elbow`, `TISSUE_MUS
 |---|---|---|---|---|---|---|---|---|---|
 | F1, sampled fills, whole cubes (F1 §4, control) | 23.4 | 23.1 | 21.7 | 19.7 | 17.5 | 14.3 | 23.4 at 30° | passes | 633 s |
 | F1, exact fills, whole cubes (F1 §4) | 23.4 | 23.1 | 21.7 | 19.6 | 17.6 | **stalls** | | **fails** | |
+| This round's control: sampled, whole cubes, same binary | 23.4 (24.6) | 23.1 (24.2) | 21.7 (23.1) | 19.7 (21.8) | 17.5 (20.0) | 14.3 (16.2) | 23.4 at 30° | passes | 1513 s |
 | **Sampled fills, fleshy origins at their surface** | 23.4 (24.6) | 23.2 (24.2) | 21.8 (23.1) | 19.8 (21.8) | 17.7 (20.0) | 14.0 (16.2) | 23.4 at 30° | **passes** | 1635 s |
 | **Exact fills, fleshy origins at their surface** | 23.4 (24.6) | 23.2 (24.2) | 21.8 (23.1) | 19.7 (21.8) | 17.7 (20.0) | **14.3** (16.2) | 23.4 at 30° | **passes** | 2075 s |
 | `murray2002` (ten arms) | | | | | | | 23 (18–28) mm at 31–62° | | |
 
 - **With exact fills the switch passes Murray**, where F1's exact run stalled at 120° with the long head 7.97 mm inside the medial head. At 120° the deepest overlap between the heads is 0.39 mm (sampled 0.30 mm) and the hold balances, in 20,418 iterations (sampled 11,871). **(judgement) The back of the elbow had the same cause as the front**: the medial head was bound at 186 nodes, most of its thickness over the distal humerus, so the long head pressed into a rigid block; held at its surface (33 nodes) it gives way.
-- **Sampled, the switch passes Murray** and moves the whole triceps's lever by at most 0.3 mm. The medial head's own lever shrinks as the elbow closes (−18.7 mm at 30°, −9.7 at 90°, −3.0 at 120°), with its pull at 120° 343 N against its line's 147 N. The hold at 120° took 11,871 iterations against 2,793 at 90°, and the test 1635 s in all against F1's 633 s.
+- **Sampled, the switch passes Murray** and moves the whole triceps's lever by at most 0.3 mm from the control. Iterations at 120°: 11,871 with the switch against the control's 12,033 (exact with the switch 20,418); at 90° 2,793 against 3,273. Wall times (1635 s against 1513 s) are not compared: the machine was shared.
+- In all three runs the medial head's own lever shrinks as the elbow closes (−18.7 mm at 30°, −9 to −10 at 90°, −3.0 to −4.7 at 120°), and at 120° it pulls 282–358 N where its line pulls 147 N. That is the same with either binding, so it is not this round's change; it is noted for the triceps.
