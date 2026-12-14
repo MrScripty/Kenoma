@@ -151,7 +151,10 @@ The long head of biceps alone (`measure_how_a_body_turns_the_elbow`, `TISSUE_MUS
 | Biceps (both heads) | 3.598 | 2.046 | 3.571 | 1.994 | |
 | Brachioradialis | 3.736 | 3.317 | 3.973 | 3.567 | |
 | Pronator teres on brachialis | | 173.5 N | 8.5 N | 24.2 N | |
-| Brachialis activation to hold 7.2 N·m (derived, linear between ×0.05 and ×0.6) | 0.364 | 0.632 | **0.352** | (fl110s) | 0.36 ± 0.14 held at 90° (`naito1998`) |
+| All bodies, ×0.6; ×0.8 | | | 7.265; 9.577 | 4.447; 6.091 | |
+| Brachialis activation to hold 7.2 N·m (derived, linear between the bracketing scales) | 0.364 | 0.632 | **0.352** | **0.562** | 0.36 ± 0.14 held at 90° (`naito1998`); about 0.39 at 110° (derived in T28 from `freylaw2012`'s 0.935 and `doheny2008`) |
 
 - **Met:** brachialis's lever (24.4 and 23.9 mm, against 26 ± 3), the nearly relaxed elbow (+0.33 and −0.25 N·m, within ±0.9), and Naito's hold at 90° (brachialis 0.352 against 0.36 ± 0.14).
-- **Not met: the 110°/90° ratio**, 0.648 against 0.935 (base 0.552). From 90° to 110° biceps still loses 44 % (3.57 → 1.99; its own lever, section 2) and brachialis 38 % (its pull falls from 197 to 125 N while its lever holds).
+- **Not met: the 110°/90° ratio**, 0.648 against 0.935 (base 0.552). From 90° to 110° biceps still loses 44 % (3.57 → 1.99; its own lever, section 2) and brachialis 38 % (its pull falls from 197 to 125 N while its lever holds). So holding 7.2 N·m at 110° takes brachialis 0.562 (base 0.632), against about 0.39 expected.
+- **Not judged: `date2024`'s moving brachialis near 110°** (0.26 ± 0.08 over 84–112°, 0.34 ± 0.12 over 112–140°). It is the curl's activation while moving, which only a recorded curl gives; no curl was run (the lead's rule).
+- The ×1 hold at 110° was run twice (`fl110`, `fl110s`): 7.5665 N·m both times.
