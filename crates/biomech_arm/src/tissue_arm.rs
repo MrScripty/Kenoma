@@ -113,7 +113,13 @@
 //!    deeper into the paired muscles (2.00° and 0.48 mm against 1.82° and
 //!    0.39 mm; the round's report), so it is off.
 //!    [`BodySettings::internal_tendons`] turns the internal tendons off.
-//! 6. **Tendon law.** Tendon cubes carry the line model's tendon curve,
+//! 6. **Tendon law.** Since tissue round T27 every tendon cube carries the
+//!    tendon tissue's own measured law ([`TendonTissueLaw::Measured`],
+//!    [`ToeLinearTendon`]: a toe, then a line of slope 785.6 MPa from
+//!    `loren1995`), strained from the line tendon's length in the atlas
+//!    pose, so its stiffness is the tissue's whatever force it carries.
+//!    Before it ([`TendonTissueLaw::Force`], `TISSUE_TENDON_LAW=force`),
+//!    tendon cubes carried the line model's tendon curve,
 //!    stretched in the atlas pose as the line muscle's tendon is in that
 //!    balance, with the stress at its reference strain equal to the line
 //!    muscle's peak force over the station's cross-section, and the
@@ -354,7 +360,10 @@ pub struct BodySettings {
     /// round (`docs/plans/accurate-arm-baseline/reports/t26-tendon-force-and-cut-cubes.md`).
     pub internal_tendon_force: InternalTendonForce,
     /// Tissue round T27: the law of the tendon cubes' fibres
-    /// ([`TendonTissueLaw`]).
+    /// ([`TendonTissueLaw`]). [`TendonTissueLaw::Measured`] in
+    /// [`Self::with_spacing`] since that round, on the owner's decision
+    /// (`docs/plans/accurate-arm-baseline/reports/t27-tendon-modulus.md`);
+    /// [`TendonTissueLaw::Force`] is the law before it.
     pub tendon_law: TendonTissueLaw,
     /// Tissue round T26 (task B, a prototype): the smallest weight a body's
     /// cube is given however little tissue it holds, the finite cell
@@ -492,7 +501,7 @@ impl BodySettings {
             filler: true,
             soft: crate::tissue_soft::DEFAULT_SOFT,
             internal_tendon_force: InternalTendonForce::Inserted,
-            tendon_law: TendonTissueLaw::Force,
+            tendon_law: TendonTissueLaw::Measured,
             min_fill: DEFAULT_MIN_FILL,
         }
     }
