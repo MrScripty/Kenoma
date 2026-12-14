@@ -455,3 +455,121 @@ fn measure_the_exact_lattices() -> TestResult {
     );
     Ok(())
 }
+
+/// Round F1's diagnostic of the triceps' stall at 120°: the cubes around
+/// chosen nodes of the exact lattices (`F1_NODES`, e.g.
+/// `triceps_medial:593,573;triceps_lateral:441`), each with its exact and
+/// sampled fill and its exact and sampled eighths.
+#[test]
+#[ignore = "a diagnostic; seconds"]
+fn measure_the_cubes_around_nodes() -> TestResult {
+    let tissue = TissueDefinition::atlas()?;
+    let settings = BodySettings::with_spacing(0.008);
+    let wanted = std::env::var("F1_NODES").unwrap_or_default();
+    let eighths = |s: &[f64; 8]| s.iter().map(|v| format!("{v:.2}")).collect::<Vec<_>>().join(" ");
+    for entry in wanted.split(';').filter(|e| !e.is_empty()) {
+        let (name, nodes) = entry.split_once(':').ok_or("name:nodes")?;
+        let muscle = tissue
+            .muscles
+            .iter()
+            .find(|m| m.name == name)
+            .ok_or("no such muscle")?;
+        let mesh = muscle.surface.mesh()?;
+        let h = settings.spacing_for(muscle);
+        let sampled = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(h))?;
+        let exact = Lattice::from_surface(&mesh, &LatticeSettings::exact(h))?;
+        let sampled_shares = sampled.material_shares(&mesh)?;
+        let exact_shares = exact.material_shares(&mesh)?;
+        // Contact points (`F1_POINTS`, the same form): the surface's
+        // vertices, then its triangles' centres; each vertex with the cube
+        // that holds it in either lattice.
+        let points = std::env::var("F1_POINTS").unwrap_or_default();
+        let only = |a: &Lattice, b: &Lattice| -> Vec<[usize; 3]> {
+            a.cells()
+                .iter()
+                .map(|c| c.index)
+                .filter(|i| b.cell_at(*i).is_none())
+                .collect()
+        };
+        println!(
+            "{name}: {} vertices, {} triangles; cubes only sampled {:?}, only exact {:?}",
+            mesh.vertices().len(),
+            mesh.triangles().len(),
+            only(&sampled, &exact),
+            only(&exact, &sampled)
+        );
+        let (on_sampled, on_exact) = (sampled.embed_surface(&mesh)?, exact.embed_surface(&mesh)?);
+        for index in only(&sampled, &exact) {
+            let cell = sampled.cell_at(index).ok_or("no cube")?;
+            let corner = sampled.cell_corner(cell);
+            let held: Vec<usize> = on_sampled
+                .points
+                .iter()
+                .enumerate()
+                .filter(|(_, p)| p.cell == cell)
+                .map(|(v, _)| v)
+                .collect();
+            println!(
+                "  only sampled {index:?}: corner ({:.4}, {:.4}, {:.4}) m (reference), nodes {:?}, \
+                 holds vertices {held:?}",
+                corner.x,
+                corner.y,
+                corner.z,
+                sampled.cells()[cell].nodes
+            );
+        }
+        for entry in points.split(';').filter(|e| e.starts_with(name)) {
+            for point in entry.split_once(':').map_or("", |p| p.1).split(',') {
+                let point: usize = point.trim().parse()?;
+                let n = mesh.vertices().len();
+                let vertices: Vec<usize> = if point < n {
+                    vec![point]
+                } else {
+                    mesh.triangles()[point - n].iter().map(|&v| v as usize).collect()
+                };
+                for v in vertices {
+                    let (s, e) = (on_sampled.points[v], on_exact.points[v]);
+                    let (cs, ce) = (&sampled.cells()[s.cell], &exact.cells()[e.cell]);
+                    println!(
+                        "  point {point} vertex {v}: exact cube {:?} fill {:.3e} [{}] local {:.2?}; \
+                         sampled cube {:?} fill {:.3e} [{}] local {:.2?}",
+                        ce.index,
+                        ce.fill,
+                        eighths(&exact_shares[e.cell]),
+                        e.local.as_slice(),
+                        cs.index,
+                        cs.fill,
+                        eighths(&sampled_shares[s.cell]),
+                        s.local.as_slice()
+                    );
+                }
+            }
+        }
+        for node in nodes.split(',').filter(|n| !n.trim().is_empty()) {
+            let node: usize = node.trim().parse()?;
+            let at = exact.nodes()[node];
+            println!(
+                "{name} node {node} at ({:.5}, {:.5}, {:.5}) m (reference)",
+                at.x, at.y, at.z
+            );
+            for (index, cell) in exact.cells().iter().enumerate() {
+                if !cell.nodes.contains(&node) {
+                    continue;
+                }
+                let other = sampled.cell_at(cell.index);
+                println!(
+                    "  cube {index} {:?}: exact fill {:.3e} [{}]; sampled fill {} [{}]",
+                    cell.index,
+                    cell.fill,
+                    eighths(&exact_shares[index]),
+                    other.map_or("absent".to_owned(), |o| format!(
+                        "{:.3e}",
+                        sampled.cells()[o].fill
+                    )),
+                    other.map_or(String::new(), |o| eighths(&sampled_shares[o]))
+                );
+            }
+        }
+    }
+    Ok(())
+}

@@ -1977,6 +1977,7 @@ impl CoupledTissue {
         histories: Option<&'a [FibreHistory]>,
     ) -> System<'a> {
         let mut system = System::new();
+        let named = self.trace.is_some();
         for &body in &group.bodies {
             system.add_body(
                 &self.bodies[body].solid,
@@ -1984,13 +1985,16 @@ impl CoupledTissue {
                 histories.map(|list| &list[body]),
             );
         }
-        for (index, (_, _, term)) in terms.obstacle.iter().enumerate() {
+        for (index, (owner, obstacle, term)) in terms.obstacle.iter().enumerate() {
             match live.and_then(|live| live.obstacle.get(index)) {
                 Some(term) => system.add_term(term),
                 None => system.add_term(term),
             }
+            if named {
+                system.name_last_term(format!("body {owner} on obstacle {obstacle}"));
+            }
         }
-        for (index, (_, _, term)) in terms.body.iter().enumerate() {
+        for (index, (a, b, term)) in terms.body.iter().enumerate() {
             match live
                 .and_then(|live| live.body.get(index))
                 .and_then(Option::as_ref)
@@ -1998,36 +2002,69 @@ impl CoupledTissue {
                 Some(term) => system.add_term(term),
                 None => system.add_term(term),
             }
+            if named {
+                system.name_last_term(format!("body {a} against body {b}"));
+            }
         }
-        for (_, _, tie) in &group.ties {
+        for (from, into, tie) in &group.ties {
             system.add_term(tie);
+            if named {
+                system.name_last_term(format!("tie {from} to {into}"));
+            }
         }
         if let Some(weight) = &terms.weight {
             system.add_term(weight);
+            if named {
+                system.name_last_term("weight");
+            }
         }
         if let Some(inertia) = &terms.inertia {
             system.add_term(inertia);
+            if named {
+                system.name_last_term("inertia");
+            }
         }
         if let Some(viscous) = &terms.viscous {
             system.add_term(viscous);
+            if named {
+                system.name_last_term("viscous (Voigt)");
+            }
         }
         if let Some(term) = &terms.viscoelastic {
             system.add_term(term);
+            if named {
+                system.name_last_term("viscoelastic (Prony)");
+            }
         }
         for sheet in &terms.sheets {
             system.add_term(sheet);
+            if named {
+                system.name_last_term("sheet");
+            }
         }
         for slide in &terms.slides {
             system.add_term(*slide);
+            if named {
+                system.name_last_term("slide");
+            }
         }
-        for (_, tendon) in &terms.tendons {
+        for (body, tendon) in &terms.tendons {
             system.add_term(tendon);
+            if named {
+                system.name_last_term(format!("tendon line of body {body}"));
+            }
         }
         for channel in &terms.channels {
             system.add_term(channel);
+            if named {
+                system.name_last_term("channel");
+            }
         }
         for layer in &terms.layers {
             system.add_term(layer);
+            if named {
+                system.name_last_term("layer");
+            }
         }
         system
     }
@@ -2778,6 +2815,59 @@ impl CoupledTissue {
         Ok((shapes, reports))
     }
 
+    /// A diagnostic for [`Self::trace`] when a search stalls: the eight free
+    /// nodes of `group` with the most unbalanced force in shape `x`
+    /// (`gradient`, the system's there), each with its body, its index in
+    /// the body, its place, and the parts of the force on it above 0.1 N
+    /// ([`System::node_force_parts`]).
+    fn trace_stalled_nodes(
+        &self,
+        trace: fn(&str),
+        group: &Group,
+        system: &System<'_>,
+        x: &[Vector3<f64>],
+        gradient: &[Vector3<f64>],
+    ) {
+        let free = |node: usize| {
+            let held = group.held[node];
+            Vector3::new(
+                if held[0] { 0.0 } else { gradient[node].x },
+                if held[1] { 0.0 } else { gradient[node].y },
+                if held[2] { 0.0 } else { gradient[node].z },
+            )
+        };
+        let mut nodes: Vec<usize> = (0..gradient.len()).collect();
+        nodes.sort_by(|a, b| free(*b).norm().total_cmp(&free(*a).norm()));
+        for &node in nodes.iter().take(8) {
+            let slot = group
+                .offsets
+                .iter()
+                .rposition(|&offset| offset <= node)
+                .unwrap_or(0);
+            let body = group.bodies.get(slot).copied().unwrap_or(usize::MAX);
+            let local = node - group.offsets.get(slot).copied().unwrap_or(0);
+            let mut line = format!(
+                "stalled node: body {body} node {local}, unbalanced {:.3} N, at ({:.5}, {:.5}, {:.5}) m;",
+                free(node).norm(),
+                x[node].x,
+                x[node].y,
+                x[node].z
+            );
+            match system.node_force_parts(x, node) {
+                Ok(parts) => {
+                    for (name, force) in parts.iter().filter(|(_, f)| f.norm() > 0.1) {
+                        line.push_str(&format!(
+                            " {name} ({:+.2}, {:+.2}, {:+.2}) N;",
+                            force.x, force.y, force.z
+                        ));
+                    }
+                }
+                Err(error) => line.push_str(&format!(" parts not found: {error}")),
+            }
+            trace(&line);
+        }
+    }
+
     /// Passes a line about a search (`reports`, one for each group) or an
     /// update of the pressures (`deepest` penetration found) to
     /// [`Self::trace`].
@@ -3369,6 +3459,11 @@ impl CoupledTissue {
                             at = [x[node].x, x[node].y, x[node].z];
                         }
                     }
+                }
+                // With a trace, say also what pulls on the free nodes with
+                // the most unbalanced force, part by part.
+                if let Some(trace) = self.trace {
+                    self.trace_stalled_nodes(trace, group, system, x, &state.gradient);
                 }
             }
             return Err(CoupledError::NotConverged {

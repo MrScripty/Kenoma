@@ -1,4 +1,4 @@
-# F1: exact clipped fills as the default; the curl re-recorded
+# F1: exact clipped fills, built and held back by the triceps' stall at 120°
 
 Lane F1 ran on 14 December 2026, on branch `worktree-agent-a55df3e423f4f318f` from `feature/accurate-arm-baseline` at `f42b48a5` (V1 merged). The owner decided on 14 December to adopt V1's exact fills (`reports/v1-gpu-verification.md`, K3) in a round of their own, with one whole CPU curl to record again.
 
@@ -8,12 +8,13 @@ Lane F1 ran on 14 December 2026, on branch `worktree-agent-a55df3e423f4f318f` fr
 
 ## Summary
 
-- **Built:** exact clipped fills and exact eighths are the arm's default (`CubeFill::Exact`); `TISSUE_FILL=sampled` restores the samples. The 0.02 floor stays; exactly empty cubes are no longer kept (§2.1).
-- **Lattices:** 4,641 → 4,614 cubes, 718.09 → 712.46 cm³; 695 cubes below the floor adding 4.37 cm³ (§2.2).
+- **Built:** exact clipped fills and exact eighths (`CubeFill::Exact`), behind `TISSUE_FILL=exact`. **The default stays sampled** (§8.4). The 0.02 floor stays; with exact fills exactly empty cubes are not kept (§2.1).
+- **Lattices with exact fills:** 4,641 → 4,614 cubes, 718.09 → 712.46 cm³; 695 cubes below the floor adding 4.37 cm³ (§2.2).
 - **T26's 1,045.8 cm³ and 5.11 cm³** came from the first census's `spacing³` at 8 mm applied to ECRB's 3 mm cubes; corrected in T26's report (§2.3).
-- **Solver (counts):** CPU iterations 0.871, trials 0.746, factorisations 1.004; card 0.838, 0.652, 1.014. Deterministic on both (§3).
-- **Measured tests:** Ettema, pennation and the single-body pulls and moments pass. **Murray fails**: the triceps' hold at 120° does not balance (25.4 N left after 400 iterations); the sampled control passes (§4).
-- **Not done:** the curl, the comparison with T27 and R55, and the curl's book numbers, pending the lead (§5, §6).
+- **Solver (counts), exact over sampled:** CPU iterations 0.871, trials 0.746, factorisations 1.004; card 0.838, 0.652, 1.014. Deterministic on both (§3).
+- **Measured tests with exact fills:** Ettema, pennation and the single-body pulls and moments pass. **Murray fails**: the triceps' hold at 120° does not balance (§4).
+- **Why (§8):** at 120° the long head presses up to 7.97 mm into the medial head behind the elbow (sampled: at most 1.02 mm), each hold step takes 1,212–2,313 iterations (sampled 114–684), and the sixth stalls. The cubes at the stalled nodes and at the pressing points differ between the rules by under 7 %, and the points sit in the same cubes at the same places. **(judgement)** The cause is the heads' contact behind the elbow, not a fill; it is not the front-of-elbow region T29 takes.
+- **Not done:** the curl (not run, by the lead's direction).
 
 ## 1. What was built
 
@@ -22,7 +23,7 @@ Lane F1 ran on 14 December 2026, on branch `worktree-agent-a55df3e423f4f318f` fr
   - Rounding is removed at `EXACT_FILL_ROUNDING` (10⁻¹²): a fill at or below it is an empty cube, one at or above 1 − 10⁻¹² a whole one. The clipping agrees with whole volumes to about 10⁻¹⁵ of a cube (V1, section 3.1).
   - `Sampled` is the 3³ samples and the 2³ per eighth, unchanged.
   - `LatticeSettings::with_spacing` still samples. The laboratories' recorded tables (`lattice_volume.rs` and others) were made with the samples, and the laboratories are not this lane's. `LatticeSettings::exact` gives the exact fills.
-- **`BodySettings::fill`** is `CubeFill::Exact` by default (a unit test checks it). `TISSUE_FILL=sampled` switches back in `tissue_lift.rs`, `solver_cost.rs` and `tissue_muscles.rs` (`tests/common/mod.rs`, `fill`).
+- **`BodySettings::fill`**: exact by default at first; held at `CubeFill::Sampled` after §8 (a unit test checks it). `TISSUE_FILL=exact` or `sampled` selects either in `tissue_lift.rs`, `solver_cost.rs` and `tissue_muscles.rs` (`tests/common/mod.rs`, `fill`).
 - **The 0.02 floor is unchanged** (`DEFAULT_MIN_FILL`, the solid's weight floor, and the eighths' floor in the shares). T26 measured it at the knee of the cost curve.
 - **The relaxation tool stays on sampled fills.** `arm_builder`'s `tissue_overlap::relax` builds bodies to relax the committed shapes. Its outputs are committed and every body starts from them, so it keeps the fills it was run with, as S1 kept its volume rule. Relaxing again with exact fills would rebuild every committed shape: a change for a tissue round.
 - **Unit tests** (`lattice.rs`): a corner tetrahedron on a 2 × 2 × 2 grid keeps exactly the four cubes that hold tissue (the four that touch it only at a point or along an edge are left out), holds its volume to 10⁻¹², and gives each corner cube its exact sixth; the exact eighths' shares are finite, average one, and put the largest share in the whole eighth.
@@ -178,8 +179,8 @@ The one approved CPU curl was **not** started, because §4's measured test fails
 
 ## 6. For the lead
 
-1. **Decide** whether the default goes ahead with Murray failing. The options are: (a) find the stalled cube on the 90° → 120° path first (one exact Murray run with the solver's residual dump, ~40 min); (b) keep sampled as the default for now and ship exact fills behind `TISSUE_FILL=exact`. As committed, the branch makes exact the default.
-2. The curl, its comparison with T27 and the book's curl numbers wait on (1).
+1. (First hand-back.) Whether the default goes ahead with Murray failing. The lead's answer: find what stalls the hold first; §8 does, and holds the default at sampled.
+2. The curl, its comparison with T27 and the book's curl numbers wait until the triceps' heads balance at 120° with exact fills.
 
 ## 7. Checks (14 December, after merging `feature/accurate-arm-baseline` at `a9434397`, T28)
 
@@ -187,3 +188,56 @@ The one approved CPU curl was **not** started, because §4's measured test fails
 - **Clippy** clean with and without `cuda`.
 - **`arm_builder --check` and `--volume --check`** failed first: `models/arm/tissue-report.md` and `tissue-volume-report.md` print the bodies built with the default fills. Regenerated and committed (the lattice-over-atlas volume ratio is now 1.0000 for every body; sampled 1.0016–1.0083); after that both checks pass.
 - `sources.py check` 2,733 ok; `./book/build.sh` under the lock, the base's three warnings; labcheck 113, 0 failed.
+
+## 8. What stalls the triceps at 120° (measured; the lead's follow-up)
+
+One exact-fill Murray run with a diagnostic, capped at 60 min (CPU, measure profile, `nice -n 10`, the build lock, `-j 2`), then the same with `TISSUE_FILL=sampled`; logs `target/f1/stall-{exact,sampled}.log`, `stall-cubes.txt`.
+
+**The diagnostic** (off unless asked for; it changes nothing the solver computes):
+- `System::name_last_term` and `System::node_force_parts` (`biomech::tissue::system`): the force on one node split into the material and each named term. `CoupledTissue` names the terms only when `trace` is set.
+- On a stall, with `trace` set, `CoupledTissue` traces the eight free nodes with the most unbalanced force, each with its body, node and the parts above 0.1 N.
+- `TISSUE_STALL_PROBE=x,y,z` in `tissue_muscles.rs`'s triceps measurement: traces the last angle's hold and, after each hold step, the forces and cubes (fill, weight, region, station) at the nodes nearest the point.
+- `exact_fills.rs` `measure_the_cubes_around_nodes` (`F1_NODES`, `F1_POINTS`): the cubes around lattice nodes and the cubes that hold contact points, under both rules, with their eighths.
+
+### 8.1 Where and when
+
+The path to 90° is the same under both rules (levers to 0.1 mm). The difference starts on the turn from 90° to 120°:
+
+| | Exact | Sampled |
+|---|---|---|
+| Iterations of each hold step at 120° | 2,313; 1,812; 1,530; 1,212; 2,106; **6th fails** | 114; 516; 684 (settled) |
+| Deepest pair overlap in the hold's contact updates | **7.97 mm**, long head's points in the medial head (points 97, 920, 1155, 2356, 2666, 3289, 3683) | 1.02 mm |
+| Deepest at the hold's first update | 4.35 mm, long in medial | 0.39 mm, lateral in the humerus |
+
+The failing step is tried four times (0.05 s, then halved three times); the worst node is left with 3.1, 5.7, 2.9 and finally **27.6 N**. In the last try the worst nodes are all in the three heads where they meet behind the elbow, near the olecranon:
+
+| Body, node | Unbalanced | Parts of the force on it |
+|---|---|---|
+| lateral 441 | 27.6 N | material 32.8 N; pressed by the medial head 34.5 N and the long head 16.8 N |
+| medial 573 (the reported point, 0.0552, 1.0610, 0.1997 m) | 26.5 N | material 54.2 N; pressed by the long head 53.9 N and the lateral head 60.7 N |
+| medial 593 | 23.7 N | material only |
+| lateral 442, 617, 618 | 20.8, 15.2, 13.5 N | material 15–20 N; the humerus 8.7 N and the medial head 8.0 N at 442 |
+| long 793 | 9.1 N | material 128.6 N; the humerus 51.9 N, the medial head 50.7 N, the lateral head 30.0 N |
+
+### 8.2 The cubes there, under both rules
+
+- **Medial node 573**: cubes [0,5,6] 0.344 → 0.342, [1,5,6] 0.0243 → 0.0243, [0,6,6] 0.275 → 0.271, [1,6,6] 0.0113 → 0.0112 (floored both ways), **[0,5,7] 0.0205 → 0.0184** (one of the 43 that cross the floor downwards; its weight goes from 0.0205 to 0.0200), [0,6,7] 5.2 × 10⁻⁴ → 1.9 × 10⁻⁴ (floored both ways).
+- **Medial node 593**: held only by cube [0,6,7], floored both ways, with the same eighths (one eighth 7.86, the rest 0.02).
+- **Lateral nodes 441, 442, 617, 618**: cubes filled 0.33 to 1.0; no fill changes by more than 0.8 %.
+- **The long head's pressing points**: every vertex sits in the same cube at the same local place under both rules; those cubes' fills differ by at most 7 % ([3,5,5] 0.195 → 0.183, [1,7,8] 0.201 → 0.191), their eighths by at most 0.17.
+- **The only cubes that differ in kind**: four empty cubes the samples keep and the exact rule drops (long [2,6,4], [5,22,3], [4,0,10]; lateral [4,0,5]; sampled fills 1.5 × 10⁻⁸ to 5.6 × 10⁻⁵, weighted 0.02 by the floor, holding no vertex). Two lie at the heads' distal end by the olecranon.
+- Of the 43 cubes that cross the floor downwards, 8 are in the triceps; only medial [0,5,7] is at the stall.
+
+### 8.3 What it is
+
+- **Not a near-empty exact cube carrying a load that the sampled one did not.** The pressing points and the stalled nodes sit in the same cubes with nearly the same fills and weights under both rules. Where a fill falls below the floor, the weight is 0.02 under both.
+- **(judgement)** The stall is the three heads' contact with each other and with the humerus behind the elbow at 120°. A perturbation of a few percent in the weights sends the long head into the medial head by 4–8 mm on the turn from 90°, and from there the hold's searches take 10–20 times as long and finally stall. Contact that a 2 % change of weight decides is the fault to fix.
+- **Not T29's region.** It is behind the elbow (the extensors and the olecranon), not the front (brachialis and brachioradialis, T28's squeeze). T29's contact work may share the cause: both are bodies pressed together as the elbow closes.
+- **Not tried:** exact fills with the four empty cubes kept, which would say whether those cubes alone tip it. Keeping empty cubes would be a patch, not a derivation, so it was not run.
+
+### 8.4 What was done
+
+- **Default held at sampled** (`BodySettings::fill = CubeFill::Sampled`; `TISSUE_FILL=exact` selects the exact fills). `models/arm/tissue-report.md` and `tissue-volume-report.md` are back to their sampled form; `arm_builder --check` and `--volume --check` were rerun.
+- With the sampled default the code is the base's: the sampled Murray control passes (§4), and the B side of every pair reproduces T27's counts (§3).
+- No fill, floor or cap was changed; no test was loosened or re-pinned. The curl was not run.
+- Book: `tissue/bodies-from-surfaces.md` says the exact fills are built and why they wait; `solving/efficiency.md` lists them among the things built and left off; `interfaces/tendon-volumes.md` gives their regions and stresses as what would change.

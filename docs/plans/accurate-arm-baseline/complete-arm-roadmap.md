@@ -692,11 +692,13 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       are 0.79 % too large in all, 0.26–2.10 % by body (ECRL worst); 43 cubes cross the 0.02 floor downwards,
       2 upwards; of the 113 below 10⁻⁴, 27 are empty. **Proposal (not adopted):** the exact fills and eighths
       in the model, after the confirming 12-step pair on each back end; the owner decides.
-    - **F1 (exact fills the default in code; held at the Murray test):** `CubeFill::Exact`, `TISSUE_FILL=sampled`
-      back; 4,614 cubes, 712.46 cm³, 695 below the floor (4.37 cm³, 0.61 %). Counts A/B: CPU iterations 0.871,
-      trials 0.746, factorisations 1.004; card 0.838, 0.652, 1.014. Ettema, pennation and the single-body pulls
-      pass; **Murray fails** (the triceps' hold at 120° leaves 25.4 N; sampled passes). Curl not re-recorded;
-      the lead decides (`reports/f1-exact-fills.md` §6).
+    - **F1 (exact fills built, behind `TISSUE_FILL=exact`; the default held at sampled):** 4,614 cubes,
+      712.46 cm³, 695 below the floor (4.37 cm³, 0.61 %). Counts exact/sampled: CPU iterations 0.871, trials
+      0.746, factorisations 1.004; card 0.838, 0.652, 1.014. Ettema, pennation and the single-body pulls pass;
+      **Murray fails**: at 120° the long head presses 4–8 mm into the medial head behind the elbow and the hold
+      stalls (sampled ≤ 1 mm). The fills there differ by under 7 %; judged a contact fault of the three heads.
+      **Next:** make the triceps heads' contact behind the elbow hold at 120° (with or near T29's contact work),
+      then exact fills as the default and the curl (`reports/f1-exact-fills.md` §8).
     - **K4,** A B B A timing cohorts with an adverse count (`tools/research/timing/`), validated on A/A. Not
       started.
     - **K5,** step-doubling error estimates at four sampled steps of the default. Not started.

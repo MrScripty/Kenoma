@@ -2,7 +2,7 @@
 //! clipping the closed surface against the cubes (lane V1, XR1's proposal
 //! K3). [`super::lattice::Lattice::from_surface`] takes its fills, and
 //! [`super::lattice::Lattice::material_shares`] its eighths', from here with
-//! [`super::lattice::CubeFill::Exact`], the arm's default since lane F1.
+//! [`super::lattice::CubeFill::Exact`] (lane F1; not yet the arm's default).
 //!
 //! **The method.** For a closed, outward-oriented surface `S` and a column
 //! of cubes along x over the square `Q` of the y–z plane, let `P(X)` be the

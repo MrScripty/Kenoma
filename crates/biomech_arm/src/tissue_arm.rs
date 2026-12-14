@@ -373,11 +373,14 @@ pub struct BodySettings {
     pub min_fill: f64,
     /// Lane F1: how each body's cubes' filled fractions and their eighths'
     /// (the Gauss-point shares, [`Lattice::material_shares`]) are found.
-    /// [`CubeFill::Exact`] in [`Self::with_spacing`] since that lane, on the
-    /// owner's decision (`docs/plans/accurate-arm-baseline/reports/f1-exact-fills.md`):
-    /// the 3³-sample fills before it put the bodies 0.79 % too large
-    /// (`v1-gpu-verification.md`, section 3). [`CubeFill::Sampled`] is the
-    /// rule before it.
+    /// [`CubeFill::Sampled`] (the 3³-sample fills) in [`Self::with_spacing`]:
+    /// they put the bodies 0.79 % too large (`v1-gpu-verification.md`,
+    /// section 3), and [`CubeFill::Exact`] removes that, but with exact fills
+    /// the triceps' three heads do not balance when held at 120° in Murray's
+    /// measured test (the long head pressed into the medial head; lane F1,
+    /// `docs/plans/accurate-arm-baseline/reports/f1-exact-fills.md`), so the
+    /// exact fills wait on the heads' contact. `TISSUE_FILL=exact` selects
+    /// them in the arm's tests.
     pub fill: CubeFill,
 }
 
@@ -511,7 +514,7 @@ impl BodySettings {
             internal_tendon_force: InternalTendonForce::Inserted,
             tendon_law: TendonTissueLaw::Measured,
             min_fill: DEFAULT_MIN_FILL,
-            fill: CubeFill::Exact,
+            fill: CubeFill::Sampled,
         }
     }
 
@@ -3844,8 +3847,9 @@ mod tests {
             InternalTendonForce::Inserted
         );
         assert_eq!(settings.min_fill, DEFAULT_MIN_FILL);
-        // Lane F1: the cubes' fills and their eighths' exact by default.
-        assert_eq!(settings.fill, CubeFill::Exact);
+        // Lane F1: the sampled fills stay the default until the triceps'
+        // heads balance at 120° with the exact ones.
+        assert_eq!(settings.fill, CubeFill::Sampled);
     }
 
     #[test]

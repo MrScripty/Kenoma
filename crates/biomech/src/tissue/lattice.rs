@@ -23,10 +23,11 @@
 //! ([`CubeFill::Exact`]): the surface is clipped against the cubes and each
 //! cube's volume inside it found by the divergence theorem
 //! ([`super::exact_fill`]); no sampling is involved, and a cube with no
-//! tissue in it is left out of the lattice. The arm's bodies use this since
-//! lane F1 (`docs/plans/accurate-arm-baseline/reports/f1-exact-fills.md`).
+//! tissue in it is left out of the lattice. Lane F1 built it for the arm's
+//! bodies; it is not yet their default
+//! (`docs/plans/accurate-arm-baseline/reports/f1-exact-fills.md`).
 //! **By samples** ([`CubeFill::Sampled`], what [`LatticeSettings::with_spacing`]
-//! gives, and what the arm used before lane F1): from inside tests at a
+//! gives, and what the arm's bodies use): from inside tests at a
 //! regular array of sample points in the cube, each standing for its own
 //! small cube. A sample far from the
 //! surface counts as wholly inside or outside, as the generalized winding
