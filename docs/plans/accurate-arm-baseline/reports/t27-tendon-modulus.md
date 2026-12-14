@@ -20,7 +20,7 @@ Tissue round T27 ran on 13 December 2026, on branch `worktree-agent-aa96080941c4
   - E is 785.6 MPa, measured. The toe ends at 2.617 % strain with shape 4.511, derived: it passes through each tendon's measured stress, strain and slope at peak force.
   - No force and no area enter it, so every tendon cube has the tissue's stiffness.
   - It runs on both back ends; the card's form matches the CPU's to 3 × 10⁻¹⁶, Prony branches included.
-  - The switch is `BodySettings::tendon_law` / `TISSUE_TENDON_LAW=force|measured|measured-internal`; `force`, the law before, stays the default.
+  - The switch is `BodySettings::tendon_law` / `TISSUE_TENDON_LAW=force|measured|measured-internal`; `measured` is the default since the owner's decision; `force`, the law before, switches back.
   - T26's force by station is kept for the stress against `loren1995` and for the old law.
 - **Accuracy without a whole curl** (section 3, measured).
   - **Held still at 90°**, every law gives Naito's 7.2 N·m at a brachialis activation of 0.39–0.40, against the measured 0.36 ± 0.14 (`naito1998`). The curls' high hold activations (0.63 and 0.83) are not the bodies' static strength.
@@ -29,7 +29,8 @@ Tissue round T27 ran on 13 December 2026, on branch `worktree-agent-aa96080941c4
   - The 12 steps take 1.05 of the iterations and 0.96–0.98 of the factorisations on both back ends. The turn to 20° takes 0.65–0.69, and the large moves 0.76–0.88.
   - The consistency diagnostic flags 28 of 363 checks (9.0 % → 7.7 %), and ECRL's brick 235 is no longer singled out.
 - **Tests** (section 5). No measured test regresses like for like: ECRB's lever (Ettema), the triceps's lever (Murray), the brachialis's fibre angles (Herbert). Bodies alone change by 2–18 % against their lines; the long head of biceps comes nearer its line.
-- **Not made the default.** It is better founded and regresses nothing measured, but it changes the curl. Re-recording the curl is the lead's call (section 6).
+- **The default, on the owner's decision** (section 6). It is better founded and regresses nothing measured.
+- **The curl, re-recorded on the CPU** (section 9, measured). MET, 0.03° off at the end. It strays at most 1.53° from its path once the move has begun (T26's 3.34°), takes 8,401 iterations (T26's 10,436; 0.80), and holds 110° with brachialis at 0.592 (T26's 0.831; GPU7's 0.630). Against GPU7's recording it lies within the CPU's spread in angle, moment and activation. The hold's brachialis is still 1.7 standard deviations above Naito's 0.36 ± 0.14, where the 90° static hold gives 0.396.
 - **Checks** (section 8). The workspace's tests fail as before: 82 failures, the same by name on both back ends, with every new test passing. Clippy is clean, the builders' checks pass, and the book and its laboratories build.
 
 ## 1. What the research says
@@ -107,7 +108,7 @@ With the measured law it sets no stiffness.
 - `ToeLinearTendon` (`fibre.rs`) with `stress_at_strain` and `energy_at_strain`; its device law `DeviceFibreLaw::ToeLinearTendon([E, ε_t, k, ρ])` (`material.rs`).
 - The card: kind 3, `FIBRE_TOE_LINEAR`, in `fibre.cu`'s `fibre_laws` and `prony_fibre_laws`, in the Rust's order of operations (`expm1`, the same products).
 - `TissueConstants` gains the three constants (optional, checked positive); `arm_builder` reads them from the spec; `tissue.json` and `tissue-volume.json` gain only them.
-- `BodySettings::tendon_law: TendonTissueLaw` — `Force` (the default, the law before T27), `Measured`, `MeasuredInternal`; the tests read `TISSUE_TENDON_LAW=force|measured|measured-internal`. With a measured law and no constants the build stops with `NoTendonTissue`.
+- `BodySettings::tendon_law: TendonTissueLaw` — `Measured` (the default since the owner's decision, section 6), `Force` (the law before T27), `MeasuredInternal`; the tests read `TISSUE_TENDON_LAW=force|measured|measured-internal`. With a measured law and no constants the build stops with `NoTendonTissue`.
 - `solver_cost.rs`'s move sample gains `SOLVER_SAMPLE_RECORDING` (another recording's activations) and `SOLVER_SAMPLE_SCALES` (the same angle again at scaled activations), and prints the bodies' moment and pulls at each.
 
 **Tests.**
@@ -122,7 +123,7 @@ With the measured law it sets no stiffness.
 Every sample is `solver_cost.rs`'s move sample on the card (`KENOMA_SOLVER=cuda`, `TISSUE_PATH=near`, 8 mm cubes): the setup's first balance, then the elbow brought from 12° to the angle one degree a solve, 5 ms each, with the bodies' activations going to the committed curl's at the time given (`tools/research/t27/samples.sh`, tables by `samples_table.py`). Four settings, the same binary:
 
 - **old**: the law by force with T26's old force (`TISSUE_TENDON_FORCE=whole`), the rule of GPU7's recording;
-- **force**: the law by force with the inserted force, **the default**, the rule of the committed recording;
+- **force**: the law by force with the inserted force, **the default when these samples ran**, the rule of T26's recording;
 - **measured**: the tissue's law in every tendon cube (`TISSUE_TENDON_LAW=measured`);
 - **measured-internal**: the tissue's law in the internal tendons only.
 
@@ -133,14 +134,14 @@ At the end of the move, with the curl's activations at 0.85 s (brachialis 0.598)
 | Setting | 88° (0.85 s): bodies' moment | Brachialis, ECRL, biceps long pull | 103° (1.00 s): bodies' moment | Brachialis, ECRL, biceps long pull | Iterations to 88°; to 103° |
 |---|---|---|---|---|---|
 | old | 5.928 N·m | 171.5, 23.8, 55.6 N | 4.400 N·m | 175.6, 26.1, 60.0 N | 7,759; 9,607 |
-| force (default) | 5.890 | 172.7, 23.9, 56.6 | 4.656 | 169.2, 26.2, 59.5 | 5,719; 6,898 |
+| force (default then) | 5.890 | 172.7, 23.9, 56.6 | 4.656 | 169.2, 26.2, 59.5 | 5,719; 6,898 |
 | **measured** | **5.723** (−2.8 %) | 161.4, 17.4, 59.0 | **4.835** (+3.8 %) | 158.7, 19.2, 65.1 | **4,358; 6,000** |
 | measured-internal | 5.774 (−2.0 %) | 168.2, 23.7, 56.1 | 4.930 (+5.9 %) | 168.0, 26.1, 60.9 | 5,509; 7,379 |
 
 - In the curls, the old and new rules part by 0.22 N·m at 0.85 s and 0.23 N·m at 1.00 s (T26 section 8.1). In these samples they part by 0.04 and 0.26 N·m, so the samples see part of it.
-- The measured law moves the bodies' moment by −2.8 % at 88° and +3.8 % at 103° against the default: as large as the old rule's difference, in opposite directions at the two angles. **(judgement)** It neither closes nor widens the curls' gap consistently.
+- The measured law moves the bodies' moment by −2.8 % at 88° and +3.8 % at 103° against the default then: as large as the old rule's difference, in opposite directions at the two angles. **(judgement)** It neither closes nor widens the curls' gap consistently.
 - Under the measured law the brachialis pulls 6–7 % less, the long head of biceps 4–9 % more, and ECRL about 27 % less, for the same activations. The stiffer external tendons leave more of each muscle's length change to its fibres, which moves each along its force–length curve.
-- The searches take 0.76 and 0.87 of the default's iterations.
+- The searches take 0.76 and 0.87 of the iterations under the default then (force).
 
 ### 3.2 A held 90° pose, like Naito 1998's
 
@@ -156,7 +157,7 @@ Naito et al. held 7.2 N·m at 90°, palm up (`naito1998`; 9 subjects, 6 men and 
 | Setting | Moment at scale 0.6, 0.8, 1.0 (N·m) | Scale for 7.2 N·m | Brachialis activation then | Brachialis, biceps long, ECRL pull at 1.0 | Iterations, whole run |
 |---|---|---|---|---|---|
 | old | 6.648, 8.906, 10.891 | 0.649 | **0.388** | 265.1, 92.0, 26.8 N | 11,395 |
-| force (default) | 6.686, 8.896, 10.909 | 0.647 | **0.387** | 265.7, 91.7, 26.9 N | 8,203 |
+| force (default then) | 6.686, 8.896, 10.909 | 0.647 | **0.387** | 265.7, 91.7, 26.9 N | 8,203 |
 | **measured** | 6.492, 8.788, 10.824 | 0.662 | **0.396** | 248.8, 105.4, 20.2 N | **7,244** |
 | measured-internal | 6.661, 8.898, 10.932 | 0.648 | **0.388** | 266.2, 92.9, 26.8 N | 7,665 |
 
@@ -171,7 +172,7 @@ At the scale that gives 7.2 N·m under the measured law (0.662), the four flexor
 
 ## 4. What it costs (measured)
 
-B = the default (`TISSUE_TENDON_LAW=force`), A = the measured law, the same binary, B A B A B A: the curl's setup and 12 steps (`tools/research/t27/pairs.sh`, tables by `pairs_table.py`). Within each side every count, and the state file after step 12 (`SOLVER_DUMP`), repeat exactly. B's counts are T26's new default to the digit (499 on the card, 427 on the CPU).
+B = the default then (`TISSUE_TENDON_LAW=force`), A = the measured law, the same binary, B A B A B A: the curl's setup and 12 steps (`tools/research/t27/pairs.sh`, tables by `pairs_table.py`). Within each side every count, and the state file after step 12 (`SOLVER_DUMP`), repeat exactly. B's counts are T26's new default to the digit (499 on the card, 427 on the CPU).
 
 **On the card** (`--features biomech/parallel,biomech/cuda`, `KENOMA_SOLVER=cuda`; another repository's Python program on the card in every run):
 
@@ -235,7 +236,7 @@ B = the default (`TISSUE_TENDON_LAW=force`), A = the measured law, the same bina
 | The whole triceps's extension lever, 30°–120° (`murray2002`, `the_three_heads_of_triceps_…`) | ten arms: 23 (18–28) mm peak at 31–62° | 23.1 mm at 30°, 17.4 at 90°, 14.4 at 120° (pass) | 23.4 mm at 30°, 17.5 at 90°, 14.3 at 120°; inside every angle's range (pass) |
 | Brachialis fibre angle to its tendon: relaxed at 11.9° and 90°; fully active at 90° (`herbert1995`, `measure_pennation_…`) | 9.0 ± 2.0°; 24.7 ± 2.4° | 7.4°, 7.8°; 9.5° | 7.4°, 7.8°; 9.6° |
 
-**The bodies alone beside their lines** (`measure_single_muscles_beside_their_line_muscles`, T26 section 8's cases: 8 mm cubes, activation 0.8). The default's numbers are T26's, from the same code.
+**The bodies alone beside their lines** (`measure_single_muscles_beside_their_line_muscles`, T26 section 8's cases: 8 mm cubes, activation 0.8). "Default" here is `force`, the default when these tests ran; its numbers are T26's, from the same code.
 
 | Body, elbow | Pull: default; measured law | Moment: default; measured law | Pull ÷ line | Iterations a step |
 |---|---|---|---|---|
@@ -259,13 +260,11 @@ B = the default (`TISSUE_TENDON_LAW=force`), A = the measured law, the same bina
 
 **No measured test regresses** (section 5).
 
-**But it is not made the default.** Making it the default changes the curl, so the committed recording would have to be made again. The brief says to stop and ask before that. What the samples show:
+**Made the default, on the owner's decision (13 December 2026).** The first pass left the law behind its switch, because making it the default changes the curl, and asked the lead whether to record the curl again. The owner chose to make `measured` the default and to record the curl once on the CPU (section 9). `TISSUE_TENDON_LAW=force` switches back to the law before. No test's window was re-pinned: no test that passed before fails now (section 8). What the samples showed before the decision:
 
-- **The hold.** Held still at 90°, every law gives Naito's moment at about Naito's brachialis activation (0.387 default, 0.396 measured; 0.36 ± 0.14 measured). The curls' high hold activations are therefore not the bodies' static strength; they come from the moving arm and the controller. The measured law does not change that. **(judgement)** Whether it lowers the curl's hold activation can only be learnt from a curl.
+- **The hold.** Held still at 90°, every law gives Naito's moment at about Naito's brachialis activation (0.387 under force, 0.396 measured; 0.36 ± 0.14 measured). The curls' high hold activations are therefore not the bodies' static strength; they come from the moving arm and the controller. **(judgement)** Whether the law lowers the curl's hold activation could only be learnt from a curl; section 9 shows that it does.
 - **The parting stretch.** The measured law changes the bodies' moment by −2.8 % at 88° and +3.8 % at 103° for the same activations. The curls' gap there is 0.2–0.7 N·m.
 - **Cost.** About the same in the 12 steps, less in the setup and the large moves.
-
-**The lead's question.** Should the curl be re-recorded with `TISSUE_TENDON_LAW=measured` as the default, a whole CPU curl of about 2.5–4 hours at the recent loads? Or should the law stay behind its switch until the round on the bodies' moment in the moving arm?
 
 ## 7. Open questions and gaps
 
@@ -281,7 +280,7 @@ All on 13–14 December, after `1cb683ae` was merged (the same tree as the base)
 
 - **Workspace, no `cuda` feature** (`biomech/parallel`, `--no-fail-fast`, `--test-threads=4`): **1,622 passed, 82 failed, 162 ignored** (`target/t27/ws-off.log`, failures by name in `ws-off.log.failed`).
   - T26 had 1,618 / 82 / 162 before its cap test was removed. This round adds five tests, and all pass: three in `fibre.rs`, one in `tissue_arm.rs`, one in `tissue_muscles.rs`.
-  - The 82 failures are the base's. None reads the tendon law, whose default is unchanged. In `tissue_muscles` the one failure is the long-standing `a_muscle_held_at_both_ends…`; in the `biomech_arm` lib it is `tissue_fat_pads…the_nine_donors_volume…`.
+  - The 82 failures are the base's. None reads the tendon law, whose default was then unchanged (the runs after the default changed are below). In `tissue_muscles` the one failure is the long-standing `a_muscle_held_at_both_ends…`; in the `biomech_arm` lib it is `tissue_fat_pads…the_nine_donors_volume…`.
 - **Workspace with `cuda`** (`biomech/parallel,biomech/cuda,kenoma_desktop/cuda`, `KENOMA_SOLVER=cuda`, the main checkout's CUDA 13.2): **1,637 passed, 82 failed, 162 ignored**.
   - The failures are the same 82 by name.
   - The new GPU comparison test passes.
@@ -294,3 +293,116 @@ All on 13–14 December, after `1cb683ae` was merged (the same tree as the base)
   - `./book/build.sh` built with the base's three warnings, using the main checkout's `.tools/cargo/bin` for `wasm-bindgen`.
   - `node tools/labcheck/labcheck.mjs`: 113 laboratories checked, 0 failed.
 - **Disk.** Free space fell from about 95 GB to 29 GB during the round, mostly from another repository's work. The round's scratch was cleared: its state dumps, and the `dev` profile left by clippy. `target/measure` (36 GB) is kept for a curl if the lead wants one.
+
+## 9. The curl re-recorded with the measured law (measured)
+
+**What ran.** `tissue_lift.rs measure_the_tissue_elbow_curling_a_two_kilogram_weight` with the new default, on the CPU (`KENOMA_SOLVER=cpu`, `TISSUE_PATH=near,ledger`, `RAYON_NUM_THREADS=8`, `nice -n 10`), the same way T26 ran it (`tools/research/t27/curl.sh`). It was capped at 6 h by `timeout`, with a progress watchdog on the recorded pid (`tools/research/t27/watchdog.sh`), which never had to act.
+
+- **When, and beside what.** Pid 2344233, 20:52–21:57 on 13 December, at the owner's **45 W** setting. The one-minute load average was 2.80 at the start, 2.7–6.0 during the run and 4.19 at the end (`target/t27/curl-cpu.load`, `curl-cpu.log.watchdog`). Another repository's GPU programs were on the card (`curl-cpu.gpu`). 30 GB of disk was free before it.
+- **Output.** `target/t27/curl-cpu.{log,kenrun,ledger}`; exit 0. The recording is now `models/arm/recordings/elbow-curl.kenrun`.
+- **Compared with** T26's committed recording and GPU7's before it, from the recordings themselves, because T26's log is gone. The scripts were:
+  - `tools/research/gpu1/compare_curls.py`;
+  - `tools/research/t26/parting.py`;
+  - `tools/research/p20/curl_band.py diff`;
+  - `tools/research/t26/curl_end.py`;
+  - `tools/research/t26/surface_by_body.py`.
+
+**The checks.**
+
+| | GPU7 (CPU, 9 Dec) | T26 (CPU, 12 Dec) | **T27, measured law (CPU, 13 Dec)** |
+|---|---|---|---|
+| Claim | MET: peak 110.0°, end 0.01° off | MET: end 0.02° off | **MET**: peak 110.0°, end 0.03° off |
+| Stray: lead-in; from the move's start | 1.63°; 1.71° | 1.64°; 3.34° (1.10 s) | 1.58°; **1.53°** (1.13 s) |
+| Forearm's turn: lead-in; move; end | 3.3°; about 2°; 0.04° | 3.29°; 5.55°; 0.25° | 3.01°; 2.12° (0.88 s); 0.06° |
+| Contact (1 mm each): into bone; kept pairs; surfaces | 0.40; 0.75; 0.82 mm | 0.40; 0.77; 0.93 mm | 0.40; 0.81; 0.62 mm |
+| Work on the skeleton, unaccounted | −0.0002 J | −0.0002 J | −0.0001 J |
+| Ledger residual | −0.461 J | −0.504 J | −0.370 J |
+| Fibres delivered; fibres − (work + stored) | 14.097; +1.245 J | 15.066; +0.908 J | 14.816; +2.130 J |
+| Controller's estimate of the bodies' shortfall, end | −20.6 N·m | −29.1 N·m | **−19.0 N·m** |
+| Curl's iterations; factorisations | 14,984; 24,677 | 10,436; 18,161 | **8,401; 15,655** (0.80; 0.86 of T26's) |
+| Setup: first balance; turn to 20° | | 236 s; 341 s | 93 s; 129 s |
+| Curl's steps; whole run | 9,711 s; 13,244 s | 8,803 s; 9,384 s | 3,666 s; 3,890 s |
+
+The wall times cannot be compared: T26's run had a load of 9–26 beside it, this one 3–6. The counts are the evidence.
+
+**(judgement)** The fibres − (work + stored) term rose from +0.91 to +2.13 J. That is because the passive structures and contacts stored less (2.29 J). The ledger itself closes better than T26's. The rise is reported here, not explained further.
+
+**By step, against T26's recording** (`compare_curls.py`, `parting.py`; a positive angle means the new curl is further round):
+
+| t | Angle | Joint moment | Largest pull difference | Largest activation difference |
+|---|---|---|---|---|
+| 0.25 s | −0.116° | +0.203 N·m | 6.4 N (ECRL) | 0.015 |
+| 0.50 s | −0.068° | +0.041 N·m | 5.6 N (ECRL) | 0.006 |
+| 0.75 s | −0.201° | +0.411 N·m | 8.5 N (brachialis) | 0.024 |
+| 0.85 s | +0.021° | +0.049 N·m | 12.4 N (brachialis) | 0.017 |
+| 0.95 s | +0.638° | +0.570 N·m | 61.4 N (brachialis) | 0.102 |
+| 1.00 s | +1.273° | +0.321 N·m | 109.8 N (brachialis) | 0.186 |
+| 1.10 s | +1.865° | −0.630 N·m | 184.8 N (brachialis) | 0.257 |
+| 1.25 s | +0.746° | +0.245 N·m | 183.5 N (brachialis) | 0.222 |
+| 1.50 s | +0.245° | +0.162 N·m | 196.6 N (brachialis) | 0.239 |
+| 1.70 s | +0.047° | +0.046 N·m | 197.7 N (brachialis) | 0.240 |
+
+- **Until 0.85 s** the two agree to 0.21° in angle and 0.05 in activation.
+  - The pulls part earlier, while the elbow stays within 0.15°: by 34.7 N at 0.10 s and 43.3 N at 0.35 s, both brachialis.
+  - **(judgement)** This is the same moment carried through a stiffer tendon at low force.
+- **From 0.90 s**, as the move slows past 87°:
+  - the measured law's bodies give 0.3–0.6 N·m more;
+  - the arm lags less;
+  - the controller raises the flexors less.
+  - This is the stretch where T26's curl parted from GPU7's, and the measured law undoes most of that parting.
+- **Surfaces** (`surface_by_body.py`). The largest differences:
+  - brachioradialis, 33.0 mm at 0.50 s (median 16.6 mm in that frame);
+  - ECRB, 22.1 mm at 1.10 s;
+  - the short head of biceps, 18.0 mm at 0.80 s;
+  - the other bodies, 6–14 mm.
+  - T26 against GPU7 differed by up to 29.7 mm, also in brachioradialis.
+
+**Against GPU7's recording** (the rule before T26):
+
+| | Angle | Moment | Pull | Activation | Surface |
+|---|---|---|---|---|---|
+| T27 against GPU7 | 0.296° | 0.368 N·m | 49.9 N (brachialis) | 0.043 | 25.4 mm |
+| The CPU's own spread | 0.438° | 0.496 N·m | 30.3 N | 0.047 | 12.4 mm |
+
+At the end of the hold the two differ by +0.028° and +0.004 N·m. So the new curl lies within the CPU's spread of GPU7's in angle, moment and activation, but not in pull or surface.
+
+**The bodies at three times** (`curl_end.py`; activation, pull; T26 → T27):
+
+| Body | 0.85 s (87.6°) | 1.00 s (102.4° → 103.6°) | 1.70 s, the hold at 110° |
+|---|---|---|---|
+| biceps long | 0.375 → 0.365; 65.3 → 66.3 N | 0.478 → 0.344; 73.8 → 63.5 N | 0.541 → **0.369**; 87.7 → 73.0 N |
+| biceps short | 0.259 → 0.252; 16.8 → 14.8 N | 0.318 → 0.230; 15.8 → 15.8 N | 0.335 → **0.230**; 18.9 → 17.0 N |
+| brachialis | 0.598 → 0.581; 189.8 → 177.3 N | 0.720 → 0.534; 254.8 → 145.1 N | 0.831 → **0.592**; 363.6 → 165.9 N |
+| brachioradialis | 0.327 → 0.318; 40.9 → 39.0 N | 0.415 → 0.323; 54.7 → 42.8 N | 0.542 → **0.416**; 85.3 → 66.5 N |
+| pronator teres | 0.125 → 0.122; 26.0 → 26.1 N | 0.132 → 0.106; 33.6 → 26.9 N | 0.156 → 0.124; 34.0 → 25.7 N |
+| ECRL | 0.186 → 0.185; 30.6 → 24.4 N | 0.191 → 0.168; 29.8 → 23.7 N | 0.206 → 0.175; 32.8 → 23.6 N |
+| ECRB | 0.055 → 0.057; 13.0 → 11.9 N | 0.034 → 0.050; 9.3 → 9.8 N | 0.044 → 0.045; 8.7 → 9.4 N |
+
+- **The moment.** The bodies' elbow moment at the end is 6.64 N·m (T26 6.59, GPU7 6.67).
+- **The ratios** (derived). Brachialis works at 1.60 times the long head of biceps, and brachioradialis at 1.13 times. T26's were 1.54 and 1.00; GPU7's 1.57 and 1.06.
+- **The forearm.** At the end the bodies pronate 0.53 N·m less than their lines (T26 0.51).
+
+**The hold against Naito 1998 and the 90° static hold.** Naito measured the activation, as a fraction of maximum, at 7.2 N·m and 90°, palm up (`naito1998`).
+
+| | Biceps long | Biceps short | Brachialis | Brachioradialis |
+|---|---|---|---|---|
+| Naito 1998, measured | 0.48 ± 0.22 | 0.27 ± 0.14 | **0.36 ± 0.14** | 0.15 ± 0.11 |
+| Static 90° hold, measured law (section 3.2) | 0.248 | 0.171 | **0.396** | 0.217 |
+| The curl passing 87.6°, moving (0.85 s) | 0.365 | 0.252 | 0.581 | 0.318 |
+| **The curl's hold at 110° (1.70 s)** | 0.369 | 0.230 | **0.592** | 0.416 |
+| T26's hold at 110° | 0.541 | 0.335 | 0.831 | 0.542 |
+| GPU7's hold at 110° | 0.402 | 0.250 | 0.630 | 0.426 |
+
+- **Brachialis.** The hold's 0.592 is 1.7 standard deviations above Naito's 0.36.
+  - T26's 0.831 was 3.4 above, and GPU7's 0.630 was 1.9 above.
+  - It is 1.5 times the static 90° hold's 0.396, which lies within one standard deviation.
+- **The others.** Brachioradialis is 2.4 standard deviations above (T26 3.6). The two heads of biceps lie within one.
+- **(judgement)** The measured law closes about half of the gap that T26's rule had opened between the curl's hold and the static hold, and brings the hold a little under GPU7's.
+  - What remains comes from the moving arm and the controller. The controller's estimate of the bodies' shortfall is still −19.0 N·m, while the static hold shows that the bodies can give the moment at Naito's activation.
+  - The postures differ: the curl holds at 110° with the shoulder by the side, and Naito's subjects at 90° with it flexed. So this compares sizes; it is not a test.
+
+**Tests and windows.** No test was re-pinned. The tests that read the recording fail only where the base fails (section 8):
+
+- `passive_range`, `bone_strain`, `nerves`, `flexor_sharing`, `real_elbow`, `solver_cost` and `curl_export`;
+- the desktop's `replay`;
+- the laboratories' `arm_nerves`.

@@ -5284,9 +5284,9 @@ Report: `reports/t26-tendon-force-and-cut-cubes.md`. Branch from `feature/accura
   - The recording `models/arm/recordings/elbow-curl.kenrun`.
   - Sources (`reference/sources/t26.toml`): `herzog2019-series`, `epstein2006-series`, `scott-loeb-1995`, `oda2015-aponeurosis`, `zuurbier1994`, `wren2001`, `de-prenter-2017`, `garhuom2022`, `schillinger2013-fcm-review`, `burman2025-acta`.
 
-## 2026-12-13 — Tissue round T27: the tendon tissue's own stiffness from measurement (built on both back ends, off); the held 90° pose measured
+## 2026-12-13 — Tissue round T27: the tendon tissue's own stiffness from measurement (both back ends, the default on the owner's decision); the held 90° pose measured; the curl re-recorded
 
-Report: `reports/t27-tendon-modulus.md`. Branch from `feature/accurate-arm-baseline` at `2cbc6684` (T26), with `1cb683ae` merged (the same tree). 45 W; the machine was shared (load 3–64; another repository's programs on the card in some runs); cargo `-j 2`, `nice -n 10`, each run capped. No whole curl was run.
+Report: `reports/t27-tendon-modulus.md`. Branch from `feature/accurate-arm-baseline` at `2cbc6684` (T26), with `1cb683ae` merged (the same tree). 45 W; the machine was shared (load 3–64; another repository's programs on the card in some runs); cargo `-j 2`, `nice -n 10`, each run capped. One whole CPU curl was run, after the owner's decision (below).
 
 - **Research** (one helper). No in vitro human elbow flexor tendon and no fresh human aponeurosis exist.
   - The like-for-like tissue is `loren1995`'s five wrist tendons: linear modulus 541–1021 MPa (mean 785.6), with peak force inside the toe.
@@ -5294,7 +5294,7 @@ Report: `reports/t27-tendon-modulus.md`. Branch from `feature/accurate-arm-basel
   - 175 rows in `d_t27_tendon_stress_strain.csv`; cohorts in `subjects/t27.toml`.
 - **The law** (`ToeLinearTendon`, `DeviceFibreLaw::ToeLinearTendon`, CUDA kind 3 `FIBRE_TOE_LINEAR`): an exponential toe, then a straight line of slope E; no force or area in it.
   - E is 785.6 MPa (measured). The toe ends at 2.617 % with shape 4.511 (derived, `tools/research/t27/fit_toe.py`). The tissue spec and register carry the three constants.
-  - `BodySettings::tendon_law` (`TendonTissueLaw::{Force, Measured, MeasuredInternal}`, `TISSUE_TENDON_LAW`): `Force` stays the default.
+  - `BodySettings::tendon_law` (`TendonTissueLaw::{Force, Measured, MeasuredInternal}`, `TISSUE_TENDON_LAW`): `Measured` is the default since the owner's decision; `TISSUE_TENDON_LAW=force` switches back.
   - The Prony branches follow it, being scaled copies of the brick's law. The per-station force stays for the stress against `loren1995` and for the old law.
   - Tests: three in `fibre.rs`, one in `tissue_arm.rs`, one in `tissue_muscles.rs`, and the card against the CPU in `tissue_cuda_bricks.rs` (relative differences ≤ 2.8 × 10⁻¹⁶). All pass.
 - **Samples** (the card; `SOLVER_SAMPLE_RECORDING`, `SOLVER_SAMPLE_SCALES` and `SOLVER_SAMPLE_SETTLE` added to the move sample).
@@ -5306,13 +5306,21 @@ Report: `reports/t27-tendon-modulus.md`. Branch from `feature/accurate-arm-basel
   - The turn to 20° takes 0.65–0.69 of the iterations; the moves take 0.76–0.88.
   - Diagnostic: 28 of 363 checks flagged (T26 37 of 411); ECRL brick 235 is no longer among the top bricks.
 - **Measured tests, both laws.** All pass under both, with no regression: Ettema's ECRB levers are the same, Murray's triceps moves ≤ 0.3 mm, and Herbert's fibre angles move ≤ 0.1°. Bodies alone: brachialis −2 to −6 %, biceps long +15 to +18 % (nearer its line).
-- **Not the default.** It is better founded and regresses no measured test, but it changes the curl. **Lead's question:** re-record the curl with it?
+- **The first pass left it off** and asked whether to re-record the curl. **Owner's decision:** make `measured` the default and re-record the curl once on the CPU (`f690eff9`). No test window was re-pinned.
+- **The curl, re-recorded on the CPU** (T27 section 9; pid 2344233, 20:52–21:57 on 13 December, 45 W, load 2.7–6.0, 6 h cap with a watchdog that never acted).
+  - MET, end 0.03° off. Stray 1.58° in the lead-in and 1.53° from the move's start (T26 3.34°, GPU7 1.71°); forearm 3.01°, 2.12°, end 0.06°.
+  - Contact 0.40 / 0.81 / 0.62 mm (bone, kept pairs, surfaces). Work unaccounted −0.0001 J; ledger residual −0.370 J (T26 −0.504).
+  - 8,401 iterations and 15,655 factorisations (T26 10,436 and 18,161: 0.80 and 0.86). Steps 3,666 s, whole run 3,890 s, at a lower load than T26's.
+  - Controller's shortfall estimate −19.0 N·m (T26 −29.1, GPU7 −20.6).
+  - Against T26 by step: within 0.21° until 0.85 s, then up to 1.87° further round (1.10 s), with brachialis up to 0.257 less active and 201 N less pull; the largest surface difference is brachioradialis's 33.0 mm. Against GPU7: 0.30°, 0.37 N·m and 0.043 activation, within the CPU's spread; the pull (49.9 N) and surface (25.4 mm) are outside it.
+  - The hold at 110°: biceps long 0.369, short 0.230, brachialis 0.592, brachioradialis 0.416 (T26 0.541, 0.335, 0.831, 0.542). Brachialis is 1.7 SD above Naito's 0.36 ± 0.14 (T26 3.4) and 1.5 times the static 90° hold's 0.396.
+  - The tests that read the recording fail only where the base fails. The recording is `models/arm/recordings/elbow-curl.kenrun`.
 - **Checks (13–14 December):**
   - Workspace tests: without `cuda` 1,622 / 82 / 162; with `cuda` and `KENOMA_SOLVER=cuda` 1,637 / 82 / 162. The 82 failures are the same by name both ways and all are the base's; the six new tests pass.
   - Clippy is clean both ways.
   - `arm_builder --check` and `--volume --check` pass; `sources.py check` reports 2,705 ok.
   - The book built (the base's three warnings); labcheck: 113 checked, 0 failed.
 - **Records:**
-  - Book: `interfaces/tendon-volumes.md`, `solving/efficiency.md`, `arm/whole-arm-3d.md`, `tissue/muscle-3d.md`, `muscle/load-sharing.md`.
+  - Book: `interfaces/tendon-volumes.md`, `solving/efficiency.md`, `arm/whole-arm-3d.md`, `tissue/muscle-3d.md`, `muscle/load-sharing.md`, and for the re-recorded curl `solving/inertia.md`, `arm/nerves.md` and a note in `arm/bone-bending.md`.
   - Plans: `book-pass-numbers.md` "T27"; roadmap.
   - Sources (`reference/sources/t27.toml`): `smart2017-thesis`, `arefin2015-thesis`, `lizu2015-thesis`, `smart2022-thesis`, `svensson2012`, `haraldsson2005`, `herbert2016`, `abramowitch2010`, `hohmann2019`, `carlson1993`, `lewis1997`, `hansen2006`, `muramatsu2001`.
