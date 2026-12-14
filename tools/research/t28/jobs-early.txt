@@ -1,0 +1,8 @@
+# Tissue round T28, batch 4 (TISSUE_PATH=near,ledger): the recorded curl
+# (T27, the measured law) replayed from its start to 0.85 s, the stretch
+# where T26's and T27's curls still agree in motion, under each tendon law;
+# with batch 2's replays from 0.85 s this covers the curl's whole motion,
+# for the account of work and the ledger, like for like.
+# LABEL SAMPLE SETTLE SCALES LAW [EXTRA]
+r0-measured replay:0.0:0.85 - - measured TISSUE_PATH=near,ledger
+r0-force replay:0.0:0.85 - - force TISSUE_PATH=near,ledger

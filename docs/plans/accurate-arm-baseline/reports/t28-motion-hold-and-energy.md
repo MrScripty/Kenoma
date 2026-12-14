@@ -33,6 +33,17 @@ Tissue round T28 ran on 14 December 2026, on branch `worktree-agent-af323c2503af
 | ×0.8 | 5.099 | 20.522 | −15.423 | 0.473, 147.4 N (344.6 N) |
 | ×1.15 | 8.229 | 29.549 | −21.320 | 0.680, 195.6 N (495.3 N) |
 
+**The tissue alone on the curl's path** (`SOLVER_SAMPLE=replay:0.85:1.70`, new). The sample brings the elbow and forearm to the recording's pose at 0.85 s (87.6°) with its activations, then places them on the recording's pose and activations every 5 ms to 1.70 s (170 solves): no controller and no skeleton dynamics. The bodies then give the recorded curl's moment (measured):
+
+| Time | 0.90 s | 1.00 s | 1.10 s | 1.20 s | 1.30 s | 1.50 s | 1.70 s |
+|---|---|---|---|---|---|---|---|
+| Elbow | 94.1° | 103.6° | 107.8° | 108.6° | 109.2° | 109.9° | 110.0° |
+| Replayed bodies' moment, N·m | 6.211 | 5.120 | 5.680 | 6.626 | 6.716 | 6.671 | 6.652 |
+| The curl's (T27's recording) | 5.905 | 4.954 | 5.481 | 6.565 | 6.635 | 6.679 | 6.641 |
+| Lines' moment in the same state | 26.03 | 24.03 | 24.82 | 26.33 | 26.35 | 25.94 | 25.67 |
+
+The replay starts from rest rather than from the curl's history, so it differs by 0.3 N·m in the first tenths of a second and by 0.01–0.08 N·m from 1.20 s on. Brachialis pulls 171.9 N at 1.70 s against the curl's 165.9 N.
+
 So, for the candidates the brief named:
 - **The controller's feedforward and shortfall correction:** not the cause. The still bodies at 110° need the curl's activations to give the curl's moment, and fall short of their lines by what the controller estimated (−19.33 against −19.0 N·m).
 - **Antagonist co-activation:** none. The three heads of triceps are at the floor, 0.010, throughout the hold. R55 reads the lateral head at 0.07–0.10 near 110° in a measured curl (`date2024`), so the model has less co-activation than people, not more.
@@ -81,11 +92,72 @@ Each body's own elbow moment (its attachments and its contact with the bones; me
 - **Relaxed, it pushes.** At 110° the nearly relaxed body presses on its attachments with 105.6 N and extends the elbow by 1.66 N·m; at 90° it pulls 15.8 N and gives nothing. Its fibres are not stretched (0.856 against the line's 0.812), and no tendon law carries compression (`ToeLinearTendon` and `TendonFibre` are zero below slack). The push is its ground substance, squeezed as the elbow closes. The bodies' contact with the bones gives only −0.08 N·m of the −2.08.
 - **Its active gain falls too.** From nearly relaxed to the curl's activation its moment rises by 5.20 N·m at 90° and 3.82 N·m at 110° (derived).
 
-PENDING-PAIRS
+**Alone, brachialis is not weak at 110°** (measured; `tests/tissue_muscles.rs measure_how_a_body_turns_the_elbow`, CPU, 8 mm cubes, each body alone against the bones, no weight, `TISSUE_ANGLES=90,110`, `TISSUE_ACTIVATIONS=0.03,0.5916`; log `target/t28/alone.log`):
+
+| Alone, 8 mm | 90°, 0.03 | 90°, 0.592 | 110°, 0.03 | 110°, 0.592 | Together in the arm, 110°, 0.592 |
+|---|---|---|---|---|---|
+| brachialis: moment; pull; lever | +0.260 N·m; 11.8 N; 22.0 mm | +6.460; 269.4 N; 24.0 mm | **+0.097; 5.6 N; 17.2 mm** | **+5.182; 208.9 N; 24.8 mm** | +2.159; 192.0 N; 11.2 mm |
+| biceps long head: moment; pull; lever | +0.170; 5.3 N; 31.9 mm | +4.480; 125.6 N; 35.7 mm | +0.071; 3.1 N; 22.6 mm | +2.590; 88.8 N; 29.2 mm | (with the short head) +2.046 |
+| its line's lever | brachialis 26.8 mm, biceps 48.6 mm | | brachialis 28.2 mm, biceps 47.0 mm | | |
+
+- **Brachialis alone keeps its lever at 110° (24.8 mm, inside the measured 26 ± 3 mm), keeps 0.80 of its 90° moment, and relaxed it pulls 5.6 N with no push.** Together with the other bodies at 110° it gives 2.16 N·m instead of 5.18, and relaxed it pushes with 105.6 N (−1.66 N·m) instead of pulling 5.6 N (+0.10 N·m). At 90° together it gives 5.19 against 6.46 alone. **So the brachialis's loss at 110° is made by its neighbours**: squeezed between them and the bones as the elbow closes, it presses on its own attachments. Which neighbour, through the pairs' contact or the intermuscular filler's laws, is the next measurement (section 5).
+- **Biceps's lever is short even alone**: 35.7 mm at 90° and 29.2 mm at 110°, where its line has 48.6 and 47.0 mm and cadavers about 47 mm at the peak (`murray2000`). That is the body's own path at the elbow, and it costs biceps about a third of its line's moment at any angle; it is smaller than brachialis's loss and changes less with angle.
 
 ## 4. The energy term, +0.91 → +2.13 J
 
-PENDING-ENERGY
+**What the term is.** The elbow's account (`crates/biomech_arm/src/tissue_elbow.rs`, `WorkAccount`) adds up three things over the curl:
+- *fibres*: the active fibres' work, the trapezoid of each muscle cube's active stress times its fibres' shortening;
+- *work*: the bodies' work on the skeleton;
+- *stored*: the change of `CoupledTissue::passive_energy`, the tissue's energy with every activation zero and no history: ground substance and passive fibres (U), contact (C) and the tissue's weight (G).
+
+The ledger (`crates/biomech/src/tissue/coupled/ledger.rs`) balances, step by step, `W_muscle + W_bones + W_contact-update = ΔK + ΔU + ΔC + ΔG + D_viscous + D_numerical + (ΔB + D_Prony) + residual`. With the bodies' work on the skeleton equal to minus the bones' work on the tissue, the term is, line for line (**derived**):
+
+```text
+fibres − (work + stored) = (fibres − W_muscle) + D_viscous + D_numerical + (ΔB + D_Prony)
+                           + residual − W_contact-update + ΔK
+```
+
+So the term is not an error of the account: it is what the account leaves out by design, the Prony laws' stored energy and dissipation, the viscous and numerical losses and the contact updates, plus the difference between the two quadratures of the fibres' work.
+
+**Like for like on one move** (measured). The move sample from 12° to 110° (98 steps of 1°, the curl's hold activations held), once under each tendon law, with the ledger:
+
+| J | Force law (T26's) | Measured law (T27's, the default) | Measured − force |
+|---|---|---|---|
+| fibres (the account) | 7.176 | 7.141 | −0.035 |
+| W_muscle (the ledger) | 6.896 | 6.945 | +0.049 |
+| fibres − W_muscle | 0.280 | 0.197 | −0.083 |
+| bones' work on the tissue: bound; contact | −4.527; −0.048 | −4.728; +0.072 | −0.201; +0.120 |
+| contact updates | 0.349 | 0.476 | +0.127 |
+| ΔU; ΔC; ΔG | 1.477; 0.302; 0.126 | 1.453; 0.012; 0.122 | −0.024; **−0.290**; −0.004 |
+| D_viscous | 0.008 | 0.008 | 0 |
+| D_numerical (of which contact) | 0.309 (0.306) | 0.739 (0.727) | **+0.430 (+0.421)** |
+| Prony, ΔB + D_Prony (derived from the balance) | 0.627 | 0.628 | 0 |
+| residual | −0.178 | −0.197 | −0.019 |
+| stored (the account) | 1.924 | 1.721 | −0.203 |
+| **the term**, fibres − (work + stored) | **+0.677** | **+0.764** | **+0.087** |
+
+(The account's own skeleton work is not kept when the sample places the elbow by hand, so *work* here is minus the bones' work in the ledger; the line-for-line sum gives +0.697 and +0.899, within 0.14 J.)
+
+On the same move, the measured law ends with 0.29 J less energy in contact and loses 0.42 J more in the contact's numerical line (the quadrature's error on the contact's energy, step by step), while the Prony laws and the fibres' quadrature are unchanged. The stiffer tendons pass 0.20 J more to the bones. The term rises by 0.09 J, all of it through *stored*: the contact's stored energy is lower at the end.
+
+**Like for like on the curl's own path** (measured). The replays (section 1) place the tissue on T27's recorded path and activations, once under each law, each with its own account and ledger over the replayed stretch only:
+
+| J | 0.85–1.70 s, force law | 0.85–1.70 s, measured law | measured − force | 0–0.85 s, force law | 0–0.85 s, measured law | measured − force |
+|---|---|---|---|---|---|---|
+| fibres (the account) | 3.409 | 3.406 | −0.003 | PENDING | | |
+| W_muscle (the ledger) | 3.468 | 3.580 | +0.113 | | | |
+| fibres − W_muscle | −0.059 | −0.174 | −0.115 | | | |
+| bones' work on the tissue: bound; contact | −2.332; −0.027 | −2.440; +0.041 | −0.108; +0.068 | | | |
+| contact updates | 0.107 | 0.135 | +0.028 | | | |
+| ΔU; ΔC; ΔG | 0.775; −0.044; 0.032 | 0.797; −0.054; 0.030 | +0.022; −0.010; −0.002 | | | |
+| D_viscous | 0.003 | 0.002 | | | | |
+| D_numerical (of which contact) | 0.243 (0.242) | 0.379 (0.372) | +0.136 | | | |
+| Prony: stored; dissipated | 0.041; 0.253 | 0.027; 0.243 | −0.014; −0.010 | | | |
+| residual | −0.086 | −0.108 | −0.022 | | | |
+| stored (the account) | 0.876 | 0.959 | +0.083 | | | |
+| **the term** | **+0.174** | **+0.048** | **−0.126** | | | |
+
+PENDING-EARLY
 
 ## 5. The fix
 
