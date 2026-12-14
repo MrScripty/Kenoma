@@ -2326,6 +2326,30 @@ pub enum MuscleContact<'a> {
     Near,
     /// The named pairs, where they come within one cube of each other.
     Between(&'a [(&'a str, &'a str)]),
+    /// Every pair [`Self::Near`] keeps apart (with the fascia, every pair of
+    /// the whole arm) less the named pairs, which then have neither contact
+    /// nor a law of their own (tissue round T29: one pair dropped at a time
+    /// from the whole arm, every other pair as built by default).
+    NearExcept(&'a [(&'a str, &'a str)]),
+}
+
+impl MuscleContact<'_> {
+    /// Whether the pair of bodies named `first` and `second` may be kept
+    /// apart: not for [`Self::None`], only a named pair for
+    /// [`Self::Between`], any but a named pair for [`Self::NearExcept`].
+    fn allows(&self, first: &str, second: &str) -> bool {
+        let names = |list: &[(&str, &str)]| {
+            list.iter().any(|&(one, other)| {
+                (one == first && other == second) || (one == second && other == first)
+            })
+        };
+        match self {
+            Self::None => false,
+            Self::Near => true,
+            Self::Between(wanted) => names(wanted),
+            Self::NearExcept(dropped) => !names(dropped),
+        }
+    }
 }
 
 /// What the bodies are kept out of.
@@ -2675,14 +2699,11 @@ impl TissueArm {
         if contact.muscles != MuscleContact::None {
             for a in 0..built.len() {
                 for b in a + 1..built.len() {
-                    if let MuscleContact::Between(wanted) = contact.muscles {
-                        let (first, second) = (built[a].name.as_str(), built[b].name.as_str());
-                        let named = wanted.iter().any(|&(one, other)| {
-                            (one == first && other == second) || (one == second && other == first)
-                        });
-                        if !named {
-                            continue;
-                        }
+                    if !contact
+                        .muscles
+                        .allows(built[a].name.as_str(), built[b].name.as_str())
+                    {
+                        continue;
                     }
                     let near = |from: usize, to: usize| {
                         distances[to].as_ref().is_some_and(|distance| {
@@ -2715,6 +2736,13 @@ impl TissueArm {
                 let b = chosen.iter().position(|m| m.name == law.second)?;
                 Some((a, b, law))
             })
+            // Tissue round T29: a pair left out has no law either (for
+            // `Near` and `Between` every pair with a law is allowed, as
+            // before).
+            .filter(|&(a, b, _)| {
+                !matches!(contact.muscles, MuscleContact::NearExcept(_))
+                    || contact.muscles.allows(&chosen[a].name, &chosen[b].name)
+            })
             .filter(|_| contact.muscles != MuscleContact::None && solve.pair_mesh_reach.is_some())
             .collect();
         for &(a, b, _) in &laws {
@@ -2730,11 +2758,18 @@ impl TissueArm {
         // every pair of the whole arm's bodies is kept apart.
         if settings.fascia.any()
             && chosen.len() == tissue.muscles.len()
-            && contact.muscles == MuscleContact::Near
+            && matches!(
+                contact.muscles,
+                MuscleContact::Near | MuscleContact::NearExcept(_)
+            )
         {
             for a in 0..built.len() {
                 for b in a + 1..built.len() {
-                    if !pairs.contains(&(a, b)) {
+                    if !pairs.contains(&(a, b))
+                        && contact
+                            .muscles
+                            .allows(built[a].name.as_str(), built[b].name.as_str())
+                    {
                         pairs.push((a, b));
                     }
                 }

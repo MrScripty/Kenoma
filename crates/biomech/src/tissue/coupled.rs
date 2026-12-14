@@ -319,6 +319,18 @@ pub struct TieReaction {
     pub largest_separation: f64,
 }
 
+/// One term's share of what turns a body about an axis
+/// ([`CoupledTissue::term_moments`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct TermMoment {
+    /// The term's name, as the tissue's system names it.
+    pub term: String,
+    /// Moment of its forces on the body's nodes about the axis, in N·m.
+    pub moment: f64,
+    /// Net force of its forces on the body's nodes, in newtons.
+    pub force: Vector3<f64>,
+}
+
 /// One body's share of a [`TissueLoad`].
 #[derive(Clone, Debug)]
 pub struct BodyLoad {
@@ -1708,6 +1720,115 @@ impl CoupledTissue {
         Ok(found.into_iter().flatten().collect())
     }
 
+    /// A diagnostic (tissue round T29): what turns each body about an axis.
+    /// For every body, in the current shape with the skeleton in pose `q`
+    /// and the fibres held still, the moment about the axis through `point`
+    /// along the unit vector `axis` (world coordinates, newton metres) and
+    /// the net force (newtons) of each named term's forces on the body's
+    /// own nodes: each obstacle, each pair term (contact, and a pair law's
+    /// tethers apart), each tie, each membrane's slide, the weight, the
+    /// tendon lines; then `bindings to link L`, the reaction of the body's
+    /// bound nodes on each link (minus the system's force there), and
+    /// `material`, what the body's own material and the sheets it carries
+    /// apply (zero net moment for a body whose energy does not change as
+    /// it turns). Over a body in balance the entries sum to zero.
+    pub fn term_moments(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        activations: &[Vec<f64>],
+        point: &Vector3<f64>,
+        axis: &Vector3<f64>,
+    ) -> Result<Vec<Vec<TermMoment>>, CoupledError> {
+        self.check_activations(activations)?;
+        let kinematics = skeleton.kinematics(q)?;
+        let mut found: Vec<Vec<TermMoment>> = vec![Vec::new(); self.bodies.len()];
+        for group in &self.groups {
+            let terms = self.terms(group, &kinematics)?;
+            let system = self.system_named(group, &terms, None, activations, None, true);
+            let (total, parts) = system.term_forces(&group.x)?;
+            // The slides in the order the system names them.
+            let mut slides = self
+                .slides
+                .iter()
+                .filter(|slide| group.bodies.contains(&slide.membrane))
+                .map(|slide| (slide.membrane, slide.onto));
+            let mut named = Vec::with_capacity(parts.len());
+            for (name, forces) in parts {
+                let name = if name == "slide" {
+                    slides.next().map_or(name, |(membrane, onto)| {
+                        format!("membrane {membrane} sliding on body {onto}")
+                    })
+                } else {
+                    name
+                };
+                named.push((name, forces));
+            }
+            for (slot, &body) in group.bodies.iter().enumerate() {
+                let from = group.offsets[slot];
+                let nodes = from..from + self.bodies[body].solid.node_count();
+                let sum = |forces: &[Vector3<f64>], only: &dyn Fn(usize) -> bool| {
+                    let mut moment = 0.0;
+                    let mut net = Vector3::zeros();
+                    for node in nodes.clone().filter(|&node| only(node - from)) {
+                        let force = forces[node];
+                        moment += (group.x[node] - point).cross(&force).dot(axis);
+                        net += force;
+                    }
+                    (moment, net)
+                };
+                let everywhere = |_: usize| true;
+                let mut list = Vec::new();
+                let mut terms_total = vec![Vector3::zeros(); group.x.len()];
+                for (name, forces) in &named {
+                    for node in nodes.clone() {
+                        terms_total[node] += forces[node];
+                    }
+                    let (moment, net) = sum(forces, &everywhere);
+                    if net.norm() > 0.0 || moment != 0.0 {
+                        list.push(TermMoment {
+                            term: name.clone(),
+                            moment,
+                            force: net,
+                        });
+                    }
+                }
+                let reaction: Vec<Vector3<f64>> = total.iter().map(|f| -f).collect();
+                let mut links: Vec<usize> = self.bodies[body]
+                    .attachments
+                    .iter()
+                    .map(|a| a.link)
+                    .collect();
+                links.sort_unstable();
+                links.dedup();
+                for link in links {
+                    let on_link = |node: usize| {
+                        self.bodies[body]
+                            .attachments
+                            .iter()
+                            .any(|a| a.node == node && a.link == link)
+                    };
+                    let (moment, net) = sum(&reaction, &on_link);
+                    list.push(TermMoment {
+                        term: format!("bindings to link {link}"),
+                        moment,
+                        force: net,
+                    });
+                }
+                let material: Vec<Vector3<f64>> =
+                    total.iter().zip(&terms_total).map(|(t, s)| t - s).collect();
+                let (moment, net) = sum(&material, &everywhere);
+                list.push(TermMoment {
+                    term: "material".into(),
+                    moment,
+                    force: net,
+                });
+                found[body] = list;
+            }
+        }
+        Ok(found)
+    }
+
     /// Energy stored in the tissue's passive structures and in its contacts
     /// in the current shape, in joules: the energy of [`Self::hold`] with
     /// every activation at zero, without solving for anything.
@@ -1976,8 +2097,28 @@ impl CoupledTissue {
         activations: &'a [Vec<f64>],
         histories: Option<&'a [FibreHistory]>,
     ) -> System<'a> {
+        self.system_named(
+            group,
+            terms,
+            live,
+            activations,
+            histories,
+            self.trace.is_some(),
+        )
+    }
+
+    /// [`Self::system_with`], its terms named for
+    /// [`System::node_force_parts`] when `named`.
+    fn system_named<'a>(
+        &'a self,
+        group: &'a Group,
+        terms: &'a GroupTerms<'a>,
+        live: Option<&'a LiveTerms<'a>>,
+        activations: &'a [Vec<f64>],
+        histories: Option<&'a [FibreHistory]>,
+        named: bool,
+    ) -> System<'a> {
         let mut system = System::new();
-        let named = self.trace.is_some();
         for &body in &group.bodies {
             system.add_body(
                 &self.bodies[body].solid,
@@ -2003,7 +2144,7 @@ impl CoupledTissue {
                 None => system.add_term(term),
             }
             if named {
-                system.name_last_term(format!("body {a} against body {b}"));
+                system.name_last_term(format!("body {a} against body {b} ({})", term.kind()));
             }
         }
         for (from, into, tie) in &group.ties {

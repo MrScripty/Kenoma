@@ -172,12 +172,28 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     let tissue = common::variant::tissue()?;
     let definition: ArmDefinition = common::variant::arm_definition()?;
     println!("model: {}", common::variant::name());
+    // Tissue round T29: `SOLVER_DROP_PAIRS=a+b,c+d` builds the whole arm
+    // with every pair kept apart as by default (`Near`, and with the fascia
+    // every pair) less the named pairs, which then have neither contact nor
+    // a law of their own.
+    let dropped_names = std::env::var("SOLVER_DROP_PAIRS").unwrap_or_default();
+    let dropped: Vec<(&str, &str)> = dropped_names
+        .split(',')
+        .filter_map(|pair| pair.split_once('+'))
+        .map(|(a, b)| (a.trim(), b.trim()))
+        .collect();
+    let muscles = if dropped.is_empty() {
+        MuscleContact::Near
+    } else {
+        println!("pairs left out: {dropped:?}");
+        MuscleContact::NearExcept(&dropped)
+    };
     let mut elbow = TissueElbow::new(
         &definition,
         &tissue,
         &Contact {
             bones: true,
-            muscles: MuscleContact::Near,
+            muscles,
         },
         // Tissue round 20: `TISSUE_FILLER=on|off`, as in `tissue_lift.rs`
         // (soft-tissue round ST1's filler, on by default).
@@ -198,6 +214,9 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             min_fill: common::min_fill(BodySettings::with_spacing(spacing).min_fill)?,
             // Lane F1: `TISSUE_FILL=exact|sampled`.
             fill: common::fill(BodySettings::with_spacing(spacing).fill)?,
+            // Tissue round T29: `TISSUE_FASCIA=sleeve,septa,forearm,lacertus,
+            // all,none` (tissue round 18's parts).
+            fascia: common::fascia(BodySettings::with_spacing(spacing).fascia)?,
             ..BodySettings::with_spacing(spacing)
         },
         // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).
@@ -344,6 +363,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
                 .collect();
             println!("fibres {label}: {}", fibres.join(" "));
             println!("moments {label}: {:.4?} N·m", elbow.body_moments_now()?);
+            print_term_moments(label, elbow)?;
             Ok(())
         };
         // `SOLVER_SAMPLE_SETTLE=N:DT` holds each balance still for N more
@@ -509,6 +529,89 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
     print_multigrid_log();
     // The energy ledger, when `TISSUE_PATH` names `ledger`.
     common::solver::write_ledger(&elbow.bodies.tissue)?;
+    Ok(())
+}
+
+/// Tissue round T29: with `SOLVER_SAMPLE_TERMS` set, what turns each body
+/// about the elbow's axis, term by term ([`TissueElbow::term_moments_now`]),
+/// and each pair's contact force and depth in the last balance.
+fn print_term_moments(label: &str, elbow: &TissueElbow) -> TestResult {
+    if std::env::var("SOLVER_SAMPLE_TERMS").is_err() {
+        return Ok(());
+    }
+    let names: Vec<String> = elbow.bodies.bodies.iter().map(|b| b.name.clone()).collect();
+    let membranes: Vec<(usize, String)> = elbow
+        .bodies
+        .fascia
+        .membranes
+        .iter()
+        .map(|m| (m.body, m.name.clone()))
+        .collect();
+    let name_of = |index: usize| -> String {
+        names.get(index).cloned().unwrap_or_else(|| {
+            membranes
+                .iter()
+                .find(|(body, _)| *body == index)
+                .map_or_else(|| format!("body {index}"), |(_, name)| name.clone())
+        })
+    };
+    // The bodies' names in place of their numbers ("body 3 against body 5").
+    let named = |term: &str| -> String {
+        let mut out = String::new();
+        let mut words = term.split(' ').peekable();
+        while let Some(word) = words.next() {
+            let index = (word == "body")
+                .then(|| words.peek().and_then(|next| next.parse::<usize>().ok()))
+                .flatten();
+            match index {
+                Some(index) => {
+                    words.next();
+                    out.push_str(&name_of(index));
+                }
+                None => out.push_str(word),
+            }
+            out.push(' ');
+        }
+        out.trim_end().to_owned()
+    };
+    for (index, list) in elbow.term_moments_now()?.iter().enumerate() {
+        if list.is_empty() {
+            continue;
+        }
+        let total: f64 = list.iter().map(|t| t.moment).sum();
+        println!(
+            "terms {label} {}: {} entries, sum {total:+.4} N·m",
+            name_of(index),
+            list.len()
+        );
+        for term in list {
+            if term.moment.abs() >= 1e-3 || term.force.norm() >= 0.5 {
+                println!(
+                    "term {label} {} | {} | {:+.4} N·m | {:.2} N",
+                    name_of(index),
+                    named(&term.term),
+                    term.moment,
+                    term.force.norm()
+                );
+            }
+        }
+    }
+    if let Some(load) = &elbow.load {
+        for (index, body) in load.bodies.iter().enumerate() {
+            for reaction in &body.bodies {
+                if reaction.force.norm() >= 0.5 || reaction.deepest > 0.0 {
+                    println!(
+                        "pair {label} {} on {} | {:.2} N | deepest {:.2} mm | {} points",
+                        name_of(index),
+                        name_of(reaction.other),
+                        reaction.force.norm(),
+                        reaction.deepest * 1e3,
+                        reaction.touching
+                    );
+                }
+            }
+        }
+    }
     Ok(())
 }
 

@@ -764,6 +764,35 @@ impl TissueElbow {
             .collect()
     }
 
+    /// Tissue round T29: what turns each body about the elbow's axis in the
+    /// present shape, term by term
+    /// ([`biomech::tissue::coupled::CoupledTissue::term_moments`]), at the
+    /// present activations with the fibres held still. Each entry is the
+    /// moment about the elbow's axis (the skeleton's own, so that its sign
+    /// is the elbow moment's) of what the term applies to the body.
+    pub fn term_moments_now(
+        &self,
+    ) -> Result<Vec<Vec<biomech::tissue::coupled::TermMoment>>, ElbowError> {
+        let pose = self.pose();
+        let skeleton = self.skeleton();
+        let kinematics = skeleton.kinematics(&pose).map_err(CoupledError::from)?;
+        let link = (0..skeleton.link_count())
+            .find(|&link| skeleton.coordinate_of(link) == Some(self.elbow_index))
+            .ok_or(ElbowError::NotAnElbow { found: 0 })?;
+        let axis = skeleton
+            .joint_axis(&kinematics, link)
+            .map_err(CoupledError::from)?
+            .ok_or(ElbowError::NotAnElbow { found: 0 })?;
+        let point = *kinematics.origin(link).map_err(CoupledError::from)?;
+        Ok(self.bodies.tissue.term_moments(
+            skeleton,
+            &pose,
+            &self.bodies.activations(&self.activations),
+            &point,
+            &axis,
+        )?)
+    }
+
     /// Tissue round T28: each body's fibres in its present shape, beside its
     /// line muscle's: the volume-weighted mean over the body's muscle cubes
     /// of the normalised fibre length and of the active stress at full
