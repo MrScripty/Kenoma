@@ -1,0 +1,386 @@
+# Subject and method records for d_r55_flexor_activation and d_r55_electromechanical_delay (research
+# lane R55, 2026-12-14). Sources already holding a record for other tables get a separate record here with
+# the suffix "-r55". Schema: README.md in this directory.
+
+[date2024]
+source = "date2024"
+tables = ["d_r55_flexor_activation"]
+provenance = "primary"
+read = "full"
+n_subjects = 20
+n_specimens = 20
+subject_type = ["living"]
+age_y = { mean = 24.4, sd = 3.9, min = "not reported", max = "not reported" }
+height_m = { mean = 1.73, sd = 0.05, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 66.9, sd = 9.2, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 20, female = 0, unit = "subjects" }
+side = "right"
+dominance = "right-handed (Edinburgh inventory above 80 %)"
+condition = "healthy; amateur sport"
+preparation = "not applicable"
+method_class = ["in vivo electromyography", "in vivo dynamometry"]
+method_detail = "Seated, shoulder 0 deg, forearm supinated, handle on a HUMAC NORM dynamometer; isotonic elbow flexion 0-140 deg at 30 and 60 deg/s, without and with 30 % of the 90-deg isometric MVC torque; surface EMG (ultrasound-guided) of brachialis, biceps long head, triceps lateral and long heads, %MVC of 90-deg isometric MVCs."
+basis = "Methods 2.2-2.7 and Table 1 of the accepted manuscript (R55, 2026-12-14)."
+notes = "Men only, so the sexes cannot be weighted equally; the table is used as printed and flagged."
+
+[zambrano2023]
+source = "zambrano2023"
+tables = ["d_r55_flexor_activation"]
+provenance = "primary"
+read = "full"
+n_subjects = 16
+n_specimens = 16
+subject_type = ["living"]
+age_y = { mean = 25.8, sd = 5.5, min = "not reported", max = "not reported" }
+height_m = { mean = 1.723, sd = 0.079, min = "not reported", max = "not reported", note = "printed in cm" }
+body_mass_kg = { mean = 79.8, sd = 14.6, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 10, female = 6, unit = "subjects" }
+side = "right"
+dominance = "not reported"
+condition = "healthy; resistance-trained (6.7 +/- 4.4 y), curls at least twice a week"
+preparation = "not applicable"
+method_class = ["in vivo electromyography"]
+method_detail = "Standing unilateral dumbbell curl, supinated, about 2 s per action, one set to failure at the 10-RM load; surface EMG of biceps and brachioradialis normalised to the larger of an MVIC and the trials' own peak; values at five elbow angles."
+basis = "Methods (Participants; Experimental assessment; Instrumentation and processing) of the publisher's HTML (R55, 2026-12-14)."
+notes = "Values pool both sexes (weighted by n, 10 M and 6 F); the paper does not separate them. Body-fat was measured (InBody) but not printed in the text read."
+
+[oliveira2009]
+source = "oliveira2009"
+tables = ["d_r55_flexor_activation"]
+provenance = "primary"
+read = "full"
+n_subjects = 22
+n_specimens = 22
+subject_type = ["living"]
+age_y = { mean = 23.0, sd = 3.5, min = "not reported", max = "not reported" }
+height_m = { mean = 1.8, sd = 0.1, min = "not reported", max = "not reported" }
+body_mass_kg = { mean = 79.6, sd = 11.6, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 22, female = 0, unit = "subjects" }
+side = "right"
+dominance = "right-handed"
+condition = "healthy; at least 1 y of strength training"
+preparation = "not applicable"
+method_class = ["in vivo electromyography"]
+method_detail = "Isometric MVC seated, elbow 90 deg, supinated; standing dumbbell curl with the arms by the side at 40 % of MVC, self-selected speed; surface EMG of the biceps long head as % of MVC RMS, per third of the range."
+basis = "Methods (Subjects; Experimental protocol) of the journal HTML (R55, 2026-12-14)."
+notes = "Men only."
+
+[chen2025bmc-r55]
+source = "chen2025bmc"
+tables = ["d_r55_flexor_activation"]
+provenance = "primary"
+read = "full"
+n_subjects = 36
+n_specimens = 36
+subject_type = ["living"]
+age_y = { mean = 20.8, sd = 2.5, min = "not reported", max = "not reported" }
+height_m = { mean = 1.7275, sd = 0.0523, min = "not reported", max = "not reported", note = "printed in cm" }
+body_mass_kg = { mean = 65.75, sd = 7.04, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 36, female = 0, unit = "subjects" }
+side = "right"
+dominance = "right-handed (self-reported)"
+condition = "healthy; relatively active undergraduates"
+preparation = "not applicable"
+method_class = ["in vivo electromyography"]
+method_detail = "Seated upright, upper arm by the side, wrist splinted; 1 kg dumbbell held isometrically for 15 s at 30, 45, 60, 90 and 120 deg in full pronation, neutral and full supination; surface EMG RMS of biceps and brachioradialis in microvolts (not normalised)."
+basis = "Materials and methods (Subjects; Experimental protocol; sEMG signal) of the Europe PMC XML (R55, 2026-12-14)."
+notes = "Men only. The article is CC BY-NC-ND 4.0 (its licence statement), not CC BY 4.0 as the registry's r35a entry says; only ratios computed by us are committed."
+
+[boland2008]
+source = "boland2008"
+tables = ["d_r55_flexor_activation"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 34, sd = 10, min = "not reported", max = "not reported" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 9, female = 1, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "healthy (abstract)"
+preparation = "not applicable"
+method_class = ["in vivo electromyography"]
+method_detail = "Fine-wire brachioradialis EMG during loaded elbow flexion (0-67 N) and forearm rotation in three postures, %MVIC."
+basis = "Abstract, read by the R55 helper (2026-12-14)."
+
+[lacourpaille2013-r55]
+source = "lacourpaille2013"
+tables = ["d_r55_electromechanical_delay"]
+provenance = "primary"
+read = "full"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = { mean = 21.8, sd = 2.3, min = "not reported", max = "not reported" }
+height_m = { mean = 1.805, sd = 0.036, min = "not reported", max = "not reported", note = "printed in cm" }
+body_mass_kg = { mean = 76.0, sd = 6.1, min = "not reported", max = "not reported" }
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 10, female = 0, unit = "subjects", note = "12 recruited, 10 analysed" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo electromyography", "in vivo dynamometry"]
+method_detail = "Biceps stimulated electrically (single 500 microsecond pulse) at elbow 50-120 deg, shoulder abducted 90 deg; ultrafast ultrasound at 4 kHz over the belly and the muscle-tendon junction; force onset at the wrist."
+basis = "Methods and Results of the PLOS ONE article XML (R55, 2026-12-14; the R55 helper read it in full)."
+
+[lacourpaille2014]
+source = "lacourpaille2014"
+tables = ["d_r55_electromechanical_delay"]
+provenance = "primary"
+read = "full"
+n_subjects = 13
+n_specimens = 13
+subject_type = ["living"]
+age_y = { mean = 12.8, sd = 5.5, min = 6, max = 24 }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "healthy controls of a Duchenne study"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo electromyography", "in vivo dynamometry"]
+method_detail = "Biceps evoked at 70 % of Imax, elbow 90 deg, shoulder abducted 90 deg; ultrafast ultrasound; delay to fascicle motion and to force."
+basis = "Methods and Table 2 (PMC), read by the R55 helper."
+notes = "Mostly children."
+
+[cavanagh1979]
+source = "cavanagh1979"
+tables = ["d_r55_electromechanical_delay"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 14
+n_specimens = 14
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo electromyography", "in vivo dynamometry"]
+method_detail = "Voluntary maximal elbow flexion during a 135-deg passive cycle; EMG of biceps and brachioradialis to force change, concentric, isometric and eccentric."
+basis = "Abstract, read by the R55 helper (2026-12-14)."
+
+[norman1979]
+source = "norman1979"
+tables = ["d_r55_electromechanical_delay"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo electromyography", "in vivo dynamometry"]
+method_detail = "Horizontal elbow flexion and extension at several speeds; EMG onset of biceps and triceps to change of forearm acceleration."
+basis = "Abstract, read by the R55 helper (2026-12-14)."
+
+[ce2015]
+source = "ce2015"
+tables = ["d_r55_electromechanical_delay"]
+provenance = "primary"
+read = "abstract"
+n_subjects = "not read"
+n_specimens = "not read"
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo electromyography", "in vivo dynamometry"]
+method_detail = "Biceps after a maximal voluntary contraction: EMG cessation, mechanomyogram and force end (relaxation delay and its parts)."
+basis = "Abstract, read by the R55 helper (2026-12-14)."
+
+[sasaki2011]
+source = "sasaki2011"
+tables = ["d_r55_electromechanical_delay"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 10
+n_specimens = 10
+subject_type = ["living"]
+age_y = "not read"
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = { male = 10, female = 0, unit = "subjects" }
+side = "not read"
+dominance = "not read"
+condition = "not read"
+preparation = "not applicable"
+method_class = ["in vivo electromyography", "in vivo dynamometry"]
+method_detail = "Evoked biceps contractions (paired pulses) at elbow 40-130 deg; skin acceleration and force onsets."
+basis = "Abstract, read by the R55 helper (2026-12-14)."
+
+[falk2009m]
+source = "falk2009m"
+tables = ["d_r55_electromechanical_delay"]
+provenance = "primary"
+read = "full"
+n_subjects = 16
+n_specimens = 16
+subject_type = ["living"]
+age_y = { mean = 22.1, sd = 2.8, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 16, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy; active non-athletes"
+preparation = "not applicable"
+method_class = ["in vivo electromyography", "in vivo dynamometry"]
+method_detail = "Isometric elbow flexion MVC, elbow 90 deg, shoulder flexed 90 deg, supinated; biceps EMG onset to torque onset."
+basis = "Methods and Results (PMC author manuscript), read by the R55 helper."
+notes = "Adult group only; the boys are not used."
+
+[falk2009w]
+source = "falk2009w"
+tables = ["d_r55_electromechanical_delay"]
+provenance = "primary"
+read = "full"
+n_subjects = 15
+n_specimens = 15
+subject_type = ["living"]
+age_y = { mean = 21.5, sd = 0.6, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 0, female = 15, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy; active"
+preparation = "not applicable"
+method_class = ["in vivo electromyography", "in vivo dynamometry"]
+method_detail = "As falk2009m."
+basis = "Methods and Results (PMC author manuscript), read by the R55 helper."
+notes = "Adult group only; the girls are not used."
+
+[wolk2026]
+source = "wolk2026"
+tables = ["d_r55_electromechanical_delay"]
+provenance = "primary"
+read = "full"
+n_subjects = "about 25 (young controls; 50 muscles)"
+n_specimens = 50
+subject_type = ["living"]
+age_y = { mean = 24, sd = "not reported", min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 16, female = 9, unit = "subjects", note = "as printed; the counts are inconsistent in the paper" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy controls of an ALS study"
+preparation = "not applicable"
+method_class = ["in vivo imaging", "in vivo electromyography"]
+method_detail = "Radial nerve stimulated 5 cm above the lateral epicondyle, supine; brachioradialis CMAP onset to Doppler tissue-motion onset."
+basis = "Methods and Table 2 (PMC), read by the R55 helper."
+notes = "Only the young controls' value is in the table."
+
+[kohn2018-r55]
+source = "kohn2018"
+tables = ["d_r55_electromechanical_delay"]
+provenance = "primary"
+read = "full"
+n_subjects = 11
+n_specimens = 11
+subject_type = ["living"]
+age_y = { mean = 23, sd = 3, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 11, female = 0, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy; no high-level upper-body training"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo electromyography"]
+method_detail = "Supramaximal stimulation over the biceps belly, elbow 110 deg (180 = extended), supinated, neutral and pronated; resting and potentiated twitches."
+basis = "Methods and Table 1 (PMC), read by the R55 helper."
+
+[todd2005]
+source = "todd2005"
+tables = ["d_r55_electromechanical_delay"]
+provenance = "primary"
+read = "full"
+n_subjects = 7
+n_specimens = 7
+subject_type = ["living"]
+age_y = { mean = 37, sd = 11, min = "not reported", max = "not reported" }
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 2, female = 5, unit = "subjects" }
+side = "not reported"
+dominance = "not reported"
+condition = "healthy (control condition of a hyperthermia study)"
+preparation = "not applicable"
+method_class = ["in vivo dynamometry", "in vivo electromyography"]
+method_detail = "Elbow 90 deg, supinated; elbow-flexor twitches by motor-nerve stimulation and cortical stimulation during MVC."
+basis = "Methods and Table 2 (PMC), read by the R55 helper."
+
+[loren1995-r55]
+source = "loren1995"
+tables = ["d_r55_ecrl_tendon_section"]
+provenance = "primary"
+read = "full"
+n_subjects = 5
+n_specimens = "5 tendons per muscle"
+subject_type = ["cadaveric fresh-frozen"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "not reported"
+dominance = "not reported"
+condition = "arms intact from mid-humerus, free of obvious musculoskeletal defects"
+preparation = "muscle-tendon units stored fresh-frozen; a 40 mm segment of external tendon from 10 mm above the distal insertion, kept moist in saline"
+method_class = ["cadaver dissection measurement", "histology"]
+method_detail = "Tendon cross-section from calliper major and minor diameters in three representative regions (CSA = pi a b), checked against saline displacement and histology."
+basis = "Methods ('Tendon cross-sectional area determination'), Table 1 and Results of the local copy (local/research-data/r38a-helper/loren1995.txt), re-read by R55 on 2026-12-14."
+notes = "Table 1 gives mean +/- SE of n = 5."

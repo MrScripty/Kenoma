@@ -1,0 +1,215 @@
+# Research lane R55 (2026-12-14): measured elbow-flexor activation in movement and holds, for T28's judgement
+# of the curl's controller; electromechanical delay and twitch timing; brachioradialis activation; the ECRL
+# insertion tendon's section (docs/plans/accurate-arm-baseline/reports/r55-flexor-activation.md).
+# Format: see reference/sources/README.md. Bibliographic details checked against PubMed (eutils) on
+# 2026-12-14. Values from abstracts are leads, not acceptance targets. No download is committed; copies
+# read are in local/r55-downloads/ (git-ignored). Entries marked "R55 helper" were read by the lane's one
+# research helper at the depth stated.
+# Already registered and used by R55: naito1998, praagman2010, vanbolhuis1997, chen2025bmc, date2021,
+# coratella2023, kleiber2015, leedham1995, lacourpaille2013, hug2011, kohn2018, jamison1993.
+
+[date2024]
+citation = "Date S, Kurumadani H, Kurauchi K, Ishii Y, Sunagawa T (2024). Change in muscle activity patterns of the brachialis and biceps brachii during dynamic elbow flexion. Journal of Mechanics in Medicine and Biology 24(6):2350105."
+doi = "10.1142/S0219519423501051"
+url = "https://hiroshima.repo.nii.ac.jp/record/2007383/files/JMMB_24_2350105.pdf"
+read = "full"
+verified = "2026-12-14"
+licence = "World Scientific copyright; author's accepted manuscript deposited in the Hiroshima University repository (author-posted copy)"
+licence_class = "closed"
+notes = "Read in full (accepted manuscript, 11 pp). 20 healthy men, 24.4 +/- 3.9 y, 1.73 m, 66.9 kg, amateur sport, right-handed. Seated, shoulder 0 deg flexion and abduction, forearm supinated, handle on a HUMAC NORM dynamometer; isotonic elbow flexion 0-140 deg at 30 and 60 deg/s (visual target band +/-10 deg/s), without and with a load of 30 % of the 90-deg isometric MVC torque. Surface EMG of brachialis (distal lateral upper arm, placed under ultrasound guidance; validated against fine wire in date2021), biceps long head and triceps lateral and long heads; 100 ms RMS; %MVC of isometric MVCs at 90 deg; five angle phases of 28 deg. Table 2 (flexors) and Table 3 (triceps), mean +/- SD; Table 4 torque, velocity and acceleration. Brachialis rises through the range (60 deg/s loaded: 84-112 deg 25.6 +/- 7.6, 112-140 deg 34.4 +/- 11.5 %MVC); biceps plateaus (23.1 +/- 9.2, 24.1 +/- 10.6); triceps lateral below 10 %MVC, long head below 4. The manuscript's Table 3 ends the long head at 84 deg and prints the lateral head's last row under the long head's label. The printed torques (1.7-6.3 N m with load) are not reconciled with '30 % of MVC'. R55 commits only the 84-140 deg rows as cited facts; the whole transcription stays in local/."
+
+[zambrano2023]
+citation = "Zambrano H, Torres X, Coleman M, Franchi MV, Fisher JP, Oberlin D, Van Hooren B, Swinton PA, Schoenfeld BJ (2023). Myoelectric activity during electromagnetic resistance alone and in combination with variable resistance or eccentric overload. Scientific Reports 13:8212."
+doi = "10.1038/s41598-023-35424-w"
+url = "https://www.nature.com/articles/s41598-023-35424-w"
+read = "full"
+verified = "2026-12-14"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (publisher's HTML; Figs. 2 and 3 read off at 967 x 688 px). 16 resistance-trained adults (10 M, 6 F), 25.8 +/- 5.5 y, 172.3 cm, 79.8 kg, 6.7 y training. Standing unilateral dumbbell curl (and three cable-machine conditions), supinated throughout, full range, about 2 s per action, one set to failure at the 10-RM load (kg not printed). Surface EMG of biceps, brachioradialis and anterior deltoid, 100 ms RMS, low-pass 2 Hz, normalised to the larger of an MVIC (seated, elbow 90 deg) and the trials' own peak; values at 30, 50, 70, 90 and 110 deg, concentric and eccentric, means with bootstrap SE over repetitions (no between-subject SD). Dumbbell, concentric: biceps about 39-45, brachioradialis 31-42 %MVIC; eccentric about half. Sex not separated."
+
+[oliveira2009]
+citation = "Oliveira LF, Matta TT, Alves DS, Garcia MAC, Vieira TMM (2009). Effect of the shoulder position on the biceps brachii EMG in different dumbbell curls. Journal of Sports Science and Medicine 8(1):24-29."
+url = "https://www.jssm.org/jssm-08-24.xml%3EFulltext"
+read = "full"
+verified = "2026-12-14"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (journal HTML; Figs. 2 and 3 read off). 22 men, 23.0 +/- 3.5 y, 79.6 kg, 1.8 m, at least 1 y of strength training. Isometric MVC seated, elbow 90 deg, supinated (34.4 +/- 5.0 kg); dumbbell curls at 40 % of it: standing with the arms by the side (DBC), inclined, and preacher; self-selected speed, 3.6-4.7 s per action; surface EMG over the long head; RMS per third of each subject's range as % of MVC RMS. DBC concentric thirds about 56 +/- 35, 70 +/- 29, 97 +/- 32 %; eccentric 57 +/- 22, 49 +/- 25, 44 +/- 28 % (read off, about +/-3). Elbow angle from a wrist accelerometer assuming constant velocity. The text's 'load ... about 43.6 % of body mass' matches the MVC, not the load."
+
+[marcolin2018]
+citation = "Marcolin G, Panizzolo FA, Petrone N, Moro T, Grigoletto D, Piccolo D, Paoli A (2018). Differences in electromyographic activity of biceps brachii and brachioradialis while performing three variants of curl. PeerJ 6:e5165."
+doi = "10.7717/peerj.5165"
+url = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6047503/fullTextXML"
+read = "full"
+verified = "2026-12-14"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "Read in full (Europe PMC XML). 12 trained men, 25 +/- 5 y; standing dumbbell, barbell and EZ-bar curls at 65 % 1-RM, 3 s per repetition by metronome (concentric 1.44 +/- 0.26 s, eccentric 1.72 +/- 0.47 s), range 117-123 deg. Surface EMG of biceps and brachioradialis, NOT normalised (a reviewer asked why), so no %MVC; a lead on concentric versus eccentric and grip only. No rows taken."
+
+[tax1990]
+citation = "Tax AA, Denier van der Gon JJ, Erkelens CJ (1990). Differences in coordination of elbow flexor muscles in force tasks and in movement tasks. Experimental Brain Research 81(3):567-572."
+doi = "10.1007/BF02423505"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Springer; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (PubMed). Motor-unit recordings in biceps, brachialis and brachioradialis, isometric against slow (3 deg/s) flexion and extension movements against external loads. In movement, biceps units are recruited at lower thresholds and brachialis and brachioradialis units at higher ones; the estimated share of the flexion torque moves from biceps 36 % and brachialis plus brachioradialis 57 % (isometric) to about 48 % and 45 % (movement). The direction of the motion-against-hold difference T28 needs; n, sex and age not in the abstract."
+
+[tax1989]
+citation = "Tax AA, Denier van der Gon JJ, Gielen CC, van den Tempel CM (1989). Differences in the activation of m. biceps brachii in the control of slow isotonic movements and isometric contractions. Experimental Brain Research 76(1):55-63."
+doi = "10.1007/BF00253623"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Springer; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (PubMed). Biceps motor units: same recruitment order, but lower recruitment thresholds in isotonic flexion and extension (even at 2 deg/s) than isometric; firing rate at recruitment higher in flexion, lower in extension. One activation parameter cannot describe both tasks; the distribution among the flexor pools differs between holding and moving."
+
+[nakazawa1993]
+citation = "Nakazawa K, Kawakami Y, Fukunaga T, Yano H, Miyashita M (1993). Differences in activation patterns in elbow flexor muscles during isometric, concentric and eccentric contractions. European Journal of Applied Physiology and Occupational Physiology 66(3):214-220."
+doi = "10.1007/BF00235096"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Springer; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (PubMed). 8 healthy subjects; the same load lifted concentrically, lowered eccentrically and held at 10, 45 and 90 deg; surface EMG ratio BR/BB by 30-deg divisions. BR/BB higher in concentric than eccentric at 0-60 deg; in holds and eccentric actions BR/BB tends to rise with flexion; no angle effect in concentric. No values in the abstract."
+
+[welter2000]
+citation = "Welter TG, Bobbert MF, van Bolhuis BM, Gielen SC, Rozendaal LA, Veeger DH (2000). Relevance of the force-velocity relationship in the activation of mono- and bi-articular muscles in slow arm movements in humans. Motor Control 4(4):420-438."
+doi = "10.1123/mcj.4.4.420"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Human Kinetics; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (PubMed). 10 subjects, slow multi-joint arm movements in a horizontal plane against a force at the wrist, EMG with a 3-D arm model and Hill-type muscles: activation about 20 % higher in concentric than eccentric actions for mono- and bi-articular muscles, against about 5 % expected from force-velocity alone."
+
+[kulig2001]
+citation = "Kulig K, Powers CM, Shellock FG, Terk M (2001). The effects of eccentric velocity on activation of elbow flexors: evaluation by magnetic resonance imaging. Medicine and Science in Sports and Exercise 33(2):196-200."
+doi = "10.1097/00005768-200102000-00004"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Wolters Kluwer; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (PubMed). 12 men, 60 % 1-RM, same work and time: MRI signal-intensity change shows biceps preferentially recruited in the fast protocol (1:1 eccentric to concentric) and brachialis in the slow (5:1). A speed dependence of the biceps-brachialis split, by MRI, not EMG."
+
+[doheny2008]
+citation = "Doheny EP, Lowery MM, FitzPatrick DP, O'Malley MJ (2008). Effect of elbow joint angle on force-EMG relationships in human elbow flexor and extensor muscles. Journal of Electromyography and Kinesiology 18(5):760-770."
+doi = "10.1016/j.jelekin.2007.03.006"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Elsevier; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (PubMed). Surface EMG of biceps, brachioradialis and triceps at eight elbow angles, isometric, 10-100 % MVC. MVC EMG does not change with angle; EMG against force normalised to each angle's own maximum does not change with angle for biceps and brachioradialis (triceps between 45 and 120 deg). The basis for comparing holds at other angles by %MVC-at-that-angle; slopes in the full text (data request)."
+
+[kasprisin2000]
+citation = "Kasprisin JE, Grabiner MD (2000). Joint angle-dependence of elbow flexor activation levels during isometric and isokinetic maximum voluntary contractions. Clinical Biomechanics 15(10):743-749."
+doi = "10.1016/s0268-0033(00)00036-x"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Elsevier; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (PubMed). 10 subjects; maximal isometric and isokinetic (concentric, eccentric) elbow flexion; biceps activation depends on angle in concentric and isometric MVCs, brachioradialis only in eccentric. Maximal efforts, not like for like with a held load."
+
+[boland2008]
+citation = "Boland MR, Spigelman T, Uhl TL (2008). The function of brachioradialis. Journal of Hand Surgery (American Volume) 33(10):1853-1859."
+doi = "10.1016/j.jhsa.2008.07.019"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Elsevier; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (R55 helper). 10 subjects (9 M, 1 F), 34 +/- 10 y; fine-wire brachioradialis EMG during elbow flexion and forearm rotation with loads of 0, 22, 45 and 67 N in neutral, pronated and supinated postures: flexion concentric 23 +/- 5 and eccentric 11 +/- 5 %MVIC, with no effect of forearm posture. Whether the values pool the loads is not stated in the abstract (data request)."
+
+[cavanagh1979]
+citation = "Cavanagh PR, Komi PV (1979). Electromechanical delay in human skeletal muscle under concentric and eccentric contractions. European Journal of Applied Physiology and Occupational Physiology 42(3):159-163."
+doi = "10.1007/BF00431022"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Springer; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (R55 helper). 14 subjects; voluntary maximal elbow flexion during a 135-deg passive cycle at about 0.5 rad/s, EMG of biceps and brachioradialis: EMG-to-force delay eccentric 49.5, isometric 53.9, concentric 55.5 ms (no SD in the abstract); eccentric shorter (p < 0.05)."
+
+[norman1979]
+citation = "Norman RW, Komi PV (1979). Electromechanical delay in skeletal muscle under normal movement conditions. Acta Physiologica Scandinavica 106(3):241-248."
+doi = "10.1111/j.1748-1716.1979.tb06394.x"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Wiley; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (R55 helper). 10 subjects; horizontal elbow flexion and extension at several speeds; EMG onset to change of forearm acceleration: biceps concentric 41 +/- 13 ms (no speed effect), eccentric 38 +/- 13 (slow) and 28 +/- 10 ms (fast); triceps concentric 26 +/- 11, eccentric 30 +/- 7 ms."
+
+[sasaki2011]
+citation = "Sasaki K, Sasaki T, Ishii N (2011). Acceleration and force reveal different mechanisms of electromechanical delay. Medicine and Science in Sports and Exercise 43(7):1200-1206."
+doi = "10.1249/MSS.0b013e318209312c"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Wolters Kluwer; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (R55 helper). 10 men; evoked biceps contractions at elbow 40-130 deg: the electrochemical part (to skin acceleration) 3.1-3.6 ms with no angle effect; the mechanical part and whole delay longer at flexed angles, rising as the muscle-tendon unit shortens (R = 0.54)."
+
+[lacourpaille2014]
+citation = "Lacourpaille L, Hug F, Guevel A, Pereon Y, Magot A, Hogrel JY, Nordez A (2014). New insights on contraction efficiency in patients with Duchenne muscular dystrophy. Journal of Applied Physiology 117(6):658-662."
+doi = "10.1152/japplphysiol.00544.2014"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4157166/"
+read = "full"
+verified = "2026-12-14"
+licence = "American Physiological Society; publisher's terms (PMC copy)"
+licence_class = "closed"
+notes = "Read in full by the R55 helper (PMC). Control group: 13 people, 12.8 +/- 5.5 y (6-24), sex not reported; biceps evoked at 70 % of Imax, elbow 90 deg, shoulder abducted 90 deg, ultrasound 4 kHz. Table 2: delay to force 12.5 +/- 1.4 ms, to fascicle motion 4.6 +/- 0.7 ms. Mostly children: a check on lacourpaille2013, not an adult value."
+
+[falk2009m]
+citation = "Falk B, Usselman C, Dotan R, Brunton L, Klentrou P, Shaw J, Gabriel D (2009). Child-adult differences in muscle strength and activation pattern during isometric elbow flexion and extension. Applied Physiology, Nutrition, and Metabolism 34(4):609-615."
+doi = "10.1139/H09-020"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3797084/"
+read = "full"
+verified = "2026-12-14"
+licence = "NRC Research Press; author manuscript in PMC, no open licence"
+licence_class = "closed"
+notes = "Read in full by the R55 helper (PMC author manuscript). 16 men, 22.1 +/- 2.8 y, active non-athletes; isometric flexion MVC, elbow 90 deg, shoulder flexed 90 deg, supinated: biceps EMG onset to torque onset 47.6 +/- 17.5 ms (boys 75.5 +/- 28.4)."
+
+[falk2009w]
+citation = "Falk B, Brunton L, Dotan R, Usselman C, Klentrou P, Gabriel D (2009). Muscle strength and contractile kinetics of isometric elbow flexion in girls and women. Pediatric Exercise Science 21(3):354-364."
+doi = "10.1123/pes.21.3.354"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC3744457/"
+read = "full"
+verified = "2026-12-14"
+licence = "Human Kinetics; author manuscript in PMC, no open licence"
+licence_class = "closed"
+notes = "Read in full by the R55 helper (PMC author manuscript). 15 women, 21.5 +/- 0.6 y, active; same set-up as falk2009m: biceps EMG onset to torque onset 51.9 +/- 25.6 ms (girls 73.2 +/- 28.6). With falk2009m, the one sex-matched pair of voluntary elbow-flexor delays."
+
+[wolk2026]
+citation = "Wolk SA, Walter U, Prudlo J, Russ AK, Patejdl R (2026). Simultaneous evoked CMAP recording and sonography reveal a prolonged electromechanical delay in ALS patients. Frontiers in Neurology 17:1943566."
+doi = "10.3389/fneur.2026.1943566"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13751537/"
+read = "full"
+verified = "2026-12-14"
+licence = "CC BY 4.0 (Frontiers open access; not checked in the file)"
+licence_class = "open"
+notes = "Read in full by the R55 helper (PMC). Brachioradialis, radial nerve stimulated 5 cm above the lateral epicondyle, supine: CMAP onset to Doppler tissue-motion onset 6.25 +/- 2.7 ms in young controls (24 y; 16 M, 9 F as printed, counts inconsistent) and 6.46 +/- 3.1 ms in age-matched controls (29 people, 16 M, 13 F, 70.2 +/- 9.1 y). Comparable with a delay to fascicle motion, not to force."
+
+[ce2015]
+citation = "Ce E, Rampichini S, Venturelli M, Limonta E, Veicsteinas A, Esposito F (2015). Electromechanical delay components during relaxation after voluntary contraction: reliability and effects of fatigue. Muscle & Nerve 51(6):907-915."
+doi = "10.1002/mus.24466"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Wiley; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (R55 helper). Biceps after an MVC: EMG cessation to the end of force 366 +/- 10 ms; shares: electromechanical 6 %, force to MMG 8 %, MMG peak-to-peak 59 %, MMG to force end 27 %. The one measured relaxation-delay value for an elbow flexor found; n not read."
+
+[todd2005]
+citation = "Todd G, Butler JE, Taylor JL, Gandevia SC (2005). Hyperthermia: a failure of the motor cortex and the muscle. Journal of Physiology 563(2):621-631."
+doi = "10.1113/jphysiol.2004.077115"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC1665582/"
+read = "full"
+verified = "2026-12-14"
+licence = "The Physiological Society; free in PMC, no open licence stated"
+licence_class = "closed"
+notes = "Read in full by the R55 helper (PMC). Control condition, 7 subjects (5 F, 2 M), 37 +/- 11 y; elbow 90 deg, supinated; elbow-flexor twitch by motor-nerve stimulation: potentiated time to peak 57 +/- 11 ms, half-relaxation 86 +/- 23 ms; peak relaxation rate after TMS during MVC -9.0 +/- 5.0 1/s (Table 2). One of few elbow-flexor timing sets with women in the majority."
+
+[christiaanse2014]
+citation = "Christiaanse E, Jager T, Lenchik L, Buls N, Van Hedent E, De Maeseneer M (2014). Thickness of extensor tendons at the proximal intersection: sonographic measurements in asymptomatic volunteers. Journal of Ultrasound in Medicine 33(12):2099-2103."
+doi = "10.7863/ultra.33.12.2099"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Wiley; publisher's terms"
+licence_class = "closed"
+notes = "Abstract (R55 helper). 41 asymptomatic volunteers (25 F, 16 M); ultrasound thickness where the first-compartment tendons (APL, EPB) cross ECRL and ECRB: the stacked pairs measure 3.0-4.0 mm (women, 95 % CI) and 3.6-4.8 mm (men). Stacks, not ECRL alone; a lead for the ECRL tendon's thickness near the wrist (data request)."
