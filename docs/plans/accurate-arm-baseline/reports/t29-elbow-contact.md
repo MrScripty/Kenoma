@@ -50,11 +50,15 @@ Each job builds the whole arm without the named contact (and its law) from the s
 | pronator teres–brachialis | 7.405 (+1.06) | **4.662; 188.0 N; 24.8 mm** | 2.249 | 3.239 | **−1.289** | −1.043 | BR 56.4 + 23.1 N, biceps 26.4 N; PT presses the ulna with 49.7 N |
 | brachioradialis–brachialis | 7.819 (+1.47) | 3.000; 186.2 N; 16.1 mm | 2.188 | 3.983 | −0.213 | −0.752 | PT 126.1 N |
 | biceps (both heads)–brachialis | 6.596 (+0.25) | 2.251; 191.6 N; 11.7 mm | 2.223 | 3.312 | +0.038 | −0.795 | PT 170.3 N, BR 51.8 N |
+| the fascia (`TISSUE_FASCIA=none`) | 6.842 (+0.49) | 2.602; 178.0 N; 14.6 mm | 2.087 | 3.335 | −0.049 | −0.683 | PT 138.5 N, BR 53.7 N |
+| the filler (`TISSUE_FILLER=off`) | 6.700 (+0.35) | 2.627; 171.8 N; 15.3 mm | 2.062 | 3.303 | −0.072 | −0.782 | PT 132.5 N, BR 60.7 N |
 
 - **Left free of pronator teres, brachialis gets its lever back**: 24.8 mm, its value alone (T28: 24.8 mm) and inside the measured 26 ± 3 mm (`murray2000`). But pronator teres then sinks into it and behind the elbow's axis (−1.29 N·m, against its line's +0.50 N·m; issue I38's wrong sign), pressing on the ulna, so the arm gains only 1.06 N·m. Leaving the contact out is a diagnosis, not a fix: pronator teres does lie on brachialis in the cubital fossa (`gray1918`).
 - Nearly relaxed without that contact the hold did not balance (`NotConverged`, 0.68 N left after 400 iterations); that job's relaxed figures are missing.
 - **Brachioradialis** takes less: without its contact brachialis gives 3.00 N·m (16.1 mm), brachioradialis gains 0.67 N·m, and pronator teres still presses with 126 N. Nearly relaxed the arm still gives −1.77 N·m (base −2.08) with pronator teres pressing brachialis with 108.2 N.
 - **Biceps's contact with brachialis takes almost nothing** (+0.25 N·m in all; biceps itself +0.18). So biceps's short lever is not brachialis pressing on it (section 2).
+- **The fascia** (sleeve and septa) takes 0.49 N·m; without it pronator teres still presses brachialis with 138.5 N, and nearly relaxed the arm gives −2.05 N·m (base −2.08), pronator teres pressing with 121.6 N.
+- **The filler** (ST1's tethers, which also stand between bodies) takes 0.35 N·m; without it pronator teres still presses with 132.5 N, and nearly relaxed −2.00 N·m (pressing with 115.6 N). Neither the fascia nor the filler is the cause.
 
 ### 1.4 Why pronator teres is a strut: its origin is bound through whole cubes (measured, derived)
 
@@ -74,6 +78,16 @@ Each job builds the whole arm without the named contact (and its law) from the s
 | biceps, short head (scapula) | 16 | 1 | 589 |
 
 - A tenth of pronator teres (39 of 378 nodes, about its proximal third, in a body about 20 mm thick) moves with the humerus. As the elbow closes and brachialis thickens, the rigid part cannot give, so it props brachialis with 173.5 N; its pull on the radius (30 N) does not set that force. Tissue round 17 found the same fault at brachialis's insertion: binding whole cubes cost brachialis 18 % of its moment at 90° (9.8 against 12.0 N·m) and depended on the cube size, where binding at the footprint's surface gave the same moment on 8, 6 and 5 mm cubes.
+- **Pronator teres alone** (TURN report, `turn-pt-{off,on}.log`; the moment on the forearm, positive flexing):
+
+| Pronator teres alone, 8 mm | 90°, a 0.124 | 90°, a 1 | 110°, a 0.124 | 110°, a 1 |
+|---|---|---|---|---|
+| Origin through whole cubes (39 nodes, −9.5 to 27.2 mm up) | −0.400 N·m | −2.169 | −0.803 | −3.254 |
+| Origin at its surface (11 nodes, 0.8 to 23.9 mm up) | −0.116 | −0.718 | −0.330 | −1.324 |
+| Its insertion's lever, whole cubes; surface | 14.0; 17.4 mm | 6.7; 12.1 | 13.3; 15.5 | 5.0; 9.0 |
+| Measured flexion moment arm | `murray2000` peak 17 ± 3 mm; `ettema1998` 10.5–37.4 mm at 70–120° (three arms, always flexing) | | | |
+
+  Alone, pronator teres turns the elbow the wrong way (issue I38) under either rule: its belly presses on the forearm's bones and the bones take an extending moment (contact −0.5 to −3.9 N·m). Bound at its surface it extends a third as much. **(judgement)** What is left of I38 is the body's own path over the forearm's bones (no ulnar head is built; "humeral head only"), not its origin; it is not solved here.
 - **(judgement)** The cause is the binding rule for origins, not the contact law: the contact keeps the bodies apart with no overlap (0.00 mm deepest), and pronator teres does lie on brachialis in a real arm (`gray1918`), so leaving out their contact is no fix.
 
 ## 2. Biceps's own short lever (measured, derived)
