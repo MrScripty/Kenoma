@@ -29,13 +29,14 @@ The arm's solver takes a list of **items**, named in the measuring tests' `TISSU
 | The back end | the CPU | `KENOMA_SOLVER=cuda`, or the desktop's Solver choice | rounding, then path | GPU1 |
 | The card's exact paths: assembly, the resident matrix, contact, interfaces, viscosity, node sums | on when the card is chosen | one `KENOMA_CUDA_…` switch each ([Two back ends](back-ends.md#switching-it-on)) | exact or rounding | GPU2–GPU9 |
 
-Three model settings changed the solver's cost in these rounds. They change the arm, not only the path, so they were adopted on the evidence of measurements and the owner's decision, not on speed:
+Four model settings changed the solver's cost in these rounds. They change the arm, not only the path, so they were adopted on the evidence of measurements and the owner's decision, not on speed:
 
 | Model setting | Today | Switch | Round |
 |---|---|---|---|
 | The tendon tissue's law | the law measured in human tendon (`ToeLinearTendon`) | `TISSUE_TENDON_LAW=force` (the law before), `measured-internal` | T27 |
 | The force an internal tendon carries at each station | the force of the fibres that have ended on it | `TISSUE_TENDON_FORCE=whole` | T26 |
 | The smallest weight of a nearly empty cube | 0.02 | `TISSUE_MIN_FILL` | T26 |
+| How full each cube, and each eighth of it, is | exact, by clipping the surface | `TISSUE_FILL=sampled` (27 samples, the rule before) | F1 |
 
 **Built and left off**, each for a reason below: `lm-retry`, `carry-loose`, `relax=F`, `KENOMA_CUDA_PRECISION=mixed`, `KENOMA_CUDA_BRICKS=single`, `KENOMA_CUDA_PRONY_FIBRES=device`, `KENOMA_CUDA_COVER` and `KENOMA_CUDA_SHARE`, and the longer eigenvalue bound (`KENOMA_SHIFT_STEPS`, `KENOMA_SHIFT_AFTER_FAILURE`).
 
@@ -181,7 +182,7 @@ The curl was recorded again with T26's rule on the CPU. It took 10,436 Newton it
 - **ECRL's insertion brick.** The long radial extensor's 95.8 MPa insertion brick is no longer the most frequent place where a rejected step's excess sits.
 - **The whole curl.** Recorded again with it on the CPU, the curl took 8,401 Newton iterations against T26's 10,436 (0.80) and 15,655 factorisations against 18,161 (0.86); its steps took 3,666 s, with less other work on the machine than T26's 8,803 s. Part of that is the curl itself changing: the path strays less late in the move (1.53° against 3.34°) and the hold needs less activation (T27, section 9).
 
-**The nearly empty cubes.** 681 of the arm's 4,641 cubes hold less than 2 % tissue and are weighted as if they held 2 %. That floor adds 0.49 % to the bodies' tissue, and it sets the stiffness of every node that only such cubes hold. In the rejected steps, the brick whose energy rose most was filled less than 2 % in 103 of 164 cases on T26's model (T26, section 7) and in 69 of 147 under the measured tendon law (T27, section 4.1). The floor was tried as a setting (`BodySettings::min_fill`) on the card. At 0.5 % the 12 steps took 2.3 times the iterations, and at 1 % 1.3 times. At 5 % and 10 % they took no fewer (493 and 496 against 499), and step 12 moved by up to 0.017°, because the added weight is tissue that is not there. So 2 % stays. Tying the outer corners to whole cubes beside them, the method already in use, reaches only 64 % of the arm's cubes, because these muscles are thin. A penalty on the gradient's jump across the faces of cut cubes, the **ghost penalty**, is the remedy not yet tried.
+**The nearly empty cubes.** 695 of the arm's 4,614 cubes hold less than 2 % tissue and are weighted as if they held 2 % (681 of 4,641 before lane F1 made the fills exact). That floor adds 4.37 cm³, 0.61 % of the bodies' tissue (T26 printed 0.49 % of 1,045.8 cm³; its census multiplied the 3 mm cubes of extensor carpi radialis brevis by an 8 mm cube's volume, and the right figures then were 4.24 cm³ of 718.1 cm³, 0.59 %; F1, section 2). The floor sets the stiffness of every node that only such cubes hold. In the rejected steps, the brick whose energy rose most was filled less than 2 % in 103 of 164 cases on T26's model (T26, section 7) and in 69 of 147 under the measured tendon law (T27, section 4.1). The floor was tried as a setting (`BodySettings::min_fill`) on the card. At 0.5 % the 12 steps took 2.3 times the iterations, and at 1 % 1.3 times. At 5 % and 10 % they took no fewer (493 and 496 against 499), and step 12 moved by up to 0.017°, because the added weight is tissue that is not there. So 2 % stays. Tying the outer corners to whole cubes beside them, the method already in use, reaches only 64 % of the arm's cubes, because these muscles are thin. A penalty on the gradient's jump across the faces of cut cubes, the **ghost penalty**, is the remedy not yet tried.
 
 ## Where the time goes now
 
