@@ -292,7 +292,11 @@ All on 13–14 December, after `1cb683ae` was merged (the same tree as the base)
 - **The book and its laboratories.**
   - `./book/build.sh` built with the base's three warnings, using the main checkout's `.tools/cargo/bin` for `wasm-bindgen`.
   - `node tools/labcheck/labcheck.mjs`: 113 laboratories checked, 0 failed.
-- **Disk.** Free space fell from about 95 GB to 29 GB during the round, mostly from another repository's work. The round's scratch was cleared: its state dumps, and the `dev` profile left by clippy. `target/measure` (36 GB) is kept for a curl if the lead wants one.
+- **After the default changed and the curl was recorded again** (13–14 December; the base, `1cb683ae`, unchanged and already merged):
+  - The tests that read the recording: `passive_range`, `bone_strain`, `curl_export`, `solver_cost` pass. The failures in `flexor_sharing` (4), `nerves` (2) and `real_elbow` (2) are all on the base's list. The desktop's `replay` (7) and the laboratories' `arm_nerves` (3) pass.
+  - Workspace without `cuda`: **1,622 / 82 / 162**, the same 82 by name as before the default changed (`target/t27/ws2-off.log`). With `cuda` and `KENOMA_SOLVER=cuda`: **1,637 / 82 / 162**, the same 82 (`ws2-cuda.log`). No window was re-pinned and no measured test was loosened.
+  - Clippy `-D warnings` is clean both ways. `arm_builder --check` and `--volume --check` pass; `sources.py check` reports 2,705 ok. The book built with the base's three warnings; labcheck: 113 checked, 0 failed.
+- **Disk.** Free space fell from about 95 GB to 29 GB during the round, mostly from another repository's work. The round's scratch was cleared: its state dumps, and the `dev` profile left by clippy. After the curl and the checks, `target/measure` and the copied test binaries were deleted too.
 
 ## 9. The curl re-recorded with the measured law (measured)
 

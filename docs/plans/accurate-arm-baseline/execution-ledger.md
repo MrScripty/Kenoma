@@ -5320,6 +5320,7 @@ Report: `reports/t27-tendon-modulus.md`. Branch from `feature/accurate-arm-basel
   - Clippy is clean both ways.
   - `arm_builder --check` and `--volume --check` pass; `sources.py check` reports 2,705 ok.
   - The book built (the base's three warnings); labcheck: 113 checked, 0 failed.
+  - After the default changed and the curl was recorded again: the same 1,622 / 82 / 162 and 1,637 / 82 / 162, the same 82 by name; the recording's readers fail only where the base fails; clippy clean both ways; builder checks, sources, book and labcheck as above.
 - **Records:**
   - Book: `interfaces/tendon-volumes.md`, `solving/efficiency.md`, `arm/whole-arm-3d.md`, `tissue/muscle-3d.md`, `muscle/load-sharing.md`, and for the re-recorded curl `solving/inertia.md`, `arm/nerves.md` and a note in `arm/bone-bending.md`.
   - Plans: `book-pass-numbers.md` "T27"; roadmap.
