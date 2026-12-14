@@ -1,0 +1,258 @@
+# T27: the tendon tissue's own stiffness, from measurement
+
+Tissue round T27 ran on 13 December 2026, on branch `worktree-agent-aa96080941c48a3af` from `feature/accurate-arm-baseline` at `2cbc6684` (T26 merged).
+
+**The goal.** Until this round the tissue arm's tendon cubes (internal tendons, aponeuroses and the tendon regions at each body's ends) took their law from the force they carry. `TendonFibre` (`crates/biomech/src/tissue/fibre.rs`) is De Groote's exponential scaled by a **reference stress**, the station's force over its cross-section, and it reaches the line tendon's strain at that stress whatever the stress is. So a station's stiffness rose and fell with the force it carries and its area. Under T26's `InternalTendonForce::Inserted`, stations where few fibres have ended became 3–4.5 times more compliant, and the curl's hold took brachialis activation 0.83 against 0.63 before; Naito et al. 1998 measured 0.36 ± 0.14 (`naito1998`). The owner rejects floors and caps, so the brief asked for a derivation: a law from measured tendon and aponeurosis tissue whose stiffness does not depend on force or area, on both back ends, measured by samples rather than whole curls, and made the default only if better founded with no measured regression.
+
+**Labels.** *Measured* numbers come from this round's runs; their logs and state files are in the worktree's `target/t27/` (not committed); the scripts are in `tools/research/t27/`. *Derived* numbers are computed from measured ones by a stated rule. **(judgement)** marks a reading no single number decides.
+
+**Machine.** Intel Core Ultra 9 275HX (24 threads) at the owner's **45 W** limit; NVIDIA GeForce RTX 5090 Laptop GPU. Every run used `RAYON_NUM_THREADS=8`, `nice -n 10`, the `measure` profile and cargo `-j 2`, and each was capped by `timeout`. The machine was shared with another repository's builds and GPU programs; each run's load and the card's other users are in its `.load` and `.gpu` files.
+
+## Summary
+
+SUMMARY
+
+## 1. What the research says
+
+Read by the round's one research helper and by me; 13 new sources in `reference/sources/t27.toml`, 175 rows with each source's n, sex, age, method and locator in `reference/measurements/d_t27_tendon_stress_strain.csv`, cohorts in `reference/measurements/subjects/t27.toml`. Abstract-only sources are marked.
+
+| Quantity | Value | Source (read) | n, sex, preparation |
+|---|---|---|---|
+| Linear-region tangent modulus, five wrist tendons (ECRB, ECRL, ECU, FCR, FCU) | 905, 604, 1021, 858, 541 MPa; mean 785.6 (SD 204.8) | `loren1995` (full) | 5 arms, sex and age not reported; fresh-frozen, 37 °C, optical strain over 10 mm |
+| Stress and strain at the muscle's peak force P0, same tendons | 2.30–4.06 MPa at 1.78–3.68 %; tangent there 438–726 MPa; "all of P0 lies in the toe" | `loren1995` (full) | as above |
+| Finger flexor tendons, the same protocol | toe at P0, modulus of the same order | `ward2006` (full) | fresh-frozen, sex not reported |
+| Distal biceps tendon in vivo, incremental modulus 25–75 % MVC | 811 MPa (men), 935 MPa (women) | `smart2022-thesis` (full; read from a figure) | 14 men, 14 women, 23–25 y; ultrasound, elbow 110° |
+| Distal biceps in vivo, strain at 25 % and 75 % MVC | 7.6 % and 11.0–12.2 % at 15–55 MPa | `smart2022-thesis`, `smart2017-thesis`, `lizu2015-thesis`, `arefin2015-thesis` (full) | men and women; no correction for joint rotation |
+| Distal biceps in vivo, women by cycle phase | 405–686 MPa (20–100 % MVC) | `calkins2026` (full) | 8 women |
+| Long head of biceps tendon, tangent 3–6 % | 421 MPa | `mcgough1996` (abstract) | 7, sex not reported |
+| Upper-limb tendons in vitro | 1162–1673 MPa | `carlson1993` (abstract) | 42 tendons, sex not reported |
+| Patellar tendon whole, in vivo | 2.0 ± 0.5 GPa; toe ends at 3.3 ± 1.9 % | `svensson2012` (abstract) | 5 |
+| Patellar tendon, toe-to-linear transition | 3.8 ± 0.8 MPa at 7 % (crosshead strain, an overestimate); men 4.1, women 2.9 MPa | `herbert2016` (full) | 8 donors, 6 men and 2 women |
+| Hamstring tendons, tangent 3–6 % | 447–626 MPa | `abramowitch2010` (full) | 10 knees, sex not given |
+| Achilles tendon | 816–822 MPa | `wren2001` (abstract) | |
+| Triceps surae aponeuroses, longitudinal | 164–323 MPa; linear from 3–5 % | `shan2019` (full) | 13 embalmed donors (6 men, 7 women), about 82 y; no sex difference |
+| Achilles tendon and aponeurosis in vivo | maximal strain 5.1 ± 1.1 % and 5.9 ± 1.6 %, not different | `muramatsu2001` (abstract) | 7 men |
+| Embalming | stiffens tendon several times | `hohmann2019` (abstract) | long head of biceps, 36 |
+
+What follows from it:
+
+- **No human elbow flexor tendon has been tested in vitro**, and no fresh human aponeurosis. The nearest like-for-like tissue is Loren & Lieber's five wrist tendons: upper-limb, fresh, optically strained, with stress and strain at their own muscles' peak force.
+- **Measured moduli agree in size.** In vitro wrist tendons 541–1021 MPa; the in vivo distal biceps's incremental modulus 811–935 MPa (an upper bound: the tendon force is taken as the whole flexion moment over the biceps's arm); Achilles 816–822 MPa.
+- **The toe.** At P0 a wrist tendon is still in its toe (`loren1995`). Toe ends measured elsewhere lie near 3 % (`svensson2012`, `shan2019`); the toe's end stress, 3.8 ± 0.8 MPa (`herbert2016`).
+- **The in vivo strains are larger.** The distal biceps strains 7.6 % at 25 % MVC (`smart2022-thesis`) where the wrist-tendon law gives about 4 % at the same stress. The in vivo studies do not correct for the joint's movement, which made up 45 % of the patellar tendon's measured displacement until corrected for (`hansen2006`, abstract), and they measure the muscle-tendon junction's displacement, which includes the aponeurosis. **(judgement)** The in vitro law is the better founded for the tissue itself; the gap is recorded, not fitted.
+- **Sex.** No source found a sex difference in modulus (`lizu2015-thesis` p = 0.64; `smart2022-thesis`; `shan2019`). Loren & Lieber do not report their donors' sex, so the sexes cannot be weighted; the default is their unweighted mean.
+- **Aponeurosis.** The only human aponeurosis moduli (`shan2019`) are from embalmed tissue of donors about 82 years old, and embalming stiffens tendon (`hohmann2019`). In vivo the aponeurosis strains as its tendon does (`muramatsu2001`), though `magnusson2003` (abstract) found 1.4 %. **(judgement)** One law serves tendon and aponeurosis.
+
+## 2. The law
+
+`biomech::tissue::fibre::ToeLinearTendon`: the tendon's first Piola stress along its fibres against its strain ε, with modulus E, toe end ε_t and toe shape k:
+
+- σ = 0 for ε ≤ 0 (a tendon does not push);
+- σ = A (e^{kε/ε_t} − 1) in the toe, 0 < ε ≤ ε_t, with A = E ε_t e^{−k} / k;
+- σ = σ_t + E (ε − ε_t) beyond, with σ_t = E ε_t (1 − e^{−k}) / k.
+
+The toe's slope E e^{k(ε/ε_t − 1)} meets E at ε_t, so stress and slope are continuous; the stored energy is the exact integral. The strain is ε = λρ − 1, where λ is the brick's stretch along its fibres and ρ the line tendon's normalised length at the built pose, as the old law used it. It has no force and no area in it: **its stiffness is the tissue's**.
+
+**The values** (`models/arm/tissue-spec.toml`, `register/tissue.toml`; `tools/research/t27/fit_toe.py`, output in section 1's sources):
+
+- `tendon_modulus` 785.6 MPa: measured, the mean of `loren1995`'s five linear moduli.
+- `tendon_toe_strain` 2.617 % and `tendon_toe_shape` 4.511: derived. For each tendon, ε_t and k are the two numbers that put the law through its measured stress and strain at P0 with its measured tangent modulus there; the defaults are the five tendons' means. The fitted laws give the strains at 25 % and 50 % of P0 read from the source's Fig. 1 within 0.34 % strain.
+
+The mean law, against the old one (derived; the old law at three of T26's stations):
+
+| Stress | New law: strain, slope | Old, brachialis station 6 (6.4 MPa at 4.9 %) | Old, 1.9 MPa at 4.9 % | Old, brachioradialis (10.9 MPa at 4 %) |
+|---|---|---|---|---|
+| 0.5 MPa | 1.39 %, 95 MPa | 0.90 %, 65 MPa | 2.30 %, 32 MPa | 0.46 %, 120 MPa |
+| 1 MPa | 1.77 %, 181 MPa | 1.58 %, 83 MPa | 3.53 %, 50 MPa | 0.84 %, 142 MPa |
+| 2 MPa | 2.15 %, 353 MPa | 2.57 %, 120 MPa | 5.02 %, 87 MPa | 1.45 %, 187 MPa |
+| 3.26 MPa (Loren's mean at P0) | 2.43 %, 571 MPa | 3.46 %, 166 MPa | 6.18 %, 133 MPa | 2.04 %, 244 MPa |
+| 6.4 MPa | 2.86 %, 786 MPa | 4.90 %, 281 MPa | 7.88 %, 248 MPa | 3.06 %, 384 MPa |
+| 10 MPa | 3.32 %, 786 MPa | 5.95 %, 412 MPa | 9.05 %, 380 MPa | 3.84 %, 546 MPa |
+
+Under the old law the same stress stretched one station 1.6 % and another 5.0 %, because each station's stiffness was its own force over its own area. Under the new law every tendon brick strains alike at the same stress.
+
+**Where force is still used.** T26's per-station force (`InternalTendonForce::Inserted`) is kept:
+
+- by the old law, which remains selectable;
+- to report each station's stress against `loren1995`'s 2.3–4.1 MPa at peak force (`measure_the_internal_tendons_force_by_station`) and in the node census.
+
+With the measured law it sets no stiffness.
+
+**The external tendons.** The tendon regions at each body's ends used the same `TendonFibre` with the line's strain scaled to the region's length (`ε_body = ε_line L_s ρ / L_t`, shared series compliance). The same switch gives them the measured law (`measured`); `measured-internal` gives it to the internal tendons only.
+
+**The Prony branches.** The tendons' viscoelastic branches (`tendon=prony`, a default) are `Scaled` copies of the brick's own law, so they follow the new law with no change; Kelvin–Voigt damping of tendon depends only on its shear modulus.
+
+**The code.**
+
+- `ToeLinearTendon` (`fibre.rs`) with `stress_at_strain` and `energy_at_strain`; its device law `DeviceFibreLaw::ToeLinearTendon([E, ε_t, k, ρ])` (`material.rs`).
+- The card: kind 3, `FIBRE_TOE_LINEAR`, in `fibre.cu`'s `fibre_laws` and `prony_fibre_laws`, in the Rust's order of operations (`expm1`, the same products).
+- `TissueConstants` gains the three constants (optional, checked positive); `arm_builder` reads them from the spec; `tissue.json` and `tissue-volume.json` gain only them.
+- `BodySettings::tendon_law: TendonTissueLaw` — `Force` (the default, the law before T27), `Measured`, `MeasuredInternal`; the tests read `TISSUE_TENDON_LAW=force|measured|measured-internal`. With a measured law and no constants the build stops with `NoTendonTissue`.
+- `solver_cost.rs`'s move sample gains `SOLVER_SAMPLE_RECORDING` (another recording's activations) and `SOLVER_SAMPLE_SCALES` (the same angle again at scaled activations), and prints the bodies' moment and pulls at each.
+
+**Tests.**
+
+- `fibre.rs`: the toe meets the linear region with the same stress and slope; energy, stress and stiffness agree by central differences on both sides of slack and of ε_t; the stiffness does not depend on any force (pass).
+- `tissue_arm.rs`: the law built from the spec carries `loren1995`'s mean stress at its mean strain within 10 %, its slope there within the five tendons' range, and its modulus within theirs (pass).
+- `tissue_muscles.rs` `the_measured_tendon_law_gives_every_tendon_cube_the_tissues_own_stiffness`: under each setting, every tendon cube of the brachialis has the law it should, and under `measured` every tendon cube has the same modulus (pass).
+- `tissue_cuda_bricks.rs` `the_gpu_evaluates_the_toe_linear_tendon_law_as_the_cpu_does`: energy, forces and stiffness on the card against the CPU, in the toe and the linear region, held still, over a step and under Prony (Green): relative differences 0 to 2.8 × 10⁻¹⁶ (pass; all 7 tests in the file pass).
+
+## 3. Accuracy without a whole curl (measured)
+
+Every sample is `solver_cost.rs`'s move sample on the card (`KENOMA_SOLVER=cuda`, `TISSUE_PATH=near`, 8 mm cubes): the setup's first balance, then the elbow brought from 12° to the angle one degree a solve, 5 ms each, with the bodies' activations going to the committed curl's at the time given (`tools/research/t27/samples.sh`, tables by `samples_table.py`). Four settings, the same binary:
+
+- **old**: the law by force with T26's old force (`TISSUE_TENDON_FORCE=whole`), the rule of GPU7's recording;
+- **force**: the law by force with the inserted force, **the default**, the rule of the committed recording;
+- **measured**: the tissue's law in every tendon cube (`TISSUE_TENDON_LAW=measured`);
+- **measured-internal**: the tissue's law in the internal tendons only.
+
+### 3.1 The stretch where T26's curls part
+
+At the end of the move, with the curl's activations at 0.85 s (brachialis 0.598) and at 1.00 s (0.720):
+
+| Setting | 88° (0.85 s): bodies' moment | Brachialis, ECRL, biceps long pull | 103° (1.00 s): bodies' moment | Brachialis, ECRL, biceps long pull | Iterations to 88°; to 103° |
+|---|---|---|---|---|---|
+| old | 5.928 N·m | 171.5, 23.8, 55.6 N | 4.400 N·m | 175.6, 26.1, 60.0 N | 7,759; 9,607 |
+| force (default) | 5.890 | 172.7, 23.9, 56.6 | 4.656 | 169.2, 26.2, 59.5 | 5,719; 6,898 |
+| **measured** | **5.723** (−2.8 %) | 161.4, 17.4, 59.0 | **4.835** (+3.8 %) | 158.7, 19.2, 65.1 | **4,358; 6,000** |
+| measured-internal | 5.774 (−2.0 %) | 168.2, 23.7, 56.1 | 4.930 (+5.9 %) | 168.0, 26.1, 60.9 | 5,509; 7,379 |
+
+- In the curls, the old and new rules part by 0.22 N·m at 0.85 s and 0.23 N·m at 1.00 s (T26 section 8.1). In these samples they part by 0.04 and 0.26 N·m, so the samples see part of it.
+- The measured law moves the bodies' moment by −2.8 % at 88° and +3.8 % at 103° against the default: as large as the old rule's difference, in opposite directions at the two angles. **(judgement)** It neither closes nor widens the curls' gap consistently.
+- Under the measured law the brachialis pulls 6–7 % less, the long head of biceps 4–9 % more, and ECRL about 27 % less, for the same activations. The stiffer external tendons leave more of each muscle's length change to its fibres, which moves each along its force–length curve.
+- The searches take 0.76 and 0.87 of the default's iterations.
+
+### 3.2 A held 90° pose, like Naito 1998's
+
+Naito et al. held 7.2 N·m at 90°, palm up (`naito1998`; 9 subjects, 6 men and 3 women). The sample brings the elbow to 90° with the curl's activations at 0.85 s, then balances again with every activation scaled by 0.6, 0.8, 1.15, 1.3 and 1.45 in turn. The activation 7.2 N·m needs is read by linear interpolation.
+
+**First tries, which failed or misled (measured).**
+
+- **The hold's own activations failed.** With the curl's activations at 1.7 s (brachialis 0.831) applied from 12°, the old rule's move stopped: `NotConverged` on every body after 400 iterations, residual 6.8 × 10³² (`hold90-old`). That rule was not tried further.
+- **Unsettled balances misled.** Each balance at the angle is one 5 ms solve, so the moment still holds the move's shortening and the tissue's viscous branches. In `hold90b-old` the moment at scale 0.6 (7.14 N·m) came out above that at 1.0 (5.63 N·m).
+
+**Settled.** `SOLVER_SAMPLE_SETTLE=8:0.05` holds each balance still for 8 more solves of 50 ms. The moment then changes by at most 0.06 N·m in the last solve, and is monotonic in activation. Settling raises the moment at the curl's 0.85 s activations from 5.63 to 10.91 N·m.
+
+| Setting | Moment at scale 0.6, 0.8, 1.0 (N·m) | Scale for 7.2 N·m | Brachialis activation then | Brachialis, biceps long, ECRL pull at 1.0 | Iterations, whole run |
+|---|---|---|---|---|---|
+| old | 6.648, 8.906, 10.891 | 0.649 | **0.388** | 265.1, 92.0, 26.8 N | 11,395 |
+| force (default) | 6.686, 8.896, 10.909 | 0.647 | **0.387** | 265.7, 91.7, 26.9 N | 8,203 |
+| **measured** | 6.492, 8.788, 10.824 | 0.662 | **0.396** | 248.8, 105.4, 20.2 N | **7,244** |
+| measured-internal | 6.661, 8.898, 10.932 | 0.648 | **0.388** | 266.2, 92.9, 26.8 N | 7,665 |
+
+At the scale that gives 7.2 N·m under the measured law (0.662), the four flexors' activations are biceps long 0.248, short 0.171, brachialis 0.396 and brachioradialis 0.217. Naito measured 0.48 ± 0.22, 0.27 ± 0.14, 0.36 ± 0.14 and 0.15 ± 0.11. **The brachialis is within a standard deviation under every setting.** Brachioradialis is within one, the short head within one, and the long head about one below.
+
+**What this says (judgement).**
+
+- **Held still at 90°, the bodies give Naito's moment at about Naito's brachialis activation, whichever tendon law they have.** The settings differ by 0.009 in activation and by 3 % in moment.
+- **So the curls' high hold activations are not the bodies' static strength.** The hold activations are 0.63 (old rule) and 0.83 (new), at 110°. They come from the moving arm and the controller, as T26 section 8.1 found when the curls parted.
+- **The tendon law hardly changes the static hold.** Under the measured law the brachialis carries 6 % less and the long head of biceps 15 % more, which moves the share towards Naito's long head (0.48), but slightly.
+- **Two limits.** The 90° sample is not the curl's 110° hold. The pose is the atlas's (shoulder by the side), not Naito's (shoulder flexed, supported).
+
+## 4. What it costs (measured)
+
+B = the default (`TISSUE_TENDON_LAW=force`), A = the measured law, the same binary, B A B A B A: the curl's setup and 12 steps (`tools/research/t27/pairs.sh`, tables by `pairs_table.py`). Within each side every count, and the state file after step 12 (`SOLVER_DUMP`), repeat exactly. B's counts are T26's new default to the digit (499 on the card, 427 on the CPU).
+
+**On the card** (`--features biomech/parallel,biomech/cuda`, `KENOMA_SOLVER=cuda`; another repository's Python program on the card in every run):
+
+| Run | Load | Iterations | Trials | Assemblies | Factorisations | Shifted tried / failed | 12 steps | Whole run | Step 12 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1B | 64.18–18.11 | 499 | 1050 | 565 | 885 | 780 / 306 | 97.3 s | 511.9 s | 18.906454°, 4.044266 N·m |
+| 1A | 18.11–10.64 | 525 | 1264 | 585 | 845 | 727 / 241 | 82.9 s | 172.7 s | 18.922278°, 4.106795 N·m |
+| 2B | 10.64–8.17 | 499 | 1050 | 565 | 885 | 780 / 306 | 77.6 s | 176.7 s | as 1B |
+| 2A | 8.17–9.92 | 525 | 1264 | 585 | 845 | 727 / 241 | 79.9 s | 162.5 s | as 1A |
+| 3B | 9.92–6.47 | 499 | 1050 | 565 | 885 | 780 / 306 | 72.9 s | 173.2 s | as 1B |
+| 3A | 6.47–5.61 | 525 | 1264 | 585 | 845 | 727 / 241 | 66.3 s | 140.4 s | as 1A |
+
+**On the CPU** (`--features biomech/parallel`; another repository's programs on the card in two runs):
+
+| Run | Load | Iterations | Trials | Assemblies | Factorisations | Shifted tried / failed | 12 steps | Whole run | Step 12 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1B | 4.88–30.33 | 427 | 1012 | 491 | 760 | 640 / 254 | 845.2 s | 1319.6 s | 18.906188°, 4.034834 N·m |
+| 1A | 30.33–7.43 | 449 | 923 | 513 | 746 | 651 / 212 | 283.3 s | 1211.6 s | 18.921242°, 4.091594 N·m |
+| 2B | 7.43–12.55 | 427 | 1012 | 491 | 760 | 640 / 254 | 343.1 s | 696.4 s | as 1B |
+| 2A | 12.55–9.55 | 449 | 923 | 513 | 746 | 651 / 212 | 264.5 s | 648.5 s | as 1A |
+| 3B | 9.55–16.73 | 427 | 1012 | 491 | 760 | 640 / 254 | 316.1 s | 1216.2 s | as 1B |
+| 3A | 16.73–23.65 | 449 | 923 | 513 | 746 | 651 / 212 | 490.9 s | 901.4 s | as 1A |
+
+| A/B | Iterations | Trials | Factorisations | 12 steps, median time | Whole run, median time |
+|---|---|---|---|---|---|
+| The card, 12 steps | 1.052 | 1.204 | 0.955 | 0.909 | 0.811 |
+| The CPU, 12 steps | 1.052 | 0.912 | 0.982 | 0.771 | 0.918 |
+| The card, setup (first balance; turn to 20°) | 317 → 301; 455 → 312 | | 540 → 523; 963 → 685 | | |
+| The CPU, setup | 276 → 293; 530 → 345 | | 470 → 519; 1,047 → 754 | | |
+
+- **The 12 steps cost about the same.** There are 5 % more iterations, and 4 % and 2 % fewer factorisations. The trials rise 20 % on the card and fall 9 % on the CPU.
+- **The setup costs less.** The turn to 20° takes 0.69 and 0.65 of the iterations and 0.71 and 0.72 of the factorisations.
+- **The move samples also cost less:** 0.76 and 0.87 of the iterations to 88° and 103° (section 3.1), and 0.88 over the whole settled hold (section 3.2).
+- **The answer moves.** Step 12 moves by 0.016° and 0.06 N·m on both back ends: a model change, not rounding.
+- **Wall times** are at 45 W under the load shown, and the loads differ. The counts are the evidence.
+
+### 4.1 The consistency diagnostic
+
+`KENOMA_CONSISTENCY` as T26 ran it: at most 600 checks, every third iteration, the CPU, the setup and 12 steps, here under the measured law. The output is `target/t27/diag-meas.csv`; the summary is from `tools/research/t26/consistency.py`.
+
+| | T26's default: diagA (12 steps) | **Measured law: diag-meas (12 steps)** |
+|---|---|---|
+| Checks; flagged at 1 µm | 411; 37 (9.0 %) | **363; 28 (7.7 %)** |
+| Part most off in flagged checks | sliding interfaces 20, touching 9, ECRL 7, brachioradialis 1 | **sliding interfaces 18, touching 8, ECRB 1, biceps long 1** |
+| Bodies holding a fifth or more of a rejected full step's excess | 164 (ECRL 58, brachioradialis 28, ECRB 25, biceps long 16, brachialis 15) | 147 (ECRB 47, brachialis 30, ECRL 20, biceps long 15, biceps short 12) |
+| Top brick's share of its body's excess, median | 98 % | 89 % |
+| Top bricks filled below 0.02; below 0.1 | 103 and 143 of 164 | 69 and 126 of 147 |
+| Most frequent top bricks | ECRL 235 (19), brachioradialis 266 (7), ECRL 195 (6) | brachialis 36 (17; filled 7 × 10⁻⁶ to 0.03), ECRB 18 (5), brachialis 161, brachioradialis 326, ECRL 191 (4 each) |
+
+- **The derivatives agree.** The law's own derivative tests pass; in the arm, no body's bricks are the part most off in more than one flagged check, and ECRL is no longer flagged.
+- **ECRL's brick 235** (the insertion tendon's 95.8 MPa brick under the law by force) is no longer among the most frequent top bricks. Under the measured law its stiffness is the tissue's, like every other tendon brick's. What remains is geometry, as T26 said: the atlas body is thinner than the measured tendon.
+- **What is left** is mostly the sliding interfaces, and rejected steps whose excess sits in nearly empty bricks. The most frequent is now a brachialis brick filled 7 × 10⁻⁶ to 0.03 (section 7.2 of T26: the partly filled cubes).
+
+## 5. The single muscles' measured tests, like for like (measured)
+
+`tissue_muscles.rs` on the CPU, the same binary under each law (`tools/research/t27/measured_tests.sh`; logs `target/t27/tests-{force,measured}-*.log`).
+
+| Test | Measured | Default (law by force) | Measured law |
+|---|---|---|---|
+| ECRB's elbow lever, half active, at 60°, 85°, 110° (`ettema1998`, `the_staged_ecrb_body_…`) | the three arms: 0.7–13.9, 1.3–17.0, 3.4–19.7 mm | 4.2, 4.9, 4.7 mm (pass) | 4.2, 4.9, 4.7 mm (pass); pull 2–3 % higher |
+| The whole triceps's extension lever, 30°–120° (`murray2002`, `the_three_heads_of_triceps_…`) | ten arms: 23 (18–28) mm peak at 31–62° | 23.1 mm at 30°, 17.4 at 90°, 14.4 at 120° (pass) | 23.4 mm at 30°, 17.5 at 90°, 14.3 at 120°; inside every angle's range (pass) |
+| Brachialis fibre angle to its tendon: relaxed at 11.9° and 90°; fully active at 90° (`herbert1995`, `measure_pennation_…`) | 9.0 ± 2.0°; 24.7 ± 2.4° | 7.4°, 7.8°; 9.5° | 7.4°, 7.8°; 9.6° |
+
+**The bodies alone beside their lines** (`measure_single_muscles_beside_their_line_muscles`, T26 section 8's cases: 8 mm cubes, activation 0.8). The default's numbers are T26's, from the same code.
+
+| Body, elbow | Pull: default; measured law | Moment: default; measured law | Pull ÷ line | Iterations a step |
+|---|---|---|---|---|
+| brachialis 90° | 371.2; 350.8 N (−5.5 %) | 8.86; 8.43 N·m | 0.568; 0.536 | 12.8; 11.6 |
+| brachialis 110° | 283.1; 276.2 N (−2.4 %) | 7.03; 6.90 N·m | 0.492; 0.480 | |
+| biceps long 90° | 137.6; 162.8 N (+18 %) | 4.92; 5.81 N·m | 0.648; 0.766 | 7.2; 8.5 |
+| biceps long 110° | 100.0; 115.3 N (+15 %) | 2.91; 3.37 N·m | 0.841; 0.969 | |
+
+- **No measured test regresses.** ECRB's lever is unchanged to the printed digit, the brachialis's fibre angles within 0.1° (fully active 9.6° against 9.5°, both far below the measured 24.7°), and the triceps's lever moves by at most 0.3 mm, inside Murray's ten arms at every angle under both laws.
+- **The bodies alone change by 2–18 %.**
+  - The long head of biceps pulls nearer its line muscle (0.77 and 0.97 of it, from 0.65 and 0.84). Its long external tendon was the most compliant under the law by force.
+  - The brachialis pulls 2–6 % less.
+  - These compare the body with its line, not with a measurement (claim A7).
+- **The internal tendons' stress against `loren1995`** is unchanged by construction. The force by station and the cross-section are T26's, and the law does not enter them. The stresses are 1.9–10.9 MPa, against 2.3–4.1 MPa measured at peak force; the brachialis station that carries 6.4 MPa now strains 2.9 % where it strained 4.9 %.
+
+## 6. The decision
+
+**Better founded: yes (judgement).**
+- The law's stiffness is the tissue's, from a measurement of human upper-limb tendon. No station's stiffness depends on its force or area, which is what the owner asked for.
+- The per-station force stays for the stress against `loren1995` and for the old law.
+
+**No measured test regresses** (section 5).
+
+**But it is not made the default.** Making it the default changes the curl, so the committed recording would have to be made again. The brief says to stop and ask before that. What the samples show:
+
+- **The hold.** Held still at 90°, every law gives Naito's moment at about Naito's brachialis activation (0.387 default, 0.396 measured; 0.36 ± 0.14 measured). The curls' high hold activations are therefore not the bodies' static strength; they come from the moving arm and the controller. The measured law does not change that. **(judgement)** Whether it lowers the curl's hold activation can only be learnt from a curl.
+- **The parting stretch.** The measured law changes the bodies' moment by −2.8 % at 88° and +3.8 % at 103° for the same activations. The curls' gap there is 0.2–0.7 N·m.
+- **Cost.** About the same in the 12 steps, less in the setup and the large moves.
+
+**The lead's question.** Should the curl be re-recorded with `TISSUE_TENDON_LAW=measured` as the default, a whole CPU curl of about 2.5–4 hours at the recent loads? Or should the law stay behind its switch until the round on the bodies' moment in the moving arm?
+
+## 7. Open questions and gaps
+
+- **No in vitro test of a human elbow flexor tendon, and no fresh human aponeurosis.** The law is the wrist tendons'. The in vivo distal biceps strains about twice as much at the same stress (section 1). Both are flagged on the gap list here.
+- **The donors' sex** in `loren1995` is not reported, so the default cannot weight the sexes. No source found a sex difference in modulus.
+- **The pre-stretch.** ρ, the line tendon's normalised length at the built pose, is kept as the strain's origin, as in the old law. **(judgement)** It is small.
+- **The curls' hold activation** is a moving-arm effect, measured here only indirectly. A body driven alone along the curl's path and activations, under each law, would isolate it (T26 section 8.1's proposal).
+- **ECRL's brick 235** is no longer singled out by the diagnostic under the measured law. Its geometry, a body thinner than the measured tendon, is unchanged.
+
+MEASUREMENTS
