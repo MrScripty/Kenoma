@@ -1,0 +1,14 @@
+# Tissue round T28, batch 2 (TISSUE_PATH=near,ledger, as batch 1).
+# b110, b90: the bodies held still under the curl's hold activations
+# (1.70 s) at 110° and 90°, then nearly relaxed (scale 0.05), with each
+# body's own moment, the bodies' contact with bone and each body's fibre
+# lengths beside its line muscle's.
+# r-measured, r-force: the recorded curl (T27, the measured law) replayed
+# from 0.85 s, where T26's and T27's curls part, to 1.70 s, the tissue
+# alone placed on the recording's path at its activations; the account of
+# work and the ledger over the replayed stretch only, under each law.
+# LABEL SAMPLE SETTLE SCALES LAW [EXTRA]
+b110 move:110:1.70 12:0.05 0.05 measured TISSUE_PATH=near,ledger
+b90 move:90:1.70 12:0.05 0.05 measured TISSUE_PATH=near,ledger
+r-measured replay:0.85:1.70 - - measured TISSUE_PATH=near,ledger
+r-force replay:0.85:1.70 - - force TISSUE_PATH=near,ledger
