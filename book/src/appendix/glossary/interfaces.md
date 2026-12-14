@@ -92,6 +92,8 @@
 
 **Reading** — a place on a face where the gap between two surfaces is measured, with the share of the face it stands for.
 
+**Reference stress (of a tendon law)** — in the tendon law by force, the stress at which a tendon cube reaches its line tendon's strain at the muscle's peak force: that force over the tendon's cross-section, so the cube's stiffness follows its force. The measured tendon law, the default since tissue round T27, has none.
+
 **Relaxed energy** — the least energy a sheet could have over every pattern of wrinkles too small to see; the skin's energy, so that a compressed direction stores nothing.
 
 **Resultant** — a force or moment that the material on one side of a cut exerts on the other, added up over the whole cut.
@@ -118,6 +120,8 @@
 
 **Solid-shell element** — a brick, one through a sheet's thickness, whose strains are interpolated so that it bends without shear locking.
 
+**Station** — a slice of a muscle body square to its length; a body has 60. Its internal tendon's force and cross-section are worked out station by station.
+
 **Strand** — a rod that carries no frame, only a smooth centre line.
 
 **Subtendon** — the part of a tendon that comes from one of the muscles feeding it.
@@ -135,6 +139,8 @@
 **Tied normal** — an interface that holds the gap at zero, pushing and pulling, and lets the surfaces slide.
 
 **Time of impact** — the fraction of a straight step at which a point would reach the other surface: the starting gap over the distance closed by the whole step.
+
+**Toe-linear law** — the law measured in human tendon that the tissue arm's tendon cubes take by default: an exponential toe while the crimped fibres straighten, ending at 2.6 % strain, then a straight line whose slope is the tissue's modulus, 785.6 MPa. No force or cross-section enters it.
 
 **Uniaxial test** — a test in which a strip of material is pulled in one direction, its sides free.
 

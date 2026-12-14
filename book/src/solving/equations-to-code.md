@@ -12,7 +12,7 @@ By the end you will be able to sort every part of the solver into one of three k
 
 For each approximation you will be able to name its tolerance and the check that holds it.
 
-Every number on this page is quoted from a round's report, named beside it. The rounds ran between 13 November and 3 December 2026 on models that changed in between, so the numbers show sizes, not today's digits.
+Every number on this page is quoted from a round's report, named beside it. The rounds ran between 13 November and 13 December 2026 on models that changed in between, so the numbers show sizes, not today's digits.
 
 ## One time step is one minimisation
 
@@ -22,7 +22,7 @@ This rewriting is **exact**. The stepping rule's equation for the end of the ste
 
 The stepping rule itself is an **approximation** of the motion, as every rule in [Stiff equations and implicit steps](stiff-steps.md) is. The arm's tissue is stepped by the Bossak rule with $\rho_\infty = 0.5$ at 5 ms, which removes vibrations too fast for the step on purpose. What it removes is booked as its own line of the [energy ledger](energy-ledger.md), the **numerical loss**. Over the six whole curls of round SOLVE1 (`reports/solve1-fewer-iterations.md`, section 3) that line read 0.75 to 1.58 J, against 12.8 to 13.3 J put in by the muscles.
 
-The skeleton is stepped beside the tissue by velocity Verlet, and the tissue is solved once per step at a pose fixed in advance ([Tissue and skeleton together](coupling.md)). That too is an approximation: the fibres see the speed of the middle of the step, half a step late. The check is the work balance: the skeleton's gain in energy against the work done on it by the tissue, the line muscles and the joint's damping. In every curl of SOLVE1, and of the four GPU rounds before it, it closed to 0.0001 J.
+The skeleton is stepped beside the tissue by velocity Verlet, and the tissue is solved once per step at a pose fixed in advance ([Tissue and skeleton together](coupling.md)). That too is an approximation: the fibres see the speed of the middle of the step, half a step late. The check is the work balance: the skeleton's gain in energy against the work done on it by the tissue, the line muscles and the joint's damping. In every curl of SOLVE1, and of the four GPU rounds before it, it closed to 0.0001 J; in the curls recorded since, to 0.0002 J (GPU7, section 1; T26, section 8; T27, section 9).
 
 ## Assembly: the energy, its slope and its curvature
 
@@ -77,7 +77,7 @@ The result always points downhill.
 
 This is a **path choice**. The shift changes the matrix the step is solved with, never the forces or the test. As the forces fall the shift falls with them, so the last steps of a search are nearly Newton's own. The balances reached are true minima: of 38 probed on the arm, 36 curved upward in every direction and the other two were flat to within 0.1 N/m (an earlier round, quoted in [Finding the shape that balances](../tissue/equilibrium.md)).
 
-The price is paid in work. On the 2 kg curl, 57 % of the shifted factorisations failed and were tried again, about 2.2 factorisations an iteration (SOLVE1, section 1.2).
+The price is paid in work. On the 2 kg curl, before the skipped shifts below, 57 % of the shifted factorisations failed and were tried again, about 2.2 factorisations an iteration (SOLVE1, section 1.2).
 
 **Skipping shifts that cannot work** (SOLVE2; the item `shift-certify`, on by default since round GPU7, 9 December 2026, and dropped with `-shift-certify`). A shifted matrix $K + \sigma I$ factorises exactly when $\sigma$ is larger than minus the lowest eigenvalue of $K$, so which try succeeds is decided by that one number. Any vector $x$ gives an upper bound on it, the **Rayleigh quotient** $x^\mathsf{T} K x / x^\mathsf{T} x$ ([Golub and Van Loan 2013](../appendix/sources.md#golub-van-loan-2013)). Before factorising, the search improves the last iteration's estimate of the lowest mode with a few cheap steps (each one product with $K$ and one solve with the last factor; [Knyazev 2001](../appendix/sources.md#knyazev-2001)) and skips every shift the bound proves too small, with a margin far above rounding. The shift taken is the same, so the step is the same to the last bit: the setup and 12 steps of the curl wrote the same 28 state files, byte for byte, with 0.76 of the factorisations and half the failed ones (SOLVE2, section 1.3); on the card the same 12 steps ended at the same angle and moment to every printed digit (GPU7, section 2). This is an **exact rewriting**.
 
@@ -87,7 +87,9 @@ A Newton step can still overshoot. The code tries the full step, then halves it,
 
 Near a balance the potential, a sum of thousands of brick energies of both signs, cannot resolve a change smaller than about 10⁻¹² of its own size. There the step is judged by its slope instead, which is worked out from the forces and keeps its accuracy: the step is accepted when the slope along it has at least halved (`newton.rs`).
 
-The line search is a **path choice**. It decides how far each step goes, not where the walk must end. It does cost work: in SOLVE1's profile of the curl, 16 % of the iterations accepted a step under 0.01 of full length that left the force where it was, and those iterations used 55 % of all line-search trials (section 1.2).
+The line search is a **path choice**. It decides how far each step goes, not where the walk must end. It does cost work: in SOLVE1's profile of the curl, 16 % of the iterations accepted a step under 0.01 of full length that left the force where it was, and those iterations used 55 % of all line-search trials (section 1.2). Round SOLVE3 traced most of that creeping to the model, not the search: one brick of a tendon far stiffer than tendon, which rounds T26 and T27 corrected ([Why the searches creep](efficiency.md#why-the-searches-creep)).
+
+A trial needs only the energy and the forces, so since round SOLVE2 no trial forms the stiffness. That is an **exact rewriting**: the material laws give the same energy and forces, bit for bit, with or without their stiffness (`material.rs`, `the_response_without_stiffness_is_the_same_bit_for_bit`).
 
 ## When a search stops: the tolerances
 
@@ -139,13 +141,15 @@ Changing the pressures between solves also changes the potential, and that can a
 |---|---|---|---|
 | A step as one minimisation | exact | none | [proved](../appendix/proofs.md) for one coordinate |
 | The stepping rule (Bossak, 5 ms) | approximation | the step | numerical loss booked in the ledger: 0.75–1.58 J of 12.8–13.3 J (SOLVE1) |
-| Skeleton and tissue, one solve a step | approximation | the step | work balance closed to 0.0001 J in every curl (SOLVE1, GPU1–GPU4) |
+| Skeleton and tissue, one solve a step | approximation | the step | work balance closed to 0.0001 J in every curl (SOLVE1, GPU1–GPU4), 0.0002 J since (GPU7, T26, T27) |
 | Forces | exact derivatives | none | the ledger; bit-level tests of each term |
 | Stiffness | exact but for one term by differences | none on the answer | path only: judged against the spread |
 | $E^\mathsf{T} K E$ | exact | rounding | bit-for-bit sums (`tissue_extension`; GPU2) |
 | Sparse Cholesky | exact | rounding: 10⁻¹³ | residuals 1.6–6.7 × 10⁻¹³ (GPU1) |
 | Shift and repaired stiffness | path | none on the answer | balances are minima; the spread |
+| Skipping shifts the bound rules out (`shift-certify`) | exact | none | 28 state files byte for byte (SOLVE2); every printed digit on the card (GPU7) |
 | Line search | path | none on the answer | the spread |
+| No stiffness in a line-search trial | exact | none | bit-for-bit test of the material laws (SOLVE2) |
 | Stopping test | approximation | 10 mN, or 10⁻⁶ J below 1 N | 1 × 10⁻³° after 12 steps (P20); the spread |
 | Extrapolation, tangent prediction | path | none on the answer | judged against the old default's spread (SOLVE1) |
 | Contact: held planes, pressure updates | approximation | 0.4 mm, test at 1 mm | contact checks of each curl; the ledger's residual |
@@ -154,7 +158,7 @@ Changing the pressures between solves also changes the potential, and that can a
 
 ## What this page leaves out
 
-- **The physics the energy stands for.** Every law on this page is taken as the chapters before wrote it. Whether those laws match the measured arm is the subject of [How the simulator is checked](trust.md) and [Where the model and the measurements disagree](../accuracy/disagreements.md).
+- **The physics the energy stands for.** Every law on this page is taken as the chapters before wrote it. Whether those laws match the measured arm is the subject of [How the simulator is checked](trust.md) and [Where the model and the measurements disagree](../accuracy/disagreements.md). A change to a law is a change to the model, not to the solver, even when it makes the solver faster: the tendon rounds T26 and T27 cut the curl's iterations by correcting the tendons, and were judged against measured tendon and the owner's decision, not against the spread ([Tendons as bodies](../interfaces/tendon-volumes.md#the-tendons-inside-the-tissue-arms-muscles)).
 - **The skeleton's own solver.** The joints, ligaments and cartilage of [Finding the pose where every force balances](../joints/balance.md) have their own search; this page is about the tissue.
 - **A calibrated band.** The path choices are judged against a spread measured with two or three runs, not with the 6 to 8 that round P20 asked for. So "within the spread" is a judgement, not a test.
 - **The browser's laboratories.** They solve each step by conjugate gradients instead of a factorisation. Their bodies are small, and each laboratory states its own tolerance.
@@ -163,7 +167,7 @@ Changing the pressures between solves also changes the potential, and that can a
 
 - Each time step is turned into one function of the nodes' positions, and its lowest point is found. That rewriting is exact; the stepping rule it comes from is an approximation whose loss the energy ledger books.
 - The forces are the exact derivatives of the energy, and they alone decide where a search stops. Anything that changes only the matrix, the step's length or the starting guess changes the path and not the test.
-- The reduction to free nodes, $E^\mathsf{T} K E$, and the sparse factorisation are exact to rounding: residuals of about 10⁻¹³.
+- The reduction to free nodes, $E^\mathsf{T} K E$, and the sparse factorisation are exact to rounding: residuals of about 10⁻¹³. Skipping the shifts a bound proves too small, and trials without the stiffness, are exact to the bit.
 - The shift, the repaired stiffness, the line search, the extrapolation and the tangent prediction are path choices. They can lead to a different balance of the same test, so they are judged against the default's own spread.
 - The approximations are the stepping rule, the coupling of bone and tissue once a step, the stopping test (10 mN, or 10⁻⁶ J below 1 N) and the contact's held planes and pressure updates (0.4 mm, tested at 1 mm). Each is bounded by a check: the ledger, the work balance, P20's converged path and the curl's contact tests.
 

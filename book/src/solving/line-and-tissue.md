@@ -44,12 +44,16 @@ The laboratory draws the ten muscles that have bodies in one colour and the 21 l
 
 ## Check against the run
 
-The simulator's 2 kg curl, with the line muscles beside the bodies and the bodies at the line muscles' measured sizes, meets its aim. As recorded on 2 December 2026 (tissue round 23, the forearm free to turn and the bodies on remeshed surfaces), the elbow ends 0.02° from 110° and is never more than 1.66° from the wanted path once the move has begun ([When tissue's own inertia matters](inertia.md)). The readings below are those of the recording before it (tissue round 24, 1 December 2026, the forearm held by the skeleton); in the new one the line muscles' moment about the forearm's rotation, −0.14 to +0.51 N·m, is part of its balance instead of a support's load.
+The simulator's 2 kg curl, with the line muscles beside the bodies and the bodies at the line muscles' measured sizes, meets its aim. As recorded on 13 December 2026 (tissue round T27: the forearm free to turn, the bodies on remeshed surfaces, every tendon cube on the law measured in human tendon), the elbow ends 0.03° from 110° and is never more than 1.53° from the wanted path once the move has begun ([The whole arm in three dimensions](../arm/whole-arm-3d.md); `reports/t27-tendon-modulus.md`, section 9).
+
+- **The energy.** The active fibres of the bodies delivered 14.816 J. On the skeleton the tissue did 10.392 J and the line muscles 0.730 J, and the joint's damping took 0.728 J, which leaves the 10.394 J the skeleton gained to 0.0001 J (T27, section 9).
+
+The readings below are older: those of the recording of 1 December 2026 (tissue round 24, the forearm held by the skeleton), which no later round has read again. Since tissue round 23 freed the forearm, the line muscles' moment about the forearm's rotation (−0.14 to +0.51 N·m in that round's recording) is part of its balance instead of a support's load.
 
 - **The wrist.** The wrist is held in the curl, but the controller does not lean on the hold. It keeps the wrist balanced with the muscles that cross it, as a living arm must, and may use the wrist's muscles for the elbow only within that balance. A held wrist then carries little: at most 0.74 N·m of flexion and 0.35 N·m of tilt from the move's start on.
 - **The lines' moment.** Together the 21 gave the elbow between −0.12 and +0.70 N·m from the move's start on, and turned the held forearm by −0.17 to +0.48 N·m (positive toward pronation).
 - **Who gave it.** Most came from flexor carpi radialis, of the medial epicondyle, up to 0.54 N·m. Flexor digitorum superficialis, the one finger flexor that crosses the elbow, gave at most 0.13 N·m, while its two parts and flexor digitorum profundus together carried 95 N halfway through the move to hold the handle. Supinator took up the forearm's turn, up to 0.40 N·m.
-- **The energy.** The active fibres of the bodies delivered 14.30 J; on the skeleton, the tissue did 10.45 J and the line muscles 0.65 J, and the joint's damping took 0.70 J, which leaves the 10.40 J the skeleton gained to 0.0001 J.
+- **The energy, then.** The active fibres of the bodies delivered 14.30 J; on the skeleton, the tissue did 10.45 J and the line muscles 0.65 J, and the joint's damping took 0.70 J, which leaves the 10.40 J the skeleton gained to 0.0001 J.
 
 An earlier run, before pronator teres was given its pooled fibre length of 6.0 cm ([Stage 3](../muscle/whole-arm-1d.md)) and before the passive round, with extensor carpi radialis brevis still a line, gave the lines −0.48 to +1.41 N·m, with that muscle up to 0.41 N·m of it.
 
@@ -94,7 +98,7 @@ A part becomes the default only once its check passes. That curl failed its cont
 - **The forearm's body on the volume's surfaces.** The bodies built on the labelled volume's shared surfaces (an option) are still the elbow's nine: the forearm body is pushed out of the atlas's bodies, not the volume's.
 - **Stretching tendons.** The 21 have rigid tendons, as in the controller's line model.
 - **Their strength from their bodies.** Their peak forces are the line model's, not the bodies' rule of volume.
-- **Their own joints.** In the tissue curl only the elbow moves; the lines' moments about the wrist and the grasp are carried by held joints. The forearm's turn is held still in the skeleton the tissue moves on, but since tissue round 22 the controller balances it: the muscles that turn the forearm must supply its moment, as Naito's people's did, where before a support did ([Many muscles, one joint](../muscle/load-sharing.md)).
+- **Their own joints.** In the tissue curl the elbow moves, and since tissue round 23 the forearm's turn is free as well; the lines' moments about the wrist and the grasp are carried by held joints. Since tissue round 22 the controller balances the forearm's turn: the muscles that turn the forearm must supply its moment, as Naito's people's did, where before a support did ([Many muscles, one joint](../muscle/load-sharing.md)).
 
 ## Summary
 

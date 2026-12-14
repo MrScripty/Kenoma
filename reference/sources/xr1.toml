@@ -1,0 +1,64 @@
+# Lane XR1 (2026-12-14): what Kenoma's solver and the owner's Rheon fluid solver can learn from each other
+# (docs/plans/accurate-arm-baseline/reports/xr1-rheon-cross-study.md). A study lane: no model value comes
+# from any source here. They back proposals for later rounds. Already registered and used:
+# burman2010-ghost, badia2018-aggregated-unfitted, badia2022-ghost-aggregation, de-prenter-2017,
+# vanek-mandel-brezina-1996, zhu2010-multigrid, carson-higham-2018, nocedal-wright-2006, teran2005,
+# thacker-2004, mcadams2011-skinning. Format: see reference/sources/README.md.
+
+[mcadams2010-multigrid]
+citation = "McAdams A, Sifakis E, Teran J (2010). A parallel multigrid Poisson solver for fluids simulation on large grids. Eurographics/ACM SIGGRAPH Symposium on Computer Animation 2010 (M Otaduy, Z Popovic, eds.)."
+url = "https://www.math.ucdavis.edu/~jteran/papers/MST10.pdf"
+read = "abstract"
+verified = "2026-12-14"
+licence = "Eurographics Association copyright; author-posted copy"
+licence_class = "closed"
+notes = "XR1: abstract, introduction and related work read (pages 1-2 of the author's PDF). 'Our approach employs a multigrid cycle as a preconditioner for the conjugate gradient method, which enables the use of a lightweight, purely geometric multigrid scheme while drastically improving convergence and robustness on irregular domains'; cites earlier work showing 'that using multigrid as a preconditioner to CG rather than a stand-alone solver can alleviate instability issues on some problems'. Rheon's book cites it as its G4. Used for the proposal that a multigrid be tried only as a preconditioner with a tight true-residual test; no rate or timing taken."
+
+[johansen-colella-1998]
+citation = "Johansen H, Colella P (1998). A Cartesian grid embedded boundary method for Poisson's equation on irregular domains. Journal of Computational Physics 147(1):60-85."
+doi = "10.1006/jcph.1998.5965"
+url = "https://www.osti.gov/biblio/320965"
+read = "registry"
+verified = "2026-12-14"
+licence = "Elsevier copyright"
+licence_class = "closed"
+notes = "XR1: bibliographic record and abstract-level descriptions only (OSTI record; the publisher page did not load). A finite-volume embedded-boundary discretisation on a regular Cartesian grid with cell-centred unknowns, including cells whose centres lie outside the domain. Rheon's cut-cell projection cites it as the source of its integrated (aperture- and volume-weighted) finite-volume balance. Context for why small cut cells limit Rheon's explicit steps but not its operator; nothing taken."
+
+[muller-kummer-oberlack-2013]
+citation = "Mueller B, Kummer F, Oberlack M (2013). Highly accurate surface and volume integration on implicit domains by means of moment-fitting. International Journal for Numerical Methods in Engineering 96(8):512-528."
+doi = "10.1002/nme.4569"
+url = "https://zendy.io/title/10.1002/nme.4569"
+read = "registry"
+verified = "2026-12-14"
+licence = "Wiley copyright"
+licence_class = "closed"
+notes = "XR1: bibliographic record and abstract only (the publisher returned 403). Quadrature weights on a cut cell are found from a small linear system, a simplified form of the moment-fitting equations, so that the rule integrates a set of functions exactly over the cut part; shown on quadrilateral, triangular and hexahedral grids. A lead for fitting the cut cubes' Gauss-point shares to exact first moments (proposal K3); nothing taken."
+
+[hoefler-belli-2015]
+citation = "Hoefler T, Belli R (2015). Scientific benchmarking of parallel computing systems: twelve ways to tell the masses when reporting performance results. SC '15: Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis."
+doi = "10.1145/2807591.2807644"
+url = "https://htor.inf.ethz.ch/publications/img/hoefler-scientific-benchmarking.pdf"
+read = "abstract"
+verified = "2026-12-14"
+licence = "ACM copyright; author-posted copy"
+licence_class = "closed"
+notes = "XR1: first page read (abstract and introduction). A survey of 120 papers found it 'often unclear if reported improvements are deterministic or observed by chance'; the authors propose 'statistically sound analysis and reporting techniques and simple guidelines for experimental design'. Their Figure 1 shows 50 runs of one benchmark varying by up to 20 %, summarised by median and confidence interval rather than one number. Backs the timing-protocol proposal (K4); the twelve rules themselves were not read."
+
+[hairer-norsett-wanner-1993]
+citation = "Hairer E, Norsett SP, Wanner G (1993). Solving Ordinary Differential Equations I: Nonstiff Problems. 2nd revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin."
+doi = "10.1007/978-3-540-78862-1"
+url = "https://link.springer.com/book/9783540566700"
+read = "registry"
+verified = "2026-12-14"
+licence = "Springer copyright"
+licence_class = "closed"
+notes = "XR1: publisher record only. The standard text on step-size control, including the estimate of a step's local error from one step against two half steps (Richardson extrapolation), the method Rheon's adaptive cut-cell controller uses. Backs proposal K5 together with thacker-2004; nothing taken."
+
+[nvidia-compute-sanitizer-2026]
+citation = "NVIDIA (2026). Compute Sanitizer User Manual, v2026.4.0."
+url = "https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html"
+read = "abstract"
+verified = "2026-12-14"
+licence = "NVIDIA documentation"
+licence_class = "closed"
+notes = "XR1: the tools overview of the manual read. Four tools: memcheck (out-of-bounds and misaligned global, local and shared accesses, hardware exceptions, API errors, leaks), racecheck (shared-memory write-after-write, write-after-read and read-after-write hazards), initcheck (reads of uninitialised global memory) and synccheck (invalid use of __syncthreads and __syncwarp, such as divergent threads at a barrier). Whether it instruments kernels compiled at run time by NVRTC was not found in the part read; to be checked by running it (proposal K1). Rheon ran memcheck, racecheck and synccheck on its CUDA cut-cell and multigrid kernels."

@@ -36,6 +36,8 @@
 
 **Conjugate gradients** — an iterative method for linear equations with a symmetric positive definite matrix, in which each step goes along the residual corrected by a share of the previous direction, so that the directions are conjugate.
 
+**Consistency check** — a diagnostic that compares, along a Newton step, the assembled forces with the slope of the energy and the stiffness with the slope of the forces, part by part and brick by brick. It finds where the energy is far from what the stiffness predicts (`KENOMA_CONSISTENCY`).
+
 **Covering pattern** — on the CUDA back end, a sparse pattern laid out to include the blocks of earlier matrices as well as the present one's, so that one analysis serves every later matrix it covers, the missing entries stored as zeros.
 
 **CUDA** — NVIDIA's platform for running general computations on its graphics cards; the simulator's second back end uses it.
@@ -64,6 +66,8 @@
 
 **Error (of a guess)** — the guess at the solution of a set of equations less the true solution. An iterative method sees only the residual, but the error decides how fast it finishes.
 
+**Event (on a graphics card)** — a timestamp the card writes when its queue of work reaches it; two events around a kernel give that kernel's own time on the card.
+
 **Exact rewriting** — a change in how the solver computes something that gives the same answer to the rounding of the arithmetic, such as the reduction to free nodes or a different elimination order.
 
 **Factorisation** — an elimination carried out once and kept, so that the same matrix can be solved with again for little further work.
@@ -84,6 +88,8 @@
 
 **Geometric multigrid** — a multigrid that builds its coarse levels from coarser bricks, as an algebraic multigrid does not.
 
+**Ghost penalty** — a penalty on the jump of the deformation's gradient across the faces of cubes that a body's surface cuts. With a lattice that does not follow the body, it keeps nearly empty cubes from leaving nodes with almost no stiffness. Not yet tried on the arm.
+
 **Green strain** — $\tfrac12(F^\mathsf{T}F - I)$ for deformation gradient $F$: a measure of stretch in every direction that is zero in the reference shape and unchanged by a rigid rotation.
 
 **Host** — in graphics programming, the computer's processor and main memory, as against the device.
@@ -91,6 +97,10 @@
 **Incremental potential** — the quantity whose least value is one time step's answer when the tissue has mass: stored energy, less the loads' work, plus $\tfrac12 c\,(x - \hat x)^\mathsf{T} M (x - \hat x)$.
 
 **Inexact Newton** — Newton's method with each step's linear equations solved only until their residual is a chosen fraction of the unbalanced force.
+
+**Interleaved pairs** — a way of timing a change on a shared machine: the code before and the code after are run in turn, several times each, so that a change in the machine's load falls on both sides alike. The median ratio of the pairs is quoted.
+
+**Item (of the solver)** — one named setting in the tissue solver's list, such as `predict-carry` or `shift-certify`. The defaults are a fixed list; a run may add items, or drop one by naming it with a minus sign.
 
 **Jacobian** — the table whose entry in row *i* and column *j* is the rate at which the rate of change of state *i* changes when state *j* is nudged.
 
@@ -134,6 +144,8 @@
 
 **Newmark family** — the family of stepping rules for bodies with mass that goes back to Newmark in 1959; the trapezoidal rule and the Bossak rule belong to it.
 
+**Nonlinear elimination** — solving a small part of a nonlinear system on its own at every trial of the outer search, so that the outer search sees that part already balanced.
+
 **Path choice** — a part of the solver that changes the route a search takes to a balance (its matrix, its step lengths, its starting guess) but not the test the balance must pass.
 
 **Pattern (of a sparse matrix)** — which entries of the matrix are not zero; contact changes it when a point starts pressing on another body.
@@ -157,6 +169,8 @@
 **Rate of convergence (of a cycle)** — the fraction of the residual one cycle of an iteration leaves.
 
 **Rayleigh damping** — damping in proportion to a body's mass and stiffness matrices; its mass part brakes rigid motion, so the simulator does not use it.
+
+**Rayleigh quotient** — $x^\mathsf{T} K x / x^\mathsf{T} x$ for a vector $x$. It is never below the lowest eigenvalue of the symmetric matrix $K$, so any vector gives an upper bound on that eigenvalue.
 
 **Refinement (iterative)** — improving a solution by solving again for the part of the right-hand side it misses, measured with the accurate matrix; with a 32-bit factor it is guaranteed to converge only while the condition number is below about 10⁸.
 
