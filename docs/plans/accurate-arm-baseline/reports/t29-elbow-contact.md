@@ -88,6 +88,16 @@ Each job builds the whole arm without the named contact (and its law) from the s
 | Measured flexion moment arm | `murray2000` peak 17 ± 3 mm; `ettema1998` 10.5–37.4 mm at 70–120° (three arms, always flexing) | | | |
 
   Alone, pronator teres turns the elbow the wrong way (issue I38) under either rule: its belly presses on the forearm's bones and the bones take an extending moment (contact −0.5 to −3.9 N·m). Bound at its surface it extends a third as much. **(judgement)** What is left of I38 is the body's own path over the forearm's bones (no ulnar head is built; "humeral head only"), not its origin; it is not solved here.
+- **Brachialis alone** under both rules (TURN, activation 0.592; `turn-brachialis-*.log`):
+
+| Brachialis alone | 90°: moment; pull; lever | 110°: moment; pull; lever | Fibres: median normalised length at 110°; volume beyond 1.2 | Active fibre force at 110° |
+|---|---|---|---|---|
+| 8 mm, whole cubes (200 bound nodes) | 6.46 N·m; 269 N; 24.0 mm | 5.18; 209 N; 24.8 mm | 0.73; **15.5 %** (7 mm from bound nodes, 57° off the line's path) | 319 N |
+| 6 mm, whole cubes (298) | 7.62; 300 N; 25.4 mm | 5.41; 210 N; 25.8 mm | 0.70; 10.7 % | 320 N |
+| 8 mm, fleshy origin at its surface (56) | 5.18; 208 N; 24.8 mm | **3.51; 140 N; 25.1 mm** | 0.67; 0.7 % | 257 N |
+| 6 mm, at its surface (93) | 6.10; 237 N; 25.8 mm | 3.78; 148 N; 25.6 mm | 0.66; 2.8 % | 260 N |
+
+  Its lever does not depend on the rule (24–26 mm, inside `murray2000`'s 26 ± 3 mm): brachialis's lost lever in the arm is pronator teres's doing, not its own origin's. But held at its surface, brachialis alone pulls a third less at 110° (140 against 209 N): its fibres shorten further (median 0.67 against 0.73). Bound through whole cubes, a sixth of its volume next to the bound block is sheared to beyond 1.2 of its fibres' optimal length, at 57° to its line, which a body held at its surface does not show. Neither rule is independent of the cube size within 5 % at 90° (both 16 %); at 110° the surface rule differs by 7 %, whole cubes by 4 %.
 - **(judgement)** The cause is the binding rule for origins, not the contact law: the contact keeps the bodies apart with no overlap (0.00 mm deepest), and pronator teres does lie on brachialis in a real arm (`gray1918`), so leaving out their contact is no fix.
 
 ## 2. Biceps's own short lever (measured, derived)
@@ -107,3 +117,25 @@ The long head of biceps alone (`measure_how_a_body_turns_the_elbow`, `TISSUE_MUS
 - **Not the tendon's path above the elbow.** No forearm bone takes any moment (contact +0.000 N·m), and the tension's lever is the same at every station of the insertion tendon (35.7 mm from station 47 to 56). Brachialis's contact with it takes almost nothing (section 1.3).
 - **It is where the tension enters the bound block.** At 90° the tension crosses station 56, 33 mm from the axis, square to the radius, and enters the proximal side of the 16 bound nodes; their centre is 46 mm out but the line of the pull is 35.7 mm out. Bound at the footprint's surface (3 nodes), the lever is 43.3 mm at 90° and 38.0 mm at 110°, and 41.4 and 36.8 mm on 6 mm cubes: within 2 mm across cube sizes and within `murray2000`'s peak ± 1 SD at 90° (43–51 mm). Whole cubes give 34–36 mm on either size.
 - **But the pull at the surface rule is not converged on 8 mm cubes**: 86.9 N against 133.5 N on 6 mm (whole cubes: 125.7 and 146.8 N). Three nodes hold a tendon of 1.1 cm²; the tendon stretches next to them and the fibres shorten (median normalised length 0.65 against 0.72). So the surface rule fixes the lever and not the pull on 8 mm cubes **(judgement)**; it is a finding for the biceps insertion, not a fix made here.
+
+## 3. The fix behind a switch: fleshy origins held at their surface
+
+**The change (derived from anatomy and tissue round 17's rule).** `BodySettings::bind_reach_origins` (`OriginBinding`; `TISSUE_ORIGIN_REACH=off|fleshy|all` in the measurements; default `off`, the rule before). With `fleshy`, the six muscles whose fibres arise from bone over an area (`FLESHY_ORIGINS`, from `gray1918` pp. 444–452: brachialis, the lateral and medial heads of triceps, pronator teres's humeral head, brachioradialis, ECRL) are bound only at the cube corners within half a cube edge of the footprint's surface (`ENTHESIS_REACH`, as brachialis's insertion since tissue round 17). The tendons of origin (both heads of biceps, the long head of triceps) are bound as before. No number is fitted: the reach is round 17's, and which origins are fleshy is anatomy.
+
+**Why not every origin (`all`, measured).** With every origin held at its surface, biceps's short head is held by a single node (its 0.55 cm² tendon on 8 mm cubes) and the long head's origin by two; a body held at one node is free to spin about it. The whole arm's move to 110° stopped: `NotConverged`, 0.48 N left after 400 iterations at (0.099, 1.307, 0.140) m, at the shoulder end (job `orig110`, 1181 s). A tendon of origin is a tendon bound across its whole section at the enthesis, so binding the cubes that hold it is not the fault there.
+
+### 3.1 At 110°, the curl's hold activations (measured; job `fl110`)
+
+| 110°, settled | Base (whole cubes) | Fleshy origins at their surface | Target |
+|---|---|---|---|
+| All bodies, ×1 | 6.348 N·m | **7.567 N·m** (+1.22) | |
+| Brachialis: moment; pull; lever (derived) | 2.159; 192.0 N; 11.2 mm | 2.984; 124.8 N; **23.9 mm** | 26 ± 3 mm (`murray2000`) |
+| Brachialis fibres: mean normalised length; active capacity | 0.794; 0.568 | 0.668; 0.482 | its line's 0.812 |
+| Pronator teres on brachialis | 173.5 N | **24.2 N** | |
+| Pronator teres's own moment | +0.027 | +0.073 | its line's +0.500 |
+| ECRL; triceps (3 heads) | −0.288; −0.761 | −0.046; −0.962 | |
+| Nearly relaxed (×0.05), all bodies | **−2.078 N·m** | **−0.252 N·m** | within ±0.9 N·m |
+| Nearly relaxed: brachialis's pull; its moment; pronator teres on it | 105.6 N pressing; −1.659; 110.6 N | 6.5 N; +0.093; 3.2 N | |
+
+- **The front of the elbow is fixed at its cause.** Pronator teres no longer props brachialis (24 N against 174 N; nearly relaxed 3 N against 111 N). Brachialis's lever is back to 23.9 mm, inside `murray2000`'s 26 ± 3 mm, and nearly relaxed the arm no longer pushes itself open (−0.25 N·m against −2.08).
+- **But brachialis pulls less** (124.8 against 192.0 N at the same activation), as it does alone (section 1.4): its fibres sit shorter (mean 0.668 against its line's 0.812). The arm gains 1.22 N·m, not the 2.5 N·m the lever alone would give.
