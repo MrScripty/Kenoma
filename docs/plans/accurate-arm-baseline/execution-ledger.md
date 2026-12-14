@@ -5325,3 +5325,12 @@ Report: `reports/t27-tendon-modulus.md`. Branch from `feature/accurate-arm-basel
   - Book: `interfaces/tendon-volumes.md`, `solving/efficiency.md`, `arm/whole-arm-3d.md`, `tissue/muscle-3d.md`, `muscle/load-sharing.md`, and for the re-recorded curl `solving/inertia.md`, `arm/nerves.md` and a note in `arm/bone-bending.md`.
   - Plans: `book-pass-numbers.md` "T27"; roadmap.
   - Sources (`reference/sources/t27.toml`): `smart2017-thesis`, `arefin2015-thesis`, `lizu2015-thesis`, `smart2022-thesis`, `svensson2012`, `haraldsson2005`, `herbert2016`, `abramowitch2010`, `hohmann2019`, `carlson1993`, `lewis1997`, `hansen2006`, `muramatsu2001`.
+
+## 2026-12-14 — Book lane W11: the solver and tendon rounds since W10 made one story
+
+Report: `reports/book-w11.md`. Branch from `feature/accurate-arm-baseline` at `8058ec98` (T27). Writing only; no model code, test, proof or simulation; one read-only helper checked the quoted numbers.
+- **Solver chapters:** `efficiency.md` restructured (what is on today and its switches; SOLVE3 → T26 → T27 in order; three dated time profiles; the honest summary as of 13 December: GPU7's 4.3× the last whole curl on both back ends, 124 ms an iteration on a quiet machine, ten times not reached); `back-ends.md` (what runs where as of GPU9/T27, a full `KENOMA_CUDA_*` table, the bottleneck round by round, SOLVE3/T26/T27's counts); `equations-to-code.md` (`shift-certify` and stiffness-free trials as exact rewritings).
+- **Superseded quotes removed:** the stress cap as an open question, the force-scaled tendon law as current, GPU5's bottleneck as current, T23/T24 curl figures as current (line-and-tissue, disagreements, limits); OM11's still-to-do items in trust, whole-arm-1d and disagreements.
+- **Glossary:** ten terms. **T28's chapters:** five fixes listed in the report for the lead, not edited.
+- **Checks:** `sources.py check` 2,705 ok; `./book/build.sh` under the lock, the base's three warnings; labcheck 113, 0 failed.
+- **Records:** `book-pass-numbers.md` "W11".
