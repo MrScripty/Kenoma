@@ -319,6 +319,18 @@ pub struct TieReaction {
     pub largest_separation: f64,
 }
 
+/// One term's force on one node ([`CoupledTissue::term_node_forces`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct TermNodeForce {
+    pub term: String,
+    pub body: usize,
+    /// The node, in the body's own numbering.
+    pub node: usize,
+    pub position: Vector3<f64>,
+    pub force: Vector3<f64>,
+    pub bound: bool,
+}
+
 /// One term's share of what turns a body about an axis
 /// ([`CoupledTissue::term_moments`]).
 #[derive(Clone, Debug, PartialEq)]
@@ -1733,6 +1745,61 @@ impl CoupledTissue {
     /// apply (zero net moment for a body whose energy does not change as
     /// it turns). Over a body in balance the entries sum to zero.
     pub fn term_moments(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        activations: &[Vec<f64>],
+        point: &Vector3<f64>,
+        axis: &Vector3<f64>,
+    ) -> Result<Vec<Vec<TermMoment>>, CoupledError> {
+        self.term_moments_inner(skeleton, q, activations, point, axis)
+    }
+
+    /// A diagnostic (tissue round T29): the force each term whose name
+    /// contains `wanted` ([`Self::term_moments`]'s names) applies to each
+    /// node it reaches, in the current shape with the skeleton in pose `q`
+    /// and the fibres held still, with the node's place and whether it is
+    /// bound.
+    pub fn term_node_forces(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        activations: &[Vec<f64>],
+        wanted: &str,
+    ) -> Result<Vec<TermNodeForce>, CoupledError> {
+        self.check_activations(activations)?;
+        let kinematics = skeleton.kinematics(q)?;
+        let mut found = Vec::new();
+        for group in &self.groups {
+            let terms = self.terms(group, &kinematics)?;
+            let system = self.system_named(group, &terms, None, activations, None, true);
+            let (_, parts) = system.term_forces(&group.x)?;
+            for (name, forces) in parts.iter().filter(|(name, _)| name.contains(wanted)) {
+                for (slot, &body) in group.bodies.iter().enumerate() {
+                    let from = group.offsets[slot];
+                    for node in 0..self.bodies[body].solid.node_count() {
+                        let force = forces[from + node];
+                        if force.norm() > 0.0 {
+                            found.push(TermNodeForce {
+                                term: name.clone(),
+                                body,
+                                node,
+                                position: group.x[from + node],
+                                force,
+                                bound: self.bodies[body]
+                                    .attachments
+                                    .iter()
+                                    .any(|a| a.node == node),
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        Ok(found)
+    }
+
+    fn term_moments_inner(
         &self,
         skeleton: &Multibody,
         q: &DVector<f64>,

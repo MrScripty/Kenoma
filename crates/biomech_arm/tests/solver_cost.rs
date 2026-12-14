@@ -596,6 +596,41 @@ fn print_term_moments(label: &str, elbow: &TissueElbow) -> TestResult {
             }
         }
     }
+    // `SOLVER_SAMPLE_NODES=body 4 against body 2` (a term's name as the
+    // tissue gives it, by body numbers): each node that term pushes with
+    // over half a newton, where it is (in the world, and its distance from
+    // the elbow's axis) and whether it is bound.
+    if let Ok(wanted) = std::env::var("SOLVER_SAMPLE_NODES") {
+        let (point, axis) = elbow.elbow_axis_now()?;
+        for wanted in wanted.split(',') {
+            for found in elbow.term_node_forces_now(wanted.trim())? {
+                if found.force.norm() < 0.5 {
+                    continue;
+                }
+                let offset = found.position - point;
+                let radial = offset - axis * offset.dot(&axis);
+                println!(
+                    "node {label} {} | {} node {}{} | at ({:.1}, {:.1}, {:.1}) mm, {:.1} mm from \
+                     the axis, {:+.1} mm along it | force {:.2} N ({:+.2}, {:+.2}, {:+.2}) | \
+                     moment {:+.4} N·m",
+                    named(&found.term),
+                    name_of(found.body),
+                    found.node,
+                    if found.bound { " (bound)" } else { "" },
+                    found.position.x * 1e3,
+                    found.position.y * 1e3,
+                    found.position.z * 1e3,
+                    radial.norm() * 1e3,
+                    offset.dot(&axis) * 1e3,
+                    found.force.norm(),
+                    found.force.x,
+                    found.force.y,
+                    found.force.z,
+                    offset.cross(&found.force).dot(&axis),
+                );
+            }
+        }
+    }
     if let Some(load) = &elbow.load {
         for (index, body) in load.bodies.iter().enumerate() {
             for reaction in &body.bodies {

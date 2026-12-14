@@ -1,0 +1,11 @@
+# Tissue round T29, batch 2: the whole arm at 110° as base110, with one
+# contact (or the fascia, or the filler) left out from the build on, to
+# separate what takes brachialis's lever (base110's term table: pronator
+# teres presses on brachialis with 173.5 N, brachialis and brachioradialis
+# 59.3 + 21.4 N, biceps long on brachialis 25.1 N).
+# LABEL SAMPLE SETTLE SCALES LAW [EXTRA]
+dPT move:110:1.70 12:0.05 0.05 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1 SOLVER_DROP_PAIRS=brachialis+pronator_teres
+dBR move:110:1.70 12:0.05 0.05 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1 SOLVER_DROP_PAIRS=brachialis+brachioradialis
+dBIC move:110:1.70 12:0.05 0.05 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1 SOLVER_DROP_PAIRS=brachialis+biceps_long,brachialis+biceps_short
+fasc0 move:110:1.70 12:0.05 0.05 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1 TISSUE_FASCIA=none
+fill0 move:110:1.70 12:0.05 0.05 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1 TISSUE_FILLER=off
