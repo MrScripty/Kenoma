@@ -175,3 +175,28 @@ The long head of biceps alone (`measure_how_a_body_turns_the_elbow`, `TISSUE_MUS
 - **With exact fills the switch passes Murray**, where F1's exact run stalled at 120° with the long head 7.97 mm inside the medial head. At 120° the deepest overlap between the heads is 0.39 mm (sampled 0.30 mm) and the hold balances, in 20,418 iterations (sampled 11,871). **(judgement) The back of the elbow had the same cause as the front**: the medial head was bound at 186 nodes, most of its thickness over the distal humerus, so the long head pressed into a rigid block; held at its surface (33 nodes) it gives way.
 - **Sampled, the switch passes Murray** and moves the whole triceps's lever by at most 0.3 mm from the control. Iterations at 120°: 11,871 with the switch against the control's 12,033 (exact with the switch 20,418); at 90° 2,793 against 3,273. Wall times (1635 s against 1513 s) are not compared: the machine was shared.
 - In all three runs the medial head's own lever shrinks as the elbow closes (−18.7 mm at 30°, −9 to −10 at 90°, −3.0 to −4.7 at 120°), and at 120° it pulls 282–358 N where its line pulls 147 N. That is the same with either binding, so it is not this round's change; it is noted for the triceps.
+
+## 5. The 12-step A/B pairs for exact fills, with the switch (measured)
+
+Murray passes under both fills with the switch, so the brief's pairs were run: `tools/research/t29/pairs.sh cuda` (F1's pattern), the curl's setup and 12 steps with `TISSUE_ORIGIN_REACH=fleshy`, B = sampled fills (the default), A = exact, B A B A B A, the same binary (`solver_cost-d`), on the card, each capped, state files dumped; tables by `pairs_table.py`. 14 December from 15:35. **The machine was heavily loaded by other work (load 18–48)**, so the times say nothing.
+
+| Run | Iterations | Trials | Assemblies | Factorisations | Shifted tried / failed | 12 steps | Whole run | Step 12 |
+|---|---|---|---|---|---|---|---|---|
+| 1B | 486 | 1087 | 545 | 830 | 737 / 286 | 107.3 s | 237.1 s | 18.915822°, 4.237795 N·m |
+| 1A | 656 | 1352 | 719 | 1151 | 1087 / 448 | 208.2 s | 345.9 s | 18.919317°, 4.233668 N·m |
+| 2B | 486 | 1087 | 545 | 830 | 737 / 286 | 153.1 s | 303.9 s | as 1B |
+| 2A | 656 | 1352 | 719 | 1151 | 1087 / 448 | 133.9 s | 267.2 s | as 1A |
+| 3B | 486 | 1087 | 545 | 830 | 737 / 286 | 179.3 s | 306.8 s | as 1B |
+| 3A | 656 | 1352 | 719 | 1151 | 1087 / 448 | 120.2 s | 313.1 s | as 1A |
+
+| Pair | Iterations A/B | Trials A/B | Factorisations A/B | 12 steps A/B | Whole run A/B |
+|---|---|---|---|---|---|
+| 1 | 1.350 | 1.244 | 1.387 | 1.940 | 1.459 |
+| 2 | 1.350 | 1.244 | 1.387 | 0.875 | 0.879 |
+| 3 | 1.350 | 1.244 | 1.387 | 0.670 | 1.021 |
+| median | 1.350 | 1.244 | 1.387 | (0.875) | (1.021) |
+
+- **Deterministic:** each side gave the same counts in every pair, and its 28 state files were the same byte for byte (1A = 2A = 3A, 1B = 2B = 3B).
+- **With the switch, exact fills cost more on the 12 steps**: 1.350 of the iterations, 1.244 of the trials, 1.387 of the factorisations. Without it (F1 §3, the card) they cost less: 0.838, 0.652, 1.014. The setup's first balance takes 290 iterations exact against 385 sampled; the turn to 20° 371 against 328.
+- **The switch on its own, sampled fills** (against F1's B, the same code with whole cubes: 525 iterations, 1,264 trials, 845 factorisations, step 12 at 18.922278°, 4.106795 N·m): 486, 1,087 and 830 (0.926, 0.860, 0.982), step 12 at 18.915822° and 4.237795 N·m (+0.131 N·m). Not the same binary's like-for-like run; F1's B reproduced T27's counts exactly, as base110 here reproduced T28's.
+- **Exact against sampled with the switch, step 12:** +0.0035°, −0.004 N·m.
