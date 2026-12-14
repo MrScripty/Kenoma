@@ -743,6 +743,74 @@ impl TissueElbow {
         Ok((forces[self.elbow_index], pulls))
     }
 
+    /// Tissue round T28: each body's own share of the bodies' elbow moment in
+    /// the last balance (through its attachments and its contact with the
+    /// bones; [`biomech::tissue::coupled::BodyLoad::link_forces`]), in
+    /// newton-metres; empty before the first balance.
+    pub fn body_moments_now(&self) -> Result<Vec<f64>, ElbowError> {
+        let Some(load) = &self.load else {
+            return Ok(Vec::new());
+        };
+        let pose = self.pose();
+        load.bodies
+            .iter()
+            .map(|body| {
+                let forces = self
+                    .skeleton()
+                    .generalized_force(&pose, &body.link_forces)
+                    .map_err(CoupledError::from)?;
+                Ok(forces[self.elbow_index])
+            })
+            .collect()
+    }
+
+    /// Tissue round T28: each body's fibres in its present shape, beside its
+    /// line muscle's: the volume-weighted mean over the body's muscle cubes
+    /// of the normalised fibre length and of the active stress at full
+    /// activation as a share of the peak stress (`cos α f_L`, still), and the
+    /// line muscle's normalised fibre length and elbow moment arm (metres)
+    /// in the same state.
+    pub fn fibre_lengths_now(&self) -> Result<Vec<[f64; 4]>, ElbowError> {
+        let line = self.line_activations(&self.activations);
+        let state = self.model.pack(&self.pose(), &self.speeds(), &line, &[])?;
+        let evaluation = self.model.evaluate(&state, &line)?;
+        let point_volume = self.bodies.settings.spacing.powi(3) / 8.0;
+        let mut out = Vec::with_capacity(self.bodies.bodies.len());
+        for (index, info) in self.bodies.bodies.iter().enumerate() {
+            let report = &evaluation.muscles[info.line.index];
+            let (line_length, arm) = (
+                report.state.norm_fiber_length,
+                report.moment_arms[self.elbow_index],
+            );
+            let Some(body) = self.bodies.tissue.body(index) else {
+                out.push([f64::NAN, f64::NAN, line_length, arm]);
+                continue;
+            };
+            let history = body
+                .solid
+                .fibre_history(self.bodies.tissue.positions(index), 1.0)?;
+            let (mut volume, mut length, mut capacity) = (0.0, 0.0, 0.0);
+            for (cube, points) in history.stretches().iter().enumerate() {
+                let (Some(Some(law)), Region::Muscle) = (info.fibres.get(cube), info.regions[cube])
+                else {
+                    continue;
+                };
+                let weight = body.solid.weight(cube) * point_volume;
+                for (point, share) in body.solid.point_shares(cube).iter().enumerate() {
+                    let stretch = points[point];
+                    let v = weight * share;
+                    volume += v;
+                    length += v * law.norm_length(stretch);
+                    capacity += v
+                        * (law.response(stretch, 1.0).stress - law.response(stretch, 0.0).stress)
+                        / law.peak_stress();
+                }
+            }
+            out.push([length / volume, capacity / volume, line_length, arm]);
+        }
+        Ok(out)
+    }
+
     /// Gives the bodies their own mass, with weight, inertia or both as
     /// `options` say, and takes the same mass off the skeleton's segments
     /// ([`crate::tissue_mass`]): with inertia the elbow is moved by the

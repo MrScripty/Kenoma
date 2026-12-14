@@ -47,7 +47,7 @@ The bodies turn the elbow with much less moment than their line stand-ins would 
 About the forearm, tissue round 25 read each body's lever on its own: its moment about the turn per newton of pull, with the body pulling alone.
 - **At Ettema's three forearm angles** (30° either way of mid-turn, the elbow at 85°), the bodies of biceps, brachioradialis and pronator teres lie inside, or within 2.5 mm of, the three measured arms, as their lines do ([Ettema et al. 1998](../appendix/sources.md#ettema1998)).
 - **Extensor carpi radialis longus** is the exception. Its body turns the palm up by 3 to 4 mm, where its line and Ettema's two significant strings turn it down by about 1.6 mm.
-- **At the curl's own 78° of turn**, the brachioradialis body has 6.7 mm of lever where its line has 10.2 mm. Nobody has measured that muscle there. That difference makes up the whole −0.44 N·m of tissue round 23's curl.
+- **At the curl's own 78° of turn**, the brachioradialis body has 6.7 mm of lever where its line has 10.2 mm. Nobody has measured that muscle there. That difference made up the whole −0.44 N·m of tissue round 23's curl. The present recording (tissue round T27) ends with −0.53 N·m about the turn; it was not broken down by body again.
 
 No measurement of a living arm curling 2 kg exists against which the bodies' moments or stresses can be held.
 

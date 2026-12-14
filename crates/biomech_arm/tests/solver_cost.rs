@@ -331,6 +331,17 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
                  {contact:.4} N·m of theirs",
                 moment - line_moment
             );
+            // Each body's fibres: mean normalised length, mean active share
+            // at full activation, and its line muscle's normalised length.
+            let fibres: Vec<String> = elbow
+                .fibre_lengths_now()?
+                .iter()
+                .map(|[length, capacity, line, arm]| {
+                    format!("{length:.3}/{capacity:.3}/{line:.3}/{:.1}mm", arm * 1e3)
+                })
+                .collect();
+            println!("fibres {label}: {}", fibres.join(" "));
+            println!("moments {label}: {:.4?} N·m", elbow.body_moments_now()?);
             Ok(())
         };
         // `SOLVER_SAMPLE_SETTLE=N:DT` holds each balance still for N more
@@ -432,7 +443,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             Ok(file) => Recording::from_bytes(&std::fs::read(file)?)?,
             Err(_) => Recording::from_bytes(RECORDED_CURL)?,
         };
-        replay(&mut elbow, &recording, from, to, work)?;
+        let stored_before = replay(&mut elbow, &recording, from, to, work)?;
         print_energy(&elbow, stored_before)?;
         return Ok(());
     }
@@ -539,7 +550,7 @@ fn replay(
     from: f64,
     to: f64,
     work: Counts,
-) -> TestResult {
+) -> Result<f64, Box<dyn std::error::Error>> {
     const STEP: f64 = 0.005;
     let names = elbow.coordinate_names();
     let column = |name: &str| recording.header.coordinates.iter().position(|c| c == name);
@@ -561,6 +572,12 @@ fn replay(
         elbow.solves
     );
     let work = report_work(&work, "replay-bring");
+    // The account and the ledger from here: the replayed stretch alone.
+    elbow.account = Default::default();
+    if let Some(ledger) = elbow.bodies.tissue.ledger.as_mut() {
+        ledger.clear();
+    }
+    let stored_before = elbow.stored_energy()?;
     let steps = ((to - from) / STEP).round() as usize;
     let phase = Instant::now();
     for step in 1..=steps {
@@ -608,7 +625,7 @@ fn replay(
         }
         report_work(&work, "replay-hold");
     }
-    Ok(())
+    Ok(stored_before)
 }
 
 /// Tissue round T28: the samples' account of work since the first balance
@@ -620,8 +637,8 @@ fn print_energy(elbow: &TissueElbow, stored_before: f64) -> TestResult {
     let stored = elbow.stored_energy()? - stored_before;
     println!(
         "sample account: the active fibres delivered {:.4} J; the passive structures and \
-         contacts gained {stored:.4} J",
-        elbow.account.fibres
+         contacts gained {stored:.4} J; the bodies did {:.4} J on the skeleton",
+        elbow.account.fibres, elbow.account.on_skeleton
     );
     common::solver::write_ledger(&elbow.bodies.tissue)?;
     Ok(())
