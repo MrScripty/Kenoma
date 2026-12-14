@@ -244,7 +244,20 @@ By exact fill band, the mean difference is:
 
 ## 4. Checks before handing back
 
-CHECKS
+All on 14 December 2026, 45 W, with T28 running on the same machine; cargo `-j 2`, `nice -n 10`, every build under `/tmp/kenoma-build.lock`.
+
+- **Clippy, no features** (`--workspace --all-targets -D warnings`): clean, after two lint fixes in this lane's own files (`exact_fill.rs`'s negated comparison; the census's indexing allowance).
+- **Clippy with `cuda`** (`-p biomech -p biomech_cuda -p biomech_arm -p kenoma_desktop`, `biomech/cuda,biomech/parallel,kenoma_desktop/cuda`, `--all-targets -D warnings`): clean. The dead-code warnings in `system_device.rs` seen in some plain builds (`SPREAD_BANDS`, `SpreadOrder`'s `counts` and `order`, `parts`) are not this lane's and did not fail clippy.
+- **CUDA tests** (measure profile, `biomech/cuda,biomech/parallel`): `biomech` library 365 passed (4 ignored), `tissue_cuda_bricks` 7, `tissue_cuda_contact` 2, `tissue_cuda_outside` 1, `tissue_cuda_transfers` 2, `cholesky` 6, `biomech_cuda` library 4 (1 ignored: the sanitizer control). **0 failed.**
+- **Workspace tests** (measure profile, no `cuda`, `--no-fail-fast`): **1,624 passed, 82 failed, 163 ignored**.
+  - T27's base had 1,622 / 82 / 162; the extra passes and the extra ignored test are this lane's.
+  - The 82 failures are in 26 test binaries, all among the base's known failures (`tissue_belly`, `biomech_arm`'s library and its atlas, carpus, elbow, shoulder, hand, grasp and nerve tests, three `biomech_labs` tests). None is in a file this lane changed; the audit's and the exact fills' unit tests pass.
+  - **Not compared name by name:** the base's list (`target/t27/ws-off.log.failed`) went with T27's worktree. This run's names: `target/v1/ws.failed`.
+- **`arm_builder --check`:** passed. (`--volume --check` not run: no volume output changed.)
+- **`python3 tools/book/sources.py check`:** 2,733 sources ok, after merging the base at `37e2e378`.
+- **`./book/build.sh`** under the lock, before and after the merge: the base's three warnings (mdbook-katex's version, `<run>` in `appendix/sources.md`, the search index's size).
+- **`node tools/labcheck/labcheck.mjs`:** 113 laboratories, 0 failed (before the merge; the merge brought no laboratory).
+- **Merge:** `feature/accurate-arm-baseline` at `37e2e378` (R55, documents and data only), without conflict.
 
 ## 5. Files
 
