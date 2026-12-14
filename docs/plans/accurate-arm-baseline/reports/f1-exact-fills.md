@@ -8,7 +8,12 @@ Lane F1 ran on 14 December 2026, on branch `worktree-agent-a55df3e423f4f318f` fr
 
 ## Summary
 
-PLACEHOLDER
+- **Built:** exact clipped fills and exact eighths are the arm's default (`CubeFill::Exact`); `TISSUE_FILL=sampled` restores the samples. The 0.02 floor stays; exactly empty cubes are no longer kept (§2.1).
+- **Lattices:** 4,641 → 4,614 cubes, 718.09 → 712.46 cm³; 695 cubes below the floor adding 4.37 cm³ (§2.2).
+- **T26's 1,045.8 cm³ and 5.11 cm³** came from the first census's `spacing³` at 8 mm applied to ECRB's 3 mm cubes; corrected in T26's report (§2.3).
+- **Solver (counts):** CPU iterations 0.871, trials 0.746, factorisations 1.004; card 0.838, 0.652, 1.014. Deterministic on both (§3).
+- **Measured tests:** Ettema, pennation and the single-body pulls and moments pass. **Murray fails**: the triceps' hold at 120° does not balance (25.4 N left after 400 iterations); the sampled control passes (§4).
+- **Not done:** the curl, the comparison with T27 and R55, and the curl's book numbers, pending the lead (§5, §6).
 
 ## 1. What was built
 
@@ -119,6 +124,59 @@ B = the sampled fills (`TISSUE_FILL=sampled`, the rule before), A = the exact fi
 - **Time (secondary):** the 12 steps took a median 0.91 of the time, the whole run 0.95. The card had other users throughout: T28's `solver_cost` (0.9–1.0 GB) in 3 of the 12 snapshots and a 33 MiB Python process in all; the load ran 4.5–22.
 - **The answer moves.** Step 12 moves by −0.017° and **−0.104 N·m (−2.5 %)**. The bodies hold 0.79 % less tissue, and the thin flexors, whose fills were most overstated, lose most (section 2.2), so they pull a little less for the same activation. **(judgement)** This is a change of the model, as XR1 and V1 expected, judged by the measured tests (section 4) and the re-recorded curl (section 5).
 
-PLACEHOLDER-CPU
+**On the CPU** (`--features biomech/parallel`, `KENOMA_SOLVER=cpu`), 14 December from 05:16:
 
-PLACEHOLDER-REST
+| Run | Load | Iterations | Trials | Assemblies | Factorisations | Shifted tried / failed | 12 steps | Whole run | Step 12 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1B | 6.86–6.43 | 449 | 923 | 513 | 746 | 651 / 212 | 214.3 s | 489.3 s | 18.921242°, 4.091594 N·m |
+| 1A | 6.43–7.51 | 391 | 689 | 462 | 749 | 645 / 270 | 204.1 s | 558.5 s | 18.905199°, 4.010725 N·m |
+| 2B | 7.51–4.96 | 449 | 923 | 513 | 746 | 651 / 212 | 202.2 s | 497.3 s | 18.921242°, 4.091594 N·m |
+| 2A | 4.96–23.55 | 391 | 689 | 462 | 749 | 645 / 270 | 433.0 s | 736.2 s | 18.905199°, 4.010725 N·m |
+| 3B | 23.55–19.54 | 449 | 923 | 513 | 746 | 651 / 212 | 280.9 s | 592.2 s | 18.921242°, 4.091594 N·m |
+| 3A | 19.54–4.37 | 391 | 689 | 462 | 749 | 645 / 270 | 177.2 s | 429.0 s | 18.905199°, 4.010725 N·m |
+
+| Pair | Iterations A/B | Trials A/B | Factorisations A/B | 12 steps A/B | Whole run A/B |
+|---|---|---|---|---|---|
+| 1 | 0.871 | 0.746 | 1.004 | 0.952 | 1.141 |
+| 2 | 0.871 | 0.746 | 1.004 | 2.141 | 1.480 |
+| 3 | 0.871 | 0.746 | 1.004 | 0.631 | 0.724 |
+| median | 0.871 | 0.746 | 1.004 | 0.952 | 1.141 |
+
+- **Deterministic** as on the card: the same counts in every pair, the 28 state files the same byte for byte within each side.
+- **B reproduces the base**: 449 iterations, 923 trials, 746 factorisations, T27's CPU default.
+- **The 12 steps with exact fills:** **0.871 of the iterations** (391 against 449), **0.746 of the trials** (689 against 923), and the same factorisations (749 against 746).
+- **The setup:** first balance 305 against 293 iterations; the turn to 20° 352 against 345.
+- **Time (secondary):** no conclusion. The load ran from 4.4 to 23.6 (another repository's builds and T28's runs), and pair 2's A run took twice its B's under a load that rose to 23.6. Medians 0.95 (12 steps) and 1.14 (whole run). Another repository's `headless` program was on the card in 3 of 12 snapshots.
+- **The two back ends with exact fills** differ at step 12 by 0.0003° and 0.008 N·m (CPU 18.905199°, 4.010725 N·m; card 18.904888°, 4.002952 N·m), against 0.001° and 0.015 N·m with the samples. The moment moves by −0.081 N·m on the CPU and −0.104 N·m on the card.
+
+**(judgement)** The exact fills cost no more: fewer iterations and trials on both back ends, the same factorisations. The answer moves by about 2 % of the moment, the size the bodies' lost volume and the moved tendon cubes lead one to expect.
+
+## 4. The measured tests (measured)
+
+CPU, measure profile, the saved binary `target/f1/bin/tissue_muscles-cpu`, `nice -n 10`, 14 December 06:11–07:16. The base column is T27's measured-law column (sampled fills); Murray was also rerun here with `TISSUE_FILL=sampled` as the control.
+
+| Test | Exact fills | Base (sampled) | Result |
+|---|---|---|---|
+| Ettema, ECRB lever at 60°, 85°, 110° | +4.2, +4.9, +4.7 mm | 4.2, 4.9, 4.7 mm | **passes**, unchanged |
+| Pennation and shape (brachialis, biceps long) | fibre angles within their windows | — | **passes** |
+| Beside the line muscles: brachialis pull at 90°, 110° | 354.6 N, 274.0 N | 350.8, 276.2 N | **passes** |
+| Beside: biceps long pull at 90°, 110° | 175.6 N, 136.1 N | 162.8, 115.3 N | **passes** (+8 %, +18 %) |
+| Beside: moments (brachialis 90°, 110°; biceps long 90°, 110°) | 8.51, 6.83, 6.28, 4.00 N·m | 8.43, 6.90, 5.81, 3.37 N·m | **passes** |
+| **Murray, triceps over 30°–120°** | 23.4, 23.1, 21.7, 19.6, 17.6 mm to 90°; **then fails** | 23.4, 23.1, 21.7, 19.7, 17.5, 14.3 mm (control rerun: passes, 633 s) | **FAILS** |
+
+**The Murray failure.** With exact fills the three heads reach 120° but the hold there does not balance: `held at 120.0°: the bodies [0, 1, 2] did not reach equilibrium: 400 iterations left 25.38 N unbalanced, most at (0.0552, 1.0610, 0.1997) m` after 2,390 s (the sampled control: 633 s, passes). Every lever up to 90° agrees with the sampled run to 0.1 mm, all inside Fig. 5's band.
+
+A diagnostic (`TISSUE_ANGLES=120`, turning straight from the atlas pose) **does** balance at 120°: lever 13.8 mm (sampled 14.3; Fig. 5's nine arms 10.7 to 19.0 mm), 17,445 iterations against the sampled run's 12,033, deepest in bone 0.85 mm against 0.39. (That run fails only the peak assertion, as any one-angle run must.) So the value is inside the measured band; what fails is the solve on the path 90° → 120° and its hold, which needed more iterations everywhere at the deep angle.
+
+The triceps' lattices barely change (census: long 538 → 535 cubes, lateral 515 → 514, medial 318 → 318; whole cubes 85/83/18 → 86/83/18). Which cube carries the 25 N, and why the hold stalls, is **not yet found**.
+
+**(judgement)** This is a measured test failing under the new default. Under the brief, the default change and the curl wait for the lead. Nothing was loosened and no window was re-pinned.
+
+## 5. The curl: not run
+
+The one approved CPU curl was **not** started, because §4's measured test fails under exact fills. `models/arm/recordings/elbow-curl.kenrun` is unchanged (T27's). The chapters that quote the curl (whole-arm-3d, load-sharing, muscle-3d, inertia, nerves, limits and the rest) are unchanged; so is R55's hold-activation comparison. Disk was 146 GB free and the scripts are ready (`tools/research/f1/curl.sh`, `watchdog.sh`, `compare.sh`).
+
+## 6. For the lead
+
+1. **Decide** whether the default goes ahead with Murray failing. The options are: (a) find the stalled cube on the 90° → 120° path first (one exact Murray run with the solver's residual dump, ~40 min); (b) keep sampled as the default for now and ship exact fills behind `TISSUE_FILL=exact`. As committed, the branch makes exact the default.
+2. The curl, its comparison with T27 and the book's curl numbers wait on (1).

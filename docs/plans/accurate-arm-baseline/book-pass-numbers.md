@@ -4176,3 +4176,15 @@ Quoted in `solving/back-ends.md` ("Checking the card's work", the switch table, 
 Not quoted in the book (report only): the exact fills (V1 section 3), pending the owner's decision on K3.
 
 **Not yet pinned:** no chapter-number test pins any of these.
+
+## F1 — exact clipped fills and eighths as the default; T26's volume corrected (`reports/f1-exact-fills.md`)
+
+Quoted in `tissue/bodies-from-surfaces.md` ("The arm's bodies: exact fractions", Summary), `solving/efficiency.md` (the settings table; the nearly empty cubes) and `interfaces/tendon-volumes.md` ("Since the fills became exact").
+- 4,614 cubes, 712.46 cm³ (sampled 4,641, 718.09; +0.79 %, 0.26–2.10 % by body); 28 cubes dropped, 1 added: F1 §2.2.
+- Below the 0.02 floor: 695 cubes adding 4.37 cm³ (0.61 %); sampled 681 and 4.24 cm³ (0.59 %): F1 §2.3.
+- **Correction:** T26's 1,045.8 cm³ and 5.11 cm³ (0.49 %) counted ECRB's 3 mm cubes at 8 mm; the right figures then were 718.1 cm³ and 4.24 cm³: F1 §2.3, noted in T26's report §7.1.
+- The internal tendons' largest station stresses with exact fills, fibres that have ended: 5.0, 28.7, 13.1, 7.1, 19.1 MPa: F1 §2.4.
+
+Not quoted: the curl (not re-recorded; F1 §5); the solver counts (F1 §3).
+
+**Not yet pinned:** no chapter-number test pins any of these.

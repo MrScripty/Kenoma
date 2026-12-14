@@ -5344,3 +5344,13 @@ Report: `reports/v1-gpu-verification.md`. Branch from `feature/accurate-arm-base
 - **Roadmap:** K1–K6 added to the solver list. **Book:** `solving/back-ends.md` "Checking the card's work", the switch table and the summary.
 - **Checks:** clippy clean with and without `cuda`; CUDA tests 0 failed; workspace (measure, no `cuda`) 1,624 passed, 82 failed (the base's known failures by binary; none in this lane's files), 163 ignored; `arm_builder --check` passed; `sources.py check` 2,733 ok; `./book/build.sh` the base's three warnings; labcheck 113, 0 failed.
 - **Records:** `book-pass-numbers.md` "V1".
+
+## 2026-12-14 — Lane F1: exact clipped fills and eighths as the arm's default (held: Murray fails)
+
+Report: `reports/f1-exact-fills.md`. Branch from `feature/accurate-arm-baseline` at `f42b48a5` (V1). 45 W; T28 and another repository running at the same time (load 4–27); cargo `-j 2`, `nice -n 10`, the build lock, each run capped. No whole curl.
+- **Built:** `CubeFill::{Exact, Sampled}` in `biomech::tissue::lattice` (fills and eighths by V1's clipping); `BodySettings::fill` defaults to exact; `TISSUE_FILL=sampled` in the arm's tests; `arm_builder`'s relaxation pinned to sampled (its committed outputs). Exactly empty cubes are not kept; the 0.02 floor stays.
+- **Census:** 4,641 → 4,614 cubes, 718.09 → 712.46 cm³; below the floor 681 → 695, 4.24 → 4.37 cm³. T26's 1,045.8 and 5.11 cm³ corrected (ECRB's 3 mm cubes counted at 8 mm).
+- **Pairs (3 each, deterministic):** CPU iterations 0.871, trials 0.746, factorisations 1.004; card 0.838, 0.652, 1.014. Step 12 moves by −0.08 N·m (CPU) and −0.10 N·m (card). Times inconclusive under the load.
+- **Measured tests:** Ettema, pennation, beside: pass. **Murray: fails** (the hold at 120° leaves 25.4 N after 400 iterations); the sampled control passes; 120° alone balances at 13.8 mm (inside Fig. 5's 10.7–19.0 mm).
+- **Not done (waiting for the lead):** the curl, its comparison and the curl's book numbers.
+- **Records:** book `tissue/bodies-from-surfaces.md`, `solving/efficiency.md`, `interfaces/tendon-volumes.md`; T26's report §7.1; `book-pass-numbers.md` "F1"; roadmap.
