@@ -1,8 +1,8 @@
-# Tissue round T29, batch 3: every origin on bone held at its footprint's
-# surface (TISSUE_ORIGIN_REACH=on, the enthesis reach of tissue round 17),
-# at 110° and 90°; then base110 again with the nodes the pronator
-# teres-brachialis contact pushes (SOLVER_SAMPLE_NODES; bodies 4 and 2).
+# Tissue round T29, batch 3: the fleshy origins on bone held at their
+# footprint's surface (TISSUE_ORIGIN_REACH=fleshy, the enthesis reach of
+# tissue round 17), at 110° and 90°. (A first try, TISSUE_ORIGIN_REACH=all,
+# every origin, did not balance on the move to 110°: biceps's short head
+# was held by one node.)
 # LABEL SAMPLE SETTLE SCALES LAW [EXTRA]
-orig110 move:110:1.70 12:0.05 0.05 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1 TISSUE_ORIGIN_REACH=on
-orig90 move:90:1.70 12:0.05 0.05 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1 TISSUE_ORIGIN_REACH=on
-nodes110 move:110:1.70 12:0.05 0.05 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1 SOLVER_SAMPLE_NODES=body_4_against_body_2,body_2_against_body_4
+fl110 move:110:1.70 12:0.05 0.05 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1 TISSUE_ORIGIN_REACH=fleshy
+fl90 move:90:1.70 12:0.05 0.05 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1 TISSUE_ORIGIN_REACH=fleshy

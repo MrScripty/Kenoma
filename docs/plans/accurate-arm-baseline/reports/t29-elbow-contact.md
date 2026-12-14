@@ -8,9 +8,9 @@ Tissue round T29 ran on 14 December 2026, on branch `worktree-agent-a0d6bf6efa68
 
 ## Status (kept current while the round runs)
 
-- Built: term-by-term moments (`CoupledTissue::term_moments`), `MuscleContact::NearExcept`, `SOLVER_DROP_PAIRS`, `TISSUE_FASCIA` and `SOLVER_SAMPLE_TERMS` in `solver_cost.rs` (commit `843d365a`).
-- Measured: base110 (T28's b110 again, reproduced to 4 digits); the drop batch (`jobs-drops.txt`) running.
-- Not yet: triceps at 120°, biceps TURN report, the fix, Murray under both fills, A/B pairs, checks, book, ledger.
+- Built: term-by-term moments (`CoupledTissue::term_moments`), node forces and pair pressures of a term, `MuscleContact::NearExcept`, `SOLVER_DROP_PAIRS`, `TISSUE_FASCIA`, `SOLVER_SAMPLE_TERMS`, bound-node counts in `solver_cost.rs`; the switch `BodySettings::bind_reach_origins` (`OriginBinding`, `TISSUE_ORIGIN_REACH=off|fleshy|all`; default off).
+- Measured: base110; the five drops; pronator teres, biceps and brachialis alone; `all` failed on the move to 110°; `fleshy` at 110° and 90° running.
+- Not yet: Murray under both fills with the switch, A/B pairs, checks, book, ledger.
 
 ## 1. Separating the cause in the whole arm (measured)
 
