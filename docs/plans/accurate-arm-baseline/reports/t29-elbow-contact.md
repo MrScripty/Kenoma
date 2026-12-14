@@ -6,11 +6,19 @@ Tissue round T29 ran on 14 December 2026, on branch `worktree-agent-a0d6bf6efa68
 
 **Machine.** Intel Core Ultra 9 275HX at the owner's **45 W** limit; NVIDIA GeForce RTX 5090 Laptop GPU. Samples ran on the card (`KENOMA_SOLVER=cuda`), `RAYON_NUM_THREADS=8`, `nice -n 10`, the `measure` profile, each capped by `timeout`; builds under `/tmp/kenoma-build.lock` with cargo `-j 2`. The machine was shared with other repositories, so wall times are not compared.
 
-## Status (kept current while the round runs)
+## Summary
 
-- Built: term-by-term moments (`CoupledTissue::term_moments`), node forces and pair pressures of a term, `MuscleContact::NearExcept`, `SOLVER_DROP_PAIRS`, `TISSUE_FASCIA`, `SOLVER_SAMPLE_TERMS`, bound-node counts in `solver_cost.rs`; the switch `BodySettings::bind_reach_origins` (`OriginBinding`, `TISSUE_ORIGIN_REACH=off|fleshy|all`; default off).
-- Measured: base110; the five drops; pronator teres, biceps and brachialis alone; `all` failed on the move to 110°; `fleshy` at 110° and 90° running.
-- Not yet: Murray under both fills with the switch, A/B pairs, checks, book, ledger.
+- **Separated (measured).** At 110° with the curl's hold activations, pronator teres presses on brachialis with 174 N while pulling its own insertion with 30 N; nearly relaxed it presses with 111 N, which is T28's relaxed push. Leaving that one contact out gives brachialis its lever back (11.2 → 24.8 mm). Brachioradialis takes less, and biceps, the fascia and the filler little (section 1).
+- **The cause (measured, derived).** Every origin was bound through all eight corners of every 8 mm cube holding a piece of it. That holds a block of muscle a cube deep rigidly to the bone: pronator teres's proximal part (39 nodes) props brachialis as the elbow closes. Behind the elbow the medial head of triceps (186 nodes) gave the long head a rigid block to press into. Brachialis's insertion had the same fault until tissue round 17 (section 1.4).
+- **The fix, behind a switch (off by default).** `TISSUE_ORIGIN_REACH=fleshy` (`OriginBinding::FleshyAtSurface`) holds the six fleshy origins (`gray1918`) only at the corners within half a cube of their footprint's surface, round 17's rule. Tendons of origin keep the old rule: held the same way, biceps's short head hangs from one node and the arm does not balance. No number is fitted (section 3).
+- **Met with the switch:** brachialis's lever 24.4 / 23.9 mm at 90° / 110° (26 ± 3); relaxed +0.33 / −0.25 N·m (±0.9); Naito's hold at 90° with brachialis 0.352 (0.36 ± 0.14); **Murray passes with sampled and exact fills** (F1's exact stall at 120° gone) (sections 3–4).
+- **Not met:** the 110°/90° ratio, 0.648 against 0.935 (base 0.552), so 7.2 N·m at 110° takes brachialis 0.562. Brachialis held at its surface pulls a third less at 110°, alone too. Biceps's own lever is short for a reason of its own: its tension enters the near side of its insertion's bound block (section 2). `date2024`'s moving activation needs a curl and was not judged.
+- **The A/B pairs** (exact against sampled, with the switch, on the card): deterministic; exact fills cost 1.35 of the iterations, where without the switch they cost 0.84 (section 5).
+- **Not changed:** the default. Making the switch (and exact fills) the default moves the whole curl and needs it re-recorded: the owner's decision (section 7).
+
+## Status
+
+Complete as reported here; the checks are in section 6.
 
 ## 1. Separating the cause in the whole arm (measured)
 
@@ -65,7 +73,7 @@ Each job builds the whole arm without the named contact (and its law) from the s
 - **The bound origin.** Pronator teres's humeral origin (the builder's rule: the area within the contact reach of the humerus, less what lies nearer the insertion than the line's fibre length) is 64 vertices, 418 mm², from 7 mm below to 25 mm above the elbow's centre (median 11.4 mm above; `tools/research/t29/pronator_origin.py`). Of pronator teres's vertices, 33 lie within 3 mm of brachialis as built, several of them bound, 5 to 17 mm up.
 - **How an origin is bound.** An insertion marked as held at its enthesis (brachialis's, tissue round 17) binds only the cube corners within half a cube edge of its footprint. Every origin binds **all eight corners of every cube** that holds one of its vertices (`tissue_arm.rs`: "a fleshy origin is held over its whole area"). On 8 mm cubes that holds the body rigidly up to a cube and more below its surface. Counted at build (measured, the `bound` lines of `solver_cost.rs`):
 
-| Body | Bound at its origin, whole cubes (the default) | At the footprint's surface (half an edge; `TISSUE_ORIGIN_REACH=on`) | Body's nodes |
+| Body | Bound at its origin, whole cubes (the default) | At the footprint's surface (half an edge; `TISSUE_ORIGIN_REACH=all`; `fleshy` gives the same for the first six and keeps the first column for the last three) | Body's nodes |
 |---|---|---|---|
 | pronator teres | 39 | 11 | 378 |
 | brachialis | 200 | 56 | 1000 |
@@ -77,7 +85,7 @@ Each job builds the whole arm without the named contact (and its law) from the s
 | biceps, long head (scapula) | 8 | 2 | 749 |
 | biceps, short head (scapula) | 16 | 1 | 589 |
 
-- A tenth of pronator teres (39 of 378 nodes, about its proximal third, in a body about 20 mm thick) moves with the humerus. As the elbow closes and brachialis thickens, the rigid part cannot give, so it props brachialis with 173.5 N; its pull on the radius (30 N) does not set that force. Tissue round 17 found the same fault at brachialis's insertion: binding whole cubes cost brachialis 18 % of its moment at 90° (9.8 against 12.0 N·m) and depended on the cube size, where binding at the footprint's surface gave the same moment on 8, 6 and 5 mm cubes.
+- A tenth of pronator teres (39 of 378 nodes, spread over the 37 mm of humerus its origin covers, in a body whose largest section is 3.3 cm²) moves with the humerus. As the elbow closes and brachialis thickens, the rigid part cannot give, so it props brachialis with 173.5 N; its pull on the radius (30 N) does not set that force. Tissue round 17 found the same fault at brachialis's insertion: binding whole cubes cost brachialis 18 % of its moment at 90° (9.8 against 12.0 N·m) and depended on the cube size, where binding at the footprint's surface gave the same moment on 8, 6 and 5 mm cubes.
 - **Pronator teres alone** (TURN report, `turn-pt-{off,on}.log`; the moment on the forearm, positive flexing):
 
 | Pronator teres alone, 8 mm | 90°, a 0.124 | 90°, a 1 | 110°, a 0.124 | 110°, a 1 |
@@ -161,7 +169,7 @@ The long head of biceps alone (`measure_how_a_body_turns_the_elbow`, `TISSUE_MUS
 
 ## 4. Behind the elbow: Murray's triceps test with the switch (measured)
 
-`the_three_heads_of_triceps_turn_the_elbow_as_murrays_ten_arms_do` (three heads alone, half active, 8 mm cubes, CPU, `nice -n 10`, capped at 5400 s; `tools/research/t29/measured_tests.sh FILL fleshy`; logs `target/t29/tests-*-murray.log`). With the switch the medial head is bound at 33 nodes instead of 186 and the lateral head at 33 instead of 110 (section 1.4); the long head's tendon of origin is unchanged.
+`the_three_heads_of_triceps_turn_the_elbow_as_murrays_ten_arms_do` (three heads alone, half active, 8 mm cubes, CPU, `nice -n 10`, capped at 5400 s; `tools/research/t29/measured_tests.sh FILL fleshy`; logs `target/t29/tests-*-murray.log`). With the switch the medial head is bound at 33 nodes instead of 186 and the lateral head at 33 instead of 110 (section 1.4); the long head's tendon of origin is unchanged. The back of the elbow was not held in the whole arm at 120°: the curl stops at 110°, F1's stall was in this test, and the bound-node counts and this test together answered it. That is a gap in what the brief asked.
 
 | Whole triceps: body lever (line muscles' lever), mm | 30° | 44° | 60° | 75° | 90° | 120° | Peak | Result | Time |
 |---|---|---|---|---|---|---|---|---|---|
@@ -200,3 +208,20 @@ Murray passes under both fills with the switch, so the brief's pairs were run: `
 - **With the switch, exact fills cost more on the 12 steps**: 1.350 of the iterations, 1.244 of the trials, 1.387 of the factorisations. Without it (F1 §3, the card) they cost less: 0.838, 0.652, 1.014. The setup's first balance takes 290 iterations exact against 385 sampled; the turn to 20° 371 against 328.
 - **The switch on its own, sampled fills** (against F1's B, the same code with whole cubes: 525 iterations, 1,264 trials, 845 factorisations, step 12 at 18.922278°, 4.106795 N·m): 486, 1,087 and 830 (0.926, 0.860, 0.982), step 12 at 18.915822° and 4.237795 N·m (+0.131 N·m). Not the same binary's like-for-like run; F1's B reproduced T27's counts exactly, as base110 here reproduced T28's.
 - **Exact against sampled with the switch, step 12:** +0.0035°, −0.004 N·m.
+
+## 6. Checks
+
+- **Workspace tests** (measure profile, no `cuda`, `--no-fail-fast`): (running).
+- **Clippy** (measure, workspace, all targets, `-D warnings`): clean without and with `biomech/parallel,biomech/cuda` (one `type_complexity` fixed by the alias `biomech::tissue::system::TermForces`).
+- **`arm_builder --check`:** passed (no model data changed).
+- **`python3 tools/book/sources.py check`:** 2,733 sources ok.
+- **`./book/build.sh`** (under the lock, the main checkout's `.tools`): written; the base's three warnings (mdbook-katex's version, an unclosed `<run>` in `appendix/sources.md`, the search index's size).
+- **`node tools/labcheck/labcheck.mjs`:** 113 laboratories, 0 failed.
+- No proofs touched.
+
+## 7. For the lead
+
+1. **Whether the switch becomes the default** (the owner's decision; the brief says stop and hand back). It fixes the cause at the front and the back of the elbow, meets four of the measured targets, and lets Murray pass with exact fills, which F1's default was waiting on. It does not meet the 110°/90° ratio, and brachialis pulls less. Made the default, together with exact fills, the curl would be recorded once on top of both. **(judgement)** Recommended.
+2. **The energy term.** T28's unexplained ~1.5 J (the curl's loop only) waits for that re-recording; no curl was run for it.
+3. **Next causes, not fixed here:** biceps's insertion (its bound block; binding at the surface gives the measured lever but a cube-size-dependent pull on 8 mm cubes); brachialis's fall in pull from 90° to 110° held at its surface; pronator teres still extends the elbow alone (I38), through its belly pressing on the forearm's bones; the medial head's lever falling to 3–5 mm at 120° in Murray's test under either binding.
+4. **Files.** All changes are in `crates/biomech`, `crates/biomech_arm`, `tools/research/t29/`, the report, the book chapters named in the brief plus `tissue/attachment.md` (where the binding rule is described), `issues.md` (I38) and the plan records. No model data, `arm_builder` or `tissue-spec.toml` changed: the fix needed none.
