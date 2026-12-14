@@ -20,7 +20,7 @@ use biomech::muscle::curves::{ForceVelocity, PassiveForceLength};
 use biomech::tissue::backend::{self, SolverBackend};
 use biomech::tissue::belly::BellyArchitecture;
 use biomech::tissue::extension::Aggregation;
-use biomech::tissue::fibre::{MuscleFibre, TendonFibre};
+use biomech::tissue::fibre::{MuscleFibre, TendonFibre, ToeLinearTendon};
 use biomech::tissue::lattice::{CellTissue, Lattice, LatticeSettings};
 use biomech::tissue::prony::{
     advance, BodyLaw, BodyState, BodyStep, BranchStrain, FibreBranches, MatrixLaw, MatrixShape,
@@ -92,17 +92,19 @@ fn solid(
     aggregation: &Aggregation,
     rate: bool,
 ) -> Result<Solid, Box<dyn Error>> {
-    solid_with(lattice, aggregation, rate, false)
+    solid_with(lattice, aggregation, rate, false, None)
 }
 
 /// [`solid`], with the arm's laws when `belly` (lane GPU3: a belly's fibres
 /// on the muscle cubes, tendon fibres on the rest, both of which the GPU
-/// evaluates itself).
+/// evaluates itself); with `toe_linear`, the tendon tissue's own law
+/// (tissue round T27) with that toe strain on the rest instead.
 fn solid_with(
     lattice: &Lattice,
     aggregation: &Aggregation,
     rate: bool,
     belly: bool,
+    toe_linear: Option<f64>,
 ) -> Result<Solid, Box<dyn Error>> {
     type Law = Box<dyn biomech::tissue::material::FibreLaw + Send + Sync>;
     let fibre_law: Law = if belly {
@@ -128,11 +130,20 @@ fn solid_with(
         Box::new(muscle())
     };
     let other: Option<Law> = belly.then(|| {
-        Box::new(TendonFibre {
-            reference_stress: 2.0e7,
-            strain_at_reference_stress: 0.049,
-            reference_norm_length: 1.002,
-        }) as Law
+        if let Some(toe_strain) = toe_linear {
+            Box::new(ToeLinearTendon {
+                modulus: 8.0e8,
+                toe_strain,
+                toe_shape: 4.7,
+                reference_norm_length: 1.002,
+            }) as Law
+        } else {
+            Box::new(TendonFibre {
+                reference_stress: 2.0e7,
+                strain_at_reference_stress: 0.049,
+                reference_norm_length: 1.002,
+            }) as Law
+        }
     });
     let materials = vec![
         Material {
@@ -267,16 +278,16 @@ fn series(equilibrium: f64) -> PronySeries {
 }
 
 fn compare(rate: bool, terms: Terms) -> TestResult {
-    compare_with(rate, terms, false)
+    compare_with(rate, terms, false, None)
 }
 
-fn compare_with(rate: bool, terms: Terms, belly: bool) -> TestResult {
+fn compare_with(rate: bool, terms: Terms, belly: bool, toe_linear: Option<f64>) -> TestResult {
     if backend::check(SolverBackend::Cuda).is_err() {
         eprintln!("no CUDA device: nothing to compare");
         return Ok(());
     }
     let (lattice, aggregation) = bar()?;
-    let solid = solid_with(&lattice, &aggregation, rate, belly)?;
+    let solid = solid_with(&lattice, &aggregation, rate, belly, toe_linear)?;
     let activations = [0.4];
     let previous = bent(&lattice, &aggregation, 0.8);
     let x = bent(&lattice, &aggregation, 1.0);
@@ -714,9 +725,29 @@ fn the_gpu_evaluates_the_bricks_over_a_time_step_as_the_cpu_does() -> TestResult
 /// laws' fibre branches on them.
 #[test]
 fn the_gpu_evaluates_the_belly_and_tendon_laws_as_the_cpu_does() -> TestResult {
-    compare_with(false, Terms::Springs, true)?;
-    compare_with(true, Terms::Springs, true)?;
-    compare_with(true, Terms::Prony(BranchStrain::Green), true)
+    compare_with(false, Terms::Springs, true, None)?;
+    compare_with(true, Terms::Springs, true, None)?;
+    compare_with(true, Terms::Prony(BranchStrain::Green), true, None)
+}
+
+/// Tissue round T27: the tendon tissue's own toe–linear law on the GPU
+/// against the CPU, held still, over a time step, and under the Prony
+/// laws' fibre branches. The bent bar's tendon is stretched about 4–5 %
+/// from slack, so a toe strain of 0.004 puts it in the linear region and
+/// one of 0.2 in the toe.
+#[test]
+fn the_gpu_evaluates_the_toe_linear_tendon_law_as_the_cpu_does() -> TestResult {
+    for toe_strain in [0.004, 0.2] {
+        compare_with(false, Terms::Springs, true, Some(toe_strain))?;
+        compare_with(true, Terms::Springs, true, Some(toe_strain))?;
+        compare_with(
+            true,
+            Terms::Prony(BranchStrain::Green),
+            true,
+            Some(toe_strain),
+        )?;
+    }
+    Ok(())
 }
 
 #[test]

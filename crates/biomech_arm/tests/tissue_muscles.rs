@@ -169,6 +169,11 @@ fn body_settings(spacing: f64) -> BodySettings {
             Ok(force) => force,
             Err(error) => panic!("{error}"),
         };
+    // Tissue round T27: `TISSUE_TENDON_LAW=force|measured|measured-internal`.
+    settings.tendon_law = match common::tendon_law(settings.tendon_law) {
+        Ok(law) => law,
+        Err(error) => panic!("{error}"),
+    };
     settings
 }
 
@@ -888,6 +893,58 @@ fn a_bodys_muscle_beyond_the_measured_passive_range_is_counted() -> TestResult {
 /// point is from each body's nearest end vertex. A point whose cubes are
 /// bound in both bodies cannot be moved out by contact. Run with
 /// `cargo test -p biomech_arm --test tissue_muscles -- --ignored --nocapture where_one_body`.
+/// Tissue round T27: with the measured tendon law every tendon cube,
+/// internal or not, takes the tissue's own law with the definition's
+/// modulus, whatever its station carries; with `measured-internal` only the
+/// internal tendon's; with the law by force (the default) none. Brachialis,
+/// on 8 mm cubes.
+#[test]
+fn the_measured_tendon_law_gives_every_tendon_cube_the_tissues_own_stiffness() -> TestResult {
+    use biomech::tissue::material::DeviceFibreLaw;
+    use biomech::tissue::regions::Region;
+    use biomech_arm::tissue_arm::{MuscleBody, TendonTissueLaw};
+    let tissue = TissueDefinition::atlas()?;
+    let arm = elbow_arm(&tissue, &["brachialis"])?;
+    let muscle = tissue
+        .muscles
+        .iter()
+        .find(|m| m.name == "brachialis")
+        .ok_or("no brachialis")?;
+    let modulus = tissue.constants.tendon_modulus.as_ref().ok_or("no modulus")?.value;
+    for (law, internal, external) in [
+        (TendonTissueLaw::Force, false, false),
+        (TendonTissueLaw::Measured, true, true),
+        (TendonTissueLaw::MeasuredInternal, true, false),
+    ] {
+        let settings = BodySettings {
+            tendon_law: law,
+            ..BodySettings::with_spacing(0.008)
+        };
+        let body = MuscleBody::build(&arm, &tissue, muscle, &settings)?;
+        let mut seen = [0usize; 2];
+        for (cube, region) in body.regions.cells.iter().enumerate() {
+            let wanted = match region {
+                Region::Muscle => continue,
+                Region::InternalTendon => internal,
+                _ => external,
+            };
+            seen[usize::from(*region == Region::InternalTendon)] += 1;
+            match body.device_law_of(cube) {
+                Some(DeviceFibreLaw::ToeLinearTendon([e, ..])) => {
+                    assert!(wanted, "{law:?}: cube {cube} ({region:?}) has the measured law");
+                    assert_eq!(e, modulus);
+                }
+                Some(DeviceFibreLaw::Tendon(_)) => {
+                    assert!(!wanted, "{law:?}: cube {cube} ({region:?}) has the law by force");
+                }
+                other => panic!("{law:?}: cube {cube} ({region:?}) has {other:?}"),
+            }
+        }
+        assert!(seen[0] > 0 && seen[1] > 0, "{law:?}: tendon cubes {seen:?}");
+    }
+    Ok(())
+}
+
 #[test]
 #[ignore = "a measurement that takes a minute"]
 fn measure_where_one_body_lies_inside_another_as_built() -> TestResult {

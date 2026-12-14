@@ -3091,6 +3091,10 @@ fn device_laws(system: &System<'_>, refs: &[BrickRef]) -> Option<(Vec<i32>, Vec<
                 kinds[index] = 2;
                 place[..values.len()].copy_from_slice(&values);
             }
+            super::super::material::DeviceFibreLaw::ToeLinearTendon(values) => {
+                kinds[index] = 3;
+                place[..values.len()].copy_from_slice(&values);
+            }
         }
     }
     Some((kinds, parameters))

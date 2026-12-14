@@ -124,6 +124,25 @@ pub fn internal_tendon_force(
     }
 }
 
+/// Tissue round T27: `TISSUE_TENDON_LAW=force|measured|measured-internal`,
+/// the law of the tendon cubes' fibres (`BodySettings::tendon_law`); unset,
+/// `default`.
+pub fn tendon_law(
+    default: biomech_arm::tissue_arm::TendonTissueLaw,
+) -> Result<biomech_arm::tissue_arm::TendonTissueLaw, Box<dyn Error>> {
+    use biomech_arm::tissue_arm::TendonTissueLaw;
+    match std::env::var("TISSUE_TENDON_LAW").as_deref() {
+        Ok("force") => Ok(TendonTissueLaw::Force),
+        Ok("measured") => Ok(TendonTissueLaw::Measured),
+        Ok("measured-internal") => Ok(TendonTissueLaw::MeasuredInternal),
+        Ok(text) => Err(format!(
+            "TISSUE_TENDON_LAW: `{text}` is none of force, measured, measured-internal"
+        )
+        .into()),
+        Err(_) => Ok(default),
+    }
+}
+
 /// Tissue round T26 (task B): `TISSUE_MIN_FILL=F`, the smallest weight a
 /// body's cube is given (`BodySettings::min_fill`, the finite cell method's
 /// α); unset, `default`.

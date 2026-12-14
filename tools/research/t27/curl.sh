@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Tissue round T27: the whole default 2 kg curl on the CPU, to re-record
+# `models/arm/recordings/elbow-curl.kenrun` with the tendon tissue's
+# measured law as the default (T26's curl.sh, writing to target/t27). The
+# recording and the energy ledger are copied into the model by hand once
+# judged; the run's own steps are in its log.
+# Usage: curl.sh BINARY CAP_SECONDS [NAME]
+# Writes target/t27/NAME.{log,kenrun,ledger,pid,load} in the worktree (NAME
+# curl-cpu by default). The pid file holds the PID of the run's `timeout`,
+# which passes a TERM on to the run.
+set -u
+binary=$1
+cap=$2
+name=${3:-curl-cpu}
+here="$(cd "$(dirname "$0")/../../.." && pwd)"
+out="$here/target/t27"
+mkdir -p "$out"
+uptime > "$out/$name.load"
+cd "$here/crates/biomech_arm" || exit 1
+env KENOMA_SOLVER=cpu RAYON_NUM_THREADS=8 TISSUE_PATH=near,ledger TISSUE_VERBOSE=1 \
+  TISSUE_RECORDING_OUT="$out/$name.kenrun" TISSUE_LEDGER_OUT="$out/$name.ledger" \
+  timeout "$cap" nice -n 10 "$binary" --ignored --exact \
+  measure_the_tissue_elbow_curling_a_two_kilogram_weight --nocapture > "$out/$name.log" 2>&1 &
+pid=$!
+echo "$pid $(date -Is) TISSUE_TENDON_LAW=${TISSUE_TENDON_LAW:-} (default measured)" > "$out/$name.pid"
+wait "$pid"
+echo "exit $? $(date -Is)" >> "$out/$name.log"
+uptime >> "$out/$name.load"

@@ -108,6 +108,19 @@ pub struct TissueConstants {
     /// (`biomech_arm::tissue_viscoelastic`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub matrix_transverse_ratio: Option<Constant>,
+    /// Tissue round T27: the linear-region modulus of tendon tissue, in
+    /// pascals (`biomech::tissue::fibre::ToeLinearTendon`), read by the
+    /// measured tendon law (`crate::tissue_arm::TendonTissueLaw`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tendon_modulus: Option<Constant>,
+    /// Tissue round T27: the strain at which tendon tissue's toe region
+    /// ends.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tendon_toe_strain: Option<Constant>,
+    /// Tissue round T27: the shape of tendon tissue's toe region (its slope
+    /// rises by `e^shape` over it; dimensionless).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tendon_toe_shape: Option<Constant>,
 }
 
 /// A closed triangle surface in the world frame, in metres.
@@ -659,6 +672,15 @@ impl TissueDefinition {
             ("the bulk modulus of tendon", &constants.tendon_bulk_modulus),
         ] {
             positive("constants", quantity, constant.value)?;
+        }
+        for (quantity, constant) in [
+            ("the modulus of tendon", &constants.tendon_modulus),
+            ("tendon's toe strain", &constants.tendon_toe_strain),
+            ("the shape of tendon's toe", &constants.tendon_toe_shape),
+        ] {
+            if let Some(constant) = constant {
+                positive("constants", quantity, constant.value)?;
+            }
         }
         let closed = |owner: &str, surface: &SurfaceDefinition| {
             let mesh = surface

@@ -724,6 +724,15 @@ impl TissueElbow {
         self.elbow_index
     }
 
+    /// Tissue round T27: the bodies' elbow moment in the last balance, in
+    /// newton-metres (zero before the first), and each body's pull on the
+    /// bone it inserts on, in newtons, as the curl's samples give them.
+    pub fn moment_and_pulls_now(&self) -> (f64, Vec<f64>) {
+        let load = self.load.as_ref();
+        let moment = load.map_or(0.0, |load| load.joint_forces[self.elbow_index]);
+        (moment, balance_cap::body_pulls(&self.bodies, load))
+    }
+
     /// Gives the bodies their own mass, with weight, inertia or both as
     /// `options` say, and takes the same mass off the skeleton's segments
     /// ([`crate::tissue_mass`]): with inertia the elbow is moved by the
