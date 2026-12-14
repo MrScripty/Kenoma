@@ -142,6 +142,10 @@ struct Body<'a> {
     offset: usize,
 }
 
+/// [`System::term_forces`]: the whole system's force on every node, then
+/// each named term's force on every node.
+pub type TermForces = (Vec<Vector3<f64>>, Vec<(String, Vec<Vector3<f64>>)>);
+
 /// Bodies and energy terms sharing one numbering of nodes.
 #[derive(Default)]
 pub struct System<'a> {
@@ -262,10 +266,7 @@ impl<'a> System<'a> {
     /// ([`Self::name_last_term`]), in the order the terms were added, and
     /// first the whole system's force on every node (minus its gradient).
     /// [`Self::node_force_parts`] for every node at once.
-    pub fn term_forces(
-        &self,
-        x: &[Vector3<f64>],
-    ) -> Result<(Vec<Vector3<f64>>, Vec<(String, Vec<Vector3<f64>>)>), SolidError> {
+    pub fn term_forces(&self, x: &[Vector3<f64>]) -> Result<TermForces, SolidError> {
         let total: Vec<Vector3<f64>> = self
             .evaluate(x, None, Curvature::Exact)?
             .gradient

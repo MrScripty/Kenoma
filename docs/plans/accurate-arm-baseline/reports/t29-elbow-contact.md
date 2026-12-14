@@ -158,3 +158,17 @@ The long head of biceps alone (`measure_how_a_body_turns_the_elbow`, `TISSUE_MUS
 - **Not met: the 110°/90° ratio**, 0.648 against 0.935 (base 0.552). From 90° to 110° biceps still loses 44 % (3.57 → 1.99; its own lever, section 2) and brachialis 38 % (its pull falls from 197 to 125 N while its lever holds). So holding 7.2 N·m at 110° takes brachialis 0.562 (base 0.632), against about 0.39 expected.
 - **Not judged: `date2024`'s moving brachialis near 110°** (0.26 ± 0.08 over 84–112°, 0.34 ± 0.12 over 112–140°). It is the curl's activation while moving, which only a recorded curl gives; no curl was run (the lead's rule).
 - The ×1 hold at 110° was run twice (`fl110`, `fl110s`): 7.5665 N·m both times.
+
+## 4. Behind the elbow: Murray's triceps test with the switch (measured)
+
+`the_three_heads_of_triceps_turn_the_elbow_as_murrays_ten_arms_do` (three heads alone, half active, 8 mm cubes, CPU, `nice -n 10`, capped at 5400 s; `tools/research/t29/measured_tests.sh FILL fleshy`; logs `target/t29/tests-*-murray.log`). With the switch the medial head is bound at 33 nodes instead of 186 and the lateral head at 33 instead of 110 (section 1.4); the long head's tendon of origin is unchanged.
+
+| Whole triceps: body lever (line muscles' lever), mm | 30° | 44° | 60° | 75° | 90° | 120° | Peak | Result | Time |
+|---|---|---|---|---|---|---|---|---|---|
+| F1, sampled fills, whole cubes (F1 §4, control) | 23.4 | 23.1 | 21.7 | 19.7 | 17.5 | 14.3 | 23.4 at 30° | passes | 633 s |
+| F1, exact fills, whole cubes (F1 §4) | 23.4 | 23.1 | 21.7 | 19.6 | 17.6 | **stalls** | | **fails** | |
+| **Sampled fills, fleshy origins at their surface** | 23.4 (24.6) | 23.2 (24.2) | 21.8 (23.1) | 19.8 (21.8) | 17.7 (20.0) | 14.0 (16.2) | 23.4 at 30° | **passes** | 1635 s |
+| **Exact fills, fleshy origins at their surface** | (running) | | | | | | | | |
+| `murray2002` (ten arms) | | | | | | | 23 (18–28) mm at 31–62° | | |
+
+- **Sampled, the switch passes Murray** and moves the whole triceps's lever by at most 0.3 mm. The medial head's own lever shrinks as the elbow closes (−18.7 mm at 30°, −9.7 at 90°, −3.0 at 120°), with its pull at 120° 343 N against its line's 147 N. The hold at 120° took 11,871 iterations against 2,793 at 90°, and the test 1635 s in all against F1's 633 s.
