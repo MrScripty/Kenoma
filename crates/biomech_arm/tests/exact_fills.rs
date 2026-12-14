@@ -20,6 +20,8 @@
 //! (`TISSUE_SPACING` sets the spacing, 8 mm by default; `V1_FILLS_CSV=FILE`
 //! writes every cube's fills.)
 
+#![allow(clippy::indexing_slicing)] // see the crate root for the reason
+
 use std::error::Error;
 use std::fmt::Write as _;
 
@@ -74,7 +76,6 @@ struct Totals {
 
 #[test]
 #[ignore = "a census that takes seconds"]
-#[allow(clippy::indexing_slicing)]
 fn measure_exact_fills() -> TestResult {
     let tissue = TissueDefinition::atlas()?;
     let spacing = std::env::var("TISSUE_SPACING")

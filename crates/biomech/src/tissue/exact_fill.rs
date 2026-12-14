@@ -151,7 +151,7 @@ pub fn grid_moments(
     let [nx, ny, nz] = cells;
     let h = spacing;
     let mut cubes = vec![CubeMoments::default(); nx * ny * nz];
-    if nx == 0 || ny == 0 || nz == 0 || !(h > 0.0) {
+    if nx == 0 || ny == 0 || nz == 0 || h.is_nan() || h <= 0.0 {
         return cubes;
     }
     // Per column, the sums over pieces wholly below a cube, added from the
