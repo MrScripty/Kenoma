@@ -17,7 +17,7 @@ No model default was changed.
 - **K1, Compute Sanitizer: not run (blocked).** It is a failure of this lane, not a finding about the kernels.
   - The system's sanitizer (`/usr/bin/compute-sanitizer`, 2022.4.1, from CUDA 12.0) cannot start. It reports "Unable to find injection library libsanitizer-collection.so", and it predates compute capability 12.0.
   - The CUDA 13.2 release's sanitizer (2026.1.1), pinned by digest (`tools/research/v1/requirements-sanitizer-13.2.txt`), installs. From the checkout it stops with "Target application terminated before first instrumented API call".
-  - **(judgement)** The cause is the space in the checkout's path ("Linux Software"). The sanitizer injects itself with `LD_PRELOAD`, which splits paths at spaces.
+  - **(judgement)** The likely cause is the space in the checkout's path ("Linux Software"). The sanitizer injects itself with `LD_PRELOAD`, which splits paths at spaces.
   - Runs from a path without spaces (`/tmp`, `~/.cache/kenoma`, or a relative injection path) were refused by this session's permission policy. They were not attempted again.
   - **What is ready:**
     - the kernels can be compiled with line information (`KENOMA_CUDA_LINEINFO=1`, off; the default program text is unchanged, as a unit test checks);
