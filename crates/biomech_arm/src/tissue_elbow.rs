@@ -733,6 +733,16 @@ impl TissueElbow {
         (moment, balance_cap::body_pulls(&self.bodies, load))
     }
 
+    /// Tissue round T28: what the controller's line model says of the
+    /// present state at the present activations: the bodies' line muscles'
+    /// elbow moment, in newton-metres, and each body's line muscle's
+    /// tension, in newtons (the second terms of the model's error,
+    /// [`ModelErrorEstimate`]).
+    pub fn line_moment_and_pulls_now(&self) -> Result<(f64, Vec<f64>), ElbowError> {
+        let (forces, pulls) = self.line_now()?;
+        Ok((forces[self.elbow_index], pulls))
+    }
+
     /// Gives the bodies their own mass, with weight, inertia or both as
     /// `options` say, and takes the same mass off the skeleton's segments
     /// ([`crate::tissue_mass`]): with inertia the elbow is moved by the

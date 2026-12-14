@@ -1,0 +1,10 @@
+# Tissue round T28, batch 1 (every run with TISSUE_PATH=near,ledger).
+# The bodies held still under the curl's activations in its hold (1.70 s),
+# at the hold's angle (110°) and at 90°; then the same move to 110° under
+# the tendon law before T27, for the energy account (h110 is the measured
+# law's).
+# LABEL SAMPLE SETTLE SCALES LAW [EXTRA]
+h110 move:110:1.70 12:0.05 0.05,0.6,0.8,1.15 measured TISSUE_PATH=near,ledger
+h90 move:90:1.70 12:0.05 0.6,0.8 measured TISSUE_PATH=near,ledger
+e110-force move:110:1.70 - - force TISSUE_PATH=near,ledger
+e110-measured move:110:1.70 - - measured TISSUE_PATH=near,ledger
