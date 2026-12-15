@@ -328,6 +328,14 @@ pub struct BodySettings {
     /// With [`Self::bind_reach`], whether it applies to every insertion on
     /// bone, marked or not (a measurement's choice; off by default).
     pub bind_reach_everywhere: bool,
+    /// Tissue round T29: which origins on bone [`Self::bind_reach`] applies
+    /// to, so that the bone holds the muscle at the surface where it arises
+    /// rather than through the whole of each cube that holds a piece of it,
+    /// as tissue round 17 did for brachialis's insertion
+    /// ([`OriginBinding`]). [`OriginBinding::WholeCubes`] in
+    /// [`Self::with_spacing`] (the rule before); `TISSUE_ORIGIN_REACH` in
+    /// the measurements.
+    pub bind_reach_origins: OriginBinding,
     /// Tissue round 18: the deep fascia, the septa and the bicipital
     /// aponeurosis as membranes on nodes of their own
     /// ([`crate::tissue_fascia`]), built only when every body of the
@@ -473,6 +481,56 @@ impl TendonTissue {
     }
 }
 
+/// Tissue round T29: how an origin on bone is bound
+/// ([`BodySettings::bind_reach_origins`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum OriginBinding {
+    /// Every corner of every cube the rule chooses (the rule before T29).
+    #[default]
+    WholeCubes,
+    /// Only the corners within [`BodySettings::bind_reach`] of the
+    /// footprint's surface, for the muscles of [`FLESHY_ORIGINS`]; the
+    /// tendons of origin as before.
+    FleshyAtSurface,
+    /// Only the corners within the reach, for every origin on bone. A
+    /// small tendon of origin can then be held by a single node, about
+    /// which the body is free to turn: with it the whole arm's move to
+    /// 110° did not balance (T29, section 3).
+    AllAtSurface,
+}
+
+impl OriginBinding {
+    /// Whether the origin of muscle `name` is held at its footprint's
+    /// surface.
+    pub fn at_surface(self, name: &str) -> bool {
+        match self {
+            Self::WholeCubes => false,
+            Self::FleshyAtSurface => FLESHY_ORIGINS.contains(&name),
+            Self::AllAtSurface => true,
+        }
+    }
+}
+
+/// Tissue round T29: the muscles of the arm whose origin on bone is
+/// fleshy, the fibres arising from the bone's surface over an area rather
+/// than from a tendon of origin (`gray1918`, pp. 444-452): brachialis from
+/// the lower half of the front of the humerus; the lateral and medial
+/// heads of triceps from the back of the shaft; the humeral head of
+/// pronator teres immediately above the medial epicondyle;
+/// brachioradialis and extensor carpi radialis longus from the lateral
+/// supracondylar ridge. The heads of biceps (the supraglenoid tubercle and
+/// the coracoid process) and the long head of triceps (the infraglenoid
+/// tubercle) arise by tendons; extensor carpi radialis brevis is held by
+/// its tendon of origin.
+pub const FLESHY_ORIGINS: [&str; 6] = [
+    "brachialis",
+    "brachioradialis",
+    "extensor_carpi_radialis_longus",
+    "pronator_teres",
+    "triceps_lateral",
+    "triceps_medial",
+];
+
 /// How far from an enthesis's footprint, in cube edges, its tendon's cube
 /// corners are bound ([`BodySettings::bind_reach`]): half an edge keeps the
 /// layer of corners next to the footprint, so that as the cubes shrink the
@@ -507,6 +565,7 @@ impl BodySettings {
             bind_by_area: None,
             bind_reach: Some(ENTHESIS_REACH),
             bind_reach_everywhere: false,
+            bind_reach_origins: OriginBinding::WholeCubes,
             fascia: crate::tissue_fascia::DEFAULT_PARTS,
             own_cube_edges: true,
             filler: true,
@@ -1094,8 +1153,13 @@ impl MuscleBody {
             }
         };
         // The reach applies to an insertion's tendon held at its enthesis
-        // (tissue round 17); a fleshy origin is held over its whole area.
-        let origin = bind(&muscle.origin, false);
+        // (tissue round 17); a fleshy origin is held over its whole area,
+        // through every corner of the cubes chosen, unless the settings
+        // hold origins at their surface too (tissue round T29).
+        let origin = bind(
+            &muscle.origin,
+            settings.bind_reach_origins.at_surface(name),
+        );
         let insertion = bind(
             &muscle.insertion,
             muscle.insertion.enthesis || settings.bind_reach_everywhere,
@@ -2326,6 +2390,30 @@ pub enum MuscleContact<'a> {
     Near,
     /// The named pairs, where they come within one cube of each other.
     Between(&'a [(&'a str, &'a str)]),
+    /// Every pair [`Self::Near`] keeps apart (with the fascia, every pair of
+    /// the whole arm) less the named pairs, which then have neither contact
+    /// nor a law of their own (tissue round T29: one pair dropped at a time
+    /// from the whole arm, every other pair as built by default).
+    NearExcept(&'a [(&'a str, &'a str)]),
+}
+
+impl MuscleContact<'_> {
+    /// Whether the pair of bodies named `first` and `second` may be kept
+    /// apart: not for [`Self::None`], only a named pair for
+    /// [`Self::Between`], any but a named pair for [`Self::NearExcept`].
+    fn allows(&self, first: &str, second: &str) -> bool {
+        let names = |list: &[(&str, &str)]| {
+            list.iter().any(|&(one, other)| {
+                (one == first && other == second) || (one == second && other == first)
+            })
+        };
+        match self {
+            Self::None => false,
+            Self::Near => true,
+            Self::Between(wanted) => names(wanted),
+            Self::NearExcept(dropped) => !names(dropped),
+        }
+    }
 }
 
 /// What the bodies are kept out of.
@@ -2675,14 +2763,11 @@ impl TissueArm {
         if contact.muscles != MuscleContact::None {
             for a in 0..built.len() {
                 for b in a + 1..built.len() {
-                    if let MuscleContact::Between(wanted) = contact.muscles {
-                        let (first, second) = (built[a].name.as_str(), built[b].name.as_str());
-                        let named = wanted.iter().any(|&(one, other)| {
-                            (one == first && other == second) || (one == second && other == first)
-                        });
-                        if !named {
-                            continue;
-                        }
+                    if !contact
+                        .muscles
+                        .allows(built[a].name.as_str(), built[b].name.as_str())
+                    {
+                        continue;
                     }
                     let near = |from: usize, to: usize| {
                         distances[to].as_ref().is_some_and(|distance| {
@@ -2715,6 +2800,13 @@ impl TissueArm {
                 let b = chosen.iter().position(|m| m.name == law.second)?;
                 Some((a, b, law))
             })
+            // Tissue round T29: a pair left out has no law either (for
+            // `Near` and `Between` every pair with a law is allowed, as
+            // before).
+            .filter(|&(a, b, _)| {
+                !matches!(contact.muscles, MuscleContact::NearExcept(_))
+                    || contact.muscles.allows(&chosen[a].name, &chosen[b].name)
+            })
             .filter(|_| contact.muscles != MuscleContact::None && solve.pair_mesh_reach.is_some())
             .collect();
         for &(a, b, _) in &laws {
@@ -2730,11 +2822,18 @@ impl TissueArm {
         // every pair of the whole arm's bodies is kept apart.
         if settings.fascia.any()
             && chosen.len() == tissue.muscles.len()
-            && contact.muscles == MuscleContact::Near
+            && matches!(
+                contact.muscles,
+                MuscleContact::Near | MuscleContact::NearExcept(_)
+            )
         {
             for a in 0..built.len() {
                 for b in a + 1..built.len() {
-                    if !pairs.contains(&(a, b)) {
+                    if !pairs.contains(&(a, b))
+                        && contact
+                            .muscles
+                            .allows(built[a].name.as_str(), built[b].name.as_str())
+                    {
                         pairs.push((a, b));
                     }
                 }

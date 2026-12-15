@@ -4200,3 +4200,17 @@ Quoted in `tissue/bodies-from-surfaces.md` ("The arm's bodies: exact fractions",
 Not quoted: the curl (not re-recorded; F1 §5).
 
 **Not yet pinned:** no chapter-number test pins any of these.
+
+## T29 — what presses on the bodies as the elbow closes; fleshy origins held at their surface, behind a switch (`reports/t29-elbow-contact.md`)
+
+Quoted in `arm/whole-arm-3d.md` (the T29 sub-bullets under "Brachialis loses most of it"), `tissue/muscle-3d.md` ("Check against measurement"; "How an origin is bound"), `muscle/load-sharing.md` (the T29 bullet), `tissue/attachment.md` ("At a fleshy origin").
+- At 110° with the curl's hold activations: pronator teres on brachialis 173.5 N (relaxed 110.6 N), pulling 30.1 N; brachioradialis 59.3 + 21.4 N; biceps 25.1 N; the fascia 4.7 N; the filler under 0.5 N: T29 §1.2.
+- Without the pronator teres–brachialis contact: brachialis 4.662 N·m, 188.0 N, 24.8 mm: T29 §1.3.
+- Bound origin nodes, whole cubes against the surface: pronator teres 39 / 11, brachialis 200 / 56, triceps medial 186 / 33, lateral 110 / 33; biceps short 16 / 1: T29 §1.4.
+- Brachialis alone, 8 mm, 110°: 5.18 N·m, 209 N (whole cubes) against 3.51 N·m, 140 N (surface); volume beyond 1.2: 15.5 % against 0.7 %: T29 §1.4.
+- With the switch: brachialis lever 24.4 and 23.9 mm at 90° and 110°; pronator teres on brachialis 24.2 N (relaxed 3.2 N); relaxed +0.326 and −0.252 N·m; 110°/90° 0.648; brachialis for 7.2 N·m 0.352 (90°) and 0.562 (110°): T29 §3.
+- Biceps long head alone, 90°/110° levers: 35.7 / 29.2 mm (whole cubes), 43.3 / 38.0 mm (insertion at its surface): T29 §2.
+
+Not quoted: Murray's triceps table with the switch (report only).
+
+**Not yet pinned:** no chapter-number test pins any of these.

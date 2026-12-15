@@ -57,6 +57,24 @@ pub fn bind_reach(default: Option<f64>) -> (Option<f64>, bool) {
     }
 }
 
+/// Tissue round T29's toggle `TISSUE_ORIGIN_REACH`
+/// (`BodySettings::bind_reach_origins`): `fleshy` holds the fleshy origins
+/// on bone only at the corners within the bind reach of their footprint's
+/// surface, `all` every origin on bone, `off` binds through every corner of
+/// the cubes chosen (the rule before). Unset, `default` stands.
+pub fn bind_reach_origins(
+    default: biomech_arm::tissue_arm::OriginBinding,
+) -> Result<biomech_arm::tissue_arm::OriginBinding, Box<dyn Error>> {
+    use biomech_arm::tissue_arm::OriginBinding;
+    match std::env::var("TISSUE_ORIGIN_REACH").as_deref() {
+        Ok("fleshy") => Ok(OriginBinding::FleshyAtSurface),
+        Ok("all") => Ok(OriginBinding::AllAtSurface),
+        Ok("off") => Ok(OriginBinding::WholeCubes),
+        Ok(text) => Err(format!("TISSUE_ORIGIN_REACH: `{text}` is not fleshy, all or off").into()),
+        Err(_) => Ok(default),
+    }
+}
+
 /// Tissue round 18's toggle `TISSUE_FASCIA` (`BodySettings::fascia`): the
 /// parts of the fascia built as membranes, `sleeve`, `septa`, `forearm`,
 /// `lacertus`, `all` or `none` (`biomech_arm::tissue_fascia::FasciaParts`).

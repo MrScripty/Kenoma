@@ -142,6 +142,10 @@ struct Body<'a> {
     offset: usize,
 }
 
+/// [`System::term_forces`]: the whole system's force on every node, then
+/// each named term's force on every node.
+pub type TermForces = (Vec<Vector3<f64>>, Vec<(String, Vec<Vector3<f64>>)>);
+
 /// Bodies and energy terms sharing one numbering of nodes.
 #[derive(Default)]
 pub struct System<'a> {
@@ -255,6 +259,28 @@ impl<'a> System<'a> {
         }
         parts.insert(0, ("material".to_owned(), total - terms_sum));
         Ok(parts)
+    }
+
+    /// A diagnostic (tissue round T29): the force each term applies to
+    /// every node in shape `x`, with each term's name
+    /// ([`Self::name_last_term`]), in the order the terms were added, and
+    /// first the whole system's force on every node (minus its gradient).
+    /// [`Self::node_force_parts`] for every node at once.
+    pub fn term_forces(&self, x: &[Vector3<f64>]) -> Result<TermForces, SolidError> {
+        let total: Vec<Vector3<f64>> = self
+            .evaluate(x, None, Curvature::Exact)?
+            .gradient
+            .iter()
+            .map(|g| -g)
+            .collect();
+        let mut parts = Vec::with_capacity(self.terms.len());
+        for (index, term) in self.terms.iter().enumerate() {
+            let mut gradient = vec![Vector3::zeros(); x.len()];
+            term.accumulate(x, &mut gradient, None, Curvature::Exact)?;
+            let name = self.term_names.get(index).cloned().unwrap_or_default();
+            parts.push((name, gradient.iter().map(|g| -g).collect()));
+        }
+        Ok((total, parts))
     }
 
     fn forget_patterns(&mut self) {
