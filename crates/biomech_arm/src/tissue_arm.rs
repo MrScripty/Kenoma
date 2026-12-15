@@ -333,22 +333,23 @@ pub struct BodySettings {
     /// to, so that the bone holds the muscle at the surface where it arises
     /// rather than through the whole of each cube that holds a piece of it,
     /// as tissue round 17 did for brachialis's insertion
-    /// ([`OriginBinding`]). [`OriginBinding::WholeCubes`] in
-    /// [`Self::with_spacing`] (the rule before); `TISSUE_ORIGIN_REACH` in
-    /// the measurements.
+    /// ([`OriginBinding`]). [`OriginBinding::FleshyAtSurface`] in
+    /// [`Self::with_spacing`] since tissue round T30 (the owner's decision
+    /// of 2026-12-15; [`OriginBinding::WholeCubes`] before);
+    /// `TISSUE_ORIGIN_REACH=off` in the measurements gives the rule before.
     pub bind_reach_origins: OriginBinding,
     /// Tissue round T30: the muscles whose insertion on bone is held by an
     /// anchor over its footprint ([`biomech::tissue::anchor`]) instead of
     /// by bound nodes: points spread over the footprint's triangles, each
     /// held to its place on the bone with the share of the tendon's load
-    /// its area takes. Empty in [`Self::with_spacing`] (bound nodes, the
-    /// rule before); [`ANCHORED_INSERTIONS`] with `TISSUE_INSERTION=anchor`
-    /// in the measurements.
+    /// its area takes. [`ANCHORED_INSERTIONS`] in [`Self::with_spacing`]
+    /// since tissue round T30; `TISSUE_INSERTION=nodes` in the measurements
+    /// gives bound nodes, the rule before.
     pub anchored_insertions: &'static [&'static str],
     /// Tissue round T30: the anchors' stiffness, stress per metre of
-    /// separation (pascals per metre); `None` takes the ties' penalty (the
-    /// contact penalty: the design contact pressure over a twentieth of a
-    /// cube).
+    /// separation (pascals per metre); `None` takes [`anchor_penalty`] (the
+    /// tendon tissue's modulus over a twentieth of a cube), or the ties'
+    /// penalty where the definition states no tendon modulus.
     pub anchor_stiffness: Option<f64>,
     /// Tissue round 18: the deep fascia, the septa and the bicipital
     /// aponeurosis as membranes on nodes of their own
@@ -395,14 +396,14 @@ pub struct BodySettings {
     pub min_fill: f64,
     /// Lane F1: how each body's cubes' filled fractions and their eighths'
     /// (the Gauss-point shares, [`Lattice::material_shares`]) are found.
-    /// [`CubeFill::Sampled`] (the 3³-sample fills) in [`Self::with_spacing`]:
-    /// they put the bodies 0.79 % too large (`v1-gpu-verification.md`,
-    /// section 3), and [`CubeFill::Exact`] removes that, but with exact fills
-    /// the triceps' three heads do not balance when held at 120° in Murray's
-    /// measured test (the long head pressed into the medial head; lane F1,
-    /// `docs/plans/accurate-arm-baseline/reports/f1-exact-fills.md`), so the
-    /// exact fills wait on the heads' contact. `TISSUE_FILL=exact` selects
-    /// them in the arm's tests.
+    /// [`CubeFill::Exact`] in [`Self::with_spacing`] since tissue round T30
+    /// (the owner's decision of 2026-12-15): the 3³-sample fills
+    /// ([`CubeFill::Sampled`], the rule before) put the bodies 0.79 % too
+    /// large (`v1-gpu-verification.md`, section 3). With whole-cube origins
+    /// the triceps' three heads did not balance at 120° in Murray's measured
+    /// test with exact fills (lane F1, `reports/f1-exact-fills.md`); with
+    /// the fleshy origins at their surface they do (T29, section 4).
+    /// `TISSUE_FILL=sampled` selects the rule before in the arm's tests.
     pub fill: CubeFill,
 }
 
@@ -558,7 +559,13 @@ pub const ENTHESIS_REACH: f64 = 0.5;
 /// ([`BodySettings::anchored_insertions`]): the long head of biceps, whose
 /// tendon (with the short head's) inserts on the radial tuberosity over a
 /// footprint the 8 mm cubes cannot resolve with bound nodes (T29, section
-/// 2).
+/// 2). Its footprint in the model is 113 mm², against 108 mm² (`athwal2007`)
+/// to 219 ± 60 mm² (`bachoura2013`) measured. Alone, 0.59 active, its pull
+/// on 8 and 6 mm cubes differs by 7.5 % at 90° and 8.4 % at 110° (134.9
+/// against 145.9 N; 104.2 against 113.7 N), where bound nodes through whole
+/// cubes differ by 14 % at 90° (T30, section 2). Its lever does not change
+/// (35.3 mm at 90°, as with whole cubes; `murray2000` 47 ± 4 mm): see the
+/// report.
 pub const ANCHORED_INSERTIONS: [&str; 1] = ["biceps_long"];
 
 /// Tissue round T30: the stiffness of an anchor
@@ -612,8 +619,8 @@ impl BodySettings {
             bind_by_area: None,
             bind_reach: Some(ENTHESIS_REACH),
             bind_reach_everywhere: false,
-            bind_reach_origins: OriginBinding::WholeCubes,
-            anchored_insertions: &[],
+            bind_reach_origins: OriginBinding::FleshyAtSurface,
+            anchored_insertions: &ANCHORED_INSERTIONS,
             anchor_stiffness: None,
             fascia: crate::tissue_fascia::DEFAULT_PARTS,
             own_cube_edges: true,
@@ -622,7 +629,7 @@ impl BodySettings {
             internal_tendon_force: InternalTendonForce::Inserted,
             tendon_law: TendonTissueLaw::Measured,
             min_fill: DEFAULT_MIN_FILL,
-            fill: CubeFill::Sampled,
+            fill: CubeFill::Exact,
         }
     }
 
