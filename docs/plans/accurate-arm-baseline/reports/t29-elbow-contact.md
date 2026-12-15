@@ -211,7 +211,7 @@ Murray passes under both fills with the switch, so the brief's pairs were run: `
 
 ## 6. Checks
 
-- **Workspace tests** (measure profile, no `cuda`, `--no-fail-fast`): (running).
+- **Workspace tests** (measure profile, no `cuda`, `--no-fail-fast`): **1,626 passed, 82 failed, 165 ignored**, in the same 26 binaries as F1's base (1,626 / 82 / 164; one more ignored here, not traced). The failures are the base's known ones; in this round's binaries, `tissue_muscles` fails `a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone` as in F1, and `biomech_arm --lib` fails `tissue_fat_pads::…the_built_pads_hold_the_nine_donors_volume_in_m3s_levels`, a base failure. The switch is off by default, so no default result can move.
 - **Clippy** (measure, workspace, all targets, `-D warnings`): clean without and with `biomech/parallel,biomech/cuda` (one `type_complexity` fixed by the alias `biomech::tissue::system::TermForces`).
 - **`arm_builder --check`:** passed (no model data changed).
 - **`python3 tools/book/sources.py check`:** 2,733 sources ok.
