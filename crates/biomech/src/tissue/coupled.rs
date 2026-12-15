@@ -319,6 +319,30 @@ pub struct TieReaction {
     pub largest_separation: f64,
 }
 
+/// One term's force on one node ([`CoupledTissue::term_node_forces`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct TermNodeForce {
+    pub term: String,
+    pub body: usize,
+    /// The node, in the body's own numbering.
+    pub node: usize,
+    pub position: Vector3<f64>,
+    pub force: Vector3<f64>,
+    pub bound: bool,
+}
+
+/// One term's share of what turns a body about an axis
+/// ([`CoupledTissue::term_moments`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct TermMoment {
+    /// The term's name, as the tissue's system names it.
+    pub term: String,
+    /// Moment of its forces on the body's nodes about the axis, in N·m.
+    pub moment: f64,
+    /// Net force of its forces on the body's nodes, in newtons.
+    pub force: Vector3<f64>,
+}
+
 /// One body's share of a [`TissueLoad`].
 #[derive(Clone, Debug)]
 pub struct BodyLoad {
@@ -1708,6 +1732,207 @@ impl CoupledTissue {
         Ok(found.into_iter().flatten().collect())
     }
 
+    /// A diagnostic (tissue round T29): what turns each body about an axis.
+    /// For every body, in the current shape with the skeleton in pose `q`
+    /// and the fibres held still, the moment about the axis through `point`
+    /// along the unit vector `axis` (world coordinates, newton metres) and
+    /// the net force (newtons) of each named term's forces on the body's
+    /// own nodes: each obstacle, each pair term (contact, and a pair law's
+    /// tethers apart), each tie, each membrane's slide, the weight, the
+    /// tendon lines; then `bindings to link L`, the reaction of the body's
+    /// bound nodes on each link (minus the system's force there), and
+    /// `material`, what the body's own material and the sheets it carries
+    /// apply (zero net moment for a body whose energy does not change as
+    /// it turns). Over a body in balance the entries sum to zero.
+    pub fn term_moments(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        activations: &[Vec<f64>],
+        point: &Vector3<f64>,
+        axis: &Vector3<f64>,
+    ) -> Result<Vec<Vec<TermMoment>>, CoupledError> {
+        self.term_moments_inner(skeleton, q, activations, point, axis)
+    }
+
+    /// A diagnostic (tissue round T29): the contact pressures (the
+    /// augmented Lagrangian's multipliers, pascals) that body `a`'s points
+    /// carry against body `b`'s triangles, with the reference area each
+    /// point stands for (square metres), for every held plane or point that
+    /// carries one; empty for a pair not kept apart against triangles.
+    pub fn pair_pressures(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        a: usize,
+        b: usize,
+    ) -> Result<Vec<(f64, f64)>, CoupledError> {
+        let kinematics = skeleton.kinematics(q)?;
+        let mut found = Vec::new();
+        for group in &self.groups {
+            let terms = self.terms(group, &kinematics)?;
+            for (first, second, term) in &terms.body {
+                let (PairTerm::Mesh(term), true) = (term, (*first, *second) == (a, b)) else {
+                    continue;
+                };
+                for (index, &pressure) in term.multipliers.iter().enumerate() {
+                    if pressure <= 0.0 {
+                        continue;
+                    }
+                    let point = term.frozen.map_or(Some(index), |held| {
+                        held.get(index).map(|plane| plane.point)
+                    });
+                    let area = point
+                        .and_then(|point| term.surface.points.get(point))
+                        .map_or(f64::NAN, |point| point.area);
+                    found.push((pressure, area));
+                }
+            }
+        }
+        Ok(found)
+    }
+
+    /// A diagnostic (tissue round T29): the force each term whose name
+    /// contains `wanted` ([`Self::term_moments`]'s names) applies to each
+    /// node it reaches, in the current shape with the skeleton in pose `q`
+    /// and the fibres held still, with the node's place and whether it is
+    /// bound.
+    pub fn term_node_forces(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        activations: &[Vec<f64>],
+        wanted: &str,
+    ) -> Result<Vec<TermNodeForce>, CoupledError> {
+        self.check_activations(activations)?;
+        let kinematics = skeleton.kinematics(q)?;
+        let mut found = Vec::new();
+        for group in &self.groups {
+            let terms = self.terms(group, &kinematics)?;
+            let system = self.system_named(group, &terms, None, activations, None, true);
+            let (_, parts) = system.term_forces(&group.x)?;
+            for (name, forces) in parts.iter().filter(|(name, _)| name.contains(wanted)) {
+                for (slot, &body) in group.bodies.iter().enumerate() {
+                    let from = group.offsets[slot];
+                    for node in 0..self.bodies[body].solid.node_count() {
+                        let force = forces[from + node];
+                        if force.norm() > 0.0 {
+                            found.push(TermNodeForce {
+                                term: name.clone(),
+                                body,
+                                node,
+                                position: group.x[from + node],
+                                force,
+                                bound: self.bodies[body]
+                                    .attachments
+                                    .iter()
+                                    .any(|a| a.node == node),
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        Ok(found)
+    }
+
+    fn term_moments_inner(
+        &self,
+        skeleton: &Multibody,
+        q: &DVector<f64>,
+        activations: &[Vec<f64>],
+        point: &Vector3<f64>,
+        axis: &Vector3<f64>,
+    ) -> Result<Vec<Vec<TermMoment>>, CoupledError> {
+        self.check_activations(activations)?;
+        let kinematics = skeleton.kinematics(q)?;
+        let mut found: Vec<Vec<TermMoment>> = vec![Vec::new(); self.bodies.len()];
+        for group in &self.groups {
+            let terms = self.terms(group, &kinematics)?;
+            let system = self.system_named(group, &terms, None, activations, None, true);
+            let (total, parts) = system.term_forces(&group.x)?;
+            // The slides in the order the system names them.
+            let mut slides = self
+                .slides
+                .iter()
+                .filter(|slide| group.bodies.contains(&slide.membrane))
+                .map(|slide| (slide.membrane, slide.onto));
+            let mut named = Vec::with_capacity(parts.len());
+            for (name, forces) in parts {
+                let name = if name == "slide" {
+                    slides.next().map_or(name, |(membrane, onto)| {
+                        format!("membrane {membrane} sliding on body {onto}")
+                    })
+                } else {
+                    name
+                };
+                named.push((name, forces));
+            }
+            for (slot, &body) in group.bodies.iter().enumerate() {
+                let from = group.offsets[slot];
+                let nodes = from..from + self.bodies[body].solid.node_count();
+                let sum = |forces: &[Vector3<f64>], only: &dyn Fn(usize) -> bool| {
+                    let mut moment = 0.0;
+                    let mut net = Vector3::zeros();
+                    for node in nodes.clone().filter(|&node| only(node - from)) {
+                        let force = forces[node];
+                        moment += (group.x[node] - point).cross(&force).dot(axis);
+                        net += force;
+                    }
+                    (moment, net)
+                };
+                let everywhere = |_: usize| true;
+                let mut list = Vec::new();
+                let mut terms_total = vec![Vector3::zeros(); group.x.len()];
+                for (name, forces) in &named {
+                    for node in nodes.clone() {
+                        terms_total[node] += forces[node];
+                    }
+                    let (moment, net) = sum(forces, &everywhere);
+                    if net.norm() > 0.0 || moment != 0.0 {
+                        list.push(TermMoment {
+                            term: name.clone(),
+                            moment,
+                            force: net,
+                        });
+                    }
+                }
+                let reaction: Vec<Vector3<f64>> = total.iter().map(|f| -f).collect();
+                let mut links: Vec<usize> = self.bodies[body]
+                    .attachments
+                    .iter()
+                    .map(|a| a.link)
+                    .collect();
+                links.sort_unstable();
+                links.dedup();
+                for link in links {
+                    let on_link = |node: usize| {
+                        self.bodies[body]
+                            .attachments
+                            .iter()
+                            .any(|a| a.node == node && a.link == link)
+                    };
+                    let (moment, net) = sum(&reaction, &on_link);
+                    list.push(TermMoment {
+                        term: format!("bindings to link {link}"),
+                        moment,
+                        force: net,
+                    });
+                }
+                let material: Vec<Vector3<f64>> =
+                    total.iter().zip(&terms_total).map(|(t, s)| t - s).collect();
+                let (moment, net) = sum(&material, &everywhere);
+                list.push(TermMoment {
+                    term: "material".into(),
+                    moment,
+                    force: net,
+                });
+                found[body] = list;
+            }
+        }
+        Ok(found)
+    }
+
     /// Energy stored in the tissue's passive structures and in its contacts
     /// in the current shape, in joules: the energy of [`Self::hold`] with
     /// every activation at zero, without solving for anything.
@@ -1976,6 +2201,27 @@ impl CoupledTissue {
         activations: &'a [Vec<f64>],
         histories: Option<&'a [FibreHistory]>,
     ) -> System<'a> {
+        self.system_named(
+            group,
+            terms,
+            live,
+            activations,
+            histories,
+            self.trace.is_some(),
+        )
+    }
+
+    /// [`Self::system_with`], its terms named for
+    /// [`System::node_force_parts`] when `named`.
+    fn system_named<'a>(
+        &'a self,
+        group: &'a Group,
+        terms: &'a GroupTerms<'a>,
+        live: Option<&'a LiveTerms<'a>>,
+        activations: &'a [Vec<f64>],
+        histories: Option<&'a [FibreHistory]>,
+        named: bool,
+    ) -> System<'a> {
         let mut system = System::new();
         for &body in &group.bodies {
             system.add_body(
@@ -1984,13 +2230,16 @@ impl CoupledTissue {
                 histories.map(|list| &list[body]),
             );
         }
-        for (index, (_, _, term)) in terms.obstacle.iter().enumerate() {
+        for (index, (owner, obstacle, term)) in terms.obstacle.iter().enumerate() {
             match live.and_then(|live| live.obstacle.get(index)) {
                 Some(term) => system.add_term(term),
                 None => system.add_term(term),
             }
+            if named {
+                system.name_last_term(format!("body {owner} on obstacle {obstacle}"));
+            }
         }
-        for (index, (_, _, term)) in terms.body.iter().enumerate() {
+        for (index, (a, b, term)) in terms.body.iter().enumerate() {
             match live
                 .and_then(|live| live.body.get(index))
                 .and_then(Option::as_ref)
@@ -1998,36 +2247,69 @@ impl CoupledTissue {
                 Some(term) => system.add_term(term),
                 None => system.add_term(term),
             }
+            if named {
+                system.name_last_term(format!("body {a} against body {b} ({})", term.kind()));
+            }
         }
-        for (_, _, tie) in &group.ties {
+        for (from, into, tie) in &group.ties {
             system.add_term(tie);
+            if named {
+                system.name_last_term(format!("tie {from} to {into}"));
+            }
         }
         if let Some(weight) = &terms.weight {
             system.add_term(weight);
+            if named {
+                system.name_last_term("weight");
+            }
         }
         if let Some(inertia) = &terms.inertia {
             system.add_term(inertia);
+            if named {
+                system.name_last_term("inertia");
+            }
         }
         if let Some(viscous) = &terms.viscous {
             system.add_term(viscous);
+            if named {
+                system.name_last_term("viscous (Voigt)");
+            }
         }
         if let Some(term) = &terms.viscoelastic {
             system.add_term(term);
+            if named {
+                system.name_last_term("viscoelastic (Prony)");
+            }
         }
         for sheet in &terms.sheets {
             system.add_term(sheet);
+            if named {
+                system.name_last_term("sheet");
+            }
         }
         for slide in &terms.slides {
             system.add_term(*slide);
+            if named {
+                system.name_last_term("slide");
+            }
         }
-        for (_, tendon) in &terms.tendons {
+        for (body, tendon) in &terms.tendons {
             system.add_term(tendon);
+            if named {
+                system.name_last_term(format!("tendon line of body {body}"));
+            }
         }
         for channel in &terms.channels {
             system.add_term(channel);
+            if named {
+                system.name_last_term("channel");
+            }
         }
         for layer in &terms.layers {
             system.add_term(layer);
+            if named {
+                system.name_last_term("layer");
+            }
         }
         system
     }
@@ -2778,6 +3060,59 @@ impl CoupledTissue {
         Ok((shapes, reports))
     }
 
+    /// A diagnostic for [`Self::trace`] when a search stalls: the eight free
+    /// nodes of `group` with the most unbalanced force in shape `x`
+    /// (`gradient`, the system's there), each with its body, its index in
+    /// the body, its place, and the parts of the force on it above 0.1 N
+    /// ([`System::node_force_parts`]).
+    fn trace_stalled_nodes(
+        &self,
+        trace: fn(&str),
+        group: &Group,
+        system: &System<'_>,
+        x: &[Vector3<f64>],
+        gradient: &[Vector3<f64>],
+    ) {
+        let free = |node: usize| {
+            let held = group.held[node];
+            Vector3::new(
+                if held[0] { 0.0 } else { gradient[node].x },
+                if held[1] { 0.0 } else { gradient[node].y },
+                if held[2] { 0.0 } else { gradient[node].z },
+            )
+        };
+        let mut nodes: Vec<usize> = (0..gradient.len()).collect();
+        nodes.sort_by(|a, b| free(*b).norm().total_cmp(&free(*a).norm()));
+        for &node in nodes.iter().take(8) {
+            let slot = group
+                .offsets
+                .iter()
+                .rposition(|&offset| offset <= node)
+                .unwrap_or(0);
+            let body = group.bodies.get(slot).copied().unwrap_or(usize::MAX);
+            let local = node - group.offsets.get(slot).copied().unwrap_or(0);
+            let mut line = format!(
+                "stalled node: body {body} node {local}, unbalanced {:.3} N, at ({:.5}, {:.5}, {:.5}) m;",
+                free(node).norm(),
+                x[node].x,
+                x[node].y,
+                x[node].z
+            );
+            match system.node_force_parts(x, node) {
+                Ok(parts) => {
+                    for (name, force) in parts.iter().filter(|(_, f)| f.norm() > 0.1) {
+                        line.push_str(&format!(
+                            " {name} ({:+.2}, {:+.2}, {:+.2}) N;",
+                            force.x, force.y, force.z
+                        ));
+                    }
+                }
+                Err(error) => line.push_str(&format!(" parts not found: {error}")),
+            }
+            trace(&line);
+        }
+    }
+
     /// Passes a line about a search (`reports`, one for each group) or an
     /// update of the pressures (`deepest` penetration found) to
     /// [`Self::trace`].
@@ -3369,6 +3704,11 @@ impl CoupledTissue {
                             at = [x[node].x, x[node].y, x[node].z];
                         }
                     }
+                }
+                // With a trace, say also what pulls on the free nodes with
+                // the most unbalanced force, part by part.
+                if let Some(trace) = self.trace {
+                    self.trace_stalled_nodes(trace, group, system, x, &state.gradient);
                 }
             }
             return Err(CoupledError::NotConverged {

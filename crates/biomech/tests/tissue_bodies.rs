@@ -13,7 +13,7 @@ use biomech::geometry::mesh::TriangleMesh;
 use biomech::tissue::fibre::{MuscleFibre, TendonFibre};
 use biomech::tissue::fibre_field::{FibreField, FibreFieldError};
 use biomech::tissue::lattice::{
-    CellTissue, Lattice, LatticeError, LatticeSettings, UNRESOLVED_FILL,
+    CellTissue, CubeFill, Lattice, LatticeError, LatticeSettings, UNRESOLVED_FILL,
 };
 use biomech::tissue::material::{FibreLaw, FibreResponse};
 use biomech::tissue::regions::{
@@ -677,6 +677,7 @@ fn unusable_lattice_requests_are_typed_errors() -> TestResult {
             &LatticeSettings {
                 spacing,
                 samples_per_axis: samples,
+                fill: CubeFill::Sampled,
             },
         )
         .err()

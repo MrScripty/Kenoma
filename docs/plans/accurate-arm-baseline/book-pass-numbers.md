@@ -4186,3 +4186,31 @@ Quoted in `arm/whole-arm-3d.md` ("What it shows": the bodies pull less, the like
 - By body at 110° (body / line, N·m): biceps 2.046 / 6.461, brachialis 2.159 / 12.146, brachioradialis 3.317 / 5.942; at 90° 3.598 / 8.242, 5.193 / 13.084, 3.736 / 5.508; brachialis lever 20.8 and 11.2 mm (lines 26.8, 28.2); relaxed brachialis at 110° 105.6 N, −1.659 N·m (90°: 15.8 N, −0.004); all relaxed −2.078 and +0.090: T28 section 3.
 - Alone, 8 mm: brachialis 110° active 5.182 N·m, 208.9 N, 24.8 mm; relaxed +0.097, 5.6 N; 90° 6.460, 269.4 N, 24.0 mm; biceps long 110° 2.590, 88.8 N, 29.2 mm; 90° 4.480, 125.6 N, 35.7 mm: T28 section 3.
 - Energy, move to 110° (force / measured law): term +0.677 / +0.764 J; contact numerical 0.306 / 0.727; ΔC 0.302 / 0.012. Replays (force / measured): 0–0.85 s +0.844 / +0.598 J, 0.85–1.70 s +0.174 / +0.048 J; fibres − ledger muscles +0.523 / +0.204 and −0.059 / −0.174 J: T28 section 4.
+
+## F1 — exact clipped fills and eighths, built, not the default; T26's volume corrected (`reports/f1-exact-fills.md`)
+
+Quoted in `tissue/bodies-from-surfaces.md` ("The arm's bodies: exact fractions", Summary), `solving/efficiency.md` (built and left off; the nearly empty cubes) and `interfaces/tendon-volumes.md` ("With exact fills").
+- The stall: the long head up to 7.97 mm into the medial head at 120° with exact fills, at most 1.02 mm with the samples; 25 N left unbalanced: F1 §8.
+- The counts with exact fills: CPU 0.87 of the iterations and 0.75 of the trials, card 0.84 and 0.65: F1 §3.
+- 4,614 cubes, 712.46 cm³ (sampled 4,641, 718.09; +0.79 %, 0.26–2.10 % by body); 28 cubes dropped, 1 added: F1 §2.2.
+- Below the 0.02 floor: 695 cubes adding 4.37 cm³ (0.61 %); sampled 681 and 4.24 cm³ (0.59 %): F1 §2.3.
+- **Correction:** T26's 1,045.8 cm³ and 5.11 cm³ (0.49 %) counted ECRB's 3 mm cubes at 8 mm; the right figures then were 718.1 cm³ and 4.24 cm³: F1 §2.3, noted in T26's report §7.1.
+- The internal tendons' largest station stresses with exact fills, fibres that have ended: 5.0, 28.7, 13.1, 7.1, 19.1 MPa: F1 §2.4.
+
+Not quoted: the curl (not re-recorded; F1 §5).
+
+**Not yet pinned:** no chapter-number test pins any of these.
+
+## T29 — what presses on the bodies as the elbow closes; fleshy origins held at their surface, behind a switch (`reports/t29-elbow-contact.md`)
+
+Quoted in `arm/whole-arm-3d.md` (the T29 sub-bullets under "Brachialis loses most of it"), `tissue/muscle-3d.md` ("Check against measurement"; "How an origin is bound"), `muscle/load-sharing.md` (the T29 bullet), `tissue/attachment.md` ("At a fleshy origin").
+- At 110° with the curl's hold activations: pronator teres on brachialis 173.5 N (relaxed 110.6 N), pulling 30.1 N; brachioradialis 59.3 + 21.4 N; biceps 25.1 N; the fascia 4.7 N; the filler under 0.5 N: T29 §1.2.
+- Without the pronator teres–brachialis contact: brachialis 4.662 N·m, 188.0 N, 24.8 mm: T29 §1.3.
+- Bound origin nodes, whole cubes against the surface: pronator teres 39 / 11, brachialis 200 / 56, triceps medial 186 / 33, lateral 110 / 33; biceps short 16 / 1: T29 §1.4.
+- Brachialis alone, 8 mm, 110°: 5.18 N·m, 209 N (whole cubes) against 3.51 N·m, 140 N (surface); volume beyond 1.2: 15.5 % against 0.7 %: T29 §1.4.
+- With the switch: brachialis lever 24.4 and 23.9 mm at 90° and 110°; pronator teres on brachialis 24.2 N (relaxed 3.2 N); relaxed +0.326 and −0.252 N·m; 110°/90° 0.648; brachialis for 7.2 N·m 0.352 (90°) and 0.562 (110°): T29 §3.
+- Biceps long head alone, 90°/110° levers: 35.7 / 29.2 mm (whole cubes), 43.3 / 38.0 mm (insertion at its surface): T29 §2.
+
+Not quoted: Murray's triceps table with the switch (report only).
+
+**Not yet pinned:** no chapter-number test pins any of these.

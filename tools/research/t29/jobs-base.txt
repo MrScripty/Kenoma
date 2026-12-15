@@ -1,0 +1,5 @@
+# Tissue round T29, batch 1: T28's b110 again (the curl's hold activations
+# at 1.70 s, held still at 110°, then nearly relaxed), with what turns each
+# body term by term (SOLVER_SAMPLE_TERMS) and each pair's force.
+# LABEL SAMPLE SETTLE SCALES LAW [EXTRA]
+base110 move:110:1.70 12:0.05 0.05 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1

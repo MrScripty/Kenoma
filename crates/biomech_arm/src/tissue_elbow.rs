@@ -764,6 +764,70 @@ impl TissueElbow {
             .collect()
     }
 
+    /// Tissue round T29: what turns each body about the elbow's axis in the
+    /// present shape, term by term
+    /// ([`biomech::tissue::coupled::CoupledTissue::term_moments`]), at the
+    /// present activations with the fibres held still. Each entry is the
+    /// moment about the elbow's axis (the skeleton's own, so that its sign
+    /// is the elbow moment's) of what the term applies to the body.
+    pub fn term_moments_now(
+        &self,
+    ) -> Result<Vec<Vec<biomech::tissue::coupled::TermMoment>>, ElbowError> {
+        let pose = self.pose();
+        let (point, axis) = self.elbow_axis_now()?;
+        Ok(self.bodies.tissue.term_moments(
+            self.skeleton(),
+            &pose,
+            &self.bodies.activations(&self.activations),
+            &point,
+            &axis,
+        )?)
+    }
+
+    /// Tissue round T29: the elbow's axis in the present pose, a point on
+    /// it (the elbow link's origin) and its unit direction, in the world.
+    pub fn elbow_axis_now(
+        &self,
+    ) -> Result<(nalgebra::Vector3<f64>, nalgebra::Vector3<f64>), ElbowError> {
+        let pose = self.pose();
+        let skeleton = self.skeleton();
+        let kinematics = skeleton.kinematics(&pose).map_err(CoupledError::from)?;
+        let link = (0..skeleton.link_count())
+            .find(|&link| skeleton.coordinate_of(link) == Some(self.elbow_index))
+            .ok_or(ElbowError::NotAnElbow { found: 0 })?;
+        let axis = skeleton
+            .joint_axis(&kinematics, link)
+            .map_err(CoupledError::from)?
+            .ok_or(ElbowError::NotAnElbow { found: 0 })?;
+        let point = *kinematics.origin(link).map_err(CoupledError::from)?;
+        Ok((point, axis))
+    }
+
+    /// Tissue round T29: the contact pressures body `a`'s points carry
+    /// against body `b` and the area each stands for
+    /// ([`biomech::tissue::coupled::CoupledTissue::pair_pressures`]).
+    pub fn pair_pressures_now(&self, a: usize, b: usize) -> Result<Vec<(f64, f64)>, ElbowError> {
+        Ok(self
+            .bodies
+            .tissue
+            .pair_pressures(self.skeleton(), &self.pose(), a, b)?)
+    }
+
+    /// Tissue round T29: each node force of the terms whose names contain
+    /// `wanted` ([`biomech::tissue::coupled::CoupledTissue::term_node_forces`]),
+    /// at the present activations with the fibres held still.
+    pub fn term_node_forces_now(
+        &self,
+        wanted: &str,
+    ) -> Result<Vec<biomech::tissue::coupled::TermNodeForce>, ElbowError> {
+        Ok(self.bodies.tissue.term_node_forces(
+            self.skeleton(),
+            &self.pose(),
+            &self.bodies.activations(&self.activations),
+            wanted,
+        )?)
+    }
+
     /// Tissue round T28: each body's fibres in its present shape, beside its
     /// line muscle's: the volume-weighted mean over the body's muscle cubes
     /// of the normalised fibre length and of the active stress at full

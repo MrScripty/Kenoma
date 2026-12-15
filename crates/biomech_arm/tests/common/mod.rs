@@ -57,6 +57,24 @@ pub fn bind_reach(default: Option<f64>) -> (Option<f64>, bool) {
     }
 }
 
+/// Tissue round T29's toggle `TISSUE_ORIGIN_REACH`
+/// (`BodySettings::bind_reach_origins`): `fleshy` holds the fleshy origins
+/// on bone only at the corners within the bind reach of their footprint's
+/// surface, `all` every origin on bone, `off` binds through every corner of
+/// the cubes chosen (the rule before). Unset, `default` stands.
+pub fn bind_reach_origins(
+    default: biomech_arm::tissue_arm::OriginBinding,
+) -> Result<biomech_arm::tissue_arm::OriginBinding, Box<dyn Error>> {
+    use biomech_arm::tissue_arm::OriginBinding;
+    match std::env::var("TISSUE_ORIGIN_REACH").as_deref() {
+        Ok("fleshy") => Ok(OriginBinding::FleshyAtSurface),
+        Ok("all") => Ok(OriginBinding::AllAtSurface),
+        Ok("off") => Ok(OriginBinding::WholeCubes),
+        Ok(text) => Err(format!("TISSUE_ORIGIN_REACH: `{text}` is not fleshy, all or off").into()),
+        Err(_) => Ok(default),
+    }
+}
+
 /// Tissue round 18's toggle `TISSUE_FASCIA` (`BodySettings::fascia`): the
 /// parts of the fascia built as membranes, `sleeve`, `septa`, `forearm`,
 /// `lacertus`, `all` or `none` (`biomech_arm::tissue_fascia::FasciaParts`).
@@ -149,6 +167,21 @@ pub fn tendon_law(
 pub fn min_fill(default: f64) -> Result<f64, Box<dyn Error>> {
     match std::env::var("TISSUE_MIN_FILL") {
         Ok(text) => Ok(text.trim().parse()?),
+        Err(_) => Ok(default),
+    }
+}
+
+/// Lane F1: `TISSUE_FILL=exact|sampled`, how the bodies' cubes' filled
+/// fractions and their eighths' are found (`BodySettings::fill`); unset,
+/// `default`.
+pub fn fill(
+    default: biomech::tissue::lattice::CubeFill,
+) -> Result<biomech::tissue::lattice::CubeFill, Box<dyn Error>> {
+    use biomech::tissue::lattice::CubeFill;
+    match std::env::var("TISSUE_FILL").as_deref() {
+        Ok("exact") => Ok(CubeFill::Exact),
+        Ok("sampled") => Ok(CubeFill::Sampled),
+        Ok(text) => Err(format!("TISSUE_FILL: `{text}` is neither exact nor sampled").into()),
         Err(_) => Ok(default),
     }
 }

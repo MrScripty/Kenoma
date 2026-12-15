@@ -158,6 +158,11 @@ fn body_settings(spacing: f64) -> BodySettings {
     }
     settings.bind_by_area = common::bind_by_area(settings.bind_by_area);
     (settings.bind_reach, settings.bind_reach_everywhere) = common::bind_reach(settings.bind_reach);
+    // Tissue round T29: `TISSUE_ORIGIN_REACH=on|off`.
+    settings.bind_reach_origins = match common::bind_reach_origins(settings.bind_reach_origins) {
+        Ok(on) => on,
+        Err(error) => panic!("{error}"),
+    };
     // Lane S1: `TISSUE_VOLUME=aggregate|cube`.
     settings.aggregate_volume = match common::aggregate_volume(settings.aggregate_volume) {
         Ok(on) => on,
@@ -172,6 +177,11 @@ fn body_settings(spacing: f64) -> BodySettings {
     // Tissue round T27: `TISSUE_TENDON_LAW=force|measured|measured-internal`.
     settings.tendon_law = match common::tendon_law(settings.tendon_law) {
         Ok(law) => law,
+        Err(error) => panic!("{error}"),
+    };
+    // Lane F1: `TISSUE_FILL=exact|sampled`.
+    settings.fill = match common::fill(settings.fill) {
+        Ok(fill) => fill,
         Err(error) => panic!("{error}"),
     };
     settings
@@ -1523,6 +1533,25 @@ fn measure_the_heads_together(
     );
     let iterations_of =
         |load: &TissueLoad| -> usize { load.bodies.iter().map(|b| b.solve.iterations).sum() };
+    // Round F1's diagnostic (`TISSUE_STALL_PROBE=x,y,z`, metres; off
+    // unless set): the solver's searches and, on a stall, the parts of the
+    // force on the worst nodes are traced during the last angle's hold, and
+    // after each of its steps the nodes nearest the point are probed.
+    let probe = std::env::var("TISSUE_STALL_PROBE").ok().map(|text| {
+        let v: Vec<f64> = text
+            .split(',')
+            .filter_map(|t| t.trim().parse().ok())
+            .collect();
+        Vector3::new(v[0], v[1], v[2])
+    });
+    if probe.is_some() {
+        bodies.tissue.trace = Some(|line| {
+            if STALL_TRACE.load(std::sync::atomic::Ordering::Relaxed) || line.starts_with("stalled")
+            {
+                println!("TRACE {line}");
+            }
+        });
+    }
     let mut cases = Vec::new();
     for &target in angles {
         let turns = ((target - now).abs().ceil() as usize).max(1);
@@ -1563,7 +1592,12 @@ fn measure_the_heads_together(
         }
         let mut load = None;
         let mut previous = f64::NAN;
-        for _ in 0..20 {
+        let last = Some(&target) == angles.last();
+        STALL_TRACE.store(
+            probe.is_some() && last,
+            std::sync::atomic::Ordering::Relaxed,
+        );
+        for hold in 0..20 {
             let found = advance_together(
                 &mut bodies,
                 skeleton,
@@ -1571,8 +1605,24 @@ fn measure_the_heads_together(
                 (now, &current),
                 0.05,
                 3,
-            )
-            .map_err(|error| format!("held at {now:.1}°: {error}"))?;
+            );
+            if let (Some(point), true) = (probe, last) {
+                let at = match &found {
+                    Err(CoupledError::NotConverged { at, .. }) => {
+                        Some(Vector3::new(at[0], at[1], at[2]))
+                    }
+                    _ => None,
+                };
+                println!(
+                    "PROBE hold {hold} at {now:.1}°: {}",
+                    match &found {
+                        Ok(load) => format!("{} iterations", iterations_of(load)),
+                        Err(error) => format!("failed: {error}"),
+                    }
+                );
+                probe_nodes(&bodies, skeleton, now, &current, &at.unwrap_or(point))?;
+            }
+            let found = found.map_err(|error| format!("held at {now:.1}°: {error}"))?;
             iterations += iterations_of(&found);
             let total = found.joint_forces[0];
             let drift = (total - previous).abs() / total.abs().max(1e-9);
@@ -4700,6 +4750,88 @@ fn measure_pennation_and_shape_under_contraction() -> TestResult {
 /// activations `from.1` to `to` (degrees; one activation per body), in two
 /// halves, each again if need be, when the tissue's search fails (as
 /// [`advance`] for one body).
+/// Whether round F1's diagnostic traces the solver now
+/// (`measure_the_heads_together`).
+static STALL_TRACE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Round F1's diagnostic: for each body, the three nodes nearest `point` in
+/// the present shape, with the forces on each by source and the cubes
+/// around each (grid index, fill, weight, region, station).
+fn probe_nodes(
+    bodies: &TissueArm,
+    skeleton: &Multibody,
+    angle: f64,
+    activations: &[f64],
+    point: &nalgebra::Vector3<f64>,
+) -> Result<(), Box<dyn Error>> {
+    let q = elbow(angle);
+    let forces = bodies
+        .tissue
+        .node_forces(skeleton, &q, &bodies.activations(activations))?;
+    for (index, info) in bodies.bodies.iter().enumerate() {
+        let Some(body) = bodies.tissue.body(index) else {
+            continue;
+        };
+        let x = bodies.tissue.positions(index);
+        let mut near: Vec<usize> = (0..x.len()).collect();
+        near.sort_by(|a, b| (x[*a] - point).norm().total_cmp(&(x[*b] - point).norm()));
+        let parts = &forces[index];
+        for &node in near.iter().take(3) {
+            let distance = (x[node] - point).norm();
+            if distance > 0.012 {
+                continue;
+            }
+            let obstacles: Vec<String> = parts
+                .obstacles
+                .iter()
+                .enumerate()
+                .filter(|(_, f)| f[node].norm() > 1e-3)
+                .map(|(o, f)| {
+                    format!(
+                        "{} {:.2} N",
+                        bodies.obstacles.get(o).map_or("?", String::as_str),
+                        f[node].norm()
+                    )
+                })
+                .collect();
+            println!(
+                "PROBE {} node {node}, {:.2} mm away{}: material {:.2} N, bodies {:.2} N, ties {:.2} N, \
+                 weight {:.3} N, bone [{}]",
+                info.name,
+                distance * 1e3,
+                if parts.bound[node] { " (bound)" } else { "" },
+                parts.solid[node].norm(),
+                parts.bodies[node].norm(),
+                parts.ties[node].norm(),
+                parts.weight[node].norm(),
+                obstacles.join(", ")
+            );
+            let solid = &body.solid;
+            for (element, made) in solid.elements().iter().enumerate() {
+                if !made.nodes.contains(&node) {
+                    continue;
+                }
+                let cell = body
+                    .touch
+                    .as_ref()
+                    .and_then(|t| t.lattice.cells().get(element));
+                println!(
+                    "PROBE   cube {element} {:?}: fill {:.3e}, weight {:.3e}, {:?}, station {}",
+                    cell.map(|c| c.index),
+                    made.fill,
+                    solid.weight(element),
+                    info.regions.get(element),
+                    info.station_of_cube
+                        .get(element)
+                        .copied()
+                        .unwrap_or(usize::MAX)
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
 fn advance_together(
     bodies: &mut TissueArm,
     skeleton: &Multibody,

@@ -655,7 +655,7 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       same moment. The old-rule control curl repeats GPU7's recording byte for byte, so this is the rule's effect
       (likely the more compliant internal tendons). Both rules hold brachialis and brachioradialis well above
       Naito 1998's activations, the new one more. Owner's question: keep the new rule as the default?
-    - The partly filled cubes: 681 of 4,641 below the 0.02 weight (0.49 % tissue added); aggregation reaches
+    - The partly filled cubes: 681 of 4,641 below the 0.02 weight (4.24 cm³, 0.59 % tissue added; T26 quoted 0.49 % of a miscounted 1,045.8 cm³, see F1); aggregation reaches
       64 % of the cubes. The floor as a setting (`BodySettings::min_fill`): lower costs iterations, higher
       saves none and moves the answer; left at 0.02.
     - Next: the ghost penalty on cut cubes' faces (both back ends; a lane of its own); the ECRL's tendon of
@@ -692,6 +692,13 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       are 0.79 % too large in all, 0.26–2.10 % by body (ECRL worst); 43 cubes cross the 0.02 floor downwards,
       2 upwards; of the 113 below 10⁻⁴, 27 are empty. **Proposal (not adopted):** the exact fills and eighths
       in the model, after the confirming 12-step pair on each back end; the owner decides.
+    - **F1 (exact fills built, behind `TISSUE_FILL=exact`; the default held at sampled):** 4,614 cubes,
+      712.46 cm³, 695 below the floor (4.37 cm³, 0.61 %). Counts exact/sampled: CPU iterations 0.871, trials
+      0.746, factorisations 1.004; card 0.838, 0.652, 1.014. Ettema, pennation and the single-body pulls pass;
+      **Murray fails**: at 120° the long head presses 4–8 mm into the medial head behind the elbow and the hold
+      stalls (sampled ≤ 1 mm). The fills there differ by under 7 %; judged a contact fault of the three heads.
+      **Next:** make the triceps heads' contact behind the elbow hold at 120° (with or near T29's contact work),
+      then exact fills as the default and the curl (`reports/f1-exact-fills.md` §8).
     - **K4,** A B B A timing cohorts with an adverse count (`tools/research/timing/`), validated on A/A. Not
       started.
     - **K5,** step-doubling error estimates at four sampled steps of the default. Not started.
@@ -715,3 +722,20 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - No fix made and no default changed: the cause is how the bodies at the front of the elbow meet past
       90° (the pairs' contact, the filler's laws, or brachialis's two heads, R13a), each a change that needs
       the curl re-recorded on top of F1. The lead's decision.
+- What presses on the bodies as the elbow closes, front and back (tissue round T29,
+  `reports/t29-elbow-contact.md`):
+    - Term by term at 110° with the curl's hold activations: pronator teres props brachialis with 174 N
+      (relaxed 111 N, the relaxed push) while pulling 30 N; leaving out that contact gives brachialis its
+      lever back (24.8 mm). The fascia, the filler and biceps take little.
+    - The cause: every origin was bound through all corners of every 8 mm cube holding a piece of it, a rigid
+      block a cube deep (pronator teres 39 nodes, the medial head of triceps 186). Built behind a switch, off
+      by default: `TISSUE_ORIGIN_REACH=fleshy` holds the six fleshy origins (`gray1918`) at their
+      footprint's surface by tissue round 17's rule; tendons of origin as before (`all` fails: biceps's short
+      head hangs from one node).
+    - With it, held still: brachialis's lever 24.4 / 23.9 mm at 90° / 110° (26 ± 3); relaxed +0.33 / −0.25
+      N·m (±0.9); Naito's 90° hold at brachialis 0.352 (0.36 ± 0.14); Murray passes with sampled **and
+      exact** fills (F1's stall at 120° gone). Not met: 110°/90° 0.648 (0.935); 7.2 N·m at 110° takes
+      brachialis 0.562. Brachialis held at its surface pulls a third less at 110°, and biceps's own lever is
+      short (its tension enters the near side of its insertion's bound block).
+    - **Next (the owner's decision):** the switch, then exact fills, as the default with the curl
+      re-recorded once on top of both; then biceps's insertion and brachialis's fall from 90° to 110°.

@@ -99,8 +99,8 @@ fn measure_exact_fills() -> TestResult {
         let fine = Lattice::from_surface(
             &mesh,
             &LatticeSettings {
-                spacing: h,
                 samples_per_axis: 9,
+                ..LatticeSettings::with_spacing(h)
             },
         )?;
         let origin = lattice.origin();
@@ -352,6 +352,224 @@ fn measure_exact_fills() -> TestResult {
     if let Ok(path) = std::env::var("V1_FILLS_CSV") {
         std::fs::write(&path, csv)?;
         println!("wrote {path}");
+    }
+    Ok(())
+}
+
+/// Lane F1: the lattices the model builds since F1 (`CubeFill::Exact`)
+/// against the sampled ones it built before: cubes kept, cubes only one
+/// side has, cubes kept for a vertex with no tissue (`UNRESOLVED_FILL`),
+/// whole cubes (the aggregation's roots, `extension::INTERIOR_FILL`), and
+/// the volume with and without the 0.02 floor.
+#[test]
+#[ignore = "a census that takes seconds"]
+fn measure_the_exact_lattices() -> TestResult {
+    use biomech::tissue::extension::INTERIOR_FILL;
+    use biomech::tissue::lattice::{EXACT_FILL_ROUNDING, UNRESOLVED_FILL};
+    let tissue = TissueDefinition::atlas()?;
+    let settings = BodySettings::with_spacing(0.008);
+    println!(
+        "| body | cubes sampled, exact | only sampled | only exact | kept for a vertex sampled, exact | \
+         whole sampled, exact | volume sampled, exact (cm³) | with the floor sampled, exact (cm³) |"
+    );
+    println!("|---|---|---|---|---|---|---|---|");
+    let mut totals = [0.0_f64; 12];
+    for muscle in &tissue.muscles {
+        let mesh = muscle.surface.mesh()?;
+        let h = settings.spacing_for(muscle);
+        let sampled = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(h))?;
+        let exact = Lattice::from_surface(&mesh, &LatticeSettings::exact(h))?;
+        assert_eq!(sampled.origin(), exact.origin());
+        assert_eq!(sampled.cells_per_axis(), exact.cells_per_axis());
+        // Every vertex is held by the exact lattice, and every share is
+        // finite and positive.
+        exact.embed_surface(&mesh)?;
+        for share in exact.material_shares(&mesh)? {
+            assert!(share.iter().all(|s| s.is_finite() && *s > 0.0));
+        }
+        let set = |lattice: &Lattice| -> std::collections::HashSet<[usize; 3]> {
+            lattice.cells().iter().map(|c| c.index).collect()
+        };
+        let (a, b) = (set(&sampled), set(&exact));
+        let unresolved = |l: &Lattice| {
+            l.cells()
+                .iter()
+                .filter(|c| c.fill <= UNRESOLVED_FILL)
+                .count()
+        };
+        let whole = |l: &Lattice| l.cells().iter().filter(|c| c.fill >= INTERIOR_FILL).count();
+        let floored = |l: &Lattice| {
+            l.cells()
+                .iter()
+                .map(|c| c.fill.max(DEFAULT_MIN_FILL))
+                .sum::<f64>()
+                * h.powi(3)
+        };
+        let row = [
+            a.len() as f64,
+            b.len() as f64,
+            a.difference(&b).count() as f64,
+            b.difference(&a).count() as f64,
+            unresolved(&sampled) as f64,
+            unresolved(&exact) as f64,
+            whole(&sampled) as f64,
+            whole(&exact) as f64,
+            sampled.filled_volume() * 1e6,
+            exact.filled_volume() * 1e6,
+            floored(&sampled) * 1e6,
+            floored(&exact) * 1e6,
+        ];
+        for (total, value) in totals.iter_mut().zip(row) {
+            *total += value;
+        }
+        let r = row;
+        println!(
+            "| {} | {}, {} | {} | {} | {}, {} | {}, {} | {:.3}, {:.3} | {:.3}, {:.3} |",
+            muscle.name, r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11]
+        );
+        // The lattice holds the surface's volume, less what rounding or
+        // the surface's own folds leave in cubes outside it (exact fills
+        // at or below `EXACT_FILL_ROUNDING`, negative ones included).
+        let grid = grid_moments(&mesh, &exact.origin(), h, exact.cells_per_axis());
+        let outside: Vec<f64> = grid
+            .iter()
+            .map(|c| c.fill(h))
+            .filter(|&f| f <= EXACT_FILL_ROUNDING)
+            .collect();
+        let dropped = outside.iter().sum::<f64>() * h.powi(3);
+        let lowest = outside.iter().copied().fold(0.0, f64::min);
+        let closure =
+            (exact.filled_volume() + dropped - mesh.signed_volume()).abs() / mesh.signed_volume();
+        println!(
+            "    {}: lattice − surface {:+.3e} of the volume; cubes left out at or below {EXACT_FILL_ROUNDING:e} hold {:+.3e} mm³, the lowest fill {lowest:+.3e}; closure with them {closure:.1e}",
+            muscle.name,
+            exact.filled_volume() / mesh.signed_volume() - 1.0,
+            dropped * 1e9,
+        );
+        assert!(closure < 1e-9, "{}: {closure:e}", muscle.name);
+    }
+    let t = totals;
+    println!(
+        "| all | {}, {} | {} | {} | {}, {} | {}, {} | {:.3}, {:.3} | {:.3}, {:.3} |",
+        t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9], t[10], t[11]
+    );
+    Ok(())
+}
+
+/// Round F1's diagnostic of the triceps' stall at 120°: the cubes around
+/// chosen nodes of the exact lattices (`F1_NODES`, e.g.
+/// `triceps_medial:593,573;triceps_lateral:441`), each with its exact and
+/// sampled fill and its exact and sampled eighths.
+#[test]
+#[ignore = "a diagnostic; seconds"]
+fn measure_the_cubes_around_nodes() -> TestResult {
+    let tissue = TissueDefinition::atlas()?;
+    let settings = BodySettings::with_spacing(0.008);
+    let wanted = std::env::var("F1_NODES").unwrap_or_default();
+    let eighths = |s: &[f64; 8]| s.iter().map(|v| format!("{v:.2}")).collect::<Vec<_>>().join(" ");
+    for entry in wanted.split(';').filter(|e| !e.is_empty()) {
+        let (name, nodes) = entry.split_once(':').ok_or("name:nodes")?;
+        let muscle = tissue
+            .muscles
+            .iter()
+            .find(|m| m.name == name)
+            .ok_or("no such muscle")?;
+        let mesh = muscle.surface.mesh()?;
+        let h = settings.spacing_for(muscle);
+        let sampled = Lattice::from_surface(&mesh, &LatticeSettings::with_spacing(h))?;
+        let exact = Lattice::from_surface(&mesh, &LatticeSettings::exact(h))?;
+        let sampled_shares = sampled.material_shares(&mesh)?;
+        let exact_shares = exact.material_shares(&mesh)?;
+        // Contact points (`F1_POINTS`, the same form): the surface's
+        // vertices, then its triangles' centres; each vertex with the cube
+        // that holds it in either lattice.
+        let points = std::env::var("F1_POINTS").unwrap_or_default();
+        let only = |a: &Lattice, b: &Lattice| -> Vec<[usize; 3]> {
+            a.cells()
+                .iter()
+                .map(|c| c.index)
+                .filter(|i| b.cell_at(*i).is_none())
+                .collect()
+        };
+        println!(
+            "{name}: {} vertices, {} triangles; cubes only sampled {:?}, only exact {:?}",
+            mesh.vertices().len(),
+            mesh.triangles().len(),
+            only(&sampled, &exact),
+            only(&exact, &sampled)
+        );
+        let (on_sampled, on_exact) = (sampled.embed_surface(&mesh)?, exact.embed_surface(&mesh)?);
+        for index in only(&sampled, &exact) {
+            let cell = sampled.cell_at(index).ok_or("no cube")?;
+            let corner = sampled.cell_corner(cell);
+            let held: Vec<usize> = on_sampled
+                .points
+                .iter()
+                .enumerate()
+                .filter(|(_, p)| p.cell == cell)
+                .map(|(v, _)| v)
+                .collect();
+            println!(
+                "  only sampled {index:?}: corner ({:.4}, {:.4}, {:.4}) m (reference), nodes {:?}, \
+                 holds vertices {held:?}",
+                corner.x,
+                corner.y,
+                corner.z,
+                sampled.cells()[cell].nodes
+            );
+        }
+        for entry in points.split(';').filter(|e| e.starts_with(name)) {
+            for point in entry.split_once(':').map_or("", |p| p.1).split(',') {
+                let point: usize = point.trim().parse()?;
+                let n = mesh.vertices().len();
+                let vertices: Vec<usize> = if point < n {
+                    vec![point]
+                } else {
+                    mesh.triangles()[point - n].iter().map(|&v| v as usize).collect()
+                };
+                for v in vertices {
+                    let (s, e) = (on_sampled.points[v], on_exact.points[v]);
+                    let (cs, ce) = (&sampled.cells()[s.cell], &exact.cells()[e.cell]);
+                    println!(
+                        "  point {point} vertex {v}: exact cube {:?} fill {:.3e} [{}] local {:.2?}; \
+                         sampled cube {:?} fill {:.3e} [{}] local {:.2?}",
+                        ce.index,
+                        ce.fill,
+                        eighths(&exact_shares[e.cell]),
+                        e.local.as_slice(),
+                        cs.index,
+                        cs.fill,
+                        eighths(&sampled_shares[s.cell]),
+                        s.local.as_slice()
+                    );
+                }
+            }
+        }
+        for node in nodes.split(',').filter(|n| !n.trim().is_empty()) {
+            let node: usize = node.trim().parse()?;
+            let at = exact.nodes()[node];
+            println!(
+                "{name} node {node} at ({:.5}, {:.5}, {:.5}) m (reference)",
+                at.x, at.y, at.z
+            );
+            for (index, cell) in exact.cells().iter().enumerate() {
+                if !cell.nodes.contains(&node) {
+                    continue;
+                }
+                let other = sampled.cell_at(cell.index);
+                println!(
+                    "  cube {index} {:?}: exact fill {:.3e} [{}]; sampled fill {} [{}]",
+                    cell.index,
+                    cell.fill,
+                    eighths(&exact_shares[index]),
+                    other.map_or("absent".to_owned(), |o| format!(
+                        "{:.3e}",
+                        sampled.cells()[o].fill
+                    )),
+                    other.map_or(String::new(), |o| eighths(&sampled_shares[o]))
+                );
+            }
+        }
     }
     Ok(())
 }
