@@ -15,12 +15,8 @@ on:
     branches: [main]
     paths:
       - 'book/**'
-      - 'crates/biomech/**'
-      - 'crates/biomech_arm/**'
-      - 'crates/biomech_labs/**'
-      - 'crates/biomech_wasm/**'
-      - 'crates/arm_builder/**'
-      - 'crates/arm_volume/**'
+      # Every workspace crate, so that none is left without checks.
+      - 'crates/**'
       - 'models/**'
       - 'reference/**'
       - 'proofs/**'
@@ -32,12 +28,8 @@ on:
   pull_request:
     paths:
       - 'book/**'
-      - 'crates/biomech/**'
-      - 'crates/biomech_arm/**'
-      - 'crates/biomech_labs/**'
-      - 'crates/biomech_wasm/**'
-      - 'crates/arm_builder/**'
-      - 'crates/arm_volume/**'
+      # Every workspace crate, so that none is left without checks.
+      - 'crates/**'
       - 'models/**'
       - 'reference/**'
       - 'proofs/**'
@@ -88,9 +80,36 @@ jobs:
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal --target wasm32-unknown-unknown
           rustup default "$RUST_VERSION"
-      - name: Install the book tools at the versions the build expects
+      - name: Read the wasm-bindgen version the lock file pins
+        id: bindgen
         run: |
           bindgen=$(python3 -c 'import tomllib; print(next(p["version"] for p in tomllib.load(open("Cargo.lock","rb"))["package"] if p["name"]=="wasm-bindgen"))')
+          echo "version=$bindgen" >> "$GITHUB_OUTPUT"
+      # The three tools take about three minutes to compile. With the cache
+      # restored, each `cargo install` below finds its version already in
+      # .tools/cargo and does nothing.
+      - name: Reuse the book tools built by an earlier run
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .tools/cargo
+          key: book-tools-${{ runner.os }}-rust${{ env.RUST_VERSION }}-mdbook${{ env.MDBOOK_VERSION }}-katex${{ env.MDBOOK_KATEX_VERSION }}-bindgen${{ steps.bindgen.outputs.version }}
+      - name: Reuse downloaded crates and compiled dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target/wasm32-unknown-unknown
+            target/release
+          key: book-${{ runner.os }}-rust${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            book-${{ runner.os }}-rust${{ env.RUST_VERSION }}-
+      - name: Install the book tools at the versions the build expects
+        env:
+          BINDGEN_VERSION: ${{ steps.bindgen.outputs.version }}
+        run: |
+          bindgen="$BINDGEN_VERSION"
           cargo install --root .tools/cargo --locked mdbook --version "$MDBOOK_VERSION"
           cargo install --root .tools/cargo --locked mdbook-katex --version "$MDBOOK_KATEX_VERSION"
           cargo install --root .tools/cargo --locked wasm-bindgen-cli --version "$bindgen"
@@ -140,6 +159,19 @@ jobs:
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy
           rustup default "$RUST_VERSION"
+      # `arm_builder --check` was 1,090 s of this job's 18 minutes, mostly
+      # compiling; the compiled dependencies are kept between runs.
+      - name: Reuse downloaded crates and compiled dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: checks-${{ runner.os }}-rust${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            checks-${{ runner.os }}-rust${{ env.RUST_VERSION }}-
       # Each step below runs even when an earlier one failed, so that one run
       # reports every check.
       - name: Every cited source is registered
@@ -157,10 +189,18 @@ jobs:
       - name: Lints
         if: ${{ !cancelled() }}
         run: cargo clippy --locked -p biomech -p biomech_arm -p biomech_labs -p biomech_wasm -p arm_builder --all-targets -- -D warnings
-      # The simulator's tests (about 1,500, many of which run the solver) are
-      # not run here: on a hosted runner they take far too long (owner,
-      # 2026-11-29). Run them locally with
-      #   cargo test --release --no-fail-fast -p biomech -p biomech_arm -p arm_builder -p arm_volume -p biomech_labs -p biomech_wasm
+      # The crates that had no lint in CI until now, as a separate step so that
+      # their findings are told apart from the five above. `biomech_cuda` is
+      # linted with its `cuda` feature off (its default): it then builds to a
+      # stub with no CUDA dependency and has no build script. `kenoma_desktop`
+      # needs no system packages to compile: its window, Vulkan and file-dialog
+      # libraries are loaded at run time (its Cargo.toml). Its tests, which
+      # need a graphics adapter, are compiled here but not run.
+      - name: Lints of the remaining crates
+        if: ${{ !cancelled() }}
+        run: cargo clippy --locked --workspace --exclude biomech --exclude biomech_arm --exclude biomech_labs --exclude biomech_wasm --exclude arm_builder --all-targets -- -D warnings
+      # The simulator's tests run in .github/workflows/tests.yml: the quick
+      # ones on every pull request and push, the solver's every night.
 
   proofs:
     runs-on: ubuntu-24.04
