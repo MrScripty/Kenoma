@@ -163,6 +163,17 @@ fn body_settings(spacing: f64) -> BodySettings {
         Ok(on) => on,
         Err(error) => panic!("{error}"),
     };
+    // Tissue round T30: `TISSUE_INSERTION=anchor|nodes`,
+    // `TISSUE_ANCHOR_STIFFNESS`.
+    settings.anchored_insertions = match common::anchored_insertions(settings.anchored_insertions)
+    {
+        Ok(list) => list,
+        Err(error) => panic!("{error}"),
+    };
+    settings.anchor_stiffness = match common::anchor_stiffness(settings.anchor_stiffness) {
+        Ok(stiffness) => stiffness,
+        Err(error) => panic!("{error}"),
+    };
     // Lane S1: `TISSUE_VOLUME=aggregate|cube`.
     settings.aggregate_volume = match common::aggregate_volume(settings.aggregate_volume) {
         Ok(on) => on,
@@ -3548,8 +3559,26 @@ fn turning_report(
     // insertion; the forearm's direction is then toward the line's first
     // point (where the tendon line meets the line muscle's path).
     let tendon = load.bodies[0].tendons.first().copied();
-    let toward = match (insertion.is_empty(), tendon) {
-        (true, Some(t)) => t.end - t.direction * t.span,
+    // Tissue round T30: an insertion held by an anchor over its footprint
+    // pulls the bone at the footprint's points (each with its pull).
+    let kinematics = skeleton.kinematics(&q)?;
+    let mut anchored: Vec<(Vector3<f64>, Vector3<f64>)> = Vec::new();
+    let mut anchor_separation = 0.0_f64;
+    if let Some(touch) = body.touch.as_ref() {
+        for anchor in bodies.tissue.anchors().filter(|a| a.body == 0) {
+            for point in &anchor.points {
+                let at = kinematics.point(anchor.link, &point.location)?;
+                let separation = touch.lattice.position(&point.point, x) - at;
+                anchor_separation = anchor_separation.max(separation.norm());
+                anchored.push((at, separation * (anchor.stiffness * point.area)));
+            }
+        }
+    }
+    let toward = match (insertion.is_empty(), tendon, anchored.is_empty()) {
+        (true, Some(t), _) => t.end - t.direction * t.span,
+        (true, None, false) => {
+            anchored.iter().map(|(at, _)| at).sum::<Vector3<f64>>() / anchored.len() as f64
+        }
         _ => centroid(&insertion),
     };
     let e_s = square(toward - on_axis)
@@ -3589,6 +3618,28 @@ fn turning_report(
         let on_bone = applied[n] - solid[n];
         f_ins += on_bone;
         m_ins += moment(&x[n], &on_bone);
+    }
+    for (at, pull) in &anchored {
+        f_ins += pull;
+        m_ins += moment(at, pull);
+    }
+    if !anchored.is_empty() {
+        let (s, nn, w) = frame(&toward);
+        writeln!(
+            text,
+            "TURN {tag} | anchor: {} points over {:.1} mm², their centre at ({s:.1}, {nn:.1}, \
+             {w:.1}) mm, {:.1} mm from the axis; pull {:.1} N, largest separation {:.3} mm |",
+            anchored.len(),
+            1e6 * bodies
+                .tissue
+                .anchors()
+                .filter(|a| a.body == 0)
+                .map(|a| a.area())
+                .sum::<f64>(),
+            1e3 * axis_distance(&toward),
+            f_ins.norm(),
+            1e3 * anchor_separation,
+        )?;
     }
     let (s, nn, w) = frame(&centroid(&insertion));
     writeln!(
@@ -3961,6 +4012,42 @@ fn turning_report(
             radial.map_or(f64::NAN, |r| pull.dot(&r) / tension.max(1e-12)),
         )?;
     }
+    // Tissue round T30: how the belly's fibres pull along the force their
+    // station carries, by thirds of the belly from the origin: muscle
+    // volume, mean normalised length, mean stress over peak, mean cosine of
+    // the deformed fibres to the carried force, and their product.
+    {
+        let pulls: Vec<Option<Vector3<f64>>> = (0..info.stations.count())
+            .map(|station| {
+                slabs
+                    .iter()
+                    .find(|slab| slab.station == station)
+                    .and_then(|slab| slab.carried_vector.try_normalize(1e-12))
+            })
+            .collect();
+        let pull = |station: usize| pulls.get(station).copied().flatten();
+        if let Some(profile) = station_profile(bodies, 0, case.activation, &pull) {
+            let rows: Vec<_> = profile.iter().filter(|row| row.1 > 0.0).collect();
+            let thirds = rows.len().div_ceil(3).max(1);
+            let mut parts = Vec::new();
+            for (part, chunk) in rows.chunks(thirds).enumerate() {
+                let volume: f64 = chunk.iter().map(|row| row.1).sum();
+                let mean = |pick: fn(&(usize, f64, f64, f64, f64, f64)) -> f64| {
+                    chunk.iter().map(|row| row.1 * pick(row)).sum::<f64>() / volume.max(1e-30)
+                };
+                parts.push(format!(
+                    "part {part} (stations {}–{}): {:.1} cm³, l {:.3}, stress {:.3}, cos {:.3}",
+                    chunk.first().map_or(0, |row| row.0),
+                    chunk.last().map_or(0, |row| row.0),
+                    1e6 * volume,
+                    mean(|row| row.2),
+                    mean(|row| row.3),
+                    mean(|row| row.4),
+                ));
+            }
+            writeln!(text, "TURN {tag} | belly by thirds: {} |", parts.join("; "))?;
+        }
+    }
     // The bound origin, up the humerus.
     if let (false, Some(e_h)) = (
         origin.is_empty(),
@@ -4024,6 +4111,19 @@ fn turning_report(
         "TURN {tag} | line path {} | line moment arm {:+.1} mm |",
         points.join(" "),
         1e3 * path.moment_arms[0]
+    )?;
+    // Tissue round T30: the line muscle in balance in the same pose at the
+    // same activation, for the body's fibres beside it.
+    let line = info.line.parameters.equilibrium(path.length, 0.0, case.activation)?;
+    writeln!(
+        text,
+        "TURN {tag} | line in balance: normalised fibre length {:.3}, pennation {:.1}°, tendon \
+         strain {:.4}, pull {:.1} N, moment {:+.3} N·m |",
+        line.norm_fiber_length,
+        line.pennation_angle.to_degrees(),
+        line.tendon_strain,
+        line.tendon_force,
+        line.tendon_force * path.moment_arms[0],
     )?;
     Ok(text)
 }

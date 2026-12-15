@@ -6,6 +6,7 @@
 //! Solid Mechanics*, 2000, section 6.4). Muscle, tendon, ligament and cartilage
 //! differ only in the parameters and fibre law they supply.
 
+pub mod anchor;
 pub mod attached;
 pub mod audit;
 pub mod backend;

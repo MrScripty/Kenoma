@@ -221,6 +221,14 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
             bind_reach_origins: common::bind_reach_origins(
                 BodySettings::with_spacing(spacing).bind_reach_origins,
             )?,
+            // Tissue round T30: `TISSUE_INSERTION=anchor|nodes` and
+            // `TISSUE_ANCHOR_STIFFNESS`.
+            anchored_insertions: common::anchored_insertions(
+                BodySettings::with_spacing(spacing).anchored_insertions,
+            )?,
+            anchor_stiffness: common::anchor_stiffness(
+                BodySettings::with_spacing(spacing).anchor_stiffness,
+            )?,
             ..BodySettings::with_spacing(spacing)
         },
         // Round P20: `TISSUE_PATH=force-tolerance=F` (newtons).

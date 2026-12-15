@@ -1,0 +1,9 @@
+# Tissue round T30, single bodies (turns.sh): the anchor at its default
+# stiffness; brachialis's transmission; pronator teres (I38); the medial
+# head of triceps with its insertion bound at the footprint's surface.
+bic-a8-def 2400 biceps_long 90,110 0.5916 TISSUE_INSERTION=anchor TISSUE_SPACING=0.008
+bic-a6-def 3600 biceps_long 90,110 0.5916 TISSUE_INSERTION=anchor TISSUE_SPACING=0.006
+bra-fleshy-2 1800 brachialis 90,110 0.03,0.5916 TISSUE_ORIGIN_REACH=fleshy
+pt-fleshy 1800 pronator_teres 90,110 0.124,1 TISSUE_ORIGIN_REACH=fleshy
+tm-fleshy 2400 triceps_medial 90,120 0.5 TISSUE_ORIGIN_REACH=fleshy
+tm-fleshy-reach 2400 triceps_medial 90,120 0.5 TISSUE_ORIGIN_REACH=fleshy TISSUE_BIND_REACH=all:0.5

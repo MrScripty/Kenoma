@@ -182,6 +182,12 @@ fn build_as(load: f64, filler: Option<bool>) -> Result<TissueElbow, Box<dyn Erro
             settings.fill = common::fill(settings.fill)?;
             // Soft-tissue rounds ST2/ST3: `TISSUE_SOFT=skin|pads|all|none`.
             settings.soft = common::soft(settings.soft)?;
+            // Tissue rounds T29 and T30: `TISSUE_ORIGIN_REACH=fleshy|all|off`,
+            // `TISSUE_INSERTION=anchor|nodes`, `TISSUE_ANCHOR_STIFFNESS`.
+            settings.bind_reach_origins = common::bind_reach_origins(settings.bind_reach_origins)?;
+            settings.anchored_insertions =
+                common::anchored_insertions(settings.anchored_insertions)?;
+            settings.anchor_stiffness = common::anchor_stiffness(settings.anchor_stiffness)?;
             settings
         },
         &SolveSettings {

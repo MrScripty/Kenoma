@@ -99,6 +99,7 @@ use super::viscosity::{
 use crate::geometry::sdf::SignedDistanceGrid;
 use crate::multibody::{Kinematics, Multibody, MultibodyError};
 
+mod anchors;
 mod channels;
 mod in_time;
 mod layers;
@@ -275,7 +276,9 @@ pub struct AttachmentLoad {
     pub force: Vector3<f64>,
     /// Moment of those forces about the link's origin, in world coordinates.
     pub moment: Vector3<f64>,
-    /// Number of the body's nodes bound to the link.
+    /// Number of the body's nodes bound to the link. The force and moment
+    /// include the pull of the body's anchors on the link
+    /// ([`CoupledTissue::add_anchor`]), which bind no node.
     pub nodes: usize,
 }
 
@@ -411,6 +414,9 @@ pub struct NodeForces {
     pub bodies: Vec<Vector3<f64>>,
     /// Force applied by ties to other bodies.
     pub ties: Vec<Vector3<f64>>,
+    /// Force applied by the body's anchors to bones
+    /// ([`CoupledTissue::add_anchor`]); zero without one.
+    pub anchors: Vec<Vector3<f64>>,
     /// The tissue's weight on each node ([`CoupledTissue::dynamics`]);
     /// zero while the tissue is weightless.
     pub weight: Vec<Vector3<f64>>,
@@ -599,6 +605,10 @@ pub struct CoupledTissue {
     /// ([`Self::add_tendon_line`]), each with the share of each of its
     /// body's nodes in its end's place; none unless given.
     tendon_lines: Vec<(super::tendon_line::TendonLine, Vec<(usize, f64)>)>,
+    /// Tissue round T30: parts of bodies' surfaces held to links over their
+    /// area ([`Self::add_anchor`]), each with the corners of the cube that
+    /// holds each of its points, in its body's numbering; none unless given.
+    anchors: Vec<(super::anchor::BoneAnchor, Vec<[usize; 8]>)>,
     /// Lane T, stage F0: the pairs given an interface law of their own
     /// ([`Self::set_pair_law`]), by directed pair, with their zones; none
     /// unless given.
@@ -827,6 +837,10 @@ struct GroupTerms<'a> {
     /// ([`CoupledTissue::add_tendon_line`]), in the pose of the terms, each
     /// with its index among the tendon lines; empty unless given.
     tendons: Vec<(usize, super::tendon_line::TendonTerm)>,
+    /// The anchors of the group's bodies ([`CoupledTissue::add_anchor`]),
+    /// in the pose of the terms, each with its body and link; empty unless
+    /// given.
+    anchors: Vec<(usize, usize, super::anchor::AnchorTerm)>,
     /// The channels whose walls lie on the group's bodies
     /// ([`CoupledTissue::set_channels`]; neurovascular round 2); empty unless
     /// given.
@@ -1271,6 +1285,7 @@ impl CoupledTissue {
             shared: Vec::new(),
             slides: Vec::new(),
             tendon_lines: Vec::new(),
+            anchors: Vec::new(),
             pair_laws: Vec::new(),
             zoned: Vec::new(),
             covered: Vec::new(),
@@ -1689,6 +1704,12 @@ impl CoupledTissue {
                 Some(weight) => force_of(weight)?,
                 None => vec![Vector3::zeros(); size],
             };
+            let mut anchor_forces = vec![Vector3::zeros(); size];
+            for (_, _, anchor) in &terms.anchors {
+                for (sum, force) in anchor_forces.iter_mut().zip(force_of(anchor)?) {
+                    *sum += force;
+                }
+            }
             for (slot, &body) in group.bodies.iter().enumerate() {
                 let solid = &self.bodies[body].solid;
                 let nodes = group.offsets[slot]..group.offsets[slot] + solid.node_count();
@@ -1724,6 +1745,7 @@ impl CoupledTissue {
                     obstacles,
                     bodies: body_forces[nodes.clone()].to_vec(),
                     ties: tie_forces[nodes.clone()].to_vec(),
+                    anchors: anchor_forces[nodes.clone()].to_vec(),
                     weight: weight_forces[nodes].to_vec(),
                     bound,
                 });
@@ -2146,6 +2168,7 @@ impl CoupledTissue {
             sheets,
             slides: self.group_slides(group),
             tendons: self.group_tendons(group, kinematics)?,
+            anchors: self.group_anchors(group, kinematics)?,
             channels: self.group_channels(group, kinematics)?,
             layers: self.group_layers(group),
         })
@@ -2297,6 +2320,12 @@ impl CoupledTissue {
             system.add_term(tendon);
             if named {
                 system.name_last_term(format!("tendon line of body {body}"));
+            }
+        }
+        for (body, link, anchor) in &terms.anchors {
+            system.add_term(anchor);
+            if named {
+                system.name_last_term(format!("anchor of body {body} to link {link}"));
             }
         }
         for channel in &terms.channels {
@@ -3802,6 +3831,35 @@ impl CoupledTissue {
                     entry.force += force;
                     entry.moment += arm.cross(&force);
                     entry.nodes += 1;
+                }
+                // Tissue round T30: an anchor pulls its link at its
+                // points' places; it counts with the body's attachments to
+                // that link (with no bound node of its own).
+                for (owner, link, term) in &terms.anchors {
+                    if *owner != body {
+                        continue;
+                    }
+                    let origin = kinematics.origin(*link)?;
+                    let (mut force, mut moment) = (Vector3::zeros(), Vector3::zeros());
+                    for (pull, at) in term.pulls(&group.x) {
+                        let spatial = kinematics.force_on_link(*link, &pull, &at)?;
+                        link_forces[*link] += spatial;
+                        own[*link] += spatial;
+                        force += pull;
+                        moment += (at - origin).cross(&pull);
+                    }
+                    match attachments.iter_mut().find(|entry| entry.link == *link) {
+                        Some(entry) => {
+                            entry.force += force;
+                            entry.moment += moment;
+                        }
+                        None => attachments.push(AttachmentLoad {
+                            link: *link,
+                            force,
+                            moment,
+                            nodes: 0,
+                        }),
+                    }
                 }
                 attachments.sort_by_key(|entry| entry.link);
                 let mut obstacles = Vec::new();

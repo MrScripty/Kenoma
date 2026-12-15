@@ -193,6 +193,7 @@ use biomech::geometry::sdf::{SdfError, SdfSettings, SignedDistanceGrid};
 use biomech::model::Tendon;
 use biomech::muscle::unit::{MuscleError, MuscleParameters};
 use biomech::path::PathError;
+use biomech::tissue::anchor::{AnchoredPoint, BoneAnchor};
 use biomech::tissue::attached::Attachment;
 use biomech::tissue::belly::{BellyArchitecture, BellyError, BellyFibre};
 use biomech::tissue::contact::{ContactSettings, DEFAULT_PENETRATION_FRACTION};
@@ -336,6 +337,19 @@ pub struct BodySettings {
     /// [`Self::with_spacing`] (the rule before); `TISSUE_ORIGIN_REACH` in
     /// the measurements.
     pub bind_reach_origins: OriginBinding,
+    /// Tissue round T30: the muscles whose insertion on bone is held by an
+    /// anchor over its footprint ([`biomech::tissue::anchor`]) instead of
+    /// by bound nodes: points spread over the footprint's triangles, each
+    /// held to its place on the bone with the share of the tendon's load
+    /// its area takes. Empty in [`Self::with_spacing`] (bound nodes, the
+    /// rule before); [`ANCHORED_INSERTIONS`] with `TISSUE_INSERTION=anchor`
+    /// in the measurements.
+    pub anchored_insertions: &'static [&'static str],
+    /// Tissue round T30: the anchors' stiffness, stress per metre of
+    /// separation (pascals per metre); `None` takes the ties' penalty (the
+    /// contact penalty: the design contact pressure over a twentieth of a
+    /// cube).
+    pub anchor_stiffness: Option<f64>,
     /// Tissue round 18: the deep fascia, the septa and the bicipital
     /// aponeurosis as membranes on nodes of their own
     /// ([`crate::tissue_fascia`]), built only when every body of the
@@ -540,6 +554,39 @@ pub const FLESHY_ORIGINS: [&str; 6] = [
 /// cubes gives 9.8, 10.4 and 11.5 N·m (tissue round 17, section 1).
 pub const ENTHESIS_REACH: f64 = 0.5;
 
+/// Tissue round T30: the insertions held by an anchor over their footprint
+/// ([`BodySettings::anchored_insertions`]): the long head of biceps, whose
+/// tendon (with the short head's) inserts on the radial tuberosity over a
+/// footprint the 8 mm cubes cannot resolve with bound nodes (T29, section
+/// 2).
+pub const ANCHORED_INSERTIONS: [&str; 1] = ["biceps_long"];
+
+/// Tissue round T30: the stiffness of an anchor
+/// ([`BodySettings::anchor_stiffness`] unset), in pascals per metre: the
+/// tendon tissue's modulus over a twentieth of a cube edge, the contact
+/// penalty's rule ([`ContactSettings::for_pressure`]) with the modulus as
+/// the stress. An anchor stands for the bound nodes it replaces, which hold
+/// rigidly: on the long head of biceps alone at 90° on 8 mm cubes the pull
+/// rose 120.7 → 128.8 → 131.7 N as the stiffness rose 2.5 × 10⁹ → 10¹⁰ →
+/// 10¹¹ Pa/m, toward the rigid hold (T30, section 2). `None` when the
+/// definition states no tendon modulus.
+pub fn anchor_penalty(
+    constants: &crate::tissue_definition::TissueConstants,
+    spacing: f64,
+) -> Option<f64> {
+    constants
+        .tendon_modulus
+        .as_ref()
+        .map(|modulus| modulus.value / (DEFAULT_PENETRATION_FRACTION * spacing))
+}
+
+/// Tissue round T30: points per edge of each footprint triangle in an
+/// anchor (`ANCHOR_SAMPLES²` per triangle,
+/// [`crate::tissue_binding::footprint_samples`]): a sub-triangle of a
+/// footprint triangle of the atlas's size (about 7 mm²) is under half a
+/// square millimetre, well below a cube face at any spacing used.
+pub const ANCHOR_SAMPLES: usize = 4;
+
 /// Lane T, round 20: the length of a tendon of origin's path beyond its
 /// place on the bone, a stub on the same bone that gives the path a
 /// direction and adds a constant length (numerical; any length gives the
@@ -566,6 +613,8 @@ impl BodySettings {
             bind_reach: Some(ENTHESIS_REACH),
             bind_reach_everywhere: false,
             bind_reach_origins: OriginBinding::WholeCubes,
+            anchored_insertions: &[],
+            anchor_stiffness: None,
             fascia: crate::tissue_fascia::DEFAULT_PARTS,
             own_cube_edges: true,
             filler: true,
@@ -865,6 +914,14 @@ pub struct MuscleBody {
     /// ([`AponeurosisDefinition::membrane`]) and the deep fascia over its
     /// free surface ([`FasciaDefinition`]).
     pub sheets: Vec<EmbeddedSheet>,
+    /// Tissue round T30: the insertion's footprint held by an anchor
+    /// ([`BodySettings::anchored_insertions`]), its body index and
+    /// stiffness not yet set; `None` for an insertion held by bound nodes.
+    pub anchor: Option<BoneAnchor>,
+    /// Tissue round T30: the nodes of the anchored footprint's cubes
+    /// within the enthesis reach of it, which bound the fibre field and
+    /// are kept out of contact as bound nodes are, but are not bound.
+    pub anchored_nodes: Vec<usize>,
 }
 
 /// The line muscle's greatest isometric force: the specific tension times
@@ -1160,9 +1217,14 @@ impl MuscleBody {
             &muscle.origin,
             settings.bind_reach_origins.at_surface(name),
         );
+        // Tissue round T30: an anchored insertion bounds the fibre field
+        // at the corners next to its footprint, as an enthesis does, but
+        // they are not bound: the anchor holds the footprint itself.
+        let anchored = settings.anchored_insertions.contains(&name.as_str())
+            && matches!(muscle.insertion.on, AttachedTo::Bone { .. });
         let insertion = bind(
             &muscle.insertion,
-            muscle.insertion.enthesis || settings.bind_reach_everywhere,
+            anchored || muscle.insertion.enthesis || settings.bind_reach_everywhere,
         );
         let field_error = |source| TissueArmError::FibreField {
             muscle: name.clone(),
@@ -1234,6 +1296,10 @@ impl MuscleBody {
         ] {
             // Lane T, round 20: an origin held by its tendon is not bound.
             if std::ptr::eq(end, &muscle.origin) && muscle.origin_tendon.is_some() {
+                continue;
+            }
+            // Tissue round T30: an anchored insertion binds no node.
+            if std::ptr::eq(end, &muscle.insertion) && anchored {
                 continue;
             }
             match &end.on {
@@ -1462,7 +1528,42 @@ impl MuscleBody {
                 ));
             }
         }
+        let anchor = match (&muscle.insertion.on, anchored) {
+            (AttachedTo::Bone { body, .. }, true) => {
+                let carrier = arm.body(body).ok_or_else(|| TissueArmError::UnknownBody {
+                    owner: name.clone(),
+                    body: body.clone(),
+                })?;
+                let points = crate::tissue_binding::footprint_samples(
+                    &lattice,
+                    &mesh,
+                    &muscle.insertion.vertices,
+                    ANCHOR_SAMPLES,
+                )
+                .into_iter()
+                .map(|(point, at, area)| AnchoredPoint {
+                    point,
+                    location: at - carrier.reference_origin,
+                    area,
+                })
+                .collect();
+                Some(BoneAnchor {
+                    body: 0,
+                    link: carrier.link,
+                    points,
+                    stiffness: 0.0,
+                })
+            }
+            _ => None,
+        };
+        let anchored_nodes = if anchor.is_some() {
+            insertion.clone()
+        } else {
+            Vec::new()
+        };
         Ok(Self {
+            anchor,
+            anchored_nodes,
             name: name.clone(),
             line,
             facts,
@@ -2876,6 +2977,7 @@ impl TissueArm {
         // Lane T, stage F0: each body's tendon line with its lattice, and
         // where each body's origin lies (for a pair bonded near it).
         let mut lines = Vec::new();
+        let mut anchors = Vec::new();
         let mut origin_lines = Vec::new();
         let mut origins: Vec<Vec<Vector3<f64>>> = Vec::new();
         for (((muscle, body), distance), sheet_tied) in
@@ -2951,6 +3053,7 @@ impl TissueArm {
                 .iter()
                 .map(|attachment| attachment.node)
                 .chain(body.tied_nodes.iter().copied())
+                .chain(body.anchored_nodes.iter().copied())
                 .chain(sheet_tied);
             let active = points_away_from_nodes(
                 &body.lattice,
@@ -3006,6 +3109,7 @@ impl TissueArm {
             });
             let start = body.lattice.nodes().to_vec();
             lines.push(body.tendon_line.map(|line| (line, body.lattice.clone())));
+            anchors.push(body.anchor.map(|anchor| (anchor, body.lattice.clone())));
             origin_lines.push(body.origin_tendon.map(|line| (line, body.lattice.clone())));
             origins.push(
                 muscle
@@ -3031,6 +3135,7 @@ impl TissueArm {
         }
         let penalty =
             ContactSettings::for_pressure(solve.contact_pressure, settings.spacing).stiffness;
+        let anchor_penalty = anchor_penalty(&tissue.constants, settings.spacing).unwrap_or(penalty);
         let bones = &tissue.bones;
         // The fascia wraps the whole arm: it is built only when every body
         // of the definition is (a measurement of some bodies alone has none).
@@ -3070,6 +3175,19 @@ impl TissueArm {
         // laws of their own.
         // The insertions' lines first, so that a body's first tendon state
         // is its insertion's (its pull, `balance_cap::body_pulls`).
+        // Tissue round T30: the anchored insertions, held as the contact
+        // penalty is sized but with the tendon tissue's modulus as the
+        // stress: under a stress equal to the modulus a point would part
+        // from its place by a twentieth of a cube, so under any stress a
+        // tendon carries it parts by a small fraction of what the tendon
+        // itself stretches over a cube ([`anchor_penalty`]).
+        for (index, entry) in anchors.into_iter().enumerate() {
+            if let Some((mut anchor, lattice)) = entry {
+                anchor.body = index;
+                anchor.stiffness = settings.anchor_stiffness.unwrap_or(anchor_penalty);
+                tissue.add_anchor(anchor, &lattice)?;
+            }
+        }
         for (index, (inserted, origin)) in lines.into_iter().zip(origin_lines).enumerate() {
             for (mut line, lattice) in inserted.into_iter().chain(origin) {
                 line.body = index;

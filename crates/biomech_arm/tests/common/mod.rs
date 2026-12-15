@@ -75,6 +75,33 @@ pub fn bind_reach_origins(
     }
 }
 
+/// Tissue round T30's toggle `TISSUE_INSERTION`
+/// (`BodySettings::anchored_insertions`): `anchor` holds the insertions of
+/// `biomech_arm::tissue_arm::ANCHORED_INSERTIONS` by an anchor over their
+/// footprint, `nodes` by bound nodes (the rule before). Unset, `default`
+/// stands.
+pub fn anchored_insertions(
+    default: &'static [&'static str],
+) -> Result<&'static [&'static str], Box<dyn Error>> {
+    match std::env::var("TISSUE_INSERTION").as_deref() {
+        Ok("anchor") => Ok(&biomech_arm::tissue_arm::ANCHORED_INSERTIONS),
+        Ok("nodes") => Ok(&[]),
+        Ok(text) => Err(format!("TISSUE_INSERTION: `{text}` is not anchor or nodes").into()),
+        Err(_) => Ok(default),
+    }
+}
+
+/// Tissue round T30's `TISSUE_ANCHOR_STIFFNESS` (pascals per metre,
+/// `BodySettings::anchor_stiffness`). Unset, `default` stands.
+pub fn anchor_stiffness(default: Option<f64>) -> Result<Option<f64>, Box<dyn Error>> {
+    match std::env::var("TISSUE_ANCHOR_STIFFNESS") {
+        Ok(text) => Ok(Some(text.parse().map_err(|_| {
+            format!("TISSUE_ANCHOR_STIFFNESS: `{text}` is not a number")
+        })?)),
+        Err(_) => Ok(default),
+    }
+}
+
 /// Tissue round 18's toggle `TISSUE_FASCIA` (`BodySettings::fascia`): the
 /// parts of the fascia built as membranes, `sleeve`, `septa`, `forearm`,
 /// `lacertus`, `all` or `none` (`biomech_arm::tissue_fascia::FasciaParts`).
