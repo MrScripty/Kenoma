@@ -1,0 +1,123 @@
+name: Simulator tests
+# Two tiers, split by test binary (no test source was changed to make it):
+#   test-fast    every pull request and every push to main. The simulator's
+#                unit tests and the test binaries of `biomech` that never call
+#                the deformable-tissue solver (muscle curves, the comparisons
+#                with OpenSim's tables, the properties mirrored from the Lean
+#                proofs, geometry, joints, paths, rigid multibody), and the
+#                poser's crates.
+#   test-solver  nightly and by hand. Everything else: the `tissue_*` binaries
+#                of `biomech` and the whole-arm tests of `biomech_arm` (issue
+#                I25: about twenty minutes locally with `real_elbow` 637 s,
+#                `atlas_shoulder` 326 s, `atlas_lift` 279 s), the laboratories'
+#                tests and the builder's.
+# Tests that compare the model with a measurement are never loosened or
+# skipped (README; plan decision D8). Those still failing after the parameter
+# update of issue I47 (docs/plans/accurate-arm-baseline/issues.md) run here by
+# name like every other test, so a red run lists them; `--no-fail-fast` makes
+# one run report them all.
+# Tests marked `#[ignore]` are measurements that print tables and take minutes
+# each (run locally with `--ignored`); neither tier runs them.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'crates/**'
+      - 'models/**'
+      - 'reference/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/tests.yml'
+  pull_request:
+    paths:
+      - 'crates/**'
+      - 'models/**'
+      - 'reference/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/tests.yml'
+  schedule:
+    # 03:17 UTC every night, on the default branch.
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+env:
+  RUST_VERSION: '1.92.0'
+  CARGO_INCREMENTAL: '0'
+  CARGO_TERM_COLOR: never
+jobs:
+  test-fast:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    # Not yet measured on a hosted runner; the limit is a guard, not an estimate.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install the Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - name: Reuse downloaded crates and compiled dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: test-fast-${{ runner.os }}-rust${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            test-fast-${{ runner.os }}-rust${{ env.RUST_VERSION }}-
+      # The binaries are named one by one: a new test file joins the nightly
+      # tier until someone adds it here. None of these sixteen uses the tissue
+      # solver, except `proved_properties` and `linear_solvers` on small cases.
+      - name: The simulator's unit tests and its quick validations
+        run: >-
+          cargo test --locked --release --no-fail-fast -p biomech --lib
+          --test muscle --test opensim_arm --test opensim_skeleton
+          --test proved_properties --test anthropometry --test fit
+          --test geometry --test joint --test joint_statics_observed
+          --test kinematics --test path --test linear_solvers
+          --test multibody --test stiff_integration --test drive --test task
+      - name: The poser's crates and the bone-shape crate
+        if: ${{ !cancelled() }}
+        run: cargo test --locked --release --no-fail-fast -p human_core -p human_persistence -p human_wasm -p human_surface -p human_rig -p bone_shape
+
+  test-solver:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    # The whole suite on four hosted cores has never been timed (book.yml,
+    # owner, 2026-11-29: "far too long" for every push). 350 minutes is just
+    # under the six hours a hosted job may run.
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install the Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - name: Reuse downloaded crates and compiled dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: test-solver-${{ runner.os }}-rust${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            test-solver-${{ runner.os }}-rust${{ env.RUST_VERSION }}-
+      # The command the README and book.yml give for a local run. It repeats
+      # the fast tier, so a nightly run is the whole suite on one commit.
+      # `biomech_cuda` (its tests need a GPU and cuDSS) and `kenoma_desktop`
+      # (its tests need a graphics adapter) are not tested on a hosted runner.
+      - name: Every test of the simulator, the arm, the builder and the laboratories
+        run: cargo test --locked --release --no-fail-fast -p biomech -p biomech_arm -p arm_builder -p arm_volume -p biomech_labs -p biomech_wasm
