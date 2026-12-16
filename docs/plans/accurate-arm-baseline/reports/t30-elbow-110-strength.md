@@ -59,7 +59,29 @@ Brachialis alone, 8 mm cubes, origin held at its surface (T29's fleshy rule), 0.
 
 ### 1.3 In the arm, term by term
 
-HOLDS-TO-FILL
+The whole arm, held still at 90° and 110° on the card with the curl's hold activations at 1.70 s, settled for 12 steps of 0.05 s, then at the activations scaled. These are T29's `fl90` and `fl110s` on T30's defaults (`tools/research/t30/jobs-holds.txt`; logs `target/t30/d90.log` and `d110.log`).
+
+| Same activations, settled | T29 base 90° | T29 base 110° | T29 fleshy (sampled) 90° | T29 fleshy 110° | **T30 defaults 90°** | **T30 defaults 110°** | Target |
+|---|---|---|---|---|---|---|---|
+| All bodies, ×1 | 11.495 | 6.348 | 11.677 | 7.567 | **12.007** | **7.988** | |
+| 110° ÷ 90° | | 0.552 | | 0.648 | | **0.665** | 0.937 (`freylaw2012`, sexes equal); the lines 0.920 |
+| Nearly relaxed (×0.05) | +0.090 | −2.078 | +0.326 | −0.252 | **+0.354** | **−0.221** | within ±0.9 N·m |
+| Brachialis: moment; pull; lever | 5.193; —; 20.8 mm | 2.159; 192.0 N; 11.2 mm | 4.826; 197.4 N; 24.4 mm | 2.984; 124.8 N; 23.9 mm | **4.988; 203.7 N; 24.5 mm** | **3.013; 125.3 N; 24.1 mm** | 26 ± 3 mm (`murray2000`) |
+| Biceps's long head: moment; pull; lever | | | | | 3.743; 107.6 N; 34.8 mm | 2.408; 87.6 N; 27.5 mm | 47 ± 4 mm |
+| Biceps (both heads) | 3.598 | 2.046 | 3.571 | 1.994 | **3.743** | **2.408** | |
+| Brachioradialis | 3.736 | 3.317 | 3.973 | 3.567 | 4.003 | 3.614 | |
+| ×0.6; ×0.8 | | | 7.265; 9.577 | 4.447; 6.091 | 7.429; 9.701 | 4.768; 6.458 | |
+| Brachialis activation to hold 7.2 N·m (derived, linear between the bracketing scales) | 0.364 | 0.632 | 0.352 | 0.562 | **0.344** | **0.531** | 0.36 ± 0.14 at 90° (`naito1998`); about 0.39 at 110° (T28) |
+
+- **Met:**
+  - brachialis's lever, 24.5 and 24.1 mm;
+  - the nearly relaxed elbow, +0.35 and −0.22 N·m;
+  - Naito's hold at 90°, brachialis 0.344.
+- **Not met: the 110°/90° ratio**, 0.665 against 0.937. It is better than T29's 0.648 and the old base's 0.552.
+  - Biceps loses 36 % from 90° to 110° (T29: 44 %), the anchored insertion's gain.
+  - Brachialis loses 40 %, its pull falling from 204 to 125 N with its lever held: section 1.1's fall.
+  - So 7.2 N·m at 110° takes brachialis 0.531 (T29 0.562), against about 0.39.
+- **Term by term at 110°, ×1** (measured): on brachialis, pronator teres presses with 20.7 N (T29 base: 173.5 N), biceps's long head with 21.0 N and the humerus with 21.8 N. **(judgement)** No neighbour props it; its fall is its own (section 1.1).
 
 ## 2. Biceps's insertion: an anchor over the measured footprint (measured, derived)
 
@@ -171,11 +193,51 @@ This changes no result; it changes only the ledger's lines. The curl's account i
 
 The ledger change has no switch: it changes no result.
 
-SUITE-TO-FILL
+Each test ran on the CPU on 8 mm cubes, `tools/research/t30/measured_tests.sh exact fleshy` (`target/t30/tests-exact-fleshy-*.log`).
+
+| Test | Result | Numbers |
+|---|---|---|
+| Murray's three heads of triceps (`murray2002`) | **passes** (1,590 s) | whole triceps 23.4, 23.2, 21.8, 19.7, 17.7, 14.3 mm at 30–120° (lines 24.6 … 16.2), identical to T29's exact-fleshy run; peak 23.4 mm at 30° against 23 (18–28) mm; at 120° 20,418 iterations, deepest between heads 0.39 mm |
+| Ettema's staged ECRB (`ettema1998`) | **passes** | lever 4.2, 4.9, 4.7 mm at 60°, 85°, 110° against the three arms' 0.7–13.9, 1.3–17.0, 3.4–19.7 mm |
+| Pennation and shape (`herbert1995`; a measurement, no assertion) | runs | brachialis's fibre angle to its line 26.1° → 34.4° relaxed at 90°, 40.7° fully active; biceps 6.4° → 6.9° |
+| Single bodies beside their lines (a measurement), 0.8 active | runs | brachialis 284.4 N, 7.07 N·m at 90°; 183.5 N, 4.67 N·m at 110° (0.66 of its moment); biceps's long head 177.1 N, 6.25 N·m; 134.9 N, 3.82 N·m (0.61) |
+| Naito's hold; the nearly relaxed elbow; brachialis's lever (arm holds, section 1.3) | **met** | 0.344 (0.36 ± 0.14); +0.35 / −0.22 N·m (±0.9); 24.5 / 24.1 mm (26 ± 3) |
+
+No measured test failed, so the brief's step 7 (the curl) went ahead.
+
+**Like for like with the defaults before T30** (the same binary; `TISSUE_ORIGIN_REACH=off TISSUE_FILL=sampled TISSUE_INSERTION=nodes`; `target/t30/tests-sampled-off-*.log`):
+
+| 0.8 active, alone | Before: 90°; 110°; ratio | T30: 90°; 110°; ratio | Line |
+|---|---|---|---|
+| Brachialis: pull; moment | 350.8 N, 8.43 N·m; 276.2 N, 6.90 N·m; **0.82** | 284.4 N, 7.07 N·m; 183.5 N, 4.67 N·m; **0.66** | 17.54; 16.25 N·m; 0.93 |
+| Biceps's long head: pull; moment | 162.8 N, 5.81 N·m; 115.3 N, 3.37 N·m; 0.58 | 177.1 N, 6.25 N·m; 134.9 N, 3.82 N·m; **0.61** | 10.32; 5.59 N·m; 0.54 |
+| Pennation, fully active at 90°: brachialis; biceps | 44.3°; 7.1° (426.1 N; 194.9 N) | 40.7°; 6.9° (346.7 N; 211.3 N) | |
+
+- **(judgement)** Biceps gains at both angles.
+- Brachialis alone loses more at 110° with the new defaults. That is section 1.1's surface-held origin (T29 found it): the old origin through whole cubes kept 0.80–0.82 by shearing a sixth of the body beyond 1.2 of its fibre length.
+- In the arm the balance goes the other way. There the old origins propped brachialis through pronator teres (T29), and the new defaults hold more at 110° (7.988 against 6.348 N·m).
 
 ## 7. The 12-step A/B pairs (measured)
 
-PAIRS-TO-FILL
+`tools/research/t30/pairs.sh` (T29's, changed so that B is the defaults before T30 and A is T30's, the same binary `sc-d`). Each run is the curl's setup and 12 steps, B A B A, each capped, with its state files dumped. Card: 3 pairs; CPU: 2 pairs. Tables are by `pairs_table.py`. The machine was loaded by other work (load 7–25), so the times say nothing.
+
+| Run (12 steps) | Iterations | Trials | Assemblies | Factorisations | Shifted tried / failed | Step 12 |
+|---|---|---|---|---|---|---|
+| Card B (each of 3) | 525 | 1264 | 585 | 845 | 727 / 241 | 18.922278°, 4.106795 N·m |
+| Card A (each of 3) | 520 | 1013 | 583 | 1007 | 878 / 405 | 18.909315°, 4.222724 N·m |
+| CPU B (each of 2) | 449 | 923 | 513 | 746 | 651 / 212 | 18.921242°, 4.091594 N·m |
+| CPU A (each of 2) | 495 | 940 | 558 | 897 | 791 / 314 | 18.908620°, 4.229995 N·m |
+
+| A ÷ B | Iterations | Trials | Factorisations |
+|---|---|---|---|
+| Card | **0.990** | 0.801 | 1.192 |
+| CPU | **1.102** | 1.018 | 1.202 |
+
+- **Deterministic.** On each back end every count of each side repeated exactly, and each side's state files are byte for byte the same across pairs. B's counts are T27's defaults (CPU 449, card 525).
+- **Cost (measured, counts).**
+  - The new defaults take 0.99 of the iterations on the card and 1.10 on the CPU, and 1.19–1.20 of the factorisations.
+  - That is less than T29's 1.35 for exact fills alone with the switch (judgement: the anchor and the fleshy origins together ease the solve).
+  - At step 12 the answer moves by −0.013° and +0.12–0.14 N·m on both back ends alike.
 
 ## 8. The curl re-recorded (measured)
 
