@@ -2709,6 +2709,11 @@ fn draw_state(
     Ok(())
 }
 
+/// One station's row of [`station_profile`]: the station, its muscle
+/// volume, mean normalised fibre length, mean stress over peak, mean cosine
+/// to the pull, and its change of length.
+type StationRow = (usize, f64, f64, f64, f64, f64);
+
 /// Station by station over body `index`'s muscle cubes: the muscle volume,
 /// the volume-weighted mean normalised fibre length, the mean fibre stress
 /// over its peak (`h cos α`), and the mean cosine between each cube's
@@ -2722,7 +2727,7 @@ fn station_profile(
     index: usize,
     activation: f64,
     pull: &dyn Fn(usize) -> Option<nalgebra::Vector3<f64>>,
-) -> Option<Vec<(usize, f64, f64, f64, f64, f64)>> {
+) -> Option<Vec<StationRow>> {
     use biomech::tissue::material::FibreLaw;
     let info = bodies.bodies.get(index)?;
     let body = bodies.tissue.body(index)?;
@@ -4036,7 +4041,7 @@ fn turning_report(
             let mut parts = Vec::new();
             for (part, chunk) in rows.chunks(thirds).enumerate() {
                 let volume: f64 = chunk.iter().map(|row| row.1).sum();
-                let mean = |pick: fn(&(usize, f64, f64, f64, f64, f64)) -> f64| {
+                let mean = |pick: fn(&StationRow) -> f64| {
                     chunk.iter().map(|row| row.1 * pick(row)).sum::<f64>() / volume.max(1e-30)
                 };
                 parts.push(format!(
