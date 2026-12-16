@@ -263,7 +263,7 @@ Within each side every count repeated exactly, and so did the state after step 1
 - **Other cards.** Every number here is from one laptop card of one generation. Nothing was written for that generation's special instructions: the work is 64-bit, and each brick's share is limited by the time its many small steps take, not by the arithmetic (**judgement**, GPU2, section 1.2).
 - **The browser.** The book's laboratories run on the CPU in WebAssembly, by conjugate gradients, and have no CUDA back end.
 - **A profiler's view of the card.** The profiler installed on this machine could not read its own traces (GPU2, section 5), and is older than this card. The times here are the back end's own counters and timers and, since GPU7, CUDA events around each kernel; how full each multiprocessor is, and where a kernel waits, have not been measured.
-- **A whole curl on the card on today's model.** The card last ran the whole curl on GPU8's code (10 December), before the tendons changed. The committed recording is the CPU's, made by round T30 on 15 December.
+- **A whole curl on the card on today's model.** The card last ran the whole curl on GPU8's code (10 December), before the tendons changed. The committed recording is the CPU's, made by round T27 on 13 December. Round T30's CPU run on its new defaults (15 December) failed its contact check and is kept as an experiment.
 
 ## Summary
 

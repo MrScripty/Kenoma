@@ -388,7 +388,18 @@ So on the card the new defaults cost more where the bodies are first balanced an
 
 ## 9. Checks
 
-CHECKS-TO-FILL
+- **Workspace tests** (measure profile, no `cuda`, `--no-fail-fast`, before the owner's review): **1,626 passed, 84 failed, 165 ignored**, against T29's 1,626 / 82 / 165. The two more were default pins this round's defaults broke, not results:
+  - `tissue_arm::tests::the_internal_tendons_carry_the_fibres_that_have_ended_by_default` asserted the sampled fills;
+  - `tissue_muscles::the_bodies_build_the_same_way_every_time` expected bound insertion nodes on biceps's long head, which the anchor holds instead.
+
+  Both now pin T30's defaults (`8341927a`), and both pass when rerun. The other 82 are the base's (in this round's binaries `tissue_muscles` fails `a_muscle_held_at_both_ends_pulls_keeps_its_volume_and_stays_out_of_bone` as in F1 and T29, and `tissue_fat_pads::…the_built_pads_hold_the_nine_donors_volume_in_m3s_levels`). `tissue_belly` fails its two base tests.
+- **After the review's changes:** `biomech`'s tissue unit tests 155 passed; `tissue_interface::a_sliding_interfaces_press_and_opening_are_kept_apart` (new) passes; the curl's test was not run again (no curl was authorised), so its split assertions are built and unexercised on a whole curl.
+- **Clippy** (measure, workspace, all targets, `-D warnings`): clean without and with `biomech/parallel,biomech/cuda`, after one `type_complexity` in this round's belly-by-thirds print was fixed by the alias `StationRow`.
+- **`arm_builder --check`:** first failed, because the shape relaxation built its bodies with the new defaults. It is now pinned to the bindings the committed shapes were relaxed with (origins through whole cubes, no anchored insertions), as lane F1 pinned its fills, and `tissue.json` matches a fresh build. `models/arm/tissue-report.md`, which describes the bodies as built by default, was regenerated for T30's defaults (exact fills; biceps's long head with no bound insertion nodes). The check then passes.
+- **`python3 tools/book/sources.py check`:** 2,736 sources ok.
+- **`./book/build.sh`** (under the lock, the main checkout's `.tools`): written; the base's warnings (an unclosed `<run>` in `appendix/sources.md`, the search index's size).
+- **`node tools/labcheck/labcheck.mjs`:** 113 laboratories, 0 failed.
+- **`cargo fmt --check`** is not clean across the workspace, in base files as well as this round's; not changed here.
 
 ## Sources read for this round
 
