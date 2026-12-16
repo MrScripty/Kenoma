@@ -747,7 +747,8 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
     - The curl re-recorded once on the CPU: met its aim, but a kept pair overlapped 1.03 mm (limit 1.00),
       so its test failed; installed and flagged. Hold brachialis 0.516; shortfall −15.7 N·m. T28's energy
       term closes line for line (the left-out first balance 0.57 J, Prony 0.92 J).
-    - Not met: 110°/90° 0.665 against 0.937. Brachialis's fall goes with its constructed aponeurosis (I50);
+    - A lead, not a measured miss: 110°/90° is 0.665 at fixed activations, where maximal voluntary strength keeps
+      0.937 (a different experiment). Brachialis's fall goes with its constructed aponeurosis (I50);
       biceps's lever (35 mm against 47) is its tendon body's path, not its binding (I51); pronator teres's
       wrong sign is its unbuilt ulnar head (I38).
     - **Next:** the kept pair's 1.03 mm in the curl; a measured extent for brachialis's aponeurosis; the

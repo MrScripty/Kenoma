@@ -12,27 +12,28 @@ Single bodies were measured with `tissue_muscles.rs measure_how_a_body_turns_the
 
 - **Brachialis's fall, located, not fixed (measured; section 1).**
   - Alone and held at its surface, it keeps 0.68 of its 90° moment at 110°; on 6 mm cubes, 0.62.
-  - Without its aponeurosis it keeps 0.81. Its line keeps 0.93, and people 0.94 (`freylaw2012`, sexes equal; `pinter2010`).
+  - Without its aponeurosis it keeps 0.81. Its line keeps 0.93.
+  - Maximal whole-elbow strength keeps 0.94 (`freylaw2012`, sexes equal; `pinter2010`). That is a different experiment from fixed activations, so the gap is a lead, not a measured error.
   - Its lever holds at 24–26 mm, and its fibre lengths (0.70 → 0.67) lie in the measured span.
   - What falls is how much of the fibres' force reaches the tendon. The fibres' own force falls 7 %, the pull 33 %.
   - The aponeurosis's extent up the muscle is constructed, not measured, so no derived fix exists. Issue I50.
 - **Biceps's insertion: an anchor over the measured footprint (built; the default; section 2).**
   - 481 points over 113 mm² (measured 108–259 mm²), each held with its share of the area, at a stiffness derived from the tendon modulus.
   - Pull on 8 against 6 mm cubes within 7.5 % at 90° and 8.4 % at 110°, under a 10 % tolerance judged after the runs. Whole cubes gave 14 %, three surface nodes 35 %.
-  - **The lever is not met:** 35.3 / 28.3 mm against `murray2000`'s 47 ± 4. It does not move with stiffness, cube size (down to 5 mm) or tendon law, so it is the tendon body's path, not its binding. Issue I51.
+  - **The lever:** 35.3 / 28.3 mm, below `murray2000`'s specimen range read off Fig. 5 (about 41–54 mm at 90°, 37–49 mm at 110°; peak 47 ± 4). Murray's forearms were neutral; the model's reference pose is supinated, so this is not like for like. It does not move with stiffness, cube size (down to 5 mm) or tendon law, so it is the tendon body's path, not its binding. Issue I51.
 - **I38 (section 3):** pronator teres's belly presses on the coronoid, where the unbuilt ulnar head arises. A missing head, not a binding rule: reported, not fixed.
 - **Triceps medial head (section 4):** alone, 14.6 mm at 120°. The 3–5 mm in Murray's test is the long head pressing through it, and the whole triceps passes. Explained, not changed.
 - **The ledger (section 5)** now books the anchors and the tendons that run on as lines.
 - **New defaults, each with its switch back (section 6):** fleshy origins at their surface, exact fills, the anchored insertion.
   - **Murray and Ettema pass.**
   - Held still: brachialis's lever 24.5 / 24.1 mm, the nearly relaxed elbow +0.35 / −0.22 N·m, and Naito's hold 0.344, all met.
-  - **Not met:** 110°/90° is 0.665 against 0.937, so brachialis needs 0.531 at 110°.
+  - **A lead, not a measured miss:** 110°/90° is 0.665 at fixed activations, where maximal voluntary strength keeps 0.937 (`freylaw2012`). The experiments differ. At fixed activations, 7.2 N·m at 110° takes brachialis 0.531.
 - **A/B pairs (section 7):** deterministic. The new defaults take 1.10 (CPU) and 0.99 (card) of the iterations, and 1.20 / 1.19 of the factorisations.
 - **The curl (section 8), one CPU run:**
   - It met its aim (0.12° off, stray 1.16°), but **its test failed the contact check**: a kept pair overlapped by 1.03 mm against 1.00 mm.
   - The recording is installed and flagged.
   - 8,591 iterations (1.02 of T27's). Hold: brachialis 0.516, brachioradialis 0.342. Shortfall −15.7 N·m.
-  - `date2024`'s moving 0.26 is not met (about 0.50); `tax1990`'s shift is not reproduced.
+  - Brachialis while moving is about 0.50 against `date2024`'s 0.26. That is a mismatched comparison: normalised surface EMG at another speed and load. `tax1990`'s shift is not reproduced.
   - T28's energy term closes line for line, to 0.06 J.
 
 ## Status
@@ -52,7 +53,10 @@ Brachialis alone, 8 mm cubes, origin held at its surface (T29's fleshy rule), 0.
 | Surface origin, **no aponeurosis** (`TISSUE_FIBRES=line`) | 292.6 N; 7.121; 24.3 | 232.3 N; 5.790; 24.9 | **0.813** | 0.72 → 0.68 | 0.89 → 0.84 |
 | Origin through whole cubes (T29's base) | 269.4 N; 6.460; 24.0 | 208.9 N; 5.182; 24.8 | 0.802 | 0.78 → 0.73 (17 % of the volume beyond 1.2) | 0.92 → 0.87 |
 | Its line muscle, in balance at the same activation | 484.4 N; 12.992 | 426.6 N; 12.038 | 0.927 | 0.915 → 0.804 | 0.922 → 0.811 |
-| Measured, whole elbow flexion | | | **0.937** (`freylaw2012`, the sexes weighted equally: women 0.938, men 0.935); 0.936 (`pinter2010`) | | |
+| Maximal voluntary whole-elbow flexion (a different experiment: see below) | | | **0.937** (`freylaw2012`, the sexes weighted equally: women 0.938, men 0.935); 0.936 (`pinter2010`) | | |
+
+A note on what this ratio compares (owner review). The model's ratio holds the activations fixed. `freylaw2012`'s ratio is maximal voluntary whole-elbow strength, every muscle at the most its owner can drive. These are different experiments, so the gap is a lead to investigate, not a measured anatomical error.
+
 
 - **The lever is not the cause.** It stays at 24–26 mm with every rule, inside `murray2000`'s 26 ± 3 mm.
 - **Nor is the cube size.** On 6 mm cubes the fall is larger (0.619 against 0.677).
@@ -61,7 +65,7 @@ Brachialis alone, 8 mm cubes, origin held at its surface (T29's fleshy rule), 0.
 - The aponeurosis is `[muscles.internal_tendon]` of brachialis in `models/arm/tissue-spec.toml`: from 75 mm above the insertion, on the face away from the humerus. Its extent is **constructed, not measured** (R10b: "How far up the muscle the aponeurosis reaches has not been measured"). The fibres are then re-routed so that their median length is the measured fibre length.
 - **(judgement)** So the 110° fall in the alone body has two parts:
   - the aponeurosis's constructed extent, about 0.68 against 0.81;
-  - the rest of the belly's transmission, 0.81 against the line's 0.93 and the measured 0.94.
+  - the rest of the belly's transmission, 0.81 against the line's 0.93 (maximal strength keeps 0.94, but that is a different experiment).
 
   No measurement fixes the first, and leaving the aponeurosis out is not a fix: brachialis does insert by a tendon and an aponeurosis (`gray1918`, `leonello2007`). **Not fixed**; recorded as issue I50.
 
@@ -87,10 +91,10 @@ The whole arm, held still at 90° and 110° on the card with the curl's hold act
 | Same activations, settled | T29 base 90° | T29 base 110° | T29 fleshy (sampled) 90° | T29 fleshy 110° | **T30 defaults 90°** | **T30 defaults 110°** | Target |
 |---|---|---|---|---|---|---|---|
 | All bodies, ×1 | 11.495 | 6.348 | 11.677 | 7.567 | **12.007** | **7.988** | |
-| 110° ÷ 90° | | 0.552 | | 0.648 | | **0.665** | 0.937 (`freylaw2012`, sexes equal); the lines 0.920 |
+| 110° ÷ 90° | | 0.552 | | 0.648 | | **0.665** | maximal strength 0.937 (`freylaw2012`; a different experiment); the lines 0.920 |
 | Nearly relaxed (×0.05) | +0.090 | −2.078 | +0.326 | −0.252 | **+0.354** | **−0.221** | within ±0.9 N·m |
 | Brachialis: moment; pull; lever | 5.193; —; 20.8 mm | 2.159; 192.0 N; 11.2 mm | 4.826; 197.4 N; 24.4 mm | 2.984; 124.8 N; 23.9 mm | **4.988; 203.7 N; 24.5 mm** | **3.013; 125.3 N; 24.1 mm** | 26 ± 3 mm (`murray2000`) |
-| Biceps's long head: moment; pull; lever | | | | | 3.743; 107.6 N; 34.8 mm | 2.408; 87.6 N; 27.5 mm | 47 ± 4 mm |
+| Biceps's long head: moment; pull; lever | | | | | 3.743; 107.6 N; 34.8 mm | 2.408; 87.6 N; 27.5 mm | about 41–54 mm at 90°, 37–49 at 110° (`murray2000` Fig. 5, neutral forearm) |
 | Biceps (both heads) | 3.598 | 2.046 | 3.571 | 1.994 | **3.743** | **2.408** | |
 | Brachioradialis | 3.736 | 3.317 | 3.973 | 3.567 | 4.003 | 3.614 | |
 | ×0.6; ×0.8 | | | 7.265; 9.577 | 4.447; 6.091 | 7.429; 9.701 | 4.768; 6.458 | |
@@ -100,7 +104,7 @@ The whole arm, held still at 90° and 110° on the card with the curl's hold act
   - brachialis's lever, 24.5 and 24.1 mm;
   - the nearly relaxed elbow, +0.35 and −0.22 N·m;
   - Naito's hold at 90°, brachialis 0.344.
-- **Not met: the 110°/90° ratio**, 0.665 against 0.937. It is better than T29's 0.648 and the old base's 0.552.
+- **The 110°/90° ratio: a lead.** It is 0.665 at fixed activations, better than T29's 0.648 and the old base's 0.552. Maximal voluntary strength keeps 0.937, but that is a different experiment (see 1.1).
   - Biceps loses 36 % from 90° to 110° (T29: 44 %), the anchored insertion's gain.
   - Brachialis loses 40 %, its pull falling from 204 to 125 N with its lever held: section 1.1's fall.
   - So 7.2 N·m at 110° takes brachialis 0.531 (T29 0.562), against about 0.39.
@@ -141,7 +145,7 @@ Supporting changes:
 | Anchor, k = 2.5 × 10¹¹, 5 mm cubes | | | 148.9 N; 37.4 (5 mm) | 114.5 N; 32.1 (5 mm) | |
 | Anchor, k = 2.5 × 10¹¹, the tendon's force law (`TISSUE_TENDON_LAW=force`) | 117.0 N; 36.4 | 88.8 N; 29.5 | | | |
 | Its line muscle | 164.2 N; 48.6 mm | 99.2 N; 47.0 mm | | | |
-| `murray2000` (peak, 8 specimens) | | | | | lever 47 ± 4 mm |
+| `murray2000` (8 specimens, neutral forearm) | | | | | peak 47 ± 4 mm; Fig. 5 about 41–54 mm at 90°, 37–49 mm at 110° |
 
 - **The footprint (measured against measured).** The model's footprint is 113 mm². Measured: 108 mm² (`athwal2007`, 15 limbs), 156 mm² (`cho2011`), 219 ± 60 mm² (`bachoura2013`, 24 elbows, abstract), 259 mm² (`jobin2009`, abstract). The model's lies at the small end. No study splits the footprint by sex.
 - **Convergence: met within a tolerance of 10 % (judgement), not within T17's 3 %.** The tolerance is a judgement made with the runs in hand, so it is weak evidence. T17's enthesis rule gives brachialis's moment within 0–3 % on 8, 6 and 5 mm cubes, and the anchor does not reach that.
@@ -149,7 +153,7 @@ Supporting changes:
   - Bound nodes through whole cubes: 14 %. Three surface nodes: 35 %.
   - On 5 mm cubes the anchor's pull is 148.9 / 114.5 N (at k = 2.5 × 10¹¹), so the 6 mm values are within 2–5 % of the finer cubes.
 - **The lever: not met.**
-  - 35.3 mm at 90° and 28.3 mm at 110°, against `murray2000`'s 47 ± 4 and the line's 48.6 / 47.0.
+  - 35.3 mm at 90° and 28.3 mm at 110°, against the line's 48.6 / 47.0. Murray measured the forearm in neutral rotation, while the model's reference pose is supinated, so the comparison is not like for like. Read off `murray2000`'s Fig. 5, the specimens span about 41–54 mm at 90° and 37–49 mm at 110°.
   - The lever does not move with the anchor's stiffness (38.5 → 35.3 mm as k rises), the cube size (36.4 → 37.0 → 37.4 mm on 8, 6 and 5 mm), or the tendon's law (36.4 mm both ways).
   - The footprint's centre is 46.8 mm from the axis, like the line's insertion, so **the footprint is in the right place**. The force's line of action passes 11 mm nearer the axis than that centre.
   - Station by station, the tendon's carried force has the same 35–37 mm lever all down the tendon (5 mm cubes).
@@ -296,7 +300,7 @@ No measured test failed, so the brief's step 7 (the curl) went ahead.
 | Target | The curl | Met? |
 |---|---|---|
 | Naito's hold, brachialis 0.36 ± 0.14 at 90° (`naito1998`) | 0.344, held still (section 1.3) | **met** |
-| `date2024`, brachialis while moving: 0.26 ± 0.08 at 84–112°, 0.34 ± 0.12 at 112–140° | about 0.50–0.52 from 0.85 to 1.10 s (94–108°); 0.516 at the end | **not met**: about twice the measured value |
+| `date2024`, brachialis while moving: 0.26 ± 0.08 at 84–112°, 0.34 ± 0.12 at 112–140° | about 0.50–0.52 from 0.85 to 1.10 s (94–108°); 0.516 at the end | **a mismatched comparison**: date2024 is normalised surface EMG at 60°/s with another load, and the model's activation is not that quantity; about twice, noted, not a target miss |
 | `tax1990`: biceps's share rises from 36 % in holds to 48 % while moving | biceps's share of the flexor bodies' pull is 0.33 halfway and 0.35 at the end (pulls, not moments; derived) | **not reproduced** **(judgement)**: the activations come from the line muscles' sharing rule, which has no such shift |
 
 **T28's 1.5 J, settled from the new log (derived).** The term is fibres − (work on the skeleton + stored) = +1.914 J. Line for line, it closes within 0.06 J. In descending size:
