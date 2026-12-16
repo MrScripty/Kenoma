@@ -19,7 +19,7 @@ Small systems stay on the CPU, where the card's fixed cost per call would exceed
 
 ## What runs where
 
-As of 13 December 2026 (rounds GPU9 and T27), with the CUDA back end selected, for the arm's tissue:
+As of 15 December 2026 (rounds GPU9, T27 and T30), with the CUDA back end selected, for the arm's tissue (round T30's anchor, which holds biceps's insertion over its footprint, is evaluated on the CPU under both back ends, as the ties are):
 
 | Work | CPU back end | CUDA back end |
 |---|---|---|
@@ -245,7 +245,7 @@ Over the setup and 12 steps the bytes copied back fell from 23.8 to 11.6 GB and 
 
 One more step is built and left **off**: the Prony term's scaled fibre laws evaluated on the card (`KENOMA_CUDA_PRONY_FIBRES=device`). It would remove the largest copy left, 5.5 GB up. But the card's `exp` and kin can differ from the CPU's in the last place, so it is not bit for bit. In one run of the setup and 12 steps it took 3 % more iterations and ended 0.0005° and 0.006 N·m from the default, about as far as the default lies from the CPU (GPU9, section 4).
 
-### After rounds SOLVE3, T26 and T27
+### After rounds SOLVE3, T26, T27 and T30
 
 The next three rounds changed no kernel's path. They asked why so many iterations crept ([Making the solver efficient](efficiency.md#why-the-searches-creep)), found the cause in the model's internal tendons, and corrected it. Each was measured on both back ends, in three interleaved pairs of the setup and 12 steps:
 
@@ -254,15 +254,16 @@ The next three rounds changed no kernel's path. They asked why so many iteration
 | GPU9's code and model (SOLVE3's base) | 889 | 767 |
 | T26: the internal tendons' force from the fibres that have ended | 427 | 499 |
 | T27: the measured tendon law, the default | 449 | 525 |
+| T30: fleshy origins at their surface, exact fills, biceps's anchored insertion, the defaults | 495 | 520 |
 
-Within each side every count repeated exactly, and so did the state after step 12. The two back ends moved alike: at step 12 the default's answer moved by about a thousandth of a degree under T26 and 0.016° under T27 on both (T26, section 5.2; T27, section 4). T27's law runs on the card in the CPU's order, within 2.8 × 10⁻¹⁶ of the CPU's (the table above). Neither round ran the whole curl on the card.
+Within each side every count repeated exactly, and so did the state after step 12. The two back ends moved alike: at step 12 the default's answer moved by about a thousandth of a degree under T26 and 0.016° under T27 on both (T26, section 5.2; T27, section 4). T27's law runs on the card in the CPU's order, within 2.8 × 10⁻¹⁶ of the CPU's (the table above). Round T30's three new defaults moved both back ends alike as well: at step 12 the answer moved by −0.013° and +0.12–0.14 N·m on each, with 1.20 and 1.19 times the factorisations (T30, section 7; two pairs on the CPU, three on the card). None of these rounds ran the whole curl on the card.
 
 ## What this page leaves out
 
 - **Other cards.** Every number here is from one laptop card of one generation. Nothing was written for that generation's special instructions: the work is 64-bit, and each brick's share is limited by the time its many small steps take, not by the arithmetic (**judgement**, GPU2, section 1.2).
 - **The browser.** The book's laboratories run on the CPU in WebAssembly, by conjugate gradients, and have no CUDA back end.
 - **A profiler's view of the card.** The profiler installed on this machine could not read its own traces (GPU2, section 5), and is older than this card. The times here are the back end's own counters and timers and, since GPU7, CUDA events around each kernel; how full each multiprocessor is, and where a kernel waits, have not been measured.
-- **A whole curl on the card on today's model.** The card last ran the whole curl on GPU8's code (10 December), before the tendons changed. The committed recording is the CPU's, made by round T27 on 13 December.
+- **A whole curl on the card on today's model.** The card last ran the whole curl on GPU8's code (10 December), before the tendons changed. The committed recording is the CPU's, made by round T30 on 15 December.
 
 ## Summary
 
