@@ -4071,9 +4071,11 @@ mod tests {
             InternalTendonForce::Inserted
         );
         assert_eq!(settings.min_fill, DEFAULT_MIN_FILL);
-        // Lane F1: the sampled fills stay the default until the triceps'
-        // heads balance at 120° with the exact ones.
-        assert_eq!(settings.fill, CubeFill::Sampled);
+        // Lane F1 kept the sampled fills until the triceps' heads balanced
+        // at 120° with the exact ones; lane T30's suite balanced them there
+        // (Murray's test passes, 14.3 mm at 120°), so the exact fills are
+        // the default.
+        assert_eq!(settings.fill, CubeFill::Exact);
     }
 
     #[test]

@@ -728,9 +728,13 @@ fn the_bodies_build_the_same_way_every_time() -> TestResult {
             "{}",
             body.name
         );
+        // Lane T30: an anchored insertion (biceps' long head by default) is
+        // held by its footprint's anchor points, not by bound nodes.
         assert_eq!(
             body.facts.insertion_nodes == 0,
-            body.name == "biceps_short" || defined.tendon_line.is_some(),
+            body.name == "biceps_short"
+                || defined.tendon_line.is_some()
+                || settings.anchored_insertions.contains(&body.name.as_str()),
             "{}",
             body.name
         );
