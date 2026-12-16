@@ -19,7 +19,7 @@ Single bodies were measured with `tissue_muscles.rs measure_how_a_body_turns_the
   - The aponeurosis's extent up the muscle is constructed, not measured, so no derived fix exists. Issue I50.
 - **Biceps's insertion: an anchor over the measured footprint (built; the default; section 2).**
   - 481 points over 113 mm² (measured 108–259 mm²), each held with its share of the area, at a stiffness derived from the tendon modulus.
-  - Pull on 8 against 6 mm cubes within 7.5 % at 90° and 8.4 % at 110°, under a 10 % tolerance judged after the runs. Whole cubes gave 14 %, three surface nodes 35 %.
+  - **Convergence: not met (section 2.3, owner review).** On the final defaults, with tolerances declared before the runs (3 % for pull and moment, 2 mm for the lever), 8 against 6 mm cubes differ by 11 % in pull and 12–21 % in moment, and 6 against 5 mm by 4–6 % in pull. The first battery's 7.5–8.4 % ran on the sampled fills (749 nodes, not the final 740) under a 10 % tolerance chosen after its runs; that claim is withdrawn.
   - **The lever:** 35.3 / 28.3 mm, below the specimen range read off `murray2002`'s Fig. 5 (about 41–54 mm at 90°, 37–49 mm at 110°; peak 47 ± 4). Murray's forearms were neutral; the model's reference pose is supinated, so this is not like for like. It does not move with stiffness, cube size (down to 5 mm) or tendon law, so it is the tendon body's path, not its binding. Issue I51.
 - **I38 (section 3):** pronator teres's belly presses on the coronoid, where the unbuilt ulnar head arises. A missing head, not a binding rule: reported, not fixed.
 - **Triceps medial head (section 4):** alone, 14.6 mm at 120°. The 3–5 mm in Murray's test is the long head pressing through it, and the whole triceps passes. Explained, not changed.
@@ -155,7 +155,7 @@ Supporting changes:
 | `murray2000` peak; `murray2002` Fig. 5 (10 specimens, neutral forearm) | | | | | peak 47 ± 4 mm; Fig. 5 about 41–54 mm at 90°, 37–49 mm at 110° |
 
 - **The footprint (measured against measured).** The model's footprint is 113 mm². Measured: 108 mm² (`athwal2007`, 15 limbs), 156 mm² (`cho2011`), 219 ± 60 mm² (`bachoura2013`, 24 elbows, abstract), 259 mm² (`jobin2009`, abstract). The model's lies at the small end. No study splits the footprint by sex.
-- **Convergence: met within a tolerance of 10 % (judgement), not within T17's 3 %.** The tolerance is a judgement made with the runs in hand, so it is weak evidence. T17's enthesis rule gives brachialis's moment within 0–3 % on 8, 6 and 5 mm cubes, and the anchor does not reach that.
+- **Convergence (this battery): within 10 %, a tolerance chosen after the runs, so no evidence; withdrawn.** This battery ran on the sampled fills (749 nodes at 8 mm; the final default has 740), and its 5 mm row used another stiffness. Section 2.3 repeats it on the final defaults with tolerances declared first, and it is **not met**. T17's enthesis rule gives brachialis's moment within 0–3 % on 8, 6 and 5 mm cubes, and the anchor does not reach that.
   - With the anchor: 7.5 % at 90° and 8.4 % at 110°.
   - Bound nodes through whole cubes: 14 %. Three surface nodes: 35 %.
   - On 5 mm cubes the anchor's pull is 148.9 / 114.5 N (at k = 2.5 × 10¹¹), so the 6 mm values are within 2–5 % of the finer cubes.
@@ -167,7 +167,30 @@ Supporting changes:
   - At 90° the body's tendon runs 43–46 mm from the axis while descending, where the line runs at 58 → 48 mm. The body's tendon therefore lies nearer the axis than the line's path, and its own line of action nearer still.
   - **(judgement)** This is the tendon body's own path and its stiff fibres (785 MPa) carrying a bending moment across a section one or two cubes wide, not the binding. Alone, nothing holds the tendon off the axis. In the arm, brachialis lies under it.
   - **Not fixed.** The lever's cause is outside the insertion binding, and T29's 43.3 mm with three surface nodes came with a pull that did not converge (35 %).
-- **Adopted as a default (judgement).** The anchor meets the brief's footprint and convergence requirements, raises the long head's pull at 110° by 17 % (104.2 against 88.9 N) with the same lever, and makes the short lever a property of the tendon, not of the cubes. `TISSUE_INSERTION=nodes` gives back the rule before.
+- **Adopted as a default (judgement; the convergence part withdrawn by section 2.3).** The anchor meets the brief's footprint requirement, raises the long head's pull at 110° by 17 % (104.2 against 88.9 N) with the same lever, and makes the short lever a property of the tendon, not of the cubes. `TISSUE_INSERTION=nodes` gives back the rule before.
+
+### 2.3 The convergence repeated on the final defaults (owner review; measured, derived)
+
+**What ran.** Biceps's long head alone, 0.59 active, at 90° and 110°, on the card (`KENOMA_SOLVER=cuda`), with the final defaults written out (`TISSUE_FILL=exact TISSUE_ORIGIN_REACH=fleshy TISSUE_INSERTION=anchor`), each angle reached as the TURN test reaches it, at 8, 6 and 5 mm cubes (`tools/research/t30/jobs-bic-final.txt`; logs `target/t30/turn-bic-final-*.log`). The anchor's stiffness follows its rule, `anchor_penalty` = 785.6 MPa / (0.05 × spacing): 1.96 × 10¹², 2.62 × 10¹² and 3.14 × 10¹² Pa/m (derived).
+
+**Tolerances, declared before the runs** (committed in `82d5bfa9` before they started): pull and moment between successive spacings within 3 %, the attachment convergence standard the project used for brachialis's enthesis (T17); the lever within 2 mm, half of `murray2002`'s 4 mm standard deviation of biceps's peak, so the cube size cannot move the comparison with the specimens by more than half a standard deviation. The first battery's 10 % was chosen after its runs and is not used.
+
+| Cubes (nodes) | 90°: pull; moment; lever | 110°: pull; moment; lever | Largest separation of an anchor point |
+|---|---|---|---|
+| 8 mm (740, the default) | 137.4 N; 4.821 N·m; 35.1 mm | 107.2 N; 3.025 N·m; 28.2 mm | 0.21 mm |
+| 6 mm (1,331) | 153.7 N; 5.452 N·m; 35.5 mm | 121.0 N; 3.832 N·m; 31.7 mm | 0.13 mm |
+| 5 mm (1,886) | 147.3 N; 5.429 N·m; 36.9 mm | 113.9 N; 3.582 N·m; 31.4 mm | 0.14 mm |
+
+| Successive spacings (derived) | Pull 90°; 110° | Moment 90°; 110° | Lever 90°; 110° |
+|---|---|---|---|
+| 8 against 6 mm | −10.6 %; −11.4 % | −11.6 %; **−21.1 %** | −0.4; **−3.5 mm** |
+| 6 against 5 mm | +4.3 %; +6.2 % | +0.4 %; +7.0 % | −1.4; +0.3 mm |
+| 8 against 5 mm | −6.7 %; −5.9 % | −11.2 %; −15.5 % | −1.8; −3.2 mm |
+
+- **Not met.** Of the twelve differences between successive spacings, three pass: the moment at 90° and the lever at both angles from 6 to 5 mm. The pull is not monotone (6 mm pulls more than 5 mm at both angles), so three levels do not show the error shrinking steadily either.
+- **What it means for the default (derived).** On 8 mm cubes the long head's moment is 11 % below the 5 mm value at 90° and 16 % below at 110°, and its 110°/90° ratio is 0.627 against 0.660 on 5 mm cubes. Part of the 110° fall in section 1.3 is therefore the cube size, not the anatomy.
+- **The lever.** It stays 35–37 mm at 90° on every spacing, so the short lever against `murray2002`'s specimens (section 2.2) does not come from the cube size.
+- **Not changed.** The default is kept as it is; whether it stays, and the finer cubes it would need, is for the owner. No stiffness, factor or tolerance was changed. ANCHORED_INSERTIONS's documentation and the attachment chapter now say this.
 
 ## 3. I38: pronator teres extending the elbow alone (measured)
 

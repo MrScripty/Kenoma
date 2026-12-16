@@ -560,12 +560,15 @@ pub const ENTHESIS_REACH: f64 = 0.5;
 /// tendon (with the short head's) inserts on the radial tuberosity over a
 /// footprint the 8 mm cubes cannot resolve with bound nodes (T29, section
 /// 2). Its footprint in the model is 113 mm², against 108 mm² (`athwal2007`)
-/// to 219 ± 60 mm² (`bachoura2013`) measured. Alone, 0.59 active, its pull
-/// on 8 and 6 mm cubes differs by 7.5 % at 90° and 8.4 % at 110° (134.9
-/// against 145.9 N; 104.2 against 113.7 N), where bound nodes through whole
-/// cubes differ by 14 % at 90° (T30, section 2). Its lever does not change
-/// (35.3 mm at 90°, as with whole cubes; `murray2000` 47 ± 4 mm): see the
-/// report.
+/// to 219 ± 60 mm² (`bachoura2013`) measured. **Not converged** (T30,
+/// section 2.3, on the final defaults, with tolerances of 3 % in pull and
+/// moment and 2 mm in lever declared before the runs): alone, 0.59 active,
+/// 8 against 6 mm cubes differ by 11 % in pull and 12-21 % in moment
+/// (137.4 against 153.7 N at 90°), and 6 against 5 mm by 4-6 % in pull.
+/// An earlier 7.5-8.4 % ran on the sampled fills under a 10 % tolerance
+/// chosen after its runs, and is withdrawn. Its lever stays 35-37 mm at
+/// 90° on every spacing (`murray2002`'s specimens about 41-54 mm, forearm
+/// neutral): see the report.
 pub const ANCHORED_INSERTIONS: [&str; 1] = ["biceps_long"];
 
 /// Tissue round T30: the stiffness of an anchor
