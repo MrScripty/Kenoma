@@ -241,7 +241,59 @@ No measured test failed, so the brief's step 7 (the curl) went ahead.
 
 ## 8. The curl re-recorded (measured)
 
-CURL-TO-FILL
+**What ran.** `tissue_lift.rs measure_the_tissue_elbow_curling_a_two_kilogram_weight` on T30's defaults, on the CPU (`KENOMA_SOLVER=cpu`, `TISSUE_PATH=near,ledger`, `RAYON_NUM_THREADS=8`, `nice -n 10`), T27's way (`tools/research/t30/curl.sh`).
+- **Guards.** It was capped at 6 h by `timeout`, with T27's progress watchdog and a memory guard on the recorded pid (`watchdog.sh`, `memguard.sh`). Neither acted. Available memory was under 15 GB at 4 of 470 checks (lowest 8 GB, from another repository's build), never for two checks in a row.
+- **When.** Pid 4082817, 17:50–21:45 on 15 December, at 45 W, with a load of 18–69 beside it.
+- **Output.** The log, ledger, load and guard records are kept in `tools/research/t30/curl/`. The recording is now `models/arm/recordings/elbow-curl.kenrun`; see the failure below. **This was the one approved curl; no other was run.**
+
+**The failure, stated plainly.**
+- The curl met its aim: peak 110.1°, ending 0.12° from 110°.
+- But **the test failed its contact check**: a kept pair of muscles overlapped by **1.03 mm**, against the 1.00 mm the test allows (`PENETRATION_TOLERANCE`).
+  - It went over at 0.625–0.640 s, near 52° in the middle of the move, and was 0.62 mm through the hold.
+  - The bone contact (0.39 mm) and the surfaces (0.55 mm) are within their limits.
+- The recording was written before the assertion and is installed as the brief asks. **(judgement)** It is the only curl of the new model, and the excess is 0.03 mm over a numerical tolerance. The lead may revert it with one `git revert` of its commit.
+- No tolerance was changed.
+
+| | T27 (CPU, 13 Dec) | **T30, new defaults (CPU, 15 Dec)** |
+|---|---|---|
+| Claim | MET: peak 110.0°, end 0.03° off | MET: peak 110.1°, end 0.12° off; **contact check failed (1.03 mm)** |
+| Stray: lead-in; from the move's start | 1.58°; 1.53° | 1.57°; **1.16°** |
+| Contact: into bone; kept pairs; surfaces (1 mm each) | 0.40; 0.81; 0.62 mm | 0.39; **1.03**; 0.55 mm |
+| Hold at the end: brachialis; brachioradialis; biceps's long head | 0.592; 0.416; — | **0.516; 0.342; 0.334** |
+| Controller's estimate of the bodies' shortfall, end | −19.0 N·m | **−15.7 N·m** |
+| Work on the skeleton, unaccounted | −0.0001 J | −0.0002 J |
+| Fibres delivered; fibres − (work + stored) | 14.816; +2.130 J | 14.125; **+1.914 J** |
+| Ledger residual | −0.370 J | **−0.052 J** |
+| Curl's iterations; factorisations | 8,401; 15,655 | **8,591; 16,411** (1.023; 1.048 of T27's) |
+| Setup: first balance | 93 s | 381 s (load 18–69, not compared) |
+| Curl's steps; whole run | 3,666 s; 3,890 s | 13,418 s; 14,091 s (load not comparable; counts are the evidence) |
+
+**Against R55's targets.**
+
+| Target | The curl | Met? |
+|---|---|---|
+| Naito's hold, brachialis 0.36 ± 0.14 at 90° (`naito1998`) | 0.344, held still (section 1.3) | **met** |
+| `date2024`, brachialis while moving: 0.26 ± 0.08 at 84–112°, 0.34 ± 0.12 at 112–140° | about 0.50–0.52 from 0.85 to 1.10 s (94–108°); 0.516 at the end | **not met**: about twice the measured value |
+| `tax1990`: biceps's share rises from 36 % in holds to 48 % while moving | biceps's share of the flexor bodies' pull is 0.33 halfway and 0.35 at the end (pulls, not moments; derived) | **not reproduced** **(judgement)**: the activations come from the line muscles' sharing rule, which has no such shift |
+
+**T28's 1.5 J, settled from the new log (derived).** The term is fibres − (work on the skeleton + stored) = +1.914 J. Line for line, it closes within 0.06 J. In descending size:
+
+| Line | J |
+|---|---|
+| Fibre work in the account but not in the ledger's printed totals: the **one balance without a step**, at the curl's start, which the ledger leaves out ("1 balances without one, left out"; its row in the ledger CSV holds 0.571 J of muscle work) | 0.571 |
+| The Prony laws, stored + dissipated (0.341 + 0.575) | 0.916 |
+| The rest of fibres − W_muscle: the account's trapezoid of each cube's stress × shortening against the ledger's mean forces | 0.375 |
+| The ledger's numerical line (of which contact 0.215, inertia 0.119) | 0.339 |
+| Viscous; kinetic | 0.024; 0.001 |
+| Contact updates (taken off) | −0.200 |
+| Residual | −0.052 |
+| **Sum** | **+1.974** (the term +1.914; bones' work in the ledger −10.500 against the account's 10.534) |
+
+- So T28's judgement holds in part.
+  - The balance the ledger leaves out carries 0.57 J.
+  - The Prony laws carry 0.92 J (T28 replay: 0.88 J).
+  - What is left of the account–ledger difference is 0.38 J of quadrature (T28 replays: 0.03 J). That is no longer "unexplained", but neither is it zero.
+- This round's ledger change (section 5) books the anchors and the tendon lines. **(judgement)** Most of the residual's fall from −0.37 to −0.05 J is that, because the tendon lines' forces had been landing in it.
 
 ## 9. Checks
 
