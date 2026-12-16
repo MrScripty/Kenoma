@@ -100,6 +100,8 @@ use crate::geometry::sdf::SignedDistanceGrid;
 use crate::multibody::{Kinematics, Multibody, MultibodyError};
 
 mod anchors;
+mod depths;
+pub use depths::PairDepth;
 mod channels;
 mod in_time;
 mod layers;
@@ -393,8 +395,17 @@ pub struct TissueLoad {
     /// tolerated overlap, in metres.
     pub deepest_in_obstacle: f64,
     /// Deepest penetration of any contact point into another body beyond the
-    /// tolerated overlap, in metres.
+    /// tolerated overlap, in metres. It also takes each shared interface's
+    /// `largest_gap`, which for a sliding interface is `|g − g₀|` both ways
+    /// (an opening as well as a press); the two lines below keep them apart.
     pub deepest_in_body: f64,
+    /// Tissue round T30: the deepest press of one body into another, in
+    /// metres: a contact's penetration, or a sliding or touching
+    /// interface's press beyond its rest gap.
+    pub deepest_press_in_body: f64,
+    /// Tissue round T30: the largest displacement from rest of a shared
+    /// interface's tie (bonded, sliding), both ways, in metres.
+    pub widest_tie_displacement: f64,
 }
 
 /// The forces on every node of one body in its current shape, split by what
@@ -888,6 +899,18 @@ impl PairTerm<'_> {
             Self::Surface(term) => term.deepest_penetration(x),
             Self::Mesh(term) => term.deepest_penetration(x),
             Self::Shared(term) => term.load(x).map(|found| found.largest_gap),
+        }
+    }
+
+    /// Tissue round T30: the term's press (a contact's penetration, or an
+    /// interface's press beyond its rest gap) and its tie's displacement
+    /// from rest (both ways; zero for a contact), in metres.
+    fn press_and_tie(&self, x: &[Vector3<f64>]) -> Result<(f64, f64), SolidError> {
+        match self {
+            Self::Shared(term) => term
+                .load(x)
+                .map(|found| (found.largest_press, found.tie_displacement(term.settings.law))),
+            _ => self.load(x).map(|found| (found.deepest, 0.0)),
         }
     }
 }
@@ -3791,6 +3814,7 @@ impl CoupledTissue {
         let mut bodies: Vec<Option<BodyLoad>> = (0..self.bodies.len()).map(|_| None).collect();
         let mut energy = 0.0;
         let (mut deepest_in_obstacle, mut deepest_in_body) = (0.0_f64, 0.0_f64);
+        let (mut deepest_press_in_body, mut widest_tie_displacement) = (0.0_f64, 0.0_f64);
         for (index, group) in self.groups.iter().enumerate() {
             let terms = self.terms(group, kinematics)?;
             let system = self.system(group, &terms, activations, histories);
@@ -3895,6 +3919,9 @@ impl CoupledTissue {
                     }
                     let found = term.load(&group.x)?;
                     deepest_in_body = deepest_in_body.max(found.deepest);
+                    let (press, tie) = term.press_and_tie(&group.x)?;
+                    deepest_press_in_body = deepest_press_in_body.max(press);
+                    widest_tie_displacement = widest_tie_displacement.max(tie);
                     others.push(BodyReaction {
                         other: *other,
                         force: found.force,
@@ -3956,6 +3983,8 @@ impl CoupledTissue {
             energy,
             deepest_in_obstacle,
             deepest_in_body,
+            deepest_press_in_body,
+            widest_tie_displacement,
         })
     }
 }

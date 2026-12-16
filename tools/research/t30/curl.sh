@@ -25,5 +25,10 @@ env KENOMA_SOLVER=cpu RAYON_NUM_THREADS=8 TISSUE_PATH=near,ledger TISSUE_VERBOSE
 pid=$!
 echo "$pid $(date -Is) T30 defaults" > "$out/$name.pid"
 wait "$pid"
-echo "exit $? $(date -Is)" >> "$out/$name.log"
+status=$?
+echo "exit $status $(date -Is)" >> "$out/$name.log"
 uptime >> "$out/$name.load"
+# The run's own status (the owner's review of T30): the recording is
+# written before the test's checks, so only a run that exits 0 may be
+# promoted to models/arm/recordings/.
+exit "$status"

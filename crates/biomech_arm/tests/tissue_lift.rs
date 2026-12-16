@@ -1455,7 +1455,8 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
         if number("TISSUE_VERBOSE", 0.0) > 0.5 {
             println!(
                 "t {:.3}: q {:.2}° target {:.2}°, moment {:.3} (line {:.3}), {} solves {} its, \
-                 tissue kinetic {:.3e} J; deepest in bone {:.3} mm, in a kept muscle {:.3} mm",
+                 tissue kinetic {:.3e} J; deepest in bone {:.3} mm, in a kept muscle {:.3} mm \
+                 (pressed in {:.3} mm, a tie moved {:.3} mm)",
                 sample.time,
                 sample.q.to_degrees(),
                 sample.target.to_degrees(),
@@ -1465,7 +1466,9 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
                 sample.iterations,
                 elbow.tissue_kinetic_energy(),
                 sample.deepest_in_bone * 1e3,
-                sample.deepest_in_muscle * 1e3
+                sample.deepest_in_muscle * 1e3,
+                sample.deepest_press_in_muscle * 1e3,
+                sample.widest_tie_displacement * 1e3
             );
             // Tissue round 23: the forearm's rotation, when it turns.
             if let Some(turned) = &sample.forearm {
@@ -2047,9 +2050,50 @@ fn measure_the_tissue_elbow_curling_a_two_kilogram_weight() -> TestResult {
             < 0.01 * account.on_skeleton,
         "the skeleton's energy is not accounted for"
     );
+    // Tissue round T30 (the owner's review): `deepest_muscle` mixes a
+    // contact's penetration with a sliding interface's `|g − g₀|`, which
+    // counts an opening as well as a press. The two are kept apart below
+    // and each is checked, beside the mixed check, which is kept until the
+    // owner decides on it.
+    // - Pressed in (a contact's penetration, an interface's press beyond its
+    //   rest gap): the same tolerance as contact.
+    // - A tie's displacement from rest (sliding, bonded), both ways: the
+    //   displacement its penalty takes at the design contact pressure
+    //   (derived, no new number: `SolveSettings::contact_pressure`, 1 MPa,
+    //   what a muscle can press on its neighbours with, over the pairs'
+    //   penalty `pair_penalty`, 1.25e9 Pa/m on 8 mm cubes: 0.8 mm). Beyond
+    //   it the tie carries more than that pressure.
+    let deepest_press = samples
+        .iter()
+        .map(|s| s.deepest_press_in_muscle)
+        .fold(0.0, f64::max);
+    let widest_tie = samples
+        .iter()
+        .map(|s| s.widest_tie_displacement)
+        .fold(0.0, f64::max);
+    let tie_limit = SolveSettings::default().contact_pressure / elbow.bodies.tissue.settings.body_stiffness;
+    println!(
+        "contact: deepest in bone {:.3} mm, in a kept muscle {:.3} mm, of which pressed in {:.3} mm \
+         (limit {:.3} mm) and a tie moved from rest {:.3} mm (limit {:.3} mm, derived)",
+        deepest_bone * 1e3,
+        deepest_muscle * 1e3,
+        deepest_press * 1e3,
+        PENETRATION_TOLERANCE * 1e3,
+        widest_tie * 1e3,
+        tie_limit * 1e3
+    );
     assert!(
         deepest_bone < PENETRATION_TOLERANCE && deepest_muscle < PENETRATION_TOLERANCE,
         "a contact point went {deepest_bone} m into bone or {deepest_muscle} m into a muscle"
+    );
+    assert!(
+        deepest_press < PENETRATION_TOLERANCE,
+        "a body pressed {deepest_press} m into another"
+    );
+    assert!(
+        widest_tie < tie_limit,
+        "an interface's tie moved {widest_tie} m from its rest, beyond the {tie_limit} m its \
+         penalty takes at the design contact pressure"
     );
     print_fascia(&elbow, "at the end")?;
     // Muscles that are not kept apart overlap; by how much is printed above

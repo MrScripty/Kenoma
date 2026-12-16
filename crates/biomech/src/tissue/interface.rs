@@ -438,10 +438,31 @@ pub struct InterfaceLoad {
     /// Largest `|g − g₀|`, in metres (for a bonded interface, the largest
     /// `|r|`).
     pub largest_gap: f64,
+    /// Tissue round T30: `largest_gap` split by sign. The largest press
+    /// beyond the rest gap, `g₀ − g` (sliding and touching interfaces), in
+    /// metres; zero for a bonded or tethered one.
+    pub largest_press: f64,
+    /// The largest opening beyond the rest gap, `g − g₀`, of a sliding
+    /// interface, whose law allows none (a touching one may open freely),
+    /// in metres; zero otherwise.
+    pub largest_opening: f64,
     /// Largest slip, in metres.
     pub largest_slip: f64,
     /// Points with no closest point within the reach.
     pub unpaired: usize,
+}
+
+impl InterfaceLoad {
+    /// Tissue round T30: how far the interface's tie has moved from its
+    /// rest, both ways, in metres: `largest_gap` for a law that ties the
+    /// two sides (bonded, sliding), zero for one that does not (touching,
+    /// tethered), whose pressing in is a penetration.
+    pub fn tie_displacement(&self, law: InterfaceLaw) -> f64 {
+        match law {
+            InterfaceLaw::Bonded | InterfaceLaw::Sliding(_) => self.largest_gap,
+            InterfaceLaw::Touching | InterfaceLaw::Tethered { .. } => 0.0,
+        }
+    }
 }
 
 /// A permanent interface between body A (its points) and body B (its side
@@ -847,6 +868,8 @@ impl SharedInterface {
         let mut load = InterfaceLoad {
             force: Vector3::zeros(),
             largest_gap: 0.0,
+            largest_press: 0.0,
+            largest_opening: 0.0,
             largest_slip: 0.0,
             unpaired: 0,
         };
@@ -881,6 +904,16 @@ impl SharedInterface {
                 InterfaceLaw::Tethered { .. } => 0.0,
             };
             load.largest_gap = load.largest_gap.max(gap);
+            match self.settings.law {
+                InterfaceLaw::Sliding(_) => {
+                    load.largest_press = load.largest_press.max(-traction.gap);
+                    load.largest_opening = load.largest_opening.max(traction.gap);
+                }
+                InterfaceLaw::Touching => {
+                    load.largest_press = load.largest_press.max(-traction.gap);
+                }
+                InterfaceLaw::Bonded | InterfaceLaw::Tethered { .. } => {}
+            }
         }
         Ok(load)
     }

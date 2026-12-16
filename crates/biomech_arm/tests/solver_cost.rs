@@ -764,6 +764,56 @@ fn replay(
         let (pose, activations) = recorded_at(recording, time)?;
         set_forearm(elbow, &pose);
         elbow.place(pose[elbow_column], &activations, STEP)?;
+        // Tissue round T30: `SOLVER_SAMPLE_DEPTHS=MM` prints, after every
+        // step, each pair term deeper than MM millimetres by either measure:
+        // a contact's penetration, and a shared interface's displacement
+        // from its rest gap, pressed in and opened, beside what the load
+        // reports as its depth (what the curl's contact check reads).
+        if let Some(floor) = std::env::var("SOLVER_SAMPLE_DEPTHS")
+            .ok()
+            .and_then(|text| text.parse::<f64>().ok())
+        {
+            let names: Vec<String> = elbow
+                .bodies
+                .bodies
+                .iter()
+                .map(|body| body.name.clone())
+                .collect();
+            let mut depths = elbow.pair_depths_now()?;
+            depths.sort_by(|x, y| y.reported.total_cmp(&x.reported));
+            let largest = depths.first().map_or(0.0, |d| d.reported);
+            let pressed = depths.iter().map(|d| d.pressed).fold(0.0, f64::max);
+            let opened = depths.iter().map(|d| d.opened).fold(0.0, f64::max);
+            println!(
+                "depths {time:.3} s: the check's deepest {:.3} mm; deepest pressed {:.3} mm; \
+                 widest opened {:.3} mm",
+                1e3 * largest,
+                1e3 * pressed,
+                1e3 * opened
+            );
+            for depth in depths.iter().filter(|d| {
+                1e3 * d
+                    .reported
+                    .max(d.pressed)
+                    .max(d.opened)
+                    .max(d.true_pressed)
+                    .max(d.true_opened)
+                    > floor
+            }) {
+                println!(
+                    "depths {time:.3} s | {} on {} | {} | pressed {:.3} mm | opened {:.3} mm | \
+                     reported {:.3} mm | true closest point: pressed {:.3} mm, opened {:.3} mm |",
+                    names.get(depth.a).map_or("?", String::as_str),
+                    names.get(depth.b).map_or("?", String::as_str),
+                    depth.term,
+                    1e3 * depth.pressed,
+                    1e3 * depth.opened,
+                    1e3 * depth.reported,
+                    1e3 * depth.true_pressed,
+                    1e3 * depth.true_opened
+                );
+            }
+        }
         // At the recording's frames, the bodies' moment beside the curl's.
         if let Some(frame) = recording
             .frames

@@ -20,31 +20,34 @@ Single bodies were measured with `tissue_muscles.rs measure_how_a_body_turns_the
 - **Biceps's insertion: an anchor over the measured footprint (built; the default; section 2).**
   - 481 points over 113 mm² (measured 108–259 mm²), each held with its share of the area, at a stiffness derived from the tendon modulus.
   - Pull on 8 against 6 mm cubes within 7.5 % at 90° and 8.4 % at 110°, under a 10 % tolerance judged after the runs. Whole cubes gave 14 %, three surface nodes 35 %.
-  - **The lever:** 35.3 / 28.3 mm, below `murray2000`'s specimen range read off Fig. 5 (about 41–54 mm at 90°, 37–49 mm at 110°; peak 47 ± 4). Murray's forearms were neutral; the model's reference pose is supinated, so this is not like for like. It does not move with stiffness, cube size (down to 5 mm) or tendon law, so it is the tendon body's path, not its binding. Issue I51.
+  - **The lever:** 35.3 / 28.3 mm, below the specimen range read off `murray2002`'s Fig. 5 (about 41–54 mm at 90°, 37–49 mm at 110°; peak 47 ± 4). Murray's forearms were neutral; the model's reference pose is supinated, so this is not like for like. It does not move with stiffness, cube size (down to 5 mm) or tendon law, so it is the tendon body's path, not its binding. Issue I51.
 - **I38 (section 3):** pronator teres's belly presses on the coronoid, where the unbuilt ulnar head arises. A missing head, not a binding rule: reported, not fixed.
 - **Triceps medial head (section 4):** alone, 14.6 mm at 120°. The 3–5 mm in Murray's test is the long head pressing through it, and the whole triceps passes. Explained, not changed.
 - **The ledger (section 5)** now books the anchors and the tendons that run on as lines.
 - **New defaults, each with its switch back (section 6):** fleshy origins at their surface, exact fills, the anchored insertion.
   - **Murray and Ettema pass.**
-  - Held still: brachialis's lever 24.5 / 24.1 mm, the nearly relaxed elbow +0.35 / −0.22 N·m, and Naito's hold 0.344, all met.
+  - Held still: brachialis's lever 24.5 / 24.1 mm and the nearly relaxed elbow +0.35 / −0.22 N·m, met. Naito's hold takes brachialis 0.344, a model interpolation between activation scales, against the EMG comparator 0.36 ± 0.14.
+  - These holds used T27's recording's activations at 1.70 s (brachialis 0.591628), not T30's curl's, because `solver_cost.rs` embeds whichever recording exists at build time (section 1.3).
   - **A lead, not a measured miss:** 110°/90° is 0.665 at fixed activations, where maximal voluntary strength keeps 0.937 (`freylaw2012`). The experiments differ. At fixed activations, 7.2 N·m at 110° takes brachialis 0.531.
-- **A/B pairs (section 7):** deterministic. The new defaults take 1.10 (CPU) and 0.99 (card) of the iterations, and 1.20 / 1.19 of the factorisations.
+- **A/B pairs (section 7):** deterministic. Over the 12 steps the new defaults take 1.10 (CPU) and 0.99 (card) of the iterations, and 1.20 / 1.19 of the factorisations. Over the whole short test (first balance, turn and 12 steps) they take +6 % iterations and +9 % factorisations on the CPU, **+30 % and +40 % on the card**.
 - **The curl (section 8), one CPU run:**
-  - It met its aim (0.12° off, stray 1.16°), but **its test failed the contact check**: a kept pair overlapped by 1.03 mm against 1.00 mm.
-  - The recording is installed and flagged.
+  - It met its aim (0.12° off, stray 1.16°), but **its test failed the contact check**: the check read 1.03 mm against 1.00 mm.
+  - **What the check read (section 8.1, owner review).** It mixes a contact's penetration with a sliding interface's displacement from rest, both ways (the owner's `gap.rs` reproduces this). A replay of 0.50–0.66 s puts the check's largest value on the ECRB–ECRL sliding interface at every step, an **opening** at 0.625, 0.630 and 0.635 s (0.69, 0.61, 0.66 mm, against presses of 0.58, 0.53, 0.49 mm), with no contact deeper than 0.32 mm. The replay runs 0.33–0.41 mm below the curl there, so the curl's own sign is not recovered.
+  - The check is now split, and both halves are asserted beside the old one: penetration under 1 mm, and a tie's displacement under a **derived** 0.8 mm (the design pressure over the pairs' penalty). The curl's 1.03 mm would fail either reading. The test stays failing; nothing was loosened.
+  - **The recording is not installed.** The committed `elbow-curl.kenrun` is again T27's, the last that passed, from model revision `ea423f2c`. T30's is kept as experimental in `tools/research/t30/curl/elbow-curl-t30-failed-contact.kenrun`.
   - 8,591 iterations (1.02 of T27's). Hold: brachialis 0.516, brachioradialis 0.342. Shortfall −15.7 N·m.
   - Brachialis while moving is about 0.50 against `date2024`'s 0.26. That is a mismatched comparison: normalised surface EMG at another speed and load. `tax1990`'s shift is not reproduced.
   - T28's energy term closes line for line, to 0.06 J.
 
 ## Status
 
-Complete as reported here. The checks are in section 9. The curl's test failed its contact check, and the recording is installed and flagged (section 8).
+Complete as reported here, with the owner's review answered (sections 2.3 and 8.1). The checks are in section 9. The curl's test failed its contact check. Its recording is kept as experimental, not installed; the committed recording is T27's (section 8).
 
 ## 1. Brachialis's fall in pull from 90° to 110° (measured, derived)
 
 ### 1.1 Alone
 
-Brachialis alone, 8 mm cubes, origin held at its surface (T29's fleshy rule), 0.59 active. The moment is on the forearm, positive flexing. "Fibres" is the median normalised fibre length by volume, cube by cube.
+Brachialis alone, 8 mm cubes, origin held at its surface (T29's fleshy rule), 0.59 active. This battery ran before the defaults changed (`229bc38e`) and set no fill, so it used the sampled fills: brachialis had 1,000 nodes, against 994 with the final defaults' exact fills (owner review). The moment is on the forearm, positive flexing. "Fibres" is the median normalised fibre length by volume, cube by cube.
 
 | Brachialis alone | 90°: pull; moment; lever | 110°: pull; moment; lever | Moment 110° ÷ 90° | Fibres, active: 90° → 110° | Fibres, relaxed (0.03): 90° → 110° |
 |---|---|---|---|---|---|
@@ -69,6 +72,8 @@ A note on what this ratio compares (owner review). The model's ratio holds the a
 
   No measurement fixes the first, and leaving the aponeurosis out is not a fix: brachialis does insert by a tendon and an aponeurosis (`gray1918`, `leonello2007`). **Not fixed**; recorded as issue I50.
 
+  **A hypothesis, not a finding (owner review).** Removing the internal tendon also re-routes the fibres, so 0.677 → 0.813 shows sensitivity, not the right extent. The next step is to vary the constructed 75 mm extent within anatomically justified bounds, log how the fibres' directions and lengths change, and compare them with independent geometry. The extent must not be tuned to the whole elbow's torque ratio.
+
 ### 1.2 Fibre lengths against measurement (measured, derived)
 
 | Brachialis normalised fibre length (of `murray2000`'s l₀ 9.9 ± 1.6 cm) | 90° | 110° |
@@ -86,7 +91,9 @@ A note on what this ratio compares (owner review). The model's ratio holds the a
 
 ### 1.3 In the arm, term by term
 
-The whole arm, held still at 90° and 110° on the card with the curl's hold activations at 1.70 s, settled for 12 steps of 0.05 s, then at the activations scaled. These are T29's `fl90` and `fl110s` on T30's defaults (`tools/research/t30/jobs-holds.txt`; logs `target/t30/d90.log` and `d110.log`).
+The whole arm, held still at 90° and 110° on the card with the curl's hold activations at 1.70 s, settled for 12 steps of 0.05 s, then at the activations scaled.
+
+**Which activations (owner review).** `solver_cost.rs` embeds `models/arm/recordings/elbow-curl.kenrun` at build time. These holds were built before T30's curl, so they used **T27's recording's** activations at 1.70 s (brachialis 0.591628), not T30's curl's (0.516). That recording is again the committed one (section 8). To reproduce them on a later build, extract it with `git show ea423f2c:models/arm/recordings/elbow-curl.kenrun` to a local file and set `SOLVER_SAMPLE_RECORDING` to its absolute path. These are T29's `fl90` and `fl110s` on T30's defaults (`tools/research/t30/jobs-holds.txt`; logs `target/t30/d90.log` and `d110.log`).
 
 | Same activations, settled | T29 base 90° | T29 base 110° | T29 fleshy (sampled) 90° | T29 fleshy 110° | **T30 defaults 90°** | **T30 defaults 110°** | Target |
 |---|---|---|---|---|---|---|---|
@@ -94,16 +101,16 @@ The whole arm, held still at 90° and 110° on the card with the curl's hold act
 | 110° ÷ 90° | | 0.552 | | 0.648 | | **0.665** | maximal strength 0.937 (`freylaw2012`; a different experiment); the lines 0.920 |
 | Nearly relaxed (×0.05) | +0.090 | −2.078 | +0.326 | −0.252 | **+0.354** | **−0.221** | within ±0.9 N·m |
 | Brachialis: moment; pull; lever | 5.193; —; 20.8 mm | 2.159; 192.0 N; 11.2 mm | 4.826; 197.4 N; 24.4 mm | 2.984; 124.8 N; 23.9 mm | **4.988; 203.7 N; 24.5 mm** | **3.013; 125.3 N; 24.1 mm** | 26 ± 3 mm (`murray2000`) |
-| Biceps's long head: moment; pull; lever | | | | | 3.743; 107.6 N; 34.8 mm | 2.408; 87.6 N; 27.5 mm | about 41–54 mm at 90°, 37–49 at 110° (`murray2000` Fig. 5, neutral forearm) |
+| Biceps's long head: moment; pull; lever | | | | | 3.743; 107.6 N; 34.8 mm | 2.408; 87.6 N; 27.5 mm | about 41–54 mm at 90°, 37–49 at 110° (`murray2002` Fig. 5, neutral forearm) |
 | Biceps (both heads) | 3.598 | 2.046 | 3.571 | 1.994 | **3.743** | **2.408** | |
 | Brachioradialis | 3.736 | 3.317 | 3.973 | 3.567 | 4.003 | 3.614 | |
 | ×0.6; ×0.8 | | | 7.265; 9.577 | 4.447; 6.091 | 7.429; 9.701 | 4.768; 6.458 | |
-| Brachialis activation to hold 7.2 N·m (derived, linear between the bracketing scales) | 0.364 | 0.632 | 0.352 | 0.562 | **0.344** | **0.531** | 0.36 ± 0.14 at 90° (`naito1998`); about 0.39 at 110° (T28) |
+| Brachialis activation to hold 7.2 N·m (derived: a model interpolation, linear between the bracketing scales) | 0.364 | 0.632 | 0.352 | 0.562 | **0.344** | **0.531** | 0.36 ± 0.14 at 90° (`naito1998`); about 0.39 at 110° (T28) |
 
 - **Met:**
   - brachialis's lever, 24.5 and 24.1 mm;
   - the nearly relaxed elbow, +0.35 and −0.22 N·m;
-  - Naito's hold at 90°, brachialis 0.344.
+  - Naito's hold at 90°: the model's interpolation gives brachialis 0.344, against the EMG comparator 0.36 ± 0.14 (`naito1998`).
 - **The 110°/90° ratio: a lead.** It is 0.665 at fixed activations, better than T29's 0.648 and the old base's 0.552. Maximal voluntary strength keeps 0.937, but that is a different experiment (see 1.1).
   - Biceps loses 36 % from 90° to 110° (T29: 44 %), the anchored insertion's gain.
   - Brachialis loses 40 %, its pull falling from 204 to 125 N with its lever held: section 1.1's fall.
@@ -145,7 +152,7 @@ Supporting changes:
 | Anchor, k = 2.5 × 10¹¹, 5 mm cubes | | | 148.9 N; 37.4 (5 mm) | 114.5 N; 32.1 (5 mm) | |
 | Anchor, k = 2.5 × 10¹¹, the tendon's force law (`TISSUE_TENDON_LAW=force`) | 117.0 N; 36.4 | 88.8 N; 29.5 | | | |
 | Its line muscle | 164.2 N; 48.6 mm | 99.2 N; 47.0 mm | | | |
-| `murray2000` (8 specimens, neutral forearm) | | | | | peak 47 ± 4 mm; Fig. 5 about 41–54 mm at 90°, 37–49 mm at 110° |
+| `murray2000` peak; `murray2002` Fig. 5 (10 specimens, neutral forearm) | | | | | peak 47 ± 4 mm; Fig. 5 about 41–54 mm at 90°, 37–49 mm at 110° |
 
 - **The footprint (measured against measured).** The model's footprint is 113 mm². Measured: 108 mm² (`athwal2007`, 15 limbs), 156 mm² (`cho2011`), 219 ± 60 mm² (`bachoura2013`, 24 elbows, abstract), 259 mm² (`jobin2009`, abstract). The model's lies at the small end. No study splits the footprint by sex.
 - **Convergence: met within a tolerance of 10 % (judgement), not within T17's 3 %.** The tolerance is a judgement made with the runs in hand, so it is weak evidence. T17's enthesis rule gives brachialis's moment within 0–3 % on 8, 6 and 5 mm cubes, and the anchor does not reach that.
@@ -153,7 +160,7 @@ Supporting changes:
   - Bound nodes through whole cubes: 14 %. Three surface nodes: 35 %.
   - On 5 mm cubes the anchor's pull is 148.9 / 114.5 N (at k = 2.5 × 10¹¹), so the 6 mm values are within 2–5 % of the finer cubes.
 - **The lever: not met.**
-  - 35.3 mm at 90° and 28.3 mm at 110°, against the line's 48.6 / 47.0. Murray measured the forearm in neutral rotation, while the model's reference pose is supinated, so the comparison is not like for like. Read off `murray2000`'s Fig. 5, the specimens span about 41–54 mm at 90° and 37–49 mm at 110°.
+  - 35.3 mm at 90° and 28.3 mm at 110°, against the line's 48.6 / 47.0. Murray measured the forearm in neutral rotation, while the model's reference pose is supinated, so the comparison is not like for like. Read off `murray2002`'s Fig. 5, the ten specimens span about 41–54 mm at 90° and 37–49 mm at 110°.
   - The lever does not move with the anchor's stiffness (38.5 → 35.3 mm as k rises), the cube size (36.4 → 37.0 → 37.4 mm on 8, 6 and 5 mm), or the tendon's law (36.4 mm both ways).
   - The footprint's centre is 46.8 mm from the axis, like the line's insertion, so **the footprint is in the right place**. The force's line of action passes 11 mm nearer the axis than that centre.
   - Station by station, the tendon's carried force has the same 35–37 mm lever all down the tendon (5 mm cubes).
@@ -266,20 +273,54 @@ No measured test failed, so the brief's step 7 (the curl) went ahead.
   - That is less than T29's 1.35 for exact fills alone with the switch (judgement: the anchor and the fleshy origins together ease the solve).
   - At step 12 the answer moves by −0.013° and +0.12–0.14 N·m on both back ends alike.
 
+**The whole short test (owner review; derived from the same logs).** The table above counts only the 12 steps (`pairs_table.py` reads the third work line). The first balance and the turn to 20° come before them, and an investigator waits for those too. Summing the three work lines of each run:
+
+| Balance + turn + 12 steps, B → A | Iterations | Factorisations |
+|---|---|---|
+| CPU | 1,087 → 1,155 (**+6 %**) | 2,019 → 2,202 (**+9 %**) |
+| Card | 1,138 → 1,475 (**+30 %**) | 2,053 → 2,883 (**+40 %**) |
+
+So on the card the new defaults cost more where the bodies are first balanced and turned (301 → 416 and 312 → 539 iterations), though not over the 12 steps. The 12 steps end near 19°, in the lead-in, far from 90° or 110°.
+
 ## 8. The curl re-recorded (measured)
 
 **What ran.** `tissue_lift.rs measure_the_tissue_elbow_curling_a_two_kilogram_weight` on T30's defaults, on the CPU (`KENOMA_SOLVER=cpu`, `TISSUE_PATH=near,ledger`, `RAYON_NUM_THREADS=8`, `nice -n 10`), T27's way (`tools/research/t30/curl.sh`).
 - **Guards.** It was capped at 6 h by `timeout`, with T27's progress watchdog and a memory guard on the recorded pid (`watchdog.sh`, `memguard.sh`). Neither acted. Available memory was under 15 GB at 4 of 470 checks (lowest 8 GB, from another repository's build), never for two checks in a row.
 - **When.** Pid 4082817, 17:50–21:45 on 15 December, at 45 W, with a load of 18–69 beside it.
-- **Output.** The log, ledger, load and guard records are kept in `tools/research/t30/curl/`. The recording is now `models/arm/recordings/elbow-curl.kenrun`; see the failure below. **This was the one approved curl; no other was run.**
+- **Output.** The log, ledger, load and guard records are kept in `tools/research/t30/curl/`. The recording was first installed as `models/arm/recordings/elbow-curl.kenrun` (`147f1c8a`). After the owner's review it is kept as experimental in `tools/research/t30/curl/elbow-curl-t30-failed-contact.kenrun`, and the committed recording is T27's again (from `ea423f2c`), the last that passed, with its model revision. **This was the one approved curl; no other was run.**
 
 **The failure, stated plainly.**
 - The curl met its aim: peak 110.1°, ending 0.12° from 110°.
 - But **the test failed its contact check**: a kept pair of muscles overlapped by **1.03 mm**, against the 1.00 mm the test allows (`PENETRATION_TOLERANCE`).
   - It went over at 0.625–0.640 s, near 52° in the middle of the move, and was 0.62 mm through the hold.
   - The bone contact (0.39 mm) and the surfaces (0.55 mm) are within their limits.
-- The recording was written before the assertion and is installed as the brief asks. **(judgement)** It is the only curl of the new model, and the excess is 0.03 mm over a numerical tolerance. The lead may revert it with one `git revert` of its commit.
+- The recording was written before the assertion (the test writes its bytes first). It was installed as the brief asked, then taken back out after the owner's review: only a run that exits 0 is promoted. `curl.sh` now ends with the run's own exit status, not `uptime`'s.
 - No tolerance was changed.
+
+### 8.1 What the 1.03 mm was (owner review; measured, derived)
+
+**The ambiguity.** The check reads `TissueLoad::deepest_in_body`, the largest `deepest` of every body term. For a shared interface that is its `largest_gap`, which for the sliding law is `|g − g₀|`: an opening and a press of the same size read alike. The owner's reproduction (`local/diagnosis/t30/gap.rs`, not committed) moves one sample 1.029 mm out of and into a sliding interface's triangle: the signed change reads +1.029 and −1.029 mm, and `largest_gap` reads 1.029 mm both times.
+
+**The diagnostic.** `CoupledTissue::pair_depths` (new, `crates/biomech/src/tissue/coupled/depths.rs`) gives every pair term's press and opening apart, against the held plane the load reads and against the surface's true closest point. `solver_cost.rs` prints them after each replayed step with `SOLVER_SAMPLE_DEPTHS=MM`.
+
+**The run.** The recording keeps the pose and activations every 5 ms, but the tissue's shape only as surfaces every 50 ms, which miss 0.625–0.635 s. So the steps were replayed: T30's recording, brought to its pose at 0.50 s and stepped to 0.66 s on the CPU with T30's binary (`SOLVER_SAMPLE=replay:0.50:0.66`, `target/t30/depths-cpu.log`; 1 h cap, 3,058 s).
+
+| Sample | The curl's check | The replay's check | Its term | Pressed beyond rest | Opened beyond rest | True closest point: pressed; opened |
+|---|---|---|---|---|---|---|
+| 0.625 s | 1.022 mm | 0.694 mm | ECRB on ECRL, sliding | 0.575 mm | **0.694 mm** | 0.555; 0.625 mm |
+| 0.630 s | 1.012 mm | 0.606 mm | ECRB on ECRL, sliding | 0.531 mm | **0.606 mm** | 0.531; 0.607 mm |
+| 0.635 s | 1.029 mm | 0.658 mm | ECRB on ECRL, sliding | 0.486 mm | **0.658 mm** | 0.480; 0.643 mm |
+
+- **Measured, in the replay.** At every one of the 32 steps the check's largest value is the ECRB–ECRL sliding interface's displacement from rest. It presses and opens by similar amounts (pressed 0.43–0.79 mm, opened 0.46–0.78 mm), and the opening is the larger at 17 of the 32 steps. At the three flagged samples it is an **opening**. No contact, with bone or between bodies, went deeper than 0.32 mm (pronator teres on brachialis, 0.31 mm at 0.635 s).
+- The tethered pairs' points move 0.8–2.1 mm from their rest gaps. Their law has no normal tie: their contacts report how deep they go, and those stayed under 0.32 mm. So those movements are neither penetration nor a tie's displacement.
+- **Not recovered.** The replay starts from a balance at 0.50 s, not from the curl's moving state, and its check reads 0.46–0.79 mm where the curl's read 0.71–1.03 mm (from 0.07 mm above the curl to 0.49 mm below it; 0.33–0.41 mm below at the three flagged samples). So it does not tell which sign the curl's 1.03 mm had. **(judgement)** The same interface very likely carried it, since it leads at every replayed step, but its sign in the curl is unknown. The owner's README reaches the same limit.
+
+**The check, split (built).**
+- `InterfaceLoad` gains `largest_press` and `largest_opening` (`largest_gap` split by sign) and `tie_displacement`. `TissueLoad` gains `deepest_press_in_body` (a contact's penetration, or a sliding or touching interface's press beyond its rest gap) and `widest_tie_displacement` (a sliding or bonded interface's `|g − g₀|`). `ElbowSample` carries both, and the curl prints them each step. No result changes: the solver reads none of them.
+- The curl now asserts **three** things: the old mixed check, unchanged, kept until the owner decides on it; penetration under the same 1 mm; and a tie's displacement under its own limit.
+- **The tie's limit (derived, no new number).** A sliding tie holds `g = g₀` by a penalty, the pairs' `pair_penalty` (0.1 × the muscle's bulk modulus over the cube, 1.25 × 10⁹ Pa/m on 8 mm cubes; the NIKE3D/DYNA3D rule, `lsdyna-theory-r14`). The solver's design contact pressure is `SolveSettings::contact_pressure`, 1 MPa, about twice the fibres' peak stress (what a muscle can press on its neighbours with). The tie's displacement at that pressure is 1 MPa / 1.25 × 10⁹ Pa/m = **0.8 mm**. Beyond it the tie carries more than the design pressure. It is the same rule that sets bone contact's 0.4 mm target (a twentieth of a cube at that pressure, against twice the penalty). No measured limit for the loose tissue between ECRB and ECRL was found.
+- **So the curl still fails, under either reading.** Pressed in, 1.03 mm is over 1 mm. Opened, it is over 0.8 mm. **(judgement)** T27's recording read 0.81 mm on the mixed check. If that was the same tie, it was at the new limit; whether it was is not known.
+- **Next (not done).** The approved curl was the only one. The split's own numbers for a whole curl need the next authorised run, with the per-step press and tie lines this change prints.
 
 | | T27 (CPU, 13 Dec) | **T30, new defaults (CPU, 15 Dec)** |
 |---|---|---|
