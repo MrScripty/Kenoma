@@ -1,0 +1,20 @@
+# Tissue round T30, the owner's review (item 2): biceps' long head alone on
+# the final defaults, on the card, at 8, 6 and 5 mm cubes, at 90° and 110°,
+# activation 0.5916, each angle reached the same way (the TURN test's own
+# history), with the defaults written out explicitly: exact fills, fleshy
+# origins at their surface, the anchored insertion at its derived stiffness
+# (anchor_penalty = 785.6 MPa / (0.05 x spacing): 1.964e12 Pa/m at 8 mm,
+# 2.619e12 at 6 mm, 3.142e12 at 5 mm; derived).
+#
+# Tolerances, declared before these runs (committed before they ran):
+# - pull and moment: successive spacings (8 vs 6, 6 vs 5 mm) within 3 %,
+#   the attachment convergence standard the project already used for
+#   brachialis's enthesis (T17), set before this round;
+# - lever: successive spacings within 2 mm, half of murray2002's 4 mm
+#   standard deviation of biceps's peak (47 +- 4 mm), so that the cube size
+#   cannot move the comparison with the specimens by more than half a
+#   standard deviation.
+# The 10 % in the first battery was chosen after its runs; it is not used.
+bic-final-8 1800 biceps_long 90,110 0.5916 KENOMA_SOLVER=cuda TISSUE_SPACING=0.008 TISSUE_FILL=exact TISSUE_ORIGIN_REACH=fleshy TISSUE_INSERTION=anchor
+bic-final-6 3600 biceps_long 90,110 0.5916 KENOMA_SOLVER=cuda TISSUE_SPACING=0.006 TISSUE_FILL=exact TISSUE_ORIGIN_REACH=fleshy TISSUE_INSERTION=anchor
+bic-final-5 5400 biceps_long 90,110 0.5916 KENOMA_SOLVER=cuda TISSUE_SPACING=0.005 TISSUE_FILL=exact TISSUE_ORIGIN_REACH=fleshy TISSUE_INSERTION=anchor

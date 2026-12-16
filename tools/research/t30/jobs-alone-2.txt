@@ -1,0 +1,4 @@
+# Tissue round T30, single bodies (turns.sh): brachialis with its fibres
+# from origin to insertion (no internal tendon), and on 6 mm cubes.
+bra-fleshy-line 1800 brachialis 90,110 0.03,0.5916 TISSUE_ORIGIN_REACH=fleshy TISSUE_FIBRES=line
+bra-fleshy-6 3600 brachialis 90,110 0.5916 TISSUE_ORIGIN_REACH=fleshy TISSUE_SPACING=0.006

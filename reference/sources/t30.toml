@@ -1,0 +1,29 @@
+# Tissue round T30 (2026-12-15): the rest of the elbow's weakness at 110°. Brachialis's fibre
+# lengths through the elbow's range, and the size of the distal biceps tendon's footprint. Read by
+# the round's research helper; read depths as recorded. Format: see reference/sources/README.md.
+
+[li2005tong]
+citation = "Li L, Tong KY (2005). Musculotendon parameters estimation by ultrasound measurement and geometric modeling: application on brachialis muscle. Proceedings of the 27th Annual Conference of the IEEE Engineering in Medicine and Biology Society, Shanghai, pp. 4974-4977."
+url = "https://hdl.handle.net/10397/1826"
+read = "full"
+verified = "2026-12-15"
+licence = "author-deposited copy (The Hong Kong Polytechnic University repository)"
+notes = "T30 helper, read in full. One man, 29 y; relaxed; arm horizontal, shoulder abducted 90 deg, forearm supinated; B-mode ultrasound 1 cm proximal to the elbow, the part of each fascicle outside the image extrapolated; 0-90 deg in 10 deg steps, 3 trials. Brachialis fibre length 11.7 +/- 0.5 cm at 0 deg falling to 7.4 +/- 0.1 cm at 90 deg; pennation 13.6 +/- 0.6 deg rising to 26.7 +/- 1.6 deg (Results and Fig. 3, p. 4976). No active data and nothing beyond 90 deg. Used in T30 to compare the tissue body's brachialis fibre lengths with measured ones (a lead for its range, one subject)."
+
+[bachoura2013]
+citation = "Bachoura A, Sasaki K, Kamineni S (2013). [On the distal biceps tendon's footprint; the exact title was not recorded.] Journal of Surgical Orthopaedic Advances 22(4):304-309."
+doi = "10.3113/jsoa.2013.0304"
+url = "https://doi.org/10.3113/jsoa.2013.0304"
+read = "abstract"
+verified = "2026-12-15"
+licence_class = "unknown"
+notes = "T30 helper, abstract only. 24 preserved elbows (sex not stated): footprint length 24.1 +/- 2.4 mm, width 11.1 +/- 2.6 mm, area 219.0 +/- 60.2 mm2. Used in T30 as the upper end of the measured footprint areas the anchored biceps insertion is compared with (a lead, abstract)."
+
+[jobin2009]
+citation = "Jobin CM, et al. (2009). [A cadaver study of distal biceps repair and its footprint; the exact title was not recorded.] American Journal of Sports Medicine 37(11):2214-2221."
+doi = "10.1177/0363546509337451"
+url = "https://doi.org/10.1177/0363546509337451"
+read = "abstract"
+verified = "2026-12-15"
+licence_class = "unknown"
+notes = "T30 helper, abstract only. Native distal biceps footprint area 259 mm2 in cadaver elbows (36 repairs). Used in T30 beside athwal2007, cho2011 and bachoura2013 for the measured range of the footprint's area (a lead, abstract)."

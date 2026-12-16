@@ -354,13 +354,18 @@ pub fn relax(
     // bodies' law since S1) would rebuild every committed body, a change
     // left to a tissue round (`reports/tissue-s1-stress.md`). Lane F1 pins
     // it to the sampled fills it was run with, for the same reason, whatever
-    // the default (`reports/f1-exact-fills.md`).
+    // the default (`reports/f1-exact-fills.md`). Tissue round T30 pins its
+    // bindings the same way: origins through whole cubes and no anchored
+    // insertions, as the committed shapes were relaxed, whatever the
+    // defaults (`reports/t30-elbow-110-strength.md`).
     let settings = BodySettings {
         fibres: false,
         internal_tendons: false,
         fascia: biomech_arm::tissue_fascia::FasciaParts::default(),
         aggregate_volume: false,
         fill: biomech::tissue::lattice::CubeFill::Sampled,
+        bind_reach_origins: biomech_arm::tissue_arm::OriginBinding::WholeCubes,
+        anchored_insertions: &[],
         ..BodySettings::with_spacing(RELAX_SPACING)
     };
     let solve = SolveSettings {

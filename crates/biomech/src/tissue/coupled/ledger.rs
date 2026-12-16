@@ -138,7 +138,8 @@ pub struct EnergyStep {
     /// Ground substance and passive fibres.
     pub elastic: f64,
     /// Contact with bones, between bodies, and ties, and the channels'
-    /// contents ([`super::channels`]).
+    /// contents ([`super::channels`]); since tissue round T30 also the
+    /// anchors and the tendon lines ([`held_of`]).
     pub contact: f64,
     /// The tissue's gravitational energy (zero without its weight).
     pub gravitational: f64,
@@ -348,6 +349,27 @@ pub(super) fn contact_of(
     Ok((with_bones, rest))
 }
 
+/// The energy of the terms that hold the tissue to the bones besides the
+/// bound nodes (tissue round T30): the anchors and the tendons that run on
+/// from bodies as lines, both stored energies of the shape and the
+/// skeleton's pose, booked as contact with bones is, adding the gradient
+/// when given. (Before round T30 the ledger left the tendon lines out, so
+/// that their work fell into its residual and numerical lines.)
+pub(super) fn held_of(
+    terms: &GroupTerms<'_>,
+    x: &[Vector3<f64>],
+    mut gradient: Option<&mut [Vector3<f64>]>,
+) -> Result<f64, CoupledError> {
+    let mut held = 0.0;
+    for (_, _, anchor) in &terms.anchors {
+        held += energy_of(anchor, x, gradient.as_deref_mut())?;
+    }
+    for (_, tendon) in &terms.tendons {
+        held += energy_of(tendon, x, gradient.as_deref_mut())?;
+    }
+    Ok(held)
+}
+
 impl CoupledTissue {
     /// The kinetic energy of the groups moving with `motions`.
     pub(super) fn kinetic_of(&self, motions: &[Option<NodeMotion>]) -> f64 {
@@ -473,6 +495,7 @@ impl CoupledTissue {
             }
             let mut contact = vec![Vector3::zeros(); size];
             let (bones, rest) = contact_of(group, &terms, x1, Some(&mut contact))?;
+            let bones = bones + held_of(&terms, x1, Some(&mut contact))?;
             contact_end += bones + rest;
             let mut weight = vec![Vector3::zeros(); size];
             if let Some(term) = &terms.weight {
@@ -617,6 +640,7 @@ impl CoupledTissue {
                     let mut gradient = vec![Vector3::zeros(); x.len()];
                     let terms = self.terms(group, &kinematics)?;
                     contact_of(group, &terms, &x, Some(&mut gradient))?;
+                    held_of(&terms, &x, Some(&mut gradient))?;
                     let dx: Vec<Vector3<f64>> = x0.iter().zip(x1).map(|(a, b)| b - a).collect();
                     total += work(&dx, &gradient) * 0.5 / CONTACT_PANELS as f64;
                 }
@@ -635,10 +659,12 @@ impl CoupledTissue {
     ) -> Result<(f64, f64), CoupledError> {
         let (mut at_end, mut at_start) = (0.0, 0.0);
         for (group, x) in self.groups.iter().zip(shapes) {
-            let (bones, rest) = contact_of(group, &self.terms(group, end)?, x, None)?;
-            at_end += bones + rest;
-            let (bones, rest) = contact_of(group, &self.terms(group, start)?, x, None)?;
-            at_start += bones + rest;
+            let terms = self.terms(group, end)?;
+            let (bones, rest) = contact_of(group, &terms, x, None)?;
+            at_end += bones + rest + held_of(&terms, x, None)?;
+            let terms = self.terms(group, start)?;
+            let (bones, rest) = contact_of(group, &terms, x, None)?;
+            at_start += bones + rest + held_of(&terms, x, None)?;
         }
         Ok((at_end, at_start))
     }

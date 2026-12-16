@@ -465,6 +465,13 @@ pub struct ElbowSample {
     /// muscle, in metres.
     pub deepest_in_bone: f64,
     pub deepest_in_muscle: f64,
+    /// Tissue round T30: `deepest_in_muscle` split in two, in metres: the
+    /// deepest press of one body into another (a contact's penetration, or
+    /// an interface's press beyond its rest gap), and the largest
+    /// displacement of an interface's tie from its rest, both ways
+    /// (the coupled tissue's `TissueLoad`).
+    pub deepest_press_in_muscle: f64,
+    pub widest_tie_displacement: f64,
     /// Tissue solves this step took, and their iterations.
     pub solves: usize,
     pub iterations: usize,
@@ -712,6 +719,16 @@ impl TissueElbow {
     /// order of [`Self::coordinate_names`].
     pub fn skeleton_pose(&self) -> DVector<f64> {
         self.pose()
+    }
+
+    /// Tissue round T30: every pair term's depths in the present shape and
+    /// pose ([`biomech::tissue::coupled::CoupledTissue::pair_depths`]): a
+    /// contact's penetration and a shared interface's displacement from its
+    /// rest gap kept apart.
+    pub fn pair_depths_now(
+        &self,
+    ) -> Result<Vec<biomech::tissue::coupled::PairDepth>, CoupledError> {
+        self.bodies.tissue.pair_depths(self.skeleton(), &self.pose())
     }
 
     /// Tissue round 23: the skeleton's speeds now, in the same order.
@@ -1437,6 +1454,8 @@ impl TissueElbow {
             line_pulls,
             deepest_in_bone: load.map_or(0.0, |load| load.deepest_in_obstacle),
             deepest_in_muscle: load.map_or(0.0, |load| load.deepest_in_body),
+            deepest_press_in_muscle: load.map_or(0.0, |load| load.deepest_press_in_body),
+            widest_tie_displacement: load.map_or(0.0, |load| load.widest_tie_displacement),
             solves,
             iterations,
             forearm,

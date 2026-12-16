@@ -18,7 +18,8 @@
 use std::collections::BTreeMap;
 
 use biomech::geometry::mesh::TriangleMesh;
-use biomech::tissue::lattice::{EmbeddedSurface, Lattice};
+use biomech::tissue::lattice::{EmbeddedPoint, EmbeddedSurface, Lattice};
+use nalgebra::Vector3;
 
 /// The nodes bound by the default rule, binding by vertex: the eight
 /// corners of every cube that holds a vertex of the footprint, in ascending
@@ -135,6 +136,46 @@ pub fn area_by_cube(
     mesh: &TriangleMesh,
     footprint: &[u32],
 ) -> BTreeMap<usize, f64> {
+    let mut by_cube = BTreeMap::new();
+    for_each_sample(mesh, footprint, SAMPLES, |point, share| {
+        if let Some(embedded) = lattice.embed(&point) {
+            *by_cube.entry(embedded.cell).or_insert(0.0) += share;
+        }
+    });
+    by_cube
+}
+
+/// Points spread over the footprint (tissue round T30, the anchors of
+/// [`biomech::tissue::anchor`]): the centres of the `per_edge²` sub-triangles
+/// of a regular split of every triangle that meets the footprint, each kept
+/// when the triangle's corner it is nearest in barycentric terms is in the
+/// footprint (the split by which vertex areas are counted, as
+/// [`area_by_cube`]), with the area it stands for and its place in
+/// `lattice`. Points the lattice does not hold are left out. Their areas
+/// sum to the footprint's vertex area.
+pub fn footprint_samples(
+    lattice: &Lattice,
+    mesh: &TriangleMesh,
+    footprint: &[u32],
+    per_edge: usize,
+) -> Vec<(EmbeddedPoint, Vector3<f64>, f64)> {
+    let mut samples = Vec::new();
+    for_each_sample(mesh, footprint, per_edge.max(1), |point, share| {
+        if let Some(embedded) = lattice.embed(&point) {
+            samples.push((embedded, point, share));
+        }
+    });
+    samples
+}
+
+/// Calls `visit` with every sample of the footprint and the area it stands
+/// for: see [`footprint_samples`].
+fn for_each_sample(
+    mesh: &TriangleMesh,
+    footprint: &[u32],
+    n: usize,
+    mut visit: impl FnMut(Vector3<f64>, f64),
+) {
     let mut chosen = vec![false; mesh.vertices().len()];
     for &vertex in footprint {
         if let Some(slot) = chosen.get_mut(vertex as usize) {
@@ -142,8 +183,6 @@ pub fn area_by_cube(
         }
     }
     let inside = |vertex: u32| chosen.get(vertex as usize).copied().unwrap_or(false);
-    let mut by_cube = BTreeMap::new();
-    let n = SAMPLES;
     let step = 1.0 / n as f64;
     for (index, corners) in mesh.triangles().iter().enumerate() {
         if !corners.iter().any(|&c| inside(c)) {
@@ -171,15 +210,11 @@ pub fn area_by_cube(
                     if !inside(nearest) {
                         continue;
                     }
-                    let point = a * weights[0] + b * u + c * v;
-                    if let Some(embedded) = lattice.embed(&point) {
-                        *by_cube.entry(embedded.cell).or_insert(0.0) += share;
-                    }
+                    visit(a * weights[0] + b * u + c * v, share);
                 }
             }
         }
     }
-    by_cube
 }
 
 /// The nodes bound by area: the corners of every cube holding at least

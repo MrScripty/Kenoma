@@ -1749,3 +1749,68 @@ fn measure_energy_with_the_trapezoidal_rule() -> TestResult {
     );
     Ok(())
 }
+
+/// Tissue round T30 (the owner's review, after the owner's reproduction):
+/// a sliding interface's `largest_gap` reads an opening and a press of the
+/// same size alike; `largest_press` and `largest_opening` keep them apart,
+/// and its tie's displacement is the two together. A touching interface
+/// counts only the press, and its tie moves nowhere.
+#[test]
+fn a_sliding_interfaces_press_and_opening_are_kept_apart() -> TestResult {
+    let mut x = [
+        Vector3::new(-0.01, -0.01, 0.0),
+        Vector3::new(0.01, -0.01, 0.0),
+        Vector3::new(0.0, 0.02, 0.0),
+        Vector3::zeros(),
+    ];
+    let patch = || InterfacePatch {
+        vertices: (0..3)
+            .map(|n| ContactPoint {
+                nodes: [n; 8],
+                weights: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                area: 0.0,
+            })
+            .collect(),
+        triangles: vec![[0, 1, 2]],
+        closed: false,
+    };
+    let sample = [SamplePoint {
+        nodes: vec![(3, 1.0)],
+        area: 1e-6,
+    }];
+    let make = |law: InterfaceLaw, x: &[Vector3<f64>]| {
+        SharedInterface::pair(
+            &sample,
+            patch(),
+            x,
+            InterfaceSettings {
+                law,
+                stiffness: 1e8,
+                reach: 0.002,
+            },
+        )
+    };
+    let sliding = make(InterfaceLaw::Sliding(Tangential::loose_tissue()), &x)?;
+    let touching = make(InterfaceLaw::Touching, &x)?;
+    let moved = 0.001029;
+    // Out of the triangle (+z, its outward side): an opening.
+    x[3].z = moved;
+    let load = sliding.load(&x)?;
+    assert!((load.largest_gap - moved).abs() < 1e-12);
+    assert!((load.largest_opening - moved).abs() < 1e-12);
+    assert_eq!(load.largest_press, 0.0);
+    assert!((load.tie_displacement(sliding.settings.law) - moved).abs() < 1e-12);
+    let open = touching.load(&x)?;
+    assert_eq!((open.largest_gap, open.largest_press, open.largest_opening), (0.0, 0.0, 0.0));
+    assert_eq!(open.tie_displacement(touching.settings.law), 0.0);
+    // Into it: a press of the same size, which `largest_gap` reads alike.
+    x[3].z = -moved;
+    let load = sliding.load(&x)?;
+    assert!((load.largest_gap - moved).abs() < 1e-12);
+    assert!((load.largest_press - moved).abs() < 1e-12);
+    assert_eq!(load.largest_opening, 0.0);
+    let pressed = touching.load(&x)?;
+    assert!((pressed.largest_press - moved).abs() < 1e-12);
+    assert_eq!(pressed.tie_displacement(touching.settings.law), 0.0);
+    Ok(())
+}

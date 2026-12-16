@@ -739,3 +739,20 @@ From research round R18 (2026-11-18). Each is a proposal from its report; none i
       short (its tension enters the near side of its insertion's bound block).
     - **Next (the owner's decision):** the switch, then exact fills, as the default with the curl
       re-recorded once on top of both; then biceps's insertion and brachialis's fall from 90° to 110°.
+- The rest of the 110° weakness, and the new defaults (tissue round T30, `reports/t30-elbow-110-strength.md`):
+    - Defaults since 15 December 2026: fleshy origins at their surface, exact fills, and biceps's insertion
+      held by an anchor over its measured footprint (not converged with cube size on tolerances declared
+      first: I53). Murray and
+      Ettema pass; Naito's 90° hold 0.344; relaxed within ±0.9 N·m; the pairs cost 1.10 (CPU) and 0.99
+      (card) of the iterations.
+    - The curl run once on the CPU: met its aim, but its contact check read 1.03 mm (limit 1.00), so its
+      test failed; kept as experimental, and the committed recording is still T27's (owner review). The
+      check mixed penetration with a sliding tie's displacement; it is now split (I52). Hold brachialis 0.516; shortfall −15.7 N·m. T28's energy
+      term closes line for line (the left-out first balance 0.57 J, Prony 0.92 J).
+    - A lead, not a measured miss: 110°/90° is 0.665 at fixed activations, where maximal voluntary strength keeps
+      0.937 (a different experiment). Brachialis's fall goes with its constructed aponeurosis (I50);
+      biceps's lever (35 mm against 47) is its tendon body's path, not its binding (I51); pronator teres's
+      wrong sign is its unbuilt ulnar head (I38).
+    - **Next:** the contact check's two measures in the next authorised curl (I52); the anchor's
+      convergence (I53); a measured extent for brachialis's aponeurosis; the
+      biceps tendon body's path in front of the elbow; the ulnar head of pronator teres as a body.

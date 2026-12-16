@@ -1,6 +1,6 @@
 # Making the solver efficient
 
-**The question.** The 2 kg curl of the whole arm takes thousands of Newton iterations: 8,401 in the recording made on 13 December 2026, and 24,403 in the one made on 2 December. Each iteration assembles a matrix of about twelve thousand unknowns and factorises it at least once. What makes that affordable, why does none of it change the answer, and which ideas that should have helped did not?
+**The question.** The 2 kg curl of the whole arm takes thousands of Newton iterations: 8,591 in round T30's run of 15 December 2026 (kept as an experiment: it failed its contact check), 8,401 in the committed recording made on 13 December, and 24,403 in the one made on 2 December. Each iteration assembles a matrix of about twelve thousand unknowns and factorises it at least once. What makes that affordable, why does none of it change the answer, and which ideas that should have helped did not?
 
 [From the equations to the code](equations-to-code.md) sorted the solver into exact rewritings, path choices and approximations. Every speed-up on this page belongs to the first two kinds. It may change how a balance is reached; it may not change the test a balance must pass. A speed-up that changes the path is then judged as [When two runs disagree](two-runs.md) describes, against the default's own spread.
 
@@ -29,15 +29,18 @@ The arm's solver takes a list of **items**, named in the measuring tests' `TISSU
 | The back end | the CPU | `KENOMA_SOLVER=cuda`, or the desktop's Solver choice | rounding, then path | GPU1 |
 | The card's exact paths: assembly, the resident matrix, contact, interfaces, viscosity, node sums | on when the card is chosen | one `KENOMA_CUDA_…` switch each ([Two back ends](back-ends.md#switching-it-on)) | exact or rounding | GPU2–GPU9 |
 
-Three model settings changed the solver's cost in these rounds. They change the arm, not only the path, so they were adopted on the evidence of measurements and the owner's decision, not on speed:
+Six model settings changed the solver's cost in these rounds. They change the arm, not only the path, so they were adopted on the evidence of measurements and the owner's decision, not on speed:
 
 | Model setting | Today | Switch | Round |
 |---|---|---|---|
 | The tendon tissue's law | the law measured in human tendon (`ToeLinearTendon`) | `TISSUE_TENDON_LAW=force` (the law before), `measured-internal` | T27 |
 | The force an internal tendon carries at each station | the force of the fibres that have ended on it | `TISSUE_TENDON_FORCE=whole` | T26 |
 | The smallest weight of a nearly empty cube | 0.02 | `TISSUE_MIN_FILL` | T26 |
+| Each cube's share of tissue | exact (lane F1) | `TISSUE_FILL=sampled` | T30 |
+| How a fleshy origin is held | at its footprint's surface | `TISSUE_ORIGIN_REACH=off` | T29, the default since T30 |
+| How biceps's insertion is held | an anchor over its footprint | `TISSUE_INSERTION=nodes` | T30 |
 
-**Built and left off**, each for a reason below: `lm-retry`, `carry-loose`, `relax=F`, `KENOMA_CUDA_PRECISION=mixed`, `KENOMA_CUDA_BRICKS=single`, `KENOMA_CUDA_PRONY_FIBRES=device`, `KENOMA_CUDA_COVER` and `KENOMA_CUDA_SHARE`, and the longer eigenvalue bound (`KENOMA_SHIFT_STEPS`, `KENOMA_SHIFT_AFTER_FAILURE`). Also the exact fills of lane F1 (`TISSUE_FILL=exact`): in the curl's setup and first 12 steps they take 0.87 of the iterations and 0.75 of the line-search trials on the CPU (0.84 and 0.65 on the card) for the same factorisations, but with them the triceps' heads held at 120° do not come to rest ([A muscle from its surface](../tissue/bodies-from-surfaces.md#the-arms-bodies-exact-fractions)).
+**Built and left off**, each for a reason below: `lm-retry`, `carry-loose`, `relax=F`, `KENOMA_CUDA_PRECISION=mixed`, `KENOMA_CUDA_BRICKS=single`, `KENOMA_CUDA_PRONY_FIBRES=device`, `KENOMA_CUDA_COVER` and `KENOMA_CUDA_SHARE`, and the longer eigenvalue bound (`KENOMA_SHIFT_STEPS`, `KENOMA_SHIFT_AFTER_FAILURE`). The exact fills of lane F1 were left off until round T30. With the origins bound as before, the triceps' heads held at 120° did not come to rest with them ([A muscle from its surface](../tissue/bodies-from-surfaces.md#the-arms-bodies-exact-fractions)). With the fleshy origins held at their surface they do, and since T30 they are the default with it. In the curl's setup and 12 steps, T30's three defaults together take 1.10 of the iterations on the CPU and 0.99 on the card, and 1.20 and 1.19 of the factorisations (T30, section 7).
 
 **Diagnostics**, which change nothing the solver computes: `KENOMA_TERM_PROFILE=1` (each term's time on the CPU), `KENOMA_CONSISTENCY` (each part's derivatives along a step, below), `KENOMA_CUDA_KERNEL_PROFILE=1` and `KENOMA_CUDA_COPY_PROFILE=1` (each kernel's time and each copy's bytes on the card), and `SOLVER_DUMP` (the state files that the bit-for-bit comparisons read).
 
@@ -232,12 +235,13 @@ Every figure below was measured at 45 W on a shared machine, each CPU and GPU pa
 | 12 Dec, GPU9 | The Prony and viscosity node sums, the volume ratios and the aggregates' vectors formed on the card; the bodies' pattern kept; the bytes copied back halved | 131 → 124 ms an iteration on the card at a load of 3–4, the same path to the bit | setup and 12 steps, four interleaved pairs: median 0.92 of the time before |
 | 12 Dec, T26 | The internal tendons' force from the fibres that have ended, over the tendon's whole cross-section (a model change; the curl recorded again) | 12 steps: CPU 889 → 427 iterations, card 767 → 499 | setup and 12 steps, three interleaved pairs each: the card's 12 steps a median 0.69 of the time, the CPU's 0.36 at a scattered load (0.21–0.83); the CPU's whole curl 14,984 → 10,436 iterations, its steps 9,711 → 8,803 s |
 | 13 Dec, T27 | The tendon tissue's own law, from measured human tendon (a model change, the default; the curl recorded again) | 12 steps: CPU 427 → 449 iterations, card 499 → 525; factorisations 760 → 746 and 885 → 845 | setup and 12 steps, three interleaved pairs each: the turn to 20° 0.65–0.69 of the iterations; the moves to 88° and 103° 0.76 and 0.87; the CPU's whole curl 10,436 → 8,401 iterations (0.80) |
+| 15 Dec, T30 | Fleshy origins at their surface, exact fills and biceps's anchored insertion (model changes, the defaults; the curl run again, failing its contact check, so not committed) | 12 steps: CPU 449 → 495 iterations, card 525 → 520; factorisations 746 → 897 and 845 → 1,007 | interleaved pairs (2 on the CPU, 3 on the card), deterministic; the CPU's whole curl 8,401 → 8,591 iterations (1.02), 15,655 → 16,411 factorisations (1.05) |
 
-So, honestly, as of 13 December 2026:
+So, honestly, as of 15 December 2026:
 
 - **The last whole curl on both back ends** was GPU7's, on 9 December. The card ran the curl's steps in 2,257 s against the CPU's 9,711 s: **4.3 times as fast**, 160 against 648 ms an iteration.
 - **Since then the card's code is faster on the same path.** Rounds GPU8 and GPU9 each took a few per cent off the setup and 12 steps (medians 0.94 and 0.92 of the time before), without changing a bit of the answer.
-- **The model changed twice since** (T26 and T27), and the curl was recorded again each time, on the CPU only. On today's model the CPU's curl takes 8,401 iterations, against GPU7's 14,984 and tissue round 23's 24,403. Part of that fall is the solver (the tangent prediction, the skipped shifts) and part the model (the tendons), and the counts do not separate them. The card has not run the whole curl since GPU8 (10 December), so there is no whole-curl ratio on today's model.
+- **The model changed three times since** (T26, T27 and T30), and the curl was run again each time, on the CPU only (T30's run failed its contact check and is kept as an experiment; the committed recording is T27's). On today's model the CPU's curl takes 8,591 iterations (T27's model 8,401), against GPU7's 14,984 and tissue round 23's 24,403. Part of that fall is the solver (the tangent prediction, the skipped shifts) and part the model (the tendons), and the counts do not separate them. The card has not run the whole curl since GPU8 (10 December), so there is no whole-curl ratio on today's model.
 - **Ten times, the owner's aim, is not reached.** It needs an iteration of about 65 ms. On a quiet machine an iteration on the card takes 124 ms (GPU9, section 3), with the kernels, the factorisations and the CPU's phases each a large share.
 
 The model grew between rounds (a tenth body, a fascia, a filler, the forearm freed, the tendons' laws), and each base's CPU run was made at its own load. So the rows are a history of the solver on a changing arm, not one curve.

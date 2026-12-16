@@ -1,0 +1,7 @@
+# Tissue round T30: the arm held still with the curl's hold activations at
+# 1.70 s (T29's fl90 / fl110s), on T30's defaults (fleshy origins, exact
+# fills, the anchored insertion of biceps), term by term; scales 0.05 (the
+# nearly relaxed elbow), 0.6 and 0.8 (Naito's hold by interpolation).
+# LABEL SAMPLE SETTLE SCALES LAW [EXTRA]
+d90 move:90:1.70 12:0.05 0.05,0.6,0.8 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1
+d110 move:110:1.70 12:0.05 0.05,0.6,0.8 measured TISSUE_PATH=near SOLVER_SAMPLE_TERMS=1

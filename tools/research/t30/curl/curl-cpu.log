@@ -1,0 +1,1253 @@
+
+running 1 test
+tissue items: gravity,dynamics=bossak:0.5,start=consistent,matrix=prony,matrix-anisotropic:forearm,tendon=prony,damping=tendon,voigt-rate=backward,ncg,lm=100,estop=1e-6,balance-cap=0.01,predict-carry,shift-certify,near,ledger
+model: committed
+wrist in the controller: Balanced
+forearm's rotation in the controller: Free
+path-changing ways: TissuePath { newton: PathOptions { positive_steps_after_failure: 0, absolute_eigenvalues: false, predictor: false, shift: None, positive_shift: None, interpolate: false, reuse: 0, nested_dissection: false, diagnose: false, linear_solver: Direct, semismooth: None, fallback: FallbackOptions { why: false, newton_cg: true, trust: false, negative_curvature: false, partial: false, continuation: Some(Continuation { metric: Identity, size: 100.0 }), blend: false }, near: NearBalanceOptions { observe: true, loose_updates: None, energy_stop: Some(1e-6), force_merit: false, exact_first: false, stretch: false, force_cap: None, volume_scaled: None }, economy: EconomyOptions { cubic: false, predict_carry: true, predict_start: false, hold_shift: false, carry_loose: None, retry: None, certify_shift: true, relax: None } }, pressure_change: None, interfaces: None, contact_in_time: InSolve, consistent_start: true }
+tissue mass: TissueMass { gravity: true, inertia: Some(InertiaOptions { integrator: Newmark { beta: 0.4444444444444444, gamma: 0.8333333333333333, alpha_m: -0.3333333333333333 }, mass: Lumped }) }
+tissue mass in the trunk: 0.0014 kg (segment 0.0000 kg), centre (90.8, 1327.8, 153.8) mm in its frame
+tissue mass in the humerus: 0.6296 kg (segment 1.7615 kg), centre (-13.1, -161.7, 30.8) mm in its frame
+tissue mass in the ulna: 0.0708 kg (segment 0.7256 kg), centre (16.0, -54.8, 31.3) mm in its frame
+tissue mass in the radius: 0.0579 kg (segment 0.3274 kg), centre (14.0, -39.1, 17.5) mm in its frame
+tissue mass in the hand: 0.0001 kg (segment 1.2842 kg), centre (-4.4, -10.6, 18.7) mm in its frame
+tissue damping: TissueDamping { voigt: Some(0.0), viscoelastic: Viscoelasticity { matrix_prony: true, branches: Green, transverse_ratio: Some(PerMuscleForearmStaged), tendon_prony: true, tendon_slow: false }, ledger: true, options: DampingOptions { backward_rate: true, geometric_stiffness: true } }
+weight in the hand: 2 kg
+10 bodies on 8 mm cubes: 8281 nodes, 4614 cubes, 15230 surface vertices; 45 pairs kept apart, 1 groups solved separately; built in 1.8 s
+  biceps_long: 740 nodes, 374 cubes
+  biceps_short: 587 nodes, 296 cubes
+  brachialis: 994 nodes, 584 cubes
+  brachioradialis: 684 nodes, 333 cubes
+  pronator_teres: 372 nodes, 175 cubes
+  extensor_carpi_radialis_longus: 518 nodes, 233 cubes
+  triceps_long: 918 nodes, 535 cubes
+  triceps_lateral: 867 nodes, 514 cubes
+  triceps_medial: 594 nodes, 318 cubes
+  extensor_carpi_radialis_brevis: 2007 nodes, 1252 cubes
+test measure_the_tissue_elbow_curling_a_two_kilogram_weight has been running for over 60 seconds
+overlap in the atlas pose as built, outside the attachment zones: 0.74 mm with bone, 1.01 mm between the paired muscles; first balance in 381 s
+fascia after the first balance:
+  brachial fascia (body 10): 776 nodes, 1484 triangles, 581.4 cm², 82 bound to bone, built stretched 1.0013–1.0056 round the limb
+  membrane 10 on biceps_long: 64 points, 61.9 cm²; pressure mean 0.20 mmHg, largest 6.30 mmHg; largest slip 13.74 mm, largest gap 8.171 mm
+  membrane 10 on biceps_short: 74 points, 57.7 cm²; pressure mean 4.71 mmHg, largest 44.21 mmHg; largest slip 13.61 mm, largest gap 5.416 mm
+  membrane 10 on brachialis: 99 points, 70.8 cm²; pressure mean 0.96 mmHg, largest 15.44 mmHg; largest slip 21.50 mm, largest gap 9.727 mm
+  membrane 10 on brachioradialis: 14 points, 7.3 cm²; pressure mean 0.45 mmHg, largest 3.86 mmHg; largest slip 4.81 mm, largest gap 5.801 mm
+  membrane 10 on extensor_carpi_radialis_longus: 7 points, 3.1 cm²; pressure mean 5.90 mmHg, largest 38.49 mmHg; largest slip 5.22 mm, largest gap 1.824 mm
+  membrane 10 on triceps_long: 134 points, 126.4 cm²; pressure mean 0.85 mmHg, largest 31.07 mmHg; largest slip 12.65 mm, largest gap 6.323 mm
+  membrane 10 on triceps_lateral: 140 points, 77.9 cm²; pressure mean 1.01 mmHg, largest 23.49 mmHg; largest slip 14.20 mm, largest gap 5.390 mm
+  membrane 10 on triceps_medial: 18 points, 9.3 cm²; pressure mean 0.07 mmHg, largest 1.14 mmHg; largest slip 4.74 mm, largest gap 4.330 mm
+turned to 20° in 8 solves, 288 s
+t 0.000: q 20.00° target 20.00°, moment -0.229 (line 0.257), 0 solves 0 its, tissue kinetic -0.000e0 J; deepest in bone 0.336 mm, in a kept muscle 0.267 mm
+      forearm +0.00° from its reference, +0.000 rad/s; moment about it: tissue +0.036 (bodies' lines +0.076), line muscles +0.071 N·m; estimate +0.000 N·m
+      ledger of the steps so far (J): muscles -0.0359, bones +0.0186, contact updates -0.0001 (solves' record +1.3954), kinetic 0.000e0, viscous 0.0001, numerical +0.0152, residual +5.2e-3
+t 0.005: q 19.99° target 20.00°, moment 0.067 (line 0.853), 2 solves 27 its, tissue kinetic 3.637e-3 J; deepest in bone 0.341 mm, in a kept muscle 0.308 mm
+      forearm +0.03° from its reference, +0.195 rad/s; moment about it: tissue +0.034 (bodies' lines +0.072), line muscles +0.063 N·m; estimate +0.000 N·m
+      ledger of the steps so far (J): muscles -0.0224, bones +0.0185, contact updates -0.0001 (solves' record +1.3954), kinetic 3.637e-3, viscous 0.0002, numerical +0.0116, residual +5.3e-3
+t 0.010: q 19.95° target 20.00°, moment 0.289 (line 1.484), 2 solves 42 its, tissue kinetic 2.499e-3 J; deepest in bone 0.349 mm, in a kept muscle 0.346 mm
+      forearm +0.11° from its reference, +0.328 rad/s; moment about it: tissue +0.031 (bodies' lines +0.068), line muscles +0.065 N·m; estimate -0.003 N·m
+      ledger of the steps so far (J): muscles +0.0053, bones +0.0186, contact updates -0.0001 (solves' record +1.3952), kinetic 2.499e-3, viscous 0.0005, numerical +0.0141, residual +5.8e-3
+t 0.015: q 19.89° target 20.00°, moment 0.599 (line 2.152), 2 solves 45 its, tissue kinetic 2.432e-3 J; deepest in bone 0.343 mm, in a kept muscle 0.477 mm
+      forearm +0.22° from its reference, +0.421 rad/s; moment about it: tissue +0.029 (bodies' lines +0.063), line muscles +0.077 N·m; estimate -0.006 N·m
+      ledger of the steps so far (J): muscles +0.0461, bones +0.0190, contact updates +0.0000 (solves' record +1.3948), kinetic 2.432e-3, viscous 0.0009, numerical +0.0154, residual +6.7e-3
+t 0.020: q 19.82° target 20.00°, moment 0.961 (line 2.851), 2 solves 29 its, tissue kinetic 2.430e-3 J; deepest in bone 0.328 mm, in a kept muscle 0.368 mm
+      forearm +0.35° from its reference, +0.490 rad/s; moment about it: tissue +0.029 (bodies' lines +0.059), line muscles +0.096 N·m; estimate -0.008 N·m
+      ledger of the steps so far (J): muscles +0.0983, bones +0.0199, contact updates +0.0000 (solves' record +1.3941), kinetic 2.430e-3, viscous 0.0014, numerical +0.0164, residual +7.5e-3
+t 0.025: q 19.73° target 20.00°, moment 1.360 (line 3.566), 2 solves 47 its, tissue kinetic 2.431e-3 J; deepest in bone 0.310 mm, in a kept muscle 0.415 mm
+      forearm +0.50° from its reference, +0.546 rad/s; moment about it: tissue +0.031 (bodies' lines +0.054), line muscles +0.119 N·m; estimate -0.010 N·m
+      ledger of the steps so far (J): muscles +0.1606, bones +0.0217, contact updates +0.0000 (solves' record +1.3933), kinetic 2.431e-3, viscous 0.0019, numerical +0.0175, residual +8.2e-3
+t 0.030: q 19.63° target 20.00°, moment 1.782 (line 4.285), 2 solves 54 its, tissue kinetic 2.279e-3 J; deepest in bone 0.304 mm, in a kept muscle 0.428 mm
+      forearm +0.66° from its reference, +0.597 rad/s; moment about it: tissue +0.035 (bodies' lines +0.049), line muscles +0.144 N·m; estimate -0.011 N·m
+      ledger of the steps so far (J): muscles +0.2318, bones +0.0244, contact updates +0.0000 (solves' record +1.3926), kinetic 2.279e-3, viscous 0.0024, numerical +0.0187, residual +8.8e-3
+t 0.035: q 19.51° target 20.00°, moment 2.198 (line 4.993), 2 solves 59 its, tissue kinetic 2.017e-3 J; deepest in bone 0.329 mm, in a kept muscle 0.500 mm
+      forearm +0.84° from its reference, +0.642 rad/s; moment about it: tissue +0.036 (bodies' lines +0.045), line muscles +0.168 N·m; estimate -0.011 N·m
+      ledger of the steps so far (J): muscles +0.3113, bones +0.0282, contact updates +0.0000 (solves' record +1.3916), kinetic 2.017e-3, viscous 0.0029, numerical +0.0199, residual +1.0e-2
+t 0.040: q 19.39° target 20.00°, moment 2.609 (line 5.678), 2 solves 57 its, tissue kinetic 1.731e-3 J; deepest in bone 0.377 mm, in a kept muscle 0.404 mm
+      forearm +1.03° from its reference, +0.680 rad/s; moment about it: tissue +0.036 (bodies' lines +0.040), line muscles +0.191 N·m; estimate -0.011 N·m
+      ledger of the steps so far (J): muscles +0.3980, bones +0.0330, contact updates +0.0001 (solves' record +1.3908), kinetic 1.731e-3, viscous 0.0034, numerical +0.0211, residual +1.2e-2
+t 0.045: q 19.27° target 20.00°, moment 3.164 (line 6.328), 2 solves 51 its, tissue kinetic 2.047e-3 J; deepest in bone 0.215 mm, in a kept muscle 0.473 mm
+      forearm +1.23° from its reference, +0.711 rad/s; moment about it: tissue +0.041 (bodies' lines +0.036), line muscles +0.211 N·m; estimate -0.010 N·m
+      ledger of the steps so far (J): muscles +0.4848, bones +0.0391, contact updates +0.0184 (solves' record +1.4095), kinetic 2.047e-3, viscous 0.0039, numerical +0.0281, residual +1.4e-2
+t 0.050: q 19.15° target 20.00°, moment 3.503 (line 6.926), 2 solves 31 its, tissue kinetic 1.521e-3 J; deepest in bone 0.242 mm, in a kept muscle 0.417 mm
+      forearm +1.43° from its reference, +0.730 rad/s; moment about it: tissue +0.038 (bodies' lines +0.032), line muscles +0.228 N·m; estimate -0.009 N·m
+      ledger of the steps so far (J): muscles +0.5798, bones +0.0461, contact updates +0.0184 (solves' record +1.4087), kinetic 1.521e-3, viscous 0.0047, numerical +0.0296, residual +1.6e-2
+t 0.055: q 19.03° target 20.00°, moment 3.893 (line 7.463), 2 solves 35 its, tissue kinetic 1.506e-3 J; deepest in bone 0.279 mm, in a kept muscle 0.447 mm
+      forearm +1.65° from its reference, +0.743 rad/s; moment about it: tissue +0.039 (bodies' lines +0.028), line muscles +0.242 N·m; estimate -0.008 N·m
+      ledger of the steps so far (J): muscles +0.6796, bones +0.0538, contact updates +0.0184 (solves' record +1.4080), kinetic 1.506e-3, viscous 0.0052, numerical +0.0309, residual +1.6e-2
+t 0.060: q 18.91° target 20.00°, moment 4.230 (line 7.930), 2 solves 18 its, tissue kinetic 1.581e-3 J; deepest in bone 0.330 mm, in a kept muscle 0.440 mm
+      forearm +1.86° from its reference, +0.749 rad/s; moment about it: tissue +0.039 (bodies' lines +0.025), line muscles +0.252 N·m; estimate -0.006 N·m
+      ledger of the steps so far (J): muscles +0.7823, bones +0.0618, contact updates +0.0184 (solves' record +1.4073), kinetic 1.581e-3, viscous 0.0057, numerical +0.0321, residual +1.7e-2
+t 0.065: q 18.80° target 20.00°, moment 4.546 (line 8.323), 2 solves 47 its, tissue kinetic 1.566e-3 J; deepest in bone 0.391 mm, in a kept muscle 0.407 mm
+      forearm +2.07° from its reference, +0.743 rad/s; moment about it: tissue +0.036 (bodies' lines +0.022), line muscles +0.257 N·m; estimate -0.005 N·m
+      ledger of the steps so far (J): muscles +0.8862, bones +0.0700, contact updates +0.0184 (solves' record +1.4067), kinetic 1.566e-3, viscous 0.0060, numerical +0.0328, residual +1.9e-2
+t 0.070: q 18.70° target 20.00°, moment 5.009 (line 8.634), 1 solves 33 its, tissue kinetic 1.529e-3 J; deepest in bone 0.245 mm, in a kept muscle 0.408 mm
+      forearm +2.28° from its reference, +0.720 rad/s; moment about it: tissue +0.035 (bodies' lines +0.019), line muscles +0.258 N·m; estimate -0.003 N·m
+      ledger of the steps so far (J): muscles +0.9785, bones +0.0781, contact updates +0.0316 (solves' record +1.4217), kinetic 1.529e-3, viscous 0.0064, numerical +0.0369, residual +2.1e-2
+t 0.075: q 18.61° target 20.00°, moment 5.216 (line 8.857), 1 solves 87 its, tissue kinetic 1.064e-3 J; deepest in bone 0.277 mm, in a kept muscle 0.451 mm
+      forearm +2.49° from its reference, +0.684 rad/s; moment about it: tissue +0.030 (bodies' lines +0.018), line muscles +0.253 N·m; estimate -0.002 N·m
+      ledger of the steps so far (J): muscles +1.0737, bones +0.0856, contact updates +0.0317 (solves' record +1.4213), kinetic 1.064e-3, viscous 0.0068, numerical +0.0375, residual +2.3e-2
+t 0.080: q 18.54° target 20.00°, moment 5.432 (line 8.990), 1 solves 18 its, tissue kinetic 6.932e-4 J; deepest in bone 0.329 mm, in a kept muscle 0.440 mm
+      forearm +2.68° from its reference, +0.637 rad/s; moment about it: tissue +0.030 (bodies' lines +0.016), line muscles +0.244 N·m; estimate -0.001 N·m
+      ledger of the steps so far (J): muscles +1.1651, bones +0.0921, contact updates +0.0317 (solves' record +1.4208), kinetic 6.932e-4, viscous 0.0072, numerical +0.0382, residual +2.4e-2
+t 0.085: q 18.49° target 20.00°, moment 5.636 (line 9.035), 1 solves 16 its, tissue kinetic 4.883e-4 J; deepest in bone 0.357 mm, in a kept muscle 0.442 mm
+      forearm +2.85° from its reference, +0.580 rad/s; moment about it: tissue +0.030 (bodies' lines +0.016), line muscles +0.231 N·m; estimate +0.001 N·m
+      ledger of the steps so far (J): muscles +1.2503, bones +0.0974, contact updates +0.0317 (solves' record +1.4262), kinetic 4.883e-4, viscous 0.0074, numerical +0.0391, residual +2.5e-2
+t 0.090: q 18.45° target 20.00°, moment 5.812 (line 8.990), 1 solves 49 its, tissue kinetic 4.744e-4 J; deepest in bone 0.385 mm, in a kept muscle 0.449 mm
+      forearm +3.01° from its reference, +0.514 rad/s; moment about it: tissue +0.033 (bodies' lines +0.016), line muscles +0.213 N·m; estimate +0.002 N·m
+      ledger of the steps so far (J): muscles +1.3288, bones +0.1011, contact updates +0.0316 (solves' record +1.4257), kinetic 4.744e-4, viscous 0.0076, numerical +0.0399, residual +2.6e-2
+t 0.095: q 18.43° target 20.00°, moment 6.096 (line 8.856), 1 solves 166 its, tissue kinetic 5.802e-4 J; deepest in bone 0.248 mm, in a kept muscle 0.563 mm
+      forearm +3.15° from its reference, +0.436 rad/s; moment about it: tissue +0.038 (bodies' lines +0.016), line muscles +0.192 N·m; estimate +0.003 N·m
+      ledger of the steps so far (J): muscles +1.3907, bones +0.1032, contact updates +0.0419 (solves' record +1.4365), kinetic 5.802e-4, viscous 0.0077, numerical +0.0430, residual +2.8e-2
+t 0.100: q 18.43° target 20.00°, moment 6.140 (line 8.628), 1 solves 25 its, tissue kinetic 4.487e-4 J; deepest in bone 0.239 mm, in a kept muscle 0.429 mm
+      forearm +3.26° from its reference, +0.351 rad/s; moment about it: tissue +0.038 (bodies' lines +0.017), line muscles +0.171 N·m; estimate +0.004 N·m
+      ledger of the steps so far (J): muscles +1.4443, bones +0.1032, contact updates +0.0419 (solves' record +1.4510), kinetic 4.487e-4, viscous 0.0078, numerical +0.0440, residual +2.9e-2
+t 0.105: q 18.45° target 20.00°, moment 6.125 (line 8.309), 1 solves 13 its, tissue kinetic 4.166e-4 J; deepest in bone 0.236 mm, in a kept muscle 0.481 mm
+      forearm +3.35° from its reference, +0.261 rad/s; moment about it: tissue +0.040 (bodies' lines +0.019), line muscles +0.145 N·m; estimate +0.006 N·m
+      ledger of the steps so far (J): muscles +1.4856, bones +0.1010, contact updates +0.0419 (solves' record +1.4504), kinetic 4.166e-4, viscous 0.0079, numerical +0.0449, residual +2.9e-2
+t 0.110: q 18.48° target 20.00°, moment 6.062 (line 7.911), 2 solves 20 its, tissue kinetic 4.132e-4 J; deepest in bone 0.223 mm, in a kept muscle 0.472 mm
+      forearm +3.41° from its reference, +0.168 rad/s; moment about it: tissue +0.041 (bodies' lines +0.021), line muscles +0.117 N·m; estimate +0.007 N·m
+      ledger of the steps so far (J): muscles +1.5169, bones +0.0967, contact updates +0.0419 (solves' record +1.4673), kinetic 4.132e-4, viscous 0.0079, numerical +0.0462, residual +2.9e-2
+t 0.115: q 18.54° target 20.00°, moment 5.939 (line 7.443), 2 solves 16 its, tissue kinetic 3.766e-4 J; deepest in bone 0.191 mm, in a kept muscle 0.493 mm
+      forearm +3.44° from its reference, +0.069 rad/s; moment about it: tissue +0.040 (bodies' lines +0.024), line muscles +0.087 N·m; estimate +0.008 N·m
+      ledger of the steps so far (J): muscles +1.5336, bones +0.0905, contact updates +0.0419 (solves' record +1.4661), kinetic 3.766e-4, viscous 0.0080, numerical +0.0476, residual +2.9e-2
+t 0.120: q 18.62° target 20.00°, moment 5.746 (line 6.924), 2 solves 23 its, tissue kinetic 4.636e-4 J; deepest in bone 0.181 mm, in a kept muscle 0.483 mm
+      forearm +3.45° from its reference, -0.036 rad/s; moment about it: tissue +0.036 (bodies' lines +0.026), line muscles +0.056 N·m; estimate +0.009 N·m
+      ledger of the steps so far (J): muscles +1.5344, bones +0.0826, contact updates +0.0419 (solves' record +1.4702), kinetic 4.636e-4, viscous 0.0080, numerical +0.0488, residual +2.9e-2
+t 0.125: q 18.72° target 20.00°, moment 5.481 (line 6.369), 2 solves 50 its, tissue kinetic 5.583e-4 J; deepest in bone 0.314 mm, in a kept muscle 0.553 mm
+      forearm +3.42° from its reference, -0.143 rad/s; moment about it: tissue +0.031 (bodies' lines +0.029), line muscles +0.025 N·m; estimate +0.009 N·m
+      ledger of the steps so far (J): muscles +1.5194, bones +0.0733, contact updates +0.0419 (solves' record +1.4730), kinetic 5.583e-4, viscous 0.0081, numerical +0.0497, residual +2.9e-2
+t 0.130: q 18.83° target 20.00°, moment 5.185 (line 5.864), 2 solves 35 its, tissue kinetic 7.196e-4 J; deepest in bone 0.385 mm, in a kept muscle 0.559 mm
+      forearm +3.37° from its reference, -0.249 rad/s; moment about it: tissue +0.027 (bodies' lines +0.032), line muscles -0.004 N·m; estimate +0.008 N·m
+      ledger of the steps so far (J): muscles +1.4932, bones +0.0631, contact updates +0.0416 (solves' record +1.4745), kinetic 7.196e-4, viscous 0.0083, numerical +0.0507, residual +2.8e-2
+t 0.135: q 18.95° target 20.00°, moment 4.821 (line 5.420), 2 solves 35 its, tissue kinetic 1.110e-3 J; deepest in bone 0.283 mm, in a kept muscle 0.640 mm
+      forearm +3.28° from its reference, -0.352 rad/s; moment about it: tissue +0.023 (bodies' lines +0.036), line muscles -0.032 N·m; estimate +0.007 N·m
+      ledger of the steps so far (J): muscles +1.4629, bones +0.0523, contact updates +0.0481 (solves' record +1.4828), kinetic 1.110e-3, viscous 0.0084, numerical +0.0541, residual +2.7e-2
+t 0.140: q 19.08° target 20.00°, moment 4.535 (line 5.026), 2 solves 44 its, tissue kinetic 7.648e-4 J; deepest in bone 0.283 mm, in a kept muscle 0.744 mm
+      forearm +3.16° from its reference, -0.452 rad/s; moment about it: tissue +0.015 (bodies' lines +0.040), line muscles -0.060 N·m; estimate +0.006 N·m
+      ledger of the steps so far (J): muscles +1.4280, bones +0.0414, contact updates +0.0481 (solves' record +1.4968), kinetic 7.648e-4, viscous 0.0086, numerical +0.0557, residual +2.6e-2
+t 0.145: q 19.23° target 20.00°, moment 4.236 (line 4.675), 2 solves 67 its, tissue kinetic 7.583e-4 J; deepest in bone 0.255 mm, in a kept muscle 0.691 mm
+      forearm +3.02° from its reference, -0.553 rad/s; moment about it: tissue +0.007 (bodies' lines +0.044), line muscles -0.085 N·m; estimate +0.003 N·m
+      ledger of the steps so far (J): muscles +1.3909, bones +0.0305, contact updates +0.0481 (solves' record +1.5142), kinetic 7.583e-4, viscous 0.0089, numerical +0.0578, residual +2.6e-2
+t 0.150: q 19.38° target 20.00°, moment 3.959 (line 4.357), 1 solves 22 its, tissue kinetic 1.096e-3 J; deepest in bone 0.223 mm, in a kept muscle 0.676 mm
+      forearm +2.85° from its reference, -0.652 rad/s; moment about it: tissue +0.000 (bodies' lines +0.048), line muscles -0.107 N·m; estimate -0.000 N·m
+      ledger of the steps so far (J): muscles +1.3526, bones +0.0199, contact updates +0.0481 (solves' record +1.5134), kinetic 1.096e-3, viscous 0.0091, numerical +0.0589, residual +2.5e-2
+t 0.155: q 19.53° target 20.00°, moment 3.730 (line 4.068), 1 solves 19 its, tissue kinetic 1.842e-3 J; deepest in bone 0.337 mm, in a kept muscle 0.685 mm
+      forearm +2.65° from its reference, -0.742 rad/s; moment about it: tissue +0.001 (bodies' lines +0.053), line muscles -0.127 N·m; estimate -0.004 N·m
+      ledger of the steps so far (J): muscles +1.3151, bones +0.0097, contact updates +0.0481 (solves' record +1.5172), kinetic 1.842e-3, viscous 0.0096, numerical +0.0608, residual +2.3e-2
+t 0.160: q 19.69° target 20.00°, moment 3.544 (line 3.801), 1 solves 25 its, tissue kinetic 2.142e-3 J; deepest in bone 0.380 mm, in a kept muscle 0.645 mm
+      forearm +2.42° from its reference, -0.818 rad/s; moment about it: tissue +0.008 (bodies' lines +0.059), line muscles -0.144 N·m; estimate -0.008 N·m
+      ledger of the steps so far (J): muscles +1.2785, bones +0.0000, contact updates +0.0481 (solves' record +1.5164), kinetic 2.142e-3, viscous 0.0099, numerical +0.0629, residual +2.2e-2
+t 0.165: q 19.84° target 20.00°, moment 3.208 (line 3.485), 1 solves 35 its, tissue kinetic 1.816e-3 J; deepest in bone 0.173 mm, in a kept muscle 0.688 mm
+      forearm +2.18° from its reference, -0.877 rad/s; moment about it: tissue +0.010 (bodies' lines +0.064), line muscles -0.158 N·m; estimate -0.011 N·m
+      ledger of the steps so far (J): muscles +1.2497, bones -0.0093, contact updates +0.0601 (solves' record +1.5296), kinetic 1.816e-3, viscous 0.0102, numerical +0.0673, residual +2.1e-2
+t 0.170: q 20.00° target 20.00°, moment 2.874 (line 3.155), 1 solves 26 its, tissue kinetic 1.630e-3 J; deepest in bone 0.164 mm, in a kept muscle 0.631 mm
+      forearm +1.92° from its reference, -0.921 rad/s; moment about it: tissue +0.008 (bodies' lines +0.069), line muscles -0.169 N·m; estimate -0.015 N·m
+      ledger of the steps so far (J): muscles +1.2199, bones -0.0175, contact updates +0.0601 (solves' record +1.5284), kinetic 1.630e-3, viscous 0.0105, numerical +0.0693, residual +2.0e-2
+t 0.175: q 20.15° target 20.00°, moment 2.589 (line 2.838), 1 solves 22 its, tissue kinetic 1.763e-3 J; deepest in bone 0.232 mm, in a kept muscle 0.645 mm
+      forearm +1.65° from its reference, -0.953 rad/s; moment about it: tissue +0.005 (bodies' lines +0.074), line muscles -0.177 N·m; estimate -0.018 N·m
+      ledger of the steps so far (J): muscles +1.1926, bones -0.0244, contact updates +0.0601 (solves' record +1.5272), kinetic 1.763e-3, viscous 0.0107, numerical +0.0712, residual +1.9e-2
+t 0.180: q 20.30° target 20.00°, moment 2.288 (line 2.547), 1 solves 18 its, tissue kinetic 2.099e-3 J; deepest in bone 0.262 mm, in a kept muscle 0.759 mm
+      forearm +1.37° from its reference, -0.975 rad/s; moment about it: tissue +0.001 (bodies' lines +0.077), line muscles -0.183 N·m; estimate -0.022 N·m
+      ledger of the steps so far (J): muscles +1.1691, bones -0.0303, contact updates +0.0601 (solves' record +1.5259), kinetic 2.099e-3, viscous 0.0109, numerical +0.0733, residual +1.9e-2
+t 0.185: q 20.44° target 20.00°, moment 2.057 (line 2.290), 1 solves 22 its, tissue kinetic 2.267e-3 J; deepest in bone 0.369 mm, in a kept muscle 0.781 mm
+      forearm +1.09° from its reference, -0.985 rad/s; moment about it: tissue -0.001 (bodies' lines +0.080), line muscles -0.185 N·m; estimate -0.027 N·m
+      ledger of the steps so far (J): muscles +1.1470, bones -0.0352, contact updates +0.0601 (solves' record +1.5243), kinetic 2.267e-3, viscous 0.0111, numerical +0.0764, residual +1.8e-2
+t 0.190: q 20.57° target 20.00°, moment 1.858 (line 2.099), 1 solves 28 its, tissue kinetic 1.796e-3 J; deepest in bone 0.343 mm, in a kept muscle 0.826 mm
+      forearm +0.81° from its reference, -0.982 rad/s; moment about it: tissue +0.001 (bodies' lines +0.082), line muscles -0.183 N·m; estimate -0.031 N·m
+      ledger of the steps so far (J): muscles +1.1254, bones -0.0393, contact updates +0.0601 (solves' record +1.5223), kinetic 1.796e-3, viscous 0.0112, numerical +0.0789, residual +1.8e-2
+t 0.195: q 20.68° target 20.00°, moment 1.692 (line 1.973), 1 solves 20 its, tissue kinetic 1.112e-3 J; deepest in bone 0.348 mm, in a kept muscle 0.853 mm
+      forearm +0.53° from its reference, -0.965 rad/s; moment about it: tissue +0.002 (bodies' lines +0.083), line muscles -0.177 N·m; estimate -0.035 N·m
+      ledger of the steps so far (J): muscles +1.1039, bones -0.0426, contact updates +0.0601 (solves' record +1.5207), kinetic 1.112e-3, viscous 0.0113, numerical +0.0816, residual +1.7e-2
+t 0.200: q 20.79° target 20.00°, moment 1.547 (line 1.912), 1 solves 16 its, tissue kinetic 4.797e-4 J; deepest in bone 0.327 mm, in a kept muscle 0.692 mm
+      forearm +0.25° from its reference, -0.937 rad/s; moment about it: tissue -0.001 (bodies' lines +0.084), line muscles -0.168 N·m; estimate -0.039 N·m
+      ledger of the steps so far (J): muscles +1.0820, bones -0.0453, contact updates +0.0601 (solves' record +1.5187), kinetic 4.797e-4, viscous 0.0114, numerical +0.0850, residual +1.7e-2
+t 0.205: q 20.88° target 20.00°, moment 1.461 (line 1.907), 1 solves 55 its, tissue kinetic 3.666e-4 J; deepest in bone 0.327 mm, in a kept muscle 0.578 mm
+      forearm -0.01° from its reference, -0.902 rad/s; moment about it: tissue -0.006 (bodies' lines +0.085), line muscles -0.154 N·m; estimate -0.042 N·m
+      ledger of the steps so far (J): muscles +1.0590, bones -0.0475, contact updates +0.0601 (solves' record +1.5167), kinetic 3.666e-4, viscous 0.0115, numerical +0.0874, residual +1.6e-2
+t 0.210: q 20.95° target 20.00°, moment 1.419 (line 1.893), 1 solves 10 its, tissue kinetic 5.582e-4 J; deepest in bone 0.324 mm, in a kept muscle 0.621 mm
+      forearm -0.26° from its reference, -0.856 rad/s; moment about it: tissue -0.005 (bodies' lines +0.084), line muscles -0.137 N·m; estimate -0.046 N·m
+      ledger of the steps so far (J): muscles +1.0362, bones -0.0493, contact updates +0.0601 (solves' record +1.5154), kinetic 5.582e-4, viscous 0.0115, numerical +0.0892, residual +1.6e-2
+t 0.215: q 21.02° target 20.00°, moment 1.410 (line 1.873), 1 solves 18 its, tissue kinetic 6.947e-4 J; deepest in bone 0.315 mm, in a kept muscle 0.680 mm
+      forearm -0.50° from its reference, -0.794 rad/s; moment about it: tissue +0.003 (bodies' lines +0.082), line muscles -0.116 N·m; estimate -0.050 N·m
+      ledger of the steps so far (J): muscles +1.0139, bones -0.0507, contact updates +0.0601 (solves' record +1.5144), kinetic 6.947e-4, viscous 0.0116, numerical +0.0910, residual +1.6e-2
+t 0.220: q 21.06° target 20.01°, moment 1.470 (line 1.959), 1 solves 12 its, tissue kinetic 5.454e-4 J; deepest in bone 0.301 mm, in a kept muscle 0.674 mm
+      forearm -0.72° from its reference, -0.716 rad/s; moment about it: tissue +0.014 (bodies' lines +0.078), line muscles -0.096 N·m; estimate -0.052 N·m
+      ledger of the steps so far (J): muscles +1.0006, bones -0.0518, contact updates +0.0601 (solves' record +1.5132), kinetic 5.454e-4, viscous 0.0116, numerical +0.0929, residual +1.6e-2
+t 0.225: q 21.09° target 20.01°, moment 1.564 (line 2.132), 1 solves 18 its, tissue kinetic 3.857e-4 J; deepest in bone 0.291 mm, in a kept muscle 0.680 mm
+      forearm -0.91° from its reference, -0.631 rad/s; moment about it: tissue +0.021 (bodies' lines +0.074), line muscles -0.079 N·m; estimate -0.053 N·m
+      ledger of the steps so far (J): muscles +0.9989, bones -0.0525, contact updates +0.0601 (solves' record +1.5120), kinetic 3.857e-4, viscous 0.0117, numerical +0.0942, residual +1.6e-2
+t 0.230: q 21.11° target 20.02°, moment 1.669 (line 2.377), 1 solves 15 its, tissue kinetic 9.323e-4 J; deepest in bone 0.291 mm, in a kept muscle 0.703 mm
+      forearm -1.08° from its reference, -0.550 rad/s; moment about it: tissue +0.022 (bodies' lines +0.070), line muscles -0.062 N·m; estimate -0.053 N·m
+      ledger of the steps so far (J): muscles +1.0073, bones -0.0529, contact updates +0.0599 (solves' record +1.5110), kinetic 9.323e-4, viscous 0.0117, numerical +0.0972, residual +1.6e-2
+t 0.235: q 21.12° target 20.04°, moment 1.761 (line 2.685), 1 solves 13 its, tissue kinetic 1.341e-3 J; deepest in bone 0.305 mm, in a kept muscle 0.738 mm
+      forearm -1.23° from its reference, -0.478 rad/s; moment about it: tissue +0.018 (bodies' lines +0.066), line muscles -0.046 N·m; estimate -0.053 N·m
+      ledger of the steps so far (J): muscles +1.0226, bones -0.0530, contact updates +0.0599 (solves' record +1.5102), kinetic 1.341e-3, viscous 0.0117, numerical +0.0988, residual +1.6e-2
+t 0.240: q 21.11° target 20.05°, moment 1.886 (line 3.053), 1 solves 15 its, tissue kinetic 1.379e-3 J; deepest in bone 0.279 mm, in a kept muscle 0.754 mm
+      forearm -1.35° from its reference, -0.415 rad/s; moment about it: tissue +0.016 (bodies' lines +0.062), line muscles -0.030 N·m; estimate -0.052 N·m
+      ledger of the steps so far (J): muscles +1.0443, bones -0.0527, contact updates +0.0599 (solves' record +1.5098), kinetic 1.379e-3, viscous 0.0118, numerical +0.0998, residual +1.6e-2
+t 0.245: q 21.09° target 20.08°, moment 2.087 (line 3.477), 2 solves 35 its, tissue kinetic 8.737e-4 J; deepest in bone 0.250 mm, in a kept muscle 0.762 mm
+      forearm -1.46° from its reference, -0.357 rad/s; moment about it: tissue +0.020 (bodies' lines +0.058), line muscles -0.014 N·m; estimate -0.052 N·m
+      ledger of the steps so far (J): muscles +1.0719, bones -0.0520, contact updates +0.0599 (solves' record +1.5085), kinetic 8.737e-4, viscous 0.0119, numerical +0.1019, residual +1.7e-2
+t 0.250: q 21.06° target 20.10°, moment 2.308 (line 3.955), 2 solves 57 its, tissue kinetic 3.325e-4 J; deepest in bone 0.243 mm, in a kept muscle 0.739 mm
+      forearm -1.56° from its reference, -0.301 rad/s; moment about it: tissue +0.022 (bodies' lines +0.055), line muscles +0.006 N·m; estimate -0.051 N·m
+      ledger of the steps so far (J): muscles +1.1068, bones -0.0509, contact updates +0.0599 (solves' record +1.5072), kinetic 3.325e-4, viscous 0.0120, numerical +0.1037, residual +1.7e-2
+t 0.255: q 21.02° target 20.14°, moment 2.586 (line 4.472), 2 solves 17 its, tissue kinetic 8.310e-4 J; deepest in bone 0.240 mm, in a kept muscle 0.718 mm
+      forearm -1.64° from its reference, -0.247 rad/s; moment about it: tissue +0.026 (bodies' lines +0.052), line muscles +0.032 N·m; estimate -0.049 N·m
+      ledger of the steps so far (J): muscles +1.1493, bones -0.0492, contact updates +0.0599 (solves' record +1.5062), kinetic 8.310e-4, viscous 0.0121, numerical +0.1050, residual +1.8e-2
+t 0.260: q 20.98° target 20.18°, moment 2.908 (line 5.020), 2 solves 25 its, tissue kinetic 1.064e-3 J; deepest in bone 0.244 mm, in a kept muscle 0.700 mm
+      forearm -1.70° from its reference, -0.185 rad/s; moment about it: tissue +0.034 (bodies' lines +0.050), line muscles +0.062 N·m; estimate -0.047 N·m
+      ledger of the steps so far (J): muscles +1.1985, bones -0.0471, contact updates +0.0599 (solves' record +1.5053), kinetic 1.064e-3, viscous 0.0122, numerical +0.1062, residual +1.9e-2
+t 0.265: q 20.93° target 20.22°, moment 3.206 (line 5.588), 2 solves 42 its, tissue kinetic 9.203e-4 J; deepest in bone 0.258 mm, in a kept muscle 0.684 mm
+      forearm -1.74° from its reference, -0.117 rad/s; moment about it: tissue +0.036 (bodies' lines +0.047), line muscles +0.096 N·m; estimate -0.045 N·m
+      ledger of the steps so far (J): muscles +1.2545, bones -0.0445, contact updates +0.0599 (solves' record +1.5046), kinetic 9.203e-4, viscous 0.0124, numerical +0.1071, residual +1.9e-2
+t 0.270: q 20.88° target 20.28°, moment 3.483 (line 6.167), 2 solves 25 its, tissue kinetic 9.078e-4 J; deepest in bone 0.262 mm, in a kept muscle 0.666 mm
+      forearm -1.76° from its reference, -0.045 rad/s; moment about it: tissue +0.033 (bodies' lines +0.045), line muscles +0.132 N·m; estimate -0.042 N·m
+      ledger of the steps so far (J): muscles +1.3171, bones -0.0416, contact updates +0.0599 (solves' record +1.5040), kinetic 9.078e-4, viscous 0.0126, numerical +0.1080, residual +2.0e-2
+t 0.275: q 20.83° target 20.34°, moment 3.801 (line 6.751), 2 solves 49 its, tissue kinetic 8.937e-4 J; deepest in bone 0.258 mm, in a kept muscle 0.642 mm
+      forearm -1.77° from its reference, +0.031 rad/s; moment about it: tissue +0.034 (bodies' lines +0.042), line muscles +0.169 N·m; estimate -0.040 N·m
+      ledger of the steps so far (J): muscles +1.3864, bones -0.0383, contact updates +0.0599 (solves' record +1.5035), kinetic 8.937e-4, viscous 0.0129, numerical +0.1088, residual +2.1e-2
+t 0.280: q 20.78° target 20.41°, moment 4.101 (line 7.331), 2 solves 40 its, tissue kinetic 7.191e-4 J; deepest in bone 0.243 mm, in a kept muscle 0.698 mm
+      forearm -1.75° from its reference, +0.114 rad/s; moment about it: tissue +0.035 (bodies' lines +0.039), line muscles +0.208 N·m; estimate -0.037 N·m
+      ledger of the steps so far (J): muscles +1.4615, bones -0.0349, contact updates +0.0599 (solves' record +1.5032), kinetic 7.191e-4, viscous 0.0131, numerical +0.1093, residual +2.2e-2
+t 0.285: q 20.73° target 20.48°, moment 4.429 (line 7.899), 2 solves 26 its, tissue kinetic 4.450e-4 J; deepest in bone 0.267 mm, in a kept muscle 0.627 mm
+      forearm -1.70° from its reference, +0.202 rad/s; moment about it: tissue +0.037 (bodies' lines +0.036), line muscles +0.246 N·m; estimate -0.035 N·m
+      ledger of the steps so far (J): muscles +1.5420, bones -0.0316, contact updates +0.0599 (solves' record +1.5031), kinetic 4.450e-4, viscous 0.0133, numerical +0.1096, residual +2.3e-2
+t 0.290: q 20.70° target 20.57°, moment 4.775 (line 8.446), 2 solves 21 its, tissue kinetic 4.204e-4 J; deepest in bone 0.303 mm, in a kept muscle 0.613 mm
+      forearm -1.63° from its reference, +0.295 rad/s; moment about it: tissue +0.042 (bodies' lines +0.033), line muscles +0.283 N·m; estimate -0.032 N·m
+      ledger of the steps so far (J): muscles +1.6270, bones -0.0285, contact updates +0.0599 (solves' record +1.5030), kinetic 4.204e-4, viscous 0.0135, numerical +0.1097, residual +2.3e-2
+t 0.295: q 20.66° target 20.67°, moment 5.143 (line 8.964), 2 solves 22 its, tissue kinetic 4.784e-4 J; deepest in bone 0.336 mm, in a kept muscle 0.604 mm
+      forearm -1.53° from its reference, +0.392 rad/s; moment about it: tissue +0.050 (bodies' lines +0.030), line muscles +0.317 N·m; estimate -0.029 N·m
+      ledger of the steps so far (J): muscles +1.7159, bones -0.0258, contact updates +0.0599 (solves' record +1.5029), kinetic 4.784e-4, viscous 0.0137, numerical +0.1099, residual +2.4e-2
+t 0.300: q 20.64° target 20.77°, moment 5.504 (line 9.443), 2 solves 40 its, tissue kinetic 4.008e-4 J; deepest in bone 0.366 mm, in a kept muscle 0.602 mm
+      forearm -1.41° from its reference, +0.491 rad/s; moment about it: tissue +0.058 (bodies' lines +0.027), line muscles +0.348 N·m; estimate -0.025 N·m
+      ledger of the steps so far (J): muscles +1.8078, bones -0.0240, contact updates +0.0599 (solves' record +1.5027), kinetic 4.008e-4, viscous 0.0139, numerical +0.1103, residual +2.6e-2
+t 0.305: q 20.64° target 20.88°, moment 5.839 (line 9.873), 2 solves 49 its, tissue kinetic 3.320e-4 J; deepest in bone 0.395 mm, in a kept muscle 0.683 mm
+      forearm -1.25° from its reference, +0.588 rad/s; moment about it: tissue +0.066 (bodies' lines +0.024), line muscles +0.374 N·m; estimate -0.020 N·m
+      ledger of the steps so far (J): muscles +1.9013, bones -0.0234, contact updates +0.0599 (solves' record +1.5026), kinetic 3.320e-4, viscous 0.0141, numerical +0.1106, residual +2.7e-2
+t 0.310: q 20.64° target 21.01°, moment 6.340 (line 10.245), 2 solves 28 its, tissue kinetic 5.497e-4 J; deepest in bone 0.225 mm, in a kept muscle 0.547 mm
+      forearm -1.07° from its reference, +0.671 rad/s; moment about it: tissue +0.069 (bodies' lines +0.020), line muscles +0.394 N·m; estimate -0.015 N·m
+      ledger of the steps so far (J): muscles +1.9865, bones -0.0244, contact updates +0.0757 (solves' record +1.5191), kinetic 5.497e-4, viscous 0.0143, numerical +0.1155, residual +2.9e-2
+t 0.315: q 20.67° target 21.14°, moment 6.536 (line 10.548), 1 solves 10 its, tissue kinetic 3.482e-4 J; deepest in bone 0.257 mm, in a kept muscle 0.540 mm
+      forearm -0.87° from its reference, +0.738 rad/s; moment about it: tissue +0.068 (bodies' lines +0.017), line muscles +0.408 N·m; estimate -0.010 N·m
+      ledger of the steps so far (J): muscles +2.0768, bones -0.0276, contact updates +0.0757 (solves' record +1.5190), kinetic 3.482e-4, viscous 0.0144, numerical +0.1157, residual +3.0e-2
+t 0.320: q 20.72° target 21.29°, moment 6.734 (line 10.782), 1 solves 18 its, tissue kinetic 3.308e-4 J; deepest in bone 0.274 mm, in a kept muscle 0.535 mm
+      forearm -0.65° from its reference, +0.792 rad/s; moment about it: tissue +0.067 (bodies' lines +0.013), line muscles +0.416 N·m; estimate -0.005 N·m
+      ledger of the steps so far (J): muscles +2.1657, bones -0.0331, contact updates +0.0757 (solves' record +1.5189), kinetic 3.308e-4, viscous 0.0146, numerical +0.1160, residual +3.1e-2
+t 0.325: q 20.78° target 21.44°, moment 6.940 (line 10.951), 1 solves 38 its, tissue kinetic 3.115e-4 J; deepest in bone 0.291 mm, in a kept muscle 0.544 mm
+      forearm -0.41° from its reference, +0.830 rad/s; moment about it: tissue +0.065 (bodies' lines +0.009), line muscles +0.419 N·m; estimate -0.001 N·m
+      ledger of the steps so far (J): muscles +2.2534, bones -0.0414, contact updates +0.0757 (solves' record +1.5190), kinetic 3.115e-4, viscous 0.0147, numerical +0.1164, residual +3.2e-2
+t 0.330: q 20.87° target 21.61°, moment 7.127 (line 11.055), 1 solves 31 its, tissue kinetic 3.065e-4 J; deepest in bone 0.304 mm, in a kept muscle 0.553 mm
+      forearm -0.17° from its reference, +0.851 rad/s; moment about it: tissue +0.065 (bodies' lines +0.005), line muscles +0.417 N·m; estimate +0.004 N·m
+      ledger of the steps so far (J): muscles +2.3383, bones -0.0526, contact updates +0.0757 (solves' record +1.5190), kinetic 3.065e-4, viscous 0.0148, numerical +0.1168, residual +3.3e-2
+t 0.335: q 20.99° target 21.79°, moment 7.283 (line 11.096), 1 solves 33 its, tissue kinetic 3.067e-4 J; deepest in bone 0.308 mm, in a kept muscle 0.569 mm
+      forearm +0.07° from its reference, +0.857 rad/s; moment about it: tissue +0.065 (bodies' lines +0.001), line muscles +0.410 N·m; estimate +0.008 N·m
+      ledger of the steps so far (J): muscles +2.4193, bones -0.0670, contact updates +0.0757 (solves' record +1.5189), kinetic 3.067e-4, viscous 0.0148, numerical +0.1172, residual +3.4e-2
+t 0.340: q 21.13° target 21.98°, moment 7.401 (line 11.076), 1 solves 39 its, tissue kinetic 4.400e-4 J; deepest in bone 0.314 mm, in a kept muscle 0.584 mm
+      forearm +0.32° from its reference, +0.848 rad/s; moment about it: tissue +0.064 (bodies' lines -0.003), line muscles +0.398 N·m; estimate +0.013 N·m
+      ledger of the steps so far (J): muscles +2.4959, bones -0.0849, contact updates +0.0757 (solves' record +1.5639), kinetic 4.400e-4, viscous 0.0149, numerical +0.1178, residual +3.4e-2
+t 0.345: q 21.30° target 22.18°, moment 7.490 (line 10.997), 1 solves 8 its, tissue kinetic 5.212e-4 J; deepest in bone 0.324 mm, in a kept muscle 0.593 mm
+      forearm +0.56° from its reference, +0.824 rad/s; moment about it: tissue +0.063 (bodies' lines -0.007), line muscles +0.383 N·m; estimate +0.017 N·m
+      ledger of the steps so far (J): muscles +2.5671, bones -0.1064, contact updates +0.0757 (solves' record +1.5645), kinetic 5.212e-4, viscous 0.0150, numerical +0.1184, residual +3.4e-2
+t 0.350: q 21.49° target 22.40°, moment 7.549 (line 10.864), 1 solves 18 its, tissue kinetic 5.906e-4 J; deepest in bone 0.332 mm, in a kept muscle 0.617 mm
+      forearm +0.79° from its reference, +0.788 rad/s; moment about it: tissue +0.062 (bodies' lines -0.012), line muscles +0.365 N·m; estimate +0.021 N·m
+      ledger of the steps so far (J): muscles +2.6331, bones -0.1315, contact updates +0.0757 (solves' record +1.5770), kinetic 5.906e-4, viscous 0.0150, numerical +0.1190, residual +3.5e-2
+t 0.355: q 21.71° target 22.62°, moment 7.578 (line 10.682), 1 solves 16 its, tissue kinetic 6.294e-4 J; deepest in bone 0.334 mm, in a kept muscle 0.586 mm
+      forearm +1.01° from its reference, +0.741 rad/s; moment about it: tissue +0.061 (bodies' lines -0.016), line muscles +0.347 N·m; estimate +0.026 N·m
+      ledger of the steps so far (J): muscles +2.6931, bones -0.1601, contact updates +0.0757 (solves' record +1.5769), kinetic 6.294e-4, viscous 0.0150, numerical +0.1195, residual +3.5e-2
+t 0.360: q 21.95° target 22.86°, moment 7.576 (line 10.457), 1 solves 4 its, tissue kinetic 6.174e-4 J; deepest in bone 0.330 mm, in a kept muscle 0.576 mm
+      forearm +1.22° from its reference, +0.687 rad/s; moment about it: tissue +0.060 (bodies' lines -0.019), line muscles +0.328 N·m; estimate +0.030 N·m
+      ledger of the steps so far (J): muscles +2.7465, bones -0.1923, contact updates +0.0757 (solves' record +1.5770), kinetic 6.174e-4, viscous 0.0151, numerical +0.1202, residual +3.5e-2
+t 0.365: q 22.22° target 23.11°, moment 7.534 (line 10.194), 1 solves 13 its, tissue kinetic 5.702e-4 J; deepest in bone 0.320 mm, in a kept muscle 0.573 mm
+      forearm +1.41° from its reference, +0.626 rad/s; moment about it: tissue +0.056 (bodies' lines -0.022), line muscles +0.307 N·m; estimate +0.034 N·m
+      ledger of the steps so far (J): muscles +2.7934, bones -0.2278, contact updates +0.0757 (solves' record +1.5774), kinetic 5.702e-4, viscous 0.0151, numerical +0.1208, residual +3.6e-2
+t 0.370: q 22.52° target 23.37°, moment 7.458 (line 9.901), 1 solves 36 its, tissue kinetic 5.632e-4 J; deepest in bone 0.303 mm, in a kept muscle 0.588 mm
+      forearm +1.58° from its reference, +0.556 rad/s; moment about it: tissue +0.051 (bodies' lines -0.023), line muscles +0.285 N·m; estimate +0.037 N·m
+      ledger of the steps so far (J): muscles +2.8339, bones -0.2663, contact updates +0.0757 (solves' record +1.5844), kinetic 5.632e-4, viscous 0.0151, numerical +0.1214, residual +3.6e-2
+t 0.375: q 22.84° target 23.65°, moment 7.355 (line 9.583), 1 solves 13 its, tissue kinetic 5.405e-4 J; deepest in bone 0.280 mm, in a kept muscle 0.553 mm
+      forearm +1.73° from its reference, +0.480 rad/s; moment about it: tissue +0.045 (bodies' lines -0.024), line muscles +0.263 N·m; estimate +0.040 N·m
+      ledger of the steps so far (J): muscles +2.8678, bones -0.3075, contact updates +0.0757 (solves' record +1.5845), kinetic 5.405e-4, viscous 0.0151, numerical +0.1219, residual +3.6e-2
+t 0.380: q 23.19° target 23.93°, moment 7.224 (line 9.250), 2 solves 14 its, tissue kinetic 5.975e-4 J; deepest in bone 0.253 mm, in a kept muscle 0.611 mm
+      forearm +1.85° from its reference, +0.399 rad/s; moment about it: tissue +0.038 (bodies' lines -0.024), line muscles +0.240 N·m; estimate +0.042 N·m
+      ledger of the steps so far (J): muscles +2.8967, bones -0.3514, contact updates +0.0757 (solves' record +1.5910), kinetic 5.975e-4, viscous 0.0151, numerical +0.1221, residual +3.6e-2
+t 0.385: q 23.55° target 24.23°, moment 7.076 (line 8.906), 2 solves 42 its, tissue kinetic 6.741e-4 J; deepest in bone 0.222 mm, in a kept muscle 0.599 mm
+      forearm +1.95° from its reference, +0.314 rad/s; moment about it: tissue +0.033 (bodies' lines -0.024), line muscles +0.217 N·m; estimate +0.044 N·m
+      ledger of the steps so far (J): muscles +2.9194, bones -0.3972, contact updates +0.0757 (solves' record +1.5966), kinetic 6.741e-4, viscous 0.0151, numerical +0.1223, residual +3.6e-2
+t 0.390: q 23.94° target 24.55°, moment 6.904 (line 8.557), 2 solves 35 its, tissue kinetic 7.987e-4 J; deepest in bone 0.187 mm, in a kept muscle 0.614 mm
+      forearm +2.03° from its reference, +0.226 rad/s; moment about it: tissue +0.027 (bodies' lines -0.023), line muscles +0.192 N·m; estimate +0.045 N·m
+      ledger of the steps so far (J): muscles +2.9364, bones -0.4445, contact updates +0.0757 (solves' record +1.6017), kinetic 7.987e-4, viscous 0.0151, numerical +0.1224, residual +3.5e-2
+t 0.395: q 24.35° target 24.87°, moment 6.723 (line 8.213), 2 solves 34 its, tissue kinetic 9.720e-4 J; deepest in bone 0.161 mm, in a kept muscle 0.626 mm
+      forearm +2.08° from its reference, +0.136 rad/s; moment about it: tissue +0.022 (bodies' lines -0.022), line muscles +0.167 N·m; estimate +0.045 N·m
+      ledger of the steps so far (J): muscles +2.9483, bones -0.4929, contact updates +0.0757 (solves' record +1.6062), kinetic 9.720e-4, viscous 0.0152, numerical +0.1226, residual +3.5e-2
+t 0.400: q 24.77° target 25.21°, moment 6.535 (line 7.881), 2 solves 47 its, tissue kinetic 1.120e-3 J; deepest in bone 0.170 mm, in a kept muscle 0.637 mm
+      forearm +2.11° from its reference, +0.045 rad/s; moment about it: tissue +0.017 (bodies' lines -0.021), line muscles +0.143 N·m; estimate +0.045 N·m
+      ledger of the steps so far (J): muscles +2.9557, bones -0.5421, contact updates +0.0757 (solves' record +1.6105), kinetic 1.120e-3, viscous 0.0152, numerical +0.1228, residual +3.5e-2
+t 0.405: q 25.21° target 25.56°, moment 6.343 (line 7.568), 2 solves 32 its, tissue kinetic 1.269e-3 J; deepest in bone 0.167 mm, in a kept muscle 0.651 mm
+      forearm +2.11° from its reference, -0.044 rad/s; moment about it: tissue +0.014 (bodies' lines -0.020), line muscles +0.121 N·m; estimate +0.045 N·m
+      ledger of the steps so far (J): muscles +2.9595, bones -0.5917, contact updates +0.0757 (solves' record +1.6144), kinetic 1.269e-3, viscous 0.0152, numerical +0.1233, residual +3.5e-2
+t 0.410: q 25.67° target 25.93°, moment 6.131 (line 7.286), 1 solves 11 its, tissue kinetic 1.211e-3 J; deepest in bone 0.178 mm, in a kept muscle 0.759 mm
+      forearm +2.08° from its reference, -0.129 rad/s; moment about it: tissue +0.009 (bodies' lines -0.019), line muscles +0.102 N·m; estimate +0.044 N·m
+      ledger of the steps so far (J): muscles +2.9603, bones -0.6414, contact updates +0.0757 (solves' record +1.6142), kinetic 1.211e-3, viscous 0.0153, numerical +0.1237, residual +3.4e-2
+t 0.415: q 26.14° target 26.31°, moment 5.935 (line 7.038), 1 solves 18 its, tissue kinetic 1.215e-3 J; deepest in bone 0.191 mm, in a kept muscle 0.692 mm
+      forearm +2.03° from its reference, -0.207 rad/s; moment about it: tissue +0.006 (bodies' lines -0.018), line muscles +0.086 N·m; estimate +0.043 N·m
+      ledger of the steps so far (J): muscles +2.9604, bones -0.6908, contact updates +0.0757 (solves' record +1.6139), kinetic 1.215e-3, viscous 0.0153, numerical +0.1243, residual +3.4e-2
+t 0.420: q 26.62° target 26.70°, moment 5.744 (line 6.829), 1 solves 8 its, tissue kinetic 1.183e-3 J; deepest in bone 0.206 mm, in a kept muscle 0.712 mm
+      forearm +1.96° from its reference, -0.276 rad/s; moment about it: tissue +0.003 (bodies' lines -0.018), line muscles +0.074 N·m; estimate +0.041 N·m
+      ledger of the steps so far (J): muscles +2.9611, bones -0.7398, contact updates +0.0757 (solves' record +1.6135), kinetic 1.183e-3, viscous 0.0154, numerical +0.1247, residual +3.4e-2
+t 0.425: q 27.11° target 27.10°, moment 5.573 (line 6.664), 1 solves 4 its, tissue kinetic 1.203e-3 J; deepest in bone 0.223 mm, in a kept muscle 0.739 mm
+      forearm +1.88° from its reference, -0.336 rad/s; moment about it: tissue -0.001 (bodies' lines -0.017), line muscles +0.066 N·m; estimate +0.040 N·m
+      ledger of the steps so far (J): muscles +2.9632, bones -0.7881, contact updates +0.0757 (solves' record +1.6133), kinetic 1.203e-3, viscous 0.0154, numerical +0.1254, residual +3.3e-2
+t 0.430: q 27.60° target 27.52°, moment 5.399 (line 6.548), 1 solves 6 its, tissue kinetic 1.219e-3 J; deepest in bone 0.226 mm, in a kept muscle 0.781 mm
+      forearm +1.77° from its reference, -0.385 rad/s; moment about it: tissue -0.005 (bodies' lines -0.018), line muscles +0.061 N·m; estimate +0.038 N·m
+      ledger of the steps so far (J): muscles +2.9682, bones -0.8356, contact updates +0.0757 (solves' record +1.6170), kinetic 1.219e-3, viscous 0.0155, numerical +0.1263, residual +3.2e-2
+t 0.435: q 28.10° target 27.95°, moment 5.268 (line 6.485), 1 solves 31 its, tissue kinetic 1.257e-3 J; deepest in bone 0.238 mm, in a kept muscle 0.802 mm
+      forearm +1.66° from its reference, -0.421 rad/s; moment about it: tissue -0.008 (bodies' lines -0.019), line muscles +0.061 N·m; estimate +0.036 N·m
+      ledger of the steps so far (J): muscles +2.9774, bones -0.8824, contact updates +0.0757 (solves' record +1.6168), kinetic 1.257e-3, viscous 0.0156, numerical +0.1274, residual +3.2e-2
+t 0.440: q 28.61° target 28.39°, moment 5.163 (line 6.478), 1 solves 6 its, tissue kinetic 1.289e-3 J; deepest in bone 0.251 mm, in a kept muscle 0.818 mm
+      forearm +1.53° from its reference, -0.445 rad/s; moment about it: tissue -0.009 (bodies' lines -0.020), line muscles +0.064 N·m; estimate +0.034 N·m
+      ledger of the steps so far (J): muscles +2.9920, bones -0.9285, contact updates +0.0757 (solves' record +1.6236), kinetic 1.289e-3, viscous 0.0156, numerical +0.1281, residual +3.2e-2
+t 0.445: q 29.12° target 28.85°, moment 5.085 (line 6.526), 1 solves 23 its, tissue kinetic 1.305e-3 J; deepest in bone 0.250 mm, in a kept muscle 0.825 mm
+      forearm +1.40° from its reference, -0.456 rad/s; moment about it: tissue -0.011 (bodies' lines -0.023), line muscles +0.071 N·m; estimate +0.032 N·m
+      ledger of the steps so far (J): muscles +3.0120, bones -0.9741, contact updates +0.0757 (solves' record +1.6230), kinetic 1.305e-3, viscous 0.0157, numerical +0.1290, residual +3.1e-2
+t 0.450: q 29.63° target 29.32°, moment 5.044 (line 6.628), 1 solves 12 its, tissue kinetic 1.267e-3 J; deepest in bone 0.257 mm, in a kept muscle 0.828 mm
+      forearm +1.27° from its reference, -0.452 rad/s; moment about it: tissue -0.012 (bodies' lines -0.026), line muscles +0.082 N·m; estimate +0.030 N·m
+      ledger of the steps so far (J): muscles +3.0381, bones -1.0193, contact updates +0.0757 (solves' record +1.6223), kinetic 1.267e-3, viscous 0.0157, numerical +0.1299, residual +3.1e-2
+t 0.455: q 30.14° target 29.80°, moment 5.025 (line 6.782), 1 solves 18 its, tissue kinetic 1.235e-3 J; deepest in bone 0.260 mm, in a kept muscle 0.805 mm
+      forearm +1.14° from its reference, -0.435 rad/s; moment about it: tissue -0.013 (bodies' lines -0.030), line muscles +0.097 N·m; estimate +0.029 N·m
+      ledger of the steps so far (J): muscles +3.0700, bones -1.0644, contact updates +0.0757 (solves' record +1.6295), kinetic 1.235e-3, viscous 0.0157, numerical +0.1306, residual +3.1e-2
+t 0.460: q 30.66° target 30.29°, moment 5.035 (line 6.981), 1 solves 8 its, tissue kinetic 1.242e-3 J; deepest in bone 0.258 mm, in a kept muscle 0.746 mm
+      forearm +1.02° from its reference, -0.406 rad/s; moment about it: tissue -0.015 (bodies' lines -0.035), line muscles +0.116 N·m; estimate +0.028 N·m
+      ledger of the steps so far (J): muscles +3.1078, bones -1.1095, contact updates +0.0757 (solves' record +1.6290), kinetic 1.242e-3, viscous 0.0157, numerical +0.1314, residual +3.1e-2
+t 0.465: q 31.17° target 30.80°, moment 5.075 (line 7.224), 1 solves 15 its, tissue kinetic 1.247e-3 J; deepest in bone 0.260 mm, in a kept muscle 0.834 mm
+      forearm +0.91° from its reference, -0.366 rad/s; moment about it: tissue -0.017 (bodies' lines -0.041), line muscles +0.137 N·m; estimate +0.027 N·m
+      ledger of the steps so far (J): muscles +3.1515, bones -1.1548, contact updates +0.0757 (solves' record +1.6286), kinetic 1.247e-3, viscous 0.0157, numerical +0.1320, residual +3.1e-2
+t 0.470: q 31.68° target 31.32°, moment 5.136 (line 7.509), 1 solves 10 its, tissue kinetic 1.277e-3 J; deepest in bone 0.256 mm, in a kept muscle 0.824 mm
+      forearm +0.81° from its reference, -0.317 rad/s; moment about it: tissue -0.019 (bodies' lines -0.048), line muscles +0.158 N·m; estimate +0.027 N·m
+      ledger of the steps so far (J): muscles +3.2011, bones -1.2007, contact updates +0.0757 (solves' record +1.6283), kinetic 1.277e-3, viscous 0.0157, numerical +0.1327, residual +3.1e-2
+t 0.475: q 32.20° target 31.85°, moment 5.223 (line 7.830), 1 solves 6 its, tissue kinetic 1.314e-3 J; deepest in bone 0.255 mm, in a kept muscle 0.840 mm
+      forearm +0.73° from its reference, -0.262 rad/s; moment about it: tissue -0.021 (bodies' lines -0.055), line muscles +0.182 N·m; estimate +0.027 N·m
+      ledger of the steps so far (J): muscles +3.2569, bones -1.2472, contact updates +0.0757 (solves' record +1.6281), kinetic 1.314e-3, viscous 0.0157, numerical +0.1329, residual +3.1e-2
+t 0.480: q 32.71° target 32.39°, moment 5.336 (line 8.185), 1 solves 8 its, tissue kinetic 1.354e-3 J; deepest in bone 0.255 mm, in a kept muscle 0.843 mm
+      forearm +0.66° from its reference, -0.200 rad/s; moment about it: tissue -0.022 (bodies' lines -0.062), line muscles +0.207 N·m; estimate +0.028 N·m
+      ledger of the steps so far (J): muscles +3.3189, bones -1.2946, contact updates +0.0757 (solves' record +1.6279), kinetic 1.354e-3, viscous 0.0158, numerical +0.1331, residual +3.2e-2
+t 0.485: q 33.22° target 32.94°, moment 5.462 (line 8.568), 1 solves 16 its, tissue kinetic 1.430e-3 J; deepest in bone 0.251 mm, in a kept muscle 0.847 mm
+      forearm +0.61° from its reference, -0.134 rad/s; moment about it: tissue -0.023 (bodies' lines -0.069), line muscles +0.232 N·m; estimate +0.029 N·m
+      ledger of the steps so far (J): muscles +3.3874, bones -1.3431, contact updates +0.0759 (solves' record +1.6279), kinetic 1.430e-3, viscous 0.0158, numerical +0.1334, residual +3.2e-2
+t 0.490: q 33.74° target 33.51°, moment 5.611 (line 8.976), 1 solves 2 its, tissue kinetic 1.466e-3 J; deepest in bone 0.249 mm, in a kept muscle 0.854 mm
+      forearm +0.58° from its reference, -0.064 rad/s; moment about it: tissue -0.024 (bodies' lines -0.076), line muscles +0.258 N·m; estimate +0.030 N·m
+      ledger of the steps so far (J): muscles +3.4623, bones -1.3930, contact updates +0.0759 (solves' record +1.6276), kinetic 1.466e-3, viscous 0.0158, numerical +0.1338, residual +3.2e-2
+t 0.495: q 34.26° target 34.09°, moment 5.782 (line 9.403), 1 solves 7 its, tissue kinetic 1.515e-3 J; deepest in bone 0.247 mm, in a kept muscle 0.868 mm
+      forearm +0.57° from its reference, +0.006 rad/s; moment about it: tissue -0.027 (bodies' lines -0.083), line muscles +0.283 N·m; estimate +0.032 N·m
+      ledger of the steps so far (J): muscles +3.5435, bones -1.4445, contact updates +0.0759 (solves' record +1.6275), kinetic 1.515e-3, viscous 0.0159, numerical +0.1341, residual +3.2e-2
+t 0.500: q 34.78° target 34.68°, moment 5.974 (line 9.843), 1 solves 13 its, tissue kinetic 1.583e-3 J; deepest in bone 0.242 mm, in a kept muscle 0.873 mm
+      forearm +0.59° from its reference, +0.075 rad/s; moment about it: tissue -0.029 (bodies' lines -0.090), line muscles +0.309 N·m; estimate +0.034 N·m
+      ledger of the steps so far (J): muscles +3.6310, bones -1.4978, contact updates +0.0760 (solves' record +1.6274), kinetic 1.583e-3, viscous 0.0159, numerical +0.1343, residual +3.3e-2
+t 0.505: q 35.30° target 35.28°, moment 6.170 (line 10.288), 1 solves 10 its, tissue kinetic 1.625e-3 J; deepest in bone 0.232 mm, in a kept muscle 0.896 mm
+      forearm +0.62° from its reference, +0.144 rad/s; moment about it: tissue -0.030 (bodies' lines -0.097), line muscles +0.334 N·m; estimate +0.036 N·m
+      ledger of the steps so far (J): muscles +3.7247, bones -1.5533, contact updates +0.0759 (solves' record +1.6274), kinetic 1.625e-3, viscous 0.0160, numerical +0.1348, residual +3.4e-2
+t 0.510: q 35.83° target 35.89°, moment 6.381 (line 10.732), 1 solves 19 its, tissue kinetic 1.714e-3 J; deepest in bone 0.229 mm, in a kept muscle 0.954 mm
+      forearm +0.67° from its reference, +0.210 rad/s; moment about it: tissue -0.032 (bodies' lines -0.105), line muscles +0.358 N·m; estimate +0.039 N·m
+      ledger of the steps so far (J): muscles +3.8236, bones -1.6111, contact updates +0.0759 (solves' record +1.6275), kinetic 1.714e-3, viscous 0.0160, numerical +0.1353, residual +3.5e-2
+t 0.515: q 36.37° target 36.51°, moment 6.609 (line 11.169), 1 solves 24 its, tissue kinetic 1.872e-3 J; deepest in bone 0.224 mm, in a kept muscle 0.970 mm
+      forearm +0.74° from its reference, +0.272 rad/s; moment about it: tissue -0.034 (bodies' lines -0.113), line muscles +0.381 N·m; estimate +0.041 N·m
+      ledger of the steps so far (J): muscles +3.9277, bones -1.6716, contact updates +0.0759 (solves' record +1.6277), kinetic 1.872e-3, viscous 0.0161, numerical +0.1361, residual +3.5e-2
+t 0.520: q 36.91° target 37.15°, moment 6.845 (line 11.592), 1 solves 29 its, tissue kinetic 2.025e-3 J; deepest in bone 0.212 mm, in a kept muscle 0.928 mm
+      forearm +0.82° from its reference, +0.329 rad/s; moment about it: tissue -0.036 (bodies' lines -0.121), line muscles +0.402 N·m; estimate +0.044 N·m
+      ledger of the steps so far (J): muscles +4.0371, bones -1.7351, contact updates +0.0759 (solves' record +1.6300), kinetic 2.025e-3, viscous 0.0162, numerical +0.1370, residual +3.6e-2
+t 0.525: q 37.47° target 37.79°, moment 7.078 (line 11.993), 1 solves 12 its, tissue kinetic 2.160e-3 J; deepest in bone 0.213 mm, in a kept muscle 0.878 mm
+      forearm +0.93° from its reference, +0.382 rad/s; moment about it: tissue -0.037 (bodies' lines -0.129), line muscles +0.421 N·m; estimate +0.047 N·m
+      ledger of the steps so far (J): muscles +4.1505, bones -1.8018, contact updates +0.0759 (solves' record +1.6369), kinetic 2.160e-3, viscous 0.0162, numerical +0.1379, residual +3.7e-2
+t 0.530: q 38.03° target 38.45°, moment 7.312 (line 12.365), 1 solves 26 its, tissue kinetic 2.154e-3 J; deepest in bone 0.219 mm, in a kept muscle 0.866 mm
+      forearm +1.04° from its reference, +0.430 rad/s; moment about it: tissue -0.037 (bodies' lines -0.137), line muscles +0.438 N·m; estimate +0.051 N·m
+      ledger of the steps so far (J): muscles +4.2677, bones -1.8719, contact updates +0.0759 (solves' record +1.6447), kinetic 2.154e-3, viscous 0.0163, numerical +0.1388, residual +3.9e-2
+t 0.535: q 38.61° target 39.11°, moment 7.538 (line 12.702), 1 solves 13 its, tissue kinetic 2.262e-3 J; deepest in bone 0.218 mm, in a kept muscle 0.834 mm
+      forearm +1.17° from its reference, +0.472 rad/s; moment about it: tissue -0.038 (bodies' lines -0.145), line muscles +0.452 N·m; estimate +0.055 N·m
+      ledger of the steps so far (J): muscles +4.3879, bones -1.9458, contact updates +0.0758 (solves' record +1.6639), kinetic 2.262e-3, viscous 0.0163, numerical +0.1403, residual +4.0e-2
+t 0.540: q 39.20° target 39.79°, moment 7.741 (line 12.999), 1 solves 8 its, tissue kinetic 2.297e-3 J; deepest in bone 0.216 mm, in a kept muscle 0.802 mm
+      forearm +1.31° from its reference, +0.499 rad/s; moment about it: tissue -0.052 (bodies' lines -0.153), line muscles +0.463 N·m; estimate +0.059 N·m
+      ledger of the steps so far (J): muscles +4.5108, bones -2.0235, contact updates +0.0757 (solves' record +1.6786), kinetic 2.297e-3, viscous 0.0164, numerical +0.1423, residual +4.1e-2
+t 0.545: q 39.80° target 40.47°, moment 7.891 (line 13.252), 1 solves 8 its, tissue kinetic 2.517e-3 J; deepest in bone 0.229 mm, in a kept muscle 0.809 mm
+      forearm +1.46° from its reference, +0.516 rad/s; moment about it: tissue -0.053 (bodies' lines -0.160), line muscles +0.472 N·m; estimate +0.062 N·m
+      ledger of the steps so far (J): muscles +4.6351, bones -2.1048, contact updates +0.0757 (solves' record +1.6886), kinetic 2.517e-3, viscous 0.0164, numerical +0.1436, residual +4.2e-2
+t 0.550: q 40.42° target 41.17°, moment 8.080 (line 13.461), 1 solves 6 its, tissue kinetic 2.674e-3 J; deepest in bone 0.243 mm, in a kept muscle 0.818 mm
+      forearm +1.61° from its reference, +0.525 rad/s; moment about it: tissue -0.061 (bodies' lines -0.168), line muscles +0.478 N·m; estimate +0.066 N·m
+      ledger of the steps so far (J): muscles +4.7604, bones -2.1901, contact updates +0.0758 (solves' record +1.7097), kinetic 2.674e-3, viscous 0.0165, numerical +0.1450, residual +4.3e-2
+t 0.555: q 41.06° target 41.87°, moment 8.232 (line 13.624), 1 solves 6 its, tissue kinetic 2.921e-3 J; deepest in bone 0.258 mm, in a kept muscle 0.821 mm
+      forearm +1.76° from its reference, +0.524 rad/s; moment about it: tissue -0.063 (bodies' lines -0.175), line muscles +0.480 N·m; estimate +0.069 N·m
+      ledger of the steps so far (J): muscles +4.8861, bones -2.2794, contact updates +0.0758 (solves' record +1.7247), kinetic 2.921e-3, viscous 0.0165, numerical +0.1463, residual +4.5e-2
+t 0.560: q 41.71° target 42.58°, moment 8.372 (line 13.739), 1 solves 15 its, tissue kinetic 3.014e-3 J; deepest in bone 0.271 mm, in a kept muscle 0.812 mm
+      forearm +1.91° from its reference, +0.518 rad/s; moment about it: tissue -0.066 (bodies' lines -0.182), line muscles +0.480 N·m; estimate +0.073 N·m
+      ledger of the steps so far (J): muscles +5.0119, bones -2.3728, contact updates +0.0758 (solves' record +1.7475), kinetic 3.014e-3, viscous 0.0166, numerical +0.1480, residual +4.6e-2
+t 0.565: q 42.38° target 43.30°, moment 8.495 (line 13.795), 1 solves 6 its, tissue kinetic 3.199e-3 J; deepest in bone 0.288 mm, in a kept muscle 0.783 mm
+      forearm +2.06° from its reference, +0.503 rad/s; moment about it: tissue -0.069 (bodies' lines -0.187), line muscles +0.477 N·m; estimate +0.076 N·m
+      ledger of the steps so far (J): muscles +5.1373, bones -2.4703, contact updates +0.0757 (solves' record +1.7624), kinetic 3.199e-3, viscous 0.0166, numerical +0.1500, residual +4.7e-2
+t 0.570: q 43.07° target 44.03°, moment 8.577 (line 13.789), 1 solves 21 its, tissue kinetic 3.251e-3 J; deepest in bone 0.297 mm, in a kept muscle 0.779 mm
+      forearm +2.20° from its reference, +0.478 rad/s; moment about it: tissue -0.077 (bodies' lines -0.192), line muscles +0.471 N·m; estimate +0.079 N·m
+      ledger of the steps so far (J): muscles +5.2608, bones -2.5717, contact updates +0.0757 (solves' record +1.7919), kinetic 3.251e-3, viscous 0.0166, numerical +0.1518, residual +4.8e-2
+t 0.575: q 43.78° target 44.77°, moment 8.637 (line 13.728), 1 solves 23 its, tissue kinetic 3.414e-3 J; deepest in bone 0.309 mm, in a kept muscle 0.773 mm
+      forearm +2.33° from its reference, +0.443 rad/s; moment about it: tissue -0.081 (bodies' lines -0.196), line muscles +0.462 N·m; estimate +0.082 N·m
+      ledger of the steps so far (J): muscles +5.3812, bones -2.6767, contact updates +0.0757 (solves' record +1.8151), kinetic 3.414e-3, viscous 0.0167, numerical +0.1533, residual +4.9e-2
+t 0.580: q 44.51° target 45.51°, moment 8.655 (line 13.652), 1 solves 4 its, tissue kinetic 3.477e-3 J; deepest in bone 0.316 mm, in a kept muscle 0.781 mm
+      forearm +2.45° from its reference, +0.400 rad/s; moment about it: tissue -0.087 (bodies' lines -0.200), line muscles +0.450 N·m; estimate +0.085 N·m
+      ledger of the steps so far (J): muscles +5.4987, bones -2.7851, contact updates +0.0759 (solves' record +1.8518), kinetic 3.477e-3, viscous 0.0167, numerical +0.1548, residual +5.0e-2
+t 0.585: q 45.25° target 46.27°, moment 8.644 (line 13.580), 1 solves 6 its, tissue kinetic 3.721e-3 J; deepest in bone 0.326 mm, in a kept muscle 0.843 mm
+      forearm +2.56° from its reference, +0.351 rad/s; moment about it: tissue -0.092 (bodies' lines -0.202), line muscles +0.437 N·m; estimate +0.087 N·m
+      ledger of the steps so far (J): muscles +5.6123, bones -2.8964, contact updates +0.0759 (solves' record +1.8810), kinetic 3.721e-3, viscous 0.0167, numerical +0.1564, residual +5.1e-2
+t 0.590: q 46.01° target 47.03°, moment 8.624 (line 13.470), 1 solves 7 its, tissue kinetic 3.841e-3 J; deepest in bone 0.337 mm, in a kept muscle 0.896 mm
+      forearm +2.65° from its reference, +0.296 rad/s; moment about it: tissue -0.096 (bodies' lines -0.204), line muscles +0.422 N·m; estimate +0.089 N·m
+      ledger of the steps so far (J): muscles +5.7223, bones -3.0102, contact updates +0.0759 (solves' record +1.9230), kinetic 3.841e-3, viscous 0.0167, numerical +0.1580, residual +5.3e-2
+t 0.595: q 46.79° target 47.80°, moment 8.586 (line 13.330), 1 solves 7 its, tissue kinetic 4.012e-3 J; deepest in bone 0.338 mm, in a kept muscle 0.915 mm
+      forearm +2.73° from its reference, +0.237 rad/s; moment about it: tissue -0.101 (bodies' lines -0.205), line muscles +0.406 N·m; estimate +0.090 N·m
+      ledger of the steps so far (J): muscles +5.8281, bones -3.1263, contact updates +0.0759 (solves' record +1.9569), kinetic 4.012e-3, viscous 0.0167, numerical +0.1590, residual +5.4e-2
+t 0.600: q 47.58° target 48.57°, moment 8.526 (line 13.165), 1 solves 4 its, tissue kinetic 4.077e-3 J; deepest in bone 0.333 mm, in a kept muscle 0.995 mm
+      forearm +2.79° from its reference, +0.174 rad/s; moment about it: tissue -0.105 (bodies' lines -0.206), line muscles +0.390 N·m; estimate +0.092 N·m
+      ledger of the steps so far (J): muscles +5.9299, bones -3.2443, contact updates +0.0759 (solves' record +2.0124), kinetic 4.077e-3, viscous 0.0168, numerical +0.1599, residual +5.4e-2
+t 0.605: q 48.39° target 49.35°, moment 8.437 (line 12.983), 1 solves 30 its, tissue kinetic 4.162e-3 J; deepest in bone 0.337 mm, in a kept muscle 0.890 mm
+      forearm +2.83° from its reference, +0.110 rad/s; moment about it: tissue -0.108 (bodies' lines -0.207), line muscles +0.373 N·m; estimate +0.092 N·m
+      ledger of the steps so far (J): muscles +6.0274, bones -3.3636, contact updates +0.0758 (solves' record +2.0583), kinetic 4.162e-3, viscous 0.0168, numerical +0.1607, residual +5.4e-2
+t 0.610: q 49.21° target 50.14°, moment 8.323 (line 12.789), 1 solves 6 its, tissue kinetic 4.072e-3 J; deepest in bone 0.333 mm, in a kept muscle 0.866 mm
+      forearm +2.85° from its reference, +0.047 rad/s; moment about it: tissue -0.111 (bodies' lines -0.206), line muscles +0.357 N·m; estimate +0.093 N·m
+      ledger of the steps so far (J): muscles +6.1215, bones -3.4837, contact updates +0.0759 (solves' record +2.1006), kinetic 4.072e-3, viscous 0.0168, numerical +0.1614, residual +5.5e-2
+t 0.615: q 50.05° target 50.93°, moment 8.188 (line 12.590), 1 solves 16 its, tissue kinetic 4.119e-3 J; deepest in bone 0.326 mm, in a kept muscle 0.922 mm
+      forearm +2.86° from its reference, -0.013 rad/s; moment about it: tissue -0.113 (bodies' lines -0.206), line muscles +0.342 N·m; estimate +0.093 N·m
+      ledger of the steps so far (J): muscles +6.2118, bones -3.6039, contact updates +0.0759 (solves' record +2.1571), kinetic 4.119e-3, viscous 0.0168, numerical +0.1616, residual +5.6e-2
+t 0.620: q 50.89° target 51.73°, moment 8.041 (line 12.393), 1 solves 20 its, tissue kinetic 4.196e-3 J; deepest in bone 0.328 mm, in a kept muscle 0.956 mm
+      forearm +2.84° from its reference, -0.070 rad/s; moment about it: tissue -0.116 (bodies' lines -0.205), line muscles +0.328 N·m; estimate +0.093 N·m
+      ledger of the steps so far (J): muscles +6.2989, bones -3.7237, contact updates +0.0759 (solves' record +2.2082), kinetic 4.196e-3, viscous 0.0169, numerical +0.1618, residual +5.7e-2
+t 0.625: q 51.75° target 52.53°, moment 7.886 (line 12.204), 1 solves 6 its, tissue kinetic 4.393e-3 J; deepest in bone 0.310 mm, in a kept muscle 1.022 mm
+      forearm +2.82° from its reference, -0.122 rad/s; moment about it: tissue -0.118 (bodies' lines -0.205), line muscles +0.314 N·m; estimate +0.093 N·m
+      ledger of the steps so far (J): muscles +6.3827, bones -3.8428, contact updates +0.0759 (solves' record +2.2830), kinetic 4.393e-3, viscous 0.0169, numerical +0.1623, residual +5.7e-2
+t 0.630: q 52.61° target 53.34°, moment 7.730 (line 12.028), 1 solves 35 its, tissue kinetic 4.539e-3 J; deepest in bone 0.281 mm, in a kept muscle 1.012 mm
+      forearm +2.77° from its reference, -0.170 rad/s; moment about it: tissue -0.119 (bodies' lines -0.203), line muscles +0.300 N·m; estimate +0.092 N·m
+      ledger of the steps so far (J): muscles +6.4642, bones -3.9606, contact updates +0.0759 (solves' record +2.3299), kinetic 4.539e-3, viscous 0.0170, numerical +0.1627, residual +5.7e-2
+t 0.635: q 53.48° target 54.15°, moment 7.593 (line 11.869), 1 solves 15 its, tissue kinetic 4.803e-3 J; deepest in bone 0.278 mm, in a kept muscle 1.029 mm
+      forearm +2.72° from its reference, -0.212 rad/s; moment about it: tissue -0.118 (bodies' lines -0.202), line muscles +0.288 N·m; estimate +0.092 N·m
+      ledger of the steps so far (J): muscles +6.5435, bones -4.0771, contact updates +0.0759 (solves' record +2.4072), kinetic 4.803e-3, viscous 0.0170, numerical +0.1629, residual +5.7e-2
+t 0.640: q 54.35° target 54.97°, moment 7.445 (line 11.732), 1 solves 26 its, tissue kinetic 4.874e-3 J; deepest in bone 0.288 mm, in a kept muscle 0.824 mm
+      forearm +2.65° from its reference, -0.249 rad/s; moment about it: tissue -0.117 (bodies' lines -0.200), line muscles +0.277 N·m; estimate +0.091 N·m
+      ledger of the steps so far (J): muscles +6.6213, bones -4.1921, contact updates +0.0759 (solves' record +2.4679), kinetic 4.874e-3, viscous 0.0171, numerical +0.1634, residual +5.6e-2
+t 0.645: q 55.23° target 55.79°, moment 7.317 (line 11.618), 1 solves 5 its, tissue kinetic 4.964e-3 J; deepest in bone 0.297 mm, in a kept muscle 0.796 mm
+      forearm +2.58° from its reference, -0.281 rad/s; moment about it: tissue -0.120 (bodies' lines -0.198), line muscles +0.268 N·m; estimate +0.090 N·m
+      ledger of the steps so far (J): muscles +6.6970, bones -4.3054, contact updates +0.0759 (solves' record +2.5363), kinetic 4.964e-3, viscous 0.0171, numerical +0.1638, residual +5.5e-2
+t 0.650: q 56.10° target 56.62°, moment 7.166 (line 11.532), 1 solves 16 its, tissue kinetic 5.186e-3 J; deepest in bone 0.171 mm, in a kept muscle 0.742 mm
+      forearm +2.49° from its reference, -0.308 rad/s; moment about it: tissue -0.121 (bodies' lines -0.196), line muscles +0.261 N·m; estimate +0.089 N·m
+      ledger of the steps so far (J): muscles +6.7675, bones -4.4166, contact updates +0.1383 (solves' record +2.6007), kinetic 5.186e-3, viscous 0.0172, numerical +0.1709, residual +5.5e-2
+t 0.655: q 56.98° target 57.45°, moment 7.073 (line 11.474), 1 solves 8 its, tissue kinetic 4.668e-3 J; deepest in bone 0.153 mm, in a kept muscle 0.710 mm
+      forearm +2.40° from its reference, -0.335 rad/s; moment about it: tissue -0.130 (bodies' lines -0.194), line muscles +0.256 N·m; estimate +0.088 N·m
+      ledger of the steps so far (J): muscles +6.8418, bones -4.5263, contact updates +0.1383 (solves' record +2.6177), kinetic 4.668e-3, viscous 0.0176, numerical +0.1722, residual +5.6e-2
+t 0.660: q 57.86° target 58.28°, moment 6.923 (line 11.448), 1 solves 8 its, tissue kinetic 4.225e-3 J; deepest in bone 0.142 mm, in a kept muscle 0.953 mm
+      forearm +2.30° from its reference, -0.356 rad/s; moment about it: tissue -0.126 (bodies' lines -0.192), line muscles +0.252 N·m; estimate +0.086 N·m
+      ledger of the steps so far (J): muscles +6.9163, bones -4.6340, contact updates +0.1383 (solves' record +2.6186), kinetic 4.225e-3, viscous 0.0180, numerical +0.1727, residual +5.6e-2
+t 0.665: q 58.73° target 59.11°, moment 6.829 (line 11.454), 1 solves 15 its, tissue kinetic 4.102e-3 J; deepest in bone 0.134 mm, in a kept muscle 0.641 mm
+      forearm +2.20° from its reference, -0.364 rad/s; moment about it: tissue -0.122 (bodies' lines -0.190), line muscles +0.250 N·m; estimate +0.085 N·m
+      ledger of the steps so far (J): muscles +6.9924, bones -4.7396, contact updates +0.1383 (solves' record +2.6186), kinetic 4.102e-3, viscous 0.0181, numerical +0.1730, residual +5.6e-2
+t 0.670: q 59.60° target 59.95°, moment 6.734 (line 11.493), 1 solves 9 its, tissue kinetic 4.000e-3 J; deepest in bone 0.132 mm, in a kept muscle 0.628 mm
+      forearm +2.09° from its reference, -0.365 rad/s; moment about it: tissue -0.124 (bodies' lines -0.188), line muscles +0.250 N·m; estimate +0.083 N·m
+      ledger of the steps so far (J): muscles +7.0697, bones -4.8434, contact updates +0.1383 (solves' record +2.6194), kinetic 4.000e-3, viscous 0.0182, numerical +0.1731, residual +5.6e-2
+t 0.675: q 60.47° target 60.79°, moment 6.647 (line 11.564), 1 solves 8 its, tissue kinetic 4.483e-3 J; deepest in bone 0.124 mm, in a kept muscle 0.620 mm
+      forearm +1.99° from its reference, -0.361 rad/s; moment about it: tissue -0.123 (bodies' lines -0.186), line muscles +0.251 N·m; estimate +0.082 N·m
+      ledger of the steps so far (J): muscles +7.1491, bones -4.9452, contact updates +0.1383 (solves' record +2.6212), kinetic 4.483e-3, viscous 0.0182, numerical +0.1729, residual +5.6e-2
+t 0.680: q 61.33° target 61.63°, moment 6.602 (line 11.667), 1 solves 6 its, tissue kinetic 4.751e-3 J; deepest in bone 0.137 mm, in a kept muscle 0.634 mm
+      forearm +1.88° from its reference, -0.351 rad/s; moment about it: tissue -0.121 (bodies' lines -0.183), line muscles +0.253 N·m; estimate +0.080 N·m
+      ledger of the steps so far (J): muscles +7.2306, bones -5.0454, contact updates +0.1383 (solves' record +2.6549), kinetic 4.751e-3, viscous 0.0183, numerical +0.1728, residual +5.5e-2
+t 0.685: q 62.19° target 62.47°, moment 6.568 (line 11.801), 1 solves 8 its, tissue kinetic 4.457e-3 J; deepest in bone 0.161 mm, in a kept muscle 0.644 mm
+      forearm +1.79° from its reference, -0.337 rad/s; moment about it: tissue -0.120 (bodies' lines -0.181), line muscles +0.256 N·m; estimate +0.079 N·m
+      ledger of the steps so far (J): muscles +7.3131, bones -5.1444, contact updates +0.1384 (solves' record +2.8311), kinetic 4.457e-3, viscous 0.0189, numerical +0.1747, residual +5.4e-2
+t 0.690: q 63.04° target 63.31°, moment 6.545 (line 11.963), 1 solves 12 its, tissue kinetic 4.344e-3 J; deepest in bone 0.180 mm, in a kept muscle 0.667 mm
+      forearm +1.69° from its reference, -0.316 rad/s; moment about it: tissue -0.115 (bodies' lines -0.178), line muscles +0.261 N·m; estimate +0.077 N·m
+      ledger of the steps so far (J): muscles +7.3969, bones -5.2422, contact updates +0.1384 (solves' record +2.8320), kinetic 4.344e-3, viscous 0.0195, numerical +0.1747, residual +5.4e-2
+t 0.695: q 63.88° target 64.16°, moment 6.527 (line 12.151), 1 solves 12 its, tissue kinetic 4.254e-3 J; deepest in bone 0.189 mm, in a kept muscle 0.696 mm
+      forearm +1.60° from its reference, -0.290 rad/s; moment about it: tissue -0.113 (bodies' lines -0.175), line muscles +0.266 N·m; estimate +0.076 N·m
+      ledger of the steps so far (J): muscles +7.4834, bones -5.3389, contact updates +0.1384 (solves' record +2.8321), kinetic 4.254e-3, viscous 0.0197, numerical +0.1748, residual +5.6e-2
+t 0.700: q 64.71° target 65.00°, moment 6.559 (line 12.362), 1 solves 11 its, tissue kinetic 4.043e-3 J; deepest in bone 0.196 mm, in a kept muscle 0.718 mm
+      forearm +1.52° from its reference, -0.261 rad/s; moment about it: tissue -0.110 (bodies' lines -0.171), line muscles +0.272 N·m; estimate +0.075 N·m
+      ledger of the steps so far (J): muscles +7.5722, bones -5.4349, contact updates +0.1384 (solves' record +2.8320), kinetic 4.043e-3, viscous 0.0197, numerical +0.1749, residual +5.8e-2
+t 0.705: q 65.54° target 65.84°, moment 6.573 (line 12.592), 1 solves 13 its, tissue kinetic 3.750e-3 J; deepest in bone 0.213 mm, in a kept muscle 0.645 mm
+      forearm +1.45° from its reference, -0.229 rad/s; moment about it: tissue -0.106 (bodies' lines -0.168), line muscles +0.278 N·m; estimate +0.074 N·m
+      ledger of the steps so far (J): muscles +7.6627, bones -5.5304, contact updates +0.1384 (solves' record +2.8334), kinetic 3.750e-3, viscous 0.0198, numerical +0.1749, residual +5.8e-2
+t 0.710: q 66.37° target 66.69°, moment 6.632 (line 12.838), 1 solves 9 its, tissue kinetic 4.745e-3 J; deepest in bone 0.225 mm, in a kept muscle 0.647 mm
+      forearm +1.39° from its reference, -0.201 rad/s; moment about it: tissue -0.112 (bodies' lines -0.165), line muscles +0.285 N·m; estimate +0.073 N·m
+      ledger of the steps so far (J): muscles +7.7574, bones -5.6256, contact updates +0.1330 (solves' record +2.8286), kinetic 4.745e-3, viscous 0.0199, numerical +0.1835, residual +5.8e-2
+t 0.715: q 67.18° target 67.53°, moment 6.712 (line 13.094), 1 solves 18 its, tissue kinetic 3.915e-3 J; deepest in bone 0.237 mm, in a kept muscle 0.650 mm
+      forearm +1.34° from its reference, -0.179 rad/s; moment about it: tissue -0.115 (bodies' lines -0.161), line muscles +0.292 N·m; estimate +0.071 N·m
+      ledger of the steps so far (J): muscles +7.8511, bones -5.7210, contact updates +0.1330 (solves' record +2.8293), kinetic 3.915e-3, viscous 0.0199, numerical +0.1843, residual +5.9e-2
+t 0.720: q 67.99° target 68.37°, moment 6.700 (line 13.358), 1 solves 10 its, tissue kinetic 4.061e-3 J; deepest in bone 0.247 mm, in a kept muscle 0.653 mm
+      forearm +1.29° from its reference, -0.155 rad/s; moment about it: tissue -0.110 (bodies' lines -0.157), line muscles +0.299 N·m; estimate +0.069 N·m
+      ledger of the steps so far (J): muscles +7.9480, bones -5.8161, contact updates +0.1331 (solves' record +2.8296), kinetic 4.061e-3, viscous 0.0199, numerical +0.1843, residual +6.1e-2
+t 0.725: q 68.80° target 69.21°, moment 6.748 (line 13.629), 1 solves 9 its, tissue kinetic 3.980e-3 J; deepest in bone 0.253 mm, in a kept muscle 0.648 mm
+      forearm +1.25° from its reference, -0.125 rad/s; moment about it: tissue -0.105 (bodies' lines -0.153), line muscles +0.306 N·m; estimate +0.068 N·m
+      ledger of the steps so far (J): muscles +8.0468, bones -5.9108, contact updates +0.1331 (solves' record +2.8712), kinetic 3.980e-3, viscous 0.0200, numerical +0.1845, residual +6.2e-2
+t 0.730: q 69.60° target 70.05°, moment 6.817 (line 13.904), 1 solves 9 its, tissue kinetic 3.837e-3 J; deepest in bone 0.261 mm, in a kept muscle 0.692 mm
+      forearm +1.22° from its reference, -0.094 rad/s; moment about it: tissue -0.103 (bodies' lines -0.149), line muscles +0.312 N·m; estimate +0.066 N·m
+      ledger of the steps so far (J): muscles +8.1469, bones -6.0055, contact updates +0.1331 (solves' record +2.8714), kinetic 3.837e-3, viscous 0.0200, numerical +0.1844, residual +6.2e-2
+t 0.735: q 70.39° target 70.89°, moment 6.895 (line 14.178), 1 solves 20 its, tissue kinetic 3.746e-3 J; deepest in bone 0.262 mm, in a kept muscle 0.719 mm
+      forearm +1.20° from its reference, -0.063 rad/s; moment about it: tissue -0.100 (bodies' lines -0.145), line muscles +0.318 N·m; estimate +0.064 N·m
+      ledger of the steps so far (J): muscles +8.2481, bones -6.1005, contact updates +0.1331 (solves' record +2.8722), kinetic 3.746e-3, viscous 0.0200, numerical +0.1846, residual +6.3e-2
+t 0.740: q 71.18° target 71.72°, moment 6.914 (line 14.450), 1 solves 19 its, tissue kinetic 3.754e-3 J; deepest in bone 0.264 mm, in a kept muscle 0.754 mm
+      forearm +1.18° from its reference, -0.031 rad/s; moment about it: tissue -0.095 (bodies' lines -0.140), line muscles +0.324 N·m; estimate +0.063 N·m
+      ledger of the steps so far (J): muscles +8.3505, bones -6.1956, contact updates +0.1331 (solves' record +2.8728), kinetic 3.754e-3, viscous 0.0200, numerical +0.1846, residual +6.4e-2
+t 0.745: q 71.96° target 72.55°, moment 6.974 (line 14.716), 1 solves 39 its, tissue kinetic 3.849e-3 J; deepest in bone 0.265 mm, in a kept muscle 0.778 mm
+      forearm +1.18° from its reference, +0.002 rad/s; moment about it: tissue -0.094 (bodies' lines -0.137), line muscles +0.328 N·m; estimate +0.061 N·m
+      ledger of the steps so far (J): muscles +8.4540, bones -6.2905, contact updates +0.1331 (solves' record +2.8729), kinetic 3.849e-3, viscous 0.0201, numerical +0.1848, residual +6.5e-2
+t 0.750: q 72.74° target 73.38°, moment 7.038 (line 14.974), 1 solves 9 its, tissue kinetic 3.835e-3 J; deepest in bone 0.263 mm, in a kept muscle 0.782 mm
+      forearm +1.18° from its reference, +0.031 rad/s; moment about it: tissue -0.092 (bodies' lines -0.133), line muscles +0.333 N·m; estimate +0.060 N·m
+      ledger of the steps so far (J): muscles +8.5587, bones -6.3857, contact updates +0.1331 (solves' record +2.8834), kinetic 3.835e-3, viscous 0.0201, numerical +0.1850, residual +6.6e-2
+t 0.755: q 73.51° target 74.21°, moment 7.098 (line 15.221), 1 solves 11 its, tissue kinetic 3.606e-3 J; deepest in bone 0.263 mm, in a kept muscle 0.802 mm
+      forearm +1.20° from its reference, +0.058 rad/s; moment about it: tissue -0.090 (bodies' lines -0.129), line muscles +0.336 N·m; estimate +0.058 N·m
+      ledger of the steps so far (J): muscles +8.6641, bones -6.4811, contact updates +0.1331 (solves' record +2.8838), kinetic 3.606e-3, viscous 0.0201, numerical +0.1853, residual +6.6e-2
+t 0.760: q 74.28° target 75.03°, moment 7.142 (line 15.454), 1 solves 10 its, tissue kinetic 3.472e-3 J; deepest in bone 0.262 mm, in a kept muscle 0.803 mm
+      forearm +1.22° from its reference, +0.082 rad/s; moment about it: tissue -0.088 (bodies' lines -0.125), line muscles +0.338 N·m; estimate +0.057 N·m
+      ledger of the steps so far (J): muscles +8.7698, bones -6.5768, contact updates +0.1331 (solves' record +2.8846), kinetic 3.472e-3, viscous 0.0201, numerical +0.1855, residual +6.8e-2
+t 0.765: q 75.05° target 75.85°, moment 7.184 (line 15.672), 1 solves 11 its, tissue kinetic 3.479e-3 J; deepest in bone 0.260 mm, in a kept muscle 0.810 mm
+      forearm +1.24° from its reference, +0.104 rad/s; moment about it: tissue -0.087 (bodies' lines -0.121), line muscles +0.340 N·m; estimate +0.055 N·m
+      ledger of the steps so far (J): muscles +8.8759, bones -6.6725, contact updates +0.1332 (solves' record +2.8846), kinetic 3.479e-3, viscous 0.0201, numerical +0.1858, residual +7.0e-2
+t 0.770: q 75.82° target 76.66°, moment 7.225 (line 15.872), 1 solves 11 its, tissue kinetic 3.619e-3 J; deepest in bone 0.264 mm, in a kept muscle 0.812 mm
+      forearm +1.28° from its reference, +0.122 rad/s; moment about it: tissue -0.086 (bodies' lines -0.118), line muscles +0.340 N·m; estimate +0.054 N·m
+      ledger of the steps so far (J): muscles +8.9825, bones -6.7684, contact updates +0.1331 (solves' record +2.8847), kinetic 3.619e-3, viscous 0.0201, numerical +0.1863, residual +7.1e-2
+t 0.775: q 76.58° target 77.47°, moment 7.263 (line 16.054), 1 solves 7 its, tissue kinetic 3.646e-3 J; deepest in bone 0.268 mm, in a kept muscle 0.810 mm
+      forearm +1.31° from its reference, +0.136 rad/s; moment about it: tissue -0.086 (bodies' lines -0.115), line muscles +0.339 N·m; estimate +0.052 N·m
+      ledger of the steps so far (J): muscles +9.0891, bones -6.8643, contact updates +0.1331 (solves' record +2.8847), kinetic 3.646e-3, viscous 0.0202, numerical +0.1867, residual +7.2e-2
+t 0.780: q 77.34° target 78.27°, moment 7.307 (line 16.216), 1 solves 12 its, tissue kinetic 3.710e-3 J; deepest in bone 0.279 mm, in a kept muscle 0.775 mm
+      forearm +1.35° from its reference, +0.146 rad/s; moment about it: tissue -0.085 (bodies' lines -0.111), line muscles +0.338 N·m; estimate +0.050 N·m
+      ledger of the steps so far (J): muscles +9.1955, bones -6.9605, contact updates +0.1332 (solves' record +2.8848), kinetic 3.710e-3, viscous 0.0202, numerical +0.1871, residual +7.3e-2
+t 0.785: q 78.09° target 79.07°, moment 7.335 (line 16.355), 1 solves 20 its, tissue kinetic 3.337e-3 J; deepest in bone 0.280 mm, in a kept muscle 0.779 mm
+      forearm +1.40° from its reference, +0.152 rad/s; moment about it: tissue -0.085 (bodies' lines -0.108), line muscles +0.335 N·m; estimate +0.048 N·m
+      ledger of the steps so far (J): muscles +9.3015, bones -7.0568, contact updates +0.1332 (solves' record +2.8971), kinetic 3.337e-3, viscous 0.0202, numerical +0.1879, residual +7.4e-2
+t 0.790: q 78.85° target 79.86°, moment 7.379 (line 16.471), 1 solves 21 its, tissue kinetic 3.385e-3 J; deepest in bone 0.281 mm, in a kept muscle 0.749 mm
+      forearm +1.44° from its reference, +0.153 rad/s; moment about it: tissue -0.087 (bodies' lines -0.105), line muscles +0.332 N·m; estimate +0.046 N·m
+      ledger of the steps so far (J): muscles +9.4066, bones -7.1533, contact updates +0.1332 (solves' record +2.8970), kinetic 3.385e-3, viscous 0.0202, numerical +0.1883, residual +7.4e-2
+t 0.795: q 79.60° target 80.65°, moment 7.384 (line 16.561), 1 solves 47 its, tissue kinetic 3.413e-3 J; deepest in bone 0.282 mm, in a kept muscle 0.759 mm
+      forearm +1.48° from its reference, +0.147 rad/s; moment about it: tissue -0.090 (bodies' lines -0.102), line muscles +0.327 N·m; estimate +0.044 N·m
+      ledger of the steps so far (J): muscles +9.5114, bones -7.2499, contact updates +0.1332 (solves' record +2.8974), kinetic 3.413e-3, viscous 0.0202, numerical +0.1891, residual +7.4e-2
+t 0.800: q 80.35° target 81.43°, moment 7.387 (line 16.628), 1 solves 18 its, tissue kinetic 3.581e-3 J; deepest in bone 0.287 mm, in a kept muscle 0.766 mm
+      forearm +1.53° from its reference, +0.136 rad/s; moment about it: tissue -0.093 (bodies' lines -0.099), line muscles +0.321 N·m; estimate +0.041 N·m
+      ledger of the steps so far (J): muscles +9.6153, bones -7.3464, contact updates +0.1331 (solves' record +2.8996), kinetic 3.581e-3, viscous 0.0203, numerical +0.1897, residual +7.4e-2
+t 0.805: q 81.10° target 82.20°, moment 7.336 (line 16.672), 1 solves 20 its, tissue kinetic 3.770e-3 J; deepest in bone 0.291 mm, in a kept muscle 0.775 mm
+      forearm +1.56° from its reference, +0.123 rad/s; moment about it: tissue -0.093 (bodies' lines -0.095), line muscles +0.314 N·m; estimate +0.039 N·m
+      ledger of the steps so far (J): muscles +9.7185, bones -7.4423, contact updates +0.1333 (solves' record +2.9070), kinetic 3.770e-3, viscous 0.0203, numerical +0.1929, residual +7.5e-2
+t 0.810: q 81.85° target 82.97°, moment 7.308 (line 16.697), 1 solves 14 its, tissue kinetic 3.555e-3 J; deepest in bone 0.294 mm, in a kept muscle 0.789 mm
+      forearm +1.60° from its reference, +0.110 rad/s; moment about it: tissue -0.091 (bodies' lines -0.091), line muscles +0.306 N·m; estimate +0.036 N·m
+      ledger of the steps so far (J): muscles +9.8191, bones -7.5375, contact updates +0.1333 (solves' record +2.9078), kinetic 3.555e-3, viscous 0.0204, numerical +0.1936, residual +7.5e-2
+t 0.815: q 82.59° target 83.73°, moment 7.279 (line 16.703), 1 solves 20 its, tissue kinetic 3.449e-3 J; deepest in bone 0.299 mm, in a kept muscle 0.787 mm
+      forearm +1.63° from its reference, +0.095 rad/s; moment about it: tissue -0.091 (bodies' lines -0.086), line muscles +0.296 N·m; estimate +0.033 N·m
+      ledger of the steps so far (J): muscles +9.9182, bones -7.6319, contact updates +0.1333 (solves' record +2.9082), kinetic 3.449e-3, viscous 0.0204, numerical +0.1941, residual +7.6e-2
+t 0.820: q 83.33° target 84.49°, moment 7.233 (line 16.692), 1 solves 13 its, tissue kinetic 3.736e-3 J; deepest in bone 0.301 mm, in a kept muscle 0.798 mm
+      forearm +1.65° from its reference, +0.075 rad/s; moment about it: tissue -0.094 (bodies' lines -0.080), line muscles +0.286 N·m; estimate +0.030 N·m
+      ledger of the steps so far (J): muscles +10.0171, bones -7.7256, contact updates +0.1333 (solves' record +2.9282), kinetic 3.736e-3, viscous 0.0204, numerical +0.1956, residual +7.6e-2
+t 0.825: q 84.07° target 85.23°, moment 7.168 (line 16.666), 1 solves 41 its, tissue kinetic 3.087e-3 J; deepest in bone 0.302 mm, in a kept muscle 0.805 mm
+      forearm +1.67° from its reference, +0.050 rad/s; moment about it: tissue -0.097 (bodies' lines -0.074), line muscles +0.275 N·m; estimate +0.026 N·m
+      ledger of the steps so far (J): muscles +10.1128, bones -7.8183, contact updates +0.1333 (solves' record +2.9339), kinetic 3.087e-3, viscous 0.0204, numerical +0.1963, residual +7.5e-2
+t 0.830: q 84.81° target 85.97°, moment 7.065 (line 16.628), 1 solves 15 its, tissue kinetic 3.246e-3 J; deepest in bone 0.313 mm, in a kept muscle 0.807 mm
+      forearm +1.68° from its reference, +0.024 rad/s; moment about it: tissue -0.096 (bodies' lines -0.068), line muscles +0.264 N·m; estimate +0.022 N·m
+      ledger of the steps so far (J): muscles +10.2058, bones -7.9095, contact updates +0.1331 (solves' record +2.9340), kinetic 3.246e-3, viscous 0.0205, numerical +0.1976, residual +7.7e-2
+t 0.835: q 85.54° target 86.70°, moment 6.959 (line 16.584), 1 solves 5 its, tissue kinetic 2.813e-3 J; deepest in bone 0.321 mm, in a kept muscle 0.818 mm
+      forearm +1.68° from its reference, -0.002 rad/s; moment about it: tissue -0.099 (bodies' lines -0.062), line muscles +0.253 N·m; estimate +0.018 N·m
+      ledger of the steps so far (J): muscles +10.2960, bones -7.9989, contact updates +0.1331 (solves' record +2.9347), kinetic 2.813e-3, viscous 0.0205, numerical +0.1981, residual +7.9e-2
+t 0.840: q 86.26° target 87.42°, moment 6.892 (line 16.535), 1 solves 17 its, tissue kinetic 3.345e-3 J; deepest in bone 0.331 mm, in a kept muscle 0.821 mm
+      forearm +1.68° from its reference, -0.030 rad/s; moment about it: tissue -0.100 (bodies' lines -0.056), line muscles +0.241 N·m; estimate +0.014 N·m
+      ledger of the steps so far (J): muscles +10.3847, bones -8.0866, contact updates +0.1331 (solves' record +2.9348), kinetic 3.345e-3, viscous 0.0205, numerical +0.1984, residual +7.9e-2
+t 0.845: q 86.98° target 88.13°, moment 6.828 (line 16.481), 1 solves 11 its, tissue kinetic 3.760e-3 J; deepest in bone 0.333 mm, in a kept muscle 0.833 mm
+      forearm +1.67° from its reference, -0.059 rad/s; moment about it: tissue -0.101 (bodies' lines -0.049), line muscles +0.230 N·m; estimate +0.009 N·m
+      ledger of the steps so far (J): muscles +10.4715, bones -8.1729, contact updates +0.1331 (solves' record +2.9426), kinetic 3.760e-3, viscous 0.0206, numerical +0.1987, residual +7.8e-2
+t 0.850: q 87.70° target 88.83°, moment 6.740 (line 16.425), 1 solves 27 its, tissue kinetic 3.172e-3 J; deepest in bone 0.336 mm, in a kept muscle 0.839 mm
+      forearm +1.64° from its reference, -0.088 rad/s; moment about it: tissue -0.101 (bodies' lines -0.043), line muscles +0.220 N·m; estimate +0.004 N·m
+      ledger of the steps so far (J): muscles +10.5555, bones -8.2575, contact updates +0.1332 (solves' record +2.9943), kinetic 3.172e-3, viscous 0.0206, numerical +0.1989, residual +7.8e-2
+t 0.855: q 88.40° target 89.53°, moment 6.653 (line 16.367), 1 solves 13 its, tissue kinetic 2.920e-3 J; deepest in bone 0.337 mm, in a kept muscle 0.849 mm
+      forearm +1.62° from its reference, -0.115 rad/s; moment about it: tissue -0.101 (bodies' lines -0.036), line muscles +0.209 N·m; estimate -0.001 N·m
+      ledger of the steps so far (J): muscles +10.6375, bones -8.3404, contact updates +0.1336 (solves' record +2.9964), kinetic 2.920e-3, viscous 0.0206, numerical +0.1994, residual +8.0e-2
+t 0.860: q 89.11° target 90.21°, moment 6.573 (line 16.309), 1 solves 19 its, tissue kinetic 2.865e-3 J; deepest in bone 0.339 mm, in a kept muscle 0.852 mm
+      forearm +1.58° from its reference, -0.140 rad/s; moment about it: tissue -0.100 (bodies' lines -0.030), line muscles +0.200 N·m; estimate -0.006 N·m
+      ledger of the steps so far (J): muscles +10.7176, bones -8.4215, contact updates +0.1336 (solves' record +2.9963), kinetic 2.865e-3, viscous 0.0207, numerical +0.1996, residual +8.2e-2
+t 0.865: q 89.80° target 90.89°, moment 6.488 (line 16.253), 1 solves 10 its, tissue kinetic 2.625e-3 J; deepest in bone 0.338 mm, in a kept muscle 0.860 mm
+      forearm +1.54° from its reference, -0.165 rad/s; moment about it: tissue -0.102 (bodies' lines -0.023), line muscles +0.190 N·m; estimate -0.011 N·m
+      ledger of the steps so far (J): muscles +10.7961, bones -8.5007, contact updates +0.1336 (solves' record +2.9968), kinetic 2.625e-3, viscous 0.0207, numerical +0.1997, residual +8.4e-2
+t 0.870: q 90.48° target 91.55°, moment 6.397 (line 16.198), 1 solves 10 its, tissue kinetic 2.522e-3 J; deepest in bone 0.341 mm, in a kept muscle 0.864 mm
+      forearm +1.48° from its reference, -0.190 rad/s; moment about it: tissue -0.104 (bodies' lines -0.016), line muscles +0.182 N·m; estimate -0.016 N·m
+      ledger of the steps so far (J): muscles +10.8723, bones -8.5779, contact updates +0.1336 (solves' record +2.9986), kinetic 2.522e-3, viscous 0.0207, numerical +0.1998, residual +8.4e-2
+t 0.875: q 91.16° target 92.21°, moment 6.310 (line 16.147), 1 solves 9 its, tissue kinetic 2.487e-3 J; deepest in bone 0.343 mm, in a kept muscle 0.861 mm
+      forearm +1.43° from its reference, -0.213 rad/s; moment about it: tissue -0.103 (bodies' lines -0.010), line muscles +0.174 N·m; estimate -0.022 N·m
+      ledger of the steps so far (J): muscles +10.9464, bones -8.6532, contact updates +0.1336 (solves' record +3.0050), kinetic 2.487e-3, viscous 0.0208, numerical +0.1999, residual +8.4e-2
+t 0.880: q 91.83° target 92.85°, moment 6.218 (line 16.102), 1 solves 12 its, tissue kinetic 2.517e-3 J; deepest in bone 0.337 mm, in a kept muscle 0.862 mm
+      forearm +1.36° from its reference, -0.233 rad/s; moment about it: tissue -0.102 (bodies' lines -0.003), line muscles +0.166 N·m; estimate -0.028 N·m
+      ledger of the steps so far (J): muscles +11.0186, bones -8.7263, contact updates +0.1336 (solves' record +3.0285), kinetic 2.517e-3, viscous 0.0208, numerical +0.1999, residual +8.5e-2
+t 0.885: q 92.48° target 93.49°, moment 6.105 (line 16.064), 1 solves 35 its, tissue kinetic 2.930e-3 J; deepest in bone 0.160 mm, in a kept muscle 0.874 mm
+      forearm +1.29° from its reference, -0.246 rad/s; moment about it: tissue -0.097 (bodies' lines +0.003), line muscles +0.160 N·m; estimate -0.033 N·m
+      ledger of the steps so far (J): muscles +11.0834, bones -8.7966, contact updates +0.1668 (solves' record +3.0801), kinetic 2.930e-3, viscous 0.0209, numerical +0.2085, residual +8.9e-2
+t 0.890: q 93.13° target 94.11°, moment 6.043 (line 16.035), 1 solves 29 its, tissue kinetic 2.571e-3 J; deepest in bone 0.152 mm, in a kept muscle 0.861 mm
+      forearm +1.22° from its reference, -0.254 rad/s; moment about it: tissue -0.095 (bodies' lines +0.010), line muscles +0.154 N·m; estimate -0.039 N·m
+      ledger of the steps so far (J): muscles +11.1489, bones -8.8653, contact updates +0.1668 (solves' record +3.0981), kinetic 2.571e-3, viscous 0.0210, numerical +0.2090, residual +9.1e-2
+t 0.895: q 93.76° target 94.72°, moment 5.913 (line 16.015), 1 solves 20 its, tissue kinetic 2.398e-3 J; deepest in bone 0.149 mm, in a kept muscle 0.864 mm
+      forearm +1.15° from its reference, -0.257 rad/s; moment about it: tissue -0.092 (bodies' lines +0.016), line muscles +0.148 N·m; estimate -0.044 N·m
+      ledger of the steps so far (J): muscles +11.2133, bones -8.9318, contact updates +0.1670 (solves' record +3.1217), kinetic 2.398e-3, viscous 0.0210, numerical +0.2097, residual +9.1e-2
+t 0.900: q 94.39° target 95.32°, moment 5.832 (line 16.007), 1 solves 24 its, tissue kinetic 2.352e-3 J; deepest in bone 0.162 mm, in a kept muscle 0.849 mm
+      forearm +1.07° from its reference, -0.258 rad/s; moment about it: tissue -0.093 (bodies' lines +0.023), line muscles +0.143 N·m; estimate -0.049 N·m
+      ledger of the steps so far (J): muscles +11.2769, bones -8.9959, contact updates +0.1670 (solves' record +3.1376), kinetic 2.352e-3, viscous 0.0210, numerical +0.2098, residual +9.1e-2
+t 0.905: q 95.00° target 95.91°, moment 5.771 (line 16.010), 1 solves 15 its, tissue kinetic 2.505e-3 J; deepest in bone 0.130 mm, in a kept muscle 0.844 mm
+      forearm +1.00° from its reference, -0.261 rad/s; moment about it: tissue -0.094 (bodies' lines +0.029), line muscles +0.139 N·m; estimate -0.055 N·m
+      ledger of the steps so far (J): muscles +11.3393, bones -9.0580, contact updates +0.1670 (solves' record +3.1874), kinetic 2.505e-3, viscous 0.0210, numerical +0.2099, residual +9.0e-2
+t 0.910: q 95.59° target 96.49°, moment 5.710 (line 16.023), 1 solves 26 its, tissue kinetic 2.932e-3 J; deepest in bone 0.151 mm, in a kept muscle 0.856 mm
+      forearm +0.92° from its reference, -0.263 rad/s; moment about it: tissue -0.094 (bodies' lines +0.035), line muscles +0.136 N·m; estimate -0.060 N·m
+      ledger of the steps so far (J): muscles +11.4003, bones -9.1181, contact updates +0.1670 (solves' record +3.3579), kinetic 2.932e-3, viscous 0.0210, numerical +0.2104, residual +9.1e-2
+t 0.915: q 96.18° target 97.06°, moment 5.657 (line 16.046), 1 solves 18 its, tissue kinetic 2.285e-3 J; deepest in bone 0.163 mm, in a kept muscle 0.873 mm
+      forearm +0.85° from its reference, -0.262 rad/s; moment about it: tissue -0.091 (bodies' lines +0.042), line muscles +0.133 N·m; estimate -0.066 N·m
+      ledger of the steps so far (J): muscles +11.4597, bones -9.1764, contact updates +0.1670 (solves' record +3.5140), kinetic 2.285e-3, viscous 0.0210, numerical +0.2107, residual +8.9e-2
+t 0.920: q 96.75° target 97.61°, moment 5.594 (line 16.078), 1 solves 11 its, tissue kinetic 2.285e-3 J; deepest in bone 0.168 mm, in a kept muscle 0.867 mm
+      forearm +0.77° from its reference, -0.258 rad/s; moment about it: tissue -0.090 (bodies' lines +0.048), line muscles +0.131 N·m; estimate -0.071 N·m
+      ledger of the steps so far (J): muscles +11.5185, bones -9.2327, contact updates +0.1670 (solves' record +3.7446), kinetic 2.285e-3, viscous 0.0210, numerical +0.2107, residual +9.1e-2
+t 0.925: q 97.31° target 98.15°, moment 5.520 (line 16.120), 1 solves 12 its, tissue kinetic 2.370e-3 J; deepest in bone 0.174 mm, in a kept muscle 0.887 mm
+      forearm +0.70° from its reference, -0.251 rad/s; moment about it: tissue -0.089 (bodies' lines +0.054), line muscles +0.129 N·m; estimate -0.076 N·m
+      ledger of the steps so far (J): muscles +11.5756, bones -9.2870, contact updates +0.1670 (solves' record +3.9281), kinetic 2.370e-3, viscous 0.0211, numerical +0.2107, residual +9.2e-2
+t 0.930: q 97.85° target 98.68°, moment 5.444 (line 16.174), 1 solves 8 its, tissue kinetic 1.877e-3 J; deepest in bone 0.178 mm, in a kept muscle 0.879 mm
+      forearm +0.63° from its reference, -0.243 rad/s; moment about it: tissue -0.088 (bodies' lines +0.060), line muscles +0.128 N·m; estimate -0.082 N·m
+      ledger of the steps so far (J): muscles +11.6317, bones -9.3393, contact updates +0.1670 (solves' record +4.0711), kinetic 1.877e-3, viscous 0.0211, numerical +0.2109, residual +9.5e-2
+t 0.935: q 98.38° target 99.20°, moment 5.396 (line 16.239), 1 solves 12 its, tissue kinetic 1.952e-3 J; deepest in bone 0.180 mm, in a kept muscle 0.884 mm
+      forearm +0.56° from its reference, -0.233 rad/s; moment about it: tissue -0.086 (bodies' lines +0.067), line muscles +0.127 N·m; estimate -0.087 N·m
+      ledger of the steps so far (J): muscles +11.6863, bones -9.3896, contact updates +0.1672 (solves' record +4.1605), kinetic 1.952e-3, viscous 0.0211, numerical +0.2111, residual +9.4e-2
+t 0.940: q 98.90° target 99.71°, moment 5.358 (line 16.314), 1 solves 13 its, tissue kinetic 2.751e-3 J; deepest in bone 0.193 mm, in a kept muscle 0.885 mm
+      forearm +0.50° from its reference, -0.222 rad/s; moment about it: tissue -0.086 (bodies' lines +0.073), line muscles +0.127 N·m; estimate -0.092 N·m
+      ledger of the steps so far (J): muscles +11.7399, bones -9.4382, contact updates +0.1673 (solves' record +4.4547), kinetic 2.751e-3, viscous 0.0211, numerical +0.2109, residual +9.4e-2
+t 0.945: q 99.40° target 100.20°, moment 5.332 (line 16.399), 1 solves 8 its, tissue kinetic 2.266e-3 J; deepest in bone 0.202 mm, in a kept muscle 0.890 mm
+      forearm +0.43° from its reference, -0.210 rad/s; moment about it: tissue -0.084 (bodies' lines +0.079), line muscles +0.127 N·m; estimate -0.098 N·m
+      ledger of the steps so far (J): muscles +11.7910, bones -9.4851, contact updates +0.1673 (solves' record +4.7254), kinetic 2.266e-3, viscous 0.0211, numerical +0.2112, residual +9.2e-2
+t 0.950: q 99.88° target 100.68°, moment 5.314 (line 16.491), 1 solves 6 its, tissue kinetic 2.036e-3 J; deepest in bone 0.210 mm, in a kept muscle 0.892 mm
+      forearm +0.38° from its reference, -0.197 rad/s; moment about it: tissue -0.083 (bodies' lines +0.085), line muscles +0.127 N·m; estimate -0.103 N·m
+      ledger of the steps so far (J): muscles +11.8418, bones -9.5304, contact updates +0.1673 (solves' record +5.0999), kinetic 2.036e-3, viscous 0.0211, numerical +0.2112, residual +9.4e-2
+t 0.955: q 100.36° target 101.15°, moment 5.339 (line 16.587), 1 solves 30 its, tissue kinetic 2.307e-3 J; deepest in bone 0.220 mm, in a kept muscle 0.890 mm
+      forearm +0.32° from its reference, -0.186 rad/s; moment about it: tissue -0.083 (bodies' lines +0.091), line muscles +0.128 N·m; estimate -0.108 N·m
+      ledger of the steps so far (J): muscles +11.8910, bones -9.5744, contact updates +0.1673 (solves' record +5.3824), kinetic 2.307e-3, viscous 0.0212, numerical +0.2117, residual +9.5e-2
+t 0.960: q 100.81° target 101.61°, moment 5.302 (line 16.685), 1 solves 8 its, tissue kinetic 3.029e-3 J; deepest in bone 0.224 mm, in a kept muscle 0.895 mm
+      forearm +0.27° from its reference, -0.177 rad/s; moment about it: tissue -0.084 (bodies' lines +0.097), line muscles +0.129 N·m; estimate -0.113 N·m
+      ledger of the steps so far (J): muscles +11.9399, bones -9.6170, contact updates +0.1673 (solves' record +5.7346), kinetic 3.029e-3, viscous 0.0212, numerical +0.2116, residual +9.8e-2
+t 0.965: q 101.26° target 102.05°, moment 5.282 (line 16.787), 1 solves 31 its, tissue kinetic 3.884e-3 J; deepest in bone 0.227 mm, in a kept muscle 0.895 mm
+      forearm +0.22° from its reference, -0.168 rad/s; moment about it: tissue -0.084 (bodies' lines +0.103), line muscles +0.130 N·m; estimate -0.119 N·m
+      ledger of the steps so far (J): muscles +11.9859, bones -9.6581, contact updates +0.1674 (solves' record +5.7384), kinetic 3.884e-3, viscous 0.0213, numerical +0.2147, residual +9.3e-2
+t 0.970: q 101.69° target 102.48°, moment 5.296 (line 16.890), 1 solves 14 its, tissue kinetic 2.402e-3 J; deepest in bone 0.230 mm, in a kept muscle 0.896 mm
+      forearm +0.17° from its reference, -0.157 rad/s; moment about it: tissue -0.082 (bodies' lines +0.110), line muscles +0.131 N·m; estimate -0.124 N·m
+      ledger of the steps so far (J): muscles +12.0307, bones -9.6979, contact updates +0.1674 (solves' record +5.7522), kinetic 2.402e-3, viscous 0.0213, numerical +0.2150, residual +8.9e-2
+t 0.975: q 102.10° target 102.90°, moment 5.266 (line 16.994), 1 solves 20 its, tissue kinetic 1.853e-3 J; deepest in bone 0.231 mm, in a kept muscle 0.897 mm
+      forearm +0.13° from its reference, -0.145 rad/s; moment about it: tissue -0.080 (bodies' lines +0.115), line muscles +0.132 N·m; estimate -0.130 N·m
+      ledger of the steps so far (J): muscles +12.0744, bones -9.7363, contact updates +0.1675 (solves' record +5.7606), kinetic 1.853e-3, viscous 0.0213, numerical +0.2153, residual +9.0e-2
+t 0.980: q 102.50° target 103.30°, moment 5.238 (line 17.101), 1 solves 6 its, tissue kinetic 2.453e-3 J; deepest in bone 0.232 mm, in a kept muscle 0.897 mm
+      forearm +0.09° from its reference, -0.131 rad/s; moment about it: tissue -0.078 (bodies' lines +0.121), line muscles +0.134 N·m; estimate -0.135 N·m
+      ledger of the steps so far (J): muscles +12.1174, bones -9.7732, contact updates +0.1675 (solves' record +5.7635), kinetic 2.453e-3, viscous 0.0214, numerical +0.2160, residual +9.3e-2
+t 0.985: q 102.89° target 103.69°, moment 5.209 (line 17.211), 1 solves 26 its, tissue kinetic 1.636e-3 J; deepest in bone 0.235 mm, in a kept muscle 0.897 mm
+      forearm +0.05° from its reference, -0.116 rad/s; moment about it: tissue -0.078 (bodies' lines +0.127), line muscles +0.135 N·m; estimate -0.140 N·m
+      ledger of the steps so far (J): muscles +12.1597, bones -9.8086, contact updates +0.1674 (solves' record +5.7683), kinetic 1.636e-3, viscous 0.0214, numerical +0.2166, residual +9.7e-2
+t 0.990: q 103.27° target 104.07°, moment 5.187 (line 17.324), 1 solves 13 its, tissue kinetic 1.718e-3 J; deepest in bone 0.236 mm, in a kept muscle 0.896 mm
+      forearm +0.02° from its reference, -0.101 rad/s; moment about it: tissue -0.077 (bodies' lines +0.133), line muscles +0.136 N·m; estimate -0.145 N·m
+      ledger of the steps so far (J): muscles +12.2006, bones -9.8426, contact updates +0.1674 (solves' record +5.7691), kinetic 1.718e-3, viscous 0.0214, numerical +0.2170, residual +9.5e-2
+t 0.995: q 103.63° target 104.44°, moment 5.205 (line 17.440), 1 solves 16 its, tissue kinetic 1.643e-3 J; deepest in bone 0.238 mm, in a kept muscle 0.895 mm
+      forearm -0.00° from its reference, -0.087 rad/s; moment about it: tissue -0.077 (bodies' lines +0.138), line muscles +0.137 N·m; estimate -0.150 N·m
+      ledger of the steps so far (J): muscles +12.2395, bones -9.8753, contact updates +0.1673 (solves' record +5.7706), kinetic 1.643e-3, viscous 0.0214, numerical +0.2178, residual +9.2e-2
+t 1.000: q 103.97° target 104.79°, moment 5.225 (line 17.555), 1 solves 13 its, tissue kinetic 1.911e-3 J; deepest in bone 0.238 mm, in a kept muscle 0.893 mm
+      forearm -0.03° from its reference, -0.075 rad/s; moment about it: tissue -0.075 (bodies' lines +0.144), line muscles +0.138 N·m; estimate -0.156 N·m
+      ledger of the steps so far (J): muscles +12.2762, bones -9.9069, contact updates +0.1674 (solves' record +5.7738), kinetic 1.911e-3, viscous 0.0215, numerical +0.2180, residual +9.2e-2
+t 1.005: q 104.30° target 105.13°, moment 5.218 (line 17.668), 1 solves 23 its, tissue kinetic 1.468e-3 J; deepest in bone 0.237 mm, in a kept muscle 0.891 mm
+      forearm -0.05° from its reference, -0.061 rad/s; moment about it: tissue -0.072 (bodies' lines +0.150), line muscles +0.140 N·m; estimate -0.161 N·m
+      ledger of the steps so far (J): muscles +12.3125, bones -9.9373, contact updates +0.1675 (solves' record +5.7816), kinetic 1.468e-3, viscous 0.0215, numerical +0.2186, residual +9.3e-2
+t 1.010: q 104.62° target 105.45°, moment 5.142 (line 17.785), 1 solves 25 its, tissue kinetic 1.465e-3 J; deepest in bone 0.133 mm, in a kept muscle 0.883 mm
+      forearm -0.06° from its reference, -0.043 rad/s; moment about it: tissue -0.067 (bodies' lines +0.155), line muscles +0.141 N·m; estimate -0.166 N·m
+      ledger of the steps so far (J): muscles +12.3436, bones -9.9661, contact updates +0.1890 (solves' record +5.8068), kinetic 1.465e-3, viscous 0.0215, numerical +0.2239, residual +9.8e-2
+t 1.015: q 104.93° target 105.77°, moment 5.122 (line 17.907), 1 solves 13 its, tissue kinetic 1.585e-3 J; deepest in bone 0.131 mm, in a kept muscle 0.863 mm
+      forearm -0.07° from its reference, -0.023 rad/s; moment about it: tissue -0.067 (bodies' lines +0.160), line muscles +0.142 N·m; estimate -0.170 N·m
+      ledger of the steps so far (J): muscles +12.3758, bones -9.9935, contact updates +0.1890 (solves' record +5.8103), kinetic 1.585e-3, viscous 0.0216, numerical +0.2246, residual +9.8e-2
+t 1.020: q 105.22° target 106.07°, moment 5.092 (line 18.036), 1 solves 33 its, tissue kinetic 9.669e-4 J; deepest in bone 0.161 mm, in a kept muscle 0.852 mm
+      forearm -0.07° from its reference, -0.005 rad/s; moment about it: tissue -0.068 (bodies' lines +0.165), line muscles +0.143 N·m; estimate -0.175 N·m
+      ledger of the steps so far (J): muscles +12.4066, bones -10.0196, contact updates +0.1890 (solves' record +5.8129), kinetic 9.669e-4, viscous 0.0216, numerical +0.2251, residual +9.6e-2
+t 1.025: q 105.50° target 106.35°, moment 5.101 (line 18.169), 1 solves 17 its, tissue kinetic 1.096e-3 J; deepest in bone 0.149 mm, in a kept muscle 0.842 mm
+      forearm -0.07° from its reference, +0.011 rad/s; moment about it: tissue -0.067 (bodies' lines +0.170), line muscles +0.144 N·m; estimate -0.179 N·m
+      ledger of the steps so far (J): muscles +12.4368, bones -10.0444, contact updates +0.1891 (solves' record +5.8238), kinetic 1.096e-3, viscous 0.0216, numerical +0.2255, residual +9.6e-2
+t 1.030: q 105.77° target 106.63°, moment 5.110 (line 18.306), 1 solves 28 its, tissue kinetic 1.263e-3 J; deepest in bone 0.153 mm, in a kept muscle 0.823 mm
+      forearm -0.07° from its reference, +0.026 rad/s; moment about it: tissue -0.066 (bodies' lines +0.175), line muscles +0.145 N·m; estimate -0.184 N·m
+      ledger of the steps so far (J): muscles +12.4662, bones -10.0681, contact updates +0.1891 (solves' record +5.8266), kinetic 1.263e-3, viscous 0.0216, numerical +0.2262, residual +9.6e-2
+t 1.035: q 106.02° target 106.89°, moment 5.111 (line 18.445), 1 solves 1 its, tissue kinetic 1.222e-3 J; deepest in bone 0.179 mm, in a kept muscle 0.813 mm
+      forearm -0.06° from its reference, +0.039 rad/s; moment about it: tissue -0.065 (bodies' lines +0.180), line muscles +0.146 N·m; estimate -0.188 N·m
+      ledger of the steps so far (J): muscles +12.4946, bones -10.0906, contact updates +0.1890 (solves' record +5.8780), kinetic 1.222e-3, viscous 0.0216, numerical +0.2270, residual +9.7e-2
+t 1.040: q 106.26° target 107.14°, moment 5.137 (line 18.587), 1 solves 17 its, tissue kinetic 9.142e-4 J; deepest in bone 0.209 mm, in a kept muscle 0.818 mm
+      forearm -0.05° from its reference, +0.053 rad/s; moment about it: tissue -0.061 (bodies' lines +0.184), line muscles +0.147 N·m; estimate -0.193 N·m
+      ledger of the steps so far (J): muscles +12.5216, bones -10.1120, contact updates +0.1890 (solves' record +5.8793), kinetic 9.142e-4, viscous 0.0216, numerical +0.2278, residual +9.5e-2
+t 1.045: q 106.49° target 107.38°, moment 5.157 (line 18.728), 1 solves 26 its, tissue kinetic 1.098e-3 J; deepest in bone 0.230 mm, in a kept muscle 0.820 mm
+      forearm -0.03° from its reference, +0.065 rad/s; moment about it: tissue -0.062 (bodies' lines +0.189), line muscles +0.148 N·m; estimate -0.197 N·m
+      ledger of the steps so far (J): muscles +12.5480, bones -10.1323, contact updates +0.1891 (solves' record +5.8871), kinetic 1.098e-3, viscous 0.0217, numerical +0.2283, residual +9.3e-2
+t 1.050: q 106.70° target 107.60°, moment 5.174 (line 18.869), 1 solves 28 its, tissue kinetic 1.166e-3 J; deepest in bone 0.232 mm, in a kept muscle 0.827 mm
+      forearm -0.01° from its reference, +0.074 rad/s; moment about it: tissue -0.062 (bodies' lines +0.194), line muscles +0.150 N·m; estimate -0.201 N·m
+      ledger of the steps so far (J): muscles +12.5739, bones -10.1517, contact updates +0.1891 (solves' record +5.9155), kinetic 1.166e-3, viscous 0.0217, numerical +0.2289, residual +9.4e-2
+t 1.055: q 106.90° target 107.82°, moment 5.177 (line 19.011), 1 solves 19 its, tissue kinetic 7.777e-4 J; deepest in bone 0.265 mm, in a kept muscle 0.830 mm
+      forearm +0.01° from its reference, +0.083 rad/s; moment about it: tissue -0.061 (bodies' lines +0.198), line muscles +0.151 N·m; estimate -0.206 N·m
+      ledger of the steps so far (J): muscles +12.5980, bones -10.1699, contact updates +0.1891 (solves' record +5.9190), kinetic 7.777e-4, viscous 0.0217, numerical +0.2294, residual +9.5e-2
+t 1.060: q 107.10° target 108.02°, moment 5.193 (line 19.153), 1 solves 21 its, tissue kinetic 6.874e-4 J; deepest in bone 0.282 mm, in a kept muscle 0.833 mm
+      forearm +0.04° from its reference, +0.092 rad/s; moment about it: tissue -0.060 (bodies' lines +0.202), line muscles +0.152 N·m; estimate -0.210 N·m
+      ledger of the steps so far (J): muscles +12.6217, bones -10.1872, contact updates +0.1891 (solves' record +5.9409), kinetic 6.874e-4, viscous 0.0217, numerical +0.2297, residual +9.7e-2
+t 1.065: q 107.28° target 108.21°, moment 5.220 (line 19.296), 1 solves 1 its, tissue kinetic 1.077e-3 J; deepest in bone 0.288 mm, in a kept muscle 0.839 mm
+      forearm +0.07° from its reference, +0.098 rad/s; moment about it: tissue -0.061 (bodies' lines +0.206), line muscles +0.153 N·m; estimate -0.214 N·m
+      ledger of the steps so far (J): muscles +12.6443, bones -10.2034, contact updates +0.1892 (solves' record +5.9463), kinetic 1.077e-3, viscous 0.0217, numerical +0.2300, residual +9.5e-2
+t 1.070: q 107.44° target 108.39°, moment 5.265 (line 19.437), 1 solves 17 its, tissue kinetic 7.474e-4 J; deepest in bone 0.286 mm, in a kept muscle 0.853 mm
+      forearm +0.09° from its reference, +0.102 rad/s; moment about it: tissue -0.062 (bodies' lines +0.210), line muscles +0.154 N·m; estimate -0.218 N·m
+      ledger of the steps so far (J): muscles +12.6656, bones -10.2188, contact updates +0.1896 (solves' record +5.9739), kinetic 7.474e-4, viscous 0.0217, numerical +0.2304, residual +9.2e-2
+t 1.075: q 107.60° target 108.56°, moment 5.306 (line 19.575), 1 solves 9 its, tissue kinetic 1.373e-3 J; deepest in bone 0.284 mm, in a kept muscle 0.855 mm
+      forearm +0.12° from its reference, +0.103 rad/s; moment about it: tissue -0.061 (bodies' lines +0.214), line muscles +0.155 N·m; estimate -0.223 N·m
+      ledger of the steps so far (J): muscles +12.6862, bones -10.2333, contact updates +0.1896 (solves' record +5.9765), kinetic 1.373e-3, viscous 0.0218, numerical +0.2306, residual +9.2e-2
+t 1.080: q 107.75° target 108.71°, moment 5.314 (line 19.712), 1 solves 16 its, tissue kinetic 1.628e-3 J; deepest in bone 0.292 mm, in a kept muscle 0.853 mm
+      forearm +0.15° from its reference, +0.107 rad/s; moment about it: tissue -0.059 (bodies' lines +0.218), line muscles +0.157 N·m; estimate -0.227 N·m
+      ledger of the steps so far (J): muscles +12.7060, bones -10.2468, contact updates +0.1896 (solves' record +6.0616), kinetic 1.628e-3, viscous 0.0218, numerical +0.2311, residual +9.4e-2
+t 1.085: q 107.88° target 108.86°, moment 5.315 (line 19.849), 1 solves 16 its, tissue kinetic 9.256e-4 J; deepest in bone 0.308 mm, in a kept muscle 0.853 mm
+      forearm +0.19° from its reference, +0.113 rad/s; moment about it: tissue -0.057 (bodies' lines +0.221), line muscles +0.158 N·m; estimate -0.231 N·m
+      ledger of the steps so far (J): muscles +12.7243, bones -10.2594, contact updates +0.1896 (solves' record +6.0881), kinetic 9.256e-4, viscous 0.0218, numerical +0.2323, residual +9.3e-2
+t 1.090: q 108.01° target 108.99°, moment 5.355 (line 19.988), 1 solves 15 its, tissue kinetic 2.017e-3 J; deepest in bone 0.323 mm, in a kept muscle 0.851 mm
+      forearm +0.22° from its reference, +0.117 rad/s; moment about it: tissue -0.059 (bodies' lines +0.225), line muscles +0.159 N·m; estimate -0.235 N·m
+      ledger of the steps so far (J): muscles +12.7424, bones -10.2712, contact updates +0.1896 (solves' record +6.0909), kinetic 2.017e-3, viscous 0.0218, numerical +0.2333, residual +9.0e-2
+t 1.095: q 108.13° target 109.12°, moment 5.374 (line 20.127), 1 solves 28 its, tissue kinetic 2.834e-3 J; deepest in bone 0.334 mm, in a kept muscle 0.850 mm
+      forearm +0.25° from its reference, +0.121 rad/s; moment about it: tissue -0.056 (bodies' lines +0.228), line muscles +0.160 N·m; estimate -0.239 N·m
+      ledger of the steps so far (J): muscles +12.7613, bones -10.2821, contact updates +0.1891 (solves' record +6.2587), kinetic 2.834e-3, viscous 0.0219, numerical +0.2387, residual +8.6e-2
+t 1.100: q 108.23° target 109.23°, moment 5.405 (line 20.269), 1 solves 19 its, tissue kinetic 3.694e-3 J; deepest in bone 0.342 mm, in a kept muscle 0.849 mm
+      forearm +0.29° from its reference, +0.130 rad/s; moment about it: tissue -0.048 (bodies' lines +0.231), line muscles +0.161 N·m; estimate -0.242 N·m
+      ledger of the steps so far (J): muscles +12.7770, bones -10.2921, contact updates +0.1891 (solves' record +6.2618), kinetic 3.694e-3, viscous 0.0220, numerical +0.2415, residual +8.3e-2
+t 1.105: q 108.33° target 109.33°, moment 5.462 (line 20.412), 1 solves 23 its, tissue kinetic 2.089e-3 J; deepest in bone 0.347 mm, in a kept muscle 0.844 mm
+      forearm +0.33° from its reference, +0.142 rad/s; moment about it: tissue -0.045 (bodies' lines +0.234), line muscles +0.162 N·m; estimate -0.245 N·m
+      ledger of the steps so far (J): muscles +12.7933, bones -10.3013, contact updates +0.1891 (solves' record +6.3969), kinetic 2.089e-3, viscous 0.0220, numerical +0.2434, residual +8.6e-2
+t 1.110: q 108.42° target 109.43°, moment 5.505 (line 20.553), 1 solves 22 its, tissue kinetic 1.923e-3 J; deepest in bone 0.348 mm, in a kept muscle 0.847 mm
+      forearm +0.37° from its reference, +0.150 rad/s; moment about it: tissue -0.048 (bodies' lines +0.236), line muscles +0.164 N·m; estimate -0.248 N·m
+      ledger of the steps so far (J): muscles +12.8108, bones -10.3097, contact updates +0.1891 (solves' record +6.5416), kinetic 1.923e-3, viscous 0.0220, numerical +0.2444, residual +8.7e-2
+t 1.115: q 108.50° target 109.52°, moment 5.538 (line 20.694), 1 solves 8 its, tissue kinetic 1.211e-3 J; deepest in bone 0.353 mm, in a kept muscle 0.844 mm
+      forearm +0.41° from its reference, +0.150 rad/s; moment about it: tissue -0.054 (bodies' lines +0.239), line muscles +0.165 N·m; estimate -0.251 N·m
+      ledger of the steps so far (J): muscles +12.8269, bones -10.3174, contact updates +0.1891 (solves' record +6.5455), kinetic 1.211e-3, viscous 0.0220, numerical +0.2458, residual +8.1e-2
+t 1.120: q 108.57° target 109.59°, moment 5.615 (line 20.833), 1 solves 17 its, tissue kinetic 1.550e-3 J; deepest in bone 0.356 mm, in a kept muscle 0.837 mm
+      forearm +0.46° from its reference, +0.144 rad/s; moment about it: tissue -0.057 (bodies' lines +0.241), line muscles +0.166 N·m; estimate -0.254 N·m
+      ledger of the steps so far (J): muscles +12.8425, bones -10.3244, contact updates +0.1883 (solves' record +6.5521), kinetic 1.550e-3, viscous 0.0220, numerical +0.2467, residual +7.9e-2
+t 1.125: q 108.64° target 109.66°, moment 5.687 (line 20.969), 1 solves 11 its, tissue kinetic 9.440e-4 J; deepest in bone 0.354 mm, in a kept muscle 0.743 mm
+      forearm +0.50° from its reference, +0.136 rad/s; moment about it: tissue -0.057 (bodies' lines +0.244), line muscles +0.168 N·m; estimate -0.258 N·m
+      ledger of the steps so far (J): muscles +12.8566, bones -10.3308, contact updates +0.1882 (solves' record +6.5779), kinetic 9.440e-4, viscous 0.0221, numerical +0.2482, residual +8.1e-2
+t 1.130: q 108.70° target 109.72°, moment 5.701 (line 21.104), 1 solves 33 its, tissue kinetic 1.233e-3 J; deepest in bone 0.348 mm, in a kept muscle 0.603 mm
+      forearm +0.53° from its reference, +0.131 rad/s; moment about it: tissue -0.055 (bodies' lines +0.246), line muscles +0.170 N·m; estimate -0.261 N·m
+      ledger of the steps so far (J): muscles +12.8690, bones -10.3365, contact updates +0.1883 (solves' record +6.7288), kinetic 1.233e-3, viscous 0.0221, numerical +0.2493, residual +8.1e-2
+t 1.135: q 108.75° target 109.78°, moment 5.753 (line 21.241), 1 solves 20 its, tissue kinetic 1.300e-3 J; deepest in bone 0.350 mm, in a kept muscle 0.600 mm
+      forearm +0.57° from its reference, +0.128 rad/s; moment about it: tissue -0.055 (bodies' lines +0.249), line muscles +0.171 N·m; estimate -0.264 N·m
+      ledger of the steps so far (J): muscles +12.8819, bones -10.3416, contact updates +0.1884 (solves' record +6.7450), kinetic 1.300e-3, viscous 0.0221, numerical +0.2504, residual +7.8e-2
+t 1.140: q 108.79° target 109.82°, moment 5.846 (line 21.376), 1 solves 15 its, tissue kinetic 1.697e-3 J; deepest in bone 0.349 mm, in a kept muscle 0.606 mm
+      forearm +0.61° from its reference, +0.122 rad/s; moment about it: tissue -0.058 (bodies' lines +0.251), line muscles +0.173 N·m; estimate -0.268 N·m
+      ledger of the steps so far (J): muscles +12.8941, bones -10.3461, contact updates +0.1884 (solves' record +6.7723), kinetic 1.697e-3, viscous 0.0222, numerical +0.2506, residual +7.6e-2
+t 1.145: q 108.83° target 109.86°, moment 5.890 (line 21.509), 1 solves 22 its, tissue kinetic 2.167e-3 J; deepest in bone 0.348 mm, in a kept muscle 0.610 mm
+      forearm +0.64° from its reference, +0.113 rad/s; moment about it: tissue -0.058 (bodies' lines +0.253), line muscles +0.175 N·m; estimate -0.271 N·m
+      ledger of the steps so far (J): muscles +12.9056, bones -10.3501, contact updates +0.1884 (solves' record +7.0487), kinetic 2.167e-3, viscous 0.0222, numerical +0.2513, residual +7.6e-2
+t 1.150: q 108.87° target 109.90°, moment 5.904 (line 21.644), 1 solves 9 its, tissue kinetic 1.380e-3 J; deepest in bone 0.350 mm, in a kept muscle 0.613 mm
+      forearm +0.67° from its reference, +0.109 rad/s; moment about it: tissue -0.056 (bodies' lines +0.255), line muscles +0.177 N·m; estimate -0.274 N·m
+      ledger of the steps so far (J): muscles +12.9149, bones -10.3535, contact updates +0.1884 (solves' record +7.0565), kinetic 1.380e-3, viscous 0.0222, numerical +0.2536, residual +7.6e-2
+t 1.155: q 108.89° target 109.92°, moment 5.954 (line 21.783), 1 solves 12 its, tissue kinetic 2.913e-3 J; deepest in bone 0.350 mm, in a kept muscle 0.618 mm
+      forearm +0.70° from its reference, +0.106 rad/s; moment about it: tissue -0.057 (bodies' lines +0.257), line muscles +0.179 N·m; estimate -0.277 N·m
+      ledger of the steps so far (J): muscles +12.9247, bones -10.3565, contact updates +0.1884 (solves' record +7.0792), kinetic 2.913e-3, viscous 0.0223, numerical +0.2552, residual +7.4e-2
+t 1.160: q 108.92° target 109.95°, moment 6.032 (line 21.925), 1 solves 20 its, tissue kinetic 1.710e-3 J; deepest in bone 0.348 mm, in a kept muscle 0.588 mm
+      forearm +0.73° from its reference, +0.101 rad/s; moment about it: tissue -0.057 (bodies' lines +0.259), line muscles +0.181 N·m; estimate -0.280 N·m
+      ledger of the steps so far (J): muscles +12.9351, bones -10.3590, contact updates +0.1886 (solves' record +7.4343), kinetic 1.710e-3, viscous 0.0223, numerical +0.2571, residual +7.0e-2
+t 1.165: q 108.94° target 109.96°, moment 6.086 (line 22.071), 1 solves 24 its, tissue kinetic 1.372e-3 J; deepest in bone 0.347 mm, in a kept muscle 0.583 mm
+      forearm +0.76° from its reference, +0.097 rad/s; moment about it: tissue -0.057 (bodies' lines +0.261), line muscles +0.184 N·m; estimate -0.283 N·m
+      ledger of the steps so far (J): muscles +12.9427, bones -10.3610, contact updates +0.1886 (solves' record +7.4447), kinetic 1.372e-3, viscous 0.0223, numerical +0.2590, residual +6.4e-2
+t 1.170: q 108.95° target 109.98°, moment 6.147 (line 22.220), 1 solves 8 its, tissue kinetic 1.065e-3 J; deepest in bone 0.344 mm, in a kept muscle 0.593 mm
+      forearm +0.79° from its reference, +0.094 rad/s; moment about it: tissue -0.056 (bodies' lines +0.263), line muscles +0.186 N·m; estimate -0.286 N·m
+      ledger of the steps so far (J): muscles +12.9510, bones -10.3627, contact updates +0.1886 (solves' record +7.4474), kinetic 1.065e-3, viscous 0.0223, numerical +0.2602, residual +6.5e-2
+t 1.175: q 108.97° target 109.99°, moment 6.201 (line 22.373), 1 solves 14 its, tissue kinetic 6.833e-4 J; deepest in bone 0.341 mm, in a kept muscle 0.587 mm
+      forearm +0.81° from its reference, +0.092 rad/s; moment about it: tissue -0.055 (bodies' lines +0.265), line muscles +0.189 N·m; estimate -0.288 N·m
+      ledger of the steps so far (J): muscles +12.9612, bones -10.3640, contact updates +0.1886 (solves' record +7.4505), kinetic 6.833e-4, viscous 0.0224, numerical +0.2606, residual +6.8e-2
+t 1.180: q 108.98° target 109.99°, moment 6.245 (line 22.534), 1 solves 9 its, tissue kinetic 7.035e-4 J; deepest in bone 0.337 mm, in a kept muscle 0.589 mm
+      forearm +0.84° from its reference, +0.092 rad/s; moment about it: tissue -0.055 (bodies' lines +0.267), line muscles +0.192 N·m; estimate -0.291 N·m
+      ledger of the steps so far (J): muscles +12.9711, bones -10.3651, contact updates +0.1886 (solves' record +7.4536), kinetic 7.035e-4, viscous 0.0224, numerical +0.2612, residual +6.5e-2
+t 1.185: q 108.98° target 110.00°, moment 6.301 (line 22.703), 1 solves 7 its, tissue kinetic 7.104e-4 J; deepest in bone 0.332 mm, in a kept muscle 0.591 mm
+      forearm +0.87° from its reference, +0.092 rad/s; moment about it: tissue -0.056 (bodies' lines +0.269), line muscles +0.195 N·m; estimate -0.293 N·m
+      ledger of the steps so far (J): muscles +12.9789, bones -10.3658, contact updates +0.1886 (solves' record +7.4561), kinetic 7.104e-4, viscous 0.0224, numerical +0.2617, residual +6.3e-2
+t 1.190: q 108.99° target 110.00°, moment 6.375 (line 22.857), 1 solves 11 its, tissue kinetic 1.240e-3 J; deepest in bone 0.327 mm, in a kept muscle 0.592 mm
+      forearm +0.89° from its reference, +0.090 rad/s; moment about it: tissue -0.058 (bodies' lines +0.271), line muscles +0.198 N·m; estimate -0.296 N·m
+      ledger of the steps so far (J): muscles +12.9871, bones -10.3663, contact updates +0.1889 (solves' record +7.4907), kinetic 1.240e-3, viscous 0.0224, numerical +0.2624, residual +6.3e-2
+t 1.195: q 108.99° target 110.00°, moment 6.441 (line 22.999), 1 solves 8 its, tissue kinetic 7.218e-4 J; deepest in bone 0.324 mm, in a kept muscle 0.593 mm
+      forearm +0.92° from its reference, +0.087 rad/s; moment about it: tissue -0.056 (bodies' lines +0.273), line muscles +0.200 N·m; estimate -0.298 N·m
+      ledger of the steps so far (J): muscles +12.9965, bones -10.3666, contact updates +0.1891 (solves' record +7.5173), kinetic 7.218e-4, viscous 0.0224, numerical +0.2635, residual +6.4e-2
+t 1.200: q 108.99° target 110.00°, moment 6.496 (line 23.132), 1 solves 11 its, tissue kinetic 1.335e-3 J; deepest in bone 0.320 mm, in a kept muscle 0.594 mm
+      forearm +0.94° from its reference, +0.086 rad/s; moment about it: tissue -0.054 (bodies' lines +0.274), line muscles +0.202 N·m; estimate -0.301 N·m
+      ledger of the steps so far (J): muscles +13.0055, bones -10.3668, contact updates +0.1891 (solves' record +7.5323), kinetic 1.335e-3, viscous 0.0224, numerical +0.2640, residual +6.3e-2
+t 1.205: q 108.99° target 110.00°, moment 6.547 (line 23.258), 1 solves 9 its, tissue kinetic 1.030e-3 J; deepest in bone 0.317 mm, in a kept muscle 0.594 mm
+      forearm +0.97° from its reference, +0.085 rad/s; moment about it: tissue -0.054 (bodies' lines +0.276), line muscles +0.204 N·m; estimate -0.303 N·m
+      ledger of the steps so far (J): muscles +13.0127, bones -10.3668, contact updates +0.1890 (solves' record +7.5733), kinetic 1.030e-3, viscous 0.0225, numerical +0.2648, residual +5.9e-2
+t 1.210: q 108.99° target 110.00°, moment 6.620 (line 23.377), 1 solves 27 its, tissue kinetic 2.071e-3 J; deepest in bone 0.319 mm, in a kept muscle 0.594 mm
+      forearm +0.99° from its reference, +0.082 rad/s; moment about it: tissue -0.056 (bodies' lines +0.277), line muscles +0.205 N·m; estimate -0.305 N·m
+      ledger of the steps so far (J): muscles +13.0215, bones -10.3669, contact updates +0.1890 (solves' record +7.5985), kinetic 2.071e-3, viscous 0.0225, numerical +0.2655, residual +5.8e-2
+t 1.215: q 108.99° target 110.00°, moment 6.676 (line 23.485), 1 solves 13 its, tissue kinetic 1.638e-3 J; deepest in bone 0.322 mm, in a kept muscle 0.596 mm
+      forearm +1.01° from its reference, +0.076 rad/s; moment about it: tissue -0.055 (bodies' lines +0.278), line muscles +0.207 N·m; estimate -0.307 N·m
+      ledger of the steps so far (J): muscles +13.0308, bones -10.3669, contact updates +0.1891 (solves' record +7.7964), kinetic 1.638e-3, viscous 0.0225, numerical +0.2668, residual +6.0e-2
+t 1.220: q 109.00° target 110.00°, moment 6.695 (line 23.582), 1 solves 12 its, tissue kinetic 9.410e-4 J; deepest in bone 0.327 mm, in a kept muscle 0.596 mm
+      forearm +1.04° from its reference, +0.074 rad/s; moment about it: tissue -0.053 (bodies' lines +0.279), line muscles +0.208 N·m; estimate -0.309 N·m
+      ledger of the steps so far (J): muscles +13.0375, bones -10.3670, contact updates +0.1891 (solves' record +7.8087), kinetic 9.410e-4, viscous 0.0225, numerical +0.2684, residual +5.9e-2
+t 1.225: q 109.00° target 110.00°, moment 6.745 (line 23.669), 1 solves 17 its, tissue kinetic 3.154e-3 J; deepest in bone 0.329 mm, in a kept muscle 0.596 mm
+      forearm +1.06° from its reference, +0.070 rad/s; moment about it: tissue -0.055 (bodies' lines +0.280), line muscles +0.208 N·m; estimate -0.311 N·m
+      ledger of the steps so far (J): muscles +13.0445, bones -10.3671, contact updates +0.1891 (solves' record +7.8154), kinetic 3.154e-3, viscous 0.0226, numerical +0.2700, residual +5.3e-2
+t 1.230: q 109.00° target 110.00°, moment 6.820 (line 23.742), 1 solves 13 its, tissue kinetic 2.267e-3 J; deepest in bone 0.329 mm, in a kept muscle 0.596 mm
+      forearm +1.08° from its reference, +0.062 rad/s; moment about it: tissue -0.058 (bodies' lines +0.281), line muscles +0.209 N·m; estimate -0.313 N·m
+      ledger of the steps so far (J): muscles +13.0527, bones -10.3673, contact updates +0.1890 (solves' record +8.4396), kinetic 2.267e-3, viscous 0.0226, numerical +0.2713, residual +4.8e-2
+t 1.235: q 109.00° target 110.00°, moment 6.851 (line 23.798), 1 solves 11 its, tissue kinetic 2.333e-3 J; deepest in bone 0.331 mm, in a kept muscle 0.597 mm
+      forearm +1.09° from its reference, +0.054 rad/s; moment about it: tissue -0.056 (bodies' lines +0.282), line muscles +0.209 N·m; estimate -0.315 N·m
+      ledger of the steps so far (J): muscles +13.0571, bones -10.3677, contact updates +0.1890 (solves' record +8.4823), kinetic 2.333e-3, viscous 0.0227, numerical +0.2745, residual +4.3e-2
+t 1.240: q 109.01° target 110.00°, moment 6.867 (line 23.841), 1 solves 18 its, tissue kinetic 9.376e-4 J; deepest in bone 0.334 mm, in a kept muscle 0.599 mm
+      forearm +1.11° from its reference, +0.048 rad/s; moment about it: tissue -0.054 (bodies' lines +0.283), line muscles +0.208 N·m; estimate -0.317 N·m
+      ledger of the steps so far (J): muscles +13.0636, bones -10.3684, contact updates +0.1890 (solves' record +8.4993), kinetic 9.376e-4, viscous 0.0227, numerical +0.2764, residual +4.8e-2
+t 1.245: q 109.01° target 110.00°, moment 6.895 (line 23.871), 1 solves 10 its, tissue kinetic 1.822e-3 J; deepest in bone 0.336 mm, in a kept muscle 0.598 mm
+      forearm +1.12° from its reference, +0.043 rad/s; moment about it: tissue -0.054 (bodies' lines +0.283), line muscles +0.207 N·m; estimate -0.319 N·m
+      ledger of the steps so far (J): muscles +13.0713, bones -10.3692, contact updates +0.1890 (solves' record +8.6251), kinetic 1.822e-3, viscous 0.0227, numerical +0.2769, residual +4.7e-2
+t 1.250: q 109.02° target 110.00°, moment 6.917 (line 23.888), 1 solves 10 its, tissue kinetic 1.410e-3 J; deepest in bone 0.334 mm, in a kept muscle 0.599 mm
+      forearm +1.13° from its reference, +0.036 rad/s; moment about it: tissue -0.055 (bodies' lines +0.283), line muscles +0.206 N·m; estimate -0.320 N·m
+      ledger of the steps so far (J): muscles +13.0778, bones -10.3702, contact updates +0.1890 (solves' record +8.7362), kinetic 1.410e-3, viscous 0.0227, numerical +0.2777, residual +4.1e-2
+t 1.255: q 109.03° target 110.00°, moment 6.950 (line 23.890), 1 solves 9 its, tissue kinetic 1.548e-3 J; deepest in bone 0.335 mm, in a kept muscle 0.602 mm
+      forearm +1.14° from its reference, +0.026 rad/s; moment about it: tissue -0.057 (bodies' lines +0.284), line muscles +0.204 N·m; estimate -0.322 N·m
+      ledger of the steps so far (J): muscles +13.0824, bones -10.3715, contact updates +0.1890 (solves' record +8.7675), kinetic 1.548e-3, viscous 0.0227, numerical +0.2788, residual +3.8e-2
+t 1.260: q 109.05° target 110.00°, moment 6.978 (line 23.878), 1 solves 15 its, tissue kinetic 9.012e-4 J; deepest in bone 0.338 mm, in a kept muscle 0.602 mm
+      forearm +1.15° from its reference, +0.015 rad/s; moment about it: tissue -0.057 (bodies' lines +0.284), line muscles +0.203 N·m; estimate -0.323 N·m
+      ledger of the steps so far (J): muscles +13.0887, bones -10.3730, contact updates +0.1890 (solves' record +8.8546), kinetic 9.012e-4, viscous 0.0228, numerical +0.2806, residual +4.1e-2
+t 1.265: q 109.06° target 110.00°, moment 6.967 (line 23.853), 1 solves 12 its, tissue kinetic 9.966e-4 J; deepest in bone 0.338 mm, in a kept muscle 0.602 mm
+      forearm +1.15° from its reference, +0.004 rad/s; moment about it: tissue -0.055 (bodies' lines +0.284), line muscles +0.200 N·m; estimate -0.325 N·m
+      ledger of the steps so far (J): muscles +13.0939, bones -10.3748, contact updates +0.1893 (solves' record +8.8812), kinetic 9.966e-4, viscous 0.0228, numerical +0.2814, residual +4.1e-2
+t 1.270: q 109.08° target 110.00°, moment 6.964 (line 23.818), 1 solves 12 its, tissue kinetic 1.916e-3 J; deepest in bone 0.337 mm, in a kept muscle 0.603 mm
+      forearm +1.15° from its reference, -0.004 rad/s; moment about it: tissue -0.055 (bodies' lines +0.285), line muscles +0.198 N·m; estimate -0.326 N·m
+      ledger of the steps so far (J): muscles +13.1000, bones -10.3769, contact updates +0.1895 (solves' record +8.9525), kinetic 1.916e-3, viscous 0.0228, numerical +0.2819, residual +3.8e-2
+t 1.275: q 109.10° target 110.00°, moment 6.983 (line 23.772), 1 solves 10 its, tissue kinetic 1.426e-3 J; deepest in bone 0.337 mm, in a kept muscle 0.605 mm
+      forearm +1.15° from its reference, -0.014 rad/s; moment about it: tissue -0.056 (bodies' lines +0.285), line muscles +0.195 N·m; estimate -0.327 N·m
+      ledger of the steps so far (J): muscles +13.1053, bones -10.3793, contact updates +0.1895 (solves' record +9.1786), kinetic 1.426e-3, viscous 0.0228, numerical +0.2826, residual +3.7e-2
+t 1.280: q 109.12° target 110.00°, moment 6.983 (line 23.716), 1 solves 10 its, tissue kinetic 1.404e-3 J; deepest in bone 0.339 mm, in a kept muscle 0.607 mm
+      forearm +1.14° from its reference, -0.025 rad/s; moment about it: tissue -0.056 (bodies' lines +0.285), line muscles +0.192 N·m; estimate -0.328 N·m
+      ledger of the steps so far (J): muscles +13.1090, bones -10.3819, contact updates +0.1895 (solves' record +9.1947), kinetic 1.404e-3, viscous 0.0228, numerical +0.2848, residual +3.3e-2
+t 1.285: q 109.14° target 110.00°, moment 6.976 (line 23.650), 1 solves 18 its, tissue kinetic 1.302e-3 J; deepest in bone 0.338 mm, in a kept muscle 0.606 mm
+      forearm +1.13° from its reference, -0.038 rad/s; moment about it: tissue -0.057 (bodies' lines +0.285), line muscles +0.189 N·m; estimate -0.329 N·m
+      ledger of the steps so far (J): muscles +13.1121, bones -10.3848, contact updates +0.1895 (solves' record +9.4156), kinetic 1.302e-3, viscous 0.0228, numerical +0.2861, residual +3.2e-2
+t 1.290: q 109.17° target 110.00°, moment 6.971 (line 23.576), 1 solves 15 its, tissue kinetic 1.694e-3 J; deepest in bone 0.336 mm, in a kept muscle 0.613 mm
+      forearm +1.12° from its reference, -0.050 rad/s; moment about it: tissue -0.056 (bodies' lines +0.285), line muscles +0.186 N·m; estimate -0.330 N·m
+      ledger of the steps so far (J): muscles +13.1177, bones -10.3879, contact updates +0.1896 (solves' record +9.6009), kinetic 1.694e-3, viscous 0.0228, numerical +0.2871, residual +3.0e-2
+t 1.295: q 109.20° target 110.00°, moment 6.945 (line 23.496), 1 solves 11 its, tissue kinetic 6.894e-4 J; deepest in bone 0.338 mm, in a kept muscle 0.610 mm
+      forearm +1.10° from its reference, -0.061 rad/s; moment about it: tissue -0.055 (bodies' lines +0.286), line muscles +0.182 N·m; estimate -0.331 N·m
+      ledger of the steps so far (J): muscles +13.1195, bones -10.3913, contact updates +0.1896 (solves' record +9.6369), kinetic 6.894e-4, viscous 0.0228, numerical +0.2884, residual +2.9e-2
+t 1.300: q 109.23° target 110.00°, moment 6.922 (line 23.411), 1 solves 42 its, tissue kinetic 7.789e-4 J; deepest in bone 0.341 mm, in a kept muscle 0.608 mm
+      forearm +1.08° from its reference, -0.071 rad/s; moment about it: tissue -0.055 (bodies' lines +0.286), line muscles +0.179 N·m; estimate -0.332 N·m
+      ledger of the steps so far (J): muscles +13.1233, bones -10.3949, contact updates +0.1896 (solves' record +9.8767), kinetic 7.789e-4, viscous 0.0229, numerical +0.2898, residual +2.9e-2
+t 1.305: q 109.26° target 110.00°, moment 6.905 (line 23.323), 1 solves 9 its, tissue kinetic 8.518e-4 J; deepest in bone 0.338 mm, in a kept muscle 0.613 mm
+      forearm +1.06° from its reference, -0.082 rad/s; moment about it: tissue -0.055 (bodies' lines +0.286), line muscles +0.175 N·m; estimate -0.332 N·m
+      ledger of the steps so far (J): muscles +13.1278, bones -10.3987, contact updates +0.1896 (solves' record +9.9335), kinetic 8.518e-4, viscous 0.0229, numerical +0.2902, residual +2.9e-2
+t 1.310: q 109.29° target 110.00°, moment 6.895 (line 23.233), 1 solves 10 its, tissue kinetic 1.150e-3 J; deepest in bone 0.336 mm, in a kept muscle 0.610 mm
+      forearm +1.04° from its reference, -0.092 rad/s; moment about it: tissue -0.054 (bodies' lines +0.287), line muscles +0.172 N·m; estimate -0.333 N·m
+      ledger of the steps so far (J): muscles +13.1310, bones -10.4026, contact updates +0.1896 (solves' record +9.9719), kinetic 1.150e-3, viscous 0.0229, numerical +0.2906, residual +2.5e-2
+t 1.315: q 109.32° target 110.00°, moment 6.876 (line 23.139), 1 solves 26 its, tissue kinetic 5.439e-4 J; deepest in bone 0.336 mm, in a kept muscle 0.617 mm
+      forearm +1.01° from its reference, -0.103 rad/s; moment about it: tissue -0.054 (bodies' lines +0.287), line muscles +0.168 N·m; estimate -0.334 N·m
+      ledger of the steps so far (J): muscles +13.1329, bones -10.4067, contact updates +0.1896 (solves' record +10.0658), kinetic 5.439e-4, viscous 0.0229, numerical +0.2913, residual +2.3e-2
+t 1.320: q 109.36° target 110.00°, moment 6.839 (line 23.045), 1 solves 10 its, tissue kinetic 6.431e-4 J; deepest in bone 0.337 mm, in a kept muscle 0.617 mm
+      forearm +0.98° from its reference, -0.113 rad/s; moment about it: tissue -0.053 (bodies' lines +0.288), line muscles +0.165 N·m; estimate -0.334 N·m
+      ledger of the steps so far (J): muscles +13.1359, bones -10.4109, contact updates +0.1897 (solves' record +10.0796), kinetic 6.431e-4, viscous 0.0229, numerical +0.2923, residual +2.3e-2
+t 1.325: q 109.39° target 110.00°, moment 6.811 (line 22.952), 1 solves 12 its, tissue kinetic 1.288e-3 J; deepest in bone 0.337 mm, in a kept muscle 0.610 mm
+      forearm +0.95° from its reference, -0.121 rad/s; moment about it: tissue -0.053 (bodies' lines +0.288), line muscles +0.162 N·m; estimate -0.335 N·m
+      ledger of the steps so far (J): muscles +13.1372, bones -10.4152, contact updates +0.1900 (solves' record +10.3041), kinetic 1.288e-3, viscous 0.0229, numerical +0.2931, residual +2.5e-2
+t 1.330: q 109.43° target 110.00°, moment 6.770 (line 22.862), 1 solves 10 its, tissue kinetic 1.429e-3 J; deepest in bone 0.334 mm, in a kept muscle 0.615 mm
+      forearm +0.91° from its reference, -0.128 rad/s; moment about it: tissue -0.050 (bodies' lines +0.289), line muscles +0.158 N·m; estimate -0.335 N·m
+      ledger of the steps so far (J): muscles +13.1401, bones -10.4195, contact updates +0.1902 (solves' record +10.5113), kinetic 1.429e-3, viscous 0.0229, numerical +0.2936, residual +2.5e-2
+t 1.335: q 109.47° target 110.00°, moment 6.740 (line 22.776), 1 solves 21 its, tissue kinetic 7.490e-4 J; deepest in bone 0.333 mm, in a kept muscle 0.618 mm
+      forearm +0.87° from its reference, -0.134 rad/s; moment about it: tissue -0.050 (bodies' lines +0.290), line muscles +0.155 N·m; estimate -0.336 N·m
+      ledger of the steps so far (J): muscles +13.1402, bones -10.4238, contact updates +0.1902 (solves' record +10.5463), kinetic 7.490e-4, viscous 0.0229, numerical +0.2949, residual +1.9e-2
+t 1.340: q 109.50° target 110.00°, moment 6.731 (line 22.693), 1 solves 10 its, tissue kinetic 1.420e-3 J; deepest in bone 0.333 mm, in a kept muscle 0.616 mm
+      forearm +0.83° from its reference, -0.141 rad/s; moment about it: tissue -0.052 (bodies' lines +0.291), line muscles +0.153 N·m; estimate -0.336 N·m
+      ledger of the steps so far (J): muscles +13.1422, bones -10.4281, contact updates +0.1902 (solves' record +10.5830), kinetic 1.420e-3, viscous 0.0229, numerical +0.2960, residual +1.7e-2
+t 1.345: q 109.54° target 110.00°, moment 6.706 (line 22.613), 1 solves 12 its, tissue kinetic 1.228e-3 J; deepest in bone 0.331 mm, in a kept muscle 0.615 mm
+      forearm +0.79° from its reference, -0.148 rad/s; moment about it: tissue -0.048 (bodies' lines +0.292), line muscles +0.150 N·m; estimate -0.337 N·m
+      ledger of the steps so far (J): muscles +13.1450, bones -10.4324, contact updates +0.1902 (solves' record +10.6797), kinetic 1.228e-3, viscous 0.0229, numerical +0.2970, residual +1.9e-2
+t 1.350: q 109.57° target 110.00°, moment 6.665 (line 22.539), 1 solves 45 its, tissue kinetic 1.115e-3 J; deepest in bone 0.330 mm, in a kept muscle 0.617 mm
+      forearm +0.75° from its reference, -0.150 rad/s; moment about it: tissue -0.046 (bodies' lines +0.293), line muscles +0.148 N·m; estimate -0.337 N·m
+      ledger of the steps so far (J): muscles +13.1450, bones -10.4366, contact updates +0.1902 (solves' record +10.8214), kinetic 1.115e-3, viscous 0.0230, numerical +0.2985, residual +1.6e-2
+t 1.355: q 109.61° target 110.00°, moment 6.645 (line 22.471), 1 solves 15 its, tissue kinetic 1.966e-3 J; deepest in bone 0.331 mm, in a kept muscle 0.615 mm
+      forearm +0.70° from its reference, -0.153 rad/s; moment about it: tissue -0.046 (bodies' lines +0.294), line muscles +0.146 N·m; estimate -0.337 N·m
+      ledger of the steps so far (J): muscles +13.1454, bones -10.4408, contact updates +0.1900 (solves' record +10.8709), kinetic 1.966e-3, viscous 0.0230, numerical +0.3001, residual +1.1e-2
+t 1.360: q 109.64° target 110.00°, moment 6.626 (line 22.409), 1 solves 28 its, tissue kinetic 1.101e-3 J; deepest in bone 0.329 mm, in a kept muscle 0.617 mm
+      forearm +0.66° from its reference, -0.157 rad/s; moment about it: tissue -0.047 (bodies' lines +0.295), line muscles +0.144 N·m; estimate -0.337 N·m
+      ledger of the steps so far (J): muscles +13.1474, bones -10.4448, contact updates +0.1900 (solves' record +11.1311), kinetic 1.101e-3, viscous 0.0230, numerical +0.3013, residual +8.0e-3
+t 1.365: q 109.68° target 110.00°, moment 6.584 (line 22.353), 1 solves 14 its, tissue kinetic 1.511e-3 J; deepest in bone 0.329 mm, in a kept muscle 0.612 mm
+      forearm +0.62° from its reference, -0.159 rad/s; moment about it: tissue -0.044 (bodies' lines +0.297), line muscles +0.142 N·m; estimate -0.338 N·m
+      ledger of the steps so far (J): muscles +13.1464, bones -10.4487, contact updates +0.1900 (solves' record +11.1396), kinetic 1.511e-3, viscous 0.0231, numerical +0.3033, residual +5.9e-3
+t 1.370: q 109.71° target 110.00°, moment 6.563 (line 22.306), 1 solves 28 its, tissue kinetic 6.631e-4 J; deepest in bone 0.327 mm, in a kept muscle 0.617 mm
+      forearm +0.57° from its reference, -0.158 rad/s; moment about it: tissue -0.042 (bodies' lines +0.298), line muscles +0.141 N·m; estimate -0.338 N·m
+      ledger of the steps so far (J): muscles +13.1464, bones -10.4524, contact updates +0.1899 (solves' record +11.1602), kinetic 6.631e-4, viscous 0.0231, numerical +0.3041, residual +7.6e-3
+t 1.375: q 109.74° target 110.00°, moment 6.559 (line 22.265), 1 solves 17 its, tissue kinetic 1.485e-3 J; deepest in bone 0.330 mm, in a kept muscle 0.616 mm
+      forearm +0.52° from its reference, -0.157 rad/s; moment about it: tissue -0.041 (bodies' lines +0.300), line muscles +0.140 N·m; estimate -0.338 N·m
+      ledger of the steps so far (J): muscles +13.1478, bones -10.4560, contact updates +0.1899 (solves' record +11.1823), kinetic 1.485e-3, viscous 0.0231, numerical +0.3049, residual +5.0e-3
+t 1.380: q 109.77° target 110.00°, moment 6.540 (line 22.231), 1 solves 14 its, tissue kinetic 1.280e-3 J; deepest in bone 0.333 mm, in a kept muscle 0.619 mm
+      forearm +0.48° from its reference, -0.156 rad/s; moment about it: tissue -0.040 (bodies' lines +0.301), line muscles +0.139 N·m; estimate -0.338 N·m
+      ledger of the steps so far (J): muscles +13.1492, bones -10.4594, contact updates +0.1900 (solves' record +11.3363), kinetic 1.280e-3, viscous 0.0231, numerical +0.3059, residual +4.5e-4
+t 1.385: q 109.80° target 110.00°, moment 6.524 (line 22.204), 1 solves 23 its, tissue kinetic 1.311e-3 J; deepest in bone 0.334 mm, in a kept muscle 0.616 mm
+      forearm +0.44° from its reference, -0.154 rad/s; moment about it: tissue -0.039 (bodies' lines +0.303), line muscles +0.139 N·m; estimate -0.339 N·m
+      ledger of the steps so far (J): muscles +13.1488, bones -10.4627, contact updates +0.1905 (solves' record +11.3391), kinetic 1.311e-3, viscous 0.0231, numerical +0.3071, residual -1.9e-4
+t 1.390: q 109.83° target 110.00°, moment 6.507 (line 22.185), 1 solves 9 its, tissue kinetic 7.886e-4 J; deepest in bone 0.336 mm, in a kept muscle 0.616 mm
+      forearm +0.39° from its reference, -0.150 rad/s; moment about it: tissue -0.037 (bodies' lines +0.304), line muscles +0.139 N·m; estimate -0.339 N·m
+      ledger of the steps so far (J): muscles +13.1507, bones -10.4657, contact updates +0.1907 (solves' record +11.3849), kinetic 7.886e-4, viscous 0.0231, numerical +0.3083, residual +2.7e-3
+t 1.395: q 109.85° target 110.00°, moment 6.481 (line 22.173), 1 solves 8 its, tissue kinetic 5.488e-4 J; deepest in bone 0.339 mm, in a kept muscle 0.618 mm
+      forearm +0.35° from its reference, -0.144 rad/s; moment about it: tissue -0.035 (bodies' lines +0.306), line muscles +0.139 N·m; estimate -0.339 N·m
+      ledger of the steps so far (J): muscles +13.1516, bones -10.4685, contact updates +0.1907 (solves' record +11.4149), kinetic 5.488e-4, viscous 0.0231, numerical +0.3087, residual +2.1e-3
+t 1.400: q 109.87° target 110.00°, moment 6.474 (line 22.170), 1 solves 17 its, tissue kinetic 7.079e-4 J; deepest in bone 0.341 mm, in a kept muscle 0.616 mm
+      forearm +0.31° from its reference, -0.138 rad/s; moment about it: tissue -0.034 (bodies' lines +0.308), line muscles +0.139 N·m; estimate -0.339 N·m
+      ledger of the steps so far (J): muscles +13.1528, bones -10.4710, contact updates +0.1908 (solves' record +11.4481), kinetic 7.079e-4, viscous 0.0231, numerical +0.3091, residual -2.1e-3
+t 1.405: q 109.89° target 110.00°, moment 6.500 (line 22.172), 1 solves 19 its, tissue kinetic 2.013e-3 J; deepest in bone 0.341 mm, in a kept muscle 0.615 mm
+      forearm +0.27° from its reference, -0.134 rad/s; moment about it: tissue -0.035 (bodies' lines +0.309), line muscles +0.140 N·m; estimate -0.339 N·m
+      ledger of the steps so far (J): muscles +13.1542, bones -10.4734, contact updates +0.1908 (solves' record +11.5343), kinetic 2.013e-3, viscous 0.0232, numerical +0.3087, residual -2.7e-3
+t 1.410: q 109.91° target 110.00°, moment 6.508 (line 22.178), 1 solves 23 its, tissue kinetic 2.303e-3 J; deepest in bone 0.341 mm, in a kept muscle 0.616 mm
+      forearm +0.23° from its reference, -0.130 rad/s; moment about it: tissue -0.033 (bodies' lines +0.311), line muscles +0.141 N·m; estimate -0.340 N·m
+      ledger of the steps so far (J): muscles +13.1553, bones -10.4755, contact updates +0.1908 (solves' record +11.8913), kinetic 2.303e-3, viscous 0.0232, numerical +0.3092, residual -4.1e-3
+t 1.415: q 109.93° target 110.00°, moment 6.478 (line 22.189), 1 solves 27 its, tissue kinetic 1.126e-3 J; deepest in bone 0.342 mm, in a kept muscle 0.616 mm
+      forearm +0.20° from its reference, -0.122 rad/s; moment about it: tissue -0.029 (bodies' lines +0.312), line muscles +0.142 N·m; estimate -0.340 N·m
+      ledger of the steps so far (J): muscles +13.1535, bones -10.4775, contact updates +0.1909 (solves' record +11.9189), kinetic 1.126e-3, viscous 0.0232, numerical +0.3123, residual -6.0e-3
+t 1.420: q 109.94° target 110.00°, moment 6.477 (line 22.207), 1 solves 24 its, tissue kinetic 3.466e-3 J; deepest in bone 0.342 mm, in a kept muscle 0.616 mm
+      forearm +0.16° from its reference, -0.113 rad/s; moment about it: tissue -0.029 (bodies' lines +0.314), line muscles +0.143 N·m; estimate -0.340 N·m
+      ledger of the steps so far (J): muscles +13.1544, bones -10.4792, contact updates +0.1915 (solves' record +12.1630), kinetic 3.466e-3, viscous 0.0233, numerical +0.3146, residual -8.8e-3
+t 1.425: q 109.96° target 110.00°, moment 6.490 (line 22.229), 1 solves 14 its, tissue kinetic 1.841e-3 J; deepest in bone 0.343 mm, in a kept muscle 0.615 mm
+      forearm +0.13° from its reference, -0.106 rad/s; moment about it: tissue -0.029 (bodies' lines +0.316), line muscles +0.145 N·m; estimate -0.340 N·m
+      ledger of the steps so far (J): muscles +13.1550, bones -10.4807, contact updates +0.1918 (solves' record +12.7037), kinetic 1.841e-3, viscous 0.0233, numerical +0.3167, residual -1.7e-2
+t 1.430: q 109.97° target 110.00°, moment 6.499 (line 22.255), 1 solves 18 its, tissue kinetic 1.410e-3 J; deepest in bone 0.343 mm, in a kept muscle 0.616 mm
+      forearm +0.10° from its reference, -0.099 rad/s; moment about it: tissue -0.029 (bodies' lines +0.317), line muscles +0.146 N·m; estimate -0.341 N·m
+      ledger of the steps so far (J): muscles +13.1541, bones -10.4820, contact updates +0.1920 (solves' record +12.7182), kinetic 1.410e-3, viscous 0.0233, numerical +0.3192, residual -2.4e-2
+t 1.435: q 109.98° target 110.00°, moment 6.517 (line 22.284), 1 solves 23 its, tissue kinetic 1.153e-3 J; deepest in bone 0.343 mm, in a kept muscle 0.616 mm
+      forearm +0.07° from its reference, -0.093 rad/s; moment about it: tissue -0.028 (bodies' lines +0.319), line muscles +0.148 N·m; estimate -0.341 N·m
+      ledger of the steps so far (J): muscles +13.1538, bones -10.4831, contact updates +0.1929 (solves' record +12.7522), kinetic 1.153e-3, viscous 0.0234, numerical +0.3204, residual -2.4e-2
+t 1.440: q 109.99° target 110.00°, moment 6.526 (line 22.316), 1 solves 15 its, tissue kinetic 7.072e-4 J; deepest in bone 0.344 mm, in a kept muscle 0.616 mm
+      forearm +0.05° from its reference, -0.086 rad/s; moment about it: tissue -0.025 (bodies' lines +0.320), line muscles +0.150 N·m; estimate -0.342 N·m
+      ledger of the steps so far (J): muscles +13.1556, bones -10.4840, contact updates +0.1932 (solves' record +12.7750), kinetic 7.072e-4, viscous 0.0234, numerical +0.3210, residual -2.1e-2
+t 1.445: q 109.99° target 110.00°, moment 6.512 (line 22.350), 1 solves 19 its, tissue kinetic 9.918e-4 J; deepest in bone 0.344 mm, in a kept muscle 0.615 mm
+      forearm +0.02° from its reference, -0.075 rad/s; moment about it: tissue -0.022 (bodies' lines +0.322), line muscles +0.152 N·m; estimate -0.342 N·m
+      ledger of the steps so far (J): muscles +13.1569, bones -10.4847, contact updates +0.1934 (solves' record +12.7957), kinetic 9.918e-4, viscous 0.0234, numerical +0.3221, residual -2.1e-2
+t 1.450: q 110.00° target 110.00°, moment 6.511 (line 22.389), 1 solves 31 its, tissue kinetic 5.221e-4 J; deepest in bone 0.343 mm, in a kept muscle 0.616 mm
+      forearm +0.00° from its reference, -0.064 rad/s; moment about it: tissue -0.022 (bodies' lines +0.323), line muscles +0.153 N·m; estimate -0.342 N·m
+      ledger of the steps so far (J): muscles +13.1580, bones -10.4853, contact updates +0.1945 (solves' record +12.8170), kinetic 5.221e-4, viscous 0.0234, numerical +0.3230, residual -2.2e-2
+t 1.455: q 110.00° target 110.00°, moment 6.536 (line 22.430), 1 solves 22 its, tissue kinetic 6.071e-4 J; deepest in bone 0.343 mm, in a kept muscle 0.617 mm
+      forearm -0.01° from its reference, -0.054 rad/s; moment about it: tissue -0.022 (bodies' lines +0.324), line muscles +0.155 N·m; estimate -0.342 N·m
+      ledger of the steps so far (J): muscles +13.1591, bones -10.4857, contact updates +0.1947 (solves' record +12.8543), kinetic 6.071e-4, viscous 0.0234, numerical +0.3237, residual -2.5e-2
+t 1.460: q 110.00° target 110.00°, moment 6.575 (line 22.471), 1 solves 20 its, tissue kinetic 3.953e-4 J; deepest in bone 0.343 mm, in a kept muscle 0.617 mm
+      forearm -0.03° from its reference, -0.047 rad/s; moment about it: tissue -0.023 (bodies' lines +0.326), line muscles +0.157 N·m; estimate -0.343 N·m
+      ledger of the steps so far (J): muscles +13.1602, bones -10.4859, contact updates +0.1949 (solves' record +12.8692), kinetic 3.953e-4, viscous 0.0234, numerical +0.3241, residual -2.5e-2
+t 1.465: q 110.00° target 110.00°, moment 6.588 (line 22.510), 1 solves 10 its, tissue kinetic 4.243e-4 J; deepest in bone 0.343 mm, in a kept muscle 0.615 mm
+      forearm -0.04° from its reference, -0.041 rad/s; moment about it: tissue -0.021 (bodies' lines +0.327), line muscles +0.159 N·m; estimate -0.343 N·m
+      ledger of the steps so far (J): muscles +13.1612, bones -10.4860, contact updates +0.1951 (solves' record +12.8854), kinetic 4.243e-4, viscous 0.0234, numerical +0.3245, residual -2.4e-2
+t 1.470: q 110.00° target 110.00°, moment 6.593 (line 22.550), 1 solves 19 its, tissue kinetic 3.518e-4 J; deepest in bone 0.341 mm, in a kept muscle 0.616 mm
+      forearm -0.05° from its reference, -0.033 rad/s; moment about it: tissue -0.018 (bodies' lines +0.328), line muscles +0.161 N·m; estimate -0.343 N·m
+      ledger of the steps so far (J): muscles +13.1630, bones -10.4861, contact updates +0.1953 (solves' record +12.9063), kinetic 3.518e-4, viscous 0.0234, numerical +0.3248, residual -2.5e-2
+t 1.475: q 110.00° target 110.00°, moment 6.606 (line 22.589), 1 solves 16 its, tissue kinetic 2.833e-4 J; deepest in bone 0.342 mm, in a kept muscle 0.618 mm
+      forearm -0.06° from its reference, -0.024 rad/s; moment about it: tissue -0.018 (bodies' lines +0.329), line muscles +0.162 N·m; estimate -0.344 N·m
+      ledger of the steps so far (J): muscles +13.1645, bones -10.4860, contact updates +0.1953 (solves' record +12.9409), kinetic 2.833e-4, viscous 0.0234, numerical +0.3252, residual -2.5e-2
+t 1.480: q 110.00° target 110.00°, moment 6.618 (line 22.627), 1 solves 17 its, tissue kinetic 4.148e-4 J; deepest in bone 0.342 mm, in a kept muscle 0.617 mm
+      forearm -0.06° from its reference, -0.016 rad/s; moment about it: tissue -0.019 (bodies' lines +0.330), line muscles +0.164 N·m; estimate -0.344 N·m
+      ledger of the steps so far (J): muscles +13.1669, bones -10.4858, contact updates +0.1953 (solves' record +12.9605), kinetic 4.148e-4, viscous 0.0234, numerical +0.3253, residual -2.5e-2
+t 1.485: q 110.00° target 110.00°, moment 6.636 (line 22.664), 1 solves 20 its, tissue kinetic 2.246e-4 J; deepest in bone 0.341 mm, in a kept muscle 0.617 mm
+      forearm -0.07° from its reference, -0.011 rad/s; moment about it: tissue -0.019 (bodies' lines +0.331), line muscles +0.165 N·m; estimate -0.344 N·m
+      ledger of the steps so far (J): muscles +13.1675, bones -10.4855, contact updates +0.1953 (solves' record +12.9877), kinetic 2.246e-4, viscous 0.0234, numerical +0.3256, residual -2.6e-2
+t 1.490: q 110.00° target 110.00°, moment 6.658 (line 22.698), 1 solves 14 its, tissue kinetic 2.384e-4 J; deepest in bone 0.340 mm, in a kept muscle 0.618 mm
+      forearm -0.07° from its reference, -0.005 rad/s; moment about it: tissue -0.018 (bodies' lines +0.331), line muscles +0.167 N·m; estimate -0.345 N·m
+      ledger of the steps so far (J): muscles +13.1692, bones -10.4852, contact updates +0.1953 (solves' record +13.0021), kinetic 2.384e-4, viscous 0.0235, numerical +0.3259, residual -2.7e-2
+t 1.495: q 109.99° target 110.00°, moment 6.666 (line 22.731), 1 solves 15 its, tissue kinetic 3.932e-4 J; deepest in bone 0.340 mm, in a kept muscle 0.618 mm
+      forearm -0.07° from its reference, +0.000 rad/s; moment about it: tissue -0.018 (bodies' lines +0.332), line muscles +0.168 N·m; estimate -0.345 N·m
+      ledger of the steps so far (J): muscles +13.1709, bones -10.4848, contact updates +0.1955 (solves' record +13.0380), kinetic 3.932e-4, viscous 0.0235, numerical +0.3264, residual -2.7e-2
+t 1.500: q 109.99° target 110.00°, moment 6.672 (line 22.761), 1 solves 14 its, tissue kinetic 3.342e-4 J; deepest in bone 0.340 mm, in a kept muscle 0.619 mm
+      forearm -0.07° from its reference, +0.006 rad/s; moment about it: tissue -0.017 (bodies' lines +0.333), line muscles +0.169 N·m; estimate -0.345 N·m
+      ledger of the steps so far (J): muscles +13.1719, bones -10.4844, contact updates +0.1961 (solves' record +13.0594), kinetic 3.342e-4, viscous 0.0235, numerical +0.3271, residual -2.8e-2
+t 1.505: q 109.99° target 110.00°, moment 6.691 (line 22.789), 1 solves 7 its, tissue kinetic 2.841e-4 J; deepest in bone 0.340 mm, in a kept muscle 0.616 mm
+      forearm -0.07° from its reference, +0.011 rad/s; moment about it: tissue -0.016 (bodies' lines +0.333), line muscles +0.170 N·m; estimate -0.346 N·m
+      ledger of the steps so far (J): muscles +13.1731, bones -10.4840, contact updates +0.1964 (solves' record +13.0771), kinetic 2.841e-4, viscous 0.0235, numerical +0.3276, residual -2.8e-2
+t 1.510: q 109.98° target 110.00°, moment 6.710 (line 22.814), 1 solves 10 its, tissue kinetic 1.697e-4 J; deepest in bone 0.339 mm, in a kept muscle 0.617 mm
+      forearm -0.06° from its reference, +0.015 rad/s; moment about it: tissue -0.017 (bodies' lines +0.333), line muscles +0.171 N·m; estimate -0.346 N·m
+      ledger of the steps so far (J): muscles +13.1752, bones -10.4835, contact updates +0.1964 (solves' record +13.0939), kinetic 1.697e-4, viscous 0.0235, numerical +0.3278, residual -2.8e-2
+t 1.515: q 109.98° target 110.00°, moment 6.724 (line 22.834), 1 solves 15 its, tissue kinetic 2.753e-4 J; deepest in bone 0.338 mm, in a kept muscle 0.619 mm
+      forearm -0.06° from its reference, +0.018 rad/s; moment about it: tissue -0.018 (bodies' lines +0.334), line muscles +0.172 N·m; estimate -0.346 N·m
+      ledger of the steps so far (J): muscles +13.1757, bones -10.4831, contact updates +0.1964 (solves' record +13.1222), kinetic 2.753e-4, viscous 0.0235, numerical +0.3279, residual -2.9e-2
+t 1.520: q 109.97° target 110.00°, moment 6.747 (line 22.851), 1 solves 13 its, tissue kinetic 1.909e-4 J; deepest in bone 0.339 mm, in a kept muscle 0.619 mm
+      forearm -0.05° from its reference, +0.019 rad/s; moment about it: tissue -0.018 (bodies' lines +0.334), line muscles +0.173 N·m; estimate -0.347 N·m
+      ledger of the steps so far (J): muscles +13.1771, bones -10.4827, contact updates +0.1964 (solves' record +13.1382), kinetic 1.909e-4, viscous 0.0235, numerical +0.3280, residual -3.1e-2
+t 1.525: q 109.97° target 110.00°, moment 6.764 (line 22.863), 1 solves 18 its, tissue kinetic 9.788e-5 J; deepest in bone 0.339 mm, in a kept muscle 0.618 mm
+      forearm -0.05° from its reference, +0.019 rad/s; moment about it: tissue -0.018 (bodies' lines +0.334), line muscles +0.173 N·m; estimate -0.347 N·m
+      ledger of the steps so far (J): muscles +13.1780, bones -10.4823, contact updates +0.1964 (solves' record +13.1642), kinetic 9.788e-5, viscous 0.0235, numerical +0.3281, residual -3.1e-2
+t 1.530: q 109.97° target 110.00°, moment 6.768 (line 22.870), 1 solves 23 its, tissue kinetic 7.422e-4 J; deepest in bone 0.338 mm, in a kept muscle 0.619 mm
+      forearm -0.04° from its reference, +0.019 rad/s; moment about it: tissue -0.018 (bodies' lines +0.334), line muscles +0.173 N·m; estimate -0.348 N·m
+      ledger of the steps so far (J): muscles +13.1796, bones -10.4820, contact updates +0.1964 (solves' record +13.1791), kinetic 7.422e-4, viscous 0.0235, numerical +0.3281, residual -3.1e-2
+t 1.535: q 109.97° target 110.00°, moment 6.771 (line 22.873), 1 solves 18 its, tissue kinetic 5.634e-4 J; deepest in bone 0.337 mm, in a kept muscle 0.619 mm
+      forearm -0.04° from its reference, +0.019 rad/s; moment about it: tissue -0.018 (bodies' lines +0.335), line muscles +0.173 N·m; estimate -0.348 N·m
+      ledger of the steps so far (J): muscles +13.1790, bones -10.4817, contact updates +0.1964 (solves' record +13.2243), kinetic 5.634e-4, viscous 0.0235, numerical +0.3285, residual -3.2e-2
+t 1.540: q 109.96° target 110.00°, moment 6.792 (line 22.871), 1 solves 21 its, tissue kinetic 3.716e-4 J; deepest in bone 0.337 mm, in a kept muscle 0.619 mm
+      forearm -0.03° from its reference, +0.018 rad/s; moment about it: tissue -0.019 (bodies' lines +0.335), line muscles +0.173 N·m; estimate -0.348 N·m
+      ledger of the steps so far (J): muscles +13.1803, bones -10.4815, contact updates +0.1964 (solves' record +13.2404), kinetic 3.716e-4, viscous 0.0235, numerical +0.3291, residual -3.4e-2
+t 1.545: q 109.96° target 110.00°, moment 6.798 (line 22.865), 1 solves 24 its, tissue kinetic 2.372e-4 J; deepest in bone 0.336 mm, in a kept muscle 0.618 mm
+      forearm -0.03° from its reference, +0.016 rad/s; moment about it: tissue -0.019 (bodies' lines +0.335), line muscles +0.173 N·m; estimate -0.349 N·m
+      ledger of the steps so far (J): muscles +13.1814, bones -10.4814, contact updates +0.1965 (solves' record +13.3089), kinetic 2.372e-4, viscous 0.0235, numerical +0.3295, residual -3.3e-2
+t 1.550: q 109.96° target 110.00°, moment 6.791 (line 22.855), 1 solves 21 its, tissue kinetic 7.692e-4 J; deepest in bone 0.336 mm, in a kept muscle 0.618 mm
+      forearm -0.02° from its reference, +0.015 rad/s; moment about it: tissue -0.019 (bodies' lines +0.335), line muscles +0.173 N·m; estimate -0.349 N·m
+      ledger of the steps so far (J): muscles +13.1827, bones -10.4814, contact updates +0.1972 (solves' record +13.3443), kinetic 7.692e-4, viscous 0.0235, numerical +0.3301, residual -3.3e-2
+t 1.555: q 109.96° target 110.00°, moment 6.796 (line 22.843), 1 solves 20 its, tissue kinetic 7.039e-4 J; deepest in bone 0.336 mm, in a kept muscle 0.619 mm
+      forearm -0.02° from its reference, +0.014 rad/s; moment about it: tissue -0.019 (bodies' lines +0.335), line muscles +0.173 N·m; estimate -0.350 N·m
+      ledger of the steps so far (J): muscles +13.1823, bones -10.4814, contact updates +0.1974 (solves' record +13.4053), kinetic 7.039e-4, viscous 0.0235, numerical +0.3304, residual -3.4e-2
+t 1.560: q 109.96° target 110.00°, moment 6.817 (line 22.826), 1 solves 15 its, tissue kinetic 6.786e-4 J; deepest in bone 0.336 mm, in a kept muscle 0.620 mm
+      forearm -0.01° from its reference, +0.011 rad/s; moment about it: tissue -0.020 (bodies' lines +0.335), line muscles +0.172 N·m; estimate -0.350 N·m
+      ledger of the steps so far (J): muscles +13.1836, bones -10.4816, contact updates +0.1974 (solves' record +13.4499), kinetic 6.786e-4, viscous 0.0235, numerical +0.3310, residual -3.6e-2
+t 1.565: q 109.97° target 110.00°, moment 6.815 (line 22.804), 1 solves 13 its, tissue kinetic 3.759e-4 J; deepest in bone 0.337 mm, in a kept muscle 0.620 mm
+      forearm -0.01° from its reference, +0.007 rad/s; moment about it: tissue -0.021 (bodies' lines +0.335), line muscles +0.171 N·m; estimate -0.350 N·m
+      ledger of the steps so far (J): muscles +13.1836, bones -10.4818, contact updates +0.1976 (solves' record +13.5004), kinetic 3.759e-4, viscous 0.0235, numerical +0.3316, residual -3.5e-2
+t 1.570: q 109.97° target 110.00°, moment 6.805 (line 22.779), 1 solves 20 its, tissue kinetic 4.367e-4 J; deepest in bone 0.337 mm, in a kept muscle 0.620 mm
+      forearm -0.01° from its reference, +0.004 rad/s; moment about it: tissue -0.019 (bodies' lines +0.334), line muscles +0.171 N·m; estimate -0.351 N·m
+      ledger of the steps so far (J): muscles +13.1838, bones -10.4821, contact updates +0.1980 (solves' record +13.5288), kinetic 4.367e-4, viscous 0.0236, numerical +0.3323, residual -3.4e-2
+t 1.575: q 109.97° target 110.00°, moment 6.809 (line 22.752), 1 solves 32 its, tissue kinetic 5.204e-4 J; deepest in bone 0.337 mm, in a kept muscle 0.620 mm
+      forearm -0.01° from its reference, +0.002 rad/s; moment about it: tissue -0.019 (bodies' lines +0.334), line muscles +0.170 N·m; estimate -0.351 N·m
+      ledger of the steps so far (J): muscles +13.1844, bones -10.4825, contact updates +0.1983 (solves' record +13.5996), kinetic 5.204e-4, viscous 0.0236, numerical +0.3325, residual -3.6e-2
+t 1.580: q 109.98° target 110.00°, moment 6.812 (line 22.722), 1 solves 19 its, tissue kinetic 3.451e-4 J; deepest in bone 0.337 mm, in a kept muscle 0.621 mm
+      forearm -0.01° from its reference, -0.002 rad/s; moment about it: tissue -0.020 (bodies' lines +0.334), line muscles +0.169 N·m; estimate -0.351 N·m
+      ledger of the steps so far (J): muscles +13.1857, bones -10.4830, contact updates +0.1983 (solves' record +13.6564), kinetic 3.451e-4, viscous 0.0236, numerical +0.3328, residual -3.8e-2
+t 1.585: q 109.98° target 110.00°, moment 6.798 (line 22.690), 1 solves 8 its, tissue kinetic 2.544e-4 J; deepest in bone 0.337 mm, in a kept muscle 0.620 mm
+      forearm -0.01° from its reference, -0.005 rad/s; moment about it: tissue -0.021 (bodies' lines +0.334), line muscles +0.168 N·m; estimate -0.351 N·m
+      ledger of the steps so far (J): muscles +13.1851, bones -10.4836, contact updates +0.1983 (solves' record +13.7232), kinetic 2.544e-4, viscous 0.0236, numerical +0.3329, residual -3.7e-2
+t 1.590: q 109.99° target 110.00°, moment 6.787 (line 22.657), 1 solves 14 its, tissue kinetic 3.066e-4 J; deepest in bone 0.337 mm, in a kept muscle 0.621 mm
+      forearm -0.01° from its reference, -0.008 rad/s; moment about it: tissue -0.020 (bodies' lines +0.334), line muscles +0.167 N·m; estimate -0.352 N·m
+      ledger of the steps so far (J): muscles +13.1858, bones -10.4843, contact updates +0.1983 (solves' record +13.7721), kinetic 3.066e-4, viscous 0.0236, numerical +0.3330, residual -3.7e-2
+t 1.595: q 109.99° target 110.00°, moment 6.779 (line 22.623), 1 solves 8 its, tissue kinetic 2.277e-4 J; deepest in bone 0.338 mm, in a kept muscle 0.622 mm
+      forearm -0.01° from its reference, -0.010 rad/s; moment about it: tissue -0.019 (bodies' lines +0.334), line muscles +0.166 N·m; estimate -0.352 N·m
+      ledger of the steps so far (J): muscles +13.1853, bones -10.4850, contact updates +0.1983 (solves' record +13.8698), kinetic 2.277e-4, viscous 0.0236, numerical +0.3332, residual -3.6e-2
+t 1.600: q 110.00° target 110.00°, moment 6.770 (line 22.589), 1 solves 14 its, tissue kinetic 3.243e-4 J; deepest in bone 0.339 mm, in a kept muscle 0.622 mm
+      forearm -0.02° from its reference, -0.012 rad/s; moment about it: tissue -0.020 (bodies' lines +0.334), line muscles +0.165 N·m; estimate -0.352 N·m
+      ledger of the steps so far (J): muscles +13.1859, bones -10.4857, contact updates +0.1983 (solves' record +13.9246), kinetic 3.243e-4, viscous 0.0236, numerical +0.3332, residual -3.7e-2
+t 1.605: q 110.01° target 110.00°, moment 6.763 (line 22.555), 1 solves 17 its, tissue kinetic 3.453e-4 J; deepest in bone 0.339 mm, in a kept muscle 0.622 mm
+      forearm -0.02° from its reference, -0.015 rad/s; moment about it: tissue -0.021 (bodies' lines +0.334), line muscles +0.164 N·m; estimate -0.352 N·m
+      ledger of the steps so far (J): muscles +13.1857, bones -10.4865, contact updates +0.1983 (solves' record +14.0042), kinetic 3.453e-4, viscous 0.0236, numerical +0.3333, residual -3.8e-2
+t 1.610: q 110.01° target 110.00°, moment 6.752 (line 22.521), 1 solves 16 its, tissue kinetic 4.439e-4 J; deepest in bone 0.340 mm, in a kept muscle 0.622 mm
+      forearm -0.03° from its reference, -0.017 rad/s; moment about it: tissue -0.020 (bodies' lines +0.334), line muscles +0.163 N·m; estimate -0.352 N·m
+      ledger of the steps so far (J): muscles +13.1857, bones -10.4874, contact updates +0.1983 (solves' record +14.0849), kinetic 4.439e-4, viscous 0.0236, numerical +0.3334, residual -3.9e-2
+t 1.615: q 110.02° target 110.00°, moment 6.749 (line 22.488), 1 solves 10 its, tissue kinetic 4.626e-4 J; deepest in bone 0.340 mm, in a kept muscle 0.622 mm
+      forearm -0.03° from its reference, -0.020 rad/s; moment about it: tissue -0.020 (bodies' lines +0.334), line muscles +0.162 N·m; estimate -0.352 N·m
+      ledger of the steps so far (J): muscles +13.1849, bones -10.4883, contact updates +0.1983 (solves' record +14.1693), kinetic 4.626e-4, viscous 0.0236, numerical +0.3336, residual -3.9e-2
+t 1.620: q 110.03° target 110.00°, moment 6.739 (line 22.455), 1 solves 7 its, tissue kinetic 3.864e-4 J; deepest in bone 0.340 mm, in a kept muscle 0.621 mm
+      forearm -0.04° from its reference, -0.022 rad/s; moment about it: tissue -0.020 (bodies' lines +0.334), line muscles +0.161 N·m; estimate -0.353 N·m
+      ledger of the steps so far (J): muscles +13.1856, bones -10.4892, contact updates +0.1983 (solves' record +14.2458), kinetic 3.864e-4, viscous 0.0236, numerical +0.3337, residual -3.9e-2
+t 1.625: q 110.04° target 110.00°, moment 6.712 (line 22.425), 1 solves 18 its, tissue kinetic 2.817e-4 J; deepest in bone 0.341 mm, in a kept muscle 0.621 mm
+      forearm -0.04° from its reference, -0.023 rad/s; moment about it: tissue -0.019 (bodies' lines +0.334), line muscles +0.161 N·m; estimate -0.353 N·m
+      ledger of the steps so far (J): muscles +13.1854, bones -10.4901, contact updates +0.1983 (solves' record +14.3240), kinetic 2.817e-4, viscous 0.0236, numerical +0.3340, residual -3.9e-2
+t 1.630: q 110.04° target 110.00°, moment 6.705 (line 22.397), 1 solves 11 its, tissue kinetic 1.559e-4 J; deepest in bone 0.341 mm, in a kept muscle 0.622 mm
+      forearm -0.05° from its reference, -0.023 rad/s; moment about it: tissue -0.019 (bodies' lines +0.334), line muscles +0.160 N·m; estimate -0.353 N·m
+      ledger of the steps so far (J): muscles +13.1853, bones -10.4910, contact updates +0.1983 (solves' record +14.3544), kinetic 1.559e-4, viscous 0.0236, numerical +0.3342, residual -4.0e-2
+t 1.635: q 110.05° target 110.00°, moment 6.717 (line 22.371), 1 solves 10 its, tissue kinetic 5.569e-4 J; deepest in bone 0.342 mm, in a kept muscle 0.621 mm
+      forearm -0.06° from its reference, -0.025 rad/s; moment about it: tissue -0.020 (bodies' lines +0.334), line muscles +0.159 N·m; estimate -0.353 N·m
+      ledger of the steps so far (J): muscles +13.1846, bones -10.4919, contact updates +0.1983 (solves' record +14.4240), kinetic 5.569e-4, viscous 0.0236, numerical +0.3341, residual -4.1e-2
+t 1.640: q 110.06° target 110.00°, moment 6.709 (line 22.345), 1 solves 24 its, tissue kinetic 8.036e-4 J; deepest in bone 0.342 mm, in a kept muscle 0.622 mm
+      forearm -0.06° from its reference, -0.027 rad/s; moment about it: tissue -0.020 (bodies' lines +0.335), line muscles +0.159 N·m; estimate -0.353 N·m
+      ledger of the steps so far (J): muscles +13.1850, bones -10.4927, contact updates +0.1983 (solves' record +14.5820), kinetic 8.036e-4, viscous 0.0236, numerical +0.3341, residual -4.1e-2
+t 1.645: q 110.07° target 110.00°, moment 6.692 (line 22.321), 1 solves 7 its, tissue kinetic 5.362e-4 J; deepest in bone 0.343 mm, in a kept muscle 0.622 mm
+      forearm -0.07° from its reference, -0.028 rad/s; moment about it: tissue -0.018 (bodies' lines +0.335), line muscles +0.158 N·m; estimate -0.353 N·m
+      ledger of the steps so far (J): muscles +13.1828, bones -10.4936, contact updates +0.1983 (solves' record +14.6902), kinetic 5.362e-4, viscous 0.0236, numerical +0.3347, residual -4.1e-2
+t 1.650: q 110.07° target 110.00°, moment 6.690 (line 22.299), 1 solves 24 its, tissue kinetic 7.976e-4 J; deepest in bone 0.343 mm, in a kept muscle 0.621 mm
+      forearm -0.08° from its reference, -0.028 rad/s; moment about it: tissue -0.019 (bodies' lines +0.335), line muscles +0.158 N·m; estimate -0.353 N·m
+      ledger of the steps so far (J): muscles +13.1824, bones -10.4944, contact updates +0.1983 (solves' record +14.7267), kinetic 7.976e-4, viscous 0.0236, numerical +0.3352, residual -4.2e-2
+t 1.655: q 110.08° target 110.00°, moment 6.679 (line 22.279), 1 solves 8 its, tissue kinetic 4.262e-4 J; deepest in bone 0.343 mm, in a kept muscle 0.621 mm
+      forearm -0.09° from its reference, -0.029 rad/s; moment about it: tissue -0.019 (bodies' lines +0.335), line muscles +0.157 N·m; estimate -0.353 N·m
+      ledger of the steps so far (J): muscles +13.1827, bones -10.4952, contact updates +0.1983 (solves' record +14.8403), kinetic 4.262e-4, viscous 0.0236, numerical +0.3357, residual -4.2e-2
+t 1.660: q 110.09° target 110.00°, moment 6.657 (line 22.262), 1 solves 13 its, tissue kinetic 6.367e-4 J; deepest in bone 0.344 mm, in a kept muscle 0.620 mm
+      forearm -0.10° from its reference, -0.028 rad/s; moment about it: tissue -0.018 (bodies' lines +0.336), line muscles +0.157 N·m; estimate -0.353 N·m
+      ledger of the steps so far (J): muscles +13.1820, bones -10.4960, contact updates +0.1983 (solves' record +14.9017), kinetic 6.367e-4, viscous 0.0236, numerical +0.3362, residual -4.4e-2
+t 1.665: q 110.09° target 110.00°, moment 6.666 (line 22.248), 1 solves 8 its, tissue kinetic 7.358e-4 J; deepest in bone 0.344 mm, in a kept muscle 0.620 mm
+      forearm -0.10° from its reference, -0.027 rad/s; moment about it: tissue -0.018 (bodies' lines +0.336), line muscles +0.157 N·m; estimate -0.353 N·m
+      ledger of the steps so far (J): muscles +13.1819, bones -10.4967, contact updates +0.1984 (solves' record +15.0644), kinetic 7.358e-4, viscous 0.0237, numerical +0.3364, residual -4.6e-2
+t 1.670: q 110.10° target 110.00°, moment 6.686 (line 22.235), 1 solves 19 its, tissue kinetic 7.289e-4 J; deepest in bone 0.344 mm, in a kept muscle 0.620 mm
+      forearm -0.11° from its reference, -0.029 rad/s; moment about it: tissue -0.020 (bodies' lines +0.336), line muscles +0.157 N·m; estimate -0.353 N·m
+      ledger of the steps so far (J): muscles +13.1803, bones -10.4974, contact updates +0.1984 (solves' record +15.1798), kinetic 7.289e-4, viscous 0.0237, numerical +0.3366, residual -5.0e-2
+t 1.675: q 110.10° target 110.00°, moment 6.684 (line 22.222), 1 solves 8 its, tissue kinetic 4.256e-4 J; deepest in bone 0.344 mm, in a kept muscle 0.620 mm
+      forearm -0.12° from its reference, -0.030 rad/s; moment about it: tissue -0.019 (bodies' lines +0.337), line muscles +0.157 N·m; estimate -0.354 N·m
+      ledger of the steps so far (J): muscles +13.1801, bones -10.4980, contact updates +0.1984 (solves' record +15.3100), kinetic 4.256e-4, viscous 0.0237, numerical +0.3369, residual -5.0e-2
+t 1.680: q 110.11° target 110.00°, moment 6.657 (line 22.211), 1 solves 18 its, tissue kinetic 5.767e-4 J; deepest in bone 0.344 mm, in a kept muscle 0.621 mm
+      forearm -0.13° from its reference, -0.029 rad/s; moment about it: tissue -0.017 (bodies' lines +0.337), line muscles +0.157 N·m; estimate -0.354 N·m
+      ledger of the steps so far (J): muscles +13.1809, bones -10.4986, contact updates +0.1986 (solves' record +15.3534), kinetic 5.767e-4, viscous 0.0237, numerical +0.3374, residual -4.8e-2
+t 1.685: q 110.11° target 110.00°, moment 6.637 (line 22.204), 1 solves 22 its, tissue kinetic 5.194e-4 J; deepest in bone 0.345 mm, in a kept muscle 0.620 mm
+      forearm -0.14° from its reference, -0.027 rad/s; moment about it: tissue -0.017 (bodies' lines +0.337), line muscles +0.157 N·m; estimate -0.354 N·m
+      ledger of the steps so far (J): muscles +13.1794, bones -10.4991, contact updates +0.1989 (solves' record +15.5097), kinetic 5.194e-4, viscous 0.0237, numerical +0.3377, residual -4.7e-2
+t 1.690: q 110.12° target 110.00°, moment 6.637 (line 22.200), 1 solves 19 its, tissue kinetic 3.266e-4 J; deepest in bone 0.345 mm, in a kept muscle 0.621 mm
+      forearm -0.15° from its reference, -0.024 rad/s; moment about it: tissue -0.017 (bodies' lines +0.338), line muscles +0.158 N·m; estimate -0.354 N·m
+      ledger of the steps so far (J): muscles +13.1798, bones -10.4996, contact updates +0.1994 (solves' record +15.5750), kinetic 3.266e-4, viscous 0.0237, numerical +0.3382, residual -4.8e-2
+t 1.695: q 110.12° target 110.00°, moment 6.645 (line 22.199), 1 solves 22 its, tissue kinetic 4.664e-4 J; deepest in bone 0.345 mm, in a kept muscle 0.619 mm
+      forearm -0.15° from its reference, -0.022 rad/s; moment about it: tissue -0.017 (bodies' lines +0.338), line muscles +0.158 N·m; estimate -0.354 N·m
+      ledger of the steps so far (J): muscles +13.1804, bones -10.4999, contact updates +0.1996 (solves' record +15.7376), kinetic 4.664e-4, viscous 0.0237, numerical +0.3385, residual -5.0e-2
+t 1.700: q 110.12° target 110.00°, moment 6.665 (line 22.199), 1 solves 20 its, tissue kinetic 5.505e-4 J; deepest in bone 0.345 mm, in a kept muscle 0.620 mm
+      forearm -0.16° from its reference, -0.020 rad/s; moment about it: tissue -0.018 (bodies' lines +0.338), line muscles +0.158 N·m; estimate -0.354 N·m
+      ledger of the steps so far (J): muscles +13.1788, bones -10.5002, contact updates +0.1996 (solves' record +15.7736), kinetic 5.505e-4, viscous 0.0237, numerical +0.3388, residual -5.2e-2
+
+| tethered pair (first on second) | points | area | mean slip since the curl's start: largest (at), last | largest point's slip | net shear force: largest, last | sum of shear forces: largest | largest change of gap | bellies' shortening: first, second, difference |
+|---|---|---|---|---|---|---|---|---|
+| biceps_long on brachialis | 327 | 15.3 cm² | 20.1 mm (1.05 s), 19.8 mm | 33.7 mm | 0.416 N, 0.396 N | 0.457 N | 2.00 mm | 65.3 mm, 32.8 mm, 32.5 mm |
+| biceps_short on biceps_long | 1 | 0.1 cm² | 7.4 mm (1.70 s), 7.4 mm | 7.4 mm | 0.003 N, 0.003 N | 0.003 N | 0.00 mm | 48.3 mm, 65.3 mm, -16.9 mm |
+| biceps_short on brachialis | 0 | -0.0 cm² | 0.0 mm (NaN s), 0.0 mm | 0.0 mm | 0.000 N, 0.000 N | 0.000 N | 0.00 mm | 48.3 mm, 32.8 mm, 15.5 mm |
+| brachioradialis on brachialis | 98 | 3.9 cm² | 9.8 mm (0.35 s), 3.5 mm | 27.9 mm | 0.077 N, 0.064 N | 0.115 N | 2.26 mm | 68.7 mm, 32.8 mm, 35.9 mm |
+| brachioradialis on extensor_carpi_radialis_longus | 98 | 4.0 cm² | 30.8 mm (1.70 s), 30.8 mm | 43.5 mm | 0.118 N, 0.118 N | 0.120 N | 2.05 mm | 68.7 mm, 43.1 mm, 25.6 mm |
+| pronator_teres on biceps_long | 23 | 1.1 cm² | 8.1 mm (1.00 s), 7.4 mm | 13.0 mm | 0.031 N, 0.028 N | 0.032 N | 2.00 mm | 13.6 mm, 65.3 mm, -51.6 mm |
+| pronator_teres on brachialis | 0 | -0.0 cm² | 0.0 mm (NaN s), 0.0 mm | 0.0 mm | 0.000 N, 0.000 N | 0.000 N | 0.00 mm | 13.6 mm, 32.8 mm, -19.1 mm |
+| pronator_teres on brachioradialis | 0 | -0.0 cm² | 0.0 mm (NaN s), 0.0 mm | 0.0 mm | 0.000 N, 0.000 N | 0.000 N | 0.00 mm | 13.6 mm, 68.7 mm, -55.0 mm |
+| triceps_lateral on triceps_long | 2 | 0.1 cm² | 3.3 mm (0.90 s), 1.5 mm | 3.3 mm | 0.004 N, 0.003 N | 0.004 N | 1.57 mm | -41.1 mm, -43.0 mm, 1.9 mm |
+| triceps_medial on triceps_long | 55 | 2.9 cm² | 15.0 mm (1.35 s), 14.8 mm | 21.7 mm | 0.087 N, 0.086 N | 0.088 N | 1.93 mm | -30.4 mm, -43.0 mm, 12.6 mm |
+| triceps_medial on triceps_lateral | 0 | -0.0 cm² | 0.0 mm (NaN s), 0.0 mm | 0.0 mm | 0.000 N, 0.000 N | 0.000 N | 0.00 mm | -30.4 mm, -41.1 mm, 10.7 mm |
+| extensor_carpi_radialis_brevis on extensor_carpi_radialis_longus | 2997 | 19.0 cm² | 37.4 mm (1.70 s), 37.4 mm | 49.9 mm | 0.551 N, 0.548 N | 0.567 N | 0.99 mm | 7.6 mm, 43.1 mm, -35.5 mm |
+curl's work: searches 926, iterations 8591, exact tried 0 (failed 0), positive steps 895, shifted tried 13616 (failed 5573, steps 8043), reused steps 0, assemblies 10053, positive 895, force-only evaluations 18271, line-search trials 17306 (inside out 5157), analyses 3778, factorisations 16411 in 2153.80 s; assemblies 6385.45 s, line-search trials 1491.27 s; searches failed at their start 391, attempts made again with a larger shift 0; shifts ruled out without a factorisation 2978 (bound solves 23521, products 33750); iterations below 1 N 3838 (shapes below it reached by a switch 0), semismooth updates 0 (solves 0, active readings 0, cut back 0); fallback work: CG steps 895 (1208 iterations), negative curvature met 719, on the radius 0, curved steps 0, partial clampings 0 (factorised 0), blends 0 (factorised 0)
+near (curl): 926 searches, 8591 iterations, 3491 begun below 1 N; steps lengthened so far 0
+near (curl) halving0: 246 searches (0 begun below 1 N), 3183 iterations, 1400 below 1 N; ended: balanced 47; energy 134; failed-start 65;
+near (curl) halving1: 130 searches (4 begun below 1 N), 776 iterations, 397 below 1 N; ended: balanced 46; energy 24; failed-start 60;
+near (curl) halving2: 120 searches (21 begun below 1 N), 1213 iterations, 440 below 1 N; ended: balanced 39; energy 61; failed-start 20;
+near (curl) halving3: 40 searches (12 begun below 1 N), 513 iterations, 167 below 1 N; ended: balanced 22; energy 18;
+near (curl) start: 381 searches (0 begun below 1 N), 2818 iterations, 1033 below 1 N; ended: balanced 31; energy 104; failed-start 246;
+near (curl) update1: 9 searches (0 begun below 1 N), 88 iterations, 54 below 1 N; ended: balanced 3; energy 6;
+near (curl) steps Shifted: 3359 (96 %)
+near (curl) steps PositiveCg: 132 (4 %)
+near (curl): force after the step below a tenth 343 (10 %), a tenth to one 1671 (48 %), not lower 1477 (42 %); step cut 1136 (33 %); a contact switched over the step 0 (0 %); accepted by the slope, not the potential 0; predicted change below the potential's resolution 0
+
+cost of the curl: 340 steps of 5 ms in 13418 s (39.47 s a step); 381 tissue solves, 17.5 iterations a solve; peak memory 1107 MB
+
+motion: largest distance from the target 1.57° during the lead-in, 1.16° from the start of the move on; at the end 0.12° from 110° and turning at 0.009 rad/s
+
+forearm's rotation (free in the skeleton): largest distance from its reference +3.45° during the lead-in (at 0.12 s), +2.86° from the start of the move on (at 0.61 s); at the end -0.16° and turning at -0.020 rad/s; the bodies' moment about it less their lines' from the move's start -0.356 to +0.118 N·m; at the end tissue -0.018, the bodies' lines +0.338, the line muscles beside them +0.158 N·m, the controller's estimate -0.354 N·m
+contact: deepest penetration of a contact point 0.39 mm into bone; 45 pairs of muscles kept apart, deepest 1.03 mm; deepest overlap of any two muscles' surfaces, outside their attachment zones, 0.55 mm (extensor_carpi_radialis_longus in extensor_carpi_radialis_brevis at 0.20 s)
+         among the pairs kept apart, deepest overlap of the surfaces 0.55 mm (extensor_carpi_radialis_longus in extensor_carpi_radialis_brevis at 0.20 s)
+         deepest in bone at a sample: 0.39 mm, brachialis in humerus at 0.30 s; contact pressures updated +36.5512 J of stored energy
+
+work: the tissue's joint force did 10.534 J on the skeleton, the line muscles beside the bodies 0.616 J, and joint damping took 0.7422 J; the skeleton gained 10.407 J (unaccounted -0.0002 J)
+      the active fibres delivered 14.125 J; the tissue's passive structures and contacts gained 1.677 J; fibres − (work on skeleton + stored) = +1.914 J
+      the updates of the contact pressures changed the stored energy in place by +14.3781 J during the curl; with that taken off the stored energy, fibres − (work on skeleton + stored) = +16.292 J
+      the tissue's own motion gained 0.0006 J of kinetic energy; fibres − (work on skeleton + stored + kinetic) = +1.913 J
+energy ledger over 389 time steps (and 1 balances without one, left out) (J): in — muscles +13.17882, bones (bound) -6.58404, bones (contact) -3.91621, contact updates +0.19961 (in the solves' own record +15.77356); changes — kinetic +0.00055, elastic +1.35338, contact +0.16858, gravitational +0.12913; lost — viscous 0.02369, numerical +0.33881 (inertia +0.11932, elastic +0.00468, contact +0.21481); residual -5.21e-2 (unbalanced forces +5.21e-2); Prony laws — stored +0.34114, dissipated 0.57496
+energy ledger written to /media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-adaf8c352cf224141/target/t30/curl-cpu.ledger
+line model of the same muscles: largest distance from the target 0.022°, fibre work 10.910 J, damping loss 0.7051 J
+
+| time | target | tissue elbow | line model | moment wanted from the muscles | controller's estimate of the model's error | tissue moment | line muscles in the tissue elbow's state | line model's own moment |
+|---|---|---|---|---|---|---|---|---|
+| 0.20 s | 20.0° | 20.8° | 20.0° | -0.36 N·m | -0.88 N·m | +1.55 N·m | +1.91 N·m | +3.53 N·m |
+| 0.30 s | 20.8° | 20.6° | 20.8° | +9.16 N·m | -2.03 N·m | +5.50 N·m | +9.44 N·m | +5.11 N·m |
+| 0.40 s | 25.2° | 24.8° | 25.2° | +4.44 N·m | -2.59 N·m | +6.53 N·m | +7.88 N·m | +6.32 N·m |
+| 0.50 s | 34.7° | 34.8° | 34.7° | +9.14 N·m | -2.31 N·m | +5.97 N·m | +9.84 N·m | +7.29 N·m |
+| 0.60 s | 48.6° | 47.6° | 48.6° | +8.76 N·m | -4.50 N·m | +8.53 N·m | +13.17 N·m | +7.97 N·m |
+| 0.70 s | 65.0° | 64.7° | 65.0° | +8.52 N·m | -4.74 N·m | +6.56 N·m | +12.36 N·m | +8.00 N·m |
+| 0.80 s | 81.4° | 80.4° | 81.4° | +9.71 N·m | -7.54 N·m | +7.39 N·m | +16.63 N·m | +7.38 N·m |
+| 0.90 s | 95.3° | 94.4° | 95.3° | +7.09 N·m | -9.35 N·m | +5.83 N·m | +16.01 N·m | +6.35 N·m |
+| 1.00 s | 104.8° | 104.0° | 104.8° | +7.05 N·m | -11.04 N·m | +5.22 N·m | +17.55 N·m | +5.57 N·m |
+| 1.10 s | 109.2° | 108.2° | 109.2° | +7.59 N·m | -13.39 N·m | +5.40 N·m | +20.27 N·m | +5.69 N·m |
+| 1.20 s | 110.0° | 109.0° | 110.0° | +8.59 N·m | -15.45 N·m | +6.50 N·m | +23.13 N·m | +6.96 N·m |
+| 1.45 s | 110.0° | 110.0° | 110.0° | +6.98 N·m | -15.85 N·m | +6.51 N·m | +22.39 N·m | +7.11 N·m |
+| 1.70 s | 110.0° | 110.1° | 110.0° | +6.84 N·m | -15.68 N·m | +6.67 N·m | +22.20 N·m | +7.11 N·m |
+
+| muscle | activation halfway through the move: tissue elbow, line model | pull: body, its line muscle in the same state, line model's own | at the end: activation tissue, line | pull: body, line in the same state, line model's own |
+|---|---|---|---|---|
+| biceps_long | 0.349, 0.240 | 79.9 N, 71.5 N, 48.9 N | 0.334, 0.107 | 76.3 N, 89.8 N, 28.8 N |
+| biceps_short | 0.259, 0.178 | 17.0 N, 38.3 N, 26.1 N | 0.208, 0.069 | 13.2 N, 34.7 N, 11.6 N |
+| brachialis | 0.516, 0.342 | 170.5 N, 301.3 N, 198.5 N | 0.516, 0.167 | 111.4 N, 374.8 N, 121.4 N |
+| brachioradialis | 0.200, 0.129 | 24.7 N, 17.7 N, 11.8 N | 0.342, 0.119 | 54.1 N, 62.7 N, 21.9 N |
+| pronator_teres | 0.096, 0.063 | 14.8 N, 14.4 N, 9.4 N | 0.102, 0.041 | 16.2 N, 22.5 N, 9.0 N |
+| extensor_carpi_radialis_longus | 0.175, 0.077 | 11.6 N, 24.9 N, 11.0 N | 0.155, 0.051 | 10.9 N, 32.6 N, 10.8 N |
+| triceps_long | 0.010, 0.010 | 8.9 N, 6.7 N, 6.7 N | 0.010, 0.010 | 12.5 N, 5.7 N, 5.7 N |
+| triceps_lateral | 0.010, 0.010 | 14.0 N, 10.4 N, 10.4 N | 0.010, 0.010 | 24.1 N, 9.5 N, 9.5 N |
+| triceps_medial | 0.010, 0.010 | 6.3 N, 5.5 N, 5.5 N | 0.010, 0.010 | 20.3 N, 6.1 N, 6.1 N |
+| extensor_carpi_radialis_brevis | 0.074, 0.025 | 13.3 N, 10.0 N, 3.8 N | 0.041, 0.016 | 7.7 N, 6.8 N, 2.7 N |
+
+| body at the end (110.1°) | activation | pull | fibre force: active, passive, passive on the extrapolated curve | muscle volume beyond l 1.344 | longest l |
+|---|---|---|---|---|---|
+| biceps_long | 0.334 | 76.3 N | 65.1 N, 0.5 N, 0.5 N | 0.1 % (0.08 cm³) | 1.686 |
+PASSIVE CURVE EXTRAPOLATED: body biceps_long at the curl's end: 0.1 % of its muscle's volume (0.08 of 63.38 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.686; passive fibre force 0.5 N, of which 0.5 N (98 %) on the extrapolated curve
+| biceps_short | 0.208 | 13.2 N | 23.0 N, 0.3 N, 0.2 N | 0.4 % (0.16 cm³) | 1.755 |
+PASSIVE CURVE EXTRAPOLATED: body biceps_short at the curl's end: 0.4 % of its muscle's volume (0.16 of 45.59 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.755; passive fibre force 0.3 N, of which 0.2 N (95 %) on the extrapolated curve
+| brachialis | 0.516 | 111.4 N | 205.7 N, 2.5 N, 2.4 N | 0.4 % (0.45 cm³) | 1.855 |
+PASSIVE CURVE EXTRAPOLATED: body brachialis at the curl's end: 0.4 % of its muscle's volume (0.45 of 121.34 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.855; passive fibre force 2.5 N, of which 2.4 N (97 %) on the extrapolated curve
+| brachioradialis | 0.342 | 54.1 N | 53.9 N, 4.2 N, 4.1 N | 4.1 % (2.07 cm³) | 1.728 |
+PASSIVE CURVE EXTRAPOLATED: body brachioradialis at the curl's end: 4.1 % of its muscle's volume (2.07 of 50.98 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.728; passive fibre force 4.2 N, of which 4.1 N (98 %) on the extrapolated curve
+| pronator_teres | 0.102 | 16.2 N | 15.5 N, 4.7 N, 4.4 N | 6.8 % (1.61 cm³) | 1.774 |
+PASSIVE CURVE EXTRAPOLATED: body pronator_teres at the curl's end: 6.8 % of its muscle's volume (1.61 of 23.67 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.774; passive fibre force 4.7 N, of which 4.4 N (94 %) on the extrapolated curve
+| extensor_carpi_radialis_longus | 0.155 | 10.9 N | 10.9 N, 1.0 N, 0.9 N | 5.1 % (1.50 cm³) | 1.666 |
+PASSIVE CURVE EXTRAPOLATED: body extensor_carpi_radialis_longus at the curl's end: 5.1 % of its muscle's volume (1.50 of 29.67 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.666; passive fibre force 1.0 N, of which 0.9 N (92 %) on the extrapolated curve
+| triceps_long | 0.010 | 12.5 N | 4.9 N, 1.8 N, 0.1 N | 0.1 % (0.18 cm³) | 1.657 |
+PASSIVE CURVE EXTRAPOLATED: body triceps_long at the curl's end: 0.1 % of its muscle's volume (0.18 of 121.31 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.657; passive fibre force 1.8 N, of which 0.1 N (8 %) on the extrapolated curve
+| triceps_lateral | 0.010 | 24.1 N | 6.2 N, 9.1 N, 4.5 N | 4.0 % (4.94 cm³) | 1.784 |
+PASSIVE CURVE EXTRAPOLATED: body triceps_lateral at the curl's end: 4.0 % of its muscle's volume (4.94 of 123.64 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.784; passive fibre force 9.1 N, of which 4.5 N (50 %) on the extrapolated curve
+| triceps_medial | 0.010 | 20.3 N | 2.6 N, 8.4 N, 5.9 N | 8.3 % (5.37 cm³) | 1.676 |
+PASSIVE CURVE EXTRAPOLATED: body triceps_medial at the curl's end: 8.3 % of its muscle's volume (5.37 of 64.50 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.676; passive fibre force 8.4 N, of which 5.9 N (70 %) on the extrapolated curve
+| extensor_carpi_radialis_brevis | 0.041 | 7.7 N | 6.1 N, 0.9 N, 0.4 N | 2.4 % (0.41 cm³) | 1.751 |
+PASSIVE CURVE EXTRAPOLATED: body extensor_carpi_radialis_brevis at the curl's end: 2.4 % of its muscle's volume (0.41 of 17.03 cm³) beyond the measured l 1.344 (persad2021), longest l = 1.751; passive fibre force 0.9 N, of which 0.4 N (49 %) on the extrapolated curve
+
+line muscles: largest difference of their elbow moment between the elbow's skeleton and the one with the forearm free 0.00e0 N·m
+
+line muscles beside the bodies (21): their elbow moment from the move's start on -0.143 to +0.604 N·m; about the forearm's rotation (carried by the held joint, or with the forearm free part of its balance) -0.168 to +0.480 N·m
+
+| line muscle | elbow moment, least to largest (N·m) | forearm-rotation moment, least to largest (N·m) | halfway: activation, tension, elbow, forearm | at the end: activation, tension, elbow, forearm |
+|---|---|---|---|---|
+| pronator_teres_ulnar | -0.0000 to +0.0000 | +0.0011 to +0.0029 | 0.012, 1.1 N, +0.0000, +0.0014 | 0.010, 0.9 N, +0.0000, +0.0011 |
+| pronator_quadratus | -0.0000 to +0.0000 | +0.0048 to +0.0338 | 0.016, 3.4 N, +0.0000, +0.0086 | 0.010, 2.1 N, +0.0000, +0.0049 |
+| supinator | -0.0000 to +0.0000 | -0.4126 to -0.0173 | 0.010, 2.2 N, +0.0000, -0.0173 | 0.027, 5.7 N, +0.0000, -0.0458 |
+| anconeus | -0.0154 to -0.0097 | +0.0000 to +0.0000 | 0.010, 1.4 N, -0.0148, +0.0000 | 0.010, 1.2 N, -0.0129, +0.0000 |
+| extensor_carpi_ulnaris | -0.0801 to -0.0040 | +0.0028 to +0.0444 | 0.010, 1.4 N, -0.0075, +0.0032 | 0.010, 1.2 N, -0.0040, +0.0029 |
+| extensor_carpi_ulnaris_ulnar | -0.0000 to +0.0000 | +0.0013 to +0.0122 | 0.010, 0.7 N, +0.0000, +0.0013 | 0.010, 0.7 N, -0.0000, +0.0013 |
+| flexor_carpi_radialis | +0.0288 to +0.5092 | +0.0179 to +0.2310 | 0.102, 21.8 N, +0.2664, +0.0996 | 0.056, 16.9 N, +0.1865, +0.0785 |
+| flexor_carpi_ulnaris | -0.0122 to +0.0572 | +0.0062 to +0.0234 | 0.010, 2.0 N, +0.0033, +0.0067 | 0.022, 4.5 N, +0.0377, +0.0153 |
+| flexor_carpi_ulnaris_ulnar | -0.0000 to +0.0000 | +0.0054 to +0.0120 | 0.010, 1.6 N, +0.0000, +0.0055 | 0.010, 1.6 N, +0.0000, +0.0055 |
+| palmaris_longus | +0.0040 to +0.0311 | +0.0029 to +0.0149 | 0.019, 1.2 N, +0.0125, +0.0046 | 0.019, 1.5 N, +0.0171, +0.0062 |
+| flexor_digitorum_superficialis | +0.0022 to +0.1109 | +0.0549 to +0.1539 | 0.128, 37.2 N, +0.1008, +0.1033 | 0.073, 21.2 N, +0.0824, +0.0592 |
+| flexor_digitorum_superficialis_radial | -0.0000 to +0.0000 | -0.0000 to +0.0000 | 0.037, 3.8 N, -0.0000, +0.0000 | 0.025, 2.5 N, -0.0000, +0.0000 |
+| flexor_digitorum_profundus | -0.0000 to +0.0000 | +0.0302 to +0.0887 | 0.124, 56.9 N, +0.0000, +0.0598 | 0.066, 30.3 N, -0.0000, +0.0317 |
+| flexor_pollicis_longus | -0.0000 to +0.0000 | -0.0000 to +0.0000 | 0.016, 2.4 N, -0.0000, +0.0000 | 0.010, 1.5 N, -0.0000, +0.0000 |
+| extensor_digitorum | -0.0724 to -0.0006 | +0.0009 to +0.0111 | 0.010, 2.2 N, -0.0049, +0.0010 | 0.010, 2.1 N, -0.0006, +0.0012 |
+| extensor_digiti_minimi | -0.0020 to -0.0001 | +0.0002 to +0.0004 | 0.010, 0.5 N, -0.0012, +0.0003 | 0.010, 0.5 N, -0.0001, +0.0002 |
+| extensor_indicis | -0.0000 to +0.0000 | -0.0035 to -0.0009 | 0.010, 0.4 N, +0.0000, -0.0009 | 0.010, 0.4 N, -0.0000, -0.0009 |
+| extensor_pollicis_longus | -0.0000 to +0.0000 | -0.0254 to -0.0020 | 0.029, 1.7 N, +0.0000, -0.0053 | 0.017, 1.0 N, +0.0000, -0.0031 |
+| extensor_pollicis_brevis | -0.0000 to +0.0000 | -0.0000 to +0.0000 | 0.039, 2.3 N, -0.0000, +0.0000 | 0.015, 0.9 N, -0.0000, -0.0000 |
+| abductor_pollicis_longus | -0.0000 to +0.0000 | -0.0000 to +0.0000 | 0.044, 6.3 N, +0.0000, +0.0000 | 0.010, 1.5 N, +0.0000, -0.0000 |
+| interossei | -0.0000 to +0.0000 | -0.0000 to +0.0000 | 0.070, 37.3 N, -0.0000, +0.0000 | 0.036, 19.4 N, -0.0000, +0.0000 |
+
+wrist balance (Balanced in the controller): the moment a held wrist carries, largest from the move's start: flexion -0.820 N·m, deviation +0.371 N·m
+| time | elbow | muscles' wrist moment: flexion, deviation (N·m) | needed to hold the hand still | carried by a held wrist |
+|---|---|---|---|---|
+| 0.20 s | 20.8° | +0.324, -0.012 | +0.886, -0.206 | +0.561, -0.193 |
+| 0.70 s | 64.7° | +1.264, -0.579 | +1.074, -0.384 | -0.190, +0.195 |
+| 1.20 s | 109.0° | +0.820, -0.507 | +0.645, -0.441 | -0.176, +0.065 |
+| 1.70 s | 110.1° | +0.596, -0.413 | +0.636, -0.426 | +0.040, -0.013 |
+
+| time | elbow | biceps long head: activation, thickness | brachialis: activation, thickness |
+|---|---|---|---|
+| 0.00 s | 20.0° | 0.020, 30.3 mm | 0.020, 29.2 mm |
+| 0.25 s | 21.1° | 0.115, 32.8 mm | 0.240, 29.0 mm |
+| 0.50 s | 34.8° | 0.325, 33.7 mm | 0.572, 30.2 mm |
+| 0.75 s | 72.7° | 0.370, 34.5 mm | 0.573, 30.6 mm |
+| 1.00 s | 104.0° | 0.325, 35.6 mm | 0.495, 31.9 mm |
+| 1.25 s | 109.0° | 0.368, 35.0 mm | 0.551, 33.0 mm |
+| 1.50 s | 110.0° | 0.343, 34.6 mm | 0.527, 33.2 mm |
+
+| frame | muscle | cubes | inverted | nearly inverted (volume ratio under 0.2) | smallest volume ratio | distortion: median, 99th percentile, largest | distorted (over 2) | fibre angle to the muscle's line: reference, now (mean) | now: 10th, 50th, 90th percentile | fibre angle to the tendon's direction: reference, now |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 20.0° | biceps_long | 374 | 0 | 19 | 0.010 | 1.53, 9.11, 159.50 | 106 | 6.4°, 6.1° | 2.3°, 5.5°, 10.0° | 1.2°, 1.2° |
+| 20.0° | biceps_short | 296 | 0 | 29 | 0.006 | 1.81, 29.20, 202.03 | 159 | 3.5°, 7.5° | 1.5°, 4.5°, 16.9° | 1.6°, 2.0° |
+| 20.0° | brachialis | 584 | 0 | 64 | 0.007 | 2.65, 26.46, 458.85 | 477 | 26.1°, 27.2° | 6.1°, 20.2°, 59.5° | 5.5°, 7.3° |
+| 20.0° | brachioradialis | 333 | 0 | 48 | 0.011 | 1.48, 93.48, 261.90 | 146 | 4.6°, 5.9° | 0.8°, 2.6°, 11.7° | 1.0°, 1.9° |
+| 20.0° | pronator_teres | 175 | 0 | 38 | 0.004 | 2.83, 82.56, 551.71 | 155 | 7.5°, 11.2° | 1.7°, 6.4°, 23.4° | 0.0°, 0.0° |
+| 20.0° | extensor_carpi_radialis_longus | 233 | 0 | 29 | 0.008 | 2.55, 105.64, 580.11 | 169 | 8.2°, 11.1° | 3.3°, 8.6°, 20.4° | 4.0°, 6.3° |
+| 20.0° | triceps_long | 535 | 0 | 33 | 0.008 | 1.48, 4.03, 257.41 | 136 | 11.2°, 11.1° | 3.4°, 8.6°, 19.6° | 0.0°, 0.0° |
+| 20.0° | triceps_lateral | 514 | 0 | 22 | 0.015 | 1.85, 15.07, 190.80 | 236 | 23.5°, 20.7° | 4.7°, 13.9°, 47.8° | 0.0°, 0.0° |
+| 20.0° | triceps_medial | 318 | 0 | 19 | 0.009 | 1.74, 27.72, 257.59 | 165 | 57.3°, 58.7° | 33.8°, 59.8°, 80.0° | 0.0°, 0.0° |
+| 20.0° | extensor_carpi_radialis_brevis | 1252 | 0 | 50 | 0.007 | 2.31, 6.23, 373.98 | 839 | 4.5°, 5.4° | 1.0°, 2.6°, 12.0° | 0.0°, 0.0° |
+| 110.0° | biceps_long | 374 | 0 | 25 | 0.005 | 3.88, 49.71, 405.16 | 320 | 6.4°, 11.0° | 3.4°, 9.3°, 21.7° | 1.2°, 1.9° |
+| 110.0° | biceps_short | 296 | 0 | 46 | 0.002 | 4.34, 130.85, 1818.69 | 268 | 3.5°, 14.5° | 3.4°, 9.1°, 32.7° | 1.6°, 3.7° |
+| 110.0° | brachialis | 584 | 0 | 108 | 0.002 | 6.55, 292.18, 6981.52 | 577 | 26.1°, 45.5° | 12.1°, 42.8°, 82.3° | 5.5°, 13.6° |
+| 110.0° | brachioradialis | 333 | 0 | 68 | 0.004 | 5.71, 395.89, 1711.16 | 319 | 4.6°, 12.2° | 2.4°, 8.1°, 26.5° | 1.0°, 3.2° |
+| 110.0° | pronator_teres | 175 | 0 | 38 | 0.007 | 4.69, 248.16, 777.70 | 172 | 7.5°, 16.8° | 3.4°, 12.4°, 37.6° | 0.0°, 0.0° |
+| 110.0° | extensor_carpi_radialis_longus | 233 | 0 | 41 | 0.005 | 5.53, 383.46, 1412.72 | 221 | 8.2°, 20.3° | 7.6°, 15.5°, 42.3° | 4.0°, 8.9° |
+| 110.0° | triceps_long | 535 | 0 | 29 | 0.005 | 1.99, 4.82, 330.51 | 310 | 11.2°, 10.3° | 2.6°, 8.0°, 17.4° | 0.0°, 0.0° |
+| 110.0° | triceps_lateral | 514 | 0 | 23 | 0.008 | 2.43, 11.39, 1371.31 | 423 | 23.5°, 16.1° | 3.2°, 9.9°, 39.4° | 0.0°, 0.0° |
+| 110.0° | triceps_medial | 318 | 0 | 24 | 0.006 | 2.82, 30.71, 516.21 | 240 | 57.3°, 56.0° | 30.9°, 56.2°, 82.4° | 0.0°, 0.0° |
+| 110.0° | extensor_carpi_radialis_brevis | 1252 | 0 | 43 | 0.006 | 2.51, 8.97, 713.69 | 996 | 4.5°, 8.0° | 1.8°, 5.6°, 15.2° | 0.0°, 0.0° |
+
+Bone strain and hand-position error budget (rigid bones; beam post-processor, bone rounds 1-4), soft / central / stiff:
+  humerus peak shaft strain: 995 / 630 / 478 µε (central at 0.35 s; 32 % of the 2000 µε in vivo ceiling)
+  forearm peak shaft strain: -1373 / -972 / -769 µε (central in the ulna at 0.35 s; 49 % of the ceiling)
+  hand error (grip displaced from where rigid bones put it), peak: 11.63 / 6.81 / 4.49 mm (central at 0.00 s)
+  hand error at the end (1.70 s): 4.59 / 3.12 / 1.29 mm
+  rotation across the humerus / forearm, peak: 1.03 / 0.61 / 0.39 ° / 2.20 / 1.79 / 0.79 °; forearm twist (the bones joined as a frame, pronation held at its joint; bone rounds 3-4) -2.18 / -1.79 / -0.56 °
+
+recording: 35 frames of 15230 vertices, 3212442 bytes, position step 8.4 µm
+written to /media/jeremy/OrangeCream/Linux Software/repos/owned/graphics-3d/Kenoma/.claude/worktrees/agent-adaf8c352cf224141/target/t30/curl-cpu.kenrun
+whole run 14091 s
+
+MET: the elbow peaks at 110.1° and ends within 0.1° of 110° with 2 kg.
+
+thread 'measure_the_tissue_elbow_curling_a_two_kilogram_weight' (4082822) panicked at crates/biomech_arm/tests/tissue_lift.rs:2050:5:
+a contact point went 0.00039463425295968466 m into bone or 0.001028824355858047 m into a muscle
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test measure_the_tissue_elbow_curling_a_two_kilogram_weight ... FAILED
+
+failures:
+
+failures:
+    measure_the_tissue_elbow_curling_a_two_kilogram_weight
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 14090.99s
+
+exit 101 2026-12-15T21:45:37-07:00
