@@ -10,11 +10,34 @@ Single bodies were measured with `tissue_muscles.rs measure_how_a_body_turns_the
 
 ## Summary
 
-SUMMARY-TO-FILL
+- **Brachialis's fall, located, not fixed (measured; section 1).**
+  - Alone and held at its surface, it keeps 0.68 of its 90° moment at 110°; on 6 mm cubes, 0.62.
+  - Without its aponeurosis it keeps 0.81. Its line keeps 0.93, and people 0.94 (`freylaw2012`, sexes equal; `pinter2010`).
+  - Its lever holds at 24–26 mm, and its fibre lengths (0.70 → 0.67) lie in the measured span.
+  - What falls is how much of the fibres' force reaches the tendon. The fibres' own force falls 7 %, the pull 33 %.
+  - The aponeurosis's extent up the muscle is constructed, not measured, so no derived fix exists. Issue I50.
+- **Biceps's insertion: an anchor over the measured footprint (built; the default; section 2).**
+  - 481 points over 113 mm² (measured 108–259 mm²), each held with its share of the area, at a stiffness derived from the tendon modulus.
+  - Pull on 8 against 6 mm cubes within 7.5 % at 90° and 8.4 % at 110°, under a 10 % tolerance judged after the runs. Whole cubes gave 14 %, three surface nodes 35 %.
+  - **The lever is not met:** 35.3 / 28.3 mm against `murray2000`'s 47 ± 4. It does not move with stiffness, cube size (down to 5 mm) or tendon law, so it is the tendon body's path, not its binding. Issue I51.
+- **I38 (section 3):** pronator teres's belly presses on the coronoid, where the unbuilt ulnar head arises. A missing head, not a binding rule: reported, not fixed.
+- **Triceps medial head (section 4):** alone, 14.6 mm at 120°. The 3–5 mm in Murray's test is the long head pressing through it, and the whole triceps passes. Explained, not changed.
+- **The ledger (section 5)** now books the anchors and the tendons that run on as lines.
+- **New defaults, each with its switch back (section 6):** fleshy origins at their surface, exact fills, the anchored insertion.
+  - **Murray and Ettema pass.**
+  - Held still: brachialis's lever 24.5 / 24.1 mm, the nearly relaxed elbow +0.35 / −0.22 N·m, and Naito's hold 0.344, all met.
+  - **Not met:** 110°/90° is 0.665 against 0.937, so brachialis needs 0.531 at 110°.
+- **A/B pairs (section 7):** deterministic. The new defaults take 1.10 (CPU) and 0.99 (card) of the iterations, and 1.20 / 1.19 of the factorisations.
+- **The curl (section 8), one CPU run:**
+  - It met its aim (0.12° off, stray 1.16°), but **its test failed the contact check**: a kept pair overlapped by 1.03 mm against 1.00 mm.
+  - The recording is installed and flagged.
+  - 8,591 iterations (1.02 of T27's). Hold: brachialis 0.516, brachioradialis 0.342. Shortfall −15.7 N·m.
+  - `date2024`'s moving 0.26 is not met (about 0.50); `tax1990`'s shift is not reproduced.
+  - T28's energy term closes line for line, to 0.06 J.
 
 ## Status
 
-STATUS-TO-FILL
+Complete as reported here. The checks are in section 9. The curl's test failed its contact check, and the recording is installed and flagged (section 8).
 
 ## 1. Brachialis's fall in pull from 90° to 110° (measured, derived)
 

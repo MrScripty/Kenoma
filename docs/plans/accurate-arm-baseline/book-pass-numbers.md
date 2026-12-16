@@ -4214,3 +4214,15 @@ Quoted in `arm/whole-arm-3d.md` (the T29 sub-bullets under "Brachialis loses mos
 Not quoted: Murray's triceps table with the switch (report only).
 
 **Not yet pinned:** no chapter-number test pins any of these.
+
+## T30 — the rest of the 110° weakness; the new defaults; the curl re-recorded (`reports/t30-elbow-110-strength.md`)
+
+Quoted in `arm/whole-arm-3d.md` (the curl section; "On T30's defaults, held still"), `tissue/muscle-3d.md` ("The curl"; "Re-recorded (15 December 2026)"), `tissue/attachment.md` ("Anchoring over the footprint"; "A second head"), `muscle/load-sharing.md` (the T30 bullet), `solving/efficiency.md` (the settings table, the history table, "as of 15 December"), `solving/back-ends.md` (the T30 row).
+- The curl: end 0.12° off, stray 1.16° (lead-in 1.57°), contact 0.39 / 1.03 / 0.55 mm, 8,591 iterations, 16,411 factorisations, steps 13,418 s, hold brachialis 0.516, brachioradialis 0.342, biceps 0.334 / 0.208, pronator teres 0.102, ECRL 0.155, shortfall −15.7 N·m, skeleton 10.534 / 0.616 / 0.742 / 10.407 J, ledger in 13.18 J, residual −0.05 J, term +1.914 J: T30 §8.
+- Held still: 12.007 / 7.988 N·m, 0.665; relaxed +0.354 / −0.221; brachialis 0.344 / 0.531; biceps −36 %, brachialis −40 %: T30 §1.3.
+- Brachialis alone: 0.68 (aponeurosis), 0.81 (without), line 0.93: T30 §1.1.
+- Anchor: 481 points, 113 mm², 7.5 % / 8.4 %, 14 %, 35 %, lever 35.3 mm: T30 §2.
+- Pronator teres alone at 90°, fully active: ulna 36 N, −1.06 N·m: T30 §3.
+- Pairs: CPU 449 → 495, card 525 → 520; factorisations 1.20 / 1.19; step 12 −0.013°, +0.12–0.14 N·m: T30 §7.
+
+**Not yet pinned:** no chapter-number test pins any of these.
