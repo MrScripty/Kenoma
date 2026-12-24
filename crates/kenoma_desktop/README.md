@@ -1,6 +1,6 @@
 # kenoma_desktop
 
-The native desktop application for Kenoma. It builds one binary, `kenoma`, that draws the teaching laboratories from `biomech_labs` in a window and renders their 3D scenes with wgpu.
+The native desktop application for Kenoma. It builds one binary, `kenoma`, that draws the teaching laboratories from `biomech_labs` in a window, renders their 3D scenes with wgpu, and lets the arm be taken apart structure by structure.
 
 ## Purpose
 
@@ -14,6 +14,7 @@ This crate owns:
 - the 3D viewport: camera, GPU rendering, label overlay;
 - the conversion from a lab's scene description to drawables;
 - the player for recorded tissue runs (it reads the files with `biomech_arm`'s readers and owns no format);
+- the dissection view: which structures it shows, how they can be taken apart, how the soft parts are carried when the joints move, and the order they peel off in (the shapes and numbers are the model's and the atlas's);
 - running a lab in real time (play, step, reset) and showing its errors;
 - headless rendering to PNG and the window smoke run.
 
@@ -30,6 +31,7 @@ It does not own any physics, any lab content, or the meaning of a lab's descript
 | `viewport` | The viewport as an egui widget: input, texture, labels; holds a lab's named surfaces on the GPU | `scene3d`, `lab_scene`, egui |
 | `plots` | One `egui_plot` plot per `PlotSpec` | egui_plot |
 | `replay` | The player for recorded tissue runs (`.kenrun`, with `.kenstress`): loading and checking the files (a stress file's run identity, the recorded load), bones placed from the recorded joint angles, playback, stress colour scales, the cut plane with filled cut faces, picking, the in-app and the desktop's own open dialogs, and its interface | `biomech_arm` readers, `biomech` kinematics, `biomech_labs::arm_bone_surfaces`, `viewport`, egui, earcut, rfd |
+| `dissect` | The dissection view: the catalogue of every surface the project has and what the model knows of each, the peel order worked out from the shapes, the arrangement with undo and redo, how each surface moves with the joints, and the interface | `biomech_arm`, `biomech` geometry, `viewport`, `replay`'s cut and picking, egui |
 | `fonts` | egui's fonts, with DejaVu Sans (`assets/fonts/`) for the stress quantities' symbols (λ̄, w̄′) | egui |
 | `workbench` | The whole interface; needs a GPU device but no window | the above |
 | `app` | The eframe window hosting the workbench; the smoke run | eframe |
@@ -44,6 +46,8 @@ It does not own any physics, any lab content, or the meaning of a lab's descript
 - A lab error (`LabError`) is shown in the notice line and pauses playback. Nothing in the crate calls `unwrap` or `expect`, and there is no `unsafe`.
 - A resizable egui panel takes the size of its contents. Panel contents here always claim the panel's full size; `tests/headless.rs` checks that no panel changes size over 40 frames.
 - A lab's named surfaces (`Lab::assets`, for example the bones of the arm) are uploaded once, by `Viewport::set_assets`, when the lab is opened. A frame only says where each one is (`Item::Asset`), which becomes one draw call with a model transform; nothing is uploaded again while the lab runs. A frame that places a surface the lab did not list is an error (`ViewportError::UnknownAsset`), not a missing picture. Surfaces that change shape still arrive whole in each frame as `Item::Mesh` and are updated in place.
+
+- The dissection view shows no number of its own: strengths, lengths and levers are read from `models/arm/arm.json` or computed by `biomech_arm`, citations come from `reference/sources`, and the peel order from the shapes alone (`dissect::peel`). The skin, the fat and the deep fascia are drawn from the labelled voxels of `models/arm/volume/arm-voxels.json` (`arm_volume::voxels`), each layer between the surfaces of what it covers with it and without it. The four superficial veins, which the atlas draws without a skin to lie under, are moved in or out into that fat (`arm_volume::superficial`). `build.rs` packs the atlas's surfaces, the mesh of each muscle (`models/arm/spec.toml`) and the citations into the binary, so it needs no files at run time.
 
 ## Running
 
@@ -94,6 +98,23 @@ target/release/kenoma --replay run.kenrun --smoke-frames 120
 
 Without `--stress`, a `.kenstress` of the same name beside the recording is opened. The player shows recorded frames only (no blending between frames); the muscles' triangles come from `models/arm/tissue.json` and the bones are placed from the recorded joint angles by the arm's kinematics, every unrecorded joint held at its atlas angle. Stress colours follow P6: active fibre stress first, viridis for one-signed and cool–warm for signed quantities, the range from the 1st to the 99th percentile over the whole run. A recording made with another tissue definition, or a stress file whose muscles, vertex counts or frame times differ from the recording's, is refused with the reason. A stress file of format version 2 names the recording it was written with (its format version and the SHA-256 of its bytes) and is refused beside any other; a version 1 stress file names none and opens with a warning. A recording of format version 2 states the load the arm carried (mass, landmark, gravity, any other external force), which the readouts show; a version 1 recording still opens, with the load "not recorded". A cut removes everything on one side of the plane exactly at the plane and fills each surface's cut face. A stress file of format version 3 (round P17) also holds each body's lattice, the recovered stress at its nodes and the raw stress of each brick: with a stress quantity chosen, the muscles' cut faces are then coloured by the stress inside, recovered or raw as chosen under "Cut", and pointing at a face reads both (`replay::inside`). With an older stress file, and for the contact pressures and the bones, the face is drawn in one darker shade: it shows the section's shape, not the stress inside.
 
+### Taking the arm apart
+
+"Dissection" at the top of the window shows 181 structures of the right arm and what it hangs from, in the pose the atlas was drawn in or with its joints moved. Structures can be chosen by a click or from the list; removed, faded, pulled out by hand or by a button, and put back; peeled off from the outside inwards; spread apart; and cut open by a plane. Every change can be undone. The panel on the right says what the chosen structure is, what the model has it do, and which source each of its numbers comes from.
+
+```sh
+target/release/kenoma --dissect                 # the window, on this view
+# Rendered without a window: the 24 outermost structures peeled off, one chosen, the rest faded.
+target/release/kenoma --dissect --peel 24 --select "Brachialis" --fade-rest --out /tmp/arm.png
+target/release/kenoma --dissect --cut top,75 --view 20,40 --zoom 300 --centre 75,1230,180 --out /tmp/cut.png
+# With the joints moved: the model's names for them, whole degrees.
+target/release/kenoma --dissect --peel 3 --pose elbow_flexion=90 --out /tmp/bent.png
+```
+
+"Move the joints" gives a slider for each of the model's seven joint movements. The bones go where the model puts them, shoulder blade and collar bone included. Each muscle follows the line the model pulls it along and thickens as it shortens; the panel then shows its length, its fibres' length and its levers in that pose. The outlines are a drawing, not a simulation: skin, fat, vessels and nerves are carried by what lies under them, and nothing is pressed aside, so small patches of muscle can show through the skin when the palm is turned or the elbow bent far. `tests/dissect.rs` holds the muscles' volumes and attachments in seven poses: most keep their volume within 10 %, and palmaris longus, brachialis, pectoralis major and the muscles that wind round the radius do worse in some.
+
+The peel order is computed, not written down: along 32 directions, on lines 2 mm apart, the structures each line meets are listed in order; at each step the structure with the largest share of its outline uncovered is lifted off. `tests/dissect.rs` compares the result with the layers a dissection finds.
+
 ### When there is no GPU
 
 Every command that renders exits with status 1 and a message naming the cause when no usable adapter exists. `WGPU_BACKEND` and `WGPU_POWER_PREF` select the backend and adapter, as for any wgpu program.
@@ -108,6 +129,7 @@ cargo test -p kenoma_desktop
 - `tests/scene3d_gpu.rs`: the renderer on a real GPU — shading, depth, blending order, line thickness, and a 500,000-triangle mesh deformed for several frames without reallocating its buffers.
 - `tests/viewport_gpu.rs`: lab meshes kept on the GPU between frames; named surfaces uploaded once, moved and scaled by their transform, and replaced when another lab is opened.
 - `tests/headless.rs`: every lab rendered to a PNG, as a viewport and as a whole window, in both themes.
+- `tests/dissect.rs`: every surface of the manifests in the catalogue, every muscle of the model described or named as having no surface, every source it cites registered, the peel order against sixteen known layerings, nerves on their own sides of the elbow; and with a GPU, clicking, deleting, dragging and undoing, digging down to the humerus, and the window's switch.
 - `tests/arm_labs.rs`: the three whole-arm labs — every bone uploaded once and drawn in every frame over thirty steps, bone- and muscle-coloured pixels present in both themes, and the arm still drawn with every joint at either end of its range. The pictures are written to `target/tmp/arm-lab-screenshots/`.
 
 If the machine has no GPU adapter, each GPU test prints a line beginning `SKIPPED` to the terminal and returns without asserting anything. The line is written past the test harness's output capture, so it is visible in a normal `cargo test` run.
@@ -156,6 +178,7 @@ Licence notes. The Linux build links 297 crates in total. By their declared meta
 
 ## Known limits
 
+- **The dissection view** shows one pose. The skin, fat and deep fascia reach from the chest and shoulder to the knuckles; the fingers and the back have none, and there are no bursae or tendon sheaths, no ligaments of the shoulder or hand, and no latissimus dorsi (the atlas has no surface for it); its opening panel says so. Muscle and tendon share a colour because the atlas does not mark where one ends. Its levers are the model's, not measurements. Some vessels stand outside the skin (I56).
 - **Lab grouping.** The lab list is in book order but has no part headings, because `biomech_labs` exposes only a flat `names()`.
 - **System theme on X11.** The windowing layer reports no light/dark preference on X11, so at start-up the application asks the desktop: the freedesktop settings portal, then GTK's `color-scheme`, then the GTK theme name (Xfce's setting, then GTK's), where a name containing "dark" means dark. This is a guess when only the theme name answers, and it is read once, at start-up. On Wayland the windowing layer's own report is used.
 - **Label weight.** The browser viewer draws force, velocity and accent labels in bold. egui's default fonts have no bold face, so here they are coloured but not bold.

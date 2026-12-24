@@ -1,7 +1,8 @@
 //! The application's interface: a list of laboratories on the left and, for
 //! the selected one, its 3D viewport with transport buttons in the middle,
 //! its controls, readouts and sources on the right, and its plots along the
-//! bottom.
+//! bottom. A switch at the top changes to the dissection view
+//! ([`crate::dissect`]), which takes the place of all of these.
 //!
 //! All state that matters lives in [`Session`] (the lab and its run) and
 //! [`Viewport`] (the camera and GPU resources). This file lays out widgets
@@ -9,13 +10,17 @@
 //! same interface is drawn into the real window by [`crate::app`] and into an
 //! image by [`crate::headless`].
 
+use std::collections::HashMap;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, OnceLock};
+use std::thread::JoinHandle;
 
 use biomech_labs::view::{Control, ControlKind};
 use egui::mutex::RwLock;
 use egui::{Align, Layout, RichText};
 
+use crate::dissect::{Anatomy, CatalogueError, Dissection, DissectionError};
 use crate::lab_scene;
 use crate::plots;
 #[cfg(not(target_arch = "wasm32"))]
@@ -34,6 +39,9 @@ const HINT_FONT_SIZE: f32 = 11.0;
 /// in seconds.
 const VIEW_GLIDE_SECONDS: f64 = 0.15;
 
+/// Most threads that read the labs' titles at start-up.
+const MOST_READERS: usize = 8;
+
 /// The GPU handles the interface needs to draw and show the 3D viewport.
 #[derive(Clone)]
 pub struct Graphics {
@@ -50,8 +58,53 @@ struct LabEntry {
     title: String,
 }
 
+/// Every lab with its title. A lab tells its title only once it is made, and
+/// making them all one after another takes seconds, so the titles are read
+/// once per process and on several threads.
+fn lab_entries() -> &'static [LabEntry] {
+    static ENTRIES: OnceLock<Vec<LabEntry>> = OnceLock::new();
+    ENTRIES.get_or_init(|| {
+        let names = biomech_labs::names();
+        let next = AtomicUsize::new(0);
+        let read = || {
+            let mut titles = Vec::new();
+            while let Some(name) = names.get(next.fetch_add(1, Ordering::Relaxed)) {
+                titles.extend(
+                    biomech_labs::create(name)
+                        .ok()
+                        .map(|lab| (*name, lab.describe().title)),
+                );
+            }
+            titles
+        };
+        let threads = std::thread::available_parallelism().map_or(1, usize::from);
+        let titles: HashMap<&str, String> = std::thread::scope(|scope| {
+            let readers: Vec<_> = (0..threads.min(MOST_READERS))
+                .map(|_| scope.spawn(read))
+                .collect();
+            readers
+                .into_iter()
+                .flat_map(|reader| match reader.join() {
+                    Ok(titles) => titles,
+                    // A panic on that thread is a panic here.
+                    Err(panic) => std::panic::resume_unwind(panic),
+                })
+                .collect()
+        });
+        names
+            .iter()
+            .map(|name| LabEntry {
+                name,
+                // A lab that cannot be created is still listed, under its
+                // name; selecting it shows the reason.
+                title: titles.get(name).map_or(*name, String::as_str).to_owned(),
+            })
+            .collect()
+    })
+}
+
 pub struct Workbench {
-    labs: Vec<LabEntry>,
+    labs: &'static [LabEntry],
     selected: Option<usize>,
     session: Option<Session>,
     /// Shown in place of the lab when it could not be opened.
@@ -62,6 +115,15 @@ pub struct Workbench {
     problems: Vec<String>,
     /// A recorded run being replayed; shown in place of the lab while open.
     replay: Option<ReplayPlayer>,
+    /// The dissection view, made when it is first shown and then kept, so
+    /// that going to a lab and back leaves the arm as it was.
+    dissection: Option<Dissection>,
+    /// The anatomy being read on another thread for the dissection view.
+    reading: Option<JoinHandle<Result<Anatomy, CatalogueError>>>,
+    /// Whether the dissection view is shown in place of labs and runs.
+    dissecting: bool,
+    /// Why the dissection view could not be made.
+    dissection_error: Option<String>,
     /// The dialog choosing a run to replay, while it is open.
     open_dialog: Option<OpenDialog>,
     /// The desktop's own file dialog, while it is open.
@@ -74,18 +136,8 @@ pub struct Workbench {
 impl Workbench {
     /// Lists every lab and opens the first.
     pub fn new(graphics: Graphics) -> Self {
-        let labs = biomech_labs::names()
-            .into_iter()
-            .map(|name| LabEntry {
-                name,
-                // A lab that cannot be created is still listed, under its
-                // name; selecting it shows the reason.
-                title: biomech_labs::create(name)
-                    .map_or_else(|_| name.to_owned(), |lab| lab.describe().title),
-            })
-            .collect();
         let mut workbench = Self {
-            labs,
+            labs: lab_entries(),
             selected: None,
             session: None,
             open_error: None,
@@ -93,6 +145,10 @@ impl Workbench {
             graphics,
             problems: Vec::new(),
             replay: None,
+            dissection: None,
+            reading: None,
+            dissecting: false,
+            dissection_error: None,
             open_dialog: None,
             #[cfg(not(target_arch = "wasm32"))]
             native_dialog: None,
@@ -151,6 +207,7 @@ impl Workbench {
     /// open before.
     pub fn show_replay(&mut self, run: ReplayRun) {
         self.close_replay();
+        self.dissecting = false;
         self.replay = Some(ReplayPlayer::new(run, &self.graphics));
         self.replay_error = None;
     }
@@ -168,12 +225,100 @@ impl Workbench {
         }
     }
 
+    /// The dissection view, if it is being shown.
+    pub fn dissection(&self) -> Option<&Dissection> {
+        self.dissection.as_ref().filter(|_| self.dissecting)
+    }
+
+    pub fn dissection_mut(&mut self) -> Option<&mut Dissection> {
+        self.dissection.as_mut().filter(|_| self.dissecting)
+    }
+
+    /// Shows the dissection view in place of the lab or run, as it was left
+    /// or, the first time, whole. If it cannot be made, the reason is among
+    /// the problems and what was shown stays. Waits until it is ready;
+    /// the switch in the header does not.
+    pub fn show_dissection(&mut self) {
+        if self.dissection.is_none() {
+            let made = Dissection::new(&self.graphics);
+            self.keep_dissection(made);
+        } else {
+            self.dissecting = true;
+        }
+    }
+
+    /// Turns to the dissection view without waiting for it, as the switch in
+    /// the header does: until it is ready, [`Self::ui`] says so.
+    pub fn turn_to_dissection(&mut self) {
+        self.dissecting = true;
+    }
+
+    fn keep_dissection(&mut self, made: Result<Dissection, DissectionError>) {
+        match made {
+            Ok(dissection) => {
+                self.dissection = Some(dissection);
+                self.dissecting = true;
+            }
+            Err(error) => {
+                let message = format!("The dissection view could not start: {error}");
+                self.dissection_error = Some(message.clone());
+                self.problems.push(message);
+                self.dissecting = false;
+            }
+        }
+    }
+
+    /// Shows the dissection view, or that it is being prepared, which it
+    /// does on another thread the first time.
+    fn dissection_ui(&mut self, ui: &mut egui::Ui, palette: &Palette) {
+        if self.dissection.is_none() {
+            let reading = self
+                .reading
+                .take()
+                .unwrap_or_else(|| std::thread::spawn(Anatomy::read));
+            if reading.is_finished() {
+                let made = match reading.join() {
+                    Ok(read) => read
+                        .map_err(DissectionError::from)
+                        .and_then(|anatomy| Dissection::showing(anatomy, &self.graphics)),
+                    // A panic on that thread is a panic here.
+                    Err(panic) => std::panic::resume_unwind(panic),
+                };
+                self.keep_dissection(made);
+                ui.ctx().request_repaint();
+            } else {
+                self.reading = Some(reading);
+                egui::CentralPanel::default().show(ui, |ui| {
+                    ui.centered_and_justified(|ui| ui.label("Laying out the arm…"));
+                });
+                ui.ctx()
+                    .request_repaint_after(std::time::Duration::from_millis(50));
+            }
+        }
+        if let Some(dissection) = self.dissection.as_mut() {
+            let problems = dissection.ui(ui, &self.graphics, palette);
+            self.note_problems(problems);
+        }
+    }
+
+    /// Shows `message` beside the switch to the dissection view: something
+    /// asked of it that could not be done.
+    pub fn note_dissection_error(&mut self, message: String) {
+        self.dissection_error = Some(message);
+    }
+
+    /// Shows the lab or run again; the dissection keeps its arrangement.
+    pub fn leave_dissection(&mut self) {
+        self.dissecting = false;
+    }
+
     /// Opens lab `index` from the list, replacing the current one.
     pub fn select(&mut self, index: usize) {
         if index >= self.labs.len() {
             return;
         }
         self.close_replay();
+        self.dissecting = false;
         let Some(lab) = self.labs.get(index) else {
             return;
         };
@@ -223,6 +368,9 @@ impl Workbench {
     /// the lab is playing or the camera still gliding, so the caller knows
     /// to keep drawing frames.
     pub fn tick(&mut self, elapsed_seconds: f64) -> bool {
+        if self.dissecting {
+            return false; // it changes only when something is done to it
+        }
         if let Some(player) = self.replay.as_mut() {
             return player.tick(elapsed_seconds);
         }
@@ -256,11 +404,21 @@ impl Workbench {
             ui.visuals().panel_fill,
         );
 
-        let refused = egui::Panel::top("header").show(ui, header).inner;
-        if let Some(problem) = refused {
-            if !self.problems.contains(&problem) {
-                self.problems.push(problem);
-            }
+        let mut dissecting = self.dissecting;
+        let refused = egui::Panel::top("header")
+            .show(ui, |ui| {
+                header(ui, &mut dissecting, self.dissection_error.as_deref())
+            })
+            .inner;
+        self.note_problems(refused);
+        if dissecting {
+            self.turn_to_dissection();
+        } else {
+            self.leave_dissection();
+        }
+        if self.dissecting {
+            self.dissection_ui(ui, palette);
+            return;
         }
         let chosen = egui::Panel::left("labs")
             .resizable(true)
@@ -277,11 +435,7 @@ impl Workbench {
 
         if let Some(player) = self.replay.as_mut() {
             let problems = player.ui(ui, &self.graphics, palette);
-            for problem in problems {
-                if !self.problems.contains(&problem) {
-                    self.problems.push(problem);
-                }
-            }
+            self.note_problems(problems);
             return;
         }
 
@@ -300,6 +454,15 @@ impl Workbench {
             }
         }
         egui::CentralPanel::default().show(ui, |ui| self.stage(ui, palette));
+    }
+
+    /// Keeps each of `problems` that is not already noted.
+    fn note_problems(&mut self, problems: impl IntoIterator<Item = String>) {
+        for problem in problems {
+            if !self.problems.contains(&problem) {
+                self.problems.push(problem);
+            }
+        }
     }
 
     /// The open-run dialog, while it is open; opens what it chooses.
@@ -481,12 +644,19 @@ impl Workbench {
     }
 }
 
-/// The title, the theme and the tissue solver's back end; returns a
-/// problem when the chosen back end was refused.
-fn header(ui: &mut egui::Ui) -> Option<String> {
+/// The title, the switch between the laboratories and the dissection view,
+/// the theme and the tissue solver's back end; returns a problem when the
+/// chosen back end was refused.
+fn header(ui: &mut egui::Ui, dissecting: &mut bool, failed: Option<&str>) -> Option<String> {
     ui.horizontal(|ui| {
         ui.heading("Kenoma");
-        ui.weak("musculoskeletal laboratories");
+        ui.selectable_value(dissecting, false, "Laboratories")
+            .on_hover_text("Teaching laboratories and recorded runs");
+        ui.selectable_value(dissecting, true, "Dissection")
+            .on_hover_text("Take the arm apart");
+        if let Some(reason) = failed {
+            ui.colored_label(ui.visuals().warn_fg_color, reason);
+        }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             egui::widgets::global_theme_preference_buttons(ui);
             ui.weak("Theme");

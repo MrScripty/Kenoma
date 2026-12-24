@@ -14,11 +14,14 @@ use biomech_labs::LabError;
 use egui::mutex::RwLock;
 use glam::{Vec2, Vec3};
 
+use crate::dissect::catalogue::Structure;
+use crate::dissect::view::Setup;
+use crate::dissect::Dissection;
 use crate::gpu::{Gpu, GpuError};
 use crate::lab_scene;
 use crate::replay::player::{Cut, CutAxis};
 use crate::replay::{ReplayPlayer, ReplayRun};
-use crate::scene3d::{read_texture_rgba8, Framing, ReadbackError, COLOR_FORMAT};
+use crate::scene3d::{read_texture_rgba8, Framing, OrbitCamera, ReadbackError, COLOR_FORMAT};
 use crate::session::{Session, SettingError};
 use crate::theme::{Palette, Theme};
 use crate::viewport::{self, Viewport, ViewportError};
@@ -500,20 +503,131 @@ impl ReplayRequest {
             flip: false,
         });
         player.configure(self.frame, self.colour.as_deref(), cut, self.hide_bones)?;
-        if self.direction.is_some() || self.zoom_percent.is_some() {
-            let camera = player.viewport_mut().camera_mut();
-            if let Some([azimuth, elevation]) = self.direction {
-                let [now_azimuth, now_elevation] = [camera.azimuth(), camera.elevation()];
-                camera.orbit(
-                    (azimuth as f32).to_radians() - now_azimuth,
-                    (elevation as f32).to_radians() - now_elevation,
-                );
-            }
-            if let Some(percent) = self.zoom_percent {
-                camera.zoom_by(100.0 / percent as f32);
-            }
-        }
+        let camera = player.viewport_mut().camera_mut();
+        aim(camera, self.direction, self.zoom_percent);
         Ok(())
+    }
+}
+
+/// The dissection view to open: in the window, or rendered to an image.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DissectRequest {
+    pub setup: Setup,
+    /// For an image: the pixel the mouse rests on.
+    pub pointer: Option<[u32; 2]>,
+    pub size: [u32; 2],
+    pub theme: Theme,
+    pub subject: Subject,
+    /// Azimuth and elevation to look from, whole degrees.
+    pub direction: Option<[i32; 2]>,
+    pub zoom_percent: Option<u32>,
+    /// The point to look at, in whole millimetres of the model's frame.
+    pub centre_mm: Option<[i32; 3]>,
+}
+
+impl DissectRequest {
+    /// Sets the view up as the request asks.
+    pub fn configure(&self, dissection: &mut Dissection) -> Result<(), String> {
+        dissection.configure(&self.setup)?;
+        let camera = dissection.viewport_mut().camera_mut();
+        if let Some(centre) = self.centre_mm {
+            camera.look_at(Vec3::from_array(centre.map(|mm| mm as f32 * 1e-3)));
+        }
+        aim(camera, self.direction, self.zoom_percent);
+        Ok(())
+    }
+}
+
+/// A rendered dissection and the structure under the pointer.
+#[derive(Clone, Debug)]
+pub struct DissectShot {
+    pub shot: Screenshot,
+    pub pointed: Option<String>,
+}
+
+/// Renders the dissection view as `request` asks.
+pub fn capture_dissection(
+    gpu: &Gpu,
+    request: &DissectRequest,
+) -> Result<DissectShot, HeadlessError> {
+    let painter = Painter::new(gpu, request.theme);
+    let graphics = Graphics {
+        device: gpu.device.clone(),
+        queue: gpu.queue.clone(),
+        egui_renderer: Arc::clone(&painter.renderer),
+    };
+    let pointer = request.pointer.map(|[x, y]| egui::pos2(x as f32, y as f32));
+    let palette = Palette::of(request.theme);
+    let interface = HeadlessError::Interface;
+    let name = |structure: &Structure| structure.name.clone();
+    let (rgba, pointed) = match request.subject {
+        Subject::Window => {
+            let mut workbench = Workbench::new(graphics);
+            workbench.show_dissection();
+            if let Some(dissection) = workbench.dissection_mut() {
+                request.configure(dissection).map_err(interface)?;
+            }
+            let rgba = painter.paint(gpu, request.size, WINDOW_PASSES, pointer, |ui| {
+                workbench.ui(ui)
+            })?;
+            if let Some(problem) = workbench.take_problems().into_iter().next() {
+                return Err(interface(problem));
+            }
+            let pointed = workbench.dissection().and_then(|d| d.pointed().map(name));
+            (rgba, pointed)
+        }
+        Subject::Viewport => {
+            let mut dissection =
+                Dissection::new(&graphics).map_err(|error| interface(error.to_string()))?;
+            request.configure(&mut dissection).map_err(interface)?;
+            let rgba = painter.paint(gpu, request.size, WINDOW_PASSES, pointer, |ui| {
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE)
+                    .show(ui, |ui| dissection.show_view(ui, &graphics, palette));
+            })?;
+            if let Some(error) = dissection.viewport().last_error() {
+                return Err(interface(error.to_string()));
+            }
+            (rgba, dissection.pointed().map(name))
+        }
+    };
+    let [width, height] = request.size;
+    Ok(DissectShot {
+        shot: Screenshot {
+            width,
+            height,
+            rgba,
+            time: 0.0,
+            labels_visible: 0,
+            labels_total: 0,
+            adapter: gpu.describe(),
+        },
+        pointed,
+    })
+}
+
+/// [`capture_dissection`] on a device of its own, written to `path`.
+pub fn dissect_screenshot(
+    request: &DissectRequest,
+    path: &Path,
+) -> Result<DissectShot, HeadlessError> {
+    let shot = capture_dissection(&Gpu::headless()?, request)?;
+    write_png(path, shot.shot.width, shot.shot.height, &shot.shot.rgba)?;
+    Ok(shot)
+}
+
+/// Turns the camera to `direction` (azimuth and elevation, whole degrees)
+/// and zooms it to a percentage of its size.
+fn aim(camera: &mut OrbitCamera, direction: Option<[i32; 2]>, zoom_percent: Option<u32>) {
+    if let Some([azimuth, elevation]) = direction {
+        let [now_azimuth, now_elevation] = [camera.azimuth(), camera.elevation()];
+        camera.orbit(
+            (azimuth as f32).to_radians() - now_azimuth,
+            (elevation as f32).to_radians() - now_elevation,
+        );
+    }
+    if let Some(percent) = zoom_percent {
+        camera.zoom_by(100.0 / percent as f32);
     }
 }
 

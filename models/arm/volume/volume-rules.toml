@@ -76,6 +76,17 @@ window_mm = { value = 4.0, unit = "mm", kind = "assumed", source = "judgement", 
 # radius (R14f 4.1 step 3), with any space it encloses.
 closing_mm = { value = 5.0, unit = "mm", kind = "assumed", source = "judgement", note = "R14f 4.1 step 3: about 5 mm, so that it bridges the notch between biceps and brachialis but not the gap between the compartments; no measurement" }
 
+# The deep fascia is drawn round these vessels as well, once the muscles have
+# grown: the room they add is their own channels' and loose tissue's, and no
+# muscle changes. The superficial veins are not here (they run in the fat), nor
+# the basilic vein, which is deep only above mid-arm, where the atlas already
+# has it inside.
+[envelope.deep_vessels]
+vessels = ["FJ2268_axillary_artery.obj", "FJ2269_axillary_vein.obj", "FJ2271_brachial_artery.obj", "FJ2341_medial_brachial_vein.obj", "VC_brachial_vein_lateral.obj", "FJ2294_radial_artery.obj", "FJ2296_radial_vein.obj", "VC_radial_vein_lateral.obj", "FJ2310_ulnar_artery.obj", "FJ2312_ulnar_vein.obj", "VC_ulnar_vein_medial.obj"]
+sheath_mm = { value = 0.5, unit = "mm", kind = "assumed", source = "judgement", note = "As for the neurovascular bundles below (R14f 4.1 step 6)" }
+source = "gray1918"
+note = "The brachial artery is 'covered, in front, by the integument and the superficial and deep fasciae'; the radial below brachioradialis and the ulnar in the lower half of the forearm likewise; the deep veins 'follow the course of the arteries, forming their venae comitantes' (chapters on the arteries and the veins of the upper extremity)."
+
 [surface]
 smoothing_rounds = 12
 cell_clamp = 0.45

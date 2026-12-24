@@ -254,6 +254,22 @@ pub struct Envelope {
     /// Radius of the closing that makes the deep fascia's envelope from the
     /// union of muscles and bones, in mm.
     pub closing_mm: Value,
+    /// Vessels known to run under the deep fascia, which it is drawn round
+    /// as well.
+    #[serde(default)]
+    pub deep_vessels: Option<DeepVessels>,
+}
+
+/// The vessels the deep fascia covers.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeepVessels {
+    /// Their files in `vessels_interim/centrelines.json`.
+    pub vessels: Vec<String>,
+    /// The loose tissue between a vessel and the fascia over it.
+    pub sheath_mm: Value,
+    pub source: String,
+    pub note: String,
 }
 
 #[derive(Debug, Deserialize)]

@@ -544,6 +544,15 @@ pub fn write(
         "\n## The space between the muscles\n\nThe envelope of the deep fascia holds {:.1} cm³. In the levels of the grow-to-budget rule, section by section: the space inside the envelope, the space no body claims (the atlas's gap), the filler left, its share of the inside, and how far the muscles grew into the gap (the geodesic distance from the nearest muscle up to which the gap became muscle, smoothed over ±5 mm along the arm; 0 where the gap was already within the budget), the neurovascular bundles' filler, which counts toward the budget, and the share of both. Every 10th layer, and the R14f levels:\n",
         volume.log.envelope_voxels as f64 * voxel_cm3
     );
+    if let Some(deep) = &rules.envelope.deep_vessels {
+        let _ = writeln!(
+            r,
+            "Drawn round the {} vessels known to run under it as well, after the muscles have grown, the envelope gains {:.1} cm³ of loose tissue and vessel channel; no muscle changes (`{}`).\n",
+            deep.vessels.len(),
+            volume.log.deep_vessel_voxels as f64 * voxel_cm3,
+            deep.source,
+        );
+    }
     r.push_str("| z (mm) | level | inside (cm²) | gap (cm²) | filler left (cm²) | share | grown up to (mm) | bundles (cm²) | filler + bundles share |\n|---|---|---|---|---|---|---|---|---|\n");
     let step = (10.0 / grid.h).round().max(1.0) as usize;
     for (i, g) in volume.log.growth.iter().enumerate() {

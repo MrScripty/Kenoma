@@ -112,6 +112,8 @@ pub struct BuildLog {
     /// Tissue round 18: voxels of the bundles' rules in the space no body
     /// claimed (tissue round 17's reach), and in all.
     pub bundle_empty_voxels: usize,
+    /// Voxels the envelope gained by being drawn round the deep vessels.
+    pub deep_vessel_voxels: usize,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -377,8 +379,9 @@ fn local_thickness(mask: &Mask, depth: &[f32], window: usize) -> Vec<f32> {
 }
 
 /// The thickness of a layer at a side angle (degrees from anterior toward
-/// lateral) and level, interpolated between the four sides and the three
-/// measured levels of each segment.
+/// lateral) and level, interpolated between the four sides and between the
+/// six measured levels, three to a segment. The elbow lies between two of
+/// them; beyond the first and the last the nearest is taken.
 pub struct LayerThickness {
     /// `[segment][level][side]` in mm.
     pub values: [[[f64; 4]; 3]; 2],
@@ -388,12 +391,6 @@ pub struct LayerThickness {
 
 impl LayerThickness {
     pub fn at(&self, angle: f64, level: f64) -> f64 {
-        let (segment, along) = if level < 1.0 {
-            (0, level)
-        } else {
-            (1, level - 1.0)
-        };
-        let places = self.places[segment];
         let side = |values: &[f64; 4]| {
             let a = angle.rem_euclid(360.0) / 90.0;
             let lower = (a.floor() as usize) % 4;
@@ -401,16 +398,18 @@ impl LayerThickness {
             let t = a - a.floor();
             values[lower] * (1.0 - t) + values[upper] * t
         };
-        let at_level: Vec<f64> = self.values[segment].iter().map(side).collect();
-        if along <= places[0] {
-            return at_level[0];
+        let stations: [(f64, f64); 6] = std::array::from_fn(|k| {
+            let (segment, site) = (k / 3, k % 3);
+            let place = segment as f64 + self.places[segment][site];
+            (place, side(&self.values[segment][site]))
+        });
+        let after = stations.partition_point(|station| station.0 <= level);
+        let (from, to) = (stations[after.max(1) - 1], stations[after.min(5)]);
+        if after == 0 || after == 6 {
+            return from.1;
         }
-        if along >= places[2] {
-            return at_level[2];
-        }
-        let (i, j) = if along <= places[1] { (0, 1) } else { (1, 2) };
-        let t = (along - places[i]) / (places[j] - places[i]);
-        at_level[i] * (1.0 - t) + at_level[j] * t
+        let t = (level - from.0) / (to.0 - from.0);
+        from.1 * (1.0 - t) + to.1 * t
     }
 }
 
@@ -489,6 +488,54 @@ pub fn side_angle(point: [f64; 3], centre: [f64; 2]) -> f64 {
 }
 
 /// The labelled volume built from `rules` with `filler` and `build` chosen.
+/// `solid` closed by a ball of `radius` voxels, with any space it encloses.
+fn closed(grid: &Grid, radius: f64, solid: impl Fn(usize) -> bool + Sync) -> Vec<bool> {
+    let len = grid.n[0] * grid.n[1] * grid.n[2];
+    let near = squared_distance(grid.n, &solid);
+    let dilated: Vec<bool> = near
+        .iter()
+        .map(|&d| (d as f64) <= radius * radius)
+        .collect();
+    drop(near);
+    let far = squared_distance(grid.n, |i| !dilated[i]);
+    let mut closed: Vec<bool> = (0..len)
+        .map(|i| solid(i) || (far[i] as f64) > radius * radius)
+        .collect();
+    drop(far);
+    drop(dilated);
+    // Space it encloses is inside it.
+    let mut outside = vec![false; len];
+    let mut queue = VecDeque::new();
+    for i in 0..len {
+        let [a, b, c] = grid.ijk(i);
+        let on_face = a == 0
+            || b == 0
+            || c == 0
+            || a + 1 == grid.n[0]
+            || b + 1 == grid.n[1]
+            || c + 1 == grid.n[2];
+        if on_face && !closed[i] {
+            outside[i] = true;
+            queue.push_back(i);
+        }
+    }
+    while let Some(at) = queue.pop_front() {
+        let ijk = grid.ijk(at);
+        for d in FACES {
+            if let Some(next) = step(grid, ijk, d) {
+                if !outside[next] && !closed[next] {
+                    outside[next] = true;
+                    queue.push_back(next);
+                }
+            }
+        }
+    }
+    for (closed, outside) in closed.iter_mut().zip(outside) {
+        *closed |= !outside;
+    }
+    closed
+}
+
 pub fn build(
     root: &Path,
     rules: &Rules,
@@ -989,51 +1036,7 @@ pub fn build(
 
     // 4. The envelope.
     let closing = rules.envelope.closing_mm.value / h;
-    let near = squared_distance(grid.n, |i| labels[i] != 0);
-    let dilated: Vec<bool> = near
-        .iter()
-        .map(|&d| (d as f64) <= closing * closing)
-        .collect();
-    drop(near);
-    let far = squared_distance(grid.n, |i| !dilated[i]);
-    let mut envelope: Vec<bool> = (0..len)
-        .map(|i| labels[i] != 0 || (far[i] as f64) > closing * closing)
-        .collect();
-    drop(far);
-    drop(dilated);
-    // Space the envelope encloses is inside it.
-    let mut outside = vec![false; len];
-    let mut queue = VecDeque::new();
-    for i in 0..len {
-        let [a, b, c] = grid.ijk(i);
-        let on_face = a == 0
-            || b == 0
-            || c == 0
-            || a + 1 == grid.n[0]
-            || b + 1 == grid.n[1]
-            || c + 1 == grid.n[2];
-        if on_face && !envelope[i] {
-            outside[i] = true;
-            queue.push_back(i);
-        }
-    }
-    while let Some(at) = queue.pop_front() {
-        let ijk = grid.ijk(at);
-        for d in FACES {
-            if let Some(next) = step(&grid, ijk, d) {
-                if !outside[next] && !envelope[next] {
-                    outside[next] = true;
-                    queue.push_back(next);
-                }
-            }
-        }
-    }
-    for i in 0..len {
-        if !outside[i] {
-            envelope[i] = true;
-        }
-    }
-    drop(outside);
+    let mut envelope = closed(&grid, closing, |i| labels[i] != 0);
     log.envelope_voxels = envelope.iter().filter(|&&e| e).count();
 
     // 5. The gaps inside the envelope.
@@ -1397,6 +1400,41 @@ pub fn build(
         body.grown = counts[body.label as usize];
     }
 
+    // The deep fascia covers the vessels known to run under it, too. Last,
+    // so that no muscle gains from the room: it is the vessels' and the
+    // loose tissue's round them.
+    if let Some(deep) = &rules.envelope.deep_vessels {
+        let vessels = crate::bundles::vessels(root, &deep.vessels)?;
+        let tubes = crate::bundles::which(&grid, &vessels, deep.sheath_mm.value);
+        let wider = closed(&grid, closing, |i| envelope[i] || tubes[i] != 0);
+        // The label a vessel's own channel has, by the vessel's file.
+        let channel = |file: &str| {
+            rules.gaps.iter().position(|gap| {
+                let vessels = gap.bundles.iter().filter_map(|b| b.vessel.as_deref());
+                gap.placement == Placement::AroundBundles && vessels.into_iter().any(|v| v == file)
+            })
+        };
+        let channels: Vec<Option<usize>> = deep.vessels.iter().map(|v| channel(v)).collect();
+        for at in (0..len).filter(|&at| wider[at] && !envelope[at]) {
+            let level = levels.level(z_of(grid.ijk(at)[2]));
+            let own = usize::from(tubes[at])
+                .checked_sub(1)
+                .and_then(|vessel| channels[vessel])
+                .filter(|&g| {
+                    let mut within = rules.gaps[g].levels.iter();
+                    within.any(|r| level >= r[0] && level < r[1])
+                });
+            let around = || {
+                rule_of_level(level, Some(Placement::Fill))
+                    .or_else(|| rule_of_level(level, Some(Placement::GrowToBudget)))
+            };
+            let gap = own.or_else(around).unwrap_or(0);
+            labels[at] = (gap_first + gap) as u8;
+            log.deep_vessel_voxels += 1;
+        }
+        envelope = wider;
+    }
+
     // 6. The layers outside the envelope.
     let thickness = layer_thicknesses(root, rules)?;
     if !thickness.is_empty() {
@@ -1490,7 +1528,12 @@ mod tests {
         assert!((t.at(45.0, 0.5) - 1.5).abs() < 1e-12);
         assert!((t.at(315.0, 0.4) - 2.5).abs() < 1e-12);
         assert!((t.at(0.0, 0.625) - 2.0).abs() < 1e-12);
-        assert!((t.at(0.0, 0.9) - 3.0).abs() < 1e-12);
+        // Across the elbow, from the last site above it to the first below;
+        // beyond the first and the last site, as there.
+        assert!((t.at(0.0, 0.9) - 2.1).abs() < 1e-12);
+        assert!((t.at(0.0, 1.0) - 1.5).abs() < 1e-12);
+        assert!((t.at(90.0, 0.1) - 2.0).abs() < 1e-12);
+        assert!(t.at(0.0, 1.9).abs() < 1e-12);
     }
 
     #[test]

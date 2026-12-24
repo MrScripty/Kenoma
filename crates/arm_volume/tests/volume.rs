@@ -9,6 +9,7 @@ use arm_volume::report::R14F_FILES;
 use arm_volume::section::section;
 use arm_volume::sources::{self, Surface};
 use arm_volume::surface::{closed_and_oriented, enclosed_volume};
+use arm_volume::voxels::VoxelFile;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -69,5 +70,38 @@ fn the_committed_surfaces_are_closed_and_shared() -> TestResult {
         .find(|i| (i.a, i.b) == (a.min(b), a.max(b)))
         .ok_or("no biceps–brachialis interface")?;
     assert!(shared.triangles.len() > 100);
+    Ok(())
+}
+
+/// The committed voxels are the volume the committed surfaces were drawn
+/// from, and each layer over the muscles comes out of them in one closed
+/// piece that holds as much as its voxels do.
+#[test]
+fn the_layers_are_drawn_whole_from_the_committed_voxels() -> TestResult {
+    let read = |name: &str| sources::read(&root().join("models/arm/volume").join(name));
+    let voxels = VoxelFile::from_json(&read("arm-voxels.json")?)?;
+    let surfaces = SurfaceFile::from_json(&read("arm-surfaces.json")?)?;
+    for label in &surfaces.labels {
+        let volume = voxels.volume_cm3(&label.name);
+        assert!(
+            (volume - label.volume_cm3).abs() < 1e-3,
+            "{}: {volume} cm3 against {}",
+            label.name,
+            label.volume_cm3
+        );
+    }
+    let mut over = vec!["outside"];
+    for name in ["skin", "subcutaneous_fat", "deep_fascia"] {
+        let (vertices, triangles) = voxels.between(
+            |l| !over.contains(&l.name.as_str()),
+            |l| l.name != name && !over.contains(&l.name.as_str()),
+        );
+        over.push(name);
+        assert!(closed_and_oriented(&triangles), "{name} is not closed");
+        let drawn = enclosed_volume(&vertices, &triangles) * 1e6;
+        let held = voxels.volume_cm3(name);
+        println!("{name}: {drawn:.1} cm3 drawn, {held:.1} cm3 of voxels");
+        assert!((drawn / held - 1.0).abs() < 0.01, "{name}: {drawn} {held}");
+    }
     Ok(())
 }

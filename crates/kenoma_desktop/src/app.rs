@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use eframe::egui;
 
 use crate::gpu::describe_adapter;
-use crate::headless::ReplayRequest;
+use crate::headless::{DissectRequest, ReplayRequest};
 use crate::replay::ReplayRun;
 use crate::system_theme;
 use crate::workbench::{Graphics, Workbench};
@@ -85,16 +85,22 @@ impl SmokeReport {
     }
 }
 
+/// What the window opens on in place of the first lab.
+pub enum Opening {
+    /// A recorded run. A smoke run then plays it, round and round, instead
+    /// of showing the labs.
+    Replay(Box<ReplayRun>, ReplayRequest),
+    /// The dissection view.
+    Dissection(DissectRequest),
+}
+
 /// Opens the window and runs until it is closed.
 ///
 /// With `smoke_frames`, the application instead shows every lab in turn,
 /// playing, for that many frames in total, closes itself and returns what it saw.
-/// With `replay`, the window opens on that recorded run instead of the
-/// first lab; a smoke run then plays that run, round and round, instead of
-/// showing the labs.
 pub fn run(
     smoke_frames: Option<u32>,
-    replay: Option<(ReplayRun, ReplayRequest)>,
+    opening: Option<Opening>,
 ) -> Result<Option<SmokeReport>, AppError> {
     let outcome = Rc::new(Cell::new(None));
     let options = eframe::NativeOptions {
@@ -117,7 +123,7 @@ pub fn run(
     eframe::run_native(
         "Kenoma",
         options,
-        Box::new(move |context| Ok(Box::new(KenomaApp::new(context, smoke, replay)))),
+        Box::new(move |context| Ok(Box::new(KenomaApp::new(context, smoke, opening)))),
     )
     .map_err(|error| match error {
         eframe::Error::Wgpu(error) => AppError::Gpu(error.to_string()),
@@ -154,7 +160,7 @@ impl KenomaApp {
     fn new(
         context: &eframe::CreationContext<'_>,
         smoke: Option<Smoke>,
-        replay: Option<(ReplayRun, ReplayRequest)>,
+        opening: Option<Opening>,
     ) -> Self {
         // Where the windowing layer cannot say whether the desktop is light
         // or dark (X11), ask the desktop. egui uses this only while its theme
@@ -174,14 +180,26 @@ impl KenomaApp {
                     queue: state.queue.clone(),
                     egui_renderer: state.renderer.clone(),
                 });
-                if let Some((run, request)) = replay {
-                    workbench.show_replay(run);
-                    let configured = workbench
-                        .replay_mut()
-                        .map(|player| request.configure(player));
-                    if let Some(Err(message)) = configured {
-                        workbench.note_replay_error(message);
+                match opening {
+                    Some(Opening::Replay(run, request)) => {
+                        workbench.show_replay(*run);
+                        let configured = workbench
+                            .replay_mut()
+                            .map(|player| request.configure(player));
+                        if let Some(Err(message)) = configured {
+                            workbench.note_replay_error(message);
+                        }
                     }
+                    Some(Opening::Dissection(request)) => {
+                        workbench.show_dissection();
+                        let configured = workbench
+                            .dissection_mut()
+                            .map(|dissection| request.configure(dissection));
+                        if let Some(Err(message)) = configured {
+                            workbench.note_dissection_error(message);
+                        }
+                    }
+                    None => {}
                 }
                 workbench
             }),

@@ -24,8 +24,10 @@ pub mod report;
 pub mod rules;
 pub mod section;
 pub mod sources;
+pub mod superficial;
 pub mod surface;
 pub mod voxelise;
+pub mod voxels;
 
 use std::path::{Path, PathBuf};
 

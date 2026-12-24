@@ -150,6 +150,23 @@ The laboratory sets the brachial vein's transmural pressure and shows its lumen:
 
 The last row is a check of the brachial veins' new size at a second place, not used to set it. Three atlas veins are still wider than measured and have not been resized. The axillary vein in the armpit is 6.75 mm against 10.4 ± 2.1 mm in cadavers, from an abstract only ([İbiş et al. 2026, abstract](../appendix/sources.md#ibis2026)), and a vein's calibre changes with posture and pressure, so a living measurement is wanted first. The atlas's radial vein is 1.85 and 2.06 mm across at 4 and 6 cm above the wrist, against the 1.31 and 1.30 mm of the circles of the 147 adults' measured areas ([Leclerc et al. 2026](../appendix/sources.md#leclerc2026)). The atlas's ulnar vein is 2.99 mm (middle of its length) against 1.2 mm for the larger of the pair, from an abstract ([Yamakawa et al. 2023, abstract](../appendix/sources.md#yamakawa2023)).
 
+**How deep they lie.** The atlas man was drawn without skin, so his vessels say nothing about depth. Kenoma lays the skin, the fat and the **deep fascia**, the sleeve of tough sheet round the muscles, over his muscles at thicknesses measured on other people. At first some vessels then stood outside the skin: 17 % of the radial artery's surface did. Two rules of anatomy put them back, both from [Gray 1918](../appendix/sources.md#gray1918):
+
+- The large arteries and the paired veins with them run under the deep fascia. So the fascia is drawn round them as well as round the muscles.
+- The **superficial veins** (cephalic, median cubital, median antebrachial, and the basilic below the middle of the arm) run in the fat under the skin. So each is moved straight in or out to the middle of that fat. This matters most for the basilic vein, which the atlas draws through the bony knob on the inner side of the elbow.
+
+Neither rule uses a measured depth, so measured depths can test them. All are distances from the skin to the near wall of the vessel.
+
+| Vessel, where | Model | Measured | Who was measured |
+|---|---|---|---|
+| Basilic vein, elbow | 1.0 mm | 3.1 ± 1.9 mm | 20 healthy adults, 21.8 years, left arm, ultrasound ([Mukai et al. 2020](../appendix/sources.md#mukai2020)) |
+| Cephalic vein, elbow | 1.0 mm | 2.1 ± 0.8 mm | the same 20 |
+| Median cubital vein, elbow | 0.5 mm | 3.0 ± 1.8 mm | the same 20 |
+| Radial artery, beside the bump of the radius at the wrist | 4.4 mm | 2.74 ± 0.66 mm (left), ± 0.72 (right) | 44 healthy adults, 23 men and 21 women, 23.2 years, ultrasound ([Kim et al. 2015](../appendix/sources.md#kim2015radial)) |
+| Radial artery, about 5 cm higher | 6.1 mm | 4.17 ± 1.26 mm (left), 4.64 ± 1.41 (right) | the same 44 |
+
+The model's vein depths are the least within 3 mm of the elbow's line. No vessel stands outside the skin above the wrist now, but the depths agree only roughly. The veins lie 1.1 to 1.4 standard deviations too shallow. The artery lies too deep: by about 2.5 standard deviations at the wrist and 1.1 to 1.5 higher up. Kim's paper does not say to which part of the artery it measured; if to the middle, the model is deeper still by the artery's radius. The likely reason is the artery's course: the atlas draws it standing off the bone, and the fascia, the fat and the skin then pass over it. The depths should not be used to guide a needle.
+
 **The tube law.** Following the measured curve is the calibration, so it is not a check. Two checks use measurements the law was not fitted to.
 
 | Check | Model | Measured | Result |

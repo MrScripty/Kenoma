@@ -101,6 +101,10 @@ pub struct Viewport {
     /// The egui handle for the renderer's colour target and the target
     /// generation it was registered for.
     texture: Option<(egui::TextureId, u64)>,
+    /// Whether dragging with the main button turns the view. A caller that
+    /// takes such drags for itself clears it; dragging with the main button
+    /// and Shift still slides the view.
+    pub orbit_on_drag: bool,
     frames_rendered: u64,
     /// Why the most recent frame shown as a widget could not be drawn, if it could not.
     last_error: Option<ViewportError>,
@@ -117,6 +121,7 @@ impl Viewport {
             meshes: Vec::new(),
             assets: Vec::new(),
             texture: None,
+            orbit_on_drag: true,
             frames_rendered: 0,
             last_error: None,
             labels_shown: None,
@@ -489,7 +494,7 @@ impl Viewport {
                 || (shift && response.dragged_by(egui::PointerButton::Primary));
             if panning {
                 self.camera.pan(Vec2::new(delta.x, delta.y), rect.height());
-            } else if response.dragged_by(egui::PointerButton::Primary) {
+            } else if self.orbit_on_drag && response.dragged_by(egui::PointerButton::Primary) {
                 self.camera
                     .orbit(-delta.x * ORBIT_PER_PIXEL, delta.y * ORBIT_PER_PIXEL);
             }

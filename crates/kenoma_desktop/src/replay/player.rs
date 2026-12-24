@@ -80,7 +80,8 @@ impl CutAxis {
         (Self::UpDown, "Up and down (removes the top)"),
     ];
 
-    fn normal(self) -> Vec3 {
+    /// Points to the side a cut removes.
+    pub fn normal(self) -> Vec3 {
         match self {
             Self::FrontBack => Vec3::X,
             Self::UpDown => Vec3::Y,
@@ -943,7 +944,7 @@ impl ReplayPlayer {
             self.pick(origin, direction)
         });
         if let (Some(pointer), Some(pointed)) = (response.hover_pos(), &self.pointed) {
-            paint_readout(ui, &response, pointer, pointed, palette);
+            paint_readout(ui, &response, pointer, pointed.text(), palette);
         }
         response
     }
@@ -1480,16 +1481,16 @@ impl Pointed {
 
 /// Paints what lies under the pointer beside it, on a backing, inside the
 /// view.
-fn paint_readout(
+pub(crate) fn paint_readout(
     ui: &egui::Ui,
     response: &egui::Response,
     pointer: egui::Pos2,
-    pointed: &Pointed,
+    text: String,
     palette: &Palette,
 ) {
     let painter = ui.painter().with_clip_rect(response.rect);
     let galley = painter.layout_no_wrap(
-        pointed.text(),
+        text,
         egui::FontId::proportional(13.0),
         color32(palette.text),
     );

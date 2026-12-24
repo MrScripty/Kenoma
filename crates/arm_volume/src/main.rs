@@ -1,7 +1,7 @@
 //! Builds the labelled volume of the arm and its shared surfaces.
 //!
 //! ```text
-//! cargo run --release -p arm_volume                      # rewrite models/arm/volume/arm-surfaces.json and volume-report.md
+//! cargo run --release -p arm_volume                      # rewrite arm-surfaces.json, arm-voxels.json and volume-report.md in models/arm/volume/
 //! cargo run --release -p arm_volume -- --check           # fail if they differ from a fresh build
 //! cargo run --release -p arm_volume -- --filler atlas --build composite --out DIR
 //! cargo run --release -p arm_volume -- --voxel 0.5 --cell 3   # other resolutions (written to target/arm-volume/)
@@ -19,7 +19,7 @@ use std::process::ExitCode;
 use std::time::Instant;
 
 use arm_volume::rules::{BuildChoice, FillerChoice, GrowthChoice};
-use arm_volume::{emit, file, label, read_rules, report, VolumeError};
+use arm_volume::{emit, file, label, read_rules, report, voxels, VolumeError};
 
 fn parse_filler(text: &str) -> Result<FillerChoice, VolumeError> {
     match text {
@@ -136,10 +136,12 @@ fn run() -> Result<(), VolumeError> {
         &rules.tendons,
         &settings,
     )?;
+    let voxel_text = voxels::write(&built)?;
     // The report is the same however long the build took, so that `--check`
     // compares contents only.
     let text = report::write(&root, &rules, &built, filler, build, &others, None)?;
     emit(&directory.join("arm-surfaces.json"), &json, check)?;
+    emit(&directory.join("arm-voxels.json"), &voxel_text, check)?;
     emit(&directory.join("volume-report.md"), &text, check)?;
     if let Some(path) = labels_out {
         let v = &built.volume;
@@ -163,9 +165,10 @@ fn run() -> Result<(), VolumeError> {
     }
     if !check {
         eprintln!(
-            "wrote {} ({} bytes) and volume-report.md in {:.1} s",
+            "wrote {} ({} bytes), arm-voxels.json ({} bytes) and volume-report.md in {:.1} s",
             directory.join("arm-surfaces.json").display(),
             json.len(),
+            voxel_text.len(),
             started.elapsed().as_secs_f64()
         );
     }

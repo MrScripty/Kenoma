@@ -165,6 +165,12 @@ impl OrbitCamera {
         self.target
     }
 
+    /// Looks at `target` from the same direction and distance.
+    pub fn look_at(&mut self, target: Vec3) {
+        self.target = target;
+        self.panned = true;
+    }
+
     pub fn azimuth(&self) -> f32 {
         self.azimuth
     }

@@ -30,6 +30,7 @@
 
 pub mod app;
 pub mod cli;
+pub mod dissect;
 pub mod fonts;
 pub mod gpu;
 pub mod headless;

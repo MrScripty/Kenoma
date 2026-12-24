@@ -2,7 +2,8 @@
 
 use std::path::PathBuf;
 
-use crate::headless::{ReplayRequest, ScreenshotRequest, Subject};
+use crate::dissect::view::Setup;
+use crate::headless::{DissectRequest, ReplayRequest, ScreenshotRequest, Subject};
 use crate::replay::player::CutAxis;
 use crate::theme::Theme;
 
@@ -50,6 +51,23 @@ Usage:
                               X, Y of the image to show the value read there.
                               With --smoke-frames <N>, play the run in the window
                               for N frames and exit (see below).
+  kenoma --dissect [--peel <N>] [--spread <percent>] [--cut <side|front|top>,<percent>]
+                   [--remove <name>]... [--select <name>] [--fade-rest]
+                   [--pose <joint>=<degrees>]...
+                   [--out <file.png> [--size <W>x<H>] [--dark] [--window]
+                    [--view <A>,<E>] [--zoom <percent>] [--centre <X>,<Y>,<Z>]
+                    [--pointer <X>,<Y>]]
+                              Open the window on the dissection view: every
+                              structure of the arm, to be taken apart. --peel
+                              lifts the N outermost structures off, in the order
+                              the shapes give; --spread moves the structures
+                              apart (100 is furthest); --cut as for a recorded
+                              run; --remove takes a structure away and may be
+                              repeated; --select chooses one, and --fade-rest
+                              makes all others see-through. A name may be cut
+                              short if only one structure has it. --pose moves a
+                              joint, for example elbow_flexion=90. With --out,
+                              render to a PNG without a window instead.
   kenoma --smoke-frames <N>   Open the window, show every lab in turn for N frames
                               in total, then exit. Exits 0 only if every frame drew.
                               With --replay, play that recorded run instead.
@@ -79,6 +97,11 @@ pub enum Command {
         out: Option<PathBuf>,
         smoke: Option<u32>,
     },
+    /// The dissection view: in the window, or with `out` in a PNG.
+    Dissect {
+        request: DissectRequest,
+        out: Option<PathBuf>,
+    },
     Help,
 }
 
@@ -98,10 +121,18 @@ pub enum CliError {
     MissingOut,
     #[error("`{0}` only applies to `--screenshot`")]
     NeedsScreenshot(&'static str),
-    #[error("`{0}` only applies to `--replay`")]
+    #[error("`{0}` only applies to `--replay` (`--cut` and `--pointer` also to `--dissect`)")]
     NeedsReplay(&'static str),
     #[error("`{0}` only applies to `--replay` with `--out`")]
     NeedsReplayOut(&'static str),
+    #[error("`{0}` only applies to `--dissect`")]
+    NeedsDissect(&'static str),
+    #[error("`{0}` does not apply to `--dissect`")]
+    NotForDissect(&'static str),
+    #[error("`{0}` only applies to `--dissect` with `--out`")]
+    NeedsDissectOut(&'static str),
+    #[error("`--fade-rest` needs `--select <name>`")]
+    NothingToKeep,
     #[error("`{0}` cannot be combined with `{1}`")]
     Conflict(&'static str, &'static str),
 }
@@ -134,6 +165,12 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
     let mut pointer = None;
     let mut hide_bones = false;
     let mut smoke = None;
+    let mut peel = None;
+    let mut spread = None;
+    let mut remove = Vec::new();
+    let mut select = None;
+    let mut fade_rest = false;
+    let mut pose = Vec::new();
 
     while let Some(argument) = arguments.next() {
         let chosen = match argument.as_str() {
@@ -285,6 +322,55 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
                 hide_bones = true;
                 None
             }
+            "--dissect" => Some(("--dissect", Command::Window)),
+            "--peel" => {
+                let value = value_of("--peel", &mut arguments)?;
+                peel = Some(value.parse::<usize>().map_err(|_| CliError::InvalidValue {
+                    flag: "--peel",
+                    value,
+                    expected: "a whole number of structures",
+                })?);
+                None
+            }
+            "--spread" => {
+                let value = value_of("--spread", &mut arguments)?;
+                spread = Some(
+                    value
+                        .parse::<u32>()
+                        .ok()
+                        .filter(|percent| *percent <= 100)
+                        .ok_or(CliError::InvalidValue {
+                            flag: "--spread",
+                            value,
+                            expected: "a whole percentage from 0 to 100",
+                        })?,
+                );
+                None
+            }
+            "--remove" => {
+                remove.push(value_of("--remove", &mut arguments)?);
+                None
+            }
+            "--select" => {
+                select = Some(value_of("--select", &mut arguments)?);
+                None
+            }
+            "--fade-rest" => {
+                fade_rest = true;
+                None
+            }
+            "--pose" => {
+                let value = value_of("--pose", &mut arguments)?;
+                let joint = value.split_once('=').and_then(|(joint, degrees)| {
+                    Some((joint.to_owned(), degrees.parse::<i32>().ok()?))
+                });
+                pose.push(joint.ok_or(CliError::InvalidValue {
+                    flag: "--pose",
+                    value,
+                    expected: "a joint and whole degrees, such as elbow_flexion=90",
+                })?);
+                None
+            }
             other => return Err(CliError::UnknownArgument(other.to_owned())),
         };
         if let Some((flag, command)) = chosen {
@@ -303,6 +389,73 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
 
     if see_through && whole_window {
         return Err(CliError::Conflict("--see-through", "--window"));
+    }
+    if let Some(("--dissect", _)) = &mode {
+        let not_for_it = [
+            ("--steps", steps.is_some()),
+            ("--set", !settings.is_empty()),
+            ("--see-through", see_through),
+            ("--fit-accent", fit_accent),
+            ("--stress", stress.is_some()),
+            ("--frame", frame.is_some()),
+            ("--colour", colour.is_some()),
+            ("--hide-bones", hide_bones),
+        ];
+        if let Some((flag, _)) = not_for_it.iter().find(|(_, given)| *given) {
+            return Err(CliError::NotForDissect(flag));
+        }
+        let image_only = [
+            ("--size", size.is_some()),
+            ("--dark", dark),
+            ("--window", whole_window),
+            ("--view", direction.is_some()),
+            ("--zoom", zoom.is_some()),
+            ("--centre", centre.is_some()),
+            ("--pointer", pointer.is_some()),
+        ];
+        let stray = image_only.iter().find(|(_, given)| *given);
+        if let (None, Some((flag, _))) = (&out, stray) {
+            return Err(CliError::NeedsDissectOut(flag));
+        }
+        if fade_rest && select.is_none() {
+            return Err(CliError::NothingToKeep);
+        }
+        return Ok(Command::Dissect {
+            request: DissectRequest {
+                setup: Setup {
+                    peel,
+                    spread,
+                    cut,
+                    remove,
+                    select,
+                    fade_rest,
+                    pose,
+                },
+                pointer,
+                size: size.unwrap_or(DEFAULT_SIZE),
+                theme: if dark { Theme::Dark } else { Theme::Light },
+                subject: if whole_window {
+                    Subject::Window
+                } else {
+                    Subject::Viewport
+                },
+                direction,
+                zoom_percent: zoom,
+                centre_mm: centre,
+            },
+            out,
+        });
+    }
+    let dissect_only = [
+        ("--peel", peel.is_some()),
+        ("--spread", spread.is_some()),
+        ("--remove", !remove.is_empty()),
+        ("--select", select.is_some()),
+        ("--fade-rest", fade_rest),
+        ("--pose", !pose.is_empty()),
+    ];
+    if let Some((flag, _)) = dissect_only.iter().find(|(_, given)| *given) {
+        return Err(CliError::NeedsDissect(flag));
     }
     if let (Some(("--replay", _)), Some(run)) = (&mode, run) {
         let lab_only = [
@@ -753,5 +906,73 @@ mod tests {
         assert_eq!(parse_size("1280x"), None);
         assert_eq!(parse_size("20000x10"), None);
         assert_eq!(parse_size("ax1"), None);
+    }
+
+    #[test]
+    fn the_dissection_view_is_asked_for_with_what_to_show() {
+        let Ok(Command::Dissect { request, out }) = parse_words(&[
+            "--dissect",
+            "--peel",
+            "12",
+            "--spread",
+            "40",
+            "--cut",
+            "top,60",
+            "--remove",
+            "Brachialis",
+            "--remove",
+            "Supinator",
+            "--select",
+            "Humerus",
+            "--fade-rest",
+            "--pose",
+            "elbow_flexion=90",
+            "--pose",
+            "shoulder_rotation=-20",
+            "--out",
+            "arm.png",
+            "--dark",
+            "--centre",
+            "80,1200,190",
+        ]) else {
+            panic!("the dissection view was refused");
+        };
+        assert_eq!(out, Some(PathBuf::from("arm.png")));
+        assert_eq!(
+            request.setup,
+            Setup {
+                peel: Some(12),
+                spread: Some(40),
+                cut: Some((CutAxis::UpDown, 60)),
+                remove: vec!["Brachialis".into(), "Supinator".into()],
+                select: Some("Humerus".into()),
+                fade_rest: true,
+                pose: vec![
+                    ("elbow_flexion".into(), 90),
+                    ("shoulder_rotation".into(), -20),
+                ],
+            }
+        );
+        assert_eq!(request.theme, Theme::Dark);
+        assert_eq!(request.centre_mm, Some([80, 1200, 190]));
+
+        for (words, wrong) in [
+            (
+                &["--dissect", "--dark"][..],
+                CliError::NeedsDissectOut("--dark"),
+            ),
+            (
+                &["--dissect", "--steps", "3"],
+                CliError::NotForDissect("--steps"),
+            ),
+            (&["--dissect", "--fade-rest"], CliError::NothingToKeep),
+            (&["--peel", "3"], CliError::NeedsDissect("--peel")),
+            (
+                &["--dissect", "--replay", "a.kenrun"],
+                CliError::Conflict("--dissect", "--replay"),
+            ),
+        ] {
+            assert_eq!(parse_words(words), Err(wrong));
+        }
     }
 }

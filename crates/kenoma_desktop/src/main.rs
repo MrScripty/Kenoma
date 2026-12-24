@@ -3,6 +3,7 @@
 
 use std::process::ExitCode;
 
+use kenoma_desktop::app::Opening;
 use kenoma_desktop::cli::{self, Command};
 use kenoma_desktop::replay::ReplayRun;
 use kenoma_desktop::{app, headless};
@@ -79,7 +80,8 @@ fn run(command: Command) -> Result<(), String> {
         } => {
             let run = ReplayRun::open(&request.run, request.stress_path().as_deref())
                 .map_err(|error| error.to_string())?;
-            app::run(None, Some((run, request))).map_err(|error| error.to_string())?;
+            let opening = Opening::Replay(Box::new(run), request);
+            app::run(None, Some(opening)).map_err(|error| error.to_string())?;
         }
         Command::Replay {
             request,
@@ -88,10 +90,32 @@ fn run(command: Command) -> Result<(), String> {
         } => {
             let run = ReplayRun::open(&request.run, request.stress_path().as_deref())
                 .map_err(|error| error.to_string())?;
-            let report = app::run(Some(frames), Some((run, request)))
+            let opening = Opening::Replay(Box::new(run), request);
+            let report = app::run(Some(frames), Some(opening))
                 .map_err(|error| error.to_string())?
                 .ok_or("the smoke run produced no report")?;
             smoke_verdict(&report)?;
+        }
+        Command::Dissect {
+            request,
+            out: Some(out),
+        } => {
+            let shot =
+                headless::dissect_screenshot(&request, &out).map_err(|error| error.to_string())?;
+            println!(
+                "wrote {} ({}×{}, the dissection view, rendered by {})",
+                out.display(),
+                shot.shot.width,
+                shot.shot.height,
+                shot.shot.adapter,
+            );
+            if let Some(pointed) = shot.pointed {
+                println!("under the pointer: {pointed}");
+            }
+        }
+        Command::Dissect { request, out: None } => {
+            app::run(None, Some(Opening::Dissection(request)))
+                .map_err(|error| error.to_string())?;
         }
         Command::Smoke { frames } => {
             let report = app::run(Some(frames), None)

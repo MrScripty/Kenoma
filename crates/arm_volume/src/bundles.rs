@@ -73,18 +73,92 @@ fn point(value: &serde_json::Value, what: &str) -> Result<[f64; 3], VolumeError>
     ])
 }
 
+/// The vessels' centrelines file under `root`.
+fn read_vessels(root: &Path) -> Result<serde_json::Value, VolumeError> {
+    parse_vessels(&sources::read(&root.join(VESSELS))?)
+}
+
+fn parse_vessels(text: &str) -> Result<serde_json::Value, VolumeError> {
+    serde_json::from_str(text).map_err(|error| VolumeError::Input(format!("{VESSELS}: {error}")))
+}
+
+/// The centreline of the vessel `file` and its radius at each point (mm).
+#[allow(clippy::type_complexity)]
+fn tube(
+    vessels: Option<&serde_json::Value>,
+    file: &str,
+) -> Result<(Vec<[f64; 3]>, Vec<f64>), VolumeError> {
+    let entry = vessels
+        .and_then(|v| v["files"].get(file))
+        .ok_or_else(|| VolumeError::Rules(format!("no vessel centreline `{file}`")))?;
+    let what = format!("vessel `{file}`");
+    let points: Vec<[f64; 3]> = entry["points_mm"]
+        .as_array()
+        .ok_or_else(|| VolumeError::Input(format!("{what} has no points")))?
+        .iter()
+        .map(|p| point(p, &what))
+        .collect::<Result<_, _>>()?;
+    let stations: Vec<(f64, f64)> = entry["stations"]
+        .as_array()
+        .ok_or_else(|| VolumeError::Input(format!("{what} has no stations")))?
+        .iter()
+        .map(|s| {
+            Ok((
+                number(&s["s_mm"], &what)?,
+                number(&s["diameter_mm"], &what)?,
+            ))
+        })
+        .collect::<Result<_, VolumeError>>()?;
+    if points.len() < 2 || stations.is_empty() {
+        return Err(VolumeError::Input(format!("{what} is too short")));
+    }
+    // Each point's radius: the diameter of the station nearest
+    // along the centreline, over two.
+    let mut along = 0.0;
+    let mut radii = Vec::with_capacity(points.len());
+    for (i, p) in points.iter().enumerate() {
+        if i > 0 {
+            along += distance(&points[i - 1], p);
+        }
+        let nearest = stations
+            .iter()
+            .min_by(|a, b| (a.0 - along).abs().total_cmp(&(b.0 - along).abs()))
+            .map_or(0.0, |s| s.1);
+        radii.push(0.5 * nearest);
+    }
+    Ok((points, radii))
+}
+
+/// The vessels in the files `files`, each under its file's name.
+pub fn vessels(root: &Path, files: &[String]) -> Result<Vec<Bundle>, VolumeError> {
+    vessels_in(&sources::read(&root.join(VESSELS))?, files)
+}
+
+/// As [`vessels`], from the text of the centrelines' file.
+pub fn vessels_in(text: &str, files: &[String]) -> Result<Vec<Bundle>, VolumeError> {
+    let all = parse_vessels(text)?;
+    let bundle = |file: &String| {
+        let (points, radii) = tube(Some(&all), file)?;
+        Ok(Bundle {
+            name: file.clone(),
+            points,
+            radii,
+            vessel: true,
+            displaces: false,
+        })
+    };
+    files.iter().map(bundle).collect()
+}
+
 /// The bundles of `gap`, read from the vessel and nerve files under `root`.
 pub fn load(root: &Path, gap: &GapRule, levels: &ArmLevels) -> Result<Vec<Bundle>, VolumeError> {
-    let read = |file: &str| -> Result<serde_json::Value, VolumeError> {
-        serde_json::from_str(&sources::read(&root.join(file))?)
-            .map_err(|error| VolumeError::Input(format!("{file}: {error}")))
-    };
     let vessels = gap
         .bundles
         .iter()
         .any(|b| b.vessel.is_some())
-        .then(|| read(VESSELS))
+        .then(|| read_vessels(root))
         .transpose()?;
+    let vessels = vessels.as_ref();
     let nerves = gap
         .bundles
         .iter()
@@ -95,45 +169,7 @@ pub fn load(root: &Path, gap: &GapRule, levels: &ArmLevels) -> Result<Vec<Bundle
     for bundle in &gap.bundles {
         match (&bundle.vessel, &bundle.nerve) {
             (Some(file), None) => {
-                let entry = vessels
-                    .as_ref()
-                    .and_then(|v| v["files"].get(file))
-                    .ok_or_else(|| VolumeError::Rules(format!("no vessel centreline `{file}`")))?;
-                let what = format!("vessel `{file}`");
-                let points: Vec<[f64; 3]> = entry["points_mm"]
-                    .as_array()
-                    .ok_or_else(|| VolumeError::Input(format!("{what} has no points")))?
-                    .iter()
-                    .map(|p| point(p, &what))
-                    .collect::<Result<_, _>>()?;
-                let stations: Vec<(f64, f64)> = entry["stations"]
-                    .as_array()
-                    .ok_or_else(|| VolumeError::Input(format!("{what} has no stations")))?
-                    .iter()
-                    .map(|s| {
-                        Ok((
-                            number(&s["s_mm"], &what)?,
-                            number(&s["diameter_mm"], &what)?,
-                        ))
-                    })
-                    .collect::<Result<_, VolumeError>>()?;
-                if points.len() < 2 || stations.is_empty() {
-                    return Err(VolumeError::Input(format!("{what} is too short")));
-                }
-                // Each point's radius: the diameter of the station nearest
-                // along the centreline, over two.
-                let mut along = 0.0;
-                let mut radii = Vec::with_capacity(points.len());
-                for (i, p) in points.iter().enumerate() {
-                    if i > 0 {
-                        along += distance(&points[i - 1], p);
-                    }
-                    let nearest = stations
-                        .iter()
-                        .min_by(|a, b| (a.0 - along).abs().total_cmp(&(b.0 - along).abs()))
-                        .map_or(0.0, |s| s.1);
-                    radii.push(0.5 * nearest);
-                }
+                let (points, radii) = tube(vessels, file)?;
                 out.push(Bundle {
                     name: bundle.name.clone(),
                     points,

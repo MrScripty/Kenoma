@@ -22,8 +22,11 @@ cuda = ["biomech/cuda"]
 # `biomech_arm` and places the bones with `biomech`'s kinematics.
 biomech = { path = "../biomech" }
 biomech_arm = { path = "../biomech_arm" }
+# Reads the skin, fat and fascia the dissection view shows (`arm-voxels.json`).
+arm_volume = { path = "../arm_volume" }
 biomech_labs = { path = "../biomech_labs" }
 nalgebra.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 bytemuck.workspace = true
 # Triangulates the cut face of a surface (outlines with holes) in the
@@ -51,6 +54,12 @@ wgpu = { workspace = true, features = ["gles", "std", "vulkan", "wgsl"] }
 # The crate is desktop only; it is kept off wasm32 all the same.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
+
+# The build script packs the atlas's surfaces for the dissection view.
+# `toml` reads the arm specification, as `arm_builder` does. MIT OR Apache-2.0.
+[build-dependencies]
+serde_json.workspace = true
+toml = "1"
 
 [lints]
 workspace = true

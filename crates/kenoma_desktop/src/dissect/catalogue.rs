@@ -1,0 +1,979 @@
+//! Every structure the dissection view can show.
+//!
+//! Bones, muscles, membranes and vessels come from the BodyParts3D atlas
+//! (packed by the build script); the ulna and the bones of the wrist are
+//! drawn as the model reshapes and seats them. The elbow's ligaments,
+//! capsule and cartilage are the solids the project built, since the atlas
+//! has none. Nerves are tubes round the model's nerve lines. The skin, the
+//! fat and the deep fascia are the layers `arm_volume` lays over the muscles
+//! at measured thicknesses. All positions are in the model's world frame (metres; x forward, y up, z to the body's
+//! right) in the atlas pose.
+
+use std::collections::{BTreeMap, HashMap};
+
+use arm_volume::bundles::vessels_in;
+use arm_volume::sources::{atlas_to_world, world_to_atlas};
+use arm_volume::superficial::Layers;
+use arm_volume::voxels::VoxelFile;
+use biomech::geometry::obj::parse_obj;
+use biomech::model::Tendon;
+use biomech::tissue::outer_faces;
+use biomech_arm::cartilage_layers::CartilageLayersDefinition;
+use biomech_arm::definition::{MuscleDefinition, Provenance};
+use biomech_arm::ligament_solids::LigamentSolidsDefinition;
+use biomech_arm::nerves::{NerveFile, NerveSet};
+use biomech_arm::Arm;
+use glam::Vec3;
+use nalgebra::{DVector, Matrix3, Vector3};
+use serde::Deserialize;
+
+use super::peel;
+
+const PACKED: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/atlas.bin"));
+const INDEX: &str = include_str!(concat!(env!("OUT_DIR"), "/atlas.json"));
+
+/// The labelled volume the skin, fat and fascia are drawn from.
+const VOXELS: &str = include_str!("../../../../models/arm/volume/arm-voxels.json");
+
+/// The vessels' centrelines, by which the superficial veins are seated.
+const CENTRELINES: &str =
+    include_str!("../../../../models/atlas/bodyparts3d/vessels_interim/centrelines.json");
+
+/// The veins that run in the fat under the skin, and how far up the arm they
+/// do, as a share of the way from the elbow to the shoulder. The basilic
+/// goes deep "a little below the middle of the arm"; in the upper third the
+/// cephalic enters the groove between the deltoid and pectoralis major
+/// (`gray1918`).
+const SUPERFICIAL_VEINS: [(&str, Option<f64>); 4] = [
+    ("FJ2270_basilic_vein", Some(0.45)),
+    ("FJ2272_cephalic_vein", Some(2.0 / 3.0)),
+    ("FJ2286_median_antebrachial_vein", None),
+    ("FJ2287_median_cubital_vein", None),
+];
+
+/// The atlas file of the middle finger's last bone, which ends the line the
+/// structures are spread away from.
+const MIDDLE_FINGER_TIP: &str = "FJ3196";
+/// Sides of the tube drawn round a nerve's line.
+const TUBE_SIDES: u32 = 12;
+/// Radius of the tube of a nerve whose cross-section is not registered,
+/// metres. A drawing width, said to be one wherever the nerve is described.
+const UNMEASURED_NERVE_RADIUS: f64 = 0.001;
+/// Levers shorter than this are left out of a muscle's description, metres.
+pub const LEAST_LEVER: f64 = 0.002;
+
+#[derive(Debug, thiserror::Error)]
+pub enum CatalogueError {
+    #[error("the packed atlas is malformed: {0}")]
+    Packed(String),
+    #[error("the arm model could not be read: {0}")]
+    Model(String),
+}
+
+fn model(error: impl std::fmt::Display) -> CatalogueError {
+    CatalogueError::Model(error.to_string())
+}
+
+/// What kind of tissue a structure is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum System {
+    Skin,
+    Fat,
+    Fascia,
+    Muscle,
+    Vein,
+    Artery,
+    Nerve,
+    Ligament,
+    Cartilage,
+    Bone,
+}
+
+impl System {
+    pub const ALL: [Self; 10] = [
+        Self::Skin,
+        Self::Fat,
+        Self::Fascia,
+        Self::Muscle,
+        Self::Vein,
+        Self::Artery,
+        Self::Nerve,
+        Self::Ligament,
+        Self::Cartilage,
+        Self::Bone,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Skin => "Skin",
+            Self::Fat => "Fat",
+            Self::Fascia => "Fascia",
+            Self::Muscle => "Muscles and their tendons",
+            Self::Vein => "Veins",
+            Self::Artery => "Arteries",
+            Self::Nerve => "Nerves",
+            Self::Ligament => "Ligaments, capsule and membranes",
+            Self::Cartilage => "Cartilage",
+            Self::Bone => "Bones",
+        }
+    }
+}
+
+/// Where in the limb a structure belongs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Region {
+    Shoulder,
+    UpperArm,
+    Elbow,
+    Forearm,
+    Hand,
+    /// Runs along the limb: the vessels and nerves.
+    Along,
+    /// Ribs, spine and breastbone, and the muscles from them to the
+    /// shoulder blade: not the arm, but what it hangs from.
+    Trunk,
+}
+
+impl Region {
+    pub const ALL: [Self; 7] = [
+        Self::Shoulder,
+        Self::UpperArm,
+        Self::Elbow,
+        Self::Forearm,
+        Self::Hand,
+        Self::Along,
+        Self::Trunk,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Shoulder => "shoulder",
+            Self::UpperArm => "upper arm",
+            Self::Elbow => "elbow",
+            Self::Forearm => "forearm",
+            Self::Hand => "wrist and hand",
+            Self::Along => "along the arm",
+            Self::Trunk => "trunk",
+        }
+    }
+}
+
+/// Which way a muscle turns a joint, and the length of its lever there.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Lever {
+    pub action: &'static str,
+    /// Metres, always positive.
+    pub length: f64,
+}
+
+/// One of the model's muscle units: the line a muscle, or a part of a broad
+/// one, pulls along.
+#[derive(Clone, Debug)]
+pub struct Unit {
+    pub name: String,
+    /// The model's name for it.
+    pub muscle: String,
+    /// What its path starts and ends on, in words.
+    pub ends: [String; 2],
+    /// Newtons.
+    pub peak_force: f64,
+    /// Metres.
+    pub fibre_length: f64,
+    /// Metres.
+    pub tendon_length: f64,
+    /// Radians.
+    pub pennation: f64,
+    /// The joints it turns in the atlas pose, longest lever first; `None`
+    /// for a muscle of the shoulder blade, which the fixed-blade model
+    /// leaves out.
+    pub levers: Option<Vec<Lever>>,
+    pub provenance: Vec<Provenance>,
+}
+
+/// One piece of the arm.
+#[derive(Clone, Debug)]
+pub struct Structure {
+    pub id: String,
+    pub name: String,
+    pub system: System,
+    pub region: Region,
+    /// Id in the Foundational Model of Anatomy, where the atlas gives one.
+    pub concept: Option<String>,
+    /// Where the shape comes from, for the reader.
+    pub evidence: String,
+    pub positions: Vec<[f32; 3]>,
+    pub triangles: Vec<[u32; 3]>,
+    /// Centre of its surface.
+    pub centre: Vec3,
+    pub low: Vec3,
+    pub high: Vec3,
+    pub units: Vec<Unit>,
+    /// What each value of a shape the project built rests on.
+    pub provenance: Vec<Provenance>,
+}
+
+impl Structure {
+    /// The volume its surface encloses, cubic metres; `None` for a surface
+    /// that is not closed.
+    pub fn volume(&self) -> Option<f64> {
+        let vertices = self
+            .positions
+            .iter()
+            .map(|p| Vector3::from(p.map(f64::from)))
+            .collect();
+        let mesh =
+            biomech::geometry::mesh::TriangleMesh::new(vertices, self.triangles.clone()).ok()?;
+        mesh.topology()
+            .is_closed_and_oriented()
+            .then(|| mesh.signed_volume().abs())
+    }
+}
+
+/// A registered source, as the registry cites it.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Citation {
+    pub citation: Option<String>,
+    pub doi: Option<String>,
+    /// How much of it was read (`full`, `abstract`, ...).
+    pub read: Option<String>,
+}
+
+pub struct Catalogue {
+    pub structures: Vec<Structure>,
+    /// The line through the limb that structures are spread away from:
+    /// shoulder, elbow, wrist and the tip of the middle finger.
+    pub axis: Vec<Vec3>,
+    pub sources: HashMap<String, Citation>,
+    /// Muscles of the model that have no surface to show.
+    pub unseen_muscles: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct Index {
+    surfaces: Vec<Packed>,
+    muscles: Vec<MuscleMesh>,
+    sources: HashMap<String, Citation>,
+}
+
+#[derive(Deserialize)]
+struct Packed {
+    id: String,
+    name: String,
+    concept: Option<String>,
+    kind: String,
+    part: String,
+    #[serde(default)]
+    generated: bool,
+    vertices: usize,
+    triangles: usize,
+}
+
+#[derive(Deserialize)]
+struct MuscleMesh {
+    muscle: String,
+    mesh: String,
+}
+
+/// Reads the packed surfaces one after another.
+struct Reader(&'static [u8]);
+
+impl Reader {
+    fn words(&mut self, count: usize) -> Result<Vec<[u8; 4]>, CatalogueError> {
+        let short = || CatalogueError::Packed("it ends early".into());
+        let (taken, rest) = self
+            .0
+            .split_at_checked(count.checked_mul(4).ok_or_else(short)?)
+            .ok_or_else(short)?;
+        self.0 = rest;
+        Ok(bytemuck::pod_collect_to_vec(taken))
+    }
+}
+
+/// Groups a flat list in threes.
+fn threes<T: Copy>(flat: &[T]) -> Vec<[T; 3]> {
+    flat.chunks_exact(3)
+        .filter_map(|c| <[T; 3]>::try_from(c).ok())
+        .collect()
+}
+
+/// Atlas millimetres to world metres (as `biomech_labs` places the bones).
+fn to_world(atlas: [f64; 3]) -> Vector3<f64> {
+    Vector3::new(-atlas[1], atlas[2], -atlas[0]) * 1e-3
+}
+
+/// `text` with underscores as spaces, no "right" in front, and a capital.
+fn titled(text: &str) -> String {
+    let text = text.replace('_', " ");
+    let text = ["Right ", "right "]
+        .iter()
+        .find_map(|side| text.strip_prefix(side))
+        .unwrap_or(&text);
+    let mut letters = text.chars();
+    letters.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(letters).collect()
+    })
+}
+
+fn system_and_region(entry: &Packed) -> Result<(System, Region), CatalogueError> {
+    let unknown = || {
+        CatalogueError::Packed(format!(
+            "{} is a `{}` of `{}`, which the view does not know",
+            entry.id, entry.kind, entry.part
+        ))
+    };
+    let region = match entry.part.as_str() {
+        "girdle and long bones" => match entry.name.as_str() {
+            "clavicle" | "scapula" => Region::Shoulder,
+            "humerus" => Region::UpperArm,
+            "radius" | "ulna" => Region::Forearm,
+            _ => return Err(unknown()),
+        },
+        "carpals" | "metacarpals" | "phalanges" | "intrinsic hand" => Region::Hand,
+        "shoulder" => Region::Shoulder,
+        "arm" => Region::UpperArm,
+        "forearm" => Region::Forearm,
+        "sternum" | "axial origins" | "scapular" => Region::Trunk,
+        "membrane and retinaculum" if entry.name.contains("wrist") => Region::Hand,
+        "membrane and retinaculum" => Region::Forearm,
+        "vessels" => Region::Along,
+        _ => return Err(unknown()),
+    };
+    let system = match (entry.kind.as_str(), entry.part.as_str()) {
+        ("bone", _) => System::Bone,
+        ("muscle", _) => System::Muscle,
+        ("artery", _) => System::Artery,
+        ("vein", _) => System::Vein,
+        ("other", "membrane and retinaculum") => System::Ligament,
+        ("other", "axial origins") => System::Cartilage,
+        _ => return Err(unknown()),
+    };
+    Ok((system, region))
+}
+
+/// A shape before it is described: its vertices (world metres) and triangles.
+type Shape = (Vec<Vector3<f64>>, Vec<[u32; 3]>);
+
+impl Structure {
+    fn new(
+        id: String,
+        name: String,
+        system: System,
+        region: Region,
+        evidence: String,
+        (vertices, triangles): Shape,
+    ) -> Self {
+        let positions: Vec<[f32; 3]> = vertices
+            .iter()
+            .map(|v| [v.x as f32, v.y as f32, v.z as f32])
+            .collect();
+        let mut structure = Self {
+            id,
+            name,
+            system,
+            region,
+            concept: None,
+            evidence,
+            positions,
+            triangles,
+            centre: Vec3::ZERO,
+            low: Vec3::ZERO,
+            high: Vec3::ZERO,
+            units: Vec::new(),
+            provenance: Vec::new(),
+        };
+        structure.measure();
+        structure
+    }
+
+    /// Gives it the same surface in another shape.
+    pub(super) fn reshape(&mut self, positions: Vec<[f32; 3]>) {
+        self.positions = positions;
+        self.measure();
+    }
+
+    /// Works out its box and its centre.
+    fn measure(&mut self) {
+        let (low, high) = self
+            .positions
+            .iter()
+            .map(|p| Vec3::from_array(*p))
+            .fold((Vec3::INFINITY, Vec3::NEG_INFINITY), |(low, high), p| {
+                (low.min(p), high.max(p))
+            });
+        // The mean of the triangles' centres, each weighted by its area.
+        let (mut sum, mut area) = (Vec3::ZERO, 0.0_f32);
+        for triangle in &self.triangles {
+            let [a, b, c] = triangle.map(|i| {
+                self.positions
+                    .get(i as usize)
+                    .map_or(Vec3::ZERO, |p| Vec3::from_array(*p))
+            });
+            let weight = (b - a).cross(c - a).length();
+            sum += (a + b + c) / 3.0 * weight;
+            area += weight;
+        }
+        self.centre = if area > 0.0 {
+            sum / area
+        } else {
+            (low + high) * 0.5
+        };
+        (self.low, self.high) = (low, high);
+    }
+}
+
+/// The outer surface of a solid made of bricks, without its inner nodes.
+fn brick_surface(
+    nodes: &[[f64; 3]],
+    bricks: &[[usize; 8]],
+    name: &str,
+) -> Result<Shape, CatalogueError> {
+    let mut kept: BTreeMap<usize, u32> = BTreeMap::new();
+    let mut vertices = Vec::new();
+    let mut triangles = Vec::new();
+    for corners in outer_faces::triangles(&outer_faces::outer_faces(bricks)) {
+        let mut triangle = [0_u32; 3];
+        for (slot, node) in triangle.iter_mut().zip(corners) {
+            *slot = match kept.get(&node) {
+                Some(index) => *index,
+                None => {
+                    let at = nodes
+                        .get(node)
+                        .ok_or_else(|| model(format!("{name} has no node {node}")))?;
+                    let index = vertices.len() as u32;
+                    vertices.push(Vector3::from(*at));
+                    kept.insert(node, index);
+                    index
+                }
+            };
+        }
+        triangles.push(triangle);
+    }
+    Ok((vertices, triangles))
+}
+
+/// A closed tube of `radius` round the line through `course`.
+fn tube(course: &[Vector3<f64>], radius: f64) -> Shape {
+    let mut line: Vec<Vector3<f64>> = Vec::with_capacity(course.len());
+    for point in course {
+        if line.last().is_none_or(|last| (point - last).norm() > 1e-6) {
+            line.push(*point);
+        }
+    }
+    let (mut vertices, mut triangles) = (Vec::new(), Vec::new());
+    let mut side = Vector3::zeros();
+    for (index, here) in line.iter().enumerate() {
+        let before = index.checked_sub(1).and_then(|i| line.get(i));
+        let along = (line.get(index + 1).unwrap_or(here) - before.unwrap_or(here)).normalize();
+        // The ring is carried along the line with as little twist as it
+        // can: the last ring's side, made square to the line here.
+        side -= along * side.dot(&along);
+        if side.norm() < 1e-9 {
+            let least = if along.x.abs() < 0.7 {
+                Vector3::x()
+            } else {
+                Vector3::y()
+            };
+            side = along.cross(&least);
+        }
+        side = side.normalize();
+        let up = along.cross(&side);
+        for k in 0..TUBE_SIDES {
+            let angle = std::f64::consts::TAU * f64::from(k) / f64::from(TUBE_SIDES);
+            vertices.push(here + (side * angle.cos() + up * angle.sin()) * radius);
+        }
+    }
+    let rings = line.len() as u32;
+    for ring in 1..rings {
+        for k in 0..TUBE_SIDES {
+            let next = (k + 1) % TUBE_SIDES;
+            let (low, high) = ((ring - 1) * TUBE_SIDES, ring * TUBE_SIDES);
+            triangles.push([low + k, low + next, high + next]);
+            triangles.push([low + k, high + next, high + k]);
+        }
+    }
+    if rings > 1 {
+        let last = (rings - 1) * TUBE_SIDES;
+        for k in 1..TUBE_SIDES - 1 {
+            triangles.push([0, k + 1, k]);
+            triangles.push([last, last + k, last + k + 1]);
+        }
+    }
+    (vertices, triangles)
+}
+
+/// What the model's joint coordinates mean: what a pull that increases the
+/// coordinate does, and what one that decreases it does.
+fn actions(coordinate: &str) -> Option<[&'static str; 2]> {
+    Some(match coordinate {
+        "shoulder_flexion" => ["raises the arm forwards", "draws the arm back"],
+        "shoulder_abduction" => ["raises the arm sideways", "draws the arm to the side"],
+        "shoulder_rotation" => ["turns the arm inwards", "turns the arm outwards"],
+        "elbow_flexion" => ["bends the elbow", "straightens the elbow"],
+        "forearm_pronation" => ["turns the palm down", "turns the palm up"],
+        "wrist_flexion" => ["bends the wrist towards the palm", "bends the wrist back"],
+        "wrist_deviation" => [
+            "tilts the hand to the little finger's side",
+            "tilts the hand to the thumb's side",
+        ],
+        _ => return None,
+    })
+}
+
+/// The levers of the arm's muscles with its joints at `pose`, by muscle
+/// name.
+pub(super) fn levers(
+    arm: &Arm,
+    pose: &DVector<f64>,
+) -> Result<HashMap<String, Vec<Lever>>, CatalogueError> {
+    let mut found = HashMap::new();
+    for muscle in arm.model.muscles() {
+        let state = muscle
+            .path
+            .state(arm.model.skeleton(), pose)
+            .map_err(model)?;
+        let mut levers: Vec<Lever> = arm
+            .coordinates
+            .iter()
+            .zip(state.moment_arms.iter())
+            .filter(|(_, arm)| arm.abs() >= LEAST_LEVER)
+            .filter_map(|(coordinate, arm)| {
+                let [up, down] = actions(&coordinate.name)?;
+                Some(Lever {
+                    action: if *arm > 0.0 { up } else { down },
+                    length: arm.abs(),
+                })
+            })
+            .collect();
+        levers.sort_by(|a, b| b.length.total_cmp(&a.length));
+        found.insert(muscle.name.clone(), levers);
+    }
+    Ok(found)
+}
+
+/// What a muscle's first or last path point is fixed to. With the shoulder
+/// blade held still, the model's muscles start from the `thorax` body;
+/// the girdle's list says which of those points ride on which bone.
+fn end(arm: &Arm, definition: &MuscleDefinition, point: usize) -> String {
+    let carried = arm.definition.girdle.iter().flat_map(|g| &g.carried);
+    let bone = carried
+        .filter(|c| c.muscle == definition.name && c.point == point && c.part.is_none())
+        .map(|c| c.bone.as_str())
+        .next();
+    let body = definition.points.get(point).map(|p| p.body.as_str());
+    match (bone, body) {
+        (Some(bone), _) => bone.to_owned(),
+        (None, Some("thorax")) => "trunk (spine, ribs or breastbone)".to_owned(),
+        (None, body) => body.unwrap_or_default().replace('_', " "),
+    }
+}
+
+fn unit(arm: &Arm, definition: &MuscleDefinition, levers: Option<Vec<Lever>>) -> Unit {
+    Unit {
+        name: titled(&definition.name),
+        muscle: definition.name.clone(),
+        ends: [0, definition.points.len().saturating_sub(1)]
+            .map(|point| end(arm, definition, point)),
+        peak_force: definition.peak_force,
+        fibre_length: definition.optimal_fibre_length,
+        tendon_length: definition.tendon_slack_length,
+        pennation: definition.pennation,
+        levers,
+        provenance: definition.provenance.clone(),
+    }
+}
+
+fn ligament_name(name: &str) -> String {
+    match name {
+        "annular" => "Annular ligament".into(),
+        "mcl_anterior_bundle" => "Medial collateral ligament: anterior bundle".into(),
+        "mcl_posterior_bundle" => "Medial collateral ligament: posterior bundle".into(),
+        "lcl_radial" => "Radial collateral ligament".into(),
+        "lcl_lateral_ulnar" => "Lateral ulnar collateral ligament".into(),
+        "capsule_anterior" => "Elbow capsule: front".into(),
+        "capsule_posterior" => "Elbow capsule: back".into(),
+        other => titled(other),
+    }
+}
+
+fn cartilage_name(name: &str) -> String {
+    match name {
+        "cartilage_trochlea" => "Cartilage of the trochlea (humerus)".into(),
+        "cartilage_capitellum" => "Cartilage of the capitellum (humerus)".into(),
+        "cartilage_notch" => "Cartilage of the trochlear notch (ulna)".into(),
+        "cartilage_dish" => "Cartilage of the radial head (radius)".into(),
+        other => titled(other),
+    }
+}
+
+impl Structure {
+    /// Whether it can be lifted off. The skeleton stays: the bones, and the
+    /// rib cartilages that join the ribs to the breastbone.
+    pub fn lifts(&self) -> bool {
+        self.system != System::Bone
+            && !(self.system == System::Cartilage && self.region == Region::Trunk)
+    }
+
+    /// Whether it covers what lies under it, as every structure does but the
+    /// fat packed into the armpit and the elbow.
+    fn covers(&self) -> bool {
+        self.system != System::Fat || self.region == Region::Along
+    }
+}
+
+impl Catalogue {
+    /// The order in which the structures can be lifted off, outermost first
+    /// ([`peel::order`]).
+    pub fn peel_order(&self) -> Result<Vec<peel::Step>, CatalogueError> {
+        let pieces: Vec<peel::Piece<'_>> = self
+            .structures
+            .iter()
+            .map(|s| peel::Piece {
+                positions: &s.positions,
+                triangles: &s.triangles,
+                lifts: s.lifts(),
+                covers: s.covers(),
+            })
+            .collect();
+        peel::order(&pieces).ok_or_else(|| {
+            CatalogueError::Packed(format!("it has more than {} structures", peel::MOST))
+        })
+    }
+
+    /// Reads and describes every structure.
+    pub fn load() -> Result<Self, CatalogueError> {
+        let arm = Arm::atlas(Tendon::Rigid).map_err(model)?;
+        let index: Index =
+            serde_json::from_str(INDEX).map_err(|e| CatalogueError::Packed(e.to_string()))?;
+        let voxels = VoxelFile::from_json(VOXELS).map_err(model)?;
+        let mut structures = Self::atlas(&arm, &index)?;
+        Self::seat_veins(&arm, &voxels, &mut structures)?;
+        structures.extend(Self::ligaments()?);
+        structures.extend(Self::cartilage()?);
+        structures.extend(Self::nerves(&arm)?);
+        structures.extend(Self::coverings(&voxels)?);
+
+        let unseen_muscles = Self::describe_muscles(&arm, &index, &mut structures)?;
+        let joint = |name: &str| {
+            arm.body(name)
+                .map(|body| {
+                    let at = body.reference_origin;
+                    Vec3::new(at.x as f32, at.y as f32, at.z as f32)
+                })
+                .ok_or_else(|| model(format!("the arm has no body `{name}`")))
+        };
+        let tip = structures
+            .iter()
+            .find(|s| s.id == MIDDLE_FINGER_TIP)
+            .map(|s| s.centre)
+            .ok_or_else(|| CatalogueError::Packed(format!("no surface {MIDDLE_FINGER_TIP}")))?;
+        Ok(Self {
+            axis: vec![joint("humerus")?, joint("ulna")?, joint("hand")?, tip],
+            structures,
+            sources: index.sources,
+            unseen_muscles,
+        })
+    }
+
+    fn atlas(arm: &Arm, index: &Index) -> Result<Vec<Structure>, CatalogueError> {
+        let mut reader = Reader(PACKED);
+        let mut structures = Vec::with_capacity(index.surfaces.len());
+        for entry in &index.surfaces {
+            let (system, region) = system_and_region(entry)?;
+            let coordinates: Vec<f64> = reader
+                .words(entry.vertices * 3)?
+                .into_iter()
+                .map(|word| f64::from(f32::from_le_bytes(word)))
+                .collect();
+            let corners: Vec<u32> = reader
+                .words(entry.triangles * 3)?
+                .into_iter()
+                .map(u32::from_le_bytes)
+                .collect();
+            let mut evidence = if entry.generated {
+                "Generated beside its artery's course in BodyParts3D 4.0: the atlas draws only \
+                 one of the pair."
+                    .to_owned()
+            } else if entry.part == "vessels" {
+                "BodyParts3D 4.0, repaired into a closed surface; some vessels are resized to \
+                 their measured calibre."
+                    .to_owned()
+            } else {
+                "BodyParts3D 4.0, as the atlas has it.".to_owned()
+            };
+            let mut shape: Shape = (
+                threes(&coordinates).into_iter().map(to_world).collect(),
+                threes(&corners),
+            );
+            if let Some(text) = biomech_arm::bone_surfaces::reshaped(&entry.id) {
+                let turn = Matrix3::new(0.0, -1.0, 0.0, 0.0, 0.0, 1.0, -1.0, 0.0, 0.0) * 1e-3;
+                let mesh = parse_obj(text)
+                    .map_err(model)?
+                    .transformed(&turn, &Vector3::zeros())
+                    .map_err(model)?
+                    .welded();
+                shape = (mesh.vertices().to_vec(), mesh.triangles().to_vec());
+                evidence = "BodyParts3D 4.0, reshaped by the model to measured proportions \
+                            (models/arm/build-report.md)."
+                    .into();
+            }
+            let carpus = arm.definition.carpus.as_ref();
+            if let Some((turn, shift)) = carpus.and_then(|carpus| carpus.placement(&entry.id)) {
+                for vertex in &mut shape.0 {
+                    *vertex = turn * *vertex + shift;
+                }
+                evidence = "BodyParts3D 4.0, moved by the model to seat it in its joints \
+                            (models/arm/build-report.md)."
+                    .into();
+            }
+            let mut structure = Structure::new(
+                entry.id.clone(),
+                titled(&entry.name),
+                system,
+                region,
+                evidence,
+                shape,
+            );
+            structure.concept.clone_from(&entry.concept);
+            structures.push(structure);
+        }
+        if !reader.0.is_empty() {
+            return Err(CatalogueError::Packed("it holds more than it lists".into()));
+        }
+        Ok(structures)
+    }
+
+    /// Moves the superficial veins into the fat under the skin
+    /// ([`arm_volume::superficial`]).
+    fn seat_veins(
+        arm: &Arm,
+        voxels: &VoxelFile,
+        structures: &mut [Structure],
+    ) -> Result<(), CatalogueError> {
+        let height = |name: &str| {
+            let body = arm.body(name);
+            body.map(|b| world_to_atlas(b.reference_origin.into())[2])
+                .ok_or_else(|| model(format!("the arm has no body `{name}`")))
+        };
+        let (shoulder, elbow) = (height("humerus")?, height("ulna")?);
+        let layers = Layers::of(voxels).map_err(model)?;
+        for (id, share) in SUPERFICIAL_VEINS {
+            let vein = structures
+                .iter_mut()
+                .find(|s| s.id == id)
+                .ok_or_else(|| CatalogueError::Packed(format!("no surface {id}")))?;
+            let below = share.map(|share| elbow + share * (shoulder - elbow));
+            let found = vessels_in(CENTRELINES, &[format!("{id}.obj")]).map_err(model)?;
+            for line in found {
+                let seated = layers.seated(&line.points, &line.radii, below);
+                let moved = vein.positions.iter().map(|p| {
+                    let world = seated.moved(world_to_atlas(p.map(f64::from)));
+                    atlas_to_world(world).map(|x| x as f32)
+                });
+                let moved = moved.collect();
+                vein.reshape(moved);
+            }
+            vein.evidence.push_str(
+                " Moved in or out to run in the fat under the skin, which the atlas does not \
+                 have; its course round the limb is the atlas's.",
+            );
+        }
+        Ok(())
+    }
+
+    fn ligaments() -> Result<Vec<Structure>, CatalogueError> {
+        let definition = LigamentSolidsDefinition::atlas().map_err(model)?;
+        definition
+            .structures
+            .iter()
+            .map(|body| {
+                let bricks: Vec<[usize; 8]> = body.elements.iter().map(|e| e.nodes).collect();
+                let mut structure = Structure::new(
+                    body.name.clone(),
+                    ligament_name(&body.name),
+                    System::Ligament,
+                    Region::Elbow,
+                    "Built by this project from published attachments and dimensions; the atlas \
+                     has no ligaments."
+                        .into(),
+                    brick_surface(&body.nodes, &bricks, &body.name)?,
+                );
+                structure.provenance.clone_from(&body.provenance);
+                Ok(structure)
+            })
+            .collect()
+    }
+
+    fn cartilage() -> Result<Vec<Structure>, CatalogueError> {
+        let definition = CartilageLayersDefinition::atlas().map_err(model)?;
+        definition
+            .layers
+            .iter()
+            .map(|layer| {
+                let mut structure = Structure::new(
+                    layer.name.clone(),
+                    cartilage_name(&layer.name),
+                    System::Cartilage,
+                    Region::Elbow,
+                    "Built by this project on the joint surfaces at published thicknesses; the \
+                     atlas has no joint cartilage."
+                        .into(),
+                    brick_surface(&layer.nodes, &layer.elements, &layer.name)?,
+                );
+                structure.provenance.clone_from(&definition.provenance);
+                Ok(structure)
+            })
+            .collect()
+    }
+
+    /// The skin, the fat and the deep fascia. The volume's fillers (loose
+    /// tissue between the muscles and round the vessels and nerves) are left
+    /// out: they are what is left between the volume's muscles, whose sizes
+    /// it corrects, and would not fit the atlas's, which the view shows.
+    fn coverings(voxels: &VoxelFile) -> Result<Vec<Structure>, CatalogueError> {
+        let kinds = [
+            ("skin", "Skin", System::Skin, Region::Along),
+            (
+                "subcutaneous_fat",
+                "Fat under the skin",
+                System::Fat,
+                Region::Along,
+            ),
+            (
+                "deep_fascia",
+                "Deep fascia of the arm",
+                System::Fascia,
+                Region::Along,
+            ),
+            (
+                "axillary_fat",
+                "Fat of the armpit",
+                System::Fat,
+                Region::Shoulder,
+            ),
+            (
+                "elbow_fat_pads",
+                "Fat pads of the elbow joint",
+                System::Fat,
+                Region::Elbow,
+            ),
+            (
+                "elbow_fat",
+                "Fat in the crook of the elbow",
+                System::Fat,
+                Region::Elbow,
+            ),
+        ];
+        let build = &|(id, name, system, region): (&str, &str, System, Region)| {
+            let label = voxels
+                .label(id)
+                .ok_or_else(|| model(format!("arm-voxels.json has no label `{id}`")))?;
+            // A layer is what lies between the surface round it and the
+            // surface round what it covers; the rest are bodies of their own.
+            let layers = ["outside", "skin", "subcutaneous_fat", "deep_fascia"];
+            let (vertices, triangles) = match layers.iter().position(|layer| *layer == id) {
+                Some(depth) => {
+                    let (over, with) = layers.split_at(depth);
+                    let with = with.first();
+                    voxels.between(
+                        |l| !over.contains(&l.name.as_str()),
+                        |l| !over.contains(&l.name.as_str()) && Some(&l.name.as_str()) != with,
+                    )
+                }
+                None => voxels.between(|l| l.name == id, |_| false),
+            };
+            let mut structure = Structure::new(
+                id.into(),
+                name.into(),
+                system,
+                region,
+                "Built by this project, which lays it over the atlas's muscles and bones; the \
+                 atlas has none. Its surface is smoothed over about 2 mm."
+                    .into(),
+                (vertices.into_iter().map(Vector3::from).collect(), triangles),
+            );
+            structure.provenance = vec![Provenance {
+                of: "layer".into(),
+                kind: "derived".into(),
+                source: label.source.clone(),
+                note: format!(
+                    "{}. Its rule is in {}.",
+                    titled(&label.tissue),
+                    voxels.rules
+                ),
+            }];
+            Ok(structure)
+        };
+        // Each takes a second or so, so they are drawn side by side.
+        std::thread::scope(|scope| {
+            let workers = kinds.map(|kind| scope.spawn(move || build(kind)));
+            workers
+                .into_iter()
+                .map(|worker| match worker.join() {
+                    Ok(structure) => structure,
+                    // A panic in a worker is a panic here.
+                    Err(panic) => std::panic::resume_unwind(panic),
+                })
+                .collect()
+        })
+    }
+
+    fn nerves(arm: &Arm) -> Result<Vec<Structure>, CatalogueError> {
+        let file = NerveFile::atlas().map_err(model)?;
+        let set = NerveSet::on(arm, &file).map_err(model)?;
+        file.lines
+            .iter()
+            .map(|line| {
+                let course = set
+                    .reference_course(arm, &line.name)
+                    .ok_or_else(|| model(format!("no nerve line `{}`", line.name)))?
+                    .map_err(model)?;
+                let area = line.area.as_ref().and_then(|key| file.areas_m2.get(key));
+                let radius = area.map_or(UNMEASURED_NERVE_RADIUS, |area| {
+                    (area / std::f64::consts::PI).sqrt()
+                });
+                let width = if area.is_some() {
+                    "drawn as a round tube of its trunk's measured cross-section"
+                } else {
+                    "its cross-section is not registered, so its width here is only a drawing \
+                     width"
+                };
+                Ok(Structure::new(
+                    format!("{}_nerve", line.name),
+                    format!("{} nerve", titled(&line.name)),
+                    System::Nerve,
+                    Region::Along,
+                    format!(
+                        "The model's nerve line, on landmarks annotated in AnatomicMaps \
+                         human-nerves (Apache-2.0); {width}."
+                    ),
+                    tube(&course, radius),
+                ))
+            })
+            .collect()
+    }
+
+    /// Gives each muscle's surface the units measured from it, and returns
+    /// the names of the units that have no surface.
+    fn describe_muscles(
+        arm: &Arm,
+        index: &Index,
+        structures: &mut [Structure],
+    ) -> Result<Vec<String>, CatalogueError> {
+        let mut levers = levers(arm, &arm.reference_pose())?;
+        let girdle = arm.definition.girdle.iter().flat_map(|g| &g.muscles);
+        let mut unseen = Vec::new();
+        for definition in arm.definition.muscles.iter().chain(girdle) {
+            let unit = unit(arm, definition, levers.remove(&definition.name));
+            let mesh = index
+                .muscles
+                .iter()
+                .find(|entry| entry.muscle == definition.name)
+                .map(|entry| &entry.mesh);
+            match structures.iter_mut().find(|s| Some(&s.id) == mesh) {
+                Some(structure) => structure.units.push(unit),
+                None => unseen.push(unit.name),
+            }
+        }
+        Ok(unseen)
+    }
+}
