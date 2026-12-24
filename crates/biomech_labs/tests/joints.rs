@@ -1099,7 +1099,11 @@ fn the_real_elbow_agrees_with_the_arm_tests_and_with_what_was_measured() -> Test
     // Re-pinned in elbow round E4 (2026-11-30; the triceps wrapping the
     // olecranon on the ulna; the model's own value): 167.1 N at 110°
     // before (166.26 now), and 248.4 N at 25° (250.96 now).
-    for (bend, force) in [(110.0, 166.3), (60.0, 270.6), (25.0, 251.0)] {
+    // Re-pinned for issue I54 (2026-12-23; the biceps's long head over the
+    // humeral head, its tendon and the short head's set with the shoulder
+    // blade turning; the model's own value): 166.3 N at 110°, 270.6 N at
+    // 60° and 251.0 N at 25° before.
+    for (bend, force) in [(110.0, 166.8), (60.0, 275.0), (25.0, 248.7)] {
         set_all(lab.as_mut(), &[("load", 5.0), ("flexion", bend)])?;
         let held = readout(&lab.frame(), "Push through cartilage: both together")?;
         println!("holding at {bend}°: {held:.2} N (quoted {force})");

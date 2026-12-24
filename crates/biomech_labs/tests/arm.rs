@@ -751,31 +751,31 @@ fn whole_arm_worked_example_and_steps_read_as_the_chapter_says() -> TestResult {
     let mut quotes = Quotes::default();
     let mut lab = create("whole-arm")?;
     let frame = lab.frame();
-    quotes.check("path, mm", readout(&frame, "Path length")?, 314.14, 2); // OM11 was 320.23
+    quotes.check("path, mm", readout(&frame, "Path length")?, 339.56, 2); // I54 was 314.14; OM11 was 320.23
     quotes.check(
         "slack, mm",
         readout(&frame, "Tendon slack length")?,
-        208.36, // OM11 was 207.74
+        216.91, // I54 was 208.36; OM11 was 207.74
         2,
     );
     quotes.check(
         "fibre ÷ optimal",
         readout(&frame, "Fibre length ÷ optimal length")?,
-        0.9120, // OM11 was 0.9697
+        1.0573, // I54 was 0.9120; OM11 was 0.9697
         4,
     );
     let force = readout(&frame, "Force when fully active, held still")?;
-    quotes.check("force, N", force, 340.14, 2); // OM11 was 355.14
+    quotes.check("force, N", force, 354.75, 2); // I54 was 340.14; OM11 was 355.14
     quotes.check(
         "length factor",
         force / readout(&frame, "Maximum isometric force")?,
-        0.9483, // OM11 was 0.9901
+        0.9890, // I54 was 0.9483; OM11 was 0.9901
         4,
     );
     quotes.check(
         "torque, N·m",
         readout(&frame, "Its torque about the elbow")?,
-        15.88, // OM11 was 16.58
+        16.56, // I54 was 15.88; OM11 was 16.58
         2,
     );
     quotes.check(
@@ -789,13 +789,13 @@ fn whole_arm_worked_example_and_steps_read_as_the_chapter_says() -> TestResult {
     quotes.check(
         "30°: fibre ÷ optimal",
         readout(&frame, "Fibre length ÷ optimal length")?,
-        1.223, // OM11 was 1.281
+        1.369, // I54 was 1.223; OM11 was 1.281
         3,
     );
     quotes.check(
         "30°: force, N",
         readout(&frame, "Force when fully active, held still")?,
-        269.2, // OM11 was 228.0
+        184.4, // I54 was 269.2; OM11 was 228.0
         1,
     );
     quotes.check(
@@ -807,7 +807,7 @@ fn whole_arm_worked_example_and_steps_read_as_the_chapter_says() -> TestResult {
     quotes.check(
         "30°: torque, N·m",
         readout(&frame, "Its torque about the elbow")?,
-        4.798, // OM11 was 4.063
+        3.287, // I54 was 4.798; OM11 was 4.063
         3,
     );
     lab.set("elbow_flexion", 90.0)?;
@@ -816,7 +816,7 @@ fn whole_arm_worked_example_and_steps_read_as_the_chapter_says() -> TestResult {
     quotes.check(
         "palm up: path, mm",
         readout(&frame, "Path length")?,
-        305.2, // OM11 was 311.3
+        330.6, // I54 was 305.2; OM11 was 311.3
         1,
     );
     quotes.check(
@@ -831,19 +831,19 @@ fn whole_arm_worked_example_and_steps_read_as_the_chapter_says() -> TestResult {
     quotes.check(
         "shoulder 60°: path, mm",
         readout(&frame, "Path length")?,
-        309.3, // OM11 was 311.0
+        333.7, // I54 was 309.3; OM11 was 311.0
         1,
     );
     quotes.check(
         "shoulder 60°: fibre ÷ optimal",
         readout(&frame, "Fibre length ÷ optimal length")?,
-        0.870, // OM11 was 0.891
+        1.007, // I54 was 0.870; OM11 was 0.891
         3,
     );
     quotes.check(
         "shoulder 60°: moment arm about shoulder flexion, mm",
         readout(&frame, "Moment arm: shoulder flexion")?,
-        7.07, // OM11 was 11.07
+        3.16, // I54 was 7.07; OM11 was 11.07
         2,
     );
     quotes.result()
@@ -1293,17 +1293,17 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     let mut lab = create("elbow-strength")?;
     let frame = lab.frame();
     let bending = readout(&frame, "Bending: largest torque")?;
-    quotes.check("bending, N·m", bending, 67.11, 2); // OM11 was 70.60
+    quotes.check("bending, N·m", bending, 70.89, 2); // I54 was 67.11; OM11 was 70.60
     quotes.check(
         "bending, SD",
         readout(&frame, "Bending: model above the mean by")?,
-        0.54, // OM11 was 0.82
+        0.84, // I54 was 0.54; OM11 was 0.82
         2,
     );
     quotes.check(
         "straightening, N·m",
         readout(&frame, "Straightening: largest torque")?,
-        42.87, // OM11 was 42.69
+        42.81, // I54 was 42.87; OM11 was 42.69
         2,
     );
     quotes.check(
@@ -1324,14 +1324,14 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     lab.set("mass", 65.0)?;
     lab.set("stature", 1.72)?;
     let own = readout(&lab.frame(), "Bending: largest torque")?;
-    quotes.check("own size, N·m", own, 52.60, 2); // OM11 was 55.11
-    quotes.check("own size ÷ men's size", own / bending, 0.784, 3); // OM11 was 0.781
+    quotes.check("own size, N·m", own, 54.94, 2); // I54 was 52.60; OM11 was 55.11
+    quotes.check("own size ÷ men's size", own / bending, 0.775, 3); // I54 was 0.784; OM11 was 0.781
     lab.set("mass", 81.5)?;
     lab.set("stature", 1.6)?;
     quotes.check(
         "1.6 m, N·m",
         readout(&lab.frame(), "Bending: largest torque")?,
-        64.00, // OM11 was 66.54
+        65.88, // I54 was 64.00; OM11 was 66.54
         2,
     );
     lab.set("stature", 1.801)?;
@@ -1350,16 +1350,16 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     quotes.check(
         "15°: bending, N·m",
         readout(&straight, "Bending: largest torque")?,
-        23.60, // OM11 was 23.67
+        22.11, // I54 was 23.60; OM11 was 23.67
         2,
     );
     quotes.check(
         "15°: bending, SD",
         readout(&straight, "Bending: model above the mean by")?,
-        -2.43, // OM11 was -2.42
+        -2.54, // I54 was -2.43; OM11 was -2.42
         2,
     );
-    quotes.check("15°: relaxed, N·m", readout(&straight, relaxed)?, 1.07, 2); // OM11 was 1.12
+    quotes.check("15°: relaxed, N·m", readout(&straight, relaxed)?, 1.37, 2); // I54 was 1.07; OM11 was 1.12
     quotes.check(
         "15°: held back by triceps, N·m",
         readout(&straight, "Bending: held back by the other side")?,
@@ -1381,13 +1381,18 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     // scapular origins (`arm_origins`) biceps short at 15° 17 → 16 %, and at
     // 110° brachialis 41 → 43 %, brachioradialis 29 → 30 %, biceps long
     // 11 → 8 %.
+    // Issue I54 (2026-12-23; model-own): with the biceps's long head led over
+    // the humeral head and both heads' tendons set with the shoulder blade
+    // turning, their fibres are longer: at 15° brachialis 45 → 48 %, biceps
+    // long 24 → 21 %; at 110° brachialis 43 → 39 %, brachioradialis 30 → 27 %,
+    // biceps long 8 → 17 %.
     let quoted = [
-        Some("45 %"),
-        Some("24 %"),
+        Some("48 %"),
+        Some("21 %"),
         Some("16 %"),
-        Some("43 %"),
-        Some("30 %"),
-        Some("8 %"),
+        Some("39 %"),
+        Some("27 %"),
+        Some("17 %"),
         None, // among the smaller muscles at the foot of the list
     ];
     println!("shares at 15° and 110°: {found:?}");
@@ -1866,11 +1871,11 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     quotes.check("largest distance from the target, °", strayed, 0.02, 2); // 0.01
     quotes.check("height, J", readout(&end, "Gained as height")?, 10.54, 2); // was 10.57; 10.45; 10.54
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("fibre work, J", work, 10.95, 2); // OM11 was 10.90; E4 was 10.89; 4b was 10.88; 8.61 before passive round M1 (re-pinned in Q1, 2026-11-29); R26b was 8.57; R26a was 8.59; was 8.62; 8.95 before the cleanup pass of 2026-11-19; 8.69 before tissue round 14; 8.67 before the line-model round wrist-hand; // 9.51; 8.58 before P17's 85 mm medial head
+    quotes.check("fibre work, J", work, 10.83, 2); // I54 was 10.95; OM11 was 10.90; E4 was 10.89; 4b was 10.88; 8.61 before passive round M1 (re-pinned in Q1, 2026-11-29); R26b was 8.57; R26a was 8.59; was 8.62; 8.95 before the cleanup pass of 2026-11-19; 8.69 before tissue round 14; 8.67 before the line-model round wrist-hand; // 9.51; 8.58 before P17's 85 mm medial head
     let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
-    quotes.check("stretch, J", stretch, -0.30, 2); // OM11 was -0.34; E4 was -0.35; 4b was -0.36; -2.63 before passive round M1 (Q1); -2.64 before carpus round 4 (ECU in its groove; re-pinned by integration lane I1, 2026-11-28); R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
+    quotes.check("stretch, J", stretch, -0.41, 2); // I54 was -0.30; OM11 was -0.34; E4 was -0.35; 4b was -0.36; -2.63 before passive round M1 (Q1); -2.64 before carpus round 4 (ECU in its groove; re-pinned by integration lane I1, 2026-11-28); R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
     let gained = readout(&end, "Energy gained by the arm and the weight")?;
-    quotes.check("energy gained, J", gained, 10.24, 2); // OM11 was 10.19; 4b was 10.17; 7.90 before passive round M1 (Q1); R26b was 7.86; R26a was 7.89; was 7.91; 8.25 before the cleanup pass; 7.98 before tissue round 14; 7.96 before the line-model round wrist-hand; // 8.80; 7.87
+    quotes.check("energy gained, J", gained, 10.12, 2); // I54 was 10.24; OM11 was 10.19; 4b was 10.17; 7.90 before passive round M1 (Q1); R26b was 7.86; R26a was 7.89; was 7.91; 8.25 before the cleanup pass; 7.98 before tissue round 14; 7.96 before the line-model round wrist-hand; // 8.80; 7.87
     let lost = readout(&end, "Energy lost to joint damping")?;
     quotes.check("damping loss, J", lost, 0.71, 2);
     // The account, by the section "Check: the energy account": to within
@@ -1885,7 +1890,7 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let brachioradialis = activation_of(&end, "brachioradialis")?;
     let brachialis = activation_of(&end, "brachialis")?;
     let (biceps_start, biceps_end) = ends(biceps)?;
-    quotes.check("biceps long at 20°", biceps_start, 0.09, 2); // OM11 was 0.08; 0.03 before passive round M1 (Q1); R26b was 0.02; // 0.07 before the cleanup pass; 0.08 before tissue round 14; 0.12
+    quotes.check("biceps long at 20°", biceps_start, 0.06, 2); // I54 was 0.09; OM11 was 0.08; 0.03 before passive round M1 (Q1); R26b was 0.02; // 0.07 before the cleanup pass; 0.08 before tissue round 14; 0.12
                                                                // The muscle that starts the lift most active: the long head of biceps
                                                                // until tissue round 14; with the elbow muscles at their measured
                                                                // shares (holzbaur2007vol), brachialis.
@@ -1900,23 +1905,23 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     assert_eq!(first.0, "brachialis", "{first:?}");
     // Step 3 quotes it; since passive round M1 (Q1, 2026-11-29): 0.04 before,
     // when the stretched flexors held most of the weight at 20°.
-    quotes.check("brachialis at 20°", first.1, 0.22, 2); // E4 was 0.21; 4b was 0.19
-    quotes.check("biceps long in the lift", peak(biceps, 0.0, 1.0), 0.28, 2); // OM11 was 0.26; 4b was 0.27; 0.20 before passive round M1 (Q1); 0.30 before the cleanup pass; 0.32 before tissue round 14; 0.29; 0.3150, written 0.32 in round M-A; 0.31 before P17
+    quotes.check("brachialis at 20°", first.1, 0.20, 2); // I54 was 0.22; E4 was 0.21; 4b was 0.19
+    quotes.check("biceps long in the lift", peak(biceps, 0.0, 1.0), 0.24, 2); // I54 was 0.28; OM11 was 0.26; 4b was 0.27; 0.20 before passive round M1 (Q1); 0.30 before the cleanup pass; 0.32 before tissue round 14; 0.29; 0.3150, written 0.32 in round M-A; 0.31 before P17
     let radial = peak(brachioradialis, 0.0, 1.0);
     quotes.check("brachioradialis in the lift", radial, 0.13, 2); // 0.12 before the cleanup pass; 0.18 before tissue round 14; 0.28; 0.17
-    quotes.check("brachioradialis at 110°", ends(brachioradialis)?.1, 0.12, 2); // OM11 was 0.11; 0.14 before passive round M1 (Q1); 0.12 before the cleanup pass; 0.18 before tissue round 14; 0.28
+    quotes.check("brachioradialis at 110°", ends(brachioradialis)?.1, 0.11, 2); // I54 was 0.12; OM11 was 0.11; 0.14 before passive round M1 (Q1); 0.12 before the cleanup pass; 0.18 before tissue round 14; 0.28
     quotes.check("brachialis at 110°", ends(brachialis)?.1, 0.16, 2); // 0.19 before passive round M1 (Q1); 0.20 before carpus round 4 (0.1948 now; re-pinned by integration lane I1, 2026-11-28); R26b was 0.19 (0.1950 now); was 0.20; 0.25 before the cleanup pass; 0.16 before tissue round 14; 0.22
-    quotes.check("biceps long at 110°", biceps_end, 0.10, 2); // OM11 was 0.11; 4b was 0.10; 0.09 before passive round M1 (Q1); was 0.10; 0.12 before the cleanup pass; 0.17 before tissue round 14; 0.16 before the line-model round wrist-hand; // 0.09
+    quotes.check("biceps long at 110°", biceps_end, 0.11, 2); // I54 was 0.10; OM11 was 0.11; 4b was 0.10; 0.09 before passive round M1 (Q1); was 0.10; 0.12 before the cleanup pass; 0.17 before tissue round 14; 0.16 before the line-model round wrist-hand; // 0.09
 
     // Step 4: no weight.
     lab.set("weight", 0.0)?;
     let end = reported_run(lab.as_mut())?;
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("no weight: fibre work, J", work, 3.38, 2); // OM11 was 3.33; E4 was 3.32; 4b was 3.31; 1.04 before passive round M1 (Q1); R26b was 1.00; R26a was 1.02; was 1.03; 1.45 before the cleanup pass; 1.18 before tissue round 14; 1.16 before the line-model round wrist-hand; // 2.00; 1.07
+    quotes.check("no weight: fibre work, J", work, 3.26, 2); // I54 was 3.38; OM11 was 3.33; E4 was 3.32; 4b was 3.31; 1.04 before passive round M1 (Q1); R26b was 1.00; R26a was 1.02; was 1.03; 1.45 before the cleanup pass; 1.18 before tissue round 14; 1.16 before the line-model round wrist-hand; // 2.00; 1.07
     let height = readout(&end, "Gained as height")?;
     quotes.check("no weight: height, J", height, 2.97, 2); // was 2.98; 2.95 before the cleanup pass; 3.04
     let stretch = readout(&end, "Gained as stretch of fibres and tendons")?;
-    quotes.check("no weight: stretch, J", stretch, -0.30, 2); // OM11 was -0.34; E4 was -0.35; 4b was -0.36; -2.63 before passive round M1 (Q1); -2.64 before carpus round 4 (re-pinned by integration lane I1, 2026-11-28); R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
+    quotes.check("no weight: stretch, J", stretch, -0.41, 2); // I54 was -0.30; OM11 was -0.34; E4 was -0.35; 4b was -0.36; -2.63 before passive round M1 (Q1); -2.64 before carpus round 4 (re-pinned by integration lane I1, 2026-11-28); R26b was -2.67; R26a was -2.65; // -2.20 before the cleanup pass; -2.47 before tissue round 14; -2.49 before the line-model round wrist-hand; // -1.74; -2.58
     let lost = readout(&end, "Energy lost to joint damping")?;
     quotes.check("no weight: damping loss, J", lost, 0.71, 2); // 0.70 before passive round M1 (Q1)
 
@@ -1925,24 +1930,24 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     lab.set("duration", 0.5)?;
     let end = reported_run(lab.as_mut())?;
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("fast: fibre work, J", work, 11.66, 2); // OM11 was 11.62; E4 was 11.61; 4b was 11.60; 9.32 before passive round M1 (Q1); R26b was 9.28; R26a was 9.31; was 9.33; 9.68 before the cleanup pass; 9.41 before tissue round 14; 9.39 before the line-model round wrist-hand; // 10.22; 9.30
+    quotes.check("fast: fibre work, J", work, 11.55, 2); // I54 was 11.66; OM11 was 11.62; E4 was 11.61; 4b was 11.60; 9.32 before passive round M1 (Q1); R26b was 9.28; R26a was 9.31; was 9.33; 9.68 before the cleanup pass; 9.41 before tissue round 14; 9.39 before the line-model round wrist-hand; // 10.22; 9.30
     let lost = readout(&end, "Energy lost to joint damping")?;
     quotes.check("fast: damping loss, J", lost, 1.42, 2); // T24 was 1.43 (the controller reckons the fibres at the target speed by default; model-own, re-pinned); 4b was 1.42; 1.43 before the cleanup pass; 1.42
     let strayed = readout(&end, "Largest distance from the target so far")?;
-    quotes.check("fast: largest distance, °", strayed, 0.47, 2); // OM11 was 0.48; T24 was 0.50 (the fibres at the target speed: their damping left on the error; model-own, re-pinned); E4 was 0.49; 4b was 0.47; 0.28 before passive round M1 (Q1); R26b was 0.27; // was 0.30; 0.75 before the cleanup pass; 0.61 before tissue round 14; 0.16; 0.62
+    quotes.check("fast: largest distance, °", strayed, 0.42, 2); // I54 was 0.47; OM11 was 0.48; T24 was 0.50 (the fibres at the target speed: their damping left on the error; model-own, re-pinned); E4 was 0.49; 4b was 0.47; 0.28 before passive round M1 (Q1); R26b was 0.27; // was 0.30; 0.75 before the cleanup pass; 0.61 before tissue round 14; 0.16; 0.62
     let biceps = peak(activation_of(&end, "biceps long")?, 0.0, 1.0);
-    quotes.check("fast: biceps long", biceps, 0.58, 2); // E4 was 0.57; 4b was 0.54; 0.50 before passive round M1 (Q1); R26b was 0.49; // was 0.50; 0.77 before the cleanup pass; 0.91 before tissue round 14; 0.71; 0.90
+    quotes.check("fast: biceps long", biceps, 0.50, 2); // I54 was 0.58; E4 was 0.57; 4b was 0.54; 0.50 before passive round M1 (Q1); R26b was 0.49; // was 0.50; 0.77 before the cleanup pass; 0.91 before tissue round 14; 0.71; 0.90
 
     // Step 6: stretching tendons.
     lab.set("duration", 1.0)?;
     choose(lab.as_mut(), "tendon", "stretching")?;
     let end = reported_run(lab.as_mut())?;
     let strayed = readout(&end, "Largest distance from the target so far")?;
-    quotes.check("stretching: largest distance, °", strayed, 0.02, 2); // OM11 was 0.01; 4b was 0.02; 0.01 before passive round M1 (Q1); 0.03 before the cleanup pass; 0.22 before tissue round 14 (P21 reckoning); 0.21 before P17; 0.06; 0.20 with each tendon reckoned as held still
+    quotes.check("stretching: largest distance, °", strayed, 0.01, 2); // I54 was 0.02; OM11 was 0.01; 4b was 0.02; 0.01 before passive round M1 (Q1); 0.03 before the cleanup pass; 0.22 before tissue round 14 (P21 reckoning); 0.21 before P17; 0.06; 0.20 with each tendon reckoned as held still
     let work = readout(&end, "Work done by the active fibres")?;
-    quotes.check("stretching: fibre work, J", work, 10.95, 2); // OM11 was 10.96; 4b was 10.93; 8.86 before passive round M1 (Q1); R26b was 8.83; R26a was 8.85; was 8.88; 9.14 before the cleanup pass; 8.94 before tissue round 14; 8.92 before the line-model round wrist-hand; // 8.83 before P17; 9.61; 8.84 with each tendon reckoned as held still
+    quotes.check("stretching: fibre work, J", work, 10.92, 2); // I54 was 10.95; OM11 was 10.96; 4b was 10.93; 8.86 before passive round M1 (Q1); R26b was 8.83; R26a was 8.85; was 8.88; 9.14 before the cleanup pass; 8.94 before tissue round 14; 8.92 before the line-model round wrist-hand; // 8.83 before P17; 9.61; 8.84 with each tendon reckoned as held still
     let gained = readout(&end, "Energy gained by the arm and the weight")?;
-    quotes.check("stretching: energy gained, J", gained, 10.25, 2); // OM11 was 10.26; E4 was 10.25; 4b was 10.23; 8.15 before passive round M1 (Q1); R26b was 8.12; R26a was 8.14; was 8.17; 8.44 before the cleanup pass; 8.24 before tissue round 14; 8.22 before the line-model round wrist-hand; // 8.91; 8.13
+    quotes.check("stretching: energy gained, J", gained, 10.22, 2); // I54 was 10.25; OM11 was 10.26; E4 was 10.25; 4b was 10.23; 8.15 before passive round M1 (Q1); R26b was 8.12; R26a was 8.14; was 8.17; 8.44 before the cleanup pass; 8.24 before tissue round 14; 8.22 before the line-model round wrist-hand; // 8.91; 8.13
 
     // Step 7: the limit, 8.5 kg since the owner's ruling of 2026-11-19 (R19d:
     // the mean of freylaw2012's men, scaled to the atlas man, moves 8.8 kg
@@ -1955,7 +1960,7 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     let work = readout(&end, "Work done by the active fibres")?;
     // 9 kg: 34.95; 34.93 before the line-model round wrist-hand; 10 kg:
     // 39.52; 34.84 before P17.
-    quotes.check("8.5 kg: fibre work, J", work, 35.54, 2); // OM11 was 35.49; 4b was 35.47; 33.20 before passive round M1 (Q1); R26b was 33.16; R26a was 33.19; was 33.27; 33.34 before the cleanup pass
+    quotes.check("8.5 kg: fibre work, J", work, 35.42, 2); // I54 was 35.54; OM11 was 35.49; 4b was 35.47; 33.20 before passive round M1 (Q1); R26b was 33.16; R26a was 33.19; was 33.27; 33.34 before the cleanup pass
     quotes.check(
         "8.5 kg: largest distance, °",
         readout(&end, "Largest distance from the target so far")?,
@@ -1989,9 +1994,9 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     // biceps reaches the ceiling again: the stretched flexors no longer help
     // at the start. From the book pass 2026-11-28 until M1 it never reached
     // it (peak 0.94); 0.02 s before that.
-    quotes.check("8.5 kg: biceps long at the ceiling, s", biceps, 0.20, 2); // OM11 was 0.21; E4 was 0.20; 4b was 0.16
+    quotes.check("8.5 kg: biceps long at the ceiling, s", biceps, 0.18, 2); // I54 was 0.20; OM11 was 0.21; E4 was 0.20; 4b was 0.16
     let brachialis = full(activation_of(&end, "brachialis")?, 0.0, 1.0);
-    quotes.check("8.5 kg: brachialis at the ceiling, s", brachialis, 0.408, 3); // 49 steps of 1/120 s; OM11 was 0.417 (50 steps); 4b was 0.375 (45 steps); 0.25 before passive round M1 (Q1); R26b was 0.24; // was 0.26
+    quotes.check("8.5 kg: brachialis at the ceiling, s", brachialis, 0.417, 3); // I54 was 0.408; 49 steps of 1/120 s; OM11 was 0.417 (50 steps); 4b was 0.375 (45 steps); 0.25 before passive round M1 (Q1); R26b was 0.24; // was 0.26
                                                                                 // At 10 kg (before the arm's fibres and tendons were derived from the
                                                                                 // measurements in modelling round M-A) brachioradialis was also fully on
                                                                                 // for most of the hold, to its end; at 9 kg before tissue round 14, and
@@ -2012,7 +2017,7 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
         }
     }
     assert_eq!(highest.0, "brachialis", "{highest:?}");
-    quotes.check("8.5 kg: brachialis at the end", highest.1, 0.53, 2); // OM11 was 0.51; 4b was 0.52; 0.59 before passive round M1 (Q1); R26a was 0.58; was 0.59; 0.77 before the cleanup pass
+    quotes.check("8.5 kg: brachialis at the end", highest.1, 0.51, 2); // I54 was 0.53; OM11 was 0.51; 4b was 0.52; 0.59 before passive round M1 (Q1); R26a was 0.58; was 0.59; 0.77 before the cleanup pass
     lab.set("duration", 0.5)?;
     let end = reported_run(lab.as_mut())?;
     println!("8.5 kg in 0.5 s: {}", end.notice);
@@ -2038,7 +2043,9 @@ fn weight_curl_gives_the_numbers_its_chapter_quotes() -> TestResult {
     // the long triceps's origins at their measured sites (`arm_origins`):
     // a model-own quote, re-pinned. Own-mesh stage 8 read this stop as the
     // worked example's; it is this too-fast move's, as meant.
-    assert!(end.notice.contains("fall 7.1 N·m short"), "{}", end.notice);
+    // 7.1 N·m before issue I54 (2026-12-23): the biceps's fibres start
+    // longer, past the top of their curve near a straight elbow; re-pinned.
+    assert!(end.notice.contains("fall 7.9 N·m short"), "{}", end.notice);
     quotes.result()
 }
 

@@ -15,6 +15,7 @@
 #![allow(clippy::indexing_slicing)]
 
 mod atlas;
+mod bicipital_groove;
 mod borrowed;
 mod capsule_membrane;
 mod carpus;
@@ -506,6 +507,7 @@ fn arm_definition(
         let (girdle, notes) = girdle::build(atlas, spec, found, &definition)?;
         definition.girdle = Some(girdle);
         skeleton.notes.extend(notes);
+        girdle::living_poses(spec, &mut definition, &mut built.notes)?;
     }
     Ok((definition, skeleton, built))
 }

@@ -165,10 +165,12 @@ fn shoulder_muscles_act_as_anatomy_says() -> TestResult {
         check(muscle, "shoulder_rotation", -1.0, &[-20.0, 0.0, 30.0], side)?;
     }
     // The long head of biceps runs over the head of the humerus and down
-    // its groove: three or more points, and in front of the shoulder.
+    // its groove: held where the groove begins and at the head's lower end
+    // (issue I54; `biceps_long_head.rs` checks the way it runs).
     let biceps = arm.muscle("biceps_long").ok_or("no biceps")?;
-    assert_eq!(arm.definition.muscles[biceps].points.len(), 3);
-    assert_eq!(arm.definition.muscles[biceps].points[1].body, "humerus");
+    let points = &arm.definition.muscles[biceps].points;
+    assert_eq!(points.len(), 4);
+    assert!(points[1..3].iter().all(|p| p.body == "humerus"));
     Ok(())
 }
 
@@ -666,14 +668,19 @@ impl Error for Stopped {}
 /// force when the tendons stretch: with its tendon as stretched as it is,
 /// or at slack length.
 fn whole_arm(tendon: Tendon, tendons_as_stretched: bool) -> Result<WholeArmRun, Box<dyn Error>> {
-    whole_arm_with(tendon, tendons_as_stretched, Girdle::Fixed)
+    whole_arm_with(tendon, tendons_as_stretched, Girdle::Fixed, WHOLE_RUN)
 }
 
-/// [`whole_arm`] with the shoulder girdle assembled as `girdle` says.
+/// The move and the hold after it: 1.5 s and 0.5 s.
+const WHOLE_RUN: f64 = 2.0;
+
+/// [`whole_arm`] with the shoulder girdle assembled as `girdle` says, run
+/// for the first `until` seconds.
 fn whole_arm_with(
     tendon: Tendon,
     tendons_as_stretched: bool,
     girdle: Girdle,
+    until: f64,
 ) -> Result<WholeArmRun, Box<dyn Error>> {
     let definition: ArmDefinition = serde_json::from_str(ATLAS_ARM_JSON)?;
     const TARGET: [(&str, f64); 7] = [
@@ -837,7 +844,7 @@ fn whole_arm_with(
     let integrated = tr_bdf2(
         &mut derivative,
         0.0,
-        duration + hold,
+        until,
         &augmented,
         tolerance,
         &mut observe,
@@ -1089,18 +1096,22 @@ fn the_whole_arm_moves_a_held_kilogram_to_a_target_pose() -> TestResult {
         // 0.49. The biceps heads raise the arm forward less (flexion levers
         // 1.0 and 23.9 mm at 0°, were 4.2 and 24.4), so the deltoid does
         // more.
-        strayed: 0.24,
+        // Issue I54 (the biceps's long head over the humeral head, both
+        // heads' tendons set with the shoulder blade turning; quotes of the
+        // model, re-pinned, 2026-12-23): before it 0.24°, 11.53 and 10.66 J
+        // and the middle deltoid 0.42 (0.41 now).
+        strayed: 0.28,
         ended: 0.02,
-        work: 11.53,
+        work: 10.93,
         lost: 0.87,
-        gained: 10.66,
+        gained: 10.06,
         tendons: 0.0,
         activations: [
             ("infraspinatus_superior", 0.59),
             // 0.54 and 0.69 before carpus round 2; 0.38 before joint round
             // 16; 0.39 before own-mesh stage 4b; 0.38 before own-mesh
             // stage 9; 0.40 before own-mesh stage 11.
-            ("deltoid_acromial", 0.42),
+            ("deltoid_acromial", 0.41),
             // 0.49 before joint round 15; 0.50 before R26b. Hand round H2r
             // (quotes of the model, re-pinned): 0.504 now, 0.51 before it.
             // Hand rounds H2s and H2t (quotes of the model, re-pinned):
@@ -1316,19 +1327,22 @@ fn the_whole_arm_moves_a_held_kilogram_with_stretching_tendons() -> TestResult {
         // 2026-12-02): before it 0.24°, 11.94 and 11.07 J, tendons 0.46 J,
         // the upper infraspinatus 0.55, the middle deltoid 0.40 and the
         // front deltoid 0.49 (0.2266° now).
-        strayed: 0.23,
+        // Issue I54 (as in the rigid run; re-pinned, 2026-12-23): before it
+        // 0.23°, 12.05 and 11.19 J, tendons 0.48 J and the middle deltoid
+        // 0.41 (0.40 now).
+        strayed: 0.14,
         ended: 0.02,
-        work: 12.05,
+        work: 11.73,
         lost: 0.87,
-        gained: 11.19,
+        gained: 10.86,
         // 0.24 before joint round 16 (the seat re-fitted, the olecranon's
         // beak extended). Elbow round E4 (the triceps wrapping the
         // olecranon on the ulna; a quote of the model, re-pinned): 0.44 J
         // before (0.434 now). 0.46 before own-mesh stage 11 (0.482 now).
-        tendons: 0.48,
+        tendons: 0.36,
         activations: [
             ("infraspinatus_superior", 0.57),
-            ("deltoid_acromial", 0.41),
+            ("deltoid_acromial", 0.40),
             // 0.69 before carpus round 2.
             // 0.49 before joint round 15's weighted fit.
             ("deltoid_clavicular", 0.51),
@@ -1392,7 +1406,7 @@ fn the_whole_arm_moves_a_held_kilogram_with_the_moving_girdle() -> TestResult {
     // place: the driven girdle joints are workless constraints, so the
     // energy account must still close, and the controller must still hold
     // every joint to the motion.
-    let run = whole_arm_with(Tendon::Rigid, true, Girdle::Rhythm)?;
+    let run = whole_arm_with(Tendon::Rigid, true, Girdle::Rhythm, WHOLE_RUN)?;
     check_whole_arm(&run, 0.1);
     Ok(())
 }
@@ -1475,19 +1489,20 @@ fn tendons_reckoned_at_slack_length_leave_the_held_arm_off_its_target() -> TestR
     // 5.41°. The window on the end narrows to 0.11–0.61° so that its floor
     // stays well above the 0.03° the stretched reckoning reaches; the
     // window on the stray keeps its width (2.77–3.77°).
-    let run = match whole_arm(Tendon::Stretchy, false) {
-        Ok(run) => run,
-        Err(error) => return Err(format!("the run stopped: {error}").into()),
-    };
-    let ended = run.ended[5].to_degrees().abs();
-    let strayed = run.strayed[6].to_degrees().abs();
-    println!(
-        "wrist flexion ended {ended:.2}° from the target, wrist deviation strayed {strayed:.2}°"
-    );
-    // The reckoning's error is still plain: with the tendons reckoned as
-    // stretched the same run settles within 0.03° (the test above).
-    assert!((0.11..=0.61).contains(&ended), "ended {ended:.2}°");
-    assert!((2.77..=3.77).contains(&strayed), "strayed {strayed:.2}°");
+    // Issue I54 (the biceps's long head over the humeral head, both heads'
+    // tendons set with the shoulder blade turning, so that their fibres are
+    // longer; 2026-12-23): the reckoning runs away again, at once. Within
+    // 0.1 s the forearm turns 20.9° off its target and the shoulder 14.3°,
+    // where the stretched reckoning keeps every joint within 0.14° over the
+    // whole run; it does not reach its end (until then wrist flexion ended
+    // 0.36° off and wrist deviation strayed 3.27°). So the test reads the
+    // first 0.1 s: a demonstration on the model, not a measurement. Its
+    // bound asks only that the error be far larger than the right
+    // reckoning's.
+    let run = whole_arm_with(Tendon::Stretchy, false, Girdle::Fixed, 0.1)?;
+    let forearm = run.strayed[4].to_degrees().abs();
+    println!("after 0.1 s the forearm has strayed {forearm:.1}° from its target");
+    assert!(forearm > 10.0, "strayed {forearm:.2}°");
     Ok(())
 }
 

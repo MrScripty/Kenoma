@@ -1070,3 +1070,50 @@ preparation = "not applicable"
 method_class = ["in vivo imaging"]
 method_detail = "Supine B-mode and Doppler ultrasound of brachial, radial and ulnar arteries: lumen diameter and flow."
 basis = "R18b report rows and summary (consolidated 2026-11-18); the source itself was not re-read for this record, so fields the report does not state are 'not recorded'."
+
+# The bicipital groove (issue I54). No committed table: the values are cited facts in the parameter register.
+[radosevic2025]
+source = "radosevic2025"
+tables = []
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 85
+subject_type = ["skeletal (dry bone)"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = { male = 53, female = 32, unit = "specimens", note = "judged by the authors from the shape of the bone's lower end, not recorded at death" }
+side = "56 right, 29 left"
+dominance = "not reported"
+condition = "adult bones of unknown age"
+preparation = "dry bones"
+method_class = ["anthropometry"]
+method_detail = "Photographed from the front and from above; measured in ImageJ. Width between the most protruding points of the two tubercles; depth from the deepest point of the groove to that line."
+basis = "Europe PMC full-text XML, Methods and Tables 1-3, 2026-12-23."
+population = "University of Novi Sad, Serbia"
+
+[rajani2013]
+source = "rajani2013"
+tables = []
+provenance = "primary"
+read = "full"
+n_subjects = "not reported"
+n_specimens = 101
+subject_type = ["skeletal (dry bone)"]
+age_y = "not reported"
+height_m = "not reported"
+body_mass_kg = "not reported"
+bmi = "not reported"
+body_fat_percent = "not reported"
+sex = "not reported"
+side = "both sides, split not recorded here"
+dominance = "not reported"
+condition = "'assorted sex and pair'"
+preparation = "dry bones"
+method_class = ["anthropometry"]
+method_detail = "Digital vernier callipers; the depth is shown in a figure, not defined in words."
+basis = "Europe PMC full-text XML, Methods, Results and Table 3, 2026-12-23."
+population = "North India"

@@ -127,11 +127,11 @@ note = "abstract only"
 
 [[parameter]]
 key = "spec.toml:activation.deactivation_time_s"
-value = 0.063
+value = 0.059
 unit = "s"
 quantity = "Deactivation time constant of first-order activation dynamics"
 derivation = "calibrated"
-how = "Re-fitted in carpus round 3 (2026-11-19) to 0.068 s (the fit gives 0.0683 s): brachioradialis and pronator teres, at rest in the elbow during the twitch, moved to their measured attachment distances, and the same twitch then relaxed to half in 69.9 ms at 0.075 s. Before that, re-fitted in the cleanup pass of 2026-11-19 (the owner's ruling: like for like with arney2025's young men). Set so that an evoked twitch of the model's biceps and brachialis (the muscles a current over the biceps reaches, todd2003), in arney2025's posture (shoulder flexed 50 deg, elbow 90 deg, forearm supinated), potentiated by kohn2018's 1.58 (ASSUMPTION: the potentiated active state is capped at full activation, min(1.58 a, 1); register code.toml, AFTER_MAXIMAL_EFFORT), with the excitation pulse (3.4 ms) set so that the peak is 0.201 of the young men's voluntary maximal torque (arney2025's doublet 15.1 N m over their derived 75.3 N m; R19d), relaxes from its peak to half in the same young men's 66.1 ms (arney2025 Table 3: SD 10.6, n 14). The fit (crates/biomech_arm/tests/muscle_dynamics.rs, fit_the_deactivation_time_to_the_young_mens_half_relaxation) gives 0.0746 s, taken as 0.075 s (66.3 ms); with the muscle model's 0.060 s the same twitch relaxes to half in 58.1 ms. Before: 0.085 s (modelling round M-A, 2026-11-16, finding relaxation-slower-than-deactivation), fitted with a twitch of biceps alone, unpotentiated, at 0.228 of the men's pooled maximum, to the young adults' pooled 76.9 ms: arney2025 young men 66.1 (n 14) and young women 105.5 (n 14), zoughaib2026 63 ms (n 18), (66.1*14 + 105.5*14 + 63*18)/46 (our arithmetic); with the muscle round's like-for-like twitch that value relaxed in 72.0 ms. Before that, 0.060 s (degroote2016, assumed). Re-fitted in passive round M1 (2026-11-28) to 0.063 s (the fit gives 0.0631 s), after the line muscles took persad2021's passive curve and the biceps its measured operating length; with 0.068 s the twitch then relaxed to half in 69.6 ms."
+how = "Re-fitted in carpus round 3 (2026-11-19) to 0.068 s (the fit gives 0.0683 s): brachioradialis and pronator teres, at rest in the elbow during the twitch, moved to their measured attachment distances, and the same twitch then relaxed to half in 69.9 ms at 0.075 s. Before that, re-fitted in the cleanup pass of 2026-11-19 (the owner's ruling: like for like with arney2025's young men). Set so that an evoked twitch of the model's biceps and brachialis (the muscles a current over the biceps reaches, todd2003), in arney2025's posture (shoulder flexed 50 deg, elbow 90 deg, forearm supinated), potentiated by kohn2018's 1.58 (ASSUMPTION: the potentiated active state is capped at full activation, min(1.58 a, 1); register code.toml, AFTER_MAXIMAL_EFFORT), with the excitation pulse (3.4 ms) set so that the peak is 0.201 of the young men's voluntary maximal torque (arney2025's doublet 15.1 N m over their derived 75.3 N m; R19d), relaxes from its peak to half in the same young men's 66.1 ms (arney2025 Table 3: SD 10.6, n 14). The fit (crates/biomech_arm/tests/muscle_dynamics.rs, fit_the_deactivation_time_to_the_young_mens_half_relaxation) gives 0.0746 s, taken as 0.075 s (66.3 ms); with the muscle model's 0.060 s the same twitch relaxes to half in 58.1 ms. Before: 0.085 s (modelling round M-A, 2026-11-16, finding relaxation-slower-than-deactivation), fitted with a twitch of biceps alone, unpotentiated, at 0.228 of the men's pooled maximum, to the young adults' pooled 76.9 ms: arney2025 young men 66.1 (n 14) and young women 105.5 (n 14), zoughaib2026 63 ms (n 18), (66.1*14 + 105.5*14 + 63*18)/46 (our arithmetic); with the muscle round's like-for-like twitch that value relaxed in 72.0 ms. Before that, 0.060 s (degroote2016, assumed). Re-fitted in passive round M1 (2026-11-28) to 0.063 s (the fit gives 0.0631 s), after the line muscles took persad2021's passive curve and the biceps its measured operating length; with 0.068 s the twitch then relaxed to half in 69.6 ms. Re-fitted for issue I54 (2026-12-23) to 0.059 s (the fit gives 0.0589 s), after the biceps's long head was led over the humeral head and both heads' tendons were set with the shoulder blade turning, which lengthens their fibres in arney2025's posture."
 why = "The measured relaxation of human arm muscle, not the muscle model's assumed constant, matched to the same young men whose doublet share sets the twitch's size; it lies above the muscle model's 0.060 s because the model's twitch relaxes more slowly than activation alone (the fibres are stretched as the tendon recoils). Women and older adults relax more slowly (arney2025: young women 105.5, older men 94.0, older women 109.9 ms); the value is for young men."
 evidence = "several sources"
 
@@ -10956,3 +10956,78 @@ value = "sexes equal (0.3270, -0.8596, -0.2758); (0.4541, -0.8686, -0.2428); SD 
 subjects = "6 right shoulders, 4 M 2 F, 74-90 y (VU study, K1, K2, K6, K7, K4, K5)"
 method = "embalmed; palpator digitiser; element origin points in the deposit's thorax frame from the jugular notch"
 used = true
+
+[[parameter]]
+key = "spec.toml:muscles[biceps_long].via[0].bicipital_groove.depth_mm"
+value = 3.8
+unit = "mm"
+quantity = "Depth of the bicipital groove of the humerus (mean)"
+derivation = "direct"
+how = "Issue I54 (reports/biceps-long-head-i54.md): the long head's path is held where the groove begins, the first level down the head at least the mean depth less two SD deep."
+why = "Radosevic's depth is defined as the model reads it on the bone, from the floor to the line across the lips; rajani2013 does not define its depth in words. Pooled by number of bones the two give 4.7 (SD 1.2) mm, whose mean less two SD is again 2.2 mm (our arithmetic), so the choice does not move the point."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "radosevic2025"
+value = "3.8 (0.8) mm; 3.8 in either sex"
+subjects = "85 dry adult humeri, 53 M 32 F (sex judged from the bone)"
+method = "photographs measured in ImageJ; depth from the deepest point to the line across the lips"
+cohort = "radosevic2025"
+used = true
+
+[[parameter.candidates]]
+source = "rajani2013"
+value = "5 (1) mm right, 6 (1) mm left"
+subjects = "101 dry humeri, sexes mixed"
+method = "digital vernier callipers"
+cohort = "rajani2013"
+
+[[parameter]]
+key = "spec.toml:muscles[biceps_long].via[0].bicipital_groove.depth_sd_mm"
+value = 0.8
+unit = "mm"
+quantity = "Standard deviation of the depth of the bicipital groove"
+derivation = "direct"
+how = "Issue I54 (reports/biceps-long-head-i54.md): the long head's path is held where the groove begins, the first level down the head at least the mean depth less two SD deep. That two SD below the mean is the shallowest normal groove is judged."
+why = "Radosevic's depth is defined as the model reads it on the bone, from the floor to the line across the lips; rajani2013 does not define its depth in words. Pooled by number of bones the two give 4.7 (SD 1.2) mm, whose mean less two SD is again 2.2 mm (our arithmetic), so the choice does not move the point."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "radosevic2025"
+value = "0.8 mm (M 0.8, F 0.9)"
+subjects = "85 dry adult humeri, 53 M 32 F (sex judged from the bone)"
+method = "photographs measured in ImageJ; depth from the deepest point to the line across the lips"
+cohort = "radosevic2025"
+used = true
+
+[[parameter.candidates]]
+source = "rajani2013"
+value = "1 mm on each side"
+subjects = "101 dry humeri, sexes mixed"
+method = "digital vernier callipers"
+cohort = "rajani2013"
+
+[[parameter]]
+key = "spec.toml:muscles[biceps_long].via[0].bicipital_groove.width_mm"
+value = 9.2
+unit = "mm"
+quantity = "Width of the bicipital groove of the humerus, the sexes weighted equally"
+derivation = "direct"
+how = "Issue I54 (reports/biceps-long-head-i54.md): the long head's path is held where the groove begins, the first level down the head at least the mean depth less two SD deep. The width sets how far to either side of the groove's floor its lips are looked for. Mean of the men's 9.5 and the women's 8.9 mm (our arithmetic)."
+why = "The same bones as the depth. The model's humerus comes out the same with 9.3, the mean of all 85."
+evidence = "several sources"
+
+[[parameter.candidates]]
+source = "radosevic2025"
+value = "M 9.5 (1.6), F 8.9 (1.5) mm"
+subjects = "85 dry adult humeri, 53 M 32 F (sex judged from the bone)"
+method = "photographs measured in ImageJ; depth from the deepest point to the line across the lips"
+cohort = "radosevic2025"
+used = true
+
+[[parameter.candidates]]
+source = "rajani2013"
+value = "8 (2) mm"
+subjects = "101 dry humeri, sexes mixed"
+method = "digital vernier callipers"
+cohort = "rajani2013"

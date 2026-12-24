@@ -801,6 +801,10 @@ pub struct ViaSpec {
     /// `muscles::levels`).
     #[serde(default)]
     pub level: Option<String>,
+    /// Or (issue I54): where the centreline enters the groove between the
+    /// tubercles of the humerus, found on the bone (`bicipital_groove.rs`).
+    #[serde(default)]
+    pub bicipital_groove: Option<BicipitalGrooveSpec>,
     /// Carpus round 3: where research places the tendon at another distance
     /// in front of (positive) or behind the wrist's flexion axis than the
     /// atlas draws it, the held point is moved square to the forearm and to
@@ -812,6 +816,20 @@ pub struct ViaSpec {
     /// is moved round the forearm's axis into the groove.
     #[serde(default)]
     pub ulnar_groove: Option<UlnarGrooveSpec>,
+    pub note: String,
+}
+
+/// The measured size of the groove between the tubercles of the humerus,
+/// with which its upper end is found on the model's own bone (issue I54).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BicipitalGrooveSpec {
+    pub width_mm: f64,
+    pub depth_mm: f64,
+    /// The standard deviation of the depth between bones.
+    pub depth_sd_mm: f64,
+    /// Registry ids.
+    pub source: String,
     pub note: String,
 }
 
@@ -1051,6 +1069,12 @@ pub struct OperatingSpec {
     /// (`finger_anchor.rs`).
     #[serde(default)]
     pub digits_straight: bool,
+    /// Issue I54: the posture was a living person's, whose shoulder blade
+    /// turned with the raised arm, so the slack length is set with the
+    /// girdle moving, and with the girdle fixed to give the fibres the same
+    /// length at the side (`girdle::living_poses`).
+    #[serde(default)]
+    pub girdle_moves: bool,
     /// The activation at which `norm_fibre_length` holds, with the tendon
     /// stretched in balance with the fibres; absent, the tendon is at its
     /// slack length (only with `digits_straight`).

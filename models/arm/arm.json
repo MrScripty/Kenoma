@@ -13,7 +13,7 @@
   ],
   "activation": {
     "activation_time_s": 0.015,
-    "deactivation_time_s": 0.063,
+    "deactivation_time_s": 0.059,
     "smoothing": 10.0,
     "source": "arney2025"
   },
@@ -429,7 +429,7 @@
       "name": "biceps_long",
       "peak_force": 358.706927768,
       "optimal_fibre_length": 0.116,
-      "tendon_slack_length": 0.2083564086,
+      "tendon_slack_length": 0.2169137666,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.11,
       "points": [
@@ -439,6 +439,14 @@
             0.0715336385,
             1.3222209656,
             0.1395889716
+          ]
+        },
+        {
+          "body": "humerus",
+          "at": [
+            0.092983367,
+            1.3269007576,
+            0.1729751542
           ]
         },
         {
@@ -469,12 +477,12 @@
                 1.3147194006,
                 0.164417474
               ],
-              "radius": 0.0229272454
+              "radius": 0.0225024611
             }
           }
         },
         {
-          "after_point": 1,
+          "after_point": 2,
           "body": "humerus",
           "surface": {
             "cylinder": {
@@ -495,7 +503,7 @@
           }
         },
         {
-          "after_point": 1,
+          "after_point": 2,
           "body": "radius",
           "surface": {
             "cylinder": {
@@ -544,7 +552,7 @@
           "of": "tendon_slack_length",
           "kind": "measured",
           "source": "adkins2021pnas",
-          "note": "The path length in the stated pose less the fibres at 1.307 of optimal length. Measured in vivo (passive round M1, the lead's decision 2; R29b section 3.2): the long head's sarcomere length by second-harmonic microendoscopy, passive and EMG-checked, 3.59 micrometres in 7 non-paretic arms of stroke survivors (5 M, 2 F, 59 +/- 10 y) with the elbow at 25 degrees, the shoulder abducted 85 degrees and horizontally flexed 10 degrees and the forearm in mid-rotation (registry id adkins2021pnas), and 3.10 at about 15 degrees in one healthy subject (sanchez2015), weighted by number 3.53 / 2.7 = 1.307 (our arithmetic). Both heads take it (the short head is unmeasured). The pose is the model's elbow at 25 degrees and shoulder abducted 85 degrees with the forearm at zero (mid-rotation); the 10 degrees of horizontal flexion is not represented (judged small). It replaces the strength calibration of the elbow flexors' entry for the biceps; brachialis, pronator teres (humeral head) and ECRL keep that entry, being unmeasured."
+          "note": "The path length in the stated pose, the shoulder blade turning with the arm as a living one does (the moving girdle), less the fibres at 1.307 of optimal length: 216.9 mm; with the girdle fixed 216.9 mm, which gives the fibres the same length with the arm at the side, where the path differs by +0.0 mm (set in the raised pose of the fixed girdle it would be 208.4 mm). Measured in vivo (passive round M1, the lead's decision 2; R29b section 3.2): the long head's sarcomere length by second-harmonic microendoscopy, passive and EMG-checked, 3.59 micrometres in 7 non-paretic arms of stroke survivors (5 M, 2 F, 59 +/- 10 y) with the elbow at 25 degrees, the shoulder abducted 85 degrees and horizontally flexed 10 degrees and the forearm in mid-rotation (registry id adkins2021pnas), and 3.10 at about 15 degrees in one healthy subject (sanchez2015), weighted by number 3.53 / 2.7 = 1.307 (our arithmetic). Both heads take it (the short head is unmeasured). The pose is the model's elbow at 25 degrees and shoulder abducted 85 degrees with the forearm at zero (mid-rotation); the 10 degrees of horizontal flexion is not represented (judged small). It replaces the strength calibration of the elbow flexors' entry for the biceps; brachialis, pronator teres (humeral head) and ECRL keep that entry, being unmeasured."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -564,7 +572,7 @@
       "name": "biceps_short",
       "peak_force": 244.3902088169,
       "optimal_fibre_length": 0.132,
-      "tendon_slack_length": 0.1781343381,
+      "tendon_slack_length": 0.1822567854,
       "pennation": 0.0,
       "tendon_strain_at_peak_force": 0.11,
       "points": [
@@ -671,7 +679,7 @@
           "of": "tendon_slack_length",
           "kind": "measured",
           "source": "adkins2021pnas",
-          "note": "The path length in the stated pose less the fibres at 1.307 of optimal length. Measured in vivo (passive round M1, the lead's decision 2; R29b section 3.2): the long head's sarcomere length by second-harmonic microendoscopy, passive and EMG-checked, 3.59 micrometres in 7 non-paretic arms of stroke survivors (5 M, 2 F, 59 +/- 10 y) with the elbow at 25 degrees, the shoulder abducted 85 degrees and horizontally flexed 10 degrees and the forearm in mid-rotation (registry id adkins2021pnas), and 3.10 at about 15 degrees in one healthy subject (sanchez2015), weighted by number 3.53 / 2.7 = 1.307 (our arithmetic). Both heads take it (the short head is unmeasured). The pose is the model's elbow at 25 degrees and shoulder abducted 85 degrees with the forearm at zero (mid-rotation); the 10 degrees of horizontal flexion is not represented (judged small). It replaces the strength calibration of the elbow flexors' entry for the biceps; brachialis, pronator teres (humeral head) and ECRL keep that entry, being unmeasured."
+          "note": "The path length in the stated pose, the shoulder blade turning with the arm as a living one does (the moving girdle), less the fibres at 1.307 of optimal length: 185.5 mm; with the girdle fixed 182.3 mm, which gives the fibres the same length with the arm at the side, where the path differs by -3.3 mm (set in the raised pose of the fixed girdle it would be 178.1 mm). Measured in vivo (passive round M1, the lead's decision 2; R29b section 3.2): the long head's sarcomere length by second-harmonic microendoscopy, passive and EMG-checked, 3.59 micrometres in 7 non-paretic arms of stroke survivors (5 M, 2 F, 59 +/- 10 y) with the elbow at 25 degrees, the shoulder abducted 85 degrees and horizontally flexed 10 degrees and the forearm in mid-rotation (registry id adkins2021pnas), and 3.10 at about 15 degrees in one healthy subject (sanchez2015), weighted by number 3.53 / 2.7 = 1.307 (our arithmetic). Both heads take it (the short head is unmeasured). The pose is the model's elbow at 25 degrees and shoulder abducted 85 degrees with the forearm at zero (mid-rotation); the 10 degrees of horizontal flexion is not represented (judged small). It replaces the strength calibration of the elbow flexors' entry for the biceps; brachialis, pronator teres (humeral head) and ECRL keep that entry, being unmeasured."
         },
         {
           "of": "tendon_strain_at_peak_force",
@@ -15001,13 +15009,13 @@
     "tendon_slack_lengths": [
       {
         "muscle": "biceps_long",
-        "tendon_slack_length": 0.2177839182,
-        "note": "The fixed-girdle value 208.4 mm changed by the change the moving girdle makes to its length in the calibration pose (+9.4 mm), so that the fibres keep the operating length of the calibration (`biceps`)."
+        "tendon_slack_length": 0.2168735048,
+        "note": "The path length in the stated pose, the shoulder blade turning with the arm as a living one does (the moving girdle), less the fibres at 1.307 of optimal length: 216.9 mm; with the girdle fixed 216.9 mm, which gives the fibres the same length with the arm at the side, where the path differs by +0.0 mm (set in the raised pose of the fixed girdle it would be 208.4 mm)."
       },
       {
         "muscle": "biceps_short",
         "tendon_slack_length": 0.1855437595,
-        "note": "The fixed-girdle value 178.1 mm changed by the change the moving girdle makes to its length in the calibration pose (+7.4 mm), so that the fibres keep the operating length of the calibration (`biceps`)."
+        "note": "The path length in the stated pose, the shoulder blade turning with the arm as a living one does (the moving girdle), less the fibres at 1.307 of optimal length: 185.5 mm; with the girdle fixed 182.3 mm, which gives the fibres the same length with the arm at the side, where the path differs by -3.3 mm (set in the raised pose of the fixed girdle it would be 178.1 mm)."
       },
       {
         "muscle": "deltoid_clavicular",

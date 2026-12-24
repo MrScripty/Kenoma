@@ -228,7 +228,7 @@
             "bone": "scapula"
           }
         },
-        "rule": "the whole area within 2 mm of the scapula, less the vertices closer to the insertion, in a straight line, than the line muscle's fibres are long in the atlas pose (147.7 mm)",
+        "rule": "the whole area within 2 mm of the scapula, less the vertices closer to the insertion, in a straight line, than the line muscle's fibres are long in the atlas pose (156.6 mm)",
         "vertices": [586,587,588,589,590,598,599,600,609]
       },
       "surface": {
@@ -275,7 +275,7 @@
             "bone": "scapula"
           }
         },
-        "rule": "the whole area within 2 mm of the scapula, less the vertices closer to the insertion, in a straight line, than the line muscle's fibres are long in the atlas pose (156.2 mm)",
+        "rule": "the whole area within 2 mm of the scapula, less the vertices closer to the insertion, in a straight line, than the line muscle's fibres are long in the atlas pose (152.0 mm)",
         "vertices": [637,643,644,645,648,649,650,652,653,654,655,656,657,658,659,660,662,663,666,667]
       },
       "surface": {

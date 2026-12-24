@@ -429,25 +429,27 @@ fn an_evoked_twitch_of_the_elbow_flexors_relaxes_as_measured() -> TestResult {
     // in carpus round 3 (0.068 s, after brachioradialis and pronator teres
     // moved to their measured attachments), and in passive round M1 (0.063
     // s, after persad2021's passive curve and the biceps' measured operating
-    // length; with 0.068 s it relaxed in 69.6 ms); before, 85 ms,
-    // fitted to the pooled 76.9 ms with biceps alone at the old share.
+    // length; with 0.068 s it relaxed in 69.6 ms), and for issue I54 (0.059
+    // s, after the long head was led over the head of the humerus and the
+    // biceps's tendons were set with the shoulder blade turning); before, 85 ms, fitted to the pooled 76.9 ms with biceps alone at the old share.
     assert!((found.peak / found.maximum - share).abs() < 0.005);
     assert!(
         (found.half_relaxation - target).abs() < 0.002,
         "half-relaxation {:.1} ms",
         found.half_relaxation * 1e3
     );
-    // With the muscle model's published 60 ms the same twitch relaxes faster.
+    // With the muscle model's published 60 ms the same twitch relaxes nearly
+    // as fast.
     let (_, published) = twitch_of_share(&held, &arm, 0.060, share, potentiated)?;
     println!(
         "deactivation 0.060 s: half-relaxation {:.1} ms",
         published.half_relaxation * 1e3
     );
-    // A window of the model, re-pinned in passive round M1: with the
-    // deactivation time re-fitted to 0.063 s the published 0.060 s relaxes
-    // the twitch to half in 64.1 ms, faster but no longer 5 ms faster than
-    // the target (60.1 ms with 0.068 s before).
-    assert!(published.half_relaxation < found.half_relaxation - 0.001);
+    // A window of the model, re-pinned for issue I54: the re-fitted 0.059 s
+    // is within the same 2 ms of the target as the published 0.060 s (it
+    // was 0.063 s after passive round M1, when 0.060 s gave 64.1 ms, and
+    // 0.068 s before, when it gave 60.1 ms).
+    assert!((published.half_relaxation - target).abs() < 0.002);
     Ok(())
 }
 

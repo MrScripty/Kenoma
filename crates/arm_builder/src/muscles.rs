@@ -142,7 +142,7 @@ fn at_length(line: &[Vector3<f64>], along: f64) -> Option<Vector3<f64>> {
 
 /// Where a polyline first crosses the plane through `point` perpendicular
 /// to `direction`, going the way `direction` points.
-fn at_level(
+pub(crate) fn at_level(
     line: &[Vector3<f64>],
     point: &Vector3<f64>,
     direction: &Vector3<f64>,
@@ -2061,8 +2061,8 @@ pub fn build(
             notes.push(format!("held where `{name}` is held"));
         }
         for via in &muscle.via {
-            let at = match (via.from_proximal_end_mm, &via.level) {
-                (Some(along), None) => {
+            let at = match (via.from_proximal_end_mm, &via.level, &via.bicipital_groove) {
+                (Some(along), None, None) => {
                     notes.push(format!(
                         "held on the {} {along:.0} mm along the centreline ({})",
                         via.bone, via.note
@@ -2070,7 +2070,7 @@ pub fn build(
                     at_length(&found.centreline, along * 1e-3)
                         .ok_or_else(|| spec_error(muscle, "its centreline is empty"))?
                 }
-                (None, Some(level)) => {
+                (None, Some(level), None) => {
                     let (point, direction) = levels
                         .get(level.as_str())
                         .ok_or_else(|| spec_error(muscle, format!("unknown level `{level}`")))?;
@@ -2085,10 +2085,33 @@ pub fn build(
                         )
                     })?
                 }
+                (None, None, Some(groove)) => {
+                    let humerus = bones
+                        .get(&via.bone)
+                        .ok_or_else(|| spec_error(muscle, "no humerus to find its groove on"))?;
+                    let found = crate::bicipital_groove::entrance(
+                        groove,
+                        &|from, direction| {
+                            humerus
+                                .outermost_on_ray(from, direction)
+                                .map(|(_, reach)| reach)
+                        },
+                        &found.centreline,
+                        (
+                            &frames.shoulder,
+                            head_radius,
+                            &(frames.elbow - frames.shoulder).normalize(),
+                        ),
+                    )
+                    .map_err(|message| spec_error(muscle, message))?;
+                    notes.push(format!("{} ({})", found.note, via.note));
+                    found.at
+                }
                 _ => {
                     return Err(spec_error(
                         muscle,
-                        "a held point needs either `from_proximal_end_mm` or `level`",
+                        "a held point needs one of `from_proximal_end_mm`, `level` or \
+                         `bicipital_groove`",
                     ))
                 }
             };

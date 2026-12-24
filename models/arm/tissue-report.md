@@ -87,8 +87,8 @@ Built as `biomech_arm::tissue_arm` describes. The line muscle's peak force is th
 
 | muscle | nodes | cubes | lattice volume ÷ atlas volume | bound nodes (origin, insertion) | line: peak force | line: norm. fibre length in the atlas pose | line: fibre span | line: tendon slack | body: length along fibres | body: origin tendon | body: belly | body: insertion tendon | area fraction | κ: belly ÷ optimal fibre length | body: tendon strain at peak force | line: volume ÷ optimal fibre length | body: mean belly area | body: smallest belly area | body: largest area | muscle volume ÷ atlas volume | mean fibre angle to the muscle's line | body: fibre paths through the belly, 10th, 50th, 90th percentile by volume |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| biceps_long | 1886 | 1122 | 1.0000 | 22, 0 | 358.7 | 1.273 | 147.7 | 208.4 | 405.2 | 134.4 | 192.3 | 78.4 | 0.250 | 1.658 | 0.1084 | 6.11 | 3.23 | 1.05 | 3.98 | 0.875 | 6.0° | 138.1, 147.7, 179.1 |
-| biceps_short | 1535 | 910 | 1.0000 | 12, 0 | 244.4 | 1.183 | 156.2 | 178.1 | 263.7 | 90.0 | 150.9 | 22.8 | 0.250 | 1.143 | 0.1747 | 4.16 | 3.04 | 1.21 | 4.60 | 0.836 | 2.6° | 112.1, 135.5, 164.7 |
+| biceps_long | 1886 | 1122 | 1.0000 | 22, 0 | 358.7 | 1.350 | 156.6 | 216.9 | 405.2 | 134.4 | 192.3 | 78.4 | 0.250 | 1.658 | 0.1140 | 6.11 | 3.23 | 1.05 | 3.98 | 0.875 | 5.9° | 138.4, 152.7, 190.1 |
+| biceps_short | 1535 | 910 | 1.0000 | 12, 0 | 244.4 | 1.151 | 152.0 | 182.3 | 263.7 | 90.0 | 150.9 | 22.8 | 0.250 | 1.143 | 0.1788 | 4.16 | 3.04 | 1.21 | 4.60 | 0.836 | 2.6° | 112.1, 135.5, 164.7 |
 | brachialis | 2737 | 1817 | 1.0000 | 145, 17 | 874.3 | 1.223 | 104.3 | 19.8 | 160.8 | 0.0 | 111.2 | 49.6 | 0.250 | 1.293 | 0.0196 | 14.89 | 10.93 | 4.31 | 13.62 | 0.949 | 26.3° | 78.4, 105.2, 133.5 |
 | brachioradialis | 1784 | 1022 | 1.0000 | 17, 38 | 190.6 | 1.411 | 244.1 | 75.1 | 307.7 | 0.0 | 199.9 | 107.8 | 0.250 | 1.155 | 0.0283 | 3.25 | 2.54 | 1.06 | 4.21 | 0.904 | 4.5° | 185.0, 210.7, 249.4 |
 | pronator_teres | 901 | 492 | 1.0000 | 18, 24 | 234.4 | 1.333 | 79.3 | 77.0 | 140.9 | 0.0 | 112.2 | 28.7 | 0.250 | 1.870 | 0.1077 | 3.99 | 2.07 | 0.94 | 3.15 | 0.971 | 6.5° | 99.5, 106.3, 113.2 |
@@ -105,8 +105,8 @@ The muscles whose `internal_tendon` `tissue-spec.toml` describes (tissue round 1
 
 | muscle | where it lies | reach from the insertion | cubes of the internal tendon | cubes of muscle | the tissue they hold | conduction along ÷ across | fibre paths, 10th, 50th, 90th percentile by volume | path ÷ normalised fibre length, the same | line muscle's optimal fibre length (measured) | mean fibre angle to the muscle's line | source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| biceps_long | core, 12.0 mm | 126.7 | 30 | 870 | 3.44 | 361.4 | 138.1, 147.7, 179.1 | 108.5, 116.0, 140.7 | 116.0 | 6.0° | `walton2015` |
-| biceps_short | core, 12.0 mm | 63.8 | 32 | 708 | 3.79 | 1000.0 | 112.1, 135.5, 164.7 | 94.8, 114.5, 139.2 | 132.0 | 2.6° | `walton2015` |
+| biceps_long | core, 12.0 mm | 126.7 | 30 | 870 | 3.44 | 1000.0 | 138.4, 152.7, 190.1 | 102.5, 113.1, 140.8 | 116.0 | 5.9° | `walton2015` |
+| biceps_short | core, 12.0 mm | 63.8 | 32 | 708 | 3.79 | 1000.0 | 112.1, 135.5, 164.7 | 97.4, 117.7, 143.0 | 132.0 | 2.6° | `walton2015` |
 | brachialis | away from the humerus | 75.0 | 22 | 1662 | 1.06 | 12.3 | 78.4, 105.2, 133.5 | 64.1, 86.0, 109.2 | 86.0 | 26.3° | `herbert1995` |
 | brachioradialis | core, 6.7 mm | 127.5 | 6 | 859 | 0.71 | 1000.0 | 185.0, 210.7, 249.4 | 131.1, 149.3, 176.7 | 173.0 | 4.5° | `blaker2026` |
 | extensor_carpi_radialis_longus | core, 6.1 mm | 220.6 | 15 | 518 | 1.60 | 15.6 | 92.7, 110.8, 126.5 | 74.7, 89.3, 102.0 | 89.3 | 9.3° | `blaker2026` |

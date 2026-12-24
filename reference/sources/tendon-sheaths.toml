@@ -889,3 +889,13 @@ verified = "2026-11-18"
 licence = "NIH author manuscript"
 licence_class = "unknown"
 notes = "Proposed in reports/r14i-intermuscular-sliding.md and reused by R18g (consolidated 2026-11-18). Cited in reports/r18g-tendon-sheaths.md, sections: Summary; 0. Starting point; 1.2 The flexor sheaths in the carpal tunnel; 6. Validation targets; 8. Proposed measurement rows; 11. Proposed labs. Read depth as the reports record it: R14i: abstract. Not read in full, so its values are leads or second-hand, not acceptance targets. Values in reference/measurements/k_multi_tendon_sheaths_gliding_r18g.csv."
+
+[itoi2008]
+citation = "Itoi E, Lee S-B, Berglund LJ, Schultz FM, Neale PG, An K-N (2008). Moment arms of the arm muscles at the glenohumeral joint using the tendon excursion method. Journal of Musculoskeletal Research 11(2):45-53."
+doi = "10.1142/s0218957708001973"
+url = "https://doi.org/10.1142/s0218957708001973"
+read = "abstract"
+verified = "2026-12-23"
+licence = "not stated (closed)"
+licence_class = "closed"
+notes = "Read as the abstract only, in OpenAlex's record of the DOI; no value in mm is in it. 10 cadaveric shoulders (age and sex not in the abstract), tendon excursion as the arm turned by 1 radian in 22 motions. Signs taken: the long head of biceps 'was a flexor, horizontal flexor, and abductor'; the short head and coracobrachialis 'flexors, horizontal flexors, and adductors'; the long head of triceps 'an extensor and adductor'. 'Arm rotation significantly affected the function of the LHB only: it was an internal rotator in flexion and an external rotator in abduction.' Used as signs for the check of the long head's path over the humeral head (issue I54)."

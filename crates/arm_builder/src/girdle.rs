@@ -559,6 +559,123 @@ fn named(clavicle: &[f64; 3], scapula: &[f64; 3]) -> [f64; 5] {
     ]
 }
 
+/// Issue I54: the tendon slack lengths of the muscles whose operating length
+/// was measured in living people with the arm raised
+/// (`OperatingSpec::girdle_moves`), for the model with the girdle fixed.
+///
+/// A living shoulder blade turns with the raised arm, so the pose is the
+/// moving girdle's, and the slack length is the one set there. Set in the
+/// same pose of the fixed girdle, which puts all the raising into the
+/// glenohumeral joint, it would give the fibres another length at the side,
+/// where the two girdles stand alike. The fixed girdle's slack length is
+/// therefore the moving one's, changed by what little the path itself
+/// differs with the arm at the side, so that the fibres there are as long.
+pub fn living_poses(
+    spec: &Spec,
+    definition: &mut ArmDefinition,
+    notes: &mut Vec<String>,
+) -> Result<(), BuildError> {
+    let Some(girdle) = &spec.girdle else {
+        return Ok(());
+    };
+    let fixed = Arm::assemble(definition.clone(), Tendon::Rigid)?;
+    let moving = Arm::assemble_with(definition.clone(), Tendon::Rigid, Girdle::Rhythm)?;
+    let raising: Vec<&str> = definition
+        .bodies
+        .iter()
+        .find(|body| body.joints.iter().any(|j| j.coordinate == girdle.flexion))
+        .ok_or_else(|| BuildError::Spec(format!("no body has `{}`", girdle.flexion)))?
+        .joints
+        .iter()
+        .map(|joint| joint.coordinate.as_str())
+        .collect();
+    let mut set = Vec::new();
+    for muscle in &spec.muscles {
+        let operating = spec.operating.get(&muscle.operating).ok_or_else(|| {
+            BuildError::Spec(format!("no operating entry `{}`", muscle.operating))
+        })?;
+        if !operating.girdle_moves {
+            continue;
+        }
+        let norm = operating.norm_fibre_length.ok_or_else(|| {
+            BuildError::Spec(format!(
+                "`{}`: `girdle_moves` needs a pose and its `norm_fibre_length`",
+                muscle.operating
+            ))
+        })?;
+        let mut side = operating.pose_deg.clone();
+        side.retain(|name, _| !raising.contains(&name.as_str()));
+        let length = |arm: &Arm| -> Result<f64, BuildError> {
+            let index = arm
+                .muscle(&muscle.name)
+                .ok_or_else(|| BuildError::Spec(format!("no muscle `{}`", muscle.name)))?;
+            arm.model.muscles()[index]
+                .path
+                .state(arm.model.skeleton(), &stated_pose(arm, &side)?)
+                .map(|state| state.length)
+                .map_err(|error| BuildError::Spec(format!("{}: {error}", muscle.name)))
+        };
+        let slack = definition
+            .girdle
+            .iter()
+            .flat_map(|g| &g.tendon_slack_lengths)
+            .find(|t| t.muscle == muscle.name)
+            .map(|t| t.tendon_slack_length)
+            .ok_or_else(|| {
+                BuildError::Spec(format!(
+                    "`{}` has no slack length with the girdle moving",
+                    muscle.name
+                ))
+            })?;
+        set.push((
+            &muscle.name,
+            operating,
+            norm,
+            slack,
+            length(&fixed)? - length(&moving)?,
+        ));
+    }
+    for (name, operating, norm, moving_slack, change) in set {
+        let found = definition
+            .muscles
+            .iter_mut()
+            .find(|m| m.name == *name)
+            .ok_or_else(|| BuildError::Spec(format!("no muscle `{name}`")))?;
+        let before = found.tendon_slack_length;
+        found.tendon_slack_length = round(moving_slack + change);
+        let rule = format!(
+            "The path length in the stated pose, the shoulder blade turning with the arm as a \
+             living one does (the moving girdle), less the fibres at {norm} of optimal length: \
+             {:.1} mm; with the girdle fixed {:.1} mm, which gives the fibres the same length with \
+             the arm at the side, where the path differs by {:+.1} mm (set in the raised pose of \
+             the fixed girdle it would be {:.1} mm).",
+            moving_slack * 1e3,
+            found.tendon_slack_length * 1e3,
+            change * 1e3,
+            before * 1e3
+        );
+        if let Some(entry) = found
+            .provenance
+            .iter_mut()
+            .find(|entry| entry.of == "tendon_slack_length")
+        {
+            entry.note = format!("{rule} {}", operating.note);
+        }
+        if let Some(entry) = definition
+            .girdle
+            .iter_mut()
+            .flat_map(|g| &mut g.tendon_slack_lengths)
+            .find(|t| t.muscle == *name)
+        {
+            entry.note.clone_from(&rule);
+        }
+        notes.push(format!(
+            "**{name}**, tendon slack length (issue I54). {rule}"
+        ));
+    }
+    Ok(())
+}
+
 /// The girdle's entry and lines for the build report.
 pub fn build(
     atlas: &Atlas,
@@ -961,7 +1078,8 @@ pub fn build(
         changed.push(format!("{} {:+.1}", muscle.name, change * 1e3));
     }
     notes.push(format!(
-        "Tendon slack lengths with the girdle moving, change from the fixed girdle (mm): {}.",
+        "Tendon slack lengths with the girdle moving, change from the length the fixed girdle \
+         gives in the same pose (mm): {}.",
         changed.join(", ")
     ));
     // The capsule's lines.

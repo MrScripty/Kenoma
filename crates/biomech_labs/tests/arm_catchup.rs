@@ -723,7 +723,10 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         // 58.1 before own-mesh stage 11 (2026-12-02): the biceps's measured
         // scapular origins (`arm_origins`) leave the long head's fibres
         // shorter at 110° (54.67 now; model-own, re-pinned).
-        54.7,
+        // 54.7 before issue I54 (2026-12-23): the biceps's long head led
+        // over the humeral head and both tendons set with the shoulder blade
+        // turning leave their fibres longer (57.41 now; model-own).
+        57.4,
         0.1
     ));
     assert!(quoted(
@@ -798,7 +801,9 @@ fn beside_the_bodies_reproduces_the_worked_example() -> TestResult {
         // measured scapular origins (`arm_origins`) the long head's fibres
         // are shorter, nearer their optimum near the straight elbow (26.35
         // now; model-own, re-pinned).
-        26.4,
+        // 26.4 before issue I54 (2026-12-23): longer fibres, further past
+        // their optimum near the straight elbow (25.49 now; model-own).
+        25.5,
         0.1
     ));
     Ok(())

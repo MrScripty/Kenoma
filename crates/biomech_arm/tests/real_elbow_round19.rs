@@ -17,10 +17,15 @@ use biomech_arm::{Arm, ATLAS_ARM_JSON};
 use common::TestResult;
 use nalgebra::DVector;
 
-/// Held at their reference angles; the shoulder's flexion and abduction
-/// stay coordinates so that the posture can set them (they are not freed
-/// in a balance).
-const HELD: [&str; 3] = ["shoulder_rotation", "wrist_flexion", "wrist_deviation"];
+/// Held at their reference angles; the shoulder's three turns stay
+/// coordinates so that the posture can set them (they are not freed in a
+/// balance).
+const HELD: [&str; 2] = ["wrist_flexion", "wrist_deviation"];
+
+/// The shoulder's rotation in the atlas pose (degrees; `arm.json`'s
+/// reference angle), at which every posture without a stated rotation is
+/// set, as it was while the coordinate was held.
+const ATLAS_ROTATION: f64 = -7.6;
 
 /// `chen1986` (the data set of `engin1987`; full text, chapter 5): ten men,
 /// seated, the upper arm strapped horizontal in the plane 59° from straight
@@ -36,16 +41,17 @@ fn chen1986(a: f64) -> (f64, f64) {
     (mean, sd)
 }
 
-/// The posture the elbow is pushed in: the shoulder's flexion and
-/// abduction and the forearm's pronation (degrees).
+/// The posture the elbow is pushed in: the shoulder's flexion, abduction
+/// and rotation and the forearm's pronation (degrees).
 #[derive(Clone, Copy, Debug)]
 struct Posture {
     shoulder_flexion: f64,
     shoulder_abduction: f64,
+    shoulder_rotation: f64,
     pronation: f64,
 }
 
-/// `chen1986`'s and `wiegner1986`'s posture: the upper arm horizontal,
+/// `chen1986`'s posture: the upper arm horizontal,
 /// taken as the shoulder flexed 90° (judged: chen1986's plane of elevation
 /// lies 59° from straight ahead, which the model's two shoulder
 /// coordinates do not give directly; `SIDEWAYS` is the other bound), the
@@ -54,6 +60,7 @@ struct Posture {
 const CHEN: Posture = Posture {
     shoulder_flexion: 90.0,
     shoulder_abduction: 0.0,
+    shoulder_rotation: ATLAS_ROTATION,
     pronation: 45.0,
 };
 
@@ -62,6 +69,7 @@ const CHEN: Posture = Posture {
 const SIDEWAYS: Posture = Posture {
     shoulder_flexion: 0.0,
     shoulder_abduction: 90.0,
+    shoulder_rotation: ATLAS_ROTATION,
     pronation: 45.0,
 };
 
@@ -69,6 +77,25 @@ const SIDEWAYS: Posture = Posture {
 const HANGING: Posture = Posture {
     shoulder_flexion: 0.0,
     shoulder_abduction: 0.0,
+    shoulder_rotation: ATLAS_ROTATION,
+    pronation: 45.0,
+};
+
+/// The upper arm and the forearm both in the horizontal plane, as
+/// `howell1993`, `wiegner1986` (upper arm and torque motor at table height),
+/// `wu2018catch` and `vandervelden2022` moved the relaxed elbow: the upper
+/// arm in the plane 60° from straight ahead (`vandervelden2022`: 30° in from
+/// the side; `chen1986`: 59°; the others state none) and the elbow's axis
+/// upright. The three angles follow from those two directions (solved on
+/// the joint's axes in `arm.json`), the forearm pronated 45° as in `CHEN`.
+///
+/// Until issue I54 the rest angle and the stiffness were read in `CHEN`,
+/// whose axis lies level, so that the forearm swings in an upright plane:
+/// the humerus a quarter turn from where these studies had it.
+const HORIZONTAL: Posture = Posture {
+    shoulder_flexion: 90.0,
+    shoulder_abduction: 60.0,
+    shoulder_rotation: 90.0,
     pronation: 45.0,
 };
 
@@ -78,6 +105,7 @@ const HANGING: Posture = Posture {
 const NEUTRAL_BODY: Posture = Posture {
     shoulder_flexion: 36.0,
     shoulder_abduction: 49.0,
+    shoulder_rotation: ATLAS_ROTATION,
     pronation: 45.0,
 };
 
@@ -130,9 +158,14 @@ fn pose(elbow: &RealElbow, posture: Posture) -> Result<DVector<f64>, Box<dyn Err
         .arm
         .coordinate("shoulder_abduction")
         .ok_or("no shoulder_abduction")?;
+    let turn = elbow
+        .arm
+        .coordinate("shoulder_rotation")
+        .ok_or("no shoulder_rotation")?;
     q[rotation] = posture.pronation.to_radians();
     q[flexion] = posture.shoulder_flexion.to_radians();
     q[abduction] = posture.shoulder_abduction.to_radians();
+    q[turn] = posture.shoulder_rotation.to_radians();
     Ok(q)
 }
 
@@ -281,11 +314,14 @@ const VANDERVELDEN_MEDIAN: f64 = 0.63;
 
 /// Joint round 19: with the relaxed muscles' passive tension, the elbow
 /// with no moment on it rests where relaxed living elbows do, without
-/// gravity (`wiegner1986`'s arm lay on a table; mean ± 2 SD).
+/// gravity (`wiegner1986`'s arm lay on a table; mean ± 2 SD). It fails
+/// (issue I55): the model rests near 16°, because with the shoulder blade
+/// fixed the relaxed long head of triceps is stretched to 1.47 of its optimal
+/// length at 73° of elbow flexion (1.31 with the moving girdle).
 #[test]
 fn the_relaxed_elbow_rests_where_living_elbows_do() -> TestResult {
     let model = elbow(&[], RelaxedMuscles::Passive, Tendon::Rigid)?;
-    let (rest, stiffness) = rest_and_stiffness(&model, CHEN)?;
+    let (rest, stiffness) = rest_and_stiffness(&model, HORIZONTAL)?;
     let (mean, sd) = WIEGNER_REST;
     println!(
         "rest {rest:.1}° of flexion (wiegner1986 {mean} ± {sd}, z {:+.2}); \
@@ -301,12 +337,15 @@ fn the_relaxed_elbow_rests_where_living_elbows_do() -> TestResult {
 /// `wiegner1986` + `howell1993` target, mean ± 2 SD). The muscles' passive
 /// curve and their slack lengths set it. The slope over `howell1993`'s own
 /// window (the first 50° of extension from rest) and the references are
-/// printed beside it.
+/// printed beside it. It fails (issue I55): in the posture the studies used
+/// the model is about 2.6 N·m/rad stiff. It passed until issue I54, at 1.38,
+/// only because it was read in `CHEN`; in `HORIZONTAL` the model before I54
+/// gives 2.63 and since it 2.61.
 #[test]
 fn the_relaxed_elbow_is_as_stiff_as_living_elbows_about_its_rest() -> TestResult {
     let model = elbow(&[], RelaxedMuscles::Passive, Tendon::Rigid)?;
-    let (rest, stiffness) = rest_and_stiffness(&model, CHEN)?;
-    let (_, extending) = rest_and_slope(&model, CHEN, &[1.0], 50.0)?;
+    let (rest, stiffness) = rest_and_stiffness(&model, HORIZONTAL)?;
+    let (_, extending) = rest_and_slope(&model, HORIZONTAL, &[1.0], 50.0)?;
     let (mean, sd) = POOLED_STIFFNESS;
     println!(
         "stiffness {stiffness:.3} N·m/rad about {rest:.1}° (pooled {mean} ± {sd}, z {:+.2}); \
