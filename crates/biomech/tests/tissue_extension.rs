@@ -723,7 +723,7 @@ fn the_tangent_prediction_of_a_bound_move_starts_nearer_its_balance() -> TestRes
     for (node, target) in &targets {
         jumped[*node] = *target;
     }
-    let mut predicted = economy::bound_predictor(&system, &start, &targets, &held, &loads)
+    let mut predicted = economy::bound_predictor(&system, &start, &targets, &held, &loads, false)
         .ok_or("no prediction")?;
     for (node, target) in &targets {
         assert_eq!(predicted[*node], *target);

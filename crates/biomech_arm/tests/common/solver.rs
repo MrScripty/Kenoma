@@ -96,7 +96,9 @@ use biomech_arm::veins::Veins;
 ///   step's first search, start from the tangent prediction of the bound
 ///   nodes' move, `biomech::tissue::economy::bound_predictor`),
 ///   `hold-shift` (with `lm=`, each iteration's shift starts from the raise
-///   that last factorised, not a quarter of it); with
+///   that last factorised, not a quarter of it), `mend-start` (a
+///   prediction that turns bricks inside out is mended there instead of
+///   being shortened or dropped); with
 ///   `near`, the records also say how each search ended and how far its
 ///   bound nodes moved.
 /// - round SOLVE1: `carry-loose=F` (the searches of a carried move's
@@ -198,6 +200,7 @@ pub fn tissue_path() -> Result<TissuePath, Box<dyn Error>> {
             None if item == "cubic" => path.newton.economy.cubic = true,
             None if item == "predict-carry" => path.newton.economy.predict_carry = true,
             None if item == "predict-start" => path.newton.economy.predict_start = true,
+            None if item == "mend-start" => path.newton.economy.mend_start = true,
             None if item == "hold-shift" => path.newton.economy.hold_shift = true,
             None if item == "shift-certify" => path.newton.economy.certify_shift = true,
             Some(("lm-retry", halvings)) => path.newton.economy.retry = Some(halvings.parse()?),

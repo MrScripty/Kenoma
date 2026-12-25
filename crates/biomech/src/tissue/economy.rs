@@ -70,7 +70,17 @@ pub struct EconomyOptions {
     /// first moved to where their own bricks balance them. `None` leaves
     /// them where the step puts them.
     pub relax: Option<f64>,
+    /// When a [`bound_predictor`]'s shape turns bricks inside out, carry
+    /// those bricks along whole with their best-held corners ([`mend`])
+    /// instead of shortening the whole body's prediction or dropping it.
+    pub mend_start: bool,
 }
+
+/// Rounds of [`mend`] at most: each carries the bricks still inside out,
+/// so a disturbance reaches this many bricks from where it began (a
+/// choice).
+#[cfg(not(target_arch = "wasm32"))]
+const MEND_ROUNDS: usize = 12;
 
 /// The factor [`EconomyOptions::retry`] raises the shift by for each
 /// attempt made again: the short line search found no step down to a
@@ -115,15 +125,18 @@ pub fn bound_predictor(
     targets: &[(usize, Vector3<f64>)],
     held: &[Held],
     loads: &[Vector3<f64>],
+    mend_start: bool,
 ) -> Option<Vec<Vector3<f64>>> {
     #[cfg(target_arch = "wasm32")]
     {
-        let _ = (system, base, targets, held, loads);
+        let _ = (system, base, targets, held, loads, mend_start);
         None
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
-        predicted(system, base, targets, held, loads).ok().flatten()
+        predicted(system, base, targets, held, loads, mend_start)
+            .ok()
+            .flatten()
     }
 }
 
@@ -134,6 +147,7 @@ fn predicted(
     targets: &[(usize, Vector3<f64>)],
     held: &[Held],
     loads: &[Vector3<f64>],
+    mend_start: bool,
 ) -> Result<Option<Vec<Vector3<f64>>>, SolidError> {
     let extension = system.extension();
     let mut base = base.to_vec();
@@ -210,6 +224,17 @@ fn predicted(
             guess[*node] = *target;
         }
         extension.place(&mut guess);
+        if mend_start && !system.inverted_bricks(&guess).is_empty() {
+            let mended = mend(system, &base, &mut guess, &solve_held);
+            counters::count(if mended {
+                Counter::PredictionsMended
+            } else {
+                Counter::PredictionsUnmended
+            });
+            if !mended {
+                continue;
+            }
+        }
         counters::count(Counter::ForceEvaluations);
         match system.evaluate(&guess, None, Curvature::Exact) {
             Ok(_) => return Ok(Some(guess)),
@@ -218,6 +243,55 @@ fn predicted(
         }
     }
     Ok(None)
+}
+
+/// Changes `guess`, a shape predicted from the balance `base`, until no
+/// brick is inside out: the free corners of every brick that is are moved
+/// from `base` by the brick's own mean move, its corners weighted by the
+/// tissue they hold ([`System::lumped_volumes`]), so that the brick is
+/// carried whole. A brick the body's surface barely touches holds a corner
+/// with next to no tissue, whose predicted move is poor (round SOLVE1: four
+/// in five of the bricks that turn are filled less than a tenth), and it
+/// follows the corners that are well held. A corner of several such bricks
+/// takes the mean of their moves. `fixed` nodes (bound or tied) stay.
+/// Whether it succeeded. Only a search's start changes: the search goes on
+/// to the same balance test.
+#[cfg(not(target_arch = "wasm32"))]
+fn mend(
+    system: &System<'_>,
+    base: &[Vector3<f64>],
+    guess: &mut [Vector3<f64>],
+    fixed: &[Held],
+) -> bool {
+    let volumes = system.lumped_volumes();
+    for _ in 0..MEND_ROUNDS {
+        let inverted = system.inverted_bricks(guess);
+        if inverted.is_empty() {
+            return true;
+        }
+        let mut moves = std::collections::BTreeMap::<usize, (Vector3<f64>, usize)>::new();
+        for corners in &inverted {
+            let mut sum = Vector3::zeros();
+            let mut weight = 0.0;
+            for &node in corners {
+                let volume = volumes[node].max(f64::MIN_POSITIVE);
+                sum += (guess[node] - base[node]) * volume;
+                weight += volume;
+            }
+            for &node in corners {
+                if fixed[node] == [false; 3] {
+                    let entry = moves.entry(node).or_insert((Vector3::zeros(), 0));
+                    entry.0 += sum / weight;
+                    entry.1 += 1;
+                }
+            }
+        }
+        for (node, (sum, count)) in moves {
+            guess[node] = base[node] + sum / count as f64;
+        }
+        system.extension().place(guess);
+    }
+    system.inverted_bricks(guess).is_empty()
 }
 
 /// The next scale after the step of `scale` changed the potential by
@@ -259,6 +333,59 @@ pub(crate) fn cubic_scale(scale: f64, change: f64, slope: f64, earlier: Option<(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tissue::solid::{Material, Solid};
+
+    #[test]
+    fn a_brick_a_prediction_turns_inside_out_is_carried_whole(
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        // Three bricks in a row along x, 1 cm each, the last filled a
+        // thousandth. Every node is predicted to move 1 mm across, but the
+        // last brick's far face, which holds next to no tissue, 15 mm back.
+        let material = || Material {
+            shear_modulus: 5.0e4,
+            bulk_modulus: 1.0e6,
+            fibre_law: None,
+        };
+        let block = Solid::block(
+            Vector3::zeros(),
+            Vector3::new(0.03, 0.01, 0.01),
+            [3, 1, 1],
+            material(),
+            Vector3::x(),
+        )?;
+        let mut elements = block.elements().to_vec();
+        if let Some(last) = elements.last_mut() {
+            last.fill = 1e-3;
+        }
+        let solid = Solid::new(block.reference().to_vec(), elements, vec![material()])?;
+        let activations = [0.0];
+        let mut system = System::new();
+        system.add_body(&solid, &activations, None);
+        let base = solid.reference().to_vec();
+        let across = Vector3::new(0.0, 1e-3, 0.0);
+        let mut guess: Vec<Vector3<f64>> = base
+            .iter()
+            .map(|p| {
+                let back = if p.x > 0.029 { 0.015 } else { 0.0 };
+                p + across - Vector3::x() * back
+            })
+            .collect();
+        assert_eq!(system.inverted_bricks(&guess).len(), 1);
+        // The brick's near corners are held: they stay where they are put.
+        let fixed: Vec<Held> = base.iter().map(|p| [p.x < 0.021; 3]).collect();
+        let near = guess.clone();
+        assert!(mend(&system, &base, &mut guess, &fixed));
+        assert!(system.inverted_bricks(&guess).is_empty());
+        for (node, p) in base.iter().enumerate() {
+            if p.x < 0.021 {
+                assert_eq!(guess[node], near[node]);
+            } else {
+                let stray = (guess[node] - p - across).norm();
+                assert!(stray < 1e-3, "{stray} m from the others' move");
+            }
+        }
+        Ok(())
+    }
 
     #[test]
     fn the_quadratic_rule_finds_the_minimum_of_a_parabola() {

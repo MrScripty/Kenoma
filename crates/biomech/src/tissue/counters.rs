@@ -66,9 +66,14 @@ pub(crate) enum Counter {
     ShiftsRuledOut,
     CertificateSolves,
     CertificateProducts,
+    /// Tangent predictions that turned a brick inside out and were mended
+    /// ([`super::economy::EconomyOptions::mend_start`]), and those that
+    /// could not be.
+    PredictionsMended,
+    PredictionsUnmended,
 }
 
-const COUNTERS: usize = 24;
+const COUNTERS: usize = 26;
 
 static COUNTS: [AtomicU64; COUNTERS] = [const { AtomicU64::new(0) }; COUNTERS];
 
@@ -127,6 +132,8 @@ pub struct Counts {
     pub shifts_ruled_out: u64,
     pub certificate_solves: u64,
     pub certificate_products: u64,
+    pub predictions_mended: u64,
+    pub predictions_unmended: u64,
 }
 
 /// The counts now.
@@ -157,6 +164,8 @@ pub fn snapshot() -> Counts {
         shifts_ruled_out: read(Counter::ShiftsRuledOut),
         certificate_solves: read(Counter::CertificateSolves),
         certificate_products: read(Counter::CertificateProducts),
+        predictions_mended: read(Counter::PredictionsMended),
+        predictions_unmended: read(Counter::PredictionsUnmended),
     }
 }
 
@@ -188,6 +197,8 @@ impl Counts {
             shifts_ruled_out: self.shifts_ruled_out - earlier.shifts_ruled_out,
             certificate_solves: self.certificate_solves - earlier.certificate_solves,
             certificate_products: self.certificate_products - earlier.certificate_products,
+            predictions_mended: self.predictions_mended - earlier.predictions_mended,
+            predictions_unmended: self.predictions_unmended - earlier.predictions_unmended,
         }
     }
 }
@@ -201,7 +212,8 @@ impl std::fmt::Display for Counts {
              force-only evaluations {}, line-search trials {} (inside out {}), analyses {}, \
              factorisations {} in {:.2} s; assemblies {:.2} s, line-search trials {:.2} s; \
              searches failed at their start {}, attempts made again with a larger shift {}; \
-             shifts ruled out without a factorisation {} (bound solves {}, products {})",
+             shifts ruled out without a factorisation {} (bound solves {}, products {}); \
+             predictions mended {} (not mended {})",
             self.searches,
             self.iterations,
             self.exact_attempts,
@@ -226,6 +238,8 @@ impl std::fmt::Display for Counts {
             self.shifts_ruled_out,
             self.certificate_solves,
             self.certificate_products,
+            self.predictions_mended,
+            self.predictions_unmended,
         )
     }
 }

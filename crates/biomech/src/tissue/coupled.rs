@@ -3576,6 +3576,7 @@ impl CoupledTissue {
                         targets,
                         &group.held,
                         &loads[index],
+                        self.path.newton.economy.mend_start,
                     ) {
                         return predicted;
                     }
@@ -3697,9 +3698,14 @@ impl CoupledTissue {
         // Round P19 ([`EconomyOptions::predict_carry`]): from the tangent
         // prediction of the move instead.
         if self.path.newton.economy.predict_carry {
-            if let Some(predicted) =
-                economy::bound_predictor(system, &before, targets, &group.held, loads)
-            {
+            if let Some(predicted) = economy::bound_predictor(
+                system,
+                &before,
+                targets,
+                &group.held,
+                loads,
+                self.path.newton.economy.mend_start,
+            ) {
                 *x = predicted;
             }
         }

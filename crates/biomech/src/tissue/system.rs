@@ -594,6 +594,23 @@ impl<'a> System<'a> {
             .collect()
     }
 
+    /// The corner nodes, in the system's numbering, of every brick that is
+    /// inside out in shape `x` (tied nodes placed).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn inverted_bricks(&self, x: &[Vector3<f64>]) -> Vec<[usize; 8]> {
+        let mut found = Vec::new();
+        for body in &self.bodies {
+            let nodes = body.offset..body.offset + body.solid.node_count();
+            let Some(own) = x.get(nodes) else { continue };
+            for index in body.solid.inverted(own) {
+                if let Some(element) = body.solid.elements().get(index) {
+                    found.push(element.nodes.map(|node| node + body.offset));
+                }
+            }
+        }
+        found
+    }
+
     /// Round SOLVE3's consistency diagnostic
     /// ([`super::consistency`]): each part of the system (each body's
     /// bricks, then each term, in the order [`Self::evaluate`] adds them)

@@ -1160,6 +1160,26 @@ impl Solid {
             })
     }
 
+    /// The bricks that are inside out in shape `x`, which must have a place
+    /// for every node.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn inverted(&self, x: &[Vector3<f64>]) -> Vec<usize> {
+        if x.len() != self.reference.len() {
+            return Vec::new();
+        }
+        self.elements
+            .iter()
+            .zip(&self.bricks)
+            .enumerate()
+            .filter(|(_, (element, brick))| {
+                brick
+                    .inversion(&element.nodes.map(|node| x[node]))
+                    .is_some()
+            })
+            .map(|(index, _)| index)
+            .collect()
+    }
+
     /// The response of brick `index` in shape `x`; with `with_hessian`, its
     /// stiffness as `curvature` asks (for [`Curvature::Positive`], with its
     /// negative curvature removed). The inputs must have passed
