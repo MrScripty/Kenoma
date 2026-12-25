@@ -1,0 +1,115 @@
+# The ligaments, pulleys and tendon sheaths of the hand as bodies to look at (2026-12-25): what
+# models/arm/ligaments/hand-spec.toml and tools/meshes/hand_ligaments.py rest on.
+# Format: see reference/sources/README.md. Already registered and used here:
+# iruretagoiena2024a2us, gnanasekaran2018morph (hand-h2l.toml), zouzias2011 (hand-h2q.toml),
+# dy2013a, aguiar2006, azad2022 (tendon-sheaths.toml), massaki2013 (wrist-forearm-joints.toml), gray1918.
+
+[so2026pulley]
+citation = "So YI, Lee HI, Song WC, Kim YS (2026). An anatomical study to ensure precise percutaneous release of the annular pulley in the trigger finger. Clinics in Orthopedic Surgery 18(2):329."
+doi = "10.4055/cios25123"
+url = "https://doi.org/10.4055/cios25123"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY-NC 4.0"
+licence_class = "non-commercial"
+notes = "39 hands (19 of men, 20 of women; 13 embalmed, 26 fresh; mean 80 years). Table 1, index to little: A1 7.4, 7.2, 6.95 and 5.9 mm, the gap from A1 to A2 3.5, 3.65, 3.15 and 3.45, A2 15.5, 18.65, 17.3 and 12.15. Values summarised, no table copied. Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml); nothing in the simulation rests on it."
+
+[delasheras2024]
+citation = "De Las Heras J, Simón de Blas C, Salaberri GJ, Krompas I, Olewnik L, Quinones S, García-Elías M, Sanudo JR, Aragonés P (2024). What is new in flexor tendon pulleys and the gaps between them in triphalangeal fingers of the hand? Journal of Anatomy 245(1):12-26."
+doi = "10.1111/joa.14031"
+url = "https://doi.org/10.1111/joa.14031"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "192 fingers of 48 fresh hands (26 of women, 22 of men): how often each of the eight pulleys was there, their lengths and the gaps between them, by finger (Tables 1 and 2). A1, A2 and A4 were in every finger; A5 in 51.5 %, C2 in 13.5 %. Table 1 prints 31.19 mm for A5 in the ring finger, a misprint: its own average over the fingers, 2.75, makes it 3.2. Values pooled with others', no table copied. Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml); nothing in the simulation rests on it."
+
+[dinc2021]
+citation = "Dinç U, Şengezer E, Beger O, Yılmaz MŞ, Kurtoğlu Olgunus Z (2021). Morphological features of the chiasma tendinum and its relation with surface landmarks and pulleys: a cadaveric study. Surgical and Radiologic Anatomy 43(10):1623-1633."
+doi = "10.1007/s00276-021-02783-w"
+url = "https://doi.org/10.1007/s00276-021-02783-w"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "80 fingers of 20 embalmed hands of 10 bodies (6 men, 4 women): lengths and thicknesses of the pulleys and the distance of their edges from the fingertip, by finger (Table 1), some as medians; also the chiasma of the superficial flexor and the width and thickness of its slips. A2 was shorter in the women's hands (17.2 against 20.1 mm). Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml); nothing in the simulation rests on it."
+
+[altman2020]
+citation = "Altman PR, Fisher MWA, Goyal KS (2020). Zone 2 flexor tendon repair location and risk of catching on the A2 pulley. The Journal of Hand Surgery 45(8):775.e1-775.e7."
+doi = "10.1016/j.jhsa.2020.01.004"
+url = "https://doi.org/10.1016/j.jhsa.2020.01.004"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only; on the gap list until the full text is read. 20 fingers of 5 fresh-frozen hands (sex not in the abstract): from A2's far edge to A4's near edge 23.0 (3.3) mm; A2 16.2 (3.5) mm long; excursion past A2 24.6 (3.2) mm for the deep and 16.9 (3.1) for the superficial flexor. Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml); nothing in the simulation rests on it. Checked against dinc2021's distances from the fingertip, which put A4 0.2 to 2.2 mm further on."
+
+[katzman1998]
+citation = "Katzman BM, Klein DM, Garven TC, Caligiuri DA, Kung J, Collins ED (1998). Anatomy and histology of the A5 pulley. The Journal of Hand Surgery 23(4):653-657."
+doi = "10.1016/s0363-5023(98)80051-8"
+url = "https://doi.org/10.1016/s0363-5023(98)80051-8"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only; on the gap list until the full text is read. 31 A5 pulleys in 32 fingers: 3.8 mm long, 8.9 mm wide, the far edge before the end joint and 7.7 mm from the deep flexor's insertion. A check on where A5 is drawn, not an input."
+
+[kamaci2026]
+citation = "Kamacı GK, Demir Y, Okur G, Ceylan H, Çetintürk H, Artuç ŞE, Ekinci U, Güzelküçük Ü, Aydemir K (2026). Comparison of ultrasonographic features among healthy individuals and patients with trigger finger. Journal of Clinical Ultrasound 54(2):354-359."
+doi = "10.1002/jcu.70080"
+url = "https://doi.org/10.1002/jcu.70080"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only; on the gap list until the full text is read. 30 healthy people (sex not in the abstract): the A1 pulley 0.40 (0.09) mm thick by ultrasound, the flexor tendon 3.21 (0.64). Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml); nothing in the simulation rests on it."
+
+[carlson2012]
+citation = "Carlson MG, Warner KK, Meyers KN, Hearns KA, Kok PL (2012). Anatomy of the thumb metacarpophalangeal ulnar and radial collateral ligaments. The Journal of Hand Surgery 37(10):2021-2026."
+doi = "10.1016/j.jhsa.2012.06.024"
+url = "https://doi.org/10.1016/j.jhsa.2012.06.024"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only; on the gap list until the full text is read. 18 ulnar and 18 radial ligaments of fresh-frozen thumbs (sex not in the abstract). Ulnar: origin 4.2 mm from the back and 5.3 from the joint, insertion 2.8 from the palmar side and 3.4 from the joint. Radial: 3.5 and 3.3, 2.8 and 2.6. Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml); nothing in the simulation rests on it."
+
+[loubert2007]
+citation = "Loubert PV, Masterson TJ, Schroeder MS, Mazza AM (2007). Proximity of collateral ligament origin to the axis of rotation of the proximal interphalangeal joint of the finger. Journal of Orthopaedic & Sports Physical Therapy 37(4):179-185."
+doi = "10.2519/jospt.2007.2476"
+url = "https://doi.org/10.2519/jospt.2007.2476"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only; on the gap list until the full text is read. 30 ligaments of 16 fingers of 5 embalmed right hands (sex not in the abstract): they arise 0.02 mm beyond and 0.24 mm palmar to the joint's axis, 90 % within 1 mm of it. Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml); nothing in the simulation rests on it."
+
+[hirschmann2014]
+citation = "Hirschmann A, Sutter R, Schweizer A, Pfirrmann CWA (2014). MRI of the thumb: anatomy and spectrum of findings in asymptomatic volunteers. American Journal of Roentgenology 202(4):819-827."
+doi = "10.2214/ajr.13.11397"
+url = "https://doi.org/10.2214/ajr.13.11397"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only; on the gap list until the full text is read. 34 volunteers without complaints (33.9 (9.2) years; sex not in the abstract): at the thumb's knuckle the ulnar ligament is typically less than 3 mm thick and the radial less than 2; all four pulleys were seen in everyone. Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml); nothing in the simulation rests on it."
+
+[lutter2023]
+citation = "Lutter C, Kuerten S, Geppert C, Mittelmeier W, Klinder A, Söder S, Römer F, Uder M, Janka R, Bayer T (2023). Dynamic study of the finger interphalangeal joint volar plate: motion analysis with magnetic resonance cinematography and histologic comparison. Skeletal Radiology 52(8):1493-1501."
+doi = "10.1007/s00256-023-04288-6"
+url = "https://doi.org/10.1007/s00256-023-04288-6"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY 4.0"
+licence_class = "open"
+notes = "The size and movement of the palmar plate of the middle joint, by MRI and histology (tables read). Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml); nothing in the simulation rests on it."
+
+[phillips1995]
+citation = "Phillips CS, Falender R, Mass DP (1995). The flexor synovial sheath anatomy of the little finger: a macroscopic study. The Journal of Hand Surgery 20(4):636-641."
+doi = "10.1016/s0363-5023(05)80282-5"
+url = "https://doi.org/10.1016/s0363-5023(05)80282-5"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Abstract only; on the gap list until the full text is read. 60 hands filled with dye: the little finger's sheath ran on into the ulnar bursa in only 19; in 27 it ended at the palmar aponeurosis pulley and in 14 at A1's near edge, against the 80 % that the textbooks give. Used for the hand's ligaments and pulleys as bodies to look at (models/arm/ligaments/hand-spec.toml); nothing in the simulation rests on it."

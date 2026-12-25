@@ -1,0 +1,202 @@
+# The fingers' pulleys, tendon sheaths, collateral ligaments and palmar
+# plates, and the cross ligament of the palm: drawings for the dissection
+# view. No calculation reads the result.
+#
+# `tools/meshes/hand_ligaments.py` reads this file and the atlas's bones and
+# flexor tendons and writes `hand-ligaments.json`. The atlas has none of
+# these structures. Lengths are mm. What no study read gives a size for is
+# marked `chosen`, with its reason.
+
+[pulleys]
+page = 449
+text = "Opposite the middle of the proximal and second phalanges the bands (digital vaginal ligaments) are very strong, and the fibers are transverse; but opposite the joints they are much thinner, and consist of annular and cruciate ligamentous fibers."
+# Mean lengths along the finger: index, middle, ring, little. The tool pools
+# the studies by their number of hands. delasheras2024 prints 31.19 for A5 in
+# the ring finger; its own average over the fingers (2.75) makes that 3.2.
+# dinc2021 gives some values as medians.
+[[pulleys.lengths]]
+source = "delasheras2024"
+hands = 48
+a1 = [9.68, 9.49, 8.40, 7.26]
+a2 = [15.70, 19.07, 17.54, 11.45]
+c1 = [7.75, 8.28, 7.47, 7.80]
+a3 = [3.26, 3.34, 3.13, 3.12]
+a4 = [7.34, 8.46, 8.52, 7.33]
+a5 = [2.59, 2.65, 3.2, 2.52]
+gap = [2.93, 2.65, 2.42, 3.07]
+note = "Table 1 and 2, 192 fingers of 48 fresh hands, 26 of women and 22 of men"
+
+[[pulleys.lengths]]
+source = "so2026pulley"
+hands = 39
+a1 = [7.4, 7.2, 6.95, 5.9]
+a2 = [15.5, 18.65, 17.3, 12.15]
+gap = [3.5, 3.65, 3.15, 3.45]
+note = "Table 1, 156 fingers of 39 hands, 19 of men and 20 of women"
+
+[[pulleys.lengths]]
+source = "dinc2021"
+hands = 20
+a1 = [8.27, 9.49, 10.27, 7.19]
+a2 = [19.75, 22.09, 19.52, 15.18]
+c1 = [8.67, 9.38, 8.91, 7.74]
+a3 = [2.67, 3.01, 3.18, 2.87]
+a4 = [8.36, 8.80, 7.96, 6.75]
+note = "Table 1, 80 fingers of 20 embalmed hands, 12 of men and 8 of women"
+
+[pulleys.place]
+a2_end = { mm = 16.2, sd = 1.8, of = 39.5, source = "iruretagoiena2024a2us", note = "from A2's far edge to the far end of the proximal phalanx, whose own length was 39.5 mm; calliper, 36 fingers; used as a share of the bone's length" }
+a4_start = { mm = 23.0, sd = 3.3, source = "altman2020", note = "from A2's far edge to A4's near edge, 20 fingers; abstract; scaled by the length of the proximal phalanx" }
+a5_end = { mm = [8.68, 10.95, 10.55, 7.91], source = "dinc2021", note = "from A4's far edge to A5's, by their distances from the fingertip (Table 1)" }
+a5_check = { mm = 7.7, source = "katzman1998", note = "A5's far edge lies before the end joint and 7.7 mm before the insertion of the deep flexor, 31 pulleys; abstract" }
+# Checks: from the middle of A3, which lies on the middle joint, to A4's near
+# edge (dinc2021: the distances of both from the fingertip and A3's length).
+a4_from_joint_check = [8.4, 10.4, 9.8, 6.5]
+
+[pulleys.thickness]
+a2 = [0.47, 0.60, 0.43, 0.45]
+a4 = [0.40, 0.46, 0.45, 0.36]
+source = "dinc2021"
+note = "thickness of A2 0.47, 0.60, 0.43 and 0.45 mm and of A4 0.40, 0.46, 0.45 and 0.36 from the index to the little finger"
+others = { mm = 0.40, sd = 0.09, source = "kamaci2026", note = "thickness of the A1 pulley by ultrasound, 30 healthy people; abstract" }
+
+[pulleys.pattern]
+source = "delasheras2024"
+note = "of the eight pulleys only A1, A2 and A4 were in every finger; C1 was in 75.5 %, A3 in 90.1 %, A5 in 51.5 %, C3 in 39.6 % and C2 in 13.5 %; the commonest set was A1, A2, C1, A3 and A4"
+slip_mm = 2.0
+chosen = "C1 is drawn as two crossing slips 2 mm wide, from A2's far edge on; their width is a choice. C2 and C3 are not drawn, being absent in most fingers. A3 lies with its middle on the middle joint. A1, C1, A3 and A5 have the thickness measured for A1."
+
+[thumb_pulleys]
+# Gnanasekaran et al. 2018, 55 thumbs: lengths, and the gaps between them in
+# the commonest pattern (type III, 30 thumbs).
+source = "gnanasekaran2018morph"
+a1_mm = 5.06
+av_mm = 5.38
+oblique_mm = 4.68
+a2_mm = 6.04
+a1_av_mm = 3.89
+av_oblique_mm = 2.97
+oblique_a2_mm = 4.93
+chosen = "A1 is laid across the knuckle joint with its middle on the joint's palmar plate; the others follow by the measured gaps. The oblique pulley slants from the ulnar side near the hand to the radial side by 45 degrees."
+
+[collaterals]
+page = 333
+text = "The collateral ligaments are strong, rounded cords, placed on the sides of the joints; each is attached by one extremity to the posterior tubercle and adjacent depression on the side of the head of the metacarpal bone, and by the other to the contiguous extremity of the phalanx."
+# Dy et al. 2013: radial collateral ligament of the index's knuckle, 17
+# fresh-frozen fingers. Centres of the two attachments.
+knuckle = { source = "dy2013a", origin_dorsal = 5.4, origin_volar = 8.0, origin_joint = 10.3, origin_size = [5.8, 6.4], insertion_dorsal = 6.8, insertion_volar = 5.7, insertion_joint = 4.4, insertion_size = [5.0, 5.7], note = "centre of the attachment on the metacarpal 5.4 ± 1.1 mm from its dorsal and 8.0 ± 2.2 from its palmar border and 10.3 ± 3.2 from the joint's surface, 5.8 by 6.4 mm; on the phalanx 6.8 ± 1.4, 5.7 ± 0.9 and 4.4 ± 0.8, 5.0 by 5.7 mm; index finger's radial side, 17 fingers; abstract" }
+# Carlson et al. 2012: thumb, 18 of each, centres from the dorsal or volar
+# face of the bone and from the joint's surface.
+thumb = { source = "carlson2012", ulnar = { origin_dorsal = 4.2, origin_joint = 5.3, insertion_volar = 2.8, insertion_joint = 3.4 }, radial = { origin_dorsal = 3.5, origin_joint = 3.3, insertion_volar = 2.8, insertion_joint = 2.6 }, note = "centres of the attachments of the thumb's knuckle ligaments, 18 thumbs; abstract" }
+hinge = { source = "loubert2007", note = "the ligaments of the middle joint start at the joint's axis: on average 0.02 mm beyond it and 0.24 palmar of it, 30 ligaments of 16 fingers; abstract" }
+thickness = { mm = 1.5, source = "hirschmann2014", note = "less than 2 mm thick on the radial side of the thumb's knuckle and less than 3 on the ulnar, 34 people by MRI; abstract" }
+chosen = "Both sides of every finger's knuckle take the index's radial measurements, scaled by the height of the bone's end. At the middle and end joints the far attachment lies as at the knuckle, scaled the same way, and the end joint's near one at its axis as at the middle joint. 1.5 mm is a choice within the measured bound."
+
+[plates]
+page = 332
+text = "The volar ligaments are thick, dense, fibrocartilaginous structures, placed upon the volar surfaces of the joints in the intervals between the collateral ligaments, to which they are connected; they are loosely united to the metacarpal bones, but are very firmly attached to the bases of the first phalanges."
+finger = { length = 7.0, thickness = 2.48, source = "lutter2023", note = "7.01 ± 0.58 mm long and 2.48 ± 0.48 thick at the middle joint held straight, 23 people by MRI" }
+thumb = { length = 8.65, width = 7.65, source = "zouzias2011", note = "the borders of the plate of the thumb's knuckle: 8.5 ± 1.3 and 8.8 ± 1.0 mm at the sides, 7.5 ± 1.0 and 7.8 ± 0.6 at the ends, 11 thumbs; abstract" }
+chosen = "The knuckles of the fingers take the thumb's length and the middle joint's thickness; the end joints take the middle joint's. The width is 0.7 of the bone's at the joint, which leaves room for the collateral ligaments. Where the tendon lies closer to the bone than the measured thickness, the plate is as thick as the space."
+
+[cross_ligament]
+page = 332
+text = "Their volar surfaces are intimately blended with the transverse metacarpal ligament, and present grooves for the passage of the Flexor tendons."
+thickness_mm = 1.5
+chosen = "No measurement of its size was found. It joins the sides of neighbouring palmar plates over their whole length, and is drawn 1.5 mm thick."
+
+[sheaths]
+page = 1335
+text = "The sheaths for the tendons of the other fingers are separated from the common sheath by an interval; they begin opposite the necks of the metacarpal bones and extend to the terminal phalanges."
+little = { source = "phillips1995", note = "the little finger's sheath was continuous with the palm's in 19 of 60 hands, ended before it in 41; it is drawn ending, like the others; abstract" }
+thickness_mm = 0.25
+clear_mm = 0.15
+chosen = "The sheath is drawn 0.25 mm thick and 0.15 mm off the tendons, so that it can be seen; its real walls are thinner films with fluid between them."
+
+[extensor_retinaculum]
+page = 458
+text = "The dorsal carpal ligament is a strong, fibrous band, extending obliquely downward and medialward across the back of the wrist. It is attached, medially, to the styloid process of the ulna and to the triangular and pisiform bones; laterally, to the lateral margin of the radius."
+radial = { before_mm = 23.9, beyond_mm = 5.8 }
+ulnar = { before_mm = 2.4, beyond_mm = 17.9 }
+extent = { source = "azad2022", note = "on the thumb's side from 23.9 ± 2.9 mm before to 5.8 ± 2.6 beyond the radius's styloid; on the other from 2.4 ± 1.4 before to 17.9 ± 2.6 beyond the ulna's, 12 embalmed wrists; abstract" }
+thickness = { mm = 1.67, source = "massaki2013", note = "1.67 mm thick with the wrist straight, 10 fresh limbs by MRI; abstract" }
+check = { source = "massaki2013", note = "the same study gives a width of only 13.56 mm, against 20 to 30 in the dissection used here: the band has no sharp edges, being a thickening of the fascia" }
+smooth_mm = 1.5
+edge_mm = 6.0
+chosen = "It is a string pulled tight over the extensors in their sheaths from the radius to the bones of the little finger's side, its edges straight between the measured ends; past the styloid the radius's edge as it is 6 mm before its tip is carried straight on, and on the other side its end runs from the ulna's edge to the triquetral bone's. Its further tie to the pisiform is not drawn. The walls between its six compartments are not drawn."
+
+[wrist_sheaths]
+page = 460
+text = "The sheaths lining these compartments extend from above the dorsal carpal ligament; those for the tendons of Abductor pollicis longus, Extensor brevis pollicis, Extensores carpi radialis, and Extensor carpi ulnaris stop immediately proximal to the bases of the metacarpal bones, while the sheaths for Extensor communis digitorum, Extensor indicis proprius, and Extensor digiti quinti proprius are prolonged to the junction of the proximal and intermediate thirds of the metacarpus."
+above_band_mm = 5.0
+before_base_mm = 2.0
+chosen = "How far the sheaths reach above the band was found in no study: they start 5 mm above it. The long thumb extensor's, whose end is not described, stops at the base of the index's metacarpal. All are drawn 0.25 mm thick and 0.15 mm off the tendons, so that they can be seen."
+
+[[wrist_sheaths.extensors]]
+key = "1"
+name = "Extensor sheath 1: long abductor and short extensor of the thumb"
+tendons = ["abductor pollicis longus", "extensor pollicis brevis"]
+to = "base"
+metacarpal = "first metacarpal"
+rides_on = "radius"
+reach_mm = 14
+
+[[wrist_sheaths.extensors]]
+key = "2"
+name = "Extensor sheath 2: radial wrist extensors"
+tendons = ["extensor carpi radialis longus", "extensor carpi radialis brevis"]
+to = "base"
+metacarpal = "second metacarpal"
+rides_on = "radius"
+reach_mm = 16
+
+[[wrist_sheaths.extensors]]
+key = "3"
+name = "Extensor sheath 3: long extensor of the thumb"
+tendons = ["extensor pollicis longus"]
+to = "base"
+metacarpal = "second metacarpal"
+rides_on = "radius"
+reach_mm = 9
+
+[[wrist_sheaths.extensors]]
+key = "4"
+name = "Extensor sheath 4: extensors of the fingers and the index"
+tendons = ["extensor digitorum", "extensor indicis"]
+to = "third"
+metacarpal = "third metacarpal"
+rides_on = "radius"
+reach_mm = 40
+
+[[wrist_sheaths.extensors]]
+key = "5"
+name = "Extensor sheath 5: extensor of the little finger"
+tendons = ["extensor digiti minimi"]
+to = "third"
+metacarpal = "fifth metacarpal"
+rides_on = "radius"
+reach_mm = 9
+
+[[wrist_sheaths.extensors]]
+key = "6"
+name = "Extensor sheath 6: ulnar wrist extensor"
+tendons = ["extensor carpi ulnaris: humeral head", "extensor carpi ulnaris: ulnar head"]
+to = "base"
+metacarpal = "fifth metacarpal"
+rides_on = "ulna"
+reach_mm = 12
+
+[wrist_sheaths.flexors]
+page = 1335
+text = "The common sheath for the Flexores digitorum reaches about 3.5 to 4 cm above the upper edge of the transverse carpal ligament and extends on the palm of the hand to about the level of the centers of the metacarpal bones."
+above_mm = 32.5
+tendons = ["flexor digitorum profundus", "flexor digitorum superficialis: humero-ulnar head", "flexor digitorum superficialis: radial head"]
+joins = { source = "aguiar2006", note = "the thumb's sheath ran on into the radial bursa in 10 of 10 hands and the little finger's into the ulnar bursa in 8 of 10; the two bursae communicated in all; abstract" }
+chosen = "The same book says about 2.5 cm on its page 455: it is drawn 3.25 cm above, the middle of the two. It is drawn round all its tendons as one bag, and ends before the little finger's sheath, as in most of the 60 hands of phillips1995."
+
+[wrist_sheaths.thumb_flexor]
+page = 1335
+text = "The sheath for Flexor pollicis longus extends from about 3 cm. above the upper edge of the transverse carpal ligament to the terminal phalanx of the thumb."
+above_mm = 27.5
+tendons = ["flexor pollicis longus"]
+chosen = "The same book says about 2.5 cm on its page 455: it is drawn 2.75 cm above, the middle of the two."

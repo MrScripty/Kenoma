@@ -8,7 +8,7 @@
 //! hardly at all where it is thin (its tendons), growing thicker as it
 //! shortens so that its volume stays. Each slice across it turns as one piece
 //! with the line, which is eased round a corner tighter than the muscle is
-//! thick, and where it is attached to a bone it goes with the bone.
+//! thick there, and where it is attached to a bone it goes with the bone.
 //! Everything else is carried by what it lies on: ligaments and the other muscles by the bones they join, and
 //! vessels, nerves, fat, fascia and skin by the muscles and bones under
 //! them, over which the fascia, fat and skin are then laid ([`super::drape`]).
@@ -137,8 +137,8 @@ enum Carried {
     /// to the second. A point is turned about the ball's middle that much of
     /// the way, and lies on them if that would take it inside.
     Round([usize; 2], Arc<[Ball; 2]>, Vec<f32>),
-    /// A muscle's line, and for each point the bone it is attached to and
-    /// how firmly (0 to 1).
+    /// The lines of a muscle, or of the tendons in a sheath, and for each
+    /// point the bone it is attached to and how firmly (0 to 1).
     Line(Shares, Vec<(u8, f32)>),
     /// The muscles and bones under it.
     Under(Shares),
@@ -164,9 +164,10 @@ struct Line {
     muscle: usize,
     samples: Range<usize>,
     step: f32,
-    /// How many times it is eased: a muscle's bulk does not follow a corner
-    /// tighter than the muscle is thick.
-    ease: usize,
+    /// How many times it is eased, and how much each time at each place: a
+    /// muscle's bulk does not follow a corner tighter than the muscle is
+    /// thick there, but its tendon does.
+    ease: (usize, Vec<f32>),
     /// The bodies its ends are attached to.
     ends: [usize; 2],
 }
@@ -557,7 +558,7 @@ impl Motion {
                 muscle,
                 samples: start..samples.len(),
                 step,
-                ease: 0,
+                ease: (0, Vec::new()),
                 ends: [path.first(), path.last()].map(|point| {
                     let link = point.map(|p| p.link);
                     let body = arm.bodies.iter().rposition(|b| Some(b.link) == link);
@@ -609,7 +610,13 @@ impl Motion {
                 let line = &mut lines[*line];
                 let slices = &mut samples[line.samples.clone()];
                 let thickest = slices.iter().map(|s| s.thickness).fold(0.0, f32::max);
-                line.ease = (2.0 * thickest / (line.step * line.step)).round() as usize;
+                line.ease = (
+                    (2.0 * thickest / (line.step * line.step)).round() as usize,
+                    slices
+                        .iter()
+                        .map(|s| s.thickness / thickest.max(f32::MIN_POSITIVE))
+                        .collect(),
+                );
                 // The flesh beyond an end cannot shorten with the line, so
                 // the line gives way less and less towards that end.
                 let (first, last) = (slices[0], slices[slices.len() - 1]);
@@ -623,7 +630,7 @@ impl Motion {
                     slice.yields = slice.thickness * from(k, over[0]).min(from(whole - k, over[1]));
                 }
                 let mut places: Vec<Vec3> = slices.iter().map(|s| s.at).collect();
-                ease(&mut places, line.ease);
+                ease(&mut places, &line.ease);
                 for (k, slice) in slices.iter_mut().enumerate() {
                     slice.at = places[k];
                     slice.along = heading(&places, k).unwrap_or(slice.along);
@@ -680,10 +687,24 @@ impl Motion {
                 };
             }
             if let Some(joins) = &structure.joins {
+                if !joins.wraps.is_empty() {
+                    // A sheath goes as its tendons do.
+                    let held = structures.iter().zip(&lines_of);
+                    let numbers: Vec<usize> = held
+                        .filter(|(tendon, _)| joins.wraps.contains(&tendon.id))
+                        .flat_map(|(_, of)| of.iter().flat_map(|l| lines[*l].samples.clone()))
+                        .collect();
+                    let free = vec![(0, 0.0); structure.positions.len()];
+                    return Carried::Line(on_line(structure, &samples, &numbers), free);
+                }
                 let on = |name: &String| arm.bodies.iter().rposition(|b| &b.name == name);
                 return match [&joins.bones[0], &joins.bones[1]].map(on) {
                     [Some(one), Some(other)] if other == humerus => {
                         Carried::Round([one, other], Arc::clone(&balls), joins.along.clone())
+                    }
+                    // A band across a joint, not from bone to bone.
+                    [Some(one), Some(other)] if one != other && joins.along.is_empty() => {
+                        Carried::Bodies(by(&[ulna, one, other]))
                     }
                     [Some(one), Some(other)] if one != other => {
                         let shared = joins.along.iter().map(|&far| {
@@ -937,7 +958,7 @@ impl Motion {
             let rest = line.step * (thickness.len() - 1) as f32;
             let stretched = stretch(&thickness, line.step, length(&points) - rest);
             let mut places = along(&points, stretched.iter().map(|s| s.0));
-            ease(&mut places, line.ease);
+            ease(&mut places, &line.ease);
             let slices = &self.samples[line.samples.clone()];
             let mut turns: Vec<Vec4> = slices
                 .iter()
@@ -947,7 +968,7 @@ impl Motion {
                 let sign = 1.0_f32.copysign(turns[k].dot(turns[k - 1]));
                 turns[k] *= sign;
             }
-            ease(&mut turns, line.ease);
+            ease(&mut turns, &line.ease);
             for (k, (slice, (_, longer))) in slices.iter().zip(&stretched).enumerate() {
                 // Turned with the bones, then as little more as lays the
                 // slice square to the line again.
@@ -1157,19 +1178,20 @@ fn heading(places: &[Vec3], k: usize) -> Option<Vec3> {
     (after - places[k.saturating_sub(1)]).try_normalize()
 }
 
-/// Rounds the corners of a row of evenly spaced values, `times` over. The
-/// ends stay.
-fn ease<T>(row: &mut [T], times: usize)
+/// Rounds the corners of a row of evenly spaced values, `times` over, each
+/// value by its own rate (0 to 1). The ends stay.
+fn ease<T>(row: &mut [T], (times, rates): &(usize, Vec<f32>))
 where
     T: Copy + std::ops::Add<Output = T> + std::ops::Mul<f32, Output = T>,
 {
-    for _ in 0..times {
+    for _ in 0..*times {
         let Some(mut before) = row.first().copied() else {
             return;
         };
         for k in 1..row.len().saturating_sub(1) {
             let now = row[k];
-            row[k] = (before + row[k + 1]) * 0.25 + now * 0.5;
+            let rate = 0.5 * rates[k];
+            row[k] = (before + row[k + 1]) * (0.5 * rate) + now * (1.0 - rate);
             before = now;
         }
     }

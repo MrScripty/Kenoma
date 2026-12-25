@@ -95,10 +95,12 @@ fn everything_the_project_has_is_in_the_catalogue() -> TestResult {
             .ok_or("no nerve branches")?
             .len();
     }
-    expected += read("arm/ligaments/shoulder-ligaments.json")?["bodies"]
-        .as_array()
-        .ok_or("no ligaments of the shoulder")?
-        .len();
+    for file in ["shoulder", "hand"] {
+        expected += read(&format!("arm/ligaments/{file}-ligaments.json"))?["bodies"]
+            .as_array()
+            .ok_or("no ligaments of the shoulder or hand")?
+            .len();
+    }
     expected += 6; // the skin, the fat and the deep fascia of models/arm/volume
     assert_eq!(catalogue.structures.len(), expected);
 
@@ -1136,7 +1138,7 @@ fn the_shoulders_ligaments_join_their_bones_and_go_with_them() -> TestResult {
     };
     let mut seen = 0;
     for (index, body) in structures.iter().enumerate() {
-        let Some(joins) = &body.joins else {
+        let Some(joins) = body.joins.as_ref().filter(|j| j.bones[1] != "hand") else {
             continue;
         };
         seen += 1;
@@ -1259,4 +1261,100 @@ fn holds(structure: &Structure, at: glam::Vec3) -> bool {
         })
         .sum();
     turns.abs() > 2.0 * std::f32::consts::PI
+}
+
+#[test]
+fn tendons_stay_in_their_sheaths_when_the_wrist_bends() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let structures = &catalogue.structures;
+    let motion = Motion::of(structures, &catalogue.axis)?;
+    let mut seen = 0;
+    for (index, sheath) in structures.iter().enumerate() {
+        let Some(joins) = sheath.joins.as_ref().filter(|j| !j.wraps.is_empty()) else {
+            continue;
+        };
+        seen += 1;
+        let tendons: Vec<usize> = (0..structures.len())
+            .filter(|&k| joins.wraps.contains(&structures[k].id))
+            .collect();
+        assert_eq!(tendons.len(), joins.wraps.len(), "{}", sheath.name);
+        for bent in [0.0, 60.0, -60.0] {
+            let pose = motion.pose(&angles(&motion, &[("wrist_flexion", bent)])?)?;
+            let mut held = structures[index].clone();
+            held.positions = motion.surfaces(&[index], Some(&pose)).remove(0);
+            let (mut inside, mut all, mut most) = (0, 0, 0.0_f32);
+            for &tendon in &tendons {
+                let moved = motion.surfaces(&[tendon], Some(&pose)).remove(0);
+                for (was, is) in structures[tendon].positions.iter().zip(&moved) {
+                    // Those well inside it, from end to end, in the atlas's pose.
+                    if off_surface(&sheath.positions, &sheath.triangles, (*was).into()) > 0.0015 {
+                        continue;
+                    }
+                    all += 1;
+                    let off = off_surface(&held.positions, &held.triangles, (*is).into());
+                    most = most.max(off);
+                    inside += usize::from(off < 0.003);
+                }
+            }
+            report(&format!(
+                "{}: wrist at {bent}: {inside} of {all} places on its tendons within 3 mm of it, \
+                 {:.1} mm at most",
+                sheath.name,
+                1e3 * most
+            ));
+            // The model leads the long abductor and the short extensor of the
+            // thumb apart when the wrist bends (issue I63).
+            if bent == 0.0 || sheath.id != "extensor_sheath_1" {
+                assert!(inside * 100 >= all * 97, "{} at {bent}", sheath.name);
+            }
+        }
+    }
+    assert_eq!(seen, 8);
+    Ok(())
+}
+
+#[test]
+fn the_hands_ligaments_and_pulleys_lie_on_its_bones() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let structures = &catalogue.structures;
+    let bones: Vec<&Structure> = structures
+        .iter()
+        .filter(|s| s.system == System::Bone && s.region == Region::Hand)
+        .collect();
+    assert!(bones.len() >= 27, "{} bones of the hand", bones.len());
+    let (mut seen, mut worst) = (0, (0.0_f32, ""));
+    for body in structures.iter().filter(|s| {
+        let joins = s.joins.as_ref();
+        joins.is_some_and(|j| j.bones.iter().all(|b| b == "hand"))
+    }) {
+        seen += 1;
+        assert_eq!(body.region, Region::Hand, "{}", body.name);
+        assert!(body.volume().is_some_and(|v| v > 1e-10), "{}", body.name);
+        assert!(!body.provenance.is_empty(), "{}", body.name);
+        let mut nearest = f32::INFINITY;
+        for bone in &bones {
+            let apart = (0..3)
+                .any(|k| body.low[k] > bone.high[k] + 0.003 || body.high[k] < bone.low[k] - 0.003);
+            if apart {
+                continue;
+            }
+            for &p in &body.positions {
+                let off = off_surface(&bone.positions, &bone.triangles, p.into());
+                nearest = nearest.min(off);
+                if off > worst.0 && holds(bone, p.into()) {
+                    worst = (off, &body.name);
+                }
+            }
+        }
+        // Every one lies on a bone, or on a palmar plate that does.
+        assert!(nearest < 0.003, "{} is {nearest} m off", body.name);
+    }
+    report(&format!(
+        "{seen} bodies; {:.2} mm in bone at most, {}",
+        1e3 * worst.0,
+        worst.1
+    ));
+    assert_eq!(seen, 77);
+    assert!(worst.0 < 0.001, "{worst:?}");
+    Ok(())
 }

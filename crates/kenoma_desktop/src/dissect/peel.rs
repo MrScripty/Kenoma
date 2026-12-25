@@ -24,7 +24,7 @@ const AXES: u32 = 16;
 /// Most threads used at once.
 const MOST_THREADS: usize = 8;
 /// Most structures a [`Set`] can hold.
-pub const MOST: usize = 256;
+pub const MOST: usize = 512;
 
 /// A set of structures.
 type Set = [u64; MOST / 64];

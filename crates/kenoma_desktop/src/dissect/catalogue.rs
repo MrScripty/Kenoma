@@ -104,13 +104,15 @@ pub enum System {
     Vein,
     Artery,
     Nerve,
+    /// The slippery tunnels that tendons run in.
+    Sheath,
     Ligament,
     Cartilage,
     Bone,
 }
 
 impl System {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::Skin,
         Self::Fat,
         Self::Fascia,
@@ -118,6 +120,7 @@ impl System {
         Self::Vein,
         Self::Artery,
         Self::Nerve,
+        Self::Sheath,
         Self::Ligament,
         Self::Cartilage,
         Self::Bone,
@@ -132,6 +135,7 @@ impl System {
             Self::Vein => "Veins",
             Self::Artery => "Arteries",
             Self::Nerve => "Nerves",
+            Self::Sheath => "Tendon sheaths",
             Self::Ligament => "Ligaments, capsule and membranes",
             Self::Cartilage => "Cartilage",
             Self::Bone => "Bones",
@@ -358,8 +362,8 @@ struct Index {
     joined: Vec<Joined>,
 }
 
-/// A ligament, or the capsule or labrum, of
-/// `models/arm/ligaments/shoulder-ligaments.json`.
+/// A ligament, pulley, sheath, capsule or labrum of
+/// `models/arm/ligaments/shoulder-ligaments.json` or `hand-ligaments.json`.
 #[derive(Deserialize)]
 struct Joined {
     id: String,
@@ -368,9 +372,24 @@ struct Joined {
     points_mm: Vec<[f64; 3]>,
     triangles: Vec<[u32; 3]>,
     /// How far along its strand each point is, from the first bone (0) to
-    /// the second (1); empty if both are the same bone.
+    /// the second (1); empty if both are the same bone, or if it lies across
+    /// a joint and does not go from the one to the other.
     along: Vec<f32>,
+    /// Absent for a ligament of the shoulder.
+    #[serde(default)]
+    kind: JoinedKind,
+    /// The surfaces of the tendons that a sheath crossing the wrist holds.
+    #[serde(default)]
+    wraps: Vec<String>,
     provenance: Vec<Provenance>,
+}
+
+#[derive(Clone, Copy, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+enum JoinedKind {
+    #[default]
+    Ligament,
+    Sheath,
 }
 
 /// The bodies of the model that a ligament goes from and to.
@@ -378,8 +397,12 @@ struct Joined {
 pub struct Joins {
     pub bones: [String; 2],
     /// How far each of its points is from the first (0) to the second (1);
-    /// empty if both are the same bone.
+    /// empty if both are the same bone, or if it lies across a joint and does
+    /// not go from the one to the other.
     pub along: Vec<f32>,
+    /// The tendons that a sheath goes with, by their surfaces; empty for
+    /// what goes with bones.
+    pub wraps: Vec<String>,
 }
 
 /// A nerve of `branches.json` or `shoulder-nerves.json` in
@@ -800,7 +823,7 @@ impl Catalogue {
         let mut structures = Self::atlas(&arm, &index)?;
         Self::seat_veins(&arm, &voxels, &mut structures)?;
         structures.extend(Self::ligaments()?);
-        structures.extend(Self::shoulder(&index));
+        structures.extend(Self::joined(&index));
         structures.extend(Self::cartilage()?);
         structures.extend(Self::branches(&index));
         structures.extend(Self::coverings(&voxels)?);
@@ -1008,13 +1031,15 @@ impl Catalogue {
         }
     }
 
-    /// The shoulder's ligaments, capsule and labrum, which the model does not
-    /// carry.
-    fn shoulder(index: &Index) -> impl Iterator<Item = Structure> + '_ {
+    /// The ligaments, capsule and labrum of the shoulder and the ligaments,
+    /// pulleys and sheaths of the hand, which the model does not carry.
+    fn joined(index: &Index) -> impl Iterator<Item = Structure> + '_ {
         index.joined.iter().map(|body| {
             let points = body.points_mm.iter().map(|&p| to_world(p)).collect();
             let system = if body.id == "glenoid_labrum" {
                 System::Cartilage
+            } else if body.kind == JoinedKind::Sheath {
+                System::Sheath
             } else {
                 System::Ligament
             };
@@ -1022,15 +1047,20 @@ impl Catalogue {
                 body.id.clone(),
                 body.name.clone(),
                 system,
-                Region::Shoulder,
-                "Drawn, not simulated: laid between the bones from published attachments and \
-                 dimensions; the atlas has no ligaments."
+                if body.bones[1] == "hand" {
+                    Region::Hand
+                } else {
+                    Region::Shoulder
+                },
+                "Drawn, not simulated: laid on the atlas's bones and tendons from published \
+                 attachments and dimensions; the atlas has none of its own."
                     .into(),
                 (points, body.triangles.clone()),
             );
             structure.joins = Some(Joins {
                 bones: body.bones.clone(),
                 along: body.along.clone(),
+                wraps: body.wraps.clone(),
             });
             structure.provenance.clone_from(&body.provenance);
             structure

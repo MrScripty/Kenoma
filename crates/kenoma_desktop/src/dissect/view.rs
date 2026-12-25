@@ -171,6 +171,7 @@ fn system_hex(palette: &Palette, system: System) -> u32 {
         System::Bone => palette.bone,
         System::Muscle => palette.muscle,
         System::Ligament => palette.ligament,
+        System::Sheath => palette.sheath,
         System::Cartilage => palette.cartilage,
         System::Nerve => palette.nerve,
         System::Artery => palette.artery,
@@ -1160,9 +1161,9 @@ impl Dissection {
         ui.add_space(8.0);
         ui.strong("Not here yet");
         ui.label(
-            "The skin, fat and fascia of the fingers and of the back; the ligaments of the hand \
-             and of the breastbone's end of the collar bone; the shoulder's and the hand's \
-             joint cartilage; bursae and tendon sheaths; the nerves' branches inside the muscles; the lymph vessels.",
+            "The skin, fat and fascia of the fingers and of the back; the ligaments of the \
+             wrist and of the breastbone's end of the collar bone; the shoulder's and the hand's \
+             joint cartilage; bursae; the nerves' branches inside the muscles; the lymph vessels.",
         );
         if !self.catalogue.unseen_muscles.is_empty() {
             ui.label(format!(

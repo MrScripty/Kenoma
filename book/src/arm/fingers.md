@@ -187,6 +187,41 @@ What it changes. On the cylinder, almost nothing: 340 N at best against 337, and
 - **Friction in the sheet.** The tendons' friction in their sheaths is built for the main paths of the flexors, as an option; in a fist, shortening, it takes 15.6 % off FDP's pull at the DIP. The hood's bands and a lumbrical's carrier tendon are frictionless.
 - **A living lumbrical.** Its net leverage at the knuckle is a model result, not checked.
 
+## The hand's pulleys, ligaments and sheaths, as bodies to look at
+
+The simulation holds the tendons with wraps and held points, and the finger joints with laws of resistance. The dissection view shows the parts themselves: 86 bodies laid on the atlas's bones and tendons from published attachments and sizes. They are **drawn, not simulated**, and carry no force.
+
+- **28 pulleys**: A1 to A5 and C1 of each finger, and the thumb's four.
+- **28 collateral ligaments**, on both sides of every joint of the digits, and **14 palmar plates** under them.
+- **3 cords** that tie the four fingers' knuckles together across the palm (the deep transverse metacarpal ligament).
+- **12 tendon sheaths**, one round the flexors of each digit, one round the finger flexors in the wrist and six over the back of it.
+- **1 band** over the back of the wrist, the extensor retinaculum. The band on its front was already in the atlas.
+
+**How a pulley is shaped.** Take a slice across the finger. There is a section of bone, and in front of it the section of the tendons in their sheath. Pull a string tight round both: it lies on the back of the bone, leaves it at the sides and passes over the tendons. The part that is off the bone is the pulley's section. Slices side by side, over the measured length, make the pulley. A sheath is the string round the tendons alone.
+
+**How long, and where.** Three studies measured the lengths, in 48, 39 and 20 hands: [De las Heras et al. 2024](../appendix/sources.md#delasheras2024), [So et al. 2026](../appendix/sources.md#so2026pulley) and [Dinç et al. 2021](../appendix/sources.md#dinc2021). The drawn length is their mean, weighted by hands: for the index's A2, 16.4 mm out of 15.7, 15.5 and 19.8. A2 is then placed by its far edge ([Iruretagoiena et al. 2024](../appendix/sources.md#iruretagoiena2024a2us)), and A4 by its distance from there ([Altman et al. 2020](../appendix/sources.md#altman2020), abstract).
+
+**What was kept back.** These readings were not used in the drawing, so they test it.
+
+| Reading | Measured | Drawn: index, middle, ring, little |
+| --- | --- | --- |
+| A1 lies over the knuckle | yes ([Kamacı et al. 2026](../appendix/sources.md#kamaci2026)) | it spans it in every finger, from 2.6 to 5.4 mm before to 3.2 to 4.2 mm beyond |
+| Middle joint to A4's near edge | 8.4, 10.4, 9.8, 6.5 mm ([Dinç et al. 2021](../appendix/sources.md#dinc2021)) | 7.5, 8.5, 7.6, 6.3 mm |
+| A5's far edge lies before the end joint | yes ([Katzman et al. 1998](../appendix/sources.md#katzman1998)) | 0.5 mm beyond, 0.6 before, 1.6 before, 0.3 beyond |
+| A5's far edge to the deep flexor's insertion | 7.7 mm (the same) | 0.8, 2.3, **8.3**, 4.6 mm |
+| A5's width across the finger | 8.9 mm (the same) | 4.9, 5.2, 7.3, 4.9 mm |
+| Width of the band over the wrist | 13.6 mm by MRI ([Massaki et al. 2013](../appendix/sources.md#massaki2013)), 20 to 30 by dissection ([Azad et al. 2022](../appendix/sources.md#azad2022), used) | 26 mm |
+
+- **The atlas's tendons end too soon.** In the index and middle finger the deep flexor stops 0.8 and 2.3 mm beyond A5 instead of 7.7, so little of the insertion is there to see.
+- **The palmar plates are too thin.** They are 2.5 mm thick at the middle joint ([Lutter et al. 2023](../appendix/sources.md#lutter2023)) and 0.5 to 1.1 mm as drawn, because the atlas leaves no more room between bone and tendon. The tendons were not moved to hide it.
+- **Pulleys differ between people.** Only A1, A2 and A4 were in every one of 192 fingers; A5 was in half and C2 in 14 %. C2 and C3 are therefore not drawn, and A3, A5 and C1 are.
+- **The books disagree about the little finger.** Textbooks say its sheath usually runs on into the palm's. In 60 hands filled with dye it did in 19 ([Phillips et al. 1995](../appendix/sources.md#phillips1995), abstract). It is drawn ending.
+- **The sheaths are drawn too thick**, 0.25 mm, so that they can be seen. How far they reach above the wrist's band was found in no study: 5 mm is a choice.
+
+**When the wrist bends.** A sheath goes with the lines of its own tendons, and at 60° either way they stay in it, with one exception. The model leads the two tendons of the first compartment, the thumb's long abductor and short extensor, apart by up to 10 mm, although one tunnel holds them both (issue I63). The drawing also showed a fault in the view itself. A muscle's line was rounded at corners by the thickness of the muscle's belly, all the way down its thin tendon, so that the tendons stood off the back of a wrist bent backwards and went into the bones of one bent forwards. Each place on a line is now rounded by its own thickness.
+
+**Not drawn:** the ligaments between the bones of the wrist; the hoods and bands of the extensors over the fingers; the walls between the six tunnels under the wrist's band; the short cords (vincula) that carry vessels to the flexors; and the hand's cartilage.
+
 ## Summary
 
 - Each finger has three joints, the MCP, PIP and DIP. Their centres come from three living hands' CT, and their ranges are the means of 390 hands.

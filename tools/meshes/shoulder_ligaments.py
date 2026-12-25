@@ -106,7 +106,11 @@ def thicken(grid, thickness, round_it=False):
     """A closed surface about a sheet: `thickness` along and across it. A sheet may close on itself."""
     along = np.gradient(grid, axis=0)
     across = np.roll(grid, -1, axis=1) - np.roll(grid, 1, axis=1) if round_it else np.gradient(grid, axis=1)
-    way = unit(np.cross(along, across))
+    way = np.cross(along, across)
+    size = np.linalg.norm(way, axis=-1, keepdims=True)
+    flat = size[..., 0] < 1e-9  # strands that meet in one point have no way out of their own: they take their row's
+    way = way / np.where(flat[..., None], 1.0, size)
+    way = np.where(flat[..., None], unit(way.sum(axis=1, keepdims=True) + 1e-12), way)
     half = 0.5 * thickness[..., None] * way
     n, m = grid.shape[:2]
     vertices = np.concatenate([(grid + half).reshape(-1, 3), (grid - half).reshape(-1, 3)])
