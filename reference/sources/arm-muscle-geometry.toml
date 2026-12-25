@@ -1022,3 +1022,28 @@ licence = "Apache 2.0"
 licence_class = "open"
 notes = "README does not say how muscles are represented or which meshes are included. No fibre or volumetric muscle data seen. R18e (2026-11-18, reports/r18e-hand.md section 6) read the READMEs (models/arm/README.md, README_hand.md) and the LICENSE in full: MyoHand is derived from MoBL-ARMS and 2nd-Hand; Apache 2.0. Owner, 2026-11-18 (records round R18): MyoHand and the ARMS hand model may be downloaded later as local-only check sources, git-ignored under local/, to compare our model against; their files and values copied from them are never included in the public dataset or committed. Not downloaded yet."
 
+[kong2022-brachialis]
+authors = "Kong K. H., Tham S.-L., Tay M. R. J., Lui W. L., Rajeswaran D. K., Kim J."
+title = "Ultrasound Assessment of Changes in Muscle Architecture of the Brachialis Muscle After Stroke: A Prospective Study"
+year = 2022
+venue = "Archives of Rehabilitation Research and Clinical Translation 4(3):100215"
+doi = "10.1016/j.arrct.2022.100215"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9482034/"
+read = "full"
+verified = "2026-12-24"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Full text read through Europe PMC. 50 adults within a month of a stroke (68 % men, 57.2 +/- 12.3 years), both arms, B-mode ultrasound, supine, elbow straight, 1 cm above the elbow crease. Pennation is the angle between the humeral surface and the clearest fascicle; fascicles longer than the image were extrapolated from thickness and angle. Unaffected brachialis at baseline: pennation 10.5 +/- 2.19 degrees, fascicle length 11.9 +/- 2.17 cm, thickness 2.07 +/- 0.33 cm (n = 50). One elbow angle only, relaxed only; values are not split by sex. Used for issue I60."
+
+[li2007-brachialis]
+authors = "Li L., Tong K. Y., Hu X."
+title = "The effect of poststroke impairments on brachialis muscle architecture as measured by ultrasound"
+year = 2007
+venue = "Archives of Physical Medicine and Rehabilitation 88(2):243-250"
+doi = "10.1016/j.apmr.2006.11.013"
+url = "https://doi.org/10.1016/j.apmr.2006.11.013"
+read = "abstract"
+verified = "2026-12-24"
+licence = "not stated (subscription)"
+licence_class = "closed"
+notes = "Abstract read through Europe PMC. Brachialis pennation and fascicle length by ultrasound in seven adults with hemiplegia after stroke (sexes not given in the abstract), both arms: at rest at nine elbow angles from 10 to 90 degrees, and at a fixed 90 degrees in isometric contractions from 20 to 100 % of maximum. In the unaffected arm, as the effort rose, pennation increased (P<.05) and fascicle length decreased (P<.01); at rest both pennation and fascicle length depended on the elbow angle, in both arms, which contradicts herbert1995's finding of no effect. The abstract gives no lengths and no percentage, so it shows that brachialis fascicles shorten at a held elbow, not by how much. Used for issue I50."

@@ -91,6 +91,26 @@ struct TissueSpec {
     /// on a bone its entry holds it to (`held_on`).
     #[serde(default)]
     slides: Vec<SlideSpec>,
+    /// Issue I51, each behind its option: a muscle's free tendon carried as
+    /// a line in place of cubes.
+    #[serde(default)]
+    free_tendons: Vec<FreeTendonSpec>,
+}
+
+/// Issue I51: a muscle whose body ends at its musculotendinous junction,
+/// its free tendon running on as a line to its insertion, behind an option.
+/// A tendon a few millimetres thick on 8 mm cubes, held over its footprint,
+/// is a clamped beam: it bends far less than the tendon does and pulls the
+/// muscle's line of action toward the joint. A line has no bending
+/// stiffness.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FreeTendonSpec {
+    option: String,
+    muscle: String,
+    from_insertion_mm: f64,
+    source: String,
+    note: String,
 }
 
 /// Tissue round 16: a muscle no longer held to a bone it lies on, behind an
@@ -1294,6 +1314,7 @@ fn build_from(
             || spec.fascia.iter().any(|f| &f.option == name)
             || spec.tendon_reaches.iter().any(|t| &t.option == name)
             || spec.slides.iter().any(|t| &t.option == name)
+            || spec.free_tendons.iter().any(|t| &t.option == name)
             || spec.septa.iter().any(|t| named(&t.option))
             || spec.footprints.iter().any(|f| named(&f.option))
             || name == tissue_overlap::EARLIER_STAGES_OPTION;
@@ -2623,6 +2644,63 @@ fn build_from(
         tendon.aponeurosis = Some(aponeurosis.definition()?);
     }
 
+    // Issue I51: free tendons carried as lines, behind their options. The
+    // surface is cut last, so that the overlaps, the sizes and the
+    // attachments are those of the whole surface.
+    let mut free_tendon_notes = Vec::new();
+    let free_tendons: Vec<&FreeTendonSpec> = spec
+        .free_tendons
+        .iter()
+        .filter(|entry| options.contains(&entry.option))
+        .collect();
+    if !free_tendons.is_empty() {
+        if source.is_volume() {
+            return Err(BuildError::Spec(
+                "a free tendon is cut from the atlas's surfaces; the volume's bodies share their \
+                 vertices with their neighbours"
+                    .into(),
+            ));
+        }
+        let assembled = biomech_arm::Arm::assemble_as_drawn(arm.clone(), Tendon::Rigid)
+            .map_err(|error| BuildError::Spec(format!("the arm for the free tendons: {error}")))?;
+        for entry in free_tendons {
+            let unknown = || {
+                BuildError::Spec(format!(
+                    "tissue-spec.toml: `{}` names {}, not a muscle",
+                    entry.option, entry.muscle
+                ))
+            };
+            let index = muscles
+                .iter()
+                .position(|m| m.name == entry.muscle)
+                .ok_or_else(unknown)?;
+            let whole = muscles.get(index).ok_or_else(unknown)?.clone();
+            let free = crate::tissue_forearm::TendonLineSpec {
+                from_insertion_mm: entry.from_insertion_mm,
+                source: entry.source.clone(),
+                note: entry.note.clone(),
+            };
+            let (body, note) =
+                crate::tissue_forearm::without_free_tendon(&assembled, arm, &whole, &free)?;
+            // Every other body tied to this one must be tied to what is left.
+            for other in &muscles {
+                for end in [&other.origin, &other.insertion] {
+                    let tied =
+                        matches!(&end.on, AttachedTo::Muscle { muscle } if muscle == &entry.muscle);
+                    if tied {
+                        crate::tissue_forearm::check_tied_end(
+                            &assembled, arm, &whole, other, end, &free,
+                        )?;
+                    }
+                }
+            }
+            if let Some(slot) = muscles.get_mut(index) {
+                *slot = body;
+            }
+            free_tendon_notes.push(note);
+        }
+    }
+
     // Tissue round 11: the brachial fascia over the free surfaces, behind
     // its option.
     let mut fascia_notes = Vec::new();
@@ -3050,6 +3128,13 @@ fn build_from(
     if !fascia_notes.is_empty() {
         report.push_str("\n## Tissue round 11: the brachial fascia\n\n");
         for note in &fascia_notes {
+            report.push_str(note);
+            report.push('\n');
+        }
+    }
+    if !free_tendon_notes.is_empty() {
+        report.push_str("\n## Issue I51: free tendons carried as lines\n\n");
+        for note in &free_tendon_notes {
             report.push_str(note);
             report.push('\n');
         }

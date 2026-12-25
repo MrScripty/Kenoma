@@ -8,6 +8,7 @@ pub mod forearm_variant;
 pub mod hand;
 pub mod lp;
 pub mod relaxed;
+pub mod shape;
 pub mod soft;
 pub mod solver;
 pub mod validity;

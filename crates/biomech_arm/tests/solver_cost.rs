@@ -352,6 +352,37 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
         let work = report_work(&work, "move");
         print_switching(&elbow);
         dump_elbow("moved", &elbow)?;
+        // The shape of brachialis against the humerus, read as the
+        // ultrasound of `herbert1995` read it (elbow at 90°: 9.0 ± 2.0°
+        // relaxed, 24.7 ± 2.4° at full effort, and thicker): with the arm's
+        // own activations, not a maximal effort's.
+        let shape_frame = common::shape::frame(&elbow.arm, &tissue, &elbow.bodies)?;
+        let print_shape = |label: &str, elbow: &TissueElbow| -> TestResult {
+            let index = elbow.bodies.body("brachialis").ok_or("no brachialis")?;
+            let [sagittal, whole] = common::shape::pennation(&shape_frame, &elbow.bodies, index)
+                .ok_or("no pennation")?;
+            let (rest, now) = common::shape::mean_fibre_angle(&shape_frame, &elbow.bodies, index)
+                .ok_or("no mean fibre")?;
+            let across = |direction| {
+                elbow
+                    .bodies
+                    .thickness(index, direction, (0.3, 0.7))
+                    .map_or(f64::NAN, |t| t * 1e3)
+            };
+            println!(
+                "shape {label}: brachialis's mean fibre to the humerus {:.1}° (reference {:.1}°); \
+                 mean size of the angle {:.1}° sagittal (reference {:.1}°), {:.1}° whole \
+                 mid-belly; {:.1} mm thick, {:.1} mm wide",
+                now.to_degrees(),
+                rest.to_degrees(),
+                sagittal.1.to_degrees(),
+                sagittal.0.to_degrees(),
+                whole.1.to_degrees(),
+                across(&shape_frame.anterior),
+                across(&shape_frame.lateral)
+            );
+            Ok(())
+        };
         // Tissue round T27: the bodies' moment and pulls there, and with
         // `SOLVER_SAMPLE_SCALES=S1,S2,…` again at the same angle with every
         // activation scaled by each factor in turn (the moment against
@@ -390,6 +421,7 @@ fn measure_the_curl_setup_and_its_first_steps() -> TestResult {
                 .collect();
             println!("fibres {label}: {}", fibres.join(" "));
             println!("moments {label}: {:.4?} N·m", elbow.body_moments_now()?);
+            print_shape(label, elbow)?;
             print_term_moments(label, elbow)?;
             Ok(())
         };

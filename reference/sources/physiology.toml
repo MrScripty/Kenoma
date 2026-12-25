@@ -30,7 +30,7 @@ read = "full"
 verified = "2026-11-13"
 licence = "not stated (free to read in PubMed Central as scanned pages)"
 licence_class = "unknown"
-notes = "The nine text pages (523–531) were read as page images; the last page holds references only. Used for: resting pennation of brachialis 9.0 ± 2.0° (SD, eight subjects, ultrasound) and 22–30° (mean 24.7 ± 2.4°) in a maximal isometric contraction with the elbow at 90°; no effect of elbow angle on pennation in the relaxed muscle; the authors' own test of the constant-thickness planar model (30 % fibre shortening would raise pennation by only 4°, a quarter of what was seen; the observed change would need 61 % shortening); their observation that the muscle thickens as it contracts (p. 530)."
+notes = "The nine text pages (523–531) were read as page images; the last page holds references only. Used for: resting pennation of brachialis 9.0 ± 2.0° (SD, eight subjects, ultrasound) and 22–30° (mean 24.7 ± 2.4°) in a maximal isometric contraction with the elbow at 90°; no effect of elbow angle on pennation in the relaxed muscle (WITHDRAWN with the claim of slack by Herbert and colleagues in thom2017: the true change was small and could not be resolved); the authors' own test of the constant-thickness planar model (30 % fibre shortening would raise pennation by only 4°, a quarter of what was seen; the observed change would need 61 % shortening); their observation that the muscle thickens as it contracts (p. 530)."
 
 [lieber2000]
 authors = "Lieber R. L., Fridén J."

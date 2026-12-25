@@ -3548,6 +3548,36 @@ fn turning_report(
         .ok_or("no forces")?;
     let x = bodies.tissue.positions(0);
     let (on_axis, u) = elbow_axis(arm, &q)?;
+    if let Ok(directory) = std::env::var("TISSUE_DUMP") {
+        let lattice = &body.touch.as_ref().ok_or("no surface")?.lattice;
+        let ends = |link| -> Vec<usize> {
+            let on = body.attachments.iter().filter(|a| Some(a.link) == link);
+            on.map(|a| a.node).collect()
+        };
+        let cells: Vec<_> = lattice
+            .cells()
+            .iter()
+            .enumerate()
+            .map(|(cell, cube)| {
+                let a = body.solid.elements()[cell].fibre;
+                serde_json::json!({
+                    "nodes": cube.nodes, "fill": cube.fill, "fibre": [a.x, a.y, a.z],
+                    "region": format!("{:?}", info.regions[cell]),
+                })
+            })
+            .collect();
+        let points = |of: &[Vector3<f64>]| of.iter().map(|p| [p.x, p.y, p.z]).collect::<Vec<_>>();
+        let dump = serde_json::json!({
+            "reference": points(lattice.nodes()), "now": points(x), "cells": cells,
+            "station": info.station_of_node, "insertion": ends(info.insertion_link),
+            "origin": ends(info.origin_link),
+            "forces": points(&forces.solid),
+        });
+        std::fs::write(
+            format!("{directory}/{}-{:.0}-{}.json", info.name, case.angle, case.activation),
+            serde_json::to_string(&dump)?,
+        )?;
+    }
     let insertion: Vec<usize> = body
         .attachments
         .iter()
@@ -4140,7 +4170,9 @@ fn turning_report(
 /// How each chosen body turns the elbow ([`turning_report`]): alone on
 /// cubes of `TISSUE_SPACING` (8 mm), relaxed and fully active at each of
 /// `TISSUE_ANGLES` (12°, 90°, 110°, 130°); with `TISSUE_PICTURES` set, its
-/// pictures too. Run with
+/// pictures too, and with `TISSUE_DUMP` set to a directory, each state as
+/// JSON (every node's place at rest and now, every cube's fill, region and
+/// fibre), for measurements outside the test. Run with
 /// `cargo test -p biomech_arm --features parallel --test tissue_muscles -- --ignored --nocapture turns`.
 #[test]
 #[ignore = "a measurement that takes minutes"]
@@ -4760,8 +4792,9 @@ fn support_row(
 /// direction of the tendon in the same cube ([`TissueArm::cube_deformation`]),
 /// the thickness of the middle 40 % of the belly forward and its width
 /// across, and the deformation of the cubes. Herbert & Gandevia 1995
-/// (`herbert1995`, read in full): brachialis 9.0 ± 2.0° relaxed whatever
-/// the elbow angle, 22–30° (24.7 ± 2.4°) fully active at 90°. The biceps
+/// (`herbert1995`, read in full): brachialis 9.0 ± 2.0° relaxed over
+/// all elbow angles (a small change with the angle could not be resolved,
+/// `thom2017`), 22–30° (24.7 ± 2.4°) fully active at 90°. The biceps
 /// test is the owner's of 2026-11-17 (R14b section 1.2, read from
 /// `zhong2008`): on contraction the long head thickens at least four times
 /// as much as it widens, with its width changing by −20 % to +5 %; Akagi et

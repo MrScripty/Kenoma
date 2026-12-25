@@ -103,11 +103,11 @@ struct InsertionSpec {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct TendonLineSpec {
+pub struct TendonLineSpec {
     /// Free tendon from the junction to the insertion, in millimetres.
-    from_insertion_mm: f64,
-    source: String,
-    note: String,
+    pub from_insertion_mm: f64,
+    pub source: String,
+    pub note: String,
 }
 
 /// `tissue-interfaces.toml`.
@@ -279,14 +279,16 @@ pub fn cut(
 
 /// Where along the line muscle `name`'s path in the atlas pose the body is
 /// cut, `from_insertion` short of the insertion: the place, the path's
-/// direction there toward the origin, and the first point of the arm
-/// definition's path beyond it.
+/// direction there toward the origin, the first point of the arm
+/// definition's path beyond it, and by how much the wraps of the span it
+/// falls in, left out, lengthen the path (at most `wrap_left_out`).
 fn cut_place(
     assembled: &Arm,
     arm: &ArmDefinition,
     name: &str,
     from_insertion: f64,
-) -> Result<(Vector3<f64>, Vector3<f64>, usize), BuildError> {
+    wrap_left_out: f64,
+) -> Result<(Vector3<f64>, Vector3<f64>, usize, f64), BuildError> {
     let index = assembled
         .muscle(name)
         .ok_or_else(|| BuildError::Spec(format!("the arm has no muscle `{name}`")))?;
@@ -330,7 +332,18 @@ fn cut_place(
     for first in 1..points.len() {
         let (inner, outer) = (beyond(first)?, beyond(first - 1)?);
         if from_insertion >= inner && from_insertion < outer {
-            if line.path.wraps().iter().any(|w| w.after_point == first - 1) {
+            let wrapped = line.path.wraps().iter().any(|w| w.after_point == first - 1);
+            // Issue I51: a tendon line runs straight from the cut to the
+            // span's end, without the span's wraps. They may be left out
+            // only where they hardly turn the path in the atlas pose.
+            let straight = (points[first - 1] - points[first]).norm();
+            let left_out = outer - inner - straight;
+            if wrapped && left_out <= wrap_left_out {
+                let toward_origin = (points[first - 1] - points[first]).normalize();
+                let at = points[first] + toward_origin * (from_insertion - inner);
+                return Ok((at, toward_origin, first, left_out));
+            }
+            if wrapped {
                 return Err(BuildError::Spec(format!(
                     "{name}: the junction falls in a span with a wrap ({} of the {} points)",
                     first,
@@ -339,13 +352,193 @@ fn cut_place(
             }
             let toward_origin = (points[first - 1] - points[first]).normalize();
             let at = points[first] + toward_origin * (from_insertion - inner);
-            return Ok((at, toward_origin, first));
+            return Ok((at, toward_origin, first, 0.0));
         }
     }
     Err(BuildError::Spec(format!(
         "{name}: the path is shorter than {:.1} mm of free tendon",
         from_insertion * 1e3
     )))
+}
+
+/// Issue I51: how much the wraps of the span a free tendon is cut in may
+/// lengthen the line muscle's path in the atlas pose, in metres, for the
+/// tendon line to leave them out: under one per cent of the 63 mm tendon it
+/// is used for (chosen; the build report gives the length left out).
+const WRAP_LEFT_OUT: f64 = 5e-4;
+
+/// Issue I51: the body `whole` without its free tendon: cut `free` short of
+/// its insertion on bone, along its line muscle's path in the atlas pose and
+/// square to it, its insertion the cap of the cut, pulled by a tendon line to
+/// where the whole body inserted. Its stored volume stays the whole
+/// muscle's, which sets its peak force; its internal tendon is measured from
+/// its new end. Returns the body and a line for the report.
+pub fn without_free_tendon(
+    assembled: &Arm,
+    arm: &ArmDefinition,
+    whole: &TissueMuscleDefinition,
+    free: &TendonLineSpec,
+) -> Result<(TissueMuscleDefinition, String), BuildError> {
+    let name = &whole.name;
+    let AttachedTo::Bone { bone, body } = &whole.insertion.on else {
+        return Err(BuildError::Spec(format!(
+            "{name}: a free tendon needs an insertion on bone"
+        )));
+    };
+    let from_insertion = free.from_insertion_mm * 1e-3;
+    let (at, toward_origin, first, left_out) =
+        cut_place(assembled, arm, name, from_insertion, WRAP_LEFT_OUT)?;
+    let mesh = whole
+        .surface
+        .mesh()
+        .map_err(|error| BuildError::Atlas(format!("{name}: {error}")))?;
+    let (cut_mesh, cap, loops) = cut(&mesh, &at, &toward_origin, 2e-4)?;
+    if loops != 1 {
+        return Err(BuildError::Atlas(format!(
+            "{name}: the cut through its free tendon makes {loops} loops, not one"
+        )));
+    }
+    let cut_mesh = as_written(&cut_mesh, name)?;
+    let surface = Surface::new(cut_mesh);
+    let area = |vertices: &[u32]| {
+        vertices
+            .iter()
+            .filter_map(|&v| surface.area.get(v as usize))
+            .sum::<f64>()
+    };
+    // The cut keeps the vertices beyond it as they were, in their order.
+    let mut kept: Vec<Option<u32>> = Vec::with_capacity(mesh.vertices().len());
+    let mut next = 0_usize;
+    for vertex in mesh.vertices() {
+        let same = surface
+            .mesh
+            .vertices()
+            .get(next)
+            .is_some_and(|v| (v - vertex).norm() < 1e-9);
+        kept.push(if same { u32::try_from(next).ok() } else { None });
+        next += usize::from(same);
+    }
+    let carried = |end: &AttachmentDefinition, whole_only: bool| {
+        let vertices: Vec<u32> = end
+            .vertices
+            .iter()
+            .filter_map(|&v| kept.get(v as usize).copied().flatten())
+            .collect();
+        if whole_only && vertices.len() != end.vertices.len() {
+            return Err(BuildError::Atlas(format!(
+                "{name}: the cut through its free tendon reaches its origin"
+            )));
+        }
+        Ok(AttachmentDefinition {
+            area: rounded(area(&vertices)),
+            vertices,
+            ..end.clone()
+        })
+    };
+    let mut internal_tendon = whole.internal_tendon.clone();
+    if let Some(tendon) = &mut internal_tendon {
+        if tendon.from_insertion <= from_insertion {
+            return Err(BuildError::Spec(format!(
+                "{name}: its internal tendon ends within its free tendon"
+            )));
+        }
+        tendon.from_insertion = rounded(tendon.from_insertion - from_insertion);
+    }
+    let cap: Vec<u32> = cap.iter().map(|&v| v as u32).collect();
+    let cap_area = area(&cap);
+    // The cut face itself: `area` counts, as every attachment's does, a
+    // share of the triangles beside it.
+    let face: f64 = surface
+        .mesh
+        .triangles()
+        .iter()
+        .filter(|corners| corners.iter().all(|corner| cap.contains(corner)))
+        .filter_map(|corners| {
+            let vertices = surface.mesh.vertices();
+            let [a, b, c] = corners.map(|corner| vertices.get(corner as usize));
+            let (a, b, c) = (a?, b?, c?);
+            Some(0.5 * (b - a).cross(&(c - a)).norm())
+        })
+        .sum();
+    let note = format!(
+        "- **{name}**: cut {:.1} mm along its line short of its insertion ({}), square to the \
+         line; the cut face {:.1} mm² over {} vertices; the body {:.2} cm³ of the whole surface's \
+         {:.2} cm³, whose volume sets its peak force. Its free tendon runs on as a line to its \
+         insertion on the {bone}, with no thickness, bending stiffness or contact, and without the \
+         line muscle's wraps between them, which lengthen its path by {:.2} mm in the atlas \
+         pose. {}",
+        free.from_insertion_mm,
+        free.source,
+        face * 1e6,
+        cap.len(),
+        surface.mesh.signed_volume() * 1e6,
+        whole.volume * 1e6,
+        left_out * 1e3,
+        free.note
+    );
+    let body = TissueMuscleDefinition {
+        surface: surface_definition(&surface.mesh),
+        origin: carried(&whole.origin, true)?,
+        insertion: AttachmentDefinition {
+            on: AttachedTo::TendonLine {
+                bone: bone.clone(),
+                body: body.clone(),
+            },
+            vertices: cap,
+            area: rounded(cap_area),
+            rule: format!(
+                "the cap of the cut {} mm along the line short of the insertion ({})",
+                free.from_insertion_mm, free.source
+            ),
+            enthesis: false,
+        },
+        held: whole
+            .held
+            .iter()
+            .map(|area| carried(area, false))
+            .collect::<Result<_, _>>()?,
+        internal_tendon,
+        tendon_line: Some(TendonLineDefinition {
+            first_point: first,
+            from_insertion: rounded(from_insertion),
+            source: free.source.clone(),
+            note: free.note.clone(),
+        }),
+        ..whole.clone()
+    };
+    Ok((body, note))
+}
+
+/// Issue I51: that `tied`, an end of the body `other` on the body `whole`,
+/// lies wholly beyond the free tendon cut from `whole`.
+pub fn check_tied_end(
+    assembled: &Arm,
+    arm: &ArmDefinition,
+    whole: &TissueMuscleDefinition,
+    other: &TissueMuscleDefinition,
+    tied: &AttachmentDefinition,
+    free: &TendonLineSpec,
+) -> Result<(), BuildError> {
+    let (at, toward_origin, _, _) = cut_place(
+        assembled,
+        arm,
+        &whole.name,
+        free.from_insertion_mm * 1e-3,
+        WRAP_LEFT_OUT,
+    )?;
+    let lost = tied
+        .vertices
+        .iter()
+        .filter_map(|&v| other.surface.vertices.get(v as usize))
+        .filter(|v| toward_origin.dot(&(Vector3::new(v[0], v[1], v[2]) - at)) <= 0.0)
+        .count();
+    if lost > 0 {
+        return Err(BuildError::Spec(format!(
+            "{}: {lost} of the vertices that tie it to {} lie along the free tendon cut from it",
+            other.name, whole.name
+        )));
+    }
+    Ok(())
 }
 
 /// The direction of the line muscle `name`'s first span, from its origin
@@ -435,7 +628,8 @@ pub fn build(
             .map_err(|error| BuildError::Atlas(format!("surface of `{}`: {error}", staged.name)))?;
         let atlas_mesh = mesh.clone();
         let from_insertion = staged.tendon_line.from_insertion_mm * 1e-3;
-        let (at, toward_origin, first) = cut_place(&assembled, arm, &staged.name, from_insertion)?;
+        let (at, toward_origin, first, _) =
+            cut_place(&assembled, arm, &staged.name, from_insertion, 0.0)?;
         // Lane T, round 20: a body with a tendon of origin is first cut at
         // the tendon's place, square to the line muscle's first span, and
         // keeps the part beyond it; the cap of that cut is its origin.
@@ -851,6 +1045,67 @@ mod tests {
             .iter()
             .all(|&v| (part.vertices()[v].x - 0.3).abs() < 1e-12));
         assert!(part.vertices().iter().all(|v| v.x >= 0.3 - 1e-12));
+        Ok(())
+    }
+
+    /// Issue I51: the committed long head of biceps, its 63 mm of free
+    /// tendon taken off as a line. What is left is closed, keeps its origin
+    /// where it was, and its line runs straight to the insertion on the
+    /// radius; the short head's tie to it lies beyond the cut at 63 mm, and
+    /// would not at 80 mm.
+    #[test]
+    fn biceps_without_its_free_tendon_pulls_the_radius_by_a_line(
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        use biomech_arm::tissue_arm::{BodySettings, MuscleBody};
+        let definition: ArmDefinition = serde_json::from_str(biomech_arm::ATLAS_ARM_JSON)?;
+        let arm = Arm::assemble_as_drawn(definition.clone(), Tendon::Rigid)?;
+        let tissue = TissueDefinition::atlas()?;
+        let whole = tissue.muscle("biceps_long").ok_or("no long head")?;
+        let short = tissue.muscle("biceps_short").ok_or("no short head")?;
+        let mut free = TendonLineSpec {
+            from_insertion_mm: 63.0,
+            source: "walton2015".into(),
+            note: String::new(),
+        };
+        check_tied_end(&arm, &definition, whole, short, &short.insertion, &free)?;
+        let (body, _) = without_free_tendon(&arm, &definition, whole, &free)?;
+        free.from_insertion_mm = 80.0;
+        assert!(check_tied_end(&arm, &definition, whole, short, &short.insertion, &free).is_err());
+
+        let mesh = body.surface.mesh()?;
+        assert!(mesh.topology().is_closed_and_oriented());
+        assert_eq!(body.volume, whole.volume);
+        assert!(mesh.signed_volume() < whole.volume && mesh.signed_volume() > 0.95 * whole.volume);
+        let place = |of: &TissueMuscleDefinition, v: u32| of.surface.vertices[v as usize];
+        assert_eq!(body.origin.vertices.len(), whole.origin.vertices.len());
+        for (&now, &before) in body.origin.vertices.iter().zip(&whole.origin.vertices) {
+            assert_eq!(place(&body, now), place(whole, before));
+        }
+        let reach = |of: &TissueMuscleDefinition| {
+            of.internal_tendon
+                .as_ref()
+                .map(|tendon| tendon.from_insertion)
+        };
+        let (now, before) = (reach(&body).ok_or("none")?, reach(whole).ok_or("none")?);
+        assert!((before - now - 0.063).abs() < 1e-9);
+
+        let built = MuscleBody::build(&arm, &tissue, &body, &BodySettings::with_spacing(8e-3))?;
+        let line = built.tendon_line.ok_or("no tendon line")?;
+        let kinematics = arm.model.skeleton().kinematics(&arm.reference_pose())?;
+        let (anchor, beyond) = line.anchor(&kinematics)?;
+        let muscle = &arm.model.muscles()[arm.muscle("biceps_long").ok_or("no line")?];
+        let last = muscle.path.points().last().ok_or("no points")?;
+        let insertion = kinematics.point(last.link, &last.location)?;
+        assert!((anchor - insertion).norm() < 1e-12);
+        assert!((beyond - biomech_arm::tissue_arm::ORIGIN_TENDON_STUB).abs() < 1e-12);
+        let end = body
+            .insertion
+            .vertices
+            .iter()
+            .map(|&v| Vector3::from(place(&body, v)))
+            .sum::<Vector3<f64>>()
+            / body.insertion.vertices.len() as f64;
+        assert!(((end - anchor).norm() - 0.063).abs() < 2e-3);
         Ok(())
     }
 }

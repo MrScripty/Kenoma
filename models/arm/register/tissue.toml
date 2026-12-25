@@ -599,6 +599,11 @@ source = "herbert1995"
 value = "fascicles to the aponeurosis at 9.0 +/- 2.0 deg relaxed; no aponeurosis length"
 subjects = "8 living adults"
 method = "ultrasound"
+[[parameter.candidates]]
+source = "nwoko2013"
+value = "superficial head's tendon raised from its ulnar insertion as a graft 81 mm long on average (abstract; no spread); the length that could be raised, not where the aponeurosis ends"
+subjects = "24 unmatched fresh-frozen upper limbs, sexes not given"
+method = "dissection"
 
 [[parameter]]
 key = "tissue-spec.toml:muscles[brachioradialis].internal_tendon.from_insertion_mm"
@@ -1347,3 +1352,20 @@ source = "cohen2008"
 value = "bony origin beneath the distal-most supracondylar ridge, 13 +/- 2 by 7 +/- 2 mm (abstract)"
 subjects = "20 fresh-frozen elbows"
 method = "dissection"
+
+[[parameter]]
+key = "tissue-spec.toml:free_tendons[biceps_long].from_insertion_mm"
+value = 63.0
+unit = "mm"
+quantity = "Free distal tendon of biceps carried as a line, from its insertion to the muscle-tendon junction (variant biceps-free-tendon, issue I51)"
+derivation = "direct"
+how = "The free tendon's mean measured length (walton2015)."
+why = "On 8 mm cubes held over the footprint the tendon is a clamped beam too stiff to bend, which gave the long head a lever of 35.5 mm at 90 degrees against murray2002's 41 to 54 mm."
+evidence = "one source"
+[[parameter.candidates]]
+source = "walton2015"
+cohort = "walton2015"
+subjects = "10 formalin-embalmed limbs, 7 with data (6 F, 1 M), 78.3 y"
+method = "MicroScribe 3-D digitisation of the distal tendon and fibre bundles"
+value = "free tendon 63.0 mm; total 126.7 +/- 10.7 mm"
+used = true

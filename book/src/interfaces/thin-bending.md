@@ -51,7 +51,7 @@ The model's layer is $6.4 \times 10^{-3} \div 1.0 \times 10^{-5} = 600$ to $5.1 
 
 A layer that cannot bow cannot let the muscle under it thicken. Measured by ultrasound in 8 adults, the fibres of the brachialis lie at 9.0 ± 2.0° to its tendon when it is relaxed, and at 24.7 ± 2.4° when it pulls with all its strength at a right angle of the elbow; the muscle thickens ([Herbert & Gandevia 1995](../appendix/sources.md#herbert1995)).
 
-The tissue arm's brachialis does not behave so. Measured as Herbert measured it, against the humerus in the plane through the middle of the belly, it lies at 8.5° in the pose of the atlas, but at 17° relaxed at 80–90° of elbow bend: the slack body bunches as the elbow bends, where the living muscle's angle did not change with the elbow's. Fully active at a right angle it lies at 19.4°, and it thins where the living muscle thickens.
+The tissue arm's brachialis does not behave so. Measured as Herbert measured it, against the humerus in the plane through the middle of the belly, it lies at 8.5° in the pose of the atlas, but at 17° relaxed at 80–90° of elbow bend: the slack body bunches as the elbow bends, where the living muscle's angle was not seen to change with the elbow's; the authors later found that the relaxed angle does change with the elbow's, by an amount too small for that study to see ([Thom et al. 2017](../appendix/sources.md#thom2017)). Fully active at a right angle it lies at 19.4°, and it thins where the living muscle thickens.
 
 The stiff layer is not the cause. Two changes were tried, and neither helped:
 

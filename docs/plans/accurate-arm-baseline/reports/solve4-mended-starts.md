@@ -32,18 +32,21 @@ The same move to 110° (98 steps):
 |---|---|---|---|---|---|
 | 8 mm cubes | 663 | 6,232 | 13,216 | 327 | 8.900 N·m |
 | 8 mm, `mend-start` | 224 | 4,819 (0.77) | 9,270 (0.70) | 105 | 8.839 N·m |
+| 8 mm, not mended, `lm=100.001` | – | – | – | – | 8.764 N·m |
 
-- **The answer at 8 mm:** at 90° the total agrees within 0.1 %, and each of biceps's, brachialis's and brachioradialis's moments within 0.5 %. At 110° the total agrees within 0.7 % and brachialis's and brachioradialis's within 0.2 %, but the long head of biceps differs by 2.3 % (3.35 against 3.43 N·m). Whether that is the ordinary scatter between paths was not measured.
+- **The answer at 8 mm:** at 90° the total agrees within 0.1 %, and each of biceps's, brachialis's and brachioradialis's moments within 0.5 %. At 110° the total agrees within 0.7 % and brachialis's and brachioradialis's within 0.2 %, but the long head of biceps differs by 2.3 % (3.35 against 3.43 N·m). That is within the scatter between paths: the unmended search with its shift changed by one part in 10⁵, physically nothing, gives 8.764 N·m in all (1.5 % from its own twin) and 3.32 for the long head (3.1 %).
 - **The 6 and 4 mm arms now settle** with the steps that failed before.
 - **Settling steps matter by about 2 %:** the 6 mm arm gave 14.50 N·m with 60 steps of 0.01 s without mending, and 14.18 with 12 of 0.05 s with it. Two things differ between those runs, so the cause is not separated.
 - `predict-start` adds nothing worth having.
 - **No time is claimed.** Other projects held the machine's load at 25 to 80 during the runs, and work of fixed size took up to five times as long as in the base run.
 
+The whole-arm holds in `biceps-tendon-i51.md` that read brachialis's shape also ran with `mend-start`.
+
 ## What is left
 
 - Mending succeeded for 77 of 127 predicted shapes tried at 8 mm and 90° (50 were not mended; a shape is tried at full, half and quarter length). Cubes with bound or tied corners cannot be carried freely; which ones fail was not looked at.
 - About 40 iterations a step remain, over a third of them below 1 N. That is the creep SOLVE3 traced to the internal tendon, not a question of the start.
-- **Before it becomes a default:** the scatter between paths at 110°, the CPU, and a timing on a quiet machine. The arm can balance in more than one shape (I46), so one pair in each of two poses is not enough.
+- **Before it becomes a default:** the CPU, and a timing on a quiet machine.
 
 ## Checks
 

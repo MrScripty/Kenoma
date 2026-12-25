@@ -466,3 +466,9 @@ capsule_membrane = true
 name = "capsule-fibre-membrane"
 note = "Capsule round C2 (staged, not the default): the glenohumeral capsule as a fibre-reinforced Veronda-Westmann membrane (the measured law along the bands' axes, that law over moore2004's and moore2005's abstract-only ratios across them), built in kim2025capsule's fold-free posture with the lines' rest lengths, no factor, in place of the middle glenohumeral, both inferior glenohumeral and the posterior capsule lines. It fails the at-rest silence check and 8 of southgate2009's 12 readings (reports/capsule-c2.md)."
 capsule_fibre_membrane = true
+
+# Issue I51 (reports/biceps-tendon-i51.md): the free tendon of biceps as a line.
+[[variants]]
+name = "biceps-free-tendon"
+note = "Issue I51 (staged, not the default): the committed model with the 63.0 mm of free distal tendon of biceps (walton2015) carried as a line, which bends freely, in place of 8 mm cubes clamped over the footprint."
+tissue = ["biceps_free_tendon"]

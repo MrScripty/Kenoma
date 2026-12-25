@@ -200,6 +200,11 @@ insertion = { bone = "ulna" }
 note = "A fleshy origin over most of the muscle's deep surface."
 matrix_transverse_ratio = { value = 0.2696, unit = "1", kind = "measured", source = "", note = "MEASURED: Gennisson et al. 2010 (gennisson2010; R14c section 2), Table 1, brachialis at rest with the elbow at 90 deg, supersonic shear imaging, 1.58 (SD 0.15) kPa across against 5.86 (SD 0.20) kPa along the fibres, one volunteer (n = 1, volunteer no. 1 of Figures 7-8; sex and age not reported; the SD is that volunteer's repeat spread; corrected from n = 5 in round ST5 on R49a section 1.1); the ratio is our arithmetic, 0.2696." }
 
+# Issue I50 (2026-12-24): the note below says the reach has not been measured.
+# One study now bears on it: nwoko2013 (abstract; 24 unmatched fresh-frozen
+# limbs) raised the superficial head's tendon from its ulnar insertion as a
+# graft 81 mm long on average. That is the length that could be raised, not
+# where the aponeurosis ends; 75 mm lies within one 8 mm cube of it.
 [muscles.internal_tendon]
 from_insertion_mm = 75.0
 face = "away_from_bone"
@@ -790,3 +795,15 @@ distal_reach_mm = 60.0
 distal_shares = [0.6, 0.4]
 source = "bonaldi2023"
 note = "A sensitivity case of brachial_fascia: the fascia's matrix as soft as the capsule's (C1 0.01 MPa, ligament-spec.toml) so that what it carries is its tension-only fibres; the rest as brachial_fascia."
+
+# Issue I51 (reports/biceps-tendon-i51.md), behind the option
+# `biceps_free_tendon`: the free tendon of biceps carried as a line in place
+# of 8 mm cubes. Held over its footprint, the cubes are a clamped beam and the
+# long head alone pulled at 35.5 mm from the elbow's axis at 90 degrees and
+# 28.7 mm at 110, against murray2002's specimens (about 41-54 and 37-49 mm).
+[[free_tendons]]
+option = "biceps_free_tendon"
+muscle = "biceps_long"
+from_insertion_mm = 63.0
+source = "walton2015"
+note = "Walton et al. 2015 (read in full; 10 formalin-embalmed limbs, 7 with data, 78 y, digitised in 3-D): the free tendon of biceps, from its insertion to the muscle-tendon junction, is 63.0 mm long. Both heads end above it (the short head is tied to the long head 72 to 87 mm above the insertion), so the line carries the pull of both."

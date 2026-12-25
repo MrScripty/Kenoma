@@ -15,7 +15,7 @@ use std::path::PathBuf;
 
 use biomech::model::Tendon;
 use biomech_arm::definition::ArmDefinition;
-use biomech_arm::tissue_definition::TissueDefinition;
+use biomech_arm::tissue_definition::{StagedBodies, TissueDefinition, ATLAS_FOREARM_JSON};
 use biomech_arm::{Arm, ATLAS_ARM_JSON};
 
 /// The directory of the variant `KENOMA_VARIANT` names, if any.
@@ -78,7 +78,12 @@ pub fn tissue() -> Result<TissueDefinition, Box<dyn Error>> {
         if path.exists() {
             let text = std::fs::read_to_string(&path)
                 .map_err(|error| format!("{}: {error}", path.display()))?;
-            return Ok(TissueDefinition::from_json(&text)?);
+            // The variant's file holds the elbow's nine bodies; the forearm
+            // bodies on by default join them, as in `TissueDefinition::atlas`.
+            let forearm = StagedBodies::from_json(ATLAS_FOREARM_JSON)?;
+            let names: Vec<&str> = forearm.on_by_default.iter().map(String::as_str).collect();
+            let definition = TissueDefinition::from_json(&text)?.with_staged(&forearm, &names)?;
+            return super::solver::staged_forearm(definition);
         }
         if !directory.is_dir() {
             return Err(format!(

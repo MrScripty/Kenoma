@@ -1705,8 +1705,17 @@ impl MuscleBody {
                 ..*wrap
             })
             .collect();
-        let path = biomech::path::MusclePath::with_wraps(whole.points()[first..].to_vec(), wraps)
-            .map_err(path_error)?;
+        // Issue I51: a tendon that runs straight from the cut end to the
+        // insertion has one point left; the path needs two, so it is given
+        // the stub a tendon of origin has ([`ORIGIN_TENDON_STUB`]).
+        let mut points = whole.points()[first..].to_vec();
+        if let [insertion] = points[..] {
+            points.push(biomech::path::PathPoint {
+                location: insertion.location + Vector3::x() * ORIGIN_TENDON_STUB,
+                ..insertion
+            });
+        }
+        let path = biomech::path::MusclePath::with_wraps(points, wraps).map_err(path_error)?;
         let area: f64 = muscle
             .insertion
             .vertices

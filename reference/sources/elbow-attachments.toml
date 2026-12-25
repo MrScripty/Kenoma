@@ -93,6 +93,15 @@ verified = "2026-11-14"
 licence_class = "unknown"
 notes = "Abstract only (truncated in the index after 'Statistically significant (P'). 240 cadaveric upper limbs, Sri Lankan adults: in all, a superficial and a deep head arising from the lateral, anterior and medial aspects of the middle and distal thirds of the humeral shaft and 'inserted onto the coronoid process and the tuberosity of ulna, respectively' - that is, superficial head to the coronoid and deep head to the tuberosity, the reverse of leonello2007, sanal2009 and tagliafico2013. Its length, width and thickness values are not in the abstract."
 
+[nwoko2013]
+citation = "Nwoko OE, Patel PP, Richard MJ, Leversedge FJ (2013). Annular ligament reconstruction using the distal tendon of the superficial head of the brachialis muscle: an anatomical feasibility study. The Journal of Hand Surgery (American) 38(7):1315-1319."
+doi = "10.1016/j.jhsa.2013.04.008"
+url = "https://doi.org/10.1016/j.jhsa.2013.04.008"
+read = "abstract"
+verified = "2026-12-24"
+licence_class = "unknown"
+notes = "Abstract only. 24 unmatched fresh-frozen upper limbs, sexes not given: the tendon of brachialis's superficial head, left on its ulnar insertion and raised from distal to proximal as a graft, was 81 mm long on average; 69 mm were needed to go round the radial neck, 12 mm were left over. No spread is given. It is the length of tendon that could be raised, not a measurement of where the aponeurosis ends. Compared with the 75 mm constructed for brachialis's aponeurosis (issue I50); not used to set it."
+
 # ---------------------------------------------------------------- biceps brachii, distal
 
 [athwal2007]
