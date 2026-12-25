@@ -141,6 +141,25 @@ fn body_settings(spacing: f64) -> BodySettings {
         Ok("path") => settings.path_gain = true,
         _ => {}
     }
+    // `TISSUE_STRENGTH=bundle` gives each cube the strength of the bundle of
+    // fibres through it; `station` its station's, the default.
+    match std::env::var("TISSUE_STRENGTH").as_deref() {
+        Ok("bundle") => settings.bundle_strength = true,
+        Ok("station") => settings.bundle_strength = false,
+        // and `inflow` also lets the fibres join an even inflow over a
+        // fleshy origin.
+        Ok("inflow") => (settings.bundle_strength, settings.origin_inflow) = (true, true),
+        _ => {}
+    }
+    // `TISSUE_JOIN=1` joins the internal tendon's cubes that meet along an
+    // edge only.
+    if std::env::var("TISSUE_JOIN").as_deref() == Ok("1") {
+        settings.joined_tendon = true;
+    }
+    // `TISSUE_STRAIGHT=1` builds the fibres onto an internal tendon straight.
+    if std::env::var("TISSUE_STRAIGHT").as_deref() == Ok("1") {
+        settings.straight_fibres = true;
+    }
     // `TISSUE_FIBRES=line` builds every body's fibres from origin to
     // insertion, as before the internal tendons (tissue round 10); `own`
     // gives the fibres onto an internal tendon their own path's length as
@@ -3563,6 +3582,11 @@ fn turning_report(
                 serde_json::json!({
                     "nodes": cube.nodes, "fill": cube.fill, "fibre": [a.x, a.y, a.z],
                     "region": format!("{:?}", info.regions[cell]),
+                    "peak_stress": info.fibres[cell].as_ref().map(|law| law.peak_stress()),
+                    // Normalised fibre length as built, and optimal lengths of
+                    // fibre per unit of stretch (the path over the optimum).
+                    "built_norm": info.fibres[cell].as_ref().map(|law| law.norm_length(1.0)),
+                    "gain": info.fibres[cell].as_ref().map(|law| law.length_gain()),
                 })
             })
             .collect();

@@ -204,7 +204,7 @@ use biomech::tissue::coupled::{
 use biomech::tissue::embedded_sheet::{self, EmbeddedSheet, EmbeddedSheetLaw, SheetTriangle};
 use biomech::tissue::extension::Aggregation;
 use biomech::tissue::fibre::{TendonFibre, ToeLinearTendon};
-use biomech::tissue::fibre_field::{FibreField, FibreFieldError, Stations};
+use biomech::tissue::fibre_field::{FibreField, FibreFieldError, OriginCondition, Stations};
 use biomech::tissue::interface::{InterfaceLaw, Tangential};
 use biomech::tissue::internal_tendon::{self, Band, InternalTendonError};
 use biomech::tissue::lattice::{
@@ -282,6 +282,29 @@ pub struct BodySettings {
     /// length along its stations (step 5 of the module description). On in
     /// [`Self::with_spacing`]; off builds the bodies as before.
     pub path_gain: bool,
+    /// Whether each muscle cube's strength follows the density of the fibre
+    /// field at the cube ([`FibreField::bundle_areas`]), so that a bundle of
+    /// fibres carries one force along its whole length, rather than the mean
+    /// cross-section of the cube's station, which gives every fibre of a
+    /// station one stress and a bundle a force that changes along it (issue
+    /// I50). The force through each station is the muscle's either way. Off
+    /// in [`Self::with_spacing`].
+    pub bundle_strength: bool,
+    /// Whether the fibre field onto an internal tendon is given an even
+    /// inflow over a fleshy origin ([`FLESHY_ORIGINS`];
+    /// [`OriginCondition::Inflow`], after Choi & Blemker 2013) rather than
+    /// one potential, which makes every fibre leave the bone square to it.
+    /// It needs [`Self::bundle_strength`]. Off in [`Self::with_spacing`].
+    pub origin_inflow: bool,
+    /// Whether the cubes of an internal tendon that meet along an edge only
+    /// are joined through a face ([`internal_tendon::joined`]). Off in
+    /// [`Self::with_spacing`].
+    pub joined_tendon: bool,
+    /// Whether a body with an internal tendon has straight fibres: each
+    /// muscle cube's fibre along the straight line between the two ends of
+    /// the field's line through it, and as long as that line
+    /// ([`FibreField::chords`]). Off in [`Self::with_spacing`].
+    pub straight_fibres: bool,
     /// Whether the bodies carry their fibres and tendons' laws. Off, every
     /// cube is the ground substance alone (muscle cubes the muscle's, tendon
     /// cubes the tendon's shear and bulk moduli): the builder relaxes the
@@ -616,6 +639,10 @@ impl BodySettings {
             tie_outer_nodes: true,
             aggregate_volume: true,
             path_gain: true,
+            bundle_strength: false,
+            origin_inflow: false,
+            joined_tendon: false,
+            straight_fibres: false,
             fibres: true,
             internal_tendons: true,
             own_fibre_lengths: false,
@@ -1276,6 +1303,15 @@ impl MuscleBody {
                         settings.stations,
                         line.norm_fibre_length * line.parameters.optimal_fiber_length,
                         settings.spacing,
+                        if settings.origin_inflow
+                            && settings.bundle_strength
+                            && FLESHY_ORIGINS.contains(&name.as_str())
+                        {
+                            OriginCondition::Inflow
+                        } else {
+                            OriginCondition::Potential
+                        },
+                        settings.joined_tendon,
                     ),
                 )
                 .map_err(|source| TissueArmError::InternalTendon {
@@ -1286,9 +1322,17 @@ impl MuscleBody {
             }
             _ => (regions, None),
         };
+        let chords = fibres
+            .as_ref()
+            .filter(|_| settings.straight_fibres)
+            .map(|fibres| fibres.field.chords(&lattice));
+        let chord = |cell: usize| chords.as_ref().and_then(|chords| chords[cell]);
         let directions: Vec<Vector3<f64>> = (0..lattice.cells().len())
             .map(|cell| match (&fibres, regions.cells[cell]) {
-                (Some(fibres), Region::Muscle) => fibres.field.directions()[cell],
+                (Some(fibres), Region::Muscle) => chord(cell).map_or_else(
+                    || fibres.field.directions()[cell],
+                    |chord| chord.normalize(),
+                ),
                 _ => field.directions()[cell],
             })
             .collect();
@@ -1453,7 +1497,12 @@ impl MuscleBody {
                 .field
                 .line_lengths(&lattice, &fibres.stations, 0.0, 1.0)
                 .into_iter()
-                .map(|length| length.max(settings.spacing))
+                .enumerate()
+                .map(|(cell, length)| {
+                    chord(cell)
+                        .map_or(length, |chord| chord.norm())
+                        .max(settings.spacing)
+                })
                 .collect(),
             (None, true) => field.line_lengths(
                 &lattice,
@@ -1491,6 +1540,10 @@ impl MuscleBody {
             }
             (law, internal, external)
         };
+        let bundles = settings.bundle_strength.then(|| match &fibres {
+            Some(fibres) => fibres.field.bundle_areas(&lattice),
+            None => field.bundle_areas(&lattice),
+        });
         let (mut materials, material_of_cube, mut laws) = Self::materials(
             &body_line,
             &tissue.constants,
@@ -1499,6 +1552,7 @@ impl MuscleBody {
             &station_of_cube,
             &path_lengths,
             (
+                bundles.as_deref(),
                 fibres.as_ref(),
                 settings.own_fibre_lengths,
                 aponeurosis,
@@ -1823,7 +1877,8 @@ impl MuscleBody {
         regions: &Regions,
         station_of_cube: &[usize],
         belly_lengths: &[f64],
-        (fibres, own_lengths, aponeurosis, spacing, tendon_force, tendon_tissue): (
+        (bundles, fibres, own_lengths, aponeurosis, spacing, tendon_force, tendon_tissue): (
+            Option<&[f64]>,
             Option<&FibreArrangement>,
             bool,
             Option<&AponeurosisDefinition>,
@@ -1859,6 +1914,15 @@ impl MuscleBody {
         };
         let count = stations.count();
         let area = |station: usize| nearest(&stations.area, station);
+        // With `bundles`, the cross-section at the cube's own density of
+        // fibres; its station's where the field has none (inside an
+        // attachment).
+        let area_at = |cube: usize, station: f64| {
+            bundles
+                .and_then(|areas| areas.get(cube).copied())
+                .filter(|area| area.is_finite())
+                .unwrap_or(station)
+        };
         let laws = regions
             .cells
             .iter()
@@ -1877,12 +1941,15 @@ impl MuscleBody {
                             pennation_at_optimal: 0.0,
                             ..architecture
                         }
-                        .fibre(nearest(&fibres.stations.area, fibres.station_of_cube[cube])),
+                        .fibre(area_at(
+                            cube,
+                            nearest(&fibres.stations.area, fibres.station_of_cube[cube]),
+                        )),
                         None => BellyArchitecture {
                             belly_length,
                             ..architecture
                         }
-                        .fibre(area(station)),
+                        .fibre(area_at(cube, area(station))),
                     })
                     .transpose()
             })
@@ -1993,7 +2060,7 @@ impl MuscleBody {
         definition: &InternalTendonDefinition,
         (lattice, field, stations, regions): (&Lattice, &FibreField, &Stations, &Regions),
         (origin, insertion): (&[usize], &[usize]),
-        (station_count, target, floor): (usize, f64, f64),
+        (station_count, target, floor, condition, join): (usize, f64, f64, OriginCondition, bool),
     ) -> Result<(Regions, FibreArrangement), InternalTendonError> {
         let band = match &definition.face {
             InternalTendonFace::Core { width } => Band::Core { width: *width },
@@ -2032,6 +2099,11 @@ impl MuscleBody {
             &band,
             &start,
         )?;
+        let cells = if join {
+            internal_tendon::joined(lattice, regions, &cells, &start)
+        } else {
+            cells
+        };
         // The field conducting `ratio` times more along the muscle (the
         // field from origin to insertion) than across it, its stations, and
         // the median length of its fibre paths through the belly by tissue.
@@ -2043,6 +2115,7 @@ impl MuscleBody {
                 (origin, insertion),
                 DEFAULT_MIN_FILL,
                 Some((field.directions(), ratio)),
+                condition,
             )?;
             let fibre_stations = fibre_field.stations(lattice, station_count)?;
             let lengths: Vec<f64> = fibre_field

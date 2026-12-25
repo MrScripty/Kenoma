@@ -97,7 +97,7 @@ The same muscle alone, 0.59 active, solved on the GPU:
 | Line muscles, all | 28.31 N·m | 26.14 N·m |
 
 - Brachialis gives 27 % more at 90° and 30 % more at 110°. The bodies together stay at about half of their lines at 90° and 0.36 of them at 110°, and still fall by about a third between the two.
-- The settling steps differ between the rows, so part of the difference could be theirs; the 8 mm holds were not repeated with the short steps.
+- The settling steps differ between the rows, so part of the difference could be theirs. With `mend-start` (`solve4-mended-starts.md`) the 6 mm arm settles at 90° with the long steps too: brachialis 6.20, all bodies 14.18 N·m. So does the 4 mm arm: brachialis 7.36, all bodies 15.52 N·m, against 4.89 and 13.30 on 8 mm. Brachialis then gives 50 % more than on the default cubes, and the bodies together 0.55 of their lines.
 - **Finer cubes are harder to solve.** With 0.05 s settling steps the 6 mm arm did not balance at 90° (143 N left after 400 iterations). With 4 mm cubes it did not balance during the move to 90° (0.98 N left after 400), and the 110° run was stopped before it finished. 5 mm was not run in the arm. The successful 6 mm moves took 1.3 times as long at 90° and 1.2 times at 110° as the 8 mm ones; other work was running on the machine.
 
 ### Brachialis against living muscle, not its line
@@ -134,7 +134,7 @@ The comparisons above take the line muscle as the standard. It is not one: in th
 - No recent change alone explains the steep built shape. By the mean size of the mid-belly angle in space, 28.7° today, undoing one at a time gives no smaller angle: 31.9° with the atlas's own sizes, 39.6° without the fleshy origin's reach. Seen from the side, though, the mean direction in the middle plane is 4.6° with the atlas's sizes and 12.0° today, so the resizing to measured volumes may have tilted it.
 - Recorded as issue I60.
 
-### Where brachialis's pull goes: three causes ruled out
+### Where brachialis's pull goes: causes ruled out, and an error found
 
 Brachialis alone, 0.59 active, elbow held. Relaxed, its median fibre lies at 0.96 to 0.97 of its optimal length at 90°, near its line's 0.92; activated, it falls to 0.71 (8 mm cubes) and 0.74 (4 mm).
 
@@ -165,7 +165,102 @@ On 4 mm cubes neither repair matters: the pull at 90° stays within 287 to 309 N
 
 **What does shorten the fibres.** Taking the change of shape from relaxed to active through the belly (4 mm cubes, 10 to 140 mm above the axis), the belly does not shorten along the arm (1.02 times) and grows deeper (1.14) and narrower (0.89). The fibres shorten because the belly **shears**: its front slides up the arm past the layers on the bone, which accounts for more than the whole of the mean fibre's shortening, the other changes lengthening it.
 
-**What is left** *(judgement)*: the muscle's plan. In 82 limbs brachialis has two heads (`mistry2021`): a deep one bonded to the lower humerus, whose fibres fan into an aponeurosis on the coronoid, and a superficial one with long fibres, loose on the bone, ending in a tendon of its own on the ulnar tuberosity. One body with one field of fibres must join the low origin to the front sheet by short steep fibres, which is what fails above. R13a proposed the two heads (its rank 4); they have not been built. Scripts: `tools/research/i50/`.
+**4. Two heads: tested before building, and not the answer.** In 82 limbs brachialis has two heads (`mistry2021`): a deep one bonded to the lower humerus, whose fibres fan into an aponeurosis on the coronoid, and a superficial one with long fibres, loose on the bone. As a cheap trial the body was cut in two (the back part within 14 mm of the bone; the split is constructed, no source gives the heads' volumes) and the front part solved alone on 8 mm cubes, fibres from origin to insertion: 144 N of its own line's 301 N at 90°, 0.48. The whole body, cut from the same grid, gave 0.49. The back part was not finished. Splitting the muscle would not bring back its pull, so the two heads were not built. They remain an anatomical gap.
+
+**5. The strength of a fibre along its length.** Each muscle cube's strength is the muscle's force over the mean cross-section of its station. Every station then carries the whole force, but a bundle of fibres that narrows or widens more than its station gets a force that changes along it, which only shear between bundles can balance. The fibre field is solved like a flow, and the flow in a bundle is the same all along it, so a strength that follows the local flow gives each bundle one force from end to end with nothing to choose (`FibreField::bundle_areas`; setting `bundle_strength`, off). It evens out the stretch along the fibres and leaves the pull as it was: 202 against 215 N on 8 mm cubes, 298 against 301 N on 4 mm.
+
+**6. The fibres leave the bone at a right angle. This is an error.** The field holds one potential over the origin, and the gradient of a constant along a surface has no part along it, so every fibre leaves the bone square to it. In brachialis (4 mm cubes) the fibres within 6 mm of the bound origin stand 54° out of the bone's surface and those from 6 to 12 mm 46°, together 27 % of the tissue. Living brachialis lies at 10.5 ± 2.2° to the same surface, relaxed with the elbow straight (`kong2022-brachialis`, 50 people, measured 1 cm above the elbow crease, so lower down than this). On a slab with a known answer, 34 % of the force enters over the last twelfth of the origin and fibres leave at 60°. The method the field follows gives an even inflow over the attachment instead (`choi2013-laplacian-fascicles`). Built as `OriginCondition::Inflow` (setting `origin_inflow`, off; it needs `bundle_strength`, for the fibres now begin over a range of stations). On the slab the force then builds up in proportion to the origin passed, within 0.01, and the fibres leave at 21°. In brachialis on 8 mm cubes the fibres nearest the bone (6 to 12 mm) leave at 15° in place of 41°.
+
+**It makes the pull weaker.** Fibres that lie along the muscle depend more on the front sheet and the tendon. At 90°, 0.59 active:
+
+| Even inflow at the origin | 8 mm | 4 mm |
+|---|---|---|
+| Default sheet and tendon | 142 N | 181 N |
+| Tendon's shear modulus 1.72 MPa | not run | 223 N |
+| Membrane, 50 kPa | 149 N | not run |
+| Membrane, 1.72 MPa | not run | 213 N |
+| Wide membrane, 50 kPa | 154 N | not run |
+| Origin to Gray's limit; with membrane; with wide membrane | 39; 55; 72 N | not run |
+| Membrane reaching 110 mm; and origin to Gray's limit | 56; 29 N | not run |
+| Default field, for comparison | 215 N | 301 N |
+
+So the default's pull is partly held up by fibres that run where living ones do not. The even inflow is not made the default while it costs pull; the error is recorded as issue I61.
+
+**7. A slack tendon: tested, and too small.** At 90° the relaxed tendon's centreline is 3 to 4 mm longer than the straight line between its ends. Pulling takes up 0.8 to 1.5 mm of it with the default tendon and none with the stiff one. The earlier reading, that the tendon swings 11 mm before it pulls, took movement along the arm for movement along the pull; along the pull the tendon's top moves 4 mm.
+
+**8. The front sheet lengthens, and it was a staircase.** Followed from end to end (500 fibres, 4 mm cubes, relaxed to 0.59 active), the fibres' upper ends come in by 0 to 2 mm and their lower ends by 9 to 12 mm. Fibres ending on the tendon near the elbow come in by 4 to 7 mm, those ending 20 to 45 mm up, on the front sheet, by 19 to 20 mm. The distance from the sheet's tip to the tendon's top grows from 29 to 42 mm (30 to 43 with the even inflow), over 40 %, where a tendon stretches by a few per cent. Part of the reason is the grid: the sheet is picked as one layer of cubes, it slants through them, and of its 31 cubes only 3 were joined to the tendon through faces. The rest met it along an edge, which turns like a hinge. `internal_tendon::joined` (setting `joined_tendon`, off; `TISSUE_JOIN=1`) adds the fuller of the two cubes at each such step and nothing else: 3 cubes on 4 mm.
+
+| Pull at 90°, 0.59 active (line 484 N) | Default field | Even inflow |
+|---|---|---|
+| 8 mm, as it was | 215 N | 142 N |
+| 8 mm, joined | 248 N | 161 N |
+| 4 mm, as it was | 301 N | 181 N |
+| 4 mm, joined | 304 N | 185 N |
+| 4 mm, joined, tendon's shear modulus 1.72 MPa | 312 N | 231 N |
+
+So the staircase costs a tenth or more of the pull on 8 mm cubes and next to nothing on 4 mm.
+
+**9. Where that leaves the loss.** From the sheet's tip to the tendon's bottom the straight distance grows by 18 mm with the default tendon and by 8 mm with the joined sheet and stiff tendon (default field). Taking away more than half of that movement returned 10 N of the missing 183. Most of the loss is therefore in the belly and not in the sheet or the tendon. One part of it is seen: the default field's relaxed fibres are curved, their paths 15 % longer than the straight line between their ends, and active 9 %; the straightening is nearly half of their shortening (path to 0.84, ends to 0.91). The rest is not explained here; the control below divides it.
+
+**10. The control: a straight slanted muscle against its line.** `crates/biomech/tests/tissue_pennate.rs`: a block between a bone face 80 mm long and a tendon sheet facing it, 24 mm thick, its ends cut along the fibres, so that every fibre is straight, 87 mm long and at 15.9°. Its line muscle is then exact. Same laws, tissue and activation (0.59) as the arm.
+
+| Body over line | 8 mm | 4 mm |
+|---|---|---|
+| Rigid plate in place of the sheet | 0.94 | 0.87 |
+| Sheet 4 mm thick, sides free | 0.83 | 0.87 |
+| Sheet, sides held flat | 0.82 | 0.86 |
+| Built at 1.2 of optimal length, not moved | 0.97 | 1.01 |
+| The same shortened by 26 mm, relaxed, then activated | 0.74 | 0.87 |
+| The same 26 mm, sheet's shear modulus 1.72 MPa | 0.58 | 0.89 |
+| The same 26 mm, rigid plate | 0.82 | 0.92 |
+| **Brachialis at 90°, which is shortened by 26 mm (default)** | **0.44** | **0.62** |
+
+On 2 mm cubes the shortened muscle gives 0.89 with the sheet and 0.93 with the rigid plate, so 4 mm is fine enough here and the last 11 % is not the grid's. The body's fibres shorten to 0.82 of optimal length (median) where the line's stay at 0.87; the line has no sheet to stretch and keeps the belly's thickness constant.
+
+What it shows: the solver, the fibre law, slanted fibres, a sheet and free sides together lose about 13 % on 4 mm cubes, a third of brachialis's 38 %. The rest belongs to brachialis's own shape: its bend round the elbow, its curved and converging fibres, and a sheet that covers part of the belly. On 8 mm cubes, the spacing of the whole arm, even the control loses 26 % when shortened, so the grid is a fault of its own there. *(Judgement:)* a prediction made beforehand failed: with its sides free such a muscle was expected to flatten under its own pull, for want of pressure, and it does not.
+
+**11. The control given brachialis's features.** Built at 1.2 of optimal length and shortened as before; "field" takes the fibres from the arm's own fibre field, fitted to the same median length, onto a sheet over the whole belly or its last 40 mm; "bent" carries the end of a 44 mm tendon 65° round an axis placed as the elbow's is.
+
+| Control, body over line | 8 mm | 4 mm |
+|---|---|---|
+| Straight fibres (from the table above) | 0.74 | 0.87 |
+| Long tendon, shortened 26 mm | 0.73 | 0.85 |
+| Long tendon, bent | 0.70 | 0.85 |
+| Field, whole sheet: potential; even inflow | 0.71; 0.69 | 0.83; 0.83 |
+| Field, half sheet: potential; even inflow | 0.76; 0.73 | 0.85; 0.82 |
+| Field, half sheet, bent: potential; even inflow | 0.71; 0.64 | 0.84; 0.80 |
+| The last, even inflow, sheet's shear modulus 1.72 MPa | 0.69 | 0.82 |
+
+The bend, the converging fibres and the part sheet cost 3 to 7 points together on 4 mm cubes. They do not explain 0.62.
+
+**12. The fibres are curved, and straighten.** Of the 12 mm by which brachialis's fibre paths shorten between relaxed and active (sheet joined, stiff tendon, 4 mm cubes, medians), about 6 mm is their ends coming together, which is what the control's fibres do in all, and the other 6 mm is the fibres straightening. Their curvature (circle through the ends and the middle; median of 400 fibres, 90°):
+
+| Curvature, per metre | Built | Relaxed | Active |
+|---|---|---|---|
+| Default field | 14 | 22 | 19 |
+| Even inflow | 9 | 13 | 10 |
+| Living medial gastrocnemius (`muramatsu2002-curvature`, 7 people) | | 0.4 | 5.2 at maximum |
+
+Living fascicles are nearly straight at rest and curve more as they pull (`heieis2023-curvature`, 12 people: +5 per metre from rest to maximum); the model's start with many times the curvature and lose some of it. The comparison is with a calf muscle, since no measurement of an arm muscle's fascicle curvature was found in one search, so it is a sign and not a test. *(Judgement:)* a fibre that is built curved has its slack counted as muscle length, and takes it up before it pulls. The curve is partly built in by the field (14 of the 22), and partly added when the relaxed body is shortened. Whether it costs the pull is tested next.
+
+**13. Straight fibres: weaker.** Each cube's fibre laid along the straight line between the two ends of the field's line through it, and as long as that line (`FibreField::chords`; setting `straight_fibres`, off; `TISSUE_STRAIGHT=1`), with the joined sheet: 188 N on 8 mm (248 with the field's own) and 195 N on 4 mm (304). So the curvature of section 12 is real and wrong, and is not the main cause of the lost pull. *(Judgement:)* the field's directions carry a constant force along every bundle; straightened ones do not, and what is out of balance is made up by the belly shearing.
+
+**14. A stiffer ground substance: no cure.** The arm uses a relaxed muscle's shear modulus (5.23 kPa) at every activation. As a diagnosis only, four and sixteen times that value, joined sheet: 292 and 231 N on 4 mm, 237 and 193 N on 8 mm; even inflow 180 and 137 N on 4 mm. The fibres shorten less (median 0.77 and 0.84 of optimal length for 0.74), yet the pull falls: a stiffer belly also resists being pressed short at the bent elbow.
+
+**15. The force budget** (`force_budget.py`; 4 mm cubes, 90°, 0.59 active):
+
+| | Default field | Even inflow, joined |
+|---|---|---|
+| Activation times peak force | 517 N | 517 N |
+| Strength built into the fibres (sum of peak stress times volume over path), of the peak force | 1.09 | 0.88 |
+| Their length factor, mean by strength (the line's: 0.95 with its pennation) | 0.68 | 0.54 |
+| Force made by the fibres | 384 N | 247 N |
+| The part along the line from origin to insertion | 336 N | 223 N |
+| Pull on the insertion | 301 N | 185 N |
+
+The greatest loss is the fibres' length. The even inflow has a second one: its fibre paths are 139 mm (median) where the measured fibres would be 105 mm in the same pose, so the same tissue makes fewer, longer fibres and a strength 12 % short. The path is fitted by conducting more along the muscle, which can only lengthen it, and here it is too long from the start. With 10.5° fibres and a measured length, the belly's thickness and the sheet's reach are not free: a sheet that reaches further up the belly should shorten the paths *(judgement)*. The one trial of that so far, a soft membrane reaching 110 mm on 8 mm cubes (section 6), was weaker, 56 N, but had the hinged sheet of section 8 and a grid too coarse for it, so it does not settle the matter. What is measured of the sheet's reach comes first.
+
+Scripts: `tools/research/i50/`.
 
 ## Checks
 

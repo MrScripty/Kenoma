@@ -12,7 +12,7 @@ mod tissue_shapes;
 
 use std::error::Error;
 
-use biomech::tissue::fibre_field::{FibreField, FibreFieldError};
+use biomech::tissue::fibre_field::{FibreField, FibreFieldError, OriginCondition};
 use biomech::tissue::internal_tendon::{self, Band, InternalTendonError};
 use biomech::tissue::lattice::{Lattice, LatticeSettings};
 use biomech::tissue::regions::{Region, Regions};
@@ -224,6 +224,7 @@ fn the_internal_tendon_lies_within_its_reach_and_band_and_the_fibres_end_on_it()
         (&slab.origin, &slab.insertion),
         DEFAULT_MIN_FILL,
         None,
+        OriginCondition::Potential,
     )?;
     for &cell in &core {
         assert_eq!(with.cells[cell], Region::InternalTendon);
@@ -315,6 +316,7 @@ fn the_fibres_insert_along_the_aponeurosis_and_all_reach_a_tendon() -> TestResul
         (&slab.origin, &slab.insertion),
         DEFAULT_MIN_FILL,
         None,
+        OriginCondition::Potential,
     )?;
     let fibre_stations = field.stations(&slab.lattice, 24)?;
     let shares = field.crossing_shares(&slab.lattice, &fibre_stations);
@@ -347,5 +349,148 @@ fn the_fibres_insert_along_the_aponeurosis_and_all_reach_a_tendon() -> TestResul
     }
     println!("on the aponeurosis: proximal half {proximal:.3}, distal half {distal:.3}");
     assert!(proximal > 0.5 && distal > 0.05, "{proximal} {distal}");
+    Ok(())
+}
+
+/// The part of the muscle's force that crosses each layer of cubes square
+/// to the slab's length, when a cube of [`FibreField::bundle_areas`]' area
+/// `A` carries the stress `F / A` along its fibres.
+fn carried_by_layer(slab: &Slab, field: &FibreField) -> Vec<f64> {
+    let layers = (LENGTH / SPACING).round() as usize;
+    let mut carried = vec![0.0; layers];
+    let areas = field.bundle_areas(&slab.lattice);
+    for (cell, cube) in slab.lattice.cells().iter().enumerate() {
+        let centre = slab.lattice.cell_corner(cell) + Vector3::repeat(0.5 * SPACING);
+        let layer = ((centre.x / SPACING) as usize).min(layers - 1);
+        carried[layer] += cube.fill * SPACING.powi(2) * field.directions()[cell].x / areas[cell];
+    }
+    carried
+}
+
+#[test]
+fn a_bundle_of_fibres_carries_one_force_and_can_leave_the_origin_at_a_slant() -> TestResult {
+    // The field from the deep face's proximal half to the distal end. Beyond
+    // the origin every layer must carry the whole muscle, whatever the
+    // condition at the origin. Under an even inflow the layers over the
+    // origin must carry the part of the origin above them, and the fibres
+    // that touch the origin leave it flatter than under a potential, which
+    // makes them leave it square.
+    let slab = slab()?;
+    let along = vec![Vector3::x(); slab.lattice.cells().len()];
+    let solve = |condition| {
+        FibreField::solve_from(
+            &slab.lattice,
+            &slab.origin,
+            &slab.insertion,
+            DEFAULT_MIN_FILL,
+            &along,
+            10.0,
+            condition,
+        )
+    };
+    let mut slants = Vec::new();
+    for condition in [OriginCondition::Potential, OriginCondition::Inflow] {
+        let field = solve(condition)?;
+        let carried = carried_by_layer(&slab, &field);
+        println!("{condition:?}: {carried:.3?}");
+        for part in &carried[13..23] {
+            assert!((part - 1.0).abs() < 0.03, "{condition:?}: {part}");
+        }
+        if condition == OriginCondition::Inflow {
+            for (layer, part) in carried.iter().enumerate().take(11).skip(1) {
+                let above = (layer as f64 + 0.5) / 12.0;
+                assert!((part - above).abs() < 0.05, "layer {layer}: {part}");
+            }
+            assert!(field.potential().iter().all(|u| (0.0..=1.0).contains(u)));
+        }
+        let (mut slant, mut count) = (0.0, 0.0);
+        for (cell, cube) in slab.lattice.cells().iter().enumerate() {
+            let centre = slab.lattice.cell_corner(cell) + Vector3::repeat(0.5 * SPACING);
+            let near = cube.nodes.iter().any(|node| slab.origin.contains(node));
+            if near && (0.2 * LENGTH..0.4 * LENGTH).contains(&centre.x) {
+                slant += field.directions()[cell]
+                    .y
+                    .clamp(-1.0, 1.0)
+                    .asin()
+                    .to_degrees();
+                count += 1.0;
+            }
+        }
+        slants.push(slant / count);
+    }
+    println!("out of the origin, mean angle: {slants:.1?}°");
+    assert!(slants[1] < 0.5 * slants[0]);
+    Ok(())
+}
+
+#[test]
+fn a_staircase_of_tendon_cubes_is_joined_through_faces_and_nothing_else_is_added() -> TestResult {
+    // A sheet one cube thick that climbs one cube per cube along the slab:
+    // each cube meets the next along an edge only. Joined, one cube fills
+    // each step, every step then passes through a face, and joining again
+    // adds nothing. A flat sheet is left as it is.
+    let slab = slab()?;
+    let cell = |x: usize, y: usize, z: usize| slab.lattice.cell_at([x, y, z]).ok_or("no cube");
+    let regions = Regions {
+        cells: vec![Region::Muscle; slab.lattice.cells().len()],
+        origin_boundary: 0.0,
+        insertion_boundary: 1.0,
+        origin_tendon_length: 0.0,
+        insertion_tendon_length: 0.0,
+        belly_length: LENGTH,
+        largest_area: THICKNESS * WIDTH,
+    };
+    let mut stairs = vec![cell(14, 0, 2)?, cell(15, 1, 2)?, cell(16, 2, 2)?];
+    stairs.sort_unstable();
+    let joined = internal_tendon::joined(&slab.lattice, &regions, &stairs, &slab.origin);
+    assert_eq!(joined.len(), 5);
+    assert!(stairs.iter().all(|cube| joined.contains(cube)));
+    assert_eq!(
+        internal_tendon::joined(&slab.lattice, &regions, &joined, &slab.origin),
+        joined
+    );
+    let mut flat = vec![cell(14, 2, 2)?, cell(15, 2, 2)?, cell(15, 2, 3)?];
+    flat.sort_unstable();
+    assert_eq!(
+        internal_tendon::joined(&slab.lattice, &regions, &flat, &slab.origin),
+        flat
+    );
+    Ok(())
+}
+
+#[test]
+fn chords_join_the_ends_of_the_field_lines() -> TestResult {
+    // From one end of the slab to the other the field is even and its lines
+    // straight: every chord is the slab's length along it. From the deep
+    // face's proximal half to the far end the lines bow, and each chord is
+    // shorter than its line but no shorter than nine tenths of it.
+    let slab = slab()?;
+    let near = slab.lattice.nodes_where(|p| p.x < 1e-9);
+    let even = FibreField::solve(&slab.lattice, &near, &slab.insertion, DEFAULT_MIN_FILL)?;
+    for chord in even.chords(&slab.lattice) {
+        let chord = chord.ok_or("no chord")?;
+        assert!(
+            (chord - Vector3::x() * LENGTH).norm() < 0.3 * SPACING,
+            "{chord}"
+        );
+    }
+    let bowed = FibreField::solve(
+        &slab.lattice,
+        &slab.origin,
+        &slab.insertion,
+        DEFAULT_MIN_FILL,
+    )?;
+    let stations = bowed.stations(&slab.lattice, 24)?;
+    let lines = bowed.line_lengths(&slab.lattice, &stations, 0.0, 1.0);
+    let mut shares: Vec<f64> = bowed
+        .chords(&slab.lattice)
+        .iter()
+        .zip(&lines)
+        .filter_map(|(chord, line)| chord.map(|chord| chord.norm() / line))
+        .collect();
+    shares.sort_by(f64::total_cmp);
+    let median = shares[shares.len() / 2];
+    println!("chord over line, median {median:.3}");
+    assert!((0.9..1.0).contains(&median));
     Ok(())
 }

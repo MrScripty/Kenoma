@@ -34,7 +34,7 @@
 
 use nalgebra::Vector3;
 
-use super::fibre_field::{FibreField, FibreFieldError, Stations};
+use super::fibre_field::{FibreField, FibreFieldError, OriginCondition, Stations};
 use super::lattice::Lattice;
 use super::regions::{Region, Regions};
 
@@ -249,12 +249,92 @@ pub fn cells(
     Ok(chosen)
 }
 
+/// `tendon` (cubes, from [`cells`], ascending) made continuous: a sheet
+/// thinner than a cube that slants through the grid is picked as a staircase
+/// whose cubes meet along an edge only, and two solids joined along an edge
+/// turn about it as on a hinge, where a sheet carries its pull straight on.
+/// For every two tendon cubes (of the internal tendon or of the tendon of
+/// insertion) that share an edge and no face, and of which no cube beside
+/// both is tendon, the fuller of the two beside both that is belly and has
+/// no corner in `start` (sorted) joins the tendon. Returned ascending.
+pub fn joined(
+    lattice: &Lattice,
+    regions: &Regions,
+    tendon: &[usize],
+    start: &[usize],
+) -> Vec<usize> {
+    let count = lattice.cells().len();
+    let mut chosen = vec![false; count];
+    for &cell in tendon {
+        chosen[cell] = true;
+    }
+    let is_tendon = |cell: usize, chosen: &[bool]| {
+        chosen[cell] || regions.cells[cell] == Region::InsertionTendon
+    };
+    let free = |cell: usize| {
+        regions.cells[cell] == Region::Muscle
+            && !lattice.cells()[cell]
+                .nodes
+                .iter()
+                .any(|node| start.binary_search(node).is_ok())
+    };
+    // The cube `steps` along each axis from `index`, where there is one.
+    let beside = |index: [usize; 3], steps: [isize; 3]| {
+        let mut at = [0; 3];
+        for axis in 0..3 {
+            at[axis] = index[axis].checked_add_signed(steps[axis])?;
+        }
+        lattice.cell_at(at)
+    };
+    let mut added = Vec::new();
+    for (index, cube) in lattice.cells().iter().enumerate() {
+        if !is_tendon(index, &chosen) {
+            continue;
+        }
+        for (first, second) in [(0, 1), (0, 2), (1, 2)] {
+            for sign in [1, -1] {
+                let (mut a, mut b) = ([0; 3], [0; 3]);
+                a[first] = 1;
+                b[second] = sign;
+                let mut both = a;
+                both[second] = sign;
+                let Some(other) = beside(cube.index, both) else {
+                    continue;
+                };
+                if !is_tendon(other, &chosen) {
+                    continue;
+                }
+                let between: Vec<usize> = [a, b]
+                    .into_iter()
+                    .filter_map(|steps| beside(cube.index, steps))
+                    .collect();
+                if between.iter().any(|&cell| is_tendon(cell, &chosen)) {
+                    continue;
+                }
+                let fuller = between
+                    .into_iter()
+                    .filter(|&cell| free(cell))
+                    .max_by(|&c, &d| {
+                        let fill = |cell: usize| lattice.cells()[cell].fill;
+                        fill(c).total_cmp(&fill(d))
+                    });
+                added.extend(fuller);
+            }
+        }
+    }
+    for cell in added {
+        chosen[cell] = true;
+    }
+    (0..count).filter(|&cell| chosen[cell]).collect()
+}
+
 /// The body's regions with `tendon` (cubes, from [`cells`]) made internal
 /// tendon, and the fibre field from the origin's set to the insertion's
 /// (step 2 of the module description). `origin` and `insertion` are the
 /// nodes bound (or tied) at the two ends. With `along`, a unit direction for
 /// each cube and a ratio, the field conducts that many times more along it
-/// ([`FibreField::solve_along`]).
+/// ([`FibreField::solve_along`]); `condition` is what the field is given on
+/// the origin's set, and counts only with `along`.
 pub fn fibre_field(
     lattice: &Lattice,
     regions: &Regions,
@@ -262,6 +342,7 @@ pub fn fibre_field(
     (origin, insertion): (&[usize], &[usize]),
     min_fill: f64,
     along: Option<(&[Vector3<f64>], f64)>,
+    condition: OriginCondition,
 ) -> Result<(Regions, FibreField), InternalTendonError> {
     let mut regions = regions.clone();
     for &cell in tendon {
@@ -272,9 +353,9 @@ pub fn fibre_field(
     let start = origin_set(lattice, &regions, origin);
     let end = insertion_set(lattice, &regions, insertion, &start);
     let field = match along {
-        Some((directions, ratio)) => {
-            FibreField::solve_along(lattice, &start, &end, min_fill, directions, ratio)?
-        }
+        Some((directions, ratio)) => FibreField::solve_from(
+            lattice, &start, &end, min_fill, directions, ratio, condition,
+        )?,
         None => FibreField::solve(lattice, &start, &end, min_fill)?,
     };
     Ok((regions, field))

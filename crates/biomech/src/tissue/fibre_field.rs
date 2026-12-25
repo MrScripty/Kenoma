@@ -19,7 +19,10 @@
 //! attachment area on the lattice, and makes `u` a coordinate that runs from
 //! exactly 0 to exactly 1 along the muscle. Where an attachment is a flat
 //! cross-section, as at the end of a straight or evenly bent muscle, the two
-//! conditions give the same field.
+//! conditions give the same field. On a broad attachment along the muscle's
+//! side they do not: a fixed potential makes every fibre leave the bone
+//! square to it. [`FibreField::solve_from`] with [`OriginCondition::Inflow`]
+//! imposes the paper's even inflow over the origin instead.
 //!
 //! The equation is discretised on the lattice's cubes with the same
 //! trilinear interpolation the tissue uses, each cube weighted by its filled
@@ -147,6 +150,24 @@ fn unit_conduction(along: &Vector3<f64>, ratio: f64) -> [[f64; 8]; 8] {
     matrix
 }
 
+/// What the field is given on the nodes of the origin.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum OriginCondition {
+    /// The potential 0: the field lines then leave the attachment square to
+    /// it, whatever the conduction, for the gradient of a constant along a
+    /// surface has no part along it.
+    #[default]
+    Potential,
+    /// The same inflow at every node, as Choi & Blemker (2013) impose it
+    /// over each attachment: a field line joins the flow that passes along
+    /// the attachment from further up, so fibres can leave a bone at a slant.
+    /// The potential is scaled to run from 0, its least value, to 1 on the
+    /// insertion; the fibres begin over a range of it, so a surface
+    /// `u = constant` near the origin carries only a part of the muscle, and
+    /// the strength must follow the flow ([`FibreField::bundle_areas`]).
+    Inflow,
+}
+
 /// The potential along a muscle and the fibre directions it gives.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FibreField {
@@ -156,6 +177,9 @@ pub struct FibreField {
     /// The preferred direction of each cube and how much more the field
     /// conducts along it ([`Self::solve_along`]); `None` for none.
     conduction: Option<(Vec<Vector3<f64>>, f64)>,
+    /// The flow from the origin to the insertion, where the field was given
+    /// one ([`OriginCondition::Inflow`]) and not a potential at the origin.
+    inflow: Option<f64>,
 }
 
 /// What [`FibreField::carried_to_ends`] brings to the insertion's set.
@@ -202,7 +226,14 @@ impl FibreField {
         insertion: &[usize],
         min_fill: f64,
     ) -> Result<Self, FibreFieldError> {
-        Self::solve_with(lattice, origin, insertion, min_fill, None)
+        Self::solve_with(
+            lattice,
+            origin,
+            insertion,
+            min_fill,
+            None,
+            OriginCondition::Potential,
+        )
     }
 
     /// As [`Self::solve`], with the field conducting `ratio` (at least 1)
@@ -215,6 +246,22 @@ impl FibreField {
         min_fill: f64,
         along: &[Vector3<f64>],
         ratio: f64,
+    ) -> Result<Self, FibreFieldError> {
+        let condition = OriginCondition::Potential;
+        Self::solve_from(
+            lattice, origin, insertion, min_fill, along, ratio, condition,
+        )
+    }
+
+    /// As [`Self::solve_along`], with `condition` on the nodes of the origin.
+    pub fn solve_from(
+        lattice: &Lattice,
+        origin: &[usize],
+        insertion: &[usize],
+        min_fill: f64,
+        along: &[Vector3<f64>],
+        ratio: f64,
+        condition: OriginCondition,
     ) -> Result<Self, FibreFieldError> {
         let cells = lattice.cells().len();
         if along.len() != cells || along.iter().any(|a| (a.norm() - 1.0).abs() > 1e-9) {
@@ -232,6 +279,7 @@ impl FibreField {
             insertion,
             min_fill,
             Some((along.to_vec(), ratio)),
+            condition,
         )
     }
 
@@ -246,6 +294,7 @@ impl FibreField {
         insertion: &[usize],
         min_fill: f64,
         conduction: Option<(Vec<Vector3<f64>>, f64)>,
+        condition: OriginCondition,
     ) -> Result<Self, FibreFieldError> {
         let count = lattice.nodes().len();
         if origin.is_empty() {
@@ -261,7 +310,8 @@ impl FibreField {
         // other two are held so the tissue's block solvers can be used.
         let mut held: Vec<Held> = vec![[false, true, true]; count];
         let mut potential = vec![0.0; count];
-        for (nodes, value) in [(origin, 0.0), (insertion, 1.0)] {
+        let given_inflow = condition == OriginCondition::Inflow;
+        for (nodes, value) in [(insertion, 1.0), (origin, 0.0)] {
             for &node in nodes {
                 if node >= count {
                     return Err(FibreFieldError::UnknownNode { node, count });
@@ -269,8 +319,10 @@ impl FibreField {
                 if held[node][0] && potential[node] != value {
                     return Err(FibreFieldError::InBothAttachments { node });
                 }
-                held[node][0] = true;
-                potential[node] = value;
+                if !given_inflow || value == 1.0 {
+                    held[node][0] = true;
+                    potential[node] = value;
+                }
             }
         }
 
@@ -296,7 +348,17 @@ impl FibreField {
             .iter()
             .map(|&value| Vector3::new(value, 0.0, 0.0))
             .collect();
-        let rhs: Vec<Vector3<f64>> = matrix.multiply(&fixed).iter().map(|r| -r).collect();
+        let mut rhs: Vec<Vector3<f64>> = matrix.multiply(&fixed).iter().map(|r| -r).collect();
+        // The flux runs into the body at the origin, so a unit of inflow is
+        // a load of −1 on the potential, shared equally by the nodes. It is
+        // in units of the lattice spacing, to keep the balance's scale.
+        let mut inflow = vec![0.0; count];
+        if given_inflow {
+            for &node in origin {
+                inflow[node] = h / origin.len() as f64;
+                rhs[node].x -= inflow[node];
+            }
+        }
         let correction = match direct_step(&matrix, &rhs, &held) {
             Some(correction) => correction,
             None => {
@@ -322,12 +384,21 @@ impl FibreField {
             .multiply(&solved)
             .iter()
             .zip(&held)
-            .filter(|(_, flags)| !flags[0])
-            .map(|(r, _)| r.x.abs())
+            .zip(&inflow)
+            .filter(|((_, flags), _)| !flags[0])
+            .map(|((r, _), given)| (r.x + given).abs())
             .fold(0.0, f64::max);
         if residual.is_nan() || residual > BALANCE_TOLERANCE * h {
             return Err(FibreFieldError::NotSolved { residual });
         }
+        // With an inflow, the potential from its least value, 0, to 1.
+        let inflow = given_inflow.then(|| {
+            let least = potential.iter().copied().fold(f64::INFINITY, f64::min);
+            for value in &mut potential {
+                *value = 1.0 - (1.0 - *value) / (1.0 - least);
+            }
+            h / (1.0 - least)
+        });
 
         let centre = trilinear_gradients(&Vector3::repeat(0.5));
         let mut gradients = Vec::with_capacity(lattice.cells().len());
@@ -415,6 +486,7 @@ impl FibreField {
             gradients,
             directions,
             conduction,
+            inflow,
         })
     }
 
@@ -512,6 +584,89 @@ impl FibreField {
                     weight / sums[station] / held
                 } else {
                     0.0
+                }
+            })
+            .collect()
+    }
+
+    /// For each cube, the cross-section that carries the whole muscle at the
+    /// cube's own density of fibres: `Φ / |q|`, with `q = D ∇u` the flux at
+    /// the cube's centre and `Φ` the flow from the origin to the insertion.
+    ///
+    /// A bundle of field lines carries one flow along its whole length, for
+    /// the flux has no sources (`∇·q = 0`). A stress `F |q| / Φ` along the
+    /// fibres therefore gives each bundle one force along its whole length,
+    /// and every surface `u = constant` the force `F`. The mean cross-section
+    /// of a slab ([`Stations::area`]) gives the second and not the first: a
+    /// bundle that narrows or widens more than the slab does gets a force
+    /// that changes along it, which only shear between bundles can balance.
+    ///
+    /// `Φ` is the inflow where the field was given one, and otherwise the
+    /// field's own energy, `∫ ∇u · q dV`, since `u` rises by 1.
+    /// A cut cube, whose gradient the corners outside the body set, takes
+    /// the mean of `|q|` over the 27 cubes around it that have a gradient,
+    /// weighted by their fill, as its direction does. A cube with no
+    /// gradient, all of it in an attachment, has an infinite cross-section.
+    pub fn bundle_areas(&self, lattice: &Lattice) -> Vec<f64> {
+        let h = lattice.spacing();
+        let isotropic = unit_laplacian();
+        let mut flow = 0.0;
+        let own: Vec<f64> = lattice
+            .cells()
+            .iter()
+            .enumerate()
+            .map(|(index, cell)| {
+                let unit = match &self.conduction {
+                    Some((along, ratio)) => unit_conduction(&along[index], *ratio),
+                    None => isotropic,
+                };
+                let values = cell.nodes.map(|node| self.potential[node]);
+                for (row, a) in unit.iter().zip(&values) {
+                    for (coupling, b) in row.iter().zip(&values) {
+                        flow += cell.fill * h * a * coupling * b;
+                    }
+                }
+                let gradient = self.gradients[index];
+                if gradient.norm() * h > FLAT_CUBE {
+                    self.flux(index, &gradient).norm()
+                } else {
+                    0.0
+                }
+            })
+            .collect();
+        let flow = self.inflow.unwrap_or(flow);
+        lattice
+            .cells()
+            .iter()
+            .enumerate()
+            .map(|(index, cell)| {
+                if own[index] <= 0.0 {
+                    return f64::INFINITY;
+                }
+                if cell.fill >= 1.0 - FULL_CUBE {
+                    return flow / own[index];
+                }
+                let (mut sum, mut weight) = (0.0, 0.0);
+                for offset in 0..27_usize {
+                    let step = [offset % 3, (offset / 3) % 3, offset / 9];
+                    let around: Option<Vec<usize>> = (0..3)
+                        .map(|axis| (cell.index[axis] + step[axis]).checked_sub(1))
+                        .collect();
+                    let Some(other) = around
+                        .and_then(|around| <[usize; 3]>::try_from(around).ok())
+                        .and_then(|around| lattice.cell_at(around))
+                    else {
+                        continue;
+                    };
+                    if own[other] > 0.0 {
+                        sum += own[other] * lattice.cells()[other].fill;
+                        weight += lattice.cells()[other].fill;
+                    }
+                }
+                if sum > 0.0 {
+                    flow * weight / sum
+                } else {
+                    flow / own[index]
                 }
             })
             .collect()
@@ -691,6 +846,10 @@ impl FibreField {
                 }
                 (at, u, length) = (next, next_u, length + step);
             }
+            // A line followed back to where the inflow enters ends there.
+            if self.inflow.is_some() && sense < 0.0 {
+                return length;
+            }
             length + stations.length_between(u.min(goal), u.max(goal))
         };
         (0..lattice.cells().len())
@@ -709,6 +868,56 @@ impl FibreField {
                 } else {
                     follow(centre, value, to, 1.0) + follow(centre, value, from, -1.0)
                 }
+            })
+            .collect()
+    }
+
+    /// For each cube, the straight line between the two ends of the field
+    /// line through its centre: from where the line leaves the origin's set
+    /// (or the inflow) to where it meets the insertion's, in metres. The
+    /// line is followed as in [`Self::line_lengths`], each way as far as it
+    /// gains potential inside the body. `None` where the field has no
+    /// gradient or the line has no extent.
+    ///
+    /// A field line bows where the body widens or its ends face away from
+    /// each other; the fascicles of a relaxed muscle are nearly straight.
+    /// The direction of this vector gives a cube the straight fibre between
+    /// the same two ends.
+    pub fn chords(&self, lattice: &Lattice) -> Vec<Option<Vector3<f64>>> {
+        let h = lattice.spacing();
+        let step = 0.25 * h;
+        let [nx, ny, nz] = lattice.cells_per_axis();
+        let diagonal = h * ((nx * nx + ny * ny + nz * nz) as f64).sqrt();
+        let limit = (4.0 * diagonal / step) as usize + 8;
+        let along = |at: &Vector3<f64>| {
+            self.value_and_slope(lattice, at)
+                .and_then(|(_, slope)| slope.try_normalize(1e-12 / h))
+        };
+        let end = |start: Vector3<f64>, value: f64, sense: f64| {
+            let (mut at, mut u) = (start, value);
+            for _ in 0..limit {
+                let Some(next) = along(&at)
+                    .and_then(|direction| along(&(at + direction * (0.5 * sense * step))))
+                    .map(|direction| at + direction * (sense * step))
+                else {
+                    break;
+                };
+                match self.value_and_slope(lattice, &next) {
+                    Some((next_u, _)) if (next_u - u) * sense > 0.0 => (at, u) = (next, next_u),
+                    _ => break,
+                }
+            }
+            at
+        };
+        (0..lattice.cells().len())
+            .map(|cell| {
+                if self.gradients[cell].norm() * h <= FLAT_CUBE {
+                    return None;
+                }
+                let centre = lattice.cell_corner(cell) + Vector3::repeat(0.5 * h);
+                let value = self.potential_at_centre(lattice, cell);
+                let chord = end(centre, value, 1.0) - end(centre, value, -1.0);
+                (chord.norm() > step).then_some(chord)
             })
             .collect()
     }
