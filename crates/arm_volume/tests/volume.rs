@@ -105,3 +105,36 @@ fn the_layers_are_drawn_whole_from_the_committed_voxels() -> TestResult {
     }
     Ok(())
 }
+
+/// Muscle does not form round a tendon. Below the last belly of the forearm
+/// no muscle grows into the space between the tendons, so the hand's own
+/// muscles hold what their surfaces hold (issue I62: abductor pollicis
+/// brevis once held four times that).
+#[test]
+fn no_muscle_of_the_hand_fills_the_wrist() -> TestResult {
+    let text = sources::read(&root().join("models/arm/volume/arm-voxels.json"))?;
+    let voxels = VoxelFile::from_json(&text)?;
+    for (name, id) in [
+        ("abductor_pollicis_brevis", "FJ1483"),
+        ("flexor_pollicis_brevis_superficial", "FJ1514"),
+    ] {
+        let surface = sources::atlas_surface(&root(), id)?;
+        let (mut own, held) = (0.0, voxels.volume_cm3(name));
+        for t in &surface.triangles {
+            let [a, b, c] = t.map(|i| {
+                surface
+                    .vertices
+                    .get(i as usize)
+                    .copied()
+                    .unwrap_or_default()
+            });
+            own += (a[0] * (b[1] * c[2] - b[2] * c[1])
+                + a[1] * (b[2] * c[0] - b[0] * c[2])
+                + a[2] * (b[0] * c[1] - b[1] * c[0]))
+                / 6000.0;
+        }
+        println!("{name}: {held:.2} cm3 held, {:.2} cm3 drawn", own.abs());
+        assert!(held < 1.1 * own.abs(), "{name}: {held} cm3 against {own}");
+    }
+    Ok(())
+}

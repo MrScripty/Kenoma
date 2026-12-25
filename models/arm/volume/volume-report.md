@@ -16,22 +16,22 @@ Each voxel carries one label. Volumes in cm³: the atlas surface's own; the voxe
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | scapula | bone | scapula | atlas surface FJ3384 | `bodyparts3d-licence` | 73.15 | 73.21 | 71.89 | 71.89 | 71.89 | 83.27 | yes |
 | 2 | clavicle | bone | clavicle | atlas surface FJ3362 | `bodyparts3d-licence` | 27.25 | 27.23 | 26.98 | 26.98 | 26.98 | 29.53 | yes |
-| 3 | humerus | bone | humerus | atlas surface FJ3368 | `bodyparts3d-licence` | 155.62 | 155.66 | 153.49 | 153.48 | 153.49 | 158.19 | yes |
-| 4 | ulna | bone | ulna | atlas surface FJ3391 | `bodyparts3d-licence` | 38.25 | 38.26 | 37.41 | 37.41 | 37.42 | 39.54 | yes |
-| 5 | radius | bone | radius | atlas surface FJ3349 | `bodyparts3d-licence` | 39.39 | 39.39 | 38.93 | 38.93 | 38.98 | 40.27 | yes |
-| 6 | scaphoid | bone | scaphoid | atlas surface FJ3383 | `bodyparts3d-licence` | 1.65 | 1.64 | 1.63 | 1.63 | 1.64 | 1.77 | yes |
-| 7 | lunate | bone | lunate | atlas surface FJ3374 | `bodyparts3d-licence` | 1.24 | 1.25 | 1.25 | 1.25 | 1.25 | 1.52 | yes |
-| 8 | triquetral | bone | triquetral | atlas surface FJ3390 | `bodyparts3d-licence` | 0.97 | 0.97 | 0.96 | 0.96 | 0.97 | 1.11 | yes |
-| 9 | pisiform | bone | pisiform | atlas surface FJ3382 | `bodyparts3d-licence` | 0.46 | 0.46 | 0.45 | 0.45 | 0.45 | 0.55 | yes |
-| 10 | trapezium | bone | trapezium | atlas surface FJ3388 | `bodyparts3d-licence` | 1.52 | 1.53 | 1.52 | 1.52 | 1.54 | 1.68 | yes |
-| 11 | trapezoid | bone | trapezoid | atlas surface FJ3389 | `bodyparts3d-licence` | 0.79 | 0.79 | 0.79 | 0.79 | 0.79 | 0.83 | yes |
-| 12 | capitate | bone | capitate | atlas surface FJ3361 | `bodyparts3d-licence` | 2.38 | 2.38 | 2.37 | 2.37 | 2.37 | 2.62 | yes |
-| 13 | hamate | bone | hamate | atlas surface FJ3367 | `bodyparts3d-licence` | 1.86 | 1.86 | 1.83 | 1.83 | 1.84 | 2.11 | yes |
-| 14 | first_metacarpal | bone | first metacarpal | atlas surface FJ3350 | `bodyparts3d-licence` | 4.17 | 4.18 | 4.16 | 4.16 | 4.16 | 4.71 | yes |
-| 15 | second_metacarpal | bone | second metacarpal | atlas surface FJ3352 | `bodyparts3d-licence` | 5.94 | 5.96 | 5.91 | 5.91 | 5.93 | 6.51 | yes |
-| 16 | third_metacarpal | bone | third metacarpal | atlas surface FJ3354 | `bodyparts3d-licence` | 5.62 | 5.63 | 5.61 | 5.61 | 5.61 | 6.24 | yes |
-| 17 | fourth_metacarpal | bone | fourth metacarpal | atlas surface FJ3356 | `bodyparts3d-licence` | 3.58 | 3.58 | 3.58 | 3.58 | 3.58 | 3.95 | yes |
-| 18 | fifth_metacarpal | bone | fifth metacarpal | atlas surface FJ3358 | `bodyparts3d-licence` | 3.41 | 3.40 | 3.30 | 3.30 | 3.30 | 4.01 | yes |
+| 3 | humerus | bone | humerus | atlas surface FJ3368 | `bodyparts3d-licence` | 155.62 | 155.66 | 153.49 | 153.48 | 153.49 | 158.20 | yes |
+| 4 | ulna | bone | ulna | atlas surface FJ3391 | `bodyparts3d-licence` | 38.25 | 38.26 | 37.41 | 37.41 | 37.42 | 39.81 | yes |
+| 5 | radius | bone | radius | atlas surface FJ3349 | `bodyparts3d-licence` | 39.39 | 39.39 | 38.93 | 38.93 | 39.01 | 40.44 | yes |
+| 6 | scaphoid | bone | scaphoid | atlas surface FJ3383 | `bodyparts3d-licence` | 1.65 | 1.64 | 1.63 | 1.63 | 1.63 | 1.68 | yes |
+| 7 | lunate | bone | lunate | atlas surface FJ3374 | `bodyparts3d-licence` | 1.24 | 1.25 | 1.25 | 1.25 | 1.25 | 1.47 | yes |
+| 8 | triquetral | bone | triquetral | atlas surface FJ3390 | `bodyparts3d-licence` | 0.97 | 0.97 | 0.96 | 0.96 | 0.96 | 1.13 | yes |
+| 9 | pisiform | bone | pisiform | atlas surface FJ3382 | `bodyparts3d-licence` | 0.46 | 0.46 | 0.45 | 0.45 | 0.45 | 0.54 | yes |
+| 10 | trapezium | bone | trapezium | atlas surface FJ3388 | `bodyparts3d-licence` | 1.52 | 1.53 | 1.52 | 1.52 | 1.52 | 1.72 | yes |
+| 11 | trapezoid | bone | trapezoid | atlas surface FJ3389 | `bodyparts3d-licence` | 0.79 | 0.79 | 0.79 | 0.79 | 0.79 | 0.90 | yes |
+| 12 | capitate | bone | capitate | atlas surface FJ3361 | `bodyparts3d-licence` | 2.38 | 2.38 | 2.37 | 2.37 | 2.37 | 2.46 | yes |
+| 13 | hamate | bone | hamate | atlas surface FJ3367 | `bodyparts3d-licence` | 1.86 | 1.86 | 1.83 | 1.83 | 1.83 | 2.17 | yes |
+| 14 | first_metacarpal | bone | first metacarpal | atlas surface FJ3350 | `bodyparts3d-licence` | 4.17 | 4.18 | 4.16 | 4.16 | 4.16 | 4.75 | yes |
+| 15 | second_metacarpal | bone | second metacarpal | atlas surface FJ3352 | `bodyparts3d-licence` | 5.94 | 5.96 | 5.91 | 5.91 | 5.91 | 6.62 | yes |
+| 16 | third_metacarpal | bone | third metacarpal | atlas surface FJ3354 | `bodyparts3d-licence` | 5.62 | 5.63 | 5.61 | 5.61 | 5.61 | 6.22 | yes |
+| 17 | fourth_metacarpal | bone | fourth metacarpal | atlas surface FJ3356 | `bodyparts3d-licence` | 3.58 | 3.58 | 3.58 | 3.58 | 3.58 | 3.83 | yes |
+| 18 | fifth_metacarpal | bone | fifth metacarpal | atlas surface FJ3358 | `bodyparts3d-licence` | 3.41 | 3.40 | 3.30 | 3.30 | 3.30 | 3.90 | yes |
 | 19 | cartilage_trochlea | cartilage | articular cartilage of the trochlea | the hexahedra of `cartilage_trochlea` in models/arm/cartilage.json | `built (models/arm/cartilage-build-report.md)` | — | 1.07 | 0.83 | 0.83 | 0.83 | 0.92 | yes |
 | 20 | cartilage_capitellum | cartilage | articular cartilage of the capitellum | the hexahedra of `cartilage_capitellum` in models/arm/cartilage.json | `built (models/arm/cartilage-build-report.md)` | — | 0.96 | 0.71 | 0.71 | 0.71 | 1.27 | yes |
 | 21 | cartilage_notch | cartilage | articular cartilage of the trochlear notch | the hexahedra of `cartilage_notch` in models/arm/cartilage.json | `built (models/arm/cartilage-build-report.md)` | — | 0.68 | 0.60 | 0.60 | 0.60 | 0.35 | yes |
@@ -40,44 +40,44 @@ Each voxel carries one label. Volumes in cm³: the atlas surface's own; the voxe
 | 24 | mcl_anterior_bundle | ligament | medial collateral ligament, anterior bundle | the hexahedra of `mcl_anterior_bundle` in models/arm/ligaments.json | `built (models/arm/ligament-build-report.md)` | — | 0.41 | 0.40 | 0.40 | 0.40 | 0.43 | yes |
 | 25 | mcl_posterior_bundle | ligament | medial collateral ligament, posterior bundle | the hexahedra of `mcl_posterior_bundle` in models/arm/ligaments.json | `built (models/arm/ligament-build-report.md)` | — | 0.09 | 0.07 | 0.07 | 0.07 | 0.04 | yes |
 | 26 | lcl_radial | ligament | radial collateral ligament | the hexahedra of `lcl_radial` in models/arm/ligaments.json | `built (models/arm/ligament-build-report.md)` | — | 0.20 | 0.17 | 0.17 | 0.17 | 0.11 | yes |
-| 27 | lcl_lateral_ulnar | ligament | lateral ulnar collateral ligament | the hexahedra of `lcl_lateral_ulnar` in models/arm/ligaments.json | `built (models/arm/ligament-build-report.md)` | — | 0.38 | 0.24 | 0.24 | 0.24 | 0.20 | yes |
+| 27 | lcl_lateral_ulnar | ligament | lateral ulnar collateral ligament | the hexahedra of `lcl_lateral_ulnar` in models/arm/ligaments.json | `built (models/arm/ligament-build-report.md)` | — | 0.38 | 0.24 | 0.24 | 0.24 | 0.22 | yes |
 | 28 | capsule_anterior | ligament | elbow joint capsule, anterior | the hexahedra of `capsule_anterior` in models/arm/ligaments.json | `built (models/arm/ligament-build-report.md)` | — | 1.92 | 1.50 | 1.50 | 1.50 | 1.94 | yes |
 | 29 | capsule_posterior | ligament | elbow joint capsule, posterior | the hexahedra of `capsule_posterior` in models/arm/ligaments.json | `built (models/arm/ligament-build-report.md)` | — | 4.54 | 2.85 | 2.85 | 2.85 | 3.63 | yes |
-| 30 | interosseous_membrane | ligament | interosseous membrane of the forearm | atlas surface FJ1476 | `bodyparts3d-licence` | 4.02 | 4.03 | 3.94 | 3.94 | 3.95 | 4.11 | yes |
-| 31 | biceps_long | muscle | biceps brachii, long head | atlas surface FJ1478 | `bodyparts3d-licence` | 95.46 | 95.45 | 94.18 | 94.18 | 65.34 | 67.46 | yes |
-| 32 | biceps_short | muscle | biceps brachii, short head | atlas surface FJ1512 | `bodyparts3d-licence` | 74.01 | 74.02 | 73.41 | 73.40 | 60.29 | 62.66 | yes |
-| 33 | brachialis | muscle | brachialis | atlas surface FJ1486 | `bodyparts3d-licence` | 76.71 | 76.76 | 74.30 | 74.29 | 127.07 | 131.72 | yes |
-| 34 | brachioradialis | muscle | brachioradialis | atlas surface FJ1487 | `bodyparts3d-licence` | 79.10 | 79.17 | 79.03 | 79.03 | 57.87 | 60.41 | yes |
-| 35 | pronator_teres | muscle | pronator teres, humeral head | atlas surface FJ1474 | `bodyparts3d-licence` | 12.14 | 12.10 | 11.92 | 11.91 | 25.84 | 27.33 | yes |
-| 36 | extensor_carpi_radialis_longus | muscle | extensor carpi radialis longus | atlas surface FJ1490 | `bodyparts3d-licence` | 25.28 | 25.32 | 25.31 | 25.30 | 31.65 | 33.33 | yes |
+| 30 | interosseous_membrane | ligament | interosseous membrane of the forearm | atlas surface FJ1476 | `bodyparts3d-licence` | 4.02 | 4.03 | 3.94 | 3.94 | 3.95 | 4.08 | yes |
+| 31 | biceps_long | muscle | biceps brachii, long head | atlas surface FJ1478 | `bodyparts3d-licence` | 95.46 | 95.45 | 94.18 | 94.18 | 65.36 | 67.51 | yes |
+| 32 | biceps_short | muscle | biceps brachii, short head | atlas surface FJ1512 | `bodyparts3d-licence` | 74.01 | 74.02 | 73.41 | 73.40 | 60.30 | 62.68 | yes |
+| 33 | brachialis | muscle | brachialis | atlas surface FJ1486 | `bodyparts3d-licence` | 76.71 | 76.76 | 74.30 | 74.29 | 127.03 | 131.64 | yes |
+| 34 | brachioradialis | muscle | brachioradialis | atlas surface FJ1487 | `bodyparts3d-licence` | 79.10 | 79.17 | 79.03 | 79.03 | 58.62 | 60.84 | yes |
+| 35 | pronator_teres | muscle | pronator teres, humeral head | atlas surface FJ1474 | `bodyparts3d-licence` | 12.14 | 12.10 | 11.92 | 11.91 | 25.45 | 26.90 | yes |
+| 36 | extensor_carpi_radialis_longus | muscle | extensor carpi radialis longus | atlas surface FJ1490 | `bodyparts3d-licence` | 25.28 | 25.32 | 25.31 | 25.30 | 33.19 | 34.58 | yes |
 | 37 | triceps_long | muscle | triceps brachii, long head | atlas surface FJ1479 | `bodyparts3d-licence` | 133.25 | 133.27 | 130.86 | 128.50 | 128.50 | 133.33 | yes |
 | 38 | triceps_lateral | muscle | triceps brachii, lateral head | atlas surface FJ1477 | `bodyparts3d-licence` | 129.89 | 129.84 | 125.38 | 124.98 | 124.98 | 129.34 | yes |
 | 39 | triceps_medial | muscle | triceps brachii, medial head | atlas surface FJ1480 | `bodyparts3d-licence` | 64.15 | 64.10 | 62.97 | 62.97 | 62.45 | 65.28 | yes |
 | 40 | deltoid_acromial | muscle | deltoid, acromial part | atlas surface FJ1467 | `bodyparts3d-licence` | 93.17 | 93.11 | 92.58 | 92.54 | 92.99 | 98.72 | yes |
-| 41 | deltoid_clavicular | muscle | deltoid, clavicular part | atlas surface FJ1468 | `bodyparts3d-licence` | 54.99 | 55.02 | 54.19 | 54.17 | 54.59 | 57.90 | yes |
+| 41 | deltoid_clavicular | muscle | deltoid, clavicular part | atlas surface FJ1468 | `bodyparts3d-licence` | 54.99 | 55.02 | 54.19 | 54.17 | 54.59 | 57.89 | yes |
 | 42 | deltoid_spinal | muscle | deltoid, spinal part | atlas surface FJ1513 | `bodyparts3d-licence` | 170.27 | 170.32 | 167.53 | 167.52 | 167.75 | 174.41 | yes |
 | 43 | coracobrachialis | muscle | coracobrachialis | atlas surface FJ1488 | `bodyparts3d-licence` | 21.05 | 21.07 | 20.88 | 20.88 | 20.62 | 21.71 | yes |
-| 44 | anconeus | muscle | anconeus | atlas surface FJ1485 | `bodyparts3d-licence` | 7.46 | 7.48 | 7.46 | 7.45 | 11.00 | 11.76 | yes |
-| 45 | pronator_teres_ulnar | muscle | pronator teres, ulnar head | atlas surface FJ1516 | `bodyparts3d-licence` | 4.94 | 4.96 | 4.84 | 4.84 | 7.58 | 7.85 | yes |
-| 46 | supinator | muscle | supinator | atlas surface FJ1505 | `bodyparts3d-licence` | 11.30 | 11.30 | 11.27 | 11.26 | 20.42 | 21.15 | yes |
-| 47 | extensor_carpi_radialis_brevis | muscle | extensor carpi radialis brevis | atlas surface FJ1489 | `bodyparts3d-licence` | 19.77 | 19.80 | 19.75 | 19.73 | 22.46 | 22.84 | yes |
-| 48 | extensor_digitorum | muscle | extensor digitorum | atlas surface FJ1492 | `bodyparts3d-licence` | 29.12 | 29.10 | 29.07 | 29.05 | 31.03 | 32.42 | yes |
-| 49 | extensor_digiti_minimi | muscle | extensor digiti minimi | atlas surface FJ1491 | `bodyparts3d-licence` | 6.71 | 6.73 | 6.73 | 6.73 | 7.81 | 8.46 | yes |
-| 50 | extensor_carpi_ulnaris_humeral | muscle | extensor carpi ulnaris, humeral head | atlas surface FJ1472 | `bodyparts3d-licence` | 10.28 | 10.25 | 10.21 | 10.20 | 10.67 | 11.75 | yes |
-| 51 | extensor_carpi_ulnaris_ulnar | muscle | extensor carpi ulnaris, ulnar head | atlas surface FJ1517 | `bodyparts3d-licence` | 6.33 | 6.36 | 6.22 | 6.21 | 7.00 | 6.98 | yes |
-| 52 | abductor_pollicis_longus | muscle | abductor pollicis longus | atlas surface FJ1484 | `bodyparts3d-licence` | 15.94 | 15.96 | 15.71 | 15.71 | 15.79 | 16.22 | yes |
-| 53 | extensor_pollicis_longus | muscle | extensor pollicis longus | atlas surface FJ1495 | `bodyparts3d-licence` | 4.99 | 5.00 | 4.86 | 4.39 | 6.84 | 6.90 | yes |
-| 54 | extensor_pollicis_brevis | muscle | extensor pollicis brevis | atlas surface FJ1494 | `bodyparts3d-licence` | 3.67 | 3.65 | 3.63 | 3.63 | 4.59 | 4.87 | yes |
-| 55 | extensor_indicis | muscle | extensor indicis | atlas surface FJ1493 | `bodyparts3d-licence` | 3.02 | 3.02 | 2.92 | 2.81 | 4.54 | 4.53 | yes |
-| 56 | flexor_carpi_radialis | muscle | flexor carpi radialis | atlas surface FJ1496 | `bodyparts3d-licence` | 21.96 | 21.93 | 21.91 | 21.88 | 26.92 | 27.85 | yes |
-| 57 | palmaris_longus | muscle | palmaris longus | atlas surface FJ1502 | `bodyparts3d-licence` | 15.74 | 15.70 | 15.51 | 15.46 | 15.67 | 17.32 | yes |
-| 58 | flexor_carpi_ulnaris_humeral | muscle | flexor carpi ulnaris, humeral head | atlas surface FJ1473 | `bodyparts3d-licence` | 26.05 | 26.09 | 26.02 | 25.83 | 26.79 | 29.41 | yes |
-| 59 | flexor_carpi_ulnaris_ulnar | muscle | flexor carpi ulnaris, ulnar head | atlas surface FJ1518 | `bodyparts3d-licence` | 20.32 | 20.30 | 18.94 | 18.93 | 19.47 | 21.22 | yes |
-| 60 | flexor_digitorum_superficialis_humeroulnar | muscle | flexor digitorum superficialis, humero-ulnar head | atlas surface FJ1475 | `bodyparts3d-licence` | 47.67 | 47.68 | 47.31 | 47.10 | 57.65 | 59.60 | yes |
-| 61 | flexor_digitorum_superficialis_radial | muscle | flexor digitorum superficialis, radial head | atlas surface FJ1499 | `bodyparts3d-licence` | 16.77 | 16.75 | 15.86 | 15.85 | 19.26 | 19.93 | yes |
-| 62 | flexor_digitorum_profundus | muscle | flexor digitorum profundus | atlas surface FJ1497 | `bodyparts3d-licence` | 53.97 | 53.98 | 52.31 | 51.43 | 63.62 | 65.13 | yes |
-| 63 | flexor_pollicis_longus | muscle | flexor pollicis longus | atlas surface FJ1498 | `bodyparts3d-licence` | 5.45 | 5.45 | 5.44 | 5.38 | 9.70 | 10.29 | yes |
-| 64 | pronator_quadratus | muscle | pronator quadratus | atlas surface FJ1503 | `bodyparts3d-licence` | 6.55 | 6.56 | 6.50 | 6.49 | 9.69 | 9.64 | yes |
+| 44 | anconeus | muscle | anconeus | atlas surface FJ1485 | `bodyparts3d-licence` | 7.46 | 7.48 | 7.46 | 7.45 | 10.02 | 10.78 | yes |
+| 45 | pronator_teres_ulnar | muscle | pronator teres, ulnar head | atlas surface FJ1516 | `bodyparts3d-licence` | 4.94 | 4.96 | 4.84 | 4.84 | 7.97 | 8.27 | yes |
+| 46 | supinator | muscle | supinator | atlas surface FJ1505 | `bodyparts3d-licence` | 11.30 | 11.30 | 11.27 | 11.26 | 18.29 | 19.37 | yes |
+| 47 | extensor_carpi_radialis_brevis | muscle | extensor carpi radialis brevis | atlas surface FJ1489 | `bodyparts3d-licence` | 19.77 | 19.80 | 19.75 | 19.73 | 20.06 | 20.61 | yes |
+| 48 | extensor_digitorum | muscle | extensor digitorum | atlas surface FJ1492 | `bodyparts3d-licence` | 29.12 | 29.10 | 29.07 | 29.05 | 29.20 | 32.02 | yes |
+| 49 | extensor_digiti_minimi | muscle | extensor digiti minimi | atlas surface FJ1491 | `bodyparts3d-licence` | 6.71 | 6.73 | 6.73 | 6.73 | 6.74 | 7.39 | yes |
+| 50 | extensor_carpi_ulnaris_humeral | muscle | extensor carpi ulnaris, humeral head | atlas surface FJ1472 | `bodyparts3d-licence` | 10.28 | 10.25 | 10.21 | 10.20 | 10.20 | 11.55 | yes |
+| 51 | extensor_carpi_ulnaris_ulnar | muscle | extensor carpi ulnaris, ulnar head | atlas surface FJ1517 | `bodyparts3d-licence` | 6.33 | 6.36 | 6.22 | 6.21 | 6.22 | 6.41 | yes |
+| 52 | abductor_pollicis_longus | muscle | abductor pollicis longus | atlas surface FJ1484 | `bodyparts3d-licence` | 15.94 | 15.96 | 15.71 | 15.71 | 15.73 | 16.64 | yes |
+| 53 | extensor_pollicis_longus | muscle | extensor pollicis longus | atlas surface FJ1495 | `bodyparts3d-licence` | 4.99 | 5.00 | 4.86 | 4.39 | 6.12 | 6.04 | yes |
+| 54 | extensor_pollicis_brevis | muscle | extensor pollicis brevis | atlas surface FJ1494 | `bodyparts3d-licence` | 3.67 | 3.65 | 3.63 | 3.63 | 4.11 | 4.49 | yes |
+| 55 | extensor_indicis | muscle | extensor indicis | atlas surface FJ1493 | `bodyparts3d-licence` | 3.02 | 3.02 | 2.92 | 2.81 | 3.90 | 3.54 | yes |
+| 56 | flexor_carpi_radialis | muscle | flexor carpi radialis | atlas surface FJ1496 | `bodyparts3d-licence` | 21.96 | 21.93 | 21.91 | 21.88 | 31.19 | 32.25 | yes |
+| 57 | palmaris_longus | muscle | palmaris longus | atlas surface FJ1502 | `bodyparts3d-licence` | 15.74 | 15.70 | 15.51 | 15.46 | 15.48 | 16.92 | yes |
+| 58 | flexor_carpi_ulnaris_humeral | muscle | flexor carpi ulnaris, humeral head | atlas surface FJ1473 | `bodyparts3d-licence` | 26.05 | 26.09 | 26.02 | 25.83 | 25.84 | 28.06 | yes |
+| 59 | flexor_carpi_ulnaris_ulnar | muscle | flexor carpi ulnaris, ulnar head | atlas surface FJ1518 | `bodyparts3d-licence` | 20.32 | 20.30 | 18.94 | 18.93 | 18.93 | 20.58 | yes |
+| 60 | flexor_digitorum_superficialis_humeroulnar | muscle | flexor digitorum superficialis, humero-ulnar head | atlas surface FJ1475 | `bodyparts3d-licence` | 47.67 | 47.68 | 47.31 | 47.10 | 50.66 | 50.80 | yes |
+| 61 | flexor_digitorum_superficialis_radial | muscle | flexor digitorum superficialis, radial head | atlas surface FJ1499 | `bodyparts3d-licence` | 16.77 | 16.75 | 15.86 | 15.85 | 18.22 | 18.83 | yes |
+| 62 | flexor_digitorum_profundus | muscle | flexor digitorum profundus | atlas surface FJ1497 | `bodyparts3d-licence` | 53.97 | 53.98 | 52.31 | 51.43 | 60.37 | 61.99 | yes |
+| 63 | flexor_pollicis_longus | muscle | flexor pollicis longus | atlas surface FJ1498 | `bodyparts3d-licence` | 5.45 | 5.45 | 5.44 | 5.38 | 8.93 | 9.17 | yes |
+| 64 | pronator_quadratus | muscle | pronator quadratus | atlas surface FJ1503 | `bodyparts3d-licence` | 6.55 | 6.56 | 6.50 | 6.49 | 10.08 | 9.84 | yes |
 | 65 | subscapularis | muscle | subscapularis | atlas surface FJ1504 | `bodyparts3d-licence` | 46.49 | 46.51 | 46.48 | 46.44 | 46.51 | 51.77 | yes |
 | 66 | supraspinatus | muscle | supraspinatus | atlas surface FJ1506 | `bodyparts3d-licence` | 33.65 | 33.66 | 32.17 | 32.17 | 32.17 | 33.36 | yes |
 | 67 | infraspinatus | muscle | infraspinatus | atlas surface FJ1500 | `bodyparts3d-licence` | 106.28 | 106.31 | 96.12 | 93.89 | 93.91 | 95.94 | yes |
@@ -86,29 +86,30 @@ Each voxel carries one label. Volumes in cm³: the atlas surface's own; the voxe
 | 70 | pectoralis_major_clavicular | muscle | pectoralis major, clavicular part | atlas surface FJ1447 | `bodyparts3d-licence` | 47.23 | 47.23 | 45.73 | 45.65 | 45.90 | 50.07 | yes |
 | 71 | pectoralis_major_sternocostal | muscle | pectoralis major, sternocostal part | atlas surface FJ1464 | `bodyparts3d-licence` | 397.11 | 397.00 | 396.57 | 396.57 | 398.79 | 420.63 | yes |
 | 72 | pectoralis_major_abdominal | muscle | pectoralis major, abdominal part | atlas surface FJ1446 | `bodyparts3d-licence` | 25.10 | 25.07 | 24.41 | 24.41 | 24.80 | 27.31 | yes |
-| 73 | abductor_pollicis_brevis | muscle | abductor pollicis brevis | atlas surface FJ1483 | `bodyparts3d-licence` | 1.82 | 1.83 | 1.78 | 1.78 | 6.96 | 4.15 | yes |
-| 74 | flexor_pollicis_brevis_superficial | muscle | flexor pollicis brevis, superficial head | atlas surface FJ1514 | `bodyparts3d-licence` | 0.96 | 0.96 | 0.95 | 0.94 | 1.17 | 1.27 | yes |
-| 75 | flexor_pollicis_brevis_deep | muscle | flexor pollicis brevis, deep head | atlas surface FJ1469 | `bodyparts3d-licence` | 0.85 | 0.84 | 0.79 | 0.79 | 1.68 | 1.64 | yes |
-| 76 | opponens_pollicis | muscle | opponens pollicis | atlas surface FJ1501 | `bodyparts3d-licence` | 2.02 | 2.02 | 1.79 | 1.79 | 3.00 | 2.93 | yes |
-| 77 | adductor_pollicis_oblique | muscle | adductor pollicis, oblique head | atlas surface FJ1481 | `bodyparts3d-licence` | 1.19 | 1.19 | 1.17 | 1.17 | 3.07 | 2.88 | yes |
-| 78 | adductor_pollicis_transverse | muscle | adductor pollicis, transverse head | atlas surface FJ1515 | `bodyparts3d-licence` | 3.04 | 3.05 | 3.04 | 3.04 | 9.21 | 9.56 | yes |
-| 79 | abductor_digiti_minimi | muscle | abductor digiti minimi | atlas surface FJ1466 | `bodyparts3d-licence` | 1.78 | 1.79 | 1.78 | 1.78 | 3.19 | 3.69 | yes |
-| 80 | flexor_digiti_minimi_brevis | muscle | flexor digiti minimi brevis | atlas surface FJ1470 | `bodyparts3d-licence` | 0.65 | 0.64 | 0.62 | 0.61 | 1.35 | 1.42 | yes |
-| 81 | opponens_digiti_minimi | muscle | opponens digiti minimi | atlas surface FJ1482 | `bodyparts3d-licence` | 0.98 | 0.98 | 0.94 | 0.94 | 3.95 | 3.92 | yes |
-| 82 | lumbricals | muscle | lumbricals | atlas surface FJ1510 | `bodyparts3d-licence` | 2.31 | 2.33 | 2.22 | 0.69 | 6.18 | 6.66 | yes |
-| 83 | dorsal_interossei | muscle | dorsal interossei | atlas surface FJ1509 | `bodyparts3d-licence` | 4.07 | 4.05 | 4.01 | 2.13 | 3.72 | 3.99 | yes |
-| 84 | palmar_interossei | muscle | palmar interossei | atlas surface FJ1511 | `bodyparts3d-licence` | 0.85 | 0.84 | 0.72 | 0.27 | 1.64 | 1.68 | yes |
-| 85 | flexor_retinaculum | ligament | flexor retinaculum of the wrist | atlas surface FJ1471 | `bodyparts3d-licence` | 1.13 | 1.12 | 1.02 | 1.02 | 1.27 | 1.63 | yes |
+| 73 | abductor_pollicis_brevis | muscle | abductor pollicis brevis | atlas surface FJ1483 | `bodyparts3d-licence` | 1.82 | 1.83 | 1.78 | 1.78 | 1.78 | 2.06 | yes |
+| 74 | flexor_pollicis_brevis_superficial | muscle | flexor pollicis brevis, superficial head | atlas surface FJ1514 | `bodyparts3d-licence` | 0.96 | 0.96 | 0.95 | 0.94 | 0.94 | 1.11 | yes |
+| 75 | flexor_pollicis_brevis_deep | muscle | flexor pollicis brevis, deep head | atlas surface FJ1469 | `bodyparts3d-licence` | 0.85 | 0.84 | 0.79 | 0.79 | 0.79 | 1.05 | yes |
+| 76 | opponens_pollicis | muscle | opponens pollicis | atlas surface FJ1501 | `bodyparts3d-licence` | 2.02 | 2.02 | 1.79 | 1.79 | 1.79 | 2.03 | yes |
+| 77 | adductor_pollicis_oblique | muscle | adductor pollicis, oblique head | atlas surface FJ1481 | `bodyparts3d-licence` | 1.19 | 1.19 | 1.17 | 1.17 | 1.17 | 1.27 | yes |
+| 78 | adductor_pollicis_transverse | muscle | adductor pollicis, transverse head | atlas surface FJ1515 | `bodyparts3d-licence` | 3.04 | 3.05 | 3.04 | 3.04 | 3.04 | 3.47 | yes |
+| 79 | abductor_digiti_minimi | muscle | abductor digiti minimi | atlas surface FJ1466 | `bodyparts3d-licence` | 1.78 | 1.79 | 1.78 | 1.78 | 1.78 | 2.19 | yes |
+| 80 | flexor_digiti_minimi_brevis | muscle | flexor digiti minimi brevis | atlas surface FJ1470 | `bodyparts3d-licence` | 0.65 | 0.64 | 0.62 | 0.61 | 0.61 | 0.60 | yes |
+| 81 | opponens_digiti_minimi | muscle | opponens digiti minimi | atlas surface FJ1482 | `bodyparts3d-licence` | 0.98 | 0.98 | 0.94 | 0.94 | 0.94 | 1.13 | yes |
+| 82 | lumbricals | muscle | lumbricals | atlas surface FJ1510 | `bodyparts3d-licence` | 2.31 | 2.33 | 2.22 | 0.69 | 0.69 | 0.64 | yes |
+| 83 | dorsal_interossei | muscle | dorsal interossei | atlas surface FJ1509 | `bodyparts3d-licence` | 4.07 | 4.05 | 4.01 | 2.13 | 2.13 | 2.36 | yes |
+| 84 | palmar_interossei | muscle | palmar interossei | atlas surface FJ1511 | `bodyparts3d-licence` | 0.85 | 0.84 | 0.72 | 0.27 | 0.27 | 0.21 | yes |
+| 85 | flexor_retinaculum | ligament | flexor retinaculum of the wrist | atlas surface FJ1471 | `bodyparts3d-licence` | 1.13 | 1.12 | 1.02 | 1.02 | 1.02 | 1.52 | yes |
 | 86 | triceps_tendon | muscle | common tendon of triceps brachii (long and lateral heads, with the medial head's superficial fibres) | the tendon voxels of triceps_long, triceps_lateral, triceps_medial at or below level 0.89, as one | `gray1918` | — | — | — | — | 1.24 | 1.08 | yes |
 | 87 | axillary_fat | fat | axillary fat with its lymph nodes and the axillary vessels and cords (outside the model's arm; R14f 3.2) | Fill in levels [[-1.0, 0.2]] | `gray1918` | — | — | — | — | 130.53 | 119.56 | yes |
 | 88 | elbow_fat_pads | fat | the fat pads of the olecranon, coronoid and radial fossae (fibro-adipose folds) | NearBone in levels [[0.92, 1.12]] | `mercer2007` | — | — | — | — | 3.46 | 2.30 | yes |
-| 89 | elbow_fat | fat | the fat and loose tissue of the cubital fossa round the biceps tendon, brachial artery and median nerve, and the fat round the olecranon | Fill in levels [[0.92, 1.12]] | `konschake2017` | — | — | — | — | 20.87 | 18.24 | yes |
-| 90 | neurovascular_bundles | filler | the neurovascular bundles inside the deep fascia (arteries, the basilic vein above its hiatus and the nerve lines) with a sheath of loose tissue round each | AroundBundles in levels [[0.2, 0.92], [1.12, 2.5]] | `fisse2021` | — | — | — | — | 17.28 | 15.13 | yes |
-| 91 | vein_channel | filler | the channels of the deep veins inside the deep fascia (the brachial, radial and ulnar venae comitantes) with the sheath of loose tissue round each; each vein's lumen follows its tube law (biomech::vessel::tube_law) inside it | AroundBundles in levels [[0.2, 0.92], [1.12, 2.5]] | `shima1992` | — | — | — | — | 7.85 | 6.31 | yes |
-| 92 | intermuscular_filler | filler | loose areolar tissue and intermuscular fat, with the septa and neurovascular bundles not yet separated (R14f 3.2 rows 5, 8 and 9) | GrowToBudget in levels [[0.2, 0.92], [1.12, 2.5]] | `gallagher2014` | — | — | — | — | 90.33 | 72.07 | yes |
-| 93 | deep_fascia | fascia | deep (brachial and antebrachial) fascia | a layer outside the deep fascia's envelope, by measured thickness | `pirri2021` | — | — | — | — | 230.69 | 82.02 | yes |
-| 94 | subcutaneous_fat | fat | subcutaneous fat, superficial and deep layers, with the superficial fascia, superficial veins and lymphatics | a layer outside the deep fascia's envelope, by measured thickness | `neumann2018` | — | — | — | — | 1399.37 | 1474.06 | yes |
-| 95 | skin | skin | skin (epidermis and dermis) | a layer outside the deep fascia's envelope, by measured thickness | `neumann2018` | — | — | — | — | 414.74 | 599.12 | yes |
+| 89 | elbow_fat | fat | the fat and loose tissue of the cubital fossa round the biceps tendon, brachial artery and median nerve, and the fat round the olecranon | Fill in levels [[0.92, 1.12]] | `konschake2017` | — | — | — | — | 20.87 | 18.25 | yes |
+| 90 | neurovascular_bundles | filler | the neurovascular bundles inside the deep fascia (arteries, the basilic vein above its hiatus and the nerve lines) with a sheath of loose tissue round each | AroundBundles in levels [[0.2, 0.92], [1.12, 2.5]] | `fisse2021` | — | — | — | — | 17.29 | 15.10 | yes |
+| 91 | vein_channel | filler | the channels of the deep veins inside the deep fascia (the brachial, radial and ulnar venae comitantes) with the sheath of loose tissue round each; each vein's lumen follows its tube law (biomech::vessel::tube_law) inside it | AroundBundles in levels [[0.2, 0.92], [1.12, 2.5]] | `shima1992` | — | — | — | — | 7.85 | 6.30 | yes |
+| 92 | intermuscular_filler | filler | loose areolar tissue and intermuscular fat, with the septa and neurovascular bundles not yet separated (R14f 3.2 rows 5, 8 and 9) | GrowToBudget in levels [[0.2, 0.92], [1.12, 1.934]] | `gallagher2014` | — | — | — | — | 82.34 | 65.30 | yes |
+| 93 | wrist_and_hand_loose_tissue | filler | the loose tissue round the tendons of the wrist and between the muscles of the hand, with the tendon sheaths and bursae not yet separated | Fill in levels [[1.934, 2.5]] | `bodyparts3d-2009` | — | — | — | — | 55.90 | 55.85 | yes |
+| 94 | deep_fascia | fascia | deep (brachial and antebrachial) fascia | a layer outside the deep fascia's envelope, by measured thickness | `pirri2021` | — | — | — | — | 230.69 | 82.54 | yes |
+| 95 | subcutaneous_fat | fat | subcutaneous fat, superficial and deep layers, with the superficial fascia, superficial veins and lymphatics | a layer outside the deep fascia's envelope, by measured thickness | `neumann2018` | — | — | — | — | 1399.37 | 1469.83 | yes |
+| 96 | skin | skin | skin (epidermis and dermis) | a layer outside the deep fascia's envelope, by measured thickness | `neumann2018` | — | — | — | — | 414.74 | 598.88 | yes |
 
 ## Overlaps
 
@@ -155,70 +156,69 @@ For each of the builder's muscles, the area of its voxel faces on a label that i
 | muscle | neighbour | within 2 mm | 2-5 mm | beyond 5 mm |
 |---|---|---|---|---|
 | biceps_long | capsule_anterior | 0.94 | 0.00 | 0.00 |
-| biceps_long | deltoid_clavicular | 0.31 | 0.72 | 0.71 |
-| biceps_long | pronator_teres_ulnar | 1.51 | 2.62 | 0.29 |
+| biceps_long | deltoid_clavicular | 0.27 | 0.75 | 0.75 |
+| biceps_long | pronator_teres_ulnar | 1.32 | 2.53 | 0.29 |
 | biceps_long | pectoralis_major_clavicular | 0.43 | 1.69 | 0.74 |
 | biceps_long | pectoralis_major_sternocostal | 1.11 | 2.79 | 0.98 |
 | biceps_long | pectoralis_major_abdominal | 0.36 | 0.22 | 0.00 |
 | biceps_long | axillary_fat | 6.43 | 9.59 | 4.20 |
 | biceps_long | elbow_fat_pads | 1.50 | 0.39 | 0.00 |
-| biceps_long | elbow_fat | 2.86 | 1.02 | 0.00 |
-| biceps_long | neurovascular_bundles | 0.61 | 0.32 | 0.00 |
-| biceps_long | intermuscular_filler | 3.06 | 0.78 | 0.99 |
+| biceps_long | elbow_fat | 2.85 | 1.03 | 0.00 |
+| biceps_long | neurovascular_bundles | 0.59 | 0.36 | 0.00 |
+| biceps_long | intermuscular_filler | 3.45 | 0.90 | 1.00 |
 | biceps_short | pectoralis_major_sternocostal | 0.00 | 0.18 | 0.46 |
 | biceps_short | pectoralis_major_abdominal | 0.28 | 1.15 | 1.76 |
 | biceps_short | axillary_fat | 1.99 | 4.74 | 8.79 |
-| biceps_short | intermuscular_filler | 2.57 | 2.22 | 2.04 |
+| biceps_short | intermuscular_filler | 2.57 | 2.24 | 2.07 |
 | biceps_short | deep_fascia | 0.00 | 0.24 | 0.57 |
 | brachialis | cartilage_trochlea | 2.51 | 0.00 | 0.00 |
 | brachialis | cartilage_capitellum | 2.26 | 0.04 | 0.00 |
 | brachialis | lcl_lateral_ulnar | 1.31 | 0.60 | 0.00 |
 | brachialis | capsule_anterior | 4.62 | 11.26 | 2.85 |
-| brachialis | deltoid_clavicular | 0.34 | 0.58 | 0.00 |
-| brachialis | pronator_teres_ulnar | 1.06 | 1.91 | 0.50 |
-| brachialis | supinator | 0.50 | 1.09 | 0.54 |
-| brachialis | flexor_digitorum_superficialis_humeroulnar | 0.06 | 0.37 | 0.26 |
-| brachialis | flexor_digitorum_profundus | 1.29 | 1.07 | 0.17 |
+| brachialis | deltoid_clavicular | 0.31 | 0.56 | 0.00 |
+| brachialis | pronator_teres_ulnar | 1.02 | 1.88 | 0.78 |
+| brachialis | supinator | 0.45 | 0.16 | 0.00 |
+| brachialis | flexor_digitorum_profundus | 1.34 | 1.20 | 0.20 |
 | brachialis | elbow_fat_pads | 3.71 | 2.16 | 1.36 |
-| brachialis | elbow_fat | 7.18 | 11.32 | 5.97 |
-| brachialis | neurovascular_bundles | 1.11 | 1.18 | 3.53 |
+| brachialis | elbow_fat | 7.68 | 11.41 | 5.37 |
+| brachialis | neurovascular_bundles | 1.11 | 1.18 | 3.54 |
 | brachialis | vein_channel | 0.00 | 0.91 | 3.91 |
-| brachialis | intermuscular_filler | 25.20 | 35.70 | 16.15 |
+| brachialis | intermuscular_filler | 25.24 | 35.48 | 16.03 |
 | brachialis | deep_fascia | 0.21 | 2.32 | 4.88 |
 | brachioradialis | cartilage_capitellum | 0.59 | 0.00 | 0.00 |
-| brachioradialis | supinator | 1.14 | 1.38 | 0.00 |
-| brachioradialis | flexor_pollicis_longus | 1.14 | 1.85 | 0.87 |
-| brachioradialis | pronator_quadratus | 0.52 | 0.04 | 0.00 |
+| brachioradialis | supinator | 0.69 | 0.40 | 0.00 |
+| brachioradialis | flexor_pollicis_longus | 1.44 | 2.61 | 1.92 |
+| brachioradialis | pronator_quadratus | 0.73 | 0.13 | 0.00 |
 | brachioradialis | elbow_fat | 2.77 | 4.79 | 0.03 |
-| brachioradialis | neurovascular_bundles | 0.45 | 0.59 | 0.61 |
-| brachioradialis | vein_channel | 0.18 | 0.63 | 0.05 |
-| brachioradialis | intermuscular_filler | 9.60 | 7.23 | 2.70 |
-| brachioradialis | deep_fascia | 2.73 | 7.83 | 3.50 |
+| brachioradialis | neurovascular_bundles | 0.45 | 0.62 | 0.58 |
+| brachioradialis | vein_channel | 0.21 | 0.63 | 0.05 |
+| brachioradialis | intermuscular_filler | 8.22 | 6.40 | 1.47 |
+| brachioradialis | wrist_and_hand_loose_tissue | 0.66 | 0.05 | 0.00 |
+| brachioradialis | deep_fascia | 2.53 | 7.82 | 3.50 |
 | pronator_teres | cartilage_trochlea | 0.73 | 0.00 | 0.00 |
 | pronator_teres | capsule_anterior | 1.75 | 2.25 | 0.00 |
-| pronator_teres | pronator_teres_ulnar | 1.15 | 3.38 | 9.20 |
-| pronator_teres | supinator | 2.38 | 5.50 | 0.16 |
-| pronator_teres | extensor_carpi_radialis_brevis | 0.61 | 0.77 | 0.00 |
-| pronator_teres | flexor_carpi_radialis | 0.09 | 0.59 | 0.47 |
-| pronator_teres | flexor_digitorum_superficialis_radial | 0.09 | 0.60 | 2.21 |
-| pronator_teres | flexor_pollicis_longus | 0.41 | 0.15 | 0.00 |
+| pronator_teres | pronator_teres_ulnar | 1.14 | 3.53 | 9.32 |
+| pronator_teres | supinator | 2.57 | 4.99 | 0.00 |
+| pronator_teres | extensor_carpi_radialis_brevis | 0.61 | 0.67 | 0.00 |
+| pronator_teres | flexor_carpi_radialis | 0.12 | 0.55 | 0.47 |
+| pronator_teres | flexor_digitorum_superficialis_radial | 0.08 | 0.60 | 2.29 |
+| pronator_teres | flexor_pollicis_longus | 0.45 | 0.20 | 0.00 |
 | pronator_teres | elbow_fat_pads | 1.18 | 1.19 | 0.60 |
-| pronator_teres | elbow_fat | 3.02 | 3.06 | 0.97 |
-| pronator_teres | neurovascular_bundles | 1.87 | 5.34 | 2.79 |
-| pronator_teres | vein_channel | 0.47 | 1.93 | 3.08 |
-| pronator_teres | intermuscular_filler | 2.44 | 2.09 | 0.00 |
+| pronator_teres | elbow_fat | 3.07 | 3.35 | 0.97 |
+| pronator_teres | neurovascular_bundles | 2.18 | 5.37 | 2.68 |
+| pronator_teres | vein_channel | 0.51 | 2.35 | 2.84 |
+| pronator_teres | intermuscular_filler | 1.11 | 0.48 | 0.07 |
 | pronator_teres | deep_fascia | 0.13 | 1.80 | 1.67 |
-| extensor_carpi_radialis_longus | supinator | 0.64 | 2.54 | 3.68 |
-| extensor_carpi_radialis_longus | extensor_carpi_radialis_brevis | 2.71 | 5.39 | 8.76 |
-| extensor_carpi_radialis_longus | abductor_pollicis_longus | 0.53 | 1.77 | 0.00 |
-| extensor_carpi_radialis_longus | extensor_pollicis_brevis | 0.00 | 1.27 | 0.08 |
-| extensor_carpi_radialis_longus | flexor_pollicis_longus | 0.54 | 1.67 | 0.00 |
-| extensor_carpi_radialis_longus | abductor_pollicis_brevis | 0.22 | 0.62 | 0.84 |
-| extensor_carpi_radialis_longus | elbow_fat | 3.28 | 3.57 | 2.84 |
-| extensor_carpi_radialis_longus | neurovascular_bundles | 1.59 | 0.49 | 0.00 |
-| extensor_carpi_radialis_longus | vein_channel | 0.45 | 1.75 | 0.02 |
-| extensor_carpi_radialis_longus | intermuscular_filler | 4.37 | 1.94 | 0.02 |
-| extensor_carpi_radialis_longus | deep_fascia | 3.42 | 8.17 | 6.74 |
+| extensor_carpi_radialis_longus | supinator | 2.53 | 3.72 | 4.13 |
+| extensor_carpi_radialis_longus | extensor_carpi_radialis_brevis | 2.49 | 5.04 | 8.80 |
+| extensor_carpi_radialis_longus | abductor_pollicis_longus | 0.03 | 1.49 | 0.00 |
+| extensor_carpi_radialis_longus | flexor_pollicis_longus | 1.03 | 2.44 | 0.00 |
+| extensor_carpi_radialis_longus | elbow_fat | 3.75 | 3.94 | 2.99 |
+| extensor_carpi_radialis_longus | neurovascular_bundles | 1.97 | 0.58 | 0.00 |
+| extensor_carpi_radialis_longus | vein_channel | 0.50 | 1.87 | 0.02 |
+| extensor_carpi_radialis_longus | intermuscular_filler | 3.27 | 0.99 | 0.02 |
+| extensor_carpi_radialis_longus | wrist_and_hand_loose_tissue | 0.49 | 1.13 | 0.63 |
+| extensor_carpi_radialis_longus | deep_fascia | 3.44 | 7.68 | 6.53 |
 | triceps_long | scapula | 0.00 | 0.21 | 0.73 |
 | triceps_long | axillary_fat | 0.00 | 0.29 | 1.04 |
 | triceps_long | intermuscular_filler | 3.55 | 3.29 | 0.00 |
@@ -244,31 +244,31 @@ Each group's members grow toward (or, in an `atlas` group, give up to) their mea
 
 | group | member | measured share | atlas | before | target | final | final ÷ target | from the gap | from members | given |
 |---|---|---|---|---|---|---|---|---|---|---|
-| elbow | biceps_long + biceps_short | 18.8 % | 169.5 | 165.1 | 124.7 | 125.8 | 1.01 | 0.1 | 0.0 | 39.4 |
-| elbow | brachialis | 19.1 % | 76.7 | 72.7 | 126.9 | 126.9 | 1.00 | 3.5 | 50.7 | 0.0 |
-| elbow | brachioradialis | 8.4 % | 79.1 | 78.8 | 55.7 | 57.9 | 1.04 | 0.1 | 0.0 | 21.0 |
-| elbow | pronator_teres + pronator_teres_ulnar | 5.0 % | 17.1 | 15.3 | 33.4 | 33.4 | 1.00 | 8.4 | 9.7 | 0.0 |
+| elbow | biceps_long + biceps_short | 18.8 % | 169.5 | 165.1 | 124.7 | 125.8 | 1.01 | 0.0 | 0.0 | 39.3 |
+| elbow | brachialis | 19.1 % | 76.7 | 72.7 | 126.9 | 126.9 | 1.00 | 3.5 | 50.6 | 0.0 |
+| elbow | brachioradialis | 8.4 % | 79.1 | 78.8 | 55.7 | 58.6 | 1.05 | 0.0 | 0.0 | 20.2 |
+| elbow | pronator_teres + pronator_teres_ulnar | 5.0 % | 17.1 | 15.3 | 33.4 | 33.4 | 1.00 | 9.3 | 8.8 | 0.0 |
 | elbow | triceps_long + triceps_lateral + triceps_medial + triceps_tendon | 48.7 % | 327.3 | 317.2 | kept as drawn | 317.2 | — | 0.0 | 0.0 | 0.0 |
-| forearm | extensor_carpi_radialis_longus | 8.4 % | 25.3 | 25.3 | 38.9 | 31.7 | 0.82 | 6.4 | 0.0 | 0.0 |
-| forearm | extensor_carpi_radialis_brevis | 4.9 % | 19.8 | 19.6 | 22.4 | 22.5 | 1.00 | 2.8 | 0.0 | 0.0 |
-| forearm | anconeus | 2.4 % | 7.5 | 7.5 | 11.2 | 11.0 | 0.98 | 3.6 | 0.0 | 0.0 |
-| forearm | supinator | 4.4 % | 11.3 | 11.3 | 20.4 | 20.4 | 1.00 | 9.2 | 0.0 | 0.0 |
-| forearm | pronator_quadratus | 2.5 % | 6.6 | 6.5 | 11.6 | 9.8 | 0.84 | 3.3 | 0.0 | 0.0 |
-| forearm | extensor_carpi_ulnaris_humeral + extensor_carpi_ulnaris_ulnar | 3.8 % | 16.6 | 16.4 | 17.6 | 17.7 | 1.00 | 1.2 | 0.0 | 0.0 |
-| forearm | flexor_carpi_radialis | 7.8 % | 22.0 | 21.9 | 36.1 | 26.9 | 0.75 | 5.0 | 0.0 | 0.0 |
-| forearm | flexor_carpi_ulnaris_humeral + flexor_carpi_ulnaris_ulnar | 8.3 % | 46.4 | 44.8 | 44.8 | 46.3 | 1.03 | 1.5 | 0.0 | 0.0 |
-| forearm | palmaris_longus | 2.2 % | 15.7 | 15.5 | 15.5 | 15.7 | 1.01 | 0.2 | 0.0 | 0.0 |
-| forearm | extensor_digitorum | 6.4 % | 29.1 | 29.0 | 29.6 | 31.0 | 1.05 | 2.0 | 0.0 | 0.0 |
-| forearm | extensor_digiti_minimi | 1.6 % | 6.7 | 6.7 | 7.3 | 7.8 | 1.08 | 1.1 | 0.0 | 0.0 |
-| forearm | extensor_indicis | 0.9 % | 3.0 | 2.8 | 4.4 | 4.5 | 1.04 | 1.7 | 0.0 | 0.0 |
-| forearm | extensor_pollicis_longus | 1.5 % | 5.0 | 4.4 | 6.8 | 6.8 | 1.00 | 2.5 | 0.0 | 0.0 |
-| forearm | extensor_pollicis_brevis | 1.0 % | 3.7 | 3.6 | 4.6 | 4.6 | 1.01 | 1.0 | 0.0 | 0.0 |
-| forearm | flexor_digitorum_superficialis_humeroulnar + flexor_digitorum_superficialis_radial | 16.7 % | 64.4 | 61.8 | 76.9 | 76.9 | 1.00 | 15.1 | 0.0 | 0.0 |
-| forearm | flexor_digitorum_profundus | 20.6 % | 54.0 | 48.2 | 94.9 | 63.7 | 0.67 | 15.5 | 0.0 | 0.0 |
-| forearm | flexor_pollicis_longus | 3.8 % | 5.4 | 5.4 | 17.7 | 9.7 | 0.55 | 4.3 | 0.0 | 0.0 |
-| forearm | abductor_pollicis_longus | 2.7 % | 15.9 | 15.7 | 15.7 | 15.8 | 1.00 | 0.1 | 0.0 | 0.0 |
+| forearm | extensor_carpi_radialis_longus | 8.4 % | 25.3 | 25.3 | 34.8 | 33.4 | 0.96 | 8.1 | 0.0 | 0.0 |
+| forearm | extensor_carpi_radialis_brevis | 4.9 % | 19.8 | 19.6 | 20.1 | 20.1 | 1.00 | 0.4 | 0.0 | 0.0 |
+| forearm | anconeus | 2.4 % | 7.5 | 7.5 | 10.0 | 10.0 | 1.00 | 2.6 | 0.0 | 0.0 |
+| forearm | supinator | 4.4 % | 11.3 | 11.3 | 18.3 | 18.3 | 1.00 | 7.0 | 0.0 | 0.0 |
+| forearm | pronator_quadratus | 2.5 % | 6.6 | 6.5 | 10.4 | 10.1 | 0.97 | 3.6 | 0.0 | 0.0 |
+| forearm | extensor_carpi_ulnaris_humeral + extensor_carpi_ulnaris_ulnar | 3.8 % | 16.6 | 16.4 | 16.4 | 16.4 | 1.00 | 0.0 | 0.0 | 0.0 |
+| forearm | flexor_carpi_radialis | 7.8 % | 22.0 | 21.9 | 32.3 | 31.2 | 0.97 | 9.3 | 0.0 | 0.0 |
+| forearm | flexor_carpi_ulnaris_humeral + flexor_carpi_ulnaris_ulnar | 8.3 % | 46.4 | 44.8 | 44.8 | 44.8 | 1.00 | 0.0 | 0.0 | 0.0 |
+| forearm | palmaris_longus | 2.2 % | 15.7 | 15.5 | 15.5 | 15.5 | 1.00 | 0.0 | 0.0 | 0.0 |
+| forearm | extensor_digitorum | 6.4 % | 29.1 | 29.0 | 29.0 | 29.0 | 1.00 | 0.0 | 0.0 | 0.0 |
+| forearm | extensor_digiti_minimi | 1.6 % | 6.7 | 6.7 | 6.7 | 6.7 | 1.00 | 0.0 | 0.0 | 0.0 |
+| forearm | extensor_indicis | 0.9 % | 3.0 | 2.8 | 3.9 | 3.9 | 1.00 | 1.1 | 0.0 | 0.0 |
+| forearm | extensor_pollicis_longus | 1.5 % | 5.0 | 4.4 | 6.1 | 6.1 | 1.00 | 1.7 | 0.0 | 0.0 |
+| forearm | extensor_pollicis_brevis | 1.0 % | 3.7 | 3.6 | 4.1 | 4.1 | 1.01 | 0.5 | 0.0 | 0.0 |
+| forearm | flexor_digitorum_superficialis_humeroulnar + flexor_digitorum_superficialis_radial | 16.7 % | 64.4 | 61.8 | 68.9 | 68.9 | 1.00 | 7.1 | 0.0 | 0.0 |
+| forearm | flexor_digitorum_profundus | 20.6 % | 54.0 | 48.2 | 85.0 | 60.4 | 0.71 | 12.2 | 0.0 | 0.0 |
+| forearm | flexor_pollicis_longus | 3.8 % | 5.4 | 5.4 | 15.9 | 9.0 | 0.56 | 3.6 | 0.0 | 0.0 |
+| forearm | abductor_pollicis_longus | 2.7 % | 15.9 | 15.7 | 15.7 | 15.7 | 1.00 | 0.0 | 0.0 | 0.0 |
 
-Gap taken by the nearest muscle because no muscle below its share could reach it: 4.2 cm³. A member gives voxels only from its belly (the layers where its section is at least a quarter of its largest), in each layer its surplus in proportion to the section there (so that it shrinks evenly along its length), and never its tendon. Moved afterwards to keep each muscle in one piece (cm³): biceps_long 0.01, biceps_short 0.14, brachialis 0.01, brachioradialis 0.04, pronator_teres 0.01, extensor_carpi_radialis_longus 0.06, coracobrachialis 0.00, anconeus 0.01, pronator_teres_ulnar 0.01, supinator 0.00, extensor_digitorum 0.00, extensor_carpi_ulnaris_ulnar 0.01, abductor_pollicis_longus 0.00, extensor_pollicis_longus 0.01, extensor_indicis 0.01, flexor_carpi_radialis 0.01, palmaris_longus 0.00, flexor_digitorum_superficialis_humeroulnar 0.01, flexor_digitorum_superficialis_radial 0.00, flexor_digitorum_profundus 0.04, flexor_pollicis_longus 0.01, pronator_quadratus 0.10, abductor_pollicis_brevis 0.03, flexor_pollicis_brevis_superficial 0.00, flexor_pollicis_brevis_deep 0.03, opponens_pollicis 0.26, adductor_pollicis_oblique 0.01, adductor_pollicis_transverse 0.02, abductor_digiti_minimi 0.03, opponens_digiti_minimi 0.01, lumbricals 0.02, dorsal_interossei 0.01, palmar_interossei 0.01.
+Gap taken by the nearest muscle because no muscle below its share could reach it: 0.1 cm³. A member gives voxels only from its belly (the layers where its section is at least a quarter of its largest), in each layer its surplus in proportion to the section there (so that it shrinks evenly along its length), and never its tendon. Moved afterwards to keep each muscle in one piece (cm³): biceps_long 0.00, biceps_short 0.14, brachialis 0.01, brachioradialis 0.04, pronator_teres 0.01, extensor_carpi_radialis_longus 0.23, coracobrachialis 0.00, anconeus 0.01, pronator_teres_ulnar 0.01, extensor_pollicis_longus 0.00, extensor_indicis 0.00, flexor_carpi_radialis 0.02, flexor_digitorum_superficialis_humeroulnar 0.00, flexor_digitorum_profundus 0.06, flexor_pollicis_longus 0.03, pronator_quadratus 0.03.
 
 ## Tissue round 18: the bundles displace the muscles the atlas draws over them
 
@@ -326,59 +326,45 @@ Drawn round the 11 vessels known to run under it as well, after the muscles have
 
 | z (mm) | level | inside (cm²) | gap (cm²) | filler left (cm²) | share | grown up to (mm) | bundles (cm²) | filler + bundles share |
 |---|---|---|---|---|---|---|---|---|
-| 683.5 | 2.50 | 0.2 | 0.04 | 0.01 | 4.2 % | 1.0 | 0.00 | 4.2 % |
-| 693.5 | 2.46 | 0.7 | 0.28 | 0.06 | 8.5 % | 2.8 | 0.00 | 8.5 % |
-| 703.5 | 2.42 | 0.8 | 0.16 | 0.05 | 6.2 % | 1.0 | 0.00 | 6.2 % |
-| 713.5 | 2.37 | 0.8 | 0.08 | 0.05 | 6.0 % | 1.0 | 0.00 | 6.0 % |
-| 723.5 | 2.33 | 4.1 | 1.31 | 0.26 | 6.3 % | 12.0 | 0.00 | 6.3 % |
-| 733.5 | 2.29 | 8.8 | 3.47 | 0.54 | 6.1 % | 17.9 | 0.01 | 6.2 % |
-| 743.5 | 2.25 | 11.6 | 5.77 | 0.67 | 5.8 % | 8.5 | 0.05 | 6.2 % |
-| 753.5 | 2.21 | 12.5 | 6.33 | 0.75 | 6.0 % | 8.4 | 0.02 | 6.2 % |
-| 763.5 | 2.17 | 13.0 | 5.94 | 0.73 | 5.6 % | 9.5 | 0.08 | 6.2 % |
-| 773.5 | 2.13 | 16.5 | 7.64 | 0.91 | 5.5 % | 12.6 | 0.11 | 6.2 % |
-| 783.5 | 2.09 | 17.4 | 6.74 | 0.96 | 5.5 % | 11.7 | 0.12 | 6.2 % |
-| 793.5 | 2.05 | 16.2 | 5.94 | 0.77 | 4.7 % | 28.2 | 0.24 | 6.2 % |
-| 803.5 | 2.01 | 13.1 | 5.68 | 0.52 | 4.0 % | 33.6 | 0.29 | 6.2 % |
-| 813.5 | 1.97 | 12.0 | 4.10 | 1.66 | 13.9 % | 3.0 | 0.16 | 15.2 % |
-| 823.5 | 1.93 | 12.0 | 2.80 | 0.50 | 4.2 % | 18.4 | 0.24 | 6.2 % |
-| 833.5 | 1.89 | 11.7 | 2.59 | 0.58 | 5.0 % | 9.0 | 0.14 | 6.2 % |
-| 843.5 | 1.85 | 12.2 | 2.94 | 0.66 | 5.4 % | 4.1 | 0.09 | 6.2 % |
-| 853.5 | 1.81 | 13.1 | 2.31 | 0.68 | 5.2 % | 1.7 | 0.13 | 6.2 % |
-| 863.5 | 1.77 | 14.5 | 2.15 | 0.55 | 3.8 % | 5.9 | 0.35 | 6.2 % |
-| 873.5 | 1.72 | 16.1 | 2.53 | 0.58 | 3.6 % | 12.1 | 0.42 | 6.2 % |
-| 883.5 | 1.68 | 17.9 | 2.17 | 0.57 | 3.2 % | 6.5 | 0.54 | 6.2 % |
-| 893.5 | 1.64 | 20.1 | 2.50 | 0.72 | 3.6 % | 4.1 | 0.53 | 6.2 % |
-| 903.5 | 1.60 | 22.5 | 2.77 | 0.95 | 4.2 % | 4.4 | 0.45 | 6.2 % |
-| 913.5 | 1.56 | 25.2 | 3.23 | 1.12 | 4.5 % | 4.5 | 0.44 | 6.2 % |
-| 923.5 | 1.52 | 27.5 | 3.88 | 1.21 | 4.4 % | 5.8 | 0.50 | 6.2 % |
-| 933.5 | 1.48 | 29.8 | 4.01 | 1.34 | 4.5 % | 6.9 | 0.51 | 6.2 % |
-| 943.5 | 1.44 | 32.1 | 4.06 | 1.38 | 4.3 % | 7.5 | 0.61 | 6.2 % |
-| 953.5 | 1.40 | 34.2 | 4.73 | 1.57 | 4.6 % | 2.8 | 0.55 | 6.2 % |
-| 963.5 | 1.36 | 35.7 | 4.99 | 1.47 | 4.1 % | 2.4 | 0.74 | 6.2 % |
-| 973.5 | 1.32 | 37.4 | 5.96 | 1.53 | 4.1 % | 3.5 | 0.79 | 6.2 % |
-| 983.5 | 1.28 | 39.1 | 8.04 | 1.63 | 4.2 % | 4.5 | 0.79 | 6.2 % |
-| 993.5 | 1.24 | 39.8 | 8.90 | 1.46 | 3.7 % | 15.6 | 1.01 | 6.2 % |
-| 1003.5 | 1.20 | 39.6 | 9.16 | 1.45 | 3.7 % | 13.7 | 1.01 | 6.2 % |
-| 1013.5 | 1.16 | 38.1 | 8.20 | 1.55 | 4.1 % | 13.2 | 0.81 | 6.2 % |
-| 1074.5 | 0.91 | 25.2 | 2.74 | 1.46 | 5.8 % | 5.0 | 0.10 | 6.2 % |
-| 1084.5 | 0.88 | 26.8 | 2.25 | 1.35 | 5.0 % | 3.0 | 0.31 | 6.2 % |
-| 1094.5 | 0.84 | 28.9 | 2.02 | 1.38 | 4.8 % | 2.0 | 0.41 | 6.2 % |
-| 1104.5 | 0.80 | 31.8 | 1.88 | 1.48 | 4.7 % | 1.0 | 0.49 | 6.2 % |
-| 1114.5 | 0.76 | 36.0 | 1.59 | 1.59 | 4.4 % | 0.0 | 0.57 | 6.0 % |
-| 1124.5 | 0.72 | 39.7 | 1.33 | 1.33 | 3.4 % | 0.0 | 0.62 | 4.9 % |
-| 1134.5 | 0.69 | 42.8 | 1.78 | 1.78 | 4.2 % | 0.0 | 0.63 | 5.6 % |
-| 1144.5 | 0.65 | 45.9 | 2.64 | 2.11 | 4.6 % | 1.0 | 0.74 | 6.2 % |
-| 1154.5 | 0.61 | 50.2 | 2.57 | 2.42 | 4.8 % | 1.0 | 0.69 | 6.2 % |
-| 1164.5 | 0.57 | 55.1 | 2.06 | 2.06 | 3.7 % | 0.0 | 0.55 | 4.7 % |
-| 1174.5 | 0.53 | 59.0 | 2.03 | 2.03 | 3.4 % | 0.0 | 0.47 | 4.2 % |
-| 1184.5 | 0.50 | 62.0 | 1.90 | 1.90 | 3.1 % | 0.0 | 0.16 | 3.3 % |
-| 1194.5 | 0.46 | 67.9 | 2.05 | 2.05 | 3.0 % | 0.0 | 0.16 | 3.3 % |
-| 1204.5 | 0.42 | 73.8 | 3.01 | 3.01 | 4.1 % | 0.0 | 0.17 | 4.3 % |
-| 1214.5 | 0.38 | 79.3 | 3.54 | 3.54 | 4.5 % | 0.0 | 0.12 | 4.6 % |
-| 1224.5 | 0.34 | 84.7 | 4.33 | 4.33 | 5.1 % | 0.0 | 0.18 | 5.3 % |
-| 1234.5 | 0.31 | 91.5 | 6.42 | 5.67 | 6.2 % | 1.0 | 0.00 | 6.2 % |
-| 1244.5 | 0.27 | 96.7 | 6.16 | 5.97 | 6.2 % | 1.0 | 0.02 | 6.2 % |
-| 1254.5 | 0.23 | 106.3 | 8.85 | 6.49 | 6.1 % | 1.0 | 0.10 | 6.2 % |
+| 822.5 | 1.93 | 12.0 | 2.87 | 0.55 | 4.6 % | 12.3 | 0.19 | 6.2 % |
+| 832.5 | 1.89 | 11.7 | 2.69 | 0.61 | 5.2 % | 11.0 | 0.12 | 6.2 % |
+| 842.5 | 1.85 | 12.0 | 2.76 | 0.68 | 5.7 % | 7.7 | 0.07 | 6.2 % |
+| 852.5 | 1.81 | 13.0 | 2.57 | 0.69 | 5.3 % | 2.7 | 0.11 | 6.2 % |
+| 862.5 | 1.77 | 14.3 | 2.11 | 0.56 | 3.9 % | 16.1 | 0.32 | 6.2 % |
+| 872.5 | 1.73 | 15.9 | 2.46 | 0.59 | 3.7 % | 13.1 | 0.40 | 6.2 % |
+| 882.5 | 1.69 | 17.6 | 2.12 | 0.57 | 3.2 % | 9.0 | 0.52 | 6.2 % |
+| 892.5 | 1.65 | 19.9 | 2.47 | 0.71 | 3.6 % | 9.2 | 0.52 | 6.2 % |
+| 902.5 | 1.61 | 22.3 | 2.57 | 0.90 | 4.0 % | 4.4 | 0.48 | 6.2 % |
+| 912.5 | 1.57 | 24.9 | 3.16 | 1.09 | 4.4 % | 5.1 | 0.45 | 6.2 % |
+| 922.5 | 1.53 | 27.3 | 3.75 | 1.15 | 4.2 % | 7.2 | 0.54 | 6.2 % |
+| 932.5 | 1.48 | 29.6 | 4.07 | 1.28 | 4.3 % | 9.1 | 0.55 | 6.2 % |
+| 942.5 | 1.44 | 31.8 | 3.95 | 1.35 | 4.2 % | 11.0 | 0.62 | 6.2 % |
+| 952.5 | 1.40 | 33.9 | 4.47 | 1.58 | 4.7 % | 4.6 | 0.52 | 6.2 % |
+| 962.5 | 1.36 | 35.7 | 4.99 | 1.51 | 4.2 % | 3.8 | 0.70 | 6.2 % |
+| 972.5 | 1.32 | 37.3 | 5.74 | 1.58 | 4.2 % | 4.2 | 0.73 | 6.2 % |
+| 982.5 | 1.28 | 38.9 | 7.85 | 1.55 | 4.0 % | 8.1 | 0.86 | 6.2 % |
+| 992.5 | 1.24 | 39.7 | 8.86 | 1.43 | 3.6 % | 35.1 | 1.03 | 6.2 % |
+| 1002.5 | 1.20 | 39.8 | 9.16 | 1.48 | 3.7 % | 33.2 | 0.99 | 6.2 % |
+| 1012.5 | 1.16 | 38.4 | 8.27 | 1.61 | 4.2 % | 30.9 | 0.77 | 6.2 % |
+| 1073.5 | 0.92 | 25.0 | 2.75 | 1.45 | 5.8 % | 4.2 | 0.10 | 6.2 % |
+| 1083.5 | 0.88 | 26.6 | 2.32 | 1.37 | 5.2 % | 3.8 | 0.28 | 6.2 % |
+| 1093.5 | 0.84 | 28.7 | 2.11 | 1.35 | 4.7 % | 2.4 | 0.43 | 6.2 % |
+| 1103.5 | 0.80 | 31.5 | 1.83 | 1.43 | 4.5 % | 1.0 | 0.52 | 6.2 % |
+| 1113.5 | 0.77 | 35.6 | 1.55 | 1.55 | 4.4 % | 0.0 | 0.57 | 6.0 % |
+| 1123.5 | 0.73 | 39.4 | 1.43 | 1.43 | 3.6 % | 0.0 | 0.61 | 5.2 % |
+| 1133.5 | 0.69 | 42.6 | 1.71 | 1.71 | 4.0 % | 0.0 | 0.70 | 5.7 % |
+| 1143.5 | 0.65 | 45.6 | 2.61 | 2.11 | 4.6 % | 1.0 | 0.71 | 6.2 % |
+| 1153.5 | 0.61 | 49.3 | 2.58 | 2.36 | 4.8 % | 1.0 | 0.69 | 6.2 % |
+| 1163.5 | 0.58 | 54.7 | 2.09 | 2.09 | 3.8 % | 0.0 | 0.56 | 4.8 % |
+| 1173.5 | 0.54 | 58.8 | 2.08 | 2.08 | 3.5 % | 0.0 | 0.52 | 4.4 % |
+| 1183.5 | 0.50 | 61.5 | 1.92 | 1.92 | 3.1 % | 0.0 | 0.16 | 3.4 % |
+| 1193.5 | 0.46 | 67.5 | 1.89 | 1.89 | 2.8 % | 0.0 | 0.19 | 3.1 % |
+| 1203.5 | 0.42 | 73.2 | 2.96 | 2.96 | 4.0 % | 0.0 | 0.16 | 4.3 % |
+| 1213.5 | 0.39 | 78.8 | 3.54 | 3.54 | 4.5 % | 0.0 | 0.12 | 4.6 % |
+| 1223.5 | 0.35 | 84.1 | 4.27 | 4.27 | 5.1 % | 0.0 | 0.18 | 5.3 % |
+| 1233.5 | 0.31 | 90.9 | 6.17 | 5.63 | 6.2 % | 1.0 | 0.00 | 6.2 % |
+| 1243.5 | 0.27 | 96.0 | 6.09 | 5.94 | 6.2 % | 1.0 | 0.01 | 6.2 % |
+| 1253.5 | 0.23 | 104.8 | 8.63 | 6.46 | 6.2 % | 1.0 | 0.03 | 6.2 % |
 
 ## Sections against the atlas (R14f section 1.2)
 
@@ -416,17 +402,17 @@ The largest anatomical cross-section of each muscle group along the atlas z, and
 |---|---|---|---|---|---|---|---|
 | biceps_long + biceps_short | 14.55 | 0.50 | 10.48 | 0.50 | 7.2 | 0.48 | `kobayashi2026` |
 | brachialis | 7.09 | 0.58 | 9.14 | 0.58 | 8.3 | 0.56 | `kobayashi2026` |
-| brachioradialis | 6.57 | 0.40 | 5.52 | 0.40 | 5.6 | 0.57 | `kobayashi2026` |
+| brachioradialis | 6.57 | 0.40 | 5.71 | 0.40 | 5.6 | 0.57 | `kobayashi2026` |
 
 ## Shared surfaces
 
-The surfaces are drawn on 2 mm cells, each labelled by the most common of its voxels. 312 cells joined a bone or muscle to reconnect pieces that coarsening broke it into (a path of cells that hold some of its voxels), and 711 cells in stray pieces of a bone or muscle joined their neighbours. To make every label edge-manifold 39668 cells were changed (0 problems left). The result: 909 interfaces, 933888 triangles, 398936 vertices (293703 free, 92306 on junction lines, 12927 fixed where junction lines meet).
+The surfaces are drawn on 2 mm cells, each labelled by the most common of its voxels. 528 cells joined a bone or muscle to reconnect pieces that coarsening broke it into (a path of cells that hold some of its voxels), and 529 cells in stray pieces of a bone or muscle joined their neighbours. To make every label edge-manifold 39949 cells were changed (0 problems left). The result: 838 interfaces, 934872 triangles, 399310 vertices (294223 free, 92245 on junction lines, 12842 fixed where junction lines meet).
 
 **Checks.**
 
 - Every voxel carries exactly one label: yes.
 - Every label's surface is closed and consistently oriented (each edge used by exactly two of its triangles, in opposite directions): yes.
-- The volumes enclosed by the labels' surfaces add up to the volume inside the outer surface: 5067.027 cm³ against 5067.027 cm³ (difference 1.7e-14), so the surfaces leave no gap and no overlap.
+- The volumes enclosed by the labels' surfaces add up to the volume inside the outer surface: 5067.242 cm³ against 5067.242 cm³ (difference 1.8e-14), so the surfaces leave no gap and no overlap.
 - Each triangle belongs to one interface, seen from its two sides (by construction).
 
 ### Triangle quality of the builder's bodies
@@ -435,22 +421,22 @@ For each body: the shared surface built here, the atlas's own surface, and the s
 
 | body | surface | triangles | mean edge | edge CV | edge range | smallest angle | 5th pct smallest angle | mean smallest angle | under 20° | under 5° | radius ratio, 95th pct | area CV |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| biceps_long | shared (this build) | 12188 | 1.97 | 0.26 | 0.31–4.16 | 7.1 | 27.2 | 41.4 | 1.4 % | 0.00 % | 1.63 | 0.36 |
+| biceps_long | shared (this build) | 12168 | 1.97 | 0.26 | 0.31–4.16 | 7.1 | 27.2 | 41.3 | 1.4 % | 0.00 % | 1.63 | 0.36 |
 | biceps_long | atlas FJ1478 | 1426 | 8.10 | 0.96 | 0.00–48.91 | 0.3 | 2.2 | 13.6 | 77.8 % | 22.30 % | 67.75 | 1.67 |
 | biceps_long | tissue.json | 2634 | 3.84 | 0.17 | 0.37–6.64 | 1.3 | 35.0 | 47.7 | 1.4 % | 0.19 % | 1.27 | 0.23 |
-| biceps_short | shared (this build) | 10704 | 1.96 | 0.27 | 0.31–4.04 | 7.1 | 25.4 | 41.4 | 2.0 % | 0.00 % | 1.67 | 0.38 |
+| biceps_short | shared (this build) | 10712 | 1.96 | 0.27 | 0.31–4.04 | 7.1 | 25.4 | 41.4 | 2.0 % | 0.00 % | 1.66 | 0.38 |
 | biceps_short | atlas FJ1512 | 1856 | 6.23 | 1.14 | 0.02–57.57 | 0.4 | 2.3 | 13.9 | 78.0 % | 21.34 % | 67.42 | 2.01 |
 | biceps_short | tissue.json | 2404 | 3.74 | 0.21 | 0.11–7.82 | 0.2 | 23.3 | 46.2 | 4.3 % | 0.79 % | 1.97 | 0.31 |
-| brachialis | shared (this build) | 23404 | 1.96 | 0.25 | 0.31–4.44 | 5.3 | 27.1 | 41.3 | 1.4 % | 0.00 % | 1.61 | 0.35 |
+| brachialis | shared (this build) | 23332 | 1.96 | 0.25 | 0.31–4.44 | 5.3 | 27.0 | 41.2 | 1.4 % | 0.00 % | 1.62 | 0.35 |
 | brachialis | atlas FJ1486 | 1746 | 7.13 | 1.11 | 0.03–105.84 | 0.2 | 2.7 | 15.0 | 73.9 % | 17.24 % | 51.74 | 1.93 |
 | brachialis | tissue.json | 3060 | 4.51 | 0.25 | 0.22–11.10 | 0.9 | 26.8 | 46.2 | 2.8 % | 0.33 % | 1.58 | 0.37 |
-| brachioradialis | shared (this build) | 13244 | 1.95 | 0.27 | 0.31–4.15 | 5.8 | 26.2 | 41.7 | 1.7 % | 0.00 % | 1.68 | 0.39 |
+| brachioradialis | shared (this build) | 13196 | 1.94 | 0.27 | 0.31–4.15 | 5.8 | 26.0 | 41.6 | 1.9 % | 0.00 % | 1.69 | 0.39 |
 | brachioradialis | atlas FJ1487 | 4874 | 5.18 | 0.89 | 0.00–34.06 | 0.4 | 2.3 | 12.6 | 80.8 % | 23.64 % | 76.16 | 1.33 |
 | brachioradialis | tissue.json | 2714 | 3.75 | 0.19 | 0.03–6.63 | 1.1 | 31.3 | 46.1 | 2.5 % | 0.26 % | 1.45 | 0.26 |
-| pronator_teres | shared (this build) | 7276 | 1.94 | 0.26 | 0.31–4.03 | 5.8 | 27.0 | 41.7 | 1.7 % | 0.00 % | 1.67 | 0.38 |
+| pronator_teres | shared (this build) | 7300 | 1.94 | 0.26 | 0.31–4.01 | 5.8 | 26.4 | 41.7 | 1.9 % | 0.00 % | 1.70 | 0.38 |
 | pronator_teres | atlas FJ1474 | 1846 | 3.85 | 1.08 | 0.00–34.35 | 0.0 | 2.7 | 15.4 | 73.1 % | 16.41 % | 49.31 | 1.74 |
 | pronator_teres | tissue.json | 1712 | 3.48 | 0.28 | 0.13–7.12 | 1.1 | 15.1 | 42.5 | 6.9 % | 0.82 % | 3.41 | 0.40 |
-| extensor_carpi_radialis_longus | shared (this build) | 8808 | 1.99 | 0.26 | 0.43–4.09 | 8.7 | 26.9 | 41.4 | 1.4 % | 0.00 % | 1.64 | 0.37 |
+| extensor_carpi_radialis_longus | shared (this build) | 9312 | 1.99 | 0.26 | 0.31–4.05 | 6.3 | 26.9 | 41.4 | 1.7 % | 0.00 % | 1.64 | 0.36 |
 | extensor_carpi_radialis_longus | atlas FJ1490 | 2474 | 5.00 | 0.96 | 0.01–32.76 | 0.4 | 2.5 | 12.9 | 80.7 % | 23.48 % | 74.97 | 1.40 |
 | extensor_carpi_radialis_longus | tissue.json | 2500 | 3.16 | 0.19 | 0.24–4.96 | 3.2 | 29.8 | 49.2 | 2.7 % | 0.28 % | 1.49 | 0.29 |
 | triceps_long | shared (this build) | 15008 | 1.96 | 0.27 | 0.31–4.02 | 5.4 | 24.9 | 41.5 | 2.1 % | 0.00 % | 1.68 | 0.39 |
@@ -465,10 +451,10 @@ For each body: the shared surface built here, the atlas's own surface, and the s
 | humerus | shared (this build) | 21000 | 1.95 | 0.25 | 0.31–4.47 | 5.7 | 27.5 | 41.6 | 1.5 % | 0.00 % | 1.62 | 0.35 |
 | humerus | atlas FJ3368 | 3784 | 4.18 | 1.21 | 0.22–64.21 | 1.4 | 9.1 | 32.0 | 20.8 % | 1.16 % | 6.58 | 1.91 |
 | humerus | tissue.json | 3784 | 4.33 | 1.19 | 0.22–64.21 | 1.4 | 9.1 | 32.0 | 20.8 % | 1.16 % | 6.58 | 1.91 |
-| ulna | shared (this build) | 9136 | 1.96 | 0.26 | 0.31–4.06 | 5.9 | 27.1 | 41.5 | 1.3 % | 0.00 % | 1.66 | 0.37 |
+| ulna | shared (this build) | 9240 | 1.96 | 0.26 | 0.31–4.09 | 5.5 | 27.2 | 41.5 | 1.2 % | 0.00 % | 1.67 | 0.36 |
 | ulna | atlas FJ3391 | 834 | 6.88 | 1.18 | 0.61–70.40 | 0.8 | 5.9 | 26.7 | 37.1 % | 3.24 % | 11.62 | 1.57 |
 | ulna | tissue.json | 834 | 6.79 | 1.16 | 0.61–68.59 | 0.9 | 6.1 | 26.7 | 37.5 % | 3.12 % | 11.28 | 1.54 |
-| radius | shared (this build) | 8796 | 1.96 | 0.25 | 0.31–4.09 | 5.7 | 27.4 | 41.7 | 1.6 % | 0.00 % | 1.69 | 0.36 |
+| radius | shared (this build) | 8840 | 1.95 | 0.25 | 0.31–4.11 | 5.6 | 27.8 | 41.9 | 1.2 % | 0.00 % | 1.65 | 0.35 |
 | radius | atlas FJ3349 | 672 | 7.83 | 1.24 | 0.66–73.95 | 1.4 | 5.2 | 27.2 | 33.3 % | 4.46 % | 14.82 | 1.78 |
 | radius | tissue.json | 672 | 7.61 | 1.24 | 0.66–73.95 | 1.4 | 5.2 | 27.2 | 33.3 % | 4.46 % | 14.82 | 1.78 |
 
@@ -478,18 +464,18 @@ Each interface is one set of triangles (area in cm²).
 
 | body | neighbours (area) |
 |---|---|
-| biceps_long | brachialis 58.6; subcutaneous_fat 33.5; deep_fascia 28.2; biceps_short 24.4; axillary_fat 12.7; humerus 7.5; intermuscular_filler 5.4; elbow_fat 3.0; pectoralis_major_sternocostal 2.8; pectoralis_major_clavicular 2.3; pronator_teres_ulnar 2.3; deltoid_clavicular 2.1; pronator_teres 1.5; elbow_fat_pads 1.1; radius 1.1; neurovascular_bundles 1.0; capsule_anterior 0.9; pectoralis_major_abdominal 0.3; supraspinatus 0.1; scapula 0.1; deltoid_acromial 0.0 |
-| biceps_short | subcutaneous_fat 42.3; deep_fascia 28.9; biceps_long 24.4; brachialis 23.4; intermuscular_filler 15.6; axillary_fat 12.5; neurovascular_bundles 3.8; coracobrachialis 3.1; vein_channel 3.0; pectoralis_major_abdominal 2.6; deltoid_clavicular 1.7; humerus 1.3; pectoralis_major_sternocostal 1.2; subscapularis 0.6; scapula 0.1; elbow_fat 0.0; pectoralis_major_clavicular 0.0 |
-| brachialis | biceps_long 58.6; humerus 52.6; intermuscular_filler 45.8; subcutaneous_fat 36.2; deep_fascia 26.4; brachioradialis 25.1; biceps_short 23.4; elbow_fat 17.7; neurovascular_bundles 14.6; vein_channel 12.4; capsule_anterior 11.6; triceps_medial 6.1; ulna 4.5; pronator_teres 3.5; triceps_lateral 3.1; elbow_fat_pads 2.8; pronator_teres_ulnar 2.1; cartilage_capitellum 2.1; supinator 1.6; radius 1.3; flexor_digitorum_profundus 1.3; cartilage_trochlea 1.0; deltoid_clavicular 0.9; lcl_lateral_ulnar 0.7; annular 0.6; cartilage_dish 0.6; flexor_digitorum_superficialis_humeroulnar 0.4; coracobrachialis 0.3; deltoid_spinal 0.2; extensor_carpi_radialis_longus 0.1; lcl_radial 0.0 |
-| brachioradialis | subcutaneous_fat 59.3; deep_fascia 41.2; brachialis 25.1; pronator_teres 21.1; extensor_carpi_radialis_longus 18.7; intermuscular_filler 11.3; elbow_fat 5.5; radius 4.3; flexor_pollicis_longus 4.1; triceps_lateral 2.7; humerus 2.3; supinator 2.1; neurovascular_bundles 0.9; cartilage_capitellum 0.7; flexor_digitorum_superficialis_radial 0.7; vein_channel 0.4; pronator_quadratus 0.3; outside 0.1; skin 0.0; cartilage_dish 0.0; lcl_radial 0.0; annular 0.0 |
-| pronator_teres | brachioradialis 21.1; pronator_teres_ulnar 13.2; subcutaneous_fat 12.9; deep_fascia 9.6; neurovascular_bundles 8.0; flexor_carpi_radialis 6.0; supinator 5.7; elbow_fat 5.0; vein_channel 3.7; brachialis 3.5; intermuscular_filler 3.4; extensor_carpi_radialis_longus 3.2; capsule_anterior 3.1; humerus 2.8; flexor_digitorum_superficialis_radial 2.7; radius 1.7; biceps_long 1.5; extensor_carpi_radialis_brevis 1.1; elbow_fat_pads 1.1; flexor_pollicis_longus 0.4; cartilage_trochlea 0.3; flexor_digitorum_superficialis_humeroulnar 0.2 |
-| extensor_carpi_radialis_longus | subcutaneous_fat 33.4; extensor_carpi_radialis_brevis 24.8; deep_fascia 23.1; brachioradialis 18.7; elbow_fat 6.3; supinator 6.1; radius 4.4; intermuscular_filler 3.9; pronator_teres 3.2; humerus 3.0; neurovascular_bundles 2.1; flexor_pollicis_longus 2.0; extensor_digitorum 1.9; abductor_pollicis_brevis 1.4; extensor_pollicis_brevis 1.1; abductor_pollicis_longus 0.8; vein_channel 0.6; second_metacarpal 0.6; extensor_pollicis_longus 0.4; trapezoid 0.4; anconeus 0.3; trapezium 0.2; extensor_digiti_minimi 0.2; outside 0.1; brachialis 0.1; triceps_lateral 0.1; cartilage_dish 0.1; flexor_pollicis_brevis_deep 0.1 |
+| biceps_long | brachialis 58.3; subcutaneous_fat 33.5; deep_fascia 28.2; biceps_short 24.5; axillary_fat 12.7; humerus 7.7; intermuscular_filler 5.5; elbow_fat 3.0; pectoralis_major_sternocostal 2.8; pectoralis_major_clavicular 2.3; pronator_teres_ulnar 2.2; deltoid_clavicular 2.1; pronator_teres 1.5; elbow_fat_pads 1.1; radius 1.0; capsule_anterior 0.9; neurovascular_bundles 0.9; pectoralis_major_abdominal 0.3; supraspinatus 0.1; scapula 0.1; deltoid_acromial 0.0 |
+| biceps_short | subcutaneous_fat 42.3; deep_fascia 28.9; biceps_long 24.5; brachialis 23.4; intermuscular_filler 15.6; axillary_fat 12.5; neurovascular_bundles 3.8; coracobrachialis 3.1; vein_channel 3.0; pectoralis_major_abdominal 2.6; deltoid_clavicular 1.7; humerus 1.3; pectoralis_major_sternocostal 1.2; subscapularis 0.6; scapula 0.1; elbow_fat 0.0; pectoralis_major_clavicular 0.0 |
+| brachialis | biceps_long 58.3; humerus 52.5; intermuscular_filler 45.9; subcutaneous_fat 36.2; deep_fascia 26.3; brachioradialis 25.0; biceps_short 23.4; elbow_fat 17.7; neurovascular_bundles 14.5; vein_channel 12.4; capsule_anterior 11.6; triceps_medial 6.1; ulna 4.4; pronator_teres 3.3; triceps_lateral 3.1; elbow_fat_pads 2.8; pronator_teres_ulnar 2.2; cartilage_capitellum 2.1; flexor_digitorum_profundus 1.4; supinator 1.4; radius 1.3; cartilage_trochlea 1.0; deltoid_clavicular 0.9; lcl_lateral_ulnar 0.7; annular 0.6; cartilage_dish 0.6; extensor_carpi_radialis_longus 0.5; coracobrachialis 0.3; flexor_digitorum_superficialis_humeroulnar 0.3; deltoid_spinal 0.2; lcl_radial 0.0 |
+| brachioradialis | subcutaneous_fat 59.1; deep_fascia 41.5; brachialis 25.0; pronator_teres 21.2; extensor_carpi_radialis_longus 20.1; intermuscular_filler 9.4; elbow_fat 5.5; flexor_pollicis_longus 5.2; radius 4.0; triceps_lateral 2.7; humerus 2.3; neurovascular_bundles 0.9; supinator 0.9; cartilage_capitellum 0.7; pronator_quadratus 0.5; vein_channel 0.4; wrist_and_hand_loose_tissue 0.2; outside 0.1; skin 0.0; cartilage_dish 0.0; lcl_radial 0.0; annular 0.0 |
+| pronator_teres | brachioradialis 21.2; pronator_teres_ulnar 13.3; subcutaneous_fat 13.1; deep_fascia 9.5; neurovascular_bundles 8.0; flexor_carpi_radialis 6.1; supinator 6.0; elbow_fat 5.0; extensor_carpi_radialis_longus 3.9; vein_channel 3.6; brachialis 3.3; capsule_anterior 3.1; humerus 2.8; flexor_digitorum_superficialis_radial 2.6; radius 2.0; intermuscular_filler 1.9; biceps_long 1.5; extensor_carpi_radialis_brevis 1.1; elbow_fat_pads 1.1; flexor_pollicis_longus 0.5; cartilage_trochlea 0.3; flexor_digitorum_superficialis_humeroulnar 0.1 |
+| extensor_carpi_radialis_longus | subcutaneous_fat 32.9; extensor_carpi_radialis_brevis 26.1; deep_fascia 23.0; brachioradialis 20.1; supinator 8.1; elbow_fat 6.5; extensor_digitorum 4.9; radius 3.9; pronator_teres 3.9; humerus 3.0; flexor_pollicis_longus 2.8; wrist_and_hand_loose_tissue 2.6; neurovascular_bundles 2.1; intermuscular_filler 1.8; extensor_digiti_minimi 1.6; abductor_pollicis_longus 1.0; extensor_carpi_ulnaris_humeral 0.8; vein_channel 0.6; brachialis 0.5; extensor_pollicis_brevis 0.2; second_metacarpal 0.1; outside 0.1; trapezoid 0.1; triceps_lateral 0.1; cartilage_dish 0.1; trapezium 0.0 |
 | triceps_long | subcutaneous_fat 71.8; deep_fascia 47.5; intermuscular_filler 41.1; triceps_lateral 33.2; triceps_medial 18.4; axillary_fat 7.9; teres_major 4.8; scapula 2.3; capsule_posterior 2.1; teres_minor 1.1; triceps_tendon 0.1; elbow_fat 0.0 |
 | triceps_lateral | subcutaneous_fat 54.3; intermuscular_filler 41.0; deep_fascia 36.6; triceps_long 33.2; humerus 23.9; deltoid_spinal 17.3; triceps_medial 6.6; axillary_fat 3.5; brachialis 3.1; brachioradialis 2.7; capsule_posterior 1.2; elbow_fat_pads 0.4; neurovascular_bundles 0.1; extensor_carpi_radialis_longus 0.1; triceps_tendon 0.0; elbow_fat 0.0 |
 | triceps_medial | intermuscular_filler 46.3; humerus 35.0; subcutaneous_fat 22.9; triceps_long 18.4; deep_fascia 15.8; neurovascular_bundles 6.9; triceps_lateral 6.6; brachialis 6.1; elbow_fat 5.8; ulna 5.3; triceps_tendon 4.0; coracobrachialis 3.4; elbow_fat_pads 3.1; capsule_posterior 2.6; anconeus 1.3; flexor_carpi_ulnaris_ulnar 0.5; cartilage_notch 0.3; cartilage_trochlea 0.2; mcl_posterior_bundle 0.1 |
-| humerus | brachialis 52.6; axillary_fat 45.5; triceps_medial 35.0; intermuscular_filler 24.7; triceps_lateral 23.9; elbow_fat 15.5; supraspinatus 9.6; subcutaneous_fat 9.2; biceps_long 7.5; cartilage_trochlea 6.9; subscapularis 6.8; infraspinatus 6.7; deep_fascia 6.7; cartilage_capitellum 5.8; deltoid_acromial 5.6; deltoid_spinal 5.3; elbow_fat_pads 5.2; teres_minor 4.9; pectoralis_major_clavicular 3.4; coracobrachialis 3.2; extensor_carpi_radialis_longus 3.0; pronator_teres 2.8; brachioradialis 2.3; pectoralis_major_abdominal 2.2; scapula 2.2; teres_major 2.1; pectoralis_major_sternocostal 1.8; capsule_anterior 1.8; ulna 1.5; cartilage_notch 1.4; capsule_posterior 1.3; extensor_carpi_radialis_brevis 1.3; biceps_short 1.3; flexor_digitorum_superficialis_humeroulnar 1.3; deltoid_clavicular 1.2; supinator 1.2; flexor_carpi_ulnaris_humeral 0.8; neurovascular_bundles 0.7; flexor_carpi_radialis 0.5; lcl_radial 0.4; extensor_carpi_ulnaris_humeral 0.4; extensor_digitorum 0.4; anconeus 0.4; cartilage_dish 0.3; palmaris_longus 0.3; mcl_anterior_bundle 0.3; extensor_digiti_minimi 0.2; mcl_posterior_bundle 0.1 |
-| ulna | flexor_digitorum_profundus 24.9; flexor_carpi_ulnaris_ulnar 11.5; anconeus 9.8; intermuscular_filler 9.8; elbow_fat 8.9; extensor_carpi_ulnaris_ulnar 8.7; supinator 6.5; extensor_pollicis_longus 5.7; pronator_quadratus 5.5; triceps_medial 5.3; abductor_pollicis_longus 5.0; interosseous_membrane 4.5; brachialis 4.5; extensor_indicis 3.7; subcutaneous_fat 3.1; deep_fascia 2.9; triceps_tendon 2.8; extensor_carpi_ulnaris_humeral 2.8; flexor_carpi_ulnaris_humeral 2.4; cartilage_trochlea 2.3; elbow_fat_pads 1.8; humerus 1.5; extensor_digiti_minimi 1.1; cartilage_notch 1.0; extensor_digitorum 1.0; mcl_anterior_bundle 0.9; neurovascular_bundles 0.7; lcl_lateral_ulnar 0.5; capsule_anterior 0.4; pronator_teres_ulnar 0.3; flexor_digitorum_superficialis_humeroulnar 0.2; radius 0.2; abductor_pollicis_brevis 0.1 |
-| radius | supinator 23.1; flexor_pollicis_longus 15.2; intermuscular_filler 12.2; pronator_quadratus 10.1; abductor_pollicis_longus 9.1; elbow_fat 8.2; extensor_carpi_radialis_brevis 7.0; flexor_digitorum_profundus 5.0; extensor_pollicis_brevis 4.8; extensor_carpi_radialis_longus 4.4; flexor_digitorum_superficialis_radial 4.3; brachioradialis 4.3; pronator_teres_ulnar 4.2; neurovascular_bundles 3.5; interosseous_membrane 3.0; extensor_digitorum 2.1; pronator_teres 1.7; extensor_indicis 1.5; subcutaneous_fat 1.4; annular 1.4; brachialis 1.3; extensor_digiti_minimi 1.2; abductor_pollicis_brevis 1.1; biceps_long 1.1; extensor_pollicis_longus 1.0; scaphoid 0.6; lcl_lateral_ulnar 0.6; deep_fascia 0.6; vein_channel 0.2; ulna 0.2; capsule_anterior 0.0; flexor_carpi_radialis 0.0 |
+| humerus | brachialis 52.5; axillary_fat 45.5; triceps_medial 35.0; intermuscular_filler 24.7; triceps_lateral 23.9; elbow_fat 15.5; supraspinatus 9.6; subcutaneous_fat 9.2; biceps_long 7.7; cartilage_trochlea 6.9; subscapularis 6.8; infraspinatus 6.7; deep_fascia 6.7; cartilage_capitellum 5.8; deltoid_acromial 5.6; deltoid_spinal 5.3; elbow_fat_pads 5.2; teres_minor 4.9; pectoralis_major_clavicular 3.4; coracobrachialis 3.2; extensor_carpi_radialis_longus 3.0; pronator_teres 2.8; brachioradialis 2.3; pectoralis_major_abdominal 2.2; scapula 2.2; teres_major 2.1; pectoralis_major_sternocostal 1.8; capsule_anterior 1.8; ulna 1.5; cartilage_notch 1.4; capsule_posterior 1.3; extensor_carpi_radialis_brevis 1.3; biceps_short 1.3; flexor_digitorum_superficialis_humeroulnar 1.3; supinator 1.2; deltoid_clavicular 1.2; flexor_carpi_ulnaris_humeral 0.8; neurovascular_bundles 0.7; flexor_carpi_radialis 0.5; lcl_radial 0.4; extensor_carpi_ulnaris_humeral 0.4; extensor_digitorum 0.4; anconeus 0.4; cartilage_dish 0.3; palmaris_longus 0.3; mcl_anterior_bundle 0.3; extensor_digiti_minimi 0.2; mcl_posterior_bundle 0.1 |
+| ulna | flexor_digitorum_profundus 26.5; flexor_carpi_ulnaris_ulnar 11.4; anconeus 9.7; elbow_fat 8.9; intermuscular_filler 8.7; extensor_carpi_ulnaris_ulnar 7.6; extensor_pollicis_longus 5.9; pronator_quadratus 5.4; triceps_medial 5.3; wrist_and_hand_loose_tissue 5.2; supinator 5.1; abductor_pollicis_longus 5.0; brachialis 4.4; interosseous_membrane 4.3; extensor_indicis 3.8; subcutaneous_fat 3.7; deep_fascia 2.8; triceps_tendon 2.8; extensor_carpi_ulnaris_humeral 2.8; cartilage_trochlea 2.3; flexor_carpi_ulnaris_humeral 2.1; elbow_fat_pads 1.8; humerus 1.5; cartilage_notch 1.0; mcl_anterior_bundle 0.9; neurovascular_bundles 0.6; lcl_lateral_ulnar 0.4; capsule_anterior 0.4; pronator_teres_ulnar 0.3; flexor_digitorum_superficialis_humeroulnar 0.2; radius 0.2; lunate 0.1; extensor_digiti_minimi 0.0 |
+| radius | supinator 22.2; flexor_pollicis_longus 15.1; wrist_and_hand_loose_tissue 10.9; pronator_quadratus 10.3; abductor_pollicis_longus 9.9; intermuscular_filler 9.4; elbow_fat 8.2; extensor_carpi_radialis_brevis 5.7; flexor_digitorum_profundus 5.6; extensor_pollicis_brevis 4.8; pronator_teres_ulnar 4.4; brachioradialis 4.0; extensor_carpi_radialis_longus 3.9; neurovascular_bundles 3.7; flexor_digitorum_superficialis_radial 3.6; interosseous_membrane 3.0; pronator_teres 2.0; annular 1.4; brachialis 1.3; extensor_indicis 1.0; biceps_long 1.0; lcl_lateral_ulnar 0.9; deep_fascia 0.8; subcutaneous_fat 0.7; scaphoid 0.6; extensor_pollicis_longus 0.2; vein_channel 0.2; ulna 0.2; capsule_anterior 0.0 |
 
 ## The owner's choices compared
 
@@ -497,12 +483,12 @@ The same rules with the other choices (`--filler`, `--build`). Volumes of the bu
 
 | quantity | filler anatomy, build atlas | filler anatomy, build composite | filler atlas, build atlas | filler atlas, build composite |
 |---|---|---|---|---|
-| biceps_long (cm³) | 65.3 | 50.0 | 94.2 | 45.6 |
+| biceps_long (cm³) | 65.4 | 50.0 | 94.2 | 45.6 |
 | biceps_short (cm³) | 60.3 | 37.4 | 71.0 | 35.8 |
-| brachialis (cm³) | 127.1 | 94.0 | 72.7 | 83.2 |
-| brachioradialis (cm³) | 57.9 | 55.8 | 78.8 | 67.2 |
-| pronator_teres (cm³) | 25.8 | 24.8 | 11.0 | 11.0 |
-| extensor_carpi_radialis_longus (cm³) | 31.7 | 32.4 | 25.3 | 25.3 |
+| brachialis (cm³) | 127.0 | 94.8 | 72.7 | 83.2 |
+| brachioradialis (cm³) | 58.6 | 55.8 | 78.8 | 67.2 |
+| pronator_teres (cm³) | 25.5 | 24.9 | 11.0 | 11.0 |
+| extensor_carpi_radialis_longus (cm³) | 33.2 | 33.7 | 25.3 | 25.3 |
 | triceps_long (cm³) | 128.5 | 128.5 | 128.5 | 128.5 |
 | triceps_lateral (cm³) | 125.0 | 125.0 | 125.0 | 125.0 |
 | triceps_medial (cm³) | 62.4 | 62.4 | 62.4 | 62.4 |
@@ -511,7 +497,8 @@ The same rules with the other choices (`--filler`, `--build`). Volumes of the bu
 | elbow_fat (cm³) | 20.9 | 21.8 | 20.9 | 21.8 |
 | neurovascular_bundles (cm³) | 17.3 | 18.1 | 17.3 | 18.1 |
 | vein_channel (cm³) | 7.9 | 7.8 | 7.8 | 7.8 |
-| intermuscular_filler (cm³) | 90.3 | 94.4 | 213.0 | 231.0 |
+| intermuscular_filler (cm³) | 82.3 | 86.5 | 157.1 | 175.1 |
+| wrist_and_hand_loose_tissue (cm³) | 55.9 | 55.9 | 55.9 | 55.9 |
 | deep_fascia (cm³) | 230.7 | 231.6 | 230.7 | 231.6 |
 | subcutaneous_fat (cm³) | 1399.4 | 1401.6 | 1399.4 | 1401.6 |
 | skin (cm³) | 414.7 | 412.8 | 414.7 | 412.8 |
@@ -521,4 +508,4 @@ The same rules with the other choices (`--filler`, `--build`). Volumes of the bu
 | whole section at z 1183 (cm²) | 114.5 | 108.1 | 114.5 | 108.1 |
 | largest section, biceps_long + biceps_short (measured 7.2) | 10.48 at 0.50 | 7.54 at 0.50 | 14.37 at 0.50 | 7.23 at 0.48 |
 | largest section, brachialis (measured 8.3) | 9.14 at 0.58 | 9.16 at 0.62 | 6.85 at 0.58 | 7.84 at 0.59 |
-| largest section, brachioradialis (measured 5.6) | 5.52 at 0.40 | 4.51 at 0.40 | 6.60 at 0.40 | 5.62 at 0.39 |
+| largest section, brachioradialis (measured 5.6) | 5.71 at 0.40 | 4.61 at 0.36 | 6.60 at 0.40 | 5.62 at 0.39 |

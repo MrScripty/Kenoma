@@ -1216,35 +1216,35 @@
      "angle": 1.466077,
      "core_mm": 9.73,
      "fascia_mm": 14.8,
-     "fat_mm": 23.1,
+     "fat_mm": 23.9,
      "skin_mm": 25.1
     },
     {
      "angle": 1.474803,
      "core_mm": 9.72,
      "fascia_mm": 14.8,
-     "fat_mm": 23.1,
+     "fat_mm": 23.9,
      "skin_mm": 26.1
     },
     {
      "angle": 1.48353,
      "core_mm": 9.71,
      "fascia_mm": 14.8,
-     "fat_mm": 23.1,
+     "fat_mm": 23.8,
      "skin_mm": 26.1
     },
     {
      "angle": 1.492257,
      "core_mm": 9.71,
      "fascia_mm": 14.8,
-     "fat_mm": 23.1,
+     "fat_mm": 23.8,
      "skin_mm": 26.1
     },
     {
      "angle": 1.500983,
      "core_mm": 9.7,
      "fascia_mm": 14.8,
-     "fat_mm": 23.1,
+     "fat_mm": 23.6,
      "skin_mm": 26.1
     },
     {
@@ -3714,350 +3714,350 @@
     {
      "angle": -1.701696,
      "core_mm": 11.36,
-     "fascia_mm": 24.9,
+     "fascia_mm": 25.9,
      "fat_mm": 36.0,
      "skin_mm": 38.0
     },
     {
      "angle": -1.692969,
      "core_mm": 11.38,
-     "fascia_mm": 24.8,
+     "fascia_mm": 25.8,
      "fat_mm": 35.9,
      "skin_mm": 37.9
     },
     {
      "angle": -1.684243,
      "core_mm": 11.4,
-     "fascia_mm": 24.8,
+     "fascia_mm": 25.8,
      "fat_mm": 35.9,
      "skin_mm": 37.9
     },
     {
      "angle": -1.675516,
      "core_mm": 11.39,
-     "fascia_mm": 24.8,
+     "fascia_mm": 25.8,
      "fat_mm": 35.8,
      "skin_mm": 37.9
     },
     {
      "angle": -1.666789,
      "core_mm": 11.38,
-     "fascia_mm": 23.8,
+     "fascia_mm": 25.8,
      "fat_mm": 35.8,
      "skin_mm": 37.8
     },
     {
      "angle": -1.658063,
      "core_mm": 11.37,
-     "fascia_mm": 23.7,
+     "fascia_mm": 25.7,
      "fat_mm": 35.8,
      "skin_mm": 36.8
     },
     {
      "angle": -1.649336,
      "core_mm": 11.36,
-     "fascia_mm": 23.7,
+     "fascia_mm": 25.7,
      "fat_mm": 35.8,
      "skin_mm": 36.8
     },
     {
      "angle": -1.640609,
      "core_mm": 11.35,
-     "fascia_mm": 23.7,
+     "fascia_mm": 25.7,
      "fat_mm": 35.7,
      "skin_mm": 36.7
     },
     {
      "angle": -1.631883,
      "core_mm": 11.34,
-     "fascia_mm": 23.7,
+     "fascia_mm": 25.7,
      "fat_mm": 34.7,
      "skin_mm": 36.7
     },
     {
      "angle": -1.623156,
      "core_mm": 11.34,
-     "fascia_mm": 22.7,
+     "fascia_mm": 24.7,
      "fat_mm": 34.7,
      "skin_mm": 36.7
     },
     {
      "angle": -1.61443,
      "core_mm": 11.33,
-     "fascia_mm": 22.7,
+     "fascia_mm": 24.7,
      "fat_mm": 34.7,
      "skin_mm": 36.7
     },
     {
      "angle": -1.605703,
      "core_mm": 11.33,
-     "fascia_mm": 22.7,
-     "fat_mm": 33.7,
-     "skin_mm": 35.7
+     "fascia_mm": 24.7,
+     "fat_mm": 34.7,
+     "skin_mm": 36.7
     },
     {
      "angle": -1.596976,
      "core_mm": 11.33,
-     "fascia_mm": 22.7,
-     "fat_mm": 33.7,
-     "skin_mm": 35.7
+     "fascia_mm": 24.7,
+     "fat_mm": 34.7,
+     "skin_mm": 36.7
     },
     {
      "angle": -1.58825,
      "core_mm": 11.33,
-     "fascia_mm": 21.7,
-     "fat_mm": 33.7,
-     "skin_mm": 35.7
+     "fascia_mm": 24.8,
+     "fat_mm": 34.7,
+     "skin_mm": 36.7
     },
     {
      "angle": -1.579523,
      "core_mm": 11.32,
-     "fascia_mm": 21.6,
-     "fat_mm": 32.6,
-     "skin_mm": 34.6
+     "fascia_mm": 25.6,
+     "fat_mm": 35.6,
+     "skin_mm": 37.6
     },
     {
      "angle": -1.570796,
      "core_mm": 11.32,
-     "fascia_mm": 21.6,
-     "fat_mm": 32.6,
-     "skin_mm": 34.6
+     "fascia_mm": 25.6,
+     "fat_mm": 35.6,
+     "skin_mm": 37.9
     },
     {
      "angle": -1.56207,
      "core_mm": 11.32,
-     "fascia_mm": 21.6,
-     "fat_mm": 32.6,
-     "skin_mm": 34.6
+     "fascia_mm": 25.6,
+     "fat_mm": 35.6,
+     "skin_mm": 37.9
     },
     {
      "angle": -1.553343,
      "core_mm": 11.33,
-     "fascia_mm": 21.7,
-     "fat_mm": 32.4,
-     "skin_mm": 33.7
+     "fascia_mm": 25.7,
+     "fat_mm": 36.7,
+     "skin_mm": 37.9
     },
     {
      "angle": -1.544616,
      "core_mm": 11.33,
-     "fascia_mm": 21.7,
-     "fat_mm": 30.7,
-     "skin_mm": 33.7
+     "fascia_mm": 25.7,
+     "fat_mm": 36.7,
+     "skin_mm": 37.9
     },
     {
      "angle": -1.53589,
      "core_mm": 11.33,
-     "fascia_mm": 21.7,
-     "fat_mm": 30.7,
-     "skin_mm": 33.7
+     "fascia_mm": 25.7,
+     "fat_mm": 36.7,
+     "skin_mm": 37.9
     },
     {
      "angle": -1.527163,
      "core_mm": 11.33,
-     "fascia_mm": 21.7,
-     "fat_mm": 30.7,
-     "skin_mm": 33.7
+     "fascia_mm": 25.7,
+     "fat_mm": 36.7,
+     "skin_mm": 38.9
     },
     {
      "angle": -1.518436,
      "core_mm": 11.34,
-     "fascia_mm": 21.7,
-     "fat_mm": 29.9,
-     "skin_mm": 34.7
+     "fascia_mm": 25.7,
+     "fat_mm": 36.9,
+     "skin_mm": 39.0
     },
     {
      "angle": -1.50971,
      "core_mm": 11.34,
-     "fascia_mm": 21.7,
-     "fat_mm": 29.7,
-     "skin_mm": 34.7
+     "fascia_mm": 25.7,
+     "fat_mm": 37.0,
+     "skin_mm": 39.0
     },
     {
      "angle": -1.500983,
      "core_mm": 11.35,
-     "fascia_mm": 21.7,
-     "fat_mm": 29.7,
-     "skin_mm": 34.7
+     "fascia_mm": 25.7,
+     "fat_mm": 37.0,
+     "skin_mm": 39.0
     },
     {
      "angle": -1.492257,
      "core_mm": 11.36,
-     "fascia_mm": 20.7,
-     "fat_mm": 29.7,
-     "skin_mm": 35.8
+     "fascia_mm": 25.7,
+     "fat_mm": 37.0,
+     "skin_mm": 39.0
     },
     {
      "angle": -1.48353,
      "core_mm": 11.37,
-     "fascia_mm": 20.7,
-     "fat_mm": 32.8,
-     "skin_mm": 35.8
+     "fascia_mm": 25.7,
+     "fat_mm": 37.0,
+     "skin_mm": 39.0
     },
     {
      "angle": -1.474803,
      "core_mm": 11.38,
-     "fascia_mm": 20.7,
-     "fat_mm": 32.8,
-     "skin_mm": 35.8
+     "fascia_mm": 28.8,
+     "fat_mm": 38.1,
+     "skin_mm": 40.1
     },
     {
      "angle": -1.466077,
      "core_mm": 11.39,
-     "fascia_mm": 20.8,
-     "fat_mm": 34.8,
-     "skin_mm": 37.1
+     "fascia_mm": 28.8,
+     "fat_mm": 38.1,
+     "skin_mm": 40.1
     },
     {
      "angle": -1.45735,
      "core_mm": 11.4,
-     "fascia_mm": 20.8,
-     "fat_mm": 34.9,
-     "skin_mm": 37.1
+     "fascia_mm": 28.8,
+     "fat_mm": 38.1,
+     "skin_mm": 40.2
     },
     {
      "angle": -1.448623,
      "core_mm": 11.41,
-     "fascia_mm": 21.8,
-     "fat_mm": 34.9,
-     "skin_mm": 38.2
+     "fascia_mm": 29.9,
+     "fat_mm": 38.2,
+     "skin_mm": 40.2
     },
     {
      "angle": -1.439897,
      "core_mm": 11.42,
-     "fascia_mm": 21.8,
-     "fat_mm": 36.2,
-     "skin_mm": 38.2
+     "fascia_mm": 29.9,
+     "fat_mm": 38.2,
+     "skin_mm": 40.2
     },
     {
      "angle": -1.43117,
      "core_mm": 11.43,
-     "fascia_mm": 21.9,
-     "fat_mm": 36.3,
-     "skin_mm": 38.3
+     "fascia_mm": 29.9,
+     "fat_mm": 38.3,
+     "skin_mm": 40.3
     },
     {
      "angle": -1.422443,
      "core_mm": 11.45,
-     "fascia_mm": 21.9,
-     "fat_mm": 36.3,
-     "skin_mm": 39.3
+     "fascia_mm": 31.0,
+     "fat_mm": 38.3,
+     "skin_mm": 40.3
     },
     {
      "angle": -1.413717,
      "core_mm": 11.46,
-     "fascia_mm": 21.9,
-     "fat_mm": 37.4,
-     "skin_mm": 39.4
+     "fascia_mm": 31.0,
+     "fat_mm": 38.4,
+     "skin_mm": 40.4
     },
     {
      "angle": -1.40499,
      "core_mm": 11.48,
-     "fascia_mm": 21.6,
-     "fat_mm": 37.4,
+     "fascia_mm": 31.1,
+     "fat_mm": 38.4,
      "skin_mm": 40.5
     },
     {
      "angle": -1.396263,
      "core_mm": 11.5,
-     "fascia_mm": 21.0,
+     "fascia_mm": 31.1,
      "fat_mm": 38.5,
      "skin_mm": 40.5
     },
     {
      "angle": -1.387537,
      "core_mm": 11.52,
-     "fascia_mm": 21.0,
+     "fascia_mm": 31.2,
      "fat_mm": 38.5,
      "skin_mm": 40.6
     },
     {
      "angle": -1.37881,
      "core_mm": 11.54,
-     "fascia_mm": 21.0,
+     "fascia_mm": 31.2,
      "fat_mm": 38.6,
      "skin_mm": 41.2
     },
     {
      "angle": -1.370083,
      "core_mm": 11.56,
-     "fascia_mm": 21.1,
+     "fascia_mm": 31.3,
      "fat_mm": 39.7,
      "skin_mm": 41.0
     },
     {
      "angle": -1.361357,
      "core_mm": 11.58,
-     "fascia_mm": 22.1,
+     "fascia_mm": 31.3,
      "fat_mm": 39.8,
      "skin_mm": 41.8
     },
     {
      "angle": -1.35263,
      "core_mm": 11.6,
-     "fascia_mm": 22.2,
+     "fascia_mm": 31.4,
      "fat_mm": 40.9,
      "skin_mm": 41.9
     },
     {
      "angle": -1.343904,
      "core_mm": 11.62,
-     "fascia_mm": 22.2,
+     "fascia_mm": 31.5,
      "fat_mm": 40.9,
      "skin_mm": 43.0
     },
     {
      "angle": -1.335177,
      "core_mm": 11.65,
-     "fascia_mm": 22.3,
+     "fascia_mm": 31.5,
      "fat_mm": 41.0,
      "skin_mm": 43.1
     },
     {
      "angle": -1.32645,
      "core_mm": 11.67,
-     "fascia_mm": 22.3,
+     "fascia_mm": 31.6,
      "fat_mm": 41.1,
      "skin_mm": 43.2
     },
     {
      "angle": -1.317724,
      "core_mm": 11.7,
-     "fascia_mm": 22.4,
+     "fascia_mm": 31.7,
      "fat_mm": 41.2,
      "skin_mm": 43.3
     },
     {
      "angle": -1.308997,
      "core_mm": 11.72,
-     "fascia_mm": 22.4,
+     "fascia_mm": 31.7,
      "fat_mm": 41.3,
      "skin_mm": 43.4
     },
     {
      "angle": -1.30027,
      "core_mm": 11.75,
-     "fascia_mm": 22.5,
+     "fascia_mm": 31.8,
      "fat_mm": 41.4,
      "skin_mm": 44.5
     },
     {
      "angle": -1.291544,
      "core_mm": 11.78,
-     "fascia_mm": 22.5,
+     "fascia_mm": 31.9,
      "fat_mm": 42.5,
      "skin_mm": 44.6
     },
     {
      "angle": -1.282817,
      "core_mm": 11.81,
-     "fascia_mm": 23.6,
+     "fascia_mm": 32.0,
      "fat_mm": 42.7,
      "skin_mm": 44.7
     },
     {
      "angle": -1.27409,
      "core_mm": 11.84,
-     "fascia_mm": 23.7,
+     "fascia_mm": 32.1,
      "fat_mm": 43.8,
      "skin_mm": 44.9
     },
@@ -4304,21 +4304,21 @@
      "core_mm": 11.34,
      "fascia_mm": 43.6,
      "fat_mm": 50.4,
-     "skin_mm": 52.4
+     "skin_mm": 52.1
     },
     {
      "angle": -0.959931,
      "core_mm": 11.32,
      "fascia_mm": 43.8,
      "fat_mm": 50.2,
-     "skin_mm": 52.7
+     "skin_mm": 51.5
     },
     {
      "angle": -0.951204,
      "core_mm": 11.3,
      "fascia_mm": 44.0,
      "fat_mm": 50.6,
-     "skin_mm": 52.6
+     "skin_mm": 51.8
     },
     {
      "angle": -0.942478,
@@ -4436,29 +4436,29 @@
      "angle": -0.802851,
      "core_mm": 11.03,
      "fascia_mm": 45.4,
-     "fat_mm": 54.4,
+     "fat_mm": 54.0,
      "skin_mm": 55.5
     },
     {
      "angle": -0.794125,
      "core_mm": 11.0,
      "fascia_mm": 45.0,
-     "fat_mm": 54.6,
+     "fat_mm": 53.5,
      "skin_mm": 55.0
     },
     {
      "angle": -0.785398,
      "core_mm": 10.98,
      "fascia_mm": 45.1,
-     "fat_mm": 54.5,
-     "skin_mm": 55.4
+     "fat_mm": 54.0,
+     "skin_mm": 54.8
     },
     {
      "angle": -0.776672,
      "core_mm": 10.95,
      "fascia_mm": 45.5,
      "fat_mm": 54.0,
-     "skin_mm": 55.4
+     "skin_mm": 55.2
     },
     {
      "angle": -0.767945,
@@ -4493,14 +4493,14 @@
      "core_mm": 10.84,
      "fascia_mm": 46.2,
      "fat_mm": 54.0,
-     "skin_mm": 55.5
+     "skin_mm": 54.5
     },
     {
      "angle": -0.724312,
      "core_mm": 10.82,
      "fascia_mm": 46.1,
      "fat_mm": 54.1,
-     "skin_mm": 55.4
+     "skin_mm": 54.6
     },
     {
      "angle": -0.715585,
@@ -4513,21 +4513,21 @@
      "angle": -0.706858,
      "core_mm": 10.78,
      "fascia_mm": 46.1,
-     "fat_mm": 53.8,
+     "fat_mm": 53.3,
      "skin_mm": 54.6
     },
     {
      "angle": -0.698132,
      "core_mm": 10.76,
      "fascia_mm": 46.4,
-     "fat_mm": 54.2,
+     "fat_mm": 52.9,
      "skin_mm": 54.7
     },
     {
      "angle": -0.689405,
      "core_mm": 10.75,
      "fascia_mm": 46.0,
-     "fat_mm": 53.8,
+     "fat_mm": 53.3,
      "skin_mm": 55.1
     },
     {
@@ -4569,21 +4569,21 @@
      "angle": -0.637045,
      "core_mm": 10.66,
      "fascia_mm": 45.4,
-     "fat_mm": 53.5,
+     "fat_mm": 52.9,
      "skin_mm": 54.1
     },
     {
      "angle": -0.628319,
      "core_mm": 10.65,
      "fascia_mm": 45.8,
-     "fat_mm": 53.8,
+     "fat_mm": 52.6,
      "skin_mm": 54.3
     },
     {
      "angle": -0.619592,
      "core_mm": 10.64,
      "fascia_mm": 46.1,
-     "fat_mm": 53.5,
+     "fat_mm": 53.2,
      "skin_mm": 54.7
     },
     {
@@ -4619,21 +4619,21 @@
      "core_mm": 10.61,
      "fascia_mm": 45.8,
      "fat_mm": 53.1,
-     "skin_mm": 54.9
+     "skin_mm": 54.3
     },
     {
      "angle": -0.567232,
      "core_mm": 10.6,
      "fascia_mm": 45.7,
      "fat_mm": 52.8,
-     "skin_mm": 55.2
+     "skin_mm": 54.0
     },
     {
      "angle": -0.558505,
      "core_mm": 10.6,
      "fascia_mm": 45.4,
      "fat_mm": 52.7,
-     "skin_mm": 54.9
+     "skin_mm": 54.6
     },
     {
      "angle": -0.549779,
@@ -4681,7 +4681,7 @@
      "angle": -0.497419,
      "core_mm": 10.59,
      "fascia_mm": 45.0,
-     "fat_mm": 52.8,
+     "fat_mm": 52.2,
      "skin_mm": 54.1
     },
     {
@@ -4745,21 +4745,21 @@
      "core_mm": 10.64,
      "fascia_mm": 43.3,
      "fat_mm": 52.0,
-     "skin_mm": 53.9
+     "skin_mm": 53.1
     },
     {
      "angle": -0.410152,
      "core_mm": 10.65,
      "fascia_mm": 43.1,
      "fat_mm": 51.8,
-     "skin_mm": 54.0
+     "skin_mm": 52.9
     },
     {
      "angle": -0.401426,
      "core_mm": 10.66,
      "fascia_mm": 42.9,
      "fat_mm": 51.6,
-     "skin_mm": 53.8
+     "skin_mm": 53.6
     },
     {
      "angle": -0.392699,
@@ -4808,14 +4808,14 @@
      "core_mm": 10.76,
      "fascia_mm": 40.9,
      "fat_mm": 50.4,
-     "skin_mm": 52.5
+     "skin_mm": 51.5
     },
     {
      "angle": -0.331613,
      "core_mm": 10.78,
      "fascia_mm": 40.7,
      "fat_mm": 50.3,
-     "skin_mm": 52.4
+     "skin_mm": 51.3
     },
     {
      "angle": -0.322886,
@@ -4989,14 +4989,14 @@
      "angle": -0.113446,
      "core_mm": 11.52,
      "fascia_mm": 39.8,
-     "fat_mm": 47.8,
+     "fat_mm": 46.8,
      "skin_mm": 48.8
     },
     {
      "angle": -0.10472,
      "core_mm": 11.5,
      "fascia_mm": 39.7,
-     "fat_mm": 47.8,
+     "fat_mm": 46.8,
      "skin_mm": 48.8
     },
     {
@@ -6268,350 +6268,350 @@
     {
      "angle": 1.439897,
      "core_mm": 11.36,
-     "fascia_mm": 24.9,
+     "fascia_mm": 25.9,
      "fat_mm": 36.0,
      "skin_mm": 38.0
     },
     {
      "angle": 1.448623,
      "core_mm": 11.38,
-     "fascia_mm": 24.8,
+     "fascia_mm": 25.8,
      "fat_mm": 35.9,
      "skin_mm": 37.9
     },
     {
      "angle": 1.45735,
      "core_mm": 11.4,
-     "fascia_mm": 24.8,
+     "fascia_mm": 25.8,
      "fat_mm": 35.9,
      "skin_mm": 37.9
     },
     {
      "angle": 1.466077,
      "core_mm": 11.39,
-     "fascia_mm": 24.8,
+     "fascia_mm": 25.8,
      "fat_mm": 35.8,
      "skin_mm": 37.9
     },
     {
      "angle": 1.474803,
      "core_mm": 11.38,
-     "fascia_mm": 23.8,
+     "fascia_mm": 25.8,
      "fat_mm": 35.8,
      "skin_mm": 37.8
     },
     {
      "angle": 1.48353,
      "core_mm": 11.37,
-     "fascia_mm": 23.7,
+     "fascia_mm": 25.7,
      "fat_mm": 35.8,
      "skin_mm": 36.8
     },
     {
      "angle": 1.492257,
      "core_mm": 11.36,
-     "fascia_mm": 23.7,
+     "fascia_mm": 25.7,
      "fat_mm": 35.8,
      "skin_mm": 36.8
     },
     {
      "angle": 1.500983,
      "core_mm": 11.35,
-     "fascia_mm": 23.7,
+     "fascia_mm": 25.7,
      "fat_mm": 35.7,
      "skin_mm": 36.7
     },
     {
      "angle": 1.50971,
      "core_mm": 11.34,
-     "fascia_mm": 23.7,
+     "fascia_mm": 25.7,
      "fat_mm": 34.7,
      "skin_mm": 36.7
     },
     {
      "angle": 1.518436,
      "core_mm": 11.34,
-     "fascia_mm": 22.7,
+     "fascia_mm": 24.7,
      "fat_mm": 34.7,
      "skin_mm": 36.7
     },
     {
      "angle": 1.527163,
      "core_mm": 11.33,
-     "fascia_mm": 22.7,
+     "fascia_mm": 24.7,
      "fat_mm": 34.7,
      "skin_mm": 36.7
     },
     {
      "angle": 1.53589,
      "core_mm": 11.33,
-     "fascia_mm": 22.7,
-     "fat_mm": 33.7,
-     "skin_mm": 35.7
+     "fascia_mm": 24.7,
+     "fat_mm": 34.7,
+     "skin_mm": 36.7
     },
     {
      "angle": 1.544616,
      "core_mm": 11.33,
-     "fascia_mm": 22.7,
-     "fat_mm": 33.7,
-     "skin_mm": 35.7
+     "fascia_mm": 24.7,
+     "fat_mm": 34.7,
+     "skin_mm": 36.7
     },
     {
      "angle": 1.553343,
      "core_mm": 11.33,
-     "fascia_mm": 21.7,
-     "fat_mm": 33.7,
-     "skin_mm": 35.7
+     "fascia_mm": 24.8,
+     "fat_mm": 34.7,
+     "skin_mm": 36.7
     },
     {
      "angle": 1.56207,
      "core_mm": 11.32,
-     "fascia_mm": 21.6,
-     "fat_mm": 32.6,
-     "skin_mm": 34.6
+     "fascia_mm": 25.6,
+     "fat_mm": 35.6,
+     "skin_mm": 37.6
     },
     {
      "angle": 1.570796,
      "core_mm": 11.32,
-     "fascia_mm": 21.6,
-     "fat_mm": 32.6,
-     "skin_mm": 34.6
+     "fascia_mm": 25.6,
+     "fat_mm": 35.6,
+     "skin_mm": 37.9
     },
     {
      "angle": 1.579523,
      "core_mm": 11.32,
-     "fascia_mm": 21.6,
-     "fat_mm": 32.6,
-     "skin_mm": 34.6
+     "fascia_mm": 25.6,
+     "fat_mm": 35.6,
+     "skin_mm": 37.9
     },
     {
      "angle": 1.58825,
      "core_mm": 11.33,
-     "fascia_mm": 21.7,
-     "fat_mm": 32.4,
-     "skin_mm": 33.7
+     "fascia_mm": 25.7,
+     "fat_mm": 36.7,
+     "skin_mm": 37.9
     },
     {
      "angle": 1.596976,
      "core_mm": 11.33,
-     "fascia_mm": 21.7,
-     "fat_mm": 30.7,
-     "skin_mm": 33.7
+     "fascia_mm": 25.7,
+     "fat_mm": 36.7,
+     "skin_mm": 37.9
     },
     {
      "angle": 1.605703,
      "core_mm": 11.33,
-     "fascia_mm": 21.7,
-     "fat_mm": 30.7,
-     "skin_mm": 33.7
+     "fascia_mm": 25.7,
+     "fat_mm": 36.7,
+     "skin_mm": 37.9
     },
     {
      "angle": 1.61443,
      "core_mm": 11.33,
-     "fascia_mm": 21.7,
-     "fat_mm": 30.7,
-     "skin_mm": 33.7
+     "fascia_mm": 25.7,
+     "fat_mm": 36.7,
+     "skin_mm": 38.9
     },
     {
      "angle": 1.623156,
      "core_mm": 11.34,
-     "fascia_mm": 21.7,
-     "fat_mm": 29.9,
-     "skin_mm": 34.7
+     "fascia_mm": 25.7,
+     "fat_mm": 36.9,
+     "skin_mm": 39.0
     },
     {
      "angle": 1.631883,
      "core_mm": 11.34,
-     "fascia_mm": 21.7,
-     "fat_mm": 29.7,
-     "skin_mm": 34.7
+     "fascia_mm": 25.7,
+     "fat_mm": 37.0,
+     "skin_mm": 39.0
     },
     {
      "angle": 1.640609,
      "core_mm": 11.35,
-     "fascia_mm": 21.7,
-     "fat_mm": 29.7,
-     "skin_mm": 34.7
+     "fascia_mm": 25.7,
+     "fat_mm": 37.0,
+     "skin_mm": 39.0
     },
     {
      "angle": 1.649336,
      "core_mm": 11.36,
-     "fascia_mm": 20.7,
-     "fat_mm": 29.7,
-     "skin_mm": 35.8
+     "fascia_mm": 25.7,
+     "fat_mm": 37.0,
+     "skin_mm": 39.0
     },
     {
      "angle": 1.658063,
      "core_mm": 11.37,
-     "fascia_mm": 20.7,
-     "fat_mm": 32.8,
-     "skin_mm": 35.8
+     "fascia_mm": 25.7,
+     "fat_mm": 37.0,
+     "skin_mm": 39.0
     },
     {
      "angle": 1.666789,
      "core_mm": 11.38,
-     "fascia_mm": 20.7,
-     "fat_mm": 32.8,
-     "skin_mm": 35.8
+     "fascia_mm": 28.8,
+     "fat_mm": 38.1,
+     "skin_mm": 40.1
     },
     {
      "angle": 1.675516,
      "core_mm": 11.39,
-     "fascia_mm": 20.8,
-     "fat_mm": 34.8,
-     "skin_mm": 37.1
+     "fascia_mm": 28.8,
+     "fat_mm": 38.1,
+     "skin_mm": 40.1
     },
     {
      "angle": 1.684243,
      "core_mm": 11.4,
-     "fascia_mm": 20.8,
-     "fat_mm": 34.9,
-     "skin_mm": 37.1
+     "fascia_mm": 28.8,
+     "fat_mm": 38.1,
+     "skin_mm": 40.2
     },
     {
      "angle": 1.692969,
      "core_mm": 11.41,
-     "fascia_mm": 21.8,
-     "fat_mm": 34.9,
-     "skin_mm": 38.2
+     "fascia_mm": 29.9,
+     "fat_mm": 38.2,
+     "skin_mm": 40.2
     },
     {
      "angle": 1.701696,
      "core_mm": 11.42,
-     "fascia_mm": 21.8,
-     "fat_mm": 36.2,
-     "skin_mm": 38.2
+     "fascia_mm": 29.9,
+     "fat_mm": 38.2,
+     "skin_mm": 40.2
     },
     {
      "angle": 1.710423,
      "core_mm": 11.43,
-     "fascia_mm": 21.9,
-     "fat_mm": 36.3,
-     "skin_mm": 38.3
+     "fascia_mm": 29.9,
+     "fat_mm": 38.3,
+     "skin_mm": 40.3
     },
     {
      "angle": 1.719149,
      "core_mm": 11.45,
-     "fascia_mm": 21.9,
-     "fat_mm": 36.3,
-     "skin_mm": 39.3
+     "fascia_mm": 31.0,
+     "fat_mm": 38.3,
+     "skin_mm": 40.3
     },
     {
      "angle": 1.727876,
      "core_mm": 11.46,
-     "fascia_mm": 21.9,
-     "fat_mm": 37.4,
-     "skin_mm": 39.4
+     "fascia_mm": 31.0,
+     "fat_mm": 38.4,
+     "skin_mm": 40.4
     },
     {
      "angle": 1.736603,
      "core_mm": 11.48,
-     "fascia_mm": 21.6,
-     "fat_mm": 37.4,
+     "fascia_mm": 31.1,
+     "fat_mm": 38.4,
      "skin_mm": 40.5
     },
     {
      "angle": 1.745329,
      "core_mm": 11.5,
-     "fascia_mm": 21.0,
+     "fascia_mm": 31.1,
      "fat_mm": 38.5,
      "skin_mm": 40.5
     },
     {
      "angle": 1.754056,
      "core_mm": 11.52,
-     "fascia_mm": 21.0,
+     "fascia_mm": 31.2,
      "fat_mm": 38.5,
      "skin_mm": 40.6
     },
     {
      "angle": 1.762783,
      "core_mm": 11.54,
-     "fascia_mm": 21.0,
+     "fascia_mm": 31.2,
      "fat_mm": 38.6,
      "skin_mm": 41.2
     },
     {
      "angle": 1.771509,
      "core_mm": 11.56,
-     "fascia_mm": 21.1,
+     "fascia_mm": 31.3,
      "fat_mm": 39.7,
      "skin_mm": 41.0
     },
     {
      "angle": 1.780236,
      "core_mm": 11.58,
-     "fascia_mm": 22.1,
+     "fascia_mm": 31.3,
      "fat_mm": 39.8,
      "skin_mm": 41.8
     },
     {
      "angle": 1.788962,
      "core_mm": 11.6,
-     "fascia_mm": 22.2,
+     "fascia_mm": 31.4,
      "fat_mm": 40.9,
      "skin_mm": 41.9
     },
     {
      "angle": 1.797689,
      "core_mm": 11.62,
-     "fascia_mm": 22.2,
+     "fascia_mm": 31.5,
      "fat_mm": 40.9,
      "skin_mm": 43.0
     },
     {
      "angle": 1.806416,
      "core_mm": 11.65,
-     "fascia_mm": 22.3,
+     "fascia_mm": 31.5,
      "fat_mm": 41.0,
      "skin_mm": 43.1
     },
     {
      "angle": 1.815142,
      "core_mm": 11.67,
-     "fascia_mm": 22.3,
+     "fascia_mm": 31.6,
      "fat_mm": 41.1,
      "skin_mm": 43.2
     },
     {
      "angle": 1.823869,
      "core_mm": 11.7,
-     "fascia_mm": 22.4,
+     "fascia_mm": 31.7,
      "fat_mm": 41.2,
      "skin_mm": 43.3
     },
     {
      "angle": 1.832596,
      "core_mm": 11.72,
-     "fascia_mm": 22.4,
+     "fascia_mm": 31.7,
      "fat_mm": 41.3,
      "skin_mm": 43.4
     },
     {
      "angle": 1.841322,
      "core_mm": 11.75,
-     "fascia_mm": 22.5,
+     "fascia_mm": 31.8,
      "fat_mm": 41.4,
      "skin_mm": 44.5
     },
     {
      "angle": 1.850049,
      "core_mm": 11.78,
-     "fascia_mm": 22.5,
+     "fascia_mm": 31.9,
      "fat_mm": 42.5,
      "skin_mm": 44.6
     },
     {
      "angle": 1.858776,
      "core_mm": 11.81,
-     "fascia_mm": 23.6,
+     "fascia_mm": 32.0,
      "fat_mm": 42.7,
      "skin_mm": 44.7
     },
     {
      "angle": 1.867502,
      "core_mm": 11.84,
-     "fascia_mm": 23.7,
+     "fascia_mm": 32.1,
      "fat_mm": 43.8,
      "skin_mm": 44.9
     },
@@ -6858,21 +6858,21 @@
      "core_mm": 11.34,
      "fascia_mm": 43.6,
      "fat_mm": 50.4,
-     "skin_mm": 52.4
+     "skin_mm": 52.1
     },
     {
      "angle": 2.181662,
      "core_mm": 11.32,
      "fascia_mm": 43.8,
      "fat_mm": 50.2,
-     "skin_mm": 52.7
+     "skin_mm": 51.5
     },
     {
      "angle": 2.190388,
      "core_mm": 11.3,
      "fascia_mm": 44.0,
      "fat_mm": 50.6,
-     "skin_mm": 52.6
+     "skin_mm": 51.8
     },
     {
      "angle": 2.199115,
@@ -6990,29 +6990,29 @@
      "angle": 2.338741,
      "core_mm": 11.03,
      "fascia_mm": 45.4,
-     "fat_mm": 54.4,
+     "fat_mm": 54.0,
      "skin_mm": 55.5
     },
     {
      "angle": 2.347468,
      "core_mm": 11.0,
      "fascia_mm": 45.0,
-     "fat_mm": 54.6,
+     "fat_mm": 53.5,
      "skin_mm": 55.0
     },
     {
      "angle": 2.356194,
      "core_mm": 10.98,
      "fascia_mm": 45.1,
-     "fat_mm": 54.5,
-     "skin_mm": 55.4
+     "fat_mm": 54.0,
+     "skin_mm": 54.8
     },
     {
      "angle": 2.364921,
      "core_mm": 10.95,
      "fascia_mm": 45.5,
      "fat_mm": 54.0,
-     "skin_mm": 55.4
+     "skin_mm": 55.2
     },
     {
      "angle": 2.373648,
@@ -7047,14 +7047,14 @@
      "core_mm": 10.84,
      "fascia_mm": 46.2,
      "fat_mm": 54.0,
-     "skin_mm": 55.5
+     "skin_mm": 54.5
     },
     {
      "angle": 2.417281,
      "core_mm": 10.82,
      "fascia_mm": 46.1,
      "fat_mm": 54.1,
-     "skin_mm": 55.4
+     "skin_mm": 54.6
     },
     {
      "angle": 2.426008,
@@ -7067,21 +7067,21 @@
      "angle": 2.434734,
      "core_mm": 10.78,
      "fascia_mm": 46.1,
-     "fat_mm": 53.8,
+     "fat_mm": 53.3,
      "skin_mm": 54.6
     },
     {
      "angle": 2.443461,
      "core_mm": 10.76,
      "fascia_mm": 46.4,
-     "fat_mm": 54.2,
+     "fat_mm": 52.9,
      "skin_mm": 54.7
     },
     {
      "angle": 2.452188,
      "core_mm": 10.75,
      "fascia_mm": 46.0,
-     "fat_mm": 53.8,
+     "fat_mm": 53.3,
      "skin_mm": 55.1
     },
     {
@@ -7123,21 +7123,21 @@
      "angle": 2.504547,
      "core_mm": 10.66,
      "fascia_mm": 45.4,
-     "fat_mm": 53.5,
+     "fat_mm": 52.9,
      "skin_mm": 54.1
     },
     {
      "angle": 2.513274,
      "core_mm": 10.65,
      "fascia_mm": 45.8,
-     "fat_mm": 53.8,
+     "fat_mm": 52.6,
      "skin_mm": 54.3
     },
     {
      "angle": 2.522001,
      "core_mm": 10.64,
      "fascia_mm": 46.1,
-     "fat_mm": 53.5,
+     "fat_mm": 53.2,
      "skin_mm": 54.7
     },
     {
@@ -7173,21 +7173,21 @@
      "core_mm": 10.61,
      "fascia_mm": 45.8,
      "fat_mm": 53.1,
-     "skin_mm": 54.9
+     "skin_mm": 54.3
     },
     {
      "angle": 2.574361,
      "core_mm": 10.6,
      "fascia_mm": 45.7,
      "fat_mm": 52.8,
-     "skin_mm": 55.2
+     "skin_mm": 54.0
     },
     {
      "angle": 2.583087,
      "core_mm": 10.6,
      "fascia_mm": 45.4,
      "fat_mm": 52.7,
-     "skin_mm": 54.9
+     "skin_mm": 54.6
     },
     {
      "angle": 2.591814,
@@ -7235,7 +7235,7 @@
      "angle": 2.644174,
      "core_mm": 10.59,
      "fascia_mm": 45.0,
-     "fat_mm": 52.8,
+     "fat_mm": 52.2,
      "skin_mm": 54.1
     },
     {
@@ -7299,21 +7299,21 @@
      "core_mm": 10.64,
      "fascia_mm": 43.3,
      "fat_mm": 52.0,
-     "skin_mm": 53.9
+     "skin_mm": 53.1
     },
     {
      "angle": 2.73144,
      "core_mm": 10.65,
      "fascia_mm": 43.1,
      "fat_mm": 51.8,
-     "skin_mm": 54.0
+     "skin_mm": 52.9
     },
     {
      "angle": 2.740167,
      "core_mm": 10.66,
      "fascia_mm": 42.9,
      "fat_mm": 51.6,
-     "skin_mm": 53.8
+     "skin_mm": 53.6
     },
     {
      "angle": 2.748894,
@@ -7362,14 +7362,14 @@
      "core_mm": 10.76,
      "fascia_mm": 40.9,
      "fat_mm": 50.4,
-     "skin_mm": 52.5
+     "skin_mm": 51.5
     },
     {
      "angle": 2.80998,
      "core_mm": 10.78,
      "fascia_mm": 40.7,
      "fat_mm": 50.3,
-     "skin_mm": 52.4
+     "skin_mm": 51.3
     },
     {
      "angle": 2.818707,
@@ -7543,14 +7543,14 @@
      "angle": 3.028146,
      "core_mm": 11.52,
      "fascia_mm": 39.8,
-     "fat_mm": 47.8,
+     "fat_mm": 46.8,
      "skin_mm": 48.8
     },
     {
      "angle": 3.036873,
      "core_mm": 11.5,
      "fascia_mm": 39.7,
-     "fat_mm": 47.8,
+     "fat_mm": 46.8,
      "skin_mm": 48.8
     },
     {
@@ -8810,35 +8810,35 @@
      "angle": -1.675516,
      "core_mm": 9.73,
      "fascia_mm": 14.8,
-     "fat_mm": 23.1,
+     "fat_mm": 23.9,
      "skin_mm": 25.1
     },
     {
      "angle": -1.666789,
      "core_mm": 9.72,
      "fascia_mm": 14.8,
-     "fat_mm": 23.1,
+     "fat_mm": 23.9,
      "skin_mm": 26.1
     },
     {
      "angle": -1.658063,
      "core_mm": 9.71,
      "fascia_mm": 14.8,
-     "fat_mm": 23.1,
+     "fat_mm": 23.8,
      "skin_mm": 26.1
     },
     {
      "angle": -1.649336,
      "core_mm": 9.71,
      "fascia_mm": 14.8,
-     "fat_mm": 23.1,
+     "fat_mm": 23.8,
      "skin_mm": 26.1
     },
     {
      "angle": -1.640609,
      "core_mm": 9.7,
      "fascia_mm": 14.8,
-     "fat_mm": 23.1,
+     "fat_mm": 23.6,
      "skin_mm": 26.1
     },
     {
