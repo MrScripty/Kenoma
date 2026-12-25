@@ -59,11 +59,11 @@ A seventh fault was found by `arm_builder --check`: the tissue report assembled 
 
 - `biomech_arm`, without the capsule survey tests (`southgate`, `membrane`): 310 pass, 71 fail and 125 are ignored, against 309, 72 and 125 before. No test newly fails.
 - `biomech_labs`: four fail, all against measurement and all before this change (grip strength; Murray's count of nine peaks; the real elbow's side stiffness and its comparison with the arm's tests).
-- `kenoma_desktop`: all 167 pass. `arm_builder`: 31 pass. `arm_builder --check` and `--volume --check` reproduce the committed models; only one paragraph of the build report was reworded.
+- `kenoma_desktop`: all 167 pass. `arm_builder`: 31 pass. `arm_builder --check`, `--volume --check` and `arm_volume --check` reproduce the committed models; only one paragraph of the build report was reworded.
 - The dissection view now fits a posed arm when structures were peeled off first (their old shapes had stretched the view).
 - Clippy on the five crates, all targets: no warnings.
 
-**Not run:** the whole workspace, `arm_volume --check`, the capsule survey tests and the ignored long runs. The recorded curl holds the shoulder, so its blade is still; it is on the biceps path from before I54.
+**Not run:** the whole workspace, the capsule survey tests and the ignored long runs. The recorded curl holds the shoulder, so its blade is still; it is on the biceps path from before I54.
 
 ## 5. What stays open
 

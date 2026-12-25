@@ -11,7 +11,7 @@
 //! thick, and where it is attached to a bone it goes with the bone.
 //! Everything else is carried by what it lies on: ligaments and the other muscles by the bones they join, and
 //! vessels, nerves, fat, fascia and skin by the muscles and bones under
-//! them.
+//! them, over which the fascia, fat and skin are then laid ([`super::drape`]).
 //!
 //! So where a muscle goes, how long it is and which way it pulls are the
 //! model's. Its outline is a drawing: nothing here is pressed aside, and
@@ -34,6 +34,7 @@ use glam::{Quat, Vec3, Vec4};
 use nalgebra::{DVector, Rotation3, UnitQuaternion, Vector3};
 
 use super::catalogue::{levers, CatalogueError, Lever, Region, Structure, System};
+use super::drape::Drape;
 use super::near::Near;
 
 /// Spacing of the places along a muscle's line that carry it, metres.
@@ -91,19 +92,19 @@ type Carriers = [(u8, f32); MOST_CARRIERS];
 
 /// For each point, a run of places that carry it, with their shares.
 #[derive(Default)]
-struct Shares {
+pub(super) struct Shares {
     ends: Vec<u32>,
     of: Vec<(u32, f32)>,
 }
 
 impl Shares {
-    fn push(&mut self, found: &[(u32, f32)]) {
+    pub(super) fn push(&mut self, found: &[(u32, f32)]) {
         let whole: f32 = found.iter().map(|f| f.1).sum();
         self.of.extend(found.iter().map(|(k, w)| (*k, w / whole)));
         self.ends.push(self.of.len() as u32);
     }
 
-    fn run(&self, point: usize) -> &[(u32, f32)] {
+    pub(super) fn run(&self, point: usize) -> &[(u32, f32)] {
         let start = point.checked_sub(1).map_or(0, |k| self.ends[k] as usize);
         &self.of[start..self.ends[point] as usize]
     }
@@ -170,6 +171,8 @@ pub struct Motion {
     samples: Vec<Sample>,
     lines: Vec<Line>,
     nodes: Vec<Node>,
+    /// How the coverings lie over what they cover.
+    drape: Option<Drape>,
     /// The bodies that carry the points of the limb's line.
     axis: Vec<(Vec3, usize)>,
     rest_lengths: Vec<f64>,
@@ -182,6 +185,10 @@ pub struct Pose {
     /// is there.
     samples: Vec<(Place, f32)>,
     nodes: Vec<(Vec3, Quat)>,
+    /// How far each place on the deep fascia is lifted.
+    lifts: Vec<Vec3>,
+    /// Where each of them then is, and how it is turned.
+    sheet: Vec<(Vec3, Quat)>,
     units: Vec<(String, UnitPose)>,
     /// The line through the limb.
     pub axis: Vec<Vec3>,
@@ -216,7 +223,7 @@ fn vec(v: &Vector3<f64>) -> Vec3 {
 }
 
 /// Runs `work` over `0..count` on a few threads; results in order.
-fn shared_out<T: Send>(count: usize, work: impl Fn(usize) -> T + Sync) -> Vec<T> {
+pub(super) fn shared_out<T: Send>(count: usize, work: impl Fn(usize) -> T + Sync) -> Vec<T> {
     let threads = std::thread::available_parallelism()
         .map_or(1, usize::from)
         .min(MOST_THREADS);
@@ -247,6 +254,18 @@ fn shared_out<T: Send>(count: usize, work: impl Fn(usize) -> T + Sync) -> Vec<T>
     });
     done.sort_unstable_by_key(|(index, _)| *index);
     done.into_iter().map(|(_, value)| value).collect()
+}
+
+/// Runs `work` over `0..count`, many at a time, on a few threads.
+pub(super) fn each<T: Send>(count: usize, work: impl Fn(usize) -> T + Sync) -> Vec<T> {
+    /// How many one thread takes at a time.
+    const BATCH: usize = 1024;
+    let batches = shared_out(count.div_ceil(BATCH), |batch| {
+        let start = batch * BATCH;
+        let end = (start + BATCH).min(count);
+        (start..end).map(&work).collect::<Vec<T>>()
+    });
+    batches.into_iter().flatten().collect()
 }
 
 /// The points at the distances `at` (in order) along a line through `points`.
@@ -666,6 +685,7 @@ impl Motion {
                 .collect(),
             rest: structures.iter().map(|s| s.positions.clone()).collect(),
             nodes: nodes_on(structures, &carried),
+            drape: Drape::of(structures),
             rest_lengths: Vec::new(),
             arm,
             joints,
@@ -832,6 +852,8 @@ impl Motion {
             places: bodies,
             samples,
             nodes: Vec::new(),
+            lifts: Vec::new(),
+            sheet: Vec::new(),
             units: self.units(&q)?,
         };
         pose.nodes = self
@@ -839,7 +861,45 @@ impl Motion {
             .iter()
             .map(|node| self.carry(node.structure as usize, node.point as usize, &pose))
             .collect();
+        if let Some(drape) = &self.drape {
+            (pose.lifts, pose.sheet) = self.lay(drape, &pose);
+        }
         Ok(pose)
+    }
+
+    /// How far each place on the deep fascia is lifted for the muscles and
+    /// bones not to come through; and where it then is, and how turned.
+    fn lay(&self, drape: &Drape, pose: &Pose) -> (Vec<Vec3>, Vec<(Vec3, Quat)>) {
+        let carried: Vec<(Vec3, Quat)> = each(drape.places.len(), |k| {
+            let place = &drape.places[k];
+            let (at, _) = self.carry(drape.fascia, place.point, pose);
+            let Carried::Under(shares) = &self.carried[drape.fascia] else {
+                return (at, Quat::IDENTITY);
+            };
+            let mut sum = Vec4::ZERO;
+            for (node, share) in shares.run(place.point) {
+                let turn = Vec4::from(pose.nodes[*node as usize].1);
+                // A turn can be written two ways; all as the first is.
+                let like = if sum.dot(turn) < 0.0 { -*share } else { *share };
+                sum += turn * like;
+            }
+            (at, Quat::from_vec4(sum.normalize_or(Vec4::W)))
+        });
+        let places: Vec<(Vec3, Vec3)> = carried
+            .iter()
+            .zip(&drape.places)
+            .map(|((at, turn), place)| (*at, *turn * place.up))
+            .collect();
+        let under = each(drape.under.len(), |k| {
+            let (index, point) = drape.under[k];
+            let (at, turn) = self.carry(index as usize, point as usize, pose);
+            (at, turn * drape.under_out[k])
+        });
+        let lifts = drape.lifts(&places, &under);
+        let lifted = carried.iter().zip(&lifts);
+        let sheet = lifted.map(|((at, turn), lift)| (*at + *lift, *turn));
+        let sheet = sheet.collect();
+        (lifts, sheet)
     }
 
     /// What every muscle does with the joints at `q`.
@@ -919,7 +979,18 @@ impl Motion {
             match pose {
                 None => self.rest[index].clone(),
                 Some(pose) => (0..self.rest[index].len())
-                    .map(|point| self.carry(index, point, pose).0.to_array())
+                    .map(|point| {
+                        let at = self.carry(index, point, pose).0;
+                        let to = match &self.drape {
+                            Some(drape) if drape.cords[index] => {
+                                let was = Vec3::from_array(self.rest[index][point]);
+                                drape.along((index, point), was, at, &pose.sheet)
+                            }
+                            Some(drape) => at + drape.lift(index, point, &pose.lifts),
+                            None => at,
+                        };
+                        to.to_array()
+                    })
                     .collect(),
             }
         })
@@ -928,12 +999,12 @@ impl Motion {
 
 /// A share that falls off with a squared distance and is nothing where it
 /// would be small, so that no point's carriers change at a stroke.
-fn share(square: f32, spread: f32) -> f32 {
+pub(super) fn share(square: f32, spread: f32) -> f32 {
     ((-0.5 * square / (spread * spread)).exp() - LEAST_SHARE).max(0.0)
 }
 
 /// One up to `whole`, nothing from `none` on, and smoothly between.
-fn fade(x: f32, whole: f32, none: f32) -> f32 {
+pub(super) fn fade(x: f32, whole: f32, none: f32) -> f32 {
     let t = ((x - whole) / (none - whole)).clamp(0.0, 1.0);
     1.0 - t * t * (3.0 - 2.0 * t)
 }

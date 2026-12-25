@@ -79,6 +79,17 @@ impl Arrangement {
         }
         self.presence[kept] = Presence::Whole;
     }
+
+    /// Leaves `kept`, whole, and `guide`, see-through; takes the rest away.
+    pub fn single_out(&mut self, kept: &[usize], guide: &[usize]) {
+        self.presence.fill(Presence::Removed);
+        for &index in guide {
+            self.presence[index] = Presence::SeeThrough;
+        }
+        for &index in kept {
+            self.presence[index] = Presence::Whole;
+        }
+    }
 }
 
 /// The nearest point to `from` on the line through `axis`.

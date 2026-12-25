@@ -93,6 +93,9 @@ pub struct Setup {
     pub select: Option<String>,
     /// Whether to fade everything but the structure chosen.
     pub fade_rest: bool,
+    /// Whether to show only the structure chosen, the nerves that drive it
+    /// or the muscles it drives, and the bones.
+    pub with_partners: bool,
     /// Joints to move, by the model's names, and to how many degrees.
     pub pose: Vec<(String, i32)>,
 }
@@ -342,6 +345,10 @@ impl Dissection {
             .map(|name| self.find(name))
             .transpose()?;
         let pose = self.angles(&setup.pose)?;
+        let company = self
+            .selected
+            .filter(|_| setup.with_partners)
+            .map(|index| self.company(index));
         let (order, selected) = (&self.order, self.selected);
         self.history.change(|arrangement| {
             if let Some(count) = setup.peel {
@@ -352,6 +359,9 @@ impl Dissection {
             }
             if let (true, Some(kept)) = (setup.fade_rest, selected) {
                 arrangement.fade_rest(kept);
+            }
+            if let Some((kept, bones)) = company {
+                arrangement.single_out(&kept, &bones);
             }
             if let Some(percent) = setup.spread {
                 arrangement.spread = percent as f32 / 100.0;
@@ -368,6 +378,23 @@ impl Dissection {
             self.look_home();
         }
         Ok(())
+    }
+
+    /// A structure with the nerves that drive it or the muscles it drives,
+    /// and the bones to see them by.
+    fn company(&self, index: usize) -> (Vec<usize>, Vec<usize>) {
+        let mut kept = self.catalogue.partners(index);
+        let mut nerves = vec![index];
+        while let Some(nerve) = nerves.pop() {
+            kept.push(nerve);
+            nerves.extend(self.catalogue.branches_of(nerve));
+        }
+        let structures = self.catalogue.structures.iter().enumerate();
+        let bones = structures
+            .filter(|(_, structure)| structure.system == System::Bone)
+            .map(|(bone, _)| bone)
+            .collect();
+        (kept, bones)
     }
 
     /// The angles of the resting arm with the joints `moved` changed, or
@@ -1113,7 +1140,9 @@ impl Dissection {
                     Some(index) => {
                         self.actions(ui, index);
                         ui.separator();
-                        self.describe(ui, index);
+                        if let Some(chosen) = self.describe(ui, index) {
+                            self.selected = Some(chosen);
+                        }
                     }
                     None => self.introduction(ui),
                 }
@@ -1178,6 +1207,21 @@ impl Dissection {
             if ui.button("Fade the rest").clicked() {
                 self.history.change(|a| a.fade_rest(index));
             }
+            let (kept, bones) = self.company(index);
+            if kept.len() > 1 {
+                let text = if self.catalogue.structures[index].system == System::Nerve {
+                    "Show only it and its muscles"
+                } else {
+                    "Show only it and its nerve"
+                };
+                if ui
+                    .button(text)
+                    .on_hover_text("With the bones, see-through.")
+                    .clicked()
+                {
+                    self.history.change(|a| a.single_out(&kept, &bones));
+                }
+            }
             if ui.button("Remove the rest").clicked() {
                 self.history.change(|a| {
                     a.presence.fill(Presence::Removed);
@@ -1190,7 +1234,9 @@ impl Dissection {
         });
     }
 
-    fn describe(&self, ui: &mut egui::Ui, index: usize) {
+    /// Everything known about a structure. Returns another one the reader
+    /// asked to see from it.
+    fn describe(&self, ui: &mut egui::Ui, index: usize) -> Option<usize> {
         let structure = &self.catalogue.structures[index];
         ui.label(format!(
             "{} · {}",
@@ -1210,6 +1256,11 @@ impl Dissection {
         if structure.system == System::Muscle && structure.units.is_empty() {
             ui.label("The simulation does not include this muscle yet.");
         }
+        let chosen = match structure.system {
+            System::Muscle => self.driven_by(ui, structure),
+            System::Nerve => self.nerve(ui, index),
+            _ => None,
+        };
 
         ui.add_space(8.0);
         ui.strong("Where this comes from");
@@ -1223,6 +1274,97 @@ impl Dissection {
         if !structure.provenance.is_empty() {
             self.sources(ui, &structure.name, &structure.provenance);
         }
+        chosen
+    }
+
+    /// The nerves that drive a muscle, each a link to it where it is drawn,
+    /// with the passage that says so.
+    fn driven_by(&self, ui: &mut egui::Ui, muscle: &Structure) -> Option<usize> {
+        let supply = muscle.supply.as_ref()?;
+        let mut chosen = None;
+        ui.add_space(8.0);
+        ui.strong("What drives it");
+        for nerve in &supply.nerves {
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                match self.catalogue.drawn(nerve) {
+                    Some(drawn) => {
+                        if ui.link(nerve.name.as_str()).clicked() {
+                            chosen = Some(drawn);
+                        }
+                    }
+                    None => {
+                        ui.label(nerve.name.as_str())
+                            .on_hover_text("This nerve is not drawn yet.");
+                    }
+                }
+                if !nerve.roots.is_empty() {
+                    ui.weak(format!("({})", nerve.roots.join(", ")))
+                        .on_hover_text(
+                            "The spinal nerves its fibres come from, as this source gives them: \
+                             C for neck, T for chest, numbered downwards.",
+                        );
+                }
+                if let Some(note) = &nerve.note {
+                    ui.weak(note.as_str());
+                }
+            });
+        }
+        egui::CollapsingHeader::new("Source: its nerve supply")
+            .id_salt(("dissect-supply", &muscle.id))
+            .show(ui, |ui| {
+                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                self.cite(ui, &supply.source);
+                ui.label(RichText::new(format!("Page {}: “{}”", supply.page, supply.text)).small());
+                for nerve in &supply.nerves {
+                    if let Some(called) = &nerve.called {
+                        let text = format!("{}: “{called}” in the source.", nerve.name);
+                        ui.label(RichText::new(text).small());
+                    }
+                }
+            });
+        chosen
+    }
+
+    /// Where a nerve comes from, what it branches into, feels and drives.
+    fn nerve(&self, ui: &mut egui::Ui, nerve: usize) -> Option<usize> {
+        let mut chosen = None;
+        let link = |ui: &mut egui::Ui, index: usize| {
+            ui.link(self.catalogue.structures[index].name.as_str())
+                .clicked()
+                .then_some(index)
+        };
+        if let Some(trunk) = self.catalogue.trunk(nerve) {
+            ui.horizontal_wrapped(|ui| {
+                ui.label("A branch of:");
+                chosen = link(ui, trunk).or(chosen);
+            });
+        }
+        if let Some(feels) = &self.catalogue.structures[nerve].feels {
+            ui.add_space(8.0);
+            ui.strong("What it feels");
+            ui.label(feels.as_str());
+        }
+        let branches = self.catalogue.branches_of(nerve);
+        if !branches.is_empty() {
+            ui.add_space(8.0);
+            ui.strong("Its branches");
+            for branch in branches {
+                chosen = link(ui, branch).or(chosen);
+            }
+        }
+        ui.add_space(8.0);
+        ui.strong("What it drives");
+        let muscles = self.catalogue.partners(nerve);
+        if muscles.is_empty() {
+            ui.label("None of the muscles shown.");
+        } else {
+            ui.weak("Choose one to see its roots and the source.");
+        }
+        for index in muscles {
+            chosen = link(ui, index).or(chosen);
+        }
+        chosen
     }
 
     /// Each value's origin, with the registered citation of its source.

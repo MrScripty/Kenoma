@@ -20,6 +20,20 @@ By the end you will be able to work out how far a nerve's path lengthens over a 
 
 Which root each line follows through the plexus is a judgement: C7 for the median and radial nerves, C8 for the ulnar, C6 for the musculocutaneous and C5 for the axillary.
 
+**What each nerve drives.** A muscle pulls only when signals reach it through its nerve, so a nerve that is cut or pressed weakens the muscles beyond that point and no others. The fibres of one nerve come from several roots, and the roots can be traced to the muscles ([Gray 1918](../appendix/sources.md#gray1918), pages 440–465):
+
+| Nerve | Muscles it drives | Roots named |
+|---|---|---|
+| Axillary | deltoid, teres minor | C5, C6 |
+| Musculocutaneous | biceps, brachialis, coracobrachialis | C5, C6; C7 for coracobrachialis |
+| Radial | triceps, anconeus, brachioradialis, the two radial extensors of the wrist; usually a little of brachialis | C5 to C8 |
+| Posterior interosseous | supinator and the other extensors of the wrist, fingers and thumb | C6, C7 |
+| Median | pronator teres, flexor carpi radialis, palmaris longus, flexor digitorum superficialis; in the hand, three small muscles of the thumb and two lumbricals | C6 to T1 |
+| Anterior interosseous | flexor pollicis longus, pronator quadratus, part of flexor digitorum profundus | C8, T1 |
+| Ulnar | flexor carpi ulnaris, the rest of flexor digitorum profundus, and the other small muscles of the hand | C8, T1 |
+
+The superficial radial nerve drives no muscle. The muscles that hold and turn the shoulder blade have nerves of their own, which the model does not draw yet. The dissection view shows the same list: choose a muscle to see its nerve, or a nerve to see its muscles. No calculation uses it: the model sets each muscle's activation directly. The source is a textbook of 1918 whose roots have not been checked here against later measurements; later books may name others.
+
 **Where the paths come from.** The atlas the model's bones come from has no nerves of the arm. The paths come from an open set of points placed by textbook anatomy on a three-dimensional whole body, two to eleven points per nerve, which give the courses described above ([AnatomicMaps 2024](../appendix/sources.md#anatomicmaps2024)). Where those points disagree with measurements of the places a nerve passes, the measurement wins. Each of these is measured in donated arms, and the model holds each point at the measured mean:
 
 | Where | Measured | Source |
@@ -134,6 +148,29 @@ How far the nerve lies behind the elbow's axis as it turns is not measured eithe
 
 **How far is too far?** The strain beyond the in situ length at which a nerve's function suffers has been measured in animals ([Kwan et al. 1992](../appendix/sources.md#kwan1992)): about 6 % slows the signals within an hour, reversibly; about 12 % nearly blocks them; about 15 % stops the blood flow; about 25 % tears the nerve's sheath. Blood flow is about halved near 8 % ([Clark et al. 1992, abstract](../appendix/sources.md#clark1992)). In the same wrist motion no line passes any of these: the largest strain beyond in situ anywhere is 2.8 %, in the ulnar nerve.
 
+## The branches in the dissection view
+
+The eight lines are what the model calculates with. A nerve also gives off branches, most of them to the skin, and the dissection view draws 33: the skin branches of the radial, axillary and musculocutaneous nerves and of the plexus's medial cord, the ends of the two interosseous nerves at the wrist, and the branches of the median and ulnar nerves in the palm and fingers. **No calculation uses them.** Choosing a nerve lists its branches, and choosing a branch says what it feels or drives.
+
+**How a course is found.** No open set of traced human branches was found, so each course is built in two steps:
+
+1. **The places it must pass** are written down with their sources: where it leaves its nerve, where it comes through the deep fascia, which bone or tendon it runs beside. Most come from [Gray 1918](../appendix/sources.md#gray1918) (pages 934–944) and from points annotated on the same atlas ([AnatomicMaps 2024](../appendix/sources.md#anatomicmaps2024)). Where a study has measured the place, the measurement is used:
+
+   | Branch | Measured place | Source |
+   |---|---|---|
+   | Radial nerve's skin branch to the back of the forearm | 9.40 ± 0.95 mm in front of the outer knob of the elbow, 20 living elbows | [Helfenstein et al. 2026](../appendix/sources.md#helfenstein2026) |
+   | Musculocutaneous nerve's skin branch to the outer forearm | comes through the fascia 32 mm above the outer knob; 24.5 ± 7.2 mm from it at the elbow, 28 arms | [Rosen et al. 1998](../appendix/sources.md#rosen1998), [Qawasmi et al. 2025](../appendix/sources.md#qawasmi2025lacn), abstracts |
+   | Skin nerve of the inner forearm | divides 84.0 ± 24.2 mm above the elbow, 44 arms | [Kim et al. 2022](../appendix/sources.md#kim2022macn) |
+   | Median nerve's branch to the palm | leaves 48.6 ± 18 mm above the wrist crease, 16 arms | [Contimica et al. 2016](../appendix/sources.md#contimica2016) |
+   | Ulnar nerve's branch to the back of the hand | leaves 51 ± 20 mm above the end of the ulna, 28 arms | [Root et al. 2013](../appendix/sources.md#root2013) |
+   | Ulnar nerve's deep branch | two of its muscle branches, measured from the hook of the hamate, 54 arms | [Pautler et al. 2026](../appendix/sources.md#pautler2026), abstract |
+
+2. **Between those places** the branch takes the easiest way through the model's tissue volume, a map of the arm in 1 mm cubes that says what each cube is made of. In it fat is cheap for a skin branch, muscle is dear and bone is closed.
+
+So the start, the layer and the landmarks of a branch rest on sources, and the exact line between them does not. In the fingers each nerve is put at the palm-side corner of the bones, since no measurement of its distance from the bone was found. The digital nerves' thickness comes from [Kim et al. 2014](../appendix/sources.md#kim2014digital) (abstract). Nerves vary from one person to the next, and only one pattern is drawn.
+
+**Checked.** Every branch starts within 3.6 mm of the nerve it leaves, and none runs through a bone.
+
 ## The bed in the tissue arm (28 November 2026)
 
 **What a bed grips against.** A bed holds a nerve against something: its **ground**. In every comparison above the motion is set on the bones alone, so the rings and the bed are carried by the bones. In the [tissue arm](whole-arm-3d.md) the muscles round a nerve change shape, and some of them slide centimetres along the humerus. Where a point of the nerve's bed is carried by tissue, the ground there moves with the tissue. How far it has moved along the nerve, measured from where the bones alone would carry it, is that point's **ground offset**.
@@ -162,6 +199,7 @@ The septa count as the bones, and this is derived from how the model is built, n
 
 ## What this model leaves out
 
+- **The nerves of the shoulder blade's muscles** (accessory, suprascapular, subscapular, pectoral, long thoracic, dorsal scapular), and most of the branches from each nerve into its muscles: named in the dissection view, not drawn.
 - **The wavy course** that lets a living nerve take up much of a change of path without sliding.
 - **Branches as tethers.** A **tether** is anything that ties a sliding nerve to one place. A nerve's branches to muscles may hold it at their origins; their stiffness has not been measured, so the bed is the same everywhere.
 - **The plexus's own bed.** The lines run straight through the neck and armpit, tied at the roots, so raising the arm stretches them in a way nothing measured checks.

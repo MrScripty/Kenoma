@@ -17,7 +17,7 @@ use arm_volume::superficial::Layers;
 use arm_volume::voxels::VoxelFile;
 use common::{distinct_colours, gpu_or_skip, report};
 use kenoma_desktop::dissect::arrangement::Presence;
-use kenoma_desktop::dissect::catalogue::{Structure, System};
+use kenoma_desktop::dissect::catalogue::{Region, Structure, System};
 use kenoma_desktop::dissect::motion::{Motion, Pose, UnitPose};
 use kenoma_desktop::dissect::near::Near;
 use kenoma_desktop::dissect::peel::Step;
@@ -89,6 +89,10 @@ fn everything_the_project_has_is_in_the_catalogue() -> TestResult {
         .ok_or("no cartilage")?
         .len();
     expected += 8; // the nerve lines of models/arm/nerves
+    expected += read("arm/nerves/branches.json")?["branches"]
+        .as_array()
+        .ok_or("no nerve branches")?
+        .len();
     expected += 6; // the skin, the fat and the deep fascia of models/arm/volume
     assert_eq!(catalogue.structures.len(), expected);
 
@@ -723,18 +727,137 @@ fn a_bent_elbow_moves_the_bones_and_the_numbers_as_the_model_says() -> TestResul
     Ok(())
 }
 
-/// Mukai et al. 2020 (`mukai2020`; ultrasound, 20 healthy adults, 21.8 y,
-/// left arm, at the line through the epicondyles) measured from the skin to
-/// the near wall. The view seats the veins in the fat by anatomy, not by
-/// these depths.
-#[test]
-fn vessels_lie_under_the_skin_and_the_veins_of_the_elbow_as_deep_as_measured() -> TestResult {
-    let (catalogue, _) = arm()?;
+/// The layers of the labelled volume.
+fn layers() -> Result<Layers, Box<dyn Error>> {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../models/arm/volume/arm-voxels.json"
     ))?;
-    let layers = Layers::of(&VoxelFile::from_json(&text)?)?;
+    Ok(Layers::of(&VoxelFile::from_json(&text)?)?)
+}
+
+/// The way out at every point of a structure standing at `positions`.
+fn ways_out(positions: &[[f32; 3]], triangles: &[[u32; 3]]) -> Vec<glam::Vec3> {
+    let mut out = vec![glam::Vec3::ZERO; positions.len()];
+    for triangle in triangles {
+        let corners = triangle.map(|k| k as usize);
+        let [a, b, c] = corners.map(|k| glam::Vec3::from_array(positions[k]));
+        for k in corners {
+            out[k] += (b - a).cross(c - a);
+        }
+    }
+    out.iter().map(|out| out.normalize_or_zero()).collect()
+}
+
+/// How much of the muscles' surface stands out through the deep fascia and
+/// through the skin, in the poses the outlines are held to. Before the
+/// coverings were laid over the muscles, 2.8 % of the points stood out
+/// through the fascia as drawn, 3.5 % at rest and up to 11 % in these poses
+/// (counted among those within the volume's fascia).
+#[test]
+fn the_coverings_lie_over_the_muscles() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let structures = &catalogue.structures;
+    let motion = Motion::of(structures, &catalogue.axis)?;
+    let all: Vec<usize> = (0..structures.len()).collect();
+    // The coverings end at the chest and in the hand; the points past their
+    // edges are not theirs to cover.
+    let layers = layers()?;
+    let covered = |p: &[f32; 3]| layers.under(world_to_atlas(p.map(f64::from)));
+    let bits = |p: &[f32; 3]| p.map(f32::to_bits);
+    let fat = named(catalogue, "Fat under the skin")?;
+    let fat: std::collections::HashSet<[u32; 3]> = fat.positions.iter().map(bits).collect();
+    // Per cent through the fascia and through the skin, at most.
+    let bent = [
+        (&[("elbow_flexion", 60.0)], [2.5, 1.0]),
+        (&[("elbow_flexion", 130.0)], [4.5, 3.5]),
+        (&[("forearm_pronation", 60.0)], [6.0, 3.5]),
+        (&[("shoulder_abduction", 90.0)], [4.0, 2.0]),
+        (&[("wrist_flexion", 60.0)], [3.0, 1.5]),
+    ];
+    let mut poses = vec![("as drawn".to_owned(), None, [2.0, 0.5])];
+    poses.push(("at rest".into(), Some(motion.resting()), [2.0, 1.0]));
+    for (moved, most) in bent {
+        poses.push((format!("{moved:?}"), Some(angles(&motion, moved)?), most));
+    }
+    for (name, angles, most) in poses {
+        let pose = angles.map(|angles| motion.pose(&angles)).transpose()?;
+        let surfaces = motion.surfaces(&all, pose.as_ref());
+        for (id, outside_is_the_fats, most) in
+            [("deep_fascia", true, most[0]), ("skin", false, most[1])]
+        {
+            let index = structures.iter().position(|s| s.id == id);
+            let index = index.ok_or("a covering is missing")?;
+            let cover = &structures[index];
+            let ways = ways_out(&surfaces[index], &cover.triangles);
+            let outside: Vec<usize> = (0..ways.len())
+                .filter(|k| fat.contains(&bits(&cover.positions[*k])) == outside_is_the_fats)
+                .collect();
+            let near = Near::new(outside.iter().map(|k| surfaces[index][*k].into()));
+            let (mut through, mut points) = (0, 0);
+            for k in &all {
+                let muscle = &structures[*k];
+                if muscle.system != System::Muscle
+                    || matches!(muscle.region, Region::Trunk | Region::Hand)
+                {
+                    continue;
+                }
+                let out = ways_out(&surfaces[*k], &muscle.triangles);
+                let now = surfaces[*k].iter().zip(out).zip(&muscle.positions);
+                for ((at, out), _) in now.filter(|(_, drawn)| covered(drawn)) {
+                    points += 1;
+                    let at = glam::Vec3::from_array(*at);
+                    // The nearest place that faces as the muscle does.
+                    let mut best = (f32::INFINITY, None);
+                    near.within(at, 0.012_f32.powi(2), |place, square| {
+                        let place = outside[place as usize];
+                        if square < best.0 && ways[place].dot(out) > 0.3 {
+                            best = (square, Some(place));
+                        }
+                    });
+                    if let Some(place) = best.1 {
+                        let off = at - glam::Vec3::from_array(surfaces[index][place]);
+                        let height = off.dot(ways[place]);
+                        let beside = (off - ways[place] * height).length();
+                        through += usize::from(height > 1e-4 && beside < 0.003);
+                    }
+                }
+            }
+            let share = through as f64 / f64::from(points) * 100.0;
+            println!("{name}: {share:.2} % of the muscles stands through the {id}");
+            assert!(share < most, "{name}, {id}: {share}");
+        }
+    }
+    Ok(())
+}
+
+/// Mukai et al. 2020 (`mukai2020`; ultrasound, 20 healthy adults, 21.8 y,
+/// left arm, at the line through the epicondyles) measured from the skin to
+/// the near wall. The view rests the veins on the deep fascia by anatomy
+/// (`tourani2014`), not by these depths.
+#[test]
+fn vessels_lie_under_the_skin_and_the_veins_of_the_elbow_as_deep_as_measured() -> TestResult {
+    let (catalogue, _) = arm()?;
+    // The skin's outside: its points that are not the fat's.
+    let bits = |p: &[f32; 3]| p.map(f32::to_bits);
+    let fat = named(catalogue, "Fat under the skin")?;
+    let fat: std::collections::HashSet<[u32; 3]> = fat.positions.iter().map(bits).collect();
+    let skin = named(catalogue, "Skin")?;
+    let ways = ways_out(&skin.positions, &skin.triangles);
+    let outside: Vec<(glam::Vec3, glam::Vec3)> = skin
+        .positions
+        .iter()
+        .zip(ways)
+        .filter(|(p, _)| !fat.contains(&bits(p)))
+        .map(|(p, way)| (glam::Vec3::from_array(*p), way))
+        .collect();
+    let near = Near::new(outside.iter().map(|o| o.0));
+    // Millimetres under it.
+    let depth = |p: glam::Vec3| {
+        let (place, _) = near.nearest(p)?;
+        let (at, way) = outside[place as usize];
+        Some(f64::from((at - p).dot(way)) * 1e3)
+    };
     let elbow = f64::from(catalogue.axis[1].y) * 1e3;
     let wrist = f64::from(catalogue.axis[2].y) * 1e3;
     let measured = [
@@ -748,10 +871,11 @@ fn vessels_lie_under_the_skin_and_the_veins_of_the_elbow_as_deep_as_measured() -
         }
         // The skin of the volume ends in the hand.
         let points = structure.positions.iter();
-        let points = points.map(|p| world_to_atlas(p.map(f64::from)));
         let depths: Vec<(f64, f64)> = points
-            .filter(|p| p[2] > wrist)
-            .filter_map(|p| Some((p[2], layers.depth(p)?)))
+            .map(|p| glam::Vec3::from_array(*p))
+            .map(|p| (f64::from(p.y) * 1e3, p))
+            .filter(|(height, _)| *height > wrist)
+            .filter_map(|(height, p)| Some((height, depth(p)?)))
             .collect();
         let out = depths.iter().filter(|d| d.1 < 0.0).count() as f64 / depths.len() as f64;
         let least = depths.iter().map(|d| d.1).fold(f64::INFINITY, f64::min);
@@ -765,9 +889,174 @@ fn vessels_lie_under_the_skin_and_the_veins_of_the_elbow_as_deep_as_measured() -
         assert!(out < 0.01 && least > -1.0, "{}", structure.name);
         for (name, mean, sd) in measured {
             if structure.name == name {
-                assert!((near_wall - mean).abs() < 1.5 * sd, "{name}: {near_wall}");
+                assert!((near_wall - mean).abs() < 1.1 * sd, "{name}: {near_wall}");
             }
         }
     }
     Ok(())
+}
+
+#[test]
+fn every_muscle_says_what_drives_it_and_every_nerve_what_it_drives() -> TestResult {
+    let (catalogue, _) = arm()?;
+    for muscle in catalogue
+        .structures
+        .iter()
+        .filter(|s| s.system == System::Muscle)
+    {
+        let supply = muscle
+            .supply
+            .as_ref()
+            .ok_or_else(|| format!("nothing drives {}", muscle.name))?;
+        assert!(!supply.nerves.is_empty(), "{}", muscle.name);
+        assert!(!supply.text.is_empty(), "{}", muscle.name);
+        assert!(catalogue.sources.contains_key(&supply.source));
+        for root in supply.nerves.iter().flat_map(|nerve| &nerve.roots) {
+            let level: Option<u32> = root
+                .strip_prefix(['C', 'T'])
+                .and_then(|number| number.parse().ok());
+            assert!(level.is_some_and(|n| (1..=8).contains(&n)), "{root}");
+        }
+    }
+    let partners = |name: &str| -> Result<Vec<&str>, String> {
+        let index = catalogue
+            .structures
+            .iter()
+            .position(|s| s.name == name)
+            .ok_or_else(|| format!("no structure is named `{name}`"))?;
+        Ok(catalogue
+            .partners(index)
+            .into_iter()
+            .map(|other| catalogue.structures[other].name.as_str())
+            .collect())
+    };
+    assert_eq!(
+        partners("Musculocutaneous nerve")?,
+        [
+            "Coracobrachialis",
+            "Biceps brachii: long head",
+            "Biceps brachii: short head",
+            "Brachialis"
+        ]
+    );
+    assert_eq!(
+        partners("Brachialis")?,
+        ["Radial nerve", "Musculocutaneous nerve"]
+    );
+    // A branch's muscles are its trunk's too.
+    let radial = partners("Radial nerve")?;
+    for muscle in partners("Posterior interosseous nerve")? {
+        assert!(radial.contains(&muscle), "{muscle}");
+    }
+    // They carry feeling from the skin and drive nothing.
+    assert!(partners("Superficial radial nerve")?.is_empty());
+    assert!(partners("Medial cutaneous nerve of the forearm")?.is_empty());
+    assert!(partners("Humerus")?.is_empty());
+    // Every nerve drawn drives something or feels something, or a branch of
+    // it does; and what it drives says so too.
+    for (index, nerve) in catalogue.structures.iter().enumerate() {
+        if nerve.system != System::Nerve {
+            continue;
+        }
+        let muscles = catalogue.partners(index);
+        let branches = catalogue.branches_of(index);
+        assert!(
+            !muscles.is_empty() || !branches.is_empty() || nerve.feels.is_some(),
+            "{} is for nothing",
+            nerve.name
+        );
+        for muscle in muscles {
+            assert!(catalogue.partners(muscle).contains(&index));
+        }
+        for branch in branches {
+            assert_eq!(catalogue.trunk(branch), Some(index));
+        }
+    }
+    Ok(())
+}
+
+/// The nerves' branches start on the nerve they come from, and keep out of
+/// the bones.
+#[test]
+fn nerve_branches_leave_their_nerve_and_run_beside_the_bones() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let gap = |a: &Structure, b: &Structure| {
+        let near = Near::new(b.positions.iter().map(|&p| p.into()));
+        let first = a.positions.iter().take(12);
+        first
+            .filter_map(|&p| near.nearest(p.into()))
+            .map(|(_, square)| square.sqrt())
+            .fold(f32::MAX, f32::min)
+    };
+    let mut furthest = (0.0_f32, "");
+    for (index, branch) in catalogue.structures.iter().enumerate() {
+        if let Some(trunk) = catalogue.trunk(index) {
+            let away = gap(branch, &catalogue.structures[trunk]);
+            if away > furthest.0 {
+                furthest = (away, &branch.name);
+            }
+        }
+    }
+    report(&format!(
+        "branches: at most {:.1} mm from their nerve ({})",
+        1e3 * furthest.0,
+        furthest.1
+    ));
+    let bones: Vec<_> = catalogue
+        .structures
+        .iter()
+        .filter(|s| s.system == System::Bone && s.region != Region::Trunk)
+        .collect();
+    assert!(furthest.0 < 0.004, "{furthest:?}");
+    let mut worst = (0.0_f32, "");
+    for branch in &catalogue.structures {
+        // The branches are the nerves that say where each course is from.
+        if branch.system != System::Nerve || branch.provenance.is_empty() {
+            continue;
+        }
+        let middles = branch.positions.chunks(12).map(|ring| {
+            ring.iter()
+                .map(|&p| glam::Vec3::from(p))
+                .sum::<glam::Vec3>()
+                / 12.0
+        });
+        let (mut inside, mut all) = (0.0, 0.0);
+        for middle in middles {
+            all += 1.0;
+            if bones.iter().any(|bone| holds(bone, middle)) {
+                inside += 1.0;
+            }
+        }
+        if inside / all > worst.0 {
+            worst = (inside / all, &branch.name);
+        }
+    }
+    report(&format!(
+        "branches: at most {:.1} % of one in bone ({})",
+        100.0 * worst.0,
+        worst.1
+    ));
+    assert!(worst.0 < 0.03, "{worst:?}");
+    Ok(())
+}
+
+/// Whether a closed surface goes round a point: the solid angle it fills
+/// there, by van Oosterom and Strackee's formula for a triangle.
+fn holds(structure: &Structure, at: glam::Vec3) -> bool {
+    if at.cmplt(structure.low).any() || at.cmpgt(structure.high).any() {
+        return false;
+    }
+    let turns: f32 = structure
+        .triangles
+        .iter()
+        .map(|triangle| {
+            let [a, b, c] =
+                triangle.map(|k| glam::Vec3::from(structure.positions[k as usize]) - at);
+            let (la, lb, lc) = (a.length(), b.length(), c.length());
+            let over = a.dot(b.cross(c));
+            let under = la * lb * lc + a.dot(b) * lc + b.dot(c) * la + c.dot(a) * lb;
+            2.0 * over.atan2(under)
+        })
+        .sum();
+    turns.abs() > 2.0 * std::f32::consts::PI
 }

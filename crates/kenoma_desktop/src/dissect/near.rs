@@ -29,6 +29,25 @@ impl Near {
         best
     }
 
+    /// The nearest of the points that `may` be it, no further away than
+    /// `limit` squared.
+    pub fn nearest_that(
+        &self,
+        to: Vec3,
+        limit: f32,
+        may: impl Fn(u32) -> bool,
+    ) -> Option<(u32, f32)> {
+        let (mut best, mut limit) = (None, limit);
+        search(&self.points, 0, to, limit, &mut |number, square| {
+            if may(number) {
+                best = Some((number, square));
+                limit = square;
+            }
+            limit
+        });
+        best
+    }
+
     /// Every point whose distance has a square below `limit`.
     pub fn within(&self, to: Vec3, limit: f32, mut found: impl FnMut(u32, f32)) {
         search(&self.points, 0, to, limit, &mut |number, square| {

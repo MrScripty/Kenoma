@@ -1,0 +1,258 @@
+# Which nerve drives each muscle the dissection view shows, and which muscles
+# each nerve drives.
+#
+# Source: gray1918 (public domain), the "Nerves" paragraph at the end of each
+# group of muscles, in the Internet Archive's text of its scan
+# (https://archive.org/details/anatomyofhumanbo1918gray). `text` is the
+# book's own sentence, with letters the scan misread put right; `page` is the
+# printed page. `surfaces` are the atlas's files. A nerve's `line` is its
+# line in `nerves.json`, or its branch in `branches.json`, where one is drawn; `called` is the book's name
+# for it where today's differs; `roots` are the spinal nerves the book names,
+# and `note` what it says beyond that. Nothing here is a value of the model:
+# no calculation reads it.
+
+source = "gray1918"
+
+[[passage]]
+page = 434
+text = "The Trapezius is supplied by the accessory nerve, and by branches from the third and fourth cervical nerves"
+
+[[passage.supply]]
+surfaces = ["FJ1521", "FJ1554", "FJ1520"]
+nerves = [
+    { name = "Accessory nerve", roots = [] },
+    { name = "Branches of the cervical nerves", roots = ["C3", "C4"] },
+]
+
+[[passage]]
+page = 434
+text = "The Rhomboidei are supplied by the dorsal scapular nerve from the fifth cervical; the Levator scapulae by the third and fourth cervical nerves, and frequently by a branch from the dorsal scapular."
+
+[[passage.supply]]
+surfaces = ["FJ1536", "FJ1537"]
+nerves = [
+    { name = "Dorsal scapular nerve", roots = ["C5"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1532"]
+nerves = [
+    { name = "Branches of the cervical nerves", roots = ["C3", "C4"] },
+    { name = "Dorsal scapular nerve", roots = [], note = "frequently, by a branch" },
+]
+
+[[passage]]
+page = 439
+text = "The Pectoralis major is supplied by the medial and lateral anterior thoracic nerves; through these nerves the muscle receives filaments from all the spinal nerves entering into the formation of the brachial plexus; the Pectoralis minor receives its fibers from the eighth cervical and first thoracic nerves through the medial anterior thoracic nerve. The Subclavius is supplied by a filament from the fifth and sixth cervical nerves; the Serratus anterior is supplied by the long thoracic, which is derived from the fifth, sixth, and seventh cervical nerves."
+
+[[passage.supply]]
+surfaces = ["FJ1447", "FJ1464", "FJ1446"]
+nerves = [
+    { name = "Medial pectoral nerve", called = "medial anterior thoracic nerve", roots = [], note = "the two together bring fibres of every root of the brachial plexus" },
+    { name = "Lateral pectoral nerve", called = "lateral anterior thoracic nerve", roots = [] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1456"]
+nerves = [
+    { name = "Medial pectoral nerve", called = "medial anterior thoracic nerve", roots = ["C8", "T1"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1460"]
+nerves = [
+    { name = "Nerve to subclavius", called = "a filament", roots = ["C5", "C6"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1459"]
+nerves = [
+    { name = "Long thoracic nerve", roots = ["C5", "C6", "C7"] },
+]
+
+[[passage]]
+page = 440
+text = "The Deltoideus is supplied by the fifth and sixth cervical through the axillary nerve."
+
+[[passage.supply]]
+surfaces = ["FJ1468", "FJ1467", "FJ1513"]
+nerves = [
+    { name = "Axillary nerve", line = "axillary", roots = ["C5", "C6"] },
+]
+
+[[passage]]
+page = 440
+text = "The Subscapularis is supplied by the fifth and sixth cervical nerves through the upper and lower subscapular nerves."
+
+[[passage.supply]]
+surfaces = ["FJ1504"]
+nerves = [
+    { name = "Upper and lower subscapular nerves", roots = ["C5", "C6"] },
+]
+
+[[passage]]
+page = 442
+text = "The Supraspinatus and Infraspinatus are supplied by the fifth and sixth cervical nerves through the suprascapular nerve; the Teres minor, by the fifth cervical, through the axillary; and the Teres major, by the fifth and sixth cervical, through the lowest subscapular."
+
+[[passage.supply]]
+surfaces = ["FJ1506", "FJ1500"]
+nerves = [
+    { name = "Suprascapular nerve", roots = ["C5", "C6"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1508"]
+nerves = [
+    { name = "Axillary nerve", line = "axillary", roots = ["C5"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1507"]
+nerves = [
+    { name = "Lower subscapular nerve", called = "lowest subscapular", roots = ["C5", "C6"] },
+]
+
+[[passage]]
+page = 444
+text = "The Coracobrachialis, Biceps brachii and Brachialis are supplied by the musculocutaneous nerve; the Brachialis usually receives an additional filament from the radial. The Coracobrachialis receives its supply primarily from the seventh cervical, the Biceps brachii and Brachialis from the fifth and sixth cervical nerves."
+
+[[passage.supply]]
+surfaces = ["FJ1488"]
+nerves = [
+    { name = "Musculocutaneous nerve", line = "musculocutaneous", roots = ["C7"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1478", "FJ1512"]
+nerves = [
+    { name = "Musculocutaneous nerve", line = "musculocutaneous", roots = ["C5", "C6"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1486"]
+nerves = [
+    { name = "Musculocutaneous nerve", line = "musculocutaneous", roots = ["C5", "C6"] },
+    { name = "Radial nerve", line = "radial", roots = [], note = "usually, an additional filament" },
+]
+
+[[passage]]
+page = 445
+text = "The Triceps brachii is supplied by the seventh and eighth cervical nerves through the radial nerve."
+
+[[passage.supply]]
+surfaces = ["FJ1479", "FJ1477", "FJ1480"]
+nerves = [
+    { name = "Radial nerve", line = "radial", roots = ["C7", "C8"] },
+]
+
+[[passage]]
+page = 450
+text = "All the muscles of the superficial layer are supplied by the median nerve, excepting the Flexor carpi ulnaris, which is supplied by the ulnar. The Pronator teres, the Flexor carpi radialis, and the Palmaris longus derive their supply primarily from the sixth cervical nerve; the Flexor digitorum sublimis from the seventh and eighth cervical and first thoracic nerves, and the Flexor carpi ulnaris from the eighth cervical and first thoracic. Of the deep layer, the Flexor digitorum profundus is supplied by the eighth cervical and first thoracic through the ulnar, and the volar interosseous branch of the median. The Flexor pollicis longus and Pronator quadratus are supplied by the eighth cervical and first thoracic through the volar interosseous branch of the median."
+
+[[passage.supply]]
+surfaces = ["FJ1474", "FJ1516", "FJ1496", "FJ1502"]
+nerves = [
+    { name = "Median nerve", line = "median", roots = ["C6"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1475", "FJ1499"]
+nerves = [
+    { name = "Median nerve", line = "median", roots = ["C7", "C8", "T1"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1473", "FJ1518"]
+nerves = [
+    { name = "Ulnar nerve", line = "ulnar", roots = ["C8", "T1"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1497"]
+nerves = [
+    { name = "Anterior interosseous nerve", line = "anterior_interosseous", called = "volar interosseous branch of the median", roots = ["C8", "T1"] },
+    { name = "Ulnar nerve", line = "ulnar", roots = ["C8", "T1"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1498", "FJ1503"]
+nerves = [
+    { name = "Anterior interosseous nerve", line = "anterior_interosseous", called = "volar interosseous branch of the median", roots = ["C8", "T1"] },
+]
+
+[[passage]]
+page = 456
+text = "The Brachioradialis is supplied by the fifth and sixth, the Extensores carpi radialis longus and brevis by the sixth and seventh, and the Anconeus by the seventh and eighth cervical nerves, through the radial nerve; the remaining muscles are innervated through the deep radial nerve, the Supinator being supplied by the sixth, and all the other muscles by the seventh cervical."
+
+[[passage.supply]]
+surfaces = ["FJ1487"]
+nerves = [
+    { name = "Radial nerve", line = "radial", roots = ["C5", "C6"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1490", "FJ1489"]
+nerves = [
+    { name = "Radial nerve", line = "radial", roots = ["C6", "C7"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1485"]
+nerves = [
+    { name = "Radial nerve", line = "radial", roots = ["C7", "C8"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1505"]
+nerves = [
+    { name = "Posterior interosseous nerve", line = "posterior_interosseous", called = "deep radial nerve", roots = ["C6"] },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1472", "FJ1517", "FJ1492", "FJ1491", "FJ1493", "FJ1495", "FJ1494", "FJ1484"]
+nerves = [
+    { name = "Posterior interosseous nerve", line = "posterior_interosseous", called = "deep radial nerve", roots = ["C7"] },
+]
+
+[[passage]]
+page = 462
+text = "The Abductor brevis, Opponens, and lateral head of the Flexor pollicis brevis are supplied by the sixth and seventh cervical nerves through the median nerve; the medial head of the Flexor brevis, and the Adductor, by the eighth cervical through the ulnar nerve."
+
+[[passage.supply]]
+surfaces = ["FJ1483", "FJ1501", "FJ1514"]
+nerves = [
+    { name = "Median nerve, by its branch to the thumb", line = "median_recurrent", called = "median nerve", roots = ["C6", "C7"], note = "the branch is named on page 938" },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1469", "FJ1481", "FJ1515"]
+nerves = [
+    { name = "Deep branch of the ulnar nerve", line = "ulnar_deep", called = "ulnar nerve", roots = ["C8"], note = "the branch is named on page 943" },
+]
+
+[[passage]]
+page = 464
+text = "All the muscles of this group are supplied by the eighth cervical nerve through the ulnar nerve."
+
+[[passage.supply]]
+surfaces = ["FJ1466", "FJ1470", "FJ1482"]
+nerves = [
+    { name = "Deep branch of the ulnar nerve", line = "ulnar_deep", called = "ulnar nerve", roots = ["C8"], note = "the branch is named on page 943" },
+]
+
+[[passage]]
+page = 465
+text = "The two lateral Lumbricales are supplied by the sixth and seventh cervical nerves, through the third and fourth digital branches of the median nerve; the two medial Lumbricales and all the Interossei are supplied by the eighth cervical nerve, through the deep palmar branch of the ulnar nerve. The third Lumbricalis frequently receives a twig from the median."
+
+[[passage.supply]]
+surfaces = ["FJ1510"]
+nerves = [
+    { name = "Median nerve", line = "median", roots = ["C6", "C7"], note = "the two on the thumb's side, and frequently a twig to the third" },
+    { name = "Deep branch of the ulnar nerve", line = "ulnar_deep", roots = ["C8"], note = "the two on the little finger's side" },
+]
+
+[[passage.supply]]
+surfaces = ["FJ1509", "FJ1511"]
+nerves = [
+    { name = "Deep branch of the ulnar nerve", line = "ulnar_deep", roots = ["C8"] },
+]

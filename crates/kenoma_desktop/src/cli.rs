@@ -53,6 +53,7 @@ Usage:
                               for N frames and exit (see below).
   kenoma --dissect [--peel <N>] [--spread <percent>] [--cut <side|front|top>,<percent>]
                    [--remove <name>]... [--select <name>] [--fade-rest]
+                   [--with-partners]
                    [--pose <joint>=<degrees>]...
                    [--out <file.png> [--size <W>x<H>] [--dark] [--window]
                     [--view <A>,<E>] [--zoom <percent>] [--centre <X>,<Y>,<Z>]
@@ -64,7 +65,9 @@ Usage:
                               apart (100 is furthest); --cut as for a recorded
                               run; --remove takes a structure away and may be
                               repeated; --select chooses one, and --fade-rest
-                              makes all others see-through. A name may be cut
+                              makes all others see-through; --with-partners
+                              shows only it, the nerves that drive it or the
+                              muscles it drives, and the bones. A name may be cut
                               short if only one structure has it. --pose moves a
                               joint, for example elbow_flexion=90. With --out,
                               render to a PNG without a window instead.
@@ -170,6 +173,7 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
     let mut remove = Vec::new();
     let mut select = None;
     let mut fade_rest = false;
+    let mut with_partners = false;
     let mut pose = Vec::new();
 
     while let Some(argument) = arguments.next() {
@@ -359,6 +363,10 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
                 fade_rest = true;
                 None
             }
+            "--with-partners" => {
+                with_partners = true;
+                None
+            }
             "--pose" => {
                 let value = value_of("--pose", &mut arguments)?;
                 let joint = value.split_once('=').and_then(|(joint, degrees)| {
@@ -417,7 +425,7 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
         if let (None, Some((flag, _))) = (&out, stray) {
             return Err(CliError::NeedsDissectOut(flag));
         }
-        if fade_rest && select.is_none() {
+        if (fade_rest || with_partners) && select.is_none() {
             return Err(CliError::NothingToKeep);
         }
         return Ok(Command::Dissect {
@@ -429,6 +437,7 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
                     remove,
                     select,
                     fade_rest,
+                    with_partners,
                     pose,
                 },
                 pointer,
@@ -452,6 +461,7 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, Cli
         ("--remove", !remove.is_empty()),
         ("--select", select.is_some()),
         ("--fade-rest", fade_rest),
+        ("--with-partners", with_partners),
         ("--pose", !pose.is_empty()),
     ];
     if let Some((flag, _)) = dissect_only.iter().find(|(_, given)| *given) {
@@ -947,6 +957,7 @@ mod tests {
                 remove: vec!["Brachialis".into(), "Supinator".into()],
                 select: Some("Humerus".into()),
                 fade_rest: true,
+                with_partners: false,
                 pose: vec![
                     ("elbow_flexion".into(), 90),
                     ("shoulder_rotation".into(), -20),

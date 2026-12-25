@@ -979,3 +979,33 @@ verified = "2026-11-28"
 licence = "closed"
 licence_class = "closed"
 notes = "Nerves round 3: abstract read through Europe PMC. Nine fresh-frozen cadaver upper limbs, differential variable reluctance transducers and callipers; contralateral cervical lateral flexion at 0, 30, 60 and 90 deg of glenohumeral abduction moved and strained the median nerve at the elbow (at 60 and 90 deg) while the biceps brachii did not change: the nerve slides independently of the biceps. Cited in crates/biomech_arm/src/nerves/ground.rs and embedding.rs as evidence that a muscle belly beside a nerve is not itself the nerve's bed (judgement); nerves round 4 (2026-11-28) grounds the bed on the tissue each stretch is embedded in for that reason."
+
+[helfenstein2026]
+citation = "Helfenstein T, Da Costa TR, Rached RD (2026). Sonoanatomy of the posterior cutaneous nerve of the forearm: a proposed approach for blockade in lateral epicondylitis (LEPI-Block). Cureus, 15 October 2026."
+doi = "10.7759/cureus.117983"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13769439/"
+read = "full"
+verified = "2026-12-24"
+licence = "CC BY"
+licence_class = "open"
+notes = "Used for the drawn course of the posterior cutaneous nerve of the forearm (models/arm/nerves/branch-spec.toml). Right elbows of 20 healthy volunteers (12 women, 8 men; 27.8 SD 2.6 years; body mass index 23.8 SD 2.6), elbow bent to 90 degrees, forearm supinated, high-resolution ultrasound. The nerve lies 6.03 (SD 0.26) mm under the skin and 9.40 (SD 0.95) mm in a straight line from the lateral epicondyle, on brachioradialis, between its sheath and the fascia, in all 20. Each distance was measured once."
+
+[kim2014digital]
+citation = "Kim J, Lee YH, Kim MB, Rhee SH, Baek GH (2014). Anatomy of the direct small branches of the proper digital nerve of the fingers: a cadaveric study. J Plast Reconstr Aesthet Surg 67(8):1129–1135."
+doi = "10.1016/j.bjps.2014.04.026"
+url = "https://doi.org/10.1016/j.bjps.2014.04.026"
+read = "abstract"
+verified = "2026-12-24"
+licence = "closed"
+licence_class = "closed"
+notes = "Used for the drawn thickness of the fingers' nerves only (models/arm/nerves/branch-spec.toml). 208 digital nerves of 13 cadavers; mean thickness at the distal interphalangeal joint 0.85 mm (index), 0.84 (middle), 0.72 (ring) and 0.49 (little). The abstract gives no spread and does not say the donors' sex. Thickness nearer the palm, where the nerve is thicker, is not given."
+
+[pautler2026]
+citation = "Pautler B, Marchese C, Swancutt M, Beutel BG (2026). Anatomical characterization and topographic mapping of the distal ulnar nerve and its peripheral branches: a cadaveric analysis. Hand (N Y) 21(3):402–409 (online 20 December 2024)."
+doi = "10.1177/15589447241306151"
+url = "https://doi.org/10.1177/15589447241306151"
+read = "abstract"
+verified = "2026-12-24"
+licence = "closed"
+licence_class = "closed"
+notes = "Used for the drawn course and thickness of the ulnar nerve's branches in the hand only (models/arm/nerves/branch-spec.toml). 54 cadaver arms; mean places from the hook of the hamate: the branch to the first dorsal interosseus 22.8 mm radial and 32.1 mm distal, to flexor pollicis brevis 13.6 radial and 25.1 distal, to abductor digiti minimi 7.7 ulnar and 5.2 proximal, the dorsal cutaneous branch 15.7 ulnar and 95.3 proximal; mean diameters 2.3 mm (the sensory branch to the palm), 1.9 (the motor branch) and 1.6 (the dorsal cutaneous branch). The abstract gives no spread. Its dorsal branch leaves 95 mm above the hook; root2013 measured 51 mm above the ulna's far joint surface, and root2013, read in full, is the one used."

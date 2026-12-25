@@ -2685,6 +2685,28 @@ method_class = ["in vivo imaging"]
 method_detail = "Hitachi Noblus 5-18 MHz linear at the Hueter line, sitting, forearm on desk; vein depth, max/min diameter, area before and after tourniquet; vein-nerve and vein-artery distances in ImageJ."
 basis = "Methods and Results text of the Europe PMC XML, 2026-11-16; Table 1 (demographics) is an image and was not read."
 
+[domagala2021]
+source = "domagala2021"
+tables = ["k_multi_neurovascular_r10a"]
+provenance = "primary"
+read = "abstract"
+n_subjects = 96
+n_specimens = 96
+subject_type = ["living"]
+age_y = { mean = 20.43, sd = "not read", min = "not read", max = "not read" }
+height_m = "not read"
+body_mass_kg = "not read"
+bmi = "not read"
+body_fat_percent = "not read"
+sex = "not read"
+side = "right"
+dominance = "not read"
+condition = "volunteers without symptoms of cardiovascular disease"
+preparation = "not applicable"
+method_class = ["in vivo imaging"]
+method_detail = "B-mode ultrasound of the distal radial artery's diameter and depth at the styloid process, with body measurements."
+basis = "Abstract, Europe PMC, 2026-12-24."
+
 [mahler2011]
 source = "mahler2011"
 tables = ["k_multi_neurovascular_r10a"]

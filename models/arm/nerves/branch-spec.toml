@@ -1,0 +1,460 @@
+# The nerves' branches: courses for the dissection view.
+#
+# `tools/meshes/nerve_branches.py` reads this file and writes `branches.json`.
+# Each branch is laid as the easiest way through the labelled tissue volume
+# (`models/arm/volume/arm-voxels.json`, 1 mm) between the places named here:
+# along the gaps between muscles below the deep fascia, or in the fat above
+# it. Bone, cartilage, ligament and skin are closed. No calculation reads the
+# result; it is a drawing of where the sources put each branch.
+#
+# Coordinates are the atlas's, in mm: x to the subject's left, y back, z up.
+# Places (`via`):
+#   annotation  a point of AnatomicMaps human-nerves (Apache-2.0), textbook-
+#               placed and coarse: "nerve/part of its label"
+#   on          a point of a line of `nerves.json` or of a branch above, at
+#               the level `level`, or its `end`
+#   at          a point given here, with a note saying where it comes from
+#   behind      the first fat met going back from a bone's middle at `level`
+#   near        the fat at a bone landmark's level, `mm` from it along the line
+#               between the epicondyles, or in a `straight` line; `front` of it
+#   pierce      wherever the way crosses the deep fascia most easily, at any
+#               level or between two (`between`)
+#   cleft       midway between the knuckles of two fingers, on their palm side
+#   offset      `mm` radially and distally from the tip of the hamate's hook,
+#               as deep as the first of the tissues named in `floor`
+# A level is `mm` from a landmark, up the forearm or the humerus (positive is
+# towards the shoulder).
+# `through` is what a stretch runs in: `deep`, `fat` or `palm` (between the
+# palm's fascia and the tendons). `pierces` names muscles it goes through.
+# `kind`: measured, derived or judged, as in `nerve-spec.toml`.
+
+# --- the radial nerve's -----------------------------------------------------
+
+[[branch]]
+id = "posterior_brachial_cutaneous"
+name = "Posterior cutaneous nerve of the arm"
+parent = "radial"
+called = "posterior brachial cutaneous nerve"
+feels = "skin of the back of the arm, nearly to the elbow"
+page = 943
+via = [
+    { annotation = "Right posterior cutaneous nerve of arm/starts (origin)" },
+    { through = "deep", pierce = true },
+    { through = "fat", annotation = "Right posterior cutaneous nerve of arm/destination" },
+]
+
+[[branch]]
+id = "posterior_antebrachial_cutaneous"
+name = "Posterior cutaneous nerve of the forearm"
+parent = "radial"
+called = "dorsal antibrachial cutaneous nerve, its lower branch"
+feels = "skin of the outer side of the arm and the back of the forearm"
+page = 944
+via = [
+    { annotation = "Right posterior cutaneous nerve of forearm/starts (origin)" },
+    { through = "deep", pierce = true, pierces = ["triceps_lateral"] },
+    { through = "fat", near = "lateral_epicondyle", mm = 9.4, front = true, straight = true, kind = "measured", source = "helfenstein2026", note = "9.40 (SD 0.95) mm in a straight line from the lateral epicondyle, in front of it, on brachioradialis: 20 living elbows by ultrasound, bent to 90 degrees (the atlas elbow is straight)" },
+    { through = "fat", annotation = "Right posterior cutaneous nerve of forearm/destination" },
+]
+
+[[branch]]
+id = "inferior_lateral_brachial_cutaneous"
+name = "Inferior lateral cutaneous nerve of the arm"
+parent = "radial"
+called = "dorsal antibrachial cutaneous nerve, its upper branch"
+feels = "skin of the lower half of the arm, outer side"
+page = 944
+via = [
+    { annotation = "Right inferior lateral cutaneous nerve of arm/starts (origin)" },
+    { through = "deep", pierce = true, pierces = ["triceps_lateral"] },
+    { through = "fat", annotation = "Right inferior lateral cutaneous nerve of arm/destination" },
+]
+
+[[branch]]
+id = "superficial_radial_lateral"
+name = "Superficial radial nerve: lateral branch"
+parent = "superficial_radial"
+called = "lateral branch"
+feels = "skin of the radial side and ball of the thumb"
+page = 944
+via = [
+    { on = "superficial_radial", end = true },
+    { through = "fat", annotation = "Right superficial branch of radial nerve lateral branch/destination" },
+]
+
+[[branch]]
+id = "superficial_radial_medial"
+name = "Superficial radial nerve: medial branch"
+parent = "superficial_radial"
+called = "medial branch"
+feels = "skin of the back of the hand on the thumb's side"
+page = 944
+via = [
+    { on = "superficial_radial", end = true },
+    { through = "fat", annotation = "Right superficial branch of radial nerve medial branch/destination" },
+]
+
+[[branch]]
+id = "posterior_interosseous_terminal"
+name = "Posterior interosseous nerve: end branch to the wrist"
+parent = "posterior_interosseous"
+called = "dorsal interosseous nerve"
+feels = "ligaments and joints of the back of the wrist"
+page = 944
+via = [
+    { on = "posterior_interosseous", end = true },
+    { through = "deep", behind = "lunate", tissue = "deep", kind = "derived", source = "gray1918", note = "Gray 1918: on the interosseous membrane, in front of extensor pollicis longus, to the back of the carpus" },
+]
+
+# --- the axillary nerve's ---------------------------------------------------
+
+[[branch]]
+id = "superior_lateral_brachial_cutaneous"
+name = "Superior lateral cutaneous nerve of the arm"
+parent = "axillary"
+called = "lateral brachial cutaneous nerve, from the posterior branch"
+feels = "skin over the lower two thirds of deltoid's back part"
+page = 934
+via = [
+    { annotation = "Right axillary nerve/in relation to neck" },
+    { through = "deep", pierce = true },
+    { through = "fat", annotation = "Right superior lateral cutaneous nerve of arm/destination" },
+]
+
+# --- the musculocutaneous nerve's -------------------------------------------
+
+[[branch]]
+id = "lateral_antebrachial_cutaneous"
+name = "Lateral cutaneous nerve of the forearm"
+parent = "musculocutaneous"
+called = "lateral antibrachial cutaneous nerve"
+feels = "skin of the radial side of the forearm, front and back"
+page = 936
+via = [
+    { on = "musculocutaneous", end = true },
+    { through = "deep", pierce = true, between = { from = "lateral_epicondyle", along = "humerus", mm = [22.0, 42.0] }, kind = "measured", source = "rosen1998", note = "pierces the brachial fascia 3.2 cm above the lateral epicondyle (abstract); 10 mm either way are allowed, a choice, since no spread is given" },
+    { through = "fat", near = "lateral_epicondyle", mm = 24.5, front = true, kind = "measured", source = "qawasmi2025lacn", note = "24.5 (SD 7.2) mm from the lateral epicondyle on the line between the epicondyles, 28 arms (abstract)" },
+    { through = "fat", annotation = "Right lateral cutaneous nerve of forearm/anterior branch" },
+]
+
+[[branch]]
+id = "lateral_antebrachial_cutaneous_volar"
+name = "Lateral cutaneous nerve of the forearm: anterior branch"
+parent = "lateral_antebrachial_cutaneous"
+called = "volar branch"
+feels = "skin of the radial half of the forearm's front"
+page = 937
+via = [
+    { on = "lateral_antebrachial_cutaneous", end = true },
+    { through = "fat", annotation = "Right lateral cutaneous nerve of forearm anterior branch/destination" },
+]
+
+[[branch]]
+id = "lateral_antebrachial_cutaneous_dorsal"
+name = "Lateral cutaneous nerve of the forearm: posterior branch"
+parent = "lateral_antebrachial_cutaneous"
+called = "dorsal branch"
+feels = "skin of the radial side of the forearm's back"
+page = 937
+via = [
+    { on = "lateral_antebrachial_cutaneous", end = true },
+    { through = "fat", annotation = "Right lateral cutaneous nerve of forearm posterior branch/destination" },
+]
+
+# --- from the medial cord ---------------------------------------------------
+
+[[branch]]
+id = "medial_brachial_cutaneous"
+name = "Medial cutaneous nerve of the arm"
+called = "medial brachial cutaneous nerve"
+feels = "skin of the inner side of the arm"
+page = 937
+via = [
+    { annotation = "Right medial cutaneous nerve of arm/starts (origin)" },
+    { through = "deep", pierce = true },
+    { through = "fat", annotation = "Right medial cutaneous nerve of arm/destination" },
+]
+
+[[branch]]
+id = "medial_antebrachial_cutaneous"
+name = "Medial cutaneous nerve of the forearm"
+called = "medial antibrachial cutaneous nerve"
+feels = "skin of the inner side of the forearm, front and back"
+page = 937
+via = [
+    { annotation = "Right medial cutaneous nerve of forearm/starts (origin)" },
+    { through = "deep", annotation = "Right medial cutaneous nerve of forearm/axillary artery and vein" },
+    { through = "deep", pierce = true },
+    { through = "fat", beside = "basilic_vein", level = { from = "medial_epicondyle", along = "humerus", mm = 84.0 }, kind = "measured", source = "kim2022macn", note = "divides 84.0 (SD 24.2) mm above the line between the epicondyles in 44 arms by ultrasound, close to the basilic vein" },
+]
+
+[[branch]]
+id = "medial_antebrachial_cutaneous_volar"
+name = "Medial cutaneous nerve of the forearm: anterior branch"
+parent = "medial_antebrachial_cutaneous"
+called = "volar branch"
+feels = "skin of the front of the forearm's ulnar side"
+page = 937
+via = [
+    { on = "medial_antebrachial_cutaneous", end = true },
+    { through = "fat", near = "medial_epicondyle", mm = 23.5, front = true, kind = "measured", source = "kim2022macn", note = "23.5 mm (interquartile range 15.0 to 34.5) from the medial epicondyle at its level, near the basilic or median cubital vein" },
+    { through = "fat", annotation = "Anterior branch of right medial cutaneous nerve of forearm/destinati" },
+]
+
+[[branch]]
+id = "medial_antebrachial_cutaneous_ulnar"
+name = "Medial cutaneous nerve of the forearm: posterior branch"
+parent = "medial_antebrachial_cutaneous"
+called = "ulnar branch"
+feels = "skin of the back of the forearm's ulnar side"
+page = 937
+via = [
+    { on = "medial_antebrachial_cutaneous", end = true },
+    { through = "fat", near = "medial_epicondyle", mm = 6.0, front = true, kind = "judged", source = "gray1918", note = "Gray 1918: in front of the medial epicondyle; about 10 mm in front of the ulnar nerve, which lies behind it (kim2022macn)" },
+    { through = "fat", annotation = "Posterior branch of right medial cutaneous nerve of forearm/destinat" },
+]
+
+# --- the median nerve's -----------------------------------------------------
+
+[[branch]]
+id = "anterior_interosseous_terminal"
+name = "Anterior interosseous nerve: end branch"
+parent = "anterior_interosseous"
+called = "volar interosseous nerve"
+feels = "the wrist joint"
+drives = "pronator quadratus"
+page = 938
+via = [
+    { on = "anterior_interosseous", end = true },
+    { through = "deep", front_of = "interosseous_membrane", level = { from = "radial_styloid_tip", along = "forearm", mm = 45.0 }, kind = "judged", source = "gray1918", note = "Gray 1918: along the front of the interosseous membrane, ending in pronator quadratus; the end is put at the muscle's upper edge" },
+]
+
+[[branch]]
+id = "median_palmar_cutaneous"
+name = "Palmar cutaneous branch of the median nerve"
+parent = "median"
+called = "palmar branch"
+feels = "skin of the ball of the thumb and the middle of the palm"
+page = 938
+via = [
+    { on = "median", level = { from = "radial_styloid_tip", along = "forearm", mm = 48.6 }, kind = "measured", source = "contimica2016", note = "leaves 48.6 (SD 18) mm above the wrist crease in 16 arms; the crease is put at the radial styloid's tip" },
+    { through = "deep", pierce = true, between = { from = "radial_styloid_tip", along = "forearm", mm = [-10.0, 15.0] }, kind = "judged", source = "gray1918", note = "Gray 1918: pierces the volar carpal ligament" },
+    { through = "fat", annotation = "Palmar branch of right median nerve/destination" },
+]
+
+[[branch]]
+id = "median_recurrent"
+name = "Median nerve: branch to the thumb's muscles"
+parent = "median"
+called = "a short, stout branch to certain of the muscles of the ball of the thumb"
+page = 938
+via = [
+    { on = "median", station = "carpal tunnel, distal (division in the palm)", kind = "judged", source = "gray1918", note = "Gray 1918: from the lateral portion of the nerve just beyond the transverse carpal ligament" },
+    { through = "palm", muscle = "opponens_pollicis", pierces = ["opponens_pollicis"], kind = "judged", source = "gray1918", note = "ends in the middle of opponens pollicis, which stands for the three muscles it supplies" },
+]
+
+[[branch]]
+id = "digital_thumb_radial"
+name = "Digital nerve of the thumb, outer side"
+parent = "median"
+called = "proper volar digital nerve"
+feels = "skin of the thumb's palm side, outer half"
+page = 938
+via = [
+    { on = "median", station = "carpal tunnel, distal (division in the palm)" },
+    { through = "palm", finger = "thumb", side = "radial" },
+]
+
+[[branch]]
+id = "digital_thumb_ulnar"
+name = "Digital nerve of the thumb, inner side"
+parent = "median"
+called = "proper volar digital nerve"
+feels = "skin of the thumb's palm side, inner half"
+page = 938
+via = [
+    { on = "median", station = "carpal tunnel, distal (division in the palm)" },
+    { through = "palm", finger = "thumb", side = "ulnar" },
+]
+
+[[branch]]
+id = "digital_index_radial"
+name = "Digital nerve of the index finger, thumb side"
+parent = "median"
+called = "proper volar digital nerve"
+feels = "skin of the index finger's palm side, half nearest the thumb"
+page = 938
+via = [
+    { on = "median", station = "carpal tunnel, distal (division in the palm)" },
+    { through = "palm", finger = "index finger", side = "radial" },
+]
+
+[[branch]]
+id = "common_digital_index_middle"
+name = "Common digital nerve to the index and middle fingers"
+parent = "median"
+called = "first common volar digital nerve of the median"
+page = 938
+via = [
+    { on = "median", station = "carpal tunnel, distal (division in the palm)" },
+    { through = "palm", cleft = ["index finger", "middle finger"], kind = "judged", source = "gray1918", note = "Gray 1918: divides at the cleft between the two fingers; put midway between their knuckles on the palm's side, since the annotated point lies on a finger's bone" },
+]
+
+[[branch]]
+id = "digital_index_ulnar"
+name = "Digital nerve of the index finger, little finger side"
+parent = "common_digital_index_middle"
+called = "proper digital nerve"
+feels = "skin of the index finger's palm side, half nearest the little finger"
+page = 938
+via = [
+    { on = "common_digital_index_middle", end = true },
+    { through = "palm", finger = "index finger", side = "ulnar" },
+]
+
+[[branch]]
+id = "digital_middle_radial"
+name = "Digital nerve of the middle finger, thumb side"
+parent = "common_digital_index_middle"
+called = "proper digital nerve"
+feels = "skin of the middle finger's palm side, half nearest the thumb"
+page = 938
+via = [
+    { on = "common_digital_index_middle", end = true },
+    { through = "palm", finger = "middle finger", side = "radial" },
+]
+
+[[branch]]
+id = "common_digital_middle_ring"
+name = "Common digital nerve to the middle and ring fingers"
+parent = "median"
+called = "second common volar digital nerve of the median"
+page = 938
+via = [
+    { on = "median", station = "carpal tunnel, distal (division in the palm)" },
+    { through = "palm", cleft = ["middle finger", "ring finger"], kind = "judged", source = "gray1918", note = "Gray 1918: divides at the cleft between the two fingers; put midway between their knuckles on the palm's side, since the annotated point lies on a finger's bone" },
+]
+
+[[branch]]
+id = "digital_middle_ulnar"
+name = "Digital nerve of the middle finger, little finger side"
+parent = "common_digital_middle_ring"
+called = "proper digital nerve"
+feels = "skin of the middle finger's palm side, half nearest the little finger"
+page = 938
+via = [
+    { on = "common_digital_middle_ring", end = true },
+    { through = "palm", finger = "middle finger", side = "ulnar" },
+]
+
+[[branch]]
+id = "digital_ring_radial"
+name = "Digital nerve of the ring finger, thumb side"
+parent = "common_digital_middle_ring"
+called = "proper digital nerve"
+feels = "skin of the ring finger's palm side, half nearest the thumb"
+page = 938
+via = [
+    { on = "common_digital_middle_ring", end = true },
+    { through = "palm", finger = "ring finger", side = "radial" },
+]
+
+# --- the ulnar nerve's ------------------------------------------------------
+
+[[branch]]
+id = "ulnar_dorsal"
+name = "Dorsal branch of the ulnar nerve"
+parent = "ulnar"
+called = "dorsal branch"
+feels = "skin of the back of the hand on the little finger's side"
+page = 942
+diameter = { mm = 1.6, source = "pautler2026" }
+via = [
+    { on = "ulnar", level = { from = "ulnar_styloid_tip", along = "forearm", mm = 51.0 }, kind = "measured", source = "root2013", note = "leaves 51 (SD 20) mm above the ulna's far joint surface in 28 arms; that surface is put at the styloid's tip" },
+    { through = "deep", pierce = true, between = { from = "ulnar_styloid_tip", along = "forearm", mm = [12.0, 22.0] }, kind = "measured", source = "root2013", note = "comes under the skin 17 mm above that surface; 5 mm either way are allowed" },
+    { through = "fat", behind = "fifth_metacarpal", tissue = "fat", kind = "derived", source = "gray1918", note = "Gray 1918: along the ulnar side of the back of the wrist and hand. The annotation's end lies on the palm's side of the fifth metacarpal and is not used" },
+]
+
+[[branch]]
+id = "ulnar_palmar_cutaneous"
+name = "Palmar cutaneous branch of the ulnar nerve"
+parent = "ulnar"
+called = "palmar cutaneous branch"
+feels = "skin of the palm on the little finger's side"
+page = 942
+via = [
+    { annotation = "Palmar cutaneous branch of right ulnar nerve/starts (origin)" },
+    { through = "deep", pierce = true },
+    { through = "fat", annotation = "Palmar cutaneous branch of right ulnar nerve/destination" },
+]
+
+[[branch]]
+id = "ulnar_deep"
+name = "Deep branch of the ulnar nerve"
+parent = "ulnar"
+called = "deep branch"
+page = 943
+diameter = { mm = 1.9, source = "pautler2026" }
+via = [
+    { on = "ulnar", station = "bifurcation in Guyon's canal" },
+    { through = "deep", offset = [13.6, 25.1], floor = ["interossei", "adductor", "metacarpal"], kind = "measured", source = "pautler2026", note = "the branch to flexor pollicis brevis leaves 13.6 mm radial and 25.1 mm distal of the hook of the hamate, 54 arms (abstract)", pierces = ["opponens_digiti_minimi"] },
+    { through = "deep", offset = [22.8, 32.1], floor = ["interossei", "adductor", "metacarpal"], kind = "measured", source = "pautler2026", note = "the branch to the first dorsal interosseus leaves 22.8 mm radial and 32.1 mm distal of the hook of the hamate, 54 arms (abstract)" },
+]
+
+[[branch]]
+id = "common_digital_ring_little"
+name = "Common digital nerve to the ring and little fingers"
+parent = "ulnar"
+called = "common volar digital branch"
+page = 943
+diameter = { mm = 2.3, source = "pautler2026" }
+via = [
+    { on = "ulnar", station = "bifurcation in Guyon's canal" },
+    { through = "palm", cleft = ["ring finger", "little finger"], kind = "judged", source = "gray1918", note = "Gray 1918: divides at the cleft between the two fingers; put midway between their knuckles on the palm's side, since the annotated point lies on a finger's bone" },
+]
+
+[[branch]]
+id = "digital_ring_ulnar"
+name = "Digital nerve of the ring finger, little finger side"
+parent = "common_digital_ring_little"
+called = "proper digital nerve"
+feels = "skin of the ring finger's palm side, half nearest the little finger"
+page = 943
+via = [
+    { on = "common_digital_ring_little", end = true },
+    { through = "palm", finger = "ring finger", side = "ulnar" },
+]
+
+[[branch]]
+id = "digital_little_radial"
+name = "Digital nerve of the little finger, thumb side"
+parent = "common_digital_ring_little"
+called = "proper digital nerve"
+feels = "skin of the little finger's palm side, half nearest the thumb"
+page = 943
+via = [
+    { on = "common_digital_ring_little", end = true },
+    { through = "palm", finger = "little finger", side = "radial" },
+]
+
+[[branch]]
+id = "digital_little_ulnar"
+name = "Digital nerve of the little finger, outer side"
+parent = "ulnar"
+called = "proper volar digital branch for the ulnar side of the little finger"
+feels = "skin of the little finger's palm side, outer half"
+page = 943
+via = [
+    { on = "ulnar", station = "bifurcation in Guyon's canal" },
+    { through = "palm", finger = "little finger", side = "ulnar" },
+]
+
+# --- shared -----------------------------------------------------------------
+
+# The thickness of the fingers' own nerves, at the last joint (abstract).
+[digital_diameter_mm]
+source = "kim2014digital"
+"index finger" = 0.85
+"middle finger" = 0.84
+"ring finger" = 0.72
+"little finger" = 0.49

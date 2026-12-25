@@ -16,9 +16,11 @@
 
 pub mod arrangement;
 pub mod catalogue;
+mod drape;
 pub mod motion;
 pub mod near;
 pub mod peel;
+mod seat;
 pub mod view;
 
 pub use catalogue::{Catalogue, CatalogueError};
