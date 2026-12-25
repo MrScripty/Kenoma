@@ -485,7 +485,7 @@ The atlas SC joint interpenetrates (R6). A 2.2 mm space and the 5.4 mm disc woul
 
 | Quantity | Value | Subjects | Source | Depth |
 |---|---|---|---|---|
-| Dimensions | lateral border 34.9 ± 4.6 mm, medial 33.6 ± 5.3; acromial width 29.8 ± 9.5, coracoid width 12.6 ± 4.0; acromial thickness 0.9–1.3 mm | 60 shoulders, 81 y | `demir2019` (open access) | abstract |
+| Dimensions | lateral border 34.9 ± 4.6 mm, medial 33.6 ± 5.3; coracoid width 29.8 ± 9.5, acromial width 12.6 ± 4.0 (corrected 25 December 2026: the abstract prints the two the wrong way round, and this row had copied it; Table 1 and the discussion agree on this reading); acromial thickness 0.9–1.3 mm | 60 shoulders, 81 y | `demir2019` (open access) | full |
 | Length | 27 ± 5 mm | 15 pairs | `vonschroeder2001` | abstract |
 | Shape types | Y 41 %, V 11 %, broad, quadrangular, multiple | 80 shoulders | `kesmezacar2008` | abstract |
 | Footprints | acromion 77 mm²; coracoid anterior bundle 54.4, posterior 30.6 mm² | — | `chahla2018` | full |

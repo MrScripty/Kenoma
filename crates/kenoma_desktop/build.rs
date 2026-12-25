@@ -181,9 +181,11 @@ fn main() -> Built<()> {
     let vessels = atlas.join("vessels_interim");
     let registry = models.join("../reference/sources");
     let supply = models.join("arm/nerves/muscle-supply.toml");
-    let branches = ["branches", "shoulder-nerves"].map(|n| models.join(format!("arm/nerves/{n}.json")));
+    let branches =
+        ["branches", "shoulder-nerves"].map(|n| models.join(format!("arm/nerves/{n}.json")));
     let cited = ["arm", "ligaments", "cartilage", "volume/arm-voxels"]
         .map(|n| models.join(format!("arm/{n}.json")));
+    let joined = models.join("arm/ligaments/shoulder-ligaments.json");
     println!("cargo:rerun-if-changed=build.rs");
     for path in [
         &atlas.join("manifest.json"),
@@ -191,6 +193,7 @@ fn main() -> Built<()> {
         &vessels,
         &spec,
         &supply,
+        &joined,
         &registry,
     ]
     .into_iter()
@@ -266,6 +269,8 @@ fn main() -> Built<()> {
         source_ids(&file, &mut wanted);
         drawn.extend(list(&file, "branches")?.iter().cloned());
     }
+    let joined = read_json(&joined)?;
+    source_ids(&joined, &mut wanted);
     let supply: Value = toml::from_str(&fs::read_to_string(&supply)?)?;
     source_ids(&supply, &mut wanted);
     let sources = citations(&registry, &wanted)?;
@@ -281,6 +286,7 @@ fn main() -> Built<()> {
             "sources": sources,
             "supply": supply,
             "branches": drawn,
+            "joined": list(&joined, "bodies")?,
         }))?,
     )?;
     Ok(())

@@ -104,6 +104,33 @@ The moving girdle is part of the model. Compared like for like, about the glenoh
 - **The capsule as a sheet.** By default it is six lines with a calibrated cross-section. The sheets built in capsule rounds C1 and C2 are staged: neither meets the measured range, and the fibre sheet's across-fibre stiffness rests on two abstracts that disagree.
 - **The humerus's head rising in its socket.** The shoulder joint is a ball joint.
 
+## The shoulder's ligaments, as bodies to look at
+
+The simulation holds the shoulder with six lines and leaves the collar bone's joints to the rhythm. The dissection view shows more: twelve bodies laid between the atlas's bones from published attachments and sizes, namely six ligaments, the capsule, the four bands that thicken it, and the labrum, the lip of the socket. They are **drawn, not simulated**, and carry no force.
+
+**How one is placed.** Take the coracoid, the hook of bone that five of these attachments share. [Chahla et al. 2018](../appendix/sources.md#chahla2018) measured the distances between them on cadavers. The places on the atlas's coracoid are the ones that fit those distances best together, and all sixteen come out inside the measured intervals. The strands then run the shortest way from bone to bone without passing through either.
+
+**What was kept back.** Some measured numbers were not used in the drawing, so they can test it.
+
+| Reading | Measured (mm) | Drawn (mm) | Away by |
+| --- | --- | --- | --- |
+| Coracoacromial ligament, outer border | 34.9 ± 4.6 | 33.6 | 0.3 SD |
+| Coracoacromial ligament, inner border | 33.4 ± 5.3 | 25.9 | 1.4 SD |
+| Coracoacromial ligament, width at the coracoid | 29.8 ± 9.5 | 21.5 | 0.9 SD |
+| Conoid, length | 11.2 ± 4.1 | 16.2 | 1.2 SD |
+| Trapezoid, length | 9.6 ± 4.4 | 18.2 | **2.0 SD** |
+| Superior transverse scapular ligament to the collar bone's joint | 45 ± 6 | 38.9 | 1.0 SD |
+| Lower glenohumeral ligament, front band, taut | 47 ± 6 | 45.6, arm 90° sideways | 0.2 SD |
+| The same, arm 90° sideways and turned 45° outwards | 47 ± 6 | 55.3 | 1.4 SD |
+| Lower glenohumeral ligament, back band, taut | 54 ± 7 | 45.6, arm 90° forwards and turned 45° inwards | 1.2 SD |
+
+The coracoacromial readings are from [Demir and Güneri 2019](../appendix/sources.md#demir2019), whose abstract prints the two widths the wrong way round. The others are named in the panel of the view and in `models/arm/ligaments/shoulder-spec.toml`.
+
+- **The trapezoid and conoid are too long** because the atlas's collar bone stands high over the coracoid. The bones were not moved to hide it. They are also too thin: kept out of the bone, 78 and 55 mm² are left of the measured cross-sections of 103 and 69.
+- **The lower bands are slack with the arm down.** There they are drawn 21 mm long, against the 47 and 54 mm measured taut. [Urayama et al. 2001](../appendix/sources.md#urayama2001) (abstract, 17 shoulders) found where each tightens: the front band with the arm raised sideways and turned outwards, the back band with it raised forwards and turned inwards. In those postures the drawn bands come near their measured lengths, which nothing in the drawing was told to do.
+- **The match is of length, not of behaviour.** The view lets a band stretch as far as the bones go. Turned outwards with the arm sideways, the front band passes its mean measured length by 8 mm, and further with the arm forwards as well. And the back band comes out longer sideways and turned inwards (52.6 mm) than forwards and turned inwards, though the study found no strain in it sideways.
+- **Not drawn:** the ligaments at the breastbone's end of the collar bone, where the atlas's bones overlap or stand too close for them; the transverse humeral and inferior transverse scapular ligaments; the lower capsule of the collar bone's outer joint; and the shoulder's cartilage.
+
 ## Summary
 
 - The shoulder blade's angles are measured against the thorax in the ISB frame; frames drawn to other landmarks read 15 to 17° more protraction, so studies must be put in one frame before they are combined.

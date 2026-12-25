@@ -95,6 +95,10 @@ fn everything_the_project_has_is_in_the_catalogue() -> TestResult {
             .ok_or("no nerve branches")?
             .len();
     }
+    expected += read("arm/ligaments/shoulder-ligaments.json")?["bodies"]
+        .as_array()
+        .ok_or("no ligaments of the shoulder")?
+        .len();
     expected += 6; // the skin, the fat and the deep fascia of models/arm/volume
     assert_eq!(catalogue.structures.len(), expected);
 
@@ -1111,6 +1115,129 @@ fn the_shoulders_nerves_stay_on_their_muscles_when_the_arm_is_raised() -> TestRe
     }
     assert_eq!(seen, 9);
     Ok(())
+}
+
+/// The shoulder's ligaments, capsule and labrum reach both their bones, stay
+/// out of all bones, and stay on theirs when the arm is raised.
+#[test]
+fn the_shoulders_ligaments_join_their_bones_and_go_with_them() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let structures = &catalogue.structures;
+    let motion = Motion::of(structures, &catalogue.axis)?;
+    let raised = motion.pose(&angles(&motion, &[("shoulder_abduction", 80.0)])?)?;
+    let bone = |body: &str| {
+        let name = match body {
+            "scapula" => "Scapula",
+            "clavicle" => "Clavicle",
+            _ => "Humerus",
+        };
+        let place = structures.iter().position(|s| s.name == name);
+        place.ok_or_else(|| format!("no bone {name}"))
+    };
+    let mut seen = 0;
+    for (index, body) in structures.iter().enumerate() {
+        let Some(joins) = &body.joins else {
+            continue;
+        };
+        seen += 1;
+        assert!(body.volume().is_some_and(|v| v > 1e-8), "{}", body.name);
+        for name in ["scapula", "clavicle", "humerus"] {
+            let bone = &structures[bone(name)?];
+            let sunk = body.positions.iter().filter(|&&p| holds(bone, p.into()));
+            let depth = sunk
+                .map(|&p| off_surface(&bone.positions, &bone.triangles, p.into()))
+                .fold(0.0, f32::max);
+            assert!(depth < 0.001, "{} is {depth} m in the {name}", body.name);
+        }
+        // Its ends lie on their bones, as the atlas has them and raised. What
+        // is between the ends may pass a bone, and slides over it.
+        for (end, name) in joins.bones.iter().enumerate() {
+            let bone = bone(name)?;
+            let ends: Vec<usize> = (0..body.positions.len())
+                .filter(|&k| joins.along.get(k).is_none_or(|&far| far == end as f32))
+                .collect();
+            let off = |pose| {
+                let moved = motion.surfaces(&[index, bone], pose);
+                let faces = &structures[bone].triangles;
+                let away = ends.iter().map(|&k| moved[0][k].into());
+                away.map(|at| off_surface(&moved[1], faces, at))
+                    .collect::<Vec<_>>()
+            };
+            let (before, after) = (off(None), off(Some(&raised)));
+            let least = before.iter().copied().fold(f32::MAX, f32::min);
+            let slip = before.iter().zip(&after).map(|(b, a)| (a - b).abs());
+            let slip = slip.fold(0.0, f32::max);
+            report(&format!(
+                "{}: {:.1} to {:.1} mm off the {name}, {:.2} mm more or less with the arm raised",
+                body.name,
+                1e3 * least,
+                1e3 * before.iter().copied().fold(0.0, f32::max),
+                1e3 * slip
+            ));
+            assert!(least < 0.001, "{} does not reach the {name}", body.name);
+            assert!(slip < 0.001, "{} leaves the {name}", body.name);
+        }
+        let mut deepest = 0.0_f32;
+        for name in ["scapula", "clavicle", "humerus"] {
+            let bone = bone(name)?;
+            let moved = motion.surfaces(&[index, bone], Some(&raised));
+            let mut there = structures[bone].clone();
+            there.positions.clone_from(&moved[1]);
+            for &p in moved[0].iter().filter(|&&p| holds(&there, p.into())) {
+                deepest = deepest.max(off_surface(&moved[1], &there.triangles, p.into()));
+            }
+        }
+        report(&format!(
+            "{}: {:.1} mm deep in bone at most with the arm raised",
+            body.name,
+            1e3 * deepest
+        ));
+        assert!(deepest < 0.004, "{} sinks into bone when raised", body.name);
+        // The middle strand's length, to set beside lengths measured taut.
+        let across = joins.along.iter().take_while(|&&far| far == 0.0).count();
+        if across > 0 {
+            let strand = |pose| {
+                let moved = motion.surfaces(&[index], pose);
+                let row = (across / 2..joins.along.len() / 2).step_by(across);
+                let row: Vec<glam::Vec3> = row.map(|k| moved[0][k].into()).collect();
+                1e3 * row.windows(2).map(|w| w[0].distance(w[1])).sum::<f32>()
+            };
+            report(&format!(
+                "{}: middle strand {:.1} mm, {:.1} mm with the arm raised",
+                body.name,
+                strand(None),
+                strand(Some(&raised))
+            ));
+        }
+    }
+    assert_eq!(seen, 12);
+    Ok(())
+}
+
+/// How far a point is from a surface's faces, not only from their corners:
+/// a bone's faces may be a centimetre across.
+fn off_surface(positions: &[[f32; 3]], triangles: &[[u32; 3]], at: glam::Vec3) -> f32 {
+    let mut least = f32::MAX;
+    for triangle in triangles {
+        let [a, b, c] = triangle.map(|k| glam::Vec3::from(positions[k as usize]) - at);
+        let normal = (b - a).cross(c - a).normalize_or_zero();
+        let foot = normal * a.dot(normal);
+        let over = [(a, b), (b, c), (c, a)]
+            .iter()
+            .all(|(p, q)| (*q - *p).cross(foot - *p).dot(normal) >= 0.0);
+        let near = if over && normal != glam::Vec3::ZERO {
+            foot.length()
+        } else {
+            let edge = |p: glam::Vec3, q: glam::Vec3| {
+                let along = q - p;
+                let share = (-p).dot(along) / along.length_squared().max(1e-20);
+                (p + along * share.clamp(0.0, 1.0)).length()
+            };
+            edge(a, b).min(edge(b, c)).min(edge(c, a))
+        };
+        least = least.min(near);
+    }
+    least
 }
 
 /// Whether a closed surface goes round a point: the solid angle it fills

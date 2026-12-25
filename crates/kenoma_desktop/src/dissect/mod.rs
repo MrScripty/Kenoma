@@ -15,6 +15,7 @@
 //! from the model's files and computed by `biomech_arm`, never kept here.
 
 pub mod arrangement;
+mod ball;
 pub mod catalogue;
 mod drape;
 pub mod motion;

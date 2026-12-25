@@ -295,6 +295,8 @@ pub struct Structure {
     pub leaves: Option<Leaving>,
     /// Where it brings feeling from, for a nerve's branch.
     pub feels: Option<String>,
+    /// What a ligament of the shoulder joins.
+    pub joins: Option<Joins>,
     /// Whether it is known to run under the deep fascia all its way, so that
     /// it is not carried by the fascia.
     pub deep: bool,
@@ -353,6 +355,31 @@ struct Index {
     sources: HashMap<String, Citation>,
     supply: SupplyFile,
     branches: Vec<Branch>,
+    joined: Vec<Joined>,
+}
+
+/// A ligament, or the capsule or labrum, of
+/// `models/arm/ligaments/shoulder-ligaments.json`.
+#[derive(Deserialize)]
+struct Joined {
+    id: String,
+    name: String,
+    bones: [String; 2],
+    points_mm: Vec<[f64; 3]>,
+    triangles: Vec<[u32; 3]>,
+    /// How far along its strand each point is, from the first bone (0) to
+    /// the second (1); empty if both are the same bone.
+    along: Vec<f32>,
+    provenance: Vec<Provenance>,
+}
+
+/// The bodies of the model that a ligament goes from and to.
+#[derive(Clone, Debug)]
+pub struct Joins {
+    pub bones: [String; 2],
+    /// How far each of its points is from the first (0) to the second (1);
+    /// empty if both are the same bone.
+    pub along: Vec<f32>,
 }
 
 /// A nerve of `branches.json` or `shoulder-nerves.json` in
@@ -498,6 +525,7 @@ impl Structure {
             supply: None,
             parent: None,
             leaves: None,
+            joins: None,
             feels: None,
             deep: false,
             provenance: Vec::new(),
@@ -772,6 +800,7 @@ impl Catalogue {
         let mut structures = Self::atlas(&arm, &index)?;
         Self::seat_veins(&arm, &voxels, &mut structures)?;
         structures.extend(Self::ligaments()?);
+        structures.extend(Self::shoulder(&index));
         structures.extend(Self::cartilage()?);
         structures.extend(Self::branches(&index));
         structures.extend(Self::coverings(&voxels)?);
@@ -977,6 +1006,35 @@ impl Catalogue {
                 );
             }
         }
+    }
+
+    /// The shoulder's ligaments, capsule and labrum, which the model does not
+    /// carry.
+    fn shoulder(index: &Index) -> impl Iterator<Item = Structure> + '_ {
+        index.joined.iter().map(|body| {
+            let points = body.points_mm.iter().map(|&p| to_world(p)).collect();
+            let system = if body.id == "glenoid_labrum" {
+                System::Cartilage
+            } else {
+                System::Ligament
+            };
+            let mut structure = Structure::new(
+                body.id.clone(),
+                body.name.clone(),
+                system,
+                Region::Shoulder,
+                "Drawn, not simulated: laid between the bones from published attachments and \
+                 dimensions; the atlas has no ligaments."
+                    .into(),
+                (points, body.triangles.clone()),
+            );
+            structure.joins = Some(Joins {
+                bones: body.bones.clone(),
+                along: body.along.clone(),
+            });
+            structure.provenance.clone_from(&body.provenance);
+            structure
+        })
     }
 
     fn ligaments() -> Result<Vec<Structure>, CatalogueError> {

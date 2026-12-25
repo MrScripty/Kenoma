@@ -1,0 +1,210 @@
+# The ligaments, capsule and labrum of the shoulder: drawings for the
+# dissection view. No calculation reads the result.
+#
+# `tools/meshes/shoulder_ligaments.py` reads this file and the atlas's bones
+# and writes `shoulder-ligaments.json`. The atlas has none of these
+# structures. Each is laid from one bone to the other between ends placed by
+# the measurements below, by the shortest way that does not pass through
+# bone, and given its measured width and thickness.
+#
+# A measurement is { mm (or mm2), sd or ci, use, source, note }. `use` says
+# what it did: "place" set where an end lies, "size" how wide or thick the
+# band is, "check" was only compared with the result. A source read only as an abstract
+# says so in its note. Where the study gives women and men apart, the value
+# is the mean of the two.
+
+[coracoid]
+# Where the attachments of the coracoid process lie, by the distances between
+# their centres (chahla2018, Table 2: 10 fresh-frozen shoulders, 5 of women
+# and 5 of men; mean and 95 % interval of the mean, mm). The tool finds the
+# places on the atlas's bone that fit all of them best, each on the side of
+# the process the paper describes.
+source = "chahla2018"
+distances = [
+    ["apex", "base", 41.4, 38.2, 44.5],
+    ["apex", "conoid", 33.9, 30.6, 37.2],
+    ["apex", "trapezoid", 27.0, 23.7, 30.3],
+    ["apex", "posterior_cal", 24.8, 22.3, 27.4],
+    ["apex", "anterior_cal", 10.7, 8.4, 12.9],
+    ["base", "conoid", 10.1, 7.9, 12.3],
+    ["base", "trapezoid", 17.7, 16.1, 19.4],
+    ["base", "posterior_cal", 20.5, 17.8, 23.2],
+    ["base", "anterior_cal", 34.3, 30.8, 37.8],
+    ["anterior_cal", "conoid", 26.0, 21.8, 30.2],
+    ["anterior_cal", "trapezoid", 19.1, 15.5, 22.8],
+    ["anterior_cal", "posterior_cal", 15.6, 13.2, 18.1],
+    ["posterior_cal", "conoid", 13.5, 10.7, 16.4],
+    ["posterior_cal", "trapezoid", 9.9, 8.3, 11.5],
+    ["trapezoid", "conoid", 8.8, 7.4, 10.3],
+    ["posterior_cal", "coracohumeral", 11.6, 7.1, 16.1],
+]
+
+[[band]]
+id = "coracoacromial"
+name = "Coracoacromial ligament"
+bones = ["scapula", "scapula"]
+page = 316
+text = "This ligament is a strong triangular band, extending between the coracoid process and the acromion. It is attached, by its apex, to the summit of the acromion just in front of the articular surface for the clavicle; and by its broad base to the whole length of the lateral border of the coracoid process."
+judged = "Drawn as one triangular sheet between the outer edges of its two coracoid bundles. Forty per cent of shoulders have two bands with a gap between them, and other shapes occur."
+[band.measured]
+coracoid_width = { mm = 29.8, sd = 9.5, use = "check", source = "demir2019", note = "width at the coracoid, 60 shoulders (the paper's abstract has the two ends' widths the wrong way round; this is Table 1's)" }
+acromion_width = { mm = 12.6, sd = 4.0, use = "size", source = "demir2019", note = "width at the acromion, 60 shoulders" }
+acromion_centre = { mm = 8.9, ci = [6.4, 11.4], use = "place", source = "chahla2018", note = "from the acromion's anterior point to the centre of the attachment, below and to the side of it, 10 shoulders" }
+acromion_corner = { mm = 9.9, ci = [6.1, 13.7], use = "place", source = "chahla2018", note = "from the acromion's front outer corner to the same centre" }
+thickness = { mm = 1.1, sd = 0.2, use = "size", source = "demir2019", note = "mean of the outer (1.29) and inner (0.90) sides at the acromion" }
+lateral_border = { mm = 34.9, sd = 4.6, use = "check", source = "demir2019", note = "length of its outer border, 60 shoulders" }
+medial_border = { mm = 33.4, sd = 5.3, use = "check", source = "demir2019", note = "length of its inner border, 60 shoulders" }
+
+[[band]]
+id = "trapezoid"
+name = "Coracoclavicular ligament: trapezoid"
+bones = ["clavicle", "scapula"]
+page = 315
+text = "The Trapezoid Ligament, the anterior and lateral fasciculus, is broad, thin, and quadrilateral: it is placed obliquely between the coracoid process and the clavicle. It is attached, below, to the upper surface of the coracoid process; above, to the oblique ridge on the under surface of the clavicle."
+judged = "How far back on the collar bone's under side it lies (35 % of its depth from the front) and its width at the coracoid (12 mm) are chosen; its thickness there follows from the measured area."
+coracoid_width_mm = 12.0
+clavicle_from_front = 0.35
+[band.measured]
+clavicle_from_end = { mm = 24.2, sd = 3.7, use = "place", source = "rios2007", note = "from the collar bone's outer end to its centre, 120 dry bones (men 25.4, women 22.9); abstract" }
+clavicle_extent = { mm = 20.0, use = "size", source = "boehm2003", note = "it reaches from 9 to 29 mm from the joint, 36 shoulders; abstract" }
+clavicle_area = { mm2 = 60.6, ci = [43.8, 77.5], use = "size", source = "chahla2018", note = "attachment on the collar bone, 10 shoulders" }
+coracoid_area = { mm2 = 44.3, ci = [32.7, 55.9], use = "size", source = "chahla2018", note = "attachment on the coracoid" }
+section = { mm2 = 103.0, sd = 43.0, use = "size", source = "costic2003", note = "cross-section at its middle, 11 shoulders; abstract" }
+length = { mm = 9.6, sd = 4.4, use = "check", source = "costic2003", note = "length, 11 shoulders; abstract" }
+
+[[band]]
+id = "conoid"
+name = "Coracoclavicular ligament: conoid"
+bones = ["clavicle", "scapula"]
+page = 316
+text = "The Conoid Ligament, the posterior and medial fasciculus, is a dense band of fibers, conical in form, with its base directed upward. It is attached by its apex to a rough impression at the base of the coracoid process, medial to the trapezoid ligament; above, by its expanded base, to the coracoid tuberosity on the under surface of the clavicle, and to a line proceeding medialward from it for 1.25 cm."
+judged = "How far back on the collar bone's under side it lies (75 % of its depth from the front) is chosen, and so is its width at the coracoid (7 mm), to make the measured area nearly round."
+coracoid_width_mm = 7.0
+clavicle_from_front = 0.75
+[band.measured]
+clavicle_from_end = { mm = 36.5, use = "place", source = "boehm2003", note = "the middle of its extent, 26 to 47 mm from the joint, 36 shoulders; abstract" }
+clavicle_extent = { mm = 21.0, use = "size", source = "boehm2003", note = "its extent along the collar bone; abstract" }
+clavicle_area = { mm2 = 47.5, ci = [37.5, 57.5], use = "size", source = "chahla2018", note = "attachment on the collar bone, 10 shoulders" }
+coracoid_area = { mm2 = 37.0, ci = [31.8, 42.2], use = "size", source = "chahla2018", note = "attachment on the coracoid" }
+section = { mm2 = 69.0, sd = 51.0, use = "size", source = "costic2003", note = "cross-section at its middle, 11 shoulders; abstract" }
+length = { mm = 11.2, sd = 4.1, use = "check", source = "costic2003", note = "length, 11 shoulders; abstract" }
+
+[[band]]
+id = "superior_transverse_scapular"
+name = "Superior transverse scapular ligament"
+bones = ["scapula", "scapula"]
+page = 317
+text = "This ligament converts the scapular notch into a foramen. It is a thin and flat fasciculus, narrower at the middle than at the extremities, attached by one end to the base of the coracoid process, and by the other to the medial end of the scapular notch. The suprascapular nerve runs through the foramen."
+judged = "Its thickness (1 mm) is chosen: the sizes found are of ligaments turned to bone, whose 2.65 mm would not be a living ligament's. Its ends are the two rims of the notch as the atlas draws it."
+thickness_mm = 1.0
+[band.measured]
+medial_width = { mm = 5.4, sd = 3.4, use = "size", source = "nasr2023", note = "width at its inner end, ossified ligaments of right dry bones" }
+lateral_width = { mm = 4.4, sd = 1.9, use = "size", source = "nasr2023", note = "width at its outer end, the same" }
+length = { mm = 13.4, use = "check", source = "nasr2023", note = "length, the same (the study's own spread, 0.14 mm, is of very few bones)" }
+from_joint = { mm = 45.0, sd = 6.0, use = "check", source = "duru2026notch", note = "from its outer end to the joint between acromion and collar bone, 20 embalmed shoulders of 5 women and 5 men" }
+
+[[band]]
+id = "acromioclavicular"
+name = "Acromioclavicular ligament"
+bones = ["clavicle", "scapula"]
+page = 315
+text = "This ligament is a quadrilateral band, covering the superior part of the articulation, and extending between the upper part of the acromial end of the clavicle and the adjoining part of the upper surface of the acromion."
+judged = "Only the upper ligament is drawn, as wide as the collar bone's end and 2 mm thick (chosen: no thickness was found). The thinner lower one and the rest of the capsule are not."
+thickness_mm = 2.0
+[band.measured]
+acromion_from_edge = { mm = 2.8, use = "place", source = "stine2009", note = "from the acromion's edge to the capsule's attachment, 28 joints; abstract" }
+clavicle_from_edge = { mm = 3.5, use = "place", source = "stine2009", note = "from the collar bone's edge to the capsule's attachment, 28 joints; abstract" }
+
+[[band]]
+id = "coracohumeral"
+name = "Coracohumeral ligament"
+bones = ["scapula", "humerus"]
+page = 318
+text = "This ligament is a broad band which strengthens the upper part of the capsule. It arises from the lateral border of the coracoid process, and passes obliquely downward and lateralward to the front of the greater tubercle of the humerus, blending with the tendon of the Supraspinatus."
+judged = "It is drawn as one band; in many shoulders it splits or ends in the supraspinatus tendon."
+[band.measured]
+coracoid_width = { mm = 12.9, use = "size", source = "yang2009", note = "length of its origin on the coracoid; abstract" }
+humeral_width = { mm = 10.0, sd = 4.0, use = "size", source = "dekker2020", note = "width along the edge of the head's cartilage; abstract" }
+humeral_clock = { hours = 0.29, use = "place", source = "dekker2020", note = "the middle of its attachment on a clock face on the head, 12 up and 3 forwards; abstract" }
+humeral_beyond = { mm = 2.6, use = "place", source = "momma2018", note = "half the width of the capsule's attachment there, 9 embalmed shoulders" }
+thickness = { mm = 2.8, sd = 0.7, use = "size", source = "cho2020", note = "thickness on magnetic resonance images; abstract" }
+
+[head]
+# The head's axis, edge and size on the atlas's humerus, read by
+# tools/research/r54a/head_axis.py (R54a, section 3.1).
+source = "bodyparts3d-2009"
+radius_mm = 22.2
+edge_deg = 83.5
+neck_shaft_deg = 135.9
+retroversion_deg = 21.6
+
+[capsule]
+id = "glenohumeral_capsule"
+name = "Capsule of the shoulder joint"
+page = 317
+text = "The articular capsule completely encircles the joint, being attached, above, to the circumference of the glenoid cavity beyond the glenoidal labrum; below, to the anatomical neck of the humerus, approaching nearer to the articular cartilage above than in the rest of its extent. It is so remarkably loose and lax, that it has no action in keeping the bones in contact."
+judged = "Drawn stretched tight, by the shortest way over the head. In life it is loose and hangs in a fold below with the arm down; how it folds is not measured. The opening for the biceps tendon and the one to the bursa under subscapularis are not cut."
+# Clock on the head and the glenoid: hour, half the width of the humeral
+# attachment (mm beyond the cartilage's edge), thickness (mm).
+source = "momma2018"
+humeral = [[0.29, 2.6], [1.29, 2.55], [2.88, 3.95], [4.62, 7.0], [6.0, 8.65], [8.25, 6.45], [9.5, 4.2]]
+thickness_source = "ciccone2000"
+thickness = [[0.0, 1.6], [3.0, 2.42], [6.0, 2.80], [9.0, 2.22]]
+thickness_note = "front 2.42, below 2.80 and back 2.22 mm, 8 shoulders, abstract (ciccone2000); above 1.6 ± 0.4 mm (itoi1993caps)"
+beyond_labrum = { mm = 1.9, sd = 1.2, use = "place", source = "dekker2020", note = "from the labrum's edge to the attachment on the blade, measured for the upper ligament and used all round; abstract" }
+
+[[capsule.band]]
+id = "superior_glenohumeral"
+name = "Superior glenohumeral ligament"
+socket_clock = 12.62
+head_clock = 1.29
+width_mm = 6.0
+thickness_mm = 2.4
+source = "dhanaraj2021"
+note = "5.99 mm across at its middle; its thickness follows from the 11.3 mm² section of boardman1996 (abstracts)"
+clock_source = "dekker2020"
+
+[[capsule.band]]
+id = "middle_glenohumeral"
+name = "Middle glenohumeral ligament"
+socket_clock = 2.2
+head_clock = 2.88
+width_mm = 16.4
+thickness_mm = 2.4
+source = "dekker2020"
+note = "16.4 ± 3.0 mm wide at the head; no thickness found, so the capsule's own; missing in 16 % of shoulders (abstracts)"
+clock_source = "dekker2020"
+
+[[capsule.band]]
+id = "inferior_glenohumeral_anterior"
+name = "Inferior glenohumeral ligament: anterior band"
+socket_clock = 3.8
+head_clock = 4.62
+width_mm = 14.0
+thickness_mm = 1.8
+length = { mm = 47.0, sd = 6.0 }
+source = "nourissat2024"
+note = "14 ± 3 mm wide, 1.8 mm thick (1.4 to 2.0), 12 fresh-frozen shoulders of 4 women and 8 men"
+clock_source = "dekker2020"
+
+[[capsule.band]]
+id = "inferior_glenohumeral_posterior"
+name = "Inferior glenohumeral ligament: posterior band"
+socket_clock = 8.2
+head_clock = 8.25
+width_mm = 16.0
+thickness_mm = 1.0
+length = { mm = 54.0, sd = 7.0 }
+source = "nourissat2024"
+note = "16 ± 5 mm wide, about 1 mm thick, the same 12 shoulders; distinct in 10 of them"
+clock_source = "dekker2020"
+
+[labrum]
+id = "glenoid_labrum"
+name = "Glenoid labrum"
+page = 319
+text = "The Glenoidal Labrum is a fibrocartilaginous rim attached around the margin of the glenoid cavity. It is triangular on section, the base being fixed to the circumference of the cavity, while the free edge is thin and sharp."
+source = "almajed2021"
+# Hour, height above the rim (mm), thickness at its base (mm).
+size = [[0.0, 5.96, 6.02], [3.0, 3.63, 3.94], [6.0, 3.63, 3.94], [9.0, 3.63, 3.94]]
+note = "5.96 mm high and 6.02 mm thick above, 3.63 and 3.94 mm in front, as this review quotes Alashkham 2019. Below and behind were not found, and take the front's."

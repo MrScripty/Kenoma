@@ -27,12 +27,14 @@
 
 use std::collections::HashSet;
 use std::ops::Range;
+use std::sync::Arc;
 
 use biomech::model::Tendon;
 use biomech_arm::{Arm, Girdle};
 use glam::{Quat, Vec3, Vec4};
 use nalgebra::{DVector, Rotation3, UnitQuaternion, Vector3};
 
+use super::ball::Ball;
 use super::catalogue::{levers, CatalogueError, Lever, Region, Structure, System, TUBE_SIDES};
 use super::drape::Drape;
 use super::near::Near;
@@ -60,6 +62,11 @@ const ON_BONE: f32 = 0.002;
 const OFF_BONE: f32 = 0.012;
 /// Most bodies that carry one point together.
 const MOST_CARRIERS: usize = 4;
+/// The share of a capsule's strand, from the blade, over which the blade's
+/// hold on it lets go.
+const HELD: f32 = 0.1;
+/// The lip of the shoulder's socket, which the capsule goes round.
+const LABRUM: &str = "glenoid_labrum";
 /// Most threads used at once.
 const MOST_THREADS: usize = 8;
 
@@ -124,6 +131,12 @@ enum Carried {
     /// The bones a ligament joins. Its fibres run straight between them, so
     /// a point goes to the straight line between where each would take it.
     Between(Vec<Carriers>),
+    /// The capsule of a joint and its ligaments, which go round the ball: the
+    /// two bones, how far each reaches from the ball's middle (of the first
+    /// only the lip of its socket), and how far each point is from the first
+    /// to the second. A point is turned about the ball's middle that much of
+    /// the way, and lies on them if that would take it inside.
+    Round([usize; 2], Arc<[Ball; 2]>, Vec<f32>),
     /// A muscle's line, and for each point the bone it is attached to and
     /// how firmly (0 to 1).
     Line(Shares, Vec<(u8, f32)>),
@@ -639,6 +652,19 @@ impl Motion {
                 slice.carriers.copy_from_slice(&shared);
             }
         }
+        let middle = vec(&arm.bodies[humerus].reference_origin);
+        let reach_of = |found: Option<&Structure>| match found {
+            Some(of) => Ok(Ball::new(middle, &of.positions, &of.triangles)),
+            None => Err(model("the view lacks a part of the shoulder joint")),
+        };
+        let balls = Arc::new([
+            reach_of(structures.iter().find(|s| s.id == LABRUM))?,
+            reach_of(
+                structures
+                    .iter()
+                    .find(|s| s.system == System::Bone && bone_of(s) == humerus),
+            )?,
+        ]);
         let carried: Vec<Carried> = shared_out(structures.len(), |index| {
             let structure = &structures[index];
             let by = |bodies: &[usize]| -> Vec<Carriers> {
@@ -651,6 +677,25 @@ impl Motion {
                 return match bone_of(structure) {
                     body if body == thorax => Carried::Still,
                     body => Carried::Body(body),
+                };
+            }
+            if let Some(joins) = &structure.joins {
+                let on = |name: &String| arm.bodies.iter().rposition(|b| &b.name == name);
+                return match [&joins.bones[0], &joins.bones[1]].map(on) {
+                    [Some(one), Some(other)] if other == humerus => {
+                        Carried::Round([one, other], Arc::clone(&balls), joins.along.clone())
+                    }
+                    [Some(one), Some(other)] if one != other => {
+                        let shared = joins.along.iter().map(|&far| {
+                            let mut carriers = [(0, 0.0); MOST_CARRIERS];
+                            carriers[0] = (one as u8, 1.0 - far);
+                            carriers[1] = (other as u8, far);
+                            carriers
+                        });
+                        Carried::Between(shared.collect())
+                    }
+                    [Some(one), _] => Carried::Body(one),
+                    _ => Carried::Still,
                 };
             }
             match (structure.system, structure.region) {
@@ -1011,6 +1056,31 @@ impl Motion {
                 let of = carriers[point].iter().filter(|c| c.1 > 0.0);
                 let to = of.map(|c| by(pose.places[usize::from(c.0)]).0 * c.1);
                 (to.sum(), blend(&pose.places, &carriers[point]).turn)
+            }
+            Carried::Round(bones, balls, along) => {
+                let ends = bones.map(|body| pose.places[body]);
+                let far = along[point];
+                let middle = balls[1].middle;
+                let middles = ends.map(|p| p.turn * middle + p.shift);
+                let turn = ends[0].turn.slerp(ends[1].turn, far);
+                let carried = |at: Vec3| middles[0].lerp(middles[1], far) + turn * (at - middle);
+                // The sheet's two faces are held apart: both go out as far as
+                // the inner one must, and no further than they already were
+                // in the atlas. An end that is fixed to the blade stays.
+                let rest = &self.rest[index];
+                let half = rest.len() / 2;
+                let mut need = 0.0_f32;
+                for face in [point % half, point % half + half] {
+                    let face = Vec3::from_array(rest[face]);
+                    for (ball, (end, middle_now)) in balls.iter().zip(ends.iter().zip(middles)) {
+                        let sunk = |off: Vec3| ball.reach(off) - off.length();
+                        let there = end.turn.inverse() * (carried(face) - middle_now);
+                        need = need.max(sunk(there) - sunk(face - middle).max(0.0));
+                    }
+                }
+                let place = carried(at);
+                let out = (place - middles[1]).normalize_or_zero() * need;
+                (place + out * (1.0 - fade(far, 0.0, HELD)), turn)
             }
             Carried::Line(shares, held) => {
                 let (bone, firmly) = held[point];

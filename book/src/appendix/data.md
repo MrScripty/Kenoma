@@ -19,7 +19,7 @@ The simulator's results are only as good as the numbers it starts from. This app
 
 The directory also holds a manifest with a hash of every file, the atlas's own part lists, the licence evidence, and measurements made on the surfaces: mesh quality, overlaps between neighbouring structures, joint spaces and bony landmarks.
 
-The atlas has no ligaments, no joint cartilage, no joint capsules and no separate tendons; each tendon is drawn as part of its muscle's surface. A denser earlier release, 3.0, exists. Its own documents state a share-alike licence, so the model does not use it and the repository does not carry it; a copy is kept outside the repository only for comparison.
+The atlas has no ligaments, no joint cartilage, no joint capsules and no separate tendons; each tendon is drawn as part of its muscle's surface. The ones this project shows it built itself. A denser earlier release, 3.0, exists. Its own documents state a share-alike licence, so the model does not use it and the repository does not carry it; a copy is kept outside the repository only for comparison.
 
 `models/atlas/bodyparts3d/vessels_interim/` holds the atlas's arm arteries and veins as modified copies: repaired, resized to measured calibres, and with the second vein of each pair generated beside its artery. They remain under CC BY 4.0, and each file's header and the directory's manifest state the atlas's attribution and what was changed. The laboratories' own reduced bone and muscle surfaces (`crates/biomech_labs/assets/`) carry the same attribution and change notes.
 
