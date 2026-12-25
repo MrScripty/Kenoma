@@ -1161,7 +1161,7 @@ impl Dissection {
         ui.strong("Not here yet");
         ui.label(
             "The skin, fat and fascia of the fingers and of the back; the shoulder's and the hand's ligaments and joint cartilage; \
-             bursae and tendon sheaths; the nerves' branches in the hand; the lymph vessels.",
+             bursae and tendon sheaths; the nerves' branches inside the muscles; the lymph vessels.",
         );
         if !self.catalogue.unseen_muscles.is_empty() {
             ui.label(format!(
@@ -1338,6 +1338,15 @@ impl Dissection {
             ui.horizontal_wrapped(|ui| {
                 ui.label("A branch of:");
                 chosen = link(ui, trunk).or(chosen);
+            });
+        }
+        if let Some(leaving) = &self.catalogue.structures[nerve].leaves {
+            ui.label(format!("Comes from {}.", leaving.from));
+        }
+        if let Some(line) = self.catalogue.leaves(nerve) {
+            ui.horizontal_wrapped(|ui| {
+                ui.label("Drawn from the line of:");
+                chosen = link(ui, line).or(chosen);
             });
         }
         if let Some(feels) = &self.catalogue.structures[nerve].feels {

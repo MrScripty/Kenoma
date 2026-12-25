@@ -89,10 +89,12 @@ fn everything_the_project_has_is_in_the_catalogue() -> TestResult {
         .ok_or("no cartilage")?
         .len();
     expected += 8; // the nerve lines of models/arm/nerves
-    expected += read("arm/nerves/branches.json")?["branches"]
-        .as_array()
-        .ok_or("no nerve branches")?
-        .len();
+    for file in ["branches", "shoulder-nerves"] {
+        expected += read(&format!("arm/nerves/{file}.json"))?["branches"]
+            .as_array()
+            .ok_or("no nerve branches")?
+            .len();
+    }
     expected += 6; // the skin, the fat and the deep fascia of models/arm/volume
     assert_eq!(catalogue.structures.len(), expected);
 
@@ -948,6 +950,21 @@ fn every_muscle_says_what_drives_it_and_every_nerve_what_it_drives() -> TestResu
     for muscle in partners("Posterior interosseous nerve")? {
         assert!(radial.contains(&muscle), "{muscle}");
     }
+    // The shoulder's nerves leave the plexus where the arm's nerves are
+    // drawn through it, and those do not drive what they drive.
+    for (nerve, muscles) in [
+        (
+            "Suprascapular nerve",
+            &["Supraspinatus", "Infraspinatus"][..],
+        ),
+        ("Lower subscapular nerve", &["Subscapularis", "Teres major"]),
+        ("Axillary nerve", &["Deltoid", "Teres minor"]),
+    ] {
+        let mut driven = partners(nerve)?;
+        driven.retain(|name| !muscles.iter().any(|muscle| name.starts_with(muscle)));
+        assert!(driven.is_empty(), "{nerve} drives {driven:?}");
+        assert!(!partners(nerve)?.is_empty(), "{nerve}");
+    }
     // They carry feeling from the skin and drive nothing.
     assert!(partners("Superficial radial nerve")?.is_empty());
     assert!(partners("Medial cutaneous nerve of the forearm")?.is_empty());
@@ -990,7 +1007,7 @@ fn nerve_branches_leave_their_nerve_and_run_beside_the_bones() -> TestResult {
     };
     let mut furthest = (0.0_f32, "");
     for (index, branch) in catalogue.structures.iter().enumerate() {
-        if let Some(trunk) = catalogue.trunk(index) {
+        if let Some(trunk) = catalogue.trunk(index).or(catalogue.leaves(index)) {
             let away = gap(branch, &catalogue.structures[trunk]);
             if away > furthest.0 {
                 furthest = (away, &branch.name);
@@ -1037,6 +1054,62 @@ fn nerve_branches_leave_their_nerve_and_run_beside_the_bones() -> TestResult {
         worst.1
     ));
     assert!(worst.0 < 0.03, "{worst:?}");
+    Ok(())
+}
+
+/// With the arm raised, the shoulder's nerves neither swell nor leave the
+/// muscles and bones they lie on, whatever slides over them.
+#[test]
+fn the_shoulders_nerves_stay_on_their_muscles_when_the_arm_is_raised() -> TestResult {
+    let (catalogue, _) = arm()?;
+    let structures = &catalogue.structures;
+    let motion = Motion::of(structures, &catalogue.axis)?;
+    let raised = motion.pose(&angles(&motion, &[("shoulder_abduction", 80.0)])?)?;
+    let mut seen = 0;
+    for (index, nerve) in structures.iter().enumerate() {
+        if nerve.leaves.is_none() {
+            continue;
+        }
+        seen += 1;
+        let mut under = catalogue.partners(index);
+        assert!(!under.is_empty(), "{} drives nothing", nerve.name);
+        let bones = structures.iter().enumerate();
+        under.extend(
+            bones
+                .filter(|(_, s)| s.system == System::Bone)
+                .map(|(bone, _)| bone),
+        );
+        // How thick the tube is at each ring, how long it is, and how far
+        // its end lies from the nearest of what it lies on.
+        let read = |pose| {
+            let nerve = motion.surfaces(&[index], pose).remove(0);
+            let near = motion.surfaces(&under, pose).into_iter().flatten();
+            let near = Near::new(near.map(glam::Vec3::from));
+            let (mut middles, mut thick) = (Vec::new(), Vec::new());
+            for ring in nerve.chunks_exact(12) {
+                let ring: Vec<_> = ring.iter().map(|&p| glam::Vec3::from(p)).collect();
+                let middle = ring.iter().sum::<glam::Vec3>() / 12.0;
+                thick.push(ring.iter().map(|p| p.distance(middle)).sum::<f32>() / 12.0);
+                middles.push(middle);
+            }
+            let long: f32 = middles.windows(2).map(|w| w[0].distance(w[1])).sum();
+            let end = middles.last().and_then(|&end| near.nearest(end));
+            (thick, long, end.map_or(f32::MAX, |n| n.1.sqrt()))
+        };
+        let (before, after) = (read(None), read(Some(&raised)));
+        let swell = before.0.iter().zip(&after.0).map(|(a, b)| b / a);
+        let swell = swell.fold(0.0, f32::max);
+        let (longer, off) = (after.1 / before.1, after.2 - before.2);
+        report(&format!(
+            "raised: {} at most {swell:.2} times as thick, {longer:.2} times as long, its end {:.1} mm further off",
+            nerve.name,
+            1e3 * off
+        ));
+        assert!(swell < 1.05, "{} swells {swell:.2} times", nerve.name);
+        // As far as the muscles' own places are apart, at most.
+        assert!(off < 0.004, "{} leaves its muscle", nerve.name);
+    }
+    assert_eq!(seen, 9);
     Ok(())
 }
 

@@ -1009,3 +1009,73 @@ verified = "2026-12-24"
 licence = "closed"
 licence_class = "closed"
 notes = "Used for the drawn course and thickness of the ulnar nerve's branches in the hand only (models/arm/nerves/branch-spec.toml). 54 cadaver arms; mean places from the hook of the hamate: the branch to the first dorsal interosseus 22.8 mm radial and 32.1 mm distal, to flexor pollicis brevis 13.6 radial and 25.1 distal, to abductor digiti minimi 7.7 ulnar and 5.2 proximal, the dorsal cutaneous branch 15.7 ulnar and 95.3 proximal; mean diameters 2.3 mm (the sensory branch to the palm), 1.9 (the motor branch) and 1.6 (the dorsal cutaneous branch). The abstract gives no spread. Its dorsal branch leaves 95 mm above the hook; root2013 measured 51 mm above the ulna's far joint surface, and root2013, read in full, is the one used."
+
+[duru2026]
+citation = "Duru DO, Chaudhury S, Kang N, Brassett C (2026). Scapular morphometry informs suprascapular nerve injury risk during reverse shoulder arthroplasty: a cadaveric study. J Clin Med 15(5):1927."
+doi = "10.3390/jcm15051927"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12986089/"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY"
+licence_class = "open"
+notes = "Read: abstract, methods and results. Used for the drawn course of the suprascapular nerve (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py). 20 shoulders of 10 embalmed donors (5 men, 5 women; 80.8 SD 8.9 years). Supraglenoid tubercle to the nerve at the suprascapular notch 2.9 SD 0.5 cm (2.2 to 3.7), larger in larger shoulder blades; middle of the back rim of the glenoid to the nerve at the spinoglenoid notch 1.9 SD 0.6 cm (1.2 to 3.0)."
+
+[sager2019]
+citation = "Sager B, Gates S, Collett G, Chhabra A, Khazzam M (2019). Innervation of the subscapularis: an anatomic study. JSES Open Access 3(2):65–69."
+doi = "10.1016/j.jses.2019.02.001"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6620204/"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY-NC-ND"
+licence_class = "non-commercial"
+notes = "Read: abstract, methods and results. Cited for the lengths of the subscapular nerves (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py). 20 shoulders of 10 fresh-frozen donors (9 men, 1 woman; 57 to 92 years). Length from the posterior cord to the muscle: upper 51.4 SD 12.8 mm, lower 50.5 SD 14.0 mm. The upper came from the posterior cord in all 20, the lower from it in 17 and from the axillary nerve in 3. Mostly men."
+
+[haladaj2019]
+citation = "Haładaj R, Wysiadecki G, Clarke E, Polguj M, Topol M (2019). Anatomical variations of the pectoralis major muscle: notes on their impact on pectoral nerve innervation patterns and discussion on their clinical relevance. Biomed Res Int 2019:6212039."
+doi = "10.1155/2019/6212039"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6466946/"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY"
+licence_class = "open"
+notes = "Read: abstract, methods, results and Tables 4 and 5. Used for the drawn courses of the pectoral nerves (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py). 80 muscles of 40 cadavers (22 men, 18 women; 69.3 SD 11.8 years). Where the nerves enter pectoralis major, all specimens, below the clavicle's lower edge and from the parasternal line: lateral nerve into the clavicular part 27.7 SD 8.2 and 83.2 SD 18.4 mm, into the sternocostal part 70.9 SD 11.8 and 103.6 SD 12.9; medial nerve into the sternocostal part 108.3 SD 12.3 and 106.4 SD 10.4, into the abdominal part 117.7 SD 12.5 and 112.9 SD 11.6. How the distances follow the curve of the chest is not said; the tool takes them as straight."
+
+[khadanovich2026]
+citation = "Khadanovich A, Benes M, Kaiser R, Reynolds J, Mawhinney G, Stulik J, Kachlik D (2026). Anatomy of the long thoracic nerve in relation to thoracotomy for spinal approaches: how to avoid nerve injury? Oper Neurosurg 31(2):328–333."
+doi = "10.1227/ons.0000000000001800"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13348833/"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY"
+licence_class = "open"
+notes = "Read: abstract, methods and results. Used for the drawn thickness and the end of the long thoracic nerve (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py). 20 sides of 10 embalmed cadavers (4 men, 6 women; 71.8 years). Width at the third rib 2.9 SD 0.9 mm. It ended at the sixth rib in 10 sides, the seventh in 6 and the eighth in 4. Its distances from the shoulder blade (7.8 to 20.4 mm) are not used: they were measured with the arm held 90 degrees forward, which moves the blade."
+
+[celikgun2025]
+citation = "Celikgun B, Gayretli O, Gurses IA, Coskun O, Kale A (2025). Surgical anatomy of the distal part of the dorsal scapular nerve with a focus on the triple-tendon transfer. Brain Behav 15(7):e70694."
+doi = "10.1002/brb3.70694"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12246731/"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY"
+licence_class = "open"
+notes = "Read: abstract, methods, results and Tables 1 and 2. Used for the drawn course of the dorsal scapular nerve (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py). 26 sides of 13 cadavers (11 men, 2 women; 62 years). Superior angle of the shoulder blade to the nerve in front of levator scapulae 13.09 SD 9.77 mm. Medial to the blade's edge: at rhomboid minor's upper edge 4.46 SD 9.88 mm, at the scapular spine 9.08 SD 10.29 (18 sides), at its end 9.35 SD 10.88. The end lay 32.5 SD 20.18 mm below rhomboid minor's upper edge. On four sides it ran lateral to the edge. Mostly men; the spread is as large as the distances."
+
+[hachem2026]
+citation = "Hachem AI, Fargues B, Barraza G, Alvarado F, Rius X, Agullo JL, Gonzalez-Morgado D, Elhassan B (2026). Maximal scapular protraction increases the safety distance of the spinal accessory nerve during lower trapezius tendon harvest: a cadaveric study. JSES Int 10(2):101622."
+doi = "10.1016/j.jseint.2026.101622"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12934270/"
+read = "full"
+verified = "2026-12-25"
+licence = "CC BY"
+licence_class = "open"
+notes = "Read: abstract, methods and results. Used for the drawn course of the accessory nerve under trapezius (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py). From 1 cm above the inner end of the scapular spine towards the backbone the nerve lies 20.4 SD 2.3 mm away with the shoulder at rest and 31.8 SD 2.8 mm with the blade drawn fully forward. The text says 20 shoulders of 10 fresh-frozen torsos; the table lists 10 shoulders of 5, and four women are called 80 % of them. Mean age 82.8 years."
+
+[lu2002]
+citation = "Lu L, Haman SP, Ebraheim NA (2002). Vulnerability of the spinal accessory nerve in the posterior triangle of the neck: a cadaveric study. Orthopedics 25(1):71–74."
+doi = "10.3928/0147-7447-20020101-20"
+url = "https://doi.org/10.3928/0147-7447-20020101-20"
+read = "abstract"
+verified = "2026-12-25"
+licence = "closed"
+licence_class = "closed"
+notes = "Used for where the accessory nerve goes under trapezius (models/arm/nerves/shoulder-spec.toml, tools/meshes/shoulder_nerves.py): at the muscle's front edge 49.8 SD 5.9 mm above the clavicle, having crossed the posterior triangle on levator scapulae over 34.7 SD 6.3 mm. The abstract does not give the number or the sex of the donors."

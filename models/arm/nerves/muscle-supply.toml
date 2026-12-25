@@ -6,7 +6,8 @@
 # (https://archive.org/details/anatomyofhumanbo1918gray). `text` is the
 # book's own sentence, with letters the scan misread put right; `page` is the
 # printed page. `surfaces` are the atlas's files. A nerve's `line` is its
-# line in `nerves.json`, or its branch in `branches.json`, where one is drawn; `called` is the book's name
+# line in `nerves.json`, or its id in `branches.json` or
+# `shoulder-nerves.json`, where one is drawn; `called` is the book's name
 # for it where today's differs; `roots` are the spinal nerves the book names,
 # and `note` what it says beyond that. Nothing here is a value of the model:
 # no calculation reads it.
@@ -20,7 +21,7 @@ text = "The Trapezius is supplied by the accessory nerve, and by branches from t
 [[passage.supply]]
 surfaces = ["FJ1521", "FJ1554", "FJ1520"]
 nerves = [
-    { name = "Accessory nerve", roots = [] },
+    { name = "Accessory nerve", line = "accessory", roots = [] },
     { name = "Branches of the cervical nerves", roots = ["C3", "C4"] },
 ]
 
@@ -31,14 +32,14 @@ text = "The Rhomboidei are supplied by the dorsal scapular nerve from the fifth 
 [[passage.supply]]
 surfaces = ["FJ1536", "FJ1537"]
 nerves = [
-    { name = "Dorsal scapular nerve", roots = ["C5"] },
+    { name = "Dorsal scapular nerve", line = "dorsal_scapular", roots = ["C5"] },
 ]
 
 [[passage.supply]]
 surfaces = ["FJ1532"]
 nerves = [
     { name = "Branches of the cervical nerves", roots = ["C3", "C4"] },
-    { name = "Dorsal scapular nerve", roots = [], note = "frequently, by a branch" },
+    { name = "Dorsal scapular nerve", line = "dorsal_scapular", roots = [], note = "frequently, by a branch" },
 ]
 
 [[passage]]
@@ -48,26 +49,26 @@ text = "The Pectoralis major is supplied by the medial and lateral anterior thor
 [[passage.supply]]
 surfaces = ["FJ1447", "FJ1464", "FJ1446"]
 nerves = [
-    { name = "Medial pectoral nerve", called = "medial anterior thoracic nerve", roots = [], note = "the two together bring fibres of every root of the brachial plexus" },
-    { name = "Lateral pectoral nerve", called = "lateral anterior thoracic nerve", roots = [] },
+    { name = "Medial pectoral nerve", line = "medial_pectoral", called = "medial anterior thoracic nerve", roots = [], note = "the two together bring fibres of every root of the brachial plexus" },
+    { name = "Lateral pectoral nerve", line = "lateral_pectoral", called = "lateral anterior thoracic nerve", roots = [] },
 ]
 
 [[passage.supply]]
 surfaces = ["FJ1456"]
 nerves = [
-    { name = "Medial pectoral nerve", called = "medial anterior thoracic nerve", roots = ["C8", "T1"] },
+    { name = "Medial pectoral nerve", line = "medial_pectoral", called = "medial anterior thoracic nerve", roots = ["C8", "T1"] },
 ]
 
 [[passage.supply]]
 surfaces = ["FJ1460"]
 nerves = [
-    { name = "Nerve to subclavius", called = "a filament", roots = ["C5", "C6"] },
+    { name = "Nerve to subclavius", line = "subclavian", called = "a filament", roots = ["C5", "C6"] },
 ]
 
 [[passage.supply]]
 surfaces = ["FJ1459"]
 nerves = [
-    { name = "Long thoracic nerve", roots = ["C5", "C6", "C7"] },
+    { name = "Long thoracic nerve", line = "long_thoracic", roots = ["C5", "C6", "C7"] },
 ]
 
 [[passage]]
@@ -87,7 +88,8 @@ text = "The Subscapularis is supplied by the fifth and sixth cervical nerves thr
 [[passage.supply]]
 surfaces = ["FJ1504"]
 nerves = [
-    { name = "Upper and lower subscapular nerves", roots = ["C5", "C6"] },
+    { name = "Upper subscapular nerve", line = "upper_subscapular", roots = ["C5", "C6"] },
+    { name = "Lower subscapular nerve", line = "lower_subscapular", roots = ["C5", "C6"] },
 ]
 
 [[passage]]
@@ -97,7 +99,7 @@ text = "The Supraspinatus and Infraspinatus are supplied by the fifth and sixth 
 [[passage.supply]]
 surfaces = ["FJ1506", "FJ1500"]
 nerves = [
-    { name = "Suprascapular nerve", roots = ["C5", "C6"] },
+    { name = "Suprascapular nerve", line = "suprascapular", roots = ["C5", "C6"] },
 ]
 
 [[passage.supply]]
@@ -109,7 +111,7 @@ nerves = [
 [[passage.supply]]
 surfaces = ["FJ1507"]
 nerves = [
-    { name = "Lower subscapular nerve", called = "lowest subscapular", roots = ["C5", "C6"] },
+    { name = "Lower subscapular nerve", line = "lower_subscapular", called = "lowest subscapular", roots = ["C5", "C6"] },
 ]
 
 [[passage]]

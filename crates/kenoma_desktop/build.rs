@@ -14,7 +14,7 @@
 //!   many vertices and triangles it has, in the same order; the mesh of each
 //!   muscle of the model; the nerves that drive each muscle
 //!   (`models/arm/nerves/muscle-supply.toml`) and the
-//!   courses of their branches (`branches.json` beside it); and the citation of every registered source the
+//!   courses of their branches (`branches.json` and `shoulder-nerves.json` beside it); and the citation of every registered source the
 //!   model's files name (`reference/sources`).
 
 use std::collections::{BTreeSet, HashMap};
@@ -181,7 +181,7 @@ fn main() -> Built<()> {
     let vessels = atlas.join("vessels_interim");
     let registry = models.join("../reference/sources");
     let supply = models.join("arm/nerves/muscle-supply.toml");
-    let branches = models.join("arm/nerves/branches.json");
+    let branches = ["branches", "shoulder-nerves"].map(|n| models.join(format!("arm/nerves/{n}.json")));
     let cited = ["arm", "ligaments", "cartilage", "volume/arm-voxels"]
         .map(|n| models.join(format!("arm/{n}.json")));
     println!("cargo:rerun-if-changed=build.rs");
@@ -191,11 +191,11 @@ fn main() -> Built<()> {
         &vessels,
         &spec,
         &supply,
-        &branches,
         &registry,
     ]
     .into_iter()
     .chain(&cited)
+    .chain(&branches)
     {
         println!("cargo:rerun-if-changed={}", path.display());
     }
@@ -260,8 +260,12 @@ fn main() -> Built<()> {
     for path in &cited {
         source_ids(&read_json(path)?, &mut wanted);
     }
-    let branches = read_json(&branches)?;
-    source_ids(&branches, &mut wanted);
+    let mut drawn = Vec::new();
+    for path in &branches {
+        let file = read_json(path)?;
+        source_ids(&file, &mut wanted);
+        drawn.extend(list(&file, "branches")?.iter().cloned());
+    }
     let supply: Value = toml::from_str(&fs::read_to_string(&supply)?)?;
     source_ids(&supply, &mut wanted);
     let sources = citations(&registry, &wanted)?;
@@ -276,7 +280,7 @@ fn main() -> Built<()> {
             "muscles": muscles,
             "sources": sources,
             "supply": supply,
-            "branches": list(&branches, "branches")?,
+            "branches": drawn,
         }))?,
     )?;
     Ok(())

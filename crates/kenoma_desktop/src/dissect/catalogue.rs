@@ -67,7 +67,7 @@ const SEATED: [&str; 2] = ["FJ3361", "FJ3350"];
 /// Structures the seat moves by less than this are left alone, metres.
 const LEAST_SEATED: f32 = 0.0002;
 /// Sides of the tube drawn round a nerve's line.
-const TUBE_SIDES: u32 = 12;
+pub(super) const TUBE_SIDES: u32 = 12;
 /// Radius of the tube of a nerve whose cross-section is not registered,
 /// metres. A drawing width, said to be one wherever the nerve is described.
 const UNMEASURED_NERVE_RADIUS: f64 = 0.001;
@@ -259,6 +259,15 @@ fn nerve_id(line: &str) -> String {
     format!("{line}_nerve")
 }
 
+/// Where a nerve of the shoulder leaves the plexus.
+#[derive(Clone, Debug)]
+pub struct Leaving {
+    /// The place, in words.
+    pub from: String,
+    /// The id of the nerve whose line is drawn through it.
+    pub line: Option<String>,
+}
+
 /// One piece of the arm.
 #[derive(Clone, Debug)]
 pub struct Structure {
@@ -281,6 +290,9 @@ pub struct Structure {
     pub supply: Option<Supply>,
     /// The id of the nerve it branches from, for a nerve's branch.
     pub parent: Option<String>,
+    /// Where it leaves the plexus, for a nerve that is no branch of another
+    /// one shown.
+    pub leaves: Option<Leaving>,
     /// Where it brings feeling from, for a nerve's branch.
     pub feels: Option<String>,
     /// Whether it is known to run under the deep fascia all its way, so that
@@ -291,6 +303,14 @@ pub struct Structure {
 }
 
 impl Structure {
+    /// Whether the nerve `id` is one of those that drive this muscle.
+    pub fn driven_by(&self, id: &str) -> bool {
+        let nerves = self.supply.iter().flat_map(|supply| &supply.nerves);
+        nerves
+            .filter_map(|nerve| nerve.line.as_deref())
+            .any(|line| nerve_id(line) == id)
+    }
+
     /// The volume its surface encloses, cubic metres; `None` for a surface
     /// that is not closed.
     pub fn volume(&self) -> Option<f64> {
@@ -335,12 +355,15 @@ struct Index {
     branches: Vec<Branch>,
 }
 
-/// A branch of `models/arm/nerves/branches.json`.
+/// A nerve of `branches.json` or `shoulder-nerves.json` in
+/// `models/arm/nerves`.
 #[derive(Deserialize)]
 struct Branch {
     id: String,
     name: String,
     parent: Option<String>,
+    leaves: Option<String>,
+    from: Option<String>,
     feels: Option<String>,
     deep: bool,
     diameter_mm: Option<f64>,
@@ -474,6 +497,7 @@ impl Structure {
             units: Vec::new(),
             supply: None,
             parent: None,
+            leaves: None,
             feels: None,
             deep: false,
             provenance: Vec::new(),
@@ -1169,6 +1193,10 @@ impl Catalogue {
                 tube(&course, radius),
             );
             structure.parent = branch.parent.as_deref().map(nerve_id);
+            structure.leaves = branch.from.clone().map(|from| Leaving {
+                from,
+                line: branch.leaves.as_deref().map(nerve_id),
+            });
             structure.feels.clone_from(&branch.feels);
             structure.deep = branch.deep;
             structure.provenance.clone_from(&branch.provenance);
@@ -1180,6 +1208,14 @@ impl Catalogue {
     pub fn trunk(&self, index: usize) -> Option<usize> {
         let id = self.structures.get(index)?.parent.as_ref()?;
         self.structures.iter().position(|s| &s.id == id)
+    }
+
+    /// The nerve whose line is drawn through the place another leaves the
+    /// plexus from. It is no trunk: what the one drives, the other does not.
+    pub fn leaves(&self, index: usize) -> Option<usize> {
+        let leaving = self.structures.get(index)?.leaves.as_ref()?;
+        let line = leaving.line.as_ref()?;
+        self.structures.iter().position(|s| &s.id == line)
     }
 
     /// The branches a nerve gives off, in the catalogue's order.

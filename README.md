@@ -5,7 +5,7 @@ Kenoma is a simulation of the human arm in which nothing is posed by hand. Muscl
 It comes in three forms that run the same Rust code:
 
 - **A book** that builds the simulator from first principles, starting with what a vector is. Each chapter ends in a live laboratory that runs in the browser.
-- **A desktop application** that shows the same laboratories in a native window, and a dissection view in which the arm can be taken apart: 181 structures, from the skin to the bones, to remove, fade, pull out, peel, spread and cut open, with its joints moved as the model moves them, and each with what the model knows of it and the studies that is from.
+- **A desktop application** that shows the same laboratories in a native window, and a dissection view in which the arm can be taken apart: 223 structures, from the skin to the bones, to remove, fade, pull out, peel, spread and cut open, with its joints moved as the model moves them, and each with what the model knows of it and the studies that is from.
 - **A library** (`crates/biomech`) that reads no files and opens no windows, for use in other programs.
 
 Every parameter comes from a published source or from the anatomy atlas the model is built on, and every result that can be compared with a measurement is compared with it, in a test.

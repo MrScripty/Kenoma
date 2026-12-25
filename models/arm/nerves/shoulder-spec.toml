@@ -1,0 +1,205 @@
+# The nerves of the shoulder's muscles: courses for the dissection view.
+#
+# `tools/meshes/shoulder_nerves.py` reads this file and writes
+# `shoulder-nerves.json`. The arm's tissue volume stops short of the chest
+# wall and the back, so these are laid through a grid of the atlas's own
+# surfaces (bones closed, muscles dear, the gaps between them cheap), between
+# the places given here. No calculation reads the result.
+#
+# `text` is how Gray (1918) describes the course, `page` where. A measured
+# place is `[nerve.measured.NAME]`: `mm` and `sd` as printed, `use` = "place"
+# when the course is laid through it, "check" when it is only compared with
+# the course afterwards.
+#
+# These nerves leave the plexus, not one of the nerves the model names, so
+# none has a `parent`. `leaves` is only the line of `nerves.json` that is
+# drawn through the place the nerve comes from, and `from` that place.
+
+[[nerve]]
+id = "suprascapular"
+name = "Suprascapular nerve"
+leaves = "axillary"
+from = "the upper trunk, which the axillary nerve's line passes through"
+page = 932
+text = "It runs lateralward beneath the Trapezius and the Omohyoideus, and enters the supraspinatous fossa through the suprascapular notch, below, the superior transverse scapular ligament; it then passes beneath the Supraspinatus, and curves around the lateral border of the spine of the scapula to the infraspinatous fossa."
+judged = "It is drawn to a third of the way into infraspinatus from the spinoglenoid notch, where it breaks up into branches."
+[nerve.measured.notch_to_supraglenoid_tubercle]
+mm = 29.0
+sd = 5.0
+use = "check"
+source = "duru2026"
+note = "from the supraglenoid tubercle to the nerve at the suprascapular notch, 20 embalmed shoulders of 5 women and 5 men"
+[nerve.measured.spinoglenoid_to_rim]
+mm = 19.0
+sd = 6.0
+use = "place"
+source = "duru2026"
+note = "from the middle of the glenoid's back rim to the nerve at the spinoglenoid notch"
+
+[[nerve]]
+id = "upper_subscapular"
+name = "Upper subscapular nerve"
+leaves = "radial"
+from = "the posterior cord"
+page = 933
+text = "The upper subscapular, the smaller enters the upper part of the Subscapularis."
+judged = "Where on the upper part it enters is chosen: a fifth of the way down the muscle's front, half way across."
+[nerve.measured.length]
+mm = 51.4
+sd = 12.8
+use = "check"
+source = "sager2019"
+note = "its length from the posterior cord to the muscle, 20 fresh-frozen shoulders of 9 men and 1 woman"
+
+[[nerve]]
+id = "lower_subscapular"
+name = "Lower subscapular nerve"
+leaves = "radial"
+from = "the posterior cord, near its end"
+page = 934
+text = "The lower subscapular supplies the lower part of the Subscapularis, and ends in the Teres major."
+judged = "How far down the muscle it enters is chosen: two fifths of the way. How far across follows from its length. The branch to subscapularis and the one to teres major are drawn as one line, so it turns back on itself where they part."
+[nerve.measured.length]
+mm = 50.5
+sd = 14.0
+use = "place"
+source = "sager2019"
+note = "its length from the posterior cord to subscapularis, 20 fresh-frozen shoulders of 9 men and 1 woman"
+
+[[nerve]]
+id = "lateral_pectoral"
+name = "Lateral pectoral nerve"
+called = "lateral anterior thoracic"
+leaves = "musculocutaneous"
+from = "the lateral cord, which the musculocutaneous nerve's line passes through"
+page = 933
+text = "It passes across the axillary artery and vein, pierces the coracoclavicular fascia, and is distributed to the deep surface of the Pectoralis major."
+[nerve.measured.clavicular_below_clavicle]
+mm = 27.7
+sd = 8.2
+use = "place"
+source = "haladaj2019"
+note = "where it enters the clavicular part, below the clavicle's lower edge, 80 muscles of 22 men and 18 women"
+[nerve.measured.clavicular_from_sternum]
+mm = 83.2
+sd = 18.4
+use = "place"
+source = "haladaj2019"
+note = "and from the parasternal line"
+[nerve.measured.sternocostal_below_clavicle]
+mm = 70.9
+sd = 11.8
+use = "place"
+source = "haladaj2019"
+note = "where it enters the sternocostal part, below the clavicle's lower edge"
+[nerve.measured.sternocostal_from_sternum]
+mm = 103.6
+sd = 12.9
+use = "place"
+source = "haladaj2019"
+note = "and from the parasternal line"
+
+[[nerve]]
+id = "medial_pectoral"
+name = "Medial pectoral nerve"
+called = "medial anterior thoracic"
+leaves = "ulnar"
+from = "the medial cord, which the ulnar nerve's line passes through"
+page = 933
+text = "It then enters the deep surface of the Pectoralis minor, where it divides into a number of branches, which supply the muscle. Two or three branches pierce the muscle and end in the Pectoralis major."
+[nerve.measured.sternocostal_below_clavicle]
+mm = 108.3
+sd = 12.3
+use = "place"
+source = "haladaj2019"
+note = "where it enters the sternocostal part of pectoralis major, below the clavicle's lower edge, 80 muscles of 22 men and 18 women"
+[nerve.measured.sternocostal_from_sternum]
+mm = 106.4
+sd = 10.4
+use = "place"
+source = "haladaj2019"
+note = "and from the parasternal line"
+
+[[nerve]]
+id = "long_thoracic"
+name = "Long thoracic nerve"
+leaves = "axillary"
+from = "the fifth, sixth and seventh cervical nerves; only the root from the fifth is drawn"
+page = 933
+text = "The nerve descends behind the brachial plexus and the axillary vessels, resting on the outer surface of the Serratus anterior. It extends along the side of the thorax to the lower border of that muscle."
+judged = "Below the annotated point it is taken straight down the muscle's outer surface. It ends at the sixth rib, as in 10 of 20 sides (`khadanovich2026`)."
+annotated = ["Right long thoracic nerve/where origins merge", "Right long thoracic nerve/Point on serratus anterior"]
+[nerve.measured.width]
+mm = 2.9
+sd = 0.9
+use = "thickness"
+source = "khadanovich2026"
+note = "its width at the third rib, 20 sides"
+
+[[nerve]]
+id = "subclavian"
+name = "Nerve to subclavius"
+leaves = "axillary"
+from = "the upper trunk, which the axillary nerve's line passes through"
+page = 933
+text = "It descends to the muscle in front of the third part of the subclavian artery and the lower trunk of the plexus."
+annotated = ["Right subclavian nerve/right superior trunk", "Right subclavian nerve/accessory phrenic nerve starts"]
+judged = "The point annotated for its start lies 11 mm from the upper trunk's own points, so it is drawn from the trunk through that point."
+
+[[nerve]]
+id = "dorsal_scapular"
+name = "Dorsal scapular nerve"
+leaves = "axillary"
+from = "the fifth cervical nerve"
+page = 932
+text = "It arises from the fifth cervical, pierces the Scalenus medius, passes beneath the Levator scapulae, to which it occasionally gives a twig, and ends in the Rhomboidei."
+[nerve.measured.at_superior_angle]
+mm = 13.1
+sd = 9.8
+use = "place"
+source = "celikgun2025"
+note = "from the superior angle of the scapula to the nerve where it reaches the front of levator scapulae, 26 sides (4 of women)"
+[nerve.measured.at_rhomboid_minor]
+mm = 4.5
+sd = 9.9
+use = "place"
+source = "celikgun2025"
+note = "medial to the scapula's border where it reaches the front of rhomboid minor, 26 sides"
+[nerve.measured.at_spine]
+mm = 9.1
+sd = 10.3
+use = "place"
+source = "celikgun2025"
+note = "medial to the border at the level of the scapular spine, 18 sides"
+[nerve.measured.at_end]
+mm = 9.4
+sd = 10.9
+use = "place"
+source = "celikgun2025"
+note = "medial to the border where it ends in the muscle, 26 sides"
+[nerve.measured.end_below_rhomboid_minor]
+mm = 32.5
+sd = 20.2
+use = "place"
+source = "celikgun2025"
+note = "and that far below the upper edge of rhomboid minor"
+
+[[nerve]]
+id = "accessory"
+name = "Accessory nerve (in the shoulder)"
+from = "the brain stem and the upper neck; drawn only from the front edge of trapezius on"
+page = 914
+text = "It courses obliquely across the posterior triangle of the neck, to end in the deep surface of the Trapezius."
+judged = "Below the scapular spine it is taken down the muscle's deep surface at the same distance from the scapula. It ends half way down the ascending part."
+[nerve.measured.above_clavicle]
+mm = 49.8
+sd = 5.9
+use = "place"
+source = "lu2002"
+note = "above the clavicle where it reaches the front edge of trapezius (abstract)"
+[nerve.measured.from_spine]
+mm = 20.4
+sd = 2.3
+use = "place"
+source = "hachem2026"
+note = "from the scapular spine's inner end towards the backbone, 10 shoulders of 5 fresh-frozen donors in the paper's table, shoulder blade at rest"

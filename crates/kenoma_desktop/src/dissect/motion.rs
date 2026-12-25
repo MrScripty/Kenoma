@@ -33,7 +33,7 @@ use biomech_arm::{Arm, Girdle};
 use glam::{Quat, Vec3, Vec4};
 use nalgebra::{DVector, Rotation3, UnitQuaternion, Vector3};
 
-use super::catalogue::{levers, CatalogueError, Lever, Region, Structure, System};
+use super::catalogue::{levers, CatalogueError, Lever, Region, Structure, System, TUBE_SIDES};
 use super::drape::Drape;
 use super::near::Near;
 
@@ -48,6 +48,10 @@ const NODE_SPREAD: f32 = 0.006;
 /// The same for vessels and nerves: wider than they are, so that all sides
 /// of one go the same way.
 const CORD_SPREAD: f32 = 0.014;
+/// Over what length a nerve of the shoulder passes from the plexus it leaves
+/// to its own muscles and the bones, and from those to the muscle it ends in,
+/// metres.
+const LEAVING: f32 = 0.030;
 /// A share this small of the largest is none.
 const LEAST_SHARE: f32 = 0.05;
 /// Distance from a bone within which a point is as good as on it, metres.
@@ -708,6 +712,31 @@ impl Motion {
         Ok(motion)
     }
 
+    /// The nodes that a nerve of the shoulder keeps to: those on the muscles
+    /// it drives and on the bones; and of them those on the muscle it ends
+    /// in. The muscles it only passes slide over it, as latissimus dorsi does
+    /// over the long thoracic nerve.
+    fn own_nodes(&self, structures: &[Structure], nerve: usize) -> Option<[Vec<u32>; 2]> {
+        let nerve = &structures[nerve];
+        nerve.leaves.as_ref()?;
+        let end = nerve.positions.last().copied().map(Vec3::from)?;
+        let on = |node: &Node| &structures[node.structure as usize];
+        let away = |node: &Node| {
+            let at = Vec3::from(on(node).positions[node.point as usize]);
+            at.distance_squared(end)
+        };
+        let driven = self.nodes.iter().filter(|n| on(n).driven_by(&nerve.id));
+        let last = driven.min_by(|a, b| away(a).total_cmp(&away(b)))?;
+        let numbers = |keep: &dyn Fn(&Node) -> bool| -> Vec<u32> {
+            let nodes = self.nodes.iter().zip(0..);
+            nodes.filter(|(n, _)| keep(n)).map(|(_, k)| k).collect()
+        };
+        Some([
+            numbers(&|n| on(n).system == System::Bone || on(n).driven_by(&nerve.id)),
+            numbers(&|n| n.structure == last.structure),
+        ])
+    }
+
     /// Finds the nodes under every point of the coverings, vessels and
     /// nerves.
     fn lie_on_nodes(&mut self, structures: &[Structure]) {
@@ -724,16 +753,59 @@ impl Motion {
                 _ => CORD_SPREAD,
             };
             let reach = -2.0 * spread * spread * LEAST_SHARE.ln();
-            let mut shares = Shares::default();
-            let mut found = Vec::new();
-            for point in &structures[index].positions {
-                let point = Vec3::from_array(*point);
-                let nearest = near.nearest(point).map_or(0.0, |n| n.1);
-                found.clear();
-                near.within(point, nearest + reach, |node, square| {
+            // The places of `among` near a point, their shares adding up to
+            // `whole`.
+            let find = |among: &Near, point: Vec3, whole: f32, found: &mut Vec<(u32, f32)>| {
+                let first = found.len();
+                let nearest = among.nearest(point).map_or(0.0, |n| n.1);
+                among.within(point, nearest + reach, |node, square| {
                     found.push((node, share(square - nearest, spread)));
                 });
-                shares.push(&found);
+                let sum: f32 = found[first..].iter().map(|f| f.1).sum();
+                for (_, share) in &mut found[first..] {
+                    *share *= whole / sum;
+                }
+            };
+            let own = self.own_nodes(structures, index).map(|sets| {
+                sets.map(|numbers| {
+                    let places = numbers.iter().map(|k| place(&self.nodes[*k as usize]));
+                    (Near::new(places), numbers)
+                })
+            });
+            let positions = &structures[index].positions;
+            let start = positions.first().copied().map_or(Vec3::ZERO, Vec3::from);
+            let end = positions.last().copied().map_or(Vec3::ZERO, Vec3::from);
+            let mut shares = Shares::default();
+            let (mut found, mut more) = (Vec::new(), Vec::new());
+            // A nerve is a tube, and does not stretch across: every ring of
+            // it is carried whole, by what its middle lies on.
+            let ring = match structures[index].system {
+                System::Nerve => TUBE_SIDES as usize,
+                _ => 1,
+            };
+            for ring in positions.chunks(ring) {
+                let middle: Vec3 = ring.iter().map(|&p| Vec3::from(p)).sum();
+                let point = middle / ring.len() as f32;
+                found.clear();
+                let free = match &own {
+                    None => 1.0,
+                    Some(_) => fade(point.distance(start), 0.0, LEAVING),
+                };
+                if free > 0.0 {
+                    find(&near, point, free, &mut found);
+                }
+                let tied = (1.0 - free) * fade(point.distance(end), 0.0, LEAVING);
+                let wholes = [1.0 - free - tied, tied];
+                for ((among, numbers), whole) in own.iter().flatten().zip(wholes) {
+                    if whole > 0.0 {
+                        more.clear();
+                        find(among, point, whole, &mut more);
+                        found.extend(more.iter().map(|(k, w)| (numbers[*k as usize], *w)));
+                    }
+                }
+                for _ in ring {
+                    shares.push(&found);
+                }
             }
             Some(shares)
         });

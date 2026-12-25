@@ -171,6 +171,25 @@ So the start, the layer and the landmarks of a branch rest on sources, and the e
 
 **Checked.** Every branch starts within 3.6 mm of the nerve it leaves, and none runs through a bone.
 
+### The nerves of the shoulder's own muscles
+
+Nine more nerves leave the plexus before it becomes the nerves of the arm, or, for the accessory nerve, come from the head and neck. They drive the muscles that hold and move the shoulder blade and turn the upper arm. The view draws them too, laid in the same way, but through the spaces between the atlas's bones and muscles, because the tissue volume stops short of the chest wall and the back. The described course is [Gray 1918](../appendix/sources.md#gray1918)'s (pages 914 and 931–934). A measurement marked "used" is where the course was placed, so its agreement proves nothing; one marked "compared" was left out of the drawing and is a test of it.
+
+| Nerve | Muscles | Measured | In the view | |
+|---|---|---|---|---|
+| Suprascapular | supraspinatus, infraspinatus | 19 ± 6 mm behind the socket's rim, 20 shoulders ([Duru et al. 2026](../appendix/sources.md#duru2026)) | 19.3 mm | used |
+| | | 29 ± 5 mm from the top of the socket at the notch in the blade's upper edge (same study) | 38.1 mm | **compared: 1.8 standard deviations too far** |
+| Upper subscapular | subscapularis | 51.4 ± 12.8 mm long, 20 shoulders ([Sager et al. 2019](../appendix/sources.md#sager2019)) | 39.3 mm | compared: 0.9 standard deviations short |
+| Lower subscapular | subscapularis, teres major | 50.5 ± 14.0 mm to subscapularis (same study) | 57.8 mm | used |
+| Lateral pectoral | pectoralis major | enters 27.7 ± 8.2 and 70.9 ± 11.8 mm below the collar bone, 80 muscles ([Haładaj et al. 2019](../appendix/sources.md#haladaj2019)) | 27.8 and 70.7 mm | used |
+| Medial pectoral | pectoralis major and minor | enters 108.3 ± 12.3 mm below the collar bone (same study) | 107.9 mm | used |
+| Long thoracic | serratus anterior | ends at the sixth rib in 10 of 20 sides; 2.9 ± 0.9 mm wide ([Khadanovich et al. 2026](../appendix/sources.md#khadanovich2026)) | ends there; drawn 2.9 mm | used |
+| Nerve to subclavius | subclavius | nothing found | | |
+| Dorsal scapular | the rhomboids, levator scapulae | 13.1 ± 9.8 mm from the blade's upper corner, 26 sides ([Celikgun et al. 2025](../appendix/sources.md#celikgun2025)) | 13.1 mm | used |
+| Accessory | trapezius | 49.8 ± 5.9 mm above the collar bone ([Lu et al. 2002, abstract](../appendix/sources.md#lu2002)); 20.4 ± 2.3 mm from the inner end of the blade's spine ([Hachem et al. 2026](../appendix/sources.md#hachem2026)) | 49.8 and 20.3 mm | used |
+
+So two of these measurements test the drawing, and it passes one comfortably and is near the edge of the other. The notch is taken at the lowest point of the blade's upper edge, and the atlas's blade shows only a shallow dip there. Most of the donors in the subscapular and dorsal scapular studies were men (9 of 10 and 11 of 13).
+
 ## The bed in the tissue arm (28 November 2026)
 
 **What a bed grips against.** A bed holds a nerve against something: its **ground**. In every comparison above the motion is set on the bones alone, so the rings and the bed are carried by the bones. In the [tissue arm](whole-arm-3d.md) the muscles round a nerve change shape, and some of them slide centimetres along the humerus. Where a point of the nerve's bed is carried by tissue, the ground there moves with the tissue. How far it has moved along the nerve, measured from where the bones alone would carry it, is that point's **ground offset**.
@@ -199,7 +218,7 @@ The septa count as the bones, and this is derived from how the model is built, n
 
 ## What this model leaves out
 
-- **The nerves of the shoulder blade's muscles** (accessory, suprascapular, subscapular, pectoral, long thoracic, dorsal scapular), and most of the branches from each nerve into its muscles: named in the dissection view, not drawn.
+- **The nerves of the shoulder's own muscles** (accessory, suprascapular, subscapular, pectoral, long thoracic, dorsal scapular and the nerve to subclavius) as lines that slide and stretch: they are drawn in the dissection view only. The thoracodorsal nerve is not drawn, because the atlas has no surface for latissimus dorsi; nor are most of the branches from each nerve into its muscles.
 - **The wavy course** that lets a living nerve take up much of a change of path without sliding.
 - **Branches as tethers.** A **tether** is anything that ties a sliding nerve to one place. A nerve's branches to muscles may hold it at their origins; their stiffness has not been measured, so the bed is the same everywhere.
 - **The plexus's own bed.** The lines run straight through the neck and armpit, tied at the roots, so raising the arm stretches them in a way nothing measured checks.
