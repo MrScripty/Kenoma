@@ -504,7 +504,18 @@ fn with_triceps_at(angle: f64, norm: f64) -> Result<ArmDefinition, Box<dyn Error
             .ok_or(format!("no {name}"))?;
         let (l0, alpha) = (muscle.optimal_fibre_length, muscle.pennation);
         let along = |n: f64| ((n * l0).powi(2) - (l0 * alpha.sin()).powi(2)).sqrt();
-        muscle.tendon_slack_length += path_change - (along(norm) - along(BUILT_TRICEPS));
+        let change = path_change - (along(norm) - along(BUILT_TRICEPS));
+        muscle.tendon_slack_length += change;
+        // The long head's length is set a second time for the moving girdle
+        // (missed until issue I59).
+        for tendon in definition
+            .girdle
+            .iter_mut()
+            .flat_map(|girdle| girdle.tendon_slack_lengths.iter_mut())
+            .filter(|tendon| tendon.muscle == name)
+        {
+            tendon.tendon_slack_length += change;
+        }
     }
     Ok(definition)
 }
@@ -530,6 +541,9 @@ fn passive_balance_fragility_survey() -> TestResult {
         ("'extended' = 20°", 20.0, BUILT_TRICEPS),
         ("n - 1 SE", 10.0, BUILT_TRICEPS - se),
         ("n + 1 SE", 10.0, BUILT_TRICEPS + se),
+        // Murray's three arms frozen bent, which could not be straightened:
+        // 2.40 µm / 2.7 µm at about 90° (issue I59).
+        ("the bent arms: 0.889 at 90°", 90.0, 0.889),
     ] {
         let model = elbow_of(
             with_triceps_at(angle, norm)?,
@@ -537,7 +551,7 @@ fn passive_balance_fragility_survey() -> TestResult {
             RelaxedMuscles::Passive,
             Tendon::Rigid,
         )?;
-        let (rest, stiffness) = rest_and_stiffness(&model, CHEN)?;
+        let (rest, stiffness) = rest_and_stiffness(&model, HORIZONTAL)?;
         let points = curve(&model, CHEN)?;
         let beyond: Vec<String> = [5.0, 10.0, 15.0]
             .iter()

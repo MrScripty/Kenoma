@@ -1,0 +1,22 @@
+# Issue I59 (2026-12-24): the triceps's operating length and its part at the shoulder
+# (docs/plans/accurate-arm-baseline/reports/triceps-length-i59.md). Format: see reference/sources/README.md.
+
+[kholinne2018triceps]
+citation = "Kholinne E, Zulkarnain RF, Sun YC, Lim S, Chun JM, Jeon IH (2018). The different role of each head of the triceps brachii muscle in elbow extension. Acta Orthopaedica et Traumatologica Turcica 52(3):201-205."
+doi = "10.1016/j.aott.2018.02.005"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC6136322/"
+read = "full"
+verified = "2026-12-24"
+licence = "CC BY-NC-ND 4.0"
+licence_class = "non-commercial"
+notes = "Read by a helper; Fig. 3 was not read. 10 healthy adults (8 M, 2 F, 23-45 y, mean 29.2). Surface EMG of the three heads during paced elbow extension, not a maximal effort, no load stated, at 0, 45, 90, 135 and 180 degrees of shoulder elevation; the muscle forces are OpenSim's, not measured. At 0 degrees the long head's activation was above the others'; at 90 the medial head's was. The text prints F and p values only: no amplitude, and no statement of what the EMG was normalised to. No value taken."
+
+[landin2018]
+citation = "Landin D, Thompson M, Jackson M (2018). Functions of the triceps brachii in humans: a review. Journal of Clinical Medicine Research 10(4):290-293."
+doi = "10.14740/jocmr3340w"
+url = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5827912/"
+read = "full"
+verified = "2026-12-24"
+licence = "not recorded"
+licence_class = "unknown"
+notes = "Read by a helper. A review; its Table 1 reprints the shoulder extension moments of Landin and Thompson 2011 (J Electromyogr Kinesiol 21(1):161-165, doi 10.1016/j.jelekin.2010.09.005; 18 subjects, abstract only seen), the whole triceps stimulated through the skin in the scapular plane, passive moment included: with the elbow at 60 degrees 2.12, 9.58, 14.25 and 12.47 N m at 0, 40, 80 and 120 degrees of shoulder elevation. Not compared with the model: the passive part is not given apart, nor whether the spreads are SD or SE."
