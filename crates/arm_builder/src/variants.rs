@@ -371,7 +371,7 @@ pub fn build(atlas: &Atlas, root: &Path, arm_directory: &Path) -> Result<(), Bui
             }
             definition.muscles.extend(extras.line_muscles);
         }
-        let arm = Arm::assemble(definition.clone(), Tendon::Rigid)?;
+        let arm = Arm::assemble_as_drawn(definition.clone(), Tendon::Rigid)?;
         let mut json = serde_json::to_string_pretty(&definition).map_err(BuildError::Serialize)?;
         json.push('\n');
         let report = format!(

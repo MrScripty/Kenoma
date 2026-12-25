@@ -117,7 +117,9 @@ fn it_slides_in_its_groove_as_measured_in_flexion() -> TestResult {
 fn it_passes_over_the_top_of_the_humeral_head() -> TestResult {
     let arm = Arm::atlas(Tendon::Rigid)?;
     let muscle = arm.muscle(MUSCLE).ok_or("no long head of biceps")?;
-    // The head turns about its centre, which stays where the atlas has it.
+    // The head turns about its centre, which the shoulder blade carries.
+    let q = pose(&arm, &[])?;
+    let humerus = arm.body("humerus").ok_or("no humerus")?;
     let centre = arm
         .definition
         .landmarks
@@ -125,9 +127,10 @@ fn it_passes_over_the_top_of_the_humeral_head() -> TestResult {
         .find(|l| l.name == "shoulder_centre")
         .map(|l| Vector3::from(l.at))
         .ok_or("no centre of the shoulder")?;
+    let centre = arm.carried(humerus, &centre, &arm.model.skeleton().kinematics(&q)?)?;
     let state = arm.model.muscles()[muscle]
         .path
-        .state(arm.model.skeleton(), &pose(&arm, &[])?)?;
+        .state(arm.model.skeleton(), &q)?;
     let near: Vec<_> = state
         .points
         .iter()

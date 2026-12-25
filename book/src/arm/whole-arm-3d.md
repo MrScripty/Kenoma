@@ -126,7 +126,7 @@ What the arm is when nothing is changed:
 | The forearm's other muscles | extensor carpi radialis brevis as a body, held by a tendon of origin; 21 line muscles beside the bodies | each forearm muscle as a line |
 | The hand | fingers held closed on the handle | the weight welded to the hand |
 | The wrist in the controller | balanced by the muscles that cross it | carried by the held joint |
-| Shoulder blade and collar bone | fixed to the trunk | moving with the arm by the measured rhythm ([The moving shoulder girdle](shoulder-girdle.md)) |
+| Shoulder blade and collar bone | held as the atlas draws them, because this arm's shoulder is held | moving with the arm by the measured rhythm, the line model's default since 23 December 2026 ([The moving shoulder girdle](shoulder-girdle.md)) |
 | Tissue physics | weight, inertia, relaxing muscle and tendon | without them |
 | Line model's elbow muscles | measured shares (young adults) | the shares of older men |
 

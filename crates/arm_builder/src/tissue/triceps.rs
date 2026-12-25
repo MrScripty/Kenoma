@@ -747,7 +747,7 @@ pub fn articularis_line(
     };
     let mut probe = arm.clone();
     probe.muscles.push(line.clone());
-    let assembled = biomech_arm::Arm::assemble(probe, biomech::model::Tendon::Rigid)
+    let assembled = biomech_arm::Arm::assemble_as_drawn(probe, biomech::model::Tendon::Rigid)
         .map_err(|error| fail(error.to_string()))?;
     let index = assembled
         .muscle(&spec.name)

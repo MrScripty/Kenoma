@@ -423,7 +423,7 @@ fn place_bones(
 ) -> Result<(Vec<BoneTrack>, Option<Vec<Vec3>>), ReplayError> {
     let model =
         |what: &str, error: &dyn std::fmt::Display| ReplayError::Model(format!("{what}: {error}"));
-    let atlas = Arm::atlas(Tendon::Rigid).map_err(|e| model("the atlas arm", &e))?;
+    let atlas = Arm::atlas_as_drawn(Tendon::Rigid).map_err(|e| model("the atlas arm", &e))?;
     if atlas.definition.name != tissue.arm {
         return Err(ReplayError::NotThisModel(format!(
             "the tissue definition is of `{}`, the arm this build carries is `{}`",
@@ -443,7 +443,7 @@ fn place_bones(
         .map(|c| c.name.as_str())
         .filter(|name| !coordinates.iter().any(|c| c == name))
         .collect();
-    let arm = Arm::assemble(atlas.definition.clone().holding(&held), Tendon::Rigid)
+    let arm = Arm::assemble_as_drawn(atlas.definition.clone().holding(&held), Tendon::Rigid)
         .map_err(|e| model("the arm with the unrecorded joints held", &e))?;
     // The order of the moving arm's coordinates, in terms of the recording's.
     let order: Vec<usize> = arm

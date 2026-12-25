@@ -194,17 +194,19 @@ pub(super) struct Bones {
     extremes: Vec<Vec<Vector3<f64>>>,
 }
 
-/// The corners of a surface that lie furthest out in each of 26 directions:
-/// along the three axes, the six diagonals of a square face and the four of a
-/// cube, both ways. Every corner of the surface lies within a few per cent of
-/// its size of the solid these mark out, however the surface is turned, and
-/// they are few enough to carry with the bone in every frame.
+/// The corners of a surface that lie furthest out in each of 98 directions:
+/// from the middle of a cube to a grid of five by five points on each of its
+/// faces. Every corner of the surface lies within a few hundredths of its
+/// size of the solid these mark out, however the surface is turned, and they
+/// are few enough to carry with the bone in every frame. (The 26 directions
+/// of a grid of three by three fell 6 mm short of the shoulder blade's edge
+/// once it turned with the arm.)
 fn outermost(asset: &MeshAsset) -> Vec<Vector3<f64>> {
     let mut directions = Vec::new();
-    for x in -1..=1 {
-        for y in -1..=1 {
-            for z in -1..=1 {
-                if (x, y, z) != (0, 0, 0) {
+    for x in -2..=2_i32 {
+        for y in -2..=2_i32 {
+            for z in -2..=2_i32 {
+                if x.abs().max(y.abs()).max(z.abs()) == 2 {
                     directions.push(Vector3::new(f64::from(x), f64::from(y), f64::from(z)));
                 }
             }
@@ -405,10 +407,16 @@ mod tests {
         let (low, high) = extent("FJ3391").ok_or(LabError::Model("no ulna".into()))?;
         assert!(high.y > 0.0 && high.y < 0.03);
         assert!((high - low).norm() > 0.24 && (high - low).norm() < 0.30);
-        // The thorax carries the scapula and clavicle in world coordinates:
-        // shoulder height in the atlas is about 1.3 m.
+        // The scapula is given relative to the acromioclavicular joint it
+        // turns about, near its top: shoulder height in the atlas is about
+        // 1.3 m.
+        let turns_about = arm
+            .body("scapula")
+            .ok_or(LabError::Model("the scapula does not move".into()))?
+            .reference_origin;
         let (low, high) = extent("FJ3384").ok_or(LabError::Model("no scapula".into()))?;
-        assert!(low.y > 1.15 && high.y < 1.40);
+        assert!(low.y + turns_about.y > 1.15 && high.y + turns_about.y < 1.40);
+        assert!(high.y < 0.03 && low.y < -0.1);
         Ok(())
     }
 

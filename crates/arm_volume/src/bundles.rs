@@ -234,7 +234,7 @@ pub fn load(root: &Path, gap: &GapRule, levels: &ArmLevels) -> Result<Vec<Bundle
 /// The arm and its nerve lines (`models/arm/nerves/nerves.json` on the
 /// committed arm, both compiled into `biomech_arm`).
 fn nerve_lines() -> Result<(biomech_arm::Arm, biomech_arm::nerves::NerveSet), VolumeError> {
-    let arm = biomech_arm::Arm::atlas(biomech::model::Tendon::Rigid)
+    let arm = biomech_arm::Arm::atlas_as_drawn(biomech::model::Tendon::Rigid)
         .map_err(|error| VolumeError::Input(format!("the arm: {error}")))?;
     let set = biomech_arm::nerves::NerveSet::atlas(&arm)
         .map_err(|error| VolumeError::Input(format!("the nerve lines: {error}")))?;

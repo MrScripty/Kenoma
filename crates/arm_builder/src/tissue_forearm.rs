@@ -421,7 +421,7 @@ pub fn build(
         toml::from_str(&read(&arm_directory.join("tissue-interfaces.toml"))?)?;
     let committed = TissueDefinition::from_json(&read(&arm_directory.join("tissue.json"))?)
         .map_err(|error| BuildError::Spec(format!("tissue.json: {error}")))?;
-    let assembled = Arm::assemble(arm.clone(), Tendon::Rigid)
+    let assembled = Arm::assemble_as_drawn(arm.clone(), Tendon::Rigid)
         .map_err(|error| BuildError::Spec(format!("the arm for the staged bodies: {error}")))?;
     let reach = committed.contact_reach;
     let mut report = String::from(

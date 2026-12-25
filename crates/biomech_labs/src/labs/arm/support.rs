@@ -401,14 +401,16 @@ pub(super) fn region_with_label_column(
 /// `kinematics`: the attachments and the points the path is led through, but
 /// not the arcs it takes round its wrapping surfaces. A path is never far
 /// outside the space these points mark out, and finding them costs no search
-/// for the path's wrapped shape.
+/// for the path's wrapped shape. The exception is the shoulder's muscles,
+/// whose paths bend round the ribs or the head of the humerus and can bulge
+/// past those points: their wrapped shapes are found and counted.
 pub(super) fn muscle_points(
     arm: &Arm,
     kinematics: &Kinematics,
     drawn: impl Fn(usize) -> bool,
 ) -> Result<Vec<Vector3<f64>>, LabError> {
     let mut points = Vec::new();
-    for (index, muscle) in arm.definition.muscles.iter().enumerate() {
+    for (index, muscle) in arm.muscle_definitions.iter().enumerate() {
         if !drawn(index) {
             continue;
         }
@@ -432,6 +434,23 @@ pub(super) fn muscle_points(
                 arm.carried(body, &Vector3::from(found.at), kinematics)
                     .map_err(arm_error)?,
             );
+        }
+        let bulges = !muscle.wraps.is_empty()
+            && muscle
+                .points
+                .first()
+                .is_some_and(|from| ["thorax", "clavicle", "scapula"].contains(&&*from.body));
+        if let (true, Some(line)) = (bulges, arm.model.muscles().get(index)) {
+            // The path's points are the pose's alone; the coordinates only
+            // enter its moment arms, which are not read here. A path with no
+            // solution in this pose is not drawn either.
+            let unread = DVector::zeros(arm.coordinates.len());
+            if let Ok(shape) = line
+                .path
+                .state_in(arm.model.skeleton(), &unread, kinematics)
+            {
+                points.extend(shape.points);
+            }
         }
     }
     Ok(points)

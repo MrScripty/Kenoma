@@ -737,7 +737,7 @@ impl ArmDefinition {
                 "the digits or the lumped grasp have been added already",
             ));
         }
-        let before = Arm::assemble(self.clone(), Tendon::Rigid)?;
+        let before = Arm::assemble_as_drawn(self.clone(), Tendon::Rigid)?;
         let mut arm = self;
         // The digits leave the hand: the hand keeps the rest of the segment.
         let parts: Vec<&BodyDefinition> = hand.bodies.iter().collect();
@@ -835,7 +835,7 @@ impl ArmDefinition {
 
         // A part counted relative to the reference pose (an origin riding
         // on a tendon) adds nothing there.
-        let first = Arm::assemble(arm.clone(), Tendon::Rigid)?;
+        let first = Arm::assemble_as_drawn(arm.clone(), Tendon::Rigid)?;
         let q_first = first.reference_pose();
         let mut moved = false;
         for muscle in &mut arm.muscles {
@@ -855,7 +855,7 @@ impl ArmDefinition {
         // Each long tendon keeps its fibres' length in the reference pose:
         // its slack length takes up the change of path.
         let after = if moved {
-            Arm::assemble(arm.clone(), Tendon::Rigid)?
+            Arm::assemble_as_drawn(arm.clone(), Tendon::Rigid)?
         } else {
             first
         };

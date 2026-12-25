@@ -45,6 +45,12 @@ fn arm() -> Result<Arm, Box<dyn Error>> {
     Ok(Arm::atlas(Tendon::Rigid)?)
 }
 
+/// The arm for `mihata2025`'s specimens, whose shoulder blade was screwed to a
+/// plate and whose 60° of abduction is glenohumeral: the blade held still.
+fn specimen_arm() -> Result<Arm, Box<dyn Error>> {
+    Ok(Arm::atlas_as_drawn(Tendon::Rigid)?)
+}
+
 type Found<T> = Result<T, Box<dyn Error>>;
 
 /// One pose: the reference pose with the named coordinates set (degrees).
@@ -480,7 +486,7 @@ fn ulnar_strain_proximal_to_the_cubital_tunnel_with_elbow_flexion() -> TestResul
     // - the bead gauge: beads 1 cm apart laid on the nerve at 45° of elbow
     //   flexion with the forearm and wrist neutral (Methods), the last at the
     //   tunnel, then carried by the material through the series.
-    let arm = arm()?;
+    let arm = specimen_arm()?;
     let (specimen, struthers, tunnel) = mihata_specimen(&arm)?;
     let file = NerveFile::atlas()?;
     let cut = |at: &str| -> Found<NerveSet> {
@@ -777,7 +783,7 @@ fn ulnar_gliding_by_segment_with_wrist_motion_in_mihata_s_specimens() -> TestRes
     // (`ulnar_strain_with_wrist_extension_at_90_degrees_in_mihata_s_specimens`).
     // Printed: the elbow extended, supinated (1.4, 0.7, 0.4, 0.9, 0.8, 1.1
     // mm), and the elbow at 90°, pronated (1.4, 1.7, 1.8, 1.9, 2.9, 4.0 mm).
-    let arm = arm()?;
+    let arm = specimen_arm()?;
     let (specimen, _, _) = mihata_specimen(&arm)?;
     let beads = mihata_beads(&specimen, &arm)?;
     let series = |elbow: f64, forearm: (&'static str, f64)| -> Found<Vec<f64>> {
@@ -834,7 +840,7 @@ fn ulnar_gliding_by_segment_with_forearm_rotation_in_mihata_s_specimens() -> Tes
     // segments 1 → 6 glide 0.3 ± 0.1, 0.3 ± 0.1, 0.4 ± 0.1, 0.4 ± 0.1,
     // 0.3 ± 0.1 and 0.6 ± 0.2 mm (SEM) towards the tunnel. Printed first
     // (R42a: print, then assert), as T2's companion.
-    let arm = arm()?;
+    let arm = specimen_arm()?;
     let (specimen, _, _) = mihata_specimen(&arm)?;
     let beads = mihata_beads(&specimen, &arm)?;
     let at = |forearm: (&'static str, f64)| {
@@ -917,7 +923,7 @@ fn ulnar_strain_with_wrist_extension_at_90_degrees_in_mihata_s_specimens() -> Te
     // with the model's range ends for full flexion and extension. It
     // replaces the print of rounds 1–4 (wrist ±60°, root tied, shoulder at
     // rest, bed intact: +0.09 %), which compared unlike conditions.
-    let arm = arm()?;
+    let arm = specimen_arm()?;
     let (specimen, _, _) = mihata_specimen(&arm)?;
     let at = |wrist: (&'static str, f64)| {
         [
@@ -948,7 +954,7 @@ fn ulnar_strain_with_forearm_pronation_at_90_degrees_in_mihata_s_specimens() -> 
     // −0.1 ± 0.2 % (SEM; SD 0.5). Like for like as Table 4, with the model's
     // range ends for full supination and pronation. Not run before this
     // round.
-    let arm = arm()?;
+    let arm = specimen_arm()?;
     let (specimen, _, _) = mihata_specimen(&arm)?;
     let at = |forearm: (&'static str, f64)| {
         [
@@ -1280,8 +1286,9 @@ fn stress_at(nerves: &NerveSet, line: &biomech_arm::nerves::LineState, at: f64) 
 fn a_frictionless_bed_is_round_1() -> TestResult {
     // With f = 0 the bed is round 1's frictionless rings, and the model
     // gives round 1's results (reports/nerves-round1.md section 3; a
-    // regression window on the model's own values).
-    let arm = arm()?;
+    // regression window on the model's own values), on round 1's arm, whose
+    // shoulder blade did not move.
+    let arm = Arm::atlas_as_drawn(Tendon::Rigid)?;
     let nerves = NerveSet::atlas(&arm)?.with_bed(Bed::FRICTIONLESS);
     let s = follow(
         &nerves,
@@ -1770,7 +1777,8 @@ fn the_nerves_on_the_committed_motions() -> TestResult {
     // and R18a section 5's claim that a one-way-coupled nerve is acceptable:
     // no line's moment about the elbow or the wrist exceeds 3 % of the
     // forearm's gravity moment.
-    let arm = arm()?;
+    // The motions were recorded on the arm as the atlas draws it.
+    let arm = Arm::atlas_as_drawn(Tendon::Rigid)?;
     let nerves = NerveSet::atlas(&arm)?;
     let gravity = gravity_moment(&arm)?;
     println!("gravity moment of forearm and hand, forearm horizontal: {gravity:.3} N·m");
@@ -1944,7 +1952,8 @@ fn the_bed_moves_with_the_tissue_on_the_recorded_curl() -> TestResult {
     // bone-carried bed of rounds 1 and 2. The measured comparisons
     // (tomazin2026, dilley2003, mihata2025, novak2012, ...) are set motions
     // with no tissue states, so they stay on the bones' frames.
-    let arm = arm()?;
+    // The motions were recorded on the arm as the atlas draws it.
+    let arm = Arm::atlas_as_drawn(Tendon::Rigid)?;
     let nerves = NerveSet::atlas(&arm)?;
     let recording = Recording::from_bytes(RECORDED_CURL)?;
     let tissue = TissueDefinition::atlas()?;

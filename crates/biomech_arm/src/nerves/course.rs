@@ -48,7 +48,8 @@ mod tests {
     #[test]
     fn a_course_runs_through_its_stations_and_round_its_cylinders(
     ) -> Result<(), Box<dyn std::error::Error>> {
-        let arm = Arm::atlas(Tendon::Rigid)?;
+        // The stations are marked on the bones as the atlas draws them.
+        let arm = Arm::atlas_as_drawn(Tendon::Rigid)?;
         let set = NerveSet::atlas(&arm)?;
         for name in ["median", "ulnar", "radial", "musculocutaneous"] {
             let course = set.reference_course(&arm, name).ok_or("no line")??;

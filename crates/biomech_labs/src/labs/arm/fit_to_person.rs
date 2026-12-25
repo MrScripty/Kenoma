@@ -5,7 +5,7 @@ use biomech::model::Tendon;
 use biomech_arm::Arm;
 use nalgebra::Vector3;
 
-use super::strength::strength;
+use super::strength::{strength, strength_at_the_ball_joint};
 use super::support::{
     arm_error, atlas_arm, bar, cite, label, measured_series, model_series, model_sources,
     plot_spec, pose, readout,
@@ -180,7 +180,13 @@ fn strengths(arm: &Arm) -> Result<[f64; 6], LabError> {
                 motion.coordinate
             ))
         })?;
-        let found = strength(arm, index, &q)?;
+        // The dynamometer held the arm, so at the shoulder the moment is the
+        // ball joint's, not the coordinate's, which the shoulder blade follows.
+        let found = if motion.coordinate.starts_with("shoulder") {
+            strength_at_the_ball_joint(arm, index, &q)?
+        } else {
+            strength(arm, index, &q)?
+        };
         *value = if motion.positive {
             found.positive
         } else {

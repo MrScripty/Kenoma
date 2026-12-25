@@ -41,8 +41,8 @@ use nalgebra::{DVector, Matrix3, Vector3};
 
 use crate::capsule::CapsuleLine;
 use crate::definition::{
-    GirdleBoneDefinition, GirdleDefinition, MuscleDefinition, PointDefinition, Surface,
-    WrapDefinition,
+    ArmDefinition, GirdleBoneDefinition, GirdleDefinition, MuscleDefinition, PointDefinition,
+    Surface, WrapDefinition,
 };
 use crate::{path_on, ArmError, Body, Coordinate};
 
@@ -88,15 +88,33 @@ pub fn capsule_lines(
 }
 
 /// How the arm's shoulder girdle is assembled.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Girdle {
     /// Collar bone and shoulder blade fixed to the thorax as drawn in the
-    /// atlas (the model as it was before the girdle was built).
-    #[default]
+    /// atlas: for work on the atlas's own shapes, and for arms whose
+    /// shoulder is held.
     Fixed,
     /// Collar bone and shoulder blade moved by the definition's rhythm from
     /// their measured resting posture.
     Rhythm,
+}
+
+impl Girdle {
+    /// How an arm is assembled unless asked otherwise: the girdle moves
+    /// (since 2026-12-24) wherever the arm has one and a shoulder for it to
+    /// follow. An arm whose shoulder is held in the atlas's pose keeps the
+    /// girdle there too.
+    pub fn of(definition: &ArmDefinition) -> Self {
+        let follows = |girdle: &GirdleDefinition| {
+            let mut joints = definition.bodies.iter().flat_map(|body| &body.joints);
+            joints.any(|joint| joint.coordinate == girdle.flexion)
+        };
+        if definition.girdle.as_ref().is_some_and(follows) {
+            Self::Rhythm
+        } else {
+            Self::Fixed
+        }
+    }
 }
 
 fn ry(a: f64) -> Matrix3<f64> {
@@ -595,18 +613,35 @@ pub(crate) fn girdle_skeleton(
             atlas: &girdle.scapula.atlas_angles,
         },
     );
-    bodies.push(Body {
-        name: "clavicle".into(),
-        link: clavicle,
-        reference_origin: sternoclavicular,
-        meshes: girdle.clavicle.meshes.clone(),
-    });
-    bodies.push(Body {
-        name: "scapula".into(),
-        link: scapula,
-        reference_origin: acromioclavicular,
-        meshes: girdle.scapula.meshes.clone(),
-    });
+    // The trunk no longer has the bones that now move on it.
+    for body in bodies.iter_mut() {
+        body.meshes.retain(|mesh| {
+            !girdle.clavicle.meshes.contains(mesh) && !girdle.scapula.meshes.contains(mesh)
+        });
+    }
+    // Listed just after the trunk, so that the bodies' meshes keep the model
+    // file's order.
+    let after = bodies
+        .iter()
+        .position(|body| body.name == "thorax")
+        .map_or(bodies.len(), |at| at + 1);
+    bodies.splice(
+        after..after,
+        [
+            Body {
+                name: "clavicle".into(),
+                link: clavicle,
+                reference_origin: sternoclavicular,
+                meshes: girdle.clavicle.meshes.clone(),
+            },
+            Body {
+                name: "scapula".into(),
+                link: scapula,
+                reference_origin: acromioclavicular,
+                meshes: girdle.scapula.meshes.clone(),
+            },
+        ],
+    );
     Ok(Multibody::new(&links, gravity)?.with_drives(drives)?)
 }
 

@@ -841,7 +841,7 @@ struct Rig {
 
 impl Rig {
     fn new(skeleton: &ArmDefinition) -> Result<Self, BuildError> {
-        let arm = Arm::assemble(skeleton.clone(), Tendon::Rigid)?;
+        let arm = Arm::assemble_as_drawn(skeleton.clone(), Tendon::Rigid)?;
         let mut chain: Vec<(String, Vec<usize>)> = skeleton
             .bodies
             .iter()
@@ -1512,7 +1512,7 @@ fn fan_parts(
             .muscles
             .push(dummy(format!("line {k}"), line, vec![wrap], Vec::new()));
     }
-    let arm = Arm::assemble(trial, Tendon::Rigid)?;
+    let arm = Arm::assemble_as_drawn(trial, Tendon::Rigid)?;
     let coordinate = |name: &str| arm.coordinate(name).ok_or_else(|| fail("no shoulder"));
     let (flexion, abduction) = (
         coordinate("shoulder_flexion")?,
@@ -2354,8 +2354,8 @@ pub fn build(
                                         .iter()
                                         .min_by(|a, b| from_axis(a).total_cmp(&from_axis(b)))
                                         .copied();
-                                    let from_surface =
-                                        CLEARANCE * nearest.map_or(f64::INFINITY, |p| from_axis(&p));
+                                    let from_surface = CLEARANCE
+                                        * nearest.map_or(f64::INFINITY, |p| from_axis(&p));
                                     // Own-mesh stage 4b: where the carried
                                     // centreline does not cross the joint line,
                                     // the bone's surface is taken towards its
@@ -2813,7 +2813,11 @@ pub fn build(
                                 across(&(on_axis - at), &about).norm()
                                     >= elbow_radius + cylinder.radius
                             };
-                            let mut end = if towards_elbow > 0.0 { reach.1 } else { -reach.0 };
+                            let mut end = if towards_elbow > 0.0 {
+                                reach.1
+                            } else {
+                                -reach.0
+                            };
                             while end > 0.0 && !clear(towards_elbow * end) {
                                 end -= 0.0005;
                             }
@@ -3030,7 +3034,7 @@ pub fn build(
         };
         let mut trial = skeleton.clone();
         trial.muscles = vec![definition.clone()];
-        let arm = Arm::assemble(trial, Tendon::Rigid)?;
+        let arm = Arm::assemble_as_drawn(trial, Tendon::Rigid)?;
         let (norm, operating_length, rule) =
             operating_length(muscle, operating, &arm, &rig, (&ends.0, &ends.1))?;
         let fibre = norm * fibres.optimal_fibre_length_m;

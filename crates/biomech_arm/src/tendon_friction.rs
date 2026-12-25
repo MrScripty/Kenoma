@@ -86,8 +86,7 @@ impl TendonFriction {
     /// of its path's wraps (zero when off).
     pub fn coefficients(&self, arm: &Arm, muscle: &str) -> Result<Vec<f64>, ArmError> {
         let definition = arm
-            .definition
-            .muscles
+            .muscle_definitions
             .iter()
             .find(|m| m.name == muscle)
             .ok_or_else(|| ArmError::UnknownMuscle(muscle.into()))?;

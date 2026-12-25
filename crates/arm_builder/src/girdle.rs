@@ -578,7 +578,7 @@ pub fn living_poses(
     let Some(girdle) = &spec.girdle else {
         return Ok(());
     };
-    let fixed = Arm::assemble(definition.clone(), Tendon::Rigid)?;
+    let fixed = Arm::assemble_as_drawn(definition.clone(), Tendon::Rigid)?;
     let moving = Arm::assemble_with(definition.clone(), Tendon::Rigid, Girdle::Rhythm)?;
     let raising: Vec<&str> = definition
         .bodies
@@ -1012,7 +1012,7 @@ pub fn build(
     // Tendon slack lengths set again with the girdle moving.
     let mut moving = definition.clone();
     moving.girdle = Some(definition_girdle.clone());
-    let fixed_arm = Arm::assemble(definition.clone(), Tendon::Rigid)?;
+    let fixed_arm = Arm::assemble_as_drawn(definition.clone(), Tendon::Rigid)?;
     let moving_arm = Arm::assemble_with(moving.clone(), Tendon::Rigid, Girdle::Rhythm)?;
     let shoulder: Vec<usize> = humerus
         .joints

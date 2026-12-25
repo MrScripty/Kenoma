@@ -55,6 +55,28 @@ pub(super) struct Strength {
 /// ([`VOLUNTARY`], 0.96), the ones that turn it the other way at rest, each
 /// with its tendon stretched until it balances its fibres.
 pub(super) fn strength(arm: &Arm, index: usize, q: &DVector<f64>) -> Result<Strength, LabError> {
+    strength_about(arm, index, q, false)
+}
+
+/// As [`strength`], about the shoulder's ball joint with the shoulder blade
+/// held where its rhythm puts it: what a dynamometer holding the arm
+/// measures (`biomech_arm::strength::glenohumeral_strength`). About the
+/// coordinate itself, a muscle that only turns the shoulder blade would be
+/// credited with raising the arm, because the blade follows it.
+pub(super) fn strength_at_the_ball_joint(
+    arm: &Arm,
+    index: usize,
+    q: &DVector<f64>,
+) -> Result<Strength, LabError> {
+    strength_about(arm, index, q, true)
+}
+
+fn strength_about(
+    arm: &Arm,
+    index: usize,
+    q: &DVector<f64>,
+    blade_held: bool,
+) -> Result<Strength, LabError> {
     let kinematics = arm.model.skeleton().kinematics(q).map_err(skeleton_error)?;
     let mut found = Strength::default();
     for (muscle, path) in arm
@@ -66,7 +88,19 @@ pub(super) fn strength(arm: &Arm, index: usize, q: &DVector<f64>) -> Result<Stre
         let path = path.map_err(|reason| {
             LabError::Model(format!("the path of {}: {reason}", words(&muscle.name)))
         })?;
-        let moment_arm = path.moment_arms.get(index).copied().unwrap_or(0.0);
+        let moment_arms = if blade_held {
+            let unit = muscle
+                .path
+                .unit_tension_forces(arm.model.skeleton(), &kinematics)
+                .map_err(|error| LabError::Model(format!("{}: {error}", words(&muscle.name))))?;
+            arm.model
+                .skeleton()
+                .generalized_force_held(q, &unit.forces)
+                .map_err(skeleton_error)?
+        } else {
+            path.moment_arms
+        };
+        let moment_arm = moment_arms.get(index).copied().unwrap_or(0.0);
         // A muscle that does not cross the coordinate has no say in its
         // strength.
         if moment_arm.abs() < 1e-9 {

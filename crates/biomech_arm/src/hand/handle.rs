@@ -1223,7 +1223,9 @@ pub fn held_in_hand(
     mass: f64,
     tendon: Tendon,
 ) -> Result<HeldInHand, ArmError> {
-    let bare = Arm::assemble(definition.clone(), tendon)?;
+    // The object is placed on the arm as the atlas draws it, which is where
+    // the definition's own points are.
+    let bare = Arm::assemble_as_drawn(definition.clone(), tendon)?;
     let posture = grip_pose(&bare, &bare.reference_pose())?;
     let (handle, _) = Handle::of(&bare)?.fitted(&bare, &posture)?;
     let found = HandleContacts::new(&bare, &handle, &posture, CONTACT_REACH)?;

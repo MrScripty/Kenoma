@@ -363,6 +363,28 @@ pub fn strength_at(
     q: &DVector<f64>,
     activation: f64,
 ) -> Result<(f64, f64), Box<dyn Error>> {
+    strength_about(arm, coordinate, q, activation, false)
+}
+
+/// As [`strength_at`], about the shoulder's ball joint with the shoulder
+/// blade held where its rhythm puts it, which is what a dynamometer holding
+/// the arm measures.
+pub fn strength_at_the_ball_joint(
+    arm: &Arm,
+    coordinate: &str,
+    q: &DVector<f64>,
+    activation: f64,
+) -> Result<(f64, f64), Box<dyn Error>> {
+    strength_about(arm, coordinate, q, activation, true)
+}
+
+fn strength_about(
+    arm: &Arm,
+    coordinate: &str,
+    q: &DVector<f64>,
+    activation: f64,
+    blade_held: bool,
+) -> Result<(f64, f64), Box<dyn Error>> {
     let index = arm
         .coordinate(coordinate)
         .ok_or_else(|| format!("no coordinate {coordinate}"))?;
@@ -371,7 +393,16 @@ pub fn strength_at(
     let (mut positive, mut negative) = (0.0, 0.0);
     for muscle in arm.model.muscles() {
         let path = muscle.path.state_in(arm.model.skeleton(), q, &kinematics)?;
-        let lever = path.moment_arms[index];
+        let lever = if blade_held {
+            let unit = muscle
+                .path
+                .unit_tension_forces(arm.model.skeleton(), &kinematics)?;
+            arm.model
+                .skeleton()
+                .generalized_force_held(q, &unit.forces)?[index]
+        } else {
+            path.moment_arms[index]
+        };
         let pull = |activation: f64| {
             muscle
                 .parameters

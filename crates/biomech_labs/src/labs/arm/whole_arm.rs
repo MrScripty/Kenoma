@@ -28,7 +28,7 @@ const CHOSEN_RADIUS: f64 = 0.005;
 const OTHER_RADIUS: f64 = 0.002;
 /// Share of the view's width kept down the left of the arm, as seen from
 /// its own direction, for the column of labels: with the view's margin,
-/// room for the longest label, "fixed to the trunk", in the book's view,
+/// room for the longest label, "moves with the arm", in the book's view,
 /// some 460 pixels across, in every pose of the chapter and with the arm
 /// held out to the side. In a phone's view, some 340 pixels across, the
 /// longest labels reach a little over the arm. More would leave the
@@ -44,8 +44,8 @@ const HOME: Camera = Camera {
     azimuth: 28.0,
     elevation: 6.0,
 };
-/// The body that carries the shoulder blade and collar bone.
-const TRUNK: &str = "thorax";
+/// The body of the shoulder blade.
+const SHOULDER_BLADE: &str = "scapula";
 
 /// Which muscles are drawn beside the chosen one. The option texts are kept
 /// short so that the control fits beside the view; the chapter names them.
@@ -122,6 +122,14 @@ enum Wrapping {
     },
     /// A sphere: its centre and radius.
     Sphere { centre: Vector3<f64>, radius: f64 },
+    /// A cylinder of elliptic section, the rib cage under the shoulder
+    /// blade: a point on its axis, the axis (a unit vector), and the two
+    /// half-widths of its section as vectors.
+    Ribs {
+        centre: Vector3<f64>,
+        axis: Vector3<f64>,
+        half_widths: [Vector3<f64>; 2],
+    },
 }
 
 impl Wrapping {
@@ -148,6 +156,14 @@ impl Wrapping {
             Self::Sphere { centre, radius } => sides
                 .into_iter()
                 .flat_map(|side| [centre + side * radius, centre - side * radius])
+                .collect(),
+            Self::Ribs {
+                centre,
+                axis,
+                half_widths: [u, v],
+            } => [-WRAP_HALF_LENGTH, WRAP_HALF_LENGTH]
+                .into_iter()
+                .flat_map(|end| circle(centre + axis * end, u, v, 1.0))
                 .collect(),
         }
     }
@@ -376,7 +392,7 @@ impl WholeArmLab {
     /// `kinematics`.
     fn wrapping_surfaces(&self, kinematics: &Kinematics) -> Result<Vec<Wrapping>, LabError> {
         let mut surfaces = Vec::new();
-        let Some(definition) = self.arm.definition.muscles.get(self.chosen()) else {
+        let Some(definition) = self.arm.muscle_definitions.get(self.chosen()) else {
             return Ok(surfaces);
         };
         for wrap in &definition.wraps {
@@ -412,9 +428,23 @@ impl WholeArmLab {
                     centre: carried(centre)?,
                     radius: *radius,
                 },
-                // Only the girdle's own muscles pass over the rib cage's
-                // gliding surface, and this lab draws the arm's muscles.
-                Surface::EllipticCylinder { .. } => continue,
+                Surface::EllipticCylinder {
+                    point: on_axis,
+                    axis,
+                    major,
+                    radii: [wide, narrow],
+                } => {
+                    let along = Vector3::from(*axis).normalize();
+                    let major = Vector3::from(*major).normalize();
+                    Wrapping::Ribs {
+                        centre: carried(on_axis)?,
+                        axis: rotation * along,
+                        half_widths: [
+                            rotation * major * *wide,
+                            rotation * along.cross(&major) * *narrow,
+                        ],
+                    }
+                }
             });
         }
         Ok(surfaces)
@@ -431,7 +461,7 @@ impl WholeArmLab {
     ) -> Result<Vec<Tag>, LabError> {
         let mut tags = Vec::new();
         for surface in self.wrapping_surfaces(kinematics)? {
-            let (centre, radius) = match surface {
+            let (centre, size) = match surface {
                 Wrapping::Cylinder {
                     centre,
                     axis,
@@ -459,18 +489,36 @@ impl WholeArmLab {
                             Role::Guide,
                         ));
                     }
-                    (centre, radius)
+                    (centre, format!("radius {:.1} mm", 1e3 * radius))
+                }
+                Wrapping::Ribs {
+                    centre,
+                    axis,
+                    half_widths: [u, v],
+                } => {
+                    let half = axis * WRAP_HALF_LENGTH;
+                    for end in [centre - half, centre + half] {
+                        scene.push(line(&circle(end, u, v, 1.0), Role::Guide));
+                    }
+                    (
+                        centre,
+                        format!(
+                            "rib cage, half-widths {:.0} and {:.0} mm",
+                            1e3 * u.norm(),
+                            1e3 * v.norm()
+                        ),
+                    )
                 }
                 Wrapping::Sphere { centre, radius } => {
                     let (x, y, z) = (Vector3::x(), Vector3::y(), Vector3::z());
                     for (u, v) in [(x, y), (y, z), (z, x)] {
                         scene.push(line(&circle(centre, u, v, radius), Role::Guide));
                     }
-                    (centre, radius)
+                    (centre, format!("radius {:.1} mm", 1e3 * radius))
                 }
             };
             tags.push(Tag {
-                text: format!("radius {:.1} mm", 1e3 * radius),
+                text: size,
                 names: centre,
             });
         }
@@ -690,16 +738,18 @@ impl Lab for WholeArmLab {
                 scene.push(arc);
                 tags.push(tag);
             }
-            // The shoulder blade and collar bone, which do not move: named at
-            // the middle of the space they fill.
-            if let Ok(fixed) =
-                self.bones
-                    .outline(&self.arm, &kinematics, &Layout::life_size(), Some(TRUNK))
-            {
-                if !fixed.is_empty() {
-                    let middle = fixed.iter().sum::<Vector3<f64>>() / fixed.len() as f64;
+            // The shoulder blade, which no slider turns by itself: named at
+            // the middle of the space it fills.
+            if let Ok(blade) = self.bones.outline(
+                &self.arm,
+                &kinematics,
+                &Layout::life_size(),
+                Some(SHOULDER_BLADE),
+            ) {
+                if !blade.is_empty() {
+                    let middle = blade.iter().sum::<Vector3<f64>>() / blade.len() as f64;
                     tags.push(Tag {
-                        text: "fixed to the trunk".into(),
+                        text: "moves with the arm".into(),
                         names: middle,
                     });
                 }

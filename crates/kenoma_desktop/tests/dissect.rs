@@ -295,6 +295,39 @@ fn removing_what_is_pointed_at_bares_what_lies_under_it() -> TestResult {
     Err(format!("the humerus was never reached under {removed:?}").into())
 }
 
+/// With the elbow bent the view closes in on the bent arm, also when the
+/// skin that was peeled off is still as long as the hanging arm.
+#[test]
+fn the_view_fits_the_bent_arm_whatever_was_peeled_off() -> TestResult {
+    let Some(gpu) = gpu_or_skip("the_view_fits_the_bent_arm_whatever_was_peeled_off") else {
+        return Ok(());
+    };
+    let graphics = graphics_on(&gpu);
+    let mut fitted = Vec::new();
+    for (peel, bent) in [(None, false), (None, true), (Some(3), true)] {
+        let mut arm = Dissection::new(&graphics)?;
+        arm.configure(&Setup {
+            peel,
+            pose: if bent {
+                vec![("elbow_flexion".into(), 90)]
+            } else {
+                Vec::new()
+            },
+            ..Setup::default()
+        })?;
+        fitted.push(arm.viewport().camera().target().y);
+    }
+    let [hanging, whole, peeled] = fitted[..] else {
+        return Err("three views were asked for".into());
+    };
+    assert!(whole > hanging + 0.05, "{whole} m against {hanging} m");
+    assert!(
+        (peeled - whole).abs() < 0.03,
+        "{peeled} m against {whole} m"
+    );
+    Ok(())
+}
+
 #[test]
 fn a_cut_and_a_spread_change_what_is_drawn() -> TestResult {
     let Some(gpu) = gpu_or_skip("a_cut_and_a_spread_change_what_is_drawn") else {

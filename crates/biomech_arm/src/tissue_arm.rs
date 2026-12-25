@@ -1223,10 +1223,7 @@ impl MuscleBody {
         // (tissue round 17); a fleshy origin is held over its whole area,
         // through every corner of the cubes chosen, unless the settings
         // hold origins at their surface too (tissue round T29).
-        let origin = bind(
-            &muscle.origin,
-            settings.bind_reach_origins.at_surface(name),
-        );
+        let origin = bind(&muscle.origin, settings.bind_reach_origins.at_surface(name));
         // Tissue round T30: an anchored insertion bounds the fibre field
         // at the corners next to its footprint, as an enthesis does, but
         // they are not bound: the anchor holds the footprint itself.
@@ -3919,7 +3916,7 @@ pub fn body_report(
         .iter()
         .map(|muscle| muscle.name.as_str())
         .collect();
-    let assembled = Arm::assemble(line_definition(arm, tissue, &names)?, Tendon::Rigid)?;
+    let assembled = Arm::assemble_as_drawn(line_definition(arm, tissue, &names)?, Tendon::Rigid)?;
     let settings = BodySettings::with_spacing(spacing);
     let mut text = format!(
         "\n## Bodies on a {:.0} mm lattice beside their line muscles\n\nBuilt as \

@@ -24,7 +24,7 @@ pub const LETTER_WIDTH: f64 = 0.6 * LABEL_TEXT;
 pub const LABEL_PADDING: f64 = 0.3 * LABEL_TEXT;
 /// The width of a letter of label text as the viewers draw it, on average
 /// over a label: some 5.3 pixels in the browser and 5.6 on the desktop
-/// (measured on "fixed to the trunk"). 0.46 of the text size is taken, a
+/// (measured on "fixed to the trunk", a label since reworded). 0.46 of the text size is taken, a
 /// little more, to judge whether a column of labels has room beside the arm.
 pub const TYPICAL_LETTER_WIDTH: f64 = 0.46 * LABEL_TEXT;
 

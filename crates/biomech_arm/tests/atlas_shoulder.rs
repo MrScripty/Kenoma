@@ -204,7 +204,7 @@ fn shoulder_moment_arms_compared_with_ackland_2008() -> TestResult {
     // specimens moved; the model's does not (see the top of this file).
     // The model is compared at the same two angles of its humerus against
     // the trunk.
-    let (wrong_way, far) = ackland_comparison(&Arm::atlas(Tendon::Rigid)?)?;
+    let (wrong_way, far) = ackland_comparison(&Arm::atlas_as_drawn(Tendon::Rigid)?)?;
     assert_eq!(wrong_way, EXPECTED_WRONG_WAY, "{wrong_way:?}");
     assert_eq!(far, EXPECTED_FAR, "{far:?}");
     Ok(())
@@ -1777,7 +1777,7 @@ fn subacromial_space_with_the_moving_girdle() -> TestResult {
     // acromiohumeral distance 7.0 mm (SD 1.6) at 30° of abduction and 3.9 mm
     // (SD 1.8) at 120°; petersson1984 (abstract; 175 shoulders, radiographs):
     // 9 to 10 mm with the arm at the side.
-    let (fixed, moving) = (Arm::atlas(Tendon::Rigid)?, girdle_arm()?);
+    let (fixed, moving) = (Arm::atlas_as_drawn(Tendon::Rigid)?, girdle_arm()?);
     let space = Subacromial::new(&moving)?;
     println!("abduction: least acromiohumeral distance, fixed girdle | moving girdle (mm)");
     let mut found = Vec::new();
@@ -2022,7 +2022,7 @@ fn the_head_and_neck_lines_keep_outside_the_head_and_neck_over_the_ranges() -> T
     let inside = WindingTree::new(&humerus_mesh).map_err(|e| format!("{e:?}"))?;
     let surface = Bvh::build(&humerus_mesh).map_err(|e| format!("{e:?}"))?;
     for (label, arm) in [
-        ("fixed", Arm::atlas(Tendon::Rigid)?),
+        ("fixed", Arm::atlas_as_drawn(Tendon::Rigid)?),
         ("moving", girdle_arm()?),
     ] {
         let humerus = arm.body("humerus").ok_or("no humerus")?;
@@ -2369,7 +2369,7 @@ fn the_girdle_muscles_turn_the_scapula_as_anatomy_says() -> TestResult {
     // arm; downward rotators (the rhomboids, levator scapulae, pectoralis
     // minor) lower it (gray1918). Held at 90 degrees of abduction.
     let arm = girdle_arm()?;
-    assert!(Arm::atlas(Tendon::Rigid)?
+    assert!(Arm::atlas_as_drawn(Tendon::Rigid)?
         .muscle("trapezius_ascending")
         .is_none());
     println!("muscle: abduction moment arm at 30 / 90 / 150 deg (mm); flexion at 90 deg");
@@ -2556,7 +2556,7 @@ fn the_front_of_the_deltoid_turns_the_arm_inward_across_rotation() -> TestResult
     // at 40 degrees of external rotation. Rotation is positive inward; the
     // elbow at 90 degrees.
     println!("rotation (deg, + inward): front deltoid rotation moment arm, fixed | moving girdle (mm, + inward)");
-    let (fixed, moving) = (Arm::atlas(Tendon::Rigid)?, girdle_arm()?);
+    let (fixed, moving) = (Arm::atlas_as_drawn(Tendon::Rigid)?, girdle_arm()?);
     let mut found = Vec::new();
     for rotation in [
         -60.0, -50.0, -40.0, -30.0, -20.0, -10.0, 0.0, 15.0, 30.0, 45.0,
@@ -2765,7 +2765,7 @@ fn strength_by_muscle(arm: &Arm, label: &str) -> Result<Vec<(String, f64)>, Box<
 
 #[test]
 fn shoulder_strength_at_60_degrees_muscle_by_muscle() -> TestResult {
-    let fixed = strength_by_muscle(&Arm::atlas(Tendon::Rigid)?, "girdle fixed")?;
+    let fixed = strength_by_muscle(&Arm::atlas_as_drawn(Tendon::Rigid)?, "girdle fixed")?;
     let moving = strength_by_muscle(&girdle_arm()?, "girdle moving")?;
     let sum = |rows: &[(String, f64)], sign: f64| -> f64 {
         rows.iter()
@@ -3188,7 +3188,7 @@ fn glenohumeral_strength_with_the_moving_girdle() -> TestResult {
         assert!(lever.abs() < 1e-12, "{name}: {lever}");
     }
     // With the girdle fixed the two are the same.
-    let fixed = Arm::atlas(Tendon::Rigid)?;
+    let fixed = Arm::atlas_as_drawn(Tendon::Rigid)?;
     let q = pose(&fixed, &[("shoulder_abduction", 60.0)])?;
     assert_eq!(
         strength_as(&fixed, "shoulder_abduction", &q, Protocol::Shoulder)?,

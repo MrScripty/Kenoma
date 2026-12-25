@@ -218,7 +218,7 @@ pub fn build(
         .carpus
         .as_ref()
         .ok_or_else(|| error("the arm has no carpus"))?;
-    let arm = Arm::assemble(definition.clone(), Tendon::Rigid)?;
+    let arm = Arm::assemble_as_drawn(definition.clone(), Tendon::Rigid)?;
     let f = arm
         .coordinate(&carpus.flexion)
         .ok_or_else(|| error("no wrist flexion"))?;

@@ -341,7 +341,7 @@ pub fn relax(
         .map(|muscle| muscle.name.as_str())
         .collect();
     let line = line_definition(arm, provisional, &names).map_err(|e| fail("the arm", &e))?;
-    let assembled = Arm::assemble(line, Tendon::Rigid).map_err(|e| fail("the arm", &e))?;
+    let assembled = Arm::assemble_as_drawn(line, Tendon::Rigid).map_err(|e| fail("the arm", &e))?;
     // Without the internal tendons too: they change only which cubes are
     // tendon, and the shapes are made free of overlap on the bodies as the
     // atlas divides them (tissue round 10 kept the shapes of round 9).

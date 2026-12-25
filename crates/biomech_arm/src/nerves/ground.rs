@@ -52,7 +52,7 @@ use super::embedding::{grounds_of, Carrier, Ground, EMBEDDING};
 use super::{Beds, LineBed, NerveError, NerveSet, NerveState};
 use crate::tissue_definition::TissueDefinition;
 use crate::tissue_recording::Recording;
-use crate::Arm;
+use crate::{Arm, Girdle};
 
 /// How far beyond the nerve's own radius a body's surface still counts as
 /// the nerve's bed, m: the 0.5 mm sheath of loose tissue round each bundle
@@ -452,6 +452,15 @@ impl TissueBinding {
         surfaces: &[Vec<Vector3<f64>>],
         rule: Rule,
     ) -> Result<Self, NerveError> {
+        // Tissue is built, and its runs are recorded, on the bones as the
+        // atlas draws them.
+        if arm.girdle != Girdle::Fixed {
+            return Err(NerveError::Tissue(
+                "tissue surfaces lie on the arm as the atlas draws it, and this arm's \
+                 shoulder blade has moved from there: use `Arm::atlas_as_drawn`"
+                    .into(),
+            ));
+        }
         if names.len() != surfaces.len() {
             return Err(NerveError::Tissue(format!(
                 "{} body names for {} surfaces",

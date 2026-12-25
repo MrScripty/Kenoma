@@ -182,13 +182,14 @@ fn meets_box(origin: Vec3, direction: Vec3, low: Vec3, high: Vec3) -> bool {
     a.min(b).max_element() <= a.max(b).min_element()
 }
 
-/// The box round the arm, without the trunk.
-fn bounds(catalogue: &Catalogue) -> (Vec3, Vec3) {
-    let arm = catalogue.structures.iter();
-    arm.filter(|s| s.region != Region::Trunk)
-        .fold((Vec3::INFINITY, Vec3::NEG_INFINITY), |(low, high), s| {
-            (low.min(s.low), high.max(s.high))
-        })
+/// The box round the arm, without the trunk and without the structures whose
+/// shapes are `stale`: those are left as they were before the joints moved.
+/// `None` when nothing remains.
+fn bounds(catalogue: &Catalogue, stale: &[bool]) -> Option<(Vec3, Vec3)> {
+    let arm = catalogue.structures.iter().zip(stale);
+    arm.filter(|(s, stale)| s.region != Region::Trunk && !**stale)
+        .map(|(s, _)| (s.low, s.high))
+        .reduce(|(low, high), (l, h)| (low.min(l), high.max(h)))
 }
 
 impl Dissection {
@@ -217,11 +218,12 @@ impl Dissection {
                 })
             })
             .collect::<Result<Vec<_>, _>>()?;
+        let stale = vec![false; catalogue.structures.len()];
         let mut dissection = Self {
             order: peel.iter().map(|step| step.piece).collect(),
             history: History::new(Arrangement::whole(catalogue.structures.len())),
-            bounds: bounds(&catalogue),
-            stale: vec![false; catalogue.structures.len()],
+            bounds: bounds(&catalogue, &stale).unwrap_or_default(),
+            stale,
             drawn_axis: catalogue.axis.clone(),
             catalogue,
             peel,
@@ -432,7 +434,10 @@ impl Dissection {
             self.catalogue.structures[*index].reshape(positions);
             self.stale[*index] = false;
         }
-        self.bounds = bounds(&self.catalogue);
+        // With the whole arm taken away, the view stays where it was.
+        if let Some(found) = bounds(&self.catalogue, &self.stale) {
+            self.bounds = found;
+        }
         self.drop_sections();
         Ok(())
     }

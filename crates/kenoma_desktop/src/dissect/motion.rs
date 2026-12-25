@@ -474,7 +474,7 @@ impl Motion {
 
         // The lines as they lie in the atlas's pose: the model with its
         // shoulder blade where the atlas has it.
-        let drawn = Arm::atlas(Tendon::Rigid).map_err(model)?;
+        let drawn = Arm::atlas_as_drawn(Tendon::Rigid).map_err(model)?;
         let pose = drawn.reference_pose();
         let mut samples = Vec::new();
         let mut lines = Vec::new();

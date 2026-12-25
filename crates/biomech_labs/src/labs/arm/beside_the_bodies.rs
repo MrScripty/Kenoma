@@ -104,8 +104,9 @@ pub(crate) struct BesideTheBodiesLab {
 impl BesideTheBodiesLab {
     pub(crate) fn new() -> Result<Self, LabError> {
         // The tissue arm holds its weight in the grasp, whose lumped
-        // interossei are one of the line muscles.
-        let arm = Arm::assemble(
+        // interossei are one of the line muscles; its shoulder is held, with
+        // the shoulder blade where the atlas draws it.
+        let arm = Arm::assemble_as_drawn(
             atlas_arm()?.definition.with_grasp().map_err(arm_error)?,
             biomech::model::Tendon::Rigid,
         )
@@ -123,7 +124,7 @@ impl BesideTheBodiesLab {
             110.0,
             false,
         );
-        let loaded = Arm::assemble(
+        let loaded = Arm::assemble_as_drawn(
             arm.definition
                 .clone()
                 .carrying("grip", CURL_LOAD)

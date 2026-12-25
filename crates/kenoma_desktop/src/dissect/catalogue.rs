@@ -641,7 +641,10 @@ impl Catalogue {
 
     /// Reads and describes every structure.
     pub fn load() -> Result<Self, CatalogueError> {
-        let arm = Arm::atlas(Tendon::Rigid).map_err(model)?;
+        // The shapes lie on the arm as drawn; the numbers are the model's,
+        // whose shoulder blade moves.
+        let arm = Arm::atlas_as_drawn(Tendon::Rigid).map_err(model)?;
+        let moving = Arm::atlas(Tendon::Rigid).map_err(model)?;
         let index: Index =
             serde_json::from_str(INDEX).map_err(|e| CatalogueError::Packed(e.to_string()))?;
         let voxels = VoxelFile::from_json(VOXELS).map_err(model)?;
@@ -652,7 +655,7 @@ impl Catalogue {
         structures.extend(Self::nerves(&arm)?);
         structures.extend(Self::coverings(&voxels)?);
 
-        let unseen_muscles = Self::describe_muscles(&arm, &index, &mut structures)?;
+        let unseen_muscles = Self::describe_muscles(&moving, &index, &mut structures)?;
         let joint = |name: &str| {
             arm.body(name)
                 .map(|body| {
@@ -960,9 +963,8 @@ impl Catalogue {
         structures: &mut [Structure],
     ) -> Result<Vec<String>, CatalogueError> {
         let mut levers = levers(arm, &arm.reference_pose())?;
-        let girdle = arm.definition.girdle.iter().flat_map(|g| &g.muscles);
         let mut unseen = Vec::new();
-        for definition in arm.definition.muscles.iter().chain(girdle) {
+        for definition in &arm.muscle_definitions {
             let unit = unit(arm, definition, levers.remove(&definition.name));
             let mesh = index
                 .muscles

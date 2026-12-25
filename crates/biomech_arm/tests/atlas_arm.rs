@@ -38,18 +38,23 @@ fn landmark(
 
 #[test]
 fn the_arm_reproduces_the_atlas_pose_and_moves_as_anatomy_says() -> TestResult {
-    let arm = Arm::atlas(Tendon::Rigid)?;
-    assert_eq!(arm.coordinates.len(), 7);
-    // In the reference pose every landmark is where the definition puts it.
-    let reference = arm.reference_pose();
-    for mark in &arm.definition.landmarks {
-        let found = landmark(&arm, &mark.name, &reference)?;
+    // Assembled as drawn, every landmark is where the definition puts it in
+    // the reference pose.
+    let drawn = Arm::atlas_as_drawn(Tendon::Rigid)?;
+    let reference = drawn.reference_pose();
+    for mark in &drawn.definition.landmarks {
+        let found = landmark(&drawn, &mark.name, &reference)?;
         assert!(
             (found - Vector3::from(mark.at)).norm() < 1e-12,
             "{}",
             mark.name
         );
     }
+    // By default the shoulder blade and collar bone rest and move as
+    // measured, which moves the whole arm but adds no joint coordinate.
+    let arm = Arm::atlas(Tendon::Rigid)?;
+    assert_eq!(arm.girdle, biomech_arm::Girdle::Rhythm);
+    assert_eq!(arm.coordinates.len(), 7);
     // The arm's mass is the published share of body mass: upper arm 2.71 %,
     // forearm 1.62 %, hand 0.61 % (de Leva 1996, men).
     let mass: f64 = arm.definition.bodies.iter().map(|body| body.mass).sum();

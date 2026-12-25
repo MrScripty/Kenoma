@@ -42,10 +42,11 @@ pub struct ArmDefinition {
     /// [`crate::hand`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hand: Option<crate::hand::HandDefinition>,
-    /// The shoulder girdle as moving bones, used when the arm is assembled
-    /// with [`crate::Girdle::Rhythm`] ([`crate::girdle`]). Without it, or
-    /// assembled with [`crate::Girdle::Fixed`], the collar bone and
-    /// shoulder blade are part of the fixed thorax.
+    /// The shoulder girdle as moving bones ([`crate::girdle`]): the default
+    /// where the arm has a free shoulder ([`crate::Girdle::of`]). Without
+    /// it, with the shoulder held, or assembled with
+    /// [`crate::Girdle::Fixed`], the collar bone and shoulder blade are part
+    /// of the fixed thorax.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub girdle: Option<GirdleDefinition>,
     /// The wrist as two joints in series, with the proximal carpal row

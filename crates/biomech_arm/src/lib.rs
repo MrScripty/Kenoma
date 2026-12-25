@@ -148,6 +148,13 @@ pub struct Arm {
     pub coordinates: Vec<Coordinate>,
     pub bodies: Vec<Body>,
     pub definition: ArmDefinition,
+    /// The muscles as assembled, in the order of the model's: with a moving
+    /// girdle ([`Girdle::Rhythm`]) the definition's muscles as the girdle
+    /// carries them, then the girdle's own.
+    pub muscle_definitions: Vec<MuscleDefinition>,
+    /// How its shoulder girdle was assembled. Only with it fixed does the
+    /// reference pose put every bone where the atlas draws it.
+    pub girdle: Girdle,
 }
 
 fn vector(v: &[f64; 3]) -> Vector3<f64> {
@@ -517,9 +524,24 @@ impl Arm {
     }
 
     /// Builds the skeleton and its muscles from a definition, with the
-    /// collar bone and shoulder blade fixed to the thorax.
+    /// collar bone and shoulder blade moving where they can
+    /// ([`Girdle::of`]).
     pub fn assemble(definition: ArmDefinition, tendon: Tendon) -> Result<Self, ArmError> {
+        let girdle = Girdle::of(&definition);
+        Self::assemble_with(definition, tendon, girdle)
+    }
+
+    /// As [`Self::assemble`], but with every bone where the atlas draws it
+    /// in the reference pose, the collar bone and shoulder blade fixed: for
+    /// work on the atlas's shapes.
+    pub fn assemble_as_drawn(definition: ArmDefinition, tendon: Tendon) -> Result<Self, ArmError> {
         Self::assemble_with(definition, tendon, Girdle::Fixed)
+    }
+
+    /// The arm built from the anatomy atlas, with every bone where the atlas
+    /// draws it ([`Self::assemble_as_drawn`]).
+    pub fn atlas_as_drawn(tendon: Tendon) -> Result<Self, ArmError> {
+        Self::atlas_with(tendon, Girdle::Fixed)
     }
 
     /// The arm built from the anatomy atlas with its shoulder girdle
@@ -869,6 +891,8 @@ impl Arm {
             coordinates,
             bodies,
             definition,
+            muscle_definitions,
+            girdle,
         };
         // An object held in the handle (`ArmDefinition::grasping`).
         let held = grasp::held_elements(&arm)?;
@@ -922,7 +946,7 @@ impl Arm {
         coordinate: usize,
         q: &DVector<f64>,
     ) -> Result<Option<f64>, ArmError> {
-        let Some(definition) = self.definition.muscles.iter().find(|m| m.name == muscle) else {
+        let Some(definition) = self.muscle_definitions.iter().find(|m| m.name == muscle) else {
             return Err(ArmError::UnknownMuscle(muscle.into()));
         };
         let Some((wrap, radius)) =

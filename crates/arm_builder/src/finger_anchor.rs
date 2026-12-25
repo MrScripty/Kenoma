@@ -234,7 +234,10 @@ fn tunnel_levers(
             }
         };
         let measure = |definition: &ArmDefinition| -> Result<(f64, f64), BuildError> {
-            wrist_levers(&Arm::assemble(definition.clone(), Tendon::Rigid)?, &name)
+            wrist_levers(
+                &Arm::assemble_as_drawn(definition.clone(), Tendon::Rigid)?,
+                &name,
+            )
         };
         let before = measure(definition)?;
         // The share of the wrist's turn the cam's angle takes: a constant
@@ -328,8 +331,8 @@ pub fn apply(
     if anchored.is_empty() && excursions.is_none() {
         return Ok(());
     }
-    let base = Arm::assemble(definition.clone(), Tendon::Rigid)?;
-    let hand = Arm::assemble(definition.clone().with_hand()?, Tendon::Rigid)?;
+    let base = Arm::assemble_as_drawn(definition.clone(), Tendon::Rigid)?;
+    let hand = Arm::assemble_as_drawn(definition.clone().with_hand()?, Tendon::Rigid)?;
     let (base_reference, hand_reference) = (base.reference_pose(), hand.reference_pose());
 
     for (muscle, operating) in anchored {
@@ -386,7 +389,7 @@ pub fn apply(
     }
 
     if let Some(note) = excursions {
-        let h1 = Arm::assemble(definition.clone().with_grasp()?, Tendon::Rigid)?;
+        let h1 = Arm::assemble_as_drawn(definition.clone().with_grasp()?, Tendon::Rigid)?;
         let grasp = definition
             .grasp
             .as_ref()

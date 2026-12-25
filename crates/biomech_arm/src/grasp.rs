@@ -247,7 +247,7 @@ impl ArmDefinition {
         if self.bodies.iter().any(|body| body.name == FINGERS) {
             return Err(invalid("the grasp has been added already"));
         }
-        let before = Arm::assemble(self.clone(), Tendon::Rigid)?;
+        let before = Arm::assemble_as_drawn(self.clone(), Tendon::Rigid)?;
         let mut arm = self;
         // The fingers leave the hand: the hand keeps the rest of the segment.
         let hand = arm
@@ -340,7 +340,7 @@ impl ArmDefinition {
         let centre = vec3(&grasp.joint_centre);
         let axis = vec3(&grasp.joint.axis).normalize();
         for _ in 0..3 {
-            let after = Arm::assemble(arm.clone(), Tendon::Rigid)?;
+            let after = Arm::assemble_as_drawn(arm.clone(), Tendon::Rigid)?;
             let q_after = after.reference_pose();
             for tendon in &grasp.tendons {
                 let short = path_length(&before, &tendon.muscle, &q_before)?
@@ -365,7 +365,7 @@ impl ArmDefinition {
                 }
             }
         }
-        let after = Arm::assemble(arm.clone(), Tendon::Rigid)?;
+        let after = Arm::assemble_as_drawn(arm.clone(), Tendon::Rigid)?;
         let mut q_after = after.reference_pose();
         for tendon in &grasp.tendons {
             // Hand H2r: and the PIP and DIP's excursion to the closure.

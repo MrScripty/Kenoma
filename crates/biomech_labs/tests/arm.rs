@@ -353,8 +353,9 @@ fn whole_arm_offers_every_coordinate_and_every_muscle_of_the_model_file() -> Tes
         assert!(min >= low && max <= high, "{}", joint.coordinate);
         assert!(min - low < 1.0 && high - max < 1.0, "{}", joint.coordinate);
     }
-    let muscles: Vec<String> = definition
-        .muscles
+    // The arm's own muscles, then those of the shoulder blade.
+    let muscles: Vec<String> = Arm::atlas(Tendon::Rigid)?
+        .muscle_definitions
         .iter()
         .map(|muscle| muscle.name.replace('_', " "))
         .collect();
@@ -673,9 +674,9 @@ fn whole_arm_defaults_reproduce_the_worked_example() -> TestResult {
     // By hand, as the chapter does it: the tendon keeps its slack length, so
     // the fibres have what is left of the path, and their length is read as a
     // fraction of the optimal length. (This muscle's fibres lie along it.)
-    let muscle = atlas_definition()?
-        .muscles
-        .into_iter()
+    let muscle = arm
+        .muscle_definitions
+        .iter()
         .find(|muscle| muscle.name == "biceps_long")
         .ok_or("no biceps")?;
     assert_eq!(muscle.pennation, 0.0);
@@ -751,11 +752,11 @@ fn whole_arm_worked_example_and_steps_read_as_the_chapter_says() -> TestResult {
     let mut quotes = Quotes::default();
     let mut lab = create("whole-arm")?;
     let frame = lab.frame();
-    quotes.check("path, mm", readout(&frame, "Path length")?, 339.56, 2); // I54 was 314.14; OM11 was 320.23
+    quotes.check("path, mm", readout(&frame, "Path length")?, 339.52, 2); // I55 was 339.56; I54 was 314.14; OM11 was 320.23
     quotes.check(
         "slack, mm",
         readout(&frame, "Tendon slack length")?,
-        216.91, // I54 was 208.36; OM11 was 207.74
+        216.87, // I55 was 216.91; I54 was 208.36; OM11 was 207.74
         2,
     );
     quotes.check(
@@ -816,7 +817,7 @@ fn whole_arm_worked_example_and_steps_read_as_the_chapter_says() -> TestResult {
     quotes.check(
         "palm up: path, mm",
         readout(&frame, "Path length")?,
-        330.6, // I54 was 305.2; OM11 was 311.3
+        330.5, // I55 was 330.6; I54 was 305.2; OM11 was 311.3
         1,
     );
     quotes.check(
@@ -831,19 +832,19 @@ fn whole_arm_worked_example_and_steps_read_as_the_chapter_says() -> TestResult {
     quotes.check(
         "shoulder 60°: path, mm",
         readout(&frame, "Path length")?,
-        333.7, // I54 was 309.3; OM11 was 311.0
+        336.5, // I55 was 333.7; I54 was 309.3; OM11 was 311.0
         1,
     );
     quotes.check(
         "shoulder 60°: fibre ÷ optimal",
         readout(&frame, "Fibre length ÷ optimal length")?,
-        1.007, // I54 was 0.870; OM11 was 0.891
+        1.032, // I55 was 1.007; I54 was 0.870; OM11 was 0.891
         3,
     );
     quotes.check(
         "shoulder 60°: moment arm about shoulder flexion, mm",
         readout(&frame, "Moment arm: shoulder flexion")?,
-        3.16, // I54 was 7.07; OM11 was 11.07
+        1.34, // I55 was 3.16; I54 was 7.07; OM11 was 11.07
         2,
     );
     quotes.result()
@@ -1293,17 +1294,17 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     let mut lab = create("elbow-strength")?;
     let frame = lab.frame();
     let bending = readout(&frame, "Bending: largest torque")?;
-    quotes.check("bending, N·m", bending, 70.89, 2); // I54 was 67.11; OM11 was 70.60
+    quotes.check("bending, N·m", bending, 71.54, 2); // I55 was 70.89; I54 was 67.11; OM11 was 70.60
     quotes.check(
         "bending, SD",
         readout(&frame, "Bending: model above the mean by")?,
-        0.84, // I54 was 0.54; OM11 was 0.82
+        0.89, // I55 was 0.84; I54 was 0.54; OM11 was 0.82
         2,
     );
     quotes.check(
         "straightening, N·m",
         readout(&frame, "Straightening: largest torque")?,
-        42.81, // I54 was 42.87; OM11 was 42.69
+        42.83, // I55 was 42.81; I54 was 42.87; OM11 was 42.69
         2,
     );
     quotes.check(
@@ -1324,14 +1325,14 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     lab.set("mass", 65.0)?;
     lab.set("stature", 1.72)?;
     let own = readout(&lab.frame(), "Bending: largest torque")?;
-    quotes.check("own size, N·m", own, 54.94, 2); // I54 was 52.60; OM11 was 55.11
+    quotes.check("own size, N·m", own, 55.45, 2); // I55 was 54.94; I54 was 52.60; OM11 was 55.11
     quotes.check("own size ÷ men's size", own / bending, 0.775, 3); // I54 was 0.784; OM11 was 0.781
     lab.set("mass", 81.5)?;
     lab.set("stature", 1.6)?;
     quotes.check(
         "1.6 m, N·m",
         readout(&lab.frame(), "Bending: largest torque")?,
-        65.88, // I54 was 64.00; OM11 was 66.54
+        66.48, // I55 was 65.88; I54 was 64.00; OM11 was 66.54
         2,
     );
     lab.set("stature", 1.801)?;
@@ -1350,20 +1351,20 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     quotes.check(
         "15°: bending, N·m",
         readout(&straight, "Bending: largest torque")?,
-        22.11, // I54 was 23.60; OM11 was 23.67
+        21.97, // I55 was 22.11; I54 was 23.60; OM11 was 23.67
         2,
     );
     quotes.check(
         "15°: bending, SD",
         readout(&straight, "Bending: model above the mean by")?,
-        -2.54, // I54 was -2.43; OM11 was -2.42
+        -2.55, // I55 was -2.54; I54 was -2.43; OM11 was -2.42
         2,
     );
-    quotes.check("15°: relaxed, N·m", readout(&straight, relaxed)?, 1.37, 2); // I54 was 1.07; OM11 was 1.12
+    quotes.check("15°: relaxed, N·m", readout(&straight, relaxed)?, 1.41, 2); // I55 was 1.37; I54 was 1.07; OM11 was 1.12
     quotes.check(
         "15°: held back by triceps, N·m",
         readout(&straight, "Bending: held back by the other side")?,
-        5.18, // OM11 was 5.13
+        5.12, // I55 was 5.18; OM11 was 5.13
         2,
     );
     let found = [
@@ -1386,9 +1387,11 @@ fn elbow_strength_steps_read_as_the_chapter_says() -> TestResult {
     // turning, their fibres are longer: at 15° brachialis 45 → 48 %, biceps
     // long 24 → 21 %; at 110° brachialis 43 → 39 %, brachioradialis 30 → 27 %,
     // biceps long 8 → 17 %.
+    // Issue I55 (2026-12-23; model-own): with the shoulder blade moving, biceps
+    // long at 15° 21 → 20 %.
     let quoted = [
         Some("48 %"),
-        Some("21 %"),
+        Some("20 %"),
         Some("16 %"),
         Some("39 %"),
         Some("27 %"),

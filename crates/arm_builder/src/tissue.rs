@@ -1775,7 +1775,7 @@ fn build_from(
 
     // The fibre span of each line muscle in the atlas pose, for the rule
     // that leaves the part of a broad origin nearest the insertion free.
-    let assembled = Arm::assemble(arm.clone(), Tendon::Rigid)
+    let assembled = Arm::assemble_as_drawn(arm.clone(), Tendon::Rigid)
         .map_err(|error| BuildError::Spec(format!("the arm for the tissue bodies: {error}")))?;
     let resting = BodySettings::with_spacing(REPORT_SPACING).resting_activation;
 

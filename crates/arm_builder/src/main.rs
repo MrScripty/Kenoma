@@ -391,7 +391,7 @@ fn run() -> Result<(), BuildError> {
 
     let (definition, skeleton, built) = arm_definition(&atlas, &spec)?;
     // The definition must assemble before it is written.
-    let arm = Arm::assemble(definition.clone(), Tendon::Rigid)?;
+    let arm = Arm::assemble_as_drawn(definition.clone(), Tendon::Rigid)?;
     let looking = look.is_some();
     write_arm(
         &arm_directory,
