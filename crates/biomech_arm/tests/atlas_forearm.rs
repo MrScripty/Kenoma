@@ -57,7 +57,7 @@ fn grid(arm: &Arm, coordinates: &[usize], steps: usize) -> Vec<DVector<f64>> {
 /// The coordinates of the joints between the most proximal and the most
 /// distal body a muscle's path touches.
 fn crossed(arm: &Arm, muscle: usize) -> Vec<usize> {
-    let definition = &arm.definition.muscles[muscle];
+    let definition = &arm.muscle_definitions[muscle];
     let rank = |body: &str| arm.definition.bodies.iter().position(|b| b.name == body);
     let ranks: Vec<usize> = definition
         .points

@@ -1302,11 +1302,7 @@ fn tendons_stay_in_their_sheaths_when_the_wrist_bends() -> TestResult {
                 sheath.name,
                 1e3 * most
             ));
-            // The model leads the long abductor and the short extensor of the
-            // thumb apart when the wrist bends (issue I63).
-            if bent == 0.0 || sheath.id != "extensor_sheath_1" {
-                assert!(inside * 100 >= all * 97, "{} at {bent}", sheath.name);
-            }
+            assert!(inside * 100 >= all * 97, "{} at {bent}", sheath.name);
         }
     }
     assert_eq!(seen, 8);

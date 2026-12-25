@@ -8590,6 +8590,24 @@ method = "MRI anatomical moment arm; tendon excursion over the passive range"
 used = true
 
 [[parameter]]
+key = "spec.toml:muscles[extensor_pollicis_brevis].via[0].palmar_of_wrist_axis.mm"
+value = 4.0
+unit = "mm"
+quantity = "Distance of extensor pollicis brevis's tendon in front of the wrist's flexion axis, where it is held at the radial styloid"
+derivation = "direct"
+how = "The flexion moment arm at the straight wrist of brand1993's book, 4.0 mm, read to about 1.5 mm from the bars of gonzalez1997's Fig. 3 (second-hand: the book itself was not read). The held point at the tip of the radial styloid is moved square to the forearm and the axis to it, as abductor pollicis longus's is (issue I63)."
+why = "The atlas draws the tendon behind the axis and the line was held at the level of the head of the ulna, so the model extended the wrist with it (-8.2 mm) where the measurement has it flexing, and it left the tunnel it shares with abductor pollicis longus when the wrist bent. The two values, 4.0 and 10.7 mm, lie 6.7 mm apart, which fits one compartment 8.6 to 9.1 mm wide (coskun2023)."
+evidence = "one source"
+sensitivity = "Its flexion moment arm at the straight wrist -8.2 -> +3.7 mm (4.0 measured) and its deviation moment arm, which was not used to place it, -22.1 -> -22.8 mm (-24.0 measured). Wrist extension strength falls: 0.41 of holzbaur2007mom's five men's (at least 0.45 before) and -2.12 SD over every study of men (-1.77 before); the false lever had hidden part of the model's weakness in extension."
+
+[[parameter.candidates]]
+source = "gonzalez1997"
+value = "4.0 mm (Fig. 3, brand1993's measurement, read to 1.5 mm); 4 mm in its own model (Table 1)"
+subjects = "brand1993's cadaver hands, number not stated in gonzalez1997"
+method = "tendon excursion, re-plotted"
+used = true
+
+[[parameter]]
 key = "spec.toml:muscles[extensor_carpi_ulnaris].via[0].ulnar_groove.degrees_from_styloid"
 value = 40.0
 unit = "deg"
